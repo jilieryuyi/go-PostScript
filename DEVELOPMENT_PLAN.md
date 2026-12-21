@@ -5290,3 +5290,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5256 (`50862225661`) covers regression commit `12e24049`; its `test` job is queued with no executed steps. Earlier #5253, #5252, and #5250 are also queued. Local Go validation remains pending due to the previously observed github.com DNS failure; no pass is claimed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-read-respects-access-lifecycle-increment-1861.md`. Regression assertions committed; validation pending.
+
+
+## Increment 1862 — zero-length Read does not touch the host reader
+- [x] Add regression coverage in `object/object_test.go` using the existing `sequenceFileReader` fixture.
+- [x] Verify both nil and non-nil empty slices make zero host Read calls and leave the scripted data+error result untouched.
+- [x] Verify the next non-empty Read receives the original byte and defers the original error until the following read.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-zero-length-read-does-not-touch-host-reader-increment-1862.md`. Regression test committed; validation pending.
