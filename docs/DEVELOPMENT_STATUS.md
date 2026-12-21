@@ -9059,5 +9059,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 
 ### CI checkpoint — reader EOF increments 1813–1815
-- Go CI #5192 (`50847936222`, job `156937...`)：queued；#5193 (`50848078672`)：queued；#5194 (`50848274592`, job `156938192072`)：queued，暂无 steps/logs。
+- Go CI #5192（`50847936222`）：queued；#5193（`50848078672`）：queued；#5194（`50848274592`，job `156938192072`）：queued，暂无 steps/logs。
 - 最新代码提交 `a253d95` 的 combined commit status 暂无 statuses；没有本地测试执行结果或 CI 通过结论。继续开发不等待队列清空。
