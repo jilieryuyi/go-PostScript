@@ -5266,3 +5266,10 @@
 - Verified dictionary stack identity/order and the completed lookup result remain available after the error; explicitly unwinding both scopes restores the permanent systemdict/userdict base.
 - Reused the same interpreter after recovery and verified outer-scope lookup, clean execution resources, and permanent dictionary depth.
 - Reused vm/vm_test.go; no production code change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
+
+
+## 2026-12-22 — Increment 1926: nested read-only restriction persistence
+- Added a nested Execute regression where the inner interpreter marks shared array, string, and dictionary instances readonly, then returns a sentinel error.
+- Verified the outer interpreter observes the persistent ReadOnly state, can still read all three values, and cannot write through any shared alias.
+- Verified both interpreters release execution guards and clear pending execution objects.
+- Reused vm/vm_test.go; no production change or additional test file. Formatting, test execution, and hosted CI validation remain pending.
