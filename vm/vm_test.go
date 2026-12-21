@@ -33367,44 +33367,77 @@ func TestReadStringOperatorFullPartialAndValidation(t *testing.T) {
 				mode := mode
 				t.Run(fmt.Sprintf("%s/access-%d", tc.operator, mode), func(t *testing.T) {
 					file, err := object.NewFile(strings.NewReader(tc.input), nil, nil, object.FileReadOnly)
-					if err != nil { t.Fatal(err) }
+					if err != nil {
+						t.Fatal(err)
+					}
 					target := object.StringFromText("xy")
 					observer, err := target.Slice(0, target.Len())
-					if err != nil { t.Fatal(err) }
-					if err := target.SetAccess(mode); err != nil { t.Fatal(err) }
+					if err != nil {
+						t.Fatal(err)
+					}
+					if err := target.SetAccess(mode); err != nil {
+						t.Fatal(err)
+					}
 					context.OperandStack.values = nil
-					if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
-					if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil { t.Fatal(err) }
+					if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+						t.Fatal(err)
+					}
+					if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+						t.Fatal(err)
+					}
 					beforeStack := append([]object.Object(nil), context.OperandStack.values...)
 					beforeBytes, err := observer.Bytes()
-					if err != nil { t.Fatal(err) }
+					if err != nil {
+						t.Fatal(err)
+					}
 					program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 					err = interpreter.Execute(program)
 					if mode == object.ReadWrite {
-						if err != nil { t.Fatalf("%s with ReadWrite target: %v", tc.operator, err) }
-						if context.OperandStack.Len() != 2 { t.Fatalf("%s successful stack = %#v; want substring and true", tc.operator, context.OperandStack.values) }
+						if err != nil {
+							t.Fatalf("%s with ReadWrite target: %v", tc.operator, err)
+						}
+						if context.OperandStack.Len() != 2 {
+							t.Fatalf("%s successful stack = %#v; want substring and true", tc.operator, context.OperandStack.values)
+						}
 						result := context.OperandStack.values[0]
-						if result.Kind != object.StringKind { t.Fatalf("%s result kind = %v; want StringKind", tc.operator, result.Kind) }
+						if result.Kind != object.StringKind {
+							t.Fatalf("%s result kind = %v; want StringKind", tc.operator, result.Kind)
+						}
 						got, bytesErr := result.Value.(*object.String).Bytes()
-						if bytesErr != nil || string(got) != tc.want { t.Fatalf("%s result = %q, %v; want %q", tc.operator, got, bytesErr, tc.want) }
+						if bytesErr != nil || string(got) != tc.want {
+							t.Fatalf("%s result = %q, %v; want %q", tc.operator, got, bytesErr, tc.want)
+						}
 						flag := context.OperandStack.values[1]
-						if flag.Kind != object.BooleanKind || flag.Value != true { t.Fatalf("%s completion flag = %#v; want true", tc.operator, flag) }
+						if flag.Kind != object.BooleanKind || flag.Value != true {
+							t.Fatalf("%s completion flag = %#v; want true", tc.operator, flag)
+						}
 						backing, bytesErr := observer.Bytes()
-						if bytesErr != nil || string(backing) != tc.want { t.Fatalf("%s backing bytes = %q, %v; want %q", tc.operator, backing, bytesErr, tc.want) }
+						if bytesErr != nil || string(backing) != tc.want {
+							t.Fatalf("%s backing bytes = %q, %v; want %q", tc.operator, backing, bytesErr, tc.want)
+						}
 						return
 					}
-					if err == nil { t.Fatalf("%s unexpectedly accepted target access %d", tc.operator, mode) }
-					if !reflect.DeepEqual(context.OperandStack.values, beforeStack) { t.Fatalf("%s changed operands after target access error: got %#v, want %#v", tc.operator, context.OperandStack.values, beforeStack) }
+					if err == nil {
+						t.Fatalf("%s unexpectedly accepted target access %d", tc.operator, mode)
+					}
+					if !reflect.DeepEqual(context.OperandStack.values, beforeStack) {
+						t.Fatalf("%s changed operands after target access error: got %#v, want %#v", tc.operator, context.OperandStack.values, beforeStack)
+					}
 					afterBytes, bytesErr := observer.Bytes()
-					if bytesErr != nil || !bytes.Equal(afterBytes, beforeBytes) { t.Fatalf("%s changed target bytes: got %q, err=%v; want %q", tc.operator, afterBytes, bytesErr, beforeBytes) }
-					if target.Access() != mode { t.Fatalf("%s changed target access to %d; want %d", tc.operator, target.Access(), mode) }
+					if bytesErr != nil || !bytes.Equal(afterBytes, beforeBytes) {
+						t.Fatalf("%s changed target bytes: got %q, err=%v; want %q", tc.operator, afterBytes, bytesErr, beforeBytes)
+					}
+					if target.Access() != mode {
+						t.Fatalf("%s changed target access to %d; want %d", tc.operator, target.Access(), mode)
+					}
 					next, readErr := readStreamByte(file, "test")
-					if readErr != nil || next != tc.input[0] { t.Fatalf("%s consumed input before rejecting access: next=%q, err=%v; want %q", tc.operator, next, readErr, tc.input[0]) }
+					if readErr != nil || next != tc.input[0] {
+						t.Fatalf("%s consumed input before rejecting access: next=%q, err=%v; want %q", tc.operator, next, readErr, tc.input[0])
+					}
 				})
 			}
 		}
 	})
-
 }
 
 func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
