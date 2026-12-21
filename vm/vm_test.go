@@ -29965,7 +29965,6 @@ func TestReadStringOperatorFullPartialAndValidation(t *testing.T) {
 	})
 }
 
-
 func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
