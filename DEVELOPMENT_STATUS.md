@@ -4155,3 +4155,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-mixed-token-readline-cr-increment-1685.md`.
+
+
+## Increment 1686 — IMPLEMENTED / CI PENDING
+- [x] Added deferred EOF + UnreadByte regression coverage.
+- [x] Verified VM `read` returns the pushed-back byte before EOF.
+- [x] Verified EOF closes the file exactly once.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-pushback-deferred-eof-increment-1686.md`.
