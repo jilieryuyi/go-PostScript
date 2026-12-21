@@ -14454,11 +14454,20 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
 			t.Fatalf("initial data+error Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
 		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable while deferred error blocks appended data = %d, %v; want 0, nil", available, err)
+		}
 		if n, err := file.Write([]byte("y")); n != 1 || err != nil {
 			t.Fatalf("Write after deferred error = %d, %v; want 1, nil", n, err)
 		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable after append but before deferred error delivery = %d, %v; want 0, nil", available, err)
+		}
 		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
 			t.Fatalf("Read deferred error after append = %d, %v; want original error", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after deferred error delivery = %d, %v; want 1, nil", available, err)
 		}
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'y' {
 			t.Fatalf("Read appended data after deferred error = %d, %q, %v; want 1, y, nil", n, one[0], err)
