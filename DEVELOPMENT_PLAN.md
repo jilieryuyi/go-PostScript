@@ -3337,3 +3337,14 @@
 - [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
 - [ ] Reconcile hosted CI for source and documentation commits.
 - Plan: docs/plans/2026-12-21-readline-cr-lookahead-deferred-eof-increment-1637.md.
+
+
+## Increment 1638 — token comment line endings and EOF
+- [x] Cover PostScript comment termination with LF, bare CR, and CRLF before the next token.
+- [x] Verify token skips each comment terminator sequence and returns the following object.
+- [x] Verify exactly the first token's terminating whitespace is consumed and the next byte remains available.
+- [x] Cover EOF inside a trailing comment, including false result and exactly-once file closure.
+- [x] Reuse vm/vm_test.go and vmCountingCloser; no new test file or helper.
+- [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
+- [ ] Reconcile hosted CI for source and documentation commits.
+- Plan: docs/plans/2026-12-21-token-comment-line-endings-eof-increment-1638.md.
