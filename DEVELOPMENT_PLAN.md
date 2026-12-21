@@ -6776,3 +6776,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-managed-array-view-aload-astore-increment-2043.md.
+
+
+## Increment 2044 — nested managed-array view put aliasing
+- [x] Verify VM-created nested getinterval views use view-relative scalar put indices.
+- [x] Verify nested-view writes are visible through the full backing-array alias.
+- [x] Verify negative/end-of-view indices and ReadOnly/ExecuteOnly/NoAccess permissions fail atomically.
+- [x] Reuse vm/vm_test.go; existing putinterval overlap tests already cover bulk alias snapshots.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-nested-managed-array-put-alias-increment-2044.md.
