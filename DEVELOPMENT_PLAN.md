@@ -6585,3 +6585,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance; runner queue remains unresolved.
 - Plan archive: docs/plans/2026-12-22-integer-copy-composite-reference-identity-increment-2014.md.
+
+## Increment 2015 — Integer copy stack-capacity preflight
+- [x] Added exact-boundary success coverage when consuming the count operand frees the final required slot.
+- [x] Added multi-item success coverage when duplicate capacity exactly fills the stack limit.
+- [x] Added insufficient-capacity rejection coverage asserting `ErrStackOverflow` and complete operand-stack preservation.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-integer-copy-stack-capacity-preflight-increment-2015.md.
