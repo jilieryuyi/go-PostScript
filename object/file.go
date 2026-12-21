@@ -154,6 +154,12 @@ func (f *File) Read(p []byte) (int, error) {
 		}
 		return 0, err
 	}
+	// Once EOF has been observed, do not consult a non-conforming or
+	// one-shot reader again; the exhausted state is stable.
+	if f.eof {
+		f.canUnread = false
+		return 0, io.EOF
+	}
 
 	n, err := f.reader.Read(p)
 	if n < 0 || n > len(p) {
