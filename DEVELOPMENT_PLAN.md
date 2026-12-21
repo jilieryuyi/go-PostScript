@@ -5049,3 +5049,11 @@
 - [x] 复用现有 `sequenceFileReader` 与 `retryableFlushWriter`，无新增辅助类型、测试文件或生产代码改动。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 验收。
 - 计划：`docs/plans/2026-12-22-readwrite-flush-pushback-retry-increment-1830.md`。实现完成度 100%，验证待完成。
+
+
+## Increment 1831 — BytesAvailable across deferred-error boundary
+- [x] 在现有 `object/object_test.go` 增加 Len-capable reader 回归，验证延迟非 EOF 错误前不可提前报告其后的缓冲字节。
+- [x] 验证调用方观察到延迟错误后，`BytesAvailable()` 恢复报告底层缓冲字节数量；消费后数量归零。
+- [x] 测试复用既有测试文件和测试组织，仅新增一个小型 reader fixture，无生产代码改动。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 hosted CI 验收。
+- 计划：`docs/plans/2026-12-22-bytes-available-deferred-error-boundary-increment-1831.md`。实现完成度 100%，验证待完成。
