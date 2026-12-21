@@ -4608,8 +4608,7 @@ func TestBinaryNumericMathOperators(t *testing.T) {
 		{"exp positive zero negative power", "exp", object.Object{Kind: object.RealKind, Value: math.Copysign(0, 1)}, object.Object{Kind: object.IntegerKind, Value: int64(2)}, 0},
 		{"exp negative base even integer power", "exp", object.Object{Kind: object.IntegerKind, Value: int64(-3)}, object.Object{Kind: object.RealKind, Value: 2.0}, 9},
 		{"exp negative base odd integer-valued real power", "exp", object.Object{Kind: object.IntegerKind, Value: int64(-2)}, object.Object{Kind: object.RealKind, Value: 3.0}, -8},
-		{"exp positive base underflow to zero", "exp", object.Object{Kind: object.RealKind, Value: 0.5}, object.Object{Kind: object.IntegerKind, Value: int64(-2000)}, 0},
-
+		{"exp positive base underflow to zero", "exp", object.Object{Kind: object.IntegerKind, Value: int64(2)}, object.Object{Kind: object.IntegerKind, Value: int64(-2000)}, 0},
 
 	}
 	for _, test := range tests {
@@ -4680,11 +4679,17 @@ func TestBinaryNumericMathOperatorsRejectInvalidInputsAtomically(t *testing.T) {
 				t.Fatalf("%s consumed operands on failure: stack depth = %d", test.operator, context.OperandStack.Len())
 			}
 			gotRight, err := context.OperandStack.Peek(0)
-			if err != nil || gotRight.Kind != test.right.Kind || gotRight.Value != test.right.Value {
+			rightValueMatches := gotRight.Value == test.right.Value ||
+				(gotRight.Kind == object.RealKind && test.right.Kind == object.RealKind &&
+					math.IsNaN(gotRight.Value.(float64)) && math.IsNaN(test.right.Value.(float64)))
+			if err != nil || gotRight.Kind != test.right.Kind || !rightValueMatches {
 				t.Fatalf("%s changed right operand: %#v, %v", test.operator, gotRight, err)
 			}
 			gotLeft, err := context.OperandStack.Peek(1)
-			if err != nil || gotLeft.Kind != test.left.Kind || gotLeft.Value != test.left.Value {
+			leftValueMatches := gotLeft.Value == test.left.Value ||
+				(gotLeft.Kind == object.RealKind && test.left.Kind == object.RealKind &&
+					math.IsNaN(gotLeft.Value.(float64)) && math.IsNaN(test.left.Value.(float64)))
+			if err != nil || gotLeft.Kind != test.left.Kind || !leftValueMatches {
 				t.Fatalf("%s changed left operand: %#v, %v", test.operator, gotLeft, err)
 			}
 		})
@@ -25815,7 +25820,6 @@ func TestInterpreterScopesBOSArrayIdentityBySequenceAndRange(t *testing.T) {
 		assertFalse(t, execute(t, source))
 	})
 }
-
 
 func TestUnaryIntegerRoundingIdentityBoundaries(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
