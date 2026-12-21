@@ -38778,3 +38778,89 @@ func TestExecutionContextDictionaryInitializationFailureCanRetryWithoutLeaks(t *
 		t.Fatal("successful execution after initialization retry did not release temporary execution resources")
 	}
 }
+
+func TestExecutePreservesCallbackBudgetConsumptionAcrossExhaustionAndReuse(t *testing.T) {
+	registry := NewOperatorRegistry()
+	operatorName := "increment-1903-account-callback-work"
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(19031)}
+	if err := registry.Register(operatorName, func(context *ExecutionContext) error {
+		if err := context.OperandStack.Push(sentinel); err != nil {
+			return err
+		}
+		// OperatorRegistry.Execute has already accounted for the operator
+		// dispatch. Extension callbacks may account for their own work too.
+		if err := context.Tick(); err != nil {
+			return err
+		}
+		if err := context.Tick(); err != nil {
+			return err
+		}
+		return context.Tick()
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	context, err := NewExecutionContext(8, 4, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: operatorName},
+		{Kind: object.IntegerKind, Value: int64(19032)},
+	}})
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute error = %v, want ErrExecutionLimit", err)
+	}
+	if got := context.Steps(); got != 3 {
+		t.Fatalf("steps after callback budget exhaustion = %d, want 3", got)
+	}
+	if got := context.RemainingBudget(); got != 0 {
+		t.Fatalf("remaining budget after callback exhaustion = %d, want 0", got)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after callback exhaustion = %d, want preserved callback result depth 1", got)
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got != sentinel {
+		t.Fatalf("preserved callback result = %#v, %v; want %#v", got, err, sentinel)
+	}
+	if context.ExecutionStack != nil || context.executionGuard.isActive() {
+		t.Fatal("callback budget exhaustion did not restore context attachment and release guard")
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("pending execution depth after exhaustion = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if value != (object.Object{}) {
+			t.Fatalf("execution backing slot %d retained %#v after exhaustion", index, value)
+		}
+	}
+
+	// Raise the private test budget to model a caller explicitly granting more
+	// work, then prove the same interpreter resumes from the accounted step.
+	context.budget = 4
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(19032)},
+	}}); err != nil {
+		t.Fatalf("Execute after budget extension: %v", err)
+	}
+	if got := context.Steps(); got != 4 {
+		t.Fatalf("steps after resumed execution = %d, want 4", got)
+	}
+	if got := context.RemainingBudget(); got != 0 {
+		t.Fatalf("remaining budget after resumed execution = %d, want 0", got)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19032) {
+		t.Fatalf("resumed execution result = %#v, %v; want integer 19032", got, err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got != sentinel {
+		t.Fatalf("callback result after resume = %#v, %v; want %#v", got, err, sentinel)
+	}
+	if context.ExecutionStack != nil || context.executionGuard.isActive() || interpreter.ExecutionStack.Len() != 0 {
+		t.Fatal("resumed execution did not leave VM execution state clean")
+	}
+}
