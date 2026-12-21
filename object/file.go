@@ -157,6 +157,9 @@ func (f *File) Read(p []byte) (int, error) {
 
 	n, err := f.reader.Read(p)
 	if n < 0 || n > len(p) {
+		// A failed read cannot leave the previous successful byte eligible
+		// for UnreadByte; otherwise callers could replay stale input.
+		f.canUnread = false
 		return 0, fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(p))
 	}
 	if n > 0 {
