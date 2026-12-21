@@ -49174,7 +49174,6 @@ func TestCloseFileOperatorCloseErrorPreservesOperandAndFinalizes(t *testing.T) {
 	}
 }
 
-
 func TestClosedFileOperatorBehaviorMatrix(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
