@@ -29,6 +29,6 @@ Strengthen the new `forall` implementation at its execution-boundary and control
 
 ## Progress
 - [x] Audit composite read-access and snapshot construction paths.
-- [ ] Add grouped empty-composite and control-flow tests in `vm/vm_test.go`.
-- [ ] Add mutation/snapshot and budget-boundary regressions.
+- [x] Add grouped empty-array/string/dictionary and `exit` tests in `vm/vm_test.go`.
+- [x] Add nested-`forall`, `stop/stopped`, execution-budget, and source-mutation snapshot regressions.
 - [ ] Hosted CI acceptance.
