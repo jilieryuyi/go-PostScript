@@ -19857,3 +19857,69 @@ func TestFileReadWriteSharedFlushDiscardsPushbackAfterDeferredEOFAndDrainsPublis
 		t.Fatalf("Read after Flush = %d, %v; want stable EOF", n, err)
 	}
 }
+
+
+func TestFileReadWriteSharedFailedFlushPreservesPushbackAfterPublishingBytes(t *testing.T) {
+	flushErr := errors.New("shared output flush failed after publishing pushed-back input")
+	stream := &sharedFlushAppendStream{
+		readable:    []byte("old"),
+		staged:      []byte("new"),
+		flushErr:    flushErr,
+		eofWithData: true,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
+		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 3, old, nil", n, data[:n], err)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after data+EOF Read: eof=%v pendingErr=%v; want deferred EOF", file.eof, file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before failed Flush: %v", err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable before failed Flush = %d, %v; want pushed-back byte only", available, err)
+	}
+
+	if err := file.Flush(); !errors.Is(err, flushErr) {
+		t.Fatalf("Flush error = %v; want %v", err, flushErr)
+	}
+	if stream.flushes != 1 || string(stream.readable) != "new" || len(stream.staged) != 0 {
+		t.Fatalf("endpoint after failed Flush: flushes=%d readable=%q staged=%q; want 1, new, empty", stream.flushes, stream.readable, stream.staged)
+	}
+	if !file.hasPending || file.pendingByte != 'd' || file.canUnread {
+		t.Fatalf("pushback after failed Flush: hasPending=%v byte=%q canUnread=%v; want pushed-back d", file.hasPending, file.pendingByte, file.canUnread)
+	}
+	if file.eof || file.pendingErr == io.EOF || file.IsClosed() {
+		t.Fatalf("state after failed Flush: eof=%v pendingErr=%v closed=%v; want reopened input and open file", file.eof, file.pendingErr, file.IsClosed())
+	}
+
+	var got []byte
+	for i := 0; i < 2; i++ {
+		n, err := file.Read(data[:])
+		if err != nil {
+			t.Fatalf("Read published sequence %d = %d, %q, %v; want data without error", i+1, n, data[:n], err)
+		}
+		got = append(got, data[:n]...)
+	}
+	if string(got) != "dnew" {
+		t.Fatalf("bytes delivered after failed Flush = %q; want pushed-back d followed by new", got)
+	}
+	if got := string(stream.readBytes); got != "oldnew" {
+		t.Fatalf("bytes consumed from shared endpoint = %q; want oldnew exactly once", got)
+	}
+	if len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("remaining readable/staged bytes = %q/%q; want empty", stream.readable, stream.staged)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after published sequence = %d, %v; want EOF", n, err)
+	}
+	if !file.eof || file.pendingErr != nil || file.IsClosed() {
+		t.Fatalf("final state: eof=%v pendingErr=%v closed=%v; want stable EOF and open file", file.eof, file.pendingErr, file.IsClosed())
+	}
+}
