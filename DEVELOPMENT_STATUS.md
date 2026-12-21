@@ -3484,3 +3484,11 @@
 - [ ] Hosted CI acceptance and any required fixes.
 - Production implementation unchanged; existing Flush ordering and failure-state handling satisfy the tested contract.
 - Plan: docs/plans/2026-12-21-readwrite-input-discard-failure-increment-1610.md.
+
+## Increment 1611 — IMPLEMENTED / CI PENDING
+- [x] Updated File.Close to flush writable streams before invoking the underlying closer.
+- [x] Underlying Close is attempted even when Flush fails; errors from both stages remain discoverable with errors.Is.
+- [x] Added tests for flush-before-close order, ReadWrite mode, flush failure, dual failures, and ReadOnly mode.
+- [x] Tests remain grouped in object/object_test.go.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-closefile-flush-before-close-increment-1611.md.

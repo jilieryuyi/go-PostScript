@@ -1,6 +1,7 @@
 package object
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"sync"
@@ -320,8 +321,8 @@ func (f *File) Flush() error {
 	return nil
 }
 
-// Close closes the underlying resource once. A nil closer still transitions
-// the wrapper to closed, which is useful for bounded in-memory streams.
+// Close flushes pending output before closing the underlying resource. The
+// resource is closed even when flushing fails, and both errors are preserved.
 func (f *File) Close() error {
 	if f == nil {
 		return fmt.Errorf("object: nil file")
@@ -331,9 +332,26 @@ func (f *File) Close() error {
 	if f.closed {
 		return fmt.Errorf("object: file is already closed")
 	}
-	f.closed = true
-	if f.closer != nil {
-		return f.closer.Close()
+
+	var flushErr error
+	if f.access == FileWriteOnly || f.access == FileReadWrite {
+		if flusher, ok := f.writer.(interface{ Flush() error }); ok {
+			flushErr = flusher.Flush()
+		}
 	}
-	return nil
+
+	// Close is terminal even when Flush or the underlying Close reports an
+	// error. Still attempt the underlying close to avoid leaking the resource.
+	f.closed = true
+	var closeErr error
+	if f.closer != nil {
+		closeErr = f.closer.Close()
+	}
+	if flushErr != nil && closeErr != nil {
+		return errors.Join(flushErr, closeErr)
+	}
+	if flushErr != nil {
+		return flushErr
+	}
+	return closeErr
 }

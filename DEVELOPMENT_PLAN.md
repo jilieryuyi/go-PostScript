@@ -3075,3 +3075,11 @@
 - [x] Reuse helpers and the existing object/object_test.go; no new test file.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-readwrite-input-discard-failure-increment-1610.md.
+
+## Increment 1611 — closefile flushes output before closing
+- [x] Flush buffered output before closing write-only and read-write files.
+- [x] Still attempt underlying Close after Flush failure; preserve both errors when both fail.
+- [x] Test operation order, read-only close behavior, and terminal state after failures.
+- [x] Group tests in object/object_test.go; no new test file.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-closefile-flush-before-close-increment-1611.md.

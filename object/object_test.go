@@ -14667,10 +14667,14 @@ type flushTestWriter struct {
 	bytes.Buffer
 	flushErr error
 	flushes  int
+	events   *[]string
 }
 
 func (w *flushTestWriter) Flush() error {
 	w.flushes++
+	if w.events != nil {
+		*w.events = append(*w.events, "flush")
+	}
 	return w.flushErr
 }
 
@@ -15016,12 +15020,16 @@ func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 
 
 type countingFileCloser struct {
-	calls int
-	err   error
+	calls  int
+	err    error
+	events *[]string
 }
 
 func (c *countingFileCloser) Close() error {
 	c.calls++
+	if c.events != nil {
+		*c.events = append(*c.events, "close")
+	}
 	return c.err
 }
 
@@ -15045,6 +15053,89 @@ func (w *blockingFileWriter) Write(p []byte) (int, error) {
 	close(w.started)
 	<-w.release
 	return len(p), nil
+}
+
+func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
+	t.Run("flushes output before closing", func(t *testing.T) {
+		var events []string
+		writer := &flushTestWriter{events: &events}
+		closer := &countingFileCloser{events: &events}
+		file, err := NewFile(nil, writer, closer, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+		if got := strings.Join(events, ","); got != "flush,close" {
+			t.Fatalf("close event order = %q, want flush,close", got)
+		}
+		if !file.IsClosed() || closer.calls != 1 {
+			t.Fatalf("closed = %v, close calls = %d; want true, 1", file.IsClosed(), closer.calls)
+		}
+	})
+
+	t.Run("read-write close flushes output", func(t *testing.T) {
+		writer := &flushTestWriter{}
+		closer := &countingFileCloser{}
+		file, err := NewFile(strings.NewReader("input"), writer, closer, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+		if writer.flushes != 1 || closer.calls != 1 {
+			t.Fatalf("flushes = %d, close calls = %d; want 1, 1", writer.flushes, closer.calls)
+		}
+	})
+
+	t.Run("flush failure still closes and is returned", func(t *testing.T) {
+		flushErr := errors.New("close flush failed")
+		closer := &countingFileCloser{}
+		file, err := NewFile(nil, &flushTestWriter{flushErr: flushErr}, closer, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Close(); !errors.Is(err, flushErr) {
+			t.Fatalf("Close error = %v, want flush error %v", err, flushErr)
+		}
+		if !file.IsClosed() || closer.calls != 1 {
+			t.Fatalf("closed = %v, close calls = %d; want true, 1", file.IsClosed(), closer.calls)
+		}
+	})
+
+	t.Run("flush and close errors are both preserved", func(t *testing.T) {
+		flushErr := errors.New("flush failed")
+		closeErr := errors.New("close failed")
+		closer := &countingFileCloser{err: closeErr}
+		file, err := NewFile(nil, &flushTestWriter{flushErr: flushErr}, closer, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = file.Close()
+		if !errors.Is(err, flushErr) || !errors.Is(err, closeErr) {
+			t.Fatalf("Close error = %v, want both %v and %v", err, flushErr, closeErr)
+		}
+		if closer.calls != 1 || !file.IsClosed() {
+			t.Fatalf("close calls = %d, closed = %v; want 1, true", closer.calls, file.IsClosed())
+		}
+	})
+
+	t.Run("read-only close does not flush", func(t *testing.T) {
+		writer := &flushTestWriter{}
+		closer := &countingFileCloser{}
+		file, err := NewFile(strings.NewReader("input"), writer, closer, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+		if writer.flushes != 0 || closer.calls != 1 {
+			t.Fatalf("flushes = %d, close calls = %d; want 0, 1", writer.flushes, closer.calls)
+		}
+	})
 }
 
 func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {

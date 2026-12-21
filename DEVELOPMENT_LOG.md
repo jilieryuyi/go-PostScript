@@ -3173,3 +3173,12 @@
 - 生产实现无需修改，本轮补齐 ReadWrite 输入侧失败路径的回归保护。
 - 计划：docs/plans/2026-12-21-readwrite-input-discard-failure-increment-1610.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1611: closefile flushes output before close
+- 对照 Adobe PostScript Language Reference 第三版的 closefile 定义，确认输出文件执行 closefile 前必须先执行 flushfile。
+- 修正 File.Close：可写文件先调用 writer.Flush，再关闭底层资源；Flush 失败仍继续关闭，避免资源泄漏。
+- Flush 与 Close 同时失败时使用 errors.Join 保留两个错误，便于 errors.Is 检查。
+- 在 object/object_test.go 增加顺序、ReadWrite、Flush 失败、双重错误及 ReadOnly 不刷新测试。
+- 复用既有测试文件和 helper，不增加测试文件。
+- 计划：docs/plans/2026-12-21-closefile-flush-before-close-increment-1611.md。
+- Hosted CI 待验证。
