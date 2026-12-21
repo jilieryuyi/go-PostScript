@@ -19562,3 +19562,44 @@ func TestFileReadWriteSharedEndpointPartialWriteWithEOFErrorClearsEOF(t *testing
 	}
 }
 
+func TestFileReadWriteSharedFlushAfterObservedEOFDrainsPublishedBytes(t *testing.T) {
+	stream := &sharedFlushAppendStream{
+		readable: []byte("old"),
+		staged:   []byte("new"),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
+		t.Fatalf("initial Read = %d, %q, %v; want 3, old, nil", n, data[:n], err)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read at initial EOF = %d, %v; want 0, EOF", n, err)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("Flush after observed EOF: %v", err)
+	}
+	if stream.flushes != 1 {
+		t.Fatalf("endpoint flush count = %d; want 1", stream.flushes)
+	}
+	if len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("remaining readable/staged bytes = %q/%q; want both empty after Flush drains newly published bytes", stream.readable, stream.staged)
+	}
+	if stream.readCalls != 4 {
+		t.Fatalf("endpoint read calls = %d; want 4 (initial data, initial EOF, published data, final EOF)", stream.readCalls)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after Flush = eof:%v pendingErr:%v; want latched EOF after draining published bytes", file.eof, file.pendingErr)
+	}
+	if file.IsClosed() {
+		t.Fatal("Flush closed the shared ReadWrite file")
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after Flush = %d, %v; want stable EOF", n, err)
+	}
+}
+
