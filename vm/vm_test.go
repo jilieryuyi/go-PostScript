@@ -39105,3 +39105,80 @@ func TestExecuteRestoresRemovedUserDictionaryAfterNestedScopeFailure(t *testing.
 		t.Fatal("successful reuse retained execution resources")
 	}
 }
+
+
+func TestExecuteRollsBackClearDictStackAfterLaterFailure(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(12, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	system, user := context.SystemDictionary, context.UserDictionary
+	outer, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := object.Object{Kind: object.LiteralNameKind, Value: "clear-rollback-value"}
+	if err := outer.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(19071)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := inner.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(19072)}); err != nil {
+		t.Fatal(err)
+	}
+	for _, dictionary := range []*object.Dictionary{outer, inner} {
+		if err := context.DictionaryStack.Push(dictionary); err != nil {
+			t.Fatal(err)
+		}
+	}
+	entry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "cleardictstack", Executable: true},
+		{Kind: object.NameKind, Value: "missing_after_cleardictstack_increment_1907", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute after cleardictstack = %v, want ErrUndefinedName", err)
+	}
+	if len(context.DictionaryStack.values) != len(entry) {
+		t.Fatalf("dictionary depth after failed clear transaction = %d, want %d", len(context.DictionaryStack.values), len(entry))
+	}
+	for index, want := range entry {
+		if context.DictionaryStack.values[index] != want {
+			t.Fatalf("dictionary stack entry %d = %p, want original %p", index, context.DictionaryStack.values[index], want)
+		}
+	}
+	if context.SystemDictionary != system || context.UserDictionary != user ||
+		context.userDictionaryIdentity != user {
+		t.Fatal("failed cleardictstack execution changed permanent dictionary identities")
+	}
+	if got, found, err := inner.Get(key); err != nil || !found || got.Value != int64(19072) {
+		t.Fatalf("inner dictionary content after rollback = %#v, found=%v, err=%v", got, found, err)
+	}
+	if got, found, err := outer.Get(key); err != nil || !found || got.Value != int64(19071) {
+		t.Fatalf("outer dictionary content after rollback = %#v, found=%v, err=%v", got, found, err)
+	}
+	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("failed cleardictstack transaction retained execution resources")
+	}
+
+	// The restored top scope remains active for normal lookup and execution.
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "clear-rollback-value", Executable: true},
+	}}); err != nil {
+		t.Fatalf("Execute after cleardictstack rollback: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19072) {
+		t.Fatalf("lookup after clear rollback = %#v, %v; want inner value 19072", got, err)
+	}
+	if len(context.DictionaryStack.values) != len(entry) {
+		t.Fatalf("dictionary depth after interpreter reuse = %d, want %d", len(context.DictionaryStack.values), len(entry))
+	}
+}
