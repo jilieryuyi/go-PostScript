@@ -5135,3 +5135,5 @@
 - Verifies the next key/value scheduling reports ErrStackOverflow while retaining the first pair.
 - Reused existing vm/vm_test.go; no production change. Local execution and hosted CI validation remain pending.
 
+- CI run 50869610359 for test commit ee79f3d8 remains queued; test job has not started. No pass/fail conclusion is available.
+
