@@ -4014,3 +4014,10 @@
 - After invalid count rejection, BytesAvailable remains 1, a second UnreadByte is rejected, and the original pushed-back byte remains readable after the reader resumes valid behavior.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-invalid-count-pushback-state-increment-1714.md.
+
+
+## 2026-12-21 — Increment 1715: no-progress read after pushback consumption
+- Added a subtest to TestFileReadDefersErrorsUntilReturnedBytesAreConsumed using the existing sequenceFileReader.
+- The pushed-back byte is returned when the underlying read makes no progress; a subsequent (0, nil) read invalidates UnreadByte eligibility.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-no-progress-after-pushback-increment-1715.md.
