@@ -30262,3 +30262,67 @@ func TestTokenOperatorFileFormPreservesOperandsOnErrorsAndOverflow(t *testing.T)
 		}
 	})
 }
+
+
+func TestTokenOperatorReadsOneObjectFromFile(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 2, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := object.NewFile(strings.NewReader(" 123 /name [1 2] (x) % trailing comment\n"), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	readToken := func(wantKind object.Kind, wantValue any) {
+		t.Helper()
+		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("file token: %v", err)
+		}
+		if context.OperandStack.Len() != 3 {
+			t.Fatalf("successful file token stack depth = %d; want 3", context.OperandStack.Len())
+		}
+		flag := context.OperandStack.values[2]
+		got := context.OperandStack.values[1]
+		if flag.Kind != object.BooleanKind || flag.Value != true {
+			t.Fatalf("file token flag = %#v; want true", flag)
+		}
+		if got.Kind != wantKind || !reflect.DeepEqual(got.Value, wantValue) {
+			t.Fatalf("file token object = %#v; want kind %s value %#v", got, wantKind, wantValue)
+		}
+		if context.OperandStack.values[0].Value != file {
+			t.Fatal("file token did not preserve the original file below the token")
+		}
+		context.OperandStack.values = context.OperandStack.values[:1]
+	}
+	readToken(object.IntegerKind, int64(123))
+	readToken(object.LiteralNameKind, "name")
+	readToken(object.ArrayKind, []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	})
+	readToken(object.StringKind, "x")
+
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("file token at EOF: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("EOF file token stack depth = %d; want 2", context.OperandStack.Len())
+	}
+	if context.OperandStack.values[0].Value != file || context.OperandStack.values[1].Kind != object.BooleanKind || context.OperandStack.values[1].Value != false {
+		t.Fatalf("EOF file token stack = %#v; want file false", context.OperandStack.values)
+	}
+}
