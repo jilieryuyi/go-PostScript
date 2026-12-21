@@ -6204,3 +6204,10 @@
 - Reused vm/vm_test.go; no production change and no new test file.
 - Test commit: 70c174f363a16b4d262904b371b6e837a2518b4e; formatting follow-up: faacc89885f668f6e293c920dafcf0b9a53d1e03. Plan archive: docs/plans/2026-12-22-read-string-target-access-matrix-increment-2059.md.
 - Runtime tests have not been executed; hosted CI terminal result pending.
+## 2026-12-22 — Increment 2060
+- Audited readline destination access validation; the operator checks ReadWrite access before consuming stream input.
+- Added grouped access-mode coverage for ReadWrite, ReadOnly, ExecuteOnly, and NoAccess in the existing readline test group.
+- Verified successful line substring/terminator behavior and rejected-mode preservation of operands, backing bytes, access mode, and first unread input byte.
+- Reused vm/vm_test.go; no production change and no new test file.
+- Test commit: f2f97606a8c48741ea210ab8f3e6d06e40d64e78. Plan archive: docs/plans/2026-12-22-readline-target-access-matrix-increment-2060.md.
+- Runtime tests have not been executed; hosted CI terminal result pending.
