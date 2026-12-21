@@ -98,3 +98,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-partial-short-write-recovery-increment-1744.md.
+
+
+## Increment 1745 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added shared partial-write transient-error recovery regression in object/object_test.go.
+- [x] Verified accepted prefix count and underlying error propagation.
+- [x] Verified accepted prefix is readable and EOF is reached.
+- [x] Retried only the unwritten suffix after clearing the transient error; verified exact byte visibility.
+- [x] Verified BytesAvailable and EOF state after recovery.
+- [x] Reused partialWriteSharedStream; no production change or new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-shared-partial-write-error-recovery-increment-1745.md.
