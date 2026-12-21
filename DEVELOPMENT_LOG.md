@@ -2788,3 +2788,9 @@
 
 ### Increment 1580 follow-up
 - Added stable procedure-identity cycle detection and a regression for aliased procedure values with distinct child slices.
+
+
+## 2026-12-21 — Increment 1581 bind executable traversal boundaries
+- Added consolidated VM regression coverage for literal arrays and unresolved executable names.
+- Confirmed intended boundary: bind does not recurse into literal arrays and does not replace names that do not resolve to operators.
+- Hosted CI validation pending.
