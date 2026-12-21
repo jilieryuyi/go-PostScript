@@ -18774,3 +18774,48 @@ func TestReadWriteFilePartialSharedWriteClearsEOFAndPreservesWriteResult(t *test
 		})
 	}
 }
+
+
+func TestReadWriteFileCloseReleasesPushbackAndDeferredEOFAfterFlushFailure(t *testing.T) {
+	flushErr := errors.New("close output flush failure")
+	stream := &sharedEOFAppendStream{data: []byte("a")}
+	writer := &flushTestWriter{flushErr: flushErr}
+	closer := &countingFileCloser{}
+	file, err := NewFile(stream, writer, closer, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read with deferred EOF = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after data+EOF Read: eof=%v pendingErr=%v; want deferred EOF", file.eof, file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before Close: %v", err)
+	}
+
+	if err := file.Close(); !errors.Is(err, flushErr) {
+		t.Fatalf("Close = %v; want output flush error %v", err, flushErr)
+	}
+	if writer.flushes != 1 || closer.calls != 1 {
+		t.Fatalf("endpoint calls: Flush=%d Close=%d; want 1, 1", writer.flushes, closer.calls)
+	}
+	if !file.IsClosed() {
+		t.Fatal("Close with flush failure left file open")
+	}
+	if file.reader != nil || file.writer != nil || file.closer != nil {
+		t.Fatalf("endpoints retained after Close: reader=%T writer=%T closer=%T", file.reader, file.writer, file.closer)
+	}
+	if file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 || file.hasPending || file.lastReadByte != 0 || file.canUnread {
+		t.Fatal("pushback or deferred EOF state retained after failed-flush Close")
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("repeated Close = %v; want nil", err)
+	}
+	if writer.flushes != 1 || closer.calls != 1 {
+		t.Fatalf("repeated Close retried endpoint operations: Flush=%d Close=%d; want 1, 1", writer.flushes, closer.calls)
+	}
+}
