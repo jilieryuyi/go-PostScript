@@ -14,7 +14,7 @@ Verify Close releases the combined state where a shared endpoint returned its fi
 - [ ] focused Close/UnreadByte tests
 - [ ] full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, coverage gates
-- [ ] hosted Go CI
+- [x] Hosted Go CI #5271 (`50866495623`) created for test commit `d854bbec`; its `test` job is queued with no executed steps.
 
 ## Progress
 - [x] Regression test added in existing object test file using the existing stream fixture.
