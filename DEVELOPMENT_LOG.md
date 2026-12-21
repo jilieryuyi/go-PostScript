@@ -5569,3 +5569,11 @@
 - 确认 CI #5364 已为首次测试提交 `23e73eff83a6750a20485e46cf61740a8d538fe9` 创建，当前 queued。
 - 复核精确容量成功用例，将 execution limit 从 4 收紧为 2，使初始程序批次和 exec 数组扩展恰好分别达到容量边界；修正提交 `06608f2e302652e5f4ee64ae44efceb9b260a451`。
 - 最新提交尚未观察到对应 CI run；#5363/#5364 均 queued，无格式/测试/Race/Fuzz/Vet/覆盖率结果。
+
+
+## 2026-12-22 — Increment 1959: executable array payload validation
+- 审计普通可执行数组的 scheduleObject 分支，发现 Value=nil 且 Children=nil 会被当作零元素数组静默执行。
+- 修复为仅将非 nil Children（包括合法空切片）作为内联数组；缺少 payload 时返回明确错误。
+- 在 vm/vm_test.go 增加回归用例，验证错误、操作数保留、执行栈清理、guard 释放及解释器可复用。
+- 未新增测试文件；本地 gofmt/测试尚未运行，等待 CI 验证。
+- 计划：`docs/plans/2026-12-22-executable-array-payload-validation-increment-1959.md`。

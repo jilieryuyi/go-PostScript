@@ -1668,3 +1668,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Go CI #5364 was created for commit `23e73eff83a6750a20485e46cf61740a8d538fe9`.
 - [x] Tightened the exact-capacity test to use execution limit 2 in follow-up commit `06608f2e302652e5f4ee64ae44efceb9b260a451`.
 - [ ] No CI run for the final source commit was visible at the latest poll; #5363 and #5364 remain queued, so no validation result is available.
+
+
+## Increment 1959 — IMPLEMENTED / CI PENDING
+- [x] scheduleObject now rejects executable arrays with missing payload instead of silently treating them as empty.
+- [x] Non-nil inline Children, including an empty slice, remain valid.
+- [x] Regression checks operand preservation, execution-state cleanup, guard release, and interpreter reuse.
+- [x] Test added to existing vm/vm_test.go; no extra test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Hosted CI acceptance; prior runs #5363–#5365 were queued at last poll.
+- Plan: `docs/plans/2026-12-22-executable-array-payload-validation-increment-1959.md`.

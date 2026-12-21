@@ -41430,3 +41430,39 @@ func TestExecInlineArrayExpansionCapacityIsAtomic(t *testing.T) {
 		}
 	})
 }
+
+
+func TestInterpreterRejectsExecutableArrayWithoutContents(t *testing.T) {
+	context, err := NewExecutionContext(4, 4, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	malformed := object.Object{Kind: object.ArrayKind, Executable: true}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{malformed}})
+	if err == nil || !strings.Contains(err.Error(), "executable array has no valid contents") {
+		t.Fatalf("execute malformed executable array = %v, want invalid contents error", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack depth = %d, want preserved malformed array", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.ArrayKind || !got.Executable || got.Value != nil || got.Children != nil {
+		t.Fatalf("preserved malformed executable array = %#v, %v", got, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
+		t.Fatal("malformed executable array retained pending execution state")
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after malformed array failure")
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.IntegerKind, Value: int64(1959)}}}); err != nil {
+		t.Fatalf("interpreter reuse after malformed array: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack depth after interpreter reuse = %d, want 2", context.OperandStack.Len())
+	}
+}

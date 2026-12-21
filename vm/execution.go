@@ -214,8 +214,11 @@ func scheduleObject(stack *ExecutionStack, value object.Object) error {
 		if !value.Executable {
 			return stack.Push(normalizeRuntimeObject(value))
 		}
-		if value.Children != nil || value.Value == nil {
+		if value.Children != nil {
 			return pushExecutionObjects(stack, value.Children)
+		}
+		if value.Value == nil {
+			return fmt.Errorf("vm: executable array has no valid contents")
 		}
 		if array, ok := value.Value.(*object.Array); ok && array != nil {
 			values, err := array.ExecutableValues()
