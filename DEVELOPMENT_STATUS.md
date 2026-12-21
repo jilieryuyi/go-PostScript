@@ -2353,4 +2353,4 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Both tests assert final stack depth, retained capacity limit, and exact values.
 - [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
-- [ ] Hosted CI terminal result pending for the source commit.
+- [ ] Hosted CI terminal result pending; Go CI run #5473 (`50914403200`) is queued on source commit `aecc68efe1b1626850a60c0c9fffa29233345163`.
