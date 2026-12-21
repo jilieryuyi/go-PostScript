@@ -121,6 +121,9 @@ func (f *File) Read(p []byte) (int, error) {
 			f.canUnread = true
 			if err != nil {
 				f.pendingErr = err
+				if err == io.EOF {
+					f.eof = true
+				}
 			}
 			return n + 1, nil
 		}
@@ -128,6 +131,9 @@ func (f *File) Read(p []byte) (int, error) {
 		f.canUnread = true
 		if err != nil {
 			f.pendingErr = err
+			if err == io.EOF {
+				f.eof = true
+			}
 		}
 		return 1, nil
 	}
@@ -147,6 +153,9 @@ func (f *File) Read(p []byte) (int, error) {
 		f.canUnread = true
 		if err != nil {
 			f.pendingErr = err
+			if err == io.EOF {
+				f.eof = true
+			}
 			return n, nil
 		}
 		return n, nil
