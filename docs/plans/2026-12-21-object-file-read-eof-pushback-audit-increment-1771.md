@@ -11,12 +11,12 @@ Audit the state transitions when an underlying Reader returns data together with
 - Compare existing consolidated tests before adding coverage; add only a demonstrated missing case to object/object_test.go.
 
 ## Validation
-- [ ] gofmt
+- [ ] gofmt / formatting gate
 - [ ] go test ./object
 - [ ] go test ./...
 - [ ] go test -race ./...
 - [ ] configured fuzz, Vet, and coverage gates
-- [ ] GitHub Actions CI
+- [ ] GitHub Actions CI (#5132 queued for current test commit).
 
 ## Dependency / CI
 - First reconcile Go CI run #5131 (run 50832377408), source SHA db0c1fe6ed8162230824cd214b42478336506dc6.
