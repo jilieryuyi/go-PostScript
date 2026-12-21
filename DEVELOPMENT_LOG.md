@@ -2659,3 +2659,10 @@
 - Inspected hosted CI #4023: the Go formatting step failed and the test step was skipped; coverage reports alone do not constitute test-suite validation.
 - Reformatted compact one-line if/for statements across the existing vm/vm_test.go, retaining the single consolidated VM test file.
 - No production behavior change and no new test file. A fresh hosted run is required for the final source SHA.
+
+## 2026-12-21 — Increment 1564 dictionary access permission matrix
+- Added dictionary permission matrix coverage for Get, Put, Delete, and CopyFrom.
+- Verified ReadOnly sources can be copied while ExecuteOnly/NoAccess sources are rejected.
+- Verified access restrictions cannot be relaxed from ExecuteOnly.
+- Reused object/dictionary_test.go; no production change or new test file.
+- Hosted CI validation pending.

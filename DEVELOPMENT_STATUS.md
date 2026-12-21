@@ -3016,3 +3016,9 @@
 - [x] Run #4023 identified a Go formatting failure; test step was skipped, so it is not a test failure result.
 - [x] Applied formatting cleanup to the consolidated vm/vm_test.go on main.
 - [ ] Await a hosted CI run on the formatting-fix commit.
+
+## Increment 1564 — IMPLEMENTED / CI PENDING
+- [x] Added consolidated dictionary access permission matrix tests.
+- [x] Added CopyFrom source/destination permission and monotonic-restriction cases.
+- [x] Reused object/dictionary_test.go; production code unchanged.
+- [ ] Hosted CI acceptance.
