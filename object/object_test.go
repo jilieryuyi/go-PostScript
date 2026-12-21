@@ -14708,8 +14708,28 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		if err := file.Flush(); err != nil {
 			t.Fatalf("Flush: %v", err)
 		}
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
-			t.Fatalf("Read after flush = %d, %q, %v; want 1, b, nil", n, one[0], err)
+		if file.IsClosed() {
+			t.Fatal("input Flush closed the file; flushfile must leave ordinary input files open")
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after flush = %d, %q, %v; want 0, EOF after draining input", n, one[0], err)
+		}
+	})
+
+	t.Run("input flush drains all remaining data", func(t *testing.T) {
+		file, err := NewFile(strings.NewReader("remaining input"), nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("Flush: %v", err)
+		}
+		if file.IsClosed() {
+			t.Fatal("Flush closed the input file")
+		}
+		var data [1]byte
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after input Flush = %d, %v; want EOF", n, err)
 		}
 	})
 
@@ -14774,11 +14794,24 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 				if err := file.UnreadByte(); err != nil {
 					t.Fatal(err)
 				}
-				if err := file.Flush(); err != nil {
-					t.Fatalf("Flush: %v", err)
+				flushErr := file.Flush()
+				if tc.err == io.EOF {
+					if flushErr != nil {
+						t.Fatalf("Flush with deferred EOF: %v", flushErr)
+					}
+					if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+						t.Fatalf("Read after Flush = %d, %v; want deferred EOF", n, err)
+					}
+					return
+				}
+				if !errors.Is(flushErr, tc.err) {
+					t.Fatalf("Flush error = %v, want deferred %v", flushErr, tc.err)
+				}
+				if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+					t.Fatalf("Read after failed Flush = %d, %q, %v; want preserved pushback x", n, one[0], err)
 				}
 				if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, tc.err) {
-					t.Fatalf("Read after Flush = %d, %v; want deferred %v", n, err, tc.err)
+					t.Fatalf("Read after preserved pushback = %d, %v; want deferred %v", n, err, tc.err)
 				}
 			})
 		}
@@ -14799,6 +14832,9 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 		if writer.flushes != 1 {
 			t.Fatalf("writer flush count = %d, want 1", writer.flushes)
+		}
+		if file.IsClosed() {
+			t.Fatal("ReadWrite Flush closed the file; flushfile must leave it open")
 		}
 		var one [1]byte
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {

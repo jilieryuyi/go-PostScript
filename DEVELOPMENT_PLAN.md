@@ -3048,8 +3048,9 @@
 - Plan: docs/plans/2026-12-21-file-flush-failure-increment-1606.md.
 
 ## Increment 1607 — preserve deferred read errors across input flush
-- [x] Verify input Flush discards wrapper pushback without erasing a deferred non-EOF reader error.
-- [x] Verify deferred EOF remains observable after Flush.
+- [x] Verify input Flush reports deferred non-EOF reader errors and preserves wrapper pushback on failure.
+- [x] Verify deferred EOF remains observable after Flush while wrapper pushback is discarded.
+- [x] Semantics refined by Increment 1614: input flushfile drains the stream to EOF without closing the ordinary input file.
 - [x] Reuse dataAndErrorReader and keep tests in object/object_test.go.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-file-flush-deferred-error-increment-1607.md.
@@ -3100,3 +3101,12 @@
 - [x] Cover shared readStreamByte and read operator behavior in vm/vm_test.go.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-input-file-auto-close-eof-increment-1613.md.
+
+## Increment 1614 — input flushfile drains through EOF
+- [x] Drain all remaining input bytes through EOF, rather than discarding only the current host buffer.
+- [x] Leave ordinary input files open after flushfile.
+- [x] Preserve wrapper pushback and deferred non-EOF errors when draining fails.
+- [x] Preserve deferred EOF observability while discarding wrapper pushback.
+- [x] Retain Discard failure/short-discard handling and group tests in object/object_test.go.
+- [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-input-flushfile-drain-eof-increment-1614.md.
