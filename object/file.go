@@ -280,9 +280,8 @@ func (f *File) Flush() error {
 		return fmt.Errorf("object: file is closed")
 	}
 
-	// Output files flush any host-side writer buffer. Input files discard
-	// bytes already prefetched by a buffered reader, matching flushfile's
-	// stream semantics without consuming bytes from an unbuffered reader.
+	// Flush output first for ReadWrite files. Input flushfile then discards
+	// buffered input and drains the remaining stream through EOF.
 	if f.access == FileWriteOnly || f.access == FileReadWrite {
 		if f.writer == nil {
 			return fmt.Errorf("object: file is not writable")
