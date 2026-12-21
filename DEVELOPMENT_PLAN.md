@@ -2677,3 +2677,10 @@
 - [x] Add paired regression tests to existing vm/vm_test.go; no new test file.
 - [ ] Verify hosted formatting, full tests, race, fuzz, and vet.
 - Plan: docs/plans/2026-12-21-postscript-interval-context-guards-increment-1568.md.
+
+## Increment 1569 — length/aload/astore context safety
+- [x] Audit length, aload, and astore direct-call preconditions.
+- [x] Add nil-context and missing-operand-stack guards to all three operators.
+- [x] Add consolidated regression tests in vm/vm_test.go; no new test file.
+- [ ] Verify hosted formatting, full tests, race, fuzz, and vet.
+- Plan: docs/plans/2026-12-21-postscript-length-array-stack-context-guards-increment-1569.md.
