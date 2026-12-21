@@ -1110,3 +1110,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] No new test file and no production change.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Plan: docs/plans/2026-12-22-execute-failure-clears-pending-references-increment-1888.md.
+
+
+## Increment 1889 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added independent-context nested Execute regression to existing vm/vm_test.go.
+- [x] Verifies both interpreters complete, retain isolated operand results, release guards, and restore context execution-stack pointers.
+- [x] No production change and no additional test file.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Plan: docs/plans/2026-12-22-independent-context-nested-execute-increment-1889.md.
