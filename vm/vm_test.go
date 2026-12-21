@@ -45128,3 +45128,37 @@ func TestIntegerCopyZeroCountConsumesOnlyCountOperand(t *testing.T) {
 		})
 	}
 }
+
+
+func TestIntegerCopyMalformedCountPayloadsPreserveOperands(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name  string
+		value any
+	}{
+		{name: "string payload", value: "2"},
+		{name: "unsigned payload", value: uint64(2)},
+		{name: "nil payload", value: nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(4, 2, 24)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(19)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: tc.value}); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			err = registry.Execute("copy", ctx)
+			if err == nil || !strings.Contains(err.Error(), "malformed integer payload") {
+				t.Fatalf("copy error = %v; want malformed integer payload error", err)
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatalf("malformed count changed operand stack: before=%#v after=%#v", before, ctx.OperandStack.values)
+			}
+		})
+	}
+}
