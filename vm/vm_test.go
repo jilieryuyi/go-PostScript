@@ -36708,3 +36708,80 @@ func TestFlushFileFailureThenCloseFileClosesPreservedInputState(t *testing.T) {
 		t.Fatalf("underlying close calls after repeated Close = %d; want 1", closer.calls)
 	}
 }
+
+
+func TestFileStringReadersRecoverAfterEOFCloseError(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		operator string
+		input    string
+		want     []byte
+	}{
+		{name: "readstring", operator: "readstring", input: "A", want: []byte("A")},
+		{name: "readhexstring", operator: "readhexstring", input: "41", want: []byte{0x41}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			closeErr := errors.New("host close failed at EOF")
+			closer := &vmCountingCloser{err: closeErr}
+			file, err := object.NewFile(strings.NewReader(tc.input), nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			target := object.NewString([]byte("zz"))
+			fileValue := object.Object{Kind: object.FileKind, Value: file}
+			stringValue := object.Object{Kind: object.StringKind, Value: target}
+			if err := context.OperandStack.Push(fileValue); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(stringValue); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
+			if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
+				t.Fatalf("first %s error = %v; want host close error %v", tc.operator, err, closeErr)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("operands after failed EOF close = %#v; want unchanged %#v", context.OperandStack.values, before)
+			}
+			if got, err := target.Bytes(); err != nil || !reflect.DeepEqual(got, []byte("zz")) {
+				t.Fatalf("target after failed EOF close = %q, %v; want unchanged zz", got, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("file lifecycle after failed EOF close: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+			}
+
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("retry %s against terminal file: %v", tc.operator, err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("retry stack = %#v; want empty substring and false", context.OperandStack.values)
+			}
+			result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+			got, err := result.Value.(*object.String).Bytes()
+			if result.Kind != object.StringKind || err != nil || len(got) != 0 ||
+				flag.Kind != object.BooleanKind || flag.Value != false {
+				t.Fatalf("retry %s result = %q / %#v, err=%v; want empty / false", tc.operator, got, flag, err)
+			}
+			if original, err := target.Bytes(); err != nil || !reflect.DeepEqual(original, []byte("zz")) {
+				t.Fatalf("original target after retry = %q, %v; want unchanged zz", original, err)
+			}
+			if closer.calls != 1 {
+				t.Fatalf("underlying Close calls after retry = %d; want 1", closer.calls)
+			}
+			_ = tc.want // expected bytes are consumed before EOF; target stays atomic on close failure.
+		})
+	}
+}
