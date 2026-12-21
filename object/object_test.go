@@ -20117,3 +20117,37 @@ func TestFileReadWriteZeroLengthReadPreservesPendingInputState(t *testing.T) {
 		}
 	})
 }
+
+
+func TestFileReadZeroLengthDoesNotCallHostReader(t *testing.T) {
+	readErr := errors.New("one-shot reader result")
+	reader := &sequenceFileReader{results: []fileReadResult{
+		{data: []byte("x"), err: readErr},
+	}}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, empty := range [][]byte{nil, {}} {
+		if n, err := file.Read(empty); n != 0 || err != nil {
+			t.Fatalf("zero-length Read = %d, %v; want 0, nil", n, err)
+		}
+		if reader.readCalls != 0 || len(reader.results) != 1 {
+			t.Fatalf("zero-length Read touched host reader: calls=%d remaining results=%d; want 0, 1",
+				reader.readCalls, len(reader.results))
+		}
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("non-empty Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if reader.readCalls != 1 || len(reader.results) != 0 || file.pendingErr != readErr {
+		t.Fatalf("state after non-empty Read: calls=%d remaining=%d pendingErr=%v; want 1, 0, deferred error",
+			reader.readCalls, len(reader.results), file.pendingErr)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("deferred Read error = %d, %v; want %v", n, err, readErr)
+	}
+}
