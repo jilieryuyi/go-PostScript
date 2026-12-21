@@ -3847,3 +3847,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-readline-recoverable-cr-error-increment-1689.md`.
+
+
+## Increment 1690 — Token to readline at deferred EOF after CR
+- [x] Add a chunked-reader regression where token consumes the final CR delimiter with deferred EOF.
+- [x] Verify token returns the literal name and true while the file remains open.
+- [x] Verify the next readline returns an empty string and false, then closes the file exactly once.
+- [x] Keep the test in `vm/vm_test.go` and use an actual CR byte.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-token-readline-deferred-eof-increment-1690.md`.
