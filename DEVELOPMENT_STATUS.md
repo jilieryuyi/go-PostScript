@@ -1560,3 +1560,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, hosted CI completion.
 - [ ] Validation pending; no local Go execution is claimed.
 - Audit: docs/plans/2026-12-22-cvs-cvrs-conversion-semantics-increment-1947.md.
+
+
+## Increment 1948 — AUDIT / REGRESSION TEST COMPLETE / VALIDATION PENDING
+- [x] `cvi` decimal truncation and int64 range boundaries reviewed.
+- [x] `cvr` finite-number requirements and numeric string conversion reviewed.
+- [x] Malformed payload, unreadable string, NaN and ±Infinity failures added to the existing conversion matrix.
+- [x] Full operand-stack preservation asserted for conversion failures.
+- [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, hosted CI completion.
+- [ ] Validation pending; no local Go execution is claimed.
+- Audit: docs/plans/2026-12-22-cvi-cvr-conversion-boundaries-increment-1948.md.
