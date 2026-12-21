@@ -2999,3 +2999,11 @@
 - 错误类型、畸形 File payload、权限错误和字节范围错误均验证操作数栈保持不变。
 - 所有 VM 用例集中追加到 vm/vm_test.go，未新增测试文件；CI 验收待完成。
 - 计划：docs/plans/2026-12-21-postscript-file-byte-operators-increment-1594.md。
+
+
+## 2026-12-21 — Increment 1595: File type/access semantics
+- FileKind 在 type 中映射为 PostScript /filetype。
+- rcheck/wcheck 现在识别 FileAccess：只读文件可读、只写文件可写、读写文件两者均可；关闭文件两者均不可。
+- eq 对 FileKind 使用底层 *object.File 指针身份比较，避免 reflect.DeepEqual 将文件内部 reader/writer 状态误当成 PostScript 对象相等。
+- 在 vm/vm_test.go 集中增加 filetype、文件身份、访问模式、关闭状态和畸形 File payload 栈原子性测试。
+- 实现提交 4129ba8；测试提交 062dce7、1c31cd1；CI 待验收。
