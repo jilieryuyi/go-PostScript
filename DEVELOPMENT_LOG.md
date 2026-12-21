@@ -4307,3 +4307,12 @@
 - Reused object/object_test.go; no production changes or new test files.
 - Formatting, local execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-pending-input-close-increment-1749.md.
+
+
+## 2026-12-21 — Increment 1750: Release File endpoints and buffered state on Close
+- Updated File.Close to release reader, writer, and closer references after the close attempt, including when Flush or endpoint Close fails.
+- Cleared wrapper-level pushback, deferred errors, EOF, unread-byte metadata, and shared-endpoint state after closure.
+- Preserved Access metadata, existing Flush-before-Close ordering, combined error reporting, and idempotent Close semantics.
+- Added success-path cleanup assertions and failed-close cleanup assertions in object/object_test.go; no new test file.
+- Local execution gates and hosted CI validation remain pending.
+- Plan: docs/plans/2026-12-21-object-file-close-resource-release-increment-1750.md.
