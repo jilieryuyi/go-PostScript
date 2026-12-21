@@ -5668,3 +5668,13 @@
 ## 2026-12-22 — CI follow-up for Increments 1965–1966
 - Actions 最近轮询：#5374 queued、#5373 queued、#5372 queued、#5371 queued、#5370 queued、#5369 queued、#5368 queued、#5367 queued、#5366 queued、#5365 queued。
 - 1965、1966代码提交暂未见可确认的CI结果；本轮没有将测试标记为通过。
+
+
+## 2026-12-22 — Increment 1967: procedure payload validation in cvx and length
+- 继续审计 ProcedureKind 消费路径，发现 cvx 会直接设置 Executable，而 length 会把 identity-bearing 且 Children=nil 的畸形过程误报为长度 0。
+- cvx、length 改为复用 requireProcedure，在改变对象状态或返回长度前校验过程体；cvlit 也统一复用该校验，避免重复维护规则。
+- 保留非 nil 空 Children 的合法空过程，以及无 Identity 的 legacy 空过程兼容行为。
+- 在现有 vm/vm_test.go 增加 cvx、length 畸形过程失败原子性与合法空过程回归；没有新增测试文件。
+- 实现提交：2905351cf0dc9fa03ff4554b32bd6d990f904510；测试提交：c57f6d4ccaef0be236f8734013ce4fca8155dabb。
+- 当前 Go CI #5375/#5376 均 queued；尚无 gofmt、Go 测试、Race、Fuzz、Vet 或覆盖率结果，不将排队视为通过。
+- 计划归档：docs/plans/2026-12-22-procedure-payload-consumer-audit-increment-1967.md。
