@@ -4869,3 +4869,13 @@
 - Status: regression test committed; validation pending.
 - Source commits: a5e42505662334dca54fda00030564f6cb18ce5a (test), 1a9b72c5f5eb67f95f53a0ccbe1dde6ddd5aee07 (formatting).
 - Source commits: 0dea9bd4ad8ced26310949a262d31d811e2cdf0f (test), 8914b12d49ff50076b3cb31557e242685a5b524f (formatting).
+
+## Increment 1800 — recover string readers after deferred errors
+- [x] Added TestFileStringReadersRecoverAfterDeferredReaderError in vm/vm_test.go.
+- [x] Verified readstring can resume after a deferred non-EOF error, with unchanged operands on the failed attempt.
+- [x] Verified readhexstring resumes at the next unread nibble after the error is consumed.
+- [x] Verified successful retry preserves file lifecycle and does not implicitly close the input file.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures.
+- Status: regression coverage committed; validation pending.
+- Source commits: 9906282081572696474b020e5cd5f171ea3b46c6 (test), 7d42b196e16f562cc9645d7e97ab43b5a59241c6 (formatting).
