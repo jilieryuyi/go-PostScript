@@ -15115,8 +15115,8 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 			}
 
 			t.Run(encoding.name+"/"+headerName, func(t *testing.T) {
-				firstBad := makeSequence([]byte("11 "))
-				secondBad := makeSequence([]byte("22 "))
+				firstBad := makeSequence([]byte("11\r\n"))
+				secondBad := makeSequence([]byte("22\r\n"))
 				valid := makeSequence(bosObject(1, 0, 77, encoding.little))
 				source := append(append(append([]byte{}, firstBad...), secondBad...), valid...)
 				secondStart := len(firstBad)
@@ -15131,23 +15131,25 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 				if firstErr.Position.Offset != 0 || !strings.Contains(firstErr.Message, "undefined type code") {
 					t.Fatalf("first BOS error = %+v, want invalid object at offset 0", firstErr)
 				}
-				if l.off != headerSize {
-					t.Fatalf("cursor after first BOS error = %d, want payload boundary %d", l.off, headerSize)
+				if l.off != headerSize || l.position() != (Position{Offset: headerSize, Line: 1, Column: headerSize + 1}) {
+					t.Fatalf("cursor after first BOS error = %d / %+v, want payload boundary %d at line 1", l.off, l.position(), headerSize)
 				}
 
 				number, err := l.Next()
 				if err != nil || number.Kind != Integer || number.Value != int64(11) ||
-					number.Start.Offset != headerSize || number.End.Offset != headerSize+2 {
+					number.Start != (Position{Offset: headerSize, Line: 1, Column: headerSize + 1}) ||
+					number.End != (Position{Offset: headerSize + 2, Line: 1, Column: headerSize + 3}) {
 					t.Fatalf("first recovery token = %#v, %v; want Integer(11)", number, err)
 				}
 				_, err = l.Next()
 				var secondErr *LexError
-				if !errors.As(err, &secondErr) || secondErr.Position.Offset != secondStart ||
+				if !errors.As(err, &secondErr) || secondErr.Position != (Position{Offset: secondStart, Line: 2, Column: 1}) ||
 					!strings.Contains(secondErr.Message, "undefined type code") {
 					t.Fatalf("second malformed BOS error = %v; want LexError at %d", err, secondStart)
 				}
-				if l.off != secondStart+headerSize {
-					t.Fatalf("cursor after second BOS error = %d, want %d", l.off, secondStart+headerSize)
+				if l.off != secondStart+headerSize ||
+					l.position() != (Position{Offset: secondStart + headerSize, Line: 2, Column: headerSize + 1}) {
+					t.Fatalf("cursor after second BOS error = %d / %+v, want line 2 payload boundary", l.off, l.position())
 				}
 
 				recovered, resumeErr := l.All()
@@ -15155,8 +15157,10 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 					t.Fatalf("All() resume after second malformed BOS: %v", resumeErr)
 				}
 				if len(recovered) != 3 || recovered[0].Kind != Integer || recovered[0].Value != int64(22) ||
-					recovered[0].Start.Offset != secondStart+headerSize ||
-					recovered[1].Kind != BinaryObjectSequence || recovered[1].Start.Offset != validStart ||
+					recovered[0].Start != (Position{Offset: secondStart + headerSize, Line: 2, Column: headerSize + 1}) ||
+					recovered[0].End != (Position{Offset: secondStart + headerSize + 2, Line: 2, Column: headerSize + 3}) ||
+					recovered[1].Kind != BinaryObjectSequence ||
+					recovered[1].Start != (Position{Offset: validStart, Line: 3, Column: 1}) ||
 					recovered[2].Kind != EOF || recovered[2].Start.Offset != len(source) {
 					t.Fatalf("second recovery = %#v, want Integer(22), valid BOS, EOF", recovered)
 				}
