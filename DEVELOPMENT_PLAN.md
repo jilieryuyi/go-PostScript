@@ -3867,3 +3867,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-token-readline-chunked-crlf-increment-1691.md`.
+
+
+## Increment 1692 — Chunked readline CRLF to token continuity
+- [x] Extend the existing mixed readline/token matrix with a one-byte-chunk CRLF case.
+- [x] Verify readline consumes the complete CRLF pair and the following token returns the next literal name intact.
+- [x] Reuse vm/vm_test.go; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage acceptance.
+- [ ] Reconcile hosted CI and fix evidenced failures.
+- Plan: docs/plans/2026-12-21-vm-readline-token-chunked-crlf-increment-1692.md.
