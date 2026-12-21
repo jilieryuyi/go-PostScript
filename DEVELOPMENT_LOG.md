@@ -5328,3 +5328,9 @@
 - Audited existing detached snapshot and nested composite identity coverage. Readable Values snapshots already verify shallow identity semantics; executable snapshots lacked a direct reference-backed nested payload identity assertion.
 - Extended TestCompositeExecutableSnapshotsAreDetachedAndViewScoped with an ExecuteOnly Array containing a nested *String. Verified snapshot slot replacement is detached while mutation through the nested reference remains visible.
 - Reused object/object_test.go; no production change. Validation remains pending.
+
+
+## 2026-12-22 — Increment 1935: Array/String contract alignment audit
+- Reviewed Array and String constructor ownership, readable/executable snapshots, nested composite identity, slice aliasing/capacity isolation, and PutRange overlap/boundary behavior.
+- Existing tests already provide paired coverage for the reviewed contracts. No production defect or material coverage gap was identified, so no code/test churn was introduced.
+- Audit archived; hosted CI remains queued and validation pending.
