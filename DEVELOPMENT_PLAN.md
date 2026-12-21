@@ -4510,3 +4510,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Monitor hosted CI and remediate any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-concurrent-state-queries-increment-1767.md.
+
+
+## Increment 1768 — CI trigger scope and queue reduction
+- [x] Identify documentation-only commits triggering the full Go CI workflow.
+- [x] Remove development-plan, status, log, plan-document, and README paths from push/pull_request CI path filters.
+- [x] Preserve CI triggers for Go sources, module files, workflow changes, and PostScript test corpus.
+- [ ] Verify workflow syntax and resulting path-filter behavior in hosted CI.
+- [ ] Monitor existing queued runs; inspect and fix any completed failures.
+- Plan: docs/plans/2026-12-21-ci-documentation-trigger-scope-increment-1768.md.
