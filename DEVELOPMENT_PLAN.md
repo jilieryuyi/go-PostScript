@@ -5274,3 +5274,10 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5252 (`50861616826`) covers source commit `87b412d7`; its `test` job is queued with no executed steps. Prior #5248–#5250 also remain queued. Local Go validation is blocked by the environment's prior github.com DNS failure; no pass is claimed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-write-preserves-unread-increment-1859.md`. Implementation committed; validation pending.
+
+
+## Increment 1860 — zero-length Read preserves pending input state
+- [x] Add nil and non-nil empty Read cases to `object/object_test.go`; verify a successful byte remains eligible for `UnreadByte` and is replayed exactly once.
+- [x] Verify empty Read does not consume deferred EOF on a shared ReadWrite endpoint; the pushed-back final byte is delivered before EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-read-preserves-pending-state-increment-1860.md`. Regression implementation committed; validation pending.
