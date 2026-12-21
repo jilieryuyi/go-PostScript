@@ -3378,7 +3378,7 @@
 ## Increment 1599 — IMPLEMENTED / CI PENDING
 - [x] Extend token to accept FileKind as well as StringKind.
 - [x] Skip leading file whitespace/comments and parse one atomic or balanced composite object.
-- [x] Push atomic delimiters back and consume the file operand on success.
+- [x] Consume one whitespace terminator and closing delimiters; preserve opening delimiters for the next token.
 - [x] Return token/true on success and false at EOF, consuming the file operand as specified by PLRM.
 - [x] Preflight stack growth before consuming file input; cover closed file, malformed composite, and delimiter preservation.
 - [x] Group file-token tests in vm/vm_test.go; no new test file.
