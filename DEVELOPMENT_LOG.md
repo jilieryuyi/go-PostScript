@@ -3053,3 +3053,12 @@
 - 注册 LanguageLevel 1 bytesavailable，成功以整数替换 file 操作数；关闭、不可读或畸形文件错误时保持操作数栈。
 - 测试集中追加在 object/object_test.go 和 vm/vm_test.go，无新增测试文件。CI 验收待完成。
 - 计划：docs/plans/2026-12-21-postscript-bytesavailable-increment-1600.md。
+
+
+## 2026-12-21 — Increment 1601: preserve file reader errors after partial data
+- 修复 object.File.Read 对 io.Reader 合法返回形式 `n > 0, err != nil` 的处理：先交付本次读取的数据，再在后续 Read 返回延迟错误，避免 read/readstring/readhexstring/readline/token 等流操作丢失一次性错误。
+- UnreadByte 回退字节优先于延迟错误交付，确保流分隔符回退不会改变数据与错误的顺序。
+- 当底层 reader 同时返回最终数据和 io.EOF 时立即记录 EOF，使 bytesavailable 反映流已耗尽。
+- 在既有 object/object_test.go 集中增加一次性非 EOF 错误、回退顺序和数据加 EOF 测试；未新增测试文件。
+- 实现提交 d5bfcfd、EOF 状态修正 0561c3e、回归测试 0bc90f1；CI 验收待完成。
+- 计划：docs/plans/2026-12-21-file-reader-deferred-error-increment-1601.md。
