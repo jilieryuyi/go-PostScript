@@ -3035,7 +3035,7 @@
 ## Increment 1605 — file close lifecycle and concurrency
 - [x] Verify close errors are propagated while the wrapper remains closed.
 - [x] Verify the underlying closer is invoked exactly once.
-- [x] Verify Close serializes behind an in-flight Read.
+- [x] Verify Close serializes behind in-flight Read and Write operations.
 - [x] Keep lifecycle and concurrency regressions grouped in object/object_test.go.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-file-close-lifecycle-increment-1605.md.
