@@ -5488,3 +5488,11 @@
 - [x] Test commit: `76fa43428bcd0f786aae9e1fa12d9567fa387dfd`; plan commit: `ccc2aedcb93e0156f0d41e6e2f0907d156802206`. Validation pending.
 - Plan: `docs/plans/2026-12-22-forall-dictionary-snapshot-mutation-increment-1884.md`.
 
+
+## Increment 1884 — forall dictionary mutation snapshot
+- [x] Added a regression to existing `vm/vm_test.go`; a follow-up commit corrected spacing only.
+- [x] Verifies iteration yields the original key/value snapshot while procedure mutation updates the backing dictionary.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Test commit: `76fa43428bcd0f786aae9e1fa12d9567fa387dfd`; spacing follow-up: `80cf743523dd54799ffa1282b66c0bde099ab60d`; plan commit: `ccc2aedcb93e0156f0d41e6e2f0907d156802206`. CI run `50869200697` remains queued for the test commit; final follow-up run not present in latest listing.
+- Plan: `docs/plans/2026-12-22-forall-dictionary-snapshot-mutation-increment-1884.md`.
+
