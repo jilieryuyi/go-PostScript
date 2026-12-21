@@ -5746,3 +5746,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Test commit: 3aaa7ce9ae04bfc085ba02785c3877a0db07d5e5; archive: docs/plans/2026-12-22-composite-empty-range-writes-increment-1931.md.
+
+
+## Increment 1932 — Empty snapshots across constructors and views
+- [x] Added coverage for nil and non-nil empty Array/String constructors and zero-length views.
+- [x] Asserted Values()/Bytes() return non-nil empty snapshots for roots and views.
+- [x] Reused object/object_test.go; no production code change and no additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Test commit: 22cd20ab6a1c2d4e56a530de361536552d5d9546; archive: docs/plans/2026-12-22-composite-empty-snapshot-constructors-increment-1932.md.
