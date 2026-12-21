@@ -46122,3 +46122,61 @@ func TestBasicOperandStackOperatorsCapacityAndFailureAtomicity(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCountDictStackCapacityAndScopeDepthAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("full operand stack preserves existing value", func(t *testing.T) {
+		ctx, err := NewExecutionContext(1, 2, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value := object.Object{Kind: object.LiteralNameKind, Value: "keep"}
+		if err := ctx.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("countdictstack", ctx); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("countdictstack error = %v; want ErrStackOverflow", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatalf("failed countdictstack changed operands: got %#v, want %#v", ctx.OperandStack.values, before)
+		}
+	})
+
+	t.Run("counts permanent and temporary scopes", func(t *testing.T) {
+		ctx, err := NewExecutionContext(2, 4, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := ctx.InitializeDictionaries(registry); err != nil {
+			t.Fatal(err)
+		}
+		baseDepth := ctx.DictionaryStack.Len()
+		if baseDepth == 0 {
+			t.Fatal("initialized dictionary stack has no permanent base")
+		}
+		temporary, err := object.NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := ctx.DictionaryStack.Push(temporary); err != nil {
+			t.Fatal(err)
+		}
+		if err := registry.Execute("countdictstack", ctx); err != nil {
+			t.Fatalf("countdictstack: %v", err)
+		}
+		got, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		want := int64(baseDepth + 1)
+		if got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("countdictstack = %#v; want integer %d (base %d plus temporary scope)", got, want, baseDepth)
+		}
+		if ctx.DictionaryStack.Len() != baseDepth+1 {
+			t.Fatalf("countdictstack mutated dictionary depth to %d; want %d", ctx.DictionaryStack.Len(), baseDepth+1)
+		}
+	})
+}
