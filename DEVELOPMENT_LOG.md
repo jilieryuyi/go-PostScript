@@ -3776,3 +3776,11 @@
 - Corrected the fixture to contain an actual CR control byte; tests remain consolidated in `vm/vm_test.go`.
 - Test commits: `3ba1aee`, `e8180c8`; hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-vm-token-readline-deferred-eof-increment-1690.md`.
+
+
+## 2026-12-21 — Increment 1691: token to readline across chunked CRLF
+- Added `TestTokenThenReadLineAcrossChunkedCRLF` in `vm/vm_test.go`.
+- A one-byte chunked reader feeds actual CRLF bytes. `token` consumes CR; the next `readline` consumes the remaining LF as an empty terminated line; a further `readline` returns `Z`.
+- Verified the fixture uses actual CR/LF bytes and that the file remains open before terminal EOF.
+- Test commits: `9adb4d1`, `be41137`; hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-vm-token-readline-chunked-crlf-increment-1691.md`.
