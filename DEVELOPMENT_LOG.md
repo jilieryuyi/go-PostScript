@@ -5858,3 +5858,11 @@
 - Added overlapping Children view coverage for Procedure putinterval and copy, including the copy return value.
 - No production defect found; no production change and no new test file.
 - Test commit: 732cc3ee75eb10c77a44ce1ce65f2a5bb376efce. Local Go validation not executed; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1990
+- Confirmed Procedure interval views created by getinterval share the parent Procedure Identity access state.
+- Added reverse-direction regression coverage: restrictions applied to Array views must be visible on the parent Procedure. readonly remains readable but blocks writes; executeonly blocks reads.
+- Failure assertions ensure rejected parent writes preserve the full operand stack and backing Children.
+- No production defect found; no production change or additional test file.
+- Test commit: edb9eb1f79e878af4696486a7b20c7cb6b6f0c8a. Local Go validation not executed; hosted CI pending.
