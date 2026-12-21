@@ -6272,3 +6272,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance; source commit c144dc8 requires terminal CI validation.
 - Plan archive: docs/plans/2026-12-22-search-substring-alias-access-semantics-increment-1985.md.
+
+
+## Increment 1986 — Overlapping String putinterval snapshots
+- [x] Audited String.PutRange and confirmed it uses Go's overlap-safe copy after validating destination access and bounds.
+- [x] Added VM-level putinterval coverage for overlapping source/destination String views shifting right.
+- [x] Added VM-level coverage shifting left and copying an identical range.
+- [x] Verified resulting backing bytes and successful operand-stack consumption.
+- [x] Kept tests in vm/vm_test.go; no new test file and no production change.
+- [ ] gofmt and focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for final source SHA 917e86db8a667ea2e795cbd14c8ba4f1fe1087b7.
+- Plan archive: docs/plans/2026-12-22-overlapping-string-putinterval-snapshots-increment-1986.md.
