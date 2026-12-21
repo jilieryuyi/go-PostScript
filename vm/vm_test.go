@@ -34696,3 +34696,79 @@ func TestTokenThenReadLinePropagatesDeferredEOFCloseErrorAtomically(t *testing.T
 		t.Fatalf("file lifecycle after retry: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
 	}
 }
+
+
+func TestTokenThenStringReadersPropagateDeferredEOFCloseErrorAtomically(t *testing.T) {
+	for _, operator := range []string{"readstring", "readhexstring"} {
+		t.Run(operator, func(t *testing.T) {
+			closeErr := errors.New("token string-reader deferred EOF close failure")
+			closer := &vmFailingCountingCloser{err: closeErr}
+			reader := &vmDataAndErrorReader{data: []byte("123 "), err: io.EOF}
+			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fileObject := object.Object{Kind: object.FileKind, Value: file}
+			tokenProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+			readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+
+			if err := context.OperandStack.Push(fileObject); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(tokenProgram); err != nil {
+				t.Fatalf("token before deferred EOF: %v", err)
+			}
+			if context.OperandStack.Len() != 2 ||
+				context.OperandStack.values[0].Kind != object.IntegerKind || context.OperandStack.values[0].Value != int64(123) ||
+				context.OperandStack.values[1].Kind != object.BooleanKind || context.OperandStack.values[1].Value != true {
+				t.Fatalf("token result = %#v; want 123 / true", context.OperandStack.values)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after token: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+			}
+
+			context.OperandStack.Clear()
+			if err := context.OperandStack.Push(fileObject); err != nil {
+				t.Fatal(err)
+			}
+			target := object.NewString([]byte("zz"))
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			if err := interpreter.Execute(readProgram); !errors.Is(err, closeErr) {
+				t.Fatalf("%s after token deferred EOF = %v; want close error", operator, err)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("%s operands after close error = %#v; want unchanged %#v", operator, context.OperandStack.values, before)
+			}
+			if got, err := target.Bytes(); err != nil || string(got) != "zz" {
+				t.Fatalf("%s destination after close error = %q, %v; want unchanged zz", operator, got, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("%s lifecycle after close error: closed=%v calls=%d; want closed / 1", operator, file.IsClosed(), closer.calls)
+			}
+			if err := interpreter.Execute(readProgram); err == nil || !strings.Contains(err.Error(), "file is closed") {
+				t.Fatalf("%s retry after close error = %v; want closed-file error", operator, err)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("%s operands after closed-file retry = %#v; want unchanged %#v", operator, context.OperandStack.values, before)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("%s lifecycle after retry: closed=%v calls=%d; want closed / 1", operator, file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
