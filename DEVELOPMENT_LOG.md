@@ -2848,3 +2848,10 @@
 - [x] Inspected CI #4124 failure logs: the array regression test reused its expected operator error in the subsequent inline-array read assertion, causing a false failure only for inline backing storage.
 - [x] Scoped the operator result to `operatorErr`, leaving the read error variable independent; production behavior is unchanged.
 - [ ] Re-run full tests, race, fuzz, Vet, and coverage gates on the correction commit.
+
+
+## 2026-12-21 — Increment 1587 CI acceptance and Increment 1588 planning
+- 重新检查 main HEAD `e110c4a00d59a8c8661ba2b5fbd839e5ad86824c` 对应 CI #4125（Run ID `50746349346`）。Job `test` 全部步骤成功：gofmt、完整测试、Lexer/Parser 覆盖率门禁、Race Detector、Lexer/Parser/Token-stream 三项 Fuzz、go vet 和诊断产物上传。
+- 对 VM 控制流注册表与集中测试进行盘点：`if`、`ifelse`、`repeat`、`loop`、`exit`、`stop`、`stopped` 已实现并有大量交互/边界测试；标准注册表尚未包含 PostScript `for` 与 `forall`，也没有对应 VM 执行测试。
+- 新增 Increment 1588，优先补齐这两个标准控制运算符；明确要求覆盖数值步进/终止、复合对象遍历顺序、执行预算、失败原子性和嵌套控制流，并继续复用 `vm/vm_test.go`。
+- 计划归档：`docs/plans/2026-12-21-standard-for-forall-control-operators-increment-1588.md`。
