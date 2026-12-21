@@ -4316,3 +4316,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-invalid-count-pushback-state-increment-1714.md.
+
+
+## Increment 1715 — IMPLEMENTED / CI PENDING
+- [x] Added no-progress-after-pushback regression coverage.
+- [x] Verified the pushed-back byte is delivered, then a subsequent zero-byte read blocks UnreadByte.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-no-progress-after-pushback-increment-1715.md.
