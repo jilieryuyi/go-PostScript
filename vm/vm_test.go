@@ -11296,14 +11296,14 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 	if err != nil {
 		t.Fatalf("NewStandardOperatorRegistryWithError: %v", err)
 	}
-	if got := len(registry.Names()); got != 98 {
-		t.Fatalf("standard registry operator count = %d, want 98", got)
+	if got := len(registry.Names()); got != 99 {
+		t.Fatalf("standard registry operator count = %d, want 99", got)
 	}
 	for _, name := range []string{
 		"dup", "add", "dict", "def", "load", "store", "systemdict",
 		"userdict", "exec", "if", "ifelse", "repeat", "loop",
 		"array", "get", "put", "search", "eq", "bitshift", "sqrt", "atan", "exp", "rand", "srand", "rrand", "for", "forall",
-		"readonly", "noaccess", "xcheck", "rcheck", "wcheck", "cvi", "cvr", "cvn",
+		"readonly", "noaccess", "xcheck", "rcheck", "wcheck", "token", "cvi", "cvr", "cvn",
 	} {
 		if !registry.Has(name) {
 			t.Errorf("standard registry is missing %q", name)
@@ -29091,5 +29091,149 @@ func TestAccessCheckOperatorsScalarDefaults(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestTokenOperatorScansOnePostScriptObject(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name       string
+		source     string
+		kind       object.Kind
+		remainder  string
+		executable bool
+		false      bool
+	}{
+		{name: "integer and remainder", source: " 123 456", kind: object.IntegerKind, remainder: " 456"},
+		{name: "executable name", source: "dup pop", kind: object.NameKind, remainder: " pop", executable: true},
+		{name: "literal name", source: "/literal rest", kind: object.LiteralNameKind, remainder: " rest"},
+		{name: "procedure", source: "{ 1 2 add } tail", kind: object.ProcedureKind, remainder: " tail", executable: true},
+		{name: "nested array", source: "[1 [2] 3] rest", kind: object.ArrayKind, remainder: " rest"},
+		{name: "dictionary", source: "<< /a 1 >> rest", kind: object.DictionaryKind, remainder: " rest"},
+		{name: "no token", source: " % only a comment\n ", false: true},
+		{name: "valid token before malformed tail", source: "42 (unterminated", kind: object.IntegerKind, remainder: " (unterminated"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.StringFromText(tc.source)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}); err != nil {
+				t.Fatalf("token: %v", err)
+			}
+			flag, err := context.OperandStack.Pop()
+			if err != nil || flag.Kind != object.BooleanKind || flag.Value != !tc.false {
+				t.Fatalf("token flag = %#v, err=%v; want %v", flag, err, !tc.false)
+			}
+			if tc.false {
+				if context.OperandStack.Len() != 0 {
+					t.Fatalf("no-token stack depth = %d, want 0", context.OperandStack.Len())
+				}
+				return
+			}
+			remainder, err := context.OperandStack.Pop()
+			if err != nil || remainder.Kind != object.StringKind {
+				t.Fatalf("remainder = %#v, err=%v", remainder, err)
+			}
+			remainderText, err := remainder.Value.(*object.String).Text()
+			if err != nil || remainderText != tc.remainder {
+				t.Fatalf("remainder text = %q, err=%v; want %q", remainderText, err, tc.remainder)
+			}
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != tc.kind || got.Executable != tc.executable {
+				t.Fatalf("token object = %#v, err=%v; want kind=%s executable=%v", got, err, tc.kind, tc.executable)
+			}
+		})
+	}
+}
+
+func TestTokenOperatorRemainderSharesStringStorage(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := object.StringFromText("42 rest")
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: input}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}); err != nil {
+		t.Fatal(err)
+	}
+	if err := input.Put(3, 'X'); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := context.OperandStack.Pop(); err != nil {
+		t.Fatal(err)
+	}
+	remainder, err := context.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := remainder.Value.(*object.String).Text()
+	if err != nil || got != " Xest" {
+		t.Fatalf("remainder after source mutation = %q, err=%v; want shared view %q", got, err, " Xest")
+	}
+}
+
+func TestTokenOperatorErrorsPreserveInputAndCheckStackCapacity(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name  string
+		limit int
+		value object.Object
+	}{
+		{name: "unterminated composite", limit: 4, value: object.Object{Kind: object.StringKind, Value: object.StringFromText("[1 2")}},
+		{name: "unreadable string", limit: 4, value: func() object.Object {
+				value := object.StringFromText("123")
+				if err := value.SetAccess(object.NoAccess); err != nil {
+					panic(err)
+				}
+				return object.Object{Kind: object.StringKind, Value: value}
+			}()},
+		{name: "result stack overflow", limit: 2, value: object.Object{Kind: object.StringKind, Value: object.StringFromText("123 rest")}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(tc.limit, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(tc.value); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}); err == nil {
+				t.Fatal("expected token error")
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != tc.value.Kind || got.Value != tc.value.Value {
+				t.Fatalf("input after error = %#v, err=%v; want original %#v", got, err, tc.value)
+			}
+		})
 	}
 }
