@@ -5176,3 +5176,10 @@
 - [x] Verified accepted data is readable after EOF is cleared, and EOF returns after exhaustion.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-readwrite-partial-write-error-eof-increment-1847.md`. Implementation committed; validation pending.
+
+## Increment 1848 — invalid shared writer counts preserve EOF and errors
+- [x] Added negative and oversized writer-count cases in `object/object_test.go`.
+- [x] Verified File.Write returns zero and preserves both invalid-count diagnostics and the underlying writer error.
+- [x] Verified invalid counts do not clear EOF or fabricate readable data.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-invalid-write-count-eof-increment-1848.md`. Implementation committed; validation pending.
