@@ -4474,3 +4474,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-close-terminal-error-increment-1733.md.
+
+## Increment 1734 — IMPLEMENTED / CI PENDING
+- [x] Audited shared ReadWrite EOF transition for invalid host Writer counts.
+- [x] Added negative and oversized shared Writer count regressions; invalid writes preserve EOF and BytesAvailable == -1.
+- [x] Confirmed existing tests cover File mutex serialization of in-flight Read/Write/Flush against Close.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-shared-invalid-write-state-increment-1734.md.
