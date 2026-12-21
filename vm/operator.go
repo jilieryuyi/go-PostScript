@@ -2182,7 +2182,7 @@ func operatorGet(c *ExecutionContext) error {
 		}
 		if container.Kind == object.ArrayKind || container.Kind == object.ProcedureKind {
 			if container.Kind == object.ProcedureKind {
-				if err := requireProcedureWritable(container, "put"); err != nil {
+				if err := requireProcedureReadable(container, "get"); err != nil {
 					return err
 				}
 			}
@@ -2258,6 +2258,11 @@ func operatorPut(c *ExecutionContext) error {
 			return fmt.Errorf("vm: put index %d out of range", index)
 		}
 		if container.Kind == object.ArrayKind || container.Kind == object.ProcedureKind {
+			if container.Kind == object.ProcedureKind {
+				if err := requireProcedureWritable(container, "put"); err != nil {
+					return err
+				}
+			}
 			array, values, arrayErr := runtimeArray(container)
 			if arrayErr != nil {
 				return arrayErr

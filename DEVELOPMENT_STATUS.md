@@ -1890,3 +1890,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
 - [ ] Hosted CI result pending; previous run #5416 was still queued at last check.
 - Plan: docs/plans/2026-12-22-cvlit-procedure-alias-access-increment-1974.md.
+
+
+## Increment 1975 — IMPLEMENTED / VALIDATION PENDING
+- [x] Corrected get procedure access check from writable to readable.
+- [x] Added explicit writable procedure validation to put before mutation.
+- [x] Existing grouped VM permission tests cover readonly read/write semantics.
+- [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
+- [ ] Hosted CI acceptance pending; earlier runs #5410–#5417 were queued at last observation.
+- Plan: docs/plans/2026-12-22-procedure-get-put-access-enforcement-increment-1975.md.
