@@ -2780,3 +2780,11 @@
 - [x] Existing implementation matches PLRM tie-to-greater-integer behavior; no production change.
 - [ ] Hosted CI acceptance pending.
 - Plan: `docs/plans/2026-12-21-postscript-round-halfway-neighbor-matrix-increment-1535.md`.
+
+
+## Increment 1536 — IMPLEMENTED / CI PENDING
+- [x] Added positive horizontal-axis and signed-zero numerator/denominator `atan` cases.
+- [x] Tests remain in existing `vm/vm_test.go`; no new test file.
+- [x] Existing `math.Atan2` implementation satisfies the added matrix; no production change.
+- [ ] Hosted CI acceptance pending.
+- Plan: `docs/plans/2026-12-21-postscript-atan-signed-zero-axes-increment-1536.md`.
