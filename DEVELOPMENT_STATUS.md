@@ -3837,3 +3837,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-nested-array-increment-1650.md.
+
+
+## Increment 1651 — IMPLEMENTED / CI PENDING
+- [x] Added file-form token shared BOS array-reference coverage.
+- [x] Added equal-content, distinct-record control coverage.
+- [x] Asserted runtime identity aliasing semantics, both array values, true flag, and sentinel boundary.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-shared-array-identity-increment-1651.md.

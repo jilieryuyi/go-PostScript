@@ -3480,3 +3480,14 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-nested-array-increment-1650.md.
+
+
+## Increment 1651 — file token BOS shared-array identity
+- [x] Cover two top-level references to one subsidiary BOS array record.
+- [x] Add distinct array records with equal contents as a non-aliasing control.
+- [x] Assert shared runtime payload identity versus distinct identities.
+- [x] Assert both contents, true flag, and exact post-sequence sentinel.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-shared-array-identity-increment-1651.md.
