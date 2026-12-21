@@ -30978,7 +30978,10 @@ func TestReadLineHandlesDeferredEOFAfterLineTerminators(t *testing.T) {
 				if err != nil || eof.Kind != object.BooleanKind || eof.Value != false {
 					t.Fatalf("deferred EOF result = %#v, %v; want false", eof, err)
 				}
-				if !file.IsClosed() || closer.calls != 1 {
+				if reader.Len() != 0 {
+				t.Fatalf("reader bytes remaining after failed EOF close = %d; want 0", reader.Len())
+			}
+			if !file.IsClosed() || closer.calls != 1 {
 					t.Fatalf("deferred EOF close state = %v / %d; want true / 1", file.IsClosed(), closer.calls)
 				}
 				return
@@ -36715,15 +36718,15 @@ func TestFileStringReadersRecoverAfterEOFCloseError(t *testing.T) {
 		name     string
 		operator string
 		input    string
-		want     []byte
 	}{
-		{name: "readstring", operator: "readstring", input: "A", want: []byte("A")},
-		{name: "readhexstring", operator: "readhexstring", input: "41", want: []byte{0x41}},
+		{name: "readstring", operator: "readstring", input: "A"},
+		{name: "readhexstring", operator: "readhexstring", input: "41"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			closeErr := errors.New("host close failed at EOF")
 			closer := &vmCountingCloser{err: closeErr}
-			file, err := object.NewFile(strings.NewReader(tc.input), nil, closer, object.FileReadOnly)
+			reader := strings.NewReader(tc.input)
+			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -36781,7 +36784,6 @@ func TestFileStringReadersRecoverAfterEOFCloseError(t *testing.T) {
 			if closer.calls != 1 {
 				t.Fatalf("underlying Close calls after retry = %d; want 1", closer.calls)
 			}
-			_ = tc.want // expected bytes are consumed before EOF; target stays atomic on close failure.
 		})
 	}
 }
