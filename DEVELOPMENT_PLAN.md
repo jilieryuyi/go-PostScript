@@ -6745,3 +6745,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-dictstack-view-access-empty-scope-increment-2040.md.
+
+
+## Increment 2041 — dictstack alias mutation visibility
+- [x] Verify destination-array element replacement is visible through the returned prefix view.
+- [x] Verify the view retains dictionary object identity and dictionary content mutations remain observable.
+- [x] Keep tests in vm/vm_test.go; no production change or new test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal acceptance for final source SHA.
+- Plan archive: docs/plans/2026-12-22-dictstack-alias-mutation-visibility-increment-2041.md.
