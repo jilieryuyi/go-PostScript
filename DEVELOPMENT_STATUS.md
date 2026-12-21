@@ -3363,3 +3363,13 @@
 - [x] Added grouped full, partial EOF, empty destination, and read-only target tests in vm/vm_test.go.
 - [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-postscript-readstring-increment-1597.md.
+
+
+## Increment 1598 — IMPLEMENTED / CI PENDING
+- [x] Added standard writestring and writehexstring operators.
+- [x] writestring emits raw source bytes; writehexstring emits two uppercase hexadecimal digits per byte.
+- [x] Rejects closed/non-writable files and inaccessible source strings before output.
+- [x] Preserves operands on validation/write errors and surfaces short writes.
+- [x] Added grouped raw/hex output and access/atomicity tests in vm/vm_test.go.
+- [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-postscript-string-write-operators-increment-1598.md.
