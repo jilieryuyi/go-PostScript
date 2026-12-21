@@ -3274,3 +3274,10 @@
 - [x] CI #4147 (run 50755004906), #4148 (run 50755019930), and #4149 (run 50755030761) completed successfully.
 - [x] Formatting, go test ./..., Race Detector, three Fuzz targets, go vet ./..., and Lexer/Parser 100% statement coverage all passed.
 - [x] No new VM test file added.
+
+
+## Increment 1590 — IN PROGRESS
+- [x] Bootstrap true, false, and null as literal values in systemdict (not operator-registry entries).
+- [x] Add direct dictionary lookup and executable-name resolution regressions in existing vm/vm_test.go.
+- [ ] Hosted CI acceptance: formatting, full tests, Race, three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage.
+- Plan: docs/plans/2026-12-21-postscript-literal-systemdict-constants-increment-1590.md.
