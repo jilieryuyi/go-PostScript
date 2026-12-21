@@ -2997,3 +2997,9 @@
 - [x] Verified large integer precision and non-integral real distinction.
 - [x] Verified NaN key insertion rejection.
 - [ ] Hosted CI acceptance.
+
+
+## Increment 1562 — IMPLEMENTED / CI PENDING
+- [x] Added encoded system-name dictionary-copy alias coverage.
+- [x] Added signed-zero, infinity, and int64 upper-bound key tests.
+- [ ] Hosted CI acceptance.
