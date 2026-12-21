@@ -14378,11 +14378,26 @@ func TestReadWriteFileCanReadDataWrittenAfterEOFOnSharedEndpoint(t *testing.T) {
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read at initial EOF = %d, %v; want 0, EOF", n, err)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable at initial EOF = %d, %v; want -1, nil", available, err)
+	}
 	if n, err := file.Write([]byte("b")); n != 1 || err != nil {
 		t.Fatalf("Write after EOF = %d, %v; want 1, nil", n, err)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after append = %d, %v; want 1, nil", available, err)
+	}
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
 		t.Fatalf("Read after shared-endpoint Write = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after appended byte consumed = %d, %v; want 0, nil before EOF is observed", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after appended data = %d, %v; want EOF", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after re-observed EOF = %d, %v; want -1, nil", available, err)
 	}
 }
 
