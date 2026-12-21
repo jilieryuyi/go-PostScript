@@ -31810,3 +31810,52 @@ func TestTokenFileOperatorBOSByteOrdersAndExtendedHeader(t *testing.T) {
 		}
 	})
 }
+
+
+func TestTokenFileOperatorBOSNestedArrayConversion(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	// The top-level array reference points at the subsidiary integer record.
+	source := []byte{
+		128, 1, 0, 20,
+		9, 0, 0, 1, 0, 0, 0, 8,
+		1, 0, 0, 0, 0, 0, 0, 42,
+		'x',
+	}
+	file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("file token nested BOS: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("nested BOS stack depth = %d; want 2", context.OperandStack.Len())
+	}
+	sequence, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if flag.Kind != object.BooleanKind || flag.Value != true || sequence.Kind != object.ArrayKind || len(sequence.Children) != 1 {
+		t.Fatalf("nested BOS results = %#v / %#v; want one-element array / true", sequence, flag)
+	}
+	nested := sequence.Children[0]
+	if nested.Kind != object.ArrayKind || len(nested.Children) != 1 {
+		t.Fatalf("nested BOS child = %#v; want one-element nested array", nested)
+	}
+	if got := nested.Children[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
+		t.Fatalf("nested BOS leaf = %#v; want integer 42", got)
+	}
+	next, err := readStreamByte(file, "test")
+	if err != nil || next != 'x' {
+		t.Fatalf("byte after nested BOS = %q, err=%v; want x", next, err)
+	}
+}

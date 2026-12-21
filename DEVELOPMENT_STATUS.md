@@ -3827,3 +3827,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-byte-order-extended-header-increment-1649.md.
+
+
+## Increment 1650 — IMPLEMENTED / CI PENDING
+- [x] Added nested BOS array-reference file-token fixture.
+- [x] Asserted nested runtime array shape and integer leaf 42.
+- [x] Asserted true flag and exact sentinel preservation.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-nested-array-increment-1650.md.

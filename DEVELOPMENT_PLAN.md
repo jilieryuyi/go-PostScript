@@ -3470,3 +3470,13 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-byte-order-extended-header-increment-1649.md.
+
+
+## Increment 1650 — nested BOS file-token conversion
+- [x] Cover a top-level BOS array reference to a subsidiary integer record.
+- [x] Assert outer/nested runtime array shape and integer leaf value 42.
+- [x] Assert true result flag and exact post-sequence sentinel preservation.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-nested-array-increment-1650.md.
