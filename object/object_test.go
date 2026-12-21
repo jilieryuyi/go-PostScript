@@ -14658,3 +14658,46 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 }
+
+
+type flushTestWriter struct {
+	bytes.Buffer
+	flushErr error
+	flushes  int
+}
+
+func (w *flushTestWriter) Flush() error {
+	w.flushes++
+	return w.flushErr
+}
+
+func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
+	t.Run("flush-capable writer", func(t *testing.T) {
+		writer := &flushTestWriter{}
+		file, err := NewFile(nil, writer, nil, FileWriteOnly)
+		if err != nil { t.Fatal(err) }
+		if err := file.Flush(); err != nil { t.Fatalf("Flush: %v", err) }
+		if writer.flushes != 1 { t.Fatalf("flush count = %d, want 1", writer.flushes) }
+	})
+	t.Run("writer without buffering", func(t *testing.T) {
+		file, err := NewFile(nil, &bytes.Buffer{}, nil, FileWriteOnly)
+		if err != nil { t.Fatal(err) }
+		if err := file.Flush(); err != nil { t.Fatalf("Flush on unbuffered writer: %v", err) }
+	})
+	t.Run("writer error", func(t *testing.T) {
+		flushErr := errors.New("flush failed")
+		writer := &flushTestWriter{flushErr: flushErr}
+		file, err := NewFile(nil, writer, nil, FileWriteOnly)
+		if err != nil { t.Fatal(err) }
+		if err := file.Flush(); !errors.Is(err, flushErr) { t.Fatalf("Flush error = %v, want %v", err, flushErr) }
+	})
+	t.Run("read-only and closed files", func(t *testing.T) {
+		readOnly, err := NewFile(strings.NewReader("x"), nil, nil, FileReadOnly)
+		if err != nil { t.Fatal(err) }
+		if err := readOnly.Flush(); err == nil { t.Fatal("Flush accepted read-only file") }
+		writeOnly, err := NewFile(nil, &bytes.Buffer{}, nil, FileWriteOnly)
+		if err != nil { t.Fatal(err) }
+		if err := writeOnly.Close(); err != nil { t.Fatal(err) }
+		if err := writeOnly.Flush(); err == nil { t.Fatal("Flush accepted closed file") }
+	})
+}
