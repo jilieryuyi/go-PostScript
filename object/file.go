@@ -161,6 +161,7 @@ func (f *File) Write(p []byte) (int, error) {
 	if f.access == FileReadOnly || f.writer == nil {
 		return 0, fmt.Errorf("object: file is not writable")
 	}
+	f.canUnread = false
 	return f.writer.Write(p)
 }
 
