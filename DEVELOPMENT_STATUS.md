@@ -240,3 +240,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-public-api-after-close-increment-1758.md.
+
+
+## Increment 1759 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a combined Flush/Close failure regression with independently wrapped root causes.
+- [x] Verified `errors.Is` identifies both causes through the `errors.Join` result and contextual wrappers remain in the error text.
+- [x] Verified Flush and Close each run once and subsequent Close is a no-op.
+- [x] Reused object/object_test.go; no additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-nested-close-error-identity-increment-1759.md.
