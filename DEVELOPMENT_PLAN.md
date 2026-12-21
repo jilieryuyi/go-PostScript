@@ -5801,3 +5801,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation remains pending; queued workflows are not success.
 - Archive: docs/plans/2026-12-22-vm-object-composite-contract-cross-audit-increment-1937.md.
+
+
+## Increment 1938 — VM operator mutation and operand-stack atomicity audit
+- [x] Audited binary/unary numeric operators, exact integer overflow promotion, finite-result validation, idiv/mod overflow and divide-by-zero behavior.
+- [x] Audited get/put/def/begin, array/string copy, interval mutation, aload/astore, search, index, and roll validation/commit ordering.
+- [x] Cross-checked consolidated vm/vm_test.go coverage for malformed operands, access restrictions, stack capacity, integer extremes, overlap snapshots, and failure atomicity.
+- [x] No evidence-backed defect or material regression gap found; no speculative source/test churn and no additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; latest hosted runs remain queued and are not success.
+- Archive: docs/plans/2026-12-22-vm-operator-atomicity-audit-increment-1938.md.

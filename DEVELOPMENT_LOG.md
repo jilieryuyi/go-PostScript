@@ -5352,3 +5352,12 @@
 - 对照 object/object_test.go 与 vm/vm_test.go，现有集中测试已覆盖上述交叉边界；未发现有证据支持的缺陷或实质测试缺口，因此没有源码/测试改动，也没有新增测试文件。
 - 本轮本地 Go 测试未执行；CI 最近的历史运行仍为 queued，需继续监控实际 Runner 结果。
 - 计划归档：docs/plans/2026-12-22-vm-object-composite-contract-cross-audit-increment-1937.md。
+
+
+## 2026-12-22 — Increment 1938: VM operator mutation and operand-stack atomicity audit
+- 审计数值运算与整数除法的失败路径，包括整数溢出提升、非有限结果拒绝、除零及 MinInt64/-1。
+- 审计 get/put/def/begin、数组/字符串 copy、getinterval/putinterval、aload/astore、search、index、roll 的校验顺序与提交顺序。
+- 对照 vm/vm_test.go 中已有集中测试，覆盖 malformed operands、访问权限、栈容量、整数极值、重叠视图快照及失败原子性。
+- 未发现有证据支持的缺陷或实质覆盖缺口，不进行猜测性源码/测试变更，也不新增测试文件。
+- 本轮本地 Go 测试未执行；GitHub Actions 最近运行仍 queued，不能视为通过，继续监控。
+- 计划归档：docs/plans/2026-12-22-vm-operator-atomicity-audit-increment-1938.md。
