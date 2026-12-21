@@ -3928,3 +3928,12 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-empty-string-offset-increment-1659.md.
+
+
+## Increment 1660 — IMPLEMENTED / CI PENDING
+- [x] Added two-root BOS file-token fixture with integer and boolean records.
+- [x] Asserted ordered wrapper values, true flag, and trailing sentinel.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-multi-root-order-increment-1660.md.
