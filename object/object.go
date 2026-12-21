@@ -89,7 +89,10 @@ type Object struct {
 
 // Identity distinguishes composite objects that do not have a pointer-backed
 // runtime payload. It is intentionally opaque; object copies share the token.
-type Identity struct{ marker byte }
+type Identity struct {
+	marker byte
+	access Access
+}
 
 // Program is the ordered sequence of top-level PostScript objects.
 type Program struct {
