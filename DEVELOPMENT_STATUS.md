@@ -493,3 +493,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI execution and failure remediation.
 - Source commit: b5550fc9dc45c18090ed19e34110fcf34635e516.
 - Plan: docs/plans/2026-12-21-object-file-invalid-discard-counts-increment-1783.md.
+
+
+## Increment 1784 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added ReadWrite Flush retry regression for transient input-drain errors after successful output Flush.
+- [x] Verified first attempt returns the input error without closing the file; retry repeats output Flush and drains input through EOF.
+- [x] Reused existing helpers in object/object_test.go.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
+- Source commit: 9679f989d00888727819e9e82836b0ccfacdd0c5.
+- Plan: docs/plans/2026-12-21-object-file-readwrite-flush-drain-retry-increment-1784.md.
