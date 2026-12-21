@@ -3884,3 +3884,10 @@
 - No workflow run is listed yet for the Increment 1699 test commit.
 - Go CI run #4760 (Increment 1698), #4755 (1697), #4750 (1696), #4745 (1695), #4740 (1694), #4735 (1692), and #4733 (1693) all still report queued `test` jobs; no pass/fail conclusions or job logs are available.
 - Local Go tests and formatting checks remain unexecuted.
+
+
+## 2026-12-21 — Increment 1700: exact-length hex read followed by EOF token
+- Added TestReadHexStringThenTokenAtEOFClosesFileOnce.
+- An exact-length readhexstring over `4142` must decode `AB`, return true, and leave the file open because it has not yet observed EOF.
+- The subsequent token operation observes EOF, returns false, and closes the file exactly once; repeating token against the closed file must not close the underlying reader again.
+- Kept the regression in vm/vm_test.go; validation pending.
