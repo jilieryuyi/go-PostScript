@@ -5764,3 +5764,9 @@
 - Reordered procedure write permission checks in astore and copy to precede destination reads.
 - Added execute-only destination regressions to existing vm/vm_test.go; verified by source inspection only, not test execution.
 - Local Go validation unavailable; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1977
+- Audited array/procedure overlap behavior: runtimeArray snapshots sources before putinterval/copy mutation; no implementation change was justified.
+- Added two grouped getinterval-view overlap regressions to vm/vm_test.go.
+- Tests not executed locally; hosted CI pending.

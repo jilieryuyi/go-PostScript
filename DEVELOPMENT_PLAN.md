@@ -6184,3 +6184,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-procedure-bulk-write-access-order-increment-1976.md.
+
+
+## Increment 1977 — IMPLEMENTED / VALIDATION PENDING
+- [x] Confirmed array/procedure source reads are detached snapshots before writes.
+- [x] Added overlapping getinterval-view tests for putinterval and copy in vm/vm_test.go.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage remain unexecuted.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-overlapping-array-interval-snapshots-increment-1977.md.

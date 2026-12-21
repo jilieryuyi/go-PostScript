@@ -41893,6 +41893,46 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		}
 		context.OperandStack.values = nil
 	})
+	t.Run("putinterval snapshots overlapping getinterval source view", func(t *testing.T) {
+		root := object.Object{Kind: object.ArrayKind, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+		}}
+		_ = context.OperandStack.Push(root)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		if err := registry.Execute("getinterval", context); err != nil { t.Fatalf("getinterval source view: %v", err) }
+		view, _ := context.OperandStack.Pop()
+		_ = context.OperandStack.Push(root)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = context.OperandStack.Push(view)
+		if err := registry.Execute("putinterval", context); err != nil { t.Fatalf("putinterval overlapping view: %v", err) }
+		want := []int64{1, 1, 2}
+		for i, value := range want {
+			if got := root.Children[i].Value; got != value { t.Fatalf("putinterval overlap result[%d] = %v, want %d", i, got, value) }
+		}
+	})
+	t.Run("copy snapshots overlapping getinterval source view", func(t *testing.T) {
+		root := object.Object{Kind: object.ArrayKind, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(4)},
+			{Kind: object.IntegerKind, Value: int64(5)},
+			{Kind: object.IntegerKind, Value: int64(6)},
+		}}
+		_ = context.OperandStack.Push(root)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		if err := registry.Execute("getinterval", context); err != nil { t.Fatalf("getinterval source view: %v", err) }
+		view, _ := context.OperandStack.Pop()
+		_ = context.OperandStack.Push(view)
+		_ = context.OperandStack.Push(root)
+		if err := registry.Execute("copy", context); err != nil { t.Fatalf("copy overlapping view: %v", err) }
+		want := []int64{5, 6, 6}
+		for i, value := range want {
+			if got := root.Children[i].Value; got != value { t.Fatalf("copy overlap result[%d] = %v, want %d", i, got, value) }
+		}
+		context.OperandStack.values = nil
+	})
 }
 
 
