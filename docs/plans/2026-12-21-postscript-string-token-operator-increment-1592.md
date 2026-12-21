@@ -8,6 +8,7 @@ Implement the LanguageLevel 1 `token` operator for PostScript strings, returning
 - [x] Scan exactly one top-level object, balancing arrays, procedures, and dictionaries.
 - [x] Parse the selected token with the existing lexer/parser/object conversion pipeline.
 - [x] Preserve the remainder as a shared string slice with inherited access permissions.
+- [x] Verify a read-only source produces a read-only remainder view.
 - [x] Preserve trailing malformed source when the first token is already complete.
 - [x] Return false for whitespace/comment-only strings.
 - [x] Preserve the input operand on lexical, syntax, access, and result-stack-capacity errors.
