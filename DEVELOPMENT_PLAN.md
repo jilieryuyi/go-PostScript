@@ -4617,3 +4617,15 @@
 - [ ] Monitor hosted CI and repair any evidenced failures. Source commit: 11d7bfbba96fe1bbf51b524de9a4f286d53f9042; CI #5138 / run 50834429531 queued.
 - Status: regression coverage committed; validation pending.
 - Plan: docs/plans/2026-12-21-object-file-shared-output-flush-retry-increment-1775.md.
+
+
+## Increment 1776 — Close with deferred input error and pushback
+- [x] Audit Close terminal behavior and existing Flush/Close error aggregation coverage.
+- [x] Add a ReadWrite regression with data+deferred non-EOF read error and wrapper pushback pending at Close.
+- [x] Verify Close flushes output, closes the endpoint, does not drain the input reader, and does not return the unobserved deferred read error.
+- [x] Verify all endpoints and wrapper state are released, and repeated Close is idempotent.
+- [x] Keep coverage in object/object_test.go; extend the existing sequence reader with a read-call counter.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair any evidenced failures. Source commits: 0bc5642236a012ee1a14caca988623c2855a104f, 22ce77c068cdb13bda9e3e21d41332a5df43215d; latest CI #5140 / run ID to be checked.
+- Status: regression coverage committed; validation pending.
+- Plan: docs/plans/2026-12-21-object-file-close-deferred-input-state-increment-1776.md.
