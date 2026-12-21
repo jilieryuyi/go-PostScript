@@ -710,3 +710,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Formatting, Go tests, and quality gates pending.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: \`docs/plans/2026-12-22-vm-readline-recovery-read-operators-increment-1808.md\`.
+
+
+## Increment 1809 — IMPLEMENTED / VALIDATION PENDING
+- [x] Fixed unused local variable in the Increment 1808 cross-operator test (compile-time correction).
+- [x] Added readhexstring as a subsequent operator after a transient readline CR-lookahead error.
+- [x] Kept coverage in \`vm/vm_test.go\`; no extra test file or production change.
+- [ ] Formatting, Go tests, and quality gates pending.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: \`docs/plans/2026-12-22-vm-readline-readhexstring-recovery-increment-1809.md\`.

@@ -30519,17 +30519,19 @@ func (c *vmCountingCloser) Close() error {
 
 func TestReadLineErrorThenReadOperatorsRecoverStream(t *testing.T) {
 	for _, tc := range []struct {
-		name       string
-		operator   string
-		wantBytes  string
+		name      string
+		operator  string
+		input     string
+		wantBytes string
 	}{
-		{name: "read", operator: "read", wantBytes: "Z"},
-		{name: "readstring", operator: "readstring", wantBytes: "Z "},
+		{name: "read", operator: "read", input: "a\rZ ", wantBytes: "Z"},
+		{name: "readstring", operator: "readstring", input: "a\rZ ", wantBytes: "Z "},
+		{name: "readhexstring", operator: "readhexstring", input: "a\r4f", wantBytes: string([]byte{0x4f})},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			readErr := errors.New("readline CR lookahead transient failure before " + tc.operator)
 			reader := &vmRecoveringErrorReader{
-				data: []byte("a\rZ "), err: readErr, bytesToError: 2,
+				data: []byte(tc.input), err: readErr, bytesToError: 2,
 			}
 			closer := &vmCountingCloser{}
 			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
@@ -30545,8 +30547,6 @@ func TestReadLineErrorThenReadOperatorsRecoverStream(t *testing.T) {
 				t.Fatal(err)
 			}
 			fileObject := object.Object{Kind: object.FileKind, Value: file}
-			target := object.NewString([]byte("unchanged"))
-			targetObject := object.Object{Kind: object.StringKind, Value: target}
 			readLineProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
 			readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 
@@ -30571,7 +30571,7 @@ func TestReadLineErrorThenReadOperatorsRecoverStream(t *testing.T) {
 			if err := context.OperandStack.Push(fileObject); err != nil {
 				t.Fatal(err)
 			}
-			if tc.operator == "readstring" {
+			if tc.operator != "read" {
 				if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, len(tc.wantBytes)))}); err != nil {
 					t.Fatal(err)
 				}
@@ -30594,7 +30594,7 @@ func TestReadLineErrorThenReadOperatorsRecoverStream(t *testing.T) {
 				got = string([]byte{byte(result.Value.(int64))})
 			} else {
 				if result.Kind != object.StringKind {
-					t.Fatalf("readstring result kind = %v; want string", result.Kind)
+					t.Fatalf("%s result kind = %v; want string", tc.operator, result.Kind)
 				}
 				gotBytes, textErr := result.Value.(*object.String).Bytes()
 				if textErr != nil {
@@ -30603,7 +30603,7 @@ func TestReadLineErrorThenReadOperatorsRecoverStream(t *testing.T) {
 				got = string(gotBytes)
 			}
 			if got != tc.wantBytes {
-				t.Fatalf("%s after readline error = %q; want %q", tc.operator, got, tc.wantBytes)
+				t.Fatalf("%s after readline error = %x; want %x", tc.operator, got, tc.wantBytes)
 			}
 			if file.IsClosed() || closer.calls != 0 {
 				t.Fatalf("file lifecycle after recovered %s = closed %v / %d; want open / 0", tc.operator, file.IsClosed(), closer.calls)
