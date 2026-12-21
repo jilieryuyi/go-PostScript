@@ -28825,13 +28825,16 @@ func TestForallNestedIterationStopAndExecutionBudget(t *testing.T) {
 	t.Run("execution budget exhaustion", func(t *testing.T) {
 		context, _ := NewExecutionContext(8, 2, 6)
 		interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 6)
+		procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "pop", Executable: true},
+		}}
 		err := interpreter.Execute(&object.Program{Objects: []object.Object{
 			{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 				{Kind: object.IntegerKind, Value: int64(1)},
 				{Kind: object.IntegerKind, Value: int64(2)},
 				{Kind: object.IntegerKind, Value: int64(3)},
 			})},
-			{Kind: object.ProcedureKind},
+			procedure,
 			{Kind: object.NameKind, Value: "forall", Executable: true},
 		}})
 		if !errors.Is(err, ErrExecutionLimit) {
