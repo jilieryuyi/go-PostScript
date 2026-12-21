@@ -397,3 +397,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] CI runs: #5135 (queued), #5134 (queued), #5133 (queued), #5132 (queued), #5131 (queued), #5130 (queued); no successful validation claimed.
 
 - Latest source commit: 5e392bf3b740f9099c566a0d1d7697f070f269be.
+
+
+## Increment 1774 — IMPLEMENTED / VALIDATION PENDING
+- [x] Covered zero-byte short Write (n=0, err=nil) after observed EOF; io.ErrShortWrite is returned and EOF remains stable.
+- [x] Covered empty Write(nil) after observed EOF; 0, nil is returned without reopening the reader.
+- [x] Verified BytesAvailable remains -1 and subsequent Read remains io.EOF.
+- [x] Reused object/object_test.go; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
+- [ ] CI #5137 / run 50834112637 queued; earlier #5131–#5136 also queued at latest check.
+- Latest source commit: 49341151be25604ebcc62bed6b21ac808a643365.
