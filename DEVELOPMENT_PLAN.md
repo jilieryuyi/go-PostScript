@@ -5280,4 +5280,5 @@
 - [x] Add nil and non-nil empty Read cases to `object/object_test.go`; verify a successful byte remains eligible for `UnreadByte` and is replayed exactly once.
 - [x] Verify empty Read does not consume deferred EOF on a shared ReadWrite endpoint; the pushed-back final byte is delivered before EOF.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5253 (`50861907173`) covers regression implementation commit `6cceab23`; its `test` job is queued with no steps. Subsequent commits `4f07951e` and `62173ab8` only clarify test failure messages. Prior #5252 also remains queued. Local Go validation remains pending due to the earlier github.com DNS failure; no pass is claimed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-read-preserves-pending-state-increment-1860.md`. Regression implementation committed; validation pending.
