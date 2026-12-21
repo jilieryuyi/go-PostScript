@@ -563,3 +563,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI execution and failure remediation.
 - Source commits: f85568bcd1993023b3e9004b26d95a044dfc3841, d27f1cc709947a1aabfc06f548633c23c0acb01a.
 - Plan: docs/plans/2026-12-21-vm-readline-token-pushback-increment-1791.md.
+
+## Increment 1792 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added table-driven readline-to-readstring and readline-to-readhexstring pushback regression cases in vm/vm_test.go.
+- [x] Verified the pushback byte contributes to the returned data (including hex nibble pairing), trailing space remains available, and EOF closes the stream once only when subsequently observed.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
+- Source commits: 697f9a77dfdcb85223199d6a6285fbf64ddb1f47, 3ce36b246bb222807b08df85f24a5a588faf14fe.
+- Plan: docs/plans/2026-12-21-vm-readline-string-reader-pushback-increment-1792.md.
