@@ -48116,3 +48116,53 @@ func TestManagedStringNestedViewSearchZeroLengthAndFinalByteBoundaries(t *testin
 	}
 }
 
+func TestManagedStringNestedViewSearchIsBinarySafe(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name string
+		operator string
+		seek []byte
+		wantPost []byte
+		wantMatch []byte
+		wantPrefix []byte
+	}{
+		{name: "search binary interior pattern", operator: "search", seek: []byte{0x42, 0x00, 0xff}, wantPost: []byte{0x43}, wantMatch: []byte{0x42, 0x00, 0xff}, wantPrefix: []byte{0x00, 0xff}},
+		{name: "anchorsearch binary prefix", operator: "anchorsearch", seek: []byte{0x00, 0xff}, wantPost: []byte{0x42, 0x00, 0xff, 0x43}, wantMatch: []byte{0x00, 0xff}, wantPrefix: []byte{}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			backing := object.NewString([]byte{0x41, 0x00, 0xff, 0x42, 0x00, 0xff, 0x43, 0x44})
+			observer, err := backing.Slice(0, backing.Len())
+			if err != nil { t.Fatal(err) }
+			nested, err := backing.Slice(1, 7)
+			if err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(8, 2, 24)
+			if err != nil { t.Fatal(err) }
+			for _, operand := range []object.Object{{Kind: object.StringKind, Value: nested}, {Kind: object.StringKind, Value: object.NewString(tc.seek)}} {
+				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute(tc.operator, ctx); err != nil { t.Fatalf("%s: %v", tc.operator, err) }
+			flag, err := ctx.OperandStack.Pop()
+			if err != nil || flag.Kind != object.BooleanKind || flag.Value != true { t.Fatalf("match flag = %#v, %v", flag, err) }
+			prefix, _ := ctx.OperandStack.Pop()
+			match, _ := ctx.OperandStack.Pop()
+			post, _ := ctx.OperandStack.Pop()
+			readBytes := func(value object.Object) []byte {
+				s, ok := value.Value.(*object.String)
+				if !ok || s == nil { t.Fatalf("expected managed string part, got %#v", value) }
+				bytes, err := s.Bytes()
+				if err != nil { t.Fatal(err) }
+				return bytes
+			}
+			if got := [][]byte{readBytes(post), readBytes(match), readBytes(prefix)}; !reflect.DeepEqual(got, [][]byte{tc.wantPost, tc.wantMatch, tc.wantPrefix}) {
+				t.Fatalf("binary parts post/match/prefix = %#v", got)
+			}
+			if tc.operator == "search" {
+				if err := match.Value.(*object.String).Put(0, 0x7e); err != nil { t.Fatal(err) }
+				full, err := observer.Bytes()
+				want := []byte{0x41, 0x00, 0xff, 0x7e, 0x00, 0xff, 0x43, 0x44}
+				if err != nil || !reflect.DeepEqual(full, want) { t.Fatalf("backing bytes = %#v, %v; want %#v", full, err, want) }
+			}
+		})
+	}
+}
+
