@@ -3037,3 +3037,11 @@
 - 对外部写入的短写错误显式返回，不能回滚的部分 I/O 副作用在实现注释中说明。
 - 所有新增测试集中在 vm/vm_test.go；CI 验收待完成。
 - 计划：docs/plans/2026-12-21-postscript-string-write-operators-increment-1598.md。
+
+
+## 2026-12-21 — Increment 1599: file-form token
+- 扩展 token 支持 FileKind；文件形式跳过前导 PostScript 空白/注释，解析一个原子 token 或完整复合对象。
+- 原子 token 的分隔符使用 File.UnreadByte 回退，保证后续读取从精确 token 边界继续；字符串/数组/过程/字典在闭合分隔符处停止。
+- 成功栈结果为 token/file/true，EOF 为 file/false；读取前预留最大结果栈空间，避免容量不足时消耗流数据。
+- 新增文件形式原子 token、复合对象、注释/EOF、分隔符保留、关闭文件、语法错误和栈溢出测试，集中在 vm/vm_test.go。
+- 实现提交 8eb9cb8；测试提交 9ff2fe2；CI 待验收。
