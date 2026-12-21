@@ -655,4 +655,4 @@ These operators consume only caller-authorized object.File values and writable P
 
 | Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
-| token (file form) | 1 | File / Parsing | implemented | Reads one atomic or balanced composite object; pushes back atomic delimiter; returns token/file/true or file/false at EOF. | Hosted CI and full PLRM stream/error audit. |
+| token (file form) | 1 | File / Parsing | implemented | Reads one atomic or balanced composite object; pushes back atomic delimiter; returns token/true or false at EOF; consumes the file operand. | Hosted CI and full PLRM stream/error audit. |
