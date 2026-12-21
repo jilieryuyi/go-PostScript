@@ -5720,3 +5720,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Test commit: d2dc52b1e871f841ac15096ff009fd6705f513f5; plan archive: docs/plans/2026-12-22-dictionary-entries-live-access-increment-1928.md.
+
+
+## Increment 1929 — Distinguish empty readable dictionary snapshots
+- [x] Fixed Entries() to return a non-nil detached empty slice for readable empty dictionaries; ExecuteOnly/NoAccess still return nil.
+- [x] Added regression coverage in object/dictionary_test.go; no extra test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Test commit: b085c827761596d2b911a455f4ecdb15fe9b326f; production commit: 05f114dff3910f8fabe13502abd23dad1847bd6f; archive: docs/plans/2026-12-22-dictionary-empty-snapshot-increment-1929.md.
