@@ -26787,3 +26787,99 @@ func TestStringAccessPermissionsPropagateAcrossIntervalAndSearchAliases(t *testi
 		})
 	}
 }
+
+func TestSearchAndAnchorSearchBoundarySemantics(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name, operator, source, seek string
+		found                       bool
+		pre, match, post            string
+	}{
+		{name: "search empty seek", operator: "search", source: "abc", seek: "", found: true, pre: "", match: "", post: "abc"},
+		{name: "search empty source and seek", operator: "search", source: "", seek: "", found: true, pre: "", match: "", post: ""},
+		{name: "search empty source nonempty seek", operator: "search", source: "", seek: "a", found: false},
+		{name: "search first occurrence", operator: "search", source: "ababa", seek: "aba", found: true, pre: "", match: "aba", post: "ba"},
+		{name: "search last boundary", operator: "search", source: "abcd", seek: "cd", found: true, pre: "ab", match: "cd", post: ""},
+		{name: "search full string", operator: "search", source: "same", seek: "same", found: true, pre: "", match: "same", post: ""},
+		{name: "anchorsearch empty seek", operator: "anchorsearch", source: "abc", seek: "", found: true, pre: "", match: "", post: "abc"},
+		{name: "anchorsearch full string", operator: "anchorsearch", source: "same", seek: "same", found: true, pre: "", match: "same", post: ""},
+		{name: "anchorsearch non-prefix repeated later", operator: "anchorsearch", source: "ababa", seek: "aba", found: true, pre: "", match: "aba", post: "ba"},
+		{name: "anchorsearch rejects later match", operator: "anchorsearch", source: "xaba", seek: "aba", found: false},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(8, 2, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			source := object.StringFromText(tc.source)
+			_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source})
+			_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.StringFromText(tc.seek)})
+			if err := registry.Execute(tc.operator, ctx); err != nil {
+				t.Fatalf("%s: %v", tc.operator, err)
+			}
+			flag, err := ctx.OperandStack.Pop()
+			if err != nil || flag.Kind != object.BooleanKind || flag.Value != tc.found {
+				t.Fatalf("search flag=%#v, err=%v; want %v", flag, err, tc.found)
+			}
+			if !tc.found {
+				original, err := ctx.OperandStack.Pop()
+				if err != nil || original.Value != source {
+					t.Fatalf("failed search source=%#v, err=%v; want original reference", original, err)
+				}
+				if ctx.OperandStack.Len() != 0 {
+					t.Fatalf("failed search left %d operands", ctx.OperandStack.Len())
+				}
+				return
+			}
+			pre, err := ctx.OperandStack.Pop()
+			if err != nil { t.Fatal(err) }
+			match, err := ctx.OperandStack.Pop()
+			if err != nil { t.Fatal(err) }
+			post, err := ctx.OperandStack.Pop()
+			if err != nil { t.Fatal(err) }
+			for _, part := range []struct {
+				name string
+				value object.Object
+				want string
+			}{{"pre", pre, tc.pre}, {"match", match, tc.match}, {"post", post, tc.post}} {
+				view, ok := part.value.Value.(*object.String)
+				if part.value.Kind != object.StringKind || !ok || view == nil {
+					t.Fatalf("%s result is not a runtime string: %#v", part.name, part.value)
+				}
+				if got, err := view.Text(); err != nil || got != part.want {
+					t.Fatalf("%s=%q, err=%v; want %q", part.name, got, err, part.want)
+				}
+			}
+			if ctx.OperandStack.Len() != 0 {
+				t.Fatalf("successful search left %d operands", ctx.OperandStack.Len())
+			}
+		})
+	}
+}
+
+func TestSearchResultStackOverflowIsAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, operator := range []string{"search", "anchorsearch"} {
+		t.Run(operator, func(t *testing.T) {
+			ctx, err := NewExecutionContext(2, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			source := object.StringFromText("alphabet")
+			seek := object.StringFromText("alp")
+			_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source})
+			_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: seek})
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute(operator, ctx); !errors.Is(err, ErrStackOverflow) {
+				t.Fatalf("%s error=%v, want ErrStackOverflow", operator, err)
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatalf("%s overflow changed operand stack", operator)
+			}
+			if got, err := source.Text(); err != nil || got != "alphabet" {
+				t.Fatalf("%s overflow changed source=%q, err=%v", operator, got, err)
+			}
+		})
+	}
+}
