@@ -3689,3 +3689,11 @@
 - Hosted CI validation pending.
 
 - Follow-up review corrected the test cleanup to match the void-returning `OperandStack.Clear()` API.
+
+
+## 2026-12-21 — Increment 1681: short-read BOS with deferred EOF
+- Added a terminal reader that limits chunk size and returns the final bytes together with `io.EOF`.
+- Added 16 cases across four BOS encodings, normal/extended headers, and one-/three-byte chunk limits.
+- Verified BOS `[42]` and trailing ASCII name `x` remain separate tokens, and deferred EOF closes the file exactly once.
+- Kept coverage in `vm/vm_test.go`; hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-vm-bos-short-reads-deferred-eof-increment-1681.md`.
