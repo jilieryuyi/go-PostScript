@@ -1914,6 +1914,12 @@ func integerOperand(value object.Object, operator string) (int64, error) {
 }
 
 func arrayLength(value object.Object) (int, error) {
+	if value.Kind == object.ProcedureKind {
+		if err := requireProcedure(value, "length"); err != nil {
+			return 0, err
+		}
+		return len(value.Children), nil
+	}
 	switch value.Kind {
 	case object.DictionaryKind:
 		dictionary, ok := value.Value.(*object.Dictionary)
@@ -1932,8 +1938,6 @@ func arrayLength(value object.Object) (int, error) {
 			return len(value.Children), nil
 		}
 		return 0, fmt.Errorf("vm: array has malformed payload %T", value.Value)
-	case object.ProcedureKind:
-		return len(value.Children), nil
 	case object.StringKind:
 		str, ok := value.Value.(*object.String)
 		if !ok || str == nil {
@@ -3410,6 +3414,11 @@ func operatorCvx(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
+	if value.Kind == object.ProcedureKind {
+		if err := requireProcedure(value, "cvx"); err != nil {
+			return err
+		}
+	}
 	value = normalizeRuntimeObject(value)
 	value = convertExecutable(value, true)
 	c.OperandStack.values[c.OperandStack.Len()-1] = value
@@ -3423,8 +3432,10 @@ func operatorCvlit(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if value.Kind == object.ProcedureKind && value.Identity != nil && value.Children == nil {
-		return fmt.Errorf("vm: cvlit procedure has no valid contents")
+	if value.Kind == object.ProcedureKind {
+		if err := requireProcedure(value, "cvlit"); err != nil {
+			return err
+		}
 	}
 	value = normalizeRuntimeObject(value)
 	value = convertExecutable(value, false)
