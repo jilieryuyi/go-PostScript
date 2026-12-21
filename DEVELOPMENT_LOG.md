@@ -3095,3 +3095,10 @@
 - 同一轮 Race 阶段（基础 Run tests 因格式门禁失败而跳过）执行时暴露两类测试期望未同步：flushfile 输入文件语义调整后旧测试仍断言只读文件必须失败；新增 flushfile 后标准操作符数量仍期望 108。已修正为输入缓冲区丢弃语义，并将注册数量更新为 109、将 flushfile 加入注册清单。
 - #4342 已确认 Lexer/Parser 100% 语句覆盖、三个 Fuzz 目标和 go vet 通过；Race 因上述测试断言失败。修复提交：849fa0f、eddd42d、c6d91e6，以及相关语义修正提交 1324088、cb9edfd、aa9972c、1f210aa、54b7f45。
 - 最新 CI #4355 尚在排队，待修复后的完整 CI 结果确认。
+
+
+### Increment 1601 boundary refinement
+- 补齐 data+EOF 后 UnreadByte 的可用字节语义：即使底层 EOF 已被观察，只要 File 包装层仍有一个回退字节，BytesAvailable 就返回 1；回退字节被读取后仍返回 EOF。
+- 对已知 Len()/Buffered() reader，仍将回退字节加到实际可用字节数上；未知 reader 在存在回退字节时至少报告 1。
+- 测试继续归并在 object/object_test.go。
+- 提交：c59efa1、d0c4cdb、b45acec。
