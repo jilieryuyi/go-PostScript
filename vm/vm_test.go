@@ -36846,9 +36846,18 @@ func TestReadOperatorRecoversAfterEOFCloseError(t *testing.T) {
 		t.Fatalf("file lifecycle after EOF close error: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
 	}
 
-	char, flag = read()
-	if char.Kind != object.BooleanKind || char.Value != false || flag.Kind != 0 {
-		t.Fatalf("retry read = %#v / %#v; want false result only", char, flag)
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("retry read against closed file: %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("retry read stack = %#v; want false only", context.OperandStack.values)
+	}
+	eof, err := context.OperandStack.Pop()
+	if err != nil || eof.Kind != object.BooleanKind || eof.Value != false {
+		t.Fatalf("retry read result = %#v, %v; want false", eof, err)
 	}
 	if closer.calls != 1 {
 		t.Fatalf("underlying Close calls after retry = %d; want 1", closer.calls)
