@@ -4421,3 +4421,12 @@
 - [x] Existing shared EOF test extended to verify BytesAvailable before/after append and after EOF is re-observed.
 - [ ] Formatting, execution gates, and hosted CI validation.
 - Plan: docs/plans/2026-12-21-object-file-shared-eof-availability-increment-1727.md.
+
+
+## Increment 1728 — IMPLEMENTED / CI PENDING
+- [x] Added shared ReadWrite regression for a Reader returning data and EOF together, followed by UnreadByte and append through the identical Writer endpoint.
+- [x] Verified BytesAvailable counts the pushed-back byte before append and both pushed-back/appended bytes after append; verified byte order and re-observed EOF.
+- [x] Reused object/object_test.go; no new test file and no production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI reconciliation and repair of any failures.
+- Plan: docs/plans/2026-12-21-object-file-shared-deferred-eof-append-increment-1728.md.
