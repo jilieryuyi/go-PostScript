@@ -1773,3 +1773,19 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Latest Actions poll: #5374 queued (4064346); #5373 queued (648b212); #5372 queued (c2b63ef); #5371 queued (20248a1); #5370 queued (846498b); #5369 queued (d05348e); #5368 queued (587d1c0); #5367 queued (28ca49b); #5366 queued (224eeb7); #5365 queued (06608f2).
 - [ ] No CI conclusion is available yet for Increment 1965 source commit `648b212acf2c9c15639f6b239234ad327f5a8499` or Increment 1966 source commit `4064346e9b4ccb0e20fe4d75372867250ad5e42f`.
 - [ ] Formatting, Go tests, Race, Fuzz, Vet, and coverage remain unverified.
+
+
+## Increment 1967 — IMPLEMENTED / CI PENDING
+- [x] cvx validates identity-bearing ProcedureKind payloads before setting Executable.
+- [x] length validates ProcedureKind payloads before returning its element count.
+- [x] cvlit shares requireProcedure validation; valid empty Children remain accepted.
+- [x] Two regressions added to existing vm/vm_test.go; no new test file.
+- [ ] Local gofmt, focused/full Go tests, Race, Fuzz, Vet, and coverage gates remain unexecuted.
+- [ ] Hosted CI acceptance pending; see CI observation below.
+- Plan: `docs/plans/2026-12-22-procedure-payload-consumer-audit-increment-1967.md`.
+
+## CI observation — Increment 1967
+- [x] Go CI #5375 was created for implementation commit `2905351cf0dc9fa03ff4554b32bd6d990f904510`.
+- [x] Go CI #5376 was created for regression-test commit `c57f6d4ccaef0be236f8734013ce4fca8155dabb`.
+- [ ] Both runs remain queued at the latest poll; no job steps have completed and no validation result is available.
+- [ ] Continue feature work while the hosted runner queue drains; repair any concrete CI failures when jobs report results.
