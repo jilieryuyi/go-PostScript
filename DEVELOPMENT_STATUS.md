@@ -3135,3 +3135,5 @@
 - [x] Tests cover literal inline and reference-backed arrays remaining unchanged.
 - [x] Tests cover unresolved executable names remaining names.
 - [ ] Hosted CI acceptance pending.
+
+- [x] BOS conversion → reference-backed executable array → VM bind integration regression added (Increment 1581).
