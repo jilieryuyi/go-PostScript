@@ -1191,6 +1191,9 @@ func operatorCVRS(c *ExecutionContext) error {
 // bindChildren returns a bound copy of a composite object's children. Only
 // executable names resolving to operator objects are replaced.
 func bindChildren(c *ExecutionContext, children []object.Object) ([]object.Object, error) {
+	if c == nil || c.DictionaryStack == nil {
+		return nil, fmt.Errorf("vm: bind requires an available execution context and dictionary stack")
+	}
 	bound := append([]object.Object(nil), children...)
 	for n := range bound {
 		child := bound[n]
@@ -1235,8 +1238,8 @@ func bindChildren(c *ExecutionContext, children []object.Object) ([]object.Objec
 // operatorBind binds executable operator names in a procedure, including
 // nested procedures, while leaving literal and non-operator names untouched.
 func operatorBind(c *ExecutionContext) error {
-	if c == nil || c.OperandStack == nil {
-		return fmt.Errorf("vm: bind requires an available execution context and operand stack")
+	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
+		return fmt.Errorf("vm: bind requires available operand and dictionary stacks")
 	}
 	procedure, err := c.OperandStack.Peek(0)
 	if err != nil {
