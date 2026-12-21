@@ -4300,3 +4300,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-object-file-zero-length-pushback-deferred-error-increment-1712.md.
+
+
+## Increment 1713 — IMPLEMENTED / CI PENDING
+- [x] Added larger-buffer pushback read coverage with a deferred reader error.
+- [x] Verified the pushed-back byte is returned alone and the original error is delivered on the following read.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-object-file-larger-pushback-read-deferred-error-increment-1713.md.
