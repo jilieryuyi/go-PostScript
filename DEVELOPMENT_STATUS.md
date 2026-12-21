@@ -4121,3 +4121,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-bos-short-reads-deferred-eof-increment-1681.md`.
+
+
+## Increment 1682 — IMPLEMENTED / CI PENDING
+- [x] Added configurable terminal non-EOF error to the existing short-read reader helper.
+- [x] Added 16 short-read BOS/ASCII/deferred-error cases in `vm/vm_test.go`.
+- [x] Asserted deferred error delivery, operand-stack atomicity, and open-file lifecycle.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-bos-short-reads-deferred-error-increment-1682.md`.
