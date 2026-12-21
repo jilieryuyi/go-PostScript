@@ -4,10 +4,10 @@
 Cover the combined failure path when a shared endpoint accepts only a prefix of a Write, then reports both Flush and Close errors during File.Close.
 
 ## Tasks
-- [ ] Add a focused subtest to the existing TestFileCloseFlushesOutputBeforeClosingResource group.
-- [ ] Verify the partial Write returns the accepted prefix and original write error.
-- [ ] Verify Close publishes accepted bytes, attempts endpoint Close despite Flush failure, and returns both Flush and Close errors discoverable with errors.Is.
-- [ ] Verify terminal state and repeated Close do not retry Flush or endpoint Close.
+- [x] Add a focused subtest to the existing TestFileCloseFlushesOutputBeforeClosingResource group.
+- [x] Verify the partial Write returns the accepted prefix and original write error.
+- [x] Verify Close publishes accepted bytes, attempts endpoint Close despite Flush failure, and returns both Flush and Close errors discoverable with errors.Is.
+- [x] Verify terminal state and repeated Close do not retry Flush or endpoint Close.
 - [ ] Update development plan, status, and log.
 - [ ] Run formatting, focused/full tests, race, configured fuzz, Vet, coverage gates; monitor CI and fix evidenced failures.
 
