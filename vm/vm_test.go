@@ -4361,6 +4361,54 @@ func TestParsedSourceForallSnapshotWithAliasedArrayMutationEndToEnd(t *testing.T
 	}
 }
 
+func TestParsedSourceForallAliasedArrayAccessRestrictionEndToEnd(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("/items [30 40] def items { items readonly } forall"))
+	if err != nil {
+		t.Fatalf("ParseSource: %v", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("object.Convert: %v", err)
+	}
+	context, err := NewExecutionContext(16, 8, 200)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute parsed forall access program: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("forall operand depth = %d, want 2", context.OperandStack.Len())
+	}
+	for index, want := range []int64{30, 40} {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("forall result[%d] = %#v, err=%v; want %d", index, got, err, want)
+		}
+	}
+	stored, found, err := context.UserDictionary.Get(object.Object{Kind: object.LiteralNameKind, Value: "items"})
+	if err != nil || !found || stored.Kind != object.ArrayKind {
+		t.Fatalf("userdict /items = %#v, found=%v, err=%v; want array", stored, found, err)
+	}
+	array, ok := stored.Value.(*object.Array)
+	if !ok {
+		t.Fatalf("userdict /items payload = %T; want *object.Array", stored.Value)
+	}
+	if array.Access() != object.ReadOnly {
+		t.Fatalf("shared array access = %v, want ReadOnly", array.Access())
+	}
+	if err := array.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(99)}); err == nil {
+		t.Fatal("array remained writable after readonly through its dictionary alias")
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after forall = %d, want 0", got)
+	}
+}
+
 func TestParsedSourceFileWriteErrorAndInterpreterReuseEndToEnd(t *testing.T) {
 	writeErr := errors.New("source pipeline writer failure after publishing data")
 	writer := &vmDataAndErrorWriter{err: writeErr}
