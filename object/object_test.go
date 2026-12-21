@@ -18420,3 +18420,53 @@ func TestFileFlushRejectsInvalidReaderCountsAndRecovers(t *testing.T) {
 		})
 	}
 }
+
+
+type retryableFlushWriter struct {
+	flushErr error
+	flushes  int
+}
+
+func (w *retryableFlushWriter) Write(p []byte) (int, error) {
+	return len(p), nil
+}
+
+func (w *retryableFlushWriter) Flush() error {
+	w.flushes++
+	if w.flushes == 1 {
+		return w.flushErr
+	}
+	return nil
+}
+
+func TestReadWriteFileFlushOutputFailurePreservesInputForRetry(t *testing.T) {
+	flushErr := errors.New("transient output flush failure")
+	writer := &retryableFlushWriter{flushErr: flushErr}
+	reader := &sequenceFileReader{results: []fileReadResult{
+		{data: []byte("input")},
+		{err: io.EOF},
+	}}
+	file, err := NewFile(reader, writer, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := file.Flush(); !errors.Is(err, flushErr) {
+		t.Fatalf("first Flush = %v; want output flush error", err)
+	}
+	if writer.flushes != 1 || reader.readCalls != 0 || file.eof || file.IsClosed() {
+		t.Fatalf("state after output flush failure: flushes=%d reads=%d eof=%v closed=%v; want 1, 0, false, false",
+			writer.flushes, reader.readCalls, file.eof, file.IsClosed())
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("Flush retry: %v", err)
+	}
+	if writer.flushes != 2 || reader.readCalls != 2 || !file.eof || file.IsClosed() {
+		t.Fatalf("state after successful retry: flushes=%d reads=%d eof=%v closed=%v; want 2, 2, true, false",
+			writer.flushes, reader.readCalls, file.eof, file.IsClosed())
+	}
+	if n, err := file.Read(make([]byte, 1)); n != 0 || err != io.EOF {
+		t.Fatalf("Read after successful Flush = %d, %v; want stable EOF", n, err)
+	}
+}
