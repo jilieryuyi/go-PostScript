@@ -28004,3 +28004,63 @@ func TestBindRejectsMissingDictionaryContextAtomically(t *testing.T) {
 		}
 	})
 }
+
+
+func TestBindRejectsCyclicExecutableCompositesAndAllowsSharedReferences(t *testing.T) {
+	t.Run("self-referential executable array", func(t *testing.T) {
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		registry := NewStandardOperatorRegistry()
+		if err := context.InitializeDictionaries(registry); err != nil {
+			t.Fatal(err)
+		}
+		children := make([]object.Object, 1)
+		cyclic := object.Object{Kind: object.ArrayKind, Executable: true, Children: children}
+		children[0] = cyclic
+		procedure := object.Object{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{cyclic}}
+		if err := context.OperandStack.Push(procedure); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorBind(context); err == nil || !strings.Contains(err.Error(), "cyclic") {
+			t.Fatalf("bind error = %v, want cyclic-composite error", err)
+		}
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || got.Kind != object.ProcedureKind || len(got.Children) != 1 ||
+			got.Children[0].Kind != object.ArrayKind || len(got.Children[0].Children) != 1 ||
+			got.Children[0].Children[0].Kind != object.ArrayKind {
+			t.Fatalf("bind changed cyclic procedure on failure: %#v, %v", got, err)
+		}
+	})
+
+	t.Run("shared acyclic executable array", func(t *testing.T) {
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		registry := NewStandardOperatorRegistry()
+		if _, err := NewInterpreter(context, registry, 8); err != nil {
+			t.Fatal(err)
+		}
+		shared := object.Object{Kind: object.ArrayKind, Executable: true, Children: []object.Object{
+			{Kind: object.NameKind, Value: "add", Executable: true},
+		}}
+		procedure := object.Object{Kind: object.ProcedureKind, Executable: true, Children: []object.Object{shared, shared}}
+		if err := context.OperandStack.Push(procedure); err != nil {
+			t.Fatal(err)
+		}
+		if err := registry.Execute("bind", context); err != nil {
+			t.Fatalf("bind rejected shared acyclic array: %v", err)
+		}
+		bound, err := context.OperandStack.Pop()
+		if err != nil || len(bound.Children) != 2 {
+			t.Fatalf("bound procedure = %#v, %v", bound, err)
+		}
+		for i, child := range bound.Children {
+			if len(child.Children) != 1 || child.Children[0].Kind != object.OperatorKind || child.Children[0].Value != "add" {
+				t.Fatalf("shared branch %d was not bound: %#v", i, child)
+			}
+		}
+	})
+}
