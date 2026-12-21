@@ -3418,3 +3418,10 @@
 - [x] Tests are grouped in vm/vm_test.go.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-stream-deferred-error-increment-1603.md.
+
+
+### CI follow-up — runs #4342 through #4355
+- [x] Investigated #4342: Go formatting gate identified extra blank lines / alignment in object/object_test.go and vm/vm_test.go; normalized the affected test code.
+- [x] Race/full test stage exposed stale flushfile assertions (input flush behavior) and standard operator count expectation (108); updated tests for input-buffer discard and incremented registry expectation to 109, including flushfile in the registered-operator checklist.
+- [x] Verified Lexer and Parser statement coverage gates passed at 100%; lexer/parser fuzz targets and go vet passed in #4342.
+- [ ] Latest main CI #4355 and later runs remain queued; await hosted confirmation of gofmt, full tests, and race after fixes.
