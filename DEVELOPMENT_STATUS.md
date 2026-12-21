@@ -1556,7 +1556,7 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] `cvs` supported object formatting matrix reviewed and covered.
 - [x] `cvrs` radix boundaries and signed integer conversion reviewed against existing cases.
 - [x] Buffer access/capacity, shared prefix view, suffix preservation and failure atomicity reviewed.
-- [x] Added `TestCVSFormatsSupportedScalarAndNameObjects` to existing `vm/vm_test.go`.
+- [x] Added `TestCVSFormatsSupportedScalarAndNameObjects` and `TestCVSRejectsMalformedAndUnsupportedValuesAtomically` to existing `vm/vm_test.go`.
 - [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, hosted CI completion.
 - [ ] Validation pending; no local Go execution is claimed.
 - Audit: docs/plans/2026-12-22-cvs-cvrs-conversion-semantics-increment-1947.md.
