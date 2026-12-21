@@ -29362,3 +29362,180 @@ func TestFileOperatorsRejectInvalidOperandsAtomically(t *testing.T) {
 		})
 	}
 }
+
+func TestFileTypeAndIdentityOperators(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(6, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := object.NewFile(strings.NewReader("x"), &bytes.Buffer{}, nil, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "type", Executable: true}}}); err != nil {
+		t.Fatal(err)
+	}
+	typeName, err := context.OperandStack.Pop()
+	if err != nil || typeName.Kind != object.LiteralNameKind || typeName.Value != "filetype" {
+		t.Fatalf("type(file) = %#v, err=%v; want /filetype", typeName, err)
+	}
+
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "eq", Executable: true}}}); err != nil {
+		t.Fatal(err)
+	}
+	equal, err := context.OperandStack.Pop()
+	if err != nil || equal.Kind != object.BooleanKind || equal.Value != true {
+		t.Fatalf("eq(same file) = %#v, err=%v; want true", equal, err)
+	}
+	other, err := object.NewFile(strings.NewReader("x"), &bytes.Buffer{}, nil, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: other}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "eq", Executable: true}}}); err != nil {
+		t.Fatal(err)
+	}
+	equal, err = context.OperandStack.Pop()
+	if err != nil || equal.Kind != object.BooleanKind || equal.Value != false {
+		t.Fatalf("eq(distinct files) = %#v, err=%v; want false", equal, err)
+	}
+}
+
+func TestFileRCheckWCheckAccessAndClosedState(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	modes := []struct {
+		name   string
+		access object.FileAccess
+		read   bool
+		write  bool
+	}{
+		{name: "read-only", access: object.FileReadOnly, read: true},
+		{name: "write-only", access: object.FileWriteOnly, write: true},
+		{name: "read-write", access: object.FileReadWrite, read: true, write: true},
+	}
+	for _, mode := range modes {
+		for _, operator := range []string{"rcheck", "wcheck"} {
+			t.Run(mode.name+"/"+operator, func(t *testing.T) {
+				var reader io.Reader
+				var writer io.Writer
+				if mode.access == object.FileReadOnly || mode.access == object.FileReadWrite {
+					reader = strings.NewReader("x")
+				}
+				if mode.access == object.FileWriteOnly || mode.access == object.FileReadWrite {
+					writer = &bytes.Buffer{}
+				}
+				file, err := object.NewFile(reader, writer, nil, mode.access)
+				if err != nil {
+					t.Fatal(err)
+				}
+				context, err := NewExecutionContext(4, 2, 32)
+				if err != nil {
+					t.Fatal(err)
+				}
+				interpreter, err := NewInterpreter(context, registry, 8)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+					t.Fatal(err)
+				}
+				if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}); err != nil {
+					t.Fatal(err)
+				}
+				got, err := context.OperandStack.Pop()
+				want := mode.read
+				if operator == "wcheck" {
+					want = mode.write
+				}
+				if err != nil || got.Kind != object.BooleanKind || got.Value != want {
+					t.Fatalf("%s = %#v, err=%v; want %v", operator, got, err, want)
+				}
+			})
+		}
+	}
+
+	file, err := object.NewFile(strings.NewReader("x"), &bytes.Buffer{}, nil, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+	for _, operator := range []string{"rcheck", "wcheck"} {
+		t.Run("closed/"+operator, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}); err != nil {
+				t.Fatal(err)
+			}
+			got, err := context.OperandStack.Pop()
+			if err != nil || got.Kind != object.BooleanKind || got.Value != false {
+				t.Fatalf("%s on closed file = %#v, err=%v; want false", operator, got, err)
+			}
+		})
+	}
+}
+
+func TestFileAccessCheckOperatorsRejectMalformedFileAtomically(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operator := range []string{"rcheck", "wcheck"} {
+		t.Run(operator, func(t *testing.T) {
+			context, err := NewExecutionContext(2, 2, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 4)
+			if err != nil {
+				t.Fatal(err)
+			}
+			malformed := object.Object{Kind: object.FileKind, Value: "not-a-file"}
+			if err := context.OperandStack.Push(malformed); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}); err == nil {
+				t.Fatal("expected malformed file error")
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != malformed.Kind || got.Value != malformed.Value {
+				t.Fatalf("operand after error = %#v, err=%v; want %#v", got, err, malformed)
+			}
+		})
+	}
+}
