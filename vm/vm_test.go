@@ -45015,3 +45015,75 @@ func TestIntegerCopyPreservesCompositeReferenceIdentity(t *testing.T) {
 		}
 	}
 }
+
+
+func TestIntegerCopyStackCapacityPreflightAndAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name       string
+		values     []int64
+		count      int64
+		limit      int
+		want       []int64
+		wantErr    error
+	}{
+		{
+			name:   "single duplicate fits after count is consumed",
+			values: []int64{11},
+			count:  1,
+			limit:  2,
+			want:   []int64{11, 11},
+		},
+		{
+			name:   "multiple duplicates exactly fill remaining capacity",
+			values: []int64{11, 22},
+			count:  2,
+			limit:  4,
+			want:   []int64{11, 22, 11, 22},
+		},
+		{
+			name:    "insufficient capacity rejects before consuming count",
+			values:  []int64{11, 22},
+			count:   2,
+			limit:   3,
+			wantErr: ErrStackOverflow,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(tc.limit, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, n := range tc.values {
+				if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: n}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: tc.count}); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			err = registry.Execute("copy", ctx)
+			if tc.wantErr != nil {
+				if err != tc.wantErr {
+					t.Fatalf("copy error = %v; want %v", err, tc.wantErr)
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+					t.Fatalf("failed copy changed operand stack: before=%#v after=%#v", before, ctx.OperandStack.values)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("copy: %v", err)
+			}
+			want := make([]object.Object, len(tc.want))
+			for i, n := range tc.want {
+				want[i] = object.Object{Kind: object.IntegerKind, Value: n}
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, want) {
+				t.Fatalf("copy stack = %#v; want %#v", ctx.OperandStack.values, want)
+			}
+		})
+	}
+}
