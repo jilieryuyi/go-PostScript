@@ -5395,3 +5395,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5269 (`50865974124`) covers Increment 1873 test commit `1226841d`; its `test` job is queued with no executed steps. CI #5266–#5268 remain queued at last check; local gofmt/tests remain unrun and no pass is claimed.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-close-after-successful-flush-increment-1873.md`. Regression test committed; validation pending.
+
+
+## Increment 1874 — Close releases shared pushback state
+- [x] Add a regression test in the existing File Close group, reusing `sharedFlushAppendStream`.
+- [x] Verify pending UnreadByte state is cleared by Close and Read/UnreadByte reject access afterward.
+- [x] Verify endpoint call counts and idempotent repeated Close.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-shared-readwrite-close-pushback-state-increment-1874.md`. Regression test committed; validation pending.
