@@ -14413,16 +14413,20 @@ func TestNewFileRejectsInvalidEndpointsAndAccess(t *testing.T) {
 func TestFileUnreadByteRoundTripAndValidation(t *testing.T) {
 	file, err := NewFile(strings.NewReader("AB"), nil, nil, FileReadOnly)
 	if err != nil { t.Fatal(err) }
-	if err := file.UnreadByte('X'); err != nil { t.Fatalf("UnreadByte before read: %v", err) }
-	if err := file.UnreadByte('Y'); err == nil { t.Fatal("second pending UnreadByte succeeded") }
 	var got [1]byte
-	if n, err := file.Read(got[:]); err != nil || n != 1 || got[0] != 'X' {
-		t.Fatalf("Read pending byte = %d, %q, %v; want 1, X, nil", n, got[0], err)
-	}
 	if n, err := file.Read(got[:]); err != nil || n != 1 || got[0] != 'A' {
-		t.Fatalf("Read underlying byte = %d, %q, %v; want 1, A, nil", n, got[0], err)
+		t.Fatalf("Read initial byte = %d, %q, %v; want 1, A, nil", n, got[0], err)
 	}
-	if err := file.UnreadByte('Z'); err != nil { t.Fatal(err) }
+	if err := file.UnreadByte('X'); err == nil { t.Fatal("UnreadByte accepted a byte different from the last read byte") }
+	if err := file.UnreadByte('A'); err != nil { t.Fatalf("UnreadByte: %v", err) }
+	if err := file.UnreadByte('A'); err == nil { t.Fatal("second pending UnreadByte succeeded") }
+	if n, err := file.Read(got[:]); err != nil || n != 1 || got[0] != 'A' {
+		t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, A, nil", n, got[0], err)
+	}
+	if n, err := file.Read(got[:]); err != nil || n != 1 || got[0] != 'B' {
+		t.Fatalf("Read following byte = %d, %q, %v; want 1, B, nil", n, got[0], err)
+	}
+	if err := file.UnreadByte('B'); err != nil { t.Fatal(err) }
 	if err := file.Close(); err != nil { t.Fatal(err) }
 	if err := file.UnreadByte('Q'); err == nil { t.Fatal("UnreadByte after Close succeeded") }
 }
