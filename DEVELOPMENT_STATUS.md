@@ -2103,3 +2103,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal result pending for the new source SHA.
 - Plan archive: docs/plans/2026-12-22-procedure-empty-putinterval-boundaries-increment-1996.md.
+
+
+## Increment 1997 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added empty-array copy cases into empty and nonempty Procedure destinations.
+- [x] Verified ReadOnly empty source is accepted and NoAccess empty source is rejected.
+- [x] Verified failures preserve the complete operand stack and destination children.
+- [x] Verified successful copy returns the exact destination Procedure identity and leaves its contents unchanged.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal result pending for the new source SHA.
+- Plan archive: docs/plans/2026-12-22-procedure-empty-copy-boundaries-increment-1997.md.
