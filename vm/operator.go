@@ -4625,6 +4625,9 @@ func operatorReadLine(c *ExecutionContext) error {
 			break
 		}
 	}
+	if !terminated && len(line) == target.Len() {
+		return fmt.Errorf("vm: readline: rangecheck: string filled before line terminator")
+	}
 	if err := target.PutRange(0, line); err != nil {
 		return err
 	}

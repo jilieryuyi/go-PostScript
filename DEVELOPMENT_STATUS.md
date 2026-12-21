@@ -3532,3 +3532,11 @@
 - [x] Tests remain grouped in vm/vm_test.go.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-readstring-zero-length-rangecheck-increment-1616.md.
+
+## Increment 1617 — IMPLEMENTED / CI PENDING
+- [x] Updated readline to return rangecheck when its string fills before a line terminator.
+- [x] Added regression coverage that operands and target string remain unchanged on rangecheck.
+- [x] Verified subsequent reads can continue from the first unread byte with a larger buffer.
+- [x] Tests remain grouped in vm/vm_test.go.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-readline-full-buffer-rangecheck-increment-1617.md.
