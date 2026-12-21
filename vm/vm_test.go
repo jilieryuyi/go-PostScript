@@ -33056,6 +33056,41 @@ func TestReadLineHandlesDeferredEOFAfterLineTerminators(t *testing.T) {
 	}
 }
 
+func TestReadOperatorRejectsWriteOnlyFileAtomically(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	output := &bytes.Buffer{}
+	file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+	if err := interpreter.Execute(program); err == nil || !strings.Contains(err.Error(), "not readable") {
+		t.Fatalf("read on write-only file error = %v; want not-readable error", err)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("read changed operands after write-only access error: got %#v, want %#v", context.OperandStack.values, before)
+	}
+	if output.Len() != 0 {
+		t.Fatalf("read on write-only file produced output %q", output.String())
+	}
+}
+
 func TestReadOperatorConsumesPushbackBeforeDeferredEOF(t *testing.T) {
 	closer := &vmCountingCloser{}
 	reader := &vmChunkedTerminalReader{
