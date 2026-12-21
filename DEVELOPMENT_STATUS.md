@@ -210,3 +210,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-concurrent-close-increment-1755.md.
+
+
+## Increment 1756 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added ReadWrite regression coverage combining a deferred Reader error with an output Writer Flush failure.
+- [x] Verified input data and deferred error remain observable after the failed Flush.
+- [x] Verified a retry after the deferred error is consumed flushes output and drains remaining input to EOF.
+- [x] Reused object/object_test.go; no additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-combined-read-flush-errors-increment-1756.md.
