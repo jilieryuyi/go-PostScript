@@ -2607,3 +2607,12 @@
 - [x] Non-integral real remains distinct from integer.
 - [x] NaN key rejection covered.
 - [ ] Hosted CI acceptance.
+
+
+### Increment 1562 — IMPLEMENTED / CI PENDING
+- [x] Encoded system-name key aliases canonical literal-name identity.
+- [x] Canonical and encoded lookup both succeed after copy.
+- [x] Positive/negative zero keys replace one another.
+- [x] Positive/negative infinity are valid distinct real keys.
+- [x] Positive 2^63 real does not alias int64 maximum.
+- [ ] Hosted CI acceptance.
