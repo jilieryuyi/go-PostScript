@@ -3446,3 +3446,10 @@
 - [x] Tests remain in object/object_test.go; no new test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-close-lifecycle-increment-1605.md.
+
+## Increment 1606 — IMPLEMENTED / CI PENDING
+- [x] Reordered input Flush so wrapper pushback is cleared only after buffered-reader discard succeeds.
+- [x] Added failing-discard reader regression proving the unread byte remains readable after Flush returns an error.
+- [x] Tests remain grouped in object/object_test.go.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-flush-failure-increment-1606.md.
