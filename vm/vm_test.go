@@ -36787,3 +36787,70 @@ func TestFileStringReadersRecoverAfterEOFCloseError(t *testing.T) {
 		})
 	}
 }
+
+
+func TestReadOperatorRecoversAfterEOFCloseError(t *testing.T) {
+	closeErr := errors.New("host close failed at EOF")
+	closer := &vmCountingCloser{err: closeErr}
+	file, err := object.NewFile(strings.NewReader("A"), nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+	read := func() (object.Object, object.Object) {
+		t.Helper()
+		if err := context.OperandStack.Push(fileValue); err != nil {
+			t.Fatal(err)
+		}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("read: %v", err)
+		}
+		if context.OperandStack.Len() != 2 {
+			t.Fatalf("read stack = %#v; want character and boolean", context.OperandStack.values)
+		}
+		char, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+		context.OperandStack.Clear()
+		return char, flag
+	}
+
+	char, flag := read()
+	if char.Kind != object.IntegerKind || char.Value != int64('A') ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("first read = %#v / %#v; want A / true", char, flag)
+	}
+
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
+		t.Fatalf("EOF read error = %v; want host close error %v", err, closeErr)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("operands after EOF close error = %#v; want unchanged %#v", context.OperandStack.values, before)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("file lifecycle after EOF close error: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+	}
+
+	char, flag = read()
+	if char.Kind != object.BooleanKind || char.Value != false || flag.Kind != 0 {
+		t.Fatalf("retry read = %#v / %#v; want false result only", char, flag)
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying Close calls after retry = %d; want 1", closer.calls)
+	}
+}
