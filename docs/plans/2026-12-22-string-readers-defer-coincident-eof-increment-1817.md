@@ -11,9 +11,9 @@ Verify that a reader returning a final byte together with `io.EOF` does not caus
 - Run focused/full tests, race, configured fuzz, vet, Lexer/Parser coverage, and hosted CI; fix evidenced failures without pausing development.
 
 ## Progress
-- [ ] Add grouped coincident data-plus-EOF regression cases to `vm/vm_test.go`.
+- [x] Add grouped `readstring` / `readhexstring` exact-fit coincident data-plus-EOF regression cases to `vm/vm_test.go`.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run race, configured fuzz, vet, and Lexer/Parser coverage gates.
 - [ ] Inspect and remediate hosted CI results.
 
-Status: planned; implementation pending.
+Status: regression coverage committed in `7b30a04`; validation pending.
