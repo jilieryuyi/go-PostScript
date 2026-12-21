@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"bufio"
 	"bytes"
 	"errors"
 	"fmt"
@@ -30353,20 +30354,22 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 		}
 	})
 
-	t.Run("read-only file rejected atomically", func(t *testing.T) {
-		file, err := object.NewFile(strings.NewReader("x"), nil, nil, object.FileReadOnly)
+	t.Run("read-only file discards buffered input", func(t *testing.T) {
+		reader := bufio.NewReader(strings.NewReader("abc"))
+		if _, err := reader.Peek(2); err != nil { t.Fatal(err) }
+		file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
 		if err != nil { t.Fatal(err) }
 		context, err := NewExecutionContext(4, 2, 20)
 		if err != nil { t.Fatal(err) }
 		interpreter, err := NewInterpreter(context, registry, 8)
 		if err != nil { t.Fatal(err) }
-		value := object.Object{Kind: object.FileKind, Value: file}
-		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
 		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
-		if err := interpreter.Execute(program); err == nil { t.Fatal("flushfile accepted read-only file") }
-		got, err := context.OperandStack.Peek(0)
-		if err != nil || !reflect.DeepEqual(got, value) {
-			t.Fatalf("operand after validation error = %#v, %v; want original file", got, err)
+		if err := interpreter.Execute(program); err != nil { t.Fatalf("flushfile input: %v", err) }
+		if context.OperandStack.Len() != 0 { t.Fatalf("stack after flushfile = %d, want 0", context.OperandStack.Len()) }
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'c' {
+			t.Fatalf("read after flushfile = %d, %q, %v; want 1, c, nil", n, one[0], err)
 		}
 	})
 }
