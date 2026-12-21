@@ -6446,3 +6446,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-procedure-array-offset-copy-increment-2001.md.
+
+
+## Increment 2002 — Nested and empty interval view copy
+- [x] Added nested Procedure source view to nested Array destination view copy coverage.
+- [x] Verified parent Array backing receives writes at the composed nested offset, with unrelated values preserved.
+- [x] Added zero-length Procedure source copy into non-zero-offset Array destination; asserted no storage mutation and exact destination result.
+- [x] Added non-empty source to empty nested Procedure destination failure atomicity.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-nested-empty-interval-copy-increment-2002.md.
