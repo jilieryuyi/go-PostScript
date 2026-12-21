@@ -795,3 +795,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage gates.
 - [ ] Hosted CI monitoring and remediation; runner backlog remains queued.
 - Plan: `docs/plans/2026-12-22-close-pushback-deferred-eof-flush-failure-increment-1829.md`.
+
+
+## Increment 1830 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a ReadWrite regression for successful output Flush followed by input drain returning data plus a transient error while pushback is queued.
+- [x] Verified failed input draining preserves the pushed-back byte and leaves the File open.
+- [x] Verified retry repeats output Flush, drains remaining input, clears wrapper input, and latches stable EOF.
+- [x] Reused existing `sequenceFileReader` and `retryableFlushWriter`; no new helper, test file, or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Hosted CI monitoring and remediation; runner backlog remains queued.
+- Plan: `docs/plans/2026-12-22-readwrite-flush-pushback-retry-increment-1830.md`.

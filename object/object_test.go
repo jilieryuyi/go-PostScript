@@ -18819,3 +18819,55 @@ func TestReadWriteFileCloseReleasesPushbackAndDeferredEOFAfterFlushFailure(t *te
 		t.Fatalf("repeated Close retried endpoint operations: Flush=%d Close=%d; want 1, 1", writer.flushes, closer.calls)
 	}
 }
+
+
+func TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError(t *testing.T) {
+	readErr := errors.New("temporary read-write input drain failure")
+	reader := &sequenceFileReader{results: []fileReadResult{
+		{data: []byte("a")},
+		{data: []byte("discarded"), err: readErr},
+		{data: []byte("remaining")},
+		{err: io.EOF},
+	}}
+	writer := &retryableFlushWriter{}
+	file, err := NewFile(reader, writer, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before Flush: %v", err)
+	}
+
+	if err := file.Flush(); !errors.Is(err, readErr) {
+		t.Fatalf("first Flush = %v; want input drain error %v", err, readErr)
+	}
+	if writer.flushes != 1 || reader.readCalls != 2 {
+		t.Fatalf("after failed Flush: output flushes=%d input reads=%d; want 1, 2", writer.flushes, reader.readCalls)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || file.eof || file.IsClosed() {
+		t.Fatalf("state after failed input drain: pending=%v byte=%q canUnread=%v eof=%v closed=%v; want pushed-back a, open, not EOF",
+			file.hasPending, file.pendingByte, file.canUnread, file.eof, file.IsClosed())
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after failed Flush = %d, %v; want pushed-back byte only", available, err)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush: %v", err)
+	}
+	if writer.flushes != 2 || reader.readCalls != 4 {
+		t.Fatalf("after retry: output flushes=%d input reads=%d; want 2, 4", writer.flushes, reader.readCalls)
+	}
+	if file.hasPending || file.canUnread || !file.eof || file.pendingErr != io.EOF || file.IsClosed() {
+		t.Fatalf("state after successful retry: pending=%v canUnread=%v eof=%v pendingErr=%v closed=%v; want cleared input, latched EOF, open",
+			file.hasPending, file.canUnread, file.eof, file.pendingErr, file.IsClosed())
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after successful retry Flush = %d, %v; want stable EOF", n, err)
+	}
+}
