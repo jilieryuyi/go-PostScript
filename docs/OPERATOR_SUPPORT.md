@@ -617,7 +617,7 @@ The file-form overload is intentionally deferred; no File object is currently re
 
 These operators do not open paths or grant filesystem access; callers must provide an authorized object.File.
 
-## Increment 1595 — File type and access checks
+## Increment 1596 — File type and access checks
 
 | Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
