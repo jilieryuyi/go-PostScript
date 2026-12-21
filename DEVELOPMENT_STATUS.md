@@ -4029,3 +4029,12 @@
 - [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-bos-recovery-following-sequence-increment-1671.md.
+
+
+## Increment 1672 — IMPLEMENTED / CI PENDING
+- [x] Extended the existing VM undefined-BOS-type matrix (7 type codes × 2 executable-bit states) to invoke `token` again after each expected decode error.
+- [x] Asserted recovery of the following literal name, true result flag, preserved original file operand, and open file state.
+- [x] Reused `vm/vm_test.go`; no new test file/helper.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: `docs/plans/2026-12-21-vm-file-token-bos-recovery-increment-1672.md`.

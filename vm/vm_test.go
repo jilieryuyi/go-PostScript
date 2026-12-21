@@ -32663,9 +32663,30 @@ func TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic(t *testing.T) {
 				if file.IsClosed() || closer.calls != 0 {
 					t.Fatalf("undefined non-EOF BOS type closed file: closed=%v calls=%d", file.IsClosed(), closer.calls)
 				}
-				next, err := readStreamByte(file, "test")
-				if err != nil || next != 'x' {
-					t.Fatalf("byte after undefined BOS record = %q, err=%v; want x", next, err)
+				// A failed BOS token must leave the file positioned after the
+				// complete malformed sequence, so a subsequent token can recover.
+				if err := context.OperandStack.Push(input); err != nil {
+					t.Fatal(err)
+				}
+				if err := interpreter.Execute(program); err != nil {
+					t.Fatalf("file token after undefined BOS type: %v", err)
+				}
+				if context.OperandStack.Len() != 3 {
+					t.Fatalf("stack after recovery token = %#v; want original file, name, true", context.OperandStack.values)
+				}
+				if original := context.OperandStack.values[0]; original.Kind != object.FileKind || original.Value != file {
+					t.Fatalf("original operand after recovery = %#v; want original file", original)
+				}
+				recovered := context.OperandStack.values[1]
+				if recovered.Kind != object.LiteralNameKind || recovered.Value != "x" {
+					t.Fatalf("recovered token = %#v; want literal name x", recovered)
+				}
+				flag := context.OperandStack.values[2]
+				if flag.Kind != object.BooleanKind || flag.Value != true {
+					t.Fatalf("recovery token flag = %#v; want true", flag)
+				}
+				if file.IsClosed() || closer.calls != 0 {
+					t.Fatalf("recovery closed file: closed=%v calls=%d; want open", file.IsClosed(), closer.calls)
 				}
 			})
 		}
