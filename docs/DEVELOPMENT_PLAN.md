@@ -7638,3 +7638,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures; queued CI does not block further work.
 - Status: test commit `e556359`; hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-recovery-stable-eof-increment-1683.md`.
+
+
+## Increment 1684 — BOS recovery across CRLF boundaries
+- [x] Extend the staged malformed-BOS recovery sequence with CRLF-bearing payload text.
+- [x] Assert the second malformed BOS error starts at line 2, column 1.
+- [x] Assert both recovered integer spans and the following valid BOS start at their exact line/column positions.
+- [x] Cover normal/extended headers and all four BOS encodings in the existing grouped test.
+- [x] Reuse `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
+- Status: test commit `1aa1848`; hosted validation pending.
+- Plan: `docs/plans/2026-12-21-bos-crlf-recovery-position-increment-1684.md`.
