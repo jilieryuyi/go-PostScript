@@ -1857,3 +1857,6 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Procedure-backed copy destination, overlapping view-copy, concurrency review, and all local/hosted validation remain pending.
 - [ ] Latest Go CI sample: #5405–#5406 queued; no pass/fail conclusion available.
 - Plan: `docs/plans/2026-12-22-procedure-interval-aliasing-increment-1971.md`.
+
+- [x] Added overlapping procedure getinterval-view copy regression; expected shared-storage result `[1,1,2]`. Commit: `115182d137c68deb0ca6bac43f73e695e5161e22`.
+- [ ] Hosted Go CI #5407–#5409 remains queued; no execution result available.
