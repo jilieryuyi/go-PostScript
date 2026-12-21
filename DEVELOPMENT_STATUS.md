@@ -2831,3 +2831,9 @@
 - [x] Asserted sign preservation and stack shape.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-rounding-signed-zero-inputs-increment-1542.md`.
+
+
+## Increment 1543 — IMPLEMENTED / CI PENDING
+- [x] Directed rounding boundary matrix added (26 cases).
+- [x] Existing VM test file reused; no new test file.
+- [ ] Hosted CI acceptance.

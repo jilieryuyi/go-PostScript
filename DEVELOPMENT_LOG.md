@@ -2492,3 +2492,8 @@
 - Added positive/negative real-zero input cases for `ceiling`, `floor`, `round`, and `truncate`.
 - Tests verify output type, sign bit, and stack depth in the existing VM test file.
 - No production change or new test file. Hosted CI pending.
+
+
+## 2026-12-21 — Increment 1543
+- Added 26 table-driven boundary cases for ceiling/floor/round/truncate, including signed-zero results.
+- Verified exact result, result type, and stack depth. Hosted CI pending.
