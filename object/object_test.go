@@ -14652,6 +14652,12 @@ func TestFileReadDefersErrorsUntilReturnedBytesAreConsumed(t *testing.T) {
 		if err := file.UnreadByte(); err != nil {
 			t.Fatal(err)
 		}
+		if n, gotErr := file.Read(nil); n != 0 || gotErr != nil {
+			t.Fatalf("zero-length Read with pushback = %d, %v; want 0, nil", n, gotErr)
+		}
+		if available, gotErr := file.BytesAvailable(); gotErr != nil || available != 1 {
+			t.Fatalf("BytesAvailable after zero-length Read = %d, %v; want 1, nil", available, gotErr)
+		}
 		if err := file.UnreadByte(); err == nil {
 			t.Fatal("second UnreadByte with deferred reader error succeeded")
 		}
