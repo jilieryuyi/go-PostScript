@@ -3937,3 +3937,11 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-multi-root-order-increment-1660.md.
+
+## Increment 1661 — IMPLEMENTED / CI PENDING
+- [x] Added file-token integration coverage for BOS after leading whitespace and a CR-terminated comment.
+- [x] Asserted integer root 42, true result flag, and exact trailing sentinel preservation.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-leading-whitespace-comment-increment-1661.md.
