@@ -2906,3 +2906,10 @@
 - [x] Add grouped dictionary-lookup and executable-name-resolution tests in vm/vm_test.go.
 - [ ] Hosted CI acceptance and any follow-up fixes.
 - Plan: docs/plans/2026-12-21-postscript-literal-systemdict-constants-increment-1590.md.
+
+
+## Increment 1591 — executable and access-check operators
+- [x] Implement and register xcheck, rcheck, and wcheck in vm/operator.go.
+- [x] Add grouped semantic/access-mode and operand-preservation tests in vm/vm_test.go.
+- [ ] Hosted CI acceptance and follow-up corrections.
+- Plan: docs/plans/2026-12-21-postscript-executable-access-checks-increment-1591.md.
