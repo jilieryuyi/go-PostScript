@@ -1166,3 +1166,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] No production change and no additional test file.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Plan: docs/plans/2026-12-22-nested-budget-caller-stack-restore-increment-1895.md.
+
+## Increment 1896 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added concurrent shared-context admission coverage during a blocked callback that subsequently panics.
+- [x] Verifies competing Execute rejection, contextual panic reporting, execution-stack cleanup, guard release, and interpreter reuse.
+- [x] Reused existing vm/vm_test.go; no production change and no new test file.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Source commit: 7f47c1020c650c0eb7383460b009d8467acf4a99; plan archive: docs/plans/2026-12-22-concurrent-admission-during-callback-panic-increment-1896.md.
