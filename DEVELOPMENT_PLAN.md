@@ -6921,3 +6921,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse grouped file-operator tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-write-file-access-guard-increment-2062.md.
+## Increment 2063 — bytesavailable and file lifecycle audit
+- [x] Audit bytesavailable closed-file, EOF, pending-byte, and unknown-reader behavior.
+- [x] Audit flushfile input draining/output flushing and operand preservation.
+- [x] Audit closefile terminal close/error/retry behavior.
+- [x] Add write-only file to bytesavailable invalid-file atomicity matrix.
+- [x] Reuse vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect hosted CI.
+- Plan archive: docs/plans/2026-12-22-bytesavailable-writeonly-guard-increment-2063.md.
