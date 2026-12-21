@@ -3307,3 +3307,12 @@
 - 测试合并至 object/object_test.go 现有 File Flush 测试组，没有新增测试文件。
 - 计划：docs/plans/2026-12-21-flushfile-input-no-progress-increment-1626.md。
 - Hosted CI 待验证。
+
+
+## 2026-12-21 — Increment 1627: Flush and Close lifecycle serialization
+- 新增阻塞式 flusher 测试，验证 Close 必须等待正在执行的 Flush。
+- 验证显式 Flush 完成后 Close 仍按约定刷新输出，再且仅再关闭底层资源一次。
+- 验证关闭后的 Flush 返回文件已关闭错误。
+- 测试复用 object/object_test.go，没有增加测试文件。
+- 计划：docs/plans/2026-12-21-file-flush-close-lifecycle-increment-1627.md。
+- Hosted CI 待验证。

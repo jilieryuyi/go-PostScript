@@ -3608,3 +3608,11 @@
 - [x] Reused object/object_test.go; no new test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-flushfile-input-no-progress-increment-1626.md.
+
+
+## Increment 1627 — IMPLEMENTED / CI PENDING
+- [x] Added deterministic blocking-flusher test for Flush/Close serialization.
+- [x] Verified Close's subsequent flush, exactly-once resource close, and rejection of Flush after Close.
+- [x] Reused object/object_test.go.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-flush-close-lifecycle-increment-1627.md.

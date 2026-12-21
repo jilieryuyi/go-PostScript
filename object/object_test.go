@@ -15160,6 +15160,25 @@ func (r *blockingFileReader) Read(p []byte) (int, error) {
 	return copy(p, "x"), nil
 }
 
+type blockingFileFlusher struct {
+	started chan struct{}
+	release chan struct{}
+	calls   int
+}
+
+func (f *blockingFileFlusher) Write(p []byte) (int, error) {
+	return len(p), nil
+}
+
+func (f *blockingFileFlusher) Flush() error {
+	f.calls++
+	if f.calls == 1 {
+		close(f.started)
+		<-f.release
+	}
+	return nil
+}
+
 type blockingFileWriter struct {
 	started chan struct{}
 	release chan struct{}
@@ -15291,6 +15310,46 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 			t.Fatalf("flushes = %d, close calls = %d; want 0, 1", writer.flushes, closer.calls)
 		}
 	})
+}
+
+func TestFileFlushSerializesWithClose(t *testing.T) {
+	flusher := &blockingFileFlusher{
+		started: make(chan struct{}),
+		release: make(chan struct{}),
+	}
+	closer := &countingFileCloser{}
+	file, err := NewFile(nil, flusher, closer, FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	flushResult := make(chan error, 1)
+	go func() {
+		flushResult <- file.Flush()
+	}()
+	<-flusher.started
+
+	closeResult := make(chan error, 1)
+	go func() {
+		closeResult <- file.Close()
+	}()
+
+	close(flusher.release)
+	if err := <-flushResult; err != nil {
+		t.Fatalf("in-flight Flush: %v", err)
+	}
+	if err := <-closeResult; err != nil {
+		t.Fatalf("Close after Flush: %v", err)
+	}
+	if flusher.calls != 2 {
+		t.Fatalf("Flush calls = %d, want 2 (explicit Flush then Close flush)", flusher.calls)
+	}
+	if closer.calls != 1 || !file.IsClosed() {
+		t.Fatalf("closer calls = %d, closed = %v; want 1, true", closer.calls, file.IsClosed())
+	}
+	if err := file.Flush(); err == nil {
+		t.Fatal("Flush after Close succeeded; want closed-file error")
+	}
 }
 
 func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {

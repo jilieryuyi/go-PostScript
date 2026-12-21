@@ -3208,3 +3208,12 @@
 - [x] Reused object/object_test.go and its existing File flush test group; no new test file.
 - [ ] Hosted CI acceptance: gofmt, full tests, race, fuzz, Vet, and required coverage gates; fix reproduced failures while continuing development.
 - Plan: docs/plans/2026-12-21-flushfile-input-no-progress-increment-1626.md.
+
+
+## Increment 1627 — Flush and Close lifecycle serialization
+- [x] Audited File.Flush and File.Close lock/terminal-state behavior.
+- [x] Added a blocking flusher regression proving Close waits for an in-flight Flush.
+- [x] Asserted Close performs its own output flush after the explicit Flush, closes the resource exactly once, and later Flush calls fail on the closed file.
+- [x] Reused object/object_test.go; no new test file.
+- [ ] Hosted CI acceptance: formatting, full tests, race, fuzz, Vet, and coverage gates; repair reproduced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-flush-close-lifecycle-increment-1627.md.
