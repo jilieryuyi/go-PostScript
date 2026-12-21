@@ -4813,3 +4813,11 @@
 - Asserted exact line and payload bytes, completion flags, and that the file remains open.
 - Reused vm/vm_test.go; no production change or new test file.
 - Validation and hosted CI pending; no test success is claimed.
+
+
+## 2026-12-22 — Increment 1806: string readers after readline EOF
+- Audited EOF timing: LF leaves EOF for the next operation, while bare-CR lookahead can observe EOF within readline.
+- Added table-driven tests for readstring and readhexstring following each path.
+- Asserted empty substring, false completion, and exactly one underlying Close.
+- Reused vm/vm_test.go; no production source change or additional test file.
+- Validation and hosted CI pending; no test success is claimed.
