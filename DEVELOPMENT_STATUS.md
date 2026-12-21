@@ -164,3 +164,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-close-resource-release-increment-1750.md.
+
+
+## Increment 1751 — IMPLEMENTED / VALIDATION PENDING
+- [x] NewFile rejects nil and typed-nil required Reader/Writer endpoints.
+- [x] NewFile normalizes a typed-nil optional Closer to nil.
+- [x] Added constructor tests for typed-nil Reader, Writer, and Closer in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-typed-nil-endpoints-increment-1751.md.
