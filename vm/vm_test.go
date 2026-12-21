@@ -31992,3 +31992,67 @@ func TestTokenFileOperatorBOSSelfReferentialArrayIdentity(t *testing.T) {
 		t.Fatalf("byte after self-referential BOS = %q, err=%v; want x", next, err)
 	}
 }
+
+
+func TestTokenFileOperatorBOSMutualArrayReferenceIdentity(t *testing.T) {
+	makeRecord := func(target uint32) []byte {
+		return []byte{9, 0, 0, 1, byte(target >> 24), byte(target >> 16), byte(target >> 8), byte(target)}
+	}
+	// The first array points to the second record; the second points back to the first.
+	source := []byte{128, 1, 0, 20}
+	source = append(source, makeRecord(8)...)
+	source = append(source, makeRecord(0)...)
+	source = append(source, 'x')
+	file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("file token mutually-referential BOS: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
+	}
+	wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 1 ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("BOS token results = %#v / %#v; want one-child array / true", wrapper, flag)
+	}
+	first := wrapper.Children[0]
+	firstArray, ok := first.Value.(*object.Array)
+	if first.Kind != object.ArrayKind || !ok || firstArray == nil || firstArray.Len() != 1 {
+		t.Fatalf("first cycle node = %#v; want one-element runtime array", first)
+	}
+	second, err := firstArray.Get(0)
+	if err != nil {
+		t.Fatalf("read second cycle node: %v", err)
+	}
+	secondArray, ok := second.Value.(*object.Array)
+	if second.Kind != object.ArrayKind || !ok || secondArray == nil || secondArray.Len() != 1 {
+		t.Fatalf("second cycle node = %#v; want one-element runtime array", second)
+	}
+	back, err := secondArray.Get(0)
+	if err != nil {
+		t.Fatalf("read cycle-closing node: %v", err)
+	}
+	backArray, ok := back.Value.(*object.Array)
+	if back.Kind != object.ArrayKind || !ok || backArray != firstArray {
+		t.Fatalf("cycle closure = %#v; want original first array identity", back)
+	}
+	next, err := readStreamByte(file, "test")
+	if err != nil || next != 'x' {
+		t.Fatalf("byte after mutually-referential BOS = %q, err=%v; want x", next, err)
+	}
+}

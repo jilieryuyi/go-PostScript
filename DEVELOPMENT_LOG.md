@@ -3469,3 +3469,11 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-bos-self-reference-identity-increment-1652.md.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1653: file token BOS mutual-reference identity
+- Added a two-record mutually-referential BOS array fixture through file-form token.
+- Asserted both runtime arrays are finite, the back-edge closes onto the original first array pointer, and the success flag/sentinel remain correct.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-bos-mutual-reference-identity-increment-1653.md.
+- Hosted CI validation pending.
