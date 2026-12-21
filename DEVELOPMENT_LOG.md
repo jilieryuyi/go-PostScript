@@ -5172,3 +5172,10 @@
 - Added a regression in which a nested interpreter exhausts a one-step budget; its callback handles the error and the outer interpreter continues.
 - Asserted each context's step count remains isolated, the nested partial operand effect is retained, pending work is cleared, and both guards/context stack pointers are restored.
 - Reused vm/vm_test.go; no production change or new test file. Local execution and hosted CI remain pending.
+
+
+## 2026-12-22 — Increment 1891: nested dictionary rollback isolation
+- Audited dictionary-stack rollback across nested Execute calls with independent contexts.
+- Added a regression where the nested interpreter pushes a temporary dictionary scope and then returns an operator error; the outer callback handles that error and continues.
+- Asserted the secondary dictionary stack returns to its exact prior entries, the primary dictionary stack remains unchanged, both execution states are cleaned up, and the outer operand result survives.
+- Reused vm/vm_test.go; no production change or new test file. Local execution and hosted CI remain pending.

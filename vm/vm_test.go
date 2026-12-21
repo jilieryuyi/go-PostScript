@@ -21076,6 +21076,82 @@ func TestNestedIndependentContextBudgetExhaustionDoesNotAffectOuterExecute(t *te
 	}
 }
 
+func TestNestedIndependentContextDictionaryScopeRollbackIsIsolated(t *testing.T) {
+	primaryContext, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondaryContext, err := NewExecutionContext(8, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	primaryDictionaries := append([]*object.Dictionary(nil), primaryContext.DictionaryStack.values...)
+	secondaryDictionaries := append([]*object.Dictionary(nil), secondaryContext.DictionaryStack.values...)
+	nestedErrExpected := errors.New("increment-1891 nested dictionary scope failure")
+	registry := NewOperatorRegistry()
+	var secondary *Interpreter
+	var nestedErr error
+	if err := registry.Register("increment-1891-nested-dictionary-scope-failure", func(*ExecutionContext) error {
+		nestedErr = secondary.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-1891-push-dictionary-then-fail"},
+		}})
+		return nil // Deliberately handle the nested error in the outer execution.
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-1891-push-dictionary-then-fail", func(active *ExecutionContext) error {
+		dictionary, err := object.NewDictionary(1)
+		if err != nil {
+			return err
+		}
+		if err := active.DictionaryStack.Push(dictionary); err != nil {
+			return err
+		}
+		return nestedErrExpected
+	}); err != nil {
+		t.Fatal(err)
+	}
+	primary, err := NewInterpreter(primaryContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondary, err = NewInterpreter(secondaryContext, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := primary.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1891-nested-dictionary-scope-failure"},
+		{Kind: object.IntegerKind, Value: int64(18911)},
+	}}); err != nil {
+		t.Fatalf("primary Execute after nested dictionary rollback: %v", err)
+	}
+	if !errors.Is(nestedErr, nestedErrExpected) {
+		t.Fatalf("nested Execute error = %v, want %v", nestedErr, nestedErrExpected)
+	}
+	if !reflect.DeepEqual(primaryContext.DictionaryStack.values, primaryDictionaries) {
+		t.Fatal("nested dictionary rollback changed the primary dictionary stack")
+	}
+	if !reflect.DeepEqual(secondaryContext.DictionaryStack.values, secondaryDictionaries) {
+		t.Fatalf("secondary dictionary stack after rollback = %#v, want %#v", secondaryContext.DictionaryStack.values, secondaryDictionaries)
+	}
+	if primaryContext.executionGuard.isActive() || secondaryContext.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after nested dictionary failure")
+	}
+	if primary.ExecutionStack.Len() != 0 || secondary.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stacks retained work: primary=%d secondary=%d", primary.ExecutionStack.Len(), secondary.ExecutionStack.Len())
+	}
+	if primaryContext.ExecutionStack != nil || secondaryContext.ExecutionStack != nil {
+		t.Fatal("a context retained a temporary execution stack")
+	}
+	if got, err := primaryContext.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(18911) {
+		t.Fatalf("primary result = %#v, %v; want 18911", got, err)
+	}
+	if secondaryContext.OperandStack.Len() != 0 {
+		t.Fatalf("secondary operand stack depth = %d, want 0", secondaryContext.OperandStack.Len())
+	}
+}
+
 func TestExecuteRejectsReentryAcrossInterpretersSharingContext(t *testing.T) {
 	for _, reuseSameInterpreter := range []bool{true, false} {
 		name := "different interpreter"

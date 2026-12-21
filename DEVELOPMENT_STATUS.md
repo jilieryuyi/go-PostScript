@@ -1126,3 +1126,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] No production change and no additional test file.
 - [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
 - Plan: docs/plans/2026-12-22-nested-independent-budget-isolation-increment-1890.md.
+
+
+## Increment 1891 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added nested independent-context dictionary-scope rollback regression in existing vm/vm_test.go.
+- [x] Verifies inner rollback does not mutate the outer dictionary stack and outer execution continues.
+- [x] No production change and no additional test file.
+- [ ] gofmt, focused/full tests, Race, Fuzz, Vet, coverage gates, and hosted CI.
+- Plan: docs/plans/2026-12-22-nested-independent-dictionary-rollback-increment-1891.md.
