@@ -31419,8 +31419,8 @@ func TestTokenFileOperatorNestedCompositeBoundaries(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
 	cases := []struct {
-		name   string
-		source string
+		name       string
+		source     string
 		kind       object.Kind
 		wantString string
 	}{
@@ -31429,8 +31429,8 @@ func TestTokenFileOperatorNestedCompositeBoundaries(t *testing.T) {
 		{name: "nested dictionary", source: "<< /a << /b [1 2] >> >>x", kind: object.DictionaryKind},
 		{name: "escaped parenthesis string", source: "(a\\\\(b\\\\)c)x", kind: object.StringKind},
 		{name: "octal escape consumes at most three digits", source: "(a\\1234b)x", kind: object.StringKind, wantString: "aS4b"},
-		{name: "octal escape wraps to one byte", source: "(a\\400b)x", kind: object.StringKind, wantString: "a\\x00b"},
-		{name: "escaped CRLF line continuation", source: "(a\\\\r\\n b)x", kind: object.StringKind, wantString: "a b"},
+		{name: "octal escape wraps to one byte", source: "(a\\400b)x", kind: object.StringKind, wantString: "a\x00b"},
+		{name: "escaped CRLF line continuation", source: "(a\\\r\nb)x", kind: object.StringKind, wantString: "ab"},
 		{name: "unknown escape drops backslash", source: "(a\\qb)x", kind: object.StringKind, wantString: "aqb"},
 		{name: "hex string", source: "<4142>x", kind: object.StringKind},
 	}
