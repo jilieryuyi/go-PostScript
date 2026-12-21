@@ -3142,3 +3142,8 @@
 - [x] BOS-converted self-referential executable array regression added.
 - [x] Cycle rejection, backing identity, and operand-stack preservation asserted.
 - [ ] Hosted CI pending.
+
+## Increment 1583 — IMPLEMENTED / CI PENDING
+- [x] Added tests for repeated references to one backing array and distinct overlapping slice views.
+- [x] Asserted alias-visible updates and preservation of non-overlapping elements.
+- [ ] Hosted CI pending.
