@@ -4234,3 +4234,11 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-vm-token-readline-deferred-eof-close-error-increment-1704.md.
+
+
+## Increment 1705 — IMPLEMENTED / CI PENDING
+- [x] Added token → readstring/readhexstring deferred-EOF close-error coverage.
+- [x] Covered destination/operand atomicity and exactly-once close behavior across retries.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-vm-token-string-reader-deferred-eof-close-error-increment-1705.md.
