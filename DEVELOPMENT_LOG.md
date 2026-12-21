@@ -3784,3 +3784,11 @@
 - Verified the fixture uses actual CR/LF bytes and that the file remains open before terminal EOF.
 - Test commits: `9adb4d1`, `be41137`; hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-vm-token-readline-chunked-crlf-increment-1691.md`.
+
+
+## 2026-12-21 — Increment 1692: chunked readline CRLF to token continuity
+- Extended TestTokenAndReadLineOperatorsShareCRPushback with a one-byte-chunk CRLF case.
+- The test verifies readline consumes the CRLF pair and the subsequent token reads the next literal name without losing bytes.
+- Reused vm/vm_test.go; no additional test source file.
+- Validation and hosted CI reconciliation pending.
+- Plan: docs/plans/2026-12-21-vm-readline-token-chunked-crlf-increment-1692.md.
