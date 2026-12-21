@@ -47794,3 +47794,131 @@ func TestManagedStringNestedViewCopyFailuresPreserveOperandsAndBacking(t *testin
 	}
 }
 
+func TestManagedArrayNestedViewAloadReturnsViewAndReadsRelativeElements(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
+	backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40), integer(50), integer(60)})
+	observer, err := backing.Slice(0, backing.Len())
+	if err != nil { t.Fatal(err) }
+	ctx, err := NewExecutionContext(8, 2, 32)
+	if err != nil { t.Fatal(err) }
+	makeInterval := func(container object.Object, start, count int64) (object.Object, error) {
+		for _, operand := range []object.Object{container, integer(start), integer(count)} {
+			if err := ctx.OperandStack.Push(operand); err != nil { return object.Object{}, err }
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil { return object.Object{}, err }
+		return ctx.OperandStack.Pop()
+	}
+	outer, err := makeInterval(object.Object{Kind: object.ArrayKind, Value: backing}, 1, 4)
+	if err != nil { t.Fatal(err) }
+	nested, err := makeInterval(outer, 1, 2)
+	if err != nil { t.Fatal(err) }
+	if err := ctx.OperandStack.Push(nested); err != nil { t.Fatal(err) }
+	if err := registry.Execute("aload", ctx); err != nil { t.Fatalf("aload nested view: %v", err) }
+	got := append([]object.Object(nil), ctx.OperandStack.values...)
+	want := []object.Object{integer(30), integer(40), nested}
+	if !reflect.DeepEqual(got, want) { t.Fatalf("aload stack = %#v; want %#v", got, want) }
+	for i, expected := range []int64{10, 20, 30, 40, 50, 60} {
+		value, err := observer.Get(i)
+		if err != nil || value.Value != expected { t.Fatalf("backing[%d] = %#v, %v; want %d", i, value, err, expected) }
+	}
+}
+
+func TestManagedArrayNestedViewAstoreWritesOnlyViewAndReturnsView(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
+	backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40), integer(50), integer(60)})
+	observer, err := backing.Slice(0, backing.Len())
+	if err != nil { t.Fatal(err) }
+	outer, err := backing.Slice(1, 5)
+	if err != nil { t.Fatal(err) }
+	nested, err := outer.Slice(1, 3)
+	if err != nil { t.Fatal(err) }
+	ctx, err := NewExecutionContext(8, 2, 32)
+	if err != nil { t.Fatal(err) }
+	for _, operand := range []object.Object{integer(80), integer(90), {Kind: object.ArrayKind, Value: nested}} {
+		if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+	}
+	if err := registry.Execute("astore", ctx); err != nil { t.Fatalf("astore nested view: %v", err) }
+	result, err := ctx.OperandStack.Pop()
+	if err != nil { t.Fatal(err) }
+	if result.Kind != object.ArrayKind || result.Value != nested { t.Fatalf("astore result = %#v; want nested view", result) }
+	want := []int64{10, 20, 80, 90, 50, 60}
+	for i, expected := range want {
+		value, err := observer.Get(i)
+		if err != nil || value.Kind != object.IntegerKind || value.Value != expected { t.Fatalf("backing[%d] = %#v, %v; want %d", i, value, err, expected) }
+	}
+}
+
+func TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndBacking(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
+	for _, tc := range []struct {
+		name string
+		access object.Access
+		operator string
+	}{
+		{name: "aload execute-only", access: object.ExecuteOnly, operator: "aload"},
+		{name: "aload no-access", access: object.NoAccess, operator: "aload"},
+		{name: "astore read-only", access: object.ReadOnly, operator: "astore"},
+		{name: "astore execute-only", access: object.ExecuteOnly, operator: "astore"},
+		{name: "astore no-access", access: object.NoAccess, operator: "astore"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40), integer(50)})
+			observer, err := backing.Slice(0, backing.Len())
+			if err != nil { t.Fatal(err) }
+			outer, err := backing.Slice(1, 5)
+			if err != nil { t.Fatal(err) }
+			nested, err := outer.Slice(1, 3)
+			if err != nil { t.Fatal(err) }
+			if err := nested.SetAccess(tc.access); err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(8, 2, 32)
+			if err != nil { t.Fatal(err) }
+			if tc.operator == "aload" {
+				if err := ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: nested}); err != nil { t.Fatal(err) }
+			} else {
+				for _, operand := range []object.Object{integer(81), integer(82), integer(83), {Kind: object.ArrayKind, Value: nested}} {
+					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
+				}
+			}
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute(tc.operator, ctx); err == nil { t.Fatalf("%s unexpectedly succeeded", tc.operator) }
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed operation changed operand stack") }
+			for i, expected := range []int64{10, 20, 30, 40, 50} {
+				value, err := observer.Get(i)
+				if err != nil || value.Value != expected { t.Fatalf("backing[%d] = %#v, %v; want %d", i, value, err, expected) }
+			}
+		})
+	}
+}
+
+func TestManagedArrayNestedViewAloadOverflowAndAstoreUnderflowAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
+	backing := object.ArrayFrom([]object.Object{integer(1), integer(2), integer(3)})
+	view, err := backing.Slice(0, 2)
+	if err != nil { t.Fatal(err) }
+	arrayObject := object.Object{Kind: object.ArrayKind, Value: view}
+	t.Run("aload overflow", func(t *testing.T) {
+		ctx, err := NewExecutionContext(3, 2, 16)
+		if err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(integer(99)); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(arrayObject); err != nil { t.Fatal(err) }
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("aload", ctx); err == nil { t.Fatal("aload unexpectedly succeeded with insufficient stack capacity") }
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed aload changed operands") }
+	})
+	t.Run("astore underflow", func(t *testing.T) {
+		ctx, err := NewExecutionContext(4, 2, 16)
+		if err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(integer(99)); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(arrayObject); err != nil { t.Fatal(err) }
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("astore", ctx); err == nil { t.Fatal("astore unexpectedly succeeded with too few values") }
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed astore changed operands") }
+		first, err := view.Get(0)
+		if err != nil || first.Value != int64(1) { t.Fatalf("underflow changed backing array: %#v, %v", first, err) }
+	})
+}
+
