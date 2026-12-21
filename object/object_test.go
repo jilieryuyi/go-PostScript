@@ -18529,6 +18529,16 @@ func TestFileFlushReturnsNoProgressAndPreservesInputState(t *testing.T) {
 	if reader.calls != 101 {
 		t.Fatalf("reader calls after bounded Flush = %d; want initial read + 100 empty reads", reader.calls)
 	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'A' {
+		t.Fatalf("Read preserved pushback after failed Flush = %d, %q, %v; want 1, A, nil", n, one[0], err)
+	}
+	if file.hasPending || !file.canUnread || file.eof {
+		t.Fatalf("state after replaying pushback: pending=%v canUnread=%v eof=%v; want consumed pushback, unread eligible, not EOF",
+			file.hasPending, file.canUnread, file.eof)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'B' {
+		t.Fatalf("Read after replayed pushback = %d, %q, %v; want remaining byte B exactly once", n, one[0], err)
+	}
 
 	if err := file.Flush(); err != nil {
 		t.Fatalf("Flush after reader resumes: %v", err)
