@@ -4936,3 +4936,13 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and lexer/parser coverage gates.
 - [ ] Hosted CI monitoring and remediation.
 - Plan: \`docs/plans/2026-12-22-vm-readline-eof-string-reader-close-once-increment-1806.md\`.
+
+
+## Increment 1807 — readline transient-error recovery across operators
+- [x] Audited existing deferred CR lookahead error recovery.
+- [x] Added readline-error then token recovery regression coverage.
+- [x] Asserted operand/destination atomicity and preserved stream/file lifecycle.
+- [x] Reused \`vm/vm_test.go\`; no production change or additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and lexer/parser coverage gates.
+- [ ] Hosted CI monitoring and remediation.
+- Plan: \`docs/plans/2026-12-22-vm-readline-cross-operator-transient-error-recovery-increment-1807.md\`.
