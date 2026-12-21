@@ -6094,3 +6094,10 @@
 - Asserted rotated order, exact object representation, backing references, procedure identity, and Executable metadata.
 - Reused vm/vm_test.go; no production change or additional test file.
 - Local Go validation has not been executed; hosted CI terminal result is pending.
+
+## 2026-12-22 — Increment 2022
+- Audited insufficient-operand handling for index and roll.
+- Added empty-stack tests for both operators, index-without-value, and incomplete roll control operands.
+- Asserted full operand-stack equality after each rejected operation.
+- Reused vm/vm_test.go; no production change or additional test file.
+- Local Go validation has not been executed; hosted CI terminal result is pending.
