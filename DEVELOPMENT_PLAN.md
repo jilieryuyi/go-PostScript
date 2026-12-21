@@ -6424,3 +6424,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-procedure-copy-capacity-access-increment-1999.md.
+
+
+## Increment 2000 — Procedure-backed Array view copy restrictions
+- [x] Added coverage for a ReadOnly Procedure-backed Array source view copying successfully.
+- [x] Added coverage proving a pre-existing source view observes a later NoAccess restriction.
+- [x] Added coverage proving a pre-existing destination view observes a later ReadOnly restriction.
+- [x] Asserted failure atomicity for operand stack and shared Procedure destination storage.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-procedure-backed-array-copy-access-increment-2000.md.
