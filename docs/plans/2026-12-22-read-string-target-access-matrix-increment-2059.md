@@ -15,4 +15,4 @@ Complete writable-target access coverage for the paired readstring and readhexst
 Added the grouped access matrix to vm/vm_test.go in commit 70c174f363a16b4d262904b371b6e837a2518b4e. Both read operators are exercised for all four string access modes. The ReadWrite case checks decoded content, returned substring, and completion flag; restricted modes check failure atomicity and prove the input stream was not consumed.
 
 ## Status
-Test authoring committed on main; runtime validation and hosted CI acceptance pending. No test pass is claimed.
+Test authoring committed on main in 70c174f; formatting follow-up committed in faacc89885f668f6e293c920dafcf0b9a53d1e03. Runtime validation and hosted CI acceptance pending. No test pass is claimed.
