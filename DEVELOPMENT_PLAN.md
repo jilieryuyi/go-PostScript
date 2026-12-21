@@ -3275,3 +3275,11 @@
 - [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and required Lexer/Parser coverage gates; fix any failures and continue development.
 - [ ] Reconcile hosted CI for the final source commit.
 - Plan: docs/plans/2026-12-21-file-eof-auto-close-contract-increment-1631.md.
+
+
+## Increment 1632 — File EOF after final data
+- [x] Add grouped regressions for readstring, readhexstring, readline, and file-form token when the final input data is followed by EOF during the same operator call.
+- [x] Assert implicit close and exactly-once host resource finalization.
+- [x] Keep all cases in vm/vm_test.go; no per-operator test files.
+- [ ] Hosted CI acceptance; fix any reproduced failures and continue the plan.
+- Plan: docs/plans/2026-12-21-file-eof-after-final-data-increment-1632.md.
