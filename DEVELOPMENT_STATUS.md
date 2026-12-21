@@ -866,3 +866,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file or production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-zero-length-read-deferred-eof-increment-1838.md`.
+
+## Increment 1839 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added regression proving UnreadByte is rejected after deferred EOF has been delivered.
+- [x] Verified subsequent reads continue returning stable EOF after the rejected operation.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-unread-after-deferred-eof-increment-1839.md`.
