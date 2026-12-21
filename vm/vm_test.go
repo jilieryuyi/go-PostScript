@@ -30250,6 +30250,66 @@ func TestReadLineCapacityAndCRErrorBoundaries(t *testing.T) {
 	})
 }
 
+
+func TestReadLineThenTokenAtUnterminatedEOF(t *testing.T) {
+	closer := &vmCountingCloser{}
+	reader := &vmChunkedTerminalReader{data: []byte("tail"), maxChunk: 1, terminalErr: io.EOF}
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	readlineProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+	tokenProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 8))}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(readlineProgram); err != nil {
+		t.Fatalf("readline final unterminated line: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("readline stack = %#v; want final substring and false", context.OperandStack.values)
+	}
+	lineObject, lineFlag := context.OperandStack.values[0], context.OperandStack.values[1]
+	line, ok := lineObject.Value.(*object.String)
+	got, textErr := line.Text()
+	if lineObject.Kind != object.StringKind || !ok || textErr != nil || got != "tail" ||
+		lineFlag.Kind != object.BooleanKind || lineFlag.Value != false {
+		t.Fatalf("readline result = %#v / %#v, text=%q err=%v; want tail / false", lineObject, lineFlag, got, textErr)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("file lifecycle after readline EOF = %v / %d; want closed / 1", file.IsClosed(), closer.calls)
+	}
+
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	before = append([]object.Object(nil), context.OperandStack.values...)
+	if err := interpreter.Execute(tokenProgram); err == nil {
+		t.Fatal("token on file closed by readline EOF succeeded")
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("operands changed after token on EOF-closed file: %#v; want %#v", context.OperandStack.values, before)
+	}
+	if closer.calls != 1 {
+		t.Fatalf("closer calls after token retry = %d; want exactly 1", closer.calls)
+	}
+}
+
 func TestReadLineHandlesDeferredEOFAfterLineTerminators(t *testing.T) {
 	tests := []struct {
 		name       string
