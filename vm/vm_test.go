@@ -41971,3 +41971,49 @@ func TestProcedureAccessPermissionsAndIntervalViews(t *testing.T) {
 		}
 	})
 }
+
+
+func TestProcedureRCheckAndWCheckPermissions(t *testing.T) {
+	for _, test := range []struct {
+		name      string
+		accessOp  string
+		rReadable bool
+		wWritable bool
+	}{
+		{name: "read-write", rReadable: true, wWritable: true},
+		{name: "read-only", accessOp: "readonly", rReadable: true, wWritable: false},
+		{name: "execute-only", accessOp: "executeonly", rReadable: false, wWritable: false},
+		{name: "no-access", accessOp: "noaccess", rReadable: false, wWritable: false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(6, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			registry := NewStandardOperatorRegistry()
+			procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{}}
+			_ = context.OperandStack.Push(procedure)
+			if test.accessOp != "" {
+				if err := registry.Execute(test.accessOp, context); err != nil {
+					t.Fatalf("%s: %v", test.accessOp, err)
+				}
+			}
+			if err := registry.Execute("rcheck", context); err != nil {
+				t.Fatalf("rcheck: %v", err)
+			}
+			readable, err := context.OperandStack.Peek(0)
+			if err != nil || readable.Kind != object.BooleanKind || readable.Value != test.rReadable {
+				t.Fatalf("rcheck = %#v, %v; want %t", readable, err, test.rReadable)
+			}
+			_, _ = context.OperandStack.Pop()
+			_ = context.OperandStack.Push(procedure)
+			if err := registry.Execute("wcheck", context); err != nil {
+				t.Fatalf("wcheck: %v", err)
+			}
+			writable, err := context.OperandStack.Peek(0)
+			if err != nil || writable.Kind != object.BooleanKind || writable.Value != test.wWritable {
+				t.Fatalf("wcheck = %#v, %v; want %t", writable, err, test.wWritable)
+			}
+		})
+	}
+}
