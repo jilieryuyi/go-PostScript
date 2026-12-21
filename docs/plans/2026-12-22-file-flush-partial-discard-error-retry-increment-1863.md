@@ -11,7 +11,8 @@ Exercise the case where a buffered reader's Discard consumes a positive prefix a
 - No new test file; reuse existing fixture and test grouping.
 
 ## Progress
-- [ ] Extend fixture and add regression coverage.
+- [x] Extend the existing `transientDiscardReader` fixture with an opt-in partial-discard count while retaining its default transient-error behavior.
+- [x] Add a subtest to the existing File Flush test group: a positive partial `Discard` plus error preserves pushed-back input; after replaying the pushed-back byte, a retry drains the remaining buffered bytes and establishes stable EOF.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures.
 
 Status: planned; implementation pending.
