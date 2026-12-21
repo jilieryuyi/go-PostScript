@@ -3102,3 +3102,10 @@
 - 对已知 Len()/Buffered() reader，仍将回退字节加到实际可用字节数上；未知 reader 在存在回退字节时至少报告 1。
 - 测试继续归并在 object/object_test.go。
 - 提交：c59efa1、d0c4cdb、b45acec。
+
+
+### Increment 1602 follow-up — read-write flush semantics
+- 补充 FileReadWrite 双向文件刷新测试：同一次 Flush 同时刷新 writer 并丢弃 reader 预取输入；验证输出刷新调用次数与输入 EOF 状态。
+- 修正 File.BytesAvailable 与 File.Flush 文档注释，准确说明 EOF 后回退字节仍可用，以及输入文件/双向文件刷新语义。
+- 测试仍集中在 object/object_test.go，未增加测试文件。
+- 提交：77d0003、495fe8b。
