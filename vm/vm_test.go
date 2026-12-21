@@ -4185,6 +4185,55 @@ func TestCVSFormatsSupportedScalarAndNameObjects(t *testing.T) {
 	}
 }
 
+func TestCVSRejectsMalformedAndUnsupportedValuesAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	unreadable := object.StringFromText("secret")
+	if err := unreadable.SetAccess(object.NoAccess); err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name  string
+		value object.Object
+	}{
+		{name: "malformed integer", value: object.Object{Kind: object.IntegerKind, Value: "1"}},
+		{name: "malformed real", value: object.Object{Kind: object.RealKind, Value: int64(1)}},
+		{name: "malformed boolean", value: object.Object{Kind: object.BooleanKind, Value: "true"}},
+		{name: "malformed name", value: object.Object{Kind: object.NameKind, Value: 42}},
+		{name: "unsupported array", value: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil)}},
+		{name: "unreadable string", value: object.Object{Kind: object.StringKind, Value: unreadable}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			buffer := object.StringFromText("........")
+			if err := context.OperandStack.Push(tc.value); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: buffer}); err != nil {
+				t.Fatal(err)
+			}
+			beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+			beforeBuffer, err := buffer.Bytes()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute("cvs", context); err == nil {
+				t.Fatal("cvs accepted malformed, unsupported, or unreadable input")
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, beforeStack) {
+				t.Fatalf("cvs failure changed operands: got %#v, want %#v", context.OperandStack.values, beforeStack)
+			}
+			afterBuffer, err := buffer.Bytes()
+			if err != nil || !bytes.Equal(afterBuffer, beforeBuffer) {
+				t.Fatalf("cvs failure changed buffer: got %q, want %q (err=%v)", afterBuffer, beforeBuffer, err)
+			}
+		})
+	}
+}
+
 func TestCVRSFormatsRadicesAndSignedMinimum(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {
