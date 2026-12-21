@@ -5102,3 +5102,10 @@
 - Reused the existing VM test file; no production change.
 - Local execution and hosted CI validation remain pending.
 
+
+## 2026-12-22 — Increment 1882: nil execution stack receiver contract
+- Added a regression covering nil receiver behavior across execution-stack access, mutation, marker-scope, and batch scheduling operations.
+- Confirmed the existing API behavior in source; no production change was needed.
+- Reused the existing VM test file.
+- Local execution and hosted CI validation remain pending.
+
