@@ -36998,3 +36998,78 @@ func TestReaderLookaheadRecoversAfterEOFCloseError(t *testing.T) {
 		})
 	}
 }
+
+
+func TestFullBufferStringReadersDeferEOFClose(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		operator string
+		input    string
+		want     string
+	}{
+		{name: "readstring", operator: "readstring", input: "AB", want: "AB"},
+		{name: "readhexstring", operator: "readhexstring", input: "4142", want: "AB"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			closeErr := errors.New("host close failed after exact-fit read")
+			closer := &vmCountingCloser{err: closeErr}
+			file, err := object.NewFile(strings.NewReader(tc.input), nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			target := object.NewString(make([]byte, 2))
+			fileValue := object.Object{Kind: object.FileKind, Value: file}
+			stringValue := object.Object{Kind: object.StringKind, Value: target}
+			stringProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
+			if err := context.OperandStack.Push(fileValue); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(stringValue); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(stringProgram); err != nil {
+				t.Fatalf("%s exact-fit read: %v", tc.operator, err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("%s exact-fit stack = %#v; want substring / true", tc.operator, context.OperandStack.values)
+			}
+			result, complete := context.OperandStack.values[0], context.OperandStack.values[1]
+			got, err := result.Value.(*object.String).Bytes()
+			if result.Kind != object.StringKind || err != nil || string(got) != tc.want ||
+				complete.Kind != object.BooleanKind || complete.Value != true {
+				t.Fatalf("%s exact-fit result = %q / %#v, err=%v; want %q / true", tc.operator, got, complete, err, tc.want)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after exact-fit %s: closed=%v calls=%d; want open / 0", tc.operator, file.IsClosed(), closer.calls)
+			}
+			context.OperandStack.Clear()
+
+			readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+			if err := context.OperandStack.Push(fileValue); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			if err := interpreter.Execute(readProgram); !errors.Is(err, closeErr) {
+				t.Fatalf("read after exact-fit %s error = %v; want host close error %v", tc.operator, err, closeErr)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("stack after deferred EOF close error = %#v; want unchanged %#v", context.OperandStack.values, before)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("file lifecycle after deferred EOF: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
