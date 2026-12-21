@@ -4281,6 +4281,12 @@ func operatorRead(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
+	// Preserve the PostScript access check without treating a readable file
+	// already closed at EOF as an access violation; repeated reads at EOF
+	// continue to return false.
+	if file.Access() == object.FileWriteOnly {
+		return fmt.Errorf("vm: read: file is not readable")
+	}
 	char, readErr := readStreamByte(file, "read")
 	if readErr == nil {
 		if c.OperandStack.Len() >= c.OperandStack.Limit() {
