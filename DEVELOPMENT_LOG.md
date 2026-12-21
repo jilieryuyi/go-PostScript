@@ -3109,3 +3109,12 @@
 - 修正 File.BytesAvailable 与 File.Flush 文档注释，准确说明 EOF 后回退字节仍可用，以及输入文件/双向文件刷新语义。
 - 测试仍集中在 object/object_test.go，未增加测试文件。
 - 提交：77d0003、495fe8b。
+
+## 2026-12-21 — Increment 1604: host I/O contract validation
+- object.File.Read 对宿主 Reader 的返回长度进行校验，覆盖普通读取与 pushback 后的剩余切片读取，拒绝负数和超过缓冲区长度的返回值。
+- pushback 路径发生非法 Reader 返回值时恢复待读字节，避免错误破坏包装层状态。
+- object.File.Write 拒绝非法写入长度；Writer 返回短写且未提供错误时统一返回 io.ErrShortWrite。
+- 新增测试覆盖负数、超长读取/写入、pushback 恢复与短写；继续集中在 object/object_test.go。
+- 提交：5111ae0、fbe5481；计划：8a873b65。
+- Hosted CI 尚待运行。
+- 计划：docs/plans/2026-12-21-host-io-contracts-increment-1604.md。
