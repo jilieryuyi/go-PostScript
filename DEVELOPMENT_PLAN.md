@@ -4879,3 +4879,13 @@
 - [ ] Monitor hosted CI and repair evidenced failures.
 - Status: regression coverage committed; validation pending.
 - Source commits: 9906282081572696474b020e5cd5f171ea3b46c6 (test), 7d42b196e16f562cc9645d7e97ab43b5a59241c6 (formatting).
+
+## Increment 1801 — repeated transient read errors and recovery
+- [x] Audited existing readline CR-lookahead recovery coverage.
+- [x] Added TestReadStringRecoversAfterConsecutiveReaderErrors and a sequenced Reader fixture in vm/vm_test.go.
+- [x] Verified two consecutive non-EOF errors are surfaced one at a time without changing the operand stack or destination string.
+- [x] Verified a later retry reads the remaining byte, returns the expected partial string/false result, and leaves the file open until explicit Close.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures.
+- Status: regression test committed; validation pending.
+- Source commits: 4109ca3e1126de5f1d73754e21c479309e47c2a2 (test), 8aa0b6e0ad1f9a91fec876403a0909a0bc25b193 (formatting).
