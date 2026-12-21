@@ -5040,3 +5040,12 @@
 - [x] 复用现有测试文件，无新增文件、无生产代码变更。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 验收。
 - 计划：`docs/plans/2026-12-22-close-pushback-deferred-eof-flush-failure-increment-1829.md`。实现完成度 100%，验证待完成。
+
+
+## Increment 1830 — Preserve ReadWrite pushback across failed Flush input drain
+- [x] 在现有 `object/object_test.go` 增加 ReadWrite 组合回归：输出 Flush 成功、输入 drain 返回 data+error、此前存在 UnreadByte pushback。
+- [x] 验证输入 drain 失败不会丢弃 pushback，也不会关闭 File。
+- [x] 验证重试会再次 Flush 输出、继续 drain，最终清理 wrapper 输入并稳定锁存 EOF。
+- [x] 复用现有 `sequenceFileReader` 与 `retryableFlushWriter`，无新增辅助类型、测试文件或生产代码改动。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率及 hosted CI 验收。
+- 计划：`docs/plans/2026-12-22-readwrite-flush-pushback-retry-increment-1830.md`。实现完成度 100%，验证待完成。

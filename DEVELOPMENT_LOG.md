@@ -4904,3 +4904,10 @@
 - Verified terminal Close still attempts the underlying Close, returns the flush error, releases all endpoints and wrapper state, and remains idempotent.
 - Reused `object/object_test.go`; no production change or additional test file.
 - Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.
+
+
+## 2026-12-22 — Increment 1830: preserve ReadWrite pushback across failed Flush input drain
+- Added a combined ReadWrite regression where output Flush succeeds, input draining returns data plus a transient error, and a byte is already pushed back.
+- Verified the failed drain preserves pushback and leaves the file open; retry flushes output again, drains to EOF, and clears wrapper input.
+- Reused existing reader/writer fixtures in `object/object_test.go`; no new helper or test file and no production change.
+- Formatting, Go tests, race, fuzz, Vet, coverage, and hosted CI validation remain pending; no pass is claimed.
