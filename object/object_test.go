@@ -17727,3 +17727,66 @@ func TestReadWriteFileShortSharedWriteClearsDeferredEOF(t *testing.T) {
 		t.Fatalf("Read after appended prefix = %d, %v; want EOF", n, err)
 	}
 }
+
+
+func TestReadWriteFileZeroByteWritesPreserveSharedEOF(t *testing.T) {
+	t.Run("zero-byte short write does not reopen reader", func(t *testing.T) {
+		stream := &sharedEOFAppendPartialWriter{
+			sharedEOFAppendStream: &sharedEOFAppendStream{data: []byte("a")},
+			writeLimit:            0,
+		}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("observe EOF = %d, %v; want EOF", n, err)
+		}
+		if n, err := file.Write([]byte("b")); n != 0 || !errors.Is(err, io.ErrShortWrite) {
+			t.Fatalf("zero-byte Write = %d, %v; want 0 and io.ErrShortWrite", n, err)
+		}
+		if !file.eof || file.pendingErr != nil {
+			t.Fatalf("state after zero-byte Write = eof %v, pendingErr %v; want observed EOF preserved", file.eof, file.pendingErr)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after zero-byte Write = %d, %v; want -1, nil", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after zero-byte Write = %d, %v; want stable EOF", n, err)
+		}
+	})
+
+	t.Run("empty Write does not reopen reader", func(t *testing.T) {
+		stream := &sharedEOFAppendPartialWriter{
+			sharedEOFAppendStream: &sharedEOFAppendStream{data: []byte("a")},
+			writeLimit:            0,
+		}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("observe EOF = %d, %v; want EOF", n, err)
+		}
+		if n, err := file.Write(nil); n != 0 || err != nil {
+			t.Fatalf("empty Write = %d, %v; want 0, nil", n, err)
+		}
+		if !file.eof || file.pendingErr != nil {
+			t.Fatalf("state after empty Write = eof %v, pendingErr %v; want observed EOF preserved", file.eof, file.pendingErr)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after empty Write = %d, %v; want -1, nil", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after empty Write = %d, %v; want stable EOF", n, err)
+		}
+	})
+}
