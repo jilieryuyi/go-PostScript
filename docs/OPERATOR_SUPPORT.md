@@ -650,3 +650,9 @@ These operators consume only caller-authorized object.File values and writable P
 | --- | --- | --- | --- | --- | --- |
 | writestring | 1 | File / Stream | implemented | Writes readable PostScript string bytes unchanged. | Hosted CI and full PLRM I/O error semantics audit. |
 | writehexstring | 1 | File / Stream | implemented | Writes each source byte as two uppercase hexadecimal digits without separators. | Hosted CI and full PLRM I/O error semantics audit. |
+
+## Increment 1599 — token file form
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| token (file form) | 1 | File / Parsing | implemented | Reads one atomic or balanced composite object; pushes back atomic delimiter; returns token/file/true or file/false at EOF. | Hosted CI and full PLRM stream/error audit. |
