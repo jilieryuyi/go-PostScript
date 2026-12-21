@@ -30459,26 +30459,45 @@ func TestTokenOperatorFileFormConsumesAndPreservesPLRMDelimiters(t *testing.T) {
 }
 
 func TestTokenFileOperatorPropagatesDeferredReaderErrorAtomically(t *testing.T) {
-	readErr := errors.New("token stream deferred failure")
-	reader := &vmDataAndErrorReader{data: []byte("123"), err: readErr}
-	file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
-	if err != nil { t.Fatal(err) }
-	context, err := NewExecutionContext(4, 2, 32)
-	if err != nil { t.Fatal(err) }
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
-	if err != nil { t.Fatal(err) }
-	fileValue := object.Object{Kind: object.FileKind, Value: file}
-	if err := context.OperandStack.Push(fileValue); err != nil { t.Fatal(err) }
-	before := append([]object.Object(nil), context.OperandStack.values...)
-	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
-	if err := interpreter.Execute(program); !errors.Is(err, readErr) {
-		t.Fatalf("file token error = %v; want %v", err, readErr)
-	}
-	if !reflect.DeepEqual(context.OperandStack.values, before) {
-		t.Fatalf("file token changed operands on reader error: got %#v, want %#v", context.OperandStack.values, before)
-	}
-	if file.IsClosed() {
-		t.Fatal("file token closed file after non-EOF reader error")
+	for _, tc := range []struct {
+		name   string
+		input  string
+	}{
+		{name: "atomic object", input: "123"},
+		{name: "incomplete composite object", input: "[1"},
+		{name: "comment without line ending", input: "% trailing comment"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			readErr := errors.New("token stream deferred failure")
+			reader := &vmDataAndErrorReader{data: []byte(tc.input), err: readErr}
+			file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fileValue := object.Object{Kind: object.FileKind, Value: file}
+			if err := context.OperandStack.Push(fileValue); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+			if err := interpreter.Execute(program); !errors.Is(err, readErr) {
+				t.Fatalf("file token error = %v; want %v", err, readErr)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("file token changed operands on reader error: got %#v, want %#v", context.OperandStack.values, before)
+			}
+			if file.IsClosed() {
+				t.Fatal("file token closed file after non-EOF reader error")
+			}
+		})
 	}
 }
 

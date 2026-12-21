@@ -15,3 +15,5 @@ Audit PostScript file operators against File stream semantics, operand-stack ato
 
 ## Remaining
 - [ ] Hosted CI acceptance.
+
+- Expanded the deferred-error test matrix to atomic objects, incomplete composite objects, and comments without line endings.

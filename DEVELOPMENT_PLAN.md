@@ -3261,3 +3261,5 @@
 - [x] Added file-form token regression for data returned together with a deferred non-EOF reader error; verifies original error propagation, operand preservation, and that the file remains open.
 - [x] Reused vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance.
+
+- [x] Expanded file-token deferred-error coverage to atomic tokens, incomplete composites, and unterminated comments; all cases assert original error propagation, operand atomicity, and open-file state.
