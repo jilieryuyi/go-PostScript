@@ -982,3 +982,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Existing test file/helper reused.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-readwrite-repeated-partial-flush-retries-increment-1853.md`.
+
+## Increment 1854 — TEST COVERAGE COMMITTED / VALIDATION PENDING
+- [x] Empty Flush -> Write -> Flush regression added.
+- [x] Exact-once consumption, EOF transitions, empty buffers, and open-file state asserted.
+- [x] Existing test file/helper reused; no production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-readwrite-empty-flush-write-increment-1854.md`.
