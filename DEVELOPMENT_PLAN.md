@@ -4782,3 +4782,13 @@
 - Status: regression coverage committed; validation pending.
 - Source commit: 313036a0a4452a40db394b936c1c49cf2f969bba.
 - Plan: docs/plans/2026-12-21-vm-readline-bare-cr-lookahead-close-error-increment-1790.md.
+
+## Increment 1791 — readline bare-CR pushback shared with token
+- [x] Audited readline's CR lookahead/UnreadByte path and file-token scanner's shared File reads.
+- [x] Added a cross-operator test: readline reads "line\\r", token then consumes the pushed-back "next".
+- [x] Verified deferred EOF remains pending through tokenization and the following token call closes exactly once.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures.
+- Status: regression coverage committed; validation pending.
+- Source commits: f85568bcd1993023b3e9004b26d95a044dfc3841, d27f1cc709947a1aabfc06f548633c23c0acb01a.
+- Plan: docs/plans/2026-12-21-vm-readline-token-pushback-increment-1791.md.
