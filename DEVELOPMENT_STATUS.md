@@ -2485,3 +2485,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending.
 - Plan archive: docs/plans/2026-12-22-readline-target-access-matrix-increment-2060.md.
+## Increment 2061 — IMPLEMENTED / VALIDATION PENDING
+- [x] operatorRead now rejects FileWriteOnly before attempting stream input.
+- [x] Repeated EOF reads on readable files retain the existing false result behavior.
+- [x] Added atomic write-only rejection regression test in vm/vm_test.go.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending.
+- Plan archive: docs/plans/2026-12-22-read-writeonly-file-guard-increment-2061.md.
