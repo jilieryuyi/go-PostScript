@@ -5183,3 +5183,11 @@
 - [x] Verified invalid counts do not clear EOF or fabricate readable data.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-readwrite-invalid-write-count-eof-increment-1848.md`. Implementation committed; validation pending.
+
+## Increment 1849 — partial shared writes returning EOF
+- [x] Reused the partial-error shared buffer fixture in `object/object_test.go`.
+- [x] Verified a positive partial count and exact `io.EOF` are both preserved from Write.
+- [x] Verified actual appended progress clears stale read-side EOF and the appended byte is readable.
+- [x] Verified EOF returns after the appended byte is consumed.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-partial-write-eof-increment-1849.md`. Implementation committed; validation pending.
