@@ -2890,3 +2890,12 @@
 - [ ] Add grouped empty-composite, exit, nested-iteration, stop/stopped, execution-budget, and mutation/snapshot regressions in existing `vm/vm_test.go`.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-forall-control-flow-regressions-increment-1589.md`.
+
+
+## Increment 1589 — PostScript forall control-flow and snapshot regressions
+- [x] Audit array, string, and dictionary snapshot/read-access paths; retain existing validation and insertion-order behavior.
+- [x] Add grouped empty-array/string/dictionary and `exit` regressions in existing `vm/vm_test.go`.
+- [x] Add nested-`forall`, `stop/stopped`, and execution-budget regressions in existing `vm/vm_test.go`.
+- [x] Add a mutation-during-iteration regression proving iteration uses the pre-execution snapshot while source mutations remain visible.
+- [ ] Run formatting, full tests, race, fuzz, Vet, and hosted CI; repair any failures and rerun.
+- Plan: `docs/plans/2026-12-21-postscript-forall-control-flow-regressions-increment-1589.md`.
