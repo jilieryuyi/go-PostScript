@@ -4722,3 +4722,22 @@
 - Status: regression coverage committed; validation pending.
 - Source commit: 9679f989d00888727819e9e82836b0ccfacdd0c5.
 - Plan: docs/plans/2026-12-21-object-file-readwrite-flush-drain-retry-increment-1784.md.
+
+
+## Increment 1785 — File Close lifecycle and error-boundary audit
+- [x] Reviewed object/file.go Close and NewFile lifecycle behavior.
+- [x] Confirmed existing object/object_test.go coverage for flush-before-close, joined cleanup errors, endpoint/state release, idempotency, shared endpoint close-once, concurrent Close, and serialization with in-flight I/O.
+- [x] Avoided redundant tests/helpers; no implementation change was justified by this audit.
+- [x] Reprioritized next increment to missing VM-level ReadWrite flushfile retry coverage.
+- Status: audit complete; existing coverage retained.
+- Plan: docs/plans/2026-12-21-object-file-close-lifecycle-audit-increment-1785.md.
+
+## Increment 1786 — VM ReadWrite flushfile retry integration
+- [x] Reviewed VM flushfile operand/error behavior and object-level ReadWrite Flush retry semantics.
+- [x] Added TestFlushFileReadWriteRetriesBeforeDrainingInput to vm/vm_test.go using existing helpers.
+- [x] Covered output Flush failure preserving the operand and preventing input drain; retry flushes output again, drains input through EOF, consumes the operand, and leaves the file open.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair evidenced failures.
+- Status: regression coverage committed; validation pending.
+- Source commit: 3a48ee12e8500d7a8f89b78455bba65dc01ad360.
+- Plan: docs/plans/2026-12-21-vm-readwrite-flushfile-retry-increment-1786.md.
