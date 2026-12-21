@@ -30110,7 +30110,7 @@ func (c *vmCountingCloser) Close() error {
 func TestReadLineRecoversAfterDeferredCRError(t *testing.T) {
 	readerErr := errors.New("one-shot CR lookahead error")
 	reader := &vmRecoveringErrorReader{
-		data: []byte("a\\rZ\\n"), err: readerErr, bytesToError: 2,
+		data: []byte("a\rZ\n"), err: readerErr, bytesToError: 2,
 	}
 	closer := &vmCountingCloser{}
 	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
