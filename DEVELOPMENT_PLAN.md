@@ -4183,3 +4183,12 @@
 - [x] Preserve stable EOF after zero-byte write; reuse object/object_test.go.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, Lexer/Parser acceptance, and hosted CI.
 - Plan: docs/plans/2026-12-21-object-file-bytes-available-increment-1724.md.
+
+
+## Increment 1725 — Writer error propagation and recovery
+- [x] Audit full/partial Write errors, invalid counts, and short writes.
+- [x] Add retry coverage after transient Writer.Flush failure.
+- [x] Confirm existing Close tests cover combined Flush/Close errors.
+- [x] Reuse object/object_test.go; no production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, Lexer/Parser acceptance, and hosted CI.
+- Plan: docs/plans/2026-12-21-object-file-writer-recovery-increment-1725.md.
