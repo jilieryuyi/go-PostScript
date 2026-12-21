@@ -2784,3 +2784,7 @@
 - Staged all reference-backed array rewrites until traversal succeeds; read-only arrays are rejected before mutation.
 - Added consolidated regression tests for binding, self-reference, and all-or-nothing updates.
 - Hosted CI validation pending.
+
+
+### Increment 1580 follow-up
+- Added stable procedure-identity cycle detection and a regression for aliased procedure values with distinct child slices.
