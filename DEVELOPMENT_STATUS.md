@@ -4182,3 +4182,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-readline-capacity-errors-increment-1688.md`.
+
+
+## Increment 1689 — IMPLEMENTED / CI PENDING
+- [x] Added a one-shot deferred-error reader regression for CR lookahead.
+- [x] Verified error-path operand atomicity and that the file remains open.
+- [x] Verified retry returns the next line (`Z`) with terminated=true.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-readline-recoverable-cr-error-increment-1689.md`.
