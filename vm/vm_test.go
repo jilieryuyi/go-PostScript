@@ -27905,3 +27905,32 @@ func TestProcedureAndStringOperatorsRejectIncompleteContexts(t *testing.T) {
 		})
 	}
 }
+
+
+func TestArrayAndMarkStackOperatorsRejectIncompleteContexts(t *testing.T) {
+	operators := []struct {
+		name string
+		call func(*ExecutionContext) error
+	}{
+		{name: "array", call: operatorArray},
+		{name: "index", call: operatorIndex},
+		{name: "roll", call: operatorRoll},
+		{name: "mark", call: operatorMark},
+		{name: "cleartomark", call: operatorClearToMark},
+		{name: "counttomark", call: operatorCountToMark},
+		{name: "string", call: operatorString},
+	}
+	for _, operator := range operators {
+		t.Run(operator.name+"/nil context", func(t *testing.T) {
+			if err := operator.call(nil); err == nil {
+				t.Fatal("operator accepted nil execution context")
+			}
+		})
+		t.Run(operator.name+"/missing operand stack", func(t *testing.T) {
+			context := &ExecutionContext{}
+			if err := operator.call(context); err == nil {
+				t.Fatal("operator accepted missing operand stack")
+			}
+		})
+	}
+}
