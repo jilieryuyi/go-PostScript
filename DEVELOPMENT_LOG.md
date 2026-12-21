@@ -2512,3 +2512,11 @@
 - Added 24 cases to existing `vm/vm_test.go`, covering ±MaxFloat64, the adjacent representable finite values, and ±SmallestNonzeroFloat64 for `ceiling`, `floor`, `round`, and `truncate`.
 - Assertions cover real result type, exact expected result, signed-zero preservation, and stack depth. No new test file or production change.
 - CI #3916 was observed to fail the Go formatting check and race detector; the appended top-level test spacing was normalized. Re-run and investigate race diagnostics against the current main SHA.
+
+
+## 2026-12-21 — Increment 1546 CI regression fixes
+- Reviewed the complete #3916 job log. It identified a malformed exp underflow fixture (0.5 raised to -2000 overflows), NaN comparisons that always evaluate unequal, and two excess-blank-line formatting differences.
+- Changed the underflow fixture to 2 raised to -2000; corrected NaN-aware stack-atomicity assertions.
+- Added finite-input validation for binary numeric math operands so NaN and infinities are rejected before stack changes.
+- Removed extra blank lines in existing vm/vm_test.go. No new test file was added.
+- Hosted CI rerun remains pending.
