@@ -3826,3 +3826,9 @@
 - Kept the regression in vm/vm_test.go; no new test file.
 - Validation and hosted CI reconciliation pending.
 - Plan: docs/plans/2026-12-21-vm-readhexstring-token-continuity-increment-1695.md.
+
+### Increment 1695 CI follow-up
+- Latest test commit: 24498ba2324d0f10e64501d84a87d06884c28e7e.
+- The commit does not yet have a listed workflow run in the GitHub commit-runs query.
+- Existing Go CI runs #4733 (Increment 1693), #4735 (Increment 1692), and #4740 (Increment 1694) still report queued `test` jobs; no pass/fail result is available.
+- Local Go tests and formatting checks remain unexecuted in this session.
