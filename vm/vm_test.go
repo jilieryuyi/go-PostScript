@@ -34448,7 +34448,6 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 	})
 }
 
-// vmFlushNoProgressReader models a broken Reader that repeatedly returns no data and no error.
 // vmInvalidCountReader violates io.Reader's returned-byte-count contract.
 type vmInvalidCountReader struct{}
 
@@ -34519,6 +34518,8 @@ func TestFlushFileOperatorReaderCountAndPartialErrorRecovery(t *testing.T) {
 		}
 	})
 }
+
+// vmFlushNoProgressReader models a broken Reader that repeatedly returns no data and no error.
 type vmFlushNoProgressReader struct {
 	calls int
 }
