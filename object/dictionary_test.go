@@ -1015,3 +1015,86 @@ func TestDictionaryKeyNormalizationBoundaries(t *testing.T) {
 		}
 	})
 }
+
+ 
+// TestDictionaryAccessModePermissionMatrix verifies dictionary read/write
+// permissions and the monotonic access restrictions shared by PostScript composites.
+func TestDictionaryAccessModePermissionMatrix(t *testing.T) {
+	modes := []struct {
+		name  string
+		access Access
+		read  bool
+		write bool
+	}{
+		{name: "read-write", access: ReadWrite, read: true, write: true},
+		{name: "read-only", access: ReadOnly, read: true, write: false},
+		{name: "execute-only", access: ExecuteOnly, read: false, write: false},
+		{name: "no-access", access: NoAccess, read: false, write: false},
+	}
+	for _, mode := range modes {
+		t.Run(mode.name, func(t *testing.T) {
+			dictionary, err := NewDictionary(3)
+			if err != nil { t.Fatal(err) }
+			if err := dictionary.Put(integerKey(1), integerKey(10)); err != nil { t.Fatal(err) }
+			if err := dictionary.SetAccess(mode.access); err != nil { t.Fatal(err) }
+
+			_, found, readErr := dictionary.Get(integerKey(1))
+			if (readErr == nil && found) != mode.read {
+				t.Fatalf("Get readable/found = %v/%v, err=%v; want readable=%v", readErr == nil, found, readErr, mode.read)
+			}
+			putErr := dictionary.Put(integerKey(2), integerKey(20))
+			if (putErr == nil) != mode.write {
+				t.Fatalf("Put err=%v; writable=%v, want %v", putErr, putErr == nil, mode.write)
+			}
+			_, deleted, deleteErr := dictionary.Delete(integerKey(1))
+			if (deleteErr == nil && deleted) != mode.write {
+				t.Fatalf("Delete deleted=%v err=%v; want writable=%v", deleted, deleteErr, mode.write)
+			}
+
+			source, err := NewDictionary(1)
+			if err != nil { t.Fatal(err) }
+			if err := source.Put(integerKey(3), integerKey(30)); err != nil { t.Fatal(err) }
+			copyErr := dictionary.CopyFrom(source)
+			if (copyErr == nil) != mode.write {
+				t.Fatalf("CopyFrom as destination err=%v; want writable=%v", copyErr, mode.write)
+			}
+		})
+	}
+
+	t.Run("read-only source remains copyable", func(t *testing.T) {
+		source, _ := NewDictionary(1)
+		destination, _ := NewDictionary(1)
+		if err := source.Put(integerKey(1), integerKey(10)); err != nil { t.Fatal(err) }
+		if err := source.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := destination.CopyFrom(source); err != nil {
+			t.Fatalf("CopyFrom ReadOnly source: %v", err)
+		}
+		if got, found, err := destination.Get(integerKey(1)); err != nil || !found || got.Value != int64(10) {
+			t.Fatalf("copied value = (%#v,%v,%v), want 10,true,nil", got, found, err)
+		}
+	})
+
+	t.Run("execute-only and no-access sources are not copyable", func(t *testing.T) {
+		for _, access := range []Access{ExecuteOnly, NoAccess} {
+			source, _ := NewDictionary(1)
+			destination, _ := NewDictionary(1)
+			if err := source.Put(integerKey(1), integerKey(10)); err != nil { t.Fatal(err) }
+			if err := source.SetAccess(access); err != nil { t.Fatal(err) }
+			if err := destination.CopyFrom(source); err == nil {
+				t.Errorf("CopyFrom source access %v unexpectedly succeeded", access)
+			}
+		}
+	})
+
+	t.Run("access restrictions cannot be relaxed", func(t *testing.T) {
+		dictionary, _ := NewDictionary(1)
+		if err := dictionary.SetAccess(ReadOnly); err != nil { t.Fatal(err) }
+		if err := dictionary.SetAccess(ExecuteOnly); err != nil { t.Fatal(err) }
+		if err := dictionary.SetAccess(ReadOnly); err == nil {
+			t.Fatal("ExecuteOnly to ReadOnly unexpectedly restored read access")
+		}
+		if err := dictionary.SetAccess(ReadWrite); err == nil {
+			t.Fatal("ExecuteOnly to ReadWrite unexpectedly restored permissions")
+		}
+	})
+}

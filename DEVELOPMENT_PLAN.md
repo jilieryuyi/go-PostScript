@@ -2630,3 +2630,12 @@
 - [x] Earlier hosted run #4023 reported a gofmt failure before tests could start.
 - [x] Reformatted compact control-flow statements throughout the existing vm/vm_test.go; no new test file.
 - [ ] Verify formatting correction and full suite on the latest hosted run.
+
+## Increment 1564 — dictionary access permission matrix
+- [x] Cover dictionary Get behavior for ReadWrite, ReadOnly, ExecuteOnly, and NoAccess.
+- [x] Cover Put and Delete write restrictions for all four access modes.
+- [x] Cover CopyFrom destination write restrictions and source read restrictions.
+- [x] Verify ReadOnly sources remain copyable and access cannot be relaxed.
+- [x] Reuse object/dictionary_test.go; no new test file or production change.
+- [ ] Hosted CI formatting, focused tests, full tests, race, fuzz, and vet.
+- Plan: docs/plans/2026-12-21-postscript-dictionary-access-permission-matrix-increment-1564.md.
