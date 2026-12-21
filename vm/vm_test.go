@@ -44248,3 +44248,78 @@ func TestNestedAndEmptyIntervalViewCopy(t *testing.T) {
 		}
 	})
 }
+
+
+func TestNestedArrayViewCopyOverlapAndSiblingVisibility(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	ctx, err := NewExecutionContext(12, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	makeInterval := func(t *testing.T, container object.Object, start, count int64) object.Object {
+		t.Helper()
+		for _, operand := range []object.Object{
+			container,
+			{Kind: object.IntegerKind, Value: start},
+			{Kind: object.IntegerKind, Value: count},
+		} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("getinterval(%d,%d): %v", start, count, err)
+		}
+		view, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return view
+	}
+	backing := object.ArrayFrom([]object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.IntegerKind, Value: int64(3)},
+		{Kind: object.IntegerKind, Value: int64(4)},
+		{Kind: object.IntegerKind, Value: int64(5)},
+	})
+	parent := object.Object{Kind: object.ArrayKind, Value: backing}
+	outer := makeInterval(t, parent, 1, 4)
+	source := makeInterval(t, outer, 0, 3)
+	destination := makeInterval(t, outer, 1, 3)
+	sibling := makeInterval(t, parent, 2, 3)
+
+	for _, operand := range []object.Object{source, destination} {
+		if err := ctx.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("copy", ctx); err != nil {
+		t.Fatalf("copy overlapping nested views: %v", err)
+	}
+	result, err := ctx.OperandStack.Peek(0)
+	if err != nil || !reflect.DeepEqual(result, destination) {
+		t.Fatalf("copy result = %#v, err=%v; want exact destination view", result, err)
+	}
+	want := []int64{0, 1, 1, 2, 3, 5}
+	values, err := backing.Values()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, expected := range want {
+		if got := values[i].Value; got != expected {
+			t.Fatalf("parent backing[%d] = %v, want %d; all=%#v", i, got, expected, values)
+		}
+	}
+	siblingValues, err := sibling.Value.(*object.Array).Values()
+	if err != nil {
+		t.Fatal(err)
+	}
+	siblingWant := []int64{1, 2, 3}
+	for i, expected := range siblingWant {
+		if got := siblingValues[i].Value; got != expected {
+			t.Fatalf("sibling view[%d] = %v, want %d; all=%#v", i, got, expected, siblingValues)
+		}
+	}
+}
