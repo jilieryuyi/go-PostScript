@@ -32622,6 +32622,62 @@ func TestTokenFileOperatorBOSReadErrorIsAtomicAndKeepsFileOpen(t *testing.T) {
 }
 
 
+func TestTokenFileOperatorDeferredErrorAfterCompleteBOSIsAtomic(t *testing.T) {
+	readErr := errors.New("deferred error after complete BOS object")
+	reader := &vmFailAfterBytesReader{
+		data: []byte{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0, 42},
+		err:  readErr,
+	}
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(6, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("complete BOS token before deferred error: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("BOS stack depth = %d; want token and true", context.OperandStack.Len())
+	}
+	token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if token.Kind != object.ArrayKind || len(token.Children) != 1 ||
+		token.Children[0].Kind != object.IntegerKind || token.Children[0].Value != int64(42) ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("BOS result = %#v / %#v; want [42] / true", token, flag)
+	}
+
+	for attempt := 1; attempt <= 2; attempt++ {
+		if err := context.OperandStack.Push(fileValue); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), context.OperandStack.values...)
+		if err := interpreter.Execute(program); !errors.Is(err, readErr) {
+			t.Fatalf("token attempt %d error = %v; want deferred reader error %v", attempt, err, readErr)
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, before) {
+			t.Fatalf("token attempt %d changed operands: got %#v, want %#v", attempt, context.OperandStack.values, before)
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("token attempt %d changed file lifecycle: closed=%v close calls=%d; want open, 0", attempt, file.IsClosed(), closer.calls)
+		}
+	}
+}
+
+
 func TestTokenFileOperatorBOSFollowedByASCIIObject(t *testing.T) {
 	encodings := []struct {
 		name string
