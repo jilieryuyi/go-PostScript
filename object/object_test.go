@@ -14365,6 +14365,55 @@ func TestFileObjectAccessAndLifecycle(t *testing.T) {
 	}
 }
 
+func TestReadWriteFileAlternatesReadAndWriteWithPushback(t *testing.T) {
+	t.Run("write invalidates unread eligibility after consumed input", func(t *testing.T) {
+		stream := bytes.NewBufferString("ab")
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("Read initial = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if n, err := file.Write([]byte("X")); n != 1 || err != nil {
+			t.Fatalf("Write = %d, %v; want 1, nil", n, err)
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte succeeded after Write; want read history invalidated")
+		}
+		var rest [2]byte
+		if n, err := file.Read(rest[:]); n != 2 || err != nil || string(rest[:]) != "bX" {
+			t.Fatalf("Read after Write = %d, %q, %v; want 2, bX, nil", n, rest, err)
+		}
+	})
+
+	t.Run("write preserves an already queued pushback byte", func(t *testing.T) {
+		stream := bytes.NewBufferString("ab")
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("Read initial = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if n, err := file.Write([]byte("X")); n != 1 || err != nil {
+			t.Fatalf("Write = %d, %v; want 1, nil", n, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("Read queued pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		var rest [2]byte
+		if n, err := file.Read(rest[:]); n != 2 || err != nil || string(rest[:]) != "bX" {
+			t.Fatalf("Read after pushback = %d, %q, %v; want 2, bX, nil", n, rest, err)
+		}
+	})
+}
+
 func TestFileObjectEnforcesDirectionalAccess(t *testing.T) {
 	readOnly, err := NewFile(strings.NewReader("read"), nil, nil, FileReadOnly)
 	if err != nil {
