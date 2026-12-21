@@ -5962,3 +5962,10 @@
 - Verified stable source snapshot behavior, parent storage boundaries, sibling view visibility, and exact destination result identity.
 - No production change or additional test file; test added to vm/vm_test.go.
 - Local Go validation has not been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 2004
+- Added cross-kind overlapping copy coverage using a nested Procedure interval source and a shifted Array alias destination sharing the same Procedure identity.
+- Verified snapshot semantics, parent storage, sibling alias visibility, and exact destination result.
+- No production change or additional test file; test added to vm/vm_test.go.
+- Local Go validation has not been executed; hosted CI must validate the final source SHA.
