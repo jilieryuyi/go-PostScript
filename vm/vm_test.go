@@ -16165,12 +16165,12 @@ func TestArrayPutIntervalInvalidIntegerBoundariesAreAtomic(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				err = registry.Execute("putinterval", context)
-				if err == nil {
+				operatorErr := registry.Execute("putinterval", context)
+				if operatorErr == nil {
 					t.Fatal("putinterval unexpectedly succeeded")
 				}
-				if tc.name == "maximum int64 index" && !strings.Contains(err.Error(), "9223372036854775809") {
-					t.Fatalf("overflowing range diagnostic = %q; want unsigned end", err)
+				if tc.name == "maximum int64 index" && !strings.Contains(operatorErr.Error(), "9223372036854775809") {
+					t.Fatalf("overflowing range diagnostic = %q; want unsigned end", operatorErr)
 				}
 				if context.OperandStack.Len() != len(operands) {
 					t.Fatalf("operand stack length = %d; want %d", context.OperandStack.Len(), len(operands))
