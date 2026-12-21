@@ -873,3 +873,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file or production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-unread-after-deferred-eof-increment-1839.md`.
+
+## Increment 1840 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added regression for multi-byte Read returning data and a deferred non-EOF error.
+- [x] Verified the final byte can be unread and replayed before the original error is delivered.
+- [x] Verified pushback consumption preserves deferred error state.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-multibyte-deferred-error-unread-increment-1840.md`.
