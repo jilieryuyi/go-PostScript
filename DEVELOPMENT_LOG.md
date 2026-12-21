@@ -5719,3 +5719,10 @@
 
 - 补充零值 Array 的边界处理：Slice 在生成视图前先初始化共享权限状态，避免父数组后续收紧权限而旧视图未同步；新增回归测试。提交 7d4d147b2b0ba962059e926fcf347d81759b238e、22d32e2d065809e35965f56277562fa509df7207。
 - 最新 CI #5405–#5406 及此前采样仍 queued，暂无测试结论。
+
+## 2026-12-22 — Increment 1971: procedure interval aliasing
+- 继续验证过程 getinterval 的真实运行时行为，而非仅调用对象层 helper。
+- 新增操作符回归：getinterval 视图 put 会修改原过程的子元素；视图创建后父过程再变为 readonly，已有视图的 put 必须失败且保留操作数栈和过程内容。
+- 新增重叠过程区间 putinterval 测试：源视图与目标过程共享存储，目标写入必须使用稳定源快照，期望结果为 [1,1,2]。
+- 测试仍集中在 vm/vm_test.go；计划归档 docs/plans/2026-12-22-procedure-interval-aliasing-increment-1971.md。
+- 当前仅完成代码审阅和测试用例提交，尚未执行本地 Go 验证；CI 队列尚无结果。
