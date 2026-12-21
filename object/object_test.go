@@ -14323,7 +14323,6 @@ func TestConvertScopesBOSArrayIdentityCacheToOwningSequence(t *testing.T) {
 	}
 }
 
-
 func TestFileObjectAccessAndLifecycle(t *testing.T) {
 	readWriteBuffer := bytes.NewBufferString("input")
 	writeBuffer := &bytes.Buffer{}
