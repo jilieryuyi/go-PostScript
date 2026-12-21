@@ -3217,3 +3217,10 @@
 - [x] CI #4127 failed formatting and exposed duplicate first-value emission in the new `for` continuation; also exposed the stale standard registry count assertion.
 - [x] Formatted the new implementation/tests, advanced the marker to the next value before scheduling, and updated expected registry count to 94.
 - [ ] Full CI acceptance on the correction commit pending.
+
+
+### Increment 1588 — implementation complete, CI pending
+- [x] Standard `for` and `forall` are implemented and registered.
+- [x] Grouped tests cover numeric ranges, exit/budget, array/string/dictionary iteration, dictionary pair order, and access-error operand preservation.
+- [x] `vm/vm_test.go` remains the single consolidated VM test module.
+- [ ] Hosted CI acceptance for the combined source changes pending.

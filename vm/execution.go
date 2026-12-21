@@ -62,6 +62,7 @@ const (
 	markerLoop
 	markerStopped
 	markerFor
+	markerForall
 )
 
 type executionMarker struct {
@@ -71,6 +72,9 @@ type executionMarker struct {
 	current   object.Object
 	increment object.Object
 	limit     object.Object
+	values    []object.Object
+	index     int
+	width     int
 }
 
 func markerObject(marker *executionMarker) object.Object {
@@ -93,6 +97,13 @@ func validateExecutionMarker(marker *executionMarker) error {
 		}
 		if _, err := compareNumericOperands(marker.increment, object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
 			return fmt.Errorf("vm: invalid for marker increment: %w", err)
+		}
+	case markerForall:
+		if marker.width != 1 && marker.width != 2 {
+			return fmt.Errorf("vm: forall marker has invalid item width %d", marker.width)
+		}
+		if len(marker.values)%marker.width != 0 || marker.index < 1 || marker.index > len(marker.values)/marker.width {
+			return fmt.Errorf("vm: forall marker has invalid snapshot index %d", marker.index)
 		}
 	default:
 		return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
@@ -633,6 +644,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 					}
 				case markerFor:
 					if err := advanceForMarker(context, executionStack, marker); err != nil {
+						return err
+					}
+				case markerForall:
+					if err := advanceForallMarker(context, executionStack, marker); err != nil {
 						return err
 					}
 				case markerStopped:

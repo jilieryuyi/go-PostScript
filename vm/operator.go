@@ -253,6 +253,9 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	if err := registry.Register("for", operatorFor); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("forall", operatorForall); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("array", operatorArray); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -1627,6 +1630,125 @@ func operatorFor(c *ExecutionContext) error {
 	return nil
 }
 
+// snapshotForallValues captures the iteration sequence before the procedure starts.
+func snapshotForallValues(value object.Object) ([]object.Object, int, error) {
+	switch value.Kind {
+	case object.ArrayKind:
+		_, values, err := runtimeArray(value)
+		return values, 1, err
+	case object.ProcedureKind:
+		return append([]object.Object(nil), value.Children...), 1, nil
+	case object.StringKind:
+		str, err := runtimeString(value, "forall")
+		if err != nil {
+			return nil, 0, err
+		}
+		bytes, err := str.Bytes()
+		if err != nil {
+			return nil, 0, err
+		}
+		values := make([]object.Object, len(bytes))
+		for n, value := range bytes {
+			values[n] = object.Object{Kind: object.IntegerKind, Value: int64(value)}
+		}
+		return values, 1, nil
+	case object.DictionaryKind:
+		dictionary, ok := value.Value.(*object.Dictionary)
+		if !ok || dictionary == nil {
+			return nil, 0, fmt.Errorf("vm: forall has malformed dictionary payload %T", value.Value)
+		}
+		if dictionary.Access() == object.ExecuteOnly || dictionary.Access() == object.NoAccess {
+			return nil, 0, fmt.Errorf("vm: forall requires a readable dictionary")
+		}
+		entries := dictionary.Entries()
+		values := make([]object.Object, 0, len(entries)*2)
+		for _, entry := range entries {
+			values = append(values, entry.Key, entry.Value)
+		}
+		return values, 2, nil
+	default:
+		return nil, 0, fmt.Errorf("vm: forall requires an array, procedure, string, or dictionary")
+	}
+}
+
+// advanceForallMarker schedules the next snapshot item(s) and procedure body.
+func advanceForallMarker(context *ExecutionContext, stack *ExecutionStack, marker *executionMarker) error {
+	count := len(marker.values) / marker.width
+	if marker.index >= count {
+		return nil
+	}
+	if marker.width > context.OperandStack.Limit()-context.OperandStack.Len() {
+		return ErrStackOverflow
+	}
+	if len(marker.procedure.Children)+1 > stack.limit-stack.Len() {
+		return ErrStackOverflow
+	}
+	start := marker.index * marker.width
+	for n := 0; n < marker.width; n++ {
+		if err := context.OperandStack.Push(marker.values[start+n]); err != nil {
+			return err
+		}
+	}
+	nextMarker := *marker
+	nextMarker.index++
+	return stack.pushProcedureScope(&nextMarker)
+}
+
+// operatorForall iterates over a detached snapshot of an array, string, or dictionary.
+func operatorForall(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: forall requires an available execution context and operand stack")
+	}
+	procedure, err := c.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	composite, err := c.OperandStack.Peek(1)
+	if err != nil {
+		return err
+	}
+	if err := requireProcedure(procedure, "forall"); err != nil {
+		return err
+	}
+	values, width, err := snapshotForallValues(composite)
+	if err != nil {
+		return err
+	}
+	stack, err := activeExecutionStack(c, "forall")
+	if err != nil {
+		return err
+	}
+	if len(values) > 0 {
+		availableOperands := c.OperandStack.Limit() - (c.OperandStack.Len() - 2)
+		if width > availableOperands {
+			return ErrStackOverflow
+		}
+		if len(procedure.Children)+1 > stack.limit-stack.Len() {
+			return ErrStackOverflow
+		}
+		marker := &executionMarker{
+			kind:      markerForall,
+			procedure: procedure,
+			values:    values,
+			index:     1,
+			width:     width,
+		}
+		if err := stack.pushProcedureScope(marker); err != nil {
+			return err
+		}
+	}
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	if len(values) > 0 {
+		for n := 0; n < width; n++ {
+			if err := c.OperandStack.Push(values[n]); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
 // operatorLoop schedules a procedure until exit or the execution budget is exhausted.
 func operatorLoop(c *ExecutionContext) error {
 	if c == nil || c.OperandStack == nil {
@@ -1656,7 +1778,7 @@ func operatorExit(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if _, removed := stack.removeNearestMarker(markerLoop, markerRepeat, markerFor); !removed {
+	if _, removed := stack.removeNearestMarker(markerLoop, markerRepeat, markerFor, markerForall); !removed {
 		return fmt.Errorf("vm: exit is not inside a loop")
 	}
 	return nil
