@@ -4069,3 +4069,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-object-file-zero-length-pushback-deferred-error-increment-1712.md.
+
+
+## Increment 1713 — larger-buffer read with pushback and deferred error
+- [x] Extend the existing pushback-before-deferred-error subtest to read into a two-byte buffer.
+- [x] Assert only the pushed-back byte is returned and the deferred error remains for the next read.
+- [x] Keep coverage in object/object_test.go; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-object-file-larger-pushback-read-deferred-error-increment-1713.md.
