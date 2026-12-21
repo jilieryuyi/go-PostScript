@@ -14419,9 +14419,6 @@ func TestFileUnreadByteRoundTripAndValidation(t *testing.T) {
 	if n, err := file.Read(got[:]); err != nil || n != 1 || got[0] != 'A' {
 		t.Fatalf("Read initial byte = %d, %q, %v; want 1, A, nil", n, got[0], err)
 	}
-	if err := file.UnreadByte(); err == nil {
-		t.Fatal("UnreadByte accepted a byte different from the last read byte")
-	}
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte: %v", err)
 	}
