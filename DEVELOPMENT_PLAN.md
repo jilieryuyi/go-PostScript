@@ -5967,3 +5967,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Hosted CI acceptance; workflow lookup immediately after commit has not returned a run yet.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet remain unexecuted.
 - Archive: docs/plans/2026-12-22-parsed-source-dictionary-lifecycle-increment-1951.md.
+
+## Increment 1952 — parsed-source control unwind and interpreter reuse
+- [x] Added full source → parser → object conversion → interpreter regression for `stopped/stop`.
+- [x] Added full source pipeline regression for `loop/exit` and top-level continuation.
+- [x] Reused the same interpreter for a subsequent parsed program and checked execution-stack cleanup.
+- [x] Tests consolidated in vm/vm_test.go.
+- [ ] Hosted CI acceptance; previous #5356 remains queued and new workflow lookup is not yet visible.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet remain unexecuted.
+- Archive: docs/plans/2026-12-22-parsed-source-control-unwind-increment-1952.md.
