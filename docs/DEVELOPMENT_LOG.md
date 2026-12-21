@@ -8555,3 +8555,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 使用脚本 Reader 先返回 `A`，随后分别返回 `-1` 与 `32*1024+1`，再恢复为 `B` 和 EOF。
 - 在非法读取前建立 wrapper pushback；首次 Flush 应返回 invalid-count 错误且保留 `A` 的 pushback；重试应读取恢复数据并稳定进入 EOF。
 - 两个场景集中在 `object/object_test.go`，未修改生产代码；等待 CI 验收。
+
+
+## Increment 1822 — ReadWrite Flush output failure retry
+
+- 新增一次性失败的 `retryableFlushWriter`，搭配脚本 Reader 验证 ReadWrite `File.Flush` 的输出优先顺序。
+- 首次输出 Flush 返回瞬时错误时，不应触碰输入 Reader；第二次输出 Flush 成功后才读取输入直到 EOF，文件保持打开，后续 Read 稳定返回 EOF。
+- 测试集中放在 `object/object_test.go`，未修改生产代码；CI 尚未验收。
