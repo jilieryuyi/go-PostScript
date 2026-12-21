@@ -296,10 +296,9 @@ func (f *File) Flush() error {
 		if f.reader == nil {
 			return fmt.Errorf("object: file is not readable")
 		}
-		// Discard wrapper-level pushback as well as any bytes prefetched by
-		// the underlying buffered reader.
-		f.hasPending = false
-		f.canUnread = false
+		// Discard prefetched bytes before committing the wrapper-level
+		// pushback reset. If the host reader reports a discard failure, the
+		// pending byte remains available to the caller.
 		if reader, ok := f.reader.(interface {
 			Buffered() int
 			Discard(int) (int, error)
@@ -315,6 +314,8 @@ func (f *File) Flush() error {
 				}
 			}
 		}
+		f.hasPending = false
+		f.canUnread = false
 	}
 	return nil
 }
