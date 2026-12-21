@@ -43657,3 +43657,73 @@ func TestProcedurePutIntervalEmptySourceBoundariesAndAtomicity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestProcedureCopyEmptySourceAndDestinationAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	newProcedure := func(children ...object.Object) object.Object {
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: append([]object.Object(nil), children...)}
+	}
+	newArray := func(access object.Access) *object.Array {
+		array := object.ArrayFrom(nil)
+		if err := array.SetAccess(access); err != nil {
+			t.Fatalf("set source access %v: %v", access, err)
+		}
+		return array
+	}
+	for _, tc := range []struct {
+		name        string
+		destination object.Object
+		source      *object.Array
+		wantErr     bool
+	}{
+		{name: "empty source into empty Procedure", destination: newProcedure(), source: newArray(object.ReadWrite)},
+		{name: "empty source into nonempty Procedure", destination: newProcedure(object.Object{Kind: object.IntegerKind, Value: int64(7)}), source: newArray(object.ReadOnly)},
+		{name: "unreadable empty source", destination: newProcedure(), source: newArray(object.NoAccess), wantErr: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(6, 2, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			source := object.Object{Kind: object.ArrayKind, Value: tc.source}
+			if err := ctx.OperandStack.Push(source); err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.OperandStack.Push(tc.destination); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			childrenBefore := append([]object.Object(nil), tc.destination.Children...)
+			err = registry.Execute("copy", ctx)
+			if tc.wantErr {
+				if err == nil {
+					t.Fatal("copy unexpectedly accepted NoAccess empty source")
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+					t.Fatalf("failed copy changed stack: got %#v, want %#v", ctx.OperandStack.values, before)
+				}
+				if !reflect.DeepEqual(tc.destination.Children, childrenBefore) {
+					t.Fatalf("failed copy changed destination: got %#v, want %#v", tc.destination.Children, childrenBefore)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("copy empty source: %v", err)
+			}
+			if ctx.OperandStack.Len() != 1 {
+				t.Fatalf("successful copy left %d operands, want destination only", ctx.OperandStack.Len())
+			}
+			got, err := ctx.OperandStack.Peek(0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got.Kind != object.ProcedureKind || got.Identity != tc.destination.Identity {
+				t.Fatalf("copy result = %#v; want exact destination Procedure", got)
+			}
+			if !reflect.DeepEqual(tc.destination.Children, childrenBefore) {
+				t.Fatalf("empty copy changed destination: got %#v, want %#v", tc.destination.Children, childrenBefore)
+			}
+		})
+	}
+}
