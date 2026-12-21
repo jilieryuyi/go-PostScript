@@ -5288,4 +5288,5 @@
 - [x] Extend existing directional-access coverage: `Read(nil)` on FileWriteOnly must still return a not-readable error.
 - [x] Extend existing File lifecycle coverage: `Read(nil)` after Close must still return a closed-file error.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5256 (`50862225661`) covers regression commit `12e24049`; its `test` job is queued with no executed steps. Earlier #5253, #5252, and #5250 are also queued. Local Go validation remains pending due to the previously observed github.com DNS failure; no pass is claimed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-read-respects-access-lifecycle-increment-1861.md`. Regression assertions committed; validation pending.
