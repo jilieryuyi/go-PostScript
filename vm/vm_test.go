@@ -40243,3 +40243,141 @@ func TestNestedPanicRestoresInnerPermanentMetadataWithoutChangingOuter(t *testin
 		t.Fatalf("inner reuse result = %#v, %v; want 1924", got, err)
 	}
 }
+
+func TestNestedExecuteErrorPreservesSharedDictionaryCompositeMutations(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	outerContext, err := NewExecutionContext(12, 8, 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	innerContext, err := NewExecutionContext(12, 8, 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := outerContext.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	if err := innerContext.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	outer, err := NewInterpreter(outerContext, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner, err := NewInterpreter(innerContext, registry, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	key := func(name string) object.Object {
+		return object.Object{Kind: object.LiteralNameKind, Value: name}
+	}
+	integer := func(value int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: value}
+	}
+	sharedDictionary, err := object.NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sharedArray, err := object.NewArray(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := sharedArray.Put(0, integer(1)); err != nil {
+		t.Fatal(err)
+	}
+	if err := sharedDictionary.Put(key("initial"), integer(2)); err != nil {
+		t.Fatal(err)
+	}
+	outerScope, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := outerScope.Put(key("shared"), object.Object{Kind: object.DictionaryKind, Value: sharedDictionary}); err != nil {
+		t.Fatal(err)
+	}
+	if err := outerScope.Put(key("array"), object.Object{Kind: object.ArrayKind, Value: sharedArray}); err != nil {
+		t.Fatal(err)
+	}
+	innerFailure := errors.New("increment-1924-intentional-inner-failure")
+	if err := registry.Register("increment-1924-mutate-shared-composites-then-fail", func(*ExecutionContext) error {
+		if err := sharedDictionary.Put(key("written-inner"), integer(1924)); err != nil {
+			return err
+		}
+		if err := sharedArray.Put(1, integer(1925)); err != nil {
+			return err
+		}
+		return innerFailure
+	}); err != nil {
+		t.Fatal(err)
+	}
+	innerDepth := innerContext.DictionaryStack.Len()
+	innerStack := innerContext.DictionaryStack
+	innerSystem, innerUser, innerIdentity := innerContext.SystemDictionary, innerContext.UserDictionary, innerContext.userDictionaryIdentity
+	outerStack := outerContext.DictionaryStack
+	outerSystem, outerUser, outerIdentity := outerContext.SystemDictionary, outerContext.UserDictionary, outerContext.userDictionaryIdentity
+	handled := false
+	if err := registry.Register("increment-1924-run-inner-and-observe-shared-mutations", func(*ExecutionContext) error {
+		nestedErr := inner.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.OperatorKind, Value: "increment-1924-mutate-shared-composites-then-fail"},
+		}})
+		if !errors.Is(nestedErr, innerFailure) {
+			return fmt.Errorf("inner Execute error = %v, want intentional mutation error", nestedErr)
+		}
+		value, found, err := sharedDictionary.Get(key("written-inner"))
+		if err != nil || !found || value.Value != int64(1924) {
+			return fmt.Errorf("shared dictionary mutation after inner error = %#v, found=%v, err=%v", value, found, err)
+		}
+		value, err = sharedArray.Get(1)
+		if err != nil || value.Value != int64(1925) {
+			return fmt.Errorf("shared array mutation after inner error = %#v, err=%v", value, err)
+		}
+		outerDictionary, found, err := outerScope.Get(key("shared"))
+		if err != nil || !found || outerDictionary.Value != sharedDictionary {
+			return fmt.Errorf("outer dictionary alias changed: %#v, found=%v, err=%v", outerDictionary, found, err)
+		}
+		outerArray, found, err := outerScope.Get(key("array"))
+		if err != nil || !found || outerArray.Value != sharedArray {
+			return fmt.Errorf("outer array alias changed: %#v, found=%v, err=%v", outerArray, found, err)
+		}
+		if innerContext.DictionaryStack != innerStack || innerContext.DictionaryStack.Len() != innerDepth {
+			return errors.New("inner dictionary scope was not restored after returned error")
+		}
+		if innerContext.SystemDictionary != innerSystem || innerContext.UserDictionary != innerUser ||
+			innerContext.userDictionaryIdentity != innerIdentity {
+			return errors.New("inner permanent dictionary metadata changed after returned error")
+		}
+		if outerContext.DictionaryStack != outerStack || outerContext.SystemDictionary != outerSystem ||
+			outerContext.UserDictionary != outerUser || outerContext.userDictionaryIdentity != outerIdentity {
+			return errors.New("inner failure changed outer execution dictionary metadata")
+		}
+		handled = true
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := outer.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: outerScope},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.OperatorKind, Value: "increment-1924-run-inner-and-observe-shared-mutations"},
+		{Kind: object.NameKind, Value: "end", Executable: true},
+	}}); err != nil {
+		t.Fatalf("outer Execute after handled inner error: %v", err)
+	}
+	if !handled {
+		t.Fatal("outer callback did not handle inner error")
+	}
+	if outerContext.DictionaryStack.Len() != 2 || outerContext.DictionaryStack.CurrentOrNil() != outerUser {
+		t.Fatal("outer dictionary scope did not close cleanly")
+	}
+	if context := innerContext; context.ExecutionStack != nil || context.executionGuard.isActive() {
+		t.Fatal("inner context retained execution resources")
+	}
+	if outerContext.ExecutionStack != nil || outerContext.executionGuard.isActive() {
+		t.Fatal("outer context retained execution resources")
+	}
+	if inner.ExecutionStack.Len() != 0 || outer.ExecutionStack.Len() != 0 {
+		t.Fatal("nested interpreter retained execution objects")
+	}
+}
