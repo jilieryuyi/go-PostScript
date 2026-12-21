@@ -3204,6 +3204,7 @@
 - 对照 Adobe PostScript Language Reference 第三版 flushfile 定义，发现输入文件的 flushfile 应持续读取并丢弃数据直到 EOF，而不是只丢弃当前缓冲区。
 - File.Flush 在清除 host reader 当前缓冲区后，使用 io.Copy(io.Discard, reader) 排空剩余输入；普通输入文件在 flushfile 后保持打开。
 - 遇到延迟非 EOF 错误时，Flush 返回该错误并保留 wrapper pushback；延迟 EOF 则保持可观察，同时丢弃 pushback。
+- 对于 io.Copy 首次读取即返回 data+EOF 的一次性 Reader，显式保留 io.EOF，确保 flushfile 后下一次 Read 仍返回 EOF 而非无进展。
 - 更新 Increment 1607 的现行语义说明及对应测试，保留既有 Discard 失败/短计数回归。
 - object 层测试集中在 object/object_test.go；VM 操作符生命周期测试集中在 vm/vm_test.go，不新增测试文件。
 - 补充验证 flushfile 不关闭普通输入文件，以及 EOF 后重复 read 返回 false 且不重复关闭。

@@ -325,7 +325,11 @@ func (f *File) Flush() error {
 			f.eof = true
 		}
 		// flushfile consumes all remaining input but, unlike EOF-triggered
-		// reads, does not close an ordinary input file.
+		// reads, does not close an ordinary input file. Retain EOF explicitly
+		// so one-shot readers cannot turn the next Read into a false no-progress.
+		if f.eof && f.pendingErr == nil {
+			f.pendingErr = io.EOF
+		}
 		f.hasPending = false
 		f.canUnread = false
 	}
