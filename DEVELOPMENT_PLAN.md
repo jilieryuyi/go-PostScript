@@ -2370,3 +2370,11 @@
 - [x] Both-negative `idiv` and `mod` cases plus signed int64 boundary cases are covered in existing `vm/vm_test.go`.
 - [x] CI #3900 passed on exact SHA `ef6fa7f5fbd1662bb830756727d596a81a06bf58`: formatting, full tests, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, and diagnostics.
 - Plan: `docs/plans/2026-12-21-integer-division-modulo-sign-boundaries-increment-1534.md`.
+
+
+### Increment 1535 — PLANNED / IMPLEMENTED
+- [x] Record PLRM `round` tie semantics and the adjacent-float boundary test plan.
+- [x] Add nine positive/negative half-way and `math.Nextafter` cases to existing `vm/vm_test.go`.
+- [x] Verify real operand results retain real type and stack depth.
+- [ ] Hosted CI acceptance on final main SHA.
+- Plan: `docs/plans/2026-12-21-postscript-round-halfway-neighbor-matrix-increment-1535.md`.

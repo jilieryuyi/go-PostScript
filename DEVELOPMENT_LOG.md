@@ -2443,3 +2443,10 @@
 - All regression cases remain in existing `vm/vm_test.go`; no new test file.
 - Hosted Go CI #3900 passed on exact source SHA `ef6fa7f5fbd1662bb830756727d596a81a06bf58`: gofmt, `go test ./...`, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, `go vet ./...`, and diagnostics upload.
 - Increment 1534 marked complete. Documentation closure is being validated on the following main commit.
+
+
+## 2026-12-21 — Increment 1535 implementation checkpoint
+- Added nine `round` regression cases immediately below, exactly at, and immediately above positive and negative half-way boundaries, including the -0.5 neighborhood.
+- The test verifies PLRM tie-to-greater-integer behavior, real result type preservation, and unchanged one-result stack shape.
+- Existing `math.Modf` implementation already matches the reference; no production change and no new test file.
+- Hosted CI pending; no execution result or coverage claim is made until verified.

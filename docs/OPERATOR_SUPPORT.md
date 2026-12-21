@@ -63,3 +63,12 @@ The arithmetic domain has an initial implementation slice in `vm/operator.go`: `
 ## Increment 90 implementation note (2026-12-18)
 
 The arithmetic domain now also has an initial VM implementation of `idiv` and `mod` in `vm/operator.go`, with regression cases in `vm/vm_test.go`. This is implementation-only status pending execution and PLRM conformance review; the domain inventory above must not be read as claiming the entire arithmetic family is implemented.
+
+
+## Increment 1535 — `round` semantic checkpoint
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| `round` | 1 | Arithmetic | tested | PLRM tie returns the greater integer; real operands retain real result type; adjacent float64 values around positive/negative ties and the negative half boundary are regression-tested in `vm/vm_test.go`. | Complete PLRM error taxonomy and remaining arithmetic-domain cross-operator audit before `conformant`. |
+
+Normative basis: Adobe *PostScript Language Reference*, Third Edition, `round` entry (PDF page 666): https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf#page=666. The `round` operator states that an exact tie returns the greater of the two nearest integers and that the result type matches the operand. This checkpoint does not mark the entire arithmetic domain conformant.

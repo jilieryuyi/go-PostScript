@@ -4281,6 +4281,50 @@ func TestUnaryNumericOperators(t *testing.T) {
 	}
 }
 
+func TestUnaryRealRoundHalfwayNeighborMatrix(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name  string
+		input float64
+		want  float64
+	}{
+		{"positive tie below", math.Nextafter(2.5, math.Inf(-1)), 2},
+		{"positive exact tie", 2.5, 3},
+		{"positive tie above", math.Nextafter(2.5, math.Inf(1)), 3},
+		{"negative tie below", math.Nextafter(-2.5, math.Inf(-1)), -3},
+		{"negative exact tie", -2.5, -2},
+		{"negative tie above", math.Nextafter(-2.5, math.Inf(1)), -2},
+		{"negative half below", math.Nextafter(-0.5, math.Inf(-1)), -1},
+		{"negative half exact", -0.5, 0},
+		{"negative half above", math.Nextafter(-0.5, math.Inf(1)), 0},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(2, 1, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: test.input}); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute("round", context); err != nil {
+				t.Fatalf("round(%0.17g): %v", test.input, err)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.RealKind {
+				t.Fatalf("round(%0.17g) = %#v, %v; want real", test.input, got, err)
+			}
+			value, ok := got.Value.(float64)
+			if !ok || value != test.want {
+				t.Fatalf("round(%0.17g) = %#v, want %v", test.input, got.Value, test.want)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("round changed stack depth to %d, want 1", context.OperandStack.Len())
+			}
+		})
+	}
+}
+
 func TestRandomOperatorsAreDeterministicAndContextLocal(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	first, err := NewExecutionContext(8, 2, 100)
