@@ -4191,3 +4191,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-readline-recoverable-cr-error-increment-1689.md`.
+
+
+## Increment 1690 — IMPLEMENTED / CI PENDING
+- [x] Added token → readline deferred-EOF coverage after a CR delimiter.
+- [x] Verified token success leaves the file open and deferred EOF unobserved.
+- [x] Verified subsequent readline returns empty / false and closes exactly once.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-token-readline-deferred-eof-increment-1690.md`.
