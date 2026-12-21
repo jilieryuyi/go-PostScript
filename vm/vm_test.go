@@ -31026,3 +31026,53 @@ func TestFileReadOperatorsCloseInputOnImmediateEOF(t *testing.T) {
 		})
 	}
 }
+
+
+func TestFileReadOperatorsCloseAfterConsumingFinalInput(t *testing.T) {
+	cases := []struct {
+		operator string
+		source   string
+		withDest bool
+	}{
+		{operator: "readstring", source: "x", withDest: true},
+		{operator: "readhexstring", source: "41", withDest: true},
+		{operator: "readline", source: "x", withDest: true},
+		{operator: "token", source: "x"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.operator, func(t *testing.T) {
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(strings.NewReader(tc.source), nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if tc.withDest {
+				if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString([]byte("zz"))}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("%s after final input: %v", tc.operator, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("%s final-input lifecycle: closed=%v close calls=%d; want true, 1", tc.operator, file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
