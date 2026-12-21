@@ -989,3 +989,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Existing test file/helper reused; no production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-readwrite-empty-flush-write-increment-1854.md`.
+
+
+## Increment 1876 — IMPLEMENTED / VALIDATION PENDING
+- [x] Reused `partialWriteSharedStream` and `object/object_test.go`; no additional test file.
+- [x] Added coverage for a shared ReadWrite file with deferred EOF and pushed-back final byte followed by a zero-progress write.
+- [x] Asserted `io.ErrShortWrite`, preserved deferred EOF and pushback, correct `BytesAvailable`, ordered pushback delivery, and stable EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, Lexer/Parser coverage gates, and hosted CI acceptance.
+- Test commit: `b3e227d68ecadfe187530b8d7a7f3287b5f21ffa`; plan commit: `49261264f961e524af7eedf9fdb998bd54f8d2ca`; plan index commit: `2bc6133dee1c24f44ce6e5aa7dbdba70e7cb34ff`. Implementation 100%; validation pending.
+- Plan: `docs/plans/2026-12-22-shared-zero-progress-write-preserves-deferred-eof-pushback-increment-1876.md`.
+
