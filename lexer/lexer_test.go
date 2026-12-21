@@ -14257,7 +14257,7 @@ func TestLexBOSExtendedHeaderCRLFCrossesIntoPayload(t *testing.T) {
 	// byte is LF. The declared size is intentionally too short for one object
 	// record, so decoding fails after the staged header read; the split CRLF
 	// must already be represented exactly once in the lexer position.
-	source := []byte{128, 0, 0, 0, 0, 0, 0, '\r', '\n', 0, 0, 0, 0}
+	source := []byte{128, 0, 1, 0, 0, 0, '\r', '\n', 0, 0, 0, 0, 0}
 	l := New(source)
 	_, err := l.Next()
 	if err == nil || !strings.Contains(err.Error(), "top-level object count exceeds sequence bounds") {
