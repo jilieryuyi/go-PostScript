@@ -4028,3 +4028,10 @@
 - Both assert that the pushed-back byte and any additional bytes are returned before the original deferred error.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-pushback-data-deferred-error-increment-1716.md.
+
+
+## 2026-12-21 — Increment 1717: larger pushback reads with deferred EOF
+- Extended the existing "data and EOF marks stream exhausted" subtest to use a two-byte buffer when reading the pushed-back final byte.
+- It asserts that only the pushed-back byte is returned and EOF remains observable on the next read.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-larger-pushback-deferred-eof-increment-1717.md.
