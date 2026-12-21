@@ -90,3 +90,12 @@ Normative basis: Adobe *PostScript Language Reference*, Third Edition, `atan` en
 | `exp` | 1 | Arithmetic | tested | Signed-zero base cases for positive odd/even integer exponents; negative-zero sign preserved for odd power. | Complete PLRM domain/range and error taxonomy audit before `conformant`. |
 
 Normative reference: Adobe *PostScript Language Reference*, Third Edition, `exp` operator entry: https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf#page=551. This is a targeted semantic checkpoint only.
+
+
+## Increment 1538 — `exp` real-integer exponent and underflow checkpoint
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| `exp` | 1 | Arithmetic | tested | Negative bases with even/odd integer-valued real exponents; positive finite underflow to zero. | Full PLRM numeric range, precision and error taxonomy audit before `conformant`. |
+
+This is targeted coverage, not a claim of complete `exp` conformance.

@@ -2796,3 +2796,10 @@
 - [x] No new test file or production change.
 - [ ] Hosted CI acceptance pending.
 - Plan: `docs/plans/2026-12-21-postscript-exp-signed-zero-power-increment-1537.md`.
+
+
+## Increment 1538 — IMPLEMENTED / CI PENDING
+- [x] Added negative-base even/odd integer-valued real exponent cases and positive-base underflow-to-zero case for `exp`.
+- [x] Tests remain in existing `vm/vm_test.go`.
+- [x] No production change; hosted CI pending.
+- Plan: `docs/plans/2026-12-21-postscript-exp-real-integer-and-underflow-increment-1538.md`.

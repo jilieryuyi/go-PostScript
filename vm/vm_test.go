@@ -4482,6 +4482,10 @@ func TestBinaryNumericMathOperators(t *testing.T) {
 		{"exp negative zero odd power", "exp", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, object.Object{Kind: object.IntegerKind, Value: int64(3)}, math.Copysign(0, -1)},
 		{"exp negative zero even power", "exp", object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}, object.Object{Kind: object.IntegerKind, Value: int64(2)}, 0},
 		{"exp positive zero negative power", "exp", object.Object{Kind: object.RealKind, Value: math.Copysign(0, 1)}, object.Object{Kind: object.IntegerKind, Value: int64(2)}, 0},
+		{"exp negative base even integer power", "exp", object.Object{Kind: object.IntegerKind, Value: int64(-3)}, object.Object{Kind: object.RealKind, Value: 2.0}, 9},
+		{"exp negative base odd integer-valued real power", "exp", object.Object{Kind: object.IntegerKind, Value: int64(-2)}, object.Object{Kind: object.RealKind, Value: 3.0}, -8},
+		{"exp positive base underflow to zero", "exp", object.Object{Kind: object.RealKind, Value: 0.5}, object.Object{Kind: object.IntegerKind, Value: int64(-2000)}, 0},
+
 
 	}
 	for _, test := range tests {

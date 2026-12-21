@@ -2394,3 +2394,11 @@
 - [x] Reuse `vm/vm_test.go`; no new test file or production change.
 - [ ] Hosted CI acceptance.
 - Plan: `docs/plans/2026-12-21-postscript-exp-signed-zero-power-increment-1537.md`.
+
+
+### Increment 1538 — IMPLEMENTED / CI PENDING
+- [x] Test negative bases with even and odd integer-valued real exponents.
+- [x] Test positive finite underflow to zero.
+- [x] Reuse `vm/vm_test.go`; no new test file or production change.
+- [ ] Hosted CI acceptance.
+- Plan: `docs/plans/2026-12-21-postscript-exp-real-integer-and-underflow-increment-1538.md`.
