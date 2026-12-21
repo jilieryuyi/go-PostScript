@@ -3096,3 +3096,10 @@
 - [x] search and anchoredsearch now reject nil execution contexts and missing operand stacks before dereference.
 - [x] Regression tests are grouped in existing vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance on final main SHA.
+
+
+## Increment 1577 — IMPLEMENTED / CI PENDING
+- [x] Fixed anchorsearch diagnostic spelling to match the registered PostScript operator.
+- [x] Direct-call tests now assert operator-specific errors.
+- [x] Existing boundary matrix already covers empty search strings and empty sources; no duplicate cases added.
+- [ ] Hosted CI acceptance pending.
