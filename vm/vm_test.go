@@ -31670,8 +31670,12 @@ func TestTokenFileOperatorTruncatedBOSIsAtomic(t *testing.T) {
 		name   string
 		source []byte
 	}{
+		{name: "truncated type and version", source: []byte{128}},
 		{name: "truncated normal header", source: []byte{128, 1}},
+		{name: "truncated header length", source: []byte{128, 1, 0}},
+		{name: "truncated object record prefix", source: []byte{128, 1, 0, 12, 1}},
 		{name: "truncated object record", source: []byte{128, 1, 0, 12, 1, 0, 0, 0}},
+		{name: "truncated object record payload", source: []byte{128, 1, 0, 12, 1, 0, 0, 0, 0, 0, 0}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
