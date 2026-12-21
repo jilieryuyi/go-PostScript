@@ -34299,6 +34299,36 @@ func (w *vmDataAndErrorWriter) Write(data []byte) (int, error) {
 	return len(data), w.err
 }
 
+
+type vmSharedFlushReadWriteEndpoint struct {
+	readCalls  int
+	writeCalls int
+	flushCalls int
+	closeCalls int
+	flushErr   error
+	closeErr   error
+}
+
+func (e *vmSharedFlushReadWriteEndpoint) Read([]byte) (int, error) {
+	e.readCalls++
+	return 0, io.EOF
+}
+
+func (e *vmSharedFlushReadWriteEndpoint) Write(data []byte) (int, error) {
+	e.writeCalls++
+	return len(data), nil
+}
+
+func (e *vmSharedFlushReadWriteEndpoint) Flush() error {
+	e.flushCalls++
+	return e.flushErr
+}
+
+func (e *vmSharedFlushReadWriteEndpoint) Close() error {
+	e.closeCalls++
+	return e.closeErr
+}
+
 type vmFlushWriter struct {
 	flushErr error
 	flushes  int
@@ -49254,5 +49284,46 @@ func TestClosedFileOperatorBehaviorMatrix(t *testing.T) {
 				t.Fatalf("lower stack value = %#v, %v; want %#v", gotSentinel, err, sentinel)
 			}
 		})
+	}
+}
+
+func TestCloseFileReadWriteSharedEndpointFlushesWithoutDrainingInput(t *testing.T) {
+	flushErr := errors.New("shared endpoint flush failed")
+	closeErr := errors.New("shared endpoint close failed")
+	endpoint := &vmSharedFlushReadWriteEndpoint{flushErr: flushErr, closeErr: closeErr}
+	file, err := object.NewFile(endpoint, endpoint, endpoint, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := file.Close(); !errors.Is(err, flushErr) || !errors.Is(err, closeErr) {
+		t.Fatalf("Close error = %v; want both %v and %v", err, flushErr, closeErr)
+	}
+	if !file.IsClosed() {
+		t.Fatal("Close must finalize shared ReadWrite file after flush/close errors")
+	}
+	if endpoint.flushCalls != 1 || endpoint.closeCalls != 1 {
+		t.Fatalf("flush/close calls = %d/%d; want 1/1", endpoint.flushCalls, endpoint.closeCalls)
+	}
+	if endpoint.readCalls != 0 {
+		t.Fatalf("Close read/drained shared input %d times; want no reads", endpoint.readCalls)
+	}
+	if endpoint.writeCalls != 0 {
+		t.Fatalf("Close wrote to shared endpoint %d times; want no writes", endpoint.writeCalls)
+	}
+
+	// The terminal close releases the shared endpoint exactly once. A retry
+	// must not flush or close it again.
+	if err := file.Close(); err != nil {
+		t.Fatalf("idempotent Close after combined errors: %v", err)
+	}
+	if endpoint.flushCalls != 1 || endpoint.closeCalls != 1 || endpoint.readCalls != 0 {
+		t.Fatalf("endpoint calls after retry: flush=%d close=%d read=%d; want 1/1/0", endpoint.flushCalls, endpoint.closeCalls, endpoint.readCalls)
+	}
+	if _, err := file.Read(make([]byte, 1)); err == nil {
+		t.Fatal("Read after terminal Close succeeded")
+	}
+	if _, err := file.Write([]byte("x")); err == nil {
+		t.Fatal("Write after terminal Close succeeded")
 	}
 }
