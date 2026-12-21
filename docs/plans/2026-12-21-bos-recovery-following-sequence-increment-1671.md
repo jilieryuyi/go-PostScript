@@ -16,9 +16,9 @@ Verify that recovery after a malformed BOS sequence continues through ordinary P
 - [x] Assert decoded value of the trailing BOS and final EOF position.
 - [x] Verify `All()` can resume after returning a lexical error.
 - [x] Keep tests in `lexer/lexer_test.go`; no new test file.
-- [ ] Run gofmt and targeted Lexer tests.
-- [ ] Run full tests, race, configured fuzz jobs, Vet, and Lexer/Parser 100% coverage gates.
+- [x] Normalize the new grouped test's Go formatting before CI validation.
+- [ ] Run targeted Lexer tests, full tests, race, configured fuzz jobs, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI; fix evidenced failures and continue.
 
 ## Progress
-Implementation committed directly to `main`. Hosted CI remains queued; local Go execution is unavailable in this GitHub-only editing session.
+Implementation committed directly to `main`. Formatting follow-up committed as `44982df`. Hosted CI for the latest main head is pending runner allocation; local Go execution is unavailable in this GitHub-only editing session.
