@@ -5758,3 +5758,9 @@
 - Fixed put to explicitly require writable access before index parsing and direct Children mutation.
 - Reused existing grouped procedure permission regressions in vm/vm_test.go; no test file added.
 - Local validation unavailable through repository interface; hosted CI pending.
+
+
+## 2026-12-22 — Increment 1976
+- Reordered procedure write permission checks in astore and copy to precede destination reads.
+- Added execute-only destination regressions to existing vm/vm_test.go; verified by source inspection only, not test execution.
+- Local Go validation unavailable; hosted CI pending.

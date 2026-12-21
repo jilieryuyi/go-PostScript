@@ -2341,6 +2341,11 @@ func operatorAstore(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
+	if arrayValue.Kind == object.ProcedureKind {
+		if err := requireProcedureWritable(arrayValue, "astore"); err != nil {
+			return err
+		}
+	}
 	array, values, err := runtimeArray(arrayValue)
 	if err != nil {
 		return err
@@ -2457,6 +2462,11 @@ func operatorCopy(c *ExecutionContext) error {
 		_, _ = c.OperandStack.Pop()
 		return c.OperandStack.Push(top)
 	}
+	if top.Kind == object.ProcedureKind {
+		if err := requireProcedureWritable(top, "copy"); err != nil {
+			return err
+		}
+	}
 	destination, destinationContents, err := runtimeArray(top)
 	if err != nil {
 		return fmt.Errorf("vm: copy destination must be an array, dictionary, or integer count: %w", err)
@@ -2476,11 +2486,6 @@ func operatorCopy(c *ExecutionContext) error {
 			return err
 		}
 	} else {
-		if top.Kind == object.ProcedureKind {
-			if err := requireProcedureWritable(top, "copy"); err != nil {
-				return err
-			}
-		}
 		copy(top.Children, source)
 		c.OperandStack.values[c.OperandStack.Len()-1] = top
 	}

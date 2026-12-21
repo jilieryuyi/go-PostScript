@@ -1899,3 +1899,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
 - [ ] Hosted CI acceptance pending; earlier runs #5410–#5417 were queued at last observation.
 - Plan: docs/plans/2026-12-22-procedure-get-put-access-enforcement-increment-1975.md.
+
+
+## Increment 1976 — IMPLEMENTED / VALIDATION PENDING
+- [x] astore and copy now check procedure destination writability before reading its contents.
+- [x] Grouped execute-only destination tests verify access errors and failure atomicity.
+- [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-procedure-bulk-write-access-order-increment-1976.md.
