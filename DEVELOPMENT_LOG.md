@@ -5474,3 +5474,12 @@
 - 测试提交：`87216cd61ff02def1035992e07cce9b414a64cb8`。该提交的 workflow 查询暂未返回运行记录。
 - 测试仍集中在 `vm/vm_test.go`，未新增测试文件，也未改生产代码。本轮未执行本地 Go 测试，不宣称 gofmt、Race、Fuzz 或 Vet 已通过。
 - 计划归档：docs/plans/2026-12-22-cvi-cvr-conversion-boundaries-increment-1948.md。
+
+
+## 2026-12-22 — Increment 1949: array/string get/put cross-audit
+- 复核数组/字符串索引、区间视图、嵌套别名、重叠写入及访问权限矩阵。
+- 在现有 `vm/vm_test.go` 增加集中回归测试，覆盖 get/put 损坏 payload、字符串字节值 -1/256、错误类型及越界索引。
+- 验证非法输入失败时完整操作数栈不变，字符串底层数据不变；成功边界验证字节 0 和 255 可写入且操作数正确消费。
+- 测试提交：`be8cb3fdf5bcedaa4ff6fd964a4288b42ffb9b51`。
+- 本轮未执行本地 Go 测试，不宣称 gofmt、Race、Fuzz 或 Vet 已通过。
+- 计划归档：docs/plans/2026-12-22-array-string-get-put-cross-audit-increment-1949.md。
