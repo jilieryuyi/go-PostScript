@@ -5571,3 +5571,13 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: docs/plans/2026-12-22-nested-operand-stack-replacement-increment-1892.md.
+
+
+## Increment 1893 — Nested dictionary-stack replacement rollback isolation
+- [x] Added a regression in existing vm/vm_test.go where a nested operator replaces its DictionaryStack and permanent dictionary metadata.
+- [x] Verifies Execute rejects the replacement and restores the nested context's original dictionary stack and permanent dictionary pointers without affecting the outer context.
+- [x] Checks permanent dictionary depths, guard release, execution-stack cleanup, context stack attachment restoration, and outer operand result.
+- [x] Reused existing VM test file; no production change and no new test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: docs/plans/2026-12-22-nested-dictionary-stack-replacement-increment-1893.md.
