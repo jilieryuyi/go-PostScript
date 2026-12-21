@@ -16,7 +16,7 @@ Exercise the case where a buffered reader's Discard consumes a positive prefix a
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures.
 
 ## Validation status
-- Go CI #5258 (`50863016007`) covers regression commit `38e16649`; its `test` job is queued with no executed steps. Earlier #5257 (`50862534434`), #5256, #5253, #5252, and #5250 are also queued with no executed steps.
+- Go CI #5258 (`50863016007`) covers initial regression commit `38e16649`; #5259 (`50863046776`) covers the follow-up assertion correction commit `4093a0d0`. Both `test` jobs are queued with no executed steps. Earlier #5257 (`50862534434`), #5256, #5253, #5252, and #5250 are also queued with no executed steps.
 - A fresh `git ls-remote` attempt failed because this environment cannot resolve github.com. Consequently gofmt and Go tests remain unrun; no pass is claimed.
 
 Status: regression coverage committed; validation pending.
