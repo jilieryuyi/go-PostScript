@@ -30226,6 +30226,32 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 			t.Fatal("writestring consumed operands after a short write")
 		}
 	})
+	t.Run("writehexstring short write preserves operands", func(t *testing.T) {
+		output := &vmShortWriter{}
+		file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		value := object.Object{Kind: object.StringKind, Value: object.StringFromText("AB")}
+		context.OperandStack.values = nil
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), context.OperandStack.values...)
+		err = execute("writehexstring", file, value)
+		if !errors.Is(err, io.ErrShortWrite) {
+			t.Fatalf("writehexstring short write error = %v; want io.ErrShortWrite", err)
+		}
+		if !bytes.Equal(output.written, []byte{'4'}) {
+			t.Fatalf("partial hexadecimal output = %q; want 4", output.written)
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, before) {
+			t.Fatal("writehexstring consumed operands after a short write")
+		}
+	})
 	t.Run("inaccessible string rejected without writing", func(t *testing.T) {
 		output := &bytes.Buffer{}
 		file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)

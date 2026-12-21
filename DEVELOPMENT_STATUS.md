@@ -3570,3 +3570,10 @@
 - [x] Test grouped in vm/vm_test.go; no new test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-write-short-write-atomicity-increment-1621.md.
+
+## Increment 1622 — IMPLEMENTED / CI PENDING
+- [x] Added writehexstring short-write regression using the existing prefix-only writer.
+- [x] Verified io.ErrShortWrite and preservation of file/string operands.
+- [x] Kept the case in vm/vm_test.go with related write operators.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-writehexstring-short-write-atomicity-increment-1622.md.
