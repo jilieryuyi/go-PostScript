@@ -2070,6 +2070,69 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 		}
 	})
 
+
+	t.Run("string copy malformed payloads fail atomically", func(t *testing.T) {
+		tests := []struct {
+			name        string
+			source      object.Object
+			destination object.Object
+		}{
+			{
+				name:        "nil source payload",
+				source:      object.Object{Kind: object.StringKind, Value: (*object.String)(nil)},
+				destination: object.Object{Kind: object.StringKind, Value: object.StringFromText("keep")},
+			},
+			{
+				name:        "wrong source payload type",
+				source:      object.Object{Kind: object.StringKind, Value: "not a string object"},
+				destination: object.Object{Kind: object.StringKind, Value: object.StringFromText("keep")},
+			},
+			{
+				name:        "nil destination payload",
+				source:      object.Object{Kind: object.StringKind, Value: object.StringFromText("src")},
+				destination: object.Object{Kind: object.StringKind, Value: (*object.String)(nil)},
+			},
+			{
+				name:        "wrong destination payload type",
+				source:      object.Object{Kind: object.StringKind, Value: object.StringFromText("src")},
+				destination: object.Object{Kind: object.StringKind, Value: "not a string object"},
+			},
+		}
+		for _, tc := range tests {
+			t.Run(tc.name, func(t *testing.T) {
+				ctx, err := NewExecutionContext(4, 2, 20)
+				if err != nil {
+					t.Fatal(err)
+				}
+				_ = ctx.OperandStack.Push(tc.source)
+				_ = ctx.OperandStack.Push(tc.destination)
+				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				var destinationBefore []byte
+				if dst, ok := tc.destination.Value.(*object.String); ok && dst != nil {
+					destinationBefore, err = dst.Bytes()
+					if err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := registry.Execute("copy", ctx); err == nil {
+					t.Fatal("malformed string payload unexpectedly succeeded")
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+					t.Fatal("malformed string payload changed operand stack")
+				}
+				if dst, ok := tc.destination.Value.(*object.String); ok && dst != nil {
+					after, err := dst.Bytes()
+					if err != nil {
+						t.Fatal(err)
+					}
+					if !bytes.Equal(after, destinationBefore) {
+						t.Fatalf("malformed string copy changed destination: %q -> %q", destinationBefore, after)
+					}
+				}
+			})
+		}
+	})
+
 }
 
 func TestIndexAndRollOperateOnOperandStack(t *testing.T) {
