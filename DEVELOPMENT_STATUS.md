@@ -4407,3 +4407,10 @@
 - [x] Transient Flush failure recovery/retry regression added.
 - [ ] Formatting and execution gates; hosted CI validation.
 - Plan: docs/plans/2026-12-21-object-file-writer-recovery-increment-1725.md.
+
+
+## Increment 1726 — IMPLEMENTED / CI PENDING
+- [x] Reader delayed-error, pushback, EOF, and no-progress behavior audited.
+- [x] Transient input Flush error recovery/retry regression added.
+- [ ] Formatting, execution gates, and hosted CI validation.
+- Plan: docs/plans/2026-12-21-object-file-input-flush-recovery-increment-1726.md.
