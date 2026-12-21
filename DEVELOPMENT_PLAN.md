@@ -4665,3 +4665,15 @@
 - [ ] Monitor hosted CI and repair any evidenced failures. Source commit: 92d4a1ec8f8b4343a2afa78fad59ad798647914e; CI run to be checked.
 - Status: regression coverage committed; validation pending.
 - Plan: docs/plans/2026-12-21-object-file-single-shared-endpoint-close-increment-1779.md.
+
+
+## Increment 1780 — Combined Flush and Close failures on one shared endpoint
+- [x] Add a ReadWrite regression with the same shared endpoint implementing reader, writer, Flush, and closer, configured to fail both Flush and Close.
+- [x] Verify errors.Is matches both underlying causes, preserving the joined error chain.
+- [x] Verify both lifecycle operations are attempted exactly once despite Flush failure.
+- [x] Verify failed Close remains terminal, releases all endpoint references/shared identity state, and repeated Close does not retry operations.
+- [x] Keep coverage in object/object_test.go and reuse sharedFlushAppendStream.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair any evidenced failures. Source commit: 0b2f9e3a70465ea9d0b20ff646d1c43d4ee848cb; CI run to be checked.
+- Status: regression coverage committed; validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-endpoint-joined-close-errors-increment-1780.md.
