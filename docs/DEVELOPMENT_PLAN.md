@@ -7689,10 +7689,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Add a regression case with CR as the final byte of the four-byte extended-size read and LF as the first payload byte.
 - [x] Assert the staged read leaves the cursor at the payload boundary with one pending CRLF and the correct line/column.
 - [x] Exercise the malformed short-payload path where header accounting completes before BOS object validation fails.
+- [x] Correct the fixture so the CR is exactly the final extended-header byte and the LF is the first payload byte (`1be3d47`).
+- [x] Compare `Next()` and `All()` diagnostics, final cursor positions, and pending-CR state (`b799364`).
 - [x] Reuse `lexer/lexer_test.go`; no new test file.
 - [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
 - [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
-- Status: test fixture correction `bb7348e` (original test `f577355`); hosted validation pending.
+- Status: test commits `f577355`, `bb7348e`, `5e01ab0`, `1be3d47`, `b799364`; hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-extended-header-crlf-payload-increment-1688.md`.
 
 
@@ -7705,3 +7707,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
 - Status: test commit `bfe1079`; hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-extended-size-crlf-increment-1689.md`.
+
+
+## Increment 1690 — Extended-header CRLF failure cursor parity
+- [x] Extend the staged extended-header CRLF/payload-boundary regression to run through both `Next()` and `All()`.
+- [x] Require identical malformed-BOS diagnostics and matching offset, line, column, and pending-CR state.
+- [x] Reuse `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures; queued runs do not block development.
+- Status: test commit `b799364`; hosted validation pending.
+- Plan: `docs/plans/2026-12-21-bos-extended-header-crlf-parity-increment-1690.md`.
