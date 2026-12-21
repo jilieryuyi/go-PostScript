@@ -19087,3 +19087,42 @@ func TestFileBytesAvailableUnknownCountStillIncludesPushback(t *testing.T) {
 		t.Fatalf("BytesAvailable with unknown underlying count and pushback = %d, %v; want 1", available, err)
 	}
 }
+
+func TestFileReadZeroLengthPreservesPushbackAndDeferredError(t *testing.T) {
+	readErr := errors.New("deferred zero-length read boundary")
+	reader := &deferredErrorLenReader{data: []byte("abc"), err: readErr}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	if n, err := file.Read(nil); n != 0 || err != nil {
+		t.Fatalf("zero-length Read with pushback/deferred error = %d, %v; want 0, nil", n, err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || file.pendingErr != readErr {
+		t.Fatalf("zero-length Read changed pending state: hasPending=%v byte=%q pendingErr=%v",
+			file.hasPending, file.pendingByte, file.pendingErr)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after zero-length Read = %d, %v; want 1", available, err)
+	}
+
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred error = %d, %v; want deferred boundary error", n, err)
+	}
+	var rest [2]byte
+	if n, err := file.Read(rest[:]); n != 2 || err != nil || string(rest[:]) != "bc" {
+		t.Fatalf("Read after deferred error = %d, %q, %v; want 2, bc, nil", n, rest, err)
+	}
+}
