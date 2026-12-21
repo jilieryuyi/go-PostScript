@@ -3279,3 +3279,9 @@
 - 验证返回空子串和 false，目标字符串原有内容保持不变。
 - 测试合并至 vm/vm_test.go 现有 readstring 测试组，不新增文件。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1624: readhexstring immediate EOF
+- 增加 readhexstring 在读取任何十六进制数字前遇到 EOF 的回归测试。
+- 验证返回空子串、false 完成标志，目标字符串保持原样。
+- 测试合并至 vm/vm_test.go 现有 readhexstring 测试组，无新增测试文件。
+- Hosted CI 仍待验证。
