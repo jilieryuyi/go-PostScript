@@ -2529,3 +2529,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI pending.
 - Plan archive: docs/plans/2026-12-22-flushfile-pushback-repeated-eof-increment-2066.md.
+
+## Increment 2067 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added closefile host-closer-error regression in vm/vm_test.go.
+- [x] Verified failure preserves the complete operand stack, including an unrelated lower sentinel.
+- [x] Verified File.Close remains terminal after the host close error and the underlying closer runs exactly once.
+- [x] Verified retrying closefile succeeds idempotently and consumes only the file operand.
+- [x] No production change or new test file; existing VM file-operator test file reused.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not yet executed.
+- [ ] Hosted CI result pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Test commit: 416b5bd5f843860283dc2f094ca7106196b8fdf7; plan archive: docs/plans/2026-12-22-closefile-terminal-error-retry-increment-2067.md.
