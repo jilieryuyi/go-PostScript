@@ -18,12 +18,12 @@ const (
 // File is a capability-limited wrapper around host-provided I/O endpoints.
 // It does not open paths or grant filesystem access by itself.
 type File struct {
-	mu     sync.Mutex
-	reader io.Reader
-	writer io.Writer
-	closer io.Closer
-	access FileAccess
-	closed bool
+	mu           sync.Mutex
+	reader       io.Reader
+	writer       io.Writer
+	closer       io.Closer
+	access       FileAccess
+	closed       bool
 	pendingByte  byte
 	hasPending   bool
 	lastReadByte byte
