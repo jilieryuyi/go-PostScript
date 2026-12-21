@@ -2455,3 +2455,12 @@
 - [x] Asserted real result type, exact result including signed zero, and one-item operand stack in existing `vm/vm_test.go`; no new test file.
 - [x] Normalized top-level test separation after CI #3916 reported a Go formatting failure.
 - [ ] Re-run/verify hosted CI on final main SHA; investigate the previous race-detector failure.
+
+
+### Increment 1546 — IMPLEMENTED / CI PENDING
+- [x] Recorded plan before changes: `docs/plans/2026-12-21-postscript-exp-ci-regressions-increment-1546.md`.
+- [x] Corrected the `exp` underflow fixture from `0.5 -2000 exp` (overflow) to `2 -2000 exp` (underflow to zero).
+- [x] Made NaN operand-preservation assertions NaN-aware.
+- [x] Added explicit rejection of NaN and infinite operands in binary numeric math operators.
+- [x] Removed extra blank lines identified by Go CI #3916 gofmt diff.
+- [ ] Hosted CI acceptance on final main SHA; investigate and confirm the regression fixes.
