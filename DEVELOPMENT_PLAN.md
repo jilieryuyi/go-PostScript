@@ -2440,3 +2440,10 @@
 - [x] Added 26 directed-rounding boundary cases for `ceiling`, `floor`, `round`, and `truncate`.
 - [x] Checked exact results, real type, signed zero, and stack depth in `vm/vm_test.go`.
 - [ ] Hosted CI acceptance. Plan: `docs/plans/2026-12-21-postscript-directed-rounding-boundaries-increment-1543.md`.
+
+
+### Increment 1544 — IMPLEMENTED / CI PENDING
+- [x] Plan recorded before implementation: `docs/plans/2026-12-21-postscript-integer-rounding-identity-increment-1544.md`.
+- [x] Added 28 table-driven cases across `ceiling`, `floor`, `round`, and `truncate`, covering seven integer values from `math.MinInt64` through `math.MaxInt64`.
+- [x] Asserted exact `int64` type/value preservation and one-item stack depth in existing `vm/vm_test.go`; no new test file.
+- [ ] Hosted CI acceptance on final source SHA `fa21aed4be20c3ff4f81e8de241b68da90e24392`; diagnose and repair any failures.
