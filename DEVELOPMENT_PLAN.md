@@ -2746,3 +2746,11 @@
 - [x] Strengthen direct-call incomplete-context tests to assert the exact registered operator name appears in errors.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
 - Plan: docs/plans/2026-12-21-postscript-search-edge-semantics-increment-1577.md.
+
+
+## Increment 1578 — bind dictionary-context safety
+- [x] Add context/dictionary-stack validation at the recursive bind helper boundary.
+- [x] Reject incomplete bind execution contexts before reading or mutating the procedure operand.
+- [x] Add grouped helper and operator regressions to existing vm/vm_test.go; verify failed bind preserves procedure contents.
+- [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
+- Plan: docs/plans/2026-12-21-postscript-bind-dictionary-context-guards-increment-1578.md.
