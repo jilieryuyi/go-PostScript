@@ -1626,3 +1626,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI pending; local validation not run.
 - Code commit: 23bb8e1da6575a8f3faf28f1b077399a87fda8cc.
 - Archive: docs/plans/2026-12-22-parsed-source-forall-alias-access-increment-1955.md.
+
+
+## Increment 1956 — IMPLEMENTED / CI PENDING
+- [x] Confirm explicit `exec` routes literal arrays through execute-access snapshotting rather than ordinary executable-flag dispatch.
+- [x] Add execute-only literal-array integration coverage (values 21, 22).
+- [x] Add NoAccess rejection coverage with operand preservation and execution-state cleanup.
+- [x] Consolidate both cases in vm/vm_test.go; no extra test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and Lexer/Parser coverage gates.
+- [ ] Hosted CI execution and failure remediation.
+- Plan: `docs/plans/2026-12-22-exec-literal-array-access-increment-1956.md`.

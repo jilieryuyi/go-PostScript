@@ -5999,3 +5999,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify subsequent writes are rejected and execution stack is clean.
 - [ ] Hosted CI acceptance pending; local Go tests/gofmt/Race/Fuzz/Vet not run.
 - Archive: docs/plans/2026-12-22-parsed-source-forall-alias-access-increment-1955.md.
+
+
+## Increment 1956 — Explicit exec on literal arrays
+- [x] Add an integration case for explicit `exec` of a literal ExecuteOnly array.
+- [x] Add NoAccess rejection, operand preservation, and execution-stack cleanup coverage.
+- [x] Keep related cases in existing vm/vm_test.go.
+- [ ] Formatting, tests, Race, Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan archive: `docs/plans/2026-12-22-exec-literal-array-access-increment-1956.md`.
