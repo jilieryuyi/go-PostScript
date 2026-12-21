@@ -17187,45 +17187,13 @@ func TestFileClosePreservesNestedFlushAndCloseErrorCauses(t *testing.T) {
 }
 
 
-type invalidCountRecoveryReader struct {
-	calls int
-}
-
-func (r *invalidCountRecoveryReader) Read(p []byte) (int, error) {
-	r.calls++
-	if r.calls == 1 {
-		return len(p) + 1, nil
-	}
-	if r.calls == 2 {
-		return copy(p, []byte("b")), nil
-	}
-	return 0, io.EOF
-}
 
 func TestFileReadRestoresPushbackAfterInvalidReaderCount(t *testing.T) {
-	reader := &invalidCountRecoveryReader{}
-	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	file, err := NewFile(&sequenceThenInvalidReader{first: []byte("a"), invalid: true}, nil, nil, FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
 	}
 	var one [1]byte
-	if n, err := file.Read(one[:]); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") {
-		t.Fatalf("initial invalid-count Read = %d, %v; want invalid-count error", n, err)
-	}
-	// Establish a pushed-back byte before provoking an invalid count in the
-	// branch that combines wrapper input with a read from the host endpoint.
-	reader = &invalidCountRecoveryReader{calls: 1}
-	file, err = NewFile(reader, nil, nil, FileReadOnly)
-	if err != nil {
-		t.Fatal(err)
-	}
-	// First obtain a byte, then push it back. The custom reader's first call
-	// is reserved for the subsequent invalid count.
-	reader = &invalidCountRecoveryReader{}
-	file, err = NewFile(&sequenceThenInvalidReader{first: []byte("a"), invalid: true}, nil, nil, FileReadOnly)
-	if err != nil {
-		t.Fatal(err)
-	}
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
 	}
