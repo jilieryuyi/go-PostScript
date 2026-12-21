@@ -5253,3 +5253,9 @@
 - Verified errors.Is(ErrExecutionLimit), exact monotonic step count, preserved callback result, cleared pending execution backing slots, restored context stack attachment, and released execution guard.
 - Extended the test budget and reused the same interpreter; verified resumed work advances the existing step count exactly and leaves VM execution state clean.
 - Reused vm/vm_test.go; no production code change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
+
+## 2026-12-22 — Increment 1904: nested managed-array expansion rollback
+- Added a nested managed executable-array scenario where complete child expansion exceeds the remaining execution-stack capacity after an outer managed array is explicitly executed.
+- Verified the failed nested expansion is atomic and restores the original executable array payload to the operand stack.
+- Verified caller-owned ExecutionStack attachment and contents remain intact, interpreter-owned backing slots are cleared, the execution guard releases, and the same interpreter can be reused.
+- Reused vm/vm_test.go; no production change or additional test file. Local formatting/tests and hosted CI acceptance remain pending.
