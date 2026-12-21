@@ -3670,3 +3670,12 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures.
 - Plan: docs/plans/2026-12-21-bos-adjacent-sequence-recovery-increment-1670.md.
+
+## Increment 1671 — BOS recovery into a following sequence
+- [x] Cover valid BOS → malformed BOS → recoverable ASCII tokens → valid BOS → EOF.
+- [x] Exercise four BOS variants and normal/extended headers.
+- [x] Verify Next()/All() recovery and trailing BOS object decoding.
+- [x] Reuse lexer/lexer_test.go; no new test file.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures.
+- Plan: docs/plans/2026-12-21-bos-recovery-following-sequence-increment-1671.md.
