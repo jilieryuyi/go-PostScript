@@ -4599,3 +4599,13 @@
 - No new test helper or test file was added.
 - Source commit: 92d4a1ec8f8b4343a2afa78fad59ad798647914e.
 - CI run for this source commit pending lookup. No test success is claimed.
+
+
+## 2026-12-21 — Increment 1780: Joined lifecycle errors on one shared endpoint
+- Added TestReadWriteFileCloseJoinsFlushAndCloseErrorsOnSharedEndpoint to object/object_test.go.
+- Configured a single sharedFlushAppendStream instance to fail both its Flush and Close methods while serving as reader, writer, and closer.
+- Verified Close preserves both causes through errors.Is, still attempts endpoint Close after Flush failure, and invokes each lifecycle method exactly once.
+- Verified the File remains terminally closed, releases all endpoint references and shared identity state, and repeated Close does not retry either operation.
+- No new helper or test file was created.
+- Source commit: 0b2f9e3a70465ea9d0b20ff646d1c43d4ee848cb.
+- CI run for this source commit pending lookup. No test success is claimed.
