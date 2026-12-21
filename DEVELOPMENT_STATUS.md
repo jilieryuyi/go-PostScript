@@ -1487,3 +1487,16 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, and hosted CI completion.
 - [ ] Validation pending; this documentation-only increment does not trigger Go CI.
 - Audit: docs/plans/2026-12-22-object-vm-execution-state-audit-increment-1941.md.
+
+
+## Increment 1942 — AUDIT COMPLETE / VALIDATION PENDING
+- [x] Canonical key normalization and equivalence across name/string/encoded-name/numeric key forms reviewed.
+- [x] Integer/real exact equality, int64 boundaries, NaN, signed zero, and malformed payload handling reviewed.
+- [x] DictionaryStack Lookup/Find shadow order and error propagation reviewed.
+- [x] def/begin/end/currentdict/load/store/where and get/put/known/undef stack behavior and access semantics reviewed.
+- [x] Dictionary CopyFrom and VM copy capacity/access/alias atomicity reviewed against existing tests.
+- [x] Existing tests are consolidated in object/dictionary_test.go, object/object_test.go, and vm/vm_test.go; no speculative edits or additional test files.
+- [x] CI queue checked; latest visible runs #5338–#5347 still queued on earlier source commits.
+- [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, and hosted CI completion.
+- [ ] Validation pending; docs-only increment does not trigger Go CI.
+- Audit: docs/plans/2026-12-22-dictionary-vm-scope-key-audit-increment-1942.md.

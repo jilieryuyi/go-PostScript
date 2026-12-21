@@ -5848,3 +5848,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Archive: docs/plans/2026-12-22-object-vm-execution-state-audit-increment-1941.md.
+
+
+## Increment 1942 — Dictionary/VM name resolution, scope, and key semantics audit
+- [x] Traced canonical dictionary-key identity across String, Name/LiteralName/ImmediateName, EncodedName, Integer, and Real forms.
+- [x] Reviewed exact mixed integer/real equality boundaries, NaN rejection, signed-zero normalization, malformed key validation, and alias lifecycle.
+- [x] Audited DictionaryStack Lookup/Find nearest-scope behavior and propagation of unreadable/corrupt dictionary errors.
+- [x] Audited def/begin/end/currentdict/load/store/where/get/put/known/undef and dictionary copy for operand preservation, access checks, scope selection, and capacity atomicity.
+- [x] Confirmed begin accepts readable dictionaries, end/cleardictstack protect permanent dictionaries, store updates nearest existing definition, and def writes only to current dictionary.
+- [x] Reviewed existing consolidated object/dictionary_test.go, object/object_test.go, and vm/vm_test.go matrices; no evidence-backed defect or material regression gap found.
+- [x] CI latest visible runs #5338–#5347 remain queued on earlier source SHAs; documentation-only change does not trigger path-filtered Go CI.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Archive: docs/plans/2026-12-22-dictionary-vm-scope-key-audit-increment-1942.md.

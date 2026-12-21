@@ -5393,3 +5393,14 @@
 - 既有 vm/vm_test.go 已集中覆盖上述主要契约与错误边界，未发现有证据支持的缺陷或实质测试缺口；不增加测试文件、不做猜测性代码修改。
 - CI 最新可见 #5338–#5347 仍 queued，且对应早期源码 SHA；本轮文档提交不触发 Go CI。未执行本地 Go 测试，不宣称验证通过。
 - 计划归档：docs/plans/2026-12-22-object-vm-execution-state-audit-increment-1941.md。
+
+
+## 2026-12-22 — Increment 1942: Dictionary/VM name resolution, scope, and key semantics audit
+- 审计 Dictionary key canonicalization：String 与 Name/LiteralName/ImmediateName/EncodedName 的统一身份，以及整数/实数精确等价。
+- 检查 int64 边界、NaN 拒绝、正负零归一、非法 key payload 和删除/覆盖/重新插入/复制生命周期。
+- 检查 DictionaryStack Lookup/Find 从栈顶向下的遮蔽规则，以及不可读/损坏字典错误的传播。
+- 检查 def、begin、end、currentdict、load、store、where、get、put、known、undef 的操作数消费、权限和容量原子性。
+- 确认 begin 只接受可读字典，end/cleardictstack 保护永久字典，store 更新最近已有定义或在当前字典创建，def 只写当前字典。
+- 现有 object/dictionary_test.go、object/object_test.go、vm/vm_test.go 已集中覆盖关键矩阵；未发现有证据支持的缺陷或实质回归缺口，不做猜测性修改。
+- CI 最新可见 #5338–#5347 仍 queued 且对应旧源码 SHA；文档提交不触发路径过滤后的 Go CI。本轮未执行本地 Go 测试，不宣称验证通过。
+- 计划归档：docs/plans/2026-12-22-dictionary-vm-scope-key-audit-increment-1942.md。
