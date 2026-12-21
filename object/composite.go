@@ -12,13 +12,16 @@ const (
 	NoAccess
 )
 
-// accessState is shared by aliases and views of one composite object.
+// accessState is shared by aliases and views of one composite object. It is intentionally
+// unsynchronized: callers must externally synchronize concurrent access to the
+// object and every alias that shares this state.
 type accessState struct {
 	access Access
 }
 
 // Array is a mutable, reference-backed sequence of PostScript objects.
-// Slices share both element storage and restrictive access state.
+// Slices share both element storage and restrictive access state. Array values
+// and their aliases are not safe for concurrent access without external synchronization.
 type Array struct {
 	values []Object
 	state  *accessState
