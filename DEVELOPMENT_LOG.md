@@ -2436,3 +2436,10 @@
 - Confirmed the current integer division implementation uses truncation toward zero and Go's signed remainder, matching the required dividend-sign remainder behavior for these cases; no production change was indicated.
 - Tests remain consolidated in `vm/vm_test.go`; no new test file was added.
 - Hosted CI pending; do not claim test execution or coverage until the final main SHA is validated.
+
+
+## 2026-12-21 — Increment 1534 completed
+- Expanded the existing `idiv` / `mod` table with both-negative operands, `MinInt64 / 1`, and `MaxInt64 / -1` cases; no production change was required.
+- All regression cases remain in existing `vm/vm_test.go`; no new test file.
+- Hosted Go CI #3900 passed on exact source SHA `ef6fa7f5fbd1662bb830756727d596a81a06bf58`: gofmt, `go test ./...`, Lexer/Parser 100% statement coverage, Race, all three Fuzz targets, `go vet ./...`, and diagnostics upload.
+- Increment 1534 marked complete. Documentation closure is being validated on the following main commit.
