@@ -8470,3 +8470,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - CI #3594 (`50607630955`) ended cancelled. Replacement CI #3595 (`50608181455`, job `156158234883`) is queued with no runner steps/logs.
 - No claim of test or CI success. Source development is held until the queued run can be reconciled, to avoid cancelling it with another push.
 - Plan: `docs/plans/2026-12-20-ci-validation-reconciliation-increment-1416.md`.
+
+
+## 2026-12-22 Increment 1813 — EOF close failure recovery
+
+- 检查 `vm/operator.go` 的 `readStreamByte` 与 `object/file.go` 的 `File.Close`：EOF 自动关闭时会传播 host Close 错误；关闭错误后 File 已进入终态并释放端点。
+- 新增集中式 VM 回归覆盖：`readstring`、`readhexstring` 遇到 EOF close 错误时保留操作数和目标字符串；确认输入已耗尽、File 已关闭、host Close 只调用一次；重试在终态文件上返回空子串和 false。
+- 未发现需要修改生产代码的证据，因此本增量仅添加测试与计划记录。
+- CI：Go CI #5187（`3b3fe37`）和 #5188（`1e7e412`）已创建但均 queued；当前不能宣称本地或 CI 测试通过。后续持续监控，失败不作为停止开发的理由。
+- 计划：`docs/plans/2026-12-22-read-operator-eof-close-failure-recovery-increment-1813.md`。
