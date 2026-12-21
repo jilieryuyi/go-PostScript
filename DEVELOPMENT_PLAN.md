@@ -5357,4 +5357,5 @@
 - [x] Retry Flush while the deferred non-EOF read error and wrapper pushback are still pending.
 - [x] Assert the same error remains observable, the writer flush count advances, published bytes are not duplicated, and pushback/error state remains intact.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5265 (`50864997258`) covers Increment 1869 test commit `729c71ae`; its `test` job is queued with no executed steps. CI #5262–#5264 are also still queued; local gofmt/tests remain unrun and no pass is claimed.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-flush-idempotent-error-increment-1869.md`. Regression assertions committed; validation pending.
