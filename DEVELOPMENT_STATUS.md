@@ -3662,3 +3662,11 @@
 ## Increment 1630 — IN PROGRESS / CI PENDING
 - [x] Verified closefile preserves simultaneous flush and host-close errors, finalizes resource once, and keeps operand on failure.
 - [ ] Hosted CI acceptance.
+
+
+## Increment 1631 — IMPLEMENTED / CI PENDING
+- [x] Added one grouped VM regression covering immediate EOF auto-close for read, readstring, readhexstring, readline, and file-form token.
+- [x] Asserted file closed state and exactly one underlying Close call for every operator.
+- [x] Reused vm/vm_test.go; no additional test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-eof-auto-close-contract-increment-1631.md.
