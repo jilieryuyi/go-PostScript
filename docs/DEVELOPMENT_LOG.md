@@ -8562,3 +8562,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 新增一次性失败的 `retryableFlushWriter`，搭配脚本 Reader 验证 ReadWrite `File.Flush` 的输出优先顺序。
 - 首次输出 Flush 返回瞬时错误时，不应触碰输入 Reader；第二次输出 Flush 成功后才读取输入直到 EOF，文件保持打开，后续 Read 稳定返回 EOF。
 - 测试集中放在 `object/object_test.go`，未修改生产代码；CI 尚未验收。
+
+
+## Increment 1823 — Shared EOF recovery after partial write error
+
+- 新增共享 Reader/Writer 测试 fixture，模拟 EOF 后 Write 成功追加一个字节但同时返回瞬时错误。
+- 验证 `Write` 返回部分计数和原始错误，同时共享端点清除旧 EOF，使 `BytesAvailable` 和后续 `Read` 能观察新追加的数据；消费后可重新观察 EOF。
+- 测试集中在 `object/object_test.go`，未改生产代码。CI/本地 Go 验证待完成。
