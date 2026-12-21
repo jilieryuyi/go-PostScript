@@ -29056,7 +29056,6 @@ func TestAccessCheckOperatorsPreserveOperandsOnMalformedObjects(t *testing.T) {
 	}
 }
 
-
 func TestAccessCheckOperatorsScalarDefaults(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
