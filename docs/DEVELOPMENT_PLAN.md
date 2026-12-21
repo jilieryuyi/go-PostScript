@@ -7604,3 +7604,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Inspect hosted CI for the source commit and repair evidenced failures; continue development if runs are queued or fail.
 - Status: source commits `39e3862` and `32e545d` (type-width correction); hosted validation pending.
 - Plan: `docs/plans/2026-12-21-bos-character-data-boundary-all-parity-increment-1680.md`.
+
+
+## Increment 1681 — BOS header failure All() cursor parity
+- [x] Extend the existing header/cursor matrix with aggregate `All()` checks for normal-header truncation, extended-header truncation, truncated payload, and undersized extended declarations.
+- [x] Exercise all four BOS encodings.
+- [x] Compare `Next()` and `All()` error messages, error positions, cursor offsets/positions, and unread input.
+- [x] Assert aggregate decoding returns no partial tokens.
+- [x] Keep coverage in `lexer/lexer_test.go`; no new test file.
+- [ ] Run gofmt, focused tests, full tests, Race, configured Fuzz jobs, Vet, and Lexer/Parser coverage gates.
+- [ ] Inspect hosted CI and repair evidenced failures; continue development if CI is queued or fails.
+- Status: test commit `6e465b0`; hosted validation pending.
+- Plan: `docs/plans/2026-12-21-bos-header-all-cursor-parity-increment-1681.md`.
