@@ -19,4 +19,8 @@ Verify appending to a shared ReadWrite endpoint after a data+EOF read and Unread
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
-Status: planned; implementation pending.
+## Validation status
+- Source test commit `ad382d39` is covered by Go CI #5249 (`50860997589`); its `test` job is queued with no executed steps yet.
+- Local clone/test execution remains blocked by DNS resolution for github.com; gofmt and Go validation gates are pending.
+
+Status: regression implementation committed; validation pending.
