@@ -4360,7 +4360,9 @@ func operatorReadHexString(c *ExecutionContext) error {
 		}
 		nibble, valid := hexNibble(value)
 		if !valid {
-			return fmt.Errorf("vm: readhexstring: invalid hexadecimal character %q", value)
+			// PostScript readhexstring ignores every non-hexadecimal byte,
+			// not only the six whitespace characters.
+			continue
 		}
 		if !hasHigh {
 			high = nibble

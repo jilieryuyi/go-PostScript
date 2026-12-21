@@ -3210,3 +3210,11 @@
 - 补充验证 flushfile 不关闭普通输入文件，以及 EOF 后重复 read 返回 false 且不重复关闭。
 - 计划：docs/plans/2026-12-21-input-flushfile-drain-eof-increment-1614.md。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1615: readhexstring ignores non-hex bytes
+- 对照 Adobe PostScript Language Reference 第三版 readhexstring 定义，确认该操作符应忽略所有非十六进制字符，而不只是空白字符。
+- 修正解析逻辑：遇到非十六进制字节时跳过，并继续跨越这些字节配对高低半字节。
+- 保留 EOF 奇数半字节补零和部分结果语义；将原先错误的非法字符报错测试改为混合输入回归测试。
+- 测试集中在 vm/vm_test.go，不新增测试文件。
+- 计划：docs/plans/2026-12-21-readhexstring-ignore-nonhex-increment-1615.md。
+- Hosted CI 待验证。

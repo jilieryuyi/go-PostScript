@@ -3517,3 +3517,11 @@
 - [x] Object-layer tests remain in object/object_test.go; VM operator lifecycle checks are grouped in vm/vm_test.go; no new test files.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-input-flushfile-drain-eof-increment-1614.md.
+
+## Increment 1615 — IMPLEMENTED / CI PENDING
+- [x] Updated readhexstring to skip every non-hexadecimal byte.
+- [x] Added a mixed hexadecimal/non-hexadecimal input regression verifying nibble pairing.
+- [x] Removed the previous invalid-digit error expectation, which contradicted the PostScript Language Reference.
+- [x] Tests remain grouped in vm/vm_test.go.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-readhexstring-ignore-nonhex-increment-1615.md.
