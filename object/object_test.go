@@ -14788,6 +14788,15 @@ func TestFileObjectEnforcesDirectionalAccess(t *testing.T) {
 	}
 }
 
+type nilFileEndpointReader struct{}
+func (*nilFileEndpointReader) Read([]byte) (int, error) { return 0, nil }
+
+type nilFileEndpointWriter struct{}
+func (*nilFileEndpointWriter) Write([]byte) (int, error) { return 0, nil }
+
+type nilFileEndpointCloser struct{}
+func (*nilFileEndpointCloser) Close() error { return nil }
+
 func TestNewFileRejectsInvalidEndpointsAndAccess(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -14808,6 +14817,31 @@ func TestNewFileRejectsInvalidEndpointsAndAccess(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("typed nil required endpoints are rejected", func(t *testing.T) {
+		var reader *nilFileEndpointReader
+		if file, err := NewFile(reader, nil, nil, FileReadOnly); err == nil || file != nil {
+			t.Fatalf("NewFile(typed-nil reader) = %#v, %v; want nil file and error", file, err)
+		}
+		var writer *nilFileEndpointWriter
+		if file, err := NewFile(nil, writer, nil, FileWriteOnly); err == nil || file != nil {
+			t.Fatalf("NewFile(typed-nil writer) = %#v, %v; want nil file and error", file, err)
+		}
+	})
+
+	t.Run("typed nil optional closer is normalized to nil", func(t *testing.T) {
+		var closer *nilFileEndpointCloser
+		file, err := NewFile(strings.NewReader("x"), nil, closer, FileReadOnly)
+		if err != nil {
+			t.Fatalf("NewFile with typed-nil optional closer: %v", err)
+		}
+		if file.closer != nil {
+			t.Fatalf("closer = %#v; want nil", file.closer)
+		}
+		if err := file.Close(); err != nil {
+			t.Fatalf("Close without an effective closer: %v", err)
+		}
+	})
 }
 
 func TestFileUnreadByteRoundTripAndValidation(t *testing.T) {
