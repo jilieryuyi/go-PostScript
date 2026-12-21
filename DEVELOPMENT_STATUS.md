@@ -1612,3 +1612,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI pending; local validation not run.
 - Commits: e9f7ad41edca9ec5d2ab3db4fb1d68ece30da54c, dd6c8a2556156fc0a2ab23389f164658f9e2f3e7.
 - Archive: docs/plans/2026-12-22-parsed-source-file-write-recovery-increment-1953.md.
+
+## Increment 1954 — PARSED-SOURCE ALIAS SNAPSHOT REGRESSION ADDED / CI PENDING
+- [x] `forall` snapshot values 10 and 20 retained despite procedure mutating aliased array element to 99.
+- [x] User dictionary retains same mutable array reference; execution stack empty.
+- [ ] Hosted CI pending; local validation not run.
+- Code commit: 3a11d7cb32c7a3cf9a6220a909db4d2b96ace432.
+- Archive: docs/plans/2026-12-22-parsed-source-forall-alias-snapshot-increment-1954.md.
