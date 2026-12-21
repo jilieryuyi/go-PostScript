@@ -39346,3 +39346,62 @@ func TestExecuteRestoresCallerDictionaryRemovedByEndAfterLaterFailure(t *testing
 	}
 	if len(context.DictionaryStack.values) != len(entry) { t.Fatalf("dictionary depth after interpreter reuse = %d, want %d", len(context.DictionaryStack.values), len(entry)) }
 }
+
+
+func TestExecuteRestoresMultipleCallerDictionariesAfterConsecutiveEndFailure(t *testing.T) {
+	context, err := NewExecutionContext(12, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outer, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	inner, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(outer); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DictionaryStack.Push(inner); err != nil {
+		t.Fatal(err)
+	}
+	entry := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "end", Executable: true},
+		{Kind: object.NameKind, Value: "end", Executable: true},
+		{Kind: object.NameKind, Value: "missing_after_two_ends_increment_1911", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute after consecutive end operators = %v, want ErrUndefinedName", err)
+	}
+	if len(context.DictionaryStack.values) != len(entry) {
+		t.Fatalf("dictionary depth after rollback = %d, want %d", len(context.DictionaryStack.values), len(entry))
+	}
+	for index, want := range entry {
+		if context.DictionaryStack.values[index] != want {
+			t.Fatalf("dictionary entry %d after rollback = %p, want %p", index, context.DictionaryStack.values[index], want)
+		}
+	}
+	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("consecutive end failure retained execution resources")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "currentdict", Executable: true},
+	}}); err != nil {
+		t.Fatalf("currentdict after consecutive end rollback: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.DictionaryKind || got.Value != inner {
+		t.Fatalf("currentdict after rollback = %#v, %v; want restored inner dictionary", got, err)
+	}
+	if len(context.DictionaryStack.values) != len(entry) {
+		t.Fatalf("dictionary depth after interpreter reuse = %d, want %d", len(context.DictionaryStack.values), len(entry))
+	}
+}
