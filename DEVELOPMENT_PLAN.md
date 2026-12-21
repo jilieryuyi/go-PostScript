@@ -5350,3 +5350,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5264 (`50864724756`) covers Increment 1868 test commit `c2fdd7d4`; `test` job is queued. Local gofmt/tests remain unrun; no pass claimed. CI #5262 and #5263 remain queued with no executed steps.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-flush-deferred-error-order-increment-1868.md`. Regression test committed; validation pending.
+
+
+## Increment 1869 — repeated shared ReadWrite Flush preserves deferred-error state
+- [x] Extend Increment 1868's existing regression test rather than adding another test function or file.
+- [x] Retry Flush while the deferred non-EOF read error and wrapper pushback are still pending.
+- [x] Assert the same error remains observable, the writer flush count advances, published bytes are not duplicated, and pushback/error state remains intact.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-shared-readwrite-flush-idempotent-error-increment-1869.md`. Regression assertions committed; validation pending.
