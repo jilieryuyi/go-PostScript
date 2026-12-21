@@ -4345,3 +4345,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Reconcile hosted CI and repair any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-close-resource-release-increment-1750.md.
+
+
+## Increment 1751 — Validate typed-nil File endpoints
+- [x] Detect nil interfaces and typed-nil reader/writer endpoints during NewFile validation.
+- [x] Reject typed-nil required Reader and Writer endpoints with the existing descriptive constructor errors.
+- [x] Normalize an optional typed-nil Closer to nil so Close cannot panic on a nil receiver.
+- [x] Add focused constructor regression tests to object/object_test.go; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Reconcile hosted CI and repair any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-typed-nil-endpoints-increment-1751.md.
