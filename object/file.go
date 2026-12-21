@@ -254,11 +254,39 @@ func (f *File) Flush() error {
 	if f.closed {
 		return fmt.Errorf("object: file is closed")
 	}
-	if f.access == FileReadOnly || f.writer == nil {
-		return fmt.Errorf("object: file is not writable")
+
+	// Output files flush any host-side writer buffer. Input files discard
+	// bytes already prefetched by a buffered reader, matching flushfile's
+	// stream semantics without consuming bytes from an unbuffered reader.
+	if f.access == FileWriteOnly || f.access == FileReadWrite {
+		if f.writer == nil {
+			return fmt.Errorf("object: file is not writable")
+		}
+		if flusher, ok := f.writer.(interface{ Flush() error }); ok {
+			if err := flusher.Flush(); err != nil {
+				return err
+			}
+		}
 	}
-	if flusher, ok := f.writer.(interface{ Flush() error }); ok {
-		return flusher.Flush()
+	if f.access == FileReadOnly || f.access == FileReadWrite {
+		if f.reader == nil {
+			return fmt.Errorf("object: file is not readable")
+		}
+		if reader, ok := f.reader.(interface {
+			Buffered() int
+			Discard(int) (int, error)
+		}); ok {
+			buffered := reader.Buffered()
+			if buffered > 0 {
+				discarded, err := reader.Discard(buffered)
+				if err != nil {
+					return err
+				}
+				if discarded != buffered {
+					return io.ErrUnexpectedEOF
+				}
+			}
+		}
 	}
 	return nil
 }
