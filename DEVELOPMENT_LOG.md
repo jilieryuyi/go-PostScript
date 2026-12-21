@@ -3748,5 +3748,5 @@
 - Verified that CRLF stops after consuming LF without falsely claiming EOF was observed; bare CR lookahead does observe EOF.
 - Checked line contents, flags, exactly-once close, and operand preservation on repeated readline after EOF.
 - Reused `vm/vm_test.go`; no additional test file.
-- Test commits: `83919fa`, `b232e95`; hosted CI validation pending.
+- Test commits: `83919fa`, `b232e95`, `34912e1` (follow-up asserts deferred EOF is consumed by the next `read` after LF/CRLF); hosted CI validation pending.
 - Plan: `docs/plans/2026-12-21-vm-readline-deferred-eof-increment-1687.md`.
