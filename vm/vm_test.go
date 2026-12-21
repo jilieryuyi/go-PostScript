@@ -34572,3 +34572,51 @@ func TestTokenAndReadOperatorsShareFileStreamPosition(t *testing.T) {
 		})
 	}
 }
+
+
+func TestTokenFileOperatorPropagatesEOFCloseErrorAtomically(t *testing.T) {
+	closeErr := errors.New("token host close failed at partial EOF")
+	closer := &vmFailingCountingCloser{err: closeErr}
+	reader := &vmDataAndErrorReader{data: []byte("123"), err: io.EOF}
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+
+	if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
+		t.Fatalf("token after partial EOF error = %v; want close error", err)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("token operands after close error = %#v; want unchanged %#v", context.OperandStack.values, before)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("token lifecycle after close error: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+	}
+
+	if err := interpreter.Execute(program); err == nil || !strings.Contains(err.Error(), "file is closed") {
+		t.Fatalf("token retry after close error = %v; want closed-file error", err)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("token operands after closed-file retry = %#v; want unchanged %#v", context.OperandStack.values, before)
+	}
+	if !file.IsClosed() || closer.calls != 1 {
+		t.Fatalf("token lifecycle after retry: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+	}
+}
