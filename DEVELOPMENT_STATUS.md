@@ -3888,3 +3888,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-array-reference-boundaries-increment-1655.md.
+
+
+## Increment 1656 — IMPLEMENTED / CI PENDING
+- [x] Added adjacent BOS file-token sequences with distinct integer roots.
+- [x] Added two separate token executions on the same file.
+- [x] Asserted independent wrapper contents, true flags, and trailing sentinel.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-sequential-bos-reads-increment-1656.md.
