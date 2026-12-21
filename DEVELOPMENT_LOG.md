@@ -3871,3 +3871,10 @@
 - No workflow run is listed yet for the Increment 1698 test commit.
 - Go CI runs #4755 (Increment 1697), #4750 (1696), #4745 (1695), #4740 (1694), #4735 (1692), and #4733 (1693) still report queued `test` jobs; none has a pass/fail conclusion or available job logs.
 - Local Go tests and formatting checks remain unexecuted.
+
+
+## 2026-12-21 — Increment 1699: readline-to-string-reader CRLF continuity
+- Added TestReadLineThenReadStringContinuesAfterCRLF to read a line and then the immediately following fixed-length string from the same file.
+- Verified readline consumes the CRLF terminator and returns `line`; the subsequent readstring returns `AB` without skipping or duplicating bytes.
+- Both operators report successful completion, and the shared file remains open without invoking its closer.
+- Kept the test in vm/vm_test.go; validation pending.
