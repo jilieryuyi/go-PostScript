@@ -519,3 +519,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI execution and failure remediation.
 - Source commit: 3a48ee12e8500d7a8f89b78455bba65dc01ad360.
 - Plan: docs/plans/2026-12-21-vm-readwrite-flushfile-retry-increment-1786.md.
+
+## Increment 1787 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended existing VM closefile close-error regression to cover retry after terminal cleanup.
+- [x] Verified first failure preserves the operand and closes the File terminally.
+- [x] Verified retry consumes the operand without a second underlying Close call.
+- [ ] Local formatting, focused/full tests, race, configured fuzz, Vet, and coverage (not run in this GitHub-only editing path).
+- [ ] Hosted CI execution and failure remediation.
+- Source commit: 59378d3b7c806c6e8e52f7cf6635624704d406c8.
+- Plan: docs/plans/2026-12-21-vm-closefile-terminal-retry-increment-1787.md.
