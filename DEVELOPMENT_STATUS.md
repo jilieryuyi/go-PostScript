@@ -3702,3 +3702,11 @@
 - [x] Reused vm/vm_test.go and the existing vmDataAndErrorReader helper.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-bytesavailable-unread-byte-after-eof-increment-1635.md.
+
+
+## Increment 1636 — IMPLEMENTED / CI PENDING
+- [x] Added readline regression for a bare CR as the final input byte.
+- [x] Verified returned text, true terminator flag, and EOF-triggered file finalization.
+- [x] Reused vm/vm_test.go without adding a test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-readline-bare-cr-eof-increment-1636.md.
