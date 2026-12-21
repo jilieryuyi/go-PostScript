@@ -46786,3 +46786,134 @@ func TestManagedArrayNestedIntervalPutFailuresPreserveOperandsAndBacking(t *test
 		})
 	}
 }
+
+func TestManagedArrayNestedIntervalGetUsesViewRelativeIndexAndPreservesAliases(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: value}
+	}
+	backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40), integer(50)})
+	observer, err := backing.Slice(0, backing.Len())
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := NewExecutionContext(8, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// First interval [1,5), then nested interval [1,3) => backing [2,4).
+	for _, operand := range []object.Object{
+		{Kind: object.ArrayKind, Value: backing}, integer(1), integer(4),
+	} {
+		if err := ctx.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("getinterval", ctx); err != nil {
+		t.Fatalf("outer getinterval: %v", err)
+	}
+	outer, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operand := range []object.Object{outer, integer(1), integer(2)} {
+		if err := ctx.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("getinterval", ctx); err != nil {
+		t.Fatalf("nested getinterval: %v", err)
+	}
+	nested, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	view, ok := nested.Value.(*object.Array)
+	if nested.Kind != object.ArrayKind || !ok || view == nil || view.Len() != 2 {
+		t.Fatalf("nested view = %#v; want two-element managed view", nested)
+	}
+	if err := view.SetAccess(object.ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.OperandStack.Push(nested); err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.OperandStack.Push(integer(1)); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("get", ctx); err != nil {
+		t.Fatalf("get through read-only nested view: %v", err)
+	}
+	got, err := ctx.OperandStack.Pop()
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(40) {
+		t.Fatalf("nested get = %#v, %v; want 40", got, err)
+	}
+	if ctx.OperandStack.Len() != 0 {
+		t.Fatalf("successful get left %d operands", ctx.OperandStack.Len())
+	}
+	for i, want := range []int64{10, 20, 30, 40, 50} {
+		got, err := observer.Get(i)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("observer[%d] = %#v, %v; want %d", i, got, err, want)
+		}
+	}
+	if view.Access() != object.ReadOnly {
+		t.Fatalf("nested view access changed to %v", view.Access())
+	}
+}
+
+func TestManagedArrayNestedIntervalGetFailuresPreserveOperandsAndBacking(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: value}
+	}
+	for _, tc := range []struct {
+		name   string
+		index  int64
+		access object.Access
+	}{
+		{name: "negative view-relative index", index: -1, access: object.ReadWrite},
+		{name: "index at nested view length", index: 2, access: object.ReadWrite},
+		{name: "execute-only nested view", index: 0, access: object.ExecuteOnly},
+		{name: "no-access nested view", index: 0, access: object.NoAccess},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40), integer(50)})
+			outer, err := backing.Slice(1, 5)
+			if err != nil {
+				t.Fatal(err)
+			}
+			nested, err := outer.Slice(1, 3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := nested.SetAccess(tc.access); err != nil {
+				t.Fatal(err)
+			}
+			ctx, err := NewExecutionContext(4, 2, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			operands := []object.Object{{Kind: object.ArrayKind, Value: nested}, integer(tc.index)}
+			for _, operand := range operands {
+				if err := ctx.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute("get", ctx); err == nil {
+				t.Fatal("get unexpectedly succeeded")
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatal("failed get changed operand stack")
+			}
+			for i, want := range []int64{10, 20, 30, 40, 50} {
+				got, err := backing.Get(i)
+				if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+					t.Fatalf("backing[%d] = %#v, %v; want %d", i, got, err, want)
+				}
+			}
+		})
+	}
+}
+
