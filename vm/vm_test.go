@@ -5021,6 +5021,9 @@ func TestUnaryNumericOperatorErrorsPreserveOperand(t *testing.T) {
 		{"ln zero", "ln", object.Object{Kind: object.IntegerKind, Value: int64(0)}},
 		{"log negative", "log", object.Object{Kind: object.RealKind, Value: -10.0}},
 		{"sin nan", "sin", object.Object{Kind: object.RealKind, Value: math.NaN()}},
+		{"cos nan", "cos", object.Object{Kind: object.RealKind, Value: math.NaN()}},
+		{"sin positive infinity", "sin", object.Object{Kind: object.RealKind, Value: math.Inf(1)}},
+		{"cos negative infinity", "cos", object.Object{Kind: object.RealKind, Value: math.Inf(-1)}},
 		{"malformed integer", "neg", object.Object{Kind: object.IntegerKind, Value: "bad"}},
 		{"wrong type", "sqrt", object.Object{Kind: object.BooleanKind, Value: true}},
 	}
@@ -26046,5 +26049,101 @@ func TestUnarySqrtLnLogExtremeFiniteAndSignedZeroBoundaries(t *testing.T) {
 				t.Fatalf("stack depth = %d, want 1", context.OperandStack.Len())
 			}
 		})
+	}
+}
+
+func TestUnaryTrigonometricOperatorsCardinalAnglesAndPeriodicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name, operator string
+		angle, want    float64
+	}{
+		{"sin zero", "sin", 0, 0},
+		{"sin positive quarter turn", "sin", 90, 1},
+		{"sin half turn", "sin", 180, 0},
+		{"sin three quarter turn", "sin", 270, -1},
+		{"sin full turn", "sin", 360, 0},
+		{"sin negative quarter turn", "sin", -90, -1},
+		{"sin negative half turn", "sin", -180, 0},
+		{"sin negative three quarter turn", "sin", -270, 1},
+		{"sin beyond full turn", "sin", 810, 1},
+		{"sin negative beyond full turn", "sin", -810, -1},
+		{"cos zero", "cos", 0, 1},
+		{"cos positive quarter turn", "cos", 90, 0},
+		{"cos half turn", "cos", 180, -1},
+		{"cos three quarter turn", "cos", 270, 0},
+		{"cos full turn", "cos", 360, 1},
+		{"cos negative quarter turn", "cos", -90, 0},
+		{"cos negative half turn", "cos", -180, -1},
+		{"cos negative three quarter turn", "cos", -270, 0},
+		{"cos beyond full turn", "cos", 810, 0},
+		{"cos negative beyond full turn", "cos", -810, 0},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(2, 1, 30)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(test.angle)}); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute(test.operator, context); err != nil {
+				t.Fatalf("%s(%g): %v", test.operator, test.angle, err)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.RealKind {
+				t.Fatalf("%s result = %#v, %v; want real", test.operator, got, err)
+			}
+			value, ok := got.Value.(float64)
+			if !ok || math.IsNaN(value) || math.IsInf(value, 0) || math.Abs(value-test.want) > 1e-12 {
+				t.Fatalf("%s(%g) = %#v, want %g", test.operator, test.angle, got.Value, test.want)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("%s stack depth = %d, want 1", test.operator, context.OperandStack.Len())
+			}
+		})
+	}
+}
+
+func TestUnaryTrigonometricOperatorsPreserveSignedZero(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, operator := range []string{"sin", "cos"} {
+		for _, negative := range []bool{false, true} {
+			t.Run(operator+map[bool]string{true: "/negative-zero", false: "/positive-zero"}[negative], func(t *testing.T) {
+				zero := math.Copysign(0, 1)
+				if negative {
+					zero = math.Copysign(0, -1)
+				}
+				context, err := NewExecutionContext(2, 1, 20)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: zero}); err != nil {
+					t.Fatal(err)
+				}
+				if err := registry.Execute(operator, context); err != nil {
+					t.Fatalf("%s(%v): %v", operator, zero, err)
+				}
+				got, err := context.OperandStack.Peek(0)
+				if err != nil || got.Kind != object.RealKind {
+					t.Fatalf("%s result = %#v, %v; want real", operator, got, err)
+				}
+				value, ok := got.Value.(float64)
+				if !ok {
+					t.Fatalf("%s result is not float64: %#v", operator, got.Value)
+				}
+				if operator == "sin" {
+					if value != 0 || math.Signbit(value) != negative {
+						t.Fatalf("sin(%v) = %#v, want signed zero negative=%v", zero, value, negative)
+					}
+				} else if value != 1 {
+					t.Fatalf("cos(%v) = %#v, want 1", zero, value)
+				}
+				if context.OperandStack.Len() != 1 {
+					t.Fatalf("%s stack depth = %d, want 1", operator, context.OperandStack.Len())
+				}
+			})
+		}
 	}
 }
