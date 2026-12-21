@@ -38312,3 +38312,67 @@ func TestExecuteCallbackPanicRestoresCallerExecutionStack(t *testing.T) {
 		t.Fatalf("interpreter reuse result = %#v, %v; want integer 1898", got, err)
 	}
 }
+
+func TestExecuteOperatorErrorRestoresCallerExecutionStack(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(1898)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+
+	operatorFailure := errors.New("increment 1898 callback failure")
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-1898-fail-with-caller-stack", func(*ExecutionContext) error {
+		return operatorFailure
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.OperatorKind, Value: "increment-1898-fail-with-caller-stack"},
+		{Kind: object.StringKind, Value: object.StringFromText("pending")},
+	}})
+	if !errors.Is(err, operatorFailure) {
+		t.Fatalf("Execute error = %v, want callback failure", err)
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller execution-stack attachment was not restored after callback error")
+	}
+	if callerStack.Len() != 1 {
+		t.Fatalf("caller execution-stack depth = %d, want 1", callerStack.Len())
+	}
+	if got, err := callerStack.Pop(); err != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution-stack sentinel = %#v, %v; want %#v", got, err, sentinel)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("interpreter execution stack retained %d objects after callback error", interpreter.ExecutionStack.Len())
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("interpreter execution backing slot %d retained error-path reference: %#v", index, value)
+		}
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after callback error")
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1899)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after callback error: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(1899) {
+		t.Fatalf("interpreter reuse result = %#v, %v; want integer 1899", got, err)
+	}
+}
