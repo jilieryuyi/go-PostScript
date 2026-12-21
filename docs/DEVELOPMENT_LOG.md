@@ -8639,3 +8639,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added `TestSearchStringViewAccessRestrictionsAreIndependent` to `vm/vm_test.go`: ReadOnly prefix rejects writes; ExecuteOnly suffix rejects ordinary reads; source and match sibling remain readable/writable; a match-view write remains visible through source.
 - No production change and no new test file. The first test commit was followed by an assertion correction; final test commit is `2adce6d51f84b00a0f10a0297b5d0d6935c8c1de`.
 - Plan update: `edc71cd177c23f96201007e3871d6f3ccbbe29c9`. Runtime tests not executed; CI status pending.
+
+
+## Increment 2034 — 2026-12-22: write-string access matrix
+- Audited existing `writestring`/`writehexstring` tests: NoAccess rejection was covered only for `writehexstring`, leaving ReadOnly and ExecuteOnly behavior and the paired operator matrix incomplete.
+- Extended `TestWriteStringAndWriteHexStringOperators` with both operators across ReadOnly, ExecuteOnly, and NoAccess. ReadOnly must emit exact raw/uppercase-hex bytes and consume operands. ExecuteOnly/NoAccess must emit nothing, preserve operands/access mode, and leave backing bytes unchanged, inspected via an independent readable view.
+- No production change and no new test file. Final test commit: `4c0b66d1aaba2c11ca58d07e82d33069ee34c3a1`; plan update: `a0269509350321077812ff6f91959d0ef1c705ce`.
+- Runtime tests not executed; hosted CI status pending.
