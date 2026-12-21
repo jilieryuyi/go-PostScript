@@ -45970,3 +45970,69 @@ func TestSearchStringViewAccessRestrictionsAreIndependent(t *testing.T) {
 		t.Fatalf("source after sibling mutation = %q, err=%v; want alPhabet", got, err)
 	}
 }
+
+
+func TestMarkOperatorsRespectStackCapacityAndPreserveFailures(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("mark at capacity preserves existing operands", func(t *testing.T) {
+		ctx, err := NewExecutionContext(1, 2, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sentinel := object.Object{Kind: object.LiteralNameKind, Value: "sentinel"}
+		if err := ctx.OperandStack.Push(sentinel); err != nil {
+			t.Fatal(err)
+		}
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("mark", ctx); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("mark error = %v; want ErrStackOverflow", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatalf("failed mark changed stack: got %#v, want %#v", ctx.OperandStack.values, before)
+		}
+	})
+
+	t.Run("counttomark at capacity preserves mark and values", func(t *testing.T) {
+		ctx, err := NewExecutionContext(2, 2, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, value := range []object.Object{
+			{Kind: object.MarkKind},
+			{Kind: object.IntegerKind, Value: int64(42)},
+		} {
+			if err := ctx.OperandStack.Push(value); err != nil {
+				t.Fatal(err)
+			}
+		}
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("counttomark", ctx); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("counttomark error = %v; want ErrStackOverflow", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatalf("failed counttomark changed stack: got %#v, want %#v", ctx.OperandStack.values, before)
+		}
+	})
+
+	t.Run("cleartomark without mark preserves unrelated operands", func(t *testing.T) {
+		ctx, err := NewExecutionContext(2, 2, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sentinel := object.Object{Kind: object.LiteralNameKind, Value: "sentinel"}
+		value := object.Object{Kind: object.IntegerKind, Value: int64(7)}
+		for _, operand := range []object.Object{sentinel, value} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("cleartomark", ctx); err == nil {
+			t.Fatal("cleartomark without a mark unexpectedly succeeded")
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatalf("failed cleartomark changed stack: got %#v, want %#v", ctx.OperandStack.values, before)
+		}
+	})
+}
