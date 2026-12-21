@@ -2341,7 +2341,7 @@ func operatorPutInterval(c *ExecutionContext) error {
 			return fmt.Errorf("vm: putinterval array source: %w", err)
 		}
 		if start < 0 || uint64(start) > uint64(len(dstValues)) || uint64(len(srcValues)) > uint64(len(dstValues))-uint64(start) {
-			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d", start, start+int64(len(srcValues)), len(dstValues))
+			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d", start, uint64(start)+uint64(len(srcValues)), len(dstValues))
 		}
 		if dst != nil {
 			if err := dst.PutRange(int(start), srcValues); err != nil {
@@ -2368,7 +2368,7 @@ func operatorPutInterval(c *ExecutionContext) error {
 			return err
 		}
 		if start < 0 || uint64(start) > uint64(dst.Len()) || uint64(len(sourceBytes)) > uint64(dst.Len())-uint64(start) {
-			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d", start, start+int64(len(sourceBytes)), dst.Len())
+			return fmt.Errorf("vm: putinterval destination range [%d,%d) out of range for length %d", start, uint64(start)+uint64(len(sourceBytes)), dst.Len())
 		}
 		if err := dst.PutRange(int(start), sourceBytes); err != nil {
 			return err
