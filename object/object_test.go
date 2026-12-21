@@ -15221,6 +15221,12 @@ func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 		if n, err := file.Read(two[:]); n != 0 || err == nil {
 			t.Fatalf("Read with invalid post-pushback count = %d, %v; want contract error", n, err)
 		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after invalid post-pushback count = %d, %v; want 1, nil", available, err)
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte succeeded while restored pushback was pending")
+		}
 		reader.count = 0
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 			t.Fatalf("Read restored pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
