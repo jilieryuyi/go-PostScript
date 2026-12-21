@@ -12,6 +12,7 @@ Make input flush failure transactional with respect to File's wrapper-level unre
 ## Acceptance
 - [x] Input flush performs host discard before committing pushback reset.
 - [x] A discard error is propagated.
+- [x] A short discard without an error is reported as io.ErrUnexpectedEOF.
 - [x] The previously unread byte remains readable after failed Flush.
 - [x] No new test file is introduced.
 - [ ] Hosted CI: gofmt, full tests, race, fuzz targets, vet, and Lexer/Parser 100% statement coverage.
