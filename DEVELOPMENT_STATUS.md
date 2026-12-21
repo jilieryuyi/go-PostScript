@@ -1999,3 +1999,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI terminal result pending for source SHA 917e86db8a667ea2e795cbd14c8ba4f1fe1087b7.
 - Test commits: 2e52becc134cb4797287abb0e628891125726372, 917e86db8a667ea2e795cbd14c8ba4f1fe1087b7.
 - Plan archive: docs/plans/2026-12-22-overlapping-string-putinterval-snapshots-increment-1986.md.
+
+
+## Increment 1987 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added aliased String.Slice source/destination VM putinterval failure tests.
+- [x] Covered ReadOnly destination, ExecuteOnly source, and NoAccess source.
+- [x] Verified failed operations preserve operand stack and backing bytes.
+- [x] Reused vm/vm_test.go; no additional test file or production change.
+- [ ] Local gofmt, focused/full tests, Race, Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for source SHA a484cbcdc2e33b04c3c6789118527212eeae9217.
+- Test commit: a484cbcdc2e33b04c3c6789118527212eeae9217.
+- Plan archive: docs/plans/2026-12-22-aliased-string-putinterval-failure-atomicity-increment-1987.md.
