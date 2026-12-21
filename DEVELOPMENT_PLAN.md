@@ -4391,3 +4391,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Reconcile hosted CI and repair any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-concurrent-close-increment-1755.md.
+
+
+## Increment 1756 — Preserve input errors across output Flush failures
+- [x] Cover a ReadWrite file whose Reader defers a non-EOF error while its Writer Flush fails.
+- [x] Verify failed output Flush leaves input bytes/error observable and a later successful Flush drains input through EOF.
+- [x] Keep the regression beside existing file Flush tests in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Reconcile hosted CI and repair any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-combined-read-flush-errors-increment-1756.md.
