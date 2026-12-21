@@ -3686,3 +3686,11 @@
 - [x] Kept the test in the existing VM test file; no additional test file.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-read-eof-close-error-increment-1633.md.
+
+
+## Increment 1634 — IMPLEMENTED / CI PENDING
+- [x] Added grouped EOF-close-error regressions for readstring, readhexstring, readline, and file-form token.
+- [x] Verified errors.Is, exactly-once resource finalization, operand-stack atomicity, and unchanged destination strings.
+- [x] Reused vm/vm_test.go and the existing close-error test helper.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-file-readers-eof-close-errors-increment-1634.md.
