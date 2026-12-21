@@ -628,7 +628,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 						}
 					}
 				case markerLoop:
-					if err := executionStack.pushProcedureScope(marker); err != nil { return err }
+					if err := executionStack.pushProcedureScope(marker); err != nil {
+						return err
+					}
 				case markerFor:
 					if err := advanceForMarker(context, executionStack, marker); err != nil {
 						return err
