@@ -3952,3 +3952,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-readhexstring-token-eof-increment-1700.md.
+
+## Increment 1701 — Partial string reads with EOF close failures
+- [x] Add table-driven partial-input EOF close-error coverage for readstring, readhexstring, and readline.
+- [x] Verify each operator propagates the underlying close error without changing operands or destination bytes.
+- [x] Verify EOF closure marks the file closed and invokes the underlying closer exactly once.
+- [x] Keep tests in vm/vm_test.go alongside related file-reader lifecycle coverage.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-partial-string-read-eof-close-error-increment-1701.md.
