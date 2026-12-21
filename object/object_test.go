@@ -14662,31 +14662,72 @@ func TestFileReadDefersErrorsUntilReturnedBytesAreConsumed(t *testing.T) {
 
 	t.Run("deferred error invalidates unread eligibility", func(t *testing.T) {
 		file, err := NewFile(&dataAndErrorReader{data: []byte("a"), err: readErr}, nil, nil, FileReadOnly)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		var one [1]byte
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' { t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err) }
-		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) { t.Fatalf("deferred Read = %d, %v; want reader error", n, err) }
-		if err := file.UnreadByte(); err == nil { t.Fatal("UnreadByte after deferred error succeeded; want no-byte-read state") }
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+			t.Fatalf("deferred Read = %d, %v; want reader error", n, err)
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte after deferred error succeeded; want no-byte-read state")
+		}
 	})
 
 	t.Run("zero-length read preserves unread eligibility", func(t *testing.T) {
 		file, err := NewFile(strings.NewReader("a"), nil, nil, FileReadOnly)
-		if err != nil { t.Fatal(err) }
+		if err != nil {
+			t.Fatal(err)
+		}
 		var one [1]byte
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' { t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err) }
-		if n, err := file.Read(nil); n != 0 || err != nil { t.Fatalf("zero-length Read = %d, %v; want 0, nil", n, err) }
-		if err := file.UnreadByte(); err != nil { t.Fatalf("UnreadByte after zero-length Read: %v", err) }
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' { t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, a, nil", n, one[0], err) }
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if n, err := file.Read(nil); n != 0 || err != nil {
+			t.Fatalf("zero-length Read = %d, %v; want 0, nil", n, err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte after zero-length Read: %v", err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
 	})
 
-	t.Run("empty non-EOF read invalidates unread eligibility", func(t *testing.T) {
-		reader := &sequenceFileReader{results: []fileReadResult{{data: []byte("a")}, {err: readErr}}}
-		file, err := NewFile(reader, nil, nil, FileReadOnly)
-		if err != nil { t.Fatal(err) }
-		var one [1]byte
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' { t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err) }
-		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) { t.Fatalf("error Read = %d, %v; want reader error", n, err) }
-		if err := file.UnreadByte(); err == nil { t.Fatal("UnreadByte after empty error read succeeded") }
+	t.Run("zero-byte reads invalidate unread eligibility", func(t *testing.T) {
+		cases := []struct {
+			name   string
+			result fileReadResult
+			wantErr error
+		}{
+			{name: "no progress"},
+			{name: "reader error", result: fileReadResult{err: readErr}, wantErr: readErr},
+		}
+		for _, tc := range cases {
+			t.Run(tc.name, func(t *testing.T) {
+				reader := &sequenceFileReader{results: []fileReadResult{
+					{data: []byte("a")},
+					tc.result,
+				}}
+				file, err := NewFile(reader, nil, nil, FileReadOnly)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var one [1]byte
+				if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+					t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+				}
+				if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, tc.wantErr) {
+					t.Fatalf("zero-byte Read = %d, %v; want %v", n, err, tc.wantErr)
+				}
+				if err := file.UnreadByte(); err == nil {
+					t.Fatal("UnreadByte after zero-byte read succeeded")
+				}
+			})
+		}
 	})
 
 	t.Run("data and EOF marks stream exhausted", func(t *testing.T) {
