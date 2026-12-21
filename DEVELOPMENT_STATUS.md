@@ -465,3 +465,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
 - [ ] CI run for source commit 0b2f9e3a70465ea9d0b20ff646d1c43d4ee848cb pending lookup.
 - Latest source commit: 0b2f9e3a70465ea9d0b20ff646d1c43d4ee848cb.
+
+
+## Increment 1781 — IMPLEMENTED / VALIDATION PENDING
+- [x] Verified rejected NewFile construction does not close the supplied caller-owned closer for missing reader, missing writer, and invalid access.
+- [x] Added symmetric typed-nil writer rejection coverage for func, map, slice, and channel kinds.
+- [x] Kept coverage in object/object_test.go, reusing existing helpers and endpoint types.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
+- [ ] CI run for source commit 29fc5e75088c53d44858ce64162e449921d78fcf pending lookup.
+- Latest source commit: 29fc5e75088c53d44858ce64162e449921d78fcf.
