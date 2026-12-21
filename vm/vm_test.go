@@ -41658,3 +41658,72 @@ func TestCvlitRejectsProcedureWithoutChildStorage(t *testing.T) {
 		t.Fatalf("cvlit changed malformed operand: %#v, %v", got, err)
 	}
 }
+
+
+func TestCvxRejectsProcedureWithoutChildStorage(t *testing.T) {
+	context, err := NewExecutionContext(4, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	malformed := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}}
+	if err := context.OperandStack.Push(malformed); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("cvx", context); err == nil || !strings.Contains(err.Error(), "cvx procedure has no valid contents") {
+		t.Fatalf("cvx malformed procedure error = %v", err)
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.ProcedureKind || got.Identity != malformed.Identity || got.Children != nil || got.Executable {
+		t.Fatalf("cvx changed malformed operand: %#v, %v", got, err)
+	}
+
+	validEmpty := object.Object{Kind: object.ProcedureKind, Children: make([]object.Object, 0)}
+	if err := context.OperandStack.Pop(); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(validEmpty); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("cvx", context); err != nil {
+		t.Fatalf("cvx valid empty procedure: %v", err)
+	}
+	got, err = context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.ProcedureKind || !got.Executable || got.Children == nil {
+		t.Fatalf("cvx valid empty procedure = %#v, %v", got, err)
+	}
+}
+
+func TestLengthRejectsProcedureWithoutChildStorage(t *testing.T) {
+	context, err := NewExecutionContext(4, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	malformed := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}}
+	if err := context.OperandStack.Push(malformed); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("length", context); err == nil || !strings.Contains(err.Error(), "length procedure has no valid contents") {
+		t.Fatalf("length malformed procedure error = %v", err)
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.ProcedureKind || got.Identity != malformed.Identity || got.Children != nil {
+		t.Fatalf("length changed malformed operand: %#v, %v", got, err)
+	}
+
+	if err := context.OperandStack.Pop(); err != nil {
+		t.Fatal(err)
+	}
+	validEmpty := object.Object{Kind: object.ProcedureKind, Children: make([]object.Object, 0)}
+	if err := context.OperandStack.Push(validEmpty); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("length", context); err != nil {
+		t.Fatalf("length valid empty procedure: %v", err)
+	}
+	got, err = context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.IntegerKind || got.Value != int64(0) {
+		t.Fatalf("length valid empty procedure = %#v, %v; want integer 0", got, err)
+	}
+}
