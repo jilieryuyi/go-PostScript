@@ -3540,3 +3540,10 @@
 - Reused vm/vm_test.go; no new test file/helper.
 - Plan: docs/plans/2026-12-21-file-token-bos-leading-whitespace-comment-increment-1661.md.
 - Hosted CI validation pending.
+
+## 2026-12-21 — Increment 1662: BOS file token after consecutive comments
+- Added table-driven integration coverage for two consecutive PostScript comments using LF, CR, and CRLF terminators.
+- Asserted decoded integer 17, true flag, and exact byte boundary after the BOS payload.
+- Reused vm/vm_test.go; no new test file/helper.
+- Plan: docs/plans/2026-12-21-file-token-bos-consecutive-comments-increment-1662.md.
+- Hosted CI validation pending.
