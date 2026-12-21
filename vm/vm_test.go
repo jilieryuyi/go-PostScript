@@ -39930,11 +39930,6 @@ func TestNestedRandomMutationBeforePanicRollsBackOnlyInnerTransaction(t *testing
 	outerInitialState := outerContext.randomState
 	innerInitialState := innerContext.randomState
 	wantOuterState := uint32((1103515245*uint64(outerInitialState) + 12345) & randomStateMask)
-	if err := registry.Register("increment-1921-inner-rand-then-panic", func(*ExecutionContext) error {
-		return errors.New("increment 1921 panic operator should not return")
-	}); err != nil {
-		t.Fatal(err)
-	}
 	if err := registry.Register("increment-1921-inner-panic", func(*ExecutionContext) error {
 		panic("increment 1921 after inner rand")
 	}); err != nil {
