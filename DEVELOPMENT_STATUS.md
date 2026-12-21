@@ -881,3 +881,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reused object/object_test.go; no new test file or production change.
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-file-multibyte-deferred-error-unread-increment-1840.md`.
+
+## Increment 1841 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added regression for the one-UnreadByte-per-Read boundary.
+- [x] Verified a second consecutive UnreadByte fails.
+- [x] Verified Read of the pushed-back byte re-enables UnreadByte and repeated replay preserves stream order.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, coverage, and hosted CI.
+- Plan: `docs/plans/2026-12-22-file-unread-byte-read-boundary-increment-1841.md`.
