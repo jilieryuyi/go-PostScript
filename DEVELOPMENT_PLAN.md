@@ -6126,5 +6126,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Bind procedure Identity and procedure getinterval views to one shared access state.
 - [x] Preserve legacy nil-identity procedure interval behavior.
 - [x] Add grouped regressions for restriction propagation through procedure views and array slices.
+- [x] Initialize shared access state before slicing a zero-value runtime Array, with a regression for subsequent parent restriction.
 - [ ] Review concurrent access expectations and nested alias semantics; run gofmt, focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-procedure-view-access-propagation-increment-1970.md`.
