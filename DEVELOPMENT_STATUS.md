@@ -371,3 +371,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Add two grouped regression subtests to object/object_test.go; no extra test file.
 - [ ] Run focused/full tests, race detector, configured fuzzers, Vet, gofmt, and coverage gates.
 - [ ] Reconcile Go CI #5131 (predecessor SHA db0c1fe) and #5132 (current test SHA ef16f11); both were queued at the latest check.
+
+
+### Increment 1771 follow-up — larger destination
+- [x] Added a regression for Read(p>1) while one pushed-back byte and deferred EOF are pending.
+- [x] Verified the wrapper returns exactly the pushed-back byte before exposing EOF.
+- [ ] Validation pending: Go CI #5131, #5132, and #5133 remain queued with no executed job steps.
+- Latest test commit: a96a2c3893cf438ccefc933a109799ed72898dc3.
