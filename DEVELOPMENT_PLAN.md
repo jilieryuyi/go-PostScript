@@ -5330,4 +5330,5 @@
 - [x] Cover a buffered Discard that returns zero bytes and nil error; Flush must report `io.ErrUnexpectedEOF` without losing wrapper pushback.
 - [x] Verify the pushed-back byte is replayed exactly once, a subsequent Flush retries the still-buffered input, and EOF becomes stable.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5262 (`50864211171`) covers test commit `1aeab144`; its `test` job is queued with no executed steps. Local gofmt/tests remain pending; no local pass is claimed.
 - Plan: `docs/plans/2026-12-22-file-flush-zero-progress-discard-retry-increment-1866.md`. Regression coverage committed; validation pending.
