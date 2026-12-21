@@ -1,0 +1,16 @@
+# Increment 1580 — bind reference-backed executable arrays
+
+## Findings
+- The object model supports both inline Children arrays and reference-backed *object.Array payloads.
+- Binary object sequence conversion preserves shared/cyclic array identity in the reference-backed payload.
+- bind currently traverses only inline Children, so it can skip executable names in reference-backed arrays.
+
+## Implementation
+- [ ] Traverse executable reference-backed arrays using execute-readable snapshots.
+- [ ] Detect cycles using array pointer identity.
+- [ ] Stage array rewrites and commit only after the full bind traversal succeeds; reject non-writable arrays before mutation.
+- [ ] Add grouped tests for reference-backed binding, cycles, and failure atomicity in vm/vm_test.go.
+- [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
+
+## Acceptance
+bind traverses inline and reference-backed executable composites consistently, detects reference cycles, and leaves all arrays unchanged if any part of binding fails.
