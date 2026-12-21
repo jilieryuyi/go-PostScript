@@ -44647,3 +44647,71 @@ func TestNestedArrayProcedureViewCopyOffsetAndLengthMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+func TestProcedureCopyFailureAtomicityAccessMatrix(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	value := func(n int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: n}
+	}
+	newProcedure := func(values ...int64) object.Object {
+		children := make([]object.Object, len(values))
+		for i, n := range values {
+			children[i] = value(n)
+		}
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: children}
+	}
+	tests := []struct {
+		name          string
+		sourceAccess  object.Access
+		destAccess    object.Access
+		wantError     string
+	}{
+		{name: "unreadable source", sourceAccess: object.ExecuteOnly, destAccess: object.ReadWrite, wantError: "procedure is not readable"},
+		{name: "read-only destination", sourceAccess: object.ReadWrite, destAccess: object.ReadOnly, wantError: "procedure is not writable"},
+		{name: "no-access destination", sourceAccess: object.ReadWrite, destAccess: object.NoAccess, wantError: "procedure is not writable"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			source := newProcedure(1, 2, 3)
+			destination := newProcedure(70, 80, 90, 100)
+			if tc.sourceAccess != object.ReadWrite {
+				if err := source.Identity.SetAccess(tc.sourceAccess); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if tc.destAccess != object.ReadWrite {
+				if err := destination.Identity.SetAccess(tc.destAccess); err != nil {
+					t.Fatal(err)
+				}
+			}
+			ctx, err := NewExecutionContext(8, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sourceObject := source
+			destinationObject := destination
+			if err := ctx.OperandStack.Push(value(999)); err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.OperandStack.Push(sourceObject); err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.OperandStack.Push(destinationObject); err != nil {
+				t.Fatal(err)
+			}
+			stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
+			childrenBefore := append([]object.Object(nil), destination.Children...)
+			err = registry.Execute("copy", ctx)
+			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
+				t.Fatalf("copy error = %v; want error containing %q", err, tc.wantError)
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) {
+				t.Fatalf("failed copy changed operand stack: before=%#v after=%#v", stackBefore, ctx.OperandStack.values)
+			}
+			if !reflect.DeepEqual(destination.Children, childrenBefore) {
+				t.Fatalf("failed copy changed destination Procedure: before=%#v after=%#v", childrenBefore, destination.Children)
+			}
+		})
+	}
+}

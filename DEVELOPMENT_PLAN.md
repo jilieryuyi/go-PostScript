@@ -6509,3 +6509,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI acceptance for final source SHA.
 - Plan archive: docs/plans/2026-12-22-nested-cross-kind-copy-matrix-increment-2007.md.
+
+
+## Increment 2008 — Procedure copy failure atomicity access matrix
+- [x] Added table-driven failure cases for ExecuteOnly Procedure sources and ReadOnly/NoAccess Procedure destinations.
+- [x] Asserted each rejected copy preserves the complete operand stack, including an unrelated lower operand.
+- [x] Asserted the complete destination Procedure storage remains unchanged on every failure.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI acceptance for the final source SHA.
+- Plan archive: docs/plans/2026-12-22-procedure-copy-failure-atomicity-increment-2008.md.

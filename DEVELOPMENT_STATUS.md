@@ -2220,3 +2220,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Exact nested Procedure destination result asserted; test grouped in vm/vm_test.go.
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
 - [ ] Hosted CI terminal result pending for final source SHA.
+
+
+## Increment 2008 — IMPLEMENTED / VALIDATION PENDING
+- [x] Failure matrix covers unreadable Procedure source and ReadOnly/NoAccess Procedure destinations.
+- [x] Full operand stack (including lower unrelated operand) is asserted unchanged on every rejection.
+- [x] Complete destination Procedure storage is asserted unchanged on every rejection.
+- [x] Tests remain grouped in vm/vm_test.go; no production change or extra test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage not executed.
+- [ ] Hosted CI terminal result pending for final source SHA.

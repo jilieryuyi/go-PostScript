@@ -5990,3 +5990,10 @@
 - Expected parent Procedure storage is computed from a pre-copy snapshot, and the exact destination view result is asserted.
 - Kept regression coverage in vm/vm_test.go without production changes or a new test file.
 - Local Go validation has not been executed; hosted CI must validate the final source SHA.
+
+
+## 2026-12-22 — Increment 2008
+- Added a focused Procedure copy failure-atomicity matrix for unreadable sources and ReadOnly/NoAccess destinations.
+- Verified failed operations preserve the entire operand stack and every destination Procedure child.
+- Kept tests in vm/vm_test.go; no production change or additional test file.
+- Local Go validation has not been executed; hosted CI must validate the final source SHA.
