@@ -2957,7 +2957,7 @@ func operatorXCheck(c *ExecutionContext) error {
 		case object.ArrayKind, object.StringKind:
 			return value.Executable, nil
 		default:
-			return value.Executable, nil
+			return false, nil
 		}
 	})
 }
