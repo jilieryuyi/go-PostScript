@@ -4325,3 +4325,11 @@
 - Added focused cases to the existing object/object_test.go; no new test file.
 - Local execution and hosted CI validation remain pending.
 - Plan: docs/plans/2026-12-21-object-file-typed-nil-endpoints-increment-1751.md.
+
+
+## 2026-12-21 — Increment 1752: Cover all nil-able endpoint kinds
+- Expanded typed-nil Reader regression coverage from pointers to named function, map, slice, and channel types.
+- Each endpoint implementation panics if invoked, so a passing constructor rejection test also proves validation occurs before deferred I/O use.
+- Reused object/object_test.go; no additional test file was created.
+- Local execution and hosted CI validation remain pending.
+- Plan: docs/plans/2026-12-21-object-file-nil-able-endpoint-kinds-increment-1752.md.
