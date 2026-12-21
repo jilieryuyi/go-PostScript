@@ -12,7 +12,8 @@ Specify and test that a zero-length Write is a no-op for the read-side pushback 
 - Keep the test suite consolidated; no new test fixture/file.
 
 ## Progress
-- [ ] Add regression for zero-length Write preserving UnreadByte eligibility.
+- [x] Add regression in `object/object_test.go` for zero-length Write preserving `UnreadByte` eligibility.
+- [x] Fix `File.Write` to return immediately for an empty payload after access validation, preserving read-side state and avoiding an unnecessary underlying write.
 - [ ] Run gofmt and focused/full Go tests.
 - [ ] Run Race, configured Fuzz, Vet, coverage gates, and hosted CI; repair failures without stopping development.
 
