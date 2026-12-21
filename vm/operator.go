@@ -321,6 +321,9 @@ func NewStandardOperatorRegistryWithError() (*OperatorRegistry, error) {
 	if err := registry.Register("readhexstring", operatorReadHexString); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("readstring", operatorReadString); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("readline", operatorReadLine); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -4141,6 +4144,67 @@ func operatorReadHexString(c *ExecutionContext) error {
 	base := stack.Len() - 2
 	stack.values[base] = object.Object{Kind: object.StringKind, Value: substring}
 	stack.values[base+1] = object.Object{Kind: object.BooleanKind, Value: filled}
+	return nil
+}
+
+// operatorReadString reads bytes into a writable PostScript string until it
+// is full or the file reaches EOF, returning the actual-length substring.
+func operatorReadString(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: readstring requires an available execution context and operand stack")
+	}
+	stack := c.OperandStack
+	if stack.Len() < 2 {
+		return ErrStackUnderflow
+	}
+	stringValue, err := stack.Peek(0)
+	if err != nil {
+		return err
+	}
+	fileValue, err := stack.Peek(1)
+	if err != nil {
+		return err
+	}
+	file, err := fileOperand(fileValue, "readstring")
+	if err != nil {
+		return err
+	}
+	if !file.CanRead() {
+		return fmt.Errorf("vm: readstring: file is not readable")
+	}
+	if stringValue.Kind != object.StringKind {
+		return fmt.Errorf("vm: readstring requires a string")
+	}
+	stringValue = normalizeRuntimeObject(stringValue)
+	target, ok := stringValue.Value.(*object.String)
+	if !ok || target == nil {
+		return fmt.Errorf("vm: readstring has malformed string payload %T", stringValue.Value)
+	}
+	if target.Access() != object.ReadWrite {
+		return fmt.Errorf("vm: readstring: string is not writable")
+	}
+
+	data := make([]byte, 0, target.Len())
+	for len(data) < target.Len() {
+		value, readErr := readStreamByte(file, "readstring")
+		if readErr == io.EOF {
+			break
+		}
+		if readErr != nil {
+			return readErr
+		}
+		data = append(data, value)
+	}
+	if err := target.PutRange(0, data); err != nil {
+		return err
+	}
+	substring, err := target.Slice(0, len(data))
+	if err != nil {
+		return err
+	}
+	base := stack.Len() - 2
+	stack.values[base] = object.Object{Kind: object.StringKind, Value: substring}
+	stack.values[base+1] = object.Object{Kind: object.BooleanKind, Value: len(data) == target.Len()}
 	return nil
 }
 
