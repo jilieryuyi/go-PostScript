@@ -29408,6 +29408,45 @@ func TestDictionaryCopyAccessMergeAndAtomicity(t *testing.T) {
 		}
 	})
 
+	t.Run("successful merge preserves unrelated lower stack operands", func(t *testing.T) {
+		source := newDictionary(1, entry(key, value(22)))
+		destination := newDictionary(2, entry(destinationOnly, value(44)))
+		prefixOne := object.Object{Kind: object.LiteralNameKind, Value: "lower-one"}
+		prefixTwo := object.Object{Kind: object.IntegerKind, Value: int64(707)}
+		ctx, err := NewExecutionContext(4, 4, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, operand := range []object.Object{
+			prefixOne,
+			prefixTwo,
+			{Kind: object.DictionaryKind, Value: source},
+			{Kind: object.DictionaryKind, Value: destination},
+		} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+
+		if err := registry.Execute("copy", ctx); err != nil {
+			t.Fatalf("dictionary copy: %v", err)
+		}
+		wantStack := []object.Object{
+			prefixOne,
+			prefixTwo,
+			{Kind: object.DictionaryKind, Value: destination},
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, wantStack) {
+			t.Fatalf("successful copy stack = %#v, want %#v", ctx.OperandStack.values, wantStack)
+		}
+		if got, found, err := destination.Get(key); err != nil || !found || got.Value != int64(22) {
+			t.Fatalf("merged source key = %#v, found=%v, err=%v; want 22", got, found, err)
+		}
+		if got, found, err := destination.Get(destinationOnly); err != nil || !found || got.Value != int64(44) {
+			t.Fatalf("retained destination key = %#v, found=%v, err=%v; want 44", got, found, err)
+		}
+	})
+
 	t.Run("self copy is a no-op returning destination", func(t *testing.T) {
 		dictionary := newDictionary(1, entry(key, value(55)))
 		ctx, err := runCopy(dictionary, dictionary)
