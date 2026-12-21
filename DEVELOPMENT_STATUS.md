@@ -308,3 +308,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-readwrite-flush-retry-after-discard-error-increment-1765.md.
+
+
+## Increment 1766 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added Close regression for Flush failure when no underlying `io.Closer` was supplied.
+- [x] Verified terminal closed state, writer reference release, and idempotent repeated Close without a second Flush.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-close-without-closer-increment-1766.md.
