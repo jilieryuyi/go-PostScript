@@ -2919,7 +2919,7 @@
 - [x] Implement string-form token using the existing lexer/parser/object conversion pipeline.
 - [x] Add grouped tests for scalar/composite parsing, remainder sharing/access inheritance, no-token result, malformed tail, access errors, and stack capacity.
 - [ ] Hosted CI acceptance.
-- Scope: file-form token deferred until runtime File objects exist.
+- Scope: file-form token deferred to a separate streaming/pushback increment; runtime File objects now exist.
 - Plan: docs/plans/2026-12-21-postscript-string-token-operator-increment-1592.md.
 
 
