@@ -1399,3 +1399,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Existing object/object_test.go reused; no production code or test file proliferation.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
 - Test commit: 22cd20ab6a1c2d4e56a530de361536552d5d9546.
+
+
+## Increment 1933 — IMPLEMENTED / VALIDATION PENDING
+- [x] Readable empty views now assert non-nil empty Values()/Bytes() snapshots across access modes.
+- [x] Executable empty views assert non-nil empty executable snapshots, including ExecuteOnly.
+- [x] Existing object/object_test.go reused; no production change.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI.
+- Test commit: a569be911d685244c1ac9c961d6aff51ab297069.
