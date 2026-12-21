@@ -4089,3 +4089,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-object-file-invalid-count-pushback-state-increment-1714.md.
+
+
+## Increment 1715 — no-progress read after pushback consumption
+- [x] Add a subtest to the existing deferred-read-error test for pushback consumption with an underlying zero-progress read.
+- [x] Assert the pushed-back byte is returned successfully.
+- [x] Assert a subsequent (0, nil) read invalidates UnreadByte eligibility.
+- [x] Reuse sequenceFileReader and object/object_test.go; no new helper or test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-object-file-no-progress-after-pushback-increment-1715.md.
