@@ -4500,3 +4500,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Monitor hosted CI and remediate any evidenced failures.
 - Plan: docs/plans/2026-12-21-object-file-close-without-closer-increment-1766.md.
+
+
+## Increment 1767 — concurrent state-query and Close serialization
+- [x] Audit File public methods and verify state accessors serialize through the File mutex.
+- [x] Add concurrent Access/CanRead/CanWrite/IsClosed queries racing with terminal Close.
+- [x] Verify post-Close capabilities remain disabled and IsClosed remains true.
+- [x] Reuse object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and remediate any evidenced failures.
+- Plan: docs/plans/2026-12-21-object-file-concurrent-state-queries-increment-1767.md.
