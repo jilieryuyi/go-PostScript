@@ -3857,3 +3857,13 @@
 - [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation and any required fixes.
 - Plan: docs/plans/2026-12-21-file-token-bos-self-reference-identity-increment-1652.md.
+
+
+## Increment 1653 — IMPLEMENTED / CI PENDING
+- [x] Added file-form token fixture for two BOS arrays referencing each other.
+- [x] Asserted finite runtime nodes and pointer-identical cycle closure.
+- [x] Asserted true flag and trailing sentinel preservation.
+- [x] Reused vm/vm_test.go; no new test file/helper.
+- [ ] Targeted/full tests, gofmt, race, configured fuzz, Vet, and Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation and any required fixes.
+- Plan: docs/plans/2026-12-21-file-token-bos-mutual-reference-identity-increment-1653.md.

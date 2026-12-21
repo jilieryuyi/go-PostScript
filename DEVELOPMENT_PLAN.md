@@ -3501,3 +3501,14 @@
 - [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
 - [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
 - Plan: docs/plans/2026-12-21-file-token-bos-self-reference-identity-increment-1652.md.
+
+
+## Increment 1653 — file token BOS mutual-reference identity
+- [x] Cover a two-node BOS array cycle through file-form token.
+- [x] Assert both runtime arrays are finite one-element nodes.
+- [x] Assert the second node's back-edge reuses the first runtime array identity.
+- [x] Assert true flag and exact trailing sentinel.
+- [x] Reuse vm/vm_test.go; no new test file/helper.
+- [ ] Run gofmt, targeted/full tests, race, configured fuzz, Vet, and Lexer/Parser 100% coverage gates.
+- [ ] Reconcile hosted CI and fix evidenced failures without stopping development.
+- Plan: docs/plans/2026-12-21-file-token-bos-mutual-reference-identity-increment-1653.md.
