@@ -3905,3 +3905,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Reconcile queued hosted CI runs and fix any evidenced failures.
 - Plan: docs/plans/2026-12-21-vm-readhexstring-token-continuity-increment-1695.md.
+
+## Increment 1696 — Non-EOF string-reader error lifecycle
+- [x] Extend the shared readstring/readhexstring/readline deferred-error regression with a counting closer.
+- [x] Assert each non-EOF reader error preserves operands and destination bytes.
+- [x] Assert each failed operation leaves the file open without invoking its closer.
+- [x] Explicitly close after the failure and assert the underlying closer runs exactly once.
+- [x] Keep all three operator cases together in the existing vm/vm_test.go test.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Reconcile hosted CI runs and fix any evidenced failures.
+- Plan: docs/plans/2026-12-21-vm-string-reader-error-lifecycle-increment-1696.md.
