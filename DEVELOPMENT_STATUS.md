@@ -4020,3 +4020,12 @@
 - [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
 - [ ] Hosted CI reconciliation.
 - Plan: docs/plans/2026-12-21-bos-adjacent-sequence-recovery-increment-1670.md.
+
+## Increment 1671 — IMPLEMENTED / CI PENDING
+- [x] Added recovery-chain coverage for four BOS variants × two header forms.
+- [x] Verified valid first BOS, malformed second BOS diagnostics, payload cursor, and recovery into a later valid BOS.
+- [x] Verified trailing BOS object value and EOF through both Next() and All().
+- [x] Reused lexer/lexer_test.go; no new test file.
+- [ ] gofmt and targeted/full test execution, race, configured fuzz, Vet, Lexer/Parser 100% coverage acceptance.
+- [ ] Hosted CI reconciliation.
+- Plan: docs/plans/2026-12-21-bos-recovery-following-sequence-increment-1671.md.
