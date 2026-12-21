@@ -14516,7 +14516,6 @@ func TestFileBytesAvailableKnownUnknownEOFAndAccess(t *testing.T) {
 	})
 }
 
-
 type dataAndErrorReader struct {
 	data []byte
 	err  error
@@ -14589,7 +14588,6 @@ func TestFileReadDefersErrorsUntilReturnedBytesAreConsumed(t *testing.T) {
 		}
 	})
 }
-
 
 type flushTestWriter struct {
 	bytes.Buffer
