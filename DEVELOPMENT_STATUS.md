@@ -1513,3 +1513,16 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, and hosted CI completion.
 - [ ] Validation pending; documentation-only change does not trigger Go CI.
 - Audit: docs/plans/2026-12-22-vm-operator-semantics-audit-increment-1943.md.
+
+
+## Increment 1944 — AUDIT COMPLETE / VALIDATION PENDING
+- [x] File lifecycle, access, locking, shared endpoint, idempotent close and cleanup reviewed.
+- [x] Read/write count validation, short writes, deferred errors, EOF, pushback and bytesavailable reviewed.
+- [x] flushfile/closefile output/input ordering and failure behavior reviewed.
+- [x] readstring/readline/readhexstring partial reads, terminators, hex decoding and shared stream cursor reviewed.
+- [x] EOF-triggered close and close-error propagation/recovery reviewed.
+- [x] Existing vm/vm_test.go already consolidates extensive stream regression cases; no speculative source changes and no new test files.
+- [x] CI queue checked; visible runs remain queued on older source SHAs.
+- [ ] Local formatting, focused/full tests, Race, configured Fuzz, Vet, hosted CI completion.
+- [ ] Validation pending; docs-only change does not trigger Go CI.
+- Audit: docs/plans/2026-12-22-file-stream-semantics-audit-increment-1944.md.
