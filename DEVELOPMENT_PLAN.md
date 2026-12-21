@@ -5903,3 +5903,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Archive: docs/plans/2026-12-22-string-name-lexer-byte-semantics-audit-increment-1945.md.
+
+
+## Increment 1946 — File write operator semantics audit
+- [x] Audited `write`, `writestring`, and `writehexstring` operand order, file/string access, byte range, raw-byte output, and uppercase hexadecimal encoding.
+- [x] Audited zero-length writes, size-overflow guard, short writes, invalid writer counts, and full-data-plus-error behavior.
+- [x] Confirmed write operators preserve operands on reported failure while documenting that already-published external output cannot be rolled back.
+- [x] Added a consolidated VM regression test for data-plus-error results from both `writestring` and `writehexstring`; tests remain in `vm/vm_test.go`.
+- [x] Earlier CI #4317 formatting failure traced to an older source SHA; current test file contains the normalized formatting.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Archive: docs/plans/2026-12-22-file-write-operator-semantics-increment-1946.md.
