@@ -2639,3 +2639,10 @@
 - Covered large integer precision (beyond exact float64 integer precision), non-integral real distinction, and NaN key rejection.
 - Reused vm/vm_test.go; no production changes or additional test files.
 - Hosted CI validation pending.
+
+
+## 2026-12-21 — Increment 1562 encoded-name and real boundaries
+- Added encoded system-name / literal-name copy equivalence and bidirectional lookup coverage.
+- Added signed-zero equality, positive/negative infinity distinction, and positive 2^63 versus int64 maximum tests.
+- Reused vm/vm_test.go; production code unchanged.
+- Hosted CI validation pending.
