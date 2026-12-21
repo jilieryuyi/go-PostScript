@@ -17,3 +17,5 @@ Audit PostScript file operators against File stream semantics, operand-stack ato
 - [ ] Hosted CI acceptance.
 
 - Expanded the deferred-error test matrix to atomic objects, incomplete composite objects, and comments without line endings.
+
+- Added VM-level closefile regression for simultaneous output Flush and underlying Close errors; both errors remain discoverable, resource finalization is exactly once, and operand is retained.

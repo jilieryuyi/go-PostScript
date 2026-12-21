@@ -3362,3 +3362,8 @@
 - 将文件形式 token 的延迟非 EOF 错误测试扩展为原子对象、未完成复合对象和无换行注释三种输入。
 - 三种场景均验证原始错误传播、操作数栈原子性及文件不被意外关闭。
 - 继续复用 vm/vm_test.go，未新增测试文件；CI 待验证。
+
+## 2026-12-21 — Increment 1630: closefile combined failures
+- 新增 closefile 同时发生输出 Flush 错误和底层 Close 错误的回归测试。
+- 验证 errors.Is 可分别识别两个错误、资源仍完成关闭、Flush/Close 各调用一次且操作数不被消费。
+- 复用 vm/vm_test.go，未新增测试文件；CI 待验证。

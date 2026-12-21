@@ -3263,3 +3263,5 @@
 - [ ] Hosted CI acceptance.
 
 - [x] Expanded file-token deferred-error coverage to atomic tokens, incomplete composites, and unterminated comments; all cases assert original error propagation, operand atomicity, and open-file state.
+
+- [x] Added closefile combined flush/host-close failure coverage: both errors remain discoverable, the resource is finalized once, and the operand remains on the stack.

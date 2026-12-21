@@ -29321,6 +29321,48 @@ func TestCloseFileOperatorPropagatesCloseErrorAtomically(t *testing.T) {
 	}
 }
 
+func TestCloseFileOperatorPreservesFlushAndCloseErrors(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	flushErr := errors.New("closefile flush failed")
+	closeErr := errors.New("closefile host close failed")
+	writer := &vmFlushWriter{flushErr: flushErr}
+	closer := &vmCountingCloser{err: closeErr}
+	file, err := object.NewFile(nil, writer, closer, object.FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	value := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(value); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
+	gotErr := interpreter.Execute(program)
+	if !errors.Is(gotErr, flushErr) || !errors.Is(gotErr, closeErr) {
+		t.Fatalf("closefile error = %v; want both flush %v and close %v", gotErr, flushErr, closeErr)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("closefile consumed operand on error: got %#v, want %#v", context.OperandStack.values, before)
+	}
+	if !file.IsClosed() {
+		t.Fatal("closefile must finalize file even when flush and host close fail")
+	}
+	if writer.flushes != 1 || closer.calls != 1 {
+		t.Fatalf("flush calls = %d, close calls = %d; want 1, 1", writer.flushes, closer.calls)
+	}
+}
+
 func TestFileReadWriteAndClosefileOperators(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
