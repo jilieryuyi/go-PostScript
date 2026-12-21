@@ -656,3 +656,10 @@ These operators consume only caller-authorized object.File values and writable P
 | Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
 | token (file form) | 1 | File / Parsing | implemented | Reads one atomic or balanced composite object; pushes back atomic delimiter; returns token/true or false at EOF; consumes the file operand. | Hosted CI and full PLRM stream/error audit. |
+
+
+## Increment 1600 — bytesavailable (CI pending)
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| bytesavailable | 1 | File / Stream | implemented | Returns a known immediate Len()/Buffered() count, includes pending pushback, and returns -1 after observed EOF or when the count is unknown. | Hosted CI and broader file error semantics audit. |
