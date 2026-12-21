@@ -12,11 +12,12 @@ Verify that strings returned by `search` are shared-storage views with independe
 - No new test file; production changes only if a defect is exposed.
 
 ## Acceptance
-- [ ] ReadOnly and ExecuteOnly restrictions remain local to the selected view.
-- [ ] Sibling/source access remains unchanged.
-- [ ] Shared backing-byte mutations remain visible.
-- [ ] Reuse `vm/vm_test.go`; no excess test files.
+- [x] ReadOnly and ExecuteOnly restrictions remain local to the selected view.
+- [x] Sibling/source access remains unchanged.
+- [x] Shared backing-byte mutations remain visible through an unrestricted sibling.
+- [x] Added `TestSearchStringViewAccessRestrictionsAreIndependent` to existing `vm/vm_test.go`; no new test file or production change.
+- [x] Regression authored in gofmt-compatible style.
 - [ ] Runtime tests and hosted CI terminal result recorded.
 
 ## Status
-Plan created; regression implementation pending. Runtime validation unavailable through GitHub editing workflow.
+Regression implementation committed on `main` (`2adce6d`). Runtime validation unavailable through GitHub editing workflow; no test pass is claimed.
