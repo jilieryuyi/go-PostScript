@@ -4466,3 +4466,11 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-deferred-error-flush-retry-increment-1732.md.
+
+## Increment 1733 — IMPLEMENTED / CI PENDING
+- [x] Added Close idempotency regression after combined Flush and underlying Close failures.
+- [x] Verified both errors remain discoverable, the file becomes closed, and a second Close does not repeat Flush or Close.
+- [x] Reused the existing TestFileCloseFlushesOutputBeforeClosing group in object/object_test.go; no new test file or production change.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-close-terminal-error-increment-1733.md.
