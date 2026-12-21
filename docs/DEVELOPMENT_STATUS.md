@@ -9125,3 +9125,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 覆盖文件已观察 EOF 后，Write 部分写入并同时返回非 EOF 错误；验证写入错误/计数原样保留、追加字节仍可读取、随后重新观察 EOF。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 CI 待验收。
 - 测试提交：`b797a9b`；计划提交：``。实现完成度 100%，验证待完成。
+
+
+## Increment 1824 — Preserve shared EOF after unsuccessful writes
+
+- [x] 在 `object/object_test.go` 新增 table-driven 测试 `TestReadWriteFileDoesNotClearSharedEOFWithoutSuccessfulWriteBytes`。
+- [x] 覆盖共享 ReadWrite 文件观察 EOF 后，零字节+宿主错误、零字节短写、非法写入计数三种失败路径；断言 EOF 状态及 `BytesAvailable == -1` 保持稳定。
+- [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、覆盖率及 CI 待验收。
+- 测试提交：`1ee8c7c`；计划提交：`7e314e3`。实现完成度 100%，验证待完成。
