@@ -4200,3 +4200,12 @@
 - [ ] gofmt and test/analysis gates.
 - [ ] Hosted CI reconciliation.
 - Plan: `docs/plans/2026-12-21-vm-token-readline-deferred-eof-increment-1690.md`.
+
+
+## Increment 1691 — IMPLEMENTED / CI PENDING
+- [x] Added chunked CRLF coverage for token → readline stream positioning.
+- [x] Confirmed the first readline sees the LF remaining after token consumed CR, returning empty / true.
+- [x] Confirmed the following readline returns `Z` / true and leaves the stream open.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-token-readline-chunked-crlf-increment-1691.md`.
