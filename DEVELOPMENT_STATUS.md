@@ -2873,3 +2873,11 @@
 - [x] Normalized excess blank lines.
 - [ ] Hosted CI on final main SHA pending.
 - Plan: `docs/plans/2026-12-21-postscript-atan-exp-boundaries-increment-1547.md`.
+
+
+## Increment 1548 — IMPLEMENTED / CI PENDING
+- [x] Added 8 successful sqrt/ln/log boundary cases (including signed zero for sqrt).
+- [x] Added 12 invalid/domain cases covering zero, negative values, NaN and infinity; existing shared test verifies operand preservation.
+- [x] All tests remain in `vm/vm_test.go`; no new test file.
+- [ ] Hosted CI validation pending.
+- Plan: `docs/plans/2026-12-21-postscript-sqrt-log-boundaries-increment-1548.md`.
