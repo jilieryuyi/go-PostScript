@@ -2635,9 +2635,8 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 		stack.values = append(stack.values, object.Object{Kind: object.BooleanKind, Value: false})
 		return nil
 	}
-	base := stack.Len() - 1
-	stack.values[base] = tokenObject
-	stack.values = append(stack.values, value, object.Object{Kind: object.BooleanKind, Value: true})
+	// The file remains below the parsed object, followed by true.
+	stack.values = append(stack.values, tokenObject, object.Object{Kind: object.BooleanKind, Value: true})
 	return nil
 }
 
@@ -2692,7 +2691,7 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 			continue
 		}
 		if atomic && isPostScriptTokenDelimiter(value) && !(first == '/' && len(buffer) == 1 && value == '/') {
-			if err := file.UnreadByte(value); err != nil {
+			if err := file.UnreadByte(); err != nil {
 				return object.Object{}, false, err
 			}
 			tokenObject, _, found, parseErr := parseOneTokenSource(buffer)
