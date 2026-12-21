@@ -6349,3 +6349,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal result for source SHA `2df3e9eca2a59b26271ffb4df9a5baff60d9adc9`.
 - Plan archive: `docs/plans/2026-12-22-procedure-view-copy-access-order-increment-1992.md`.
+
+
+## Increment 1993 — Procedure interval aload/astore permissions and atomicity
+- [x] Verify `aload` accepts ReadWrite/ReadOnly views and rejects ExecuteOnly/NoAccess views without stack mutation.
+- [x] Verify `aload` stack overflow preserves the full stack and parent Procedure children.
+- [x] Verify `astore` writes through a writable interval view and returns the exact destination view.
+- [x] Verify `astore` rejects ReadOnly/ExecuteOnly/NoAccess views without changing stack or parent children.
+- [x] Keep related tests in `vm/vm_test.go`; no new test file or production change.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal result for source SHA `b6f27729f57a0a2cd2ea4493f0be774d7789659f`.
+- Plan archive: `docs/plans/2026-12-22-procedure-interval-aload-astore-increment-1993.md`.
