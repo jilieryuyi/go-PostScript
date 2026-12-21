@@ -16165,8 +16165,12 @@ func TestArrayPutIntervalInvalidIntegerBoundariesAreAtomic(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				if err := registry.Execute("putinterval", context); err == nil {
+				err = registry.Execute("putinterval", context)
+				if err == nil {
 					t.Fatal("putinterval unexpectedly succeeded")
+				}
+				if tc.name == "maximum int64 index" && !strings.Contains(err.Error(), "9223372036854775809") {
+					t.Fatalf("overflowing range diagnostic = %q; want unsigned end", err)
 				}
 				if context.OperandStack.Len() != len(operands) {
 					t.Fatalf("operand stack length = %d; want %d", context.OperandStack.Len(), len(operands))
@@ -28476,5 +28480,35 @@ func TestCheckedIntervalReportsOverflowSafeEndAndPreservesInputs(t *testing.T) {
 	}
 	if start.Value != int64(math.MaxInt64) || count.Value != int64(math.MaxInt64) {
 		t.Fatalf("checkedInterval mutated its operands: start=%#v count=%#v", start, count)
+	}
+}
+
+func TestStringPutIntervalMaximumStartDiagnosticDoesNotOverflow(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	destination := object.Object{Kind: object.StringKind, Value: object.NewString([]byte("abc"))}
+	source := object.Object{Kind: object.StringKind, Value: object.NewString([]byte("x"))}
+	context, err := NewExecutionContext(8, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []object.Object{
+		destination,
+		{Kind: object.IntegerKind, Value: int64(math.MaxInt64)},
+		source,
+	} {
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	err = registry.Execute("putinterval", context)
+	if err == nil || !strings.Contains(err.Error(), "9223372036854775808") {
+		t.Fatalf("putinterval error = %v; want overflow-safe unsigned endpoint", err)
+	}
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("failed putinterval changed operand stack length to %d", context.OperandStack.Len())
+	}
+	got, readErr := destination.Value.(*object.String).Bytes()
+	if readErr != nil || string(got) != "abc" {
+		t.Fatalf("failed putinterval changed destination to %q, %v", got, readErr)
 	}
 }

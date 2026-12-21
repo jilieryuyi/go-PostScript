@@ -2832,3 +2832,13 @@
 - [ ] Validate formatting, full tests, race, fuzz, Vet, and hosted CI.
 - CI: Increment 1584 passed hosted CI #4121 in full; Increment 1585 hosted CI #4122 was queued at the time of this update.
 - Plan: `docs/plans/2026-12-21-vm-interval-diagnostic-overflow-increment-1586.md`.
+
+
+## Increment 1587 — putinterval diagnostic overflow and failure-state regression
+- [x] Extended the interval-diagnostic audit to both array and string putinterval branches.
+- [x] Fixed both range-error endpoints to use unsigned arithmetic after validating a non-negative start.
+- [x] Strengthened the existing array invalid-boundary test to assert the MaxInt64 diagnostic endpoint.
+- [x] Added a string putinterval MaxInt64 regression in the existing vm/vm_test.go, including operand-stack and destination-byte preservation.
+- [ ] Validate gofmt, full tests, race, fuzz, Vet, and hosted CI.
+- CI tracking: #4121 passed; #4122 and #4123 were still running when this increment began.
+- Plan: `docs/plans/2026-12-21-putinterval-diagnostic-overflow-increment-1587.md`.
