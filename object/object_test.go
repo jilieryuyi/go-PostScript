@@ -18470,3 +18470,67 @@ func TestReadWriteFileFlushOutputFailurePreservesInputForRetry(t *testing.T) {
 		t.Fatalf("Read after successful Flush = %d, %v; want stable EOF", n, err)
 	}
 }
+
+
+type sharedPartialWriteErrorStream struct {
+	data     []byte
+	writeErr error
+}
+
+func (s *sharedPartialWriteErrorStream) Read(p []byte) (int, error) {
+	if len(s.data) == 0 {
+		return 0, io.EOF
+	}
+	n := copy(p, s.data)
+	s.data = s.data[n:]
+	if len(s.data) == 0 {
+		return n, io.EOF
+	}
+	return n, nil
+}
+
+func (s *sharedPartialWriteErrorStream) Write(p []byte) (int, error) {
+	if len(p) == 0 {
+		return 0, nil
+	}
+	s.data = append(s.data, p[0])
+	return 1, s.writeErr
+}
+
+func (s *sharedPartialWriteErrorStream) Len() int { return len(s.data) }
+
+func TestReadWriteFileRecoversSharedEOFAfterPartialWriteError(t *testing.T) {
+	writeErr := errors.New("partial shared write failure")
+	stream := &sharedPartialWriteErrorStream{
+		data:     []byte("a"),
+		writeErr: writeErr,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("observe EOF = %d, %v; want 0, EOF", n, err)
+	}
+
+	if n, err := file.Write([]byte("bc")); n != 1 || !errors.Is(err, writeErr) {
+		t.Fatalf("partial Write after EOF = %d, %v; want 1 and original write error", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after partial write error = %d, %v; want 1", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read appended byte after partial write error = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after consuming appended byte = %d, %v; want 0 before EOF is observed", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after appended byte = %d, %v; want EOF", n, err)
+	}
+}
