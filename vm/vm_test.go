@@ -29747,3 +29747,81 @@ func TestReadLinePreservesByteAfterBareCRAndStopsAtBufferLimit(t *testing.T) {
 		t.Fatalf("byte after bare CR = %q, %v; want Z, true", got, terminated)
 	}
 }
+
+func TestReadOperatorStackOverflowRestoresByteAndAllowsEOFResult(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(2, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file, err := object.NewFile(strings.NewReader("A"), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	filler := object.Object{Kind: object.IntegerKind, Value: int64(99)}
+	fileObject := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(filler); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+	if err := interpreter.Execute(program); err == nil {
+		t.Fatal("read with full result stack succeeded")
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("stack after overflow = %#v, want %#v", context.OperandStack.values, before)
+	}
+	if _, err := context.OperandStack.Pop(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := context.OperandStack.Pop(); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(fileObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("read after freeing stack capacity: %v", err)
+	}
+	flag, err := context.OperandStack.Pop()
+	if err != nil || flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("read flag = %#v, err=%v; want true", flag, err)
+	}
+	char, err := context.OperandStack.Pop()
+	if err != nil || char.Kind != object.IntegerKind || char.Value != int64('A') {
+		t.Fatalf("read character = %#v, err=%v; want A", char, err)
+	}
+
+	eofContext, err := NewExecutionContext(1, 2, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	eofInterpreter, err := NewInterpreter(eofContext, registry, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	eofFile, err := object.NewFile(strings.NewReader(""), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := eofContext.OperandStack.Push(object.Object{Kind: object.FileKind, Value: eofFile}); err != nil {
+		t.Fatal(err)
+	}
+	if err := eofInterpreter.Execute(program); err != nil {
+		t.Fatalf("EOF read at full stack: %v", err)
+	}
+	got, err := eofContext.OperandStack.Pop()
+	if err != nil || got.Kind != object.BooleanKind || got.Value != false {
+		t.Fatalf("EOF read result = %#v, err=%v; want false", got, err)
+	}
+}
