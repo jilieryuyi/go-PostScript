@@ -3375,3 +3375,11 @@
 - 验证文件状态关闭且底层 Close 恰好调用一次。
 - 测试集中复用 vm/vm_test.go，没有新增测试文件。
 - CI 待验证；失败后继续修复，不阻断后续增量。
+
+
+## 2026-12-21 — Increment 1632: file EOF after final data
+- 补充文件操作符在读取最后一段数据并于同一次操作中遇到 EOF 时的生命周期测试。
+- 覆盖 readstring、readhexstring、readline 和文件形式 token。
+- 验证隐式关闭及底层 Close 只调用一次。
+- 测试继续集中在 vm/vm_test.go。
+- Hosted CI 待验证。
