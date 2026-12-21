@@ -2566,9 +2566,17 @@ func operatorToken(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if value.Kind != object.StringKind {
-		return fmt.Errorf("vm: token requires a string")
+	switch value.Kind {
+	case object.StringKind:
+		return operatorStringToken(c, value)
+	case object.FileKind:
+		return operatorFileToken(c, value)
+	default:
+		return fmt.Errorf("vm: token requires a string or file")
 	}
+}
+
+func operatorStringToken(c *ExecutionContext, value object.Object) error {
 	value = normalizeRuntimeObject(value)
 	input, ok := value.Value.(*object.String)
 	if !ok || input == nil {
@@ -2578,7 +2586,7 @@ func operatorToken(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	tokens, hasToken, err := scanOneToken(source)
+	tokenObject, endOffset, hasToken, err := parseOneTokenSource(source)
 	if err != nil {
 		return err
 	}
@@ -2586,18 +2594,6 @@ func operatorToken(c *ExecutionContext) error {
 		c.OperandStack.values[c.OperandStack.Len()-1] = object.Object{Kind: object.BooleanKind, Value: false}
 		return nil
 	}
-	parsed, err := parser.New(tokens).Parse()
-	if err != nil {
-		return fmt.Errorf("vm: token: %w", err)
-	}
-	program, err := object.Convert(parsed)
-	if err != nil {
-		return fmt.Errorf("vm: token: %w", err)
-	}
-	if len(program.Objects) != 1 {
-		return fmt.Errorf("vm: token expected one object, parsed %d", len(program.Objects))
-	}
-	endOffset := tokens[len(tokens)-2].End.Offset
 	if endOffset < 0 || endOffset > input.Len() {
 		return fmt.Errorf("vm: token produced invalid remainder offset %d", endOffset)
 	}
@@ -2609,14 +2605,146 @@ func operatorToken(c *ExecutionContext) error {
 	if stack.Len() > stack.limit-2 {
 		return ErrStackOverflow
 	}
-	// The complete result is validated before replacing the source operand.
-	// PostScript token leaves object, post-string, and true in that order.
-	stack.values[stack.Len()-1] = normalizeRuntimeObject(program.Objects[0])
+	stack.values[stack.Len()-1] = tokenObject
 	stack.values = append(stack.values,
 		object.Object{Kind: object.StringKind, Value: remainder},
 		object.Object{Kind: object.BooleanKind, Value: true},
 	)
 	return nil
+}
+
+func operatorFileToken(c *ExecutionContext, value object.Object) error {
+	file, err := fileOperand(value, "token")
+	if err != nil {
+		return err
+	}
+	if !file.CanRead() {
+		return fmt.Errorf("vm: token: file is not readable")
+	}
+	stack := c.OperandStack
+	// A successful file token leaves token, file, and true. Reserve the
+	// maximum result growth before consuming any input bytes.
+	if stack.Len() > stack.limit-2 {
+		return ErrStackOverflow
+	}
+	tokenObject, found, err := scanFileToken(file)
+	if err != nil {
+		return fmt.Errorf("vm: token: %w", err)
+	}
+	if !found {
+		stack.values = append(stack.values, object.Object{Kind: object.BooleanKind, Value: false})
+		return nil
+	}
+	base := stack.Len() - 1
+	stack.values[base] = tokenObject
+	stack.values = append(stack.values, value, object.Object{Kind: object.BooleanKind, Value: true})
+	return nil
+}
+
+// scanFileToken reads one complete object from a file. Atomic tokens stop
+// before their delimiter and push that delimiter back; strings and balanced
+// composites stop exactly at their closing delimiter.
+func scanFileToken(file *object.File) (object.Object, bool, error) {
+	buffer := make([]byte, 0, 64)
+	var first byte
+	atomic := false
+	for {
+		value, err := readStreamByte(file, "token")
+		if err == io.EOF {
+			if len(buffer) == 0 {
+				return object.Object{}, false, nil
+			}
+			tokenObject, _, _, parseErr := parseOneTokenSource(buffer)
+			return tokenObject, parseErr == nil, parseErr
+		}
+		if err != nil {
+			return object.Object{}, false, err
+		}
+		if len(buffer) == 0 {
+			if isPostScriptWhitespace(value) {
+				continue
+			}
+			if value == '%' {
+				for {
+					commentByte, commentErr := readStreamByte(file, "token")
+					if commentErr == io.EOF {
+						return object.Object{}, false, nil
+					}
+					if commentErr != nil {
+						return object.Object{}, false, commentErr
+					}
+					if commentByte == '\n' || commentByte == '\r' {
+						break
+					}
+				}
+				continue
+			}
+			first = value
+			atomic = !isCompositeOrStringStart(first) && first < 0x80
+			buffer = append(buffer, value)
+			if atomic {
+				continue
+			}
+			tokenObject, _, found, parseErr := parseOneTokenSource(buffer)
+			if parseErr == nil && found {
+				return tokenObject, true, nil
+			}
+			continue
+		}
+		if atomic && isPostScriptTokenDelimiter(value) && !(first == '/' && len(buffer) == 1 && value == '/') {
+			if err := file.UnreadByte(value); err != nil {
+				return object.Object{}, false, err
+			}
+			tokenObject, _, found, parseErr := parseOneTokenSource(buffer)
+			if parseErr != nil {
+				return object.Object{}, false, parseErr
+			}
+			return tokenObject, found, nil
+		}
+		buffer = append(buffer, value)
+		if !atomic {
+			tokenObject, _, found, parseErr := parseOneTokenSource(buffer)
+			if parseErr == nil && found {
+				return tokenObject, true, nil
+			}
+		}
+	}
+}
+
+func parseOneTokenSource(source []byte) (object.Object, int, bool, error) {
+	tokens, hasToken, err := scanOneToken(source)
+	if err != nil || !hasToken {
+		return object.Object{}, 0, hasToken, err
+	}
+	parsed, err := parser.New(tokens).Parse()
+	if err != nil {
+		return object.Object{}, 0, false, err
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		return object.Object{}, 0, false, err
+	}
+	if len(program.Objects) != 1 {
+		return object.Object{}, 0, false, fmt.Errorf("token expected one object, parsed %d", len(program.Objects))
+	}
+	endOffset := tokens[len(tokens)-2].End.Offset
+	return normalizeRuntimeObject(program.Objects[0]), endOffset, true, nil
+}
+
+func isCompositeOrStringStart(value byte) bool {
+	return value == '(' || value == '[' || value == '{' || value == '<' || value >= 0x80
+}
+
+func isPostScriptTokenDelimiter(value byte) bool {
+	if isPostScriptWhitespace(value) {
+		return true
+	}
+	switch value {
+	case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%':
+		return true
+	default:
+		return false
+	}
 }
 
 // scanOneToken reads exactly one top-level PostScript object. Composite
