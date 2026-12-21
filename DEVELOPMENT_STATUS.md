@@ -1907,3 +1907,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
 - [ ] Hosted CI acceptance pending.
 - Plan: docs/plans/2026-12-22-procedure-bulk-write-access-order-increment-1976.md.
+
+
+## Increment 1977 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added putinterval and copy overlap regressions using aliased getinterval views.
+- [x] No new test files; implementation retained after source audit confirmed detached source snapshots.
+- [ ] Local formatting/tests/Race/Fuzz/Vet/coverage not executed.
+- [ ] Hosted CI acceptance pending.
+- Plan: docs/plans/2026-12-22-overlapping-array-interval-snapshots-increment-1977.md.
