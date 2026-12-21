@@ -2364,3 +2364,9 @@
 - [x] Confirmed the existing implementation already satisfies the added expected semantics; no production change was necessary.
 - [ ] Hosted CI acceptance on the final main SHA.
 - Plan: `docs/plans/2026-12-21-integer-division-modulo-sign-boundaries-increment-1534.md`.
+
+
+### Increment 1534 — COMPLETED
+- [x] Both-negative `idiv` and `mod` cases plus signed int64 boundary cases are covered in existing `vm/vm_test.go`.
+- [x] CI #3900 passed on exact SHA `ef6fa7f5fbd1662bb830756727d596a81a06bf58`: formatting, full tests, Lexer/Parser 100% coverage, Race, all three Fuzz targets, Vet, and diagnostics.
+- Plan: `docs/plans/2026-12-21-integer-division-modulo-sign-boundaries-increment-1534.md`.
