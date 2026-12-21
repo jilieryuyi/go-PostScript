@@ -4463,3 +4463,12 @@
 - Reused object/object_test.go; no production change or additional test file.
 - Formatting, local test gates, and hosted CI validation remain pending.
 - Plan: docs/plans/2026-12-21-object-file-concurrent-state-queries-increment-1767.md.
+
+
+## 2026-12-21 — Increment 1768: CI trigger scope
+- Audited .github/workflows/ci.yml and found documentation paths in both push and pull_request filters. Each plan/status/log update therefore queued another full Go CI run.
+- Removed docs/plans/**, DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md, DEVELOPMENT_LOG.md, and README.md from those path filters. Go files, go.mod/go.sum, workflow files, and testdata/postscript/** remain covered. workflow_dispatch remains available.
+- This reduces redundant documentation-only runs while retaining validation for executable source, dependency, CI, and parser corpus changes.
+- Latest observed Actions queue contained 20 queued runs and no completed failures; no failed logs were available to inspect at that time.
+- Hosted validation of the workflow change and existing queue monitoring remain pending.
+- Plan: docs/plans/2026-12-21-ci-documentation-trigger-scope-increment-1768.md.
