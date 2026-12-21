@@ -3398,7 +3398,7 @@
 ## Increment 1601 — IMPLEMENTED / CI PENDING
 - [x] object.File.Read now defers reader errors returned with non-empty data, preventing stream operators from dropping one-shot errors.
 - [x] UnreadByte pushback is delivered before a deferred error.
-- [x] EOF is recorded when returned together with final data; bytesavailable consequently reports -1 immediately.
+- [x] EOF is recorded when returned together with final data; bytesavailable reports -1 unless a wrapper-level pushed-back byte remains, in which case it reports 1.
 - [x] Regression cases are grouped in existing object/object_test.go; no new test file.
 - [ ] Hosted CI acceptance for formatting, full tests, Race, Fuzz, Vet, and Lexer/Parser 100% statement coverage.
 - Plan: docs/plans/2026-12-21-file-reader-deferred-error-increment-1601.md.
