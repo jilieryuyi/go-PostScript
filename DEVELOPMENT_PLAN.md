@@ -2754,3 +2754,11 @@
 - [x] Add grouped helper and operator regressions to existing vm/vm_test.go; verify failed bind preserves procedure contents.
 - [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
 - Plan: docs/plans/2026-12-21-postscript-bind-dictionary-context-guards-increment-1578.md.
+
+
+## Increment 1579 — bind recursive composite cycle protection
+- [x] Track active child-slice identities during recursive bind traversal.
+- [x] Reject cyclic executable composites while allowing repeated acyclic references across branches.
+- [x] Add grouped regression tests for self-reference, procedure preservation, and shared acyclic arrays in existing vm/vm_test.go.
+- [ ] Verify formatting, focused/full tests, race, fuzz, vet, and hosted CI.
+- Plan: docs/plans/2026-12-21-postscript-bind-recursive-cycle-guards-increment-1579.md.
