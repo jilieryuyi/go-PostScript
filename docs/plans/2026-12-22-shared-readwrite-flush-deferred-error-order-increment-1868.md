@@ -11,12 +11,12 @@ Ensure a shared ReadWrite file does not lose wrapper pushback or reorder a defer
 - No new test file and no production changes unless the regression exposes a defect.
 
 ## Validation
-- [ ] gofmt
-- [ ] focused shared ReadWrite Flush test
+- [ ] gofmt (not run in this environment)
+- [ ] focused shared ReadWrite Flush test (not run in this environment)
 - [ ] full `go test ./...`
 - [ ] Race
 - [ ] configured Fuzz and Vet
-- [ ] hosted Go CI
+- [x] Hosted Go CI #5264 (`50864724756`) created for regression commit `c2fdd7d4`; its `test` job is queued.
 - [ ] coverage gates
 
 ## Progress
