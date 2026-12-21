@@ -8513,3 +8513,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ### CI checkpoint — reader EOF increments 1813–1815
 - 跟踪 Go CI #5192（`53d8e27`）、#5193（`93d0a29`）、#5194（`a253d95`）：目前均 queued；#5194 job `156938192072` 尚无 steps/logs，combined status 暂无检查结果。
 - 该队列尚未执行到格式化/测试步骤，因此不得将任何增量标记为 CI 通过。后续继续推进并在运行器启动后检查失败日志。
+
+
+## Increment 1816 — data-plus-error string reader recovery
+
+- 使用 `vmSequencedReader` 构造单次底层 `Read` 返回 `n>0` 与非 EOF error，后续再提供恢复数据和 EOF。
+- `readstring` / `readhexstring` 首次调用均应在延迟错误处失败且保持操作数、目标字符串不变；重试验证恢复数据和 false 完成标志。十六进制路径验证错误前消费的高位 nibble 不跨调用保留。
+- 修正重试最终 EOF 的预期：恢复读取仍需探测 EOF 才能返回未填满结果，因此文件关闭一次。测试集中于 `vm/vm_test.go`，未修改生产实现。
