@@ -3830,10 +3830,72 @@ func TestSearchAndAnchorSearchReturnPostScriptStackOrder(t *testing.T) {
 			}
 		})
 	}
+
+	for _, operator := range []string{"search", "anchorsearch"} {
+		for _, test := range []struct {
+			name, source, seek string
+			found              bool
+			pre, match, post   string
+		}{
+			{name: "empty seek in non-empty source", source: "alphabet", seek: "", found: true, pre: "", match: "", post: "alphabet"},
+			{name: "empty source and empty seek", source: "", seek: "", found: true, pre: "", match: "", post: ""},
+			{name: "non-empty seek in empty source", source: "", seek: "a", found: false},
+		} {
+			t.Run(operator+"/"+test.name, func(t *testing.T) {
+				ctx, err := NewExecutionContext(8, 2, 32)
+				if err != nil {
+					t.Fatal(err)
+				}
+				source := object.StringFromText(test.source)
+				for _, operand := range []object.Object{
+					{Kind: object.StringKind, Value: source},
+					{Kind: object.StringKind, Value: object.StringFromText(test.seek)},
+				} {
+					if err := ctx.OperandStack.Push(operand); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := registry.Execute(operator, ctx); err != nil {
+					t.Fatalf("%s: %v", operator, err)
+				}
+				if ctx.OperandStack.Len() != 2 && !test.found {
+					t.Fatalf("failed search stack depth=%d; want 2", ctx.OperandStack.Len())
+				}
+				if test.found && ctx.OperandStack.Len() != 4 {
+					t.Fatalf("successful search stack depth=%d; want 4", ctx.OperandStack.Len())
+				}
+				flag, err := ctx.OperandStack.Pop()
+				if err != nil || flag.Kind != object.BooleanKind || flag.Value != test.found {
+					t.Fatalf("search flag=%#v, err=%v; want %v", flag, err, test.found)
+				}
+				if !test.found {
+					original, err := ctx.OperandStack.Pop()
+					if err != nil || original.Value != source {
+						t.Fatalf("failed search source=%#v, err=%v; want original source", original, err)
+					}
+					if got, err := source.Text(); err != nil || got != test.source {
+						t.Fatalf("failed search source text=%q, err=%v; want %q", got, err, test.source)
+					}
+					return
+				}
+				for _, want := range []string{test.pre, test.match, test.post} {
+					part, err := ctx.OperandStack.Pop()
+					if err != nil {
+						t.Fatal(err)
+					}
+					view, ok := part.Value.(*object.String)
+					if part.Kind != object.StringKind || !ok || view == nil {
+						t.Fatalf("search result part=%#v; want string view", part)
+					}
+					if got, err := view.Text(); err != nil || got != want {
+						t.Fatalf("search result=%q, err=%v; want %q", got, err, want)
+					}
+				}
+			})
+		}
+	}
 }
 
-// TestSearchStringViewsShareStorageAndKeepIndependentAccess verifies search
-// returns substring views over the original bytes without sharing access state.
 func TestSearchStringViewsShareStorageAndKeepIndependentAccess(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	source := object.StringFromText("alphabet")
