@@ -7806,3 +7806,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Status: regression implementation complete; runtime/CI validation pending.
 - Test commit: `d8ae8cf9733309e1c752cbd62e4b4f21799e69bc`; plan update: `02d5374ab2e7d706171343beb935b9305b93dc83`.
 - Plan: `docs/plans/2026-12-22-nested-mark-scope-increment-2031.md`.
+
+
+## Increment 2032 — 2026-12-22: Empty-pattern search boundaries
+- [x] Extend the existing Search/AnchorSearch stack-order test with empty seek against non-empty source and empty source/seek.
+- [x] Verify both operators match an empty seek at offset zero and return empty pre/match plus complete source as post.
+- [x] Verify empty source plus empty seek returns three empty views; non-empty seek against empty source returns false and preserves source.
+- [x] Assert success/failure stack depths and result order; reuse `vm/vm_test.go`, no new test file or production changes.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal result.
+- Status: regression implementation complete; runtime/CI validation pending.
+- Test commit: `2774c3ba219f331f6bfa525d65dc7a06ce6fbf83`; plan update: `61893f2dea85abf3d0a776a43aff55313f092f23`.
+- Plan: `docs/plans/2026-12-22-empty-search-pattern-boundaries-increment-2032.md`.
