@@ -6807,3 +6807,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Group regression tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI (runtime validation pending).
 - Plan archive: docs/plans/2026-12-22-nested-managed-string-get-increment-2046.md.
+## Increment 2047 — Nested managed-string view put semantics
+- [ ] Verify nested getinterval string views use view-relative put indices and update only the target source byte.
+- [ ] Cover negative/end bounds and ReadOnly/ExecuteOnly/NoAccess write rejection with operand/source atomicity.
+- [ ] Group tests in vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-nested-managed-string-put-increment-2047.md.
