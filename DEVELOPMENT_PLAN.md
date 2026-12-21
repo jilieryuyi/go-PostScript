@@ -5205,3 +5205,10 @@
 - [x] Add regression proving bytes published before the error remain readable after a previously observed EOF.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-readwrite-shared-failed-flush-published-data-increment-1851.md`. Implementation committed; validation pending.
+
+## Increment 1852 — partial shared Flush failure and retry
+- [x] Extended sharedFlushAppendStream with an optional partial publication limit; default behavior remains unchanged.
+- [x] Added regression for partial publication followed by Flush error, reading the published prefix, then successful retry of the staged suffix.
+- [x] Verified no stale EOF, no loss of staged suffix, and stable EOF after retry.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-readwrite-partial-flush-retry-increment-1852.md`. Test coverage committed; validation pending.
