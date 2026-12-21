@@ -88,3 +88,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-shared-close-order-increment-1743.md.
+
+
+## Increment 1744 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a shared partial short-write regression after the reader has reached EOF.
+- [x] Verified io.ErrShortWrite and the accepted prefix count are preserved.
+- [x] Retried only the unwritten suffix; verified exact readable bytes, availability counts, and stable EOF.
+- [x] Reused partialWriteSharedStream and object/object_test.go; no production change or new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-partial-short-write-recovery-increment-1744.md.
