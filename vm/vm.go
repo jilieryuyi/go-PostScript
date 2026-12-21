@@ -335,7 +335,18 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 		return fmt.Errorf("vm: dictionary stack limit %d cannot hold systemdict and userdict", c.DictionaryStack.limit)
 	}
 	names := operators.Names()
-	system, err := object.NewDictionary(len(names))
+	// PostScript's boolean and null literals are predefined values in systemdict,
+	// not executable operators. Keep them in the same lookup namespace so they
+	// can be shadowed and inspected like other built-in names.
+	constants := []struct {
+		name  string
+		value object.Object
+	}{
+		{name: "true", value: object.Object{Kind: object.BooleanKind, Value: true}},
+		{name: "false", value: object.Object{Kind: object.BooleanKind, Value: false}},
+		{name: "null", value: object.Object{Kind: object.NullKind}},
+	}
+	system, err := object.NewDictionary(len(names) + len(constants))
 	if err != nil {
 		return err
 	}
@@ -347,6 +358,12 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 		key := object.Object{Kind: object.LiteralNameKind, Value: name}
 		value := object.Object{Kind: object.OperatorKind, Value: name}
 		if err := system.Put(key, value); err != nil {
+			return err
+		}
+	}
+	for _, constant := range constants {
+		key := object.Object{Kind: object.LiteralNameKind, Value: constant.name}
+		if err := system.Put(key, constant.value); err != nil {
 			return err
 		}
 	}
