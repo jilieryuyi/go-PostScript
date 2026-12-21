@@ -5116,3 +5116,9 @@
 - Reused the existing VM test file; no production change.
 - Local execution and hosted CI validation remain pending.
 
+
+## 2026-12-22 — Increment 1884: forall dictionary mutation snapshot
+- Added coverage proving that dictionary iteration emits the pre-iteration key/value snapshot while writes from the procedure still mutate the backing dictionary.
+- Reused the existing VM test file; no production change.
+- Local execution and hosted CI validation remain pending.
+
