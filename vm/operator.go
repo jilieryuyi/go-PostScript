@@ -984,6 +984,9 @@ func operatorUserDict(c *ExecutionContext) error {
 // operatorExec schedules an operand object for execution. It consumes the
 // operand only after the execution stack has accepted the scheduled work.
 func operatorExec(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: exec requires an available execution context and operand stack")
+	}
 	if c.ExecutionStack == nil {
 		return fmt.Errorf("vm: exec requires an active interpreter")
 	}
@@ -1106,6 +1109,9 @@ func writeStringBuffer(buffer *object.String, text string, operator string) (*ob
 }
 
 func operatorCVS(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: cvs requires an available execution context and operand stack")
+	}
 	bufferValue, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -1135,6 +1141,9 @@ func operatorCVS(c *ExecutionContext) error {
 }
 
 func operatorCVRS(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: cvrs requires an available execution context and operand stack")
+	}
 	bufferValue, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
@@ -1226,6 +1235,9 @@ func bindChildren(c *ExecutionContext, children []object.Object) ([]object.Objec
 // operatorBind binds executable operator names in a procedure, including
 // nested procedures, while leaving literal and non-operator names untouched.
 func operatorBind(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: bind requires an available execution context and operand stack")
+	}
 	procedure, err := c.OperandStack.Peek(0)
 	if err != nil {
 		return err
