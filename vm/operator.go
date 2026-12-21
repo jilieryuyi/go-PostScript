@@ -3950,12 +3950,15 @@ func operatorRead(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if c.OperandStack.Len() >= c.OperandStack.Limit() {
-		return ErrStackOverflow
-	}
 	var one [1]byte
 	n, readErr := file.Read(one[:])
 	if n == 1 {
+		if c.OperandStack.Len() >= c.OperandStack.Limit() {
+			if err := file.UnreadByte(one[0]); err != nil {
+				return fmt.Errorf("vm: read: restore byte after stack overflow: %w", err)
+			}
+			return ErrStackOverflow
+		}
 		c.OperandStack.values[len(c.OperandStack.values)-1] = object.Object{Kind: object.IntegerKind, Value: int64(one[0])}
 		return c.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
 	}
