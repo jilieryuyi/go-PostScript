@@ -6116,5 +6116,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Enforce read/write/execute permissions across array operators, length, bind, forall, and control operators.
 - [x] Preserve procedure interval view storage sharing and access restrictions.
 - [x] Add grouped access/alias/view regressions in existing vm/vm_test.go.
+- [x] Cover rcheck/wcheck across all four procedure access modes.
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI.
 - Plan: `docs/plans/2026-12-22-procedure-access-permissions-increment-1969.md`.
