@@ -5323,3 +5323,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5261 (`50863828867`) covers regression commit `faf5f5d7`; its `test` job is queued with no executed steps. Earlier #5260, #5259, #5258, #5257, #5256, #5253, #5252, and #5250 are also queued. Local gofmt/tests remain unrun because github.com DNS resolution is unavailable.
 - Plan: `docs/plans/2026-12-22-file-flush-short-discard-retry-increment-1865.md`. Regression coverage committed; validation pending.
+
+
+## Increment 1866 — zero-progress buffered Discard remains retryable
+- [x] Reuse the existing `transientDiscardReader` fixture and `object/object_test.go`; no new test file.
+- [x] Cover a buffered Discard that returns zero bytes and nil error; Flush must report `io.ErrUnexpectedEOF` without losing wrapper pushback.
+- [x] Verify the pushed-back byte is replayed exactly once, a subsequent Flush retries the still-buffered input, and EOF becomes stable.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-flush-zero-progress-discard-retry-increment-1866.md`. Regression coverage committed; validation pending.
