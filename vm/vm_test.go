@@ -45234,3 +45234,70 @@ func TestArrayAndStringConstructorsRejectMalformedIntegerPayloadsAtomically(t *t
 		})
 	}
 }
+
+func TestIndexAndRollRejectMalformedIntegerPayloadsAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	tests := []struct {
+		name     string
+		operator string
+		operands []object.Object
+	}{
+		{
+			name: "index string payload",
+			operator: "index",
+			operands: []object.Object{{Kind: object.IntegerKind, Value: int64(41)}, {Kind: object.IntegerKind, Value: "0"}},
+		},
+		{
+			name: "index unsigned payload",
+			operator: "index",
+			operands: []object.Object{{Kind: object.IntegerKind, Value: int64(41)}, {Kind: object.IntegerKind, Value: uint64(0)}},
+		},
+		{
+			name: "index nil payload",
+			operator: "index",
+			operands: []object.Object{{Kind: object.IntegerKind, Value: int64(41)}, {Kind: object.IntegerKind, Value: nil}},
+		},
+		{
+			name: "roll malformed count",
+			operator: "roll",
+			operands: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(2)},
+				{Kind: object.IntegerKind, Value: "1"},
+				{Kind: object.IntegerKind, Value: int64(7)},
+			},
+		},
+		{
+			name: "roll malformed shift",
+			operator: "roll",
+			operands: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(2)},
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.IntegerKind, Value: uint64(1)},
+			},
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			ctx, err := NewExecutionContext(8, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sentinel := object.Object{Kind: object.BooleanKind, Value: true}
+			if err := ctx.OperandStack.Push(sentinel); err != nil {
+				t.Fatal(err)
+			}
+			for _, operand := range tc.operands {
+				if err := ctx.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			if err := registry.Execute(tc.operator, ctx); err == nil {
+				t.Fatalf("%s unexpectedly accepted malformed integer operand", tc.operator)
+			}
+			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+				t.Fatalf("%s failure changed operand stack: before=%#v after=%#v", tc.operator, before, ctx.OperandStack.values)
+			}
+		})
+	}
+}
