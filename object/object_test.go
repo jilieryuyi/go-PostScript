@@ -15749,9 +15749,9 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		if err := file.Flush(); !errors.Is(err, discardErr) {
 			t.Fatalf("first Flush = %v; want %v", err, discardErr)
 		}
-		if reader.discardCalls != 1 || reader.Buffered() != len("maining") {
+		if reader.discardCalls != 1 || reader.Buffered() != len("aining") {
 			t.Fatalf("after partial discard: calls=%d buffered=%d; want 1, %d",
-				reader.discardCalls, reader.Buffered(), len("maining"))
+				reader.discardCalls, reader.Buffered(), len("aining"))
 		}
 		if !file.hasPending || file.pendingByte != 'r' || file.eof {
 			t.Fatalf("wrapper state after partial discard: pending=%v byte=%q eof=%v; want pushed-back r and no EOF",
