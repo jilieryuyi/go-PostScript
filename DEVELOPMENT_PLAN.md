@@ -2899,3 +2899,10 @@
 - [x] Add a mutation-during-iteration regression proving iteration uses the pre-execution snapshot while source mutations remain visible.
 - [ ] Run formatting, full tests, race, fuzz, Vet, and hosted CI; repair any failures and rerun.
 - Plan: `docs/plans/2026-12-21-postscript-forall-control-flow-regressions-increment-1589.md`.
+
+
+## Increment 1590 — predefined PostScript literal constants
+- [x] Add true, false, and null as literal values in systemdict, not operator implementations.
+- [x] Add grouped dictionary-lookup and executable-name-resolution tests in vm/vm_test.go.
+- [ ] Hosted CI acceptance and any follow-up fixes.
+- Plan: docs/plans/2026-12-21-postscript-literal-systemdict-constants-increment-1590.md.
