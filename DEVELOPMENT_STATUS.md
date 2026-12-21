@@ -4066,3 +4066,12 @@
 - [ ] Hosted CI reconciliation.
 - [x] Follow-up review uses `ExecutionStack.Clear()` rather than mutating stack storage directly.
 - Plan: `docs/plans/2026-12-21-vm-bos-ascii-composite-continuity-increment-1675.md`.
+
+
+## Increment 1676 — IMPLEMENTED / CI PENDING
+- [x] Added eight BOS encoding/header combinations for empty ASCII composites.
+- [x] Verified empty array, empty dictionary, empty string, trailing name, EOF false result, and exactly-once close.
+- [x] Reused `vm/vm_test.go`; no standalone test file.
+- [ ] gofmt and test/analysis gates.
+- [ ] Hosted CI reconciliation.
+- Plan: `docs/plans/2026-12-21-vm-bos-empty-composites-eof-increment-1676.md`.

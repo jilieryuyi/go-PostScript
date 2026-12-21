@@ -32821,6 +32821,112 @@ func TestTokenFileOperatorBOSFollowedByASCIIComposites(t *testing.T) {
 	}
 }
 
+func TestTokenFileOperatorBOSFollowedByEmptyCompositesAndEOF(t *testing.T) {
+	encodings := []struct {
+		name string
+		typ  byte
+	}{
+		{name: "big-endian", typ: 128},
+		{name: "little-endian", typ: 129},
+		{name: "big-endian-native-real", typ: 130},
+		{name: "little-endian-native-real", typ: 131},
+	}
+	for _, encoding := range encodings {
+		for _, extended := range []bool{false, true} {
+			t.Run(encoding.name+"/"+map[bool]string{false: "normal", true: "extended"}[extended], func(t *testing.T) {
+				var source []byte
+				if extended {
+					source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+				} else {
+					source = []byte{encoding.typ, 1, 0, 12}
+				}
+				source = append(source,
+					1, 0, 0, 0, 0, 0, 0, 42,
+					'[', ']',
+					'<', '<', ' ', '>', '>',
+					'(', ')',
+					'x',
+				)
+				closer := &vmCountingCloser{}
+				file, err := object.NewFile(bytes.NewReader(source), nil, closer, object.FileReadOnly)
+				if err != nil {
+					t.Fatal(err)
+				}
+				context, err := NewExecutionContext(8, 2, 64)
+				if err != nil {
+					t.Fatal(err)
+				}
+				interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+				if err != nil {
+					t.Fatal(err)
+				}
+				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+				readToken := func(label string, wantKind object.Kind) object.Object {
+					t.Helper()
+					if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+						t.Fatal(err)
+					}
+					if err := interpreter.Execute(program); err != nil {
+						t.Fatalf("%s token: %v", label, err)
+					}
+					if context.OperandStack.Len() != 2 {
+						t.Fatalf("%s stack depth = %d; want token and true", label, context.OperandStack.Len())
+					}
+					token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+					if token.Kind != wantKind || flag.Kind != object.BooleanKind || flag.Value != true {
+						t.Fatalf("%s result = %#v / %#v; want %s / true", label, token, flag, wantKind)
+					}
+					context.OperandStack.Clear()
+					return token
+				}
+				bos := readToken("BOS", object.ArrayKind)
+				if len(bos.Children) != 1 || bos.Children[0].Kind != object.IntegerKind || bos.Children[0].Value != int64(42) {
+					t.Fatalf("BOS wrapper = %#v; want [42]", bos)
+				}
+				emptyArray := readToken("empty ASCII array", object.ArrayKind)
+				if len(emptyArray.Children) != 0 {
+					t.Fatalf("empty ASCII array = %#v; want no children", emptyArray)
+				}
+				emptyDictionary := readToken("empty ASCII dictionary", object.DictionaryKind)
+				if len(emptyDictionary.Children) != 0 {
+					t.Fatalf("empty ASCII dictionary = %#v; want no children", emptyDictionary)
+				}
+				emptyString := readToken("empty ASCII string", object.StringKind)
+				stringValue, ok := emptyString.Value.(*object.String)
+				if !ok {
+					t.Fatalf("empty string payload = %T; want *object.String", emptyString.Value)
+				}
+				if got, err := stringValue.Text(); err != nil || got != "" {
+					t.Fatalf("empty string text = %q, err=%v; want empty string", got, err)
+				}
+				name := readToken("following ASCII name", object.LiteralNameKind)
+				if name.Value != "x" {
+					t.Fatalf("following ASCII name = %#v; want literal name x", name)
+				}
+				if file.IsClosed() {
+					t.Fatal("file closed before EOF was requested")
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+					t.Fatal(err)
+				}
+				if err := interpreter.Execute(program); err != nil {
+					t.Fatalf("EOF token: %v", err)
+				}
+				if context.OperandStack.Len() != 1 {
+					t.Fatalf("EOF stack depth = %d; want false only", context.OperandStack.Len())
+				}
+				eof, err := context.OperandStack.Peek(0)
+				if err != nil || eof.Kind != object.BooleanKind || eof.Value != false {
+					t.Fatalf("EOF result = %#v, err=%v; want false", eof, err)
+				}
+				if !file.IsClosed() || closer.calls != 1 {
+					t.Fatalf("EOF close state = %v, close calls = %d; want closed exactly once", file.IsClosed(), closer.calls)
+				}
+			})
+		}
+	}
+}
+
 func TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic(t *testing.T) {
 	for _, typeCode := range []byte{7, 8, 11, 12, 13, 14, 15} {
 		for _, executable := range []bool{false, true} {

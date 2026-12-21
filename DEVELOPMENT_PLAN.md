@@ -3715,3 +3715,13 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-bos-ascii-composite-continuity-increment-1675.md`.
+
+
+## Increment 1676 — BOS empty composites and EOF lifecycle
+- [x] Cover four BOS variants × normal/extended headers (eight cases).
+- [x] Verify successive reads of BOS, empty array, empty dictionary, empty string, and literal name `x`.
+- [x] Verify the next token returns `false` at EOF and closes the file exactly once.
+- [x] Keep coverage in `vm/vm_test.go`; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-bos-empty-composites-eof-increment-1676.md`.
