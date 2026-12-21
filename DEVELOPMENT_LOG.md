@@ -3978,3 +3978,11 @@
 - Kept the subsequent read and one-time close assertions intact.
 - Formatting, local execution, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-vm-bytesavailable-after-pushback-increment-1709.md.
+
+
+## 2026-12-21 — Increment 1710: duplicate UnreadByte with deferred EOF
+- Extended the existing data-and-EOF case in TestFileReadDefersErrorsUntilReturnedBytesAreConsumed in object/object_test.go.
+- Asserted a second UnreadByte is rejected without losing the pushed-back byte; BytesAvailable remains 1, then Read returns the byte followed by deferred io.EOF.
+- Removed a redundant duplicate availability assertion during review.
+- Formatting, local execution, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-duplicate-unread-deferred-eof-increment-1710.md.
