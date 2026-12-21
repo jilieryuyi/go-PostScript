@@ -3568,3 +3568,10 @@
 - Reused vm/vm_test.go; no new test file.
 - Plan: docs/plans/2026-12-21-file-token-bos-reader-error-increment-1665.md.
 - Hosted CI validation pending.
+
+## 2026-12-21 — Increment 1666: Undefined BOS object types
+- Added table-driven VM file-token coverage for undefined BOS object type codes 7, 8, and 11–15.
+- Asserted exact decoder diagnostics, operand-stack atomicity, open-file state, exactly zero premature close calls, and preservation of the byte after the malformed BOS sequence.
+- Reused vm/vm_test.go; no new test file.
+- Plan: docs/plans/2026-12-21-file-token-bos-undefined-object-types-increment-1666.md.
+- Hosted CI validation pending.
