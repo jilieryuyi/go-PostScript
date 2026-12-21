@@ -2552,3 +2552,11 @@
 - Added failure-atomicity checks for invalid counts and malformed/noninteger operands.
 - Kept all cases in vm/vm_test.go; no production code changes or new test files.
 - Hosted CI validation remains pending.
+
+
+## 2026-12-21 — Increment 1551 array copy boundaries
+- Added forward/backward overlapping array-view copy cases to verify stable source snapshots.
+- Added array access-control and malformed/undersized source/destination failure-atomicity cases.
+- Added empty-array and nested composite reference identity cases.
+- Reused vm/vm_test.go; no production code changes.
+- Hosted CI validation pending.
