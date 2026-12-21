@@ -14213,6 +14213,50 @@ func TestBinaryPayloadRangeFitsUsesWidePayloadLength(t *testing.T) {
 	}
 }
 
+func TestLexBOSExtendedHeaderTruncationCRLFRecoveryParity(t *testing.T) {
+	// The initial three-byte header read ends with CR. The extended read
+	// cannot obtain all four bytes, so LF is consumed only during recovery.
+	source := []byte{128, 0, 0, '\r', '\n', '4', '2'}
+	wantError := "binary object sequence: truncated header: need 4 bytes"
+	wantInteger := Position{Offset: 5, Line: 2, Column: 1}
+	wantEnd := Position{Offset: 7, Line: 2, Column: 3}
+
+	nextLexer := New(source)
+	if _, err := nextLexer.Next(); err == nil || err.Error() != wantError {
+		t.Fatalf("Next() error = %v, want %q", err, wantError)
+	}
+	if got := nextLexer.position(); got != (Position{Offset: 4, Line: 2, Column: 1}) || !nextLexer.pendingCR {
+		t.Fatalf("Next() after truncation = %+v/pendingCR=%t, want offset 4 line 2 column 1 / true", got, nextLexer.pendingCR)
+	}
+	number, err := nextLexer.Next()
+	if err != nil || number.Kind != Integer || number.Value != int64(42) ||
+		number.Start != wantInteger || number.End != wantEnd {
+		t.Fatalf("Next() recovery = %#v, %v; want Integer(42) at %+v..%+v", number, err, wantInteger, wantEnd)
+	}
+	eof, err := nextLexer.Next()
+	if err != nil || eof.Kind != EOF || eof.Start != wantEnd || eof.End != wantEnd {
+		t.Fatalf("Next() EOF = %#v, %v; want EOF at %+v", eof, err, wantEnd)
+	}
+
+	allLexer := New(source)
+	if tokens, err := allLexer.All(); tokens != nil || err == nil || err.Error() != wantError {
+		t.Fatalf("All() initial = %#v, %v; want %q", tokens, err, wantError)
+	}
+	if got := allLexer.position(); got != (Position{Offset: 4, Line: 2, Column: 1}) || !allLexer.pendingCR {
+		t.Fatalf("All() after truncation = %+v/pendingCR=%t, want offset 4 line 2 column 1 / true", got, allLexer.pendingCR)
+	}
+	recovered, err := allLexer.All()
+	if err != nil || len(recovered) != 2 ||
+		recovered[0].Kind != Integer || recovered[0].Value != int64(42) ||
+		recovered[0].Start != wantInteger || recovered[0].End != wantEnd ||
+		recovered[1].Kind != EOF || recovered[1].Start != wantEnd || recovered[1].End != wantEnd {
+		t.Fatalf("All() recovery = %#v, %v; want Integer(42) and EOF at expected positions", recovered, err)
+	}
+	if got := allLexer.position(); got != wantEnd || allLexer.pendingCR {
+		t.Fatalf("All() final position/pendingCR = %+v/%t, want %+v/false", got, allLexer.pendingCR, wantEnd)
+	}
+}
+
 func TestLexBOSHeaderCRLFAcrossStagedReads(t *testing.T) {
 	// The CR terminates the three-byte normal-header prefix; the LF is the
 	// first byte of the staged extended-size read and must count as one CRLF.
