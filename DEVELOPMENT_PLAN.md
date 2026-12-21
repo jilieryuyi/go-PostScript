@@ -3779,3 +3779,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-bos-short-reads-deferred-error-increment-1682.md`.
+
+
+## Increment 1683 — Repeated token attempts after deferred reader errors
+- [x] Retry `token` after the deferred non-EOF reader error in the existing 16-case matrix.
+- [x] Verify the persistent reader error is propagated again without mutating the file operand on the stack.
+- [x] Verify the input file remains open and the underlying closer is never called.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-bos-repeated-deferred-error-increment-1683.md`.
