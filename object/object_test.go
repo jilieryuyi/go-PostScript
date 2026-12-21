@@ -14586,6 +14586,22 @@ func TestFileBytesAvailableKnownUnknownEOFAndAccess(t *testing.T) {
 			t.Fatalf("BytesAvailable after pushback = %d, %v; want 3, nil", got, err)
 		}
 	})
+	t.Run("buffered reader reports prefetched bytes", func(t *testing.T) {
+		file, err := NewFile(bufio.NewReader(strings.NewReader("abc")), nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 3 {
+			t.Fatalf("BytesAvailable initially = %d, %v; want 3, nil", available, err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 2 {
+			t.Fatalf("BytesAvailable after buffered read = %d, %v; want 2, nil", available, err)
+		}
+	})
 	t.Run("unknown reader", func(t *testing.T) {
 		reader := struct{ io.Reader }{Reader: strings.NewReader("x")}
 		file, err := NewFile(reader, nil, nil, FileReadOnly)
