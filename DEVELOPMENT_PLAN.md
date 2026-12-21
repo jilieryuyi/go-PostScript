@@ -6913,3 +6913,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-read-writeonly-file-guard-increment-2061.md.
+## Increment 2062 — Write file access guard
+- [x] Audit operatorWrite against writestring/writehexstring access validation.
+- [x] Reject non-writable files before byte operand range validation and I/O.
+- [x] Cover read-only, write-only, and read-write file modes.
+- [x] Verify access-error precedence, unchanged operands/no output, and successful output/stack consumption.
+- [x] Reuse grouped file-operator tests in vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-write-file-access-guard-increment-2062.md.
