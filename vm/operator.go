@@ -2440,6 +2440,11 @@ func operatorCopy(c *ExecutionContext) error {
 		if err != nil {
 			return err
 		}
+		// Reject a non-writable destination before attempting to read the
+		// source, matching the access-check precedence of array copy.
+		if destinationString.Access() != object.ReadWrite {
+			return fmt.Errorf("vm: copy destination string is not writable")
+		}
 		sourceString, err := runtimeString(sourceValue, "copy source")
 		if err != nil {
 			return err
@@ -2450,9 +2455,6 @@ func operatorCopy(c *ExecutionContext) error {
 		}
 		if len(sourceBytes) > destinationString.Len() {
 			return fmt.Errorf("vm: copy source string length %d exceeds destination length %d", len(sourceBytes), destinationString.Len())
-		}
-		if destinationString.Access() != object.ReadWrite {
-			return fmt.Errorf("vm: copy destination string is not writable")
 		}
 		// Bytes returns a detached snapshot, making overlapping string views safe.
 		if err := destinationString.PutRange(0, sourceBytes); err != nil {

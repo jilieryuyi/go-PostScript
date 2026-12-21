@@ -3409,6 +3409,40 @@ func TestCopyMixedCompositeTypeMatrix(t *testing.T) {
 
 // TestStringCopyMalformedPayloadsPreserveOperandsAndDestination verifies
 // typed-nil and wrong-type String payload rejection on both operand sides.
+// TestStringCopyDestinationAccessPrecedesSourceRead verifies that a
+// restricted destination wins over an unreadable source, without mutation.
+func TestStringCopyDestinationAccessPrecedesSourceRead(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	source := object.StringFromText("source")
+	if err := source.SetAccess(object.ExecuteOnly); err != nil {
+		t.Fatal(err)
+	}
+	destination := object.StringFromText("keep")
+	observer, err := destination.Slice(0, destination.Len())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := destination.SetAccess(object.ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source})
+	_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: destination})
+	before := append([]object.Object(nil), context.OperandStack.values...)
+	if err := registry.Execute("copy", context); err == nil || !strings.Contains(err.Error(), "destination string is not writable") {
+		t.Fatalf("copy error = %v; want destination write-access error before source read", err)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatal("failed copy changed operand stack")
+	}
+	if got, err := observer.Text(); err != nil || got != "keep" {
+		t.Fatalf("failed copy changed destination = %q, %v; want keep", got, err)
+	}
+}
+
 func TestStringCopyMalformedPayloadsPreserveOperandsAndDestination(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	tests := []struct {

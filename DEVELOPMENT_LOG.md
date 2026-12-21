@@ -5782,3 +5782,9 @@
 - Added grouped ExecuteOnly Array source failure-atomicity regressions for copy and putinterval.
 - Tests assert read-access errors, unchanged operand stacks, and unchanged destination contents.
 - No new test file or implementation change; local execution unavailable, CI pending.
+
+
+## 2026-12-22 — Increment 1980
+- Moved String copy destination write-access validation ahead of source reads, matching Array copy precedence.
+- Added ReadOnly destination + ExecuteOnly source regression; asserts exact error precedence, unchanged stack, and unchanged destination bytes.
+- Local Go validation unavailable; hosted CI pending.
