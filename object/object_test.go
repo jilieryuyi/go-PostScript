@@ -19961,3 +19961,52 @@ func TestFileReadWriteSharedWriteAfterDeferredEOFPreservesPushback(t *testing.T)
 		t.Fatalf("final state: eof=%v pendingErr=%v closed=%v; want stable EOF and open file", file.eof, file.pendingErr, file.IsClosed())
 	}
 }
+
+
+func TestReadWriteFilePartialSharedWriteErrorPreservesPushbackAfterEOF(t *testing.T) {
+	writeErr := errors.New("partial shared write with pushed-back input")
+	stream := &sharedPartialWriteErrorStream{
+		data:     []byte("a"),
+		writeErr: writeErr,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read at EOF = %d, %v; want 0, EOF", n, err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte after observed EOF: %v", err)
+	}
+
+	if n, err := file.Write([]byte("bc")); n != 1 || !errors.Is(err, writeErr) {
+		t.Fatalf("partial shared Write = %d, %v; want 1 and original write error", n, err)
+	}
+	if file.eof || file.pendingErr == io.EOF || !file.hasPending || file.pendingByte != 'a' || file.canUnread {
+		t.Fatalf("state after partial Write: eof=%v pendingErr=%v hasPending=%v byte=%q canUnread=%v; want EOF cleared and pushed-back a retained",
+			file.eof, file.pendingErr, file.hasPending, file.pendingByte, file.canUnread)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after partial Write = %d, %v; want 2 (pushback + appended byte)", available, err)
+	}
+
+	var combined [2]byte
+	if n, err := file.Read(combined[:]); n != 2 || err != nil || string(combined[:]) != "ab" {
+		t.Fatalf("Read pushed-back and appended bytes = %d, %q, %v; want 2, ab, nil", n, combined, err)
+	}
+	if len(stream.data) != 0 {
+		t.Fatalf("remaining shared endpoint data = %q; want empty", stream.data)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after combined data = %d, %v; want stable EOF", n, err)
+	}
+	if !file.eof || file.pendingErr != nil || file.IsClosed() {
+		t.Fatalf("final state: eof=%v pendingErr=%v closed=%v; want stable EOF and open file", file.eof, file.pendingErr, file.IsClosed())
+	}
+}
