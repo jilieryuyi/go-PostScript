@@ -4,11 +4,11 @@
 Exercise File.Close when reader, writer, and closer are the same ReadWrite endpoint. Confirm output Flush runs before Close, Close is still attempted after Flush fails, and both errors remain discoverable.
 
 ## Tasks
-- [ ] Extend sharedFlushAppendStream with Close tracking and a configurable close error.
-- [ ] Add a focused subtest to the existing File Close test group.
-- [ ] Verify Flush publishes staged bytes before endpoint Close observes the resource.
-- [ ] Verify both Flush and Close errors are returned via errors.Is, the file becomes terminally closed, and repeated Close is a no-op.
-- [ ] Verify Close does not read/drain the shared input.
+- [x] Extend sharedFlushAppendStream with Close tracking and a configurable close error.
+- [x] Add a focused subtest to the existing File Close test group.
+- [x] Verify Flush publishes staged bytes before endpoint Close observes the resource.
+- [x] Verify both Flush and Close errors are returned via errors.Is, the file becomes terminally closed, and repeated Close is a no-op.
+- [x] Verify Close does not read/drain the shared input.
 - [ ] Run formatting, focused/full tests, race, configured fuzz, Vet, coverage gates; monitor CI and remediate evidenced failures.
 
 ## Constraints
