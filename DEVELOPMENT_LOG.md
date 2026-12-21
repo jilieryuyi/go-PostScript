@@ -3273,3 +3273,9 @@
 - 验证部分十六进制输出后返回 io.ErrShortWrite，且文件/字符串操作数不被消费。
 - 测试复用 vm/vm_test.go 中写入操作符测试组，不新增测试文件。
 - Hosted CI 待验证。
+
+## 2026-12-21 — Increment 1623: readstring immediate EOF
+- 增加 readstring 在首次读取即遇 EOF 时的回归测试。
+- 验证返回空子串和 false，目标字符串原有内容保持不变。
+- 测试合并至 vm/vm_test.go 现有 readstring 测试组，不新增文件。
+- Hosted CI 待验证。
