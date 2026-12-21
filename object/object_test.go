@@ -17185,3 +17185,78 @@ func TestFileClosePreservesNestedFlushAndCloseErrorCauses(t *testing.T) {
 		t.Errorf("idempotent Close = %v; want nil", err)
 	}
 }
+
+
+type invalidCountRecoveryReader struct {
+	calls int
+}
+
+func (r *invalidCountRecoveryReader) Read(p []byte) (int, error) {
+	r.calls++
+	if r.calls == 1 {
+		return len(p) + 1, nil
+	}
+	if r.calls == 2 {
+		return copy(p, []byte("b")), nil
+	}
+	return 0, io.EOF
+}
+
+func TestFileReadRestoresPushbackAfterInvalidReaderCount(t *testing.T) {
+	reader := &invalidCountRecoveryReader{}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") {
+		t.Fatalf("initial invalid-count Read = %d, %v; want invalid-count error", n, err)
+	}
+	// Establish a pushed-back byte before provoking an invalid count in the
+	// branch that combines wrapper input with a read from the host endpoint.
+	reader = &invalidCountRecoveryReader{calls: 1}
+	file, err = NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// First obtain a byte, then push it back. The custom reader's first call
+	// is reserved for the subsequent invalid count.
+	reader = &invalidCountRecoveryReader{}
+	file, err = NewFile(&sequenceThenInvalidReader{first: []byte("a"), invalid: true}, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatal(err)
+	}
+	var two [2]byte
+	if n, err := file.Read(two[:]); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") {
+		t.Fatalf("Read with pending pushback and invalid endpoint count = %d, %v; want invalid-count error", n, err)
+	}
+	if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "ab" {
+		t.Fatalf("Read after invalid-count recovery = %d, %q, %v; want 2, ab, nil", n, two[:], err)
+	}
+}
+
+type sequenceThenInvalidReader struct {
+	first []byte
+	calls int
+	invalid bool
+}
+
+func (r *sequenceThenInvalidReader) Read(p []byte) (int, error) {
+	r.calls++
+	if r.calls == 1 {
+		return copy(p, r.first), nil
+	}
+	if r.invalid && r.calls == 2 {
+		return len(p) + 1, nil
+	}
+	if r.calls == 3 {
+		return copy(p, []byte("b")), nil
+	}
+	return 0, io.EOF
+}
