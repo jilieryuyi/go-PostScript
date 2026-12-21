@@ -14735,10 +14735,13 @@ func TestLexBOSRecoveryContinuesIntoFollowingSequence(t *testing.T) {
 					t.Fatalf("recovered All() = %#v, %v; want integer, name, BOS, EOF", recovered, allErr)
 				}
 				if recovered[0].Kind != Integer || recovered[0].Value != int64(42) ||
+					recovered[0].Start.Offset != payloadStart || recovered[0].Start.Line != 1 || recovered[0].Start.Column != payloadStart+1 ||
 					recovered[1].Kind != Name || recovered[1].Value != "xxxxx" ||
+					recovered[1].Start.Offset != payloadStart+3 || recovered[1].Start.Line != 2 || recovered[1].Start.Column != 1 ||
 					recovered[2].Kind != BinaryObjectSequence || recovered[2].Start.Offset != lastStart ||
+					recovered[2].Start.Line != 2 || recovered[2].Start.Column != 6 ||
 					recovered[3].Kind != EOF || recovered[3].Start.Offset != len(source) {
-					t.Errorf("recovered token chain = %#v; want 42, xxxxx, BOS, EOF", recovered)
+					t.Errorf("recovered token chain = %#v; want 42, xxxxx, BOS, EOF with matching source positions", recovered)
 				}
 				recoveredData, ok := recovered[2].Value.(*BinaryObjectSequenceData)
 				if !ok || len(recoveredData.Objects) != 1 || recoveredData.Objects[0].Value != int64(77) {
