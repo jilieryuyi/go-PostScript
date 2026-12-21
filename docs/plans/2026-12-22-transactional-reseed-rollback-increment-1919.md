@@ -16,4 +16,4 @@ Exercise the Execute-level transaction boundary for `srand`: a successful reseed
 - Regression coverage implementation: 100%.
 - Production code change: none; this increment targets a missing Execute-level `srand` rollback/commit combination.
 - Validation: pending; no local test execution is claimed.
-- Test commit: pending.
+- Test commit: `3a0f3b3f7c3cf296fcae1bc78c3d2edf1d3d726c`.
