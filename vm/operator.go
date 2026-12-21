@@ -1191,8 +1191,23 @@ func operatorCVRS(c *ExecutionContext) error {
 // bindChildren returns a bound copy of a composite object's children. Only
 // executable names resolving to operator objects are replaced.
 func bindChildren(c *ExecutionContext, children []object.Object) ([]object.Object, error) {
+	return bindChildrenWithActivePath(c, children, make(map[*object.Object]bool))
+}
+
+// bindChildrenWithActivePath tracks only the current recursion path. This
+// rejects cyclic composite graphs while still allowing the same acyclic
+// composite object to be referenced from multiple procedure branches.
+func bindChildrenWithActivePath(c *ExecutionContext, children []object.Object, active map[*object.Object]bool) ([]object.Object, error) {
 	if c == nil || c.DictionaryStack == nil {
 		return nil, fmt.Errorf("vm: bind requires an available execution context and dictionary stack")
+	}
+	if len(children) > 0 {
+		identity := &children[0]
+		if active[identity] {
+			return nil, fmt.Errorf("vm: bind encountered a cyclic executable composite")
+		}
+		active[identity] = true
+		defer delete(active, identity)
 	}
 	bound := append([]object.Object(nil), children...)
 	for n := range bound {
@@ -1215,7 +1230,7 @@ func bindChildren(c *ExecutionContext, children []object.Object) ([]object.Objec
 				bound[n] = resolved
 			}
 		case object.ProcedureKind:
-			nested, err := bindChildren(c, child.Children)
+			nested, err := bindChildrenWithActivePath(c, child.Children, active)
 			if err != nil {
 				return nil, err
 			}
@@ -1223,7 +1238,7 @@ func bindChildren(c *ExecutionContext, children []object.Object) ([]object.Objec
 			bound[n] = child
 		case object.ArrayKind:
 			if child.Executable {
-				nested, err := bindChildren(c, child.Children)
+				nested, err := bindChildrenWithActivePath(c, child.Children, active)
 				if err != nil {
 					return nil, err
 				}
