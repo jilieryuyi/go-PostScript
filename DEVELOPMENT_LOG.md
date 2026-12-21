@@ -3001,7 +3001,7 @@
 - 计划：docs/plans/2026-12-21-postscript-file-byte-operators-increment-1594.md。
 
 
-## 2026-12-21 — Increment 1595: File type/access semantics
+## 2026-12-21 — Increment 1596: File type/access semantics
 - FileKind 在 type 中映射为 PostScript /filetype。
 - rcheck/wcheck 现在识别 FileAccess：只读文件可读、只写文件可写、读写文件两者均可；关闭文件两者均不可。
 - eq 对 FileKind 使用底层 *object.File 指针身份比较，避免 reflect.DeepEqual 将文件内部 reader/writer 状态误当成 PostScript 对象相等。
