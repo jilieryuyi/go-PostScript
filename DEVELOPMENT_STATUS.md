@@ -250,3 +250,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-nested-close-error-identity-increment-1759.md.
+
+
+## Increment 1760 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added Read deferred wrapped-error identity coverage.
+- [x] Added Write partial-write wrapped error and standard short-write sentinel coverage.
+- [x] Added Flush wrapped-error identity coverage.
+- [x] Reused existing fixtures and object/object_test.go; no additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-operation-error-identity-increment-1760.md.
