@@ -5017,3 +5017,9 @@
 - Verified the original error/count are preserved, successfully appended data is readable after EOF clears, and EOF returns after the new data is consumed.
 - Reused object/object_test.go; no production change or additional test file.
 - Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
+
+## 2026-12-22 — Increment 1848: invalid shared writer counts
+- Added negative and oversized count cases for a shared ReadWrite endpoint.
+- Verified the invalid-count error is joined with and preserves the writer's own error; no invalid count is treated as progress and EOF remains latched.
+- Reused object/object_test.go; no production change or additional test file.
+- Test execution, race/fuzz/Vet/coverage, and hosted CI validation remain pending.
