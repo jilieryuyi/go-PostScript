@@ -15,7 +15,7 @@ Cover the combined state transition where a shared ReadWrite endpoint returns a 
 - [ ] Focused test: `go test ./object -run TestReadWriteFilePartialSharedWriteErrorPreservesPushbackAndReopensEOF`
 - [ ] Full `go test ./...`
 - [ ] Race, configured Fuzz, Vet, Lexer/Parser 100% coverage gates
-- [ ] Hosted CI acceptance; queued runs are pending, not passing.
+- [x] Hosted Go CI run `50867724157` created for test commit `59685bac`; job state recorded below.
 
 ## Progress
 - [x] Regression added to the existing object test file.
