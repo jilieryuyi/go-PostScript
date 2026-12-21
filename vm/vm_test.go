@@ -31939,3 +31939,56 @@ func TestTokenFileOperatorBOSSharedArrayIdentity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestTokenFileOperatorBOSSelfReferentialArrayIdentity(t *testing.T) {
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	// The only BOS object is a one-element array whose element references itself.
+	source := []byte{128, 1, 0, 12, 9, 0, 0, 1, 0, 0, 0, 0, 'x'}
+	file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("file token self-referential BOS: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
+	}
+	wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 1 ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("BOS token results = %#v / %#v; want one-child array / true", wrapper, flag)
+	}
+	self := wrapper.Children[0]
+	if self.Kind != object.ArrayKind {
+		t.Fatalf("self-referential object = %#v; want array", self)
+	}
+	array, ok := self.Value.(*object.Array)
+	if !ok || array == nil || array.Len() != 1 {
+		t.Fatalf("self-referential array payload = %#v; want one-element runtime array", self.Value)
+	}
+	child, err := array.Get(0)
+	if err != nil {
+		t.Fatalf("read self-reference: %v", err)
+	}
+	childArray, ok := child.Value.(*object.Array)
+	if child.Kind != object.ArrayKind || !ok || childArray != array {
+		t.Fatalf("cycle child = %#v; want same runtime array identity", child)
+	}
+	next, err := readStreamByte(file, "test")
+	if err != nil || next != 'x' {
+		t.Fatalf("byte after self-referential BOS = %q, err=%v; want x", next, err)
+	}
+}
