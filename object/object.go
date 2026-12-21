@@ -89,6 +89,8 @@ type Object struct {
 
 // Identity distinguishes composite objects that do not have a pointer-backed
 // runtime payload. It is intentionally opaque; object copies share the token.
+// Identity and its shared access state are not safe for concurrent access without
+// external synchronization across all aliases.
 type Identity struct {
 	marker byte
 	access Access
