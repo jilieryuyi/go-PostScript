@@ -45407,3 +45407,50 @@ func TestIndexAndRollSucceedAtOperandStackCapacity(t *testing.T) {
 		}
 	})
 }
+
+func TestIndexAndRollZeroCapacityAndSingleValueBoundaries(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("index zero-capacity stack", func(t *testing.T) {
+		ctx, err := NewExecutionContext(0, 1, 8)
+		if err != nil { t.Fatal(err) }
+		if err := registry.Execute("index", ctx); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("index error=%v; want ErrStackUnderflow", err) }
+		if ctx.OperandStack.Len() != 0 || ctx.OperandStack.Limit() != 0 { t.Fatalf("index changed zero-capacity stack: len=%d limit=%d", ctx.OperandStack.Len(), ctx.OperandStack.Limit()) }
+	})
+
+	t.Run("roll zero-capacity stack", func(t *testing.T) {
+		ctx, err := NewExecutionContext(0, 1, 8)
+		if err != nil { t.Fatal(err) }
+		if err := registry.Execute("roll", ctx); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("roll error=%v; want ErrStackUnderflow", err) }
+		if ctx.OperandStack.Len() != 0 || ctx.OperandStack.Limit() != 0 { t.Fatalf("roll changed zero-capacity stack: len=%d limit=%d", ctx.OperandStack.Len(), ctx.OperandStack.Limit()) }
+	})
+
+	t.Run("index sole data value", func(t *testing.T) {
+		ctx, err := NewExecutionContext(2, 1, 8)
+		if err != nil { t.Fatal(err) }
+		value := object.Object{Kind: object.IntegerKind, Value: int64(42)}
+		for _, item := range []object.Object{value, {Kind: object.IntegerKind, Value: int64(0)}} { if err := ctx.OperandStack.Push(item); err != nil { t.Fatal(err) } }
+		if err := registry.Execute("index", ctx); err != nil { t.Fatalf("index sole value: %v", err) }
+		if ctx.OperandStack.Len() != 2 || !reflect.DeepEqual(ctx.OperandStack.values, []object.Object{value, value}) { t.Fatalf("index result=%#v; want duplicated sole value", ctx.OperandStack.values) }
+	})
+
+	t.Run("roll sole data value", func(t *testing.T) {
+		ctx, err := NewExecutionContext(3, 1, 8)
+		if err != nil { t.Fatal(err) }
+		value := object.Object{Kind: object.IntegerKind, Value: int64(42)}
+		for _, item := range []object.Object{value, {Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(99)}} { if err := ctx.OperandStack.Push(item); err != nil { t.Fatal(err) } }
+		if err := registry.Execute("roll", ctx); err != nil { t.Fatalf("roll sole value: %v", err) }
+		if ctx.OperandStack.Len() != 1 || !reflect.DeepEqual(ctx.OperandStack.values, []object.Object{value}) { t.Fatalf("roll result=%#v; want sole value unchanged", ctx.OperandStack.values) }
+	})
+}
+
+func TestIndexAndRollRejectNilExecutionContextsAndStacks(t *testing.T) {
+	tests := []struct { name string; invoke func(*ExecutionContext) error }{
+		{name: "index", invoke: operatorIndex},
+		{name: "roll", invoke: operatorRoll},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name+" nil context", func(t *testing.T) { if err := tc.invoke(nil); err == nil { t.Fatal("expected nil-context error") } })
+		t.Run(tc.name+" nil operand stack", func(t *testing.T) { if err := tc.invoke(&ExecutionContext{}); err == nil { t.Fatal("expected nil-stack error") } })
+	}
+}
