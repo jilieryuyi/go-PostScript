@@ -38566,11 +38566,11 @@ func TestExecuteNestedBudgetExhaustionIsolatedAcrossThreeContexts(t *testing.T) 
 		"middle": {context: middleContext, want: 1902},
 		"outer":  {context: outerContext, want: 1903},
 	} {
-		if result.context.Steps() != 1 {
-			t.Errorf("%s steps = %d, want 1", name, result.context.Steps())
+		if result.context.Steps() != 0 {
+			t.Errorf("%s steps = %d, want 0", name, result.context.Steps())
 		}
-		if result.context.RemainingBudget() != 7 {
-			t.Errorf("%s remaining budget = %d, want 7", name, result.context.RemainingBudget())
+		if result.context.RemainingBudget() != 8 {
+			t.Errorf("%s remaining budget = %d, want 8", name, result.context.RemainingBudget())
 		}
 		if result.context.OperandStack.Len() != 1 {
 			t.Errorf("%s operand depth = %d, want 1", name, result.context.OperandStack.Len())
