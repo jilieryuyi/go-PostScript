@@ -6834,3 +6834,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-managed-array-copy-increment-2050.md.
+## Increment 2051 — Nested managed-string copy aliasing
+- [ ] Verify composite copy writes at byte offset zero of nested managed-string destination views and returns that view.
+- [ ] Verify original-string alias visibility, unchanged surrounding bytes, and overlap snapshot semantics.
+- [ ] Cover restricted access modes and oversized-source failures with operand/source atomicity.
+- [ ] Group tests in vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-nested-managed-string-copy-increment-2051.md.
