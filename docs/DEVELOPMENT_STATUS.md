@@ -9151,3 +9151,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Hosted CI result pending for test commit `93e9275ccc67369a958dec87e425ac4189ac7d07`.
 - Completion: implementation 100%, regression coverage 100%, validation/CI acceptance pending.
 - Test commit: `93e9275ccc67369a958dec87e425ac4189ac7d07`; plan commit: `feb42eb4ca4bf0a307572fb51fc3f32527bcf71e`.
+
+
+## Increment 2028 — Procedure-backed Array copy access and aliasing
+- [x] Added ExecuteOnly source-view rejection and ExecuteOnly/NoAccess destination-view rejection; existing NoAccess source and ReadOnly destination checks retained.
+- [x] Added overlapping Procedure-backed Array views; asserted copy uses the source snapshot and yields backing values [1,1,2].
+- [x] Failure cases assert the complete operand stack and relevant Procedure backing storage remain unchanged.
+- [x] No production changes required; all tests remain grouped in `vm/vm_test.go`.
+- [ ] Focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI acceptance remain pending.
+- Completion: implementation/test authoring 100%, runtime/CI validation pending.
+- Test commits: `bc2cd032a8ac52b4ef9bd8e5e4d4c7995e42a570`, formatting follow-up `6042cb7271f5080729b8ba2a3a41c821e902de19`; plan `e179ab6cdc8fc5dd3b796223b7323f7e333a6e26`.
