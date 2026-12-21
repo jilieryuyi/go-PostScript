@@ -5386,3 +5386,11 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [x] Go CI #5268 (`50865734550`) covers Increment 1872 test commit `6dc78897`; its `test` job is queued with no executed steps. CI #5266–#5267 were also queued at last check; local gofmt/tests remain unrun and no pass is claimed.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-close-single-partial-flush-error-increment-1872.md`. Regression test committed; validation pending.
+
+
+## Increment 1873 — Close after successful shared Flush
+- [x] Add a regression test in the existing File Close group, reusing `sharedFlushAppendStream`.
+- [x] Verify explicit Flush publishes/drains the payload once and latches EOF; Close performs its final writer Flush and endpoint Close without redraining input.
+- [x] Verify wrapper state is released and repeated Close is idempotent.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-shared-readwrite-close-after-successful-flush-increment-1873.md`. Regression test committed; validation pending.
