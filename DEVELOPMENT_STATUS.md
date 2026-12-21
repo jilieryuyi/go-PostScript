@@ -220,3 +220,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-combined-read-flush-errors-increment-1756.md.
+
+
+## Increment 1757 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added an ordered blocking Flush/Write fixture for a ReadWrite File.
+- [x] Verified a concurrent Write cannot interleave with the Flush critical section and runs after input drain completes.
+- [x] Verified the drained reader subsequently reports EOF.
+- [x] Reused object/object_test.go; no additional test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-flush-readwrite-serialization-increment-1757.md.
