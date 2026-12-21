@@ -407,3 +407,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
 - [ ] CI #5137 / run 50834112637 queued; earlier #5131–#5136 also queued at latest check.
 - Latest source commit: 49341151be25604ebcc62bed6b21ac808a643365.
+
+
+## Increment 1775 — IMPLEMENTED / VALIDATION PENDING
+- [x] Covered a shared ReadWrite endpoint whose first output Flush publishes bytes and then returns an error.
+- [x] Verified the failed Flush does not begin input draining and leaves the File input state untouched.
+- [x] Covered retry after recovery, including newly staged output; successful retry drains all published bytes and latches EOF.
+- [x] Verified BytesAvailable=-1 and subsequent Read=io.EOF; test remains in object/object_test.go.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage.
+- [ ] CI #5138 / run 50834429531 queued; earlier #5137 and preceding runs also queued at latest check.
+- Latest source commit: 11d7bfbba96fe1bbf51b524de9a4f286d53f9042.
