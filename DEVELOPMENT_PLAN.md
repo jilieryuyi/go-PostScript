@@ -3924,3 +3924,12 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: docs/plans/2026-12-21-vm-file-read-access-recovery-increment-1697.md.
+
+## Increment 1698 — Consecutive string-reader stream continuity
+- [x] Add a file-backed readstring → readhexstring regression using adjacent input segments.
+- [x] Verify readstring returns AB and readhexstring decodes the following 4344 as CD.
+- [x] Verify both operations report completion and preserve the same open file without invoking its closer.
+- [x] Keep the regression in vm/vm_test.go beside existing file-read tests.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: docs/plans/2026-12-21-vm-consecutive-string-readers-increment-1698.md.
