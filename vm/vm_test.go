@@ -26586,3 +26586,92 @@ func TestAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 		}
 	})
 }
+
+func TestStringIntervalPutIntervalAliasingAndEmptyRanges(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+
+	t.Run("overlapping views use source snapshot", func(t *testing.T) {
+		for _, tc := range []struct {
+			name                         string
+			sourceStart, destinationStart int64
+			want                         string
+		}{
+			{name: "forward overlap", sourceStart: 0, destinationStart: 1, want: "aabcde"},
+			{name: "backward overlap", sourceStart: 1, destinationStart: 0, want: "bcdeef"},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				backing := object.StringFromText("abcdef")
+				ctx, err := NewExecutionContext(8, 2, 30)
+				if err != nil {
+					t.Fatal(err)
+				}
+				_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: backing})
+				_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: tc.sourceStart})
+				_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(4)})
+				if err := registry.Execute("getinterval", ctx); err != nil {
+					t.Fatalf("getinterval: %v", err)
+				}
+				sourceView, err := ctx.OperandStack.Pop()
+				if err != nil {
+					t.Fatal(err)
+				}
+				_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: backing})
+				_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: tc.destinationStart})
+				_ = ctx.OperandStack.Push(sourceView)
+				if err := registry.Execute("putinterval", ctx); err != nil {
+					t.Fatalf("putinterval: %v", err)
+				}
+				if ctx.OperandStack.Len() != 0 {
+					t.Fatalf("putinterval left %d operands", ctx.OperandStack.Len())
+				}
+				if got, err := backing.Text(); err != nil || got != tc.want {
+					t.Fatalf("overlapping result=%q, err=%v; want %q", got, err, tc.want)
+				}
+			})
+		}
+	})
+
+	t.Run("empty source at exact destination end succeeds", func(t *testing.T) {
+		destination := object.StringFromText("keep")
+		source := object.StringFromText("")
+		ctx, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: destination})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(destination.Len())})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source})
+		if err := registry.Execute("putinterval", ctx); err != nil {
+			t.Fatalf("zero-length putinterval at exact end: %v", err)
+		}
+		if ctx.OperandStack.Len() != 0 {
+			t.Fatalf("zero-length putinterval left %d operands", ctx.OperandStack.Len())
+		}
+		if got, err := destination.Text(); err != nil || got != "keep" {
+			t.Fatalf("destination=%q, err=%v; want keep", got, err)
+		}
+	})
+
+	t.Run("empty source beyond destination end fails atomically", func(t *testing.T) {
+		destination := object.StringFromText("keep")
+		source := object.StringFromText("")
+		ctx, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: destination})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(destination.Len() + 1)})
+		_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source})
+		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		if err := registry.Execute("putinterval", ctx); err == nil {
+			t.Fatal("out-of-range empty putinterval unexpectedly succeeded")
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatal("failed empty putinterval changed operand stack")
+		}
+		if got, err := destination.Text(); err != nil || got != "keep" {
+			t.Fatalf("failed empty putinterval changed destination: %q, err=%v", got, err)
+		}
+	})
+}
+
