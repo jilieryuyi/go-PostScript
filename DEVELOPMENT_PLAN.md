@@ -6674,3 +6674,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [ ] Hosted CI terminal acceptance for the final source SHA.
 - Plan archive: docs/plans/2026-12-22-index-roll-zero-singleton-nil-increment-2024.md.
+
+
+## Increment 2025 — Index and roll error classification
+- [x] Classify negative and out-of-range `index` operands as `rangecheck`.
+- [x] Classify negative and excessive `roll` counts as `rangecheck`.
+- [x] Preserve `ErrStackUnderflow` for insufficient operands.
+- [x] Add grouped tests asserting error classification and complete operand-stack atomicity.
+- [ ] Local Go formatting and test suite, Race, configured Fuzz, Vet, and coverage.
+- [ ] Hosted CI terminal result for the source commit.
+- Plan archive: docs/plans/2026-12-22-index-roll-error-classification-increment-2025.md.
