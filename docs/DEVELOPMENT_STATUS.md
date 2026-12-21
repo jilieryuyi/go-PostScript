@@ -9191,3 +9191,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI acceptance pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Test commit: `d8ae8cf9733309e1c752cbd62e4b4f21799e69bc`; plan update `02d5374ab2e7d706171343beb935b9305b93dc83`.
+
+
+## Increment 2032 — Empty-pattern search boundaries
+- [x] Added empty-seek cases for `search` and `anchorsearch`, including empty source.
+- [x] Verified exact substring results, Boolean result, and stack depth for success and failure.
+- [x] Reused `TestSearchAndAnchorSearchReturnPostScriptStackOrder` in `vm/vm_test.go`; no production change/new test file.
+- [ ] Focused/full tests, Race, Fuzz, Vet, coverage, and hosted CI acceptance pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Test commit: `2774c3ba219f331f6bfa525d65dc7a06ce6fbf83`; plan update `61893f2dea85abf3d0a776a43aff55313f092f23`.
