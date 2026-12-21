@@ -34449,6 +34449,76 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 }
 
 // vmFlushNoProgressReader models a broken Reader that repeatedly returns no data and no error.
+// vmInvalidCountReader violates io.Reader's returned-byte-count contract.
+type vmInvalidCountReader struct{}
+
+func (vmInvalidCountReader) Read(p []byte) (int, error) {
+	return len(p) + 1, nil
+}
+
+func TestFlushFileOperatorReaderCountAndPartialErrorRecovery(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
+
+	t.Run("invalid read count preserves file operand", func(t *testing.T) {
+		closer := &vmCountingCloser{}
+		file, err := object.NewFile(vmInvalidCountReader{}, nil, closer, object.FileReadOnly)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil { t.Fatal(err) }
+		value := object.Object{Kind: object.FileKind, Value: file}
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+		err = interpreter.Execute(program)
+		if err == nil || !strings.Contains(err.Error(), "invalid count") {
+			t.Fatalf("flushfile invalid-count error = %v; want invalid count error", err)
+		}
+		got, peekErr := context.OperandStack.Peek(0)
+		if peekErr != nil || !reflect.DeepEqual(got, value) {
+			t.Fatalf("operand after invalid-count error = %#v, %v; want original file", got, peekErr)
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("file lifecycle after invalid-count error: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+		}
+	})
+
+	t.Run("partial data plus transient error can retry to EOF", func(t *testing.T) {
+		readErr := errors.New("transient error after partial flush input")
+		reader := &vmRecoveringErrorReader{data: []byte("abcdef"), err: readErr, bytesToError: 3}
+		closer := &vmCountingCloser{}
+		file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+		if err != nil { t.Fatal(err) }
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil { t.Fatal(err) }
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil { t.Fatal(err) }
+		value := object.Object{Kind: object.FileKind, Value: file}
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+		if err := interpreter.Execute(program); !errors.Is(err, readErr) {
+			t.Fatalf("first flushfile = %v; want %v", err, readErr)
+		}
+		got, peekErr := context.OperandStack.Peek(0)
+		if peekErr != nil || !reflect.DeepEqual(got, value) {
+			t.Fatalf("operand after partial-read error = %#v, %v; want original file", got, peekErr)
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("file lifecycle after partial-read error: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+		}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("retry flushfile after partial-read error: %v", err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("stack after successful retry = %d; want 0", context.OperandStack.Len())
+		}
+		if !file.eof || file.pendingErr != io.EOF || file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("file state after retry: eof=%v pendingErr=%v closed=%v close calls=%d; want EOF / open / 0", file.eof, file.pendingErr, file.IsClosed(), closer.calls)
+		}
+	})
+}
 type vmFlushNoProgressReader struct {
 	calls int
 }
