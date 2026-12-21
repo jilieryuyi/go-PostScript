@@ -4559,3 +4559,13 @@
 - Reused the existing sharedFlushAppendStream helper and object/object_test.go; no new test file.
 - Source commit: 11d7bfbba96fe1bbf51b524de9a4f286d53f9042.
 - CI #5138 / run 50834429531 queued; earlier runs #5137 and prior are still queued at latest inspection. No test success is claimed.
+
+
+## 2026-12-21 — Increment 1776: Close with deferred input state
+- Added TestFileCloseReleasesDeferredInputStateWithoutDraining to object/object_test.go.
+- The test establishes a ReadWrite File with a deferred non-EOF reader error and an unread pushback byte, then closes it.
+- Verified Close flushes output and closes the endpoint once, performs no additional input read, and does not return the unobserved read error.
+- Verified endpoint references and all wrapper/deferred/pushback state are cleared; repeated Close remains idempotent.
+- Extended sequenceFileReader with a readCalls counter so the no-drain assertion is explicit.
+- Source commits: 0bc5642236a012ee1a14caca988623c2855a104f and 22ce77c068cdb13bda9e3e21d41332a5df43215d.
+- CI run for the latest source commit is pending lookup; #5139 and prior runs were queued at latest inspection. No test success is claimed.
