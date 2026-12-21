@@ -13831,8 +13831,10 @@ func TestCompositePutRangeEmptyBoundaryMatrixAndNilReceivers(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, index := range []int{0, 1, a.Len()} {
-			if err := a.PutRange(index, nil); err != nil {
-				t.Errorf("PutRange(%d, nil): %v", index, err)
+			for _, values := range [][]Object{nil, {}} {
+				if err := a.PutRange(index, values); err != nil {
+					t.Errorf("PutRange(%d, %#v): %v", index, values, err)
+				}
 			}
 		}
 		after, err := a.Values()
@@ -13871,8 +13873,10 @@ func TestCompositePutRangeEmptyBoundaryMatrixAndNilReceivers(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, index := range []int{0, 1, s.Len()} {
-			if err := s.PutRange(index, nil); err != nil {
-				t.Errorf("PutRange(%d, nil): %v", index, err)
+			for _, data := range [][]byte{nil, {}} {
+				if err := s.PutRange(index, data); err != nil {
+					t.Errorf("PutRange(%d, %#v): %v", index, data, err)
+				}
 			}
 		}
 		after, err := s.Bytes()
