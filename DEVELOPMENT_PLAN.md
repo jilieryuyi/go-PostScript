@@ -3734,3 +3734,11 @@
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
 - [ ] Hosted CI reconciliation and fixes if needed.
 - Plan: `docs/plans/2026-12-21-vm-bos-deep-composite-continuity-increment-1677.md`.
+
+
+## Increment 1678 — Closed-file retry after BOS EOF
+- [x] Extend the existing eight-case BOS/ASCII/EOF lifecycle test to retry `token` after EOF closes the file.
+- [x] Assert closed-file error, unchanged operand stack, and exactly-once underlying close.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and Lexer/Parser acceptance.
+- [ ] Hosted CI reconciliation and fixes if needed.
+- Plan: `docs/plans/2026-12-21-vm-bos-closed-file-retry-increment-1678.md`.

@@ -32934,6 +32934,21 @@ func TestTokenFileOperatorBOSFollowedByEmptyCompositesAndEOF(t *testing.T) {
 				if !file.IsClosed() || closer.calls != 1 {
 					t.Fatalf("EOF close state = %v, close calls = %d; want closed exactly once", file.IsClosed(), closer.calls)
 				}
+				// A second token request must observe the terminal closed-file state,
+				// not report another clean EOF or invoke the underlying closer again.
+				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+					t.Fatal(err)
+				}
+				beforeClosedRead := append([]object.Object(nil), context.OperandStack.values...)
+				if err := interpreter.Execute(program); err == nil || !strings.Contains(err.Error(), "file is closed") {
+					t.Fatalf("token on closed file error = %v; want file-closed error", err)
+				}
+				if !reflect.DeepEqual(context.OperandStack.values, beforeClosedRead) {
+					t.Fatalf("closed-file token changed operands: got %#v, want %#v", context.OperandStack.values, beforeClosedRead)
+				}
+				if !file.IsClosed() || closer.calls != 1 {
+					t.Fatalf("closed-file retry lifecycle = %v, close calls = %d; want closed exactly once", file.IsClosed(), closer.calls)
+				}
 			})
 		}
 	}
