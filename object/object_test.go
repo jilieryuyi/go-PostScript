@@ -16272,6 +16272,71 @@ func (e *sharedInvalidCountEndpoint) Write([]byte) (int, error) {
 
 func (e *sharedInvalidCountEndpoint) Len() int { return 0 }
 
+func TestFileReadPreservesErrorsWithInvalidCounts(t *testing.T) {
+	readErr := errors.New("reader rejected invalid count")
+
+	t.Run("ordinary read", func(t *testing.T) {
+		file, err := NewFile(&errorContractReader{count: -1, err: readErr}, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, gotErr := file.Read(one[:]); n != 0 || !errors.Is(gotErr, readErr) || !strings.Contains(gotErr.Error(), "invalid count") {
+			t.Fatalf("Read = %d, %v; want invalid-count diagnostic and reader cause", n, gotErr)
+		}
+	})
+
+	t.Run("pending pushback read", func(t *testing.T) {
+		reader := &sequenceThenInvalidReaderWithError{cause: readErr}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, gotErr := file.Read(one[:]); n != 1 || gotErr != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], gotErr)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatal(err)
+		}
+		var two [2]byte
+		if n, gotErr := file.Read(two[:]); n != 0 || !errors.Is(gotErr, readErr) || !strings.Contains(gotErr.Error(), "invalid count") {
+			t.Fatalf("Read with pushback = %d, %v; want invalid-count diagnostic and reader cause", n, gotErr)
+		}
+		if n, gotErr := file.Read(two[:]); n != 2 || gotErr != nil || string(two[:]) != "ab" {
+			t.Fatalf("Read after invalid count = %d, %q, %v; want restored ab", n, two[:], gotErr)
+		}
+	})
+}
+
+type errorContractReader struct {
+	count int
+	err error
+}
+
+func (r *errorContractReader) Read([]byte) (int, error) {
+	return r.count, r.err
+}
+
+type sequenceThenInvalidReaderWithError struct {
+	calls int
+	cause error
+}
+
+func (r *sequenceThenInvalidReaderWithError) Read(p []byte) (int, error) {
+	r.calls++
+	switch r.calls {
+	case 1:
+		return copy(p, []byte("a")), nil
+	case 2:
+		return len(p) + 1, r.cause
+	case 3:
+		return copy(p, []byte("b")), nil
+	default:
+		return 0, io.EOF
+	}
+}
+
 func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 	t.Run("reader rejects negative and oversized counts", func(t *testing.T) {
 		for _, count := range []int{-1, 2} {
