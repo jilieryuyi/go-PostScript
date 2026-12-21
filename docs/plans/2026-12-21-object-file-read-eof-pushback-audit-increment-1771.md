@@ -16,13 +16,18 @@ Audit the state transitions when an underlying Reader returns data together with
 - [ ] go test ./...
 - [ ] go test -race ./...
 - [ ] configured fuzz, Vet, and coverage gates
-- [ ] GitHub Actions CI (#5132 queued for current test commit).
+- [ ] GitHub Actions CI (#5131–#5133 queued; latest test commit is a96a2c3).
 
 ## Dependency / CI
 - First reconcile Go CI run #5131 (run 50832377408), source SHA db0c1fe6ed8162230824cd214b42478336506dc6.
-- At planning time the workflow is queued and the test job has no executed steps.
+- At latest inspection, runs #5131, #5132, and #5133 are queued and each test job has zero executed steps.
 - Avoid another source push until this run reaches a terminal state; documentation-only planning commits are outside the narrowed CI path filters.
 
 ## File organization
 - Keep all related regression cases in object/object_test.go.
 - Do not create a separate test file for this audit.
+
+
+## Follow-up regression
+- [x] Added a larger-buffer Read case while pushback and deferred EOF are pending; the pushed-back byte must be returned alone.
+- [ ] Formatting, focused/full tests, race, fuzz, Vet, coverage, and hosted CI remain pending.
