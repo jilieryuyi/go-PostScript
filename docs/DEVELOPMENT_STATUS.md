@@ -9056,3 +9056,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 验证满缓冲读取返回完整 substring / true，文件仍打开且 host Close 未调用；随后 `read` 真正观察 EOF 时才传播 Close 错误，保留 file 操作数并关闭一次。
 - [ ] gofmt、聚焦/全量测试、Race、Fuzz、Vet、Lexer/Parser 覆盖率与 CI 待验收。
 - 测试提交：`a253d95`；计划提交：`8d34666`。实现完成度 100%，验证待完成。
+
+
+### CI checkpoint — reader EOF increments 1813–1815
+- Go CI #5192 (`50847936222`, job `156937...`)：queued；#5193 (`50848078672`)：queued；#5194 (`50848274592`, job `156938192072`)：queued，暂无 steps/logs。
+- 最新代码提交 `a253d95` 的 combined commit status 暂无 statuses；没有本地测试执行结果或 CI 通过结论。继续开发不等待队列清空。
