@@ -5678,3 +5678,13 @@
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
 - [ ] Validation pending; no local Go execution is claimed.
 - Plan archive: `docs/plans/2026-12-22-nested-managed-array-expansion-rollback-increment-1904.md`.
+
+## Increment 1905 — Nested dictionary-scope recovery after execution error
+
+- [x] Added nested `begin`/name-lookup/undefined-name failure coverage with permanent and temporary dictionaries.
+- [x] Verifies innermost name resolution and completed operand result survive the error while dictionary stack identities/order remain intact.
+- [x] Verifies execution resources clean up; explicit `end` operations restore permanent dictionary depth and identity.
+- [x] Reuses existing `vm/vm_test.go`; no production change or additional test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [ ] Validation pending; no local Go execution is claimed.
+- Plan archive: `docs/plans/2026-12-22-nested-dictionary-scope-error-recovery-increment-1905.md`.
