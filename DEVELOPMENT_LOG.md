@@ -3118,3 +3118,9 @@
 - 提交：5111ae0、fbe5481；计划：8a873b65。
 - Hosted CI 尚待运行。
 - 计划：docs/plans/2026-12-21-host-io-contracts-increment-1604.md。
+
+
+### CI follow-up — Increment 1604
+- 检查到最新 CI #4378（job #156656912476）仍处于 queued，执行步骤为 0；近期多个推送的 CI 任务持续排队，不能据此宣称通过或失败。
+- 上一次已取得完整步骤结果的 #4342 暴露 gofmt 与测试期望问题，后续已针对格式、flushfile 语义、注册数量等进行修复。
+- Increment 1604 的 Reader/Writer 契约校验仍等待修复后 CI 完整运行；在最终 run 成功前保持 CI PENDING。
