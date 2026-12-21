@@ -3305,3 +3305,14 @@
 - [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
 - [ ] Reconcile hosted CI for the source and documentation commits.
 - Plan: docs/plans/2026-12-21-file-readers-eof-close-errors-increment-1634.md.
+
+
+## Increment 1635 — bytesavailable with unread byte after deferred EOF
+- [x] Cover a reader returning one data byte together with io.EOF.
+- [x] Verify UnreadByte keeps that byte available after EOF has been observed.
+- [x] Verify bytesavailable reports 1 while the pushed-back byte remains unread.
+- [x] Verify consuming the pushed-back byte exposes deferred EOF and bytesavailable then reports -1.
+- [x] Reuse vm/vm_test.go and the existing vmDataAndErrorReader helper.
+- [ ] Run targeted/full tests, gofmt, race, fuzz, Vet, and configured coverage gates; fix failures and continue.
+- [ ] Reconcile hosted CI for the source and documentation commits.
+- Plan: docs/plans/2026-12-21-bytesavailable-unread-byte-after-eof-increment-1635.md.
