@@ -4,10 +4,10 @@
 Verify a shared ReadWrite endpoint that has reached EOF can recover after a short write with no underlying error. File.Write must report io.ErrShortWrite, retain the successfully appended prefix as readable data, and allow the caller to retry the unwritten suffix without losing or duplicating bytes.
 
 ## Tasks
-- [ ] Add a regression to the existing shared partial-write test group.
-- [ ] Assert short write returns the accepted count and io.ErrShortWrite.
-- [ ] Retry only the unwritten suffix and assert the final readable sequence is exact.
-- [ ] Verify BytesAvailable and EOF state reflect the newly appended bytes.
+- [x] Add a regression to the existing shared partial-write test group.
+- [x] Assert short write returns the accepted count and io.ErrShortWrite.
+- [x] Retry only the unwritten suffix and assert the final readable sequence is exact.
+- [x] Verify BytesAvailable and EOF state reflect the newly appended bytes.
 - [ ] Run formatting, focused/full tests, race, configured fuzz, Vet, coverage gates; monitor CI and remediate evidenced failures.
 
 ## Constraints
