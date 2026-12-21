@@ -14387,6 +14387,34 @@ func (s *sharedDeferredErrorStream) Write(p []byte) (int, error) {
 
 func (s *sharedDeferredErrorStream) Len() int { return len(s.data) }
 
+// sharedFlushAppendStream exposes staged output to its reader only after Flush.
+type sharedFlushAppendStream struct {
+	readable []byte
+	staged   []byte
+	flushes  int
+}
+
+func (s *sharedFlushAppendStream) Read(p []byte) (int, error) {
+	if len(s.readable) == 0 {
+		return 0, io.EOF
+	}
+	n := copy(p, s.readable)
+	s.readable = s.readable[n:]
+	return n, nil
+}
+
+func (s *sharedFlushAppendStream) Write(p []byte) (int, error) {
+	s.staged = append(s.staged, p...)
+	return len(p), nil
+}
+
+func (s *sharedFlushAppendStream) Flush() error {
+	s.flushes++
+	s.readable = append(s.readable, s.staged...)
+	s.staged = nil
+	return nil
+}
+
 // sharedEOFAppendStream models a shared endpoint that reports data and EOF together.
 type sharedEOFAppendStream struct {
 	data []byte
@@ -15528,6 +15556,36 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		var one [1]byte
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("Read after shared Flush = %d, %v; want EOF", n, err)
+		}
+	})
+
+	t.Run("shared output Flush commits bytes before input drain", func(t *testing.T) {
+		stream := &sharedFlushAppendStream{
+			readable: []byte("input"),
+			staged:   []byte("output"),
+		}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("Flush shared endpoint: %v", err)
+		}
+		if stream.flushes != 1 {
+			t.Fatalf("endpoint Flush count = %d, want 1", stream.flushes)
+		}
+		if len(stream.readable) != 0 || len(stream.staged) != 0 {
+			t.Fatalf("remaining readable/staged bytes = %q/%q; want both empty", stream.readable, stream.staged)
+		}
+		if file.IsClosed() {
+			t.Fatal("Flush closed the shared ReadWrite file")
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after Flush = %d, %v; want -1, nil", available, err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after Flush = %d, %v; want stable EOF", n, err)
 		}
 	})
 
