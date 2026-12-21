@@ -5272,4 +5272,5 @@
 - [x] Add regression in `object/object_test.go` for a shared ReadWrite endpoint: read `a`, Write(nil), UnreadByte, replay `a` once, then read `b`.
 - [x] Fix `File.Write` to treat an empty payload as a no-op after closed/access checks, without invalidating `canUnread` or invoking the underlying writer.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage gates, and hosted CI acceptance.
+- [x] Go CI #5252 (`50861616826`) covers source commit `87b412d7`; its `test` job is queued with no executed steps. Prior #5248–#5250 also remain queued. Local Go validation is blocked by the environment's prior github.com DNS failure; no pass is claimed.
 - Plan: `docs/plans/2026-12-22-file-readwrite-zero-length-write-preserves-unread-increment-1859.md`. Implementation committed; validation pending.
