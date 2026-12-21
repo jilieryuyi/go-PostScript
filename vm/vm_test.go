@@ -31339,3 +31339,77 @@ func TestReadLinePreservesBareCRLookaheadByteWithDeferredEOF(t *testing.T) {
 		t.Fatal("readline did not close file after deferred EOF was observed")
 	}
 }
+
+
+func TestTokenFileOperatorCommentLineEndingsAndEOF(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	for _, tc := range []struct {
+		name   string
+		source string
+	}{
+		{name: "LF", source: "% comment\\n42 x"},
+		{name: "bare CR", source: "% comment\\r42 x"},
+		{name: "CRLF", source: "% comment\\r\\n42 x"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			file, err := object.NewFile(strings.NewReader(tc.source), nil, nil, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("token after comment: %v", err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("token stack depth = %d; want 2", context.OperandStack.Len())
+			}
+			token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+			if token.Kind != object.IntegerKind || token.Value != int64(42) || flag.Kind != object.BooleanKind || flag.Value != true {
+				t.Fatalf("token results = %#v / %#v; want integer 42 / true", token, flag)
+			}
+			next, err := readStreamByte(file, "test")
+			if err != nil || next != 'x' {
+				t.Fatalf("byte after token = %q, %v; want x", next, err)
+			}
+		})
+	}
+
+	t.Run("EOF in comment closes file and returns false", func(t *testing.T) {
+		closer := &vmCountingCloser{}
+		file, err := object.NewFile(strings.NewReader("% final comment"), nil, closer, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(4, 2, 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, registry, 8)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("token at comment EOF: %v", err)
+		}
+		if context.OperandStack.Len() != 1 || context.OperandStack.values[0].Kind != object.BooleanKind || context.OperandStack.values[0].Value != false {
+			t.Fatalf("token EOF result = %#v; want false", context.OperandStack.values)
+		}
+		if !file.IsClosed() || closer.calls != 1 {
+			t.Fatalf("comment EOF close state = %v, calls=%d; want closed once", file.IsClosed(), closer.calls)
+		}
+	})
+}
