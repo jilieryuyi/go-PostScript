@@ -5140,3 +5140,11 @@
 - [x] Verified the original deferred error is delivered on the next read and the one-shot reader's following result remains observable.
 - [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
 - Plan: `docs/plans/2026-12-22-file-pushback-deferred-error-larger-buffer-increment-1842.md`. Implementation committed; validation pending.
+
+## Increment 1843 — preserve deferred EOF after larger-buffer pushback
+- [x] Reused `deferredErrorLenReader` and `object/object_test.go`.
+- [x] Verified pushed-back final data remains readable even though EOF has already been observed.
+- [x] Verified BytesAvailable reports the pending byte and a larger-buffer read returns only that byte.
+- [x] Verified deferred EOF is retained and subsequent reads remain at EOF.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and hosted CI acceptance.
+- Plan: `docs/plans/2026-12-22-file-pushback-deferred-eof-larger-buffer-increment-1843.md`. Implementation committed; validation pending.
