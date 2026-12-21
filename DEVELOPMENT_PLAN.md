@@ -6870,3 +6870,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-managed-string-binary-search-increment-2055.md.
+## Increment 2056 — Search result access propagation
+- [ ] Verify search/anchorsearch result views inherit ReadOnly source access.
+- [ ] Verify result views remain readable but reject writes without backing mutation.
+- [ ] Verify ExecuteOnly/NoAccess sources fail atomically.
+- [ ] Group tests in vm/vm_test.go; no new test file.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-search-result-access-propagation-increment-2056.md.
