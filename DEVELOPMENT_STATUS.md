@@ -3694,3 +3694,11 @@
 - [x] Reused vm/vm_test.go and the existing close-error test helper.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-file-readers-eof-close-errors-increment-1634.md.
+
+
+## Increment 1635 — IMPLEMENTED / CI PENDING
+- [x] Added bytesavailable regression for data+io.EOF readers with UnreadByte.
+- [x] Verified pushed-back byte is counted after EOF observation and deferred EOF yields -1 after consumption.
+- [x] Reused vm/vm_test.go and the existing vmDataAndErrorReader helper.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-bytesavailable-unread-byte-after-eof-increment-1635.md.
