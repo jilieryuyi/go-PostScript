@@ -4605,3 +4605,15 @@
 - [ ] Monitor hosted CI and repair any evidenced failures. Latest source commit: 49341151be25604ebcc62bed6b21ac808a643365; CI #5137 / run 50834112637 is queued.
 - Status: regression coverage committed; validation pending.
 - Plan: docs/plans/2026-12-21-object-file-zero-byte-shared-writes-at-eof-increment-1774.md.
+
+
+## Increment 1775 — retry shared output Flush before input drain
+- [x] Audit the ReadWrite Flush sequence when a shared endpoint publishes staged output but returns an error.
+- [x] Add a regression proving the first failed output Flush short-circuits input draining and preserves the unread input state.
+- [x] Retry output Flush successfully with additional staged output; verify the retry drains the combined readable stream through EOF exactly once.
+- [x] Verify BytesAvailable and subsequent Read report stable EOF after successful retry.
+- [x] Keep the regression in object/object_test.go beside the existing Flush state-machine tests.
+- [ ] Run gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Monitor hosted CI and repair any evidenced failures. Source commit: 11d7bfbba96fe1bbf51b524de9a4f286d53f9042; CI #5138 / run 50834429531 queued.
+- Status: regression coverage committed; validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-output-flush-retry-increment-1775.md.
