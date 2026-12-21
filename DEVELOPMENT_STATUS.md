@@ -3556,3 +3556,10 @@
 - [x] No new test files.
 - [ ] Hosted CI acceptance and any required fixes.
 - Plan: docs/plans/2026-12-21-readline-zero-length-rangecheck-increment-1619.md.
+
+## Increment 1620 — IMPLEMENTED / CI PENDING
+- [x] Added a prefix-only writer fixture and writestring short-write regression.
+- [x] Verified io.ErrShortWrite is surfaced and operands are preserved after partial output.
+- [x] Test remains in vm/vm_test.go; no new test file.
+- [ ] Hosted CI acceptance and any required fixes.
+- Plan: docs/plans/2026-12-21-writestring-short-write-atomicity-increment-1620.md.
