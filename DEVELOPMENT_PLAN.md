@@ -6891,3 +6891,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Group tests in vm/vm_test.go; no new test file.
 - [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-nested-getinterval-boundary-atomicity-increment-2058.md.
+## Increment 2059 — Read-string target access matrix
+- [x] Audit readstring/readhexstring writable-target access validation.
+- [x] Cover ReadWrite, ReadOnly, ExecuteOnly, and NoAccess for both operators.
+- [x] Verify success content/stack results and rejected-operation stack, backing-byte, access-mode, and unread-input atomicity.
+- [x] Reuse the existing grouped read-string test in vm/vm_test.go; no new test file or production change.
+- [ ] Run gofmt, focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-read-string-target-access-matrix-increment-2059.md.
