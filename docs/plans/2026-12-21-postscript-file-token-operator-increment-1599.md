@@ -6,7 +6,7 @@ Complete the LanguageLevel 1 file overload of `token`, using caller-authorized r
 ## Work items
 - [x] Dispatch token for both StringKind and FileKind operands.
 - [x] Skip leading PostScript whitespace and comments in file input.
-- [x] Read atomic names/numbers only through their token boundary and push the delimiter back.
+- [x] Read atomic names/numbers through their token boundary; consume one whitespace terminator and the closing delimiters `)`, `>`, `]`, while preserving opening delimiters for the next token.
 - [x] Read strings and balanced arrays/procedures/dictionaries through their closing delimiter.
 - [x] Parse the extracted source with the existing lexer/parser/object conversion path.
 - [x] Return the file-form stack results: token, true; at EOF return false.
@@ -15,7 +15,7 @@ Complete the LanguageLevel 1 file overload of `token`, using caller-authorized r
 - [ ] Hosted CI: gofmt, full tests, Race, all three Fuzz targets, Vet, and Lexer/Parser 100% statement coverage; repair failures.
 
 ## Semantics and boundaries
-- Atomic-token delimiters are pushed back so subsequent reads see the exact post-token stream.
+- Atomic tokens consume one trailing whitespace byte and the closing delimiters `)`, `>`, `]`; opening delimiters `/`, `(`, `<`, `[`, `{` remain unread for the next token.
 - Composite objects and literal strings stop at their own closing delimiters; trailing bytes are not consumed.
 - Leading whitespace and comments are consumed as lexical trivia.
 - Closed/unreadable files and insufficient operand-stack capacity fail before reading.
