@@ -18088,6 +18088,50 @@ func TestReadWriteFileRetriesSharedOutputFlushBeforeDrainingInput(t *testing.T) 
 }
 
 
+func TestFileCloseJoinsSharedPartialFlushAndEndpointCloseErrors(t *testing.T) {
+	flushErr := errors.New("shared flush failed after partial publication")
+	closeErr := errors.New("shared endpoint close failed")
+	stream := &sharedFlushAppendStream{
+		staged:    []byte("payload"),
+		flushErr:  flushErr,
+		closeErr:  closeErr,
+		flushLimit: 3,
+	}
+	file, err := NewFile(stream, stream, stream, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	gotErr := file.Close()
+	if !errors.Is(gotErr, flushErr) || !errors.Is(gotErr, closeErr) {
+		t.Fatalf("Close error = %v; want both flush and endpoint close causes", gotErr)
+	}
+	if stream.flushes != 1 || stream.closeCalls != 1 {
+		t.Fatalf("endpoint calls: Flush=%d Close=%d; want 1, 1", stream.flushes, stream.closeCalls)
+	}
+	if stream.closeReadable != "pay" || string(stream.staged) != "load" {
+		t.Fatalf("partial publication at Close: readable=%q staged=%q; want pay/load",
+			stream.closeReadable, stream.staged)
+	}
+	if stream.readCalls != 0 {
+		t.Fatalf("Close performed %d input reads; want no input drain", stream.readCalls)
+	}
+	if !file.IsClosed() || file.reader != nil || file.writer != nil || file.closer != nil ||
+		file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 ||
+		file.hasPending || file.canUnread || file.lastReadByte != 0 {
+		t.Fatalf("state after failed Close was not cleared: closed=%v reader=%v writer=%v closer=%v shared=%v eof=%v pendingErr=%v pendingByte=%q hasPending=%v canUnread=%v lastReadByte=%q",
+			file.IsClosed(), file.reader, file.writer, file.closer, file.sharedIO, file.eof,
+			file.pendingErr, file.pendingByte, file.hasPending, file.canUnread, file.lastReadByte)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("repeated Close = %v; want nil", err)
+	}
+	if stream.flushes != 1 || stream.closeCalls != 1 {
+		t.Fatalf("repeated Close retried endpoint operations: Flush=%d Close=%d; want 1, 1",
+			stream.flushes, stream.closeCalls)
+	}
+}
+
 func TestFileCloseReleasesDeferredInputStateWithoutDraining(t *testing.T) {
 	readErr := errors.New("deferred input read failure")
 	reader := &sequenceFileReader{results: []fileReadResult{
