@@ -4226,3 +4226,11 @@
 - Kept coverage in object/object_test.go; no production change or additional test file.
 - Formatting, local execution gates, and hosted CI validation pending.
 - Plan: docs/plans/2026-12-21-object-file-repeated-flush-after-eof-increment-1740.md.
+
+
+## 2026-12-21 — Increment 1741: Shared endpoint output Flush visibility
+- Added sharedFlushAppendStream to the existing File Flush test group. Its output Flush publishes staged bytes to the readable side.
+- Verified ReadWrite File.Flush invokes endpoint Flush before draining input, consumes both original and newly published bytes, leaves the file open, and preserves stable EOF/BytesAvailable behavior.
+- Reused object/object_test.go; no production change or additional test file.
+- Formatting, local execution gates, and hosted CI validation pending.
+- Plan: docs/plans/2026-12-21-object-file-shared-flush-visibility-increment-1741.md.
