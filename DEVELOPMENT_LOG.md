@@ -5067,3 +5067,10 @@
 - Asserted the short-write error does not clear deferred EOF or pushed-back data; BytesAvailable reports only the pushed-back byte, which is delivered before stable EOF.
 - No production change was required by this regression. Local formatting/tests and hosted CI acceptance remain pending.
 
+
+## 2026-12-22 — Increment 1877: invalid shared write counts preserve deferred EOF and pushback
+- Reused `sharedWriteCountStream` in `object/object_test.go`; added negative and oversized writer-count subtests.
+- The test establishes data+EOF and wrapper pushback before the malformed write, then checks the invalid-count error does not erase deferred EOF or the pushed-back byte.
+- Confirms BytesAvailable reports the pushed-back byte, it is delivered before EOF, and the file remains open.
+- No production change was indicated by the reviewed implementation; formatting, test execution, and CI remain pending.
+
