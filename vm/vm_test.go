@@ -35935,10 +35935,19 @@ func TestFileStringReadersRecoverAfterDeferredReaderError(t *testing.T) {
 	}
 }
 
-type vmSequencedRead struct { data []byte; err error }
-type vmSequencedReader struct { steps []vmSequencedRead }
+type vmSequencedRead struct {
+	data []byte
+	err  error
+}
+
+type vmSequencedReader struct {
+	steps []vmSequencedRead
+}
+
 func (r *vmSequencedReader) Read(p []byte) (int, error) {
-	if len(r.steps) == 0 { return 0, io.EOF }
+	if len(r.steps) == 0 {
+		return 0, io.EOF
+	}
 	step := r.steps[0]
 	r.steps = r.steps[1:]
 	n := copy(p, step.data)
@@ -35948,34 +35957,70 @@ func (r *vmSequencedReader) Read(p []byte) (int, error) {
 func TestReadStringRecoversAfterConsecutiveReaderErrors(t *testing.T) {
 	firstErr := errors.New("first transient read failure")
 	secondErr := errors.New("second transient read failure")
-	reader := &vmSequencedReader{steps: []vmSequencedRead{{data: []byte("A")}, {err: firstErr}, {err: secondErr}, {data: []byte("B")}, {err: io.EOF}}}
+	reader := &vmSequencedReader{steps: []vmSequencedRead{
+		{data: []byte("A")},
+		{err: firstErr},
+		{err: secondErr},
+		{data: []byte("B")},
+		{err: io.EOF},
+	}}
 	closer := &vmCountingCloser{}
 	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	context, err := NewExecutionContext(8, 4, 64)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
-	if err != nil { t.Fatal(err) }
+	if err != nil {
+		t.Fatal(err)
+	}
 	fileValue := object.Object{Kind: object.FileKind, Value: file}
 	target := object.NewString([]byte("zz"))
 	stringValue := object.Object{Kind: object.StringKind, Value: target}
-	if err := context.OperandStack.Push(fileValue); err != nil { t.Fatal(err) }
-	if err := context.OperandStack.Push(stringValue); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(stringValue); err != nil {
+		t.Fatal(err)
+	}
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readstring", Executable: true}}}
 	before := append([]object.Object(nil), context.OperandStack.values...)
 	for attempt, wantErr := range []error{firstErr, secondErr} {
-		if err := interpreter.Execute(program); !errors.Is(err, wantErr) { t.Fatalf("readstring attempt %d error = %v; want %v", attempt+1, err, wantErr) }
-		if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatalf("operands after attempt %d = %#v; want unchanged %#v", attempt+1, context.OperandStack.values, before) }
+		if err := interpreter.Execute(program); !errors.Is(err, wantErr) {
+			t.Fatalf("readstring attempt %d error = %v; want %v", attempt+1, err, wantErr)
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, before) {
+			t.Fatalf("operands after attempt %d = %#v; want unchanged %#v", attempt+1, context.OperandStack.values, before)
+		}
 		got, err := target.Bytes()
-		if err != nil || string(got) != "zz" { t.Fatalf("target after attempt %d = %q, %v; want zz", attempt+1, got, err) }
-		if file.IsClosed() || closer.calls != 0 { t.Fatalf("file lifecycle after attempt %d: closed=%v calls=%d; want open / 0", attempt+1, file.IsClosed(), closer.calls) }
+		if err != nil || string(got) != "zz" {
+			t.Fatalf("target after attempt %d = %q, %v; want zz", attempt+1, got, err)
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("file lifecycle after attempt %d: closed=%v calls=%d; want open / 0", attempt+1, file.IsClosed(), closer.calls)
+		}
 	}
-	if err := interpreter.Execute(program); err != nil { t.Fatalf("readstring recovery after consecutive errors: %v", err) }
-	if context.OperandStack.Len() != 2 { t.Fatalf("recovered stack = %#v; want substring and boolean", context.OperandStack.values) }
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("readstring recovery after consecutive errors: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("recovered stack = %#v; want substring and boolean", context.OperandStack.values)
+	}
 	result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
 	got, textErr := result.Value.(*object.String).Text()
-	if result.Kind != object.StringKind || textErr != nil || got != "B" || flag.Kind != object.BooleanKind || flag.Value != false { t.Fatalf("recovered readstring = %q / %#v, err=%v; want B / false", got, flag, textErr) }
-	if file.IsClosed() || closer.calls != 0 { t.Fatalf("file lifecycle after recovery: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls) }
-	if err := file.Close(); err != nil { t.Fatalf("Close: %v", err) }
-	if closer.calls != 1 { t.Fatalf("underlying Close calls = %d; want 1", closer.calls) }
+	if result.Kind != object.StringKind || textErr != nil || got != "B" || flag.Kind != object.BooleanKind || flag.Value != false {
+		t.Fatalf("recovered readstring = %q / %#v, err=%v; want B / false", got, flag, textErr)
+	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after recovery: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying Close calls = %d; want 1", closer.calls)
+	}
 }
