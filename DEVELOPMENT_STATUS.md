@@ -269,3 +269,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
 - [ ] Hosted CI monitoring and failure remediation.
 - Plan: docs/plans/2026-12-21-object-file-invalid-reader-count-pushback-recovery-increment-1761.md.
+
+
+## Increment 1762 — IMPLEMENTED / VALIDATION PENDING
+- [x] File.Write now joins invalid-count diagnostics with a simultaneously returned Writer error.
+- [x] Regression covers negative and oversized counts and verifies errors.Is preserves the Writer cause.
+- [x] Reused object/object_test.go; no new test file.
+- [ ] gofmt, focused/full tests, race, configured fuzz, Vet, and coverage gates.
+- [ ] Hosted CI monitoring and failure remediation.
+- Plan: docs/plans/2026-12-21-object-file-invalid-writer-count-error-identity-increment-1762.md.
