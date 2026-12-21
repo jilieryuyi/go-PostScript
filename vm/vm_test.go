@@ -30986,3 +30986,43 @@ func TestFileStringReadersPropagateDeferredReaderErrorsAtomically(t *testing.T) 
 		})
 	}
 }
+
+
+func TestFileReadOperatorsCloseInputOnImmediateEOF(t *testing.T) {
+	for _, operator := range []string{"read", "readstring", "readhexstring", "readline", "token"} {
+		t.Run(operator, func(t *testing.T) {
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(strings.NewReader(""), nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if operator == "readstring" || operator == "readhexstring" || operator == "readline" {
+				if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString([]byte("x"))}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("%s at EOF: %v", operator, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("%s EOF lifecycle: closed=%v close calls=%d; want true, 1", operator, file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
