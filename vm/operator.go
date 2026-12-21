@@ -4153,8 +4153,8 @@ func operatorReadHexString(c *ExecutionContext) error {
 	return nil
 }
 
-// writableFileString validates a readable PostScript string without consuming it.
-func writableFileString(value object.Object, operator string) ([]byte, error) {
+// readableFileString validates a readable PostScript string without consuming it.
+func readableFileString(value object.Object, operator string) ([]byte, error) {
 	if value.Kind != object.StringKind {
 		return nil, fmt.Errorf("vm: %s requires a string", operator)
 	}
@@ -4206,7 +4206,7 @@ func operatorWriteString(c *ExecutionContext) error {
 	if !file.CanWrite() {
 		return fmt.Errorf("vm: writestring: file is not writable")
 	}
-	data, err := writableFileString(stringValue, "writestring")
+	data, err := readableFileString(stringValue, "writestring")
 	if err != nil {
 		return err
 	}
@@ -4241,7 +4241,7 @@ func operatorWriteHexString(c *ExecutionContext) error {
 	if !file.CanWrite() {
 		return fmt.Errorf("vm: writehexstring: file is not writable")
 	}
-	data, err := writableFileString(stringValue, "writehexstring")
+	data, err := readableFileString(stringValue, "writehexstring")
 	if err != nil {
 		return err
 	}
