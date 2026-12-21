@@ -2785,3 +2785,5 @@
 - Plan: docs/plans/2026-12-21-postscript-bind-executable-boundaries-increment-1581.md.
 
 - Increment 1581 follow-up: validate BOS-converted reference-backed executable arrays through VM bind.
+
+- Increment 1582: cover bind cycle detection and failure atomicity for BOS-converted executable arrays.
