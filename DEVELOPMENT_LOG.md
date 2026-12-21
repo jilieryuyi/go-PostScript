@@ -5705,3 +5705,5 @@
 - 计划归档：docs/plans/2026-12-22-procedure-access-permissions-increment-1969.md。
 
 - 补充 rcheck/wcheck 四种权限状态（ReadWrite、ReadOnly、ExecuteOnly、NoAccess）的矩阵回归测试，提交 9bf476f9ae32a80ff5cf2b2094a596de6e88322e；CI 结果待队列执行。
+
+- 静态复核发现 readonly 回归在 get 已消费原过程与索引后多 pop 一次，已删除多余 pop，提交 09891a8a9fb29de7c2b6fe01877274d681a7e074；CI #5395 queued。
