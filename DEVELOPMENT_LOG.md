@@ -9645,3 +9645,13 @@
 - 复用既有 `sharedFlushPartialDiscardStream`，仅新增一个测试函数到 `object/object_test.go`，没有新增测试文件或生产代码修改。
 - 测试提交：`f58e0e992b31937b58b3e105c14d3594eeb45001`；计划提交：`6ec2e32743ec8237936d90414997e5cc23e674ea`；状态提交：`31b2e250761f3661cfcbb3c54b5c515e9f68684b`。
 - 本轮未执行 Go 测试；后续需执行定向与全量测试，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2590：共享 Buffered Discard 部分推进+error 与 Pushback 重试
+
+- 在共享 ReadWrite 流中先读取 `a) 并 Unread，随后 Write/Flush 发布 `bc)；Buffered Discard 限制为一次只消费一个字节并返回 host error。
+- 首次 Flush 后断言 `b) 已消费、`c) 仍在 host readable buffer、staged 为空；pushback `a) 仍可读取，`canUnread` 已撤销，文件保持打开。
+- retry Flush 重新查询 Buffered，仅丢弃剩余 `c)；Discard 总调用两次，host Read history 仍为 `a)，没有把 `b/c) 误记为 Read 或重复消费，最终为稳定 flushfile EOF。
+- 复用 `sharedFlushPartialDiscardStream`，仅向 `object/object_test.go` 增加一个测试函数，无新增测试文件/fixture，无生产逻辑修改。
+- 测试提交：`12a7f720a24b8857bd1aacace409295e9119ddad`。
+- 本轮未执行 Go 测试；后续需运行定向与全量测试，CI 结果忽略。
