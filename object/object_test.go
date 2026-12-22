@@ -18300,17 +18300,24 @@ func TestFileBytesAvailableSerializesWithInFlightRead(t *testing.T) {
 		t.Fatal("Read did not enter the blocking reader")
 	}
 
+	availableStarted := make(chan struct{})
 	availableResult := make(chan struct {
 		count int64
 		err error
 	}, 1)
 	go func() {
+		close(availableStarted)
 		count, err := file.BytesAvailable()
 		availableResult <- struct {
 			count int64
 			err error
 		}{count: count, err: err}
 	}()
+	select {
+	case <-availableStarted:
+	case <-time.After(time.Second):
+		t.Fatal("BytesAvailable goroutine did not start")
+	}
 	select {
 	case result := <-availableResult:
 		t.Fatalf("BytesAvailable completed while Read was blocked: %d, %v", result.count, result.err)
