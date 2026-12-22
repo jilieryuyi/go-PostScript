@@ -623,13 +623,11 @@ func (f *File) Flush() error {
 						return countErr
 					}
 					if discarded > 0 {
-						// Discard advances the same host input history from which
-						// the last byte was read. The queued wrapper byte remains
-						// deliverable, but its old host-read history is no longer
-						// eligible for another UnreadByte.
+						// Discard advances the host reader, invalidating its
+						// previous read history. The queued wrapper byte is
+						// still a new logical read position when delivered.
 						f.canUnread = false
 						f.pendingCanUnread = false
-						if f.hasPending { f.pendingUnreadRevoked = true }
 					}
 					if err != nil {
 						return err
@@ -683,11 +681,11 @@ func (f *File) Flush() error {
 					// Flush aborts and must preserve the queued pushback state
 					// for a retry.
 					if readErr == nil || readErr == io.EOF {
+						// Drain progress invalidates the previous host-read
+						// snapshot, but consuming queued pushback later creates
+						// a fresh logical read position.
 						f.canUnread = false
-						if f.hasPending {
-							f.pendingCanUnread = false
-							f.pendingUnreadRevoked = true
-						}
+						f.pendingCanUnread = false
 						drainAdvanced = true
 					} else if !preservePushbackUnread || !f.hasPending {
 						// Data returned with a non-EOF error still advances the
