@@ -50716,11 +50716,8 @@ func TestSharedReadWriteEndpointInterleavesUnreadAndEOFRecovery(t *testing.T) {
 	}
 
 	var interleaved [3]byte
-	if n, err := file.Read(interleaved[:]); n != 1 || err != nil || interleaved[0] != 'a' {
-		t.Fatalf("Read after pushback/write = %d, %q, %v; want pushed-back a only", n, interleaved[:n], err)
-	}
-	if n, err := file.Read(interleaved[:]); n != 2 || err != nil || string(interleaved[:2]) != "bc" {
-		t.Fatalf("Read remaining shared bytes = %d, %q, %v; want bc", n, interleaved[:n], err)
+	if n, err := file.Read(interleaved[:]); n != 3 || err != nil || string(interleaved[:]) != "abc" {
+		t.Fatalf("Read after pushback/write = %d, %q, %v; want 3, abc, nil", n, interleaved[:n], err)
 	}
 	if n, err := file.Read(first[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read at shared endpoint EOF = %d, %v; want 0, EOF", n, err)
