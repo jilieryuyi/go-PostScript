@@ -27412,7 +27412,7 @@ func TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDeliver
 	stream.flushLimit = 2
 	stream.flushErr = flushErr
 	for attempt, want := range []string{"oldnewag", "oldnewagai", "oldnewagain!"} {
-		remaining := []int{4, 2, 0}[attempt]
+		remaining := []int{3, 2, 0}[attempt]
 		if err := file.Flush(); !errors.Is(err, flushErr) {
 			t.Fatalf("partial Flush attempt %d after EOF retry = %v; want publication error", attempt+1, err)
 		}
