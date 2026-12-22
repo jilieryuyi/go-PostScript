@@ -26884,8 +26884,8 @@ func TestReadWriteFileSharedShortWriteCoalescesCommittedPrefixAfterPushback(t *t
 		t.Fatalf("state after short Write: pending=%v byte=%q coalesce=%v eof=%v; want pushback and reopened coalescing epoch",
 			file.hasPending, file.pendingByte, file.coalescePending, file.eof)
 	}
-	if got := string(stream.data); got != "aX" {
-		t.Fatalf("shared endpoint after short Write = %q; want aX (unaccepted Y absent)", got)
+	if got := string(stream.data); got != "X" {
+		t.Fatalf("shared endpoint after short Write = %q; want X (pushback a is wrapper-owned; unaccepted Y absent)", got)
 	}
 
 	var combined [3]byte
@@ -26936,8 +26936,8 @@ func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing
 		t.Fatalf("state after second short Write: coalesce=%v pending=%v byte=%q; want pushback a and coalescing retained",
 			file.coalescePending, file.hasPending, file.pendingByte)
 	}
-	if got := string(stream.data); got != "aXZ" {
-		t.Fatalf("shared endpoint after repeated short writes = %q; want aXZ (rejected Y/W absent)", got)
+	if got := string(stream.data); got != "XZ" {
+		t.Fatalf("shared endpoint after repeated short writes = %q; want XZ (pushback a is wrapper-owned; rejected Y/W absent)", got)
 	}
 
 	var combined [4]byte
