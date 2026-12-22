@@ -17843,6 +17843,23 @@ func (s *blockingSharedFileEndpoint) Close() error {
 	return s.closeErr
 }
 
+type blockingSharedReadWriteFile struct {
+	writeStarted chan struct{}
+	writeRelease chan struct{}
+	readStarted  chan struct{}
+}
+
+func (s *blockingSharedReadWriteFile) Read(p []byte) (int, error) {
+	close(s.readStarted)
+	return copy(p, "r"), nil
+}
+
+func (s *blockingSharedReadWriteFile) Write(p []byte) (int, error) {
+	close(s.writeStarted)
+	<-s.writeRelease
+	return len(p), nil
+}
+
 type blockingFileWriter struct {
 	started chan struct{}
 	release chan struct{}
@@ -18297,6 +18314,60 @@ func TestFileBytesAvailableSerializesWithInFlightRead(t *testing.T) {
 	}
 	if available, err := file.BytesAvailable(); err != nil || available != 1 {
 		t.Fatalf("BytesAvailable after UnreadByte = %d, %v; want 1, nil", available, err)
+	}
+}
+
+func TestFileReadSerializesWithInFlightSharedWrite(t *testing.T) {
+	stream := &blockingSharedReadWriteFile{
+		writeStarted: make(chan struct{}),
+		writeRelease: make(chan struct{}),
+		readStarted: make(chan struct{}),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	writeResult := make(chan error, 1)
+	go func() {
+		n, err := file.Write([]byte("w"))
+		if err == nil && n != 1 {
+			err = fmt.Errorf("Write() = %d, nil; want 1", n)
+		}
+		writeResult <- err
+	}()
+	select {
+	case <-stream.writeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Write did not enter the shared endpoint")
+	}
+
+	readResult := make(chan error, 1)
+	go func() {
+		var one [1]byte
+		n, err := file.Read(one[:])
+		if err == nil && (n != 1 || one[0] != 'r') {
+			err = fmt.Errorf("Read() = %d, %q, nil; want 1, r", n, one[0])
+		}
+		readResult <- err
+	}()
+	select {
+	case <-stream.readStarted:
+		t.Fatal("Read reached the shared endpoint while Write was blocked")
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(stream.writeRelease)
+	if err := <-writeResult; err != nil {
+		t.Fatalf("in-flight Write: %v", err)
+	}
+	if err := <-readResult; err != nil {
+		t.Fatalf("Read after Write: %v", err)
+	}
+	select {
+	case <-stream.readStarted:
+	default:
+		t.Fatal("Read never reached the shared endpoint after Write completed")
 	}
 }
 
