@@ -8930,3 +8930,14 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
 - Test commit: fa426b5fa55e838cde935491a764ab143363d5b8.
 - Plan: docs/plans/2026-12-22-bytesavailable-shared-len-buffered-increment-2345.md.
+
+
+## Increment 2346 implementation — 2026-12-22: BytesAvailable after partial shared write error
+
+- Audited shared File.write state transitions and BytesAvailable behavior.
+- Extended sharedDualAvailabilityBuffer with configurable partial writes and a returned write error.
+- Added a regression proving committed bytes remain visible through BytesAvailable after a partial write error on a shared endpoint, and availability transitions from the committed count to zero and then -1 after EOF observation.
+- Reused object/object_test.go; no production change and no new test file.
+- Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
+- Test commit: 9f45f6df34727a1fe42e35aecebe6a3950a286a1.
+- Plan: docs/plans/2026-12-22-bytesavailable-partial-shared-write-error-increment-2346.md.
