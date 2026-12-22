@@ -23623,6 +23623,30 @@ func TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDeliver
 	if !file.WasFlushedToEOF() || !file.eof || file.pendingErr != io.EOF {
 		t.Fatalf("state after Flush: flushed=%v eof=%v pendingErr=%v; want flushfile EOF", file.WasFlushedToEOF(), file.eof, file.pendingErr)
 	}
+
+	// Deliver the EOF owned by this Flush, then repeat Flush. The second
+	// writer-side flush must establish a fresh flushfile EOF epoch rather
+	// than reviving the prior readstring ownership or losing Flush ownership.
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("deliver Flush-owned EOF = %d, %v; want EOF", n, err)
+	}
+	if file.pendingErr != nil || !file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" {
+		t.Fatalf("state after delivering Flush EOF: pendingErr=%v flushed=%v origin=%q; want delivered flushfile EOF ownership",
+			file.pendingErr, file.WasFlushedToEOF(), file.DataEOFOrigin())
+	}
+	if err := file.Flush(); err != nil {
+		t.Fatalf("second Flush after delivered Flush EOF: %v", err)
+	}
+	if got := string(stream.readBytes); got != "oldnew" {
+		t.Fatalf("shared endpoint consumed after second Flush = %q; want oldnew exactly once", got)
+	}
+	if got := file.DataEOFOrigin(); got != "flushfile" {
+		t.Fatalf("EOF origin after second Flush = %q; want flushfile", got)
+	}
+	if !file.WasFlushedToEOF() || !file.eof || file.pendingErr != io.EOF || file.hasPending || file.canUnread {
+		t.Fatalf("state after second Flush: flushed=%v eof=%v pendingErr=%v pending=%v canUnread=%v; want fresh stable Flush EOF",
+			file.WasFlushedToEOF(), file.eof, file.pendingErr, file.hasPending, file.canUnread)
+	}
 }
 
 
