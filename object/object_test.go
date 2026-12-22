@@ -20353,6 +20353,19 @@ func TestReadWriteFileSharedPartialWriteFlushRetriesPreservePushbackAndDeferredR
 		t.Fatalf("state after deferred-error Flush: pending=%v byte=%q pendingErr=%v closed=%v; want pushback/error retained and open",
 			file.hasPending, file.pendingByte, file.pendingErr, file.IsClosed())
 	}
+	// The earlier UnreadByte remains queued, but a subsequent successful
+	// write revoked the one-shot unread eligibility. Flush retries must not
+	// accidentally make that same byte eligible for another UnreadByte.
+	if file.canUnread {
+		t.Fatal("write/Flush retries restored UnreadByte eligibility; want queued pushback without eligibility")
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte succeeded after a committed shared write; want eligibility revoked")
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("state after rejected repeated UnreadByte: pending=%v byte=%q pendingErr=%v; want queued pushback/error unchanged",
+			file.hasPending, file.pendingByte, file.pendingErr)
+	}
 
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("Read pushback = %d, %q, %v; want a", n, one[0], err)
