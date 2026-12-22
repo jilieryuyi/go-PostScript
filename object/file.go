@@ -493,13 +493,12 @@ func (f *File) Flush() error {
 				}
 			}
 		}
-		// flushfile drains through EOF itself, so exhaustion is already
-		// observed by this operation. Keep the stable eof flag and clear any
-		// deferred EOF token: BytesAvailable must report -1 after Flush, while
-		// the next Read still returns EOF through the f.eof fast path.
-		if f.eof {
-			f.pendingErr = nil
-		}
+		// A successful input Flush has consumed the stream through EOF (or
+		// inherited an already-observed EOF). Record that terminal state
+		// explicitly even for shared readers whose writer-side Flush changed
+		// the prior EOF state. The next Read uses the stable eof fast path.
+		f.eof = true
+		f.pendingErr = nil
 		f.hasPending = false
 		f.canUnread = false
 	}
