@@ -8300,3 +8300,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 `gofmt`、object/vm 专项及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 文件接口无法运行 Go 命令，测试仍待验证。忽略 CI 结果。
 - 状态：两个生产逻辑修复已提交至 `main`；VM 当前行静态检查无语法拼接，完整编译和测试待本地验证。
 - 提交：`68d76b20265e287f06026f731a0c6fb5159e4d20`、`9e80a11621cb7e5b85fb8bdd348a995a9fb15936`。
+
+
+## Increment 2212 — 修复 VM 断言拼写及 deferred-error 测试 Reader
+- [x] 修复 `vm/vm_test.go` 中 `iff len(...)` 拼写错误，恢复为合法的 `if len(...)`；检查 BOS 数组断言没有同一行拼接控制语句。
+- [x] 复核 `Array.Slice` 当前实现：切片共享元素，但创建独立 accessState，权限快照不随根对象后续限制而变化。
+- [x] 复核 `File.Read` 当前 pushback 分支：只返回 pushback 字节，不提前读取底层流。
+- [x] 修正 `sharedDeferredErrorStream` 测试辅助 Reader：数据耗尽但仍有待交付错误时，返回 `0, readErr` 并清除一次性错误；此前辅助 Reader 在数据为空时直接返回 `0, nil`，导致测试无法验证预期的 deferred error。
+- [ ] 本地运行 `gofmt`、object/vm 专项和完整 `go test ./... -count=1 -v -timeout 10s`；当前环境无法执行 Go 命令，结果待验证。忽略 CI。
+- 状态：修复已提交到 `main`；此前 77 项失败报告可能来自本轮提交前的测试快照，必须使用最新提交重新运行确认。
+- 提交：`af82eebcd6a99de5bbd9f1da183050c1b0cb2c20`、`ccb5b318f05a4a7c626edb8e66a75571429a3306`。
