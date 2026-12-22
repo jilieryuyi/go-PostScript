@@ -7647,3 +7647,11 @@
 - Test commit: 695998d96ce7e14c95976ba7707481b86b6d4954. Local Go execution pending; CI ignored.
 - Follow-up for Increment 2327: current main already expects canUnread=true (commit 94fd896a43cbd1efea21c492d7e7a1cf807d048b); the reported false-expectation output corresponds to the pre-correction test version.
 - Plan: docs/plans/2026-12-22-shared-file-close-complete-wrapper-cleanup-increment-2328.md.
+
+
+## 2026-12-22 — Increment 2329: Concurrent File Close error retention
+- Added TestConcurrentFileClosePreservesFirstCloseError to object/object_test.go, reusing blockingFileCloser.
+- The test blocks the first underlying Close, starts a second File.Close, checks that the second call cannot complete early, then verifies first-error/second-no-op results, retained CloseError, and exactly one underlying Close.
+- No production change and no new test source file. Static review complete; local Go execution pending; CI ignored.
+- Test commit: 16485f9eddf096b5cb8bda7f2b6b01cd629ab2d9.
+- Plan: docs/plans/2026-12-22-concurrent-file-close-error-retention-increment-2329.md.
