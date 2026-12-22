@@ -3469,3 +3469,9 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] 专项测试与完整 Go 测试执行并通过（忽略 CI）。
 
 提交：`94a3248bf4423e97972b963b50fee6bda7ca4733`。
+
+ 
+### Increment 2185 验证环境补充（2026-12-22）
+- 已尝试在本地获取 main 工作树并执行专项 Go 测试，但运行环境无法解析 `github.com`（`Could not resolve host: github.com`），仓库克隆失败。
+- 因此没有产生专项测试或全量测试结果；不使用 CI 结果替代本地验证。
+- 代码及断言已通过 GitHub 文件内容回读确认；测试执行状态仍为待验证，不能标记为通过。
