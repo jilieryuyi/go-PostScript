@@ -2712,3 +2712,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Previous Go CI #5563 for source 06aec833 was queued with no Runner steps; validation is not claimed.
 - Plan archive: docs/plans/2026-12-22-string-write-operators-revive-shared-eof-increment-2082.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2083 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a prefix-accepting writer test double returning positive n plus a writer error.
+- [x] Added writestring and writehexstring partial-data-plus-error integration cases; asserted only accepted bytes are published.
+- [x] Verified both operators propagate the original error and preserve their operands.
+- [x] Reused vm/vm_test.go; no production change or new test file.
+- [x] Test commit: 900179510de6dc09da4ba4fc34d7f5d48b029ab9.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Previous Go CI #5564 for source bba72ed0 was queued without Runner steps; validation is not claimed.
+- Plan archive: docs/plans/2026-12-22-partial-string-write-error-stack-increment-2083.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
