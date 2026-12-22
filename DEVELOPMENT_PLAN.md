@@ -9327,9 +9327,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ## Increment 2320 — File.CloseError retained terminal result
-- [ ] Extend existing combined Flush/Close error test to verify CloseError retains both nested causes and wrappers after Close.
-- [ ] Verify repeated Close is nil and does not erase cached CloseError; successful Close and nil receiver return nil.
-- [ ] Keep tests in object/object_test.go; do not add a test file.
-- [ ] Run focused Close tests and Object/full Go tests locally; ignore CI results.
-- Status: planned; public CloseError accessor has no direct regression coverage.
+- [x] 扩展既有双错误 Close 测试，验证 CloseError() 在 endpoints 释放后仍保留两个嵌套错误根因和上下文。
+- [x] 验证重复 Close 返回 nil，但不会清除原始缓存 CloseError。
+- [x] 验证成功 Close 后 CloseError() 为 nil，nil receiver 调用也安全返回 nil。
+- [x] 测试集中在 object/object_test.go，未新增测试文件。
+- [ ] 本地运行定向 Close、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- Status: API 回归覆盖与静态审查完成；Go 运行验证待执行。
 - Plan archive: `docs/plans/2026-12-22-file-close-error-retention-increment-2320.md`.
