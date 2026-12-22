@@ -7037,3 +7037,14 @@
 - 另一个报告名称 TestReadLineThenStringReadersAtEOFCloseOnce 已在 Increment 2159 更名；当前 main 对 LF 后 readstring/readhexstring EOF 断言 open / 0。旧名称及 closed / 1 预期说明测试工作区未同步。
 - 未能在本轮执行 Go 测试；CI 按要求忽略。
 - 计划：docs/plans/2026-12-22-token-deferred-eof-data-error-reader-increment-2160.md。
+
+
+## 2026-12-22 — Increment 2161：修正 readline bare-CR lookahead 的文件所有权
+- 根因：readline 遇到 CR 后需要 lookahead 判断 CRLF。lookahead 读到 EOF 只是完成行终止符判定，并不代表 readline 将 EOF 返回给调用方；此前复用自动关闭 EOF helper 导致文件被提前关闭，后续 readstring/readhexstring 无法在仍打开的文件上观察 EOF。
+- 新增 readStreamByteWithEOFPolicy；普通 stream read 仍默认 EOF 自动关闭，readline 的 CR lookahead 显式选择不关闭。File 内部记录的 EOF 可由后续 reader 观察。
+- 更新测试：bare-CR lookahead 后及 readstring/readhexstring EOF 后均保持 open / 0，最后显式 Close 恰好一次。readline 一般 EOF（未由 CR lookahead 仅用于判别）仍保留自动关闭语义。
+- token/bytesavailable/read 回归改用已有 vmChunkedReader 包装 strings.Reader，避免将 data+EOF 同次返回与“分隔符之后延迟 EOF”两种边界混为一谈；共享 vmDataAndErrorReader 继续用于专门验证 data+error。
+- 修改均集中在 vm/operator.go、vm/vm_test.go；未新增测试文件。CI 忽略。
+- Go 测试本轮未执行，不能据此宣称通过。
+- 代码提交：0602aa609bc74169ada6007808fc3495c26c38bc；测试提交：4890624bf0d84981436bc9698b0677d323c8b3cd、1bea9c10ad2a7b53b5c7e48237c944baca274d5d。
+- 计划：docs/plans/2026-12-22-readline-bare-cr-lookahead-eof-ownership-increment-2161.md。
