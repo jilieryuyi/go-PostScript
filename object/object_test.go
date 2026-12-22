@@ -24036,6 +24036,39 @@ func TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite(t *testing.T) {
 	if available, err := file.BytesAvailable(); err != nil || available != -1 {
 		t.Fatalf("BytesAvailable after re-observing EOF = %d, %v; want -1, nil", available, err)
 	}
+	// A successful discard-unread write must also reopen an observed shared
+	// EOF epoch once the writer confirms that at least one byte was committed.
+	discardStream := &sharedWriteCountStream{
+		writeCount: 1,
+		data:       []byte("c"),
+	}
+	discardFile, err := NewFile(discardStream, discardStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := discardFile.Read(one[:]); n != 1 || err != nil || one[0] != 'c' {
+		t.Fatalf("discard path initial Read = %d, %q, %v; want 1, c, nil", n, one[0], err)
+	}
+	if n, err := discardFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("discard path observe EOF = %d, %v; want 0, EOF", n, err)
+	}
+	if n, err := discardFile.WriteDiscardingUnread([]byte("d")); n != 1 || err != nil {
+		t.Fatalf("WriteDiscardingUnread after EOF = %d, %v; want 1, nil", n, err)
+	}
+	if discardFile.eof || discardFile.canUnread || discardFile.pendingErr != nil {
+		t.Fatalf("state after successful discard write: eof=%v canUnread=%v pendingErr=%v; want reopened EOF epoch and revoked unread eligibility",
+			discardFile.eof, discardFile.canUnread, discardFile.pendingErr)
+	}
+	if available, err := discardFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after successful discard write = %d, %v; want 1, nil", available, err)
+	}
+	if n, err := discardFile.Read(one[:]); n != 1 || err != nil || one[0] != 'd' {
+		t.Fatalf("Read appended discard-write byte = %d, %q, %v; want 1, d, nil", n, one[0], err)
+	}
+	if n, err := discardFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read EOF after discard-write byte = %d, %v; want EOF", n, err)
+	}
+
 }
 
 
