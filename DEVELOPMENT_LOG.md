@@ -6658,3 +6658,10 @@
 - Diagnosed repeated diagnostics as coming from a stale or different local checkout: current main includes a sharedIO test guard absent at the reported shared-test line offset, and current VM line 38999 is blank rather than an extra brace.
 - Verified direct Flush and deferred-error recovery are separate intended paths with distinct tests: direct data+error Flush returns after one read; a Flush following a prior Read may perform one recovery probe.
 - No source behavior was changed because the reported failures cannot occur on the fetched current main path as written. Need local sync and fresh test output. CI ignored.
+
+## 2026-12-22 — Increment 2113
+- Rechecked current main source and focused tests for all three newly reported File failures and the VM syntax error.
+- Close regression's pre-Close assertion is before the call to Close; current Close only flushes the output endpoint, so it does not change `hasPending`/`canUnread` before that assertion.
+- Shared Flush regression has a `sharedIO` guard; current code publishes the staged bytes then returns the deferred read error without a recovery read.
+- Current VM line 38999 is an empty line, not an extra brace.
+- The repeated reported behavior therefore comes from a local source state different from the fetched main content. Await local SHA/status and a fresh run; no speculative source changes. CI ignored.
