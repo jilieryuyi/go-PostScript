@@ -7896,3 +7896,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地专项和完整 Go 测试待执行；忽略 CI。
 - 状态：代码和回归断言已提交，运行验证待执行。
 - 计划：docs/plans/2026-12-22-terminal-close-error-retry-contract-increment-2171.md。
+
+
+## Increment 2172 — Token 关闭失败重试前置校验
+- [x] 在 operatorFileToken 进入可读能力检查和扫描器前，显式检查终态 CloseError；失败关闭后的 token 重试稳定返回 closed-file error。
+- [x] 保持普通关闭文件的既有 token/EOF 语义不变。
+- [x] 核对共享流位置测试：未转义的 x 应为 NameKind 且 Executable=true；当前 main 已具备正确断言。
+- [ ] 本地专项及完整 Go 测试待执行；CI 忽略。
+- 状态：前置防御性校验已提交，需在同步当前 main 的工作树验证。
+- 计划：docs/plans/2026-12-22-token-close-error-preflight-increment-2172.md。
