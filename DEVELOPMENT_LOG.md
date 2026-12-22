@@ -9599,3 +9599,13 @@
 - 因此真实且正确的 host read history 是 `axy`，不是 `xy`。修正两处错误断言及诊断文案；保留 `readCalls == 2`，验证初始读取和 drain 各一次。
 - 未修改生产代码；仅修正既有 `object/object_test.go` 子测试。Go 测试尚未在本环境运行。
 - 修正提交：`0b2fddfbeb5ac13944189df497158b114ed5aa57`。
+
+
+## 2026-12-23 — Increment 2576：shared Flush 与 deferred non-EOF error 交错
+
+- 在现有 shared endpoint 状态转换父测试内新增回归：初始 host Read 返回 `x` 加非 EOF error；UnreadByte 排队 `x)，Write 追加 `y)，Flush 发布 `y) 后必须保留 deferred error 并中止 input drain。
+- 验证 queued pushback 先交付，之后 Read 才交付原始 error；在 error 交付前 BytesAvailable 不暴露其后的新数据。error 交付后 retry Flush 才能 drain `y) 并建立 `flushfile` EOF。
+- 验证底层历史为 `xy` 且总共三次 host Read（初始 data+error、发布数据、终止 EOF）。
+- 只修改既有 `object/object_test.go`；复用 availability wrapper，无新增测试文件/fixture，无生产代码修改。
+- 测试提交：`acc71be3c61baa391e87bdddafa6be5c547891ed`。
+- 本环境未执行 Go 测试；CI 结果按要求忽略。
