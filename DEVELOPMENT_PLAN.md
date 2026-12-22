@@ -11863,3 +11863,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 `object/object_test.go` 既有测试函数和 `sharedFlushAppendStream`；无生产代码修改、无新增测试文件/函数/fixture。
 - [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；GitHub Actions/CI 结果按要求忽略。
 - 完成度：回归场景与开发记录已提交；运行验证待本地执行（约 85%）。
+
+
+## Increment 2563 — 无 pushback 部分 Flush 失败后交错追加写入
+
+- [x] 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中增加 data+EOF 无 pushback 场景：首次 Flush 部分发布 `b` 并返回错误，随后追加写入 `d`。
+- [x] 验证旧 staged 后缀 `c` 被保留且新写入追加其后形成 `cd`，没有覆盖、重排或错误恢复旧 EOF ownership。
+- [x] 再次部分 Flush 发布 `c` 后验证 `d` 仍 staged；最终成功 Flush 发布并 drain `d`，累计 host 读取为 `abcd` 且仅消费一次。
+- [x] 验证最终由当前 Flush 建立稳定 `flushfile` EOF ownership，文件保持打开。
+- [x] 复用 `object/object_test.go` 既有测试函数与 `sharedFlushAppendStream`；无生产代码修改、无新增测试文件/函数/fixture。
+- [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归场景及文档记录已提交；运行验证待本地执行（约 85%）。
