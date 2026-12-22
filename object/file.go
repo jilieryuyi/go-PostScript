@@ -38,6 +38,7 @@ type File struct {
 	hasPending   bool
 	pendingCanUnread bool
 	pendingUnreadRevoked bool
+	lastReadUnreadRevoked bool
 	coalescePending bool
 	literalizeNextToken bool
 	lastReadByte byte
@@ -180,7 +181,8 @@ func (f *File) Read(p []byte) (int, error) {
 		// Delivering the queued byte establishes a fresh logical read
 		// position. Its eligibility must not be inherited from the stale
 		// pre-write snapshot: the byte has now been consumed by this Read.
-		f.canUnread = !f.pendingUnreadRevoked
+		f.lastReadUnreadRevoked = f.pendingUnreadRevoked
+		f.canUnread = !f.lastReadUnreadRevoked
 		f.pendingCanUnread = false
 		f.pendingUnreadRevoked = false
 		// A Discard-side invalidation must survive delivery of the queued
@@ -215,6 +217,7 @@ func (f *File) Read(p []byte) (int, error) {
 		}
 		if n > 0 {
 			f.lastReadByte = p[n]
+			f.lastReadUnreadRevoked = false
 			f.canUnread = true
 		}
 		if err != nil {
@@ -279,6 +282,7 @@ func (f *File) Read(p []byte) (int, error) {
 	}
 	if n > 0 {
 		f.lastReadByte = p[n-1]
+		f.lastReadUnreadRevoked = false
 		f.canUnread = true
 		if err != nil {
 			f.pendingErr = err
@@ -398,7 +402,7 @@ func (f *File) UnreadByte() error {
 	if f.hasPending {
 		return fmt.Errorf("object: file already has an unread byte")
 	}
-	if !f.canUnread {
+	if !f.canUnread || f.lastReadUnreadRevoked {
 		return fmt.Errorf("object: no byte is available to unread")
 	}
 	f.pendingByte = f.lastReadByte
