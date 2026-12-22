@@ -11833,3 +11833,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证后续 Read 重新探测 host EOF，随后 `BytesAvailable` 再变为 `-1`；文件保持打开。
 - [ ] 定向测试及完整 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归覆盖和记录已提交；Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2560 — shared Flush 错误与 deferred EOF pushback 重试一致性
+
+- [x] 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中新增回归子测试：data+EOF 后 UnreadByte，再遇 shared writer Flush 错误且无新数据发布。
+- [x] 验证失败后 pushback 仍可读取、`UnreadByte` 可再次使用，`BytesAvailable` 正确计入唯一排队字节。
+- [x] 验证 Flush 重试清除 pushback 并重新 drain EOF，不重复消费数据，最终建立 `flushfile` EOF ownership。
+- [ ] 定向测试及完整 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归覆盖和记录已提交；Go 运行验证待本地执行（约 85%）。
