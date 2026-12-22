@@ -4673,6 +4673,9 @@ func readStreamByteWithEOFPolicyImpl(file *object.File, operator string, closeAt
 	var one [1]byte
 	n, err := file.Read(one[:])
 	if n == 1 {
+		if file.HasDeferredDataEOF() {
+			file.MarkDataEOFOrigin(operator)
+		}
 		return one[0], nil
 	}
 	// Close and Read are individually synchronized by File, but the state
@@ -4768,9 +4771,9 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// Do not take ownership of a deferred EOF left by a preceding token or
 	// readline operation. Only close when this invocation read the data
 	// that caused the deferred EOF.
-	inheritedDeferredEOF := file.HasObservedDataEOF()
+	inheritedDeferredEOF := file.DataEOFOrigin() != "" && file.DataEOFOrigin() != "readstring"
 	for len(decoded) < target.Len() {
-		deferredDataEOF := !inheritedDeferredEOF && file.HasDeferredDataEOF()
+		deferredDataEOF := !inheritedDeferredEOF
 		value, readErr := readStreamByteWithEOFPolicy(file, "readhexstring", false)
 		if readErr == io.EOF {
 			if deferredDataEOF {
@@ -4971,10 +4974,10 @@ func operatorReadString(c *ExecutionContext) error {
 	// A deferred data+EOF condition already present at entry belongs to
 	// the operator that consumed that input (for example token/readline).
 	// This invocation only owns a deferred EOF that it causes itself.
-	inheritedDeferredEOF := file.HasObservedDataEOF()
+	inheritedDeferredEOF := file.DataEOFOrigin() != "" && file.DataEOFOrigin() != "readhexstring"
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
-		deferredDataEOF := !inheritedDeferredEOF && file.HasDeferredDataEOF()
+		deferredDataEOF := !inheritedDeferredEOF
 		value, readErr := readStreamByteWithEOFPolicy(file, "readstring", false)
 		if readErr == io.EOF {
 			if deferredDataEOF {
