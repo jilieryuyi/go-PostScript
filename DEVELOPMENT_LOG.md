@@ -9117,3 +9117,13 @@
 - 复用 deferredErrorLenReader；无生产代码修改，无新增测试函数、fixture 或测试文件。
 - 测试提交：c35bdd6f7807bc31e9b47650c724e3f37b3e66f1。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2522：补充 operator-owned deferred EOF 的可用量边界
+
+- 检查 `File.BytesAvailable` 中针对 data-bearing EOF 所有者的分支：pushback 存在时返回 1；pushback 消费后，对非 token 且非空 owner 的 deferred EOF 返回 -1，避免将底层 reader 的零值当成仍可确定的可用量。
+- 在既有 `TestFileUnreadBytePushbackPrecedesDeferredEOFWithLargerBuffer` 中追加子测试，使用 `MarkDataEOFOrigin("readstring")` 明确 EOF 所有权。
+- 验证 pushback 前可用量为 1；pushback 消费后 `pendingDataEOF` 与 `pendingErr == io.EOF` 仍保留，同时 `BytesAvailable` 为 -1；下一次 Read 正常交付 EOF。
+- 复用 `deferredErrorLenReader`，无生产代码修改、无新增测试函数、fixture 或测试文件。
+- 测试提交：`05a24ec0c1d63c60128bbf77be21ae230ecd2dc6`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果按要求忽略。
