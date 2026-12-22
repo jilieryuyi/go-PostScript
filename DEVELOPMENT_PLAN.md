@@ -7137,3 +7137,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or additional test file.
 - [ ] Execute focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-flushfile-stack-preservation-increment-2087.md.
+
+
+## Increment 2088 — flushfile published output before error
+- [x] Add a VM-level shared ReadWrite regression for a Flush that publishes bytes and then returns an error.
+- [x] Verify flushfile propagates the error and preserves the complete operand stack.
+- [x] Verify the byte published before the error remains readable exactly once through the VM read operator.
+- [x] Reuse vm/vm_test.go and the existing flush-publishing endpoint helper; no new test file or production change.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-flushfile-publish-error-increment-2088.md.
