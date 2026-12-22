@@ -13676,3 +13676,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将该测试 `NewInterpreter` 的执行栈容量从 72 提高至 256；仅调整测试资源配置，不改变生产代码和断言语义。
 - [ ] 等待用户重新运行全量 Go 测试确认修复；本地未执行 Go 测试。CI 忽略。
 - 修复 commit: `b8ba9dad0135a342245eb1a9bd2a736941b00fbe`。
+
+
+### Increment 2696 / 2697 — 第二轮 stack overflow 修复
+- [x] 用户再次反馈两个十二层 stopped 回归用例均发生 `vm: stack overflow`。检查发现除了执行栈容量外，两个测试的操作数栈上限也明显偏小（分别为 48、24），且第二个测试的执行栈容量仍为 40。
+- [x] 将两个测试的 `NewExecutionContext` 操作数栈上限统一提高到 128；将第二个测试的 `NewInterpreter` 执行栈容量提高到 256（第一个此前已调整为 256）。
+- [x] 静态复核确认两个用例均配置为 operand limit 128 / execution capacity 256；未修改生产代码及测试断言。
+- [ ] 等待用户重新运行全量 Go 测试；本地未执行 Go 测试。CI 忽略。
+- 修复 commit: `9cf83c5884d458752d2c3549013098ea6faf1ef0`。
+- Increment 2696、2697 的运行验证均暂标为待反馈（约 85%），收到全量通过反馈后再更新为 100%。
