@@ -17758,9 +17758,11 @@ func (s *blockingSharedFileEndpoint) Flush() error {
 	flushErr := s.flushErr
 	s.flushErr = nil
 	s.flushLimit = 0
-	if s.flushCalls == 1 {
+	if s.flushCalls == 1 && s.flushStarted != nil {
 		close(s.flushStarted)
-		<-s.flushRelease
+		if s.flushRelease != nil {
+			<-s.flushRelease
+		}
 	}
 	return flushErr
 }
