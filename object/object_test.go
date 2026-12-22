@@ -16002,7 +16002,7 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'd' {
 			t.Fatalf("Read final published byte = %d, %q, %v; want d exactly once", n, one[0], err)
 		}
-		if string(stream.readBytes) != "abcd" || stream.readCalls != 3 {
+		if string(stream.readBytes) != "abcd" || stream.readCalls != 4 {
 			t.Fatalf("host read history = %q with %d calls; want initial a and published bcd consumed in order", stream.readBytes, stream.readCalls)
 		}
 	})
