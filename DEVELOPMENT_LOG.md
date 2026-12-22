@@ -6474,3 +6474,12 @@
 - Source commit: 1211298aad94cf26d0722164c35ab6d318521c31.
 - Runtime tests and hosted CI validation pending.
 - Plan archive: docs/plans/2026-12-22-closefile-shared-pushback-lifecycle-increment-2091.md.
+
+
+## 2026-12-22 — Increment 2092
+- Extended the existing combined closefile Flush/Close error regression rather than creating a duplicate test.
+- Verified both errors remain discoverable, full operand stack preservation, and post-close rejection of Read/Write/Flush/UnreadByte.
+- Verified idempotent retry consumes only the file operand and leaves the sentinel intact without repeating endpoint operations.
+- Source commit: 6aee49928919c40071b42906c6f0c6f9e5f25304.
+- Runtime tests and hosted CI validation pending.
+- Plan archive: docs/plans/2026-12-22-closefile-combined-errors-invariants-increment-2092.md.
