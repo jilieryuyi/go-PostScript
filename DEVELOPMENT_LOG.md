@@ -9448,3 +9448,11 @@
 - 验证失败后 queued pushback 保留，`BytesAvailable` 返回 1；pushback 交付后仍可 UnreadByte。成功重试 Flush 清除 pushback 并重新探测 host EOF，最终形成 flushfile ownership，且没有重复消费数据。
 - 期间修正了新测试中的 closed 状态断言，最终有效测试提交：fb1f257117b4a353cc6362a0e30652aeb633ded1。
 - 未执行 Go 测试；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2561：shared Flush 部分发布错误与 pushback 可用字节计数
+
+- 新增组合回归：共享 reader 的 `a+EOF` 已被读取并 UnreadByte；writer staged `b)，Flush 将 `b) 发布到 readable 后返回错误。
+- 验证失败后 pushback 与 published byte 都仍可用，BytesAvailable 返回 2；后续 coalescing Read 按序返回 `ab`，host 对 `b` 只读取一次。
+- 验证 data-bearing EOF 延迟交付；随后 Flush 重试重新探测 EOF 并建立 flushfile ownership，读数据无重复。
+- 测试提交：75db3335f209629077e5607be8ef248e13fc933e。未执行 Go 测试，CI 结果忽略。
