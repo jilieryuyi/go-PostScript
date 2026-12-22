@@ -5648,3 +5648,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 后缀 S 重试成功后 BytesAvailable 为 2，读取严格返回 R、S，再到 EOF 且 BytesAvailable 为 -1。
 - 复用原测试函数和 fixture，无生产代码修改、无新增文件/函数/fixture。测试提交：`1e629da15d984f71c4c540c1d5bd3cd1d0f471fc`。
 - [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2541 — TEST EXTENDED / GO TEST RUN PENDING
+- 在新 epoch 部分写入 RS 提交 R 后、S 后缀重试前，执行 Write(nil)、WriteDiscardingUnread(nil) 和重复 BytesAvailable 查询。
+- 验证 BytesAvailable 始终为 1；空写/查询不改变 R、不复活 EOF/deferred EOF，也不消耗剩余 writer count/error 脚本；之后 S 重试仍成功并保持 R/S 顺序。
+- 复用原测试函数与 fixture，无生产代码修改、无新增文件/函数/fixture。测试提交：`353197e6f350ec535e56a5d16129669edb87c167`。
+- [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
