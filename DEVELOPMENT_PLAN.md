@@ -8916,3 +8916,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行完整 go test ./... -count=1 -v -timeout 10s；忽略 CI 结果。
 - 状态：修复已提交 main；尚未在 Go 测试环境执行，需以最新 main 验证。
 - 代码提交：b4d6f4731845a0b7749f9e903d7ecfe8b1ad1a48。
+
+
+### Increment 2293 — 失败 Execute 回滚临时字典作用域
+
+- [x] 修复 `repeat` / `loop` 内部 `begin` 后发生未定义名称错误时，临时字典作用域泄漏到 Interpreter 下一次执行的问题。
+- [x] 修复执行预算耗尽时，控制过程遗留的临时字典栈 entry 未恢复的问题。
+- [x] 修复普通语言错误发生在 `begin` 之后时，仅回滚 dictionary-stack scope chain，继续保留已经完成的 operand effects。
+- [x] 在 Execute deferred cleanup 中比较当前字典栈与入口快照；任何失败返回且字典作用域链发生变化时，恢复入口链。原有 integrity / panic / 显式事务回滚路径保持不变。
+- [ ] 验证 TestControlScopeErrorsRestoreDictionaryStackForInterpreterReuse、TestExecuteBudgetExhaustionClearsControlScopesAndRestoresDictionaryStack、TestExecuteErrorAfterBeginRestoresDictionaryScopeButKeepsCompletedOperands。
+- [ ] 执行 go test ./vm -count=1 -timeout 10s。
+- [ ] 执行完整 go test ./... -count=1 -v -timeout 10s；忽略 CI 结果。
+- 状态：生产修复已提交 main；尚未执行 Go 测试。
+- 代码提交：bf71518e8579b0503f48e94978bbd36086f4d3fa。
