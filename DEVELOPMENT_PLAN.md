@@ -10608,3 +10608,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 未发现需要修改的生产代码。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试同步加固与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2440 — BytesAvailable 与 Close 的并发序列化
+
+- [x] 复用既有 blockingFileCloser，使 Close 在持有 File 锁期间阻塞于底层 Close。
+- [x] 在底层 Close 阻塞期间启动 BytesAvailable，验证查询不会越过 Close 持有的锁提前返回。
+- [x] 释放底层 Close 后验证 BytesAvailable 观察到 closed 状态并返回错误，底层 Close 仅调用一次。
+- [x] 测试放入既有 object/object_test.go，无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
