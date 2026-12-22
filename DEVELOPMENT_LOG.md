@@ -8457,3 +8457,10 @@
 - 仅修改 object/object_test.go，无新增测试文件及生产代码修改。
 - 测试提交：605c758740127f75c21c284286a931c1fbc866b3。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+## 2026-12-23 — Increment 2447：通用阻塞 Read/Write fixture 生命周期清理
+- 审查 blockingFileReader 与 blockingFileWriter 的所有实例，发现测试提前退出时可能留下等待 release channel 的 goroutine。
+- 为两个 fixture 增加 sync.Once 保护的 unblock()；所有对应测试注册 t.Cleanup，并将正常路径的直接 close(release) 改为 unblock()。
+- 保留原有并发顺序和结果断言，仅修改 object/object_test.go，无新增测试文件或生产代码改动。
+- 测试提交：7d95d41171227cc8ff8099639718cd2bcf0ffffa、a32afbcc68c8e76a631574fc3586b419b3a21055。
+- 本地 Go 测试尚未执行；CI 结果忽略。
