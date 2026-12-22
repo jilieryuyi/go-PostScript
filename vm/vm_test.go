@@ -37861,57 +37861,102 @@ func TestTokenFileOperatorBOSFollowedByASCIIStringAndName(t *testing.T) {
 	}
 	for _, encoding := range encodings {
 		for _, extended := range []bool{false, true} {
-			header := "normal"
 			t.Run(encoding.name+"/"+map[bool]string{false: "normal", true: "extended"}[extended], func(t *testing.T) {
+				littleEndian := encoding.typ == 129 || encoding.typ == 131
 				var source []byte
 				if extended {
-					source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+					if littleEndian {
+						source = []byte{encoding.typ, 0, 1, 0, 16, 0, 0, 0}
+					} else {
+						source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+					}
+				} else if littleEndian {
+					source = []byte{encoding.typ, 1, 12, 0}
 				} else {
 					source = []byte{encoding.typ, 1, 0, 12}
 				}
-				_ = header
-				source = append(source, 1, 0, 0, 0, 0, 0, 0, 42, '(', 'h', 'i', ')', 'x')
+				integerRecord := []byte{1, 0, 0, 0, 0, 0, 0, 42}
+				if littleEndian {
+					integerRecord = []byte{1, 0, 0, 0, 42, 0, 0, 0}
+				}
+				source = append(source, integerRecord...)
+				source = append(source, '(', 'h', 'i', ')', 'x', ' ')
+
 				file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
 				if err != nil {
-			t.Fatal(err)
-		}
+					t.Fatal(err)
+				}
 				context, err := NewExecutionContext(8, 2, 32)
 				if err != nil {
-			t.Fatal(err)
-		}
+					t.Fatal(err)
+				}
 				interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
 				if err != nil {
-			t.Fatal(err)
-		}
+					t.Fatal(err)
+				}
 				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
-				readToken := func(label string) {
+				readToken := func(label string) (object.Object, object.Object) {
 					t.Helper()
-					if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
-					if err := interpreter.Execute(program); err != nil { t.Fatalf("%s token: %v", label, err) }
+					if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+						t.Fatal(err)
+					}
+					if err := interpreter.Execute(program); err != nil {
+						t.Fatalf("%s token: %v", label, err)
+					}
+					if context.OperandStack.Len() != 2 {
+						t.Fatalf("%s stack = %#v; want token and true", label, context.OperandStack.values)
+					}
+					token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+					context.OperandStack.Clear()
+					if flag.Kind != object.BooleanKind || flag.Value != true {
+						t.Fatalf("%s flag = %#v; want true", label, flag)
+					}
+					return token, flag
 				}
-				readToken("BOS")
-				if context.OperandStack.Len() != 2 { t.Fatalf("BOS stack = %#v; want wrapper and true", context.OperandStack.values) }
-				bos, bosFlag := context.OperandStack.values[0], context.OperandStack.values[1]
-				if bos.Kind != object.ArrayKind || len(bos.Children) != 1 || bos.Children[0].Kind != object.IntegerKind || bos.Children[0].Value != int64(42) || bosFlag.Kind != object.BooleanKind || bosFlag.Value != true {
-					t.Fatalf("BOS result = %#v / %#v; want [42] / true", bos, bosFlag)
+
+				bos, _ := readToken("BOS")
+				if bos.Kind != object.ArrayKind {
+					t.Fatalf("BOS kind = %s; want array", bos.Kind)
 				}
-				readToken("ASCII string")
-				if context.OperandStack.Len() != 4 { t.Fatalf("string stack = %#v; want BOS pair and string pair", context.OperandStack.values) }
-				str, stringFlag := context.OperandStack.values[2], context.OperandStack.values[3]
-				if str.Kind != object.StringKind || stringFlag.Kind != object.BooleanKind || stringFlag.Value != true {
-					t.Fatalf("ASCII string result = %#v / %#v; want string / true", str, stringFlag)
+				var bosValues []object.Object
+				if runtimeArray, ok := bos.Value.(*object.Array); ok && runtimeArray != nil {
+					if runtimeArray.Len() != 1 {
+						t.Fatalf("BOS runtime array length = %d; want 1", runtimeArray.Len())
+					}
+					value, err := runtimeArray.Get(0)
+					if err != nil {
+						t.Fatal(err)
+					}
+					bosValues = []object.Object{value}
+				} else if bos.Value == nil {
+					bosValues = bos.Children
+				} else {
+					t.Fatalf("BOS payload = %T; want runtime or inline array", bos.Value)
+				}
+				if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) {
+					t.Fatalf("BOS values = %#v; want [42]", bosValues)
+				}
+
+				str, _ := readToken("ASCII string")
+				if str.Kind != object.StringKind {
+					t.Fatalf("ASCII string = %#v; want string", str)
 				}
 				value, ok := str.Value.(*object.String)
-				if !ok { t.Fatalf("ASCII string payload = %T; want *object.String", str.Value) }
-				text, err := value.Text()
-				if err != nil || text != "hi" { t.Fatalf("ASCII string text = %q, err=%v; want hi", text, err) }
-				readToken("following ASCII name")
-				if context.OperandStack.Len() != 6 { t.Fatalf("name stack = %#v; want three token/flag pairs", context.OperandStack.values) }
-				name, nameFlag := context.OperandStack.values[4], context.OperandStack.values[5]
-				if name.Kind != object.LiteralNameKind || name.Value != "x" || nameFlag.Kind != object.BooleanKind || nameFlag.Value != true {
-					t.Fatalf("following ASCII name = %#v / %#v; want literal name x / true", name, nameFlag)
+				if !ok || value == nil {
+					t.Fatalf("ASCII string payload = %T; want *object.String", str.Value)
 				}
-				if file.IsClosed() { t.Fatal("file closed before all consecutive tokens were read") }
+				text, err := value.Text()
+				if err != nil || text != "hi" {
+					t.Fatalf("ASCII string text = %q, err=%v; want hi", text, err)
+				}
+
+				name, _ := readToken("following ASCII name")
+				if name.Kind != object.NameKind || name.Value != "x" || !name.Executable {
+					t.Fatalf("following ASCII name = %#v; want executable name x", name)
+				}
+				if file.IsClosed() {
+					t.Fatal("file closed before all consecutive tokens were read")
+				}
 			})
 		}
 	}
