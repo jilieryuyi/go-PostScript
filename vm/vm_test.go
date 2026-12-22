@@ -49845,8 +49845,11 @@ func TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndSharedAcces
 			t.Fatal(err)
 		}
 			if err := nested.SetAccess(tc.access); err != nil { t.Fatal(err) }
-			if observer.Access() != tc.access {
-				t.Fatalf("nested view restriction not shared with backing observer: got %v, want %v", observer.Access(), tc.access)
+			if observer.Access() != object.ReadWrite {
+				t.Fatalf("nested view restriction leaked to independent backing snapshot: got %v, want ReadWrite", observer.Access())
+			}
+			if nested.Access() != tc.access {
+				t.Fatalf("nested view access = %v, want %v", nested.Access(), tc.access)
 			}
 			ctx, err := NewExecutionContext(8, 2, 32)
 			if err != nil {
@@ -49862,8 +49865,8 @@ func TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndSharedAcces
 			before := cloneObjectSliceForTest( ctx.OperandStack.values)
 			if err := registry.Execute(tc.operator, ctx); err == nil { t.Fatalf("%s unexpectedly succeeded", tc.operator) }
 			if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed operation changed operand stack") }
-			// Access restrictions apply to all aliases of the same array.
-			// Failed-operation stack atomicity is checked above; the observer
+			// Slice views share backing elements but snapshot access independently.
+			// The observer remains readable; the nested view enforces its restriction.
 			// cannot be read after ExecuteOnly/NoAccess restrictions.
 
 		})
