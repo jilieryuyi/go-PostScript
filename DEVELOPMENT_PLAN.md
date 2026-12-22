@@ -10103,3 +10103,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将 writer 计数修正后重试，验证成功提交后 pushback 与 deferred error 仍按既定顺序交付，之后读取新输出并到达 EOF。
 - [ ] 定向及全仓 Go 测试待本地运行环境执行；CI 结果忽略。
 - 测试提交：`ff2bd8ce75eddb3956667b848b74679964f74638`。
+
+
+### Increment 2395：非法共享 Write 计数与输入状态交错
+- [x] 审计共享 Write 非法计数路径及现有 EOF/Pushback/deferred-error 回归用例，确认缺少非法计数、pushback、deferred non-EOF error 三者组合。
+- [x] 新增 `TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadError`，覆盖 writer 返回越界计数并同时返回底层 writer error；断言返回计数错误与原 writer error 的组合错误。
+- [x] 验证非法计数不提交数据、不清除 pushback/deferred error；修正计数后重试成功，并按 pushback → deferred error → committed output → EOF 顺序读取。
+- [ ] 定向及全仓 Go 测试待本地运行环境执行；CI 结果忽略。
+- 测试提交：`ff2bd8ce75eddb3956667b848b74679964f74638`；错误组合断言补充：`945262e92a7aef787335e5523321b55d60f1828e`。
