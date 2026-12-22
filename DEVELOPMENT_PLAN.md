@@ -12479,3 +12479,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 未执行 Go 测试；需验证目标 data+error 用例、Increment 2610/2611 的 pushback 与 invalid-count 用例，以及全量测试。CI 忽略。
 - 完成度：控制条件修复已提交，测试验证待执行（约 85%）。
 - Commit: `980d7c8e1596e40b289eca2b6414c5fb2e0291fe`.
+
+
+## Increment 2613 — queued pushback 交付建立新的 unread 资格
+
+- [x] 修复 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder` 暴露的状态不一致：Write 后 pushback 仍保留并可交付，但旧实现把已失效的 `pendingCanUnread=false` 直接复制到 `canUnread`，导致刚交付的字节无法再次 UnreadByte。
+- [x] 调整 `Read` 的 queued pushback 交付语义：交付该字节时将其设为新的 `lastReadByte`，并建立新的 `canUnread=true`；不恢复写入前的旧历史快照。
+- [x] 保留 `pendingCanUnread` 对 Flush/Discard 边界保护的作用；它不再决定交付后新读取位置的资格。
+- [ ] 未执行 Go 测试；需验证本次 repeated partial Flush 用例、Write 后 queued pushback/UnreadByte 用例及全量测试。CI 忽略。
+- 完成度：生产逻辑修复和计划记录已提交，测试验证待执行（约 85%）。
+- Commit: `29fa0800012048ede7275e57b5429286b56f6eb1`.
