@@ -71,7 +71,6 @@ func sameFileEndpoint(reader io.Reader, writer io.Writer) bool {
 	return readerValue.Interface() == writerValue.Interface()
  }
 
-
 // NewFile wraps already-authorized I/O endpoints. The caller remains
 // responsible for path resolution, sandbox policy, and resource limits.
 func NewFile(reader io.Reader, writer io.Writer, closer io.Closer, access FileAccess) (*File, error) {
