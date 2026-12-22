@@ -5897,3 +5897,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 验证 Flush 前 BytesAvailable 仅报告 pushback，不报告 staged 前缀；复用既有 `sharedFlushAppendStream`，无新增测试文件/fixture，无生产代码修改。
 - 测试提交：`20683dfbdf5f61404d56b7b9629e03f0f3e96c60`；open-state 断言修正：`96a3850ef3b4d0787302db96758628c5b6a85af0`。
 - [ ] Go 定向测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2575 — TEST ADDED / GO TEST RUN PENDING
+
+- 新增 partial shared Write 后重试未接受后缀，再遇到 partial Flush publication error 的状态恢复回归。
+- 第一次 Flush 只发布 `x) 并返回错误；断言 pushback `a) 仍排队、coalescing 保持、published `x) 可见而 staged `y) 保留。
+- 验证 BytesAvailable 只统计 pushback 和 published 字节；retry Flush 发布并 drain `y)，底层读取历史为 `xy)，pushback 被丢弃，EOF ownership 为 `flushfile`。
+- 复用既有 `sharedFlushAppendAvailabilityStream` 与 `sharedFlushAppendStream`；无新增文件/fixture、无生产代码修改。
+- 测试提交：`854c76dd12343341201adc9b2d7821c1c6d1f160`；availability wrapper 修正：`7e202c75f49d65952c1670ea2066aa5c94d11706`。
+- [ ] Go 定向测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。完成度约 85%。
