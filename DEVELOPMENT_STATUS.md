@@ -3064,3 +3064,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Confirmed current main `vm/vm_test.go:36566` uses `byte(totalSize & 0xff)`; reported constant overflow is fixed in the remote branch.
 - [ ] Local Go tests not run. Reported `canUnread=false` does not match the current shared deferred-error Flush implementation and requires checkout reconciliation.
 - Commit: `61a9cfbce93687aeff2db7ed72608a4b5e756938`. CI ignored.
+
+## Increment 2117 — DEFERRED EOF AVAILABILITY FIX COMMITTED
+- [x] `object/file.go`: `BytesAvailable()` now treats `pendingErr == io.EOF` without pushback as known exhaustion (`-1`) before consulting underlying availability methods.
+- [x] A pending pushback byte remains included in availability.
+- [x] Current main VM test source has the low-byte mask at line 36566; repeated compiler output is stale relative to remote main.
+- [ ] Go tests not run in remote editor; local verification pending. CI ignored.
+- Commit: `d9478d6843584b5a6010d3137725d9c1387e7cab`.
