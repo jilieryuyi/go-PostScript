@@ -9668,3 +9668,5 @@
 - 复核状态机并修正测试输入顺序：初始 host Read 消费 `a) 后 Unread，随后 writer Flush 发布 `bc)；Discard 消费 `b)，retry host Read 才会读取剩余 `c) 并返回 data+error。完整 host Read history 为 `ac)。修正提交：`596c61973a9b5a1f21f26d0dd482cd86ddff263d`。
 
 - 复核并修正 pushback 与读取历史断言：保留/交付的 pushback 是 `a)，host Read history 是 `ac)（初始 `a) 与 retry 的 `c)）。修正提交：`24cd33b9cf653898b90d8bc60d5d605108c4c559`。
+
+- 用户报告首轮 Flush 返回 retry drain error。根因是 fixture 初始即配置 `readErr`，初始 Read 先消费数据并缓存 deferred error；Flush 按既有契约在 pending non-EOF error 存在时提前返回，未执行 Discard。将 `readErr` 改为初始 Read/Unread 后再注入，使错误仅在 retry drain 时产生。修复提交：`f5380562109650e252a3cccf94d9a11c45867165`。
