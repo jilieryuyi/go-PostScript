@@ -53137,13 +53137,13 @@ func TestExitInsideStoppedNestedInRepeatForallPreservesOuterForall(t *testing.T)
 		t.Fatalf("forall containing repeat/stopped/exit: %v", err)
 	}
 
+	// exit targets the repeat outside stopped, so it unwinds the stopped
+	// operator as well; no stopped boolean is produced.
 	want := []object.Object{
 		{Kind: object.IntegerKind, Value: int64(10)},
 		{Kind: object.IntegerKind, Value: int64(5)},
-		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(20)},
 		{Kind: object.IntegerKind, Value: int64(5)},
-		{Kind: object.BooleanKind, Value: false},
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
 		t.Fatalf("operand depth after exit through stopped to repeat = %d, want %d", got, len(want))
