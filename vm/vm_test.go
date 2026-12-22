@@ -38026,7 +38026,7 @@ func TestTokenFileOperatorBOSFollowedByEmptyCompositesAndEOF(t *testing.T) {
 				littleEndian := encoding.typ == 129 || encoding.typ == 131
 				if extended {
 					if littleEndian {
-						source = []byte{encoding.typ, 0, 1, 16, 0, 0, 0, 0}
+						source = []byte{encoding.typ, 0, 1, 0, 16, 0, 0, 0}
 					} else {
 						source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
 					}
@@ -38035,8 +38035,12 @@ func TestTokenFileOperatorBOSFollowedByEmptyCompositesAndEOF(t *testing.T) {
 				} else {
 					source = []byte{encoding.typ, 1, 0, 12}
 				}
+				integerRecord := []byte{1, 0, 0, 0, 0, 0, 0, 42}
+				if littleEndian {
+					integerRecord = []byte{1, 0, 0, 0, 42, 0, 0, 0}
+				}
+				source = append(source, integerRecord...)
 				source = append(source,
-					1, 0, 0, 0, 0, 0, 0, 42,
 					'[', ']',
 					'<', '<', ' ', '>', '>',
 					'(', ')',
@@ -38100,7 +38104,7 @@ func TestTokenFileOperatorBOSFollowedByEmptyCompositesAndEOF(t *testing.T) {
 				if got, err := stringValue.Text(); err != nil || got != "" {
 					t.Fatalf("empty string text = %q, err=%v; want empty string", got, err)
 				}
-				name := readToken("following ASCII name", object.LiteralNameKind)
+				name := readToken("following ASCII name", object.NameKind)
 				if name.Value != "x" {
 					t.Fatalf("following ASCII name = %#v; want literal name x", name)
 				}
