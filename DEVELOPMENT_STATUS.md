@@ -5458,3 +5458,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 仅扩展 object/object_test.go 既有测试函数并复用 sharedWriteCountStream；无生产代码、新测试函数、fixture 或测试文件。
 - 测试提交：36d7047151f38b4801b1fc691e9412034c9d7690。
 - [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2511 — TEST EXPECTATION CORRECTED / GO TEST RUN PENDING
+- 根据失败报告修正 Increment 2510 的 `BytesAvailable` 断言：普通正进度写入保留一个 wrapper pushback 字节，并在共享底层增加一个字节，故总可用数为 2。
+- 生产实现语义正确；本次仅修正测试期望及诊断文本，不改生产代码。
+- 测试修正提交：80e6ebc3292254bbb826d6dd5ca7d98a9469cc79。
+- [ ] 重新执行失败专项测试及全仓 Go 测试；当前接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
