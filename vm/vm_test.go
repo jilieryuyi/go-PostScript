@@ -38044,7 +38044,7 @@ func TestTokenFileOperatorBOSFollowedByEmptyCompositesAndEOF(t *testing.T) {
 					'[', ']',
 					'<', '<', ' ', '>', '>',
 					'(', ')',
-					'x',
+					'x', ' ', // Terminate the final name without forcing token() to observe EOF.
 				)
 				closer := &vmCountingCloser{}
 				file, err := object.NewFile(bytes.NewReader(source), nil, closer, object.FileReadOnly)
