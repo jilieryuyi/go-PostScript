@@ -10783,3 +10783,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 改动集中在 object/object_test.go，无新增测试文件及生产代码改动。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：修复提交与远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2455 — 并发生命周期测试信号等待超时
+
+- [x] 扫描 object/object_test.go 中裸等待启动/阶段信号的测试代码。
+- [x] 将 22 处 started/readStarted/closeStarted 等裸接收改为带 1 秒超时的 select，超时错误标明具体信号。
+- [x] 覆盖读写、Flush/Close、UnreadByte、状态查询及共享 endpoint 并发场景。
+- [x] 静态复核目标信号无裸等待；改动集中在现有测试文件，无生产代码改动。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：修复提交及远程静态复核完成，运行验证待执行（约 85%）。
