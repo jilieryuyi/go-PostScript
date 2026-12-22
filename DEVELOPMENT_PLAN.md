@@ -8854,3 +8854,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：测试契约修正已提交 main；未执行 Go 测试。
 - 测试提交：51c91ff071f7d21a456f7cb89008ef4a1010aff9。
 - 说明：用户本次日志中的 `want shared ReadOnly` 与 `TestCompositeCopyOverlappingViewsRespectDestinationAccess` 当前 main 的断言 `want independent ExecuteOnly/ReadOnly` 不一致，说明其测试工作树未包含 Increment 2286 的测试提交；需先同步 main 再判断剩余失败。
+
+
+### Increment 2288 — 修复 panic 回调 operand 快照恢复
+
+- [x] 调整 `Execute` 的 operator panic 快照合并：不再要求 panic 边界捕获的 operand stack 指针与 Execute 入口指针相等；改为校验回调前 operand 前缀未改变，再将回调 panic 前完成的 operand 后缀合并到事务恢复快照。
+- [x] 保留 `OperatorRegistry.Execute` 在 recover 边界捕获的原栈对象与值快照；外层 context stack pointer 被回调替换时，仍能恢复原栈上已完成的 operand 效果。
+- [x] 复用现有 `TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries`，不新增测试文件。
+- [ ] 用户同步最新 main 后重跑 `TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries`。
+- [ ] 执行数组视图专项测试、VM 专项测试与完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：修复已提交 main；未执行 Go 测试。
+- execution 提交：7afd76a7d1ab14d7db938afe0b6c12d78797eff5。
+- 注意：本次用户日志中的 observer 权限断言仍是旧版（期望 `tc.destinationAccess`）；Increment 2287 已在 main 将其修正为独立 `ReadWrite` 快照，验证前需同步最新 main。
