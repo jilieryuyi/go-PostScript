@@ -9664,3 +9664,5 @@
 - 验证两次失败期间 wrapper pushback `b) 保留，`canUnread` 不恢复；retry host Read history 仅记录 `c)，后续读取 pushback 后再次 Flush 完成稳定 EOF。
 - 测试提交：`5338e480b0b7ab71960da886cc0cb6ebfd4fe8b4`；移除不必要 staged write、修正 fixture 输入的提交：`fc399e72b9e7c4d77323ad5ceaa504c2f90824ae`。
 - 仅修改 `object/object_test.go` 及开发记录；未改生产代码、未新增测试文件/fixture 类型。本轮未运行 Go 测试。
+
+- 复核状态机并修正测试输入顺序：初始 host Read 消费 `a) 后 Unread，随后 writer Flush 发布 `bc)；Discard 消费 `b)，retry host Read 才会读取剩余 `c) 并返回 data+error。完整 host Read history 为 `ac)。修正提交：`596c61973a9b5a1f21f26d0dd482cd86ddff263d`。
