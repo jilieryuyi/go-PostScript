@@ -5869,3 +5869,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 这验证普通 EOF 观察不会提前 drain 尚未发布的 writer 后缀；retry Flush 才负责消费 `c`。
 - 测试提交：`c559c4eefb924f3348be575ec0bbca2420df69ca`。
 - [ ] Go 定向测试和全量测试待本地执行；当前环境未运行 Go 测试，CI 结果忽略。
+
+
+## Increment 2572 — TEST ADDED / GO TEST RUN PENDING
+
+- 在既有共享端点状态转换测试中覆盖 partial Flush 发布前缀后观察普通 EOF，再于 EOF 后追加写入的组合。
+- 验证旧 staged 后缀 `c` 与新写入 `d` 按序保留为 `cd`；Write 清除旧 EOF 状态，但尚未 Flush 的字节不会被 BytesAvailable 误报为 readable。
+- retry Flush 后累计 host read history 为 `abcd`，后缀只消费一次，并建立稳定的 `flushfile` EOF ownership。
+- 复用 `object/object_test.go` 既有父测试、`sharedFlushAppendStream` 和 availability wrapper；无新增测试文件/函数/fixture，无生产代码修改。
+- 测试提交：`c7b1163d739a5ea6767c0c7817698776de1466f1`；计划提交：`bdfd5ba5ddb2fd2812cb1857006866e3f5631878`。
+- [ ] Go 定向测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果按要求忽略。完成度约 85%。
