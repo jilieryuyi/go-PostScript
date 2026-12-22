@@ -10345,3 +10345,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 object/object_test.go；无生产代码修改、无新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：回归测试与静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2416 — 共享短写提交前缀与 pushback 的单次 Read 合并顺序
+
+- [x] 在既有 `object/object_test.go` 增加共享短写后 pushback 合并读取回归测试。
+- [x] 覆盖底层仅提交 `X`、拒绝后缀 `Y` 时，File.Write 返回 `io.ErrShortWrite`。
+- [x] 验证先前 pushback 字节 `a` 与已提交前缀 `X` 可在同一次较大 Read 中按序返回 `aX`。
+- [x] 验证未接受的后缀 `Y` 不进入共享端点，且 coalescePending 在合并读取后清除。
+- [x] 验证后续读取稳定返回 EOF，且没有重复字节。
+- [x] 仅修改既有 object/object_test.go；无生产代码修改、无新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：回归测试与静态审查完成，运行验证待执行（约 85%）。
