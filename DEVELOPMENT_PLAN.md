@@ -10681,3 +10681,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修改集中在既有 object/object_test.go，无新增文件、无生产代码修改。
 - [ ] 定向测试及 go test ./... 本地复跑待执行；忽略 CI 结果。
 - 完成度：根因定位与修复提交完成，运行验证待执行（约 85%）。
+
+## Increment 2445 second follow-up — UnreadByte 测试信号与释放幂等化
+
+- [x] 复核最新 main：Len.started 已由 sync.Once 保护；该测试还有 unreadStarted 的 close 信号及 release 的直接 close。
+- [x] 将 unreadStarted 改为容量为 1 的通知 channel，通过发送信号而非 close，消除不必要的关闭状态。
+- [x] 为 blockingLenUnreadFileReader.release 增加 releaseOnce，并通过 unblock() 幂等释放阻塞。
+- [x] 保留 Len.started 的 sync.Once 保护及原有并发顺序断言。
+- [x] 修改仍集中在 object/object_test.go，无新增文件、无生产代码修改。
+- [ ] 定向测试与全仓本地测试待执行；CI 结果忽略。
+- 完成度：防御性修复已提交，运行验证待执行（约 85%）。
