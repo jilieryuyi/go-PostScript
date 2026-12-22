@@ -638,20 +638,21 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if contextStackChanged || dictionaryStackErr != nil || dictionaryEntriesChanged {
 			dictionaryIntegrityViolation = true
 		}
-		// Mark successful end transitions from their observed before/after
-		// stacks, independently of registry metadata. The operator may have
-		// been reached through a dictionary-resolved Operator object rather
-		// than the direct built-in dispatch path.
-		if callbackErr == nil && name == "end" &&
-			len(dictionaryStack.values)+1 == len(dictionaryEntriesBefore) {
-			validEndTransition := true
+		// Any successful scope contraction is transactional for the
+		// enclosing Execute call. Detect the actual stack transition instead
+		// of relying on an operator's spelling: aliases and dictionary-resolved
+		// Operator objects can dispatch the same scope mutation under another
+		// name. A strict prefix proves that existing caller entries were only
+		// removed from the top; begin-only growth keeps its recovery semantics.
+		if callbackErr == nil && len(dictionaryStack.values) < len(dictionaryEntriesBefore) {
+			validContraction := true
 			for index, dictionary := range dictionaryStack.values {
 				if dictionaryEntriesBefore[index] != dictionary {
-					validEndTransition = false
+					validContraction = false
 					break
 				}
 			}
-			if validEndTransition {
+			if validContraction {
 				dictionaryRollbackOnError = true
 			}
 		}
