@@ -30104,6 +30104,73 @@ func (w *blockingWriteCloseEndpoint) Close() error {
 	return nil
 }
 
+func TestFileFlushWaitsForInFlightSharedWrite(t *testing.T) {
+	stream := &blockingWriteCloseEndpoint{
+		writeStarted: make(chan struct{}),
+		writeRelease: make(chan struct{}),
+		flushStarted: make(chan struct{}),
+		closeStarted: make(chan struct{}),
+	}
+	t.Cleanup(stream.unblock)
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	writeResult := make(chan error, 1)
+	go func() {
+		n, err := file.Write([]byte("payload"))
+		if err == nil && n != len("payload") {
+			err = fmt.Errorf("Write() = %d, nil; want %d", n, len("payload"))
+		}
+		writeResult <- err
+	}()
+	select {
+	case <-stream.writeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Write did not enter the blocking shared endpoint")
+	}
+
+	flushResult := make(chan error, 1)
+	go func() { flushResult <- file.Flush() }()
+	select {
+	case <-stream.flushStarted:
+		t.Fatal("Flush reached the shared endpoint while Write was blocked")
+	case err := <-flushResult:
+		t.Fatalf("Flush completed while shared Write was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	stream.unblock()
+	select {
+	case err := <-writeResult:
+		if err != nil {
+			t.Fatalf("in-flight shared Write: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for shared Write completion")
+	}
+	select {
+	case <-stream.flushStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Flush did not reach the shared endpoint after Write completed")
+	}
+	select {
+	case err := <-flushResult:
+		if err != nil {
+			t.Fatalf("Flush after shared Write: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Flush after shared Write")
+	}
+	if stream.flushCalls != 1 {
+		t.Fatalf("shared endpoint Flush calls = %d; want 1", stream.flushCalls)
+	}
+	if file.IsClosed() {
+		t.Fatal("Flush unexpectedly closed the shared File")
+	}
+}
+
 func TestFileCloseWaitsForInFlightSharedWrite(t *testing.T) {
 	stream := &blockingWriteCloseEndpoint{
 		writeStarted: make(chan struct{}),
