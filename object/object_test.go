@@ -22632,3 +22632,82 @@ func TestIdentityArrayAccessTransitionsInterleavedWithBackingStorageChanges(t *t
 		t.Fatalf("identity access = %v, want NoAccess", identity.Access())
 	}
 }
+
+
+// TestNestedIdentityArraySliceCapacityCannotReachAdjacentStorage verifies
+// that bounded capacity survives multiple slices of an Identity-backed view.
+// Appending to a nested view must allocate rather than overwrite the next
+// element in the shared backing array.
+func TestNestedIdentityArraySliceCapacityCannotReachAdjacentStorage(t *testing.T) {
+	storage := []Object{
+		{Kind: IntegerKind, Value: int64(10)},
+		{Kind: IntegerKind, Value: int64(20)},
+		{Kind: IntegerKind, Value: int64(30)},
+		{Kind: IntegerKind, Value: int64(40)},
+		{Kind: IntegerKind, Value: int64(50)},
+	}
+	identity := &Identity{}
+	root, err := ArrayViewForIdentity(storage, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity: %v", err)
+	}
+	outer, err := root.Slice(1, 4)
+	if err != nil {
+		t.Fatalf("root.Slice(1, 4): %v", err)
+	}
+	inner, err := outer.Slice(1, 2)
+	if err != nil {
+		t.Fatalf("outer.Slice(1, 2): %v", err)
+	}
+	if inner.Len() != 1 || cap(inner.values) != 1 {
+		t.Fatalf("nested view len/cap = %d/%d, want 1/1", inner.Len(), cap(inner.values))
+	}
+	if inner.values[0].Value != int64(30) {
+		t.Fatalf("nested view value = %#v, want 30", inner.values[0])
+	}
+
+	appended := append(inner.values, Object{Kind: IntegerKind, Value: int64(99)})
+	if len(appended) != 2 || appended[1].Value != int64(99) {
+		t.Fatalf("append result = %#v, want appended value 99", appended)
+	}
+	if storage[3].Value != int64(40) {
+		t.Fatalf("append to nested view overwrote adjacent backing storage: got %#v, want 40", storage[3])
+	}
+	if got, err := root.Get(3); err != nil || got.Value != int64(40) {
+		t.Fatalf("root.Get(3) after append = %#v, %v; want 40", got, err)
+	}
+	if got, err := outer.Get(2); err != nil || got.Value != int64(40) {
+		t.Fatalf("outer.Get(2) after append = %#v, %v; want 40", got, err)
+	}
+	if inner.Len() != 1 || cap(inner.values) != 1 {
+		t.Fatalf("stored nested view changed after append: len/cap=%d/%d", inner.Len(), cap(inner.values))
+	}
+	if identity.Access() != ReadWrite || root.Access() != ReadWrite ||
+		outer.Access() != ReadWrite || inner.Access() != ReadWrite {
+		t.Fatalf("capacity check changed Identity access: %v/%v/%v/%v",
+			identity.Access(), root.Access(), outer.Access(), inner.Access())
+	}
+
+	// Empty nested views at an interior boundary must not retain capacity into
+	// adjacent storage either, including when derived from the identity slice.
+	empty, err := outer.Slice(1, 1)
+	if err != nil {
+		t.Fatalf("outer.Slice(1, 1): %v", err)
+	}
+	deepEmpty, err := empty.Slice(0, 0)
+	if err != nil {
+		t.Fatalf("empty.Slice(0, 0): %v", err)
+	}
+	if empty.Len() != 0 || cap(empty.values) != 0 ||
+		deepEmpty.Len() != 0 || cap(deepEmpty.values) != 0 {
+		t.Fatalf("empty nested len/cap = %d/%d and %d/%d; want zero",
+			empty.Len(), cap(empty.values), deepEmpty.Len(), cap(deepEmpty.values))
+	}
+	appendedEmpty := append(deepEmpty.values, Object{Kind: IntegerKind, Value: int64(77)})
+	if len(appendedEmpty) != 1 || appendedEmpty[0].Value != int64(77) {
+		t.Fatalf("append to deep empty view = %#v", appendedEmpty)
+	}
+	if storage[3].Value != int64(40) {
+		t.Fatalf("append to deep empty view changed adjacent storage: %#v", storage[3])
+	}
+}
