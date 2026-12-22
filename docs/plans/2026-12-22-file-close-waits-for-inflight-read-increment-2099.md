@@ -10,13 +10,16 @@ Verify that `File.Close` serializes behind a Read that has already entered the u
 - No production change unless the regression exposes a real lifecycle defect.
 
 ## Acceptance
-- [ ] Archive this plan before implementation.
-- [ ] Add a deterministic in-flight Read/Close serialization regression in the existing object test file.
-- [ ] Verify Close remains blocked while the reader is blocked.
-- [ ] Release the reader and verify Read and Close both complete successfully in order.
-- [ ] Verify terminal state and capability revocation after Close.
-- [ ] Record commits and progress in the development plan, status, and log.
-- [ ] Local gofmt and focused/full tests, Race, configured Fuzz, Vet, and coverage (CI results are ignored).
+- [x] Archive this plan before implementation.
+- [x] Add a channel-controlled in-flight Read/Close serialization regression in the existing object test file.
+- [x] Verify Close remains blocked while the reader is blocked.
+- [x] Release the reader and verify Read and Close both complete successfully in order.
+- [x] Verify terminal state and capability revocation after Close.
+- [x] Record commits and progress in the development plan, status, and log.
+- [ ] Local gofmt and focused/full tests, Race, configured Fuzz, Vet, and coverage (runtime validation pending; CI results are ignored).
 
 ## Status
-Planned; implementation pending.
+Implemented; runtime validation pending. No production change or new test file.
+
+- Test commit: `56f700d09175124ef00d30b2bf7bad4b04f8ab9e`.
+- Plan/status/log updates: `ca464d9`, `7c5e7b8`, `97f6db4`.
