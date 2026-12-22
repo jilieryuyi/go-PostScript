@@ -9041,3 +9041,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Existing `object/object_test.go` covers the reviewed cases, including partial shared flush publication and nested error identity. No demonstrated production defect or justified test gap was found; no production/test changes were made.
 - Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-file-close-lifecycle-audit-increment-2504.md`.
+
+
+## Increment 2505 — File.readline recovery marker consumption contract
+- Audited `MarkReadLineErrorRecovery` and `ConsumeReadLineErrorRecovery`: nil/closed guards and Close cleanup were already covered, but active successful consumption was not directly tested.
+- Added `TestFileReadLineErrorRecoveryMarkerIsConsumedOnce` to `object/object_test.go`, covering unset state, idempotent re-arming, one-shot consumption, marker clearing, and a later re-arm/consume cycle.
+- No production change was justified; no new test file or fixture was added.
+- Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
+- Plan: `docs/plans/2026-12-23-file-readline-recovery-marker-increment-2505.md`.
