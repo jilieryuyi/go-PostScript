@@ -7088,3 +7088,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or additional test file.
 - [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-string-write-operators-revive-shared-eof-increment-2082.md.
+
+
+## Increment 2083 — partial string-write errors preserve VM operands
+- [x] Add a prefix-accepting writer test double returning a positive partial count with a non-nil error.
+- [x] Verify writestring publishes only its accepted prefix and propagates the writer error.
+- [x] Verify writehexstring publishes only its accepted encoded prefix and propagates the writer error.
+- [x] Verify both operators preserve their original operands on partial data-plus-error failure.
+- [x] Reuse vm/vm_test.go; no production change or additional test file.
+- [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-partial-string-write-error-stack-increment-2083.md.
