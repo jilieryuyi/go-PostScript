@@ -10,11 +10,12 @@ Verify BytesAvailable uses a usable Len count in preference to Buffered and fall
 
 ## Acceptance
 - [x] Audited BytesAvailable source selection and existing Len/Buffered coverage.
-- [ ] Add shared-endpoint cases for Len precedence and Buffered fallback.
-- [ ] Static-review helper behavior and assertions; update development records.
+- [x] Added shared-endpoint cases for usable Len precedence and negative-Len Buffered fallback.
+- [x] Static-reviewed helper and assertions; kept all test code in object/object_test.go.
 - [ ] Run focused tests and package/full Go tests locally when a Go shell is available; CI ignored.
 
 ## Initial audit
 - [x] Existing Len/Buffered tests use a read-only reader and do not exercise shared endpoint writes that reopen EOF.
 - [x] Existing shared-write tests use bytes.Buffer-like Len readers, but do not provide both availability interfaces with conflicting values or a negative Len fallback.
-- Status: focused shared-endpoint gap identified; implementation pending.
+- [ ] Run focused tests and package/full Go tests locally when a Go shell is available; CI ignored.
+- Status: regression and static inspection complete; runtime verification pending (approximately 80%).
