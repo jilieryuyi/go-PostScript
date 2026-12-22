@@ -44764,6 +44764,101 @@ func TestCompositeAccessRestrictionsRespectIdentityAndViewSnapshots(t *testing.T
 }
 
 
+func TestProcedureNestedIntervalViewsRetainIdentityAccessState(t *testing.T) {
+	ctx, err := NewExecutionContext(12, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	procedure := object.Object{
+		Kind: object.ProcedureKind,
+		Identity: &object.Identity{},
+		Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+		},
+	}
+
+	// Create the procedure-backed view and two nested aliases before restricting
+	// any of them. All aliases must retain the procedure's shared access state.
+	for _, operand := range []object.Object{
+		procedure,
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.IntegerKind, Value: int64(3)},
+	} {
+		if err := ctx.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := registry.Execute("getinterval", ctx); err != nil {
+		t.Fatalf("root getinterval: %v", err)
+	}
+	rootView, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	makeNestedView := func(start, count int64) object.Object {
+		t.Helper()
+		for _, operand := range []object.Object{
+			rootView,
+			{Kind: object.IntegerKind, Value: start},
+			{Kind: object.IntegerKind, Value: count},
+		} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("nested getinterval [%d,%d): %v", start, start+count, err)
+		}
+		view, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return view
+	}
+
+	nestedView := makeNestedView(0, 2)
+	siblingView := makeNestedView(1, 2)
+	nestedArray, ok := nestedView.Value.(*object.Array)
+	if !ok || nestedArray == nil {
+		t.Fatalf("nested view payload = %#v; want runtime array", nestedView.Value)
+	}
+	siblingArray, ok := siblingView.Value.(*object.Array)
+	if !ok || siblingArray == nil {
+		t.Fatalf("sibling view payload = %#v; want runtime array", siblingView.Value)
+	}
+	rootArray, ok := rootView.Value.(*object.Array)
+	if !ok || rootArray == nil {
+		t.Fatalf("root view payload = %#v; want runtime array", rootView.Value)
+	}
+
+	if err := ctx.OperandStack.Push(nestedView); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("readonly", ctx); err != nil {
+		t.Fatalf("readonly nested view: %v", err)
+	}
+	for name, access := range map[string]object.Access{
+		"procedure identity": procedure.Identity.Access(),
+		"root view": rootArray.Access(),
+		"nested view": nestedArray.Access(),
+		"sibling view": siblingArray.Access(),
+	} {
+		if access != object.ReadOnly {
+			t.Errorf("%s access = %v; want ReadOnly", name, access)
+		}
+	}
+	if err := siblingArray.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(9)}); err == nil {
+		t.Fatal("write through sibling nested view succeeded after nested alias restricted shared identity")
+	}
+	if procedure.Children[1].Value != int64(2) {
+		t.Fatalf("rejected sibling write mutated procedure: %#v", procedure.Children)
+	}
+}
+
 func TestProcedureIntervalViewMutationAndAccessAliases(t *testing.T) {
 	newContext := func(t *testing.T) (*ExecutionContext, *OperatorRegistry) {
 		t.Helper()
