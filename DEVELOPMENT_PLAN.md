@@ -7079,3 +7079,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or additional test file.
 - [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-shared-unread-string-write-boundaries-increment-2081.md.
+
+
+## Increment 2082 — string-write operators revive shared EOF
+- [x] Verify writestring appends to a shared ReadWrite endpoint after EOF and the appended raw byte becomes readable.
+- [x] Verify writehexstring revives the same endpoint and its hexadecimal output becomes readable.
+- [x] Verify both successful VM operators consume their operands.
+- [x] Reuse vm/vm_test.go; no production change or additional test file.
+- [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-string-write-operators-revive-shared-eof-increment-2082.md.
