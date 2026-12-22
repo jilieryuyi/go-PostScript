@@ -6618,3 +6618,12 @@
 - No production code change and no new test file.
 - Commit: 97304c24911f3ddf72e6730993ba380e8fc7ee0e. Plan: docs/plans/2026-12-22-file-flush-pushback-unread-eligibility-increment-2107.md.
 - Runtime tests/gofmt not run in this environment; hosted CI results ignored as requested.
+
+
+## Increment 2107 — 2026-12-22: Shared Flush ordering and VM parser
+- Updated `File.Flush` so shared ReadWrite files do not use the non-shared recovery probe while a deferred non-EOF read error is pending. The output writer still flushes first, publishing staged bytes; then Flush returns the original input error without consuming those bytes.
+- On this shared-error return path, wrapper pushback and `pendingErr` remain intact, while `canUnread` is cleared so a failed Flush does not leave an active unread eligibility window.
+- Reworked `TestFileFlushRecoversAfterDataAndErrorFromSameRead` fixture to explicitly represent the four asserted host reads (initial byte, data plus transient error, remaining data, EOF).
+- Added an explicit trailing comma to the multiline VM `t.Run` argument list at the reported line. A minimal Go 1.23 parser/gofmt check accepted the syntax; the full repository test suite was not run.
+- CI ignored as requested.
+- Plan: `docs/plans/2026-12-22-shared-flush-order-vm-parser-increment-2107.md`.
