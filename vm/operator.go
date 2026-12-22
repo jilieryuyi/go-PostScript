@@ -2808,8 +2808,18 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 	var first byte
 	atomic := false
 	for {
-		value, err := readStreamByte(file, "token")
+		// Token owns EOF only when it is needed to terminate the token. Keep
+		// incidental EOF deferred when an atomic token has already consumed
+		// its whitespace terminator.
+		value, err := readStreamByteWithEOFPolicy(file, "token", false)
 		if err == io.EOF {
+			if len(buffer) > 0 && atomic && isPostScriptWhitespace(buffer[len(buffer)-1]) {
+				tokenObject, _, _, parseErr := parseOneTokenSource(buffer[:len(buffer)-1])
+				return tokenObject, parseErr == nil, parseErr
+			}
+			if closeErr := file.Close(); closeErr != nil {
+				return object.Object{}, false, fmt.Errorf("vm: token: close at EOF: %w", closeErr)
+			}
 			if len(buffer) == 0 {
 				return object.Object{}, false, nil
 			}
