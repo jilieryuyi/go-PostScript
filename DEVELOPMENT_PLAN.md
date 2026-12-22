@@ -8969,5 +8969,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 覆盖当前报告的失败路径：Flush 发布后返回错误、deferred EOF 后 Write、零字节 EOF 后 partial Write；复用 `object/object_test.go` 中既有同模块测试，不新增测试文件。
 - [ ] 运行上述三个回归用例及 `go test ./object -count=1 -timeout 10s`。
 - [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+
+- [x] 补充无进展读取保护：合并读取遇到 `0, nil` 时保留 `coalescePending`，避免瞬时空读导致下一次 Read 丢失合并资格。
+- 补充提交：`ca5bbf88b602a7d45e419585b0bc1a763bf5d93a`。
 - 状态：代码修复已提交 main；当前环境无法执行 Go 测试，验证待本地运行。
 - 代码提交：`b296751f1f1636798f459a5502f4d13c66d1b82d`、`08fdee2949fd099c5a9c35b74a91cda02493b0f4`。
