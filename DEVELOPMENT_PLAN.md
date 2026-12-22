@@ -7905,3 +7905,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地专项及完整 Go 测试待执行；CI 忽略。
 - 状态：前置防御性校验已提交，需在同步当前 main 的工作树验证。
 - 计划：docs/plans/2026-12-22-token-close-error-preflight-increment-2172.md。
+
+
+## Increment 2173 — CR Pushback 字面名称样例与 Token 扫描边界保护
+- [x] 将 CR 分隔符组合测试中的未转义 x 改为 /x，使其与测试断言的 LiteralNameKind 语义一致；不改变普通名称应为 NameKind 的语言规则。
+- [x] 在 scanFileToken 边界再次检查终态 CloseError，确保所有扫描入口均拒绝失败关闭后的重试。
+- [ ] 本地专项及完整 Go 测试待执行；CI 忽略。
+- 状态：实现、测试样例与计划已提交，验证待执行。
+- 计划：docs/plans/2026-12-22-token-cr-pushback-close-boundary-increment-2173.md。
