@@ -9024,3 +9024,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行完整 go test ./... -count=1 -v -timeout 10s；忽略 CI 结果。
 - 状态：String.Bytes() 与 ExecutableBytes() 的空快照修复已随 Increment 2300 补充提交 2b16d51119cca9ae37187e42b6bbdea98f6071fc 合入 main；Array 空快照和 VM 断言也已在 main。当前 GitHub 文件接口不能执行 Go 命令，以上测试仍待本地验证。用户报告中的 []byte{} 与 []Object{} 失败表现为本地执行版本未包含这些 main 修复；请先同步最新 main 再复测。
 - 代码提交：2b16d51119cca9ae37187e42b6bbdea98f6071fc
+
+### Increment 2302 — 统一复合对象空快照为非 nil 空切片
+
+- [x] 根据 TestCompositeEmptySnapshotNilnessAcrossConstructorsAndViews 契约，Array.Values、Array.ExecutableValues、String.Bytes、String.ExecutableBytes 对有效空对象统一返回非 nil、长度为零的快照。
+- [x] 保留 nil receiver 与访问权限错误：失败仍返回 nil 快照和非 nil error。
+- [x] 更新 object/object_test.go 中旧的空快照断言，消除与新构造器/视图契约相反的历史断言；测试仍集中在原文件。
+- [x] 覆盖 ArrayFrom(nil)、ArrayFrom([]Object{})、NewArray(0)、空切片视图，以及 NewString(nil)、NewString([]byte{})、StringFromText("") 和空视图。
+- [ ] 运行 TestCompositeEmptySnapshotNilnessAcrossConstructorsAndViews 与 TestEmptyCompositeSnapshotSemantics。
+- [ ] 执行 go test ./object -count=1 -timeout 10s。
+- [ ] 执行 go test ./... -count=1 -v -timeout 10s；忽略 CI 结果。
+- 状态：生产实现与历史测试断言已提交 main；GitHub 文件接口无法运行 Go 测试，执行结果待本地验证。
+- 实现提交：2d989d9ca7e09bd44909c740daf64dda5df6e42e
+- 测试提交：73ad1456eec2fe3370e905ced4b46025618540e8
