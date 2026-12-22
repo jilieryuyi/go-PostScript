@@ -8402,3 +8402,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 gofmt -w vm/operator.go vm/vm_test.go、三个目标测试及完整 go test ./... -count=1 -v -timeout 10s；当前工具无法执行 Go 命令，结果待本地验证。忽略 CI。
 - 状态：生产代码与冲突测试断言已提交 main；格式化和运行验证待本地执行。
 - 提交：e2830f372308ae1b1e8e97e619cd2d8df5d0f792、db99a606151796f89ce642782209bffc23c74703、07b2d8d9d6ad0bdc93ad0672f5dfa851fe18fdda、ef93e2a9ac173dda55a29dc37d34a4bc7fc0eebe。
+
+## Increment 2224 — 修正 token EOF 关闭策略与 BOS 嵌套字符串规范化
+- [x] 为 object.File 增加 HasCloser，明确区分带宿主资源关闭器的文件与纯内存 reader。
+- [x] 修正 scanFileToken：EOF 终止 token 流时，仅对拥有 closer 的文件执行 Close；Close 错误原样包装返回，保证 token 操作数栈原子性；无 closer 的 BOS 内存 reader 仍保持逻辑打开并可重复返回 false。
+- [x] 修正 normalizeRuntimeObject：递归遍历 BOS 运行时 Array 的 Values 并原位 PutRange 规范化，使用 visited map 防止循环引用导致无限递归，同时保留共享数组身份。
+- [x] 复核 Composite 权限测试：main 上旧测试名 TestCompositeAccessRestrictionsPropagateAcrossViews 已不存在，现为 TestCompositeAccessRestrictionsRespectIdentityAndViewSnapshots；用户报告的旧名称属于未同步源码的旧输出，不重复回退独立 Array view 语义。
+- [x] 沿用既有 vm/vm_test.go 中的 BOS 空字符串、EOF 关闭错误、Bare CR pushback 与 Composite 权限覆盖测试，不新增测试文件。
+- [ ] 本地执行 gofmt -w object/file.go vm/operator.go、目标测试及完整 go test ./... -count=1 -v -timeout 10s；当前工具无法运行 Go 命令，验证待本地执行。忽略 CI。
+- 状态：生产代码修复已提交 main；测试格式化与运行结果待本地验证。
+- 提交：c669f0d937084ce9f4daf19fd8a688f33ab24527、289007f6cd3ff938b68ad038b8ef102f3f680d0a。
