@@ -9561,3 +9561,13 @@
 - 仅扩展 `object/object_test.go` 既有父测试中的子测试，复用现有 stream fixture 和 availability wrapper；无新增测试文件/函数/fixture，无生产代码修改。
 - 测试提交：`c7b1163d739a5ea6767c0c7817698776de1466f1`；计划提交：`bdfd5ba5ddb2fd2812cb1857006866e3f5631878`；状态提交：`1687dc886a061857b1351d9b83a46914bc1575fc`。
 - 本环境未执行 Go 测试；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2573：partial shared Write 与 deferred EOF pushback 顺序恢复
+
+- 在既有共享端点状态转换测试中加入组合边界：底层 Read 返回 data+EOF，调用 UnreadByte 后执行 partial Write；writer 接受 `x) 并同时返回临时错误。
+- 断言旧 pushback `a) 仍排在新写入前，partial Write 清除旧 deferred EOF ownership 并设置 coalescing；合并 Read 得到 `ax)，之后交付新 epoch 的 deferred EOF。
+- 清除临时 writer error 后重试未接受后缀 `y)，验证新 EOF 后再次写入可重新读取，最终顺序为 `y) 后 EOF。
+- 只扩展 `object/object_test.go` 中现有 `TestReadWriteFileSharedEndpointStateTransitions`，复用 `partialWriteSharedStream`；无新增文件/fixture、无生产代码修改。
+- 测试提交：`6726796a5427bf8f249a26dffd5055c8133377f8`。
+- 本环境未执行 Go 测试；CI 结果按要求忽略。
