@@ -14,3 +14,4 @@ Verify consecutive shared writer Flush failures preserve a queued pushback byte 
 
 ## Status
 Static audit and regression update complete; runtime verification pending.
+- Follow-up assertion correction: successful retry now expects three writer Flush calls (two failures plus the successful retry); underlying read count remains two. Commit: d5d3fe80ed1b58f54f1e90b43765b2a43b06add3.
