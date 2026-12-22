@@ -388,10 +388,10 @@ func (f *File) Write(p []byte) (int, error) {
 	if len(p) == 0 {
 		return 0, nil
 	}
-	// A write supersedes wrapper-level read history. In particular, do not
-	// replay a byte pushed back before writing to a shared endpoint.
+	// A write invalidates UnreadByte eligibility, but keep the queued byte
+	// until the write count is validated. Invalid writer counts must not
+	// destroy deferred EOF or pushback state.
 	f.canUnread = false
-	f.hasPending = false
 	n, err := f.writer.Write(p)
 	if n < 0 || n > len(p) {
 		countErr := fmt.Errorf("object: writer returned invalid count %d for buffer length %d", n, len(p))
@@ -400,8 +400,12 @@ func (f *File) Write(p []byte) (int, error) {
 		}
 		return 0, countErr
 	}
-	// A write to the same endpoint can make newly appended bytes readable
-	// after an earlier EOF (for example, a shared bytes.Buffer).
+	if !f.sharedIO {
+		f.hasPending = false
+	}
+	// A positive write to the same endpoint can make newly appended bytes
+	// readable after an earlier EOF. Keep a pushed-back byte ahead of those
+	// bytes; the next Read returns it separately before the appended input.
 	if n > 0 && f.sharedIO {
 		f.eof = false
 		// New shared-endpoint input begins a fresh EOF ownership epoch,
