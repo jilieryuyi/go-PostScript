@@ -7078,3 +7078,12 @@
 - 代码提交：55254f12807b74ddea1fde80e3b23a6c3e68ef7f。
 - 计划：docs/plans/2026-12-22-closed-file-read-retry-after-eof-close-increment-2163.md。
 - 测试尚未运行；忽略 CI。
+
+
+## 2026-12-22 — Increment 2164：修正 readline CR lookahead 延迟 EOF 测试冲突
+- 核对发现两组现有测试互相矛盾：bare-CR lookahead 生命周期测试要求第一次 readline 不关闭文件；另一个恢复测试却要求同一次调用立即 Close 并返回 host Close 错误。
+- 保留调用方所有权约定，重写恢复测试：第一次 readline 读取 `\r` 后返回空行 / true、文件 open / 0；第二次 readline 真正观察延迟 EOF，Close 并传播 host Close 错误；第三次重试返回 file is closed，底层 Close 仍只调用一次。
+- 报告中的旧字符串读取器测试名在当前 main 已不存在；当前测试为 TestTokenThenStringReadersPreserveDeferredEOFWithoutClosingFile。token → read 的现有测试已检查 Close 失败后的 closed-file retry，生产 operatorRead 会传播 readStreamByte 的非 EOF 错误。
+- 测试提交：3335de8362c95bffd12ef21db4f4b23f41091559。测试仍集中 vm/vm_test.go。
+- 专项及全量测试尚未执行；忽略 CI。
+- 计划：docs/plans/2026-12-22-readline-lookahead-deferred-eof-close-increment-2164.md。
