@@ -9348,3 +9348,10 @@
 - 验证旧 EOF ownership 在提交字节后清除，暂存输出为 again，unread/pushback 状态清理；后续 Flush 仅消费 oldnewagain 一次并建立新的 flushfile EOF。
 - 复用 object/object_test.go 和 sharedFlushAppendStream，无生产代码修改、无新增文件/函数/fixture。测试提交：`0026eb0acb4dfe4ccd589c200715b27d6ede18d4`。
 - Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2547：修复 EOF 后缀重试测试配置
+
+- 根据失败断言定位到 fixture 的 writeLimit=2 被后续重试复用，导致后缀 ain 再次短写。已在清除 writeErr 后、后缀重试前将 writeLimit 恢复为 0。
+- 保留首次部分写入和最终完整输出/EOF ownership 断言；这是测试配置修复，不涉及生产代码。
+- 测试提交：6757a884d9c079c73e782b8119137d5690d9d716。Go 测试尚未执行，CI 结果忽略。
