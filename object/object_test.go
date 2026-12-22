@@ -24993,6 +24993,7 @@ func TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAnd
 		{name: "negative count", count: -1},
 		{name: "oversized count", count: 2},
 		{name: "negative count joined with host error", count: -1, discardErr: discardErr, wantErr: discardErr},
+		{name: "oversized count joined with host error", count: 2, discardErr: discardErr, wantErr: discardErr},
 		{name: "zero progress with host error", count: 0, discardErr: discardErr, wantErr: discardErr},
 	}
 	for _, tc := range cases {
