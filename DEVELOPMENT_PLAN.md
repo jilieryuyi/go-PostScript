@@ -8412,3 +8412,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 gofmt -w object/file.go vm/operator.go、目标测试及完整 go test ./... -count=1 -v -timeout 10s；当前工具无法运行 Go 命令，验证待本地执行。忽略 CI。
 - 状态：生产代码修复已提交 main；测试格式化与运行结果待本地验证。
 - 提交：c669f0d937084ce9f4daf19fd8a688f33ab24527、289007f6cd3ff938b68ad038b8ef102f3f680d0a。
+
+## Increment 2225 — 稳定 Token EOF 的宿主资源关闭判定
+- [x] 修正 scanFileToken：在开始读取前快照 `file.HasCloser()`，EOF 到达时依据该快照决定是否关闭宿主资源，避免读取过程中的 deferred EOF 状态影响资源所有权判定。
+- [x] 保留 EOF Close 错误传播：`file.Close()` 返回错误时 token 返回包装后的原始错误，operatorFileToken 不修改 operand stack；文件进入终态，后续重试返回 closed-file/close-error。
+- [x] 修正 operatorFileToken 注释，使其准确描述由 scanFileToken 管理宿主 closer 的行为。
+- [x] 复核 Composite 测试：本轮报告中的旧测试名 TestCompositeAccessRestrictionsPropagateAcrossViews 在 main 已不存在；当前为 TestCompositeAccessRestrictionsRespectIdentityAndViewSnapshots，不回退独立 Array view 权限语义。
+- [ ] 本地执行 gofmt -w vm/operator.go、BOS EOF close、Bare CR pushback、EOF close error 三组目标测试及完整 go test ./... -count=1 -v -timeout 10s；当前工具不能运行 Go 命令，结果待本地验证。忽略 CI。
+- 状态：EOF 所有权判定修正已提交 main；本地测试验证待执行。
+- 提交：aee26b6b7dfac62cf9945c34d5544b3f136c88ac。
