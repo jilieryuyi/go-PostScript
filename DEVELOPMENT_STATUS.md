@@ -5256,3 +5256,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：0cd2d477298a4b93e8d35c15fe9817afdc3916d8。
 - [ ] 专项、共享部分写入/BytesAvailable 测试组、object 包及全仓 Go 测试待执行；CI 结果忽略。
 - 完成度：约 85%，运行验证待执行。
+
+
+## Increment 2488 — TEST ADDED / LOCAL TEST PENDING
+- 新增 TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility，覆盖 nil 与空切片输入的共享 WriteDiscardingUnread 无操作语义。
+- 验证空写入不调用数据变更路径、不撤销 canUnread、不改变共享流内容；随后 UnreadByte 仍可成功并读回原字节。
+- 复用 bytes.Buffer；仅修改 object/object_test.go，无生产逻辑修改、无新增 fixture 类型或测试文件。
+- 测试提交：62b2b827cc87fe5364417c6714404d4ca1911bf7。
+- [ ] 专项、WriteDiscardingUnread 空写入/无效计数/部分写入组、object 包及全仓 Go 测试待执行；CI 结果忽略。
+- 完成度：约 85%，运行验证待执行。
