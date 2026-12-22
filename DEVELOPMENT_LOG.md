@@ -6676,3 +6676,9 @@
 - Fixed `vm/vm_test.go` compile error: `byte(totalSize)` was an invalid constant conversion for the low byte of 2056; now uses `byte(totalSize & 0xff)`. Commit `2f6e30d3fc87a23e29d6e8036467169b54277b76`.
 - Re-inspected File `Read`, `UnreadByte`, and `Flush` on main. `Read` stores data+error in `pendingErr`; `UnreadByte` adds a pending byte without clearing it; shared `Flush` now returns deferred non-EOF error without changing pushback eligibility. The three new failure messages/line references still do not align with current fetched source, so no speculative runtime change was made.
 - Local Go tests unavailable in remote editor; request exact checkout diagnostics for object regressions. CI ignored.
+
+## 2026-12-22 — Increment 2116
+- Changed `File.BytesAvailable()` to return `-1` when EOF is latched (`eof` and `pendingErr == io.EOF`) and no wrapper pushback remains. This prevents an underlying zero `Len()`/`Buffered()` result from being misreported as a known count of zero after EOF. Pushback still reports one available byte.
+- Current VM source already contains the previous low-byte mask fix at line 36566. The repeated compiler report is therefore from a checkout that has not incorporated current main.
+- The latest reported `canUnread=false` conflicts with current shared deferred-error Flush branch, which returns the deferred error without changing `canUnread`; local checkout needs synchronization before another speculative change.
+- Commit `61a9cfbce93687aeff2db7ed72608a4b5e756938`. Tests not executed in remote editor; CI ignored.
