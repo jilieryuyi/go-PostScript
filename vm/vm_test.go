@@ -34803,6 +34803,25 @@ func (w *vmBlockingFlushWriter) Flush() error {
 	return nil
 }
 
+type vmFailOnceFlushWriter struct {
+	flushErr error
+	flushes  int
+	written  []byte
+}
+
+func (w *vmFailOnceFlushWriter) Write(data []byte) (int, error) {
+	w.written = append(w.written, data...)
+	return len(data), nil
+}
+
+func (w *vmFailOnceFlushWriter) Flush() error {
+	w.flushes++
+	if w.flushes == 1 {
+		return w.flushErr
+	}
+	return nil
+}
+
 type vmFlushWriter struct {
 	flushErr error
 	flushes  int
@@ -34815,6 +34834,60 @@ func (w *vmFlushWriter) Write(data []byte) (int, error) {
 func (w *vmFlushWriter) Flush() error {
 	w.flushes++
 	return w.flushErr
+}
+
+func TestFlushFileOperatorRecoversAfterTransientFlushError(t *testing.T) {
+	flushErr := errors.New("transient flush failure")
+	writer := &vmFailOnceFlushWriter{flushErr: flushErr}
+	file, err := object.NewFile(nil, writer, nil, object.FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
+	if err := interpreter.Execute(program); !errors.Is(err, flushErr) {
+		t.Fatalf("first flushfile error = %v; want %v", err, flushErr)
+	}
+	if context.OperandStack.Len() != 1 || !reflect.DeepEqual(context.OperandStack.values[0], fileValue) {
+		t.Fatalf("operand after failed flushfile = %#v; want original file", context.OperandStack.values)
+	}
+	if file.IsClosed() || !file.CanWrite() {
+		t.Fatalf("file after failed flushfile: closed=%v writable=%v; want open and writable", file.IsClosed(), file.CanWrite())
+	}
+	if writer.flushes != 1 {
+		t.Fatalf("flush calls after first attempt = %d; want 1", writer.flushes)
+	}
+
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("second flushfile attempt: %v", err)
+	}
+	if context.OperandStack.Len() != 0 || writer.flushes != 2 {
+		t.Fatalf("after successful retry stack=%#v flushes=%d; want empty / 2", context.OperandStack.values, writer.flushes)
+	}
+	if file.IsClosed() || !file.CanWrite() {
+		t.Fatalf("file after successful retry: closed=%v writable=%v; want open and writable", file.IsClosed(), file.CanWrite())
+	}
+	if n, err := file.Write([]byte("after")); n != len("after") || err != nil {
+		t.Fatalf("write after recovered flushfile = %d, %v; want %d, nil", n, err, len("after"))
+	}
+	if !bytes.Equal(writer.written, []byte("after")) {
+		t.Fatalf("bytes written after flush recovery = %q; want after", writer.written)
+	}
 }
 
 func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
