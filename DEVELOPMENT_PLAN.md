@@ -7421,3 +7421,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Obtain/reconcile the exact local checkout for the three reported object failures: current main test source has assertions at different lines/text than the reported output, and its shared fixture's `Read` returns the configured error with data.
 - [ ] Run focused object/vm tests and full Go suite locally. CI ignored.
 - Status: VM compile-time test defect fixed and committed; object regression verification pending.
+
+## Increment 2116 — EOF availability after successful input Flush
+- [x] Updated `File.BytesAvailable`: when EOF is latched as `pendingErr == io.EOF` and no wrapper pushback remains, report `-1` rather than forwarding an underlying `Len()==0`/`Buffered()==0` count. This covers both data+EOF readers and streams drained by successful Flush.
+- [x] Preserve the pushed-back-byte case: when `hasPending` is true, availability still includes that byte.
+- [x] Rechecked current `vm/vm_test.go`: line 36566 now masks the low byte (`byte(totalSize & 0xff)`); the reported overflow is fixed on current main.
+- [ ] Run focused object tests and full Go suite locally; remote editor cannot execute Go tests. Investigate the reported `canUnread=false` output against synchronized main because current shared deferred-error Flush branch does not clear it. CI ignored.
+- Status: EOF availability fix committed; local verification pending.
