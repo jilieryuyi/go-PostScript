@@ -8410,3 +8410,11 @@
 - 验证重复 Close 幂等且不重复触发 Flush/Close。
 - 测试提交：b27fe687020180bc8abb921475c3775dd5da6b62。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2441：双重失败期间并发重复 Close 幂等性
+- 在 Flush 与 endpoint Close 均失败的场景中，增加第二个并发 Close。
+- 验证首个 Close 阻塞期间第二个 Close 不提前返回；释放后首个返回 joined error，第二个返回 nil。
+- 验证首次 CloseError 不被重复 Close 覆盖，endpoint Flush/Close 均只调用一次。
+- 测试提交：9fed50b9e782b0ad5f8c0c2afe75b931615459fe。
+- 本地 Go 测试尚未执行；CI 结果忽略。
