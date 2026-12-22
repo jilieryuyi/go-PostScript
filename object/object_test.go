@@ -18874,7 +18874,7 @@ func TestFileFlushRecoversAfterDataAndErrorFromSameRead(t *testing.T) {
 		t.Fatalf("first Flush = %v; want original reader error", err)
 	}
 	if !file.hasPending || file.pendingByte != 'd' || file.eof || file.IsClosed() {
-		t.Fatalf("state after failed Flush: pending=%v byte=%q eof=%v closed=%v; want pushed-back d, open, not EOF",
+		t.Fatalf("state after failed Flush: pending=%v byte=%q eof=%v closed=%v; want pushed-back d still unread-eligible, open, not EOF",
 			file.hasPending, file.pendingByte, file.eof, file.IsClosed())
 	}
 	if reader.readCalls != 2 {
@@ -19393,8 +19393,8 @@ func TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError(t *testing
 	if writer.flushes != 1 || reader.readCalls != 2 {
 		t.Fatalf("after failed Flush: output flushes=%d input reads=%d; want 1, 2", writer.flushes, reader.readCalls)
 	}
-	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || file.eof || file.IsClosed() {
-		t.Fatalf("state after failed input drain: pending=%v byte=%q canUnread=%v eof=%v closed=%v; want pushed-back a, open, not EOF",
+	if !file.hasPending || file.pendingByte != 'a' || !file.canUnread || file.eof || file.IsClosed() {
+		t.Fatalf("state after failed input drain: pending=%v byte=%q canUnread=%v eof=%v closed=%v; want pushed-back a still unread-eligible, open, not EOF",
 			file.hasPending, file.pendingByte, file.canUnread, file.eof, file.IsClosed())
 	}
 	if available, err := file.BytesAvailable(); err != nil || available != 1 {
@@ -20398,8 +20398,8 @@ func TestFileReadWriteSharedFlushDefersPublishedBytesBehindPendingReadError(t *t
 	if stream.flushes != 2 || string(stream.readable) != "new" || len(stream.staged) != 0 {
 		t.Fatalf("after repeated Flush: flushes=%d readable=%q staged=%q; want one published copy of new", stream.flushes, stream.readable, stream.staged)
 	}
-	if !file.hasPending || file.pendingByte != 'd' || file.pendingErr != readErr || file.canUnread || file.eof {
-		t.Fatalf("state after failed input Flush: pending=%v byte=%q pendingErr=%v canUnread=%v eof=%v; want pushback and deferred error preserved",
+	if !file.hasPending || file.pendingByte != 'd' || file.pendingErr != readErr || !file.canUnread || file.eof {
+		t.Fatalf("state after failed input Flush: pending=%v byte=%q pendingErr=%v canUnread=%v eof=%v; want pushback and unread eligibility/deferred error preserved",
 			file.hasPending, file.pendingByte, file.pendingErr, file.canUnread, file.eof)
 	}
 
@@ -20511,7 +20511,7 @@ func TestFileReadWriteSharedFailedFlushPreservesPushbackAfterPublishingBytes(t *
 	if stream.flushes != 1 || string(stream.readable) != "new" || len(stream.staged) != 0 {
 		t.Fatalf("endpoint after failed Flush: flushes=%d readable=%q staged=%q; want 1, new, empty", stream.flushes, stream.readable, stream.staged)
 	}
-	if !file.hasPending || file.pendingByte != 'd' || file.canUnread {
+	if !file.hasPending || file.pendingByte != 'd' || !file.canUnread {
 		t.Fatalf("pushback after failed Flush: hasPending=%v byte=%q canUnread=%v; want pushed-back d", file.hasPending, file.pendingByte, file.canUnread)
 	}
 	if file.eof || file.pendingErr == io.EOF || file.IsClosed() {
@@ -20904,8 +20904,8 @@ func TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry(t 
 		t.Fatalf("after failed Flush: flushes=%d readable=%q staged=%q; want published b exactly once", stream.flushes, stream.readable, stream.staged)
 	}
 	if file.eof || file.pendingErr != nil || !file.hasPending || file.pendingByte != 'a' ||
-		file.canUnread || file.IsClosed() {
-		t.Fatalf("state after failed Flush: eof=%v pendingErr=%v pending=%v byte=%q canUnread=%v closed=%v; want pushback a, cleared stale EOF, open file",
+		!file.canUnread || file.IsClosed() {
+		t.Fatalf("state after failed Flush: eof=%v pendingErr=%v pending=%v byte=%q canUnread=%v closed=%v; want pushback a still unread-eligible, cleared stale EOF, open file",
 			file.eof, file.pendingErr, file.hasPending, file.pendingByte, file.canUnread, file.IsClosed())
 	}
 	if available, err := file.BytesAvailable(); err != nil || available != 1 {
