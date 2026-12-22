@@ -21519,3 +21519,45 @@ func TestArrayViewForIdentityNilAndStandaloneViewsKeepIndependentAccess(t *testi
 		t.Fatalf("standalone restriction leaked: second:%v standalone:%v; want ReadWrite/ReadOnly", second.Access(), standalone.Access())
 	}
 }
+
+
+func TestArrayViewForIdentityNestedSlicesShareAccessState(t *testing.T) {
+	values := []Object{
+		{Kind: IntegerKind, Value: int64(1)},
+		{Kind: IntegerKind, Value: int64(2)},
+		{Kind: IntegerKind, Value: int64(3)},
+	}
+	identity := &Identity{}
+	root, err := ArrayViewForIdentity(values, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity: %v", err)
+	}
+	nested, err := root.Slice(0, 2)
+	if err != nil {
+		t.Fatalf("root.Slice: %v", err)
+	}
+	sibling, err := root.Slice(1, 3)
+	if err != nil {
+		t.Fatalf("second root.Slice: %v", err)
+	}
+
+	if err := nested.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("nested.SetAccess(ReadOnly): %v", err)
+	}
+	for name, access := range map[string]Access{
+		"identity": identity.Access(),
+		"root": root.Access(),
+		"nested": nested.Access(),
+		"sibling": sibling.Access(),
+	} {
+		if access != ReadOnly {
+			t.Errorf("%s access = %v; want ReadOnly", name, access)
+		}
+	}
+	if err := sibling.Put(0, Object{Kind: IntegerKind, Value: int64(9)}); err == nil {
+		t.Fatal("sibling identity slice accepted a write after nested restriction")
+	}
+	if values[1].Value != int64(2) {
+		t.Fatalf("rejected sibling write changed backing values: %#v", values)
+	}
+}
