@@ -18472,6 +18472,7 @@ func TestFileBytesAvailableWaitsForFlushToFinish(t *testing.T) {
 
 func TestFileBytesAvailableSerializesWithUnreadByte(t *testing.T) {
 	reader := &blockingLenUnreadFileReader{started: make(chan struct{}), release: make(chan struct{})}
+	t.Cleanup(reader.unblock)
 	file, err := NewFile(reader, nil, nil, FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
