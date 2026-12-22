@@ -12567,3 +12567,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] No production change or new test file warranted by this audit.
 - 完成度：审查、历史计划状态协调及全量测试验证完成（100%）。
 - 本增量仅更新开发计划与 1384 归档记录。
+
+
+
+## Increment 2619 — VM numeric arithmetic and conversion boundary audit
+
+- [x] Audit integer `add`/`sub`/`mul` overflow promotion through arbitrary-precision intermediate values; verify representable results remain Integer and out-of-range results promote to finite Real.
+- [x] Audit mixed Integer/Real arithmetic, finite operand/result checks, division-by-zero handling, and failure atomicity (operands are inspected before mutation).
+- [x] Audit `cvi` truncation toward zero for positive/negative fractions, exact int64 endpoints, decimal fractional endpoints, exponent forms, huge positive/negative exponents, malformed exponent and out-of-range values.
+- [x] Audit `cvr` finite-real validation and `cvn` name conversion/type validation.
+- [x] Map the behavior to existing consolidated `vm/vm_test.go` coverage: arithmetic overflow/promotion, non-finite operands/results, invalid operands, mixed arithmetic, int64 boundary and exponent conversion, and operand preservation on errors.
+- [x] Confirm no demonstrated production defect or missing high-value regression assertion in this scope; no duplicate tests or new files added.
+- [x] Apply user-provided current-main full-suite result: `go test ./... -count=1 -v -timeout 300s` passed; do not rerun. CI ignored.
+- 完成度：数值运算/转换边界审查及测试映射完成（100%）。
+- 本增量仅更新开发计划；无生产代码变更。
