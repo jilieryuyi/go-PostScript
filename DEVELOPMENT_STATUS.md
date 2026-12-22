@@ -4043,3 +4043,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归实现与静态审查 100%；本地 Go 运行验证待执行（整体约 85%）。
 - 测试提交：043e1abc230ce7458e0513f681d01a7b7f1e63a2、94fd896a43cbd1efea21c492d7e7a1cf807d048b（修正 UnreadByte eligibility 预期）。
 - 计划归档：docs/plans/2026-12-22-shared-flush-partial-publication-error-increment-2327.md。
+
+
+## Increment 2328 — Shared File Close complete wrapper cleanup
+- [x] 扩展既有 shared partial-write Close 聚合错误测试，不新增测试文件。
+- [x] 在 Close 前设置 deferred/data EOF、EOF owner、pushback/coalescing、token recovery 与 unread 标记。
+- [x] 验证 Flush 与 endpoint Close 同时失败时两种根因均可通过 errors.Is 识别，且 endpoint Close 仍被调用。
+- [x] 验证终态 Close 清除 reader/writer/closer 引用及全部 EOF、pushback、token recovery 状态。
+- [x] 验证重复 Close 不重试 Flush 或 endpoint Close。
+- [ ] 本地执行定向 Close 测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s；忽略 CI。
+- 完成度：回归扩展与静态审查 100%；本地 Go 运行验证待执行（整体约 85%）。
+- 测试提交：695998d96ce7e14c95976ba7707481b86b6d4954。
+- 计划归档：docs/plans/2026-12-22-shared-file-close-complete-wrapper-cleanup-increment-2328.md。
+
+## Test failure follow-up — Increment 2327
+- 用户报告的 canUnread 失败来自修正提交之前的测试版本；当前 main 已在 94fd896a43cbd1efea21c492d7e7a1cf807d048b 将预期修正为 true，与 UnreadByte 保留资格的实际状态一致。无需生产代码修改。
