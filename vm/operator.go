@@ -4772,10 +4772,9 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// but does not mean the requested destination was completely filled by
 	// a complete pair of input digits.
 	filled := false
-	// readhexstring reports EOF but never closes its caller-owned file.
-	// Do not take ownership of a deferred EOF left by a preceding token or
-	// readline operation. Only close when this invocation read the data
-	// that caused the deferred EOF.
+	// Preserve EOF ownership from token/readline. Close on immediate EOF,
+	// or when the underlying reader explicitly paired its final data with EOF;
+	// ordinary EOF after partial input remains caller-owned.
 	inheritedDeferredEOF := file.DataEOFOrigin() != "" && file.DataEOFOrigin() != "readhexstring"
 	readAnyInput := false
 	for len(decoded) < target.Len() {
@@ -4977,10 +4976,10 @@ func operatorReadString(c *ExecutionContext) error {
 		return fmt.Errorf("vm: readstring: rangecheck: zero-length string")
 	}
 
-	// readstring reports EOF but never closes its caller-owned file.
 	// A deferred data+EOF condition already present at entry belongs to
 	// the operator that consumed that input (for example token/readline).
-	// This invocation only owns a deferred EOF that it causes itself.
+	// Close on immediate EOF or this operation's data+EOF, but leave a plain
+	// EOF after partial input to the caller.
 	inheritedDeferredEOF := file.DataEOFOrigin() != "" && file.DataEOFOrigin() != "readstring"
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
