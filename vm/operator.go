@@ -4756,6 +4756,9 @@ func operatorReadHexString(c *ExecutionContext) error {
 		return fmt.Errorf("vm: readhexstring: string is not writable")
 	}
 
+	// Snapshot ownership before the first read, matching readstring's EOF
+	// policy and avoiding state changes during deferred EOF delivery.
+	closeOnEmptyEOF := file.HasCloser()
 	decoded := make([]byte, 0, target.Len())
 	var high byte
 	hasHigh := false
@@ -4766,7 +4769,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 	for len(decoded) < target.Len() {
 		value, readErr := readStreamByte(file, "readhexstring")
 		if readErr == io.EOF {
-			if !hasHigh && len(decoded) == 0 && file.HasCloser() {
+			if !hasHigh && len(decoded) == 0 && closeOnEmptyEOF {
 				if closeErr := file.Close(); closeErr != nil {
 					return fmt.Errorf("vm: readhexstring: close at EOF: %w", closeErr)
 				}
@@ -4960,13 +4963,17 @@ func operatorReadString(c *ExecutionContext) error {
 		return fmt.Errorf("vm: readstring: rangecheck: zero-length string")
 	}
 
+	// Snapshot host-resource ownership before reading. File.Read may consume
+	// deferred terminal state, so the EOF decision must not depend on a later
+	// ownership query.
+	closeOnEmptyEOF := file.HasCloser()
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
 		value, readErr := readStreamByte(file, "readstring")
 		if readErr == io.EOF {
 			// Empty-input EOF has no partial result to commit. Surface a host
 			// close failure before changing the destination or operand stack.
-			if len(data) == 0 && file.HasCloser() {
+			if len(data) == 0 && closeOnEmptyEOF {
 				if closeErr := file.Close(); closeErr != nil {
 					return fmt.Errorf("vm: readstring: close at EOF: %w", closeErr)
 				}
