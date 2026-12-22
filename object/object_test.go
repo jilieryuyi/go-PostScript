@@ -17300,6 +17300,41 @@ func TestFileReadPreservesErrorsWithInvalidCounts(t *testing.T) {
 			t.Fatalf("Read after invalid count = %d, %q, %v; want restored ab", n, two[:], gotErr)
 		}
 	})
+
+	t.Run("shared pushback coalescing preserves cause and restores after invalid count", func(t *testing.T) {
+		reader := &sequenceThenInvalidReaderWithError{cause: readErr}
+		file, err := NewFile(reader, reader, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, gotErr := file.Read(one[:]); n != 1 || gotErr != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], gotErr)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if n, gotErr := file.Write([]byte("b")); n != 1 || gotErr != nil {
+			t.Fatalf("shared Write = %d, %v; want 1, nil", n, gotErr)
+		}
+		var two [2]byte
+		if n, gotErr := file.Read(two[:]); n != 0 || !errors.Is(gotErr, readErr) || !strings.Contains(gotErr.Error(), "invalid count") {
+			t.Fatalf("shared Read = %d, %v; want invalid-count diagnostic and reader cause", n, gotErr)
+		}
+		if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending {
+			t.Fatalf("state after failed shared Read: pending=%v byte=%q coalesce=%v; want restored pushback and coalescing",
+				file.hasPending, file.pendingByte, file.coalescePending)
+		}
+		if n, gotErr := file.Read(two[:]); n != 2 || gotErr != nil || string(two[:]) != "ab" {
+			t.Fatalf("shared Read after invalid count = %d, %q, %v; want ab", n, two[:n], gotErr)
+		}
+		if file.hasPending || file.coalescePending {
+			t.Fatalf("state after recovered shared Read: pending=%v coalesce=%v; want cleared", file.hasPending, file.coalescePending)
+		}
+		if n, gotErr := file.Read(one[:]); n != 0 || gotErr != io.EOF {
+			t.Fatalf("Read after recovered shared data = %d, %v; want EOF", n, gotErr)
+		}
+	})
 }
 
 type errorContractReader struct {
@@ -17314,6 +17349,7 @@ func (r *errorContractReader) Read([]byte) (int, error) {
 type sequenceThenInvalidReaderWithError struct {
 	calls int
 	cause error
+	appended []byte
 }
 
 func (r *sequenceThenInvalidReaderWithError) Read(p []byte) (int, error) {
@@ -17324,10 +17360,20 @@ func (r *sequenceThenInvalidReaderWithError) Read(p []byte) (int, error) {
 	case 2:
 		return len(p) + 1, r.cause
 	case 3:
+		if len(r.appended) > 0 {
+			n := copy(p, r.appended)
+			r.appended = r.appended[n:]
+			return n, nil
+		}
 		return copy(p, []byte("b")), nil
 	default:
 		return 0, io.EOF
 	}
+}
+
+func (r *sequenceThenInvalidReaderWithError) Write(p []byte) (int, error) {
+	r.appended = append(r.appended, p...)
+	return len(p), nil
 }
 
 func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
