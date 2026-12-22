@@ -7600,3 +7600,14 @@
 - 测试提交：`4a974daff02598b545e76bf5a21d65eb6bb5df76`。
 - 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-offset-overflow-increment-2304.md`。
 - 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
+
+
+## 2026-12-22 — Increment 2305：受限嵌套 Identity Array PutRange 极端偏移
+
+- 扩展既有 `TestNestedIdentityArrayPutRangeSelfAliasEmptyRangesAndAccess`，对 ReadOnly、ExecuteOnly、NoAccess 三种权限分别覆盖 -1、最小 int、最大 int 偏移，以及 nil/非空 source 组合。
+- 所有组合均要求 PutRange 返回错误，并由原有 backing storage 快照断言确保失败原子性。
+- 复核 Increment 2304 测试发现 Identity 是 opaque token，不提供 `Access()` 方法；已修正断言，通过 root/parent/child Array view 检查共享权限状态。
+- 未修改生产代码；测试仍集中在 object/object_test.go。
+- 测试提交：`be0a5ca288ffe731afc5f27c758da62b9abac95e`。
+- 计划：`docs/plans/2026-12-22-restricted-nested-identity-putrange-offsets-increment-2305.md`。
+- 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
