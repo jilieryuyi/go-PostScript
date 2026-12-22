@@ -8001,3 +8001,11 @@
 - 仅修改既有 `object/object_test.go`，未修改生产代码或新增测试文件。
 - 测试提交：`7255f2c225acce1a288f3de8b6fe2429ad757336`。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不宣称测试通过。
+
+
+### Increment 2392 修复记录：修正底层流字节断言
+- 根据用户反馈的失败用例，确认测试把包装层 pushback 错误地计入底层共享流内容。
+- 初始 `Read` 已从底层流消费 `a`；`UnreadByte` 只设置 File 的 pendingByte，不会把 `a` 写回 stream.data。
+- 因此部分 Write 后底层流只包含提交前缀 `X`。将断言从 `aX` 改为 `X`，并保留 pushback/error/输出的读取顺序检查。
+- 修正提交：`1ac7ab1ddd6c41c600da22e26f40d8c60b39a254`。
+- 本地 Go 测试尚未执行；CI 结果忽略。
