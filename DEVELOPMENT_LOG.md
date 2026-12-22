@@ -9932,3 +9932,11 @@
 - Verified statically that exit targets the repeat outside both stopped operators: neither stopped emits false, the repeat's remaining iteration and trailing body work are discarded, prior side effects remain, and execution resumes after repeat.
 - Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
 - No production changes and no new test file. Test execution pending user feedback; CI ignored.
+
+
+## 2026-12-23 — Increment 2654 verified; Increment 2655 added
+- User reports `go test ./... -count=1 -v -timeout 300s` passed; marked Increment 2654 verified without rerunning tests. CI results ignored.
+- Added `TestExitCrossesNestedStoppedScopesToFor` to existing `vm/vm_test.go`, covering for → stopped → stopped → exit.
+- The regression asserts that exit unwinds both stopped scopes and terminates for without stopped false results; the current for value and prior side effect remain, remaining iterations and post-exit body work are discarded, and outer execution resumes.
+- Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
+- No production changes and no new test file. Test execution pending user feedback; CI ignored.
