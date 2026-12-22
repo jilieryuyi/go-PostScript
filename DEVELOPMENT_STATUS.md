@@ -4530,3 +4530,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 仅修改既有 `object/object_test.go`，未修改生产代码、未新增测试文件。
 - 测试提交：`514f92e66c91b35d1563ad4455e63715183f9336`。
 - Go 测试尚待执行；CI 结果忽略。
+
+
+### Increment 2397 — IMPLEMENTED / VALIDATION PENDING
+- 修复非法共享 Write 计数回归测试的重试夹具：首次调用保留 `writeErr` 以验证组合错误；重试前设置 `stream.writeErr = nil`，再将 `writeCount` 修正为 1。
+- 失败原因是 `sharedWriteCountStream.Write` 每次都会返回其 `writeErr` 字段，错误并非一次性消费；旧测试只调整计数，导致成功重试仍返回原错误。
+- 仅修改既有 `object/object_test.go`，未改生产代码、未新增测试文件。
+- 提交：`772d6ba11e40ff57eb2f6165626d7d1bb3385c3f`。
+- Go 测试尚未执行；CI 结果忽略。
