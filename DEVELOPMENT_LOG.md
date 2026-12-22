@@ -7752,3 +7752,14 @@
 - 后续反馈指出 failed Flush 时 BytesAvailable 实际为 2。核对状态后确认这是正确计数：wrapper pushback `a` 与 writer Flush 已发布的 `b` 同时可读。将该断言由 1 修正为 2，保留消费 pushback 后为 1、消费发布字节后为 0、观察 EOF 后为 -1 的断言。
 - 断言修正提交：47747fa41575418fb39d47500d88846cc6b994ff。
 - 修正提交：95599451eb434d473d6556a3843d3093eb39904a。
+
+
+## 2026-12-22 — Increment 2350：共享 Flush 延迟读错误期间的 BytesAvailable 边界
+- 在既有 `TestFileReadWriteSharedFlushDefersPublishedBytesBehindPendingReadError` 中增加 BytesAvailable 断言，不新增测试文件。
+- 使用仅包装该测试的 `sharedFlushAppendAvailabilityStream`，通过 Len() 暴露底层当前可读量，不改变其他共享 Flush 测试夹具。
+- writer Flush 已发布 `new`、但 deferred non-EOF read error 尚未交付时，BytesAvailable 只报告 pushback：读取 pushback 前为 1，消费 pushback 后为 0。
+- Read 交付原始 deferred error 后，底层已发布的三个字节才变为可读，BytesAvailable 为 3；读取 `new` 后、Flush 排空 EOF 前为 0。
+- 保留原有错误身份、pushback 顺序、已发布数据顺序、Flush 重试与最终 EOF 断言。
+- 未修改生产代码，无新增测试文件。
+- 测试提交：`c227d31610b803032e13318ff6f0f62ebb748005`。
+- 当前工作流无法执行本地 Go 测试；定向与全仓验证待本地执行。CI 结果忽略，不宣称测试通过。
