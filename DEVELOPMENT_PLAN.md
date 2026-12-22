@@ -11842,3 +11842,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证 Flush 重试清除 pushback 并重新 drain EOF，不重复消费数据，最终建立 `flushfile` EOF ownership。
 - [ ] 定向测试及完整 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归覆盖和记录已提交；Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2561 — shared Flush 部分发布错误与 pushback 可用字节计数
+
+- [x] 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中新增回归子测试：writer Flush 发布 `b` 后返回错误，wrapper 仍排队 pushback `a`。
+- [x] 验证失败后 `BytesAvailable` 同时计入 pushback 与已发布数据，返回 2。
+- [x] 验证 coalescing Read 按序返回 `ab`，host 只消费发布字节一次，并正确延迟其 data+EOF。
+- [x] 验证 EOF 交付后重试 Flush 重新探测 EOF，不重复消费数据，最终恢复 `flushfile` ownership。
+- [ ] 定向测试及完整 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归覆盖和记录已提交；Go 运行验证待本地执行（约 85%）。
