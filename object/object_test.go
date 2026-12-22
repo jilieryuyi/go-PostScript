@@ -23888,7 +23888,7 @@ func TestNewFileSharedEndpointIdentityComparison(t *testing.T) {
 	})
 
 	t.Run("uncomparable values are conservatively independent", func(t *testing.T) {
-		endpoint := uncomparableFileValue("shared backing data")
+		endpoint := uncomparableFileValue([]byte("shared backing data"))
 		file, err := NewFile(endpoint, endpoint, nil, FileReadWrite)
 		if err != nil {
 			t.Fatal(err)
