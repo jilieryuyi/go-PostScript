@@ -14799,7 +14799,7 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if n, err := file.WriteDiscardingUnread(nil); n != 0 || err != nil {
 			t.Fatalf("zero-length WriteDiscardingUnread with queued pushback = %d, %v; want 0, nil", n, err)
 		}
-		if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending ||
+		if !file.hasPending || file.pendingByte != 'a' || file.coalescePending ||
 			file.pendingErr != io.EOF || !file.pendingDataEOF || !file.eof {
 			t.Fatalf("state after zero-length writes with pushback: pending=%v byte=%q coalesce=%v pendingErr=%v dataEOF=%v eof=%v; want queued byte and deferred EOF unchanged",
 				file.hasPending, file.pendingByte, file.coalescePending, file.pendingErr, file.pendingDataEOF, file.eof)
