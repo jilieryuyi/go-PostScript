@@ -7902,3 +7902,13 @@
 - 测试提交：7ca44ba94800b92516a3679c074bcc66feb31409。
 - 本轮未执行本地 Go 测试；定向及全仓验证待执行。CI 结果忽略，不声称测试通过。
 - 计划：docs/plans/2026-12-22-shared-pushback-coalescing-empty-read-increment-2366.md。
+
+
+## 2026-12-22 — Increment 2367：修复共享 Pushback 合并状态未清理
+- 根据用户提供的失败结果，定位 TestReadWriteFileSharedPushbackCoalescingSurvivesTransientEmptyRead 的最后断言失败。
+- 根因：coalescePending 在 pushback 分支遇到 0,nil 后正确保留；但下一次普通 Read 成功取得追加数据时，普通读取路径未清除此状态，导致底层数据已耗尽仍显示 coalescePending=true。
+- 修复 object/file.go：普通底层 Read 在 n>0 或 err!=nil 时清除 coalescePending；0,nil 不清除，保留后续重试能力。
+- 保留原回归测试，不放宽最终状态断言；未新增测试文件。
+- 生产修复提交：82a07605ea26034229cafc0411e3cb0097e6794e。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
+- 计划：docs/plans/2026-12-22-shared-pushback-coalescing-state-fix-increment-2367.md。
