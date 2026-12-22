@@ -8149,3 +8149,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：测试断言修复已提交；Go 测试运行验证待执行。
 - 提交：`8088f8fd943fc01ca21a81ea235fc2953b6dcd6a`。
 - 计划归档：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
+
+ 
+## Increment 2195 — 修正实际失败的 BOS 短读断言位置
+- [x] 复查发现 Increment 2194 的首次编辑命中了相邻的 `TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken`，而非错误报告中的 `TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken`；因此报告仍出现旧断言。
+- [x] 已在准确的失败测试函数中修复断言，兼容 `*object.Array` 的 `Len/Get` 和 inline `Children` 两种 wrapper 表示。
+- [x] 保留单元素整数 42、true 标志断言；相邻 EOF 测试也保留相同兼容逻辑。没有生产代码修改或新增测试文件。
+- [ ] 执行两个 BOS 短读专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI。
+- 状态：准确测试函数的断言修复已提交；Go 测试执行验证待完成。
+- 提交：`e6bce90c8f8a77ed328aeafbdd7afee546777ff9`。
+- 计划归档：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
