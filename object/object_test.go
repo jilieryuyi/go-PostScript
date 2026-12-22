@@ -25681,9 +25681,15 @@ func TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErr
 	if !file.hasPending || file.pendingByte != 'd' || !errors.Is(file.pendingErr, readErr) {
 		t.Fatalf("empty Read changed queued state: pending=%v byte=%q pendingErr=%v", file.hasPending, file.pendingByte, file.pendingErr)
 	}
+	if n, err := file.Write(nil); n != 0 || err != nil { t.Fatalf("empty Write before pushback = %d, %v; want 0, nil", n, err) }
+	if !file.hasPending || file.pendingByte != 'd' || !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("empty Write changed queued state: pending=%v byte=%q pendingErr=%v", file.hasPending, file.pendingByte, file.pendingErr)
+	}
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'd' { t.Fatalf("Read pushback = %d, %q, %v; want d", n, one[0], err) }
 	if n, err := file.Read(nil); n != 0 || err != nil { t.Fatalf("empty Read before deferred error = %d, %v; want 0, nil", n, err) }
 	if !errors.Is(file.pendingErr, readErr) { t.Fatalf("empty Read consumed deferred error: %v", file.pendingErr) }
+	if n, err := file.Write([]byte{}); n != 0 || err != nil { t.Fatalf("empty Write before deferred error = %d, %v; want 0, nil", n, err) }
+	if !errors.Is(file.pendingErr, readErr) { t.Fatalf("empty Write consumed deferred error: %v", file.pendingErr) }
 	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) { t.Fatalf("Read deferred error = %d, %v; want original error", n, err) }
 	var published [2]byte
 	if n, err := file.Read(published[:]); n != 2 || err != nil || string(published[:]) != "ne" {
