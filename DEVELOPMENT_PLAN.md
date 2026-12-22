@@ -8997,3 +8997,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：测试触发条件修正已提交 main；Go 测试仍待执行。
 - 提交：`52a6d57e45f9d052f6aa479873f5a39537c13707`。
+
+### Increment 2300 — 空数组快照与共享端点 pushback 回归契约
+
+- [x] 修复 Array.Values() 对空数组返回非 nil 空切片的问题；空数组成功快照统一返回 nil, nil，nil receiver 仍返回 nil 与错误。
+- [x] 同步修复 Array.ExecutableValues() 的空数组快照语义，保持两种读取 API 一致。
+- [x] 修正 VM 共享 ReadWrite 端点测试：pushback 后执行共享写入，下一次足够大的 Read 按当前 Increment 2298 契约合并返回 abc，不再要求 pushback 单独返回后再读 bc。
+- [x] 复核 object 层 deferred-error 测试通过 File.Write 触发共享端点追加；保留数据先交付、非 EOF 错误后续交付的断言。
+- [x] 复用 object/composite.go、vm/vm_test.go 和既有 object/object_test.go，未新增测试文件。
+- [ ] 运行 TestEmptyCompositeSnapshotSemantics、TestReadWriteFileSharedEndpointStateTransitions、TestSharedReadWriteEndpointInterleavesUnreadAndEOFRecovery。
+- [ ] 执行 go test ./object ./vm -count=1 -timeout 10s。
+- [ ] 执行完整 go test ./... -count=1 -v -timeout 10s；忽略 CI 结果。
+- 状态：空快照生产修复与 VM 测试契约修正已提交 main；GitHub 文件接口不提供 Go 命令执行能力，测试结果尚未验证。用户报告的 object pushback 用例在当前 main 源码中具备 Write 后设置 coalescePending、Read 合并追加数据的路径，需在同步最新 main 后用专项测试确认，不据静态审查宣称通过。
+- 首次空快照修复提交：61e7969b6aa530ea1689c5f0542022ee833fb3db
+- VM 测试契约提交：755602d38107d5b0ff995ff8fa8f126fbdc57196
+- ExecutableValues 一致性补充提交：61e7969b6aa530ea1689c5f0542022ee833fb3db
