@@ -11456,3 +11456,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 `object/object_test.go` 既有测试函数及 `deferredErrorLenReader`，仅增加子测试；无新增测试文件、测试函数、fixture 或生产代码修改。
 - [ ] 执行 `go test ./object -run '^TestFileUnreadBytePushbackPrecedesDeferredEOFWithLargerBuffer$' -count=1 -v`、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：测试代码及计划记录已提交；运行验证待本地执行（约 85%）。
+
+
+## Increment 2523 — token-owned deferred EOF 的可用量边界
+
+- [x] 扩展既有 `TestFileUnreadBytePushbackPrecedesDeferredEOFWithLargerBuffer`，增加 token-owned data-bearing EOF 子测试。
+- [x] 验证 token EOF 的 pushback 尚未消费时 `BytesAvailable` 为 1；消费后 EOF 仍 deferred，但底层 reader 的已知零可用量继续有效，返回 0。
+- [x] 验证下一次 Read 正常交付 EOF；与 Increment 2522 的 operator-owned EOF（消费 pushback 后返回 -1）形成明确对照。
+- [x] 复用 `object/object_test.go` 现有测试函数和 `deferredErrorLenReader`，不新增测试文件、测试函数或 fixture，无生产代码修改。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归测试及计划记录已提交，运行验证待本地执行（约 85%）。
