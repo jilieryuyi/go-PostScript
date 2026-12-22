@@ -8650,3 +8650,9 @@
 - 更新 object/object_test.go：扩展部分读取错误回归，验证 pending pushback 保留、重复 UnreadByte 被拒绝、pushback 重放后资格仍有效、重试 Flush 最终到达 EOF。
 - 生产修复提交：ac60bcb26e1bf36c5a8ffd246db4c5dd9ddfffdd；测试提交：874a621f5fd81ebb00cb21b2868bf40aa531a4ec。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+## 2026-12-23 — Increment 2469：Flush 错误中止时显式恢复 pushback unread 资格
+- 用户再次报告两个 Flush 数据伴随非 EOF 错误用例失败。复核确认 Increment 2468 的条件分支只避免主动撤销资格，没有建立针对 drain 中止的显式状态恢复。
+- 修改 object/file.go：在底层 drain 开始前快照 `hasPending && canUnread`，并跟踪是否发生成功推进。只有非 EOF 错误中止、尚无成功推进且 pushback 仍排队时恢复 canUnread；避免覆盖已过期的历史。
+- 生产提交：e6f6d69abd61a2b8783161802a56835e803db402。
+- 未运行 Go 测试；CI 结果忽略。
