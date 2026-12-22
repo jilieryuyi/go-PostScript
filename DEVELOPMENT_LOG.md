@@ -8537,3 +8537,12 @@
 - 远程复核确认上述目标信号不再存在裸等待；修改集中在既有 object/object_test.go，无新增测试文件、无生产代码改动。
 - 修复提交：8c54b9a9a1ae7067b43b007320b9e63af4c8f466。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2456：共享文件并发 Close 结果等待超时
+- 复查 TestConcurrentSharedFileCloseSerializesReadWriteAndFlush，发现排队 Flush/第二次 Close 的阶段信号仍有裸接收，释放阻塞 Flush 后的 Close/Write/Flush/Read/第二次 Close 结果也直接接收，异常情况下可能无限等待。
+- 为 4 个阶段信号统一增加 1 秒超时；为 5 个操作结果增加 1 秒完成超时及原有错误语义断言。
+- 保留阻塞期间操作不得提前完成的 20ms 检查，以及共享 endpoint 调用次数和终态断言。
+- 改动仅位于既有 object/object_test.go，无新增测试文件、无生产代码改动。
+- 修复提交：c3ec1ada9166b7d1b7c0c45faf9f9fd762e9c233。
+- 本地 Go 测试尚未执行；CI 结果忽略。
