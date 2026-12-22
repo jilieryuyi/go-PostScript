@@ -8677,3 +8677,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - The little-endian/native-real integer mismatch and extended-header diagnostic are likewise reported against the older fixture line layout. Do not change lexer production code based on this stale run; current `lexer/binary.go` already selects little-endian for token types 129 and 131 and uses the decoded type-specific byte order for integer records.
 - [ ] Re-run the focused test and full suite after syncing `main` to `fb4ea585e76725942e80215869e96d9512856b1f` (or newer). Runtime verification remains pending; CI ignored.
 - No source change in this follow-up.
+
+
+## Increment 2035 follow-up 4 — defer EOF until explicit request
+- [x] Diagnosed the latest failure at the post-name lifecycle assertion: the fixture ended with bare `x`, so `scanFileToken` had to read EOF to decide that the final atomic name was complete and correctly closed the file during that request.
+- [x] Added a trailing PostScript whitespace byte after `x`. The name token now terminates on its delimiter, leaving physical EOF for the subsequent explicit `token` call, which is the lifecycle behavior this test intends to verify.
+- [x] Kept the change in the existing `vm/vm_test.go`; no production code or additional test file.
+- [ ] Focused and full local Go tests remain pending; CI ignored.
+- Test commit: `b8edd23af6395fb1848226d200df29bc9b98a8ae`.
