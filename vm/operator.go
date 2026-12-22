@@ -4908,11 +4908,11 @@ func operatorWriteString(c *ExecutionContext) error {
 	if stack.Len() < 2 {
 		return ErrStackUnderflow
 	}
-	fileValue, err := stack.Peek(0)
+	stringValue, err := stack.Peek(0)
 	if err != nil {
 		return err
 	}
-	stringValue, err := stack.Peek(1)
+	fileValue, err := stack.Peek(1)
 	if err != nil {
 		return err
 	}
@@ -4943,11 +4943,11 @@ func operatorWriteHexString(c *ExecutionContext) error {
 	if stack.Len() < 2 {
 		return ErrStackUnderflow
 	}
-	fileValue, err := stack.Peek(0)
+	stringValue, err := stack.Peek(0)
 	if err != nil {
 		return err
 	}
-	stringValue, err := stack.Peek(1)
+	fileValue, err := stack.Peek(1)
 	if err != nil {
 		return err
 	}
