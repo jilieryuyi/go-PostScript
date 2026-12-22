@@ -7061,3 +7061,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or extra test file.
 - [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-closefile-success-idempotency-increment-2079.md.
+
+
+## Increment 2080 — empty writestring preserves shared unread state
+- [x] Cover zero-length writestring on a shared ReadWrite file after Read + UnreadByte.
+- [x] Verify empty writestring consumes its VM operands without invalidating the unread byte.
+- [x] Verify the subsequent read returns the original unread byte.
+- [x] Reuse vm/vm_test.go; no production change or extra test file.
+- [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-empty-writestring-unread-state-increment-2080.md.
