@@ -11032,3 +11032,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Re-fetched main and verified the reset is present between the first Flush assertion and the `stream.flushes` state check.
 - [ ] Execute focused and full Go tests locally; CI ignored.
 - Completion: target placement verified in remote source; runtime validation pending (about 90%).
+
+
+## Increment 2479 — BytesAvailable 与共享 writer Flush 并发序列化
+- [x] 盘点现有 BytesAvailable 并发覆盖：Close、输入 Flush、UnreadByte、in-flight Read、独立 Write、共享 Write 均已有测试。
+- [x] 识别缺口：现有 BytesAvailable/Flush 并发用例仅覆盖 ReadOnly 输入 drain，未直接覆盖 ReadWrite 共享端点的 writer.Flush 发布阶段。
+- [x] 在既有 BytesAvailable 测试区域新增 TestFileBytesAvailableWaitsForSharedWriterFlushToFinish，复用 blockingSharedFileEndpoint，不新增 fixture 或测试文件。
+- [x] 验证测试设计：BytesAvailable 必须等待共享 writer Flush 完成；Flush 释放后发布字节已提交、输入 drain 到 EOF，BytesAvailable 返回 -1,nil，文件保持打开。
+- [ ] 执行新增专项、BytesAvailable 并发组、object 包及全仓 Go 测试；当前接口不能执行 Go 命令，CI 忽略。
+- 完成度：测试已提交并待远端静态复核，运行验证待执行（约 85%）。
