@@ -11309,3 +11309,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试函数与 sharedWriteCountStream 的 writeCounts/writeErrors 队列，无新增测试文件、函数、fixture 或生产代码修改。
 - [ ] 执行专项测试、object 包及全仓 Go 测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
 - 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2507 — 共享端点非法写入计数后的恢复
+
+- [x] 扩展既有 `TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError`，覆盖 data+非 EOF read error、UnreadByte 后的非法 writer count。
+- [x] 验证非法计数与 host writer error 同时返回时，错误可分别通过错误文本和 `errors.Is` 识别。
+- [x] 验证共享端点非法计数不代表有效提交：pushback 与 deferred read error 保留，`pendingDataEOF` 不误置，`canUnread` 撤销。
+- [x] 验证后续有效正进度写入能够清除 pushback，但不吞掉 deferred read error；错误只交付一次，随后读取恢复写入字节并到达 EOF。
+- [x] 复用既有测试函数及 sharedWriteCountStream 的 writeCounts/writeErrors，无新增测试文件、函数、fixture 或生产代码修改。
+- [ ] 执行专项测试、object 包及全仓 Go 测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
+- 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
