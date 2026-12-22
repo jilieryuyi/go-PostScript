@@ -7469,3 +7469,11 @@
 - 仅扩展 object/object_test.go；无生产代码改动、无新增测试文件。
 - 测试提交：da83e7ba18aa82c342c3ceb9e340af7ecf197fc3。
 - Go 测试尚未在本执行环境运行；待本地验证，忽略 CI 结果。
+
+## 2026-12-22 — Increment 2294：Identity-backed Array view 重叠批量写入
+- 新增 TestIdentityArraySlicePutRangeOverlappingAliases，分别覆盖源区间在目标区间前后两种重叠方向。
+- 测试使用 sourceView.values 真实 backing slice 作为 PutRange 输入，明确避免 Values() 复制快照导致未覆盖重叠问题。
+- 验证共享 backing 数据及根 view 读取结果一致，Identity/root/source/destination view 的 ReadWrite 权限不变。
+- 仅修改 object/object_test.go，无生产代码改动、无新增测试文件。
+- 提交：3f3d2fa27de48a12722e938f4c321e1fa5724a2a；修正并最终测试提交：63bf33f44d92a3704156a36e9bf3ac1de08e872f。
+- Go 测试尚未在本执行环境运行；待本地验证，忽略 CI 结果。
