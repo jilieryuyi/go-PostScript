@@ -2777,15 +2777,16 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 	if err != nil {
 		return err
 	}
-	// A failed terminal EOF close must remain observable on every subsequent
-	// token attempt. Check it before the readable-capability fast path so a
-	// closed File cannot be mistaken for an empty stream.
+	// EOF is terminal for token: a subsequent request must report a
+	// closed-file error rather than converting the closed stream into another
+	// successful false/EOF result.
 	if file.IsClosed() {
 		if closeErr := file.CloseError(); closeErr != nil {
 			return fmt.Errorf("vm: token: file is closed after close error: %w", closeErr)
 		}
+		return fmt.Errorf("vm: token: file is closed")
 	}
-	if !file.CanRead() && !(file.IsClosed() && readableFileAccess(file)) {
+	if !file.CanRead() {
 		return fmt.Errorf("vm: token: file is not readable")
 	}
 	stack := c.OperandStack
@@ -2815,12 +2816,13 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 	if file == nil {
 		return object.Object{}, false, fmt.Errorf("vm: token: nil file")
 	}
-	// Keep this invariant at the scanner boundary too, so direct callers and
-	// future token entry points cannot treat a failed terminal close as EOF.
+	// Keep the terminal closed-file state observable at the scanner
+	// boundary as well; a normal EOF close is not another clean EOF read.
 	if file.IsClosed() {
 		if closeErr := file.CloseError(); closeErr != nil {
 			return object.Object{}, false, fmt.Errorf("vm: token: file is closed after close error: %w", closeErr)
 		}
+		return object.Object{}, false, fmt.Errorf("vm: token: file is closed")
 	}
 	buffer := make([]byte, 0, 64)
 	var first byte
