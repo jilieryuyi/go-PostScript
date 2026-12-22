@@ -26916,10 +26916,11 @@ func TestReadWriteFileSharedShortWriteCoalescesCommittedPrefixAfterPushback(t *t
 
 
 func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing.T) {
+	writerErr := errors.New("new epoch partial write failure")
 	stream := &sharedWriteCountStream{
 		writeCount: 1,
 		writeCounts: []int{1, 1, 1, 1, 1, 1, 2, 1, 1},
-		writeErrors: []error{nil, nil, nil, nil, nil, nil, nil, nil, errors.New("new epoch partial write failure")},
+		writeErrors: []error{nil, nil, nil, nil, nil, nil, nil, nil, writerErr},
 		data:       []byte("a"),
 	}
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
@@ -27052,7 +27053,6 @@ func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing
 		t.Fatalf("Read after final shared write = %d, %v; want EOF", n, err)
 	}
 
-	writerErr := errors.New("new epoch partial write failure")
 	if n, err := file.Write([]byte("MN")); n != 1 || !errors.Is(err, writerErr) {
 		t.Fatalf("partial Write with error in later epoch = %d, %v; want 1 and writer error", n, err)
 	}
