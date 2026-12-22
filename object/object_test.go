@@ -14692,6 +14692,7 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if err := file.Flush(); !errors.Is(err, flushErr) {
 			t.Fatalf("first Flush = %v; want %v", err, flushErr)
 		}
+		stream.flushErr = nil // allow the later Flush retry to succeed after the transient failure
 		if stream.flushes != 1 || string(stream.readable) != "b" || string(stream.staged) != "c" {
 			t.Fatalf("partial publication: flushes=%d readable=%q staged=%q; want 1, b, c",
 				stream.flushes, stream.readable, stream.staged)
