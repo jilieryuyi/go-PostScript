@@ -9606,3 +9606,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
 - Test commit: fa426b5fa55e838cde935491a764ab143363d5b8.
 - Plan: docs/plans/2026-12-22-bytesavailable-shared-len-buffered-increment-2345.md.
+
+
+## Increment 2346 — BytesAvailable after partial shared write error
+- [x] Audited shared File.write transitions and BytesAvailable handling.
+- [x] Extended sharedDualAvailabilityBuffer with optional partial-write and error behavior.
+- [x] Added TestFileBytesAvailableSharedEndpointPartialWriteError: after EOF, a partial write commits two bytes and returns an error; BytesAvailable reports two, then zero after consumption, then -1 after EOF is observed.
+- [x] Reused object/object_test.go; no production change and no new test file.
+- [ ] Run focused tests, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; no local Go shell is available through the connected repository interface. CI ignored.
+- Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
+- Test commit: 9f45f6df34727a1fe42e35aecebe6a3950a286a1.
+- Plan: docs/plans/2026-12-22-bytesavailable-partial-shared-write-error-increment-2346.md.
