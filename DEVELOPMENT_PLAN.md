@@ -8827,3 +8827,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：代码已提交 main；未执行 Go 测试，等待用户验证。
 - operator 提交：7d8caed4d98fa5d979759d93b52708ee74ad21a6。
 - execution 提交：c8b27b6edb5cca07efce2f910ea0119602fdfec9。
+
+
+### Increment 2286 — 修复嵌套 panic 计费与永久元数据失败回滚
+
+- [x] 在 `OperatorRegistry.Execute` 的 panic recover 边界记录 dispatch 计费后的 steps 与 panic 时 steps；Execute 使用边界快照区分真实嵌套 panic 消耗与 callback 篡改，避免误将合法的内层已消费步骤回滚为 0。
+- [x] 永久字典元数据完整性违规一经发现，无论最终由完整性错误还是后续语言错误返回，都恢复 Execute 入口 operand 栈，避免执行后续字面量留下残余 operand。
+- [x] 修正 `TestCompositeCopyOverlappingViewsRespectDestinationAccess` 的访问权限断言：数组 Slice 明确采用独立访问权限快照（与 `object.Array.Slice` 实现和文档一致），source ExecuteOnly 与 destination ReadOnly 应保持各自权限；继续验证 copy 先检查 destination 写权限。
+- [x] 复用现有 `vm/operator.go`、`vm/execution.go`、`vm/vm_test.go`，未新增测试文件。
+- [ ] 执行三个用户报告的专项测试。
+- [ ] 执行 VM 专项测试与全量 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：代码与测试断言已提交 main；未执行 Go 测试，等待用户验证。
+- operator 提交：4ae03a776de4a346ce90ebe8abe5e520bd2f07cb。
+- execution 提交：702f1b8b515013b79b72d254ad1d9de2bf4fde3e。
+- 测试提交：591b124df7d4d57a57c52c0339ff0e0cd883a45c。
