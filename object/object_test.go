@@ -18404,7 +18404,11 @@ func TestFileUnreadByteSerializesWithInFlightRead(t *testing.T) {
 		close(unreadStarted)
 		unreadResult <- file.UnreadByte()
 	}()
-	<-unreadStarted
+	select {
+	case <-unreadStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for unreadStarted")
+	}
 	select {
 	case err := <-unreadResult:
 		t.Fatalf("UnreadByte completed while Read was blocked: %v", err)
@@ -18773,8 +18777,11 @@ func TestFileFlushSerializesWithReadWrite(t *testing.T) {
 
 	flushResult := make(chan error, 1)
 	go func() { flushResult <- file.Flush() }()
-	<-writer.started
-
+	select {
+	case <-writer.started:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for writer.started")
+	}
 	availableResult := make(chan struct {
 		count int64
 		err error
@@ -18847,7 +18854,11 @@ func TestFileFlushSerializesWithClose(t *testing.T) {
 		close(closeStarted)
 		closeResult <- file.Close()
 	}()
-	<-closeStarted
+	select {
+	case <-closeStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for closeStarted")
+	}
 	select {
 	case err := <-closeResult:
 		t.Fatalf("Close completed while explicit Flush was blocked: %v", err)
@@ -19044,7 +19055,11 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 		if err != nil { t.Fatal(err) }
 		results := make(chan error, 2)
 		go func() { results <- file.Close() }()
-		<-closer.started
+		select {
+		case <-closer.started:
+		case <-time.After(time.Second):
+			t.Fatalf("timed out waiting for closer.started")
+		}
 		go func() { results <- file.Close() }()
 		closer.unblock()
 		for i := 0; i < 2; i++ {
@@ -19077,7 +19092,11 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 			}
 			readResult <- err
 		}()
-		<-reader.started
+		select {
+		case <-reader.started:
+		case <-time.After(time.Second):
+			t.Fatalf("timed out waiting for reader.started")
+		}
 		closeResult := make(chan error, 1)
 		go func() {
 			closeResult <- file.Close()
@@ -19113,7 +19132,11 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 			}
 			writeResult <- err
 		}()
-		<-writer.started
+		select {
+		case <-writer.started:
+		case <-time.After(time.Second):
+			t.Fatalf("timed out waiting for writer.started")
+		}
 		closeResult := make(chan error, 1)
 		go func() {
 			closeResult <- file.Close()
@@ -20125,8 +20148,11 @@ func TestFileCloseSerializesWaitingReadBehindCloseFlush(t *testing.T) {
 
 	closeResult := make(chan error, 1)
 	go func() { closeResult <- file.Close() }()
-	<-flusher.started
-
+	select {
+	case <-flusher.started:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for flusher.started")
+	}
 	readStarted := make(chan struct{})
 	readResult := make(chan error, 1)
 	go func() {
@@ -20139,8 +20165,11 @@ func TestFileCloseSerializesWaitingReadBehindCloseFlush(t *testing.T) {
 		}
 		readResult <- nil
 	}()
-	<-readStarted
-
+	select {
+	case <-readStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for readStarted")
+	}
 	flusher.unblock()
 	if err := <-closeResult; err != nil {
 		t.Fatalf("Close: %v", err)
@@ -20181,16 +20210,22 @@ func TestConcurrentFileClosePreservesFirstCloseError(t *testing.T) {
 		close(secondStarted)
 		secondResult <- file.Close()
 	}()
-	<-secondStarted
-
+	select {
+	case <-secondStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for secondStarted")
+	}
 	closeErrorStarted := make(chan struct{})
 	closeErrorResult := make(chan error, 1)
 	go func() {
 		close(closeErrorStarted)
 		closeErrorResult <- file.CloseError()
 	}()
-	<-closeErrorStarted
-
+	select {
+	case <-closeErrorStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for closeErrorStarted")
+	}
 	select {
 	case err := <-secondResult:
 		t.Fatalf("second Close completed before first Close released endpoint: %v", err)
@@ -20236,8 +20271,11 @@ func TestFileCloseSerializesWaitingWriteWhenEndpointCloseFails(t *testing.T) {
 
 	closeResult := make(chan error, 1)
 	go func() { closeResult <- file.Close() }()
-	<-closer.started
-
+	select {
+	case <-closer.started:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for closer.started")
+	}
 	writeStarted := make(chan struct{})
 	writeResult := make(chan error, 1)
 	go func() {
@@ -20249,8 +20287,11 @@ func TestFileCloseSerializesWaitingWriteWhenEndpointCloseFails(t *testing.T) {
 		}
 		writeResult <- nil
 	}()
-	<-writeStarted
-
+	select {
+	case <-writeStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for writeStarted")
+	}
 	closer.unblock()
 	if err := <-closeResult; !errors.Is(err, closeErr) {
 		t.Fatalf("Close = %v; want endpoint close error %v", err, closeErr)
@@ -20500,7 +20541,11 @@ func TestConcurrentSharedFileCloseWaitsForPartialFlushAndPublishesRemainder(t *t
 		close(closeStarted)
 		closeResult <- file.Close()
 	}()
-	<-closeStarted
+	select {
+	case <-closeStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for closeStarted")
+	}
 	select {
 	case err := <-closeResult:
 		t.Fatalf("Close completed while Flush still held the File lock: %v", err)
@@ -20571,8 +20616,16 @@ func TestConcurrentSharedFileRepeatedCloseAfterPartialFlushIsIdempotent(t *testi
 			closeResults <- file.Close()
 		}()
 	}
-	<-closeStarted
-	<-closeStarted
+	select {
+	case <-closeStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for closeStarted")
+	}
+	select {
+	case <-closeStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for closeStarted")
+	}
 	select {
 	case err := <-closeResults:
 		t.Fatalf("Close completed while Flush still held the File lock: %v", err)
@@ -20823,7 +20876,11 @@ func TestConcurrentSharedFilePartialFlushErrorPreservesQueuedWriteOrder(t *testi
 		}
 		writeResult <- nil
 	}()
-	<-writeStarted
+	select {
+	case <-writeStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for writeStarted")
+	}
 	select {
 	case err := <-writeResult:
 		t.Fatalf("Write completed while partial Flush held the File lock: %v", err)
@@ -20904,7 +20961,11 @@ func TestConcurrentSharedFilePartialWriteErrorAndFlushPreservePublicationOrder(t
 		}
 		writeResult <- nil
 	}()
-	<-writeStarted
+	select {
+	case <-writeStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for writeStarted")
+	}
 	select {
 	case err := <-writeResult:
 		t.Fatalf("retry Write completed while Flush held the File lock: %v", err)
@@ -20980,7 +21041,11 @@ func TestConcurrentSharedFileWriteAndFlushPreservePublicationOrder(t *testing.T)
 		}
 		writeResult <- nil
 	}()
-	<-writeStarted
+	select {
+	case <-writeStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for writeStarted")
+	}
 	select {
 	case err := <-writeResult:
 		t.Fatalf("Write completed while Flush held the File lock: %v", err)
@@ -21073,9 +21138,17 @@ func TestConcurrentSharedFileCloseSerializesReadWriteAndFlush(t *testing.T) {
 		close(secondCloseStarted)
 		secondCloseResult <- file.Close()
 	}()
-	<-writeStarted
+	select {
+	case <-writeStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for writeStarted")
+	}
 	<-flushStarted
-	<-readStarted
+	select {
+	case <-readStarted:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for readStarted")
+	}
 	<-secondCloseStarted
 
 	for name, result := range map[string]<-chan error{
@@ -27840,7 +27913,11 @@ func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
 			close(closeStarted)
 			closeResult <- file.Close()
 		}()
-		<-closeStarted
+		select {
+		case <-closeStarted:
+		case <-time.After(time.Second):
+			t.Fatalf("timed out waiting for closeStarted")
+		}
 		select {
 		case err := <-closeResult:
 			t.Fatalf("Close completed while Read was blocked: %v", err)
@@ -27892,7 +27969,11 @@ func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
 			close(closeStarted)
 			closeResult <- file.Close()
 		}()
-		<-closeStarted
+		select {
+		case <-closeStarted:
+		case <-time.After(time.Second):
+			t.Fatalf("timed out waiting for closeStarted")
+		}
 		select {
 		case err := <-closeResult:
 			t.Fatalf("Close completed while Write was blocked: %v", err)
