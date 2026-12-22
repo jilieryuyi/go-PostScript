@@ -12889,3 +12889,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归测试提交完成，运行验证待反馈（约 85%）。
 - 测试提交：`5e6cf015d23c1a52ad53953d5809204e4e13c7cd`。
 - 专项计划：`docs/plans/2026-12-23-vm-exit-through-stopped-to-for-increment-2646.md`。
+
+## Increment 2645/2646 — stopped/for exit regression diagnosis
+- [ ] Resolve the reported operand depth mismatches from the emitted stack sequences.
+- [x] Added bottom-to-top operand diagnostics to both failing regressions in existing `vm/vm_test.go`.
+- Diagnostic commit: `654d14544871603daa3e98cddc8ece4edf89ed6e`.
+- User subsequently reported two failing tests: `TestExitInsideForAcrossNestedStoppedScopesPreservesRepeatAndForall` (30 actual vs 28 expected) and `TestExitCrossesStoppedToForPreservesOuterRepeatAndForall` (14 actual vs 16 expected). Both expectations now emit the full operand stack bottom-to-top on depth mismatch, using `Peek` with top-relative indexing. Diagnostic commit: `654d14544871603daa3e98cddc8ece4edf89ed6e`. No production changes; awaiting the actual operand sequences before changing expectations or loop unwinding. CI ignored.
