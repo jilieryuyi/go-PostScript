@@ -3439,3 +3439,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Go 测试待运行，未声称通过。
 - 完成度：断言修正 100%；运行验证待完成。
 - 提交：`21830e87b4de1e7ee77dc99f5abd22862995d643`。
+
+ 
+## Increment 2184 — IMPLEMENTED / VALIDATION PENDING
+- [x] 修正 BOS 错误后恢复 token 的 fixture：末尾追加空白 delimiter，避免 token scanner 为完成末尾名称而观察 EOF 并关闭文件。
+- [x] 复用现有 `vm/vm_test.go`；无生产代码修改、无新增测试文件。
+- [ ] Go 测试待运行，未声称通过。
+- 完成度：fixture 修正 100%；运行验证待完成。
+- 提交：`fb08928aac462ef2ac3273658d108b6af9b88ceb`。
