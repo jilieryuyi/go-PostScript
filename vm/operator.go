@@ -4661,8 +4661,8 @@ func readStreamByteWithEOFPolicy(file *object.File, operator string, closeAtEOF 
 // readStreamByteWithDeferredEOFClose additionally closes when the underlying
 // reader returned its final data and io.EOF together. Ordinary EOF and EOF
 // produced by flushfile remain caller-owned for string-reading operators.
-func readStreamByteWithDeferredEOFClose(file *object.File, operator string, observedInput bool) (byte, error) {
-	return readStreamByteWithEOFPolicies(file, operator, false, observedInput)
+func readStreamByteWithDeferredEOFClose(file *object.File, operator string, closeDeferredDataEOF bool) (byte, error) {
+	return readStreamByteWithEOFPolicies(file, operator, false, closeDeferredDataEOF)
 }
 
 func readStreamByteWithEOFPolicies(file *object.File, operator string, closeAtEOF, closeOnDeferredDataEOF bool) (byte, error) {
@@ -4772,9 +4772,11 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// but does not mean the requested destination was completely filled by
 	// a complete pair of input digits.
 	filled := false
-	readAnyInput := false
+	// Snapshot EOF ownership before consuming anything. A deferred EOF
+	// inherited from token/readline must remain caller-owned.
+	closeDeferredDataEOF := !file.HasDeferredDataEOF()
 	for len(decoded) < target.Len() {
-		value, readErr := readStreamByteWithDeferredEOFClose(file, "readhexstring", readAnyInput)
+		value, readErr := readStreamByteWithDeferredEOFClose(file, "readhexstring", closeDeferredDataEOF)
 		if readErr == io.EOF {
 			if hasHigh {
 				decoded = append(decoded, high<<4)
@@ -4784,7 +4786,6 @@ func operatorReadHexString(c *ExecutionContext) error {
 		if readErr != nil {
 			return readErr
 		}
-		readAnyInput = true
 		if isPostScriptWhitespace(value) {
 			continue
 		}
@@ -4966,9 +4967,12 @@ func operatorReadString(c *ExecutionContext) error {
 		return fmt.Errorf("vm: readstring: rangecheck: zero-length string")
 	}
 
+	// Only close for deferred data EOF created during this operation. A
+	// deferred EOF already present on entry belongs to an earlier operator.
+	closeDeferredDataEOF := !file.HasDeferredDataEOF()
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
-		value, readErr := readStreamByteWithDeferredEOFClose(file, "readstring", len(data) > 0)
+		value, readErr := readStreamByteWithDeferredEOFClose(file, "readstring", closeDeferredDataEOF)
 		if readErr == io.EOF {
 			// readstring reports EOF through its boolean result. The caller
 			// retains ownership of the file and may close it explicitly.
