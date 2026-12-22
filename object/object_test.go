@@ -17954,6 +17954,9 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 		if !file.IsClosed() {
 			t.Fatal("file must remain closed after underlying Close error")
 		}
+		if file.Access() != FileReadOnly || file.CanRead() || file.CanWrite() {
+			t.Fatalf("state after failed Close: Access=%v CanRead=%v CanWrite=%v; want ReadOnly, false, false", file.Access(), file.CanRead(), file.CanWrite())
+		}
 		if err := file.Close(); err != nil {
 			t.Fatalf("second Close() = %v, want nil for an already closed file", err)
 		}
