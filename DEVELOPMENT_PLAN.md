@@ -12527,3 +12527,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Fix `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`: valid partial Discard/Flush progress invalidates the old host snapshot but must not prevent a subsequently consumed queued pushback byte from becoming the current UnreadByte position.
 
 - [x] Increment 2615 cleanup audit: Close now clears queued and last-read revocation metadata; existing shared-pushback close regression verifies no unread/coalescing state survives endpoint release.
+
+
+
+## Increment 2616 — shared pushback unread-state lifecycle audit
+
+- [x] 以当前 main 为基线检查 `pendingCanUnread`、`pendingUnreadRevoked`、`lastReadUnreadRevoked` 的全部读写点及状态转移。
+- [x] 复核普通 Read、queued pushback 交付、coalescing Read、invalid Read count、UnreadByte、普通/Discarding Write、writer Flush、input Flush/Discard、Close 的状态清理与恢复路径。
+- [x] 对照既有 `object/object_test.go` 回归：重复部分 Flush + 交错 Write、invalid/later invalid/alternating Discard、pushback 交付后 UnreadByte、Close 清理；确认同模块测试仍集中在单一测试文件。
+- [x] 确认 Close 清理三个 unread-revocation 字段及 queued snapshot，且已有专门断言覆盖；本增量未发现足以支持额外生产改动或重复测试的缺口。
+- [ ] 本地执行目标用例、object 包测试和 `go test ./... -count=1 -v -timeout 300s`；当前 GitHub 文件接口不提供本地 Go shell，未执行测试。CI 结果忽略。
+- [ ] 在可执行 Go 的工作树复验当前 main HEAD，随后再关闭 Increment 2615/2616 的验证状态。
+- 完成度：静态生命周期审查完成；运行验证待执行（约 90%）。
+- 本增量未修改生产代码或新增测试文件；仅补充开发计划记录。
