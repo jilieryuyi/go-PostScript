@@ -22135,9 +22135,9 @@ func TestFileFlushRecoversAfterDataAndErrorFromSameRead(t *testing.T) {
 	if err := file.Flush(); !errors.Is(err, readErr) {
 		t.Fatalf("first Flush = %v; want original reader error", err)
 	}
-	if !file.hasPending || file.pendingByte != 'd' || file.eof || file.IsClosed() {
-		t.Fatalf("state after failed Flush: pending=%v byte=%q eof=%v closed=%v; want pushed-back d, open, not EOF",
-			file.hasPending, file.pendingByte, file.eof, file.IsClosed())
+	if !file.hasPending || file.pendingByte != 'd' || !file.canUnread || file.eof || file.IsClosed() {
+		t.Fatalf("state after failed Flush: pending=%v byte=%q canUnread=%v eof=%v closed=%v; want pushed-back d to retain unread eligibility, open, not EOF",
+			file.hasPending, file.pendingByte, file.canUnread, file.eof, file.IsClosed())
 	}
 	if reader.readCalls != 2 {
 		t.Fatalf("host Read calls after first Flush = %d; want initial read plus Flush read (2)", reader.readCalls)
