@@ -7299,3 +7299,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reconcile reported lexer and VM diagnostics against current main; those specific errors are absent.
 - [ ] Run full Go test command; execution blocked by GitHub DNS failure in this environment.
 - Plan: `docs/plans/2026-12-22-file-test-api-mismatch-repair-increment-2102.md`.
+
+
+## Increment 2103 — VM test API mismatch repair
+- [x] Replace unsupported ExecutionStack.Peek calls with backing-slice inspection after length checks.
+- [x] Update Dictionary.Get assertion for its three-result signature.
+- [x] Fix undefined operand snapshot by declaring it locally.
+- [x] Add Len helper to vmChunkedTerminalReader fixture.
+- [x] Replace cross-package access to private File EOF fields with public Read/EOF assertions.
+- [x] Static scan confirms no remaining references to these unsupported APIs/private fields.
+- [x] Reconcile lexer syntax and object File.Write/typed-nil diagnostics against current main; those errors are already fixed in current source.
+- [ ] Run full Go test command; blocked by unavailable GitHub DNS in this environment.
+- Plan: `docs/plans/2026-12-22-vm-test-api-mismatch-repair-increment-2103.md`.
