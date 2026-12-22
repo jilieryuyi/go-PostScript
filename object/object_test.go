@@ -26449,6 +26449,9 @@ func TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry(t 
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte: %v", err)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable with deferred data EOF and pushback = %d, %v; want 1", available, err)
+	}
 
 	if err := file.Flush(); !errors.Is(err, flushErr) {
 		t.Fatalf("first Flush = %v; want published-output error %v", err, flushErr)
@@ -29825,6 +29828,9 @@ func TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF
 		t.Fatalf("state after partial Flush: pushback=%v byte=%q coalesce=%v eof=%v pendingErr=%v; want a retained and new input epoch",
 			file.hasPending, file.pendingByte, file.coalescePending, file.eof, file.pendingErr)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after partial Flush = %d, %v; want pushback plus published prefix", available, err)
+	}
 
 	var combined [2]byte
 	if n, err := file.Read(combined[:]); n != 2 || err != nil || string(combined[:]) != "aX" {
@@ -29832,6 +29838,9 @@ func TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF
 	}
 	if !file.HasDeferredDataEOF() {
 		t.Fatal("Read of published prefix did not defer its data-bearing EOF")
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after consuming pushback and published prefix with deferred data EOF = %d, %v; want unknown", available, err)
 	}
 	if got := string(stream.readBytes); got != "aX" {
 		t.Fatalf("bytes read before Flush retry = %q; want aX", got)
@@ -29852,6 +29861,9 @@ func TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF
 	if !file.eof || file.pendingErr != io.EOF || !file.WasFlushedToEOF() || file.IsClosed() {
 		t.Fatalf("final state: eof=%v pendingErr=%v flushedToEOF=%v closed=%v; want Flush EOF and open file",
 			file.eof, file.pendingErr, file.WasFlushedToEOF(), file.IsClosed())
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after successful Flush retry = %d, %v; want exhausted", available, err)
 	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after retry Flush = %d, %v; want stable EOF", n, err)
