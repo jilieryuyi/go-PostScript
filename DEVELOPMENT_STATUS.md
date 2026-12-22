@@ -6226,3 +6226,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 测试继续集中在 `vm/vm_test.go`，无新测试文件、无生产代码变更。
 - [ ] 等待用户测试反馈；CI 忽略。
 - 完成度：实现完成，运行验证待反馈（约 85%）。
+
+
+## Increment 2654 — VERIFIED
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
+- 完成度：100%。
+
+## Increment 2655 — IMPLEMENTED / VALIDATION PENDING
+- [x] 新增 `TestExitCrossesNestedStoppedScopesToFor`，覆盖 for → stopped → stopped → exit。
+- [x] 验证 exit 终止 for、两个 stopped 不产生 false、当前 for 值及此前副作用保留、外层程序继续执行。
+- [x] 检查执行栈、backing slots 与 context 执行栈引用清理。
+- [x] 测试继续集中在 `vm/vm_test.go`，无新测试文件、无生产代码变更。
+- [ ] 等待用户测试反馈；CI 忽略。
+- 完成度：实现完成，运行验证待反馈（约 85%）。
