@@ -9895,3 +9895,15 @@
 - Test commits: `9d094873b4380e2c30fe2a7f13a4f353a9ccf746`; Go syntax compatibility adjustment: `6a9260a480c5b25ed1a4755e135530789562ac8d`.
 - Increment 2645 focused/full Go tests pending user feedback; CI ignored.
 - Plan: `docs/plans/2026-12-23-vm-for-exit-through-nested-stopped-repeat-forall-increment-2645.md`.
+
+
+## 2026-12-23 — Increment 2645 verified; Increment 2646 added
+- User reports the full `go test ./... -count=1 -v -timeout 300s` suite passed after Increment 2645; marked it complete without rerunning. CI results ignored.
+- Added `TestExitCrossesStoppedToForPreservesOuterRepeatAndForall` to existing `vm/vm_test.go`.
+- Covers forall → repeat → for → stopped → exit. Since the for marker is outside stopped, exit unwinds stopped and does not emit false; the remainder of the for body is discarded.
+- The enclosing repeat continuation and both repeat iterations survive; forall continues to its second element.
+- Asserted operand order, execution-stack cleanup, cleared backing slots, and restored context execution-stack reference.
+- No production code change and no new test file.
+- Test commit: `5e6cf015d23c1a52ad53953d5809204e4e13c7cd`.
+- Increment 2646 focused/full Go tests pending user feedback; CI ignored.
+- Plan: `docs/plans/2026-12-23-vm-exit-through-stopped-to-for-increment-2646.md`.
