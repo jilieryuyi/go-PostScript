@@ -12,7 +12,7 @@ Verify the documented File mutex contract: Close must not release or close host 
 - Make no production change unless a regression demonstrates a real violation.
 
 ## Acceptance
-- [ ] Add grouped concurrency regressions to the existing object test file.
+- [x] Add grouped blocked-Read/blocked-Write versus Close regressions to object/object_test.go, reusing blockingFileReader and blockingFileWriter.
 - [ ] Run focused tests repeatedly (including `-count=50`) to check synchronization stability.
 - [ ] Run `go test ./object -count=1`.
 - [ ] Run `go test ./... -count=1 -v -timeout 10s`.
@@ -23,4 +23,6 @@ Verify the documented File mutex contract: Close must not release or close host 
 - [x] Audited `object/file.go`: Read, Write, and Close all hold the same mutex across endpoint I/O; the intended serialization is explicit in the API comments.
 - [x] Confirmed current plan through Increment 2335 and that concurrent Close/CloseError coverage already exists.
 - [ ] Read/Write-versus-Close blocking regression coverage not yet verified; implementation pending.
-- Status: planned; no source/test change in this planning commit.
+- [x] Assert Close and the underlying closer remain pending while each endpoint operation is blocked; release the I/O and verify it completes before Close.
+- [ ] Run focused tests repeatedly (including `-count=50`), object package tests, and the full Go suite locally.
+- Status: regression implementation complete; runtime verification pending.
