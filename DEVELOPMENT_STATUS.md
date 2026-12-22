@@ -6127,3 +6127,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`df23360d22a7ec6cb8872bbc2e84d230178b27a5`。
 - 计划提交：`b53a5ae490429fc5b6bd1a1c5dd27cf0b7f51e47`。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-alternating-discard-progress-increment-2603.md`。
+
+
+## Increment 2604 — shared Flush Discard recovery failures
+
+- 修复 `File.Read` 交付 wrapper pushback 时无条件设置 `canUnread=true` 的状态错误。现在保留 pushback 入队时的 unread-history validity；如果 Discard 已推进或 host count 非法，交付 pushback 不会重新授权对陈旧 host-read history 调用 `UnreadByte`。后续成功 host Read 仍可建立新的 unread history。
+- 修正 `TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAndRetries`：恢复阶段先显式读取发布字节并消费其 pushback，因此 retry 时 Buffered 为 0，不会再调用 Discard；断言改为 Discard 总调用一次。
+- 修正 `TestReadWriteFileSharedFlushPartialDiscardErrorThenZeroProgressPreservesPushback`：fixture 原先同时预置 staged `bc` 并通过 File.Write 再写入 `bc`，导致发布 `bcbc`；移除预置 staged 数据，确保只发布一次 `bc`，partial Discard 后正确剩余 `c`。
+- 修改文件：`object/file.go`、`object/object_test.go`；测试仍在同一模块文件中，无新增测试文件/fixture。
+- Commits: `3230a43a766dbcd59b850ebca79b7ff17263d4ff`、`52240585df62a6157cf3b99bec550756e6bae096`。
+- [ ] 本地定向及全量 Go 测试待执行；当前连接方式不能运行 Go shell。CI 结果忽略。
+- 完成度：代码与断言修复已提交；测试执行验证待完成（约 90%）。
