@@ -6614,3 +6614,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户全量测试反馈；本地未运行测试，CI 忽略。
 - 完成度：约 85%。
 - Test commits: `e51a8551081646664d95284b8778ad06a7514fc7`, `609d9ad8e0432f84b44071c287939da8f344f955`。
+
+
+## Increment 2679 — VERIFIED
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；八层 stopped → for → exit 用例通过；未重复执行。
+- 完成度：100%。
+
+## Increment 2680 — IMPLEMENTED / VALIDATION PENDING
+- [x] 新增 `TestExitCrossesNineNestedStoppedScopesToLoop`，覆盖 loop → 九层 stopped → exit。
+- [x] 验证九层 stopped 全部被 exit 穿越，最外层 loop 终止，退出后哨兵丢弃。
+- [x] 验证外层程序继续执行及执行栈/backing slots/context 引用清理。
+- [x] 复用 `vm/vm_test.go`，无新增测试文件、无生产代码修改。
+- [ ] 等待用户全量测试反馈；本地未运行测试，CI 忽略。
+- 完成度：约 85%。
+- Test commit: `50be26117807f4aaf94f079cd6a52aad915f2b18`。
