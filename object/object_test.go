@@ -24811,6 +24811,56 @@ func TestReadWriteFileSharedWriteZeroProgressRetryPreservesPushbackAndDeferredRe
 	}
 }
 
+func TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadError(t *testing.T) {
+	readErr := errors.New("deferred read error across partial shared write")
+	writeErr := errors.New("shared writer committed prefix before error")
+	stream := &sharedWriteCountStream{
+		writeCount: 1,
+		writeErr:   writeErr,
+		readErr:    readErr,
+		data:       []byte("a"),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("deferred read error = %v; want original read error", file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	if n, err := file.Write([]byte("XY")); n != 1 || !errors.Is(err, writeErr) {
+		t.Fatalf("partial Write = %d, %v; want 1 and writer error", n, err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || !file.coalescePending {
+		t.Fatalf("state after partial Write: pushback=%v byte=%q pendingErr=%v coalesce=%v; want a, deferred error, coalescing",
+			file.hasPending, file.pendingByte, file.pendingErr, file.coalescePending)
+	}
+	if got := string(stream.data); got != "aX" {
+		t.Fatalf("shared endpoint after partial Write = %q; want aX", got)
+	}
+
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushback = %d, %q, %v; want a before deferred error", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred error = %d, %v; want original read error", n, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'X' {
+		t.Fatalf("Read committed prefix = %d, %q, %v; want X", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after committed prefix = %d, %v; want EOF", n, err)
+	}
+}
+
 func TestFileWriteDiscardingUnreadZeroProgressRetryPreservesDeferredReadError(t *testing.T) {
 	readErr := errors.New("deferred read error across zero-progress discarding write")
 	writeErr := errors.New("zero-progress discarding write failure")
