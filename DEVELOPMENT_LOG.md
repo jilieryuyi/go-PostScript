@@ -9609,3 +9609,14 @@
 - 只修改既有 `object/object_test.go`；复用 availability wrapper，无新增测试文件/fixture，无生产代码修改。
 - 测试提交：`acc71be3c61baa391e87bdddafa6be5c547891ed`。
 - 本环境未执行 Go 测试；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2577：连续 partial writer Flush error 与 deferred read error
+
+- 增加连续两次 partial writer Flush 均失败的回归：初始 Read 返回 `a` 加 deferred non-EOF error，UnreadByte 排队 `a`，writer staged `bcd`，每次 Flush 最多发布一个字节。
+- 前两次 writer Flush 分别发布 `b` 和 `c` 后返回 writer error；验证 staged 后缀依次为 `cd`、`d`，pushback 和原始 deferred error 始终保留。
+- 第三次发布 `d` 后，input drain 仍先返回 deferred reader error；之后按 pushback `a`、原始 error、已发布 `bcd` 的顺序交付。
+- 验证 host read history 为 `abcd`，发布数据只消费一次，最终 Flush 建立 `flushfile` EOF。
+- 仅修改既有 `object/object_test.go`，复用 availability wrapper/stream fixture；无新增文件/fixture、无生产代码修改。
+- 测试提交：`d1d79d9afedea39841585aaea12a3cfd50aebb2d`。
+- 本环境未执行 Go 测试；CI 结果按要求忽略。
