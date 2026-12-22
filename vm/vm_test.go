@@ -34010,7 +34010,7 @@ func TestWriteStringOperatorRetryAfterShortWriteCanDuplicatePrefix(t *testing.T)
 		want     []byte
 	}{
 		{name: "writestring", operator: "writestring", input: []byte("data"), want: []byte("ddata")},
-		{name: "writehexstring", operator: "writehexstring", input: []byte("AB"), want: []byte("44AB")},
+		{name: "writehexstring", operator: "writehexstring", input: []byte("AB"), want: []byte("44142")},
 	}
 
 	for _, tc := range cases {
