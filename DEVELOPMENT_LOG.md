@@ -8588,3 +8588,11 @@
 - 成功排空至 EOF 后仍执行原有清理，清除 hasPending、coalescePending 和 canUnread；失败重试语义不变。
 - 复用既有 object/object_test.go 中的 TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError，无新增测试文件。
 - 本地 focused/full Go tests 尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2462：对失败的输入 Flush 事务性保留 unread eligibility
+- 用户再次反馈同一回归仍然失败，说明 Increment 2461 仅在局部 Reader 推进点避免撤销 canUnread，未覆盖 Flush 整个输出刷新/输入排空过程中的其他状态变更。
+- 在进入输入 Flush 阶段时快照 hasPending && canUnread，并使用局部完成标志 defer 保护：只要输入 Flush 未成功完成且原 wrapper pushback 仍排队，就恢复 canUnread=true。
+- 仅在输入已成功排空到 EOF、且原有 pending 清理完成后标记成功；失败路径不改变 pendingByte、hasPending、文件打开状态和 EOF 状态。
+- 复用既有 TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError，不新增测试文件。
+- 本地 focused/full Go tests 尚未执行；CI 结果忽略。
