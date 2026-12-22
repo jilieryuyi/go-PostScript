@@ -9245,3 +9245,18 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 复用 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码。
 - 本地 Go 测试未执行；等待用户定向或全量测试反馈。CI 忽略。
 - Test commit: b1bdf88f022f2d18e36618fd59e2ac945148869c。
+
+
+## Increment 2690–2691 — 用户反馈验证通过
+
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，十一层 stopped → forall、十一层 stopped → for 两条 exit 路径均通过。
+- 将 Increment 2690、2691 的运行验证状态更新为完成，均为 100%。不重复执行用户已确认通过的测试；CI 忽略。
+
+## Increment 2692 — exit 穿越十二层 stopped 作用域终止 loop
+
+- 在现有 `vm/vm_test.go` 增加 `TestExitCrossesTwelveNestedStoppedScopesToLoop`，从十一层 loop 用例增加一层 stopped 嵌套，覆盖 exit 穿越十二层 stopped 后命中最外层 loop。
+- 覆盖十二层 stopped 均不正常完成、退出前操作数副作用保留、各层退出后哨兵丢弃，以及 loop 后外层程序继续执行。
+- 检查操作数顺序、执行栈长度、执行栈 backing slots 清零和 context 执行栈引用恢复。
+- 复用 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码。
+- 本地 Go 测试未执行；等待用户定向或全量测试反馈。CI 忽略。
+- Test commit: d06a44e9cc19524b8079c741a5568185943ce5ae。
