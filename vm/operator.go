@@ -4520,6 +4520,12 @@ func readStreamByteWithEOFPolicy(file *object.File, operator string, closeAtEOF 
 	if n == 1 {
 		return one[0], nil
 	}
+	// Close and Read are individually synchronized by File, but the state
+	// check above and Read are separate calls. If a concurrent terminal Close
+	// wins that gap, normalize the resulting closed-file error to stable EOF.
+	if err != nil && file.IsClosed() {
+		return 0, io.EOF
+	}
 	if err == io.EOF {
 		// readstring and readhexstring operate on caller-owned files. The
 		// readline CR lookahead also preserves ownership because EOF is only
