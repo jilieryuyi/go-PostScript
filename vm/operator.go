@@ -4766,8 +4766,17 @@ func operatorReadHexString(c *ExecutionContext) error {
 	filled := false
 	// readhexstring reports EOF but never closes its caller-owned file.
 	for len(decoded) < target.Len() {
+		// A deferred EOF returned together with the final input byte is
+		// terminal for this consuming operation. A later, independently
+		// observed EOF leaves caller-owned files open.
+		deferredDataEOF := file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readhexstring", false)
 		if readErr == io.EOF {
+			if deferredDataEOF {
+				if closeErr := file.Close(); closeErr != nil {
+					return fmt.Errorf("vm: readhexstring: close at deferred EOF: %w", closeErr)
+				}
+			}
 			if hasHigh {
 				decoded = append(decoded, high<<4)
 			}
@@ -4960,10 +4969,17 @@ func operatorReadString(c *ExecutionContext) error {
 	// readstring reports EOF but never closes its caller-owned file.
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
+		// Preserve the distinction between an EOF deferred alongside data
+		// and EOF discovered by a later read. Only the former transfers
+		// terminal close responsibility to this consuming operation.
+		deferredDataEOF := file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readstring", false)
 		if readErr == io.EOF {
-			// EOF is reported through the boolean result. The helper closes
-			// only when this invocation consumed input and owns the EOF.
+			if deferredDataEOF {
+				if closeErr := file.Close(); closeErr != nil {
+					return fmt.Errorf("vm: readstring: close at deferred EOF: %w", closeErr)
+				}
+			}
 			break
 		}
 		if readErr != nil {
