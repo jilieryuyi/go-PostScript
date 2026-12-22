@@ -21826,8 +21826,8 @@ func TestProcedureObjectCopiesPreserveIdentityAccessState(t *testing.T) {
 	if copiedView.Access() != ReadOnly {
 		t.Fatalf("copied view access = %v, want inherited ReadOnly", copiedView.Access())
 	}
-	if _, err := copiedView.Get(0); err == nil {
-		t.Fatal("copied view with ReadOnly identity unexpectedly rejected read")
+	if value, err := copiedView.Get(0); err != nil || value.Value != int64(23) {
+		t.Fatalf("copied view Get(0) = %#v, %v; want integer 23", value, err)
 	}
 	if err := copiedView.SetAccess(ExecuteOnly); err != nil {
 		t.Fatalf("copiedView.SetAccess(ExecuteOnly): %v", err)
