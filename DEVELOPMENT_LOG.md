@@ -8720,3 +8720,11 @@
 - 测试集中在 object/object_test.go，复用 dataAndErrorReader/deferredErrorLenReader；无生产逻辑修改、无新增文件。
 - 测试提交：dd0c6bf80127678daebe344fdcecf8561132a1a8；计划和状态文档随后更新。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2477 follow-up：修复持续 Flush 错误 fixture
+- 根据失败行 object/object_test.go:15008 定位：首次 Flush 预期返回 flushErr；但 sharedFlushAppendStream.Flush 每次都原样返回 flushErr，最终重试因此再次失败。该断言不是生产代码状态机错误，而是测试 fixture 将瞬态故障建模成了永久故障。
+- 在首次 Flush 错误已验证且 staged 数据已发布后，显式设置 stream.flushErr=nil，模拟 host Flush 的一次性故障；后续 Read 消费 pushback、deferred reader error 和新发布数据后，最终 Flush 可以成功。
+- 保留最终 WasFlushedToEOF/DataEOFOrigin/IsClosed 断言，不降低覆盖范围。
+- 测试提交：7dcb8694c5af048f30bd11534d7c0cde89c4b698；计划和状态随后更新。
+- Go 测试尚未执行；CI 结果按要求忽略。
