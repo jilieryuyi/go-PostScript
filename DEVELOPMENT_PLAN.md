@@ -9123,6 +9123,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证 Array 收紧 ReadOnly 不改变 Procedure Identity 状态。
 - [x] 验证 ReadOnly Array 的失败 Put 不修改共享 backing storage。
 - [x] 测试追加至既有 object/object_test.go，无新增测试文件、无生产代码改动。
+- [x] 修复测试文件中多余右花括号导致的 Go 语法错误（提交 `563f55d075c4bdd9ba46a4c69418db0b31e3b5f7`）。
 - [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
 - 测试提交：eda7ce2a8662a6392d7eff0aa9a075436208ee63。
 
