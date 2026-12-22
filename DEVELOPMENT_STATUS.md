@@ -4244,3 +4244,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归和静态检查完成，运行验证待执行（约 80%）。
 - 测试提交：d51f54f66b97478ee64ce6d7a847a5a2a3bbe6a9。
 - 计划归档：docs/plans/2026-12-22-bytesavailable-shared-write-increment-2344.md。
+
+
+## Increment 2345 — 共享端点 BytesAvailable 的 Len/Buffered 选择
+- [x] 审查 BytesAvailable 的 Len 优先级和 Buffered 回退逻辑及现有测试。
+- [x] 在 object/object_test.go 增加 sharedDualAvailabilityBuffer 与 TestFileBytesAvailableSharedEndpointLenAndBufferedAfterWrite。
+- [x] 覆盖共享端点在观察 EOF 后成功写入、Len 与 Buffered 数值冲突时优先 Len、Len 为负时回退 Buffered，以及消费新写入字节后的可用数量。
+- [x] 无生产代码修改，无新增测试文件。
+- [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地 Go 环境执行；忽略 CI。
+- 完成度：回归和静态检查完成，运行验证待执行（约 80%）。
+- 测试提交：fa426b5fa55e838cde935491a764ab143363d5b8。
+- 计划归档：docs/plans/2026-12-22-bytesavailable-shared-len-buffered-increment-2345.md。
