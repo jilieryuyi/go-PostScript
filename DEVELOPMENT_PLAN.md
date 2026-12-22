@@ -7739,3 +7739,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Confirmed the other open / zero assertion in the function still covers readhexstring and the final explicit Close asserts one call.
 - [ ] Focused and full Go tests remain pending local execution; CI ignored.
 - Follow-up test commit: 12a037dd8759a55c81c48d6466baa894b7f80827.
+
+
+## Increment 2158 — Correct partial string destination mutation expectation
+- [x] Confirmed readstring/readhexstring at EOF leave caller-owned files open; latest main has open / zero Close assertions in TestRepeatedFlushFileAndReadOperatorsAtEOF. The reported closed / 1 failure is from a stale test checkout.
+- [x] Corrected TestFileStringReadersLeaveFileOpenAtEOFAndPropagateExplicitCloseError: partial EOF reads mutate the supplied destination buffer (input A into "zz" yields "Az"); they must not expect the destination to remain unchanged.
+- [x] Retain assertions for partial substring / false, file open / zero Close calls at EOF, and explicit Close error propagation.
+- [x] Keep regression coverage in vm/vm_test.go; no new test file and no production code change.
+- [ ] Run focused and full Go tests locally; CI ignored.
+- Status: test expectation corrected; runtime validation pending.
+- Plan: docs/plans/2026-12-22-correct-string-reader-partial-destination-eof-expectation-increment-2158.md.
