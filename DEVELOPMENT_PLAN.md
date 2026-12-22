@@ -13373,3 +13373,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 确认为测试断言错误，不涉及 VM 生产逻辑。
 - [ ] 等待用户重新运行全量 Go 测试确认；本地未重复执行，CI 忽略。
 - Fix commit: `b64a359247d43e460789aed17fc34a9e0750e0a3`。
+
+
+### Increment 2677/2678 — 后续反馈核对
+- [x] 针对用户再次报告 repeat 与 forall 两个八层 stopped 用例仍期望 `7`，重新核对 `main` 当前源码及对应修复提交。
+- [x] 确认 `TestExitCrossesEightNestedStoppedScopesToRepeat` 的预期值已在 `b64a359247d43e460789aed17fc34a9e0750e0a3` 改为 `8`。
+- [x] 确认 `TestExitCrossesEightNestedStoppedScopesToForall` 的预期值已在 `9c29d3723e0a62c510e391ae9f60773c63bab336` 改为 `8`。
+- [x] 当前 `main` 的两处 want 数组均为 `8`，用户报告的 `want 7` 与当前 main 源码不一致；本次无需再改生产代码或重复制造相同补丁。
+- [ ] 用户需将本地工作树同步到最新 `main` 后重新执行全量测试，以确认报告来自旧检出版本还是本地未同步改动。CI 忽略。
