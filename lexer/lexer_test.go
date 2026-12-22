@@ -15236,7 +15236,7 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 				_, err = l.Next()
 				var secondErr *LexError
 				if !errors.As(err, &secondErr) || secondErr.Position != (Position{Offset: secondStart, Line: 2, Column: 1}) ||
-					!strings.Contains(secondErr.Message, "undefined type code") {
+					!strings.Contains(secondErr.Message, "top-level object count exceeds sequence bounds") {
 					t.Fatalf("second malformed BOS error = %v; want LexError at %d", err, secondStart)
 				}
 				if l.off != secondStart+headerSize ||
