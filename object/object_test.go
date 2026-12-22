@@ -31722,12 +31722,12 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 	// Repeated ordinary writes may publish several prefixes while the
 	// pushback byte and deferred read error remain queued. Vary Read buffer
 	// sizes to ensure neither the committed prefix nor the error is reordered.
-	sequenceReadErr := errors.New("deferred read error across repeated ordinary writes")
+	repeatedOrdinarySequenceReadErr := errors.New("deferred read error across repeated ordinary writes")
 	firstOrdinaryWriteErr := errors.New("first ordinary write made no progress")
 	partialOrdinaryWriteErr := errors.New("second ordinary write committed a prefix")
 	ordinarySequenceStream := &sharedWriteCountStream{
 		data: []byte("a"),
-		readErr: sequenceReadErr,
+		readErr: repeatedOrdinarySequenceReadErr,
 		writeCounts: []int{0, 1, 1},
 		writeErrors: []error{firstOrdinaryWriteErr, partialOrdinaryWriteErr, nil},
 	}
@@ -31745,7 +31745,7 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("first ordinary zero-progress write = %d, %v; want 0 and writer error", n, err)
 	}
 	if !ordinarySequenceFile.hasPending || ordinarySequenceFile.pendingByte != 'a' ||
-		ordinarySequenceFile.coalescePending || !errors.Is(ordinarySequenceFile.pendingErr, sequenceReadErr) {
+		ordinarySequenceFile.coalescePending || !errors.Is(ordinarySequenceFile.pendingErr, repeatedOrdinarySequenceReadErr) {
 		t.Fatalf("state after first ordinary write: pending=%v byte=%q coalesce=%v pendingErr=%v; want pushback and deferred error retained without coalescing",
 			ordinarySequenceFile.hasPending, ordinarySequenceFile.pendingByte, ordinarySequenceFile.coalescePending, ordinarySequenceFile.pendingErr)
 	}
@@ -31756,7 +31756,7 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("third ordinary write = %d, %v; want 1, nil", n, err)
 	}
 	if !ordinarySequenceFile.hasPending || ordinarySequenceFile.pendingByte != 'a' ||
-		!ordinarySequenceFile.coalescePending || !errors.Is(ordinarySequenceFile.pendingErr, sequenceReadErr) {
+		!ordinarySequenceFile.coalescePending || !errors.Is(ordinarySequenceFile.pendingErr, repeatedOrdinarySequenceReadErr) {
 		t.Fatalf("state after repeated ordinary writes: pending=%v byte=%q coalesce=%v pendingErr=%v; want pushback, coalescing permission, and original deferred error",
 			ordinarySequenceFile.hasPending, ordinarySequenceFile.pendingByte, ordinarySequenceFile.coalescePending, ordinarySequenceFile.pendingErr)
 	}
@@ -31770,7 +31770,7 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 	if ordinarySequenceFile.hasPending || ordinarySequenceFile.coalescePending {
 		t.Fatalf("state after ordinary sequence pushback: pending=%v coalesce=%v; want both cleared", ordinarySequenceFile.hasPending, ordinarySequenceFile.coalescePending)
 	}
-	if n, err := ordinarySequenceFile.Read(one[:]); n != 0 || !errors.Is(err, sequenceReadErr) {
+	if n, err := ordinarySequenceFile.Read(one[:]); n != 0 || !errors.Is(err, repeatedOrdinarySequenceReadErr) {
 		t.Fatalf("ordinary sequence deferred error = %d, %v; want original read error", n, err)
 	}
 	if available, err := ordinarySequenceFile.BytesAvailable(); err != nil || available != 2 {
