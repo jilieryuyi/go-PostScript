@@ -21922,11 +21922,12 @@ func TestFileFlushPartialBufferedDiscardWithoutErrorInvalidatesUnread(t *testing
 }
 
 
-func TestFileFlushPartialReadErrorPreservesPushbackButInvalidatesUnread(t *testing.T) {
+func TestFileFlushPartialReadErrorPreservesPushbackAndUnreadEligibility(t *testing.T) {
 	readErr := errors.New("partial Flush drain failed")
 	reader := &sequenceFileReader{results: []fileReadResult{
 		{data: []byte("a")},
 		{data: []byte("b"), err: readErr},
+		{data: []byte("remaining")},
 		{err: io.EOF},
 	}}
 	file, err := NewFile(reader, nil, nil, FileReadOnly)
@@ -21943,22 +21944,28 @@ func TestFileFlushPartialReadErrorPreservesPushbackButInvalidatesUnread(t *testi
 	if err := file.Flush(); !errors.Is(err, readErr) {
 		t.Fatalf("Flush = %v; want %v", err, readErr)
 	}
-	if !file.hasPending || file.pendingByte != 'a' {
-		t.Fatalf("pushback after partial Flush: pending=%v byte=%q; want preserved a", file.hasPending, file.pendingByte)
-	}
-	if file.canUnread {
-		t.Fatal("partial Flush read left stale UnreadByte history eligible")
+	if !file.hasPending || file.pendingByte != 'a' || !file.canUnread || file.eof || file.IsClosed() {
+		t.Fatalf("state after partial Flush error: pending=%v byte=%q canUnread=%v eof=%v closed=%v; want pushed-back a to retain unread eligibility, open, not EOF",
+			file.hasPending, file.pendingByte, file.canUnread, file.eof, file.IsClosed())
 	}
 	if err := file.UnreadByte(); err == nil {
-		t.Fatal("UnreadByte succeeded after partial Flush read; want stale history invalidated")
+		t.Fatal("UnreadByte succeeded while the pushed-back byte was already pending")
 	}
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
 	}
-	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
-		t.Fatalf("Read after preserved pushback = %d, %v; want EOF after Flush consumed b", n, err)
+	if !file.canUnread {
+		t.Fatal("replaying preserved pushback did not retain UnreadByte eligibility")
+	}
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush: %v", err)
+	}
+	if file.hasPending || file.canUnread || !file.eof || file.IsClosed() {
+		t.Fatalf("state after successful retry: pending=%v canUnread=%v eof=%v closed=%v; want cleared input, EOF, open",
+			file.hasPending, file.canUnread, file.eof, file.IsClosed())
 	}
 }
+
 
 func TestReadWriteFileRetriesInputDrainAfterOutputFlush(t *testing.T) {
 	readErr := errors.New("temporary input drain failure")
