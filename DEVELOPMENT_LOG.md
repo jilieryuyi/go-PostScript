@@ -8795,3 +8795,12 @@
 - 复用 blockingSharedReadWriteFile 与 countingFileCloser；只修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
 - 测试提交：fa38c6d7c759163ddccd1f88d70f991f88d3e5d2。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2485：BytesAvailable 与共享 WriteDiscardingUnread 并发串行化
+- 审查 BytesAvailable 与共享普通 Write、Close、Flush、UnreadByte、Read 的既有并发覆盖，发现普通共享 Write 已有锁等待测试，但独立 WriteDiscardingUnread 入口缺少与 BytesAvailable 的直接交错验证。
+- 新增 TestFileBytesAvailableSerializesWithInFlightSharedWriteDiscardingUnread：阻塞共享 ReadWrite endpoint 的 WriteDiscardingUnread，并发调用 BytesAvailable，确认查询不会在写入持有 File 锁期间返回。
+- 释放写入后验证 BytesAvailable 返回未知长度 -1,nil，File 保持打开。
+- 复用 blockingSharedReadWriteFile；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
+- 测试提交：95f435cd615533102bf0b26081141a32ef88c64e。
+- Go 测试尚未执行；CI 结果按要求忽略。
