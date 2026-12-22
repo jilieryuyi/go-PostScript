@@ -3550,3 +3550,23 @@ ASCII 后续 token 的输入字节是 `x `（未带 `/`）。词法器正确地�
 - 当前代码还已将后续裸名称断言为可执行 `NameKind`，末尾增加空格 delimiter。
 - GitHub 默认分支代码搜索未找到旧诊断文本。当前反馈与远端 main 的实际测试源码不匹配，不能据此继续改生产代码。
 - 下一步必须用本地 `git rev-parse HEAD` 与 `git show HEAD:vm/vm_test.go` 核对实际运行版本；要求提供最新完整错误及本地提交号。Go 测试仍未在本执行环境运行；忽略 CI。
+
+ 
+## Increment 2189 — IMPLEMENTED / VALIDATION PENDING
+
+### Root cause
+`TestTokenFileOperatorBOSFollowedByASCIIObject` 复用了不正确的 little-endian extended header 字节布局（把 16 放在错误的字节位），导致声明长度被解读为小于 header 的非法值。BOS 顶层对象已规范化为 runtime `*object.Array`，但测试只检查 `Children`。此外，输入裸名称 `x` 却期望 LiteralNameKind。
+
+### Changes
+- 修正 little-endian extended header，使用与同模块其他有效测试一致的字段布局。
+- integer record 按端序编码。
+- wrapper 检查兼容 runtime Array 与 inline Children，验证 root=42。
+- 裸名称改为 executable NameKind，尾部增加空格 delimiter。
+- 仅修改既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+
+### Acceptance
+- [x] 对应修复用户报告的 wrapper payload、little-endian extended header 和名称语义问题。
+- [x] 已提交 main。
+- [ ] 专项和完整 Go 测试执行并通过（尚未执行；CI 忽略）。
+
+提交：`343de1d8515a3c4ea992b7df80868d651140b5c2`。
