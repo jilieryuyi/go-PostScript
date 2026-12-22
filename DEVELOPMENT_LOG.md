@@ -7087,3 +7087,12 @@
 - 测试提交：3335de8362c95bffd12ef21db4f4b23f41091559。测试仍集中 vm/vm_test.go。
 - 专项及全量测试尚未执行；忽略 CI。
 - 计划：docs/plans/2026-12-22-readline-lookahead-deferred-eof-close-increment-2164.md。
+
+
+## 2026-12-22 — Increment 2165：修正 bytesavailable 延迟 EOF 测试夹具
+- 检查发现 token → bytesavailable 用例使用 vmChunkedReader；该 wrapper 不实现 Len()/Buffered()，所以 BytesAvailable 返回 -1 是正确的未知可用性结果，与测试要求的 0 不符。
+- 仅将该用例改用已有 vmChunkedTerminalReader（实现 Len，最终数据伴随 io.EOF），使其准确验证剩余字节已知为 0、但 EOF 尚未由下一次 Read 观察。
+- 不改变生产语义：未知可用性仍返回 -1。测试集中 vm/vm_test.go，无新增测试文件。
+- 报告中的旧 lookahead 测试名在当前 main 已不存在；当前为 TestReaderLookaheadDefersEOFCloseErrorUntilNextRead。token → read 重试断言和 closed-file guard 均在当前源码中存在，报告的 nil 重试结果与当前提交源码不一致，需要确保测试运行于最新 main。
+- 测试提交：c71a933655da04c730fc5734780684a474237c50。Go 测试尚未执行；忽略 CI。
+- 计划：docs/plans/2026-12-22-bytesavailable-known-zero-before-deferred-eof-increment-2165.md。
