@@ -14713,11 +14713,6 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
 			t.Fatalf("Read partially published byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
 		}
-		readBytesBeforeRetry := len(stream.readBytes)
-		if got := string(stream.readBytes); got != "ab" {
-			t.Fatalf("underlying bytes consumed before retry Flush = %q; want initial a plus published b", got)
-		}
-
 		stream.flushErr = nil
 		if err := file.Flush(); err != nil {
 			t.Fatalf("retry Flush: %v", err)
@@ -15812,6 +15807,10 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		}
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
 			t.Fatalf("Read partially published byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+		}
+		readBytesBeforeRetry := len(stream.readBytes)
+		if got := string(stream.readBytes); got != "ab" {
+			t.Fatalf("underlying bytes consumed before retry Flush = %q; want initial a plus published b", got)
 		}
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("Read after partial published prefix = %d, %v; want ordinary EOF", n, err)
