@@ -31049,11 +31049,15 @@ func TestReadWriteFileSharedWriteZeroProgressRetryPreservesPushbackAndDeferredRe
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("Read pushback = %d, %q, %v; want a", n, one[0], err)
 	}
-	if !file.lastReadUnreadRevoked {
-		t.Fatal("lastReadUnreadRevoked after zero-progress-write pushback delivery = false; want true")
+	if file.lastReadUnreadRevoked || !file.canUnread {
+		t.Fatalf("state after zero-progress-write pushback delivery: revoked=%v canUnread=%v; want fresh read eligible",
+			file.lastReadUnreadRevoked, file.canUnread)
 	}
-	if err := file.UnreadByte(); err == nil {
-		t.Fatal("UnreadByte after zero-progress shared Write = nil; want pre-write read history rejected")
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte after consuming queued pushback = %v; want fresh read position eligible", err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read requeued pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
 	}
 	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
 		t.Fatalf("Read deferred error = %d, %v; want original read error", n, err)
