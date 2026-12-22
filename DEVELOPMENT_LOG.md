@@ -8958,5 +8958,5 @@
 - 覆盖 writer 部分提交并返回自定义错误、部分提交但无错误（File 返回 ErrShortWrite）两种路径。
 - 验证正进度写入清除 pushback 与 deferred EOF 状态、撤销 unread eligibility；BytesAvailable 仅报告已提交前缀，读取后重新观察 EOF。
 - 仅修改 object/object_test.go，复用 sharedWriteCountStream；无生产代码、新测试函数、fixture 或测试文件。
-- 测试提交：62521851a2e3c01f97e0a2fbf4e7a3881898fe2c。
+- 测试提交：26eeaa1bf06ef12d67a7f0735dd79cc7928ceda5。
 - Go 测试未执行；当前接口不能运行 Go 命令，CI 结果忽略。
