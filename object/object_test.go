@@ -14730,6 +14730,43 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("Read after retry Flush = %d, %v; want EOF", n, err)
 		}
 	})
+	t.Run("writer Flush partial publication invalidates unread without pushback", func(t *testing.T) {
+		flushErr := errors.New("shared writer Flush published without pushback")
+		stream := &sharedFlushAppendStream{
+			readable: []byte("a"),
+			staged: []byte("bc"),
+			flushLimit: 1,
+			flushErr: flushErr,
+		}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if !file.canUnread || file.hasPending {
+			t.Fatalf("initial read state: canUnread=%v hasPending=%v; want eligible without pushback", file.canUnread, file.hasPending)
+		}
+		if err := file.Flush(); !errors.Is(err, flushErr) {
+			t.Fatalf("Flush = %v; want %v", err, flushErr)
+		}
+		if file.canUnread || file.hasPending || file.eof || file.pendingErr != nil {
+			t.Fatalf("state after partial publication error: canUnread=%v pending=%v eof=%v pendingErr=%v; want stale unread revoked and fresh input epoch",
+				file.canUnread, file.hasPending, file.eof, file.pendingErr)
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte succeeded after shared writer Flush published input")
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+			t.Fatalf("Read published byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+		}
+		stream.flushErr = nil
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry Flush: %v", err)
+		}
+	})
 	t.Run("Flush publish preserves deferred read error and pushback until delivery", func(t *testing.T) {
 		readErr := errors.New("shared read failed after returning data")
 		stream := &sharedFlushAppendStream{
