@@ -10333,3 +10333,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将该断言改为直接调用测试端点的 writer-side `Flush`，仅模拟输出发布，不触发 File.Flush 的输入丢弃语义。
 - [x] 保留 File.Write 后 EOF / pending error 清理断言，并验证 Q 可被下一次 File.Read 读取，旧错误不重放。
 - [ ] Go 测试待执行；忽略 CI 结果。
+
+
+## Increment 2415 — 共享端点无 writer error 的短写与 pushback / 延迟读取错误顺序
+
+- [x] 在既有 `object/object_test.go` 增加共享 ReadWrite 端点短写回归测试。
+- [x] 覆盖底层 Writer 返回正数短写且无错误时，File.Write 正确返回 `io.ErrShortWrite`。
+- [x] 验证短写提交前缀不丢失 wrapper pushback，也不覆盖原始 deferred read error。
+- [x] 验证读取顺序为 pushback `a`、原始 deferred read error、已提交前缀 `X`、EOF。
+- [x] 使用 fixture 的 writer-side Flush 发布前缀，避免混淆 File.Flush 的输入 drain 语义。
+- [x] 仅修改既有 object/object_test.go；无生产代码修改、无新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：回归测试与静态审查完成，运行验证待执行（约 85%）。
