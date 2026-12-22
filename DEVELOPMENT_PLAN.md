@@ -8866,3 +8866,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：修复已提交 main；未执行 Go 测试。
 - execution 提交：7afd76a7d1ab14d7db938afe0b6c12d78797eff5。
 - 注意：本次用户日志中的 observer 权限断言仍是旧版（期望 `tc.destinationAccess`）；Increment 2287 已在 main 将其修正为独立 `ReadWrite` 快照，验证前需同步最新 main。
+
+
+### Increment 2289 — 回归审查与验证基线确认
+
+- [x] 复查 `object.Array.Slice`：数组视图共享元素存储、独立访问权限快照；`SetAccess` 仅允许收紧当前视图权限。
+- [x] 全量静态检索 `vm/vm_test.go` 中数组 observer / destination 权限断言；当前 main 的相关 observer 断言已统一为创建时 `ReadWrite` 快照，未发现仍要求 observer 跟随 destination 收紧权限的旧断言。
+- [x] 复查 `TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries`：回调先向原 operand stack 压入 553，再替换三个 context stack 指针并 panic；Increment 2288 的 panic 边界快照合并路径覆盖该场景。
+- [x] 未发现需要额外生产代码修改的静态证据；避免在缺少新失败日志时引入猜测性改动。
+- [ ] 用户同步最新 main 后重跑数组视图与 panic 专项测试。
+- [ ] VM 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：完成源码与测试断言静态审查；未执行 Go 测试。
+- 审查基线：main HEAD `e11589c330acc9732cd01c7f7cca217f38e7c3d1`。
