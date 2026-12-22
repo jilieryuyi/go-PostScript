@@ -5132,3 +5132,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 覆盖：writer.Flush 成功发布数据后，input Flush 因 deferred reader error 中止；不提前建立 flushfile EOF；错误交付后可读发布数据；后续普通 Read EOF 不错误继承 flush EOF 所有权。
 - 生产逻辑无需变更；测试集中于 object/object_test.go。
 - Go 测试尚未执行；完成度约 85%。
+
+## Increment 2476 — 共享端点延迟数据 EOF 重开后的 pushback 顺序
+
+- 状态：TEST ADDED / LOCAL TEST PENDING
+- 回归测试：TestReadWriteFileSharedEndpointStateTransitions/writer Flush failure reopens deferred EOF behind queued pushback。
+- 覆盖：数据+EOF 后 pushback；writer.Flush 发布新数据并返回错误；旧 EOF 元数据清除；pushback 先于新发布数据交付；新 epoch EOF 延迟交付且不错误取得 flushfile 所有权。
+- 生产逻辑未修改；测试集中于 object/object_test.go。
+- Go 测试尚未执行；完成度约 85%。
