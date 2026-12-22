@@ -4140,11 +4140,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 
 # Increment 2336 — File.Close 与进行中的 I/O 串行化
 
-- 范围：验证 Read/Write 正在执行时 Close 是否等待端点 I/O 完成，避免提前释放 reader/writer/closer。
-- 已完成：静态确认 Read、Write、Close 共用 File.mu，且锁覆盖底层端点调用；确认并发 Close/CloseError 已有测试，避免重复覆盖。
-- 待办：在 object/object_test.go 复用现有阻塞式 fixture，补充 blocked Read/Write 与 Close 的同步回归；必要时再修改生产代码。
-- 验收：定向并发测试重复运行、object 包测试、全仓 go test；忽略 CI。
-- 完成度：计划与静态审查 100%；测试实现及本地验证 0%（整体约 25%）。
+- [x] 审查 Read、Write、Close 共用 File.mu，锁覆盖底层端点调用。
+- [x] 在 object/object_test.go 集中覆盖阻塞 Read/Write 与 Close 的交错场景，复用既有 fixture。
+- [ ] 定向重复测试、object 包测试和全仓测试待本地 Go 环境执行；忽略 CI。
+- 完成度：回归实现完成，运行验证待执行（约 80%）。
 - 计划归档：docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md。
 
 ## Increment 2336 implementation update
@@ -4157,7 +4156,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 
 ## Increment 2337 — File.Close 等待进行中的 Flush
 - [x] 审查 File.Flush 与 File.Close，确认二者均通过 File.mu 串行化底层 writer 操作。
-- [x] 在 object/object_test.go 新增 TestFileCloseWaitsForInFlightFlush，复用 blockingFileFlusher、countingFileCloser，无新增测试文件和辅助类型。
+- [x] 增强 object/object_test.go 既有 TestFileFlushSerializesWithClose，复用 blockingFileFlusher、countingFileCloser；删除重复独立测试函数。
 - [x] 覆盖显式 Flush 阻塞时 Close/底层 closer 不得提前完成；释放后显式 Flush 先完成，Close 再执行最终 Flush，底层 Close 恰好一次。
 - [ ] 定向测试重复运行、object 包测试及全仓测试待有本地 Go shell 时执行；当前 GitHub 仓库连接器不提供本地命令执行。忽略 CI，不声称测试通过。
 - 完成度：代码与断言实现完成，运行验证待执行（约 80%）。
@@ -4185,3 +4184,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 
 ## Increment 2338 提交记录更正
 - 显式转换不可比较切片端点后，最终测试文件提交为 027281d5a3454e286658173a6e7d9e6dcb21c6e8（替代前述中间测试提交）。
+
+
+## Increment 2339 — File nil-receiver API contract
+- [x] 审查 File 全部导出方法的 nil receiver 分支：查询返回安全默认值，标记方法无操作，I/O/生命周期方法返回错误或哨兵值。
+- [x] 在 object/object_test.go 新增 TestFileNilReceiverPublicAPISafety，集中覆盖查询、标记及 I/O/生命周期方法。
+- [ ] 本地定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；当前仓库连接器无本地 Go shell。忽略 CI。
+- 完成度：审查和回归实现完成，运行验证待执行（约 80%）。
+- 测试提交：dc7e94a97748d01b09100088420539f57d66f4bc。
+- 计划归档：docs/plans/2026-12-22-file-nil-receiver-api-increment-2339.md。
