@@ -37,3 +37,7 @@ Production change committed to `main`; static state-transition review complete. 
 - [x] When a successful Flush drain advances host input while pushback is queued, revoke queued unread history.
 - [x] Add a regression test for deferred-error-blocked Flush and verify the queued byte remains readable but cannot resurrect stale UnreadByte eligibility.
 - [ ] Run focused and full Go test suites locally; execution is not available in this environment.
+
+- [x] Revoke the queued unread snapshot when an ordinary shared Write succeeds, including zero-progress writes; preserve the queued byte for delivery.
+- [x] Revoke the queued unread snapshot immediately when `WriteDiscardingUnread` begins, including invalid/failed writer outcomes.
+- [x] Extend the existing zero-progress/retry shared-write test to assert that pushback delivery cannot revive pre-write UnreadByte eligibility.
