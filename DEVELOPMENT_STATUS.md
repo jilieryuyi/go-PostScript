@@ -3351,3 +3351,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused and full Go tests not run; CI ignored.
 - Test commit: c71a933655da04c730fc5734780684a474237c50.
 - Plan: docs/plans/2026-12-22-bytesavailable-known-zero-before-deferred-eof-increment-2165.md.
+
+
+## Increment 2166 — IMPLEMENTED / VALIDATION PENDING
+- [x] object.File retains the terminal Close error through CloseError().
+- [x] VM byte reads distinguish a normally closed readable file (EOF) from a terminal Close failure (closed-file error).
+- [x] Updated readline retry-after-failed-Close regression; unchanged operands are asserted.
+- [x] Existing normal closed-file behavior remains intact.
+- [ ] Focused and full Go tests not run; CI ignored.
+- Implementation commit: a34054a9e76624c8c0d19e9a9f59650d1e7cd20b.
+- VM commit: e3bd1f706e5c89970fedd1adcf9d7b17f1de8d36.
+- Test commit: 8a25d8618585b8569ce90075228793f50dd44de7.
+- Plan: docs/plans/2026-12-22-distinguish-normal-and-failed-file-close-increment-2166.md.
