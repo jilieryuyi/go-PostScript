@@ -9515,3 +9515,12 @@
 - 将断言改为累计值 `abc`，并在失败消息中解释三段读取来源；不修改生产代码。
 - 测试提交：`b656cc7dc7d5cc971d66a10bcfd65fed2ca038df`；计划提交：`02a4a06cf3dab49bf254b96803d8833b0625fd39`；状态提交：`419788cc406277c750943771ede7274140a6d657`。
 - Go 测试未在此环境执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2568：精确断言 retry Flush 的新增读取后缀
+
+- 对 Increment 2567 的修复继续加强：在 retry Flush 前保存 `len(stream.readBytes)`，并确认累计读取为 `ab`。
+- retry Flush 后同时要求累计记录为 `abc`、从保存位置开始的新增记录严格为 `c`，且 readable/staged 为空。
+- 这样既保留累计历史语义，也明确验证 retry 只消费剩余后缀一次。
+- 测试提交：`3553027b6dff4c9682ed8b92bfe774e2979541e6`。
+- 未执行 Go 测试；CI 结果按要求忽略。
