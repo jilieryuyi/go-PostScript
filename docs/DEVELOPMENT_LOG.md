@@ -8758,3 +8758,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added `WriteDiscardingUnread` backed by the same locked write implementation. Direct `File.Write` continues preserving shared pushback (existing contract); stream `writestring` and `writehexstring` discard it after at least one byte is committed.
 - In `vm/vm_test.go`, binary search parts are compared with `bytes.Equal`, since nil and empty zero-length slices have identical byte content. Added a direct object-level regression in the existing object test file.
 - The complete 52-failure output was not supplied, so only the three displayed failures have been specifically addressed. Focused/full test execution remains pending; CI ignored.
+
+
+## Increment 2259 — 2026-12-22: shared pushback coalescing
+- The latest object failures all showed a one-byte read containing only the restored pushback byte where the existing contract expects that byte plus newly published bytes (`dnew`, `cnew`, `ab`).
+- Root cause: `File.Read` returned immediately for every shared endpoint with `hasPending`, even after a successful shared write/Flush had cleared EOF and made appended bytes readable.
+- Updated the pushback branch: it still returns one byte when a deferred result is pending, EOF is active, or the caller buffer is one byte; otherwise it reads the remainder from the shared endpoint and returns the combined count. This retains deferred-EOF behavior while restoring coalescing after a reopened input epoch.
+- The supplied output also reports VM archive compilation failing from disk exhaustion. That remains an independent environment blocker. No local tests run; CI ignored.
