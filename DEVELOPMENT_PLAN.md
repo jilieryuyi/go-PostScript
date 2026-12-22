@@ -8320,3 +8320,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 `gofmt`、File 相关专项测试、VM 编译/专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前环境不能运行本地 Go 命令，结果待验证。忽略 CI。
 - 状态：源码和既有 VM 测试调整已提交到 main；三项 pushback 失败的修复逻辑尚待本地复测确认。
 - 提交：`02f04d6e1e58fce7065e6c38fbdd80a760854c93`、`5d1bc303f0f411689c6bfeb669b83237aabfc749`。
+
+
+## Increment 2214 — Nested Array slice 权限快照与共享 File 写入后 pushback
+- [x] 修正 VM nested Array view 失败测试的语义冲突：`Array.Slice` 的权限是创建时快照，nested view 的 SetAccess 不应传播给独立的 backing observer；断言现在分别验证 observer 保持 ReadWrite、nested view 获得指定限制权限。
+- [x] 修正共享 File pushback 后写入的读取边界：新增 `sharedWriteAfterPushback` 状态，在 UnreadByte 排队后共享端点成功写入时记录追加事件；下一次 Read 可按顺序合并 pushback 字节与共享端点追加数据，即使 EOF 状态刚经历恢复。
+- [x] 保留 deferred non-EOF error 优先级：存在待交付错误时仍先单独返回 pushback，错误留给下一次 Read；长度为 1 的 buffer 仍只返回 pushback 字节。
+- [ ] 本地执行 `gofmt`、两个 VM 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 文件接口不能执行 Go 命令，测试待验证。忽略 CI。
+- 状态：源码及既有测试调整已提交 main；实际测试结果待本地执行确认。
+- 提交：`9c3b21b77118e85e0a7af60d586ebb6ecad17172`、`f93557eef3ae9e5629b06e6201eaa0b3c2af0eb1`。
