@@ -7862,3 +7862,13 @@
 - 修复 deferred read error 测试：明确覆盖持续输出 Flush 错误的优先级。第二次 Flush 仍应返回输出错误且不触碰输入状态；清除夹具错误后，第三次 Flush 才进入输入阶段并返回原始 deferred read error。
 - 更新调用次数断言；未修改生产代码，未新增测试文件。
 - 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2363：File.Flush 在零进展后可重试
+- 审查 object.File.Flush 的 io.ErrNoProgress 失败路径，确认达到保护阈值时不会提交 EOF 元数据或关闭文件。
+- 在 object/object_test.go 追加 flushZeroProgressReader 与 TestFileFlushCanRetryAfterReaderNoProgress：模拟首次 100 次零进展后返回 io.ErrNoProgress，随后同一 reader 可返回 EOF。
+- 验证失败后 File 仍开放、未设置 Flush EOF；重试成功后设置终止状态，读取 EOF 不会清除 Flush 所有权标记。
+- 未新增测试文件，未修改生产代码。
+- 提交：a64fb37a83c8144d7c4c155cedbf997738b652f6。
+- 本轮未执行本地 Go 测试；定向与全仓运行验证待执行。CI 结果忽略，不声称测试通过。
+- 计划：docs/plans/2026-12-22-file-flush-retry-after-no-progress-increment-2363.md。
