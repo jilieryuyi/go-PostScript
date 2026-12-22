@@ -14,7 +14,7 @@ Add VM-level coverage for closing a shared ReadWrite endpoint after a byte has b
 ## Validation
 - [x] Regression assertions authored.
 - [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
-- Source commit: `ab25913c731019e9d829b0b74362fb7d4a5b9120`.
+- Source commit: `1211298aad94cf26d0722164c35ab6d318521c31`.
 
 ## Status
 Regression authoring complete; runtime and hosted CI validation pending.
