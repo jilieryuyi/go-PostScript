@@ -3176,3 +3176,5 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reuse existing VM regression tests; no new test file.
 - [ ] Focused VM tests and full Go suite pending local execution. CI ignored.
 - Plan: 3d18b58c5cbe4a0cfbf10396c26da3ef3b796e17; code commits: 62a614a, a2af14c, 613afa6, 2cff0b4.
+
+- Follow-up validation correction committed: 67638f26fbf8fd52211571b73f220eae1bf9e8d2. Handled nested budget exhaustion now bypasses the enclosing operator's minimum-step increment check.
