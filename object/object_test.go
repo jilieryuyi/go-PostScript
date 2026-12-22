@@ -20859,6 +20859,7 @@ func TestReadWriteFileRecoversSharedEOFAfterPartialWriteError(t *testing.T) {
 
 type sharedWriteCountStream struct {
 	writeCount    int
+	writeCounts   []int
 	writeErr      error
 	readErr       error
 	data          []byte
@@ -20884,6 +20885,10 @@ func (s *sharedWriteCountStream) Read(p []byte) (int, error) {
 
 func (s *sharedWriteCountStream) Write(p []byte) (int, error) {
 	n := s.writeCount
+	if len(s.writeCounts) > 0 {
+		n = s.writeCounts[0]
+		s.writeCounts = s.writeCounts[1:]
+	}
 	if n >= 0 && n <= len(p) {
 		s.data = append(s.data, p[:n]...)
 	}
@@ -26907,6 +26912,7 @@ func TestReadWriteFileSharedShortWriteCoalescesCommittedPrefixAfterPushback(t *t
 func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing.T) {
 	stream := &sharedWriteCountStream{
 		writeCount: 1,
+		writeCounts: []int{1, 1, 1, 1, 1, 1, 2, 1},
 		data:       []byte("a"),
 	}
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
@@ -27002,5 +27008,40 @@ func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing
 	}
 	if n, err := file.Read(next[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after repeated new-epoch data = %d, %v; want EOF", n, err)
+	}
+
+	// A full write after the new epoch's repeated short writes must preserve
+	// committed-byte order and must not resurrect the prior epoch's EOF.
+	if n, err := file.Write([]byte("GH")); n != 2 || err != nil {
+		t.Fatalf("complete Write after new-epoch short writes = %d, %v; want 2, nil", n, err)
+	}
+	if got := string(stream.data); got != "GH" {
+		t.Fatalf("shared endpoint after new-epoch recovery Write = %q; want GH", got)
+	}
+	if file.eof || file.pendingErr == io.EOF || file.pendingDataEOF {
+		t.Fatalf("state after new-epoch recovery Write: eof=%v pendingErr=%v pendingDataEOF=%v; want fresh input epoch",
+			file.eof, file.pendingErr, file.pendingDataEOF)
+	}
+	if n, err := file.Read(next[:]); n != 2 || err != nil || string(next[:n]) != "GH" {
+		t.Fatalf("Read after new-epoch recovery Write = %d, %q, %v; want 2, GH, nil", n, next[:n], err)
+	}
+	if n, err := file.Read(next[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after new-epoch recovery data = %d, %v; want EOF", n, err)
+	}
+
+	// A later write after consuming the recovery data and observing EOF must
+	// start yet another clean epoch.
+	if n, err := file.Write([]byte("K")); n != 1 || err != nil {
+		t.Fatalf("Write after recovery EOF = %d, %v; want 1, nil", n, err)
+	}
+	if file.eof || file.pendingErr == io.EOF || file.pendingDataEOF {
+		t.Fatalf("state after write following recovery EOF: eof=%v pendingErr=%v pendingDataEOF=%v; want fresh input epoch",
+			file.eof, file.pendingErr, file.pendingDataEOF)
+	}
+	if n, err := file.Read(next[:]); n != 1 || err != nil || string(next[:n]) != "K" {
+		t.Fatalf("Read after write following recovery EOF = %d, %q, %v; want 1, K, nil", n, next[:n], err)
+	}
+	if n, err := file.Read(next[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after final shared write = %d, %v; want EOF", n, err)
 	}
 }
