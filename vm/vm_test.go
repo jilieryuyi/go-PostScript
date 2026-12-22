@@ -38757,11 +38757,17 @@ func TestTokenThenReadLinePropagatesDeferredEOFCloseErrorAtomically(t *testing.T
 		t.Fatalf("file lifecycle after readline close error: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
 	}
 
-	if err := interpreter.Execute(readLineProgram); err == nil || !strings.Contains(err.Error(), "file is closed") {
-		t.Fatalf("readline retry after close error = %v; want closed-file error", err)
+	if err := interpreter.Execute(readLineProgram); err != nil {
+		t.Fatalf("readline retry after terminal Close error: %v", err)
 	}
-	if !reflect.DeepEqual(context.OperandStack.values, before) {
-		t.Fatalf("readline operands after closed-file retry = %#v; want unchanged %#v", context.OperandStack.values, before)
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("readline retry stack = %#v; want empty substring / false", context.OperandStack.values)
+	}
+	result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	line, ok := result.Value.(*object.String)
+	if result.Kind != object.StringKind || !ok || line.Len() != 0 ||
+		flag.Kind != object.BooleanKind || flag.Value != false {
+		t.Fatalf("readline retry result = %#v; want empty substring / false", context.OperandStack.values)
 	}
 	if !file.IsClosed() || closer.calls != 1 {
 		t.Fatalf("file lifecycle after retry: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
@@ -38898,11 +38904,15 @@ func TestTokenThenReadPropagatesDeferredEOFCloseErrorAtomically(t *testing.T) {
 		t.Fatalf("read lifecycle after close error: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
 	}
 
-	if err := interpreter.Execute(readProgram); err == nil || !strings.Contains(err.Error(), "file is closed") {
-		t.Fatalf("read retry after close error = %v; want closed-file error", err)
+	if err := interpreter.Execute(readProgram); err != nil {
+		t.Fatalf("read retry after terminal Close error: %v", err)
 	}
-	if !reflect.DeepEqual(context.OperandStack.values, before) {
-		t.Fatalf("read operands after closed-file retry = %#v; want unchanged %#v", context.OperandStack.values, before)
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("read retry stack = %#v; want false only", context.OperandStack.values)
+	}
+	eof, err := context.OperandStack.Pop()
+	if err != nil || eof.Kind != object.BooleanKind || eof.Value != false {
+		t.Fatalf("read retry result = %#v, %v; want false", eof, err)
 	}
 	if !file.IsClosed() || closer.calls != 1 {
 		t.Fatalf("read lifecycle after retry: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
