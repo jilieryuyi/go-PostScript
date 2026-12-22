@@ -27716,9 +27716,9 @@ func TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadErr
 	if n, err := file.Write([]byte("X")); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") || !errors.Is(err, writeErr) {
 		t.Fatalf("invalid-count Write = %d, %v; want invalid-count and writer errors", n, err)
 	}
-	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || file.coalescePending {
-		t.Fatalf("state after invalid Write: pushback=%v byte=%q pendingErr=%v coalesce=%v; want pushback/error preserved without coalescing",
-			file.hasPending, file.pendingByte, file.pendingErr, file.coalescePending)
+	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || file.coalescePending || !file.canUnread {
+		t.Fatalf("state after invalid Write: pushback=%v byte=%q pendingErr=%v coalesce=%v canUnread=%v; want all read-side state preserved",
+			file.hasPending, file.pendingByte, file.pendingErr, file.coalescePending, file.canUnread)
 	}
 	if len(stream.data) != 0 {
 		t.Fatalf("shared endpoint after invalid Write = %q; want unchanged empty endpoint", stream.data)
@@ -27730,9 +27730,9 @@ func TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadErr
 	if n, err := file.Write([]byte("X")); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") {
 		t.Fatalf("repeated invalid-count Write = %d, %v; want invalid-count error", n, err)
 	}
-	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || file.coalescePending {
-		t.Fatalf("state after repeated invalid Write: pushback=%v byte=%q pendingErr=%v coalesce=%v; want pushback/error preserved without coalescing",
-			file.hasPending, file.pendingByte, file.pendingErr, file.coalescePending)
+	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || file.coalescePending || !file.canUnread {
+		t.Fatalf("state after repeated invalid Write: pushback=%v byte=%q pendingErr=%v coalesce=%v canUnread=%v; want all read-side state preserved",
+			file.hasPending, file.pendingByte, file.pendingErr, file.coalescePending, file.canUnread)
 	}
 	if len(stream.data) != 0 {
 		t.Fatalf("shared endpoint after repeated invalid Write = %q; want unchanged empty endpoint", stream.data)
