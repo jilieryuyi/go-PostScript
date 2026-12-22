@@ -11298,3 +11298,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试函数与 sharedWriteCountStream，无新增测试文件、函数、fixture 或生产代码修改。
 - [ ] 执行专项测试、object 包及全仓 Go 测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
 - 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2506 — 连续共享写入失败与恢复期间保持延迟读取错误顺序
+
+- [x] 扩展既有 `TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError`，构造同一共享端点上的连续写入序列。
+- [x] 覆盖零进度 writer error、随后部分提交并返回 writer error、最后完整成功写入。
+- [x] 验证零进度阶段保留 pushback 与 deferred read error；部分提交后清除 pushback 但仍保留 deferred read error；后续成功写入不吞掉该错误。
+- [x] 验证 deferred read error 只交付一次，交付后 BytesAvailable 精确报告两个已提交字节，读取顺序为部分提交字节、后续成功字节，最后 EOF。
+- [x] 复用既有测试函数与 sharedWriteCountStream 的 writeCounts/writeErrors 队列，无新增测试文件、函数、fixture 或生产代码修改。
+- [ ] 执行专项测试、object 包及全仓 Go 测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
+- 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
