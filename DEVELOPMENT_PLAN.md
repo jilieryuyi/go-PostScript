@@ -9355,3 +9355,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused File tests, object package tests, and full Go suite locally; ignore CI results.
 - Status: regression assertions and static review complete; local Go execution pending.
 - Plan archive: `docs/plans/2026-12-22-file-eof-origin-ownership-increment-2322.md`.
+
+
+## Increment 2323 — Shared write EOF-ownership epoch transitions
+- [x] Extend committed shared-write cases (full-count+error and short successful count) to assert stale EOF origin/ownership is cleared.
+- [x] Extend zero-progress failed shared-write retry coverage: failed write preserves observed EOF and its origin; successful retry starts a fresh ownership epoch.
+- [x] Reuse object/object_test.go; no new test file or production change.
+- [ ] Run focused shared ReadWrite tests, object package tests, and full Go suite locally; ignore CI results.
+- Status: regression assertions and static review complete; local Go execution pending.
+- Plan archive: `docs/plans/2026-12-22-shared-write-eof-ownership-increment-2323.md`.
