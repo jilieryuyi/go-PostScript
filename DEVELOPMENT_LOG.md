@@ -6796,3 +6796,10 @@
 - For shared ReadWrite files blocked by a deferred error, retained queued pushback while clearing stale `canUnread` eligibility, matching the regression's state contract.
 - Corrected `BytesAvailable` so data-bearing deferred EOF is not reported as already observed exhaustion; underlying known availability (including zero) remains visible until a zero-byte Read observes EOF.
 - Source commit: `50340434ffa7c68e55997f01307951fb45030edf`. Tests have not been executed in the remote GitHub editing environment; runtime verification pending. CI ignored.
+
+
+## 2026-12-22 — Increment 2132
+- Updated TestProcedureCopyEmptySourceAndDestinationAtomicity fixture to construct a valid empty Procedure with a non-nil empty Children slice; malformed identity-bearing Procedures with nil contents remain rejected by the existing validation contract.
+- Corrected the nested view copy expected backing values based on the actual zero-based nested ranges: source [30,40] and destination backing[2:4], yielding [1,2,30,40,5].
+- Fixed the failed-copy atomicity test to snapshot the operand stack after source and destination operands are pushed and immediately before registry.Execute(copy, ctx).
+- Commit: 755cf8ec7cdecfc7259c8a04a73413d147c61777. Tests not executed in the remote editing environment; runtime verification pending. CI ignored.
