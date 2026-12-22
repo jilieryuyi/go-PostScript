@@ -8904,3 +8904,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行 VM 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：生产修复已提交 main；Go 测试尚未执行。Increment 2290 的只读 shadowed store 临时作用域回滚修复亦已提交，等待三项回归及全量测试验证。
 - 代码提交：aa1343135e0035e4356360b8c903425805ab24cc。
+
+
+### Increment 2292 — 修正 context stack 替换的事务分类与 store 失败回滚
+
+- [x] Execute 检测到 callback 替换 context stack pointer 时，不再继续将该替换栈身份错误混入永久字典元数据验证；stack identity corruption 由 contextStackChanged 单独报告和恢复。
+- [x] 避免栈指针替换导致 permanentDictionaryViolation，进而覆盖普通 operator error 已完成的 operand Push，以及 panic recover 边界捕获的 operand 后缀。
+- [x] store callback 返回错误时统一标记 dictionary-stack entry rollback，覆盖同一次 Execute 中先 begin 再失败 store 的场景；不回退到外层字典，也不消费失败 store 的 operand。
+- [ ] 验证三个报告用例：TestExecuteOperatorFailureRestoresContextAfterStackMutation、TestInterpreterReadOnlyShadowedStoreFailsWithoutOuterFallback、TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries。
+- [ ] 执行 go test ./vm -count=1 -timeout 10s。
+- [ ] 执行完整 go test ./... -count=1 -v -timeout 10s；忽略 CI 结果。
+- 状态：修复已提交 main；尚未在 Go 测试环境执行，需以最新 main 验证。
+- 代码提交：b4d6f4731845a0b7749f9e903d7ecfe8b1ad1a48。
