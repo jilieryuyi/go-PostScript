@@ -23402,8 +23402,18 @@ func TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadErr
 			t.Fatalf("Read retried output = %d, %q, %v; want 1, %q, nil", n, one[0], err, want)
 		}
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after consuming retried output = %d, %v; want 0 before EOF observation", available, err)
+	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after retried output = %d, %v; want EOF", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after retried output EOF = %d, %v; want -1", available, err)
+	}
+	if file.pendingErr != nil || file.hasPending || file.pendingDataEOF {
+		t.Fatalf("state after retried output EOF: pendingErr=%v hasPending=%v pendingDataEOF=%v; want cleared deferred/pushback state",
+			file.pendingErr, file.hasPending, file.pendingDataEOF)
 	}
 	if got := string(stream.data); got != "" {
 		t.Fatalf("unconsumed endpoint data = %q; want empty", got)
