@@ -4845,3 +4845,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused object/object_test.go and its existing fixture; no new test files or production changes.
 - [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
 - Test commit: cdd2d514964f626f3ef66b8dd9ff528ce9b7f52a.
+
+
+## Increment 2435 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a regression with staged AB and a blocked partial Flush that publishes A while two concurrent callers issue Write("CD") and Write("EF").
+- [x] Verified neither multi-byte Write completes while Flush holds the File lock; no FIFO scheduling assumption is made.
+- [x] Asserted the endpoint receives either complete-call ordering CDEF or EFCD, never an interleaving of the two Write payloads.
+- [x] Verified staged bytes equal the accepted-but-unpublished suffix and retry Flush publishes exactly the accepted endpoint sequence.
+- [x] Verified Close leaves final publication unchanged; reused object/object_test.go and its existing fixture, with no new test files or production changes.
+- [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
+- Test commit: 37ac1ed6e485c63270a84ac88db53282d5b48793.
