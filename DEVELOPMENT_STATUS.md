@@ -3684,3 +3684,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 将 BOS 短读、EOF/Reader 错误延迟及 BOS 后 ASCII 对象/字符串测试统一复用 `tokenTestArrayValues`。
 - 生产代码无变化；未新增测试文件。
 - Go 测试尚未执行；CI 忽略。
+
+
+### Increment 2208
+- 状态：测试断言修复已提交，待本地验证。
+- 修复五处 BOS 边界测试将 `Children` 当作 runtime 数组内容的假设：空数组、EOF 边界、空字符串、互相引用数组、连续 BOS 根节点。
+- 统一通过 `tokenTestArrayValues` 解包，生产代码无变化，无新增测试文件。
+- 尚未执行 Go 测试；CI 忽略。
