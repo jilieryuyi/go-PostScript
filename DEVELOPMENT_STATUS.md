@@ -4116,3 +4116,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：测试扩展与静态审查完成；本地 Go 运行验证待执行（整体约 85%）。
 - 测试提交：d43caa50ecd05159581717ff3a17226d22502959。
 - 计划归档：docs/plans/2026-12-22-successful-close-complete-wrapper-cleanup-increment-2333.md。
+
+
+## Increment 2334 — 关闭失败后的访问能力
+- [x] 扩展既有失败关闭生命周期子测试，验证 FileAccess 在底层 Close 报错后仍可查询且保持 ReadOnly。
+- [x] 验证文件已进入终态关闭后 CanRead 与 CanWrite 均为 false。
+- [ ] 本地执行定向生命周期测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s；忽略 CI。
+- 完成度：断言与计划记录完成；本地运行验证待执行（约 80%）。
+- 测试提交：fa513441db336fef978ad2d1e868407ee429a558。
+- 计划归档：docs/plans/2026-12-22-failed-close-access-capabilities-increment-2334.md。
