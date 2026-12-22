@@ -18637,7 +18637,6 @@ func TestNewFileTypedNilWriterKindsAreRejected(t *testing.T) {
 func TestFileFlushRetriesAfterReaderReturnsDataAndError(t *testing.T) {
 	readErr := errors.New("flush reader returned data with error")
 	reader := &sequenceFileReader{results: []fileReadResult{
-		{data: []byte("d")},
 		{data: []byte("discarded"), err: readErr},
 		{data: []byte("remaining")},
 		{err: io.EOF},
