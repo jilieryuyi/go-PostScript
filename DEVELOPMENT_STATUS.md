@@ -4904,3 +4904,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Preserved explicit gate initialization in the state-query regression for tests that require deterministic blocking.
 - [ ] Re-run focused and full Go tests; execution remains pending.
 - Fixture fix commit: c8e9fa39df2d119bedc884a4b3557ea95931f5fb.
+
+
+## Increment 2439 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing blockingSharedFileEndpoint fixture to return a configurable underlying Close error.
+- [x] Extended the shared File state-query regression to exercise a failing endpoint Close.
+- [x] Verified CloseError queries cannot return while endpoint Close remains blocked.
+- [x] After releasing endpoint Close, verified concurrent CloseError and File.Close return the same error instance.
+- [x] Verified terminal state remains IsClosed=true, CanRead/CanWrite/HasCloser=false, and CloseError remains available.
+- [x] Reused object/object_test.go and its existing fixture; no new files or production changes.
+- [ ] Focused, object-package, and full local Go tests pending; CI results ignored.
+- Test commits: 391ad19d234e77a54e15c3f58658df4bbae12271, 3e02ec7cb7c5b9515340a944737bc90691741fb5, f733ca68db43ff13b9a15b6af4967cfc6fe88442.
