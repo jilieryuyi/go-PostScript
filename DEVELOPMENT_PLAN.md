@@ -9199,3 +9199,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态审查未发现生产代码缺陷，无生产代码改动。
 - 测试提交：`890af8f5bcfe5d168dfa943f438b47a573c038e3`。
 - 计划：`docs/plans/2026-12-22-nil-identity-array-access-scopes-increment-2299.md`。
+
+
+## Increment 2300 — Identity 权限转换与 backing storage 变更交错
+- [x] 构建同一 Identity 下 root、child、alias 和后建 alias。
+- [x] ReadOnly 状态下通过调用方 backing slice 修改元素，验证只读 aliases 观察到最新数据。
+- [x] 验证 ReadOnly Array API 写入被拒绝且 backing 数据不变。
+- [x] ReadOnly 状态下创建派生 Slice，再通过子 view 收紧为 ExecuteOnly，验证所有 Identity aliases 同步。
+- [x] ExecuteOnly 状态下再次变更 backing storage，验证 ExecutableValues 获取最新的脱离快照。
+- [x] ExecuteOnly 后建 alias 收紧为 NoAccess，验证新旧 aliases 全部拒绝执行快照。
+- [x] 测试追加至既有 object/object_test.go，无新增测试文件。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- [x] 静态审查未发现需要生产代码修改的缺陷。
+- 测试提交：`790678a009f5404a245c3eab90a46e4b6ea207ff`。
+- 计划：`docs/plans/2026-12-22-identity-access-storage-interleaving-increment-2300.md`。
