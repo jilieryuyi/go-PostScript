@@ -7336,3 +7336,13 @@
 - 裸 `x` 是可执行名称，修正为 NameKind + Executable=true；末尾增加空格 delimiter。
 - 仅修改既有 `vm/vm_test.go`，无生产代码和新增测试文件。提交：`343de1d8515a3c4ea992b7df80868d651140b5c2`。
 - 专项与全量 Go 测试尚未执行；忽略 CI。计划：`docs/plans/2026-12-22-file-token-bos-ascii-object-increment-2189.md`。
+
+## 2026-12-22 — Increment 2200：修复 BOS 短读 EOF fixture 端序
+
+- 用户报告 195 个失败，集中于 `TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken`，代表性错误为 little-endian native-real 的 extended BOS 报 `extended sequence length exceeds input size`。
+- 对比同文件相邻的 ReaderError 短读测试，发现 EOF 测试 fixture 未按 type 129/131 分别编码 little-endian normal/extended header 与整数记录，误把 big-endian 字节布局用于小端输入。
+- 修复 `vm/vm_test.go`：little-endian header 与整数 42 按小端构造；big-endian 变体不变。裸名称 `x` 改为期望可执行 NameKind。
+- 无生产代码修改、无新增测试文件。
+- 提交：`e4bd1a3d379f129467d5a68108bdd49139460829`。
+- 专项与完整 Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令。忽略 CI。
+
