@@ -4491,3 +4491,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Kept the behavioral read-order assertions for pushback, deferred error, and committed suffix.
 - [ ] Re-run focused and full Go tests when local execution is available; CI results ignored.
 - Correction commit: `1ac7ab1ddd6c41c600da22e26f40d8c60b39a254`.
+
+
+### Increment 2393 — IMPLEMENTED / VALIDATION PENDING
+- 扩展部分共享 Write 返回 writer error 的既有回归测试，覆盖其后的 nil 与空切片 Write。
+- 两种空写入均断言不影响 pushback、deferred read error、coalescing 许可及底层已提交数据。
+- 读取顺序断言继续覆盖 pushback → deferred error → committed prefix → EOF。
+- 未修改生产代码，未新增测试文件。
+- 测试提交：`2f3b0d8f185f927c51650425ee9b7ac1ee88f47a`。
+- Go 测试尚待执行；CI 结果忽略。
