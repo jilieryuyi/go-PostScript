@@ -12540,3 +12540,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Increment 2615/2616 的完整回归验证已由用户提供的全量测试结果覆盖。
 - 完成度：静态生命周期审查及全量测试验证完成（100%）。
 - 本增量未修改生产代码或新增测试文件；仅补充开发计划记录。
+
+
+
+## Increment 2617 — BytesAvailable 与 deferred-error/EOF 优先级审查
+
+- [x] 按当前 `object/file.go` 的分支顺序审查 closed/access 校验、已观察 EOF、Flush EOF、deferred data EOF、deferred non-EOF error、Len/Buffered 回退及 pushback 计数。
+- [x] 对照 `object/object_test.go` 已有覆盖：Len 优先于 Buffered、Len 不可用时 Buffered 回退、pushback 计数饱和、deferred error 前后可用量、data-bearing EOF、Flush EOF、共享写入重新开启 EOF epoch。
+- [x] 复核 deferred non-EOF error 尚未交付时不提前暴露其后的 host bytes；pushback 可先交付且可用量仅计入该字节；错误交付后才重新查询 host availability。
+- [x] 复核已观察 EOF 且无 pushback 时返回未知值 `-1`，而 deferred data EOF 与 Flush EOF 的分支不会被混为一谈。
+- [x] 本轮未发现缺失的可观察语义或证据充分的生产缺陷；现有测试已覆盖关键优先级，不增加重复测试或新文件。
+- [x] 用户反馈当前 main 工作树 `go test ./... -count=1 -v -timeout 300s` 全部通过；按要求不重复执行。
+- 完成度：分支审查、现有测试映射及全量测试验证完成（100%）。
+- 本增量仅更新开发计划；无生产代码变更。
