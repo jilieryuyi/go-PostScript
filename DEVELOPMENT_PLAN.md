@@ -8115,3 +8115,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：测试 fixture 修正已提交；本地运行验证待完成（当前 GitHub 操作环境未提供 Go 测试执行器）。
 - 测试提交：`84aea4e7a21d985f166057f47d8e3cc576e2fadd`。
 - 计划归档：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
+
+ 
+## Increment 2192 — 重复 BOS 短读失败报告与 main 源码对照
+- [x] 重新核对 main：`vm/vm_test.go` blob `47d0108e3f71278d699448d4868e0dd5af17023a`，已包含 Increment 2191 的小端 normal/extended 头和小端整数记录修正。
+- [x] 核对报错行号：当前 main 的 `vm/vm_test.go:37734` 是 `readToken` 内 OperandStack.Push 失败的 `t.Fatal(err)`；BOS token 错误断言实际位于 37737。用户报告的 `37734: BOS token: ...` 与当前 main 行映射不一致，说明报告来自不同/旧的测试工作树。
+- [x] 重新核查 `vm/operator.go` 与 `lexer/binary.go`：两者均以 top-level count 为零识别 extended header，type 129/131 的长度字段按小端解释；已提交 fixture 与该格式一致。
+- [ ] 将实际执行测试的工作树同步至最新 `origin/main`，记录 `git rev-parse HEAD`；若仍失败，提供同步后最新的失败行号与输出。
+- [ ] 运行 BOS 短读专项及完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI。
+- 状态：重复报告的版本不一致已由行号核实；未重复修改已正确提交的 fixture。实际工作树同步与本地测试验证待完成。
+- 关联修复提交：`84aea4e7a21d985f166057f47d8e3cc576e2fadd`。
+- 计划续记：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
