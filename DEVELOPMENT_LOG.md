@@ -6714,3 +6714,5 @@
 - Go tests were not executable through the remote GitHub editing connector. Re-run focused and full tests on synchronized main; CI ignored.
 
 - Final test fixture commits: `4fe8dd64d5a07acc7958c5c3d35bdc5986438311` and `8c5de22fec13509101c678e1e1a7374fa95abedb`; the final main state restores the unrelated test constructor and sets only the interval-view overflow case to operand limit 3.
+
+- Renamed the VM nested-view regression to `TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndSharedAccess` so the test name matches its assertions under shared access semantics (`df8a4903cb0d944086d710d310b0e192f7416e02`).
