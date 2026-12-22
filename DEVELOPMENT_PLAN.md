@@ -13288,3 +13288,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户提供定向或全量 Go 测试结果；本地 Go 测试未执行。CI 忽略。
 - 完成度：回归测试实现与静态核对完成，运行验证待反馈（约 85%）。
 - Test commit: `dd9499ca29f4cfdbe5449ac70a9fc2d42d649887`。
+
+
+### Increment 2673 — 测试断言修正
+- [x] 根据用户反馈修正 `TestExitCrossesSevenNestedStoppedScopesToRepeat` 的预期操作数：过程体在 exit 前压入的是整数 `7`，断言误写为 `6`，现改为 `7`。
+- [x] 仅修正测试期望，不改变 `exit` / `repeat` 生产逻辑。
+- [x] 复用现有 `vm/vm_test.go`，未新增文件。
+- [ ] 等待用户重新提供全量 Go 测试结果；未自行重复执行。CI 忽略。
+- 完成度：断言修正完成，运行验证待反馈。
+- Fix commit: `94093cb179a471c3d5ac49b6ef4ca037263fbaf5`。
