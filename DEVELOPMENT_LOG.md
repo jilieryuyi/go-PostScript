@@ -6696,3 +6696,11 @@
 - Audited both reported shared File Flush cases. Current main's successful Flush drains until EOF, sets `eof`, latches `pendingErr=io.EOF`, and `BytesAvailable` returns -1 when no pushback byte remains. The reported 0 result is not supported by the fetched source path, so no speculative File code change was made.
 - Commits: `47dfeb0e3c5d0683d3bb274f04b2d82a1c30dac8` (object composite access), `de250c3c42c929c25dee9cb24b2bae4d78b578b1` (VM astore permission order), `416c24cbbb47c409fd0fc241748a64ecf834f050` (increment plan).
 - Tests were not executed in the remote GitHub editing environment. Runtime validation remains pending on a synchronized local checkout; CI ignored.
+
+
+## 2026-12-22 — Increment 2119
+- Investigated the repeated `backing[0] ... array is not readable` failures. The failing line reads the sibling observer view created before the nested view is restricted. Current main's `Array.Slice` allocates a fresh accessState for every view; the reported behavior is exactly what the former implementation (all views sharing `a.state`) did.
+- Added a sibling-view assertion to the existing object composite test and an immediate pre-operator `observer.Access()==ReadWrite` assertion to the existing VM regression. This localizes whether permissions are already contaminated before `aload`/`astore` runs.
+- No further production change was made: current main already contains the independent-view fix from `47dfeb0e3c5d0683d3bb274f04b2d82a1c30dac8`. Avoided changing correct access semantics based on output that contradicts the fetched main source.
+- Commits: `e8360884e04e82b549db59af57ccebc51831a0fe` (object sibling-view test), `488200837740ee598e7f65a4b67e8f0b837dc451` (VM precondition assertion).
+- Tests not executed remotely; run focused tests and full suite on synchronized main. CI ignored.
