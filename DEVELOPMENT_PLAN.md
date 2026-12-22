@@ -8485,3 +8485,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留 token/readline 之后的 deferred EOF 为调用方所有；保留当前字符串读取部分输入后遇到 EOF 的 Close 错误传播及原子性。
 - [ ] 本地 gofmt -w vm/operator.go；运行 TestTokenThenStringReadersPreserveDeferredEOFWithoutClosingFile、TestReadLineThenStringReadersAtEOFRespectCloseOwnership、TestFileStringReadersPropagateCloseErrorsAfterPartialEOF、TestReadStreamByteDeferredDataEOFClosesCallerOwnedStringFiles 及完整 go test ./... -count=1 -v -timeout 10s。GitHub 文件接口不能执行 Go 命令，测试结果待本地验证；忽略 CI。
 - 状态：策略修复和计划已提交 main；运行验证待本地执行。
+
+
+## Increment 2233 — 在字符串读取入口固定延迟 EOF 归属
+- [x] 复盘 Increment 2232 后仍有 115 个失败：readline/token 可留下 pushed-back byte；旧 HasDeferredDataEOF 因 hasPending 而返回 false，字符串操作消费回推字节后又把此前遗留 EOF 误判为本操作产生。
+- [x] HasDeferredDataEOF 在存在回推字节时仍报告待交付的数据伴随 EOF，准确表达 EOF 仍排在该字节之后。
+- [x] readstring/readhexstring 在操作入口快照 EOF 状态，仅当入口时不存在延迟数据 EOF，才允许本操作后续产生的数据伴随 EOF 触发关闭。删除基于“当前操作消费了任意字节”的错误推断。
+- [x] 保留当前字符串操作自身读取数据并伴随 EOF 时的自动关闭与 Close 错误传播；普通 EOF/Flush EOF 不关闭。
+- [ ] 本地 gofmt -w object/file.go vm/operator.go；运行失败用例 TestTokenThenStringReadersPreserveDeferredEOFWithoutClosingFile、TestReadLineThenStringReadersAtEOFRespectCloseOwnership，以及 TestFileStringReadersPropagateCloseErrorsAfterPartialEOF、TestReadStreamByteDeferredDataEOFClosesCallerOwnedStringFiles 和完整测试。尚未在 GitHub 文件接口环境执行 Go 测试，结果待本地验证；忽略 CI。
+- 状态：修复与计划已提交 main，测试验证待执行。
