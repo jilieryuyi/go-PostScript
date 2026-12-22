@@ -8607,3 +8607,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 编辑环境无本地 Go shell，运行验证待执行。
 - [x] 忽略 CI 结果。
 - 完成度：回归用例与静态审查完成，运行验证待执行（约 85%）。
+
+
+### Increment 2438 — Close 执行期间并发状态查询的同步可见性
+
+- [x] 扩展既有阻塞共享 endpoint fixture，使底层 Close 可在受控位置暂停。
+- [x] 新增回归：File.Close 已进入底层 endpoint Close 且持有 File 锁时，并发查询 IsClosed/CanRead/CanWrite/HasCloser。
+- [x] 验证所有状态查询在底层 Close 释放前均不能提前返回，避免观察到 Close 的中间状态。
+- [x] 释放 endpoint Close 后验证 IsClosed=true，CanRead/CanWrite/HasCloser 均为 false，CloseError 为 nil。
+- [x] 验证并发查询与后续同步查询结果一致，且状态查询不会额外触发 endpoint Flush/Close。
+- [x] 复用既有 `object/object_test.go` 和 fixture，不新增文件、不修改生产代码。
+- [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 编辑环境无本地 Go shell，运行验证待执行。
+- [x] 忽略 CI 结果。
+- 完成度：回归用例与静态审查完成，运行验证待执行（约 85%）。
