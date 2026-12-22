@@ -9683,3 +9683,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused and full Go tests locally; runtime validation remains pending. Ignore CI results.
 - Status: implementation committed; validation pending.
 - Plan archive: `docs/plans/2026-12-22-partial-shared-write-deferred-read-error-increment-2352.md`.
+
+
+## Increment 2353 — Retry only the unwritten suffix after a partial shared write
+- [x] Extend the existing `sharedPartialWriteErrorStream` with an opt-in one-shot write error; existing fixture users retain their prior behavior.
+- [x] Add a consolidated regression that begins with a deferred non-EOF read error and wrapper pushback, partially commits `b` from `bc`, then retries only `c` after the read error is delivered.
+- [x] Assert the retry succeeds, exactly `bc` is readable (no duplicate `b`), endpoint storage is empty afterward, and EOF follows.
+- [x] Assert BytesAvailable reports both committed bytes after the retry.
+- [ ] Run focused and full Go tests; runtime validation remains pending. Ignore CI results.
+- Status: implementation committed; validation pending.
+- Plan archive: `docs/plans/2026-12-22-shared-partial-write-suffix-retry-increment-2353.md`.
