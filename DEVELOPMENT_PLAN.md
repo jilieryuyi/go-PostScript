@@ -8718,3 +8718,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 根据单测隔离结果修复字典栈/永久字典元数据恢复；不得为迎合旧预算断言而回滚已计费步骤，也不得未经验证改写断言。
 - [ ] 收集并处理其余 39 个失败用例；完成后重跑相关 VM 专项测试与完整 `go test ./... -count=1 -v -timeout 10s`。忽略 CI 结果。
 - 状态：已完成失败分类与步骤计费静态核算；两个字典隔离失败尚未定位，当前不提交未经验证的生产逻辑变更。
+
+
+### Increment 2277 — 校正三层嵌套错误预算回归断言
+
+- [x] 根据失败日志确认三层独立上下文的实际预算消耗：inner 的字面对象与失败 Operator dispatch 各消耗 1 步；middle、outer 各自的 Operator dispatch 各消耗 1 步。
+- [x] 将 `TestExecuteThreeLevelNestedErrorPropagationPreservesPartialResults` 的预算断言从全部剩余 8 修正为 inner=6、middle=7、outer=7，并在测试中说明失败传播不返还已计费工作。
+- [x] 继续复核两个字典栈隔离测试的回滚边界；当前静态代码显示每次 Execute 都捕获并恢复自身 context 的 DictionaryStack 指针、永久字典元数据和栈条目，未能仅凭源码确认导致 primary 状态变化的路径。
+- [ ] 在用户本地单独执行两个字典隔离测试；根据首个失败断言及完整输出继续定位，不以猜测修改生产代码。
+- [ ] 执行修正后的三层预算测试及全量测试，收集剩余失败。忽略 CI 结果；本环境不能执行 Go 测试。
+- 状态：预算测试断言已修正并提交 main；字典隔离问题待专项测试反馈。
+- 提交：12790a7471cd8a00eb4c2083284e64deac3f7231。
