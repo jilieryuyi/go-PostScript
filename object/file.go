@@ -178,7 +178,7 @@ func (f *File) Read(p []byte) (int, error) {
 		f.canUnread = true
 		// Return the pushed-back byte first, then fill the caller's remaining
 		// buffer from the endpoint when no terminal result is pending.
-		if f.pendingErr != nil || f.eof || len(p) == 1 {
+		if f.pendingErr != nil || f.eof || len(p) == 1 || f.sharedIO {
 			f.coalescePending = false
 			return 1, nil
 		}
