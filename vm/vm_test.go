@@ -37675,7 +37675,8 @@ func TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads(t *testing.T) {
 					if bos.Kind != object.ArrayKind {
 						t.Fatalf("BOS token kind = %s; want array", bos.Kind)
 					}
-					bosValues := tokenTestArrayValues(t, bos)					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) {
+					bosValues := tokenTestArrayValues(t, bos)
+					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) {
 						t.Fatalf("BOS token values = %#v; want [42]", bosValues)
 					}
 					name := readToken("following ASCII name")
