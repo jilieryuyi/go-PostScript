@@ -4512,3 +4512,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用既有 fixture，仅修改 `object/object_test.go`，未改生产代码、未新增测试文件。
 - 测试提交：`ff2bd8ce75eddb3956667b848b74679964f74638`。
 - Go 测试尚待执行；CI 结果忽略。
+
+
+### Increment 2395 — IMPLEMENTED / VALIDATION PENDING
+- 共享 Write 非法计数与 pushback/deferred non-EOF read error 的组合回归测试已加入既有 `object/object_test.go`。
+- 测试覆盖非法计数与 writer error 同时返回，验证错误可同时识别；状态不变且底层无提交。
+- 修正计数后成功重试，读取顺序为 pushback → deferred error → committed output → EOF。
+- 未修改生产代码，未新增测试文件。
+- 提交：`ff2bd8ce75eddb3956667b848b74679964f74638`；补充错误组合断言：`945262e92a7aef787335e5523321b55d60f1828e`。
+- Go 测试尚待执行；CI 结果忽略。
