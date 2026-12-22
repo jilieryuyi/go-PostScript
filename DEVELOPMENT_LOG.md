@@ -8359,3 +8359,12 @@
 - 只修改 object/object_test.go，复用既有 fixture，无生产代码与新增测试文件。
 - 测试提交：4489ecef76f5630627f5c48e45ab6873bd88d10d。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2437：部分 Flush 后并发重复 Close 的幂等性
+- 新增回归：共享 ReadWrite endpoint 暂存 AB，首次 Flush 仅发布 A 后阻塞并返回错误；两个并发 Close 等待文件锁。
+- 释放 Flush 后，验证其错误保留；一个 Close 重试并发布 B，另一个 Close 幂等返回。
+- 验证最终输出 AB、暂存为空、Flush/Close 调用次数为 2/1，并检查终态能力查询及第三次 Close 不产生额外调用。
+- 只修改 object/object_test.go，复用既有 fixture，无生产代码与新增测试文件。
+- 测试提交：e89ecb39f3b67c05caf294619dfe65f6f4e558e4。
+- 本地 Go 测试尚未执行；CI 结果忽略。
