@@ -22285,7 +22285,7 @@ func TestNestedIndependentContextBudgetExhaustionRestoresCallerExecutionStack(t 
 	if callerStack.Len() != 1 {
 		t.Fatalf("caller execution stack depth = %d, want 1", callerStack.Len())
 	}
-	if got, err := callerStack.Peek(0); err != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+	if got := callerStack.values[0]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
 		t.Fatalf("caller execution stack sentinel = %#v, %v; want %#v", got, err, sentinel)
 	}
 	if secondary.ExecutionStack.Len() != 0 {
@@ -22535,7 +22535,7 @@ func TestNestedIndependentContextExecutionStackReplacementRollbackIsIsolated(t *
 	if replacement == nil || replacement.Len() != 1 {
 		t.Fatalf("replacement stack depth = %v, want preserved sentinel depth 1", replacement)
 	}
-	if got, err := replacement.Peek(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(18940) {
+	if got := replacement.values[0]; got.Kind != object.IntegerKind || got.Value != int64(18940) {
 		t.Fatalf("replacement stack sentinel = %#v, %v; want 18940", got, err)
 	}
 	if primaryContext.executionGuard.isActive() || secondaryContext.executionGuard.isActive() {
@@ -30784,8 +30784,8 @@ func TestForallUsesDictionarySnapshotWhenProcedureMutatesSourceDictionary(t *tes
 			t.Fatalf("snapshot iteration item %d=%#v,%v want=%#v", i, got, err, expected)
 		}
 	}
-	mutated, ok := dictionary.Get(keyA)
-	if !ok || mutated.Kind != object.IntegerKind || mutated.Value != int64(99) {
+	mutated, ok, getErr := dictionary.Get(keyA)
+	if getErr != nil || !ok || mutated.Kind != object.IntegerKind || mutated.Value != int64(99) {
 		t.Fatalf("procedure mutation did not update source dictionary: %#v, found=%v", mutated, ok)
 	}
 }
@@ -32816,6 +32816,8 @@ type vmChunkedTerminalReader struct {
 	terminalErr error
 }
 
+func (r *vmChunkedTerminalReader) Len() int { return len(r.data) }
+
 func (r *vmChunkedTerminalReader) Read(p []byte) (int, error) {
 	if r.maxChunk > 0 && len(p) > r.maxChunk {
 		p = p[:r.maxChunk]
@@ -33243,7 +33245,7 @@ func TestReadLineThenTokenAtUnterminatedEOF(t *testing.T) {
 	if err := context.OperandStack.Push(fileObject); err != nil {
 		t.Fatal(err)
 	}
-	before = append([]object.Object(nil), context.OperandStack.values...)
+	before := append([]object.Object(nil), context.OperandStack.values...)
 	if err := interpreter.Execute(tokenProgram); err == nil {
 		t.Fatal("token on file closed by readline EOF succeeded")
 	}
@@ -33337,8 +33339,8 @@ func TestReadLineHandlesDeferredEOFAfterLineTerminators(t *testing.T) {
 				if err != nil || eof.Kind != object.BooleanKind || eof.Value != false {
 					t.Fatalf("deferred EOF result = %#v, %v; want false", eof, err)
 				}
-				if reader.Len() != 0 {
-				t.Fatalf("reader bytes remaining after failed EOF close = %d; want 0", reader.Len())
+				if len(reader.data) != 0 {
+				t.Fatalf("reader bytes remaining after failed EOF close = %d; want 0", len(reader.data))
 			}
 			if !file.IsClosed() || closer.calls != 1 {
 					t.Fatalf("deferred EOF close state = %v / %d; want true / 1", file.IsClosed(), closer.calls)
@@ -35417,8 +35419,13 @@ func TestFlushFileOperatorReaderCountAndPartialErrorRecovery(t *testing.T) {
 		if context.OperandStack.Len() != 0 {
 			t.Fatalf("stack after successful retry = %d; want 0", context.OperandStack.Len())
 		}
-		if !file.eof || file.pendingErr != io.EOF || file.IsClosed() || closer.calls != 0 {
-			t.Fatalf("file state after retry: eof=%v pendingErr=%v closed=%v close calls=%d; want EOF / open / 0", file.eof, file.pendingErr, file.IsClosed(), closer.calls)
+		var one [1]byte
+		if n, readErr := file.Read(one[:]); n != 0 || !errors.Is(readErr, io.EOF) {
+			t.Fatalf("Read after retry = %d, %v; want stable EOF", n, readErr)
+		}
+		if file.IsClosed() || closer.calls != 0 {
+			t.Fatalf("file lifecycle after retry: closed=%v close calls=%d; want open / 0", file.IsClosed(), closer.calls)
+		}
 		}
 	})
 }
@@ -38985,8 +38992,10 @@ func TestFlushFileReadWriteRetriesBeforeDrainingInput(t *testing.T) {
 	if file.IsClosed() {
 		t.Fatal("successful flushfile closed the ReadWrite file")
 	}
-	if !file.eof || file.pendingErr != io.EOF {
-		t.Fatalf("file input state after retry: eof=%v pendingErr=%v; want stable EOF", file.eof, file.pendingErr)
+	var one [1]byte
+	if n, readErr := file.Read(one[:]); n != 0 || !errors.Is(readErr, io.EOF) {
+		t.Fatalf("Read after retry = %d, %v; want stable EOF", n, readErr)
+	}
 	}
 }
 
