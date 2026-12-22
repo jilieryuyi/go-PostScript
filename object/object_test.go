@@ -24873,6 +24873,63 @@ func TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadErr
 	}
 }
 
+func TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadError(t *testing.T) {
+	readErr := errors.New("deferred read error across invalid shared write count")
+	stream := &sharedWriteCountStream{
+		writeCount: 2,
+		readErr:    readErr,
+		data:       []byte("a"),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("deferred read error = %v; want original read error", file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	if n, err := file.Write([]byte("X")); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") {
+		t.Fatalf("invalid-count Write = %d, %v; want invalid writer count", n, err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || file.coalescePending {
+		t.Fatalf("state after invalid Write: pushback=%v byte=%q pendingErr=%v coalesce=%v; want pushback/error preserved without coalescing",
+			file.hasPending, file.pendingByte, file.pendingErr, file.coalescePending)
+	}
+	if len(stream.data) != 0 {
+		t.Fatalf("shared endpoint after invalid Write = %q; want unchanged empty endpoint", stream.data)
+	}
+
+	stream.writeCount = 1
+	if n, err := file.Write([]byte("X")); n != 1 || err != nil {
+		t.Fatalf("valid Write retry = %d, %v; want 1, nil", n, err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || !file.coalescePending {
+		t.Fatalf("state after valid retry: pushback=%v byte=%q pendingErr=%v coalesce=%v; want pushback/error and reopened coalescing",
+			file.hasPending, file.pendingByte, file.pendingErr, file.coalescePending)
+	}
+
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushback = %d, %q, %v; want a", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred error = %d, %v; want original read error", n, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'X' {
+		t.Fatalf("Read committed output = %d, %q, %v; want X", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after committed output = %d, %v; want EOF", n, err)
+	}
+}
+
 func TestFileWriteDiscardingUnreadZeroProgressRetryPreservesDeferredReadError(t *testing.T) {
 	readErr := errors.New("deferred read error across zero-progress discarding write")
 	writeErr := errors.New("zero-progress discarding write failure")
