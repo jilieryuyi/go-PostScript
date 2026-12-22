@@ -10447,3 +10447,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 无生产代码修改、无新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：回归测试与静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2424 — 跨 epoch 部分写入错误与已提交前缀
+
+- [x] 扩展既有 sharedWriteCountStream fixture，增加可选逐次 writer error 队列；原 writeErr 默认行为保留。
+- [x] 在既有连续短写 / 多 epoch 测试末尾，覆盖新 epoch 中部分提交并返回 writer error。
+- [x] 验证 Write 返回已提交字节数与原始 writer error，未提交后缀不进入共享端点。
+- [x] 验证已提交前缀只读取一次，随后 EOF 正常返回，旧 EOF 状态不污染新 epoch。
+- [x] 仅修改既有 object/object_test.go；无生产代码修改、无新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：回归测试与静态审查完成，运行验证待执行（约 85%）。
