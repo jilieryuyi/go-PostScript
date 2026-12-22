@@ -11476,3 +11476,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用现有 sharedFlushAppendAvailabilityStream fixture；无新增文件、fixture 或生产代码修改。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
 - 完成度：回归断言、开发计划及日志已提交；运行验证待本地执行（约 85%）。
+
+
+## Increment 2525 — 连续部分 Flush 的可用量递增
+
+- [x] 扩展既有 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`，复用现有 availability wrapper。
+- [x] 第一次部分 Flush 仅发布 `o` 时，断言 `BytesAvailable` 为 1。
+- [x] 第二次部分 Flush 发布累计前缀 `ol` 时，断言 `BytesAvailable` 为 2；仍留在 staged 缓冲区的后缀不计入可用量。
+- [x] 保留原有最终重试、字节顺序及 Flush EOF 断言；不新增测试函数、fixture 或文件，无生产代码修改。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
+- 完成度：回归断言与计划记录已提交，运行验证待本地执行（约 85%）。
