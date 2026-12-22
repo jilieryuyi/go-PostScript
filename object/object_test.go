@@ -15849,6 +15849,67 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		}
 	})
 
+	t.Run("write after ordinary EOF appends behind partial Flush suffix", func(t *testing.T) {
+		flushErr := errors.New("shared partial publication before EOF append")
+		stream := &sharedFlushAppendStream{
+			readable:   []byte("a"),
+			staged:     []byte("bc"),
+			flushLimit: 1,
+			flushErr:   flushErr,
+		}
+		availabilityStream := &sharedFlushAppendAvailabilityStream{sharedFlushAppendStream: stream}
+		file, err := NewFile(availabilityStream, availabilityStream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.Flush(); !errors.Is(err, flushErr) {
+			t.Fatalf("partial Flush = %v; want %v", err, flushErr)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+			t.Fatalf("Read published prefix = %d, %q, %v; want 1, b, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after published prefix = %d, %v; want ordinary EOF", n, err)
+		}
+		if file.flushEOF || file.DataEOFOrigin() != "" || file.IsClosed() ||
+			string(stream.readBytes) != "ab" || len(stream.readable) != 0 || string(stream.staged) != "c" {
+			t.Fatalf("state at ordinary EOF: flushEOF=%v origin=%q closed=%v readBytes=%q readable=%q staged=%q; want c staged and no flush EOF",
+				file.flushEOF, file.DataEOFOrigin(), file.IsClosed(), stream.readBytes, stream.readable, stream.staged)
+		}
+
+		if n, err := file.Write([]byte("d")); n != 1 || err != nil {
+			t.Fatalf("Write after ordinary EOF = %d, %v; want 1, nil", n, err)
+		}
+		if file.eof || file.pendingErr != nil || file.flushEOF || file.DataEOFOrigin() != "" ||
+			string(stream.staged) != "cd" || file.IsClosed() {
+			t.Fatalf("state after append: eof=%v pendingErr=%v flushEOF=%v origin=%q staged=%q closed=%v; want fresh epoch with cd staged",
+				file.eof, file.pendingErr, file.flushEOF, file.DataEOFOrigin(), stream.staged, file.IsClosed())
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable after append before Flush = %d, %v; want 0 published bytes", available, err)
+		}
+
+		stream.flushErr = nil
+		stream.flushLimit = 0
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry Flush after append = %v; want nil", err)
+		}
+		if stream.flushes != 2 || string(stream.readBytes) != "abcd" ||
+			len(stream.readable) != 0 || len(stream.staged) != 0 {
+			t.Fatalf("after retry Flush: flushes=%d readBytes=%q readable=%q staged=%q; want abcd consumed once",
+				stream.flushes, stream.readBytes, stream.readable, stream.staged)
+		}
+		if !file.eof || file.pendingErr != io.EOF || !file.flushEOF ||
+			!file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" || file.IsClosed() {
+			t.Fatalf("final state: eof=%v pendingErr=%v flushEOF=%v flushed=%v origin=%q closed=%v; want open flushfile EOF",
+				file.eof, file.pendingErr, file.flushEOF, file.WasFlushedToEOF(), file.DataEOFOrigin(), file.IsClosed())
+		}
+	})
+
 	t.Run("partial publication without pushback preserves staged suffix across append", func(t *testing.T) {
 		flushErr := errors.New("shared partial publication before interleaved append")
 		stream := &sharedFlushAppendStream{
