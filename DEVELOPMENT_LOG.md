@@ -8987,3 +8987,12 @@
 - 复用 object/object_test.go 既有测试函数与 sharedWriteCountStream，无新增测试函数、fixture、测试文件或生产代码。
 - 测试提交：6c920e783879f5a7dd1253d12bbf20159d13b6d8（含后续同提交序列中的 buffer 声明修正）。
 - Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2506：连续共享写入失败与恢复期间保持延迟读取错误顺序
+- 在既有 deferred read error/discard-unread 测试中增加连续写入序列：第一次零进度并返回 writer error，第二次部分提交并返回 writer error，第三次完整成功。
+- 验证 pushback 在零进度阶段保留、部分提交时清除；原始 deferred non-EOF read error 在连续写入过程中保留，后续成功写入不会将其吞掉。
+- 验证 deferred error 只交付一次；错误交付后 BytesAvailable 返回两个已提交字节，Read 依次读取 d、z，最后返回 EOF。
+- 复用 object/object_test.go 既有测试函数及 sharedWriteCountStream 的 writeCounts/writeErrors，无新增测试函数、fixture、测试文件或生产代码。
+- 测试提交：6ff1a84267158084c71dde965ba8b361d62ebe40。
+- Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
