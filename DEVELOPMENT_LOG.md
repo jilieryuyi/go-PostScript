@@ -7406,3 +7406,10 @@
 - 统一复用 `tokenTestArrayValues`，降低测试断言分叉风险；保留各用例的类型、长度、元素值及文件生命周期检查。
 - 修改范围仅为既有 `vm/vm_test.go`；不改生产代码、不新增文件。
 - 验证待本地运行 `go test ./vm -run 'TestTokenFileOperator(BOS|ShortReads)' -count=1 -v` 及完整测试；忽略 CI。
+
+
+## Increment 2208
+- 新失败集中指向 BOS 测试仍把 runtime-backed `*object.Array` 的 `Children` 当作有效数据，导致即使 token Kind 正确也被误判为空。
+- 修复空数组/空字符串、BOS 后 EOF、互相引用数组 wrapper、连续 BOS 根节点五处断言，改用 `tokenTestArrayValues`。
+- 保留数组实际内容及引用 identity 检查；只改既有 `vm/vm_test.go`，无生产代码改动、无新增文件。
+- 本地验证命令：`go test ./vm -run 'TestTokenFileOperator(BOS|SequentialBOS)' -count=1 -v`，随后 `go test ./... -count=1 -v -timeout 10s`；CI 忽略。
