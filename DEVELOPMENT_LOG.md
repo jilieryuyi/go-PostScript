@@ -9109,3 +9109,11 @@
 - 复用 dualAvailabilityReader；无生产代码修改，无新增测试函数、fixture 或测试文件。
 - 测试提交：12d041a84e1e07d7f8db809555fa255487033169。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+## 2026-12-23 — Increment 2521：补充 deferred EOF 的 BytesAvailable 状态转换
+
+- 在既有 TestFileUnreadBytePushbackPrecedesDeferredEOFWithLargerBuffer 中增加三个可用量检查点：数据+EOF 延迟交付时为 0；消费 pushback 但尚未交付 EOF 时为 0；EOF 交付后为 -1。
+- 保留原有 pushback 阶段的 1 字节断言，形成完整状态转换覆盖。
+- 复用 deferredErrorLenReader；无生产代码修改，无新增测试函数、fixture 或测试文件。
+- 测试提交：c35bdd6f7807bc31e9b47650c724e3f37b3e66f1。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
