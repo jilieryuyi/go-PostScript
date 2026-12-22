@@ -6559,3 +6559,11 @@
 - The diagnostics match an older source snapshot. User should update local checkout to latest `main` and rerun.
 - Could not execute Go tests because `git clone` failed to resolve `github.com` in this environment. Hosted CI results intentionally ignored.
 - Plan: `docs/plans/2026-12-22-reconcile-repeated-test-build-diagnostics-increment-2101.md`.
+
+
+## Increment 2102 — 2026-12-22: File test API mismatch repair
+- Fixed two test statements that treated `File.Write` as returning only an error.
+- Added `Write` methods to nilable typed endpoint fixture types; they deliberately panic if NewFile fails to reject typed-nil endpoints.
+- Static scan found no remaining one-result File.Write assignments, no VM Pop three-result assignments, and no duplicate lexer declarations at the cited lines in current main.
+- The lexer/VM diagnostics therefore describe an older local checkout. Full test execution remains unavailable because this environment cannot resolve github.com.
+- Plan: `docs/plans/2026-12-22-file-test-api-mismatch-repair-increment-2102.md`.
