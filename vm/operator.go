@@ -2898,6 +2898,12 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 				// operation; only an EOF-only token call owns closure.
 				tokenObject, _, found, parseErr := parseOneTokenSource(buffer)
 				if parseErr != nil {
+					// A malformed/incomplete composite is only known to be
+					// terminal once EOF has been observed. Finish the owned
+					// file lifecycle before returning the parse failure.
+					if closeErr := file.Close(); closeErr != nil {
+						return object.Object{}, false, fmt.Errorf("%v; vm: token: close after EOF parse error: %w", parseErr, closeErr)
+					}
 					return object.Object{}, false, parseErr
 				}
 				if found {
