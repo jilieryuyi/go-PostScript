@@ -4312,3 +4312,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Focused/full Go test execution pending; CI results ignored.
 - Test commit: `c227d31610b803032e13318ff6f0f62ebb748005`.
 - Plan: `docs/plans/2026-12-22-shared-flush-deferred-error-availability-increment-2350.md`.
+
+
+## Increment 2351 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added optional one-shot `readErr` support to the existing `sharedWriteCountStream` test fixture; nil preserves all existing fixture behavior.
+- [x] Added `TestReadWriteFileWritesAfterDeferredSharedReadErrorDelivery` to the existing shared File tests in `object/object_test.go`.
+- [x] Verified deferred non-EOF error delivery clears the pending error and revokes stale `UnreadByte` eligibility.
+- [x] Verified a subsequent successful shared write exposes exactly one byte through `BytesAvailable`, reads it once, then reaches EOF.
+- [x] No production code changes and no new test file.
+- [ ] Focused/full Go test execution pending; CI results ignored.
+- Test commit: `2af5f00331fc1e6cfa290a2a6a460fad597cf4d7`.
+- Plan: `docs/plans/2026-12-22-shared-write-after-deferred-read-error-increment-2351.md`.
