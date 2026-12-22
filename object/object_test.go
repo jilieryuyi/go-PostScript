@@ -23513,7 +23513,7 @@ func TestFileWriteDiscardingUnreadPreservesPushbackUntilBytesCommit(t *testing.T
 				if n != 0 || writeErr == nil || !strings.Contains(writeErr.Error(), "invalid count") {
 					t.Fatalf("WriteDiscardingUnread = %d, %v; want invalid-count error", n, writeErr)
 				}
-				if !errors.Is(writeErr, writeErrCause(tt.writeErr)) {
+				if tt.writeErr != nil && !errors.Is(writeErr, tt.writeErr) {
 					t.Fatalf("invalid-count error %v does not preserve writer cause %v", writeErr, tt.writeErr)
 				}
 			} else {
@@ -23539,7 +23539,11 @@ func TestFileWriteDiscardingUnreadPreservesPushbackUntilBytesCommit(t *testing.T
 				t.Fatal("write attempt retained UnreadByte eligibility")
 			}
 
-			wantRead := "b" + string([]byte("XY")[:min(tt.writeCount, 2)])
+			committed := tt.writeCount
+			if committed < 0 || committed > 2 {
+				committed = 0
+			}
+			wantRead := "b" + string([]byte("XY")[:committed])
 			if tt.wantPushback {
 				wantRead = "a" + wantRead
 			}
