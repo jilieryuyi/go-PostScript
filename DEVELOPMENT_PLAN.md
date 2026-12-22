@@ -8697,3 +8697,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行完整 go test ./... -count=1 -v -timeout 10s；忽略 CI 运行结果。当前仅通过 GitHub 文件接口修改代码，未执行本地 Go 测试。
 - 状态：生产代码修复已提交 main；专项与全量 Go 测试待验证。
 - 提交：f1b4d8416933299186a6a8d2f3e33fb663eb90a4。
+
+
+### Increment 2275 — 补齐 panic 操作数快照比较依赖
+
+- [x] 静态复核 Increment 2274 的 Execute panic 恢复路径时发现：新增的 `reflect.DeepEqual` 调用未导入标准库 `reflect`，会导致 vm 包编译失败。
+- [x] 在 `vm/execution.go` 的 import block 补齐 `reflect`，不改变运行时逻辑。
+- [x] 复用现有 `vm/vm_test.go` 测试，不新增测试文件。
+- [ ] 执行 Increment 2274 记录的三个定向回归测试及相关嵌套 Execute / panic 清理用例。
+- [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。当前 GitHub 文件接口不能执行 Go 命令，尚未验证编译与测试。
+- 状态：静态检查发现的编译问题已修复并提交 main；专项及全量测试待本地验证。
+- 代码提交：fec7baf98a726d0953594f6bf6959939d7e67c57。
