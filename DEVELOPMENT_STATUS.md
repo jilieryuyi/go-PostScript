@@ -4685,3 +4685,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] No production changes and no new test files.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Test adjustment commit: 2f610e704312c066ea8bdd3be3a2fcf230a81c49.
+
+
+## Increment 2419 — IMPLEMENTED / VALIDATION PENDING
+- [x] Corrected the endpoint assertions: UnreadByte keeps `a` in File's wrapper pushback, so the shared endpoint contains only committed output bytes.
+- [x] Expected endpoint contents are now `X` after one short write and `XZ` after repeated short writes.
+- [x] Retained the File.Read assertions that combine wrapper pushback with committed bytes as `aX` and `aXZ`.
+- [x] Rejected suffixes remain excluded; no production changes and no new test files.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Test fix commit: ad9d02e187ba98db23cd11f41a586f6b5505734a.
