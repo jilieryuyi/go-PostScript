@@ -37,6 +37,7 @@ type File struct {
 	pendingByte  byte
 	hasPending   bool
 	pendingCanUnread bool
+	pendingUnreadRevoked bool
 	coalescePending bool
 	literalizeNextToken bool
 	lastReadByte byte
@@ -179,8 +180,9 @@ func (f *File) Read(p []byte) (int, error) {
 		// Delivering the queued byte establishes a fresh logical read
 		// position. Its eligibility must not be inherited from the stale
 		// pre-write snapshot: the byte has now been consumed by this Read.
-		f.canUnread = true
+		f.canUnread = !f.pendingUnreadRevoked
 		f.pendingCanUnread = false
+		f.pendingUnreadRevoked = false
 		// Restore only the unread eligibility captured when this byte was
 		// pushed back. Host-side Discard/drain progress revokes the separate
 		// host-read eligibility, but does not invalidate this wrapper byte.
@@ -402,6 +404,7 @@ func (f *File) UnreadByte() error {
 	f.pendingByte = f.lastReadByte
 	f.hasPending = true
 	f.pendingCanUnread = f.canUnread
+	f.pendingUnreadRevoked = false
 	f.coalescePending = false
 	// Keep the last-read byte eligible for a subsequent unread after the
 	// pushed-back byte is consumed. hasPending prevents duplicate pushback
@@ -583,6 +586,7 @@ func (f *File) Flush() error {
 					// position unknowable; do not retain stale unread history.
 					f.canUnread = false
 					f.pendingCanUnread = false
+					if f.hasPending { f.pendingUnreadRevoked = true }
 					return fmt.Errorf("object: reader reported invalid buffered count %d", buffered)
 				}
 				if buffered > 0 {
@@ -594,6 +598,7 @@ func (f *File) Flush() error {
 						// do not let its later delivery restore stale eligibility.
 						f.canUnread = false
 						f.pendingCanUnread = false
+						if f.hasPending { f.pendingUnreadRevoked = true }
 						countErr := fmt.Errorf("object: reader discarded invalid count %d for requested length %d", discarded, buffered)
 						if err != nil {
 							return errors.Join(countErr, err)
@@ -607,6 +612,7 @@ func (f *File) Flush() error {
 						// eligible for another UnreadByte.
 						f.canUnread = false
 						f.pendingCanUnread = false
+						if f.hasPending { f.pendingUnreadRevoked = true }
 					}
 					if err != nil {
 						return err
