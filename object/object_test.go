@@ -25196,6 +25196,7 @@ func TestReadWriteFileSharedFlushInvalidReaderCountPreservesPublishedBytesAndPus
 	if n, gotErr := file.Read(one[:]); n != 1 || gotErr != nil || one[0] != 'a' {
 		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], gotErr)
 	}
+	initialReadBytes := len(stream.readBytes)
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte: %v", err)
 	}
@@ -25217,9 +25218,10 @@ func TestReadWriteFileSharedFlushInvalidReaderCountPreservesPublishedBytesAndPus
 	if gotErr := file.Flush(); gotErr != nil {
 		t.Fatalf("Flush retry after Reader recovery: %v", gotErr)
 	}
-	if stream.flushes != 2 || string(stream.readBytes) != "b" || len(stream.readable) != 0 || len(stream.staged) != 0 {
-		t.Fatalf("after retry: flushes=%d readBytes=%q readable=%q staged=%q; want b drained exactly once",
-			stream.flushes, stream.readBytes, stream.readable, stream.staged)
+	if stream.flushes != 2 || string(stream.readBytes[initialReadBytes:]) != "b" ||
+		string(stream.readBytes) != "ab" || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after retry: flushes=%d readBytes=%q newlyDrained=%q readable=%q staged=%q; want initial a plus b drained exactly once",
+			stream.flushes, stream.readBytes, stream.readBytes[initialReadBytes:], stream.readable, stream.staged)
 	}
 	if file.hasPending || file.canUnread || !file.eof || file.pendingErr != io.EOF || file.IsClosed() {
 		t.Fatalf("state after successful retry: pending=%v canUnread=%v eof=%v pendingErr=%v closed=%v; want cleared pushback, Flush EOF, open",
