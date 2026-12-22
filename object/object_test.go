@@ -14900,6 +14900,10 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("initial EOF = %d, %v; want EOF", n, err)
 		}
+		file.MarkEOFOrigin("readstring")
+		if got := file.DataEOFOrigin(); got != "readstring" {
+			t.Fatalf("origin before failed write = %q; want readstring", got)
+		}
 		if n, err := file.Write([]byte("b")); n != 0 || !errors.Is(err, writeErr) {
 			t.Fatalf("zero-progress Write = %d, %v; want 0 and original writer error", n, err)
 		}
@@ -14909,11 +14913,19 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("Read after failed zero-progress Write = %d, %v; want stable EOF", n, err)
 		}
+		if !file.observedDataEOF || file.DataEOFOrigin() != "readstring" {
+			t.Fatalf("failed write changed EOF ownership: observed=%v origin=%q; want preserved readstring",
+				file.observedDataEOF, file.DataEOFOrigin())
+		}
 
 		stream.writeErr = nil
 		stream.writeLimit = 1
 		if n, err := file.Write([]byte("b")); n != 1 || err != nil {
 			t.Fatalf("successful retry Write = %d, %v; want 1, nil", n, err)
+		}
+		if file.observedDataEOF || file.flushEOF || file.DataEOFOrigin() != "" {
+			t.Fatalf("successful write did not start fresh EOF epoch: observed=%v flushed=%v origin=%q",
+				file.observedDataEOF, file.flushEOF, file.DataEOFOrigin())
 		}
 		if available, err := file.BytesAvailable(); available != 1 || err != nil {
 			t.Fatalf("BytesAvailable after accepted retry = %d, %v; want 1, nil", available, err)
@@ -21814,11 +21826,19 @@ func TestReadWriteFileSharedWriteReopensEOFForCommittedBytesWithError(t *testing
 			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 				t.Fatalf("initial Read = %d, %v; want EOF", n, err)
 			}
+			file.MarkEOFOrigin("readstring")
+			if got := file.DataEOFOrigin(); got != "readstring" {
+				t.Fatalf("origin before committed write = %q; want readstring", got)
+			}
 			if n, err := file.Write([]byte(tt.input)); n != tt.writeCount || !errors.Is(err, tt.wantErr) {
 				t.Fatalf("Write = %d, %v; want %d, %v", n, err, tt.writeCount, tt.wantErr)
 			}
 			if file.eof || file.pendingErr != nil {
 				t.Fatalf("state after committed write: eof=%v pendingErr=%v; want reopened input epoch", file.eof, file.pendingErr)
+			}
+			if file.observedDataEOF || file.flushEOF || file.DataEOFOrigin() != "" {
+				t.Fatalf("EOF ownership after committed write: observed=%v flushed=%v origin=%q; want cleared epoch",
+					file.observedDataEOF, file.flushEOF, file.DataEOFOrigin())
 			}
 			if available, err := file.BytesAvailable(); err != nil || available != int64(len(tt.wantData)) {
 				t.Fatalf("BytesAvailable after committed write = %d, %v; want %d", available, err, len(tt.wantData))
