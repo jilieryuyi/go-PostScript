@@ -8609,3 +8609,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行该专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前环境无法通过 GitHub 文件接口执行 Go 命令，忽略 CI。
 - 状态：代码已提交 main；Go 测试待本地执行。
 - 提交：0eee8469bb545e699280dc8a1a77b3867ff888c0。
+
+
+## Increment 2246 — 覆盖字符串读取的最终写入访问错误
+- [x] 复核 Increment 2245：入口权限检查已返回 `invalidaccess`，但最终 `PutRange` 失败仍直接传播底层错误，缺少写入路径的错误分类兜底。
+- [x] readstring/readhexstring/readline 在最终写入失败时重新检查目标访问权限；目标不可写则将错误归类为 `invalidaccess`，可写目标仍原样传播其它写入错误。
+- [x] 复用 `TestFileStringReadAccessErrorsPreserveStreamForRead` 验证访问错误、操作数、目标内容及文件流不变；未增加测试文件。
+- [ ] 专项与完整 Go 测试待本地执行；不读取或依赖 CI 结果。
+- 状态：代码已提交 main；测试待本地执行。
+- 提交：8da5d619ca314d2d11a1f87fc37d099a77e8d936。
