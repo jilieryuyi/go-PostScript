@@ -2691,3 +2691,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
 - Plan archive: docs/plans/2026-12-22-empty-writestring-unread-state-increment-2080.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2081 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added empty-writehexstring shared-unread preservation coverage.
+- [x] Added non-empty writestring unread invalidation and subsequent stream-position coverage.
+- [x] Reused TestWriteStringAndWriteHexStringOperators in vm/vm_test.go; no production change or new test file.
+- [x] Test commit: 06aec833e9126440ee8bc6a0ccb3ff38e678f8b8.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Plan archive: docs/plans/2026-12-22-shared-unread-string-write-boundaries-increment-2081.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
