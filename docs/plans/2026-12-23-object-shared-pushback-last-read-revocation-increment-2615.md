@@ -27,3 +27,13 @@ Production change committed to `main`; static state-transition review complete. 
 **Completion:** implementation/static review complete; runtime verification pending (approximately 85% overall).
 
 **Commit:** `a987f376a9ef7c55836895cd28a5edc59ac118a2`.
+
+
+## Follow-up: revoke queued unread history on additional host transitions
+
+- [x] When a coalesced host Read returns an invalid count after delivering pushback, mark the requeued byte's unread history revoked.
+- [x] When a deferred non-EOF read error blocks Flush while pushback is queued, revoke the queued unread snapshot.
+- [x] When Flush drain returns an invalid count, revoke queued unread history.
+- [x] When a successful Flush drain advances host input while pushback is queued, revoke queued unread history.
+- [x] Add a regression test for deferred-error-blocked Flush and verify the queued byte remains readable but cannot resurrect stale UnreadByte eligibility.
+- [ ] Run focused and full Go test suites locally; execution is not available in this environment.
