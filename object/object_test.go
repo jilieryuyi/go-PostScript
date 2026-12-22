@@ -18274,6 +18274,58 @@ func TestFileUnreadByteSerializesWithInFlightRead(t *testing.T) {
 	}
 }
 
+func TestFileBytesAvailableWaitsForCloseToFinish(t *testing.T) {
+	closer := &blockingFileCloser{started: make(chan struct{}), release: make(chan struct{})}
+	file, err := NewFile(strings.NewReader("input"), nil, closer, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- file.Close() }()
+	select {
+	case <-closer.started:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not enter the blocking underlying closer")
+	}
+
+	availableStarted := make(chan struct{})
+	availableResult := make(chan struct {
+		count int64
+		err   error
+	}, 1)
+	go func() {
+		close(availableStarted)
+		count, err := file.BytesAvailable()
+		availableResult <- struct {
+			count int64
+			err   error
+		}{count: count, err: err}
+	}()
+	select {
+	case <-availableStarted:
+	case <-time.After(time.Second):
+		t.Fatal("BytesAvailable goroutine did not start")
+	}
+	select {
+	case result := <-availableResult:
+		t.Fatalf("BytesAvailable completed while Close held the file lock: %d, %v", result.count, result.err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(closer.release)
+	if err := <-closeResult; err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	result := <-availableResult
+	if result.count != -1 || result.err == nil || !strings.Contains(result.err.Error(), "closed") {
+		t.Fatalf("BytesAvailable after Close = %d, %v; want -1 and closed error", result.count, result.err)
+	}
+	if closer.calls != 1 || !file.IsClosed() {
+		t.Fatalf("underlying Close calls=%d IsClosed=%v; want 1, true", closer.calls, file.IsClosed())
+	}
+}
+
 func TestFileBytesAvailableSerializesWithInFlightRead(t *testing.T) {
 	reader := &blockingAvailableFileReader{
 		started: make(chan struct{}),
