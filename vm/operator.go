@@ -2884,29 +2884,37 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 		// stream operation to observe.
 		value, err := readStreamByteWithEOFPolicy(file, "token", false)
 		if err == io.EOF {
-			// Be defensive about readers that surface their terminal result
-			// immediately after the final delimiter: if removing the trailing
-			// whitespace yields one complete object, the token was already
-			// terminated and EOF belongs to the next operation.
+			// A trailing delimiter already completed the token; EOF belongs
+			// to the next operation, not to this token invocation.
 			if len(buffer) > 0 && isPostScriptWhitespace(buffer[len(buffer)-1]) {
 				tokenObject, _, found, parseErr := parseOneTokenSource(buffer[:len(buffer)-1])
 				if parseErr == nil && found {
 					return tokenObject, true, nil
 				}
 			}
-			// Token closes a host-owned endpoint when EOF terminates the
-			// stream. In-memory readers without a closer remain open so they
-			// can continue to report a stable false result on later calls.
+			if len(buffer) > 0 {
+				// EOF may terminate an otherwise complete final token. Return
+				// that token while leaving the deferred EOF for the next stream
+				// operation; only an EOF-only token call owns closure.
+				tokenObject, _, found, parseErr := parseOneTokenSource(buffer)
+				if parseErr != nil {
+					return object.Object{}, false, parseErr
+				}
+				if found {
+					if file.HasDeferredDataEOF() {
+						file.MarkDataEOFOrigin("token")
+					}
+					return tokenObject, true, nil
+				}
+			}
+			// Token closes a host-owned endpoint only when EOF itself is the
+			// result (there is no completed token to return).
 			if closeOnEOF {
 				if closeErr := file.Close(); closeErr != nil {
 					return object.Object{}, false, fmt.Errorf("vm: token: close at EOF: %w", closeErr)
 				}
 			}
-			if len(buffer) == 0 {
-				return object.Object{}, false, nil
-			}
-			tokenObject, _, _, parseErr := parseOneTokenSource(buffer)
-			return tokenObject, parseErr == nil, parseErr
+			return object.Object{}, false, nil
 		}
 		if err != nil {
 			return object.Object{}, false, err
@@ -4820,7 +4828,9 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// EOF padding an unmatched high nibble produces a valid final byte,
 	// but does not mean the requested destination was completely filled by
 	// a complete pair of input digits.
-	filled := false
+	// An empty destination is already completely filled and must succeed
+	// without reading or otherwise advancing the input stream.
+	filled := target.Len() == 0
 	// Preserve EOF ownership from token/readline. A data+EOF result first
 	// produced by this invocation is also owned here, including after partial
 	// hexadecimal input or an unmatched high nibble.
