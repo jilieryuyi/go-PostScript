@@ -9681,3 +9681,5 @@
 - 复用既有 `sharedFlushPartialDiscardStream`，仅在 `object/object_test.go` 增加测试函数，无新增测试文件或 fixture 类型，无生产代码修改。
 - 测试提交：`7a48cf147a51eeaafc8a8211e729401bfdc0d6ed`。
 - 本轮未执行 Go 测试；后续需运行定向及全量测试，CI 结果忽略。
+
+- 用户反馈 Increment 2591 首次 Flush 后 `bufferedCalls=1`，指出先前误判初始 Read 会调用该 fixture 的 Buffered。源码核对确认 Buffered 只在 Flush 路径调用；因此阈值应为 1：首次 Flush probe 仍报告缓冲长度，retry probe 返回 0。同步修正 2591 断言（1/2/3）及 2592 data+EOF 测试阈值/计数（1/2），确保 retry 真正 drain c+EOF。修复提交：`b0184d3ccd25dbd21d9e019faa733d8b00aa4135`。
