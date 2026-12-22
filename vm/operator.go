@@ -4765,11 +4765,12 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// a complete pair of input digits.
 	filled := false
 	// readhexstring reports EOF but never closes its caller-owned file.
+	// Do not take ownership of a deferred EOF left by a preceding token or
+	// readline operation. Only close when this invocation read the data
+	// that caused the deferred EOF.
+	inheritedDeferredEOF := file.HasDeferredDataEOF()
 	for len(decoded) < target.Len() {
-		// A deferred EOF returned together with the final input byte is
-		// terminal for this consuming operation. A later, independently
-		// observed EOF leaves caller-owned files open.
-		deferredDataEOF := file.HasDeferredDataEOF()
+		deferredDataEOF := !inheritedDeferredEOF && file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readhexstring", false)
 		if readErr == io.EOF {
 			if deferredDataEOF {
@@ -4967,12 +4968,13 @@ func operatorReadString(c *ExecutionContext) error {
 	}
 
 	// readstring reports EOF but never closes its caller-owned file.
+	// A deferred data+EOF condition already present at entry belongs to
+	// the operator that consumed that input (for example token/readline).
+	// This invocation only owns a deferred EOF that it causes itself.
+	inheritedDeferredEOF := file.HasDeferredDataEOF()
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
-		// Preserve the distinction between an EOF deferred alongside data
-		// and EOF discovered by a later read. Only the former transfers
-		// terminal close responsibility to this consuming operation.
-		deferredDataEOF := file.HasDeferredDataEOF()
+		deferredDataEOF := !inheritedDeferredEOF && file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readstring", false)
 		if readErr == io.EOF {
 			if deferredDataEOF {
