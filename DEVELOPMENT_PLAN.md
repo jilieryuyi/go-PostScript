@@ -10935,3 +10935,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证后续 Flush 重试仍可完成 drain 并进入 EOF，未新增测试文件。
 - [ ] 执行新增专项测试、相关 Flush/pushback 测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：对照回归测试和远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2471 — 无 pushback 的部分 Flush 读取错误撤销 unread 资格
+
+- [x] 修复 Flush drain：host Read 返回 n>0 与非 EOF 错误时，若没有仍排队的 wrapper pushback，立即撤销旧 canUnread。
+- [x] 仅在 drain 前确有 unread-eligible pushback 且该字节仍排队时保留资格，避免影响 Increment 2468/2469 的错误重试语义。
+- [x] 对齐既有 TestFileFlushInvalidatesUnreadAfterPartialInputProgress/reader_drain_returns_data_and_error 断言；不新增测试文件。
+- [ ] 运行该失败子测试、pushback 错误重试对照测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；Go 命令当前不可由 GitHub 文件接口执行，CI 忽略。
+- 完成度：生产修复与远程静态复核完成，运行验证待执行（约 85%）。
