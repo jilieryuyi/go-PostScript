@@ -16762,6 +16762,23 @@ func (w *contractWriter) Write(p []byte) (int, error) {
 	return w.count, nil
 }
 
+type sharedInvalidCountWithPendingEndpoint struct {
+	readCalls int
+	writeCount int
+}
+
+func (e *sharedInvalidCountWithPendingEndpoint) Read(p []byte) (int, error) {
+	e.readCalls++
+	if e.readCalls == 1 {
+		return copy(p, "a"), nil
+	}
+	return 0, io.EOF
+}
+
+func (e *sharedInvalidCountWithPendingEndpoint) Write([]byte) (int, error) {
+	return e.writeCount, nil
+}
+
 type sharedInvalidCountEndpoint struct {
 	writeCount int
 }
@@ -17019,6 +17036,34 @@ func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 			t.Fatalf("short Write = %d, %v; want 1, ErrShortWrite", n, err)
 		}
 	})
+
+	t.Run("invalid shared writer count preserves queued pushback and EOF", func(t *testing.T) {
+		endpoint := &sharedInvalidCountWithPendingEndpoint{writeCount: -1}
+		file, err := NewFile(endpoint, endpoint, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if n, err := file.Write([]byte("x")); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") {
+			t.Fatalf("invalid shared Write = %d, %v; want invalid-count error", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after invalid Write = %d, %v; want queued byte only", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("Read queued pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after queued pushback = %d, %v; want stable EOF", n, err)
+		}
+	})
+
 }
 
 
