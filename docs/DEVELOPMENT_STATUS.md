@@ -9699,3 +9699,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
 - 完成度：静态审查与回归更新 100%；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-repeated-errors-deferred-eof-increment-2594.md`。
+
+- [x] 修正成功重试的 Flush 调用次数断言：两次失败与一次成功合计 3 次；host read 仍为 2 次。
+- 修正提交：`d5d3fe80ed1b58f54f1e90b43765b2a43b06add3`。
