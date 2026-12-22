@@ -7607,3 +7607,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Assert complete pre/post operand-stack equality and unchanged destination contents in both permission tests.
 - [ ] Run focused repeat and procedure mutation/copy tests, then object/VM/full Go suites. CI ignored.
 - Status: test fixes committed; runtime verification pending.
+
+
+## Increment 2137 — Preserve malformed Array state and exec expansion atomicity
+- [x] Keep malformed Array objects with both nil backing payload and nil inline Children unchanged during runtime normalization; do not silently materialize them as valid empty arrays.
+- [x] Continue converting explicitly present inline Children (including a non-nil empty slice) into runtime Array backing storage.
+- [x] Correct the exec expansion capacity regression to inspect the normalized runtime Array backing values while retaining the original contents and operand-stack atomicity assertions.
+- [x] Re-audit the reported malformed Repeat case against current main: the existing procedure validation and regression assertion already cover identity-bearing Procedures with nil Children; no duplicate production change.
+- [ ] Run focused malformed Array/exec/Repeat tests and the full Go suite on a synchronized local checkout. CI ignored.
+- Status: source and regression updates committed; runtime validation pending.
