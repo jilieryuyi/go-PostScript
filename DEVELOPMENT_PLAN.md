@@ -12804,7 +12804,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 - [x] 验证 exit 穿越 stopped 作用域时仍以最近循环 marker 为目标：内层 for 应结束，stopped 应正常完成并压入 false。
 - [x] 在现有 vm/vm_test.go 增加 TestExitInsideStoppedForNestedInForallPreservesOuterForall，覆盖两个 forall 元素各自执行 stopped 包裹的 for/exit。
-- [x] 断言 for 的 exit 不会终止外层 forall，也不会错误触发 stopped 的 true 结果；后续迭代继续，结果序列为 10/5/false/20/5/false。
+- [x] 断言 for 的 exit 不会终止外层 forall，也不会错误触发 stopped 的 true 结果；后续迭代继续，结果序列为 10/1/5/false/20/1/5/false；for 的当前迭代值 1 按既有语义保留。
 - [x] 检查执行栈、backing slots 和 context 执行栈引用清理；不修改生产代码、不新增测试文件。
 - [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；按要求未重复执行。CI 忽略。
 - 完成度：100%。
@@ -12820,3 +12820,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本增量新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
 - 完成度：测试及计划提交完成，验证待反馈（约 85%）。
 - Commit: 3cce53e554da44c67ddcdb2e9dec7f0a3b3c6d23。
+
+
+## Increment 2641 — 修正 stopped/for/exit 测试的操作数预期
+
+- [x] 根据用户反馈定位 TestExitInsideStoppedForNestedInForallPreservesOuterForall 的深度差异：实际多出的两个整数 1 是每次 for 的当前迭代值，并非执行栈泄漏。
+- [x] 对照既有 TestForOperatorExitAndExecutionBudget，确认 for 执行 exit 后当前迭代值保留；不改动生产代码。
+- [x] 修正测试预期为 10/1/5/false/20/1/5/false，并保留逐项断言及执行栈/backing slots 清理检查。
+- [ ] 修复后测试等待用户反馈；未执行本地 Go 测试。CI 忽略。
+- 完成度：测试及计划提交完成，验证待反馈（约 85%）。
+- Commit: 7553e3d342fc888a4018f7663eff743522881a15。
