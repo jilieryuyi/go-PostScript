@@ -34,3 +34,8 @@ The connected GitHub repository interface can inspect and update files but has n
 - The first added post-pushback availability assertion failed because the sharedFlushAppendStream fixture did not implement Len() or Buffered(); for opaque readers, BytesAvailable correctly returns -1 when no pushed-back byte remains.
 - Added sharedFlushAppendAvailabilityStream, embedding the existing fixture and exposing Len(), scoped only to this test. This lets the regression assert the published byte (1), drained buffer (0), and observed EOF (-1) without changing unrelated fixtures.
 - Correction commit: 95599451eb434d473d6556a3843d3093eb39904a.
+
+## Follow-up count correction
+- The failed-Flush state contains both retained wrapper pushback `a` and the writer-published readable byte `b`; the test fixture Len() reports one underlying byte, and BytesAvailable correctly adds the pushback byte. The expected count at this point is therefore 2, not 1.
+- After reading `a`, one byte (`b`) remains (1); after reading `b`, availability is 0 until EOF is observed, then -1.
+- Corrected test commit: 47747fa41575418fb39d47500d88846cc6b994ff.
