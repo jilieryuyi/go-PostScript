@@ -14875,6 +14875,9 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if err := file.Flush(); !errors.Is(err, flushErr) {
 			t.Fatalf("first Flush = %v; want writer error %v", err, flushErr)
 		}
+		// Model a transient host Flush failure: the published prefix is committed,
+		// and a later input Flush retry is allowed to complete successfully.
+		stream.flushErr = nil
 		if file.pendingErr != readErr || file.canUnread || file.hasPending || string(stream.readable) != "b" || len(stream.staged) != 0 {
 			t.Fatalf("state after writer Flush error: pendingErr=%v canUnread=%v pending=%v readable=%q staged=%q; want deferred error retained, stale unread revoked, b published",
 				file.pendingErr, file.canUnread, file.hasPending, stream.readable, stream.staged)
