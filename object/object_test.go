@@ -17379,6 +17379,9 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 		if err := file.Close(); err != nil {
 			t.Fatalf("first Close: %v", err)
 		}
+		if err := file.CloseError(); err != nil {
+			t.Errorf("CloseError() after successful Close = %v; want nil", err)
+		}
 		if err := file.Close(); err != nil {
 			t.Fatalf("second Close: %v; want nil", err)
 		}
