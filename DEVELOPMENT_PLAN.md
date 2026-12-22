@@ -8600,3 +8600,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 后续审查：同步修正 readstring/readhexstring 注释，明确本次调用首次取得 data+EOF 时仍由当前操作负责 Close 及传播 Close 错误；入口已存在的上游 EOF 仍保持原 owner。
 - 状态：生产代码与语义注释已提交 main；测试待本地执行（当前容器无法解析 github.com，不能克隆仓库运行 Go 测试）。
 - 提交：62acdb517f9156a2992b0e7897a173eef002db45、01ded21c6df66abc375cde35092f40be5d48bb50。
+
+
+## Increment 2245 — 统一文件字符串读取目标访问错误
+- [x] 根据 `TestFileStringReadAccessErrorsPreserveStreamForRead` 定位 readstring/readhexstring/readline 对只读目标字符串返回普通错误描述，未包含 PostScript 的 `invalidaccess` 错误类型。
+- [x] 三个操作在读取前统一返回带 `invalidaccess` 标识的访问错误；不触碰输入流、目标字符串内容或操作数栈。
+- [x] 复用现有访问错误与流可恢复性回归测试，不新增测试文件。
+- [ ] 执行该专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前环境无法通过 GitHub 文件接口执行 Go 命令，忽略 CI。
+- 状态：代码已提交 main；Go 测试待本地执行。
+- 提交：0eee8469bb545e699280dc8a1a77b3867ff888c0。
