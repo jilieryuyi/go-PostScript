@@ -5696,3 +5696,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 修复 Increment 2546 报错：writeLimit=2 会限制后续每次 Write 调用，后缀重试前需恢复 writeLimit=0；此前返回 2, short write 是测试 fixture 限制残留。
 - 保留部分写入错误注入、完整后缀重试、最终 oldnewagain 数据顺序及 flushfile EOF ownership 断言。仅修改测试，无生产代码修改、无新增文件/函数/fixture。修复提交：6757a884d9c079c73e782b8119137d5690d9d716。
 - [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2548 — TEST EXTENDED / GO TEST RUN PENDING
+- Flush EOF 已交付后，首次 discard-unread 写入部分提交 ag 并失败；普通 Write 重试再部分提交 a 并返回独立错误；最终切回 WriteDiscardingUnread 提交 in。
+- 验证第二次失败后 staged=aga，旧 EOF/pending/deferred/flush ownership 不复活；最终 staged=again，Flush 后输出 oldnewagain 且 EOF ownership 为 flushfile。
+- 复用既有 object/object_test.go 测试和 sharedFlushAppendStream，无生产代码修改、无新增文件/函数/fixture。测试提交：a72abf18d4293192e30c834122916f78a3b6b17b。
+- [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
