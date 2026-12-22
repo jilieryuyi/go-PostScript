@@ -31262,6 +31262,74 @@ func TestTokenOperatorRemainderInheritsReadOnlyAccess(t *testing.T) {
 	}
 }
 
+func TestCloseFileOperatorClosesSharedReadWriteEndpointAndReleasesPushback(t *testing.T) {
+	endpoint := &vmFlushPublishingEndpoint{}
+	file, err := object.NewFile(endpoint, endpoint, endpoint, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	endpoint.readable.WriteByte('x')
+
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+	if err := interpreter.Execute(readProgram); err != nil {
+		t.Fatalf("read shared endpoint byte: %v", err)
+	}
+	wantRead := []object.Object{
+		{Kind: object.IntegerKind, Value: int64('x')},
+		{Kind: object.BooleanKind, Value: true},
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, wantRead) {
+		t.Fatalf("stack after read = %#v; want %#v", context.OperandStack.values, wantRead)
+	}
+	if _, err := context.OperandStack.Pop(); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := context.OperandStack.Pop(); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	unreadProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "unread", Executable: true}}}
+	if err := interpreter.Execute(unreadProgram); err != nil {
+		t.Fatalf("unread shared endpoint byte: %v", err)
+	}
+
+	closeProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
+	if err := interpreter.Execute(closeProgram); err != nil {
+		t.Fatalf("closefile shared ReadWrite endpoint: %v", err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("stack after closefile = %#v; want empty", context.OperandStack.values)
+	}
+	if !file.IsClosed() || endpoint.flushes != 1 || endpoint.closeCalls != 1 {
+		t.Fatalf("after closefile: closed=%v flushes=%d closes=%d; want true/1/1",
+			file.IsClosed(), endpoint.flushes, endpoint.closeCalls)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}); err == nil {
+		t.Fatal("closefile without a file operand unexpectedly succeeded")
+	}
+	if endpoint.flushes != 1 || endpoint.closeCalls != 1 {
+		t.Fatalf("endpoint calls changed after empty-stack closefile: flushes=%d closes=%d", endpoint.flushes, endpoint.closeCalls)
+	}
+}
+
 func TestCloseFileOperatorFlushErrorStillFinalizesAndRetries(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
@@ -34783,10 +34851,11 @@ func (e *vmRecoveringFlushEndpoint) Flush() error {
 }
 
 type vmFlushPublishingEndpoint struct {
-	readable bytes.Buffer
-	pending  []byte
-	flushErr error
-	flushes  int
+	readable   bytes.Buffer
+	pending    []byte
+	flushErr   error
+	flushes    int
+	closeCalls int
 }
 
 func (e *vmFlushPublishingEndpoint) Read(p []byte) (int, error) {
@@ -34803,6 +34872,11 @@ func (e *vmFlushPublishingEndpoint) Flush() error {
 	_, _ = e.readable.Write(e.pending)
 	e.pending = nil
 	return e.flushErr
+}
+
+func (e *vmFlushPublishingEndpoint) Close() error {
+	e.closeCalls++
+	return nil
 }
 
 type vmBlockingReadWriteEndpoint struct {
