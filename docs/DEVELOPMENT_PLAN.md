@@ -8995,3 +8995,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local Go runtime verification pending; ignore CI.
 - Status: static audit complete; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-file-bytesavailable-audit-increment-2503.md`.
+
+
+### Increment 2504 — File.Close lifecycle audit
+- [x] Audit output Flush ordering, endpoint Close attempts, and combined error preservation.
+- [x] Audit terminal state cleanup, repeated/concurrent Close, and shared endpoint single-close ownership.
+- [x] Audit typed-nil optional closer handling and synchronization with in-flight operations.
+- [x] Existing Object tests cover the reviewed paths; no demonstrated source defect or justified test gap.
+- [ ] Local Go runtime verification pending; ignore CI.
+- Status: static audit complete; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-file-close-lifecycle-audit-increment-2504.md`.
