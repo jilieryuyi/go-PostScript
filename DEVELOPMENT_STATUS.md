@@ -3815,3 +3815,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：测试实现、静态审查、计划与进度记录 100%；运行验证待执行（整体约 85%）。
 - 测试提交：`890af8f5bcfe5d168dfa943f438b47a573c038e3`。
 - 计划：`docs/plans/2026-12-22-nil-identity-array-access-scopes-increment-2299.md`。
+
+
+## Increment 2300 — IMPLEMENTED / LOCAL VALIDATION PENDING
+- [x] 新增 `TestIdentityArrayAccessTransitionsInterleavedWithBackingStorageChanges`。
+- [x] 覆盖 ReadOnly 下 backing slice 外部更新可见、Array API 写入仍被拒绝。
+- [x] 覆盖 ReadOnly 派生 Slice 后通过子 view 收紧 ExecuteOnly，所有 Identity aliases 状态一致。
+- [x] 覆盖 ExecuteOnly 下最新 backing 数据的 ExecutableValues 快照及后建 alias。
+- [x] 覆盖后建 alias 收紧 NoAccess 后新旧 aliases 全部拒绝执行快照。
+- [x] 测试集中于 object/object_test.go，无新增测试文件、无生产代码修改。
+- [ ] 本地执行 `go test ./object -run '^TestIdentityArrayAccessTransitionsInterleavedWithBackingStorageChanges$' -count=1 -v`。
+- [ ] 本地执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 完成度：实现、静态审查、计划及进度记录 100%；运行验证待执行（整体约 85%）。
+- 测试提交：`790678a009f5404a245c3eab90a46e4b6ea207ff`。
+- 计划：`docs/plans/2026-12-22-identity-access-storage-interleaving-increment-2300.md`。
