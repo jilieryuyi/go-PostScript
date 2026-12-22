@@ -7631,3 +7631,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Restore the ExecuteOnly Array regression to its observed source-order operand expectation (21 then 22 when popped).
 - [ ] Run the three reported focused tests and full Go tests on a synchronized checkout; CI ignored.
 - Status: changes committed; local runtime verification pending.
+
+
+## Increment 2140 — Preserve primary execution errors during metadata rollback
+- [x] Defer permanent dictionary metadata corruption reporting to Execute transaction cleanup so a later language-level error (such as ErrUndefinedName) remains the primary returned error.
+- [x] Keep stack identity checks immediate while allowing execution to proceed after metadata-only mutation; cleanup restores the permanent metadata before returning.
+- [ ] Re-run the three reported focused tests and full Go suite on a synchronized checkout; CI ignored.
+- Status: source committed; local runtime verification pending.
