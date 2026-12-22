@@ -4598,3 +4598,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Only modified the existing object/object_test.go; no production changes or new test files.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Test commit: 73047c6b40354806bb29dfa375b33482e35977f8.
+
+
+## Increment 2412 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadError.
+- [x] Added a positive short write that commits one byte while also returning a writer error.
+- [x] Verified the committed byte opens the shared input epoch while pushback and the deferred read error remain preserved.
+- [x] Verified read order: pushback `a`, original deferred read error, committed byte `X`, then EOF.
+- [x] Kept coverage in object/object_test.go; no new test file and no production changes.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Test commit: 1e9238a93a6e1632ea227b7335b6ca6cfbec5d85.
