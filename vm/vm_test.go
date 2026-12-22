@@ -34331,9 +34331,9 @@ func (e *vmSharedFlushReadWriteEndpoint) Close() error {
 
 
 type vmBlockingFlushWriter struct {
-	calls   int
-	entered chan struct{}
-	release chan struct{}
+	calls    int
+	entered  chan struct{}
+	release  chan struct{}
 	firstErr error
 }
 
@@ -34346,6 +34346,7 @@ func (w *vmBlockingFlushWriter) Flush() error {
 	if w.calls == 1 {
 		close(w.entered)
 		<-w.release
+		return w.firstErr
 	}
 	return nil
 }
