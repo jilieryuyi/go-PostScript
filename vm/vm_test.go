@@ -50166,6 +50166,68 @@ func TestSharedReadWriteFlushFailureInvalidatesStaleEOF(t *testing.T) {
 }
 
 
+func TestFlushFileOperatorSharedPublishThenErrorPreservesOperandAndReadability(t *testing.T) {
+	flushErr := errors.New("publish then fail")
+	endpoint := &vmFlushPublishingEndpoint{flushErr: flushErr}
+	file, err := object.NewFile(endpoint, endpoint, nil, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var buffer [1]byte
+	if n, readErr := file.Read(buffer[:]); n != 0 || readErr != io.EOF {
+		t.Fatalf("initial Read = %d, %v; want 0, EOF", n, readErr)
+	}
+	endpoint.pending = append(endpoint.pending, 'x')
+
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(91)}
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	flushProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "flushfile", Executable: true}}}
+	if err := interpreter.Execute(flushProgram); !errors.Is(err, flushErr) {
+		t.Fatalf("flushfile error = %v; want %v", err, flushErr)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel, fileValue}) {
+		t.Fatalf("operands after publishing flush error = %#v; want sentinel and file", context.OperandStack.values)
+	}
+	if file.IsClosed() || endpoint.flushes != 1 {
+		t.Fatalf("file after publishing flush error: closed=%v flushes=%d; want open / 1", file.IsClosed(), endpoint.flushes)
+	}
+
+	readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
+	if err := interpreter.Execute(readProgram); err != nil {
+		t.Fatalf("read published byte after flushfile error: %v", err)
+	}
+	want := []object.Object{
+		sentinel,
+		{Kind: object.IntegerKind, Value: int64('x')},
+		{Kind: object.BooleanKind, Value: true},
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, want) {
+		t.Fatalf("stack after reading published byte = %#v; want %#v", context.OperandStack.values, want)
+	}
+	if endpoint.readable.Len() != 0 {
+		t.Fatalf("published bytes remaining after read = %q; want empty", endpoint.readable.String())
+	}
+}
+
 func TestSharedReadWriteSuccessfulFlushDrainsPublishedBytesExactlyOnce(t *testing.T) {
 	endpoint := &vmFlushPublishingEndpoint{}
 	file, err := object.NewFile(endpoint, endpoint, nil, object.FileReadWrite)
