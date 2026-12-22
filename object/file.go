@@ -174,10 +174,10 @@ func (f *File) Read(p []byte) (int, error) {
 		f.hasPending = false
 		f.lastReadByte = p[0]
 		f.canUnread = true
-		// Shared endpoints may have bytes appended after pushback. Return
-		// the restored byte first so the write remains visible to the next
-		// Read call rather than being coalesced into this one.
-		if f.sharedIO || f.pendingErr != nil || len(p) == 1 {
+		// Preserve a queued terminal result, but after a shared writer has
+		// reopened the input epoch, coalesce the restored byte with newly
+		// published endpoint bytes when the caller's buffer has room.
+		if f.pendingErr != nil || f.eof || len(p) == 1 {
 			return 1, nil
 		}
 		n, err := f.reader.Read(p[1:])
