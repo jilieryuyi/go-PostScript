@@ -8503,3 +8503,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 更新 vm 包两个 helper 单测调用，显式传入 closeDeferredDataEOF=true，修复参数数量不匹配的构建错误。
 - [ ] 本地 gofmt -w object/file.go vm/vm_test.go；运行 object 的三个失败测试及相关回推/EOF测试，再运行 go test ./... -count=1 -v -timeout 10s。尚未在 GitHub 文件接口环境执行 Go 测试；忽略 CI。
 - 状态：代码和计划已提交 main，测试待本地验证。
+
+
+## Increment 2235 — 保留共享端点 EOF 的回推边界
+- [x] 复核 Increment 2234：普通只读文件的回推字节后需要继续调用底层 Reader，以校验剩余缓冲区上的非法计数并恢复回推字节。
+- [x] 补回共享 ReadWrite 端点的原有边界保护：若共享端点已观察到 EOF 且尚未发生追加写入，消费回推字节后不得继续探测底层 Reader；只有共享写入已追加数据或 EOF 尚未观察时才继续读取。
+- [x] 确认三个 object 回归测试仍在原有 object/object_test.go 中，VM 两处 helper 测试调用均已传入显式策略参数。
+- [ ] 本地运行三个报告失败用例、共享端点 EOF/追加写入相关用例，以及完整 go test ./... -count=1 -v -timeout 10s。当前 GitHub 文件接口不能执行 Go 测试；CI 结果忽略。
+- 状态：兼容性修正已提交 main，测试待本地验证。
