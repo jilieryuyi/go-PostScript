@@ -9683,3 +9683,21 @@
 - 本轮未执行 Go 测试；后续需运行定向及全量测试，CI 结果忽略。
 
 - 用户反馈 Increment 2591 首次 Flush 后 `bufferedCalls=1`，指出先前误判初始 Read 会调用该 fixture 的 Buffered。源码核对确认 Buffered 只在 Flush 路径调用；因此阈值应为 1：首次 Flush probe 仍报告缓冲长度，retry probe 返回 0。同步修正 2591 断言（1/2/3）及 2592 data+EOF 测试阈值/计数（1/2），确保 retry 真正 drain c+EOF。修复提交：`b0184d3ccd25dbd21d9e019faa733d8b00aa4135`。
+
+
+## 2026-12-23 — Increment 2593: Shared Flush replaces deferred data EOF ownership
+
+- Audited the transition from deferred data-bearing EOF through UnreadByte to a new shared writer Flush epoch.
+- Added `TestReadWriteFileSharedFlushReplacesDeferredDataEOFWithFlushEOF` in the existing `object/object_test.go`: old data arrives with EOF, the final byte is pushed back, then Flush publishes/drains new data.
+- Assertions cover exactly-once host consumption, replacement of prior `readstring` EOF origin with `flushfile`, discarded pushback, open-file lifecycle, and stable subsequent EOF.
+- Reused `sharedFlushAppendStream`; no production code, fixture type, or test file added.
+- Corrected the pre-Flush coalescing expectation: UnreadByte clears `coalescePending`; shared writer Flush arms it when reopening the EOF epoch. Commit: `a74bcbf32a46dc255b458da0b9a97652bf6a6edd`.
+- Local Go tests remain unexecuted through the connected GitHub interface; CI results ignored.
+
+## 2026-12-23 — Increment 2594: Repeated shared writer Flush errors with deferred EOF pushback
+
+- Extended the existing shared writer Flush error subtest to perform a second consecutive failing Flush before consuming queued pushback.
+- Assertions verify that the second failure does not cause another host read, consume/reorder pushback, restore deferred data-EOF ownership, or close the file; pushback eligibility and coalescing remain intact.
+- No production code, fixture type, or test file added.
+- Corrected retry count: two failed Flush attempts plus one successful retry means three writer Flush calls; host reads remain two. Commit: `d5d3fe80ed1b58f54f1e90b43765b2a43b06add3`.
+- Runtime Go tests remain pending local execution; CI ignored.
