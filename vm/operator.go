@@ -3289,7 +3289,10 @@ func normalizeRuntimeObject(value object.Object) object.Object {
 			value.Value = object.StringFromText(text)
 		}
 	}
-	if value.Kind == object.ArrayKind && value.Value == nil {
+	// A non-nil Children slice is the explicit inline-storage representation.
+	// Nil Children together with a nil Value is malformed and must remain so;
+	// materializing it as an empty runtime Array would hide invalid contents.
+	if value.Kind == object.ArrayKind && value.Value == nil && value.Children != nil {
 		value.Value = object.ArrayFrom(value.Children)
 		value.Children = nil
 	}
