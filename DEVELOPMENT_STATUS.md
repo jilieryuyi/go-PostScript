@@ -2724,3 +2724,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Previous Go CI #5564 for source bba72ed0 was queued without Runner steps; validation is not claimed.
 - Plan archive: docs/plans/2026-12-22-partial-string-write-error-stack-increment-2083.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2084 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added stateful short-then-full writer coverage for writestring and writehexstring.
+- [x] Verified first attempts return io.ErrShortWrite and preserve operands despite publishing a prefix.
+- [x] Verified retrying the whole operand duplicates the accepted prefix (writestring: ddata; writehexstring: 44142); this documents that preserved operands do not make blind retries safe.
+- [x] Verified successful second attempts consume operands; reused vm/vm_test.go without production changes or new test files.
+- [x] Source commits: 2fad60ae3409214dc83c93e37c44c7c97147b389 (initial test), c511de1de7cd854d6fc23a672f72e494ce3b64cf (corrected expected output).
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Previous Go CI #5565 for source 90017951 was queued without Runner steps; validation is not claimed.
+- Plan archive: docs/plans/2026-12-22-partial-write-retry-duplication-increment-2084.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
