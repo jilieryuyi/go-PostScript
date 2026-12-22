@@ -97,3 +97,11 @@ The latest supplied 8-failure report matches assertions and build references tha
 - [x] String readers close immediate EOF and EOF owned by their own earlier exact-fill invocation, but leave token/readline-owned EOF open.
 - [x] Reset EOF ownership when shared endpoints receive new input, including after the previous EOF has already been delivered.
 - [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
+
+ 
+## Increment 2248 — Correct producer comparisons and explicit upstream stamps
+- [x] Correct readstring's inherited-EOF comparison to exclude readstring itself (not readhexstring).
+- [x] Explicitly stamp token ownership when a completed atomic token leaves deferred EOF pending.
+- [x] Explicitly stamp readline ownership when its terminating line byte carries deferred EOF.
+- [x] Reuse existing token/readline-to-string-reader lifecycle regression tests.
+- [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
