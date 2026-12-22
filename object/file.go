@@ -611,6 +611,11 @@ func (f *File) Flush() error {
 					if readErr == nil || readErr == io.EOF {
 						f.canUnread = false
 						drainAdvanced = true
+					} else if !preservePushbackUnread || !f.hasPending {
+						// Data returned with a non-EOF error still advances the
+						// host reader. Preserve the prior unread eligibility only
+						// when its pushed-back byte remains queued for delivery.
+						f.canUnread = false
 					}
 				} else if !f.hasPending {
 					// An empty host read supersedes the previous successful
