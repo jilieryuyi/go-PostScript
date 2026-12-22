@@ -10662,3 +10662,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] fixture 与测试集中放入 object/object_test.go，无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+## Increment 2445 — BytesAvailable 与共享 Write 的并发序列化
+
+- [x] 复用既有 blockingSharedReadWriteFile，在共享 ReadWrite endpoint 的 Write 阶段可控阻塞。
+- [x] 写入阻塞期间并发调用 BytesAvailable，验证查询不能越过 File 锁提前观察共享 endpoint 状态。
+- [x] 释放 Write 后验证 BytesAvailable 正常完成，并对不提供 Len/Buffered 的 reader 返回 -1、nil。
+- [x] 验证查询与写入均不意外关闭 File；测试放入既有 object/object_test.go。
+- [x] 复用现有 fixture，无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
