@@ -15418,7 +15418,7 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		}
 		if file.hasPending || file.coalescePending || !file.flushEOF ||
 			file.DataEOFOrigin() != "flushfile" || !file.WasFlushedToEOF() ||
-			file.pendingErr != io.EOF || !!file.IsClosed() ||
+			file.pendingErr != io.EOF || file.IsClosed() ||
 			string(stream.readBytes) != "ax" || len(stream.readable) != 0 || len(stream.staged) != 0 {
 			t.Fatalf("state after Flush: pending=%v coalesce=%v flushEOF=%v origin=%q flushed=%v pendingErr=%v open=%v readBytes=%q readable=%q staged=%q; want pushback discarded and accepted x drained to flushfile EOF",
 				file.hasPending, file.coalescePending, file.flushEOF, file.DataEOFOrigin(), file.WasFlushedToEOF(),
