@@ -15817,12 +15817,14 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 			name       string
 			discardN   int
 			discardErr error
-			wantErr    error
+			wantErr          error
+			wantInvalidCount bool
 		}{
 			{name: "discard error", discardErr: discardErr, wantErr: discardErr},
 			{name: "partial discard", discardN: 0, wantErr: io.ErrUnexpectedEOF},
-			{name: "negative discard count", discardN: -1, wantErr: io.ErrUnexpectedEOF},
-			{name: "oversized discard count", discardN: 2, wantErr: io.ErrUnexpectedEOF},
+			{name: "negative discard count", discardN: -1, wantInvalidCount: true},
+			{name: "oversized discard count", discardN: 2, wantInvalidCount: true},
+			{name: "invalid count and discard error", discardN: -1, discardErr: discardErr, wantInvalidCount: true, wantErr: discardErr},
 		}
 		for _, tc := range cases {
 			t.Run(tc.name, func(t *testing.T) {
@@ -15844,6 +15846,8 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 				}
 				if err := file.Flush(); !errors.Is(err, tc.wantErr) {
 					t.Fatalf("Flush error = %v, want %v", err, tc.wantErr)
+				} else if tc.wantInvalidCount && !strings.Contains(err.Error(), "invalid count") {
+					t.Fatalf("Flush error = %v, want invalid discard count", err)
 				}
 				if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 					t.Fatalf("Read after failed Flush = %d, %q, %v; want preserved byte a", n, one[0], err)
