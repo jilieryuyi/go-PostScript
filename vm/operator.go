@@ -2907,10 +2907,11 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 					// before the caller's operand stack is changed. A token that
 					// already consumed trailing whitespace takes the branch above
 					// and leaves EOF for the next stream operation.
-					if closeOnEOF {
-						if closeErr := file.Close(); closeErr != nil {
-							return object.Object{}, false, fmt.Errorf("vm: token: close at token EOF: %w", closeErr)
-						}
+					// EOF completed this token, so close the File state even
+					// when it has no host closer. Close is idempotent and invokes
+					// the host closer exactly once when one is present.
+					if closeErr := file.Close(); closeErr != nil {
+						return object.Object{}, false, fmt.Errorf("vm: token: close at token EOF: %w", closeErr)
 					}
 					return tokenObject, true, nil
 				}
