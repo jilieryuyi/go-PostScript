@@ -3455,7 +3455,7 @@ Regression test committed to main; formatting, execution, and CI validation pend
 修复 `TestTokenFileOperatorBOSFollowedByASCIIComposites` 在四种 BOS 编码和 normal/extended 头组合下报告的外层 ASCII 数组结构断言失败。
 
 ### Diagnosis
-文件版 `token` 对扫描到的 ASCII 复合对象调用 `parseOneTokenSource`，再经 `object.Convert` 生成运行时对象。运行时数组与字典分别由 `*object.Array`、`*object.Dictionary` 承载；`Object.Children` 是转换前/内联复合表示，不能用于断言已物化的运行时对象内容。失败来自测试检查了错误的表示层，不是 BOS/ASCII token 解析缺陷。
+文件版 `token` 对扫描到的 ASCII 复合对象调用 `parseOneTokenSource`，再经 `object.Convert` 生成运行时对象。顶层数组会由 `normalizeRuntimeObject` 物化为 `*object.Array`，但该规范化不递归处理其子元素；嵌套数组仍可能以 `Object.Children` 内联表示。解析器字典也可能以内联 Children 表示。Increment 2186 已补正这一层级差异。
 
 ### Changes
 - 将嵌套数组检查改为通过 `*object.Array` 的 `Len/Get` 逐层验证值 1、2、3。
