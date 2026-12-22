@@ -8789,3 +8789,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行 `go test ./vm ./object -count=1 -timeout 10s`，再执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：错误消息兼容性修正已提交 main；未运行 Go 测试，Increment 2281/2282 的专项与全量验证仍待执行。
 - 提交：af22b37d3378e3ccc03eae0e5f3863452eb23b05。
+
+
+### Increment 2283 — 修复永久字典错误优先级与 panic 预算回滚
+
+- [x] 将永久字典元数据篡改从 operator callback 的即时返回改为 Execute 级完整性标记：callback 后立即恢复 SystemDictionary、UserDictionary 和 userDictionaryIdentity，确保同一程序后续对象仍在可信字典状态下执行。
+- [x] 若后续程序执行成功，在 Execute 结束时返回永久字典完整性错误；若后续出现 ErrUndefinedName 等语言/运行时错误，则保留后续错误为主错误，同时由 deferred cleanup 回滚字典栈。
+- [x] 修复 operator panic 的步骤计费回滚：panic 视为 Execute 事务中止，恢复到 Execute 入口 steps；普通返回错误仍保留已完成 dispatch 的步骤计费。
+- [x] 复用现有 vm/vm_test.go 用例覆盖永久字典元数据篡改、后续 ErrUndefinedName 优先级及 panic 后 budget/random-state 恢复，不新增测试文件。
+- [ ] 执行 `TestExecuteRestoresPermanentDictionaryMetadataAfterOperatorMutation`、`TestExecuteRestoresPermanentMetadataAfterLaterExecutionFailure`、`TestExecutePanicRestoresExecutionBudgetAndRandomState`。
+- [ ] 执行 VM 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：生产逻辑已提交 main；未执行 Go 测试。用户日志中的永久字典错误文本仍是旧版本，需确认本地工作树已同步到包含 Increment 2282/2283 的最新 main。
+- 代码提交：b6514030bd65c0a1c8945a4edda00a1f7ba0ad45。
