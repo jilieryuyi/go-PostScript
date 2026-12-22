@@ -17711,6 +17711,22 @@ func (c *blockingFileCloser) Close() error {
 	return c.err
 }
 
+type blockingReadFlushFileReader struct {
+	started chan struct{}
+	release chan struct{}
+	calls   int
+}
+
+func (r *blockingReadFlushFileReader) Read(p []byte) (int, error) {
+	r.calls++
+	if r.calls == 1 {
+		close(r.started)
+		<-r.release
+		return copy(p, "x"), nil
+	}
+	return 0, io.EOF
+}
+
 type blockingFileReader struct {
 	started chan struct{}
 	release chan struct{}
@@ -28835,5 +28851,55 @@ func TestFileCloseWaitsForInFlightRead(t *testing.T) {
 	if writer.flushes != 1 || closer.calls != 1 || !file.IsClosed() {
 		t.Fatalf("endpoint calls/state: flushes=%d closes=%d IsClosed=%v; want 1, 1, true",
 			writer.flushes, closer.calls, file.IsClosed())
+	}
+}
+
+
+func TestFileFlushWaitsForInFlightRead(t *testing.T) {
+	reader := &blockingReadFlushFileReader{started: make(chan struct{}), release: make(chan struct{})}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	readResult := make(chan error, 1)
+	go func() {
+		var b [1]byte
+		n, err := file.Read(b[:])
+		if err == nil && (n != 1 || b[0] != 'x') {
+			err = fmt.Errorf("Read() = %d, %q, nil; want 1, x", n, b[:n])
+		}
+		readResult <- err
+	}()
+	select {
+	case <-reader.started:
+	case <-time.After(time.Second):
+		t.Fatal("Read did not enter the blocking reader")
+	}
+
+	flushResult := make(chan error, 1)
+	go func() { flushResult <- file.Flush() }()
+	select {
+	case err := <-flushResult:
+		t.Fatalf("Flush completed while Read was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(reader.release)
+	if err := <-readResult; err != nil {
+		t.Fatalf("in-flight Read: %v", err)
+	}
+	if err := <-flushResult; err != nil {
+		t.Fatalf("Flush after Read: %v", err)
+	}
+	if reader.calls != 2 {
+		t.Fatalf("underlying Read calls = %d; want 2 (initial Read and Flush drain to EOF)", reader.calls)
+	}
+	if file.IsClosed() {
+		t.Fatal("Flush closed the file")
+	}
+	var b [1]byte
+	if n, err := file.Read(b[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after Flush = %d, %v; want 0, EOF", n, err)
 	}
 }
