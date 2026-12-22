@@ -35517,17 +35517,27 @@ func TestFlushFileOperatorNoProgressPreservesFileOperand(t *testing.T) {
 }
 
 type vmDataAndErrorReader struct {
-	data []byte
-	err  error
-	done bool
+	data   []byte
+	err    error
+	offset int
+	done   bool
 }
 
 func (r *vmDataAndErrorReader) Read(p []byte) (int, error) {
 	if r.done {
 		return 0, nil
 	}
-	r.done = true
-	return copy(p, r.data), r.err
+	if r.offset >= len(r.data) {
+		r.done = true
+		return 0, r.err
+	}
+	n := copy(p, r.data[r.offset:])
+	r.offset += n
+	if r.offset == len(r.data) {
+		r.done = true
+		return n, r.err
+	}
+	return n, nil
 }
 
 func TestFileStringReadAccessErrorsPreserveStreamForRead(t *testing.T) {
