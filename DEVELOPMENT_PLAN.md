@@ -9304,3 +9304,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 运行定向 Close 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - Status: 实现与静态检查完成；Go 运行验证待执行。
 - Plan archive: `docs/plans/2026-12-22-file-close-recovery-marker-cleanup-increment-2317.md`.
+
+
+## Increment 2318 — File.Close combined-error cleanup regression
+- [ ] Extend existing `TestFileClosePreservesNestedFlushAndCloseErrorCauses` in `object/object_test.go`; do not add a new test function/file.
+- [ ] Set readline recovery marker before Close and assert it is cleared even when Flush and Closer both fail.
+- [ ] Preserve assertions for both nested error causes, endpoint attempts, and repeated Close idempotence.
+- [ ] Run focused Close tests, `go test ./object -count=1`, and `go test ./... -count=1 -v -timeout 10s`; ignore CI results.
+- Status: planned; failure-path cleanup coverage identified as a useful gap.
+- Plan archive: `docs/plans/2026-12-22-file-close-combined-error-cleanup-increment-2318.md`.
