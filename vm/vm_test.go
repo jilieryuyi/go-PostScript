@@ -37799,8 +37799,15 @@ func TestTokenFileOperatorBOSFollowedByASCIIObject(t *testing.T) {
 			}
 			t.Run(encoding.name+"/"+headerName, func(t *testing.T) {
 				var source []byte
+				littleEndian := encoding.typ == 129 || encoding.typ == 131
 				if extended {
-					source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+					if littleEndian {
+						source = []byte{encoding.typ, 0, 1, 16, 0, 0, 0, 0}
+					} else {
+						source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+					}
+				} else if littleEndian {
+					source = []byte{encoding.typ, 1, 12, 0}
 				} else {
 					source = []byte{encoding.typ, 1, 0, 12}
 				}
@@ -38061,12 +38068,18 @@ func TestTokenFileOperatorBOSFollowedByEmptyCompositesAndEOF(t *testing.T) {
 					return token
 				}
 				bos := readToken("BOS", object.ArrayKind)
-				if len(bos.Children) != 1 || bos.Children[0].Kind != object.IntegerKind || bos.Children[0].Value != int64(42) {
-					t.Fatalf("BOS wrapper = %#v; want [42]", bos)
+				bosArray, ok := bos.Value.(*object.Array)
+				if bos.Kind != object.ArrayKind || !ok || bosArray == nil || bosArray.Len() != 1 {
+					t.Fatalf("BOS wrapper = %#v; want one-element runtime array", bos)
+				}
+				bosChild, err := bosArray.Get(0)
+				if err != nil || bosChild.Kind != object.IntegerKind || bosChild.Value != int64(42) {
+					t.Fatalf("BOS first value = %#v, err=%v; want integer 42", bosChild, err)
 				}
 				emptyArray := readToken("empty ASCII array", object.ArrayKind)
-				if len(emptyArray.Children) != 0 {
-					t.Fatalf("empty ASCII array = %#v; want no children", emptyArray)
+				emptyArrayValue, ok := emptyArray.Value.(*object.Array)
+				if emptyArray.Kind != object.ArrayKind || !ok || emptyArrayValue == nil || emptyArrayValue.Len() != 0 {
+					t.Fatalf("empty ASCII array = %#v; want empty runtime array", emptyArray)
 				}
 				emptyDictionary := readToken("empty ASCII dictionary", object.DictionaryKind)
 				if len(emptyDictionary.Children) != 0 {
