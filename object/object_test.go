@@ -19953,7 +19953,8 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 		value bool
 	}
 	results := make(chan queryResult, 4)
-	started := make(chan struct{}, 4)
+	errorResults := make(chan error, 1)
+	started := make(chan struct{}, 5)
 	queries := []struct {
 		name string
 		fn   func() bool
@@ -19970,19 +19971,33 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 			results <- queryResult{name: query.name, value: query.fn()}
 		}()
 	}
-	for range queries {
+	go func() {
+		started <- struct{}{}
+		errorResults <- file.CloseError()
+	}()
+	for range started {
 		<-started
 	}
 	select {
 	case result := <-results:
 		t.Fatalf("%s completed while endpoint Close still held the File lock with value %v",
 			result.name, result.value)
+	case err := <-errorResults:
+		t.Fatalf("CloseError completed while endpoint Close was blocked: %v", err)
 	case <-time.After(20 * time.Millisecond):
 	}
 
 	close(stream.closeRelease)
 	if err := <-closeResult; err != closeErr {
 		t.Fatalf("Close = %v; want endpoint error %v", err, closeErr)
+	}
+	select {
+	case err := <-errorResults:
+		if err != closeErr {
+			t.Fatalf("concurrent CloseError() = %v; want endpoint error %v", err, closeErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("concurrent CloseError query did not complete after Close")
 	}
 	observed := make(map[string]bool, len(queries))
 	for range queries {
