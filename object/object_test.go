@@ -25049,6 +25049,82 @@ func TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAnd
 	}
 }
 
+func TestReadWriteFileSharedFlushZeroProgressDiscardAfterDeferredErrorPreservesPushback(t *testing.T) {
+	readErr := errors.New("deferred read error before zero-progress discard")
+	stream := &sharedFlushPartialDiscardStream{
+		sharedFlushAppendStream: &sharedFlushAppendStream{
+			readable: []byte("abXYZ"),
+			staged:   []byte("N"),
+			readErr:  readErr,
+		},
+		invalidDiscardOnce:  true,
+		invalidDiscardCount: 0,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before deferred error: %v", err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred error = %d, %v; want original error", n, err)
+	}
+	if file.pendingErr != nil {
+		t.Fatalf("pendingErr after deferred error delivery = %v; want nil", file.pendingErr)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read after deferred error = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before Flush: %v", err)
+	}
+	if !file.hasPending || file.pendingByte != 'b' || !file.canUnread {
+		t.Fatalf("pre-Flush pushback: pending=%v byte=%q canUnread=%v; want b queued and unread eligible",
+			file.hasPending, file.pendingByte, file.canUnread)
+	}
+
+	if err := file.Flush(); !errors.Is(err, io.ErrUnexpectedEOF) {
+		t.Fatalf("Flush after deferred error delivery and zero-progress Discard = %v; want io.ErrUnexpectedEOF", err)
+	}
+	if stream.flushes != 1 || stream.bufferedCalls != 1 || stream.discardCalls != 1 ||
+		string(stream.readable) != "XYZN" || len(stream.staged) != 0 {
+		t.Fatalf("after zero-progress Discard: flushes=%d Buffered=%d Discard=%d readable=%q staged=%q; want published N and untouched remaining input",
+			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readable, stream.staged)
+	}
+	if !file.hasPending || file.pendingByte != 'b' || !file.canUnread || file.pendingErr != nil || file.eof || file.IsClosed() {
+		t.Fatalf("state after zero-progress Discard: pending=%v byte=%q canUnread=%v pendingErr=%v eof=%v closed=%v; want b and unread eligibility retained, no stale error/EOF, open",
+			file.hasPending, file.pendingByte, file.canUnread, file.pendingErr, file.eof, file.IsClosed())
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("Flush retry after zero-progress Discard: %v", err)
+	}
+	if stream.flushes != 2 || stream.bufferedCalls != 2 || stream.discardCalls != 2 ||
+		string(stream.readBytes) != "ab" || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after retry: flushes=%d Buffered=%d Discard=%d readHistory=%q readable=%q staged=%q; want buffered remainder discarded without rereading consumed bytes",
+			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readBytes, stream.readable, stream.staged)
+	}
+	if !file.eof || file.pendingErr != io.EOF || file.pendingDataEOF || file.hasPending || file.canUnread || file.IsClosed() {
+		t.Fatalf("state after retry: eof=%v pendingErr=%v dataEOF=%v pushback=%v canUnread=%v closed=%v; want stable Flush EOF and open file",
+			file.eof, file.pendingErr, file.pendingDataEOF, file.hasPending, file.canUnread, file.IsClosed())
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after retry = %d, %v; want stable EOF", n, err)
+	}
+}
+
 func TestReadWriteFileSharedFlushZeroProgressDiscardPreservesPushbackAndRetries(t *testing.T) {
 	stream := &sharedFlushPartialDiscardStream{
 		sharedFlushAppendStream: &sharedFlushAppendStream{
