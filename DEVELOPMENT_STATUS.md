@@ -3414,3 +3414,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - 完成度：远程源码核对与根因定位 100%；本地同步及运行验证待执行。
 - 本轮不修改运行时代码，避免在陈旧测试日志基础上引入无关变更。
 - 计划：docs/plans/2026-12-22-cr-pushback-worktree-sync-increment-2181.md。
+
+### Increment 2181 follow-up — repeated stale test output (2026-12-22)
+- 最新用户报告仍要求旧行为：readstring EOF close / 1、readhexstring 消费后空格仍可读、token 返回 next 的旧断言。
+- 再核对远程 main 的 `vm/vm_test.go`（blob SHA `21634808da457b8a06612f199cbdfd9c6d9082f4`）：尾部空格断言在第 38286 行；EOF 保持打开断言在第 38302 行；Token NameKind/Executable 断言在第 38357 行。
+- 用户报告对应行号为 38280、38296、38353，且失败期望与当前 main 的断言方向相反。可确认测试执行副本仍不是当前远程 main 的该文件版本（不是生产代码的新回归）。
+- 不以破坏 PostScript readhexstring 空白忽略语义或 readstring 文件所有权语义的方式迎合旧断言；不重复改动正确的生产代码/测试。
+- 下一步需要测试执行环境提供 `git rev-parse HEAD`、`git status --short` 以及 `git diff -- vm/vm_test.go`；同步至最新 main 后重跑。
