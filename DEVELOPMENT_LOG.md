@@ -7944,3 +7944,13 @@
 - 测试提交：f357e6ce13d3a70fe384956b94c5e7fe4f722d97。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
 - 计划：docs/plans/2026-12-22-repeated-partial-flush-pushback-increment-2370.md。
+
+
+## 2026-12-22 — Increment 2371：修复共享流消费计数断言
+- 用户报告 TestReadWriteFilePartialWriteFlushFailurePreservesPushbackOrder 失败：最终 readBytes 为 `abc`，测试却期待 `bc`。
+- 审查 sharedFlushAppendStream.Read 确认 readBytes 记录全部底层 Reader 消费：首次读入的 `a`、失败 Flush 发布后读入的 `b`、追加写入并成功 Flush 后 drain 的 `c`。Wrapper pushback 再次交付 `a` 不会进入 readBytes。
+- 因此实际 `abc` 是正确累计值；修正测试期望为 `abc`，并明确其代表 initial a + appended bc，保留所有缓冲区、Flush 次数和 EOF 状态断言。
+- 未修改生产代码，未新增测试文件。
+- 修复提交：a3e0ff64ada43efa89e117db19e8357d284d4bfb。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
+- 计划：docs/plans/2026-12-22-shared-stream-consumption-accounting-fix-increment-2371.md。
