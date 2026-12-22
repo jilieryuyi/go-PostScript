@@ -7461,3 +7461,11 @@
 - 仅扩展 object/object_test.go；无生产代码改动、无新增测试文件。
 - 测试提交：3bafe022088b7df1d473f276e07564c61eaf40f1。
 - Go 测试尚未在本执行环境运行；待本地验证，忽略 CI 结果。
+
+## 2026-12-22 — Increment 2293：Procedure 子对象替换与批量写入原子性
+- 新增 TestProcedureChildReplacementPreservesDetachedIdentityAndAtomicPutRange。
+- 替换父 Procedure 的子 Procedure 槽位后，验证被替换旧对象的 Identity 与既有 NoAccess view 不变，新对象保持自身 Identity 和独立 ReadWrite 权限。
+- 验证越界 PutRange 失败后，逐项比较父 Procedure backing slots 的 Kind、Value 和 Identity，确保未发生部分写入。
+- 仅扩展 object/object_test.go；无生产代码改动、无新增测试文件。
+- 测试提交：da83e7ba18aa82c342c3ceb9e340af7ecf197fc3。
+- Go 测试尚未在本执行环境运行；待本地验证，忽略 CI 结果。
