@@ -21851,6 +21851,32 @@ func TestFileFlushInvalidatesUnreadAfterPartialInputProgress(t *testing.T) {
 		}
 	})
 
+
+	 t.Run("reader drain returns empty read and error", func(t *testing.T) {
+		readErr := errors.New("empty Flush drain failed")
+		reader := &sequenceFileReader{results: []fileReadResult{
+			{data: []byte("a")},
+			{err: readErr},
+		}}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.Flush(); !errors.Is(err, readErr) {
+			t.Fatalf("Flush = %v; want %v", err, readErr)
+		}
+		if file.canUnread {
+			t.Fatal("UnreadByte history remained eligible after an empty host read error")
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte succeeded after an empty Flush drain error")
+		}
+	})
+
 	t.Run("buffered discard advances before error", func(t *testing.T) {
 		discardErr := errors.New("partial buffered discard failed")
 		reader := &transientDiscardReader{
