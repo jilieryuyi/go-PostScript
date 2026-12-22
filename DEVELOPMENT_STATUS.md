@@ -3996,3 +3996,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归扩展与静态审查 100%；Go 运行验证待执行（整体约 85%）。
 - 测试提交：`5c9d95d3d4f494fbcca95841563373d53206c039`。
 - 计划归档：`docs/plans/2026-12-22-shared-write-eof-ownership-increment-2323.md`。
+
+
+## Increment 2324 — SHARED FLUSH EOF OWNERSHIP RETRY COVERED / LOCAL VALIDATION PENDING
+- [x] 在既有共享 Flush 发布后失败/重试测试中，明确标记旧 EOF 所有者为 readstring。
+- [x] 验证发布数据后 Flush 失败会清除旧 observed EOF、flushfile 所有权及 WasFlushedToEOF，同时保留 pushback。
+- [x] 验证成功重试会排空已发布输入，并建立新的 flushfile EOF 所有权。
+- [x] 复用 object/object_test.go，无新增测试文件；静态审查后无需修改生产代码。
+- [ ] 本地执行定向共享 Flush 测试、object 包测试及全仓 Go 测试；忽略 CI 结果。
+- 完成度：回归扩展与静态审查 100%；Go 运行验证待执行（整体约 85%）。
+- 测试提交：`97eb4535867ad18bc7f49cb19bd847c76ddb56e3`。
+- 计划归档：`docs/plans/2026-12-22-shared-flush-eof-ownership-increment-2324.md`。
