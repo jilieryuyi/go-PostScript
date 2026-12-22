@@ -8765,3 +8765,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：测试声明修复及 object 文件状态修复已提交 main；尚未执行 Go 测试。
 - VM 测试提交：e9530f98ab9f1209a63d97d4d12d6f85c7f0930c、f8784f45586bdfe9e5bab589eb5deeff0f219ed1。
 - object 修复提交：215df3d2bb8f520c2134646849b30ece3097d811。
+
+
+
+### Increment 2281 — 修复执行上下文完整性与共享端点 pushback 顺序
+
+- [x] 修复 operator 替换 `SystemDictionary` / `UserDictionary` 等永久字典元数据后未立即报错的问题：执行回调后独立校验元数据完整性，返回明确的 permanent-dictionary integrity error，并由 Execute 的事务清理恢复原始元数据及字典栈。
+- [x] 修复 operator 篡改 `steps` 后的计费丢失：检测到步骤计数低于本次 dispatch 应计值时，恢复到至少包含本次 dispatch 的 `minimumSteps`，不再退回 callback 前的计数。
+- [x] 修复共享 ReadWrite endpoint 上 pushback 与写入交错时的读取顺序：共享端点存在 pushback 时先单独交付 pushback 字节，后续 Read 再读取 endpoint 新数据；非共享 reader 仍会继续探测剩余缓冲区，以保留非法 Reader count 的错误检测及 pushback 恢复行为。
+- [ ] 执行三个回归专项测试：`TestExecuteRestoresPermanentDictionaryMetadataAfterOperatorMutation`、`TestExecuteRejectsOperatorMutationOfExecutionBudgetState`、`TestSharedReadWriteEndpointInterleavesUnreadAndEOFRecovery`。
+- [ ] 执行 object / vm 相关专项测试，再执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：三处生产代码修复已提交 main；尚未在 Go 环境执行测试，等待用户提供的测试环境验证。
+- VM 提交：b1590b229b77596977a05dd9a1ffcae7901fab0f。
+- object 提交：cfab8a2d9fa02ff496499851d7bc32d2b8ae524e。
