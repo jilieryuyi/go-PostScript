@@ -9518,3 +9518,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 ### Increment 2336 validation reconciliation
 - [x] Corrected plan checklist to distinguish implemented regressions from unexecuted runtime tests.
 - [x] Recorded that no local Go shell is available; no test pass is claimed and CI is ignored.
+
+### Increment 2336/2337 test consolidation correction
+- [x] Reviewed pre-existing File lifecycle regressions and removed the newly introduced duplicate Read/Flush test functions.
+- [x] Consolidated blocked Read and blocked Write cases into the existing grouped Read/Write-vs-Close test; strengthened existing TestFileFlushSerializesWithClose with explicit waiting and closer-not-called assertions.
+- [x] Kept all cases in object/object_test.go and reused existing blocking fixtures.
+- [ ] Runtime tests remain unexecuted; no local Go shell is available through the repository connector. CI ignored.
