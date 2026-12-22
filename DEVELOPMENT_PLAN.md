@@ -9431,3 +9431,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run the focused concurrent Close test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
 - Status: regression and static review complete; local Go execution pending.
 - Plan archive: docs/plans/2026-12-22-concurrent-file-close-error-retention-increment-2329.md.
+
+
+## Increment 2330 — CloseError query serialization
+- [x] Correct the Increment 2329 read-only test fixture by providing a non-nil empty reader.
+- [x] Extend TestConcurrentFileClosePreservesFirstCloseError to check CloseError blocks while the underlying Close is in flight.
+- [x] Verify CloseError returns the first endpoint error after Close completes.
+- [x] Retain concurrent second-Close and exactly-once endpoint-close assertions.
+- [ ] Run focused concurrent Close test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
+- Status: test setup correction, regression extension, and static review complete; local Go execution pending.
+- Plan archive: docs/plans/2026-12-22-close-error-query-serialization-increment-2330.md.
