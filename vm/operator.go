@@ -4773,8 +4773,8 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// a complete pair of input digits.
 	filled := false
 	// Preserve EOF ownership from token/readline. Close on immediate EOF,
-	// or when the underlying reader explicitly paired its final data with EOF;
-	// ordinary EOF after partial input remains caller-owned.
+	// or when this same operator observes a deferred EOF it owned from an
+	// earlier exact-fit read. EOF after partial input remains caller-owned.
 	dataEOFOrigin := file.DataEOFOrigin()
 	inheritedDeferredEOF := dataEOFOrigin != "" && dataEOFOrigin != "readhexstring"
 	ownedDeferredEOF := dataEOFOrigin == "readhexstring"
@@ -4979,8 +4979,8 @@ func operatorReadString(c *ExecutionContext) error {
 
 	// A deferred data+EOF condition already present at entry belongs to
 	// the operator that consumed that input (for example token/readline).
-	// Close on immediate EOF or this operation's data+EOF, but leave a plain
-	// EOF after partial input to the caller.
+	// Close on immediate EOF or this operator's previously deferred EOF,
+	// but leave EOF after partial input to the caller.
 	dataEOFOrigin := file.DataEOFOrigin()
 	inheritedDeferredEOF := dataEOFOrigin != "" && dataEOFOrigin != "readstring"
 	ownedDeferredEOF := dataEOFOrigin == "readstring"
