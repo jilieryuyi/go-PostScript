@@ -8710,3 +8710,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 编辑环境无本地 Go shell，运行验证待执行。
 - [x] 忽略 CI 结果。
 - 完成度：修复提交与静态审查完成，运行验证待执行（约 85%）。
+
+
+### Increment 2453 — 共享 endpoint Flush/Close 阻塞清理
+
+- [x] 审查 blockingSharedFileEndpoint 的 9 个现有测试实例。
+- [x] 增加幂等 Flush/Close 释放方法，并对可选 channel 做 nil 检查。
+- [x] 所有实例提前注册 Cleanup，正常释放路径统一调用 unblock 方法。
+- [x] 复核 9/9 实例 Cleanup 到位，且不存在直接关闭 release channel 的残留。
+- [ ] 本地定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s 待执行；当前环境无法运行本地 Go 命令。
+- [x] 忽略 CI 结果。
+- 完成度：代码及静态审查完成，运行验证待执行（约 85%）。
