@@ -8489,3 +8489,12 @@
 - 静态核对 10 个相关测试函数，确认 Cleanup 位于 fixture 初始化之后，正常释放路径幂等；改动仅在 object/object_test.go。
 - 修复提交：5687bf858dd475d16e4b6658b53e52182d59ff6b。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2451：并发 Close fixture 提前注册 Cleanup
+- 复核 Increment 2450 涉及的 blockingFileCloser 实例时，发现“concurrent Close calls close the endpoint once”在正常释放并收取 goroutine 结果后才注册 t.Cleanup。
+- 将 t.Cleanup(closer.unblock) 移至 fixture 初始化之后、启动 Close goroutine 之前，确保测试提前失败或超时时也能幂等释放阻塞中的 Close。
+- 对照检查 object/object_test.go 中 6 个 blockingFileCloser 实例及相关阻塞 fixture；其余实例的 Cleanup 均在启动异步操作前注册。
+- 仅修改既有 object/object_test.go，无生产代码改动、无新增测试文件。
+- 修复提交：6e6d4f55a1d0006b0a1d2d5c802bd17f1ab6abb0。
+- 本地 Go 测试尚未执行；CI 结果忽略。
