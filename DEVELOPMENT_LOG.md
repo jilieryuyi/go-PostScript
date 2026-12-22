@@ -8392,3 +8392,12 @@
 - 调整 Flush：flushStarted 非 nil 才 close；flushRelease 非 nil 才等待。需要阻塞的测试继续显式提供两个 channel。
 - 修复提交：c8e9fa39df2d119bedc884a4b3557ea95931f5fb。
 - 定向及全量 Go 测试尚待重跑。
+
+
+## 2026-12-22 — Increment 2439：底层 Close 错误的并发可见性
+- 扩展既有共享 endpoint fixture，使其可返回配置的 Close 错误。
+- 将状态查询并发回归扩展为失败 Close 场景，并加入并发 CloseError 查询。
+- 验证 endpoint Close 阻塞期间 CloseError 不提前返回；释放后并发 CloseError 与 File.Close 返回同一错误实例。
+- 验证关闭终态能力标记一致，CloseError 在资源释放后仍保留。
+- 测试提交：391ad19d234e77a54e15c3f58658df4bbae12271、3e02ec7cb7c5b9515340a944737bc90691741fb5、f733ca68db43ff13b9a15b6af4967cfc6fe88442。
+- 本地 Go 测试尚未执行；CI 结果忽略。
