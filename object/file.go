@@ -197,7 +197,6 @@ func (f *File) Read(p []byte) (int, error) {
 			f.pendingByte = p[0]
 			f.hasPending = true
 			f.canUnread = false
-			f.pendingCanUnread = false
 			if err != nil {
 				return 0, errors.Join(countErr, err)
 			}
@@ -441,6 +440,7 @@ func (f *File) write(p []byte, discardUnread bool) (int, error) {
 	// Ordinary writes defer this transition until the count is validated.
 	if discardUnread {
 		f.canUnread = false
+		f.pendingCanUnread = false
 	}
 	n, err := f.writer.Write(p)
 	if n < 0 || n > len(p) {
