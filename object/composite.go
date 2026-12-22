@@ -170,7 +170,7 @@ func (a *Array) ExecutableValues() ([]Object, error) {
 		return nil, fmt.Errorf("object: array is not executable")
 	}
 	if len(a.values) == 0 {
-		return []Object{}, nil
+		return nil, nil
 	}
 	values := make([]Object, len(a.values))
 	copy(values, a.values)
