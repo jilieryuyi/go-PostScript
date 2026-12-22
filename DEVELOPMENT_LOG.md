@@ -7210,3 +7210,12 @@
 - 当前 scanFileToken 对原子 token 消费一个 CR 终止空白；operatorReadLine 对 CR 后非 LF 字节执行 UnreadByte。当前远程实现与已修正的测试语义一致，不改生产代码、不新增测试文件。
 - 已归档 Increment 2178。当前环境通过 GitHub 源码接口检查，无法运行本地 Go 测试；用户需将执行测试的工作树同步到 main 后复测。按要求忽略 CI。
 - 计划：docs/plans/2026-12-22-token-readline-cr-report-main-sync-increment-2178.md。
+
+ 
+## 2026-12-22 — Increment 2179：File token Form Feed 注释终止符
+- 对照 PLRM 第三版 §3.2 及 Lexer 注释处理，发现文件流版 `scanFileToken` 的注释循环只识别 CR/LF，没有识别 Form Feed（FF）。PostScript 注释应在 FF 处终止，因此旧实现会把 FF 后的合法 token 一并吞入注释。
+- 修复 `vm/operator.go`，将 FF 纳入注释终止条件；字符串版 token 复用 Lexer，行为无需修改。
+- 在既有 `vm/vm_test.go` 增加文件流回归：输入 `% comment\\f42 tail` 时，token 应返回整数 42 和 true。未新增测试文件。
+- 本轮未运行本地 Go 测试；GitHub 文件接口仅用于源码读写，不提供 Go 执行环境。按要求忽略 CI。
+- 源码提交：`ac617807a2ec281a2d135c80582d6be4579d53b9`；测试提交：`4fab407f23e3b81b39c3bcba7d92e718e15252c7`；归档提交：`8dd6325315a5018a4fdcc48f41e57a46b2545525`；计划状态提交：`bacabd281c5dfc41a353e75b0e8e0933dddfe9d1`。
+- 计划：docs/plans/2026-12-22-file-token-form-feed-comment-termination-increment-2179.md。
