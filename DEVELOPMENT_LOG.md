@@ -6520,3 +6520,10 @@
 - Verified the shared endpoint receives exactly one Close-time Flush and no Read/Write, and the file ends closed with access revoked.
 - No production change and no new test file. Test commit: `f6e3c91ce252708e1c3c8f86dc347396926403d3`; plan: `docs/plans/2026-12-22-file-operations-queued-behind-close-increment-2097.md`.
 - Runtime validation pending. Hosted CI results intentionally ignored per user instruction.
+
+
+## Increment 2098 — 2026-12-22: file state queries serialize with Close
+- Added a regression in the existing `object/object_test.go` using `blockingFileCloser`: Access, CanRead, CanWrite, and IsClosed are invoked while Close is blocked in the host closer.
+- Asserted no state query completes before Close releases the file mutex; afterward the immutable access mode remains ReadWrite, read/write capabilities are revoked, and IsClosed is true.
+- Reused existing fixture and test file; no production change. Test commit: `5c465638c7bb67ae3048d251986a4e0eb0853c4a`; assertion refinement: `7a94283c56dd2daee6c8727cc9f40ab3fdbdb07b`; plan: `docs/plans/2026-12-22-file-state-queries-serialize-with-close-increment-2098.md`.
+- Runtime validation pending. Hosted CI results intentionally ignored.
