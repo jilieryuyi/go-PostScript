@@ -7390,3 +7390,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Require a fresh local test run from the exact current main commit before changing source further; reported diagnostics do not match the fetched branch state.
 - Status: source review complete; exact-checkout runtime confirmation pending. CI ignored.
 - Plan: docs/plans/2026-12-22-file-flush-regression-and-vm-syntax-increment-2109.md.
+
+## Increment 2112 — Identify stale local test checkout
+- [x] Compared the reported object test line numbers with current main: the reported line 20390 is the Flush result check before the current two-line sharedIO guard; current main has that guard at lines 20373–20375.
+- [x] Confirmed current shared Flush returns the retained non-EOF error before any recovery read, so it cannot consume the published bytes on a shared endpoint.
+- [x] Confirmed current direct-Flush regression expects one read and current implementation returns immediately on the first non-EOF reader error; the separate prior-Read recovery regression intentionally expects one recovery probe.
+- [x] Confirmed current vm/vm_test.go line 38999 is blank after a balanced function close at 38998, unlike the reported extra brace.
+- [ ] Sync the local checkout to origin/main and rerun the exact command before making further source changes.
+- Status: source matches the intended regressions; supplied diagnostics map to an older/different local checkout. CI ignored.
