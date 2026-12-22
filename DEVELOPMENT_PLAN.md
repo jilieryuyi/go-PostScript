@@ -9664,3 +9664,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused and full Go tests locally; runtime validation remains pending. Ignore CI results.
 - Status: implementation committed; validation pending.
 - Plan archive: `docs/plans/2026-12-22-shared-flush-deferred-error-availability-increment-2350.md`.
+
+
+## Increment 2351 — Shared write recovery after deferred read error
+- [x] Extend the existing shared write-count fixture with an optional one-shot data-plus-error read result; default behavior remains unchanged.
+- [x] Add a regression in `object/object_test.go` for delivery of a deferred non-EOF error followed by `UnreadByte` rejection and a successful shared write.
+- [x] Assert the newly written byte is reported by `BytesAvailable`, read exactly once, and followed by EOF.
+- [ ] Run focused and full Go tests locally; runtime validation remains pending. Ignore CI results.
+- Status: implementation committed; validation pending.
+- Plan archive: `docs/plans/2026-12-22-shared-write-after-deferred-read-error-increment-2351.md`.
