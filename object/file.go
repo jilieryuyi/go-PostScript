@@ -31,6 +31,7 @@ type File struct {
 	eof          bool
 	pendingErr   error
 	pendingDataEOF bool
+	observedDataEOF bool
 	pendingByte  byte
 	hasPending   bool
 	lastReadByte byte
@@ -196,6 +197,7 @@ func (f *File) Read(p []byte) (int, error) {
 			f.pendingErr = err
 			f.pendingDataEOF = err == io.EOF
 			if err == io.EOF {
+				f.observedDataEOF = true
 				f.eof = true
 			}
 		}
@@ -205,7 +207,8 @@ func (f *File) Read(p []byte) (int, error) {
 	if f.pendingErr != nil {
 		err := f.pendingErr
 		f.pendingErr = nil
-		f.pendingDataEOF = false
+		// Keep observedDataEOF sticky after delivering the deferred EOF: a later
+		// operator must know that this terminal condition was inherited.
 		// A shared ReadWrite endpoint may receive new bytes after EOF. Keep
 		// the last successfully read byte eligible for UnreadByte so callers
 		// can preserve their position before a subsequent shared write.
@@ -398,6 +401,7 @@ func (f *File) Write(p []byte) (int, error) {
 		if f.pendingErr == io.EOF {
 			f.pendingErr = nil
 			f.pendingDataEOF = false
+			f.observedDataEOF = false
 		}
 	}
 	if n < len(p) && err == nil {
@@ -435,6 +439,7 @@ func (f *File) Flush() error {
 				if f.pendingErr == io.EOF {
 						f.pendingErr = nil
 					f.pendingDataEOF = false
+					f.observedDataEOF = false
 				}
 			}
 			if flushErr != nil {
@@ -547,6 +552,19 @@ func (f *File) HasDeferredDataEOF() bool {
 	return !f.closed && f.pendingDataEOF && f.pendingErr == io.EOF
 }
 
+// HasObservedDataEOF reports whether the underlying reader returned data and
+// io.EOF together at any point in this file's current input epoch. Unlike
+// HasDeferredDataEOF, this remains true after the deferred EOF is delivered,
+// allowing subsequent operators to preserve the original EOF ownership.
+func (f *File) HasObservedDataEOF() bool {
+	if f == nil {
+		return false
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return !f.closed && f.observedDataEOF
+}
+
 // HasPendingByte reports whether a byte pushed back by UnreadByte is waiting
 // to be consumed. String readers use this to preserve the upstream operator's
 // ownership when they begin by consuming a readline/token pushback byte.
@@ -596,6 +614,7 @@ func (f *File) Close() error {
 	f.eof = false
 	f.pendingErr = nil
 	f.pendingDataEOF = false
+	f.observedDataEOF = false
 	f.pendingByte = 0
 	f.hasPending = false
 	f.lastReadByte = 0
