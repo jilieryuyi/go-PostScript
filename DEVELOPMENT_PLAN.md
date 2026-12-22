@@ -8649,3 +8649,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行 writestring/writehexstring 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 文件接口不能运行 Go 命令，忽略 CI。
 - 状态：生产代码与测试构造已提交 main；专项及全量测试待本地执行。
 - 提交：68709fa4115be31841493c47744d4123bc8432dd、ea718461827c9e4a425636130507b4094ebfda0f、2c8baaf3cb84f6d84bc45da5b5b91c46ca8eba18。
+
+
+
+## Increment 2250 — 校正多重损坏 BOS 恢复测试的首个错误断言
+- [x] 检查 53 个失败用例共用的 `TestLexBOSAllRecoveryAcrossMultipleMalformedSequences`。测试构造的 malformed BOS payload 只有两个 ASCII 数字及行结束符（3 字节），但 header 声明 top-level object count 为 1，需要至少 8 字节的对象记录。
+- [x] 因此解码器正确地在对象记录解析前返回 `top-level object count exceeds sequence bounds`，并非 `undefined type code`。测试原断言与其实际构造不符。
+- [x] 将首个错误断言改为检查准确的 top-level count bounds 错误，同时继续保留 offset 0、payload 边界游标及后续恢复行为断言。
+- [ ] 运行 `go test ./lexer -run TestLexBOSAllRecoveryAcrossMultipleMalformedSequences -count=1 -v` 及完整 `go test ./... -count=1 -v -timeout 10s`。用户报告另有 Windows 构建临时目录磁盘空间不足；需先释放磁盘空间再判断构建结果。忽略 CI。
+- 状态：测试断言修正已提交 main；专项与全量测试待本地执行。
+- 提交：2f3fc7c614c3c5d11c0cf919e0fe0e63072dd7f9。
