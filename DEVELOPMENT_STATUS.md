@@ -2565,3 +2565,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Plan archive: docs/plans/2026-12-22-readwrite-close-flush-order-increment-2069.md.
+
+## Increment 2070 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added shared ReadWrite interleaving regression in vm/vm_test.go.
+- [x] Covered Read -> UnreadByte -> Write -> Read ordering with one bytes.Buffer endpoint.
+- [x] Covered EOF observation, BytesAvailable=-1, write-after-EOF revival, newly available byte, and subsequent EOF.
+- [x] Reused existing VM test file; no production change or additional test file.
+- [x] Test commit: acd7abe545a94ba98f0052dc0a7c3c407804470a; formatting follow-up: 8290187cb6488e7514d517d9c9585c833a539812.
+- [ ] Focused/full tests, Race, configured Fuzz, Vet, and coverage not yet executed.
+- [ ] Hosted CI pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Plan archive: docs/plans/2026-12-22-shared-readwrite-interleaving-increment-2070.md.
