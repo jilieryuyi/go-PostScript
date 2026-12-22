@@ -29,7 +29,7 @@ Extend the shared ReadWrite endpoint regression matrix to cover a partial write 
 
 ## Progress
 - Plan: complete.
-- Regression implementation: pending.
-- Source review: pending.
-- Runtime validation: pending.
-- Overall: planning complete; implementation pending (20%).
+- Regression implementation: complete in `object/object_test.go`.
+- Source review: complete; the fixture's one-shot writer error is followed by one-byte short writes on exact suffixes.
+- Runtime validation: pending (focused and full Go tests not run in this GitHub-only execution).
+- Overall: implementation and documentation complete; verification pending (80%).
