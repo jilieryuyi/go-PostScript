@@ -9355,3 +9355,10 @@
 - 根据失败断言定位到 fixture 的 writeLimit=2 被后续重试复用，导致后缀 ain 再次短写。已在清除 writeErr 后、后缀重试前将 writeLimit 恢复为 0。
 - 保留首次部分写入和最终完整输出/EOF ownership 断言；这是测试配置修复，不涉及生产代码。
 - 测试提交：6757a884d9c079c73e782b8119137d5690d9d716。Go 测试尚未执行，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2548：Flush EOF 后重复部分写入失败及 API 切换
+
+- 在既有 EOF ownership 测试中增加第二次独立部分写入错误：discard-unread 首次提交 ag；普通 Write 重试只提交 a 并返回第二个错误；最后由 WriteDiscardingUnread 完成 in。
+- 验证第二次失败后旧 EOF ownership 不复活，暂存序列 aga → again，最终 Flush 输出仍为 oldnewagain，且建立新的 flushfile EOF。
+- 仅扩展现有测试，无生产代码修改及新增文件/函数/fixture。测试提交：a72abf18d4293192e30c834122916f78a3b6b17b。Go 测试待本地执行，CI 结果忽略。
