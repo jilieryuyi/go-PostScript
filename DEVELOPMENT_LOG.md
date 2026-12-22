@@ -9873,3 +9873,14 @@
 - Test-only change in existing `vm/vm_test.go`; no new test file.
 - Commit: `7164141d7baa158fcbc4adfcb747790a251116d3`.
 - Focused/full Go test validation pending user feedback; CI ignored.
+
+
+## 2026-12-23 — Increment 2644: exit through nested stopped scopes
+- Added `TestExitCrossesNestedStoppedScopesToRepeatPreservesForall` to the existing `vm/vm_test.go`.
+- Covered forall → repeat → outer stopped → inner stopped → exit. The nearest loop marker is the repeat outside both stopped operators, so exit removes both stopped continuations and neither operator returns false.
+- Used two forall elements to verify the outer forall remains active after each repeat exit; expected operand sequence is 10/5/20/5.
+- Asserted discarded work is absent and execution stack length, backing slots, and context execution-stack reference are fully cleaned.
+- No production code change and no new test file.
+- Test commit: `451f2218ca94a3e6612636072e33b4c3375dd728`.
+- Focused/full Go tests pending user feedback; CI results ignored.
+- Plan: `docs/plans/2026-12-23-vm-exit-through-nested-stopped-repeat-increment-2644.md`.
