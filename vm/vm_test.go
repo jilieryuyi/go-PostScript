@@ -51444,3 +51444,98 @@ func TestFileOperationsQueuedBehindCloseRejectWithoutEndpointAccess(t *testing.T
 		t.Fatalf("post-Close endpoint activity: Flush=%d Read=%d Write=%d; want 1/0/0", endpoint.flushCalls, endpoint.readCalls, endpoint.writeCalls)
 	}
 }
+
+
+func TestCvlitProcedureNestedArrayViewsRetainIdentityAccessState(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	identity := &object.Identity{}
+	procedure := object.Object{
+		Kind: object.ProcedureKind,
+		Identity: identity,
+		Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+			{Kind: object.IntegerKind, Value: int64(3)},
+		},
+	}
+	ctx, err := NewExecutionContext(12, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.OperandStack.Push(procedure); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("cvlit", ctx); err != nil {
+		t.Fatalf("cvlit: %v", err)
+	}
+	literalProcedure, err := ctx.OperandStack.Peek(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rootArray, ok := literalProcedure.Value.(*object.Array)
+	if literalProcedure.Kind != object.ArrayKind || !ok || rootArray == nil {
+		t.Fatalf("cvlit result = %#v; want runtime array", literalProcedure)
+	}
+
+	makeInterval := func(source object.Object, start, count int64) object.Object {
+		t.Helper()
+		for _, operand := range []object.Object{
+			source,
+			{Kind: object.IntegerKind, Value: start},
+			{Kind: object.IntegerKind, Value: count},
+		} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("getinterval [%d,%d): %v", start, start+count, err)
+		}
+		view, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return view
+	}
+
+	nested := makeInterval(literalProcedure, 0, 3)
+	sibling := makeInterval(literalProcedure, 1, 2)
+	deep := makeInterval(nested, 1, 1)
+	deepArray, ok := deep.Value.(*object.Array)
+	if !ok || deepArray == nil {
+		t.Fatalf("deep interval payload = %#v; want runtime array", deep.Value)
+	}
+	siblingArray, ok := sibling.Value.(*object.Array)
+	if !ok || siblingArray == nil {
+		t.Fatalf("sibling interval payload = %#v; want runtime array", sibling.Value)
+	}
+
+	if err := ctx.OperandStack.Push(deep); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("cvx", ctx); err != nil {
+		t.Fatalf("cvx nested interval: %v", err)
+	}
+	if err := registry.Execute("readonly", ctx); err != nil {
+		t.Fatalf("readonly nested executable interval: %v", err)
+	}
+	for name, access := range map[string]object.Access{
+		"procedure identity": identity.Access(),
+		"cvlit root array": rootArray.Access(),
+		"nested sibling": siblingArray.Access(),
+		"deep interval": deepArray.Access(),
+	} {
+		if access != object.ReadOnly {
+			t.Errorf("%s access = %v; want ReadOnly", name, access)
+		}
+	}
+	if _, err := siblingArray.Get(0); err != nil {
+		t.Fatalf("readonly sibling should remain readable: %v", err)
+	}
+	if err := siblingArray.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(9)}); err == nil {
+		t.Fatal("sibling interval accepted write after cvx/readonly on deep interval")
+	}
+	if procedure.Children[1].Value != int64(2) {
+		t.Fatalf("rejected sibling write changed procedure storage: %#v", procedure.Children)
+	}
+}
