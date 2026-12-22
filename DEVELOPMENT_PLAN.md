@@ -12740,8 +12740,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 vm/vm_test.go 增加 TestStopThenExecutionErrorPreservesResultAndRestoresOuterLoopDictionaryScope：外层 loop 打开临时字典，内层 stopped 执行 stop，随后外层过程体触发未定义名称错误。
 - [x] 断言成功 stop 的 true 操作数副作用保留、临时字典作用域回滚、外层 loop 待执行工作清理、执行栈 backing slots 清空，以及调用者原执行栈及 sentinel 恢复。
 - [x] 不修改生产代码、不新增测试文件；复用 vm/vm_test.go。
-- [ ] 本增量新增测试等待用户运行反馈；不以此前全量测试结果替代验证。CI 忽略。
-- 完成度：错误路径审查与回归测试提交完成，验证待反馈（约 85%）。
+- [x] 用户反馈当前 main 的 `go test ./... -count=1 -v -timeout 300s` 全部通过，覆盖本增量新增测试；不重复执行。CI 忽略。
+- 完成度：错误路径审查与回归测试提交完成，用户提供的全量测试验证完成（100%）。
 - Commit: ad1b24dedc5644896040bbb54c54b0bc9ba73e13。
 
 
@@ -12751,6 +12751,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 增加 `TestStopThenExecutionErrorPreservesResultAndRestoresOuterRepeatDictionaryScope`，覆盖 repeat 过程体先打开临时字典、内层 stopped 执行 stop、stopped 返回 true 后再触发未定义名称错误的时序。
 - [x] 断言 stop 的 true 操作数副作用保留、临时字典作用域回滚、repeat marker/过程体及其 backing slots 清空。
 - [x] 不修改生产代码、不新增测试文件；继续复用 `vm/vm_test.go`。
-- [ ] 本增量新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
-- 完成度：场景审查与回归测试提交完成，验证待反馈（约 85%）。
+- [x] 用户反馈当前 main 的 `go test ./... -count=1 -v -timeout 300s` 全部通过，覆盖本增量新增测试；不重复执行。CI 忽略。
+- 完成度：场景审查与回归测试提交完成，用户提供的全量测试验证完成（100%）。
 - Commit: `26e566ad572056934a5aa3fb228fe81cf3598e16`。
+
+
+## Increment 2635 — stop 后外层 forall 续体错误时的字典作用域恢复
+
+- [x] 将 Increment 2633/2634 的 stop 后续体错误场景扩展到 forall：确认 stop 移除最近的 stopped marker 后，外层 forall marker 仍持有尚未完成的迭代过程体。
+- [x] 在现有 vm/vm_test.go 增加 TestStopThenExecutionErrorPreservesResultAndRestoresOuterForallDictionaryScope，使用单元素数组确保错误发生在首个 forall 迭代中。
+- [x] 断言迭代值与 stop 的 true 结果均保留、临时字典作用域恢复、forall marker/过程体及 backing slots 清理。
+- [x] 不修改生产代码、不新增测试文件；继续复用 vm/vm_test.go。
+- [ ] 本增量新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
+- 完成度：控制标记路径审查与回归测试提交完成，验证待反馈（约 85%）。
+- Commit: 8dcfd515e0a41a491f45e95031428028db0f13a5。
