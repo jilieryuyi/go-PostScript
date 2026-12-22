@@ -519,6 +519,18 @@ func (f *File) Flush() error {
 	return nil
 }
 
+// HasCloser reports whether this file owns a host resource that can be closed.
+// Token's terminal-EOF handling closes owned resources, while in-memory readers
+// without a closer remain logically open after returning false.
+func (f *File) HasCloser() bool {
+	if f == nil {
+		return false
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return !f.closed && f.closer != nil
+}
+
 // Close flushes pending output before closing the underlying resource. The
 // resource is closed even when flushing fails, and both errors are preserved.
 func (f *File) Close() error {
