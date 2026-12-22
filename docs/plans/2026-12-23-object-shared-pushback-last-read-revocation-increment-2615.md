@@ -34,7 +34,7 @@ Production change committed to `main`; static state-transition review complete. 
 - [x] When a coalesced host Read returns an invalid count after delivering pushback, mark the requeued byte's unread history revoked.
 - [x] When a deferred non-EOF read error blocks Flush while pushback is queued, revoke the queued unread snapshot.
 - [x] When Flush drain returns an invalid count, revoke queued unread history.
-- [x] When a successful Flush drain advances host input while pushback is queued, revoke queued unread history.
+- [x] When a successful Flush drain advances host input while pushback is queued, invalidate the old host-read snapshot without revoking the queued byte's fresh logical read eligibility.
 - [x] Add a regression test for deferred-error-blocked Flush and verify the queued byte remains readable but cannot resurrect stale UnreadByte eligibility.
 - [ ] Run focused and full Go test suites locally; execution is not available in this environment.
 
@@ -43,3 +43,12 @@ Production change committed to `main`; static state-transition review complete. 
 - [x] Extend the existing zero-progress/retry shared-write test to assert that pushback delivery cannot revive pre-write UnreadByte eligibility.
 
 - [x] Assert the zero-progress shared-write retry case also leaves pushback readable but rejects stale UnreadByte after delivery.
+
+
+## Follow-up: preserve fresh eligibility after valid Flush progress
+
+- [x] Fix ordinary shared Write so it does not set `pendingUnreadRevoked`; consuming the retained pushback byte establishes a fresh logical read position.
+- [x] Keep revocation for explicit discard-unread writes, invalid Discard/read counts, and deferred-error-blocked Flush paths where the host position cannot safely be treated as a fresh read.
+- [x] Do not propagate the revocation marker on valid positive Discard or successful Flush drain progress; these invalidate the previous host snapshot, but queued pushback delivery itself is a new logical read.
+- [x] Update the zero-progress shared-write retry regression to verify `UnreadByte` succeeds after the queued byte is consumed, and can be consumed again in order.
+- [ ] Run the reported focused test and full Go suite locally.
