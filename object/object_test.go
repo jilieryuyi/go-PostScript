@@ -14681,8 +14681,8 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("EOF state after publishing Flush error: eof=%v pendingErr=%v deferred=%v origin=%q flushed=%v; want fresh input epoch",
 				file.eof, file.pendingErr, file.HasDeferredDataEOF(), file.DataEOFOrigin(), file.WasFlushedToEOF())
 		}
-		if !file.HasPendingByte() || file.pendingByte != 'a' || !file.coalescePending || file.canUnread || file.IsClosed() {
-			t.Fatalf("pushback state after publishing Flush error: pending=%v byte=%q coalesce=%v canUnread=%v closed=%v; want retained/coalesced pushback and open file",
+		if !file.HasPendingByte() || file.pendingByte != 'a' || !file.coalescePending || !file.canUnread || file.IsClosed() {
+			t.Fatalf("pushback state after publishing Flush error: pending=%v byte=%q coalesce=%v canUnread=%v closed=%v; want retained/coalesced pushback with unread eligibility and open file",
 				file.HasPendingByte(), file.pendingByte, file.coalescePending, file.canUnread, file.IsClosed())
 		}
 
