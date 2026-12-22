@@ -6788,3 +6788,11 @@
 - Re-audited the repeated 290-case index/roll underflow report against current `main` after Increment 2129. `NewOperandStack` constructs `values` with `make([]object.Object, 0, limit)`, so an empty stack is non-nil. The underflow test now snapshots with `cloneObjectSliceForTest`, preserving that non-nil empty state.
 - Inspected `operatorIndex` and `operatorRoll`: both return on their initial `Peek` underflow before any Pop or stack mutation. Thus current-main source cannot yield the reported `before=nil, after=[]` for the unchanged empty-stack path.
 - No speculative production changes made. The repeated failure output is from a checkout that has not incorporated the latest test snapshot helper, or otherwise differs from current `main`. Next step is to synchronize local checkout and rerun focused tests. CI ignored.
+
+
+## 2026-12-22 — Increment 2131
+- Fixed the last malformed VM test helper expression: `append(cloneObjectSliceForTest(values), values...)` now passes a slice argument correctly; source commit `639f82416d91e02c2453c7c85be68b4fdc356658`.
+- In `object/file.go`, removed the Flush recovery probe for an already-deferred non-EOF read error. Flush now preserves that error for the next Read rather than consuming and losing bytes behind it; a subsequent Flush can drain after the error is observed.
+- For shared ReadWrite files blocked by a deferred error, retained queued pushback while clearing stale `canUnread` eligibility, matching the regression's state contract.
+- Corrected `BytesAvailable` so data-bearing deferred EOF is not reported as already observed exhaustion; underlying known availability (including zero) remains visible until a zero-byte Read observes EOF.
+- Source commit: `50340434ffa7c68e55997f01307951fb45030edf`. Tests have not been executed in the remote GitHub editing environment; runtime verification pending. CI ignored.
