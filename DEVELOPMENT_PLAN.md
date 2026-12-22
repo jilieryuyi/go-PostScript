@@ -8940,3 +8940,23 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：静态审查及注释修正已提交 main；由于当前无法在 GitHub 文件连接器中执行 Go 命令，测试仍待本地运行。
 - 注释提交：14f8392189a72d55c47004519f5e5be995d5c93b。
+
+
+### Increment 2295 — 区分临时单层作用域与可恢复嵌套作用域
+
+- [x] 修正失败 Execute 的字典栈回滚判定：单个未配对 `begin` 仍恢复入口作用域；显式嵌套的多个字典作用域在普通语言错误后保留，允许调用方逐层 `end` 恢复。
+- [x] 控制过程（repeat/loop/for/forall/stopped）仍由活动 execution marker 管理生命周期；其执行失败时回滚本次 Execute 新增/变更的字典作用域。
+- [x] 保留已有 contraction、显式事务、store 失败和 panic 回滚规则。
+- [ ] 验证 TestExecuteErrorAfterBeginRestoresDictionaryScopeButKeepsCompletedOperands、TestExecuteNestedDictionaryScopesRemainRecoverableAfterError、TestControlScopeErrorsRestoreDictionaryStackForInterpreterReuse 和预算耗尽用例。
+- [ ] 执行 `go test ./vm -count=1 -timeout 10s` 与完整测试；忽略 CI 结果。
+- 状态：修复已提交 main；未在当前环境执行 Go 测试。
+- 代码提交：2c739b94d0768edd81d93e22fd6ba5f717a6c96e。
+
+### Increment 2296 — 修正 NaN 比较与 forall 回归测试
+
+- [x] `TestConversionsAndAccessFailuresPreserveOperands` 对 NaN 使用 `math.IsNaN` 判断；避免 `reflect.DeepEqual(NaN, NaN)` 恒为 false 而产生误报。
+- [x] 修正 `TestParsedSourceForallAliasedArrayAccessRestrictionEndToEnd` 的过程体，在 `readonly` 后显式 `pop` 返回的数组对象，只保留 forall 迭代值，符合操作数栈预期。
+- [ ] 执行上述两个回归用例及 VM 全量测试。
+- [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：测试修正已提交 main；尚未运行 Go 测试。
+- 测试提交：592d483aedf09be4c44402210cdc39c76fd7310b。
