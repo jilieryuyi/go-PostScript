@@ -404,6 +404,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	// cleardictstack is a valid operation, but it destroys caller scopes.
 	// If later execution fails, restore the complete entry scope chain.
 	dictionaryRollbackOnError := false
+	// A recovered panic can be wrapped by nested Execute/operator boundaries.
+	// Remember it at the innermost operator boundary so step accounting does
+	// not depend on the final error chain retaining its concrete wrapper.
+	operatorPanicObserved := false
 	defer func() {
 		panicValue := recover()
 		panicking := panicValue != nil
@@ -467,7 +471,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			integrityChanged = true
 		}
 		var recoveredOperatorPanic *operatorPanicError
-		operatorPanicked := errors.As(executeErr, &recoveredOperatorPanic)
+		operatorPanicked := operatorPanicObserved || errors.As(executeErr, &recoveredOperatorPanic)
 		if executeErr != nil && !errors.Is(executeErr, ErrExecutionLimit) && !panicking && !operatorPanicked {
 			// Ordinary language/operator errors are non-consuming. A panic is
 			// different: operator dispatch was actually charged before it
@@ -520,6 +524,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		randomStateBefore := context.randomState
 		dictionaryEntriesBefore := append([]*object.Dictionary(nil), dictionaryStack.values...)
 		callbackErr := operatorRegistry.Execute(name, context)
+		var callbackPanic *operatorPanicError
+		if errors.As(callbackErr, &callbackPanic) {
+			operatorPanicObserved = true
+		}
 
 		// Validate every protected field before selecting the returned error.
 		// A callback's own failure remains primary, but all mutations are still
@@ -629,8 +637,27 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if contextStackChanged || dictionaryStackErr != nil || dictionaryEntriesChanged {
 			dictionaryIntegrityViolation = true
 		}
-		if name == "cleardictstack" && callbackErr == nil && !dictionaryEntriesChanged {
-			dictionaryRollbackOnError = true
+		if callbackErr == nil && !dictionaryEntriesChanged {
+			switch name {
+			case "end":
+				// Removing a scope that existed at Execute entry is reversible
+				// transactionally: a later failure must not strand the caller
+				// without its dictionary. Begin-only temporary scopes remain
+				// observable after ordinary errors (PostScript recovery behavior).
+				dictionaryRollbackOnError = true
+			case "begin":
+				// Reintroducing a permanent dictionary into a stack from which
+				// it was previously removed is also transactional. A failed
+				// execution must leave the caller's original permanent base.
+				if len(dictionaryStack.values) > 0 {
+					added := dictionaryStack.values[len(dictionaryStack.values)-1]
+					if added == systemDictionary || added == userDictionary {
+						dictionaryRollbackOnError = true
+					}
+				}
+			case "cleardictstack":
+				dictionaryRollbackOnError = true
+			}
 		}
 		var permanentDictionaryErr error
 		if _, err := context.permanentDictionaryDepth(); err != nil {
