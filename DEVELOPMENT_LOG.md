@@ -8498,3 +8498,13 @@
 - 仅修改既有 object/object_test.go，无生产代码改动、无新增测试文件。
 - 修复提交：6e6d4f55a1d0006b0a1d2d5c802bd17f1ab6abb0。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2452：共享 ReadWrite fixture 生命周期清理
+- 复核 object/object_test.go 中 blockingSharedReadWriteFile 的两个使用点：并发 Read/Write 与 BytesAvailable/Write。
+- 发现两个测试均启动阻塞 Write goroutine，但未注册 t.Cleanup；若测试在释放 writeRelease 前失败，goroutine 会遗留。
+- 为 fixture 增加 sync.Once 保护的 unblock()，两个测试均在启动 goroutine 前注册 t.Cleanup，并将正常路径的直接 close(writeRelease) 改为幂等 unblock()。
+- 保留原有锁序列断言与 endpoint 行为，不改变生产代码。
+- 改动集中在既有 object/object_test.go，无新增测试文件。
+- 修复提交：7784e3bd649fb46cd2a1d29b63055991d515f975。
+- 本地 Go 测试尚未执行；CI 结果忽略。
