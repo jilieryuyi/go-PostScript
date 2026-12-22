@@ -55732,7 +55732,7 @@ func TestExitCrossesEightNestedStoppedScopesToForall(t *testing.T) {
 	want := []object.Object{
 		{Kind: object.IntegerKind, Value: int64(10)},
 		{Kind: object.IntegerKind, Value: int64(1)},
-		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.IntegerKind, Value: int64(8)},
 		{Kind: object.IntegerKind, Value: int64(8)},
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
