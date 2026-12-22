@@ -34855,7 +34855,11 @@ func TestFlushFileOperatorRecoversAfterTransientFlushError(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(73)}
 	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
 	if err := context.OperandStack.Push(fileValue); err != nil {
 		t.Fatal(err)
 	}
@@ -34863,8 +34867,8 @@ func TestFlushFileOperatorRecoversAfterTransientFlushError(t *testing.T) {
 	if err := interpreter.Execute(program); !errors.Is(err, flushErr) {
 		t.Fatalf("first flushfile error = %v; want %v", err, flushErr)
 	}
-	if context.OperandStack.Len() != 1 || !reflect.DeepEqual(context.OperandStack.values[0], fileValue) {
-		t.Fatalf("operand after failed flushfile = %#v; want original file", context.OperandStack.values)
+	if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel, fileValue}) {
+		t.Fatalf("operands after failed flushfile = %#v; want sentinel and original file", context.OperandStack.values)
 	}
 	if file.IsClosed() || !file.CanWrite() {
 		t.Fatalf("file after failed flushfile: closed=%v writable=%v; want open and writable", file.IsClosed(), file.CanWrite())
@@ -34876,8 +34880,8 @@ func TestFlushFileOperatorRecoversAfterTransientFlushError(t *testing.T) {
 	if err := interpreter.Execute(program); err != nil {
 		t.Fatalf("second flushfile attempt: %v", err)
 	}
-	if context.OperandStack.Len() != 0 || writer.flushes != 2 {
-		t.Fatalf("after successful retry stack=%#v flushes=%d; want empty / 2", context.OperandStack.values, writer.flushes)
+	if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) || writer.flushes != 2 {
+		t.Fatalf("after successful retry stack=%#v flushes=%d; want preserved sentinel / 2", context.OperandStack.values, writer.flushes)
 	}
 	if file.IsClosed() || !file.CanWrite() {
 		t.Fatalf("file after successful retry: closed=%v writable=%v; want open and writable", file.IsClosed(), file.CanWrite())
