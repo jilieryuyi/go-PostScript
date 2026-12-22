@@ -8455,3 +8455,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行 object 定向测试及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 操作环境不提供本地 Go shell，运行验证待用户工作区执行。
 - [x] 忽略 CI 结果。
 - 完成度：回归用例与静态审查完成；运行验证待执行（约 85%）。
+
+
+### Increment 2426 — 共享部分写入重试与 Pushback / 延迟读取错误交错
+
+- [x] 在既有 `object/object_test.go` 添加单一回归用例，覆盖 reader 同时返回数据和非 EOF 错误后 UnreadByte，再发生共享部分写入错误及后缀重试。
+- [x] 验证首次写入只提交 X 并返回原始 writer error，后缀 Y 重试成功，端点顺序为 XY。
+- [x] 验证 pushback 字节 a 与 deferred read error 在两次写入之间均保留，写入不会错误恢复 UnreadByte eligibility。
+- [x] 验证读取顺序为 pushback a → 原始 deferred read error → 输出 XY → EOF，且无字节丢失、重复或错误重放。
+- [x] 复用现有 sharedWriteCountStream 与 object/object_test.go，不新增测试文件、不修改生产代码。
+- [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；当前远端编辑环境无本地 Go shell，运行验证待本地执行。
+- [x] 忽略 CI 结果。
+- 完成度：回归用例及静态审查已完成，运行验证待执行（约 85%）。
