@@ -7523,3 +7523,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep the regression in the existing `vm/vm_test.go`; production code unchanged.
 - [ ] Run focused and full Go test suites locally. CI ignored.
 - Status: regression assertion committed; runtime verification pending.
+
+
+## Increment 2127 — Preserve backing inspection across shared Array restrictions
+- [x] Fix the TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity fixture: create and retain its full-range backing observer while the backing array is still readable.
+- [x] Reuse that observer after ReadOnly, ExecuteOnly, or NoAccess restrictions; select Values/ExecutableValues by the shared access mode and skip reads for NoAccess.
+- [x] Keep all cases in the existing vm/vm_test.go; production Array access semantics and operator behavior remain unchanged.
+- [ ] Run focused VM tests and go test ./... -count=1 -v -timeout 10s on a synchronized checkout. CI results ignored.
+- Status: test-fixture correction committed; runtime validation pending.
