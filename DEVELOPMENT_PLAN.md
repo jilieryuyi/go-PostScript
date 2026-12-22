@@ -7776,3 +7776,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在同步 main 的工作区执行专项和完整 Go 测试；忽略 CI。
 - 状态：测试 Reader 修正已提交，运行验证待执行。
 - 计划：docs/plans/2026-12-22-token-deferred-eof-data-error-reader-increment-2160.md。
+
+
+## Increment 2161 — readline bare-CR lookahead EOF 不再提前关闭文件
+- [x] 将 EOF 关闭策略抽取为可选策略；普通 readStreamByte 保持原行为。
+- [x] readline 的 CRLF lookahead 使用非关闭策略，因为该 EOF 仅用于确认 CR 是完整行终止符，不是 readline 返回给调用方的 EOF。
+- [x] 后续 readstring/readhexstring 可观察稳定 EOF，并继续保持调用方文件打开。
+- [x] 更新集中回归测试：bare-CR lookahead 后及字符串读取器 EOF 后均为 open / 0，显式 Close 后为 1。
+- [x] 将 token/bytesavailable/read 回归改为使用现有 vmChunkedReader + strings.Reader，明确 token 消费完整分隔符后才由 read 观察 EOF；data+error 专项仍由 vmDataAndErrorReader 覆盖。
+- [ ] 在同步 main 的环境执行专项和完整 Go 测试；忽略 CI。
+- 状态：实现与测试预期已提交，运行验证待执行。
+- 计划：docs/plans/2026-12-22-readline-bare-cr-lookahead-eof-ownership-increment-2161.md。
