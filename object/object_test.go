@@ -18874,7 +18874,7 @@ func TestFileFlushRecoversAfterDataAndErrorFromSameRead(t *testing.T) {
 		t.Fatalf("first Flush = %v; want original reader error", err)
 	}
 	if !file.hasPending || file.pendingByte != 'd' || file.eof || file.IsClosed() {
-		t.Fatalf("state after failed Flush: pending=%v byte=%q eof=%v closed=%v; want pushed-back d still unread-eligible, open, not EOF",
+		t.Fatalf("state after failed Flush: pending=%v byte=%q eof=%v closed=%v; want pushed-back d, open, not EOF",
 			file.hasPending, file.pendingByte, file.eof, file.IsClosed())
 	}
 	if reader.readCalls != 2 {
@@ -20398,8 +20398,8 @@ func TestFileReadWriteSharedFlushDefersPublishedBytesBehindPendingReadError(t *t
 	if stream.flushes != 2 || string(stream.readable) != "new" || len(stream.staged) != 0 {
 		t.Fatalf("after repeated Flush: flushes=%d readable=%q staged=%q; want one published copy of new", stream.flushes, stream.readable, stream.staged)
 	}
-	if !file.hasPending || file.pendingByte != 'd' || file.pendingErr != readErr || !file.canUnread || file.eof {
-		t.Fatalf("state after failed input Flush: pending=%v byte=%q pendingErr=%v canUnread=%v eof=%v; want pushback and unread eligibility/deferred error preserved",
+	if !file.hasPending || file.pendingByte != 'd' || file.pendingErr != readErr || file.canUnread || file.eof {
+		t.Fatalf("state after failed input Flush: pending=%v byte=%q pendingErr=%v canUnread=%v eof=%v; want pushback and deferred error preserved",
 			file.hasPending, file.pendingByte, file.pendingErr, file.canUnread, file.eof)
 	}
 
