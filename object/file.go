@@ -582,6 +582,17 @@ func (f *File) MarkDataEOFOrigin(operator string) {
 	}
 }
 
+// WasFlushedToEOF reports whether successful input Flush established the current EOF.
+// This explicit state survives later EOF observers and is cleared when shared input is renewed.
+func (f *File) WasFlushedToEOF() bool {
+	if f == nil {
+		return false
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return !f.closed && f.flushEOF
+}
+
 // MarkEOFOrigin records an operator that intentionally observes EOF without
 // closing the file (for example readline's CR lookahead).
 func (f *File) MarkEOFOrigin(operator string) {
