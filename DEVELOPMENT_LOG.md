@@ -9591,3 +9591,11 @@
 - 只扩展 `object/object_test.go` 现有父测试，复用既有 availability wrapper 与 stream fixture；无新增文件/fixture、无生产代码修改。
 - 测试提交：`854c76dd12343341201adc9b2d7821c1c6d1f160`；availability wrapper 修正：`7e202c75f49d65952c1670ea2066aa5c94d11706`。
 - 本环境未执行 Go 测试；CI 结果按要求忽略。
+
+
+## 2026-12-23 — 修正 Increment 2575 读取历史断言
+
+- 根据失败输出 `readBytes="axy"` 核对 fixture：首次 Read 消费 `a` 并记录到底层历史；UnreadByte 只在 File wrapper 中排队，不会回滚 host reader；retry Flush drain 后续发布的 `xy`。
+- 因此真实且正确的 host read history 是 `axy`，不是 `xy`。修正两处错误断言及诊断文案；保留 `readCalls == 2`，验证初始读取和 drain 各一次。
+- 未修改生产代码；仅修正既有 `object/object_test.go` 子测试。Go 测试尚未在本环境运行。
+- 修正提交：`0b2fddfbeb5ac13944189df497158b114ed5aa57`。
