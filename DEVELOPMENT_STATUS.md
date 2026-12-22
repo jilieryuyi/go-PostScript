@@ -2813,3 +2813,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
 - Plan archive: docs/plans/2026-12-22-closefile-shared-pushback-lifecycle-increment-2091.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2092 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing combined Flush/Close error regression; no duplicate test was added.
+- [x] Verified both underlying errors remain discoverable through errors.Is and the complete operand stack is preserved.
+- [x] Verified post-close Read, Write, Flush, and UnreadByte reject access.
+- [x] Verified idempotent closefile retry consumes the file operand while preserving the lower stack sentinel and does not repeat Flush/Close.
+- [x] Reused vm/vm_test.go; no new test file or production change.
+- [x] Source commit: 6aee49928919c40071b42906c6f0c6f9e5f25304.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Plan archive: docs/plans/2026-12-22-closefile-combined-errors-invariants-increment-2092.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
