@@ -7963,3 +7963,12 @@
 - 未修改生产代码，未新增测试文件。
 - 修复提交：f20d55738de923b9492049a0d37304f428035ac8。
 - 本轮未执行本地 Go 测试；定向及全仓测试待用户环境执行。CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2389：部分 Flush 延迟错误交付期间空 Read 不得改变状态
+- 在既有 `TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErrorOrder` 中补充零长度 `Read(nil)` 边界断言。
+- 分别在 pushback 字节交付前、pushback 已交付但 deferred non-EOF read error 尚未交付时执行空 Read。
+- 验证空 Read 返回 `0, nil`，不会消费 pushback，也不会提前消费延迟错误。
+- 仅修改 `object/object_test.go`，未修改生产代码、未新增测试文件。
+- 测试提交：`4112c5593a1a7680d4021267bf870e15dc22190e`。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不宣称测试通过。
