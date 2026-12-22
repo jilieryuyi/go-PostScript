@@ -10488,3 +10488,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用现有测试函数及 fixture，无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2428 — Flush 严格遵守文件访问能力
+
+- [x] 审计 `File.Flush` 的读写分支：ReadOnly 只执行输入 drain，WriteOnly 只执行 writer Flush。
+- [x] 在既有 `TestFileFlushChecksAccessAndPropagatesWriterErrors` 增加 ReadOnly 场景，传入额外 writer 并验证其 Flush 从不被调用，同时输入仍被 drain 至 EOF。
+- [x] 增加 WriteOnly 场景，传入额外 reader 并验证 Flush 不读取该端点，同时授权 writer 恰好 Flush 一次。
+- [x] 复用既有测试函数和 fixture；仅修改既有 `object/object_test.go`，无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
