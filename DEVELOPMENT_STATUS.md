@@ -4299,4 +4299,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 计划归档：docs/plans/2026-12-22-bytesavailable-failed-shared-flush-retry-increment-2349.md。
 - [x] 新增仅供该回归使用的 sharedFlushAppendAvailabilityStream，提供 Len()，使 BytesAvailable 能准确观察已发布字节；不改变其他共享 Flush 测试夹具的行为。
 - [x] 修复失败断言的根因：原 sharedFlushAppendStream 未实现 Len/Buffered，底层可用字节数未知时 BytesAvailable 按契约返回 -1，并非生产代码错误。
+- [x] 修正第二次回归反馈：Flush 失败时 writer 已发布 `b`，同时 wrapper 保留 pushback `a`，所以 BytesAvailable 应为 2，而不是 1；读取顺序仍为 `a`、`b`。
 - 回归夹具修正提交：95599451eb434d473d6556a3843d3093eb39904a。
