@@ -6377,3 +6377,11 @@
 - Test commit: 7c06b81fe84382a043eb1566bbfe9d2213d6c89e.
 - Runtime validation pending; CI for the preceding increment was queued without Runner steps at last inspection.
 - Plan archive: docs/plans/2026-12-22-empty-writestring-unread-state-increment-2080.md.
+
+
+## 2026-12-22 — Increment 2081
+- Extended shared ReadWrite stream regression coverage: empty writehexstring preserves a pending unread byte; non-empty writestring invalidates stale unread eligibility and subsequent reads advance normally.
+- Kept tests in the existing vm/vm_test.go string-write test group; no production change or new test file.
+- Test commit: 06aec833e9126440ee8bc6a0ccb3ff38e678f8b8.
+- Runtime validation pending; prior CI #5562 was queued without Runner steps at last inspection.
+- Plan archive: docs/plans/2026-12-22-shared-unread-string-write-boundaries-increment-2081.md.
