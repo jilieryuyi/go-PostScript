@@ -3843,3 +3843,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：测试实现、静态审查、计划及进度记录 100%；运行验证待执行（整体约 85%）。
 - 测试提交：`f5cc76f65074a2bceb90d04bf4f9534a7747479e`。
 - 计划：`docs/plans/2026-12-22-nested-identity-array-slice-capacity-increment-2301.md`。
+
+
+## Increment 2302 — IMPLEMENTED / LOCAL VALIDATION PENDING
+- [x] 新增 `TestNestedIdentityArrayPutRangeOverlappingViews`。
+- [x] 覆盖嵌套 source 位于 destination 前方和后方的重叠复制。
+- [x] 通过调用方 backing slice 与 root.Get 双重验证最终数据。
+- [x] 验证 root/parent/source/destination 共用 Identity accessState。
+- [x] 验证嵌套 destination 越界 PutRange 失败时数据原子性。
+- [x] 测试集中于 object/object_test.go，无新增测试文件、无生产代码修改。
+- [ ] 本地执行 `go test ./object -run '^TestNestedIdentityArrayPutRangeOverlappingViews$' -count=1 -v`。
+- [ ] 本地执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 完成度：测试实现、静态审查、计划及进度记录 100%；运行验证待执行（整体约 85%）。
+- 测试提交：`93c6607fce60ef17e902cd925b403604a047e181`、`0d5eec59a38c2e34eecfc9a2045e03e05dea54db`。
+- 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-overlap-increment-2302.md`。
