@@ -12260,3 +12260,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向 Object 测试及全量 Go 测试待本地执行；CI 忽略。
 - 完成度：静态审查和回归更新 100%；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-repeated-errors-deferred-eof-increment-2594.md`。
+
+- [x] 修正重试次数断言：两次失败加一次成功，`stream.flushes` 预期为 3；底层读取仍为 2 次。提交：`d5d3fe80ed1b58f54f1e90b43765b2a43b06add3`。
