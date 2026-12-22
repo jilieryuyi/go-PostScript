@@ -36006,13 +36006,13 @@ func TestReadStreamByteDeferredDataEOFClosesCallerOwnedStringFiles(t *testing.T)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err := readStreamByteWithDeferredEOFClose(file, operator); err != nil {
+			if _, err := readStreamByteWithDeferredEOFClose(file, operator, true); err != nil {
 				t.Fatalf("read data byte: %v", err)
 			}
 			if !file.HasDeferredDataEOF() {
 				t.Fatal("file did not retain deferred data-bearing EOF")
 			}
-			if _, err := readStreamByteWithDeferredEOFClose(file, operator); !errors.Is(err, closeErr) {
+			if _, err := readStreamByteWithDeferredEOFClose(file, operator, true); !errors.Is(err, closeErr) {
 				t.Fatalf("deferred EOF error = %v; want close error", err)
 			}
 			if !file.IsClosed() || closer.calls != 1 {
