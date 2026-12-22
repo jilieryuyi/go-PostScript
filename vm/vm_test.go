@@ -31179,6 +31179,35 @@ func TestTokenOperatorScansOnePostScriptObject(t *testing.T) {
 	}
 }
 
+func TestTokenFileCommentTerminatesAtFormFeed(t *testing.T) {
+	file, err := object.NewFile(strings.NewReader("% comment\f42 tail"), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("token: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("token stack = %#v; want integer and true", context.OperandStack.values)
+	}
+	got, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+	if got.Kind != object.IntegerKind || got.Value != int64(42) || flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("token result = %#v / %#v; want 42 / true", got, flag)
+	}
+}
+ 
 func TestTokenOperatorRemainderSharesStringStorage(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
