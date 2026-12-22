@@ -9767,3 +9767,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归测试和静态审查完成，运行验证待执行（约 80%）。
 - 测试提交：766bd1e469ca47ead7259f7eb487573b987ea765。
 - 计划归档：docs/plans/2026-12-22-shared-pushback-coalescing-deferred-error-increment-2368.md。
+
+
+## Increment 2369 — 部分共享 Write、Pushback 与失败 Flush 后追加重试
+- [x] 补足交叉路径：data-bearing EOF → UnreadByte → 部分 Write 返回已提交前缀和错误 → Flush 发布前缀后失败 → Read 合并 pushback 与已发布数据 → 再 Write 剩余后缀 → Flush 重试。
+- [x] 在 object/object_test.go 现有 sharedFlushAppendStream 测试组新增 TestReadWriteFilePartialWriteFlushFailurePreservesPushbackOrder。
+- [x] 验证 partial Write 仅提交 b，pushback a 保留；失败 Flush 发布 b 一次且保留 pushback/coalescing。
+- [x] 验证 Read 严格交付 ab；后续 Write c 重新开启共享输入 epoch；重试 Flush 消费 c，底层读取顺序为 bc，最终 Flush EOF 稳定且文件仍开放。
+- [x] 未修改生产代码，未新增测试文件。
+- [ ] 本地定向测试、go test ./object -count=1 及 go test ./... -count=1 -v -timeout 10s 待执行；忽略 CI 结果。
+- 完成度：回归测试与静态审查完成，运行验证待执行（约 80%）。
+- 测试提交：7c16ae878bb44bdd14a6fc7817130eb863ba4e14。
+- 计划归档：docs/plans/2026-12-22-partial-write-flush-retry-pushback-increment-2369.md。
