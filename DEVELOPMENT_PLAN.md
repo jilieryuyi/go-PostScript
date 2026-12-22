@@ -11924,3 +11924,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅加强测试诊断，不修改生产代码。
 - [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：测试和开发记录已提交，运行验证待完成（约 85%）。
+
+
+## Increment 2569 — 修正 retry 读取检查点的测试作用域
+
+- [x] 将 `readBytesBeforeRetry` 检查点移动到目标子测试 `data EOF without pushback is replaced by partial writer publication` 内。
+- [x] 检查点现在位于读取已发布字节 `b` 之后、普通 EOF 读取及 retry Flush 之前；确认历史为 `ab`。
+- [x] 删除误插入到相邻 pushback 场景中的无关检查点，避免局部变量作用域/编译问题。
+- [x] 保留 retry 后累计 `abc`、本次新增 `c` 的双重断言；不修改生产代码、不增加测试文件。
+- [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：检查点位置已修正并提交；运行验证待完成（约 85%）。
