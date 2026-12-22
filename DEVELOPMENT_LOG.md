@@ -6304,3 +6304,12 @@
 - Test commit: 835525b1a509ecf7f87fc545c9c7a0403f4103f7.
 - Runtime tests not executed; hosted CI pending.
 - Plan archive: docs/plans/2026-12-22-concurrent-close-terminal-state-increment-2072.md.
+
+## 2026-12-22 — Increment 2073
+- Audited File.Read/Write/Close locking. All three operations hold the same mutex across host I/O, so Close must wait for a blocked host Read or Write.
+- Added TestFileCloseWaitsForConcurrentReadAndWrite in vm/vm_test.go with independently gated Read and Write operations.
+- Verified Close cannot complete while either operation is blocked, proceeds after release, and closes the underlying resource once.
+- No production change or new test file was needed.
+- Test commit: 781ec81a9bd2c62e2e2640a5ce76f49e4904397e.
+- Runtime tests not executed; hosted CI pending.
+- Plan archive: docs/plans/2026-12-22-concurrent-read-write-close-serialization-increment-2073.md.
