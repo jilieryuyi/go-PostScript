@@ -10034,3 +10034,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
 - 完成度：回归断言与远程静态核查完成，运行验证待执行（约 80%）。
 - 测试提交：`4112c5593a1a7680d4021267bf870e15dc22190e`。
+
+
+## Increment 2390 — 部分 Flush 与延迟读取错误期间空 Write 保持无副作用
+
+- [x] 审计共享 ReadWrite endpoint 的零长度 Write 语义，结合 Increment 2389 的空 Read 覆盖检查 pushback/deferred error 双待处理状态。
+- [x] 识别覆盖缺口：空 Read 已验证不会消费 pushback 和 deferred non-EOF read error，但对应的空 Write 尚未在相同状态下验证。
+- [x] 在既有 `TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErrorOrder` 中增加 `Write(nil)` 与 `Write([]byte{})` 两种零长度写入。
+- [x] 分别在 pushback 交付前、pushback 交付后且 deferred error 交付前执行空 Write。
+- [x] 断言空 Write 返回 `0, nil`，不清除 pushback、不消费 deferred error，且保留原有共享输出顺序。
+- [x] 仅修改既有 `object/object_test.go`，未新增测试文件、未修改生产代码。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归断言与远程静态核查完成，运行验证待执行（约 80%）。
+- 测试提交：`24e5c72a049cb7b88c07a4c3770a684503decac2`。
