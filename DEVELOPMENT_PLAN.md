@@ -8065,3 +8065,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：测试断言修正已提交；运行验证待执行。
 - 提交：`18918fd34d596985b40d61b510c4928d535edd63`。
 - 计划归档：`docs/plans/2026-12-22-file-token-following-executable-name-increment-2187.md`。
+ 
+## Increment 2188 — BOS 字符串/名称连续读取测试修正
+
+- [x] 按编码类型构造正确的 normal / extended BOS 头：little-endian 头字段按小端序写入。
+- [x] 按编码类型构造整数记录，修正 little-endian 场景的记录字节序。
+- [x] BOS 数组断言兼容 runtime `*object.Array` 与 inline `Children`，验证值 42。
+- [x] 裸名称 `x` 按可执行 `NameKind` 验证；字符串后增加空白 delimiter，避免名称扫描与 EOF 混淆。
+- [x] 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- [ ] 专项与全量 Go 测试待执行；忽略 CI。
+- 状态：测试 fixture/断言修正已提交，运行验证待完成。
+- 提交：`c400c7c941741caf12def041022915f6734fb2b1`。
+- 计划归档：`docs/plans/2026-12-22-file-token-bos-string-name-endian-increment-2188.md`。
