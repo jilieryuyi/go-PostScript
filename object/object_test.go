@@ -24967,3 +24967,75 @@ func TestReadWriteFileSharedWriteAfterPartialFlushFailurePreservesPublishedOrder
 		t.Fatalf("Read after retry = %d, %v; want stable EOF", n, err)
 	}
 }
+
+
+// sharedWriteTransientEmptyReadStream exposes appended bytes after a
+// configurable zero-progress read, exercising pushback coalescing retries.
+type sharedWriteTransientEmptyReadStream struct {
+	data       []byte
+	emptyReads int
+}
+
+func (s *sharedWriteTransientEmptyReadStream) Read(p []byte) (int, error) {
+	if s.emptyReads > 0 {
+		s.emptyReads--
+		return 0, nil
+	}
+	if len(s.data) == 0 {
+		return 0, io.EOF
+	}
+	n := copy(p, s.data)
+	s.data = s.data[n:]
+	if len(s.data) == 0 {
+		return n, io.EOF
+	}
+	return n, nil
+}
+
+func (s *sharedWriteTransientEmptyReadStream) Write(p []byte) (int, error) {
+	s.data = append(s.data, p...)
+	return len(p), nil
+}
+
+func TestReadWriteFileSharedPushbackCoalescingSurvivesTransientEmptyRead(t *testing.T) {
+	stream := &sharedWriteTransientEmptyReadStream{data: []byte("old"), emptyReads: 1}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var initial [3]byte
+	if n, err := file.Read(initial[:]); n != 3 || err != nil || string(initial[:]) != "old" {
+		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 3, old, nil", n, initial[:], err)
+	}
+	if !file.HasDeferredDataEOF() {
+		t.Fatal("initial Read did not defer the data-bearing EOF")
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before append = %v", err)
+	}
+	if n, err := file.Write([]byte("new")); n != 3 || err != nil {
+		t.Fatalf("shared Write after EOF = %d, %v; want 3, nil", n, err)
+	}
+	if !file.hasPending || !file.coalescePending || file.eof || file.pendingErr != nil {
+		t.Fatalf("state after append: pending=%v coalesce=%v eof=%v pendingErr=%v; want retained pushback, coalescing permission, reopened input",
+			file.hasPending, file.coalescePending, file.eof, file.pendingErr)
+	}
+
+	var combined [4]byte
+	if n, err := file.Read(combined[:]); n != 1 || err != nil || string(combined[:1]) != "d" {
+		t.Fatalf("Read across transient empty result = %d, %q, %v; want pushed-back d only", n, combined[:n], err)
+	}
+	if !file.coalescePending {
+		t.Fatal("zero-progress underlying Read cleared shared pushback coalescing permission")
+	}
+	if n, err := file.Read(combined[:]); n != 3 || err != nil || string(combined[:3]) != "new" {
+		t.Fatalf("Read appended bytes after retry = %d, %q, %v; want new exactly once", n, combined[:n], err)
+	}
+	if file.coalescePending || len(stream.data) != 0 {
+		t.Fatalf("final state: coalesce=%v remaining endpoint data=%q; want cleared and empty", file.coalescePending, stream.data)
+	}
+	if n, err := file.Read(combined[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after appended data = %d, %v; want EOF", n, err)
+	}
+}
