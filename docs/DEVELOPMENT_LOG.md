@@ -9342,3 +9342,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 将该用例的 `NewInterpreter` 执行栈容量从 72 提高到 256，保留原有行为与完整断言，不修改生产代码。
 - 静态核对确认修复仅针对目标测试的资源配置。等待用户重新运行全量 Go 测试；本地未执行测试，CI 忽略。
 - Fix commit: `b8ba9dad0135a342245eb1a9bd2a736941b00fbe`。
+
+
+## Increment 2696 / 2697 — 第二轮 stack overflow 修复
+
+- 用户再次反馈 `TestExitInsideForAcrossTwelveStoppedScopesPreservesRepeatAndForall` 与 `TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat` 均发生 `vm: stack overflow`。
+- 复核发现两项测试的 `NewExecutionContext` 操作数栈上限分别只有 48 和 24；第二项测试的解释器执行栈容量也只有 40。仅提高第一项的解释器执行栈容量不足以解决问题。
+- 两个测试的操作数栈上限统一调整为 128，解释器执行栈容量统一为 256。保留原有测试程序、操作数预期和清理断言，不修改生产代码。
+- 静态检查确认两个测试的容量配置已更新。等待用户重新运行全量 Go 测试；本地未执行测试，CI 忽略。
+- Fix commit: `9cf83c5884d458752d2c3549013098ea6faf1ef0`。
