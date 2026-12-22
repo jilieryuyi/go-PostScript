@@ -12603,3 +12603,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本次续体分支补丁的定向与全量 Go 测试尚待用户反馈；此前通过反馈不能替代本次新增补丁后的验证。CI 忽略。
 - 完成度：续体缺陷定位与修复已提交，测试验证待反馈。
 - Commit: `c5451ba3910daecfed1b3b9004c3f72d4fdbcb0e`.
+
+
+## Increment 2622 — 统一 for 终止迭代的作用域调度
+
+- [x] 根据用户反馈定位 Increment 2621 回归失败：正向/负向多次迭代的最后一个过程体仍未产生预期结果。
+- [x] 统一 operatorFor 首次调度与 advanceForMarker 续体调度：无论下一数值是否越界，都通过 pushProcedureScope 原子地安排“下一续体标记 + 当前迭代过程体”。
+- [x] 越界续体标记在最后一次过程体执行后被消费，并因当前值越界而自然结束；不再直接绕过作用域机制调用 pushExecutionObjects。
+- [x] 统一按“过程体长度 + 1”预检查执行栈容量，避免终止迭代与普通迭代采用不同容量语义。
+- [ ] 本次修复后的定向与全量 Go 测试待用户反馈；未重复执行。CI 忽略。
+- 完成度：回归原因定位及调度机制修复已提交，验证待反馈。
+- Commit: 9dc90e655f60aebbce77abc387cb292cc3c71f71。
