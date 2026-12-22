@@ -5048,3 +5048,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Focused, object-package, and full local Go tests pending; CI results ignored.
 - Source commit: 749b217175b6ec5f2a7319cb78ccaa615fe742ae.
 - Test commit: 952173f1232eba9b1e564eb4b04467b646982f2e.
+
+
+## Increment 2466 — IMPLEMENTED / VALIDATION PENDING
+- [x] Flush input draining now revokes stale canUnread after a zero-byte host Read when no wrapper pushback byte is queued, matching File.Read's empty-read semantics.
+- [x] A queued wrapper pushback byte retains eligibility across internal zero-progress reads, preserving the distinct pushback contract.
+- [x] Added TestFileFlushNoProgressInvalidatesPreviousUnreadHistory to cover a successful Read followed by 100 empty Flush-drain reads and ErrNoProgress.
+- [x] Reused object/object_test.go; no new test file.
+- [ ] Focused, object-package, and full local Go tests pending; CI results ignored.
+- Source commit: 9a8592ede3b7edc7fdd89925ccd584f5b6dd3363.
+- Test commit: 00a836e55f634bf85f62e99aca97b9eedb6d7c39.
