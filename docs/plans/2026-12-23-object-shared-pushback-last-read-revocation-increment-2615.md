@@ -52,3 +52,10 @@ Production change committed to `main`; static state-transition review complete. 
 - [x] Do not propagate the revocation marker on valid positive Discard or successful Flush drain progress; these invalidate the previous host snapshot, but queued pushback delivery itself is a new logical read.
 - [x] Update the zero-progress shared-write retry regression to verify `UnreadByte` succeeds after the queued byte is consumed, and can be consumed again in order.
 - [ ] Run the reported focused test and full Go suite locally.
+
+
+## Follow-up: release revocation metadata on Close
+
+- [x] Clear `pendingUnreadRevoked` and `lastReadUnreadRevoked` alongside the existing pushback, unread, and coalescing state when Close releases the endpoints.
+- [x] Extend `TestFileCloseReleasesSharedPushbackState` in the existing object test file to seed and assert cleanup of all four pushback/unread transition markers.
+- [ ] Run focused and full Go test suites locally.
