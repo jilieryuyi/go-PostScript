@@ -8620,3 +8620,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 编辑环境无本地 Go shell，运行验证待执行。
 - [x] 忽略 CI 结果。
 - 完成度：回归用例与静态审查完成，运行验证待执行（约 85%）。
+
+
+#### Increment 2438 补充修复 — 测试 fixture Flush gate 初始化
+- [x] 修复状态查询回归测试中的 nil channel panic：Close 会先 Flush 共享 ReadWrite endpoint，因此为 fixture 初始化 flushStarted/flushRelease。
+- [x] 预先释放 flushRelease，使 Flush 不阻塞，本测试只隔离验证底层 Close 阻塞期间的状态查询同步。
+- [x] 保留 flushStarted 的有效 channel，避免 fixture 首次 Flush 执行 close(nil)。
+- [ ] 重新执行失败用例及全量 Go 测试；本地执行结果待用户环境反馈。
+- 完成度：修复已提交，运行验证待执行。
