@@ -11884,3 +11884,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保持测试集中在 `object/object_test.go`，复用既有 fixture；无生产代码修改、无新增文件。
 - [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：测试修复和计划记录已提交；运行验证待本地执行（约 85%）。
+
+
+## Increment 2565 — 保留 BytesAvailable 适配器的 shared endpoint 身份
+
+- [x] 修复 Increment 2564 后仍然失败的测试：将同一个 `sharedFlushAppendAvailabilityStream` 实例同时传给 `NewFile` 的 reader 和 writer。
+- [x] 根因：上轮虽让 reader 支持 `Len()`，却把原始 `stream` 作为 writer 传入；reader/writer 动态实例不同，`NewFile` 因而判定 `sharedIO=false`，导致 Flush 不执行共享端点 EOF 状态转换。可用字节数断言因此仍观察到旧 EOF 并得到 -1。
+- [x] 同一适配器实例同时承担读写后，既保留 `Len()` 能力，也满足 `sameFileEndpoint(reader, writer)` 的共享端点识别。
+- [x] 仅修改既有测试用例；无生产代码修改、无新增文件或 fixture。
+- [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：测试修复和文档记录已提交；运行验证待本地执行（约 85%）。
