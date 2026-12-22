@@ -28573,8 +28573,16 @@ func TestFileWriteDiscardingUnreadZeroProgressRetryPreservesDeferredReadError(t 
 	if n, err := file.WriteDiscardingUnread([]byte("XY")); n != 0 || !errors.Is(err, writeErr) {
 		t.Fatalf("zero-progress WriteDiscardingUnread = %d, %v; want 0 and original write error", n, err)
 	}
-	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) {
-		t.Fatalf("state after zero-progress write: pushback=%v byte=%q pendingErr=%v; want a and deferred read error", file.hasPending, file.pendingByte, file.pendingErr)
+	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("state after zero-progress write: pushback=%v byte=%q canUnread=%v pendingErr=%v; want a retained, unread eligibility revoked, and deferred read error",
+			file.hasPending, file.pendingByte, file.canUnread, file.pendingErr)
+	}
+	if err := file.UnreadByte(); err == nil || !strings.Contains(err.Error(), "no byte is available to unread") {
+		t.Fatalf("UnreadByte after zero-progress WriteDiscardingUnread = %v; want unavailable-byte error", err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("state after rejected UnreadByte: pushback=%v byte=%q canUnread=%v pendingErr=%v; want original pushback and deferred error unchanged",
+			file.hasPending, file.pendingByte, file.canUnread, file.pendingErr)
 	}
 
 	stream.writeCount = 1
