@@ -2635,3 +2635,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Plan archive: docs/plans/2026-12-22-shared-flush-success-drain-increment-2075.md.
+
+## Increment 2076 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added TestSharedReadWriteFlushRetryPreservesPushbackAfterDrainError to vm/vm_test.go.
+- [x] Verified first Flush publishes staged output and returns a transient non-EOF drain error.
+- [x] Verified unread pushback survives the failed Flush and remains readable.
+- [x] Verified retry Flush drains remaining input and published output to EOF without pending/duplicate data.
+- [x] Reused existing VM test file; no production change or additional test file.
+- [x] Test commit: 4fe3d072b4a98d613c9fd3bd3ce3ce8875133050.
+- [ ] Focused/full tests, Race, configured Fuzz, Vet, and coverage not yet executed.
+- [ ] Hosted CI pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Plan archive: docs/plans/2026-12-22-shared-flush-drain-retry-increment-2076.md.
