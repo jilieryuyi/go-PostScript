@@ -5540,3 +5540,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用现有 deferredErrorLenReader；无生产代码修改、无新增测试函数/fixture/文件。
 - 测试提交：c35bdd6f7807bc31e9b47650c724e3f37b3e66f1。
 - [ ] 专项、go test ./object -count=1、全仓 go test ./... -count=1 -v -timeout 10s 待本地执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
+
+
+## Increment 2531 — TEST EXTENDED / GO TEST RUN PENDING
+- 扩展 `TestReadWriteFileSharedEndpointStateTransitions` 的 deferred reader error 子测试，覆盖两次部分 Flush 后原始错误仍先于已发布数据交付。
+- 测试提交：`938bdb7f6d0ddf44fea1aa0e759b2df47ff84da2`；Go 测试尚未执行，CI 结果忽略。
+- 完成度：回归覆盖已提交，运行验证待本地执行（约 85%）。
+
+## Increment 2532 — TEST EXTENDED / GO TEST RUN PENDING
+- 在 Increment 2531 的同一子测试中补充 deferred reader error 已交付、数据已消费、最终 Flush EOF 建立后再次 Write 的状态转换。
+- 验证新写入清除旧 EOF epoch 元数据，再次 Flush 后回到稳定的 `flushfile` EOF；无生产代码、新测试函数、fixture 或文件变更。
+- 测试提交：`b7ccee0da9a8deac935b8a8c1af207e01933c0e8`。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：测试代码与状态记录已提交，运行验证待本地执行（约 85%）。
