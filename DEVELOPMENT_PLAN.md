@@ -9524,3 +9524,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Consolidated blocked Read and blocked Write cases into the existing grouped Read/Write-vs-Close test; strengthened existing TestFileFlushSerializesWithClose with explicit waiting and closer-not-called assertions.
 - [x] Kept all cases in object/object_test.go and reused existing blocking fixtures.
 - [ ] Runtime tests remain unexecuted; no local Go shell is available through the repository connector. CI ignored.
+
+## Increment 2338 — NewFile shared endpoint identity comparison
+- [x] Audited sameFileEndpoint: pointer identity, comparable value equality, and conservative false for uncomparable values.
+- [x] Audited NewFile access-mode validation and typed-nil normalization; existing tests already cover invalid required endpoints and typed-nil endpoint kinds.
+- [x] Added TestNewFileSharedEndpointIdentityComparison to object/object_test.go for equal comparable values, distinct comparable values, and uncomparable values; no new test file.
+- [ ] Run focused and object package tests locally; unavailable through the connected GitHub repository interface. Ignore CI; no test pass claimed.
+- Test commit: 236feb35eff4a3256fd0b9e4a86dd26baffbb431.
+- Plan: docs/plans/2026-12-22-newfile-shared-endpoint-identity-increment-2338.md.
