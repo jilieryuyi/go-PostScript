@@ -21585,10 +21585,13 @@ func TestFileCloseAfterSuccessfulSharedFlushDoesNotRedrainInput(t *testing.T) {
 	}
 	if !file.IsClosed() || file.reader != nil || file.writer != nil || file.closer != nil ||
 		file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 ||
-		file.hasPending || file.canUnread || file.lastReadByte != 0 {
-		t.Fatalf("state after Close: closed=%v reader=%v writer=%v closer=%v shared=%v eof=%v pendingErr=%v pendingByte=%q hasPending=%v canUnread=%v lastReadByte=%q",
+		file.hasPending || file.canUnread || file.lastReadByte != 0 ||
+		file.pendingCanUnread || file.pendingUnreadRevoked || file.lastReadUnreadRevoked ||
+		file.coalescePending {
+		t.Fatalf("state after Close: closed=%v reader=%v writer=%v closer=%v shared=%v eof=%v pendingErr=%v pendingByte=%q hasPending=%v canUnread=%v lastReadByte=%q pendingCanUnread=%v pendingUnreadRevoked=%v lastReadUnreadRevoked=%v coalescePending=%v",
 			file.IsClosed(), file.reader, file.writer, file.closer, file.sharedIO, file.eof,
-			file.pendingErr, file.pendingByte, file.hasPending, file.canUnread, file.lastReadByte)
+			file.pendingErr, file.pendingByte, file.hasPending, file.canUnread, file.lastReadByte,
+			file.pendingCanUnread, file.pendingUnreadRevoked, file.lastReadUnreadRevoked, file.coalescePending)
 	}
 	if err := file.Close(); err != nil {
 		t.Fatalf("repeated Close = %v; want nil", err)
@@ -21628,6 +21631,11 @@ func TestFileCloseReleasesSharedPushbackAndDeferredEOF(t *testing.T) {
 	if !file.hasPending || file.pendingByte != 'x' {
 		t.Fatalf("pushback setup: hasPending=%v pendingByte=%q; want true, x", file.hasPending, file.pendingByte)
 	}
+	// Exercise cleanup of every shared pushback/unread transition marker.
+	file.pendingCanUnread = true
+	file.pendingUnreadRevoked = true
+	file.lastReadUnreadRevoked = true
+	file.coalescePending = true
 
 	if err := file.Close(); err != nil {
 		t.Fatalf("Close = %v; want nil", err)
