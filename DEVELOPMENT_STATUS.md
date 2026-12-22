@@ -4668,3 +4668,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] No production changes and no new test files.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Test commit: 0013aeee23972860a926cdd10e0ea35ba1fda44b.
+
+
+## Increment 2418 — IMPLEMENTED / VALIDATION PENDING
+- [x] Diagnosed the UnreadByte failure: the fixture returned EOF on a later zero-byte Read, which correctly revoked unread eligibility.
+- [x] Set eofWithData=true in both shared short-write coalescing tests so the final data byte arrives with EOF and File defers that EOF.
+- [x] Preserved production UnreadByte semantics; no production code changes.
+- [x] Reused object/object_test.go; no new test files.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Fix commit: 883bccad65c172567b7aede32c90ec87a89881f1.
