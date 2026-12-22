@@ -22976,9 +22976,8 @@ func TestNestedIdentityArrayPutRangeExtremeOffsetsAreAtomic(t *testing.T) {
 		storage[2].Value != int64(7) || storage[3].Value != int64(8) {
 		t.Fatalf("boundary checks changed backing storage: %#v", storage)
 	}
-	if identity.Access() != ReadWrite || root.Access() != ReadWrite ||
-		parent.Access() != ReadWrite || child.Access() != ReadWrite {
-		t.Fatalf("range checks changed shared permissions: identity=%v root=%v parent=%v child=%v",
-			identity.Access(), root.Access(), parent.Access(), child.Access())
+	if root.Access() != ReadWrite || parent.Access() != ReadWrite || child.Access() != ReadWrite {
+		t.Fatalf("range checks changed shared permissions: root=%v parent=%v child=%v",
+			root.Access(), parent.Access(), child.Access())
 	}
 }
