@@ -9859,3 +9859,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s 待本地执行；忽略 CI 结果。
 - 完成度：测试与 fixture 已提交，静态审查完成；运行验证待执行（约 80%）。
 - 测试提交：d135d827476c6f22851ff0ab6d2e3ad96b3ea5b3。
+
+## Increment 2377 — 非法共享写入保留 Pushback 与延迟读取错误
+
+- [x] 审计共享部分写入/重试覆盖：有效部分写入与重试后缀已有测试；非法 writer count 与 deferred EOF 也已有覆盖，但缺少非法 count 同时携带 writer cause、且 wrapper 已有 pushback 与非 EOF deferred read error 的交叉场景。
+- [x] 在 object/object_test.go 现有共享 ReadWrite 错误测试区域新增 TestReadWriteFileInvalidWriteCountPreservesPushbackAndDeferredReadError。
+- [x] 使用既有 sharedWriteCountStream 产生非法写入数量并携带 writer error，验证错误保留 invalid-count 诊断及 errors.Is writer cause。
+- [x] 验证无写入字节提交，Pushback 与 deferred read error 不被破坏，文件保持开放。
+- [x] 验证读取顺序为 pushback byte、原 deferred read error，之后 endpoint EOF。
+- [x] 仅修改 object/object_test.go，复用既有 fixture，不新增测试文件、不修改生产代码。
+- [ ] 本地定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s 待本地执行；忽略 CI 结果。
+- 完成度：回归测试与静态审查完成，运行验证待执行（约 80%）。
+- 测试提交：1bbe32ab37ba4df4ce020060dd6ca2e0a2ff92e9。
