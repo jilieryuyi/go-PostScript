@@ -4091,3 +4091,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归断言与静态审查完成；本地 Go 运行验证待执行（整体约 85%）。
 - 测试提交：e89a7e5ec6869a4ac75e2a5616562b82a045f757。
 - 计划归档：docs/plans/2026-12-22-joined-close-error-retention-increment-2331.md。
+
+
+## Increment 2332 — Close failure complete wrapper cleanup
+- [x] 在既有 File 生命周期测试中，关闭前注入 EOF、延迟错误、pushback、coalescing、token literalization 和 unread 状态。
+- [x] 扩展关闭失败后的断言，覆盖全部临时 wrapper 状态字段，确保全部清零。
+- [x] 保留终态、端点释放、底层 Close 仅调用一次及关闭后 Read 报错等既有检查。
+- [ ] 本地执行定向生命周期测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s；忽略 CI。
+- 完成度：测试扩展与静态审查完成；本地 Go 运行验证待执行（整体约 85%）。
+- 测试提交：4936f9f7dddff7c6819688950ed751bc92d2cee3。
+- 计划归档：docs/plans/2026-12-22-close-failure-complete-wrapper-cleanup-increment-2332.md。
