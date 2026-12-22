@@ -8494,3 +8494,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留当前字符串操作自身读取数据并伴随 EOF 时的自动关闭与 Close 错误传播；普通 EOF/Flush EOF 不关闭。
 - [ ] 本地 gofmt -w object/file.go vm/operator.go；运行失败用例 TestTokenThenStringReadersPreserveDeferredEOFWithoutClosingFile、TestReadLineThenStringReadersAtEOFRespectCloseOwnership，以及 TestFileStringReadersPropagateCloseErrorsAfterPartialEOF、TestReadStreamByteDeferredDataEOFClosesCallerOwnedStringFiles 和完整测试。尚未在 GitHub 文件接口环境执行 Go 测试，结果待本地验证；忽略 CI。
 - 状态：修复与计划已提交 main，测试验证待执行。
+
+
+## Increment 2234 — 修复回推读取的 Reader 计数校验
+- [x] 定位 object 包 12 个失败：File.Read 在 hasPending 分支只允许共享端点继续读取，普通只读文件携带回推字节且目标缓冲区更大时跳过底层 Reader 调用，导致负数/超长计数契约错误被隐藏。
+- [x] 有剩余缓冲区且无待交付错误时，回推字节之后继续读取底层 Reader；EOF/其他延迟错误仍保持在回推字节之后交付。
+- [x] 底层 Reader 返回非法计数时恢复 pendingByte/hasPending，返回计数诊断（并保留 Reader 原始错误），不丢失回推字节；调用方重试可继续读取。
+- [x] 更新 vm 包两个 helper 单测调用，显式传入 closeDeferredDataEOF=true，修复参数数量不匹配的构建错误。
+- [ ] 本地 gofmt -w object/file.go vm/vm_test.go；运行 object 的三个失败测试及相关回推/EOF测试，再运行 go test ./... -count=1 -v -timeout 10s。尚未在 GitHub 文件接口环境执行 Go 测试；忽略 CI。
+- 状态：代码和计划已提交 main，测试待本地验证。
