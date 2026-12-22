@@ -7346,3 +7346,12 @@
 - 提交：`e4bd1a3d379f129467d5a68108bdd49139460829`。
 - 专项与完整 Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令。忽略 CI。
 
+## 2026-12-22 — Increment 2201：核对重复 BOS EOF 错误的源码版本
+
+- 再次收到与 Increment 2200 完全相同的 195 个失败用例及 `extended sequence length exceeds input size` 错误。
+- 重新读取远端 main，HEAD 为 `167cd40eecb19c9cdd5084c32bc790076a5e9e7f`；目标测试文件 blob 为 `cb52b19e6ec8e1fb879386896ed055e4545910cc`。确认 EOF 测试的 little-endian normal/extended header、整数记录和后续 NameKind 断言均已更新。
+- 报告定位行 37656 在远端 main 是 OperandStack.Push 的 `t.Fatal(err)`；产生 “BOS token” 错误的 Execute 检查在 37659。报告仍对应旧行号/源码布局，优先怀疑测试工作树未同步。
+- 复核 `scanFileBinaryObjectSequence`：它先按 BOS header 读出声明的完整 frame，再调用 `parseOneTokenSource`，故不能把 Lexer 的长度检查直接认定为短读根因。撤回上一轮“已明确是 Lexer 增量缓冲问题”的判断；当前证据不足以支持生产代码改动。
+- 本轮没有重复改动代码。要求测试目录同步到远端 main HEAD，并提供同步后的 `git rev-parse HEAD` 与新失败输出。
+- 计划：Increment 2201；CI 结果忽略。
+
