@@ -9066,3 +9066,5 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Focused Object tests and full Go tests pending local execution; CI ignored.
 - Status: static audit and regression update complete; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-repeated-errors-deferred-eof-increment-2594.md`.
+
+- Follow-up: adjusted the successful retry assertion to expect three writer Flush calls (two failures and one success), while host reads remain two. Commit: `d5d3fe80ed1b58f54f1e90b43765b2a43b06add3`.
