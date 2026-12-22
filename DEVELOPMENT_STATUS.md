@@ -5981,3 +5981,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 修复 Increment 2591 测试时序：将 host `readErr` 延迟到初始 Read/Unread 后设置，避免它提前成为 deferred error 并阻断首次 Flush 的 Discard 阶段。首次 Flush 现应进入 partial Discard error 分支，retry 才注入 data+non-EOF error。提交：`f5380562109650e252a3cccf94d9a11c45867165`。
 
 - Increment 2591 追加修复：识别到初始 Read 已消耗一次 Buffered probe；将 fixture 从“第二次调用返回 0”调整为“第三次及以后返回 0”，保证首次 Flush 实际执行 partial Discard，retry 才进入 host Read drain。更新对应 Buffered 调用次数断言。提交：`208adb9ac47cf9b09b97bf8a6604f81cd40609d6`。
+
+## Increment 2592 — TEST ADDED / GO TEST RUN PENDING
+
+- 新增 `TestReadWriteFileSharedFlushRetryDrainDataAndEOF`，覆盖 partial Buffered Discard error 后 retry host Read 返回 data+EOF 的组合。
+- 首次 Flush 只消费 `b` 并返回 Discard error，保留 `c`；retry 才由 host Read 消费 `c` 并返回 EOF。
+- 验证 retry 成功后 EOF 明确归属 `flushfile`，`HasDeferredDataEOF()` 为 false，`WasFlushedToEOF()` 为 true；成功 Flush 丢弃 wrapper pushback，文件保持打开。
+- 后续 Read 只观察稳定 EOF，host read history 仍为 `ac`。
+- 测试提交：`7a48cf147a51eeaafc8a8211e729401bfdc0d6ed`；无新增测试文件/fixture 类型，无生产代码修改。
+- [ ] Go 测试待执行；CI 结果忽略。完成度约 95%。
