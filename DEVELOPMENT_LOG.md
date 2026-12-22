@@ -8282,3 +8282,12 @@
 - 仅修改既有 object/object_test.go，复用 sharedFlushAppendStream；无生产代码修改、无新增测试文件。
 - 测试提交：64503b88e421ffcc0e172e13b57a705c0cf98ecd。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2428：Close 遇到部分发布 Flush 错误
+- 新增 object 回归测试：带有 pushback 与 deferred read error 的 shared endpoint 在 Close 时，Flush 只发布 X 并失败，endpoint Close 仍执行。
+- 验证未发布后缀 Y 不被视为已提交，Close/CloseError 同时保留 Flush 与 Close 两个原始错误。
+- 验证 Close 终态释放 wrapper 状态，重复 Close 不重试 endpoint 操作，首次 CloseError 保持稳定。
+- 仅修改既有 object/object_test.go，复用 sharedFlushAppendStream；无生产代码修改、无新增测试文件。
+- 测试提交：a323347295d7f9d953c5892b84ad2e1a48f8bad2。
+- 本地 Go 测试尚未执行；CI 结果忽略。
