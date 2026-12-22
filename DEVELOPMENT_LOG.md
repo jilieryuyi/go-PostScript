@@ -9780,3 +9780,14 @@
 - Test commits: `0083623f2a774e6d77dc2408e4b08a83028c840e`, `4b2661d4310a066ea33d3b81986d49ba1fcbbdd7`; plan commit: `925dc355ec4c72020a58d938e25a0b8b5fb2010c`.
 - Focused and full Go tests pending local execution; CI results ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-fresh-unread-history-increment-2601.md`.
+
+
+## 2026-12-23 — Increment 2602: Later invalid Discard revokes fresh unread history
+
+- Added a targeted invalid-Discard-on-call hook to the existing shared Flush test fixture.
+- Added a focused regression that recovers from an initial invalid Discard, establishes and exercises fresh UnreadByte history, then encounters another invalid Discard on a later Flush.
+- The regression checks that the later failure revokes the fresh unread history while preserving the queued pushback byte and leaving the next host byte unread; the pushback is delivered once, stale UnreadByte is rejected, and the following host byte remains readable.
+- No production changes or new test files. Coverage remains in object/object_test.go.
+- Test commit: `2a2d770f1a993de1c8e6e0b7649f124f681c9964`; plan commit: `72518916d3c1c96de19b9b7aee2355e2e2248173`.
+- Focused and full Go tests pending local execution; CI results ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-later-invalid-discard-unread-history-increment-2602.md`.
