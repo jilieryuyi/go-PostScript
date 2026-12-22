@@ -12047,3 +12047,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留原始 deferred non-EOF error 的交付顺序、b/c 可读顺序、Flush 次数和 staged/readable 状态检查；无生产代码修改、无新增测试文件。
 - [ ] 本地执行目标子测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s；本轮环境未提供本地 Go 执行结果，CI 结果按要求忽略。
 - 完成度：根因确认及回归断言修正已提交；运行验证待执行（约 90%）。
+
+## Increment 2580 — 复核重复报告的旧版回归失败
+
+- [x] 对照最新 `main` 的 `object/object_test.go`：失败日志中的旧断言文本 `Read final published byte = ... want d exactly once` 已不存在（匹配数为 0）。
+- [x] 确认该测试已在提交 `0597506a98f95fb5e68ec50dab4d3a5e1935546c` 中改为验证最终 `Flush` drain 后返回 EOF，并通过 host read history `abcd` 断言 `d` 被最终 drain 恰好消费一次。
+- [x] 确认开发计划修订已在 `78a3d4e43f47c1bf6f45a01f8dc2870c43ebdad9` 提交；最新文件 blob 与上述修订一致。
+- [ ] 当前提供的失败日志仍对应修订前的测试源码/工作区；需将执行环境同步到最新 `main` 后重新运行定向测试及全量 Go 测试。没有将未执行的测试标记为通过。
+- 完成度：旧断言修复已在远端 `main`；重复失败的根因定位为测试工作区未包含修复提交，运行验证待同步后完成（约 90%）。
