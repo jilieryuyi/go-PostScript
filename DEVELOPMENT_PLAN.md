@@ -7098,3 +7098,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or additional test file.
 - [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-partial-string-write-error-stack-increment-2083.md.
+
+
+## Increment 2084 — partial-write retry duplication semantics
+- [x] Add a stateful writer that accepts a prefix on the first call and the full buffer on retry.
+- [x] Verify writestring and writehexstring return io.ErrShortWrite while retaining operands after the first partial write.
+- [x] Verify retrying the complete original operand duplicates the already-published prefix; record this as a non-rollbackable side effect, not a safe retry contract.
+- [x] Verify successful retry consumes operands.
+- [x] Reuse vm/vm_test.go; no production change or additional test file.
+- [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-partial-write-retry-duplication-increment-2084.md.
