@@ -567,7 +567,7 @@ func (f *File) MarkDataEOFOrigin(operator string) {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	if !f.closed && f.pendingDataEOF && f.pendingErr == io.EOF {
+	if !f.closed && f.pendingDataEOF && f.pendingErr == io.EOF && f.dataEOFOrigin == "" {
 		f.dataEOFOrigin = operator
 	}
 }
