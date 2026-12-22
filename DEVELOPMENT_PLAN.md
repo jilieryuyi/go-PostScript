@@ -9240,3 +9240,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
 - 测试提交：`93c6607fce60ef17e902cd925b403604a047e181`、`0d5eec59a38c2e34eecfc9a2045e03e05dea54db`。
 - 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-overlap-increment-2302.md`。
+
+
+## Increment 2303 — 嵌套 Identity Array PutRange 自身别名、空范围与权限
+- [x] 覆盖目标视图将自身 backing slice 作为 source 的精确自别名复制。
+- [x] 覆盖空 source 在视图起点和终点的合法边界写入，含 nil 与非 nil 空 slice。
+- [x] 覆盖 ReadOnly、ExecuteOnly、NoAccess 下嵌套视图对空写入和非空写入均拒绝。
+- [x] 验证拒绝写入不改变 backing storage，权限限制传播到 root/parent/child。
+- [x] 测试追加至 object/object_test.go，无新增测试文件。
+- [x] 静态审查 PutRange 的权限校验与 copy 顺序，无生产代码修改。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- 测试提交：`c10192735d2d395f064f5189d22a6ad3a0b526c9`。
+- 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-edge-cases-increment-2303.md`。
