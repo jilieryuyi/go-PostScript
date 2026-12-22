@@ -4557,3 +4557,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused the existing object/object_test.go test; no production changes and no new test file.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Test commit: 79db9b0761e41cabe6a52acc163102d810784c8d.
+
+
+## Increment 2408 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing deferred-read-error/pushback regression with a second consecutive Flush call.
+- [x] Asserted repeated Flush returns the same deferred error and preserves both the queued pushback byte and deferred error.
+- [x] Asserted BytesAvailable remains 1 after repeated blocked Flush, while File stays open and UnreadByte eligibility remains revoked.
+- [x] Kept the successful discard-unread retry and error-before-output ordering checks.
+- [x] Only modified the existing object/object_test.go; no production changes or new test files.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Test commit: 01d874ae79fe291a15c999ef29d55c1c3b19199f.
