@@ -37292,14 +37292,14 @@ func TestTokenFileOperatorBOSMultipleTopLevelObjectsPreserveOrder(t *testing.T) 
 		t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
 	}
 	wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
-	if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 2 ||
-		flag.Kind != object.BooleanKind || flag.Value != true {
+	values := tokenTestArrayValues(t, wrapper)
+	if len(values) != 2 || flag.Kind != object.BooleanKind || flag.Value != true {
 		t.Fatalf("BOS token results = %#v / %#v; want two-element wrapper / true", wrapper, flag)
 	}
-	if got := wrapper.Children[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
+	if got := values[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
 		t.Errorf("first top-level object = %#v; want integer 42", got)
 	}
-	if got := wrapper.Children[1]; got.Kind != object.BooleanKind || got.Value != true {
+	if got := values[1]; got.Kind != object.BooleanKind || got.Value != true {
 		t.Errorf("second top-level object = %#v; want boolean true", got)
 	}
 	next, err := readStreamByte(file, "test")
