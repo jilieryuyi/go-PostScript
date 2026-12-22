@@ -4537,6 +4537,9 @@ func operatorReadHexString(c *ExecutionContext) error {
 	decoded := make([]byte, 0, target.Len())
 	var high byte
 	hasHigh := false
+	// EOF padding an unmatched high nibble produces a valid final byte,
+	// but does not mean the requested destination was completely filled by
+	// a complete pair of input digits.
 	filled := false
 	for len(decoded) < target.Len() {
 		value, readErr := readStreamByte(file, "readhexstring")
@@ -4565,8 +4568,10 @@ func operatorReadHexString(c *ExecutionContext) error {
 		}
 		decoded = append(decoded, high<<4|nibble)
 		hasHigh = false
+		if len(decoded) == target.Len() {
+			filled = true
+		}
 	}
-	filled = len(decoded) == target.Len()
 	if err := target.PutRange(0, decoded); err != nil {
 		return err
 	}
