@@ -15978,29 +15978,32 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if err := file.Flush(); !errors.Is(err, readErr) {
 			t.Fatalf("retry Flush after discard write = %v; want original deferred reader error", err)
 		}
-		if stream.flushes != 2 || string(stream.readable) != "bcd" || len(stream.staged) != 0 ||
+		if stream.flushes != 2 || string(stream.readable) != "bc" || string(stream.staged) != "d" ||
 			file.pendingErr != readErr || file.hasPending || file.canUnread || file.IsClosed() {
-			t.Fatalf("state after retry Flush: flushes=%d readable=%q staged=%q pendingErr=%v pending=%v canUnread=%v closed=%v; want bcd published and deferred error intact",
+			t.Fatalf("state after retry Flush: flushes=%d readable=%q staged=%q pendingErr=%v pending=%v canUnread=%v closed=%v; want bc published, d staged, and deferred error intact",
 				stream.flushes, stream.readable, stream.staged, file.pendingErr, file.hasPending, file.canUnread, file.IsClosed())
 		}
 		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
 			t.Fatalf("Read deferred error after discard write = %d, %v; want original error", n, err)
 		}
-		if available, err := file.BytesAvailable(); err != nil || available != 3 {
-			t.Fatalf("BytesAvailable after deferred error delivery = %d, %v; want bcd", available, err)
+		if available, err := file.BytesAvailable(); err != nil || available != 2 {
+			t.Fatalf("BytesAvailable after deferred error delivery = %d, %v; want bc", available, err)
 		}
-		var three [3]byte
-		if n, err := file.Read(three[:]); n != 3 || err != nil || string(three[:]) != "bcd" {
-			t.Fatalf("Read published bytes after discard write = %d, %q, %v; want bcd exactly once", n, three[:n], err)
-		}
-		if string(stream.readBytes) != "abcd" || stream.readCalls != 2 {
-			t.Fatalf("host read history = %q with %d calls; want initial a and published bcd in two reads", stream.readBytes, stream.readCalls)
+		var two [2]byte
+		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "bc" {
+			t.Fatalf("Read first published bytes after discard write = %d, %q, %v; want bc exactly once", n, two[:n], err)
 		}
 		if err := file.Flush(); err != nil { t.Fatalf("final Flush: %v", err) }
 		if stream.flushes != 3 || len(stream.readable) != 0 || len(stream.staged) != 0 ||
 			!file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" || file.IsClosed() {
-			t.Fatalf("final state: flushes=%d readable=%q staged=%q flushed=%v origin=%q closed=%v; want clean flushfile EOF",
+			t.Fatalf("final state: flushes=%d readable=%q staged=%q flushed=%v origin=%q closed=%v; want remaining d published once and clean flushfile EOF",
 				stream.flushes, stream.readable, stream.staged, file.WasFlushedToEOF(), file.DataEOFOrigin(), file.IsClosed())
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'd' {
+			t.Fatalf("Read final published byte = %d, %q, %v; want d exactly once", n, one[0], err)
+		}
+		if string(stream.readBytes) != "abcd" || stream.readCalls != 3 {
+			t.Fatalf("host read history = %q with %d calls; want initial a and published bcd consumed in order", stream.readBytes, stream.readCalls)
 		}
 	})
 	t.Run("shared input drain data error invalidates unread history without pushback", func(t *testing.T) {
