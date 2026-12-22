@@ -5301,3 +5301,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 重复 discard-unread 部分写入重试测试现在逐轮验证 pushback 被丢弃、canUnread=false，且 UnreadByte() 始终拒绝旧读取历史；拒绝调用不得改变状态，原 deferred read error 仍保留。
 - 测试提交：c11fe2ee76252c80537749ad3fa4b2cac9a85c73。
 - 未新增测试文件/fixture，无生产代码修改。Go 测试待执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2494 — TEST EXTENDED / LOCAL TEST PENDING
+- 扩展现有零进度 `WriteDiscardingUnread` 重试测试：验证 pushback/deferred read error 保留且 `canUnread=false`。
+- 通过公开 `UnreadByte()` 验证旧读取历史被拒绝，且拒绝调用不改变 pushback 与 deferred error。
+- 仅修改 `object/object_test.go`，无生产逻辑修改、无新增测试文件或 fixture。
+- 测试提交：`d330a203007fffdecb1a8f0829ea418de42b310a`。
+- 计划提交：`6389a554d4dcf5a8d38dbec7d696f6cad4104020`。
+- [ ] 专项、object 包及全仓 Go 测试待执行；CI 结果忽略。
+- 完成度：约 85%，运行验证待执行。
