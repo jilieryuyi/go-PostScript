@@ -9652,3 +9652,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 定向 VM 测试及全仓 `go test ./... -count=1 -v -timeout 10s` 尚未运行；当前 GitHub 接口无本地 Go shell。CI 结果忽略。
 - 完成度：静态审查与回归编写 100%；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-vm-token-readline-recovery-increment-2506.md`。
+
+
+## 2026-12-23 VM Token → string-reader EOF ownership 增量 2507
+- [x] 审查 `scanFileToken` 对完成 token 后 deferred data+EOF 的 ownership 处理。
+- [x] 审查 `readstring` / `readhexstring` 对上游 EOF ownership 的保留逻辑。
+- [x] 在既有 `vm/vm_test.go` 增加 table-driven 回归，覆盖 token 后分别执行 readstring、readhexstring。
+- [x] 断言 token 类型和值、空 substring/false、目标字符串不变、文件不提前关闭、显式 Close 只调用底层 closer 一次。
+- [x] 复用已有 `vmDataAndErrorReader`，无新增 fixture、测试文件或生产代码修改。
+- [ ] 定向 VM 测试及全仓 `go test ./... -count=1 -v -timeout 10s` 尚未运行；当前 GitHub 接口无本地 Go shell。CI 结果忽略。
+- 完成度：静态审查与回归编写 100%；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-vm-token-string-reader-eof-ownership-increment-2507.md`。
