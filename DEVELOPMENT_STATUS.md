@@ -3306,7 +3306,7 @@ Regression test committed to main; formatting, execution, and CI validation pend
 
 
 ## Increment 2162 — IMPLEMENTED / VALIDATION PENDING
-- [x] Token scanner now reads EOF without automatic close, then decides ownership based on whether an atomic token already consumed its whitespace terminator.
+- [x] Token scanner now reads EOF without automatic close, then decides ownership by validating whether removing trailing whitespace leaves one complete token.
 - [x] Delimiter-terminated tokens return without closing the caller-owned file; deferred EOF remains for the next stream operator.
 - [x] EOF-terminated tokens and empty streams still close explicitly and propagate host Close errors.
 - [x] Comment scanning retains the prior EOF-close behavior.
