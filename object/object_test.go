@@ -17756,6 +17756,26 @@ func (r *blockingFileReader) Read(p []byte) (int, error) {
 	return copy(p, "x"), nil
 }
 
+type blockingLenUnreadFileReader struct {
+	started chan struct{}
+	release chan struct{}
+	read    bool
+}
+
+func (r *blockingLenUnreadFileReader) Read(p []byte) (int, error) {
+	if !r.read {
+		r.read = true
+		return copy(p, "x"), nil
+	}
+	return 0, io.EOF
+}
+
+func (r *blockingLenUnreadFileReader) Len() int {
+	close(r.started)
+	<-r.release
+	return 0
+}
+
 type blockingAvailableFileReader struct {
 	started    chan struct{}
 	release    chan struct{}
@@ -18441,6 +18461,64 @@ func TestFileBytesAvailableWaitsForFlushToFinish(t *testing.T) {
 	var one [1]byte
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after Flush = %d, %v; want 0, EOF", n, err)
+	}
+}
+
+func TestFileBytesAvailableSerializesWithUnreadByte(t *testing.T) {
+	reader := &blockingLenUnreadFileReader{started: make(chan struct{}), release: make(chan struct{})}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+
+	availableResult := make(chan struct {
+		count int64
+		err   error
+	}, 1)
+	go func() {
+		count, err := file.BytesAvailable()
+		availableResult <- struct {
+			count int64
+			err   error
+		}{count: count, err: err}
+	}()
+	select {
+	case <-reader.started:
+	case <-time.After(time.Second):
+		t.Fatal("BytesAvailable did not enter the blocking Len method")
+	}
+
+	unreadStarted := make(chan struct{})
+	unreadResult := make(chan error, 1)
+	go func() {
+		close(unreadStarted)
+		unreadResult <- file.UnreadByte()
+	}()
+	select {
+	case <-unreadStarted:
+	case <-time.After(time.Second):
+		t.Fatal("UnreadByte goroutine did not start")
+	}
+	select {
+	case err := <-unreadResult:
+		t.Fatalf("UnreadByte completed while BytesAvailable held the file lock: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(reader.release)
+	result := <-availableResult
+	if result.err != nil || result.count != 0 {
+		t.Fatalf("BytesAvailable before UnreadByte = %d, %v; want 0, nil", result.count, result.err)
+	}
+	if err := <-unreadResult; err != nil {
+		t.Fatalf("UnreadByte after BytesAvailable: %v", err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after UnreadByte = %d, %v; want 1, nil", available, err)
 	}
 }
 
