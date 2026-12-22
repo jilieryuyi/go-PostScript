@@ -11709,3 +11709,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 object/object_test.go 既有测试和 sharedFlushAppendStream；无新增文件、函数或 fixture，无生产代码修改。
 - [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归断言与计划已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2547 — 修复 Flush EOF 后缀重试测试的写入限制残留
+
+- [x] 修复 Increment 2546 回归测试：首次部分写入故障注入使用 writeLimit=2；后缀重试前显式恢复 writeLimit=0，避免 fixture 将每次调用都限制为两字节。
+- [x] 保留首次部分写入断言（提交 ag 并返回 writer error）及后缀 ain 完整成功断言，最终仍验证 oldnewagain 和新的 flushfile EOF ownership。
+- [x] 仅修正测试 fixture 配置，无生产代码修改；复用 object/object_test.go 既有测试，无新增文件/函数/fixture。
+- [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
+- 完成度：测试修正及计划记录已提交，Go 运行验证待本地执行（约 85%）。
