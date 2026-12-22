@@ -13612,3 +13612,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户提供定向或全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
 - 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
 - Test commit: `27e919e30900e68d6c57227bd05938f6a95ca958`。
+
+
+## Build repair — vm 测试文件 package 声明
+
+- [x] 根据用户反馈定位 `vm/vm_test.go` 的文件头损坏风险，重新保存完整文件并确认首字节开始为 `package vm`，第二行为正常空行。
+- [x] 保留已有测试内容，包括十二层 stopped → for、loop、forall 回归用例；未新增测试文件。
+- [ ] 等待用户重新运行全量 Go 测试确认构建恢复；本地未执行测试，CI 忽略。
+- Repair commit: `ab6759281473b18643fc44290a1b9579ea2a9642`。
