@@ -2990,6 +2990,7 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Covered input-drain error, shared output Flush failure, and shared publish-then-error Flush paths; the shared deferred-reader-error path intentionally retains its separate canUnread=false behavior.
 - [x] Reused object/object_test.go; no production change and no new test file.
 - [x] Direct-main test commit: 97304c24911f3ddf72e6730993ba380e8fc7ee0e.
+- [x] Follow-up correction commit: 2ebd4650f85553bcd39e92a0a4f2a62d476517cf; preserved the intentional false unread eligibility for the separate shared deferred-reader-error Flush path.
 - [x] Plan archive committed: docs/plans/2026-12-22-file-flush-pushback-unread-eligibility-increment-2108.md.
 - [ ] Focused/full Go tests and gofmt not executed in this environment.
 - Hosted CI results intentionally ignored per user instruction.
