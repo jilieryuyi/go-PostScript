@@ -9791,3 +9791,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归测试和静态审查完成，运行验证待执行（约 80%）。
 - 测试提交：f357e6ce13d3a70fe384956b94c5e7fe4f722d97。
 - 计划归档：docs/plans/2026-12-22-repeated-partial-flush-pushback-increment-2370.md。
+
+
+## Increment 2371 — 修正部分 Write/Flush Pushback 测试的消费计数预期
+- [x] 根据用户报告复现路径审查 sharedFlushAppendStream.Read：readBytes 记录每一次底层 Reader 消费，不只记录本轮 Write 追加的字节。
+- [x] 修正 TestReadWriteFilePartialWriteFlushFailurePreservesPushbackOrder 的最终断言：初始读取 a 已计入，随后消费已发布 b 和追加 c，因此累计底层消费应为 abc；pushback a 的再次交付不产生第二次底层读取。
+- [x] 保留对 Flush 次数、readable/staged 清空、最终 EOF 和文件开放状态的原有严格断言。
+- [x] 未修改生产代码，未新增测试文件。
+- [ ] 定向与全仓 Go 测试待本地执行；忽略 CI 运行结果。
+- 完成度：根因定位、断言修正及静态核查完成，运行验证待执行（约 80%）。
+- 修复提交：a3e0ff64ada43efa89e117db19e8357d284d4bfb。
+- 计划归档：docs/plans/2026-12-22-shared-stream-consumption-accounting-fix-increment-2371.md。
