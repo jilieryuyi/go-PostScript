@@ -6511,3 +6511,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户测试反馈；本地 Go 测试未执行。CI 忽略。
 - 完成度：实现完成，运行验证待反馈（约 85%）。
 - Test commit: `dd9499ca29f4cfdbe5449ac70a9fc2d42d649887`。
+
+
+## Increment 2673 — ASSERTION FIXED / VALIDATION PENDING
+- [x] 修正 `TestExitCrossesSevenNestedStoppedScopesToRepeat`：exit 前实际压入整数 `7`，原预期误写为 `6`，现断言为 `7`。
+- [x] 生产代码未修改；测试仍集中在 `vm/vm_test.go`。
+- [ ] 等待用户重新运行全量 Go 测试；CI 忽略。
+- 完成度：修复实现完成，运行验证待反馈。
+- Fix commit: `94093cb179a471c3d5ac49b6ef4ca037263fbaf5`。
