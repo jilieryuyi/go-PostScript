@@ -11548,3 +11548,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试子用例及 fixture，无生产代码修改、无新增测试函数/fixture/文件。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
 - 完成度：回归断言及计划记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2532 — deferred reader error 交付后的共享写入重新开启 Flush EOF epoch
+
+- [x] 扩展既有 `TestReadWriteFileSharedEndpointStateTransitions` 子测试 `writer Flush error preserves deferred read error behind queued pushback`，不新增测试函数或 fixture。
+- [x] 在原始 deferred reader error 已交付、已发布的 `bc` 已读取且 EOF 已观察、最终 Flush 已建立 `flushfile` EOF 后，追加普通共享 Write。
+- [x] 验证正进度 Write 清除旧 `eof`、`pendingErr`、`pendingDataEOF`、`flushEOF`、`observedDataEOF` 与 EOF owner，并将新字节暂存。
+- [x] 再次 Flush 后验证新暂存数据已发布并被 flushfile drain，Flush 次数递增，终态重新稳定为 `flushfile` EOF，文件保持打开。
+- [x] 仅修改现有 `object/object_test.go` 测试子用例；无生产代码修改、无新增测试文件/函数/fixture。
+- [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
+- 完成度：测试代码与计划记录已提交，Go 运行验证待本地执行（约 85%）。
