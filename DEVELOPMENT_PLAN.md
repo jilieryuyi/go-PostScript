@@ -7847,3 +7847,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行专项与完整 Go 测试；忽略 CI。
 - 状态：实现与测试已提交，运行验证待执行。
 - 计划：docs/plans/2026-12-22-distinguish-normal-and-failed-file-close-increment-2166.md。
+
+
+## Increment 2167 — Close 错误后的稳定 EOF
+- [x] 保留首次观察 EOF 时的底层 Close 错误传播。
+- [x] 移除上一轮额外引入的 CloseError 状态/API；终态关闭文件的后续读取统一返回 EOF。
+- [x] read 重试返回 false；readline 重试返回空字符串/false。
+- [x] 保留正常关闭文件行为矩阵及 CR lookahead 延迟 EOF 语义。
+- [x] 测试集中 vm/vm_test.go。
+- [ ] 执行专项与完整 Go 测试；忽略 CI。
+- 状态：实现与回归测试已提交，运行验证待执行。
+- 计划：docs/plans/2026-12-22-stable-eof-after-terminal-close-error-increment-2167.md。
