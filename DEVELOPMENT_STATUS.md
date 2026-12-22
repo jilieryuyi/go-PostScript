@@ -4945,3 +4945,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Re-run the reported full Go test command and the focused test; local execution pending.
 - Test fix commit: 980c6a501afdc7f564516bd308273ad4c0259701.
 - CI results ignored.
+
+## Increment 2445 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a concurrent BytesAvailable query while a shared ReadWrite endpoint's Write is blocked.
+- [x] Verified the query cannot complete until the in-flight Write releases the File lock.
+- [x] Verified the query then returns -1, nil for the endpoint's reader, which exposes neither Len nor Buffered.
+- [x] Verified the File remains open and reused the existing blockingSharedReadWriteFile fixture in object/object_test.go.
+- [x] No new test file and no production code changes.
+- [ ] Focused test, go test ./object -count=1, and full local Go tests pending; CI results ignored.
+- Test commit: b6601e9c0846e2ee58859aa3a221b4b25e8bbe00.
