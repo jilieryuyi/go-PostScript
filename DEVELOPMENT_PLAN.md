@@ -9324,3 +9324,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地运行定向 Close、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - Status: 回归扩展与静态检查完成；Go 运行验证待执行。
 - Plan archive: `docs/plans/2026-12-22-file-close-complete-state-reset-increment-2319.md`.
+
+
+## Increment 2320 — File.CloseError retained terminal result
+- [ ] Extend existing combined Flush/Close error test to verify CloseError retains both nested causes and wrappers after Close.
+- [ ] Verify repeated Close is nil and does not erase cached CloseError; successful Close and nil receiver return nil.
+- [ ] Keep tests in object/object_test.go; do not add a test file.
+- [ ] Run focused Close tests and Object/full Go tests locally; ignore CI results.
+- Status: planned; public CloseError accessor has no direct regression coverage.
+- Plan archive: `docs/plans/2026-12-22-file-close-error-retention-increment-2320.md`.
