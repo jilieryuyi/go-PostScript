@@ -8212,3 +8212,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 同步后重跑 EOF 专项；若仍失败，提供新的完整输出及 `sed -n '37645,37670p' vm/vm_test.go`。
 - 状态：远端源码与调用路径核对完成；本轮未作无证据的重复代码修改。测试执行环境版本未确认；忽略 CI。
 
+## Increment 2202 — 修复 BOS 与 ASCII 短读测试的端序 fixture
+- [x] 定位 179 个失败用例的共同原因：`TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads` 与此前 EOF 专项使用不同 fixture；该测试仍将 little-endian type 129/131 的 normal/extended BOS header 和整数记录按 big-endian 编码。
+- [x] 按 type 129/131 构造 little-endian normal header、extended header 和整数 42 记录；type 128/130 保持 big-endian。
+- [x] 保留 chunk 1/3、normal/extended、四种 BOS 编码及后续 ASCII name 的覆盖；原有 NameKind 断言正确，无需修改。
+- [x] 仅修改现有 `vm/vm_test.go`，不新增测试文件、不改生产解析器。
+- [ ] 执行 `TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads` 专项及全量 Go 测试；GitHub 文件接口不能运行本地 Go 命令，忽略 CI。
+- 状态：fixture 修复已提交；运行验证待执行。
+- 提交：`9c63ad7363049f55f556faa0e2823a206bda6f4f`。
+
