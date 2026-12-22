@@ -5311,3 +5311,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 计划提交：`6389a554d4dcf5a8d38dbec7d696f6cad4104020`。
 - [ ] 专项、object 包及全仓 Go 测试待执行；CI 结果忽略。
 - 完成度：约 85%，运行验证待执行。
+
+
+## Increment 2494 follow-up — EXPECTATION CORRECTED / TEST RUN PENDING
+- 失败根因：pushback 字节被正确保留，`UnreadByte()` 首先命中 `hasPending` 检查，因此返回 `object: file already has an unread byte`；之前测试错误地要求 `no byte is available to unread`。
+- 已修正错误期望，保留拒绝后 pushback、`canUnread=false`、deferred read error 不变的断言。
+- 仅修改 `object/object_test.go` 测试断言，无生产代码修改。
+- 修正提交：`f555bccf42617932386ab36954ab1ef49e4f1f5d`。
+- [ ] 失败专项及全仓 Go 测试待执行；CI 结果忽略。
