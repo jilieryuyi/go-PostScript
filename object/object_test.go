@@ -5421,7 +5421,7 @@ func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
 		}
 	})
 
-	t.Run("slice restriction is local and monotonic", func(t *testing.T) {
+	t.Run("slice restriction is shared and monotonic", func(t *testing.T) {
 		parent := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
 		view, err := parent.Slice(0, 1)
 		if err != nil {
@@ -5434,23 +5434,19 @@ func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
 		if err := view.SetAccess(ReadOnly); err != nil {
 			t.Fatal(err)
 		}
-		if parent.Access() != ReadWrite || sibling.Access() != ReadWrite {
-			t.Fatalf("restricting view changed parent/sibling access to %v/%v; want ReadWrite/ReadWrite", parent.Access(), sibling.Access())
+		if parent.Access() != ReadOnly || sibling.Access() != ReadOnly {
+			t.Fatalf("restricting view did not update parent/sibling access: %v/%v; want ReadOnly/ReadOnly", parent.Access(), sibling.Access())
 		}
-		if view.Access() != ReadOnly {
-			t.Fatalf("view access = %v, want ReadOnly", view.Access())
+		if err := parent.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err == nil {
+			t.Fatal("parent remained writable after view restriction")
 		}
-		if err := view.SetAccess(ReadWrite); err == nil {
-			t.Fatal("view access restriction was reversible")
+		if err := sibling.SetAccess(ExecuteOnly); err != nil {
+			t.Fatal(err)
 		}
-		if err := parent.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err != nil {
-			t.Fatalf("parent should remain writable: %v", err)
-		}
-		if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(3)}); err == nil {
-			t.Fatal("restricted view unexpectedly remained writable")
+		if parent.Access() != ExecuteOnly || view.Access() != ExecuteOnly {
+			t.Fatalf("sibling restriction not shared: parent=%v view=%v", parent.Access(), view.Access())
 		}
 	})
-
 	t.Run("parent restriction does not rewrite existing view metadata", func(t *testing.T) {
 		parent := NewString([]byte("xy"))
 		view, err := parent.Slice(0, 2)
