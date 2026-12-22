@@ -8159,3 +8159,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：准确测试函数的断言修复已提交；Go 测试执行验证待完成。
 - 提交：`e6bce90c8f8a77ed328aeafbdd7afee546777ff9`。
 - 计划归档：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
+
+ 
+## Increment 2196 — BOS 断言旧输出再次出现，核对测试工作树版本
+- [x] 重新读取当前 main 的 `vm/vm_test.go`，blob SHA：`80b72940dd70237927ca46c31ee1f76e366393e5`。
+- [x] 确认目标 ReaderError 测试已使用 `*object.Array.Len/Get` 读取元素，并保留 inline Children 分支。
+- [x] 当前源码第 37750 行是 `OperandStack.Push` 错误检查；BOS 验证位于 37763–37784 行，失败消息打印 `bosValues`。用户本次报告仍是旧断言的 `BOS result = object.Object{...}`，且标在 37750 行，与当前 main 不可能对应。
+- [ ] 测试工作树同步到 `origin/main`，至少包含修复提交 `e6bce90c8f8a77ed328aeafbdd7afee546777ff9`，并提供 `git rev-parse HEAD`。同步后按新的失败文本继续定位。
+- 状态：当前 main 源码复核完成；未发现可据此追加的代码修复。Go 测试无法在 GitHub connector 环境执行；忽略 CI。
+- 计划续记：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
