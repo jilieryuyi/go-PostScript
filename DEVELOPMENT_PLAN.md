@@ -7246,3 +7246,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Ignore hosted CI results per user instruction.
 - Plan archive: `docs/plans/2026-12-22-file-state-queries-serialize-with-close-increment-2098.md`.
 - Test commits: `5c465638c7bb67ae3048d251986a4e0eb0853c4a`, `7a94283c56dd2daee6c8727cc9f40ab3fdbdb07b`.
+
+
+## Increment 2099 — Close waits for an in-flight Read
+- [x] Archive the incremental plan before implementation.
+- [x] Add a channel-controlled blocking reader and a regression in the existing `object/object_test.go`.
+- [x] Verify Close cannot complete while an already-entered Read is blocked in the host reader.
+- [x] Verify the read byte is delivered before Close completes and the file ends closed with read/write capabilities revoked.
+- [x] Reuse the existing object lifecycle test file; no production change or additional test file.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage remain pending.
+- [x] Hosted CI results intentionally ignored per user instruction.
+- Plan archive: `docs/plans/2026-12-22-file-close-waits-for-inflight-read-increment-2099.md`.
