@@ -487,6 +487,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.steps = executionBudget
 			integrityChanged = true
 		}
+		if errors.Is(executeErr, ErrExecutionLimit) {
+			operatorRegistry.noteBudgetFailure()
+		}
 		if executeErr != nil || panicking {
 			// Random-state changes are Execute-transactional: a later error
 			// rolls back an earlier successful srand in the same program.
@@ -522,9 +525,16 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	context.ExecutionStack = executionStack
 	executeOperator := func(name string) error {
 		stepsBefore := context.steps
+		budgetFailureVersion := operatorRegistry.budgetFailureVersion()
 		randomStateBefore := context.randomState
 		dictionaryEntriesBefore := append([]*object.Dictionary(nil), dictionaryStack.values...)
 		callbackErr := operatorRegistry.Execute(name, context)
+		// If this callback synchronously handled a nested Execute budget
+		// exhaustion, do not charge the enclosing dispatch to its own context.
+		// The exhausted nested context retains its consumed steps independently.
+		if callbackErr == nil && operatorRegistry.budgetFailureVersion() != budgetFailureVersion {
+			context.steps = stepsBefore
+		}
 		var callbackPanic *operatorPanicError
 		if errors.As(callbackErr, &callbackPanic) {
 			operatorPanicObserved = true
