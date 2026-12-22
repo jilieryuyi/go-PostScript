@@ -7933,3 +7933,14 @@
 - 测试提交：7c16ae878bb44bdd14a6fc7817130eb863ba4e14。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
 - 计划：docs/plans/2026-12-22-partial-write-flush-retry-pushback-increment-2369.md。
+
+
+## 2026-12-22 — Increment 2370：连续部分 Flush 失败期间保留 Pushback
+- 继续审计共享 File 输出 Flush 重试与 pushback 的交叉状态。Increment 2369 覆盖一次部分写入/失败 Flush 后读取及追加；本轮补足 pushback 保持期间连续两次部分 Flush 失败、随后一次合并读取的路径。
+- 在 object/object_test.go 复用 sharedFlushAppendStream，新增 TestReadWriteFileSharedRepeatedPartialFlushPreservesPushbackOrder。
+- flushLimit=1，Flush 第一次发布 b、第二次发布 c，二者均返回配置错误；逐次检查 staged 后缀和 pushback a/coalescePending 不变。
+- 最终 Read 应按 abc 顺序交付，底层只消费 bc 一次，data-bearing EOF 延迟至下一次 Read，File 保持开放。
+- 未修改生产代码，未新增测试文件。
+- 测试提交：f357e6ce13d3a70fe384956b94c5e7fe4f722d97。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
+- 计划：docs/plans/2026-12-22-repeated-partial-flush-pushback-increment-2370.md。
