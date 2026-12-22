@@ -7634,6 +7634,7 @@
 - Audited the shared ReadWrite Flush ordering: writer Flush may publish bytes before returning an error, so read-side EOF ownership must be invalidated even though input draining does not proceed on that call.
 - Added a subtest to the existing TestReadWriteFileSharedEndpointStateTransitions using sharedFlushAppendStream. It starts from data-bearing EOF owned by readstring, queues the last byte, publishes only part of staged output, and returns a Flush error.
 - Assertions cover fresh EOF epoch, preserved/coalesced pushback, byte ordering, successful retry publication, stable flushfile EOF ownership, and open-file state.
-- No production change and no new test source file. Test commit: 043e1abc230ce7458e0513f681d01a7b7f1e63a2.
+- Static review also preserves the existing UnreadByte eligibility contract while pushback is queued; the regression expectation was corrected accordingly.
+- No production change and no new test source file. Test commits: 043e1abc230ce7458e0513f681d01a7b7f1e63a2 and 94fd896a43cbd1efea21c492d7e7a1cf807d048b.
 - Local Go execution remains pending in this GitHub editing workflow; CI results ignored.
 - Plan: docs/plans/2026-12-22-shared-flush-partial-publication-error-increment-2327.md.
