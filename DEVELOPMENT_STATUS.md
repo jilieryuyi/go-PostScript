@@ -5157,3 +5157,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用 object/object_test.go 既有 fixture，无新增测试文件、无生产逻辑修改。
 - [ ] 新增专项、相关 EOF/UnreadByte 测试、object 包及全仓本地 Go 测试待执行；CI 结果忽略。
 - 完成度：测试已提交，运行验证待执行（约 85%）。
+
+
+## Increment 2477 follow-up — FIXED / LOCAL TEST PENDING
+- 失败原因：sharedFlushAppendStream.Flush 每次都会返回固定 flushErr；测试却在首次预期失败后要求最终 Flush 成功，fixture 与重试预期矛盾。
+- 修复：首次 Flush 失败并验证发布数据后，将 stream.flushErr 设为 nil，明确模拟瞬态 host Flush 故障；保留最终 Flush 成功断言。
+- 文件：仅 object/object_test.go；无生产逻辑修改、无新增文件。
+- [ ] 失败子测试、相关共享 Flush 测试、object 包及全仓 Go 测试待执行；CI 结果忽略。
+- 完成度：修复已提交，运行验证待执行（约 90%）。
