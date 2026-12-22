@@ -9022,9 +9022,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Audited `scanFileToken` EOF branches and `token` ownership marking; completed tokens with trailing delimiters leave deferred EOF for the next stream operation.
 - [x] Audited `operatorReadString` and `operatorReadHexString` inherited EOF handling.
 - [x] Confirmed existing grouped VM tests covered readline-to-string-reader EOF ownership but lacked token-to-string-reader coverage.
-- [x] Added `TestTokenThenStringReadersPreserveDeferredDataEOFOwnership` to existing `vm/vm_test.go`, table-driven over `readstring` and `readhexstring`, using data+EOF input.
-- [x] Asserted executable token result, empty substring/false, unchanged destination string, file remains open without host Close, and explicit Close invokes the host closer exactly once.
+- [x] Reused existing grouped token/string-reader regression; no duplicate test was added.
+- [x] Strengthened existing regression with an assertion that the caller's destination string remains unchanged after deferred EOF.
 - [x] Reused existing VM test file and existing `vmDataAndErrorReader`; no new fixture or production change.
 - [ ] Focused VM tests and full `go test ./... -count=1 -v -timeout 10s` not executed; the connected GitHub interface does not provide a local Go shell. CI results ignored.
-- Completion: static source audit and regression authoring 100%; runtime verification pending.
+- Completion: static source audit and existing regression refinement 100%; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-vm-token-string-reader-eof-ownership-increment-2507.md`.
