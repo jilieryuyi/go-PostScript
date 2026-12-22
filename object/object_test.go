@@ -5421,7 +5421,7 @@ func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
 		}
 	})
 
-	t.Run("slice restriction is shared and monotonic", func(t *testing.T) {
+	t.Run("slice restriction is independent and monotonic", func(t *testing.T) {
 		parent := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
 		view, err := parent.Slice(0, 1)
 		if err != nil {
@@ -5434,17 +5434,20 @@ func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
 		if err := view.SetAccess(ReadOnly); err != nil {
 			t.Fatal(err)
 		}
-		if parent.Access() != ReadOnly || sibling.Access() != ReadOnly {
-			t.Fatalf("restricting view did not update parent/sibling access: %v/%v; want ReadOnly/ReadOnly", parent.Access(), sibling.Access())
+		if parent.Access() != ReadWrite || sibling.Access() != ReadWrite || view.Access() != ReadOnly {
+			t.Fatalf("restricting view changed another access snapshot: parent=%v sibling=%v view=%v; want ReadWrite/ReadWrite/ReadOnly", parent.Access(), sibling.Access(), view.Access())
 		}
-		if err := parent.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err == nil {
-			t.Fatal("parent remained writable after view restriction")
+		if err := view.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err == nil {
+			t.Fatal("ReadOnly view accepted a write")
 		}
 		if err := sibling.SetAccess(ExecuteOnly); err != nil {
 			t.Fatal(err)
 		}
-		if parent.Access() != ExecuteOnly || view.Access() != ExecuteOnly {
-			t.Fatalf("sibling restriction not shared: parent=%v view=%v", parent.Access(), view.Access())
+		if parent.Access() != ReadWrite || view.Access() != ReadOnly || sibling.Access() != ExecuteOnly {
+			t.Fatalf("sibling restriction changed another access snapshot: parent=%v view=%v sibling=%v", parent.Access(), view.Access(), sibling.Access())
+		}
+		if err := sibling.SetAccess(ReadWrite); err == nil {
+			t.Fatal("sibling access restriction was reversible")
 		}
 	})
 	t.Run("parent restriction does not rewrite existing view metadata", func(t *testing.T) {
@@ -5611,8 +5614,8 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 		if err := grandchild.SetAccess(NoAccess); err != nil {
 			t.Fatal(err)
 		}
-		if child.Access() != NoAccess || array.Access() != NoAccess {
-			t.Fatalf("restricting grandchild did not update shared array access: root=%v child=%v", array.Access(), child.Access())
+		if child.Access() != ReadOnly || array.Access() != ReadOnly || grandchild.Access() != NoAccess {
+			t.Fatalf("restricting grandchild changed another access snapshot: root=%v child=%v grandchild=%v; want ReadOnly/ReadOnly/NoAccess", array.Access(), child.Access(), grandchild.Access())
 		}
 		if err := grandchild.SetAccess(ReadOnly); err == nil {
 			t.Fatal("grandchild access restriction was reversible")
