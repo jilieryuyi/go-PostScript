@@ -8563,3 +8563,11 @@
 - 保留原有操作结果、endpoint 调用次数及文件终态断言；仅修改既有 object/object_test.go，无新增测试文件及生产代码改动。
 - 代码提交：0bbb9a7b21f8c8ed692fe5efb8472b4a6848f774。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2459：限制 File 状态查询与生命周期串行测试等待
+- 扫描 object/object_test.go 的并发测试，继续发现 UnreadByte、BytesAvailable、Read、Write、Flush、Close 串行化测试在解除阻塞后存在无界结果接收。
+- 为 10 个既有测试的关键结果 channel 增加 1 秒 select 超时，覆盖关闭后 UnreadByte/BytesAvailable、Read 与 UnreadByte 串行化、Flush 与 BytesAvailable/Write 串行化、Flush 与 Close 串行化等路径。
+- 保留原有错误语义、状态值、数据与操作顺序断言；仅修改 object/object_test.go，不新增测试文件或生产代码。
+- 代码提交：0c9cdc441dc853b860e86bd2a576f75f8c865292。
+- 本地 Go 测试尚未执行；CI 结果忽略。
