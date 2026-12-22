@@ -11094,3 +11094,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 blockingSharedReadWriteFile；只在 object/object_test.go 增加测试，不新增 fixture 类型/测试文件，不修改生产逻辑。
 - [ ] 执行新增专项、BytesAvailable/共享写入并发组、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归测试已提交；Go 运行验证待执行（约 85%）。
+
+
+## Increment 2486 — UnreadByte 与共享 WriteDiscardingUnread 并发串行化
+
+- [x] 对照现有 Read/BytesAvailable/Close 与共享 WriteDiscardingUnread 的并发测试，确认 UnreadByte 尚缺少该独立写入入口的直接交错覆盖。
+- [x] 新增 TestFileUnreadByteSerializesWithInFlightSharedWriteDiscardingUnread：先读取一个字节建立 UnreadByte 资格，再阻塞共享 WriteDiscardingUnread，同时并发调用 UnreadByte。
+- [x] 验证 UnreadByte 在写入期间不能提前返回；写入完成后因 discard-unread 已撤销资格而返回预期错误，且不产生 pushback 状态。
+- [x] 复用 blockingSharedReadWriteFile；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
+- [ ] 执行新增专项、UnreadByte/共享写入并发组、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：测试已提交；Go 运行验证待执行（约 85%）。
