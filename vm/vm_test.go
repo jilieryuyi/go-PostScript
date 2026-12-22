@@ -44061,7 +44061,7 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		destination := object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
 		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)})
 		_ = context.OperandStack.Push(destination)
-		before = cloneObjectSliceForTest(context.OperandStack.values)
+		before := cloneObjectSliceForTest(context.OperandStack.values)
 		if err := registry.Execute("astore", context); err == nil || !strings.Contains(err.Error(), "not writable") {
 			t.Fatalf("astore execute-only destination = %v; want write-access error", err)
 		}
