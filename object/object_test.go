@@ -29081,8 +29081,13 @@ type blockingWriteCloseEndpoint struct {
 	writeRelease chan struct{}
 	flushStarted chan struct{}
 	closeStarted chan struct{}
+	releaseOnce  sync.Once
 	flushCalls   int
 	closeCalls   int
+}
+
+func (w *blockingWriteCloseEndpoint) unblock() {
+	w.releaseOnce.Do(func() { close(w.writeRelease) })
 }
 
 func (w *blockingWriteCloseEndpoint) Read([]byte) (int, error) { return 0, io.EOF }
@@ -29116,6 +29121,7 @@ func TestFileCloseWaitsForInFlightSharedWrite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stream.unblock)
 
 	writeResult := make(chan error, 1)
 	go func() {
@@ -29143,7 +29149,7 @@ func TestFileCloseWaitsForInFlightSharedWrite(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(stream.writeRelease)
+	stream.unblock()
 	if err := <-writeResult; err != nil {
 		t.Fatalf("in-flight Write: %v", err)
 	}
