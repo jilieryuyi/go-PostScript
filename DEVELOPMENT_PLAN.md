@@ -12525,3 +12525,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add explicit zero-progress shared-write assertion that queued pushback delivery cannot restore the pre-write UnreadByte snapshot.
 
 - [x] Fix `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`: valid partial Discard/Flush progress invalidates the old host snapshot but must not prevent a subsequently consumed queued pushback byte from becoming the current UnreadByte position.
+
+- [x] Increment 2615 cleanup audit: Close now clears queued and last-read revocation metadata; existing shared-pushback close regression verifies no unread/coalescing state survives endpoint release.
