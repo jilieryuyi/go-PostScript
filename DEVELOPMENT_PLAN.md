@@ -7531,3 +7531,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep all cases in the existing vm/vm_test.go; production Array access semantics and operator behavior remain unchanged.
 - [ ] Run focused VM tests and go test ./... -count=1 -v -timeout 10s on a synchronized checkout. CI results ignored.
 - Status: test-fixture correction committed; runtime validation pending.
+
+
+## Increment 2128 — Reconcile repeated observer-creation failure report
+- [x] Re-fetch `main` after Increment 2127 and verify `TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity` creates its full-range observer inside `newBacking(t)`, before `newView` or any `SetAccess` restriction.
+- [x] Verify the shared assertion helper reuses the captured observer; the only remaining `create backing observer` diagnostic is at the helper's early-construction site (current `vm/vm_test.go` line 47999), not the reported failing call sites around lines 48068/48142.
+- [x] Confirm current `main` has no observer creation inside `assertBacking` and that the reported line 48068 now belongs to `view.SetAccess`, demonstrating the supplied failure output was produced from a checkout older than the Increment 2127 source commit.
+- [ ] Synchronize the failing local checkout to current `main` (source commit `58cd9f4f9f37cb91e40d327bebb5c73561dc0228` plus plan/log commits), then rerun the focused test before investigating any new failure.
+- [ ] Run object/VM tests and the full Go suite on that synchronized checkout. CI results ignored.
+- Status: current-main source audit complete; no further source change justified until the stale checkout is synchronized.
