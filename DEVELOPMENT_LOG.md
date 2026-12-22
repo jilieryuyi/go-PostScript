@@ -7195,3 +7195,10 @@
 - 复核共享 CR Pushback 测试在远程 main 已有 NameKind 分支；用户报告中该条错误对应的测试源码与当前 main 不一致，需确认本地工作树同步。
 - 未运行本地 Go 测试；CI 忽略。
 - 计划：docs/plans/2026-12-22-token-readline-name-kind-increment-2176.md。
+
+
+## 2026-12-22 — Increment 2177：Token 消费 CR 分隔符测试语义
+- 用户报告的前两个失败中，打印出的对象实际为 `NameKind`、值 `x`、`Executable=true`，以及布尔 true；当前 main 对这两个测试的断言已与这些值一致，因此日志不可能由当前 main 的断言触发，需同步最新提交后再确认。
+- 第三个失败定位到测试模型问题：原输入 `(x)\rZ\n` 是复合字符串 token。scanFileToken 在读到完整 `)` 后即可返回，不消费其后的 CR；随后 readline 正确把 CR 当作行结束符，因而返回空行，而不是 `Z`。原测试名意图是验证 Token 消费 CR 分隔符，应使用原子 token `x\rZ\n`：原子名称扫描会消费一个终止 CR，后续 readline 才从 `Z\n` 读取 `Z`。
+- 已只修改 vm/vm_test.go 的该 fixture；不改变 token 对复合对象的正确边界行为，也不改变 readline 的 CR 语义。未运行本地 Go 测试；CI 忽略。
+- 计划：docs/plans/2026-12-22-token-cr-delimiter-fixture-increment-2177.md。
