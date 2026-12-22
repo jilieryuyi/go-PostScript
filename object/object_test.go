@@ -17722,6 +17722,21 @@ func (r *blockingFileReader) Read(p []byte) (int, error) {
 	return copy(p, "x"), nil
 }
 
+type blockingAvailableFileReader struct {
+	started    chan struct{}
+	release    chan struct{}
+	remaining   int
+}
+
+func (r *blockingAvailableFileReader) Read(p []byte) (int, error) {
+	close(r.started)
+	<-r.release
+	r.remaining = 0
+	return copy(p, "x"), nil
+}
+
+func (r *blockingAvailableFileReader) Len() int { return r.remaining }
+
 type orderedBlockingFlushWriter struct {
 	started chan struct{}
 	release chan struct{}
@@ -18223,6 +18238,65 @@ func TestFileUnreadByteSerializesWithInFlightRead(t *testing.T) {
 	var one [1]byte
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
 		t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+}
+
+func TestFileBytesAvailableSerializesWithInFlightRead(t *testing.T) {
+	reader := &blockingAvailableFileReader{
+		started: make(chan struct{}),
+		release: make(chan struct{}),
+		remaining: 1,
+	}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	readResult := make(chan error, 1)
+	go func() {
+		var one [1]byte
+		n, err := file.Read(one[:])
+		if err == nil && (n != 1 || one[0] != 'x') {
+			err = fmt.Errorf("Read() = %d, %q, nil; want 1, x", n, one[0])
+		}
+		readResult <- err
+	}()
+	select {
+	case <-reader.started:
+	case <-time.After(time.Second):
+		t.Fatal("Read did not enter the blocking reader")
+	}
+
+	availableResult := make(chan struct {
+		count int64
+		err error
+	}, 1)
+	go func() {
+		count, err := file.BytesAvailable()
+		availableResult <- struct {
+			count int64
+			err error
+		}{count: count, err: err}
+	}()
+	select {
+	case result := <-availableResult:
+		t.Fatalf("BytesAvailable completed while Read was blocked: %d, %v", result.count, result.err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(reader.release)
+	if err := <-readResult; err != nil {
+		t.Fatalf("in-flight Read: %v", err)
+	}
+	result := <-availableResult
+	if result.err != nil || result.count != 0 {
+		t.Fatalf("BytesAvailable after Read = %d, %v; want 0, nil", result.count, result.err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte after Read: %v", err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after UnreadByte = %d, %v; want 1, nil", available, err)
 	}
 }
 
