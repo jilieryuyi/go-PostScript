@@ -401,6 +401,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	// begin/end scope changes completed before a language error are observable
 	// PostScript state and must remain available to the caller.
 	dictionaryIntegrityViolation := false
+	// cleardictstack is a valid operation, but it destroys caller scopes.
+	// If later execution fails, restore the complete entry scope chain.
+	dictionaryRollbackOnError := false
 	defer func() {
 		panicValue := recover()
 		panicking := panicValue != nil
@@ -463,10 +466,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.budget = executionBudget
 			integrityChanged = true
 		}
-		if executeErr != nil && !errors.Is(executeErr, ErrExecutionLimit) || panicking {
-			// Failed programs do not consume execution budget unless they
-			// actually exhausted it. This also makes nested Execute rollback
-			// compositional when an inner language error is propagated outward.
+		if executeErr != nil && !errors.Is(executeErr, ErrExecutionLimit) && !panicking {
+			// Ordinary language/operator errors are non-consuming. A panic is
+			// different: operator dispatch was actually charged before it
+			// panicked, so retain those consumed steps while rolling back state.
 			context.steps = stepsAtEntry
 		}
 		if context.steps < stepsAtEntry {
@@ -500,7 +503,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if integrityChanged && executeErr == nil {
 			executeErr = fmt.Errorf("vm: operator replaced an execution context stack")
 		}
-		if panicking || dictionaryIntegrityViolation {
+		var recoveredOperatorPanic *operatorPanicError
+		operatorPanicked := errors.As(executeErr, &recoveredOperatorPanic)
+		if panicking || operatorPanicked || (executeErr != nil && (dictionaryIntegrityViolation || dictionaryRollbackOnError)) {
 			for n := range dictionaryStack.values {
 				dictionaryStack.values[n] = nil
 			}
@@ -625,6 +630,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		if contextStackChanged || dictionaryStackErr != nil || dictionaryEntriesChanged {
 			dictionaryIntegrityViolation = true
+		}
+		if name == "cleardictstack" && callbackErr == nil && !dictionaryEntriesChanged {
+			dictionaryRollbackOnError = true
 		}
 		var permanentDictionaryErr error
 		if _, err := context.permanentDictionaryDepth(); err != nil {
