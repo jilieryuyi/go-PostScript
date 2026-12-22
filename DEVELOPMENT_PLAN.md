@@ -9532,3 +9532,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused and object package tests locally; unavailable through the connected GitHub repository interface. Ignore CI; no test pass claimed.
 - Test commit: 236feb35eff4a3256fd0b9e4a86dd26baffbb431.
 - Plan: docs/plans/2026-12-22-newfile-shared-endpoint-identity-increment-2338.md.
+
+### Increment 2338 commit correction
+- Final test-file commit after making the uncomparable slice conversion explicit: 027281d5a3454e286658173a6e7d9e6dcb21c6e8 (supersedes the intermediate test commit noted above).
