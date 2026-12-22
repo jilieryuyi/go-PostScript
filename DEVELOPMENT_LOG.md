@@ -7126,3 +7126,11 @@
 - token 操作自身在已关闭文件上的错误行为、readstring/readhexstring 的调用方文件所有权语义均未更改。所有测试仍集中 vm/vm_test.go，无新增测试文件。
 - 测试与计划更新提交后，未执行本地 Go 测试；按用户要求忽略 CI。
 - 计划：docs/plans/2026-12-22-token-read-stable-eof-retry-increment-2168.md。
+
+
+## 2026-12-22 — Increment 2169：终态关闭竞态与文件 token 名称类型校正
+- 用户报告 272 个失败用例中，代表性问题包括 token → read 名称类型断言不符，以及 read/readline 在 EOF Close 错误后重试仍观察到 closed-file error。
+- 复核当前 main：scanFileToken 通过 lexer/parser 返回普通名称的 NameKind 且 Executable=true；测试却错误期待 LiteralNameKind。已将组合流位置测试的 token 预期更正为可执行 Name，并显式校验 Executable。
+- read/readline 共享 readStreamByteWithEOFPolicy。IsClosed 与 Read 是两个独立锁操作，二者之间存在并发 Close 的竞态窗口；新增 Read 返回错误后再次检查终态关闭的兜底，将竞态产生的 closed-file error 归一化为稳定 EOF。首次观察 EOF 时触发的 Close 错误仍在首次调用传播。
+- 修改集中 vm/operator.go、vm/vm_test.go，无新增测试文件。远程 GitHub 文件编辑未执行本地 Go 测试；忽略 CI。
+- 计划：docs/plans/2026-12-22-terminal-close-race-token-name-increment-2169.md。
