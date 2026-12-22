@@ -7304,3 +7304,11 @@
 - 用户再次提交的错误仍为 `first nested array payload = <nil>; want runtime array`。
 - 回读 main 的 `vm/vm_test.go` 并检查 `a144f244` 提交 diff：旧断言已删除，辅助函数已接受 inline Children；GitHub 代码搜索也未找到旧错误文本。
 - 结论：当前失败输出与 main 源码不一致，不能据此继续修改解析逻辑。请确保测试环境同步 main 的最新提交后重跑；专项和全量测试结果尚未获得。按要求忽略 CI。
+
+ 
+## 2026-12-22 — Increment 2187：修正 BOS 后续 ASCII 名称断言
+- 用户反馈 235 个失败用例，代表性失败显示实际 token 为 `Kind=0x6`、`Value="x"`、`Executable=true`，而测试期望 literal-name。
+- 输入字节是裸名称 `x `，没有 PostScript 字面名称前缀 `/`；词法器返回可执行 `NameKind` 正确，测试期望类型错误。
+- 将既有测试断言改为 `NameKind` 并显式检查 `Executable=true`，未改输入或生产代码。
+- 无新增测试文件。提交：`18918fd34d596985b40d61b510c4928d535edd63`。专项和全量 Go 测试尚未执行；忽略 CI。
+- 计划：`docs/plans/2026-12-22-file-token-following-executable-name-increment-2187.md`。
