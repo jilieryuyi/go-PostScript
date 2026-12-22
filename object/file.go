@@ -542,15 +542,16 @@ func (f *File) HasCloser() bool {
 
 // HasDeferredDataEOF reports whether the underlying reader returned data and
 // io.EOF together and that terminal error is still waiting to be delivered.
-// It deliberately excludes EOF recorded by Flush, which discards input rather
-// than deferring an EOF alongside a byte.
+// A pushed-back byte does not clear this state: the deferred EOF remains
+// pending behind that byte. It deliberately excludes EOF recorded by Flush,
+// which discards input rather than deferring an EOF alongside a byte.
 func (f *File) HasDeferredDataEOF() bool {
 	if f == nil {
 		return false
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return !f.closed && f.pendingDataEOF && f.pendingErr == io.EOF && !f.hasPending
+	return !f.closed && f.pendingDataEOF && f.pendingErr == io.EOF
 }
 
 // Close flushes pending output before closing the underlying resource. The
