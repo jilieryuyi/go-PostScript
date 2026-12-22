@@ -12248,3 +12248,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向、相邻共享 Flush 回归及全量 Go 测试待本地执行；CI 结果忽略。
 - 完成度：静态状态机审查和回归编写 100%；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-deferred-data-eof-increment-2593.md`。
+
+- 复核 `UnreadByte` 实现后修正前置状态断言：pushback 刚入队时 `coalescePending=false`，由共享 writer Flush 再将其置为 true。修正提交：`a74bcbf32a46dc255b458da0b9a97652bf6a6edd`。
