@@ -7048,3 +7048,12 @@
 - Go 测试本轮未执行，不能据此宣称通过。
 - 代码提交：0602aa609bc74169ada6007808fc3495c26c38bc；测试提交：4890624bf0d84981436bc9698b0677d323c8b3cd、1bea9c10ad2a7b53b5c7e48237c944baca274d5d。
 - 计划：docs/plans/2026-12-22-readline-bare-cr-lookahead-eof-ownership-increment-2161.md。
+
+
+## 2026-12-22 — Increment 2162：修正 token 空白分隔符后的延迟 EOF 所有权
+- 针对 token 在空白分隔符之后仍可能将延迟 EOF 当成 token 自身 EOF 的问题，scanFileToken 改为通过非关闭 EOF 策略读取，再根据 token 结束方式决定是否关闭。
+- 原子 token 已消费空白终止符后，即使扫描后续观察到 EOF，也返回完整 token，不提前 Close；后续 readstring/readhexstring/read 或 bytesavailable 后续读取负责观察延迟 EOF。
+- 若 EOF 本身用于结束未带空白终止符的 token，或流为空，则 token 显式 Close 并保留原有 Close 错误传播上下文。注释扫描仍使用原 EOF-close 路径。
+- 代码提交：8ca8143926a02239cf954599f4e43d9756c9f723。
+- 测试沿用 vm/vm_test.go 现有用例，没有新增测试文件。专项与全量 Go 测试尚未执行；CI 忽略。
+- 计划：docs/plans/2026-12-22-token-whitespace-terminator-deferred-eof-increment-2162.md。
