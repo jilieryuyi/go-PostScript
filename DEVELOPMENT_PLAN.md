@@ -10126,3 +10126,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留 Pushback、deferred read error、提交字节及读取顺序断言；不改生产逻辑。
 - [ ] 本地定向及全仓 Go 测试待执行；CI 结果忽略。
 - 测试修复提交：`772d6ba11e40ff57eb2f6165626d7d1bb3385c3f`。
+
+
+
+## Increment 2398 — 重复非法共享 Write 计数失败保持 Pushback 与 Deferred Read Error
+
+- [x] 审计 Increment 2394/2395/2397 的共享非法 Write count 测试，确认覆盖了单次非法计数及后续成功重试，但未验证连续多次非法计数失败是否持续保持输入状态。
+- [x] 扩展既有 `TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadError`，在首次非法计数失败后再次触发非法计数。
+- [x] 验证第二次非法计数仍返回计数错误，不提交任何输出，不消费 pushback 字节 `a`，不清除 deferred read error，也不错误开启 coalescing。
+- [x] 保留后续修正计数后的成功写入及 pushback → deferred error → committed output → EOF 顺序断言。
+- [x] 仅修改既有 `object/object_test.go`，复用 `sharedWriteCountStream`；不新增测试文件，不修改生产代码。
+- [ ] 本地定向测试、`go test ./object -count=1` 和 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归测试与远程静态核对完成，运行验证待执行（约 80%）。
