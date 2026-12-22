@@ -5337,3 +5337,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 仅修改 `object/object_test.go` 既有测试，无生产代码、新测试函数、fixture 或测试文件变更。
 - 测试提交：`8f6297c9cc7098a29a9a78f8b57da08e45c0c022`。
 - [ ] 专项、object 包及全仓 Go 测试待执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2497 — TEST MATRIX EXTENDED / GO TEST RUN PENDING
+- 扩展共享 EOF 失败写入矩阵，加入 discard-unread 零字节+错误、short write、非法计数三种结果。
+- 普通 Write 与 WriteDiscardingUnread 共用既有表格和 fixture；验证 discard-unread 撤销 unread eligibility，但不清除共享 EOF。
+- 通过 BytesAvailable、Read 和内部状态断言 EOF 持续可见。
+- 仅修改 `object/object_test.go` 既有测试，无生产代码、新测试函数、fixture 或测试文件变更。
+- 测试提交：`ec849cba67d73f5b7a41fa64d92a6c01a283c831`。
+- [ ] 专项、object 包及全仓 Go 测试待执行；CI 结果忽略。完成度约 85%。
