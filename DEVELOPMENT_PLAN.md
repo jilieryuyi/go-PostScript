@@ -10558,3 +10558,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 测试与 fixture 放入既有 `object/object_test.go`，无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2435 — 共享文件进行中 Write 与 Flush 的并发序列化
+
+- [x] 新增可阻塞 Write、可观测 Flush 的轻量 endpoint fixture，放在既有 `object/object_test.go`。
+- [x] 覆盖 ReadWrite 文件中 Write 持有 File 锁期间并发 Flush 不得进入底层 endpoint 或提前返回。
+- [x] 释放 Write 后验证 Flush 才进入 endpoint 并正常完成，确保操作顺序串行化。
+- [x] 仅扩展既有 `object/object_test.go`，不新增测试文件、不修改生产代码。
+- [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
+- 完成度：回归测试实现与远程静态审查完成，运行验证待执行（约 85%）。
