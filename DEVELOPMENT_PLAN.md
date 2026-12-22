@@ -10970,3 +10970,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 测试追加到既有 TestReadWriteFileSharedEndpointStateTransitions，不新增文件；生产逻辑沿用 Increment 2473。
 - [ ] 执行新增子测试、相关共享 Flush 错误重试测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前接口无法运行 Go 命令，CI 忽略。
 - 完成度：复合故障回归与远程静态复核完成，运行验证待执行（约 85%）。
+
+## Increment 2475 — 成功 writer.Flush 后延迟错误与普通 EOF 所有权
+
+- [x] 增加共享 ReadWrite 回归：writer.Flush 成功发布 staged input，但 input Flush 因既有 deferred non-EOF reader error 中止。
+- [x] 验证成功发布后仍保留原 reader error，且不得提前设置 eof、flushEOF 或 flushfile EOF origin。
+- [x] 验证错误交付后新发布字节可读，后续普通 Read EOF 不被误标记为 Flush 所有权，文件仍保持打开。
+- [x] 测试追加至既有 TestReadWriteFileSharedEndpointStateTransitions，不新增测试文件；生产逻辑无需变更。
+- [ ] 执行新增子测试、相关共享 EOF/Flush 测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前接口不能执行 Go 命令，CI 忽略。
+- 完成度：回归测试和远程静态复核完成，运行验证待执行（约 85%）。
