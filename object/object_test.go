@@ -22902,6 +22902,16 @@ func TestNestedIdentityArrayPutRangeSelfAliasEmptyRangesAndAccess(t *testing.T) 
 			if err := child.PutRange(0, []Object{{Kind: IntegerKind, Value: int64(9)}}); err == nil {
 				t.Fatal("non-empty PutRange unexpectedly succeeded on restricted view")
 			}
+			maxInt := int(^uint(0) >> 1)
+			minInt := -maxInt - 1
+			for _, start := range []int{-1, minInt, maxInt} {
+				if err := child.PutRange(start, nil); err == nil {
+					t.Errorf("PutRange(%d, nil) unexpectedly succeeded on restricted view", start)
+				}
+				if err := child.PutRange(start, []Object{{Kind: IntegerKind, Value: int64(10)}}); err == nil {
+					t.Errorf("PutRange(%d, non-empty) unexpectedly succeeded on restricted view", start)
+				}
+			}
 			for i := range storage {
 				if storage[i].Kind != before[i].Kind || storage[i].Value != before[i].Value {
 					t.Errorf("rejected PutRange changed storage[%d]: got %#v want %#v", i, storage[i], before[i])
