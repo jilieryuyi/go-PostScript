@@ -7882,3 +7882,13 @@
 - 提交：daf9ba7bf8195043a60deb73252d057e0c16a8a0。
 - 本轮未执行本地 Go 测试；定向与全仓运行验证待执行。CI 结果忽略，不声称测试通过。
 - 计划：docs/plans/2026-12-22-shared-flush-retry-after-no-progress-increment-2364.md。
+
+
+## 2026-12-22 — Increment 2365：部分 Flush 失败后交错 Write 的发布顺序
+- 在 object/object_test.go 现有共享 File 测试组新增 TestReadWriteFileSharedWriteAfterPartialFlushFailurePreservesPublishedOrder。
+- 测试先让 Flush 仅发布旧输出首字节并返回错误，读取该已发布前缀并观察 EOF，再追加新字节；清除暂时性错误并允许完整发布后重试 Flush。
+- 验证仍暂存的旧后缀先于新写入字节发布，底层实际消费字节严格为 old!，没有丢失或重复；最终记录 Flush EOF 且 File 仍开放。
+- 未修改生产代码，未新增测试文件。
+- 测试提交：13155687c338ed8cf59367dc5c0b8773ec1c4574。
+- 本轮未执行本地 Go 测试；定向及全仓验证待执行。CI 结果忽略，不声称测试通过。
+- 计划：docs/plans/2026-12-22-shared-write-after-partial-flush-failure-increment-2365.md。
