@@ -20,6 +20,27 @@ import (
 	"github.com/jilieryuyi/go-PostScript/parser"
 )
 
+// cloneObjectSliceForTest snapshots a slice without collapsing a non-nil empty
+// slice into nil. This keeps reflect.DeepEqual suitable for exact state checks.
+func cloneObjectSliceForTest(values []object.Object) []object.Object {
+	if values == nil {
+		return nil
+	}
+	cloned := make([]object.Object, len(values))
+	copy(cloned, values)
+	return cloned
+}
+
+func TestCloneObjectSliceForTestPreservesNilAndEmpty(t *testing.T) {
+	if got := cloneObjectSliceForTest(nil); got != nil {
+		t.Fatalf("clone(nil) = %#v; want nil", got)
+	}
+	empty := []object.Object{}
+	if got := cloneObjectSliceForTest(empty); got == nil || len(got) != 0 {
+		t.Fatalf("clone(empty) = %#v; want non-nil empty slice", got)
+	}
+}
+
 func TestOperandStackBoundariesAndOrder(t *testing.T) {
 	stack, err := NewOperandStack(2)
 	if err != nil {
@@ -1983,7 +2004,7 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 			_ = ctx.OperandStack.Push(first)
 			_ = ctx.OperandStack.Push(second)
 			_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("copy", ctx); !errors.Is(err, ErrStackOverflow) {
 				t.Fatalf("overflow error=%v; want %v", err, ErrStackOverflow)
 			}
@@ -2024,7 +2045,7 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 				for _, value := range tc.values {
 					_ = ctx.OperandStack.Push(value)
 				}
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				if err := registry.Execute("copy", ctx); err == nil {
 					t.Fatal("invalid copy count unexpectedly succeeded")
 				}
@@ -2127,7 +2148,7 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 				ctx, _ := NewExecutionContext(4, 2, 20)
 				_ = ctx.OperandStack.Push(tc.source)
 				_ = ctx.OperandStack.Push(tc.destination)
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				var beforeString string
 				var beforeArray []object.Object
 				if tc.destination.Kind == object.StringKind {
@@ -2190,7 +2211,7 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 				destinationObject := object.Object{Kind: object.StringKind, Value: destination}
 				_ = ctx.OperandStack.Push(sourceObject)
 				_ = ctx.OperandStack.Push(destinationObject)
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				if err := registry.Execute("copy", ctx); err == nil {
 					t.Fatal("invalid string copy unexpectedly succeeded")
 				}
@@ -2311,7 +2332,7 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 				destinationObject := object.Object{Kind: object.StringKind, Value: destination}
 				_ = ctx.OperandStack.Push(sourceObject)
 				_ = ctx.OperandStack.Push(destinationObject)
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				if err := registry.Execute("copy", ctx); err == nil {
 					t.Fatal("empty copy bypassed access validation")
 				}
@@ -2357,7 +2378,7 @@ func TestCopySupportsOperandStackAndArrayDestinations(t *testing.T) {
 				}
 				_ = ctx.OperandStack.Push(tc.source)
 				_ = ctx.OperandStack.Push(tc.destination)
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				var destinationBefore []byte
 				if dst, ok := tc.destination.Value.(*object.String); ok && dst != nil {
 					destinationBefore, err = dst.Bytes()
@@ -2682,8 +2703,8 @@ func TestArrayCopyOverlapAndAccessAtomicity(t *testing.T) {
 		}
 		_ = ctx.OperandStack.Push(source)
 		_ = ctx.OperandStack.Push(destination)
-		beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
-		beforeBacking := append([]object.Object(nil), backing...)
+		beforeStack := cloneObjectSliceForTest( ctx.OperandStack.values...)
+		beforeBacking := cloneObjectSliceForTest( backing...)
 		if err := registry.Execute("copy", ctx); err == nil {
 			t.Fatal("inline copy accepted undersized destination")
 		}
@@ -2879,7 +2900,7 @@ func TestArrayCopyOverlapAndAccessAtomicity(t *testing.T) {
 		destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
 		_ = context.OperandStack.Push(sourceObject)
 		_ = context.OperandStack.Push(destinationObject)
-		beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+		beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 		beforeDestination, err := destination.Values()
 		if err != nil {
 			t.Fatal(err)
@@ -2921,7 +2942,7 @@ func TestArrayCopyOverlapAndAccessAtomicity(t *testing.T) {
 		destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
 		_ = context.OperandStack.Push(sourceObject)
 		_ = context.OperandStack.Push(destinationObject)
-		beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+		beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 		if err := registry.Execute("copy", context); err == nil {
 			t.Fatal("copy accepted ReadOnly destination")
 		}
@@ -3211,7 +3232,7 @@ func TestArrayCopyPermissionMatrix(t *testing.T) {
 				if err := context.OperandStack.Push(destinationObject); err != nil {
 					t.Fatal(err)
 				}
-				beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+				beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 				beforeDestination, err := destinationObserver.Values()
 				if err != nil {
 					t.Fatal(err)
@@ -3447,7 +3468,7 @@ func TestCopyMixedCompositeTypeMatrix(t *testing.T) {
 				if err := context.OperandStack.Push(destination); err != nil {
 					t.Fatal(err)
 				}
-				beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+				beforeOperands := cloneObjectSliceForTest( context.OperandStack.values...)
 
 				if err := registry.Execute("copy", context); err == nil {
 					t.Fatalf("copy unexpectedly accepted %s source and %s destination", sourceType.name, destinationType.name)
@@ -3491,7 +3512,7 @@ func TestStringCopyDestinationAccessPrecedesSourceRead(t *testing.T) {
 	}
 	_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source})
 	_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: destination})
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := registry.Execute("copy", context); err == nil || !strings.Contains(err.Error(), "destination string is not writable") {
 		t.Fatalf("copy error = %v; want destination write-access error before source read", err)
 	}
@@ -3544,7 +3565,7 @@ func TestStringCopyMalformedPayloadsPreserveOperandsAndDestination(t *testing.T)
 			if err := context.OperandStack.Push(tc.destination); err != nil {
 				t.Fatal(err)
 			}
-			beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+			beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 
 			var destinationObserver *object.String
 			var beforeDestination []byte
@@ -3601,7 +3622,7 @@ func TestArrayCopyMalformedPayloadsPreserveOperandsAndDestination(t *testing.T) 
 				t.Fatal(err)
 			}
 
-			beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+			beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 			var destinationBacking []object.Object
 			if destination, ok := tc.destination.Value.(*object.Array); ok && destination != nil {
 				destinationBacking, err = destination.Values()
@@ -3664,7 +3685,7 @@ func TestStringCopyLengthBoundaries(t *testing.T) {
 			if err := context.OperandStack.Push(destinationObject); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			err = registry.Execute("copy", context)
 			if tc.wantError {
 				if err == nil || !strings.Contains(err.Error(), "exceeds destination length") {
@@ -4194,7 +4215,7 @@ func TestStringPutIntervalOverlappingViewFailuresAreAtomic(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+			beforeStack := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			beforeBytes, err := base.Bytes()
 			if err != nil {
 				t.Fatal(err)
@@ -4261,7 +4282,7 @@ func TestPutIntervalRejectsCrossTypeSourcesAtomically(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+			beforeStack := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("putinterval", ctx); err == nil {
 				t.Fatal("putinterval accepted mismatched composite source type")
 			}
@@ -4581,7 +4602,7 @@ func TestConversionsAndAccessFailuresPreserveOperands(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			context, _ := NewExecutionContext(4, 2, 100)
 			_ = context.OperandStack.Push(test.input)
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := registry.Execute(test.op, context); err == nil {
 				t.Fatal("invalid operand accepted")
 			}
@@ -4748,7 +4769,7 @@ func TestCVSRejectsMalformedAndUnsupportedValuesAtomically(t *testing.T) {
 			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: buffer}); err != nil {
 				t.Fatal(err)
 			}
-			beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+			beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 			beforeBuffer, err := buffer.Bytes()
 			if err != nil {
 				t.Fatal(err)
@@ -9735,7 +9756,7 @@ func TestExecutionStackRemoveNearestMarkerMissingScopeIsNonMutating(t *testing.T
 	if err := stack.Push(object.Object{Kind: object.IntegerKind, Value: int64(4)}); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), stack.values[:cap(stack.values)]...)
+	before := cloneObjectSliceForTest( stack.values[:cap(stack.values)]...)
 	if _, removed := stack.removeNearestMarker(markerLoop, markerRepeat); removed {
 		t.Fatal("removed a missing control marker")
 	}
@@ -9777,7 +9798,7 @@ func TestExecutionStackHasMarkerMatchesExactKindWithoutMutation(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	before := append([]object.Object(nil), stack.values[:cap(stack.values)]...)
+	before := cloneObjectSliceForTest( stack.values[:cap(stack.values)]...)
 
 	for _, tc := range []struct {
 		kind executionMarkerKind
@@ -11072,7 +11093,7 @@ func TestDictionaryOperatorsEnforceAccessAndPreserveOperands(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+			beforeOperands := cloneObjectSliceForTest( context.OperandStack.values...)
 			beforeEntries := dictionary.Entries()
 			if err := registry.Execute(tc.op, context); err == nil {
 				t.Fatalf("%s unexpectedly succeeded with access mode %d", tc.op, tc.mode)
@@ -11207,7 +11228,7 @@ func TestDefAndStoreCapacityFailuresPreserveOperandsAndDictionary(t *testing.T) 
 			if err := context.OperandStack.Push(value); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := registry.Execute(operator, context); err == nil {
 				t.Fatalf("%s unexpectedly exceeded dictionary capacity", operator)
 			}
@@ -11496,7 +11517,7 @@ func TestDictionaryCopyOperatorReplacesAndReturnsDestination(t *testing.T) {
 		if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination}); err != nil {
 			t.Fatal(err)
 		}
-		beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+		beforeOperands := cloneObjectSliceForTest( context.OperandStack.values...)
 		beforeSource := source.Entries()
 		beforeDestination := destination.Entries()
 
@@ -11736,7 +11757,7 @@ func TestDictionaryGetPutUndefFailuresPreserveOperandsAndEntries(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+			beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 			beforeEntries := dictionary.Entries()
 			if err := registry.Execute(test.operator, context); err == nil {
 				t.Fatalf("%s unexpectedly succeeded", test.operator)
@@ -11813,7 +11834,7 @@ func TestDictionaryCopyOperatorAccessFailuresAreAtomic(t *testing.T) {
 			destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
 			_ = context.OperandStack.Push(sourceObject)
 			_ = context.OperandStack.Push(destinationObject)
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			beforeEntries := destination.Entries()
 			if err := registry.Execute("copy", context); err == nil {
 				t.Fatal("copy unexpectedly succeeded")
@@ -14352,7 +14373,7 @@ func TestDictionaryOperatorsRejectNullKeysAtomicallyAcrossVMEntryPoints(t *testi
 					t.Fatal(err)
 				}
 			}
-			beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+			beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 			beforeEntries := dictionary.Entries()
 			if err := registry.Execute(test.operator, context); err == nil {
 				t.Fatalf("%s accepted null dictionary key", test.operator)
@@ -14467,7 +14488,7 @@ func TestDefRequiresLiteralNameWhileStoreAcceptsStringAlias(t *testing.T) {
 	if err := context.OperandStack.Push(value); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := registry.Execute("def", context); err == nil {
 		t.Fatal("def accepted StringKind key; want literal-name syntax enforcement")
 	}
@@ -14525,7 +14546,7 @@ func TestDictionaryOperatorsEnforceAccessThroughCanonicalKeyAliases(t *testing.T
 					t.Fatal(err)
 				}
 			}
-			beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+			beforeOperands := cloneObjectSliceForTest( context.OperandStack.values...)
 			beforeEntries := dictionary.Entries()
 			if err := registry.Execute(tc.op, context); err == nil {
 				t.Fatalf("%s succeeded despite dictionary access %d", tc.op, tc.mode)
@@ -14572,7 +14593,7 @@ func TestDictionaryOperatorsEnforceAccessThroughCanonicalKeyAliases(t *testing.T
 			if err := context.OperandStack.Push(lookup); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := registry.Execute(op, context); err == nil {
 				t.Fatalf("%s fell through ExecuteOnly inner dictionary to outer alias", op)
 			}
@@ -14649,7 +14670,7 @@ func TestDictionaryOperatorsRespectReadOnlyInnerScopeForLoadWhereAndStore(t *tes
 	if err := context.OperandStack.Push(replacement); err != nil {
 		t.Fatal(err)
 	}
-	beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+	beforeOperands := cloneObjectSliceForTest( context.OperandStack.values...)
 	beforeInner, beforeOuter := inner.Entries(), outer.Entries()
 	if err := registry.Execute("store", context); err == nil {
 		t.Fatal("store unexpectedly modified a ReadOnly inner binding")
@@ -14670,7 +14691,7 @@ func TestDictionaryOperatorsRespectReadOnlyInnerScopeForLoadWhereAndStore(t *tes
 	if err := context.OperandStack.Push(replacement); err != nil {
 		t.Fatal(err)
 	}
-	beforeOperands = append([]object.Object(nil), context.OperandStack.values...)
+	beforeOperands = cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := registry.Execute("store", context); err == nil {
 		t.Fatal("store unexpectedly defined a missing key in ReadOnly inner scope")
 	}
@@ -14714,7 +14735,7 @@ func TestDictionaryStoreCapacityAndInvalidKeyFailuresAreAtomic(t *testing.T) {
 			if err := context.OperandStack.Push(value); err != nil {
 				t.Fatal(err)
 			}
-			beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+			beforeOperands := cloneObjectSliceForTest( context.OperandStack.values...)
 			beforeEntries := dictionary.Entries()
 			if err := registry.Execute("store", context); err == nil {
 				t.Fatalf("store unexpectedly succeeded for %s", tc.name)
@@ -14813,7 +14834,7 @@ func TestDictionaryCopyOperatorSelfCopyPermissionMatrix(t *testing.T) {
 			if err := context.OperandStack.Push(operand); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			beforeEntries := dictionary.Entries()
 			beforeLength, beforeCapacity := dictionary.Len(), dictionary.Capacity()
 			err = registry.Execute("copy", context)
@@ -14890,7 +14911,7 @@ func TestDictionaryCopyOperatorCapacityAliasMergeAndOverflowAreAtomic(t *testing
 		}
 		_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source})
 		_ = context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination})
-		beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+		beforeOperands := cloneObjectSliceForTest( context.OperandStack.values...)
 		beforeEntries := destination.Entries()
 		if err := registry.Execute("copy", context); err == nil {
 			t.Fatal("copy unexpectedly exceeded destination capacity")
@@ -14965,7 +14986,7 @@ func TestDictionaryCopyOperatorMalformedAndMixedOperandsAreAtomic(t *testing.T) 
 			if err := context.OperandStack.Push(tc.destination); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := registry.Execute("copy", context); err == nil {
 				t.Fatal("copy unexpectedly accepted malformed/mixed operands")
 			}
@@ -15553,7 +15574,7 @@ func TestDictionaryCopyCapacityFailurePreservesDestinationAndOperands(t *testing
 	if err := context.OperandStack.Push(destinationObject); err != nil {
 		t.Fatal(err)
 	}
-	beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+	beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 	beforeEntries := destination.Entries()
 
 	if err := registry.Execute("copy", context); err == nil {
@@ -15771,7 +15792,7 @@ func TestDictionaryInvalidKeyFailuresDoNotPoisonSubsequentOperations(t *testing.
 			if err := context.OperandStack.Push(invalidKey); err != nil {
 				t.Fatal(err)
 			}
-			beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+			beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 			beforeEntries := dictionary.Entries()
 			if err := registry.Execute(operator, context); err == nil {
 				t.Fatalf("%s unexpectedly accepted a null dictionary key", operator)
@@ -15869,7 +15890,7 @@ func TestDictionaryOperatorPermissionMatrix(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+				beforeOperands := cloneObjectSliceForTest( context.OperandStack.values...)
 				beforeEntries := dictionary.Entries()
 				wantSuccess := mode == object.ReadWrite ||
 					(mode == object.ReadOnly && (operator == "known" || operator == "get"))
@@ -15963,7 +15984,7 @@ func TestDictionaryCopyPermissionMatrixAndIntrospection(t *testing.T) {
 				if err := context.OperandStack.Push(destinationObject); err != nil {
 					t.Fatal(err)
 				}
-				beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+				beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 				beforeEntries := destination.Entries()
 				wantSuccess := (sourceMode == object.ReadWrite || sourceMode == object.ReadOnly) && destinationMode == object.ReadWrite
 				err = registry.Execute("copy", context)
@@ -18516,7 +18537,7 @@ func TestDictionaryOperatorsComposeAcrossAliasedKeyLifecycle(t *testing.T) {
 	missingKey := object.Object{Kind: object.LiteralNameKind, Value: "missing"}
 	dictOperand()
 	_ = context.OperandStack.Push(missingKey)
-	beforeMissingGet := append([]object.Object(nil), context.OperandStack.values...)
+	beforeMissingGet := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := registry.Execute("get", context); err == nil {
 		t.Fatal("get of missing key succeeded")
 	}
@@ -19852,7 +19873,7 @@ func TestAccessOperatorsApplyMonotonicTransitionsToAliasedComposites(t *testing.
 				t.Fatal("executeonly object remained writable")
 			}
 
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := registry.Execute("readonly", context); err == nil {
 				t.Fatal("executeonly -> readonly permission escalation succeeded")
 			}
@@ -19876,7 +19897,7 @@ func TestAccessOperatorsApplyMonotonicTransitionsToAliasedComposites(t *testing.
 				t.Fatal("noaccess object remained writable")
 			}
 
-			before = append([]object.Object(nil), context.OperandStack.values...)
+			before = cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := registry.Execute("readonly", context); err == nil {
 				t.Fatal("noaccess -> readonly permission escalation succeeded")
 			}
@@ -19918,7 +19939,7 @@ func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
 				if err := ctx.OperandStack.Push(arrayObject); err != nil {
 					t.Fatal(err)
 				}
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 
 				err = registry.Execute("aload", ctx)
 				if mode == object.ReadOnly {
@@ -19960,7 +19981,7 @@ func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				beforeOperands := append([]object.Object(nil), ctx.OperandStack.values...)
+				beforeOperands := cloneObjectSliceForTest( ctx.OperandStack.values...)
 
 				if err := registry.Execute("astore", ctx); err == nil {
 					t.Fatalf("astore unexpectedly succeeded for access %d", mode)
@@ -20030,7 +20051,7 @@ func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
 					if err := ctx.OperandStack.Push(destination); err != nil {
 						t.Fatal(err)
 					}
-					before := append([]object.Object(nil), ctx.OperandStack.values...)
+					before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 
 					err = registry.Execute("copy", ctx)
 					if mode == object.ReadOnly {
@@ -20092,7 +20113,7 @@ func TestArrayAndStringBulkOperatorsRespectAccessModes(t *testing.T) {
 					if err := ctx.OperandStack.Push(destination); err != nil {
 						t.Fatal(err)
 					}
-					beforeOperands := append([]object.Object(nil), ctx.OperandStack.values...)
+					beforeOperands := cloneObjectSliceForTest( ctx.OperandStack.values...)
 
 					if err := registry.Execute("copy", ctx); err == nil {
 						t.Fatalf("copy unexpectedly wrote %s destination with access %d", kind, mode)
@@ -20211,7 +20232,7 @@ func TestPushProcedureScopeCommitsBodyAndMarkerAtomically(t *testing.T) {
 		if err := stack.Push(existing); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), stack.values...)
+		before := cloneObjectSliceForTest( stack.values...)
 		if err := stack.pushProcedureScope(marker); !errors.Is(err, ErrStackOverflow) {
 			t.Fatalf("pushProcedureScope error = %v, want ErrStackOverflow", err)
 		}
@@ -20245,7 +20266,7 @@ func TestPushProcedureScopeCommitsBodyAndMarkerAtomically(t *testing.T) {
 				if err := stack.Push(sentinel); err != nil {
 					t.Fatal(err)
 				}
-				before := append([]object.Object(nil), stack.values...)
+				before := cloneObjectSliceForTest( stack.values...)
 				if err := stack.pushProcedureScope(tc.marker); err == nil {
 					t.Fatal("pushProcedureScope unexpectedly accepted invalid marker")
 				}
@@ -20530,7 +20551,7 @@ func TestCompositeCopyUsesSnapshotForOverlappingArrayAndStringViews(t *testing.T
 		}
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: destination})
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		err = registry.Execute("copy", ctx)
 		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") {
 			t.Fatalf("copy error = %v; want destination write-access error before source read", err)
@@ -20620,7 +20641,7 @@ func TestCompositeCopyOverlappingViewsRespectDestinationAccess(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		stack := append([]object.Object(nil), ctx.OperandStack.values...)
+		stack := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		err = registry.Execute("copy", ctx)
 		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") {
 			t.Fatalf("copy error = %v; want destination write-access error", err)
@@ -20667,7 +20688,7 @@ func TestCompositeCopyOverlappingViewsRespectDestinationAccess(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		stack := append([]object.Object(nil), ctx.OperandStack.values...)
+		stack := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		err = registry.Execute("copy", ctx)
 		if err == nil || !strings.Contains(err.Error(), "destination string is not writable") {
 			t.Fatalf("copy error = %v; want destination write-access error", err)
@@ -20831,7 +20852,7 @@ func TestDictionaryCopyAliasAndExactCapacityMergeBoundaries(t *testing.T) {
 		if err := ctx.OperandStack.Push(destinationOperand); err != nil {
 			t.Fatal(err)
 		}
-		beforeOperands := append([]object.Object(nil), ctx.OperandStack.values...)
+		beforeOperands := cloneObjectSliceForTest( ctx.OperandStack.values...)
 
 		if err := registry.Execute("copy", ctx); err == nil {
 			t.Fatal("copy unexpectedly succeeded with a new key beyond capacity")
@@ -21008,7 +21029,7 @@ func TestDictionaryNestedCompositeValuesPreserveSharedAliases(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+	beforeStack := cloneObjectSliceForTest( ctx.OperandStack.values...)
 	if err := registry.Execute("put", ctx); err == nil {
 		t.Fatal("put unexpectedly modified readonly nested array")
 	}
@@ -21029,7 +21050,7 @@ func TestDictionaryNestedCompositeValuesPreserveSharedAliases(t *testing.T) {
 	if err := ctx.OperandStack.Push(integer(0)); err != nil {
 		t.Fatal(err)
 	}
-	beforeGet := append([]object.Object(nil), ctx.OperandStack.values...)
+	beforeGet := cloneObjectSliceForTest( ctx.OperandStack.values...)
 	if err := registry.Execute("get", ctx); err == nil {
 		t.Fatal("get unexpectedly read a NoAccess nested array")
 	}
@@ -21047,7 +21068,7 @@ func TestDictionaryNestedCompositeValuesPreserveSharedAliases(t *testing.T) {
 	if err := ctx.OperandStack.Push(key("string")); err != nil {
 		t.Fatal(err)
 	}
-	beforeUndef := append([]object.Object(nil), ctx.OperandStack.values...)
+	beforeUndef := cloneObjectSliceForTest( ctx.OperandStack.values...)
 	if err := registry.Execute("undef", ctx); err == nil {
 		t.Fatal("undef unexpectedly modified a ReadOnly owner dictionary")
 	}
@@ -21193,7 +21214,7 @@ func TestNestedCompositeAccessIsIndependentFromOwnerAccess(t *testing.T) {
 	if err := ctx.OperandStack.Push(key("array")); err != nil {
 		t.Fatal(err)
 	}
-	beforeGet := append([]object.Object(nil), ctx.OperandStack.values...)
+	beforeGet := cloneObjectSliceForTest( ctx.OperandStack.values...)
 	if err := registry.Execute("get", ctx); err == nil {
 		t.Fatal("get unexpectedly read NoAccess owner")
 	}
@@ -21223,7 +21244,7 @@ func TestNestedCompositeAccessIsIndependentFromOwnerAccess(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+	beforeStack := cloneObjectSliceForTest( ctx.OperandStack.values...)
 	if err := registry.Execute("put", ctx); err == nil {
 		t.Fatal("put through second alias unexpectedly modified ReadOnly nested array")
 	}
@@ -21251,7 +21272,7 @@ func TestNestedCompositeAccessIsIndependentFromOwnerAccess(t *testing.T) {
 	if err := ctx.OperandStack.Push(integer(100)); err != nil {
 		t.Fatal(err)
 	}
-	beforeChildPut := append([]object.Object(nil), ctx.OperandStack.values...)
+	beforeChildPut := cloneObjectSliceForTest( ctx.OperandStack.values...)
 	if err := registry.Execute("put", ctx); err == nil {
 		t.Fatal("put through second child alias unexpectedly succeeded")
 	}
@@ -21277,7 +21298,7 @@ func TestNestedCompositeAccessIsIndependentFromOwnerAccess(t *testing.T) {
 	if err := ctx.OperandStack.Push(integer(int64('Q'))); err != nil {
 		t.Fatal(err)
 	}
-	beforeStringPut := append([]object.Object(nil), ctx.OperandStack.values...)
+	beforeStringPut := cloneObjectSliceForTest( ctx.OperandStack.values...)
 	if err := registry.Execute("put", ctx); err == nil {
 		t.Fatal("put through second string alias unexpectedly succeeded")
 	}
@@ -21492,7 +21513,7 @@ func TestDictionaryAccessMetadataAndLiveDictionaryStackRestrictions(t *testing.T
 	if err := context.OperandStack.Push(key); err != nil {
 		t.Fatal(err)
 	}
-	beforeLoad := append([]object.Object(nil), context.OperandStack.values...)
+	beforeLoad := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := registry.Execute("load", context); err == nil {
 		t.Fatal("load unexpectedly read ExecuteOnly dictionary already on dictionary stack")
 	}
@@ -21519,7 +21540,7 @@ func TestDictionaryAccessMetadataAndLiveDictionaryStackRestrictions(t *testing.T
 		if err := context.OperandStack.Push(key); err != nil {
 			t.Fatal(err)
 		}
-		beforeKnown := append([]object.Object(nil), context.OperandStack.values...)
+		beforeKnown := cloneObjectSliceForTest( context.OperandStack.values...)
 		if err := registry.Execute("known", context); err == nil {
 			t.Fatalf("known unexpectedly inspected dictionary with access %d", access)
 		}
@@ -21535,7 +21556,7 @@ func TestDictionaryAccessMetadataAndLiveDictionaryStackRestrictions(t *testing.T
 	if err := context.OperandStack.Push(key); err != nil {
 		t.Fatal(err)
 	}
-	beforeNoAccessLoad := append([]object.Object(nil), context.OperandStack.values...)
+	beforeNoAccessLoad := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := registry.Execute("load", context); err == nil {
 		t.Fatal("load unexpectedly read NoAccess dictionary already on dictionary stack")
 	}
@@ -21644,7 +21665,7 @@ func TestDictionaryStackLookupBarriersAreConsistentAcrossLoadWhereAndStore(t *te
 					if operator == "store" {
 						_ = context.OperandStack.Push(replacement)
 					}
-					before := append([]object.Object(nil), context.OperandStack.values...)
+					before := cloneObjectSliceForTest( context.OperandStack.values...)
 					if err := registry.Execute(operator, context); err == nil {
 						t.Fatalf("%s bypassed upper dictionary access %d", operator, access)
 					}
@@ -21724,7 +21745,7 @@ func TestDictionaryPutCapacityReplacementAndFailureAreAtomic(t *testing.T) {
 	}
 
 	pushPut(newKey, newValue)
-	beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
+	beforeOperands := cloneObjectSliceForTest( context.OperandStack.values...)
 	beforeFailedPut := dictionary.Entries()
 	if err := registry.Execute("put", context); err == nil {
 		t.Fatal("put inserted a new key into a full dictionary")
@@ -26389,8 +26410,8 @@ func TestControlScopeSchedulingOverflowPreservesPendingExecutionWork(t *testing.
 					t.Fatal(err)
 				}
 			}
-			beforeOperands := append([]object.Object(nil), context.OperandStack.values...)
-			beforeExecution := append([]object.Object(nil), execution.values...)
+			beforeOperands := cloneObjectSliceForTest( context.OperandStack.values...)
+			beforeExecution := cloneObjectSliceForTest( execution.values...)
 			beforeBacking := execution.values[:cap(execution.values)]
 
 			err = NewStandardOperatorRegistry().Execute(tt.operator, context)
@@ -28495,7 +28516,7 @@ func TestIndexOperatorBoundariesAndFailureAtomicity(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			err = registry.Execute("index", context)
 			if test.wantErr {
 				if err == nil {
@@ -28585,7 +28606,7 @@ func TestRollOperatorRotationBoundariesAndFailureAtomicity(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := registry.Execute("roll", context); err == nil {
 				t.Fatal("invalid roll unexpectedly succeeded")
 			}
@@ -28689,7 +28710,7 @@ func TestArrayCopyViewAccessAndCompositeBoundaries(t *testing.T) {
 				}
 				_ = ctx.OperandStack.Push(tc.source)
 				_ = ctx.OperandStack.Push(tc.destination)
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				var destinationBefore []object.Object
 				if a, ok := tc.destination.Value.(*object.Array); ok && a.Access() != object.NoAccess && a.Access() != object.ExecuteOnly {
 					destinationBefore, _ = a.Values()
@@ -28933,7 +28954,7 @@ func TestAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 				if err := ctx.OperandStack.Push(arrayObject); err != nil {
 					t.Fatal(err)
 				}
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				err = registry.Execute("aload", ctx)
 				if tc.wantError {
 					if err == nil {
@@ -28977,7 +28998,7 @@ func TestAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 				}
 				_ = ctx.OperandStack.Push(value)
 				_ = ctx.OperandStack.Push(arrayObject)
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				if err := registry.Execute("astore", ctx); err == nil {
 					t.Fatal("astore unexpectedly accepted restricted destination")
 				}
@@ -29002,7 +29023,7 @@ func TestAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 			t.Fatal(err)
 		}
 		_ = ctx.OperandStack.Push(arrayObject)
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("aload", ctx); !errors.Is(err, ErrStackOverflow) {
 			t.Fatalf("aload error=%v; want %v", err, ErrStackOverflow)
 		}
@@ -29115,7 +29136,7 @@ func TestStringIntervalPutIntervalAliasingAndEmptyRanges(t *testing.T) {
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: destination})
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(destination.Len() + 1)})
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source})
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("putinterval", ctx); err == nil {
 			t.Fatal("out-of-range empty putinterval unexpectedly succeeded")
 		}
@@ -29155,7 +29176,7 @@ func TestStringAccessPermissionsPropagateAcrossIntervalAndSearchAliases(t *testi
 		_ = ctx.OperandStack.Push(viewValue)
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.StringFromText("Z")})
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("putinterval", ctx); err == nil {
 			t.Fatal("putinterval accepted ReadOnly destination view")
 		}
@@ -29213,7 +29234,7 @@ func TestStringAccessPermissionsPropagateAcrossIntervalAndSearchAliases(t *testi
 			_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: str})
 			_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
 			_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("getinterval", ctx); err == nil {
 				t.Fatal("getinterval accepted unreadable string")
 			}
@@ -29229,7 +29250,7 @@ func TestStringAccessPermissionsPropagateAcrossIntervalAndSearchAliases(t *testi
 			ctx, _ := NewExecutionContext(8, 2, 30)
 			_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source})
 			_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.StringFromText("pha")})
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("search", ctx); err == nil {
 				t.Fatal("search accepted unreadable source string")
 			}
@@ -29328,7 +29349,7 @@ func TestSearchResultStackOverflowIsAtomic(t *testing.T) {
 			seek := object.StringFromText("alp")
 			_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: source})
 			_ = ctx.OperandStack.Push(object.Object{Kind: object.StringKind, Value: seek})
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute(operator, ctx); !errors.Is(err, ErrStackOverflow) {
 				t.Fatalf("%s error=%v, want ErrStackOverflow", operator, err)
 			}
@@ -29354,7 +29375,7 @@ func TestIntervalOperatorsRejectCrossTypeOperandsAtomically(t *testing.T) {
 		_ = ctx.OperandStack.Push(container)
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("getinterval", ctx); err == nil {
 			t.Fatal("getinterval accepted an integer container")
 		}
@@ -29392,7 +29413,7 @@ func TestIntervalOperatorsRejectCrossTypeOperandsAtomically(t *testing.T) {
 			_ = ctx.OperandStack.Push(tc.destination)
 			_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
 			_ = ctx.OperandStack.Push(tc.source)
-			beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+			beforeStack := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			var beforeArray []object.Object
 			var beforeString string
 			if tc.destination.Kind == object.ArrayKind {
@@ -29640,7 +29661,7 @@ func TestDictionaryCopyMalformedAndEmptyBoundaryCases(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := newContext(tc.source, tc.destination)
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("copy", ctx); err == nil {
 				t.Fatal("copy unexpectedly accepted malformed dictionary operands")
 			}
@@ -31441,7 +31462,7 @@ func TestCloseFileOperatorPropagatesCloseErrorAtomically(t *testing.T) {
 	if err := context.OperandStack.Push(value); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
 	if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
 		t.Fatalf("closefile error = %v; want %v", err, closeErr)
@@ -31499,7 +31520,7 @@ func TestCloseFileOperatorPreservesFlushAndCloseErrors(t *testing.T) {
 	if err := context.OperandStack.Push(value); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
 	gotErr := interpreter.Execute(program)
 	if !errors.Is(gotErr, flushErr) || !errors.Is(gotErr, closeErr) {
@@ -31734,7 +31755,7 @@ func TestWriteOperatorShortWritePreservesOperands(t *testing.T) {
 	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	err = interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "write", Executable: true}}})
 	if !errors.Is(err, io.ErrShortWrite) {
 		t.Fatalf("write short-write error = %v; want io.ErrShortWrite", err)
@@ -31781,7 +31802,7 @@ func TestFileOperatorsRejectInvalidOperandsAtomically(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 			if err := interpreter.Execute(program); err == nil {
 				t.Fatal("expected file operator error")
@@ -31826,7 +31847,7 @@ func TestFileOperatorsRejectInvalidOperandsAtomically(t *testing.T) {
 				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 					t.Fatal(err)
 				}
-				before := append([]object.Object(nil), context.OperandStack.values...)
+				before := cloneObjectSliceForTest( context.OperandStack.values...)
 				err = interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "write", Executable: true}}})
 				if mode == object.FileReadOnly {
 					if err == nil || !strings.Contains(err.Error(), "not writable") {
@@ -32143,7 +32164,7 @@ func TestReadHexStringOperatorBoundaries(t *testing.T) {
 		context.OperandStack.values = nil
 		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
 		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target})
-		before := append([]object.Object(nil), context.OperandStack.values...)
+		before := cloneObjectSliceForTest( context.OperandStack.values...)
 		if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readhexstring", Executable: true}}}); err == nil {
 			t.Fatal("read-only target accepted")
 		}
@@ -32632,7 +32653,7 @@ func TestReadLineOperatorTerminatorsAndBoundaries(t *testing.T) {
 				if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
 					t.Fatal(err)
 				}
-				beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+				beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 				beforeBytes, err := observer.Bytes()
 				if err != nil {
 					t.Fatal(err)
@@ -32702,7 +32723,7 @@ func TestReadLinePreservesByteAfterBareCRAndRejectsFullBuffer(t *testing.T) {
 		target := object.NewString(make([]byte, capacity))
 		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
 		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target})
-		before := append([]object.Object(nil), context.OperandStack.values...)
+		before := cloneObjectSliceForTest( context.OperandStack.values...)
 		err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}})
 		if err != nil {
 			if !reflect.DeepEqual(context.OperandStack.values, before) {
@@ -32947,7 +32968,7 @@ func TestReadLineErrorThenReadOperatorsRecoverStream(t *testing.T) {
 			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 8))}); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := interpreter.Execute(readLineProgram); !errors.Is(err, readErr) {
 				t.Fatalf("readline first attempt = %v; want %v", err, readErr)
 			}
@@ -33034,7 +33055,7 @@ func TestReadLineErrorThenTokenRecoversStream(t *testing.T) {
 	if err := context.OperandStack.Push(targetObject); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := interpreter.Execute(readLineProgram); !errors.Is(err, readErr) {
 		t.Fatalf("readline first attempt = %v; want %v", err, readErr)
 	}
@@ -33097,7 +33118,7 @@ func TestReadLineRecoversAfterDeferredCRError(t *testing.T) {
 	if err := context.OperandStack.Push(targetObject); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := interpreter.Execute(program); !errors.Is(err, readerErr) {
 		t.Fatalf("first readline error = %v; want %v", err, readerErr)
 	}
@@ -33148,7 +33169,7 @@ func TestReadLineCapacityAndCRErrorBoundaries(t *testing.T) {
 		if err := context.OperandStack.Push(targetObject); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), context.OperandStack.values...)
+		before := cloneObjectSliceForTest( context.OperandStack.values...)
 		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
 		if err := interpreter.Execute(program); err == nil || !strings.Contains(err.Error(), "rangecheck") {
 			t.Fatalf("readline with full string before LF = %v; want rangecheck", err)
@@ -33189,7 +33210,7 @@ func TestReadLineCapacityAndCRErrorBoundaries(t *testing.T) {
 		if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), context.OperandStack.values...)
+		before := cloneObjectSliceForTest( context.OperandStack.values...)
 		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
 		if err := interpreter.Execute(program); !errors.Is(err, readerErr) {
 			t.Fatalf("readline CR lookahead error = %v; want %v", err, readerErr)
@@ -33262,7 +33283,7 @@ func TestReadLineThenTokenAtUnterminatedEOF(t *testing.T) {
 	if err := context.OperandStack.Push(fileObject); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := interpreter.Execute(tokenProgram); err == nil {
 		t.Fatal("token on file closed by readline EOF succeeded")
 	}
@@ -33375,7 +33396,7 @@ func TestReadLineHandlesDeferredEOFAfterLineTerminators(t *testing.T) {
 			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: retryTarget}); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := interpreter.Execute(program); err == nil {
 				t.Fatal("readline retry after EOF succeeded")
 			}
@@ -33411,7 +33432,7 @@ func TestReadOperatorRejectsWriteOnlyFileAtomically(t *testing.T) {
 	if err := context.OperandStack.Push(fileValue); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
 	if err := interpreter.Execute(program); err == nil || !strings.Contains(err.Error(), "not readable") {
 		t.Fatalf("read on write-only file error = %v; want not-readable error", err)
@@ -33564,7 +33585,7 @@ func TestReadOperatorDefersAndPropagatesReaderErrors(t *testing.T) {
 	if err := context.OperandStack.Push(fileValue); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := interpreter.Execute(program); !errors.Is(err, readErr) {
 		t.Fatalf("read deferred error = %v; want %v", err, readErr)
 	}
@@ -33601,7 +33622,7 @@ func TestReadOperatorStackOverflowRestoresByteAndAllowsEOFResult(t *testing.T) {
 	if err := context.OperandStack.Push(fileObject); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
 	if err := interpreter.Execute(program); err == nil {
 		t.Fatal("read with full result stack succeeded")
@@ -33782,7 +33803,7 @@ func TestReadStringOperatorFullPartialAndValidation(t *testing.T) {
 		context.OperandStack.values = nil
 		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
 		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target})
-		before := append([]object.Object(nil), context.OperandStack.values...)
+		before := cloneObjectSliceForTest( context.OperandStack.values...)
 		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readstring", Executable: true}}}
 		if err := interpreter.Execute(program); err == nil {
 			t.Fatal("readstring accepted a read-only target")
@@ -33824,7 +33845,7 @@ func TestReadStringOperatorFullPartialAndValidation(t *testing.T) {
 					if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
 						t.Fatal(err)
 					}
-					beforeStack := append([]object.Object(nil), context.OperandStack.values...)
+					beforeStack := cloneObjectSliceForTest( context.OperandStack.values...)
 					beforeBytes, err := observer.Bytes()
 					if err != nil {
 						t.Fatal(err)
@@ -34064,7 +34085,7 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 		context.OperandStack.values = nil
 		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
 		_ = context.OperandStack.Push(value)
-		before := append([]object.Object(nil), context.OperandStack.values...)
+		before := cloneObjectSliceForTest( context.OperandStack.values...)
 		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "writestring", Executable: true}}}
 		if err := interpreter.Execute(program); err == nil {
 			t.Fatal("writestring accepted a read-only file")
@@ -34087,7 +34108,7 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 		if err := context.OperandStack.Push(value); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), context.OperandStack.values...)
+		before := cloneObjectSliceForTest( context.OperandStack.values...)
 		err = execute("writestring", file, value)
 		if !errors.Is(err, io.ErrShortWrite) {
 			t.Fatalf("writestring short write error = %v; want io.ErrShortWrite", err)
@@ -34113,7 +34134,7 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 		if err := context.OperandStack.Push(value); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), context.OperandStack.values...)
+		before := cloneObjectSliceForTest( context.OperandStack.values...)
 		err = execute("writehexstring", file, value)
 		if !errors.Is(err, io.ErrShortWrite) {
 			t.Fatalf("writehexstring short write error = %v; want io.ErrShortWrite", err)
@@ -34150,7 +34171,7 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 					if err := context.OperandStack.Push(value); err != nil {
 						t.Fatal(err)
 					}
-					before := append([]object.Object(nil), context.OperandStack.values...)
+					before := cloneObjectSliceForTest( context.OperandStack.values...)
 					beforeBytes, err := observer.Bytes()
 					if err != nil {
 						t.Fatal(err)
@@ -34233,7 +34254,7 @@ func TestWriteStringOperatorsPreserveOperandsWhenWriterReturnsPartialDataAndErro
 			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(tc.input)}); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 			if err := interpreter.Execute(program); !errors.Is(err, writeErr) {
 				t.Fatalf("%s error = %v; want wrapped writer error %v", tc.operator, err, writeErr)
@@ -34341,7 +34362,7 @@ func TestWriteStringOperatorsPreserveOperandsWhenWriterReturnsDataAndError(t *te
 			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(tc.input)}); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 			if err := interpreter.Execute(program); !errors.Is(err, writeErr) {
 				t.Fatalf("%s error = %v; want wrapped writer error %v", tc.operator, err, writeErr)
@@ -34394,7 +34415,7 @@ func TestWriteOperatorsRecoverAfterZeroByteWriteError(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 			if err := interpreter.Execute(program); !errors.Is(err, writeErr) {
 				t.Fatalf("first %s attempt error = %v; want %v", tc.operator, err, writeErr)
@@ -34442,7 +34463,7 @@ func TestWriteOperatorPreservesOperandsWhenWriterReturnsDataAndError(t *testing.
 	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "write", Executable: true}}}
 	if err := interpreter.Execute(program); !errors.Is(err, writeErr) {
 		t.Fatalf("write error = %v; want wrapped writer error %v", err, writeErr)
@@ -34543,7 +34564,7 @@ func TestTokenFileOperatorPropagatesDeferredReaderErrorAtomically(t *testing.T) 
 			if err := context.OperandStack.Push(fileValue); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
 			if err := interpreter.Execute(program); !errors.Is(err, readErr) {
 				t.Fatalf("file token error = %v; want %v", err, readErr)
@@ -34605,7 +34626,7 @@ func TestTokenThenReadPropagatesDeferredReaderErrorAtomically(t *testing.T) {
 	if err := context.OperandStack.Push(fileObject); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := interpreter.Execute(readProgram); !errors.Is(err, readErr) {
 		t.Fatalf("read deferred error after token: %v; want %v", err, readErr)
 	}
@@ -34817,7 +34838,7 @@ func TestBytesAvailableOperatorRejectsInvalidFilesAtomically(t *testing.T) {
 			if err := context.OperandStack.Push(tc.value); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "bytesavailable", Executable: true}}}
 			if err := interpreter.Execute(program); err == nil {
 				t.Fatal("bytesavailable accepted invalid file operand")
@@ -35540,7 +35561,7 @@ func TestFileStringReadAccessErrorsPreserveStreamForRead(t *testing.T) {
 			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			failedProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
 			if err := interpreter.Execute(failedProgram); err == nil || !strings.Contains(err.Error(), "invalidaccess") {
 				t.Fatalf("%s with read-only target error = %v; want invalidaccess", operator, err)
@@ -35618,7 +35639,7 @@ func TestFileStringReadersPropagateDeferredReaderErrorsAtomically(t *testing.T) 
 			if err := context.OperandStack.Push(stringValue); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 			if err := interpreter.Execute(program); !errors.Is(err, readErr) {
 				t.Fatalf("%s error = %v, want deferred reader error", tc.operator, err)
@@ -35904,7 +35925,7 @@ func TestFileStringReadersPropagateCloseErrorsAfterPartialEOF(t *testing.T) {
 			if err := context.OperandStack.Push(stringValue); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 			if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
 				t.Fatalf("%s after partial input EOF error = %v; want close error", tc.operator, err)
@@ -35978,7 +35999,7 @@ func TestFileReadOperatorsPropagateEOFCloseErrorsAtomically(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 			if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
 				t.Fatalf("%s at EOF error = %v, want underlying close error", tc.operator, err)
@@ -37452,7 +37473,7 @@ func TestTokenFileOperatorDeferredErrorAfterCompleteBOSIsAtomic(t *testing.T) {
 		if err := context.OperandStack.Push(fileValue); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), context.OperandStack.values...)
+		before := cloneObjectSliceForTest( context.OperandStack.values...)
 		if err := interpreter.Execute(program); !errors.Is(err, readErr) {
 			t.Fatalf("token attempt %d error = %v; want deferred reader error %v", attempt, err, readErr)
 		}
@@ -38048,7 +38069,7 @@ func TestTokenFileOperatorBOSFollowedByEmptyCompositesAndEOF(t *testing.T) {
 				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 					t.Fatal(err)
 				}
-				beforeClosedRead := append([]object.Object(nil), context.OperandStack.values...)
+				beforeClosedRead := cloneObjectSliceForTest( context.OperandStack.values...)
 				if err := interpreter.Execute(program); err == nil || !strings.Contains(err.Error(), "file is closed") {
 					t.Fatalf("token on closed file error = %v; want file-closed error", err)
 				}
@@ -38407,7 +38428,7 @@ func TestTokenThenReadLineAcrossChunkedCRLF(t *testing.T) {
 		if context.OperandStack.Len() != 2 {
 			t.Fatalf("%s stack = %#v; want result and boolean", operator, context.OperandStack.values)
 		}
-		return append([]object.Object(nil), context.OperandStack.values...)
+		return cloneObjectSliceForTest( context.OperandStack.values...)
 	}
 	token := execute("token")
 	if token[0].Kind != object.LiteralNameKind || token[0].Value != "x" ||
@@ -38637,7 +38658,7 @@ func TestTokenFileOperatorPropagatesEOFCloseErrorAtomically(t *testing.T) {
 	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
 
 	if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
@@ -38712,7 +38733,7 @@ func TestTokenThenReadLinePropagatesDeferredEOFCloseErrorAtomically(t *testing.T
 	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := interpreter.Execute(readLineProgram); !errors.Is(err, closeErr) {
 		t.Fatalf("readline after token deferred EOF = %v; want close error", err)
 	}
@@ -38787,7 +38808,7 @@ func TestTokenThenStringReadersPropagateDeferredEOFCloseErrorAtomically(t *testi
 			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := interpreter.Execute(readProgram); !errors.Is(err, closeErr) {
 				t.Fatalf("%s after token deferred EOF = %v; want close error", operator, err)
 			}
@@ -38857,7 +38878,7 @@ func TestTokenThenReadPropagatesDeferredEOFCloseErrorAtomically(t *testing.T) {
 	if err := context.OperandStack.Push(fileObject); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := interpreter.Execute(readProgram); !errors.Is(err, closeErr) {
 		t.Fatalf("read after token deferred EOF = %v; want close error", err)
 	}
@@ -38938,7 +38959,7 @@ func TestTokenThenBytesAvailablePreservesDeferredEOFForRead(t *testing.T) {
 	if err := context.OperandStack.Push(fileObject); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := interpreter.Execute(readProgram); !errors.Is(err, closeErr) {
 		t.Fatalf("read after bytesavailable deferred EOF = %v; want close error", err)
 	}
@@ -39785,7 +39806,7 @@ func TestFileStringReadersRecoverAfterDeferredReaderError(t *testing.T) {
 			if err := context.OperandStack.Push(stringValue); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 			if err := interpreter.Execute(program); !errors.Is(err, readErr) {
 				t.Fatalf("first %s error = %v; want %v", tc.operator, err, readErr)
@@ -39866,7 +39887,7 @@ func TestReadStringRecoversAfterConsecutiveReaderErrors(t *testing.T) {
 		t.Fatal(err)
 	}
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readstring", Executable: true}}}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	for attempt, wantErr := range []error{firstErr, secondErr} {
 		if err := interpreter.Execute(program); !errors.Is(err, wantErr) {
 			t.Fatalf("readstring attempt %d error = %v; want %v", attempt+1, err, wantErr)
@@ -39939,7 +39960,7 @@ func TestReadHexStringRecoversAfterConsecutiveErrorsAndOddEOF(t *testing.T) {
 		if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), context.OperandStack.values...)
+		before := cloneObjectSliceForTest( context.OperandStack.values...)
 		program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readhexstring", Executable: true}}}
 		if err := interpreter.Execute(program); !errors.Is(err, readErr) {
 			t.Fatalf("first readhexstring error = %v; want %v", err, readErr)
@@ -40059,7 +40080,7 @@ func TestCloseFileOperatorDiscardsDeferredReadError(t *testing.T) {
 	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
 	if err := interpreter.Execute(program); err != nil {
 		t.Fatalf("closefile with deferred read error: %v; deferred error %v must not prevent close", err, readErr)
@@ -40184,7 +40205,7 @@ func TestFileStringReadersRecoverAfterEOFCloseError(t *testing.T) {
 			if err := context.OperandStack.Push(stringValue); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 			if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
 				t.Fatalf("first %s error = %v; want host close error %v", tc.operator, err, closeErr)
@@ -40268,7 +40289,7 @@ func TestReadOperatorRecoversAfterEOFCloseError(t *testing.T) {
 	if err := context.OperandStack.Push(fileValue); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
 		t.Fatalf("EOF read error = %v; want host close error %v", err, closeErr)
 	}
@@ -40325,7 +40346,7 @@ func TestReadLineOperatorRecoversAfterEOFCloseError(t *testing.T) {
 	if err := context.OperandStack.Push(stringValue); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
 		t.Fatalf("first readline error = %v; want host close error %v", err, closeErr)
 	}
@@ -40396,7 +40417,7 @@ func TestReaderLookaheadRecoversAfterEOFCloseError(t *testing.T) {
 			if err := context.OperandStack.Push(stringValue); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
 				t.Fatalf("first %s error = %v; want host close error %v", tc.operator, err, closeErr)
 			}
@@ -40493,7 +40514,7 @@ func TestFullBufferStringReadersDeferEOFClose(t *testing.T) {
 			if err := context.OperandStack.Push(fileValue); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := interpreter.Execute(readProgram); !errors.Is(err, closeErr) {
 				t.Fatalf("read after exact-fit %s error = %v; want host close error %v", tc.operator, err, closeErr)
 			}
@@ -40554,7 +40575,7 @@ func TestStringReadersRecoverAfterDataAndErrorFromSameRead(t *testing.T) {
 			if err := context.OperandStack.Push(stringValue); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
 			if err := interpreter.Execute(program); !errors.Is(err, readErr) {
 				t.Fatalf("first %s error = %v; want %v", tc.operator, err, readErr)
@@ -43350,7 +43371,7 @@ func TestGetPutArrayStringMalformedPayloadsAndStringByteBoundaries(t *testing.T)
 			for _, operand := range tc.operands {
 				if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 			}
-			beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+			beforeStack := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			var beforeString string
 			if tc.operands[0].Kind == object.StringKind {
 				if str, ok := tc.operands[0].Value.(*object.String); ok && str != nil {
@@ -44058,7 +44079,7 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		destination := object.Object{Kind: object.ArrayKind, Value: destinationArray}
 		_ = context.OperandStack.Push(source)
 		_ = context.OperandStack.Push(destination)
-		before := append([]object.Object(nil), context.OperandStack.values...)
+		before := cloneObjectSliceForTest( context.OperandStack.values...)
 		if err := registry.Execute("copy", context); err == nil || !strings.Contains(err.Error(), "not writable") {
 			t.Fatalf("copy execute-only array destination = %v; want write-access error", err)
 		}
@@ -44134,7 +44155,7 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: destination})
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("copy", ctx); err == nil || !strings.Contains(err.Error(), "not readable") {
 			t.Fatalf("copy execute-only source = %v; want read-access error", err)
 		}
@@ -44156,7 +44177,7 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: destination})
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
 		_ = ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: source})
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("putinterval", ctx); err == nil || !strings.Contains(err.Error(), "not readable") {
 			t.Fatalf("putinterval execute-only source = %v; want read-access error", err)
 		}
@@ -44551,7 +44572,7 @@ func TestProcedureIntervalViewRestrictionsPropagateToParent(t *testing.T) {
 				if err := ctx.OperandStack.Push(procedure); err != nil { t.Fatal(err) }
 				if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil { t.Fatal(err) }
 				if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)}); err != nil { t.Fatal(err) }
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				if err := registry.Execute("put", ctx); err == nil || !strings.Contains(err.Error(), "not writable") { t.Fatalf("parent put = %v; want not-writable error", err) }
 				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed parent put changed operand stack") }
 				if procedure.Children[0].Value != int64(1) { t.Fatalf("failed parent put mutated children: %#v", procedure.Children) }
@@ -44627,7 +44648,7 @@ func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
 		view := newView(t, ctx, procedure, 0, 2)
 		if err := view.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 		push(t, ctx, view, integer(1), integer(77))
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		err = registry.Execute("put", ctx)
 		if err == nil || !strings.Contains(err.Error(), "not writable") { t.Fatalf("put readonly view = %v, want not-writable error", err) }
 		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed put changed operand stack") }
@@ -44645,7 +44666,7 @@ func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
 		source := newProcedure()
 		if err := source.Identity.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
 		push(t, ctx, view, integer(0), source)
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		err = registry.Execute("putinterval", ctx)
 		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") { t.Fatalf("putinterval = %v, want destination access error", err) }
 		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed putinterval changed operand stack") }
@@ -44672,7 +44693,7 @@ func TestProcedureViewPutAndPutIntervalPermissionsAndAtomicity(t *testing.T) {
 		view2 := newView(t, ctx2, procedure2, 0, 2)
 		if err := view2.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
 		push(t, ctx2, view2, integer(2), newArray(t, integer(88)))
-		before := append([]object.Object(nil), ctx2.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx2.OperandStack.values...)
 		err = registry.Execute("putinterval", ctx2)
 		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") { t.Fatalf("restricted out-of-range putinterval = %v, want access error first", err) }
 		if !reflect.DeepEqual(ctx2.OperandStack.values, before) { t.Fatal("failed restricted putinterval changed stack") }
@@ -44722,7 +44743,7 @@ func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
 				view := newView(t, ctx, procedure)
 				if err := view.Value.(*object.Array).SetAccess(tc.access); err != nil { t.Fatal(err) }
 				push(t, ctx, view)
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				err = registry.Execute("aload", ctx)
 				if tc.wantError {
 					if err == nil { t.Fatal("aload unexpectedly accepted unreadable view") }
@@ -44743,7 +44764,7 @@ func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
 		}
 		view := newView(t, ctx, procedure)
 		push(t, ctx, integer(99), view)
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("aload", ctx); !errors.Is(err, ErrStackOverflow) { t.Fatalf("aload overflow = %v, want ErrStackOverflow", err) }
 		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("overflowing aload changed operand stack") }
 		if procedure.Children[0].Value != int64(11) || procedure.Children[1].Value != int64(22) { t.Fatal("overflowing aload changed parent children") }
@@ -44765,7 +44786,7 @@ func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
 				view := newView(t, ctx, procedure)
 				if err := view.Value.(*object.Array).SetAccess(tc.access); err != nil { t.Fatal(err) }
 				push(t, ctx, integer(31), integer(42), view)
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				err = registry.Execute("astore", ctx)
 				if tc.wantError {
 					if err == nil { t.Fatal("astore unexpectedly accepted restricted view") }
@@ -44814,7 +44835,7 @@ func TestProcedureViewCopyAccessOrderingAndResultAlias(t *testing.T) {
 		if err := source.Identity.SetAccess(object.NoAccess); err != nil { t.Fatal(err) }
 		_ = ctx.OperandStack.Push(source)
 		_ = ctx.OperandStack.Push(destinationView)
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		err = registry.Execute("copy", ctx)
 		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") {
 			t.Fatalf("copy error = %v, want destination access error before source read", err)
@@ -44883,7 +44904,7 @@ func TestProcedureIntervalViewNoAccessPropagationAndMonotonicity(t *testing.T) {
 	if err := scheduleObject(stack, alias); err == nil { t.Fatal("execute through Procedure alias unexpectedly succeeded") }
 
 	if err := ctx.OperandStack.Push(existingAliasView); err != nil { t.Fatal(err) }
-	before := append([]object.Object(nil), ctx.OperandStack.values...)
+	before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 	if err := registry.Execute("readonly", ctx); err == nil || !strings.Contains(err.Error(), "cannot be increased") {
 		t.Fatalf("raise noaccess view to readonly = %v; want monotonicity error", err)
 	}
@@ -44921,7 +44942,7 @@ func TestProcedureAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 					t.Fatal(err)
 				}
 				_ = ctx.OperandStack.Push(procedure)
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				err = registry.Execute("aload", ctx)
 				if tc.fail {
 					if err == nil {
@@ -44969,7 +44990,7 @@ func TestProcedureAloadAstoreAccessAndStackAtomicity(t *testing.T) {
 				_ = ctx.OperandStack.Push(first)
 				_ = ctx.OperandStack.Push(second)
 				_ = ctx.OperandStack.Push(procedure)
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				err = registry.Execute("astore", ctx)
 				if tc.fail {
 					if err == nil {
@@ -45023,7 +45044,7 @@ func TestBindRequiresWritableRootAndNestedProcedures(t *testing.T) {
 		if err := ctx.OperandStack.Push(procedure); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("bind", ctx); err == nil || !strings.Contains(err.Error(), "not writable") {
 			t.Fatalf("bind readonly root error = %v, want write-access error", err)
 		}
@@ -45046,7 +45067,7 @@ func TestBindRequiresWritableRootAndNestedProcedures(t *testing.T) {
 		if err := ctx.OperandStack.Push(procedure); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("bind", ctx); err == nil || !strings.Contains(err.Error(), "not writable") {
 			t.Fatalf("bind readonly nested procedure error = %v, want write-access error", err)
 		}
@@ -45072,7 +45093,7 @@ func TestProcedureAccessOperatorsRejectMalformedPayloadAtomically(t *testing.T) 
 			if err := context.OperandStack.Push(procedure); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := NewStandardOperatorRegistry().Execute(operator, context); err == nil {
 				t.Fatalf("%s unexpectedly accepted a procedure with missing contents", operator)
 			}
@@ -45194,14 +45215,14 @@ func TestProcedureGetIntervalEmptyViewPreservesIdentityAndBoundsAtomically(t *te
 	if view.Access() != object.ReadOnly || procedure.Identity.Access() != object.ReadOnly { t.Fatalf("readonly did not propagate through empty view: view=%v parent=%v", view.Access(), procedure.Identity.Access()) }
 	for _, tc := range []struct { name string; start, count int64 }{{name: "empty interval beyond end", start: int64(len(procedure.Children)+1), count: 0}, {name: "nonempty interval at end", start: int64(len(procedure.Children)), count: 1}, {name: "negative start", start: -1, count: 0}} {
 		t.Run(tc.name, func(t *testing.T) {
-			invalid := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: append([]object.Object(nil), procedure.Children...)}
+			invalid := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: cloneObjectSliceForTest( procedure.Children...)}
 			context, err := NewExecutionContext(6, 2, 16)
 			if err != nil {
 			t.Fatal(err)
 		}
 			operands := []object.Object{invalid, {Kind: object.IntegerKind, Value: tc.start}, {Kind: object.IntegerKind, Value: tc.count}}
 			for _, operand := range operands { if err := context.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := registry.Execute("getinterval", context); err == nil { t.Fatal("out-of-range Procedure interval unexpectedly succeeded") }
 			if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatalf("failed getinterval changed operands: got %#v, want %#v", context.OperandStack.values, before) }
 			if invalid.Identity.Access() != object.ReadWrite { t.Fatalf("failed getinterval changed Procedure access to %v", invalid.Identity.Access()) }
@@ -45253,8 +45274,8 @@ func TestProcedurePutIntervalEmptySourceBoundariesAndAtomicity(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
-			childrenBefore := append([]object.Object(nil), destination.Children...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
+			childrenBefore := cloneObjectSliceForTest( destination.Children...)
 			err = registry.Execute("putinterval", ctx)
 			if tc.wantErr {
 				if err == nil {
@@ -45285,7 +45306,7 @@ func TestProcedurePutIntervalEmptySourceBoundariesAndAtomicity(t *testing.T) {
 func TestProcedureCopyEmptySourceAndDestinationAtomicity(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	newProcedure := func(children ...object.Object) object.Object {
-		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: append([]object.Object(nil), children...)}
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: cloneObjectSliceForTest( children...)}
 	}
 	newArray := func(access object.Access) *object.Array {
 		array := object.ArrayFrom(nil)
@@ -45316,8 +45337,8 @@ func TestProcedureCopyEmptySourceAndDestinationAtomicity(t *testing.T) {
 			if err := ctx.OperandStack.Push(tc.destination); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
-			childrenBefore := append([]object.Object(nil), tc.destination.Children...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
+			childrenBefore := cloneObjectSliceForTest( tc.destination.Children...)
 			err = registry.Execute("copy", ctx)
 			if tc.wantErr {
 				if err == nil {
@@ -45443,8 +45464,8 @@ func TestProcedureCopyLengthAndAccessFailureAtomicity(t *testing.T) {
 			if err := ctx.OperandStack.Push(unrelated); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(tc.source); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(tc.destination); err != nil { t.Fatal(err) }
-			stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
-			childrenBefore := append([]object.Object(nil), tc.destination.Children...)
+			stackBefore := cloneObjectSliceForTest( ctx.OperandStack.values...)
+			childrenBefore := cloneObjectSliceForTest( tc.destination.Children...)
 			err = registry.Execute("copy", ctx)
 			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
 				t.Fatalf("copy error = %v, want substring %q", err, tc.wantError)
@@ -45527,7 +45548,7 @@ func TestProcedureBackedArrayViewCopyAccessAfterRestriction(t *testing.T) {
 		destination := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(9)}, {Kind: object.IntegerKind, Value: int64(8)}})
 		destinationObject := object.Object{Kind: object.ArrayKind, Value: destination}
 		ctx := newContext(t, sourceView, destinationObject)
-		stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
+		stackBefore := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		valuesBefore, err := destination.Values()
 		if err != nil {
 			t.Fatal(err)
@@ -45559,8 +45580,8 @@ func TestProcedureBackedArrayViewCopyAccessAfterRestriction(t *testing.T) {
 			{Kind: object.IntegerKind, Value: int64(5)},
 		})}
 		ctx := newContext(t, source, destinationView)
-		stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
-		childrenBefore := append([]object.Object(nil), destinationProcedure.Children...)
+		stackBefore := cloneObjectSliceForTest( ctx.OperandStack.values...)
+		childrenBefore := cloneObjectSliceForTest( destinationProcedure.Children...)
 		err := registry.Execute("copy", ctx)
 		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") {
 			t.Fatalf("copy error = %v, want destination not-writable error", err)
@@ -45585,8 +45606,8 @@ func TestProcedureBackedArrayViewCopyAccessAfterRestriction(t *testing.T) {
 			{Kind: object.IntegerKind, Value: int64(8)},
 		})
 		ctx := newContext(t, sourceView, object.Object{Kind: object.ArrayKind, Value: destination})
-		stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
-		childrenBefore := append([]object.Object(nil), sourceProcedure.Children...)
+		stackBefore := cloneObjectSliceForTest( ctx.OperandStack.values...)
+		childrenBefore := cloneObjectSliceForTest( sourceProcedure.Children...)
 		destinationBefore, err := destination.Values()
 		if err != nil {
 			t.Fatal(err)
@@ -45622,8 +45643,8 @@ func TestProcedureBackedArrayViewCopyAccessAfterRestriction(t *testing.T) {
 				{Kind: object.IntegerKind, Value: int64(5)},
 			})}
 			ctx := newContext(t, source, destinationView)
-			stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
-			childrenBefore := append([]object.Object(nil), destinationProcedure.Children...)
+			stackBefore := cloneObjectSliceForTest( ctx.OperandStack.values...)
+			childrenBefore := cloneObjectSliceForTest( destinationProcedure.Children...)
 			err := registry.Execute("copy", ctx)
 			if err == nil || !strings.Contains(err.Error(), "destination array is not writable") {
 				t.Fatalf("copy error = %v, want destination not-writable error", err)
@@ -45793,7 +45814,7 @@ func TestProcedureArrayViewCopyOffsetsAndCapacity(t *testing.T) {
 			t.Fatal(err)
 		}
 		pushCopy(t, ctx, object.Object{Kind: object.ArrayKind, Value: source}, destination)
-		stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
+		stackBefore := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		valuesBefore, err := backing.Values()
 		if err != nil {
 			t.Fatal(err)
@@ -45941,8 +45962,8 @@ func TestNestedAndEmptyIntervalViewCopy(t *testing.T) {
 		}}
 		outer := interval(t, ctx, destinationProcedure, 0, 2)
 		emptyDestination := interval(t, ctx, outer, 1, 0)
-		stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
-		childrenBefore := append([]object.Object(nil), destinationProcedure.Children...)
+		stackBefore := cloneObjectSliceForTest( ctx.OperandStack.values...)
+		childrenBefore := cloneObjectSliceForTest( destinationProcedure.Children...)
 		err := runCopy(t, ctx, source, emptyDestination)
 		if err == nil || !strings.Contains(err.Error(), "exceeds destination length") {
 			t.Fatalf("copy error = %v, want empty-destination capacity error", err)
@@ -46407,8 +46428,8 @@ func TestProcedureCopyFailureAtomicityAccessMatrix(t *testing.T) {
 			if err := ctx.OperandStack.Push(destinationObject); err != nil {
 				t.Fatal(err)
 			}
-			stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
-			childrenBefore := append([]object.Object(nil), destination.Children...)
+			stackBefore := cloneObjectSliceForTest( ctx.OperandStack.values...)
+			childrenBefore := cloneObjectSliceForTest( destination.Children...)
 			err = registry.Execute("copy", ctx)
 			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
 				t.Fatalf("copy error = %v; want error containing %q", err, tc.wantError)
@@ -46486,10 +46507,10 @@ func TestCrossKindCopyAccessPrecedenceAndFailureAtomicity(t *testing.T) {
 			if err := ctx.OperandStack.Push(value(999)); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(source); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(destination); err != nil { t.Fatal(err) }
-			stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
+			stackBefore := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			var procedureBefore []object.Object
-			if tc.destKind == object.ProcedureKind { procedureBefore = append([]object.Object(nil), destination.Children...) }
-			arrayBefore := append([]object.Object(nil), destinationBacking...)
+			if tc.destKind == object.ProcedureKind { procedureBefore = cloneObjectSliceForTest( destination.Children...) }
+			arrayBefore := cloneObjectSliceForTest( destinationBacking...)
 			err = registry.Execute("copy", ctx)
 			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
 				t.Fatalf("copy error = %v; want error containing %q", err, tc.wantError)
@@ -46535,10 +46556,10 @@ func TestCrossKindCopyMalformedArrayPayloadsAreAtomic(t *testing.T) {
 			if err := ctx.OperandStack.Push(value(999)); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(tc.source); err != nil { t.Fatal(err) }
 			if err := ctx.OperandStack.Push(tc.destination); err != nil { t.Fatal(err) }
-			stackBefore := append([]object.Object(nil), ctx.OperandStack.values...)
+			stackBefore := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			var procedureBefore []object.Object
 			if tc.wantProcedureDestination {
-				procedureBefore = append([]object.Object(nil), tc.destination.Children...)
+				procedureBefore = cloneObjectSliceForTest( tc.destination.Children...)
 			}
 			if err := registry.Execute("copy", ctx); err == nil {
 				t.Fatal("copy unexpectedly accepted malformed Array payload")
@@ -46576,7 +46597,7 @@ func TestCopyIntegerCountExtremeBoundariesAreAtomic(t *testing.T) {
 				if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(314)}); err != nil { t.Fatal(err) }
 			}
 			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: tc.count}); err != nil { t.Fatal(err) }
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			err = registry.Execute("copy", ctx)
 			if err == nil {
 				t.Fatal("copy unexpectedly accepted invalid count boundary")
@@ -46655,7 +46676,7 @@ func TestDictionaryCopyAccessPrecedenceOverSourceAndCapacityErrors(t *testing.T)
 			if err := ctx.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destination}); err != nil {
 				t.Fatal(err)
 			}
-			beforeStack := append([]object.Object(nil), ctx.OperandStack.values...)
+			beforeStack := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			beforeEntries := destination.Entries()
 			err = registry.Execute("copy", ctx)
 			if err == nil || !strings.Contains(err.Error(), tc.wantError) {
@@ -46698,7 +46719,7 @@ func TestCopyCompositeDestinationWithoutSourcePreservesOperands(t *testing.T) {
 			t.Fatal(err)
 		}
 			if err := ctx.OperandStack.Push(tc.destination); err != nil { t.Fatal(err) }
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("copy", ctx); err == nil {
 				t.Fatal("copy unexpectedly accepted a destination without a source")
 			}
@@ -46807,7 +46828,7 @@ func TestIntegerCopyStackCapacityPreflightAndAtomicity(t *testing.T) {
 			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: tc.count}); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			err = registry.Execute("copy", ctx)
 			if tc.wantErr != nil {
 				if err != tc.wantErr {
@@ -46859,7 +46880,7 @@ func TestIntegerCopyZeroCountConsumesOnlyCountOperand(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
 				t.Fatal(err)
 			}
@@ -46895,7 +46916,7 @@ func TestIntegerCopyMalformedCountPayloadsPreserveOperands(t *testing.T) {
 			if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: tc.value}); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			err = registry.Execute("copy", ctx)
 			if err == nil || !strings.Contains(err.Error(), "malformed integer payload") {
 				t.Fatalf("copy error = %v; want malformed integer payload error", err)
@@ -46934,7 +46955,7 @@ func TestIntegerCopyPreservesScalarObjectMetadata(t *testing.T) {
 	if err := registry.Execute("copy", ctx); err != nil {
 		t.Fatalf("copy scalar objects: %v", err)
 	}
-	want := append(append([]object.Object(nil), values...), values...)
+	want := append(cloneObjectSliceForTest( values...), values...)
 	if !reflect.DeepEqual(ctx.OperandStack.values, want) {
 		t.Fatalf("integer copy stack = %#v; want %#v", ctx.OperandStack.values, want)
 	}
@@ -46968,7 +46989,7 @@ func TestArrayAndStringConstructorsRejectMalformedIntegerPayloadsAtomically(t *t
 			if err := ctx.OperandStack.Push(tc.value); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute(tc.op, ctx); err == nil {
 				t.Fatalf("%s unexpectedly accepted malformed constructor length", tc.op)
 			}
@@ -47035,7 +47056,7 @@ func TestIndexAndRollRejectMalformedIntegerPayloadsAtomically(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute(tc.operator, ctx); err == nil {
 				t.Fatalf("%s unexpectedly accepted malformed integer operand", tc.operator)
 			}
@@ -47109,7 +47130,7 @@ func TestIndexAndRollUnderflowPreserveOperandsAtomically(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute(tc.operator, ctx); err == nil {
 				t.Fatalf("%s unexpectedly succeeded with insufficient operands", tc.operator)
 			}
@@ -47238,7 +47259,7 @@ func TestIndexAndRollErrorClassificationAndAtomicity(t *testing.T) {
 			t.Fatal(err)
 		}
 			for _, value := range tc.values { if err := ctx.OperandStack.Push(value); err != nil { t.Fatal(err) } }
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			err = registry.Execute(tc.op, ctx)
 			if err == nil { t.Fatal("expected operator error") }
 			if tc.wantErr != nil && !errors.Is(err, tc.wantErr) { t.Fatalf("error=%v; want errors.Is(_, %v)", err, tc.wantErr) }
@@ -47261,7 +47282,7 @@ func TestCopyRangeFailuresUseRangecheckAndPreserveState(t *testing.T) {
 		count := object.Object{Kind: object.IntegerKind, Value: int64(-1)}
 		_ = ctx.OperandStack.Push(value)
 		_ = ctx.OperandStack.Push(count)
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		err = registry.Execute("copy", ctx)
 		if err == nil || !strings.Contains(err.Error(), "rangecheck") {
 			t.Fatalf("error=%v; want rangecheck", err)
@@ -47280,7 +47301,7 @@ func TestCopyRangeFailuresUseRangecheckAndPreserveState(t *testing.T) {
 		count := object.Object{Kind: object.IntegerKind, Value: int64(2)}
 		_ = ctx.OperandStack.Push(value)
 		_ = ctx.OperandStack.Push(count)
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		err = registry.Execute("copy", ctx)
 		if err == nil || !strings.Contains(err.Error(), "rangecheck") {
 			t.Fatalf("error=%v; want rangecheck", err)
@@ -47303,7 +47324,7 @@ func TestCopyRangeFailuresUseRangecheckAndPreserveState(t *testing.T) {
 		destination := object.Object{Kind: object.ArrayKind, Value: destinationArray}
 		_ = ctx.OperandStack.Push(source)
 		_ = ctx.OperandStack.Push(destination)
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		destinationBefore, err := destinationArray.Values()
 		if err != nil {
 			t.Fatal(err)
@@ -47334,7 +47355,7 @@ func TestCopyRangeFailuresUseRangecheckAndPreserveState(t *testing.T) {
 		destination := object.Object{Kind: object.StringKind, Value: destinationString}
 		_ = ctx.OperandStack.Push(source)
 		_ = ctx.OperandStack.Push(destination)
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		destinationBefore, err := destinationString.Bytes()
 		if err != nil {
 			t.Fatal(err)
@@ -47440,7 +47461,7 @@ func TestMarkOperatorsRespectStackCapacityAndPreserveFailures(t *testing.T) {
 		if err := ctx.OperandStack.Push(sentinel); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("mark", ctx); !errors.Is(err, ErrStackOverflow) {
 			t.Fatalf("mark error = %v; want ErrStackOverflow", err)
 		}
@@ -47462,7 +47483,7 @@ func TestMarkOperatorsRespectStackCapacityAndPreserveFailures(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("counttomark", ctx); !errors.Is(err, ErrStackOverflow) {
 			t.Fatalf("counttomark error = %v; want ErrStackOverflow", err)
 		}
@@ -47483,7 +47504,7 @@ func TestMarkOperatorsRespectStackCapacityAndPreserveFailures(t *testing.T) {
 				t.Fatal(err)
 			}
 		}
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("cleartomark", ctx); err == nil {
 			t.Fatal("cleartomark without a mark unexpectedly succeeded")
 		}
@@ -47505,7 +47526,7 @@ func TestBasicOperandStackOperatorsCapacityAndFailureAtomicity(t *testing.T) {
 		if err := ctx.OperandStack.Push(value); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("dup", ctx); !errors.Is(err, ErrStackOverflow) {
 			t.Fatalf("dup error = %v; want ErrStackOverflow", err)
 		}
@@ -47523,7 +47544,7 @@ func TestBasicOperandStackOperatorsCapacityAndFailureAtomicity(t *testing.T) {
 		if err := ctx.OperandStack.Push(value); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("count", ctx); !errors.Is(err, ErrStackOverflow) {
 			t.Fatalf("count error = %v; want ErrStackOverflow", err)
 		}
@@ -47541,7 +47562,7 @@ func TestBasicOperandStackOperatorsCapacityAndFailureAtomicity(t *testing.T) {
 		if err := ctx.OperandStack.Push(value); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("exch", ctx); !errors.Is(err, ErrStackUnderflow) {
 			t.Fatalf("exch error = %v; want ErrStackUnderflow", err)
 		}
@@ -47592,7 +47613,7 @@ func TestCountDictStackCapacityAndScopeDepthAtomicity(t *testing.T) {
 		if err := ctx.OperandStack.Push(value); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("countdictstack", ctx); !errors.Is(err, ErrStackOverflow) {
 			t.Fatalf("countdictstack error = %v; want ErrStackOverflow", err)
 		}
@@ -47655,7 +47676,7 @@ func TestCurrentDictFullOperandStackPreservesOperandsAndDictionaryScope(t *testi
 	if err := context.OperandStack.Push(sentinel); err != nil {
 		t.Fatal(err)
 	}
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 
 	if err := registry.Execute("currentdict", context); !errors.Is(err, ErrStackOverflow) {
 		t.Fatalf("currentdict error = %v; want ErrStackOverflow", err)
@@ -47913,7 +47934,7 @@ func TestArrayGetIntervalAccessModesAndViewRestrictionsAreAtomic(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			err = registry.Execute("getinterval", ctx)
 			if !tc.wantResult {
 				if err == nil {
@@ -48070,7 +48091,7 @@ func TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity(t *testing.T) {
 				if err := ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: view}); err != nil {
 					t.Fatal(err)
 				}
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				if err := registry.Execute("aload", ctx); err == nil {
 					t.Fatal("aload unexpectedly accepted inaccessible view")
 				}
@@ -48095,7 +48116,7 @@ func TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity(t *testing.T) {
 		if err := ctx.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: view}); err != nil {
 			t.Fatal(err)
 		}
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("aload", ctx); !errors.Is(err, ErrStackOverflow) {
 			t.Fatalf("aload overflow = %v; want ErrStackOverflow", err)
 		}
@@ -48144,7 +48165,7 @@ func TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				if err := registry.Execute("astore", ctx); err == nil {
 					t.Fatal("astore unexpectedly accepted restricted interval")
 				}
@@ -48262,7 +48283,7 @@ func TestManagedArrayNestedIntervalPutFailuresPreserveOperandsAndBacking(t *test
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("put", ctx); err == nil {
 				t.Fatal("put unexpectedly succeeded")
 			}
@@ -48414,7 +48435,7 @@ func TestManagedArrayNestedIntervalGetFailuresPreserveOperandsAndBacking(t *test
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("get", ctx); err == nil {
 				t.Fatal("get unexpectedly succeeded")
 			}
@@ -48526,7 +48547,7 @@ func TestManagedStringNestedIntervalGetFailuresPreserveOperands(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("get", ctx); err == nil {
 				t.Fatal("get unexpectedly succeeded")
 			}
@@ -48641,7 +48662,7 @@ func TestManagedStringNestedIntervalPutFailuresPreserveOperandsAndSource(t *test
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("put", ctx); err == nil {
 				t.Fatal("put unexpectedly succeeded")
 			}
@@ -48808,7 +48829,7 @@ func TestManagedArrayNestedIntervalPutIntervalFailuresPreserveOperandsAndSharedA
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("putinterval", ctx); err == nil {
 				t.Fatal("putinterval unexpectedly succeeded")
 			}
@@ -48998,7 +49019,7 @@ func TestManagedStringNestedIntervalPutIntervalFailuresPreserveOperandsAndSource
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("putinterval", ctx); err == nil {
 				t.Fatal("putinterval unexpectedly succeeded")
 			}
@@ -49167,7 +49188,7 @@ func TestManagedArrayNestedViewCopyFailuresPreserveOperandsAndSharedAccess(t *te
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("copy", ctx); err == nil {
 				t.Fatal("copy unexpectedly succeeded")
 			}
@@ -49351,7 +49372,7 @@ func TestManagedStringNestedViewCopyFailuresPreserveOperandsAndBacking(t *testin
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("copy", ctx); err == nil {
 				t.Fatal("copy unexpectedly succeeded")
 			}
@@ -49399,7 +49420,7 @@ func TestManagedArrayNestedViewAloadReturnsViewAndReadsRelativeElements(t *testi
 	}
 	if err := ctx.OperandStack.Push(nested); err != nil { t.Fatal(err) }
 	if err := registry.Execute("aload", ctx); err != nil { t.Fatalf("aload nested view: %v", err) }
-	got := append([]object.Object(nil), ctx.OperandStack.values...)
+	got := cloneObjectSliceForTest( ctx.OperandStack.values...)
 	want := []object.Object{integer(30), integer(40), nested}
 	if !reflect.DeepEqual(got, want) { t.Fatalf("aload stack = %#v; want %#v", got, want) }
 	values, err := observer.Values()
@@ -49489,7 +49510,7 @@ func TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndSharedAcces
 					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 				}
 			}
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute(tc.operator, ctx); err == nil { t.Fatalf("%s unexpectedly succeeded", tc.operator) }
 			if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed operation changed operand stack") }
 			// Access restrictions apply to all aliases of the same array.
@@ -49516,7 +49537,7 @@ func TestManagedArrayNestedViewAloadOverflowAndAstoreUnderflowAreAtomic(t *testi
 		}
 		if err := ctx.OperandStack.Push(integer(99)); err != nil { t.Fatal(err) }
 		if err := ctx.OperandStack.Push(arrayObject); err != nil { t.Fatal(err) }
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("aload", ctx); err == nil { t.Fatal("aload unexpectedly succeeded with insufficient stack capacity") }
 		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed aload changed operands") }
 	})
@@ -49527,7 +49548,7 @@ func TestManagedArrayNestedViewAloadOverflowAndAstoreUnderflowAreAtomic(t *testi
 		}
 		if err := ctx.OperandStack.Push(integer(99)); err != nil { t.Fatal(err) }
 		if err := ctx.OperandStack.Push(arrayObject); err != nil { t.Fatal(err) }
-		before := append([]object.Object(nil), ctx.OperandStack.values...)
+		before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 		if err := registry.Execute("astore", ctx); err == nil { t.Fatal("astore unexpectedly succeeded with too few values") }
 		if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed astore changed operands") }
 		first, err := view.Get(0)
@@ -49664,7 +49685,7 @@ func TestManagedStringNestedViewSearchFailuresPreserveOperands(t *testing.T) {
 		}
 			operands := []object.Object{{Kind: object.StringKind, Value: source}, {Kind: object.StringKind, Value: seek}}
 			for _, operand := range operands { if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) } }
-			before := append([]object.Object(nil), ctx.OperandStack.values...)
+			before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 			if err := registry.Execute("search", ctx); err == nil { t.Fatal("search unexpectedly succeeded") }
 			if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed search changed operands") }
 		})
@@ -49959,7 +49980,7 @@ func TestManagedCompositeNestedGetIntervalRestrictedParentIsAtomic(t *testing.T)
 				for _, operand := range []object.Object{{Kind: object.ArrayKind, Value: backing}, integer(0), integer(2)} {
 					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 				}
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				if err := registry.Execute("getinterval", ctx); err == nil { t.Fatal("getinterval unexpectedly succeeded") }
 				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed array getinterval changed operands") }
 			})
@@ -49973,7 +49994,7 @@ func TestManagedCompositeNestedGetIntervalRestrictedParentIsAtomic(t *testing.T)
 				for _, operand := range []object.Object{{Kind: object.StringKind, Value: backing}, integer(0), integer(2)} {
 					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 				}
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				if err := registry.Execute("getinterval", ctx); err == nil { t.Fatal("getinterval unexpectedly succeeded") }
 				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed string getinterval changed operands") }
 			})
@@ -50015,7 +50036,7 @@ func TestManagedCompositeNestedGetIntervalBoundsAreRelativeAndAtomic(t *testing.
 				for _, operand := range []object.Object{{Kind: object.ArrayKind, Value: nested}, integer(tc.start), integer(tc.count)} {
 					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 				}
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				if err := registry.Execute("getinterval", ctx); err == nil { t.Fatal("getinterval unexpectedly accepted invalid nested array range") }
 				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed array getinterval changed operands") }
 				for i, expected := range []int64{1, 2, 3, 4, 5, 6} {
@@ -50044,7 +50065,7 @@ func TestManagedCompositeNestedGetIntervalBoundsAreRelativeAndAtomic(t *testing.
 				for _, operand := range []object.Object{{Kind: object.StringKind, Value: nested}, integer(tc.start), integer(tc.count)} {
 					if err := ctx.OperandStack.Push(operand); err != nil { t.Fatal(err) }
 				}
-				before := append([]object.Object(nil), ctx.OperandStack.values...)
+				before := cloneObjectSliceForTest( ctx.OperandStack.values...)
 				if err := registry.Execute("getinterval", ctx); err == nil { t.Fatal("getinterval unexpectedly accepted invalid nested string range") }
 				if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed string getinterval changed operands") }
 				text, err := observer.Text()
@@ -50128,7 +50149,7 @@ func TestCloseFileOperatorCloseErrorPreservesOperandAndFinalizes(t *testing.T) {
 	}
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
 
-	before := append([]object.Object(nil), context.OperandStack.values...)
+	before := cloneObjectSliceForTest( context.OperandStack.values...)
 	if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
 		t.Fatalf("closefile error = %v; want %v", err, closeErr)
 	}
@@ -50202,7 +50223,7 @@ func TestClosedFileOperatorBehaviorMatrix(t *testing.T) {
 			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 				t.Fatal(err)
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			err = interpreter.Execute(operator.program)
 			if operator.wantError {
 				if err == nil {
@@ -50769,7 +50790,7 @@ func TestCloseFileOperatorRejectsInvalidOperandsAtomically(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			before := append([]object.Object(nil), context.OperandStack.values...)
+			before := cloneObjectSliceForTest( context.OperandStack.values...)
 			if err := interpreter.Execute(program); err == nil {
 				t.Fatal("closefile accepted an invalid operand")
 			}
