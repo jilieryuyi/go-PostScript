@@ -20860,6 +20860,7 @@ func TestReadWriteFileRecoversSharedEOFAfterPartialWriteError(t *testing.T) {
 type sharedWriteCountStream struct {
 	writeCount    int
 	writeCounts   []int
+	writeErrors   []error
 	writeErr      error
 	readErr       error
 	data          []byte
@@ -20889,10 +20890,15 @@ func (s *sharedWriteCountStream) Write(p []byte) (int, error) {
 		n = s.writeCounts[0]
 		s.writeCounts = s.writeCounts[1:]
 	}
+	err := s.writeErr
+	if len(s.writeErrors) > 0 {
+		err = s.writeErrors[0]
+		s.writeErrors = s.writeErrors[1:]
+	}
 	if n >= 0 && n <= len(p) {
 		s.data = append(s.data, p[:n]...)
 	}
-	return n, s.writeErr
+	return n, err
 }
 
 func (s *sharedWriteCountStream) Len() int { return len(s.data) }
@@ -26912,7 +26918,8 @@ func TestReadWriteFileSharedShortWriteCoalescesCommittedPrefixAfterPushback(t *t
 func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing.T) {
 	stream := &sharedWriteCountStream{
 		writeCount: 1,
-		writeCounts: []int{1, 1, 1, 1, 1, 1, 2, 1},
+		writeCounts: []int{1, 1, 1, 1, 1, 1, 2, 1, 1},
+		writeErrors: []error{nil, nil, nil, nil, nil, nil, nil, nil, errors.New("new epoch partial write failure")},
 		data:       []byte("a"),
 	}
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
@@ -27043,5 +27050,22 @@ func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing
 	}
 	if n, err := file.Read(next[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after final shared write = %d, %v; want EOF", n, err)
+	}
+
+	writerErr := errors.New("new epoch partial write failure")
+	if n, err := file.Write([]byte("MN")); n != 1 || !errors.Is(err, writerErr) {
+		t.Fatalf("partial Write with error in later epoch = %d, %v; want 1 and writer error", n, err)
+	}
+	if got := string(stream.data); got != "M" {
+		t.Fatalf("shared endpoint after later partial Write error = %q; want M", got)
+	}
+	if file.eof || file.pendingErr == io.EOF || file.pendingDataEOF {
+		t.Fatalf("state after later partial Write error: eof=%v pendingErr=%v pendingDataEOF=%v; want fresh input epoch", file.eof, file.pendingErr, file.pendingDataEOF)
+	}
+	if n, err := file.Read(next[:]); n != 1 || err != nil || string(next[:n]) != "M" {
+		t.Fatalf("Read after later partial Write error = %d, %q, %v; want 1, M, nil", n, next[:n], err)
+	}
+	if n, err := file.Read(next[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after later partial Write error data = %d, %v; want EOF", n, err)
 	}
 }
