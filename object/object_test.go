@@ -31553,6 +31553,72 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("Read after repeated-invalid output = %d, %v; want EOF", n, err)
 	}
 
+
+	// A negative-count discard write followed by a zero-length no-op must
+	// preserve a pushed-back data-bearing EOF until it is delivered. A later
+	// valid write starts a fresh shared-endpoint EOF epoch.
+	eofWriterErr := errors.New("writer error with negative count after data EOF")
+	eofStream := &sharedWriteCountStream{
+		data: []byte("a"),
+		eofWithData: true,
+		writeCounts: []int{-1, 1},
+		writeErrors: []error{eofWriterErr, nil},
+	}
+	eofFile, err := NewFile(eofStream, eofStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := eofFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data-bearing EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !eofFile.eof || eofFile.pendingErr != io.EOF || !eofFile.pendingDataEOF || !eofFile.observedDataEOF {
+		t.Fatalf("state after data-bearing EOF: eof=%v pendingErr=%v pendingDataEOF=%v observedDataEOF=%v; want deferred data EOF",
+			eofFile.eof, eofFile.pendingErr, eofFile.pendingDataEOF, eofFile.observedDataEOF)
+	}
+	if err := eofFile.UnreadByte(); err != nil {
+		t.Fatalf("data-bearing EOF UnreadByte = %v", err)
+	}
+	if n, err := eofFile.WriteDiscardingUnread([]byte("xy")); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count -1") || !errors.Is(err, eofWriterErr) {
+		t.Fatalf("negative-count write after data EOF = %d, %v; want invalid count and host writer error", n, err)
+	}
+	if !eofFile.hasPending || eofFile.pendingByte != 'a' || eofFile.pendingErr != io.EOF || !eofFile.pendingDataEOF || !eofFile.eof || !eofFile.observedDataEOF {
+		t.Fatalf("state after invalid write at data EOF: pending=%v byte=%q pendingErr=%v pendingDataEOF=%v eof=%v observedDataEOF=%v; want pushback and EOF metadata preserved",
+			eofFile.hasPending, eofFile.pendingByte, eofFile.pendingErr, eofFile.pendingDataEOF, eofFile.eof, eofFile.observedDataEOF)
+	}
+	if n, err := eofFile.WriteDiscardingUnread(nil); n != 0 || err != nil {
+		t.Fatalf("zero-length discard write at pending EOF = %d, %v; want 0, nil", n, err)
+	}
+	if !eofFile.hasPending || eofFile.pendingByte != 'a' || eofFile.pendingErr != io.EOF || !eofFile.pendingDataEOF || !eofFile.eof || !eofFile.observedDataEOF {
+		t.Fatalf("state after zero-length no-op: pending=%v byte=%q pendingErr=%v pendingDataEOF=%v eof=%v observedDataEOF=%v; want all pending EOF state preserved",
+			eofFile.hasPending, eofFile.pendingByte, eofFile.pendingErr, eofFile.pendingDataEOF, eofFile.eof, eofFile.observedDataEOF)
+	}
+	if available, err := eofFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable with pushed-back data EOF = %d, %v; want 1", available, err)
+	}
+	if n, err := eofFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushed-back data EOF byte = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := eofFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("deferred data EOF delivery = %d, %v; want EOF", n, err)
+	}
+	if eofFile.pendingErr != nil || eofFile.pendingDataEOF || !eofFile.eof || !eofFile.observedDataEOF {
+		t.Fatalf("state after data EOF delivery: pendingErr=%v pendingDataEOF=%v eof=%v observedDataEOF=%v; want observed EOF with no deferred marker",
+			eofFile.pendingErr, eofFile.pendingDataEOF, eofFile.eof, eofFile.observedDataEOF)
+	}
+	if n, err := eofFile.WriteDiscardingUnread([]byte("z")); n != 1 || err != nil {
+		t.Fatalf("valid write after observed EOF = %d, %v; want 1, nil", n, err)
+	}
+	if eofFile.eof || eofFile.observedDataEOF || eofFile.pendingDataEOF {
+		t.Fatalf("state after valid write reopened EOF epoch: eof=%v observedDataEOF=%v pendingDataEOF=%v; want all cleared",
+			eofFile.eof, eofFile.observedDataEOF, eofFile.pendingDataEOF)
+	}
+	if n, err := eofFile.Read(one[:]); n != 1 || err != nil || one[0] != 'z' {
+		t.Fatalf("Read after EOF epoch reopened = %d, %q, %v; want 1, z, nil", n, one[0], err)
+	}
+	if n, err := eofFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read EOF after reopened epoch = %d, %v; want EOF", n, err)
+	}
+
 }
 
 
