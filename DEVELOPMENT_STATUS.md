@@ -2903,7 +2903,7 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Plan: `docs/plans/2026-12-22-file-close-waits-for-inflight-read-increment-2099.md`.
 
 
-## Increment 2099 — nil File receiver contract
+## Increment 2100 — nil File receiver contract
 - [x] Added grouped nil-`*File` receiver coverage for all public File methods.
 - [x] Verified Access default, false capabilities, terminal IsClosed, and errors for Read/Write/BytesAvailable/UnreadByte/Flush/Close.
 - [x] Reused `object/object_test.go`; no new test file or production change.
