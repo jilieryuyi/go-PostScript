@@ -595,7 +595,14 @@ func (f *File) Flush() error {
 					if err != nil {
 						return err
 					}
-					// A valid short Discard is partial progress, not an error.
+					if discarded == 0 {
+						// A positive short Discard is partial progress and can be
+						// followed by a drain Read. Zero progress cannot establish
+						// that the buffered prefix was consumed; stop here so the
+						// caller can retry without consuming bytes behind it.
+						return io.ErrUnexpectedEOF
+					}
+					// A valid short Discard with progress is not an error.
 					// Continue with the remaining host input so a following Read
 					// can deliver data together with its deferred error.
 				}
