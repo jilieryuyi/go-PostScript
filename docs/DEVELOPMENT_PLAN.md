@@ -8198,3 +8198,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 定向验证 read→pushback→bytesavailable 仍为 -1。
 - [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；CI 结果忽略。
 - 状态：代码已提交；尚未取得基于本轮 HEAD 的本地 Go 测试输出。
+
+## Increment 2267 — closefile 测试端点、空目标完成状态与 token EOF 所有权
+
+- [x] 修正 `TestCloseFileOperatorPropagatesCloseErrorAtomically` 的非法 write-only fixture：提供真实 writer，继续验证 Close 错误原子性及底层只关闭一次。
+- [x] 修正 `readhexstring` 空目标语义：目标长度为 0 时直接视为已填满，返回空字符串和 true，且不消费输入。
+- [x] 修正文件 `token` 在 EOF 终止最后一个完整 token 时的所有权：返回 token/true 并将 EOF 留给下一次流操作；仅无 token 的 EOF 调用负责关闭 host-owned endpoint。
+- [x] 将相关测试继续放在现有 `vm/vm_test.go`，不新增测试文件。
+- [ ] 定向验证 closefile CloseError 原子性、readhexstring 空目标、readhexstring→token 继续读取，以及 token EOF 后下一次操作的关闭行为。
+- [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：修复已提交；尚未获得本轮 HEAD 的本地 Go 测试结果。
