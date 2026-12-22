@@ -9440,3 +9440,11 @@
 - 验证 writer Flush 的错误结果不能证明没有发布数据，因此实现会清除旧 EOF ownership；BytesAvailable 随之回到底层已知的 0。后续 Read 重新探测到 EOF 后，BytesAvailable 才恢复为 -1。
 - 同时验证失败 Flush 不执行 input drain、不关闭文件。
 - 测试提交：95f2668f5454b9b21151b1a1442e6136e8df80c9。未执行 Go 测试，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2560：shared Flush 错误与 deferred EOF pushback 重试
+
+- 新增回归场景：共享 reader 返回 data+EOF，调用方 UnreadByte，随后 writer Flush 返回错误且未发布新数据。
+- 验证失败后 queued pushback 保留，`BytesAvailable` 返回 1；pushback 交付后仍可 UnreadByte。成功重试 Flush 清除 pushback 并重新探测 host EOF，最终形成 flushfile ownership，且没有重复消费数据。
+- 期间修正了新测试中的 closed 状态断言，最终有效测试提交：fb1f257117b4a353cc6362a0e30652aeb633ded1。
+- 未执行 Go 测试；CI 结果忽略。
