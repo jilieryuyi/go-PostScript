@@ -15771,6 +15771,12 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		if !file.sharedIO {
+			t.Fatal("NewFile did not recognize the identical availability stream as a shared endpoint")
+		}
+		if _, ok := file.writer.(interface{ Flush() error }); !ok {
+			t.Fatal("availability stream writer does not expose Flush")
+		}
 		var one [1]byte
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 			t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
