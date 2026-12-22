@@ -7978,3 +7978,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Reuse grouped VM tests already covering both sides of the ownership boundary.
 - [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
 - Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
+
+
+## Increment 2246 — Persist deferred EOF provenance across operators
+- [x] Track data-bearing EOF independently of the transient pending-error delivery state.
+- [x] String readers now distinguish inherited EOF provenance from EOF first observed during their own input consumption.
+- [x] Reset provenance on shared-endpoint input append and file close.
+- [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
+- Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
