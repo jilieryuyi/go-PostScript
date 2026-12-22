@@ -9093,3 +9093,11 @@
 - 断言 Buffered fallback 路径同样返回 MaxInt64，避免加法溢出；复用 `dualAvailabilityReader`，无生产代码及测试 fixture 变更，无新测试文件/函数。
 - 测试提交：`ddf3b08e0c53e8555c3a50ea70f7fc8f1d377394`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+## 2026-12-23 — Increment 2519：覆盖 BytesAvailable 的零值 Len 优先级
+
+- 检查 Len/Buffered 选择逻辑：Len 的非负值（包括零）均为有效计数，只有负值才允许回退 Buffered。
+- 在既有 TestFileBytesAvailablePrefersUsableLenAndFallsBackToBuffered 中新增子测试：Len=0、Buffered=7 时 BytesAvailable 必须返回 0；读取一个字节并 UnreadByte 后必须返回 1。
+- 复用 dualAvailabilityReader；无生产代码修改，无新增测试函数、fixture 或测试文件。
+- 测试提交：ed41c5320ab15b7ca47f51b8c48cf32d6231b4f3。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
