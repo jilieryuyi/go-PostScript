@@ -19035,6 +19035,55 @@ func TestFileCloseSerializesWaitingReadBehindCloseFlush(t *testing.T) {
 }
 
 
+func TestConcurrentFileClosePreservesFirstCloseError(t *testing.T) {
+	closeErr := errors.New("concurrent endpoint close failed")
+	closer := &blockingFileCloser{
+		started: make(chan struct{}),
+		release: make(chan struct{}),
+		err:     closeErr,
+	}
+	file, err := NewFile(nil, nil, closer, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	firstResult := make(chan error, 1)
+	go func() { firstResult <- file.Close() }()
+	select {
+	case <-closer.started:
+	case <-time.After(time.Second):
+		t.Fatal("first Close did not enter underlying Close")
+	}
+
+	secondStarted := make(chan struct{})
+	secondResult := make(chan error, 1)
+	go func() {
+		close(secondStarted)
+		secondResult <- file.Close()
+	}()
+	<-secondStarted
+
+	select {
+	case err := <-secondResult:
+		t.Fatalf("second Close completed before first Close released endpoint: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(closer.release)
+	if err := <-firstResult; !errors.Is(err, closeErr) {
+		t.Fatalf("first Close = %v; want endpoint error %v", err, closeErr)
+	}
+	if err := <-secondResult; err != nil {
+		t.Fatalf("second Close = %v; want terminal no-op nil", err)
+	}
+	if err := file.CloseError(); !errors.Is(err, closeErr) {
+		t.Fatalf("CloseError() = %v; want preserved first Close error %v", err, closeErr)
+	}
+	if closer.calls != 1 || !file.IsClosed() {
+		t.Fatalf("underlying Close calls = %d, closed = %v; want 1, true", closer.calls, file.IsClosed())
+	}
+}
+
 func TestFileCloseSerializesWaitingWriteWhenEndpointCloseFails(t *testing.T) {
 	closeErr := errors.New("blocked endpoint close failed")
 	closer := &blockingFileCloser{
