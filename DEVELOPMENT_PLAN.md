@@ -12106,3 +12106,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 进一步补充专门的共享端点 invalid `Buffered()` count 回归（当前共享 invalid-count fixture 覆盖的是 `Read` 返回非法 count，而非 `Buffered` 返回非法值），并确认错误诊断与 pushback 状态。
 - [ ] 本地 Go 测试仍待工作区同步最新 `main` 后运行；本轮仅 GitHub 静态审计和测试源码修改，未运行 Go 测试，CI 结果忽略。
 - 完成度：partial Discard 错误、输出先发布、pushback 保留和 retry 顺序已直接覆盖；invalid Buffered count 及运行验证待完成（约 80%）。
+
+## Increment 2586 — 共享端点负 Buffered count 回归
+
+- [x] 扩展 `sharedFlushPartialDiscardStream`，支持一次性返回非法负 `Buffered()` 计数，后续恢复为真实缓冲长度。
+- [x] 新增 `TestReadWriteFileSharedFlushRejectsInvalidBufferedCountPreservesPublishedBytesAndPushback`：共享 reader/writer 先读出 `a` 并 Unread，writer Flush 发布 staged `b` 后，Buffered 返回 -1；验证错误包含 invalid buffered count 诊断、Discard 未被调用、pushback `a` 保留、`canUnread` 撤销且文件保持打开。
+- [x] 验证调用方可读取保留的 pushback，随后重试 Flush 重新查询 Buffered、只 drain 已发布的 `b` 一次并进入稳定 flushfile EOF；没有重复发布或消费。
+- [x] 测试与 fixture 仍集中在 `object/object_test.go`，未改生产逻辑；负 Buffered count 的现有 read-only 测试与本次 shared endpoint 测试互补。
+- [ ] 同步最新 `main` 后运行本增量测试、Increment 2583–2586 定向测试及 `go test ./... -count=1 -v -timeout 10s`；本轮未运行本地 Go 测试，CI 结果忽略。
+- [ ] 下一步审计共享端点 Discard 返回越界正/负 count 并同时返回错误时，错误组合、pushback 与重试语义；避免重复已有 read-only 覆盖。
+- 完成度：deferred error 屏障、partial Discard error、invalid Buffered count 与 writer 发布顺序已有共享端点直接回归；Discard 越界 count 组合及运行验证待完成（约 85%）。
