@@ -5319,3 +5319,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 仅修改 `object/object_test.go` 测试断言，无生产代码修改。
 - 修正提交：`f555bccf42617932386ab36954ab1ef49e4f1f5d`。
 - [ ] 失败专项及全仓 Go 测试待执行；CI 结果忽略。
+
+
+## Increment 2495 — TEST EXTENDED / GO TEST RUN PENDING
+- 扩展既有空 `WriteDiscardingUnread` 测试，覆盖 pushback 与 deferred read error 同时待处理时的 nil/empty 写入。
+- 断言空写入不清除 pushback、不撤销 unread eligibility、不丢失 deferred read error；重复 `UnreadByte()` 拒绝后状态不变。
+- 验证先读取 pushback 字节，再收到原 deferred read error。
+- 仅修改 `object/object_test.go`，无生产代码、新测试函数、fixture 或测试文件变更。
+- 测试提交：`16c7db5a03cc266740c825075e71eeb899c65d17`。
+- [ ] 专项、object 包及全仓 Go 测试待执行；CI 结果忽略。完成度约 85%。
