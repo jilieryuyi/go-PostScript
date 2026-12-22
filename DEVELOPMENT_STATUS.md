@@ -2681,3 +2681,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Previous Go CI run #5560 for 26c7045 remains queued without Runner steps; no run returned yet for 4467dc1.
 - Plan archive: docs/plans/2026-12-22-closefile-success-idempotency-increment-2079.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2080 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added an empty-writestring shared-stream regression to TestWriteStringAndWriteHexStringOperators.
+- [x] Verified Read + UnreadByte state survives a successful zero-length writestring, and the next read returns the preserved byte.
+- [x] Verified successful writestring consumes its operands; reused vm/vm_test.go with no new test file or production change.
+- [x] Test commit: 7c06b81fe84382a043eb1566bbfe9d2213d6c89e.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Plan archive: docs/plans/2026-12-22-empty-writestring-unread-state-increment-2080.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
