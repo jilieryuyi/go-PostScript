@@ -5014,3 +5014,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Existing regression remains in object/object_test.go; no additional test file.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Source commit: pending.
+
+
+## Increment 2462 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added transactional preservation of queued pushback unread eligibility across every failed input Flush exit.
+- [x] Eligibility is restored only when the input Flush did not complete and the same wrapper pushback remains queued; successful EOF drain still clears it.
+- [x] Existing regression in object/object_test.go is reused; no additional test file.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Source commit: pending.
