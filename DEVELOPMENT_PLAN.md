@@ -12173,3 +12173,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 复核测试状态机后修正输入顺序：先从 host reader 读取并 pushback `a)，再 Write/Flush 发布 `bc)；这样 Discard 消费发布的 `b)，留下底层 `c) 供 retry host Read 返回 data+error。修正提交：`596c61973a9b5a1f21f26d0dd482cd86ddff263d`。
 
 - 再次逐项核对 pushback 与 host Read history 断言，修正为 pushback 始终是初始读取的 `a)，host Read history 为 `ac)（初始读取 `a) + retry drain 读取 `c)）。修正提交：`24cd33b9cf653898b90d8bc60d5d605108c4c559`。
+
+- 修复用户报告的首轮 Flush 错误：测试原先在初始 Read 前就设置 `readErr`，导致首次 Read 已将其转成 deferred error，Flush 在 Discard 前按设计直接返回该错误。现改为完成初始 Read/Unread 后才设置 `stream.readErr`，确保首次 Flush 先覆盖 partial Discard error，第二次 Flush 才覆盖 drain data+error。修复提交：`f5380562109650e252a3cccf94d9a11c45867165`。
