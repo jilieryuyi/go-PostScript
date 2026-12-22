@@ -2576,3 +2576,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Plan archive: docs/plans/2026-12-22-shared-readwrite-interleaving-increment-2070.md.
+
+## Increment 2071 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added deterministic blocked-Flush/concurrent-Close regression in vm/vm_test.go.
+- [x] Verified Close cannot complete while Flush holds the File lock.
+- [x] Verified the blocked Flush error is returned to its caller and Close still proceeds.
+- [x] Verified Close performs its own flush, closes the host resource once, and repeated Close is idempotent.
+- [x] Reused existing VM test file; no production change or additional test file.
+- [x] Test commits: 1cad8f47c43dc95be17144a66d9e2191259c5275, 7be6333330af41d2d79922a12bfe658d4cef573d, 5e0197a3439925fcd7519bfea8c3d9a5cc78f2a3.
+- [ ] Focused/full tests, Race, configured Fuzz, Vet, and coverage not yet executed.
+- [ ] Hosted CI pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Plan archive: docs/plans/2026-12-22-concurrent-flush-close-serialization-increment-2071.md.
