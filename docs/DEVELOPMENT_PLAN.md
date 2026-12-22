@@ -7988,3 +7988,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
 
 - Increment 2246 follow-up: corrected the direct-reader `n > 0, io.EOF` branch to set persistent EOF provenance as well as the pushback-reader branch.
+
+ 
+## Increment 2247 — Deferred EOF ownership by producer
+- [x] Persist the operator identity responsible for a data-bearing EOF rather than treating every observed EOF as inherited.
+- [x] Exact-fill readstring/readhexstring invocations retain ownership for the next invocation; immediate EOF closes normally.
+- [x] EOF left by token/readline remains caller-owned when observed by string readers.
+- [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
+- Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
