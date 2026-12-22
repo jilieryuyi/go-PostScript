@@ -30983,6 +30983,13 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("state after partial discard-unread write: pending=%v canUnread=%v pendingErr=%v; want no pushback, no unread eligibility, original deferred error",
 			file.hasPending, file.canUnread, file.pendingErr)
 	}
+	if err := file.UnreadByte(); err == nil || !strings.Contains(err.Error(), "no byte is available to unread") {
+		t.Fatalf("UnreadByte after partial discard-unread write = %v; want unavailable-byte error", err)
+	}
+	if file.hasPending || file.canUnread || !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("state after rejected UnreadByte: pending=%v canUnread=%v pendingErr=%v; want discard state and deferred error unchanged",
+			file.hasPending, file.canUnread, file.pendingErr)
+	}
 	if available, err := file.BytesAvailable(); err != nil || available != 0 {
 		t.Fatalf("BytesAvailable before deferred read error delivery = %d, %v; want 0", available, err)
 	}
