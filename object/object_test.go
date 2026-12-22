@@ -19931,7 +19931,7 @@ func TestReadWriteFileSharedPartialFlushRetriesPreserveDeferredReadErrorOrder(t 
 		t.Fatalf("Write staged output = %d, %v; want 3, nil", n, err)
 	}
 
-	for attempt, want := range []string{"n", "e"} {
+	for attempt, want := range []string{"n", "ne"} {
 		if err := file.Flush(); !errors.Is(err, flushErr) {
 			t.Fatalf("partial Flush attempt %d = %v; want %v", attempt+1, err, flushErr)
 		}
@@ -20013,13 +20013,22 @@ func TestReadWriteFileSharedFlushFailurePreservesPushbackAndDeferredReadError(t 
 			file.hasPending, file.pendingByte, file.canUnread, file.pendingErr, file.IsClosed())
 	}
 
-	// The output Flush failure is transient: allow the retry to succeed so
-	// this call reaches the input-drain phase and reports the deferred read error.
+	// The fixture's output error is persistent until explicitly cleared.
+	// Verify output-error precedence on another retry, then allow output Flush
+	// to succeed so the input phase can report the deferred read error.
+	if err := file.Flush(); !errors.Is(err, flushErr) {
+		t.Fatalf("second Flush = %v; want persistent output flush error", err)
+	}
+	if stream.flushes != 2 || stream.readCalls != 1 || !file.hasPending ||
+		file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("after repeated output failure: flushes=%d reads=%d pending=%v byte=%q pendingErr=%v; want input state untouched",
+			stream.flushes, stream.readCalls, file.hasPending, file.pendingByte, file.pendingErr)
+	}
 	stream.flushErr = nil
 	if err := file.Flush(); !errors.Is(err, readErr) {
-		t.Fatalf("second Flush = %v; want deferred read error without draining input", err)
+		t.Fatalf("third Flush = %v; want deferred read error without draining input", err)
 	}
-	if stream.flushes != 2 || stream.readCalls != 1 || !file.hasPending || file.pendingByte != 'a' ||
+	if stream.flushes != 3 || stream.readCalls != 1 || !file.hasPending || file.pendingByte != 'a' ||
 		!errors.Is(file.pendingErr, readErr) || file.canUnread {
 		t.Fatalf("after deferred-error Flush: flushes=%d reads=%d pending=%v byte=%q pendingErr=%v canUnread=%v; want preserved pushback/error and revoked UnreadByte eligibility",
 			stream.flushes, stream.readCalls, file.hasPending, file.pendingByte, file.pendingErr, file.canUnread)
@@ -20038,7 +20047,7 @@ func TestReadWriteFileSharedFlushFailurePreservesPushbackAndDeferredReadError(t 
 	if err := file.Flush(); err != nil {
 		t.Fatalf("final Flush after delivering deferred error: %v", err)
 	}
-	if stream.flushes != 3 || !file.eof || file.pendingErr != io.EOF || file.hasPending || file.canUnread || file.IsClosed() {
+	if stream.flushes != 4 || !file.eof || file.pendingErr != io.EOF || file.hasPending || file.canUnread || file.IsClosed() {
 		t.Fatalf("final state: flushes=%d eof=%v pendingErr=%v pending=%v canUnread=%v closed=%v; want completed input flush and open file",
 			stream.flushes, file.eof, file.pendingErr, file.hasPending, file.canUnread, file.IsClosed())
 	}
