@@ -24998,7 +24998,7 @@ func (s *sharedWriteTransientEmptyReadStream) Write(p []byte) (int, error) {
 }
 
 func TestReadWriteFileSharedPushbackCoalescingSurvivesTransientEmptyRead(t *testing.T) {
-	stream := &sharedWriteTransientEmptyReadStream{data: []byte("old"), emptyReads: 1}
+	stream := &sharedWriteTransientEmptyReadStream{data: []byte("old")}
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
 	if err != nil {
 		t.Fatal(err)
@@ -25017,6 +25017,7 @@ func TestReadWriteFileSharedPushbackCoalescingSurvivesTransientEmptyRead(t *test
 	if n, err := file.Write([]byte("new")); n != 3 || err != nil {
 		t.Fatalf("shared Write after EOF = %d, %v; want 3, nil", n, err)
 	}
+	stream.emptyReads = 1
 	if !file.hasPending || !file.coalescePending || file.eof || file.pendingErr != nil {
 		t.Fatalf("state after append: pending=%v coalesce=%v eof=%v pendingErr=%v; want retained pushback, coalescing permission, reopened input",
 			file.hasPending, file.coalescePending, file.eof, file.pendingErr)
