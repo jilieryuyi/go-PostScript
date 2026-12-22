@@ -528,6 +528,22 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			}
 			operandStack.values = append(operandStack.values[:0], operandValuesAtEntry...)
 		}
+		// A failed Execute must not leak dictionary scopes opened by
+		// nested control procedures (repeat/loop) or by an earlier begin in
+		// the same program. Operand effects remain non-transactional for
+		// ordinary language errors; only the dictionary scope chain is restored.
+		if executeErr != nil && !dictionaryRollbackOnError {
+			if len(dictionaryStack.values) != len(dictionariesAtEntry) {
+				dictionaryRollbackOnError = true
+			} else {
+				for index, dictionary := range dictionariesAtEntry {
+					if dictionaryStack.values[index] != dictionary {
+						dictionaryRollbackOnError = true
+						break
+					}
+				}
+			}
+		}
 		if panicking || operatorPanicked || (executeErr != nil && (dictionaryIntegrityViolation || dictionaryRollbackOnError)) {
 			for n := range dictionaryStack.values {
 				dictionaryStack.values[n] = nil
