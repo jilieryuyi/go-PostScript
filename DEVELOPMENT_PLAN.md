@@ -12458,3 +12458,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：源码修复和用例路径对照完成，运行验证待执行（约 85%）。
 - Commits: `b8ec5965b7c668af72310e7b981bdd3ac5edc8eb`（逻辑修复），后续格式整理提交见本增量历史。
 - 语义说明：invalid count 或正数 Discard 推进会使 queued pushback byte 仍可交付，但不再允许其恢复旧 host unread eligibility。
+
+
+## Increment 2611 — 写入后 queued pushback 的 unread 历史失效
+
+- [x] 定位回归原因：Increment 2610 为保护“仍具 unread 资格”的 queued pushback，在短 Discard 后返回 `io.ErrUnexpectedEOF`。但共享文件在先前发生有效 Write 时，`canUnread` 已失效，`pendingCanUnread` 却未同步失效，导致旧快照被误判为仍有效。
+- [x] 修复 `write`：任何计数有效的写入尝试（包括零进度或伴随写错误）都同步清除 `pendingCanUnread`；pushback 字节仍保留并可交付，但不能恢复写入前的 host-read 历史。
+- [x] 保留真正仍具 unread 资格的 queued pushback 的短 Discard 保护：没有发生写入、且 pending snapshot 仍有效时，短 Discard 仍按预期返回 `io.ErrUnexpectedEOF`。
+- [x] 目标失败用例已对照：`TestReadWriteFileSharedFlushPartialDiscardThenDrainDataAndErrorPreservesPushback` 中先 Unread 再 Write 的场景不再被误判为有效 queued unread snapshot。
+- [ ] 未执行 Go 测试；需验证目标用例、Increment 2610 的 invalid/alternating Discard 用例及完整 `go test ./... -count=1 -v -timeout 300s`。忽略 CI。
+- 完成度：修复已提交，测试验证待执行（约 85%）。
+- Commit: `c2ddccddbd05dc957cd267dd8f4b69c883b2b584`.
