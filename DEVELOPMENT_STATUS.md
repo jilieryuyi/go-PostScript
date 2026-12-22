@@ -2932,3 +2932,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Runtime test execution pending; GitHub checkout failed due DNS resolution failure in this environment.
 - Conclusion: diagnostics supplied are from a stale checkout. Pull latest `main` before rerunning.
 - Hosted CI results ignored as requested.
+
+
+## Increment 2102 — OBJECT TEST BUILD FIX COMMITTED
+- [x] `object/object_test.go`: corrected two `File.Write` assertions to consume `(n, err)`.
+- [x] Added Write methods to typed-nil endpoint fixtures so function/map/slice/channel test values implement `io.Writer`; the methods panic if unexpectedly invoked.
+- [x] Static scan: no remaining `if err := file.Write(...)` patterns.
+- [x] Current lexer source has no duplicate short declarations at the reported positions.
+- [x] Current VM source has no three-result `OperandStack.Pop()` assignments.
+- [ ] Runtime test execution pending; checkout blocked by DNS resolution failure.
+- Hosted CI results ignored.
