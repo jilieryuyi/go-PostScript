@@ -23785,3 +23785,109 @@ func TestFileWriteDiscardingUnreadPreservesPushbackUntilBytesCommit(t *testing.T
 		})
 	}
 }
+
+
+func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
+	t.Run("blocked Read completes before Close", func(t *testing.T) {
+		reader := &blockingFileReader{started: make(chan struct{}), release: make(chan struct{})}
+		closer := &countingFileCloser{}
+		file, err := NewFile(reader, nil, closer, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		readResult := make(chan error, 1)
+		go func() {
+			var buffer [1]byte
+			n, err := file.Read(buffer[:])
+			if n != 1 || err != nil || buffer[0] != 'x' {
+				readResult <- fmt.Errorf("Read = %d, %q, %v; want 1, x, nil", n, buffer[0], err)
+				return
+			}
+			readResult <- nil
+		}()
+		select {
+		case <-reader.started:
+		case <-time.After(time.Second):
+			t.Fatal("Read did not enter the blocking reader")
+		}
+
+		closeStarted := make(chan struct{})
+		closeResult := make(chan error, 1)
+		go func() {
+			close(closeStarted)
+			closeResult <- file.Close()
+		}()
+		<-closeStarted
+		select {
+		case err := <-closeResult:
+			t.Fatalf("Close completed while Read was blocked: %v", err)
+		case <-time.After(20 * time.Millisecond):
+		}
+		if closer.calls != 0 {
+			t.Fatalf("underlying Close calls while Read blocked = %d; want 0", closer.calls)
+		}
+
+		close(reader.release)
+		if err := <-readResult; err != nil {
+			t.Fatal(err)
+		}
+		if err := <-closeResult; err != nil {
+			t.Fatalf("Close after Read completed: %v", err)
+		}
+		if closer.calls != 1 || !file.IsClosed() {
+			t.Fatalf("underlying Close calls=%d closed=%v; want 1, true", closer.calls, file.IsClosed())
+		}
+	})
+
+	t.Run("blocked Write completes before Close", func(t *testing.T) {
+		writer := &blockingFileWriter{started: make(chan struct{}), release: make(chan struct{})}
+		closer := &countingFileCloser{}
+		file, err := NewFile(nil, writer, closer, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		writeResult := make(chan error, 1)
+		go func() {
+			n, err := file.Write([]byte("payload"))
+			if n != len("payload") || err != nil {
+				writeResult <- fmt.Errorf("Write = %d, %v; want full write", n, err)
+				return
+			}
+			writeResult <- nil
+		}()
+		select {
+		case <-writer.started:
+		case <-time.After(time.Second):
+			t.Fatal("Write did not enter the blocking writer")
+		}
+
+		closeStarted := make(chan struct{})
+		closeResult := make(chan error, 1)
+		go func() {
+			close(closeStarted)
+			closeResult <- file.Close()
+		}()
+		<-closeStarted
+		select {
+		case err := <-closeResult:
+			t.Fatalf("Close completed while Write was blocked: %v", err)
+		case <-time.After(20 * time.Millisecond):
+		}
+		if closer.calls != 0 {
+			t.Fatalf("underlying Close calls while Write blocked = %d; want 0", closer.calls)
+		}
+
+		close(writer.release)
+		if err := <-writeResult; err != nil {
+			t.Fatal(err)
+		}
+		if err := <-closeResult; err != nil {
+			t.Fatalf("Close after Write completed: %v", err)
+		}
+		if closer.calls != 1 || !file.IsClosed() {
+			t.Fatalf("underlying Close calls=%d closed=%v; want 1, true", closer.calls, file.IsClosed())
+		}
+	})
+}
