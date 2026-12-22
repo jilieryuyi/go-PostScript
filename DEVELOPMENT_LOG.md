@@ -6551,3 +6551,11 @@
 - Source scan confirms no remaining three-result Pop assignment patterns in `vm/vm_test.go`.
 - Local gofmt/test run could not be performed because the environment cannot resolve github.com for repository checkout. Hosted CI results ignored as requested.
 - Plan: `docs/plans/2026-12-22-test-build-breakage-repair-increment-2100.md`.
+
+
+## Increment 2101 — 2026-12-22: reconcile repeated test build diagnostics
+- Re-read current `main` source at the reported object/lexer/VM locations.
+- Confirmed all three classes of reported compiler errors are already fixed in current `main`; no duplicate changes were applied.
+- The diagnostics match an older source snapshot. User should update local checkout to latest `main` and rerun.
+- Could not execute Go tests because `git clone` failed to resolve `github.com` in this environment. Hosted CI results intentionally ignored.
+- Plan: `docs/plans/2026-12-22-reconcile-repeated-test-build-diagnostics-increment-2101.md`.
