@@ -26857,3 +26857,51 @@ func TestReadWriteFileSharedShortWritePreservesPushbackAndDeferredReadError(t *t
 		t.Fatalf("Read after committed prefix = %d, %v; want EOF", n, err)
 	}
 }
+
+
+func TestReadWriteFileSharedShortWriteCoalescesCommittedPrefixAfterPushback(t *testing.T) {
+	stream := &sharedWriteCountStream{
+		writeCount: 1,
+		data:       []byte("a"),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var initial [1]byte
+	if n, err := file.Read(initial[:]); n != 1 || err != nil || initial[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, initial[0], err)
+	}
+	if n, err := file.Read(initial[:]); n != 0 || err != io.EOF {
+		t.Fatalf("initial EOF = %d, %v; want EOF", n, err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte after EOF: %v", err)
+	}
+
+	if n, err := file.Write([]byte("XY")); n != 1 || !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("short Write = %d, %v; want committed prefix and io.ErrShortWrite", n, err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending || file.eof {
+		t.Fatalf("state after short Write: pending=%v byte=%q coalesce=%v eof=%v; want pushback and reopened coalescing epoch",
+			file.hasPending, file.pendingByte, file.coalescePending, file.eof)
+	}
+	if got := string(stream.data); got != "aX" {
+		t.Fatalf("shared endpoint after short Write = %q; want aX (unaccepted Y absent)", got)
+	}
+
+	var combined [3]byte
+	if n, err := file.Read(combined[:]); n != 2 || err != nil || string(combined[:n]) != "aX" {
+		t.Fatalf("coalesced Read = %d, %q, %v; want 2, aX, nil", n, combined[:n], err)
+	}
+	if file.hasPending || file.coalescePending {
+		t.Fatalf("state after coalesced Read: pending=%v coalesce=%v; want both cleared", file.hasPending, file.coalescePending)
+	}
+	if got := string(stream.data); got != "" {
+		t.Fatalf("remaining shared endpoint bytes = %q; want empty", got)
+	}
+	if n, err := file.Read(combined[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after committed prefix = %d, %v; want EOF", n, err)
+	}
+}
