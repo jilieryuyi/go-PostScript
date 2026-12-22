@@ -5031,3 +5031,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Newly encountered Read-drain data+error: preserve queued pushback unread eligibility, as required by the focused regression.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Source commit: 6a69081756e70d96114f94313a0d192cd657f773.
+
+
+## Increment 2464 — IMPLEMENTED / VALIDATION PENDING
+- [x] Strengthened TestFileFlushRecoversAfterDataAndErrorFromSameRead to assert canUnread remains true when the current Flush drain itself returns data plus a non-EOF error while wrapper pushback remains queued.
+- [x] Failure diagnostics now include canUnread, distinguishing pending-byte retention from unread eligibility.
+- [x] Reused object/object_test.go; no new test file and no production-code change.
+- [ ] Focused, object-package, and full local Go tests pending; CI results ignored.
+- Test commit: 619c3043ce460d106e8ded065cfac074a3df56c1.
