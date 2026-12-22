@@ -3421,3 +3421,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - 用户报告对应行号为 38280、38296、38353，且失败期望与当前 main 的断言方向相反。可确认测试执行副本仍不是当前远程 main 的该文件版本（不是生产代码的新回归）。
 - 不以破坏 PostScript readhexstring 空白忽略语义或 readstring 文件所有权语义的方式迎合旧断言；不重复改动正确的生产代码/测试。
 - 下一步需要测试执行环境提供 `git rev-parse HEAD`、`git status --short` 以及 `git diff -- vm/vm_test.go`；同步至最新 main 后重跑。
+
+ 
+## Increment 2182 — IMPLEMENTED / VALIDATION PENDING
+- [x] 已修复 malformed BOS 完整帧导致 file token scanner 继续读到 EOF 并关闭文件的问题。
+- [x] BOS 128–131 现按声明长度读取；错误在帧边界返回，后续 token 保留。
+- [x] 使用现有 vm/vm_test.go 回归测试，无新增测试文件。
+- [ ] Go 专项/完整测试待执行；未声称通过。
+- 完成度：代码实现 100%；测试验证待完成。
+- 实现提交：be32b76aa25f6c64005407a018618f53aaad2277。
+- 计划：docs/plans/2026-12-22-malformed-bos-file-token-framing-increment-2182.md。
