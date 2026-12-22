@@ -536,9 +536,11 @@ func (f *File) Flush() error {
 		// could consume bytes behind the error and silently lose them. A later
 		// Flush can drain input after Read has delivered the deferred error.
 		if f.pendingErr != nil && f.pendingErr != io.EOF {
-			if f.sharedIO {
-				// The pushback byte remains queued, but its one-byte unread
-				// eligibility is revoked while Flush is blocked by the error.
+			// A queued wrapper-level pushback byte is independent of the
+			// unread history invalidated by the deferred host read error.
+			// Preserve its eligibility until the byte is consumed; Flush
+			// will clear it only after a complete drain succeeds.
+			if !f.hasPending {
 				f.canUnread = false
 			}
 			return f.pendingErr
@@ -563,10 +565,10 @@ func (f *File) Flush() error {
 						}
 						return countErr
 					}
-					if discarded > 0 {
+					if discarded > 0 && !f.hasPending {
 						// The host reader has advanced even if Discard also
-						// reports an error. Do not let UnreadByte replay a byte
-						// from before this partially completed Flush.
+						// reports an error. A wrapper-level pushback byte is
+						// still valid because it has not been consumed.
 						f.canUnread = false
 					}
 					if err != nil {
@@ -591,8 +593,11 @@ func (f *File) Flush() error {
 				if n > 0 {
 					emptyReads = 0
 					// Draining bytes advances the host reader even when a
-					// later read fails; invalidate stale UnreadByte history.
-					f.canUnread = false
+					// later read fails. Preserve eligibility only when a
+					// separate wrapper-level pushback byte is still queued.
+					if !f.hasPending {
+						f.canUnread = false
+					}
 				}
 				if readErr == io.EOF {
 					f.eof = true
