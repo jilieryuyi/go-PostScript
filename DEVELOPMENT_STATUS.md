@@ -4855,3 +4855,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Verified Close leaves final publication unchanged; reused object/object_test.go and its existing fixture, with no new test files or production changes.
 - [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
 - Test commit: 37ac1ed6e485c63270a84ac88db53282d5b48793.
+
+
+## Increment 2436 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a regression where a shared ReadWrite endpoint stages AB and its first Flush publishes A, blocks, then returns an error.
+- [x] Started Close while the first Flush holds the File lock and verified Close cannot complete early.
+- [x] After releasing Flush, verified its original error is preserved and Close retries Flush to publish the remaining B.
+- [x] Verified final publication is exactly AB, staging is empty, and endpoint Flush/Close calls are exactly 2/1.
+- [x] Verified Write after Close returns a closed-file error and does not mutate endpoint state or call counts.
+- [x] Reused object/object_test.go and the existing blocking shared endpoint fixture; no new files or production changes.
+- [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
+- Test commit: 4489ecef76f5630627f5c48e45ab6873bd88d10d.
