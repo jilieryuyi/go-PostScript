@@ -14522,10 +14522,15 @@ type sharedFlushAppendStream struct {
 	writeErr      error
 	flushLimit    int
 	eofWithData   bool
+	emptyReads    int
 }
 
 func (s *sharedFlushAppendStream) Read(p []byte) (int, error) {
 	s.readCalls++
+	if s.emptyReads > 0 {
+		s.emptyReads--
+		return 0, nil
+	}
 	if len(s.readable) == 0 {
 		return 0, io.EOF
 	}
@@ -16272,6 +16277,38 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		var one [1]byte
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("Read after Flush = %d, %v; want stable EOF", n, err)
+		}
+	})
+
+	t.Run("shared input no-progress Flush can be retried after output publication", func(t *testing.T) {
+		stream := &sharedFlushAppendStream{
+			readable:   []byte("input"),
+			staged:     []byte("output"),
+			emptyReads: 100,
+		}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); !errors.Is(err, io.ErrNoProgress) {
+			t.Fatalf("first Flush error = %v; want io.ErrNoProgress", err)
+		}
+		if stream.flushes != 1 || len(stream.readable) != len("inputoutput") || len(stream.staged) != 0 {
+			t.Fatalf("after interrupted Flush: flushes=%d readable=%q staged=%q", stream.flushes, stream.readable, stream.staged)
+		}
+		if file.IsClosed() {
+			t.Fatal("interrupted Flush closed the shared file")
+		}
+		stream.emptyReads = 0
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry Flush after no-progress: %v", err)
+		}
+		if stream.flushes != 2 || len(stream.readable) != 0 || len(stream.staged) != 0 {
+			t.Fatalf("after retry: flushes=%d readable=%q staged=%q; want two flushes and drained input", stream.flushes, stream.readable, stream.staged)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after retry Flush = %d, %v; want EOF", n, err)
 		}
 	})
 
