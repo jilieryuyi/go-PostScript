@@ -11,7 +11,7 @@ Lock down NewFile's conservative shared-endpoint detection across pointer, compa
 - Make no production change unless the audit or regression exposes a concrete defect.
 
 ## Acceptance
-- [ ] Add grouped identity comparison coverage to object/object_test.go.
+- [x] Add grouped identity comparison coverage to object/object_test.go.
 - [ ] Run focused tests and object package tests.
 - [ ] Run go test ./... -count=1 -v -timeout 10s.
 - [x] Ignore CI results and record local validation separately.
