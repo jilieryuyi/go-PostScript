@@ -30128,8 +30128,24 @@ func TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPre
 	if available, err := file.BytesAvailable(); err != nil || available != 1 {
 		t.Fatalf("BytesAvailable after first partial Flush = %d, %v; want one published byte", available, err)
 	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'o' {
+		t.Fatalf("Read first published byte = %d, %q, %v; want o", n, one[0], err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after consuming first published byte = %d, %v; want zero while suffix remains staged", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after first published prefix = %d, %v; want EOF before another publication", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after observing partial-publication EOF = %d, %v; want exhausted", available, err)
+	}
 	if n, err := file.Write([]byte("!")); n != 1 || err != nil {
-		t.Fatalf("first interleaved Write = %d, %v; want 1, nil", n, err)
+		t.Fatalf("first interleaved Write after EOF = %d, %v; want 1, nil", n, err)
+	}
+	if file.eof || file.pendingErr == io.EOF {
+		t.Fatalf("Write after partial-publication EOF did not reopen input: eof=%v pendingErr=%v", file.eof, file.pendingErr)
 	}
 	if string(stream.staged) != "ld!" {
 		t.Fatalf("staged bytes after first append = %q; want ld!", stream.staged)
@@ -30138,11 +30154,11 @@ func TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPre
 	if err := file.Flush(); !errors.Is(err, flushErr) {
 		t.Fatalf("second Flush = %v; want partial publication error", err)
 	}
-	if string(stream.readable) != "ol" || string(stream.staged) != "d!" {
-		t.Fatalf("after second partial Flush: readable=%q staged=%q; want ol/d!", stream.readable, stream.staged)
+	if string(stream.readable) != "l" || string(stream.staged) != "d!" {
+		t.Fatalf("after second partial Flush: readable=%q staged=%q; want l/d!", stream.readable, stream.staged)
 	}
-	if available, err := file.BytesAvailable(); err != nil || available != 2 {
-		t.Fatalf("BytesAvailable after second partial Flush = %d, %v; want two published bytes", available, err)
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after second partial Flush reopens input = %d, %v; want one newly published byte", available, err)
 	}
 	if n, err := file.Write([]byte("?")); n != 1 || err != nil {
 		t.Fatalf("second interleaved Write = %d, %v; want 1, nil", n, err)
@@ -30163,7 +30179,6 @@ func TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPre
 	if !file.eof || file.pendingErr != io.EOF || !file.WasFlushedToEOF() || file.IsClosed() {
 		t.Fatalf("final state: eof=%v pendingErr=%v flushedToEOF=%v closed=%v; want stable Flush EOF and open file", file.eof, file.pendingErr, file.WasFlushedToEOF(), file.IsClosed())
 	}
-	var one [1]byte
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after final Flush = %d, %v; want stable EOF", n, err)
 	}
