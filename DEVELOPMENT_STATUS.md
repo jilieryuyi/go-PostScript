@@ -3929,3 +3929,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：实现、回归断言、静态审查与计划记录 100%；Go 运行验证待执行（整体约 85%）。
 - 代码提交：`1b61ad3a2942dabb319a1fde53f1f6163ee93d33`；测试提交：`fdb4d09f5b38e4c697f9779b3b7e8d0af94d9ddf`。
 - 计划归档：`docs/plans/2026-12-22-file-close-recovery-marker-cleanup-increment-2317.md`。
+
+
+## Increment 2318 — PLANNED / REGRESSION EXTENSION
+- [x] 审计现有 `TestFileClosePreservesNestedFlushAndCloseErrorCauses`，确认它已验证 Flush/Close 双错误原因及二次 Close 幂等。
+- [ ] 在该既有用例中设置 readline recovery marker，验证双错误路径也执行完整终态清理。
+- [ ] 保留错误链、endpoint 调用次数和重复 Close 断言；不新增测试函数或文件。
+- [ ] 运行定向 Close、Object 包及全仓 Go 测试；忽略 CI 结果。
+- 当前进度：范围审计 25%；回归扩展与验证待完成。
+- 计划归档：`docs/plans/2026-12-22-file-close-combined-error-cleanup-increment-2318.md`。
