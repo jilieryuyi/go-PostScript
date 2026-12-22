@@ -250,6 +250,7 @@ func (f *File) Read(p []byte) (int, error) {
 			f.pendingErr = err
 			f.pendingDataEOF = err == io.EOF
 			if err == io.EOF {
+				f.observedDataEOF = true
 				f.eof = true
 			}
 			return n, nil
