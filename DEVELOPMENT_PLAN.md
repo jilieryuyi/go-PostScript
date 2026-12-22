@@ -10369,3 +10369,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 object/object_test.go；无生产代码修改、无新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：回归测试与静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2418 — 修复共享短写回归测试的 EOF fixture
+
+- [x] 根据 `TestReadWriteFileSharedShortWriteCoalescesCommittedPrefixAfterPushback` 失败栈定位 UnreadByte 资格丢失原因。
+- [x] 将该测试与连续短写测试的共享流 fixture 设置为 `eofWithData: true`，使最后一个输入字节与 EOF 同次返回。
+- [x] 保留生产代码对空读 EOF 后撤销 UnreadByte 资格的既有行为，不通过放宽生产逻辑迁就错误测试前置条件。
+- [x] 验证两个测试的 EOF 都经 File.Read 延迟交付，再验证共享 ReadWrite 的 UnreadByte 保留语义。
+- [x] 仅修改既有 object/object_test.go；无新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：fixture 修正与静态审查完成，运行验证待执行（约 85%）。
