@@ -10390,3 +10390,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 移除这两个测试中无必要的 EOF 预读及 `eofWithData` 配置；保留短写、pushback、提交前缀合并与最终 EOF 断言。
 - [x] 不修改生产代码，不新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+
+
+## Increment 2419 — 修正共享端点与 wrapper pushback 的断言边界
+
+- [x] 根据两项失败断言确认：`UnreadByte` 将 `a` 保存在 File wrapper 的 pendingByte 中，底层共享流已消费该字节。
+- [x] 将单次短写后的底层端点期望从 `aX` 修正为 `X`。
+- [x] 将连续短写后的底层端点期望从 `aXZ` 修正为 `XZ`。
+- [x] 保留 File.Read 层面的顺序断言：分别返回 `aX` 与 `aXZ`，确保 wrapper pushback 与底层已提交前缀正确合并。
+- [x] 保留未接受后缀不得进入端点的检查；无生产代码修改、无新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：断言修正与静态审查完成，运行验证待执行（约 85%）。
