@@ -23,8 +23,10 @@ import (
 // uses this distinction to roll back panic-local operand mutations without
 // discarding operands deliberately preserved by ordinary operator errors.
 type operatorPanicError struct {
-	name  string
-	value any
+	name          string
+	value         any
+	operandStack  *OperandStack
+	operandValues []object.Object
 }
 
 func (e *operatorPanicError) Error() string {
@@ -143,9 +145,14 @@ func (r *OperatorRegistry) Execute(name string, context *ExecutionContext) (err 
 
 	// Never hold the registry lock while invoking extension code: callbacks
 	// may register or inspect operators recursively.
+	operandStack := context.OperandStack
 	defer func() {
 		if recovered := recover(); recovered != nil {
-			err = &operatorPanicError{name: name, value: recovered}
+			panicErr := &operatorPanicError{name: name, value: recovered, operandStack: operandStack}
+			if operandStack != nil {
+				panicErr.operandValues = append([]object.Object(nil), operandStack.values...)
+			}
+			err = panicErr
 		}
 	}()
 	return operator(context)
