@@ -19127,6 +19127,71 @@ func TestFileBytesAvailableSerializesWithInFlightRead(t *testing.T) {
 	}
 }
 
+func TestFileReadSerializesWithInFlightSharedWriteDiscardingUnread(t *testing.T) {
+	stream := &blockingSharedReadWriteFile{
+		writeStarted: make(chan struct{}),
+		writeRelease: make(chan struct{}),
+		readStarted:  make(chan struct{}),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(stream.unblock)
+
+	writeResult := make(chan error, 1)
+	go func() {
+		n, err := file.WriteDiscardingUnread([]byte("w"))
+		if err == nil && n != 1 {
+			err = fmt.Errorf("WriteDiscardingUnread() = %d, nil; want 1", n)
+		}
+		writeResult <- err
+	}()
+	select {
+	case <-stream.writeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("WriteDiscardingUnread did not enter the shared endpoint")
+	}
+
+	readResult := make(chan error, 1)
+	go func() {
+		var one [1]byte
+		n, err := file.Read(one[:])
+		if err == nil && (n != 1 || one[0] != 'r') {
+			err = fmt.Errorf("Read() = %d, %q, nil; want 1, r", n, one[0])
+		}
+		readResult <- err
+	}()
+	select {
+	case <-stream.readStarted:
+		t.Fatal("Read reached the shared endpoint while WriteDiscardingUnread was blocked")
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	stream.unblock()
+	select {
+	case err := <-writeResult:
+		if err != nil {
+			t.Fatalf("in-flight WriteDiscardingUnread: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for in-flight WriteDiscardingUnread completion")
+	}
+	select {
+	case err := <-readResult:
+		if err != nil {
+			t.Fatalf("Read after WriteDiscardingUnread: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Read after WriteDiscardingUnread")
+	}
+	select {
+	case <-stream.readStarted:
+	default:
+		t.Fatal("Read never reached the shared endpoint after WriteDiscardingUnread completed")
+	}
+}
+
 func TestFileReadSerializesWithInFlightSharedWrite(t *testing.T) {
 	stream := &blockingSharedReadWriteFile{
 		writeStarted: make(chan struct{}),
