@@ -3201,3 +3201,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Keep regression tests in vm/vm_test.go; no new test file.
 - [ ] Make only evidence-backed production changes; local focused/full validation pending.
 - Plan: docs/plans/2026-12-22-string-reader-transient-error-recovery-increment-2153.md.
+
+
+## Increment 2153 — AUDIT COMPLETE / REPRODUCTION PENDING
+- [x] Traced deferred errors through File.Read/readStreamByte/readstring/readhexstring.
+- [x] Verified existing vm/vm_test.go regressions encode discard-on-error and retry-from-next-byte semantics.
+- [x] Static implementation matches those assertions; no source or test change justified.
+- [ ] Focused local reproduction pending; CI ignored.
