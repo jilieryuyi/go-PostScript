@@ -3218,3 +3218,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused and full Go tests not run: this execution environment cannot resolve github.com for a local clone. CI results ignored as requested.
 - Commit: `f374292a5e589c4c0b365368f65ba34b92c07aa6`.
 - Plan: `docs/plans/2026-12-22-string-reader-eof-close-lifecycle-increment-2154.md`.
+
+
+## Increment 2155 — IMPLEMENTED / VALIDATION PENDING
+- [x] Restored readstring/readhexstring EOF semantics: return EOF/partial result without closing the caller-owned File.
+- [x] Kept read/readline and other stream operators' EOF-triggered Close behavior, including host Close-error propagation.
+- [x] Reused vm/vm_test.go regressions; no new test file.
+- [ ] Focused and full Go tests not run in this environment; CI ignored as requested.
+- Source commit: 4e55518ead4ba3493d21d9d3284b9e96a550bcf1.
+- Plan: docs/plans/2026-12-22-string-reader-eof-lifecycle-correction-increment-2155.md.
+- Note: Increment 2154's universal-close assertion was incorrect and is superseded by this correction.
