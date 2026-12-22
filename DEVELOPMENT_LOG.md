@@ -8441,3 +8441,11 @@
 - 修改仅涉及 object/object_test.go，无新增文件及生产代码改动。
 - 修复提交：e29de3e97e4939c2b7fe0d17a02b10e018ef8744。
 - 本地定向及全量 Go 测试尚未执行；忽略 CI 结果。
+
+## 2026-12-23 — Increment 2445 第二次补充修复：UnreadByte 测试信号与释放幂等化
+- 复核当前 main 后，在 Len.started 已使用 sync.Once 的基础上，进一步消除测试中的 close-based goroutine 启动信号。
+- unreadStarted 改为容量 1 的 channel，由 goroutine 发送通知；release 改由 fixture 的 releaseOnce/unblock() 幂等控制，避免测试直接重复关闭释放 channel。
+- 保留原有 BytesAvailable 持锁、UnreadByte 等待、释放后按序完成的断言。
+- 修改仅涉及 object/object_test.go，无新增文件及生产代码改动。
+- 修复提交：50c7b4d5cdf80991cc0afb21af2732ec18e733c0。
+- 本地测试尚未执行；CI 结果忽略。
