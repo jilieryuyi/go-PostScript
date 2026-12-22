@@ -9218,3 +9218,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Runtime tests and hosted CI acceptance pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Final test commit: `4c0b66d1aaba2c11ca58d07e82d33069ee34c3a1`; plan update `a0269509350321077812ff6f91959d0ef1c705ce`.
+
+
+## Increment 2035 — BOS TokenFile empty-composite and EOF
+- Test fixture/assertion correction: complete (100%).
+- Focused runtime test: pending.
+- Full local test suite: pending.
+- Production code changed: no.
+- CI: ignored per user instruction.
+- Commit: `a7be699bd7967a021254b4b9a6f561fed6338b16`.
