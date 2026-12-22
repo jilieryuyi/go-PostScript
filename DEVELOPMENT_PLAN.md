@@ -12336,3 +12336,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 忽略。
 - 完成度：静态审查与回归编写完成；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-invalid-discard-unread-api-increment-2600.md`。
+
+
+## Increment 2601 — Fresh UnreadByte history after Discard recovery
+
+- [x] 扩展既有 invalid Discard 表格测试，验证异常推进量使旧 host-read history 失效。
+- [x] 交付保留的 pushback 后，确认旧历史的 `UnreadByte` 被拒绝。
+- [x] 随后从 host 成功读取新字节，确认新的 `UnreadByte` 历史可以正常建立、回放。
+- [x] retry Flush 后确认 host 只读取新字节一次，最终进入稳定 EOF。
+- [x] 保留零进度 + host error 对照；测试仍集中于 `object/object_test.go`，无生产代码、fixture 或测试文件新增。
+- [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 忽略。
+- 完成度：静态审查与回归编写完成；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-fresh-unread-history-increment-2601.md`。
