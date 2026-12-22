@@ -8324,3 +8324,18 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行 go test ./... -count=1 -v -timeout 10s；忽略 CI 结果。
 - 状态：测试已提交；当前远端 GitHub 文件编辑环境不提供 Go 本地执行能力，运行时验证待完成。
 - 测试提交：acb44835c08c30a8c48481a660e6df0cf2df128a。
+
+
+### Increment 2279 — 修复 Procedure Identity 嵌套区间视图权限传播
+
+- [x] 审查 `getinterval` 的 Procedure 视图路径，确认直接视图经 `ArrayViewForIdentity` 绑定 Identity，但其后续 `Array.Slice` 错误地产生独立权限快照。
+- [x] 为 `Array` 增加 Identity 访问状态继承标记：普通 Array 切片仍创建独立权限快照；Identity-backed 视图的后代切片继续共享同一访问状态。
+- [x] 在既有 `object/object_test.go` 增加嵌套切片回归测试，覆盖 identity、根视图、嵌套视图及兄弟视图同步收紧，并确认失败写入不修改底层数据。
+- [x] 在既有 `vm/vm_test.go` 增加 `getinterval` 端到端回归测试，验证嵌套视图 readonly 后 Procedure 及预先创建的其他视图同步受限。
+- [x] 保留普通 Array.Slice 的独立访问快照语义，不新增测试文件。
+- [ ] 执行新增 object/VM 定向测试及对应包全量测试。
+- [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：生产修复与回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
+- 生产修复提交：`91002325bfdf877277b282d89e3052807d352ecf`。
+- VM 测试提交：`f3c4e2a75ae29b1e3f75bc1a73c1afbd72359b5a`。
+- Object 测试提交：`9311ccc2ffb5216e459e30bc16a5a79846d7c62b`。
