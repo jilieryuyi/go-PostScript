@@ -3002,3 +3002,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Flush recovery fixture now matches its four-read assertion: initial byte, data+error, remaining bytes, EOF.
 - [x] Reported VM `t.Run` close now has an explicit trailing argument comma. Go 1.23 parser/gofmt accepted the equivalent minimal syntax.
 - [ ] Repository Go tests not run; no passing status claimed. CI ignored.
+
+
+## Increment 2109 — IMPLEMENTED / RUNTIME VALIDATION PENDING
+- [x] VM flushfile test call normalized to conventional `})` closure.
+- [x] Shared endpoint identity now uses explicit pointer identity for pointer-backed endpoints and comparable-value fallback.
+- [x] Added assertions that the two shared Flush regressions actually exercise a shared reader/writer endpoint.
+- [ ] The sequence-reader regression's reported 3-versus-4 host Read discrepancy still needs runtime tracing; its four-step expectation has not been weakened.
+- [ ] Focused object and VM tests not executable in this remote-edit workflow. Hosted CI ignored.
