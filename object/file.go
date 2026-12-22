@@ -606,6 +606,7 @@ func (f *File) Flush() error {
 		}
 		f.flushEOF = true
 		f.hasPending = false
+		f.coalescePending = false
 		f.canUnread = false
 	}
 	return nil
