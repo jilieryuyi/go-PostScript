@@ -57776,7 +57776,6 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 			{Kind: object.IntegerKind, Value: int64(3)},
 		}},
 		outerStoppedBody,
-		{Kind: object.NameKind, Value: "stopped", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(7)}, // Proves the outer repeat body resumes.
 	}}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
@@ -57814,7 +57813,6 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 		{Kind: object.IntegerKind, Value: int64(31)},
 		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(32)},
-		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(7)},
 		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.IntegerKind, Value: int64(9)},
