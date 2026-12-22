@@ -8670,3 +8670,9 @@
 - 修正 object/file.go：数据伴随非 EOF 错误时，只有 drain 前快照表明存在 unread-eligible pushback 且 pushback 仍排队，才保留 canUnread；没有 pushback 时撤销 canUnread。保留 Increment 2469 对首次 drain 错误与 pushback 的恢复逻辑。
 - 生产提交：4e9132a366a9e18dad792a4f6f18d70e578403c4。
 - 复用既有失败测试，无新增测试文件；Go 测试尚未执行，CI 结果忽略。
+
+## 2026-12-23 — Increment 2472：Flush 空读伴随错误时撤销 unread 资格
+- 对照审查 File.Read、UnreadByte、BytesAvailable 与 Flush：当没有 pushback 时，Flush drain 的空 host Read 同样会打断上一轮成功读取历史；该路径由现有逻辑撤销 canUnread，但缺少错误返回场景的独立回归保护。
+- 在 object/object_test.go 的 TestFileFlushInvalidatesUnreadAfterPartialInputProgress 中新增 empty host Read + non-EOF error 子测试，验证 Flush 返回原错误、canUnread=false 且 UnreadByte 被拒绝。
+- 测试提交：45497c8ac24b0a638f565932e4eb2963f15af04b；未修改生产逻辑，未新增测试文件。
+- Go 测试尚未执行；CI 结果忽略。
