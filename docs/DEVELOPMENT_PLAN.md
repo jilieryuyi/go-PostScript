@@ -8480,3 +8480,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；远端 GitHub 编辑环境无本地 Go shell，运行验证待执行。
 - [x] 忽略 CI 结果。
 - 完成度：测试用例与静态审查完成，运行验证待执行（约 85%）。
+
+
+### Increment 2428 — Close 遇到部分发布 Flush 错误后的终态与错误稳定性
+
+- [x] 在既有 `object/object_test.go` 新增 Close 回归测试，复用 `sharedFlushAppendStream`。
+- [x] 预置 data+non-EOF read error、pushback 字节及待写输出 XY，再触发 Close。
+- [x] 验证 Close 的 writer Flush 仅发布前缀 X 并返回错误，底层 Close 仍被调用一次；未发布后缀 Y 不被误认为已提交。
+- [x] 验证 Close 返回值与 CloseError 同时保留 Flush error 和 endpoint Close error。
+- [x] 验证 Close 是终态：reader/writer/closer、pushback、deferred read error 及 unread/coalesce 状态全部释放。
+- [x] 验证重复 Close 不重试 Flush/Close、不重复发布字节，且 CloseError 保持首次关闭错误。
+- [x] 复用现有测试文件与 fixture，不新增文件、不修改生产代码。
+- [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；远端 GitHub 编辑环境无本地 Go shell，运行验证待执行。
+- [x] 忽略 CI 结果。
+- 完成度：测试用例与静态审查完成，运行验证待执行（约 85%）。
