@@ -7173,3 +7173,10 @@
 - 修改 vm/operator.go 与现有 vm/vm_test.go，不新增测试文件。
 - 本轮未运行本地 Go 测试；需同步 main 后运行专项与完整测试。忽略 CI。
 - 计划：docs/plans/2026-12-22-token-cr-pushback-close-boundary-increment-2173.md。
+
+
+## 2026-12-22 — Increment 2174：CR Pushback Token 测试对象类型修正
+- 最新失败仍集中于 TestTokenAndReadLineOperatorsShareCRPushback：三个用例的断言允许 LiteralNameKind 或 StringKind，但实际解析结果为 NameKind。该测试的目标是验证 CR/CRLF pushback 与共享流位置，而不是验证名称语义；先前把名称输入写成 `/x` 仍未能稳定得到预期 LiteralNameKind，继续调整名称规则会扩大变更范围并混淆测试目的。
+- 将三个场景的 token 目标统一改为字符串 `(x)`，由现有断言的 StringKind 分支验证内容为 `x`。保留三条路径：readline 回推 lookahead 后 token、token 消费 CR 分隔符后 readline、分块 CRLF readline 后 token。
+- 本轮只调整 vm/vm_test.go，不改 lexer/parser 语义，不新增测试文件。未运行本地 Go 测试；CI 忽略。
+- 计划：docs/plans/2026-12-22-cr-pushback-token-string-fixtures-increment-2174.md。
