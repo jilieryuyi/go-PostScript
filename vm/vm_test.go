@@ -51874,3 +51874,183 @@ func TestCvlitProcedureNestedViewsAloadAstoreAliasesAndAtomicity(t *testing.T) {
 		}
 	})
 }
+
+
+func TestCvlitProcedureNestedViewsGetPutAndIntervalBoundsAreAtomic(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: value}
+	}
+	procedure := object.Object{
+		Kind: object.ProcedureKind,
+		Identity: &object.Identity{},
+		Children: []object.Object{integer(10), integer(20), integer(30), integer(40), integer(50), integer(60)},
+	}
+	ctx, err := NewExecutionContext(16, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.OperandStack.Push(procedure); err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Execute("cvlit", ctx); err != nil {
+		t.Fatalf("cvlit: %v", err)
+	}
+	root, err := ctx.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	rootArray, ok := root.Value.(*object.Array)
+	if root.Kind != object.ArrayKind || !ok || rootArray == nil {
+		t.Fatalf("cvlit result = %#v; want managed array", root)
+	}
+	makeInterval := func(source object.Object, start, count int64) object.Object {
+		t.Helper()
+		for _, operand := range []object.Object{source, integer(start), integer(count)} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("getinterval [%d,%d): %v", start, start+count, err)
+		}
+		view, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return view
+	}
+	outer := makeInterval(root, 1, 5)
+	nested := makeInterval(outer, 1, 3) // backing interval [2,5)
+	nestedArray, ok := nested.Value.(*object.Array)
+	if nested.Kind != object.ArrayKind || !ok || nestedArray == nil {
+		t.Fatalf("nested view = %#v; want managed array", nested)
+	}
+	sibling := makeInterval(root, 0, 6)
+	siblingArray := sibling.Value.(*object.Array)
+
+	t.Run("get and put indices are relative to the deepest view", func(t *testing.T) {
+		for _, operand := range []object.Object{nested, integer(1)} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("get", ctx); err != nil {
+			t.Fatalf("get nested index 1: %v", err)
+		}
+		got, err := ctx.OperandStack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != int64(40) {
+			t.Fatalf("get nested[1] = %#v, %v; want 40", got, err)
+		}
+
+		for _, operand := range []object.Object{nested, integer(0), integer(33)} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("put", ctx); err != nil {
+			t.Fatalf("put nested index 0: %v", err)
+		}
+		want := []int64{10, 20, 33, 40, 50, 60}
+		for i, expected := range want {
+			if got := procedure.Children[i]; got.Kind != object.IntegerKind || got.Value != expected {
+				t.Fatalf("Procedure.Children[%d] = %#v; want %d", i, got, expected)
+			}
+			aliasValue, err := siblingArray.Get(i)
+			if err != nil || aliasValue.Kind != object.IntegerKind || aliasValue.Value != expected {
+				t.Fatalf("sibling[%d] = %#v, %v; want %d", i, aliasValue, err, expected)
+			}
+		}
+	})
+
+	t.Run("nested getinterval inherits identity restriction and remains readable", func(t *testing.T) {
+		if err := nestedArray.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		for name, access := range map[string]object.Access{
+			"identity": procedure.Identity.Access(),
+			"root": rootArray.Access(),
+			"outer": outer.Value.(*object.Array).Access(),
+			"sibling": siblingArray.Access(),
+		} {
+			if access != object.ReadOnly {
+				t.Errorf("%s access = %v; want ReadOnly", name, access)
+			}
+		}
+		readOnlyChild := makeInterval(nested, 1, 2)
+		childArray := readOnlyChild.Value.(*object.Array)
+		if childArray.Access() != object.ReadOnly {
+			t.Fatalf("getinterval child access = %v; want ReadOnly", childArray.Access())
+		}
+		for _, operand := range []object.Object{readOnlyChild, integer(0)} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("get", ctx); err != nil {
+			t.Fatalf("get from readonly child: %v", err)
+		}
+		value, err := ctx.OperandStack.Pop()
+		if err != nil || value.Kind != object.IntegerKind || value.Value != int64(40) {
+			t.Fatalf("readonly child get = %#v, %v; want 40", value, err)
+		}
+	})
+
+	t.Run("invalid get put and getinterval preserve stack and storage", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			operator string
+			operands []object.Object
+		}{
+			{name: "negative get", operator: "get", operands: []object.Object{nested, integer(-1)}},
+			{name: "get at nested length", operator: "get", operands: []object.Object{nested, integer(3)}},
+			{name: "negative put", operator: "put", operands: []object.Object{nested, integer(-1), integer(99)}},
+			{name: "put at nested length", operator: "put", operands: []object.Object{nested, integer(3), integer(99)}},
+			{name: "negative getinterval", operator: "getinterval", operands: []object.Object{nested, integer(-1), integer(1)}},
+			{name: "getinterval past nested end", operator: "getinterval", operands: []object.Object{nested, integer(2), integer(2)}},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				for _, operand := range tc.operands {
+					if err := ctx.OperandStack.Push(operand); err != nil {
+						t.Fatal(err)
+					}
+				}
+				before := cloneObjectSliceForTest(ctx.OperandStack.values)
+				childrenBefore := cloneObjectSliceForTest(procedure.Children)
+				err := registry.Execute(tc.operator, ctx)
+				if err == nil {
+					t.Fatalf("%s unexpectedly accepted invalid nested index/range", tc.operator)
+				}
+				if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+					t.Fatalf("failed %s changed operand stack", tc.operator)
+				}
+				if !reflect.DeepEqual(procedure.Children, childrenBefore) {
+					t.Fatalf("failed %s changed Procedure backing storage", tc.operator)
+				}
+				if procedure.Identity.Access() != object.ReadOnly || rootArray.Access() != object.ReadOnly || siblingArray.Access() != object.ReadOnly {
+					t.Fatalf("failed %s changed shared access restrictions", tc.operator)
+				}
+				ctx.OperandStack.values = nil
+			})
+		}
+	})
+
+	t.Run("readonly put rejects before mutation and preserves operands", func(t *testing.T) {
+		for _, operand := range []object.Object{nested, integer(0), integer(88)} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		before := cloneObjectSliceForTest(ctx.OperandStack.values)
+		childrenBefore := cloneObjectSliceForTest(procedure.Children)
+		if err := registry.Execute("put", ctx); err == nil || !strings.Contains(err.Error(), "not writable") {
+			t.Fatalf("put readonly nested view = %v; want not-writable error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) {
+			t.Fatal("failed readonly put changed operand stack")
+		}
+		if !reflect.DeepEqual(procedure.Children, childrenBefore) {
+			t.Fatal("failed readonly put changed Procedure backing storage")
+		}
+	})
+}
