@@ -8481,3 +8481,11 @@
 - 保留原并发顺序和断言，仅修改 object/object_test.go，无生产代码改动及新增文件。
 - 修复提交：7046289471ceea1bc2abb12c5a2ce4c8105f6a03、9f023676b9163af4e36b8ad78941b3ef0006f7df。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+## 2026-12-23 — Increment 2450：阻塞 Close/Flush fixture 幂等释放
+- 审查阻塞 Close/Flush 测试，发现 blockingFileCloser、blockingUnreadFlushFileReader、orderedBlockingFlushWriter、blockingFileFlusher 仍使用裸 release channel，部分测试没有 Cleanup，且正常路径直接 close。
+- 为四类 fixture 增加 sync.Once 保护的 unblock()；所有对应实例注册 t.Cleanup，并将直接关闭替换为 unblock()。
+- 覆盖 6 个 blockingFileCloser、1 个 blockingUnreadFlushFileReader、1 个 orderedBlockingFlushWriter、2 个 blockingFileFlusher 实例。
+- 静态核对 10 个相关测试函数，确认 Cleanup 位于 fixture 初始化之后，正常释放路径幂等；改动仅在 object/object_test.go。
+- 修复提交：5687bf858dd475d16e4b6658b53e52182d59ff6b。
+- 本地 Go 测试尚未执行；CI 结果忽略。
