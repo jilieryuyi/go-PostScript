@@ -9417,3 +9417,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 完成度：代码审查与回归编写 100%；运行验证待执行，不宣称测试通过。
 - 测试提交：`633f71fdc82db4cccab8cda1fbb520a441bde4ad`。
 - 计划归档：`docs/plans/2026-12-22-invalid-shared-write-pushback-increment-2307.md`（`2f8c412e29720e06757336c98551d83c58c7fd6c`）。
+
+
+### Increment 2308 — Validate buffered Discard counts during File.Flush
+
+- [x] 修复 `object/file.go`：Flush 对 `Discard(buffered)` 的返回计数先做范围校验；负数或超过请求长度时返回明确的 invalid-count 错误。
+- [x] 非法计数与底层错误同时出现时使用 `errors.Join` 保留两类错误；合法短丢弃仍返回 `io.ErrUnexpectedEOF`，普通底层错误仍原样返回。
+- [x] 在既有 `object/object_test.go` 扩展 discard 回归：普通错误、短丢弃、负计数、超长计数、非法计数叠加底层错误。
+- [x] 测试仍集中在 Object 模块现有文件，无新增测试文件。
+- [ ] 定向 Flush/discard 回归、`go test ./object -count=1` 与全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行。
+- [x] 忽略 CI 结果。
+- 完成度：缺陷修复与回归编写 100%；运行验证待执行，不宣称测试通过。
+- 生产提交：`a5d917952ea29876b3de9619eb2a3ba8eec53af9`。
+- 测试提交：`5903a7d15d9248d0a804739fde92e93a50119648`、`d5ecedd85dbf0814ed8bac7b2a383e0f979158f4`。
+- 计划归档：`docs/plans/2026-12-22-buffered-discard-count-validation-increment-2308.md`（`625c1d8848b6dc57ad4a3147aba3ccab2aa65822`）。
