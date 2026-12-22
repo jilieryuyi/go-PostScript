@@ -11964,3 +11964,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 `object/object_test.go` 现有父测试、`sharedFlushAppendStream` 与 availability wrapper；无新增测试文件、测试函数或 fixture，无生产代码修改。
 - [ ] 本地 Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
 - 完成度：回归用例已提交；运行验证待执行（约 85%）。
+
+
+## Increment 2573 — partial shared Write 与 deferred EOF pushback 的顺序恢复
+
+- [x] 在现有 `TestReadWriteFileSharedEndpointStateTransitions` 中补充 partial Write 交错场景：reader 返回 data+EOF，UnreadByte 排队旧字节，shared Write 接受前缀后同时返回 writer error。
+- [x] 断言 partial Write 开启新输入 epoch、清除旧 deferred EOF，同时保留 pushback 并启用 coalescing，读取顺序为 pushback `a` 后接收前缀 `x`。
+- [x] 断言合并读取后 EOF 重新作为新 epoch 的 deferred EOF 交付；随后重试写入未接受后缀 `y`，验证再次恢复读取且顺序正确。
+- [x] 复用 `object/object_test.go` 既有父测试与 `partialWriteSharedStream`，不新增测试文件/fixture，不修改生产代码。
+- [ ] 本地定向 Go 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
+- 完成度：回归用例已提交，需执行测试验证（约 85%）。
