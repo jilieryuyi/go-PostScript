@@ -5082,3 +5082,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 修复：快照输入 drain 前的 pushback unread 资格；只有在首次 drain 读取以非 EOF 错误中止且 pushback 仍存在时恢复。成功推进后不恢复旧历史。
 - 关联失败：TestFileFlushRecoversAfterDataAndErrorFromSameRead；TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError。
 - Go 专项及全量测试尚未执行；完成度约 85%。
+
+## Increment 2470 — 多步 Flush drain 后续错误的 unread 状态
+
+- 状态：IMPLEMENTED / LOCAL TEST PENDING
+- 测试：新增 TestFileFlushDoesNotRestoreUnreadAfterEarlierDrainProgress，覆盖首个 drain 成功、后续 drain 返回数据+非 EOF 错误的场景。
+- 预期：wrapper pushback 保留；由于 drain 已成功推进，旧 canUnread 不恢复；重试 Flush 最终到达 EOF。
+- 文件：仅修改 object/object_test.go，复用 sequenceFileReader/fileReadResult。
+- Go 专项及全量测试尚未执行；完成度约 85%。
