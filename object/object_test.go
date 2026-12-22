@@ -23468,3 +23468,91 @@ func TestFileCloseClearsReadLineErrorRecoveryMarker(t *testing.T) {
 		t.Fatal("second Close changed recovery marker state")
 	}
 }
+
+
+func TestFileWriteDiscardingUnreadPreservesPushbackUntilBytesCommit(t *testing.T) {
+	writeErr := errors.New("discarding write failed")
+	tests := []struct {
+		name          string
+		writeCount    int
+		writeErr      error
+		wantErr       error
+		wantInvalid   bool
+		wantPushback  bool
+	}{
+		{name: "zero bytes with writer error", writeCount: 0, writeErr: writeErr, wantErr: writeErr, wantPushback: true},
+		{name: "zero bytes without writer error", writeCount: 0, wantErr: io.ErrShortWrite, wantPushback: true},
+		{name: "partial bytes with writer error", writeCount: 1, writeErr: writeErr, wantErr: writeErr},
+		{name: "partial bytes without writer error", writeCount: 1, wantErr: io.ErrShortWrite},
+		{name: "all bytes committed", writeCount: 2},
+		{name: "invalid count with writer error", writeCount: 3, writeErr: writeErr, wantInvalid: true, wantPushback: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stream := &sharedWriteCountStream{
+				writeCount: tt.writeCount,
+				writeErr:   tt.writeErr,
+				data:       []byte("ab"),
+			}
+			file, err := NewFile(stream, stream, nil, FileReadWrite)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			var one [1]byte
+			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+				t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+			}
+			if err := file.UnreadByte(); err != nil {
+				t.Fatalf("UnreadByte before write: %v", err)
+			}
+
+			n, writeErr := file.WriteDiscardingUnread([]byte("XY"))
+			if tt.wantInvalid {
+				if n != 0 || writeErr == nil || !strings.Contains(writeErr.Error(), "invalid count") {
+					t.Fatalf("WriteDiscardingUnread = %d, %v; want invalid-count error", n, writeErr)
+				}
+				if !errors.Is(writeErr, writeErrCause(tt.writeErr)) {
+					t.Fatalf("invalid-count error %v does not preserve writer cause %v", writeErr, tt.writeErr)
+				}
+			} else {
+				if n != tt.writeCount {
+					t.Fatalf("WriteDiscardingUnread count = %d; want %d", n, tt.writeCount)
+				}
+				if tt.wantErr == nil {
+					if writeErr != nil {
+						t.Fatalf("WriteDiscardingUnread error = %v; want nil", writeErr)
+					}
+				} else if !errors.Is(writeErr, tt.wantErr) {
+					t.Fatalf("WriteDiscardingUnread error = %v; want %v", writeErr, tt.wantErr)
+				}
+			}
+
+			if file.hasPending != tt.wantPushback {
+				t.Fatalf("hasPending = %v; want %v", file.hasPending, tt.wantPushback)
+			}
+			if tt.wantPushback && file.pendingByte != 'a' {
+				t.Fatalf("pendingByte = %q; want a", file.pendingByte)
+			}
+			if file.canUnread {
+				t.Fatal("write attempt retained UnreadByte eligibility")
+			}
+
+			wantRead := "b" + string([]byte("XY")[:min(tt.writeCount, 2)])
+			if tt.wantPushback {
+				wantRead = "a" + wantRead
+			}
+			got := make([]byte, len(wantRead))
+			if _, err := io.ReadFull(file, got); err != nil {
+				t.Fatalf("read committed stream bytes: %v", err)
+			}
+			if string(got) != wantRead {
+				t.Fatalf("read bytes = %q; want %q", got, wantRead)
+			}
+			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+				t.Fatalf("Read after committed bytes = %d, %v; want stable EOF", n, err)
+			}
+		})
+	}
+}
