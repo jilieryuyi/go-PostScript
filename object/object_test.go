@@ -22824,3 +22824,94 @@ func TestNestedIdentityArrayPutRangeOverlappingViews(t *testing.T) {
 		}
 	})
 }
+
+
+// TestNestedIdentityArrayPutRangeSelfAliasEmptyRangesAndAccess verifies
+// self-aliasing copies, empty boundary operations, and permission checks on
+// nested Identity-backed views.
+func TestNestedIdentityArrayPutRangeSelfAliasEmptyRangesAndAccess(t *testing.T) {
+	t.Run("exact self alias is stable", func(t *testing.T) {
+		storage := []Object{
+			{Kind: IntegerKind, Value: int64(11)},
+			{Kind: IntegerKind, Value: int64(22)},
+			{Kind: IntegerKind, Value: int64(33)},
+			{Kind: IntegerKind, Value: int64(44)},
+		}
+		identity := &Identity{}
+		root, err := ArrayViewForIdentity(storage, identity)
+		if err != nil {
+			t.Fatal(err)
+		}
+		parent, err := root.Slice(1, 4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		child, err := parent.Slice(0, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		before := append([]Object(nil), storage...)
+		if err := child.PutRange(0, child.values); err != nil {
+			t.Fatalf("exact self PutRange: %v", err)
+		}
+		if err := child.PutRange(child.Len(), nil); err != nil {
+			t.Fatalf("empty end-boundary PutRange: %v", err)
+		}
+		if err := child.PutRange(0, []Object{}); err != nil {
+			t.Fatalf("empty start-boundary PutRange: %v", err)
+		}
+		for i := range storage {
+			if storage[i].Kind != before[i].Kind || storage[i].Value != before[i].Value {
+				t.Errorf("self/empty PutRange changed storage[%d]: got %#v want %#v", i, storage[i], before[i])
+			}
+		}
+		for name, view := range map[string]*Array{"root": root, "parent": parent, "child": child} {
+			if view.Access() != ReadWrite || view.state != root.state {
+				t.Errorf("%s access/state changed: access=%v sharedState=%v", name, view.Access(), view.state == root.state)
+			}
+		}
+	})
+
+	for _, access := range []Access{ReadOnly, ExecuteOnly, NoAccess} {
+		t.Run(fmt.Sprintf("restricted nested view rejects empty and non-empty PutRange at access %v", access), func(t *testing.T) {
+			storage := []Object{
+				{Kind: IntegerKind, Value: int64(1)},
+				{Kind: IntegerKind, Value: int64(2)},
+				{Kind: IntegerKind, Value: int64(3)},
+			}
+			identity := &Identity{}
+			root, err := ArrayViewForIdentity(storage, identity)
+			if err != nil {
+				t.Fatal(err)
+			}
+			parent, err := root.Slice(1, 3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			child, err := parent.Slice(0, 2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := child.SetAccess(access); err != nil {
+				t.Fatalf("child.SetAccess(%v): %v", access, err)
+			}
+			before := append([]Object(nil), storage...)
+			if err := child.PutRange(child.Len(), nil); err == nil {
+				t.Fatal("empty boundary PutRange unexpectedly succeeded on restricted view")
+			}
+			if err := child.PutRange(0, []Object{{Kind: IntegerKind, Value: int64(9)}}); err == nil {
+				t.Fatal("non-empty PutRange unexpectedly succeeded on restricted view")
+			}
+			for i := range storage {
+				if storage[i].Kind != before[i].Kind || storage[i].Value != before[i].Value {
+					t.Errorf("rejected PutRange changed storage[%d]: got %#v want %#v", i, storage[i], before[i])
+				}
+			}
+			for name, view := range map[string]*Array{"root": root, "parent": parent, "child": child} {
+				if view.Access() != access {
+					t.Errorf("%s access = %v, want shared %v", name, view.Access(), access)
+				}
+			}
+		})
+	}
+}
