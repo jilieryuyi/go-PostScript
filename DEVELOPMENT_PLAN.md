@@ -8280,3 +8280,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：源代码及既有测试修复已提交到 `main`；运行验证待完成。忽略 CI 结果。
 - 提交：`844629f14e31167afde931d10e17df16964bc2c8`、`121459a04e82f8451170a6aef251af649d11acd2`、`efa373a4271f3d08b5a1c7cf7e719b9ad1c22520`。
 - 后续整理提交：`a81f5277712349f6b84ec453b67acc7fa79b7f97`（移除冗余分支，未知可用量统一返回 -1）。
+
+
+## Increment 2210 — 清理剩余 BOS 测试语法错误并复核 File 可用量
+- [x] 根据新报错行号重新检查当前 `main`；确认同一 BOS 测试组中还有 3 处数组读取语句与后续 `if` 被拼接的问题（包含本次报错附近及另一组同类断言）。
+- [x] 修复全部 3 处拼接，逐一检查 `vm/vm_test.go` 中所有 `tokenTestArrayValues(t, bos)` 语句，确认没有同一行追加控制语句的残留。
+- [x] 复核 `object/file.go` 的 `BytesAvailable`：已知 `Len/Buffered` 优先提供真实缓存量；未知 reader 返回 -1；deferred EOF 不应提前被当作已消费 EOF；pushback 存在时优先计入 1 字节。
+- [x] 复核现有 Buffered Reader 测试已先执行 `Peek(3)`，再断言 3/2 字节，不额外新增测试文件。
+- [ ] 本地运行 `gofmt`、object/vm 专项及 `go test ./... -count=1 -v -timeout 10s`；GitHub 文件接口不提供本地 Go 执行能力，因此不能将静态复核记为测试通过。CI 结果忽略。
+- 状态：源码语法修复已提交；测试运行验证待本地完成。
+- 提交：`cccb2ad403221c587b9aeb02b7afd19eabd763df`、`c3423622f9bbe8a55cb0d3e9f43b5751da8ab367`。
