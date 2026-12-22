@@ -38371,7 +38371,7 @@ func TestTokenThenReadLineConsumesDeferredEOFAfterCR(t *testing.T) {
 		t.Fatalf("token stack = %#v; want object and true", context.OperandStack.values)
 	}
 	token, tokenOK := context.OperandStack.values[0], context.OperandStack.values[1]
-	if token.Kind != object.LiteralNameKind || token.Value != "x" ||
+	if token.Kind != object.NameKind || token.Value != "x" || !token.Executable ||
 		tokenOK.Kind != object.BooleanKind || tokenOK.Value != true {
 		t.Fatalf("token result = %#v / %#v; want x / true", token, tokenOK)
 	}
@@ -38441,7 +38441,7 @@ func TestTokenThenReadLineAcrossChunkedCRLF(t *testing.T) {
 		return cloneObjectSliceForTest( context.OperandStack.values)
 	}
 	token := execute("token")
-	if token[0].Kind != object.LiteralNameKind || token[0].Value != "x" ||
+	if token[0].Kind != object.NameKind || token[0].Value != "x" || !token[0].Executable ||
 		token[1].Kind != object.BooleanKind || token[1].Value != true {
 		t.Fatalf("token = %#v; want x / true", token)
 	}
