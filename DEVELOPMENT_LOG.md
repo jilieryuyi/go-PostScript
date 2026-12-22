@@ -7321,3 +7321,9 @@
 - 仅改 `vm/vm_test.go`，不改生产逻辑，不新增文件。提交：`c400c7c941741caf12def041022915f6734fb2b1`。
 - 专项和全量 Go 测试尚未执行，不能宣称通过；忽略 CI。
 - 计划：`docs/plans/2026-12-22-file-token-bos-string-name-endian-increment-2188.md`。
+
+ 
+## 2026-12-22 — Increment 2188 重复失败报告核查
+- 再次收到的错误仍是旧测试断言的诊断文本 `BOS result = ...; want [42] / true`，与已提交修复后的诊断不同。
+- 从 GitHub main 回读当前 `vm/vm_test.go`（blob `0672526585c1f213c2efbf680779404fad63a583`）：little-endian BOS header / integer record 已按字节序构造；数组断言兼容 runtime Array 和 inline Children；后续裸名称按 executable NameKind 断言；尾部含 whitespace delimiter。当前函数不会产生所报告的旧 `BOS result` 文本。
+- GitHub 代码搜索未命中旧断言文本。未进行无证据的重复代码修改；要求核对运行工作树提交号和实际源码。测试仍未执行，CI 忽略。
