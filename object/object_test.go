@@ -28472,6 +28472,38 @@ func (r *flushZeroProgressReader) Read([]byte) (int, error) {
 
 // TestFileFlushCanRetryAfterReaderNoProgress verifies a failed input Flush
 // leaves the File retryable when the reader temporarily returns no progress.
+func TestFileFlushNoProgressInvalidatesPreviousUnreadHistory(t *testing.T) {
+	results := []fileReadResult{{data: []byte("A")}}
+	for i := 0; i < 100; i++ {
+		results = append(results, fileReadResult{})
+	}
+	reader := &sequenceFileReader{results: results}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'A' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, A, nil", n, one[0], err)
+	}
+	if !file.canUnread {
+		t.Fatal("initial successful Read did not enable UnreadByte")
+	}
+	if err := file.Flush(); !errors.Is(err, io.ErrNoProgress) {
+		t.Fatalf("Flush after repeated empty reads = %v; want io.ErrNoProgress", err)
+	}
+	if file.canUnread {
+		t.Fatal("empty reads during Flush left stale UnreadByte history eligible")
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte succeeded after empty reads during Flush")
+	}
+	if file.IsClosed() || file.eof || file.WasFlushedToEOF() {
+		t.Fatalf("state after no-progress Flush: closed=%v eof=%v flushedToEOF=%v; want open and non-terminal",
+			file.IsClosed(), file.eof, file.WasFlushedToEOF())
+	}
+}
+
 func TestFileFlushCanRetryAfterReaderNoProgress(t *testing.T) {
 	reader := &flushZeroProgressReader{remaining: 100}
 	file, err := NewFile(reader, nil, nil, FileReadOnly)
