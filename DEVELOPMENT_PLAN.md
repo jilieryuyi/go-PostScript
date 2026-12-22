@@ -11526,3 +11526,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试和 fixture，无生产代码修改、无新增测试函数/fixture/文件。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
 - 完成度：回归断言及计划记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2530 — 消费 queued pushback 后的后续部分 Flush
+
+- [x] 扩展既有 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`：第三次部分 Flush 后只消费 queued pushback `l`，保留已发布但尚未读取的 `d`。
+- [x] 在 pushback 已消费、无 queued byte 的状态下执行第四次部分 Flush，发布 `!` 并保留 staged `?`。
+- [x] 验证后续 Flush 不会重建已消费的 pushback，`BytesAvailable` 准确反映未读的 `d!` 为 2。
+- [x] 验证读取顺序为 `d!`，底层读取记录为 `old!`，不会重放旧 pushback；最终 retry 仍完整交付 `old!?`。
+- [x] 复用既有测试和 fixture，无生产代码修改、无新增测试函数/fixture/文件。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
+- 完成度：回归断言及计划记录已提交，运行验证待本地执行（约 85%）。
