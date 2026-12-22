@@ -9638,3 +9638,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
 - Test commit: 4bf432c4aede05cfd5ec427de5338515875cda6e.
 - Plan: docs/plans/2026-12-22-bytesavailable-write-discarding-unread-increment-2348.md.
+
+
+## Increment 2349 — BytesAvailable across failed shared Flush publication and retry
+- [x] Extend existing TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry in object/object_test.go; no new test file.
+- [x] Assert BytesAvailable after consuming retained pushback still counts the published byte.
+- [x] Assert availability becomes zero after consuming published output but before EOF observation, then -1 after EOF is observed.
+- [x] Keep existing retry assertions to verify successful retry does not republish consumed bytes or disturb terminal EOF.
+- [ ] Run focused test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; connected GitHub file interface has no local Go shell. CI ignored.
+- Completion: regression and static review complete; runtime validation pending (approximately 80%).
+- Test commit: 783b5caebee0aa51100b6ce657b2fd15a8df40ff.
+- Plan: docs/plans/2026-12-22-bytesavailable-failed-shared-flush-retry-increment-2349.md.
