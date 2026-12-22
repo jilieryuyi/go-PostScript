@@ -4784,3 +4784,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused object/object_test.go and sharedFlushAppendStream; no production changes and no new test files.
 - [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
 - Test commit: a323347295d7f9d953c5892b84ad2e1a48f8bad2.
+
+
+## Increment 2429 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added regression for two partial Writes with distinct writer errors, followed by successful suffix retries.
+- [x] Verified consecutive Flush calls publish different prefix lengths (A, then BC) and return distinct errors.
+- [x] Verified Close's partial Flush publishes D exactly once after the prior ABC; appended EF remains uncommitted when endpoint Close runs.
+- [x] Verified Close preserves both its Flush error and endpoint Close error; repeated Close performs no additional Flush/Close and leaves CloseError unchanged.
+- [x] Reused object/object_test.go and sharedFlushAppendStream; no production changes and no new test files.
+- [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
+- Test commit: d74e5917f435c9cd1436b6a365dd1a37ca62e0fa.
