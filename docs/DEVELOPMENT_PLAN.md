@@ -8378,3 +8378,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：Procedure Identity 重叠 putinterval 回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
 - 测试提交：`86929145cbbe32e8c1cece10630244e71714e6f5`。
+
+
+### Increment 2283 — 覆盖 cvlit 后 Procedure 嵌套视图的 aload/astore 别名
+
+- [x] 审查 `aload`/`astore`：`aload` 经 `runtimeArray` 和 `Values` 执行可读性检查；`astore` 先检查目标写权限，再写入完整快照，成功后才消费操作数。
+- [x] 审查 `cvlit` 转换：Procedure 通过 `ArrayViewForIdentity` 转为共享 Identity 状态的根 Array；其后 `Slice` 继续共享该状态。
+- [x] 在既有 `vm/vm_test.go` 新增端到端测试，覆盖 `cvlit` 后两层 `getinterval` 创建的嵌套目标视图及兄弟视图。
+- [x] 验证 `astore` 只改动嵌套区间、写入反映到 Procedure Children 和兄弟视图，且成功返回原嵌套视图。
+- [x] 验证嵌套视图设为 ReadOnly 后限制传播到 Procedure Identity、根视图、外层视图及兄弟视图；只读别名仍可 `aload`，`astore` 失败时栈与底层 Children 不变。
+- [x] 不修改生产实现，不新增测试文件。
+- [ ] 执行新增定向 VM 测试及 VM 包全量测试。
+- [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：cvlit 嵌套视图的 aload/astore 别名与失败原子性回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
+- 测试提交：`92f2aa26cf4bcdc2ce83ad960fa0dd96b991a57f`。
