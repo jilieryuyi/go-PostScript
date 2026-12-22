@@ -11934,3 +11934,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留 retry 后累计 `abc`、本次新增 `c` 的双重断言；不修改生产代码、不增加测试文件。
 - [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：检查点位置已修正并提交；运行验证待完成（约 85%）。
+
+
+## Increment 2570 — 核对并闭合 retry 检查点编译错误
+
+- [x] 对照用户报告的 `readBytesBeforeRetry declared and not used / undefined` 检查 main 最新源码。
+- [x] 确认当前 `object/object_test.go` 仅有一个定义，位于目标 `data EOF without pushback is replaced by partial writer publication` 子测试内、读取 `b` 之后；同一作用域内的 retry 断言引用该变量。
+- [x] 确认相邻 pushback 子测试不再声明该变量，因此不会产生未使用局部变量。
+- [x] 最新 main 已包含上述修正（测试文件 blob `6340e8beecd16cfbe18b68855a74fcdbefc37de8`）；用户报错对应修正前的源码布局。无需再重复改动测试源码。
+- [ ] 用户需同步最新 main 后重跑 Go 编译/定向测试；本环境未执行 Go 测试。CI 结果忽略。
+- 完成度：源码作用域核验完成；运行验证待本地执行（约 90%）。
