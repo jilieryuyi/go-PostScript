@@ -8429,3 +8429,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 gofmt、`TestFileReadOperatorsPropagateEOFCloseErrorsAtomically`、`TestFileStringReadersLeaveFileOpenAtEOFAndPropagateExplicitCloseError`、`TestTokenFileOperatorNestedCompositeBoundaries` 及完整测试套件；当前工具无法运行 Go 命令，结果待本地验证。忽略 CI。
 - 状态：两处生产逻辑及一处测试 fixture 已提交 main；本地验证待执行。
 - 提交：c6a3ed22b7fd5b24cc0e4022f293178586f2fa32、fc38c70010d765db4c19c52babac2ca56fa96e9b。
+
+## Increment 2227 — 空输入 EOF 关闭器快照与转义 fixture 去歧义
+- [x] `readstring` 在开始读取前快照 `file.HasCloser()`；空数据 EOF 时按快照关闭宿主资源并传播关闭错误，避免 EOF 读取后再查询所有权状态。
+- [x] `readhexstring` 同样在开始读取前快照 closer 所有权；只有 EOF 时没有已解码字节且没有待补齐高位 nibble 才关闭，部分结果语义保持不变。
+- [x] 将嵌套转义字符串 fixture 改为 Go raw string literal，确保 PostScript 输入中明确只有一个反斜杠：`{ (a\)b) [1] }x`，不再依赖 Go 双引号字符串的反斜杠层级。
+- [ ] 本地 gofmt 及目标测试、完整 `go test ./... -count=1 -v -timeout 10s` 待执行；当前 GitHub 工具不能运行 Go 命令。忽略 CI。
+- 状态：生产代码与测试 fixture 已提交 main；本地验证待执行。
+- 提交：c823dbcc8fae0a8e3dda52a2a753d034f85238db、bf5a19d74d881e7d47897ab6317d9c3a816afecf。
