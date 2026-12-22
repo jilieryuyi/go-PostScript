@@ -36810,19 +36810,23 @@ func TestTokenFileOperatorBOSSharedArrayIdentity(t *testing.T) {
 				t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
 			}
 			wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
-			if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 2 ||
-				flag.Kind != object.BooleanKind || flag.Value != true {
-				t.Fatalf("BOS token results = %#v / %#v; want two-child array / true", wrapper, flag)
+			if flag.Kind != object.BooleanKind || flag.Value != true {
+				t.Fatalf("BOS token flag = %#v; want true", flag)
 			}
-			first, second := wrapper.Children[0], wrapper.Children[1]
-			if first.Kind != object.ArrayKind || second.Kind != object.ArrayKind ||
-				len(first.Children) != 1 || len(second.Children) != 1 {
-				t.Fatalf("BOS aliases = %#v / %#v; want one-element arrays", first, second)
+			wrapperValues := tokenTestArrayValues(t, wrapper)
+			if len(wrapperValues) != 2 {
+				t.Fatalf("BOS wrapper length = %d; want 2", len(wrapperValues))
+			}
+			first, second := wrapperValues[0], wrapperValues[1]
+			firstValues := tokenTestArrayValues(t, first)
+			secondValues := tokenTestArrayValues(t, second)
+			if len(firstValues) != 1 || len(secondValues) != 1 {
+				t.Fatalf("BOS aliases lengths = %d / %d; want one-element arrays", len(firstValues), len(secondValues))
 			}
 			if first.Value == nil || second.Value == nil || (first.Value == second.Value) != tc.want {
 				t.Fatalf("BOS array identities equal = %t; want %t", first.Value == second.Value, tc.want)
 			}
-			for i, child := range []object.Object{first.Children[0], second.Children[0]} {
+			for i, child := range []object.Object{firstValues[0], secondValues[0]} {
 				if child.Kind != object.IntegerKind || child.Value != int64(42) {
 					t.Errorf("array %d child = %#v; want integer 42", i, child)
 				}
@@ -36862,11 +36866,14 @@ func TestTokenFileOperatorBOSSelfReferentialArrayIdentity(t *testing.T) {
 		t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
 	}
 	wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
-	if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 1 ||
-		flag.Kind != object.BooleanKind || flag.Value != true {
-		t.Fatalf("BOS token results = %#v / %#v; want one-child array / true", wrapper, flag)
+	if flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("BOS token flag = %#v; want true", flag)
 	}
-	self := wrapper.Children[0]
+	wrapperValues := tokenTestArrayValues(t, wrapper)
+	if len(wrapperValues) != 1 {
+		t.Fatalf("BOS wrapper length = %d; want 1", len(wrapperValues))
+	}
+	self := wrapperValues[0]
 	if self.Kind != object.ArrayKind {
 		t.Fatalf("self-referential object = %#v; want array", self)
 	}
