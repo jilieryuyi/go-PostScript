@@ -12055,3 +12055,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 确认开发计划修订已在 `78a3d4e43f47c1bf6f45a01f8dc2870c43ebdad9` 提交；最新文件 blob 与上述修订一致。
 - [ ] 当前提供的失败日志仍对应修订前的测试源码/工作区；需将执行环境同步到最新 `main` 后重新运行定向测试及全量 Go 测试。没有将未执行的测试标记为通过。
 - 完成度：旧断言修复已在远端 `main`；重复失败的根因定位为测试工作区未包含修复提交，运行验证待同步后完成（约 90%）。
+
+## Increment 2581 — shared endpoint 写入状态转换覆盖审计
+
+- [x] 复核 `File.write` 的入口校验与状态迁移：nil/closed/read-only、空写、discard-unread 入口撤销 unread eligibility、writer count 校验、零进度、有效部分写入及正进度 EOF epoch 重开。
+- [x] 对照既有 `object/object_test.go` 回归覆盖：discard write 的 writer error/short write/invalid count 零进度、正进度部分写及重试、deferred non-EOF error 保序、data-bearing EOF 保留与重新开启；普通 `Write` 的 pushback coalescing 另有覆盖。
+- [x] 确认 `WriteDiscardingUnread` 在零进度/无效 count 时保留 queued pushback 和 deferred read error，但撤销 `canUnread`；仅在共享端点实际提交正字节时丢弃 wrapper pushback。当前实现与现有测试断言一致，本轮未发现足以支持生产代码改动的新缺陷。
+- [x] 保持相关回归集中在 `object/object_test.go`，不新增测试文件或重复 fixture。
+- [ ] 下一增量继续审计 `Flush` 与上述写入状态的交错，重点检查 deferred non-EOF error、pushback、部分 drain 及 flushfile EOF ownership 的组合。
+- [ ] 本地 Go 测试仍待可执行工作区同步到最新 `main` 后运行；本轮仅完成 GitHub 源码静态审计，不宣称测试通过；CI 结果忽略。
+- 完成度：写入状态迁移静态审计完成，Flush 交错审计与运行验证待后续（约 60%）。
