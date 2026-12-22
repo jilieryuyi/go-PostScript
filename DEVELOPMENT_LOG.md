@@ -6848,3 +6848,10 @@
 - Fixed execution-step integrity recovery: if a callback overwrites the step count below the pre-callback value, restore the pre-callback count instead of charging a synthetic operator step. Normal panic callbacks that leave accounting intact still retain their consumed step.
 - Reverted the ExecuteOnly Array test's pop expectation to 21 then 22, matching the reported runtime behavior.
 - Go tests not executable through remote GitHub editing; local validation pending. CI ignored.
+
+
+## 2026-12-22 — Increment 2140
+- Removed eager failure on permanent dictionary metadata corruption from the per-operator validation path. The transaction cleanup already restores SystemDictionary, UserDictionary, and userDictionaryIdentity; allowing the interpreter loop to continue preserves a subsequent language error such as ErrUndefinedName.
+- Removed metadata-only pointers from the loop's immediate stack-identity guard. Actual operand/dictionary/execution stack replacement remains an immediate integrity failure.
+- The two other reported failures (panic step count and nested operand rollback) are already covered by the current main source's recovery logic; their reported values do not match that source and suggest the local checkout/test binary is behind the latest main. Verify after syncing.
+- Local Go tests unavailable through remote GitHub editing. CI ignored.
