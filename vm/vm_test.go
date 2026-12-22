@@ -32466,11 +32466,12 @@ func TestReadHexStringThenTokenAtEOFClosesFileOnce(t *testing.T) {
 	if err := context.OperandStack.Push(fileObject); err != nil {
 		t.Fatal(err)
 	}
-	if err := interpreter.Execute(tokenProgram); err != nil {
-		t.Fatalf("repeated token on EOF-closed file: %v", err)
+	beforeClosedRead := cloneObjectSliceForTest(context.OperandStack.values)
+	if err := interpreter.Execute(tokenProgram); err == nil || !strings.Contains(err.Error(), "file is closed") {
+		t.Fatalf("repeated token on EOF-closed file error = %v; want file-closed error", err)
 	}
-	if context.OperandStack.Len() != 1 || context.OperandStack.values[0].Kind != object.BooleanKind || context.OperandStack.values[0].Value != false {
-		t.Fatalf("repeated token EOF stack = %#v; want false", context.OperandStack.values)
+	if !reflect.DeepEqual(context.OperandStack.values, beforeClosedRead) {
+		t.Fatalf("repeated token on EOF-closed file changed operands: got %#v, want %#v", context.OperandStack.values, beforeClosedRead)
 	}
 	if closer.calls != 1 {
 		t.Fatalf("closer calls after repeated EOF token = %d; want exactly 1", closer.calls)
