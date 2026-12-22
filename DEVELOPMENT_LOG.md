@@ -7628,3 +7628,12 @@
 - No production change and no new test source file. Test commits: 3411dc35516f07f6545f00514646764ad4d2d3df, 5fee8c3c9f528046f2e1c08acf073d0fa7770f43.
 - Local Go execution remains pending because this GitHub editing workflow does not provide a checked-out Go workspace; do not treat source commits or CI as runtime verification. CI ignored.
 - Plan: docs/plans/2026-12-22-write-discarding-unread-commit-boundaries-increment-2326.md.
+
+
+## 2026-12-22 — Increment 2327: Shared Flush partial publication before error
+- Audited the shared ReadWrite Flush ordering: writer Flush may publish bytes before returning an error, so read-side EOF ownership must be invalidated even though input draining does not proceed on that call.
+- Added a subtest to the existing TestReadWriteFileSharedEndpointStateTransitions using sharedFlushAppendStream. It starts from data-bearing EOF owned by readstring, queues the last byte, publishes only part of staged output, and returns a Flush error.
+- Assertions cover fresh EOF epoch, preserved/coalesced pushback, byte ordering, successful retry publication, stable flushfile EOF ownership, and open-file state.
+- No production change and no new test source file. Test commit: 043e1abc230ce7458e0513f681d01a7b7f1e63a2.
+- Local Go execution remains pending in this GitHub editing workflow; CI results ignored.
+- Plan: docs/plans/2026-12-22-shared-flush-partial-publication-error-increment-2327.md.
