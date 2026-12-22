@@ -9737,3 +9737,14 @@
 - Test commit: `1a8a550d998751ea5196eb69ab22a27d375ddc35`; plan commit: `4fcdce54218ec19d1448f1e7551ad723639dd69b`.
 - Focused and full Go tests remain pending local execution; connected GitHub interface has no local Go shell. CI results ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-partial-discard-zero-progress-retry-increment-2597.md`.
+
+
+## 2026-12-23 — Increment 2598: Zero-progress shared Discard with a host error
+
+- Extended the existing table-driven `TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAndRetries` with a valid zero count accompanied by a host Discard error.
+- Unlike negative or oversized counts, zero progress is a valid count. The implementation returns the original host error before considering the short-discard condition; since the host did not advance, queued pushback and its unread eligibility remain valid.
+- The test asserts the exact error identity, retained pushback and `canUnread`, then consumes the pushback and verifies a successful retry drains the published byte once and leaves stable flushfile EOF.
+- No production code or new test file added.
+- Test commit: `76fc3f67682dacb9153116c541668e13bb86c345`; plan commit: `71360b6952ff18d03bc572a142880bddf2c0c5d8`.
+- Focused and full Go tests remain pending local execution; connected GitHub interface has no local Go shell. CI results ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-zero-progress-discard-host-error-increment-2598.md`.
