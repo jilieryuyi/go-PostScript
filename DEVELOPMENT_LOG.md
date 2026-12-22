@@ -6809,3 +6809,9 @@
 - Fixed shared ReadWrite Flush completion: after Flush drains input through EOF, it now clears the deferred EOF token while retaining f.eof as the stable exhausted-state flag. This makes BytesAvailable return -1 immediately after Flush; subsequent Read still returns EOF via the eof fast path.
 - Rechecked the reported nested copy failure at vm/vm_test.go:45972 against current main. That line is now the source operand Push error check; the atomicity assertion is later in the test. The current test snapshots the stack after pushing source and destination, immediately before copy. The reported line therefore does not match current main's test layout and should be rerun after syncing.
 - Source commit: e2d7ca3f6d11997bcb6b2fc47d21a6faa9effb38. Tests not executed in remote editing environment; runtime verification pending. CI ignored.
+
+
+## 2026-12-22 — Increment 2134
+- Fixed the `aload` overflow fixture: `NewExecutionContext` takes operand-stack capacity as its first argument, but the test previously passed 4 while intending a capacity of 3. It now uses `(3, 2, 20)`, allowing the initial two operands while ensuring the expanded `aload` result exceeds capacity. No production `aload` change was warranted.
+- Hardened `object.File.Flush`: after a successful input flush, explicitly set the exhausted `eof` state and clear deferred EOF. This makes `BytesAvailable` return -1 after flush and preserves EOF for the next `Read`.
+- Source commits: `3f10ea1386d6599e42deaed7e6560f4005f0a2dd`; test commit: `6b35b7b08330b379087d5ea3d9a5e24e5fd65a57`. Tests not executed remotely; runtime verification pending. CI ignored.
