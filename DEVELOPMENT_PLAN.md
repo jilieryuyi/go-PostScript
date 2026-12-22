@@ -10458,3 +10458,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 object/object_test.go；无生产代码修改、无新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：回归测试与静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2425 — 并发 Close 期间 Access 查询的锁序列化覆盖
+
+- [x] 审计既有 `TestConcurrentSharedFileStateQueriesWaitForCloseToFinish`，确认其已覆盖 IsClosed、CanRead、CanWrite、HasCloser 与 CloseError，但遗漏不可变访问模式 Access。
+- [x] 在同一并发回归测试中加入 Access 查询，与其他状态查询及 CloseError 一样，验证底层 Close 阻塞期间查询不能越过 File 锁提前返回。
+- [x] 验证 Close 完成并释放锁后，Access 仍返回原始 FileReadWrite；其他能力状态仍反映已关闭状态。
+- [x] 仅修改既有 `object/object_test.go`，复用现有阻塞 endpoint fixture；未新增测试文件、未修改生产代码。
+- [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；按要求忽略 CI 结果。
+- 完成度：测试扩展与远程静态审查完成，运行验证待执行（约 85%）。
