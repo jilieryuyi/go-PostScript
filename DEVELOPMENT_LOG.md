@@ -6827,3 +6827,10 @@
 - Updated `TestRepeatRejectsProcedureWithMissingChildStorage` to assert the stable underlying malformed-procedure message. The interpreter wraps the operator error with `repeat procedure ...`, so the prior expectation for an `execution marker` phrase was stale.
 - Isolated the execute-only procedure `astore` and `copy` tests with fresh execution contexts. These tests previously reused a context populated by earlier successful subtests, obscuring the atomicity assertion and making the reported failure hard to interpret. Each now snapshots the isolated stack and checks that both stack and destination remain unchanged.
 - Source/test commit: `6b1fb0ffe5fca52a3c775138120cbe32a4098509`. No production code changes. Go tests not executed through the GitHub connector; runtime verification pending. CI ignored.
+
+
+## 2026-12-22 — Increment 2137
+- Fixed a real malformed-Array normalization defect in normalizeRuntimeObject: an Array with both Value == nil and Children == nil was silently converted into a valid empty runtime Array. Normalization now materializes only explicitly supplied inline storage, preserving the malformed state for exec validation.
+- Updated the consolidated vm/vm_test.go capacity-atomicity regression to inspect the runtime *object.Array backing created from inline Children rather than expecting Children to remain attached after normalization. It still verifies the original values and retained operand on overflow.
+- Audited TestRepeatRejectsProcedureWithMissingChildStorage on current main: its current assertion already matches the wrapped "procedure has no valid contents" error, so no duplicate fix was introduced.
+- Runtime Go tests are unavailable through the GitHub remote editing interface; local verification remains pending. CI ignored.
