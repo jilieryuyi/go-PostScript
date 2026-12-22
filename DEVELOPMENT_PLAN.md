@@ -8891,3 +8891,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：生产修复已提交 main；Go 测试尚未执行。其余两个失败的当前 main 源码路径已包含 Increment 2288 的 panic operand 快照合并和 Increment 2289 的静态回归审查，需在最新 main 上验证后再作进一步修改。
 - 代码提交：cb4ed79d5dc65cdca04cbf669be0f6a9e0af79aa。
+
+
+
+### Increment 2291 — 分离字典栈身份违规与永久字典元数据违规
+
+- [x] 修复 `Execute` 在 operator 替换 `context.DictionaryStack` 后，仍使用替换栈调用 `permanentDictionaryDepth` 的问题。
+- [x] 永久字典元数据完整性现在基于 Execute 入口捕获的原始 dictionary stack 校验；替换栈仍由独立的 `contextStackChanged` 路径检测并恢复，不再误判为永久字典元数据损坏。
+- [x] 避免将普通 operator error / operator panic 错误升级为 `permanentDictionaryViolation`，从而避免 deferred cleanup 用 Execute 入口 operand 快照覆盖普通错误已完成的 operand Push，或覆盖 panic 边界捕获的 operand 后缀。
+- [x] 与 Increment 2288 的 panic operand 后缀合并逻辑配合：回调替换 context stack pointer 并 panic 时，原 operand stack 上已完成的 Push 应保留。
+- [ ] 运行 `TestExecuteOperatorFailureRestoresContextAfterStackMutation`、`TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries` 和 `TestInterpreterReadOnlyShadowedStoreFailsWithoutOuterFallback`。
+- [ ] 执行 VM 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：生产修复已提交 main；Go 测试尚未执行。Increment 2290 的只读 shadowed store 临时作用域回滚修复亦已提交，等待三项回归及全量测试验证。
+- 代码提交：aa1343135e0035e4356360b8c903425805ab24cc。
