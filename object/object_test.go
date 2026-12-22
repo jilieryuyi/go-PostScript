@@ -27062,10 +27062,24 @@ func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing
 	if file.eof || file.pendingErr == io.EOF || file.pendingDataEOF {
 		t.Fatalf("state after later partial Write error: eof=%v pendingErr=%v pendingDataEOF=%v; want fresh input epoch", file.eof, file.pendingErr, file.pendingDataEOF)
 	}
-	if n, err := file.Read(next[:]); n != 1 || err != nil || string(next[:n]) != "M" {
-		t.Fatalf("Read after later partial Write error = %d, %q, %v; want 1, M, nil", n, next[:n], err)
+
+	// Retrying only the uncommitted suffix must append after the committed
+	// prefix without replaying the writer error or opening a stale EOF epoch.
+	if n, err := file.Write([]byte("N")); n != 1 || err != nil {
+		t.Fatalf("retry Write after partial writer error = %d, %v; want 1, nil", n, err)
+	}
+	if got := string(stream.data); got != "MN" {
+		t.Fatalf("shared endpoint after partial-write retry = %q; want MN in commit order", got)
+	}
+	if file.eof || file.pendingErr != nil || file.pendingDataEOF {
+		t.Fatalf("state after partial-write retry: eof=%v pendingErr=%v pendingDataEOF=%v; want clean input epoch",
+			file.eof, file.pendingErr, file.pendingDataEOF)
+	}
+	var retried [2]byte
+	if n, err := file.Read(retried[:]); n != 2 || err != nil || string(retried[:n]) != "MN" {
+		t.Fatalf("Read after partial-write retry = %d, %q, %v; want 2, MN, nil", n, retried[:n], err)
 	}
 	if n, err := file.Read(next[:]); n != 0 || err != io.EOF {
-		t.Fatalf("Read after later partial Write error data = %d, %v; want EOF", n, err)
+		t.Fatalf("Read after retried partial-write data = %d, %v; want EOF", n, err)
 	}
 }
