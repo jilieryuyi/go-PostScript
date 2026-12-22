@@ -9299,3 +9299,11 @@
 - 确认部分提交的 R 可见、旧 EOF/deferred EOF 状态不复活、BytesAvailable 依次为 1 和 2，读取顺序 R/S 后正常 EOF。
 - 仅修改现有测试文件，无生产代码修改、无新增文件/函数/fixture。测试提交：`1e629da15d984f71c4c540c1d5bd3cd1d0f471fc`。
 - Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2541：空写与查询不干扰重试
+
+- 在新 epoch 部分写入提交 R 后、后缀 S 重试前，增加普通空写、丢弃 unread 的空写及重复 BytesAvailable 查询。
+- 验证查询稳定报告 R（1），空写和查询不改变 endpoint/EOF 状态、不消耗剩余 writer 重试脚本，后缀 S 随后仍正常提交。
+- 仅修改现有测试文件，无生产代码修改、无新增文件/函数/fixture。测试提交：`353197e6f350ec535e56a5d16129669edb87c167`。
+- Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
