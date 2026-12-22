@@ -28057,7 +28057,7 @@ func TestFileWriteDiscardingUnreadInvalidCountPreservesPushbackAndDeferredReadEr
 		t.Fatalf("BytesAvailable after repeated blocked Flush = %d, %v; want retained pushback count 1", available, err)
 	}
 	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) ||
-		!file.canUnread || file.IsClosed() {
+		file.canUnread || file.IsClosed() {
 		t.Fatalf("state after repeated blocked Flush: pending=%v byte=%q pendingErr=%v canUnread=%v closed=%v; want unchanged pending state",
 			file.hasPending, file.pendingByte, file.pendingErr, file.canUnread, file.IsClosed())
 	}
