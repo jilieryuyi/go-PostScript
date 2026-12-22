@@ -10075,3 +10075,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
 - 完成度：回归测试与远程静态核查完成，运行验证待执行（约 80%）。
 - 测试提交：`7255f2c225acce1a288f3de8b6fe2429ad757336`。
+
+
+### Increment 2392 回归断言修正
+- [x] 根据失败结果修正底层共享流内容断言：初始字节 `a` 已被 Read 消费，UnreadByte 仅保存在 File 包装层；部分 Write 后底层流只应包含已提交后缀 `X`，而非 `aX`。
+- [x] 保留 pushback、deferred read error、已提交前缀的读取顺序断言。
+- [ ] 重新执行定向及全仓 Go 测试，待运行环境提供；CI 结果忽略。
+- 修正提交：`1ac7ab1ddd6c41c600da22e26f40d8c60b39a254`。
