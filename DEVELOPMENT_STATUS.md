@@ -3186,3 +3186,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Handled nested budget exhaustion no longer escalates the enclosing callback's budget check; captured budget is still restored.
 - [x] Existing vm/vm_test.go regressions reused; no new test file.
 - [ ] Focused VM tests and full Go suite pending local execution. CI ignored.
+
+
+## Increment 2152 — STRING READER EOF OWNERSHIP
+- [x] readstring and readhexstring now report EOF without implicitly closing the caller-owned file.
+- [x] Other stream operators retain their existing EOF-close behavior, including close-error propagation.
+- [x] Existing string-reader regressions reused; no new test file.
+- [ ] Focused reader tests and full Go suite pending local execution. CI ignored.
