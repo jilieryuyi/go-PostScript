@@ -4475,3 +4475,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused existing fixture; no production changes and no new test file.
 - [ ] Focused and full local Go tests pending; GitHub file interface has no local Go shell. CI results ignored.
 - Test commit: `9fa97f22678bb3935cf37f900c7e24c40df00f84`.
+
+
+## Increment 2392 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadError` to the existing `object/object_test.go`.
+- [x] Covered positive partial shared Write with a simultaneous writer error while pushback and a deferred non-EOF read error are queued.
+- [x] Asserted only the committed prefix is appended and read order remains pushback, deferred read error, committed prefix, then EOF.
+- [x] Reused existing fixture; no production changes and no additional test file.
+- [ ] Focused and full local Go tests pending; GitHub file interface has no local Go shell. CI results ignored.
+- Test commit: `7255f2c225acce1a288f3de8b6fe2429ad757336`.
