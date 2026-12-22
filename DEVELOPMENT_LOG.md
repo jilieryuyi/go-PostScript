@@ -7236,3 +7236,10 @@
 - 远程 main HEAD 为 `c56cd4fc7abe6ded7677890ac1ee34c8cdb6a2a8`；上述测试修正仍存在。失败日志与当前远程 main 文件版本不一致，判断测试工作树未同步或来自其他 checkout/branch。
 - 未修改生产代码；先要求同步工作树后重跑，避免用错误的测试副本继续改代码。
 - 计划归档提交：`866cc45ee46ee6ad8c2359977c7df900a43091d4`；计划：docs/plans/2026-12-22-cr-pushback-worktree-sync-increment-2181.md。
+
+### Increment 2181 follow-up — repeated stale test output (2026-12-22)
+- 最新用户报告仍要求旧行为：readstring EOF close / 1、readhexstring 消费后空格仍可读、token 返回 next 的旧断言。
+- 再核对远程 main 的 `vm/vm_test.go`（blob SHA `21634808da457b8a06612f199cbdfd9c6d9082f4`）：尾部空格断言在第 38286 行；EOF 保持打开断言在第 38302 行；Token NameKind/Executable 断言在第 38357 行。
+- 用户报告对应行号为 38280、38296、38353，且失败期望与当前 main 的断言方向相反。可确认测试执行副本仍不是当前远程 main 的该文件版本（不是生产代码的新回归）。
+- 不以破坏 PostScript readhexstring 空白忽略语义或 readstring 文件所有权语义的方式迎合旧断言；不重复改动正确的生产代码/测试。
+- 下一步需要测试执行环境提供 `git rev-parse HEAD`、`git status --short` 以及 `git diff -- vm/vm_test.go`；同步至最新 main 后重跑。
