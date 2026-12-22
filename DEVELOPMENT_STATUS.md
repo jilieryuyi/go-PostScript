@@ -3271,3 +3271,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Latest main also expects the partial destination buffer "Az"; the reported "unchanged zz" failure is stale.
 - [ ] Go tests not run locally; CI ignored.
 - Follow-up test commit: 2a67238d836fd9eaf2525265b99216897bc5aa5b.
+
+
+## Increment 2159 — IMPLEMENTED / VALIDATION PENDING
+- [x] Corrected the consolidated readline-then-string-reader EOF regression to distinguish LF deferred EOF from bare-CR lookahead EOF.
+- [x] LF + readstring/readhexstring now require File open / zero underlying Close calls after the string reader observes EOF; test explicitly closes once afterward.
+- [x] Bare-CR readline lookahead continues to require File closed / exactly one underlying Close call; the subsequent string reader does not close again.
+- [x] Renamed the regression to TestReadLineThenStringReadersAtEOFRespectCloseOwnership and reused vm/vm_test.go.
+- [x] No production change and no new test file; current readStreamByte implementation already matches the ownership contract.
+- [ ] Focused and full Go tests not run; remote GitHub editing cannot execute Go tests. CI ignored.
+- Test commit: 029ad7515459c0676ba98ee6710b6101f6f80f65.
+- Plan: docs/plans/2026-12-22-string-reader-eof-after-readline-ownership-increment-2159.md.
