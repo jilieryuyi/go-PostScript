@@ -9813,3 +9813,12 @@
 - Commits: `3230a43a766dbcd59b850ebca79b7ff17263d4ff`, `52240585df62a6157cf3b99bec550756e6bae096`.
 - Focused and full Go tests remain pending because the connected GitHub interface does not expose a local Go shell. CI results are ignored as requested.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-pushback-unread-recovery-increment-2604.md`.
+
+
+## 2026-12-23 — Increment 2613: queued pushback delivery starts a new unread epoch
+- Reproduced the reported assertion against the current `main` source and traced it to the distinction between a stale pre-write unread snapshot and the newly consumed pushback byte.
+- `File.Read` now treats delivery of a queued pushback byte as a fresh logical read position: it updates `lastReadByte` and sets `canUnread=true`, without restoring the stale `pendingCanUnread` snapshot. The snapshot remains reserved for Flush/Discard boundary protection.
+- Kept the regression in the existing `object/object_test.go`; no additional test file or fixture was introduced.
+- Fix commit: `29fa0800012048ede7275e57b5429286b56f6eb1`; plan/status tracking commit: `74264f5f9a8a71bc7085f92e95fa729368f7e1e1`.
+- Local Go test execution is unavailable in this environment (the repository cannot be cloned because outbound DNS/network access is unavailable); focused and full-suite runtime verification remain pending. CI results ignored as requested.
+- Plan: `docs/plans/2026-12-23-object-shared-pushback-delivery-unread-epoch-increment-2613.md`.
