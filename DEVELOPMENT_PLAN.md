@@ -8259,3 +8259,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 统一使用 `tokenTestArrayValues` 读取顶层数组，避免同一模块对 runtime-backed `*object.Array` 和 inline `Children` 的兼容行为不一致。
 - [x] 保留数组长度、元素值、后续 ASCII token 和文件生命周期断言；仅整理既有 `vm/vm_test.go`，不新增测试文件。
 - [ ] 执行 BOS 专项及完整 Go 测试（待本地执行）；忽略 CI。
+
+
+### Increment 2208 — 修复 BOS 基础边界测试的数组表示假设
+- [x] 修复空数组、空字符串、BOS 后 EOF、互相引用数组及连续 BOS 读取测试对 `Children` 的直接依赖。
+- [x] 使用同文件 `tokenTestArrayValues` 读取 runtime-backed 数组，并保留原有元素值、数组长度、引用身份和文件位置断言。
+- [x] 仅修改既有 `vm/vm_test.go`，不改生产代码、不新增测试文件。
+- [ ] 运行 BOS 专项与全量 Go 测试（待本地执行）；忽略 CI。
