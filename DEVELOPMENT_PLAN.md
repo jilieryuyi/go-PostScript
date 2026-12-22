@@ -8986,3 +8986,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：实现与回归断言已提交 main；Go 测试尚未在当前环境执行。
 - 实现提交：`14a1f959e38171cfa10cc0c57a6266b48439a548`。
 - 测试提交：`2dd4b5fc7698504420ff9bcb6453718e342a6c45`。
+
+
+### Increment 2299 — 修正共享追加错误回归测试的触发方式
+
+- [x] 复核 Increment 2298 后确认：延迟错误测试直接修改测试流内部 `data`，绕过 `File.Write`，因此不会触发 `coalescePending`；其“合并 pushback 与追加数据”的预期与测试操作不匹配。
+- [x] 改为通过 `file.Write([]byte("b"))` 追加数据，真实执行共享端点状态转换，同时保留底层读取返回数据+非 EOF 错误的场景。
+- [x] 保持测试集中在 `object/object_test.go`，未新增测试文件。
+- [ ] 运行 `go test ./object -count=1 -timeout 10s`。
+- [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：测试触发条件修正已提交 main；Go 测试仍待执行。
+- 提交：`52a6d57e45f9d052f6aa479873f5a39537c13707`。
