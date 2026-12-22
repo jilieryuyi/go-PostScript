@@ -13600,3 +13600,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户提供定向或全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
 - 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
 - Test commit: `7e871347ecdeaa82197e354cdc7817019e850aaf`。
+
+
+## Increment 2694 — exit 穿越十二层 stopped 作用域终止 forall
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitCrossesTwelveNestedStoppedScopesToForall`，覆盖 forall 目标及十二层 stopped 嵌套路径。
+- [x] 验证 exit 穿越十二层 stopped 并终止最外层 forall，后续 forall 元素迭代被跳过。
+- [x] 验证退出前副作用保留、各层 stopped 与 forall 过程体中的退出后哨兵丢弃，forall 后外层程序继续执行。
+- [x] 检查操作数顺序、执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用现有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
+- [ ] 等待用户提供定向或全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
+- 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
+- Test commit: `27e919e30900e68d6c57227bd05938f6a95ca958`。
