@@ -8352,3 +8352,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：交叉转换回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
 - 测试提交：`5274cac5708d1338decac4d661e54dbdf112f582`。
+
+
+### Increment 2281 — 覆盖 copy 与 Procedure Identity 嵌套视图的权限交互
+
+- [x] 审查 `copy` 的数组路径：先检查目标写权限，再读取源快照、验证容量，最后通过 `PutRange` 写入；失败路径不提前弹栈或修改目标。
+- [x] 审查 `putinterval` 的数组路径：先检查目标写权限，再读取源并校验目标区间，最后统一写入；Identity-backed 目标沿用共享访问状态。
+- [x] 在既有 `vm/vm_test.go` 新增端到端测试，验证 readonly Procedure 嵌套源视图仍可复制到另一个 Procedure 的可写嵌套目标视图。
+- [x] 验证对目标 Procedure 的嵌套视图收紧为 ReadOnly 后，Identity 与兄弟视图同步受限，`copy` 先报告目标权限错误且保留操作数栈及底层 Children。
+- [x] 不改变生产实现，不新增测试文件，保持普通 Array 视图的独立权限快照语义。
+- [ ] 执行新增定向 VM 测试及 VM 包全量测试。
+- [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：copy/Identity 嵌套视图交互回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
+- 测试提交：`35651034b80bd6d8797db9f1b75fa6f127f5d438`。
