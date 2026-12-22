@@ -7575,3 +7575,15 @@
 - 删除多余右花括号，保留 atomicity 子测试在父测试函数内。
 - 修复提交：`563f55d075c4bdd9ba46a4c69418db0b31e3b5f7`。
 - 本轮尚未执行 Go 本地测试；不宣称构建或测试通过。忽略 CI 结果。
+
+
+## 2026-12-22 — Increment 2303：嵌套 Identity Array PutRange 自身别名、空范围与权限
+
+- 在既有 `object/object_test.go` 新增 `TestNestedIdentityArrayPutRangeSelfAliasEmptyRangesAndAccess`。
+- 验证 destination 自身 backing slice 作为 source 时的精确 self-alias 复制，以及 nil/非 nil 空 source 在起点和终点的合法空写入。
+- 对 ReadOnly、ExecuteOnly、NoAccess 三种共享权限状态，验证嵌套 child 的空写入与非空写入均被拒绝。
+- 验证被拒绝操作不改变 backing storage，且权限状态在 root/parent/child 间一致。
+- 静态审查 `Array.PutRange`：先校验 ReadWrite，再校验范围，最后执行 copy；空写入仍受权限控制，self-copy 由 Go copy 语义安全处理，无生产代码修改。
+- 测试提交：`c10192735d2d395f064f5189d22a6ad3a0b526c9`。
+- 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-edge-cases-increment-2303.md`。
+- 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
