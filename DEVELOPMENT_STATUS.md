@@ -5641,3 +5641,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 新 epoch 读取仅返回 `Q`，随后返回 EOF；旧 reader error 不会重放，EOF 后 BytesAvailable 为 -1。
 - 复用原测试函数和 fixture，无生产代码修改、无新增文件/函数/fixture。测试提交：`e1c71137f479f5e1f1fb81a7f6bd3f2b241e577f`。
 - [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2540 — TEST EXTENDED / GO TEST RUN PENDING
+- 在 EOF 后新 epoch 的 Q 写入/读取/EOF 验证之后，再启动下一 epoch 对 RS 做部分写入并注入 writer error；确认前缀 R 已提交、EOF/deferred EOF 未复活、BytesAvailable 为 1。
+- 后缀 S 重试成功后 BytesAvailable 为 2，读取严格返回 R、S，再到 EOF 且 BytesAvailable 为 -1。
+- 复用原测试函数和 fixture，无生产代码修改、无新增文件/函数/fixture。测试提交：`1e629da15d984f71c4c540c1d5bd3cd1d0f471fc`。
+- [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
