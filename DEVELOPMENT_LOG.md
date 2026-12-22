@@ -8951,3 +8951,12 @@
 - 仅扩展既有 Object 测试，无生产代码修改、新测试函数、fixture 或测试文件。
 - 测试提交：5ad8c851a07f0738f8845735e1e0a331da3add2b。
 - Go 测试待本地执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2502：部分 discard-unread 写入替换带数据的延迟共享 EOF
+- 在既有 `TestReadWriteFilePartialSharedWriteClearsEOFAndPreservesWriteResult` 后扩展组合场景：共享 Reader 返回 data+EOF，调用 UnreadByte 排入 pushback，再执行部分成功的 WriteDiscardingUnread。
+- 覆盖 writer 部分提交并返回自定义错误、部分提交但无错误（File 返回 ErrShortWrite）两种路径。
+- 验证正进度写入清除 pushback 与 deferred EOF 状态、撤销 unread eligibility；BytesAvailable 仅报告已提交前缀，读取后重新观察 EOF。
+- 仅修改 object/object_test.go，复用 sharedWriteCountStream；无生产代码、新测试函数、fixture 或测试文件。
+- 测试提交：62521851a2e3c01f97e0a2fbf4e7a3881898fe2c。
+- Go 测试未执行；当前接口不能运行 Go 命令，CI 结果忽略。
