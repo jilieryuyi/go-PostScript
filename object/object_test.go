@@ -20043,8 +20043,12 @@ func TestReadWriteFileSharedRepeatedPartialFlushPreservesPushbackOrder(t *testin
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read deferred EOF = %d, %v; want EOF", n, err)
 	}
-	if file.IsClosed() || file.pendingErr != io.EOF {
-		t.Fatalf("final state: closed=%v pendingErr=%v; want open file and stable EOF", file.IsClosed(), file.pendingErr)
+	if file.IsClosed() || !file.eof || file.pendingErr != nil || file.pendingDataEOF {
+		t.Fatalf("final state: closed=%v eof=%v pendingErr=%v pendingDataEOF=%v; want open file with delivered, stable EOF",
+			file.IsClosed(), file.eof, file.pendingErr, file.pendingDataEOF)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read stable EOF again = %d, %v; want EOF", n, err)
 	}
 }
 
