@@ -52676,3 +52676,56 @@ func TestStopThenExecutionErrorPreservesResultAndRestoresOuterLoopDictionaryScop
 		t.Fatalf("caller execution stack sentinel = %#v, want %#v", got, sentinel)
 	}
 }
+
+
+
+func TestStopThenExecutionErrorPreservesResultAndRestoresOuterRepeatDictionaryScope(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 120)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entryDictionaries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(4)},
+		{Kind: object.NameKind, Value: "dict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "stop", Executable: true},
+		}},
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.NameKind, Value: "missing_after_successful_stop_in_repeat_6102", Executable: true},
+	}}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		repeatBody,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("execution after successful stop in repeat = %v, want ErrUndefinedName", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after post-stop repeat error = %d, want stop result only", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.BooleanKind || got.Value != true {
+		t.Fatalf("stop result after repeat error = %#v, %v; want true", got, peekErr)
+	}
+	if !reflect.DeepEqual(context.DictionaryStack.values, entryDictionaries) {
+		t.Fatalf("dictionary stack after post-stop repeat error = %#v, want entry scope %#v", context.DictionaryStack.values, entryDictionaries)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("private execution stack after post-stop repeat error = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained repeat marker/body: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after post-stop repeat error = %p, want nil", context.ExecutionStack)
+	}
+}
