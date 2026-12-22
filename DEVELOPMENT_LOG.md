@@ -8856,3 +8856,11 @@
 - 复用现有测试，无新文件/fixture，未改生产代码。
 - 测试提交：676ff993a834b49ee020888db53e5911bf7f175e。
 - Go 测试未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2492：部分 discard-unread 写入后的 UnreadByte 拒绝
+- 审查共享端点 WriteDiscardingUnread 的 unread 状态覆盖，发现部分提交用例只检查内部 canUnread=false，未直接验证公开 UnreadByte API 的拒绝行为。
+- 扩展 TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError：部分写入后调用 UnreadByte，要求返回 no byte is available to unread；并验证 pushback/eligibility 不变且原 deferred read error 保留。
+- 沿用现有测试，无新增文件/fixture，无生产代码修改。
+- 测试提交：82a3c19ce84017a70e23fe2758a0256cfe40b051。
+- Go 测试未执行；CI 结果忽略。
