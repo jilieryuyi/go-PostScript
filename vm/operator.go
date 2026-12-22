@@ -36,9 +36,10 @@ type OperatorFunc func(*ExecutionContext) error
 // OperatorRegistry maps executable operator names to implementations.
 // Its methods are safe for concurrent registration, lookup, enumeration, and execution.
 type OperatorRegistry struct {
-	mu             sync.RWMutex
-	operators      map[string]OperatorFunc
-	scopeOperators map[string]struct{}
+	mu                       sync.RWMutex
+	operators                map[string]OperatorFunc
+	scopeOperators           map[string]struct{}
+	budgetFailureGeneration  uint64
 }
 
 func NewOperatorRegistry() *OperatorRegistry {
@@ -83,6 +84,27 @@ func (r *OperatorRegistry) registerScopeOperator(name string, operator OperatorF
 	r.scopeOperators[name] = struct{}{}
 	r.mu.Unlock()
 	return nil
+}
+
+// budgetFailureVersion reports whether a nested Execute using this registry
+// has exhausted its own execution budget since the supplied observation point.
+func (r *OperatorRegistry) budgetFailureVersion() uint64 {
+	if r == nil {
+		return 0
+	}
+	r.mu.RLock()
+	version := r.budgetFailureGeneration
+	r.mu.RUnlock()
+	return version
+}
+
+func (r *OperatorRegistry) noteBudgetFailure() {
+	if r == nil {
+		return
+	}
+	r.mu.Lock()
+	r.budgetFailureGeneration++
+	r.mu.Unlock()
 }
 
 func (r *OperatorRegistry) isScopeOperator(name string) bool {
