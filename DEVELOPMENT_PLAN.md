@@ -11874,3 +11874,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 `object/object_test.go` 既有测试函数与 `sharedFlushAppendStream`；无生产代码修改、无新增测试文件/函数/fixture。
 - [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归场景及文档记录已提交；运行验证待本地执行（约 85%）。
+
+
+## Increment 2564 — 修复 partial publication 测试的 BytesAvailable fixture
+
+- [x] 修复 `data EOF without pushback is replaced by partial writer publication` 的测试构造：reader 使用既有 `sharedFlushAppendAvailabilityStream` 适配器，writer 仍使用原共享 stream。
+- [x] 根因：原 `sharedFlushAppendStream` 未实现 `Len/Buffered`，`BytesAvailable` 按契约返回未知值 `-1`；测试却错误断言其能精确报告 1 个字节。不是生产代码 EOF 状态回归。
+- [x] 使用适配器暴露共享 readable 长度，使 BytesAvailable 的断言确实验证部分发布后的可用字节数。
+- [x] 保持测试集中在 `object/object_test.go`，复用既有 fixture；无生产代码修改、无新增文件。
+- [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：测试修复和计划记录已提交；运行验证待本地执行（约 85%）。
