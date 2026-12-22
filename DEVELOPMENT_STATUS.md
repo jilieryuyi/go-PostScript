@@ -4301,3 +4301,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 修复失败断言的根因：原 sharedFlushAppendStream 未实现 Len/Buffered，底层可用字节数未知时 BytesAvailable 按契约返回 -1，并非生产代码错误。
 - [x] 修正第二次回归反馈：Flush 失败时 writer 已发布 `b`，同时 wrapper 保留 pushback `a`，所以 BytesAvailable 应为 2，而不是 1；读取顺序仍为 `a`、`b`。
 - 回归夹具修正提交：95599451eb434d473d6556a3843d3093eb39904a。
+
+
+## Increment 2350 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended existing `TestFileReadWriteSharedFlushDefersPublishedBytesBehindPendingReadError` in `object/object_test.go`.
+- [x] Added a test-local Len-capable wrapper so BytesAvailable can measure underlying published bytes without changing other fixtures.
+- [x] Verified the deferred read error hides newly published bytes: availability is 1 with queued pushback and 0 after consuming it.
+- [x] Verified availability becomes 3 only after the deferred error is delivered, then 0 after consuming the published data.
+- [x] No production code changes and no new test file.
+- [ ] Focused/full Go test execution pending; CI results ignored.
+- Test commit: `c227d31610b803032e13318ff6f0f62ebb748005`.
+- Plan: `docs/plans/2026-12-22-shared-flush-deferred-error-availability-increment-2350.md`.
