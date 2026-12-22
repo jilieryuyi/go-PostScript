@@ -176,10 +176,11 @@ func (f *File) Read(p []byte) (int, error) {
 		f.hasPending = false
 		f.lastReadByte = p[0]
 		f.canUnread = true
-		// A shared endpoint may have received appended bytes since the
-		// pushback was queued. Preserve stream ordering by returning the
-		// pushed-back byte alone; the next Read observes endpoint data. For
-		// independent readers, use the remaining buffer to validate/read ahead.
+		// A shared endpoint normally returns pushback alone so newly
+		// appended bytes remain ordered on the next Read. When a write or
+		// writer Flush explicitly reopened an EOF epoch, coalescePending
+		// permits this read to append those newly published bytes. Independent
+		// readers may use the remaining buffer for ordinary read-ahead.
 		if f.pendingErr != nil || f.eof || len(p) == 1 || (f.sharedIO && !f.coalescePending) {
 			f.coalescePending = false
 			return 1, nil
