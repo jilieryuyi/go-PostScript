@@ -8081,3 +8081,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Run the focused object tests and serial full suite on a volume with sufficient free space.
 - [x] No production source change, no new test file, and CI results ignored.
 - Status: regression authoring complete; runtime verification pending.
+
+
+## Increment 2255 — Reset shared EOF ownership after output Flush
+- [x] Audited shared Flush after EOF has already been delivered. Found that the shared writer Flush path cleared EOF ownership metadata only while pendingErr was still io.EOF.
+- [x] Fixed object/file.go to reset observedDataEOF, dataEOFOrigin, and flushEOF whenever a shared writer Flush may publish a new input epoch, including after the prior deferred EOF was delivered.
+- [x] Added a regression to the existing object/object_test.go: read data+EOF, assign readstring ownership, deliver deferred EOF, then Flush staged shared output and assert the new terminal EOF belongs to flushfile.
+- [ ] Run focused object tests and serial full suite locally; runtime verification remains pending an adequately sized build volume.
+- [x] No new test file; CI results ignored.
+- Status: source fix and regression committed; runtime verification pending.
