@@ -6449,3 +6449,19 @@
 - Source commit: c3bb3ad15764ff7d1c33d7bc2b6f89f5047acf8b.
 - Runtime tests and hosted CI validation pending.
 - Plan archive: docs/plans/2026-12-22-flushfile-publish-error-increment-2088.md.
+
+
+## 2026-12-22 — Increment 2089
+- Extended the shared ReadWrite publish-then-error flushfile regression with a read-once then retry sequence.
+- Verified the retry does not republish the consumed byte and the following read reports EOF.
+- Source commit: 233c133da50ed46d2f0005b72e8c89d01419d622.
+- Runtime tests and hosted CI validation pending.
+- Plan archive: docs/plans/2026-12-22-flushfile-retry-no-duplicate-increment-2089.md.
+
+## 2026-12-22 — Increment 2090
+- Added VM coverage for closefile when Flush fails but the underlying Close succeeds.
+- Verified the error is propagated, the operand stack is preserved, the file is terminally closed, and later Write/Flush calls fail as closed.
+- Verified retry consumes the retained operand without a second Flush or Close.
+- Source commit: 06895f9ac1294556a6265d043b18d7659d563b8d.
+- Runtime tests and hosted CI validation pending.
+- Plan archive: docs/plans/2026-12-22-closefile-flush-error-finalization-increment-2090.md.
