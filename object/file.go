@@ -599,12 +599,10 @@ func (f *File) Flush() error {
 				}
 				if n > 0 {
 					emptyReads = 0
-					// Draining bytes advances the host reader even when a
-					// later read fails. Preserve eligibility only when a
-					// separate wrapper-level pushback byte is still queued.
-					if !f.hasPending {
-						f.canUnread = false
-					}
+					// Any successful host read advances beyond the previous
+					// lastReadByte. Keep a queued wrapper pushback byte, but
+					// revoke eligibility to unread the now-stale read history.
+					f.canUnread = false
 				} else if !f.hasPending {
 					// An empty host read supersedes the previous successful
 					// read just as it does in File.Read.
