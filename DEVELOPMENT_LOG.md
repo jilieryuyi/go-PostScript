@@ -9672,3 +9672,12 @@
 - 用户报告首轮 Flush 返回 retry drain error。根因是 fixture 初始即配置 `readErr`，初始 Read 先消费数据并缓存 deferred error；Flush 按既有契约在 pending non-EOF error 存在时提前返回，未执行 Discard。将 `readErr` 改为初始 Read/Unread 后再注入，使错误仅在 retry drain 时产生。修复提交：`f5380562109650e252a3cccf94d9a11c45867165`。
 
 - 第二次用户回报表明首次 Flush 仍进入 retry drain。根因是初始 `file.Read` 已触发一次 `Buffered()`，因此首次 Flush 实际是第二次 probe，过早命中 zero-buffer 条件。将 fixture 改为按调用阈值控制（第 2 次仍报告真实长度，第 3 次起返回 0），并更新计数断言。提交：`208adb9ac47cf9b09b97bf8a6604f81cd40609d6`。
+
+## 2026-12-23 — Increment 2592：Partial Discard 后 retry drain data+EOF
+
+- 新增共享 ReadWrite Flush 组合回归：初始读取并 pushback `a)，writer 发布 `bc)，首次 Buffered Discard 只消费 `b) 后返回错误，retry 阶段 host Read 返回剩余 `c) 与 `io.EOF`。
+- 验证首次错误阶段不提前 drain；retry 成功完成 flushfile EOF，EOF origin 为 `flushfile`，而非 deferred data EOF；成功 Flush 丢弃 wrapper pushback，且文件保持打开。
+- 后续 Read 返回稳定 EOF，不重复读取；host Read history 为 `ac`。
+- 复用既有 `sharedFlushPartialDiscardStream`，仅在 `object/object_test.go` 增加测试函数，无新增测试文件或 fixture 类型，无生产代码修改。
+- 测试提交：`7a48cf147a51eeaafc8a8211e729401bfdc0d6ed`。
+- 本轮未执行 Go 测试；后续需运行定向及全量测试，CI 结果忽略。
