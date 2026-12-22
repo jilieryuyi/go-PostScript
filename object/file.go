@@ -268,10 +268,16 @@ func (f *File) BytesAvailable() (int64, error) {
 	if f.access == FileWriteOnly || f.reader == nil {
 		return -1, fmt.Errorf("object: file is not readable")
 	}
+	// A deferred EOF already establishes that no more bytes are available
+	// from the current input epoch. Do not let an underlying Len/Buffered
+	// method turn that known exhaustion into a misleading zero count. A
+	// wrapper pushback byte remains available until it is consumed/discarded.
+	if f.pendingErr == io.EOF && !f.hasPending {
+		return -1, nil
+	}
 	// Once EOF has been fully observed or Flush has drained the input,
-	// underlying Len/Buffered methods may still report zero. The file-level
-	// availability contract uses -1 for a known exhausted stream.
-	if f.eof && f.pendingErr == io.EOF && !f.hasPending {
+	// underlying Len/Buffered methods may still report zero.
+	if f.eof && f.pendingErr == nil && !f.hasPending {
 		return -1, nil
 	}
 	// A data-bearing EOF is deferred until the caller asks for another
