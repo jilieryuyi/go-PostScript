@@ -53378,7 +53378,7 @@ func TestExitInsideForAcrossNestedStoppedScopesPreservesRepeatAndForall(t *testi
 	// and forall retain their continuations.
 	want := []object.Object{}
 	for _, forallValue := range []int64{10, 20} {
-		for range 2 {
+		for repeatIndex := 0; repeatIndex < 2; repeatIndex++ {
 			want = append(want,
 				object.Object{Kind: object.IntegerKind, Value: forallValue},
 				object.Object{Kind: object.IntegerKind, Value: int64(1)},
