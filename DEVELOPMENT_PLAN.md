@@ -9052,3 +9052,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：已完成远端静态审查；当前报告的 `Bytes() = []byte(nil)` 无法由 main 当前实现产生，尚无证据支持新的生产代码补丁。等待本地 HEAD/工作树核对，不提交重复或猜测性代码修改。
 - 当前 main HEAD：`bc92b0cd3786bff2749e6d4b789d259de40dcd50`。
 - 既有实现提交：`2d989d9ca7e09bd44909c740daf64dda5df6e42e`；测试提交：`73ad1456eec2fe3370e905ced4b46025618540e8`。
+
+
+### Increment 2304 — 修复扩展 BOS 头、Dictionary 原子性断言与 Array 共享访问状态
+
+- [x] 修正 `TestLexBOSExtendedHeaderCRLFWithinSizeRead` 的扩展头测试数据：保持 CRLF 位于四字节扩展长度读取内部，同时将扩展头对象计数设为非零，使解析流程能够到达预期的长度越界校验。
+- [x] 修正 `TestDictionaryDeleteRejectedAndMissingRequestsAreAtomic`：权限拒绝后通过包内底层 entries 与 backing storage 检查原子性，不再调用按契约返回 nil 的不可读 `Entries()` 快照。
+- [x] 修复 Array 切片权限状态：父数组、兄弟视图及嵌套视图共享同一单调收紧的 accessState；零值 Array 首次创建视图时先初始化共享状态。
+- [x] 同步 Array 访问状态注释，并更新嵌套数组测试的旧快照预期；保留 String 切片的独立访问权限语义。
+- [x] 所有相关测试继续放在既有 `lexer/lexer_test.go`、`object/object_test.go`，未新增测试文件。
+- [ ] 执行 `go test ./lexer -run 'TestLexBOSExtendedHeaderCRLFWithinSizeRead' -count=1 -v`。
+- [ ] 执行 `go test ./object -run 'TestDictionaryDeleteRejectedAndMissingRequestsAreAtomic|TestCompositeSliceBidirectionalAliasingAndIndependentAccess|TestNestedCompositeSlicesPreserveAliasingAndAccess' -count=1 -v`。
+- [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 运行结果。
+- 状态：修复与契约对齐已提交 main；当前环境不能执行 Go 测试，尚未宣称测试通过，等待本地执行结果。
+- Lexer 测试提交：`bf79674e80fff594798cf1c49c66867e932796fa`。
+- Dictionary 测试提交：`857a2b9e5905bb1686949e0ff803f64ea71219df`。
+- Array 实现提交：`84f816fe71c675ede119e121e4eb0408c622fc19`。
+- Array 嵌套测试提交：`22a7b0b364f5e1fc1bb7031fa17f912c35d07a12`。
