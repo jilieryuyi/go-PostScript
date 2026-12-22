@@ -9252,3 +9252,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
 - 测试提交：`c10192735d2d395f064f5189d22a6ad3a0b526c9`。
 - 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-edge-cases-increment-2303.md`。
+
+
+## Increment 2304 — 嵌套 Identity Array PutRange 极端偏移与整数边界
+- [x] 覆盖负数、最小 int、最大 int 三类非法 start。
+- [x] 对每种非法偏移分别验证 nil/空 source 与非空 source 均被拒绝。
+- [x] 验证所有失败操作保持 backing storage 不变。
+- [x] 覆盖 ReadWrite 下合法的 end-boundary 空写入，以及 end-boundary 非空写入拒绝。
+- [x] 验证范围校验不改变 Identity/root/parent/child 的共享权限状态。
+- [x] 测试追加至 object/object_test.go，无新增测试文件。
+- [x] 静态审查短路校验顺序，确认非法 start 在计算 len-start 前已被拒绝，无需生产代码修改。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- 测试提交：`4a974daff02598b545e76bf5a21d65eb6bb5df76`。
+- 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-offset-overflow-increment-2304.md`。
