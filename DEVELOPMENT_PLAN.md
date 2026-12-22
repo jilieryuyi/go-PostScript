@@ -10862,3 +10862,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Mark the input Flush complete only after EOF state and pushback cleanup have been committed; successful behavior remains unchanged.
 - [x] Reuse `TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError` in `object/object_test.go`; no new test file.
 - [ ] Focused and full local Go tests pending; CI results ignored.
+
+
+## Increment 2463 — Separate deferred-error invalidation from input-drain progress
+- [x] Removed the overly broad transactional restoration introduced in Increment 2462; it incorrectly re-enabled unread history after a pre-existing deferred error and after partial buffered Discard.
+- [x] A non-EOF deferred read error that blocks input Flush now always revokes `canUnread`, while retaining `pendingByte`/`hasPending` for delivery.
+- [x] Any positive buffered `Discard` progress now revokes `canUnread`, even when wrapper pushback remains queued.
+- [x] Preserve the distinct regression contract where the input drain itself returns data plus an error: queued wrapper pushback remains unread-eligible because the error arose during this drain, rather than pre-existing at its entry.
+- [x] Reuse existing object tests; no new test file.
+- [ ] Focused and full local Go tests pending; CI results ignored.
