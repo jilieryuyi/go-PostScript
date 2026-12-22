@@ -31657,8 +31657,8 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("state after ordinary positive write: pending=%v byte=%q coalescePending=%v pendingErr=%v pendingDataEOF=%v eof=%v observedDataEOF=%v; want pushback retained and EOF epoch reopened",
 			ordinaryEOFFile.hasPending, ordinaryEOFFile.pendingByte, ordinaryEOFFile.coalescePending, ordinaryEOFFile.pendingErr, ordinaryEOFFile.pendingDataEOF, ordinaryEOFFile.eof, ordinaryEOFFile.observedDataEOF)
 	}
-	if available, err := ordinaryEOFFile.BytesAvailable(); err != nil || available != 1 {
-		t.Fatalf("BytesAvailable after ordinary positive write = %d, %v; want underlying appended byte", available, err)
+	if available, err := ordinaryEOFFile.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after ordinary positive write = %d, %v; want pushed-back byte plus underlying appended byte", available, err)
 	}
 	var ordinaryCombined [2]byte
 	if n, err := ordinaryEOFFile.Read(ordinaryCombined[:]); n != 2 || err != nil || string(ordinaryCombined[:]) != "az" {
