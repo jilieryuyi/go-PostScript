@@ -9555,7 +9555,7 @@
 
 ## 2026-12-23 — Increment 2572：普通 EOF 后追加写入与 partial Flush 暂存后缀
 
-- 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中增加组合回归：shared ReadWrite 先 partial Flush 发布 `b)，保留 staged `c)，读取发布前缀后观察普通 EOF。
+- 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中增加组合回归：shared ReadWrite 先 partial Flush 发布 `b`，保留 staged `c)，读取发布前缀后观察普通 EOF。
 - 在普通 EOF 已观察后执行 Write(`d)，验证共享端点写入开始新输入 epoch，旧 EOF ownership 清除，staged 后缀顺序保留为 `cd)。
 - 验证追加写入尚未 Flush 时 BytesAvailable 仍为 0；retry Flush 后底层累计读取为 `abcd)，确认旧后缀和新字节按序且仅消费一次，最终建立稳定 `flushfile` EOF ownership。
 - 仅扩展 `object/object_test.go` 既有父测试中的子测试，复用现有 stream fixture 和 availability wrapper；无新增测试文件/函数/fixture，无生产代码修改。
