@@ -70,3 +70,11 @@ The latest supplied 8-failure report matches assertions and build references tha
 - [x] Continue propagating close errors when the current string-reader invocation consumes input that itself deferred EOF.
 - [x] Confirm existing VM regression tests cover token-to-string-reader, readline-to-string-reader, and current-operation partial EOF close-error behavior.
 - [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
+
+
+## Increment 2246 — Persist data-bearing EOF provenance
+- [x] Add a file-level sticky marker for a reader returning data and io.EOF together.
+- [x] Preserve the marker after the deferred EOF is delivered so later operators can recognize inherited EOF ownership.
+- [x] Reset the marker when a shared endpoint successfully appends new input and when the file closes.
+- [x] Make readstring/readhexstring snapshot the persistent provenance marker at entry.
+- [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
