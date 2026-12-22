@@ -9292,3 +9292,18 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 用户报告 `vm/vm_test.go:2:1: expected 'package', found 'func'`。重新读取 main 分支完整文件，确认并重新保存文件头，保证第一行是 `package vm`、第二行空行，并保留原有完整测试文件与十二层回归测试。
 - 未执行 Go 测试，等待用户重新验证；CI 忽略。
 - Repair commit: ab6759281473b18643fc44290a1b9579ea2a9642。
+
+
+## Increment 2693–2694 与构建修复 — 用户反馈验证通过
+
+- 用户反馈修复后全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，确认十二层 stopped → for、十二层 stopped → forall 以及 package 声明修复后的构建均通过。
+- 将 Increment 2693、2694 和 package 声明修复的验证状态记为完成；不重复执行用户已确认通过的测试。CI 忽略。
+
+## Increment 2695 — exit 穿越十二层 stopped 作用域终止 repeat
+
+- 在现有 `vm/vm_test.go` 增加 `TestExitCrossesTwelveNestedStoppedScopesToRepeat`，从十一层 stopped → repeat 用例增加第十二层 stopped。
+- 覆盖 exit 命中 repeat、剩余迭代跳过、退出前操作数副作用保留、各层 stopped 与 repeat 过程体退出后语句丢弃，以及 repeat 后外层程序继续执行。
+- 检查操作数顺序、执行栈清理、backing slots 清零和 context 执行栈引用恢复。
+- 复用 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码。
+- 本地 Go 测试未执行；等待用户全量测试反馈。CI 忽略。
+- Test commit: b5f7ab89b484fbcfeb9b2da12ad0ed57329eb1a7。
