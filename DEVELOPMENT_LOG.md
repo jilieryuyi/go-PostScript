@@ -9275,3 +9275,11 @@
 - 保留并强化既有读取顺序验证：pushback → deferred reader error（只交付一次）→ X → Y → EOF。
 - 仅修改现有测试文件，无生产代码修改、无新增文件/函数/fixture。测试提交：`d2c130f84350e5ab493b30e86c1f4093358a2856`。
 - Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2538：共享写入重试后 EOF 状态收敛
+
+- 在既有共享部分写入重试测试中增加 EOF 生命周期断言：消费重试输出 XY 后、观察 EOF 前 BytesAvailable 为 0；观察 EOF 后为 -1。
+- 额外确认 EOF 后 deferred error、pushback 和 pendingDataEOF 状态清理，完整覆盖 pushback → deferred reader error → 重试输出 → EOF。
+- 仅修改现有测试文件，无生产代码修改、无新增文件/函数/fixture。测试提交：`a7464d41c25e06c088364a3da18e2f48a7a6ea5c`。
+- Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
