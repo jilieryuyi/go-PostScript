@@ -18388,6 +18388,62 @@ func TestFileBytesAvailableWaitsForCloseToFinish(t *testing.T) {
 	}
 }
 
+func TestFileBytesAvailableWaitsForFlushToFinish(t *testing.T) {
+	reader := &blockingReadFlushFileReader{started: make(chan struct{}), release: make(chan struct{})}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	flushResult := make(chan error, 1)
+	go func() { flushResult <- file.Flush() }()
+	select {
+	case <-reader.started:
+	case <-time.After(time.Second):
+		t.Fatal("Flush did not enter the blocking reader")
+	}
+
+	availableStarted := make(chan struct{})
+	availableResult := make(chan struct {
+		count int64
+		err   error
+	}, 1)
+	go func() {
+		close(availableStarted)
+		count, err := file.BytesAvailable()
+		availableResult <- struct {
+			count int64
+			err   error
+		}{count: count, err: err}
+	}()
+	select {
+	case <-availableStarted:
+	case <-time.After(time.Second):
+		t.Fatal("BytesAvailable goroutine did not start")
+	}
+	select {
+	case result := <-availableResult:
+		t.Fatalf("BytesAvailable completed while Flush held the file lock: %d, %v", result.count, result.err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(reader.release)
+	if err := <-flushResult; err != nil {
+		t.Fatalf("Flush: %v", err)
+	}
+	result := <-availableResult
+	if result.err != nil || result.count != -1 {
+		t.Fatalf("BytesAvailable after Flush = %d, %v; want -1, nil for drained EOF", result.count, result.err)
+	}
+	if file.IsClosed() {
+		t.Fatal("Flush closed the file")
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after Flush = %d, %v; want 0, EOF", n, err)
+	}
+}
+
 func TestFileBytesAvailableSerializesWithInFlightRead(t *testing.T) {
 	reader := &blockingAvailableFileReader{
 		started: make(chan struct{}),
