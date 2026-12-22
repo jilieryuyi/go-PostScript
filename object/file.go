@@ -268,6 +268,12 @@ func (f *File) BytesAvailable() (int64, error) {
 	if f.access == FileWriteOnly || f.reader == nil {
 		return -1, fmt.Errorf("object: file is not readable")
 	}
+	// Once EOF has been fully observed or Flush has drained the input,
+	// underlying Len/Buffered methods may still report zero. The file-level
+	// availability contract uses -1 for a known exhausted stream.
+	if f.eof && f.pendingErr == io.EOF && !f.hasPending {
+		return -1, nil
+	}
 	// A data-bearing EOF is deferred until the caller asks for another
 	// byte. While that EOF is pending, report the underlying reader's known
 	// availability (often zero) rather than treating EOF as already observed.
