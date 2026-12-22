@@ -8656,3 +8656,10 @@
 - 修改 object/file.go：在底层 drain 开始前快照 `hasPending && canUnread`，并跟踪是否发生成功推进。只有非 EOF 错误中止、尚无成功推进且 pushback 仍排队时恢复 canUnread；避免覆盖已过期的历史。
 - 生产提交：e6f6d69abd61a2b8783161802a56835e803db402。
 - 未运行 Go 测试；CI 结果忽略。
+
+## 2026-12-23 — Increment 2470：多步 Flush drain 后续错误的 unread 状态
+- 继续审查 Increment 2469 的状态恢复边界。恢复条件依赖 `drainAdvanced`，需要独立回归保护“此前已成功 drain、后续才遇到非 EOF 错误”的路径，防止旧 unread 历史被错误恢复。
+- 在 object/object_test.go 新增 TestFileFlushDoesNotRestoreUnreadAfterEarlierDrainProgress：先读取并 UnreadByte，Flush 首次 host Read 成功消费数据，第二次 host Read 返回数据与非 EOF 错误；断言 pushback 仍排队但 canUnread=false，重复 UnreadByte 被拒绝，重试 Flush 到达 EOF。
+- 复用 sequenceFileReader/fileReadResult，未新增测试文件；本增量不改生产逻辑。
+- 测试提交：c876d9f287714f8a923b09f21abeb5421e128c08。
+- Go 测试尚未执行；CI 结果忽略。
