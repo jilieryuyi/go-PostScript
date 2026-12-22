@@ -731,8 +731,18 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			}
 		}
 		var permanentDictionaryErr error
-		if _, err := context.permanentDictionaryDepth(); err != nil {
-			permanentDictionaryErr = err
+		// Validate permanent dictionary metadata against the original stack,
+		// not a callback-supplied replacement. Stack identity corruption is
+		// already tracked separately by contextStackChanged; treating an empty
+		// replacement as missing permanent dictionaries incorrectly escalates
+		// an ordinary operator error or panic into a permanent-metadata
+		// violation, which would erase completed operand effects.
+		currentDictionaryStack := context.DictionaryStack
+		context.DictionaryStack = dictionaryStack
+		_, permanentDepthErr := context.permanentDictionaryDepth()
+		context.DictionaryStack = currentDictionaryStack
+		if permanentDepthErr != nil {
+			permanentDictionaryErr = permanentDepthErr
 		}
 		if dictionaryMetadataChanged || permanentDictionaryErr != nil {
 			dictionaryIntegrityViolation = true
