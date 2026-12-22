@@ -9759,3 +9759,13 @@
 - Test commit: `42d9eafa934c4136316f28066956f2cf207ba463`; plan commit: `3893f7453a2d8e6f8b3fa0c1cd24ee8025446acb`.
 - Focused and full Go tests pending local execution; CI results ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-oversized-discard-host-error-increment-2599.md`.
+
+
+## 2026-12-23 — Increment 2600: Invalid Discard progress and UnreadByte API behavior
+
+- Strengthened the existing table-driven shared Flush invalid-Discard test. After the retained pushback byte is delivered, invalid negative/oversized Discard counts (including joined host-error cases) must make a subsequent `UnreadByte` fail, proving stale host-read history is not reusable through the public API.
+- Kept zero-progress Discard with a host error as the contrasting case: no host advancement occurred, so unread eligibility remains valid and the extra rejection assertion is skipped.
+- Retry and stable EOF assertions remain intact. No production code, fixtures, or test files added.
+- Test commit: `678f1ba5660841082b16c30c1b22ace42b4b37c4`; plan commit: `61a0bc232c5bc47ac30a0bcbbddaf12e1ac6ce06`.
+- Focused and full Go tests pending local execution; CI results ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-invalid-discard-unread-api-increment-2600.md`.
