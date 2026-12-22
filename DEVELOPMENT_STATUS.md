@@ -3057,3 +3057,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Object failures remain unreconciled because the supplied output's line locations/text do not match current main source; need local HEAD and diff to avoid modifying the wrong revision.
 - [ ] Go tests not executed in remote editor. CI ignored.
 - Commit: `2f6e30d3fc87a23e29d6e8036467169b54277b76`.
+
+## Increment 2116 — EOF AVAILABILITY FIX COMMITTED
+- [x] `object/file.go`: `BytesAvailable()` now returns `-1` for latched EOF with no wrapper pushback, even when the underlying reader's `Len`/`Buffered` reports zero.
+- [x] Existing pushback remains visible as one available byte.
+- [x] Confirmed current main `vm/vm_test.go:36566` uses `byte(totalSize & 0xff)`; reported constant overflow is fixed in the remote branch.
+- [ ] Local Go tests not run. Reported `canUnread=false` does not match the current shared deferred-error Flush implementation and requires checkout reconciliation.
+- Commit: `61a9cfbce93687aeff2db7ed72608a4b5e756938`. CI ignored.
