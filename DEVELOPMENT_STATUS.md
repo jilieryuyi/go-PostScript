@@ -3917,3 +3917,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 执行定向 Flush 测试、Object 包测试及全仓 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 当前进度：计划/范围/静态审查 35%；回归用例、验证待完成。
 - 计划归档：`docs/plans/2026-12-22-file-flush-partial-discard-recovery-increment-2316.md`。
+
+
+## Increment 2317 — PLANNED / IMPLEMENTATION IN PROGRESS
+- [x] 审查 `File.Close` 终态清理字段。
+- [x] 发现 Close 清除 endpoints、EOF、pushback、Unread/coalescing 状态，但遗漏 `literalizeNextToken`。
+- [ ] 在现有 `object/object_test.go` 添加 recovery marker 关闭回归，不新增文件。
+- [ ] 在 Close 终态清理中清除 marker，并验证 CloseError 与二次 Close 行为不变。
+- [ ] 运行定向 Close 测试、Object 包测试及全仓 Go 测试；忽略 CI 结果。
+- 当前进度：静态审查 30%；实现与验证待完成。
+- 计划归档：`docs/plans/2026-12-22-file-close-recovery-marker-cleanup-increment-2317.md`。
