@@ -9213,3 +9213,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态审查未发现需要生产代码修改的缺陷。
 - 测试提交：`790678a009f5404a245c3eab90a46e4b6ea207ff`。
 - 计划：`docs/plans/2026-12-22-identity-access-storage-interleaving-increment-2300.md`。
+
+
+## Increment 2301 — 嵌套 Identity Array slice 容量隔离
+- [x] 在同一 Identity-backed root 上连续创建非零偏移的 outer/inner slices。
+- [x] 验证嵌套非空 view 的 cap 等于 len，append 不覆盖紧邻 backing storage 元素。
+- [x] 验证 root/outer 对相邻元素仍读取原值，view 自身 len/cap 不因外部 append 改变。
+- [x] 验证嵌套空 view 均为零容量，append 不触及相邻存储。
+- [x] 测试追加至既有 object/object_test.go，无新增测试文件。
+- [x] 静态审查确认 Array.Slice 使用三段切片表达式，无需生产代码修改。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- 测试提交：`f5cc76f65074a2bceb90d04bf4f9534a7747479e`。
+- 计划：`docs/plans/2026-12-22-nested-identity-array-slice-capacity-increment-2301.md`。
