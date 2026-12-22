@@ -16,3 +16,13 @@
 
 ## Status
 Code and regression guards committed directly to main. Runtime validation pending. CI results are intentionally ignored per request.
+
+
+## Increment 2110 — Reconcile latest reported rerun
+- [x] Rechecked main's current File.Flush implementation: the ordinary reader data+non-EOF-error path returns the first error without issuing a recovery read; a retry drains the remaining data and EOF.
+- [x] Rechecked shared ReadWrite ordering: output Flush publishes staged bytes first, then the shared-endpoint/deferred-error guard returns the original input error without probing the reader; this leaves newly published bytes available and preserves wrapper pushback plus pendingErr.
+- [x] Rechecked Close: it performs the output Flush, then clears all wrapper and endpoint references even when Close reports an error.
+- [x] Confirmed both affected shared regression tests assert sharedIO before exercising the path.
+- [x] Inspected vm/vm_test.go lines 35386–35430; the reported t.Run closure is syntactically balanced (`})`). A standalone Go parser/gofmt check of the same multiline closure shape succeeds. The complete repository test suite cannot be executed in this remote GitHub-edit environment.
+- [ ] Obtain a fresh local go test run against this exact main commit to determine whether the reported diagnostics predate the current commits or whether another source-level issue remains.
+- Note: the current code and test source were re-read from main after the reported diagnostics. No test expectation was weakened and no CI result was used.
