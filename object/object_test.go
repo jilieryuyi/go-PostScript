@@ -22476,3 +22476,61 @@ func TestIdentityAccessScopeIsIndependentFromArrayBackingStorage(t *testing.T) {
 		t.Fatalf("independent identity should remain readable: %v", err)
 	}
 }
+
+
+// TestNilIdentityArrayViewsUseIndependentAccessScopes verifies that the
+// legacy nil-identity path creates ordinary views: backing storage is shared,
+// but each returned view and its descendants own independent access state.
+func TestNilIdentityArrayViewsUseIndependentAccessScopes(t *testing.T) {
+	storage := []Object{
+		{Kind: IntegerKind, Value: int64(41)},
+		{Kind: IntegerKind, Value: int64(42)},
+	}
+	first, err := ArrayViewForIdentity(storage, nil)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(first, nil): %v", err)
+	}
+	second, err := ArrayViewForIdentity(storage, nil)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(second, nil): %v", err)
+	}
+	if first.sharedAccess || second.sharedAccess {
+		t.Fatal("nil-identity views unexpectedly claim a shared identity access scope")
+	}
+	if first.state == second.state {
+		t.Fatal("nil-identity views unexpectedly share access state")
+	}
+
+	firstChild, err := first.Slice(0, 2)
+	if err != nil {
+		t.Fatalf("first.Slice: %v", err)
+	}
+	if firstChild.state == first.state {
+		t.Fatal("ordinary child view unexpectedly shares its parent's access state")
+	}
+	if err := firstChild.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("firstChild.SetAccess(ReadOnly): %v", err)
+	}
+	if first.Access() != ReadWrite || second.Access() != ReadWrite {
+		t.Fatalf("child restriction leaked to parent/sibling: %v/%v", first.Access(), second.Access())
+	}
+	if firstChild.Access() != ReadOnly {
+		t.Fatalf("child access = %v, want ReadOnly", firstChild.Access())
+	}
+
+	if err := second.Put(0, Object{Kind: IntegerKind, Value: int64(43)}); err != nil {
+		t.Fatalf("second.Put: %v", err)
+	}
+	if storage[0].Value != int64(43) {
+		t.Fatalf("shared storage value = %#v, want 43", storage[0].Value)
+	}
+	if value, err := first.Get(0); err != nil || value.Value != int64(43) {
+		t.Fatalf("first.Get after sibling write = %#v, %v; want 43", value, err)
+	}
+	if err := firstChild.Put(0, Object{Kind: IntegerKind, Value: int64(99)}); err == nil {
+		t.Fatal("ReadOnly child unexpectedly allowed Put")
+	}
+	if storage[0].Value != int64(43) {
+		t.Fatalf("rejected child write changed shared storage: %#v", storage[0].Value)
+	}
+}
