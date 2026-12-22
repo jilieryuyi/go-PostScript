@@ -290,7 +290,7 @@ func (s *String) Bytes() ([]byte, error) {
 		return nil, fmt.Errorf("object: string is not readable")
 	}
 	if len(s.bytes) == 0 {
-		return []byte{}, nil
+		return nil, nil
 	}
 	data := make([]byte, len(s.bytes))
 	copy(data, s.bytes)
@@ -307,7 +307,7 @@ func (s *String) ExecutableBytes() ([]byte, error) {
 		return nil, fmt.Errorf("object: string is not executable")
 	}
 	if len(s.bytes) == 0 {
-		return []byte{}, nil
+		return nil, nil
 	}
 	data := make([]byte, len(s.bytes))
 	copy(data, s.bytes)
