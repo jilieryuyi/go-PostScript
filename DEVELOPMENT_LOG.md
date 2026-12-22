@@ -8519,3 +8519,12 @@
 - 修复提交：157334c6ba764b897df4650905aaf6a1223d6e5b。
 - 远程静态复核确认 9/9 实例均有 Cleanup，未遗留直接关闭 release channel 的路径。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2454：共享 Write/Close fixture 异常清理
+- 延伸审查发现 blockingWriteCloseEndpoint 的 TestFileCloseWaitsForInFlightSharedWrite 启动阻塞 Write goroutine 后未注册 Cleanup。
+- 若测试在 Write release 前失败，测试 goroutine 会遗留在 endpoint.Write 中，导致后续测试进程受影响或触发全局超时。
+- 为 fixture 增加 sync.Once 保护的 unblock()；测试在启动并发 Write/Close 前注册 t.Cleanup，并将正常路径的直接 close(writeRelease) 改为 unblock()。
+- 仅修改既有 object/object_test.go，无新增测试文件及生产代码改动。
+- 修复提交：95f830f17e001978a6d09630686b7014adabab2b。
+- 本地 Go 测试尚未执行；CI 结果忽略。
