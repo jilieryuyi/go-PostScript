@@ -9344,3 +9344,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused File tests, object package tests, and full Go suite locally; ignore CI results.
 - Status: regression assertions and static review complete; local Go execution pending.
 - Plan archive: `docs/plans/2026-12-22-file-state-query-contract-increment-2321.md`.
+
+
+## Increment 2322 — File EOF-origin ownership contract
+- [x] Extend TestFileReadDataAndEOFState with direct MarkEOFOrigin coverage after actual EOF observation.
+- [x] Verify empty labels are no-ops and later MarkEOFOrigin calls cannot replace the first observer.
+- [x] Verify MarkDataEOFOrigin first-owner behavior while data-bearing EOF is deferred, including interaction with both marker APIs.
+- [x] Verify DataEOFOrigin becomes empty after Close and nil receiver marker calls are safe.
+- [x] Reuse object/object_test.go; no new test file or production change.
+- [ ] Run focused File tests, object package tests, and full Go suite locally; ignore CI results.
+- Status: regression assertions and static review complete; local Go execution pending.
+- Plan archive: `docs/plans/2026-12-22-file-eof-origin-ownership-increment-2322.md`.
