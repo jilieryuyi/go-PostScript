@@ -6542,3 +6542,12 @@
 - Verified safe query defaults (`Access=FileReadOnly`, false read/write capabilities, closed state) and explicit errors/zero results for Read, Write, BytesAvailable, UnreadByte, Flush, and Close.
 - No production change or new test file. Test commit: `9c216fd1a38828f2cda13ab78b6697a1d479b9e5`; plan: `docs/plans/2026-12-22-nil-file-receiver-contract-increment-2100.md`.
 - Runtime validation pending. Hosted CI results intentionally ignored.
+
+
+## Increment 2100 — 2026-12-22: repair test build breakage
+- Removed the stray unmatched `)` in `object/object_test.go`.
+- Removed the duplicate `allLexer`/recovery block inside `TestLexBOSExtendedLengthIntegerBoundariesRecover`, retaining the intended error-type assertion and tail/EOF recovery check.
+- Updated 16 stale three-result `OperandStack.Pop()` assignments in `vm/vm_test.go` to the current two-result API.
+- Source scan confirms no remaining three-result Pop assignment patterns in `vm/vm_test.go`.
+- Local gofmt/test run could not be performed because the environment cannot resolve github.com for repository checkout. Hosted CI results ignored as requested.
+- Plan: `docs/plans/2026-12-22-test-build-breakage-repair-increment-2100.md`.
