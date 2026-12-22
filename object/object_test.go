@@ -21710,3 +21710,89 @@ func TestArrayViewForIdentityInheritsExistingRestrictionsAndMonotonicTransitions
 		t.Fatal("Identity widened NoAccess to ExecuteOnly")
 	}
 }
+
+func TestArrayViewForIdentitySharesRestrictionsAcrossAliasEntryPoints(t *testing.T) {
+	values := []Object{{Kind: IntegerKind, Value: int64(17)}}
+	identity := &Identity{}
+	root, err := ArrayViewForIdentity(values, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity: %v", err)
+	}
+	nested, err := root.Slice(0, 1)
+	if err != nil {
+		t.Fatalf("root.Slice: %v", err)
+	}
+	sibling, err := ArrayViewForIdentity(values, identity)
+	if err != nil {
+		t.Fatalf("second ArrayViewForIdentity: %v", err)
+	}
+
+	// Restrict through the root view and observe the Identity and all aliases.
+	if err := root.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("root.SetAccess(ReadOnly): %v", err)
+	}
+	for name, access := range map[string]Access{
+		"identity": identity.Access(),
+		"root":     root.Access(),
+		"nested":   nested.Access(),
+		"sibling":  sibling.Access(),
+	} {
+		if access != ReadOnly {
+			t.Errorf("%s access = %v, want ReadOnly", name, access)
+		}
+	}
+
+	// Restrict through a nested view; all existing aliases must observe the
+	// same transition, and execute-only access must retain its distinct API.
+	if err := nested.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("nested.SetAccess(ExecuteOnly): %v", err)
+	}
+	for name, access := range map[string]Access{
+		"identity": identity.Access(),
+		"root":     root.Access(),
+		"nested":   nested.Access(),
+		"sibling":  sibling.Access(),
+	} {
+		if access != ExecuteOnly {
+			t.Errorf("%s access = %v, want ExecuteOnly", name, access)
+		}
+	}
+	if _, err := sibling.Get(0); err == nil {
+		t.Fatal("ExecuteOnly sibling accepted Get")
+	}
+	if snapshot, err := sibling.ExecutableValues(); err != nil || len(snapshot) != 1 || snapshot[0].Value != int64(17) {
+		t.Fatalf("ExecuteOnly sibling ExecutableValues = %#v, %v", snapshot, err)
+	}
+
+	// A later alias must join the already-restricted shared state.
+	late, err := ArrayViewForIdentity(values, identity)
+	if err != nil {
+		t.Fatalf("late ArrayViewForIdentity: %v", err)
+	}
+	if late.Access() != ExecuteOnly {
+		t.Fatalf("late alias access = %v, want ExecuteOnly", late.Access())
+	}
+
+	// Restrict through a sibling alias to NoAccess and verify that no alias
+	// can continue reading or executing.
+	if err := sibling.SetAccess(NoAccess); err != nil {
+		t.Fatalf("sibling.SetAccess(NoAccess): %v", err)
+	}
+	for name, access := range map[string]Access{
+		"identity": identity.Access(),
+		"root":     root.Access(),
+		"nested":   nested.Access(),
+		"sibling":  sibling.Access(),
+		"late":     late.Access(),
+	} {
+		if access != NoAccess {
+			t.Errorf("%s access = %v, want NoAccess", name, access)
+		}
+	}
+	if _, err := late.ExecutableValues(); err == nil {
+		t.Fatal("NoAccess late alias accepted ExecutableValues")
+	}
+	if err := identity.SetAccess(ReadOnly); err == nil {
+		t.Fatal("Identity widened NoAccess back to ReadOnly")
+	}
+}
