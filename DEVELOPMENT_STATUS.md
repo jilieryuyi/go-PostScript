@@ -4213,3 +4213,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归和静态检查完成，运行验证待执行（约 80%）。
 - 测试提交：b6dc1ecfdc7332b4208de52f1916b388935c469f。
 - 计划归档：docs/plans/2026-12-22-file-closeerror-lifecycle-increment-2341.md。
+
+
+## Increment 2342 — File.Flush 同次读取返回数据与 EOF
+- [x] 审查既有 Flush 覆盖：数据+非 EOF 错误重试、瞬态错误、无进展恢复、Buffered Discard 失败及共享端点部分发布。
+- [x] 在 object/object_test.go 增加 TestFileFlushDiscardsDataReturnedWithEOF，验证 Flush 丢弃同次 Read 返回的数据，将终止状态记录为 flushfile EOF（而非 deferred data EOF），文件保持打开，后续观察 EOF 不再触发底层 Read。
+- [x] 复用现有 object 测试文件，无生产代码修改、无新增测试文件。
+- [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地 Go 环境执行；忽略 CI。
+- 完成度：回归和静态检查完成，运行验证待执行（约 80%）。
+- 测试提交：f56d3121f0f21659a8633a19dc983d25e75dd49c。
+- 计划归档：docs/plans/2026-12-22-file-flush-data-eof-increment-2342.md。
