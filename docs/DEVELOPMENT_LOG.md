@@ -8909,3 +8909,14 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
 - Test commit: 64f3ad8e5cdc8d5a5f54b93ad0762e2fc85c208e.
 - Plan: docs/plans/2026-12-22-bytesavailable-after-flush-increment-2343.md.
+
+
+## Increment 2344 implementation — 2026-12-22: BytesAvailable across shared writes
+
+- Audited BytesAvailable's Len/Buffered reporting and existing shared endpoint write regressions.
+- Extended the existing zero-progress write test to verify terminal EOF availability remains -1 when no bytes are committed.
+- Extended the existing partial-write-with-error test to verify committed bytes are counted, availability reaches zero before EOF is observed, and becomes -1 after EOF observation.
+- No production change; reused object/object_test.go without adding a test file.
+- Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
+- Test commit: d51f54f66b97478ee64ce6d7a847a5a2a3bbe6a9.
+- Plan: docs/plans/2026-12-22-bytesavailable-shared-write-increment-2344.md.
