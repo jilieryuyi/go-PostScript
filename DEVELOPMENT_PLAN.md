@@ -9463,3 +9463,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ## Increment 2332 clarification
 - Coverage is in the existing TestFileCloseFlushesOutputBeforeClosingResource combined Flush/Close failure subtest; the archived plan now reflects the exact test location and failure scenario.
+
+
+## Increment 2333 — Successful Close complete wrapper cleanup
+- [x] Extend the existing successful-close lifecycle subtest with transient EOF, deferred-error, pushback, coalescing, token-literalization, and unread state.
+- [x] Assert every transient wrapper-state field is cleared after successful Close.
+- [x] Preserve endpoint release, immutable access mode, closed-state, and exactly-once Close assertions.
+- [ ] Run focused lifecycle test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
+- Status: regression coverage and static review complete; local Go execution pending.
+- Plan archive: docs/plans/2026-12-22-successful-close-complete-wrapper-cleanup-increment-2333.md.
