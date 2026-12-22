@@ -532,7 +532,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		// If this callback synchronously handled a nested Execute budget
 		// exhaustion, do not charge the enclosing dispatch to its own context.
 		// The exhausted nested context retains its consumed steps independently.
-		if callbackErr == nil && operatorRegistry.budgetFailureVersion() != budgetFailureVersion {
+		nestedBudgetFailureHandled := callbackErr == nil &&
+			operatorRegistry.budgetFailureVersion() != budgetFailureVersion
+		if nestedBudgetFailureHandled {
 			context.steps = stepsBefore
 		}
 		var callbackPanic *operatorPanicError
@@ -626,7 +628,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		integrityChanged := budgetChanged
 		minimumSteps := stepsBefore
-		if stepsBefore < executionBudget {
+		if !nestedBudgetFailureHandled && stepsBefore < executionBudget {
 			minimumSteps++
 		}
 		if context.steps < minimumSteps {
