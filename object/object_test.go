@@ -17730,9 +17730,14 @@ func (r *blockingUnreadFlushFileReader) Read(p []byte) (int, error) {
 }
 
 type blockingReadFlushFileReader struct {
-	started chan struct{}
-	release chan struct{}
-	calls   int
+	started     chan struct{}
+	release     chan struct{}
+	releaseOnce sync.Once
+	calls       int
+}
+
+func (r *blockingReadFlushFileReader) unblock() {
+	r.releaseOnce.Do(func() { close(r.release) })
 }
 
 func (r *blockingReadFlushFileReader) Read(p []byte) (int, error) {
