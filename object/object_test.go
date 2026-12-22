@@ -23910,14 +23910,19 @@ func (s *sharedWriteCountStream) Len() int { return len(s.data) }
 func TestReadWriteFileDoesNotClearSharedEOFWithoutSuccessfulWriteBytes(t *testing.T) {
 	writeErr := errors.New("zero-byte shared write failure")
 	tests := []struct {
-		name       string
-		writeCount int
-		writeErr   error
-		wantErr    error
+		name          string
+		writeCount    int
+		writeErr      error
+		wantErr       error
+		discardUnread bool
+		wantInvalid   bool
 	}{
 		{name: "zero bytes with error", writeCount: 0, writeErr: writeErr, wantErr: writeErr},
 		{name: "zero bytes short write", writeCount: 0, wantErr: io.ErrShortWrite},
-		{name: "invalid count", writeCount: 2, wantErr: errors.New("invalid count")},
+		{name: "invalid count", writeCount: 2, wantInvalid: true},
+		{name: "discard-unread zero bytes with error", writeCount: 0, writeErr: writeErr, wantErr: writeErr, discardUnread: true},
+		{name: "discard-unread zero bytes short write", writeCount: 0, wantErr: io.ErrShortWrite, discardUnread: true},
+		{name: "discard-unread invalid count", writeCount: 2, wantInvalid: true, discardUnread: true},
 	}
 
 	for _, tt := range tests {
@@ -23932,23 +23937,35 @@ func TestReadWriteFileDoesNotClearSharedEOFWithoutSuccessfulWriteBytes(t *testin
 				t.Fatalf("initial Read = %d, %v; want EOF", n, err)
 			}
 
-			n, writeErr := file.Write([]byte("x"))
-			if n != 0 {
-				t.Fatalf("Write count = %d; want 0", n)
+			var n int
+			var writeErr error
+			if tt.discardUnread {
+				n, writeErr = file.WriteDiscardingUnread([]byte("x"))
+			} else {
+				n, writeErr = file.Write([]byte("x"))
 			}
-			if tt.name == "invalid count" {
+			if n != 0 {
+				t.Fatalf("write count = %d; want 0", n)
+			}
+			if tt.wantInvalid {
 				if writeErr == nil || !strings.Contains(writeErr.Error(), "invalid count") {
-					t.Fatalf("Write error = %v; want invalid count error", writeErr)
+					t.Fatalf("write error = %v; want invalid count error", writeErr)
 				}
 			} else if !errors.Is(writeErr, tt.wantErr) {
-				t.Fatalf("Write error = %v; want %v", writeErr, tt.wantErr)
+				t.Fatalf("write error = %v; want %v", writeErr, tt.wantErr)
+			}
+			if tt.discardUnread && file.canUnread {
+				t.Fatal("discard-unread attempt preserved unread eligibility")
 			}
 
 			if available, err := file.BytesAvailable(); err != nil || available != -1 {
-				t.Fatalf("BytesAvailable after unsuccessful Write = %d, %v; want -1, nil", available, err)
+				t.Fatalf("BytesAvailable after unsuccessful write = %d, %v; want -1, nil", available, err)
 			}
 			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
-				t.Fatalf("Read after unsuccessful Write = %d, %v; want stable EOF", n, err)
+				t.Fatalf("Read after unsuccessful write = %d, %v; want stable EOF", n, err)
+			}
+			if !file.eof {
+				t.Fatal("unsuccessful shared write cleared EOF")
 			}
 		})
 	}
