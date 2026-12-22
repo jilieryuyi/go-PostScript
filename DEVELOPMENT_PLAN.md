@@ -11675,3 +11675,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 `object/object_test.go` 中既有测试和 fixture；无新增文件、函数或 fixture，无生产代码修改。
 - [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归断言与计划已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2544 — 部分 Flush 场景下切换写入 API 完成后缀重试
+
+- [x] 在既有共享 ReadWrite / partial Flush 回归中保留 WriteDiscardingUnread 部分提交 Z 并返回 writer error 的场景。
+- [x] 将后缀 W 的重试从 WriteDiscardingUnread 切换为普通 Write，覆盖 partial Flush 管线中的反向 API 切换。
+- [x] 验证暂存输出仍严格为 YZW，后续多次部分 Flush 后发布输出仍严格为 XYZW。
+- [x] 验证 pushback/unread/coalesce 状态清理，同时保留原 deferred read error，最终读取错误与 EOF 顺序不变。
+- [x] 复用既有 object/object_test.go 测试函数与 fixture；无新增文件、函数或 fixture，无生产代码修改。
+- [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归断言与计划已提交，Go 运行验证待本地执行（约 85%）。
