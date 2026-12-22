@@ -21797,6 +21797,85 @@ func TestArrayViewForIdentitySharesRestrictionsAcrossAliasEntryPoints(t *testing
 	}
 }
 
+func TestDeepArrayProcedureArrayNestingPreservesIsolationAndAtomicity(t *testing.T) {
+	leaf := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(71)}})
+	leafSibling, err := leaf.Slice(0, 1)
+	if err != nil {
+		t.Fatalf("leaf.Slice: %v", err)
+	}
+	innerProcedure := Object{
+		Kind:     ProcedureKind,
+		Identity: &Identity{},
+		Children: []Object{{Kind: ArrayKind, Value: leaf}},
+	}
+	middle := ArrayFrom([]Object{innerProcedure})
+	rootProcedure := Object{
+		Kind:     ProcedureKind,
+		Identity: &Identity{},
+		Children: []Object{{Kind: ArrayKind, Value: middle}},
+	}
+	rootView, err := ArrayViewForIdentity(rootProcedure.Children, rootProcedure.Identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(root): %v", err)
+	}
+	rootNested, err := rootView.Slice(0, 1)
+	if err != nil {
+		t.Fatalf("rootView.Slice: %v", err)
+	}
+	innerView, err := ArrayViewForIdentity(innerProcedure.Children, innerProcedure.Identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(inner): %v", err)
+	}
+	innerNested, err := innerView.Slice(0, 1)
+	if err != nil {
+		t.Fatalf("innerView.Slice: %v", err)
+	}
+
+	if err := innerNested.SetAccess(NoAccess); err != nil {
+		t.Fatalf("innerNested.SetAccess(NoAccess): %v", err)
+	}
+	for name, access := range map[string]Access{
+		"inner identity": innerProcedure.Identity.Access(),
+		"inner view":     innerView.Access(),
+		"inner nested":   innerNested.Access(),
+	} {
+		if access != NoAccess {
+			t.Errorf("%s access = %v, want NoAccess", name, access)
+		}
+	}
+	for name, access := range map[string]Access{
+		"root identity": rootProcedure.Identity.Access(),
+		"root view":     rootView.Access(),
+		"root nested":   rootNested.Access(),
+		"middle array":  middle.Access(),
+		"leaf array":    leaf.Access(),
+		"leaf sibling":  leafSibling.Access(),
+	} {
+		if access != ReadWrite {
+			t.Errorf("%s access = %v, want independent ReadWrite", name, access)
+		}
+	}
+	if _, err := innerNested.Get(0); err == nil {
+		t.Fatal("NoAccess nested procedure view unexpectedly allowed Get")
+	}
+	if err := innerNested.Put(0, Object{Kind: IntegerKind, Value: int64(99)}); err == nil {
+		t.Fatal("NoAccess nested procedure view unexpectedly allowed Put")
+	}
+	if err := innerNested.SetAccess(ReadOnly); err == nil {
+		t.Fatal("NoAccess nested procedure view unexpectedly widened to ReadOnly")
+	}
+
+	// An independent Array view over the same leaf storage can verify that
+	// rejected writes did not modify the backing element.
+	leafValue, err := leafSibling.Get(0)
+	if err != nil {
+		t.Fatalf("leafSibling.Get(0): %v", err)
+	}
+	if leafValue.Kind != IntegerKind || leafValue.Value != int64(71) {
+		t.Fatalf("failed NoAccess operations changed leaf backing value: got %#v, want integer 71", leafValue)
+	}
+}
+
 func TestMixedArrayProcedureNestingKeepsAccessStatesIndependent(t *testing.T) {
 	array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(31)}})
 	arraySibling, err := array.Slice(0, 1)
