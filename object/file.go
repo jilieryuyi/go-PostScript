@@ -766,6 +766,7 @@ func (f *File) Close() error {
 	f.pendingByte = 0
 	f.hasPending = false
 	f.coalescePending = false
+	f.literalizeNextToken = false
 	f.lastReadByte = 0
 	f.canUnread = false
 
