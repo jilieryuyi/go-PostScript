@@ -7219,3 +7219,12 @@
 - 本轮未运行本地 Go 测试；GitHub 文件接口仅用于源码读写，不提供 Go 执行环境。按要求忽略 CI。
 - 源码提交：`ac617807a2ec281a2d135c80582d6be4579d53b9`；测试提交：`4fab407f23e3b81b39c3bcba7d92e718e15252c7`；归档提交：`8dd6325315a5018a4fdcc48f41e57a46b2545525`；计划状态提交：`bacabd281c5dfc41a353e75b0e8e0933dddfe9d1`。
 - 计划：docs/plans/2026-12-22-file-token-form-feed-comment-termination-increment-2179.md。
+
+ 
+## 2026-12-22 — Increment 2180：Bare-CR pushback 回归用例校正
+- 用户报告 264 个失败用例中，三条代表性错误分别涉及 readhexstring trailing byte、token 名称类型和 Token/ReadLine CR delimiter 组合。
+- 检查 main 的运行时实现：readhexstring 按 PostScript 语义忽略空白；readstring/readhexstring 在 EOF 保留调用方文件所有权；裸名称 next 应为可执行 NameKind。当前共享 CR delimiter fixture 已是原子 token `x\\rZ\\n`，可由 token 消费 CR 后让 readline 读取 Z；用户日志与旧 fixture/旧工作树相符。
+- 只修正现有 `vm/vm_test.go`：readhexstring 场景使用 readstring 验证剩余空格；EOF 断言改为文件保持打开；token 断言改为 NameKind 且 Executable=true。没有更改生产代码，也没有新增测试文件。
+- 未执行本地 Go 测试；当前 GitHub 文件接口不能运行 Go。CI 结果按要求忽略。
+- 测试提交：`edfefea0cfb60abf35d2b8cff32fa13cc5b94038`；计划归档提交：`5648117c533da6c495bb9e90def81395e2533f57`。
+- 计划：docs/plans/2026-12-22-bare-cr-pushback-regression-reconciliation-increment-2180.md。
