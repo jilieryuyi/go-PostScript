@@ -32,6 +32,7 @@ type File struct {
 	pendingErr   error
 	pendingDataEOF bool
 	observedDataEOF bool
+	dataEOFOrigin string
 	pendingByte  byte
 	hasPending   bool
 	lastReadByte byte
@@ -403,6 +404,8 @@ func (f *File) Write(p []byte) (int, error) {
 			f.pendingErr = nil
 			f.pendingDataEOF = false
 			f.observedDataEOF = false
+					f.dataEOFOrigin = ""
+			f.dataEOFOrigin = ""
 		}
 	}
 	if n < len(p) && err == nil {
@@ -553,17 +556,32 @@ func (f *File) HasDeferredDataEOF() bool {
 	return !f.closed && f.pendingDataEOF && f.pendingErr == io.EOF
 }
 
-// HasObservedDataEOF reports whether the underlying reader returned data and
-// io.EOF together at any point in this file's current input epoch. Unlike
-// HasDeferredDataEOF, this remains true after the deferred EOF is delivered,
-// allowing subsequent operators to preserve the original EOF ownership.
-func (f *File) HasObservedDataEOF() bool {
-	if f == nil {
-		return false
+// MarkDataEOFOrigin records which stream operator received the final data
+// byte together with io.EOF. The marker survives delivery of the deferred EOF
+// so a later invocation of that same operator can finish its read lifecycle.
+func (f *File) MarkDataEOFOrigin(operator string) {
+	if f == nil || operator == "" {
+		return
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return !f.closed && f.observedDataEOF
+	if !f.closed && f.pendingDataEOF && f.pendingErr == io.EOF {
+		f.dataEOFOrigin = operator
+	}
+}
+
+// DataEOFOrigin reports the operator that first received data together with
+// io.EOF in the current input epoch.
+func (f *File) DataEOFOrigin() string {
+	if f == nil {
+		return ""
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.closed {
+		return ""
+	}
+	return f.dataEOFOrigin
 }
 
 // HasPendingByte reports whether a byte pushed back by UnreadByte is waiting
@@ -616,6 +634,7 @@ func (f *File) Close() error {
 	f.pendingErr = nil
 	f.pendingDataEOF = false
 	f.observedDataEOF = false
+	f.dataEOFOrigin = ""
 	f.pendingByte = 0
 	f.hasPending = false
 	f.lastReadByte = 0
