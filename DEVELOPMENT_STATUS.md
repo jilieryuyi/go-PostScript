@@ -3986,3 +3986,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归扩展与静态审查 100%；Go 运行验证待执行（整体约 85%）。
 - 测试提交：`ff4a86f7f9ba5a30c2a409b646502231e8601082`、`b765b0b2af2ad64ecc3aab9522760b14ba6c4f21`。
 - 计划归档：`docs/plans/2026-12-22-file-eof-origin-ownership-increment-2322.md`。
+
+
+## Increment 2323 — SHARED WRITE EOF OWNERSHIP COVERED / LOCAL VALIDATION PENDING
+- [x] 正向提交字节的共享写入（包含部分写入及写入同时返回错误）会清除旧 EOF 所有权标记。
+- [x] 零进度失败写入保留已观察 EOF 及原所有者；成功重试提交字节后开启新所有权周期。
+- [x] 复用 object/object_test.go，无新增测试文件；根据 File.write 静态审查，生产代码无需修改。
+- [ ] 本地执行定向共享 ReadWrite 测试、object 包测试及全仓 Go 测试；忽略 CI 结果。
+- 完成度：回归扩展与静态审查 100%；Go 运行验证待执行（整体约 85%）。
+- 测试提交：`5c9d95d3d4f494fbcca95841563373d53206c039`。
+- 计划归档：`docs/plans/2026-12-22-shared-write-eof-ownership-increment-2323.md`。
