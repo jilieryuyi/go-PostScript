@@ -3140,3 +3140,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Duplicate recoveredOperatorPanic declaration verified absent from current main (fixed in Increment 2145).
 - [ ] Focused File tests and full go test pending in synchronized local Go environment; remote GitHub editing cannot execute Go tests. CI ignored.
 - Commits: d54f8d19597e568411d23359f1bb763e5e72cc10; plan 4e913fcb697321c0db39aa032fe06574804b9902.
+
+
+## Increment 2147 — EXECUTE SCOPE ROLLBACK / NESTED PANIC ACCOUNTING
+- [x] Successful end followed by a later Execute failure restores the entry dictionary chain.
+- [x] Mixed begin/end transactions roll back after successful end; begin-only temporary scopes retain existing recoverable behavior.
+- [x] Reintroducing permanent system/user dictionary scopes is rolled back on later failure.
+- [x] Nested recovered operator panic is tracked at the callback boundary so consumed steps remain charged.
+- [x] Existing vm/vm_test.go regressions reused; no new test file.
+- [ ] Focused VM and full Go tests pending in synchronized local environment. Remote GitHub editing cannot execute Go tests. CI ignored.
+- Commit: 5bbe8d79c8a2d0f600d4021a465576449985173d; plan 71cb4b15d1702a85459c725eb21e9548b27f5098.
