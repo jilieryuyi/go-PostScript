@@ -9372,3 +9372,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 本地定向测试 / 全量测试：待执行；未将用户提供的失败日志视为本地测试结果。
 - [ ] CI 结果：按项目要求忽略。
 - 源码提交：`2b7e8e90f597c27258fc718f57348c8eb7e6d9ac`、`d4fa324aead172e36f05307c1f26c5daa68be5b2`；增量计划：`docs/plans/2026-12-22-shared-pushback-readline-close-increment-2262.md`。
+
+
+## 2026-12-22 Increment 2263 — token EOF 重试与 readline 恢复
+
+- [x] `operatorFileToken` 对正常 EOF 关闭的文件稳定返回 false；带 CloseError 的终态仍返回错误。
+- [x] `readline` CR lookahead 的暂时性错误设置一次性 File 恢复标记；下一次成功 token 扫描消费该标记，裸名称转换为 literal name。
+- [x] `File.BytesAvailable` 在 data-bearing EOF 尚未交付且 pushback 已消费时返回 -1。
+- [x] 复用现有测试文件，无新增测试文件。
+- [ ] 本地定向测试 / 全量测试：待执行；用户提供的日志仅作为定位依据。
+- [ ] CI 结果：按要求忽略。
+- 源码提交：`9adcd24e4516c0227da787104beef06489005e5a`、`327b12c1b52cb37eb24cc4f06ceedba48145d406`、`37d622a5ca321904df649928180bfb7aa8303634`。
+- 增量计划：`docs/plans/2026-12-22-token-eof-readline-recovery-increment-2263.md`。
