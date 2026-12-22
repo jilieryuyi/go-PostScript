@@ -11824,3 +11824,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留“发布的 b 被 drain 且仅消费一次”的验证意图，同时正确计入 Flush 前的读取历史。
 - [ ] 定向测试及完整 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：断言修复和记录已提交；Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2559 — 覆盖 shared writer Flush 错误后的 EOF ownership 与 BytesAvailable
+
+- [x] 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中新增回归子测试：先成功 Flush 建立 `flushfile` EOF，再令 shared writer Flush 返回错误且没有发布字节。
+- [x] 验证失败的 writer Flush 会撤销旧 EOF ownership，但不会误认为 host EOF 已重新观察；`BytesAvailable` 从已 Flush EOF 的 `-1` 回到已知空输入的 `0`。
+- [x] 验证后续 Read 重新探测 host EOF，随后 `BytesAvailable` 再变为 `-1`；文件保持打开。
+- [ ] 定向测试及完整 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归覆盖和记录已提交；Go 运行验证待本地执行（约 85%）。
