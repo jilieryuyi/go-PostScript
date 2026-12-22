@@ -25636,6 +25636,64 @@ func TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF
 	}
 }
 
+func TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErrorOrder(t *testing.T) {
+	readErr := errors.New("deferred read error across interleaved partial flushes")
+	flushErr := errors.New("partial publication failed with deferred read error")
+	stream := &sharedFlushAppendAvailabilityStream{sharedFlushAppendStream: &sharedFlushAppendStream{
+		readable: []byte("old"),
+		readErr: readErr,
+		flushErr: flushErr,
+		flushLimit: 1,
+	}}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil { t.Fatal(err) }
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
+		t.Fatalf("initial data+error Read = %d, %q, %v; want 3, old, nil", n, data[:n], err)
+	}
+	if !errors.Is(file.pendingErr, readErr) { t.Fatalf("deferred error = %v; want original read error", file.pendingErr) }
+	if err := file.UnreadByte(); err != nil { t.Fatalf("UnreadByte = %v", err) }
+	if n, err := file.Write([]byte("new")); n != 3 || err != nil { t.Fatalf("initial Write = %d, %v; want 3, nil", n, err) }
+
+	if err := file.Flush(); !errors.Is(err, flushErr) { t.Fatalf("first Flush = %v; want partial flush error", err) }
+	if string(stream.readable) != "n" || string(stream.staged) != "ew" {
+		t.Fatalf("after first partial Flush: readable=%q staged=%q; want n/ew", stream.readable, stream.staged)
+	}
+	if !file.hasPending || file.pendingByte != 'd' || !errors.Is(file.pendingErr, readErr) || file.IsClosed() {
+		t.Fatalf("after first Flush: pending=%v byte=%q pendingErr=%v closed=%v; want pushback d, deferred read error, open", file.hasPending, file.pendingByte, file.pendingErr, file.IsClosed())
+	}
+	if n, err := file.Write([]byte("!")); n != 1 || err != nil { t.Fatalf("interleaved Write = %d, %v; want 1, nil", n, err) }
+	if string(stream.staged) != "ew!" { t.Fatalf("staged after interleaved Write = %q; want ew!", stream.staged) }
+
+	if err := file.Flush(); !errors.Is(err, flushErr) { t.Fatalf("second Flush = %v; want partial flush error", err) }
+	if string(stream.readable) != "ne" || string(stream.staged) != "w!" {
+		t.Fatalf("after second partial Flush: readable=%q staged=%q; want ne/w!", stream.readable, stream.staged)
+	}
+	if !file.hasPending || file.pendingByte != 'd' || !errors.Is(file.pendingErr, readErr) || file.IsClosed() {
+		t.Fatalf("after second Flush: pending=%v byte=%q pendingErr=%v closed=%v; want pushback/error retained and open", file.hasPending, file.pendingByte, file.pendingErr, file.IsClosed())
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'd' { t.Fatalf("Read pushback = %d, %q, %v; want d", n, one[0], err) }
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) { t.Fatalf("Read deferred error = %d, %v; want original error", n, err) }
+	var published [2]byte
+	if n, err := file.Read(published[:]); n != 2 || err != nil || string(published[:]) != "ne" {
+		t.Fatalf("Read published prefix = %d, %q, %v; want ne", n, published[:n], err)
+	}
+
+	stream.flushErr = nil
+	stream.flushLimit = 0
+	if err := file.Flush(); err != nil { t.Fatalf("final Flush = %v", err) }
+	if stream.flushes != 3 || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after final Flush: flushes=%d readable=%q staged=%q; want 3 and empty buffers", stream.flushes, stream.readable, stream.staged)
+	}
+	if got := string(stream.readBytes); got != "oldnew!" { t.Fatalf("underlying read history = %q; want oldnew! exactly once", got) }
+	if !file.eof || file.pendingErr != io.EOF || file.hasPending || file.IsClosed() {
+		t.Fatalf("final state: eof=%v pendingErr=%v pending=%v closed=%v; want stable EOF and open", file.eof, file.pendingErr, file.hasPending, file.IsClosed())
+	}
+}
+
 func TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder(t *testing.T) {
 	flushErr := errors.New("repeated shared partial publication failure")
 	stream := &sharedFlushAppendStream{
