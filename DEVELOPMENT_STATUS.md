@@ -5212,3 +5212,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 仅修改 object/object_test.go；无生产逻辑修改、无新增 fixture 类型或测试文件。
 - [ ] Go 专项、共享写入/Flush 并发组、object 包及全仓测试待执行；CI 结果忽略。
 - 完成度：测试提交，运行验证待执行（约 85%）。
+
+
+## Increment 2483 — TEST ADDED / LOCAL TEST PENDING
+- 新增 TestFileReadSerializesWithInFlightSharedWriteDiscardingUnread，覆盖共享端点 WriteDiscardingUnread 尚未完成时 Read 必须等待的锁串行化行为。
+- 复用 blockingSharedReadWriteFile；确认 Read 不会在写入阻塞期间进入 endpoint，写入释放后 Read 才返回数据。
+- 仅修改 object/object_test.go；无生产逻辑修改、无新增 fixture 类型或测试文件。
+- [ ] Go 专项、共享 Read/Write 并发组、object 包及全仓测试待执行；CI 结果忽略。
+- 完成度：测试提交，运行验证待执行（约 85%）。
