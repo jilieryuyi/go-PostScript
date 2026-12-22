@@ -28831,6 +28831,63 @@ func TestReadWriteFileSharedWriteReopensEOFForCommittedBytesWithError(t *testing
 }
 
 
+
+
+// TestReadWriteFileSharedFlushReplacesDeferredDataEOFWithFlushEOF verifies
+// that a successful shared Flush starts a fresh EOF ownership epoch even when
+// the previous read-side data+EOF is still deferred behind wrapper pushback.
+func TestReadWriteFileSharedFlushReplacesDeferredDataEOFWithFlushEOF(t *testing.T) {
+	stream := &sharedFlushAppendStream{
+		readable:    []byte("old"),
+		staged:      []byte("new"),
+		eofWithData: true,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
+		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 3, old, nil", n, data[:], err)
+	}
+	file.MarkDataEOFOrigin("readstring")
+	if !file.HasDeferredDataEOF() || file.DataEOFOrigin() != "readstring" {
+		t.Fatalf("initial deferred EOF: deferred=%v origin=%q; want readstring-owned data EOF",
+			file.HasDeferredDataEOF(), file.DataEOFOrigin())
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before shared Flush: %v", err)
+	}
+	if !file.hasPending || file.pendingByte != 'd' || !file.coalescePending {
+		t.Fatalf("pushback before shared Flush: pending=%v byte=%q coalesce=%v; want d queued behind deferred EOF",
+			file.hasPending, file.pendingByte, file.coalescePending)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("Flush new shared output over deferred data EOF: %v", err)
+	}
+	if string(stream.readBytes) != "oldnew" || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("shared stream after Flush: readHistory=%q readable=%q staged=%q; want oldnew drained exactly once",
+			stream.readBytes, stream.readable, stream.staged)
+	}
+	if !file.WasFlushedToEOF() || !file.eof || file.pendingErr != io.EOF ||
+		file.pendingDataEOF || file.HasDeferredDataEOF() || file.DataEOFOrigin() != "flushfile" ||
+		file.hasPending || file.coalescePending || file.canUnread || file.IsClosed() {
+		t.Fatalf("state after Flush: flushed=%v eof=%v pendingErr=%v pendingDataEOF=%v deferred=%v origin=%q pushback=%v coalesce=%v canUnread=%v closed=%v; want fresh flushfile EOF, discarded pushback, and open file",
+			file.WasFlushedToEOF(), file.eof, file.pendingErr, file.pendingDataEOF, file.HasDeferredDataEOF(),
+			file.DataEOFOrigin(), file.hasPending, file.coalescePending, file.canUnread, file.IsClosed())
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after Flush = %d, %v; want stable Flush-owned EOF", n, err)
+	}
+	if file.IsClosed() || !file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" ||
+		string(stream.readBytes) != "oldnew" {
+		t.Fatalf("state after observing Flush EOF: closed=%v flushed=%v origin=%q readHistory=%q; want stable flushfile EOF without extra host reads",
+			file.IsClosed(), file.WasFlushedToEOF(), file.DataEOFOrigin(), stream.readBytes)
+	}
+}
+
 func TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDelivered(t *testing.T) {
 	stream := &sharedFlushAppendStream{
 		readable:    []byte("old"),
