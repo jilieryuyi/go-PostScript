@@ -22241,6 +22241,9 @@ func TestReadWriteFileDiscardingUnreadRetriesSharedWriteErrorBeforeDeferredReadE
 	if len(stream.data) != 0 {
 		t.Fatalf("remaining shared endpoint data = %q; want empty", stream.data)
 	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'Z' {
+		t.Fatalf("Read trailing committed output = %d, %q, %v; want Z", n, one[0], err)
+	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after committed output = %d, %v; want EOF", n, err)
 	}
@@ -24907,6 +24910,28 @@ func TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadErr
 	}
 	if got := string(stream.data); got != "XY" {
 		t.Fatalf("shared endpoint after valid suffix retry = %q; want XY without duplication", got)
+	}
+
+	// A subsequent suffix write may make zero progress after the prefix and
+	// suffix have already been committed; it must not roll back either byte.
+	stream.writeCount = 0
+	if n, err := file.Write([]byte("Z")); n != 0 || !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("zero-progress trailing Write = %d, %v; want 0 and ErrShortWrite", n, err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || !file.coalescePending {
+		t.Fatalf("state after zero-progress trailing Write: pushback=%v byte=%q pendingErr=%v coalesce=%v; want original pending state",
+			file.hasPending, file.pendingByte, file.pendingErr, file.coalescePending)
+	}
+	if got := string(stream.data); got != "XY" {
+		t.Fatalf("shared endpoint after zero-progress trailing Write = %q; want unchanged XY", got)
+	}
+
+	stream.writeCount = 1
+	if n, err := file.Write([]byte("Z")); n != 1 || err != nil {
+		t.Fatalf("trailing Write retry = %d, %v; want 1, nil", n, err)
+	}
+	if got := string(stream.data); got != "XYZ" {
+		t.Fatalf("shared endpoint after trailing Write retry = %q; want XYZ", got)
 	}
 
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
