@@ -38132,7 +38132,7 @@ func TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic(t *testing.T) {
 				if executable {
 					recordType |= 0x80
 				}
-				source := []byte{128, 1, 0, 12, recordType, 0, 0, 0, 0, 0, 0, 0, 'x'}
+				source := []byte{128, 1, 0, 12, recordType, 0, 0, 0, 0, 0, 0, 0, 'x', ' '}
 				closer := &vmCountingCloser{}
 				file, err := object.NewFile(bytes.NewReader(source), nil, closer, object.FileReadOnly)
 				if err != nil {
