@@ -25010,6 +25010,42 @@ func TestFileUnreadBytePushbackPrecedesDeferredEOFWithLargerBuffer(t *testing.T)
 	if available, err := file.BytesAvailable(); err != nil || available != -1 {
 		t.Fatalf("BytesAvailable after deferred EOF delivery = %d, %v; want unknown/exhausted (-1)", available, err)
 	}
+
+	// Operators that own the final data-bearing EOF must not report the
+	// exhausted underlying reader as a known zero-byte stream after their
+	// pushed-back final byte has been consumed. The EOF remains deferred
+	// until the next Read, but availability is already indeterminate.
+	t.Run("operator-owned deferred EOF becomes indeterminate after pushback", func(t *testing.T) {
+		reader := &deferredErrorLenReader{data: []byte("e"), err: io.EOF}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'e' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, e, nil", n, one[0], err)
+		}
+		file.MarkDataEOFOrigin("readstring")
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable before consuming operator-owned pushback = %d, %v; want 1", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'e' {
+			t.Fatalf("Read operator-owned pushback = %d, %q, %v; want 1, e, nil", n, one[0], err)
+		}
+		if !file.pendingDataEOF || file.pendingErr != io.EOF {
+			t.Fatalf("state after consuming operator-owned pushback: pendingDataEOF=%v pendingErr=%v; want deferred EOF retained", file.pendingDataEOF, file.pendingErr)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after consuming operator-owned pushback = %d, %v; want indeterminate (-1)", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read operator-owned deferred EOF = %d, %v; want 0, EOF", n, err)
+		}
+	})
+
 }
 
 func TestFileReadWriteSharedEndpointCanReadDataAppendedAfterEOF(t *testing.T) {
