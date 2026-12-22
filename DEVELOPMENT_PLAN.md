@@ -9554,3 +9554,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Completion: regression and static review complete; runtime validation pending (approximately 80%).
 - Test commit: c1b4d4beeb1706886e5a18157bf9c45afd15899f.
 - Plan: docs/plans/2026-12-22-file-close-clears-terminal-metadata-increment-2340.md.
+
+
+## Increment 2341 — File.CloseError lifecycle visibility
+- [x] Audited CloseError/Close locking and existing error/idempotency tests.
+- [x] Strengthened existing TestFileClosePreservesNestedFlushAndCloseErrorCauses with an assertion that CloseError is nil before the first Close; existing assertions continue to verify joined causes after Close and after repeated Close.
+- [x] Reused object/object_test.go; no production change and no new test function/file.
+- [ ] Run focused test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; no local Go shell is available through the connected repository interface. CI ignored.
+- Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
+- Test commit: b6dc1ecfdc7332b4208de52f1916b388935c469f.
+- Plan: docs/plans/2026-12-22-file-closeerror-lifecycle-increment-2341.md.
