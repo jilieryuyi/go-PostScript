@@ -2964,3 +2964,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] VM build diagnostics rechecked: current main has no ExecutionStack.Peek calls, stale two-result Dictionary.Get assignment, missing vmChunkedTerminalReader.Len, or cross-package File private-field access.
 - [ ] Runtime tests not executed; local checkout/network access unavailable. CI ignored as requested.
 - [ ] Remaining 28 test failures require their full diagnostics for targeted triage.
+
+
+## Increment 2105 — FILE EOF AND VM SYNTAX PATCHED
+- [x] BytesAvailable now returns 0 for data-bearing deferred EOF when reader availability cannot be queried.
+- [x] Shared ReadWrite stable EOF no longer clears the last successful byte's UnreadByte eligibility.
+- [x] Flush recovery branch and regression fixture rechecked: first recovery read is explicitly exercised by a transient no-progress result.
+- [x] Removed the extra `}` before the flushfile VM test subtest closure; current source around line 35429 has balanced closure structure.
+- [x] VM API mismatch/private-field diagnostics rechecked and absent from current main.
+- [ ] Runtime Go tests not run; no local network/DNS access. CI ignored.
+- [ ] Remaining 84-failure set requires complete diagnostics for targeted diagnosis.
