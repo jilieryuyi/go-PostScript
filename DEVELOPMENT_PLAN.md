@@ -10326,3 +10326,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅扩展 object/object_test.go 既有测试，无生产代码修改及新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
+
+
+## Increment 2414 follow-up — 修正新 epoch 测试的 Flush 语义
+- [x] 根据失败反馈确认 `File.Flush` 对 ReadWrite 文件同时执行输出提交与输入 drain；因此成功调用会消费并丢弃刚发布的 `Q`，不能随后期待 Read 返回该字节。
+- [x] 将该断言改为直接调用测试端点的 writer-side `Flush`，仅模拟输出发布，不触发 File.Flush 的输入丢弃语义。
+- [x] 保留 File.Write 后 EOF / pending error 清理断言，并验证 Q 可被下一次 File.Read 读取，旧错误不重放。
+- [ ] Go 测试待执行；忽略 CI 结果。
