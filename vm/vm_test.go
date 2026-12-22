@@ -44059,7 +44059,6 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		identity := &object.Identity{}
 		if err := identity.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
 		destination := object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
-		before := cloneObjectSliceForTest(context.OperandStack.values)
 		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)})
 		_ = context.OperandStack.Push(destination)
 		before = cloneObjectSliceForTest(context.OperandStack.values)
