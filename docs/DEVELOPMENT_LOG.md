@@ -8855,3 +8855,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Runtime tests were not executed because the connected GitHub repository interface has no local Go shell. CI results are ignored; no passing test claim is made.
 - Test commit: 236feb35eff4a3256fd0b9e4a86dd26baffbb431.
 - Plan: docs/plans/2026-12-22-newfile-shared-endpoint-identity-increment-2338.md.
+
+## Increment 2338 commit correction
+
+- Final test-file commit, including an explicit conversion to the named byte-slice endpoint type: 027281d5a3454e286658173a6e7d9e6dcb21c6e8. This supersedes the intermediate test commit recorded in the initial Increment 2338 entry.
