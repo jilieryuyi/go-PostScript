@@ -7253,3 +7253,12 @@
 - 实现提交：`be32b76aa25f6c64005407a018618f53aaad2277`。
 - 测试未在当前工作流执行；专项与全量 Go 测试待验证，忽略 CI。
 - 计划归档提交：`fcb2a7a4772ff01adff2787f164460c028df7409`。
+
+ 
+## 2026-12-22 — Increment 2183：修正 BOS 恢复 token 名称语义断言
+- 用户报告 BOS 错误后恢复读取 `x` 的测试失败，实际对象为 `NameKind`、`Executable=true`，测试却要求 LiteralNameKind。
+- 根因：测试源字节是未转义的 `x`；PostScript 中普通名称默认可执行，只有 `/x` 才是 literal name。生产扫描器行为正确。
+- 更新 `vm/vm_test.go` 既有断言，要求 NameKind/value x/Executable=true；未增加测试文件，未改生产代码。
+- 测试提交：`21830e87b4de1e7ee77dc99f5abd22862995d643`。
+- 专项和全量 Go 测试待运行；CI 忽略。
+- 计划归档提交：`dae23ad33e6554df24cfb2bad42dccfbbf702910`。
