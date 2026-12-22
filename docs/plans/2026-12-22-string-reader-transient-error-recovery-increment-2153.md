@@ -31,3 +31,15 @@ PLANNED. Static source review confirms that `readstring` and `readhexstring` sta
 - Odd-nibble EOF padding and the returned completion boolean remain correct.
 - Tests remain consolidated in `vm/vm_test.go`.
 - Development plan, status, and log are updated; CI is ignored.
+
+
+## Audit progress
+
+- [x] Traced `object.File.Read` deferred-error delivery through `readStreamByte` and both string operators.
+- [x] Inspected the existing consolidated regressions in `vm/vm_test.go`.
+- [x] Confirmed the tests intentionally discard bytes consumed by a failed attempt: readstring leaves the destination unchanged across consecutive transient errors; readhexstring discards a pending high nibble on error and retries from the next byte.
+- [x] Confirmed the current operator implementations stage destination bytes locally and commit only after success/EOF, matching those regression expectations.
+- [x] No evidence-backed production defect or missing test was established by static review; no speculative source edit or extra test file added.
+- [ ] Reproduce the reported failures with focused local Go tests; this execution environment cannot resolve github.com, so local checkout/test execution is unavailable in this pass.
+
+Current assessment: the previously reported failures may refer to an earlier source/test state. Do not change the established discard-on-error semantics without a current reproducible failure and a clarified PostScript contract.
