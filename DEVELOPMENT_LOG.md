@@ -7382,3 +7382,12 @@
 - 提交：`d5d44a1dbfbfa5046dec1fb84126deca677cc956`。
 - Go 测试尚未执行；忽略 CI。
 
+## 2026-12-22 — Increment 2205：修正 BOS 后 ASCII 名称断言
+
+- 用户报告 179 个用例失败，集中在 BOS 短读后读取 ASCII `x` 的断言。
+- 返回对象明确显示 `Kind: NameKind`、`Value: "x"`、`Executable: true`；这不是字面名称（literal name），而是普通可执行名称。
+- 将 `TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads` 的断言修正为 `NameKind` 并检查 `Executable`，不改生产代码。
+- 修改文件：既有 `vm/vm_test.go`；无新增测试文件。
+- 提交：`a7050cf460fe5f6fe6174fb42372a5579ff8e6ae`。
+- Go 测试尚未执行；忽略 CI。
+
