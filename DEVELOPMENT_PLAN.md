@@ -12714,8 +12714,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 断言已完成的操作数副作用保留、步骤数准确达到预算、执行栈长度及 backing slots 清空、上下文执行栈和 guard 恢复、字典栈保持基线。
 - [x] 覆盖预算耗尽后再次调用 `Execute`：稳定返回 `ErrExecutionLimit`，不残留待执行对象，也不改变既有操作数。
 - [x] 不新增测试文件、不修改生产代码。
-- [ ] 本增量新增测试尚未获得用户运行反馈；等待反馈，不将 Increment 2628/2629/2630 的既有测试结果作为本增量验证。CI 忽略。
-- 完成度：预算路径审查与回归测试提交完成，验证待反馈（约 85%）。
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 已全部通过，覆盖本增量新增测试；不重复执行。CI 忽略。
+- 完成度：预算路径审查、回归测试及用户提供的全量测试验证完成（100%）。
 - Commit: `f82be499f9ef07230427d1fac0fd71405b78cd58`。
+
+
+
+
+## Increment 2632 — 混合嵌套循环中的 stop/exit 作用域隔离
+
+- [x] 审查 `removeNearestMarker` 与 `removeThroughMarker`：`exit` 应移除最近的 loop/repeat/for/forall 标记；`stop` 应移除最近的 stopped 标记及其内部待执行工作，二者均需保留更外层的控制标记与过程体。
+- [x] 对照现有 `TestStoppedUnwindsActiveLoopAndResumesOutsideScope`，确认它覆盖单层 stopped 内的 loop 中断，但没有覆盖 stopped 嵌套于 for/repeat/loop 的混合控制链及其后续 exit。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestMixedLoopScopesStopAndExitPreserveOuterControlFlow`：外层 stopped 包含 loop，loop 内运行 repeat，repeat 内运行 for，for 过程体再进入 stopped/loop 并执行 stop；内层 stop 返回 true，for/repeat 正常续行，随后 exit 退出外层 loop，最外层 stopped 正常返回 false。
+- [x] 断言两轮 repeat 的迭代结果、内层 stop 的 true、外层过程体续行、exit 后的 stopped false 及 stopped 之后的程序对象顺序；同时断言执行栈及 backing slots 清空、上下文执行栈恢复。
+- [x] 不修改生产代码，不新增测试文件；同模块控制流测试继续集中在 `vm/vm_test.go`。
+- [ ] 本增量新增测试尚未获得用户运行反馈；等待反馈，不以此前全量测试结果替代本轮验证。CI 忽略。
+- 完成度：混合控制流静态审查与回归测试提交完成，验证待反馈（约 85%）。
+- Commit: `ef4675ff316d14e1c39bbcfde57b63f0e6dff293`。
 
 
