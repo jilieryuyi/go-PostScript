@@ -26962,4 +26962,23 @@ func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing
 	if got := string(stream.data); got != "" {
 		t.Fatalf("unconsumed shared endpoint bytes = %q; want empty", got)
 	}
+
+	// A write after the previous EOF starts a fresh shared-input epoch.
+	if n, err := file.Write([]byte("RS")); n != 1 || !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("short Write after observed EOF = %d, %v; want 1 and io.ErrShortWrite", n, err)
+	}
+	if file.eof || file.pendingErr == io.EOF || file.pendingDataEOF {
+		t.Fatalf("state after post-EOF short Write: eof=%v pendingErr=%v pendingDataEOF=%v; want fresh input epoch",
+			file.eof, file.pendingErr, file.pendingDataEOF)
+	}
+	if got := string(stream.data); got != "R" {
+		t.Fatalf("shared endpoint after post-EOF short Write = %q; want committed prefix R", got)
+	}
+	var next [2]byte
+	if n, err := file.Read(next[:]); n != 1 || err != nil || string(next[:n]) != "R" {
+		t.Fatalf("Read after post-EOF short Write = %d, %q, %v; want 1, R, nil", n, next[:n], err)
+	}
+	if n, err := file.Read(next[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after new shared-input epoch = %d, %v; want EOF", n, err)
+	}
 }
