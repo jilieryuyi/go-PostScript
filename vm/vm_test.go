@@ -34332,6 +34332,28 @@ func (e *vmSharedFlushReadWriteEndpoint) Close() error {
 
 
 
+
+type vmFlushPublishingEndpoint struct {
+	readable bytes.Buffer
+	pending  []byte
+	flushErr error
+}
+
+func (e *vmFlushPublishingEndpoint) Read(p []byte) (int, error) {
+	return e.readable.Read(p)
+}
+
+func (e *vmFlushPublishingEndpoint) Write(p []byte) (int, error) {
+	e.pending = append(e.pending, p...)
+	return len(p), nil
+}
+
+func (e *vmFlushPublishingEndpoint) Flush() error {
+	_, _ = e.readable.Write(e.pending)
+	e.pending = nil
+	return e.flushErr
+}
+
 type vmBlockingReadWriteEndpoint struct {
 	readEntered  chan struct{}
 	writeEntered chan struct{}
@@ -49627,5 +49649,33 @@ func TestFileCloseWaitsForConcurrentReadAndWrite(t *testing.T) {
 				t.Fatalf("closed=%v underlying Close calls=%d; want true and 1", file.IsClosed(), closer.calls)
 			}
 		})
+	}
+}
+
+
+func TestSharedReadWriteFlushFailureInvalidatesStaleEOF(t *testing.T) {
+	flushErr := errors.New("publish then fail")
+	endpoint := &vmFlushPublishingEndpoint{flushErr: flushErr}
+	file, err := object.NewFile(endpoint, endpoint, nil, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var buffer [1]byte
+	if n, readErr := file.Read(buffer[:]); n != 0 || readErr != io.EOF {
+		t.Fatalf("initial Read = %d, %v; want 0, EOF", n, readErr)
+	}
+	if available, availableErr := file.BytesAvailable(); available != -1 || availableErr != nil {
+		t.Fatalf("BytesAvailable at EOF = %d, %v; want -1, nil", available, availableErr)
+	}
+
+	// Simulate bytes made visible by the shared writer's host-side flush,
+	// independently of File.Write's normal EOF invalidation path.
+	endpoint.pending = append(endpoint.pending, 'x')
+	if flushErrGot := file.Flush(); !errors.Is(flushErrGot, flushErr) {
+		t.Fatalf("Flush error = %v; want %v", flushErrGot, flushErr)
+	}
+	if n, readErr := file.Read(buffer[:]); n != 1 || readErr != nil || buffer[0] != 'x' {
+		t.Fatalf("Read after publishing Flush error = %d, %q, %v; want 1, x, nil", n, buffer[0], readErr)
 	}
 }
