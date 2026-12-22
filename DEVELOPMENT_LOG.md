@@ -6645,3 +6645,11 @@
 - Verified Close performs terminal cleanup after attempting endpoint Flush/Close.
 - Rechecked the VM t.Run block at the reported parser location; closure is balanced, and the same multiline closure parses under gofmt.
 - No assertions were weakened. Runtime validation against the exact main commit remains pending because no repository checkout is available in this environment. CI ignored.
+
+
+## 2026-12-22 — Increment 2111
+- Rechecked latest repeated File and VM diagnostics against current main.
+- The current File.Flush implementation and focused tests agree on one read before returning a deferred non-EOF error; retry performs the remaining drain.
+- Shared endpoint tests have sharedIO guards; current Flush preserves pending error and newly published bytes, and Close clears all state.
+- The VM function at lines 38937–38998 is balanced; current line 38999 is blank. The reported parser location does not match fetched main.
+- Recorded need for a fresh test run against the exact current main commit. No assertion weakening or speculative brace deletion. Full tests unavailable here; CI ignored.
