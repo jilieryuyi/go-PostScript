@@ -7007,3 +7007,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or additional test file.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-concurrent-read-write-close-serialization-increment-2073.md.
+
+## Increment 2074 — Shared ReadWrite Flush EOF recovery
+- [x] Cover a shared endpoint publishing readable bytes during Flush after File observed EOF.
+- [x] Verify Flush's sentinel error remains visible while stale EOF is invalidated.
+- [x] Verify subsequent Read returns the newly published byte.
+- [x] Reuse vm/vm_test.go; no production change or extra test file.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-shared-flush-eof-recovery-increment-2074.md.
