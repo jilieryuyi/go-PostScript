@@ -22787,7 +22787,6 @@ func TestNestedIdentityArrayPutRangeOverlappingViews(t *testing.T) {
 				}
 			}
 		})
-		}
 	}
 
 	t.Run("invalid nested overlapping range is atomic", func(t *testing.T) {
