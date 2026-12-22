@@ -7449,3 +7449,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Plan archive: `docs/plans/2026-12-22-array-view-access-and-file-flush-reconciliation-increment-2118.md`.
 - Commits: `47dfeb0e3c5d0683d3bb274f04b2d82a1c30dac8`, `de250c3c42c929c25dee9cb24b2bae4d78b578b1`.
 - Status: source changes committed; runtime validation pending. The shared File availability report remains unconfirmed against synchronized main and must be re-run before changing the correct EOF state logic.
+
+
+## Increment 2119 — Nested Array sibling-view regression localization
+- [x] Confirm current `main` creates a distinct accessState for every `Array.Slice` view; the reported unreadable observer behavior is exactly the pre-fix shared-state behavior.
+- [x] Extend the existing object composite access test to assert that restricting one view leaves both its parent and a sibling view ReadWrite.
+- [x] Extend the existing VM nested-view failure test to assert the backing observer remains ReadWrite immediately after restricting the nested view, before executing `aload`/`astore`.
+- [x] Keep tests in `object/object_test.go` and `vm/vm_test.go`; no new test files.
+- [ ] Run focused tests and full Go suite against synchronized current main; remote editor cannot execute Go tests. CI ignored.
+- Commits: `e8360884e04e82b549db59af57ccebc51831a0fe`, `488200837740ee598e7f65a4b67e8f0b837dc451`.
+- Status: diagnostic regression assertions committed; runtime verification pending. If the new pre-operation observer assertion fails locally, the checkout does not contain the current `Array.Slice` access-snapshot implementation or has local changes overriding it.
