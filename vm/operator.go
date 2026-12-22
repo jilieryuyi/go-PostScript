@@ -2946,6 +2946,11 @@ func scanFileBinaryObjectSequence(file *object.File, prefix []byte) (object.Obje
 		return nil
 	}
 	if err := readMore(3); err != nil {
+		// Preserve non-EOF reader failures; parsing a partial frame can only
+		// produce a secondary truncation diagnostic and hide the I/O cause.
+		if err != io.ErrUnexpectedEOF {
+			return object.Object{}, false, err
+		}
 		_, _, _, parseErr := parseOneTokenSource(buffer)
 		if parseErr != nil {
 			return object.Object{}, false, parseErr
@@ -2955,6 +2960,9 @@ func scanFileBinaryObjectSequence(file *object.File, prefix []byte) (object.Obje
 	headerSize := 4
 	if buffer[1] == 0 {
 		if err := readMore(4); err != nil {
+			if err != io.ErrUnexpectedEOF {
+				return object.Object{}, false, err
+			}
 			_, _, _, parseErr := parseOneTokenSource(buffer)
 			if parseErr != nil {
 				return object.Object{}, false, parseErr
@@ -2984,6 +2992,9 @@ func scanFileBinaryObjectSequence(file *object.File, prefix []byte) (object.Obje
 			return object.Object{}, false, fmt.Errorf("vm: token: binary object sequence length %d exceeds platform limit", totalSize)
 		}
 		if err := readMore(int(remaining)); err != nil {
+			if err != io.ErrUnexpectedEOF {
+				return object.Object{}, false, err
+			}
 			_, _, _, parseErr := parseOneTokenSource(buffer)
 			if parseErr != nil {
 				return object.Object{}, false, parseErr
