@@ -7587,3 +7587,16 @@
 - 测试提交：`c10192735d2d395f064f5189d22a6ad3a0b526c9`。
 - 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-edge-cases-increment-2303.md`。
 - 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
+
+
+## 2026-12-22 — Increment 2304：嵌套 Identity Array PutRange 极端偏移与整数边界
+
+- 在既有 `object/object_test.go` 新增 `TestNestedIdentityArrayPutRangeExtremeOffsetsAreAtomic`。
+- 对非零偏移 Identity-backed parent/child view，覆盖 -1、最小 int、最大 int 三类非法起点；每种分别传入 nil 和非空 source，均要求返回错误。
+- 对每个非法输入检查整个 caller-owned backing storage 未被部分修改。
+- 验证 child.Len() 处空写入仍合法，而同一边界的非空写入被拒绝。
+- 验证范围校验不改变 identity/root/parent/child 的 ReadWrite 共享权限状态。
+- 静态审查 `Array.PutRange`：复合条件使用短路求值，负数或超过长度的 start 会先被拒绝，不会进入 `len(a.values)-start` 运算；合法 start 下减法范围安全，无需生产代码修改。
+- 测试提交：`4a974daff02598b545e76bf5a21d65eb6bb5df76`。
+- 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-offset-overflow-increment-2304.md`。
+- 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
