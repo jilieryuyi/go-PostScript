@@ -12373,3 +12373,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 忽略。
 - 完成度：回归编写与静态审查完成；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-alternating-discard-progress-increment-2603.md`。
+
+
+## Increment 2604 — 修复共享 Flush Discard 失败后的 pushback unread 状态
+
+- [x] 修复 pushback 字节交付时无条件恢复 `canUnread` 的问题：Discard 已产生有效或不可判定的 host 位置变化后，交付 wrapper pushback 不再复活陈旧 host-read history；后续成功 host Read 可建立新历史。
+- [x] 修正 invalid Discard 恢复测试的 retry 断言：恢复阶段已由显式 host Read 消费发布字节，Buffered 为 0 时不应额外调用 Discard。
+- [x] 修正 partial Discard + error + zero-progress 测试输入：仅由 Write 发布 `bc`，避免 fixture 预置 staged `bc` 后又重复 Write，导致实际发布 `bcbc`。
+- [x] 所有相关回归继续集中于 `object/object_test.go`；未新增测试文件或 fixture 类型。
+- [ ] 执行相关 7 个失败子用例、共享 Flush 回归组及 `go test ./... -count=1 -v -timeout 10s`；本轮 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+- 完成度：三项失败原因已按状态机修复并提交；运行验证待执行（约 90%）。
+- 代码提交：`3230a43a766dbcd59b850ebca79b7ff17263d4ff`、`52240585df62a6157cf3b99bec550756e6bae096`。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-pushback-unread-recovery-increment-2604.md`。
