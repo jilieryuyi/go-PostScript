@@ -8058,5 +8058,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Corrected the diagnostic limitation: the literal `$WORK` path in Go's output does not disclose its expanded directory, so the actual temporary volume must be checked rather than assumed.
 - [x] Added a lower-concurrency verification path: run package builds serially with `go test -p 1` to reduce simultaneous temporary artifacts.
 - [ ] Confirm the expanded Go temporary directory and cache are on a volume with adequate free space; run focused tests and then the serial full suite.
+- [ ] If the default C: cache is consuming the remaining space, clear the rebuildable Go build/test cache with `go clean -cache -testcache` before redirecting `GOCACHE` and `GOTMPDIR` to a roomy volume.
+- [x] Rechecked the newest report: it repeats the same three disk-full diagnostics and supplies no new source-level failure; no duplicate production changes are warranted.
 - [x] Ignore CI results as requested.
 - Status: environment resource exhaustion remains the only reported blocker; runtime verification pending.
