@@ -10143,3 +10143,9 @@
 - Inspected the test: its innermost stopped body explicitly pushes integer `8` immediately before `exit`; the runtime result preserves that value. Corrected the stale expected operand from `7` to `8`.
 - Test-only correction in the existing `vm/vm_test.go`; no production changes and no new test file. Awaiting user rerun; no local test rerun. CI ignored.
 - Fix commit: `b64a359247d43e460789aed17fc34a9e0750e0a3`.
+
+
+## 2026-12-23 — Recheck eight-scope repeat/forall reports
+- User reported both eight-stopped repeat and forall tests still expected 7. Re-fetched `main:vm/vm_test.go` and checked exact assertions and source line numbers.
+- Verified repeat's expected retained operand is already 8 in commit `b64a359247d43e460789aed17fc34a9e0750e0a3`; verified forall's corresponding expected operand is already 8 in commit `9c29d3723e0a62c510e391ae9f60773c63bab336`.
+- Current `main` contains 8 in both `want` arrays. The supplied failure output (`want 7`) therefore does not match current main source; likely the tested checkout has not incorporated these commits or has local stale content. No duplicate source edit made. Asked user to sync main and rerun. No tests run; CI ignored.
