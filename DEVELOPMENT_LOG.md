@@ -7446,3 +7446,10 @@
 - 仅扩展既有 object/object_test.go；无生产代码改动，无新增测试文件。
 - 测试提交：5cdc741deee634be54337b2a776a6732a52ad2a8。
 - Go 测试尚未通过 GitHub 文件接口执行，需本地验证；忽略 CI 结果。
+
+## 2026-12-22 — Increment 2291：Array/Procedure 混合嵌套权限隔离
+- 检查 Array 与 Procedure 分别持有访问状态：Array 的 accessState 与 Procedure 的 Identity/state 独立。
+- 新增 TestMixedArrayProcedureNestingKeepsAccessStatesIndependent，覆盖嵌套 Procedure NoAccess 不污染父 Procedure 和同级 Array、Array ReadOnly 不改变嵌套 Procedure Identity，以及失败 Put 保持共享 backing value 不变。
+- 仅扩展 object/object_test.go；无生产代码改动、无新增测试文件。
+- 测试提交：eda7ce2a8662a6392d7eff0aa9a075436208ee63。
+- Go 测试尚未在本执行环境运行；需本地验证，忽略 CI 结果。
