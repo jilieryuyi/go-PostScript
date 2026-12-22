@@ -50,25 +50,25 @@ func isNilFileEndpoint(endpoint any) bool {
 		return false
 	}
 }
- // sameFileEndpoint reports whether the readable and writable capabilities
- // refer to the same host endpoint. Pointer identity is checked explicitly so
- // shared ReadWrite streams retain their ordering and deferred-error semantics.
- func sameFileEndpoint(reader io.Reader, writer io.Writer) bool {
- 	if isNilFileEndpoint(reader) || isNilFileEndpoint(writer) {
- 		return false
- 	}
- 	readerValue := reflect.ValueOf(reader)
- 	writerValue := reflect.ValueOf(writer)
- 	if readerValue.Type() != writerValue.Type() {
- 		return false
- 	}
- 	if readerValue.Kind() == reflect.Ptr {
- 		return readerValue.Pointer() == writerValue.Pointer()
- 	}
- 	if !readerValue.Type().Comparable() {
- 		return false
- 	}
- 	return readerValue.Interface() == writerValue.Interface()
+// sameFileEndpoint reports whether the readable and writable capabilities
+// refer to the same host endpoint. Pointer identity is checked explicitly so
+// shared ReadWrite streams retain their ordering and deferred-error semantics.
+func sameFileEndpoint(reader io.Reader, writer io.Writer) bool {
+	if isNilFileEndpoint(reader) || isNilFileEndpoint(writer) {
+		return false
+	}
+	readerValue := reflect.ValueOf(reader)
+	writerValue := reflect.ValueOf(writer)
+	if readerValue.Type() != writerValue.Type() {
+		return false
+	}
+	if readerValue.Kind() == reflect.Ptr {
+		return readerValue.Pointer() == writerValue.Pointer()
+	}
+	if !readerValue.Type().Comparable() {
+		return false
+	}
+	return readerValue.Interface() == writerValue.Interface()
  }
 
 
