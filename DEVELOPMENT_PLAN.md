@@ -9499,3 +9499,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused concurrency tests repeatedly, object package tests, and the full Go suite locally; ignore CI.
 - Status: planned; no production or test source changes yet.
 - Plan: docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md.
+
+### Increment 2336 implementation update
+- [x] Added grouped blocked-Read/blocked-Write versus Close concurrency regressions to existing object/object_test.go, reusing blockingFileReader and blockingFileWriter.
+- [x] Verified by assertions that Close and the underlying closer remain pending while endpoint I/O is blocked, then complete after the I/O is released.
+- [ ] Repeated focused tests, object package tests, and full Go tests remain pending local execution; ignore CI.
+- Test commit: 7017c9072367a7288bb9203937db307d2929e01a.
+- Plan: docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md.
