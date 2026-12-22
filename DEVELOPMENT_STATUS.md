@@ -3293,3 +3293,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused and full Go tests not run in this environment; CI ignored.
 - Test commit: 7001a54cb0c61eb13cdb8b148d446ce78b212a7e.
 - Plan: docs/plans/2026-12-22-token-deferred-eof-data-error-reader-increment-2160.md.
+
+
+## Increment 2161 — IMPLEMENTED / VALIDATION PENDING
+- [x] Introduced an explicit EOF-close policy for stream byte reads.
+- [x] readline's bare-CR lookahead now records EOF without closing the file; this EOF is incidental to CR-vs-CRLF disambiguation, not an EOF result returned by readline.
+- [x] Normal read/readline EOF and caller-owned readstring/readhexstring EOF behavior remain distinct.
+- [x] Updated grouped lifecycle assertions and token deferred-EOF test setup in vm/vm_test.go.
+- [ ] Focused and full Go tests not run in this environment; CI ignored.
+- Commits: 0602aa609bc74169ada6007808fc3495c26c38bc, 4890624bf0d84981436bc9698b0677d323c8b3cd, 1bea9c10ad2a7b53b5c7e48237c944baca274d5d.
+- Plan: docs/plans/2026-12-22-readline-bare-cr-lookahead-eof-ownership-increment-2161.md.
