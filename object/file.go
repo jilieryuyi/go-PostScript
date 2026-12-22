@@ -33,6 +33,7 @@ type File struct {
 	pendingDataEOF bool
 	observedDataEOF bool
 	dataEOFOrigin string
+	flushEOF bool
 	pendingByte  byte
 	hasPending   bool
 	lastReadByte byte
@@ -404,6 +405,7 @@ func (f *File) Write(p []byte) (int, error) {
 		// even when the previous deferred EOF has already been delivered.
 		f.observedDataEOF = false
 		f.dataEOFOrigin = ""
+		f.flushEOF = false
 		if f.pendingErr == io.EOF {
 			f.pendingErr = nil
 			f.pendingDataEOF = false
@@ -446,6 +448,7 @@ func (f *File) Flush() error {
 					f.pendingDataEOF = false
 					f.observedDataEOF = false
 					f.dataEOFOrigin = ""
+					f.flushEOF = false
 				}
 			}
 			if flushErr != nil {
@@ -532,6 +535,7 @@ func (f *File) Flush() error {
 		if f.dataEOFOrigin == "" {
 			f.dataEOFOrigin = "flushfile"
 		}
+		f.flushEOF = true
 		f.hasPending = false
 		f.canUnread = false
 	}
@@ -656,6 +660,7 @@ func (f *File) Close() error {
 	f.pendingDataEOF = false
 	f.observedDataEOF = false
 	f.dataEOFOrigin = ""
+	f.flushEOF = false
 	f.pendingByte = 0
 	f.hasPending = false
 	f.lastReadByte = 0
