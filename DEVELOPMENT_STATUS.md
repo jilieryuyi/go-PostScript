@@ -3029,3 +3029,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Current vm/vm_test.go function at lines 38937–38998 is balanced; line 38999 is blank in fetched main.
 - [ ] Validate against the exact local checkout producing the reported errors. Do not weaken tests or remove balanced code based on diagnostics that do not map to current main.
 - No full Go test run available in this remote editing environment. CI ignored.
+
+## Increment 2112 — LOCAL CHECKOUT IS OUT OF DATE
+- [x] Current main contains the sharedIO guard omitted by the test source line positions in the reported failure; current Flush preserves the deferred error and published bytes.
+- [x] Current direct Flush returns on the first non-EOF read error (one host read); the separate recovery test covers the intentional retry probe after a previous Read.
+- [x] Current VM test ends its function at line 38998; line 38999 is blank.
+- [ ] User's local checkout must sync to origin/main before remaining diagnostics can be treated as current failures.
+- No speculative source changes made; no assertions weakened. CI ignored.
