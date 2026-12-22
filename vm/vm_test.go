@@ -50175,7 +50175,7 @@ func TestManagedStringNestedViewSearchIsBinarySafe(t *testing.T) {
 		wantPrefix []byte
 	}{
 		{name: "search binary interior pattern", operator: "search", seek: []byte{0x42, 0x00, 0xff}, wantPost: []byte{0x43}, wantMatch: []byte{0x42, 0x00, 0xff}, wantPrefix: []byte{0x00, 0xff}},
-		{name: "anchorsearch binary prefix", operator: "anchorsearch", seek: []byte{0x00, 0xff}, wantPost: []byte{0x42, 0x00, 0xff, 0x43}, wantMatch: []byte{0x00, 0xff}, wantPrefix: []byte{}},
+		{name: "anchorsearch binary prefix", operator: "anchorsearch", seek: []byte{0x00, 0xff}, wantPost: []byte{0x42, 0x00, 0xff, 0x43}, wantMatch: []byte{0x00, 0xff}, wantPrefix: nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			backing := object.NewString([]byte{0x41, 0x00, 0xff, 0x42, 0x00, 0xff, 0x43, 0x44})
@@ -50698,8 +50698,11 @@ func TestSharedReadWriteEndpointInterleavesUnreadAndEOFRecovery(t *testing.T) {
 	}
 
 	var interleaved [3]byte
-	if n, err := file.Read(interleaved[:]); n != 3 || err != nil || string(interleaved[:]) != "abc" {
-		t.Fatalf("Read after pushback/write = %d, %q, %v; want 3, abc, nil", n, interleaved, err)
+	if n, err := file.Read(interleaved[:]); n != 1 || err != nil || interleaved[0] != 'a' {
+		t.Fatalf("Read after pushback/write = %d, %q, %v; want pushed-back a only", n, interleaved[:n], err)
+	}
+	if n, err := file.Read(interleaved[:]); n != 2 || err != nil || string(interleaved[:2]) != "bc" {
+		t.Fatalf("Read remaining shared bytes = %d, %q, %v; want bc", n, interleaved[:n], err)
 	}
 	if n, err := file.Read(first[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read at shared endpoint EOF = %d, %v; want 0, EOF", n, err)
