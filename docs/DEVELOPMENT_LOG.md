@@ -8941,3 +8941,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
 - Test commit: 9f45f6df34727a1fe42e35aecebe6a3950a286a1.
 - Plan: docs/plans/2026-12-22-bytesavailable-partial-shared-write-error-increment-2346.md.
+
+
+## Increment 2495 — WriteDiscardingUnread shared-endpoint transition audit
+- Reviewed `object/file.go` on `main`. `WriteDiscardingUnread` uses `write(p, true)`; empty writes are no-ops, non-empty discard attempts revoke `canUnread` before the host call, invalid counts return before shared pushback is cleared, and valid shared writes clear queued pushback only when at least one byte is committed.
+- Positive shared writes reset the previous EOF ownership epoch. No production change was made during this initial inspection.
+- Next: inventory existing cases in `object/object_test.go` against zero-progress, partial/full commit, writer error, invalid-count, and deferred-error combinations; add only proven gaps in the same file.
+- Local Go tests were not executed through the available GitHub repository interface. CI results are ignored; no passing test claim is made.
+- Plan: `docs/plans/2026-12-23-write-discarding-unread-transition-audit-increment-2495.md`.
