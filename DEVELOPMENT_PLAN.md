@@ -12895,3 +12895,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Added bottom-to-top operand diagnostics to both failing regressions in existing `vm/vm_test.go`.
 - Diagnostic commit: `654d14544871603daa3e98cddc8ece4edf89ed6e`.
 - User subsequently reported two failing tests: `TestExitInsideForAcrossNestedStoppedScopesPreservesRepeatAndForall` (30 actual vs 28 expected) and `TestExitCrossesStoppedToForPreservesOuterRepeatAndForall` (14 actual vs 16 expected). Both expectations now emit the full operand stack bottom-to-top on depth mismatch, using `Peek` with top-relative indexing. Diagnostic commit: `654d14544871603daa3e98cddc8ece4edf89ed6e`. No production changes; awaiting the actual operand sequences before changing expectations or loop unwinding. CI ignored.
+
+## Increment 2645/2646 — operand sequence follow-up
+- [x] Interpreted supplied prefix: `for` publishes the current iteration value onto the operand stack; existing Increment 2645 expectation omits a value visible in the actual sequence.
+- [x] Made both failing-test diagnostics compact (`Kind:Value`) to avoid truncation.
+- [ ] Obtain complete sequences for both failures before changing expected values or production logic.
+- Diagnostic commit: `65760782de1242c03d43bb4b5d8449449d31a478`.
+- User supplied the actual prefix for Increment 2645: `10, 1, 1, 5, false...`; the extra `1` is consistent with `operatorFor` publishing its current iteration value before executing the for body. The test's expected sequence currently omits that value, but the report was truncated and the exact full sequence/count is unavailable. Increment 2646 also reports depth 14 vs 16; its full sequence was not included. Updated both diagnostics to compact `Kind:Value` output to make the next report readable. Diagnostic commit: `65760782de1242c03d43bb4b5d8449449d31a478`. Do not alter production control-flow or final expected counts until complete sequences establish the precise iteration/continuation behavior.
