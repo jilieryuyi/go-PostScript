@@ -31037,7 +31037,28 @@ func TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility(t *testin
 		t.Fatalf("state after UnreadByte: pending=%v byte=%q canUnread=%v; want pushed-back i with eligibility retained for repeated unread after consumption",
 			file.hasPending, file.pendingByte, file.canUnread)
 	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("repeated UnreadByte succeeded while the original pushback was queued")
+	}
+	if !file.hasPending || file.pendingByte != 'i' || !file.canUnread {
+		t.Fatalf("state after rejected repeated UnreadByte: pending=%v byte=%q canUnread=%v; want original pushback unchanged",
+			file.hasPending, file.pendingByte, file.canUnread)
+	}
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'i' {
 		t.Fatalf("Read restored pushback = %d, %q, %v; want 1, i, nil", n, one[0], err)
+	}
+	if file.hasPending || !file.canUnread {
+		t.Fatalf("state after consuming pushback: pending=%v canUnread=%v; want empty queue and unread eligibility retained",
+			file.hasPending, file.canUnread)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte after consuming restored byte: %v", err)
+	}
+	if !file.hasPending || file.pendingByte != 'i' || !file.canUnread {
+		t.Fatalf("state after second UnreadByte: pending=%v byte=%q canUnread=%v; want i queued again",
+			file.hasPending, file.pendingByte, file.canUnread)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'i' {
+		t.Fatalf("Read second restored pushback = %d, %q, %v; want 1, i, nil", n, one[0], err)
 	}
 }
