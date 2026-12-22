@@ -38179,8 +38179,8 @@ func TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic(t *testing.T) {
 					t.Fatalf("original operand after recovery = %#v; want original file", original)
 				}
 				recovered := context.OperandStack.values[1]
-				if recovered.Kind != object.LiteralNameKind || recovered.Value != "x" {
-					t.Fatalf("recovered token = %#v; want literal name x", recovered)
+				if recovered.Kind != object.NameKind || recovered.Value != "x" || !recovered.Executable {
+					t.Fatalf("recovered token = %#v; want executable name x", recovered)
 				}
 				flag := context.OperandStack.values[2]
 				if flag.Kind != object.BooleanKind || flag.Value != true {
