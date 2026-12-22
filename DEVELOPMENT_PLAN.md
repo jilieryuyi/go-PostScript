@@ -12765,3 +12765,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本增量新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
 - 完成度：控制标记路径审查与回归测试提交完成，验证待反馈（约 85%）。
 - Commit: 8dcfd515e0a41a491f45e95031428028db0f13a5。
+
+
+## Increment 2636 — forall 多元素迭代中 stop 仅退出内层 stopped
+
+- [x] 扩展 Increment 2635 的单元素错误路径，验证 stop 成功移除内层 stopped marker 后，外层 forall marker 仍能调度后续迭代。
+- [x] 在现有 vm/vm_test.go 增加 TestForallContinuesAfterStopReturnsFromNestedStoppedScope：两元素数组的每次迭代均在内层 stopped 中执行 stop，验证两次迭代均完成。
+- [x] 断言操作数顺序为 7/true/8/true，确保 stop 结果保留且 forall 后续元素未丢失；同时检查执行栈和 backing slots 清理。
+- [x] 不修改生产代码、不新增测试文件；复用 vm/vm_test.go。
+- [ ] 本增量新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
+- 完成度：多元素控制流回归测试提交完成，验证待反馈（约 85%）。
+- Commit: 610cb8cdfb42de9358038e5ffb2524c80def8a2b。
