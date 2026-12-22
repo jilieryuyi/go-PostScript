@@ -9296,3 +9296,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No production code or test files changed; CI ignored.
 - [ ] Focused object tests and serial full suite await execution with sufficient disk space.
 - Completion: diagnosis/documentation 100%; runtime verification pending.
+
+
+## Increment 2254 — Shared ReadWrite committed-byte write outcomes
+- [x] Added grouped regressions for a full-count write returning a writer error and a short-count write returning nil error.
+- [x] Verified committed bytes reopen shared EOF and remain readable; verified the correct returned error and EOF after consumption.
+- [x] Reused sharedWriteCountStream in object/object_test.go; no new test file or production change.
+- [ ] Focused and full local Go tests pending; CI ignored.
+- Completion: regression authoring 100%; runtime verification pending.
+- Test commit: b7ad7219ea77a8ece154e3f6befdf9db257899aa.
