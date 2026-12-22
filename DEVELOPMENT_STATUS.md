@@ -5992,3 +5992,24 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Go 测试待执行；CI 结果忽略。完成度约 95%。
 
 - Increment 2591 失败修复：首次 Flush 的实际 Buffered 调用次数为 1，而非 2；将 `bufferedZeroAfterCall` 从 2 调整为 1，使 retry 的第二次查询返回 0 并进入 host Read drain。对应断言更新为 Buffered 调用累计 1、2、3。Increment 2592 data+EOF 用例同步调整，避免原测试只在 retry Discard c 后单独读 EOF、未覆盖 data+EOF。提交：`b0184d3ccd25dbd21d9e019faa733d8b00aa4135`。
+
+
+## Increment 2593 — Shared Flush deferred data EOF ownership
+
+- [x] Audited deferred data+EOF, UnreadByte pushback, and shared writer Flush EOF-epoch reset transitions.
+- [x] Added `TestReadWriteFileSharedFlushReplacesDeferredDataEOFWithFlushEOF` in the existing `object/object_test.go`.
+- [x] Verified by assertions that old `readstring` EOF ownership is replaced by `flushfile`, successful Flush discards pushback, host bytes are not consumed twice, the file remains open, and later EOF is stable.
+- [x] Reused `sharedFlushAppendStream`; no new fixture, test file, or production change.
+- [ ] Focused Object tests and full `go test ./... -count=1 -v -timeout 10s` remain pending local execution; CI results ignored.
+- Completion: static audit and regression authoring complete; runtime verification pending.
+- Follow-up assertion correction: pre-Flush `coalescePending` is false immediately after UnreadByte and becomes true during shared writer Flush. Commit: `a74bcbf32a46dc255b458da0b9a97652bf6a6edd`.
+
+## Increment 2594 — Repeated shared writer Flush errors with deferred EOF pushback
+
+- [x] Extended the existing shared writer Flush error subtest with a second consecutive failure before pushback consumption.
+- [x] Asserted no extra host read, pushback consumption/reordering, restoration of deferred data EOF ownership, or file closure.
+- [x] Asserted pushback unread eligibility and coalescing remain armed while EOF ownership stays cleared.
+- [x] Kept the regression in `object/object_test.go`; no new fixture, test file, or production change.
+- [ ] Focused Object tests and full `go test ./... -count=1 -v -timeout 10s` remain pending local execution; CI results ignored.
+- Completion: static audit and regression update complete; runtime verification pending.
+- Follow-up assertion correction: two failed Flush calls plus one successful retry means three writer Flush calls; host reads remain two. Commit: `d5d3fe80ed1b58f54f1e90b43765b2a43b06add3`.
