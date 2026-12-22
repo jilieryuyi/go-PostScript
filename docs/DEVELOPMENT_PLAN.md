@@ -8699,3 +8699,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 编辑环境无本地 Go shell，运行验证待执行。
 - [x] 忽略 CI 结果。
 - 完成度：修复提交及远程静态审查完成，运行验证待执行（约 85%）。
+
+
+### Increment 2452 — 共享 ReadWrite fixture 生命周期清理
+
+- [x] 修复 blockingSharedReadWriteFile 的阻塞 Write 测试缺少 Cleanup 的问题，覆盖两个现有调用点。
+- [x] 增加 sync.Once 保护的 unblock()，并在 goroutine 启动前注册 Cleanup。
+- [x] 正常释放与测试清理统一使用 unblock()，避免重复关闭 channel。
+- [x] 保留并发读写和状态查询测试原有行为及断言，复用 object/object_test.go。
+- [ ] 执行定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 编辑环境无本地 Go shell，运行验证待执行。
+- [x] 忽略 CI 结果。
+- 完成度：修复提交与静态审查完成，运行验证待执行（约 85%）。
