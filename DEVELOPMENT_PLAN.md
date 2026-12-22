@@ -12287,3 +12287,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；GitHub 操作环境无本地 Go shell，CI 忽略。
 - 完成度：状态机静态审查与回归编写完成；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-zero-progress-after-deferred-error-increment-2596.md`。
+
+
+## Increment 2597 — Partial Discard error followed by zero-progress retry
+
+- [x] 审查现有 partial Discard error 与 zero-progress 测试，确认缺少按顺序连续发生的组合场景。
+- [x] 扩展既有 `sharedFlushPartialDiscardStream`，支持指定调用序号返回 `0, nil`。
+- [x] 在既有 `object/object_test.go` 新增 `TestReadWriteFileSharedFlushPartialDiscardErrorThenZeroProgressPreservesPushback`。
+- [x] 验证首次部分前进并报错后，pushback 保留但旧 unread eligibility 撤销。
+- [x] 验证第二次零进度返回 `io.ErrUnexpectedEOF`，保留 pushback、不读取或丢弃剩余 host bytes。
+- [x] 验证第三次 Flush retry 清理剩余数据，不重复 host Read，最终得到稳定 flushfile EOF。
+- [x] 无生产代码修改、无新增测试文件。
+- [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；GitHub 操作环境无本地 Go shell，CI 忽略。
+- 完成度：静态审查与回归编写完成；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-partial-discard-zero-progress-retry-increment-2597.md`。
