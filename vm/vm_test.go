@@ -49338,6 +49338,9 @@ func TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndBacking(t *
 			t.Fatal(err)
 		}
 			if err := nested.SetAccess(tc.access); err != nil { t.Fatal(err) }
+			if observer.Access() != object.ReadWrite {
+				t.Fatalf("restricting nested view changed backing observer access to %v; want ReadWrite", observer.Access())
+			}
 			ctx, err := NewExecutionContext(8, 2, 32)
 			if err != nil {
 			t.Fatal(err)
