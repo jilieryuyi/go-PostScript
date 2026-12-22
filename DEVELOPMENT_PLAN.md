@@ -7235,3 +7235,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Ignore hosted CI results per user instruction.
 - Plan archive: `docs/plans/2026-12-22-file-operations-queued-behind-close-increment-2097.md`.
 - Test commit: `f6e3c91ce252708e1c3c8f86dc347396926403d3`.
+
+
+## Increment 2098 — file state queries serialize with Close
+- [x] Archive the incremental plan before implementation.
+- [x] Add a blocking-closer regression for Access, CanRead, CanWrite, and IsClosed in `object/object_test.go`.
+- [x] Verify queries do not complete while Close is blocked and return the finalized state after release.
+- [x] Reuse the existing object lifecycle test file and fixture; no production change or new test file.
+- [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [x] Ignore hosted CI results per user instruction.
+- Plan archive: `docs/plans/2026-12-22-file-state-queries-serialize-with-close-increment-2098.md`.
+- Test commits: `5c465638c7bb67ae3048d251986a4e0eb0853c4a`, `7a94283c56dd2daee6c8727cc9f40ab3fdbdb07b`.
