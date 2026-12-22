@@ -25359,13 +25359,6 @@ func TestReadWriteFileSharedFlushZeroProgressDiscardAfterDeferredErrorPreservesP
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
 		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, b, nil", n, one[0], err)
 	}
-	if !file.lastReadUnreadRevoked {
-		t.Fatal("lastReadUnreadRevoked after deferred-error-blocked Flush pushback delivery = false; want true")
-	}
-	if err := file.UnreadByte(); err == nil {
-		t.Fatal("UnreadByte after deferred-error-blocked Flush = nil; want stale host-read history rejected")
-	}
-
 	if err := file.Flush(); err != nil {
 		t.Fatalf("Flush retry after zero-progress Discard: %v", err)
 	}
@@ -25380,6 +25373,42 @@ func TestReadWriteFileSharedFlushZeroProgressDiscardAfterDeferredErrorPreservesP
 	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after retry = %d, %v; want stable EOF", n, err)
+	}
+}
+
+func TestReadWriteFileSharedFlushDeferredErrorRevokesQueuedUnreadHistory(t *testing.T) {
+	readErr := errors.New("deferred error blocks shared input Flush")
+	stream := &sharedFlushAppendStream{
+		readable: []byte("a"),
+		readErr:  readErr,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before deferred error: %v", err)
+	}
+	if err := file.Flush(); !errors.Is(err, readErr) {
+		t.Fatalf("Flush with deferred read error = %v; want original error", err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !file.pendingUnreadRevoked || file.canUnread {
+		t.Fatalf("state after blocked Flush: pending=%v byte=%q revoked=%v canUnread=%v; want queued byte with unread revoked",
+			file.hasPending, file.pendingByte, file.pendingUnreadRevoked, file.canUnread)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read queued pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !file.lastReadUnreadRevoked {
+		t.Fatal("lastReadUnreadRevoked after blocked-Flush pushback delivery = false; want true")
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte after blocked Flush = nil; want stale host-read history rejected")
 	}
 }
 
