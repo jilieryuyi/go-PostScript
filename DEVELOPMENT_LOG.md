@@ -9571,3 +9571,13 @@
 - 只扩展 `object/object_test.go` 中现有 `TestReadWriteFileSharedEndpointStateTransitions`，复用 `partialWriteSharedStream`；无新增文件/fixture、无生产代码修改。
 - 测试提交：`6726796a5427bf8f249a26dffd5055c8133377f8`。
 - 本环境未执行 Go 测试；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2574：partial shared Write 后 Flush 的状态转换
+
+- 在既有 shared endpoint 状态转换测试中增加 partial Write 后立即 Flush 的交错场景：reader data+EOF，UnreadByte 排队旧字节，writer 只接受 `x) 并返回错误。
+- 验证 Write 后 pushback 仍然排队，staged 的 `x) 不会被 BytesAvailable 误报；Flush 发布并 drain `x)，清除 pushback 并将终态归属 `flushfile`。
+- 随后重试未接受的 `y) 并再次 Flush，确认 host read history 为 `axy)，无重复消费且文件保持打开。
+- 只扩展 `object/object_test.go` 既有 `TestReadWriteFileSharedEndpointStateTransitions`，复用 `sharedFlushAppendStream`；无新增测试文件/fixture、无生产代码修改。
+- 测试提交：`20683dfbdf5f61404d56b7b9629e03f0f3e96c60`；open-state 断言修正：`96a3850ef3b4d0787302db96758628c5b6a85af0`。
+- 本环境未执行 Go 测试；CI 结果按要求忽略。
