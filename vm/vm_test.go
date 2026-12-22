@@ -1442,6 +1442,38 @@ func TestForOperatorIntegerBoundaryPromotion(t *testing.T) {
 	}
 }
 
+func TestForOperatorStopsWhenRealIncrementCannotAdvance(t *testing.T) {
+	context, err := NewExecutionContext(8, 2, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start := float64(1 << 53)
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.RealKind, Value: start},
+		{Kind: object.RealKind, Value: float64(1)},
+		{Kind: object.RealKind, Value: start + 4},
+		{Kind: object.ProcedureKind},
+		{Kind: object.NameKind, Value: "for", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute precision-stalled for loop: %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("precision-stalled for result depth=%d want=1", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.RealKind || got.Value != start {
+		t.Fatalf("precision-stalled iteration=%#v,%v want real %v", got, err, start)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("precision-stalled for retained execution entries: %d", interpreter.ExecutionStack.Len())
+	}
+}
+
 func TestForOperatorExitOnFinalIteration(t *testing.T) {
 	context, _ := NewExecutionContext(8, 2, 40)
 	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
