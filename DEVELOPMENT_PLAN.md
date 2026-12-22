@@ -10629,3 +10629,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2442 — UnreadByte 与 Flush 的并发序列化
+
+- [x] 增加轻量阻塞 reader：首次 Read 返回数据，Flush 后续 drain Read 可控阻塞并最终返回 EOF。
+- [x] 先读取并 UnreadByte 回推字节，再在 Flush 阻塞期间并发调用 UnreadByte，验证后者等待文件锁。
+- [x] Flush 完成后验证回推状态已按成功 Flush 语义清理，后续 UnreadByte 返回无可回推字节错误。
+- [x] 验证文件仍保持打开，后续 Read 返回 EOF。
+- [x] 测试与 fixture 放入既有 object/object_test.go，无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
