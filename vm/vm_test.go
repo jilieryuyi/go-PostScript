@@ -50209,8 +50209,12 @@ func TestManagedStringNestedViewSearchIsBinarySafe(t *testing.T) {
 		}
 				return bytes
 			}
-			if got := [][]byte{readBytes(post), readBytes(match), readBytes(prefix)}; !reflect.DeepEqual(got, [][]byte{tc.wantPost, tc.wantMatch, tc.wantPrefix}) {
-				t.Fatalf("binary parts post/match/prefix = %#v", got)
+			got := [][]byte{readBytes(post), readBytes(match), readBytes(prefix)}
+			want := [][]byte{tc.wantPost, tc.wantMatch, tc.wantPrefix}
+			for i := range got {
+				if !bytes.Equal(got[i], want[i]) {
+					t.Fatalf("binary part %d = %#v; want %#v", i, got[i], want[i])
+				}
 			}
 			if tc.operator == "search" {
 				if err := match.Value.(*object.String).Put(0, 0x7e); err != nil { t.Fatal(err) }
