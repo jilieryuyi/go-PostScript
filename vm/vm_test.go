@@ -47987,15 +47987,27 @@ func TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity(t *testing.T) {
 		}
 		return view
 	}
-	newBacking := func() *object.Array {
-		return object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40)})
-	}
-	assertBacking := func(t *testing.T, backing *object.Array, want []int64) {
+	backingObservers := make(map[*object.Array]*object.Array)
+	newBacking := func(t *testing.T) *object.Array {
 		t.Helper()
+		backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40)})
+		// Capture the full-range alias while the backing array is still readable.
+		// Array views share access state, so creating this observer after a test
+		// restricts the view would correctly fail for ExecuteOnly/NoAccess.
 		observer, err := backing.Slice(0, backing.Len())
 		if err != nil {
 			t.Fatalf("create backing observer: %v", err)
 		}
+		backingObservers[backing] = observer
+		return backing
+	}
+	assertBacking := func(t *testing.T, backing *object.Array, want []int64) {
+		t.Helper()
+		observer := backingObservers[backing]
+		if observer == nil {
+			t.Fatal("missing pre-restriction backing observer")
+		}
+		var err error
 		var values []object.Object
 		switch observer.Access() {
 		case object.ReadWrite, object.ReadOnly:
@@ -48020,7 +48032,7 @@ func TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity(t *testing.T) {
 	}
 
 	t.Run("aload reads through view and preserves its identity", func(t *testing.T) {
-		backing := newBacking()
+		backing := newBacking(t)
 		ctx, err := NewExecutionContext(4, 2, 20)
 		if err != nil {
 			t.Fatal(err)
@@ -48046,7 +48058,7 @@ func TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity(t *testing.T) {
 	t.Run("aload rejects inaccessible view without consuming operands", func(t *testing.T) {
 		for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
 			t.Run(fmt.Sprint(access), func(t *testing.T) {
-				backing := newBacking()
+				backing := newBacking(t)
 				ctx, err := NewExecutionContext(4, 2, 20)
 				if err != nil {
 					t.Fatal(err)
@@ -48071,7 +48083,7 @@ func TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity(t *testing.T) {
 	})
 
 	t.Run("aload stack overflow is atomic for interval view", func(t *testing.T) {
-		backing := newBacking()
+		backing := newBacking(t)
 		ctx, err := NewExecutionContext(3, 2, 3)
 		if err != nil {
 			t.Fatal(err)
@@ -48094,7 +48106,7 @@ func TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity(t *testing.T) {
 	})
 
 	t.Run("astore writes only through writable interval and retains destination", func(t *testing.T) {
-		backing := newBacking()
+		backing := newBacking(t)
 		ctx, err := NewExecutionContext(4, 2, 20)
 		if err != nil {
 			t.Fatal(err)
@@ -48118,7 +48130,7 @@ func TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity(t *testing.T) {
 	t.Run("astore rejects restricted interval without changing backing or stack", func(t *testing.T) {
 		for _, access := range []object.Access{object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
 			t.Run(fmt.Sprint(access), func(t *testing.T) {
-				backing := newBacking()
+				backing := newBacking(t)
 				ctx, err := NewExecutionContext(4, 2, 20)
 				if err != nil {
 					t.Fatal(err)
