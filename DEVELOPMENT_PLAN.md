@@ -9163,3 +9163,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 测试追加至 object/object_test.go，无新增测试文件、无生产代码改动。
 - [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
 - 测试提交：98a95552552bf4acfee2d2e4c7fb1b4ba2359d57。
+
+
+## Increment 2297 — Identity-backed Array late-alias permission inheritance
+- [x] Cover nil and non-nil empty backing slices in existing `object/object_test.go`.
+- [x] Verify aliases created after ReadOnly inherit shared access and preserve readable empty snapshots.
+- [x] Verify aliases created after ExecuteOnly inherit shared access, permit executable snapshots, and reject ordinary reads.
+- [x] Verify aliases created after NoAccess inherit the restriction and cannot widen permissions.
+- [x] No production source change or additional test file.
+- [ ] Run focused object test and full Go suite locally; current GitHub file workflow cannot execute Go commands.
+- [x] Ignore CI results.
+- Test commit: `8490ae46b4ea387912c8b336c105f90c5f2bd164`.
+- Plan: `docs/plans/2026-12-22-identity-array-late-alias-inheritance-increment-2297.md`.
