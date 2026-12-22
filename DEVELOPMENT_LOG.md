@@ -6780,3 +6780,5 @@
 - Added `cloneObjectSliceForTest`, which preserves nilness while cloning, and replaced all 226 lossy object-slice clone expressions in `vm/vm_test.go`. Added a focused regression for nil and non-nil empty slices.
 - The `index`/`roll` implementation was not changed; its underflow path already preserves the stack. Kept tests consolidated in the existing file.
 - Source commit: `eead06951a0d904daa9073c3e8dcf3b3c94a6a1f`. Go tests cannot be run through the remote GitHub editing interface; runtime verification pending. CI ignored.
+
+- Follow-up correction: removed the variadic `...` suffix from all 226 helper invocations (the helper accepts a slice, not variadic arguments). Corrected source commit: `9cf970f6b631ec38d2723ef4853891b3d323d827`.
