@@ -37692,13 +37692,25 @@ func TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken(t *
 		for _, extended := range []bool{false, true} {
 			for _, chunkSize := range []int{1, 3} {
 				t.Run(fmt.Sprintf("%s/extended-%v/chunk-%d", encoding.name, extended, chunkSize), func(t *testing.T) {
+					littleEndian := encoding.typ == 129 || encoding.typ == 131
 					var source []byte
 					if extended {
-						source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+						if littleEndian {
+							source = []byte{encoding.typ, 0, 1, 0, 16, 0, 0, 0}
+						} else {
+							source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+						}
+					} else if littleEndian {
+						source = []byte{encoding.typ, 1, 12, 0}
 					} else {
 						source = []byte{encoding.typ, 1, 0, 12}
 					}
-					source = append(source, 1, 0, 0, 0, 0, 0, 0, 42, 'x', ' ')
+					integerRecord := []byte{1, 0, 0, 0, 0, 0, 0, 42}
+					if littleEndian {
+						integerRecord = []byte{1, 0, 0, 0, 42, 0, 0, 0}
+					}
+					source = append(source, integerRecord...)
+					source = append(source, 'x', ' ')
 					closer := &vmCountingCloser{}
 					reader := &vmChunkedTerminalReader{
 						data: source, maxChunk: chunkSize, terminalErr: terminalErr,
