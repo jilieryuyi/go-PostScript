@@ -17793,9 +17793,14 @@ func (r *blockingLenUnreadFileReader) Len() int {
 }
 
 type blockingAvailableFileReader struct {
-	started    chan struct{}
-	release    chan struct{}
+	started     chan struct{}
+	release     chan struct{}
+	releaseOnce sync.Once
 	remaining   int
+}
+
+func (r *blockingAvailableFileReader) unblock() {
+	r.releaseOnce.Do(func() { close(r.release) })
 }
 
 func (r *blockingAvailableFileReader) Read(p []byte) (int, error) {
@@ -18432,6 +18437,7 @@ func TestFileBytesAvailableWaitsForCloseToFinish(t *testing.T) {
 
 func TestFileBytesAvailableWaitsForFlushToFinish(t *testing.T) {
 	reader := &blockingReadFlushFileReader{started: make(chan struct{}), release: make(chan struct{})}
+	t.Cleanup(reader.unblock)
 	file, err := NewFile(reader, nil, nil, FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
@@ -18547,6 +18553,7 @@ func TestFileBytesAvailableSerializesWithUnreadByte(t *testing.T) {
 
 func TestFileBytesAvailableSerializesWithInFlightRead(t *testing.T) {
 	reader := &blockingAvailableFileReader{
+	t.Cleanup(reader.unblock)
 		started: make(chan struct{}),
 		release: make(chan struct{}),
 		remaining: 1,
@@ -29195,6 +29202,7 @@ func TestFileUnreadByteWaitsForFlushToFinish(t *testing.T) {
 
 func TestFileFlushWaitsForInFlightRead(t *testing.T) {
 	reader := &blockingReadFlushFileReader{started: make(chan struct{}), release: make(chan struct{})}
+	t.Cleanup(reader.unblock)
 	file, err := NewFile(reader, nil, nil, FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
