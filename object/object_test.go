@@ -30994,3 +30994,44 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("Read after committed output = %d, %v; want EOF", n, err)
 	}
 }
+
+
+func TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility(t *testing.T) {
+	stream := bytes.NewBufferString("input")
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'i' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, i, nil", n, one[0], err)
+	}
+	if !file.canUnread {
+		t.Fatal("initial Read did not establish UnreadByte eligibility")
+	}
+
+	for _, input := range [][]byte{nil, {}} {
+		if n, err := file.WriteDiscardingUnread(input); n != 0 || err != nil {
+			t.Fatalf("WriteDiscardingUnread(%v) = %d, %v; want 0, nil", input, n, err)
+		}
+		if !file.canUnread || file.hasPending || file.coalescePending {
+			t.Fatalf("state after empty WriteDiscardingUnread: canUnread=%v pending=%v coalesce=%v; want eligibility preserved without pushback",
+				file.canUnread, file.hasPending, file.coalescePending)
+		}
+		if got := stream.String(); got != "nput" {
+			t.Fatalf("shared endpoint after empty WriteDiscardingUnread = %q; want unchanged nput", got)
+		}
+	}
+
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte after empty WriteDiscardingUnread: %v", err)
+	}
+	if !file.hasPending || file.pendingByte != 'i' || file.canUnread {
+		t.Fatalf("state after UnreadByte: pending=%v byte=%q canUnread=%v; want pushed-back i and revoked eligibility",
+			file.hasPending, file.pendingByte, file.canUnread)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'i' {
+		t.Fatalf("Read restored pushback = %d, %q, %v; want 1, i, nil", n, one[0], err)
+	}
+}
