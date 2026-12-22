@@ -17726,6 +17726,7 @@ type blockingSharedFileEndpoint struct {
 	writeErr     error
 	flushLimit   int
 	flushErr     error
+	closeErr    error
 }
 
 func (s *blockingSharedFileEndpoint) Read(p []byte) (int, error) {
@@ -17773,7 +17774,7 @@ func (s *blockingSharedFileEndpoint) Close() error {
 		close(s.closeStarted)
 		<-s.closeRelease
 	}
-	return nil
+	return s.closeErr
 }
 
 type blockingFileWriter struct {
@@ -19920,7 +19921,9 @@ func TestConcurrentSharedFileRepeatedCloseAfterPartialFlushIsIdempotent(t *testi
 
 
 func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
+	closeErr := errors.New("shared endpoint close failed")
 	stream := &blockingSharedFileEndpoint{
+		closeErr: closeErr,
 		flushStarted: make(chan struct{}),
 		flushRelease: make(chan struct{}),
 		closeStarted: make(chan struct{}),
@@ -19978,8 +19981,8 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 	}
 
 	close(stream.closeRelease)
-	if err := <-closeResult; err != nil {
-		t.Fatalf("Close = %v; want nil", err)
+	if err := <-closeResult; err != closeErr {
+		t.Fatalf("Close = %v; want endpoint error %v", err, closeErr)
 	}
 	observed := make(map[string]bool, len(queries))
 	for range queries {
@@ -19993,8 +19996,11 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 	if observed["IsClosed"] != true || observed["CanRead"] || observed["CanWrite"] || observed["HasCloser"] {
 		t.Fatalf("post-Close query results = %#v; want IsClosed=true and all capabilities false", observed)
 	}
-	if !file.IsClosed() || file.CanRead() || file.CanWrite() || file.HasCloser() || file.CloseError() != nil {
+	if !file.IsClosed() || file.CanRead() || file.CanWrite() || file.HasCloser() {
 		t.Fatal("synchronous post-Close state queries disagree with the concurrent query results")
+	}
+	if got := file.CloseError(); got != closeErr {
+		t.Fatalf("CloseError() = %v; want endpoint error %v", got, closeErr)
 	}
 	if stream.closeCalls != 1 || stream.flushCalls != 1 {
 		t.Fatalf("endpoint calls after queries: Close=%d Flush=%d; want 1, 1",
