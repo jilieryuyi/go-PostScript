@@ -1,0 +1,26 @@
+# Increment 2336 — File.Close waits for in-flight endpoint I/O
+
+## Goal
+Verify the documented File mutex contract: Close must not release or close host endpoints while a Read or Write call is still executing.
+
+## Scope
+- Reuse `object/object_test.go`; do not add a new test file.
+- Inspect existing blocking I/O fixtures before adding helpers; reuse them if possible.
+- Cover a blocked Read followed by Close, and a blocked Write followed by Close.
+- Assert Close remains blocked until the in-flight operation is released, the endpoint is closed exactly once, and no endpoint operation begins after terminal cleanup.
+- Keep access-mode and endpoint ownership expectations explicit.
+- Make no production change unless a regression demonstrates a real violation.
+
+## Acceptance
+- [ ] Add grouped concurrency regressions to the existing object test file.
+- [ ] Run focused tests repeatedly (including `-count=50`) to check synchronization stability.
+- [ ] Run `go test ./object -count=1`.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s`.
+- [ ] Ignore CI results; record local execution results separately.
+- [ ] Update DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md, and development log when implementation begins/completes.
+
+## Initial status
+- [x] Audited `object/file.go`: Read, Write, and Close all hold the same mutex across endpoint I/O; the intended serialization is explicit in the API comments.
+- [x] Confirmed current plan through Increment 2335 and that concurrent Close/CloseError coverage already exists.
+- [ ] Read/Write-versus-Close blocking regression coverage not yet verified; implementation pending.
+- Status: planned; no source/test change in this planning commit.
