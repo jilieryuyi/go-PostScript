@@ -5956,3 +5956,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`f58e0e992b31937b58b3e105c14d3594eeb45001`；计划提交：`6ec2e32743ec8237936d90414997e5cc23e674ea`。
 - 未运行 Go 测试；本轮未把 CI 结果作为验收依据。下一步执行定向及全量本地测试，并继续审计 retry drain 的 data+non-EOF error 交错。
 - 完成度约 95%（源码与计划记录已提交，运行验证待完成）。
+
+
+## Increment 2590 — PARTIAL BUFFERED DISCARD ERROR RETRY ADDED / GO TEST PENDING
+- 新增共享 ReadWrite 回归，覆盖 writer 发布 `bc) 后 Buffered Discard 只消费 `b) 并返回 host error，`c) 保留待 retry。
+- 验证 pushback `a) 保留可交付、`canUnread` 撤销、文件保持打开；retry 只 Discard 剩余 `c)，不重复消费 `b)，host Read history 仍为初始 `a)。
+- 测试提交：`12a7f720a24b8857bd1aacace409295e9119ddad`。
+- 未运行 Go 测试；下一步执行定向与全量本地测试，并审计 retry drain 的 data+non-EOF error 交错。CI 结果忽略。
+- 完成度约 95%（回归代码已提交，运行验证待完成）。
