@@ -9802,3 +9802,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：根因定位、断言修正及静态核查完成，运行验证待执行（约 80%）。
 - 修复提交：a3e0ff64ada43efa89e117db19e8357d284d4bfb。
 - 计划归档：docs/plans/2026-12-22-shared-stream-consumption-accounting-fix-increment-2371.md。
+
+
+## Increment 2372 — 统一 Pushback Flush 测试的底层消费统计口径
+- [x] 修正 `TestReadWriteFileSharedRepeatedPartialFlushPreservesPushbackOrder` 与 `TestReadWriteFilePartialWriteFlushFailurePreservesPushbackOrder`：在初始 `a` 读取及 data-bearing EOF 断言完成后清空 fixture 的 `readBytes` 统计。
+- [x] 两个测试后续只统计 Flush 发布数据的底层消费，期望 `bc` 恰好一次；wrapper pushback `a` 不计入追加输出消费。
+- [x] 保留对 Pushback 顺序、部分发布/重试、Flush 次数、缓冲区清空及 EOF 状态的原断言。
+- [x] 仅修改 `object/object_test.go`，未修改生产代码，未新增测试文件。
+- [ ] 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
+- 完成度：统计口径修正及静态核查完成，运行验证待执行（约 80%）。
+- 修复提交：f20d55738de923b9492049a0d37304f428035ac8。
