@@ -2812,6 +2812,16 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 // consume one whitespace terminator and the closing delimiters ), >, ];
 // opening delimiters remain unread for the next token.
 func scanFileToken(file *object.File) (object.Object, bool, error) {
+	if file == nil {
+		return object.Object{}, false, fmt.Errorf("vm: token: nil file")
+	}
+	// Keep this invariant at the scanner boundary too, so direct callers and
+	// future token entry points cannot treat a failed terminal close as EOF.
+	if file.IsClosed() {
+		if closeErr := file.CloseError(); closeErr != nil {
+			return object.Object{}, false, fmt.Errorf("vm: token: file is closed after close error: %w", closeErr)
+		}
+	}
 	buffer := make([]byte, 0, 64)
 	var first byte
 	atomic := false
