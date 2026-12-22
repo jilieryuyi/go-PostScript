@@ -8137,3 +8137,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Run focused VM/object tests and full suite; full test output still reports disk-full while compiling `vm`, which must be cleared separately.
 - [x] No new test files; CI ignored.
 - Status: source changes committed; runtime verification pending.
+
+
+## Increment 2261 — Scope pushback coalescing to EOF recovery
+- [x] Added explicit `coalescePending` state. A pushed-back byte is combined with newly published bytes only when a shared write/Flush follows a previously observed/deferred EOF; ordinary interleaved unread/write/read preserves one-byte pushback ordering.
+- [x] `BytesAvailable` no longer classifies EOF as already observed solely because `pendingErr` is temporarily absent while `pendingDataEOF` remains set.
+- [x] `readline` now explicitly rejects a closed file before the readable-capability check.
+- [x] Reused existing object and VM regressions for shared endpoint interleaving, EOF-recovery coalescing, token/bytesavailable, and readline retry; no new test files.
+- [ ] Run focused object/VM tests and full suite; runtime verification pending. CI ignored.
+- Status: source fixes committed; verification pending.
