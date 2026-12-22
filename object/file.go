@@ -599,10 +599,13 @@ func (f *File) Flush() error {
 				}
 				if n > 0 {
 					emptyReads = 0
-					// Any successful host read advances beyond the previous
-					// lastReadByte. Keep a queued wrapper pushback byte, but
-					// revoke eligibility to unread the now-stale read history.
-					f.canUnread = false
+					// Only a successful drain step advances the logical input
+					// history. If the host returns data with a non-EOF error,
+					// Flush aborts and must preserve the queued pushback state
+					// for a retry.
+					if readErr == nil || readErr == io.EOF {
+						f.canUnread = false
+					}
 				} else if !f.hasPending {
 					// An empty host read supersedes the previous successful
 					// read just as it does in File.Read.
