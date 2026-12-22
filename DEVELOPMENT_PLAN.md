@@ -12433,3 +12433,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 需要在包含上述 main 文件版本的工作树重新执行目标用例；若仍复现，请提供实际检出的 HEAD SHA 和目标测试完整日志，以区分运行树未同步与 Discard 实际返回错误。未执行本地 Go 测试，CI 忽略。
 - 完成度：源码路径复核完成；运行环境一致性和回归复验待完成（约 75%）。
 - 本增量未改动生产代码或测试；只记录复核结论。
+
+
+## Increment 2609 — 区分 Discard 部分进度与零进度
+
+- [x] 修复根因：上一增量仅区分了“有效短 Discard”和错误，但漏掉了 `discarded == 0 && err == nil`。此前代码将零进度也当作可继续 drain 的短 Discard，导致 Flush 读穿缓冲前缀，返回 nil 而非 `io.ErrUnexpectedEOF`。
+- [x] 更新 `object/file.go`：`buffered > 0` 时，Discard 返回负数或超范围计数仍报 invalid count；显式错误仍原样返回；零进度且无错误返回 `io.ErrUnexpectedEOF` 并停止，不执行后续 host Read；正数短计数且无错误继续 drain。
+- [x] 零进度分支不撤销 `canUnread`、不清除 queued pushback / `pendingCanUnread`，保持可重试状态；有正数进度时仍撤销 host-side unread eligibility。
+- [x] 对照现有回归用例：`TestReadWriteFileSharedFlushPartialDiscardErrorThenZeroProgressPreservesPushback`、`TestReadWriteFileSharedFlushZeroProgressDiscardAfterDeferredErrorPreservesPushback`、`TestReadWriteFileSharedFlushZeroProgressDiscardPreservesPushbackAndRetries`，无需新增测试文件。
+- [ ] 在工作树执行 object 包相关测试及 `go test ./... -count=1 -v -timeout 300s`；当前环境未运行 Go 测试，CI 忽略。
+- 完成度：代码修复与既有测试对照完成，运行验证待执行（约 85%）。
+- Commit: `315d8ff88f239d6fdc44f8f2645cd6f96cf0e200`.
+- 规则澄清：Increment 2607/2608 的“短 Discard 继续 drain”仅适用于 `discarded > 0` 的有效部分进度；零进度必须返回 `io.ErrUnexpectedEOF`，不应将两者视为同一种情况。
