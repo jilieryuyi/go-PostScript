@@ -9137,3 +9137,13 @@
 - 与 Increment 2522 的 `readstring` owner 测试形成对照。复用 `deferredErrorLenReader`，无生产代码修改，无新增测试函数、fixture 或测试文件。
 - 测试提交：`2de40fc844fe231b8e901991370510e77ce0ef40`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2524：补充 partial shared Flush 后的可用量边界
+
+- 检查既有 `TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErrorOrder`：该用例已覆盖 pushback、deferred non-EOF error、部分发布及交错写入顺序，但此前未在消费已发布前缀后检查可用量，也未在最终 Flush EOF 后检查终止可用量。
+- 新增断言：deferred error 交付后读取已发布前缀 `ne`，此时尚未 Flush 的 staged `w!` 不应计入 reader 可用量，`BytesAvailable` 必须为 0。
+- 新增断言：最终 Flush 完成后进入 flush EOF，`BytesAvailable` 必须为 -1。
+- 仅扩展既有测试函数，复用 `sharedFlushAppendAvailabilityStream`；无生产代码修改、无新增测试函数、fixture 或测试文件。
+- 测试提交：`bb5a7b193c7ba469fb668bb1007c007a719ef2e5`（补充部分发布前缀消费后的断言）、`291c96d6c92fe7f6e965e4bc6dd61488ce22bb57`（补充最终 Flush EOF 断言）。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果按要求忽略。
