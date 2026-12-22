@@ -12633,3 +12633,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 修复后的定向与全量 Go 测试待用户反馈；不重复执行。CI 忽略。
 - 完成度：编译阻断修复已提交，验证待反馈。
 - Commit: 6f31ad9164bd9f43354fc94885aab2e9cd1d5670。
+
+
+## Increment 2625 — 核验重复报告的 for 未使用变量错误
+
+- [x] 对照用户再次提供的 `operator.go:1670:2 declared and not used: nextInRange`，重新读取 main 分支 `vm/operator.go` 并核实对应函数完整内容。
+- [x] 确认 main 当前 `advanceForMarker` 已不存在 `nextInRange` 声明及相关计算；对应代码在 1664–1676 行范围内直接进行 `addForNumbers` 后调度，不会触发该未使用变量编译错误。
+- [x] 确认 main 与修复提交后的计划提交 `501db24310f030eed140fe0e9693ef5c9c5f9998` 完全一致，没有后续提交覆盖修复。
+- [ ] Increment 2623 新增的最终迭代 `exit` 回归用例仍待基于最新 main 的测试反馈；本次重复的旧编译报错不作为该用例通过依据。CI 忽略。
+- 完成度：重复错误核验完成；当前 main 已包含修复，需确保测试环境检出最新 main 后再验证。
