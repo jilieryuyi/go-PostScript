@@ -7311,3 +7311,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reconcile lexer syntax and object File.Write/typed-nil diagnostics against current main; those errors are already fixed in current source.
 - [ ] Run full Go test command; blocked by unavailable GitHub DNS in this environment.
 - Plan: `docs/plans/2026-12-22-vm-test-api-mismatch-repair-increment-2103.md`.
+
+
+## Increment 2104 — Shared File EOF and Flush recovery
+- [x] Correct BytesAvailable handling while data-bearing EOF is deferred.
+- [x] Preserve UnreadByte eligibility across observed EOF on shared ReadWrite endpoints.
+- [x] Retry one underlying read during Flush after a deferred non-EOF error while preserving the original error and pushback.
+- [x] Add a transient no-progress step to the Flush recovery test fixture.
+- [x] Reconcile repeated VM diagnostics against current main; the reported unsupported APIs and private fields are already corrected.
+- [ ] Run focused and full Go tests; local runtime execution remains blocked by GitHub DNS resolution.
+- [ ] Obtain details for the other 28 failed cases to assess additional regressions.
+- Plan: `docs/plans/2026-12-22-shared-file-eof-flush-recovery-increment-2104.md`.
