@@ -12901,7 +12901,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Made both failing-test diagnostics compact (`Kind:Value`) to avoid truncation.
 - [x] Obtained complete sequences and corrected both expected sequences: Increment 2645 records each `forall` element once, then includes both the retained initial `for` iteration value and the explicit body value for each repeat; Increment 2646 likewise records each `forall` element once before its repeat iterations.
 - Diagnostic commit: `65760782de1242c03d43bb4b5d8449449d31a478`.
-- User supplied the actual prefix for Increment 2645: `10, 1, 1, 5, false...`; the extra `1` is consistent with `operatorFor` publishing its current iteration value before executing the for body. The test's expected sequence currently omits that value, but the report was truncated and the exact full sequence/count is unavailable. Increment 2646 also reports depth 14 vs 16; its full sequence was not included. Updated both diagnostics to compact `Kind:Value` output to make the next report readable. Diagnostic commit: `65760782de1242c03d43bb4b5d8449449d31a478`. Do not alter production control-flow or final expected counts until complete sequences establish the precise iteration/continuation behavior.
+- At the time of this diagnostic entry, the supplied failure report was truncated. This uncertainty was resolved by the subsequent complete bottom-to-top sequences in the user's latest report; see the completed expectation correction below. `operatorFor` intentionally publishes the current iteration value before executing the for body. Diagnostic commit: `65760782de1242c03d43bb4b5d8449449d31a478`.
 
 
 ## Increment 2645/2646 — correct stopped/for exit operand expectations
