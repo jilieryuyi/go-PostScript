@@ -5099,3 +5099,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 修复：n>0 且非 EOF 错误时，若 drain 前没有待交付 pushback（或 pushback 已不在队列），撤销 canUnread；只有原有 pushback 仍排队时才保留其 unread 资格。
 - 生产文件：object/file.go；复用既有 object/object_test.go 测试，无新增文件。
 - Go 专项及全量测试尚未执行；完成度约 85%。
+
+## Increment 2472 — Flush 空读伴随错误时撤销 unread 资格
+
+- 状态：IMPLEMENTED / LOCAL TEST PENDING
+- 测试：扩展 TestFileFlushInvalidatesUnreadAfterPartialInputProgress，新增 reader drain returns empty read and error 子场景。
+- 预期：底层 host Read 返回 (0, non-EOF error) 时撤销旧 canUnread，UnreadByte 返回错误。
+- 文件：仅修改 object/object_test.go；生产逻辑沿用 Increment 2471。
+- Go 专项及全量测试尚未执行；完成度约 85%。
