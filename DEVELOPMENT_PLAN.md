@@ -7913,3 +7913,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地专项及完整 Go 测试待执行；CI 忽略。
 - 状态：实现、测试样例与计划已提交，验证待执行。
 - 计划：docs/plans/2026-12-22-token-cr-pushback-close-boundary-increment-2173.md。
+
+
+## Increment 2174 — CR Pushback Token 测试对象类型修正
+- [x] 将三个 CR/CRLF 混合流测试中的 token 目标统一改为 PostScript 字符串 `(x)`；测试本身允许 StringKind，避免将名称类型分类与 CR pushback 生命周期混为一项断言。
+- [x] 保留 readline 的 CR lookahead 回推、token 消费 CR 分隔符、分块 CRLF 后 token 三种路径覆盖。
+- [ ] 本地专项及完整 Go 测试待执行；CI 忽略。
+- 状态：测试样例修正并提交，验证待执行。
+- 计划：docs/plans/2026-12-22-cr-pushback-token-string-fixtures-increment-2174.md。
