@@ -25048,12 +25048,23 @@ func TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAnd
 					t.Fatal("UnreadByte after invalid Discard progress = nil; want stale host-read history rejected")
 				}
 			}
+			// A fresh host Read must establish a new, independently valid
+			// unread history even after the earlier history was invalidated.
+			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+				t.Fatalf("Read after stale UnreadByte rejection = %d, %q, %v; want 1, b, nil", n, one[0], err)
+			}
+			if err := file.UnreadByte(); err != nil {
+				t.Fatalf("UnreadByte after fresh host Read: %v", err)
+			}
+			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+				t.Fatalf("Read fresh pushback = %d, %q, %v; want 1, b, nil", n, one[0], err)
+			}
 
 			if err := file.Flush(); err != nil {
 				t.Fatalf("Flush retry after invalid Discard recovery: %v", err)
 			}
 			if stream.flushes != 2 || stream.bufferedCalls != 2 || stream.discardCalls != 2 ||
-				string(stream.readBytes) != "a" || len(stream.readable) != 0 || len(stream.staged) != 0 {
+				string(stream.readBytes) != "ab" || len(stream.readable) != 0 || len(stream.staged) != 0 {
 				t.Fatalf("after retry: flushes=%d Buffered=%d Discard=%d readHistory=%q readable=%q staged=%q; want b drained once and no duplicate host reads",
 					stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readBytes, stream.readable, stream.staged)
 			}
