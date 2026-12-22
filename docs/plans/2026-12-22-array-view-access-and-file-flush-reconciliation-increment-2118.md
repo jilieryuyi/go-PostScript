@@ -26,3 +26,7 @@ Repair the VM managed-array no-access regression and reconcile the two shared Re
 
 ## Status
 Source changes committed to main. Runtime validation remains pending because the remote GitHub editing environment cannot execute Go tests. The shared File failures require a fresh test run against the exact updated main SHA before changing the already-consistent EOF logic.
+
+
+## Superseded access-model note (Increment 2120)
+The independent Array Slice access-state behavior and its associated commits were reverted. Array aliases and interval views share access restrictions. Do not use this archived increment's Array access model as current guidance. The File EOF audit remains a separate, unchanged finding.
