@@ -9663,3 +9663,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 定向 VM 测试及全仓 `go test ./... -count=1 -v -timeout 10s` 尚未运行；当前 GitHub 接口无本地 Go shell。CI 结果忽略。
 - 完成度：静态审查与既有回归增强 100%；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-vm-token-string-reader-eof-ownership-increment-2507.md`。
+
+
+## Increment 2506 follow-up — Readline CR lookahead fixture
+- [x] 将测试输入中的字面量 `\\r` 修正为 Go 实际回车转义 `\r`，使临时错误发生在 CR lookahead，而非 token 内容中。
+- [x] 确认 `bytesToError: 2` 与 `a`、CR 两个字节相匹配；恢复后应读取整数 `42`，再读取可执行名称 `dangerous`。
+- [x] 仅改测试输入，无生产代码及文件结构变更。
+- [ ] 定向与全量 Go 测试待本地执行；CI 忽略。
