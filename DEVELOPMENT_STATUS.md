@@ -5848,3 +5848,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 该断言比单独检查最终 `abc` 更精确，可定位 retry drain 是否重复消费或误消费此前已读字节。
 - 测试提交：`3553027b6dff4c9682ed8b92bfe774e2979541e6`。
 - [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
+
+
+## Increment 2569 — RETRY CHECKPOINT SCOPE FIX COMMITTED / GO TEST RUN PENDING
+- 修正 Increment 2568 检查点插入位置：`readBytesBeforeRetry` 现只定义在目标 partial-publication 子测试中，并位于读取 `b` 后、retry Flush 前。
+- 移除误放在相邻 pushback 测试中的同名检查点；保留目标用例的累计 `abc` 与 retry 新增 `c` 断言。
+- 测试提交：`3472fea4851803d00423832aa0cdd637b8b59447`；计划提交：`d1df39ee12894e16e76867793f64864fff707b96`。
+- [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
