@@ -12313,3 +12313,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；GitHub 操作环境无本地 Go shell，CI 忽略。
 - 完成度：静态审查与回归编写完成；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-zero-progress-discard-host-error-increment-2598.md`。
+
+
+## Increment 2599 — Oversized shared Discard count with host error
+
+- [x] 在既有共享 Flush Discard 表格测试中增加 oversized count 与 host error 同时出现的用例。
+- [x] 验证 invalid-count 诊断和底层 host error 均可通过错误链检查。
+- [x] 验证 pushback 仍保留，但因 host 报告不可能的推进量而撤销 `canUnread`。
+- [x] 验证后续 retry 可恢复并 drain 已发布输入，且不重复 host Read。
+- [x] 测试集中于 `object/object_test.go`，无生产代码或新增测试文件。
+- [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 忽略。
+- 完成度：静态审查与回归编写完成；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-oversized-discard-host-error-increment-2599.md`。
