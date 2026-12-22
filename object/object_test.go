@@ -21797,6 +21797,70 @@ func TestArrayViewForIdentitySharesRestrictionsAcrossAliasEntryPoints(t *testing
 	}
 }
 
+func TestMixedArrayProcedureNestingKeepsAccessStatesIndependent(t *testing.T) {
+	array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(31)}})
+	arraySibling, err := array.Slice(0, 1)
+	if err != nil {
+		t.Fatalf("array.Slice: %v", err)
+	}
+	nestedProcedure := Object{
+		Kind:     ProcedureKind,
+		Identity: &Identity{},
+		Children: []Object{{Kind: IntegerKind, Value: int64(47)}},
+	}
+	parent := Object{
+		Kind:     ProcedureKind,
+		Identity: &Identity{},
+		Children: []Object{{Kind: ArrayKind, Value: array}, nestedProcedure},
+	}
+	parentView, err := ArrayViewForIdentity(parent.Children, parent.Identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(parent): %v", err)
+	}
+	nestedView, err := ArrayViewForIdentity(nestedProcedure.Children, nestedProcedure.Identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(nested procedure): %v", err)
+	}
+
+	// Restricting a nested procedure must not affect its containing procedure
+	// or a distinct Array stored beside it.
+	if err := nestedView.SetAccess(NoAccess); err != nil {
+		t.Fatalf("nestedView.SetAccess(NoAccess): %v", err)
+	}
+	if parentView.Access() != ReadWrite || parent.Identity.Access() != ReadWrite {
+		t.Fatalf("parent access changed after nested procedure restriction: view=%v identity=%v", parentView.Access(), parent.Identity.Access())
+	}
+	if array.Access() != ReadWrite || arraySibling.Access() != ReadWrite {
+		t.Fatalf("sibling Array access changed after nested procedure restriction: root=%v sibling=%v", array.Access(), arraySibling.Access())
+	}
+	if _, err := nestedView.Get(0); err == nil {
+		t.Fatal("NoAccess nested procedure view unexpectedly allowed reading")
+	}
+
+	// Restricting the Array does not mutate either Procedure identity.
+	if err := array.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("array.SetAccess(ReadOnly): %v", err)
+	}
+	if nestedProcedure.Identity.Access() != NoAccess {
+		t.Fatalf("nested procedure access = %v, want unchanged NoAccess", nestedProcedure.Identity.Access())
+	}
+	if parent.Identity.Access() != ReadWrite {
+		t.Fatalf("parent procedure access = %v, want unchanged ReadWrite", parent.Identity.Access())
+	}
+
+	// A failed write through a restricted Array must preserve the backing value.
+	if err := array.Put(0, Object{Kind: IntegerKind, Value: int64(99)}); err == nil {
+		t.Fatal("ReadOnly Array unexpectedly allowed Put")
+	}
+	value, err := arraySibling.Get(0)
+	if err != nil {
+		t.Fatalf("arraySibling.Get(0): %v", err)
+	}
+	if value.Kind != IntegerKind || value.Value != int64(31) {
+		t.Fatalf("failed restricted write changed backing value: got %#v, want integer 31", value)
+	}
+}
+
 func TestNestedProcedureObjectsHaveIndependentIdentityAccessStates(t *testing.T) {
 	emptyA := Object{Kind: ProcedureKind, Identity: &Identity{}}
 	emptyB := Object{Kind: ProcedureKind, Identity: &Identity{}}
