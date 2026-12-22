@@ -6723,3 +6723,10 @@
 - Confirmed the current interval-view overflow test constructs a two-element view, places two operands on a stack with limit 3, and the operator preflight requires two additional slots, so it must return ErrStackOverflow without mutation.
 - The local failure output therefore does not identify the code currently checked in on GitHub main, or the local checkout has uncommitted/partially synchronized source. Need exact local HEAD and git status before any further production edits.
 - No source change made: avoid weakening correct tests or changing correct operator behavior without a reproducible main-branch defect. CI ignored.
+
+
+## 2026-12-22 — Increment 2122
+- Fixed two nested managed Array failure regressions that incorrectly read the backing observer after setting the nested view to ExecuteOnly or NoAccess. Since Array aliases share accessState, the observer is restricted too; public Get/Values must fail for those modes.
+- Assertions now check that observer.Access matches the nested restriction. Backing contents are verified via Values for ReadWrite/ReadOnly and ExecutableValues for ExecuteOnly. For NoAccess, tests intentionally avoid reads and instead verify shared restriction and that the failed operator leaves the operand stack unchanged.
+- Renamed the tests to `TestManagedArrayNestedIntervalPutIntervalFailuresPreserveOperandsAndSharedAccess` and `TestManagedArrayNestedViewCopyFailuresPreserveOperandsAndSharedAccess`.
+- Source implementation unchanged; this is a test-contract correction. Go tests not executed through remote GitHub editor. CI ignored.
