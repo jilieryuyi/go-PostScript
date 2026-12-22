@@ -7066,3 +7066,5 @@
 - 将测试更名为 `TestTokenThenStringReadersPreserveDeferredEOFWithoutClosingFile`：token 返回 123 / true；后续字符串读取器返回空字符串 / false，文件保持 open / 0；显式 Close 才传播 Close 错误并使计数变为 1。
 - token → read 与 token → bytesavailable → read 仍验证 read 负责 EOF close 和错误传播。
 - 测试提交：883ad38d4f77c63370d394933f5b85ee6183b738；token 代码注释：85c263e63da22b4c13dd1fbd182fb9f57445578a。
+
+- token → bytesavailable → read 回归调整为 bytesavailable 返回 0：此时底层 Reader 已无可立即读取字节，但 EOF 尚未由 Read 观察；后续 read 才收到 EOF 并传播 Close 错误。提交：8ccbc9ecbc702839b4c14fa8266c20dfe0bcbacb。
