@@ -9635,3 +9635,13 @@
 - deferred error 交付后先读取 `bc`，最终 Flush 发布并 drain `d`；检查完整顺序 `bcd`，无重复消费。
 - 修正 host readCalls 为 4，计入最终 EOF probe。
 - 修复提交：`4abf789d11018d80d12c0481dbb5dd9461c7adca`、`bb36881e91664f886c8536c75e08e674bb0395a8`。
+
+
+## 2026-12-23 — Increment 2589：共享 Buffered Discard 完整推进后返回错误
+
+- 新增共享 ReadWrite 回归：reader 初始可读 `a`，writer staged `b`；读取并 Unread `a` 后 Flush 发布 `b)，底层 Discard 将发布字节全部消费但同时返回 host error。
+- 验证首次 Flush 返回原始 Discard error；wrapper pushback `a` 保留可读，`canUnread` 撤销，文件保持打开；底层 Read history 仍为 `a`。
+- retry Flush 重新查询 Buffered 得到 0，不重复调用 Discard，直接完成 EOF drain；最终 host Read history 仍为 `a`，EOF ownership 为 `flushfile`。
+- 复用既有 `sharedFlushPartialDiscardStream`，仅新增一个测试函数到 `object/object_test.go`，没有新增测试文件或生产代码修改。
+- 测试提交：`f58e0e992b31937b58b3e105c14d3594eeb45001`；计划提交：`6ec2e32743ec8237936d90414997e5cc23e674ea`；状态提交：`31b2e250761f3661cfcbb3c54b5c515e9f68684b`。
+- 本轮未执行 Go 测试；后续需执行定向与全量测试，CI 结果忽略。
