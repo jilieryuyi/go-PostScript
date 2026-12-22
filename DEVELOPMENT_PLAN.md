@@ -12169,3 +12169,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行本增量定向测试、Increment 2583–2591 相关测试及 `go test ./... -count=1 -v -timeout 10s`；本轮仅通过 GitHub API 修改源码，未在此环境执行 Go 测试，CI 结果忽略。
 - [ ] 后续继续检查同一交错下 deferred error / data EOF ownership 是否存在独立未覆盖分支。
 - 完成度：partial Discard error → retry drain data+non-EOF error → pushback delivery → final EOF 已有直接组合回归；执行验证待完成（约 95%）。
+
+- 复核测试状态机后修正输入顺序：先从 host reader 读取并 pushback `a)，再 Write/Flush 发布 `bc)；这样 Discard 消费发布的 `b)，留下底层 `c) 供 retry host Read 返回 data+error。修正提交：`596c61973a9b5a1f21f26d0dd482cd86ddff263d`。
