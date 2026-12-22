@@ -404,7 +404,6 @@ func (f *File) Write(p []byte) (int, error) {
 			f.pendingErr = nil
 			f.pendingDataEOF = false
 			f.observedDataEOF = false
-					f.dataEOFOrigin = ""
 			f.dataEOFOrigin = ""
 		}
 	}
@@ -444,6 +443,7 @@ func (f *File) Flush() error {
 						f.pendingErr = nil
 					f.pendingDataEOF = false
 					f.observedDataEOF = false
+					f.dataEOFOrigin = ""
 				}
 			}
 			if flushErr != nil {
