@@ -10508,3 +10508,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用现有测试函数，无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2430 — UnreadByte 与进行中 Read 的并发序列化
+
+- [x] 复用既有 `blockingFileReader` fixture，构造底层 Read 阻塞期间并发调用 UnreadByte 的场景。
+- [x] 验证 UnreadByte 必须等待 Read 完成，不能观察或修改半完成的 lastReadByte / canUnread 状态。
+- [x] Read 完成后验证 UnreadByte 成功、BytesAvailable 正确报告 pushback，且下一次 Read 读回原字节。
+- [x] 测试放入既有 `object/object_test.go`，复用 fixture，无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
