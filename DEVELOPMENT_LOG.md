@@ -6983,3 +6983,13 @@
 - 修正 data+error 恢复测试：EOF 后断言文件仍打开，再显式 Close 并验证底层 Close 恰好一次。
 - 修改集中在 vm/vm_test.go，没有新增测试文件；未改生产代码。
 - 测试提交：4a887dd2fa413faa2bc94b4b5ffffabd5f9162b5。Go 测试未能在当前环境执行；CI 按要求忽略。
+
+
+
+## 2026-12-22 — Increment 2157：统一重复字符串读取器 EOF 生命周期断言
+- 本轮失败的三个用例都把 readstring/readhexstring 错误地视为 EOF 自动关闭文件的操作，与 Increment 2152/2155/2156 已确定的调用方所有权契约冲突。
+- 修正 TestRepeatedFlushFileAndReadOperatorsAtEOF：两个字符串读取器在 EOF 后均应保持文件打开、底层 Close 次数为 0；测试末尾显式关闭一次。
+- 将原本错误要求 EOF 自动 Close 的 TestFileStringReadersRecoverAfterEOFCloseError 改为验证部分读取结果、目标字符串不变、EOF 后文件仍打开，以及显式 File.Close 时底层 Close 错误恰好传播一次。
+- 保留独立的 read/readline EOF 自动关闭及 Close 错误传播测试。
+- 所有测试仍集中在 vm/vm_test.go，没有新增测试文件；未修改生产实现。
+- 测试提交：10706fef3b4d9342e825b8e2b0301b6f12b4091b。当前环境未运行 Go 测试；按要求忽略 CI。
