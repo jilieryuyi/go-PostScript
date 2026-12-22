@@ -15220,8 +15220,8 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 				if !errors.As(err, &firstErr) || tokens != nil {
 					t.Fatalf("initial All() = %#v, %v; want nil tokens and first BOS LexError", tokens, err)
 				}
-				if firstErr.Position.Offset != 0 || !strings.Contains(firstErr.Message, "undefined type code") {
-					t.Fatalf("first BOS error = %+v, want invalid object at offset 0", firstErr)
+				if firstErr.Position.Offset != 0 || !strings.Contains(firstErr.Message, "top-level object count exceeds sequence bounds") {
+					t.Fatalf("first BOS error = %+v, want top-level object count bounds error at offset 0", firstErr)
 				}
 				if l.off != headerSize || l.position() != (Position{Offset: headerSize, Line: 1, Column: headerSize + 1}) {
 					t.Fatalf("cursor after first BOS error = %d / %+v, want payload boundary %d at line 1", l.off, l.position(), headerSize)
