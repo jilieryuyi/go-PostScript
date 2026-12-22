@@ -4805,3 +4805,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused object/object_test.go; no new test files and no production changes.
 - [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
 - Test commit: 3c8517542d88c1c3acf0f3ef7c0ec2fc59b027c0.
+
+
+## Increment 2431 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing blocking shared endpoint fixture to track received, staged, and published bytes independently.
+- [x] Added a concurrency regression where Flush publishes A and blocks while a concurrent Write of B queues behind the File mutex.
+- [x] Verified B cannot complete before Flush releases the lock, then remains staged until the next Flush.
+- [x] Verified the next Flush publishes exactly AB, with no duplicate or missing bytes; Close does not alter publication order.
+- [x] Reused object/object_test.go and the existing blocking fixture; no new test files and no production changes.
+- [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
+- Test commit: cf5a22da47f19a9a282a98f6cfdf7beff3d9f092.
