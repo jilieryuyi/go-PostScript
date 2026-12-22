@@ -538,14 +538,30 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		var callbackPanic *operatorPanicError
 		if errors.As(callbackErr, &callbackPanic) {
 			operatorPanicObserved = true
+			// The callback may have overwritten the live step counter before
+			// panicking. Keep the dispatch boundary's pre-call value available
+			// until Execute's outer rollback restores its own entry snapshot.
+			context.steps = stepsBefore
 			// Preserve direct mutations made by the panicking callback only
 			// when it appended to its input stack. Effects of earlier successful
 			// operators remain transactional, while prior literal operands and
 			// completed callback-local pushes survive cleanup.
 			callbackAppend := []object.Object(nil)
-			if len(operandStack.values) >= len(operandValuesBeforeOperator) &&
-				reflect.DeepEqual(operandStack.values[:len(operandValuesBeforeOperator)], operandValuesBeforeOperator) {
-				callbackAppend = append(callbackAppend, operandStack.values[len(operandValuesBeforeOperator):]...)
+			if len(operandStack.values) >= len(operandValuesBeforeOperator) {
+				// A nil snapshot and a non-nil zero-length prefix represent the
+				// same empty stack. Compare elements explicitly so a callback
+				// that pushes onto an initially empty stack keeps that completed
+				// push even when it subsequently panics.
+				prefixUnchanged := true
+				for index, value := range operandValuesBeforeOperator {
+					if !reflect.DeepEqual(operandStack.values[index], value) {
+						prefixUnchanged = false
+						break
+					}
+				}
+				if prefixUnchanged {
+					callbackAppend = append(callbackAppend, operandStack.values[len(operandValuesBeforeOperator):]...)
+				}
 			}
 			operandValuesAtPanic = append(operandValuesAtRecovery[:0:0], operandValuesAtRecovery...)
 			operandValuesAtPanic = append(operandValuesAtPanic, callbackAppend...)
