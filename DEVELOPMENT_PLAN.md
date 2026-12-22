@@ -8960,3 +8960,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：测试修正已提交 main；尚未运行 Go 测试。
 - 测试提交：592d483aedf09be4c44402210cdc39c76fd7310b。
+
+
+### Increment 2297 — 共享读写端点 EOF 后的 pushback 合并
+
+- [x] 修复 `File.Read`：共享端点在 EOF 后写入/Flush 发布新数据时，如果存在 pushback，允许本次 Read 将 pushback 字节与新数据合并返回；普通共享端点 pushback 仍保持单字节返回，避免改变既有顺序语义。
+- [x] 修复 EOF 检测条件：pushback 与 EOF 的关联既可能来自 data+EOF，也可能来自后续零字节 EOF Read；不再错误依赖 `observedDataEOF`，只依据 `hasPending` 与 EOF 状态建立合并资格。
+- [x] 覆盖当前报告的失败路径：Flush 发布后返回错误、deferred EOF 后 Write、零字节 EOF 后 partial Write；复用 `object/object_test.go` 中既有同模块测试，不新增测试文件。
+- [ ] 运行上述三个回归用例及 `go test ./object -count=1 -timeout 10s`。
+- [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：代码修复已提交 main；当前环境无法执行 Go 测试，验证待本地运行。
+- 代码提交：`b296751f1f1636798f459a5502f4d13c66d1b82d`、`08fdee2949fd099c5a9c35b74a91cda02493b0f4`。
