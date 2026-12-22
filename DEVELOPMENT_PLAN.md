@@ -11016,3 +11016,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留最终 Flush 成功断言，用于验证 deferred reader error 被交付、发布数据被读取后，后续 input Flush retry 能成功建立 flushfile EOF。
 - [ ] 运行失败子测试、相关共享 Flush 测试、go test ./object -count=1 与全仓测试；当前接口不能执行 Go 命令，CI 忽略。
 - 完成度：fixture 修正已提交，Go 运行验证待执行（约 90%）。
+
+
+## Increment 2477 follow-up correction — retry fixture reset
+- [x] Re-check reported failure against current main; the previous claimed flushErr reset was absent from the actual test body.
+- [x] Insert `stream.flushErr = nil` immediately after the first Flush error assertion, so the final Flush exercises a successful retry rather than a permanent fixture error.
+- [x] Keep all pushback/deferred-error/publication/EOF assertions intact; no production code or new files.
+- [ ] Run the focused failing subtest, object package, and full Go suite locally; CI ignored.
+- Completion: source correction committed; runtime verification pending (about 90%).
