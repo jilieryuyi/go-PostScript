@@ -10910,3 +10910,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在既有 object/object_test.go 增加 data+non-EOF error 场景：读取并回推 a，Flush 消费 b 后返回错误，断言 pushback 保留、canUnread 撤销且 UnreadByte 被拒绝。
 - [ ] 执行新增专项测试、相关 Flush/pushback/deferred-error 测试、go test ./object -count=1 及 go test ./... -count=1 -v -timeout 10s；本轮 GitHub 文件接口无法执行 Go 命令，CI 结果忽略。
 - 完成度：生产修复、集中回归测试及远程静态复核已完成；运行验证待执行（约 85%）。
+
+## Increment 2468 — 保留 Flush 数据伴随非 EOF 错误时的 pushback 资格
+
+- [x] 根据 TestFileFlushRecoversAfterDataAndErrorFromSameRead 与 TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError 的失败状态，确认 Increment 2467 对所有 n>0 无条件撤销 canUnread 过于激进。
+- [x] 修正 Flush drain：只有 host Read 成功（err=nil）或明确到达 EOF 时才撤销旧 canUnread；若返回 n>0 且伴随非 EOF 错误，Flush 中止并保留 pushback、canUnread 与可重试状态。
+- [x] 保留空读、非法计数、成功 discard 等既有失效规则；pushback 未交付期间 UnreadByte 仍由 hasPending 阻止重复入队。
+- [x] 将 Increment 2467 新增测试调整为验证数据+错误后 pushback 与 unread 资格保留、重复 UnreadByte 被拒绝、pushback 可交付、重试 Flush 最终 drain 至 EOF。
+- [ ] 运行两个报告失败用例、相关 Flush retry/pushback 用例、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；GitHub 文件接口无法执行 Go 命令，CI 结果忽略。
+- 完成度：生产修复、回归测试及远程静态复核完成；Go 运行验证待执行（约 85%）。
