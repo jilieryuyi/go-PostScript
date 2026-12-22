@@ -731,7 +731,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		// dictionary stack's membership. Reject callback mutation immediately;
 		// Execute's deferred transaction cleanup restores the original pointers.
 		if dictionaryMetadataChanged || permanentDictionaryErr != nil {
-			return fmt.Errorf("vm: operator modified permanent dictionary metadata")
+			return fmt.Errorf("vm: operator modified permanent dictionary stack metadata")
 		}
 		if interpreterConfigurationChanged {
 			return fmt.Errorf("vm: operator modified interpreter configuration")
