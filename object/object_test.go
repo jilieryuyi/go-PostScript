@@ -18314,6 +18314,23 @@ func TestFileFlushSerializesWithReadWrite(t *testing.T) {
 	go func() { flushResult <- file.Flush() }()
 	<-writer.started
 
+	availableResult := make(chan struct {
+		count int64
+		err error
+	}, 1)
+	go func() {
+		count, err := file.BytesAvailable()
+		availableResult <- struct {
+			count int64
+			err error
+		}{count: count, err: err}
+	}()
+	select {
+	case result := <-availableResult:
+		t.Fatalf("BytesAvailable completed while Flush was blocked: %d, %v", result.count, result.err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
 	writeResult := make(chan error, 1)
 	go func() {
 		n, err := file.Write([]byte("output"))
@@ -18326,6 +18343,10 @@ func TestFileFlushSerializesWithReadWrite(t *testing.T) {
 	close(writer.release)
 	if err := <-flushResult; err != nil {
 		t.Fatalf("in-flight Flush: %v", err)
+	}
+	available := <-availableResult
+	if available.err != nil || available.count != -1 {
+		t.Fatalf("BytesAvailable after Flush = %d, %v; want -1, nil", available.count, available.err)
 	}
 	if err := <-writeResult; err != nil {
 		t.Fatalf("Write after Flush: %v", err)
