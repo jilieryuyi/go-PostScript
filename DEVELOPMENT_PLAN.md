@@ -8618,3 +8618,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 专项与完整 Go 测试待本地执行；不读取或依赖 CI 结果。
 - 状态：代码已提交 main；测试待本地执行。
 - 提交：8da5d619ca314d2d11a1f87fc37d099a77e8d936。
+
+
+## Increment 2247 — 修复文件写入操作数顺序与文件 token 名称解码
+- [x] 根据零字节写入恢复测试确认 writestring/writehexstring 将栈顶误当字符串、次顶误当文件；按 PostScript 栈约定改为 `string file`，即栈顶取 file、次顶取 string，保持写入失败时不消费操作数。
+- [x] 文件形式 token 返回运行时名称前解码有效的 `#xx` 字节转义；保留 lexer 源码 token 的原始拼写语义，避免改变 lexer 的 source-oriented API 与现有词法测试。
+- [x] 复用 `TestWriteOperatorsRecoverAfterZeroByteWriteError` 和 `TestTokenOperatorFileFormConsumesAndPreservesPLRMDelimiters`，不新增测试文件。
+- [ ] 执行上述专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 文件接口不能运行 Go 命令，忽略 CI。
+- 状态：生产代码已提交 main；测试待本地执行。
+- 提交：7d8a41479282da11c471f755572641e76837c98a。
