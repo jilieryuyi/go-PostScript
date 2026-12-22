@@ -8221,3 +8221,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：fixture 修复已提交；运行验证待执行。
 - 提交：`9c63ad7363049f55f556faa0e2823a206bda6f4f`。
 
+## Increment 2203 — 适配 runtime-backed BOS 数组断言
+- [x] 定位新的失败原因：BOS 解码结果是 `object.ArrayKind`，但数组元素保存在 `Value.(*object.Array)` 中，不保证出现在 `Children`。
+- [x] 更新既有短读测试：同时兼容 runtime-backed array 与 inline Children 表示，并通过 `Get(0)` 检查整数 42。
+- [x] 保留数组类型、元素数量、元素类型和值的断言；不改生产代码、不新增测试文件。
+- [ ] 执行专项及全量 Go 测试（待本地执行）。
+- 状态：测试断言修复已提交；运行验证待执行。
+- 提交：`d19fc826ca071efa30e3ee1e6ff1c2b1ad6562a2`。
+
