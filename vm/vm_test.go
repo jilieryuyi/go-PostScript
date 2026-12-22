@@ -37760,7 +37760,8 @@ func TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken(t *testing.
 					if bos.Kind != object.ArrayKind {
 						t.Fatalf("BOS wrapper kind = %s; want array", bos.Kind)
 					}
-					bosValues := tokenTestArrayValues(t, bos)					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) ||
+					bosValues := tokenTestArrayValues(t, bos)
+					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) ||
 						bosFlag.Kind != object.BooleanKind || bosFlag.Value != true {
 						t.Fatalf("BOS result = %#v / %#v; want [42] / true", bosValues, bosFlag)
 					}
@@ -37852,7 +37853,8 @@ func TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken(t *
 					if bos.Kind != object.ArrayKind {
 						t.Fatalf("BOS wrapper kind = %s; want array", bos.Kind)
 					}
-					bosValues := tokenTestArrayValues(t, bos)					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) ||
+					bosValues := tokenTestArrayValues(t, bos)
+					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) ||
 						bosFlag.Kind != object.BooleanKind || bosFlag.Value != true {
 						t.Fatalf("BOS result = %#v / %#v; want [42] / true", bosValues, bosFlag)
 					}
