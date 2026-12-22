@@ -10568,3 +10568,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅扩展既有 `object/object_test.go`，不新增测试文件、不修改生产代码。
 - [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
 - 完成度：回归测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2436 — 共享 ReadWrite 文件进行中 Write 与 Close 的竞争
+
+- [x] 新增共享 endpoint fixture：Write 可阻塞，并记录 Flush、Close 实际进入时刻及调用次数。
+- [x] 在 FileReadWrite 模式下阻塞 Write 后并发调用 Close，验证 Close 不会提前完成，也不会提前 Flush/Close 底层端点。
+- [x] 释放 Write 后验证 Close 按 Flush → endpoint Close 顺序完成，且各调用恰好一次、File 进入 closed 状态。
+- [x] 复用既有 object/object_test.go，未新增测试文件、未修改生产代码。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
