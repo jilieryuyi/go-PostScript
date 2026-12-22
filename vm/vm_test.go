@@ -31413,7 +31413,8 @@ func TestFileReadWriteAndClosefileOperators(t *testing.T) {
 	}
 
 	output := &bytes.Buffer{}
-	writeFile, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
+	closer := &vmCountingCloser{}
+	writeFile, err := object.NewFile(nil, output, closer, object.FileWriteOnly)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31433,14 +31434,35 @@ func TestFileReadWriteAndClosefileOperators(t *testing.T) {
 		t.Fatalf("stack after write = %d, want 0", context.OperandStack.Len())
 	}
 
-	if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: writeFile}); err != nil {
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(42)}
+	if err := context.OperandStack.Push(sentinel); err != nil {
 		t.Fatal(err)
 	}
-	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}); err != nil {
+	fileValue := object.Object{Kind: object.FileKind, Value: writeFile}
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	closeProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
+	if err := interpreter.Execute(closeProgram); err != nil {
 		t.Fatalf("closefile: %v", err)
 	}
-	if !writeFile.IsClosed() || context.OperandStack.Len() != 0 {
-		t.Fatalf("closefile state: closed=%v stack=%d", writeFile.IsClosed(), context.OperandStack.Len())
+	if !writeFile.IsClosed() || closer.calls != 1 {
+		t.Fatalf("closefile state: closed=%v close calls=%d; want closed / 1", writeFile.IsClosed(), closer.calls)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) {
+		t.Fatalf("stack after closefile = %#v; want preserved sentinel %#v", context.OperandStack.values, sentinel)
+	}
+
+	// A repeated closefile on the already-closed file must consume only that
+	// file operand and must not close the underlying resource twice.
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(closeProgram); err != nil {
+		t.Fatalf("repeated closefile: %v", err)
+	}
+	if closer.calls != 1 || !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) {
+		t.Fatalf("repeated closefile: close calls=%d stack=%#v; want 1 and sentinel only", closer.calls, context.OperandStack.values)
 	}
 }
 
