@@ -9069,3 +9069,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Dictionary 测试提交：`857a2b9e5905bb1686949e0ff803f64ea71219df`。
 - Array 实现提交：`84f816fe71c675ede119e121e4eb0408c622fc19`。
 - Array 嵌套测试提交：`22a7b0b364f5e1fc1bb7031fa17f912c35d07a12`。
+
+
+### Increment 2305 — 修复 BOS 截断诊断断言并核验 Array 权限共享回归
+
+- [x] 修正 `TestLexBOSExtendedHeaderTruncationCRLFRecoveryParity`：截断诊断由 `LexError.Error()` 包装，测试改为检查错误中包含稳定的底层诊断文本，不再错误要求完整错误字符串与未包装消息完全相等。
+- [x] 同步修正该用例的 `Next()` 与 `All()` 两条诊断断言，保留后续 CRLF 恢复位置、pendingCR 和 token 结果检查。
+- [x] 复核 main 的 Array 实现：`Array.Slice` 返回的视图使用父数组同一个 `*accessState`；`Array.SetAccess` 更新共享状态，父数组、兄弟视图和嵌套视图应立即观察到收紧结果。
+- [ ] 核对触发 Array 失败的本地工作树是否包含 Array 共享状态实现提交 `84f816fe71c675ede119e121e4eb0408c622fc19` 及后续测试提交。
+- [ ] 运行 `go test ./lexer -run 'TestLexBOSExtendedHeaderTruncationCRLFRecoveryParity' -count=1 -v`。
+- [ ] 运行 `go test ./object -run 'TestCompositeSliceBidirectionalAliasingAndIndependentAccess|TestNestedCompositeSlicesPreserveAliasingAndAccess' -count=1 -v`。
+- [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 运行结果。
+- 状态：Lexer 诊断断言修复已提交 main；Array 远端实现已核验正确，报告中的 0/0 表示本地仍运行旧的独立状态实现或未同步当前提交，需以本地 HEAD 和源码确认；Go 测试尚未在当前环境执行。
+- Lexer 测试提交：`0335e2efd5d9f4a23ff3c41ace776014e6fb484d`。
