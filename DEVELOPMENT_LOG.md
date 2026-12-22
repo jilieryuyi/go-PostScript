@@ -8916,3 +8916,12 @@
 - 未修改生产代码；复用现有测试与 fixture，无新增测试文件。
 - 测试提交：ec849cba67d73f5b7a41fa64d92a6c01a283c831。
 - Go 测试待本地执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2498：修正共享 EOF 后 unread eligibility 断言
+- 修复用户报告的 `TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite` 失败。
+- 根因是测试错误期待零字节 EOF 读取后仍可 UnreadByte；Read 在无数据 EOF 时会撤销 `canUnread`，以防跨越无数据读取重放旧字节。
+- 修正断言为 EOF 保持、`canUnread=false`、无 pushback，并验证 UnreadByte 正确拒绝且状态不变。
+- 保留成功写入后 EOF epoch 重新开启的检查。
+- 测试提交：cf8b785d8cf9659f5b1ed6c6f9234ea26c165a35。
+- Go 测试待本地执行；CI 结果忽略。
