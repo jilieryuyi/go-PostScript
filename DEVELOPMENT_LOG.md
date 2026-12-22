@@ -8813,3 +8813,12 @@
 - 复用 blockingSharedReadWriteFile；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
 - 测试提交：426e3724f48259beb5e0b51ae1d12835ac159c91。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2487：部分 WriteDiscardingUnread 与 BytesAvailable 状态一致性
+- 审查共享端点部分写入、pushback、延迟读取错误及 BytesAvailable 的既有测试，发现 discard-unread 部分写入路径缺少 BytesAvailable 对延迟读取错误的直接断言。
+- 新增 TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError：先建立 data+error 延迟读取错误和 pushback，再执行提交一个字节并返回写入错误的 WriteDiscardingUnread。
+- 验证已提交写入丢弃 pushback/UnreadByte 资格，但保留原延迟读取错误；错误交付前 BytesAvailable 返回 0，交付后报告一个已提交字节，且该字节可正常读取。
+- 复用 sharedPartialWriteErrorStream；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
+- 测试提交：0cd2d477298a4b93e8d35c15fe9817afdc3916d8。
+- Go 测试尚未执行；CI 结果按要求忽略。
