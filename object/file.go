@@ -179,9 +179,8 @@ func (f *File) Read(p []byte) (int, error) {
 		f.canUnread = f.pendingCanUnread
 		f.pendingCanUnread = false
 		// Restore only the unread eligibility captured when this byte was
-		// pushed back. Host-side Discard/drain progress revokes that snapshot,
-		// while appending writes leave the queued byte eligible to be unread
-		// again after it is delivered.
+		// pushed back. Host-side Discard/drain progress revokes the separate
+		// host-read eligibility, but does not invalidate this wrapper byte.
 
 		// A shared endpoint normally returns pushback alone so newly
 		// appended bytes remain ordered on the next Read. When a write or
