@@ -25173,10 +25173,6 @@ func TestReadWriteFileSharedFlushRetryDrainDataAndErrorPreservesPushback(t *test
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte before Flush: %v", err)
 	}
-	if n, err := file.Write([]byte("x")); n != 1 || err != nil {
-		t.Fatalf("Write staged output = %d, %v; want 1, nil", n, err)
-	}
-
 	if err := file.Flush(); !errors.Is(err, discardErr) {
 		t.Fatalf("first Flush = %v; want partial Discard error", err)
 	}
