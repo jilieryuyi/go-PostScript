@@ -4007,3 +4007,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归扩展与静态审查 100%；Go 运行验证待执行（整体约 85%）。
 - 测试提交：`97eb4535867ad18bc7f49cb19bd847c76ddb56e3`。
 - 计划归档：`docs/plans/2026-12-22-shared-flush-eof-ownership-increment-2324.md`。
+
+
+## Increment 2325 — SHARED FLUSH DEFERRED READ ERROR COVERED / LOCAL VALIDATION PENDING
+- [x] 在既有共享 ReadWrite endpoint 状态转换测试中增加定向场景。
+- [x] 验证 writer Flush 发布暂存数据后，仍保留尚未交付的 reader 非 EOF 错误及 pushback。
+- [x] 验证读取顺序为 pushback 字节、延迟错误、Flush 发布的新数据。
+- [x] 错误交付后重试 Flush，验证建立稳定的 flushfile EOF 所有权并清理 pushback。
+- [x] 复用 object/object_test.go，无新增测试文件或生产代码修改。
+- [ ] 本地执行定向共享 ReadWrite 测试、object 包测试及全仓 Go 测试；忽略 CI 结果。
+- 完成度：回归测试与静态审查 100%；Go 运行验证待执行（整体约 85%）。
+- 测试提交：`65000a5c6b1555c6c3ab8fa5af94c7b9112f1f78`。
+- 计划归档：`docs/plans/2026-12-22-shared-flush-deferred-read-error-increment-2325.md`。
