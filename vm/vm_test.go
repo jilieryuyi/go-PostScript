@@ -39105,7 +39105,7 @@ func TestReadLineThenStringReadersPreserveFollowingBytes(t *testing.T) {
 }
 
 
-func TestReadLineThenStringReadersAtEOFCloseOnce(t *testing.T) {
+func TestReadLineThenStringReadersAtEOFRespectCloseOwnership(t *testing.T) {
 	tests := []struct {
 		name   string
 		input  string
@@ -39170,8 +39170,21 @@ func TestReadLineThenStringReadersAtEOFCloseOnce(t *testing.T) {
 			if len(got) != 0 || complete {
 				t.Fatalf("%s at EOF = %x / %v; want empty / false", tc.reader, got, complete)
 			}
+			wantClosed := tc.input == "line\\r"
+			wantCloseCalls := 0
+			if wantClosed {
+				wantCloseCalls = 1 // readline's bare-CR lookahead observes EOF itself.
+			}
+			if file.IsClosed() != wantClosed || closer.calls != wantCloseCalls {
+				t.Fatalf("file lifecycle after %s = closed %v, closes %d; want closed=%v / %d", tc.reader, file.IsClosed(), closer.calls, wantClosed, wantCloseCalls)
+			}
+			if !wantClosed {
+				if err := file.Close(); err != nil {
+					t.Fatalf("explicit Close after %s EOF: %v", tc.reader, err)
+				}
+			}
 			if !file.IsClosed() || closer.calls != 1 {
-				t.Fatalf("file lifecycle after %s = closed %v, closes %d; want true / 1", tc.reader, file.IsClosed(), closer.calls)
+				t.Fatalf("final file lifecycle after %s = closed %v, closes %d; want true / 1", tc.reader, file.IsClosed(), closer.calls)
 			}
 		})
 	}
