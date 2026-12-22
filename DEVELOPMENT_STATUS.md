@@ -5627,3 +5627,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 消费 pushback 后、错误交付前可用量为 0；原始 reader error 交付后才报告重试输出 XY（2）。原测试同时验证错误只交付一次，随后读取 X、Y 并到达 EOF。
 - 复用既有测试函数和 fixture，无生产代码修改、无新增测试文件/函数/fixture。测试提交：`d2c130f84350e5ab493b30e86c1f4093358a2856`。
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2538 — TEST EXTENDED / GO TEST RUN PENDING
+- 扩展既有共享部分写入重试测试：重试输出 XY 消费完毕后、EOF 被观察前，BytesAvailable 必须为 0；观察 EOF 后必须为 -1。
+- EOF 后进一步断言 pendingErr、pushback（hasPending）和 pendingDataEOF 已清理，闭合 pushback → deferred reader error → 重试输出 → EOF 的状态生命周期。
+- 复用原测试函数和 fixture，无生产代码修改、无新增测试文件/函数/fixture。测试提交：`a7464d41c25e06c088364a3da18e2f48a7a6ea5c`。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
