@@ -8638,3 +8638,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在可执行 Go 的工作区运行 TestWriteStringOperatorRetryAfterShortWriteCanDuplicatePrefix、TestWriteStringOperatorsPreserveOperandsWhenWriterReturnsDataAndError、TestWriteOperatorsRecoverAfterZeroByteWriteError，以及完整 go test ./... -count=1 -v -timeout 10s。GitHub 文件接口不能执行 Go 命令；忽略 CI。
 - 状态：生产代码修复已提交 main；专项与全量测试待本地执行。
 - 提交：c6af30b236266ee2b10bcba21a965ca0c7f6a35b。
+
+
+
+## Increment 2249 — 统一写入操作数栈约定并失效过期回推字节
+- [x] 根据剩余失败定位测试构造不一致：writestring/writehexstring 按 PostScript 的 `string file` 操作数约定，栈顶应为 file；恢复生产操作 Peek(0)=file、Peek(1)=string。
+- [x] 修正 vm/vm_test.go 中相关测试辅助函数及直接压栈用例，统一先 Push(string)、再 Push(file)；保留同模块集中测试，不新增文件。
+- [x] 修复 object.File.Write：非空写入使 wrapper-level UnreadByte 历史失效时，同时清除已缓存的回推字节，避免下一次 Read 返回写入前的旧字节。
+- [x] 覆盖现有共享读写端点测试中“非空 writestring 后读取应继续到端点下一字节”的场景；零长度写入仍不清除 unread 状态。
+- [ ] 执行 writestring/writehexstring 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 文件接口不能运行 Go 命令，忽略 CI。
+- 状态：生产代码与测试构造已提交 main；专项及全量测试待本地执行。
+- 提交：68709fa4115be31841493c47744d4123bc8432dd、ea718461827c9e4a425636130507b4094ebfda0f、2c8baaf3cb84f6d84bc45da5b5b91c46ca8eba18。
