@@ -14514,6 +14514,16 @@ func (s *sharedDeferredErrorStream) Write(p []byte) (int, error) {
 func (s *sharedDeferredErrorStream) Len() int { return len(s.data) }
 
 // sharedFlushAppendStream exposes staged output to its reader only after Flush.
+type comparableFileValue int
+
+func (comparableFileValue) Read([]byte) (int, error) { return 0, io.EOF }
+func (comparableFileValue) Write(p []byte) (int, error) { return len(p), nil }
+
+type uncomparableFileValue []byte
+
+func (uncomparableFileValue) Read([]byte) (int, error) { return 0, io.EOF }
+func (uncomparableFileValue) Write(p []byte) (int, error) { return len(p), nil }
+
 type sharedFlushAppendStream struct {
 	readable      []byte
 	staged        []byte
@@ -23851,6 +23861,40 @@ func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
 		}
 		if closer.calls != 1 || !file.IsClosed() {
 			t.Fatalf("underlying Close calls=%d closed=%v; want 1, true", closer.calls, file.IsClosed())
+		}
+	})
+}
+
+
+func TestNewFileSharedEndpointIdentityComparison(t *testing.T) {
+	t.Run("equal comparable values are shared", func(t *testing.T) {
+		file, err := NewFile(comparableFileValue(7), comparableFileValue(7), nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !file.sharedIO {
+			t.Fatal("equal comparable reader/writer values were not recognized as a shared endpoint")
+		}
+	})
+
+	t.Run("different comparable values are independent", func(t *testing.T) {
+		file, err := NewFile(comparableFileValue(7), comparableFileValue(8), nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if file.sharedIO {
+			t.Fatal("different comparable reader/writer values were incorrectly recognized as shared")
+		}
+	})
+
+	t.Run("uncomparable values are conservatively independent", func(t *testing.T) {
+		endpoint := uncomparableFileValue("shared backing data")
+		file, err := NewFile(endpoint, endpoint, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if file.sharedIO {
+			t.Fatal("uncomparable reader/writer values were unexpectedly treated as a shared endpoint")
 		}
 	})
 }
