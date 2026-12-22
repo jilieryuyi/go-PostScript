@@ -9524,3 +9524,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 忽略 CI 结果。
 - 测试提交：`f37296f937d26707e59ac0e6e7aee409e0c66f66`。
 - 计划：`docs/plans/2026-12-22-shared-pushback-flush-interruption-increment-2314.md`。
+
+
+### Increment 2315 — Shared Flush deferred non-EOF read-error recovery
+
+- [x] 审计共享 writer Flush 发布新字节后，输入侧存在延迟非 EOF 读取错误时的处理顺序。
+- [x] 在现有 `object/object_test.go` 共享端点状态测试组增加组合回归：Flush 返回原始延迟错误，不越过错误消费已发布字节。
+- [x] 验证 pushback 仍先交付、随后交付原始错误；错误被调用方观察后重试 Flush，才排空新数据并建立稳定 EOF。
+- [x] 验证阻断期间 pushback 保留但 `UnreadByte` 资格撤销；文件保持打开。
+- [x] 未发现需要修改生产代码的确定性缺陷；没有新增测试文件。
+- [ ] 定向测试、Object 包及全仓 Go 测试待本地执行；未宣称通过。
+- [x] 忽略 CI 结果。
+- 测试提交：`de0c5bbdf7e860641df46b2227453f73705a9ab4`。
+- 计划：`docs/plans/2026-12-22-shared-flush-deferred-read-error-increment-2315.md`。
