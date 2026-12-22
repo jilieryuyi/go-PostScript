@@ -322,7 +322,9 @@ func (f *File) UnreadByte() error {
 	}
 	f.pendingByte = f.lastReadByte
 	f.hasPending = true
-	f.canUnread = false
+	// Keep the last-read byte eligible for a subsequent unread after the
+	// pushed-back byte is consumed. hasPending prevents duplicate pushback
+	// while the byte is already queued.
 	return nil
 }
 
