@@ -10,11 +10,12 @@ Verify a shared ReadWrite endpoint reports only bytes actually committed by a pa
 
 ## Acceptance
 - [x] Audited shared File.write state transitions and BytesAvailable error handling.
-- [ ] Add partial-write-with-error coverage using the shared Len/Buffered helper.
-- [ ] Static-review assertions and update development records.
+- [x] Added partial-write-with-error coverage using the shared Len/Buffered helper.
+- [x] Static-reviewed helper and assertions; all tests remain in object/object_test.go.
 - [ ] Run focused tests and package/full Go tests locally when a Go shell is available; CI ignored.
 
 ## Initial audit
 - [x] Existing partial-write tests validate BytesAvailable for a successful committed byte with an error, but use a different bytes.Buffer helper exposing Len only.
 - [x] Increment 2345 validates Len/Buffered source selection only for successful writes; the combined partial-error plus dual-availability path is not directly covered.
-- Status: narrow combined-state coverage gap identified; implementation pending.
+- [ ] Run focused tests and package/full Go tests locally when a Go shell is available; CI ignored.
+- Status: regression and static inspection complete; runtime verification pending (approximately 80%).
