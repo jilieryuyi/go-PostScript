@@ -9445,4 +9445,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 完成度：源码与回归编写 100%；运行验证待执行，不宣称测试通过。
 - 生产提交：`5f1a0ecb18ed80b892959edc1f7151dd1d97d466`。
 - 测试提交：`f05472cfb9303acb4e05494a0b6714405a59e7d5`。
+- 测试格式整理：`85a44759afcf5d08b16a639c451cc1a93ff4143d`。
 - 计划归档：`docs/plans/2026-12-22-negative-buffered-count-increment-2309.md`（`db43d04b41e84c623c8bc6efbc3bf2d19df525d0`）。
