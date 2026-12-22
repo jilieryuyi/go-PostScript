@@ -11123,3 +11123,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 bytes.Buffer；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
 - [ ] 执行新增专项、WriteDiscardingUnread 空写入/无效计数/部分写入组、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：测试已提交；Go 运行验证待执行（约 85%）。
+
+
+## Increment 2489 — 无效 WriteDiscardingUnread 计数后的重试可用性
+
+- [x] 审查无效写入计数、pushback 保留、重试及 BytesAvailable 既有覆盖；确认同一 deferred-read-error 重试路径缺少错误交付前后可用字节数断言。
+- [x] 扩展现有 TestFileWriteDiscardingUnreadInvalidCountPreservesPushbackAndDeferredReadError：成功重试提交 X 后，延迟读取错误交付前 BytesAvailable 为 0；错误交付后为 1。
+- [x] 保持既有用例组织，不新增测试函数、fixture 类型或测试文件；无生产逻辑修改。
+- [ ] 执行该专项测试、WriteDiscardingUnread 无效计数/重试/BytesAvailable 测试组、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归断言已提交；Go 运行验证待执行（约 85%）。
