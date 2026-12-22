@@ -6914,3 +6914,11 @@
 - This covers direct and dictionary-resolved Operator dispatch and addresses caller-scope loss after a later Execute error, including consecutive end and mixed begin/end sequences.
 - Existing vm/vm_test.go cases reused; no new test file. Focused/full Go test execution remains pending in a local Go environment; CI ignored.
 - Commit: f99be3d4cf26e1a833f54743efc52b0323f4c242 (code); 141e58d6fe4de9f80da04e74086f818ada55b464 (plan).
+
+
+## 2026-12-22 — Increment 2149
+- Follow-up regression: caller dictionary stacks still remained shortened after later Execute errors despite Increment 2148's exact-name `end` detection.
+- Broadened the transaction trigger to detect any successful dictionary-stack contraction by comparing the post-callback stack against the pre-callback snapshot and requiring the post-state to be an identity-preserving prefix. This handles aliases and dictionary-resolved operator dispatch without depending on the operator spelling.
+- Begin-only stack growth remains non-transactional on ordinary errors; unauthorized mutations continue through integrity rollback.
+- Reuses existing regressions in `vm/vm_test.go`; no new test file. Go tests pending local execution; CI ignored.
+- Commit: 2f2b69bee97b6219abb788bbae4a9dd1892bf031.
