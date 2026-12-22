@@ -2843,9 +2843,9 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 					return tokenObject, true, nil
 				}
 			}
-			if closeErr := file.Close(); closeErr != nil {
-				return object.Object{}, false, fmt.Errorf("vm: token: close at EOF: %w", closeErr)
-			}
+			// token observes EOF but does not own the caller's file. Keep
+			// the endpoint open so a subsequent token request can report false
+			// without turning a clean EOF into an implicit close.
 			if len(buffer) == 0 {
 				return object.Object{}, false, nil
 			}
@@ -3468,6 +3468,12 @@ func normalizeRuntimeObject(value object.Object) object.Object {
 		if text, ok := value.Value.(string); ok {
 			value.Value = object.StringFromText(text)
 		}
+	}
+	// Normalize nested inline objects as well as the outer token. Binary
+	// object sequences can contain strings inside arrays; leaving those child
+	// payloads as Go strings leaks the parser representation into the VM.
+	for i := range value.Children {
+		value.Children[i] = normalizeRuntimeObject(value.Children[i])
 	}
 	// A non-nil Children slice is the explicit inline-storage representation.
 	// Nil Children together with a nil Value is malformed and must remain so;
