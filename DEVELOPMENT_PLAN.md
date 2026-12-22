@@ -12116,3 +12116,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 同步最新 `main` 后运行本增量测试、Increment 2583–2586 定向测试及 `go test ./... -count=1 -v -timeout 10s`；本轮未运行本地 Go 测试，CI 结果忽略。
 - [ ] 下一步审计共享端点 Discard 返回越界正/负 count 并同时返回错误时，错误组合、pushback 与重试语义；避免重复已有 read-only 覆盖。
 - 完成度：deferred error 屏障、partial Discard error、invalid Buffered count 与 writer 发布顺序已有共享端点直接回归；Discard 越界 count 组合及运行验证待完成（约 85%）。
+
+## Increment 2587 — 共享端点 Discard 越界计数与错误组合
+
+- [x] 扩展 `sharedFlushPartialDiscardStream`，支持一次性注入 Discard 返回负数/超出请求长度的计数，并可同时返回 host error；注入失败不模拟任何可确认的 reader 前进，后续调用恢复正常。
+- [x] 新增 `TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAndRetries`，覆盖负计数、超大计数、负计数同时返回 host error 三种场景。
+- [x] 验证 writer 先发布 staged `b`，随后 Discard 非法计数被拒绝；错误包含 invalid-count 诊断，组合场景保留 `errors.Is` host cause；Discard 失败时 pushback `a` 保留、`canUnread` 撤销、文件保持打开。
+- [x] 验证 pushback 可正常交付，下一次 Flush 重新查询 Buffered 并成功丢弃剩余 `b`，随后进入稳定 EOF；host read history 不重复读取，staged output 不重复发布。
+- [x] 测试及辅助 fixture 仍集中于 `object/object_test.go`，未修改生产代码；现有 read-only Discard invalid-count 测试与共享端点回归互补。
+- [ ] 同步最新 `main` 后运行 Increment 2583–2587 定向测试和 `go test ./... -count=1 -v -timeout 10s`；本轮未运行本地 Go 测试，CI 结果忽略。
+- [ ] 下一步复核 invalid Discard count 同时返回错误时 `errors.Join` 的顺序/错误文本约束，并检查是否还存在“有效正进度 + error”与 wrapper pushback 同时存在的未覆盖共享场景。
+- 完成度：deferred error 屏障、partial discard error、invalid Buffered count、invalid Discard count（含 host error）及 writer 发布顺序均有共享端点回归；执行验证待完成（约 90%）。
