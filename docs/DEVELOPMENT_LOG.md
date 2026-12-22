@@ -9093,3 +9093,5 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Reused `sharedFlushAppendStream`; no production code, fixture type, or test file added.
 - Local Go tests remain unexecuted through the connected GitHub interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-deferred-data-eof-increment-2593.md`.
+
+- Static review caught and corrected the test's pre-Flush coalescing expectation: `UnreadByte` explicitly clears `coalescePending`; shared writer Flush arms it when reopening the EOF epoch. Commit: `a74bcbf32a46dc255b458da0b9a97652bf6a6edd`.
