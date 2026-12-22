@@ -5717,3 +5717,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 后续两轮 partial Flush 逐轮断言累计输出 oldnewag、oldnewagai、oldnewagain!，staged 长度为 4、2、0；最终成功 Flush 验证 oldnewagain! 和 flushfile EOF ownership。
 - 复用既有 object/object_test.go 测试与 sharedFlushAppendStream，无生产代码修改、无新增文件/函数/fixture。测试提交：e7e45d045f981b7362fd924ab1f55405d141d084。
 - [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2551 — TEST ASSERTION FIXED / GO TEST RUN PENDING
+- 失败的 partial Flush 将已发布前缀留在 fixture.readable，并因注入错误提前返回；修正逐轮断言为 readBytes + readable，避免误把尚未读取的缓冲数据视为未发布。
+- 最终成功 Flush 仍验证 readBytes 精确为 oldnewagain!，并检查 flushfile EOF ownership。
+- 测试提交：ec1ad34fc6615a16977065c0ef9e67a23d8651b7。无生产代码修改、无新增文件/函数/fixture。
+- [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
