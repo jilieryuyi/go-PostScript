@@ -9791,3 +9791,14 @@
 - Test commit: `2a2d770f1a993de1c8e6e0b7649f124f681c9964`; plan commit: `72518916d3c1c96de19b9b7aee2355e2e2248173`.
 - Focused and full Go tests pending local execution; CI results ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-later-invalid-discard-unread-history-increment-2602.md`.
+
+
+## 2026-12-23 — Increment 2603: Alternating invalid and partial shared Discard
+
+- Added a regression using the existing shared Flush Discard fixture for a sequence of invalid progress, valid partial progress, and another invalid progress report.
+- The partial Discard consumes only one host byte and returns io.ErrUnexpectedEOF. The subsequent invalid Discard must leave the remaining host byte untouched and must not restore UnreadByte eligibility.
+- The queued wrapper pushback remains deliverable exactly once, and the remaining host byte is still readable afterward.
+- No production code changes or new test files; all coverage remains in object/object_test.go.
+- Test commit: `df23360d22a7ec6cb8872bbc2e84d230178b27a5`; plan commit: `b53a5ae490429fc5b6bd1a1c5dd27cf0b7f51e47`.
+- Focused and full Go tests pending local execution; CI results ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-alternating-discard-progress-increment-2603.md`.
