@@ -23982,7 +23982,7 @@ func TestReadWriteFileDoesNotClearSharedEOFWithoutSuccessfulWriteBytes(t *testin
 	}{
 		{name: "writer error", writeCount: 0, writeErr: deferredEOFWriteErr, wantErr: deferredEOFWriteErr},
 		{name: "short write", writeCount: 0, wantErr: io.ErrShortWrite},
-		{name: "invalid count", writeCount: 3, invalid: true},
+		{name: "invalid count", writeCount: 4, invalid: true},
 	} {
 		t.Run("deferred EOF pushback "+tc.name, func(t *testing.T) {
 			stream := &sharedWriteCountStream{data: []byte("a"), eofWithData: true, writeCount: tc.writeCount, writeErr: tc.writeErr}
