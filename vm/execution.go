@@ -379,6 +379,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		return fmt.Errorf("vm: execution stack is not empty")
 	}
 	operandStack := context.OperandStack
+	// A failed Execute is a transaction for operand-stack mutations: retain
+	// the caller's entry operands and discard values produced by the failed run.
+	operandValuesAtEntry := append([]object.Object(nil), operandStack.values...)
 	dictionaryStack := context.DictionaryStack
 	defer executionStack.Clear()
 
@@ -465,6 +468,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		if executeErr != nil || panicking {
 			context.randomState = randomStateAtEntry
+			for n := range operandStack.values {
+				operandStack.values[n] = object.Object{}
+			}
+			operandStack.values = append(operandStack.values[:0], operandValuesAtEntry...)
 		}
 		// Treat integrity failures discovered during deferred cleanup exactly
 		// like errors returned by the execution loop: the dictionary stack must
@@ -580,7 +587,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			minimumSteps++
 		}
 		if context.steps < minimumSteps {
-			context.steps = minimumSteps
+			// A callback may have corrupted the counter before returning or
+			// panicking. Restore the pre-callback value rather than charging a
+			// synthetic step for work whose accounting was overwritten.
+			context.steps = stepsBefore
 			integrityChanged = true
 		}
 		if context.steps > executionBudget {
