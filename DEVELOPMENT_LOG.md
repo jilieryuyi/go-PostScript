@@ -8889,3 +8889,12 @@
 - 不修改生产逻辑，不新增测试文件。
 - 修正提交：f555bccf42617932386ab36954ab1ef49e4f1f5d。
 - Go 测试待本地执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2495：空 discard-unread 写入保留 pushback 与延迟读取错误
+- 在现有 `TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility` 末尾追加共享端点状态场景，使用既有 `sharedWriteCountStream` fixture 返回 data+error。
+- 先通过 `UnreadByte()` 排入 pushback，再分别执行 nil 与非 nil 空切片 `WriteDiscardingUnread`；验证 pushback 字节、`canUnread`、deferred read error 完整保留。
+- 验证重复 `UnreadByte()` 命中已有 pushback 错误且状态不变；后续读取先交付 pushback 字节，再交付原读取错误。
+- 未修改生产代码；未新增测试函数、fixture 或测试文件。
+- 测试提交：16c7db5a03cc266740c825075e71eeb899c65d17。
+- Go 测试待本地执行；CI 结果忽略。
