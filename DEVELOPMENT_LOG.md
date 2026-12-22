@@ -7734,3 +7734,12 @@
 - 提交：4bf432c4aede05cfd5ec427de5338515875cda6e。
 - 本地 Go 测试无法通过当前 GitHub 文件连接器执行；运行验证待本地环境执行。CI 忽略。
 - 计划：docs/plans/2026-12-22-bytesavailable-write-discarding-unread-increment-2348.md。
+
+
+## 2026-12-22 — Increment 2349：共享 Flush 发布失败及重试期间的 BytesAvailable
+- 复核共享 ReadWrite Flush 失败但已发布数据的既有回归，关注 pushback 消费、发布字节消费、EOF 观察及后续 Flush 重试之间的可用性状态。
+- 在 object/object_test.go 的 TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry 中补充断言：消费 pushback 后仍有一个已发布字节；消费该字节后且尚未观察 EOF 时为 0；观察 EOF 后为 -1。
+- 沿用原有 retry 和不重复发布断言；未修改生产代码、未新增测试文件。
+- 提交：783b5caebee0aa51100b6ce657b2fd15a8df40ff。
+- 当前 GitHub 文件连接器无法运行本地 Go 测试；运行验证待本地环境执行。CI 忽略。
+- 计划：docs/plans/2026-12-22-bytesavailable-failed-shared-flush-retry-increment-2349.md。
