@@ -27406,8 +27406,26 @@ func TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDeliver
 		t.Fatalf("post-EOF discard-unread retry state: staged=%q pending=%v coalesce=%v canUnread=%v; want again and cleared unread state",
 			stream.staged, file.hasPending, file.coalescePending, file.canUnread)
 	}
+	// Publish the completed new epoch over several failing Flush attempts.
+	// Each attempt advances the shared endpoint without replaying bytes.
+	flushErr := errors.New("partial publication after delivered Flush EOF")
+	stream.flushLimit = 2
+	stream.flushErr = flushErr
+	for attempt, want := range []string{"oldnewag", "oldnewagai", "oldnewagain"} {
+		if err := file.Flush(); !errors.Is(err, flushErr) {
+			t.Fatalf("partial Flush attempt %d after EOF retry = %v; want publication error", attempt+1, err)
+		}
+		if got := string(stream.readBytes); got != want {
+			t.Fatalf("shared endpoint after partial Flush attempt %d = %q; want %q", attempt+1, got, want)
+		}
+		if len(stream.staged) != len("again")-2*(attempt+1) {
+			t.Fatalf("staged bytes after partial Flush attempt %d = %q; want %d remaining", attempt+1, stream.staged, len("again")-2*(attempt+1))
+		}
+	}
+	stream.flushErr = nil
+	stream.flushLimit = 0
 	if err := file.Flush(); err != nil {
-		t.Fatalf("Flush after discard-unread retry reopened EOF: %v", err)
+		t.Fatalf("final Flush after partial publication retries: %v", err)
 	}
 	if got := string(stream.readBytes); got != "oldnewagain" {
 		t.Fatalf("shared endpoint consumed after discard-unread retry and Flush = %q; want oldnewagain exactly once", got)
