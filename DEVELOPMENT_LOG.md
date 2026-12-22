@@ -9620,3 +9620,13 @@
 - 仅修改既有 `object/object_test.go`，复用 availability wrapper/stream fixture；无新增文件/fixture、无生产代码修改。
 - 测试提交：`d1d79d9afedea39841585aaea12a3cfd50aebb2d`。
 - 本环境未执行 Go 测试；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2578：partial Flush 后 discard-unread write 与 deferred error
+
+- 新增 shared ReadWrite 组合回归：初始 Read 返回 `a` 加 deferred non-EOF error，UnreadByte 排队 `a`；partial writer Flush 发布 `b` 并失败，`c` 留在 staged。
+- 随后 `WriteDiscardingUnread("d")` 丢弃 pushback `a`，将 `d` 接在 staged `c` 后；断言 queued pushback/unread eligibility 清除，但原 deferred reader error 不变。
+- retry Flush 发布 `cd` 后仍须返回原始 deferred error；错误交付后读取 `bcd` 一次，host read history 为 `abcd`，最终 Flush 建立 `flushfile` EOF。
+- 仅修改既有 `object/object_test.go`，复用 availability wrapper/stream fixture；无新增文件/fixture、无生产代码修改。
+- 测试提交：`212dcacfce612c32c12b9fb0a5725cef52922f08`。
+- 本环境未执行 Go 测试；CI 结果按要求忽略。
