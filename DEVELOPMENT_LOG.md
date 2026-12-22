@@ -6537,8 +6537,8 @@
 - Plan: `docs/plans/2026-12-22-file-close-waits-for-inflight-read-increment-2099.md`.
 
 
-## Increment 2099 — 2026-12-22: nil File receiver contract
+## Increment 2100 — 2026-12-22: nil File receiver contract
 - Added one grouped test to `object/object_test.go` for public methods invoked on a nil `*File`.
 - Verified safe query defaults (`Access=FileReadOnly`, false read/write capabilities, closed state) and explicit errors/zero results for Read, Write, BytesAvailable, UnreadByte, Flush, and Close.
-- No production change or new test file. Test commit: `9c216fd1a38828f2cda13ab78b6697a1d479b9e5`; plan: `docs/plans/2026-12-22-nil-file-receiver-contract-increment-2099.md`.
+- No production change or new test file. Test commit: `9c216fd1a38828f2cda13ab78b6697a1d479b9e5`; plan: `docs/plans/2026-12-22-nil-file-receiver-contract-increment-2100.md`.
 - Runtime validation pending. Hosted CI results intentionally ignored.
