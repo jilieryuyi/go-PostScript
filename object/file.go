@@ -563,6 +563,12 @@ func (f *File) Flush() error {
 						}
 						return countErr
 					}
+					if discarded > 0 {
+						// The host reader has advanced even if Discard also
+						// reports an error. Do not let UnreadByte replay a byte
+						// from before this partially completed Flush.
+						f.canUnread = false
+					}
 					if err != nil {
 						return err
 					}
@@ -584,6 +590,9 @@ func (f *File) Flush() error {
 				}
 				if n > 0 {
 					emptyReads = 0
+					// Draining bytes advances the host reader even when a
+					// later read fails; invalidate stale UnreadByte history.
+					f.canUnread = false
 				}
 				if readErr == io.EOF {
 					f.eof = true
