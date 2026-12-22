@@ -34331,6 +34331,30 @@ func (e *vmSharedFlushReadWriteEndpoint) Close() error {
 
 
 
+
+type vmBlockingReadWriteEndpoint struct {
+	readEntered  chan struct{}
+	writeEntered chan struct{}
+	releaseRead  chan struct{}
+	releaseWrite chan struct{}
+}
+
+func (e *vmBlockingReadWriteEndpoint) Read(p []byte) (int, error) {
+	close(e.readEntered)
+	<-e.releaseRead
+	if len(p) == 0 {
+		return 0, nil
+	}
+	p[0] = 'r'
+	return 1, nil
+}
+
+func (e *vmBlockingReadWriteEndpoint) Write(p []byte) (int, error) {
+	close(e.writeEntered)
+	<-e.releaseWrite
+	return len(p), nil
+}
+
 type vmBlockingCloser struct {
 	calls   int
 	entered chan struct{}
@@ -49528,5 +49552,80 @@ func TestFileConcurrentCloseIsExactlyOnceAndRejectsOperations(t *testing.T) {
 	}
 	if closer.calls != 1 {
 		t.Fatalf("underlying Close calls after retry = %d; want exactly 1", closer.calls)
+	}
+}
+
+
+func TestFileCloseWaitsForConcurrentReadAndWrite(t *testing.T) {
+	for _, operation := range []string{"Read", "Write"} {
+		t.Run(operation, func(t *testing.T) {
+			endpoint := &vmBlockingReadWriteEndpoint{
+				readEntered: make(chan struct{}), writeEntered: make(chan struct{}),
+				releaseRead: make(chan struct{}), releaseWrite: make(chan struct{}),
+			}
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(endpoint, endpoint, closer, object.FileReadWrite)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			operationDone := make(chan error, 1)
+			if operation == "Read" {
+				go func() {
+					buffer := make([]byte, 1)
+					n, readErr := file.Read(buffer)
+					if readErr == nil && (n != 1 || buffer[0] != 'r') {
+						readErr = fmt.Errorf("Read result = %d, %q; want 1, r", n, buffer)
+					}
+					operationDone <- readErr
+				}()
+				select {
+				case <-endpoint.readEntered:
+				case <-time.After(time.Second):
+					t.Fatal("Read did not enter blocking endpoint")
+				}
+			} else {
+				go func() {
+					n, writeErr := file.Write([]byte("w"))
+					if writeErr == nil && n != 1 {
+						writeErr = fmt.Errorf("Write count = %d; want 1", n)
+					}
+					operationDone <- writeErr
+				}()
+				select {
+				case <-endpoint.writeEntered:
+				case <-time.After(time.Second):
+					t.Fatal("Write did not enter blocking endpoint")
+				}
+			}
+
+			closeStarted := make(chan struct{})
+			closeDone := make(chan error, 1)
+			go func() {
+				close(closeStarted)
+				closeDone <- file.Close()
+			}()
+			<-closeStarted
+			select {
+			case closeErr := <-closeDone:
+				t.Fatalf("Close completed while %s was blocked: %v", operation, closeErr)
+			case <-time.After(20 * time.Millisecond):
+			}
+
+			if operation == "Read" {
+				close(endpoint.releaseRead)
+			} else {
+				close(endpoint.releaseWrite)
+			}
+			if err := <-operationDone; err != nil {
+				t.Fatalf("%s operation: %v", operation, err)
+			}
+			if err := <-closeDone; err != nil {
+				t.Fatalf("Close after %s: %v", operation, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("closed=%v underlying Close calls=%d; want true and 1", file.IsClosed(), closer.calls)
+			}
+		})
 	}
 }
