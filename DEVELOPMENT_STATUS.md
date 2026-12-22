@@ -4173,3 +4173,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 将阻塞 Read/Write 合并到同一测试组；增强既有 TestFileFlushSerializesWithClose，明确断言 Flush 阻塞期间 Close 未完成且底层 closer 未调用。
 - [x] 所有用例仍集中在 object/object_test.go，复用既有阻塞 fixture。
 - [ ] 本地 Go 测试仍未执行；当前仓库连接器不提供本地 shell。忽略 CI。
+
+## Increment 2338 — NewFile 共享端点身份比较
+- [x] 审查 sameFileEndpoint：指针身份、可比较值相等性，以及不可比较值保守返回 false。
+- [x] 审查 NewFile 访问模式校验和 typed-nil 归一化；已有测试已覆盖必需端点缺失及 typed-nil 端点类型。
+- [x] 在 object/object_test.go 新增 TestNewFileSharedEndpointIdentityComparison，覆盖相等可比较值、不同可比较值、不可比较值；未新增测试文件。
+- [ ] 定向测试和 object 包测试待本地 Go 环境执行；当前连接器无法运行本地命令。忽略 CI，不声称测试通过。
+- 完成度：审查和测试实现完成，运行验证待执行（约 80%）。
+- 测试提交：236feb35eff4a3256fd0b9e4a86dd26baffbb431。
+- 计划归档：docs/plans/2026-12-22-newfile-shared-endpoint-identity-increment-2338.md。
