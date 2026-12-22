@@ -7202,3 +7202,11 @@
 - 第三个失败定位到测试模型问题：原输入 `(x)\rZ\n` 是复合字符串 token。scanFileToken 在读到完整 `)` 后即可返回，不消费其后的 CR；随后 readline 正确把 CR 当作行结束符，因而返回空行，而不是 `Z`。原测试名意图是验证 Token 消费 CR 分隔符，应使用原子 token `x\rZ\n`：原子名称扫描会消费一个终止 CR，后续 readline 才从 `Z\n` 读取 `Z`。
 - 已只修改 vm/vm_test.go 的该 fixture；不改变 token 对复合对象的正确边界行为，也不改变 readline 的 CR 语义。未运行本地 Go 测试；CI 忽略。
 - 计划：docs/plans/2026-12-22-token-cr-delimiter-fixture-increment-2177.md。
+
+## 2026-12-22 — Increment 2178：Token/ReadLine CR 失败报告与 main 同步核对
+- 检查 main 当前 HEAD `7a2b93b0ef609ebddb7637810be176267174609d` 及 vm/vm_test.go、vm/operator.go。
+- 前两条 EOF 测试在当前 main 已断言 NameKind、Executable=true 和 Boolean true；用户失败日志打印的对象值与这些断言一致，无法由当前 main 的断言触发。
+- 第三条混合流测试当前 main 的 fixture 是原子名称 `x\rZ\n`；失败报告对应旧复合字符串输入 `(x)\rZ\n`。复合字符串在右括号处完成，后续 CR 应由 readline 解释为行终止符，因此空行是旧 fixture 的合理结果，不代表运行时 bug。
+- 当前 scanFileToken 对原子 token 消费一个 CR 终止空白；operatorReadLine 对 CR 后非 LF 字节执行 UnreadByte。当前远程实现与已修正的测试语义一致，不改生产代码、不新增测试文件。
+- 已归档 Increment 2178。当前环境通过 GitHub 源码接口检查，无法运行本地 Go 测试；用户需将执行测试的工作树同步到 main 后复测。按要求忽略 CI。
+- 计划：docs/plans/2026-12-22-token-readline-cr-report-main-sync-increment-2178.md。
