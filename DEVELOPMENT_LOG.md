@@ -6944,3 +6944,10 @@
 - Fixed string-reader lifecycle regression: readstring/readhexstring now return EOF without closing the caller-owned file. This preserves retry/inspection and explicit-close semantics after partial reads, including odd-nibble padding at EOF.
 - Kept existing EOF close behavior for read/readline and other stream operators so their close-error recovery contracts remain intact.
 - Reused vm/vm_test.go; no new test file. Tests pending local execution; CI ignored.
+
+
+## 2026-12-22 — Increment 2153 planned
+- Reviewed the current main head and Increment 2151/2152 lifecycle work.
+- Identified transient-error recovery in readstring/readhexstring as the next focused audit, based on the reported regression targets.
+- Static review found that both operators stage bytes locally and return before destination commit on non-EOF errors; this is an audit lead, not yet a confirmed defect.
+- Created a bounded plan that reuses vm/vm_test.go and avoids new test files. CI results are ignored.
