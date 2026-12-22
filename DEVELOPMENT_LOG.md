@@ -9557,7 +9557,7 @@
 
 - 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中增加组合回归：shared ReadWrite 先 partial Flush 发布 `b`，保留 staged `c)，读取发布前缀后观察普通 EOF。
 - 在普通 EOF 已观察后执行 Write(`d)，验证共享端点写入开始新输入 epoch，旧 EOF ownership 清除，staged 后缀顺序保留为 `cd)。
-- 验证追加写入尚未 Flush 时 BytesAvailable 仍为 0；retry Flush 后底层累计读取为 `abcd)，确认旧后缀和新字节按序且仅消费一次，最终建立稳定 `flushfile` EOF ownership。
+- 验证追加写入尚未 Flush 时 BytesAvailable 仍为 0；retry Flush 后底层累计读取为 `abcd`，确认旧后缀和新字节按序且仅消费一次，最终建立稳定 `flushfile` EOF ownership。
 - 仅扩展 `object/object_test.go` 既有父测试中的子测试，复用现有 stream fixture 和 availability wrapper；无新增测试文件/函数/fixture，无生产代码修改。
 - 测试提交：`c7b1163d739a5ea6767c0c7817698776de1466f1`；计划提交：`bdfd5ba5ddb2fd2812cb1857006866e3f5631878`；状态提交：`1687dc886a061857b1351d9b83a46914bc1575fc`。
 - 本环境未执行 Go 测试；CI 结果按要求忽略。
