@@ -7298,3 +7298,9 @@
 - 无生产代码修改，无新增测试文件，保留四种 BOS 编码及 normal/extended 覆盖。
 - 提交：`a144f2446ee2a4772ac414638ed7fb08d540fd74`。GitHub 文件接口不运行 Go 测试，专项和全量测试仍待执行；忽略 CI。
 - 计划：`docs/plans/2026-12-22-file-token-nested-inline-composite-increment-2186.md`。
+
+ 
+## 2026-12-22 — Increment 2186 后续：核对重复的旧断言错误
+- 用户再次提交的错误仍为 `first nested array payload = <nil>; want runtime array`。
+- 回读 main 的 `vm/vm_test.go` 并检查 `a144f244` 提交 diff：旧断言已删除，辅助函数已接受 inline Children；GitHub 代码搜索也未找到旧错误文本。
+- 结论：当前失败输出与 main 源码不一致，不能据此继续修改解析逻辑。请确保测试环境同步 main 的最新提交后重跑；专项和全量测试结果尚未获得。按要求忽略 CI。
