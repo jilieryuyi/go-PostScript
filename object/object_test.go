@@ -26862,6 +26862,7 @@ func TestReadWriteFileSharedShortWritePreservesPushbackAndDeferredReadError(t *t
 func TestReadWriteFileSharedShortWriteCoalescesCommittedPrefixAfterPushback(t *testing.T) {
 	stream := &sharedWriteCountStream{
 		writeCount: 1,
+		eofWithData: true,
 		data:       []byte("a"),
 	}
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
@@ -26910,6 +26911,7 @@ func TestReadWriteFileSharedShortWriteCoalescesCommittedPrefixAfterPushback(t *t
 func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing.T) {
 	stream := &sharedWriteCountStream{
 		writeCount: 1,
+		eofWithData: true,
 		data:       []byte("a"),
 	}
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
