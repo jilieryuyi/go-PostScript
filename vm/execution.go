@@ -3,6 +3,7 @@ package vm
 import (
 	"errors"
 	"fmt"
+	"reflect"
 
 	"github.com/jilieryuyi/go-PostScript/object"
 )
