@@ -10093,3 +10093,10 @@
 - Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
 - No production changes and no new test file. Test execution pending user feedback; CI ignored.
 - Test commit: `dd9499ca29f4cfdbe5449ac70a9fc2d42d649887`.
+
+
+## 2026-12-23 — Increment 2673 repeat assertion corrected
+- User-reported failure showed `TestExitCrossesSevenNestedStoppedScopesToRepeat` observed operand 1 = 7 while the test expected 6.
+- Corrected the expected value to 7, matching the integer pushed immediately before `exit`; no production logic changed.
+- Reused the existing `vm/vm_test.go`; no new files. Awaiting user test feedback; CI ignored.
+- Fix commit: `94093cb179a471c3d5ac49b6ef4ca037263fbaf5`.
