@@ -31771,6 +31771,54 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("Read after repeated write sequence = %d, %v; want EOF", n, err)
 	}
 
+	// Ordinary shared Write with zero progress must retain queued pushback
+	// and the deferred reader error, while revoking stale UnreadByte history.
+	ordinaryReadErr := errors.New("deferred read error across ordinary zero-progress write")
+	ordinaryWriteErr := errors.New("ordinary shared write made no progress")
+	ordinaryStream := &sharedWriteCountStream{
+		data: []byte("a"),
+		readErr: ordinaryReadErr,
+		writeCounts: []int{0, 1},
+		writeErrors: []error{ordinaryWriteErr, nil},
+	}
+	ordinaryFile, err := NewFile(ordinaryStream, ordinaryStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := ordinaryFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("ordinary data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := ordinaryFile.UnreadByte(); err != nil {
+		t.Fatalf("ordinary UnreadByte = %v", err)
+	}
+	if n, err := ordinaryFile.Write([]byte("x")); n != 0 || !errors.Is(err, ordinaryWriteErr) {
+		t.Fatalf("ordinary zero-progress Write = %d, %v; want 0 and writer error", n, err)
+	}
+	if !ordinaryFile.hasPending || ordinaryFile.pendingByte != 'a' ||
+		ordinaryFile.canUnread || !errors.Is(ordinaryFile.pendingErr, ordinaryReadErr) ||
+		ordinaryFile.pendingDataEOF {
+		t.Fatalf("state after ordinary zero-progress Write: pending=%v byte=%q canUnread=%v pendingErr=%v dataEOF=%v; want queued a, deferred error and revoked unread eligibility",
+			ordinaryFile.hasPending, ordinaryFile.pendingByte, ordinaryFile.canUnread,
+			ordinaryFile.pendingErr, ordinaryFile.pendingDataEOF)
+	}
+	if available, err := ordinaryFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after ordinary zero-progress Write = %d, %v; want queued pushback only", available, err)
+	}
+	if n, err := ordinaryFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read queued pushback after ordinary zero-progress Write = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := ordinaryFile.Read(one[:]); n != 0 || !errors.Is(err, ordinaryReadErr) {
+		t.Fatalf("deferred error after ordinary pushback = %d, %v; want original reader error", n, err)
+	}
+	if n, err := ordinaryFile.Write([]byte("y")); n != 1 || err != nil {
+		t.Fatalf("ordinary write retry after deferred error = %d, %v; want 1, nil", n, err)
+	}
+	if available, err := ordinaryFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after ordinary write retry = %d, %v; want 1", available, err)
+	}
+	if n, err := ordinaryFile.Read(one[:]); n != 1 || err != nil || one[0] != 'y' {
+		t.Fatalf("Read ordinary write retry = %d, %q, %v; want 1, y, nil", n, one[0], err)
+	}
 
 	// An invalid writer count on a shared endpoint must preserve queued
 	// pushback and the deferred reader error, while a later valid write can
