@@ -9490,3 +9490,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 本轮仅增加测试，无生产代码变更。
 - 测试提交：`22a76cf6d5a4d6c0f0ec2a78ecce7f340684b89a`；断言修正：`19466d6dd8db3ea79dbe2eee26e903af9adba5f9`。
 - 计划归档：`docs/plans/2026-12-22-flush-no-progress-reset-increment-2312.md`（`17bec03503fcc5be9e202a91ec9e45d4ed058396`）。
+
+
+### Increment 2312 follow-up — Remove brittle read-call assertion
+
+- [x] 根据 `TestFileFlushResetsNoProgressAfterSuccessfulReads` 的失败日志，移除对 Reader 精确调用次数的断言。该断言只约束内部读取循环次数，不是本测试要验证的契约，且本地日志与远程 `main` 当时的断言版本不一致。
+- [x] 保留关键行为检查：间歇性成功读取后 Flush 应成功、到达 EOF、文件保持打开，后续 Read 返回 EOF。
+- [x] 无生产代码变更；仍复用 `object/object_test.go`。
+- [ ] 定向测试及全仓测试待本地重新执行；本轮不宣称通过。
+- 修正提交：`e001a697abbaf3fa7a1bd514536794b2a3cf0eef`。
