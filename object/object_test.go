@@ -17760,7 +17760,12 @@ type blockingLenUnreadFileReader struct {
 	started     chan struct{}
 	release     chan struct{}
 	startedOnce sync.Once
+	releaseOnce sync.Once
 	read        bool
+}
+
+func (r *blockingLenUnreadFileReader) unblock() {
+	r.releaseOnce.Do(func() { close(r.release) })
 }
 
 func (r *blockingLenUnreadFileReader) Read(p []byte) (int, error) {
@@ -18277,10 +18282,10 @@ func TestFileUnreadByteWaitsForCloseToFinish(t *testing.T) {
 		t.Fatal("Close did not enter the blocking underlying closer")
 	}
 
-	unreadStarted := make(chan struct{})
+	unreadStarted := make(chan struct{}, 1)
 	unreadResult := make(chan error, 1)
 	go func() {
-		close(unreadStarted)
+		unreadStarted <- struct{}{}
 		unreadResult <- file.UnreadByte()
 	}()
 	select {
@@ -18510,7 +18515,7 @@ func TestFileBytesAvailableSerializesWithUnreadByte(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(reader.release)
+	reader.unblock()
 	result := <-availableResult
 	if result.err != nil || result.count != 0 {
 		t.Fatalf("BytesAvailable before UnreadByte = %d, %v; want 0, nil", result.count, result.err)
