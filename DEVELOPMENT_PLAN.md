@@ -11195,3 +11195,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s`；当前接口无法执行 Go 命令，CI 结果忽略。
 - 完成度：回归测试及计划记录已提交，Go 运行验证待执行（约 85%）。
 - 计划归档：`docs/plans/2026-12-23-empty-discard-write-preserves-pushback-error-increment-2495.md`。
+
+
+## Increment 2496 — 空 discard-unread 写入保留共享 EOF
+- [x] 扩展现有 `TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite`，不新增测试函数或 fixture。
+- [x] 在共享 ReadWrite 文件已观察 EOF 后，分别执行 nil 与非 nil 空切片 `WriteDiscardingUnread`。
+- [x] 验证空写入保留 `eof`、`canUnread`，不创建 pushback，`BytesAvailable` 仍报告耗尽且 Read 仍返回 EOF。
+- [x] 验证最后成功读取的字节仍可 Unread、读回，随后再次观察 EOF；之后既有成功写入继续验证新 EOF epoch。
+- [ ] 执行专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s`；当前接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归断言及计划记录已提交，Go 运行验证待执行（约 85%）。
+- 计划归档：`docs/plans/2026-12-23-empty-discard-write-preserves-shared-eof-increment-2496.md`。
