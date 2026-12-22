@@ -4510,9 +4510,9 @@ func readStreamByteWithEOFPolicy(file *object.File, operator string, closeAtEOF 
 		return 0, fmt.Errorf("vm: %s: nil file", operator)
 	}
 	if file.IsClosed() {
-		if access := file.Access(); access == object.FileReadOnly || access == object.FileReadWrite {
-			return 0, io.EOF
-		}
+		// A prior EOF-triggered Close may itself have failed. Do not turn
+		// subsequent operations on that now-closed file into a successful
+		// EOF result; callers must see that the file is no longer usable.
 		return 0, fmt.Errorf("vm: %s: file is closed", operator)
 	}
 	var one [1]byte
