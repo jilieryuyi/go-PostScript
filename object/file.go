@@ -434,9 +434,9 @@ func (f *File) Flush() error {
 		// Do not use the recovery probe here: it would consume those newly
 		// published bytes and violate the read-side ordering guarantee.
 		if f.sharedIO && f.pendingErr != nil && f.pendingErr != io.EOF {
-			// The queued byte remains readable, but a failed Flush ends the
-			// current UnreadByte eligibility window.
-			f.canUnread = false
+			// Keep both the deferred error and the wrapper's pushback state
+			// intact. Flush has not consumed the queued byte, so it must not
+			// revoke the byte's UnreadByte eligibility.
 			return f.pendingErr
 		}
 		if f.pendingErr != nil && f.pendingErr != io.EOF {
