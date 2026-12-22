@@ -5363,3 +5363,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 仅修改 `object/object_test.go` 既有测试，复用现有 fixture；无生产代码或新测试文件。
 - 测试提交：`81f1bdd854b7e3db461e6965ea1aab41bf1366d7`。
 - [ ] Go 专项和全仓测试待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2500 — DISCARD-WRITE DEFERRED EOF COVERAGE ADDED / GO TEST PENDING
+- 扩展既有 pushback/deferred-EOF 测试，覆盖成功 `WriteDiscardingUnread`。
+- 验证写入提交后 wrapper pushback 和延迟 EOF 元数据清除；仅新写入字节可读，之后再次得到 EOF。
+- 仅修改 `object/object_test.go` 既有测试，无生产代码或新测试文件。
+- 测试提交：`edbcc708b0db141257936bed13ec538fc9f8bdc6`。
+- [ ] Go 专项和全仓测试待本地执行；CI 结果忽略。完成度约 85%。
