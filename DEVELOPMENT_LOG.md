@@ -6483,3 +6483,10 @@
 - Source commit: 6aee49928919c40071b42906c6f0c6f9e5f25304.
 - Runtime tests and hosted CI validation pending.
 - Plan archive: docs/plans/2026-12-22-closefile-combined-errors-invariants-increment-2092.md.
+
+## 2026-12-22 — Increment 2093
+- Added a table-driven closefile VM regression across read-only, write-only, and read-write access modes using non-flushing endpoints.
+- Covered nil optional closer behavior, initial/post-close capabilities, operand sentinel preservation, and exactly-once/no-op close calls.
+- Source commit: deb7880ab2520dd9eb9a0028beaa17199bc99cb6.
+- Runtime tests and hosted CI validation pending.
+- Plan archive: docs/plans/2026-12-22-closefile-access-mode-endpoint-matrix-increment-2093.md.
