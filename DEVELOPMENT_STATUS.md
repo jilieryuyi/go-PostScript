@@ -2974,3 +2974,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] VM API mismatch/private-field diagnostics rechecked and absent from current main.
 - [ ] Runtime Go tests not run; no local network/DNS access. CI ignored.
 - [ ] Remaining 84-failure set requires complete diagnostics for targeted diagnosis.
+
+
+## Increment 2106 — FILE PUSHBACK / FLUSH FIXTURES / VM SYNTAX UPDATED
+- [x] `UnreadByte` now keeps `canUnread=true` while setting `hasPending=true`; queued pushback prevents duplicate unread, while allowing the byte to be unread again after consumption.
+- [x] Corrected `TestFileFlushRetriesAfterReaderReturnsDataAndError`: first Read now returns data plus the deferred error, matching the expected one host call on the failed Flush.
+- [x] Confirmed `TestFileFlushRecoversAfterDataAndErrorFromSameRead` keeps a no-progress recovery result so first Flush makes the expected second host Read.
+- [x] Removed the additional unmatched closing brace in `TestFlushFileReadWriteRetriesBeforeDrainingInput` (near former line 38998); current VM test file passes lexical delimiter balance scan. The cited line 35429 is balanced in current main.
+- [ ] Go tests not run; runtime unavailable. Hosted CI ignored.
+- [ ] Remaining failures need full test names/assertions for diagnosis.
