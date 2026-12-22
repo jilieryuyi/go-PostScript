@@ -171,10 +171,35 @@ func (f *File) Read(p []byte) (int, error) {
 		f.hasPending = false
 		f.lastReadByte = p[0]
 		f.canUnread = true
-		// A pushed-back byte is one logical read result. Do not coalesce
-		// bytes appended through a shared writer into the same Read call;
-		// callers observe the restored byte before subsequently written data.
-		return 1, nil
+		// Shared endpoints may have bytes appended after pushback. Return
+		// the restored byte first so the write remains visible to the next
+		// Read call rather than being coalesced into this one.
+		if f.sharedIO || f.pendingErr != nil || len(p) == 1 {
+			return 1, nil
+		}
+		n, err := f.reader.Read(p[1:])
+		if n < 0 || n > len(p)-1 {
+			countErr := fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(p)-1)
+			f.pendingByte = p[0]
+			f.hasPending = true
+			f.canUnread = false
+			if err != nil {
+				return 0, errors.Join(countErr, err)
+			}
+			return 0, countErr
+		}
+		if n > 0 {
+			f.lastReadByte = p[n]
+			f.canUnread = true
+		}
+		if err != nil {
+			f.pendingErr = err
+			f.pendingDataEOF = err == io.EOF
+			if err == io.EOF {
+				f.eof = true
+			}
+		}
+		return n + 1, nil
 	}
 
 	if f.pendingErr != nil {
