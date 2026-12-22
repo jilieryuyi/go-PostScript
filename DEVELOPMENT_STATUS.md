@@ -4794,3 +4794,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused object/object_test.go and sharedFlushAppendStream; no production changes and no new test files.
 - [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
 - Test commit: d74e5917f435c9cd1436b6a365dd1a37ca62e0fa.
+
+
+## Increment 2430 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a blocking shared endpoint fixture and concurrency regression in object/object_test.go.
+- [x] Covered Close blocked inside endpoint Flush while concurrent Read, Write, Flush, and a second Close queue behind the File mutex.
+- [x] Verified queued Read/Write/Flush return closed-file errors after the first Close completes; the second Close is a no-op.
+- [x] Verified no queued operation reaches the endpoint: only the pre-Close Write occurs, with exactly one Flush and one endpoint Close.
+- [x] Verified terminal Close releases reader/writer/closer/shared endpoint state.
+- [x] Reused object/object_test.go; no new test files and no production changes.
+- [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
+- Test commit: 3c8517542d88c1c3acf0f3ef7c0ec2fc59b027c0.
