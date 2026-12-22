@@ -637,10 +637,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			minimumSteps++
 		}
 		if context.steps < minimumSteps {
-			// A callback may have corrupted the counter before returning or
-			// panicking. Restore the pre-callback value rather than charging a
-			// synthetic step for work whose accounting was overwritten.
-			context.steps = stepsBefore
+			// The dispatch itself has already consumed one step. If a callback
+			// rewrites the counter, restore the minimum accounted value rather
+			// than refunding the dispatch that invoked it.
+			context.steps = minimumSteps
 			integrityChanged = true
 		}
 		if context.steps > executionBudget {
@@ -699,6 +699,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if _, err := context.permanentDictionaryDepth(); err != nil {
 			permanentDictionaryErr = err
 		}
+		if dictionaryMetadataChanged || permanentDictionaryErr != nil {
+			dictionaryIntegrityViolation = true
+		}
 
 		if callbackErr != nil {
 			return fmt.Errorf("vm: operator %s: %w", name, callbackErr)
@@ -724,11 +727,12 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if dictionaryEntriesChanged {
 			return fmt.Errorf("vm: operator modified dictionary stack entries")
 		}
-		// Permanent dictionary metadata is restored by Execute's transaction
-		// cleanup. Do not abort here: a later language-level error (for example
-		// an undefined name) remains the primary error for the program.
-		_ = permanentDictionaryErr
-		_ = dictionaryMetadataChanged
+		// Permanent dictionary metadata is protected independently from the
+		// dictionary stack's membership. Reject callback mutation immediately;
+		// Execute's deferred transaction cleanup restores the original pointers.
+		if dictionaryMetadataChanged || permanentDictionaryErr != nil {
+			return fmt.Errorf("vm: operator modified permanent dictionary metadata")
+		}
 		if interpreterConfigurationChanged {
 			return fmt.Errorf("vm: operator modified interpreter configuration")
 		}
