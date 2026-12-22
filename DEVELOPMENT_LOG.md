@@ -9425,3 +9425,10 @@
 - 在既有 TestReadWriteFileSharedEndpointStateTransitions 中增加连续两次 shared ReadWrite writer Flush 场景：首次发布数据并 drain 至 EOF，第二次没有 staged bytes。
 - 验证第二次 Flush 仍正确开启输入 epoch、重新探测 EOF 并建立 flushfile ownership；已发布数据只消费一次，EOF delivery 不触发额外 host read、不关闭文件。
 - 仅扩展 object/object_test.go 既有测试函数，复用 sharedFlushAppendStream；无生产代码修改、无新增测试函数/fixture/文件。测试提交：db5f809049b3bf6015f6081f9c36600fa9b24e0c。Go 测试待本地执行，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2558：修复 shared Flush EOF 测试累计读取断言
+
+- 根据失败信息确认问题来自测试预期而非生产逻辑：fixture 的 readBytes 记录所有 host read，包含 Flush 前读取的 `a` 和 Flush drain 新发布的 `b`，因此累计结果应为 `ab`。
+- 将断言修正为 `ab`，并更新失败说明；保持检查新发布字节被 drain 且不重复消费的目标。
+- 测试提交：f2a9b40305d58ce4ef7590122b96a99d0e7216ca。Go 测试待本地执行，CI 结果忽略。
