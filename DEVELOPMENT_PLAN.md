@@ -10022,3 +10022,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归测试与远程静态核对完成，运行验证待执行（约 80%）。
 - 测试提交：`65b3a58de56b89e7208dc859b4a9c50d82a99164`。
 - 计划归档：`docs/plans/2026-12-22-shared-partial-flush-interleaved-deferred-read-error-increment-2388.md`。
+
+
+## Increment 2389 — 部分 Flush 与延迟读取错误期间空 Read 保持无副作用
+
+- [x] 复核共享 ReadWrite 的 pushback、deferred non-EOF read error 与多轮部分 Flush 交错路径。
+- [x] 识别边界覆盖缺口：已有 Increment 2388 验证 pushback/error 的交付顺序，但未验证调用方在两个待处理结果之间执行零长度 Read 时状态不被消费。
+- [x] 在既有 `TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErrorOrder` 中增加两处 `Read(nil)`：分别位于 pushback 交付前、pushback 交付后且 deferred error 交付前。
+- [x] 断言空 Read 始终返回 `0, nil`，且不改变 pushback 字节、不提前消费 deferred read error。
+- [x] 仅修改既有 `object/object_test.go`，未新增测试文件、未修改生产代码。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归断言与远程静态核查完成，运行验证待执行（约 80%）。
+- 测试提交：`4112c5593a1a7680d4021267bf870e15dc22190e`。
