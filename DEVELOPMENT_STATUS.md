@@ -3974,3 +3974,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归扩展与静态审查 100%；Go 运行验证待执行（整体约 85%）。
 - 测试提交：`b50e8f669b940e55a604b08429f6184eec002d87`。
 - 计划归档：`docs/plans/2026-12-22-file-state-query-contract-increment-2321.md`。
+
+
+## Increment 2322 — EOF ORIGIN CONTRACT COVERED / LOCAL VALIDATION PENDING
+- [x] 补充 MarkEOFOrigin() 在实际观察 EOF 后的直接测试。
+- [x] 验证空标签无效、首次 EOF 所有者优先，后续标记不能覆盖。
+- [x] 验证 data-bearing EOF 延迟期间 MarkDataEOFOrigin() 的首次所有权，以及与 MarkEOFOrigin() 的交互。
+- [x] 验证 Close 后 DataEOFOrigin() 对外返回空值；nil receiver 标记调用安全。
+- [x] 复用 object/object_test.go，无新增测试文件；静态审查未发现生产代码缺陷。
+- [ ] 本地执行定向 File 测试、object 包测试及全仓 Go 测试；忽略 CI 结果。
+- 完成度：回归扩展与静态审查 100%；Go 运行验证待执行（整体约 85%）。
+- 测试提交：`ff4a86f7f9ba5a30c2a409b646502231e8601082`、`b765b0b2af2ad64ecc3aab9522760b14ba6c4f21`。
+- 计划归档：`docs/plans/2026-12-22-file-eof-origin-ownership-increment-2322.md`。
