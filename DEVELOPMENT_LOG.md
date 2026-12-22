@@ -9855,3 +9855,12 @@
 - Fixed reported failure `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`: ordinary shared Write no longer sets `pendingUnreadRevoked`, and valid positive Discard / successful Flush drain progress no longer revoke the queued byte's future logical read eligibility. They still invalidate the old host-read snapshot (`canUnread` / `pendingCanUnread`), while delivery of the retained pushback establishes a fresh read position. Updated the zero-progress shared-write retry test to assert that UnreadByte succeeds after consuming pushback and that the requeued byte is delivered before the deferred read error. Commits: `7f3c7aa3` (ordinary Write semantics), `3af765ce` (valid Flush progress), `4a023a0b` (regression test).
 
 - Continued Increment 2615 state audit: found `Close` released the endpoints and most pushback fields but retained `pendingUnreadRevoked` / `lastReadUnreadRevoked`. Cleared both markers during terminal cleanup, corrected the ordinary Write comment to distinguish invalidating the old host snapshot from fresh pushback delivery, and extended existing `TestFileCloseReleasesSharedPushbackAndDeferredEOF` to seed/assert cleanup of all pushback transition flags. Commits: `7ef2ed9f` (production), `4cbee6c1` (test). Focused/full Go tests remain unexecuted locally; CI ignored.
+
+
+## 2026-12-23 — Increment 2643: for exit through stopped in nested repeat/forall
+- Added `TestExitInsideForNestedInStoppedRepeatForallPreservesOuterScopes` to the existing `vm/vm_test.go`.
+- Covers forall → repeat → stopped → for → exit with two forall elements and two repeat iterations per element. The test checks the nearest for scope exits, its current iteration value remains, stopped returns false, and outer repeat/forall work continues.
+- Checks execution stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
+- No production changes and no new test files.
+- Test commit: `a10434f17876104a1f53f3840acd41b708d6d45b`; plan: `docs/plans/2026-12-23-vm-for-exit-through-stopped-repeat-forall-increment-2643.md`.
+- Focused and full Go test execution pending user feedback; CI results ignored.
