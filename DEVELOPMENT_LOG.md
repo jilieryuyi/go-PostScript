@@ -6993,3 +6993,10 @@
 - 保留独立的 read/readline EOF 自动关闭及 Close 错误传播测试。
 - 所有测试仍集中在 vm/vm_test.go，没有新增测试文件；未修改生产实现。
 - 测试提交：10706fef3b4d9342e825b8e2b0301b6f12b4091b。当前环境未运行 Go 测试；按要求忽略 CI。
+
+
+## 2026-12-22 — Increment 2157 修正：补齐 readstring EOF 断言
+- 继续静态复核远程 vm/vm_test.go 时发现 TestRepeatedFlushFileAndReadOperatorsAtEOF 中仍残留一处 readstring EOF 的旧断言（closed / 1）；之前的验证未能发现这一处遗漏。
+- 按函数边界精确修改该断言为 open / 0，与 readhexstring EOF 断言一致；测试最后显式 Close，并验证底层 Close 恰好一次。
+- 检查确认同名 open / 0 断言在另一个 readstring EOF 测试中本来就是正确契约，没有额外修改。
+- 后续提交：12a037dd8759a55c81c48d6466baa894b7f80827。未运行 Go 测试；CI 忽略。
