@@ -7187,3 +7187,11 @@
 - 复核 main 当前三个源 fixture 为 `a\r(x) `、`(x)\rZ\n`、`a\r\n(x) `；CR/LF 是 Go 字符串转义，运行时为真正的 CR/LF。用户报告中的 `x\\rZ\\n` 与 main 源码不一致，第三项 `readline=false` 也与当前 `a\r\n(x) ` 及 readline 实现不符，强烈提示测试运行工作树未包含最新 fixture 提交，需同步 main 后重跑。
 - 未更改运行时 lexer/parser/readline 语义；本轮只修正测试对 PostScript 名称类型的预期。未执行本地 Go 测试；CI 忽略。
 - 计划：docs/plans/2026-12-22-cr-pushback-name-kind-worktree-sync-increment-2175.md。
+
+
+## 2026-12-22 — Increment 2176：Token 后 ReadLine 名称类型断言
+- 修复两个仍将裸名称 `x` 断言为 LiteralNameKind 的测试：TestTokenThenReadLineConsumesDeferredEOFAfterCR 与 TestTokenThenReadLineAcrossChunkedCRLF。PostScript 未转义名称应解析为可执行 NameKind，现额外检查 Executable=true。
+- 保留原有 EOF 延迟消费、CR 分隔符、chunked CRLF 和后续 readline 结果断言，不改运行时 Token/ReadLine 逻辑。
+- 复核共享 CR Pushback 测试在远程 main 已有 NameKind 分支；用户报告中该条错误对应的测试源码与当前 main 不一致，需确认本地工作树同步。
+- 未运行本地 Go 测试；CI 忽略。
+- 计划：docs/plans/2026-12-22-token-readline-name-kind-increment-2176.md。
