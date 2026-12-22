@@ -6512,3 +6512,11 @@
 - Thirty-two concurrent Close callers must all succeed while the endpoint sees exactly one Flush and one Close and no read/write calls; the file must end closed with both capabilities revoked.
 - No production change and no new test file. Test commit: `209949311f3a82e875ba0a8cbd7dbfc6dacda868`; plan: `docs/plans/2026-12-22-file-close-concurrent-flush-once-increment-2096.md`.
 - Race/full-suite and hosted CI validation pending.
+
+
+## Increment 2097 — 2026-12-22: file operations queued behind Close
+- Reused `vmBlockingCloser` and `vmSharedFlushReadWriteEndpoint` to hold Close inside the underlying closer while it owns the File mutex.
+- Started Read, Write, Flush, BytesAvailable, and UnreadByte while Close was blocked, then released Close and asserted every operation rejects the closed file.
+- Verified the shared endpoint receives exactly one Close-time Flush and no Read/Write, and the file ends closed with access revoked.
+- No production change and no new test file. Test commit: `f6e3c91ce252708e1c3c8f86dc347396926403d3`; plan: `docs/plans/2026-12-22-file-operations-queued-behind-close-increment-2097.md`.
+- Runtime validation pending. Hosted CI results intentionally ignored per user instruction.
