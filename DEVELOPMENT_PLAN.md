@@ -9824,3 +9824,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：测试统计语义修正与静态审查完成，运行验证待执行（约 80%）。
 - 测试提交：feb70ab5893e3f53bda410c31c1f8b5e770ab44c。
 - 计划归档：docs/plans/2026-12-22-shared-repeated-partial-flush-read-accounting-increment-2373.md。
+
+## Increment 2374 — 修正共享重复部分 Flush 测试的 EOF 交付后状态
+
+- [x] 根据失败行检查 File.Read 状态机：交付延迟 EOF 时会清空 pendingErr，并保留 eof=true；稳定 EOF 由 eof 状态表示，不要求 pendingErr 继续保留 io.EOF。
+- [x] 修正 TestReadWriteFileSharedRepeatedPartialFlushPreservesPushbackOrder 的最终状态断言：文件保持开放、eof=true、pendingErr=nil、pendingDataEOF=false。
+- [x] 增加第二次稳定 EOF Read 断言，确认 EOF 交付后后续读取仍返回 io.EOF。
+- [x] 不修改生产代码；仅更新 object/object_test.go，不新增测试文件。
+- [ ] 本地定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s 待本地执行；忽略 CI 结果。
+- 完成度：根因定位、回归断言修正和静态审查完成，运行验证待执行（约 80%）。
+- 修复提交：81173f60c85bf2379931031d74b073bac8795ba4。
+- 计划归档：docs/plans/2026-12-22-shared-repeated-partial-flush-eof-state-increment-2374.md。
