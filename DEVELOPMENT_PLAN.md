@@ -6976,3 +6976,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no new test file or production change.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-readwrite-close-flush-order-increment-2069.md.
+
+## Increment 2070 — Shared ReadWrite interleaving and EOF recovery
+- [x] Cover Read -> UnreadByte -> shared Write -> Read ordering on one endpoint.
+- [x] Verify EOF availability state, write-after-EOF recovery, and subsequent EOF.
+- [x] Reuse vm/vm_test.go; no new test file or production change.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-shared-readwrite-interleaving-increment-2070.md.
