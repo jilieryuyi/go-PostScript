@@ -15,7 +15,7 @@ Stop the six shared Flush invalid-Discard regressions from reappearing after Inc
 - [x] Transfer queued revocation on pushback delivery.
 - [x] Guard UnreadByte with the persistent revocation state.
 - [x] Clear revocation only when a new host byte is successfully read.
-- [x] Keep related regressions in existing `object/object_test.go`.
+- [x] Keep related regressions in existing `object/object_test.go`; add explicit assertions that `lastReadUnreadRevoked` remains set after delivery in the invalid-count, later-invalid, and alternating-discard paths.
 - [x] Update development plan and log.
 - [ ] Run focused Object regressions and full `go test ./... -count=1 -v -timeout 300s` locally.
 - [x] Ignore CI results.
