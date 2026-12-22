@@ -178,11 +178,10 @@ func (f *File) Read(p []byte) (int, error) {
 		f.lastReadByte = p[0]
 		f.canUnread = f.pendingCanUnread
 		f.pendingCanUnread = false
-		// Keep the existing unread-history validity. Discard or another
-		// host-side position change may have invalidated it while this
-		// wrapper byte was queued; delivering pushback must not resurrect
-		// that stale host-read history. A subsequent successful host Read
-		// establishes a fresh UnreadByte opportunity.
+		// Restore only the unread eligibility captured when this byte was
+		// pushed back. Host-side Discard/drain progress revokes that snapshot,
+		// while appending writes leave the queued byte eligible to be unread
+		// again after it is delivered.
 
 		// A shared endpoint normally returns pushback alone so newly
 		// appended bytes remain ordered on the next Read. When a write or
@@ -851,6 +850,7 @@ func (f *File) Close() error {
 	f.pendingByte = 0
 	f.hasPending = false
 	f.coalescePending = false
+	f.pendingCanUnread = false
 	f.literalizeNextToken = false
 	f.lastReadByte = 0
 	f.canUnread = false
