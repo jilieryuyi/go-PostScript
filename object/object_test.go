@@ -23973,6 +23973,37 @@ func TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite(t *testing.T) {
 		t.Fatalf("observe EOF = %d, %v; want 0, EOF", n, err)
 	}
 
+	// Empty discard-unread writes must not reopen the shared EOF epoch or
+	// revoke the last successfully read byte's unread eligibility.
+	for _, input := range [][]byte{nil, {}} {
+		if n, err := file.WriteDiscardingUnread(input); n != 0 || err != nil {
+			t.Fatalf("empty WriteDiscardingUnread(%v) = %d, %v; want 0, nil", input, n, err)
+		}
+		if !file.eof || !file.canUnread || file.hasPending {
+			t.Fatalf("state after empty discard write: eof=%v canUnread=%v pending=%v; want EOF and unread eligibility preserved without pushback",
+				file.eof, file.canUnread, file.hasPending)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after empty discard write = %d, %v; want -1, nil", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after empty discard write = %d, %v; want stable EOF", n, err)
+		}
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte after empty discard writes at EOF: %v", err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !file.eof {
+		t.Fatalf("state after EOF UnreadByte: pending=%v byte=%q eof=%v; want pushed-back a and retained EOF",
+			file.hasPending, file.pendingByte, file.eof)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read restored EOF byte = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read EOF after restored byte = %d, %v; want EOF", n, err)
+	}
+
 	if n, err := file.Write([]byte("b")); n != 1 || err != nil {
 		t.Fatalf("Write after EOF = %d, %v; want 1, nil", n, err)
 	}
