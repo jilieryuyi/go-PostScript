@@ -8966,3 +8966,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - No uncovered contract or production defect was demonstrated; no redundant test/source changes were made.
 - Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-newfile-endpoint-ownership-audit-increment-2497.md`.
+
+
+## Increment 2498 — File.BytesAvailable state-consistency audit
+- Audited `File.BytesAvailable` state gates for closed/unreadable files, observed EOF, deferred data-bearing EOF, deferred non-EOF errors, and queued pushback.
+- Verified availability source precedence: nonnegative Len (including zero) wins; Buffered is consulted only when Len is negative; negative Buffered remains unknown. Wrapper pushback is counted even when host availability is unknown, with saturating int64 addition.
+- Cross-checked shared endpoint partial writes and writer Flush publication/failure, successful input Flush EOF ownership, token/data EOF markers, and deferred-error delivery order against the existing Object regression matrix.
+- Existing tests cover the relevant combinations and serialization; no missing contract or production defect was demonstrated. No duplicate tests or source edits were made.
+- Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
+- Plan: `docs/plans/2026-12-23-bytes-available-state-consistency-increment-2498.md`.
