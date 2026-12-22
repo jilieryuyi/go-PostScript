@@ -17589,7 +17589,6 @@ func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 
 
 	t.Run("invalid shared writer count preserves deferred data EOF behind pushback", func(t *testing.T) {
-		writeErr := errors.New("shared writer invalid count with deferred EOF")
 		endpoint := &sharedInvalidCountWithPendingEndpoint{
 			writeCount: -1,
 			eofWithData: true,
@@ -17629,7 +17628,6 @@ func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 			t.Fatalf("state after EOF delivery: deferred=%v closed=%v; want delivered EOF and open file",
 				file.HasDeferredDataEOF(), file.IsClosed())
 		}
-		_ = writeErr
 	})
 }
 
