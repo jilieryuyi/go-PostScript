@@ -8365,3 +8365,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：copy/Identity 嵌套视图交互回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
 - 测试提交：`35651034b80bd6d8797db9f1b75fa6f127f5d438`。
+
+
+### Increment 2282 — 覆盖 Procedure Identity 嵌套视图的 putinterval 重叠写入
+
+- [x] 对照现有普通 Managed Array 嵌套视图重叠测试，确认其未覆盖 Procedure Identity-backed source/destination 同时别名且底层存储重叠的组合。
+- [x] 在既有 `vm/vm_test.go` 新增端到端测试：从同一 Procedure 创建源视图、目标外层视图及目标嵌套视图，再执行重叠 `putinterval`。
+- [x] 验证写入遵循源快照语义，结果为预期的 `[1,1,2,3]`，不受复制过程中覆盖源数据的影响。
+- [x] 验证成功后 Procedure Identity、源视图和目标视图仍共享 ReadWrite 权限状态，操作数栈正确消费。
+- [x] 不修改生产实现，不新增测试文件；沿用现有 VM 测试文件。
+- [ ] 执行新增定向 VM 测试及 VM 包全量测试。
+- [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：Procedure Identity 重叠 putinterval 回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
+- 测试提交：`86929145cbbe32e8c1cece10630244e71714e6f5`。
