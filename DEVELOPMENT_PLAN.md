@@ -11600,3 +11600,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用现有 `object/object_test.go` 测试段及 `sharedWriteCountStream` fixture；无生产代码修改、无新增测试文件/函数/fixture。
 - [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
 - 完成度：测试代码与计划记录已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2537 — 共享部分写入重试期间 BytesAvailable 屏障
+
+- [x] 扩展既有 `TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadError`，不重复创建相邻场景的测试函数。
+- [x] 首次部分写入提交 `X` 后、后缀重试提交 `Y` 后，均验证 deferred reader error 尚未交付时 BytesAvailable 只报告 queued pushback（1）。
+- [x] 消费 pushback 后、deferred error 交付前验证 BytesAvailable 为 0；原始错误交付后才报告重试输出 `XY`（2）。
+- [x] 保留原有顺序断言：pushback → deferred reader error（仅一次）→ 首次提交前缀及重试后缀 → EOF。
+- [x] 复用现有测试函数和 fixture；无生产代码修改、无新增测试文件/函数/fixture。
+- [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
+- 完成度：回归断言与文档已提交，Go 运行验证待本地执行（约 85%）。
