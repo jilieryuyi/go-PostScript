@@ -11066,3 +11066,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 blockingSharedFileEndpoint 和既有并发测试区域；无新增 fixture 类型、无新增测试文件、无生产逻辑修改。
 - [ ] 执行新增专项、共享写入/Flush 并发组、object 包及全仓 Go 测试；当前接口不能执行 Go 命令，CI 忽略。
 - 完成度：测试已提交，待远端复核与运行验证（约 85%）。
+
+
+## Increment 2483 — 共享 WriteDiscardingUnread 与 Read 串行化
+- [x] 复查普通共享 Write/Read 并发测试及 WriteDiscardingUnread 的短写、部分写入错误和 Flush 重试覆盖；确认 Read 等待普通 Write 已有直接覆盖，但独立 WriteDiscardingUnread 入口缺少对应回归用例。
+- [x] 新增 TestFileReadSerializesWithInFlightSharedWriteDiscardingUnread：阻塞共享 endpoint 的 WriteDiscardingUnread，再并发启动 Read，验证 Read 不会提前进入底层 endpoint；释放写入后确认 Read 正常完成。
+- [x] 复用 blockingSharedReadWriteFile 和既有 File 并发测试区域；无新增 fixture 类型、无新增测试文件、无生产逻辑修改。
+- [ ] 执行新增专项、共享 Read/Write 并发组、object 包及全仓 Go 测试；当前接口不能执行 Go 命令，CI 忽略。
+- 完成度：测试已提交，待远端复核与运行验证（约 85%）。
