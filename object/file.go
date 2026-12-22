@@ -437,11 +437,12 @@ func (f *File) write(p []byte, discardUnread bool) (int, error) {
 		f.hasPending = false
 		f.coalescePending = false
 	}
-	// A positive write to the same endpoint can make newly appended bytes
-	// readable after an earlier EOF. Keep a pushed-back byte ahead of those
-	// bytes; the next Read returns it separately before the appended input.
+	// A positive write to the same endpoint appends input after any
+	// wrapper-level pushback. Permit a larger Read to return both in stream
+	// order; if the underlying read also reports an error, Read defers that
+	// error until the returned data has been consumed.
 	if n > 0 && f.sharedIO {
-		if f.hasPending && (f.eof || f.pendingErr == io.EOF) {
+		if f.hasPending {
 			f.coalescePending = true
 		}
 		f.eof = false
