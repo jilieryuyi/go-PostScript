@@ -2855,5 +2855,5 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused/full Go tests, Race, configured Fuzz, Vet, and coverage remain pending.
 - [ ] Hosted CI result pending; queued runs do not block continued development.
 - Completion: regression authoring 100%; runtime/CI validation pending.
-- Test commit: `be17097a32332804fd973fd0ca9a5c196267b7a8`.
+- Test commit: `be17097a32332804fd973fd0ca9a5c196267b7a8`; fixture correction: `7939c6f6a30544e39d150e51f3e4a8ee59da6493`.
 - Plan: `docs/plans/2026-12-22-file-close-concurrent-idempotence-increment-2095.md`.
