@@ -13110,3 +13110,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 `vm/vm_test.go`，不新增测试文件；不修改生产代码。
 - [ ] 等待用户提供测试结果；本地 Go 测试未执行。CI 忽略。
 - 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
+
+
+## Increment 2663 — exit 穿越四层 stopped 作用域终止 for
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitCrossesFourNestedStoppedScopesToFor`，覆盖 for → stopped × 4 → exit。
+- [x] 验证 exit 穿越四层 stopped 并终止最外层 for，所有 stopped 均不正常完成，后续 for 迭代被跳过。
+- [x] 验证当前 for 值及退出前副作用保留、各层 exit 后哨兵丢弃，for 后外层程序继续执行。
+- [x] 检查操作数顺序、执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用 `vm/vm_test.go`，不新增测试文件；不修改生产代码。
+- [ ] 等待用户提供测试结果；本地 Go 测试未执行。CI 忽略。
+- 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
