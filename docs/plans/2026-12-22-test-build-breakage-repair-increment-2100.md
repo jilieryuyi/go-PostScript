@@ -10,11 +10,15 @@ Restore test source compilation for the reported `go test ./... -count=1 -v -tim
 - Inspect for further identical stale call patterns and repair only confirmed compile issues.
 
 ## Acceptance
-- [ ] Archive plan before edits.
-- [ ] Fix all user-reported compile errors.
-- [ ] Run gofmt and focused/full tests where execution is available.
-- [ ] Update development plan, status, and log.
+- [x] Archive plan before edits.
+- [x] Fix all user-reported compile errors.
+- [ ] Run gofmt and focused/full tests; local checkout/test execution blocked by unavailable github.com DNS.
+- [x] Update development plan, status, and log.
 - [ ] Ignore hosted CI results per user instruction.
 
 ## Status
-Planned; implementation pending.
+Source fixes implemented; local runtime validation pending.
+
+- Object fix: `46b9cdc`.
+- VM Pop signature fix: `aacb847`.
+- Lexer surgical correction: `3a3e648`.
