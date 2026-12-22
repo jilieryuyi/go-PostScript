@@ -7213,3 +7213,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
 - Plan archive: `docs/plans/2026-12-22-file-close-concurrent-idempotence-increment-2095.md`.
 - Test commit: `be17097a32332804fd973fd0ca9a5c196267b7a8`; fixture correction: `7939c6f6a30544e39d150e51f3e4a8ee59da6493`.
+
+
+## Increment 2096 — concurrent Close flushes shared endpoint once
+- [x] Archive the incremental plan before implementation.
+- [x] Add 32-caller concurrent Close coverage for a shared ReadWrite endpoint implementing Flush and Close.
+- [x] Assert exactly one Flush and one Close, zero reads/writes during Close, and terminal access revocation.
+- [x] Reuse `vm/vm_test.go` and its existing shared endpoint fixture; no new test file or production change.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
+- Plan archive: `docs/plans/2026-12-22-file-close-concurrent-flush-once-increment-2096.md`.
+- Test commit: `209949311f3a82e875ba0a8cbd7dbfc6dacda868`.
