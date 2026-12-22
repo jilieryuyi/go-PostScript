@@ -4768,7 +4768,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// Do not take ownership of a deferred EOF left by a preceding token or
 	// readline operation. Only close when this invocation read the data
 	// that caused the deferred EOF.
-	inheritedDeferredEOF := file.HasDeferredDataEOF()
+	inheritedDeferredEOF := file.HasObservedDataEOF()
 	for len(decoded) < target.Len() {
 		deferredDataEOF := !inheritedDeferredEOF && file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readhexstring", false)
@@ -4971,7 +4971,7 @@ func operatorReadString(c *ExecutionContext) error {
 	// A deferred data+EOF condition already present at entry belongs to
 	// the operator that consumed that input (for example token/readline).
 	// This invocation only owns a deferred EOF that it causes itself.
-	inheritedDeferredEOF := file.HasDeferredDataEOF()
+	inheritedDeferredEOF := file.HasObservedDataEOF()
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
 		deferredDataEOF := !inheritedDeferredEOF && file.HasDeferredDataEOF()
