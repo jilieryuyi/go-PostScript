@@ -17859,15 +17859,29 @@ func TestFileFlushSerializesWithClose(t *testing.T) {
 	}
 
 	flushResult := make(chan error, 1)
-	go func() {
-		flushResult <- file.Flush()
-	}()
-	<-flusher.started
+	go func() { flushResult <- file.Flush() }()
+	select {
+	case <-flusher.started:
+	case <-time.After(time.Second):
+		t.Fatal("Flush did not enter the blocking flusher")
+	}
 
+	closeStarted := make(chan struct{})
 	closeResult := make(chan error, 1)
 	go func() {
+		close(closeStarted)
 		closeResult <- file.Close()
 	}()
+	<-closeStarted
+	select {
+	case err := <-closeResult:
+		t.Fatalf("Close completed while explicit Flush was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+	if closer.calls != 0 || flusher.calls != 1 {
+		t.Fatalf("while explicit Flush blocked: Flush calls=%d Close calls=%d; want 1, 0",
+			flusher.calls, closer.calls)
+	}
 
 	close(flusher.release)
 	if err := <-flushResult; err != nil {
@@ -21975,57 +21989,6 @@ func (r *closeSerializingReader) Read(p []byte) (int, error) {
 	return copy(p, []byte("x")), nil
 }
 
-func TestFileCloseWaitsForInFlightRead(t *testing.T) {
-	reader := &closeSerializingReader{entered: make(chan struct{}), release: make(chan struct{})}
-	file, err := NewFile(reader, nil, nil, FileReadOnly)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	type readResult struct {
-		n   int
-		err error
-		data byte
-	}
-	readDone := make(chan readResult, 1)
-	go func() {
-		var buffer [1]byte
-		n, readErr := file.Read(buffer[:])
-		readDone <- readResult{n: n, err: readErr, data: buffer[0]}
-	}()
-	select {
-	case <-reader.entered:
-	case <-time.After(time.Second):
-		t.Fatal("Read did not enter the blocking underlying reader")
-	}
-
-	closeStarted := make(chan struct{})
-	closeDone := make(chan error, 1)
-	go func() {
-		close(closeStarted)
-		closeDone <- file.Close()
-	}()
-	<-closeStarted
-
-	select {
-	case err := <-closeDone:
-		t.Fatalf("Close completed while Read was blocked: %v", err)
-	case <-time.After(20 * time.Millisecond):
-	}
-
-	close(reader.release)
-	read := <-readDone
-	if read.n != 1 || read.err != nil || read.data != 'x' {
-		t.Fatalf("Read = %d, %q, %v; want 1, x, nil", read.n, read.data, read.err)
-	}
-	if err := <-closeDone; err != nil {
-		t.Fatalf("Close after Read: %v", err)
-	}
-	if !file.IsClosed() || file.CanRead() || file.CanWrite() {
-		t.Fatalf("terminal state: closed=%v readable=%v writable=%v; want true/false/false",
-			file.IsClosed(), file.CanRead(), file.CanWrite())
-	}
-}
 
 
 func TestNilFileReceiverPublicMethodContract(t *testing.T) {
@@ -23890,58 +23853,4 @@ func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
 			t.Fatalf("underlying Close calls=%d closed=%v; want 1, true", closer.calls, file.IsClosed())
 		}
 	})
-}
-
-
-func TestFileCloseWaitsForInFlightFlush(t *testing.T) {
-	flusher := &blockingFileFlusher{
-		started: make(chan struct{}),
-		release: make(chan struct{}),
-	}
-	closer := &countingFileCloser{}
-	file, err := NewFile(nil, flusher, closer, FileWriteOnly)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	flushResult := make(chan error, 1)
-	go func() { flushResult <- file.Flush() }()
-	select {
-	case <-flusher.started:
-	case <-time.After(time.Second):
-		t.Fatal("Flush did not enter the blocking flusher")
-	}
-
-	closeStarted := make(chan struct{})
-	closeResult := make(chan error, 1)
-	go func() {
-		close(closeStarted)
-		closeResult <- file.Close()
-	}()
-	<-closeStarted
-	select {
-	case err := <-closeResult:
-		t.Fatalf("Close completed while explicit Flush was blocked: %v", err)
-	case <-time.After(20 * time.Millisecond):
-	}
-	if closer.calls != 0 {
-		t.Fatalf("underlying Close calls while explicit Flush blocked = %d; want 0", closer.calls)
-	}
-	if flusher.calls != 1 {
-		t.Fatalf("Flush calls while explicit Flush blocked = %d; want 1", flusher.calls)
-	}
-
-	close(flusher.release)
-	if err := <-flushResult; err != nil {
-		t.Fatalf("explicit Flush: %v", err)
-	}
-	if err := <-closeResult; err != nil {
-		t.Fatalf("Close after explicit Flush: %v", err)
-	}
-	if flusher.calls != 2 {
-		t.Fatalf("total Flush calls = %d; want explicit Flush plus final Close flush (2)", flusher.calls)
-	}
-	if closer.calls != 1 || !file.IsClosed() {
-		t.Fatalf("underlying Close calls=%d closed=%v; want 1, true", closer.calls, file.IsClosed())
-	}
 }
