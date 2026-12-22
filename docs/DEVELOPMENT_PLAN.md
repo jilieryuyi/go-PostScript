@@ -8721,3 +8721,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 本地定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s 待执行；当前环境无法运行本地 Go 命令。
 - [x] 忽略 CI 结果。
 - 完成度：代码及静态审查完成，运行验证待执行（约 85%）。
+
+
+### Increment 2454 — 共享 Write/Close fixture 异常清理
+
+- [x] 修复 blockingWriteCloseEndpoint 阻塞 Write 缺少异常退出释放的问题。
+- [x] 增加幂等 unblock()，并在启动异步操作前注册 Cleanup。
+- [x] 正常释放路径统一调用 unblock()，无新增测试文件、无生产代码改动。
+- [ ] 本地定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s 待执行。
+- [x] 忽略 CI 结果。
+- 完成度：代码和静态审查完成，运行验证待执行（约 85%）。
