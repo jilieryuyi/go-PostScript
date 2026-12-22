@@ -5085,6 +5085,9 @@ func operatorReadLine(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
+	if file.IsClosed() {
+		return fmt.Errorf("vm: readline: file is closed")
+	}
 	if !file.CanRead() {
 		return fmt.Errorf("vm: readline: file is not readable")
 	}
