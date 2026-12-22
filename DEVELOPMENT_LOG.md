@@ -7553,3 +7553,16 @@
 - 测试提交：`f5cc76f65074a2bceb90d04bf4f9534a7747479e`。
 - 计划：`docs/plans/2026-12-22-nested-identity-array-slice-capacity-increment-2301.md`。
 - 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
+
+
+## 2026-12-22 — Increment 2302：嵌套 Identity Array PutRange 重叠读写
+
+- 新增 `TestNestedIdentityArrayPutRangeOverlappingViews` 至既有 `object/object_test.go`。
+- 在非零偏移 Identity-backed parent view 下，分别创建 source/destination 子视图，覆盖源在目标前方和后方的重叠复制。
+- 每种场景均通过 caller-owned backing slice 与 root Array.Get 检查最终数据。
+- 验证 root、parent、source、destination 均保持同一 shared Identity accessState。
+- 增加嵌套 destination 越界 PutRange 场景，验证失败时所有 backing 元素保持不变。
+- 复核 `Array.PutRange`：边界检查在 copy 前完成，Go `copy` 支持重叠源/目标切片；现有实现足以满足场景，无需生产代码修改。
+- 测试提交：`93c6607fce60ef17e902cd925b403604a047e181`；断言修正：`0d5eec59a38c2e34eecfc9a2045e03e05dea54db`。
+- 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-overlap-increment-2302.md`。
+- 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
