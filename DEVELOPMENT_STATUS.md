@@ -5281,3 +5281,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 提交：30e430c6dd090425fc99023ef17249b30a30d4c2。
 - [ ] 失败专项及全仓 Go 测试待执行；CI 结果忽略。
 - 完成度：约 85%，待运行验证。
+
+
+## Increment 2491 — TEST EXTENDED / TEST RUN PENDING
+- 扩展空 WriteDiscardingUnread 的 UnreadByte 回归：queued pushback 存在时拒绝重复 unread 且状态不变；消费后保留 eligibility，可再次 unread 并读回同一字节。
+- 无生产代码修改，无新增测试文件或 fixture。
+- 测试提交：676ff993a834b49ee020888db53e5911bf7f175e。
+- [ ] 专项及全仓 Go 测试待执行；CI 结果忽略。完成度约 85%。
