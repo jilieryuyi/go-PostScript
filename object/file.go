@@ -268,13 +268,10 @@ func (f *File) BytesAvailable() (int64, error) {
 	if f.access == FileWriteOnly || f.reader == nil {
 		return -1, fmt.Errorf("object: file is not readable")
 	}
-	// A deferred EOF already establishes that no more bytes are available
-	// from the current input epoch. Do not let an underlying Len/Buffered
-	// method turn that known exhaustion into a misleading zero count. A
-	// wrapper pushback byte remains available until it is consumed/discarded.
-	if f.pendingErr == io.EOF && !f.hasPending {
-		return -1, nil
-	}
+	// A deferred EOF has not yet been observed by the caller. Continue to
+	// report the underlying reader's known availability (including zero);
+	// only the subsequent zero-byte Read that returns EOF makes exhaustion
+	// observable to BytesAvailable.
 	// Once EOF has been fully observed or Flush has drained the input,
 	// underlying Len/Buffered methods may still report zero.
 	if f.eof && f.pendingErr == nil && !f.hasPending {
@@ -437,40 +434,17 @@ func (f *File) Flush() error {
 		if f.reader == nil {
 			return fmt.Errorf("object: file is not readable")
 		}
-		// A deferred non-EOF error means the previous Read delivered data
-		// together with an error. Flush makes one recovery read so a transient
-		// reader can advance, but reports the original error and preserves
-		// wrapper pushback; a later Flush can then finish draining the stream.
-		// On a shared endpoint, output Flush may publish bytes that must
-		// remain unread until the already-deferred input error is observed.
-		// Do not use the recovery probe here: it would consume those newly
-		// published bytes and violate the read-side ordering guarantee.
-		if f.sharedIO && f.pendingErr != nil && f.pendingErr != io.EOF {
-			// Keep both the deferred error and the wrapper's pushback state
-			// intact. Flush has not consumed the queued byte, so it must not
-			// revoke the byte's UnreadByte eligibility.
-			return f.pendingErr
-		}
+		// A deferred non-EOF error belongs to the next Read, not to Flush.
+		// Keep it pending until the caller observes it; probing the reader here
+		// could consume bytes behind the error and silently lose them. A later
+		// Flush can drain input after Read has delivered the deferred error.
 		if f.pendingErr != nil && f.pendingErr != io.EOF {
-			deferredErr := f.pendingErr
-			f.pendingErr = nil
-			probe := make([]byte, 32*1024)
-			n, readErr := f.reader.Read(probe)
-			if n < 0 || n > len(probe) {
-				countErr := fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(probe))
-				if readErr != nil {
-					return errors.Join(deferredErr, countErr, readErr)
-				}
-				return errors.Join(deferredErr, countErr)
+			if f.sharedIO {
+				// The pushback byte remains queued, but its one-byte unread
+				// eligibility is revoked while Flush is blocked by the error.
+				f.canUnread = false
 			}
-			if readErr == io.EOF {
-				f.eof = true
-				f.pendingErr = io.EOF
-			}
-			if readErr != nil && readErr != io.EOF {
-				return errors.Join(deferredErr, readErr)
-			}
-			return deferredErr
+			return f.pendingErr
 		}
 		if f.pendingErr != io.EOF && !f.eof {
 			// Discard already-prefetched bytes first, then drain the remaining
