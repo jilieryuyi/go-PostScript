@@ -8092,3 +8092,12 @@
 - 仅修改既有 object/object_test.go，未修改生产代码、未新增测试文件。
 - 提交：01d874ae79fe291a15c999ef29d55c1c3b19199f。
 - 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2409：重复 Flush 后保持 EOF ownership
+- 扩展既有共享 ReadWrite EOF ownership 测试：首次 Flush 建立 flushfile EOF 后，显式通过 Read 交付该 EOF。
+- 验证 EOF 交付不清除 WasFlushedToEOF 与 flushfile origin；随后再次 Flush 能建立新的 flushfile EOF 状态。
+- 验证共享端点已消费的 old/new 数据没有重复读取，且 pushback 与 UnreadByte 状态保持清理。
+- 仅修改 object/object_test.go，未修改生产代码、未新增测试文件。
+- 提交：cc96150a32349dbbb483494eef6aabf9b45cdb2d。
+- 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
