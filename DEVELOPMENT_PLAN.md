@@ -10721,3 +10721,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 改动集中在 object/object_test.go，无新增文件、无生产代码修改。
 - [ ] 本地定向构建、测试及全仓测试待执行；CI 结果忽略。
 - 完成度：构建错误根因修复及远程静态核对完成，运行验证待执行（约 85%）。
+
+## Increment 2449 — Close 并发读写测试重复释放修复
+
+- [x] 根据 panic 堆栈定位 close_serializes_behind_an_in-flight_read：测试已注册 t.Cleanup(reader.unblock)，正常路径却直接 close(reader.release)，Cleanup 二次关闭导致 panic。
+- [x] 将 in-flight Read 测试正常释放统一改为 reader.unblock()。
+- [x] 同步检查相邻 in-flight Write 测试，发现相同的 Cleanup + close(writer.release) 模式，并改为 writer.unblock()。
+- [x] 保留 Close 与 Read/Write 的锁序列及结果断言，不改变生产代码。
+- [x] 修改集中在 object/object_test.go，无新增文件。
+- [ ] 本地定向与全仓 Go 测试待执行；CI 结果忽略。
+- 完成度：两个重复关闭点修复并远程静态复核完成，运行验证待执行（约 85%）。
