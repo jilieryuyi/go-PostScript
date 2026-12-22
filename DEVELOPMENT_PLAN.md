@@ -10773,3 +10773,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态复核无直接 close(flushRelease/closeRelease) 遗留，无新增测试文件及生产代码改动。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：修复提交与远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2454 — 共享 Write/Close fixture 异常清理
+
+- [x] 审查 TestFileCloseWaitsForInFlightSharedWrite，发现阻塞 Write 缺少失败路径释放。
+- [x] 为 blockingWriteCloseEndpoint 增加 sync.Once 保护的 unblock()。
+- [x] 在启动并发 Write/Close 前注册 t.Cleanup，正常释放路径改用 unblock()。
+- [x] 改动集中在 object/object_test.go，无新增测试文件及生产代码改动。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：修复提交与远程静态复核完成，运行验证待执行（约 85%）。
