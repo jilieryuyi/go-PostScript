@@ -65,3 +65,11 @@ Fixture correction committed; local test execution/verification remains pending 
 - [ ] Sync the test worktree to current `origin/main` (latest plan commit `af530682166de9ecd1ca2cff9151e0d24438cc23`) and verify `git rev-parse HEAD`. If the test still fails, capture the new error text and line number from that checkout.
 - No further source change is appropriate from this repeated stale output; changing current-main production code or duplicating the assertion would not address the reported run.
 - Local Go tests remain unavailable in this GitHub connector environment; CI is ignored as requested.
+
+## Follow-up 6 — shifted line number, same pre-extraction BOS object failure (2026-12-22)
+
+- [x] Re-fetched current `main`: `vm/vm_test.go` blob remains `80b72940dd70237927ca46c31ee1f76e366393e5`.
+- [x] The exact ReaderError test still extracts the single root from runtime `*object.Array` using `Len/Get`, then validates the extracted `bosValues`; the fatal at current line 37784 prints `bosValues`, not `bos`.
+- [x] The new report points to line 37767 and still prints the complete `object.Object{Kind:0xb, Value:(*object.Array)...}`. This output cannot be emitted by the current assertion path. The line number has shifted, but the decisive mismatch (full wrapper object versus extracted slice) remains.
+- [ ] Do not change decoder or duplicate the test fix based on this output. Ensure the executed worktree's target test contains the exact runtime-array extraction branch and the fatal arguments `bosValues, bosFlag`; capture `git rev-parse HEAD` and the surrounding source if the mismatch persists.
+- Local Go tests cannot be executed through the available GitHub connector. CI results remain intentionally ignored.
