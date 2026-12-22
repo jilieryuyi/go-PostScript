@@ -8838,3 +8838,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 
 - Corrected the archived plan checklist: regression implementation is complete, but focused repeated tests, object package tests and the full Go suite remain unexecuted.
 - Recorded the execution limitation accurately; no CI status is used as a substitute for local validation.
+
+## Increment 2336/2337 test consolidation correction — 2026-12-22
+
+- Reviewed existing object lifecycle tests and found existing coverage for blocked Read versus Close and blocked Flush versus Close. Removed the duplicate standalone tests introduced during the first implementation pass.
+- Consolidated blocked Read and blocked Write into the existing grouped Read/Write-vs-Close test. Strengthened the existing TestFileFlushSerializesWithClose to assert Close remains pending and the underlying closer is not called while explicit Flush is blocked.
+- Reused existing blocking fixtures; all tests remain in object/object_test.go with no new test file or helper type.
+- Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored.
+- Updated plan archives: docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md and docs/plans/2026-12-22-file-close-waits-for-inflight-flush-increment-2337.md.
