@@ -13597,8 +13597,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证退出前副作用、当前 for 值和循环后外层程序执行结果保留。
 - [x] 检查操作数顺序、执行栈长度、backing slots 清零及 context 执行栈引用恢复。
 - [x] 复用现有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
-- [ ] 等待用户提供定向或全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
-- 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
+- 完成度：100%（实现、静态核对及用户反馈全量运行验证均完成）。
 - Test commit: `7e871347ecdeaa82197e354cdc7817019e850aaf`。
 
 
@@ -13609,8 +13609,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证退出前副作用保留、各层 stopped 与 forall 过程体中的退出后哨兵丢弃，forall 后外层程序继续执行。
 - [x] 检查操作数顺序、执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复。
 - [x] 复用现有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
-- [ ] 等待用户提供定向或全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
-- 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
+- 完成度：100%（实现、静态核对及用户反馈全量运行验证均完成）。
 - Test commit: `27e919e30900e68d6c57227bd05938f6a95ca958`。
 
 
@@ -13620,3 +13620,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留已有测试内容，包括十二层 stopped → for、loop、forall 回归用例；未新增测试文件。
 - [ ] 等待用户重新运行全量 Go 测试确认构建恢复；本地未执行测试，CI 忽略。
 - Repair commit: `ab6759281473b18643fc44290a1b9579ea2a9642`。
+
+
+### Increment 2693–2694 与构建修复 — 用户反馈验证通过
+- [x] 用户反馈修复后全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；确认十二层 stopped → for、forall 回归及 `vm/vm_test.go` package 声明修复均纳入通过结果。
+- [x] Increment 2693、2694 和 package 声明构建修复均完成验证，均记为 100%；不重复执行测试。
+
+
+## Increment 2695 — exit 穿越十二层 stopped 作用域终止 repeat
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitCrossesTwelveNestedStoppedScopesToRepeat`，从十一层 repeat 回归路径增加一层 stopped。
+- [x] 验证 exit 穿越十二层 stopped 并终止最外层 repeat，剩余 repeat 迭代跳过。
+- [x] 验证退出前副作用保留、各层 stopped 与 repeat 过程体退出后哨兵丢弃，repeat 后外层程序继续执行。
+- [x] 检查操作数顺序、执行栈长度、backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用现有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
+- [ ] 等待用户提供全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
+- 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
+- Test commit: `b5f7ab89b484fbcfeb9b2da12ad0ed57329eb1a7`。
