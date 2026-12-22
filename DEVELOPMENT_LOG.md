@@ -7511,3 +7511,16 @@
 - 测试提交：`0511fad996ad27f0124e4c88a8f5bde82de284dc`。
 - 计划：`docs/plans/2026-12-22-identity-access-vs-array-storage-increment-2298.md`。
 - 定向与全仓 Go 测试尚未在当前 GitHub 文件工作流执行；待本地运行。忽略 CI。
+
+
+## 2026-12-22 — Increment 2299：nil Identity Array view 权限域隔离
+
+- 新增 `TestNilIdentityArrayViewsUseIndependentAccessScopes` 至既有 `object/object_test.go`。
+- 验证 `ArrayViewForIdentity(values, nil)` 的多个调用返回独立权限状态，同时保留调用方 backing slice 的数据别名关系。
+- 验证普通子 view 的 ReadOnly 限制不影响父 view 和兄弟 view。
+- 验证 sibling 写入仍可见，受限子 view 写入失败保持 backing storage 不变。
+- 静态核对 nil Identity 分支：每次创建独立 `accessState`，不启用 `sharedAccess`；与 legacy fallback 语义一致，无需生产代码修改。
+- 无新增测试文件。
+- 测试提交：`890af8f5bcfe5d168dfa943f438b47a573c038e3`。
+- 计划：`docs/plans/2026-12-22-nil-identity-array-access-scopes-increment-2299.md`。
+- 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
