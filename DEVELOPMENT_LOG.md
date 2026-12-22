@@ -7155,3 +7155,13 @@
 - 测试仍集中 vm/vm_test.go，无新增测试文件。
 - 本轮未运行本地 Go 测试；忽略 CI。
 - 计划：docs/plans/2026-12-22-terminal-close-error-retry-contract-increment-2171.md。
+
+
+## 2026-12-22 — Increment 2172：Token 失败关闭重试前置校验
+- 用户报告 token 自身在 EOF Close 失败后的第二次执行返回 nil；同一报告中的共享流位置测试仍期待普通未转义名称 x 为 LiteralNameKind。
+- 当前远程 main 的 vm/vm_test.go 实际已将两个共享流顺序都修正为 NameKind + Executable=true；TestTokenFileOperatorPropagatesEOFCloseErrorAtomically 也已断言第二次 token 执行必须返回包含“file is closed”的错误，并保持操作数及底层 Close 次数不变。
+- 当前 object.File 已持久化 closeErr，readStreamByteWithEOFPolicy 在关闭失败后返回 closed-file error。为消除 token 入口层任何能力检查/扫描分支造成的歧义，在 operatorFileToken 开头增加显式 IsClosed + CloseError 前置校验。
+- 代码修改仅涉及 vm/operator.go；测试仍集中 vm/vm_test.go，无新增测试文件。
+- 当前错误报告与远程 main 测试断言仍不一致，两个 token 名称失败尤其表明执行测试的工作树可能落后于 main。同步到最新 main 后重跑专项测试，若仍失败请提供 commit SHA。
+- 未执行本地 Go 测试；CI 忽略。
+- 计划：docs/plans/2026-12-22-token-close-error-preflight-increment-2172.md。
