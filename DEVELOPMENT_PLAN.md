@@ -11806,3 +11806,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试函数及 `sharedFlushAppendStream`，无生产代码修改、无新增测试函数/fixture/文件。
 - [ ] 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归测试与开发记录已提交；Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2557 — 重复共享 writer Flush 的 EOF ownership
+
+- [x] 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中增加连续两次 shared ReadWrite Flush 场景：首次发布数据并完成 input drain，第二次没有 staged bytes。
+- [x] 验证第二次 writer Flush 开启新输入 epoch 后会重新探测 EOF，并再次由当前 `flushfile` 建立 EOF ownership。
+- [x] 断言没有重复消费已发布数据；EOF delivery 不触发额外 host read、不关闭文件，ownership 保持稳定。
+- [x] 复用既有测试函数及 `sharedFlushAppendStream`，无生产代码修改、无新增测试函数/fixture/文件。
+- [ ] 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归测试与开发记录已提交；Go 运行验证待本地执行（约 85%）。
