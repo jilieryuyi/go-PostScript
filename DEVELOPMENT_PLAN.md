@@ -12003,3 +12003,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修正底层读取历史断言：`readBytes` 包含最初 Read 消费的 `a`，以及 retry Flush 消费的 `xy`，正确结果为 `axy`。
 - [x] 保留 `readCalls == 2` 断言，分别对应初始读取与 retry Flush drain；确认已发布字节没有重复读取。
 - [ ] Go 测试待本地执行。
+
+
+## Increment 2576 — shared Flush 与 deferred non-EOF read error 交错
+
+- [x] 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 增加组合回归：底层 Read 返回数据加非 EOF 错误 → UnreadByte → shared Write 追加数据 → Flush 发布数据但因 deferred error 阻塞 input drain。
+- [x] 验证 writer Flush 发布的数据留在 host readable 队列；pushback 仍先交付；deferred error 原样保留，不能被 Flush 吞掉或越过。
+- [x] 验证 deferred error 交付后，BytesAvailable 才能观察发布数据；重试 Flush 消费数据并到达稳定 `flushfile` EOF。
+- [x] 复用既有 `sharedFlushAppendAvailabilityStream` fixture，仅扩展 `object/object_test.go`，无新增测试文件/fixture，无生产代码修改。
+- [ ] 定向 Go 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
+- 完成度：回归用例已提交，待运行验证（约 85%）。
