@@ -7766,3 +7766,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused lifecycle tests and the full Go suite on a synchronized local checkout; CI ignored.
 - Status: test expectation corrected on main; runtime validation pending.
 - Plan: docs/plans/2026-12-22-string-reader-eof-after-readline-ownership-increment-2159.md.
+
+
+## Increment 2160 — 修正 data+EOF 测试 Reader 丢失未读字节
+- [x] 修复 vmDataAndErrorReader：按调用方缓冲区容量分段交付数据，只有最后一段才伴随终止错误。
+- [x] 保留 TestTokenThenBytesAvailablePreservesDeferredEOFForRead 的覆盖目标：token 完整消费 token 和空白分隔符，bytesavailable 保留延迟 EOF，read 再观察 EOF 并传播 Close 错误。
+- [x] 复用 vm/vm_test.go，不新增测试文件，不修改生产代码。
+- [x] 确认报告中的 TestReadLineThenStringReadersAtEOFCloseOnce 已在 Increment 2159 更名；当前 main 的 LF 字符串读取器 EOF 预期为 open / 0。该旧名称及 closed / 1 断言来自未同步的测试工作区。
+- [ ] 在同步 main 的工作区执行专项和完整 Go 测试；忽略 CI。
+- 状态：测试 Reader 修正已提交，运行验证待执行。
+- 计划：docs/plans/2026-12-22-token-deferred-eof-data-error-reader-increment-2160.md。
