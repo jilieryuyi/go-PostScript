@@ -3071,3 +3071,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Current main VM test source has the low-byte mask at line 36566; repeated compiler output is stale relative to remote main.
 - [ ] Go tests not run in remote editor; local verification pending. CI ignored.
 - Commit: `d9478d6843584b5a6010d3137725d9c1387e7cab`.
+
+
+## Increment 2137 — ARRAY NORMALIZATION / EXEC REGRESSION PATCHED
+- [x] Runtime normalization now preserves an Array with nil Value and nil Children as malformed instead of converting it into an empty backing Array.
+- [x] Explicit inline storage remains valid, including non-nil empty Children.
+- [x] Exec capacity regression now validates the runtime Array backing representation and unchanged values after rejected expansion.
+- [x] Current main already contains the corrected Repeat malformed-procedure error contract; no redundant change made.
+- [ ] Focused and full local Go tests pending on synchronized main. CI ignored.
