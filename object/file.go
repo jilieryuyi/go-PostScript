@@ -50,6 +50,7 @@ func isNilFileEndpoint(endpoint any) bool {
 		return false
 	}
 }
+
 // sameFileEndpoint reports whether the readable and writable capabilities
 // refer to the same host endpoint. Pointer identity is checked explicitly so
 // shared ReadWrite streams retain their ordering and deferred-error semantics.
@@ -69,7 +70,7 @@ func sameFileEndpoint(reader io.Reader, writer io.Writer) bool {
 		return false
 	}
 	return readerValue.Interface() == writerValue.Interface()
- }
+}
 
 // NewFile wraps already-authorized I/O endpoints. The caller remains
 // responsible for path resolution, sandbox policy, and resource limits.
