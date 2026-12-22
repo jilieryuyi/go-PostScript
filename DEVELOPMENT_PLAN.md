@@ -7515,3 +7515,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep tests consolidated in `vm/vm_test.go`; production code unchanged.
 - [ ] Run focused and full Go test suites locally. CI ignored.
 - Status: test fix committed; runtime verification pending.
+
+
+## Increment 2126 — Strengthen nested aload shared-access regression
+- [x] Assert that setting a nested managed Array view to ReadOnly propagates to a previously created full-range observer alias.
+- [x] Verify backing contents through the ReadOnly observer's `Values` API after successful nested `aload`.
+- [x] Keep the regression in the existing `vm/vm_test.go`; production code unchanged.
+- [ ] Run focused and full Go test suites locally. CI ignored.
+- Status: regression assertion committed; runtime verification pending.
