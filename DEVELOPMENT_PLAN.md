@@ -9317,9 +9317,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ## Increment 2319 — File.Close complete EOF and pushback state reset
-- [ ] Extend existing `TestFileCloseJoinsSharedPartialFlushAndEndpointCloseErrors` in `object/object_test.go`.
-- [ ] Seed and assert reset of pendingDataEOF, observedDataEOF, dataEOFOrigin, flushEOF, coalescePending, and the existing pushback fields.
-- [ ] Preserve both endpoint error causes, partial publication, no-drain, call-count, and idempotence assertions.
-- [ ] Run focused Close, Object package, and full Go tests locally; ignore CI results.
-- Status: planned; static audit identified missing assertions for EOF ownership/coalescing fields.
+- [x] 扩展既有 `TestFileCloseJoinsSharedPartialFlushAndEndpointCloseErrors`，没有新增测试函数或文件。
+- [x] 预置 pendingDataEOF、observedDataEOF、dataEOFOrigin、flushEOF、coalescePending、pendingByte、hasPending、canUnread、lastReadByte 与 recovery marker。
+- [x] 双错误 Close 后断言上述 EOF 所有权、pushback、recovery 状态及 reader/writer/closer 全部清理。
+- [x] 保留双错误根因、部分发布、不 drain、endpoint 调用次数及二次 Close 幂等断言。
+- [ ] 本地运行定向 Close、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- Status: 回归扩展与静态检查完成；Go 运行验证待执行。
 - Plan archive: `docs/plans/2026-12-22-file-close-complete-state-reset-increment-2319.md`.
