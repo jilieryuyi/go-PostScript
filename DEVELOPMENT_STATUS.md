@@ -6026,3 +6026,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：静态审查与回归编写 100%；运行验证待执行。
 - 测试提交：`e282ff09211d14c643b96e5d2a58837bf42bc0b0`。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-zero-progress-discard-increment-2595.md`。
+
+
+## Increment 2596 — deferred read error 交付后的零进度 Discard
+
+- [x] 新增 `TestReadWriteFileSharedFlushZeroProgressDiscardAfterDeferredErrorPreservesPushback`，集中在既有 `object/object_test.go`。
+- [x] 覆盖 deferred read error 交付、后续数据读取、pushback、共享 Flush 零进度 Discard 与 retry。
+- [x] 断言零进度失败不消费 pushback、不撤销 unread eligibility；retry 不重复 host Read，最终得到稳定 flushfile EOF。
+- [x] 无生产代码或 fixture 结构变化。
+- [ ] 定向与全量 Go 测试待本地执行；CI 忽略。
+- 完成度：静态审查与回归编写 100%；运行验证待执行。
+- 测试提交：`12ebf13aad869875386a757f7890178297bdd231`。
+- 计划提交：`8e659b79eabcf88fda4c0175d856ce904022658e`。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-zero-progress-after-deferred-error-increment-2596.md`。
