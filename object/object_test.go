@@ -18144,6 +18144,13 @@ func TestFileReadDataAndEOFState(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		var first [1]byte
+		if n, readErr := file.Read(first[:]); n != 1 || readErr != nil || first[0] != 'x' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, x, nil", n, first[0], readErr)
+		}
+		if n, readErr := file.Read(first[:]); n != 0 || readErr != io.EOF {
+			t.Fatalf("EOF observation Read = %d, %v; want 0, EOF", n, readErr)
+		}
 		file.MarkEOFOrigin("")
 		if got := file.DataEOFOrigin(); got != "" {
 			t.Fatalf("empty MarkEOFOrigin changed origin to %q", got)
