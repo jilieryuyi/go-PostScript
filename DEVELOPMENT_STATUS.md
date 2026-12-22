@@ -3303,3 +3303,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused and full Go tests not run in this environment; CI ignored.
 - Commits: 0602aa609bc74169ada6007808fc3495c26c38bc, 4890624bf0d84981436bc9698b0677d323c8b3cd, 1bea9c10ad2a7b53b5c7e48237c944baca274d5d.
 - Plan: docs/plans/2026-12-22-readline-bare-cr-lookahead-eof-ownership-increment-2161.md.
+
+
+## Increment 2162 — IMPLEMENTED / VALIDATION PENDING
+- [x] Token scanner now reads EOF without automatic close, then decides ownership based on whether an atomic token already consumed its whitespace terminator.
+- [x] Delimiter-terminated tokens return without closing the caller-owned file; deferred EOF remains for the next stream operator.
+- [x] EOF-terminated tokens and empty streams still close explicitly and propagate host Close errors.
+- [x] Comment scanning retains the prior EOF-close behavior.
+- [ ] Focused and full Go tests not run in this environment; CI ignored.
+- Implementation commit: 8ca8143926a02239cf954599f4e43d9756c9f723.
+- Plan: docs/plans/2026-12-22-token-whitespace-terminator-deferred-eof-increment-2162.md.
