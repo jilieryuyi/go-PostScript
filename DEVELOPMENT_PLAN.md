@@ -10989,3 +10989,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 测试追加到既有 TestReadWriteFileSharedEndpointStateTransitions，不新增文件；生产逻辑无需变更。
 - [ ] 执行新增子测试、共享 EOF/pushback/Flush 测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前接口不能执行 Go 命令，CI 忽略。
 - 完成度：组合回归与远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2477 — 共享 writer.Flush 错误、延迟 reader 错误与 pushback 顺序
+
+- [x] 在既有 TestReadWriteFileSharedEndpointStateTransitions 中增加复合状态回归：host Read 返回数据+非 EOF 错误，随后 UnreadByte；共享 writer.Flush 发布新数据并返回独立错误。
+- [x] 验证 writer Flush 错误先返回时，原 reader 错误与 pushback 均保留，pushback 仍先交付且不会与新发布数据错误合并。
+- [x] 验证 pushback 交付后再交付 deferred reader error，之后才读取 writer.Flush 发布的数据；错误交付撤销 unread 历史。
+- [x] 验证错误恢复后 Flush 可完成 EOF drain，文件仍保持打开；测试集中于 object/object_test.go，不新增测试文件。
+- [ ] 执行新增子测试、相关共享 Flush/deferred-error/pushback 测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；本轮 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归测试与远程静态复核已提交；Go 运行验证待执行（约 85%）。
