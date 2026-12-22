@@ -8949,3 +8949,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Completed the inventory in the existing `object/object_test.go`: grouped cases already cover zero-progress and partial/full commits, writer errors, invalid counts (including joined errors), pushback preservation/discard, and deferred EOF/non-EOF ordering. No missing regression or production defect was demonstrated; no redundant test or source change was made.
 - Local Go tests were not executed through the available GitHub repository interface. CI results are ignored; no passing test claim is made.
 - Plan: `docs/plans/2026-12-23-write-discarding-unread-transition-audit-increment-2495.md`.
+
+
+## Increment 2496 — File.Close lifecycle and shared-endpoint teardown audit
+- Audited `object/file.go`: Close serializes through the File mutex, flushes writable output before closing the owned endpoint, still attempts endpoint Close after a Flush error, and releases all host references and wrapper state regardless of operation errors.
+- Verified first-close error caching (including joined Flush/Close causes), repeated Close idempotency, CloseError visibility, and concurrent Close/Read/Write/Flush coverage in the existing `object/object_test.go`.
+- Existing tests already cover successful CloseError nil, failed CloseError retention, shared endpoint publication ordering, no input drain during Close, and cleanup of deferred EOF/pushback/recovery state. No new regression or production edit was justified.
+- Local Go tests were not executed through the available repository interface; CI results ignored.
+- Plan: `docs/plans/2026-12-23-file-close-lifecycle-audit-increment-2496.md`.
