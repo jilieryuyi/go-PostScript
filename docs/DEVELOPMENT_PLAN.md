@@ -8146,3 +8146,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Reused existing object and VM regressions for shared endpoint interleaving, EOF-recovery coalescing, token/bytesavailable, and readline retry; no new test files.
 - [ ] Run focused object/VM tests and full suite; runtime verification pending. CI ignored.
 - Status: source fixes committed; verification pending.
+
+
+### Increment 2262 — shared pushback 与 readline 关闭错误
+
+- [x] 将共享 pushback 合并限制为已观察到 data-bearing EOF 的恢复路径；普通 EOF 后的共享写入/读取保持 pushback 单字节语义。
+- [x] 调整 `readline` 可读性失败分支：再次检查终态关闭，避免把关闭文件误报为 `file is not readable`。
+- [ ] 执行 object / vm 定向回归测试与 `go test ./...`；CI 结果忽略。
+- [x] 复用现有 `object/object_test.go` 与 `vm/vm_test.go` 测试，无新增测试文件。
+- [x] 归档本增量计划、状态与日志。
