@@ -6930,3 +6930,5 @@
 - Added registry-scoped nested budget-failure generation tracking so enclosing callbacks that handle a nested Execute budget exhaustion do not consume their own dispatch step; the exhausted context keeps its consumed budget.
 - Reused existing VM tests; no new test file. Focused/full Go tests remain pending local execution; CI ignored.
 - Commits: 62a614a, a2af14c, 613afa6, 2cff0b4; plan 3d18b58c5cbe4a0cfbf10396c26da3ef3b796e17.
+
+- Follow-up: adjusted operator callback minimum-step validation to recognize a handled nested budget failure as an intentional non-charge, avoiding a false integrity error. Commit: 67638f26fbf8fd52211571b73f220eae1bf9e8d2.
