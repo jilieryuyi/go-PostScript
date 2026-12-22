@@ -8559,3 +8559,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 运行 token/readline 回推后接 readstring/readhexstring 的所有权矩阵、Increment 2239 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；Go 测试无法通过 GitHub 文件接口执行，忽略 CI。
 - 状态：归属标记修复已提交 main；Go 测试待本地执行。
 - 提交：0a0bfe5183d207680c737213c61c10d062db4ec5。
+
+
+## Increment 2241 — 修正部分 EOF 与同操作延迟 EOF 的关闭边界
+- [x] 重新核对本轮三个失败用例：readstring/readhexstring 在本次已消费部分输入后观察 EOF 时，不应因该 EOF 最初以 data+EOF 形式从 Reader 返回就关闭文件；这包括 readhexstring 的奇数 nibble 部分结果。
+- [x] 将关闭条件改为：入口已记录的 EOF 来源属于当前同一操作（此前精确填满目标留下的延迟 EOF），或本次调用立即遇到 EOF 且没有消费任何输入；入口 EOF 来源属于 token/readline 等其他操作时继续保留原所有权。
+- [x] readstring 与 readhexstring 分别快照入口 EOF 来源，避免把本次读取中途新产生的 EOF 误当成入口已有的同操作延迟 EOF。
+- [x] 非 EOF data+error 失败后重试时，按重试调用本身消费的数据量判断；部分读取后遇到 EOF 保持文件打开。
+- [x] 复用现有 `TestFileStringReadersLeaveFileOpenAtEOFAndPropagateExplicitCloseError`、`TestStringReadersRecoverAfterDataAndErrorFromSameRead`、`TestStringReadersDeferEOFWhenDestinationFillsExactly`、`TestFileReadOperatorsCloseInputOnImmediateEOF` 和 token/readline EOF 所有权测试；不新增测试文件。
+- [ ] 在可执行 Go 的工作区运行上述专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；GitHub 文件接口不能执行 Go 命令，忽略 CI。
+- 状态：关闭条件修正和注释已提交 main；专项与全量测试尚未执行。
+- 提交：c77fc28b7c8101aac76e8d6b108dbdc710bcf747、050a2f92715f3f37179e13f8c0fd728a597db638、d23d1f32b1a5d65fd85cb181ad8fad86f281b81e。
