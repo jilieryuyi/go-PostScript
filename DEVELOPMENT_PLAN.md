@@ -7836,3 +7836,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行专项与完整 Go 测试；忽略 CI。
 - 状态：测试夹具修正已提交，运行验证待执行。
 - 计划：docs/plans/2026-12-22-bytesavailable-known-zero-before-deferred-eof-increment-2165.md。
+
+
+## Increment 2166 — 区分正常 Close 与失败的终态 Close
+- [x] object.File 保存终态 Close 错误，并通过 CloseError() 暴露。
+- [x] 正常关闭的可读文件继续按 EOF 语义返回 false；Close 失败后的读取重试返回 closed-file 错误。
+- [x] readline Close 失败恢复测试改为验证错误传播与操作数原子性。
+- [x] 保留 closed-file operator matrix 的正常关闭行为，以及 CR lookahead 延迟 EOF 语义。
+- [x] 测试集中 vm/vm_test.go。
+- [ ] 执行专项与完整 Go 测试；忽略 CI。
+- 状态：实现与测试已提交，运行验证待执行。
+- 计划：docs/plans/2026-12-22-distinguish-normal-and-failed-file-close-increment-2166.md。
