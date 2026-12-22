@@ -563,6 +563,7 @@ func (f *File) Flush() error {
 		if f.pendingErr != io.EOF && !f.eof {
 			// Discard already-prefetched bytes first, then drain the remaining
 			// input. Keep wrapper state until every discard step succeeds.
+			preserveQueuedPushbackUnread := f.hasPending && f.pendingCanUnread
 			if reader, ok := f.reader.(interface {
 				Buffered() int
 				Discard(int) (int, error)
@@ -571,15 +572,19 @@ func (f *File) Flush() error {
 				if buffered < 0 {
 					// An invalid host count makes the reader's current
 					// position unknowable; do not retain stale unread history.
-					f.canUnread = false
-					return fmt.Errorf("object: reader reported invalid buffered count %d", buffered)
+                    f.canUnread = false
+                    f.pendingCanUnread = false
+                    return fmt.Errorf("object: reader reported invalid buffered count %d", buffered)
 				}
 				if buffered > 0 {
 					discarded, err := reader.Discard(buffered)
 					if discarded < 0 || discarded > buffered {
 						// The host may have advanced despite reporting an
-						// impossible count, so previous unread history is stale.
+						// impossible count, so both host-read and queued-byte
+						// unread snapshots are stale. Keep the byte queued, but
+						// do not let its later delivery restore stale eligibility.
 						f.canUnread = false
+						f.pendingCanUnread = false
 						countErr := fmt.Errorf("object: reader discarded invalid count %d for requested length %d", discarded, buffered)
 						if err != nil {
 							return errors.Join(countErr, err)
@@ -588,9 +593,11 @@ func (f *File) Flush() error {
 					}
 					if discarded > 0 {
 						// Discard advances the same host input history from which
-						// the last byte was read. Even when wrapper pushback remains
-						// queued, another UnreadByte must not replay stale history.
+						// the last byte was read. The queued wrapper byte remains
+						// deliverable, but its old host-read history is no longer
+						// eligible for another UnreadByte.
 						f.canUnread = false
+						f.pendingCanUnread = false
 					}
 					if err != nil {
 						return err
@@ -602,9 +609,16 @@ func (f *File) Flush() error {
 						// caller can retry without consuming bytes behind it.
 						return io.ErrUnexpectedEOF
 					}
-					// A valid short Discard with progress is not an error.
-					// Continue with the remaining host input so a following Read
-					// can deliver data together with its deferred error.
+					if discarded < buffered && f.hasPending && preserveQueuedPushbackUnread {
+						// When a still-unread-eligible wrapper byte is queued,
+						// stop after partial host progress. The caller can consume
+						// that byte before a later Flush advances the remaining
+						// host input; do not read past the partial boundary.
+						return io.ErrUnexpectedEOF
+					}
+					// A valid short Discard with progress is not an error when
+					// no eligible wrapper pushback is waiting; continue draining
+					// so data+non-EOF-error reads are preserved.
 				}
 			}
 			// Preserve the pre-drain unread history only if the first host
