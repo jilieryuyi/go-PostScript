@@ -6503,4 +6503,5 @@
 - Reviewed the File.Close mutex/terminal-state contract and added a concurrent lifecycle regression in the existing `vm/vm_test.go`.
 - Thirty-two goroutines close the same File; the test asserts every call succeeds, the file remains terminally closed with read/write capabilities revoked, and the counting host closer is called exactly once.
 - No production change and no new test file. Test commit: `be17097a32332804fd973fd0ca9a5c196267b7a8`; plan: `docs/plans/2026-12-22-file-close-concurrent-idempotence-increment-2095.md`.
+- Fixture review caught that `object.NewFile` requires a non-nil writer for `FileWriteOnly`; corrected the test to use an empty `bytes.Buffer` before validation. Correction commit: `7939c6f6a30544e39d150e51f3e4a8ee59da6493`.
 - Race/full-suite and hosted CI validation pending.
