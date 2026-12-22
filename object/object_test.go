@@ -22819,7 +22819,7 @@ func TestNestedIdentityArrayPutRangeOverlappingViews(t *testing.T) {
 			t.Fatal("out-of-range nested PutRange unexpectedly succeeded")
 		}
 		for i := range storage {
-			if storage[i] != before[i] {
+			if storage[i].Kind != before[i].Kind || storage[i].Value != before[i].Value {
 				t.Errorf("failed PutRange changed storage[%d]: got %#v want %#v", i, storage[i], before[i])
 			}
 		}
