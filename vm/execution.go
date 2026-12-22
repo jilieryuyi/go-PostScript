@@ -503,8 +503,6 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if integrityChanged && executeErr == nil {
 			executeErr = fmt.Errorf("vm: operator replaced an execution context stack")
 		}
-		var recoveredOperatorPanic *operatorPanicError
-		operatorPanicked := errors.As(executeErr, &recoveredOperatorPanic)
 		if panicking || operatorPanicked || (executeErr != nil && (dictionaryIntegrityViolation || dictionaryRollbackOnError)) {
 			for n := range dictionaryStack.values {
 				dictionaryStack.values[n] = nil
