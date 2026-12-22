@@ -9248,3 +9248,12 @@
 - 复用原有测试结构与 fixture，无生产代码修改、无新增测试函数/fixture/文件。
 - 测试提交：`83e0cf66cc25bfe281ac759e367c93acf746fb38`；期望状态修正提交：`711107be26657fd279a6abde79b242d2ce229258`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2535：普通共享 Write 零进度失败
+
+- 在现有共享写入回归测试中增加普通 `Write` 零进度并返回 writer error 的场景，使用已有 `sharedWriteCountStream`。
+- 覆盖 queued pushback 与 deferred non-EOF reader error 同时存在时的状态：写入失败保留 pushback 与原始 deferred error，但撤销旧 `UnreadByte` 资格；BytesAvailable 仅报告 pushback。
+- 验证读取顺序为先返回 pushback 字节，再交付原始 reader error；错误交付后普通写入可恢复，新增字节可用且可读。
+- 仅修改现有测试文件，无生产代码修改、无新增测试函数/fixture/文件。提交：`de7e7763899739c0335e3bbe64b5001c93bd4910`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
