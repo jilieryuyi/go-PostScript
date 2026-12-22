@@ -8126,3 +8126,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：重复报告的版本不一致已由行号核实；未重复修改已正确提交的 fixture。实际工作树同步与本地测试验证待完成。
 - 关联修复提交：`84aea4e7a21d985f166057f47d8e3cc576e2fadd`。
 - 计划续记：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
+
+ 
+## Increment 2193 — 重复 BOS 短读失败及帧长度复核
+- [x] 再次确认当前 main 的 type 131 normal fixture 为 `{131,1,12,0})，extended fixture 为 `{131,0,1,0,16,0,0,0})，整数记录为 `{1,0,0,0,42,0,0,0}`。
+- [x] 复核 `scanFileBinaryObjectSequence`：识别 top-level count 为零的 8 字节 extended header，type 129/131 按小端解读总长度；本 fixture 的 16 字节 BOS 帧恰为 8 字节头 + 8 字节整数记录，后续 `x ` 不属于帧。
+- [x] 复核 `lexer.scanBinaryObjectSequence`：type 129/131 使用小端 u16/u32；长度 16 对 16 字节帧合法。
+- [x] 再次发现报告行号与当前 main 不符：报告称 37734 是 BOS token 失败，但当前 37734 是 OperandStack.Push 的错误分支，BOS 失败断言在 37737。重复出现相同旧行号，不能据此判定当前 main 的修复无效。
+- [ ] 必须取得实际测试工作树的 `git rev-parse HEAD`，并同步到 `origin/main`（至少包含 `ff1b01761ee1e63153377a7138df7187bfcb97ba` 或其后续提交）。
+- [ ] 同步后运行单个失败子测试；若仍失败，按新行号与当前源码继续修复。
+- 状态：帧格式与解码路径复核完成；版本一致性仍待确认。无生产代码或测试代码变更；本地 Go 测试不可由当前 GitHub connector 执行，忽略 CI。
+- 计划续记：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
