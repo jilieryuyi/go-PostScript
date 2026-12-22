@@ -408,6 +408,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	// errors; successful end/clear transitions and permanent-scope restoration
 	// are separately marked as transactional below.
 	dictionaryIntegrityViolation := false
+	permanentDictionaryViolation := false
 	// cleardictstack is a valid operation, but it destroys caller scopes.
 	// If later execution fails, restore the complete entry scope chain.
 	dictionaryRollbackOnError := false
@@ -488,6 +489,12 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if context.steps > executionBudget {
 			context.steps = executionBudget
 			integrityChanged = true
+		}
+		if panicking || operatorPanicked {
+			// A panicking operator aborts the Execute transaction. Unlike an
+			// ordinary returned error, its dispatch accounting is rolled back
+			// together with the callback's protected state.
+			context.steps = stepsAtEntry
 		}
 		if executeErr != nil || panicking {
 			// Random-state changes are Execute-transactional: a later error
@@ -701,6 +708,14 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		if dictionaryMetadataChanged || permanentDictionaryErr != nil {
 			dictionaryIntegrityViolation = true
+			permanentDictionaryViolation = true
+			// Restore the protected metadata immediately so later objects in
+			// this same program execute against the original dictionaries. The
+			// integrity error is deferred until successful completion, allowing
+			// a later language/runtime error to remain the primary result.
+			context.SystemDictionary = systemDictionary
+			context.UserDictionary = userDictionary
+			context.userDictionaryIdentity = userDictionaryIdentity
 		}
 
 		if callbackErr != nil {
@@ -726,12 +741,6 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		if dictionaryEntriesChanged {
 			return fmt.Errorf("vm: operator modified dictionary stack entries")
-		}
-		// Permanent dictionary metadata is protected independently from the
-		// dictionary stack's membership. Reject callback mutation immediately;
-		// Execute's deferred transaction cleanup restores the original pointers.
-		if dictionaryMetadataChanged || permanentDictionaryErr != nil {
-			return fmt.Errorf("vm: operator modified permanent dictionary stack metadata")
 		}
 		if interpreterConfigurationChanged {
 			return fmt.Errorf("vm: operator modified interpreter configuration")
@@ -862,6 +871,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		// Literal objects are completed program work, not speculative effects
 		// of an operator callback. Retain them if a later callback panics.
 		operandValuesAtRecovery = append(operandValuesAtRecovery[:0:0], operandStack.values...)
+	}
+	if permanentDictionaryViolation {
+		return fmt.Errorf("vm: operator modified permanent dictionary stack metadata")
 	}
 	return nil
 }
