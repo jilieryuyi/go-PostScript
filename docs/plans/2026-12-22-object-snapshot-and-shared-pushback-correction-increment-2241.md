@@ -32,3 +32,4 @@ Resolve the reported object-package regressions and the VM test build failure wi
 - `658587c75ea680241cf971db9547732908fcf511` — Handle empty executable snapshots consistently
 - `6315e138fdf154687bb16e24c255910e37dec5cc` — Remove unreachable shared pushback read path
 - `1ff219517c13fd1d5f765e5634eead480680d65a` — Remove obsolete shared pushback continuation state
+- `293863fef40ea58ec9e2ab44dc8924220904d242` — Preserve non-shared pushback read recovery
