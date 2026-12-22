@@ -7257,3 +7257,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage remain pending.
 - [x] Hosted CI results intentionally ignored per user instruction.
 - Plan archive: `docs/plans/2026-12-22-file-close-waits-for-inflight-read-increment-2099.md`.
+
+
+## Increment 2099 — nil File receiver contract
+- [x] Archive the incremental plan before implementation.
+- [x] Add one grouped nil-`*File` receiver test in the existing `object/object_test.go`.
+- [x] Cover all public query, Read, Write, BytesAvailable, UnreadByte, Flush, and Close methods.
+- [x] Verify safe zero/terminal query values and errors for operations requiring a live File; no production change or new test file.
+- [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [x] Ignore hosted CI results per user instruction.
+- Plan archive: `docs/plans/2026-12-22-nil-file-receiver-contract-increment-2099.md`.
+- Test commit: `9c216fd1a38828f2cda13ab78b6697a1d479b9e5`.
