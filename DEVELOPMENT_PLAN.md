@@ -7290,3 +7290,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run `go test ./... -count=1 -v -timeout 10s`; local execution blocked because GitHub DNS resolution fails in this environment.
 - [x] Determine that the supplied diagnostics refer to a stale source snapshot; no duplicate source edits made.
 - Plan: `docs/plans/2026-12-22-reconcile-repeated-test-build-diagnostics-increment-2101.md`.
+
+
+## Increment 2102 — File test API mismatch repair
+- [x] Fix both one-result `file.Write` assertions in object tests.
+- [x] Make typed-nil function/map/slice/channel fixtures satisfy `io.Writer` without invoking their methods.
+- [x] Verify no remaining one-result `file.Write` assignment in object tests.
+- [x] Reconcile reported lexer and VM diagnostics against current main; those specific errors are absent.
+- [ ] Run full Go test command; execution blocked by GitHub DNS failure in this environment.
+- Plan: `docs/plans/2026-12-22-file-test-api-mismatch-repair-increment-2102.md`.
