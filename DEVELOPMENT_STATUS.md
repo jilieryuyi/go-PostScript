@@ -3636,3 +3636,21 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 
 提交：`d19fc826ca071efa30e3ee1e6ff1c2b1ad6562a2`。
 
+## Increment 2204 — IMPLEMENTED / VALIDATION PENDING
+
+### Audit finding
+同模块 `TestTokenFileOperatorBOSByteOrdersAndExtendedHeader` 也对包含 type 131 的结果直接读取 `Children`。这与 Increment 2203 已确认的 runtime-backed `*object.Array` 表示不兼容，可能导致字节序回归测试在 native-real 编码分支误报。
+
+### Changes
+- 在该测试内增加局部数组元素读取逻辑，支持 runtime-backed array 和 inline Children。
+- normal BOS 检查整数 42；extended BOS 检查末尾整数 255，保留 256 项长度检查。
+- 无生产代码修改、无新增测试文件。
+
+### Acceptance
+- [x] 两种数组表示均可读取。
+- [x] normal 与 extended 头部断言均保留。
+- [x] 提交至 main。
+- [ ] BOS 字节序专项及全量 Go 测试通过（尚未执行；忽略 CI）。
+
+提交：`d5d44a1dbfbfa5046dec1fb84126deca677cc956`。
+
