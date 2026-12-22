@@ -9582,3 +9582,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No demonstrated gap or production defect; no redundant test/source modification.
 - [ ] Local Go tests remain unexecuted via the GitHub repository interface. CI ignored.
 - Completion: static implementation/test audit 100%; runtime verification pending.
+
+
+## Increment 2500 — File.write state machine and retry semantics audit
+- [x] Reviewed zero-length writes, writer count validation, error joining, and short-write normalization.
+- [x] Reviewed partial/full committed writes with errors and shared endpoint EOF reopening.
+- [x] Reviewed ordinary Write versus WriteDiscardingUnread pushback and UnreadByte transitions.
+- [x] Confirmed existing regression coverage for invalid-count recovery, deferred read errors, repeated suffix retries, and committed-prefix ordering.
+- [x] No demonstrated gap or production defect; no redundant test/source modification.
+- [ ] Local Go tests remain unexecuted via the GitHub repository interface. CI ignored.
+- Completion: static implementation/test audit 100%; runtime verification pending.
