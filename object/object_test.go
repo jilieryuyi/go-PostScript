@@ -25395,8 +25395,8 @@ func TestReadWriteFileInvalidWriteCountsPreserveDeferredEOFAndPushback(t *testin
 				t.Fatalf("invalid shared Write = %d, %v; want invalid-count error", n, err)
 			}
 			if !file.eof || file.pendingErr != io.EOF || !file.hasPending ||
-				file.pendingByte != 'a' || file.canUnread {
-				t.Fatalf("state after invalid Write: eof=%v pendingErr=%v pending=%v byte=%q canUnread=%v; want deferred EOF and pushed-back a",
+				file.pendingByte != 'a' || !file.canUnread {
+				t.Fatalf("state after invalid Write: eof=%v pendingErr=%v pending=%v byte=%q canUnread=%v; want deferred EOF, pushed-back a, and unread eligibility preserved",
 					file.eof, file.pendingErr, file.hasPending, file.pendingByte, file.canUnread)
 			}
 			if available, err := file.BytesAvailable(); err != nil || available != 1 {
