@@ -22,3 +22,5 @@ Verify a successful shared ReadWrite Flush replaces a still-deferred data-bearin
 
 ## Status
 Static audit and regression authoring complete; runtime verification pending.
+
+- Follow-up review corrected the pre-Flush assertion: `UnreadByte` queues the byte with `coalescePending=false`; the shared writer Flush is the transition that arms coalescing. Commit: `a74bcbf32a46dc255b458da0b9a97652bf6a6edd`.
