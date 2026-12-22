@@ -9543,7 +9543,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Inspected current `object/file.go`: `WriteDiscardingUnread` delegates to the common write path with discard semantics.
 - [x] Confirmed zero-length writes return before mutating unread eligibility or queued pushback.
 - [x] Confirmed discard attempts revoke `canUnread` before the host write; invalid counts preserve shared queued pushback; valid shared writes clear it only after positive committed progress.
-- [ ] Complete the existing-test matrix audit for zero progress, short/full writes, writer errors, invalid counts, and deferred EOF/non-EOF errors.
-- [ ] Add only missing assertions to `object/object_test.go`; no new test file.
-- [ ] Record local Go test results only if executable locally; CI results are ignored.
-- Completion: source inspection 100%; test inventory and regression decision pending.
+- [x] Audited existing grouped regressions for zero progress, partial/full commit, writer errors, invalid counts, queued pushback, and deferred EOF/non-EOF errors.
+- [x] Existing tests cover the relevant transitions; no missing case or production defect was demonstrated, so no redundant test/source change was made.
+- [ ] Local Go test execution remains unavailable through the repository interface; CI results are ignored.
+- Completion: static implementation and test audit 100%; runtime verification pending.
