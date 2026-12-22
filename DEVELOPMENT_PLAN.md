@@ -9284,3 +9284,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 无生产代码修改、无新增测试文件。
 - [ ] 定向测试、VM 包测试及全仓 Go 测试待本地执行；不将 CI 结果作为验收依据。
 - 测试提交：`e6aec81cf4db2012905d579d05d62167840ff825`。
+
+
+## Increment 2316 — File.Flush partial Discard recovery audit
+- [ ] Audit `Discard(n)` partial-progress behavior for nil error, non-EOF error, and full-count-plus-error results.
+- [ ] Reuse/extend existing scripted buffered-reader coverage in `object/object_test.go`; do not add a new test file.
+- [ ] Verify retry semantics, wrapper pushback, UnreadByte eligibility, EOF ownership, and file-open state after interrupted discard.
+- [ ] Modify production code only if a reproducible contract defect is demonstrated.
+- [ ] Run focused Object Flush tests, `go test ./object -count=1`, and `go test ./... -count=1 -v -timeout 10s`; ignore CI results.
+- Status: planned; static review started, no production defect established.
+- Plan archive: `docs/plans/2026-12-22-file-flush-partial-discard-recovery-increment-2316.md`.
