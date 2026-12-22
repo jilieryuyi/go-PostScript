@@ -7027,3 +7027,13 @@
 - 计划：docs/plans/2026-12-22-string-reader-eof-after-readline-ownership-increment-2159.md。
 
 - Increment 2159 follow-up：提交后复核实际 Go 源码转义，修正 bare-CR 判别表达式为 `"line\\r"`，避免将反斜杠字符序列误作回车；修正提交：`b4e97a691776a306871cd3741f04a521d6f9b2ba`。随后尝试浅克隆 main 执行两个专项测试，但运行环境 DNS 无法解析 github.com；未执行成功，CI 继续忽略。
+
+
+## 2026-12-22 — Increment 2160：修复 data+EOF 测试 Reader 丢失未读字节
+- 本轮 token 回归失败不是生产代码提前消费 EOF，而是 vmDataAndErrorReader 测试替身不符合 io.Reader 的分段读取语义：readStreamByte 每次只请求 1 字节，旧 helper 却在第一次调用后标记 done，把剩余数据丢弃并提前返回 EOF。
+- 将 helper 改为维护 offset，缓冲区未覆盖全部剩余数据时只返回数据、不返回终止错误；最后一段数据才伴随原始错误返回。若数据为空，则在首次读取时返回终止错误。
+- 因此 token 可消费完整的 `123 ` 并返回 token，bytesavailable 保留延迟 EOF，后续 read 才观察 EOF 并传播底层 Close 错误。
+- 仅修改既有 vm/vm_test.go；未修改生产代码、未新增测试文件。测试提交：7001a54cb0c61eb13cdb8b148d446ce78b212a7e。
+- 另一个报告名称 TestReadLineThenStringReadersAtEOFCloseOnce 已在 Increment 2159 更名；当前 main 对 LF 后 readstring/readhexstring EOF 断言 open / 0。旧名称及 closed / 1 预期说明测试工作区未同步。
+- 未能在本轮执行 Go 测试；CI 按要求忽略。
+- 计划：docs/plans/2026-12-22-token-deferred-eof-data-error-reader-increment-2160.md。
