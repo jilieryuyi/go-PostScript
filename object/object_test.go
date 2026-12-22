@@ -25185,7 +25185,7 @@ func TestReadWriteFileSharedFlushRetryDrainDataAndErrorPreservesPushback(t *test
 			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readable, stream.staged)
 	}
 	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || file.IsClosed() {
-		t.Fatalf("after first Flush: pushback=%v byte=%q canUnread=%v closed=%v; want b retained, unread revoked, open",
+		t.Fatalf("after first Flush: pushback=%v byte=%q canUnread=%v closed=%v; want a retained, unread revoked, open",
 			file.hasPending, file.pendingByte, file.canUnread, file.IsClosed())
 	}
 
@@ -25197,21 +25197,21 @@ func TestReadWriteFileSharedFlushRetryDrainDataAndErrorPreservesPushback(t *test
 		t.Fatalf("after retry drain error: flushes=%d Buffered=%d Discard=%d readable=%q readHistory=%q; want initial a and retry c consumed once",
 			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readable, stream.readBytes)
 	}
-	if !file.hasPending || file.pendingByte != 'b' || file.canUnread || file.eof || file.pendingErr != nil || file.IsClosed() {
+	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || file.eof || file.pendingErr != nil || file.IsClosed() {
 		t.Fatalf("state after retry drain error: pushback=%v byte=%q canUnread=%v eof=%v pendingErr=%v closed=%v; want pushback retained, unread revoked, nonterminal and open",
 			file.hasPending, file.pendingByte, file.canUnread, file.eof, file.pendingErr, file.IsClosed())
 	}
-	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
-		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
 	}
 
 	if err := file.Flush(); err != nil {
 		t.Fatalf("final Flush after delivering pushback: %v", err)
 	}
 	if stream.flushes != 3 || stream.bufferedCalls != 3 || stream.discardCalls != 1 ||
-		string(stream.readBytes) != "c" || len(stream.readable) != 0 || !file.eof ||
+		string(stream.readBytes) != "ac" || len(stream.readable) != 0 || !file.eof ||
 		file.pendingErr != io.EOF || file.hasPending || file.canUnread || file.IsClosed() {
-		t.Fatalf("final state: flushes=%d Buffered=%d Discard=%d readHistory=%q readable=%q eof=%v pendingErr=%v pushback=%v canUnread=%v closed=%v; want stable EOF without duplicate consumption",
+		t.Fatalf("final state: flushes=%d Buffered=%d Discard=%d readHistory=%q readable=%q eof=%v pendingErr=%v pushback=%v canUnread=%v closed=%v; want initial a and retry c, stable EOF without duplicate consumption",
 			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readBytes, stream.readable,
 			file.eof, file.pendingErr, file.hasPending, file.canUnread, file.IsClosed())
 	}
