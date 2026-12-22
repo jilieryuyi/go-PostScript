@@ -436,6 +436,13 @@ func (f *File) write(p []byte, discardUnread bool) (int, error) {
 	}
 	n, err := f.writer.Write(p)
 	if n < 0 || n > len(p) {
+		// An invalid result cannot describe committed bytes. For an
+		// independent host writer, however, the write attempt still ends
+		// the preceding read history. A shared endpoint keeps its read-side
+		// state intact because no valid write progress was reported.
+		if !f.sharedIO {
+			f.canUnread = false
+		}
 		countErr := fmt.Errorf("object: writer returned invalid count %d for buffer length %d", n, len(p))
 		if err != nil {
 			return 0, errors.Join(countErr, err)
