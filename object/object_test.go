@@ -14790,6 +14790,9 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if err := file.UnreadByte(); err != nil {
 			t.Fatalf("UnreadByte before writer Flush: %v", err)
 		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable with queued pushback before Flush = %d, %v; want 1", available, err)
+		}
 		if err := file.Flush(); !errors.Is(err, flushErr) {
 			t.Fatalf("Flush = %v; want writer error %v", err, flushErr)
 		}
@@ -14966,7 +14969,8 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			flushErr:   flushErr,
 			flushLimit: 1,
 		}
-		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		availabilityStream := &sharedFlushAppendAvailabilityStream{sharedFlushAppendStream: stream}
+		file, err := NewFile(availabilityStream, availabilityStream, nil, FileReadWrite)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -14977,6 +14981,9 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if file.pendingErr != readErr || !file.canUnread || file.hasPending {
 			t.Fatalf("initial state: pendingErr=%v canUnread=%v hasPending=%v; want deferred reader error and eligible last byte",
 				file.pendingErr, file.canUnread, file.hasPending)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable behind deferred reader error = %d, %v; want 0", available, err)
 		}
 		if err := file.UnreadByte(); err != nil {
 			t.Fatalf("UnreadByte before writer Flush: %v", err)
@@ -14992,12 +14999,18 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 				stream.flushes, stream.readable, stream.staged, file.pendingErr, file.hasPending,
 				file.pendingByte, file.canUnread, file.coalescePending, file.IsClosed())
 		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after partial Flush with deferred error = %d, %v; want pushback only (1)", available, err)
+		}
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 			t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
 		}
 		if file.hasPending || file.pendingErr != readErr || !file.canUnread {
 			t.Fatalf("state after pushback delivery: pending=%v pendingErr=%v canUnread=%v; want deferred error retained and last delivered byte eligible",
 				file.hasPending, file.pendingErr, file.canUnread)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable after pushback delivery but before error = %d, %v; want 0", available, err)
 		}
 		if err := file.Flush(); !errors.Is(err, readErr) {
 			t.Fatalf("second Flush after pushback delivery = %v; want deferred reader error %v", err, readErr)
@@ -15007,6 +15020,9 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("state after second partial Flush: flushes=%d readable=%q staged=%q pendingErr=%v pending=%v canUnread=%v closed=%v; want bc published behind deferred error",
 				stream.flushes, stream.readable, stream.staged, file.pendingErr, file.hasPending, file.canUnread, file.IsClosed())
 		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable after second Flush behind deferred error = %d, %v; want 0", available, err)
+		}
 		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
 			t.Fatalf("Read deferred reader error = %d, %v; want original error", n, err)
 		}
@@ -15014,9 +15030,15 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("state after deferred error delivery: pendingErr=%v canUnread=%v; want cleared error and revoked unread history",
 				file.pendingErr, file.canUnread)
 		}
+		if available, err := file.BytesAvailable(); err != nil || available != 2 {
+			t.Fatalf("BytesAvailable after deferred error delivery = %d, %v; want both published bytes (2)", available, err)
+		}
 		var two [2]byte
 		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "bc" {
 			t.Fatalf("Read published input after error delivery = %d, %q, %v; want bc exactly once", n, two[:], err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable after consuming published bytes = %d, %v; want 0 before EOF observation", available, err)
 		}
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("Read after published input = %d, %v; want EOF", n, err)
