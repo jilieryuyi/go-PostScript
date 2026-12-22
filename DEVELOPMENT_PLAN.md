@@ -9812,3 +9812,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
 - 完成度：统计口径修正及静态核查完成，运行验证待执行（约 80%）。
 - 修复提交：f20d55738de923b9492049a0d37304f428035ac8。
+
+## Increment 2373 — 区分共享 Flush 回归中的初始读取与追加消费
+
+- [x] 复核 Increment 2372 后的共享流测试：readBytes 是底层 Reader 的累计读取历史，初始输入 a 本来就会计入；不应通过清空累计历史来改变 fixture 的统计语义。
+- [x] 调整 TestReadWriteFileSharedRepeatedPartialFlushPreservesPushbackOrder：保留完整底层读取历史，单独记录初始读取边界。
+- [x] 分别断言初始输入 a 恰好读取一次、两次部分 Flush 后追加数据 bc 恰好读取一次、完整历史为 abc；wrapper pushback a 的再次交付不增加底层读取量。
+- [x] 保留原有两次部分发布、staged 后缀、pushback/coalescing、最终 abc 交付和延迟 EOF 断言。
+- [x] 仅修改 object/object_test.go，未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s 尚未执行；不使用 CI 结果验收。
+- 完成度：测试统计语义修正与静态审查完成，运行验证待执行（约 80%）。
+- 测试提交：feb70ab5893e3f53bda410c31c1f8b5e770ab44c。
+- 计划归档：docs/plans/2026-12-22-shared-repeated-partial-flush-read-accounting-increment-2373.md。
