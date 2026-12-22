@@ -8786,3 +8786,12 @@
 - 复用 blockingSharedReadWriteFile，无新增 fixture 类型、测试文件或生产逻辑改动。
 - 测试提交：938e1111e79447a4c8ab981b523f58172d3a9dc0。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2484：Close 与共享 WriteDiscardingUnread 并发串行化
+- 审查 Close 的 in-flight Read/Write 等待覆盖，并对照 Increment 2481/2483 的共享 WriteDiscardingUnread 并发入口测试，发现缺少 Close 与该写入入口直接交错的生命周期回归。
+- 在既有 TestFileCloseWaitsForInFlightReadAndWrite 中增加子测试：先阻塞共享 ReadWrite endpoint 的 WriteDiscardingUnread，再并发调用 Close。
+- 断言 Close 不会在写入期间完成、底层 closer 不会提前执行；写入释放后 Close 正常完成，资源仅关闭一次。
+- 复用 blockingSharedReadWriteFile 与 countingFileCloser；只修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
+- 测试提交：fa38c6d7c759163ddccd1f88d70f991f88d3e5d2。
+- Go 测试尚未执行；CI 结果按要求忽略。
