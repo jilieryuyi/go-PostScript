@@ -25445,6 +25445,46 @@ func TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadErr
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after committed output = %d, %v; want EOF", n, err)
 	}
+
+	// A positive short write that also reports an error still commits its
+	// bytes. Preserve pushback and the deferred read error ahead of them.
+	committedErr := errors.New("partial shared write committed before error")
+	partialStream := &sharedWriteCountStream{
+		writeCount: 1,
+		writeErr:   committedErr,
+		readErr:    readErr,
+		data:       []byte("a"),
+	}
+	partialFile, err := NewFile(partialStream, partialStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := partialFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("partial scenario data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := partialFile.UnreadByte(); err != nil {
+		t.Fatalf("partial scenario UnreadByte: %v", err)
+	}
+	if n, err := partialFile.Write([]byte("XY")); n != 1 || !errors.Is(err, committedErr) {
+		t.Fatalf("partial committed Write = %d, %v; want 1 and committed error", n, err)
+	}
+	if !partialFile.hasPending || partialFile.pendingByte != 'a' ||
+		!errors.Is(partialFile.pendingErr, readErr) || !partialFile.coalescePending {
+		t.Fatalf("partial write state: pushback=%v byte=%q pendingErr=%v coalesce=%v; want preserved pushback/error and coalescing",
+			partialFile.hasPending, partialFile.pendingByte, partialFile.pendingErr, partialFile.coalescePending)
+	}
+	if n, err := partialFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("partial scenario Read pushback = %d, %q, %v; want a", n, one[0], err)
+	}
+	if n, err := partialFile.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("partial scenario Read deferred error = %d, %v; want original read error", n, err)
+	}
+	if n, err := partialFile.Read(one[:]); n != 1 || err != nil || one[0] != 'X' {
+		t.Fatalf("partial scenario Read committed byte = %d, %q, %v; want X", n, one[0], err)
+	}
+	if n, err := partialFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("partial scenario Read after committed byte = %d, %v; want EOF", n, err)
+	}
 }
 
 func TestFileWriteDiscardingUnreadZeroProgressRetryPreservesDeferredReadError(t *testing.T) {
