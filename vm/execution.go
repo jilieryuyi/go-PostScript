@@ -397,9 +397,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	randomStateAtEntry := context.randomState
 	stepsAtEntry := context.steps
 	dictionariesAtEntry := append([]*object.Dictionary(nil), dictionaryStack.values...)
-	// Only structural dictionary-stack corruption is rolled back. Valid
-	// begin/end scope changes completed before a language error are observable
-	// PostScript state and must remain available to the caller.
+	// Unauthorized dictionary-stack mutations are always rolled back.
+	// Valid begin-only temporary scopes remain observable after ordinary
+	// errors; successful end/clear transitions and permanent-scope restoration
+	// are separately marked as transactional below.
 	dictionaryIntegrityViolation := false
 	// cleardictstack is a valid operation, but it destroys caller scopes.
 	// If later execution fails, restore the complete entry scope chain.
