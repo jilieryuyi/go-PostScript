@@ -31365,6 +31365,72 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("Read after successful shared write = %d, %v; want EOF", n, err)
 	}
 
+
+	// Repeated write attempts on one shared endpoint must preserve the
+	// deferred read error through zero progress, then expose only the bytes
+	// committed by a partial write and a later successful write.
+	sequenceReadErr := errors.New("deferred read error across repeated writes")
+	firstWriteErr := errors.New("first zero-progress write failure")
+	partialWriteErr := errors.New("second partial write failure")
+	sequenceStream := &sharedWriteCountStream{
+		data: []byte("a"),
+		readErr: sequenceReadErr,
+		writeCounts: []int{0, 1, 1},
+		writeErrors: []error{firstWriteErr, partialWriteErr, nil},
+	}
+	sequenceFile, err := NewFile(sequenceStream, sequenceStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := sequenceFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("sequence data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := sequenceFile.UnreadByte(); err != nil {
+		t.Fatalf("sequence UnreadByte = %v", err)
+	}
+	if n, err := sequenceFile.WriteDiscardingUnread([]byte("xy")); n != 0 || !errors.Is(err, firstWriteErr) {
+		t.Fatalf("first zero-progress write = %d, %v; want 0 and first write error", n, err)
+	}
+	if !sequenceFile.hasPending || sequenceFile.pendingByte != 'a' || !errors.Is(sequenceFile.pendingErr, sequenceReadErr) || sequenceFile.canUnread {
+		t.Fatalf("state after first write: pending=%v byte=%q pendingErr=%v canUnread=%v; want pushback and deferred error retained",
+			sequenceFile.hasPending, sequenceFile.pendingByte, sequenceFile.pendingErr, sequenceFile.canUnread)
+	}
+	if n, err := sequenceFile.WriteDiscardingUnread([]byte("de")); n != 1 || !errors.Is(err, partialWriteErr) {
+		t.Fatalf("second partial write = %d, %v; want 1 and partial write error", n, err)
+	}
+	if sequenceFile.hasPending || !errors.Is(sequenceFile.pendingErr, sequenceReadErr) || sequenceFile.pendingDataEOF {
+		t.Fatalf("state after partial write: pending=%v pendingErr=%v pendingDataEOF=%v; want pushback cleared and deferred read error retained",
+			sequenceFile.hasPending, sequenceFile.pendingErr, sequenceFile.pendingDataEOF)
+	}
+	if n, err := sequenceFile.WriteDiscardingUnread([]byte("z")); n != 1 || err != nil {
+		t.Fatalf("third successful write = %d, %v; want 1, nil", n, err)
+	}
+	if sequenceFile.hasPending || !errors.Is(sequenceFile.pendingErr, sequenceReadErr) || sequenceFile.pendingDataEOF {
+		t.Fatalf("state after third write: pending=%v pendingErr=%v pendingDataEOF=%v; want deferred non-EOF read error retained",
+			sequenceFile.hasPending, sequenceFile.pendingErr, sequenceFile.pendingDataEOF)
+	}
+	if available, err := sequenceFile.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable before deferred error delivery = %d, %v; want 0", available, err)
+	}
+	if n, err := sequenceFile.Read(one[:]); n != 0 || !errors.Is(err, sequenceReadErr) {
+		t.Fatalf("deferred read error delivery = %d, %v; want original error once", n, err)
+	}
+	if sequenceFile.pendingErr != nil {
+		t.Fatalf("pendingErr after delivery = %v; want nil", sequenceFile.pendingErr)
+	}
+	if available, err := sequenceFile.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after deferred error = %d, %v; want two committed bytes", available, err)
+	}
+	for _, want := range []byte{'d', 'z'} {
+		if n, err := sequenceFile.Read(one[:]); n != 1 || err != nil || one[0] != want {
+			t.Fatalf("Read committed sequence byte = %d, %q, %v; want 1, %q, nil", n, one[0], err, want)
+		}
+	}
+	if n, err := sequenceFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after repeated write sequence = %d, %v; want EOF", n, err)
+	}
+
 }
 
 
