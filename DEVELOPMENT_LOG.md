@@ -7773,3 +7773,13 @@
 - 未修改生产代码；未新增测试文件。
 - 测试提交：`2af5f00331fc1e6cfa290a2a6a460fad597cf4d7`。
 - 本轮无法执行本地 Go 测试；定向及全仓验证待本地执行。CI 结果忽略，不宣称测试通过。
+
+
+## 2026-12-22 — Increment 2352：部分共享写入跨越 deferred read-error 边界
+- 扩展既有 `sharedPartialWriteErrorStream`，增加可选的一次性 data+readErr 行为；`readErr == nil` 时保持之前测试行为不变。
+- 在同一 `object/object_test.go` 共享 File 测试组增加 `TestReadWriteFilePartialSharedWriteErrorPreservesPushbackBeforeDeferredReadError`。
+- 回归顺序：reader 返回 `a` + 普通错误；调用方 UnreadByte；writer 部分提交 `b` 并返回写错误；先读取 pushback `a`，再交付原始 deferred read error，之后才允许读取 `b`。
+- BytesAvailable 断言覆盖 1（仅 pushback）、0（延迟错误阻挡底层提交字节）、1（错误交付后底层提交字节可见）。最后读取 `b` 后观察 EOF。
+- 未修改生产代码，未新增测试文件。
+- 测试提交：`bc4d6e7f241f47431e803f7e8d175e48a21a6e5c`。
+- 本轮未执行本地 Go 测试；定向及全仓验证待执行。CI 结果忽略，不宣称测试通过。
