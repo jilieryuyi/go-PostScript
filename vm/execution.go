@@ -737,12 +737,14 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		// replacement as missing permanent dictionaries incorrectly escalates
 		// an ordinary operator error or panic into a permanent-metadata
 		// violation, which would erase completed operand effects.
-		currentDictionaryStack := context.DictionaryStack
-		context.DictionaryStack = dictionaryStack
-		_, permanentDepthErr := context.permanentDictionaryDepth()
-		context.DictionaryStack = currentDictionaryStack
-		if permanentDepthErr != nil {
-			permanentDictionaryErr = permanentDepthErr
+		if !contextStackChanged {
+			currentDictionaryStack := context.DictionaryStack
+			context.DictionaryStack = dictionaryStack
+			_, permanentDepthErr := context.permanentDictionaryDepth()
+			context.DictionaryStack = currentDictionaryStack
+			if permanentDepthErr != nil {
+				permanentDictionaryErr = permanentDepthErr
+			}
 		}
 		if dictionaryMetadataChanged || permanentDictionaryErr != nil {
 			dictionaryIntegrityViolation = true
@@ -762,17 +764,11 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			// stack. In particular, store against a ReadOnly shadow is an
 			// atomic failure: it must neither fall through to an outer dictionary
 			// nor strand the begin scope that exposed the shadow.
-			if name == "store" && len(dictionaryStack.values) > len(dictionariesAtEntry) {
-				preservesEntryPrefix := true
-				for index, dictionary := range dictionariesAtEntry {
-					if dictionaryStack.values[index] != dictionary {
-						preservesEntryPrefix = false
-						break
-					}
-				}
-				if preservesEntryPrefix {
-					dictionaryRollbackOnError = true
-				}
+			if name == "store" {
+				// A failed store is atomic with respect to the dictionary scope
+				// chain. Restore the Execute-entry chain even when the temporary
+				// scope was introduced by an earlier begin in this same program.
+				dictionaryRollbackOnError = true
 			}
 			return fmt.Errorf("vm: operator %s: %w", name, callbackErr)
 		}
