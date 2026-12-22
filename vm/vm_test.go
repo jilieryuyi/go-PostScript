@@ -46955,7 +46955,7 @@ func TestIntegerCopyPreservesScalarObjectMetadata(t *testing.T) {
 	if err := registry.Execute("copy", ctx); err != nil {
 		t.Fatalf("copy scalar objects: %v", err)
 	}
-	want := append(cloneObjectSliceForTest( values), values...)
+	want := append(cloneObjectSliceForTest(values), values...)
 	if !reflect.DeepEqual(ctx.OperandStack.values, want) {
 		t.Fatalf("integer copy stack = %#v; want %#v", ctx.OperandStack.values, want)
 	}
