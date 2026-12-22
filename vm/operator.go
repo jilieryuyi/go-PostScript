@@ -2901,8 +2901,16 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 					return object.Object{}, false, parseErr
 				}
 				if found {
-					if file.HasDeferredDataEOF() {
-						file.MarkDataEOFOrigin("token")
+					// Without a trailing delimiter, EOF is what terminates this
+					// token. The token operation therefore owns the terminal
+					// endpoint and must close it now, propagating Close failures
+					// before the caller's operand stack is changed. A token that
+					// already consumed trailing whitespace takes the branch above
+					// and leaves EOF for the next stream operation.
+					if closeOnEOF {
+						if closeErr := file.Close(); closeErr != nil {
+							return object.Object{}, false, fmt.Errorf("vm: token: close at token EOF: %w", closeErr)
+						}
 					}
 					return tokenObject, true, nil
 				}
