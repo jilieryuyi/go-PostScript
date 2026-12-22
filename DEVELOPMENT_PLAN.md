@@ -10871,3 +10871,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Preserve the distinct regression contract where the input drain itself returns data plus an error: queued wrapper pushback remains unread-eligible because the error arose during this drain, rather than pre-existing at its entry.
 - [x] Reuse existing object tests; no new test file.
 - [ ] Focused and full local Go tests pending; CI results ignored.
+
+
+## Increment 2464 — 明确覆盖 Flush drain 新遇到 data+error 时的 unread 状态
+
+- [x] 复核 Increment 2463 中“Flush 入口前已有 deferred error”与“本次 Read drain 新返回 data+error”两类状态转换。
+- [x] 在既有 TestFileFlushRecoversAfterDataAndErrorFromSameRead 中补充 canUnread=true 断言，明确本次 drain 才产生错误时，已排队的 wrapper pushback 仍保留对应 unread eligibility。
+- [x] 断言失败信息同步输出 canUnread，便于区分 pending byte 保留与 unread eligibility 保留。
+- [x] 复用 object/object_test.go，不新增测试文件，不修改生产逻辑。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试断言已提交并远程静态复核，运行验证待执行（约 85%）。
