@@ -6527,3 +6527,11 @@
 - Asserted no state query completes before Close releases the file mutex; afterward the immutable access mode remains ReadWrite, read/write capabilities are revoked, and IsClosed is true.
 - Reused existing fixture and test file; no production change. Test commit: `5c465638c7bb67ae3048d251986a4e0eb0853c4a`; assertion refinement: `7a94283c56dd2daee6c8727cc9f40ab3fdbdb07b`; plan: `docs/plans/2026-12-22-file-state-queries-serialize-with-close-increment-2098.md`.
 - Runtime validation pending. Hosted CI results intentionally ignored.
+
+
+## Increment 2099 — 2026-12-22: Close waits for an in-flight Read
+- Added a channel-controlled blocking reader to the existing `object/object_test.go` lifecycle tests.
+- Started a Read and waited until it entered the host reader, then invoked Close and verified Close could not complete until the Read was released.
+- Verified the byte is returned successfully before Close completes and the file ends terminally closed with both capabilities revoked.
+- No production change and no additional test file. Runtime validation pending; hosted CI results intentionally ignored.
+- Plan: `docs/plans/2026-12-22-file-close-waits-for-inflight-read-increment-2099.md`.
