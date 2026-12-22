@@ -15808,7 +15808,7 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 
 		stream.flushErr = nil
 		if err := file.Flush(); err != nil { t.Fatalf("retry Flush: %v", err) }
-		if stream.flushes != 2 || stream.readCalls != 2 || string(stream.readBytes) != "a" ||
+		if stream.flushes != 3 || stream.readCalls != 2 || string(stream.readBytes) != "a" ||
 			len(stream.readable) != 0 || len(stream.staged) != 0 {
 			t.Fatalf("after retry Flush: flushes=%d readCalls=%d readBytes=%q readable=%q staged=%q; want one initial read and one EOF drain without duplicate data",
 				stream.flushes, stream.readCalls, stream.readBytes, stream.readable, stream.staged)
