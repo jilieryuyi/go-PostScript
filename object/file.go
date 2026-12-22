@@ -27,7 +27,6 @@ type File struct {
 	access       FileAccess
 	sharedIO     bool
 	closed       bool
-	closeErr     error
 	eof          bool
 	pendingErr   error
 	pendingByte  byte
@@ -125,16 +124,6 @@ func (f *File) CanWrite() bool {
 }
 
 // IsClosed reports whether Close has been called.
-// CloseError reports the error returned by the terminal Close attempt, if any.
-func (f *File) CloseError() error {
-	if f == nil {
-		return fmt.Errorf("object: nil file")
-	}
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	return f.closeErr
-}
-
 func (f *File) IsClosed() bool {
 	if f == nil {
 		return true
@@ -567,11 +556,10 @@ func (f *File) Close() error {
 	f.canUnread = false
 
 	if flushErr != nil && closeErr != nil {
-		f.closeErr = errors.Join(flushErr, closeErr)
-	} else if flushErr != nil {
-		f.closeErr = flushErr
-	} else {
-		f.closeErr = closeErr
+		return errors.Join(flushErr, closeErr)
 	}
-	return f.closeErr
+	if flushErr != nil {
+		return flushErr
+	}
+	return closeErr
 }
