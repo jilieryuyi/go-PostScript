@@ -36296,7 +36296,7 @@ func TestTokenFileOperatorNestedCompositeBoundaries(t *testing.T) {
 		wantString string
 	}{
 		{name: "nested array", source: "[1 [2 3] 4]x", kind: object.ArrayKind},
-		{name: "procedure with escaped nested string", source: "{ (a\\\\)b) [1] }x", kind: object.ProcedureKind},
+		{name: "procedure with escaped nested string", source: "{ (a\\)b) [1] }x", kind: object.ProcedureKind},
 		{name: "nested dictionary", source: "<< /a << /b [1 2] >> >>x", kind: object.DictionaryKind},
 		{name: "escaped parenthesis string", source: "(a\\\\(b\\\\)c)x", kind: object.StringKind},
 		{name: "octal escape consumes at most three digits", source: "(a\\1234b)x", kind: object.StringKind, wantString: "aS4b"},
