@@ -8268,3 +8268,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 运行 BOS 专项与全量 Go 测试（待本地执行）；忽略 CI。
 
 - [x] 补充修复 BOS 共享/独立数组身份及自引用数组测试中的 runtime-backed wrapper 和子数组断言。
+
+- [x] 进一步修复 BOS 基础 sequence 边界及嵌套数组转换测试的 runtime-backed 数组断言。
