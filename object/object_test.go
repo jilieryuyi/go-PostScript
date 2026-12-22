@@ -26449,9 +26449,6 @@ func TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry(t 
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte: %v", err)
 	}
-	if available, err := file.BytesAvailable(); err != nil || available != 1 {
-		t.Fatalf("BytesAvailable with deferred data EOF and pushback = %d, %v; want 1", available, err)
-	}
 
 	if err := file.Flush(); !errors.Is(err, flushErr) {
 		t.Fatalf("first Flush = %v; want published-output error %v", err, flushErr)
@@ -29816,6 +29813,9 @@ func TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF
 	}
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte: %v", err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable with deferred data EOF and pushback = %d, %v; want 1", available, err)
 	}
 
 	if err := file.Flush(); !errors.Is(err, flushErr) {
