@@ -3695,3 +3695,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Increment 2208 追加核对：共享/独立数组 identity 与自引用 BOS 测试也已改用 `tokenTestArrayValues`，保留 identity 比较。
 
 - Increment 2208 追加：基础 BOS sequence 边界与嵌套数组转换断言已统一使用 helper。
+
+
+## Increment 2287 — Identity 别名权限变更入口一致性
+- [x] 增加根视图、嵌套视图、兄弟别名交替收紧权限的回归测试。
+- [x] 覆盖 ReadOnly → ExecuteOnly → NoAccess，以及后创建 alias 的状态继承。
+- [x] 验证 ExecuteOnly 的读取/执行 API 差异和 NoAccess 的执行拒绝。
+- [x] 测试集中在既有 object/object_test.go，无生产代码变更、无新增测试源文件。
+- [ ] 定向测试、object 包测试及全仓测试：待 Go 执行环境验证。
+- [ ] CI 结果按用户要求忽略。
+- 测试提交：fc933fd5f867505527c8a9671e1ca3fa4aa0b3b7。
