@@ -10919,3 +10919,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将 Increment 2467 新增测试调整为验证数据+错误后 pushback 与 unread 资格保留、重复 UnreadByte 被拒绝、pushback 可交付、重试 Flush 最终 drain 至 EOF。
 - [ ] 运行两个报告失败用例、相关 Flush retry/pushback 用例、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；GitHub 文件接口无法执行 Go 命令，CI 结果忽略。
 - 完成度：生产修复、回归测试及远程静态复核完成；Go 运行验证待执行（约 85%）。
+
+## Increment 2469 — Flush drain 错误中止时显式恢复 pushback unread 资格
+
+- [x] 针对 Increment 2468 修复后仍报告的两个失败用例，增加 drain 前资格快照与成功推进标记。
+- [x] 仅当底层读取以非 EOF 错误中止、此前没有成功 drain、且 wrapper pushback 仍排队时恢复快照中的 canUnread；此前已成功推进或 pushback 已变化时不恢复。
+- [x] 沿用 object/object_test.go 中两个既有失败用例和 Increment 2468 回归，不新增测试文件。
+- [ ] 运行专项及全量 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：代码修改和远程静态复核完成，Go 测试待执行（约 85%）。
