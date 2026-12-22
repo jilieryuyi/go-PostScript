@@ -11331,3 +11331,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试函数及 sharedWriteCountStream 的 writeCounts/writeErrors，无新增测试文件、函数、fixture 或生产代码修改。
 - [ ] 执行专项测试、object 包及全仓 Go 测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
 - 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2509 — 非法写入与零长度写入期间保持共享 data-bearing EOF
+
+- [x] 扩展既有 `TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError`，覆盖共享 Reader 返回 data+EOF、UnreadByte 后的负数 writer count。
+- [x] 验证非法 discard 写入返回 invalid-count 诊断及 host writer error，同时保留 pushback、pending EOF、pendingDataEOF、eof 和 observedDataEOF 元数据。
+- [x] 验证紧随其后的零长度 `WriteDiscardingUnread(nil)` 是严格 no-op，不触碰 pushback 与任何 EOF 元数据；BytesAvailable 仍返回 pushback 字节。
+- [x] 验证先读取 pushback，再交付延迟 EOF；随后有效写入重新开启共享 EOF epoch，读取新写入字节后再次到达 EOF。
+- [x] 复用既有测试函数及 sharedWriteCountStream，无新增测试文件、函数、fixture 或生产代码修改。
+- [ ] 执行专项测试、object 包及全仓 Go 测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
+- 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
