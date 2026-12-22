@@ -2942,3 +2942,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Current VM source has no three-result `OperandStack.Pop()` assignments.
 - [ ] Runtime test execution pending; checkout blocked by DNS resolution failure.
 - Hosted CI results ignored.
+
+
+## Increment 2103 — VM TEST BUILD FIXES COMMITTED
+- [x] ExecutionStack.Peek calls replaced with direct stack backing-value inspection after length validation.
+- [x] Dictionary.Get test uses (value, found, error).
+- [x] Undefined `before` snapshot declared at use site.
+- [x] vmChunkedTerminalReader exposes test-only Len helper.
+- [x] Removed direct references to object.File private eof/pendingErr fields; tests verify public Read returns EOF and lifecycle remains open as expected.
+- [x] Static scan: no remaining unsupported ExecutionStack.Peek, reader.Len, File private field, stale before assignment, or two-result dictionary.Get pattern.
+- [ ] Runtime test execution pending; GitHub DNS resolution unavailable.
+- Lexer/object diagnostics in the supplied output are from stale source snapshots; current main already contains those fixes.
+- Hosted CI results ignored.
