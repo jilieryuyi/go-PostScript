@@ -7948,3 +7948,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 同步 main 后执行专项及完整 Go 测试；CI 忽略。
 - 状态：测试输入修正已提交，待本地验证。
 - 计划：docs/plans/2026-12-22-token-cr-delimiter-fixture-increment-2177.md。
+
+## Increment 2178 — Token/ReadLine CR failure报告与 main 工作树同步
+- [x] 核对 main 当前 HEAD 与三条失败用例对应的实际源码。
+- [x] 确认前两个 EOF 测试的断言已要求 NameKind、Executable=true 和 Boolean true，与失败日志打印的对象值一致；日志不能由当前 main 断言触发。
+- [x] 确认第三个 CR pushback fixture 在 main 已由复合字符串 `(x)\rZ\n` 修正为原子名称 `x\rZ\n`，从而实际覆盖 token 消费 CR 分隔符。
+- [x] 复核 vm/operator.go：原子 token 消费终止 CR；readline 的 CR lookahead 对非 LF 字节执行 UnreadByte；无需改变运行时语义。
+- [x] 无新增测试文件，保留 vm/vm_test.go 同模块集中测试。
+- [ ] 在同步到本计划记录的 main HEAD 后运行三条专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前工作流无本地 Go 执行环境，CI 结果忽略。
+- 状态：远程源码/测试核对与诊断完成；运行验证待执行。
+- 计划：docs/plans/2026-12-22-token-readline-cr-report-main-sync-increment-2178.md。
+- 诊断基线 HEAD：`7a2b93b0ef609ebddb7637810be176267174609d`（本计划归档提交之后 main 仅增加本计划文档提交）。
