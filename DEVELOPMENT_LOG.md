@@ -6431,3 +6431,12 @@
 - Source commit: 2d2a2a6fc1c8d8bb3e44015c7d078120b4f8b90a.
 - Runtime tests and hosted CI validation pending.
 - Plan archive: docs/plans/2026-12-22-flushfile-transient-error-recovery-increment-2086.md.
+
+
+## 2026-12-22 — Increment 2087
+- Extended the existing transient flushfile recovery test with a lower-stack sentinel.
+- Verified failure preserves the complete operand stack (sentinel followed by file), while successful retry consumes only the file operand.
+- Kept coverage in vm/vm_test.go; no production change or additional test file.
+- Source commit: 99f774d1b02a233b8c294c66077a150e19589d04.
+- Runtime tests and hosted CI validation pending.
+- Plan archive: docs/plans/2026-12-22-flushfile-stack-preservation-increment-2087.md.
