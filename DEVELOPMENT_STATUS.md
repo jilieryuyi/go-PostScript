@@ -5730,3 +5730,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 修正 Flush EOF ownership 回归中第一次 partial Flush 的 staged 长度期望：发布 `ag` 后、追加 `!` 前剩余 `ain`，长度为 3；追加后为 `ain!`，长度为 4。后两轮仍为 2、0。
 - 无生产代码修改；复用既有 object/object_test.go 测试与 fixture，无新增文件/函数/fixture。
 - [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2553 — TEST EXTENDED / GO TEST RUN PENDING
+- 在既有共享 ReadWrite 状态转换测试中增加 writer Flush 已发布数据、input drain 随后连续 100 次零进度并返回 io.ErrNoProgress 的场景。
+- 验证失败后数据仍在共享 reader 中且未重复发布；File 保持打开、未建立 EOF ownership。恢复 reader 后重试 Flush，数据恰好消费一次并建立 flushfile EOF。
+- 复用 object/object_test.go 原测试函数和 sharedFlushAppendStream；无生产代码修改、无新增测试函数/fixture/文件。测试提交：f8b33044bb22d2a0469e45f3aef9d6667d3d6b71。
+- [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
