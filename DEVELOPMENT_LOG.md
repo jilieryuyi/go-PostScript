@@ -6737,3 +6737,11 @@
 - Updated inaccessible destination checks to assert observer access equals destination access, read ExecuteOnly arrays through ExecutableValues, and avoid prohibited reads for NoAccess.
 - Combined with Increment 2122, all discovered test assertions that attempted ordinary reads through ExecuteOnly/NoAccess Array aliases in the affected nested-view failure tests now respect shared Array access semantics.
 - Production source unchanged; runtime Go tests remain unexecuted through the GitHub editing interface. CI ignored.
+
+
+## 2026-12-22 — Increment 2124
+- Fixed two additional stale VM tests surfaced by the latest failure report: nested managed Array `put` and `get` failure cases still read the original backing Array through `Get` after restricting a view to ExecuteOnly or NoAccess.
+- Added a full-range observer alias before restriction, asserted that its access mode tracks the view, and validated contents through the access-appropriate public API. NoAccess deliberately skips reads because the API correctly rejects them.
+- Kept failure atomicity checks and all tests in the existing `vm/vm_test.go`; production code unchanged.
+- Commit: `d248e8e0203172fd79fe8b2f57ab866c097eef8e`.
+- Go tests were not executable through the remote GitHub editing interface. CI ignored.
