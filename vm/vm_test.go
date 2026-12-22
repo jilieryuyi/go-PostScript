@@ -43618,8 +43618,16 @@ func TestExecInlineArrayExpansionCapacityIsAtomic(t *testing.T) {
 			t.Fatalf("operand stack depth = %d, want preserved array only", context.OperandStack.Len())
 		}
 		got, err := context.OperandStack.Peek(0)
-		if err != nil || got.Kind != object.ArrayKind || !reflect.DeepEqual(got.Children, children) {
+		if err != nil || got.Kind != object.ArrayKind || got.Children != nil {
 			t.Fatalf("preserved array = %#v, %v", got, err)
+		}
+		backing, ok := got.Value.(*object.Array)
+		if !ok || backing == nil {
+			t.Fatalf("preserved inline array backing = %#v, want runtime array", got.Value)
+		}
+		values, err := backing.Values()
+		if err != nil || !reflect.DeepEqual(values, children) {
+			t.Fatalf("preserved inline array values = %#v, %v; want %#v", values, err, children)
 		}
 		if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil {
 			t.Fatal("failed inline exec retained pending work or execution state")
