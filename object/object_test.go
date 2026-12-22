@@ -28788,3 +28788,52 @@ func TestFileCloseWaitsForInFlightSharedWrite(t *testing.T) {
 			stream.flushCalls, stream.closeCalls, file.IsClosed())
 	}
 }
+
+
+func TestFileCloseWaitsForInFlightRead(t *testing.T) {
+	reader := &blockingFileReader{started: make(chan struct{}), release: make(chan struct{})}
+	writer := &flushTestWriter{}
+	closer := &countingFileCloser{}
+	file, err := NewFile(reader, writer, closer, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	readResult := make(chan error, 1)
+	go func() {
+		var b [1]byte
+		n, err := file.Read(b[:])
+		if err == nil && (n != 1 || b[0] != 'x') {
+			err = fmt.Errorf("Read() = %d, %q, nil; want 1, x", n, b[:n])
+		}
+		readResult <- err
+	}()
+	select {
+	case <-reader.started:
+	case <-time.After(time.Second):
+		t.Fatal("Read did not enter the blocking reader")
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- file.Close() }()
+	select {
+	case err := <-closeResult:
+		t.Fatalf("Close completed while Read was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+	if writer.flushes != 0 || closer.calls != 0 {
+		t.Fatalf("Close touched endpoints before Read completed: flushes=%d closes=%d; want 0, 0", writer.flushes, closer.calls)
+	}
+
+	close(reader.release)
+	if err := <-readResult; err != nil {
+		t.Fatalf("in-flight Read: %v", err)
+	}
+	if err := <-closeResult; err != nil {
+		t.Fatalf("Close after Read: %v", err)
+	}
+	if writer.flushes != 1 || closer.calls != 1 || !file.IsClosed() {
+		t.Fatalf("endpoint calls/state: flushes=%d closes=%d IsClosed=%v; want 1, 1, true",
+			writer.flushes, closer.calls, file.IsClosed())
+	}
+}
