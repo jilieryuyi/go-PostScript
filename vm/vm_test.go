@@ -31262,6 +31262,67 @@ func TestTokenOperatorRemainderInheritsReadOnlyAccess(t *testing.T) {
 	}
 }
 
+func TestCloseFileOperatorFlushErrorStillFinalizesAndRetries(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	flushErr := errors.New("closefile flush failed but close succeeds")
+	writer := &vmFlushWriter{flushErr: flushErr}
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(nil, writer, closer, object.FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(19)}
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
+	if err := interpreter.Execute(program); !errors.Is(err, flushErr) {
+		t.Fatalf("closefile error = %v; want %v", err, flushErr)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel, fileValue}) {
+		t.Fatalf("operands after closefile flush error = %#v; want sentinel and file", context.OperandStack.values)
+	}
+	if !file.IsClosed() {
+		t.Fatal("file must be terminally closed when Flush fails")
+	}
+	if writer.flushes != 1 || closer.calls != 1 {
+		t.Fatalf("flush/close calls = %d/%d; want 1/1", writer.flushes, closer.calls)
+	}
+	if n, writeErr := file.Write([]byte("x")); n != 0 || writeErr == nil || !strings.Contains(writeErr.Error(), "closed") {
+		t.Fatalf("Write after failed closefile = %d, %v; want closed-file error", n, writeErr)
+	}
+	if flushErr := file.Flush(); flushErr == nil || !strings.Contains(flushErr.Error(), "closed") {
+		t.Fatalf("Flush after failed closefile = %v; want closed-file error", flushErr)
+	}
+
+	// The first attempt has already finalized the resource. Retrying the
+	// retained closefile operand should succeed without touching it again.
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("closefile retry after flush error: %v", err)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) {
+		t.Fatalf("operands after closefile retry = %#v; want sentinel only", context.OperandStack.values)
+	}
+	if writer.flushes != 1 || closer.calls != 1 {
+		t.Fatalf("flush/close calls after retry = %d/%d; want exactly 1/1", writer.flushes, closer.calls)
+	}
+}
+
 func TestCloseFileOperatorPropagatesCloseErrorAtomically(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
