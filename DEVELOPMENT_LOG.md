@@ -8942,3 +8942,12 @@
 - 复用既有测试函数与 stream fixture；无生产代码修改或新测试文件。
 - 测试提交：edbcc708b0db141257936bed13ec538fc9f8bdc6。
 - Go 测试待本地执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2501：部分成功的 discard-unread 写入清除共享 EOF
+- 扩展 `TestReadWriteFilePartialSharedWriteClearsEOFAndPreservesWriteResult`，把普通 Write 和 WriteDiscardingUnread 纳入同一测试矩阵。
+- 两种 API 分别覆盖 writer 部分提交后返回自定义错误，以及部分提交但无错误（File 返回 ErrShortWrite）。
+- 验证有效正进度会清除共享 EOF，即使写入最终返回错误；提交前缀可读，读取耗尽后再次得到 EOF。
+- 仅扩展既有 Object 测试，无生产代码修改、新测试函数、fixture 或测试文件。
+- 测试提交：5ad8c851a07f0738f8845735e1e0a331da3add2b。
+- Go 测试待本地执行；CI 结果忽略。
