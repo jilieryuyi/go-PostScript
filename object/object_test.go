@@ -15766,7 +15766,7 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			flushLimit:  1,
 			flushErr:    flushErr,
 		}
-		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		file, err := NewFile(&sharedFlushAppendAvailabilityStream{sharedFlushAppendStream: stream}, stream, nil, FileReadWrite)
 		if err != nil {
 			t.Fatal(err)
 		}
