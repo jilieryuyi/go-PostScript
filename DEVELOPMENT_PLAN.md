@@ -11590,3 +11590,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用现有 `object/object_test.go` 测试函数与 `sharedWriteCountStream` fixture；无生产代码修改、无新增测试文件/函数/fixture。
 - [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
 - 完成度：测试代码与计划记录已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2536 — 普通共享短写的 ErrShortWrite 与 deferred error 顺序
+
+- [x] 在现有共享写入序列测试中增加普通 `Write` 短写（底层返回正进度但无错误）场景，确认包装层返回 `io.ErrShortWrite`。
+- [x] 覆盖 queued pushback 与 deferred non-EOF reader error 并存时的短写：保留 pushback、coalescing 资格及原始 deferred error。
+- [x] 验证 BytesAvailable 在错误交付前只报告 pushback；读取顺序为 pushback → 原始 reader error → 已提交短写前缀，且最终 EOF 正确。
+- [x] 复用现有 `object/object_test.go` 测试段及 `sharedWriteCountStream` fixture；无生产代码修改、无新增测试文件/函数/fixture。
+- [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
+- 完成度：测试代码与计划记录已提交，Go 运行验证待本地执行（约 85%）。
