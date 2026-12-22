@@ -8392,3 +8392,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地必须同步 origin/main 后重新编译并执行目标测试，再运行完整 go test ./... -count=1 -v -timeout 10s；若仍输出旧测试名/旧行号，需检查实际执行目录、工作树分支、未提交改动或缓存/日志来源。当前工具不能执行 Go 命令。忽略 CI。
 - 状态：远端修复已存在；本轮没有重复改代码，等待基于最新源码产生的新测试结果。
 - 关联代码提交：851b3a393b192280c02e0f6f9c5f4c0ed758002d；Increment 2221 计划提交：a68ef41f9c41fa2b57d6d02db3bcc8e372e1b44f。
+
+## Increment 2223 — 修复 BOS token EOF/空字符串及 Composite Array view 权限测试
+- [x] 修复 vm/operator.go 的 scanFileToken：干净 EOF 返回 false 时不再隐式关闭调用方拥有的 File；显式 closefile 仍负责关闭，BOS 截断路径仍保留其独立错误处理。
+- [x] 修复 normalizeRuntimeObject：递归规范化 Children 中的嵌套对象，确保 BOS 数组内的 StringKind 子对象也转换为 *object.String，而不只规范化最外层 token。
+- [x] 修正 TestCompositeAccessRestrictionsPropagateAcrossViews：保留 Procedure Identity 共享权限状态验证；Array.Slice view 改为独立权限快照验证，并验证 view 仍读取共享 backing 元素。
+- [x] 同步修正该测试中的 zero-value Array view 子测试，断言零值源数组与新建 view 的权限快照独立。
+- [x] 所有测试修改仍集中在 vm/vm_test.go；生产修复集中在 vm/operator.go；不新增测试文件。
+- [ ] 本地执行 gofmt -w vm/operator.go vm/vm_test.go、三个目标测试及完整 go test ./... -count=1 -v -timeout 10s；当前工具无法执行 Go 命令，结果待本地验证。忽略 CI。
+- 状态：生产代码与冲突测试断言已提交 main；格式化和运行验证待本地执行。
+- 提交：e2830f372308ae1b1e8e97e619cd2d8df5d0f792、db99a606151796f89ce642782209bffc23c74703、07b2d8d9d6ad0bdc93ad0672f5dfa851fe18fdda、ef93e2a9ac173dda55a29dc37d34a4bc7fc0eebe。
