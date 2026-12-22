@@ -9917,3 +9917,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 `object/object_test.go`，不修改生产代码、不新增测试文件。
 - [ ] 本地执行两个失败用例及 `go test ./... -count=1 -v -timeout 10s` 待验证；忽略 CI 结果。
 - 完成度：断言修正与静态核对完成，运行验证待执行（约 80%）。
+
+
+## Increment 2382 — 共享 Flush 连续非法 Reader count 失败后的 Pushback 恢复
+
+- [x] 审计 Increment 2378/2379 的共享 Flush 非法 Reader count 测试：现有覆盖仅模拟一次非法 count 后立即恢复。
+- [x] 扩展既有 `sharedFlushInvalidCountStream` fixture，以可选开关在连续两次输入排空尝试中返回非法 count；默认行为保持兼容。
+- [x] 在 object/object_test.go 同一共享 Flush 测试组新增 `TestReadWriteFileSharedFlushPreservesPushbackAcrossRepeatedInvalidReaderCounts`。
+- [x] 验证两次 Flush 均保留 invalid-count 诊断及底层 cause，已发布字节不重复发布，pushback `a` 与 coalescing 状态持续保留。
+- [x] 验证第三次 Flush 成功后追加字节 `b` 仅被底层读取一次，累计读取历史为 `ab`，pushback/coalescing 清理并建立稳定 Flush EOF。
+- [x] 仅修改既有 object/object_test.go，复用现有 fixture；未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归测试、fixture 扩展及静态审查完成，运行验证待执行（约 80%）。
+- 测试提交：2babb8ec35c3b2bcd6e1b75dfd2cead10c791486。
+- 计划归档：`docs/plans/2026-12-22-shared-flush-repeated-invalid-reader-count-retry-increment-2382.md`。
