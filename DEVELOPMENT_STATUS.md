@@ -3962,3 +3962,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归扩展、静态审查及计划记录 100%；Go 运行验证待执行（整体约 85%）。
 - 测试提交：`85b85805efc138010027977ed86e3a0111a377b3`、`70e3ac3b55197e681215c198fa8a3cae84ef7d5e`。
 - 计划归档：`docs/plans/2026-12-22-file-close-error-retention-increment-2320.md`。
+
+
+## Increment 2321 — REGRESSION EXTENDED / LOCAL VALIDATION PENDING
+- [x] 补充 HasCloser() 在 Close 前后及资源释放后的状态断言。
+- [x] 补充 HasDeferredDataEOF() 在数据+EOF、pushback 排队、pushback 消费及 EOF 交付过程中的状态断言。
+- [x] 补充 HasPendingByte() 在 pushback 建立、消费、Close 后的状态断言。
+- [x] nil receiver 对上述三个状态查询均返回 false。
+- [x] 复用 object/object_test.go，无新增测试文件；静态审查未发现生产代码缺陷。
+- [ ] 本地执行定向 File 测试、object 包测试及全仓 Go 测试；忽略 CI 结果。
+- 完成度：回归扩展与静态审查 100%；Go 运行验证待执行（整体约 85%）。
+- 测试提交：`b50e8f669b940e55a604b08429f6184eec002d87`。
+- 计划归档：`docs/plans/2026-12-22-file-state-query-contract-increment-2321.md`。
