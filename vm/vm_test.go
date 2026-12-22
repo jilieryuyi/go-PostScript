@@ -45306,7 +45306,11 @@ func TestProcedurePutIntervalEmptySourceBoundariesAndAtomicity(t *testing.T) {
 func TestProcedureCopyEmptySourceAndDestinationAtomicity(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	newProcedure := func(children ...object.Object) object.Object {
-		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: cloneObjectSliceForTest( children)}
+		// An empty procedure is a valid, non-nil empty child sequence. Keep it
+		// distinct from a malformed procedure whose Children field is nil.
+		contents := make([]object.Object, len(children))
+		copy(contents, children)
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: contents}
 	}
 	newArray := func(access object.Access) *object.Array {
 		array := object.ArrayFrom(nil)
@@ -45909,7 +45913,9 @@ func TestNestedAndEmptyIntervalViewCopy(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		want := []int64{1, 2, 3, 40, 50}
+		// The nested destination is backing[2:4], so copying source
+		// [30, 40] updates exactly those two slots.
+		want := []int64{1, 2, 30, 40, 5}
 		for i, expected := range want {
 			if got := values[i].Value; got != expected {
 				t.Fatalf("backing[%d] = %v, want %d; full=%#v", i, got, expected, values)
@@ -45962,9 +45968,15 @@ func TestNestedAndEmptyIntervalViewCopy(t *testing.T) {
 		}}
 		outer := interval(t, ctx, destinationProcedure, 0, 2)
 		emptyDestination := interval(t, ctx, outer, 1, 0)
-		stackBefore := cloneObjectSliceForTest( ctx.OperandStack.values)
-		childrenBefore := cloneObjectSliceForTest( destinationProcedure.Children)
-		err := runCopy(t, ctx, source, emptyDestination)
+		if err := ctx.OperandStack.Push(source); err != nil {
+			t.Fatal(err)
+		}
+		if err := ctx.OperandStack.Push(emptyDestination); err != nil {
+			t.Fatal(err)
+		}
+		stackBefore := cloneObjectSliceForTest(ctx.OperandStack.values)
+		childrenBefore := cloneObjectSliceForTest(destinationProcedure.Children)
+		err := registry.Execute("copy", ctx)
 		if err == nil || !strings.Contains(err.Error(), "exceeds destination length") {
 			t.Fatalf("copy error = %v, want empty-destination capacity error", err)
 		}
