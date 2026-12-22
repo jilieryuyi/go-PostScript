@@ -8384,3 +8384,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 gofmt -w vm/vm_test.go、三个目标测试、相关 Array/dictstack 测试及完整 go test ./... -count=1 -v -timeout 10s；当前接口无法运行 Go 命令，测试待本地验证。忽略 CI。
 - 状态：测试断言修正已提交 main；格式化与运行验证待本地执行。
 - 提交：851b3a393b192280c02e0f6f9c5f4c0ed758002d。
+
+## Increment 2222 — 复核重复的 dictstack/getinterval 旧失败报告
+- [x] 重新检查 main 分支 vm/vm_test.go；旧测试名 TestDictStackResultViewSharesAccessRestrictionsWithDestination、TestDictStackWithEmptyDictionaryStackReturnsEmptySharedView 均已不存在。
+- [x] 全文检索本次报告的三条旧失败断言文本，均为 0 匹配；当前测试已由 Increment 2221 改为独立权限快照验证。
+- [x] 确认当前远端 vm/vm_test.go 文件 SHA：ddee05666ceb45e0b144eb675ad7a256c737044d。
+- [ ] 本地必须同步 origin/main 后重新编译并执行目标测试，再运行完整 go test ./... -count=1 -v -timeout 10s；若仍输出旧测试名/旧行号，需检查实际执行目录、工作树分支、未提交改动或缓存/日志来源。当前工具不能执行 Go 命令。忽略 CI。
+- 状态：远端修复已存在；本轮没有重复改代码，等待基于最新源码产生的新测试结果。
+- 关联代码提交：851b3a393b192280c02e0f6f9c5f4c0ed758002d；Increment 2221 计划提交：a68ef41f9c41fa2b57d6d02db3bcc8e372e1b44f。
