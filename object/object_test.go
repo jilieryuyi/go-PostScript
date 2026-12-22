@@ -23990,14 +23990,14 @@ func TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite(t *testing.T) {
 		t.Fatalf("observe EOF = %d, %v; want 0, EOF", n, err)
 	}
 
-	// Empty discard-unread writes must not reopen the shared EOF epoch or
-	// revoke the last successfully read byte's unread eligibility.
+	// Empty discard-unread writes must not reopen the shared EOF epoch.
+	// The preceding zero-byte EOF read already revoked UnreadByte eligibility.
 	for _, input := range [][]byte{nil, {}} {
 		if n, err := file.WriteDiscardingUnread(input); n != 0 || err != nil {
 			t.Fatalf("empty WriteDiscardingUnread(%v) = %d, %v; want 0, nil", input, n, err)
 		}
-		if !file.eof || !file.canUnread || file.hasPending {
-			t.Fatalf("state after empty discard write: eof=%v canUnread=%v pending=%v; want EOF and unread eligibility preserved without pushback",
+		if !file.eof || file.canUnread || file.hasPending {
+			t.Fatalf("state after empty discard write: eof=%v canUnread=%v pending=%v; want EOF retained, unread eligibility revoked, and no pushback",
 				file.eof, file.canUnread, file.hasPending)
 		}
 		if available, err := file.BytesAvailable(); err != nil || available != -1 {
@@ -24007,18 +24007,15 @@ func TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite(t *testing.T) {
 			t.Fatalf("Read after empty discard write = %d, %v; want stable EOF", n, err)
 		}
 	}
-	if err := file.UnreadByte(); err != nil {
-		t.Fatalf("UnreadByte after empty discard writes at EOF: %v", err)
+	if err := file.UnreadByte(); err == nil || !strings.Contains(err.Error(), "no byte is available") {
+		t.Fatalf("UnreadByte after empty discard writes at EOF = %v; want unavailable-byte error", err)
 	}
-	if !file.hasPending || file.pendingByte != 'a' || !file.eof {
-		t.Fatalf("state after EOF UnreadByte: pending=%v byte=%q eof=%v; want pushed-back a and retained EOF",
-			file.hasPending, file.pendingByte, file.eof)
-	}
-	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
-		t.Fatalf("Read restored EOF byte = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	if !file.eof || file.canUnread || file.hasPending {
+		t.Fatalf("state after rejected EOF UnreadByte: eof=%v canUnread=%v pending=%v; want EOF retained without unread eligibility or pushback",
+			file.eof, file.canUnread, file.hasPending)
 	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
-		t.Fatalf("Read EOF after restored byte = %d, %v; want EOF", n, err)
+		t.Fatalf("Read after rejected EOF UnreadByte = %d, %v; want EOF", n, err)
 	}
 
 	if n, err := file.Write([]byte("b")); n != 1 || err != nil {
