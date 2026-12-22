@@ -8377,3 +8377,11 @@
 - 确认状态查询不会额外触发 endpoint 调用；只修改 object/object_test.go，无新增文件及生产代码改动。
 - 测试提交：e9208db34f24c88e4b69d854037e24155e5759c2。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2438 补充修复：初始化 Flush gate
+- 根据用户反馈修复 TestConcurrentSharedFileStateQueriesWaitForCloseToFinish 的 panic。
+- 根因：File.Close 对共享 ReadWrite endpoint 先执行 Flush；fixture 的首次 Flush 无条件 close(flushStarted) 并等待 flushRelease，而测试未初始化这两个 channel。
+- 修复：测试初始化两个 Flush channel，并预先关闭 flushRelease，让 Flush 通过；继续单独阻塞底层 Close，以验证状态查询锁同步。
+- 修复提交：3b7c13d0cad8f69ed32075ea44d6300dc68e7af1。
+- 定向及全量 Go 测试尚待重跑。
