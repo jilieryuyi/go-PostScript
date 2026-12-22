@@ -7057,3 +7057,5 @@
 - 代码提交：8ca8143926a02239cf954599f4e43d9756c9f723。
 - 测试沿用 vm/vm_test.go 现有用例，没有新增测试文件。专项与全量 Go 测试尚未执行；CI 忽略。
 - 计划：docs/plans/2026-12-22-token-whitespace-terminator-deferred-eof-increment-2162.md。
+
+- 后续复核将 EOF 兜底条件放宽为语法验证：若 EOF 到达时缓冲区尾部为空白，先尝试去掉该空白解析一个完整对象；只有解析成功才将 EOF 留给后续操作。这样不依赖 atomic 分类状态，避免分类与 EOF 边界不一致。补充提交：f516c5984b744ce0e611fed60a2070188184e4d1。
