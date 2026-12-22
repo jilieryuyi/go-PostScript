@@ -4136,3 +4136,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：表驱动回归覆盖已添加并回读；本地运行验证待执行（约 90%）。
 - 测试提交：a24ba65c3a2d1a5d14250fdff826ceb251efd003。
 - 计划归档：docs/plans/2026-12-22-failed-close-capabilities-all-access-modes-increment-2335.md。
+
+
+# Increment 2336 — File.Close 与进行中的 I/O 串行化
+
+- 范围：验证 Read/Write 正在执行时 Close 是否等待端点 I/O 完成，避免提前释放 reader/writer/closer。
+- 已完成：静态确认 Read、Write、Close 共用 File.mu，且锁覆盖底层端点调用；确认并发 Close/CloseError 已有测试，避免重复覆盖。
+- 待办：在 object/object_test.go 复用现有阻塞式 fixture，补充 blocked Read/Write 与 Close 的同步回归；必要时再修改生产代码。
+- 验收：定向并发测试重复运行、object 包测试、全仓 go test；忽略 CI。
+- 完成度：计划与静态审查 100%；测试实现及本地验证 0%（整体约 25%）。
+- 计划归档：docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md。
