@@ -6101,3 +6101,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`0083623f2a774e6d77dc2408e4b08a83028c840e`、`4b2661d4310a066ea33d3b81986d49ba1fcbbdd7`。
 - 计划提交：`925dc355ec4c72020a58d938e25a0b8b5fb2010c`。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-fresh-unread-history-increment-2601.md`。
+
+
+## Increment 2602 — 后续 invalid Discard 使新 unread history 失效
+
+- [x] fixture 支持指定 Discard 调用返回异常计数。
+- [x] 覆盖首次异常恢复后建立新 unread history，再次 Flush 遇到 invalid Discard 的状态转换。
+- [x] 确认 pushback 保留、canUnread 撤销、host 后续字节未被误消费。
+- [x] 测试仍集中于 `object/object_test.go`；无生产代码及新测试文件。
+- [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
+- 完成度：静态审查与回归编写 100%；运行验证待执行。
+- 测试提交：`2a2d770f1a993de1c8e6e0b7649f124f681c9964`。
+- 计划提交：`72518916d3c1c96de19b9b7aee2355e2e2248173`。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-later-invalid-discard-unread-history-increment-2602.md`。
