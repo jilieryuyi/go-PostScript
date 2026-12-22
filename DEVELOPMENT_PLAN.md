@@ -10292,3 +10292,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅扩展 object/object_test.go 既有测试；未修改生产代码、未新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
+
+
+## Increment 2412 — 部分共享写入错误与 pushback / 延迟读取错误顺序
+
+- [x] 扩展既有 TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadError。
+- [x] 在同一测试中增加正数短写且同时返回 writer error 的场景。
+- [x] 验证已提交字节仍进入共享输入epoch，pushback字节与 deferred read error 均保留。
+- [x] 验证读取顺序严格为 pushback `a`、原始 deferred read error、已提交字节 `X`，随后 EOF。
+- [x] 保持测试集中在 object/object_test.go，不新增测试文件、不修改生产代码。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
