@@ -7980,3 +7980,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在同步 main 的本地工作树运行三个专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；CI 结果忽略。
 - 状态：测试断言与测试方法修正已提交；运行验证待执行。
 - 计划：`docs/plans/2026-12-22-bare-cr-pushback-regression-reconciliation-increment-2180.md`。
+
+ 
+## Increment 2181 — CR pushback 失败报告与工作树同步
+- [x] 重新读取远程 main 的 vm/vm_test.go、vm/operator.go 及开发记录。
+- [x] 核实 readhexstring trailing-byte 测试实际使用 readstring 读取尾部空格。
+- [x] 核实 readstring/readhexstring EOF 生命周期断言为 caller-owned file 保持打开。
+- [x] 核实普通名称 next 的断言为 NameKind 且 Executable=true。
+- [x] 核实共享 Token/ReadLine fixture 为 `x\\rZ\\n`，并确认远程 main HEAD。
+- [ ] 将执行测试的本地工作树同步到远程 main HEAD。
+- [ ] 在该版本执行专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：诊断完成；当前报告与远程 main 测试源码不一致，暂不修改生产代码。
+- 计划：`docs/plans/2026-12-22-cr-pushback-worktree-sync-increment-2181.md`。
