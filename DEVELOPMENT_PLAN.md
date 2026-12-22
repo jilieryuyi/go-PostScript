@@ -12513,3 +12513,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向与完整 Go 测试运行待执行；当前 GitHub 工具只提供仓库文件/提交操作，没有本地 Go shell。CI 结果忽略。
 - 完成度：生产状态机补强与静态核对完成，运行验证待执行（约 85%）。
 - Commit: `a987f376a9ef7c55836895cd28a5edc59ac118a2`（后续格式整理提交见 Git 历史）。
+
+- [x] Increment 2615 follow-up: strengthened three existing regression paths with direct assertions that `lastReadUnreadRevoked` remains set after the queued byte is delivered.
