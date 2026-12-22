@@ -37996,22 +37996,32 @@ func TestTokenFileOperatorBOSFollowedByASCIIComposites(t *testing.T) {
 				array := readToken("deeply nested ASCII array", object.ArrayKind)
 				arrayValues := func(value object.Object, label string, wantLen int) []object.Object {
 					t.Helper()
-					runtimeArray, ok := value.Value.(*object.Array)
-					if !ok || runtimeArray == nil {
-						t.Fatalf("%s payload = %T; want runtime array", label, value.Value)
+					if value.Kind != object.ArrayKind {
+						t.Fatalf("%s kind = %s; want array", label, value.Kind)
 					}
-					if runtimeArray.Len() != wantLen {
-						t.Fatalf("%s length = %d; want %d", label, runtimeArray.Len(), wantLen)
-					}
-					values := make([]object.Object, wantLen)
-					for i := range values {
-						var err error
-						values[i], err = runtimeArray.Get(i)
-						if err != nil {
-							t.Fatalf("%s element %d: %v", label, i, err)
+					if runtimeArray, ok := value.Value.(*object.Array); ok && runtimeArray != nil {
+						if runtimeArray.Len() != wantLen {
+							t.Fatalf("%s length = %d; want %d", label, runtimeArray.Len(), wantLen)
 						}
+						values := make([]object.Object, wantLen)
+						for i := range values {
+							var err error
+							values[i], err = runtimeArray.Get(i)
+							if err != nil {
+								t.Fatalf("%s element %d: %v", label, i, err)
+							}
+						}
+						return values
 					}
-					return values
+					// Nested parser composites may still use inline Children;
+					// only the top-level object is normalized by parseOneTokenSource.
+					if value.Value != nil {
+						t.Fatalf("%s payload = %T; want runtime or inline array", label, value.Value)
+					}
+					if len(value.Children) != wantLen {
+						t.Fatalf("%s inline length = %d; want %d", label, len(value.Children), wantLen)
+					}
+					return append([]object.Object(nil), value.Children...)
 				}
 				level1 := arrayValues(array, "outer ASCII array", 1)
 				if level1[0].Kind != object.ArrayKind {
@@ -38030,9 +38040,23 @@ func TestTokenFileOperatorBOSFollowedByASCIIComposites(t *testing.T) {
 					t.Fatalf("deepest nested array value = %#v; want integer 3", level4[0])
 				}
 				dictionary := readToken("nested ASCII dictionary", object.DictionaryKind)
-				runtimeDictionary, ok := dictionary.Value.(*object.Dictionary)
-				if !ok || runtimeDictionary == nil || runtimeDictionary.Len() == 0 {
-					t.Fatalf("ASCII dictionary payload = %#v; want runtime dictionary with parsed entries", dictionary)
+				if dictionary.Value != nil {
+					runtimeDictionary, ok := dictionary.Value.(*object.Dictionary)
+					if !ok || runtimeDictionary == nil || runtimeDictionary.Len() == 0 {
+						t.Fatalf("ASCII dictionary payload = %#v; want runtime or inline dictionary with entries", dictionary)
+					}
+				} else {
+					if len(dictionary.Children) != 2 || dictionary.Children[0].Kind != object.LiteralNameKind || dictionary.Children[0].Value != "a" || dictionary.Children[1].Kind != object.DictionaryKind {
+						t.Fatalf("ASCII dictionary children = %#v; want /a mapped to nested dictionary", dictionary.Children)
+					}
+					nestedDictionary := dictionary.Children[1]
+					if len(nestedDictionary.Children) != 2 || nestedDictionary.Children[0].Kind != object.LiteralNameKind || nestedDictionary.Children[0].Value != "b" || nestedDictionary.Children[1].Kind != object.ArrayKind {
+						t.Fatalf("nested ASCII dictionary children = %#v; want /b mapped to array", nestedDictionary.Children)
+					}
+					nestedValues := arrayValues(nestedDictionary.Children[1], "dictionary nested array", 1)
+					if nestedValues[0].Kind != object.IntegerKind || nestedValues[0].Value != int64(4) {
+						t.Fatalf("dictionary nested array value = %#v; want integer 4", nestedValues[0])
+					}
 				}
 				name := readToken("following ASCII name", object.LiteralNameKind)
 				if name.Value != "x" {
