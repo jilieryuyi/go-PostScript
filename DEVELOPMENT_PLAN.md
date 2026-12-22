@@ -9897,3 +9897,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：生产修复、回归测试与静态审查完成，运行验证待执行（约 80%）。
 - 生产修复提交：e8f83b40a90d92ffce20a8906b27ff0fbeb4cded。
 - 测试提交：c08f2392f987f25d299bc4b761ab9b6348277208。
+
+## Increment 2380 — 修正共享 Flush 重试测试的累计读取历史断言
+
+- [x] 根据失败日志定位断言问题：sharedFlushAppendStream.readBytes 是累计读取历史，初始 Read 已消费的 `a` 也会保留在历史中。
+- [x] 修正 TestReadWriteFileSharedFlushInvalidReaderCountPreservesPublishedBytesAndPushback：记录初始读取边界，分别断言完整历史为 `ab`、Flush 重试新增读取为 `b`。
+- [x] 保留 flush 调用次数、readable/staged 清空、pushback 与稳定 EOF 状态断言。
+- [x] 仅修改 object/object_test.go，不修改生产代码、不新增测试文件。
+- [ ] 本地执行失败用例及 go test ./... -count=1 -v -timeout 10s 待验证；忽略 CI 结果。
+- 完成度：断言修正与静态核对完成，运行验证待执行（约 80%）。
+- 测试提交：f37f2b5250cc551e3620e80954abd582496bbb1c。
