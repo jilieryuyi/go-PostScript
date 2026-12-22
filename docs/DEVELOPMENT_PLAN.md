@@ -8099,3 +8099,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Run focused object tests and the serial full suite on a volume with sufficient free space; record exit codes and complete output.
 - [x] No speculative production edits; no new test file; ignore CI results.
 - Status: diagnosis and recovery documentation complete; runtime verification pending.
+
+
+## Increment 2257 — Verify Windows temp relocation after repeated disk exhaustion
+- [x] Rechecked the repeated report against Increment 2256: the same linker and compiler disk-full errors recur, and the reported command remains the original parallel `go test ./...` invocation.
+- [x] Clarified that creating a temp folder is insufficient: `TEMP`, `TMP`, `GOTMPDIR`, and `GOCACHE` must be set in the same PowerShell process that runs Go.
+- [x] Added an explicit `[System.IO.Path]::GetTempPath()` verification gate and exit-code checks around focused and serial full tests in `docs/CI_RECOVERY.md`.
+- [ ] Obtain output proving the effective temp path/cache are on a roomy volume, then run focused object tests and serial full suite.
+- [x] No production source changes; CI ignored.
+- Status: repeated failure diagnosed; recovery verification instructions complete; runtime tests pending.
