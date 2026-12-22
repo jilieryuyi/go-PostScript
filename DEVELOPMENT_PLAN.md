@@ -12086,3 +12086,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 同步最新 main 后运行新增定向测试及 `go test ./... -count=1 -v -timeout 10s`；本轮仅通过 GitHub API 修改源码，未运行 Go 测试，CI 结果忽略。
 - [ ] 后续审计并补充共享端点在 deferred error 交付后、Buffered Discard 发生部分推进/错误时的 pushback 和 retry 组合（若现有覆盖不足）。
 - 完成度：deferred-error 屏障顺序已增加直接回归；Discard 部分推进交错仍待覆盖和运行验证（约 70%）。
+
+## Increment 2584 — deferred error 交付后的共享 partial Discard 重试
+
+- [x] 在 `object/object_test.go` 增加 `sharedFlushPartialDiscardStream`，为同一 reader/writer 端点提供可观察的 `Buffered`/`Discard`，并可注入一次部分推进错误。
+- [x] 新增 `TestReadWriteFileSharedPartialBufferedDiscardErrorPreservesPushbackAfterDeferredErrorDelivery`：先读取 data+non-EOF error、Unread 并重新交付 pushback、交付 deferred error，再读取新字节并重新 Unread；随后验证共享 Flush 的 Buffered Discard 部分推进报错时 pushback 仍可读、旧 unread eligibility 已撤销且文件保持打开。
+- [x] 验证重试只丢弃剩余缓冲字节、再 drain 到 EOF；检查 host read history 为 `ab`，Discard 两次且无重复消费，最终 EOF 状态稳定。
+- [x] 测试与辅助类型继续集中在 `object/object_test.go`，没有新增测试文件；生产代码未发现需要修改的缺陷。
+- [ ] 同步最新 `main` 后运行本测试、Increment 2583 测试及 `go test ./... -count=1 -v -timeout 10s`；本轮未运行本地 Go 测试，CI 结果忽略。
+- [ ] 后续复核共享 Buffered Discard 的 invalid count 与正进度错误组合，以及 writer Flush 发布字节后 Discard 失败时的读序和重试。
+- 完成度：deferred error 屏障、交付后 partial Discard 失败与 pushback retry 均有直接回归；运行验证待完成（约 75%）。
