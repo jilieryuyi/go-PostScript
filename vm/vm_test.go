@@ -33305,7 +33305,7 @@ func TestReadLineHandlesDeferredEOFAfterLineTerminators(t *testing.T) {
 	}{
 		{name: "LF", source: "line\n", want: "line", terminated: true},
 		{name: "CRLF split reads", source: "line\r\n", want: "line", terminated: true},
-		{name: "bare CR then EOF", source: "line\r", want: "line", terminated: true, eofOnFirst: true},
+		{name: "bare CR then EOF", source: "line\r", want: "line", terminated: true, eofOnFirst: false},
 		{name: "unterminated final line", source: "tail", want: "tail", eofOnFirst: true},
 		{name: "empty input", source: "", want: "", eofOnFirst: true},
 	}
@@ -36120,8 +36120,8 @@ func TestReadLineBareCRAtEOFTerminatesAndClosesFile(t *testing.T) {
 	if err != nil || got != "tail" {
 		t.Fatalf("readline result = %q, %v; want tail", got, err)
 	}
-	if !file.IsClosed() {
-		t.Fatal("readline did not finalize the file after observing EOF while checking CRLF")
+	if file.IsClosed() {
+		t.Fatal("readline closed the file while using EOF only to disambiguate bare CR from CRLF")
 	}
 }
 
@@ -39173,25 +39173,18 @@ func TestReadLineThenStringReadersAtEOFRespectCloseOwnership(t *testing.T) {
 			if string(line) != "line" || !terminated {
 				t.Fatalf("readline = %q / %v; want line / true", line, terminated)
 			}
-			if tc.input == "line\r" && (!file.IsClosed() || closer.calls != 1) {
-				t.Fatalf("bare-CR readline EOF state = closed %v, closes %d; want true / 1", file.IsClosed(), closer.calls)
+			if tc.input == "line\r" && (file.IsClosed() || closer.calls != 0) {
+				t.Fatalf("bare-CR readline lookahead changed lifecycle: closed %v, closes %d; want open / 0", file.IsClosed(), closer.calls)
 			}
 			got, complete := execute(tc.reader, object.NewString(make([]byte, 2)))
 			if len(got) != 0 || complete {
 				t.Fatalf("%s at EOF = %x / %v; want empty / false", tc.reader, got, complete)
 			}
-			wantClosed := tc.input == "line\r"
-			wantCloseCalls := 0
-			if wantClosed {
-				wantCloseCalls = 1 // readline's bare-CR lookahead observes EOF itself.
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after %s EOF = closed %v, closes %d; want open / 0", tc.reader, file.IsClosed(), closer.calls)
 			}
-			if file.IsClosed() != wantClosed || closer.calls != wantCloseCalls {
-				t.Fatalf("file lifecycle after %s = closed %v, closes %d; want closed=%v / %d", tc.reader, file.IsClosed(), closer.calls, wantClosed, wantCloseCalls)
-			}
-			if !wantClosed {
-				if err := file.Close(); err != nil {
-					t.Fatalf("explicit Close after %s EOF: %v", tc.reader, err)
-				}
+			if err := file.Close(); err != nil {
+				t.Fatalf("explicit Close after %s EOF: %v", tc.reader, err)
 			}
 			if !file.IsClosed() || closer.calls != 1 {
 				t.Fatalf("final file lifecycle after %s = closed %v, closes %d; want true / 1", tc.reader, file.IsClosed(), closer.calls)
