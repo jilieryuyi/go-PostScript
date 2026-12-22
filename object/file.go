@@ -572,9 +572,9 @@ func (f *File) Flush() error {
 				if buffered < 0 {
 					// An invalid host count makes the reader's current
 					// position unknowable; do not retain stale unread history.
-                    f.canUnread = false
-                    f.pendingCanUnread = false
-                    return fmt.Errorf("object: reader reported invalid buffered count %d", buffered)
+					f.canUnread = false
+					f.pendingCanUnread = false
+					return fmt.Errorf("object: reader reported invalid buffered count %d", buffered)
 				}
 				if buffered > 0 {
 					discarded, err := reader.Discard(buffered)
