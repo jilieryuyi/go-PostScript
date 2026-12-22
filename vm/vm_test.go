@@ -38769,10 +38769,10 @@ func TestTokenThenReadLinePropagatesDeferredEOFCloseErrorAtomically(t *testing.T
 }
 
 
-func TestTokenThenStringReadersPropagateDeferredEOFCloseErrorAtomically(t *testing.T) {
+func TestTokenThenStringReadersPreserveDeferredEOFWithoutClosingFile(t *testing.T) {
 	for _, operator := range []string{"readstring", "readhexstring"} {
 		t.Run(operator, func(t *testing.T) {
-			closeErr := errors.New("token string-reader deferred EOF close failure")
+			closeErr := errors.New("token string-reader explicit close failure")
 			closer := &vmFailingCountingCloser{err: closeErr}
 			reader := &vmDataAndErrorReader{data: []byte("123 "), err: io.EOF}
 			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
@@ -38818,32 +38818,31 @@ func TestTokenThenStringReadersPropagateDeferredEOFCloseErrorAtomically(t *testi
 			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
 				t.Fatal(err)
 			}
-			before := cloneObjectSliceForTest( context.OperandStack.values)
-			if err := interpreter.Execute(readProgram); !errors.Is(err, closeErr) {
-				t.Fatalf("%s after token deferred EOF = %v; want close error", operator, err)
+			if err := interpreter.Execute(readProgram); err != nil {
+				t.Fatalf("%s at deferred EOF: %v", operator, err)
 			}
-			if !reflect.DeepEqual(context.OperandStack.values, before) {
-				t.Fatalf("%s operands after close error = %#v; want unchanged %#v", operator, context.OperandStack.values, before)
+			if context.OperandStack.Len() != 2 ||
+				context.OperandStack.values[0].Kind != object.StringKind ||
+				context.OperandStack.values[1].Kind != object.BooleanKind ||
+				context.OperandStack.values[1].Value != false {
+				t.Fatalf("%s EOF result = %#v; want empty string / false", operator, context.OperandStack.values)
 			}
-			if got, err := target.Bytes(); err != nil || string(got) != "zz" {
-				t.Fatalf("%s destination after close error = %q, %v; want unchanged zz", operator, got, err)
+			result, ok := context.OperandStack.values[0].Value.(*object.String)
+			if !ok || result == nil || result.Len() != 0 {
+				t.Fatalf("%s EOF string = %#v; want empty string", operator, context.OperandStack.values[0])
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("%s closed caller-owned file at EOF: closed=%v calls=%d; want open / 0", operator, file.IsClosed(), closer.calls)
+			}
+			if err := file.Close(); !errors.Is(err, closeErr) {
+				t.Fatalf("explicit Close after %s EOF = %v; want %v", operator, err, closeErr)
 			}
 			if !file.IsClosed() || closer.calls != 1 {
-				t.Fatalf("%s lifecycle after close error: closed=%v calls=%d; want closed / 1", operator, file.IsClosed(), closer.calls)
-			}
-			if err := interpreter.Execute(readProgram); err == nil || !strings.Contains(err.Error(), "file is closed") {
-				t.Fatalf("%s retry after close error = %v; want closed-file error", operator, err)
-			}
-			if !reflect.DeepEqual(context.OperandStack.values, before) {
-				t.Fatalf("%s operands after closed-file retry = %#v; want unchanged %#v", operator, context.OperandStack.values, before)
-			}
-			if !file.IsClosed() || closer.calls != 1 {
-				t.Fatalf("%s lifecycle after retry: closed=%v calls=%d; want closed / 1", operator, file.IsClosed(), closer.calls)
+				t.Fatalf("file lifecycle after explicit Close: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
 			}
 		})
 	}
 }
-
 
 func TestTokenThenReadPropagatesDeferredEOFCloseErrorAtomically(t *testing.T) {
 	closeErr := errors.New("token read deferred EOF close failure")
