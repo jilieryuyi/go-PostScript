@@ -31430,6 +31430,64 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("Read after repeated write sequence = %d, %v; want EOF", n, err)
 	}
 
+
+	// An invalid writer count on a shared endpoint must preserve queued
+	// pushback and the deferred reader error, while a later valid write can
+	// recover and replace the pushback without losing that error.
+	invalidReadErr := errors.New("deferred read error across invalid write count")
+	invalidWriterErr := errors.New("host writer error accompanying invalid count")
+	invalidStream := &sharedWriteCountStream{
+		data: []byte("a"),
+		readErr: invalidReadErr,
+		writeCounts: []int{3, 1},
+		writeErrors: []error{invalidWriterErr, nil},
+	}
+	invalidFile, err := NewFile(invalidStream, invalidStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := invalidFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("invalid-count data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := invalidFile.UnreadByte(); err != nil {
+		t.Fatalf("invalid-count UnreadByte = %v", err)
+	}
+	if n, err := invalidFile.WriteDiscardingUnread([]byte("xy")); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") || !errors.Is(err, invalidWriterErr) {
+		t.Fatalf("invalid-count discard write = %d, %v; want invalid-count error joined with host writer error", n, err)
+	}
+	if !invalidFile.hasPending || invalidFile.pendingByte != 'a' || invalidFile.canUnread || !errors.Is(invalidFile.pendingErr, invalidReadErr) || invalidFile.pendingDataEOF {
+		t.Fatalf("state after invalid-count write: pending=%v byte=%q canUnread=%v pendingErr=%v pendingDataEOF=%v; want pushback and deferred read error retained, unread eligibility revoked",
+			invalidFile.hasPending, invalidFile.pendingByte, invalidFile.canUnread, invalidFile.pendingErr, invalidFile.pendingDataEOF)
+	}
+	if available, err := invalidFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after invalid-count write = %d, %v; want queued pushback only", available, err)
+	}
+	if n, err := invalidFile.WriteDiscardingUnread([]byte("z")); n != 1 || err != nil {
+		t.Fatalf("recovery write after invalid count = %d, %v; want 1, nil", n, err)
+	}
+	if invalidFile.hasPending || !errors.Is(invalidFile.pendingErr, invalidReadErr) || invalidFile.pendingDataEOF {
+		t.Fatalf("state after recovery write: pending=%v pendingErr=%v pendingDataEOF=%v; want pushback cleared and deferred error retained",
+			invalidFile.hasPending, invalidFile.pendingErr, invalidFile.pendingDataEOF)
+	}
+	if available, err := invalidFile.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable before deferred error after recovery = %d, %v; want 0", available, err)
+	}
+	if n, err := invalidFile.Read(one[:]); n != 0 || !errors.Is(err, invalidReadErr) {
+		t.Fatalf("deferred read error after recovery = %d, %v; want original error once", n, err)
+	}
+	if invalidFile.pendingErr != nil {
+		t.Fatalf("pendingErr after invalid-sequence error delivery = %v; want nil", invalidFile.pendingErr)
+	}
+	if available, err := invalidFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after deferred error delivery = %d, %v; want one recovered byte", available, err)
+	}
+	if n, err := invalidFile.Read(one[:]); n != 1 || err != nil || one[0] != 'z' {
+		t.Fatalf("Read recovered write byte = %d, %q, %v; want 1, z, nil", n, one[0], err)
+	}
+	if n, err := invalidFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after invalid-count recovery = %d, %v; want EOF", n, err)
+	}
+
 }
 
 
