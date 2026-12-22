@@ -9822,3 +9822,13 @@
 - Fix commit: `29fa0800012048ede7275e57b5429286b56f6eb1`; plan/status tracking commit: `74264f5f9a8a71bc7085f92e95fa729368f7e1e1`.
 - Local Go test execution is unavailable in this environment (the repository cannot be cloned because outbound DNS/network access is unavailable); focused and full-suite runtime verification remain pending. CI results ignored as requested.
 - Plan: `docs/plans/2026-12-23-object-shared-pushback-delivery-unread-epoch-increment-2613.md`.
+
+
+## 2026-12-23 — Increment 2614: separate Discard revocation from pushback delivery eligibility
+- Root cause: Increment 2613 correctly made a consumed queued byte a fresh logical read position after interleaved writes, but applied that rule unconditionally. Invalid Discard counts and positive Discard progress must keep revoking the queued byte's inherited host-read unread eligibility.
+- Added `pendingUnreadRevoked` to distinguish Discard invalidation from ordinary Write invalidation. Invalid Buffered/Discard counts and positive Discard progress set it while retaining queued pushback; enqueue resets it; delivery sets `canUnread` only if it was not revoked, then clears it.
+- A Write still clears the stale `pendingCanUnread` snapshot without setting the new revocation flag, so consuming pushback after interleaved writes creates a fresh unread position as required by Increment 2613.
+- Reused the existing grouped Object regressions for invalid counts (including joined host errors), later invalid Discard, and alternating invalid/partial Discard. No new test file or fixture.
+- Production commit: `a5ef808891104a56d5eae7a6c268f7d15cfafaaa`.
+- Focused and full Go test execution remain pending; the connected GitHub interface does not provide a local Go shell. CI results ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-discard-pushback-revocation-increment-2614.md`.
