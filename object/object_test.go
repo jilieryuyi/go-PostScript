@@ -21358,6 +21358,10 @@ func TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry(t 
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
 	}
+	file.MarkDataEOFOrigin("readstring")
+	if got := file.DataEOFOrigin(); got != "readstring" {
+		t.Fatalf("origin before Flush = %q; want readstring", got)
+	}
 	if !file.eof || file.pendingErr != io.EOF {
 		t.Fatalf("state after initial Read: eof=%v pendingErr=%v; want deferred EOF", file.eof, file.pendingErr)
 	}
@@ -21375,6 +21379,10 @@ func TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry(t 
 		!file.canUnread || file.IsClosed() {
 		t.Fatalf("state after failed Flush: eof=%v pendingErr=%v pending=%v byte=%q canUnread=%v closed=%v; want pushback a still unread-eligible, cleared stale EOF, open file",
 			file.eof, file.pendingErr, file.hasPending, file.pendingByte, file.canUnread, file.IsClosed())
+	}
+	if file.observedDataEOF || file.flushEOF || file.DataEOFOrigin() != "" || file.WasFlushedToEOF() {
+		t.Fatalf("EOF ownership after failed publishing Flush: observed=%v flushed=%v origin=%q WasFlushedToEOF=%v; want cleared epoch",
+			file.observedDataEOF, file.flushEOF, file.DataEOFOrigin(), file.WasFlushedToEOF())
 	}
 	if available, err := file.BytesAvailable(); err != nil || available != 1 {
 		t.Fatalf("BytesAvailable after failed Flush = %d, %v; want pushed-back byte", available, err)
@@ -21399,6 +21407,10 @@ func TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry(t 
 	if !file.eof || file.pendingErr != io.EOF || file.hasPending || file.canUnread || file.IsClosed() {
 		t.Fatalf("state after retry Flush: eof=%v pendingErr=%v pending=%v canUnread=%v closed=%v; want stable EOF, cleared pushback, open file",
 			file.eof, file.pendingErr, file.hasPending, file.canUnread, file.IsClosed())
+	}
+	if !file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" || !file.flushEOF {
+		t.Fatalf("EOF ownership after successful retry Flush: WasFlushedToEOF=%v flushEOF=%v origin=%q; want flushfile ownership",
+			file.WasFlushedToEOF(), file.flushEOF, file.DataEOFOrigin())
 	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after successful retry Flush = %d, %v; want stable EOF", n, err)
