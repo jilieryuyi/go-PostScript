@@ -8030,3 +8030,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：fixture 修正 100%；运行验证待完成。
 - 测试提交：`fb08928aac462ef2ac3273658d108b6af9b88ceb`。
 - 计划归档：`docs/plans/2026-12-22-bos-recovery-eof-boundary-increment-2184.md`。
+
+ 
+## Increment 2185 — File token ASCII composite runtime representation
+
+- [x] 定位 235 个失败用例的共同根因：文件版 `token` 通过 `parseOneTokenSource` 与 `object.Convert` 将 AST 物化为运行时对象；数组内容存储在 `*object.Array`，字典内容存储在 `*object.Dictionary`，而不是保留在 `Object.Children`。
+- [x] 修正 `TestTokenFileOperatorBOSFollowedByASCIIComposites`，通过运行时 Array 的 `Len/Get` 逐层验证深层嵌套数组，并通过 Dictionary 的 `Len` 验证字典条目。
+- [x] 保留四种 BOS 编码 × normal/extended 组合覆盖，继续集中在 `vm/vm_test.go`；无生产代码改动、无新增测试文件。
+- [ ] 执行该专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；按要求忽略 CI 结果。
+- 状态：测试断言修复已提交；运行验证待执行。
+- 提交：`94a3248bf4423e97972b963b50fee6bda7ca4733`。
+- 计划：`docs/plans/2026-12-22-file-token-ascii-composite-runtime-representation-increment-2185.md`。
