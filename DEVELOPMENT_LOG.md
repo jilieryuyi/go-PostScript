@@ -6899,3 +6899,11 @@
 - Current main already has the duplicate recoveredOperatorPanic declaration removed by Increment 2145.
 - Local Go tests unavailable through remote GitHub editing; focused/full test verification pending. CI ignored.
 - Commits: d54f8d19597e568411d23359f1bb763e5e72cc10 (code), 4e913fcb697321c0db39aa032fe06574804b9902 (plan).
+
+
+## 2026-12-22 — Increment 2147
+- Fixed Execute dictionary rollback after successful `end`: a later failure restores caller-owned dictionary scopes. Begin-only temporary scopes remain preserved after ordinary errors.
+- Reintroducing the permanent system/user dictionary via `begin` now marks the transaction for rollback on a later failure; successful `cleardictstack` behavior remains unchanged.
+- Captured recovered operator panics at the operator boundary and carried explicit panic classification into Execute cleanup, preserving consumed step counts across nested Execute error wrapping.
+- Reused existing regressions in vm/vm_test.go; no new test file. Local Go tests unavailable through remote GitHub editing; focused/full verification pending. CI ignored.
+- Commit: 5bbe8d79c8a2d0f600d4021a465576449985173d (code); 71cb4b15d1702a85459c725eb21e9548b27f5098 (plan).
