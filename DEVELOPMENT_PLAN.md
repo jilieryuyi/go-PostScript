@@ -13669,3 +13669,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户提供全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
 - 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
 - Test commits: `825df2cae4fb7b1ba76401fb9da51ae0e0e94a15`, `a706eeb3a1a68f004f603428b83e3b1cb698c9a2`, `855826445bac2b3fe2a6e3bebcda3a8fb357a594`, `f5829fccdcfc649f4aa9a3961e49c5dc8403950c`。
+
+
+### Increment 2696 — stack overflow 修复
+- [x] 根据用户反馈定位失败用例 `TestExitInsideForAcrossTwelveStoppedScopesPreservesRepeatAndForall` 的测试解释器执行栈容量不足。
+- [x] 将该测试 `NewInterpreter` 的执行栈容量从 72 提高至 256；仅调整测试资源配置，不改变生产代码和断言语义。
+- [ ] 等待用户重新运行全量 Go 测试确认修复；本地未执行 Go 测试。CI 忽略。
+- 修复 commit: `b8ba9dad0135a342245eb1a9bd2a736941b00fbe`。
