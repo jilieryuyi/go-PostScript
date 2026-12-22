@@ -8195,3 +8195,12 @@
 - 未修改生产代码，未新增测试文件。
 - 修复提交：883bccad65c172567b7aede32c90ec87a89881f1。
 - 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2418 follow-up：调整 UnreadByte 前置条件
+- 两项测试仍在 EOF 后调用 UnreadByte，说明上轮 eofWithData fixture 调整未能满足当前执行路径。
+- 这两个测试的核心目标是短写后保留已读取字节并与提交前缀合并，不需要覆盖 EOF 后 unread 资格。
+- 改为在成功读取 a 后立即 UnreadByte，移除不必要的 EOF 预读与 eofWithData 设置；最终 EOF 断言仍保留。
+- 未修改生产代码，未新增测试文件。
+- 调整提交：2f610e704312c066ea8bdd3be3a2fcf230a81c49。
+- 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
