@@ -9291,3 +9291,11 @@
 - 验证新 epoch BytesAvailable 为 1，读取只交付 Q 而不重放旧 reader error，随后正常 EOF 且 BytesAvailable 为 -1。
 - 仅修改现有测试文件，无生产代码修改、无新增文件/函数/fixture。测试提交：`e1c71137f479f5e1f1fb81a7f6bd3f2b241e577f`。
 - Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2540：新 epoch 部分写入重试
+
+- 在既有共享写入重试回归测试中，验证旧 EOF 后新 epoch 写入 Q 并再次到达 EOF；随后第三个 epoch 对 RS 进行带错误的部分写入，再成功重试 S。
+- 确认部分提交的 R 可见、旧 EOF/deferred EOF 状态不复活、BytesAvailable 依次为 1 和 2，读取顺序 R/S 后正常 EOF。
+- 仅修改现有测试文件，无生产代码修改、无新增文件/函数/fixture。测试提交：`1e629da15d984f71c4c540c1d5bd3cd1d0f471fc`。
+- Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
