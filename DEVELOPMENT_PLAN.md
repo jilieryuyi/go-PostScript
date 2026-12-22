@@ -10752,3 +10752,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保持测试集中在 object/object_test.go，无新增文件、无生产代码改动。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：修复提交及远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2452 — 共享 ReadWrite fixture 生命周期清理
+
+- [x] 审查 blockingSharedReadWriteFile 的两个测试使用点，覆盖并发 Read/Write 与 BytesAvailable/Write。
+- [x] 为 fixture 增加 sync.Once 保护的 unblock()，避免正常释放与 Cleanup 重复关闭 channel。
+- [x] 两个测试均在启动阻塞 Write goroutine 前注册 t.Cleanup(stream.unblock)。
+- [x] 将正常路径的直接 close(writeRelease) 改为 unblock()，保留原并发顺序及断言。
+- [x] 修改集中在 object/object_test.go，无新增测试文件、无生产代码改动。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：修复提交及远程静态复核完成，运行验证待执行（约 85%）。
