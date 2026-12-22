@@ -6951,3 +6951,10 @@
 - Identified transient-error recovery in readstring/readhexstring as the next focused audit, based on the reported regression targets.
 - Static review found that both operators stage bytes locally and return before destination commit on non-EOF errors; this is an audit lead, not yet a confirmed defect.
 - Created a bounded plan that reuses vm/vm_test.go and avoids new test files. CI results are ignored.
+
+
+## Increment 2153 audit update — 2026-12-22
+- Inspected the exact readstring/readhexstring retry regression bodies already present in vm/vm_test.go.
+- Confirmed failed attempts must leave destination and operand stack unchanged while consumed stream bytes are not replayed; odd EOF nibble padding remains a separate successful EOF path.
+- Current implementation matches the asserted contract on static inspection. No speculative patch or additional test file was added.
+- Local execution was unavailable because GitHub DNS resolution failed in the execution environment; CI remains ignored.
