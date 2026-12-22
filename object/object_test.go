@@ -17709,6 +17709,42 @@ func (f *blockingFileFlusher) Flush() error {
 	return nil
 }
 
+
+type blockingSharedFileEndpoint struct {
+	flushStarted chan struct{}
+	flushRelease chan struct{}
+	readCalls    int
+	writeCalls   int
+	flushCalls   int
+	closeCalls   int
+	written      []byte
+}
+
+func (s *blockingSharedFileEndpoint) Read(p []byte) (int, error) {
+	s.readCalls++
+	return 0, io.EOF
+}
+
+func (s *blockingSharedFileEndpoint) Write(p []byte) (int, error) {
+	s.writeCalls++
+	s.written = append(s.written, p...)
+	return len(p), nil
+}
+
+func (s *blockingSharedFileEndpoint) Flush() error {
+	s.flushCalls++
+	if s.flushCalls == 1 {
+		close(s.flushStarted)
+		<-s.flushRelease
+	}
+	return nil
+}
+
+func (s *blockingSharedFileEndpoint) Close() error {
+	s.closeCalls++
+	return nil
+}
+
 type blockingFileWriter struct {
 	started chan struct{}
 	release chan struct{}
@@ -19518,6 +19554,96 @@ func TestFileCloseSerializesWaitingWriteWhenEndpointCloseFails(t *testing.T) {
 	}
 	if closer.calls != 1 {
 		t.Fatalf("repeated Close called endpoint %d times; want 1", closer.calls)
+	}
+}
+
+
+func TestConcurrentSharedFileCloseSerializesReadWriteAndFlush(t *testing.T) {
+	stream := &blockingSharedFileEndpoint{
+		flushStarted: make(chan struct{}),
+		flushRelease: make(chan struct{}),
+	}
+	file, err := NewFile(stream, stream, stream, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := file.Write([]byte("before")); n != len("before") || err != nil {
+		t.Fatalf("initial Write = %d, %v; want full write", n, err)
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- file.Close() }()
+	select {
+	case <-stream.flushStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not enter shared endpoint Flush")
+	}
+
+	writeStarted := make(chan struct{})
+	writeResult := make(chan error, 1)
+	go func() {
+		close(writeStarted)
+		_, err := file.Write([]byte("after"))
+		writeResult <- err
+	}()
+	flushStarted := make(chan struct{})
+	flushResult := make(chan error, 1)
+	go func() {
+		close(flushStarted)
+		flushResult <- file.Flush()
+	}()
+	readStarted := make(chan struct{})
+	readResult := make(chan error, 1)
+	go func() {
+		close(readStarted)
+		var one [1]byte
+		_, err := file.Read(one[:])
+		readResult <- err
+	}()
+	secondCloseStarted := make(chan struct{})
+	secondCloseResult := make(chan error, 1)
+	go func() {
+		close(secondCloseStarted)
+		secondCloseResult <- file.Close()
+	}()
+	<-writeStarted
+	<-flushStarted
+	<-readStarted
+	<-secondCloseStarted
+
+	for name, result := range map[string]<-chan error{
+		"Write": writeResult, "Flush": flushResult, "Read": readResult, "second Close": secondCloseResult,
+	} {
+		select {
+		case err := <-result:
+			t.Fatalf("%s completed while first Close held the File lock: %v", name, err)
+		case <-time.After(20 * time.Millisecond):
+		}
+	}
+
+	close(stream.flushRelease)
+	if err := <-closeResult; err != nil {
+		t.Fatalf("first Close = %v; want nil", err)
+	}
+	if err := <-writeResult; err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Fatalf("Write queued behind Close = %v; want closed-file error", err)
+	}
+	if err := <-flushResult; err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Fatalf("Flush queued behind Close = %v; want closed-file error", err)
+	}
+	if err := <-readResult; err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Fatalf("Read queued behind Close = %v; want closed-file error", err)
+	}
+	if err := <-secondCloseResult; err != nil {
+		t.Fatalf("second Close = %v; want terminal no-op nil", err)
+	}
+	if stream.writeCalls != 1 || string(stream.written) != "before" ||
+		stream.flushCalls != 1 || stream.closeCalls != 1 || stream.readCalls != 0 {
+		t.Fatalf("shared endpoint calls: writes=%d data=%q flushes=%d closes=%d reads=%d; want 1/before/1/1/0",
+			stream.writeCalls, stream.written, stream.flushCalls, stream.closeCalls, stream.readCalls)
+	}
+	if !file.IsClosed() || file.reader != nil || file.writer != nil || file.closer != nil || file.sharedIO {
+		t.Fatal("concurrent Close did not leave a released terminal File")
 	}
 }
 
