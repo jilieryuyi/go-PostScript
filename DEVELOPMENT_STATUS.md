@@ -3892,3 +3892,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：实现、静态审查、计划及进度记录 100%；运行验证待执行（整体约 85%）。
 - 测试提交：`4a974daff02598b545e76bf5a21d65eb6bb5df76`。
 - 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-offset-overflow-increment-2304.md`。
+
+
+## Increment 2305 — IMPLEMENTED / LOCAL VALIDATION PENDING
+- [x] 扩展现有 `TestNestedIdentityArrayPutRangeSelfAliasEmptyRangesAndAccess` 的受限权限子测试。
+- [x] ReadOnly、ExecuteOnly、NoAccess × (-1、最小 int、最大 int) × (nil、非空 source) 均覆盖。
+- [x] 所有操作均要求失败，并检查 backing storage 不变。
+- [x] 测试集中在 object/object_test.go，无新增测试文件、无生产代码修改。
+- [x] 修正 Increment 2304 中错误使用 `identity.Access()` 的断言，改为检查 root/parent/child Array view 权限；Identity 本身是 opaque token。
+- [ ] 本地执行 `go test ./object -run '^(TestNestedIdentityArrayPutRangeSelfAliasEmptyRangesAndAccess|TestNestedIdentityArrayPutRangeExtremeOffsetsAreAtomic)$' -count=1 -v`。
+- [ ] 本地执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 完成度：实现、静态复核、计划及记录完成；Go 运行验证待执行（整体约 85%）。
+- 测试提交：`be0a5ca288ffe731afc5f27c758da62b9abac95e`。
+- 计划：`docs/plans/2026-12-22-restricted-nested-identity-putrange-offsets-increment-2305.md`。
