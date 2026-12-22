@@ -7886,3 +7886,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 用户本地测试工作区同步到最新 main 后，重新执行所报专项测试并核对实际源码行号；本轮未执行本地 Go 测试。
 - 状态：最新 main 已包含相应实现和回归断言；当前报告与远程 main 内容不一致，需先确认测试运行目录/提交版本。
 - 计划：docs/plans/2026-12-22-token-eof-retry-worktree-sync-increment-2170.md。
+
+
+## Increment 2171 — 终态 Close 错误持久化与重试拒绝
+- [x] File 保存终态 Close/Flush 错误，并通过线程安全的 CloseError() 读取；host endpoints 仍在首次 Close 时释放。
+- [x] read/readline/token 在文件正常关闭时维持 EOF 语义；若此前终态 Close 失败，重试返回包含原始错误的 closed-file error。
+- [x] 并发 Close 竞态归一化时保留 CloseError，不再把失败终态误当正常 EOF。
+- [x] 更新直接 read/readline、CR lookahead、token → read/readline 的重试断言；操作数保持不变且底层 Close exactly once。
+- [ ] 本地专项和完整 Go 测试待执行；忽略 CI。
+- 状态：代码和回归断言已提交，运行验证待执行。
+- 计划：docs/plans/2026-12-22-terminal-close-error-retry-contract-increment-2171.md。
