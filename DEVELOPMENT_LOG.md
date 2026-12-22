@@ -7743,3 +7743,10 @@
 - 提交：783b5caebee0aa51100b6ce657b2fd15a8df40ff。
 - 当前 GitHub 文件连接器无法运行本地 Go 测试；运行验证待本地环境执行。CI 忽略。
 - 计划：docs/plans/2026-12-22-bytesavailable-failed-shared-flush-retry-increment-2349.md。
+
+
+## 2026-12-22 — Increment 2349 回归夹具修正
+- 用户反馈消费 pushback 后 BytesAvailable 返回 -1。根因是原 sharedFlushAppendStream 未实现 Len() 或 Buffered()；没有 wrapper pushback 时，底层剩余量未知，BytesAvailable 返回 -1 符合接口约定。
+- 增加仅供目标测试使用的 sharedFlushAppendAvailabilityStream，嵌入原夹具并实现 Len()，使测试能验证已发布字节为 1、消费后为 0、观察 EOF 后为 -1。
+- 不改变其他测试夹具行为；不涉及生产代码修改。
+- 修正提交：95599451eb434d473d6556a3843d3093eb39904a。
