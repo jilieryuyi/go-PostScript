@@ -8580,3 +8580,11 @@
 - 代码提交：f21e1fd8d130f5fcc8ea271cb1e61d4732806068。
 - 远程重新读取修改文件，确认 10 个目标测试均包含有界等待并保留 Cleanup。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2461：失败的输入 Flush 保留 wrapper pushback 的 unread eligibility
+- 根据用户提供的失败断言，定位到 File.Flush 输入排空阶段对 canUnread 的过早撤销：host reader 已推进并返回错误时，代码没有区分仍排队的 wrapper-level pendingByte。
+- 调整 deferred non-EOF error、Buffered/Discard 部分推进和 Read drain 部分推进三处状态更新：仅当不存在 hasPending 时才撤销旧 unread 历史；若 wrapper pushback 仍在队列中，则保留其对应的 lastReadByte/canUnread 状态。
+- 成功排空至 EOF 后仍执行原有清理，清除 hasPending、coalescePending 和 canUnread；失败重试语义不变。
+- 复用既有 object/object_test.go 中的 TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError，无新增测试文件。
+- 本地 focused/full Go tests 尚未执行；CI 结果忽略。
