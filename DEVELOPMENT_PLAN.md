@@ -12325,3 +12325,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 忽略。
 - 完成度：静态审查与回归编写完成；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-oversized-discard-host-error-increment-2599.md`。
+
+
+## Increment 2600 — Invalid Discard progress must reject stale UnreadByte
+
+- [x] 强化既有 invalid Discard count 表格测试，在 pushback 字节交付后验证公开的 `UnreadByte` 行为。
+- [x] 对负数和 oversized count（含伴随 host error）断言 `UnreadByte` 拒绝使用已失效的 host-read history。
+- [x] 保留零进度且带 host error 的对照：host 未前进，仍保留 unread eligibility。
+- [x] 保留 retry 与最终 EOF 断言；不新增 fixture、测试文件或生产代码。
+- [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 忽略。
+- 完成度：静态审查与回归编写完成；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-invalid-discard-unread-api-increment-2600.md`。
