@@ -9472,3 +9472,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused lifecycle test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
 - Status: regression coverage and static review complete; local Go execution pending.
 - Plan archive: docs/plans/2026-12-22-successful-close-complete-wrapper-cleanup-increment-2333.md.
+
+
+## Increment 2334 — Access capabilities after failed Close
+- [x] Verify the ReadOnly access mode remains queryable after an underlying Close error.
+- [x] Verify CanRead and CanWrite are both false after the File becomes terminally closed.
+- [ ] Run focused lifecycle test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
+- Status: regression assertions added; local Go execution pending.
+- Plan archive: docs/plans/2026-12-22-failed-close-access-capabilities-increment-2334.md.
