@@ -11738,3 +11738,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 object/object_test.go 既有测试与 sharedFlushAppendStream；无新增文件、函数或 fixture，无生产代码修改。
 - [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
 - 完成度：回归断言及计划记录已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2550 — 部分 Flush 失败后交错追加写入
+
+- [x] 扩展既有 Flush EOF ownership 测试：第一次 partial Flush 仅发布 ag 后，追加普通 Write("!")，验证未发布后缀 ain 保持在新字节之前，staged 精确为 ain!。
+- [x] 继续两轮部分 Flush 失败，逐轮验证共享端点累计数据 oldnewag → oldnewagai → oldnewagain!，staged 剩余长度 4 → 2 → 0。
+- [x] 最终成功 Flush 后验证输出 oldnewagain! 无重复，并保留 flushfile EOF ownership 断言。
+- [x] 复用 object/object_test.go 既有测试与 sharedFlushAppendStream；无新增文件、函数或 fixture，无生产代码修改。
+- [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
+- 完成度：回归断言与计划记录已提交，Go 运行验证待本地执行（约 85%）。
