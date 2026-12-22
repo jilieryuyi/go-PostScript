@@ -194,7 +194,12 @@ func (f *File) Read(p []byte) (int, error) {
 	// Once EOF has been observed, do not consult a non-conforming or
 	// one-shot reader again; the exhausted state is stable.
 	if f.eof {
-		f.canUnread = false
+		// Shared ReadWrite endpoints may be appended to after EOF. Preserve
+		// the last successful byte for UnreadByte until a write or another
+		// non-EOF read supersedes it.
+		if !f.sharedIO {
+			f.canUnread = false
+		}
 		return 0, io.EOF
 	}
 
@@ -279,6 +284,12 @@ func (f *File) BytesAvailable() (int64, error) {
 	if available < 0 {
 		if f.hasPending {
 			return 1, nil
+		}
+		// A data-bearing EOF is still deferred when Read returned bytes and
+		// io.EOF together. With no availability interface, zero is the only
+		// safe count until the caller performs the next Read and observes EOF.
+		if f.eof && f.pendingErr == io.EOF {
+			return 0, nil
 		}
 		return -1, nil
 	}
