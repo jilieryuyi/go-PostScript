@@ -9332,3 +9332,11 @@
 - 验证暂存数据仍为 YZW，后续 partial Flush 发布顺序仍为 XYZW；pushback/unread/coalesce 状态清理，deferred read error 保留并按原顺序交付。
 - 仅修改现有 object/object_test.go，无生产代码修改、无新增文件/函数/fixture。测试提交：`b954640d75d6ce427cf50fede38f59d6f3de450a`。
 - Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2545：多轮部分写入与双向 API 切换
+
+- 扩展既有共享读写 partial Flush 回归：第一轮 WriteDiscardingUnread 部分提交 Z 后由普通 Write 完成 W；第二轮普通 Write 部分提交 P 并返回独立错误，再由 WriteDiscardingUnread 完成 Q。
+- 验证 staged 输出 YZWPQ、四次 partial Flush 的发布边界及最终 XYZW PQ 顺序；原 deferred read error 在重试期间保留并于最终 Flush 输出排空后返回。
+- 复用现有 object/object_test.go 和 sharedFlushAppendStream，无生产代码修改、无新增文件/函数/fixture。测试提交：`b94abbfc9984f80a2d39307f0d65aa30cbba73dd`。
+- Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
