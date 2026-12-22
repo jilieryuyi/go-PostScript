@@ -9622,3 +9622,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No demonstrated production defect or grounded test gap; no source/test changes.
 - [ ] Local Go tests remain unexecuted via the GitHub repository interface. CI ignored.
 - Completion: static implementation/test audit 100%; runtime verification pending.
+
+
+## Increment 2504 — File.Close lifecycle audit
+- [x] Verified Flush-before-Close ordering for writable modes and no Flush for read-only.
+- [x] Verified Close is attempted after Flush failure and both error causes are preserved.
+- [x] Verified terminal cleanup on success/failure and cached CloseError with idempotent subsequent Close.
+- [x] Verified shared endpoint closure exactly once, typed-nil optional closer normalization, and mutex serialization.
+- [x] Existing tests cover lifecycle, errors, cleanup, and concurrency; no source/test changes.
+- [ ] Local Go tests remain unexecuted via the GitHub repository interface. CI ignored.
+- Completion: static implementation/test audit 100%; runtime verification pending.
