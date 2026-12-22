@@ -17876,6 +17876,8 @@ type blockingSharedFileEndpoint struct {
 	flushRelease chan struct{}
 	closeStarted chan struct{}
 	closeRelease chan struct{}
+	flushOnce    sync.Once
+	closeOnce    sync.Once
 	readCalls    int
 	writeCalls   int
 	flushCalls   int
@@ -17888,6 +17890,22 @@ type blockingSharedFileEndpoint struct {
 	flushLimit   int
 	flushErr     error
 	closeErr    error
+}
+
+func (s *blockingSharedFileEndpoint) unblockFlush() {
+	s.flushOnce.Do(func() {
+		if s.flushRelease != nil {
+			close(s.flushRelease)
+		}
+	})
+}
+
+func (s *blockingSharedFileEndpoint) unblockClose() {
+	s.closeOnce.Do(func() {
+		if s.closeRelease != nil {
+			close(s.closeRelease)
+		}
+	})
 }
 
 func (s *blockingSharedFileEndpoint) Read(p []byte) (int, error) {
@@ -20267,6 +20285,8 @@ func TestConcurrentSharedFileMultipleWritesAfterPartialFlushPreserveArrivalOrder
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stream.unblockFlush)
+	t.Cleanup(stream.unblockClose)
 	if n, err := file.Write([]byte("AB")); n != 2 || err != nil {
 		t.Fatalf("initial Write = %d, %v; want 2, nil", n, err)
 	}
@@ -20307,7 +20327,7 @@ func TestConcurrentSharedFileMultipleWritesAfterPartialFlushPreserveArrivalOrder
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(stream.flushRelease)
+	stream.unblockFlush()
 	if err := <-flushResult; !errors.Is(err, flushErr) {
 		t.Fatalf("partial Flush = %v; want original flush error", err)
 	}
@@ -20360,6 +20380,8 @@ func TestConcurrentSharedFileMultiByteWritesRemainAtomicAfterPartialFlush(t *tes
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stream.unblockFlush)
+	t.Cleanup(stream.unblockClose)
 	if n, err := file.Write([]byte("AB")); n != 2 || err != nil {
 		t.Fatalf("initial Write = %d, %v; want 2, nil", n, err)
 	}
@@ -20400,7 +20422,7 @@ func TestConcurrentSharedFileMultiByteWritesRemainAtomicAfterPartialFlush(t *tes
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(stream.flushRelease)
+	stream.unblockFlush()
 	if err := <-flushResult; !errors.Is(err, flushErr) {
 		t.Fatalf("partial Flush = %v; want original flush error", err)
 	}
@@ -20455,6 +20477,8 @@ func TestConcurrentSharedFileCloseWaitsForPartialFlushAndPublishesRemainder(t *t
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stream.unblockFlush)
+	t.Cleanup(stream.unblockClose)
 	if n, err := file.Write([]byte("AB")); n != 2 || err != nil {
 		t.Fatalf("initial Write = %d, %v; want 2, nil", n, err)
 	}
@@ -20483,7 +20507,7 @@ func TestConcurrentSharedFileCloseWaitsForPartialFlushAndPublishesRemainder(t *t
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(stream.flushRelease)
+	stream.unblockFlush()
 	if err := <-flushResult; !errors.Is(err, flushErr) {
 		t.Fatalf("initial Flush = %v; want original partial-flush error", err)
 	}
@@ -20522,6 +20546,8 @@ func TestConcurrentSharedFileRepeatedCloseAfterPartialFlushIsIdempotent(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stream.unblockFlush)
+	t.Cleanup(stream.unblockClose)
 	if n, err := file.Write([]byte("AB")); n != 2 || err != nil {
 		t.Fatalf("initial Write = %d, %v; want 2, nil", n, err)
 	}
@@ -20553,7 +20579,7 @@ func TestConcurrentSharedFileRepeatedCloseAfterPartialFlushIsIdempotent(t *testi
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(stream.flushRelease)
+	stream.unblockFlush()
 	if err := <-flushResult; !errors.Is(err, flushErr) {
 		t.Fatalf("initial Flush = %v; want original partial-flush error", err)
 	}
@@ -20598,11 +20624,13 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 	}
 	// Close flushes a shared ReadWrite endpoint before calling its closer.
 	// Keep that Flush non-blocking so this test isolates the endpoint Close wait.
-	close(stream.flushRelease)
+	stream.unblockFlush()
 	file, err := NewFile(stream, stream, stream, FileReadWrite)
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stream.unblockFlush)
+	t.Cleanup(stream.unblockClose)
 
 	closeResult := make(chan error, 1)
 	go func() { closeResult <- file.Close() }()
@@ -20684,7 +20712,7 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(stream.closeRelease)
+	stream.unblockClose()
 	gotCloseErr := <-closeResult
 	if !errors.Is(gotCloseErr, flushErr) || !errors.Is(gotCloseErr, closeErr) {
 		t.Fatalf("Close = %v; want joined flush and endpoint close errors", gotCloseErr)
@@ -20764,6 +20792,8 @@ func TestConcurrentSharedFilePartialFlushErrorPreservesQueuedWriteOrder(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stream.unblockFlush)
+	t.Cleanup(stream.unblockClose)
 	if n, err := file.Write([]byte("AB")); n != 2 || err != nil {
 		t.Fatalf("initial Write = %d, %v; want 2, nil", n, err)
 	}
@@ -20800,7 +20830,7 @@ func TestConcurrentSharedFilePartialFlushErrorPreservesQueuedWriteOrder(t *testi
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(stream.flushRelease)
+	stream.unblockFlush()
 	if err := <-flushResult; !errors.Is(err, flushErr) {
 		t.Fatalf("partial Flush = %v; want original flush error", err)
 	}
@@ -20843,6 +20873,8 @@ func TestConcurrentSharedFilePartialWriteErrorAndFlushPreservePublicationOrder(t
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stream.unblockFlush)
+	t.Cleanup(stream.unblockClose)
 	if n, err := file.Write([]byte("AB")); n != 1 || !errors.Is(err, writeErr) {
 		t.Fatalf("initial partial Write = %d, %v; want 1 and writer error", n, err)
 	}
@@ -20879,7 +20911,7 @@ func TestConcurrentSharedFilePartialWriteErrorAndFlushPreservePublicationOrder(t
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(stream.flushRelease)
+	stream.unblockFlush()
 	if err := <-flushResult; err != nil {
 		t.Fatalf("Flush after partial Write = %v; want nil", err)
 	}
@@ -20920,6 +20952,8 @@ func TestConcurrentSharedFileWriteAndFlushPreservePublicationOrder(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stream.unblockFlush)
+	t.Cleanup(stream.unblockClose)
 	if n, err := file.Write([]byte("A")); n != 1 || err != nil {
 		t.Fatalf("initial Write = %d, %v; want 1, nil", n, err)
 	}
@@ -20953,7 +20987,7 @@ func TestConcurrentSharedFileWriteAndFlushPreservePublicationOrder(t *testing.T)
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(stream.flushRelease)
+	stream.unblockFlush()
 	if err := <-flushResult; err != nil {
 		t.Fatalf("first Flush = %v; want nil", err)
 	}
@@ -20998,6 +21032,8 @@ func TestConcurrentSharedFileCloseSerializesReadWriteAndFlush(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stream.unblockFlush)
+	t.Cleanup(stream.unblockClose)
 	if n, err := file.Write([]byte("before")); n != len("before") || err != nil {
 		t.Fatalf("initial Write = %d, %v; want full write", n, err)
 	}
@@ -21052,7 +21088,7 @@ func TestConcurrentSharedFileCloseSerializesReadWriteAndFlush(t *testing.T) {
 		}
 	}
 
-	close(stream.flushRelease)
+	stream.unblockFlush()
 	if err := <-closeResult; err != nil {
 		t.Fatalf("first Close = %v; want nil", err)
 	}
