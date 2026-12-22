@@ -31475,7 +31475,7 @@ func TestCloseFileOperatorPropagatesCloseErrorAtomically(t *testing.T) {
 	}
 	closeErr := errors.New("underlying close failed")
 	closer := &vmCountingCloser{err: closeErr}
-	file, err := object.NewFile(nil, nil, closer, object.FileWriteOnly)
+	file, err := object.NewFile(nil, &bytes.Buffer{}, closer, object.FileWriteOnly)
 	if err != nil {
 		t.Fatal(err)
 	}
