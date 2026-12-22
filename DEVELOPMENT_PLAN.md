@@ -12642,3 +12642,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 确认 main 与修复提交后的计划提交 `501db24310f030eed140fe0e9693ef5c9c5f9998` 完全一致，没有后续提交覆盖修复。
 - [ ] Increment 2623 新增的最终迭代 `exit` 回归用例仍待基于最新 main 的测试反馈；本次重复的旧编译报错不作为该用例通过依据。CI 忽略。
 - 完成度：重复错误核验完成；当前 main 已包含修复，需确保测试环境检出最新 main 后再验证。
+
+
+
+## Increment 2626 — for 整数边界递增与数值提升审查
+
+- [x] 审查 `operatorFor` / `advanceForMarker` 与 `addForNumbers` 的整数递增路径：int64 加法使用 `big.Int` 中间值，越界后提升为 Real，避免整数回绕。
+- [x] 对照现有 `vm/vm_test.go` 的 for 测试矩阵，确认正/负范围、单次/空范围、最终过程体、最终迭代 `exit`、小数及混合数值已有覆盖；缺少 int64 上下边界跨越用例。
+- [x] 在现有 `vm/vm_test.go` 的 for 测试区增加正向 `MaxInt64-1 → MaxInt64` 与负向 `MinInt64+1 → MinInt64` 回归用例，断言迭代结果保持整数类型且不发生回绕；未新增测试文件。
+- [ ] 本增量新增测试尚未执行；用户此前提供的全量测试通过结果发生在本次测试变更之前，不能替代本增量验证。按用户要求不主动重复执行全量测试，CI 忽略。
+- 完成度：边界审查与回归用例提交完成，新增用例运行验证待反馈（约 85%）。
+- Commit: `9bca36009bcce60e8327bd4aa8fef8ee85153a1c`。
+
+
