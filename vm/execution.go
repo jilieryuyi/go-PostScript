@@ -467,7 +467,17 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			integrityChanged = true
 		}
 		if executeErr != nil || panicking {
+			// Random-state changes are Execute-transactional: a later error
+			// rolls back an earlier successful srand in the same program.
 			context.randomState = randomStateAtEntry
+		}
+		var recoveredOperatorPanic *operatorPanicError
+		operatorPanicked := errors.As(executeErr, &recoveredOperatorPanic)
+		if panicking || operatorPanicked {
+			// Operand rollback is narrower than general error cleanup. Ordinary
+			// operator errors preserve their validated operands (e.g. repeat's
+			// count/procedure or an array rejected for capacity); only a panic
+			// discards mutations made by the failed execution transaction.
 			for n := range operandStack.values {
 				operandStack.values[n] = object.Object{}
 			}
