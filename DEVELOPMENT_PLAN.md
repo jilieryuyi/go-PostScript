@@ -7473,3 +7473,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Increment 2120 final test fixture commits: `4fe8dd64d5a07acc7958c5c3d35bdc5986438311` and `8c5de22fec13509101c678e1e1a7374fa95abedb`; final main state restores the unrelated fixture and changes only the intended interval-view overflow test to operand limit 3.
 
 - Renamed the VM nested-view regression to reflect its actual assertions (shared access + operand atomicity): `df8a4903cb0d944086d710d310b0e192f7416e02`.
+
+
+## Increment 2121 — Reconcile local test failures with main
+- [x] Re-check the three reported failure paths against current `main`: `Array.Slice` returns a view with the exact same `accessState` pointer; `dictstack` restricts through that view; `getinterval` returns `array.Slice`; `aload` checks required output capacity before popping or pushing.
+- [x] Confirm the interval-view overflow fixture on main uses operand limit 3, has two operands before `aload`, and the two-element view therefore requires four total slots; the operator's preflight must return `ErrStackOverflow`.
+- [ ] Obtain the exact local `git rev-parse HEAD` and working-tree status from the failing checkout before changing production code. The three reported outcomes are mutually inconsistent with the current main implementations and tests; speculative edits would risk regressing correct shared-view semantics.
+- [ ] After synchronizing, rerun the three named tests, then `go test ./object ./vm -count=1 -v -timeout 30s` and the full suite. CI ignored.
+- Status: remote main source audit complete; runtime reproduction blocked by missing local commit identity. No unsupported production change made.
