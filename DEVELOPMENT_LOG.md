@@ -8473,3 +8473,11 @@
 - 仅修改 object/object_test.go，无新增文件及生产代码修改。
 - 修复提交：1498d55ccb9bed34a070132959f06e865faeac51、ec4f5f15102ee5546968105af1dc9d577871613d、84e4912a849673bb966e3f436d9d3554de7885f8。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+## 2026-12-23 — Increment 2449：修复 Close 并发读写测试的重复关闭 panic
+- 用户报告 TestFileCloseLifecycleAndConcurrentRead/close_serializes_behind_an_in-flight_read 出现 close of closed channel。
+- 根因是 blockingFileReader 已注册 t.Cleanup(reader.unblock)，但测试正常路径直接 close(reader.release)，导致 Cleanup 再次关闭 channel。
+- 将正常释放改为 reader.unblock()；并检查相邻的 in-flight Write 测试，发现相同模式，改为 writer.unblock()。
+- 保留原并发顺序和断言，仅修改 object/object_test.go，无生产代码改动及新增文件。
+- 修复提交：7046289471ceea1bc2abb12c5a2ce4c8105f6a03、9f023676b9163af4e36b8ad78941b3ef0006f7df。
+- 本地 Go 测试尚未执行；CI 结果忽略。
