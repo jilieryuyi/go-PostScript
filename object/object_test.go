@@ -28859,8 +28859,8 @@ func TestReadWriteFileSharedFlushReplacesDeferredDataEOFWithFlushEOF(t *testing.
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte before shared Flush: %v", err)
 	}
-	if !file.hasPending || file.pendingByte != 'd' || !file.coalescePending {
-		t.Fatalf("pushback before shared Flush: pending=%v byte=%q coalesce=%v; want d queued behind deferred EOF",
+	if !file.hasPending || file.pendingByte != 'd' || file.coalescePending {
+		t.Fatalf("pushback before shared Flush: pending=%v byte=%q coalesce=%v; want d queued without coalescing until writer Flush",
 			file.hasPending, file.pendingByte, file.coalescePending)
 	}
 
