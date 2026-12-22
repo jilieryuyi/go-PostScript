@@ -7675,3 +7675,12 @@
 - Test commit: e89a7e5ec6869a4ac75e2a5616562b82a045f757.
 - Local Go execution pending; CI ignored.
 - Plan: docs/plans/2026-12-22-joined-close-error-retention-increment-2331.md.
+
+
+## 2026-12-22 — Increment 2332: Close failure complete wrapper cleanup
+- Extended the existing close-error subtest in TestFileCloseLifecycleAndConcurrentRead within object/object_test.go.
+- Seeded every transient wrapper-state field before the underlying Close failure and asserted the full state is cleared afterward, including pending EOF/error metadata, flush EOF, pushback/coalescing, token literalization, and unread tracking.
+- No production changes and no new test file.
+- Test commit: 4936f9f7dddff7c6819688950ed751bc92d2cee3.
+- Local Go execution pending; CI ignored.
+- Plan: docs/plans/2026-12-22-close-failure-complete-wrapper-cleanup-increment-2332.md.
