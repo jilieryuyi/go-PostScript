@@ -8024,3 +8024,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Status: production fix committed; runtime verification pending. The supplied full-suite report also contains an independent Windows linker failure caused by insufficient disk space; do not treat that infrastructure failure as a code regression. CI results are ignored.
 - Production commit: `dad9f1065dd43c018c84ad94eb37a64b0abe989c`.
 - Plan: `docs/plans/2026-12-22-shared-readwrite-pushback-write-atomicity-increment-2249.md`.
+
+
+## Increment 2249 follow-up — Regression coverage audit
+- [x] Re-read the committed `File.Write` implementation on `main`; invalid counts return before clearing queued pushback or changing deferred EOF, and only positive shared writes reopen EOF.
+- [x] Confirmed the existing grouped `object/object_test.go` coverage includes zero-progress writes, negative/oversized writer counts, and partial shared writes with an error; no additional test file or duplicate test was needed.
+- [ ] Execute those focused tests and the full suite locally. Attempted to clone `main` for execution, but this environment cannot resolve `github.com` (DNS/network unavailable); therefore no test pass is claimed.
+- [x] Kept CI results excluded as requested. The previously reported Windows linker disk-space error remains an environment issue, separate from the object assertions.
+- Status: code and regression assertions audited; runtime verification remains pending user-side execution.
