@@ -11245,3 +11245,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行专项测试及全仓 Go 测试；当前接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归覆盖与计划记录已提交，Go 运行验证待执行（约 85%）。
 - 计划归档：`docs/plans/2026-12-23-discard-write-clears-deferred-shared-eof-increment-2500.md`。
+
+
+## Increment 2501 — 部分成功的 discard-unread 写入清除共享 EOF
+- [x] 扩展既有 `TestReadWriteFilePartialSharedWriteClearsEOFAndPreservesWriteResult`，普通 Write 与 WriteDiscardingUnread 共用矩阵。
+- [x] 两种写入 API 均覆盖 writer 返回部分字节并附带错误、部分字节但无错误（转换为 ErrShortWrite）。
+- [x] 验证只要提交正数字节，共享 EOF 即清除；UnreadByte eligibility 撤销，已提交前缀可读，消费后重新观察 EOF。
+- [x] 复用既有测试函数与 fixture，无生产代码修改、无新增测试文件。
+- [ ] 执行专项及全仓 Go 测试；当前接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归矩阵和计划记录已提交，Go 运行验证待执行（约 85%）。
+- 计划归档：`docs/plans/2026-12-23-partial-discard-write-clears-shared-eof-increment-2501.md`。
