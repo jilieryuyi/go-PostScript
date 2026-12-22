@@ -26905,3 +26905,58 @@ func TestReadWriteFileSharedShortWriteCoalescesCommittedPrefixAfterPushback(t *t
 		t.Fatalf("Read after committed prefix = %d, %v; want EOF", n, err)
 	}
 }
+
+
+func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing.T) {
+	stream := &sharedWriteCountStream{
+		writeCount: 1,
+		data:       []byte("a"),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("initial EOF = %d, %v; want EOF", n, err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte after EOF: %v", err)
+	}
+
+	if n, err := file.Write([]byte("XY")); n != 1 || !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("first short Write = %d, %v; want 1 and io.ErrShortWrite", n, err)
+	}
+	if !file.coalescePending || !file.hasPending {
+		t.Fatalf("state after first short Write: coalesce=%v pending=%v; want both true", file.coalescePending, file.hasPending)
+	}
+
+	if n, err := file.Write([]byte("ZW")); n != 1 || !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("second short Write = %d, %v; want 1 and io.ErrShortWrite", n, err)
+	}
+	if !file.coalescePending || !file.hasPending || file.pendingByte != 'a' {
+		t.Fatalf("state after second short Write: coalesce=%v pending=%v byte=%q; want pushback a and coalescing retained",
+			file.coalescePending, file.hasPending, file.pendingByte)
+	}
+	if got := string(stream.data); got != "aXZ" {
+		t.Fatalf("shared endpoint after repeated short writes = %q; want aXZ (rejected Y/W absent)", got)
+	}
+
+	var combined [4]byte
+	if n, err := file.Read(combined[:]); n != 3 || err != nil || string(combined[:n]) != "aXZ" {
+		t.Fatalf("coalesced Read = %d, %q, %v; want 3, aXZ, nil", n, combined[:n], err)
+	}
+	if file.hasPending || file.coalescePending {
+		t.Fatalf("state after coalesced Read: pending=%v coalesce=%v; want both false", file.hasPending, file.coalescePending)
+	}
+	if n, err := file.Read(combined[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after repeated short-write bytes = %d, %v; want EOF", n, err)
+	}
+	if got := string(stream.data); got != "" {
+		t.Fatalf("unconsumed shared endpoint bytes = %q; want empty", got)
+	}
+}
