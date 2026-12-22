@@ -7638,3 +7638,12 @@
 - No production change and no new test source file. Test commits: 043e1abc230ce7458e0513f681d01a7b7f1e63a2 and 94fd896a43cbd1efea21c492d7e7a1cf807d048b.
 - Local Go execution remains pending in this GitHub editing workflow; CI results ignored.
 - Plan: docs/plans/2026-12-22-shared-flush-partial-publication-error-increment-2327.md.
+
+
+## 2026-12-22 — Increment 2328: Shared File Close complete wrapper cleanup
+- Extended the existing shared partial-write Close aggregate-error test in object/object_test.go. Before Close, the test seeds deferred/data EOF metadata, EOF origin, pushback/coalescing, token-recovery, and unread markers.
+- The regression asserts that Flush and endpoint Close errors remain discoverable, endpoint Close runs despite Flush failure, accepted output is visible, and all endpoint references and wrapper-owned state are cleared even on combined failure.
+- Existing assertions also verify repeated Close is idempotent and does not retry endpoint operations. No production change and no new test source file.
+- Test commit: 695998d96ce7e14c95976ba7707481b86b6d4954. Local Go execution pending; CI ignored.
+- Follow-up for Increment 2327: current main already expects canUnread=true (commit 94fd896a43cbd1efea21c492d7e7a1cf807d048b); the reported false-expectation output corresponds to the pre-correction test version.
+- Plan: docs/plans/2026-12-22-shared-file-close-complete-wrapper-cleanup-increment-2328.md.
