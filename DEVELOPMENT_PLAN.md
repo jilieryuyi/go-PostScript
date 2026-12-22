@@ -7599,3 +7599,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Make the `aload` overflow fixture deterministic by constructing its managed interval view directly and filling a two-slot operand stack before execution.
 - [ ] Run focused procedure mutation/copy and interval-view `aload` tests, then VM/object/full suites. CI ignored.
 - Status: regression tests corrected and committed; runtime verification pending.
+
+
+## Increment 2136 — Procedure permission and repeat error assertions
+- [x] Match malformed `repeat` procedure validation using the stable underlying `procedure has no valid contents` message rather than an outdated execution-marker wrapper phrase.
+- [x] Give procedure `astore` and procedure `copy` execute-only permission tests independent execution contexts, eliminating cross-subtest operand-stack residue.
+- [x] Assert complete pre/post operand-stack equality and unchanged destination contents in both permission tests.
+- [ ] Run focused repeat and procedure mutation/copy tests, then object/VM/full Go suites. CI ignored.
+- Status: test fixes committed; runtime verification pending.
