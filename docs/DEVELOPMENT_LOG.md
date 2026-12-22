@@ -9165,3 +9165,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 复用 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码。
 - 本地 Go 测试未执行；等待用户定向或全量测试反馈。CI 忽略。
 - Test commit: 4a1bbea2feb82c3f1a2b06a18e98fa6741880c84。
+
+
+## Increment 2686 — exit 穿越十层 stopped 作用域终止 forall
+
+- 在现有 `vm/vm_test.go` 增加 `TestExitCrossesTenNestedStoppedScopesToForall`，从九层 forall 用例增加一层 stopped 嵌套，覆盖 exit 穿越十层 stopped 后终止最外层 forall。
+- 覆盖当前 forall 元素保留、后续 forall 元素跳过、退出前操作数副作用保留、各层 stopped 与 forall 过程体中的退出后哨兵丢弃，以及 forall 后外层程序继续执行。
+- 检查操作数顺序、执行栈长度、执行栈 backing slots 清零和 context 执行栈引用恢复。
+- 复用 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码。
+- 本地 Go 测试未执行；等待用户定向或全量测试反馈。CI 忽略。
+- Test commit: fabb20eefc396360a6be17385427f8e23170b351。
