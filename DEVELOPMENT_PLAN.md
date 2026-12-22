@@ -9779,3 +9779,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归测试与静态审查完成，运行验证待执行（约 80%）。
 - 测试提交：7c16ae878bb44bdd14a6fc7817130eb863ba4e14。
 - 计划归档：docs/plans/2026-12-22-partial-write-flush-retry-pushback-increment-2369.md。
+
+
+## Increment 2370 — Pushback 跨连续部分 Flush 失败重试
+- [x] 补足连续多次 Flush 部分发布失败、期间不消费 pushback、最终合并读取的交叉路径。
+- [x] 在 object/object_test.go 现有 sharedFlushAppendStream 测试组新增 TestReadWriteFileSharedRepeatedPartialFlushPreservesPushbackOrder。
+- [x] 使用 flushLimit=1，依次验证两次 Flush 失败后已发布前缀分别为 b、bc，staged 后缀正确递减。
+- [x] 验证每次失败均保留 pushback a 和 coalescePending；最终 Read 按 abc 顺序交付，底层仅消费 bc 一次，并延迟 data-bearing EOF。
+- [x] 未修改生产代码，未新增测试文件。
+- [ ] 本地定向测试、go test ./object -count=1 及 go test ./... -count=1 -v -timeout 10s 待执行；忽略 CI 运行结果。
+- 完成度：回归测试和静态审查完成，运行验证待执行（约 80%）。
+- 测试提交：f357e6ce13d3a70fe384956b94c5e7fe4f722d97。
+- 计划归档：docs/plans/2026-12-22-repeated-partial-flush-pushback-increment-2370.md。
