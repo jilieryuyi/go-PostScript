@@ -9315,3 +9315,12 @@
 - 验证重试成功，输出仍按 RS 顺序读取并正常 EOF；discard-unread 重试后 canUnread、hasPending、coalescePending 均为 false。
 - 仅修改现有测试文件，无生产代码修改、无新增文件/函数/fixture。测试提交：`600eb47f6871fa1c3f70c50fcb4457f911211de5`。
 - Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2543：反向交替写入 API 的部分写入后缀重试
+
+- 在既有共享 ReadWrite 文件测试中增加独立的新 epoch：WriteDiscardingUnread 部分提交 T 后返回 writer error，再由普通 Write 提交后缀 U。
+- 验证两种 API 反向切换后输出严格为 TU，BytesAvailable 与最终 EOF 一致，旧 EOF/deferred EOF 不会污染新 epoch。
+- 验证成功重试后 canUnread、hasPending、coalescePending 均为 false。
+- 仅修改现有 object/object_test.go，无生产代码修改、无新增文件/函数/fixture。测试提交：`c5af99c4cbf7eb100f82525471b08c2c270cae03`。
+- Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
