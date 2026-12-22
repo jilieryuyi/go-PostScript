@@ -62,3 +62,11 @@ The latest supplied 8-failure report matches assertions and build references tha
 - [x] Confirmed the supplied output still reports the superseded expectations (nil close error, prior anchorsearch assertion, and a single `abc` read); it does not describe the current `main` test source.
 - [ ] Await a fresh test run after synchronizing the working tree to the exact current `main` HEAD `a26b00741172dd88c503e133dfc371c29bf4a5a4`. Do not add speculative changes to already-correct code.
 - Go tests were not executable in this environment; CI ignored.
+
+
+## Increment 2245 — Preserve ownership of inherited deferred EOF
+- [x] Capture whether deferred data+EOF already exists when readstring/readhexstring begins.
+- [x] Do not close a caller-owned file when the deferred EOF was inherited from an earlier token/readline operation.
+- [x] Continue propagating close errors when the current string-reader invocation consumes input that itself deferred EOF.
+- [x] Confirm existing VM regression tests cover token-to-string-reader, readline-to-string-reader, and current-operation partial EOF close-error behavior.
+- [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
