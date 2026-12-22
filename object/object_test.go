@@ -21797,6 +21797,67 @@ func TestArrayViewForIdentitySharesRestrictionsAcrossAliasEntryPoints(t *testing
 	}
 }
 
+func TestNestedProcedureObjectsHaveIndependentIdentityAccessStates(t *testing.T) {
+	emptyA := Object{Kind: ProcedureKind, Identity: &Identity{}}
+	emptyB := Object{Kind: ProcedureKind, Identity: &Identity{}}
+	if emptyA.Identity == nil || emptyB.Identity == nil {
+		t.Fatal("empty procedures must have stable identities")
+	}
+	if emptyA.Identity == emptyB.Identity {
+		t.Fatal("distinct empty procedures unexpectedly share an identity")
+	}
+
+	parent := Object{
+		Kind: ProcedureKind,
+		Identity: &Identity{},
+		Children: []Object{
+			emptyA,
+			emptyB,
+		},
+	}
+	parentView, err := ArrayViewForIdentity(parent.Children, parent.Identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(parent): %v", err)
+	}
+	firstView, err := ArrayViewForIdentity(emptyA.Children, emptyA.Identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(first empty procedure): %v", err)
+	}
+	secondView, err := ArrayViewForIdentity(emptyB.Children, emptyB.Identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(second empty procedure): %v", err)
+	}
+
+	if err := firstView.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("firstView.SetAccess(ReadOnly): %v", err)
+	}
+	if emptyA.Identity.Access() != ReadOnly {
+		t.Fatalf("first empty procedure access = %v, want ReadOnly", emptyA.Identity.Access())
+	}
+	if parent.Identity.Access() != ReadWrite {
+		t.Fatalf("parent procedure access = %v, want independent ReadWrite", parent.Identity.Access())
+	}
+	if emptyB.Identity.Access() != ReadWrite || secondView.Access() != ReadWrite {
+		t.Fatalf("sibling empty procedure access = %v/%v, want independent ReadWrite", emptyB.Identity.Access(), secondView.Access())
+	}
+	if parentView.Access() != ReadWrite {
+		t.Fatalf("parent view access = %v, want independent ReadWrite", parentView.Access())
+	}
+
+	// A shallow copy of the nested procedure retains its own identity token.
+	copiedNested := emptyA
+	if copiedNested.Identity != emptyA.Identity {
+		t.Fatal("nested procedure copy did not preserve identity")
+	}
+	copiedView, err := ArrayViewForIdentity(copiedNested.Children, copiedNested.Identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(copied nested procedure): %v", err)
+	}
+	if copiedView.Access() != ReadOnly {
+		t.Fatalf("copied nested procedure access = %v, want inherited ReadOnly", copiedView.Access())
+	}
+}
+
 func TestProcedureObjectCopiesPreserveIdentityAccessState(t *testing.T) {
 	original := Object{
 		Kind:     ProcedureKind,
