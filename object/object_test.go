@@ -27728,7 +27728,7 @@ func TestReadWriteFileDiscardingUnreadPartialRetryReopensDeferredDataEOF(t *test
 func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
 	t.Run("blocked Read completes before Close", func(t *testing.T) {
 		reader := &blockingFileReader{started: make(chan struct{}), release: make(chan struct{})}
-	t.Cleanup(reader.unblock)
+		t.Cleanup(reader.unblock)
 		closer := &countingFileCloser{}
 		file, err := NewFile(reader, nil, closer, FileReadOnly)
 		if err != nil {
