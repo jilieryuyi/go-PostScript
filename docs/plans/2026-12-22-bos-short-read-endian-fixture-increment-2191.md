@@ -80,3 +80,11 @@ Fixture correction committed; local test execution/verification remains pending 
 - [x] Corrected only `TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken`: the trailing unprefixed executable token `x` is asserted as `object.NameKind`, not `object.LiteralNameKind`. Its value remains `"x"`, and the test continues to require the executable-name flag `true` and the deferred reader error/lifecycle behavior.
 - [x] No production code changed; test remains in the existing `vm/vm_test.go`.
 - [ ] Run the focused ReaderError test and then `go test ./... -count=1 -v -timeout 10s`; local execution is unavailable through the GitHub connector, and CI is ignored by request.
+
+## Follow-up 8 — ASCII assertion diagnostic and stale-source reconciliation (2026-12-22)
+
+- [x] Re-fetched `main`: the ReaderError assertion is `name.Kind == object.NameKind`, `name.Value == "x"`, `nameFlag.Kind == object.BooleanKind`, and `nameFlag.Value == true`.
+- [x] Confirmed the kind constants: `NameKind == 0x6` and `BooleanKind == 0x4`. The reported values show exactly those kinds and the expected visible payloads. In the current source, `object.atomKind` also validates name payloads as `string` and boolean payloads as `bool`; therefore the reported values should satisfy the current predicate.
+- [x] Changed the failure diagnostic from “want literal name” to “want executable name” so a future report distinguishes the corrected assertion from the prior one. No production behavior changed.
+- [ ] If this exact failure repeats, reconcile the actual test checkout: provide `git rev-parse HEAD` and `sed -n '37786,37794p' vm/vm_test.go`. The report's old “want literal name” diagnostic is inconsistent with the corrected main source's diagnostic, and likely indicates the run did not use the latest test source.
+- [ ] Run the focused test and full suite locally; GitHub connector cannot execute Go tests; CI remains intentionally ignored.
