@@ -3496,3 +3496,11 @@ Increment 2185 的 `arrayValues` 只接受 `*object.Array`。实际 `normalizeRu
 
 提交：`a144f2446ee2a4772ac414638ed7fb08d540fd74`。
 计划：`docs/plans/2026-12-22-file-token-nested-inline-composite-increment-2186.md`。
+
+ 
+### Increment 2186 后续核对（2026-12-22）
+- 再次收到的失败文本仍是旧断言：`first nested array payload = <nil>; want runtime array`。
+- 已从当前 `main` 回读 `vm/vm_test.go`（blob `734d8fbb9a6712877b0a49cf016b4a98ea4825bb`），确认该旧断言字符串已不存在；当前辅助函数已兼容 runtime Array 与 inline Children。
+- 已检查提交 `a144f2446ee2a4772ac414638ed7fb08d540fd74` 的实际 diff，确认该提交正是移除旧断言并增加 inline Children 支持的修改。
+- 因此本轮报告不能证明当前 main 仍有同一缺陷；最可能是测试工作树未同步该提交，或报告来自旧运行结果。没有继续改动生产代码或重复改写测试。
+- 仍需在包含该提交的最新 main 工作树执行专项测试及全量测试。未执行 CI。
