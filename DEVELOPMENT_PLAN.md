@@ -11177,6 +11177,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 `object/object_test.go` 和既有 fixture，无生产代码修改、无新增测试文件。
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；忽略 CI 结果。
 - 完成度：回归断言及计划记录已提交，Go 运行验证待执行（约 85%）。
+- 测试提交：`97c60f656153fe81a2434f453e44af3eb62508fb`；断言位置校正：`4f2160fa854e59e8db962fa8f45f69d680198ae6`。
 - 计划归档：`docs/plans/2026-12-23-zero-progress-discard-unread-rejects-unread-increment-2494.md`。
 
 
