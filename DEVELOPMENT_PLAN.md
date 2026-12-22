@@ -12238,3 +12238,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保持 `bytesToError: 2`，注入错误仍安排在 `a` 和 CR 两个字节之后。
 - [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
 - Commit：`e339c57e1abd6f716d7cd2d25ec6ac2b8fede3f3`。
+
+
+## Increment 2593 — Shared Flush replaces deferred data EOF ownership
+- [x] 审查 data+EOF 延迟交付、`UnreadByte` pushback 与共享 writer Flush 重置 EOF epoch 的状态转换。
+- [x] 在既有 `object/object_test.go` 增加组合回归：旧数据 `old` 与 EOF 同次返回，最后字节入 pushback；随后 Flush 发布并 drain 新数据 `new`。
+- [x] 断言旧 `readstring` EOF ownership 被新 `flushfile` ownership 替换，成功 Flush 丢弃 pushback，文件保持打开；后续 Read 观察稳定 EOF 且不重复读取。
+- [x] 复用 `sharedFlushAppendStream`，无新增 fixture、测试文件或生产代码修改。
+- [ ] 定向、相邻共享 Flush 回归及全量 Go 测试待本地执行；CI 结果忽略。
+- 完成度：静态状态机审查和回归编写 100%；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-deferred-data-eof-increment-2593.md`。
