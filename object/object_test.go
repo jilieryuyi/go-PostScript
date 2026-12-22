@@ -22710,15 +22710,38 @@ func TestReadWriteFileInvalidWriteCountsPreserveDeferredEOFAndPushback(t *testin
 			if available, err := file.BytesAvailable(); err != nil || available != 1 {
 				t.Fatalf("BytesAvailable after invalid Write = %d, %v; want pushed-back byte only", available, err)
 			}
-			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
-				t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, a, nil", n, one[0], err)
+
+			// A successful retry starts a fresh shared-input EOF epoch. It must
+			// retain the wrapper pushback byte and coalesce it before the newly
+			// appended byte rather than exposing the stale deferred EOF.
+			stream.writeCount = 1
+			if n, err := file.Write([]byte("x")); n != 1 || err != nil {
+				t.Fatalf("valid Write retry = %d, %v; want 1, nil", n, err)
+			}
+			if file.eof || file.pendingErr != nil || file.pendingDataEOF ||
+				file.observedDataEOF || file.dataEOFOrigin != "" || file.flushEOF ||
+				!file.hasPending || file.pendingByte != 'a' || !file.coalescePending {
+				t.Fatalf("state after valid retry: eof=%v pendingErr=%v pendingDataEOF=%v observedDataEOF=%v origin=%q flushEOF=%v pending=%v byte=%q coalesce=%v; want fresh epoch with pushback retained",
+					file.eof, file.pendingErr, file.pendingDataEOF, file.observedDataEOF,
+					file.dataEOFOrigin, file.flushEOF, file.hasPending, file.pendingByte, file.coalescePending)
+			}
+			if available, err := file.BytesAvailable(); err != nil || available != 2 {
+				t.Fatalf("BytesAvailable after valid retry = %d, %v; want pushback plus appended byte", available, err)
+			}
+
+			var combined [2]byte
+			if n, err := file.Read(combined[:]); n != 2 || err != nil || string(combined[:]) != "ax" {
+				t.Fatalf("Read coalesced pushback and retry output = %d, %q, %v; want 2, ax, nil", n, combined[:n], err)
+			}
+			if !file.HasDeferredDataEOF() {
+				t.Fatal("coalesced data+EOF did not defer EOF in the new epoch")
 			}
 			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
-				t.Fatalf("Read deferred EOF = %d, %v; want 0, EOF", n, err)
+				t.Fatalf("Read deferred EOF after retry output = %d, %v; want 0, EOF", n, err)
 			}
-			if !file.eof || file.pendingErr != nil || file.hasPending || file.IsClosed() {
-				t.Fatalf("final state: eof=%v pendingErr=%v pending=%v closed=%v; want stable EOF and open file",
-					file.eof, file.pendingErr, file.hasPending, file.IsClosed())
+			if !file.eof || file.pendingErr != nil || file.hasPending || file.coalescePending || file.IsClosed() {
+				t.Fatalf("final state: eof=%v pendingErr=%v pending=%v coalesce=%v closed=%v; want stable EOF and open file",
+					file.eof, file.pendingErr, file.hasPending, file.coalescePending, file.IsClosed())
 			}
 		})
 	}
