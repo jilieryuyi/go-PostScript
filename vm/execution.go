@@ -43,7 +43,7 @@ func (s *ExecutionStack) Push(value object.Object) error {
 
 func (s *ExecutionStack) Pop() (object.Object, error) {
 	if s == nil {
-		return object.Object{}, fmt.Errorf("vm: nil execution stack")
+		return object.Object{}, ErrStackUnderflow
 	}
 	if len(s.values) == 0 {
 		return object.Object{}, ErrStackUnderflow
