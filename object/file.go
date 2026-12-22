@@ -277,6 +277,12 @@ func (f *File) BytesAvailable() (int64, error) {
 	if f.eof && f.pendingErr == nil && !f.hasPending {
 		return -1, nil
 	}
+	// A successful Flush records EOF as a pending terminal result for the
+	// next Read, but unlike a data-bearing deferred EOF it has already
+	// discarded every wrapper byte and revoked UnreadByte eligibility.
+	if f.eof && f.pendingErr == io.EOF && !f.hasPending && !f.canUnread {
+		return -1, nil
+	}
 	// A data-bearing EOF is deferred until the caller asks for another
 	// byte. While that EOF is pending, report the underlying reader's known
 	// availability (often zero) rather than treating EOF as already observed.
@@ -498,7 +504,10 @@ func (f *File) Flush() error {
 		// explicitly even for shared readers whose writer-side Flush changed
 		// the prior EOF state. The next Read uses the stable eof fast path.
 		f.eof = true
-		f.pendingErr = nil
+		// Keep the terminal result explicit until the next Read observes it.
+		// This distinguishes a completed input Flush from a data-bearing EOF
+		// that is still deferred behind a byte eligible for UnreadByte.
+		f.pendingErr = io.EOF
 		f.hasPending = false
 		f.canUnread = false
 	}
