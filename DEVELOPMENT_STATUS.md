@@ -5273,3 +5273,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：02c4d3acd27a46a005d3abf698d7d58d6564c6e4。
 - [ ] 专项、WriteDiscardingUnread 无效计数/重试/BytesAvailable 测试组、object 包及全仓 Go 测试待执行；CI 结果忽略。
 - 完成度：约 85%，运行验证待执行。
+
+
+## Increment 2490 — TEST EXPECTATION FIXED / TEST RUN PENDING
+- 修复 TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility 的错误期望：UnreadByte 成功后 canUnread 按既有契约保持 true，以便 pushback 被消费后可再次 unread；hasPending=true 阻止重复排队。
+- 仅修改测试断言与诊断文本，生产实现不变。
+- 提交：30e430c6dd090425fc99023ef17249b30a30d4c2。
+- [ ] 失败专项及全仓 Go 测试待执行；CI 结果忽略。
+- 完成度：约 85%，待运行验证。
