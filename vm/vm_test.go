@@ -53391,7 +53391,15 @@ func TestExitInsideForAcrossNestedStoppedScopesPreservesRepeatAndForall(t *testi
 		}
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after for exit through nested stopped scopes = %d, want %d", got, len(want))
+		actual := make([]object.Object, 0, got)
+		for index := 0; index < got; index++ {
+			value, peekErr := context.OperandStack.At(index)
+			if peekErr != nil {
+				t.Fatalf("read operand %d while diagnosing depth mismatch: %v", index, peekErr)
+			}
+			actual = append(actual, value)
+		}
+		t.Fatalf("operand depth after for exit through nested stopped scopes = %d, want %d; actual operands (bottom to top): %#v", got, len(want), actual)
 	}
 	for index, expected := range want {
 		got, peekErr := context.OperandStack.Peek(len(want) - 1 - index)
