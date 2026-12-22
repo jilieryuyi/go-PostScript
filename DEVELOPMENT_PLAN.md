@@ -7223,3 +7223,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
 - Plan archive: `docs/plans/2026-12-22-file-close-concurrent-flush-once-increment-2096.md`.
 - Test commit: `209949311f3a82e875ba0a8cbd7dbfc6dacda868`.
+
+
+## Increment 2097 — file operations queued behind Close
+- [x] Archive the incremental plan before implementation.
+- [x] Add a deterministic blocking-close regression in the existing `vm/vm_test.go`.
+- [x] Queue Read, Write, Flush, BytesAvailable, and UnreadByte while Close holds the File lock in the underlying closer.
+- [x] Verify all queued operations reject after terminal close and endpoint activity remains exactly one Close-time Flush with zero Read/Write.
+- [x] Reuse existing fixtures and test file; no production change or additional test file.
+- [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [x] Ignore hosted CI results per user instruction.
+- Plan archive: `docs/plans/2026-12-22-file-operations-queued-behind-close-increment-2097.md`.
+- Test commit: `f6e3c91ce252708e1c3c8f86dc347396926403d3`.
