@@ -19,5 +19,6 @@ Lock down NewFile's conservative shared-endpoint detection across pointer, compa
 ## Initial status
 - [x] Audited sameFileEndpoint: pointer endpoints use pointer identity, comparable value endpoints use interface equality, and uncomparable value endpoints conservatively return false.
 - [x] Audited NewFile access-mode validation and typed-nil endpoint normalization; existing tests already cover invalid access/endpoints and typed-nil writer kinds.
-- [ ] Add grouped tests for the comparable and uncomparable value branches.
-- Status: planned; runtime verification depends on a local Go execution environment.
+- [x] Add TestNewFileSharedEndpointIdentityComparison with equal comparable, distinct comparable, and uncomparable value subtests in object/object_test.go; reuse no extra test files.
+- [ ] Run focused tests and object package tests when a local Go execution environment is available.
+- Status: regression implementation complete; runtime verification pending.
