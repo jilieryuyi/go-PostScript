@@ -50582,3 +50582,56 @@ func TestSharedReadWriteFlushRetryPreservesPushbackAfterDrainError(t *testing.T)
 		t.Fatalf("Read after retry = %d, %v; want 0, EOF", n, readErr)
 	}
 }
+
+
+func TestCloseFileOperatorRejectsInvalidOperandsAtomically(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	closer := &vmCountingCloser{}
+	liveFile, err := object.NewFile(strings.NewReader("live"), nil, closer, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	liveFileValue := object.Object{Kind: object.FileKind, Value: liveFile}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(94)}
+	tests := []struct {
+		name  string
+		value object.Object
+	}{
+		{name: "wrong object kind", value: object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{name: "typed nil file", value: object.Object{Kind: object.FileKind, Value: (*object.File)(nil)}},
+	}
+
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			context.OperandStack.Clear()
+			for _, value := range []object.Object{sentinel, liveFileValue, tc.value} {
+				if err := context.OperandStack.Push(value); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			if err := interpreter.Execute(program); err == nil {
+				t.Fatal("closefile accepted an invalid operand")
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("stack after rejected closefile = %#v; want unchanged %#v", context.OperandStack.values, before)
+			}
+			if liveFile.IsClosed() || !liveFile.CanRead() || closer.calls != 0 {
+				t.Fatalf("lower live file changed: closed=%v readable=%v close calls=%d; want open/readable/0", liveFile.IsClosed(), liveFile.CanRead(), closer.calls)
+			}
+		})
+	}
+}
