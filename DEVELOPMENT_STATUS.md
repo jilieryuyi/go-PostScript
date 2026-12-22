@@ -5265,3 +5265,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：62b2b827cc87fe5364417c6714404d4ca1911bf7。
 - [ ] 专项、WriteDiscardingUnread 空写入/无效计数/部分写入组、object 包及全仓 Go 测试待执行；CI 结果忽略。
 - 完成度：约 85%，运行验证待执行。
+
+
+## Increment 2489 — TEST EXTENDED / LOCAL TEST PENDING
+- 扩展 TestFileWriteDiscardingUnreadInvalidCountPreservesPushbackAndDeferredReadError，验证无效计数后成功重试提交字节时，BytesAvailable 在 deferred read error 交付前为 0，交付后为 1。
+- 该断言补足同一无效计数—重试路径的可用性变化；沿用既有测试，不新增测试函数/fixture/文件，无生产代码修改。
+- 测试提交：02c4d3acd27a46a005d3abf698d7d58d6564c6e4。
+- [ ] 专项、WriteDiscardingUnread 无效计数/重试/BytesAvailable 测试组、object 包及全仓 Go 测试待执行；CI 结果忽略。
+- 完成度：约 85%，运行验证待执行。
