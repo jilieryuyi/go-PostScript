@@ -12712,11 +12712,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 审查 `Execute` 的预算错误路径：marker 弹出后若 `Tick` 失败，deferred cleanup 应清空执行栈 backing slots、恢复上下文原执行栈并释放执行 guard；预算计数保持累计，不因失败回滚。
 - [x] 在现有 `vm/vm_test.go` 增加 `TestForOperatorNestedPrecisionStallBudgetExhaustionClearsMarkers`，将预算精确设置为内层精度停滞迭代过程体完成、终止 marker 计费时耗尽，覆盖嵌套 for marker 的清理边界。
 - [x] 断言已完成的操作数副作用保留、步骤数准确达到预算、执行栈长度及 backing slots 清空、上下文执行栈和 guard 恢复、字典栈保持基线。
+- [x] 根据用户失败反馈修正操作数预期：预算在外层 for 过程体的 `77` 已执行、外层终止 marker 计费时耗尽，因此 `77` 属于已完成副作用，必须保留；原断言遗漏该值，并非执行栈清理缺陷。
 - [x] 覆盖预算耗尽后再次调用 `Execute`：稳定返回 `ErrExecutionLimit`，不残留待执行对象，也不改变既有操作数。
 - [x] 不新增测试文件、不修改生产代码。
-- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 已全部通过，覆盖本增量新增测试；不重复执行。CI 忽略。
-- 完成度：预算路径审查、回归测试及用户提供的全量测试验证完成（100%）。
-- Commit: `f82be499f9ef07230427d1fac0fd71405b78cd58`。
+- [ ] 用户反馈发现原操作数断言遗漏已完成的外层过程体副作用 `77`；已修正断言，等待重新运行确认。CI 忽略。
+- 完成度：预算路径审查与断言修正完成，修正后验证待反馈（约 90%）。
+- Commits: `f82be499f9ef07230427d1fac0fd71405b78cd58`, `7b666deaae8b260fc5f051ccab6e249b6471ebdd`。
 
 
 
@@ -12728,8 +12729,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 增加 `TestMixedLoopScopesStopAndExitPreserveOuterControlFlow`：外层 stopped 包含 loop，loop 内运行 repeat，repeat 内运行 for，for 过程体再进入 stopped/loop 并执行 stop；内层 stop 返回 true，for/repeat 正常续行，随后 exit 退出外层 loop，最外层 stopped 正常返回 false。
 - [x] 断言两轮 repeat 的迭代结果、内层 stop 的 true、外层过程体续行、exit 后的 stopped false 及 stopped 之后的程序对象顺序；同时断言执行栈及 backing slots 清空、上下文执行栈恢复。
 - [x] 不修改生产代码，不新增测试文件；同模块控制流测试继续集中在 `vm/vm_test.go`。
-- [ ] 本增量新增测试尚未获得用户运行反馈；等待反馈，不以此前全量测试结果替代本轮验证。CI 忽略。
-- 完成度：混合控制流静态审查与回归测试提交完成，验证待反馈（约 85%）。
+- [x] 用户随后运行全量测试时仅报告 Increment 2631 的预算清理测试失败；本增量新增的混合 stop/exit 测试未出现在失败清单中，按本次运行结果通过。CI 忽略。
+- 完成度：混合控制流静态审查、回归测试及用户提供的运行结果验证完成（100%）。
 - Commit: `ef4675ff316d14e1c39bbcfde57b63f0e6dff293`。
 
 
