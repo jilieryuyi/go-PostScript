@@ -12773,6 +12773,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 vm/vm_test.go 增加 TestForallContinuesAfterStopReturnsFromNestedStoppedScope：两元素数组的每次迭代均在内层 stopped 中执行 stop，验证两次迭代均完成。
 - [x] 断言操作数顺序为 7/true/8/true，确保 stop 结果保留且 forall 后续元素未丢失；同时检查执行栈和 backing slots 清理。
 - [x] 不修改生产代码、不新增测试文件；复用 vm/vm_test.go。
-- [ ] 本增量新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
-- 完成度：多元素控制流回归测试提交完成，验证待反馈（约 85%）。
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；按要求未重复执行。CI 忽略。
+- 完成度：100%。
 - Commit: 610cb8cdfb42de9358038e5ffb2524c80def8a2b。
+
+
+## Increment 2637 — forall 内嵌套 repeat 的 exit 作用域隔离
+
+- [x] 审查 exit 的最近循环标记选择：exit 应终止最近的 repeat，而不应误终止外层 forall。
+- [x] 在现有 vm/vm_test.go 增加 TestExitInsideRepeatNestedInForallPreservesOuterForall：两次 forall 迭代各自执行一个由 exit 提前结束的 repeat。
+- [x] 断言每次迭代保留 repeat 已产生的值、丢弃 exit 后的待执行对象，并继续外层 forall；检查执行栈及 backing slots 清理。
+- [x] 不修改生产代码、不新增测试文件；复用 vm/vm_test.go。
+- [ ] 本增量新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
+- 完成度：测试及计划提交完成，验证待反馈（约 85%）。
+- Commit: eeca2037cd2deecb04fcace14503dbb1caf37067。
