@@ -8975,3 +8975,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Existing tests cover the relevant combinations and serialization; no missing contract or production defect was demonstrated. No duplicate tests or source edits were made.
 - Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-bytes-available-state-consistency-increment-2498.md`.
+
+
+## Increment 2499 — File.Read state machine and UnreadByte lifecycle audit
+- Audited `File.Read` result handling for positive data with nil/EOF/non-EOF errors, zero-byte results, invalid counts, and zero-length caller buffers.
+- Verified data-plus-error delivery is deferred until returned data and wrapper pushback are consumed; invalid reader counts do not commit invalid progress and preserve queued shared pushback/coalescing state for recovery.
+- Audited `UnreadByte` eligibility across zero-length reads, ordinary empty reads, errors, EOF delivery, repeated unread attempts, and pushback consumption.
+- Reviewed shared ReadWrite endpoint append-after-EOF, short-write, transient-empty-read, and coalesced data/error ordering regressions.
+- Existing `object/object_test.go` covers the identified transitions. No missing contract or production defect was demonstrated, so no duplicate tests or source changes were made.
+- Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
+- Plan: `docs/plans/2026-12-23-file-read-state-machine-audit-increment-2499.md`.
