@@ -10,12 +10,13 @@ Verify availability queries follow bytes actually committed to a shared ReadWrit
 
 ## Acceptance
 - [x] Audited BytesAvailable Len/Buffered logic and existing shared-write regressions.
-- [ ] Add availability assertions to existing zero-progress write test.
-- [ ] Add availability assertions to existing partial-write-with-error test.
-- [ ] Static-review both paths and update development records.
+- [x] Added BytesAvailable assertions before and after the zero-progress shared write.
+- [x] Added BytesAvailable assertions after the committed partial write, after consuming its byte, and after observing EOF.
+- [x] Static-reviewed both existing regression tests; no new test file.
 - [ ] Run focused tests and package/full Go tests locally when a Go shell is available; CI ignored.
 
 ## Initial audit
 - [x] Shared endpoint write tests already cover EOF preservation for zero-byte writes and EOF invalidation for committed partial writes.
 - [x] BytesAvailable tests cover known Len and ordinary EOF, but do not combine the shared-write transitions with availability queries.
-- Status: targeted coverage gap identified; implementation pending.
+- [ ] Run focused tests and package/full Go tests locally when a Go shell is available; CI ignored.
+- Status: regression and static inspection complete; runtime verification pending (approximately 80%).
