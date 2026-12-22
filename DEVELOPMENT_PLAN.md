@@ -10315,3 +10315,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅扩展 object/object_test.go 既有测试，无生产代码修改及新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
+
+
+## Increment 2414 — 延迟读取错误交付后的新共享输入 epoch
+
+- [x] 扩展既有 TestReadWriteFileSharedPartialWriteFlushRetriesPreservePushbackAndDeferredReadError。
+- [x] 在 pushback、deferred read error 与已提交输出均按序消费并观察 EOF 后，追加新共享写入 `Q`。
+- [x] 验证新写入清除旧 EOF / pending error 状态，Flush 成功后新 epoch 可独立读取。
+- [x] 验证旧 deferred read error 不会在新 epoch 重复交付，端点累计消费为 `aXYZQ` 且无重复。
+- [x] 仅扩展 object/object_test.go 既有测试，无生产代码修改及新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
