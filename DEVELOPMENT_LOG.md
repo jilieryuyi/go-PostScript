@@ -10004,3 +10004,12 @@
 - The regression asserts exit unwinds all four stopped scopes and terminates for; preserves the current for value and pre-exit side effect, skips remaining iterations, discards post-exit sentinels at every level, and resumes outer execution.
 - Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
 - No production changes and no new test file. Test execution pending user feedback; CI ignored.
+
+
+## 2026-12-23 — Increment 2663 verified; Increment 2664 added
+- User reports `go test ./... -count=1 -v -timeout 300s` passed; marked Increment 2663 verified without rerunning tests. CI results ignored.
+- Added `TestExitCrossesFiveNestedStoppedScopesToLoop` to existing `vm/vm_test.go`, covering loop → five nested stopped operators → exit.
+- The regression asserts exit unwinds all five stopped scopes and terminates loop; preserves the pre-exit side effect, discards post-exit sentinels at every level, and resumes outer execution.
+- Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
+- No production changes and no new test file. Test execution pending user feedback; CI ignored.
+- Test commit: `0a53ed6cdfcaf1aea8bf5e44b37373f6d054ce88`.
