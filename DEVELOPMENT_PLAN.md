@@ -7175,3 +7175,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go and its existing endpoint helper; no new test file or production change.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-closefile-shared-pushback-lifecycle-increment-2091.md.
+
+
+## Increment 2092 — combined closefile errors preserve closed-file invariants
+- [x] Extend the existing combined Flush/Close error VM regression instead of duplicating it.
+- [x] Verify the lower operand-stack sentinel and file operand remain intact after both errors.
+- [x] Verify post-close Read, Write, Flush, and UnreadByte all reject access.
+- [x] Verify retry consumes only the file operand and leaves the sentinel intact without repeating endpoint operations.
+- [x] Reuse vm/vm_test.go; no new test file or production change.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-closefile-combined-errors-invariants-increment-2092.md.
