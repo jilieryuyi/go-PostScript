@@ -5948,3 +5948,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 修正失败断言：fixture 每次 Flush 最多发布 1 字节，retry Flush 后应为 readable `bc` / staged `d`；读取 deferred error 后先读 `bc`，最终 Flush 发布 `d` 并完成 EOF drain。
 - host read history 仍应为 `abcd`；readCalls 预期为 4（包含最终 EOF probe）。
 - 修复提交：`4abf789d11018d80d12c0481dbb5dd9461c7adca`、`bb36881e91664f886c8536c75e08e674bb0395a8`。
+
+
+## Increment 2589 — FULL BUFFERED DISCARD ERROR RECOVERY ADDED / GO TEST PENDING
+- 已在 `object/object_test.go` 新增完整 Buffered Discard 推进后同时返回 host error 的共享端点回归。
+- 覆盖发布字节被 Discard 完整消费、wrapper pushback 保留且 unread eligibility 撤销、retry 不重复 Discard、最终 EOF 稳定等断言。
+- 测试提交：`f58e0e992b31937b58b3e105c14d3594eeb45001`；计划提交：`6ec2e32743ec8237936d90414997e5cc23e674ea`。
+- 未运行 Go 测试；本轮未把 CI 结果作为验收依据。下一步执行定向及全量本地测试，并继续审计 retry drain 的 data+non-EOF error 交错。
+- 完成度约 95%（源码与计划记录已提交，运行验证待完成）。
