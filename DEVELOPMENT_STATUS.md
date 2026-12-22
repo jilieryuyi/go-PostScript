@@ -2647,3 +2647,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Plan archive: docs/plans/2026-12-22-shared-flush-drain-retry-increment-2076.md.
+
+
+## Increment 2077 — AUDITED / VALIDATION PENDING
+- [x] Audited the VM flushfile retry contract across object and VM layers.
+- [x] Confirmed failed input drain preserves the file operand and wrapper pushback; successful retry drains input and consumes the operand.
+- [x] Cross-checked buffered Discard partial/error paths, invalid reader counts, no-progress, shared endpoint publication, EOF, and explicit close coverage.
+- [x] No production defect or missing regression found; no duplicate test or new test file added.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- CI source SHA 4fe3d072b4a98d613c9fd3bd3ce3ce8875133050: run #5559 queued, test job has no Runner steps; not a pass.
+- Plan archive: docs/plans/2026-12-22-flushfile-vm-retry-contract-audit-increment-2077.md.
+- Completion: audit 100%; validation pending.
