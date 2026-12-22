@@ -44059,12 +44059,14 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		identity := &object.Identity{}
 		if err := identity.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
 		destination := object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
+		before := cloneObjectSliceForTest(context.OperandStack.values)
 		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)})
 		_ = context.OperandStack.Push(destination)
+		before = cloneObjectSliceForTest(context.OperandStack.values)
 		if err := registry.Execute("astore", context); err == nil || !strings.Contains(err.Error(), "not writable") {
 			t.Fatalf("astore execute-only destination = %v; want write-access error", err)
 		}
-		if context.OperandStack.Len() != 2 || destination.Children[0].Value != int64(1) {
+		if !reflect.DeepEqual(context.OperandStack.values, before) || destination.Children[0].Value != int64(1) {
 			t.Fatalf("failed astore changed stack or destination: stack=%#v children=%#v", context.OperandStack.values, destination.Children)
 		}
 		context.OperandStack.values = nil
@@ -44097,10 +44099,11 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		destination := object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
 		_ = context.OperandStack.Push(source)
 		_ = context.OperandStack.Push(destination)
+		before := cloneObjectSliceForTest(context.OperandStack.values)
 		if err := registry.Execute("copy", context); err == nil || !strings.Contains(err.Error(), "not writable") {
 			t.Fatalf("copy execute-only destination = %v; want write-access error", err)
 		}
-		if context.OperandStack.Len() != 2 || destination.Children[0].Value != int64(1) {
+		if !reflect.DeepEqual(context.OperandStack.values, before) || destination.Children[0].Value != int64(1) {
 			t.Fatalf("failed copy changed stack or destination: stack=%#v children=%#v", context.OperandStack.values, destination.Children)
 		}
 		context.OperandStack.values = nil
@@ -44758,13 +44761,18 @@ func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
 		}
 
 		procedure := newProcedure()
-		// Leave room for the two initial operands but not for aload's
-		// two elements plus the array result.
-		ctx, err := NewExecutionContext(3, 2, 20)
+		// Build the interval view directly so the two-slot operand stack can
+		// be filled completely by the initial operands. A successful aload
+		// would need two additional slots and must therefore overflow.
+		viewArray, err := object.ArrayViewForIdentity(procedure.Children, procedure.Identity)
 		if err != nil {
 			t.Fatal(err)
 		}
-		view := newView(t, ctx, procedure)
+		ctx, err := NewExecutionContext(2, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		view := object.Object{Kind: object.ArrayKind, Value: viewArray}
 		push(t, ctx, integer(99), view)
 		before := cloneObjectSliceForTest( ctx.OperandStack.values)
 		if err := registry.Execute("aload", ctx); !errors.Is(err, ErrStackOverflow) { t.Fatalf("aload overflow = %v, want ErrStackOverflow", err) }
