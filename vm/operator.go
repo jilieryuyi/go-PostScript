@@ -2875,6 +2875,14 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 			first = value
 			atomic = !isCompositeOrStringStart(first) && first < 0x80
 			buffer = append(buffer, value)
+			if first >= 128 && first <= 131 {
+				// Binary object sequences carry their own total byte length.
+				// Read exactly that frame before decoding so a malformed record
+				// is reported at the sequence boundary instead of consuming the
+				// following token while waiting for EOF.
+				tokenObject, found, binaryErr := scanFileBinaryObjectSequence(file, buffer)
+				return tokenObject, found, binaryErr
+			}
 			if atomic {
 				continue
 			}
@@ -2908,6 +2916,84 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 			}
 		}
 	}
+}
+
+// scanFileBinaryObjectSequence reads one length-framed BOS token from a file.
+ // The first introducer byte is already present in prefix. A complete malformed
+ // sequence is an ordinary token error: it must not read into the following
+ // token or turn the error into EOF by draining the rest of the stream.
+func scanFileBinaryObjectSequence(file *object.File, prefix []byte) (object.Object, bool, error) {
+	if file == nil || len(prefix) != 1 || prefix[0] < 128 || prefix[0] > 131 {
+		return object.Object{}, false, fmt.Errorf("vm: token: invalid binary object sequence prefix")
+	}
+	buffer := append([]byte(nil), prefix...)
+	readMore := func(count int) error {
+		for i := 0; i < count; i++ {
+			value, err := readStreamByteWithEOFPolicy(file, "token", false)
+			if err != nil {
+				if err == io.EOF {
+					if closeErr := file.Close(); closeErr != nil {
+						return fmt.Errorf("vm: token: close at truncated binary object sequence: %w", closeErr)
+					}
+					return io.ErrUnexpectedEOF
+				}
+				return err
+			}
+			buffer = append(buffer, value)
+		}
+		return nil
+	}
+	if err := readMore(3); err != nil {
+		_, _, _, parseErr := parseOneTokenSource(buffer)
+		if parseErr != nil {
+			return object.Object{}, false, parseErr
+		}
+		return object.Object{}, false, err
+	}
+	headerSize := 4
+	if buffer[1] == 0 {
+		if err := readMore(4); err != nil {
+			_, _, _, parseErr := parseOneTokenSource(buffer)
+			if parseErr != nil {
+				return object.Object{}, false, parseErr
+			}
+			return object.Object{}, false, err
+		}
+		headerSize = 8
+	}
+	little := buffer[0] == 129 || buffer[0] == 131
+	var totalSize uint64
+	if headerSize == 4 {
+		if little {
+			totalSize = uint64(buffer[2]) | uint64(buffer[3])<<8
+		} else {
+			totalSize = uint64(buffer[2])<<8 | uint64(buffer[3])
+		}
+	} else {
+		if little {
+			totalSize = uint64(buffer[4]) | uint64(buffer[5])<<8 | uint64(buffer[6])<<16 | uint64(buffer[7])<<24
+		} else {
+			totalSize = uint64(buffer[4])<<24 | uint64(buffer[5])<<16 | uint64(buffer[6])<<8 | uint64(buffer[7])
+		}
+	}
+	if totalSize > uint64(len(buffer)) {
+		remaining := totalSize - uint64(len(buffer))
+		if remaining > uint64(int(^uint(0)>>1)) {
+			return object.Object{}, false, fmt.Errorf("vm: token: binary object sequence length %d exceeds platform limit", totalSize)
+		}
+		if err := readMore(int(remaining)); err != nil {
+			_, _, _, parseErr := parseOneTokenSource(buffer)
+			if parseErr != nil {
+				return object.Object{}, false, parseErr
+			}
+			return object.Object{}, false, err
+		}
+	}
+	tokenObject, _, found, parseErr := parseOneTokenSource(buffer)
+	if parseErr != nil {
+		return object.Object{}, false, parseErr
+	}
+	return tokenObject, found, nil
 }
 
 func parseOneTokenSource(source []byte) (object.Object, int, bool, error) {
