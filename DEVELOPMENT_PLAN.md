@@ -12360,3 +12360,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 忽略。
 - 完成度：静态审查与回归编写完成；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-later-invalid-discard-unread-history-increment-2602.md`。
+
+
+## Increment 2603 — Alternating invalid and partial shared Discard
+
+- [x] 复用既有 shared Flush Discard fixture，不新增 fixture 类型或测试文件。
+- [x] 新增连续恢复场景：第一次 Discard 异常计数、第二次合法部分推进、第三次再次异常计数。
+- [x] 验证部分推进只消费首个 host 字节，并返回 `io.ErrUnexpectedEOF`。
+- [x] 验证后续异常计数不消费剩余 host 字节，也不恢复 UnreadByte eligibility。
+- [x] 验证排队的 pushback 仍可交付一次，之后的 host 字节仍可读取。
+- [x] 无生产代码修改或新测试文件。
+- [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 忽略。
+- 完成度：回归编写与静态审查完成；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-alternating-discard-progress-increment-2603.md`。
