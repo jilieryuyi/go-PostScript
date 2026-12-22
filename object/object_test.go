@@ -16204,6 +16204,9 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 				if tc.wantInvalidCount && (flushErr == nil || !strings.Contains(flushErr.Error(), "invalid count")) {
 					t.Fatalf("Flush error = %v, want invalid discard count", flushErr)
 				}
+				if tc.wantInvalidCount && file.canUnread {
+					t.Fatal("invalid Discard count left stale UnreadByte history eligible")
+				}
 				if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 					t.Fatalf("Read after failed Flush = %d, %q, %v; want preserved byte a", n, one[0], err)
 				}
@@ -22202,9 +22205,9 @@ func TestFileFlushRejectsInvalidReaderCountsAndRecovers(t *testing.T) {
 			if err := file.Flush(); err == nil || !strings.Contains(err.Error(), "invalid count") {
 				t.Fatalf("Flush with invalid Reader count = %v; want invalid-count error", err)
 			}
-			if !file.hasPending || file.pendingByte != 'A' || file.eof || file.IsClosed() {
-				t.Fatalf("state after invalid count: pending=%v byte=%q eof=%v closed=%v; want pushed-back A, open, not EOF",
-					file.hasPending, file.pendingByte, file.eof, file.IsClosed())
+			if !file.hasPending || file.pendingByte != 'A' || file.canUnread || file.eof || file.IsClosed() {
+				t.Fatalf("state after invalid count: pending=%v byte=%q canUnread=%v eof=%v closed=%v; want pushed-back A with unread eligibility revoked, open, not EOF",
+					file.hasPending, file.pendingByte, file.canUnread, file.eof, file.IsClosed())
 			}
 			if reader.calls != 2 {
 				t.Fatalf("Reader calls after invalid count = %d; want 2", reader.calls)
@@ -28592,9 +28595,9 @@ func TestReadWriteFileSharedFlushInvalidReaderCountPreservesPublishedBytesAndPus
 	if stream.flushes != 1 || string(stream.readable) != "b" || len(stream.staged) != 0 {
 		t.Fatalf("after failed Flush: flushes=%d readable=%q staged=%q; want b published once", stream.flushes, stream.readable, stream.staged)
 	}
-	if !file.hasPending || file.pendingByte != 'a' || file.eof || file.pendingErr != nil || file.IsClosed() {
-		t.Fatalf("state after invalid-count Flush: pending=%v byte=%q eof=%v pendingErr=%v closed=%v; want pushback a, open non-EOF state",
-			file.hasPending, file.pendingByte, file.eof, file.pendingErr, file.IsClosed())
+	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || file.eof || file.pendingErr != nil || file.IsClosed() {
+		t.Fatalf("state after invalid-count Flush: pending=%v byte=%q canUnread=%v eof=%v pendingErr=%v closed=%v; want pushback a with unread eligibility revoked, open non-EOF state",
+			file.hasPending, file.pendingByte, file.canUnread, file.eof, file.pendingErr, file.IsClosed())
 	}
 	if stream.reads != 2 {
 		t.Fatalf("shared Reader calls after invalid count = %d; want initial read and failed drain", stream.reads)
@@ -28715,10 +28718,10 @@ func TestReadWriteFileSharedFlushPreservesPushbackAcrossRepeatedInvalidReaderCou
 			t.Fatalf("after failed Flush %d: flushes=%d readable=%q staged=%q; want b published once",
 				attempt, stream.flushes, stream.readable, stream.staged)
 		}
-		if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending ||
+		if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending || file.canUnread ||
 			file.pendingErr != nil || file.eof || file.IsClosed() {
-			t.Fatalf("state after failed Flush %d: pending=%v byte=%q coalesce=%v pendingErr=%v eof=%v closed=%v; want pushback/coalescing retained and open",
-				attempt, file.hasPending, file.pendingByte, file.coalescePending, file.pendingErr, file.eof, file.IsClosed())
+			t.Fatalf("state after failed Flush %d: pending=%v byte=%q coalesce=%v canUnread=%v pendingErr=%v eof=%v closed=%v; want pushback/coalescing retained, unread eligibility revoked, and open",
+				attempt, file.hasPending, file.pendingByte, file.coalescePending, file.canUnread, file.pendingErr, file.eof, file.IsClosed())
 		}
 		if string(stream.readBytes) != "a" {
 			t.Fatalf("underlying read history after failed Flush %d = %q; want initial a only", attempt, stream.readBytes)
