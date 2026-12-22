@@ -3570,3 +3570,22 @@ ASCII 后续 token 的输入字节是 `x `（未带 `/`）。词法器正确地�
 - [ ] 专项和完整 Go 测试执行并通过（尚未执行；CI 忽略）。
 
 提交：`343de1d8515a3c4ea992b7df80868d651140b5c2`。
+
+## Increment 2200 — IMPLEMENTED / VALIDATION PENDING
+
+### Root cause
+`TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken` 没有像相邻 ReaderError 测试一样区分字节序：little-endian type 129/131 的 normal/extended BOS header 和整数记录均错误地按 big-endian 写入，造成长度字段被误读并报 `extended sequence length exceeds input size`。后续裸 `x` 也错误地期望 LiteralNameKind；没有 `/` 前缀时应为可执行 NameKind。
+
+### Changes
+- 按 type 129/131 构造 little-endian normal/extended header 与整数 42 记录；big-endian type 128/130 保持原布局。
+- 将后续裸名称断言改为 NameKind。
+- 仅修改现有 `vm/vm_test.go`，没有生产代码修改或新增测试文件。
+
+### Acceptance
+- [x] fixture 长度和整数编码与声明的字节序一致。
+- [x] ASCII 名称类型断言符合 PostScript 词法语义。
+- [x] 修改提交到 main。
+- [ ] EOF 专项与全量 Go 测试通过（尚未执行；CI 忽略）。
+
+提交：`e4bd1a3d379f129467d5a68108bdd49139460829`。
+
