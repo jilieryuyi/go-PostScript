@@ -8762,3 +8762,11 @@
 - 无生产代码修改、无新增 fixture 类型或测试文件。
 - 测试提交：25793679acbb9142aa3301ffe74a31675f3dcdf1。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2481：WriteDiscardingUnread 与进行中的共享 Write 串行化
+- 审查 WriteDiscardingUnread 的状态转换与已有短写、零进展、部分 Flush 重试覆盖。普通 Write 与 WriteDiscardingUnread 共用 File.write，但独立并发入口尚无直接锁序列化回归用例。
+- 新增 TestFileWriteDiscardingUnreadWaitsForInFlightSharedWrite：先阻塞共享 endpoint.Write，再并发调用 WriteDiscardingUnread，验证后者不会提前完成或进入 endpoint；释放后确认写入顺序为 firstdiscard。
+- 复用并扩展 blockingWriteCloseEndpoint，使用 sync.Once 仅阻塞首次写入，并记录调用次数和字节序列；不增加 fixture 类型或测试文件，不修改生产逻辑。
+- 测试提交：0efd1d709eb67c567d78f0cdc8d1b4bf18a4e431。
+- Go 测试尚未执行；CI 结果按要求忽略。
