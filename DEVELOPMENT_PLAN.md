@@ -11852,3 +11852,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证 EOF 交付后重试 Flush 重新探测 EOF，不重复消费数据，最终恢复 `flushfile` ownership。
 - [ ] 定向测试及完整 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归覆盖和记录已提交；Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2562 — 无 pushback 的 data EOF 被部分 Flush 发布替换
+
+- [x] 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中增加 data+EOF 已交付但没有 UnreadByte pushback 时，shared writer Flush 部分发布并返回错误的场景。
+- [x] 验证部分发布开启新输入 epoch，清除旧 deferred/observed EOF ownership，并撤销旧 last-read byte 的 UnreadByte 资格。
+- [x] 验证已发布前缀可读、未发布后缀仍 staged；普通 EOF 与后续成功 Flush 建立的 flushfile EOF ownership 明确区分。
+- [x] 重试 Flush 后验证剩余字节只消费一次，最终稳定 EOF、文件保持打开。
+- [x] 复用 `object/object_test.go` 既有测试函数和 `sharedFlushAppendStream`；无生产代码修改、无新增测试文件/函数/fixture。
+- [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；GitHub Actions/CI 结果按要求忽略。
+- 完成度：回归场景与开发记录已提交；运行验证待本地执行（约 85%）。
