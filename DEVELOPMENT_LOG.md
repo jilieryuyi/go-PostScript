@@ -8881,3 +8881,11 @@
 - 测试提交：d330a203007fffdecb1a8f0829ea418de42b310a。
 - 计划提交：6389a554d4dcf5a8d38dbec7d696f6cad4104020。
 - Go 测试未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2494 follow-up：修正 UnreadByte 错误优先级期望
+- 根据失败用例定位到测试期望不符合实际 guard 顺序：零进度 discard-unread 后 pushback 保留，`UnreadByte()` 先检查 `hasPending`，所以正确错误为 `object: file already has an unread byte`，不是 `no byte is available to unread`。
+- 将测试改为检查 existing-pushback 错误，并继续断言拒绝调用不改变 pushback、`canUnread` 和 deferred read error。
+- 不修改生产逻辑，不新增测试文件。
+- 修正提交：f555bccf42617932386ab36954ab1ef49e4f1f5d。
+- Go 测试待本地执行；CI 结果忽略。
