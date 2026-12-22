@@ -8889,3 +8889,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
 - Test commit: b6dc1ecfdc7332b4208de52f1916b388935c469f.
 - Plan: docs/plans/2026-12-22-file-closeerror-lifecycle-increment-2341.md.
+
+
+## Increment 2342 implementation — 2026-12-22: File.Flush discards data returned with EOF
+
+- Audited the existing Flush regression matrix. It covered retryable data+non-EOF errors, no-progress, buffered Discard failures, and shared partial publication, but lacked a focused data+EOF case.
+- Added TestFileFlushDiscardsDataReturnedWithEOF to object/object_test.go. It checks flush-owned EOF metadata, absence of deferred-data-EOF state, open-file semantics, and stable EOF without an extra host Read.
+- No production change; no new test file.
+- Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
+- Test commit: f56d3121f0f21659a8633a19dc983d25e75dd49c.
+- Plan: docs/plans/2026-12-22-file-flush-data-eof-increment-2342.md.
