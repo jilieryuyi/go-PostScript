@@ -7798,3 +7798,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在同步 main 的环境执行专项及完整 Go 测试；忽略 CI。
 - 状态：实现已提交，运行验证待执行。
 - 计划：docs/plans/2026-12-22-token-whitespace-terminator-deferred-eof-increment-2162.md。
+
+
+### Increment 2162 补充：字符串读取器 EOF 所有权
+- [x] 修正 token 后 readstring/readhexstring 的回归预期：两者观察延迟 EOF 时返回空字符串 / false，不关闭调用方文件。
+- [x] 验证调用方显式 Close 才触发底层 Close 错误，且只调用一次。
+- [x] 保留 token 后 read 的 EOF-close 错误传播测试。
