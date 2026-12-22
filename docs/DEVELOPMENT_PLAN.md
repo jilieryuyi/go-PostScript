@@ -8925,3 +8925,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local Go runtime verification pending; ignore CI.
 - Status: static audit complete; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-file-close-lifecycle-audit-increment-2496.md`.
+
+
+### Increment 2497 — NewFile endpoint validation, identity, and ownership audit
+- [x] Audit required endpoint/access validation and typed-nil normalization.
+- [x] Audit shared endpoint identity for pointer, comparable, and uncomparable values.
+- [x] Audit rejected-construction ownership and unused access-mode capabilities.
+- [x] Existing Object tests cover the identified contracts; no redundant tests or source edits.
+- [ ] Local Go runtime verification pending; ignore CI.
+- Status: static audit complete; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-newfile-endpoint-ownership-audit-increment-2497.md`.
