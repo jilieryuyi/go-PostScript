@@ -3313,3 +3313,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused and full Go tests not run in this environment; CI ignored.
 - Implementation commit: 8ca8143926a02239cf954599f4e43d9756c9f723.
 - Plan: docs/plans/2026-12-22-token-whitespace-terminator-deferred-eof-increment-2162.md.
+
+
+### Increment 2162 follow-up
+- [x] Updated the stale token → readstring/readhexstring regression: string readers must preserve caller ownership at EOF, return empty string / false, and leave explicit Close to the caller.
+- [x] Kept token → read and token → bytesavailable → read cases asserting EOF-close error propagation by the read operator.
+- [ ] Runtime test execution remains pending; CI ignored.
+- Test commit: 883ad38d4f77c63370d394933f5b85ee6183b738.
