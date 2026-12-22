@@ -2777,8 +2777,8 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 	if err != nil {
 		return err
 	}
-	// A clean EOF is reported as a false token result without closing the
-	// caller-owned file. Explicit close remains the responsibility of closefile.
+	// scanFileToken closes host-owned resources when EOF terminates the
+	// token stream; files without a closer remain available for stable EOF reads.
 	if file.IsClosed() {
 		if closeErr := file.CloseError(); closeErr != nil {
 			return fmt.Errorf("vm: token: file is closed after close error: %w", closeErr)
@@ -2823,6 +2823,9 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 		}
 		return object.Object{}, false, fmt.Errorf("vm: token: file is closed")
 	}
+	// Snapshot ownership before reading. EOF delivery may consume deferred
+	// reader state, but it must not change whether token owns the host closer.
+	closeOnEOF := file.HasCloser()
 	buffer := make([]byte, 0, 64)
 	var first byte
 	atomic := false
@@ -2845,7 +2848,7 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 			// Token closes a host-owned endpoint when EOF terminates the
 			// stream. In-memory readers without a closer remain open so they
 			// can continue to report a stable false result on later calls.
-			if file.HasCloser() {
+			if closeOnEOF {
 				if closeErr := file.Close(); closeErr != nil {
 					return object.Object{}, false, fmt.Errorf("vm: token: close at EOF: %w", closeErr)
 				}
