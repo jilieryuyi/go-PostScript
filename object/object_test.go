@@ -5595,7 +5595,7 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 		}
 	})
 
-	t.Run("nested array access sharing and string snapshots", func(t *testing.T) {
+	t.Run("nested array access snapshots and string snapshots", func(t *testing.T) {
 		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
 		if err := array.SetAccess(ReadOnly); err != nil {
 			t.Fatal(err)
