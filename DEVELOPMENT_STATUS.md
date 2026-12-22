@@ -3600,3 +3600,21 @@ ASCII 后续 token 的输入字节是 `x `（未带 `/`）。词法器正确地�
 - [ ] 同步后执行 EOF 专项与全量测试。
 - 状态：远端代码核对完成；本地测试版本待确认。无新增生产/测试代码修改；CI 忽略。
 
+## Increment 2202 — IMPLEMENTED / VALIDATION PENDING
+
+### Root cause
+`TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads` 是独立于 EOF 专项的另一组测试，仍对所有编码统一使用 big-endian header 与整数记录。little-endian native-real type 131 因而把 12/16 字节帧长度解码成错误值，触发 `extended sequence length exceeds input size`。生产读取路径按帧长度读取完整数据，当前证据指向测试 fixture，而非 Lexer 增量解析器。
+
+### Changes
+- little-endian type 129/131 使用小端 normal/extended header 与整数 42。
+- big-endian type 128/130 保持原布局。
+- 沿用现有 `vm/vm_test.go` 和 NameKind 断言，无新增文件。
+
+### Acceptance
+- [x] fixture 编码与四种 type 的字节序声明一致。
+- [x] 覆盖 normal/extended 与 chunk 1/3。
+- [x] 提交至 main。
+- [ ] 专项与全量 Go 测试通过（尚未执行；CI 忽略）。
+
+提交：`9c63ad7363049f55f556faa0e2823a206bda6f4f`。
+
