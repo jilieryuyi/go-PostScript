@@ -3383,3 +3383,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] 同步 main 后运行专项和完整 Go 测试；本工作流无本地 Go 执行环境，CI 忽略。
 - 完成度：源码核对/诊断/计划归档 100%；运行验证待执行。
 - 基线 HEAD：`7a2b93b0ef609ebddb7637810be176267174609d`；计划：docs/plans/2026-12-22-token-readline-cr-report-main-sync-increment-2178.md。
+
+ 
+## Increment 2179 — IMPLEMENTED / VALIDATION PENDING
+- [x] 修复文件流 `token` 注释扫描：Form Feed 与 CR/LF 一样终止注释。
+- [x] 在现有 `vm/vm_test.go` 增加 FF 后恢复 token 的回归测试；没有新增测试文件。
+- [x] 已归档增量计划并更新 DEVELOPMENT_PLAN.md。
+- [ ] 本地专项与完整 `go test ./... -count=1 -v -timeout 10s` 尚未执行；当前工作流无本地 Go 执行环境，CI 忽略。
+- 完成度：源码、回归测试、计划归档和开发记录 100%；运行验证待执行。
+- 源码提交：`ac617807a2ec281a2d135c80582d6be4579d53b9`；测试提交：`4fab407f23e3b81b39c3bcba7d92e718e15252c7`。
+- 计划：docs/plans/2026-12-22-file-token-form-feed-comment-termination-increment-2179.md。
