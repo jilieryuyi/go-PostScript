@@ -7497,3 +7497,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep the assertions and related cases in `vm/vm_test.go`; no production implementation change.
 - [ ] Run targeted array interval tests and full Go suite on synchronized main. CI ignored.
 - Status: known contradictory view tests updated; runtime verification pending.
+
+
+## Increment 2124 — Fix remaining nested interval get/put failure assertions
+- [x] Update `TestManagedArrayNestedIntervalPutFailuresPreserveOperandsAndBacking` to inspect backing through a full-range alias and respect the shared access mode.
+- [x] Update `TestManagedArrayNestedIntervalGetFailuresPreserveOperandsAndBacking` with the same shared-access-aware verification.
+- [x] Verify shared access propagation explicitly; use `Values` for ReadWrite/ReadOnly, `ExecutableValues` for ExecuteOnly, and no public read for NoAccess.
+- [x] Preserve operand-stack atomicity checks and keep all cases in `vm/vm_test.go`.
+- [ ] Run focused VM tests and full Go suite locally. CI ignored.
+- Status: test assertions committed; runtime verification pending.
