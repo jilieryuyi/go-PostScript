@@ -9103,3 +9103,5 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - No production code, fixture type, or test file added.
 - Runtime Go tests remain pending local execution; CI ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-repeated-errors-deferred-eof-increment-2594.md`.
+
+- Follow-up review corrected the retry count assertion: two failed Flush attempts plus one successful retry means three writer Flush calls; host reads remain two. Commit: `d5d3fe80ed1b58f54f1e90b43765b2a43b06add3`.
