@@ -5879,3 +5879,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用 `object/object_test.go` 既有父测试、`sharedFlushAppendStream` 和 availability wrapper；无新增测试文件/函数/fixture，无生产代码修改。
 - 测试提交：`c7b1163d739a5ea6767c0c7817698776de1466f1`；计划提交：`bdfd5ba5ddb2fd2812cb1857006866e3f5631878`。
 - [ ] Go 定向测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果按要求忽略。完成度约 85%。
+
+
+## Increment 2573 — TEST ADDED / GO TEST RUN PENDING
+
+- 新增 shared ReadWrite 交错回归：data+EOF → UnreadByte → partial Write（接受前缀并返回 writer error）→ pushback 与已接受字节合并读取 → 新 EOF 交付 → retry 未接受后缀。
+- 重点检查 partial Write 不得丢弃 queued pushback；必须清除旧 EOF epoch 并设置 coalescing，使读取顺序为 `ax)，retry 后读取 `y)。
+- 复用 `TestReadWriteFileSharedEndpointStateTransitions` 与既有 `partialWriteSharedStream`，无新增测试文件或 fixture，无生产代码修改。
+- 测试提交：`6726796a5427bf8f249a26dffd5055c8133377f8`。
+- [ ] Go 定向测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。完成度约 85%。
