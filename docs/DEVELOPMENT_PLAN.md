@@ -8258,3 +8258,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 定向验证 `TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic`，以及不完整复合对象的正常 EOF/Close 错误用例。
 - [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：修复已提交；测试待本地验证。
+
+### Increment 2273 — 修正 forall 与文件流测试夹具
+
+- [x] 修正 `forall` 单值迭代溢出测试：原 operand stack 容量为 1，无法同时压入源对象和过程，错误发生在执行 `forall` 之前；改为容量 2、三项源数据，验证前两项迭代值保留、第三项触发溢出。
+- [x] 修正共享读写端点测试：`unread` 不是标准操作符；直接调用 `File.UnreadByte` 建立 pushback，再通过 `closefile` 验证关闭时释放状态。
+- [x] 修正 readhexstring 后 token 连续读取测试：末尾 token 增加分隔空白，明确验证 token 完成后尚未观察 EOF 时文件保持打开；无分隔符 EOF 关闭行为由独立 EOF 测试覆盖。
+- [ ] 定向验证上述三个测试及相关 EOF / closefile 用例。
+- [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：测试夹具修正已提交；测试待本地验证。
