@@ -4657,3 +4657,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] No production changes and no new test files.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Test commit: 092148e2e5ab7a9073f4f247ca7f3e6334e1f0b1.
+
+
+## Increment 2417 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a regression in the existing object/object_test.go for two consecutive shared short writes.
+- [x] Verified each write commits only its first byte (X, then Z) and returns io.ErrShortWrite.
+- [x] Verified the second short write retains the pending pushback/coalescing state.
+- [x] Verified a single Read returns pushback `a` followed by committed bytes `XZ`, in order.
+- [x] Verified rejected suffixes `Y` and `W` never enter the endpoint and EOF remains stable.
+- [x] No production changes and no new test files.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Test commit: 0013aeee23972860a926cdd10e0ea35ba1fda44b.
