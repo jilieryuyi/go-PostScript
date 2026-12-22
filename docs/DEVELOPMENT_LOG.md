@@ -9084,3 +9084,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - No production change or additional test file/fixture.
 - Focused and full Go tests remain unexecuted locally; CI ignored.
 - Commit: `e339c57e1abd6f716d7cd2d25ec6ac2b8fede3f3`.
+
+
+## Increment 2593 — Shared Flush replaces deferred data EOF ownership
+- Audited the transition from deferred data-bearing EOF through `UnreadByte` to a new shared writer Flush epoch.
+- Added `TestReadWriteFileSharedFlushReplacesDeferredDataEOFWithFlushEOF` in the existing `object/object_test.go`. It starts with `old` returned alongside EOF, queues the last byte as wrapper pushback, and lets Flush publish/drain staged `new` bytes.
+- Assertions cover exactly-once host consumption (`oldnew`), replacement of prior `readstring` EOF origin with `flushfile`, discarded pushback, open-file lifecycle, and stable subsequent EOF.
+- Reused `sharedFlushAppendStream`; no production code, fixture type, or test file added.
+- Local Go tests remain unexecuted through the connected GitHub interface; CI results ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-deferred-data-eof-increment-2593.md`.
