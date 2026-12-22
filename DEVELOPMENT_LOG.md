@@ -7243,3 +7243,13 @@
 - 用户报告对应行号为 38280、38296、38353，且失败期望与当前 main 的断言方向相反。可确认测试执行副本仍不是当前远程 main 的该文件版本（不是生产代码的新回归）。
 - 不以破坏 PostScript readhexstring 空白忽略语义或 readstring 文件所有权语义的方式迎合旧断言；不重复改动正确的生产代码/测试。
 - 下一步需要测试执行环境提供 `git rev-parse HEAD`、`git status --short` 以及 `git diff -- vm/vm_test.go`；同步至最新 main 后重跑。
+
+ 
+## 2026-12-22 — Increment 2182：修复 malformed BOS 文件 token 帧边界
+- 用户报告 `TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic` 中 undefined BOS type 14/15 等错误后文件已关闭，导致后续 token 无法恢复。
+- 根因：`scanFileToken` 增量读取 BOS，解析错误被当作“尚未完整”忽略；随后继续消费直到 EOF，触发自动 close 并吞掉后续 token。
+- 修改 `vm/operator.go`：新增 `scanFileBinaryObjectSequence`，按 BOS 普通/扩展头声明的总长度和字节序精确读取 128–131 序列；完整帧解析失败立即返回，不读后续字节。截断序列仍沿用 EOF 关闭语义。
+- 复用既有 `TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic`，覆盖全部未定义 type 和 executable bit 组合以及恢复读取后续 x；没有新增测试文件。
+- 实现提交：`be32b76aa25f6c64005407a018618f53aaad2277`。
+- 测试未在当前工作流执行；专项与全量 Go 测试待验证，忽略 CI。
+- 计划归档提交：`fcb2a7a4772ff01adff2787f164460c028df7409`。
