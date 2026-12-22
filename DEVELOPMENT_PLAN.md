@@ -8266,3 +8266,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 使用同文件 `tokenTestArrayValues` 读取 runtime-backed 数组，并保留原有元素值、数组长度、引用身份和文件位置断言。
 - [x] 仅修改既有 `vm/vm_test.go`，不改生产代码、不新增测试文件。
 - [ ] 运行 BOS 专项与全量 Go 测试（待本地执行）；忽略 CI。
+
+- [x] 补充修复 BOS 共享/独立数组身份及自引用数组测试中的 runtime-backed wrapper 和子数组断言。
