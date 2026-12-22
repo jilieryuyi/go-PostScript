@@ -8034,7 +8034,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
  
 ## Increment 2185 — File token ASCII composite runtime representation
 
-- [x] 定位 235 个失败用例的共同根因：文件版 `token` 通过 `parseOneTokenSource` 与 `object.Convert` 将 AST 物化为运行时对象；数组内容存储在 `*object.Array`，字典内容存储在 `*object.Dictionary`，而不是保留在 `Object.Children`。
+- [x] 定位 235 个失败用例的共同根因：文件版 `token` 通过 `parseOneTokenSource` 与 `object.Convert` 将 AST 物化为运行时对象；顶层数组可在 `normalizeRuntimeObject` 中物化为 `*object.Array`；嵌套数组和解析器字典仍可能以内联 `Object.Children` 表示。详见 Increment 2186。
 - [x] 修正 `TestTokenFileOperatorBOSFollowedByASCIIComposites`，通过运行时 Array 的 `Len/Get` 逐层验证深层嵌套数组，并通过 Dictionary 的 `Len` 验证字典条目。
 - [x] 保留四种 BOS 编码 × normal/extended 组合覆盖，继续集中在 `vm/vm_test.go`；无生产代码改动、无新增测试文件。
 - [ ] 执行该专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；按要求忽略 CI 结果。
