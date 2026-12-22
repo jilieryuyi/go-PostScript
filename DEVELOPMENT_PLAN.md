@@ -9287,10 +9287,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ## Increment 2316 — File.Flush partial Discard recovery audit
-- [ ] Audit `Discard(n)` partial-progress behavior for nil error, non-EOF error, and full-count-plus-error results.
-- [ ] Reuse/extend existing scripted buffered-reader coverage in `object/object_test.go`; do not add a new test file.
-- [ ] Verify retry semantics, wrapper pushback, UnreadByte eligibility, EOF ownership, and file-open state after interrupted discard.
-- [ ] Modify production code only if a reproducible contract defect is demonstrated.
-- [ ] Run focused Object Flush tests, `go test ./object -count=1`, and `go test ./... -count=1 -v -timeout 10s`; ignore CI results.
-- Status: planned; static review started, no production defect established.
+- [x] 审计 `Discard(n)` 部分消费且无错误、部分消费且返回非 EOF 错误、完整消费但同时返回错误三种边界。
+- [x] 核对现有 `object/object_test.go` 已覆盖上述情形及重试：`transientDiscardReader` 的 partial+error、full+error、partial+nil、zero-progress+nil 子测试均验证 wrapper pushback 保留、重试排空及 EOF 状态。
+- [x] 核对失败路径还覆盖非法负数/超长 Discard count，并覆盖 ReadWrite 文件在 Discard 错误后的 writer Flush 重试。
+- [x] 现有测试已覆盖本增量目标，无需增加重复用例或新测试文件；静态审查未发现 `object/file.go` 生产缺陷。
+- [ ] 在用户 Go 环境运行既有定向 Flush 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- Status: 静态审查完成；运行验证待执行。
 - Plan archive: `docs/plans/2026-12-22-file-flush-partial-discard-recovery-increment-2316.md`.
