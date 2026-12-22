@@ -7909,3 +7909,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Kept the BOS result assertion on its runtime `*object.Array` representation, but restored `Children` traversal for nested ASCII arrays. ASCII composite tokens are syntax-tree objects; they do not use the BOS runtime-array payload representation. This corrects the invalid test assumption that caused the nested-array assertion failure.
 - [ ] Focused and full Go tests remain pending; CI ignored.
 - Test commit: `35889bc4a435009619cddf874216298f95e8afcf`.
+
+
+## Increment 2238 — String-reader EOF ownership after partial consumption
+- [x] Track source-byte consumption per invocation in `readstring` and `readhexstring`.
+- [x] Close only when this invocation consumes input and then observes EOF, unless EOF/pushback ownership was inherited.
+- [x] Preserve exact-fit deferred EOF and readline/token pushback ownership; reuse grouped tests in `vm/vm_test.go`.
+- [ ] Run focused VM lifecycle tests and full `go test ./... -count=1 -v -timeout 10s`; runtime execution pending, CI ignored.
+- Production commit: `d71bc13b5e323e11b42124988f042d5baeda478f`.
+- Plan: `docs/plans/2026-12-22-string-reader-eof-partial-consumption-increment-2238.md`.
