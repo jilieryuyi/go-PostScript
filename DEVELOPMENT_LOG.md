@@ -6440,3 +6440,12 @@
 - Source commit: 99f774d1b02a233b8c294c66077a150e19589d04.
 - Runtime tests and hosted CI validation pending.
 - Plan archive: docs/plans/2026-12-22-flushfile-stack-preservation-increment-2087.md.
+
+
+## 2026-12-22 — Increment 2088
+- Added a VM-level shared ReadWrite flushfile regression for a Flush that publishes a byte and then reports an error.
+- Verified error propagation, complete operand-stack preservation, and subsequent one-time readability of the published byte.
+- Reused vm/vm_test.go and vmFlushPublishingEndpoint; no production change or new test file.
+- Source commit: c3bb3ad15764ff7d1c33d7bc2b6f89f5047acf8b.
+- Runtime tests and hosted CI validation pending.
+- Plan archive: docs/plans/2026-12-22-flushfile-publish-error-increment-2088.md.
