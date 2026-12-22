@@ -8311,3 +8311,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：测试命名与注释整理已提交；当前 GitHub 操作环境无本地 Go 工作区，运行时验证待执行，不宣称测试通过。
 - 测试提交：`3a19e4b872c0d758afdccf24b88f4a9aee9f9466`。
+
+
+### Increment 2278 — 覆盖 Procedure Identity 数组视图的共享权限别名
+
+- [x] 对照 Array.Slice 与 ArrayViewForIdentity 的设计边界：普通切片视图共享元素存储但拥有独立访问快照；Procedure Identity 视图则必须共享 Identity 的访问状态。
+- [x] 在既有 object/object_test.go 中新增 ArrayViewForIdentity 别名测试，验证一个视图收紧权限后其他 Identity 别名及 Identity 本身同步观察到变化。
+- [x] 验证通过 Identity 收紧到 NoAccess 后所有关联视图同步受限，且不能通过别名重新提升权限。
+- [x] 增加 nil Identity 与普通 ArrayView 对照用例，确认各自创建独立访问状态。
+- [x] 不新增测试文件，不修改生产实现。
+- [ ] 执行两个定向 object 测试及 object 包全量测试。
+- [ ] 执行 go test ./... -count=1 -v -timeout 10s；忽略 CI 结果。
+- 状态：测试已提交；当前远端 GitHub 文件编辑环境不提供 Go 本地执行能力，运行时验证待完成。
+- 测试提交：acb44835c08c30a8c48481a660e6df0cf2df128a。
