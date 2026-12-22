@@ -9105,3 +9105,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Plan: `docs/plans/2026-12-23-object-shared-flush-repeated-errors-deferred-eof-increment-2594.md`.
 
 - Follow-up review corrected the retry count assertion: two failed Flush attempts plus one successful retry means three writer Flush calls; host reads remain two. Commit: `d5d3fe80ed1b58f54f1e90b43765b2a43b06add3`.
+
+
+## Increment 2681 — exit 穿越九层 stopped 作用域终止 repeat
+
+- 在现有 `vm/vm_test.go` 增加 `TestExitCrossesNineNestedStoppedScopesToRepeat`，由八层用例扩展一层 stopped，验证 exit 穿越九层 stopped 后命中外层 repeat。
+- 覆盖 repeat 剩余迭代跳过、stopped 均不正常完成、退出前操作数副作用保留、所有退出后哨兵丢弃，以及 repeat 后外层程序继续执行。
+- 检查操作数顺序、执行栈长度、执行栈 backing slots 清零和 context 执行栈引用恢复。
+- 复用 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码。
+- 本地 Go 测试未执行；等待用户定向或全量测试反馈。CI 忽略。
+- Test commit: b362e422891fb27e5d0f9ec2faf2eaddb5951e54。
