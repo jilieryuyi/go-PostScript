@@ -7690,3 +7690,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Static audit confirms existing VM regressions intentionally discard bytes consumed by failed readstring/readhexstring attempts and retry from the next stream byte.
 - [x] Current implementations stage destination data and commit only on success/EOF, matching those assertions; no evidence-backed source defect found.
 - [ ] Focused local reproduction remains pending because the environment cannot resolve github.com. Do not make speculative changes.
+
+
+## Increment 2154 — String-reader EOF close lifecycle regression
+- [x] Reproduced the common root cause from the supplied regressions: `readStreamByte` exempted `readstring` and `readhexstring` from EOF-triggered File.Close.
+- [x] Removed the exemption so every reader operator closes the readable file when EOF is observed and propagates host Close errors.
+- [x] Preserved incremental string-reader behavior: transient read errors still return without committing destination/stack changes; a later retry consumes subsequent data and closes only when EOF is actually observed.
+- [x] Reused existing EOF lookahead and data-plus-error regressions in `vm/vm_test.go`; no new test file.
+- [ ] Local focused/full Go tests unavailable in this environment; GitHub CI is intentionally ignored.
+- Plan: `docs/plans/2026-12-22-string-reader-eof-close-lifecycle-increment-2154.md`.
