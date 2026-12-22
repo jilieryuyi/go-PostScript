@@ -24843,8 +24843,8 @@ func TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadErr
 		t.Fatalf("state after partial Write: pushback=%v byte=%q pendingErr=%v coalesce=%v; want a, deferred error, coalescing",
 			file.hasPending, file.pendingByte, file.pendingErr, file.coalescePending)
 	}
-	if got := string(stream.data); got != "aX" {
-		t.Fatalf("shared endpoint after partial Write = %q; want aX", got)
+	if got := string(stream.data); got != "X" {
+		t.Fatalf("shared endpoint after partial Write = %q; want only committed suffix X (a remains wrapper pushback)", got)
 	}
 
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
