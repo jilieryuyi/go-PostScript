@@ -24993,6 +24993,7 @@ func TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAnd
 		{name: "negative count", count: -1},
 		{name: "oversized count", count: 2},
 		{name: "negative count joined with host error", count: -1, discardErr: discardErr, wantErr: discardErr},
+		{name: "zero progress with host error", count: 0, discardErr: discardErr, wantErr: discardErr},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -25018,7 +25019,11 @@ func TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAnd
 			}
 
 			flushErr := file.Flush()
-			if flushErr == nil || !strings.Contains(flushErr.Error(), "invalid count") {
+			if tc.count == 0 && tc.discardErr != nil {
+				if !errors.Is(flushErr, tc.discardErr) {
+					t.Fatalf("Flush with zero-progress Discard host error = %v; want original host error", flushErr)
+				}
+			} else if flushErr == nil || !strings.Contains(flushErr.Error(), "invalid count") {
 				t.Fatalf("Flush with invalid Discard count = %v; want invalid-count diagnostic", flushErr)
 			}
 			if tc.wantErr != nil && !errors.Is(flushErr, tc.wantErr) {
@@ -25029,9 +25034,10 @@ func TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAnd
 				t.Fatalf("after invalid Discard: flushes=%d readable=%q staged=%q Buffered=%d Discard=%d; want published b and one failed discard",
 					stream.flushes, stream.readable, stream.staged, stream.bufferedCalls, stream.discardCalls)
 			}
-			if !file.hasPending || file.pendingByte != 'a' || file.canUnread || file.eof || file.IsClosed() {
-				t.Fatalf("state after invalid Discard: pending=%v byte=%q canUnread=%v eof=%v closed=%v; want pushback a retained, unread revoked, open",
-					file.hasPending, file.pendingByte, file.canUnread, file.eof, file.IsClosed())
+			wantCanUnread := tc.count == 0 && tc.discardErr != nil
+			if !file.hasPending || file.pendingByte != 'a' || file.canUnread != wantCanUnread || file.eof || file.IsClosed() {
+				t.Fatalf("state after Discard failure: pending=%v byte=%q canUnread=%v eof=%v closed=%v; want pushback retained, canUnread=%v, open",
+					file.hasPending, file.pendingByte, file.canUnread, file.eof, file.IsClosed(), wantCanUnread)
 			}
 			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 				t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
