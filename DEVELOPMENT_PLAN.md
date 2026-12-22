@@ -11353,3 +11353,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试函数及 sharedWriteCountStream，无新增测试文件、函数、fixture 或生产代码修改。
 - [ ] 执行专项测试、object 包及全仓 Go 测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
 - 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2511 — 修正共享 pushback 与底层数据的可用字节数断言
+
+- [x] 根据全仓测试反馈修正 Increment 2510 的普通正进度共享写入场景：写入后 pushback 字节仍保留，底层另有新追加字节，因此 `BytesAvailable` 期望值应为 2，而不是 1。
+- [x] 明确断言描述为“pushback 字节 + 底层追加字节”，与 `BytesAvailable` 实现的计数语义一致。
+- [x] 仅修正既有测试断言，无生产代码修改、无新增测试文件/函数/fixture。
+- [ ] 重新执行失败专项测试及全仓测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
+- 完成度：断言与开发记录已提交，运行验证待本地执行（约 85%）。
