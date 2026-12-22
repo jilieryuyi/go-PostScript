@@ -8013,3 +8013,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Keep token/readline-owned EOF caller-owned when a string reader observes it.
 - [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
 - Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
+
+
+## Increment 2249 — Shared ReadWrite writes preserve deferred EOF and pushback
+- [x] Keep a pushed-back byte queued while a shared ReadWrite endpoint is written; subsequent reads return the restored byte before newly published bytes.
+- [x] Validate writer counts before discarding queued input, so negative/oversized counts preserve deferred EOF and pushback while invalidating only UnreadByte eligibility.
+- [x] Reopen shared-stream EOF only after a positive write; preserve pushback for partial writes that return an error.
+- [x] Reuse the existing grouped regressions in `object/object_test.go`; no new test file.
+- [ ] Run the focused object regressions and `go test ./... -count=1 -v -timeout 10s` locally.
+- Status: production fix committed; runtime verification pending. The supplied full-suite report also contains an independent Windows linker failure caused by insufficient disk space; do not treat that infrastructure failure as a code regression. CI results are ignored.
+- Production commit: `dad9f1065dd43c018c84ad94eb37a64b0abe989c`.
+- Plan: `docs/plans/2026-12-22-shared-readwrite-pushback-write-atomicity-increment-2249.md`.
