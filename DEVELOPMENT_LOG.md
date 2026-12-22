@@ -6855,3 +6855,11 @@
 - Removed metadata-only pointers from the loop's immediate stack-identity guard. Actual operand/dictionary/execution stack replacement remains an immediate integrity failure.
 - The two other reported failures (panic step count and nested operand rollback) are already covered by the current main source's recovery logic; their reported values do not match that source and suggest the local checkout/test binary is behind the latest main. Verify after syncing.
 - Local Go tests unavailable through remote GitHub editing. CI ignored.
+
+
+## 2026-12-22 — Increment 2141
+- Fixed over-broad operand rollback introduced by the Execute transaction. Previously every returned error restored the Execute-entry operand stack, erasing operands that atomic operators deliberately leave untouched on validation/capacity failure.
+- OperatorRegistry now returns a typed operatorPanicError when it recovers a panic. Execute uses errors.As to distinguish that case (and unrecovered panics) from ordinary language/operator errors.
+- Operand snapshot restoration is now panic-only. Ordinary errors preserve the current operand stack, allowing malformed executable arrays, capacity-rejected exec arrays, and repeat count/procedure operands to remain inspectable.
+- Random-state rollback remains on all failed Execute calls, retaining the srand-then-error transaction guarantee.
+- Local Go tests unavailable through remote GitHub editing. CI ignored.
