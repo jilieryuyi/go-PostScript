@@ -9574,3 +9574,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
 - Test commit: f56d3121f0f21659a8633a19dc983d25e75dd49c.
 - Plan: docs/plans/2026-12-22-file-flush-data-eof-increment-2342.md.
+
+
+## Increment 2343 — BytesAvailable after terminal Flush
+- [x] Audited BytesAvailable EOF branches and existing availability tests.
+- [x] Extended TestFileFlushDiscardsDataReturnedWithEOF to assert BytesAvailable returns -1 immediately after Flush and remains -1 after the pending terminal EOF is read.
+- [x] Reused object/object_test.go; no production change and no new test file.
+- [ ] Run focused test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; no local Go shell is available through the connected repository interface. CI ignored.
+- Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
+- Test commit: 64f3ad8e5cdc8d5a5f54b93ad0762e2fc85c208e.
+- Plan: docs/plans/2026-12-22-bytesavailable-after-flush-increment-2343.md.
