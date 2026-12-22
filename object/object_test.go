@@ -31671,6 +31671,54 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("Read EOF after coalesced ordinary write = %d, %v; want EOF", n, err)
 	}
 
+	// A positive ordinary write must not let newly appended bytes overtake
+	// a deferred non-EOF error from the preceding shared read. The queued
+	// pushback remains first, then the original error, then appended input.
+	coalescedReadErr := errors.New("deferred read error before ordinary shared write")
+	coalescedStream := &sharedWriteCountStream{
+		data: []byte("a"), readErr: coalescedReadErr, writeCount: 1,
+	}
+	coalescedFile, err := NewFile(coalescedStream, coalescedStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := coalescedFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read before ordinary write = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := coalescedFile.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before ordinary shared write: %v", err)
+	}
+	if n, err := coalescedFile.Write([]byte("z")); n != 1 || err != nil {
+		t.Fatalf("ordinary shared write = %d, %v; want 1, nil", n, err)
+	}
+	if !coalescedFile.hasPending || coalescedFile.pendingByte != 'a' ||
+		!coalescedFile.coalescePending || !errors.Is(coalescedFile.pendingErr, coalescedReadErr) {
+		t.Fatalf("state after ordinary shared write: pending=%v byte=%q coalesce=%v pendingErr=%v; want pushback, coalescing permission, and deferred error retained",
+			coalescedFile.hasPending, coalescedFile.pendingByte, coalescedFile.coalescePending, coalescedFile.pendingErr)
+	}
+	if available, err := coalescedFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable before deferred error delivery = %d, %v; want pushback only", available, err)
+	}
+	var coalescedBuffer [2]byte
+	if n, err := coalescedFile.Read(coalescedBuffer[:]); n != 1 || err != nil || coalescedBuffer[0] != 'a' {
+		t.Fatalf("Read queued pushback before deferred error = %d, %q, %v; want 1, a, nil", n, coalescedBuffer[:], err)
+	}
+	if coalescedFile.hasPending || coalescedFile.coalescePending {
+		t.Fatalf("state after delivering pushback = pending:%v coalesce:%v; want both cleared", coalescedFile.hasPending, coalescedFile.coalescePending)
+	}
+	if n, err := coalescedFile.Read(one[:]); n != 0 || !errors.Is(err, coalescedReadErr) {
+		t.Fatalf("deferred read error after pushback = %d, %v; want original error", n, err)
+	}
+	if available, err := coalescedFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after deferred error delivery = %d, %v; want appended byte", available, err)
+	}
+	if n, err := coalescedFile.Read(one[:]); n != 1 || err != nil || one[0] != 'z' {
+		t.Fatalf("Read appended byte after deferred error = %d, %q, %v; want 1, z, nil", n, one[0], err)
+	}
+	if n, err := coalescedFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read EOF after ordinary write recovery = %d, %v; want EOF", n, err)
+	}
+
 }
 
 
