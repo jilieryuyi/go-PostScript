@@ -9340,3 +9340,11 @@
 - 验证 staged 输出 YZWPQ、四次 partial Flush 的发布边界及最终 XYZW PQ 顺序；原 deferred read error 在重试期间保留并于最终 Flush 输出排空后返回。
 - 复用现有 object/object_test.go 和 sharedFlushAppendStream，无生产代码修改、无新增文件/函数/fixture。测试提交：`b94abbfc9984f80a2d39307f0d65aa30cbba73dd`。
 - Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2546：Flush EOF 后部分丢弃式写入重试
+
+- 在既有 Flush-owned EOF 生命周期测试中，改用 WriteDiscardingUnread 在 EOF 已交付后开启新 epoch；模拟部分提交 again 并返回 writer error，再完成后缀重试。
+- 验证旧 EOF ownership 在提交字节后清除，暂存输出为 again，unread/pushback 状态清理；后续 Flush 仅消费 oldnewagain 一次并建立新的 flushfile EOF。
+- 复用 object/object_test.go 和 sharedFlushAppendStream，无生产代码修改、无新增文件/函数/fixture。测试提交：`0026eb0acb4dfe4ccd589c200715b27d6ede18d4`。
+- Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
