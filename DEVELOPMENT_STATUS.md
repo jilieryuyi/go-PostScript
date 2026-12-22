@@ -4504,3 +4504,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Follow-up: made the empty-slice test case explicit (`[]byte{}`) for clarity; commit `d8b7adc7d6b3283beb808b27cdb102bafa50a402`.
 
 - Final diff cleanup: explicit empty-slice syntax is scoped to the Increment 2393 regression; unrelated test formatting was restored. Commits: `5c12aa043db705688cde770722fa4367ed44f635`, `02d104beccd0eb378f96c389cd743a67b38c7398`.
+
+
+### Increment 2394 — IMPLEMENTED / VALIDATION PENDING
+- 新增共享普通 Write 非法计数与 pushback/deferred non-EOF read error 的组合回归测试。
+- 非法计数时断言底层无提交且 pending 状态不变；修正计数后重试，验证 pushback → deferred error → committed output → EOF。
+- 复用既有 fixture，仅修改 `object/object_test.go`，未改生产代码、未新增测试文件。
+- 测试提交：`ff2bd8ce75eddb3956667b848b74679964f74638`。
+- Go 测试尚待执行；CI 结果忽略。
