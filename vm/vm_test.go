@@ -50671,3 +50671,39 @@ func TestFileCloseConcurrentCallsCloseHostResourceOnce(t *testing.T) {
 		t.Fatalf("underlying Close calls = %d; want exactly 1", closer.calls)
 	}
 }
+
+
+func TestFileCloseConcurrentSharedEndpointFlushesAndClosesOnce(t *testing.T) {
+	endpoint := &vmSharedFlushReadWriteEndpoint{}
+	file, err := object.NewFile(endpoint, endpoint, endpoint, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const callers = 32
+	errs := make(chan error, callers)
+	var wait sync.WaitGroup
+	wait.Add(callers)
+	for i := 0; i < callers; i++ {
+		go func() {
+			defer wait.Done()
+			errs <- file.Close()
+		}()
+	}
+	wait.Wait()
+	close(errs)
+	for err := range errs {
+		if err != nil {
+			t.Errorf("concurrent shared-endpoint Close: %v", err)
+		}
+	}
+	if !file.IsClosed() || file.CanRead() || file.CanWrite() {
+		t.Fatalf("terminal file state: closed=%v readable=%v writable=%v; want true/false/false", file.IsClosed(), file.CanRead(), file.CanWrite())
+	}
+	if endpoint.flushCalls != 1 || endpoint.closeCalls != 1 {
+		t.Fatalf("shared endpoint calls: Flush=%d Close=%d; want exactly 1/1", endpoint.flushCalls, endpoint.closeCalls)
+	}
+	if endpoint.readCalls != 0 || endpoint.writeCalls != 0 {
+		t.Fatalf("Close performed unexpected I/O: reads=%d writes=%d; want 0/0", endpoint.readCalls, endpoint.writeCalls)
+	}
+}
