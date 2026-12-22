@@ -10435,3 +10435,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 无生产代码修改、无新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：回归测试与静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2423 — 新 epoch 短写后的完整写入与再次恢复
+
+- [x] 扩展既有共享连续短写测试及其既有 fixture，未新增测试文件。
+- [x] 为共享写 fixture 增加可选写入计数序列；未配置时保持原 writeCount 行为。
+- [x] 验证新 epoch 两次短写后，完整写入 GH 可按序提交并读取。
+- [x] 消费 GH 并观察 EOF 后，再写入 K，验证再次开启干净的新 epoch。
+- [x] 检查每次正数写入后旧 EOF/deferred EOF 状态均未残留。
+- [x] 无生产代码修改、无新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：回归测试与静态审查完成，运行验证待执行（约 85%）。
