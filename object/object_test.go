@@ -14672,14 +14672,11 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		stream.data = []byte("b")
 		stream.readErr = readErr
 		var two [2]byte
-		if n, err := file.Read(two[:]); n != 1 || err != nil || two[0] != 'a' {
-			t.Fatalf("Read pushback before appended data = %d, %q, %v; want 1, a, nil", n, two[:n], err)
+		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "ab" {
+			t.Fatalf("Read pushback with appended data = %d, %q, %v; want 2, ab, nil", n, two[:n], err)
 		}
 		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
-			t.Fatalf("Read deferred error = %d, %v; want original error", n, err)
-		}
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
-			t.Fatalf("Read appended data after deferred error = %d, %q, %v; want 1, b, nil", n, one[0], err)
+			t.Fatalf("Read deferred error after combined data = %d, %v; want original error", n, err)
 		}
 		stream.data = []byte("c")
 		if available, err := file.BytesAvailable(); err != nil || available != 1 {
@@ -14785,18 +14782,15 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("BytesAvailable after append = %d, %v; want 2 including pushback", available, err)
 		}
 		var two [2]byte
-		if n, err := file.Read(two[:]); n != 1 || err != nil || two[0] != 'a' {
-			t.Fatalf("Read pushback before appended data = %d, %q, %v; want 1, a, nil", n, two[:n], err)
-		}
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
-			t.Fatalf("Read appended data = %d, %q, %v; want 1, b, nil", n, one[0], err)
+		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "ab" {
+			t.Fatalf("Read pushback with appended data = %d, %q, %v; want 2, ab, nil", n, two[:n], err)
 		}
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF { t.Fatalf("Read after appended data = %d, %v; want EOF", n, err) }
 		if available, err := file.BytesAvailable(); err != nil || available != -1 {
 			t.Fatalf("BytesAvailable after recovered EOF = %d, %v; want -1, nil", available, err)
 		}
 	})
-	t.Run("pushback remains ordered before bytes appended by write", func(t *testing.T) {
+	t.Run("pushback combines in order with bytes appended by write", func(t *testing.T) {
 		stream := bytes.NewBufferString("a")
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
 		if err != nil {
@@ -14816,11 +14810,8 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("BytesAvailable with pushback and appended byte = %d, %v; want 2, nil", available, err)
 		}
 		var two [2]byte
-		if n, err := file.Read(two[:]); n != 1 || err != nil || two[0] != 'a' {
-			t.Fatalf("Read pushback = %d, %q, %v; want pushed-back a only", n, two[:n], err)
-		}
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
-			t.Fatalf("Read appended byte = %d, %q, %v; want b", n, one[0], err)
+		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "ab" {
+			t.Fatalf("Read pushback with appended byte = %d, %q, %v; want 2, ab, nil", n, two[:n], err)
 		}
 	})
 	t.Run("failed zero-progress shared write preserves EOF until data is accepted", func(t *testing.T) {
