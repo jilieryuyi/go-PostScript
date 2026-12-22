@@ -6114,3 +6114,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`2a2d770f1a993de1c8e6e0b7649f124f681c9964`。
 - 计划提交：`72518916d3c1c96de19b9b7aee2355e2e2248173`。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-later-invalid-discard-unread-history-increment-2602.md`。
+
+
+## Increment 2603 — 交替 invalid / partial Discard
+
+- [x] 覆盖第一次异常计数、第二次合法部分推进、第三次再次异常计数。
+- [x] 部分推进返回 `io.ErrUnexpectedEOF`，仅消费一个 host 字节。
+- [x] 后续 invalid Discard 保留剩余 host 字节及 wrapper pushback，并持续撤销 unread eligibility。
+- [x] 测试集中在 `object/object_test.go`；无生产代码及新测试文件。
+- [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
+- 完成度：回归编写与静态审查 100%；运行验证待执行。
+- 测试提交：`df23360d22a7ec6cb8872bbc2e84d230178b27a5`。
+- 计划提交：`b53a5ae490429fc5b6bd1a1c5dd27cf0b7f51e47`。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-alternating-discard-progress-increment-2603.md`。
