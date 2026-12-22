@@ -5328,3 +5328,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 仅修改 `object/object_test.go`，无生产代码、新测试函数、fixture 或测试文件变更。
 - 测试提交：`16c7db5a03cc266740c825075e71eeb899c65d17`。
 - [ ] 专项、object 包及全仓 Go 测试待执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2496 — TEST EXTENDED / GO TEST RUN PENDING
+- 扩展共享 EOF 生命周期测试，覆盖 EOF 已观察后 nil 与非 nil 空切片 `WriteDiscardingUnread`。
+- 验证空写入不重开 EOF epoch、不撤销最后读取字节的 unread eligibility；BytesAvailable 和 Read 仍报告 EOF。
+- 验证最后字节仍可 Unread 并读回，之后 EOF 再次可观察；原有成功写入继续验证新 epoch。
+- 仅修改 `object/object_test.go` 既有测试，无生产代码、新测试函数、fixture 或测试文件变更。
+- 测试提交：`8f6297c9cc7098a29a9a78f8b57da08e45c0c022`。
+- [ ] 专项、object 包及全仓 Go 测试待执行；CI 结果忽略。完成度约 85%。
