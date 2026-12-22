@@ -47,3 +47,12 @@ Fixture correction committed; local test execution/verification remains pending 
 - [ ] Run the focused short-read test and full Go test command locally; the GitHub connector cannot execute Go tests. Ignore CI as requested.
 - Status: assertion correction committed; runtime verification pending.
 - Test commit: `8088f8fd943fc01ca21a81ea235fc2953b6dcd6a`.
+
+## Follow-up 4 — apply runtime wrapper fix to the exact failing test (2026-12-22)
+
+- [x] The repeated failure output still printed the original `bos` object in the fatal assertion. Re-fetching current main exposed that the prior Follow-up 3 edit had matched the adjacent `TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken` function, not the reported `...DeferReaderErrorUntilFollowingASCIIToken` function. Thus the earlier summary overstated which test had been fixed.
+- [x] Corrected the exact reported `TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken` function: accept runtime `*object.Array` via Len/Get and inline Children via the nil Value branch; preserve one-element integer-42 and true flag checks.
+- [x] Kept the adjacent EOF test's compatible assertion too; both tests exercise the same runtime BOS wrapper representation. No production code or new test file.
+- [ ] Run both focused tests and the full Go suite locally; current GitHub connector cannot execute Go tests. Ignore CI.
+- Status: exact failing test assertion now corrected and committed; runtime verification pending.
+- Corrective test commit: `e6bce90c8f8a77ed328aeafbdd7afee546777ff9`.
