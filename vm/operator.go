@@ -4655,18 +4655,10 @@ func readStreamByte(file *object.File, operator string) (byte, error) {
 // EOF there only establishes that the CR is a complete line ending; it is not
 // an EOF result exposed to the caller. A subsequent reader owns that EOF.
 func readStreamByteWithEOFPolicy(file *object.File, operator string, closeAtEOF bool) (byte, error) {
-	return readStreamByteWithEOFPolicies(file, operator, closeAtEOF, false)
+	return readStreamByteWithEOFPolicyImpl(file, operator, closeAtEOF)
 }
 
-// readStreamByteWithDeferredEOFClose closes on EOF only when the caller has
-// established ownership for the current operation. String readers pass true
-// only after consuming input in this invocation and only when no inherited
-// deferred EOF or pushback was present on entry.
-func readStreamByteWithDeferredEOFClose(file *object.File, operator string, closeDeferredDataEOF bool) (byte, error) {
-	return readStreamByteWithEOFPolicies(file, operator, false, closeDeferredDataEOF)
-}
-
-func readStreamByteWithEOFPolicies(file *object.File, operator string, closeAtEOF, closeOnDeferredDataEOF bool) (byte, error) {
+func readStreamByteWithEOFPolicyImpl(file *object.File, operator string, closeAtEOF bool) (byte, error) {
 	if file == nil {
 		return 0, fmt.Errorf("vm: %s: nil file", operator)
 	}
@@ -4693,7 +4685,7 @@ func readStreamByteWithEOFPolicies(file *object.File, operator string, closeAtEO
 		return 0, io.EOF
 	}
 	if err == io.EOF {
-		if closeAtEOF || closeOnDeferredDataEOF {
+		if closeAtEOF {
 			if closeErr := file.Close(); closeErr != nil {
 				return 0, fmt.Errorf("vm: %s: close at EOF: %w", operator, closeErr)
 			}
