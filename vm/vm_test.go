@@ -37789,7 +37789,7 @@ func TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken(t *
 					name, nameFlag := readToken("trailing ASCII name")
 					if name.Kind != object.NameKind || name.Value != "x" ||
 						nameFlag.Kind != object.BooleanKind || nameFlag.Value != true {
-						t.Fatalf("ASCII result = %#v / %#v; want literal name x / true", name, nameFlag)
+						t.Fatalf("ASCII result = %#v / %#v; want executable name x / true", name, nameFlag)
 					}
 					if file.IsClosed() || closer.calls != 0 {
 						t.Fatalf("file lifecycle before deferred error: closed=%v calls=%d; want open, 0", file.IsClosed(), closer.calls)
