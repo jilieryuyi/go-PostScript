@@ -1501,6 +1501,39 @@ func TestForOperatorExitAndExecutionBudget(t *testing.T) {
 	}
 }
 
+func TestForOperatorRejectsNonFiniteInitialIncrementAndPreservesOperands(t *testing.T) {
+	context, err := NewExecutionContext(8, 2, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	values := []object.Object{
+		{Kind: object.RealKind, Value: math.MaxFloat64},
+		{Kind: object.RealKind, Value: math.MaxFloat64},
+		{Kind: object.RealKind, Value: math.MaxFloat64},
+		{Kind: object.ProcedureKind},
+	}
+	for _, value := range values {
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := NewStandardOperatorRegistry().Execute("for", context); err == nil {
+		t.Fatal("for accepted an increment that produces positive infinity")
+	}
+	if context.OperandStack.Len() != len(values) {
+		t.Fatalf("non-finite increment consumed operands: depth=%d want=%d", context.OperandStack.Len(), len(values))
+	}
+	for index, want := range values {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+			t.Fatalf("operand %d after rejected increment=%#v,%v want %#v", index, got, err, want)
+		}
+	}
+	if context.ExecutionStack != nil && context.ExecutionStack.Len() != 0 {
+		t.Fatalf("non-finite increment scheduled execution work: depth=%d", context.ExecutionStack.Len())
+	}
+}
+
 func TestForOperatorRejectsZeroStepAndPreservesOperands(t *testing.T) {
 	context, _ := NewExecutionContext(8, 2, 30)
 	values := []object.Object{
