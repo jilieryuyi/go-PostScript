@@ -9628,3 +9628,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Completion: regression implementation and static review complete; runtime validation pending (approximately 80%).
 - Test commit: b2ce5a1caa507679d4458b084ddcf22c1a01e44e.
 - Plan: docs/plans/2026-12-22-bytesavailable-shared-pushback-partial-write-increment-2347.md.
+
+
+## Increment 2348 — BytesAvailable after WriteDiscardingUnread
+- [x] Extend the existing TestFileWriteDiscardingUnreadPreservesPushbackUntilBytesCommit table in object/object_test.go; no new test file.
+- [x] Assert BytesAvailable for zero-byte writes (pushback retained), partial writes (pushback discarded after commit), full writes, and invalid writer counts (pushback retained).
+- [x] Compute the expected count from the remaining source byte, committed output bytes, and whether wrapper pushback survived.
+- [ ] Run focused test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; no local Go shell is available through the connected repository interface. CI ignored.
+- Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
+- Test commit: 4bf432c4aede05cfd5ec427de5338515875cda6e.
+- Plan: docs/plans/2026-12-22-bytesavailable-write-discarding-unread-increment-2348.md.
