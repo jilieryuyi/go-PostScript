@@ -9085,3 +9085,11 @@
 - 将断言修正为 1，补充原因说明；同时更正 Increment 2516 计划、状态和日志中的相关错误描述。无生产代码修改。
 - 测试修复提交：`93efe2b7f9cd2ade8cb8fdf95da60d7cf992461a`；文档更正提交：plan `36fd2407`、status `16dbdc52`、log `4e0e7faa`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+## 2026-12-23 — Increment 2518：覆盖 Buffered fallback 的 pushback 饱和边界
+
+- 审查 `BytesAvailable` 的 Len/Buffered 查询回退路径及既有最大整数饱和测试。
+- 原有 `TestFileBytesAvailableSaturatesPushbackCountAtMaxInt64` 只覆盖 Len 返回 MaxInt 时叠加 pushback 的饱和行为；新增同一测试函数内的子测试，覆盖 Len=-1、Buffered=MaxInt、一个 pushback 字节。
+- 断言 Buffered fallback 路径同样返回 MaxInt64，避免加法溢出；复用 `dualAvailabilityReader`，无生产代码及测试 fixture 变更，无新测试文件/函数。
+- 测试提交：`ddf3b08e0c53e8555c3a50ea70f7fc8f1d377394`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
