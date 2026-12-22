@@ -7616,3 +7616,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Re-audit the reported malformed Repeat case against current main: the existing procedure validation and regression assertion already cover identity-bearing Procedures with nil Children; no duplicate production change.
 - [ ] Run focused malformed Array/exec/Repeat tests and the full Go suite on a synchronized local checkout. CI ignored.
 - Status: source and regression updates committed; runtime validation pending.
+
+
+## Increment 2138 — Exec validation and operand order follow-up
+- [x] Correct the ExecuteOnly Array regression's pop expectations to reflect the operand stack's LIFO behavior (execution still schedules elements in source order).
+- [x] Add an explicit malformed-Array preflight in operatorExec before scheduling or consuming the operand; reject nil backing plus nil inline storage and reject non-Array backing payload types.
+- [ ] Re-run the three reported focused tests and the full Go suite on the same main checkout; CI ignored.
+- Status: production/test changes committed; local runtime verification pending.
