@@ -6767,3 +6767,9 @@
 - The full-range observer is now created and retained before any view changes the shared Array access state. The assertion helper reuses that observer and still uses Values for ReadWrite/ReadOnly, ExecutableValues for ExecuteOnly, and no public read for NoAccess.
 - This preserves the intended PostScript alias semantics and keeps the backing-content/operand-stack atomicity checks intact. No production code or new test file.
 - Runtime Go tests were not executable through the remote GitHub editing interface. CI ignored as requested.
+
+
+## 2026-12-22 — Increment 2128
+- Reconciled the repeated 294-case report against the current `main` source. The Increment 2127 observer-ordering fix is present: `newBacking(t)` captures the full-range alias before view construction/restriction, and `assertBacking` reuses it.
+- The supplied failure locations do not match current source: current line 48068 is the `SetAccess` error check, while the sole `create backing observer` call is in the early fixture constructor at line 47999. The repeated report therefore comes from a checkout predating the Increment 2127 source commit, or otherwise not synchronized to current `main`.
+- No speculative production/test change made. Next action is to fast-forward/synchronize the failing checkout to `main` and rerun the focused regression. CI ignored.
