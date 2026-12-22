@@ -36582,6 +36582,33 @@ func TestTokenFileOperatorTruncatedBOSIsAtomic(t *testing.T) {
 func TestTokenFileOperatorBOSByteOrdersAndExtendedHeader(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	arrayValues := func(t *testing.T, value object.Object, wantLen int) []object.Object {
+		t.Helper()
+		if value.Kind != object.ArrayKind {
+			t.Fatalf("BOS array kind = %s; want array", value.Kind)
+		}
+		if runtimeArray, ok := value.Value.(*object.Array); ok && runtimeArray != nil {
+			if runtimeArray.Len() != wantLen {
+				t.Fatalf("BOS runtime array length = %d; want %d", runtimeArray.Len(), wantLen)
+			}
+			values := make([]object.Object, wantLen)
+			for i := range values {
+				var err error
+				values[i], err = runtimeArray.Get(i)
+				if err != nil {
+					t.Fatalf("BOS runtime array element %d: %v", i, err)
+				}
+			}
+			return values
+		}
+		if value.Value != nil {
+			t.Fatalf("BOS array payload = %T; want runtime or inline array", value.Value)
+		}
+		if len(value.Children) != wantLen {
+			t.Fatalf("BOS inline array length = %d; want %d", len(value.Children), wantLen)
+		}
+		return append([]object.Object(nil), value.Children...)
+	}
 	for _, encoding := range []struct {
 		tokenType byte
 		little    bool
@@ -36620,10 +36647,8 @@ func TestTokenFileOperatorBOSByteOrdersAndExtendedHeader(t *testing.T) {
 			if flag.Kind != object.BooleanKind || flag.Value != true {
 				t.Fatalf("BOS token flag = %#v; want true", flag)
 			}
-			if sequence.Kind != object.ArrayKind || len(sequence.Children) != 1 {
-				t.Fatalf("BOS token = %#v; want one-element array", sequence)
-			}
-			if got := sequence.Children[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
+			values := arrayValues(t, sequence, 1)
+			if got := values[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
 				t.Fatalf("BOS integer = %#v; want 42", got)
 			}
 			next, err := readStreamByte(file, "test")
@@ -36667,10 +36692,11 @@ func TestTokenFileOperatorBOSByteOrdersAndExtendedHeader(t *testing.T) {
 			t.Fatalf("extended BOS stack depth = %d; want 2", context.OperandStack.Len())
 		}
 		sequence, flag := context.OperandStack.values[0], context.OperandStack.values[1]
-		if flag.Kind != object.BooleanKind || flag.Value != true || sequence.Kind != object.ArrayKind || len(sequence.Children) != count {
-			t.Fatalf("extended BOS results = %#v / %#v; want %d-element array / true", sequence, flag, count)
+		if flag.Kind != object.BooleanKind || flag.Value != true {
+			t.Fatalf("extended BOS flag = %#v; want true", flag)
 		}
-		if got := sequence.Children[count-1]; got.Kind != object.IntegerKind || got.Value != int64(count-1) {
+		values := arrayValues(t, sequence, count)
+		if got := values[count-1]; got.Kind != object.IntegerKind || got.Value != int64(count-1) {
 			t.Fatalf("last extended BOS object = %#v; want integer %d", got, count-1)
 		}
 		next, err := readStreamByte(file, "test")
