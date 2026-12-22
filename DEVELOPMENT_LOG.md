@@ -8695,3 +8695,10 @@
 - 断言发布后 pending reader error 保留，且 eof/flushEOF/DataEOFOrigin 不提前变更；交付错误后发布数据可读；普通 Read EOF 不得被标记为 flushfile EOF，也不应关闭文件。
 - 测试提交：2f2a550edeb64f1639e9d47a8f4e58cdc78bd470；未修改生产逻辑、未新增测试文件。
 - Go 测试尚未执行；CI 结果忽略。
+
+## 2026-12-23 — Increment 2476：共享端点延迟数据 EOF 重开后的 pushback 顺序
+- 新增共享 ReadWrite 复合状态测试：host Read 返回数据+EOF，调用 UnreadByte 后 writer.Flush 发布 staged 数据并返回错误。
+- 验证 writer Flush 错误先返回时仍保留 pushback、清除旧 EOF ownership 并重开 input epoch；随后 Read 按 pushback 在前、新发布字节在后的顺序合并返回，并记录新 epoch 的 deferred data EOF。
+- 验证新 EOF 交付后仍不标记 flushfile EOF、不关闭文件。
+- 测试提交：3790d4d0666dee0ffdefffc3fa40e677a1a003a7；未修改生产逻辑、未新增测试文件。
+- Go 测试尚未执行；CI 结果忽略。
