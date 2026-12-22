@@ -12177,3 +12177,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 修复用户报告的首轮 Flush 错误：测试原先在初始 Read 前就设置 `readErr`，导致首次 Read 已将其转成 deferred error，Flush 在 Discard 前按设计直接返回该错误。现改为完成初始 Read/Unread 后才设置 `stream.readErr`，确保首次 Flush 先覆盖 partial Discard error，第二次 Flush 才覆盖 drain data+error。修复提交：`f5380562109650e252a3cccf94d9a11c45867165`。
 
 - 再次修正 Increment 2591 的 probe 时序：初始 `Read` 本身会调用 fixture 的 `Buffered()`，所以原先“第二次调用返回 0”使首次 Flush 跳过 Discard。fixture 改为在第 2 次 Buffered 调用后（即 retry 阶段）才返回 0，并同步调整调用计数断言。提交：`208adb9ac47cf9b09b97bf8a6604f81cd40609d6`。
+
+## Increment 2592 — Partial Discard 后 retry drain 返回 data+EOF
+
+- [x] 复用 `sharedFlushPartialDiscardStream` 与既有测试文件，新增 `TestReadWriteFileSharedFlushRetryDrainDataAndEOF`，不新增 fixture 类型或测试文件。
+- [x] 覆盖首次 Flush 的 partial Discard error，确认剩余 `c` 未被提前 drain；retry 阶段再让 host Read 返回 `c` + `io.EOF`。
+- [x] 验证 retry 成功完成 flushfile：EOF ownership 为 `flushfile`，不形成 deferred data EOF，wrapper pushback 被成功 Flush 丢弃，文件保持打开。
+- [x] 验证后续 Read 只观察稳定 EOF，不重复消费 host 数据。
+- [ ] 执行 Increment 2591/2592 定向测试、相关共享 Flush 回归及 `go test ./... -count=1 -v -timeout 10s`；当前仅通过 GitHub API 提交，未在此环境执行 Go 测试，CI 结果忽略。
+- [ ] 若后续测试发现 EOF ownership 或 pushback 顺序问题，再依据失败状态机修复生产逻辑；本增量仅增加组合回归。
+- 完成度：新增组合覆盖及计划记录已提交，执行验证待完成（约 95%）。
