@@ -8827,7 +8827,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 
 ## Increment 2337 implementation — 2026-12-22: File.Close 与进行中的 Flush
 
-- Added TestFileCloseWaitsForInFlightFlush to the existing object/object_test.go, reusing blockingFileFlusher and countingFileCloser; no new helper or test file.
+- Strengthened the pre-existing TestFileFlushSerializesWithClose in object/object_test.go, reusing blockingFileFlusher and countingFileCloser; the duplicate standalone test was removed.
 - The test blocks an explicit Flush, starts Close, verifies Close and the underlying closer remain pending, releases Flush, and checks that Close performs its final Flush afterward and closes the endpoint exactly once.
 - No production change: File.Flush and File.Close already hold the same File.mu across host writer operations.
 - Runtime tests were not executed because the connected GitHub repository interface has no local shell/Go execution facility. CI results are ignored; no passing test claim is made.
@@ -8859,3 +8859,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## Increment 2338 commit correction
 
 - Final test-file commit, including an explicit conversion to the named byte-slice endpoint type: 027281d5a3454e286658173a6e7d9e6dcb21c6e8. This supersedes the intermediate test commit recorded in the initial Increment 2338 entry.
+
+
+## Increment 2339 implementation — 2026-12-22: File nil-receiver API contract
+
+- Audited all exported File methods. Query methods return safe defaults, marker setters are no-ops, and I/O/lifecycle methods return errors or documented sentinel values for nil receivers.
+- Added TestFileNilReceiverPublicAPISafety to the existing object/object_test.go. It covers Access/capability/state queries, EOF/pushback/recovery markers, Read/Write/WriteDiscardingUnread, BytesAvailable, UnreadByte, Flush, and Close.
+- No production change or additional test file was needed.
+- Runtime tests remain unexecuted because the connected GitHub repository interface has no local Go shell. CI results are ignored; no passing test claim is made.
+- Test commit: dc7e94a97748d01b09100088420539f57d66f4bc.
+- Plan: docs/plans/2026-12-22-file-nil-receiver-api-increment-2339.md.
