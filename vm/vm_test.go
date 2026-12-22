@@ -38995,7 +38995,6 @@ func TestFlushFileReadWriteRetriesBeforeDrainingInput(t *testing.T) {
 	if n, readErr := file.Read(one[:]); n != 0 || !errors.Is(readErr, io.EOF) {
 		t.Fatalf("Read after retry = %d, %v; want stable EOF", n, readErr)
 	}
-	}
 }
 
 
