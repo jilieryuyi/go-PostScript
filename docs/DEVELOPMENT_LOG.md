@@ -8879,3 +8879,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
 - Test commit: c1b4d4beeb1706886e5a18157bf9c45afd15899f.
 - Plan: docs/plans/2026-12-22-file-close-clears-terminal-metadata-increment-2340.md.
+
+
+## Increment 2341 implementation — 2026-12-22: File.CloseError lifecycle visibility
+
+- Audited CloseError/Close locking and existing nested-error, idempotency, and concurrent-close regressions.
+- Strengthened existing TestFileClosePreservesNestedFlushAndCloseErrorCauses with a precondition asserting CloseError is nil before the first Close. Existing assertions verify both wrapped causes remain discoverable after the first and repeated Close.
+- No production change; reused object/object_test.go without adding a test function or file.
+- Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
+- Test commit: b6dc1ecfdc7332b4208de52f1916b388935c469f.
+- Plan: docs/plans/2026-12-22-file-closeerror-lifecycle-increment-2341.md.
