@@ -6064,3 +6064,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`76fc3f67682dacb9153116c541668e13bb86c345`。
 - 计划提交：`71360b6952ff18d03bc572a142880bddf2c0c5d8`。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-zero-progress-discard-host-error-increment-2598.md`。
+
+
+## Increment 2599 — oversized Discard count + host error
+
+- [x] 增加 oversized count 同时携带 host error 的回归子用例。
+- [x] 覆盖 joined error、pushback 保留、unread eligibility 撤销及 retry 恢复。
+- [x] 无生产代码修改、无新增测试文件。
+- [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
+- 完成度：静态审查与回归编写 100%；运行验证待执行。
+- 测试提交：`42d9eafa934c4136316f28066956f2cf207ba463`。
+- 计划提交：`3893f7453a2d8e6f8b3fa0c1cd24ee8025446acb`。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-oversized-discard-host-error-increment-2599.md`。
