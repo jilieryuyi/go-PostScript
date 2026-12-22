@@ -9031,3 +9031,10 @@
 - 复用 object/object_test.go 既有测试函数与 sharedWriteCountStream，无新增测试函数、fixture、测试文件或生产代码。
 - 测试提交：36d7047151f38b4801b1fc691e9412034c9d7690。
 - Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2511：修正 BytesAvailable 期望值
+- 修复用户报告的 `TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError` 失败：普通正进度 Write 后，shared endpoint 上仍保留 wrapper pushback，同时底层存在新追加数据，BytesAvailable 应将两者相加，正确值为 2。
+- 原测试仅期待底层新增字节数 1，低估了 pushback；修正期望值和诊断文本，不改生产代码。
+- 测试提交：80e6ebc3292254bbb826d6dd5ca7d98a9469cc79。
+- 修复后 Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
