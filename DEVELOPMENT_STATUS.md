@@ -6039,3 +6039,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`12ebf13aad869875386a757f7890178297bdd231`。
 - 计划提交：`8e659b79eabcf88fda4c0175d856ce904022658e`。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-zero-progress-after-deferred-error-increment-2596.md`。
+
+
+## Increment 2597 — partial Discard error 后的 zero-progress retry
+
+- [x] 在现有共享 Discard fixture 中增加按调用序号注入零进度结果的能力。
+- [x] 新增连续三次 Flush 回归：部分 Discard + error、零进度 + nil、最终成功。
+- [x] 验证 pushback 生命周期、unread eligibility、底层输入消费次数及最终 EOF ownership。
+- [x] 无生产代码或新增测试文件。
+- [ ] 定向与全量 Go 测试待本地执行；CI 忽略。
+- 完成度：静态审查与回归编写 100%；运行验证待执行。
+- 测试提交：`1a8a550d998751ea5196eb69ab22a27d375ddc35`。
+- 计划提交：`4fcdce54218ec19d1448f1e7551ad723639dd69b`。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-partial-discard-zero-progress-retry-increment-2597.md`。
