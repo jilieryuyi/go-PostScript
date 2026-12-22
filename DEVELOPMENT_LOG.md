@@ -7000,3 +7000,11 @@
 - 按函数边界精确修改该断言为 open / 0，与 readhexstring EOF 断言一致；测试最后显式 Close，并验证底层 Close 恰好一次。
 - 检查确认同名 open / 0 断言在另一个 readstring EOF 测试中本来就是正确契约，没有额外修改。
 - 后续提交：12a037dd8759a55c81c48d6466baa894b7f80827。未运行 Go 测试；CI 忽略。
+
+
+## 2026-12-22 — Increment 2158：修正字符串读取器部分 EOF 的目标缓冲区预期
+- 复核最新 main：TestRepeatedFlushFileAndReadOperatorsAtEOF 中 readstring EOF 已断言 open / 0；用户报告的 closed / 1 与远程最新源码不一致，属于测试工作区未同步。
+- 另一个真实失败来自新测试错误地期待目标字符串在 EOF 时保持不变。readstring/readhexstring 会把已读取的部分内容写入调用方提供的目标字符串；例如向 "zz" 读取 "A"，目标缓冲区应为 "Az"。
+- 将目标缓冲区断言修正为 "Az"，同时保留部分结果 / false、EOF 后文件保持打开、显式 Close 错误传播等检查。
+- 仅修改 vm/vm_test.go，没有修改生产代码或新增测试文件。
+- 测试提交：7196e2e9929e8a9c9cd248d096be64ad7c2045e4。未运行 Go 测试；CI 按要求忽略。
