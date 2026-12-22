@@ -17050,7 +17050,7 @@ func TestArrayIntervalNestedViewsAndPutIntervalAccessAtomicity(t *testing.T) {
 		return result
 	}
 
-	t.Run("nested views share storage with independent access snapshots", func(t *testing.T) {
+	t.Run("nested views share storage and access restrictions", func(t *testing.T) {
 		backing := object.ArrayFrom(makeValues(1, 2, 3, 4, 5, 6))
 		outer, err := backing.Slice(1, 5)
 		if err != nil {
@@ -17063,19 +17063,19 @@ func TestArrayIntervalNestedViewsAndPutIntervalAccessAtomicity(t *testing.T) {
 		if err := outer.SetAccess(object.ReadOnly); err != nil {
 			t.Fatal(err)
 		}
-		if nested.Access() != object.ReadWrite {
-			t.Fatalf("nested access = %v; want ReadWrite snapshot", nested.Access())
+		if nested.Access() != object.ReadOnly || backing.Access() != object.ReadOnly {
+			t.Fatalf("shared access = backing:%v nested:%v; want ReadOnly/ReadOnly", backing.Access(), nested.Access())
 		}
-		if err := nested.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(30)}); err != nil {
-			t.Fatalf("write through nested view: %v", err)
+		if err := nested.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(30)}); err == nil {
+			t.Fatal("write through nested alias succeeded after shared ReadOnly restriction")
 		}
 		got, err := backing.Get(2)
-		if err != nil || got.Value != int64(30) {
-			t.Fatalf("backing[2] = %#v, %v; want 30", got, err)
+		if err != nil || got.Value != int64(3) {
+			t.Fatalf("backing[2] = %#v, %v; want unchanged value 3", got, err)
 		}
 		got, err = outer.Get(1)
-		if err != nil || got.Value != int64(30) {
-			t.Fatalf("outer[1] = %#v, %v; want 30", got, err)
+		if err != nil || got.Value != int64(3) {
+			t.Fatalf("outer[1] = %#v, %v; want unchanged value 3", got, err)
 		}
 	})
 
@@ -17131,10 +17131,27 @@ func TestArrayIntervalNestedViewsAndPutIntervalAccessAtomicity(t *testing.T) {
 						t.Fatalf("operand %d = %#v, %v; want %#v", i, got, peekErr, want)
 					}
 				}
-				for i, want := range []int64{10, 20, 30, 40} {
-					got, getErr := observer.Get(i)
-					if getErr != nil || got.Value != want {
-						t.Fatalf("destination backing[%d] = %#v, %v; want %d", i, got, getErr, want)
+				if observer.Access() != tc.destinationAccess {
+					t.Fatalf("destination observer access = %v; want %v", observer.Access(), tc.destinationAccess)
+				}
+				var values []object.Object
+				switch observer.Access() {
+				case object.ReadWrite, object.ReadOnly:
+					values, err = observer.Values()
+				case object.ExecuteOnly:
+					values, err = observer.ExecutableValues()
+				case object.NoAccess:
+					// NoAccess deliberately provides no public read path.
+				}
+				if err != nil {
+					t.Fatalf("read destination backing: %v", err)
+				}
+				if values != nil {
+					for i, want := range []int64{10, 20, 30, 40} {
+						got := values[i]
+						if got.Value != want {
+							t.Fatalf("destination backing[%d] = %#v; want %d", i, got, want)
+						}
 					}
 				}
 			})
