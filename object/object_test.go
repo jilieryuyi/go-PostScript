@@ -15420,6 +15420,75 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		}
 	})
 
+	t.Run("shared writer Flush error counts pushback and published bytes", func(t *testing.T) {
+		stream := &sharedFlushAppendAvailabilityStream{sharedFlushAppendStream: &sharedFlushAppendStream{
+			readable: []byte("a"),
+			eofWithData: true,
+		}}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil { t.Fatalf("UnreadByte: %v", err) }
+
+		// Model output already staged by the writer. Flush publishes b before
+		// returning its error, while the wrapper's a pushback remains queued.
+		stream.staged = []byte("b")
+		flushErr := errors.New("shared writer Flush published bytes then failed")
+		stream.flushErr = flushErr
+		if err := file.Flush(); !errors.Is(err, flushErr) {
+			t.Fatalf("writer Flush = %v; want %v", err, flushErr)
+		}
+		if stream.flushes != 1 || stream.readCalls != 1 || string(stream.readable) != "b" ||
+			len(stream.staged) != 0 || !file.hasPending || file.pendingByte != 'a' ||
+			!file.coalescePending || file.eof || file.pendingErr != nil || file.pendingDataEOF {
+			t.Fatalf("after failed Flush: flushes=%d reads=%d readable=%q staged=%q pending=%v byte=%q coalesce=%v eof=%v pendingErr=%v dataEOF=%v",
+				stream.flushes, stream.readCalls, stream.readable, stream.staged, file.hasPending, file.pendingByte,
+				file.coalescePending, file.eof, file.pendingErr, file.pendingDataEOF)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 2 {
+			t.Fatalf("BytesAvailable after partial-publication error = %d, %v; want pushback a plus published b (2, nil)", available, err)
+		}
+
+		var two [2]byte
+		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:n]) != "ab" {
+			t.Fatalf("Read pushback plus published bytes = %d, %q, %v; want 2, ab, nil", n, two[:n], err)
+		}
+		if stream.readCalls != 2 || string(stream.readBytes) != "ab" || len(stream.readable) != 0 {
+			t.Fatalf("after coalesced Read: reads=%d readBytes=%q readable=%q; want published b consumed once", stream.readCalls, stream.readBytes, stream.readable)
+		}
+		if !file.HasDeferredDataEOF() {
+			t.Fatal("published data's accompanying EOF was not deferred")
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read deferred EOF = %d, %v; want EOF", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after EOF delivery = %d, %v; want -1, nil", available, err)
+		}
+
+		stream.flushErr = nil
+		if err := file.Flush(); err != nil { t.Fatalf("retry Flush: %v", err) }
+		if stream.flushes != 2 || stream.readCalls != 3 || string(stream.readBytes) != "ab" ||
+			len(stream.readable) != 0 || len(stream.staged) != 0 {
+			t.Fatalf("after retry Flush: flushes=%d reads=%d readBytes=%q readable=%q staged=%q; want EOF re-probe without duplicate data",
+				stream.flushes, stream.readCalls, stream.readBytes, stream.readable, stream.staged)
+		}
+		if !file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" || file.pendingErr != io.EOF ||
+			file.hasPending || file.coalescePending || file.IsClosed() {
+			t.Fatalf("after retry Flush: flushed=%v origin=%q pendingErr=%v pending=%v coalesce=%v closed=%v; want flushfile EOF and open file",
+				file.WasFlushedToEOF(), file.DataEOFOrigin(), file.pendingErr, file.hasPending, file.coalescePending, file.IsClosed())
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after retry Flush = %d, %v; want stable EOF", n, err)
+		}
+		if stream.readCalls != 3 || file.DataEOFOrigin() != "flushfile" || file.IsClosed() {
+			t.Fatalf("after stable EOF delivery: reads=%d origin=%q closed=%v", stream.readCalls, file.DataEOFOrigin(), file.IsClosed())
+		}
+	})
+
 	t.Run("shared writer Flush error preserves deferred EOF pushback for retry", func(t *testing.T) {
 		stream := &sharedFlushAppendAvailabilityStream{sharedFlushAppendStream: &sharedFlushAppendStream{
 			readable: []byte("a"),
