@@ -27382,6 +27382,7 @@ func TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDeliver
 			file.eof, file.pendingErr, file.observedDataEOF, file.flushEOF, file.DataEOFOrigin())
 	}
 	stream.writeErr = nil
+	stream.writeLimit = 0
 	if n, err := file.WriteDiscardingUnread([]byte("ain")); n != 3 || err != nil {
 		t.Fatalf("WriteDiscardingUnread suffix retry after delivered Flush EOF = %d, %v; want 3, nil", n, err)
 	}
