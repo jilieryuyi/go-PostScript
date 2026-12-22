@@ -11,7 +11,7 @@ Verify that Close cannot flush or release the endpoint concurrently with an expl
 - Make no production change unless a regression demonstrates a real violation.
 
 ## Acceptance
-- [ ] Add the grouped regression to object/object_test.go; do not create a new test file/helper.
+- [x] Add TestFileCloseWaitsForInFlightFlush to object/object_test.go; reuse the existing blockingFileFlusher and countingFileCloser.
 - [ ] Run the focused test repeatedly (including -count=50).
 - [ ] Run go test ./object -count=1.
 - [ ] Run go test ./... -count=1 -v -timeout 10s.
@@ -20,5 +20,7 @@ Verify that Close cannot flush or release the endpoint concurrently with an expl
 ## Initial status
 - [x] Audited File.Flush and File.Close: both hold the same File.mu across host writer operations.
 - [x] Identified existing blockingFileFlusher fixture; it blocks only its first Flush and can distinguish the explicit Flush from Close's final Flush.
-- [ ] Add and review the concurrency regression.
+- [x] Assert Close and the underlying closer remain pending during the explicit blocked Flush.
+- [x] Verify the explicit Flush completes before Close performs its final Flush, and the endpoint is closed exactly once.
+- [ ] Run the focused test repeatedly, object package tests, and the full Go suite locally.
 - Status: planned; runtime verification depends on availability of a local Go execution environment.
