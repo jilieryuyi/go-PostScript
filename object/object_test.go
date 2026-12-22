@@ -19027,6 +19027,22 @@ func (r *flushNoProgressReader) Read(p []byte) (int, error) {
 	return 0, io.EOF
 }
 
+func TestFileFlushResetsNoProgressAfterSuccessfulReads(t *testing.T) {
+	results := []fileReadResult{{data: []byte("seed")}}
+	for i := 0; i < 99; i++ { results = append(results, fileReadResult{}) }
+	results = append(results, fileReadResult{data: []byte("a")})
+	for i := 0; i < 99; i++ { results = append(results, fileReadResult{}) }
+	results = append(results, fileReadResult{data: []byte("b")}, fileReadResult{err: io.EOF})
+	reader := &sequenceFileReader{results: results}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil { t.Fatal(err) }
+	if err := file.Flush(); err != nil { t.Fatalf("Flush after intermittent progress: %v; want success", err) }
+	if !file.eof || file.IsClosed() { t.Fatalf("state after Flush: eof=%v closed=%v; want EOF and open", file.eof, file.IsClosed()) }
+	if reader.readCalls != 201 { t.Fatalf("reader calls = %d; want initial drain sequence of 201 calls", reader.readCalls) }
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF { t.Fatalf("Read after Flush = %d, %v; want EOF", n, err) }
+}
+
 func TestFileFlushReturnsNoProgressAndPreservesInputState(t *testing.T) {
 	reader := &flushNoProgressReader{
 		first:       []byte("A"),
