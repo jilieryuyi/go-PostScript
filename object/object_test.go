@@ -14767,6 +14767,43 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("retry Flush: %v", err)
 		}
 	})
+	t.Run("successful writer Flush defers reader error without claiming flush EOF", func(t *testing.T) {
+		readErr := errors.New("shared reader deferred error")
+		stream := &sharedFlushAppendStream{
+			readable: []byte("a"),
+			staged: []byte("b"),
+			readErr: readErr,
+		}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.Flush(); !errors.Is(err, readErr) {
+			t.Fatalf("Flush = %v; want deferred reader error %v", err, readErr)
+		}
+		if stream.flushes != 1 || string(stream.readable) != "b" || len(stream.staged) != 0 ||
+			file.pendingErr != readErr || file.eof || file.flushEOF || file.DataEOFOrigin() != "" {
+			t.Fatalf("state after successful writer Flush: flushes=%d readable=%q staged=%q pendingErr=%v eof=%v flushEOF=%v origin=%q; want published b, deferred error, no terminal EOF ownership",
+				stream.flushes, stream.readable, stream.staged, file.pendingErr, file.eof, file.flushEOF, file.DataEOFOrigin())
+		}
+		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+			t.Fatalf("Read deferred error = %d, %v; want original error", n, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+			t.Fatalf("Read published byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("observe stream EOF = %d, %v; want 0, EOF", n, err)
+		}
+		if file.flushEOF || file.DataEOFOrigin() != "" || file.WasFlushedToEOF() || file.IsClosed() {
+			t.Fatalf("state after ordinary EOF = flushEOF %v origin %q flushed %v closed %v; want ordinary read EOF without flush ownership and open file",
+				file.flushEOF, file.DataEOFOrigin(), file.WasFlushedToEOF(), file.IsClosed())
+		}
+	})
 	t.Run("writer Flush error preserves deferred read error and published input", func(t *testing.T) {
 		flushErr := errors.New("shared writer Flush failed after publication")
 		readErr := errors.New("shared reader deferred error")
