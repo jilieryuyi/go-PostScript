@@ -5990,3 +5990,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 后续 Read 只观察稳定 EOF，host read history 仍为 `ac`。
 - 测试提交：`7a48cf147a51eeaafc8a8211e729401bfdc0d6ed`；无新增测试文件/fixture 类型，无生产代码修改。
 - [ ] Go 测试待执行；CI 结果忽略。完成度约 95%。
+
+- Increment 2591 失败修复：首次 Flush 的实际 Buffered 调用次数为 1，而非 2；将 `bufferedZeroAfterCall` 从 2 调整为 1，使 retry 的第二次查询返回 0 并进入 host Read drain。对应断言更新为 Buffered 调用累计 1、2、3。Increment 2592 data+EOF 用例同步调整，避免原测试只在 retry Discard c 后单独读 EOF、未覆盖 data+EOF。提交：`b0184d3ccd25dbd21d9e019faa733d8b00aa4135`。
