@@ -9555,3 +9555,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No demonstrated gap or production defect; no redundant test/source modification.
 - [ ] Local Go tests not run through the connected GitHub repository interface. CI ignored.
 - Completion: static source/test audit 100%; runtime verification pending.
+
+
+## Increment 2497 — NewFile endpoint validation, identity, and ownership audit
+- [x] Reviewed `isNilFileEndpoint`, `sameFileEndpoint`, and `NewFile`.
+- [x] Confirmed coverage for missing/invalid access endpoints, typed-nil reader/writer kinds, typed-nil optional closer, and endpoint identity rules.
+- [x] Confirmed rejected construction does not close caller-owned endpoints; unused reader/writer capabilities are not invoked for incompatible access modes.
+- [x] No demonstrated gap or production defect; no redundant test/source modification.
+- [ ] Local Go tests remain unexecuted via the GitHub repository interface. CI ignored.
+- Completion: static constructor/ownership audit 100%; runtime verification pending.
