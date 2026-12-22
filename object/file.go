@@ -36,6 +36,7 @@ type File struct {
 	flushEOF bool
 	pendingByte  byte
 	hasPending   bool
+	coalescePending bool
 	lastReadByte byte
 	canUnread    bool
 }
@@ -177,7 +178,8 @@ func (f *File) Read(p []byte) (int, error) {
 		// Preserve a queued terminal result, but after a shared writer has
 		// reopened the input epoch, coalesce the restored byte with newly
 		// published endpoint bytes when the caller's buffer has room.
-		if f.pendingErr != nil || f.eof || len(p) == 1 {
+		if f.pendingErr != nil || f.eof || len(p) == 1 || !f.coalescePending {
+			f.coalescePending = false
 			return 1, nil
 		}
 		n, err := f.reader.Read(p[1:])
@@ -191,6 +193,7 @@ func (f *File) Read(p []byte) (int, error) {
 			}
 			return 0, countErr
 		}
+		f.coalescePending = false
 		if n > 0 {
 			f.lastReadByte = p[n]
 			f.canUnread = true
@@ -290,7 +293,7 @@ func (f *File) BytesAvailable() (int64, error) {
 	// observable to BytesAvailable.
 	// Once EOF has been fully observed or Flush has drained the input,
 	// underlying Len/Buffered methods may still report zero.
-	if f.eof && f.pendingErr == nil && !f.hasPending {
+	if f.eof && f.pendingErr == nil && !f.hasPending && !f.pendingDataEOF {
 		return -1, nil
 	}
 	// A successful Flush records EOF as a pending terminal result for the
@@ -302,7 +305,7 @@ func (f *File) BytesAvailable() (int64, error) {
 	// A data-bearing EOF is deferred until the caller asks for another
 	// byte. While that EOF is pending, report the underlying reader's known
 	// availability (often zero) rather than treating EOF as already observed.
-	if f.eof && f.pendingErr != io.EOF {
+	if f.eof && f.pendingErr != io.EOF && !f.pendingDataEOF {
 		if f.hasPending {
 			return 1, nil
 		}
@@ -364,6 +367,7 @@ func (f *File) UnreadByte() error {
 	}
 	f.pendingByte = f.lastReadByte
 	f.hasPending = true
+	f.coalescePending = false
 	// Keep the last-read byte eligible for a subsequent unread after the
 	// pushed-back byte is consumed. hasPending prevents duplicate pushback
 	// while the byte is already queued.
@@ -413,11 +417,15 @@ func (f *File) write(p []byte, discardUnread bool) (int, error) {
 	}
 	if !f.sharedIO || (discardUnread && n > 0) {
 		f.hasPending = false
+		f.coalescePending = false
 	}
 	// A positive write to the same endpoint can make newly appended bytes
 	// readable after an earlier EOF. Keep a pushed-back byte ahead of those
 	// bytes; the next Read returns it separately before the appended input.
 	if n > 0 && f.sharedIO {
+		if f.hasPending && (f.eof || f.pendingErr == io.EOF) {
+			f.coalescePending = true
+		}
 		f.eof = false
 		// New shared-endpoint input begins a fresh EOF ownership epoch,
 		// even when the previous deferred EOF has already been delivered.
@@ -460,6 +468,9 @@ func (f *File) Flush() error {
 			// endpoint, invalidate stale read-side EOF regardless of the result
 			// so callers can still read any bytes the writer made visible.
 			if f.sharedIO {
+				if f.hasPending && (f.eof || f.pendingErr == io.EOF) {
+					f.coalescePending = true
+				}
 				// A shared writer flush may publish a new input epoch even when
 				// EOF was already delivered by an earlier Read. Reset all EOF
 				// ownership metadata unconditionally; otherwise the new bytes
@@ -696,6 +707,7 @@ func (f *File) Close() error {
 	f.flushEOF = false
 	f.pendingByte = 0
 	f.hasPending = false
+	f.coalescePending = false
 	f.lastReadByte = 0
 	f.canUnread = false
 
