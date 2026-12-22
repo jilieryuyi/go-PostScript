@@ -25183,8 +25183,9 @@ func TestReadWriteFileSharedFlushRetryDrainDataAndErrorPreservesPushback(t *test
 	}
 	if stream.flushes != 1 || stream.bufferedCalls != 1 || stream.discardCalls != 1 ||
 		string(stream.readable) != "c" || len(stream.staged) != 0 {
-		t.Fatalf("after first Flush: flushes=%d Buffered=%d Discard=%d readable=%q staged=%q; want c remaining after b was discarded",
-			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readable, stream.staged)
+		t.Fatalf("after first Flush: flushes=%d Buffered=%d Discard=%d readable=%q (len=%d) staged=%q (len=%d); mismatches: flushes=%v Buffered=%v Discard=%v readable=%v staged=%v",
+			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readable, len(stream.readable), stream.staged, len(stream.staged),
+			stream.flushes != 1, stream.bufferedCalls != 1, stream.discardCalls != 1, string(stream.readable) != "c", len(stream.staged) != 0)
 	}
 	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || file.IsClosed() {
 		t.Fatalf("after first Flush: pushback=%v byte=%q canUnread=%v closed=%v; want a retained, unread revoked, open",
@@ -25252,8 +25253,9 @@ func TestReadWriteFileSharedFlushRetryDrainDataAndEOF(t *testing.T) {
 	}
 	if stream.flushes != 1 || stream.bufferedCalls != 1 || stream.discardCalls != 1 ||
 		string(stream.readable) != "c" || len(stream.staged) != 0 || string(stream.readBytes) != "a" {
-		t.Fatalf("after first Flush: flushes=%d Buffered=%d Discard=%d readable=%q staged=%q readHistory=%q; want c remaining and no drain",
-			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readable, stream.staged, stream.readBytes)
+		t.Fatalf("after first Flush: flushes=%d Buffered=%d Discard=%d readable=%q (len=%d) staged=%q (len=%d) readHistory=%q (len=%d); mismatches: flushes=%v Buffered=%v Discard=%v readable=%v staged=%v readHistory=%v",
+			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readable, len(stream.readable), stream.staged, len(stream.staged), stream.readBytes, len(stream.readBytes),
+			stream.flushes != 1, stream.bufferedCalls != 1, stream.discardCalls != 1, string(stream.readable) != "c", len(stream.staged) != 0, string(stream.readBytes) != "a")
 	}
 	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || file.eof || file.pendingErr != nil || file.IsClosed() {
 		t.Fatalf("state after first Flush: pushback=%v byte=%q canUnread=%v eof=%v pendingErr=%v closed=%v; want queued pushback and nonterminal open file",
