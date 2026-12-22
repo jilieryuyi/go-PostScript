@@ -19996,8 +19996,12 @@ func TestReadWriteFileSharedRepeatedPartialFlushPreservesPushbackOrder(t *testin
 	if !file.HasDeferredDataEOF() {
 		t.Fatal("initial Read did not defer data-bearing EOF")
 	}
-	// Exclude the initial input byte so readBytes measures appended output consumption.
-	stream.readBytes = nil
+	// Keep the complete host-read history. Compare the appended-output suffix
+	// separately so the initial input byte cannot be mistaken for a duplicate.
+	initialReadBytes := len(stream.readBytes)
+	if got := string(stream.readBytes); got != "a" {
+		t.Fatalf("underlying bytes consumed by initial Read = %q; want a exactly once", got)
+	}
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte: %v", err)
 	}
@@ -20027,8 +20031,14 @@ func TestReadWriteFileSharedRepeatedPartialFlushPreservesPushbackOrder(t *testin
 	if file.hasPending || file.coalescePending || !file.HasDeferredDataEOF() {
 		t.Fatalf("state after combined Read: pending=%v coalesce=%v deferredEOF=%v; want pushback/coalescing cleared and EOF deferred", file.hasPending, file.coalescePending, file.HasDeferredDataEOF())
 	}
-	if got := string(stream.readBytes); got != "bc" {
-		t.Fatalf("underlying bytes consumed = %q; want bc exactly once", got)
+	if initialReadBytes > len(stream.readBytes) || string(stream.readBytes[:initialReadBytes]) != "a" {
+		t.Fatalf("initial underlying read history = %q; want original a preserved exactly once", stream.readBytes[:initialReadBytes])
+	}
+	if got := string(stream.readBytes[initialReadBytes:]); got != "bc" {
+		t.Fatalf("appended underlying bytes consumed = %q; want bc exactly once", got)
+	}
+	if got := string(stream.readBytes); got != "abc" {
+		t.Fatalf("complete underlying read history = %q; want abc (initial a plus appended bc)", got)
 	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read deferred EOF = %d, %v; want EOF", n, err)
