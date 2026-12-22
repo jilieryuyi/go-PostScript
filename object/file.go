@@ -204,6 +204,8 @@ func (f *File) Read(p []byte) (int, error) {
 			f.pendingByte = p[0]
 			f.hasPending = true
 			f.canUnread = false
+			f.pendingCanUnread = false
+			f.pendingUnreadRevoked = true
 			if err != nil {
 				return 0, errors.Join(countErr, err)
 			}
@@ -571,6 +573,10 @@ func (f *File) Flush() error {
 			// UnreadByte history is no longer eligible even if its pushed-back
 			// byte remains queued for delivery.
 			f.canUnread = false
+			if f.hasPending {
+				f.pendingCanUnread = false
+				f.pendingUnreadRevoked = true
+			}
 			return f.pendingErr
 		}
 		if f.pendingErr != io.EOF && !f.eof {
@@ -657,6 +663,10 @@ func (f *File) Flush() error {
 					// An impossible count leaves host-reader progress
 					// unknowable; invalidate any previously read byte.
 					f.canUnread = false
+					if f.hasPending {
+						f.pendingCanUnread = false
+						f.pendingUnreadRevoked = true
+					}
 					countErr := fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(buffer))
 					if readErr != nil {
 						return errors.Join(countErr, readErr)
@@ -671,6 +681,10 @@ func (f *File) Flush() error {
 					// for a retry.
 					if readErr == nil || readErr == io.EOF {
 						f.canUnread = false
+						if f.hasPending {
+							f.pendingCanUnread = false
+							f.pendingUnreadRevoked = true
+						}
 						drainAdvanced = true
 					} else if !preservePushbackUnread || !f.hasPending {
 						// Data returned with a non-EOF error still advances the
