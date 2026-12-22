@@ -34489,6 +34489,24 @@ func TestFlushFileOperatorFlushesAndPreservesOperandsOnError(t *testing.T) {
 		if writer.flushes != 1 || context.OperandStack.Len() != 0 {
 			t.Fatalf("flushes=%d stack=%d; want 1 and 0", writer.flushes, context.OperandStack.Len())
 		}
+		if file.IsClosed() || !file.CanWrite() {
+			t.Fatalf("file lifecycle after flushfile: closed=%v writable=%v; want open and writable", file.IsClosed(), file.CanWrite())
+		}
+		if n, err := file.Write([]byte("again")); n != len("again") || err != nil {
+			t.Fatalf("Write after flushfile = %d, %v; want %d, nil", n, err, len("again"))
+		}
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		if err := interpreter.Execute(program); err != nil {
+			t.Fatalf("second flushfile: %v", err)
+		}
+		if writer.flushes != 2 || context.OperandStack.Len() != 0 {
+			t.Fatalf("second flushes=%d stack=%d; want 2 and 0", writer.flushes, context.OperandStack.Len())
+		}
+		if file.IsClosed() || !file.CanWrite() {
+			t.Fatalf("file lifecycle after second flushfile: closed=%v writable=%v; want open and writable", file.IsClosed(), file.CanWrite())
+		}
 	})
 
 	t.Run("flush error preserves file operand", func(t *testing.T) {
