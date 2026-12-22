@@ -15664,6 +15664,79 @@ func TestFileBytesAvailableKnownUnknownEOFAndAccess(t *testing.T) {
 			t.Fatalf("BytesAvailable after EOF = %d, %v; want -1, nil", got, err)
 		}
 	})
+	t.Run("deferred data EOF with pushback and unknown availability", func(t *testing.T) {
+		reader := struct{ io.Reader }{
+			Reader: &dataAndErrorReader{data: []byte("x"), err: io.EOF},
+		}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("data+EOF Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if !file.HasDeferredDataEOF() {
+			t.Fatal("data-bearing EOF was not deferred")
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable before pushback = %d, %v; want unknown -1", available, err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte after data+EOF: %v", err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable with deferred EOF and pushback = %d, %v; want 1", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if !file.HasDeferredDataEOF() {
+			t.Fatal("consuming pushback cleared deferred data EOF")
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after pushback delivery = %d, %v; want unknown -1", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read deferred EOF = %d, %v; want 0, EOF", n, err)
+		}
+		if file.HasDeferredDataEOF() {
+			t.Fatal("deferred data EOF remained pending after delivery")
+		}
+	})
+	
+	t.Run("deferred data EOF pushback is counted with known Len", func(t *testing.T) {
+		reader := &deferredErrorLenReader{data: []byte("x"), err: io.EOF}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("data+EOF Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable before pushback = %d, %v; want 0", available, err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte after data+EOF: %v", err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable with deferred EOF and pushback = %d, %v; want 1", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable after pushback delivery = %d, %v; want 0 before EOF delivery", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read deferred EOF = %d, %v; want 0, EOF", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after deferred EOF delivery = %d, %v; want -1", available, err)
+		}
+	})
 	t.Run("closed and unreadable files reject query", func(t *testing.T) {
 		file, err := NewFile(strings.NewReader("x"), nil, nil, FileReadOnly)
 		if err != nil {
