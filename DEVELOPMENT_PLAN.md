@@ -8329,3 +8329,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 `gofmt`、两个 VM 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 文件接口不能执行 Go 命令，测试待验证。忽略 CI。
 - 状态：源码及既有测试调整已提交 main；实际测试结果待本地执行确认。
 - 提交：`9c3b21b77118e85e0a7af60d586ebb6ecad17172`、`f93557eef3ae9e5629b06e6201eaa0b3c2af0eb1`。
+
+
+## Increment 2215 — 核实 Nested Array 权限快照失败报告
+- [x] 重新检查远端 `main` 的 `TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndSharedAccess`：当前断言已要求 backing observer 保持 `ReadWrite`，nested view 独立持有 `tc.access`，不再要求权限传播。
+- [x] 确认用户报告的 `observer.Access() == tc.access` 旧断言及 “nested view restriction not shared with backing observer” 失败文本，在当前目标测试中已不存在；对应修正已包含于 Increment 2214 提交 `f93557eef3ae9e5629b06e6201eaa0b3c2af0eb1`。
+- [ ] 使用最新 `main` 同步工作树后，重新运行目标测试及全量测试；当前无法在 GitHub 文件接口环境执行 Go 命令，不能确认 140 个失败是否还有其他独立根因。忽略 CI。
+- 状态：本轮未重复修改已修复的断言；记录本次测试报告与远端 main 不一致，优先排除本地工作树未同步或测试缓存/旧源码问题。
+- 关联提交：`f93557eef3ae9e5629b06e6201eaa0b3c2af0eb1`；计划记录：`12eab4b6936a2499a84b1ece0ca71244058a2b23`。
