@@ -8421,3 +8421,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 gofmt -w vm/operator.go、BOS EOF close、Bare CR pushback、EOF close error 三组目标测试及完整 go test ./... -count=1 -v -timeout 10s；当前工具不能运行 Go 命令，结果待本地验证。忽略 CI。
 - 状态：EOF 所有权判定修正已提交 main；本地测试验证待执行。
 - 提交：aee26b6b7dfac62cf9945c34d5544b3f136c88ac。
+
+## Increment 2226 — 空输入 EOF 关闭错误与嵌套转义字符串
+- [x] `readstring`：仅在 EOF 前没有读取任何字节时，若文件拥有宿主 closer，则执行关闭并传播 Close 错误；关闭失败发生在目标字符串写入及 operand stack 更新之前，保持两者原子性。
+- [x] `readhexstring`：仅在 EOF 前没有解码字节且没有待补齐高位 nibble 时执行相同的关闭错误检查；部分读取仍按既有契约保留文件打开，并提交实际读取结果。
+- [x] 修正 `TestTokenFileOperatorNestedCompositeBoundaries` 的 escaped nested string fixture：Go 字符串原先产生两个运行时反斜杠，现改为一个，使右括号确实被转义。
+- [ ] 本地执行 gofmt、`TestFileReadOperatorsPropagateEOFCloseErrorsAtomically`、`TestFileStringReadersLeaveFileOpenAtEOFAndPropagateExplicitCloseError`、`TestTokenFileOperatorNestedCompositeBoundaries` 及完整测试套件；当前工具无法运行 Go 命令，结果待本地验证。忽略 CI。
+- 状态：两处生产逻辑及一处测试 fixture 已提交 main；本地验证待执行。
+- 提交：c6a3ed22b7fd5b24cc0e4022f293178586f2fa32、fc38c70010d765db4c19c52babac2ca56fa96e9b。
