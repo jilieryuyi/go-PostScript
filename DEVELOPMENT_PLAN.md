@@ -11024,3 +11024,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep all pushback/deferred-error/publication/EOF assertions intact; no production code or new files.
 - [ ] Run the focused failing subtest, object package, and full Go suite locally; CI ignored.
 - Completion: source correction committed; runtime verification pending (about 90%).
+
+
+## Increment 2477 follow-up — target-specific correction
+- [x] Confirmed the reset must be placed inside the named failing subtest, not at an earlier matching assertion elsewhere in the file.
+- [x] Inserted `stream.flushErr = nil` after that subtest's first expected writer Flush error and before its post-Flush state assertions.
+- [x] Re-fetched main and verified the reset is present between the first Flush assertion and the `stream.flushes` state check.
+- [ ] Execute focused and full Go tests locally; CI ignored.
+- Completion: target placement verified in remote source; runtime validation pending (about 90%).
