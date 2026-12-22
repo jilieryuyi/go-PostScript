@@ -8778,3 +8778,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：三处生产代码修复已提交 main；尚未在 Go 环境执行测试，等待用户提供的测试环境验证。
 - VM 提交：b1590b229b77596977a05dd9a1ffcae7901fab0f。
 - object 提交：cfab8a2d9fa02ff496499851d7bc32d2b8ae524e。
+
+
+### Increment 2282 — 对齐永久字典完整性错误契约
+
+- [x] 静态复核 Increment 2281 新增的永久字典元数据完整性检测，并对照 `TestExecuteRestoresPermanentDictionaryMetadataAfterOperatorMutation` 的既有断言。
+- [x] 将错误文本调整为包含既有契约短语 `operator modified permanent dictionary stack`，避免生产代码已正确拒绝元数据篡改，却因错误消息不兼容而使回归测试失败。
+- [x] 保留事务清理对永久字典指针和字典栈快照的恢复逻辑；不更改 Operator dispatch 计费和共享 endpoint pushback 行为。
+- [ ] 运行永久字典元数据、执行预算篡改、共享读写 pushback 三个回归测试。
+- [ ] 执行 `go test ./vm ./object -count=1 -timeout 10s`，再执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：错误消息兼容性修正已提交 main；未运行 Go 测试，Increment 2281/2282 的专项与全量验证仍待执行。
+- 提交：af22b37d3378e3ccc03eae0e5f3863452eb23b05。
