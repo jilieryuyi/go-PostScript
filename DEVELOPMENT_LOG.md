@@ -9506,3 +9506,12 @@
 - 本轮尚未确认生产代码根因，未修改生产代码。
 - 测试提交：`af543761e6bf5986aa272fe2e894ae62ea77c3ed`；计划提交：`94fcee3f2a0cfdcf70df510ac6f95db30843edfb`；状态提交：`3ee9cab9b60309b69d22c06c2045817a768a04fe`。
 - Go 测试未在此环境执行。
+
+
+## 2026-12-23 — Increment 2567：修正 retry Flush 累计读取期望值
+
+- 用户反馈 retry Flush 后 `readBytes="abc"`，原断言却期望 `"c"`。
+- 检查 fixture 后确认 `readBytes` 是跨整个测试的累计底层读取记录：初始 Read 记录 `a`，partial publication 后的 Read 记录 `b`，retry Flush drain 记录 `c`。因此 `abc` 才是正确结果，且能证明 `c` 被消费一次。
+- 将断言改为累计值 `abc`，并在失败消息中解释三段读取来源；不修改生产代码。
+- 测试提交：`b656cc7dc7d5cc971d66a10bcfd65fed2ca038df`；计划提交：`02a4a06cf3dab49bf254b96803d8833b0625fd39`；状态提交：`419788cc406277c750943771ede7274140a6d657`。
+- Go 测试未在此环境执行；CI 结果按要求忽略。
