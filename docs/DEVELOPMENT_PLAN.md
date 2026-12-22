@@ -8420,3 +8420,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：Identity 与 standalone Array 混合嵌套别名的存储共享/权限隔离回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
 - 测试提交：`cf4e4df21352e3ed40b04be0ee96661b05f6f43e`。
+
+
+### Increment 2286 — 验证预先受限的 Procedure Identity 视图继承与权限单调转换
+
+- [x] 审查 Identity.SetAccess 在创建 Array view 前初始化共享状态的路径。
+- [x] 在既有 object/object_test.go 增加回归测试：先将 Identity 收紧为 ReadOnly，再创建根视图和嵌套视图，确认二者继承现有权限。
+- [x] 覆盖 ReadOnly → ExecuteOnly → NoAccess 的合法单调收紧，以及禁止从 ExecuteOnly / NoAccess 恢复读取或执行权限。
+- [x] 验证 ExecuteOnly 视图拒绝 Get、Values、Slice 和 Put，但允许 ExecutableValues；NoAccess 视图拒绝执行快照。
+- [x] 验证权限收紧后新创建的 Identity alias 仍加入同一共享状态。
+- [x] 复用现有 object 模块测试文件，不新增测试文件，不修改生产实现。
+- [ ] 执行新增定向 object 测试及 object 包全量测试。
+- [ ] 执行 go test ./... -count=1 -v -timeout 10s；忽略 CI 结果。
+- 状态：测试已提交；本轮 GitHub 文件接口不提供本地 Go 命令执行环境，运行时验证待执行，不宣称测试通过。
