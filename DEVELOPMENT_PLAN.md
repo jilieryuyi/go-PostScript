@@ -11894,3 +11894,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有测试用例；无生产代码修改、无新增文件或 fixture。
 - [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：测试修复和文档记录已提交；运行验证待本地执行（约 85%）。
+
+
+## Increment 2566 — 验证 partial publication 用例的共享端点前置条件
+
+- [x] 在失败子测试中显式断言 `NewFile` 已将同一 availability stream 识别为 shared endpoint（`file.sharedIO`）。
+- [x] 显式断言 writer 动态实现 `Flush() error`，确保测试确实进入 writer Flush 分支。
+- [x] 该诊断针对当前报告的状态：Flush 已发布字节但 EOF 元数据未清除。若前置断言失败，可直接区分 endpoint 身份/接口识别问题与 Flush 状态转换问题。
+- [ ] 在用户本地执行定向测试及全量测试，取得新增前置断言的结果；未运行前不推断根因。
+- [ ] 根据运行结果决定是否需要生产代码修复。
+- 完成度：诊断断言已提交；根因确认和运行验证待完成（约 60%）。
