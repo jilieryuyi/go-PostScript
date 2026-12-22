@@ -8683,3 +8683,9 @@
 - 在 object/object_test.go 的 TestReadWriteFileSharedEndpointStateTransitions 增加部分发布后返回错误、无 pushback 的对照测试，并验证 UnreadByte 被拒绝、已发布数据可读、重试 Flush 可完成。
 - 生产提交：e67f1be608ccedc54a7f3c936fb8c5c337e46ad6；测试提交：14c40a5ed152226d4692bf029c20804e2347a1de。
 - Go 测试尚未执行；CI 结果忽略。
+
+## 2026-12-23 — Increment 2474：共享 writer.Flush 错误与延迟 reader 错误并存
+- 为共享 ReadWrite 端点补充复合故障测试：一次 host Read 返回数据并延迟非 EOF 错误，writer.Flush 又在发布 staged input 后返回独立错误。
+- 验证 writer Flush 错误优先返回且不会吞掉 deferred reader error；无 pushback 时旧 canUnread 撤销；重试 Flush 在 writer 成功后仍返回原 reader error；交付 reader error 后已发布数据可读，最终 Flush 可继续完成。
+- 测试提交：71947d0daa9f89d971825919b9cf73975c177ada；未修改生产逻辑、未新增测试文件。
+- Go 测试尚未执行；CI 结果忽略。
