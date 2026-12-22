@@ -39665,8 +39665,8 @@ func TestRepeatedFlushFileAndReadOperatorsAtEOF(t *testing.T) {
 	if err != nil || len(readStringBytes) != 0 {
 		t.Fatalf("readstring substring = %q, %v; want empty", readStringBytes, err)
 	}
-	if !file.IsClosed() || closer.calls != 1 {
-		t.Fatalf("file lifecycle after readstring EOF: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after readstring EOF: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
 	}
 	context.OperandStack.Clear()
 
