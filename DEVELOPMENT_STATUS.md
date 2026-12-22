@@ -3542,3 +3542,11 @@ ASCII 后续 token 的输入字节是 `x `（未带 `/`）。词法器正确地�
 - [ ] 专项和全量 Go 测试执行并通过（尚未执行；CI 忽略）。
 
 提交：`c400c7c941741caf12def041022915f6734fb2b1`。
+
+ 
+## Increment 2188 后续核对（重复失败报告）
+- 用户再次提供的错误仍引用旧版测试诊断：`BOS result = ...; want [42] / true`，little-endian 场景也仍报告旧行号 37892。
+- 已重新从 GitHub `main` 回读 `vm/vm_test.go`，当前 blob 为 `0672526585c1f213c2efbf680779404fad63a583`。当前测试已按 129/131 分别构造 little-endian header 与 integer record；BOS 断言使用 runtime Array 的 Len/Get 或 inline Children；失败诊断已改为 `BOS values = ...`，不再包含旧版 `BOS result = ...; want [42]`。
+- 当前代码还已将后续裸名称断言为可执行 `NameKind`，末尾增加空格 delimiter。
+- GitHub 默认分支代码搜索未找到旧诊断文本。当前反馈与远端 main 的实际测试源码不匹配，不能据此继续改生产代码。
+- 下一步必须用本地 `git rev-parse HEAD` 与 `git show HEAD:vm/vm_test.go` 核对实际运行版本；要求提供最新完整错误及本地提交号。Go 测试仍未在本执行环境运行；忽略 CI。
