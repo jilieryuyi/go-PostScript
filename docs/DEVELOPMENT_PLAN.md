@@ -8443,3 +8443,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 不新增测试文件，继续集中维护 Object 模块测试。
 - [ ] 定向 Object 测试、Object 包全量测试及全仓测试待本地执行；CI 结果忽略。
 - 状态：回归测试已提交 main（`ad06beffc83de155535382a8008f862122fd5a24`）；当前环境无本地仓库工作区，运行时验证待执行。
+
+
+### Increment 2425 — 共享部分写入错误后的后缀重试
+
+- [x] 在既有 `TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder` 中扩展最后一个 epoch 的部分写入错误场景。
+- [x] 覆盖首次写入仅提交前缀 M 并返回原始 writer error，随后只重试未提交后缀 N。
+- [x] 验证端点数据按 MN 顺序提交且无重复、丢失或错误重放。
+- [x] 验证成功重试后 EOF / deferred EOF 状态保持清洁，读取完整 MN 后稳定返回 EOF。
+- [x] 复用既有 `object/object_test.go` 与 fixture，不新增测试文件，不修改生产代码。
+- [ ] 执行 object 定向测试及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 操作环境不提供本地 Go shell，运行验证待用户工作区执行。
+- [x] 忽略 CI 结果。
+- 完成度：回归用例与静态审查完成；运行验证待执行（约 85%）。
