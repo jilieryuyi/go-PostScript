@@ -7355,3 +7355,12 @@
 - 本轮没有重复改动代码。要求测试目录同步到远端 main HEAD，并提供同步后的 `git rev-parse HEAD` 与新失败输出。
 - 计划：Increment 2201；CI 结果忽略。
 
+## 2026-12-22 — Increment 2202：修复 BOS + ASCII 短读 fixture 端序
+
+- 用户报告 179 个失败用例，集中于 `TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads`，仍出现 little-endian BOS 的 `extended sequence length exceeds input size`。
+- 对比上一轮已修复的 EOF 专项，发现当前失败测试是另一独立测试块，未同步其 fixture 修复：所有 BOS 类型都按 big-endian 写 header 和整数 42。
+- 修复 `vm/vm_test.go`：type 129/131 采用小端 normal header（长度 12）、extended header（长度 16）和整数记录；type 128/130 保持大端。
+- 后续 ASCII name 的 NameKind 断言已正确，不作改动。无生产代码修改、无新增测试文件。
+- 提交：`9c63ad7363049f55f556faa0e2823a206bda6f4f`。
+- 专项及全量 Go 测试尚未执行；忽略 CI。
+
