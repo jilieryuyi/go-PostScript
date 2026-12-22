@@ -32,7 +32,6 @@ type File struct {
 	eof          bool
 	pendingErr   error
 	pendingDataEOF bool
-	deferredDataEOFClose bool
 	pendingByte  byte
 	hasPending   bool
 	lastReadByte byte
@@ -212,7 +211,6 @@ func (f *File) Read(p []byte) (int, error) {
 		err := f.pendingErr
 		f.pendingErr = nil
 		f.pendingDataEOF = false
-		f.deferredDataEOFClose = false
 		// A shared ReadWrite endpoint may receive new bytes after EOF. Keep
 		// the last successfully read byte eligible for UnreadByte so callers
 		// can preserve their position before a subsequent shared write.
@@ -408,7 +406,6 @@ func (f *File) Write(p []byte) (int, error) {
 		if f.pendingErr == io.EOF {
 			f.pendingErr = nil
 			f.pendingDataEOF = false
-			f.deferredDataEOFClose = false
 		}
 	}
 	if n < len(p) && err == nil {
@@ -446,7 +443,6 @@ func (f *File) Flush() error {
 				if f.pendingErr == io.EOF {
 						f.pendingErr = nil
 					f.pendingDataEOF = false
-					f.deferredDataEOFClose = false
 				}
 			}
 			if flushErr != nil {
@@ -527,7 +523,6 @@ func (f *File) Flush() error {
 		// that is still deferred behind a byte eligible for UnreadByte.
 		f.pendingErr = io.EOF
 		f.pendingDataEOF = false
-		f.deferredDataEOFClose = false
 		f.hasPending = false
 		f.canUnread = false
 	}
@@ -609,7 +604,6 @@ func (f *File) Close() error {
 	f.eof = false
 	f.pendingErr = nil
 	f.pendingDataEOF = false
-	f.deferredDataEOFClose = false
 	f.pendingByte = 0
 	f.hasPending = false
 	f.lastReadByte = 0
