@@ -19624,6 +19624,103 @@ func TestReadWriteFileCloseAfterPartialPublishFailurePreservesFirstCloseError(t 
 }
 
 
+func TestReadWriteFileCloseAfterRepeatedPartialFlushesPreservesPublicationOrder(t *testing.T) {
+	firstWriteErr := errors.New("first partial writer error")
+	secondWriteErr := errors.New("second partial writer error")
+	firstFlushErr := errors.New("first flush published one byte then failed")
+	secondFlushErr := errors.New("second flush published two bytes then failed")
+	closeFlushErr := errors.New("close flush published one byte then failed")
+	closeErr := errors.New("endpoint close failed")
+	stream := &sharedFlushAppendStream{
+		writeLimit: 2,
+		writeErr:   firstWriteErr,
+		flushLimit: 1,
+		flushErr:   firstFlushErr,
+		closeErr:   closeErr,
+	}
+	file, err := NewFile(stream, stream, stream, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if n, err := file.Write([]byte("ABCD")); n != 2 || !errors.Is(err, firstWriteErr) {
+		t.Fatalf("first partial Write = %d, %v; want 2 and first writer error", n, err)
+	}
+	if string(stream.staged) != "AB" {
+		t.Fatalf("staged after first Write = %q; want AB", stream.staged)
+	}
+	stream.writeLimit = 1
+	stream.writeErr = secondWriteErr
+	if n, err := file.Write([]byte("CD")); n != 1 || !errors.Is(err, secondWriteErr) {
+		t.Fatalf("second partial Write = %d, %v; want 1 and second writer error", n, err)
+	}
+	if string(stream.staged) != "ABC" {
+		t.Fatalf("staged after second Write = %q; want ABC", stream.staged)
+	}
+	stream.writeLimit = 0
+	stream.writeErr = nil
+	if n, err := file.Write([]byte("D")); n != 1 || err != nil {
+		t.Fatalf("final Write retry = %d, %v; want 1, nil", n, err)
+	}
+	if string(stream.staged) != "ABCD" {
+		t.Fatalf("staged before Flush retries = %q; want ABCD", stream.staged)
+	}
+
+	if err := file.Flush(); !errors.Is(err, firstFlushErr) {
+		t.Fatalf("first partial Flush = %v; want first Flush error", err)
+	}
+	if stream.flushes != 1 || string(stream.readable) != "A" || string(stream.staged) != "BCD" {
+		t.Fatalf("first publication: flushes=%d readable=%q staged=%q; want A / BCD",
+			stream.flushes, stream.readable, stream.staged)
+	}
+	stream.flushLimit = 2
+	stream.flushErr = secondFlushErr
+	if err := file.Flush(); !errors.Is(err, secondFlushErr) {
+		t.Fatalf("second partial Flush = %v; want second Flush error", err)
+	}
+	if stream.flushes != 2 || string(stream.readable) != "ABC" || string(stream.staged) != "D" {
+		t.Fatalf("second publication: flushes=%d readable=%q staged=%q; want ABC / D",
+			stream.flushes, stream.readable, stream.staged)
+	}
+
+	if n, err := file.Write([]byte("EF")); n != 2 || err != nil {
+		t.Fatalf("append before Close = %d, %v; want 2, nil", n, err)
+	}
+	if string(stream.staged) != "DEF" {
+		t.Fatalf("staged before Close = %q; want DEF", stream.staged)
+	}
+	stream.flushLimit = 1
+	stream.flushErr = closeFlushErr
+	closeResult := file.Close()
+	if !errors.Is(closeResult, closeFlushErr) || !errors.Is(closeResult, closeErr) {
+		t.Fatalf("Close error = %v; want Close Flush and endpoint Close causes", closeResult)
+	}
+	if stream.flushes != 3 || stream.closeCalls != 1 {
+		t.Fatalf("Close operations: Flush=%d Close=%d; want 3 total Flushes and 1 Close", stream.flushes, stream.closeCalls)
+	}
+	if stream.closeReadable != "ABCD" || string(stream.staged) != "EF" {
+		t.Fatalf("endpoint at Close: readable=%q staged=%q; want ABCD published once and EF uncommitted",
+			stream.closeReadable, stream.staged)
+	}
+	if !file.IsClosed() {
+		t.Fatal("File is not terminally closed after partial Flush failure")
+	}
+	if closeError := file.CloseError(); !errors.Is(closeError, closeFlushErr) || !errors.Is(closeError, closeErr) {
+		t.Fatalf("CloseError() = %v; want original Close Flush and endpoint Close causes", closeError)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("repeated Close = %v; want nil", err)
+	}
+	if stream.flushes != 3 || stream.closeCalls != 1 || stream.closeReadable != "ABCD" {
+		t.Fatalf("repeated Close changed publication: Flush=%d Close=%d readable=%q; want 3, 1, ABCD",
+			stream.flushes, stream.closeCalls, stream.closeReadable)
+	}
+	if closeError := file.CloseError(); !errors.Is(closeError, closeFlushErr) || !errors.Is(closeError, closeErr) {
+		t.Fatalf("CloseError() after repeated Close = %v; want first Close errors unchanged", closeError)
+	}
+}
+
+
 func TestReadWriteFileCloseJoinsFlushAndCloseErrorsOnSharedEndpoint(t *testing.T) {
 	flushErr := errors.New("shared endpoint flush failed")
 	closeErr := errors.New("shared endpoint close failed")
