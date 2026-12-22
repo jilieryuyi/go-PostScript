@@ -3729,3 +3729,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 测试追加至既有 object/object_test.go，无新增测试文件、无生产代码改动。
 - [ ] 定向及全仓 Go 测试待在本地执行；忽略 CI 结果。
 - 测试提交：5cdc741deee634be54337b2a776a6732a52ad2a8。
+
+## Increment 2291 — Array/Procedure 混合嵌套权限隔离
+- [x] 验证嵌套 Procedure 的 NoAccess 不影响父 Procedure Identity。
+- [x] 验证同级 Array 的访问状态与嵌套 Procedure Identity 相互独立。
+- [x] 验证 Array 收紧 ReadOnly 不改变 Procedure Identity 状态。
+- [x] 验证 ReadOnly Array 的失败 Put 不修改共享 backing storage。
+- [x] 测试追加至既有 object/object_test.go，无新增测试文件、无生产代码改动。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- 测试提交：eda7ce2a8662a6392d7eff0aa9a075436208ee63。
