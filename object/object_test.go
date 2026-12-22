@@ -16021,6 +16021,42 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("read-only Flush ignores an unused writer endpoint", func(t *testing.T) {
+		writer := &flushTestWriter{}
+		file, err := NewFile(strings.NewReader("remaining"), writer, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("Flush: %v", err)
+		}
+		if writer.flushes != 0 {
+			t.Fatalf("read-only Flush invoked unused writer Flush %d times; want 0", writer.flushes)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after read-only Flush = %d, %v; want EOF", n, err)
+		}
+	})
+
+	t.Run("write-only Flush ignores an unused reader endpoint", func(t *testing.T) {
+		reader := &sequenceFileReader{results: []fileReadResult{{data: []byte("unread input")}}}
+		writer := &flushTestWriter{}
+		file, err := NewFile(reader, writer, nil, FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("Flush: %v", err)
+		}
+		if writer.flushes != 1 {
+			t.Fatalf("write-only Flush calls = %d; want 1", writer.flushes)
+		}
+		if len(reader.results) != 1 {
+			t.Fatalf("write-only Flush consumed unused reader input; remaining scripted reads = %d, want 1", len(reader.results))
+		}
+	})
+
 	t.Run("input flush discards wrapper pushback", func(t *testing.T) {
 		file, err := NewFile(strings.NewReader("ab"), nil, nil, FileReadOnly)
 		if err != nil {
