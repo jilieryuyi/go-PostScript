@@ -17942,6 +17942,11 @@ type blockingSharedReadWriteFile struct {
 	writeStarted chan struct{}
 	writeRelease chan struct{}
 	readStarted  chan struct{}
+	releaseOnce  sync.Once
+}
+
+func (s *blockingSharedReadWriteFile) unblock() {
+	s.releaseOnce.Do(func() { close(s.writeRelease) })
 }
 
 func (s *blockingSharedReadWriteFile) Read(p []byte) (int, error) {
@@ -18650,6 +18655,7 @@ func TestFileReadSerializesWithInFlightSharedWrite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stream.unblock)
 
 	writeResult := make(chan error, 1)
 	go func() {
@@ -18680,7 +18686,7 @@ func TestFileReadSerializesWithInFlightSharedWrite(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(stream.writeRelease)
+	stream.unblock()
 	if err := <-writeResult; err != nil {
 		t.Fatalf("in-flight Write: %v", err)
 	}
@@ -29293,6 +29299,7 @@ func TestFileBytesAvailableSerializesWithInFlightSharedWrite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(stream.unblock)
 
 	writeResult := make(chan error, 1)
 	go func() {
@@ -29332,7 +29339,7 @@ func TestFileBytesAvailableSerializesWithInFlightSharedWrite(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(stream.writeRelease)
+	stream.unblock()
 	if err := <-writeResult; err != nil {
 		t.Fatalf("in-flight Write: %v", err)
 	}
