@@ -9197,3 +9197,14 @@
 - 仅修改既有 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`，无生产代码修改、无新增测试函数/fixture/文件。
 - 测试提交：`7cfc67bb1543da386e3aa3e530aa3e9a7c6d6e81`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2530：消费 queued pushback 后继续部分 Flush
+
+- 在既有连续部分 Flush 回归用例中，第三次部分 Flush 后只读取 queued pushback `l`，保留已发布的 `d` 未读。
+- 验证 pushback 消费后没有 queued byte；第四次部分 Flush 发布 `!`、保留 staged `?`，且不会重新创建已消费的 pushback。
+- `BytesAvailable` 应准确报告未读的 `d!` 共 2 字节；读取结果为 `d!`，底层读取记录为 `old!`，旧 pushback 未重复回放。
+- 最终 Flush retry 后保持完整数据 `old!?` 的顺序及恰好一次检查。
+- 仅扩展既有测试，无生产代码修改、无新增测试函数/fixture/文件。
+- 测试提交：`0d38233659860da3745f4ee196839299cfeb3c15`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
