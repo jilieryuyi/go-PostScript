@@ -2777,7 +2777,7 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 	if err != nil {
 		return err
 	}
-	if !file.CanRead() {
+	if !file.CanRead() && !(file.IsClosed() && readableFileAccess(file)) {
 		return fmt.Errorf("vm: token: file is not readable")
 	}
 	stack := c.OperandStack
@@ -4327,6 +4327,17 @@ func fileOperand(value object.Object, operator string) (*object.File, error) {
 }
 
 // operatorRead implements PostScript read: file becomes integer true, or false at EOF.
+// readableFileAccess reports whether a file was opened with read permission.
+// A readable file that has reached EOF is closed by readStreamByte; subsequent
+// reader operators must still observe EOF rather than report an access error.
+func readableFileAccess(file *object.File) bool {
+	if file == nil {
+		return false
+	}
+	access := file.Access()
+	return access == object.FileReadOnly || access == object.FileReadWrite
+}
+
 func operatorRead(c *ExecutionContext) error {
 	if c == nil || c.OperandStack == nil {
 		return fmt.Errorf("vm: read requires an available execution context and operand stack")
@@ -4541,7 +4552,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if !file.CanRead() {
+	if !file.CanRead() && !(file.IsClosed() && readableFileAccess(file)) {
 		return fmt.Errorf("vm: readhexstring: file is not readable")
 	}
 	if stringValue.Kind != object.StringKind {
@@ -4737,7 +4748,7 @@ func operatorReadString(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if !file.CanRead() {
+	if !file.CanRead() && !(file.IsClosed() && readableFileAccess(file)) {
 		return fmt.Errorf("vm: readstring: file is not readable")
 	}
 	if stringValue.Kind != object.StringKind {
@@ -4801,7 +4812,7 @@ func operatorReadLine(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if !file.CanRead() {
+	if !file.CanRead() && !(file.IsClosed() && readableFileAccess(file)) {
 		return fmt.Errorf("vm: readline: file is not readable")
 	}
 	if stringValue.Kind != object.StringKind {
