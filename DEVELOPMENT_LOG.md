@@ -8291,3 +8291,12 @@
 - 仅修改既有 object/object_test.go，复用 sharedFlushAppendStream；无生产代码修改、无新增测试文件。
 - 测试提交：a323347295d7f9d953c5892b84ad2e1a48f8bad2。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2429：多轮部分写入与不同长度 Flush 发布后 Close
+- 新增回归覆盖两次部分 Write 的不同 writer error 与后缀重试，得到待提交 ABCD。
+- 两次显式 Flush 分别只发布 A、BC 并返回不同错误；Close 再发布 D 并返回错误，endpoint Close 观察到 ABCD，EF 未发布。
+- 验证 Close 聚合 Flush/endpoint Close 错误，重复 Close 不重放、不重复关闭且 CloseError 稳定。
+- 仅修改既有 object/object_test.go，复用 sharedFlushAppendStream；无生产代码修改、无新增测试文件。
+- 测试提交：d74e5917f435c9cd1436b6a365dd1a37ca62e0fa。
+- 本地 Go 测试尚未执行；CI 结果忽略。
