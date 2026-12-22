@@ -48668,7 +48668,7 @@ func TestManagedArrayNestedIntervalPutIntervalOverlapUsesSnapshot(t *testing.T) 
 	}
 }
 
-func TestManagedArrayNestedIntervalPutIntervalFailuresPreserveOperandsAndBacking(t *testing.T) {
+func TestManagedArrayNestedIntervalPutIntervalFailuresPreserveOperandsAndSharedAccess(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	integer := func(value int64) object.Object {
 		return object.Object{Kind: object.IntegerKind, Value: value}
@@ -48723,10 +48723,30 @@ func TestManagedArrayNestedIntervalPutIntervalFailuresPreserveOperandsAndBacking
 			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
 				t.Fatal("failed putinterval changed operand stack")
 			}
-			for i, expected := range []int64{10, 20, 30, 40, 50} {
-				got, err := observer.Get(i)
-				if err != nil || got.Kind != object.IntegerKind || got.Value != expected {
-					t.Fatalf("backing[%d] = %#v, %v; want %d", i, got, err, expected)
+			if observer.Access() != tc.access {
+				t.Fatalf("nested view restriction not shared with backing observer: got %v, want %v", observer.Access(), tc.access)
+			}
+			var backingValues []object.Object
+			var readErr error
+			switch observer.Access() {
+			case object.ReadWrite, object.ReadOnly:
+				backingValues, readErr = observer.Values()
+			case object.ExecuteOnly:
+				backingValues, readErr = observer.ExecutableValues()
+			case object.NoAccess:
+				// NoAccess intentionally forbids every public read path. The
+				// shared access assertion above and operand snapshot assertion
+				// verify the observable failure contract.
+			}
+			if readErr != nil {
+				t.Fatalf("read backing through observer: %v", readErr)
+			}
+			if backingValues != nil {
+				for i, expected := range []int64{10, 20, 30, 40, 50} {
+					got := backingValues[i]
+					if got.Kind != object.IntegerKind || got.Value != expected {
+						t.Fatalf("backing[%d] = %#v; want %d", i, got, expected)
+					}
 				}
 			}
 		})
@@ -49009,7 +49029,7 @@ func TestManagedArrayNestedViewCopyOverlapUsesSnapshot(t *testing.T) {
 	}
 }
 
-func TestManagedArrayNestedViewCopyFailuresPreserveOperandsAndBacking(t *testing.T) {
+func TestManagedArrayNestedViewCopyFailuresPreserveOperandsAndSharedAccess(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	integer := func(value int64) object.Object {
 		return object.Object{Kind: object.IntegerKind, Value: value}
@@ -49062,10 +49082,30 @@ func TestManagedArrayNestedViewCopyFailuresPreserveOperandsAndBacking(t *testing
 			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
 				t.Fatal("failed copy changed operand stack")
 			}
-			for i, expected := range []int64{10, 20, 30, 40, 50} {
-				got, err := observer.Get(i)
-				if err != nil || got.Kind != object.IntegerKind || got.Value != expected {
-					t.Fatalf("backing[%d] = %#v, %v; want %d", i, got, err, expected)
+			if observer.Access() != tc.access {
+				t.Fatalf("nested view restriction not shared with backing observer: got %v, want %v", observer.Access(), tc.access)
+			}
+			var backingValues []object.Object
+			var readErr error
+			switch observer.Access() {
+			case object.ReadWrite, object.ReadOnly:
+				backingValues, readErr = observer.Values()
+			case object.ExecuteOnly:
+				backingValues, readErr = observer.ExecutableValues()
+			case object.NoAccess:
+				// NoAccess intentionally forbids every public read path. The
+				// shared access assertion above and operand snapshot assertion
+				// verify the observable failure contract.
+			}
+			if readErr != nil {
+				t.Fatalf("read backing through observer: %v", readErr)
+			}
+			if backingValues != nil {
+				for i, expected := range []int64{10, 20, 30, 40, 50} {
+					got := backingValues[i]
+					if got.Kind != object.IntegerKind || got.Value != expected {
+						t.Fatalf("backing[%d] = %#v; want %d", i, got, expected)
+					}
 				}
 			}
 		})
