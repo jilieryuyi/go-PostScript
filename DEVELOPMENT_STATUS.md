@@ -6188,3 +6188,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Focused and full Go tests pending user feedback; CI ignored.
 - Completion: regression authored and committed; runtime validation pending (about 85%).
 - Test commits: `9d094873b4380e2c30fe2a7f13a4f353a9ccf746`, `6a9260a480c5b25ed1a4755e135530789562ac8d`.
+
+
+## Increment 2645 — VERIFIED
+- [x] User reports full `go test ./... -count=1 -v -timeout 300s` passed on current main; no rerun. CI ignored.
+- Completion: 100%.
+
+## Increment 2646 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestExitCrossesStoppedToForPreservesOuterRepeatAndForall` to existing `vm/vm_test.go`.
+- [x] Covered forall → repeat → for → stopped → exit. Exit targets the for outside stopped, unwinding stopped without producing false and discarding the remainder of the for body.
+- [x] Asserted repeat continuation and both repeat iterations survive, then forall advances to its second element.
+- [x] Asserted operand order, execution-stack cleanup, cleared backing slots, and restored context execution-stack reference.
+- [x] No production code change and no new test file.
+- [ ] Focused and full Go tests pending user feedback; CI ignored.
+- Completion: regression authored and committed; runtime validation pending (about 85%).
+- Test commit: `5e6cf015d23c1a52ad53953d5809204e4e13c7cd`.
