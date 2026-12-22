@@ -4365,3 +4365,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 本地定向及全仓 Go 测试待执行；当前 GitHub 文件连接器不提供本地 Go shell。CI 结果忽略。
 - 状态：实现已提交，运行验证待执行（约 80%）。
 - 提交：a64fb37a83c8144d7c4c155cedbf997738b652f6。
+
+
+## Increment 2364 — 共享端点 Flush 零进展恢复
+- [x] 在 object/object_test.go 增加共享 ReadWrite 回归，覆盖 writer Flush 发布数据后 reader 连续零进展。
+- [x] 首次失败保留已发布数据且不设置终态 EOF；第二次 Flush drain 数据恰好一次并成功建立 Flush EOF。
+- [x] 测试集中在既有 object/object_test.go，无新增测试文件、无生产代码修改。
+- [ ] 本地定向及全仓 Go 测试待执行；GitHub 文件连接器没有本地 Go shell。CI 结果忽略。
+- 状态：回归已提交，运行验证待执行（约 80%）。
+- 提交：daf9ba7bf8195043a60deb73252d057e0c16a8a0。
