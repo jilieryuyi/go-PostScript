@@ -566,7 +566,10 @@ func (f *File) Flush() error {
 		if f.pendingErr != io.EOF && !f.eof {
 			// Discard already-prefetched bytes first, then drain the remaining
 			// input. Keep wrapper state until every discard step succeeds.
-			preserveQueuedPushbackUnread := f.hasPending && f.pendingCanUnread
+			// The queued snapshot is meaningful only while the matching host-read
+			// history is still current. Writes and other endpoint transitions
+			// revoke canUnread even if an older snapshot survived.
+			preserveQueuedPushbackUnread := f.hasPending && f.pendingCanUnread && f.canUnread
 			if reader, ok := f.reader.(interface {
 				Buffered() int
 				Discard(int) (int, error)
