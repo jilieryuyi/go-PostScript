@@ -9547,3 +9547,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Existing tests cover the relevant transitions; no missing case or production defect was demonstrated, so no redundant test/source change was made.
 - [ ] Local Go test execution remains unavailable through the repository interface; CI results are ignored.
 - Completion: static implementation and test audit 100%; runtime verification pending.
+
+
+## Increment 2496 — File.Close lifecycle and shared-endpoint teardown audit
+- [x] Reviewed `object/file.go` Close lock scope, output Flush ordering, endpoint Close attempt after Flush failure, terminal cleanup, and cached error behavior.
+- [x] Existing `object/object_test.go` covers successful and failed Close, joined nested errors, CloseError, repeated Close, shared endpoints, cleanup of all wrapper metadata, and concurrent operations.
+- [x] No demonstrated gap or production defect; no redundant test/source modification.
+- [ ] Local Go tests not run through the connected GitHub repository interface. CI ignored.
+- Completion: static source/test audit 100%; runtime verification pending.
