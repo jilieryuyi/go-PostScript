@@ -4968,3 +4968,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Kept startedOnce protection for Len and retained the lock-serialization assertions.
 - [ ] Focused and full local Go test reruns pending; CI results ignored.
 - Fix commit: 50c7b4d5cdf80991cc0afb21af2732ec18e733c0.
+
+## Increment 2446 — IMPLEMENTED / VALIDATION PENDING
+- [x] Registered t.Cleanup(reader.unblock) in TestFileBytesAvailableSerializesWithUnreadByte.
+- [x] The idempotent unblock() now releases the blocked Len call both on the normal path and when the test exits early, preventing a stranded test goroutine after assertion failure/timeout.
+- [x] Reused object/object_test.go; no new test file or production change.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Test commit: 605c758740127f75c21c284286a931c1fbc866b3.
