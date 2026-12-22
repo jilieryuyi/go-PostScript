@@ -21618,6 +21618,85 @@ func TestArrayViewForIdentityNestedSlicesShareAccessState(t *testing.T) {
 }
 
 
+func TestDeepMixedArrayViewNestingKeepsAccessScopesIndependent(t *testing.T) {
+	values := []Object{
+		{Kind: IntegerKind, Value: int64(10)},
+		{Kind: IntegerKind, Value: int64(20)},
+		{Kind: IntegerKind, Value: int64(30)},
+		{Kind: IntegerKind, Value: int64(40)},
+		{Kind: IntegerKind, Value: int64(50)},
+	}
+	identity := &Identity{}
+	identityRoot, err := ArrayViewForIdentity(values, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity: %v", err)
+	}
+	identityChild, err := identityRoot.Slice(1, 5)
+	if err != nil {
+		t.Fatalf("identityRoot.Slice: %v", err)
+	}
+	identityGrandchild, err := identityChild.Slice(1, 3)
+	if err != nil {
+		t.Fatalf("identityChild.Slice: %v", err)
+	}
+
+	// Build a separate access domain over the same storage, then nest it.
+	standaloneRoot, err := ArrayView(values[1:5], ReadWrite)
+	if err != nil {
+		t.Fatalf("ArrayView standalone: %v", err)
+	}
+	standaloneChild, err := standaloneRoot.Slice(1, 4)
+	if err != nil {
+		t.Fatalf("standaloneRoot.Slice: %v", err)
+	}
+	standaloneGrandchild, err := standaloneChild.Slice(0, 2)
+	if err != nil {
+		t.Fatalf("standaloneChild.Slice: %v", err)
+	}
+
+	if err := standaloneChild.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("standaloneChild.SetAccess(ReadOnly): %v", err)
+	}
+	if standaloneRoot.Access() != ReadWrite || standaloneChild.Access() != ReadOnly ||
+		standaloneGrandchild.Access() != ReadWrite {
+		t.Fatalf("standalone access scopes = root:%v child:%v grandchild:%v; want ReadWrite/ReadOnly/ReadWrite",
+			standaloneRoot.Access(), standaloneChild.Access(), standaloneGrandchild.Access())
+	}
+	if identity.Access() != ReadWrite || identityRoot.Access() != ReadWrite ||
+		identityChild.Access() != ReadWrite || identityGrandchild.Access() != ReadWrite {
+		t.Fatalf("standalone restriction leaked into Identity domain: identity:%v root:%v child:%v grandchild:%v",
+			identity.Access(), identityRoot.Access(), identityChild.Access(), identityGrandchild.Access())
+	}
+
+	// The standalone child is read-only, but its independent grandchild and
+	// the Identity domain still address the same backing slots.
+	if err := standaloneGrandchild.Put(0, Object{Kind: IntegerKind, Value: int64(77)}); err != nil {
+		t.Fatalf("standaloneGrandchild.Put: %v", err)
+	}
+	if got, err := identityRoot.Get(2); err != nil || got.Value != int64(77) {
+		t.Fatalf("Identity alias did not observe standalone write: %#v, %v", got, err)
+	}
+	if err := identityGrandchild.SetAccess(NoAccess); err != nil {
+		t.Fatalf("identityGrandchild.SetAccess(NoAccess): %v", err)
+	}
+	if identity.Access() != NoAccess || identityRoot.Access() != NoAccess ||
+		identityChild.Access() != NoAccess || identityGrandchild.Access() != NoAccess {
+		t.Fatalf("Identity restriction did not propagate through deep aliases: identity:%v root:%v child:%v grandchild:%v",
+			identity.Access(), identityRoot.Access(), identityChild.Access(), identityGrandchild.Access())
+	}
+	if standaloneRoot.Access() != ReadWrite || standaloneChild.Access() != ReadOnly ||
+		standaloneGrandchild.Access() != ReadWrite {
+		t.Fatalf("Identity restriction leaked into standalone domain: root:%v child:%v grandchild:%v",
+			standaloneRoot.Access(), standaloneChild.Access(), standaloneGrandchild.Access())
+	}
+	if err := identityRoot.Put(2, Object{Kind: IntegerKind, Value: int64(88)}); err == nil {
+		t.Fatal("NoAccess Identity alias accepted Put")
+	}
+	if got := values[2].Value; got != int64(77) {
+		t.Fatalf("rejected Identity write changed shared backing value: got %v, want 77", got)
+	}
+}
+
 func TestIdentityAndStandaloneArrayViewsKeepMixedNestedAccessIsolation(t *testing.T) {
 	values := []Object{
 		{Kind: IntegerKind, Value: int64(1)},
