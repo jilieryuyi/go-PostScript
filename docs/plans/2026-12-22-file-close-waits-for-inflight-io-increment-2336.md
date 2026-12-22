@@ -12,7 +12,7 @@ Verify the documented File mutex contract: Close must not release or close host 
 - Make no production change unless a regression demonstrates a real violation.
 
 ## Acceptance
-- [x] Add grouped blocked-Read/blocked-Write versus Close regressions to object/object_test.go, reusing blockingFileReader and blockingFileWriter.
+- [x] Strengthen the existing TestFileCloseWaitsForInFlightRead and consolidate blocked Read/Write cases in TestFileCloseWaitsForInFlightReadAndWrite, reusing existing blocking reader/writer fixtures.
 - [ ] Run focused tests repeatedly (including `-count=50`) to check synchronization stability (not executable through the connected GitHub repository interface).
 - [ ] Run `go test ./object -count=1` (not executed; no local repository shell is available).
 - [ ] Run `go test ./... -count=1 -v -timeout 10s` (not executed; no local repository shell is available).
