@@ -15782,6 +15782,18 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("state after failed Flush: pending=%v byte=%q canUnread=%v coalesce=%v eof=%v pendingErr=%v dataEOF=%v closed=%v; want queued pushback and reopened epoch",
 				file.hasPending, file.pendingByte, file.canUnread, file.coalescePending, file.eof, file.pendingErr, file.pendingDataEOF, file.IsClosed())
 		}
+		// A second consecutive writer-side failure must not consume or reorder
+		// the queued byte, nor restore the old deferred data-EOF ownership.
+		if err := file.Flush(); !errors.Is(err, flushErr) {
+			t.Fatalf("second failed writer Flush = %v; want %v", err, flushErr)
+		}
+		if stream.flushes != 2 || stream.readCalls != 1 || !file.hasPending || file.pendingByte != 'a' ||
+			!file.canUnread || !file.coalescePending || file.eof || file.pendingErr != nil ||
+			file.pendingDataEOF || file.DataEOFOrigin() != "" || file.IsClosed() {
+			t.Fatalf("state after repeated failed Flush: flushes=%d reads=%d pending=%v byte=%q canUnread=%v coalesce=%v eof=%v pendingErr=%v dataEOF=%v origin=%q closed=%v; want stable queued pushback and reopened epoch",
+				stream.flushes, stream.readCalls, file.hasPending, file.pendingByte, file.canUnread, file.coalescePending,
+				file.eof, file.pendingErr, file.pendingDataEOF, file.DataEOFOrigin(), file.IsClosed())
+		}
 		if available, err := file.BytesAvailable(); err != nil || available != 1 {
 			t.Fatalf("BytesAvailable after failed Flush = %d, %v; want queued pushback only (1, nil)", available, err)
 		}
