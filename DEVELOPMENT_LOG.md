@@ -7288,3 +7288,13 @@
 - 尝试克隆 main 分支到本地以执行 `go test ./vm -run '^TestTokenFileOperatorBOSFollowedByASCIIComposites$' -count=1 -v -timeout 10s`。
 - 当前执行环境 DNS 无法解析 `github.com`，克隆失败（`Could not resolve host: github.com`）；因此专项及全量测试均未执行。
 - 不查询、不采用 CI 结果，符合用户要求。Increment 2185 仍为实现完成、运行验证待执行。
+
+ 
+## 2026-12-22 — Increment 2186：兼容 File token 嵌套复合对象的 inline 表示
+- 用户反馈 Increment 2185 后仍有 235 个失败用例，代表性错误为 `first nested array payload = <nil>`。
+- 核对 `normalizeRuntimeObject`：它只在 `parseOneTokenSource` 返回时规范化顶层数组；外层数组内部的嵌套数组仍可能以 `Object.Children` 保存。故 `Value == nil` 是合法 inline 表示，不能强制要求每层都有 `*object.Array`。
+- 更新既有 `vm/vm_test.go`：`arrayValues` 同时支持 runtime Array 的 `Len/Get` 与 inline Children；遇到非 nil 且非预期类型的 payload 则明确失败。
+- 字典断言也按 inline Children 结构校验 `/a` → `/b` → `[4]`，不假设 parser 转换会将字典转为 runtime Dictionary。
+- 无生产代码修改，无新增测试文件，保留四种 BOS 编码及 normal/extended 覆盖。
+- 提交：`a144f2446ee2a4772ac414638ed7fb08d540fd74`。GitHub 文件接口不运行 Go 测试，专项和全量测试仍待执行；忽略 CI。
+- 计划：`docs/plans/2026-12-22-file-token-nested-inline-composite-increment-2186.md`。
