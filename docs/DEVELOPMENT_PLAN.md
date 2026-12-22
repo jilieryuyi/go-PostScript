@@ -8636,3 +8636,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 保留本回归测试显式初始化 gate 的行为，兼容需要真实阻塞的既有测试。
 - [ ] 重新执行定向及全量 Go 测试；运行验证待执行。
 - 完成度：fixture nil 防护已提交，运行验证待执行。
+
+
+### Increment 2439 — 底层 Close 错误的并发可见性与终态保留
+
+- [x] 扩展既有 blockingSharedFileEndpoint fixture，支持配置底层 Close 错误。
+- [x] 将共享 File 状态查询回归扩展为底层 Close 返回指定错误。
+- [x] 验证 CloseError 查询在 endpoint Close 阻塞期间不能提前返回。
+- [x] 释放 endpoint Close 后，验证并发 CloseError 查询与 Close 返回同一个错误实例。
+- [x] 验证关闭终态仍为 IsClosed=true、CanRead/CanWrite/HasCloser=false，且 CloseError 持续保留。
+- [x] 复用 object/object_test.go 与既有 fixture，不新增文件、不修改生产代码。
+- [ ] 执行定向测试、object 包测试及全量 Go 测试；运行验证待执行。
+- [x] 忽略 CI 结果。
+- 完成度：回归用例与静态审查完成，运行验证待执行（约 85%）。
