@@ -8737,3 +8737,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added a grouped object regression: data+EOF is attributed to readstring, deferred EOF is delivered, then Flush publishes staged bytes and the new terminal EOF must be attributed to flushfile.
 - No new test file. Tests not run in this environment; local runtime verification pending sufficient disk. CI ignored.
 - Source commit: 9ae4a1f6613f3583d75bee8ee9644d1b64299080. Test commit: aff0e31423351bd3a39695646e455b7f291c73a2.
+
+
+## Increment 2256 — 2026-12-22: Windows Go test workspace exhausted
+- Latest `go test ./... -count=1 -v -timeout 10s` failed while building test binaries: Windows linker could not resize `$WORK\\b136\\parser.test.exe`, and compiler could not write `_pkg_.a` archives for `object` and `vm` because disk space was exhausted.
+- This is not a Go source diagnostic and the partial passing test output is not a completed suite. No speculative production changes made.
+- Expanded `docs/CI_RECOVERY.md` with checks for free space/effective Go paths, redirecting temporary build and cache directories to a roomy volume, caution around the module cache, and serial `-p 1` focused/full test commands.
+- Runtime verification remains pending; CI results ignored.
