@@ -17986,14 +17986,22 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 		if err := file.UnreadByte(); err != nil {
 			t.Fatalf("UnreadByte: %v", err)
 		}
+		file.eof = true
+		file.pendingErr = errors.New("pending read error")
+		file.pendingDataEOF = true
+		file.observedDataEOF = true
+		file.dataEOFOrigin = "test"
+		file.flushEOF = true
+		file.coalescePending = true
+		file.literalizeNextToken = true
 		if err := file.Close(); err != nil {
 			t.Fatalf("Close: %v", err)
 		}
 		if file.reader != nil || file.writer != nil || file.closer != nil {
 			t.Fatalf("endpoints retained after Close: reader=%T writer=%T closer=%T", file.reader, file.writer, file.closer)
 		}
-		if file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 || file.hasPending || file.lastReadByte != 0 || file.canUnread {
-			t.Fatalf("wrapper state retained after Close: sharedIO=%v eof=%v pendingErr=%v pendingByte=%d hasPending=%v lastReadByte=%d canUnread=%v", file.sharedIO, file.eof, file.pendingErr, file.pendingByte, file.hasPending, file.lastReadByte, file.canUnread)
+		if file.sharedIO || file.eof || file.pendingErr != nil || file.pendingDataEOF || file.observedDataEOF || file.dataEOFOrigin != "" || file.flushEOF || file.pendingByte != 0 || file.hasPending || file.coalescePending || file.literalizeNextToken || file.lastReadByte != 0 || file.canUnread {
+			t.Fatalf("wrapper state retained after Close: sharedIO=%v eof=%v pendingErr=%v pendingDataEOF=%v observedDataEOF=%v dataEOFOrigin=%q flushEOF=%v pendingByte=%d hasPending=%v coalescePending=%v literalizeNextToken=%v lastReadByte=%d canUnread=%v", file.sharedIO, file.eof, file.pendingErr, file.pendingDataEOF, file.observedDataEOF, file.dataEOFOrigin, file.flushEOF, file.pendingByte, file.hasPending, file.coalescePending, file.literalizeNextToken, file.lastReadByte, file.canUnread)
 		}
 		if file.Access() != FileReadWrite || !file.IsClosed() || closer.calls != 1 {
 			t.Fatalf("Access=%v closed=%v close calls=%d; want ReadWrite, true, 1", file.Access(), file.IsClosed(), closer.calls)
