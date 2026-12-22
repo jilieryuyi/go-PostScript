@@ -31524,6 +31524,45 @@ func TestCloseFileOperatorPreservesFlushAndCloseErrors(t *testing.T) {
 	}
 }
 
+func TestCloseFileOperatorAccessModeEndpointMatrix(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		name string
+		access object.FileAccess
+		reader io.Reader
+		writer io.Writer
+		wantRead bool
+		wantWrite bool
+	}{
+		{name: "read-only without flusher", access: object.FileReadOnly, reader: strings.NewReader("input"), wantRead: true},
+		{name: "write-only without flusher", access: object.FileWriteOnly, writer: &bytes.Buffer{}, wantWrite: true},
+		{name: "read-write distinct endpoints without flusher", access: object.FileReadWrite, reader: strings.NewReader("input"), writer: &bytes.Buffer{}, wantRead: true, wantWrite: true},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(tc.reader, tc.writer, closer, tc.access)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil { t.Fatal(err) }
+			sentinel := object.Object{Kind: object.IntegerKind, Value: int64(41)}
+			fileValue := object.Object{Kind: object.FileKind, Value: file}
+			if err := context.OperandStack.Push(sentinel); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(fileValue); err != nil { t.Fatal(err) }
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
+			if err := interpreter.Execute(program); err != nil { t.Fatalf("closefile: %v", err) }
+			if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) { t.Fatalf("stack after closefile = %#v; want sentinel", context.OperandStack.values) }
+			if !file.IsClosed() || file.CanRead() || file.CanWrite() || closer.calls != 1 { t.Fatalf("closed=%v readable=%v writable=%v close calls=%d; want true/false/false/1", file.IsClosed(), file.CanRead(), file.CanWrite(), closer.calls) }
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}); err == nil { t.Fatal("closefile without operand unexpectedly succeeded") }
+			if closer.calls != 1 { t.Fatalf("underlying Close calls after empty-stack attempt = %d; want 1", closer.calls) }
+		})
+	}
+}
 func TestFileReadWriteAndClosefileOperators(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
