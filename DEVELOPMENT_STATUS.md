@@ -3050,3 +3050,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused and full Go test execution pending in local environment.
 - [ ] VM syntax report remains inconsistent with current main (`vm/vm_test.go:38999` is blank).
 - Commit: `d642f3193c5828407f014b3b4e0f16872f58df0c`. CI ignored.
+
+## Increment 2115 — VM TEST BUILD FIX COMMITTED
+- [x] `vm/vm_test.go`: changed extended header low-byte conversion to `byte(totalSize & 0xff)`, removing compile-time overflow for constant 2056.
+- [x] Revalidated current `object/file.go`: shared deferred-error Flush branch preserves `pendingErr` and pushback state; `UnreadByte` does not clear the deferred error.
+- [ ] Object failures remain unreconciled because the supplied output's line locations/text do not match current main source; need local HEAD and diff to avoid modifying the wrong revision.
+- [ ] Go tests not executed in remote editor. CI ignored.
+- Commit: `2f6e30d3fc87a23e29d6e8036467169b54277b76`.
