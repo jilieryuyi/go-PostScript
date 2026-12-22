@@ -9992,3 +9992,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归测试与远程静态核对完成，运行验证待执行（约 80%）。
 - 测试提交：`65954358e23a5baa9a9768d19a274fa177e610d1`。
 - 计划归档：`docs/plans/2026-12-22-shared-partial-flush-pushback-data-eof-increment-2386.md`。
+
+## Increment 2387 — 连续部分 Flush 失败与交错追加写入保持顺序
+
+- [x] 审计共享 endpoint 部分 Flush 失败后追加写入的既有测试。
+- [x] 确认原有覆盖仅验证一次部分失败后追加数据并成功重试，未覆盖多轮部分失败与多次追加交错。
+- [x] 复用 `sharedFlushAppendStream`，先后模拟 `old` 的部分发布、追加 `!`、再次部分发布、追加 `?`。
+- [x] 新增 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`。
+- [x] 验证两次失败后 staged 后缀依次为 `ld!`、`d!?`，已发布前缀依次为 `o`、`ol`。
+- [x] 验证最终成功 Flush 后底层读取历史严格为 `old!?`，无重复发布、丢失或乱序。
+- [x] 验证最终 Flush EOF 稳定且文件保持开放。
+- [x] 仅修改既有 object/object_test.go，复用既有 fixture；未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归测试与远程静态核对完成，运行验证待执行（约 80%）。
+- 测试提交：`9dca3a18931c65d35b0a4c36e094edd528564095`。
+- 计划归档：`docs/plans/2026-12-22-shared-repeated-partial-flush-interleaved-writes-increment-2387.md`。
