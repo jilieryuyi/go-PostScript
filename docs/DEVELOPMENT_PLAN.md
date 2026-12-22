@@ -8229,3 +8229,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 定向验证 `TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken`、`TestTokenFileOperatorPropagatesEOFCloseErrorAtomically`，以及 token 后 read/readline 的延迟 EOF 所有权用例。
 - [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：生产逻辑修复已提交；Go 测试结果待本地工作区验证。
+
+### Increment 2270 — EOF 终止 token 时无条件终结 File 状态
+
+- [x] 修正 EOF 终止最后一个完整 token 的分支：不再依赖提前快照的 `HasCloser` 决定是否终结 File 状态。
+- [x] 在返回 token 前调用幂等的 `File.Close`；存在 host closer 时确保只调用一次，并将 Close 错误原样包装传播。
+- [x] 保留 EOF-only 调用和带尾随分隔符 token 的既有路径，避免改变分隔符已完成 token 的延迟 EOF 语义。
+- [x] 沿用现有 `vm/vm_test.go` 中的短读 BOS→ASCII token 和 Close 错误原子性测试，不新增测试文件。
+- [ ] 定向验证 `TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken` 与 `TestTokenFileOperatorPropagatesEOFCloseErrorAtomically`。
+- [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：修复已提交；测试待本地验证。
