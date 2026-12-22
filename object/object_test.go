@@ -23472,8 +23472,12 @@ func TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadErr
 		t.Fatalf("state after zero-length writes/availability queries: data=%q eof=%v pendingErr=%v pendingDataEOF=%v remainingWriteCounts=%d remainingWriteErrors=%d; want unchanged partial prefix and retry setup",
 			stream.data, file.eof, file.pendingErr, file.pendingDataEOF, len(stream.writeCounts), len(stream.writeErrors))
 	}
-	if n, err := file.Write([]byte("S")); n != 1 || err != nil {
-		t.Fatalf("new-epoch suffix retry = %d, %v; want 1, nil", n, err)
+	if n, err := file.WriteDiscardingUnread([]byte("S")); n != 1 || err != nil {
+		t.Fatalf("new-epoch discard-unread suffix retry after ordinary partial Write = %d, %v; want 1, nil", n, err)
+	}
+	if file.canUnread || file.hasPending || file.coalescePending {
+		t.Fatalf("state after discard-unread suffix retry: canUnread=%v hasPending=%v coalescePending=%v; want read history and pushback cleared",
+			file.canUnread, file.hasPending, file.coalescePending)
 	}
 	if available, err := file.BytesAvailable(); err != nil || available != 2 {
 		t.Fatalf("BytesAvailable after new-epoch suffix retry = %d, %v; want RS", available, err)
