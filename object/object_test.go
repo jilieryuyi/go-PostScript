@@ -21328,3 +21328,62 @@ func TestNilFileReceiverPublicMethodContract(t *testing.T) {
 		t.Error("nil Close succeeded; want error")
 	}
 }
+
+
+func TestReadWriteFileSharedWriteReopensEOFForCommittedBytesWithError(t *testing.T) {
+	writeErr := errors.New("writer committed bytes before reporting failure")
+	tests := []struct {
+		name       string
+		writeCount int
+		writeErr   error
+		input      string
+		wantErr    error
+		wantData   string
+	}{
+		{
+			name:       "full count with error",
+			writeCount: 1,
+			writeErr:   writeErr,
+			input:      "b",
+			wantErr:    writeErr,
+			wantData:   "b",
+		},
+		{
+			name:       "short count without error",
+			writeCount: 1,
+			input:      "bc",
+			wantErr:    io.ErrShortWrite,
+			wantData:   "b",
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stream := &sharedWriteCountStream{writeCount: tt.writeCount, writeErr: tt.writeErr}
+			file, err := NewFile(stream, stream, nil, FileReadWrite)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			var one [1]byte
+			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+				t.Fatalf("initial Read = %d, %v; want EOF", n, err)
+			}
+			if n, err := file.Write([]byte(tt.input)); n != tt.writeCount || !errors.Is(err, tt.wantErr) {
+				t.Fatalf("Write = %d, %v; want %d, %v", n, err, tt.writeCount, tt.wantErr)
+			}
+			if file.eof || file.pendingErr != nil {
+				t.Fatalf("state after committed write: eof=%v pendingErr=%v; want reopened input epoch", file.eof, file.pendingErr)
+			}
+			if available, err := file.BytesAvailable(); err != nil || available != int64(len(tt.wantData)) {
+				t.Fatalf("BytesAvailable after committed write = %d, %v; want %d", available, err, len(tt.wantData))
+			}
+			if n, err := file.Read(one[:]); n != 1 || err != nil || string(one[:]) != tt.wantData {
+				t.Fatalf("Read committed byte = %d, %q, %v; want 1, %q, nil", n, one[:], err, tt.wantData)
+			}
+			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+				t.Fatalf("Read after committed bytes = %d, %v; want EOF", n, err)
+			}
+		})
+	}
+}
