@@ -519,10 +519,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if integrityChanged && executeErr == nil {
 			executeErr = fmt.Errorf("vm: operator replaced an execution context stack")
 		}
-		if permanentDictionaryViolation && executeErr != nil {
-			// Rejecting permanent metadata mutation also rolls back operands
-			// produced later in the same program; none may escape a failed
-			// integrity transaction.
+		if permanentDictionaryViolation {
+			// Permanent metadata mutation invalidates the whole operand
+			// transaction even when a later language error takes precedence.
+			// Restore the entry stack before returning either failure.
 			for n := range operandStack.values {
 				operandStack.values[n] = object.Object{}
 			}
@@ -549,16 +549,13 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		var callbackPanic *operatorPanicError
 		if errors.As(callbackErr, &callbackPanic) {
 			operatorPanicObserved = true
-			dispatchSteps := stepsBefore
-			if stepsBefore < executionBudget {
-				dispatchSteps++
-			}
-			if context.steps < dispatchSteps {
+			dispatchSteps := callbackPanic.stepsAtDispatch
+			if callbackPanic.stepsAtPanic != dispatchSteps {
 				operatorPanicMutatedSteps = true
 			}
-			// Preserve dispatch accounting while discarding a callback's
-			// unauthorized counter rewrite. The outer transaction decides
-			// whether this is a nested panic or a corrupted top-level budget.
+			// The registry captures the exact counter immediately after
+			// charging this dispatch and again at the panic boundary. This
+			// distinguishes genuine nested panic work from callback tampering.
 			context.steps = dispatchSteps
 			callbackValues := callbackPanic.operandValues
 			callbackAppend := []object.Object(nil)
