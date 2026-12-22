@@ -8353,3 +8353,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 `gofmt -w vm/vm_test.go`、目标测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前环境无法执行 Go 命令，结果待验证。忽略 CI。
 - 状态：测试断言修正已提交 main；回归测试待本地执行。
 - 提交：`237c5f79d39ccb6a67cf2a60fe725f20969f489f`。
+
+## Increment 2218 — 补全 Nested Array aload/astore 失败原子性断言
+- [x] 完善 TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndSharedAccess：在 ExecuteOnly/NoAccess 的 aload 失败及 ReadOnly/ExecuteOnly/NoAccess 的 astore 失败后，继续通过独立 ReadWrite observer 读取并逐项核对 backing 原始元素。
+- [x] 保留操作数栈失败前后完全一致的断言，并分别检查 nested view 的访问权限与 observer 的独立权限快照；测试仍集中在既有 vm/vm_test.go，不新增文件。
+- [ ] 本地执行 gofmt -w vm/vm_test.go、该目标测试、Nested Array 相关 VM 测试及完整 go test ./... -count=1 -v -timeout 10s；当前环境无法执行 Go 命令，结果待验证。忽略 CI。
+- 状态：测试补充已提交 main；格式化和运行验证待本地完成。
+- 提交：4c7e03e97afbb8690883d60b26be3ca41e26ec8f。
