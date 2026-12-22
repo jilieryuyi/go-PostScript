@@ -9506,3 +9506,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Repeated focused tests, object package tests, and full Go tests remain pending local execution; ignore CI.
 - Test commit: 7017c9072367a7288bb9203937db307d2929e01a.
 - Plan: docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md.
+
+### Increment 2337 — File.Close waits for an in-flight Flush
+- [x] Audited File.Flush and File.Close mutex coverage; both serialize host writer operations through File.mu.
+- [x] Added TestFileCloseWaitsForInFlightFlush to object/object_test.go, reusing blockingFileFlusher and countingFileCloser.
+- [x] Verified test assertions cover pending Close/closer during blocked explicit Flush, explicit Flush completion before Close's final Flush, and exactly one endpoint Close.
+- [ ] Run focused test repeatedly, object package tests, and full Go tests locally; the connected GitHub repository interface does not provide local shell execution. CI remains ignored.
+- Test commit: 9c4070fe33a59f537ae523853a18bea545223e64.
+- Plan: docs/plans/2026-12-22-file-close-waits-for-inflight-flush-increment-2337.md.
+
+### Increment 2336 validation reconciliation
+- [x] Corrected plan checklist to distinguish implemented regressions from unexecuted runtime tests.
+- [x] Recorded that no local Go shell is available; no test pass is claimed and CI is ignored.
