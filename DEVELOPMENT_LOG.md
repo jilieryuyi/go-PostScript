@@ -9054,3 +9054,10 @@
 - 复用 `object/object_test.go` 既有测试函数及 `sharedWriteCountStream`，无新增测试文件、函数、fixture 或生产代码修改。
 - 测试提交：`c48d27086781362d80f77648db6b4abb01eed2ef`。
 - Go 测试尚未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
+
+## 2026-12-23 — Increment 2514：修复重复变量声明导致的构建失败
+- 根据用户提供的 Go 编译错误定位 `object/object_test.go:31725`。
+- 根因：`TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError` 函数前段已经声明 `sequenceReadErr`，后续连续普通写入场景再次用 `:=` 声明同名变量，导致同一作用域重复声明。
+- 将后续场景变量重命名为 `repeatedOrdinarySequenceReadErr`，并同步更新该场景所有引用；未调整测试断言、fixture 或生产代码。
+- 修复提交：`ebb0cdcad6455687603f528d0450dbe4b43c6894`。
+- Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
