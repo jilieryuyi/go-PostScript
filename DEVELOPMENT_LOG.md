@@ -8822,3 +8822,12 @@
 - 复用 sharedPartialWriteErrorStream；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
 - 测试提交：0cd2d477298a4b93e8d35c15fe9817afdc3916d8。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2488：空 WriteDiscardingUnread 的状态保持
+- 审查零长度写入、无效计数及部分写入重试覆盖；普通 Write 已有空写入状态保持测试，但共享 WriteDiscardingUnread 缺少 nil/空切片直接覆盖。
+- 新增 TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility，分别验证 nil 与空切片写入均返回 0,nil，保留 UnreadByte 资格且不修改共享流内容。
+- 随后执行 UnreadByte 并读回原字节，验证空写入没有破坏读取历史。
+- 复用 bytes.Buffer；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
+- 测试提交：62b2b827cc87fe5364417c6714404d4ca1911bf7。
+- Go 测试尚未执行；CI 结果按要求忽略。
