@@ -43713,7 +43713,7 @@ func TestRepeatRejectsProcedureWithMissingChildStorage(t *testing.T) {
 		malformed,
 		{Kind: object.NameKind, Value: "repeat", Executable: true},
 	}})
-	if err == nil || !strings.Contains(err.Error(), "execution marker procedure has no valid contents") {
+	if err == nil || !strings.Contains(err.Error(), "procedure has no valid contents") {
 		t.Fatalf("repeat malformed procedure = %v, want invalid procedure contents error", err)
 	}
 	if context.OperandStack.Len() != 2 {
@@ -44056,19 +44056,20 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		}
 	})
 	t.Run("astore checks execute-only destination write access before reading", func(t *testing.T) {
+		ctx, err := NewExecutionContext(4, 2, 8)
+		if err != nil { t.Fatal(err) }
 		identity := &object.Identity{}
 		if err := identity.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
 		destination := object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
-		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)})
-		_ = context.OperandStack.Push(destination)
-		before := cloneObjectSliceForTest(context.OperandStack.values)
-		if err := registry.Execute("astore", context); err == nil || !strings.Contains(err.Error(), "not writable") {
+		if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(9)}); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(destination); err != nil { t.Fatal(err) }
+		before := cloneObjectSliceForTest(ctx.OperandStack.values)
+		if err := registry.Execute("astore", ctx); err == nil || !strings.Contains(err.Error(), "not writable") {
 			t.Fatalf("astore execute-only destination = %v; want write-access error", err)
 		}
-		if !reflect.DeepEqual(context.OperandStack.values, before) || destination.Children[0].Value != int64(1) {
-			t.Fatalf("failed astore changed stack or destination: stack=%#v children=%#v", context.OperandStack.values, destination.Children)
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) || destination.Children[0].Value != int64(1) {
+			t.Fatalf("failed astore changed stack or destination: stack=%#v before=%#v children=%#v", ctx.OperandStack.values, before, destination.Children)
 		}
-		context.OperandStack.values = nil
 	})
 
 	t.Run("copy checks execute-only array destination write access before reading", func(t *testing.T) {
@@ -44092,20 +44093,21 @@ func TestProcedureArrayMutationAndCopyOperators(t *testing.T) {
 		}
 	})
 	t.Run("copy checks execute-only destination write access before reading", func(t *testing.T) {
+		ctx, err := NewExecutionContext(4, 2, 8)
+		if err != nil { t.Fatal(err) }
 		identity := &object.Identity{}
 		if err := identity.SetAccess(object.ExecuteOnly); err != nil { t.Fatal(err) }
 		source := object.Object{Kind: object.ArrayKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(7)}}}
 		destination := object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
-		_ = context.OperandStack.Push(source)
-		_ = context.OperandStack.Push(destination)
-		before := cloneObjectSliceForTest(context.OperandStack.values)
-		if err := registry.Execute("copy", context); err == nil || !strings.Contains(err.Error(), "not writable") {
+		if err := ctx.OperandStack.Push(source); err != nil { t.Fatal(err) }
+		if err := ctx.OperandStack.Push(destination); err != nil { t.Fatal(err) }
+		before := cloneObjectSliceForTest(ctx.OperandStack.values)
+		if err := registry.Execute("copy", ctx); err == nil || !strings.Contains(err.Error(), "not writable") {
 			t.Fatalf("copy execute-only destination = %v; want write-access error", err)
 		}
-		if !reflect.DeepEqual(context.OperandStack.values, before) || destination.Children[0].Value != int64(1) {
-			t.Fatalf("failed copy changed stack or destination: stack=%#v children=%#v", context.OperandStack.values, destination.Children)
+		if !reflect.DeepEqual(ctx.OperandStack.values, before) || destination.Children[0].Value != int64(1) {
+			t.Fatalf("failed copy changed stack or destination: stack=%#v before=%#v children=%#v", ctx.OperandStack.values, before, destination.Children)
 		}
-		context.OperandStack.values = nil
 	})
 	t.Run("putinterval snapshots overlapping getinterval source view", func(t *testing.T) {
 		root := object.Object{Kind: object.ArrayKind, Children: []object.Object{
