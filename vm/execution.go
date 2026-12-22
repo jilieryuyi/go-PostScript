@@ -489,9 +489,6 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.steps = executionBudget
 			integrityChanged = true
 		}
-		if errors.Is(executeErr, ErrExecutionLimit) {
-			operatorRegistry.noteBudgetFailure()
-		}
 		if executeErr != nil || panicking {
 			// Random-state changes are Execute-transactional: a later error
 			// rolls back an earlier successful srand in the same program.
@@ -527,19 +524,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	context.ExecutionStack = executionStack
 	executeOperator := func(name string) error {
 		stepsBefore := context.steps
-		budgetFailureVersion := operatorRegistry.budgetFailureVersion()
 		randomStateBefore := context.randomState
 		dictionaryEntriesBefore := append([]*object.Dictionary(nil), dictionaryStack.values...)
 		operandValuesBeforeOperator := append([]object.Object(nil), operandStack.values...)
 		callbackErr := operatorRegistry.Execute(name, context)
-		// If this callback synchronously handled a nested Execute budget
-		// exhaustion, do not charge the enclosing dispatch to its own context.
-		// The exhausted nested context retains its consumed steps independently.
-		nestedBudgetFailureHandled := callbackErr == nil &&
-			operatorRegistry.budgetFailureVersion() != budgetFailureVersion
-		if nestedBudgetFailureHandled {
-			context.steps = stepsBefore
-		}
 		var callbackPanic *operatorPanicError
 		if errors.As(callbackErr, &callbackPanic) {
 			operatorPanicObserved = true
@@ -640,13 +628,12 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if budgetChanged {
 			context.budget = executionBudget
 		}
-		// A nested Execute may exhaust a different context while sharing this
-		// registry. In that case this callback's dispatch is intentionally
-		// uncharged; preserve the enclosing context's budget snapshot and do
-		// not misclassify the nested budget transition as callback corruption.
-		integrityChanged := budgetChanged && !nestedBudgetFailureHandled
+		// Each dispatch is charged to the context executing this callback.
+		// A nested Execute has its own context and budget; exhausting it must
+		// never refund or suppress the caller's already charged dispatch.
+		integrityChanged := budgetChanged
 		minimumSteps := stepsBefore
-		if !nestedBudgetFailureHandled && stepsBefore < executionBudget {
+		if stepsBefore < executionBudget {
 			minimumSteps++
 		}
 		if context.steps < minimumSteps {
