@@ -10672,3 +10672,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用现有 fixture，无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+## Increment 2445 follow-up — 修复 Len fixture 重复关闭 channel
+
+- [x] 根据全量测试 panic 定位 blockingLenUnreadFileReader.Len 每次调用都会 close(started)，第二次 BytesAvailable 查询触发 close of closed channel。
+- [x] 为 fixture 增加 sync.Once，仅首次 Len 调用关闭 started；后续调用仍遵循 release gate，不改变阻塞语义。
+- [x] 保留 TestFileBytesAvailableSerializesWithUnreadByte 对首次 Len 阻塞及 UnreadByte 锁序列化的覆盖。
+- [x] 修改集中在既有 object/object_test.go，无新增文件、无生产代码修改。
+- [ ] 定向测试及 go test ./... 本地复跑待执行；忽略 CI 结果。
+- 完成度：根因定位与修复提交完成，运行验证待执行（约 85%）。
