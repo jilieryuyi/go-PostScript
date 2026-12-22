@@ -19367,6 +19367,45 @@ func TestNewFileTypedNilWriterKindsAreRejected(t *testing.T) {
 }
 
 
+func TestFileFlushDiscardsDataReturnedWithEOF(t *testing.T) {
+	reader := &sequenceFileReader{results: []fileReadResult{
+		{data: []byte("discard me"), err: io.EOF},
+	}}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("Flush with final data and EOF: %v", err)
+	}
+	if reader.readCalls != 1 {
+		t.Fatalf("host Read calls after Flush = %d; want 1", reader.readCalls)
+	}
+	if !file.eof || file.pendingErr != io.EOF || !file.WasFlushedToEOF() {
+		t.Fatalf("state after Flush: eof=%v pendingErr=%v flushEOF=%v; want stable flush-owned EOF",
+			file.eof, file.pendingErr, file.WasFlushedToEOF())
+	}
+	if file.pendingDataEOF || file.HasDeferredDataEOF() {
+		t.Fatalf("Flush retained deferred data EOF: pendingDataEOF=%v HasDeferredDataEOF=%v; want false",
+			file.pendingDataEOF, file.HasDeferredDataEOF())
+	}
+	if got := file.DataEOFOrigin(); got != "flushfile" {
+		t.Fatalf("DataEOFOrigin after Flush = %q; want flushfile", got)
+	}
+	if file.IsClosed() {
+		t.Fatal("input Flush closed the file")
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after Flush = %d, %v; want 0, EOF", n, err)
+	}
+	if reader.readCalls != 1 {
+		t.Fatalf("host Read calls after observing flushed EOF = %d; want 1", reader.readCalls)
+	}
+}
+
 func TestFileFlushRetriesAfterReaderReturnsDataAndError(t *testing.T) {
 	readErr := errors.New("flush reader returned data with error")
 	reader := &sequenceFileReader{results: []fileReadResult{
