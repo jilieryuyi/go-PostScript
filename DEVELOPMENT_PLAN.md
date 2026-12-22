@@ -12715,8 +12715,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 根据用户失败反馈修正操作数预期：预算在外层 for 过程体的 `77` 已执行、外层终止 marker 计费时耗尽，因此 `77` 属于已完成副作用，必须保留；原断言遗漏该值，并非执行栈清理缺陷。
 - [x] 覆盖预算耗尽后再次调用 `Execute`：稳定返回 `ErrExecutionLimit`，不残留待执行对象，也不改变既有操作数。
 - [x] 不新增测试文件、不修改生产代码。
-- [ ] 用户反馈发现原操作数断言遗漏已完成的外层过程体副作用 `77`；已修正断言，等待重新运行确认。CI 忽略。
-- 完成度：预算路径审查与断言修正完成，修正后验证待反馈（约 90%）。
+- [x] 用户随后反馈最新全量测试 `go test ./... -count=1 -v -timeout 300s` 全部通过，确认修正后的操作数断言及预算清理测试通过；不重复执行。CI 忽略。
+- 完成度：预算路径审查、断言修正及用户提供的全量测试验证完成（100%）。
 - Commits: `f82be499f9ef07230427d1fac0fd71405b78cd58`, `7b666deaae8b260fc5f051ccab6e249b6471ebdd`。
 
 
@@ -12733,4 +12733,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：混合控制流静态审查、回归测试及用户提供的运行结果验证完成（100%）。
 - Commit: `ef4675ff316d14e1c39bbcfde57b63f0e6dff293`。
 
+## Increment 2633 — stop 成功后外层循环续体发生错误时的状态恢复
 
+- [x] 审查 stop 穿越内层 stopped 后的执行状态：成功 stop 会移除最近 stopped marker 并留下 true 结果；若其外层 loop 仍活动，随后发生普通执行错误，Execute 的错误清理仍须识别活动控制作用域并回滚临时字典作用域。
+- [x] 对照已有 stopped 错误测试，补齐“stop 已成功返回、错误发生在外层过程体后续对象”这一时序；现有用例主要覆盖 stopped 过程体内部直接报错。
+- [x] 在现有 vm/vm_test.go 增加 TestStopThenExecutionErrorPreservesResultAndRestoresOuterLoopDictionaryScope：外层 loop 打开临时字典，内层 stopped 执行 stop，随后外层过程体触发未定义名称错误。
+- [x] 断言成功 stop 的 true 操作数副作用保留、临时字典作用域回滚、外层 loop 待执行工作清理、执行栈 backing slots 清空，以及调用者原执行栈及 sentinel 恢复。
+- [x] 不修改生产代码、不新增测试文件；复用 vm/vm_test.go。
+- [ ] 本增量新增测试等待用户运行反馈；不以此前全量测试结果替代验证。CI 忽略。
+- 完成度：错误路径审查与回归测试提交完成，验证待反馈（约 85%）。
+- Commit: ad1b24dedc5644896040bbb54c54b0bc9ba73e13。
