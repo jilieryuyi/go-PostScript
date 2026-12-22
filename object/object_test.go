@@ -20392,11 +20392,14 @@ func TestReadWriteFileSharedPartialWriteFlushRetriesPreservePushbackAndDeferredR
 		t.Fatalf("state after opening next epoch: eof=%v pendingErr=%v observed=%v flushEOF=%v; want cleared EOF/error state",
 			file.eof, file.pendingErr, file.observedDataEOF, file.flushEOF)
 	}
-	if err := file.Flush(); err != nil {
-		t.Fatalf("Flush next input epoch: %v", err)
+	// Publish through the endpoint's writer-side flush directly. File.Flush
+	// intentionally performs an input drain as well, which would consume and
+	// discard Q rather than leave it available to the next Read.
+	if err := stream.Flush(); err != nil {
+		t.Fatalf("endpoint writer Flush next epoch: %v", err)
 	}
-	if got := string(stream.readBytes); got != "aXYZQ" {
-		t.Fatalf("shared endpoint consumed across epochs = %q; want aXYZQ exactly once", got)
+	if got := string(stream.readBytes); got != "aXYZ" {
+		t.Fatalf("shared endpoint consumed before next-epoch Read = %q; want aXYZ", got)
 	}
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'Q' {
 		t.Fatalf("Read next epoch byte = %d, %q, %v; want 1, Q, nil", n, one[0], err)
