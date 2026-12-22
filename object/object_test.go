@@ -18553,11 +18553,11 @@ func TestFileBytesAvailableSerializesWithUnreadByte(t *testing.T) {
 
 func TestFileBytesAvailableSerializesWithInFlightRead(t *testing.T) {
 	reader := &blockingAvailableFileReader{
-	t.Cleanup(reader.unblock)
 		started: make(chan struct{}),
 		release: make(chan struct{}),
 		remaining: 1,
 	}
+	t.Cleanup(reader.unblock)
 	file, err := NewFile(reader, nil, nil, FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
@@ -29231,7 +29231,7 @@ func TestFileFlushWaitsForInFlightRead(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(reader.release)
+	reader.unblock()
 	if err := <-readResult; err != nil {
 		t.Fatalf("in-flight Read: %v", err)
 	}
