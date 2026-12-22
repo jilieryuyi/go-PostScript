@@ -27368,21 +27368,35 @@ func TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDeliver
 
 	// A committed shared write after a delivered Flush EOF must open a new
 	// input epoch. A subsequent Flush publishes and drains only that epoch.
-	if n, err := file.Write([]byte("again")); n != len("again") || err != nil {
-		t.Fatalf("Write after delivered Flush EOF = %d, %v; want 5, nil", n, err)
+	writeErr := errors.New("partial discard-unread write after delivered Flush EOF")
+	stream.writeLimit = 2
+	stream.writeErr = writeErr
+	if n, err := file.WriteDiscardingUnread([]byte("again")); n != 2 || !errors.Is(err, writeErr) {
+		t.Fatalf("partial WriteDiscardingUnread after delivered Flush EOF = %d, %v; want 2 and writer error", n, err)
+	}
+	if string(stream.staged) != "ag" {
+		t.Fatalf("staged after partial post-EOF write = %q; want ag", stream.staged)
 	}
 	if file.eof || file.pendingErr != nil || file.observedDataEOF || file.flushEOF || file.DataEOFOrigin() != "" {
-		t.Fatalf("state after write reopened EOF: eof=%v pendingErr=%v observed=%v flushed=%v origin=%q; want fresh epoch",
+		t.Fatalf("state after partial write reopened EOF: eof=%v pendingErr=%v observed=%v flushed=%v origin=%q; want fresh epoch",
 			file.eof, file.pendingErr, file.observedDataEOF, file.flushEOF, file.DataEOFOrigin())
 	}
+	stream.writeErr = nil
+	if n, err := file.WriteDiscardingUnread([]byte("ain")); n != 3 || err != nil {
+		t.Fatalf("WriteDiscardingUnread suffix retry after delivered Flush EOF = %d, %v; want 3, nil", n, err)
+	}
+	if string(stream.staged) != "again" || file.hasPending || file.coalescePending || file.canUnread {
+		t.Fatalf("post-EOF discard-unread retry state: staged=%q pending=%v coalesce=%v canUnread=%v; want again and cleared unread state",
+			stream.staged, file.hasPending, file.coalescePending, file.canUnread)
+	}
 	if err := file.Flush(); err != nil {
-		t.Fatalf("Flush after write reopened EOF: %v", err)
+		t.Fatalf("Flush after discard-unread retry reopened EOF: %v", err)
 	}
 	if got := string(stream.readBytes); got != "oldnewagain" {
-		t.Fatalf("shared endpoint consumed after write and Flush = %q; want oldnewagain exactly once", got)
+		t.Fatalf("shared endpoint consumed after discard-unread retry and Flush = %q; want oldnewagain exactly once", got)
 	}
 	if got := file.DataEOFOrigin(); got != "flushfile" || !file.WasFlushedToEOF() || !file.eof || file.pendingErr != io.EOF {
-		t.Fatalf("EOF state after write and Flush: origin=%q flushed=%v eof=%v pendingErr=%v; want fresh flushfile EOF",
+		t.Fatalf("EOF state after discard-unread retry and Flush: origin=%q flushed=%v eof=%v pendingErr=%v; want fresh flushfile EOF",
 			got, file.WasFlushedToEOF(), file.eof, file.pendingErr)
 	}
 }
