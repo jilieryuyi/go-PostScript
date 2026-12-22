@@ -4608,3 +4608,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Kept coverage in object/object_test.go; no new test file and no production changes.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Test commit: 1e9238a93a6e1632ea227b7335b6ca6cfbec5d85.
+
+
+## Increment 2413 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing TestReadWriteFileSharedPartialWriteFlushRetriesPreservePushbackAndDeferredReadError.
+- [x] Verified pushback created by an earlier UnreadByte remains queued through partial writes, repeated failed Flush calls, and the final input-phase error.
+- [x] Verified a successful shared write revokes one-shot UnreadByte eligibility and later Flush retries do not restore it.
+- [x] Verified a repeated UnreadByte is rejected without disturbing the queued byte or deferred read error.
+- [x] Retained the final read order: pushback, original deferred read error, then committed output bytes.
+- [x] Only extended the existing object/object_test.go; no production changes or new test files.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Test commit: 44cd95b0e7daca52ab6a4960e4a3749d48fc5b05.
