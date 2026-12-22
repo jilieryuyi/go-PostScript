@@ -11580,3 +11580,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用现有测试函数、子测试和 fixture；无生产代码修改、无新增测试函数/fixture/文件。
 - [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
 - 完成度：测试代码与计划记录已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2535 — 普通共享 Write 零进度失败与 pushback/error 顺序
+
+- [x] 在既有共享写入状态回归测试中增加普通 `Write`（非 `WriteDiscardingUnread`）零进度且返回 writer error 的场景。
+- [x] 验证共享端点已有 queued pushback 与 deferred reader error 时，零进度普通写入保留 pushback 和 deferred error，但撤销旧 `UnreadByte` 资格。
+- [x] 验证 `BytesAvailable` 只报告 queued pushback；先交付 pushback，再交付原始 reader error；错误交付后可成功写入并读取新字节。
+- [x] 复用现有 `object/object_test.go` 测试函数与 `sharedWriteCountStream` fixture；无生产代码修改、无新增测试文件/函数/fixture。
+- [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
+- 完成度：测试代码与计划记录已提交，Go 运行验证待本地执行（约 85%）。
