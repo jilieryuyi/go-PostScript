@@ -9397,3 +9397,10 @@
 - 在既有 TestReadWriteFileSharedEndpointStateTransitions 中新增子测试：writer Flush 将 staged 的 new 发布到 readable 后，input drain 连续 100 次返回 (0, nil)，File.Flush 返回 io.ErrNoProgress。
 - 断言失败时 new 已发布但尚未消费、staged 为空，File 未关闭且没有错误地建立 EOF/flushfile ownership；恢复 reader 后重试，new 只消费一次并建立 flushfile EOF。
 - 仅增加既有 object/object_test.go 测试函数中的子测试，复用 sharedFlushAppendStream；无生产代码修改、无新增测试函数/fixture/文件。测试提交：f8b33044bb22d2a0469e45f3aef9d6667d3d6b71。Go 测试待本地执行，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2554：共享 Flush drain 数据+非 EOF 错误时 pushback 保留
+
+- 在既有 TestReadWriteFileSharedEndpointStateTransitions 中增加共享 writer Flush 发布 bc 后，input drain 返回 bc 与非 EOF error 的场景。
+- 断言 drain 失败后 pushback a 仍在队首、发布数据只消费一次且文件未进入 EOF/关闭状态；先交付 pushback，再次 UnreadByte，重试 Flush 不重复消费并建立 flushfile EOF ownership。
+- 仅扩展既有 object/object_test.go 测试，复用 sharedFlushAppendStream 及 availability wrapper；无生产代码修改、无新增测试函数/fixture/文件。测试提交：8a7c3306f5c372a3bbbbb65fcfce3f915b54a7db。Go 测试待本地执行，CI 结果忽略。
