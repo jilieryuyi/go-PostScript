@@ -3756,3 +3756,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 测试追加至既有 object/object_test.go，无新增测试文件、无生产代码改动。
 - [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
 - 测试提交：da83e7ba18aa82c342c3ceb9e340af7ecf197fc3。
+
+## Increment 2294 — Identity-backed Array view 重叠批量写入
+- [x] 覆盖源区间位于目标区间之前的重叠复制。
+- [x] 覆盖源区间位于目标区间之后的重叠复制。
+- [x] 通过真实共享 backing slice 验证，而非使用 Values() 的脱离快照。
+- [x] 验证根 view 观察到正确结果，Identity 及各 view 权限保持不变。
+- [x] 测试追加至既有 object/object_test.go，无新增测试文件、无生产代码改动。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- 测试提交：63bf33f44d92a3704156a36e9bf3ac1de08e872f（包含前一提交 3f3d2fa 的初始测试及本提交的真实别名修正）。
