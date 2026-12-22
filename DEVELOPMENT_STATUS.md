@@ -3431,3 +3431,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - 完成度：代码实现 100%；测试验证待完成。
 - 实现提交：be32b76aa25f6c64005407a018618f53aaad2277。
 - 计划：docs/plans/2026-12-22-malformed-bos-file-token-framing-increment-2182.md。
+
+ 
+## Increment 2183 — IMPLEMENTED / VALIDATION PENDING
+- [x] 已修正 BOS 恢复 token 的名称类型断言：未转义 `x` 是可执行 NameKind。
+- [x] 复用现有 `vm/vm_test.go`；无生产代码变更、无新增测试文件。
+- [ ] Go 测试待运行，未声称通过。
+- 完成度：断言修正 100%；运行验证待完成。
+- 提交：`21830e87b4de1e7ee77dc99f5abd22862995d643`。
