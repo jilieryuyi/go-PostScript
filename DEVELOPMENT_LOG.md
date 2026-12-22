@@ -8009,3 +8009,13 @@
 - 因此部分 Write 后底层流只包含提交前缀 `X`。将断言从 `aX` 改为 `X`，并保留 pushback/error/输出的读取顺序检查。
 - 修正提交：`1ac7ab1ddd6c41c600da22e26f40d8c60b39a254`。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2393：部分 Write 错误后的空写入状态保持
+- 静态对照普通共享 Write 零进展、部分提交错误、连续短写重试和空写入用例，发现缺少部分提交错误后执行空写入的组合覆盖。
+- 扩展既有 `TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadError`，在 Write("XY") 提交 X 并返回 writer error 后，依次执行 `Write(nil)` 与 `Write([]byte{})`。
+- 验证空写入均返回 `0, nil`，且不改变 pushback 字节 a、deferred non-EOF read error、coalescePending 或底层已提交数据 X。
+- 保留读取顺序 pushback a → deferred read error → committed prefix X → EOF。
+- 仅修改既有 `object/object_test.go`，未修改生产代码、未新增测试文件。
+- 测试提交：`2f3b0d8f185f927c51650425ee9b7ac1ee88f47a`。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
