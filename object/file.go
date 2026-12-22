@@ -560,29 +560,16 @@ func (f *File) HasDeferredDataEOF() bool {
 	return !f.closed && f.pendingDataEOF && f.pendingErr == io.EOF
 }
 
-// MarkDeferredDataEOFClose records that a string-reading operator filled
-// its destination while a data-bearing EOF remained deferred. The next
-// observer may close the file when it actually consumes that EOF.
-func (f *File) MarkDeferredDataEOFClose() {
-	if f == nil {
-		return
-	}
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if !f.closed && f.pendingDataEOF && f.pendingErr == io.EOF {
-		f.deferredDataEOFClose = true
-	}
-}
-
-// HasDeferredDataEOFClose reports whether a prior string read marked the
-// currently deferred data-bearing EOF for closure when it is observed.
-func (f *File) HasDeferredDataEOFClose() bool {
+// HasPendingByte reports whether a byte pushed back by UnreadByte is waiting
+// to be consumed. String readers use this to preserve the upstream operator's
+// ownership when they begin by consuming a readline/token pushback byte.
+func (f *File) HasPendingByte() bool {
 	if f == nil {
 		return false
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return !f.closed && f.pendingDataEOF && f.pendingErr == io.EOF && f.deferredDataEOFClose
+	return !f.closed && f.hasPending
 }
 
 // Close flushes pending output before closing the underlying resource. The
