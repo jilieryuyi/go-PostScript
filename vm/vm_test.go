@@ -52610,3 +52610,69 @@ func TestWriteStringOperatorsRejectReversedOperandOrderAtomically(t *testing.T) 
 		})
 	}
 }
+
+
+func TestStopThenExecutionErrorPreservesResultAndRestoresOuterLoopDictionaryScope(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 120)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previousExecutionStack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(6100)}
+	if err := previousExecutionStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = previousExecutionStack
+	entryDictionaries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(4)},
+		{Kind: object.NameKind, Value: "dict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "stop", Executable: true},
+		}},
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.NameKind, Value: "missing_after_successful_stop_6101", Executable: true},
+	}}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		loopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("execution after successful stop error = %v, want ErrUndefinedName", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after post-stop error = %d, want stop result only", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.BooleanKind || got.Value != true {
+		t.Fatalf("stop result after later error = %#v, %v; want true", got, peekErr)
+	}
+	if !reflect.DeepEqual(context.DictionaryStack.values, entryDictionaries) {
+		t.Fatalf("dictionary stack after post-stop error = %#v, want entry scope %#v", context.DictionaryStack.values, entryDictionaries)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("private execution stack after post-stop error = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained outer loop marker/body: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != previousExecutionStack {
+		t.Fatal("caller execution stack was not restored after post-stop error")
+	}
+	if got := previousExecutionStack.Len(); got != 1 {
+		t.Fatalf("caller execution stack depth = %d, want 1", got)
+	}
+	if got := previousExecutionStack.values[0]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, want %#v", got, sentinel)
+	}
+}
