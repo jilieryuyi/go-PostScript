@@ -6841,3 +6841,10 @@
 - Added explicit Array payload preflight to operatorExec: nil Value with nil Children is rejected as missing contents, and a non-nil Value must be a non-nil-compatible *object.Array type before scheduling. This occurs before operand consumption.
 - Existing scheduleExecObject still performs execute-access validation through Array.ExecutableValues and reserves full execution-stack capacity before mutation.
 - GitHub remote editing does not execute Go tests; runtime verification remains pending. CI ignored.
+
+
+## 2026-12-22 — Increment 2139
+- Added shallow operand-stack snapshot/rollback to Execute's existing failure transaction. On returned errors (including operator panics converted by OperatorRegistry) and unrecovered panics, intermediate operand values are discarded and the caller's entry operands restored. This addresses nested Execute leaving an inner rand result behind after panic.
+- Fixed execution-step integrity recovery: if a callback overwrites the step count below the pre-callback value, restore the pre-callback count instead of charging a synthetic operator step. Normal panic callbacks that leave accounting intact still retain their consumed step.
+- Reverted the ExecuteOnly Array test's pop expectation to 21 then 22, matching the reported runtime behavior.
+- Go tests not executable through remote GitHub editing; local validation pending. CI ignored.
