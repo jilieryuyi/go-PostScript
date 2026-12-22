@@ -7164,3 +7164,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go and existing helpers; no new test file or production change.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-closefile-flush-error-finalization-increment-2090.md.
+
+
+## Increment 2091 — closefile shared ReadWrite endpoint and pushback lifecycle
+- [x] Extend the existing VM flush-publishing endpoint helper with a counted Close operation.
+- [x] Add VM integration coverage that reads and unreads a byte on a shared ReadWrite file before closefile.
+- [x] Verify closefile consumes its operand, closes the shared endpoint exactly once, and flushes exactly once.
+- [x] Verify a subsequent empty-stack closefile fails without repeating endpoint operations.
+- [x] Reuse vm/vm_test.go and its existing endpoint helper; no new test file or production change.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-closefile-shared-pushback-lifecycle-increment-2091.md.
