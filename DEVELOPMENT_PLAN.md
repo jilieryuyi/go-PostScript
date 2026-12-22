@@ -11438,3 +11438,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 dualAvailabilityReader 和现有测试函数；不增加测试文件、测试函数、fixture 或生产代码修改。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归覆盖与开发记录已提交，Go 运行验证待执行（约 85%）。
+
+## Increment 2521 — deferred EOF 的可用量状态转换
+
+- [x] 扩展既有 TestFileUnreadBytePushbackPrecedesDeferredEOFWithLargerBuffer。
+- [x] 覆盖数据+EOF 已暂存但尚未交付时的零可用量、pushback 消耗后的零可用量，以及 EOF 正式交付后的 -1 终止/未知状态。
+- [x] 保持测试集中在 object/object_test.go，不增加测试文件、测试函数或 fixture；未修改生产代码。
+- [ ] 专项、object 包及全仓 Go 测试待本地执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
+- 完成度：回归断言与开发记录已提交，Go 运行验证待执行（约 85%）。
