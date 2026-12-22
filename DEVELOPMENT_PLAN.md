@@ -12967,9 +12967,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证 forall 后 stopped 正常完成并压入 `false`，stopped 之后的程序继续执行；逐项检查操作数顺序。
 - [x] 检查执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复。
 - [x] 复用 `vm/vm_test.go`，不新增测试文件；不修改生产代码。
-- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
-- 完成度：100%。
-- Commit: `48d0b6db1a15e162fa2c730987f122432de6b8f8`。
+- [ ] 后续全量测试反馈指出本测试 operand depth 实际为 5、原预期为 7；已修正断言：forall 的 exit 结束整个 forall，stopped 随后继续执行其余过程体并正常压入 `false`。
+- [ ] 等待修正后的全量 Go 测试结果；不重复执行用户已运行的测试。CI 忽略。
+- 完成度：测试语义断言已修正，运行验证待反馈（约 90%）。
+- 原测试 Commit: `48d0b6db1a15e162fa2c730987f122432de6b8f8`；断言修正 Commit: `2f711f42747538711d2dfe5eb3df3e7b1a243e37`。
 
 
 ## Increment 2651 — exit 穿越 stopped 作用域终止 forall
