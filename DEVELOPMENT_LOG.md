@@ -6922,3 +6922,11 @@
 - Begin-only stack growth remains non-transactional on ordinary errors; unauthorized mutations continue through integrity rollback.
 - Reuses existing regressions in `vm/vm_test.go`; no new test file. Go tests pending local execution; CI ignored.
 - Commit: 2f2b69bee97b6219abb788bbae4a9dd1892bf031.
+
+
+## 2026-12-22 — Increment 2150
+- Corrected `readhexstring` completion reporting: odd-nibble EOF padding produces the final byte but returns a partial-fill flag; only a complete nibble pair filling the target reports true.
+- Aligned nil `ExecutionStack.Pop` with the established empty-stack sentinel (`ErrStackUnderflow`).
+- Added registry-scoped nested budget-failure generation tracking so enclosing callbacks that handle a nested Execute budget exhaustion do not consume their own dispatch step; the exhausted context keeps its consumed budget.
+- Reused existing VM tests; no new test file. Focused/full Go tests remain pending local execution; CI ignored.
+- Commits: 62a614a, a2af14c, 613afa6, 2cff0b4; plan 3d18b58c5cbe4a0cfbf10396c26da3ef3b796e17.
