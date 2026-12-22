@@ -259,6 +259,13 @@ func (f *File) Read(p []byte) (int, error) {
 		}
 		return 0, countErr
 	}
+	// A shared pushback coalescing window lasts only until the next
+	// underlying read makes progress or reports a terminal/error result.
+	// Preserve it across 0, nil so a later Read can still collect appended
+	// bytes, but do not leave it armed after those bytes have been consumed.
+	if f.coalescePending && (n > 0 || err != nil) {
+		f.coalescePending = false
+	}
 	if n > 0 {
 		f.lastReadByte = p[n-1]
 		f.canUnread = true
