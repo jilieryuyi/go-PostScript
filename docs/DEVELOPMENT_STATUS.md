@@ -9404,3 +9404,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 完成度：代码审查与测试编写 100%；运行验证待执行。
 - 提交：`e6aec81cf4db2012905d579d05d62167840ff825`。
 - 本轮尝试通过浅克隆获取 main 并执行定向 Go 测试，但运行环境 DNS 无法解析 github.com；测试仍标记为待执行，不以远端文件写入成功替代运行验证。
+
+
+### Increment 2307 — Invalid shared-write count preserves queued pushback
+
+- [x] 复核 `File.write`：共享端点写入计数校验失败时，在清除 queued pushback 或重开 EOF 之前返回；本轮未发现需要修改生产代码的证据。
+- [x] 补充确定性共享端点夹具：先返回一个输入字节、随后 EOF，并在写入时返回非法计数。
+- [x] 在既有 `object/object_test.go` 增加回归：非法写入后 pushback 字节仍可读取，BytesAvailable 只报告该字节；消费后仍返回稳定 EOF。
+- [x] 测试继续集中于 Object 模块现有测试文件，无新增测试文件。
+- [ ] 定向 Object 测试、`go test ./object -count=1` 和全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行。
+- [x] 忽略 CI 结果。
+- 完成度：代码审查与回归编写 100%；运行验证待执行，不宣称测试通过。
+- 测试提交：`633f71fdc82db4cccab8cda1fbb520a441bde4ad`。
+- 计划归档：`docs/plans/2026-12-22-invalid-shared-write-pushback-increment-2307.md`（`2f8c412e29720e06757336c98551d83c58c7fd6c`）。
