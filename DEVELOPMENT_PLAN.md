@@ -10731,3 +10731,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修改集中在 object/object_test.go，无新增文件。
 - [ ] 本地定向与全仓 Go 测试待执行；CI 结果忽略。
 - 完成度：两个重复关闭点修复并远程静态复核完成，运行验证待执行（约 85%）。
+
+## Increment 2450 — 阻塞 Close/Flush fixture 幂等释放
+
+- [x] 为 blockingFileCloser 增加 releaseOnce/unblock()，6 处实例均注册 t.Cleanup，并将正常及超时释放改为幂等调用。
+- [x] 为 blockingUnreadFlushFileReader 增加幂等释放及 Cleanup。
+- [x] 为 orderedBlockingFlushWriter 增加幂等释放及 Cleanup。
+- [x] 为 blockingFileFlusher 两处实例增加幂等释放及 Cleanup。
+- [x] 复核相关 10 个测试函数，确认 Cleanup 注册于 fixture 初始化之后，正常释放均走 unblock()。
+- [x] 修改仍集中在 object/object_test.go，无新增文件、无生产代码改动。
+- [ ] 本地定向与全仓 Go 测试待执行；CI 结果忽略。
+- 完成度：fixture 生命周期改造及远程静态复核完成，运行验证待执行（约 85%）。
