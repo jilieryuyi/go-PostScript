@@ -3878,3 +3878,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 删除 `TestNestedIdentityArrayPutRangeOverlappingViews` 测试循环后多余的右花括号，修复 `expected declaration, found t`。
 - 修复提交：`563f55d075c4bdd9ba46a4c69418db0b31e3b5f7`。
 - [ ] Go 本地测试仍待执行。
+
+
+## Increment 2304 — IMPLEMENTED / LOCAL VALIDATION PENDING
+- [x] 新增 `TestNestedIdentityArrayPutRangeExtremeOffsetsAreAtomic`。
+- [x] 覆盖 -1、最小 int、最大 int 的空/非空 PutRange 输入。
+- [x] 验证非法偏移均返回错误且 backing storage 不变。
+- [x] 验证 end-boundary 空写入成功、非空写入失败。
+- [x] 验证 root/parent/child 与 Identity 权限状态不受范围检查影响。
+- [x] 测试集中于 object/object_test.go，无新增测试文件、无生产代码修改。
+- [ ] 本地执行 `go test ./object -run '^TestNestedIdentityArrayPutRangeExtremeOffsetsAreAtomic$' -count=1 -v`。
+- [ ] 本地执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 完成度：实现、静态审查、计划及进度记录 100%；运行验证待执行（整体约 85%）。
+- 测试提交：`4a974daff02598b545e76bf5a21d65eb6bb5df76`。
+- 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-offset-overflow-increment-2304.md`。
