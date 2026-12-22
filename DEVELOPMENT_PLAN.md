@@ -10119,3 +10119,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证 pushback `a` 与新输出 `x` 合并为 `ax`，新一轮 data-bearing EOF 再次延迟交付，最终稳定 EOF 且文件保持打开。
 - [ ] 定向及全仓 Go 测试待本地运行环境执行；CI 结果忽略。
 - 测试提交：`514f92e66c91b35d1563ad4455e63715183f9336`。
+
+
+### Increment 2397：修复非法共享 Write 计数测试的重试夹具
+- [x] 修复 `TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadError`：非法计数首次调用仍验证 writer error 与计数错误组合；重试前清除 fixture 的持久化 `writeErr`，只修正 `writeCount` 不足以模拟恢复后的成功 Writer。
+- [x] 保留 Pushback、deferred read error、提交字节及读取顺序断言；不改生产逻辑。
+- [ ] 本地定向及全仓 Go 测试待执行；CI 结果忽略。
+- 测试修复提交：`772d6ba11e40ff57eb2f6165626d7d1bb3385c3f`。
