@@ -3589,3 +3589,14 @@ ASCII 后续 token 的输入字节是 `x `（未带 `/`）。词法器正确地�
 
 提交：`e4bd1a3d379f129467d5a68108bdd49139460829`。
 
+## Increment 2201 — SOURCE VERIFIED / LOCAL WORKTREE MISMATCH SUSPECTED
+
+- 远端 main HEAD：`167cd40eecb19c9cdd5084c32bc790076a5e9e7f`。
+- `vm/vm_test.go` 当前 blob：`cb52b19e6ec8e1fb879386896ed055e4545910cc`。
+- EOF 短读测试已按 little-endian type 129/131 编码 normal/extended BOS header 和整数 42；后续裸名称断言为 NameKind。
+- 用户报告错误仍与修复前完全相同，且报告行号 37656 在当前 main 是 OperandStack.Push 的错误分支；实际产生 “BOS token” 包装错误的 Execute 检查在第 37659 行。强烈提示执行测试的本地工作树未同步到本轮提交。
+- 生产路径已核实会先读取完整 BOS frame 再交给 Lexer，不能仅凭当前错误断定 Lexer 的输入长度检查存在增量读取缺陷。
+- [ ] 用户侧测试工作树同步至上述 HEAD。
+- [ ] 同步后执行 EOF 专项与全量测试。
+- 状态：远端代码核对完成；本地测试版本待确认。无新增生产/测试代码修改；CI 忽略。
+
