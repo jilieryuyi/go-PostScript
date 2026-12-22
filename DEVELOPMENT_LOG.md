@@ -8062,3 +8062,13 @@
 - 仅修改既有测试文件，未修改生产代码、未新增测试文件。
 - 修复提交：`772d6ba11e40ff57eb2f6165626d7d1bb3385c3f`。
 - 未执行本地 Go 测试；CI 结果忽略，不声称通过。
+
+
+## 2026-12-22 — Increment 2406：非法 discard-unread Write 计数保留 Pushback 与延迟读取错误
+- 审计既有 discard-unread 非法计数（deferred EOF）和普通共享 Write 非法计数（deferred non-EOF error）测试，发现缺少二者交叉场景。
+- 在既有 object/object_test.go 中新增 TestFileWriteDiscardingUnreadInvalidCountPreservesPushbackAndDeferredReadError，复用 sharedWriteCountStream。
+- 验证非法计数不提交输出、不丢弃 pushback、不清除 deferred non-EOF read error，也不错误开启 coalescing。
+- 随后有效重试提交 X，验证仅在正数提交后丢弃 pushback，原延迟错误仍先于输出交付，输出只读取一次并最终到达 EOF。
+- 未修改生产代码，未新增测试文件。
+- 测试提交：ef4f54cca88bbb0096ae3fd21eee628021ab5ba0。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不宣称测试通过。
