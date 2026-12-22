@@ -11342,3 +11342,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试函数及 sharedWriteCountStream，无新增测试文件、函数、fixture 或生产代码修改。
 - [ ] 执行专项测试、object 包及全仓 Go 测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
 - 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2510 — 普通写入跨越共享 data-bearing EOF 的状态转换
+
+- [x] 扩展既有 `TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError`，覆盖 data+EOF、UnreadByte 后普通 `Write` 零进度并返回 writer error。
+- [x] 验证零进度普通写入保留 pushback、pending EOF、pendingDataEOF、eof 与 observedDataEOF，同时撤销 canUnread；BytesAvailable 仍报告 pushback。
+- [x] 验证随后正进度普通写入保留 pushback 并设置 coalescePending，同时清除旧 EOF epoch 元数据。
+- [x] 验证 BytesAvailable 反映新追加数据，较大 Read 按顺序合并返回 pushback 字节与新写入字节（`az`），随后再次返回 EOF。
+- [x] 复用既有测试函数及 sharedWriteCountStream，无新增测试文件、函数、fixture 或生产代码修改。
+- [ ] 执行专项测试、object 包及全仓 Go 测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
+- 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
