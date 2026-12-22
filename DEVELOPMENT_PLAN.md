@@ -12096,3 +12096,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 同步最新 `main` 后运行本测试、Increment 2583 测试及 `go test ./... -count=1 -v -timeout 10s`；本轮未运行本地 Go 测试，CI 结果忽略。
 - [ ] 后续复核共享 Buffered Discard 的 invalid count 与正进度错误组合，以及 writer Flush 发布字节后 Discard 失败时的读序和重试。
 - 完成度：deferred error 屏障、交付后 partial Discard 失败与 pushback retry 均有直接回归；运行验证待完成（约 75%）。
+
+## Increment 2585 — 共享 Flush 发布顺序与 Discard 失败恢复复核
+
+- [x] 扩展 Increment 2584 的共享端点回归：预置 writer staged 字节 `N`，确保首次 Flush 先将其发布到 reader，再执行 Buffered Discard；部分 Discard 报错后验证 host readable 为 `ZN`、staged 已清空，证明输出发布先于输入丢弃失败。
+- [x] 重试 Flush 再次 discard 剩余 `ZN` 并完成 EOF drain；验证不会重复发布 staged 输出，原始 host read history 仍为 `ab`，pushback `b` 仅由 wrapper 交付一次。
+- [x] 对照现有 `TestReadWriteFileSharedFlushInvalidReaderCountPreservesPublishedBytesAndPushback` 与重复 invalid-count 用例：它们已覆盖共享 writer 发布 staged `b` 后，reader 返回非法 Read count，pushback 保留、Unread eligibility 撤销及 retry；无需复制出新的同类测试。
+- [x] 静态复核 `File.Flush`：负 Buffered count、Discard 越界 count 均在推进状态不确定时撤销 unread eligibility；Discard 正进度先撤销 eligibility，再处理错误；Discard error/short discard 立即返回，不进入 drain；重试重新查询当前 Buffered 长度，避免重复消费已推进前缀。
+- [ ] 进一步补充专门的共享端点 invalid `Buffered()` count 回归（当前共享 invalid-count fixture 覆盖的是 `Read` 返回非法 count，而非 `Buffered` 返回非法值），并确认错误诊断与 pushback 状态。
+- [ ] 本地 Go 测试仍待工作区同步最新 `main` 后运行；本轮仅 GitHub 静态审计和测试源码修改，未运行 Go 测试，CI 结果忽略。
+- 完成度：partial Discard 错误、输出先发布、pushback 保留和 retry 顺序已直接覆盖；invalid Buffered count 及运行验证待完成（约 80%）。
