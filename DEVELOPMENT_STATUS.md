@@ -3097,3 +3097,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 ## Increment 2140 — PERMANENT METADATA ERROR PRIORITY
 - [x] Permanent dictionary metadata mutations are restored by Execute cleanup without masking a later primary language error.
 - [ ] Focused and full local Go tests pending. CI ignored.
+
+
+## Increment 2141 — PANIC-SCOPED OPERAND ROLLBACK
+- [x] Dedicated operator panic error distinguishes recovered panic from ordinary execution errors.
+- [x] Ordinary failures preserve operator operands; panic failures restore the Execute-entry operand snapshot.
+- [x] Random state still rolls back for every failed Execute.
+- [ ] Focused and full local Go tests pending. CI ignored.
