@@ -1386,6 +1386,62 @@ func TestForOperatorFractionalAndMixedNumericRanges(t *testing.T) {
 	}
 }
 
+func TestForOperatorIntegerBoundaryPromotion(t *testing.T) {
+	cases := []struct {
+		name        string
+		start       int64
+		increment   int64
+		limit       int64
+		want        []int64
+	}{
+		{
+			name:      "positive int64 upper boundary",
+			start:     math.MaxInt64 - 1,
+			increment: 1,
+			limit:     math.MaxInt64,
+			want:      []int64{math.MaxInt64 - 1, math.MaxInt64},
+		},
+		{
+			name:      "negative int64 lower boundary",
+			start:     math.MinInt64 + 1,
+			increment: -1,
+			limit:     math.MinInt64,
+			want:      []int64{math.MinInt64 + 1, math.MinInt64},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 2, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			program := &object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: tc.start},
+				{Kind: object.IntegerKind, Value: tc.increment},
+				{Kind: object.IntegerKind, Value: tc.limit},
+				{Kind: object.ProcedureKind},
+				{Kind: object.NameKind, Value: "for", Executable: true},
+			}}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("execute boundary for loop: %v", err)
+			}
+			if context.OperandStack.Len() != len(tc.want) {
+				t.Fatalf("for result depth=%d want=%d", context.OperandStack.Len(), len(tc.want))
+			}
+			for index, want := range tc.want {
+				got, err := context.OperandStack.At(index)
+				if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+					t.Fatalf("iteration %d=%#v,%v want integer %d", index, got, err, want)
+				}
+			}
+		})
+	}
+}
+
 func TestForOperatorExitOnFinalIteration(t *testing.T) {
 	context, _ := NewExecutionContext(8, 2, 40)
 	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
