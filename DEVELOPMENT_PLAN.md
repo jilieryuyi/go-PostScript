@@ -9493,11 +9493,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ## Increment 2336 — File.Close waits for in-flight endpoint I/O
-- [x] Audited File.Read, File.Write, and File.Close mutex scope; all hold the same mutex across host endpoint calls.
-- [x] Confirmed existing concurrent Close/CloseError coverage, avoiding duplicate tests for that behavior.
-- [ ] Add focused blocked-Read/blocked-Write versus Close regressions in object/object_test.go, reusing existing fixtures where possible.
-- [ ] Run focused concurrency tests repeatedly, object package tests, and the full Go suite locally; ignore CI.
-- Status: planned; no production or test source changes yet.
+- [x] Audited shared File.mu coverage across Read, Write, and Close.
+- [x] Added grouped blocked Read/Write versus Close regression coverage in object/object_test.go, reusing existing fixtures.
+- [x] Confirmed Close and the underlying closer remain pending until the active I/O completes.
+- [ ] Focused repeated tests, object package tests, and full suite remain pending local execution; CI ignored.
+- Status: implementation complete; runtime validation pending.
 - Plan: docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md.
 
 ### Increment 2336 implementation update
@@ -9509,7 +9509,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ### Increment 2337 — File.Close waits for an in-flight Flush
 - [x] Audited File.Flush and File.Close mutex coverage; both serialize host writer operations through File.mu.
-- [x] Added TestFileCloseWaitsForInFlightFlush to object/object_test.go, reusing blockingFileFlusher and countingFileCloser.
+- [x] Strengthened existing TestFileFlushSerializesWithClose in object/object_test.go, reusing blockingFileFlusher and countingFileCloser; removed duplicate standalone coverage.
 - [x] Verified test assertions cover pending Close/closer during blocked explicit Flush, explicit Flush completion before Close's final Flush, and exactly one endpoint Close.
 - [ ] Run focused test repeatedly, object package tests, and full Go tests locally; the connected GitHub repository interface does not provide local shell execution. CI remains ignored.
 - Test commit: 9c4070fe33a59f537ae523853a18bea545223e64.
@@ -9535,3 +9535,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ### Increment 2338 commit correction
 - Final test-file commit after making the uncomparable slice conversion explicit: 027281d5a3454e286658173a6e7d9e6dcb21c6e8 (supersedes the intermediate test commit noted above).
+
+
+## Increment 2339 — File nil-receiver API contract
+- [x] Audited all exported File methods for nil receiver behavior.
+- [x] Added TestFileNilReceiverPublicAPISafety to object/object_test.go, covering query defaults, marker no-ops, and I/O/lifecycle errors.
+- [ ] Run focused test, object package tests, and full Go suite locally; no local Go shell is available through the connected repository interface. CI ignored.
+- Completion: audit and regression implementation complete; runtime verification pending (approximately 80%).
+- Test commit: dc7e94a97748d01b09100088420539f57d66f4bc.
+- Plan: docs/plans/2026-12-22-file-nil-receiver-api-increment-2339.md.
