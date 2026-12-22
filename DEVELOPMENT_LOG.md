@@ -8464,3 +8464,12 @@
 - 保留原有并发顺序和结果断言，仅修改 object/object_test.go，无新增测试文件或生产代码改动。
 - 测试提交：7d95d41171227cc8ff8099639718cd2bcf0ffffa、a32afbcc68c8e76a631574fc3586b419b3a21055。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+## 2026-12-23 — Increment 2448：修复 reader.unblock 未定义构建错误
+- 用户提供的构建错误指出 blockingReadFlushFileReader 与 blockingAvailableFileReader 缺少 unblock 方法。
+- 为两个 fixture 增加 releaseOnce 与幂等 unblock()；对应测试实例注册 t.Cleanup。
+- TestFileFlushWaitsForInFlightRead 正常释放路径改为调用 unblock()，避免 Cleanup 再次关闭已关闭 channel。
+- 复核三个实例的清理注册，并确认 Cleanup 语句位于复合字面量之后。
+- 仅修改 object/object_test.go，无新增文件及生产代码修改。
+- 修复提交：1498d55ccb9bed34a070132959f06e865faeac51、ec4f5f15102ee5546968105af1dc9d577871613d、84e4912a849673bb966e3f436d9d3554de7885f8。
+- 本地 Go 测试尚未执行；CI 结果忽略。
