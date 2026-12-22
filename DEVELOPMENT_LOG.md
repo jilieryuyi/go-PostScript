@@ -6958,3 +6958,11 @@
 - Confirmed failed attempts must leave destination and operand stack unchanged while consumed stream bytes are not replayed; odd EOF nibble padding remains a separate successful EOF path.
 - Current implementation matches the asserted contract on static inspection. No speculative patch or additional test file was added.
 - Local execution was unavailable because GitHub DNS resolution failed in the execution environment; CI remains ignored.
+
+
+## 2026-12-22 — Increment 2154：修复字符串读取器 EOF 关闭生命周期
+- 根据 `TestReaderLookaheadRecoversAfterEOFCloseError/readhexstring_pending_high_nibble` 与 `TestStringReadersRecoverAfterDataAndErrorFromSameRead` 两组既有回归，定位到共同根因：`readStreamByte` 对 `readstring`、`readhexstring` 特判，观察到 EOF 后不关闭 File。
+- 删除该特判。所有读取操作在实际观察到 EOF 时均调用 `File.Close`；底层 Close 错误立即返回，因此不会错误提交部分目标字符串或操作数栈。
+- 保留暂态读取错误语义：首次 data+error 仍原样返回且不提交；重试读取后续数据，直到观察到 EOF 才关闭文件，Close 只执行一次。
+- 复用 `vm/vm_test.go` 中已有的 EOF lookahead、data+error 重试测试，没有新增测试文件。
+- 源码提交：`f374292a5e589c4c0b365368f65ba34b92c07aa6`。本地无法解析 github.com，未能克隆仓库执行 Go 测试；按要求忽略 CI。
