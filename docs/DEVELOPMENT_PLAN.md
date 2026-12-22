@@ -7938,3 +7938,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Reproduce against exact HEAD `f3a51e382dc2ec157697287f6b6c20509eb1666b`; local Go execution unavailable due to github.com DNS failure.
 - No production/test behavior changed; avoid speculative edits until the discrepancy is reproduced. CI ignored.
 - Audit note appended to Increment 2239 plan.
+
+
+## Increment 2241 — Empty composite snapshots and shared-file pushback
+- [x] Return nil empty snapshots consistently from Array/String read and executable snapshot APIs while preserving access and nil-receiver errors.
+- [x] Make UnreadByte pushback a single-byte Read result ahead of data appended through shared writes; remove obsolete continuation state.
+- [x] Update grouped object tests and remove stale VM test referencing the deleted deferred EOF auto-close helper.
+- [ ] Focused and full Go tests pending; CI ignored.
+- Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
+- Commits: `f6ffff943838e4570f1098875fb04c6a5cd5f4c5`, `df8f4b78362ae92632db02a15f05b1888c4cbcbe`, `fab9028775212b228f785f49b4841ea26cac03b2`, `49c2919d94f43807621fa715b49d604176f85df1`, `658587c75ea680241cf971db9547732908fcf511`, `6315e138fdf154687bb16e24c255910e37dec5cc`, `1ff219517c13fd1d5f765e5634eead480680d65a`.
