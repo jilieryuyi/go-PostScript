@@ -15659,6 +15659,14 @@ func (r *negativeBufferedDiscardReader) Buffered() int {
 	return -1
 }
 
+type zeroBufferedDiscardReader struct {
+	*failingDiscardReader
+}
+
+func (r *zeroBufferedDiscardReader) Buffered() int {
+	return 0
+}
+
 func (r *failingDiscardReader) Discard(n int) (int, error) {
 	r.discardCalls++
 	return r.discardN, r.discardErr
@@ -15866,6 +15874,28 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 					t.Fatalf("Read after failed Flush = %d, %q, %v; want preserved byte a", n, one[0], err)
 				}
 			})
+		}
+	})
+
+	t.Run("zero Buffered count skips Discard and drains underlying input", func(t *testing.T) {
+		base := &failingDiscardReader{Reader: strings.NewReader("remaining"), discardN: 0}
+		reader := &zeroBufferedDiscardReader{failingDiscardReader: base}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("Flush: %v", err)
+		}
+		if base.discardCalls != 0 {
+			t.Fatalf("Discard calls = %d, want 0 for empty buffer", base.discardCalls)
+		}
+		if !file.eof || file.hasPending || file.canUnread {
+			t.Fatalf("state after Flush: eof=%v pending=%v canUnread=%v; want stable EOF", file.eof, file.hasPending, file.canUnread)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after Flush = %d, %v; want stable EOF", n, err)
 		}
 	})
 
