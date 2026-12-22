@@ -4203,3 +4203,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归和静态审查完成，运行验证待执行（约 80%）。
 - 测试提交：c1b4d4beeb1706886e5a18157bf9c45afd15899f。
 - 计划归档：docs/plans/2026-12-22-file-close-clears-terminal-metadata-increment-2340.md。
+
+
+## Increment 2341 — File.CloseError 生命周期可见性
+- [x] 审查 CloseError/Close 的锁与既有错误、幂等性测试。
+- [x] 增强既有 TestFileClosePreservesNestedFlushAndCloseErrorCauses，增加首次 Close 前 CloseError 必须为 nil 的断言；保留 Close 后及重复 Close 后原始错误原因仍可查询的断言。
+- [x] 复用 object/object_test.go，无生产代码修改，无新增测试函数或文件。
+- [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地 Go 环境执行；忽略 CI。
+- 完成度：回归和静态检查完成，运行验证待执行（约 80%）。
+- 测试提交：b6dc1ecfdc7332b4208de52f1916b388935c469f。
+- 计划归档：docs/plans/2026-12-22-file-closeerror-lifecycle-increment-2341.md。
