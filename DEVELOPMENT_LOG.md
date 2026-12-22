@@ -8898,3 +8898,12 @@
 - 未修改生产代码；未新增测试函数、fixture 或测试文件。
 - 测试提交：16c7db5a03cc266740c825075e71eeb899c65d17。
 - Go 测试待本地执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2496：空 discard-unread 写入保留共享 EOF
+- 扩展 `TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite`：在 EOF 已观察后分别执行 nil 与非 nil 空切片 `WriteDiscardingUnread`。
+- 验证空写入保留 EOF 和最后读取字节的 unread eligibility，不创建 pushback；BytesAvailable 继续报告耗尽，Read 继续返回 EOF。
+- 验证最后读取字节仍可 Unread 并读回，随后再次观察 EOF；之后原有成功写入路径仍验证新 epoch 正常开启。
+- 未修改生产代码；无新增测试函数、fixture 或测试文件。
+- 测试提交：8f6297c9cc7098a29a9a78f8b57da08e45c0c022。
+- Go 测试待本地执行；CI 结果忽略。
