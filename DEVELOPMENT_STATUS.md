@@ -3618,3 +3618,21 @@ ASCII 后续 token 的输入字节是 `x `（未带 `/`）。词法器正确地�
 
 提交：`9c63ad7363049f55f556faa0e2823a206bda6f4f`。
 
+## Increment 2203 — IMPLEMENTED / VALIDATION PENDING
+
+### Root cause
+BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runtime-backed `*object.Array`，元素不存放在 `object.Object.Children`。旧测试仅检查 Children，导致误报为 BOS 内容不正确。
+
+### Changes
+- 在既有 `TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads` 中识别 runtime-backed array，检查长度并用 `Get(0)` 读取元素。
+- 兼容 Value 为 nil 时的 inline Children 表示；拒绝其他未知 payload。
+- 未修改生产解析逻辑或新增测试文件。
+
+### Acceptance
+- [x] 断言兼容两种数组表示。
+- [x] 验证唯一元素仍必须是整数 42。
+- [x] 提交至 main。
+- [ ] 专项和全量 Go 测试通过（尚未执行；忽略 CI）。
+
+提交：`d19fc826ca071efa30e3ee1e6ff1c2b1ad6562a2`。
+
