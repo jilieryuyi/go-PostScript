@@ -10901,3 +10901,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修改集中在 object/file.go 与现有 object/object_test.go，无新增测试文件。
 - [ ] 本地定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s 待执行；忽略 CI 结果。
 - 完成度：源码、测试和远程文档更新完成，运行验证待执行（约 85%）。
+
+## Increment 2467 — Flush 部分读取错误后的 UnreadByte 历史失效
+
+- [x] 审查 Flush drain 在 wrapper pushback 存在时读取底层输入的状态转换。
+- [x] 确认底层 Read 成功消费新字节后，即使 wrapper pushback 仍排队，上一轮 lastReadByte 也已过期，不能继续允许 UnreadByte。
+- [x] 修正 Flush drain：任意 n>0 的底层读取均撤销 canUnread；不清除 hasPending/pendingByte，确保 pushback 仍先于延迟错误交付。
+- [x] 在既有 object/object_test.go 增加 data+non-EOF error 场景：读取并回推 a，Flush 消费 b 后返回错误，断言 pushback 保留、canUnread 撤销且 UnreadByte 被拒绝。
+- [ ] 执行新增专项测试、相关 Flush/pushback/deferred-error 测试、go test ./object -count=1 及 go test ./... -count=1 -v -timeout 10s；本轮 GitHub 文件接口无法执行 Go 命令，CI 结果忽略。
+- 完成度：生产修复、集中回归测试及远程静态复核已完成；运行验证待执行（约 85%）。
