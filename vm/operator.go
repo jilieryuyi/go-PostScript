@@ -2915,6 +2915,9 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 			if parseErr != nil {
 				return object.Object{}, false, parseErr
 			}
+			if file.HasDeferredDataEOF() {
+				file.MarkDataEOFOrigin("token")
+			}
 			return tokenObject, found, nil
 		}
 		buffer = append(buffer, value)
@@ -4976,7 +4979,7 @@ func operatorReadString(c *ExecutionContext) error {
 	// A deferred data+EOF condition already present at entry belongs to
 	// the operator that consumed that input (for example token/readline).
 	// This invocation only owns a deferred EOF that it causes itself.
-	inheritedDeferredEOF := file.DataEOFOrigin() != "" && file.DataEOFOrigin() != "readhexstring"
+	inheritedDeferredEOF := file.DataEOFOrigin() != "" && file.DataEOFOrigin() != "readstring"
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
 		deferredDataEOF := !inheritedDeferredEOF
@@ -5076,6 +5079,9 @@ func operatorReadLine(c *ExecutionContext) error {
 	}
 	if !terminated && len(line) == target.Len() {
 		return fmt.Errorf("vm: readline: rangecheck: string filled before line terminator")
+	}
+	if file.HasDeferredDataEOF() {
+		file.MarkDataEOFOrigin("readline")
 	}
 	if err := target.PutRange(0, line); err != nil {
 		return err
