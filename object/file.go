@@ -179,7 +179,7 @@ func (f *File) Read(p []byte) (int, error) {
 		// Preserve a queued terminal result, but after a shared writer has
 		// reopened the input epoch, coalesce the restored byte with newly
 		// published endpoint bytes when the caller's buffer has room.
-		if f.pendingErr != nil || f.eof || len(p) == 1 || !f.coalescePending {
+		if f.pendingErr != nil || f.eof || len(p) == 1 {
 			f.coalescePending = false
 			return 1, nil
 		}
@@ -223,6 +223,9 @@ func (f *File) Read(p []byte) (int, error) {
 		}
 		if err == io.EOF {
 			f.eof = true
+			// The caller has now observed the deferred data-bearing EOF.
+			// Do not keep reporting it as pending to BytesAvailable.
+			f.pendingDataEOF = false
 		}
 		return 0, err
 	}
