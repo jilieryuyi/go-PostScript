@@ -12489,3 +12489,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 未执行 Go 测试；需验证本次 repeated partial Flush 用例、Write 后 queued pushback/UnreadByte 用例及全量测试。CI 忽略。
 - 完成度：生产逻辑修复和计划记录已提交，测试验证待执行（约 85%）。
 - Commit: `29fa0800012048ede7275e57b5429286b56f6eb1`.
+
+
+## Increment 2614 — 区分 Discard 撤销与 Write 后 pushback 交付的新 unread 资格
+
+- [x] 定位 2613 回归：统一在 pushback 交付时设置 `canUnread=true`，会重新激活 invalid/partial Discard 已撤销的 host-read 历史。
+- [x] 在 `File` 增加 `pendingUnreadRevoked`，独立记录 queued pushback 是否因 Buffered/Discard 异常计数或正数 Discard 推进而失去 unread 资格。
+- [x] pushback 入队时清除此标记；消费时仅当未被 Discard 撤销才恢复 `canUnread`，随后清除标记。
+- [x] 保留 Write 语义：Write 只使旧 host-read 快照失效，不设置 Discard 撤销标记，因此交付 queued pushback 仍可建立新的逻辑读取位置。
+- [x] 覆盖现有 invalid count（含 host error）、later invalid Discard、alternating invalid/partial Discard 测试断言；继续复用 `object/object_test.go`，不新增测试文件。
+- [ ] 定向 Object 回归与完整 `go test ./... -count=1 -v -timeout 300s` 尚未执行；当前连接环境无法提供本地 Go 执行环境。CI 结果忽略。
+- 完成度：生产状态机修复和静态核对完成，运行验证待执行（约 85%）。
+- Commit: `a5ef808891104a56d5eae7a6c268f7d15cfafaaa`。
