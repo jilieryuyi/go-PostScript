@@ -9012,3 +9012,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 首次空快照修复提交：61e7969b6aa530ea1689c5f0542022ee833fb3db
 - VM 测试契约提交：755602d38107d5b0ff995ff8fa8f126fbdc57196
 - ExecutableValues 一致性补充提交：61e7969b6aa530ea1689c5f0542022ee833fb3db
+
+### Increment 2301 — 统一空 String 快照语义并复核共享 pushback 读取边界
+
+- [x] 将 String.Bytes() 与 String.ExecutableBytes() 的空内容成功快照统一为 nil, nil；nil receiver 仍返回 nil 与错误。
+- [x] 复核 Array.Values()、Array.ExecutableValues() 已在 Increment 2300 统一为空快照 nil, nil；不重复修改。
+- [x] 复核 VM 共享端点测试在 main 上已断言 pushback 与共享 Write 追加数据合并为 abc，与 object 层 pushback + appended data 测试保持一致。
+- [x] 保持同模块测试集中在 object/object_test.go 与 vm/vm_test.go，不新增测试文件。
+- [ ] 运行 TestEmptyCompositeSnapshotSemantics 与 TestSharedReadWriteEndpointInterleavesUnreadAndEOFRecovery。
+- [ ] 执行 go test ./object ./vm -count=1 -timeout 10s。
+- [ ] 执行完整 go test ./... -count=1 -v -timeout 10s；忽略 CI 结果。
+- 状态：String.Bytes() 与 ExecutableBytes() 的空快照修复已随 Increment 2300 补充提交 2b16d51119cca9ae37187e42b6bbdea98f6071fc 合入 main；Array 空快照和 VM 断言也已在 main。当前 GitHub 文件接口不能执行 Go 命令，以上测试仍待本地验证。用户报告中的 []byte{} 与 []Object{} 失败表现为本地执行版本未包含这些 main 修复；请先同步最新 main 再复测。
+- 代码提交：2b16d51119cca9ae37187e42b6bbdea98f6071fc
