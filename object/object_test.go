@@ -24583,6 +24583,31 @@ func TestFileBytesAvailablePrefersUsableLenAndFallsBackToBuffered(t *testing.T) 
 		}
 	})
 
+	t.Run("zero Len takes precedence over Buffered and still counts pushback", func(t *testing.T) {
+		reader := &dualAvailabilityReader{
+			Reader:        bytes.NewReader([]byte("x")),
+			lenValue:      0,
+			bufferedValue: 7,
+		}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable with zero Len = %d, %v; want 0 rather than Buffered 7", available, err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable with zero Len and pushback = %d, %v; want 1", available, err)
+		}
+	})
+
 	t.Run("Buffered is fallback when Len is unknown", func(t *testing.T) {
 		reader := &dualAvailabilityReader{
 			Reader:        bytes.NewReader([]byte("data")),
