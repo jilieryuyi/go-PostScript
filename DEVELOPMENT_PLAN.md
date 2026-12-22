@@ -12250,3 +12250,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划：`docs/plans/2026-12-23-object-shared-flush-deferred-data-eof-increment-2593.md`。
 
 - 复核 `UnreadByte` 实现后修正前置状态断言：pushback 刚入队时 `coalescePending=false`，由共享 writer Flush 再将其置为 true。修正提交：`a74bcbf32a46dc255b458da0b9a97652bf6a6edd`。
+
+
+## Increment 2594 — 连续共享 writer Flush 失败与 deferred EOF pushback
+- [x] 在现有共享 writer Flush 错误子测试中，增加第一次失败后的第二次连续失败场景。
+- [x] 断言第二次失败不触发额外 host read、不消费或重排 pushback、不恢复旧 deferred data EOF ownership，也不关闭文件。
+- [x] 断言 pushback 的 `canUnread` 与 `coalescePending` 保持有效，EOF ownership 仍清空。
+- [x] 修改集中在 `object/object_test.go`，无新增 fixture、测试文件或生产代码。
+- [ ] 定向 Object 测试及全量 Go 测试待本地执行；CI 忽略。
+- 完成度：静态审查和回归更新 100%；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-repeated-errors-deferred-eof-increment-2594.md`。
