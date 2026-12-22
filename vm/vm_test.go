@@ -48210,6 +48210,10 @@ func TestManagedArrayNestedIntervalPutFailuresPreserveOperandsAndBacking(t *test
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40)})
+			observer, err := backing.Slice(0, backing.Len())
+			if err != nil {
+				t.Fatal(err)
+			}
 			view, err := backing.Slice(1, 3)
 			if err != nil {
 				t.Fatal(err)
@@ -48234,10 +48238,28 @@ func TestManagedArrayNestedIntervalPutFailuresPreserveOperandsAndBacking(t *test
 			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
 				t.Fatal("failed put changed operand stack")
 			}
-			for i, want := range []int64{10, 20, 30, 40} {
-				got, err := backing.Get(i)
-				if err != nil || got.Value != want {
-					t.Fatalf("backing[%d] = %#v, %v; want %d", i, got, err, want)
+			if observer.Access() != tc.access {
+				t.Fatalf("view restriction not shared with backing observer: got %v, want %v", observer.Access(), tc.access)
+			}
+			var values []object.Object
+			var readErr error
+			switch observer.Access() {
+			case object.ReadWrite, object.ReadOnly:
+				values, readErr = observer.Values()
+			case object.ExecuteOnly:
+				values, readErr = observer.ExecutableValues()
+			case object.NoAccess:
+				// NoAccess intentionally forbids every public read path.
+			}
+			if readErr != nil {
+				t.Fatalf("read backing through observer: %v", readErr)
+			}
+			if values != nil {
+				for i, want := range []int64{10, 20, 30, 40} {
+					got := values[i]
+					if got.Kind != object.IntegerKind || got.Value != want {
+						t.Fatalf("backing[%d] = %#v; want %d", i, got, want)
+					}
 				}
 			}
 		})
@@ -48336,6 +48358,10 @@ func TestManagedArrayNestedIntervalGetFailuresPreserveOperandsAndBacking(t *test
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			backing := object.ArrayFrom([]object.Object{integer(10), integer(20), integer(30), integer(40), integer(50)})
+			observer, err := backing.Slice(0, backing.Len())
+			if err != nil {
+				t.Fatal(err)
+			}
 			outer, err := backing.Slice(1, 5)
 			if err != nil {
 				t.Fatal(err)
@@ -48364,10 +48390,28 @@ func TestManagedArrayNestedIntervalGetFailuresPreserveOperandsAndBacking(t *test
 			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
 				t.Fatal("failed get changed operand stack")
 			}
-			for i, want := range []int64{10, 20, 30, 40, 50} {
-				got, err := backing.Get(i)
-				if err != nil || got.Kind != object.IntegerKind || got.Value != want {
-					t.Fatalf("backing[%d] = %#v, %v; want %d", i, got, err, want)
+			if observer.Access() != tc.access {
+				t.Fatalf("view restriction not shared with backing observer: got %v, want %v", observer.Access(), tc.access)
+			}
+			var values []object.Object
+			var readErr error
+			switch observer.Access() {
+			case object.ReadWrite, object.ReadOnly:
+				values, readErr = observer.Values()
+			case object.ExecuteOnly:
+				values, readErr = observer.ExecutableValues()
+			case object.NoAccess:
+				// NoAccess intentionally forbids every public read path.
+			}
+			if readErr != nil {
+				t.Fatalf("read backing through observer: %v", readErr)
+			}
+			if values != nil {
+				for i, want := range []int64{10, 20, 30, 40, 50} {
+					got := values[i]
+					if got.Kind != object.IntegerKind || got.Value != want {
+						t.Fatalf("backing[%d] = %#v; want %d", i, got, want)
+					}
 				}
 			}
 		})
