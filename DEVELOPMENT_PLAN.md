@@ -11796,3 +11796,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 与 Increment 2554 的 pushback 保留场景形成对照；复用既有测试函数及 `sharedFlushAppendStream`，无新增测试函数/fixture/文件，无生产代码修改。
 - [ ] 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归测试与开发记录已提交；Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2556 — 共享 Flush 发布新数据后替换 deferred data EOF
+
+- [x] 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中增加共享 ReadWrite 场景：reader 先返回数据+EOF，调用方 UnreadByte 后 writer Flush 发布新字节。
+- [x] 验证 input drain 消费新字节并再次遇到 EOF 时，成功 Flush 丢弃旧 pushback/deferred data EOF，改由当前 `flushfile` 建立 EOF ownership。
+- [x] 断言发布字节只消费一次，`pendingDataEOF` / `coalescePending` 清除，EOF 交付后 `flushfile` ownership 保留且文件不关闭。
+- [x] 复用既有测试函数及 `sharedFlushAppendStream`，无生产代码修改、无新增测试函数/fixture/文件。
+- [ ] 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归测试与开发记录已提交；Go 运行验证待本地执行（约 85%）。
