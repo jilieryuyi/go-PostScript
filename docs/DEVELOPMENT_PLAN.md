@@ -7954,3 +7954,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Confirmed all four empty snapshot methods return nil snapshots, shared pushback reads separately, and obsolete VM helper references are absent.
 - [x] Recorded that the supplied repeated output is stale relative to current `main`; no speculative code changes.
 - [ ] Await focused/full test rerun against the exact HEAD; local Go test execution unavailable. CI ignored.
+
+
+## Increment 2243 — Deferred EOF close propagation and regression alignment
+- [x] Distinguish deferred data+EOF from EOF discovered by a later read; readstring/readhexstring close only on the deferred terminal case and propagate close errors atomically.
+- [x] Align VM anchorsearch empty-prefix assertion with nil snapshot semantics.
+- [x] Align VM shared ReadWrite pushback test with one-byte pushback reads.
+- [ ] Focused/full Go tests pending; local execution unavailable. CI ignored.
+- Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md` (Increment 2243 follow-up).
