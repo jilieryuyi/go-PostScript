@@ -12553,3 +12553,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户反馈当前 main 工作树 `go test ./... -count=1 -v -timeout 300s` 全部通过；按要求不重复执行。
 - 完成度：分支审查、现有测试映射及全量测试验证完成（100%）。
 - 本增量仅更新开发计划；无生产代码变更。
+
+
+
+## Increment 2618 — Lexer numeric boundaries and Parser token-stream preflight
+
+- [x] Reconcile historical Increment 1383 numeric/radix audit against current main: decimal integer overflow, real grammar, exponent forms, radix 2–36, unsigned radix payload semantics and malformed-token recovery are already covered in the consolidated Lexer tests.
+- [x] Reconcile Increment 1384 IEEE-754 underflow audit: exact 2^-1075 midpoint, adjacent decimal values, positive/negative values and Float64bits signed-zero/minimum-subnormal assertions are present; local Go ParseFloat cross-check is recorded in the archive.
+- [x] Apply user-provided full-suite result to close outstanding runtime validation: `go test ./... -count=1 -v -timeout 300s` passed on current main; do not rerun. CI ignored.
+- [x] Review Parser's `validateTokenStreamSourceOrder`, source span/coordinate validation, EOF uniqueness/finality, structural payload preflight, atom and homogeneous-array payload validation, and resolver side-effect ordering.
+- [x] Confirm parser preflight rejects malformed or out-of-order externally supplied token streams before consuming earlier tokens or invoking a configured resolver; Parse remains single-flight via sync.Once.
+- [x] Compare with existing consolidated `parser/parser_test.go` coverage for missing/trailing EOF, malformed token payloads, source-order/coordinate errors, resolver panic and callback side-effect preflight; no evidenced gap requiring duplicate tests.
+- [x] No production change or new test file warranted by this audit.
+- 完成度：审查、历史计划状态协调及全量测试验证完成（100%）。
+- 本增量仅更新开发计划与 1384 归档记录。
