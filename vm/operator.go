@@ -4889,7 +4889,7 @@ func writeFileBytes(file *object.File, data []byte, operator string) error {
 	if len(data) == 0 {
 		return nil
 	}
-	n, err := file.Write(data)
+	n, err := file.WriteDiscardingUnread(data)
 	if err != nil {
 		return fmt.Errorf("vm: %s: %w", operator, err)
 	}
