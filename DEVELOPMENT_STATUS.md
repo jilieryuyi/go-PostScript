@@ -5669,3 +5669,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 验证重试后输出严格为 TU、BytesAvailable 为 2，最终 EOF 稳定；新 epoch 不复活旧 EOF/deferred EOF，且 unread/pushback/coalesce 状态均清理。
 - 复用既有 object/object_test.go 测试函数及 sharedWriteCountStream，无生产代码修改、无新增文件/函数/fixture。测试提交：`c5af99c4cbf7eb100f82525471b08c2c270cae03`。
 - [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2544 — TEST EXTENDED / GO TEST RUN PENDING
+- 在既有 partial Flush + WriteDiscardingUnread 部分写入场景中，将剩余后缀 W 改由普通 Write 完成，覆盖 Flush 管线内的反向 API 切换。
+- 验证 staged 仍为 YZW，后续部分 Flush 发布顺序仍为 XYZW；pushback/unread/coalesce 状态清理，原 deferred read error 保留并按既有顺序交付。
+- 复用既有 object/object_test.go 测试及 sharedFlushAppendStream，无生产代码修改、无新增文件/函数/fixture。测试提交：`b954640d75d6ce427cf50fede38f59d6f3de450a`。
+- [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
