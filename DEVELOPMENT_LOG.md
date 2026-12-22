@@ -9924,3 +9924,11 @@
 ## 2026-12-23 — for iteration value found in stopped-exit output
 - User supplied the actual prefix for Increment 2645: `10, 1, 1, 5, false...`; the extra `1` is consistent with `operatorFor` publishing its current iteration value before executing the for body. The test's expected sequence currently omits that value, but the report was truncated and the exact full sequence/count is unavailable. Increment 2646 also reports depth 14 vs 16; its full sequence was not included. Updated both diagnostics to compact `Kind:Value` output to make the next report readable. Diagnostic commit: `65760782de1242c03d43bb4b5d8449449d31a478`. Do not alter production control-flow or final expected counts until complete sequences establish the precise iteration/continuation behavior.
 - `vm/operator.go` shows `advanceForMarker` pushes `marker.current` before scheduling each iteration body, and `operatorFor` pushes the initial value when the range is non-empty. Thus the current iteration value is an intentional operand-stack result, not an execution-stack leak.
+
+
+## 2026-12-23 — Increment 2653 verified; Increment 2654 added
+- User reports `go test ./... -count=1 -v -timeout 300s` passed; recorded Increment 2653 as verified without rerunning tests. CI results ignored.
+- Added `TestExitCrossesNestedStoppedScopesToRepeat` to existing `vm/vm_test.go`, covering repeat → stopped → stopped → exit.
+- Verified statically that exit targets the repeat outside both stopped operators: neither stopped emits false, the repeat's remaining iteration and trailing body work are discarded, prior side effects remain, and execution resumes after repeat.
+- Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
+- No production changes and no new test file. Test execution pending user feedback; CI ignored.
