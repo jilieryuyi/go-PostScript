@@ -8589,3 +8589,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行三个 flushfile 回归用例及完整 `go test ./... -count=1 -v -timeout 10s`；GitHub 文件接口不能执行 Go 命令，忽略 CI。
 - 状态：独立 EOF 状态与字符串读取判断已提交 main；测试待本地执行。
 - 提交：b7a8e49e947095d601ddde885d1d2cc908424773、59f92eeb67289dd994938d0321a73a4a4ea1f534、60f34cf890f5300d710da2e22f6a0bf7275067fa。
+
+
+## Increment 2244 — 修正字符串读取的部分数据 EOF 归属
+- [x] 复核 readhexstring 两个 Close 错误回归：底层 Reader 返回 data+EOF 时，File 将 EOF 延迟到下一次 Read；字符串读取此前仅在入口已有 owner 或零输入 EOF 时关闭，漏掉了本操作消费的最后数据所携带的 EOF。
+- [x] readstring/readhexstring 在每次 Read 前快照 HasDeferredDataEOF，并在交付 EOF 时结合 DataEOFOrigin 判断该 data+EOF 是否由当前操作建立；只对本操作拥有的 data+EOF 执行 Close，保留 Close 错误的原子传播。
+- [x] 修复 readline 的 Bare-CR lookahead 回推：成功 UnreadByte 后立即记录 readline EOF owner，使后续字符串读取即使消费回推字节并继续读到终止 EOF，也不会夺取上游文件关闭权。
+- [x] 复用现有 TestFileStringReadersPropagateCloseErrorsAfterPartialEOF、TestReadLineBareCRPushbackIsConsumedByStringReaders 及既有 EOF/Flush 所有权测试；未新建测试文件。
+- [ ] 执行上述专项测试及完整 go test ./... -count=1 -v -timeout 10s；GitHub 文件接口不能执行 Go 命令，忽略 CI。
+- 状态：生产代码已提交 main；测试待本地执行。
+- 提交：62acdb517f9156a2992b0e7897a173eef002db45。
