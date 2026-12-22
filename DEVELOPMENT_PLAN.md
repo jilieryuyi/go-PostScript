@@ -11235,3 +11235,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行专项测试和全仓 Go 测试；当前接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归测试与计划记录已提交，Go 运行验证待执行（约 85%）。
 - 计划归档：`docs/plans/2026-12-23-successful-discard-write-reopens-shared-eof-increment-2499.md`。
+
+
+## Increment 2500 — discard-unread 写入清除延迟共享 EOF 与 pushback
+- [x] 扩展既有 `TestReadWriteFilePreservesPushbackWhenSuccessfulWriteClearsDeferredEOF`，覆盖 pushback 与 deferred EOF 同时待处理时的成功 `WriteDiscardingUnread`。
+- [x] 验证正数字节提交后 pushback、`eof`、`pendingErr` 和 `pendingDataEOF` 均清除。
+- [x] 验证 `BytesAvailable` 仅报告新提交字节，新字节可读，随后再次得到 EOF。
+- [x] 复用现有 fixture 和测试函数，无生产代码修改，无新增测试文件。
+- [ ] 执行专项测试及全仓 Go 测试；当前接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归覆盖与计划记录已提交，Go 运行验证待执行（约 85%）。
+- 计划归档：`docs/plans/2026-12-23-discard-write-clears-deferred-shared-eof-increment-2500.md`。
