@@ -30869,3 +30869,77 @@ func TestFileBytesAvailableSerializesWithInFlightSharedWriteDiscardingUnread(t *
 		t.Fatal("BytesAvailable or WriteDiscardingUnread unexpectedly closed the File")
 	}
 }
+
+
+func TestFileUnreadByteSerializesWithInFlightSharedWriteDiscardingUnread(t *testing.T) {
+	stream := &blockingSharedReadWriteFile{
+		writeStarted: make(chan struct{}),
+		writeRelease: make(chan struct{}),
+		readStarted:  make(chan struct{}),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(stream.unblock)
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'r' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, r, nil", n, one[0], err)
+	}
+	if !file.canUnread {
+		t.Fatal("initial Read did not make the byte eligible for UnreadByte")
+	}
+
+	writeResult := make(chan error, 1)
+	go func() {
+		n, err := file.WriteDiscardingUnread([]byte("payload"))
+		if err == nil && n != len("payload") {
+			err = fmt.Errorf("WriteDiscardingUnread() = %d, nil; want %d", n, len("payload"))
+		}
+		writeResult <- err
+	}()
+	select {
+	case <-stream.writeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("WriteDiscardingUnread did not enter the blocking shared endpoint")
+	}
+
+	unreadStarted := make(chan struct{})
+	unreadResult := make(chan error, 1)
+	go func() {
+		close(unreadStarted)
+		unreadResult <- file.UnreadByte()
+	}()
+	select {
+	case <-unreadStarted:
+	case <-time.After(time.Second):
+		t.Fatal("UnreadByte goroutine did not start")
+	}
+	select {
+	case err := <-unreadResult:
+		t.Fatalf("UnreadByte completed while WriteDiscardingUnread was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	stream.unblock()
+	select {
+	case err := <-writeResult:
+		if err != nil {
+			t.Fatalf("in-flight WriteDiscardingUnread: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for WriteDiscardingUnread completion")
+	}
+	select {
+	case err := <-unreadResult:
+		if err == nil || !strings.Contains(err.Error(), "no byte is available to unread") {
+			t.Fatalf("UnreadByte after WriteDiscardingUnread = %v; want unavailable-byte error", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("UnreadByte did not complete after WriteDiscardingUnread released the File lock")
+	}
+	if file.hasPending || file.canUnread || file.IsClosed() {
+		t.Fatalf("state after serialized UnreadByte: hasPending=%v canUnread=%v closed=%v; want false, false, false", file.hasPending, file.canUnread, file.IsClosed())
+	}
+}
