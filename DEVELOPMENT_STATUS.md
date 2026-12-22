@@ -5502,3 +5502,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用现有测试函数和 `sharedFlushAppendStream`；未修改生产代码、未新增测试文件/函数/fixture。
 - 测试提交：`97c60f656153fe81a2434f453e44af3eb62508fb`；断言位置校正提交：`4f2160fa854e59e8db962fa8f45f69d680198ae6`。
 - [ ] 专项、`go test ./object -count=1`、全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
+
+## Increment 2517 — ASSERTION FIXED / GO TEST PENDING
+- 用户报告 `TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF` 在部分 Flush 后实际返回 `BytesAvailable=1`，原断言错误期待 2。
+- 根因：fixture `sharedFlushAppendStream` 没有实现 `Len()`/`Buffered()`，底层已发布字节数不可查询；`BytesAvailable` 只能返回已知 pushback 数量 1。实现行为符合接口语义。
+- 将断言修正为 1，并修正 Increment 2516 开发记录中“部分 Flush 后可用量为 2”的错误描述。未修改生产代码。
+- 测试修复提交：`93efe2b7f9cd2ade8cb8fdf95da60d7cf992461a`；文档更正提交：plan `36fd2407`、status `16dbdc52`、log `4e0e7faa`。
+- [ ] 专项、`go test ./object -count=1`、全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
