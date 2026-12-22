@@ -6773,3 +6773,10 @@
 - Reconciled the repeated 294-case report against the current `main` source. The Increment 2127 observer-ordering fix is present: `newBacking(t)` captures the full-range alias before view construction/restriction, and `assertBacking` reuses it.
 - The supplied failure locations do not match current source: current line 48068 is the `SetAccess` error check, while the sole `create backing observer` call is in the early fixture constructor at line 47999. The repeated report therefore comes from a checkout predating the Increment 2127 source commit, or otherwise not synchronized to current `main`.
 - No speculative production/test change made. Next action is to fast-forward/synchronize the failing checkout to `main` and rerun the focused regression. CI ignored.
+
+
+## 2026-12-22 — Increment 2129
+- Fixed the repeated false-positive operand-stack atomicity failures caused by test snapshots using `append([]object.Object(nil), stack...)`: a non-nil empty stack was copied as nil, and `reflect.DeepEqual` then reported a mutation despite unchanged stack contents/state.
+- Added `cloneObjectSliceForTest`, which preserves nilness while cloning, and replaced all 226 lossy object-slice clone expressions in `vm/vm_test.go`. Added a focused regression for nil and non-nil empty slices.
+- The `index`/`roll` implementation was not changed; its underflow path already preserves the stack. Kept tests consolidated in the existing file.
+- Source commit: `eead06951a0d904daa9073c3e8dcf3b3c94a6a1f`. Go tests cannot be run through the remote GitHub editing interface; runtime verification pending. CI ignored.
