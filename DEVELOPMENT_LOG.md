@@ -8333,3 +8333,11 @@
 - 验证无重复、丢失或重排，Close 不改变最终输出；只修改 object/object_test.go，无生产代码与新增文件。
 - 测试提交：660ef0765f9b07f1134af835e898c0d448e6c8e5。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2434：部分 Flush 失败后的多个并发 Write
+- 新增并发回归：暂存 AB，Flush 仅发布 A 后返回错误并阻塞；并发 Write(C)/Write(D) 同时排队。
+- 不依赖 mutex waiter FIFO；以 endpoint 实际接收顺序为准，验证重试 Flush 后完整发布序列与接收序列一致（BCD 或 BDC），无重复、丢失或重排。
+- 验证 Close 不改变最终输出；只修改 object/object_test.go，无生产代码与新增文件。
+- 测试提交：cdd2d514964f626f3ef66b8dd9ff528ce9b7f52a。
+- 本地 Go 测试尚未执行；CI 结果忽略。
