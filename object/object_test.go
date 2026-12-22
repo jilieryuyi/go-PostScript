@@ -15420,6 +15420,40 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		}
 	})
 
+	t.Run("shared writer Flush error invalidates prior flushfile EOF without publication", func(t *testing.T) {
+		stream := &sharedFlushAppendAvailabilityStream{sharedFlushAppendStream: &sharedFlushAppendStream{}}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		if err := file.Flush(); err != nil { t.Fatalf("initial Flush: %v", err) }
+		if !file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" || file.pendingErr != io.EOF {
+			t.Fatalf("initial state: flushed=%v origin=%q pendingErr=%v; want flushfile EOF", file.WasFlushedToEOF(), file.DataEOFOrigin(), file.pendingErr)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable at flushed EOF = %d, %v; want -1, nil", available, err)
+		}
+
+		flushErr := errors.New("shared writer Flush failed without publication")
+		stream.flushErr = flushErr
+		if err := file.Flush(); !errors.Is(err, flushErr) {
+			t.Fatalf("failed writer Flush = %v; want %v", err, flushErr)
+		}
+		if stream.flushes != 2 || stream.readCalls != 1 || len(stream.readable) != 0 || len(stream.staged) != 0 {
+			t.Fatalf("after failed writer Flush: flushes=%d readCalls=%d readable=%q staged=%q; want no publication and no input drain", stream.flushes, stream.readCalls, stream.readable, stream.staged)
+		}
+		if file.WasFlushedToEOF() || file.DataEOFOrigin() != "" || file.eof || file.pendingErr != nil || file.pendingDataEOF || file.IsClosed() {
+			t.Fatalf("state after failed writer Flush: flushed=%v origin=%q eof=%v pendingErr=%v pendingDataEOF=%v closed=%v; want prior EOF ownership invalidated and file open", file.WasFlushedToEOF(), file.DataEOFOrigin(), file.eof, file.pendingErr, file.pendingDataEOF, file.IsClosed())
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable after failed writer Flush = %d, %v; want known empty but not yet observed EOF (0, nil)", available, err)
+		}
+		if n, err := file.Read(make([]byte, 1)); n != 0 || err != io.EOF {
+			t.Fatalf("Read after failed writer Flush = %d, %v; want fresh host EOF probe", n, err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after fresh EOF observation = %d, %v; want -1, nil", available, err)
+		}
+	})
+
 	t.Run("shared Flush replaces deferred data EOF after publishing new bytes", func(t *testing.T) {
 		stream := &sharedFlushAppendStream{readable: []byte("a"), staged: []byte("b"), eofWithData: true}
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
