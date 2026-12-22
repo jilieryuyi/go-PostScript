@@ -9016,3 +9016,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Focused VM test and full `go test ./... -count=1 -v -timeout 10s` remain unexecuted because no local Go shell is available through the connected GitHub interface. CI results ignored.
 - Completion: static call-site audit and regression authoring 100%; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-vm-token-readline-recovery-increment-2506.md`.
+
+
+## Increment 2507 — VM Token to string-reader EOF ownership
+- [x] Audited `scanFileToken` EOF branches and `token` ownership marking; completed tokens with trailing delimiters leave deferred EOF for the next stream operation.
+- [x] Audited `operatorReadString` and `operatorReadHexString` inherited EOF handling.
+- [x] Confirmed existing grouped VM tests covered readline-to-string-reader EOF ownership but lacked token-to-string-reader coverage.
+- [x] Added `TestTokenThenStringReadersPreserveDeferredDataEOFOwnership` to existing `vm/vm_test.go`, table-driven over `readstring` and `readhexstring`, using data+EOF input.
+- [x] Asserted executable token result, empty substring/false, unchanged destination string, file remains open without host Close, and explicit Close invokes the host closer exactly once.
+- [x] Reused existing VM test file and existing `vmDataAndErrorReader`; no new fixture or production change.
+- [ ] Focused VM tests and full `go test ./... -count=1 -v -timeout 10s` not executed; the connected GitHub interface does not provide a local Go shell. CI results ignored.
+- Completion: static source audit and regression authoring 100%; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-vm-token-string-reader-eof-ownership-increment-2507.md`.
