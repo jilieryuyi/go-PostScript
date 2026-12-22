@@ -31382,7 +31382,6 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 	if err != nil {
 		t.Fatal(err)
 	}
-	var one [1]byte
 	if n, err := sequenceFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("sequence data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
 	}
