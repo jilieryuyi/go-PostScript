@@ -21796,3 +21796,49 @@ func TestArrayViewForIdentitySharesRestrictionsAcrossAliasEntryPoints(t *testing
 		t.Fatal("Identity widened NoAccess back to ReadOnly")
 	}
 }
+
+func TestProcedureObjectCopiesPreserveIdentityAccessState(t *testing.T) {
+	original := Object{
+		Kind:     ProcedureKind,
+		Children: []Object{{Kind: IntegerKind, Value: int64(23)}},
+		Identity: &Identity{},
+	}
+	copied := original
+	if copied.Identity != original.Identity {
+		t.Fatal("shallow Object copy did not preserve procedure Identity")
+	}
+
+	originalView, err := ArrayViewForIdentity(original.Children, original.Identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(original): %v", err)
+	}
+	if err := originalView.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("originalView.SetAccess(ReadOnly): %v", err)
+	}
+	if copied.Identity.Access() != ReadOnly {
+		t.Fatalf("copied Identity access = %v, want ReadOnly", copied.Identity.Access())
+	}
+
+	copiedView, err := ArrayViewForIdentity(copied.Children, copied.Identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(copied): %v", err)
+	}
+	if copiedView.Access() != ReadOnly {
+		t.Fatalf("copied view access = %v, want inherited ReadOnly", copiedView.Access())
+	}
+	if _, err := copiedView.Get(0); err == nil {
+		t.Fatal("copied view with ReadOnly identity unexpectedly rejected read")
+	}
+	if err := copiedView.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("copiedView.SetAccess(ExecuteOnly): %v", err)
+	}
+	if original.Identity.Access() != ExecuteOnly {
+		t.Fatalf("original Identity access = %v, want shared ExecuteOnly", original.Identity.Access())
+	}
+
+	// Replacing the copied Object's Identity must not mutate the original token.
+	copied.Identity = &Identity{}
+	if original.Identity.Access() != ExecuteOnly {
+		t.Fatalf("replacing copied Identity changed original access to %v", original.Identity.Access())
+	}
+}
