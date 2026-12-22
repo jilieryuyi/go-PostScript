@@ -10100,3 +10100,11 @@
 - Corrected the expected value to 7, matching the integer pushed immediately before `exit`; no production logic changed.
 - Reused the existing `vm/vm_test.go`; no new files. Awaiting user test feedback; CI ignored.
 - Fix commit: `94093cb179a471c3d5ac49b6ef4ca037263fbaf5`.
+
+
+## 2026-12-23 — Increment 2675 added
+- Added `TestExitCrossesSevenNestedStoppedScopesToFor` to the existing `vm/vm_test.go`, covering for → seven nested stopped operators → exit.
+- The regression asserts exit unwinds all seven stopped scopes and terminates for, skips remaining iterations, preserves the current for value and pre-exit side effect, discards post-exit sentinels at every level, and resumes outer execution.
+- Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
+- No production changes and no new test file. Test execution pending user feedback; CI ignored.
+- Test commit: `23301386b8f0bf5be81921821749a48410f320e6`.
