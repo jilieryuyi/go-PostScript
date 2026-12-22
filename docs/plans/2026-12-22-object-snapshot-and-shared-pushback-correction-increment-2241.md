@@ -53,3 +53,12 @@ The latest supplied 8-failure report matches assertions and build references tha
 - [x] Align the VM shared-endpoint test with the established one-byte pushback contract already asserted by object tests.
 - [x] Align the empty anchorsearch prefix assertion with the nil empty snapshot contract.
 - [ ] Focused/full Go tests pending; this environment cannot execute Go tests. CI ignored.
+
+
+## Increment 2244 — Re-audit repeated EOF/search/pushback report
+- [x] Verified current `vm/operator.go` includes deferred-data-EOF detection and propagates `File.Close()` errors in both `readstring` and `readhexstring`.
+- [x] Verified the anchorsearch binary-prefix case expects a nil empty prefix.
+- [x] Verified the shared ReadWrite endpoint VM test expects pushback `a` on the first Read and appended `bc` on the next Read.
+- [x] Confirmed the supplied output still reports the superseded expectations (nil close error, prior anchorsearch assertion, and a single `abc` read); it does not describe the current `main` test source.
+- [ ] Await a fresh test run after synchronizing the working tree to the exact current `main` HEAD `a26b00741172dd88c503e133dfc371c29bf4a5a4`. Do not add speculative changes to already-correct code.
+- Go tests were not executable in this environment; CI ignored.
