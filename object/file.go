@@ -50,6 +50,27 @@ func isNilFileEndpoint(endpoint any) bool {
 		return false
 	}
 }
+ // sameFileEndpoint reports whether the readable and writable capabilities
+ // refer to the same host endpoint. Pointer identity is checked explicitly so
+ // shared ReadWrite streams retain their ordering and deferred-error semantics.
+ func sameFileEndpoint(reader io.Reader, writer io.Writer) bool {
+ 	if isNilFileEndpoint(reader) || isNilFileEndpoint(writer) {
+ 		return false
+ 	}
+ 	readerValue := reflect.ValueOf(reader)
+ 	writerValue := reflect.ValueOf(writer)
+ 	if readerValue.Type() != writerValue.Type() {
+ 		return false
+ 	}
+ 	if readerValue.Kind() == reflect.Ptr {
+ 		return readerValue.Pointer() == writerValue.Pointer()
+ 	}
+ 	if !readerValue.Type().Comparable() {
+ 		return false
+ 	}
+ 	return readerValue.Interface() == writerValue.Interface()
+ }
+
 
 // NewFile wraps already-authorized I/O endpoints. The caller remains
 // responsible for path resolution, sandbox policy, and resource limits.
@@ -68,11 +89,7 @@ func NewFile(reader io.Reader, writer io.Writer, closer io.Closer, access FileAc
 	if isNilFileEndpoint(closer) {
 		closer = nil
 	}
-	sharedIO := false
-	readerType := reflect.TypeOf(reader)
-	if readerType != nil && readerType == reflect.TypeOf(writer) && readerType.Comparable() {
-		sharedIO = any(reader) == any(writer)
-	}
+	sharedIO := sameFileEndpoint(reader, writer)
 	return &File{reader: reader, writer: writer, closer: closer, access: access, sharedIO: sharedIO}, nil
 }
 
