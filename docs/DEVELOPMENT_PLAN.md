@@ -8239,3 +8239,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 定向验证 `TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken` 与 `TestTokenFileOperatorPropagatesEOFCloseErrorAtomically`。
 - [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：修复已提交；测试待本地验证。
+
+### Increment 2271 — 不完整复合 token 在 EOF 错误路径关闭文件
+
+- [x] 修复不完整数组、过程、字典等复合 token 在 EOF 解析失败时提前返回、遗漏 File.Close 的问题。
+- [x] EOF 已被当前 token 扫描消费后，先终结文件生命周期，再返回原始解析错误。
+- [x] 若 Close 同时失败，使用错误合并保留解析错误与关闭错误，便于调用方分别识别。
+- [x] 保持 operator 在错误返回前不修改 operand stack；复用 `vm/vm_test.go` 现有复合 token 原子性测试。
+- [ ] 定向验证 `TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic` 及 EOF Close 错误相关用例。
+- [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：修复已提交；测试待本地验证。
