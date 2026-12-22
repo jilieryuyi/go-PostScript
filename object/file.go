@@ -166,15 +166,37 @@ func (f *File) Read(p []byte) (int, error) {
 	// first and retain the error for the next call so stream operators cannot
 	// accidentally discard a one-shot error while processing the final bytes.
 	if f.hasPending {
-		// A pushed-back byte is a distinct one-byte read boundary. Do not
-		// advance the underlying stream in the same call: doing so could
-		// consume appended data or surface an error before the caller has
-		// received the byte it explicitly unread.
 		p[0] = f.pendingByte
 		f.hasPending = false
 		f.lastReadByte = p[0]
 		f.canUnread = true
-		return 1, nil
+		// Preserve the one-byte boundary while an error is deferred. Once a
+		// shared endpoint has accepted new data, however, the pushed-back byte
+		// and that appended data form one contiguous readable sequence.
+		if !f.sharedIO || f.pendingErr != nil || f.eof || len(p) == 1 {
+			return 1, nil
+		}
+		n, err := f.reader.Read(p[1:])
+		if n < 0 || n > len(p)-1 {
+			countErr := fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(p)-1)
+			if err != nil {
+				f.pendingErr = errors.Join(countErr, err)
+			} else {
+				f.pendingErr = countErr
+			}
+			return 1, nil
+		}
+		if n > 0 {
+			f.lastReadByte = p[n]
+			f.canUnread = true
+		}
+		if err != nil {
+			f.pendingErr = err
+			if err == io.EOF {
+				f.eof = true
+			}
+		}
+		return n + 1, nil
 	}
 
 	if f.pendingErr != nil {
