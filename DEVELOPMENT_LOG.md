@@ -6753,3 +6753,10 @@
 - Existing operator behavior and operand-stack atomicity checks are unchanged. No production code or new test files.
 - Commit: `45cb8abae05ec46eb1ad5f1d09bb4cb2783ecd05`.
 - Go tests were not executable through the remote GitHub editing interface. CI ignored.
+
+
+## 2026-12-22 — Increment 2126
+- Continued the nested managed Array access audit. No additional confirmed production defect was found in the inspected cases; several apparent post-restriction reads were valid ReadOnly reads or already used access-aware APIs.
+- Strengthened `TestManagedArrayNestedViewAloadReturnsViewAndReadsRelativeElements`: it now explicitly checks that ReadOnly set on a nested view propagates to a pre-existing full-range observer and validates backing values through `Values`.
+- Commit: `bb79760896ef1d9ef5392020b4458fe9ec50c3a4`.
+- Go tests were not executable through the remote GitHub editing interface. CI ignored.
