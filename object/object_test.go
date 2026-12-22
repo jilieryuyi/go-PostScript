@@ -30160,6 +30160,11 @@ func TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPre
 	if available, err := file.BytesAvailable(); err != nil || available != 1 {
 		t.Fatalf("BytesAvailable after second partial Flush reopens input = %d, %v; want one newly published byte", available, err)
 	}
+	// The newly published byte starts a fresh read epoch. The prior
+	// epoch's last byte ('o') must not become eligible for UnreadByte again.
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte succeeded before reading from the reopened input epoch")
+	}
 	if n, err := file.Write([]byte("?")); n != 1 || err != nil {
 		t.Fatalf("second interleaved Write = %d, %v; want 1, nil", n, err)
 	}
