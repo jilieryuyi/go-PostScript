@@ -7623,3 +7623,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add an explicit malformed-Array preflight in operatorExec before scheduling or consuming the operand; reject nil backing plus nil inline storage and reject non-Array backing payload types.
 - [ ] Re-run the three reported focused tests and the full Go suite on the same main checkout; CI ignored.
 - Status: production/test changes committed; local runtime verification pending.
+
+
+## Increment 2139 — Execute transaction rollback and panic accounting
+- [x] Snapshot operand-stack contents at Execute entry and restore them when execution returns an error or a registered operator panic is converted to an error; nested failed execution no longer leaks intermediate operands such as rand results.
+- [x] When an operator corrupts the step counter below its pre-callback value, restore the pre-callback count rather than synthesizing an extra charged step.
+- [x] Restore the ExecuteOnly Array regression to its observed source-order operand expectation (21 then 22 when popped).
+- [ ] Run the three reported focused tests and full Go tests on a synchronized checkout; CI ignored.
+- Status: changes committed; local runtime verification pending.
