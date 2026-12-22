@@ -29212,3 +29212,72 @@ func TestFileFlushWaitsForInFlightRead(t *testing.T) {
 		t.Fatalf("Read after Flush = %d, %v; want 0, EOF", n, err)
 	}
 }
+
+// TestFileBytesAvailableSerializesWithInFlightSharedWrite verifies that a
+// state query cannot observe a shared ReadWrite File while its writer is
+// still mutating the endpoint.
+func TestFileBytesAvailableSerializesWithInFlightSharedWrite(t *testing.T) {
+	stream := &blockingSharedReadWriteFile{
+		writeStarted: make(chan struct{}),
+		writeRelease: make(chan struct{}),
+		readStarted:  make(chan struct{}),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	writeResult := make(chan error, 1)
+	go func() {
+		n, err := file.Write([]byte("payload"))
+		if err == nil && n != len("payload") {
+			err = fmt.Errorf("Write() = %d, nil; want %d", n, len("payload"))
+		}
+		writeResult <- err
+	}()
+	select {
+	case <-stream.writeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Write did not enter the blocking shared endpoint")
+	}
+
+	availableStarted := make(chan struct{})
+	availableResult := make(chan struct {
+		count int64
+		err   error
+	}, 1)
+	go func() {
+		close(availableStarted)
+		count, err := file.BytesAvailable()
+		availableResult <- struct {
+			count int64
+			err   error
+		}{count: count, err: err}
+	}()
+	select {
+	case <-availableStarted:
+	case <-time.After(time.Second):
+		t.Fatal("BytesAvailable goroutine did not start")
+	}
+	select {
+	case result := <-availableResult:
+		t.Fatalf("BytesAvailable completed while Write was blocked: %d, %v", result.count, result.err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(stream.writeRelease)
+	if err := <-writeResult; err != nil {
+		t.Fatalf("in-flight Write: %v", err)
+	}
+	select {
+	case result := <-availableResult:
+		if result.err != nil || result.count != -1 {
+			t.Fatalf("BytesAvailable after Write = %d, %v; want -1, nil for unknown reader", result.count, result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("BytesAvailable did not complete after Write released the File lock")
+	}
+	if file.IsClosed() {
+		t.Fatal("BytesAvailable or Write unexpectedly closed the File")
+	}
+}
