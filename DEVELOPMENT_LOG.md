@@ -9725,3 +9725,15 @@
 - Test commit: `12ebf13aad869875386a757f7890178297bdd231`; plan commit: `8e659b79eabcf88fda4c0175d856ce904022658e`.
 - Focused and full Go tests remain pending local execution; connected GitHub interface has no local Go shell. CI results ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-zero-progress-after-deferred-error-increment-2596.md`.
+
+
+## 2026-12-23 — Increment 2597: Partial Discard error followed by zero-progress retry
+
+- Existing tests covered partial Discard errors and zero-progress Discard separately. Added the missing sequential interaction in the existing `object/object_test.go`.
+- Extended `sharedFlushPartialDiscardStream` with `zeroProgressDiscardOnCall`, allowing a selected Discard call to return `0, nil` while leaving the host input untouched.
+- Added `TestReadWriteFileSharedFlushPartialDiscardErrorThenZeroProgressPreservesPushback`: first Discard advances one byte and returns an error; the second Discard makes zero progress and must return `io.ErrUnexpectedEOF`; the third Flush retry drains the remaining buffered byte.
+- Assertions cover retained pushback, revocation of stale unread eligibility after actual host advancement, no host Read during failed attempts, no duplicate consumption, and stable flushfile EOF.
+- No production code or new test file added.
+- Test commit: `1a8a550d998751ea5196eb69ab22a27d375ddc35`; plan commit: `4fcdce54218ec19d1448f1e7551ad723639dd69b`.
+- Focused and full Go tests remain pending local execution; connected GitHub interface has no local Go shell. CI results ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-partial-discard-zero-progress-retry-increment-2597.md`.
