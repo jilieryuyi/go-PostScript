@@ -4655,6 +4655,17 @@ func readStreamByte(file *object.File, operator string) (byte, error) {
 // EOF there only establishes that the CR is a complete line ending; it is not
 // an EOF result exposed to the caller. A subsequent reader owns that EOF.
 func readStreamByteWithEOFPolicy(file *object.File, operator string, closeAtEOF bool) (byte, error) {
+	return readStreamByteWithEOFPolicies(file, operator, closeAtEOF, false)
+}
+
+// readStreamByteWithDeferredEOFClose additionally closes when the underlying
+// reader returned its final data and io.EOF together. Ordinary EOF and EOF
+// produced by flushfile remain caller-owned for string-reading operators.
+func readStreamByteWithDeferredEOFClose(file *object.File, operator string) (byte, error) {
+	return readStreamByteWithEOFPolicies(file, operator, false, true)
+}
+
+func readStreamByteWithEOFPolicies(file *object.File, operator string, closeAtEOF, closeOnDeferredDataEOF bool) (byte, error) {
 	if file == nil {
 		return 0, fmt.Errorf("vm: %s: nil file", operator)
 	}
@@ -4666,6 +4677,7 @@ func readStreamByteWithEOFPolicy(file *object.File, operator string, closeAtEOF 
 		}
 		return 0, io.EOF
 	}
+	deferredDataEOF := closeOnDeferredDataEOF && file.HasDeferredDataEOF()
 	var one [1]byte
 	n, err := file.Read(one[:])
 	if n == 1 {
@@ -4681,7 +4693,7 @@ func readStreamByteWithEOFPolicy(file *object.File, operator string, closeAtEOF 
 		return 0, io.EOF
 	}
 	if err == io.EOF {
-		if closeAtEOF {
+		if closeAtEOF || deferredDataEOF {
 			if closeErr := file.Close(); closeErr != nil {
 				return 0, fmt.Errorf("vm: %s: close at EOF: %w", operator, closeErr)
 			}
@@ -4761,7 +4773,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// a complete pair of input digits.
 	filled := false
 	for len(decoded) < target.Len() {
-		value, readErr := readStreamByteWithEOFPolicy(file, "readhexstring", false)
+		value, readErr := readStreamByteWithDeferredEOFClose(file, "readhexstring")
 		if readErr == io.EOF {
 			if hasHigh {
 				decoded = append(decoded, high<<4)
@@ -4954,7 +4966,7 @@ func operatorReadString(c *ExecutionContext) error {
 
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
-		value, readErr := readStreamByteWithEOFPolicy(file, "readstring", false)
+		value, readErr := readStreamByteWithDeferredEOFClose(file, "readstring")
 		if readErr == io.EOF {
 			// readstring reports EOF through its boolean result. The caller
 			// retains ownership of the file and may close it explicitly.
