@@ -11041,3 +11041,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证测试设计：BytesAvailable 必须等待共享 writer Flush 完成；Flush 释放后发布字节已提交、输入 drain 到 EOF，BytesAvailable 返回 -1,nil，文件保持打开。
 - [ ] 执行新增专项、BytesAvailable 并发组、object 包及全仓 Go 测试；当前接口不能执行 Go 命令，CI 忽略。
 - 完成度：测试已提交并待远端静态复核，运行验证待执行（约 85%）。
+
+
+## Increment 2480 — 共享端点 Flush 等待进行中的 Write
+- [x] 复查现有 Flush 并发测试：独立 reader/writer 组合已有覆盖，但共享 ReadWrite endpoint 的 Write 与 Flush 直接互斥尚未单独验证。
+- [x] 在既有共享端点并发测试区域新增 TestFileFlushWaitsForInFlightSharedWrite，复用 blockingWriteCloseEndpoint。
+- [x] 验证 Flush 在共享 Write 持有 File 锁期间不会进入底层 endpoint，也不会提前完成；Write 释放后 Flush 执行且仅调用一次。
+- [x] 确认测试不修改生产逻辑、不增加 fixture 类型或测试文件。
+- [ ] 执行新增专项、相关并发测试、object 包及全仓 Go 测试；当前接口不能执行 Go 命令，CI 忽略。
+- 完成度：测试已提交，待远端复核与运行验证（约 85%）。
