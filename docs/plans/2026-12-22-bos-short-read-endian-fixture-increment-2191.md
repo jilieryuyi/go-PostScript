@@ -27,3 +27,13 @@ Fixture correction committed; local test execution/verification remains pending 
 - [ ] Re-run after syncing the test worktree to the latest `origin/main`; capture `git rev-parse HEAD` and the current failing line if any.
 - [ ] Run the focused test and full Go suite locally. CI remains intentionally ignored.
 - No further code changes made: do not duplicate or overwrite the already-committed endian fix based on a failure report whose line number does not match current main.
+
+## Follow-up 2 — identical failure report after reconciliation (2026-12-22)
+
+- [x] Re-fetched the current `main` sources again. The test fixture remains endian-correct: type 131 normal header is `{131,1,12,0}`; extended header is `{131,0,1,0,16,0,0,0}`; its integer record is `{1,0,0,0,42,0,0,0}`.
+- [x] Re-read `scanFileBinaryObjectSequence`: it reads the four bytes following the BOS introducer, selects the 8-byte header when the top-level count byte is zero, decodes type 129/131 total size as little-endian, and reads exactly the declared frame length before parsing. For this fixture the declared frame is 16 bytes (8-byte header + 8-byte integer record); the following `x ` is outside the frame.
+- [x] Re-read `lexer.scanBinaryObjectSequence`: type 129/131 selects little-endian u16/u32 decoding; an extended total size of 16 fits a 16-byte framed input. No current-main source change is justified by the repeated log alone.
+- [x] The repeated reported location is still `vm_test.go:37734: BOS token`, whereas current main's line 37734 is the operand-stack push failure branch and the BOS token failure is at line 37737. The same line mismatch after the prior reconciliation confirms that the test output is not being produced from the currently inspected main file revision.
+- [ ] Obtain the actual test worktree revision using `git rev-parse HEAD` and sync to `origin/main` (commit `ff1b01761ee1e63153377a7138df7187bfcb97ba` or a later main commit) before repeating the test.
+- [ ] If the synchronized checkout still fails, capture the current line number and run the exact subtest with `-run 'TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken/little-endian-native-real/extended-false/chunk-3'`; diagnose that exact revision rather than changing correct framing code speculatively.
+- No code changes in this follow-up. Local Go tests are unavailable in the GitHub connector environment; CI remains ignored.
