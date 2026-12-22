@@ -19033,7 +19033,7 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 		go func() {
 			closeResult <- file.Close()
 		}()
-		close(reader.release)
+		reader.unblock()
 		if err := <-readResult; err != nil {
 			t.Fatalf("in-flight Read: %v", err)
 		}
