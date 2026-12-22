@@ -8053,3 +8053,12 @@
 - 仅扩展既有 `object/object_test.go`，复用 `sharedWriteCountStream`，未修改生产代码、未新增测试文件。
 - 测试提交：`514f92e66c91b35d1563ad4455e63715183f9336`。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
+
+
+## 2026-12-22 — Increment 2397：修复非法共享 Write 计数重试测试
+- 根据 `TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadError` 报错定位：首次非法计数调用时 `sharedWriteCountStream.Write` 返回 `writeErr`，fixture 不会自动清除该错误；后续重试仍返回同一个错误。
+- 在重试前显式执行 `stream.writeErr = nil`，并将 `writeCount` 改为 1。首次调用仍检查 invalid-count 与 writer cause，重试阶段则真实模拟 writer 恢复成功。
+- 保留后续 Pushback `a` → deferred read error → committed output `X` → EOF 的断言。
+- 仅修改既有测试文件，未修改生产代码、未新增测试文件。
+- 修复提交：`772d6ba11e40ff57eb2f6165626d7d1bb3385c3f`。
+- 未执行本地 Go 测试；CI 结果忽略，不声称通过。
