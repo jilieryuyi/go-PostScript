@@ -6269,3 +6269,12 @@
 - Kept all coverage in vm/vm_test.go. Test commit: 2b448edd0c92d2ed9e8b50a4c479986fee8d7654; formatting follow-up: 9892620adab2d84d1cd4eeecae8ea2f7d16c8f92.
 - Runtime tests not executed; hosted CI pending.
 - Plan archive: docs/plans/2026-12-22-closed-file-operator-matrix-increment-2068.md.
+
+## 2026-12-22 — Increment 2069
+- Audited File.Close and existing VM tests for flush/close error precedence. Existing coverage exercised write-only close with both failures, but not a shared ReadWrite endpoint.
+- Added TestCloseFileReadWriteSharedEndpointFlushesWithoutDrainingInput in vm/vm_test.go.
+- The regression verifies both Flush and Close are attempted and discoverable, no input reads/drain or writes occur, terminal Close rejects later reads/writes, and retry is idempotent.
+- Existing File.Close behavior already satisfies this contract; no production change was needed. Kept tests in the existing VM test file.
+- Test commit: 4032875b8e193d0c725abb344d645a281c2759af; formatting follow-up: 61fc07b761bca7fa8b351992f7048e65124d30b4.
+- Runtime tests not executed; hosted CI pending.
+- Plan archive: docs/plans/2026-12-22-readwrite-close-flush-order-increment-2069.md.
