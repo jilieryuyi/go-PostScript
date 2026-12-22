@@ -9421,3 +9421,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ## Follow-up: Increment 2327 reported failure
 - The reported failure text expected canUnread=false while actual state was true. Current main already contains commit 94fd896a43cbd1efea21c492d7e7a1cf807d048b, which corrected the assertion to expect true. This matches the retained UnreadByte eligibility contract; no production change is warranted.
+
+
+## Increment 2329 — Concurrent File Close error retention
+- [x] Add a focused concurrent Close regression to object/object_test.go using blockingFileCloser.
+- [x] Block the first underlying Close and verify a second Close waits for the terminal transition.
+- [x] Verify the first caller receives the endpoint error and the second caller receives the closed-file no-op result.
+- [x] Verify CloseError retains the first error and the underlying endpoint is closed exactly once.
+- [ ] Run the focused concurrent Close test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
+- Status: regression and static review complete; local Go execution pending.
+- Plan archive: docs/plans/2026-12-22-concurrent-file-close-error-retention-increment-2329.md.
