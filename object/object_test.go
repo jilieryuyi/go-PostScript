@@ -15756,6 +15756,81 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("Read after zero-byte Write = %d, %v; want stable EOF", n, err)
 		}
 	})
+
+	t.Run("data EOF without pushback is replaced by partial writer publication", func(t *testing.T) {
+		flushErr := errors.New("shared partial publication after data EOF")
+		stream := &sharedFlushAppendStream{
+			readable:    []byte("a"),
+			staged:      []byte("bc"),
+			eofWithData: true,
+			flushLimit:  1,
+			flushErr:    flushErr,
+		}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if !file.HasDeferredDataEOF() || !file.observedDataEOF || file.hasPending || !file.canUnread {
+			t.Fatalf("initial state: deferred=%v observed=%v pending=%v canUnread=%v; want data EOF without pushback and eligible last byte",
+				file.HasDeferredDataEOF(), file.observedDataEOF, file.hasPending, file.canUnread)
+		}
+
+		if err := file.Flush(); !errors.Is(err, flushErr) {
+			t.Fatalf("partial writer Flush = %v; want %v", err, flushErr)
+		}
+		if stream.flushes != 1 || string(stream.readable) != "b" || string(stream.staged) != "c" {
+			t.Fatalf("after partial publication: flushes=%d readable=%q staged=%q; want 1, b, c",
+				stream.flushes, stream.readable, stream.staged)
+		}
+		if file.eof || file.pendingErr != nil || file.pendingDataEOF || file.observedDataEOF ||
+			file.flushEOF || file.DataEOFOrigin() != "" || file.hasPending || file.canUnread ||
+			file.IsClosed() {
+			t.Fatalf("state after partial publication: eof=%v pendingErr=%v dataEOF=%v observed=%v flushEOF=%v origin=%q pending=%v canUnread=%v closed=%v; want fresh readable epoch and revoked stale unread",
+				file.eof, file.pendingErr, file.pendingDataEOF, file.observedDataEOF, file.flushEOF,
+				file.DataEOFOrigin(), file.hasPending, file.canUnread, file.IsClosed())
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after partial publication = %d, %v; want published b only", available, err)
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte succeeded using the previous EOF epoch's last byte")
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+			t.Fatalf("Read partially published byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after partial published prefix = %d, %v; want ordinary EOF", n, err)
+		}
+		if file.flushEOF || file.DataEOFOrigin() != "" || file.WasFlushedToEOF() || file.IsClosed() {
+			t.Fatalf("ordinary EOF state: flushEOF=%v origin=%q flushed=%v closed=%v; want non-flush EOF and open file",
+				file.flushEOF, file.DataEOFOrigin(), file.WasFlushedToEOF(), file.IsClosed())
+		}
+
+		stream.flushErr = nil
+		stream.flushLimit = 0
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry Flush = %v; want nil", err)
+		}
+		if stream.flushes != 2 || string(stream.readBytes) != "c" ||
+			len(stream.readable) != 0 || len(stream.staged) != 0 {
+			t.Fatalf("after retry Flush: flushes=%d readBytes=%q readable=%q staged=%q; want c drained exactly once",
+				stream.flushes, stream.readBytes, stream.readable, stream.staged)
+		}
+		if !file.eof || file.pendingErr != io.EOF || !file.flushEOF ||
+			!file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" ||
+			file.hasPending || file.canUnread || file.IsClosed() {
+			t.Fatalf("final state: eof=%v pendingErr=%v flushEOF=%v flushed=%v origin=%q pending=%v canUnread=%v closed=%v; want stable open flushfile EOF",
+				file.eof, file.pendingErr, file.flushEOF, file.WasFlushedToEOF(), file.DataEOFOrigin(),
+				file.hasPending, file.canUnread, file.IsClosed())
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after retry Flush = %d, %v; want stable EOF", n, err)
+		}
+	})
 }
 
 func TestReadWriteFileAlternatesReadAndWriteWithPushback(t *testing.T) {
