@@ -7015,3 +7015,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or extra test file.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-shared-flush-eof-recovery-increment-2074.md.
+
+## Increment 2075 — Successful shared Flush drain and repeat
+- [x] Cover successful shared ReadWrite Flush after an earlier EOF observation.
+- [x] Verify newly published bytes are drained to EOF by Flush.
+- [x] Verify BytesAvailable and subsequent Read remain at EOF.
+- [x] Verify repeated Flush does not duplicate or reintroduce pending/readable bytes.
+- [x] Reuse vm/vm_test.go; no production change or extra test file.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-shared-flush-success-drain-increment-2075.md.
