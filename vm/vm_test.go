@@ -38540,6 +38540,10 @@ func TestTokenAndReadLineOperatorsShareCRPushback(t *testing.T) {
 					t.Fatalf("%s flag = %#v; want true", operator, flag)
 				}
 				switch result.Kind {
+				case object.NameKind:
+					if result.Value != want || !result.Executable {
+						t.Fatalf("%s executable name = %#v (executable=%t); want %q", operator, result.Value, result.Executable, want)
+					}
 				case object.LiteralNameKind:
 					if result.Value != want {
 						t.Fatalf("%s name = %#v; want %q", operator, result.Value, want)
