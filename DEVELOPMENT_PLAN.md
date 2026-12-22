@@ -12967,6 +12967,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证 forall 后 stopped 正常完成并压入 `false`，stopped 之后的程序继续执行；逐项检查操作数顺序。
 - [x] 检查执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复。
 - [x] 复用 `vm/vm_test.go`，不新增测试文件；不修改生产代码。
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
+- 完成度：100%。
+- Commit: `48d0b6db1a15e162fa2c730987f122432de6b8f8`。
+
+
+## Increment 2651 — exit 穿越 stopped 作用域终止 forall
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitInsideStoppedNestedInForallPreservesOuterProgram`，覆盖 forall → stopped → exit。
+- [x] 验证 exit 穿越 stopped 并命中外层 forall：当前 forall 元素与 exit 前副作用保留，stopped/forall 中 exit 后对象丢弃。
+- [x] 验证 forall 后续元素不再执行、stopped 不产生正常完成的 `false`，且 forall 后的外层程序继续执行。
+- [x] 逐项检查操作数顺序，并检查执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用 `vm/vm_test.go`，不新增测试文件；不修改生产代码。
 - [ ] 等待用户提供定向或全量 Go 测试结果；不重复执行用户已运行的测试。CI 忽略。
 - 完成度：测试实现及静态核对完成，运行验证待反馈（约 85%）。
-- Commit: `48d0b6db1a15e162fa2c730987f122432de6b8f8`。
+- Commit: `db8e1bd5bd2b4c46a06abaacf1f9e0b4cf9c8b3a`。
