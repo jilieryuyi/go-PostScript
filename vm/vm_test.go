@@ -39170,7 +39170,7 @@ func TestReadLineThenStringReadersAtEOFRespectCloseOwnership(t *testing.T) {
 			if len(got) != 0 || complete {
 				t.Fatalf("%s at EOF = %x / %v; want empty / false", tc.reader, got, complete)
 			}
-			wantClosed := tc.input == "line\\r"
+			wantClosed := tc.input == "line\r"
 			wantCloseCalls := 0
 			if wantClosed {
 				wantCloseCalls = 1 // readline's bare-CR lookahead observes EOF itself.
