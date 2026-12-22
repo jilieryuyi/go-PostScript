@@ -9418,3 +9418,10 @@
 - 在既有 TestReadWriteFileSharedEndpointStateTransitions 中增加共享 ReadWrite 场景：底层 reader 返回 data+EOF，调用方 UnreadByte 后 writer Flush 发布新输入，drain 再次读到 EOF。
 - 验证成功 Flush 清除旧 pushback 与 deferred data EOF，并以 flushfile 建立当前 EOF ownership；发布字节只消费一次，EOF 交付后 ownership 仍保留且文件不关闭。
 - 仅扩展 object/object_test.go 既有测试函数，复用 sharedFlushAppendStream；无生产代码修改、无新增测试函数/fixture/文件。测试提交：4a91d2dfe7e167bd3367fb092155b573ee25254e。Go 测试待本地执行，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2557：重复共享 writer Flush 的 EOF ownership
+
+- 在既有 TestReadWriteFileSharedEndpointStateTransitions 中增加连续两次 shared ReadWrite writer Flush 场景：首次发布数据并 drain 至 EOF，第二次没有 staged bytes。
+- 验证第二次 Flush 仍正确开启输入 epoch、重新探测 EOF 并建立 flushfile ownership；已发布数据只消费一次，EOF delivery 不触发额外 host read、不关闭文件。
+- 仅扩展 object/object_test.go 既有测试函数，复用 sharedFlushAppendStream；无生产代码修改、无新增测试函数/fixture/文件。测试提交：db5f809049b3bf6015f6081f9c36600fa9b24e0c。Go 测试待本地执行，CI 结果忽略。
