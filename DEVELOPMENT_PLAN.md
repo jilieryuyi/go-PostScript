@@ -13381,3 +13381,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 确认 `TestExitCrossesEightNestedStoppedScopesToForall` 的预期值已在 `9c29d3723e0a62c510e391ae9f60773c63bab336` 改为 `8`。
 - [x] 当前 `main` 的两处 want 数组均为 `8`，用户报告的 `want 7` 与当前 main 源码不一致；本次无需再改生产代码或重复制造相同补丁。
 - [ ] 用户需将本地工作树同步到最新 `main` 后重新执行全量测试，以确认报告来自旧检出版本还是本地未同步改动。CI 忽略。
+
+
+### Increment 2678 — 用户反馈验证通过
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，八层 stopped → forall → exit 回归覆盖验证通过；不重复执行。CI 忽略。
+- 完成度：100%。
+
+## Increment 2679 — exit 穿越八层 stopped 作用域终止 for
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitCrossesEightNestedStoppedScopesToFor`，覆盖 for → stopped × 8 → exit。
+- [x] 验证 exit 穿越八层 stopped 并终止最外层 for，跳过剩余迭代，八个 stopped 均不正常完成。
+- [x] 验证当前 for 值、exit 前副作用及 for 后外层程序继续执行；退出后哨兵被丢弃。
+- [x] 检查操作数顺序、执行栈清理、backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用现有 `vm/vm_test.go`，不新增测试文件、不修改生产代码。
+- [ ] 等待用户运行全量 Go 测试反馈；本地未运行测试。CI 忽略。
+- 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
+- Test commit: `e51a8551081646664d95284b8778ad06a7514fc7`。
+- Expectation correction: `609d9ad8e0432f84b44071c287939da8f344f955`。
