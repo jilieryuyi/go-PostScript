@@ -3125,3 +3125,9 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Wrapped operator panic triggers dictionary snapshot rollback.
 - [x] Successful cleardictstack marks destructive scope state for rollback if the same Execute later fails.
 - [ ] Focused and full Go tests pending. CI ignored.
+
+
+## Increment 2145 — RECOVERED PANIC BUDGET CLASSIFICATION
+- [x] Wrapped operator panics are excluded from ordinary-error step rollback.
+- [x] One panic classification result drives budget, operand, and dictionary cleanup.
+- [ ] Focused and full Go tests pending. CI ignored.
