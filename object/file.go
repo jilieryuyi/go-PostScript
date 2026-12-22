@@ -296,7 +296,7 @@ func (f *File) BytesAvailable() (int64, error) {
 	// A successful Flush records EOF as a pending terminal result for the
 	// next Read, but unlike a data-bearing deferred EOF it has already
 	// discarded every wrapper byte and revoked UnreadByte eligibility.
-	if f.eof && f.pendingErr == io.EOF && !f.hasPending && !f.canUnread {
+	if f.eof && f.pendingErr == io.EOF && !f.hasPending {
 		return -1, nil
 	}
 	// A data-bearing EOF is deferred until the caller asks for another
@@ -372,6 +372,17 @@ func (f *File) UnreadByte() error {
 
 // Write writes to a writable file. The file lock serializes I/O and Close.
 func (f *File) Write(p []byte) (int, error) {
+	return f.write(p, false)
+}
+
+// WriteDiscardingUnread writes bytes and, when at least one byte is committed,
+// discards a wrapper-level pushed-back byte on a shared endpoint. Stream
+// operators use this when output changes the logical read position.
+func (f *File) WriteDiscardingUnread(p []byte) (int, error) {
+	return f.write(p, true)
+}
+
+func (f *File) write(p []byte, discardUnread bool) (int, error) {
 	if f == nil {
 		return 0, fmt.Errorf("object: nil file")
 	}
@@ -400,7 +411,7 @@ func (f *File) Write(p []byte) (int, error) {
 		}
 		return 0, countErr
 	}
-	if !f.sharedIO {
+	if !f.sharedIO || (discardUnread && n > 0) {
 		f.hasPending = false
 	}
 	// A positive write to the same endpoint can make newly appended bytes
