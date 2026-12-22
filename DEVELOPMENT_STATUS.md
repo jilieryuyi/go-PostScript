@@ -3150,3 +3150,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Existing vm/vm_test.go regressions reused; no new test file.
 - [ ] Focused VM and full Go tests pending in synchronized local environment. Remote GitHub editing cannot execute Go tests. CI ignored.
 - Commit: 5bbe8d79c8a2d0f600d4021a465576449985173d; plan 71cb4b15d1702a85459c725eb21e9548b27f5098.
+
+
+## Increment 2148 — RESOLVED END DICTIONARY ROLLBACK
+- [x] Mark successful end rollback from actual one-entry removal and preserved-prefix identity/order.
+- [x] Cover dictionary-resolved Operator dispatch as well as direct built-in dispatch.
+- [x] Reuse existing VM dictionary rollback regressions; no new test file.
+- [ ] Focused VM tests and full Go suite pending local execution. CI ignored.
+- Commit: f99be3d4cf26e1a833f54743efc52b0323f4c242; plan 141e58d6fe4de9f80da04e74086f818ada55b464.
