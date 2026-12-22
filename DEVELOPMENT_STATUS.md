@@ -5247,3 +5247,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：426e3724f48259beb5e0b51ae1d12835ac159c91。
 - [ ] 专项、UnreadByte/共享写入并发组、object 包及全仓 Go 测试待执行；CI 结果忽略。
 - 完成度：约 85%，运行验证待执行。
+
+
+## Increment 2487 — TEST ADDED / LOCAL TEST PENDING
+- 新增 TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError，覆盖共享端点 WriteDiscardingUnread 部分提交并返回错误后的 BytesAvailable 状态。
+- 验证提交字节会清除 pushback/UnreadByte 资格，但原 deferred read error 仍优先交付；错误交付前 BytesAvailable=0，交付后为 1，随后可读取已提交字节。
+- 复用 sharedPartialWriteErrorStream；仅修改 object/object_test.go，无生产逻辑修改、无新增 fixture 类型或测试文件。
+- 测试提交：0cd2d477298a4b93e8d35c15fe9817afdc3916d8。
+- [ ] 专项、共享部分写入/BytesAvailable 测试组、object 包及全仓 Go 测试待执行；CI 结果忽略。
+- 完成度：约 85%，运行验证待执行。
