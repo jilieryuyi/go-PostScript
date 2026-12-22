@@ -11985,3 +11985,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 `sharedFlushAppendStream` 和现有父测试；无新增测试文件/fixture，无生产代码修改。
 - [ ] 本地定向 Go 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
 - 完成度：回归用例已提交，待运行验证（约 85%）。
+
+
+## Increment 2575 — partial Flush 发布失败后的 shared Write 后缀恢复
+
+- [x] 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中增加组合回归：data+EOF → UnreadByte → partial Write 接受 `x) → retry 未接受后缀 `y) → Flush 只发布 `x) 并返回错误 → retry Flush 发布 `y)。
+- [x] 验证第一次 Flush 报错后，pushback 仍排队且 coalescing 保持；已发布 `x) 可见，未发布 `y) 仍留在 staged。
+- [x] 验证 BytesAvailable 同时计入 pushback 与已发布字节，但不计入 staged 后缀。
+- [x] 验证第二次 Flush 消费 `xy) 且仅消费一次，丢弃 pushback，并建立 `flushfile` EOF ownership。
+- [x] 复用既有 `sharedFlushAppendAvailabilityStream` / `sharedFlushAppendStream`，无新增测试文件/fixture，无生产代码修改。
+- [ ] 本地定向 Go 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
+- 完成度：回归用例已提交，待运行验证（约 85%）。
