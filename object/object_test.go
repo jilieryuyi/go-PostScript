@@ -23788,33 +23788,65 @@ func TestReadWriteFileSharedPartialFlushDiscardUnreadPartialWriteRetryPreservesO
 			file.hasPending, file.coalescePending, file.canUnread, file.pendingErr)
 	}
 
-	if err := file.Flush(); !errors.Is(err, flushErr) {
-		t.Fatalf("second partial Flush = %v; want flush error", err)
+	// Start a second partial-write cycle and switch back to the discard API
+	// for its suffix. This stresses repeated retries without resetting the
+	// shared endpoint's staged output or deferred input error.
+	secondWriteErr := errors.New("second ordinary partial append failed")
+	stream.writeErr = secondWriteErr
+	if n, err := file.Write([]byte("PQ")); n != 1 || !errors.Is(err, secondWriteErr) {
+		t.Fatalf("second partial ordinary Write = %d, %v; want 1 and second writer error", n, err)
 	}
-	if string(stream.readable) != "XY" || string(stream.staged) != "ZW" {
-		t.Fatalf("after second Flush: readable=%q staged=%q; want XY/ZW", stream.readable, stream.staged)
+	if string(stream.staged) != "YZWP" {
+		t.Fatalf("staged after second partial ordinary Write = %q; want YZWP", stream.staged)
 	}
-	if err := file.Flush(); !errors.Is(err, flushErr) {
-		t.Fatalf("third partial Flush = %v; want flush error", err)
+	if file.hasPending || file.coalescePending || file.canUnread || !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("state after second partial ordinary Write: pending=%v coalesce=%v canUnread=%v err=%v; want cleared pushback and retained deferred error",
+			file.hasPending, file.coalescePending, file.canUnread, file.pendingErr)
 	}
-	if string(stream.readable) != "XYZ" || string(stream.staged) != "W" {
-		t.Fatalf("after third Flush: readable=%q staged=%q; want XYZ/W", stream.readable, stream.staged)
+	stream.writeErr = nil
+	if n, err := file.WriteDiscardingUnread([]byte("Q")); n != 1 || err != nil {
+		t.Fatalf("second suffix WriteDiscardingUnread = %d, %v; want 1, nil", n, err)
+	}
+	if string(stream.staged) != "YZWPQ" {
+		t.Fatalf("staged after second discard-unread suffix retry = %q; want YZWPQ", stream.staged)
+	}
+
+	for attempt, tc := range []struct {
+		published string
+		staged    string
+	}{
+		{published: "XY", staged: "ZWPQ"},
+		{published: "XYZ", staged: "WPQ"},
+		{published: "XYZW", staged: "PQ"},
+		{published: "XYZWP", staged: "Q"},
+	} {
+		if err := file.Flush(); !errors.Is(err, flushErr) {
+			t.Fatalf("partial Flush attempt %d = %v; want persistent flush error", attempt+2, err)
+		}
+		if string(stream.readable) != tc.published || string(stream.staged) != tc.staged {
+			t.Fatalf("after partial Flush attempt %d: readable=%q staged=%q; want %q/%q",
+				attempt+2, stream.readable, stream.staged, tc.published, tc.staged)
+		}
+		if !errors.Is(file.pendingErr, readErr) || file.hasPending || file.IsClosed() {
+			t.Fatalf("state after partial Flush attempt %d: pending=%v err=%v closed=%v; want deferred read error retained, no pushback, open",
+				attempt+2, file.hasPending, file.pendingErr, file.IsClosed())
+		}
 	}
 	stream.flushErr = nil
 	if err := file.Flush(); !errors.Is(err, readErr) {
 		t.Fatalf("final Flush = %v; want deferred read error after publishing output", err)
 	}
-	if stream.flushes != 4 || string(stream.readable) != "XYZW" || len(stream.staged) != 0 {
-		t.Fatalf("final publication: flushes=%d readable=%q staged=%q; want 4, XYZW, empty",
+	if stream.flushes != 6 || string(stream.readable) != "XYZWPQ" || len(stream.staged) != 0 {
+		t.Fatalf("final publication: flushes=%d readable=%q staged=%q; want 6, XYZW PQ, empty",
 			stream.flushes, stream.readable, stream.staged)
 	}
 	var one [1]byte
 	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
 		t.Fatalf("Read deferred error = %d, %v; want original error", n, err)
 	}
-	var output [4]byte
-	if n, err := file.Read(output[:]); n != 4 || err != nil || string(output[:]) != "XYZW" {
-		t.Fatalf("Read committed output = %d, %q, %v; want exactly XYZW", n, output[:], err)
+	var output [6]byte
+	if n, err := file.Read(output[:]); n != 6 || err != nil || string(output[:]) != "XYZWPQ" {
+		t.Fatalf("Read committed output = %d, %q, %v; want exactly XYZW PQ", n, output[:], err)
 	}
 	if len(stream.readable) != 0 { t.Fatalf("remaining readable output = %q; want empty", stream.readable) }
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
