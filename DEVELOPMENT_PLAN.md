@@ -12189,3 +12189,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：新增组合覆盖及计划记录已提交，执行验证待完成（约 95%）。
 
 - 修复用户报告的 Increment 2591 首次 Flush Buffered 计数断言：实际首次 Flush 只调用一次 Buffered（初始 Read 不调用该 fixture 的 Buffered）。此前阈值设为 2，导致 retry 未进入 drain 分支。现将两个 retry-drain 测试阈值统一改为 1，并将调用计数修正为首次/重试/最终 Flush 分别 1/2/3；Increment 2592 data+EOF 测试同步修正，确保 EOF 也确实来自 retry host Read。提交：`b0184d3ccd25dbd21d9e019faa733d8b00aa4135`。
+
+
+## Increment 2505 — File.readline recovery marker consumption contract
+- [x] Reviewed `MarkReadLineErrorRecovery` and `ConsumeReadLineErrorRecovery` nil/closed guards and one-shot state transition.
+- [x] Identified the missing direct assertion: existing tests covered setting and Close cleanup, but not successful active consumption.
+- [x] Added `TestFileReadLineErrorRecoveryMarkerIsConsumedOnce` to existing `object/object_test.go`; verifies unset=false, repeated marking remains one pending marker, successful consumption clears it, second consumption is false, and re-arming works.
+- [x] Reused the existing Object module test file; no new test file, fixture, or production-code change.
+- [ ] Local focused/full Go tests remain unexecuted because the connected repository interface has no local Go shell. CI results are ignored.
+- Completion: source audit and regression authoring 100%; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-file-readline-recovery-marker-increment-2505.md`.
