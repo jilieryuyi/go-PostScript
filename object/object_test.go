@@ -15844,10 +15844,15 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 				if err := file.UnreadByte(); err != nil {
 					t.Fatal(err)
 				}
-				if err := file.Flush(); !errors.Is(err, tc.wantErr) {
-					t.Fatalf("Flush error = %v, want %v", err, tc.wantErr)
-				} else if tc.wantInvalidCount && !strings.Contains(err.Error(), "invalid count") {
-					t.Fatalf("Flush error = %v, want invalid discard count", err)
+				flushErr := file.Flush()
+				if tc.wantErr != nil && !errors.Is(flushErr, tc.wantErr) {
+					t.Fatalf("Flush error = %v, want %v", flushErr, tc.wantErr)
+				}
+				if tc.wantErr == nil && flushErr == nil {
+					t.Fatal("Flush unexpectedly succeeded")
+				}
+				if tc.wantInvalidCount && (flushErr == nil || !strings.Contains(flushErr.Error(), "invalid count")) {
+					t.Fatalf("Flush error = %v, want invalid discard count", flushErr)
 				}
 				if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 					t.Fatalf("Read after failed Flush = %d, %q, %v; want preserved byte a", n, one[0], err)
