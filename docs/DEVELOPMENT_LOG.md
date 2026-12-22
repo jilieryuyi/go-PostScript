@@ -8646,3 +8646,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Extended `TestWriteStringAndWriteHexStringOperators` with both operators across ReadOnly, ExecuteOnly, and NoAccess. ReadOnly must emit exact raw/uppercase-hex bytes and consume operands. ExecuteOnly/NoAccess must emit nothing, preserve operands/access mode, and leave backing bytes unchanged, inspected via an independent readable view.
 - No production change and no new test file. Final test commit: `4c0b66d1aaba2c11ca58d07e82d33069ee34c3a1`; plan update: `a0269509350321077812ff6f91959d0ef1c705ce`.
 - Runtime tests not executed; hosted CI status pending.
+
+
+## Increment 2035 — 2026-12-22: BOS TokenFile empty-composite and EOF regression correction
+- Inspected the remote `main` lexer, VM scanner, parser, object conversion, and failing test. The little-endian/native-real fixtures used big-endian count/length bytes; this caused the reported oversized sequence-length errors.
+- The BOS and empty ASCII array assertions expected inline `Children`, but successful VM token results normalize non-nil inline arrays into managed `*object.Array` values and clear `Children`. Updated assertions to read the runtime array.
+- Changed only the existing grouped test in `vm/vm_test.go`; no production source or new test file.
+- Commit: `a7be699bd7967a021254b4b9a6f561fed6338b16`.
+- Runtime tests have not been run in this environment; do not claim a passing result. CI results are ignored.
