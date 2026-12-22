@@ -10763,3 +10763,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修改集中在 object/object_test.go，无新增测试文件、无生产代码改动。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：修复提交及远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2453 — 共享 endpoint Flush/Close 阻塞清理
+
+- [x] 审查 blockingSharedFileEndpoint 的 9 个测试实例，覆盖并发 Flush/Write/Close 与状态查询场景。
+- [x] 增加独立 sync.Once 保护的 unblockFlush()/unblockClose()，可选 channel 做 nil 检查。
+- [x] 9 个实例均在并发操作启动前注册 Cleanup；正常释放路径统一调用幂等方法。
+- [x] 静态复核无直接 close(flushRelease/closeRelease) 遗留，无新增测试文件及生产代码改动。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：修复提交与远程静态复核完成，运行验证待执行（约 85%）。
