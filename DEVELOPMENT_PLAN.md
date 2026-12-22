@@ -9364,3 +9364,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused shared ReadWrite tests, object package tests, and full Go suite locally; ignore CI results.
 - Status: regression assertions and static review complete; local Go execution pending.
 - Plan archive: `docs/plans/2026-12-22-shared-write-eof-ownership-increment-2323.md`.
+
+
+## Increment 2324 — Shared Flush EOF ownership across publish failure and retry
+- [x] Extend the existing shared Flush publish-failure/retry test with an explicit original `readstring` EOF owner.
+- [x] Assert a Flush that publishes bytes then fails clears stale observed EOF, flushfile ownership, and `WasFlushedToEOF`, without losing pushback.
+- [x] Assert successful retry drains published input and establishes fresh `flushfile` EOF ownership.
+- [x] Reuse `object/object_test.go`; no new test file or production change.
+- [ ] Run focused shared Flush tests, object package tests, and full Go suite locally; ignore CI results.
+- Status: regression assertions and static review complete; local Go execution pending.
+- Plan archive: `docs/plans/2026-12-22-shared-flush-eof-ownership-increment-2324.md`.
