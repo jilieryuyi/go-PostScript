@@ -6745,3 +6745,11 @@
 - Kept failure atomicity checks and all tests in the existing `vm/vm_test.go`; production code unchanged.
 - Commit: `d248e8e0203172fd79fe8b2f57ab866c097eef8e`.
 - Go tests were not executable through the remote GitHub editing interface. CI ignored.
+
+
+## 2026-12-22 — Increment 2125
+- Fixed the remaining stale backing-array assertion helper in `TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity`. It previously called `backing.Get` even after an interval view propagated ExecuteOnly/NoAccess to the shared backing state.
+- The helper now creates a full-range observer alias and chooses `Values` or `ExecutableValues` according to the shared access mode; NoAccess performs no public read, as required by the API.
+- Existing operator behavior and operand-stack atomicity checks are unchanged. No production code or new test files.
+- Commit: `45cb8abae05ec46eb1ad5f1d09bb4cb2783ecd05`.
+- Go tests were not executable through the remote GitHub editing interface. CI ignored.
