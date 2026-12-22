@@ -7353,3 +7353,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused/full Go tests and gofmt when a runnable local checkout is available.
 - Status: implemented; runtime validation pending. CI results ignored as requested.
 - Plan: docs/plans/2026-12-22-file-flush-pushback-unread-eligibility-increment-2107.md.
+
+
+## Increment 2107 — Shared Flush ordering and VM parser
+- [x] For shared ReadWrite endpoints with a deferred non-EOF input error, flush output first, then return the preserved input error without probing/draining the shared reader. Newly published output bytes remain available behind the error.
+- [x] Preserve pushback and deferred error across repeated Flush attempts; clear `canUnread` after failed Flush while retaining `hasPending`.
+- [x] Correct the Flush recovery fixture to exercise four host reads: initial byte, data-plus-error during Flush, remaining bytes, EOF.
+- [x] Add explicit trailing comma to the multiline VM subtest argument list at the reported parser location; validated this syntax form with Go 1.23 gofmt/parser.
+- [ ] Run object, VM, and full Go tests; not executable in this remote editing session.
+- Plan: `docs/plans/2026-12-22-shared-flush-order-vm-parser-increment-2107.md`.
