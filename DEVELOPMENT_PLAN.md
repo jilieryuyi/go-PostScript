@@ -7787,3 +7787,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在同步 main 的环境执行专项和完整 Go 测试；忽略 CI。
 - 状态：实现与测试预期已提交，运行验证待执行。
 - 计划：docs/plans/2026-12-22-readline-bare-cr-lookahead-eof-ownership-increment-2161.md。
+
+
+## Increment 2162 — token 分隔符与延迟 EOF 的所有权
+- [x] token 扫描使用非关闭 EOF 读取策略，区分 token 终止符与 EOF。
+- [x] 原子 token 已消费空白分隔符后，即使后续读取观察到 EOF，也返回完整 token，不提前关闭文件。
+- [x] EOF 本身用于结束未带分隔符的 token 时，仍显式关闭文件并传播 Close 错误。
+- [x] 保留注释扫描的既有 EOF 关闭语义。
+- [x] 复用现有 token → readstring/readhexstring/read、bytesavailable → read 回归用例，测试仍集中 vm/vm_test.go。
+- [ ] 在同步 main 的环境执行专项及完整 Go 测试；忽略 CI。
+- 状态：实现已提交，运行验证待执行。
+- 计划：docs/plans/2026-12-22-token-whitespace-terminator-deferred-eof-increment-2162.md。
