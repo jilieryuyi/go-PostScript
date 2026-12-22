@@ -7471,3 +7471,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Status: production semantics and the reported shared-access expectations corrected; runtime verification pending.
 
 - Increment 2120 final test fixture commits: `4fe8dd64d5a07acc7958c5c3d35bdc5986438311` and `8c5de22fec13509101c678e1e1a7374fa95abedb`; final main state restores the unrelated fixture and changes only the intended interval-view overflow test to operand limit 3.
+
+- Renamed the VM nested-view regression to reflect its actual assertions (shared access + operand atomicity): `df8a4903cb0d944086d710d310b0e192f7416e02`.
