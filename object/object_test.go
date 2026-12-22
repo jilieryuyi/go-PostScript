@@ -21634,3 +21634,79 @@ func TestIdentityAndStandaloneArrayViewsKeepMixedNestedAccessIsolation(t *testin
 		t.Fatalf("Identity restriction leaked into standalone aliases: root=%v nested=%v", standaloneRoot.Access(), standaloneNested.Access())
 	}
 }
+
+
+// TestArrayViewForIdentityInheritsExistingRestrictionsAndMonotonicTransitions
+// verifies Identity state created before a view is materialized is not lost.
+func TestArrayViewForIdentityInheritsExistingRestrictionsAndMonotonicTransitions(t *testing.T) {
+	values := []Object{{Kind: IntegerKind, Value: int64(1)}}
+	identity := &Identity{}
+	if err := identity.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("identity.SetAccess(ReadOnly) before view: %v", err)
+	}
+
+	root, err := ArrayViewForIdentity(values, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity: %v", err)
+	}
+	nested, err := root.Slice(0, 1)
+	if err != nil {
+		t.Fatalf("root.Slice: %v", err)
+	}
+	if root.Access() != ReadOnly || nested.Access() != ReadOnly || identity.Access() != ReadOnly {
+		t.Fatalf("initial inherited access = root:%v nested:%v identity:%v; want ReadOnly", root.Access(), nested.Access(), identity.Access())
+	}
+	if got, err := nested.Get(0); err != nil || got.Value != int64(1) {
+		t.Fatalf("ReadOnly nested Get = %#v, %v; want integer 1", got, err)
+	}
+	if err := nested.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err == nil {
+		t.Fatal("ReadOnly nested view accepted Put")
+	}
+
+	// ReadOnly -> ExecuteOnly removes read access but preserves execute access.
+	if err := identity.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("identity.SetAccess(ExecuteOnly): %v", err)
+	}
+	if root.Access() != ExecuteOnly || nested.Access() != ExecuteOnly {
+		t.Fatalf("ExecuteOnly transition = root:%v nested:%v; want ExecuteOnly", root.Access(), nested.Access())
+	}
+	if _, err := nested.Get(0); err == nil {
+		t.Fatal("ExecuteOnly nested view accepted Get")
+	}
+	if _, err := nested.Values(); err == nil {
+		t.Fatal("ExecuteOnly nested view accepted Values")
+	}
+	if _, err := nested.Slice(0, 1); err == nil {
+		t.Fatal("ExecuteOnly nested view accepted Slice")
+	}
+	if snapshot, err := nested.ExecutableValues(); err != nil || len(snapshot) != 1 || snapshot[0].Value != int64(1) {
+		t.Fatalf("ExecuteOnly nested ExecutableValues = %#v, %v; want one integer", snapshot, err)
+	}
+	if err := identity.SetAccess(ReadOnly); err == nil {
+		t.Fatal("Identity widened ExecuteOnly back to ReadOnly")
+	}
+	if err := nested.SetAccess(ReadOnly); err == nil {
+		t.Fatal("nested view widened ExecuteOnly back to ReadOnly")
+	}
+
+	// A view created after the restriction must inherit the same state too.
+	lateAlias, err := ArrayViewForIdentity(values, identity)
+	if err != nil {
+		t.Fatalf("late ArrayViewForIdentity: %v", err)
+	}
+	if lateAlias.Access() != ExecuteOnly {
+		t.Fatalf("late alias access = %v; want ExecuteOnly", lateAlias.Access())
+	}
+	if err := nested.SetAccess(NoAccess); err != nil {
+		t.Fatalf("nested.SetAccess(NoAccess): %v", err)
+	}
+	if identity.Access() != NoAccess || root.Access() != NoAccess || nested.Access() != NoAccess || lateAlias.Access() != NoAccess {
+		t.Fatalf("NoAccess did not propagate to all Identity aliases: identity:%v root:%v nested:%v late:%v", identity.Access(), root.Access(), nested.Access(), lateAlias.Access())
+	}
+	if _, err := lateAlias.ExecutableValues(); err == nil {
+		t.Fatal("NoAccess late alias accepted ExecutableValues")
+	}
+	if err := identity.SetAccess(ExecuteOnly); err == nil {
+		t.Fatal("Identity widened NoAccess to ExecuteOnly")
+	}
+}
