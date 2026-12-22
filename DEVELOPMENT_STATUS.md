@@ -4926,3 +4926,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused object/object_test.go and its existing fixture; no new files or production changes.
 - [ ] Focused, object-package, and full local Go tests pending; CI results ignored.
 - Test commit: b27fe687020180bc8abb921475c3775dd5da6b62.
+
+
+## Increment 2441 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a second concurrent File.Close call while the first Close is blocked in the endpoint Close.
+- [x] Verified the second Close cannot return before the first Close completes.
+- [x] Verified the first Close returns the joined Flush/Close error and the second Close returns nil.
+- [x] Verified the first joined CloseError remains retained and endpoint Flush/Close each execute exactly once.
+- [x] Reused the existing object/object_test.go regression and fixture; no new files or production changes.
+- [ ] Focused, object-package, and full local Go tests pending; CI results ignored.
+- Test commit: 9fed50b9e782b0ad5f8c0c2afe75b931615459fe.
