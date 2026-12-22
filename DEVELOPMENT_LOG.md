@@ -9585,9 +9585,9 @@
 
 ## 2026-12-23 — Increment 2575：partial Flush 发布失败后的 shared Write 后缀恢复
 
-- 在现有 shared endpoint 状态转换父测试中增加连续恢复场景：reader data+EOF，UnreadByte 排队 `a)，Write(`xy`) 只接受 `x) 并返回错误；随后 retry Write(`y`)。
-- writer Flush 设置单字节发布上限：第一次只发布 `x) 并返回错误，断言 pushback/coalescing 保留、`y) 仍在 staging；BytesAvailable 应计入 queued `a) 与 published `x)，不计入 staged `y)。
-- 清除 Flush 错误后重试，发布并 drain `y)，确认 host read history 为 `xy)，未重复消费，pushback 被成功输入 Flush 清除，EOF ownership 为 `flushfile`。
+- 在现有 shared endpoint 状态转换父测试中增加连续恢复场景：reader data+EOF，UnreadByte 排队 `a`，Write(`xy`) 只接受 `x` 并返回错误；随后 retry Write(`y`)。
+- writer Flush 设置单字节发布上限：第一次只发布 `x` 并返回错误，断言 pushback/coalescing 保留、`y` 仍在 staging；BytesAvailable 应计入 queued `a` 与 published `x`，不计入 staged `y`。
+- 清除 Flush 错误后重试，发布并 drain `y`，确认 host read history 为 `xy`，未重复消费，pushback 被成功输入 Flush 清除，EOF ownership 为 `flushfile`。
 - 只扩展 `object/object_test.go` 现有父测试，复用既有 availability wrapper 与 stream fixture；无新增文件/fixture、无生产代码修改。
 - 测试提交：`854c76dd12343341201adc9b2d7821c1c6d1f160`；availability wrapper 修正：`7e202c75f49d65952c1670ea2066aa5c94d11706`。
 - 本环境未执行 Go 测试；CI 结果按要求忽略。
