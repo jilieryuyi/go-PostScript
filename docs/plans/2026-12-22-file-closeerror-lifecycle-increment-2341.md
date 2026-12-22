@@ -11,12 +11,13 @@ Lock down when the cached CloseError becomes observable and ensure it remains st
 
 ## Acceptance
 - [x] Audit CloseError, Close, and existing failure/idempotency tests.
-- [ ] Add pre-close state assertion to the existing nested-cause regression.
-- [ ] Inspect the updated test and verify no duplicate test file/function was added.
+- [x] Added a pre-first-Close assertion to existing TestFileClosePreservesNestedFlushAndCloseErrorCauses.
+- [x] Inspected the updated test; reused object/object_test.go and added no test function or file.
 - [ ] Run focused test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally when a Go shell is available; CI ignored.
 
 ## Initial audit
 - [x] CloseError returns the cached closeErr under File.mu, including after endpoints have been released.
 - [x] Existing tests verify joined causes after Close and preservation after repeated Close; concurrent test verifies readers block until the first Close completes.
 - [x] Missing assertion: CloseError is nil before the first Close when no terminal close attempt has occurred.
-- Status: narrow regression gap identified; implementation pending.
+- [ ] Run focused test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally when a Go shell is available; CI ignored.
+- Status: regression and static inspection complete; runtime verification pending (approximately 80%).
