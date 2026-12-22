@@ -4781,9 +4781,14 @@ func operatorReadHexString(c *ExecutionContext) error {
 	ownedDeferredEOF := dataEOFOrigin == "readhexstring"
 	readAnyInput := false
 	for len(decoded) < target.Len() {
+		// Capture data+EOF before Read consumes the deferred terminal error.
+		// This preserves Close-error propagation for this operation's final
+		// input while leaving an upstream operator's EOF untouched.
+		deferredDataEOF := file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readhexstring", false)
 		if readErr == io.EOF {
-			if !inheritedDeferredEOF && (ownedDeferredEOF || !readAnyInput) {
+			observedOwnedDataEOF := deferredDataEOF && file.DataEOFOrigin() == "readhexstring"
+			if !inheritedDeferredEOF && (ownedDeferredEOF || observedOwnedDataEOF || !readAnyInput) {
 				if closeErr := file.Close(); closeErr != nil {
 					return fmt.Errorf("vm: readhexstring: close at deferred EOF: %w", closeErr)
 				}
@@ -4988,9 +4993,13 @@ func operatorReadString(c *ExecutionContext) error {
 	ownedDeferredEOF := dataEOFOrigin == "readstring"
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
+		// Capture a data-bearing EOF before Read consumes its deferred error.
+		// Only this operator's own final data+EOF may close after partial input.
+		deferredDataEOF := file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readstring", false)
 		if readErr == io.EOF {
-			if !inheritedDeferredEOF && (ownedDeferredEOF || len(data) == 0) {
+			observedOwnedDataEOF := deferredDataEOF && file.DataEOFOrigin() == "readstring"
+			if !inheritedDeferredEOF && (ownedDeferredEOF || observedOwnedDataEOF || len(data) == 0) {
 				if closeErr := file.Close(); closeErr != nil {
 					return fmt.Errorf("vm: readstring: close at deferred EOF: %w", closeErr)
 				}
@@ -5072,6 +5081,9 @@ func operatorReadLine(c *ExecutionContext) error {
 				if err := file.UnreadByte(); err != nil {
 					return err
 				}
+				// The pushed-back byte belongs to readline's boundary. Preserve
+				// that ownership across later string readers and their EOF.
+				file.MarkEOFOrigin("readline")
 			} else if nextErr != nil && nextErr != io.EOF {
 				return nextErr
 			}
