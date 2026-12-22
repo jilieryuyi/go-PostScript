@@ -7912,3 +7912,13 @@
 - 生产修复提交：82a07605ea26034229cafc0411e3cb0097e6794e。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
 - 计划：docs/plans/2026-12-22-shared-pushback-coalescing-state-fix-increment-2367.md。
+
+
+## 2026-12-22 — Increment 2368：共享 Pushback 合并读取保留 data+error 顺序
+- 在 Increment 2367 修复后继续审计 coalescing 重试路径，补足下一次普通 Read 同时返回追加数据与非 EOF 错误的组合。
+- 扩展既有 sharedWriteTransientEmptyReadStream，支持追加数据耗尽时一次性返回非 EOF 错误。
+- 在 object/object_test.go 增加 TestReadWriteFileSharedPushbackCoalescingDefersReadError：先交付 pushback d；第一次合并探测返回 0,nil；下一次读取返回 new 与错误，File 先交付 new 并保留 pendingErr；再下一次 Read 返回原始错误，随后 EOF。
+- 断言 coalescePending 在数据进展后清除，端点数据不残留；未修改生产代码、未新增测试文件。
+- 测试提交：766bd1e469ca47ead7259f7eb487573b987ea765。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
+- 计划：docs/plans/2026-12-22-shared-pushback-coalescing-deferred-error-increment-2368.md。
