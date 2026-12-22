@@ -10835,3 +10835,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
 - [x] 忽略 CI 结果。
 - 完成度：代码修改及远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2460 — 限制共享部分 Flush 与 CloseError 并发测试等待
+
+- [x] 检查共享部分 Flush、并发 Close、CloseError 与排队写入测试中的异步结果等待。
+- [x] 为 10 个测试的关键 Close/CloseError/Flush/Write 结果和并发 writer-start 信号增加 1 秒超时。
+- [x] 保留发布前缀、暂存后缀、写入顺序、错误保留和 endpoint 调用次数断言。
+- [x] 复用 object/object_test.go，无新增测试文件、无生产代码改动。
+- [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
+- [x] 忽略 CI 结果。
+- 完成度：代码修改及远程静态复核完成，运行验证待执行（约 85%）。
