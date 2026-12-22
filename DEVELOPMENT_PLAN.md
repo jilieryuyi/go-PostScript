@@ -10303,3 +10303,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保持测试集中在 object/object_test.go，不新增测试文件、不修改生产代码。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
+
+
+## Increment 2413 — 部分写入与多轮 Flush 后的 UnreadByte 单次资格
+
+- [x] 扩展既有 TestReadWriteFileSharedPartialWriteFlushRetriesPreservePushbackAndDeferredReadError。
+- [x] 验证先前 UnreadByte 放回的字节在部分写入、连续 Flush 失败及最终输入阶段错误后仍被保留。
+- [x] 验证成功共享写入撤销 UnreadByte 单次资格，后续 Flush 重试不会错误恢复该资格。
+- [x] 验证再次调用 UnreadByte 被拒绝且不破坏排队字节和 deferred read error。
+- [x] 最终仍按 pushback、原始读取错误、已提交输出字节顺序读取。
+- [x] 仅扩展 object/object_test.go 既有测试，无生产代码修改及新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
