@@ -9376,3 +9376,10 @@
 - 在首次 partial Flush 发布 ag 并失败后，插入普通 Write("!")，验证 staged 从 ain 变为 ain!，顺序保持原后缀在先。
 - 后续两轮 partial Flush 验证累计输出 oldnewag → oldnewagai → oldnewagain!，最终成功 Flush 后输出不重复并建立 flushfile EOF。
 - 仅扩展既有测试，无生产代码修改及新增文件/函数/fixture。测试提交：e7e45d045f981b7362fd924ab1f55405d141d084。Go 测试待本地执行，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2551：修正部分 Flush 错误时的可见数据断言
+
+- 根因：fixture Flush 在返回注入错误前已将部分 staged 数据移动到 readable；File.Flush 遇错时尚未将其读入 readBytes。
+- 将失败轮次的累计发布断言改为 readBytes + readable；最终成功轮次继续检查 readBytes 的实际消费结果 oldnewagain!。
+- 仅修正既有测试断言，无生产代码修改及新增文件/函数/fixture。测试提交：ec1ad34fc6615a16977065c0ef9e67a23d8651b7。Go 测试待本地执行，CI 结果忽略。
