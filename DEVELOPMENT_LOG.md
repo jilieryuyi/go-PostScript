@@ -9014,3 +9014,12 @@
 - 复用 object/object_test.go 既有测试函数及 sharedWriteCountStream 的 writeCounts/writeErrors，无新增测试函数、fixture、测试文件或生产代码。
 - 测试提交：2405a793b055b6744d66d168021537cafe3437a9。
 - Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2509：非法写入与零长度写入期间保持共享 data-bearing EOF
+- 在既有 deferred read error/discard-unread 测试中增加 data+EOF 场景：UnreadByte 后，discard 写入返回负数计数并附带 host writer error，紧接着执行零长度 discard write。
+- 验证非法计数不清除 pushback、pending EOF、pendingDataEOF、eof 或 observedDataEOF；零长度写入严格 no-op，BytesAvailable 继续报告 pushback 字节。
+- 验证先读取 pushback，再交付延迟 EOF；随后有效正进度写入清除旧 EOF epoch 元数据，读取新写入字节并在底层耗尽后再次得到 EOF。
+- 复用 object/object_test.go 既有测试函数与 sharedWriteCountStream，无新增测试函数、fixture、测试文件或生产代码。
+- 测试提交：072f284c2f6a58bbfc97d4d3fd29f2d798ec1d9c。
+- Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
