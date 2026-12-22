@@ -9713,3 +9713,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：代码与回归测试已提交，静态审查完成；运行验证待执行（约 80%）。
 - 测试提交：a64fb37a83c8144d7c4c155cedbf997738b652f6。
 - 计划归档：docs/plans/2026-12-22-file-flush-retry-after-no-progress-increment-2363.md。
+
+
+## Increment 2364 — 共享端点在输入 Flush 零进展后恢复
+- [x] 审计发现 Increment 2363 仅覆盖 FileReadOnly；补足共享 ReadWrite 端点“输出 Flush 已发布数据、输入 drain 暂时无进展、随后重试”的交叉状态。
+- [x] 在 object/object_test.go 同一 File 测试组追加 sharedFlushNoProgressStream 与 TestReadWriteFileSharedFlushCanRetryAfterReaderNoProgress，不新增测试文件。
+- [x] 首次 Flush 验证输出只发布一次、输入 drain 返回 io.ErrNoProgress，File 保持开放且不提交 EOF/Flush EOF 状态。
+- [x] 第二次 Flush 验证已发布字节被 drain 恰好一次，最终建立 Flush EOF 状态，后续 Read 稳定返回 EOF。
+- [ ] 本地定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地 Go 环境执行；忽略 CI。
+- 完成度：测试与静态审查完成，运行验证待执行（约 80%）。
+- 测试提交：daf9ba7bf8195043a60deb73252d057e0c16a8a0。
+- 计划归档：docs/plans/2026-12-22-shared-flush-retry-after-no-progress-increment-2364.md。
