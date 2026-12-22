@@ -8507,3 +8507,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；远端 GitHub 编辑环境无本地 Go shell，运行验证待执行。
 - [x] 忽略 CI 结果。
 - 完成度：测试用例与静态审查完成，运行验证待执行（约 85%）。
+
+
+### Increment 2430 — 共享 endpoint Close 与并发读写/Flush 串行化
+
+- [x] 在既有 `object/object_test.go` 增加可阻塞 Flush 的共享 endpoint fixture，并添加并发回归测试。
+- [x] 覆盖 Close 持有 File 锁并阻塞于 endpoint Flush 时，另一个 goroutine 同时排队执行 Write、Read、Flush 和第二次 Close。
+- [x] 验证首次 Close 完成后，排队的 Read/Write/Flush 均得到 closed-file 错误，第二次 Close 为终态 no-op。
+- [x] 验证 endpoint 只收到 Close 前的 Write，Flush 与 Close 各执行一次，排队操作不会触碰已关闭 endpoint。
+- [x] 验证 File 关闭后释放 reader/writer/closer/sharedIO 状态。
+- [x] 复用现有测试文件，不新增文件；不修改生产代码。
+- [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；远端 GitHub 编辑环境无本地 Go shell，运行验证待执行。
+- [x] 忽略 CI 结果。
+- 完成度：回归用例与静态审查完成，运行验证待执行（约 85%）。
