@@ -6013,3 +6013,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Focused Object tests and full `go test ./... -count=1 -v -timeout 10s` remain pending local execution; CI results ignored.
 - Completion: static audit and regression update complete; runtime verification pending.
 - Follow-up assertion correction: two failed Flush calls plus one successful retry means three writer Flush calls; host reads remain two. Commit: `d5d3fe80ed1b58f54f1e90b43765b2a43b06add3`.
+
+
+## Increment 2595 — 共享 Flush 零进度 Buffered Discard 恢复
+
+- [x] 复用 `sharedFlushPartialDiscardStream`，在既有 `object/object_test.go` 新增零进度 Discard 回归。
+- [x] 首次 Flush 的 Discard 返回 0,nil 时断言 `io.ErrUnexpectedEOF`；已发布缓冲字节未被消费，pushback 与 `canUnread` 保持，文件仍打开。
+- [x] 读取保留的 pushback 后 retry Flush，断言重新 probe 并丢弃剩余缓冲字节，不额外 host Read、不重复消费。
+- [x] 验证 retry 后稳定 flushfile EOF 与打开状态。
+- [x] 无生产代码、fixture 类型或测试文件结构变更。
+- [ ] 定向 Object 测试及全量 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 忽略。
+- 完成度：静态审查与回归编写 100%；运行验证待执行。
+- 测试提交：`e282ff09211d14c643b96e5d2a58837bf42bc0b0`。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-zero-progress-discard-increment-2595.md`。
