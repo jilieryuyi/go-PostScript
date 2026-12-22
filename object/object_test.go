@@ -19919,9 +19919,14 @@ func TestConcurrentSharedFileRepeatedCloseAfterPartialFlushIsIdempotent(t *testi
 
 func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 	stream := &blockingSharedFileEndpoint{
+		flushStarted: make(chan struct{}),
+		flushRelease: make(chan struct{}),
 		closeStarted: make(chan struct{}),
 		closeRelease: make(chan struct{}),
 	}
+	// Close flushes a shared ReadWrite endpoint before calling its closer.
+	// Keep that Flush non-blocking so this test isolates the endpoint Close wait.
+	close(stream.flushRelease)
 	file, err := NewFile(stream, stream, stream, FileReadWrite)
 	if err != nil {
 		t.Fatal(err)
