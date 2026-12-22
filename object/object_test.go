@@ -21879,6 +21879,46 @@ func TestFileFlushInvalidatesUnreadAfterPartialInputProgress(t *testing.T) {
 }
 
 
+func TestFileFlushPartialBufferedDiscardWithoutErrorInvalidatesUnread(t *testing.T) {
+	reader := &transientDiscardReader{
+		reader: bufio.NewReader(strings.NewReader("abc")),
+		discardPartial: 1,
+	}
+	if _, err := reader.reader.Peek(1); err != nil {
+		t.Fatal(err)
+	}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before Flush: %v", err)
+	}
+	if err := file.Flush(); !errors.Is(err, io.ErrUnexpectedEOF) {
+		t.Fatalf("partial Discard Flush = %v; want %v", err, io.ErrUnexpectedEOF)
+	}
+	if file.canUnread {
+		t.Fatal("partial successful Discard left stale UnreadByte history eligible")
+	}
+	if !file.hasPending || file.pendingByte != 'a' {
+		t.Fatalf("pushback after partial Discard: pending=%v byte=%q; want preserved a", file.hasPending, file.pendingByte)
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte succeeded after partial successful Discard; want stale history invalidated")
+	}
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush: %v", err)
+	}
+	if file.hasPending || !file.eof || file.canUnread {
+		t.Fatalf("state after retry: pending=%v eof=%v canUnread=%v; want drained EOF", file.hasPending, file.eof, file.canUnread)
+	}
+}
+
+
 func TestReadWriteFileRetriesInputDrainAfterOutputFlush(t *testing.T) {
 	readErr := errors.New("temporary input drain failure")
 	reader := &sequenceFileReader{results: []fileReadResult{
