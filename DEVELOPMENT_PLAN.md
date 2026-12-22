@@ -12024,3 +12024,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有 availability wrapper 与 stream fixture；仅修改 `object/object_test.go`，无新增文件/fixture、无生产代码修改。
 - [ ] 定向 Go 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
 - 完成度：回归用例已提交，待运行验证（约 85%）。
+
+
+## Increment 2578 — partial Flush 后 WriteDiscardingUnread 保留 deferred error
+
+- [x] 新增组合回归：data+non-EOF error → UnreadByte → partial writer Flush 发布前缀并失败 → WriteDiscardingUnread 丢弃 pushback 并追加后缀。
+- [x] 验证 discard write 清除 queued pushback/unread eligibility，但不清除尚未交付的原始 deferred non-EOF error。
+- [x] 验证 retry Flush 发布 staged 后缀，仍先返回 deferred error；错误交付后才可读取完整发布数据，且顺序/数量正确。
+- [x] 验证 host read history 为 `abcd`，发布的 `bcd` 只消费一次，最终 Flush 建立 `flushfile` EOF。
+- [x] 复用既有 availability wrapper/stream fixture；仅修改 `object/object_test.go`，无新增文件/fixture、无生产代码修改。
+- [ ] 定向 Go 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
+- 完成度：回归用例已提交，待运行验证（约 85%）。
