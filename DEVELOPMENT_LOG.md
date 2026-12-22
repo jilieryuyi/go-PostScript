@@ -6413,3 +6413,12 @@
 - Source commits: 2fad60ae3409214dc83c93e37c44c7c97147b389 and corrected final test commit c511de1de7cd854d6fc23a672f72e494ce3b64cf.
 - Runtime validation pending; prior Go CI #5565 remained queued without Runner steps at last inspection.
 - Plan archive: docs/plans/2026-12-22-partial-write-retry-duplication-increment-2084.md.
+
+
+## 2026-12-22 — Increment 2085
+- Added fail-once writer recovery tests for write, writestring, and writehexstring.
+- Verified zero-byte errors leave output empty, preserve operands, and do not poison file writability; a subsequent execution writes the exact payload and consumes operands.
+- Reused vm/vm_test.go; no production change or new test file.
+- Source commit: cf130f6299a22a7e73a23879e11e04dbee62abb7.
+- Runtime tests and hosted CI validation pending.
+- Plan archive: docs/plans/2026-12-22-write-operator-zero-byte-error-recovery-increment-2085.md.
