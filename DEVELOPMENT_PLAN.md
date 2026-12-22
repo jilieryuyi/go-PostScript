@@ -8290,3 +8290,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地运行 `gofmt`、object/vm 专项及 `go test ./... -count=1 -v -timeout 10s`；GitHub 文件接口不提供本地 Go 执行能力，因此不能将静态复核记为测试通过。CI 结果忽略。
 - 状态：源码语法修复已提交；测试运行验证待本地完成。
 - 提交：`cccb2ad403221c587b9aeb02b7afd19eabd763df`、`c3423622f9bbe8a55cb0d3e9f43b5751da8ab367`。
+
+
+## Increment 2211 — Array Slice 权限快照与 File pushback 顺序
+- [x] 修正 `Array.Slice`：切片继续共享元素 backing storage，但在创建时复制当前 Access 值到独立 accessState；根数组、子切片和孙切片之后的权限限制互不传播，符合既有快照独立性测试。
+- [x] 修正 `File.Read`：存在 UnreadByte pushback 时，本次 Read 只返回该单字节，不在同一次调用中读取底层流；后续调用才继续读取追加数据或交付底层错误。
+- [x] 保留 pushback 字节的 UnreadByte 状态更新，并确保 deferred error 不会因返回 pushback 而丢失。
+- [x] 复核本轮报告的 VM 编译行附近当前 `main` 源码：BOS 数组读取与后续多行断言现已分行，未发现拼接语句；不对无复现的行号进行无意义改动。
+- [ ] 本地执行 `gofmt`、object/vm 专项及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 文件接口无法运行 Go 命令，测试仍待验证。忽略 CI 结果。
+- 状态：两个生产逻辑修复已提交至 `main`；VM 当前行静态检查无语法拼接，完整编译和测试待本地验证。
+- 提交：`68d76b20265e287f06026f731a0c6fb5159e4d20`、`9e80a11621cb7e5b85fb8bdd348a995a9fb15936`。
