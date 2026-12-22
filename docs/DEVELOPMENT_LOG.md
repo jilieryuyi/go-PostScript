@@ -9018,3 +9018,15 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Existing `object/object_test.go` contains coverage for these transitions, including invalid-count recovery, deferred terminal results, shared endpoint appends, and concurrent operations. No demonstrated production defect or sufficiently grounded test gap was found; no redundant tests or source changes were made.
 - Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-file-unreadbyte-pushback-audit-increment-2502.md`.
+
+
+## Increment 2503 — File.BytesAvailable accounting audit
+- Audited `BytesAvailable` nil/closed/access guards, unknown-count sentinel, and wrapper pushback inclusion.
+- Verified deferred non-EOF errors hide underlying buffered bytes until error delivery while still reporting a queued pushback byte.
+- Reviewed deferred data+EOF, EOF after explicit observation, successful Flush-owned EOF, and token-specific EOF-origin behavior.
+- Confirmed `Len()` takes precedence when nonnegative (including zero); `Buffered()` is only a fallback for negative Len. Negative fallback remains unknown.
+- Checked integer conversion and saturating pushback addition at MaxInt64 for supported Go integer widths.
+- Reviewed shared endpoint committed/partial writes and fresh EOF ownership, plus lock serialization against Read, Write, Flush, Close, and UnreadByte.
+- Existing `object/object_test.go` covers the reviewed cases, including deferred error visibility, pushback, Len/Buffered precedence, max-int saturation, shared partial writes, and synchronization. No demonstrated production defect or justified test gap was identified; no source/test changes were made.
+- Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
+- Plan: `docs/plans/2026-12-23-file-bytesavailable-audit-increment-2503.md`.
