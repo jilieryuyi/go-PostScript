@@ -9265,3 +9265,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
 - 测试提交：`4a974daff02598b545e76bf5a21d65eb6bb5df76`。
 - 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-offset-overflow-increment-2304.md`。
+
+
+## Increment 2305 — 受限嵌套 Identity Array PutRange 极端偏移
+- [x] 扩展 Increment 2303 既有权限子测试，不新增测试函数或文件。
+- [x] 在 ReadOnly、ExecuteOnly、NoAccess 下分别覆盖 -1、最小 int、最大 int。
+- [x] 每种偏移分别传入 nil 和非空 source，均要求拒绝。
+- [x] 复用 backing storage 原子性断言，确保所有拒绝操作不改变数据。
+- [x] 复核 Identity 为 opaque token，不提供 Access 方法；权限断言统一通过 Array view 检查。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- 测试提交：`be0a5ca288ffe731afc5f27c758da62b9abac95e`。
+- 计划：`docs/plans/2026-12-22-restricted-nested-identity-putrange-offsets-increment-2305.md`。
