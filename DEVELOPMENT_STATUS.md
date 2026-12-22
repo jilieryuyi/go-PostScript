@@ -4442,3 +4442,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Focused/full local Go tests pending; GitHub file interface has no local Go shell. CI results ignored.
 - Fix commit: a3e0ff64ada43efa89e117db19e8357d284d4bfb.
 - Plan: docs/plans/2026-12-22-shared-stream-consumption-accounting-fix-increment-2371.md.
+
+
+## Increment 2372 — FIXED / VALIDATION PENDING
+- [x] Both repeated-partial-flush and partial-write-flush pushback tests now reset `stream.readBytes` after the initial `a` read, so the counter measures only appended output consumption.
+- [x] Both tests retain the expected `bc` exactly-once assertion and all existing ordering/state checks.
+- [x] Test-only change in `object/object_test.go`; no production changes or extra test files.
+- [ ] Focused/full local Go tests pending; CI results ignored.
+- Fix commit: f20d55738de923b9492049a0d37304f428035ac8.
