@@ -10093,3 +10093,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 测试提交：`2f3b0d8f185f927c51650425ee9b7ac1ee88f47a`。
 
 - 语法稳健性复核：将空切片用例写成显式 `[]byte{}`；后续提交：`d8b7adc7d6b3283beb808b27cdb102bafa50a402`。
+
+- 最终测试字面量核查：显式空切片限定在 Increment 2393 目标用例，撤销了对既有无关用例的格式改动；提交：`5c12aa043db705688cde770722fa4367ed44f635`、`02d104beccd0eb378f96c389cd743a67b38c7398`。
