@@ -10213,3 +10213,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅扩展既有 `object/object_test.go`，复用已有 fixture；未修改生产代码、未新增测试文件。
 - [ ] 本地定向测试、`go test ./object -count=1` 及全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态核对完成，运行验证待执行（约 80%）。
+
+
+## Increment 2405 — 部分 Flush 后 discard-unread 写入的部分提交与后缀重试
+
+- [x] 审计 Increment 2404，补足 discard-unread 写入自身发生部分提交并返回 writer error 的组合边界。
+- [x] 新增 `TestReadWriteFileSharedPartialFlushDiscardUnreadPartialWriteRetryPreservesOrder`：先将 `XY` 暂存并只 Flush 发布 `X)，再对 `ZW` 执行只提交 `Z) 的部分 discard-unread 写入。
+- [x] 验证部分提交后 pushback 被丢弃、deferred read error 保留，且未提交的 `W) 可由调用方重试。
+- [x] 验证旧 staged 后缀 `Y) 始终先于新写入 `Z/W)，连续部分 Flush 最终仅发布 `XYZW)。
+- [x] 验证最终 Flush 在发布全部输出后仍返回 deferred read error，读取顺序为 deferred error → `XYZW` → EOF。
+- [x] 仅扩展既有 `object/object_test.go`，复用 `sharedFlushAppendStream`；未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、`go test ./object -count=1` 及全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态核对完成，运行验证待执行（约 80%）。
