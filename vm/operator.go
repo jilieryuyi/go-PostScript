@@ -2842,9 +2842,14 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 					return tokenObject, true, nil
 				}
 			}
-			// token observes EOF but does not own the caller's file. Keep
-			// the endpoint open so a subsequent token request can report false
-			// without turning a clean EOF into an implicit close.
+			// Token closes a host-owned endpoint when EOF terminates the
+			// stream. In-memory readers without a closer remain open so they
+			// can continue to report a stable false result on later calls.
+			if file.HasCloser() {
+				if closeErr := file.Close(); closeErr != nil {
+					return object.Object{}, false, fmt.Errorf("vm: token: close at EOF: %w", closeErr)
+				}
+			}
 			if len(buffer) == 0 {
 				return object.Object{}, false, nil
 			}
@@ -3463,6 +3468,10 @@ func operatorNotEqual(c *ExecutionContext) error {
 // normalizeRuntimeObject materializes literal composite objects as shared
 // runtime references before they are exposed on the operand stack.
 func normalizeRuntimeObject(value object.Object) object.Object {
+	return normalizeRuntimeObjectWithArrays(value, make(map[*object.Array]bool))
+}
+
+func normalizeRuntimeObjectWithArrays(value object.Object, seen map[*object.Array]bool) object.Object {
 	if value.Kind == object.StringKind {
 		if text, ok := value.Value.(string); ok {
 			value.Value = object.StringFromText(text)
@@ -3472,7 +3481,22 @@ func normalizeRuntimeObject(value object.Object) object.Object {
 	// object sequences can contain strings inside arrays; leaving those child
 	// payloads as Go strings leaks the parser representation into the VM.
 	for i := range value.Children {
-		value.Children[i] = normalizeRuntimeObject(value.Children[i])
+		value.Children[i] = normalizeRuntimeObjectWithArrays(value.Children[i], seen)
+	}
+	// BOS arrays are represented by runtime Array references, not Children.
+	// Walk their values in place so nested string payloads are normalized
+	// without breaking shared references or recursive array graphs.
+	if value.Kind == object.ArrayKind {
+		if array, ok := value.Value.(*object.Array); ok && array != nil &&
+			array.Access() == object.ReadWrite && !seen[array] {
+			seen[array] = true
+			if values, err := array.Values(); err == nil {
+				for i := range values {
+					values[i] = normalizeRuntimeObjectWithArrays(values[i], seen)
+				}
+				_ = array.PutRange(0, values)
+			}
+		}
 	}
 	// A non-nil Children slice is the explicit inline-storage representation.
 	// Nil Children together with a nil Value is malformed and must remain so;
