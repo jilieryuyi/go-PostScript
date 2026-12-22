@@ -8401,3 +8401,12 @@
 - 验证关闭终态能力标记一致，CloseError 在资源释放后仍保留。
 - 测试提交：391ad19d234e77a54e15c3f58658df4bbae12271、3e02ec7cb7c5b9515340a944737bc90691741fb5、f733ca68db43ff13b9a15b6af4967cfc6fe88442。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2440：Flush/Close 双重失败的并发错误可见性
+- 将既有并发状态查询回归扩展为 Flush 与 endpoint Close 同时失败。
+- 验证 Close 在 Flush 失败后仍执行底层关闭；Close 阻塞期间各状态查询（含 CloseError）不能提前返回。
+- 验证 Close 返回的 joined error 同时保留两个原始错误，errors.Is 可分别识别；并发及后续 CloseError 保留同一错误实例。
+- 验证重复 Close 幂等且不重复触发 Flush/Close。
+- 测试提交：b27fe687020180bc8abb921475c3775dd5da6b62。
+- 本地 Go 测试尚未执行；CI 结果忽略。
