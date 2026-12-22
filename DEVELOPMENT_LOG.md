@@ -6490,3 +6490,10 @@
 - Source commit: deb7880ab2520dd9eb9a0028beaa17199bc99cb6.
 - Runtime tests and hosted CI validation pending.
 - Plan archive: docs/plans/2026-12-22-closefile-access-mode-endpoint-matrix-increment-2093.md.
+
+
+## Increment 2094 — 2026-12-22: closefile invalid operand atomicity
+- Audited the VM `closefile` operand validation path. Wrong object kinds and typed-nil file payloads must be rejected before stack mutation or host resource access.
+- Added a table-driven regression in the existing `vm/vm_test.go`. Each invalid top operand is tested above a lower live file and sentinel; the complete stack remains unchanged, the live file remains readable/open, and its counting closer is not called.
+- No production change and no new test file. Test commit: `3a2853b87e9a2e664343df465c734022447005ea`; plan: `docs/plans/2026-12-22-closefile-invalid-operands-atomicity-increment-2094.md`.
+- Runtime tests and hosted CI validation pending.
