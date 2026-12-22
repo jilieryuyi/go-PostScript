@@ -22408,3 +22408,71 @@ func TestIdentityArrayViewsCreatedAfterRestrictionInheritAccess(t *testing.T) {
 		}
 	}
 }
+
+
+// TestIdentityAccessScopeIsIndependentFromArrayBackingStorage verifies that
+// procedure identity controls permissions, while the supplied slices alone
+// control element aliasing.
+func TestIdentityAccessScopeIsIndependentFromArrayBackingStorage(t *testing.T) {
+	firstStorage := []Object{{Kind: IntegerKind, Value: int64(11)}}
+	secondStorage := []Object{{Kind: IntegerKind, Value: int64(22)}}
+	identity := &Identity{}
+
+	first, err := ArrayViewForIdentity(firstStorage, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(first storage): %v", err)
+	}
+	second, err := ArrayViewForIdentity(secondStorage, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(second storage): %v", err)
+	}
+	if first.state != second.state {
+		t.Fatal("views for the same identity do not share access state")
+	}
+
+	if err := first.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("first.SetAccess(ReadOnly): %v", err)
+	}
+	if second.Access() != ReadOnly || identity.Access() != ReadOnly {
+		t.Fatalf("same-identity access = %v/%v, want ReadOnly", second.Access(), identity.Access())
+	}
+	if err := second.Put(0, Object{Kind: IntegerKind, Value: int64(99)}); err == nil {
+		t.Fatal("second view with same identity unexpectedly allowed Put")
+	}
+	if firstStorage[0].Value != int64(11) || secondStorage[0].Value != int64(22) {
+		t.Fatalf("rejected write changed storage: first=%#v second=%#v", firstStorage[0], secondStorage[0])
+	}
+
+	// A distinct identity over the first slice shares element storage but owns
+	// an independent permission scope.
+	independentIdentity := &Identity{}
+	independent, err := ArrayViewForIdentity(firstStorage, independentIdentity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(independent identity): %v", err)
+	}
+	if independent.Access() != ReadWrite {
+		t.Fatalf("independent identity access = %v, want ReadWrite", independent.Access())
+	}
+	if err := independent.Put(0, Object{Kind: IntegerKind, Value: int64(33)}); err != nil {
+		t.Fatalf("independent.Put: %v", err)
+	}
+	if firstStorage[0].Value != int64(33) {
+		t.Fatalf("shared backing storage value = %#v, want 33", firstStorage[0].Value)
+	}
+	if first.Access() != ReadOnly || second.Access() != ReadOnly {
+		t.Fatalf("independent write changed original identity permissions: %v/%v", first.Access(), second.Access())
+	}
+
+	if err := second.SetAccess(NoAccess); err != nil {
+		t.Fatalf("second.SetAccess(NoAccess): %v", err)
+	}
+	if first.Access() != NoAccess || identity.Access() != NoAccess {
+		t.Fatalf("same identity did not observe NoAccess: %v/%v", first.Access(), identity.Access())
+	}
+	if independent.Access() != ReadWrite || independentIdentity.Access() != ReadWrite {
+		t.Fatalf("NoAccess leaked to independent identity: %v/%v", independent.Access(), independentIdentity.Access())
+	}
+	if _, err := independent.Get(0); err != nil {
+		t.Fatalf("independent identity should remain readable: %v", err)
+	}
+}
