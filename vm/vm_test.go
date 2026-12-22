@@ -1508,6 +1508,59 @@ func TestForOperatorExitOnPrecisionStalledIteration(t *testing.T) {
 	}
 }
 
+func TestForOperatorNestedPrecisionStallExitPreservesOuterLoop(t *testing.T) {
+	context, err := NewExecutionContext(16, 2, 80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	innerStart := float64(1 << 53)
+	innerProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+	}}
+	outerProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.RealKind, Value: innerStart},
+		{Kind: object.RealKind, Value: float64(1)},
+		{Kind: object.RealKind, Value: innerStart + 4},
+		innerProcedure,
+		{Kind: object.NameKind, Value: "for", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(77)},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		outerProcedure,
+		{Kind: object.NameKind, Value: "for", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute nested precision-stalled for loop: %v", err)
+	}
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.RealKind, Value: innerStart},
+		{Kind: object.IntegerKind, Value: int64(77)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.RealKind, Value: innerStart},
+		{Kind: object.IntegerKind, Value: int64(77)},
+	}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("nested precision-stalled result depth=%d want=%d", context.OperandStack.Len(), len(want))
+	}
+	for index, expected := range want {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("nested precision-stalled result[%d]=%#v,%v want %#v", index, got, err, expected)
+		}
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("nested precision-stalled loop retained execution entries: %d", interpreter.ExecutionStack.Len())
+	}
+}
+
 func TestForOperatorExitOnFinalIteration(t *testing.T) {
 	context, _ := NewExecutionContext(8, 2, 40)
 	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
