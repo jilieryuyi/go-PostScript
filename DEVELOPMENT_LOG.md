@@ -7059,3 +7059,10 @@
 - 计划：docs/plans/2026-12-22-token-whitespace-terminator-deferred-eof-increment-2162.md。
 
 - 后续复核将 EOF 兜底条件放宽为语法验证：若 EOF 到达时缓冲区尾部为空白，先尝试去掉该空白解析一个完整对象；只有解析成功才将 EOF 留给后续操作。这样不依赖 atomic 分类状态，避免分类与 EOF 边界不一致。补充提交：f516c5984b744ce0e611fed60a2070188184e4d1。
+
+
+### Increment 2162 follow-up — align token/string-reader EOF regression with file ownership
+- 原 `TestTokenThenStringReadersPropagateDeferredEOFCloseErrorAtomically` 的预期与既定所有权语义冲突：readstring/readhexstring 观察 EOF 不应关闭调用方文件，也不应返回底层 Close 错误。
+- 将测试更名为 `TestTokenThenStringReadersPreserveDeferredEOFWithoutClosingFile`：token 返回 123 / true；后续字符串读取器返回空字符串 / false，文件保持 open / 0；显式 Close 才传播 Close 错误并使计数变为 1。
+- token → read 与 token → bytesavailable → read 仍验证 read 负责 EOF close 和错误传播。
+- 测试提交：883ad38d4f77c63370d394933f5b85ee6183b738；token 代码注释：85c263e63da22b4c13dd1fbd182fb9f57445578a。
