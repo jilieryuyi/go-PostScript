@@ -4772,12 +4772,9 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// but does not mean the requested destination was completely filled by
 	// a complete pair of input digits.
 	filled := false
-	// Snapshot EOF ownership before consuming anything. A deferred EOF
-	// inherited from token/readline must remain caller-owned.
-	closeDeferredDataEOF := !file.HasDeferredDataEOF() && !file.HasPendingByte()
-	consumedInput := false
+	// readhexstring reports EOF but never closes its caller-owned file.
 	for len(decoded) < target.Len() {
-		value, readErr := readStreamByteWithDeferredEOFClose(file, "readhexstring", closeDeferredDataEOF && consumedInput)
+		value, readErr := readStreamByteWithEOFPolicy(file, "readhexstring", false)
 		if readErr == io.EOF {
 			if hasHigh {
 				decoded = append(decoded, high<<4)
@@ -4787,7 +4784,6 @@ func operatorReadHexString(c *ExecutionContext) error {
 		if readErr != nil {
 			return readErr
 		}
-		consumedInput = true
 		if isPostScriptWhitespace(value) {
 			continue
 		}
@@ -4969,13 +4965,10 @@ func operatorReadString(c *ExecutionContext) error {
 		return fmt.Errorf("vm: readstring: rangecheck: zero-length string")
 	}
 
-	// Only close for deferred data EOF created during this operation. A
-	// deferred EOF already present on entry belongs to an earlier operator.
-	closeDeferredDataEOF := !file.HasDeferredDataEOF() && !file.HasPendingByte()
-	consumedInput := false
+	// readstring reports EOF but never closes its caller-owned file.
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
-		value, readErr := readStreamByteWithDeferredEOFClose(file, "readstring", closeDeferredDataEOF && consumedInput)
+		value, readErr := readStreamByteWithEOFPolicy(file, "readstring", false)
 		if readErr == io.EOF {
 			// EOF is reported through the boolean result. The helper closes
 			// only when this invocation consumed input and owns the EOF.
@@ -4984,7 +4977,6 @@ func operatorReadString(c *ExecutionContext) error {
 		if readErr != nil {
 			return readErr
 		}
-		consumedInput = true
 		data = append(data, value)
 	}
 	if err := target.PutRange(0, data); err != nil {
