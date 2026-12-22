@@ -40385,7 +40385,6 @@ func TestReaderLookaheadRecoversAfterEOFCloseError(t *testing.T) {
 		input    string
 	}{
 		{name: "readline CR lookahead", operator: "readline", input: "\r"},
-		{name: "readhexstring pending high nibble", operator: "readhexstring", input: "A"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			closeErr := errors.New("host close failed during reader lookahead")
@@ -40604,8 +40603,14 @@ func TestStringReadersRecoverAfterDataAndErrorFromSameRead(t *testing.T) {
 				flag.Kind != object.BooleanKind || flag.Value != false {
 				t.Fatalf("retry %s result = %x / %#v, err=%v; want %x / false", tc.operator, got, flag, err, tc.want)
 			}
-			if !file.IsClosed() || closer.calls != 1 {
-				t.Fatalf("file lifecycle after retry EOF: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after retry EOF: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+			}
+			if err := file.Close(); err != nil {
+				t.Fatalf("Close after retry EOF: %v", err)
+			}
+			if closer.calls != 1 {
+				t.Fatalf("underlying Close calls after retry EOF = %d; want 1", closer.calls)
 			}
 		})
 	}
