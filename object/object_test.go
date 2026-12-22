@@ -15822,9 +15822,9 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if err := file.Flush(); err != nil {
 			t.Fatalf("retry Flush = %v; want nil", err)
 		}
-		if stream.flushes != 2 || string(stream.readBytes) != "c" ||
+		if stream.flushes != 2 || string(stream.readBytes) != "abc" ||
 			len(stream.readable) != 0 || len(stream.staged) != 0 {
-			t.Fatalf("after retry Flush: flushes=%d readBytes=%q readable=%q staged=%q; want c drained exactly once",
+			t.Fatalf("after retry Flush: flushes=%d readBytes=%q readable=%q staged=%q; want cumulative host reads abc (a initially, b published, c drained once)",
 				stream.flushes, stream.readBytes, stream.readable, stream.staged)
 		}
 		if !file.eof || file.pendingErr != io.EOF || !file.flushEOF ||
