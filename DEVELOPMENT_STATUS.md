@@ -5495,3 +5495,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 生产代码未修改；沿用现有 stream fixture 和测试函数，没有新增测试文件/函数/fixture。
 - 测试提交：`07b39f1f384bfe43217e226cbeba9b121319a4a1`。
 - [ ] 专项、`go test ./object -count=1`、全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
+
+## Increment 2516 — TEST EXTENDED / GO TEST PENDING
+- 扩展 `TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF`，检查 deferred data EOF 与 pushback 共存、部分 Flush 发布前缀、消费数据后再次 deferred EOF、成功 Flush 重试后的 `BytesAvailable`。
+- 断言可用量依次为 1、2、-1、-1，区分 pushback、pushback+published prefix、data-bearing EOF 的未知状态及成功 Flush 后的耗尽状态。
+- 复用现有测试函数和 `sharedFlushAppendStream`；未修改生产代码、未新增测试文件/函数/fixture。
+- 测试提交：`97c60f656153fe81a2434f453e44af3eb62508fb`。
+- [ ] 专项、`go test ./object -count=1`、全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
