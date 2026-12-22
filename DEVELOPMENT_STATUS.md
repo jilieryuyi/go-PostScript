@@ -4266,3 +4266,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归和静态检查完成，运行验证待执行（约 80%）。
 - 测试提交：9f45f6df34727a1fe42e35aecebe6a3950a286a1。
 - 计划归档：docs/plans/2026-12-22-bytesavailable-partial-shared-write-error-increment-2346.md。
+
+
+## Increment 2347 — 共享部分写入与 pushback 的 BytesAvailable
+- [x] 扩展既有 TestFileBytesAvailableSharedEndpointPartialWriteError，继续集中在 object/object_test.go，未新增测试文件。
+- [x] 在共享端点部分写入前 UnreadByte，部分写入提交两个字节并返回错误后，断言 BytesAvailable 同时统计一个 pushback 字节和两个已提交字节。
+- [x] 断言后续 Read 按流顺序返回 dne；消费完毕后可用数为 0，随后观察 EOF 后为 -1。
+- [ ] 定向测试、go test ./object -count=1 和全仓测试待本地 Go shell 可用时执行；当前 GitHub 连接器不提供本地 Go 命令执行。忽略 CI，不声称测试通过。
+- 完成度：回归实现与静态检查完成，运行验证待执行（约 80%）。
+- 测试提交：b2ce5a1caa507679d4458b084ddcf22c1a01e44e。
+- 计划归档：docs/plans/2026-12-22-bytesavailable-shared-pushback-partial-write-increment-2347.md。
