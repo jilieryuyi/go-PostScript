@@ -19200,6 +19200,9 @@ func TestReadWriteFileCloseJoinsFlushAndCloseErrorsOnSharedEndpoint(t *testing.T
 	if !errors.Is(err, flushErr) || !errors.Is(err, closeErr) {
 		t.Fatalf("Close error = %v; want both shared Flush and Close causes", err)
 	}
+	if closeError := file.CloseError(); !errors.Is(closeError, flushErr) || !errors.Is(closeError, closeErr) {
+		t.Fatalf("CloseError() = %v; want both shared Flush and Close causes", closeError)
+	}
 	if stream.flushes != 1 || stream.closeCalls != 1 {
 		t.Fatalf("shared endpoint Flush calls=%d Close calls=%d; want 1, 1", stream.flushes, stream.closeCalls)
 	}
@@ -19208,6 +19211,9 @@ func TestReadWriteFileCloseJoinsFlushAndCloseErrorsOnSharedEndpoint(t *testing.T
 	}
 	if err := file.Close(); err != nil {
 		t.Fatalf("repeated Close = %v; want nil", err)
+	}
+	if closeError := file.CloseError(); !errors.Is(closeError, flushErr) || !errors.Is(closeError, closeErr) {
+		t.Fatalf("CloseError() after repeated Close = %v; want original joined causes", closeError)
 	}
 	if stream.flushes != 1 || stream.closeCalls != 1 {
 		t.Fatalf("repeated Close retried failed endpoint operations: Flush=%d Close=%d", stream.flushes, stream.closeCalls)
