@@ -8815,3 +8815,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 现有并发测试已覆盖 Close 与 Close、CloseError 与 Close 的互斥及首次错误保留；本增量避免重复增加同类用例，下一步专门验证 Read/Write 与 Close 的交错。
 - 本次仅新增增量计划，不修改生产代码或测试代码；不声称运行测试。
 - 计划：docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md。
+
+## Increment 2336 implementation — 2026-12-22
+
+- Added TestFileCloseWaitsForInFlightReadAndWrite in the existing object/object_test.go. The two subtests reuse the existing blockingFileReader and blockingFileWriter fixtures; no new test file or helper type was needed.
+- Both cases hold endpoint I/O open, start Close concurrently, assert Close has not completed and the underlying closer has not run, then release I/O and verify Close completes afterward exactly once.
+- No production code change: the existing shared File mutex already enforces this serialization.
+- Local Go tests were not run in this environment; runtime verification remains pending. CI results ignored.
+- Test commit: 7017c9072367a7288bb9203937db307d2929e01a.
+- Plan: docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md.
