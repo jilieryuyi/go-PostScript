@@ -6368,3 +6368,12 @@
 - Test commit: 4467dc1f12e77874387c75e54232ad91a30dd91f.
 - Runtime validation pending. Previous Go CI run #5560 remains queued with no Runner steps; no run returned yet for this source commit.
 - Plan archive: docs/plans/2026-12-22-closefile-success-idempotency-increment-2079.md.
+
+
+## 2026-12-22 — Increment 2080
+- Identified an untested cross-layer contract: zero-length File.Write must not invalidate UnreadByte eligibility on a shared ReadWrite endpoint.
+- Added a subtest to the existing VM writestring test group: Read one byte, UnreadByte, execute empty writestring, then verify the unread byte is still returned.
+- No production change or new test file.
+- Test commit: 7c06b81fe84382a043eb1566bbfe9d2213d6c89e.
+- Runtime validation pending; CI for the preceding increment was queued without Runner steps at last inspection.
+- Plan archive: docs/plans/2026-12-22-empty-writestring-unread-state-increment-2080.md.
