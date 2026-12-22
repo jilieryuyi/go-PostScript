@@ -8935,3 +8935,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local Go runtime verification pending; ignore CI.
 - Status: static audit complete; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-newfile-endpoint-ownership-audit-increment-2497.md`.
+
+
+### Increment 2498 — File.BytesAvailable state-consistency audit
+- [x] Audit EOF/deferred-error/pushback state gates and Len/Buffered availability precedence.
+- [x] Verify negative/unknown counts, known zero, pushback counting, and MaxInt64 saturation.
+- [x] Audit shared write/Flush publication and EOF ownership transitions against existing tests.
+- [x] Existing Object tests cover the identified combinations; no redundant tests or source changes.
+- [ ] Local Go runtime verification pending; ignore CI.
+- Status: static audit complete; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-bytes-available-state-consistency-increment-2498.md`.
