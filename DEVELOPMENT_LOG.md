@@ -7228,3 +7228,11 @@
 - 未执行本地 Go 测试；当前 GitHub 文件接口不能运行 Go。CI 结果按要求忽略。
 - 测试提交：`edfefea0cfb60abf35d2b8cff32fa13cc5b94038`；计划归档提交：`5648117c533da6c495bb9e90def81395e2533f57`。
 - 计划：docs/plans/2026-12-22-bare-cr-pushback-regression-reconciliation-increment-2180.md。
+
+ 
+## 2026-12-22 — Increment 2181：CR pushback 失败报告工作树核对
+- 用户新报告的三条错误仍显示旧断言：readstring EOF 要求关闭、readhexstring 直接读取空格、token 将 next 作为旧类型预期。
+- 再次读取远程 main：对应测试已改为 readstring 检查尾部空格、caller-owned 文件 EOF 后保持打开、普通 next 为可执行 NameKind。Token/ReadLine 组合测试的 fixture 为 `x\\rZ\\n`。
+- 远程 main HEAD 为 `c56cd4fc7abe6ded7677890ac1ee34c8cdb6a2a8`；上述测试修正仍存在。失败日志与当前远程 main 文件版本不一致，判断测试工作树未同步或来自其他 checkout/branch。
+- 未修改生产代码；先要求同步工作树后重跑，避免用错误的测试副本继续改代码。
+- 计划归档提交：`866cc45ee46ee6ad8c2359977c7df900a43091d4`；计划：docs/plans/2026-12-22-cr-pushback-worktree-sync-increment-2181.md。
