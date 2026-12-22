@@ -2553,3 +2553,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI pending.
 - Completion: implementation/test authoring 100%; runtime/CI validation pending.
 - Plan archive: docs/plans/2026-12-22-closed-file-operator-matrix-increment-2068.md.
+
+## Increment 2069 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added shared ReadWrite endpoint Close regression in vm/vm_test.go.
+- [x] Verified Flush and host Close are both attempted once and both errors are preserved.
+- [x] Verified Close does not read/drain input or write data.
+- [x] Verified terminal Close rejects subsequent Read/Write and repeated Close does not repeat host calls.
+- [x] Reused existing VM test file; no production change or additional test file.
+- [x] Test commit: 4032875b8e193d0c725abb344d645a281c2759af; formatting follow-up: 61fc07b761bca7fa8b351992f7048e65124d30b4.
+- [ ] Focused/full tests, Race, configured Fuzz, Vet, and coverage not yet executed.
+- [ ] Hosted CI pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Plan archive: docs/plans/2026-12-22-readwrite-close-flush-order-increment-2069.md.
