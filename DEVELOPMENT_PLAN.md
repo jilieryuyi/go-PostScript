@@ -7638,3 +7638,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep stack identity checks immediate while allowing execution to proceed after metadata-only mutation; cleanup restores the permanent metadata before returning.
 - [ ] Re-run the three reported focused tests and full Go suite on a synchronized checkout; CI ignored.
 - Status: source committed; local runtime verification pending.
+
+
+## Increment 2141 — Distinguish panic rollback from ordinary operator errors
+- [x] Mark operator panics with a dedicated error type after recovering at the registry boundary.
+- [x] Roll back operand-stack mutations only for direct or recovered operator panics; ordinary errors retain validated operands and failed array operands for inspection/retry.
+- [x] Keep random-state rollback on any failed Execute, preserving transaction semantics for srand followed by a later error.
+- [ ] Run the three reported focused tests and full Go suite on a synchronized checkout; CI ignored.
+- Status: source committed; local runtime verification pending.
