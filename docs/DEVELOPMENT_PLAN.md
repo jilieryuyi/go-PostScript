@@ -8467,3 +8467,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；当前远端编辑环境无本地 Go shell，运行验证待本地执行。
 - [x] 忽略 CI 结果。
 - 完成度：回归用例及静态审查已完成，运行验证待执行（约 85%）。
+
+
+### Increment 2427 — 连续部分写入错误与部分 Flush 失败交错
+
+- [x] 在既有 `object/object_test.go` 新增回归用例，复用 `sharedFlushAppendStream`。
+- [x] 覆盖两次独立部分 Write 分别返回不同 writer error，中间穿插两次只发布一个字节的 Flush failure。
+- [x] 验证每次 Flush 后已发布前缀与 staged 后缀边界准确，最终发布顺序严格为 XYZ。
+- [x] 验证 pushback 字节 a 与原始 deferred read error 跨多次 Write/Flush 失败保留，且 UnreadByte eligibility 不被错误恢复。
+- [x] 验证最终读取顺序为 a → 原始 read error → XYZ → EOF。
+- [x] 复用现有测试文件及 fixture，不新增文件、不修改生产代码。
+- [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；远端 GitHub 编辑环境无本地 Go shell，运行验证待执行。
+- [x] 忽略 CI 结果。
+- 完成度：测试用例与静态审查完成，运行验证待执行（约 85%）。
