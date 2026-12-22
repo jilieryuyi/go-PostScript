@@ -57471,14 +57471,14 @@ func TestExitCrossesTwelveNestedStoppedScopesToRepeat(t *testing.T) {
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(103)}, // Discarded with the tenth stopped scope.
 	}}
-	twelfthStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	eleventhStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		tenthStoppedBody,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(104)}, // Discarded with the twelfth stopped scope.
+		{Kind: object.IntegerKind, Value: int64(104)}, // Discarded with the eleventh stopped scope.
 	}}
 	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.IntegerKind, Value: int64(1)},
-		twelfthStoppedBody,
+		eleventhStoppedBody,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(92)}, // Discarded by the repeat exit.
 	}}
