@@ -10247,3 +10247,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅扩展 object/object_test.go 既有测试；未修改生产代码、未新增测试文件。
 - [ ] 定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
+
+
+## Increment 2408 — 重复 Flush 被延迟读取错误阻塞时保持 Pushback 可见性
+
+- [x] 在 Increment 2407 已覆盖的 deferred non-EOF error + pushback 场景中，增加第二次连续 Flush 调用。
+- [x] 验证重复 Flush 仍返回同一原始读取错误，不推进底层输入、不清除延迟错误、不消费 pushback。
+- [x] 验证重复阻塞后 BytesAvailable 仍报告 pushback 的 1 字节可读性，File 保持打开且 UnreadByte eligibility 仍撤销。
+- [x] 保留后续成功 discard-unread 写入、延迟错误先行交付、提交输出和 EOF 顺序断言。
+- [x] 仅扩展既有 object/object_test.go 测试，无生产代码修改、无新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
