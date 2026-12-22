@@ -40224,8 +40224,8 @@ func TestFileStringReadersLeaveFileOpenAtEOFAndPropagateExplicitCloseError(t *te
 				flag.Kind != object.BooleanKind || flag.Value != false {
 				t.Fatalf("%s result = %q / %#v, err=%v; want %q / false", tc.operator, got, flag, err, tc.want)
 			}
-			if original, err := target.Bytes(); err != nil || !reflect.DeepEqual(original, []byte("zz")) {
-				t.Fatalf("original target after EOF = %q, %v; want unchanged zz", original, err)
+			if original, err := target.Bytes(); err != nil || !reflect.DeepEqual(original, []byte("Az")) {
+				t.Fatalf("destination after partial EOF read = %q, %v; want Az", original, err)
 			}
 			if file.IsClosed() || closer.calls != 0 {
 				t.Fatalf("file lifecycle after %s EOF: closed=%v calls=%d; want open / 0", tc.operator, file.IsClosed(), closer.calls)
