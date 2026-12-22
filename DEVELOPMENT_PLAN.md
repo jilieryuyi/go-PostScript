@@ -8203,3 +8203,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：代码与测试 fixture 修正已提交；运行验证待执行。
 - 提交：`e4bd1a3d379f129467d5a68108bdd49139460829`。
 
+## Increment 2201 — 重复 EOF BOS 失败：核对实际测试工作树版本
+- [x] 重新读取远端 main：HEAD 为 `167cd40eecb19c9cdd5084c32bc790076a5e9e7f`，目标 `vm/vm_test.go` blob 为 `cb52b19e6ec8e1fb879386896ed055e4545910cc`。
+- [x] 确认目标 EOF 测试已按 type 129/131 构造 little-endian normal/extended header 与整数记录；裸名称 x 也已断言为 NameKind。
+- [x] 核对本次报告的行号：远端 main 第 37656 行是 OperandStack.Push 的 `t.Fatal(err)`，执行 token 并产生 “BOS token” 错误的语句在第 37659 行。报告仍将错误定位在 37656，说明报告行号对应的源码与当前 main 不一致。
+- [x] 复核生产路径：`scanFileBinaryObjectSequence` 会先读取完整 header 和声明的 frame payload，再调用 `parseOneTokenSource`；因此 Lexer 的 `len(src)` 校验是在完整帧上执行。现有证据不足以认定这是 Lexer 增量缓冲 bug，不应据此改生产解析器。
+- [ ] 在实际测试目录执行 `git fetch origin && git checkout main && git pull --ff-only origin main && git rev-parse HEAD`，确认 HEAD 至少为 `167cd40eecb19c9cdd5084c32bc790076a5e9e7f`。
+- [ ] 同步后重跑 EOF 专项；若仍失败，提供新的完整输出及 `sed -n '37645,37670p' vm/vm_test.go`。
+- 状态：远端源码与调用路径核对完成；本轮未作无证据的重复代码修改。测试执行环境版本未确认；忽略 CI。
+
