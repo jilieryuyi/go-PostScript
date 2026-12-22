@@ -23440,6 +23440,39 @@ func TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadErr
 	if available, err := file.BytesAvailable(); err != nil || available != -1 {
 		t.Fatalf("BytesAvailable after new write epoch EOF = %d, %v; want -1", available, err)
 	}
+
+	// A later epoch may itself encounter a partial write. Its committed
+	// prefix and suffix retry must be visible without reviving prior EOF.
+	nextEpochWriteErr := errors.New("partial write in epoch after retried-output EOF")
+	stream.writeCounts = []int{1, 1}
+	stream.writeErrors = []error{nextEpochWriteErr, nil}
+	if n, err := file.Write([]byte("RS")); n != 1 || !errors.Is(err, nextEpochWriteErr) {
+		t.Fatalf("new-epoch partial Write = %d, %v; want 1 and writer error", n, err)
+	}
+	if file.eof || file.pendingErr != nil || file.pendingDataEOF {
+		t.Fatalf("state after new-epoch partial Write: eof=%v pendingErr=%v pendingDataEOF=%v; want fresh active epoch",
+			file.eof, file.pendingErr, file.pendingDataEOF)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after new-epoch partial Write = %d, %v; want committed prefix R", available, err)
+	}
+	if n, err := file.Write([]byte("S")); n != 1 || err != nil {
+		t.Fatalf("new-epoch suffix retry = %d, %v; want 1, nil", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after new-epoch suffix retry = %d, %v; want RS", available, err)
+	}
+	for _, want := range []byte{'R', 'S'} {
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != want {
+			t.Fatalf("Read new-epoch retried output = %d, %q, %v; want 1, %q, nil", n, one[0], err, want)
+		}
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after new-epoch retried output = %d, %v; want EOF", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after new-epoch retried output EOF = %d, %v; want -1", available, err)
+	}
 }
 
 
