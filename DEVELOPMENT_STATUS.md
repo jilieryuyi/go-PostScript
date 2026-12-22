@@ -3942,10 +3942,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 计划归档：`docs/plans/2026-12-22-file-close-combined-error-cleanup-increment-2318.md`。
 
 
-## Increment 2319 — PLANNED / COMPLETE TERMINAL-STATE ASSERTIONS
-- [x] 审查共享端点 Flush 与 Close 双错误用例，发现现有终态断言未覆盖全部 EOF 所有权及 coalescing 字段。
-- [ ] 扩展既有测试，检查 pendingDataEOF、observedDataEOF、dataEOFOrigin、flushEOF、coalescePending 与 pushback 字段清理。
-- [ ] 保留双错误根因、部分发布、不 drain、endpoint 调用次数及二次 Close 幂等断言。
-- [ ] 本地执行定向 Close、Object 包和全仓 Go 测试；忽略 CI 结果。
-- 当前进度：静态审查 25%；回归扩展待完成。
+## Increment 2319 — REGRESSION EXTENDED / LOCAL VALIDATION PENDING
+- [x] 扩展现有共享端点 Flush/Close 双错误用例，预置完整的 EOF、pushback 与 recovery 状态。
+- [x] 断言 pendingDataEOF、observedDataEOF、dataEOFOrigin、flushEOF、coalescePending、pendingByte、hasPending、canUnread、lastReadByte、literalizeNextToken 全部清零。
+- [x] 断言 reader/writer/closer 释放，两个错误根因保留，部分发布及 no-drain 行为不变，二次 Close 不重复操作 endpoint。
+- [x] 测试集中于 object/object_test.go，无新增测试文件；生产代码经静态审查无需修改。
+- [ ] 本地执行定向 Close、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 完成度：回归扩展、静态审查及计划记录 100%；Go 运行验证待执行（整体约 85%）。
+- 测试提交：`930ca40185feb214daca591f95330a89a0ab34bd`。
 - 计划归档：`docs/plans/2026-12-22-file-close-complete-state-reset-increment-2319.md`。
