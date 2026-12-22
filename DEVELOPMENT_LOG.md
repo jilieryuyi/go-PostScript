@@ -6730,3 +6730,10 @@
 - Assertions now check that observer.Access matches the nested restriction. Backing contents are verified via Values for ReadWrite/ReadOnly and ExecutableValues for ExecuteOnly. For NoAccess, tests intentionally avoid reads and instead verify shared restriction and that the failed operator leaves the operand stack unchanged.
 - Renamed the tests to `TestManagedArrayNestedIntervalPutIntervalFailuresPreserveOperandsAndSharedAccess` and `TestManagedArrayNestedViewCopyFailuresPreserveOperandsAndSharedAccess`.
 - Source implementation unchanged; this is a test-contract correction. Go tests not executed through remote GitHub editor. CI ignored.
+
+
+## 2026-12-22 — Increment 2123
+- Audited the older VM interval-view test group and found a second stale contract: it explicitly expected nested slices to retain an independent ReadWrite snapshot after their parent was restricted to ReadOnly. Updated it to assert shared restriction propagation and reject writes through nested aliases.
+- Updated inaccessible destination checks to assert observer access equals destination access, read ExecuteOnly arrays through ExecutableValues, and avoid prohibited reads for NoAccess.
+- Combined with Increment 2122, all discovered test assertions that attempted ordinary reads through ExecuteOnly/NoAccess Array aliases in the affected nested-view failure tests now respect shared Array access semantics.
+- Production source unchanged; runtime Go tests remain unexecuted through the GitHub editing interface. CI ignored.
