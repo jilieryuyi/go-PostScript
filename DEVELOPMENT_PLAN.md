@@ -7043,3 +7043,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse the existing object/object_test.go and vm/vm_test.go coverage; no new test file.
 - [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-flushfile-vm-retry-contract-audit-increment-2077.md.
+
+
+## Increment 2078 — write-only flushfile reuse
+- [x] Identify the missing VM regression assertion: successful write-only flushfile must leave the file open and writable.
+- [x] Extend the existing write-only flushfile subtest to write again and successfully execute a second flushfile.
+- [x] Verify both flushes consume their file operands while preserving the underlying file's open/writable lifecycle.
+- [x] Reuse vm/vm_test.go; no new test file or production-code change.
+- [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-write-only-flushfile-reuse-increment-2078.md.
