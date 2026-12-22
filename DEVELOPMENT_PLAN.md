@@ -11486,3 +11486,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留原有最终重试、字节顺序及 Flush EOF 断言；不新增测试函数、fixture 或文件，无生产代码修改。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
 - 完成度：回归断言与计划记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2526 — 部分 Flush EOF 后写入重新开放读取状态
+
+- [x] 扩展既有 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`，覆盖部分发布前缀被消费完毕的场景。
+- [x] 第一次部分 Flush 后读出已发布的 `o`，确认可用量从 1 降为 0；下一次 Read 观察到 EOF 后确认可用量为 -1。
+- [x] 在已观察到部分发布 EOF 后追加 `!`，确认写入重新开放共享输入状态；第二次部分 Flush 发布 `l` 后，可用量恢复为 1。
+- [x] 保留最终重试、数据恰好一次且顺序为 `old!?`、Flush EOF 等原有检查；无新增测试函数、fixture 或文件，无生产代码修改。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
+- 完成度：回归断言及计划记录已提交，运行验证待本地执行（约 85%）。
