@@ -13132,3 +13132,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 `vm/vm_test.go`，无新增测试文件、无生产代码修改。
 - [ ] 等待用户提供定向或全量 Go 测试结果；当前未执行本地 Go 测试。CI 忽略。
 - 完成度：回归测试实现与静态核对完成，运行验证待反馈（约 85%）。
+
+- [x] 用户反馈全量 Go 测试通过：`go test ./... -count=1 -v -timeout 300s`；不重复执行。CI 忽略。
+- 完成度：100%。
+- Test commit: `0a53ed6cdfcaf1aea8bf5e44b37373f6d054ce88`。
+
+
+## Increment 2665 — exit 穿越五层 stopped 作用域终止 repeat
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitCrossesFiveNestedStoppedScopesToRepeat`，覆盖 repeat → stopped × 5 → exit。
+- [x] 验证 exit 穿越五层 stopped 并终止最外层 repeat，五个 stopped 均不正常完成，repeat 剩余迭代被跳过。
+- [x] 验证退出前副作用保留、各层退出后哨兵丢弃，repeat 后外层程序继续执行。
+- [x] 检查操作数顺序、执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用 `vm/vm_test.go`，无新增测试文件、无生产代码修改。
+- [ ] 等待用户提供定向或全量 Go 测试结果；本地 Go 测试未执行。CI 忽略。
+- 完成度：回归测试实现与静态核对完成，运行验证待反馈（约 85%）。
+- Test commit: `3d5f6f46720acde5bc65b16f856cde2114a0362a`。
