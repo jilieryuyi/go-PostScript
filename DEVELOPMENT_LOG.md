@@ -6579,3 +6579,13 @@
 - Current lexer line 559 is valid syntax; object File.Write and typed-nil writer fixtures were already corrected in current main. Those diagnostics refer to stale checkout contents.
 - Full Go test execution remains blocked because this environment cannot resolve github.com. CI is intentionally ignored.
 - Plan: `docs/plans/2026-12-22-vm-test-api-mismatch-repair-increment-2103.md`.
+
+
+## Increment 2104 — 2026-12-22: shared File EOF and Flush recovery
+- Updated File.BytesAvailable so a data-bearing EOF remains deferred until the caller observes it; known underlying availability is still reported during that interval.
+- Updated File.Read so delivering EOF does not invalidate UnreadByte eligibility for a shared ReadWrite endpoint. Read-only EOF behavior remains unchanged.
+- Updated File.Flush to make one recovery read after a deferred non-EOF reader error, return the original error, and leave pushback state available for a later Flush retry.
+- Updated TestFileFlushRecoversAfterDataAndErrorFromSameRead with an explicit transient no-progress result; the existing call-count assertions now describe the intended recovery sequence.
+- Static scan confirms the repeated VM build diagnostics refer to stale source: all cited API mismatches and private-field references are absent from current main.
+- Runtime Go tests remain unverified because this environment cannot resolve github.com for a local checkout. Hosted CI is ignored as requested.
+- Plan: `docs/plans/2026-12-22-shared-file-eof-flush-recovery-increment-2104.md`.
