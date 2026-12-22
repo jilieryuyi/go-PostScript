@@ -13,16 +13,16 @@ Verify the documented File mutex contract: Close must not release or close host 
 
 ## Acceptance
 - [x] Add grouped blocked-Read/blocked-Write versus Close regressions to object/object_test.go, reusing blockingFileReader and blockingFileWriter.
-- [ ] Run focused tests repeatedly (including `-count=50`) to check synchronization stability.
-- [ ] Run `go test ./object -count=1`.
-- [ ] Run `go test ./... -count=1 -v -timeout 10s`.
-- [ ] Ignore CI results; record local execution results separately.
-- [ ] Update DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md, and development log when implementation begins/completes.
+- [ ] Run focused tests repeatedly (including `-count=50`) to check synchronization stability (not executable through the connected GitHub repository interface).
+- [ ] Run `go test ./object -count=1` (not executed; no local repository shell is available).
+- [ ] Run `go test ./... -count=1 -v -timeout 10s` (not executed; no local repository shell is available).
+- [x] Ignore CI results; record that local execution is unavailable through the connected repository interface.
+- [x] Update DEVELOPMENT_PLAN.md, DEVELOPMENT_STATUS.md, and development log with implementation progress and the validation limitation.
 
 ## Initial status
 - [x] Audited `object/file.go`: Read, Write, and Close all hold the same mutex across endpoint I/O; the intended serialization is explicit in the API comments.
 - [x] Confirmed current plan through Increment 2335 and that concurrent Close/CloseError coverage already exists.
-- [ ] Read/Write-versus-Close blocking regression coverage not yet verified; implementation pending.
+- [x] Read/Write-versus-Close blocking regression coverage added; source behavior remains unchanged.
 - [x] Assert Close and the underlying closer remain pending while each endpoint operation is blocked; release the I/O and verify it completes before Close.
-- [ ] Run focused tests repeatedly (including `-count=50`), object package tests, and the full Go suite locally.
+- [ ] Run focused tests repeatedly (including `-count=50`), object package tests, and the full Go suite locally when a local Go execution environment is available.
 - Status: regression implementation complete; runtime verification pending.
