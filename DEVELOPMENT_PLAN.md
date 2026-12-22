@@ -8974,3 +8974,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 补充提交：`ca5bbf88b602a7d45e419585b0bc1a763bf5d93a`。
 - 状态：代码修复已提交 main；当前环境无法执行 Go 测试，验证待本地运行。
 - 代码提交：`b296751f1f1636798f459a5502f4d13c66d1b82d`、`08fdee2949fd099c5a9c35b74a91cda02493b0f4`。
+
+
+### Increment 2298 — 统一共享端点 pushback 与追加数据的读取语义
+
+- [x] 统一共享 ReadWrite 端点语义：正向 Write 在存在 pushback 时设置 `coalescePending`；较大的下一次 Read 按流顺序合并 pushback 与追加数据。
+- [x] 保留错误边界：若底层读取在返回追加数据时同时返回非 EOF 错误，先返回数据，再由后续 Read 交付延迟错误；已有待交付错误仍优先于后续数据。
+- [x] 修正三处互相矛盾的回归断言：普通追加、deferred EOF 后追加均验证按序合并；同模块测试继续集中在 `object/object_test.go`。
+- [ ] 运行 `go test ./object -count=1 -timeout 10s`。
+- [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：实现与回归断言已提交 main；Go 测试尚未在当前环境执行。
+- 实现提交：`14a1f959e38171cfa10cc0c57a6266b48439a548`。
+- 测试提交：`2dd4b5fc7698504420ff9bcb6453718e342a6c45`。
