@@ -9703,3 +9703,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused and full Go tests; runtime validation remains pending. Ignore CI results.
 - Status: regression committed; validation pending.
 - Plan archive: `docs/plans/2026-12-22-repeated-short-shared-writes-increment-2354.md`.
+
+
+## Increment 2363 — File.Flush 在 Reader 暂时无进展后的重试恢复
+- [x] 审查 File.Flush 的零进展保护：连续 100 次 Read 返回 0, nil 时返回 io.ErrNoProgress，且失败路径不应提交 EOF/Flush 所有权状态。
+- [x] 在既有 object/object_test.go 追加 TestFileFlushCanRetryAfterReaderNoProgress，覆盖首次 Flush 返回 io.ErrNoProgress、文件保持开放且 EOF 元数据不变。
+- [x] 覆盖同一 reader 随后可正常到达 EOF 时，第二次 Flush 成功、设置 Flush EOF 所有权，且后续 Read 稳定返回 EOF。
+- [ ] 本地定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s 待具备本地 Go 执行环境后运行；不使用 CI 结果验收。
+- 完成度：代码与回归测试已提交，静态审查完成；运行验证待执行（约 80%）。
+- 测试提交：a64fb37a83c8144d7c4c155cedbf997738b652f6。
+- 计划归档：docs/plans/2026-12-22-file-flush-retry-after-no-progress-increment-2363.md。
