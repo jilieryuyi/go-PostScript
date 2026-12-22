@@ -12,17 +12,16 @@ const (
 	NoAccess
 )
 
-// accessState stores the access mode for one Array view. Slice views share
-// element storage but snapshot access at creation, so later restrictions remain
-// local to the view. It is intentionally unsynchronized.
+// accessState stores the access mode shared by an Array and all of its slice
+// views. It is intentionally unsynchronized.
 type accessState struct {
 	access Access
 }
 
 // Array is a mutable, reference-backed sequence of PostScript objects.
-// Slices share element storage but retain independent access attributes. Array
-// values and their views are not safe for concurrent access without external
-// synchronization.
+// Slices share both element storage and monotonically restrictive access
+// attributes. Array values and their views are not safe for concurrent access
+// without external synchronization.
 type Array struct {
 	values []Object
 	state  *accessState
@@ -139,9 +138,12 @@ func (a *Array) Slice(start, end int) (*Array, error) {
 	if start < 0 || end < start || end > len(a.values) {
 		return nil, fmt.Errorf("object: invalid array slice [%d,%d) for length %d", start, end, len(a.values))
 	}
+	if a.state == nil {
+		a.state = &accessState{access: a.Access()}
+	}
 	return &Array{
 		values: a.values[start:end:end],
-		state:  &accessState{access: a.Access()},
+		state:  a.state,
 	}, nil
 }
 
