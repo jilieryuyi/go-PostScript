@@ -9670,3 +9670,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 确认 `bytesToError: 2` 与 `a`、CR 两个字节相匹配；恢复后应读取整数 `42`，再读取可执行名称 `dangerous`。
 - [x] 仅改测试输入，无生产代码及文件结构变更。
 - [ ] 定向与全量 Go 测试待本地执行；CI 忽略。
+
+
+## Increment 2506 follow-up — 显式 CR 字节 fixture
+- [x] 使用 `[]byte{'a', '\r', '4', '2', ...}` 显式构造输入，排除字符串转义歧义。
+- [x] `bytesToError: 2` 保持不变，错误在 `a` 与 CR 之后触发。
+- [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
+- Commit：`e339c57e1abd6f716d7cd2d25ec6ac2b8fede3f3`。
