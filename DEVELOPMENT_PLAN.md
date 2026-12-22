@@ -11205,3 +11205,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s`；当前接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归断言及计划记录已提交，Go 运行验证待执行（约 85%）。
 - 计划归档：`docs/plans/2026-12-23-empty-discard-write-preserves-shared-eof-increment-2496.md`。
+
+
+## Increment 2497 — 失败的 discard-unread 写入保留共享 EOF
+- [x] 扩展现有 `TestReadWriteFileDoesNotClearSharedEOFWithoutSuccessfulWriteBytes` 表格，复用 `sharedWriteCountStream`。
+- [x] 普通 `Write` 与 `WriteDiscardingUnread` 共用同一矩阵，覆盖零字节+writer error、零字节 short write、非法 writer count。
+- [x] 验证失败的 discard-unread 尝试撤销 `canUnread`，但不会清除共享 EOF。
+- [x] 验证 `BytesAvailable` 仍报告 EOF、`Read` 仍返回 EOF，内部 EOF 状态保持。
+- [ ] 执行专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s`；当前接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归矩阵与计划记录已提交，Go 运行验证待执行（约 85%）。
+- 计划归档：`docs/plans/2026-12-23-failed-discard-write-preserves-shared-eof-increment-2497.md`。
