@@ -8337,3 +8337,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 使用最新 `main` 同步工作树后，重新运行目标测试及全量测试；当前无法在 GitHub 文件接口环境执行 Go 命令，不能确认 140 个失败是否还有其他独立根因。忽略 CI。
 - 状态：本轮未重复修改已修复的断言；记录本次测试报告与远端 main 不一致，优先排除本地工作树未同步或测试缓存/旧源码问题。
 - 关联提交：`f93557eef3ae9e5629b06e6201eaa0b3c2af0eb1`；计划记录：`12eab4b6936a2499a84b1ece0ca71244058a2b23`。
+
+
+## Increment 2216 — 修正 Nested Array copy/aload 权限快照断言
+- [x] 修正 `TestManagedArrayNestedViewCopyFailuresPreserveOperandsAndSharedAccess`：backing observer 应保持独立的 `ReadWrite` 快照；另行断言 nested view 保留测试指定权限，并继续验证失败 copy 不改变操作数栈及 backing 元素。
+- [x] 修正 `TestManagedArrayNestedViewAloadReturnsViewAndReadsRelativeElements`：对返回 nested view 设置 `ReadOnly` 后，独立 observer 仍为 `ReadWrite`；nested view 自身为 `ReadOnly`，保留 aload 返回 view、相对索引读取及共享元素验证。
+- [x] 复核 `object.Array.Slice`：底层元素切片共享，权限状态独立快照；本轮仅调整与该契约冲突的测试断言，不改变生产实现。
+- [ ] 本地执行 `gofmt -w vm/vm_test.go`、两个目标 VM 测试和完整 `go test ./... -count=1 -v -timeout 10s`；当前环境无法执行 Go 命令，结果待验证。忽略 CI。
+- 状态：测试修正已提交 main；回归测试待本地执行。
+- 提交：`8ff11dac874501425dc2c6527d4af83c616db909`。
