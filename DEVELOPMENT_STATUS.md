@@ -6213,3 +6213,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 2645/2646 — ROOT CAUSE PARTIALLY IDENTIFIED
 - User supplied the actual prefix for Increment 2645: `10, 1, 1, 5, false...`; the extra `1` is consistent with `operatorFor` publishing its current iteration value before executing the for body. The test's expected sequence currently omits that value, but the report was truncated and the exact full sequence/count is unavailable. Increment 2646 also reports depth 14 vs 16; its full sequence was not included. Updated both diagnostics to compact `Kind:Value` output to make the next report readable. Diagnostic commit: `65760782de1242c03d43bb4b5d8449449d31a478`. Do not alter production control-flow or final expected counts until complete sequences establish the precise iteration/continuation behavior.
 - Completion: exact expected sequences pending (about 85%).
+
+
+## Increment 2653 — VERIFIED
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
+- 完成度：100%。
+
+## Increment 2654 — IMPLEMENTED / VALIDATION PENDING
+- [x] 新增 `TestExitCrossesNestedStoppedScopesToRepeat`，覆盖 repeat → stopped → stopped → exit。
+- [x] 验证 exit 终止 repeat、穿越的两个 stopped 不产生 false、外层程序继续执行及操作数顺序。
+- [x] 检查执行栈、backing slots 与 context 执行栈引用清理。
+- [x] 测试继续集中在 `vm/vm_test.go`，无新测试文件、无生产代码变更。
+- [ ] 等待用户测试反馈；CI 忽略。
+- 完成度：实现完成，运行验证待反馈（约 85%）。
