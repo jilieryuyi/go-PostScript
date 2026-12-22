@@ -11959,7 +11959,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 ## Increment 2572 — 普通 EOF 后追加写入与 partial Flush 暂存后缀顺序
 
 - [x] 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中新增子测试：shared ReadWrite 先部分 Flush 发布 `b` 并保留 staged `c`，随后普通 Read 观察 EOF。
-- [x] 覆盖 EOF 观察后追加 Write(`d)：验证写入开启新输入 epoch，清除普通 EOF 状态，且未发布后缀与新字节严格按序形成 `cd`。
+- [x] 覆盖 EOF 观察后追加 Write(`d`)：验证写入开启新输入 epoch，清除普通 EOF 状态，且未发布后缀与新字节严格按序形成 `cd`。
 - [x] 验证追加后、Flush 前 BytesAvailable 不把 staged 字节误报为 readable；成功 retry Flush 后底层累计读取为 `abcd)，无重复消费，最终由 flushfile 建立 EOF ownership。
 - [x] 复用 `object/object_test.go` 现有父测试、`sharedFlushAppendStream` 与 availability wrapper；无新增测试文件、测试函数或 fixture，无生产代码修改。
 - [ ] 本地 Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
