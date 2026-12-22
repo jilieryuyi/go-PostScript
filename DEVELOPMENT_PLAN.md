@@ -7489,3 +7489,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Rename both VM tests to state their shared-access contract accurately. Keep tests in the existing `vm/vm_test.go`.
 - [ ] Run the two focused tests, VM/object packages, then full suite on synchronized main. CI ignored.
 - Status: test assertions corrected; runtime verification pending.
+
+
+## Increment 2123 — Complete shared Array view test audit
+- [x] Correct the older `TestArrayIntervalNestedViewsAndPutIntervalAccessAtomicity` case that still asserted independent access snapshots and permitted writes through a nested view after its parent became ReadOnly.
+- [x] Correct its inaccessible-destination observer assertions: shared aliases inherit ExecuteOnly/NoAccess, so use `ExecutableValues` for ExecuteOnly and do not attempt public reads for NoAccess.
+- [x] Keep the assertions and related cases in `vm/vm_test.go`; no production implementation change.
+- [ ] Run targeted array interval tests and full Go suite on synchronized main. CI ignored.
+- Status: known contradictory view tests updated; runtime verification pending.
