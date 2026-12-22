@@ -8208,3 +8208,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 定向验证 closefile CloseError 原子性、readhexstring 空目标、readhexstring→token 继续读取，以及 token EOF 后下一次操作的关闭行为。
 - [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：修复已提交；尚未获得本轮 HEAD 的本地 Go 测试结果。
+
+### Increment 2268 — 重复失败回报与 main 源码一致性核对
+
+- [x] 核对 main 最新提交：`01bcc239825ee4af755b69f451027a20404752c8`。
+- [x] 核对 `TestCloseFileOperatorPropagatesCloseErrorAtomically` 当前 fixture 已传入 `&bytes.Buffer{}`，符合 `FileWriteOnly` 构造约束。
+- [x] 核对 `operatorReadHexString` 当前以 `target.Len() == 0` 初始化 `filled`，空目标不进入读取循环，且不会消费输入。
+- [x] 核对 `scanFileToken` 当前在完整 token 的分隔符处直接返回；对测试输入 `4142 7`，readhexstring 消费两个字节后，token 消费空格并返回，不应触发 EOF 关闭。
+- [x] 确认本轮报告的三项失败与当前 main 源码状态不一致；为避免覆盖已正确的逻辑，不重复提交相同生产代码补丁。
+- [ ] 确认本地执行目录已同步至上述 main 提交，并检查 `git rev-parse HEAD`、`git status --short`。
+- [ ] 在同步后的工作区重新运行三个定向用例，再运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：远端 main 源码核对完成；本轮未发现可在当前 main 上复现的对应源码缺陷，需先排除本地工作区版本不一致。
