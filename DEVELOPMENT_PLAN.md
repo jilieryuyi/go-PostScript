@@ -7348,7 +7348,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ## Increment 2107 — File Flush pushback unread eligibility
 - [x] Audited the current File.Read/UnreadByte/Write/Flush/Close state transitions.
-- [x] Reconciled four stale Flush-failure assertions: UnreadByte preserves canUnread while hasPending blocks duplicate queueing; errors/Flush failures do not silently invalidate the last successful byte.
+- [x] Reconciled three stale Flush-failure assertions: UnreadByte preserves canUnread while hasPending blocks duplicate queueing; errors/Flush failures do not silently invalidate the last successful byte.
 - [x] Updated the existing object/object_test.go cases only; no new test file.
 - [ ] Run focused/full Go tests and gofmt when a runnable local checkout is available.
 - Status: implemented; runtime validation pending. CI results ignored as requested.
