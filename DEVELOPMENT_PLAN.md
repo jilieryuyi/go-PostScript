@@ -11767,3 +11767,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修正既有 `object/object_test.go` 中的断言；无生产代码修改、无新增测试文件/函数/fixture。
 - [ ] 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：失败根因定位与测试断言修正 100%；运行验证待本地执行（约 85%）。
+ 
+
+## Increment 2553 — 共享 ReadWrite Flush 发布后输入 drain 暂时无进展
+
+- [x] 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中增加子测试，覆盖 writer Flush 已将 staged 数据发布到共享 reader，但后续输入 drain 连续返回 100 次 (0, nil) 并以 `io.ErrNoProgress` 结束。
+- [x] 验证失败的输入 drain 不会把文件错误标记为 EOF/flushfile EOF，也不会关闭文件；已发布数据留在 reader 中，staged 不重复保留。
+- [x] 清除瞬时空读后重试 Flush，验证已发布数据只消费一次，最终建立稳定的 flushfile EOF ownership。
+- [x] 复用 `object/object_test.go` 既有测试函数及 `sharedFlushAppendStream` fixture；无生产代码修改、无新增测试函数/fixture/文件。
+- [ ] 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：场景审计、回归测试与计划记录已提交；Go 运行验证待本地执行（约 85%）。
