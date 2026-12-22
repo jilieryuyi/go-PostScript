@@ -7848,3 +7848,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Focused and full local Go test execution on synchronized `main`.
 - Status: regression correction committed; runtime verification pending.
 - Commit: `a7be699bd7967a021254b4b9a6f561fed6338b16`; plan: `docs/plans/2026-12-22-bos-tokenfile-empty-composites-increment-2035.md`.
+
+
+### Increment 2035 follow-up correction
+- Applied the endian-specific fixture correction to the targeted `TestTokenFileOperatorBOSFollowedByEmptyCompositesAndEOF` block (the initial edit had matched a neighboring BOS header matrix first).
+- The neighboring BOS header matrix now uses the same correctly endian-encoded header bytes; both changes stay within `vm/vm_test.go`.
+- Follow-up test commit: `07b3ce40b848ec3430f896236138d28c7fbd9382`.
+- Focused/full runtime tests remain pending; no passing result is claimed.
