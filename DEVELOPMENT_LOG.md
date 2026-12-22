@@ -6671,3 +6671,8 @@
 - This addresses the semantic inconsistency exposed by the latest pushback regressions: a failed Flush that has not consumed the queued byte must not revoke its UnreadByte eligibility.
 - Output Flush that publishes bytes and then fails already returns before input draining and preserves pushback; stale EOF is invalidated for shared endpoints.
 - Committed as `d642f3193c5828407f014b3b4e0f16872f58df0c`. Tests were not executable in the remote editing environment. VM line 38999 in fetched main is blank, so that report still indicates a different local checkout. CI ignored.
+
+## 2026-12-22 — Increment 2115
+- Fixed `vm/vm_test.go` compile error: `byte(totalSize)` was an invalid constant conversion for the low byte of 2056; now uses `byte(totalSize & 0xff)`. Commit `2f6e30d3fc87a23e29d6e8036467169b54277b76`.
+- Re-inspected File `Read`, `UnreadByte`, and `Flush` on main. `Read` stores data+error in `pendingErr`; `UnreadByte` adds a pending byte without clearing it; shared `Flush` now returns deferred non-EOF error without changing pushback eligibility. The three new failure messages/line references still do not align with current fetched source, so no speculative runtime change was made.
+- Local Go tests unavailable in remote editor; request exact checkout diagnostics for object regressions. CI ignored.
