@@ -4983,3 +4983,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused object/object_test.go; no new files or production changes.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Test commit: a32afbcc68c8e76a631574fc3586b419b3a21055.
+
+## Increment 2448 — IMPLEMENTED / VALIDATION PENDING
+- [x] Fixed the build error by adding idempotent unblock methods to blockingReadFlushFileReader and blockingAvailableFileReader.
+- [x] Added releaseOnce guards and t.Cleanup registrations for every instance of these fixtures.
+- [x] Replaced the direct release close in TestFileFlushWaitsForInFlightRead with reader.unblock().
+- [x] Verified cleanup registration is outside composite literals and all relevant fixture instances are covered.
+- [ ] Local focused build/tests and full Go suite pending; CI results ignored.
+- Fix commit: 84e4912a849673bb966e3f436d9d3554de7885f8.
