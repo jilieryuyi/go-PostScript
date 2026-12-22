@@ -4167,3 +4167,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 2336 验证状态校正
 - [x] 将计划清单更正为明确区分已实现回归测试和未执行的运行时测试。
 - [x] 记录当前无可用本地 Go 命令执行环境；不声称测试通过，忽略 CI。
+
+## Increment 2336/2337 测试合并校正
+- [x] 复核既有 File 生命周期测试，删除本轮新增的重复 Read/Flush 测试函数。
+- [x] 将阻塞 Read/Write 合并到同一测试组；增强既有 TestFileFlushSerializesWithClose，明确断言 Flush 阻塞期间 Close 未完成且底层 closer 未调用。
+- [x] 所有用例仍集中在 object/object_test.go，复用既有阻塞 fixture。
+- [ ] 本地 Go 测试仍未执行；当前仓库连接器不提供本地 shell。忽略 CI。
