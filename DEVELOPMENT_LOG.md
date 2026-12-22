@@ -6863,3 +6863,10 @@
 - Operand snapshot restoration is now panic-only. Ordinary errors preserve the current operand stack, allowing malformed executable arrays, capacity-rejected exec arrays, and repeat count/procedure operands to remain inspectable.
 - Random-state rollback remains on all failed Execute calls, retaining the srand-then-error transaction guarantee.
 - Local Go tests unavailable through remote GitHub editing. CI ignored.
+
+
+## 2026-12-22 — Increment 2142
+- Corrected the stale Execute comment that still described every failure as an operand-stack rollback, which no longer matches Increment 2141's panic-only rollback policy.
+- Added TestExecuteOrdinaryErrorPreservesCallerAndProducedOperands to lock down the intended ordinary-error behavior: pre-existing caller operands and values pushed before ErrUndefinedName remain available, execution resources are released, and the interpreter can be reused.
+- Grouped the regression in the existing vm/vm_test.go; no new test file.
+- Local Go tests unavailable through remote GitHub editing. CI ignored.
