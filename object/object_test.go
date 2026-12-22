@@ -24813,3 +24813,93 @@ func TestFileFlushCanRetryAfterReaderNoProgress(t *testing.T) {
 		t.Fatal("observing Flush EOF cleared its ownership marker")
 	}
 }
+
+
+// sharedFlushNoProgressStream publishes staged output during Flush, then
+// temporarily reports no read progress before exposing the published bytes.
+type sharedFlushNoProgressStream struct {
+	remainingNoProgress int
+	staged              []byte
+	readable            []byte
+	readBytes           []byte
+	flushes             int
+	readCalls           int
+}
+
+func (s *sharedFlushNoProgressStream) Read(p []byte) (int, error) {
+	s.readCalls++
+	if s.remainingNoProgress > 0 {
+		s.remainingNoProgress--
+		return 0, nil
+	}
+	if len(s.readable) == 0 {
+		return 0, io.EOF
+	}
+	n := copy(p, s.readable)
+	s.readBytes = append(s.readBytes, s.readable[:n]...)
+	s.readable = s.readable[n:]
+	return n, nil
+}
+
+func (s *sharedFlushNoProgressStream) Write(p []byte) (int, error) {
+	s.staged = append(s.staged, p...)
+	return len(p), nil
+}
+
+func (s *sharedFlushNoProgressStream) Flush() error {
+	s.flushes++
+	s.readable = append(s.readable, s.staged...)
+	s.staged = nil
+	return nil
+}
+
+// TestReadWriteFileSharedFlushCanRetryAfterReaderNoProgress verifies a shared
+// endpoint can retry input draining after its output Flush already published
+// bytes and the first input drain exhausted the no-progress budget.
+func TestReadWriteFileSharedFlushCanRetryAfterReaderNoProgress(t *testing.T) {
+	stream := &sharedFlushNoProgressStream{remainingNoProgress: 100}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !file.sharedIO {
+		t.Fatal("NewFile did not recognize the shared endpoint")
+	}
+	if n, err := file.Write([]byte("published")); n != len("published") || err != nil {
+		t.Fatalf("Write = %d, %v; want full write", n, err)
+	}
+
+	if err := file.Flush(); !errors.Is(err, io.ErrNoProgress) {
+		t.Fatalf("first Flush = %v; want io.ErrNoProgress", err)
+	}
+	if stream.flushes != 1 || string(stream.readable) != "published" || len(stream.staged) != 0 {
+		t.Fatalf("after first Flush: flushes=%d readable=%q staged=%q; want one publication",
+			stream.flushes, stream.readable, stream.staged)
+	}
+	if file.IsClosed() || file.eof || file.pendingErr != nil || file.WasFlushedToEOF() {
+		t.Fatalf("state after failed shared Flush: closed=%v eof=%v pendingErr=%v flushedToEOF=%v; want open, nonterminal state",
+			file.IsClosed(), file.eof, file.pendingErr, file.WasFlushedToEOF())
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush = %v; want success", err)
+	}
+	if stream.flushes != 2 || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after retry: flushes=%d readable=%q staged=%q; want two Flush calls and empty buffers",
+			stream.flushes, stream.readable, stream.staged)
+	}
+	if got := string(stream.readBytes); got != "published" {
+		t.Fatalf("bytes drained from shared endpoint = %q; want published exactly once", got)
+	}
+	if !file.WasFlushedToEOF() || !file.eof || file.pendingErr != io.EOF || file.IsClosed() {
+		t.Fatalf("state after retry: flushedToEOF=%v eof=%v pendingErr=%v closed=%v; want Flush EOF and open file",
+			file.WasFlushedToEOF(), file.eof, file.pendingErr, file.IsClosed())
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after retry = %d, %v; want stable EOF", n, err)
+	}
+	if !file.WasFlushedToEOF() {
+		t.Fatal("observing Flush EOF cleared its ownership marker")
+	}
+}
