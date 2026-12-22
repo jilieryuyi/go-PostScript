@@ -3092,3 +3092,8 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Corrupted step counters restore the pre-callback step value.
 - [x] ExecuteOnly Array pop-order expectation corrected to 21 then 22.
 - [ ] Focused and full local tests pending. CI ignored.
+
+
+## Increment 2140 — PERMANENT METADATA ERROR PRIORITY
+- [x] Permanent dictionary metadata mutations are restored by Execute cleanup without masking a later primary language error.
+- [ ] Focused and full local Go tests pending. CI ignored.
