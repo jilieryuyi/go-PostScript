@@ -31,3 +31,7 @@ Complete (static call-site audit and regression authoring) — the recovery mark
 - [x] No production-code change; no new test or fixture.
 - [ ] Runtime verification remains pending; run `go test ./vm -run '^TestReadLineRecoveryMarkerAppliesToExactlyNextToken$' -count=1` and the requested full suite locally. CI ignored.
 - Commit: `e73e20a3cdecd27eb588b970f7f39701ca1acb08`.
+
+- [x] Further hardened the fixture by constructing the byte stream explicitly (`'a', '\r', '4', '2', ...`) instead of relying on a string literal escape; this makes the CR byte unambiguous in source review.
+- [ ] Focused and full Go tests remain pending; no local Go execution is available through the connected GitHub interface.
+- Follow-up commit: `e339c57e1abd6f716d7cd2d25ec6ac2b8fede3f3`.
