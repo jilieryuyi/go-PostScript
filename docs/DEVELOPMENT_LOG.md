@@ -8765,3 +8765,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Root cause: `File.Read` returned immediately for every shared endpoint with `hasPending`, even after a successful shared write/Flush had cleared EOF and made appended bytes readable.
 - Updated the pushback branch: it still returns one byte when a deferred result is pending, EOF is active, or the caller buffer is one byte; otherwise it reads the remainder from the shared endpoint and returns the combined count. This retains deferred-EOF behavior while restoring coalescing after a reopened input epoch.
 - The supplied output also reports VM archive compilation failing from disk exhaustion. That remains an independent environment blocker. No local tests run; CI ignored.
+
+
+## Increment 2260 — 2026-12-22: deferred EOF and readline retry fixes
+- The supplied VM failures expose two related EOF-state classification issues.
+- `BytesAvailable` previously classified every `pendingErr == io.EOF` with no pushback as Flush-generated terminal EOF and returned -1. It now checks `pendingDataEOF`: data-bearing deferred EOF remains unobserved, so known reader availability (including zero) is returned until a later read consumes EOF.
+- `operatorReadLine` previously permitted a closed readable file through validation, so retrying readline after EOF returned another successful EOF result. Removed that exception; retry now fails before changing operands or target string.
+- Existing VM tests already cover the displayed scenarios. No tests run locally. The earlier full output also showed VM archive write failure from disk exhaustion; this remains separate from source fixes. CI ignored.
