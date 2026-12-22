@@ -2911,4 +2911,4 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Hosted CI results intentionally ignored per user instruction.
 - Completion: regression authoring 100%; runtime validation pending.
 - Test commit: `9c216fd1a38828f2cda13ab78b6697a1d479b9e5`.
-- Plan: `docs/plans/2026-12-22-nil-file-receiver-contract-increment-2099.md`.
+- Plan: `docs/plans/2026-12-22-nil-file-receiver-contract-increment-2100.md`.
