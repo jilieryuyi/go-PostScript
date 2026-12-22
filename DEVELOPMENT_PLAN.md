@@ -12391,10 +12391,23 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 - [x] 审计共享 ReadWrite Flush 的顺序：writer Flush 发布新输入，Buffered/Discard 成功推进后，同一次 Flush 继续 host Read drain。
 - [x] 在既有 `object/object_test.go` 新增 `TestReadWriteFileSharedFlushPartialDiscardThenDrainDataAndErrorPreservesPushback`，复用 `sharedFlushPartialDiscardStream`，无新增 fixture 或测试文件。
-- [x] 覆盖初始读取并 pushback `a)，写入发布 `bc)，Discard 成功消费 `b)，随后同一次 Flush 的 host Read 返回 `c` + non-EOF error。
+- [x] 覆盖初始读取并 pushback `a`，写入发布 `bc`，Discard 成功消费 `b`，随后同一次 Flush 的 host Read 返回 `c` + non-EOF error。
 - [x] 断言 pushback `a` 保留且仍先于错误后的 retry；host unread history 因 Discard 已推进而撤销，host Read history 精确为 `ac`。
 - [x] 断言 retry 不重复 Discard/Read，最终建立稳定 flushfile EOF，文件保持打开。
 - [ ] 执行该用例、Increment 2591–2605 共享 Flush 回归及 `go test ./... -count=1 -v -timeout 10s`；当前通过 GitHub 源码接口提交，未执行本地 Go 测试，CI 结果忽略。
 - [ ] 后续继续审查 Discard 完整推进+error 与 data+non-EOF error 的错误优先级组合，以及重复 retry 的 pushback/unread history。
 - 完成度：静态状态机审查和组合回归编写完成；运行验证待执行（约 95%）。
 - 代码提交：`c1b51fac2c64682bf9b6fc9ba71106618b36db14`。
+
+
+## Increment 2606 — 修复重复部分 Flush 与交错写入后的 pushback unread eligibility
+
+- [x] 根据 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder` 的失败状态定位：pushback `l` 在共享写入后仍排队，但写入使通用 `canUnread` 失效；交付 pushback 时不能区分“该 pushback 自身仍可 unread”与“host reader 位置已被 Discard/drain 推进”。
+- [x] 在 File 中独立记录排队 pushback 对应的 unread eligibility；`UnreadByte` 入队时捕获，pushback 实际交付时恢复该资格。
+- [x] 成功/无效 Buffered Discard 以及 Flush drain 推进 host reader 时清除排队资格，避免复活 Increment 2604 已修复的陈旧 host-read history。
+- [x] discard-unread 写入和成功输入 Flush 丢弃 pushback 时同步清除资格；普通共享写入和 writer Flush 保留排队 pushback 的资格。
+- [x] 不新增测试文件或 fixture；继续使用已有重复部分 Flush 交错写入回归用例。
+- [ ] 执行失败用例、共享 Flush/Discard/Pushback 相关回归及全量 Go 测试；当前仅通过 GitHub 源码接口提交，未执行本地 Go 测试，CI 忽略。
+- [ ] 检查所有 pushback 清理/替换路径是否同步维护新状态字段。
+- 完成度：实现修改及静态路径审查已提交；运行验证和全路径复核待执行（约 85%）。
+- 代码提交：`f78df344d9a7f8062ff7729a7928c83cde1ac5da`、`1e4011fb313ab5f7cd9db56155aeb44e6f1c5368`。
