@@ -7749,4 +7749,6 @@
 - 用户反馈消费 pushback 后 BytesAvailable 返回 -1。根因是原 sharedFlushAppendStream 未实现 Len() 或 Buffered()；没有 wrapper pushback 时，底层剩余量未知，BytesAvailable 返回 -1 符合接口约定。
 - 增加仅供目标测试使用的 sharedFlushAppendAvailabilityStream，嵌入原夹具并实现 Len()，使测试能验证已发布字节为 1、消费后为 0、观察 EOF 后为 -1。
 - 不改变其他测试夹具行为；不涉及生产代码修改。
+- 后续反馈指出 failed Flush 时 BytesAvailable 实际为 2。核对状态后确认这是正确计数：wrapper pushback `a` 与 writer Flush 已发布的 `b` 同时可读。将该断言由 1 修正为 2，保留消费 pushback 后为 1、消费发布字节后为 0、观察 EOF 后为 -1 的断言。
+- 断言修正提交：47747fa41575418fb39d47500d88846cc6b994ff。
 - 修正提交：95599451eb434d473d6556a3843d3093eb39904a。
