@@ -22711,3 +22711,117 @@ func TestNestedIdentityArraySliceCapacityCannotReachAdjacentStorage(t *testing.T
 		t.Fatalf("append to deep empty view changed adjacent storage: %#v", storage[3])
 	}
 }
+
+
+// TestNestedIdentityArrayPutRangeOverlappingViews verifies PutRange's
+// overlap-safe copy semantics when source and destination are independently
+// derived from a non-zero-offset Identity-backed parent view.
+func TestNestedIdentityArrayPutRangeOverlappingViews(t *testing.T) {
+	tests := []struct {
+		name       string
+		sourceFrom int
+		sourceTo   int
+		destFrom   int
+		destTo     int
+		want       []int64
+	}{
+		{
+			name: "nested source before destination",
+			sourceFrom: 0, sourceTo: 3, destFrom: 1, destTo: 4,
+			want: []int64{10, 20, 20, 30, 40, 60},
+		},
+		{
+			name: "nested source after destination",
+			sourceFrom: 1, sourceTo: 4, destFrom: 0, destTo: 3,
+			want: []int64{10, 30, 40, 50, 50, 60},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			storage := []Object{
+				{Kind: IntegerKind, Value: int64(10)},
+				{Kind: IntegerKind, Value: int64(20)},
+				{Kind: IntegerKind, Value: int64(30)},
+				{Kind: IntegerKind, Value: int64(40)},
+				{Kind: IntegerKind, Value: int64(50)},
+				{Kind: IntegerKind, Value: int64(60)},
+			}
+			identity := &Identity{}
+			root, err := ArrayViewForIdentity(storage, identity)
+			if err != nil {
+				t.Fatalf("ArrayViewForIdentity: %v", err)
+			}
+			parent, err := root.Slice(1, 5)
+			if err != nil {
+				t.Fatalf("root.Slice(1, 5): %v", err)
+			}
+			source, err := parent.Slice(tt.sourceFrom, tt.sourceTo)
+			if err != nil {
+				t.Fatalf("parent.Slice(source): %v", err)
+			}
+			destination, err := parent.Slice(tt.destFrom, tt.destTo)
+			if err != nil {
+				t.Fatalf("parent.Slice(destination): %v", err)
+			}
+			if source.Len() != destination.Len() {
+				t.Fatalf("source/destination lengths = %d/%d", source.Len(), destination.Len())
+			}
+			if err := destination.PutRange(0, source.values); err != nil {
+				t.Fatalf("destination.PutRange: %v", err)
+			}
+			for i, want := range tt.want {
+				if got := storage[i]; got.Kind != IntegerKind || got.Value != want {
+					t.Errorf("storage[%d] = %#v; want integer %d", i, got, want)
+				}
+				got, err := root.Get(i)
+				if err != nil || got.Value != want {
+					t.Errorf("root.Get(%d) = %#v, %v; want %d", i, got, err, want)
+				}
+			}
+			for name, view := range map[string]*Array{
+				"root": root, "parent": parent, "source": source, "destination": destination,
+			} {
+				if view.Access() != ReadWrite || view.state != root.state || !view.sharedAccess {
+					t.Errorf("%s access scope = access:%v shared:%v sameState:%v; want shared ReadWrite",
+						name, view.Access(), view.sharedAccess, view.state == root.state)
+				}
+			}
+		})
+		}
+	}
+
+	t.Run("invalid nested overlapping range is atomic", func(t *testing.T) {
+		storage := []Object{
+			{Kind: IntegerKind, Value: int64(1)},
+			{Kind: IntegerKind, Value: int64(2)},
+			{Kind: IntegerKind, Value: int64(3)},
+			{Kind: IntegerKind, Value: int64(4)},
+		}
+		identity := &Identity{}
+		root, err := ArrayViewForIdentity(storage, identity)
+		if err != nil {
+			t.Fatal(err)
+		}
+		parent, err := root.Slice(1, 4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		source, err := parent.Slice(0, 2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination, err := parent.Slice(1, 3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		before := append([]Object(nil), storage...)
+		if err := destination.PutRange(1, source.values); err == nil {
+			t.Fatal("out-of-range nested PutRange unexpectedly succeeded")
+		}
+		for i := range storage {
+			if storage[i] != before[i] {
+				t.Errorf("failed PutRange changed storage[%d]: got %#v want %#v", i, storage[i], before[i])
+			}
+		}
+	})
+}
