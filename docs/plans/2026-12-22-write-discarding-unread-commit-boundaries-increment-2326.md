@@ -21,4 +21,4 @@ Lock down the shared ReadWrite File contract for `WriteDiscardingUnread`: queued
 Regression implementation committed to `main`. Static review complete. Local Go execution is pending; do not report runtime tests as passing.
 
 ## Implementation
-- Test commit: pending.
+- Test commits: 3411dc35516f07f6545f00514646764ad4d2d3df (initial regression) and 5fee8c3c9f528046f2e1c08acf073d0fa7770f43 (invalid-count expectation correction).
