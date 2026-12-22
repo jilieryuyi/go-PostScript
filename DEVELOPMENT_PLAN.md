@@ -10047,3 +10047,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
 - 完成度：回归断言与远程静态核查完成，运行验证待执行（约 80%）。
 - 测试提交：`24e5c72a049cb7b88c07a4c3770a684503decac2`。
+
+
+## Increment 2391 — 共享普通 Write 零进展重试保留 Pushback 与 Deferred Read Error
+
+- [x] 对照普通共享 Write 与 WriteDiscardingUnread 的零进展/部分提交测试覆盖。
+- [x] 识别缺口：WriteDiscardingUnread 已覆盖零进展后重试保留 pushback 和 deferred read error；普通 Write 尚未覆盖相同状态及成功重试后的读取顺序。
+- [x] 在既有 `object/object_test.go` 中新增 `TestReadWriteFileSharedWriteZeroProgressRetryPreservesPushbackAndDeferredReadError`，复用 `sharedWriteCountStream`。
+- [x] 验证首次普通 Write 返回零进展及 `io.ErrShortWrite` 后，pushback `a` 和 deferred read error 均保留。
+- [x] 验证重试普通 Write 成功后仍保留 pushback 与 deferred error（区别于显式丢弃 pushback 的 WriteDiscardingUnread）。
+- [x] 验证读取顺序严格为 pushback `a`、原 deferred read error、追加输出 `X`。
+- [x] 仅修改既有 `object/object_test.go`，未新增测试文件、未修改生产代码。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归测试与远程静态核查完成，运行验证待执行（约 80%）。
+- 测试提交：`9fa97f22678bb3935cf37f900c7e24c40df00f84`。
