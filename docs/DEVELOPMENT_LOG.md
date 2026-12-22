@@ -8995,3 +8995,15 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Existing `object/object_test.go` covers the reviewed result matrix and retry transitions. No demonstrated missing contract or production defect, so no duplicate tests or source changes were made.
 - Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-file-write-state-machine-audit-increment-2500.md`.
+
+
+## Increment 2501 — File.Flush input-drain state machine audit
+- Audited `File.Flush` access/closed guards and confirmed ReadWrite files flush output before attempting input discard/drain.
+- Verified deferred non-EOF read errors block input probing so buffered bytes and wrapper pushback are not consumed out of order.
+- Reviewed negative Buffered counts, invalid Discard counts, partial Discard progress with and without errors, and retry semantics. Committed discard progress is not repeated on retry.
+- Reviewed Reader results containing data with EOF/non-EOF errors, invalid counts, zero-progress reads, and the 100-empty-read `io.ErrNoProgress` bound (reset by positive progress).
+- Verified pushback preservation and UnreadByte invalidation rules across failed and successful drain steps. Successful completion records flushfile-owned EOF and clears discarded wrapper input while leaving the file open.
+- Cross-checked shared endpoint publication, failed output Flush recovery, interleaved writes, repeated partial drain retries, and exactly-once ordering in `object/object_test.go`.
+- Existing tests cover the reviewed matrix. No demonstrated missing contract or production defect; no duplicate tests or source changes were made.
+- Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
+- Plan: `docs/plans/2026-12-23-file-flush-input-drain-audit-increment-2501.md`.
