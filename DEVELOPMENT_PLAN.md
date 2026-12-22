@@ -12410,4 +12410,4 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行失败用例、共享 Flush/Discard/Pushback 相关回归及全量 Go 测试；当前仅通过 GitHub 源码接口提交，未执行本地 Go 测试，CI 忽略。
 - [ ] 检查所有 pushback 清理/替换路径是否同步维护新状态字段。
 - 完成度：实现修改及静态路径审查已提交；运行验证和全路径复核待执行（约 85%）。
-- 代码提交：`f78df344d9a7f8062ff7729a7928c83cde1ac5da`、`1e4011fb313ab5f7cd9db56155aeb44e6f1c5368`。
+- 代码提交：`f78df344d9a7f8062ff7729a7928c83cde1ac5da`、`1e4011fb313ab5f7cd9db56155aeb44e6f1c5368`、`efd5fdc390e121c33601ba6fbf1b2dd27d6b3c87`。
