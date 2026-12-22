@@ -14426,7 +14426,14 @@ type sharedDeferredErrorStream struct {
 }
 
 func (s *sharedDeferredErrorStream) Read(p []byte) (int, error) {
-	if len(s.data) == 0 { return 0, nil }
+	if len(p) == 0 {
+		return 0, nil
+	}
+	if len(s.data) == 0 {
+		err := s.readErr
+		s.readErr = nil
+		return 0, err
+	}
 	n := copy(p, s.data)
 	s.data = s.data[n:]
 	err := s.readErr
