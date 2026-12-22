@@ -3738,3 +3738,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 测试追加至既有 object/object_test.go，无新增测试文件、无生产代码改动。
 - [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
 - 测试提交：eda7ce2a8662a6392d7eff0aa9a075436208ee63。
+
+## Increment 2292 — 深层 Array/Procedure/Array 嵌套隔离与失败原子性
+- [x] 覆盖 Procedure → Array → Procedure → Array 多层组合。
+- [x] 验证内层 Procedure 的 NoAccess 沿同一 Identity 的 root/nested view 传播。
+- [x] 验证权限限制不泄漏到外层 Procedure、外层 Array、叶级 Array 及其独立 view。
+- [x] 验证 NoAccess 下 Get、Put 失败，且权限不能重新放宽。
+- [x] 通过共享叶级 backing storage 的独立 view 验证失败操作未改写数据。
+- [x] 测试追加到既有 object/object_test.go，无新增测试文件、无生产代码改动。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- 测试提交：3bafe022088b7df1d473f276e07564c61eaf40f1。
