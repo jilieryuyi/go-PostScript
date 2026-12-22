@@ -3036,3 +3036,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Current VM test ends its function at line 38998; line 38999 is blank.
 - [ ] User's local checkout must sync to origin/main before remaining diagnostics can be treated as current failures.
 - No speculative source changes made; no assertions weakened. CI ignored.
+
+## Increment 2113 — REPEATED DIAGNOSTICS STILL DO NOT MATCH MAIN
+- [x] Current Close regression expects `hasPending=true` and `canUnread=true` before Close; current Close preserves that state until cleanup.
+- [x] Shared Flush tests have explicit `sharedIO` guards; current implementation does not consume the published bytes while a shared deferred read error remains pending.
+- [x] VM line 38999 is blank after a balanced closing brace at 38998.
+- [ ] Await local checkout identifiers and fresh test output after syncing to origin/main.
+- No speculative implementation/test changes; no test expectations weakened. CI ignored.
