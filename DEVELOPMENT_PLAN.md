@@ -7333,3 +7333,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Execute focused and full Go tests; unavailable in this environment.
 - [ ] Investigate remaining failures from the 84-case report when complete diagnostics are supplied.
 - Plan: `docs/plans/2026-12-22-file-regressions-vm-syntax-increment-2105.md`.
+
+
+## Increment 2106 — File pushback/Flush fixtures and VM syntax
+- [x] Preserve `canUnread` while a pushed-back byte is queued; `hasPending` prevents duplicate unread operations.
+- [x] Align the Flush retry fixture so its first Reader call returns data and the asserted deferred error together.
+- [x] Retain the no-progress recovery read in the dedicated data-plus-error Flush recovery test.
+- [x] Remove the extra closing brace in `TestFlushFileReadWriteRetriesBeforeDrainingInput` found later in `vm/vm_test.go`.
+- [x] Lexical delimiter scan of `vm/vm_test.go` reports balanced braces, brackets, and parentheses.
+- [ ] Run focused/full Go tests; unavailable in this environment.
+- [ ] Continue triage using complete diagnostics for remaining failures.
+- Plan: `docs/plans/2026-12-22-file-pushback-flush-vm-syntax-increment-2106.md`.
