@@ -7128,3 +7128,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or additional test file.
 - [ ] Execute focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-flushfile-transient-error-recovery-increment-2086.md.
+
+
+## Increment 2087 — flushfile retry preserves lower operands
+- [x] Extend the existing transient flushfile recovery test with a lower-stack sentinel.
+- [x] Verify a failed flushfile preserves the sentinel and file operand in original order.
+- [x] Verify successful retry consumes only the file operand and preserves the lower stack.
+- [x] Reuse vm/vm_test.go; no production change or additional test file.
+- [ ] Execute focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-flushfile-stack-preservation-increment-2087.md.
