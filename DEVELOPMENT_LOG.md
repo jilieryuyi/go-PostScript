@@ -7715,3 +7715,13 @@
 - Test commit: a24ba65c3a2d1a5d14250fdff826ceb251efd003.
 - Local Go execution pending; CI ignored.
 - Plan: docs/plans/2026-12-22-failed-close-capabilities-all-access-modes-increment-2335.md.
+
+
+## 2026-12-22 — Increment 2347：共享部分写入与 pushback 的 BytesAvailable
+- 复核 File.BytesAvailable 对共享端点 Len/Buffered 可用量与 wrapper pushback 的合并逻辑，并沿用 Increment 2346 的部分写入错误场景。
+- 扩展 object/object_test.go 中既有 TestFileBytesAvailableSharedEndpointPartialWriteError：先读取旧数据并 UnreadByte，再让共享 Write 部分提交两个新字节并返回错误。
+- 断言 BytesAvailable 为 3（一个 pushback + 两个已提交字节），Read 按顺序得到 dne，消费后为 0，观察 EOF 后为 -1。
+- 无生产代码修改，无新增测试文件；本轮仅补齐共享端点 pushback 与部分写入的交互回归。
+- 提交：b2ce5a1caa507679d4458b084ddcf22c1a01e44e。
+- 当前 GitHub 文件工作流无法运行本地 Go 测试；运行验证仍待执行。CI 忽略，不声称测试通过。
+- 计划：docs/plans/2026-12-22-bytesavailable-shared-pushback-partial-write-increment-2347.md。
