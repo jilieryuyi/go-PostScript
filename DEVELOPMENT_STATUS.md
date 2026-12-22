@@ -4637,3 +4637,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Retained checks that File.Write clears stale EOF/error state and that the next File.Read returns `Q` without replaying the old error.
 - [ ] Go tests pending; CI results ignored.
 - Fix commit: 2aa65db07adef983ae326aeb35e65589a951125d.
+
+
+## Increment 2415 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a regression to the existing object/object_test.go for a shared ReadWrite endpoint short write without a writer error.
+- [x] Verified File.Write returns io.ErrShortWrite while preserving the wrapper pushback byte and original deferred read error.
+- [x] Verified read order: pushback `a`, original deferred read error, committed prefix `X`, then EOF.
+- [x] Used the fixture's writer-side Flush to publish the prefix without invoking File.Flush input draining.
+- [x] No production changes and no new test files.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Test commit: fd2ace3c3a37c84ce1492900c6cd9cf5fabcbdfa.
