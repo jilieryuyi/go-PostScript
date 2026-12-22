@@ -9564,3 +9564,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No demonstrated gap or production defect; no redundant test/source modification.
 - [ ] Local Go tests remain unexecuted via the GitHub repository interface. CI ignored.
 - Completion: static constructor/ownership audit 100%; runtime verification pending.
+
+
+## Increment 2498 — File.BytesAvailable state-consistency audit
+- [x] Reviewed state gates for observed EOF, deferred data EOF, deferred non-EOF errors, and wrapper pushback.
+- [x] Confirmed Len precedence, Buffered fallback for unknown Len only, known-zero handling, negative Buffered handling, and saturating pushback count.
+- [x] Confirmed existing tests cover shared writes/Flush, published bytes after Flush failures, deferred errors, EOF ownership, and concurrent serialization.
+- [x] No demonstrated gap or production defect; no redundant test/source modification.
+- [ ] Local Go tests remain unexecuted via the GitHub repository interface. CI ignored.
+- Completion: static implementation/test audit 100%; runtime verification pending.
