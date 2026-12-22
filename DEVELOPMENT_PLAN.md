@@ -8446,3 +8446,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留既有 TestFileStringReadersLeaveFileOpenAtEOFAndPropagateExplicitCloseError 与 flushfile 后 EOF 测试，覆盖部分 EOF、空 EOF、显式 Close 及重复 flush/read 生命周期；测试继续集中在 vm/vm_test.go。
 - [ ] 本地执行 gofmt、字符串读取 EOF/显式关闭测试、EOF close-error 矩阵、readline/token EOF 专项及完整 go test ./... -count=1 -v -timeout 10s；当前 GitHub 文件接口不能运行 Go 命令，结果待本地验证。忽略 CI。
 - 状态：生产逻辑与冲突测试预期已修正并提交 main；运行验证待本地执行。
+
+
+## Increment 2229 — 将流读取 EOF 关闭策略改为显式调用方策略
+- [x] 复核 main：Increment 2228 已移除 readstring/readhexstring 内部自动 Close，但通用 readStreamByteWithEOFPolicy 仍通过 operator 字符串名称豁免关闭，策略隐含且容易在调用点重构时回归。
+- [x] 改为调用点显式声明 EOF 所有权：readstring/readhexstring 使用 readStreamByteWithEOFPolicy(..., false)；read/readline/token 等保留默认 closeAtEOF 行为；readline 的 CR lookahead 继续传 false。
+- [x] 通用 helper 只遵循 closeAtEOF 参数，不再根据 operator 名称判断；避免业务名称与资源生命周期策略耦合。
+- [x] 在既有 vm/vm_test.go 增加 TestReadStreamByteEOFPolicyKeepsCallerOwnedStringFilesOpen，覆盖两个字符串读取操作的 EOF 不关闭、显式 Close 恰好调用一次；不新增测试文件。
+- [ ] 本地执行 gofmt -w vm/operator.go vm/vm_test.go、该策略测试、三个 flushfile EOF 回归测试、read/readline/token EOF close-error 测试及完整 go test ./... -count=1 -v -timeout 10s；GitHub 文件接口不能执行 Go 命令，测试结果待本地验证。忽略 CI。
+- 状态：显式 EOF 策略修复已提交 main；运行验证待本地执行。
