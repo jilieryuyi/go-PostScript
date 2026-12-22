@@ -18,6 +18,18 @@ import (
 	"github.com/jilieryuyi/go-PostScript/parser"
 )
 
+// operatorPanicError marks a panic recovered at the operator boundary. Execute
+// uses this distinction to roll back panic-local operand mutations without
+// discarding operands deliberately preserved by ordinary operator errors.
+type operatorPanicError struct {
+	name  string
+	value any
+}
+
+func (e *operatorPanicError) Error() string {
+	return fmt.Sprintf("vm: operator %q panicked: %v", e.name, e.value)
+}
+
 // OperatorFunc executes one built-in or user-registered operator.
 type OperatorFunc func(*ExecutionContext) error
 
@@ -132,7 +144,7 @@ func (r *OperatorRegistry) Execute(name string, context *ExecutionContext) (err 
 	// may register or inspect operators recursively.
 	defer func() {
 		if recovered := recover(); recovered != nil {
-			err = fmt.Errorf("vm: operator %q panicked: %v", name, recovered)
+			err = &operatorPanicError{name: name, value: recovered}
 		}
 	}()
 	return operator(context)
