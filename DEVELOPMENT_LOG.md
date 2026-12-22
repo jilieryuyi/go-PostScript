@@ -9655,3 +9655,12 @@
 - 复用 `sharedFlushPartialDiscardStream`，仅向 `object/object_test.go` 增加一个测试函数，无新增测试文件/fixture，无生产逻辑修改。
 - 测试提交：`12a7f720a24b8857bd1aacace409295e9119ddad`。
 - 本轮未执行 Go 测试；后续需运行定向与全量测试，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2591：Partial Discard 后 retry drain data+non-EOF error
+
+- 扩展既有 `sharedFlushPartialDiscardStream`，支持后续 Buffered 查询一次性返回 0，使 retry 进入 host Read drain；没有增加新的 fixture 类型。
+- 新增共享 Flush 回归：初次 Flush 的 Discard 消费 `b) 后返回 discard error，留下 `c)；retry Flush 的 host Read 消费 `c) 并同时返回 non-EOF error。
+- 验证两次失败期间 wrapper pushback `b) 保留，`canUnread` 不恢复；retry host Read history 仅记录 `c)，后续读取 pushback 后再次 Flush 完成稳定 EOF。
+- 测试提交：`5338e480b0b7ab71960da886cc0cb6ebfd4fe8b4`；移除不必要 staged write、修正 fixture 输入的提交：`fc399e72b9e7c4d77323ad5ceaa504c2f90824ae`。
+- 仅修改 `object/object_test.go` 及开发记录；未改生产代码、未新增测试文件/fixture 类型。本轮未运行 Go 测试。
