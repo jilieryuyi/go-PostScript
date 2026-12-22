@@ -13584,3 +13584,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户提供定向或全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
 - 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
 - Test commit: `d06a44e9cc19524b8079c741a5568185943ce5ae`。
+
+
+### Increment 2692 — 用户反馈验证通过
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，十二层 stopped → loop 回归用例验证通过；不重复执行。
+- [x] Increment 2692 完成运行验证，完成度：100%。CI 结果忽略。
+
+## Increment 2693 — exit 穿越十二层 stopped 作用域终止 for
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitCrossesTwelveNestedStoppedScopesToFor`，覆盖 for 目标及十二层 stopped 嵌套路径。
+- [x] 验证 exit 穿越十二层 stopped 并终止最外层 for，后续迭代及退出后的 for 过程体语句被跳过。
+- [x] 验证退出前副作用、当前 for 值和循环后外层程序执行结果保留。
+- [x] 检查操作数顺序、执行栈长度、backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用现有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
+- [ ] 等待用户提供定向或全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
+- 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
+- Test commit: `7e871347ecdeaa82197e354cdc7817019e850aaf`。
