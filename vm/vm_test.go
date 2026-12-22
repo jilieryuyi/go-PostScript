@@ -42484,6 +42484,46 @@ func TestExecutePanicRestoresExecutionBudgetAndRandomState(t *testing.T) {
 	}
 }
 
+func TestExecuteOrdinaryErrorPreservesCallerAndProducedOperands(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(8)},
+		{Kind: object.NameKind, Value: "increment-2142-ordinary-error", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("Execute with ordinary language error = %v, want ErrUndefinedName", err)
+	}
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.IntegerKind, Value: int64(8)},
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, want) {
+		t.Fatalf("operands after ordinary error = %#v, want %#v", context.OperandStack.values, want)
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil || context.executionGuard.isActive() {
+		t.Fatal("ordinary execution error retained execution resources")
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(9)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after ordinary error: %v", err)
+	}
+	want = append(want, object.Object{Kind: object.IntegerKind, Value: int64(9)})
+	if !reflect.DeepEqual(context.OperandStack.values, want) {
+		t.Fatalf("operands after interpreter reuse = %#v, want %#v", context.OperandStack.values, want)
+	}
+}
+
 func TestExecuteRollsBackSuccessfulReseedWhenLaterOperatorFails(t *testing.T) {
 	context, err := NewExecutionContext(8, 4, 32)
 	if err != nil {
