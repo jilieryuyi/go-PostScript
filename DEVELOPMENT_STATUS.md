@@ -5683,3 +5683,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 验证多轮 API 切换后暂存顺序 YZWPQ、连续四次 partial Flush 的 published/staged 边界，以及最终输出 XYZW PQ 的精确顺序。
 - 验证 deferred read error 跨写入重试及 Flush 保留，pushback/unread 状态不复活。复用既有 object/object_test.go 与 sharedFlushAppendStream，无生产代码修改、无新增文件/函数/fixture。测试提交：`b94abbfc9984f80a2d39307f0d65aa30cbba73dd`。
 - [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2546 — TEST EXTENDED / GO TEST RUN PENDING
+- 扩展 Flush-owned EOF 已交付后的新 epoch 覆盖：WriteDiscardingUnread 部分提交 again 的前缀并返回 writer error，再以同一 API 完成后缀重试。
+- 验证部分提交即清除旧 EOF ownership；重试后 staged 精确为 again，pushback/coalesce/unread 状态清理；Flush 后底层消费 oldnewagain 恰好一次并重新建立 flushfile EOF。
+- 复用 object/object_test.go 既有测试和 sharedFlushAppendStream，无生产代码修改、无新增文件/函数/fixture。测试提交：`0026eb0acb4dfe4ccd589c200715b27d6ede18d4`。
+- [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
