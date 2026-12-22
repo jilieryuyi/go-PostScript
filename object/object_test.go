@@ -15031,6 +15031,27 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("final state: flushed=%v origin=%q closed=%v; want flushfile EOF and open file",
 				file.WasFlushedToEOF(), file.DataEOFOrigin(), file.IsClosed())
 		}
+
+		// A successful write after this terminal Flush must open a fresh
+		// shared-input epoch without reviving the already-delivered reader error.
+		if n, err := file.Write([]byte("d")); n != 1 || err != nil {
+			t.Fatalf("Write after final Flush = %d, %v; want 1, nil", n, err)
+		}
+		if file.eof || file.pendingErr != nil || file.pendingDataEOF || file.flushEOF ||
+			file.observedDataEOF || file.DataEOFOrigin() != "" || string(stream.staged) != "d" ||
+			file.IsClosed() {
+			t.Fatalf("state after post-error Write: eof=%v pendingErr=%v pendingDataEOF=%v flushEOF=%v observedDataEOF=%v origin=%q staged=%q closed=%v; want fresh writable epoch",
+				file.eof, file.pendingErr, file.pendingDataEOF, file.flushEOF, file.observedDataEOF,
+				file.DataEOFOrigin(), stream.staged, file.IsClosed())
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("Flush after post-error Write: %v", err)
+		}
+		if stream.flushes != 4 || len(stream.readable) != 0 || len(stream.staged) != 0 ||
+			!file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" || file.IsClosed() {
+			t.Fatalf("state after post-error Write/Flush: flushes=%d readable=%q staged=%q flushed=%v origin=%q closed=%v; want fourth Flush and stable flushfile EOF",
+				stream.flushes, stream.readable, stream.staged, file.WasFlushedToEOF(), file.DataEOFOrigin(), file.IsClosed())
+		}
 	})
 	t.Run("zero-length Read preserves observed EOF and shared append recovery", func(t *testing.T) {
 		stream := &sharedEOFAppendStream{data: []byte("a")}
