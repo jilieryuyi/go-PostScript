@@ -25065,7 +25065,7 @@ func TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAnd
 			}
 			if stream.flushes != 2 || stream.bufferedCalls != 2 || stream.discardCalls != 2 ||
 				string(stream.readBytes) != "ab" || len(stream.readable) != 0 || len(stream.staged) != 0 {
-				t.Fatalf("after retry: flushes=%d Buffered=%d Discard=%d readHistory=%q readable=%q staged=%q; want b drained once and no duplicate host reads",
+				t.Fatalf("after retry: flushes=%d Buffered=%d Discard=%d readHistory=%q readable=%q staged=%q; want b read once after recovery and no duplicate host reads",
 					stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readBytes, stream.readable, stream.staged)
 			}
 			if !file.eof || file.pendingErr != io.EOF || file.hasPending || file.canUnread || file.IsClosed() {
