@@ -11159,3 +11159,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用现有 object/object_test.go 测试，无新增测试文件、fixture 或生产代码修改。
 - [ ] 执行专项测试、object 包和全仓测试；当前接口无法执行 Go 命令，CI 结果忽略。
 - 完成度：回归断言已提交，运行验证待执行（约 85%）。
+
+
+## Increment 2493 — 重复 discard-unread 部分写入重试保持 unread 失效
+
+- [x] 审查重复部分写入重试与 pushback/deferred error 顺序测试。
+- [x] 扩展 TestReadWriteFileDiscardingUnreadRetriesSharedWriteErrorBeforeDeferredReadError：每轮部分提交后检查 pushback 已丢弃、canUnread 已撤销，并通过公开 UnreadByte() 验证旧读取历史不可恢复且拒绝操作不改变状态。
+- [x] 保持原有测试布局，无新增测试函数、fixture、测试文件或生产代码修改。
+- [ ] 专项测试、object 包及全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：回归断言已提交，运行验证待执行（约 85%）。
