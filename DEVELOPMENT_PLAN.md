@@ -11570,3 +11570,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅扩展现有 `object/object_test.go` 子测试；无生产代码修改、无新增测试函数/fixture/文件。
 - [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
 - 完成度：测试代码与计划记录已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2534 — 共享端点 deferred error/EOF 状态下的零长度写入
+
+- [x] 扩展既有 `TestReadWriteFileSharedEndpointStateTransitions` 中的 deferred reader error 子测试，验证 `Write(nil)` 与 `WriteDiscardingUnread(nil)` 均返回 (0, nil)。
+- [x] 在 data+non-EOF-error 已读取、错误仍 deferred 且 UnreadByte 尚可用时执行两种空写；确认 deferred error、UnreadByte eligibility 与 BytesAvailable 均不变。
+- [x] 在另一个既有 deferred data+EOF/pushback 子测试中，排队 pushback 后执行两种空写；确认 pushback 字节、coalescing 状态及 deferred EOF 元数据原样保留。
+- [x] 复用现有测试函数、子测试和 fixture；无生产代码修改、无新增测试函数/fixture/文件。
+- [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
+- 完成度：测试代码与计划记录已提交，Go 运行验证待本地执行（约 85%）。
