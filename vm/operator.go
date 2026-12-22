@@ -4823,6 +4823,9 @@ func operatorReadHexString(c *ExecutionContext) error {
 		}
 	}
 	if err := target.PutRange(0, decoded); err != nil {
+		if target.Access() != object.ReadWrite {
+			return fmt.Errorf("vm: readhexstring: invalidaccess: %w", err)
+		}
 		return err
 	}
 	substring, err := target.Slice(0, len(decoded))
@@ -5013,6 +5016,9 @@ func operatorReadString(c *ExecutionContext) error {
 		data = append(data, value)
 	}
 	if err := target.PutRange(0, data); err != nil {
+		if target.Access() != object.ReadWrite {
+			return fmt.Errorf("vm: readstring: invalidaccess: %w", err)
+		}
 		return err
 	}
 	substring, err := target.Slice(0, len(data))
@@ -5102,6 +5108,9 @@ func operatorReadLine(c *ExecutionContext) error {
 		file.MarkDataEOFOrigin("readline")
 	}
 	if err := target.PutRange(0, line); err != nil {
+		if target.Access() != object.ReadWrite {
+			return fmt.Errorf("vm: readline: invalidaccess: %w", err)
+		}
 		return err
 	}
 	substring, err := target.Slice(0, len(line))
