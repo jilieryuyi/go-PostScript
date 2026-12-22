@@ -50635,3 +50635,39 @@ func TestCloseFileOperatorRejectsInvalidOperandsAtomically(t *testing.T) {
 		})
 	}
 }
+
+
+func TestFileCloseConcurrentCallsCloseHostResourceOnce(t *testing.T) {
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(nil, nil, closer, object.FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	const callers = 32
+	errs := make(chan error, callers)
+	var wait sync.WaitGroup
+	wait.Add(callers)
+	for i := 0; i < callers; i++ {
+		go func() {
+			defer wait.Done()
+			errs <- file.Close()
+		}()
+	}
+	wait.Wait()
+	close(errs)
+	for err := range errs {
+		if err != nil {
+			t.Errorf("concurrent Close: %v", err)
+		}
+	}
+	if !file.IsClosed() {
+		t.Fatal("file is not closed after concurrent Close calls")
+	}
+	if file.CanRead() || file.CanWrite() {
+		t.Fatalf("closed file retained capabilities: readable=%v writable=%v", file.CanRead(), file.CanWrite())
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying Close calls = %d; want exactly 1", closer.calls)
+	}
+}
