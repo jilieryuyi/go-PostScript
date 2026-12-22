@@ -15898,7 +15898,7 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 			t.Fatalf("Read after failed Flush = %d, %q, %v; want preserved byte a", n, one[0], err)
 		}
 	})
-	
+
 	t.Run("partial buffered discard with error preserves pushback and retries", func(t *testing.T) {
 		discardErr := errors.New("partial buffered discard failed")
 		reader := &transientDiscardReader{
