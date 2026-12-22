@@ -11515,3 +11515,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留后续追加写入、最终 Flush、整体字节顺序及 EOF 断言；无生产代码修改、无新增测试函数/fixture/文件。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
 - 完成度：回归断言及计划记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2529 — queued pushback 跨连续部分 Flush 的顺序与可用量
+
+- [x] 扩展既有 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`，保留新 epoch 的 `l` 为 queued pushback 时追加写入 `?`。
+- [x] 在第三次部分 Flush 仅发布 `d` 并返回错误后，确认 pushback `l` 仍保留且 coalescing 资格有效，staged `!?` 不提前发布。
+- [x] 验证 `BytesAvailable` 同时计入 pushback 和已发布 `d`，返回 2；读取必须按 `ld` 顺序交付。
+- [x] 检查底层读取记录为 `old`，证明 pushback 回放未重复读取；最终重试后整体仍按 `old!?` 顺序且仅交付一次。
+- [x] 复用既有测试和 fixture，无生产代码修改、无新增测试函数/fixture/文件。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
+- 完成度：回归断言及计划记录已提交，运行验证待本地执行（约 85%）。
