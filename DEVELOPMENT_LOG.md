@@ -7991,3 +7991,13 @@
 - 仅修改既有 `object/object_test.go`，未修改生产代码或新增测试文件。
 - 测试提交：`9fa97f22678bb3935cf37f900c7e24c40df00f84`。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不宣称测试通过。
+
+
+## 2026-12-22 — Increment 2392：普通共享 Write 部分提交错误与输入顺序
+- 对照普通 Write 零进展重试、WriteDiscardingUnread 部分提交及共享 Flush 部分发布用例，发现普通 Write 的正计数+错误组合缺少 pushback/deferred error 覆盖。
+- 新增 `TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadError`，复用 `sharedWriteCountStream`。
+- 验证 writer 返回部分计数及原错误时，只追加已提交前缀，pushback 与 deferred read error 保留。
+- 验证读取顺序为 pushback `a`、deferred read error、已提交前缀 `X`，随后稳定 EOF。
+- 仅修改既有 `object/object_test.go`，未修改生产代码或新增测试文件。
+- 测试提交：`7255f2c225acce1a288f3de8b6fe2429ad757336`。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不宣称测试通过。
