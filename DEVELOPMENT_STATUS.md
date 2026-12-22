@@ -5964,3 +5964,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`12a7f720a24b8857bd1aacace409295e9119ddad`。
 - 未运行 Go 测试；下一步执行定向与全量本地测试，并审计 retry drain 的 data+non-EOF error 交错。CI 结果忽略。
 - 完成度约 95%（回归代码已提交，运行验证待完成）。
+
+
+## Increment 2591 — RETRY DRAIN DATA+ERROR COMBINATION ADDED / GO TEST PENDING
+- 新增共享 Flush 组合回归：首次 Buffered Discard 部分消费 `b) 后报错，retry 阶段 host Read 返回剩余 `c)+non-EOF error。
+- 验证 pushback `b) 在两次 Flush 失败后仍可交付，Unread eligibility 不恢复，host Read history 仅为 `c)，后续 Flush 完成稳定 EOF。
+- 为既有 `sharedFlushPartialDiscardStream` 增加后续 Buffered 查询返回 0 的可控行为；无新增 fixture/测试文件，未改生产代码。
+- 测试提交：`5338e480b0b7ab71960da886cc0cb6ebfd4fe8b4`；fixture 输入修正：`fc399e72b9e7c4d77323ad5ceaa504c2f90824ae`。
+- 未运行 Go 测试；需执行定向与全量本地测试，CI 结果忽略。
+- 完成度约 95%（代码及计划记录待同步）。
