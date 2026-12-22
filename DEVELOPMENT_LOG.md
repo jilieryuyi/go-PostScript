@@ -9466,3 +9466,13 @@
 - 仅扩展 object/object_test.go 既有测试函数，复用 sharedFlushAppendStream；无生产代码修改、无新增测试文件/函数/fixture。
 - 测试提交：`730db478ee631e00e59188eed26b2142bbd699c4`；计划提交：`ef13856d8be2524a4dcab4394d60688d82825239`；状态提交：`f519d0e4c73bfc7b53b66ac6860b7ff769b49bc9`。
 - 未执行 Go 测试；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2563：无 pushback 部分 Flush 失败后交错追加写入
+
+- 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中增加回归：data+EOF 无 pushback，Flush 部分发布 `b` 后失败，随后 Write(`d`) 必须追加到尚未发布的 `c` 之后。
+- 第二次 partial Flush 发布 `c` 并保留 staged `d`；最终成功 Flush 将 `d` 消费一次，累计 host read history 为 `abcd`。
+- 验证失败期间旧 data EOF ownership 不复活，最终 EOF 归属当前 flushfile，文件保持打开。
+- 仅扩展 object/object_test.go 既有测试函数，复用 sharedFlushAppendStream；无生产代码修改、无新增测试文件/函数/fixture。
+- 测试提交：`38d59b18a13ce99ff34ea7b9b0a0edb7c3e7a570`；计划提交：`a3b1759321ddfcaa1f1c49cb6ca161d876fd2bbd`；状态提交：`0713a66e200ca4318666f3c0e22fe6acaf29dfa2`。
+- 未执行 Go 测试；CI 结果按要求忽略。
