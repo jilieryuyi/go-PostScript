@@ -2835,3 +2835,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
 - Plan archive: docs/plans/2026-12-22-closefile-access-mode-endpoint-matrix-increment-2093.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2094 — closefile invalid operand atomicity
+- [x] Added table-driven rejection coverage for non-file and typed-nil file operands.
+- [x] Verified full stack preservation and that a lower live file remains open/readable with zero host Close calls.
+- [x] Reused `vm/vm_test.go`; no production change or additional test file.
+- [ ] gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage remain pending.
+- [ ] Hosted CI result pending; queued runs do not block subsequent increments.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Test commit: `3a2853b87e9a2e664343df465c734022447005ea`.
+- Plan: `docs/plans/2026-12-22-closefile-invalid-operands-atomicity-increment-2094.md`.
