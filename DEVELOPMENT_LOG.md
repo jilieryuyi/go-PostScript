@@ -8325,3 +8325,11 @@
 - 验证无重复/丢失，Close 不改变最终输出；只修改 object/object_test.go，无生产代码与新增文件。
 - 测试提交：886dc249229db5ccaf2e036bbb42a64f75ac64a7。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2433：部分 Flush 错误与并发 Write
+- 扩展既有阻塞共享 endpoint fixture，支持单次 Flush 只发布前缀并返回一次性错误。
+- 新增并发测试：暂存 AB，Flush 发布 A 后阻塞；Write(C) 排队；释放后 B 保留在 C 之前，重试 Flush 最终发布 ABC。
+- 验证无重复、丢失或重排，Close 不改变最终输出；只修改 object/object_test.go，无生产代码与新增文件。
+- 测试提交：660ef0765f9b07f1134af835e898c0d448e6c8e5。
+- 本地 Go 测试尚未执行；CI 结果忽略。
