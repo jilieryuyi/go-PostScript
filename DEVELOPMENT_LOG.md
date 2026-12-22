@@ -7425,3 +7425,10 @@
 - 验证已有别名同步观察状态、后创建 alias 继承当前状态、ExecuteOnly 允许 ExecutableValues 但拒绝 Get、NoAccess 拒绝执行快照及权限不可恢复。
 - 无新增测试文件。测试提交：fc933fd5f867505527c8a9671e1ca3fa4aa0b3b7。
 - 当前连接器仅提供 GitHub 文件读写，不提供 Go 命令执行；定向、object 包和全仓测试尚未运行。CI 结果忽略。
+
+## 2026-12-22 — Increment 2288：Procedure Object 浅拷贝后的 Identity 连续性
+- 审查 Object 结构注释确认其浅拷贝契约是保留 Identity token；Identity-backed Array view 通过该 token 连接共享访问状态。
+- 在既有 object/object_test.go 新增测试，覆盖 Procedure Object 值拷贝、原对象与拷贝对象创建 view、ReadOnly 读取、ExecuteOnly 状态双向可见，以及仅替换拷贝字段不影响原 token。
+- 未发现需要修改生产代码的缺陷；无新增测试源文件。
+- 测试提交：7972c6fdf34b18ba0bdb2547ea0b36933d1b6319；断言修正：0081ce811fcc149e91b41145781526f26a380c2b。
+- GitHub 接口不能执行 Go 命令，定向、object 包及全仓测试仍待本地执行；CI 忽略。
