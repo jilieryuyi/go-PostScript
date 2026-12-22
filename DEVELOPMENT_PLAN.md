@@ -7459,3 +7459,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused tests and full Go suite against synchronized current main; remote editor cannot execute Go tests. CI ignored.
 - Commits: `e8360884e04e82b549db59af57ccebc51831a0fe`, `488200837740ee598e7f65a4b67e8f0b837dc451`.
 - Status: diagnostic regression assertions committed; runtime verification pending. If the new pre-operation observer assertion fails locally, the checkout does not contain the current `Array.Slice` access-snapshot implementation or has local changes overriding it.
+
+
+## Increment 2120 — Restore shared Array interval access semantics
+- [x] Restore `Array.Slice` to share the source array's accessState. Array aliases and getinterval/dictstack views must observe monotonically shared access restrictions.
+- [x] Replace the contradictory Increment 2118/2119 independent-array-view regression with assertions that parent, sibling, and interval views share restrictions. String view semantics remain separately tested.
+- [x] Update the VM nested-view failure regression: observer aliases now reflect the same restricted access mode; failed operators must preserve operands.
+- [x] Fix the `aload` stack-overflow test fixture: its previous operand limit of 4 left exactly two free slots, so a two-element array correctly fit. Set the limit to 3 to exercise overflow with one free slot.
+- [ ] Run object/VM focused tests and the full Go suite on synchronized main. Remote GitHub editor cannot execute Go tests. CI ignored.
+- Commits: `acafb930af0330d3a983df0c9d1e0f2098e3c119`, `cd896bc33d761300b667641d4ddaa4978da67c94`, `bde067ce8f1fd5cc719916e3b609acd6680b4fc4`, pending final test-fixture and plan/log commits.
+- Status: production semantics and the reported shared-access expectations corrected; runtime verification pending.
