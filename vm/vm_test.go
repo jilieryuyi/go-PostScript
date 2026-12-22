@@ -44714,7 +44714,7 @@ func TestCompositeAccessRestrictionsRespectIdentityAndViewSnapshots(t *testing.T
 		t.Fatalf("array/view access after local restriction = %v/%v; want ExecuteOnly/ReadOnly", array.Access(), view.Access())
 	}
 
-	t.Run("zero-value array views initialize shared access state", func(t *testing.T) {
+	t.Run("zero-value array views keep independent access snapshots", func(t *testing.T) {
 		var zero object.Array
 		view, err := zero.Slice(0, 0)
 		if err != nil {
@@ -44723,8 +44723,8 @@ func TestCompositeAccessRestrictionsRespectIdentityAndViewSnapshots(t *testing.T
 		if err := zero.SetAccess(object.ReadOnly); err != nil {
 			t.Fatalf("restrict zero-value array: %v", err)
 		}
-		if view.Access() != object.ReadOnly {
-			t.Fatalf("zero-value array view access = %v, want ReadOnly", view.Access())
+		if zero.Access() != object.ReadOnly || view.Access() != object.ReadWrite {
+			t.Fatalf("zero-value array/view access = %v/%v; want ReadOnly/ReadWrite", zero.Access(), view.Access())
 		}
 	})
 }
