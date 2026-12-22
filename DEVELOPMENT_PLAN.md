@@ -11397,3 +11397,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅扩展既有测试函数，未增加测试文件、测试函数或 fixture，未修改生产代码。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归断言和计划记录已提交，Go 运行验证待执行（约 85%）。
+
+## Increment 2516 — 部分 Flush 重试与 data-bearing EOF 的 BytesAvailable
+
+- [x] 扩展既有 `TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF`，在 deferred data EOF + pushback、部分 Flush 失败后、pushback 与已发布前缀消费后、成功 Flush 重试后检查 `BytesAvailable`。
+- [x] 验证初始 pushback 可用量为 1；部分 Flush 发布 `X` 且保留 pushback `a` 后可用量为 2；消费 `aX` 并重新暂存 data-bearing EOF 后可用量为 -1（未知/EOF 状态）；成功 Flush 重试后可用量为 -1（耗尽）。
+- [x] 仅扩展既有测试函数，复用 `sharedFlushAppendStream`；无新增测试文件、测试函数、fixture 或生产代码修改。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归断言及计划记录已提交，Go 运行验证待执行（约 85%）。
