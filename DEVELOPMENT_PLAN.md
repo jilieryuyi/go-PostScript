@@ -10269,3 +10269,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅扩展 object/object_test.go 既有测试；未修改生产代码、未新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
+
+
+## Increment 2410 — 已交付 Flush EOF 后写入重新开启输入 epoch
+
+- [x] 扩展既有 TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDelivered。
+- [x] 在 Flush EOF 已交付且重复 Flush 后，向共享端点写入新数据，验证成功写入清除旧 eof、flushEOF、observedDataEOF 与 EOF origin。
+- [x] 再次 Flush 发布并排空新写入的数据，验证新 EOF ownership 归属 flushfile。
+- [x] 验证 old/new/again 数据只被消费一次，最终状态为稳定 EOF。
+- [x] 仅扩展 object/object_test.go 既有测试；未修改生产代码、未新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
