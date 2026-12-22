@@ -7677,3 +7677,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Consolidate panic classification into one declaration in deferred cleanup to avoid duplicate declarations and keep operand/dictionary rollback decisions consistent.
 - [ ] Run focused nested panic budget, dictionary rollback, and full Go tests locally; CI ignored.
 - Status: source committed; runtime verification pending.
+
+
+## Increment 2153 — String reader transient-error recovery
+- [ ] Reproduce and classify the reported readstring/readhexstring retry failures against current main.
+- [ ] Audit deferred reader-error delivery, partial destination commit, operand-stack atomicity, and odd-nibble EOF behavior.
+- [ ] Add only confirmed regression coverage to existing vm/vm_test.go; no new test file.
+- [ ] Implement the smallest evidence-backed fix and validate locally where execution is available.
+- Status: planned; see docs/plans/2026-12-22-string-reader-transient-error-recovery-increment-2153.md. CI is ignored.
