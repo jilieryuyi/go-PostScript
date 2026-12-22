@@ -8090,3 +8090,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：测试修正已提交，运行验证待完成。
 - 提交：`343de1d8515a3c4ea992b7df80868d651140b5c2`。
 - 计划归档：`docs/plans/2026-12-22-file-token-bos-ascii-object-increment-2189.md`。
+
+ 
+## Increment 2190 — BOS/ASCII failure report reconciliation
+- [x] 对照远程 main 的 `vm/vm_test.go`，确认 `TestTokenFileOperatorBOSFollowedByASCIIObject` 已覆盖四种 BOS 编码及 normal/extended 头部；小端记录按小端编码，后续裸名称 x 断言为可执行 NameKind。
+- [x] 当前测试兼容 BOS 一元素 wrapper 的两种合法运行时表示：`*object.Array`（Len/Get）与 inline Children；失败日志中的 runtime Array 不应被当作解析错误。
+- [x] 对照 `vm/operator.go`，确认文件 token scanner 按 BOS 声明长度读取当前帧，再单独解码，不会把后续 ASCII token 纳入 BOS 帧。
+- [x] 核实报告中的断言文本 `want one-element wrapper / true` 在当前 main 实际属于 `TestTokenFileOperatorSequentialBOSReadsPreserveIndependentRoots`，并非报告所列的 `TestTokenFileOperatorBOSFollowedByASCIIObject`；当前后者已兼容 runtime Array。
+- [x] 当前远程 main 的测试名/断言与失败报告不一致，证据指向执行测试的工作树不是当前 main；不为迎合旧断言而破坏正确的 runtime Array 表示或端序行为。
+- [ ] 同步测试执行工作树至远程 main，并确认 `git rev-parse HEAD`。
+- [ ] 在该版本运行指定 BOS/ASCII 专项及完整 `go test ./... -count=1 -v -timeout 10s`；忽略所有 CI 结果。
+- 状态：远程源码诊断完成；执行工作树同步与本地验证待完成。无生产代码/测试改动，无新增测试文件。
+- 计划归档：`docs/plans/2026-12-22-bos-ascii-failure-main-source-reconciliation-increment-2190.md`。
