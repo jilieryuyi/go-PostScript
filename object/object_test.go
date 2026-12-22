@@ -19063,9 +19063,22 @@ func TestConcurrentFileClosePreservesFirstCloseError(t *testing.T) {
 	}()
 	<-secondStarted
 
+	closeErrorStarted := make(chan struct{})
+	closeErrorResult := make(chan error, 1)
+	go func() {
+		close(closeErrorStarted)
+		closeErrorResult <- file.CloseError()
+	}()
+	<-closeErrorStarted
+
 	select {
 	case err := <-secondResult:
 		t.Fatalf("second Close completed before first Close released endpoint: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+	select {
+	case err := <-closeErrorResult:
+		t.Fatalf("CloseError completed before first Close released endpoint: %v", err)
 	case <-time.After(20 * time.Millisecond):
 	}
 
@@ -19075,6 +19088,9 @@ func TestConcurrentFileClosePreservesFirstCloseError(t *testing.T) {
 	}
 	if err := <-secondResult; err != nil {
 		t.Fatalf("second Close = %v; want terminal no-op nil", err)
+	}
+	if err := <-closeErrorResult; !errors.Is(err, closeErr) {
+		t.Fatalf("concurrent CloseError() = %v; want preserved first Close error %v", err, closeErr)
 	}
 	if err := file.CloseError(); !errors.Is(err, closeErr) {
 		t.Fatalf("CloseError() = %v; want preserved first Close error %v", err, closeErr)
