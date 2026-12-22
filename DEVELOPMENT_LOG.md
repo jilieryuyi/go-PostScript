@@ -8554,3 +8554,12 @@
 - 远程重新读取并核对修改区段，确认各结果 channel 均有 1 秒超时，且对应错误断言完整。
 - 修复提交：e2f7e8931abee13f834c9cbd538a2e6480d79986。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2458：限制并发生命周期操作结果等待
+- 延伸审查 object/object_test.go 末尾的 File Read/Write/Flush/Close 并发测试，发现解除阻塞后仍有多个结果 channel 裸接收；若锁释放或异步操作出现回归，测试可能无限等待。
+- 为 TestFileFlushWaitsForInFlightWrite、TestFileCloseWaitsForInFlightSharedWrite、TestFileCloseWaitsForInFlightRead、TestFileUnreadByteWaitsForFlushToFinish、TestFileFlushWaitsForInFlightRead、TestFileBytesAvailableSerializesWithInFlightSharedWrite 的关键结果等待增加 1 秒超时。
+- 为 blockingWriteFlushEndpoint 增加 sync.Once 保护的 unblock()，并在测试启动 goroutine 前注册 Cleanup，避免失败退出时阻塞写入 goroutine 泄漏。
+- 保留原有操作结果、endpoint 调用次数及文件终态断言；仅修改既有 object/object_test.go，无新增测试文件及生产代码改动。
+- 代码提交：0bbb9a7b21f8c8ed692fe5efb8472b4a6848f774。
+- 本地 Go 测试尚未执行；CI 结果忽略。
