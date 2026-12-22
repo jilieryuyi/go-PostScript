@@ -8246,3 +8246,12 @@
 - 未修改生产代码，未新增测试文件。
 - 测试提交：556b04897b56c38e1c33726b103580403873cf29。
 - 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2424：跨 epoch 部分写入错误
+- 扩展既有共享流 fixture，增加逐次 writer error 队列，同时保留原有 writeErr 默认行为。
+- 在多 epoch 回归测试末尾增加部分写入并返回 writer error 的场景，验证已提交前缀、未提交后缀、读取顺序及 EOF 状态。
+- 修正测试 fixture 与断言共用同一个 writer error 实例，确保 errors.Is 校验对象一致。
+- 仅修改既有 object/object_test.go；无生产代码修改、无新增测试文件。
+- 测试提交：65654503f11b8599ff1b23b814868c77c766fb9f、c783cee44eaa54645e097029f3aabcab90a0b5a8。
+- 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
