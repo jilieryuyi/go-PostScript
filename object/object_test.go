@@ -18303,6 +18303,9 @@ func TestFileClosePreservesNestedFlushAndCloseErrorCauses(t *testing.T) {
 		t.Fatal(err)
 	}
 	file.MarkReadLineErrorRecovery()
+	if err := file.CloseError(); err != nil {
+		t.Fatalf("CloseError before first Close = %v; want nil", err)
+	}
 
 	closeErr := file.Close()
 	if !errors.Is(closeErr, flushCause) {
