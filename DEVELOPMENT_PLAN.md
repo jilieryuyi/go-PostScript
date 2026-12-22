@@ -7108,3 +7108,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or additional test file.
 - [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-partial-write-retry-duplication-increment-2084.md.
+
+
+## Increment 2085 — write operator recovery after zero-byte errors
+- [x] Add a fail-once writer that returns an error before accepting any bytes, then accepts subsequent writes completely.
+- [x] Cover write, writestring, and writehexstring with the same recovery contract.
+- [x] Verify first-call error propagation, empty output, unchanged operands, and continued file writability.
+- [x] Verify second execution succeeds, writes exact bytes once, and consumes operands.
+- [x] Reuse vm/vm_test.go; no production changes or extra test files.
+- [ ] Execute focused/full tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-write-operator-zero-byte-error-recovery-increment-2085.md.
