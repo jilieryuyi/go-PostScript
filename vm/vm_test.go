@@ -33698,6 +33698,52 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 			t.Fatalf("read after empty writestring = %d, %q, %v; want preserved unread a", n, first[0], err)
 		}
 	})
+	t.Run("empty writehexstring preserves shared unread byte", func(t *testing.T) {
+		endpoint := bytes.NewBufferString("ab")
+		file, err := object.NewFile(endpoint, endpoint, nil, object.FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var first [1]byte
+		if n, err := file.Read(first[:]); n != 1 || err != nil || first[0] != 'a' {
+			t.Fatalf("initial read = %d, %q, %v; want 1, a, nil", n, first[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte before empty writehexstring: %v", err)
+		}
+		if err := execute("writehexstring", file, object.Object{Kind: object.StringKind, Value: object.NewString(nil)}); err != nil {
+			t.Fatalf("empty writehexstring: %v", err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("stack after empty writehexstring = %#v; want empty", context.OperandStack.values)
+		}
+		if n, err := file.Read(first[:]); n != 1 || err != nil || first[0] != 'a' {
+			t.Fatalf("read after empty writehexstring = %d, %q, %v; want preserved unread a", n, first[0], err)
+		}
+	})
+	t.Run("non-empty writestring invalidates shared unread byte", func(t *testing.T) {
+		endpoint := bytes.NewBufferString("ab")
+		file, err := object.NewFile(endpoint, endpoint, nil, object.FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var first [1]byte
+		if n, err := file.Read(first[:]); n != 1 || err != nil || first[0] != 'a' {
+			t.Fatalf("initial read = %d, %q, %v; want 1, a, nil", n, first[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte before writestring: %v", err)
+		}
+		if err := execute("writestring", file, object.Object{Kind: object.StringKind, Value: object.StringFromText("X")}); err != nil {
+			t.Fatalf("non-empty writestring: %v", err)
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte succeeded after a non-empty write; want invalidated read history")
+		}
+		if n, err := file.Read(first[:]); n != 1 || err != nil || first[0] != 'b' {
+			t.Fatalf("read after non-empty writestring = %d, %q, %v; want next endpoint byte b", n, first[0], err)
+		}
+	})
 	t.Run("writehexstring emits uppercase hexadecimal", func(t *testing.T) {
 		output := &bytes.Buffer{}
 		file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
