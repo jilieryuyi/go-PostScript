@@ -3323,3 +3323,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 
 - [x] Updated token → bytesavailable → read expectation: bytesavailable reports 0 while the reader has zero immediately available bytes but EOF has not yet been observed; the subsequent read observes EOF and owns close-error propagation.
 - Test commit: 8ccbc9ecbc702839b4c14fa8266c20dfe0bcbacb.
+
+
+## Increment 2163 — IMPLEMENTED / VALIDATION PENDING
+- [x] Closed-file reads now return a contextual `file is closed` error instead of being translated to EOF.
+- [x] Existing token → read regression checks first Close error, exactly-once closer invocation, and closed-file retry.
+- [x] Retained current main semantics: readstring/readhexstring preserve caller ownership at EOF; bytesavailable returns 0 for a known-empty reader while data-bearing EOF remains deferred.
+- [ ] Focused and full Go tests not run; CI ignored.
+- Implementation commit: 55254f12807b74ddea1fde80e3b23a6c3e68ef7f.
+- Plan: docs/plans/2026-12-22-closed-file-read-retry-after-eof-close-increment-2163.md.
