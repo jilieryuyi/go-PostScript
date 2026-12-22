@@ -11632,3 +11632,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 Increment 2538 的测试函数与 fixture，不增加测试函数、fixture 或文件，不修改生产代码。
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：测试断言和计划/状态/日志已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2540 — 新 epoch 内再次部分写入与后缀重试
+
+- [x] 在既有共享部分写入重试测试中，先验证 EOF 后新 epoch 写入 Q 并再次观察 EOF。
+- [x] 在后续 epoch 对 `RS` 执行带 writer error 的部分写入，验证已提交前缀 R 可见且旧 EOF/deferred EOF 状态不复活。
+- [x] 重试后缀 S，验证 BytesAvailable 从 1 增至 2，读取顺序严格为 R、S，随后正常 EOF 且 BytesAvailable 为 -1。
+- [x] 复用现有测试函数与 fixture；无新增文件、测试函数或 fixture，无生产代码修改。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归断言与文档已提交，Go 运行验证待本地执行（约 85%）。
