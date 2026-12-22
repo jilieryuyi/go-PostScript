@@ -7481,3 +7481,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Obtain the exact local `git rev-parse HEAD` and working-tree status from the failing checkout before changing production code. The three reported outcomes are mutually inconsistent with the current main implementations and tests; speculative edits would risk regressing correct shared-view semantics.
 - [ ] After synchronizing, rerun the three named tests, then `go test ./object ./vm -count=1 -v -timeout 30s` and the full suite. CI ignored.
 - Status: remote main source audit complete; runtime reproduction blocked by missing local commit identity. No unsupported production change made.
+
+
+## Increment 2122 — Fix nested Array failure-test alias assertions
+- [x] Update nested `putinterval` and `copy` failure tests to reflect Array's shared accessState: restricting a nested view also restricts the backing observer.
+- [x] Verify unchanged backing contents through `Values` for ReadWrite/ReadOnly and `ExecutableValues` for ExecuteOnly; for NoAccess, assert the shared restriction and failed-operation operand atomicity without attempting a forbidden read.
+- [x] Rename both VM tests to state their shared-access contract accurately. Keep tests in the existing `vm/vm_test.go`.
+- [ ] Run the two focused tests, VM/object packages, then full suite on synchronized main. CI ignored.
+- Status: test assertions corrected; runtime verification pending.
