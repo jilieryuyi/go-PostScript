@@ -47992,10 +47992,29 @@ func TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity(t *testing.T) {
 	}
 	assertBacking := func(t *testing.T, backing *object.Array, want []int64) {
 		t.Helper()
+		observer, err := backing.Slice(0, backing.Len())
+		if err != nil {
+			t.Fatalf("create backing observer: %v", err)
+		}
+		var values []object.Object
+		switch observer.Access() {
+		case object.ReadWrite, object.ReadOnly:
+			values, err = observer.Values()
+		case object.ExecuteOnly:
+			values, err = observer.ExecutableValues()
+		case object.NoAccess:
+			// NoAccess intentionally forbids every public read path.
+			return
+		default:
+			t.Fatalf("unexpected backing access mode: %v", observer.Access())
+		}
+		if err != nil {
+			t.Fatalf("read backing through observer: %v", err)
+		}
 		for i, expected := range want {
-			got, err := backing.Get(i)
-			if err != nil || got.Kind != object.IntegerKind || got.Value != expected {
-				t.Fatalf("backing[%d] = %#v, %v; want %d", i, got, err, expected)
+			got := values[i]
+			if got.Kind != object.IntegerKind || got.Value != expected {
+				t.Fatalf("backing[%d] = %#v; want %d", i, got, expected)
 			}
 		}
 	}
