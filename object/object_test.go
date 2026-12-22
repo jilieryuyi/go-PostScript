@@ -25359,6 +25359,12 @@ func TestReadWriteFileSharedFlushZeroProgressDiscardAfterDeferredErrorPreservesP
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
 		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, b, nil", n, one[0], err)
 	}
+	if !file.lastReadUnreadRevoked {
+		t.Fatal("lastReadUnreadRevoked after deferred-error-blocked Flush pushback delivery = false; want true")
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte after deferred-error-blocked Flush = nil; want stale host-read history rejected")
+	}
 
 	if err := file.Flush(); err != nil {
 		t.Fatalf("Flush retry after zero-progress Discard: %v", err)
