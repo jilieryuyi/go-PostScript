@@ -5542,27 +5542,6 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 专项、go test ./object -count=1、全仓 go test ./... -count=1 -v -timeout 10s 待本地执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
 
 
-## Increment 2531 — TEST EXTENDED / GO TEST RUN PENDING
-- 扩展 `TestReadWriteFileSharedEndpointStateTransitions` 的 deferred reader error 子测试，覆盖两次部分 Flush 后原始错误仍先于已发布数据交付。
-- 测试提交：`938bdb7f6d0ddf44fea1aa0e759b2df47ff84da2`；Go 测试尚未执行，CI 结果忽略。
-- 完成度：回归覆盖已提交，运行验证待本地执行（约 85%）。
-
-## Increment 2532 — TEST EXTENDED / GO TEST RUN PENDING
-- 在 Increment 2531 的同一子测试中补充 deferred reader error 已交付、数据已消费、最终 Flush EOF 建立后再次 Write 的状态转换。
-- 验证新写入清除旧 EOF epoch 元数据，再次 Flush 后回到稳定的 `flushfile` EOF；无生产代码、新测试函数、fixture 或文件变更。
-- 测试提交：`b7ccee0da9a8deac935b8a8c1af207e01933c0e8`。
-- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
-- 完成度：测试代码与状态记录已提交，运行验证待本地执行（约 85%）。
-
-
-## Increment 2533 — TEST EXTENDED / GO TEST RUN PENDING
-- 在 Increment 2531/2532 的既有 deferred reader error 子测试中，复用 `sharedFlushAppendAvailabilityStream` 暴露底层 Len，补齐错误屏障各阶段的可用量断言。
-- deferred error 交付前：无 pushback 时为 0；pushback 存在时为 1；pushback 消费后及连续部分 Flush 后仍为 0。
-- deferred error 交付后才报告已发布 `bc` 的 2 字节；消费后为 0，随后沿用原 EOF/Flush 终态检查。
-- 无生产代码修改、无新增测试函数/fixture/文件。测试提交：`323ba979abeb2d05fe335408357d20c705d3c724`。
-- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
-
-
 ## Increment 2522 — TEST EXTENDED / GO TEST PENDING
 - 补充 operator-owned deferred EOF（readstring）消费 pushback 后 BytesAvailable=-1 的边界；与 token owner 对照。复用既有测试与 fixture，无生产代码或文件新增。
 - [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 忽略。完成度约 85%。
@@ -5598,3 +5577,25 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 2530 — TEST EXTENDED / GO TEST PENDING
 - 验证消费 queued pushback 后继续部分 Flush，不复活 pushback；可用量、底层读取记录与最终数据顺序保持一致。
 - [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 忽略。完成度约 85%。
+
+
+
+## Increment 2531 — TEST EXTENDED / GO TEST RUN PENDING
+- 扩展 `TestReadWriteFileSharedEndpointStateTransitions` 的 deferred reader error 子测试，覆盖两次部分 Flush 后原始错误仍先于已发布数据交付。
+- 测试提交：`938bdb7f6d0ddf44fea1aa0e759b2df47ff84da2`；Go 测试尚未执行，CI 结果忽略。
+- 完成度：回归覆盖已提交，运行验证待本地执行（约 85%）。
+
+## Increment 2532 — TEST EXTENDED / GO TEST RUN PENDING
+- 在 Increment 2531 的同一子测试中补充 deferred reader error 已交付、数据已消费、最终 Flush EOF 建立后再次 Write 的状态转换。
+- 验证新写入清除旧 EOF epoch 元数据，再次 Flush 后回到稳定的 `flushfile` EOF；无生产代码、新测试函数、fixture 或文件变更。
+- 测试提交：`b7ccee0da9a8deac935b8a8c1af207e01933c0e8`。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：测试代码与状态记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2533 — TEST EXTENDED / GO TEST RUN PENDING
+- 在 Increment 2531/2532 的既有 deferred reader error 子测试中，复用 `sharedFlushAppendAvailabilityStream` 暴露底层 Len，补齐错误屏障各阶段的可用量断言。
+- deferred error 交付前：无 pushback 时为 0；pushback 存在时为 1；pushback 消费后及连续部分 Flush 后仍为 0。
+- deferred error 交付后才报告已发布 `bc` 的 2 字节；消费后为 0，随后沿用原 EOF/Flush 终态检查。
+- 无生产代码修改、无新增测试函数/fixture/文件。测试提交：`323ba979abeb2d05fe335408357d20c705d3c724`。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
