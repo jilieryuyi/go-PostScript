@@ -12013,3 +12013,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有 `sharedFlushAppendAvailabilityStream` fixture，仅扩展 `object/object_test.go`，无新增测试文件/fixture，无生产代码修改。
 - [ ] 定向 Go 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
 - 完成度：回归用例已提交，待运行验证（约 85%）。
+
+
+## Increment 2577 — deferred non-EOF error 下连续 partial writer Flush 失败
+
+- [x] 在既有 shared endpoint 状态转换父测试中增加连续两次 partial writer Flush 均发布一个字节并返回错误的回归。
+- [x] 验证每次失败后已发布前缀递增、staged 后缀准确保留，pushback 与 deferred non-EOF error 不被覆盖或提前交付。
+- [x] 验证第三次 writer Flush 发布最后后缀后，input drain 仍先返回原始 deferred error；pushback、错误和新数据按顺序交付。
+- [x] 验证 host read history 为 `abcd`，发布的 `bcd` 只消费一次，最终 Flush 建立 `flushfile` EOF。
+- [x] 复用既有 availability wrapper 与 stream fixture；仅修改 `object/object_test.go`，无新增文件/fixture、无生产代码修改。
+- [ ] 定向 Go 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
+- 完成度：回归用例已提交，待运行验证（约 85%）。
