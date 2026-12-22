@@ -10357,3 +10357,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 object/object_test.go；无生产代码修改、无新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：回归测试与静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2417 — 连续共享短写的 pushback 合并顺序
+
+- [x] 在既有 `object/object_test.go` 增加连续两次共享短写的回归测试。
+- [x] 验证两次写入分别只提交前缀 `X` 与 `Z`，均返回 `io.ErrShortWrite`。
+- [x] 验证第二次短写不会清除第一次写入建立的 pushback 合并资格。
+- [x] 验证 pushback `a` 与两次成功提交的字节按序合并为 `aXZ`。
+- [x] 验证两个未接受的后缀 `Y`、`W` 均未进入端点，读取后无残留且 EOF 稳定。
+- [x] 仅修改既有 object/object_test.go；无生产代码修改、无新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：回归测试与静态审查完成，运行验证待执行（约 85%）。
