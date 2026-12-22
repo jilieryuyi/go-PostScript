@@ -38023,8 +38023,15 @@ func TestTokenFileOperatorBOSFollowedByEmptyCompositesAndEOF(t *testing.T) {
 		for _, extended := range []bool{false, true} {
 			t.Run(encoding.name+"/"+map[bool]string{false: "normal", true: "extended"}[extended], func(t *testing.T) {
 				var source []byte
+				littleEndian := encoding.typ == 129 || encoding.typ == 131
 				if extended {
-					source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+					if littleEndian {
+						source = []byte{encoding.typ, 0, 1, 16, 0, 0, 0, 0}
+					} else {
+						source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+					}
+				} else if littleEndian {
+					source = []byte{encoding.typ, 1, 12, 0}
 				} else {
 					source = []byte{encoding.typ, 1, 0, 12}
 				}
