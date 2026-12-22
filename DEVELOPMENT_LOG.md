@@ -9542,3 +9542,12 @@
 - 当前文件布局已经由上一轮提交 `3472fea4851803d00423832aa0cdd637b8b59447` 修正。用户所贴错误的行号/作用域对应修正前的源码；请确认本地已同步最新 main。
 - 本轮只补充计划/状态/日志，不重复更改已正确的测试源码。
 - 未在此环境执行 Go 测试；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2571：普通 EOF 保留 partial Flush 暂存后缀
+
+- 继续审查 shared endpoint partial publication 回归用例。原测试已验证 retry Flush 最终累计读取 `abc`、retry 新增读取后缀为 `c`，但普通 Read 观察 EOF 后到 retry Flush 前，尚未直接断言 staged 后缀仍未被消费。
+- 在普通 EOF 状态断言后新增检查：`flushes==1`、累计 `readBytes=="ab"`、`readable` 为空且 `staged=="c"`。这能区分普通 Read EOF 和显式 retry Flush 的 drain 行为。
+- 仅扩展既有 `object/object_test.go` 子测试，未修改生产代码、未新增测试文件/函数/fixture。
+- 测试提交：`c559c4eefb924f3348be575ec0bbca2420df69ca`。
+- Go 测试未在当前环境执行；本地验证待执行，CI 结果忽略。
