@@ -8108,3 +8108,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Obtain output proving the effective temp path/cache are on a roomy volume, then run focused object tests and serial full suite.
 - [x] No production source changes; CI ignored.
 - Status: repeated failure diagnosed; recovery verification instructions complete; runtime tests pending.
+
+
+## Increment 2258 — Repair file EOF, string-write pushback, and binary-search assertions
+- [x] Fixed `BytesAvailable` after a deferred EOF's pushed-back byte is consumed: read-history eligibility (`canUnread`) no longer masquerades as a queued byte.
+- [x] Added `File.WriteDiscardingUnread`, preserving the existing shared `Write` pushback contract while allowing stream-writing operators to discard stale pushback after committed output.
+- [x] Routed `writestring` and `writehexstring` through the new write path.
+- [x] Corrected the binary `anchorsearch` regression assertion to compare byte content (`bytes.Equal`), treating nil and empty byte slices as equivalent while retaining exact byte checks.
+- [x] Added the direct shared-file regression in existing `object/object_test.go`; kept VM regressions in existing `vm/vm_test.go`.
+- [ ] Run focused object and VM regressions, then the full suite; verify all 52 reported failures are resolved or classify remaining failures from complete output.
+- [x] No new test files; CI results ignored.
+- Status: code and regression changes committed; runtime verification pending.
