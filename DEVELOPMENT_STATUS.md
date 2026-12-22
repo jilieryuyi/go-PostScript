@@ -3342,3 +3342,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused and full Go tests not run; CI ignored.
 - Test commit: 3335de8362c95bffd12ef21db4f4b23f41091559.
 - Plan: docs/plans/2026-12-22-readline-lookahead-deferred-eof-close-increment-2164.md.
+
+
+## Increment 2165 — IMPLEMENTED / VALIDATION PENDING
+- [x] Corrected the token → bytesavailable fixture to expose Len() via vmChunkedTerminalReader, making the expected known count of zero valid before deferred EOF is observed.
+- [x] Preserved -1 for readers whose availability cannot be determined.
+- [x] No production code changes; tests remain consolidated in vm/vm_test.go.
+- [ ] Focused and full Go tests not run; CI ignored.
+- Test commit: c71a933655da04c730fc5734780684a474237c50.
+- Plan: docs/plans/2026-12-22-bytesavailable-known-zero-before-deferred-eof-increment-2165.md.
