@@ -7999,3 +7999,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 用户报告对应行号为 38280、38296、38353，且失败期望与当前 main 的断言方向相反。可确认测试执行副本仍不是当前远程 main 的该文件版本（不是生产代码的新回归）。
 - 不以破坏 PostScript readhexstring 空白忽略语义或 readstring 文件所有权语义的方式迎合旧断言；不重复改动正确的生产代码/测试。
 - 下一步需要测试执行环境提供 `git rev-parse HEAD`、`git status --short` 以及 `git diff -- vm/vm_test.go`；同步至最新 main 后重跑。
+
+ 
+## Increment 2182 — IMPLEMENTED / VALIDATION PENDING
+- [x] 定位 undefined BOS object type 报错后文件被关闭的原因：文件 token scanner 忽略完整 BOS 帧的解析错误，继续读到 EOF，吞掉后续 token。
+- [x] 在 `vm/operator.go` 增加长度帧读取：识别 128–131 BOS 引导字节、普通/扩展头、字节序和总长度，只读取当前 BOS 帧。
+- [x] 完整但无效的 BOS 序列立即返回解析错误，保留后续 token 和文件打开状态。
+- [x] 复用现有 `TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic` 覆盖全部未定义类型及 executable 位组合、后续 x token 恢复；未新增测试文件。
+- [ ] 专项及完整 Go 测试待执行；本工作流未运行 Go 测试，CI 忽略。
+- 完成度：实现与计划归档 100%；运行验证待完成。
+- 实现提交：`be32b76aa25f6c64005407a018618f53aaad2277`。
+- 计划：docs/plans/2026-12-22-malformed-bos-file-token-framing-increment-2182.md。
