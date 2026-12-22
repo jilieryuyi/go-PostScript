@@ -37596,9 +37596,26 @@ func TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads(t *testing.T) {
 						return token
 					}
 					bos := readToken("BOS")
-					if bos.Kind != object.ArrayKind || len(bos.Children) != 1 ||
-						bos.Children[0].Kind != object.IntegerKind || bos.Children[0].Value != int64(42) {
-						t.Fatalf("BOS token = %#v; want [42]", bos)
+					if bos.Kind != object.ArrayKind {
+						t.Fatalf("BOS token kind = %s; want array", bos.Kind)
+					}
+					var bosValues []object.Object
+					if runtimeArray, ok := bos.Value.(*object.Array); ok && runtimeArray != nil {
+						if runtimeArray.Len() != 1 {
+							t.Fatalf("BOS runtime array length = %d; want 1", runtimeArray.Len())
+						}
+						value, err := runtimeArray.Get(0)
+						if err != nil {
+							t.Fatalf("BOS runtime array element: %v", err)
+						}
+						bosValues = []object.Object{value}
+					} else if bos.Value == nil {
+						bosValues = bos.Children
+					} else {
+						t.Fatalf("BOS array payload = %T; want runtime or inline array", bos.Value)
+					}
+					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) {
+						t.Fatalf("BOS token values = %#v; want [42]", bosValues)
 					}
 					name := readToken("following ASCII name")
 					if name.Kind != object.LiteralNameKind || name.Value != "x" {
