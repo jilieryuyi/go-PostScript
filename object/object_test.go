@@ -19015,6 +19015,7 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 
 	t.Run("concurrent Close calls close the endpoint once", func(t *testing.T) {
 		closer := &blockingFileCloser{started: make(chan struct{}), release: make(chan struct{})}
+		t.Cleanup(closer.unblock)
 		file, err := NewFile(nil, &bytes.Buffer{}, closer, FileWriteOnly)
 		if err != nil { t.Fatal(err) }
 		results := make(chan error, 2)
@@ -19027,7 +19028,6 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 				t.Fatalf("concurrent Close %d: %v", i+1, err)
 			}
 		}
-		t.Cleanup(closer.unblock)
 		if closer.calls != 1 || !file.IsClosed() {
 			t.Fatalf("closer calls = %d, closed = %v; want 1, true", closer.calls, file.IsClosed())
 		}
