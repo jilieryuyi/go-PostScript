@@ -638,6 +638,23 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if contextStackChanged || dictionaryStackErr != nil || dictionaryEntriesChanged {
 			dictionaryIntegrityViolation = true
 		}
+		// Mark successful end transitions from their observed before/after
+		// stacks, independently of registry metadata. The operator may have
+		// been reached through a dictionary-resolved Operator object rather
+		// than the direct built-in dispatch path.
+		if callbackErr == nil && name == "end" &&
+			len(dictionaryStack.values)+1 == len(dictionaryEntriesBefore) {
+			validEndTransition := true
+			for index, dictionary := range dictionaryStack.values {
+				if dictionaryEntriesBefore[index] != dictionary {
+					validEndTransition = false
+					break
+				}
+			}
+			if validEndTransition {
+				dictionaryRollbackOnError = true
+			}
+		}
 		if callbackErr == nil && !dictionaryEntriesChanged {
 			switch name {
 			case "end":
