@@ -6278,3 +6278,12 @@
 - Test commit: 4032875b8e193d0c725abb344d645a281c2759af; formatting follow-up: 61fc07b761bca7fa8b351992f7048e65124d30b4.
 - Runtime tests not executed; hosted CI pending.
 - Plan archive: docs/plans/2026-12-22-readwrite-close-flush-order-increment-2069.md.
+
+## 2026-12-22 — Increment 2070
+- Audited shared File.Read/Write/UnreadByte/BytesAvailable state transitions and existing EOF/pushback coverage.
+- Added TestSharedReadWriteEndpointInterleavesUnreadAndEOFRecovery in vm/vm_test.go using one bytes.Buffer as both reader and writer.
+- The regression verifies pushback ordering across a shared write, stable EOF reporting, write-after-EOF recovery, visibility through BytesAvailable, and EOF after appended data is consumed.
+- No production defect was established; no production change or new test file was needed.
+- Test commit: acd7abe545a94ba98f0052dc0a7c3c407804470a; formatting follow-up: 8290187cb6488e7514d517d9c9585c833a539812.
+- Runtime tests not executed; hosted CI pending.
+- Plan archive: docs/plans/2026-12-22-shared-readwrite-interleaving-increment-2070.md.
