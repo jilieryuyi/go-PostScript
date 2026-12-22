@@ -10854,3 +10854,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Successful input Flush still clears pushback and unread eligibility after reaching EOF; failed Flush preserves the queued byte and permits retry.
 - [x] Reused the existing regression in `object/object_test.go`; no new test file.
 - [ ] Focused and full local Go tests pending; CI results ignored.
+
+
+## Increment 2462 — Make failed input Flush preserve queued unread eligibility transactionally
+- [x] Revisited the recurring regression after Increment 2461: local state updates during the writer Flush/input-drain path can still leave a queued pushback byte with `canUnread=false` before the drain returns an error.
+- [x] Snapshot `hasPending && canUnread` immediately before input Flush processing and restore eligibility on every unsuccessful input Flush exit while the same pushback byte remains queued.
+- [x] Mark the input Flush complete only after EOF state and pushback cleanup have been committed; successful behavior remains unchanged.
+- [x] Reuse `TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError` in `object/object_test.go`; no new test file.
+- [ ] Focused and full local Go tests pending; CI results ignored.
