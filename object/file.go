@@ -400,11 +400,13 @@ func (f *File) Write(p []byte) (int, error) {
 	// after an earlier EOF (for example, a shared bytes.Buffer).
 	if n > 0 && f.sharedIO {
 		f.eof = false
+		// New shared-endpoint input begins a fresh EOF ownership epoch,
+		// even when the previous deferred EOF has already been delivered.
+		f.observedDataEOF = false
+		f.dataEOFOrigin = ""
 		if f.pendingErr == io.EOF {
 			f.pendingErr = nil
 			f.pendingDataEOF = false
-			f.observedDataEOF = false
-			f.dataEOFOrigin = ""
 		}
 	}
 	if n < len(p) && err == nil {
