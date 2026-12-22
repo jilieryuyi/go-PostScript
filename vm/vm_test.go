@@ -49544,8 +49544,12 @@ func TestManagedArrayNestedViewCopyFailuresPreserveOperandsAndSharedAccess(t *te
 			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
 				t.Fatal("failed copy changed operand stack")
 			}
-			if observer.Access() != tc.access {
-				t.Fatalf("nested view restriction not shared with backing observer: got %v, want %v", observer.Access(), tc.access)
+			// Slice views share backing elements but retain independent access snapshots.
+			if observer.Access() != object.ReadWrite {
+				t.Fatalf("nested view restriction leaked to independent backing observer: got %v, want ReadWrite", observer.Access())
+			}
+			if nested.Access() != tc.access {
+				t.Fatalf("nested view access = %v, want %v", nested.Access(), tc.access)
 			}
 			var backingValues []object.Object
 			var readErr error
@@ -49764,8 +49768,12 @@ func TestManagedArrayNestedViewAloadReturnsViewAndReadsRelativeElements(t *testi
 			t.Fatal(err)
 		}
 	if err := nested.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
-	if observer.Access() != object.ReadOnly {
-		t.Fatalf("backing observer access = %v; want shared ReadOnly", observer.Access())
+	// Restricting the returned nested view must not mutate the independent observer's access snapshot.
+	if observer.Access() != object.ReadWrite {
+		t.Fatalf("backing observer access = %v; want independent ReadWrite snapshot", observer.Access())
+	}
+	if nested.Value.(*object.Array).Access() != object.ReadOnly {
+		t.Fatalf("nested view access = %v; want ReadOnly", nested.Value.(*object.Array).Access())
 	}
 	if err := ctx.OperandStack.Push(nested); err != nil { t.Fatal(err) }
 	if err := registry.Execute("aload", ctx); err != nil { t.Fatalf("aload nested view: %v", err) }
