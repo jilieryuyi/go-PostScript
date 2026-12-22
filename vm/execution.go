@@ -533,14 +533,32 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		// the same program. Operand effects remain non-transactional for
 		// ordinary language errors; only the dictionary scope chain is restored.
 		if executeErr != nil && !dictionaryRollbackOnError {
-			if len(dictionaryStack.values) != len(dictionariesAtEntry) {
-				dictionaryRollbackOnError = true
-			} else {
+			prefixUnchanged := len(dictionaryStack.values) >= len(dictionariesAtEntry)
+			if prefixUnchanged {
 				for index, dictionary := range dictionariesAtEntry {
 					if dictionaryStack.values[index] != dictionary {
-						dictionaryRollbackOnError = true
+						prefixUnchanged = false
 						break
 					}
+				}
+			}
+			stackChanged := !prefixUnchanged || len(dictionaryStack.values) != len(dictionariesAtEntry)
+			if stackChanged {
+				// A single unbalanced begin is treated as a leaked temporary
+				// scope and rolled back. Multiple explicitly nested scopes are
+				// retained after an ordinary language error so callers can
+				// inspect/recover them with end. Control operators are different:
+				// their pending marker owns the scope lifetime, so any failure
+				// while a control scope is active restores the Execute entry.
+				nestedRecoverableScopes := prefixUnchanged &&
+					len(dictionaryStack.values) > len(dictionariesAtEntry)+1
+				controlScopeActive := executionStack.hasMarker(markerRepeat) ||
+					executionStack.hasMarker(markerLoop) ||
+					executionStack.hasMarker(markerFor) ||
+					executionStack.hasMarker(markerForall) ||
+					executionStack.hasMarker(markerStopped)
+				if !nestedRecoverableScopes || controlScopeActive {
+					dictionaryRollbackOnError = true
 				}
 			}
 		}
