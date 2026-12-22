@@ -8925,3 +8925,11 @@
 - 保留成功写入后 EOF epoch 重新开启的检查。
 - 测试提交：cf8b785d8cf9659f5b1ed6c6f9234ea26c165a35。
 - Go 测试待本地执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2499：成功 discard-unread 写入重新开启共享 EOF
+- 在既有 `TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite` 中增加第二条共享端点路径：先观察 EOF，再通过 `WriteDiscardingUnread` 成功提交一个字节。
+- 验证 EOF 被清除、`canUnread` 保持撤销、pending error 清空；BytesAvailable 报告新增字节，读取后再次观察 EOF。
+- 仅扩展既有 Object 测试，无生产代码修改、新测试函数、fixture 或测试文件。
+- 测试提交：81f1bdd854b7e3db461e6965ea1aab41bf1366d7。
+- Go 测试待本地执行；CI 结果忽略。
