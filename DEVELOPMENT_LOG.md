@@ -8101,3 +8101,13 @@
 - 仅修改 object/object_test.go，未修改生产代码、未新增测试文件。
 - 提交：cc96150a32349dbbb483494eef6aabf9b45cdb2d。
 - 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2410：已交付 Flush EOF 后写入重新开启输入 epoch
+- 扩展既有共享 EOF ownership 测试：在 Flush EOF 已交付、再次 Flush 后，向共享端点写入 `again`。
+- 验证正数提交写入清除旧 EOF、flushEOF、observedDataEOF 与 EOF origin。
+- 随后 Flush 发布并排空新数据，EOF ownership 重新归属 flushfile。
+- 验证 `oldnewagain` 只消费一次，最终状态为稳定 EOF。
+- 仅修改既有 object/object_test.go，未修改生产代码、未新增测试文件。
+- 提交：afd079aab10088f509d6668371f9542bc7652d6f。
+- 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
