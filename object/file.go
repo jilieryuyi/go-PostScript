@@ -583,6 +583,11 @@ func (f *File) Flush() error {
 					}
 				}
 			}
+			// Preserve the pre-drain unread history only if the first host
+			// read aborts with a non-EOF error while wrapper pushback remains
+			// queued. Once any drain step succeeds, that history is stale.
+			preservePushbackUnread := f.hasPending && f.canUnread
+			drainAdvanced := false
 			buffer := make([]byte, 32*1024)
 			emptyReads := 0
 			for {
@@ -605,6 +610,7 @@ func (f *File) Flush() error {
 					// for a retry.
 					if readErr == nil || readErr == io.EOF {
 						f.canUnread = false
+						drainAdvanced = true
 					}
 				} else if !f.hasPending {
 					// An empty host read supersedes the previous successful
@@ -616,6 +622,9 @@ func (f *File) Flush() error {
 					break
 				}
 				if readErr != nil {
+					if readErr != io.EOF && !drainAdvanced && preservePushbackUnread && f.hasPending {
+						f.canUnread = true
+					}
 					return readErr
 				}
 				if n == 0 {
