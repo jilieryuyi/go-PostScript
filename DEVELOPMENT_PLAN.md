@@ -10700,3 +10700,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保持测试与 fixture 在 object/object_test.go，不新增文件、不修改生产代码。
 - [ ] 定向与全仓 Go 测试待本地执行；CI 结果忽略。
 - 完成度：生命周期清理实现及远程静态核对完成，运行验证待执行（约 85%）。
+
+## Increment 2447 — 通用阻塞 Read/Write fixture 生命周期清理
+
+- [x] 审查 blockingFileReader 与 blockingFileWriter 的调用点，确认它们的 Read/Write 通过 started/release channel 阻塞。
+- [x] 为两个 fixture 增加 sync.Once 保护的 unblock()，避免正常释放与 Cleanup 重复关闭 channel。
+- [x] 对所有使用这两个 fixture 的测试注册 t.Cleanup，避免测试提前失败时遗留阻塞 goroutine。
+- [x] 将相关测试中的直接 close(release) 改为 unblock()，保留原并发断言。
+- [x] 修改集中在 object/object_test.go，无新增文件、无生产代码修改。
+- [ ] 定向及全仓 Go 测试待本地执行；CI 结果忽略。
+- 完成度：fixture 生命周期修复和远程静态检查完成，运行验证待执行（约 85%）。
