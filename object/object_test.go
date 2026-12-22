@@ -18175,6 +18175,57 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 	})
 }
 
+func TestFileUnreadByteSerializesWithInFlightRead(t *testing.T) {
+	reader := &blockingFileReader{started: make(chan struct{}), release: make(chan struct{})}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	readResult := make(chan error, 1)
+	go func() {
+		var one [1]byte
+		n, err := file.Read(one[:])
+		if err == nil && (n != 1 || one[0] != 'x') {
+			err = fmt.Errorf("Read() = %d, %q, nil; want 1, x", n, one[0])
+		}
+		readResult <- err
+	}()
+	select {
+	case <-reader.started:
+	case <-time.After(time.Second):
+		t.Fatal("Read did not enter the blocking reader")
+	}
+
+	unreadStarted := make(chan struct{})
+	unreadResult := make(chan error, 1)
+	go func() {
+		close(unreadStarted)
+		unreadResult <- file.UnreadByte()
+	}()
+	<-unreadStarted
+	select {
+	case err := <-unreadResult:
+		t.Fatalf("UnreadByte completed while Read was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(reader.release)
+	if err := <-readResult; err != nil {
+		t.Fatalf("in-flight Read: %v", err)
+	}
+	if err := <-unreadResult; err != nil {
+		t.Fatalf("UnreadByte after Read: %v", err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after serialized UnreadByte = %d, %v; want 1, nil", available, err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+}
+
 func TestFileFlushSerializesWithReadWrite(t *testing.T) {
 	writer := &orderedBlockingFlushWriter{
 		started: make(chan struct{}),
