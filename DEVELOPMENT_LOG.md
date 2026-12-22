@@ -6469,8 +6469,8 @@
 
 ## 2026-12-22 — Increment 2091
 - Extended the existing VM shared ReadWrite flush-publishing endpoint helper with a counted Close operation.
-- Added VM coverage for read/unread pushback followed by closefile; verified the file operand is consumed and shared Flush/Close each run exactly once.
+- Added VM coverage for read/unread pushback followed by closefile; verified the file operand is consumed, shared Flush/Close each run exactly once, and post-close Read/UnreadByte are rejected.
 - Verified an empty-stack closefile attempt fails without repeating endpoint operations.
-- Source commit: ab25913c731019e9d829b0b74362fb7d4a5b9120.
+- Source commit: 1211298aad94cf26d0722164c35ab6d318521c31.
 - Runtime tests and hosted CI validation pending.
 - Plan archive: docs/plans/2026-12-22-closefile-shared-pushback-lifecycle-increment-2091.md.
