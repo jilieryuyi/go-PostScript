@@ -7939,3 +7939,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 同步 main 后运行专项及完整 Go 测试；CI 忽略。
 - 状态：断言修正已提交，运行验证待执行。
 - 计划：docs/plans/2026-12-22-token-readline-name-kind-increment-2176.md。
+
+
+## Increment 2177 — Token 消费 CR 分隔符测试语义
+- [x] 将 `TestTokenAndReadLineOperatorsShareCRPushback/token_consumes_CR_delimiter_before_readline` 输入从复合字符串 `(x)\rZ\n` 改为原子名称 `x\rZ\n`。
+- [x] 保持该场景验证 Token 消费一个终止空白 CR 后，ReadLine 从 `Z\n` 读取 `Z`；不误测复合字符串提前结束后留下 CR 的另一种行为。
+- [x] 复核前两个 Token/ReadLine EOF 测试当前 main 已断言 NameKind、Executable=true；用户报告的失败打印值与断言条件相符，意味着失败日志来自旧工作树版本。
+- [ ] 同步 main 后执行专项及完整 Go 测试；CI 忽略。
+- 状态：测试输入修正已提交，待本地验证。
+- 计划：docs/plans/2026-12-22-token-cr-delimiter-fixture-increment-2177.md。
