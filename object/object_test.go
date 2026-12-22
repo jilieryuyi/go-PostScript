@@ -22534,3 +22534,101 @@ func TestNilIdentityArrayViewsUseIndependentAccessScopes(t *testing.T) {
 		t.Fatalf("rejected child write changed shared storage: %#v", storage[0].Value)
 	}
 }
+
+
+// TestIdentityArrayAccessTransitionsInterleavedWithBackingStorageChanges
+// verifies that permission transitions remain shared while the reference-backed
+// storage continues to reflect writes made through independent slice aliases.
+func TestIdentityArrayAccessTransitionsInterleavedWithBackingStorageChanges(t *testing.T) {
+	storage := []Object{
+		{Kind: IntegerKind, Value: int64(10)},
+		{Kind: IntegerKind, Value: int64(20)},
+		{Kind: IntegerKind, Value: int64(30)},
+	}
+	identity := &Identity{}
+	root, err := ArrayViewForIdentity(storage, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(root): %v", err)
+	}
+	child, err := root.Slice(1, 3)
+	if err != nil {
+		t.Fatalf("root.Slice(child): %v", err)
+	}
+	alias, err := ArrayViewForIdentity(storage, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(alias): %v", err)
+	}
+
+	// A ReadOnly transition through one view affects every identity alias,
+	// without freezing the caller-owned backing slice.
+	if err := child.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("child.SetAccess(ReadOnly): %v", err)
+	}
+	storage[1] = Object{Kind: IntegerKind, Value: int64(21)}
+	if got, err := root.Get(1); err != nil || got.Value != int64(21) {
+		t.Fatalf("root.Get after external backing update = %#v, %v; want 21", got, err)
+	}
+	if got, err := alias.Get(1); err != nil || got.Value != int64(21) {
+		t.Fatalf("alias.Get after external backing update = %#v, %v; want 21", got, err)
+	}
+	if err := alias.Put(1, Object{Kind: IntegerKind, Value: int64(99)}); err == nil {
+		t.Fatal("ReadOnly identity alias unexpectedly allowed Put")
+	}
+	if storage[1].Value != int64(21) {
+		t.Fatalf("rejected ReadOnly write changed backing storage: %#v", storage[1])
+	}
+
+	// Slicing remains available in ReadOnly mode and every derived view stays
+	// attached to the identity-wide access state.
+	readOnlyChild, err := alias.Slice(0, 2)
+	if err != nil {
+		t.Fatalf("alias.Slice in ReadOnly mode: %v", err)
+	}
+	if err := readOnlyChild.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("readOnlyChild.SetAccess(ExecuteOnly): %v", err)
+	}
+	if identity.Access() != ExecuteOnly || root.Access() != ExecuteOnly ||
+		child.Access() != ExecuteOnly || alias.Access() != ExecuteOnly ||
+		readOnlyChild.Access() != ExecuteOnly {
+		t.Fatalf("ExecuteOnly transition diverged: identity=%v root=%v child=%v alias=%v derived=%v",
+			identity.Access(), root.Access(), child.Access(), alias.Access(), readOnlyChild.Access())
+	}
+	storage[2] = Object{Kind: IntegerKind, Value: int64(31)}
+	snapshot, err := alias.ExecutableValues()
+	if err != nil {
+		t.Fatalf("alias.ExecutableValues after backing update: %v", err)
+	}
+	if len(snapshot) != 3 || snapshot[2].Value != int64(31) {
+		t.Fatalf("ExecuteOnly snapshot = %#v; want latest backing value 31", snapshot)
+	}
+	if _, err := alias.Get(2); err == nil {
+		t.Fatal("ExecuteOnly alias unexpectedly allowed Get")
+	}
+
+	// An alias created directly after ExecuteOnly joins the same state; its
+	// transition to NoAccess must invalidate every older and newer view.
+	lateAlias, err := ArrayViewForIdentity(storage, identity)
+	if err != nil {
+		t.Fatalf("late ArrayViewForIdentity: %v", err)
+	}
+	if lateAlias.Access() != ExecuteOnly {
+		t.Fatalf("late alias access = %v, want ExecuteOnly", lateAlias.Access())
+	}
+	if err := lateAlias.SetAccess(NoAccess); err != nil {
+		t.Fatalf("lateAlias.SetAccess(NoAccess): %v", err)
+	}
+	for name, view := range map[string]*Array{
+		"root": root, "child": child, "alias": alias,
+		"derived": readOnlyChild, "late alias": lateAlias,
+	} {
+		if view.Access() != NoAccess {
+			t.Errorf("%s access = %v, want NoAccess", name, view.Access())
+		}
+		if _, err := view.ExecutableValues(); err == nil {
+			t.Errorf("%s unexpectedly exposed executable values after NoAccess", name)
+		}
+	}
+	if identity.Access() != NoAccess {
+		t.Fatalf("identity access = %v, want NoAccess", identity.Access())
+	}
+}
