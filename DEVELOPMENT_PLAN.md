@@ -12076,3 +12076,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 后续增量补充一个共享 reader/writer 同端点场景：buffered Discard 部分推进后返回非 EOF 错误，同时 wrapper pushback 与 deferred read error 尚未交付；验证错误优先级、pushback 可读性及 retry 不重复消费。
 - [ ] 本地 Go 测试待工作区同步到最新 `main` 后执行；本轮仅进行 GitHub 源码审计，不宣称测试通过；忽略 CI 结果。
 - 完成度：Flush 状态迁移静态审计完成；共享 buffered Discard 交错用例和运行验证待完成（约 65%）。
+
+## Increment 2583 — shared deferred error 与 Buffered Discard 屏障回归
+
+- [x] 根据 `File.Flush` 的实际控制流修正上一增量的测试设想：当 `File.pendingErr` 已是 non-EOF error 时，Flush 必须在查询 `Buffered()` 或调用 `Discard()` 前返回；因此不能构造“同一时刻 pendingErr 已存在且本次 Flush 继续执行 Buffered Discard”的合法路径。
+- [x] 在 `object/object_test.go` 增加 `sharedFlushBufferedProbeStream`，仅用于观察 `Buffered`/`Discard` 是否被错误调用，未增加测试文件。
+- [x] 新增 `TestReadWriteFileSharedDeferredReadErrorBlocksBufferedDiscardDuringFlush`：共享 reader/writer 先产生 data+non-EOF error，再 UnreadByte 并写入新字节；验证 Flush 发布输出但不探测/推进 reader，pushback 和 deferred error 保留；错误交付后重试才开始输入 drain，且新发布字节只消费一次。
+- [x] 将原计划“Buffered Discard 部分推进时 deferred read error 同时尚未交付”的组合拆解为两个有序阶段：deferred error 屏障先阻止 discard；错误交付后后续 Flush 才能 discard/drain。避免用不可能状态编写误导性测试。
+- [ ] 同步最新 main 后运行新增定向测试及 `go test ./... -count=1 -v -timeout 10s`；本轮仅通过 GitHub API 修改源码，未运行 Go 测试，CI 结果忽略。
+- [ ] 后续审计并补充共享端点在 deferred error 交付后、Buffered Discard 发生部分推进/错误时的 pushback 和 retry 组合（若现有覆盖不足）。
+- 完成度：deferred-error 屏障顺序已增加直接回归；Discard 部分推进交错仍待覆盖和运行验证（约 70%）。
