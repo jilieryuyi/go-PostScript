@@ -296,7 +296,7 @@ func (f *File) BytesAvailable() (int64, error) {
 	// A successful Flush records EOF as a pending terminal result for the
 	// next Read, but unlike a data-bearing deferred EOF it has already
 	// discarded every wrapper byte and revoked UnreadByte eligibility.
-	if f.eof && f.pendingErr == io.EOF && !f.hasPending {
+	if f.eof && f.pendingErr == io.EOF && !f.pendingDataEOF && !f.hasPending {
 		return -1, nil
 	}
 	// A data-bearing EOF is deferred until the caller asks for another
