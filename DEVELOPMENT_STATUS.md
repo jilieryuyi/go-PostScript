@@ -2800,3 +2800,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
 - Plan archive: docs/plans/2026-12-22-closefile-flush-error-finalization-increment-2090.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2091 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended vmFlushPublishingEndpoint with a counted Close method for VM lifecycle coverage.
+- [x] Added shared ReadWrite VM coverage that reads and unreads a byte before closefile.
+- [x] Verified closefile consumes the file operand and calls shared Flush/Close exactly once.
+- [x] Verified a second closefile with an empty operand stack fails without repeating endpoint operations.
+- [x] Reused vm/vm_test.go and its existing helper; no additional test file or production change.
+- [x] Source commit: ab25913c731019e9d829b0b74362fb7d4a5b9120.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Plan archive: docs/plans/2026-12-22-closefile-shared-pushback-lifecycle-increment-2091.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
