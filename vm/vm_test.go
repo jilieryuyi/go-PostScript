@@ -48649,12 +48649,10 @@ func TestManagedArrayNestedIntervalPutFailuresPreserveOperandsAndBacking(t *test
 			if readErr != nil {
 				t.Fatalf("read backing through independent observer: %v", readErr)
 			}
-			{
-				for i, want := range []int64{10, 20, 30, 40} {
-					got := values[i]
-					if got.Kind != object.IntegerKind || got.Value != want {
-						t.Fatalf("backing[%d] = %#v; want %d", i, got, want)
-					}
+			for i, want := range []int64{10, 20, 30, 40} {
+				got := values[i]
+				if got.Kind != object.IntegerKind || got.Value != want {
+					t.Fatalf("backing[%d] = %#v; want %d", i, got, want)
 				}
 			}
 		})
