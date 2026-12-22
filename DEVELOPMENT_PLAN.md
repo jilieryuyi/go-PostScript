@@ -7414,3 +7414,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused object tests and full `go test ./... -count=1 -v -timeout 10s` in a local Go environment; remote GitHub editing environment cannot execute Go tests.
 - [ ] Reconcile reported VM syntax line against local checkout; current main has a blank line 38999 following a balanced function close at 38998.
 - Status: source fix committed; runtime verification pending. CI ignored.
+
+## Increment 2115 — VM test compile fix and shared File regression reconciliation
+- [x] Fixed the VM extended-header test's low-byte assignment by masking `totalSize` with `0xff` before converting to `byte`; the original constant conversion overflowed at compile time.
+- [x] Rechecked shared File `Flush` and `UnreadByte` on current main: deferred non-EOF errors are retained by `Read`, `UnreadByte` only adds wrapper pushback, and shared `Flush` now returns the deferred error without mutating pushback eligibility.
+- [ ] Obtain/reconcile the exact local checkout for the three reported object failures: current main test source has assertions at different lines/text than the reported output, and its shared fixture's `Read` returns the configured error with data.
+- [ ] Run focused object/vm tests and full Go suite locally. CI ignored.
+- Status: VM compile-time test defect fixed and committed; object regression verification pending.
