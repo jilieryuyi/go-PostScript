@@ -36515,10 +36515,11 @@ func TestTokenFileOperatorBinaryObjectSequenceBoundaries(t *testing.T) {
 	if flag.Kind != object.BooleanKind || flag.Value != true {
 		t.Fatalf("BOS file token flag = %#v; want true", flag)
 	}
-	if sequence.Kind != object.ArrayKind || len(sequence.Children) != 1 {
-		t.Fatalf("BOS file token object = %#v; want one-element array", sequence)
+	values := tokenTestArrayValues(t, sequence)
+	if len(values) != 1 {
+		t.Fatalf("BOS file token array length = %d; want 1", len(values))
 	}
-	if got := sequence.Children[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
+	if got := values[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
 		t.Fatalf("BOS file token child = %#v; want integer 42", got)
 	}
 	next, err := readStreamByte(file, "test")
@@ -36739,14 +36740,19 @@ func TestTokenFileOperatorBOSNestedArrayConversion(t *testing.T) {
 		t.Fatalf("nested BOS stack depth = %d; want 2", context.OperandStack.Len())
 	}
 	sequence, flag := context.OperandStack.values[0], context.OperandStack.values[1]
-	if flag.Kind != object.BooleanKind || flag.Value != true || sequence.Kind != object.ArrayKind || len(sequence.Children) != 1 {
-		t.Fatalf("nested BOS results = %#v / %#v; want one-element array / true", sequence, flag)
+	if flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("nested BOS flag = %#v; want true", flag)
 	}
-	nested := sequence.Children[0]
-	if nested.Kind != object.ArrayKind || len(nested.Children) != 1 {
-		t.Fatalf("nested BOS child = %#v; want one-element nested array", nested)
+	values := tokenTestArrayValues(t, sequence)
+	if len(values) != 1 {
+		t.Fatalf("nested BOS array length = %d; want 1", len(values))
 	}
-	if got := nested.Children[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
+	nested := values[0]
+	nestedValues := tokenTestArrayValues(t, nested)
+	if len(nestedValues) != 1 {
+		t.Fatalf("nested BOS child length = %d; want 1", len(nestedValues))
+	}
+	if got := nestedValues[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
 		t.Fatalf("nested BOS leaf = %#v; want integer 42", got)
 	}
 	next, err := readStreamByte(file, "test")
