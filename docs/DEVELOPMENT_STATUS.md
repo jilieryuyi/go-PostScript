@@ -9430,4 +9430,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 完成度：缺陷修复与回归编写 100%；运行验证待执行，不宣称测试通过。
 - 生产提交：`a5d917952ea29876b3de9619eb2a3ba8eec53af9`。
 - 测试提交：`5903a7d15d9248d0a804739fde92e93a50119648`、`d5ecedd85dbf0814ed8bac7b2a383e0f979158f4`。
+- 测试格式整理：`596301bf6925b57e19281d23a1d85b12b26204e6`。
 - 计划归档：`docs/plans/2026-12-22-buffered-discard-count-validation-increment-2308.md`（`625c1d8848b6dc57ad4a3147aba3ccab2aa65822`）。
