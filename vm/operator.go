@@ -1667,10 +1667,6 @@ func advanceForMarker(context *ExecutionContext, stack *ExecutionStack, marker *
 	if err != nil {
 		return err
 	}
-	nextInRange, err := forValueInRange(next, marker.limit, marker.increment)
-	if err != nil {
-		return err
-	}
 	// Always schedule the next marker together with this iteration's body.
 	// If next is out of range, that marker becomes a harmless terminator after
 	// the current (final) body has executed.
