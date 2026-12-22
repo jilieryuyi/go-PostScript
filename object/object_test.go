@@ -18223,6 +18223,50 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 	})
 }
 
+func TestFileUnreadByteWaitsForCloseToFinish(t *testing.T) {
+	closer := &blockingFileCloser{started: make(chan struct{}), release: make(chan struct{})}
+	file, err := NewFile(strings.NewReader("input"), nil, closer, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- file.Close() }()
+	select {
+	case <-closer.started:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not enter the blocking underlying closer")
+	}
+
+	unreadStarted := make(chan struct{})
+	unreadResult := make(chan error, 1)
+	go func() {
+		close(unreadStarted)
+		unreadResult <- file.UnreadByte()
+	}()
+	select {
+	case <-unreadStarted:
+	case <-time.After(time.Second):
+		t.Fatal("UnreadByte goroutine did not start")
+	}
+	select {
+	case err := <-unreadResult:
+		t.Fatalf("UnreadByte completed while Close held the file lock: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(closer.release)
+	if err := <-closeResult; err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if err := <-unreadResult; err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Fatalf("UnreadByte after Close = %v; want closed error", err)
+	}
+	if closer.calls != 1 || !file.IsClosed() {
+		t.Fatalf("underlying Close calls=%d IsClosed=%v; want 1, true", closer.calls, file.IsClosed())
+	}
+}
+
 func TestFileUnreadByteSerializesWithInFlightRead(t *testing.T) {
 	reader := &blockingFileReader{started: make(chan struct{}), release: make(chan struct{})}
 	file, err := NewFile(reader, nil, nil, FileReadOnly)
