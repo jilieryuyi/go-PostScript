@@ -22161,6 +22161,10 @@ func TestExecuteAllowsNestedInterpretersWithIndependentContexts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// NewInterpreter initializes permanent dictionaries on an empty context.
+	// Capture the rollback baseline only after both contexts are initialized.
+	primaryDictionaries := append([]*object.Dictionary(nil), primaryContext.DictionaryStack.values...)
+	secondaryDictionaries := append([]*object.Dictionary(nil), secondaryContext.DictionaryStack.values...)
 
 	if err := primary.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.OperatorKind, Value: "increment-1889-execute-independent-context"},
@@ -22366,8 +22370,6 @@ func TestNestedIndependentContextDictionaryScopeRollbackIsIsolated(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	primaryDictionaries := append([]*object.Dictionary(nil), primaryContext.DictionaryStack.values...)
-	secondaryDictionaries := append([]*object.Dictionary(nil), secondaryContext.DictionaryStack.values...)
 	nestedErrExpected := errors.New("increment-1891 nested dictionary scope failure")
 	registry := NewOperatorRegistry()
 	var secondary *Interpreter
@@ -22601,8 +22603,6 @@ func TestNestedIndependentContextDictionaryStackReplacementRollbackIsIsolated(t 
 	}
 	primaryDictionaries := primaryContext.DictionaryStack
 	secondaryDictionaries := secondaryContext.DictionaryStack
-	primaryPermanent := []*object.Dictionary{primaryContext.SystemDictionary, primaryContext.UserDictionary}
-	secondaryPermanent := []*object.Dictionary{secondaryContext.SystemDictionary, secondaryContext.UserDictionary}
 	registry := NewOperatorRegistry()
 	var secondary *Interpreter
 	var nestedErr error
@@ -22641,6 +22641,10 @@ func TestNestedIndependentContextDictionaryStackReplacementRollbackIsIsolated(t 
 	if err != nil {
 		t.Fatal(err)
 	}
+	// NewInterpreter installs systemdict/userdict for each empty context.
+	// Record the permanent metadata after construction, not before it.
+	primaryPermanent := []*object.Dictionary{primaryContext.SystemDictionary, primaryContext.UserDictionary}
+	secondaryPermanent := []*object.Dictionary{secondaryContext.SystemDictionary, secondaryContext.UserDictionary}
 
 	if err := primary.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.OperatorKind, Value: "increment-1893-nested-replace-dictionary-stack"},
