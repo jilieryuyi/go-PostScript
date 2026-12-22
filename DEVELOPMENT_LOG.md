@@ -7566,3 +7566,12 @@
 - 测试提交：`93c6607fce60ef17e902cd925b403604a047e181`；断言修正：`0d5eec59a38c2e34eecfc9a2045e03e05dea54db`。
 - 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-overlap-increment-2302.md`。
 - 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
+
+
+## 2026-12-22 — Increment 2302 构建错误修复
+
+- 根据 `go test ./... -count=1 -v -timeout 10s` 报错定位 `object/object_test.go:22793` 的语法错误。
+- 检查发现 `TestNestedIdentityArrayPutRangeOverlappingViews` 的 table-driven 子测试循环闭合后存在多余右花括号，使后续 `t.Run` 位于函数体之外。
+- 删除多余右花括号，保留 atomicity 子测试在父测试函数内。
+- 修复提交：`563f55d075c4bdd9ba46a4c69418db0b31e3b5f7`。
+- 本轮尚未执行 Go 本地测试；不宣称构建或测试通过。忽略 CI 结果。
