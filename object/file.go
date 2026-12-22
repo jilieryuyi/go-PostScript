@@ -36,6 +36,7 @@ type File struct {
 	flushEOF bool
 	pendingByte  byte
 	hasPending   bool
+	pendingCanUnread bool
 	coalescePending bool
 	literalizeNextToken bool
 	lastReadByte byte
@@ -175,6 +176,8 @@ func (f *File) Read(p []byte) (int, error) {
 		p[0] = f.pendingByte
 		f.hasPending = false
 		f.lastReadByte = p[0]
+		f.canUnread = f.pendingCanUnread
+		f.pendingCanUnread = false
 		// Keep the existing unread-history validity. Discard or another
 		// host-side position change may have invalidated it while this
 		// wrapper byte was queued; delivering pushback must not resurrect
@@ -196,6 +199,7 @@ func (f *File) Read(p []byte) (int, error) {
 			f.pendingByte = p[0]
 			f.hasPending = true
 			f.canUnread = false
+			f.pendingCanUnread = false
 			if err != nil {
 				return 0, errors.Join(countErr, err)
 			}
@@ -397,6 +401,7 @@ func (f *File) UnreadByte() error {
 	}
 	f.pendingByte = f.lastReadByte
 	f.hasPending = true
+	f.pendingCanUnread = f.canUnread
 	f.coalescePending = false
 	// Keep the last-read byte eligible for a subsequent unread after the
 	// pushed-back byte is consumed. hasPending prevents duplicate pushback
@@ -568,6 +573,7 @@ func (f *File) Flush() error {
 					// An invalid host count makes the reader's current
 					// position unknowable; do not retain stale unread history.
 					f.canUnread = false
+					f.pendingCanUnread = false
 					return fmt.Errorf("object: reader reported invalid buffered count %d", buffered)
 				}
 				if buffered > 0 {
@@ -576,6 +582,7 @@ func (f *File) Flush() error {
 						// The host may have advanced despite reporting an
 						// impossible count, so previous unread history is stale.
 						f.canUnread = false
+						f.pendingCanUnread = false
 						countErr := fmt.Errorf("object: reader discarded invalid count %d for requested length %d", discarded, buffered)
 						if err != nil {
 							return errors.Join(countErr, err)
@@ -587,6 +594,7 @@ func (f *File) Flush() error {
 						// the last byte was read. Even when wrapper pushback remains
 						// queued, another UnreadByte must not replay stale history.
 						f.canUnread = false
+						f.pendingCanUnread = false
 					}
 					if err != nil {
 						return err
@@ -623,8 +631,10 @@ func (f *File) Flush() error {
 					// for a retry.
 					if readErr == nil || readErr == io.EOF {
 						f.canUnread = false
+						f.pendingCanUnread = false
 						drainAdvanced = true
 					} else if !preservePushbackUnread || !f.hasPending {
+						f.pendingCanUnread = false
 						// Data returned with a non-EOF error still advances the
 						// host reader. Preserve the prior unread eligibility only
 						// when its pushed-back byte remains queued for delivery.
