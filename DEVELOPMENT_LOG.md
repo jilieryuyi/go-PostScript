@@ -6653,3 +6653,8 @@
 - Shared endpoint tests have sharedIO guards; current Flush preserves pending error and newly published bytes, and Close clears all state.
 - The VM function at lines 38937–38998 is balanced; current line 38999 is blank. The reported parser location does not match fetched main.
 - Recorded need for a fresh test run against the exact current main commit. No assertion weakening or speculative brace deletion. Full tests unavailable here; CI ignored.
+
+## 2026-12-22 — Increment 2112
+- Diagnosed repeated diagnostics as coming from a stale or different local checkout: current main includes a sharedIO test guard absent at the reported shared-test line offset, and current VM line 38999 is blank rather than an extra brace.
+- Verified direct Flush and deferred-error recovery are separate intended paths with distinct tests: direct data+error Flush returns after one read; a Flush following a prior Read may perform one recovery probe.
+- No source behavior was changed because the reported failures cannot occur on the fetched current main path as written. Need local sync and fresh test output. CI ignored.
