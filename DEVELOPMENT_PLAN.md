@@ -9693,3 +9693,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused and full Go tests; runtime validation remains pending. Ignore CI results.
 - Status: implementation committed; validation pending.
 - Plan archive: `docs/plans/2026-12-22-shared-partial-write-suffix-retry-increment-2353.md`.
+
+
+## Increment 2354 — Repeated short shared writes preserve deferred read ordering
+- [x] Add a regression in the existing shared File test group using repeated suffix writes (`bcde`, `cde`, `de`, `e`) against the one-byte-accepting shared fixture.
+- [x] Keep a pushed-back input byte and deferred non-EOF read error active across all four writes.
+- [x] Assert each call commits exactly its first byte, short-write status is preserved until the final byte, and no committed prefix is duplicated.
+- [x] Assert BytesAvailable stays pushback-only while the deferred error is pending, then reports all four output bytes after error delivery.
+- [ ] Run focused and full Go tests; runtime validation remains pending. Ignore CI results.
+- Status: regression committed; validation pending.
+- Plan archive: `docs/plans/2026-12-22-repeated-short-shared-writes-increment-2354.md`.
