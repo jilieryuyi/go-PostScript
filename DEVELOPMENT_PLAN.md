@@ -10225,3 +10225,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅扩展既有 `object/object_test.go`，复用 `sharedFlushAppendStream`；未修改生产代码、未新增测试文件。
 - [ ] 本地定向测试、`go test ./object -count=1` 及全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态核对完成，运行验证待执行（约 80%）。
+
+
+## Increment 2406 — 非法 discard-unread Write 计数保留 Pushback 与延迟读取错误
+
+- [x] 审计既有 TestFileWriteDiscardingUnreadInvalidCountPreservesDeferredEOF 与普通共享 Write 非法计数测试，确认 discard-unread 路径尚缺 deferred non-EOF read error 与 pushback 同时存在时的组合覆盖。
+- [x] 在既有 object/object_test.go 中新增 TestFileWriteDiscardingUnreadInvalidCountPreservesPushbackAndDeferredReadError，复用 sharedWriteCountStream。
+- [x] 验证非法 writer count 不提交输出、不丢弃 pushback 字节、不清除 deferred non-EOF read error，也不错误开启 coalescing。
+- [x] 修正 writer count 后成功重试，验证 discard-unread 只丢弃 pushback，原 deferred read error 仍按顺序交付，随后读取提交输出并到达 EOF。
+- [x] 仅修改既有 object/object_test.go；未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、go test ./object -count=1 及 go test ./... -count=1 -v -timeout 10s 待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态核对完成，运行验证待执行（约 80%）。
