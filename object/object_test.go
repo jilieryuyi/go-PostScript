@@ -27416,7 +27416,8 @@ func TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDeliver
 		if err := file.Flush(); !errors.Is(err, flushErr) {
 			t.Fatalf("partial Flush attempt %d after EOF retry = %v; want publication error", attempt+1, err)
 		}
-		if got := string(stream.readBytes); got != want {
+		published := append(append([]byte(nil), stream.readBytes...), stream.readable...)
+		if got := string(published); got != want {
 			t.Fatalf("shared endpoint after partial Flush attempt %d = %q; want %q", attempt+1, got, want)
 		}
 		if len(stream.staged) != remaining {
