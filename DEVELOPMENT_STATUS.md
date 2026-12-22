@@ -3158,3 +3158,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reuse existing VM dictionary rollback regressions; no new test file.
 - [ ] Focused VM tests and full Go suite pending local execution. CI ignored.
 - Commit: f99be3d4cf26e1a833f54743efc52b0323f4c242; plan 141e58d6fe4de9f80da04e74086f818ada55b464.
+
+
+## Increment 2149 — DICTIONARY SCOPE CONTRACTION ROLLBACK
+- [x] Replace exact `end` name detection with actual successful stack-contraction detection.
+- [x] Require identity-preserving prefix to distinguish valid top-scope removal from replacement/reordering.
+- [x] Preserve begin-only growth recovery semantics and integrity rollback for unauthorized mutations.
+- [x] Reuse existing VM regression tests; no new test file.
+- [ ] Focused VM tests and full Go suite pending local execution. CI ignored.
+- Commit: 2f2b69bee97b6219abb788bbae4a9dd1892bf031.
