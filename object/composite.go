@@ -155,9 +155,6 @@ func (a *Array) Values() ([]Object, error) {
 	if len(a.values) == 0 {
 		return nil, nil
 	}
-	if len(a.values) == 0 {
-		return nil, nil
-	}
 	values := make([]Object, len(a.values))
 	copy(values, a.values)
 	return values, nil
@@ -171,6 +168,9 @@ func (a *Array) ExecutableValues() ([]Object, error) {
 	}
 	if !a.CanExecute() {
 		return nil, fmt.Errorf("object: array is not executable")
+	}
+	if len(a.values) == 0 {
+		return nil, nil
 	}
 	values := make([]Object, len(a.values))
 	copy(values, a.values)
@@ -292,9 +292,6 @@ func (s *String) Bytes() ([]byte, error) {
 	if len(s.bytes) == 0 {
 		return nil, nil
 	}
-	if len(s.bytes) == 0 {
-		return nil, nil
-	}
 	data := make([]byte, len(s.bytes))
 	copy(data, s.bytes)
 	return data, nil
@@ -308,6 +305,9 @@ func (s *String) ExecutableBytes() ([]byte, error) {
 	}
 	if !s.CanExecute() {
 		return nil, fmt.Errorf("object: string is not executable")
+	}
+	if len(s.bytes) == 0 {
+		return nil, nil
 	}
 	data := make([]byte, len(s.bytes))
 	copy(data, s.bytes)
