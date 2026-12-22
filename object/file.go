@@ -31,6 +31,7 @@ type File struct {
 	closeErr     error
 	eof          bool
 	pendingErr   error
+	pendingDataEOF bool
 	pendingByte  byte
 	hasPending   bool
 	lastReadByte byte
@@ -184,8 +185,10 @@ func (f *File) Read(p []byte) (int, error) {
 			countErr := fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(p)-1)
 			if err != nil {
 				f.pendingErr = errors.Join(countErr, err)
+				f.pendingDataEOF = false
 			} else {
 				f.pendingErr = countErr
+				f.pendingDataEOF = false
 			}
 			return 1, nil
 		}
@@ -195,6 +198,7 @@ func (f *File) Read(p []byte) (int, error) {
 		}
 		if err != nil {
 			f.pendingErr = err
+			f.pendingDataEOF = err == io.EOF
 			if err == io.EOF {
 				f.eof = true
 			}
@@ -205,6 +209,7 @@ func (f *File) Read(p []byte) (int, error) {
 	if f.pendingErr != nil {
 		err := f.pendingErr
 		f.pendingErr = nil
+		f.pendingDataEOF = false
 		// A shared ReadWrite endpoint may receive new bytes after EOF. Keep
 		// the last successfully read byte eligible for UnreadByte so callers
 		// can preserve their position before a subsequent shared write.
@@ -398,6 +403,7 @@ func (f *File) Write(p []byte) (int, error) {
 		f.eof = false
 		if f.pendingErr == io.EOF {
 			f.pendingErr = nil
+			f.pendingDataEOF = false
 		}
 	}
 	if n < len(p) && err == nil {
@@ -434,6 +440,7 @@ func (f *File) Flush() error {
 				f.eof = false
 				if f.pendingErr == io.EOF {
 					f.pendingErr = nil
+					f.pendingDataEOF = false
 				}
 			}
 			if flushErr != nil {
@@ -513,6 +520,7 @@ func (f *File) Flush() error {
 		// This distinguishes a completed input Flush from a data-bearing EOF
 		// that is still deferred behind a byte eligible for UnreadByte.
 		f.pendingErr = io.EOF
+		f.pendingDataEOF = false
 		f.hasPending = false
 		f.canUnread = false
 	}
@@ -541,7 +549,7 @@ func (f *File) HasDeferredDataEOF() bool {
 	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
-	return !f.closed && f.eof && f.pendingErr == io.EOF && !f.hasPending && f.canUnread
+	return !f.closed && f.pendingDataEOF && f.pendingErr == io.EOF && !f.hasPending
 }
 
 // Close flushes pending output before closing the underlying resource. The
@@ -580,6 +588,7 @@ func (f *File) Close() error {
 	f.sharedIO = false
 	f.eof = false
 	f.pendingErr = nil
+	f.pendingDataEOF = false
 	f.pendingByte = 0
 	f.hasPending = false
 	f.lastReadByte = 0
