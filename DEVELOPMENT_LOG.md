@@ -8933,3 +8933,12 @@
 - 仅扩展既有 Object 测试，无生产代码修改、新测试函数、fixture 或测试文件。
 - 测试提交：81f1bdd854b7e3db461e6965ea1aab41bf1366d7。
 - Go 测试待本地执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2500：discard-unread 写入清除延迟共享 EOF 与 pushback
+- 在既有 `TestReadWriteFilePreservesPushbackWhenSuccessfulWriteClearsDeferredEOF` 中增加 discard-unread 分支。
+- 构造共享读取返回 data+EOF，再 UnreadByte 建立 pushback；成功 `WriteDiscardingUnread` 提交新字节后，验证 pushback、EOF、pending error 与 pendingDataEOF 均清除。
+- 验证 BytesAvailable 仅报告新字节，读取新字节后再次观察 EOF。
+- 复用既有测试函数与 stream fixture；无生产代码修改或新测试文件。
+- 测试提交：edbcc708b0db141257936bed13ec538fc9f8bdc6。
+- Go 测试待本地执行；CI 结果忽略。
