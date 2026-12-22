@@ -9056,3 +9056,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Plan: `docs/plans/2026-12-23-object-shared-flush-deferred-data-eof-increment-2593.md`.
 
 - Follow-up: corrected the pre-Flush assertion to match the implementation: `UnreadByte` queues pushback with `coalescePending=false`; the shared writer Flush arms coalescing. Commit: `a74bcbf32a46dc255b458da0b9a97652bf6a6edd`.
+
+
+### Increment 2594 — Repeated shared writer Flush errors with deferred EOF pushback
+- [x] Extended the existing shared writer Flush error subtest with a second consecutive failure before pushback consumption.
+- [x] Asserted no extra host read, pushback consumption/reordering, restoration of old deferred data EOF ownership, or file closure.
+- [x] Asserted pushback unread eligibility and coalescing remain armed while EOF ownership stays cleared.
+- [x] Kept the regression in object/object_test.go; no new fixture, test file, or production change.
+- [ ] Focused Object tests and full Go tests pending local execution; CI ignored.
+- Status: static audit and regression update complete; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-repeated-errors-deferred-eof-increment-2594.md`.
