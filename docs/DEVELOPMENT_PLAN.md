@@ -8533,3 +8533,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；远端 GitHub 编辑环境无本地 Go shell，运行验证待执行。
 - [x] 忽略 CI 结果。
 - 完成度：回归用例与静态审查完成，运行验证待执行（约 85%）。
+
+
+### Increment 2432 — 部分 Write 错误与并发 Flush 的发布顺序
+
+- [x] 扩展既有阻塞共享 endpoint fixture，支持首轮部分写入及一次性 writer error，并区分已接收、暂存和已发布字节。
+- [x] 新增回归：Write("AB") 仅接受 A 并返回 writer error；并发 Flush 发布 A 后阻塞，重试 Write("B") 排队等待。
+- [x] 验证 Flush 持有 File 锁期间重试 Write 不会完成；释放后 B 才被接受并暂存。
+- [x] 验证后续 Flush 发布累计 AB，既无重复也无丢失，Close 不改变最终输出。
+- [x] 复用既有 `object/object_test.go` 与阻塞 fixture，不新增文件、不修改生产代码。
+- [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；远端 GitHub 编辑环境无本地 Go shell，运行验证待执行。
+- [x] 忽略 CI 结果。
+- 完成度：回归用例与静态审查完成，运行验证待执行（约 85%）。
