@@ -10578,3 +10578,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有 object/object_test.go，未新增测试文件、未修改生产代码。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2437 — 进行中 Read 与 Close 的并发序列化
+
+- [x] 复用既有 blockingFileReader，构造底层 Read 阻塞期间并发 Close 的场景。
+- [x] 验证 Close 不会提前完成，也不会在 Read 释放 File 锁前触发 writer Flush 或底层 Close。
+- [x] 释放 Read 后验证读取结果正确，Close 随后完成，Flush/Close 各执行一次且 File 进入 closed 状态。
+- [x] 测试放入既有 object/object_test.go，未新增测试文件、未修改生产代码。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
