@@ -11718,3 +11718,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修正测试 fixture 配置，无生产代码修改；复用 object/object_test.go 既有测试，无新增文件/函数/fixture。
 - [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
 - 完成度：测试修正及计划记录已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2548 — Flush EOF 后连续两次部分失败及写入 API 切换
+
+- [x] 扩展既有 Flush EOF ownership 回归测试：首次 WriteDiscardingUnread 提交 ag 后返回 writer error。
+- [x] 后缀 ain 改由普通 Write 重试，并再次部分提交 a 后返回独立 writer error；断言暂存为 aga，旧 EOF/pending/deferred/flush ownership 不复活。
+- [x] 最终切回 WriteDiscardingUnread 提交 in，断言暂存精确为 again；Flush 后仍只消费 oldnewagain 一次并建立新的 flushfile EOF ownership。
+- [x] 复用 object/object_test.go 既有测试与 sharedFlushAppendStream；无新增文件、测试函数或 fixture，无生产代码修改。
+- [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
+- 完成度：回归断言与计划记录已提交，Go 运行验证待本地执行（约 85%）。
