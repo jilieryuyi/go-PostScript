@@ -7806,3 +7806,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留 token 后 read 的 EOF-close 错误传播测试。
 
 - [x] 修正 bytesavailable 预期：token 已消费分隔符但 EOF 尚未由后续 Read 观察时，底层 Len 为 0，bytesavailable 返回 0；后续 read 才观察 EOF 并负责关闭。
+
+
+## Increment 2163 — EOF Close 失败后的 closed-file retry
+- [x] 修复 readStreamByteWithEOFPolicy：文件已关闭时统一返回带 operator 上下文的 file is closed 错误，不再将 closed 状态伪装成成功 EOF。
+- [x] 保留首次 EOF Close 错误传播；重试不再调用底层 closer。
+- [x] 复用 TestTokenThenReadPropagatesDeferredEOFCloseErrorAtomically 的重试断言。
+- [x] 核对旧报告中的两项断言与 main 不一致：string reader EOF 保持调用方所有权；数据+EOF 延迟状态下 bytesavailable 对 Len()==0 的 reader 返回 0。
+- [ ] 执行专项与完整 Go 测试；忽略 CI。
+- 状态：代码及计划已提交，运行验证待执行。
+- 计划：docs/plans/2026-12-22-closed-file-read-retry-after-eof-close-increment-2163.md。
