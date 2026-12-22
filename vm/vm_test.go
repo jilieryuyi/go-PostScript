@@ -13083,6 +13083,87 @@ func TestExecuteBudgetExhaustionClearsControlScopesAndRestoresDictionaryStack(t 
 	}
 }
 
+func TestMixedLoopScopesStopAndExitPreserveOuterControlFlow(t *testing.T) {
+	context, err := NewExecutionContext(24, 4, 200)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	innerLoopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(11)},
+		{Kind: object.NameKind, Value: "stop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(22)},
+	}}
+	innerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerLoopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}
+	forBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(99)},
+	}}
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		forBody,
+		{Kind: object.NameKind, Value: "for", Executable: true},
+	}}
+	outerLoopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		repeatBody,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(100)},
+	}}
+	outerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		outerLoopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(77)},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		outerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(42)},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute() error = %v", err)
+	}
+
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(11)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(99)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(11)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(99)},
+		{Kind: object.IntegerKind, Value: int64(77)},
+		{Kind: object.BooleanKind, Value: false},
+		{Kind: object.IntegerKind, Value: int64(42)},
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, want) {
+		t.Fatalf("operands after mixed stop/exit scopes = %#v, want %#v", context.OperandStack.values, want)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack retained mixed control markers: %d", interpreter.ExecutionStack.Len())
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained an object: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatal("context retained interpreter execution stack after mixed control flow")
+	}
+}
+
 func TestStoppedUnwindsActiveLoopAndResumesOutsideScope(t *testing.T) {
 	context, err := NewExecutionContext(12, 4, 100)
 	if err != nil {
