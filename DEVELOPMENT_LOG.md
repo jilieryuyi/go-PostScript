@@ -7180,3 +7180,10 @@
 - 将三个场景的 token 目标统一改为字符串 `(x)`，由现有断言的 StringKind 分支验证内容为 `x`。保留三条路径：readline 回推 lookahead 后 token、token 消费 CR 分隔符后 readline、分块 CRLF readline 后 token。
 - 本轮只调整 vm/vm_test.go，不改 lexer/parser 语义，不新增测试文件。未运行本地 Go 测试；CI 忽略。
 - 计划：docs/plans/2026-12-22-cr-pushback-token-string-fixtures-increment-2174.md。
+
+
+## 2026-12-22 — Increment 2175：CR Pushback 名称类型与工作树同步
+- 修复第一个 CR Pushback 场景：输入 `x` 是普通未转义 PostScript 名称，解析结果应为可执行 `NameKind`，不是 `LiteralNameKind` 或 StringKind。测试现在接受 NameKind，并验证 Executable=true。
+- 复核 main 当前三个源 fixture 为 `a\r(x) `、`(x)\rZ\n`、`a\r\n(x) `；CR/LF 是 Go 字符串转义，运行时为真正的 CR/LF。用户报告中的 `x\\rZ\\n` 与 main 源码不一致，第三项 `readline=false` 也与当前 `a\r\n(x) ` 及 readline 实现不符，强烈提示测试运行工作树未包含最新 fixture 提交，需同步 main 后重跑。
+- 未更改运行时 lexer/parser/readline 语义；本轮只修正测试对 PostScript 名称类型的预期。未执行本地 Go 测试；CI 忽略。
+- 计划：docs/plans/2026-12-22-cr-pushback-name-kind-worktree-sync-increment-2175.md。
