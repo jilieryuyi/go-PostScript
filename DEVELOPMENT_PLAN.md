@@ -9225,3 +9225,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
 - 测试提交：`f5cc76f65074a2bceb90d04bf4f9534a7747479e`。
 - 计划：`docs/plans/2026-12-22-nested-identity-array-slice-capacity-increment-2301.md`。
+
+
+## Increment 2302 — 嵌套 Identity Array PutRange 重叠读写
+- [x] 在非零偏移 Identity-backed parent view 下独立创建 source/destination 子视图。
+- [x] 覆盖 source 位于 destination 前方的重叠复制。
+- [x] 覆盖 source 位于 destination 后方的重叠复制。
+- [x] 通过 backing slice 和 root Array API 双重核对最终数据。
+- [x] 验证 root、parent、source、destination 保持同一 Identity 权限状态。
+- [x] 验证嵌套 destination 越界 PutRange 失败时 backing storage 完全不变。
+- [x] 测试追加至既有 object/object_test.go，无新增测试文件。
+- [x] 静态审查 copy 的重叠语义，无需生产代码修改。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- 测试提交：`93c6607fce60ef17e902cd925b403604a047e181`、`0d5eec59a38c2e34eecfc9a2045e03e05dea54db`。
+- 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-overlap-increment-2302.md`。
