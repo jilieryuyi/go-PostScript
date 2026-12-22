@@ -9756,3 +9756,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：生产修复和静态审查已完成，运行验证待执行（约 80%）。
 - 生产修复提交：82a07605ea26034229cafc0411e3cb0097e6794e。
 - 计划归档：docs/plans/2026-12-22-shared-pushback-coalescing-state-fix-increment-2367.md。
+
+
+## Increment 2368 — 共享 Pushback 合并读取的数据与非 EOF 错误顺序
+- [x] 审计 Increment 2367 修复后的合并窗口，补足“0,nil → 后续 Read 返回 n>0 与非 EOF error”的错误顺序组合。
+- [x] 扩展 object/object_test.go 现有 sharedWriteTransientEmptyReadStream，使其可在追加数据耗尽时一次性返回指定错误。
+- [x] 新增 TestReadWriteFileSharedPushbackCoalescingDefersReadError：验证 pushback 先交付、0,nil 保留 coalescing、追加数据先交付、非 EOF 错误下一次 Read 才交付，之后 EOF。
+- [x] 断言数据消费恰好一次、coalescePending 清除、pendingErr 保留原始错误，未新增测试文件、未修改生产代码。
+- [ ] 本地定向测试、go test ./object -count=1 及 go test ./... -count=1 -v -timeout 10s 待执行；忽略 CI 结果。
+- 完成度：回归测试和静态审查完成，运行验证待执行（约 80%）。
+- 测试提交：766bd1e469ca47ead7259f7eb487573b987ea765。
+- 计划归档：docs/plans/2026-12-22-shared-pushback-coalescing-deferred-error-increment-2368.md。
