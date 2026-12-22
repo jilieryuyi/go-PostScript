@@ -21561,3 +21561,76 @@ func TestArrayViewForIdentityNestedSlicesShareAccessState(t *testing.T) {
 		t.Fatalf("rejected sibling write changed backing values: %#v", values)
 	}
 }
+
+
+func TestIdentityAndStandaloneArrayViewsKeepMixedNestedAccessIsolation(t *testing.T) {
+	values := []Object{
+		{Kind: IntegerKind, Value: int64(1)},
+		{Kind: IntegerKind, Value: int64(2)},
+		{Kind: IntegerKind, Value: int64(3)},
+		{Kind: IntegerKind, Value: int64(4)},
+	}
+	identity := &Identity{}
+	identityRoot, err := ArrayViewForIdentity(values, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity: %v", err)
+	}
+	identityNested, err := identityRoot.Slice(1, 4)
+	if err != nil {
+		t.Fatalf("identityRoot.Slice: %v", err)
+	}
+	standaloneRoot, err := ArrayView(values, ReadWrite)
+	if err != nil {
+		t.Fatalf("ArrayView: %v", err)
+	}
+	standaloneNested, err := standaloneRoot.Slice(1, 4)
+	if err != nil {
+		t.Fatalf("standaloneRoot.Slice: %v", err)
+	}
+
+	// The views intentionally alias the same backing values, but only slices
+	// derived from an Identity-backed view share its access state.
+	if err := identityNested.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("identityNested.SetAccess(ReadOnly): %v", err)
+	}
+	for name, access := range map[string]Access{
+		"identity": identity.Access(),
+		"identity root": identityRoot.Access(),
+		"identity nested": identityNested.Access(),
+	} {
+		if access != ReadOnly {
+			t.Errorf("%s access = %v; want ReadOnly", name, access)
+		}
+	}
+	if standaloneRoot.Access() != ReadWrite || standaloneNested.Access() != ReadWrite {
+		t.Fatalf("identity restriction leaked into standalone views: root=%v nested=%v; want ReadWrite/ReadWrite", standaloneRoot.Access(), standaloneNested.Access())
+	}
+	if err := standaloneNested.Put(0, Object{Kind: IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatalf("standalone nested alias should retain its independent write access: %v", err)
+	}
+	if got := values[1].Value; got != int64(20) {
+		t.Fatalf("standalone nested write backing value = %v; want 20", got)
+	}
+	if got, err := identityRoot.Get(1); err != nil || got.Value != int64(20) {
+		t.Fatalf("identity view did not observe shared backing write: %#v, %v", got, err)
+	}
+
+	if err := standaloneNested.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("standaloneNested.SetAccess(ExecuteOnly): %v", err)
+	}
+	if standaloneRoot.Access() != ReadWrite || standaloneNested.Access() != ExecuteOnly {
+		t.Fatalf("standalone restriction did not remain local: root=%v nested=%v", standaloneRoot.Access(), standaloneNested.Access())
+	}
+	if identity.Access() != ReadOnly || identityRoot.Access() != ReadOnly || identityNested.Access() != ReadOnly {
+		t.Fatalf("standalone restriction leaked into Identity aliases: identity=%v root=%v nested=%v", identity.Access(), identityRoot.Access(), identityNested.Access())
+	}
+	if err := identityRoot.SetAccess(NoAccess); err != nil {
+		t.Fatalf("identityRoot.SetAccess(NoAccess): %v", err)
+	}
+	if identity.Access() != NoAccess || identityNested.Access() != NoAccess {
+		t.Fatalf("Identity restriction did not reach nested Identity alias: identity=%v nested=%v", identity.Access(), identityNested.Access())
+	}
+	if standaloneRoot.Access() != ReadWrite || standaloneNested.Access() != ExecuteOnly {
+		t.Fatalf("Identity restriction leaked into standalone aliases: root=%v nested=%v", standaloneRoot.Access(), standaloneNested.Access())
+	}
+}
