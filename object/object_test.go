@@ -13780,6 +13780,63 @@ func TestCompositePutRangeValidationAndAtomicity(t *testing.T) {
 	})
 }
 
+func TestIdentityArraySlicePutRangeOverlappingAliases(t *testing.T) {
+	tests := []struct {
+		name       string
+		start      int
+		sourceFrom int
+		sourceTo   int
+		want       []int64
+	}{
+		{name: "source before destination", start: 0, sourceFrom: 1, sourceTo: 4, want: []int64{2, 3, 4, 4}},
+		{name: "source after destination", start: 1, sourceFrom: 0, sourceTo: 3, want: []int64{1, 1, 2, 3}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			values := []Object{
+				{Kind: IntegerKind, Value: int64(1)},
+				{Kind: IntegerKind, Value: int64(2)},
+				{Kind: IntegerKind, Value: int64(3)},
+				{Kind: IntegerKind, Value: int64(4)},
+			}
+			identity := &Identity{}
+			root, err := ArrayViewForIdentity(values, identity)
+			if err != nil {
+				t.Fatalf("ArrayViewForIdentity: %v", err)
+			}
+			sourceView, err := root.Slice(tt.sourceFrom, tt.sourceTo)
+			if err != nil {
+				t.Fatalf("source Slice: %v", err)
+			}
+			destinationView, err := root.Slice(0, len(values))
+			if err != nil {
+				t.Fatalf("destination Slice: %v", err)
+			}
+			source, err := sourceView.Values()
+			if err != nil {
+				t.Fatalf("source Values: %v", err)
+			}
+			if err := destinationView.PutRange(tt.start, source); err != nil {
+				t.Fatalf("PutRange: %v", err)
+			}
+			for i, want := range tt.want {
+				if values[i].Kind != IntegerKind || values[i].Value != want {
+					t.Errorf("backing value[%d] = %#v; want integer %d", i, values[i], want)
+				}
+				got, err := root.Get(i)
+				if err != nil || got.Value != want {
+					t.Errorf("root.Get(%d) = %#v, %v; want integer %d", i, got, err, want)
+				}
+			}
+			if identity.Access() != ReadWrite || root.Access() != ReadWrite ||
+				sourceView.Access() != ReadWrite || destinationView.Access() != ReadWrite {
+				t.Fatalf("PutRange changed shared access: identity=%v root=%v source=%v destination=%v",
+					identity.Access(), root.Access(), sourceView.Access(), destinationView.Access())
+			}
+		})
+	}
+}
+
 func TestCompositePutRangeAliasingAndByteBoundaries(t *testing.T) {
 	t.Run("array overlapping source before destination", func(t *testing.T) {
 		a := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}, {Kind: IntegerKind, Value: int64(2)}, {Kind: IntegerKind, Value: int64(3)}, {Kind: IntegerKind, Value: int64(4)}})
