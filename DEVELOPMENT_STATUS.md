@@ -2658,3 +2658,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - CI source SHA 4fe3d072b4a98d613c9fd3bd3ce3ce8875133050: run #5559 queued, test job has no Runner steps; not a pass.
 - Plan archive: docs/plans/2026-12-22-flushfile-vm-retry-contract-audit-increment-2077.md.
 - Completion: audit 100%; validation pending.
+
+
+## Increment 2078 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing write-only flushfile VM test to assert the file remains open and writable after success.
+- [x] Added a subsequent write and second flushfile execution; verify second flush count, operand consumption, and continued file usability.
+- [x] Kept related coverage in vm/vm_test.go; no new test file or production change.
+- [x] Test commit: 26c7045b66082a87e581200545c5754f33c02453.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Previous Go CI run #5559 for source 4fe3d072 remains queued with no Runner steps; no new run returned yet for 26c7045.
+- Plan archive: docs/plans/2026-12-22-write-only-flushfile-reuse-increment-2078.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
