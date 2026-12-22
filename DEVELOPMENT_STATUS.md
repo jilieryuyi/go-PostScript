@@ -5977,3 +5977,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复核并修正测试输入顺序：先读取/pushback 原始 `a)，再发布 `bc)；首次 Discard 消费 `b)，retry host Read 消费 `c)+error。最终 host Read history 应为 `ac)。修正提交：`596c61973a9b5a1f21f26d0dd482cd86ddff263d`。
 
 - 断言复核修正：pushback 字节为初始读取的 `a)，最终 host Read history 为 `ac)，而非 `b)/`c)。修正提交：`24cd33b9cf653898b90d8bc60d5d605108c4c559`。
+
+- 修复 Increment 2591 测试时序：将 host `readErr` 延迟到初始 Read/Unread 后设置，避免它提前成为 deferred error 并阻断首次 Flush 的 Discard 阶段。首次 Flush 现应进入 partial Discard error 分支，retry 才注入 data+non-EOF error。提交：`f5380562109650e252a3cccf94d9a11c45867165`。
