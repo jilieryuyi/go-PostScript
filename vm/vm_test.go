@@ -38482,13 +38482,13 @@ func TestTokenAndReadLineOperatorsShareCRPushback(t *testing.T) {
 		},
 		{
 			name: "token consumes CR delimiter before readline",
-			source: "/x\\rZ\\n",
+			source: "/x\rZ\n",
 			firstOp: "token", firstWant: "x",
 			secondOp: "readline", secondWant: "Z",
 		},
 		{
 			name: "readline consumes chunked CRLF before token",
-			source: "a\\r\\n/x ",
+			source: "a\r\n/x ",
 			firstOp: "readline", firstString: "a", firstWant: "a",
 			secondOp: "token", secondWant: "x",
 			maxChunk: 1,
