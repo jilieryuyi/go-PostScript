@@ -30111,11 +30111,11 @@ func TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErr
 
 func TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder(t *testing.T) {
 	flushErr := errors.New("repeated shared partial publication failure")
-	stream := &sharedFlushAppendStream{
+	stream := &sharedFlushAppendAvailabilityStream{sharedFlushAppendStream: &sharedFlushAppendStream{
 		staged:     []byte("old"),
 		flushErr:   flushErr,
 		flushLimit: 1,
-	}
+	}}
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
 	if err != nil { t.Fatal(err) }
 
@@ -30124,6 +30124,9 @@ func TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPre
 	}
 	if string(stream.readable) != "o" || string(stream.staged) != "ld" {
 		t.Fatalf("after first partial Flush: readable=%q staged=%q; want o/ld", stream.readable, stream.staged)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after first partial Flush = %d, %v; want one published byte", available, err)
 	}
 	if n, err := file.Write([]byte("!")); n != 1 || err != nil {
 		t.Fatalf("first interleaved Write = %d, %v; want 1, nil", n, err)
@@ -30137,6 +30140,9 @@ func TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPre
 	}
 	if string(stream.readable) != "ol" || string(stream.staged) != "d!" {
 		t.Fatalf("after second partial Flush: readable=%q staged=%q; want ol/d!", stream.readable, stream.staged)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after second partial Flush = %d, %v; want two published bytes", available, err)
 	}
 	if n, err := file.Write([]byte("?")); n != 1 || err != nil {
 		t.Fatalf("second interleaved Write = %d, %v; want 1, nil", n, err)
