@@ -7959,3 +7959,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：远程源码/测试核对与诊断完成；运行验证待执行。
 - 计划：docs/plans/2026-12-22-token-readline-cr-report-main-sync-increment-2178.md。
 - 诊断基线 HEAD：`7a2b93b0ef609ebddb7637810be176267174609d`（本计划归档提交之后 main 仅增加本计划文档提交）。
+
+ 
+## Increment 2179 — File token Form Feed comment termination
+ 
+- [x] 对照 PLRM 第三版 §3.2 与 Lexer 现有注释规则，确认 Form Feed（FF）与 CR/LF 一样会终止注释。
+- [x] 定位 VM 文件版 token 的注释扫描循环只识别 CR/LF，导致 FF 后合法 token 被吞入注释的缺陷。
+- [x] 修复文件 token 注释边界，将 FF 纳入注释终止条件；不改变字符串版 token（其复用 Lexer）的行为。
+- [x] 在既有 `vm/vm_test.go` 增加文件流回归：`% comment\\f42 tail` 应由 token 返回整数 42。
+- [ ] 在同步 main 的工作树执行新增专项测试与完整 Go 测试；按要求忽略 CI 结果。
+- 状态：源码与回归测试已提交；本轮 GitHub 文件接口不提供本地 Go 测试执行能力，运行验证待执行。
+- 计划：`docs/plans/2026-12-22-file-token-form-feed-comment-termination-increment-2179.md`。
