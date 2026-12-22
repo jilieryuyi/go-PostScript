@@ -9537,3 +9537,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 忽略 CI 结果。
 - 测试提交：`de0c5bbdf7e860641df46b2227453f73705a9ab4`。
 - 计划：`docs/plans/2026-12-22-shared-flush-deferred-read-error-increment-2315.md`。
+
+
+## Increment 2495 — WriteDiscardingUnread shared-endpoint transition audit
+- [x] Inspected current `object/file.go`: `WriteDiscardingUnread` delegates to the common write path with discard semantics.
+- [x] Confirmed zero-length writes return before mutating unread eligibility or queued pushback.
+- [x] Confirmed discard attempts revoke `canUnread` before the host write; invalid counts preserve shared queued pushback; valid shared writes clear it only after positive committed progress.
+- [ ] Complete the existing-test matrix audit for zero progress, short/full writes, writer errors, invalid counts, and deferred EOF/non-EOF errors.
+- [ ] Add only missing assertions to `object/object_test.go`; no new test file.
+- [ ] Record local Go test results only if executable locally; CI results are ignored.
+- Completion: source inspection 100%; test inventory and regression decision pending.
