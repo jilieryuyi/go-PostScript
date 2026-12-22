@@ -33945,10 +33945,10 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 	execute := func(operator string, file *object.File, value object.Object) error {
 		t.Helper()
 		context.OperandStack.values = nil
-		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		if err := context.OperandStack.Push(value); err != nil {
 			t.Fatal(err)
 		}
-		if err := context.OperandStack.Push(value); err != nil {
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 			t.Fatal(err)
 		}
 		return interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}})
@@ -34131,10 +34131,10 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 		}
 		value := object.Object{Kind: object.StringKind, Value: object.StringFromText("data")}
 		context.OperandStack.values = nil
-		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		if err := context.OperandStack.Push(value); err != nil {
 			t.Fatal(err)
 		}
-		if err := context.OperandStack.Push(value); err != nil {
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 			t.Fatal(err)
 		}
 		before := cloneObjectSliceForTest( context.OperandStack.values)
@@ -34157,10 +34157,10 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 		}
 		value := object.Object{Kind: object.StringKind, Value: object.StringFromText("AB")}
 		context.OperandStack.values = nil
-		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		if err := context.OperandStack.Push(value); err != nil {
 			t.Fatal(err)
 		}
-		if err := context.OperandStack.Push(value); err != nil {
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 			t.Fatal(err)
 		}
 		before := cloneObjectSliceForTest( context.OperandStack.values)
@@ -34194,10 +34194,10 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 					}
 					value := object.Object{Kind: object.StringKind, Value: str}
 					context.OperandStack.values = nil
-					if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+					if err := context.OperandStack.Push(value); err != nil {
 						t.Fatal(err)
 					}
-					if err := context.OperandStack.Push(value); err != nil {
+					if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 						t.Fatal(err)
 					}
 					before := cloneObjectSliceForTest( context.OperandStack.values)
@@ -34277,10 +34277,10 @@ func TestWriteStringOperatorsPreserveOperandsWhenWriterReturnsPartialDataAndErro
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(tc.input)}); err != nil {
 				t.Fatal(err)
 			}
-			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(tc.input)}); err != nil {
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 				t.Fatal(err)
 			}
 			before := cloneObjectSliceForTest( context.OperandStack.values)
@@ -34328,10 +34328,10 @@ func TestWriteStringOperatorRetryAfterShortWriteCanDuplicatePrefix(t *testing.T)
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(tc.input)}); err != nil {
 				t.Fatal(err)
 			}
-			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(tc.input)}); err != nil {
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 				t.Fatal(err)
 			}
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
@@ -34385,10 +34385,10 @@ func TestWriteStringOperatorsPreserveOperandsWhenWriterReturnsDataAndError(t *te
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(tc.input)}); err != nil {
 				t.Fatal(err)
 			}
-			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(tc.input)}); err != nil {
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
 				t.Fatal(err)
 			}
 			before := cloneObjectSliceForTest( context.OperandStack.values)
