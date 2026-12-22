@@ -14528,7 +14528,6 @@ func (s *sharedEOFAppendStream) Write(p []byte) (int, error) {
 func (s *sharedEOFAppendStream) Len() int { return len(s.data) }
 
 func TestReadWriteFileCanReadDataWrittenAfterEOFOnSharedEndpoint(t *testing.T) {
-)
 	stream := bytes.NewBufferString("a")
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
 	if err != nil {
