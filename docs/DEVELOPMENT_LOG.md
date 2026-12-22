@@ -8744,3 +8744,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - This is not a Go source diagnostic and the partial passing test output is not a completed suite. No speculative production changes made.
 - Expanded `docs/CI_RECOVERY.md` with checks for free space/effective Go paths, redirecting temporary build and cache directories to a roomy volume, caution around the module cache, and serial `-p 1` focused/full test commands.
 - Runtime verification remains pending; CI results ignored.
+
+
+## Increment 2257 — 2026-12-22: repeated Windows disk-full output
+- The latest report repeats the prior linker failure resizing `parser.test.exe` and compiler archive write failures for `object` and `vm`. No source-level compile error or assertion failure is shown.
+- The reported invocation remains `go test ./...`; it does not show that the prior `-p 1` and temporary/cache relocation procedure was applied. Added a same-shell PowerShell setup and a hard verification gate using `[System.IO.Path]::GetTempPath()` before retrying.
+- Require the user to verify the active temp/cache paths and available space, then run focused and serial full tests in that same shell. No speculative code changes; CI ignored.
