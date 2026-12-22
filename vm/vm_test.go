@@ -50707,3 +50707,78 @@ func TestFileCloseConcurrentSharedEndpointFlushesAndClosesOnce(t *testing.T) {
 		t.Fatalf("Close performed unexpected I/O: reads=%d writes=%d; want 0/0", endpoint.readCalls, endpoint.writeCalls)
 	}
 }
+
+
+func TestFileOperationsQueuedBehindCloseRejectWithoutEndpointAccess(t *testing.T) {
+	endpoint := &vmSharedFlushReadWriteEndpoint{}
+	closer := &vmBlockingCloser{entered: make(chan struct{}), release: make(chan struct{})}
+	file, err := object.NewFile(endpoint, endpoint, closer, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	closeDone := make(chan error, 1)
+	go func() {
+		closeDone <- file.Close()
+	}()
+	select {
+	case <-closer.entered:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not reach the blocking underlying closer")
+	}
+	if endpoint.flushCalls != 1 || endpoint.readCalls != 0 || endpoint.writeCalls != 0 {
+		t.Fatalf("endpoint activity while Close is blocked: Flush=%d Read=%d Write=%d; want 1/0/0", endpoint.flushCalls, endpoint.readCalls, endpoint.writeCalls)
+	}
+
+	operations := []struct {
+		name string
+		call func() error
+	}{
+		{name: "Read", call: func() error { _, err := file.Read(make([]byte, 1)); return err }},
+		{name: "Write", call: func() error { _, err := file.Write([]byte("x")); return err }},
+		{name: "Flush", call: file.Flush},
+		{name: "BytesAvailable", call: func() error { _, err := file.BytesAvailable(); return err }},
+		{name: "UnreadByte", call: file.UnreadByte},
+	}
+	type operationResult struct {
+		name string
+		err  error
+	}
+	started := make(chan struct{}, len(operations))
+	results := make(chan operationResult, len(operations))
+	for _, operation := range operations {
+		operation := operation
+		go func() {
+			started <- struct{}{}
+			results <- operationResult{name: operation.name, err: operation.call()}
+		}()
+	}
+	for range operations {
+		select {
+		case <-started:
+		case <-time.After(time.Second):
+			close(closer.release)
+			t.Fatal("timed out starting operations queued behind Close")
+		}
+	}
+	close(closer.release)
+	if err := <-closeDone; err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	for range operations {
+		select {
+		case result := <-results:
+			if result.err == nil {
+				t.Errorf("%s succeeded after Close; want closed-file error", result.name)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("timed out waiting for operation queued behind Close")
+		}
+	}
+	if !file.IsClosed() || file.CanRead() || file.CanWrite() || closer.calls != 1 {
+		t.Fatalf("terminal state: closed=%v readable=%v writable=%v closer calls=%d; want true/false/false/1", file.IsClosed(), file.CanRead(), file.CanWrite(), closer.calls)
+	}
+	if endpoint.flushCalls != 1 || endpoint.readCalls != 0 || endpoint.writeCalls != 0 {
+		t.Fatalf("post-Close endpoint activity: Flush=%d Read=%d Write=%d; want 1/0/0", endpoint.flushCalls, endpoint.readCalls, endpoint.writeCalls)
+	}
+}
