@@ -8455,3 +8455,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在既有 vm/vm_test.go 增加 TestReadStreamByteEOFPolicyKeepsCallerOwnedStringFilesOpen，覆盖两个字符串读取操作的 EOF 不关闭、显式 Close 恰好调用一次；不新增测试文件。
 - [ ] 本地执行 gofmt -w vm/operator.go vm/vm_test.go、该策略测试、三个 flushfile EOF 回归测试、read/readline/token EOF close-error 测试及完整 go test ./... -count=1 -v -timeout 10s；GitHub 文件接口不能执行 Go 命令，测试结果待本地验证。忽略 CI。
 - 状态：显式 EOF 策略修复已提交 main；运行验证待本地执行。
+
+
+## Increment 2230 — 区分数据伴随 EOF 与普通/flushfile EOF
+- [x] 定位 114 个失败的直接原因：Increment 2229 将 readstring/readhexstring 的所有 EOF 都视为调用方所有，漏掉底层 Reader 在返回最后数据时同时返回 io.EOF、由 object.File 延迟交付的 EOF；该场景要求执行 Close 并传播 Close 错误。
+- [x] 在 object.File 增加 HasDeferredDataEOF，精确识别仍待交付且伴随已读数据的 EOF（pendingErr==io.EOF、eof、canUnread 且无 pushback）；排除 Flush 产生的 EOF（Flush 会撤销 canUnread）。
+- [x] 增加 readStreamByteWithDeferredEOFClose：字符串读取仅在数据伴随 EOF 时关闭；普通 EOF 及 flushfile EOF 继续保持文件打开。通用 EOF helper 不按操作符名称判断策略。
+- [x] readstring/readhexstring 改用数据伴随 EOF 策略；Close 失败仍发生在目标字符串写入和操作数栈更新之前，保留原子性。
+- [x] 在既有 vm/vm_test.go 增加 TestReadStreamByteDeferredDataEOFClosesCallerOwnedStringFiles，覆盖两个操作的延迟 EOF、Close 错误传播及只关闭一次；保留普通 EOF 和 flushfile 回归测试，不新增测试文件。
+- [ ] 本地 gofmt -w object/file.go vm/operator.go vm/vm_test.go；运行 TestFileStringReadersPropagateCloseErrorsAfterPartialEOF、TestFileStringReadersLeaveFileOpenAtEOFAndPropagateExplicitCloseError、TestReadStreamByteDeferredDataEOFClosesCallerOwnedStringFiles、三个 flushfile EOF 测试及完整 go test ./... -count=1 -v -timeout 10s。当前 GitHub 文件接口不能运行 Go 命令，结果待本地验证；忽略 CI。
+- 状态：生产修复、专项回归测试及计划已提交 main；运行验证待本地执行。
