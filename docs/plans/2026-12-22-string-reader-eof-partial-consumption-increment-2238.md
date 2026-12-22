@@ -21,5 +21,5 @@ The VM string readers must distinguish an EOF reached after consuming input in t
 - [ ] Reconcile any remaining local failures from the same test run; ignore CI results as requested.
 
 ## Validation
-Production commit: `d71bc13b5e323e11b42124988f042d5baeda478f`.  
+Production commit: `d71bc13b5e323e11b42124988f042d5baeda478f`; comment/contract clarification: `77c640bab81c7290e7e35d430afc36970fa4030b`.  
 Runtime test execution is pending; no passing test result is claimed.
