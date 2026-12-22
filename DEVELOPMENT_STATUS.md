@@ -5107,3 +5107,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 预期：底层 host Read 返回 (0, non-EOF error) 时撤销旧 canUnread，UnreadByte 返回错误。
 - 文件：仅修改 object/object_test.go；生产逻辑沿用 Increment 2471。
 - Go 专项及全量测试尚未执行；完成度约 85%。
+
+## Increment 2473 — 共享端点 writer.Flush 发布后撤销无 pushback 的 unread 历史
+
+- 状态：IMPLEMENTED / LOCAL TEST PENDING
+- 生产修复：共享 ReadWrite writer.Flush 可能发布 staged input；若没有 wrapper pushback，立即撤销旧 canUnread，即使 Flush 随后返回错误。
+- 保留规则：仍排队的 pushback 不被清除，且其原有 unread 资格按既有重试语义保留。
+- 回归测试：TestReadWriteFileSharedEndpointStateTransitions/ writer Flush partial publication invalidates unread without pushback。
+- 文件：object/file.go、object/object_test.go；无新增测试文件。
+- Go 专项及全量测试尚未执行；完成度约 85%。
