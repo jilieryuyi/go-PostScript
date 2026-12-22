@@ -12038,3 +12038,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 - [x] 修正回归测试对 `flushLimit: 1` 的预期：第二次 Flush 只发布 `c`，`d` 仍 staged；错误交付后读取 `bc`，最终 Flush 再发布并读取 `d`。
 - [x] 将 host read call 计数修正为 4，包含最终 drain 完成时的 EOF 探测。
+
+## Increment 2579 — partial Flush 后 discard write 的最终 flushfile 断言校正
+
+- [x] 复核失败子测试的完整状态序列：最终 Flush 先发布暂存字节 d，随后执行 ReadWrite 文件的输入 flushfile drain，直到 EOF。
+- [x] 确认 object/file.go 的既有契约是成功 Flush 消费输入至 EOF；因此最终 Flush 后再读取 d 的断言与实现语义矛盾，实际 EOF 是正确结果。
+- [x] 修正既有 TestReadWriteFileSharedEndpointStateTransitions/WriteDiscardingUnread after partial Flush preserves deferred non-EOF error：最终读取断言改为 EOF，并以 host read history abcd 与四次读取调用验证 d 在最终 drain 中恰好消费一次。
+- [x] 保留原始 deferred non-EOF error 的交付顺序、b/c 可读顺序、Flush 次数和 staged/readable 状态检查；无生产代码修改、无新增测试文件。
+- [ ] 本地执行目标子测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s；本轮环境未提供本地 Go 执行结果，CI 结果按要求忽略。
+- 完成度：根因确认及回归断言修正已提交；运行验证待执行（约 90%）。
