@@ -11611,3 +11611,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用现有测试函数和 fixture；无生产代码修改、无新增测试文件/函数/fixture。
 - [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
 - 完成度：回归断言与文档已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2538 — 共享写入重试后 EOF 与 BytesAvailable 收敛
+
+- [x] 扩展既有 `TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadError`，不新建相邻测试函数。
+- [x] 在 deferred error 交付、重试输出 `XY` 全部消费后，验证 BytesAvailable 在 EOF 被观察前为 0。
+- [x] 观察 EOF 后验证 BytesAvailable 转为 -1，并确认 pendingErr、pushback 与 pendingDataEOF 状态均已清理。
+- [x] 与前序增量的顺序断言衔接，覆盖 pushback → deferred error → 重试输出 → EOF 的完整生命周期。
+- [x] 复用现有测试函数与 fixture；无生产代码修改、无新增测试文件/函数/fixture。
+- [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
+- 完成度：回归断言与文档已提交，Go 运行验证待本地执行（约 85%）。
