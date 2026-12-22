@@ -6614,7 +6614,7 @@
 ## 2026-12-22 — Increment 2107
 - Audited File.Read/UnreadByte/Write/Flush/Close state transitions after Increment 2106.
 - Corrected three stale assertions in object/object_test.go: queuing pushback preserves canUnread; hasPending independently prevents duplicate UnreadByte calls until the queued byte is consumed.
-- Updated coverage for Flush input-drain errors, deferred reader errors, shared output Flush failures, and shared publish-then-error behavior.
+- Updated coverage for Flush input-drain errors, shared output Flush failures, and shared publish-then-error behavior; retained the separate shared deferred-reader-error failure semantics.
 - No production code change and no new test file.
 - Commit: 97304c24911f3ddf72e6730993ba380e8fc7ee0e. Plan: docs/plans/2026-12-22-file-flush-pushback-unread-eligibility-increment-2107.md.
 - Runtime tests/gofmt not run in this environment; hosted CI results ignored as requested.
