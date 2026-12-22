@@ -8975,3 +8975,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local Go runtime verification pending; ignore CI.
 - Status: static audit complete; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-file-flush-input-drain-audit-increment-2501.md`.
+
+
+### Increment 2502 — File.UnreadByte and pushback lifecycle audit
+- [x] Audit pushback eligibility, repeated UnreadByte, replay after consumption, and last-byte tracking.
+- [x] Audit deferred error/EOF ordering, shared append/write interactions, and Flush/Close invalidation.
+- [x] Cross-check existing Object regressions for invalid reads, data+error, and concurrent serialization.
+- [x] No demonstrated production defect or justified missing test; no redundant source/test changes.
+- [ ] Local Go runtime verification pending; ignore CI.
+- Status: static audit complete; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-file-unreadbyte-pushback-audit-increment-2502.md`.
