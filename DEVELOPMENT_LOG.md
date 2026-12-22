@@ -8642,3 +8642,4 @@
 - 在 object/object_test.go 增加 TestFileFlushPartialReadErrorPreservesPushbackButInvalidatesUnread，复用 sequenceFileReader 与 fileReadResult，未新增测试文件。
 - 生产提交：2ea6605429a278ca95f7d495f7b588bfcbdca065；测试提交：139eccd3a1fb88ec179727fb7c0e1008ceaa8e11。
 - Go 测试尚未执行；CI 结果按要求忽略。
+- 后续静态复核确认 Flush 将本轮 host Read 错误直接返回，而非转存为下一次 Read 的 deferred error；已将回归测试的末尾断言修正为 pushback 交付后观察 EOF。测试断言修正提交：6936a83a0a1311d5a7ff8933aa3925e8b9ba360e。
