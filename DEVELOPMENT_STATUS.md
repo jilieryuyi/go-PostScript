@@ -4888,3 +4888,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused object/object_test.go and its existing fixture; no new files or production changes.
 - [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
 - Test commit: e9208db34f24c88e4b69d854037e24155e5759c2.
+
+
+### Increment 2438 follow-up — FIXED / VALIDATION PENDING
+- [x] Fixed the nil-channel panic in the state-query regression: File.Close flushes a shared ReadWrite endpoint before invoking its closer, so the fixture now initializes both Flush gate channels.
+- [x] Pre-released flushRelease to keep Flush non-blocking and isolate the endpoint Close synchronization under test.
+- [x] Preserved a valid flushStarted channel so the fixture's first Flush cannot close a nil channel.
+- [ ] Re-run the focused regression and full Go test suite; local verification remains pending.
+- Fix commit: 3b7c13d0cad8f69ed32075ea44d6300dc68e7af1.
