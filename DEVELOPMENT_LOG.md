@@ -7783,3 +7783,13 @@
 - 未修改生产代码，未新增测试文件。
 - 测试提交：`bc4d6e7f241f47431e803f7e8d175e48a21a6e5c`。
 - 本轮未执行本地 Go 测试；定向及全仓验证待执行。CI 结果忽略，不宣称测试通过。
+
+
+## 2026-12-22 — Increment 2353：部分共享写入后的未提交后缀重试
+- 在既有 `sharedPartialWriteErrorStream` 增加 opt-in 的一次性 write error；未启用该选项时原有 fixture 行为不变。
+- 在 `object/object_test.go` 同一共享 File 测试组新增 `TestReadWriteFileRetriesOnlyUnwrittenSuffixAfterDeferredReadError`。
+- 测试先构造数据+deferred non-EOF read error 和 pushback；`Write("bc")` 部分提交 `b` 并返回写错误；读取 pushback 并交付原始读错误后，只重试 `Write("c")`。
+- 验证 BytesAvailable 报告两个已提交字节，最终读取结果严格为 `bc`（不重复提交 `b`），endpoint 缓冲区清空，之后稳定 EOF。
+- 未修改生产代码，未新增测试文件。
+- 测试提交：`7a4db8db4a11651c8adbd42e5f5ee959078b7d9a`。
+- 本轮未执行本地 Go 测试；定向及全仓验证待执行。CI 结果忽略，不宣称测试通过。
