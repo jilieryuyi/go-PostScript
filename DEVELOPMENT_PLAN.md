@@ -9480,3 +9480,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused lifecycle test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
 - Status: regression assertions added; local Go execution pending.
 - Plan archive: docs/plans/2026-12-22-failed-close-access-capabilities-increment-2334.md.
+
+
+## Increment 2335 — Failed Close capabilities across access modes
+- [x] Add table-driven coverage for ReadOnly, WriteOnly, and ReadWrite.
+- [x] Verify initial capabilities match each access mode.
+- [x] Verify a failed Close preserves Access while setting IsClosed and revoking CanRead/CanWrite.
+- [x] Verify the underlying Close is attempted exactly once.
+- [ ] Run focused lifecycle test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
+- Status: table-driven regression coverage added and reviewed; local Go execution pending.
+- Plan archive: docs/plans/2026-12-22-failed-close-capabilities-all-access-modes-increment-2335.md.
