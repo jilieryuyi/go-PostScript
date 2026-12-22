@@ -7731,3 +7731,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused and full Go tests locally; CI ignored.
 - Status: test expectations corrected; runtime validation pending.
 - Plan: docs/plans/2026-12-22-reconcile-repeated-string-reader-eof-lifecycle-increment-2157.md.
+
+
+### Increment 2157 correction
+- [x] Follow-up source inspection found one stale assertion remained inside TestRepeatedFlushFileAndReadOperatorsAtEOF after the initial patch.
+- [x] Corrected that exact function-scoped assertion to expect readstring EOF leaves the file open / zero Close calls; the same test explicitly closes after readhexstring.
+- [x] Confirmed the other open / zero assertion in the function still covers readhexstring and the final explicit Close asserts one call.
+- [ ] Focused and full Go tests remain pending local execution; CI ignored.
+- Follow-up test commit: 12a037dd8759a55c81c48d6466baa894b7f80827.
