@@ -5813,3 +5813,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用 object/object_test.go 既有测试函数及 sharedFlushAppendStream；无生产代码修改、无新增测试文件/函数/fixture。
 - 测试提交：`38d59b18a13ce99ff34ea7b9b0a0edb7c3e7a570`；计划提交：`a3b1759321ddfcaa1f1c49cb6ca161d876fd2bbd`。
 - [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2564 — TEST FIX COMMITTED / GO TEST RUN PENDING
+- 修复 BytesAvailable 断言：目标用例改用 sharedFlushAppendAvailabilityStream 作为 reader，保留 sharedFlushAppendStream 作为 writer。
+- 根因是原 reader fixture 不实现 Len/Buffered，BytesAvailable 合法返回 -1（未知）；原断言错误要求其返回 1。生产逻辑无需修改。
+- 测试提交：`47f0e9e31f7e5bb5cd753ad6b71b8f412974bccd`；计划提交：`9a5f89de71e2b169e9d0ca2b7c5eddbf663c74d5`。
+- [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
