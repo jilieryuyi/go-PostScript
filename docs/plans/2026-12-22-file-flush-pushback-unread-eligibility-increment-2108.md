@@ -14,6 +14,7 @@ Align existing object.File Flush failure regressions with the Increment 2106 con
 - [x] Clarified assertion messages to distinguish queued pushback from unread eligibility.
 - [x] Kept all tests in object/object_test.go.
 - [x] Committed directly to main: 97304c24911f3ddf72e6730993ba380e8fc7ee0e.
+- [x] Follow-up correction commit 2ebd4650f85553bcd39e92a0a4f2a62d476517cf retains the intentional `canUnread=false` behavior for the separate shared deferred-reader-error Flush path.
 - [ ] Run focused object tests and full Go suite when a runnable local checkout is available.
 
 ## Validation
