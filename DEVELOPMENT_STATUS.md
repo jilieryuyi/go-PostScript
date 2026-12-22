@@ -6354,3 +6354,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 测试继续集中在 `vm/vm_test.go`，无新测试文件、无生产代码变更。
 - [ ] 等待用户测试反馈；CI 忽略。
 - 完成度：实现完成，运行验证待反馈（约 85%）。
+
+
+## Increment 2664 — IMPLEMENTED / VALIDATION PENDING
+- [x] 新增 `TestExitCrossesFiveNestedStoppedScopesToLoop`，覆盖 loop → 五层 stopped → exit。
+- [x] 验证五层 stopped 均不产生正常完成的 false，exit 终止 loop，loop 后外层程序继续执行。
+- [x] 验证退出前副作用保留、所有退出后哨兵丢弃及操作数顺序。
+- [x] 检查执行栈长度、全部 backing slots 清零与 context 执行栈引用恢复。
+- [x] 测试集中在现有 `vm/vm_test.go`，无新测试文件、无生产代码变更。
+- [ ] 等待用户测试反馈；本地 Go 测试未执行。CI 忽略。
+- 完成度：实现完成，运行验证待反馈（约 85%）。
+- Test commit: `0a53ed6cdfcaf1aea8bf5e44b37373f6d054ce88`。
