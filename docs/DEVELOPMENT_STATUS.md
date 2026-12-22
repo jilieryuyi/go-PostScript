@@ -9273,3 +9273,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Removed the closed-file readable-capability bypass from `operatorFileToken`; ordinary unreadable open files still return the not-readable error.
 - [ ] Focused and full Go tests remain pending; CI ignored.
 - Production fix commit: `fab9dd4fb8bf8e5f734243be70d1ff51bec4fca7`.
+
+
+## Increment 2035 follow-up 7 — consecutive BOS/ASCII composite fixture correction
+- [x] Corrected the little-endian BOS fixtures in `TestTokenFileOperatorBOSFollowedByASCIIComposites`: normal header length is encoded little-endian, and extended top-level count/total-size fields now use little-endian byte order for types 129/131. The previous fixture reused big-endian header bytes for both byte orders, producing a false extended-length failure.
+- [x] Updated BOS and nested ASCII array assertions to inspect the runtime `*object.Array` through `Len`/`Get`, rather than the syntax-tree `Children` field. The reported BOS wrapper already contained the expected runtime array value; the assertion inspected the wrong representation.
+- [x] Added a whitespace terminator after the final ASCII name so the test does not conflate token termination with EOF.
+- [ ] Focused and full Go tests remain pending; CI ignored.
+- Test commit: `c126b76883ad0dcaf0b1f24436f17b60589b7bf6`.
