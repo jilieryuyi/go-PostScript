@@ -8121,3 +8121,12 @@
 - 仅修改既有 object/object_test.go，未修改生产代码、未新增测试文件。
 - 提交：73047c6b40354806bb29dfa375b33482e35977f8。
 - 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2412：部分共享写入错误与 pushback / 延迟读取错误顺序
+- 扩展既有非法写入计数与 pushback / deferred read error 测试，新增正数短写同时返回 writer error 的独立场景。
+- 验证已提交的 `X` 仍开启共享输入epoch，同时保留 pushback `a` 和原始 deferred read error。
+- 验证后续读取顺序为 `a`、原始读取错误、`X`、EOF，确保写入错误不会吞掉或重排此前的读取状态。
+- 仅修改既有 object/object_test.go；未修改生产代码、未新增测试文件。
+- 提交：1e9238a93a6e1632ea227b7335b6ca6cfbec5d85。
+- 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
