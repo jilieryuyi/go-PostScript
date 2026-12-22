@@ -18498,10 +18498,10 @@ func TestFileBytesAvailableSerializesWithUnreadByte(t *testing.T) {
 		t.Fatal("BytesAvailable did not enter the blocking Len method")
 	}
 
-	unreadStarted := make(chan struct{})
+	unreadStarted := make(chan struct{}, 1)
 	unreadResult := make(chan error, 1)
 	go func() {
-		close(unreadStarted)
+		unreadStarted <- struct{}{}
 		unreadResult <- file.UnreadByte()
 	}()
 	select {
