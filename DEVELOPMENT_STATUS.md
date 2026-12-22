@@ -5786,3 +5786,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 验证 pushback 可交付并再次 UnreadByte，随后 Flush 重试丢弃 wrapper pushback、drain host EOF，readBytes 不重复增长，BytesAvailable 变为 -1，EOF origin 为 flushfile。
 - 测试提交：fb1f257117b4a353cc6362a0e30652aeb633ded1（修正后的测试）；初始测试提交：130c0b96c5d5c2471c2cbc539c76970f28d329d2。
 - [ ] 定向及完整 Go 测试待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2561 — PARTIAL-PUBLICATION ERROR / PUSHBACK AVAILABILITY COVERAGE ADDED
+- 新增共享端点回归：先读取 data+EOF 并 UnreadByte，writer Flush 发布新字节 `b` 后返回错误。
+- 失败后验证 wrapper pushback `a` 与 host 已发布字节 `b` 同时可用，`BytesAvailable()==2`；Flush 错误短路 input drain。
+- 验证下一次 coalescing Read 返回 `ab`，底层新字节只消费一次，data-bearing EOF 正确延迟；交付 EOF 后 BytesAvailable 为 -1。
+- 随后成功重试 Flush，重新探测 host EOF，稳定建立 `flushfile` ownership，不重复消费数据，文件保持打开。
+- 测试提交：75db3335f209629077e5607be8ef248e13fc933e。无生产代码修改、无新增测试文件。
+- [ ] 定向及完整 Go 测试待本地执行；CI 结果忽略。完成度约 85%。
