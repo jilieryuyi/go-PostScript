@@ -8740,3 +8740,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 运行三个专项测试，随后运行完整 `go test ./... -count=1 -v -timeout 10s`；按新失败继续修复。忽略 CI 结果。
 - 状态：两个字典隔离用例的测试基线错误已修正并提交；尚未运行 Go 测试。
 - 提交：47c2c3449fd6eaccac7f0be4afd5f2e9421cd43e。
+
+
+### Increment 2279 — 修正跨上下文预算计费隔离
+
+- [x] 修复 Increment 2278 的快照调整遗漏：将 `TestNestedIndependentContextDictionaryScopeRollbackIsIsolated` 的 primary/secondary 字典栈基线明确放在两个 Interpreter 构造完成之后；之前一次自动定位把快照插入了相邻测试，未真正修复目标用例。
+- [x] 确认 `OperatorRegistry.budgetFailureGeneration` 是 registry 全局状态：一个独立 context 的嵌套 Execute 耗尽预算，会导致调用者 context 的 operator dispatch 被错误免计费。删除全局 generation 及其查询/更新方法。
+- [x] 修改 Execute 的 dispatch 计费校验：每次成功 Tick 的 operator dispatch 都计入执行该 callback 的 context；嵌套 context 的 ErrExecutionLimit 不会返还或抵消调用者已消耗步骤。
+- [x] 更新 `TestExecuteNestedBudgetExhaustionIsolatedAcrossThreeContexts`：middle/outer 各成功 dispatch 一个 operator，steps 应为 1、remaining budget 应为 7；与独立上下文预算语义及其他嵌套测试保持一致。
+- [x] 核对 `TestNestedIndependentContextBudgetExhaustionRestoresCallerExecutionStack` 的预期 primary steps=2：调用者 operator dispatch 与后续字面对象分别计费。
+- [ ] 执行嵌套预算、字典回滚和三层预算专项测试；随后执行完整 `go test ./... -count=1 -v -timeout 10s`，按新失败继续修复。忽略 CI 结果。
+- 状态：生产计费逻辑与对应测试已提交 main；字典回滚快照已按目标测试修正；尚未执行 Go 测试。
+- 测试提交：992c42725b355a07a8da9cb7a3d7a0f345e22458。
+- 生产提交：c6a4d968081f60eff0edc7ff5c4a3a38d43c8348、1007c46cc3ddc16908c8a93af8f8f8d91941e0e。
