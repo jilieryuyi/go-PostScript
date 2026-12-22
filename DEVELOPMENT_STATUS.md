@@ -5067,3 +5067,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 修复：Flush drain 成功读取任何底层字节后撤销旧 canUnread；保留 wrapper pushback，确保其仍在延迟错误之前交付。
 - 验收：远程源码与测试静态复核待最终确认；Go 专项及全量测试尚未执行。
 - 完成度：约 85%。
+
+## Increment 2468 — Flush 数据伴随非 EOF 错误时保留 pushback 资格
+
+- 状态：IMPLEMENTED / LOCAL TEST PENDING
+- 关联失败：TestFileFlushRecoversAfterDataAndErrorFromSameRead；TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError。
+- 修复：Flush drain 的 host Read 返回 n>0 且非 EOF 错误时不撤销 canUnread；Flush 成功推进或观察 EOF 时仍撤销旧资格。
+- 测试：更新 object/object_test.go 中的部分 Flush 错误回归测试，未新增文件。
+- Go 专项及全量测试尚未执行；完成度约 85%。
