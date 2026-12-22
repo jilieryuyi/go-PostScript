@@ -11084,3 +11084,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 blockingSharedReadWriteFile 与 countingFileCloser，测试仍集中在 object/object_test.go；无新增 fixture 类型、无新增测试文件、无生产逻辑修改。
 - [ ] 执行新增子测试、Close/WriteDiscardingUnread 并发组、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归测试已提交并完成远程静态核对；Go 运行验证待执行（约 85%）。
+
+
+## Increment 2485 — BytesAvailable 与共享 WriteDiscardingUnread 并发串行化
+
+- [x] 审查 BytesAvailable 与共享普通 Write、Close、Flush、UnreadByte、Read 的并发覆盖；确认普通共享 Write 已有锁等待测试，但独立 WriteDiscardingUnread 入口尚缺少直接对照。
+- [x] 新增 TestFileBytesAvailableSerializesWithInFlightSharedWriteDiscardingUnread：阻塞共享 ReadWrite endpoint 的 WriteDiscardingUnread，并发启动 BytesAvailable，验证查询不能在写入持有 File 锁期间返回。
+- [x] 释放写入后验证 BytesAvailable 正常返回未知长度 -1,nil，File 保持打开。
+- [x] 复用 blockingSharedReadWriteFile；只在 object/object_test.go 增加测试，不新增 fixture 类型/测试文件，不修改生产逻辑。
+- [ ] 执行新增专项、BytesAvailable/共享写入并发组、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归测试已提交；Go 运行验证待执行（约 85%）。
