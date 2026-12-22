@@ -8434,3 +8434,10 @@
 - 验证 File 仍保持打开；测试集中放入 object/object_test.go，无新增测试文件、无生产代码修改。
 - 测试提交：b6601e9c0846e2ee58859aa3a221b4b25e8bbe00。
 - 本地定向及全量 Go 测试尚未执行；忽略 CI 结果。
+
+## 2026-12-23 — Increment 2445 补充修复：Len fixture 重复关闭 channel
+- 根据用户反馈的 TestFileBytesAvailableSerializesWithUnreadByte panic 堆栈定位：blockingLenUnreadFileReader.Len 每次调用都 close(started)，而该测试在 UnreadByte 后再次调用 BytesAvailable，导致第二次 Len 触发 close of closed channel。
+- 为 fixture 增加 sync.Once，仅首次调用 Len 时发出 started 信号；后续调用继续等待 release（测试释放后该 channel 已关闭），不改变同步语义。
+- 修改仅涉及 object/object_test.go，无新增文件及生产代码改动。
+- 修复提交：e29de3e97e4939c2b7fe0d17a02b10e018ef8744。
+- 本地定向及全量 Go 测试尚未执行；忽略 CI 结果。
