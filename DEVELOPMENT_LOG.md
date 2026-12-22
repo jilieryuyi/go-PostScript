@@ -6287,3 +6287,11 @@
 - Test commit: acd7abe545a94ba98f0052dc0a7c3c407804470a; formatting follow-up: 8290187cb6488e7514d517d9c9585c833a539812.
 - Runtime tests not executed; hosted CI pending.
 - Plan archive: docs/plans/2026-12-22-shared-readwrite-interleaving-increment-2070.md.
+
+## 2026-12-22 — Increment 2071
+- Audited object.File locking and cleanup: Read, Write, Flush, and Close all hold the same mutex across host I/O; Close therefore waits for in-flight operations, then flushes and closes and releases endpoints.
+- Added TestFileCloseWaitsForConcurrentFlushAndClosesOnce to vm/vm_test.go with a blocking writer. It verifies Close cannot complete during Flush, the blocked Flush error is preserved, Close proceeds despite that error, and host Close occurs exactly once.
+- Verified repeated Close does not trigger another flush or host close. No production change or new test file was needed.
+- Test commits: 1cad8f47c43dc95be17144a66d9e2191259c5275, 7be6333330af41d2d79922a12bfe658d4cef573d, 5e0197a3439925fcd7519bfea8c3d9a5cc78f2a3.
+- Runtime tests not executed; hosted CI pending.
+- Plan archive: docs/plans/2026-12-22-concurrent-flush-close-serialization-increment-2071.md.
