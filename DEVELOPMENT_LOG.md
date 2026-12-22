@@ -6322,3 +6322,12 @@
 - Test commit: 155523738c91eb6a0ef3d056041e3084e648aa5e.
 - Runtime tests not executed; hosted CI pending.
 - Plan archive: docs/plans/2026-12-22-shared-flush-eof-recovery-increment-2074.md.
+
+## 2026-12-22 — Increment 2075
+- Audited successful shared ReadWrite Flush semantics: output is published first, then input is drained through EOF.
+- Extended vmFlushPublishingEndpoint with a Flush call counter and added TestSharedReadWriteSuccessfulFlushDrainsPublishedBytesExactlyOnce.
+- Verified pending bytes are published and drained, EOF remains observable through BytesAvailable and Read, and repeated Flush does not duplicate or reintroduce data.
+- No production change or additional test file was needed.
+- Test commit: 2afe39e9450d739792fd140781a9c02e1ce737b2.
+- Runtime tests not executed; hosted CI pending.
+- Plan archive: docs/plans/2026-12-22-shared-flush-success-drain-increment-2075.md.
