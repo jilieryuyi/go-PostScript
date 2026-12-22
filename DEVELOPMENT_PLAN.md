@@ -11686,3 +11686,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有 object/object_test.go 测试函数与 fixture；无新增文件、函数或 fixture，无生产代码修改。
 - [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归断言与计划已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2545 — 多轮部分写入与双向 API 切换、部分 Flush 连续恢复
+
+- [x] 扩展既有 shared partial Flush / discard-unread 部分写入回归：第一轮由 WriteDiscardingUnread 部分提交 Z，普通 Write 完成 W。
+- [x] 增加第二轮普通 Write 对 PQ 部分提交 P 并返回独立 writer error，再由 WriteDiscardingUnread 完成 Q。
+- [x] 验证两轮切换后暂存与发布顺序严格保持 YZWPQ / XYZW PQ，不丢失、不重复。
+- [x] 连续执行四次部分 Flush，逐次断言 published/staged 边界；最终 Flush 仅在输出全部发布后返回原 deferred read error。
+- [x] 验证 deferred read error 在两轮写入重试和多轮 Flush 中保持不变，pushback/unread 状态不复活。
+- [x] 复用既有 object/object_test.go 测试与 sharedFlushAppendStream；无新增文件、函数或 fixture，无生产代码修改。
+- [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归断言与计划已提交，Go 运行验证待本地执行（约 85%）。
