@@ -19,3 +19,10 @@ Correct the grouped VM regression in `vm/vm_test.go` so it models the BOS wire f
 
 Status: test fixture/assertion correction committed; runtime verification pending.
 Commit: `a7be699bd7967a021254b4b9a6f561fed6338b16`.
+
+
+## Follow-up
+- [x] Applied endian-specific header encoding to the target empty-composites/EOF test after correcting the initial edit's neighboring match.
+- [x] Corrected the neighboring BOS header matrix fixture using the same byte-order rule.
+- [ ] Focused and full local Go test execution remain pending.
+- Follow-up test commit: `07b3ce40b848ec3430f896236138d28c7fbd9382`.
