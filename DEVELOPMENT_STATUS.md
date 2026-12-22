@@ -3829,3 +3829,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：实现、静态审查、计划及进度记录 100%；运行验证待执行（整体约 85%）。
 - 测试提交：`790678a009f5404a245c3eab90a46e4b6ea207ff`。
 - 计划：`docs/plans/2026-12-22-identity-access-storage-interleaving-increment-2300.md`。
+
+
+## Increment 2301 — IMPLEMENTED / LOCAL VALIDATION PENDING
+- [x] 新增 `TestNestedIdentityArraySliceCapacityCannotReachAdjacentStorage`。
+- [x] 覆盖 Identity-backed root 的连续非零偏移切片，验证内层 cap == len。
+- [x] 验证对内层底层 slice append 不覆盖 root/outer 的相邻元素。
+- [x] 验证 append 不改变 Array view 自身的长度、容量及 Identity 权限状态。
+- [x] 覆盖内层空切片及深层空切片的零容量和 append 隔离。
+- [x] 测试集中于 object/object_test.go，无新增测试文件、无生产代码修改。
+- [ ] 本地执行 `go test ./object -run '^TestNestedIdentityArraySliceCapacityCannotReachAdjacentStorage$' -count=1 -v`。
+- [ ] 本地执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 完成度：测试实现、静态审查、计划及进度记录 100%；运行验证待执行（整体约 85%）。
+- 测试提交：`f5cc76f65074a2bceb90d04bf4f9534a7747479e`。
+- 计划：`docs/plans/2026-12-22-nested-identity-array-slice-capacity-increment-2301.md`。
