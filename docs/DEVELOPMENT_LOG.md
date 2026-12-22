@@ -9076,3 +9076,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Test-only correction; no production change or new test file/fixture.
 - Local focused and full Go tests remain pending; CI results ignored.
 - Commit: `e73e20a3cdecd27eb588b970f7f39701ca1acb08`.
+
+
+## Increment 2506 follow-up — explicit CR byte fixture
+- Replaced the string-literal fixture with an explicit byte slice: `[]byte{'a', '\r', '4', '2', ...}`. This removes ambiguity about the actual byte presented to `readline` during CR lookahead.
+- Kept `bytesToError: 2`, so the injected transient error follows `a` and CR.
+- No production change or additional test file/fixture.
+- Focused and full Go tests remain unexecuted locally; CI ignored.
+- Commit: `e339c57e1abd6f716d7cd2d25ec6ac2b8fede3f3`.
