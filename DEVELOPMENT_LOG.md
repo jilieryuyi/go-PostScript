@@ -8427,3 +8427,10 @@
 - 保留第二个 Close 必须等待首个 Close 完成的断言。
 - 修复提交：980c6a501afdc7f564516bd308273ad4c0259701。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+## 2026-12-23 — Increment 2445：BytesAvailable 与共享 Write 的并发序列化
+- 复用 blockingSharedReadWriteFile，在共享 ReadWrite endpoint 的 Write 阶段阻塞期间并发查询 BytesAvailable。
+- 验证 BytesAvailable 不会在 Write 持有 File 锁期间提前返回；释放 Write 后查询返回 -1、nil（reader 未提供 Len/Buffered）。
+- 验证 File 仍保持打开；测试集中放入 object/object_test.go，无新增测试文件、无生产代码修改。
+- 测试提交：b6601e9c0846e2ee58859aa3a221b4b25e8bbe00。
+- 本地定向及全量 Go 测试尚未执行；忽略 CI 结果。
