@@ -9961,3 +9961,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归测试与远程静态核对完成，运行验证待执行（约 80%）。
 - 测试提交：`2e10246e3626c8c217cbaed1999221a91c87b241`。
 - 计划归档：`docs/plans/2026-12-22-discarding-write-invalid-count-deferred-eof-increment-2384.md`。
+
+
+## Increment 2385 — WriteDiscardingUnread 部分提交后重试并重开延迟 Data EOF
+
+- [x] 审计共享 endpoint 的 WriteDiscardingUnread 部分提交、后缀重试和 deferred data EOF 测试。
+- [x] 确认现有覆盖分别验证部分写入重试、丢弃式写入保留 deferred read error、非法 count 保留 deferred data EOF，但未覆盖 data+EOF/pushback 下部分提交后再重试剩余后缀。
+- [x] 复用既有 `sharedWriteCountStream`，构造 data+EOF、UnreadByte、部分写入并返回 writer error 的场景。
+- [x] 新增 `TestReadWriteFileDiscardingUnreadPartialRetryReopensDeferredDataEOF`。
+- [x] 验证首次部分提交后 pushback 被丢弃、旧 deferred EOF 被清理、文件保持开放。
+- [x] 验证后续仅重试未提交后缀，最终共享 endpoint 数据严格为 `XY`，无重复提交或乱序。
+- [x] 验证重试后新输入 epoch 可读，随后 EOF 正常重新建立。
+- [x] 仅修改既有 object/object_test.go，复用现有 fixture；未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归测试与远程静态核对完成，运行验证待执行（约 80%）。
+- 测试提交：`e6372f1358c72197d37b83e43cec760bc3e8ce7f`。
+- 计划归档：`docs/plans/2026-12-22-discarding-write-partial-retry-deferred-eof-increment-2385.md`。
