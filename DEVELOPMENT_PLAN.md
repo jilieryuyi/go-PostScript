@@ -7921,3 +7921,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地专项及完整 Go 测试待执行；CI 忽略。
 - 状态：测试样例修正并提交，验证待执行。
 - 计划：docs/plans/2026-12-22-cr-pushback-token-string-fixtures-increment-2174.md。
+
+
+## Increment 2175 — CR Pushback 测试名称类型与工作树同步
+- [x] 第一个场景的输入 `x` 是未转义 PostScript 名称，正确类型为可执行 `NameKind`；测试显式校验名称值和 Executable 标志。
+- [x] 保留 `LiteralNameKind` 与 `StringKind` 分支，覆盖名称和字符串对象。
+- [x] 复核 main 中三个 fixture：`a\r(x) `、`(x)\rZ\n`、`a\r\n(x) `，源码使用真实 Go 转义，不是反斜杠字面文本。
+- [ ] 用户本地工作树同步 main 后重新执行专项与完整 Go 测试；CI 忽略。
+- 状态：测试断言修正已提交；待用户同步并验证。
+- 计划：docs/plans/2026-12-22-cr-pushback-name-kind-worktree-sync-increment-2175.md。
