@@ -26,3 +26,13 @@ Code and regression guards committed directly to main. Runtime validation pendin
 - [x] Inspected vm/vm_test.go lines 35386–35430; the reported t.Run closure is syntactically balanced (`})`). A standalone Go parser/gofmt check of the same multiline closure shape succeeds. The complete repository test suite cannot be executed in this remote GitHub-edit environment.
 - [ ] Obtain a fresh local go test run against this exact main commit to determine whether the reported diagnostics predate the current commits or whether another source-level issue remains.
 - Note: the current code and test source were re-read from main after the reported diagnostics. No test expectation was weakened and no CI result was used.
+
+
+## Increment 2111 — Reconcile repeated File failures and VM parser location
+- [x] Re-fetched `object/file.go`, `object/object_test.go`, and `vm/vm_test.go` from the current `main` branch.
+- [x] Confirmed `TestFileFlushRetriesAfterReaderReturnsDataAndError` currently expects one host Read on the failed Flush and three total after retry; current `File.Flush` returns immediately on the first non-EOF Read error, then drains on retry.
+- [x] Confirmed the shared ReadWrite tests assert `file.sharedIO` immediately after construction. Current Flush publishes staged output, retains a deferred non-EOF input error, and returns before another reader call. Current Close flushes output and clears all wrapper state.
+- [x] Confirmed the current `vm/vm_test.go` has the function `TestFlushFileReadWriteRetriesBeforeDrainingInput` spanning lines 38937–38998; its braces are balanced. Line 38999 in the fetched current file is blank, not an extra closing brace. The reported parser location therefore does not match the current `main` file content.
+- [ ] Runtime-confirm the exact checkout producing the diagnostics. The three File failures are inconsistent with the currently fetched implementation and test fixtures; the VM parser line likewise differs from current `main`. Do not change valid assertions or delete a balanced test to mask a stale/mismatched checkout.
+- [ ] Once a fresh local run is made after syncing the exact current `main` commit, address any remaining reproducible failures.
+- Environment limitation: this GitHub editing session can inspect and commit source but cannot execute `go test ./...`; no runtime pass is claimed. CI ignored as requested.
