@@ -1671,7 +1671,11 @@ func advanceForMarker(context *ExecutionContext, stack *ExecutionStack, marker *
 	if err != nil {
 		return err
 	}
-	if nextInRange && len(marker.procedure.Children)+1 > stack.limit-stack.Len() {
+	if nextInRange {
+		if len(marker.procedure.Children)+1 > stack.limit-stack.Len() {
+			return ErrStackOverflow
+		}
+	} else if len(marker.procedure.Children) > stack.limit-stack.Len() {
 		return ErrStackOverflow
 	}
 	if err := context.OperandStack.Push(marker.current); err != nil {
@@ -1682,7 +1686,9 @@ func advanceForMarker(context *ExecutionContext, stack *ExecutionStack, marker *
 		nextMarker.current = next
 		return stack.pushProcedureScope(&nextMarker)
 	}
-	return nil
+	// The continuation marker runs after the preceding iteration's body.
+	// Even when this is the terminal value, its body must still be scheduled.
+	return pushExecutionObjects(stack, marker.procedure.Children)
 }
 
 // operatorFor executes a procedure for each value in an inclusive numeric range.
