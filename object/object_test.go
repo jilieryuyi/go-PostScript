@@ -30174,24 +30174,41 @@ func TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPre
 	if available, err := file.BytesAvailable(); err != nil || available != 1 {
 		t.Fatalf("BytesAvailable with reopened-epoch pushback = %d, %v; want one pushed-back byte", available, err)
 	}
-	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'l' {
-		t.Fatalf("Read reopened-epoch pushback = %d, %q, %v; want l exactly once", n, one[0], err)
-	}
-	if got := string(stream.readBytes); got != "ol" {
-		t.Fatalf("underlying bytes after pushback replay = %q; want ol without duplicate underlying reads", got)
-	}
 	if n, err := file.Write([]byte("?")); n != 1 || err != nil {
-		t.Fatalf("second interleaved Write = %d, %v; want 1, nil", n, err)
+		t.Fatalf("second interleaved Write with queued pushback = %d, %v; want 1, nil", n, err)
 	}
 	if string(stream.staged) != "d!?" {
 		t.Fatalf("staged bytes after second append = %q; want d!?", stream.staged)
+	}
+	if !file.hasPending || file.pendingByte != 'l' || !file.coalescePending {
+		t.Fatalf("queued pushback after append = pending:%v byte:%q coalesce:%v; want l retained for coalescing", file.hasPending, file.pendingByte, file.coalescePending)
+	}
+
+	if err := file.Flush(); !errors.Is(err, flushErr) {
+		t.Fatalf("third Flush = %v; want partial publication error", err)
+	}
+	if string(stream.readable) != "d" || string(stream.staged) != "!?" {
+		t.Fatalf("after third partial Flush: readable=%q staged=%q; want d/!?", stream.readable, stream.staged)
+	}
+	if !file.hasPending || file.pendingByte != 'l' || !file.coalescePending {
+		t.Fatalf("pushback after third partial Flush = pending:%v byte:%q coalesce:%v; want queued l preserved ahead of d", file.hasPending, file.pendingByte, file.coalescePending)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable with queued pushback and newly published byte = %d, %v; want 2", available, err)
+	}
+	var pair [2]byte
+	if n, err := file.Read(pair[:]); n != 2 || err != nil || string(pair[:]) != "ld" {
+		t.Fatalf("Read queued pushback plus third publication = %d, %q, %v; want ld", n, pair[:], err)
+	}
+	if got := string(stream.readBytes); got != "old" {
+		t.Fatalf("underlying bytes after pushback coalescing = %q; want old exactly once", got)
 	}
 
 	stream.flushErr = nil
 	stream.flushLimit = 0
 	if err := file.Flush(); err != nil { t.Fatalf("final Flush = %v; want nil", err) }
-	if stream.flushes != 3 || len(stream.readable) != 0 || len(stream.staged) != 0 {
-		t.Fatalf("after final Flush: flushes=%d readable=%q staged=%q; want 3 and empty buffers", stream.flushes, stream.readable, stream.staged)
+	if stream.flushes != 4 || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after final Flush: flushes=%d readable=%q staged=%q; want 4 and empty buffers", stream.flushes, stream.readable, stream.staged)
 	}
 	if got := string(stream.readBytes); got != "old!?" {
 		t.Fatalf("shared endpoint bytes drained = %q; want old!? exactly once and in order", got)
