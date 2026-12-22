@@ -14544,6 +14544,25 @@ type sharedFlushAppendStream struct {
 
 // sharedFlushAppendAvailabilityStream exposes the currently readable bytes
 // to BytesAvailable without changing the behavior of other Flush fixtures.
+// sharedFlushBufferedProbeStream exposes a Buffered/Discard pair so tests can
+// assert that a deferred read error blocks the input-flush phase before it
+// probes or advances the shared reader.
+type sharedFlushBufferedProbeStream struct {
+	*sharedFlushAppendStream
+	bufferedCalls int
+	discardCalls  int
+}
+
+func (s *sharedFlushBufferedProbeStream) Buffered() int {
+	s.bufferedCalls++
+	return 0
+}
+
+func (s *sharedFlushBufferedProbeStream) Discard(n int) (int, error) {
+	s.discardCalls++
+	return n, nil
+}
+
 type sharedFlushAppendAvailabilityStream struct {
 	*sharedFlushAppendStream
 }
@@ -24894,6 +24913,60 @@ func TestReadWriteFileSharedPartialFlushWriteDiscardingUnreadPreservesOutputOrde
 	}
 	if len(stream.readable) != 0 { t.Fatalf("remaining readable output = %q; want empty", stream.readable) }
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF { t.Fatalf("Read after committed output = %d, %v; want EOF", n, err) }
+}
+
+func TestReadWriteFileSharedDeferredReadErrorBlocksBufferedDiscardDuringFlush(t *testing.T) {
+	readErr := errors.New("shared deferred read error blocks buffered discard")
+	stream := &sharedFlushBufferedProbeStream{sharedFlushAppendStream: &sharedFlushAppendStream{
+		readable: []byte("a"),
+		readErr:  readErr,
+	}}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("deferred read error = %v; want original error", file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+	if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+		t.Fatalf("Write staged output = %d, %v; want 1, nil", n, err)
+	}
+
+	if err := file.Flush(); !errors.Is(err, readErr) {
+		t.Fatalf("Flush = %v; want deferred read error", err)
+	}
+	if stream.flushes != 1 || string(stream.readable) != "b" || len(stream.staged) != 0 {
+		t.Fatalf("after Flush: flushes=%d readable=%q staged=%q; want b published exactly once", stream.flushes, stream.readable, stream.staged)
+	}
+	if stream.bufferedCalls != 0 || stream.discardCalls != 0 || stream.readCalls != 1 {
+		t.Fatalf("reader probes while deferred error pending: Buffered=%d Discard=%d Read=%d; want 0, 0, 1", stream.bufferedCalls, stream.discardCalls, stream.readCalls)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || file.canUnread || file.IsClosed() {
+		t.Fatalf("state after blocked input Flush: pending=%v byte=%q pendingErr=%v canUnread=%v closed=%v; want pushback/error retained, unread eligibility revoked, open", file.hasPending, file.pendingByte, file.pendingErr, file.canUnread, file.IsClosed())
+	}
+
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushback = %d, %q, %v; want a", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred error = %d, %v; want original error", n, err)
+	}
+	if err := file.Flush(); err != nil {
+		t.Fatalf("Flush after delivering deferred error: %v", err)
+	}
+	if stream.bufferedCalls != 1 || stream.discardCalls != 0 || stream.readCalls != 3 ||
+		string(stream.readBytes) != "ab" || !file.eof || file.pendingErr != io.EOF || file.hasPending || file.IsClosed() {
+		t.Fatalf("after retry: Buffered=%d Discard=%d Read=%d history=%q eof=%v pendingErr=%v pushback=%v closed=%v; want one probe, no Discard, b consumed once, stable EOF, open",
+			stream.bufferedCalls, stream.discardCalls, stream.readCalls, stream.readBytes, file.eof, file.pendingErr, file.hasPending, file.IsClosed())
+	}
 }
 
 func TestReadWriteFileSharedFlushFailurePreservesPushbackAndDeferredReadError(t *testing.T) {
