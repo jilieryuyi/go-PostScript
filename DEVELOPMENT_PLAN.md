@@ -9673,3 +9673,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused and full Go tests locally; runtime validation remains pending. Ignore CI results.
 - Status: implementation committed; validation pending.
 - Plan archive: `docs/plans/2026-12-22-shared-write-after-deferred-read-error-increment-2351.md`.
+
+
+## Increment 2352 — Partial shared write across deferred read-error boundary
+- [x] Extend the existing `sharedPartialWriteErrorStream` fixture with an optional one-shot data-plus-read-error result; default behavior remains unchanged.
+- [x] Add a regression in the existing shared File test group: read data with a deferred non-EOF error, UnreadByte, then partially write and receive a write error.
+- [x] Assert pushback is read first, the deferred read error is delivered next, and the committed output byte becomes visible only afterward.
+- [x] Assert BytesAvailable reports pushback-only (1), then 0 while the read error is pending, then the committed byte (1) after error delivery.
+- [ ] Run focused and full Go tests locally; runtime validation remains pending. Ignore CI results.
+- Status: implementation committed; validation pending.
+- Plan archive: `docs/plans/2026-12-22-partial-shared-write-deferred-read-error-increment-2352.md`.
