@@ -9432,3 +9432,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`5903a7d15d9248d0a804739fde92e93a50119648`、`d5ecedd85dbf0814ed8bac7b2a383e0f979158f4`。
 - 测试格式整理：`596301bf6925b57e19281d23a1d85b12b26204e6`。
 - 计划归档：`docs/plans/2026-12-22-buffered-discard-count-validation-increment-2308.md`（`625c1d8848b6dc57ad4a3147aba3ccab2aa65822`）。
+
+
+### Increment 2309 — Reject negative Buffered counts during File.Flush
+
+- [x] 修复 `object/file.go`：对可选缓冲读取器的 `Buffered()` 返回值做非负校验；负数立即返回明确错误，不再被静默当作零。
+- [x] 在既有 `object/object_test.go` 增加负 Buffered 计数回归夹具与用例。
+- [x] 验证非法 Buffered 元数据不会触发 Discard、不会继续消费底层输入、不会错误标记 EOF，且 wrapper pushback 保持可读。
+- [x] 测试仍集中在 Object 模块现有测试文件，无新增测试文件。
+- [ ] 定向 Flush/discard 测试、`go test ./object -count=1` 与全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行。
+- [x] 忽略 CI 结果。
+- 完成度：源码与回归编写 100%；运行验证待执行，不宣称测试通过。
+- 生产提交：`5f1a0ecb18ed80b892959edc1f7151dd1d97d466`。
+- 测试提交：`f05472cfb9303acb4e05494a0b6714405a59e7d5`。
+- 计划归档：`docs/plans/2026-12-22-negative-buffered-count-increment-2309.md`（`db43d04b41e84c623c8bc6efbc3bf2d19df525d0`）。
