@@ -23418,6 +23418,28 @@ func TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadErr
 	if got := string(stream.data); got != "" {
 		t.Fatalf("unconsumed endpoint data = %q; want empty", got)
 	}
+
+	// A successful write after EOF starts a fresh shared-input epoch. The
+	// previously delivered reader error must not leak into that epoch.
+	if n, err := file.Write([]byte("Q")); n != 1 || err != nil {
+		t.Fatalf("Write after retried-output EOF = %d, %v; want 1, nil", n, err)
+	}
+	if file.eof || file.pendingErr != nil || file.pendingDataEOF || file.hasPending {
+		t.Fatalf("state after post-EOF write: eof=%v pendingErr=%v pendingDataEOF=%v hasPending=%v; want clean new epoch",
+			file.eof, file.pendingErr, file.pendingDataEOF, file.hasPending)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable in new write epoch = %d, %v; want 1", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'Q' {
+		t.Fatalf("Read new write epoch = %d, %q, %v; want 1, Q, nil without old reader error", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after new write epoch = %d, %v; want EOF without replaying old reader error", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after new write epoch EOF = %d, %v; want -1", available, err)
+	}
 }
 
 
