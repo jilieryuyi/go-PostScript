@@ -8826,3 +8826,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 忽略 CI 结果。
 - [x] 远程复核生产代码、回归测试及提交 diff，确认三项变更均已进入 main。
 - 完成度：代码修复、回归断言及远程提交复核完成；本地运行验证待执行（约 90%）。
+
+
+### Increment 2464 — WriteDiscardingUnread 非法计数回归断言对齐
+
+- [x] 复核 Flush 输出失败、输入 drain 失败、deferred error、pushback 与重复重试的现有覆盖。
+- [x] 对照 UnreadByte 实现确认：成功 pushback 后 canUnread 资格仍保留，hasPending 阻止重复入队；只有有效写入或 Flush 才按既有语义撤销资格。
+- [x] 发现两个 WriteDiscardingUnread 非法 Writer count 测试仍断言 canUnread 为 false，与 Increment 2463 修复后的状态契约冲突。
+- [x] 修正 object/object_test.go 中 deferred EOF 与 deferred 非 EOF error 两个用例，要求非法计数保留 unread 资格、pushback 和 deferred error。
+- [x] 复用现有测试文件，无生产代码改动、无新增文件。
+- [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
+- [x] 忽略 CI 结果。
+- [x] 远程复核测试 diff，确认仅调整两处与状态契约冲突的断言及失败说明。
+- 完成度：回归断言修正与远程复核完成；本地运行验证待执行（约 90%）。
