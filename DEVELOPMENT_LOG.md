@@ -9005,3 +9005,12 @@
 - 复用 object/object_test.go 既有测试函数与 sharedWriteCountStream 的 writeCounts/writeErrors，无新增测试函数、fixture、测试文件或生产代码。
 - 测试提交：d79b5c147ad2c66c44ea2b51cc899b44ed0b5a24。
 - Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2508：连续非法 writer count 后的共享端点恢复
+- 在既有 deferred read error/discard-unread 测试中增加连续非法计数序列：先返回负数 writer count，再返回大于输入长度的 writer count；两次均附带不同的 host writer error，之后再成功提交一个字节。
+- 验证两次非法计数均不构成有效提交，pushback 和原始 deferred non-EOF read error 持续保留，pendingDataEOF 不误置，canUnread 撤销；错误保留 invalid-count 诊断及底层 writer error identity。
+- 验证后续有效写入清除 pushback但不吞掉 deferred read error；错误只交付一次，随后读取恢复写入字节并最终到达 EOF。
+- 复用 object/object_test.go 既有测试函数及 sharedWriteCountStream 的 writeCounts/writeErrors，无新增测试函数、fixture、测试文件或生产代码。
+- 测试提交：2405a793b055b6744d66d168021537cafe3437a9。
+- Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
