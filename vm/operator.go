@@ -4497,14 +4497,13 @@ func readStreamByte(file *object.File, operator string) (byte, error) {
 		return one[0], nil
 	}
 	if err == io.EOF {
-		// readstring and readhexstring are incremental string readers: EOF
-		// terminates the current operation but does not take ownership of the
-		// caller's file lifecycle. The caller may inspect, retry, or explicitly
-		// close the file after the partial string has been returned.
-		if operator != "readstring" && operator != "readhexstring" {
-			if closeErr := file.Close(); closeErr != nil {
-				return 0, fmt.Errorf("vm: %s: close at EOF: %w", operator, closeErr)
-			}
+		// EOF observation owns the input-file lifecycle for every reader
+		// operator, including readstring/readhexstring. In particular, a
+		// deferred EOF reached after a transient read error must still close
+		// the host endpoint and surface a Close failure before committing the
+		// partial destination string.
+		if closeErr := file.Close(); closeErr != nil {
+			return 0, fmt.Errorf("vm: %s: close at EOF: %w", operator, closeErr)
 		}
 		return 0, io.EOF
 	}
