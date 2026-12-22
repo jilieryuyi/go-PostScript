@@ -9564,3 +9564,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
 - Test commit: b6dc1ecfdc7332b4208de52f1916b388935c469f.
 - Plan: docs/plans/2026-12-22-file-closeerror-lifecycle-increment-2341.md.
+
+
+## Increment 2342 — File.Flush data+EOF terminal handling
+- [x] Audited existing Flush coverage: data+non-EOF-error retries, transient errors, no-progress recovery, buffered Discard failures, and shared partial publication.
+- [x] Added TestFileFlushDiscardsDataReturnedWithEOF in object/object_test.go. It verifies data+EOF is discarded by Flush, EOF is represented as flushfile-owned (not deferred data EOF), the file remains open, and observing EOF does not trigger another host Read.
+- [x] Reused the existing object test file; no production change and no additional test file.
+- [ ] Run focused test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; no local Go shell is available through the connected repository interface. CI ignored.
+- Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
+- Test commit: f56d3121f0f21659a8633a19dc983d25e75dd49c.
+- Plan: docs/plans/2026-12-22-file-flush-data-eof-increment-2342.md.
