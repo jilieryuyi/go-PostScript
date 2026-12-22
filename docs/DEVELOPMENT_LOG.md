@@ -9307,3 +9307,16 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 复用 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码。
 - 本地 Go 测试未执行；等待用户全量测试反馈。CI 忽略。
 - Test commits: b5f7ab89b484fbcfeb9b2da12ad0ed57329eb1a7、b9e42d0a27b9b16f5d4e3b0857685d33e687bd70（作用域编号澄清）。
+
+
+## Increment 2695 — 用户反馈验证通过
+
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，十二层 stopped → repeat 回归用例通过；不重复执行。Increment 2695 完成度更新为 100%。CI 忽略。
+
+## Increment 2696 — 十二层 stopped 内层 for exit 保留外层 repeat/forall
+
+- 在现有 `vm/vm_test.go` 增加 `TestExitInsideForAcrossTwelveStoppedScopesPreservesRepeatAndForall`，基于已有内层 for、外层 repeat/forall 测试扩展为十二层 stopped。
+- 验证 exit 只终止最近的 for；十二层 stopped 正常完成并返回 false，逐层保留哨兵值，外层 repeat 两轮与 forall 两个元素都继续执行。
+- 验证完整操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
+- 未新增测试文件、fixture 或生产代码；测试实现与静态核对完成，等待用户全量 Go 测试反馈。本地未执行 Go 测试，CI 忽略。
+- Test commits: df7c6e85135ebaec139a0ba3c1eb9dea74ce0d00、9cb316fa5ab3553f25c73943a35e21d00a87e6e3。
