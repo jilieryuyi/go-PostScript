@@ -31820,6 +31820,52 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("Read ordinary write retry = %d, %q, %v; want 1, y, nil", n, one[0], err)
 	}
 
+	// A short ordinary Write with no host error must surface ErrShortWrite
+	// without allowing its committed prefix to overtake queued pushback or
+	// the deferred reader error.
+	shortReadErr := errors.New("deferred reader error across short ordinary write")
+	shortStream := &sharedWriteCountStream{
+		data:        []byte("a"),
+		readErr:     shortReadErr,
+		writeCounts: []int{1},
+	}
+	shortFile, err := NewFile(shortStream, shortStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := shortFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("short-write data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := shortFile.UnreadByte(); err != nil {
+		t.Fatalf("short-write UnreadByte = %v", err)
+	}
+	if n, err := shortFile.Write([]byte("xy")); n != 1 || !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("ordinary short Write = %d, %v; want 1 and io.ErrShortWrite", n, err)
+	}
+	if !shortFile.hasPending || shortFile.pendingByte != 'a' ||
+		!shortFile.coalescePending || !errors.Is(shortFile.pendingErr, shortReadErr) {
+		t.Fatalf("state after ordinary short Write: pending=%v byte=%q coalesce=%v pendingErr=%v; want pushback, coalescing permission and deferred reader error",
+			shortFile.hasPending, shortFile.pendingByte, shortFile.coalescePending, shortFile.pendingErr)
+	}
+	if available, err := shortFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable before short-write pushback = %d, %v; want pushback only", available, err)
+	}
+	if n, err := shortFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read short-write pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := shortFile.Read(one[:]); n != 0 || !errors.Is(err, shortReadErr) {
+		t.Fatalf("short-write deferred reader error = %d, %v; want original error", n, err)
+	}
+	if available, err := shortFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after short-write deferred error = %d, %v; want committed prefix only", available, err)
+	}
+	if n, err := shortFile.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("Read short-write committed prefix = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if n, err := shortFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after short-write committed prefix = %d, %v; want EOF", n, err)
+	}
+
 	// An invalid writer count on a shared endpoint must preserve queued
 	// pushback and the deferred reader error, while a later valid write can
 	// recover and replace the pushback without losing that error.
