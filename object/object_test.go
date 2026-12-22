@@ -17975,6 +17975,43 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 		}
 	})
 
+	t.Run("failed Close revokes capabilities for every access mode", func(t *testing.T) {
+		closeErr := errors.New("mode-specific close failure")
+		tests := []struct {
+			name   string
+			access FileAccess
+			reader io.Reader
+			writer io.Writer
+			wantRead bool
+			wantWrite bool
+		}{
+			{name: "read-only", access: FileReadOnly, reader: strings.NewReader("input"), wantRead: true},
+			{name: "write-only", access: FileWriteOnly, writer: &bytes.Buffer{}, wantWrite: true},
+			{name: "read-write", access: FileReadWrite, reader: strings.NewReader("input"), writer: &bytes.Buffer{}, wantRead: true, wantWrite: true},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				closer := &countingFileCloser{err: closeErr}
+				file, err := NewFile(tt.reader, tt.writer, closer, tt.access)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if file.CanRead() != tt.wantRead || file.CanWrite() != tt.wantWrite {
+					t.Fatalf("capabilities before Close: read=%v write=%v; want %v %v", file.CanRead(), file.CanWrite(), tt.wantRead, tt.wantWrite)
+				}
+				if err := file.Close(); !errors.Is(err, closeErr) {
+					t.Fatalf("Close() = %v; want %v", err, closeErr)
+				}
+				if file.Access() != tt.access || !file.IsClosed() || file.CanRead() || file.CanWrite() {
+					t.Fatalf("state after failed Close: access=%v closed=%v read=%v write=%v; want %v true false false", file.Access(), file.IsClosed(), file.CanRead(), file.CanWrite(), tt.access)
+				}
+				if closer.calls != 1 {
+					t.Fatalf("underlying Close calls = %d; want 1", closer.calls)
+				}
+			})
+		}
+	})
+
 	t.Run("successful close releases endpoints and pending wrapper state", func(t *testing.T) {
 		stream := bytes.NewBufferString("abc")
 		closer := &countingFileCloser{}
