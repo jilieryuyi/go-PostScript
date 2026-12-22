@@ -3131,3 +3131,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Wrapped operator panics are excluded from ordinary-error step rollback.
 - [x] One panic classification result drives budget, operand, and dictionary cleanup.
 - [ ] Focused and full Go tests pending. CI ignored.
+
+
+## Increment 2146 — SHARED FILE FLUSH STABLE EOF
+- [x] Successful shared ReadWrite input Flush retains terminal pending io.EOF until the next Read.
+- [x] BytesAvailable distinguishes completed Flush EOF from data-bearing deferred EOF after clearing pushback.
+- [x] Reused existing object/object_test.go regressions; no new test file.
+- [x] Duplicate recoveredOperatorPanic declaration verified absent from current main (fixed in Increment 2145).
+- [ ] Focused File tests and full go test pending in synchronized local Go environment; remote GitHub editing cannot execute Go tests. CI ignored.
+- Commits: d54f8d19597e568411d23359f1bb763e5e72cc10; plan 4e913fcb697321c0db39aa032fe06574804b9902.
