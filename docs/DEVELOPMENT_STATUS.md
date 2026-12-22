@@ -9305,3 +9305,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Focused and full local Go tests pending; CI ignored.
 - Completion: regression authoring 100%; runtime verification pending.
 - Test commit: b7ad7219ea77a8ece154e3f6befdf9db257899aa.
+
+
+## Increment 2255 — Shared Flush EOF ownership reset
+- [x] Fixed stale EOF ownership metadata after a shared writer Flush, even when the previous deferred EOF had already been delivered.
+- [x] Added regression in object/object_test.go for readstring EOF ownership followed by Flush-published bytes and flushfile EOF ownership.
+- [ ] Focused and full local Go tests pending; CI ignored.
+- Completion: source and regression 100%; runtime verification pending.
+- Source commit: 9ae4a1f6613f3583d75bee8ee9644d1b64299080.
+- Test commit: aff0e31423351bd3a39695646e455b7f291c73a2.
