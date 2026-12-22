@@ -8831,3 +8831,11 @@
 - 复用 bytes.Buffer；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
 - 测试提交：62b2b827cc87fe5364417c6714404d4ca1911bf7。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2489：无效 WriteDiscardingUnread 计数后的重试可用性
+- 审查无效写入计数、pushback 保留、重试与 BytesAvailable 既有覆盖，确认同一 deferred-read-error 重试路径缺少错误交付前后的可用字节数断言。
+- 扩展 TestFileWriteDiscardingUnreadInvalidCountPreservesPushbackAndDeferredReadError：无效计数保留 pushback/延迟读取错误；有效重试提交 X 后，错误交付前 BytesAvailable=0，交付后 BytesAvailable=1。
+- 沿用既有测试组织，无新增测试函数、fixture 类型或测试文件；无生产逻辑修改。
+- 测试提交：02c4d3acd27a46a005d3abf698d7d58d6564c6e4。
+- Go 测试尚未执行；CI 结果按要求忽略。
