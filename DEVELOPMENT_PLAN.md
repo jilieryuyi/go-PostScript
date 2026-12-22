@@ -10468,3 +10468,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 `object/object_test.go`，复用现有阻塞 endpoint fixture；未新增测试文件、未修改生产代码。
 - [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；按要求忽略 CI 结果。
 - 完成度：测试扩展与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2426 — Close 期间 File 元数据查询的完整锁序列化覆盖
+
+- [x] 扩展既有 `TestConcurrentSharedFileStateQueriesWaitForCloseToFinish`，继续覆盖 Close 阻塞期间所有只读状态/元数据查询。
+- [x] 新增 `HasDeferredDataEOF`、`WasFlushedToEOF`、`HasPendingByte` 与 `DataEOFOrigin` 的并发等待断言。
+- [x] 验证 Close 完成后上述状态查询均返回清理后的值；保留 Access、CloseError 及能力状态的原有断言。
+- [x] 复用同一阻塞 shared endpoint 和同一测试函数；仅修改既有 `object/object_test.go`，无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
+- 完成度：回归测试扩展与远程静态审查完成，运行验证待执行（约 85%）。
