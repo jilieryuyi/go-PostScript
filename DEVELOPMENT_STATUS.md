@@ -6088,3 +6088,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`678f1ba5660841082b16c30c1b22ace42b4b37c4`。
 - 计划提交：`61a0bc232c5bc47ac30a0bcbbddaf12e1ac6ce06`。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-invalid-discard-unread-api-increment-2600.md`。
+
+
+## Increment 2601 — Discard recovery 后建立新的 UnreadByte 历史
+
+- [x] invalid Discard 后 pushback 交付，旧 host-read history 的 UnreadByte 被拒绝。
+- [x] 后续成功 host Read 建立新历史，UnreadByte 可成功并回放新字节。
+- [x] retry Flush 验证新字节仅从 host 读取一次并稳定 EOF。
+- [x] 无生产代码、fixture 或测试文件新增。
+- [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
+- 完成度：静态审查与回归编写 100%；运行验证待执行。
+- 测试提交：`0083623f2a774e6d77dc2408e4b08a83028c840e`、`4b2661d4310a066ea33d3b81986d49ba1fcbbdd7`。
+- 计划提交：`925dc355ec4c72020a58d938e25a0b8b5fb2010c`。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-fresh-unread-history-increment-2601.md`。
