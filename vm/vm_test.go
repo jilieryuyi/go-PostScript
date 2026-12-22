@@ -38058,9 +38058,9 @@ func TestTokenFileOperatorBOSFollowedByASCIIComposites(t *testing.T) {
 						t.Fatalf("dictionary nested array value = %#v; want integer 4", nestedValues[0])
 					}
 				}
-				name := readToken("following ASCII name", object.LiteralNameKind)
-				if name.Value != "x" {
-					t.Fatalf("following ASCII name = %#v; want literal name x", name)
+				name := readToken("following executable ASCII name", object.NameKind)
+				if name.Value != "x" || !name.Executable {
+					t.Fatalf("following ASCII name = %#v; want executable name x", name)
 				}
 				if file.IsClosed() {
 					t.Fatal("file closed before all consecutive composite tokens were read")
