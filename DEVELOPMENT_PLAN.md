@@ -12817,8 +12817,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 vm/vm_test.go 增加 TestExitInsideRepeatNestedInStoppedForNestedInForall，使用两个 forall 元素分别触发相同控制流。
 - [x] 断言 repeat exit 后 stopped 正常返回 false，外层 forall 继续；结果为 10/5/false/20/5/false，且 exit 后对象被丢弃。
 - [x] 检查执行栈和 backing slots 清理；不修改生产代码、不新增测试文件。
-- [ ] 本增量新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
-- 完成度：测试及计划提交完成，验证待反馈（约 85%）。
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；按要求未重复执行。CI 忽略。
+- 完成度：100%。
 - Commit: 3cce53e554da44c67ddcdb2e9dec7f0a3b3c6d23。
 
 
@@ -12827,6 +12827,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 根据用户反馈定位 TestExitInsideStoppedForNestedInForallPreservesOuterForall 的深度差异：实际多出的两个整数 1 是每次 for 的当前迭代值，并非执行栈泄漏。
 - [x] 对照既有 TestForOperatorExitAndExecutionBudget，确认 for 执行 exit 后当前迭代值保留；不改动生产代码。
 - [x] 修正测试预期为 10/1/5/false/20/1/5/false，并保留逐项断言及执行栈/backing slots 清理检查。
-- [ ] 修复后测试等待用户反馈；未执行本地 Go 测试。CI 忽略。
-- 完成度：测试及计划提交完成，验证待反馈（约 85%）。
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；按要求未重复执行。CI 忽略。
+- 完成度：100%。
 - Commit: 7553e3d342fc888a4018f7663eff743522881a15。
+
+
+## Increment 2642 — forall/repeat/stopped 反向嵌套中的 exit
+
+- [x] 覆盖 forall → repeat → stopped → exit，与 Increment 2640 的 forall → stopped → repeat → exit 形成反向嵌套对照。
+- [x] 在现有 vm/vm_test.go 增加 TestExitInsideStoppedNestedInRepeatForallPreservesOuterForall，验证 exit 穿越 stopped 后终止最近 repeat。
+- [x] 断言 stopped 正常返回 false、repeat 后续对象被丢弃、外层 forall 继续第二个元素；结果为 10/5/false/20/5/false。
+- [x] 检查执行栈、backing slots 和 context 执行栈引用清理；不修改生产代码、不新增测试文件。
+- [ ] 新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
+- 完成度：测试及计划提交完成，验证待反馈（约 85%）。
+- Commit: a250637819dcf79720ad92d3bdf3d7f5a2e5d386。
