@@ -7436,3 +7436,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Rechecked current `vm/vm_test.go:36566`: low-byte assignment is `byte(totalSize & 0xff)`; the repeated overflow report is from a checkout without the current main revision.
 - [ ] Run focused object tests and full Go suite locally; remote editing environment cannot execute Go tests. CI ignored.
 - Status: source change committed; runtime verification pending.
+
+
+## Increment 2118 — Array-view access isolation and shared File EOF reconciliation
+- [x] Make each managed Array Slice view snapshot its creation-time access mode while continuing to share backing element storage.
+- [x] Update Array access-state documentation to distinguish aliases from distinct views.
+- [x] Check managed-array destination write access in `astore` before reading/snapshotting array contents.
+- [x] Reuse existing grouped regressions in `object/object_test.go` and `vm/vm_test.go`; no new test file.
+- [x] Audit shared File Flush/BytesAvailable behavior against both reported VM fixtures; current main drains to EOF and latches EOF before availability query.
+- [ ] Run focused object/VM tests and full `go test ./... -count=1 -v -timeout 10s` on a synchronized local checkout; remote GitHub editor cannot execute Go tests.
+- [x] Ignore CI results as requested.
+- Plan archive: `docs/plans/2026-12-22-array-view-access-and-file-flush-reconciliation-increment-2118.md`.
+- Commits: `47dfeb0e3c5d0683d3bb274f04b2d82a1c30dac8`, `de250c3c42c929c25dee9cb24b2bae4d78b578b1`.
+- Status: source changes committed; runtime validation pending. The shared File availability report remains unconfirmed against synchronized main and must be re-run before changing the correct EOF state logic.
