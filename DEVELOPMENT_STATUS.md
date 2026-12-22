@@ -4146,3 +4146,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 验收：定向并发测试重复运行、object 包测试、全仓 go test；忽略 CI。
 - 完成度：计划与静态审查 100%；测试实现及本地验证 0%（整体约 25%）。
 - 计划归档：docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md。
+
+## Increment 2336 implementation update
+- [x] 在 object/object_test.go 复用 blockingFileReader、blockingFileWriter，新增 blocked Read/Write 与 Close 交错测试。
+- [x] 两个子测试均断言端点 I/O 阻塞期间 Close 尚未完成、底层 closer 未被调用；释放 I/O 后，读写先完成、Close 随后完成且底层 Close 仅一次。
+- [ ] 定向测试重复运行、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；忽略 CI。
+- 完成度：计划、测试实现及静态检查完成；运行验证待执行（整体约 80%）。
+- 测试提交：7017c9072367a7288bb9203937db307d2929e01a。
+- 计划归档：docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md。
