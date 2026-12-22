@@ -24291,12 +24291,13 @@ func TestReadWriteFilePartialSharedWriteClearsEOFAndPreservesWriteResult(t *test
 	// A partial discard-unread write must also replace a data-bearing
 	// deferred EOF when a pushed-back final byte is queued. This combines
 	// the partial-commit and deferred-EOF transitions in one shared epoch.
+	partialDiscardErr := errors.New("partial discard write after deferred EOF")
 	for _, tc := range []struct {
 		name     string
 		writeErr error
 		wantErr  error
 	}{
-		{name: "partial write with error", writeErr: errors.New("partial discard write after deferred EOF"), wantErr: errors.New("partial discard write after deferred EOF")},
+		{name: "partial write with error", writeErr: partialDiscardErr, wantErr: partialDiscardErr},
 		{name: "partial short write", wantErr: io.ErrShortWrite},
 	} {
 		t.Run("discard-unread "+tc.name+" clears deferred EOF", func(t *testing.T) {
