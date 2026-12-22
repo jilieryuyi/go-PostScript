@@ -12852,3 +12852,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：测试和计划已提交，验证待反馈（约 85%）。
 - 测试提交：`a10434f17876104a1f53f3840acd41b708d6d45b`。
 - 计划：`docs/plans/2026-12-23-vm-for-exit-through-stopped-repeat-forall-increment-2643.md`。
+
+
+## Increment 2644 — exit 穿越多层 stopped 后终止外层 repeat
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitCrossesNestedStoppedScopesToRepeatPreservesForall`，覆盖 forall → repeat → stopped → stopped → exit。
+- [x] 验证 exit 选择位于两层 stopped 外部的最近 repeat，并同时展开两层 stopped 的待执行工作；两个 stopped 均不产生 false。
+- [x] 使用两个 forall 元素验证外层 forall 在 repeat 被退出后继续；断言结果顺序为 10/5/20/5，嵌套 stopped/repeat 后续对象均被丢弃。
+- [x] 检查执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复；不修改生产代码、不新增测试文件。
+- [ ] 定向与全量 Go 测试等待用户反馈；不重复执行用户已提供的测试。CI 忽略。
+- 完成度：场景审查与回归测试提交完成，运行验证待反馈（约 85%）。
+- 测试提交：`451f2218ca94a3e6612636072e33b4c3375dd728`。
+- 专项计划：`docs/plans/2026-12-23-vm-exit-through-nested-stopped-repeat-increment-2644.md`。
