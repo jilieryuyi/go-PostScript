@@ -53391,15 +53391,15 @@ func TestExitInsideForAcrossNestedStoppedScopesPreservesRepeatAndForall(t *testi
 		}
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
-		actual := make([]object.Object, 0, got)
+		actual := make([]string, 0, got)
 		for index := 0; index < got; index++ {
 			value, peekErr := context.OperandStack.Peek(got - 1 - index)
 			if peekErr != nil {
 				t.Fatalf("read operand %d while diagnosing depth mismatch: %v", index, peekErr)
 			}
-			actual = append(actual, value)
+			actual = append(actual, fmt.Sprintf("%s:%v", value.Kind, value.Value))
 		}
-		t.Fatalf("operand depth after for exit through nested stopped scopes = %d, want %d; actual operands (bottom to top): %#v", got, len(want), actual)
+		t.Fatalf("operand depth after for exit through nested stopped scopes = %d, want %d; actual operands (bottom to top): %v", got, len(want), actual)
 	}
 	for index, expected := range want {
 		got, peekErr := context.OperandStack.Peek(len(want) - 1 - index)
@@ -53480,15 +53480,15 @@ func TestExitCrossesStoppedToForPreservesOuterRepeatAndForall(t *testing.T) {
 		}
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
-		actual := make([]object.Object, 0, got)
+		actual := make([]string, 0, got)
 		for index := 0; index < got; index++ {
 			value, peekErr := context.OperandStack.Peek(got - 1 - index)
 			if peekErr != nil {
 				t.Fatalf("read operand %d while diagnosing stopped-to-for depth mismatch: %v", index, peekErr)
 			}
-			actual = append(actual, value)
+			actual = append(actual, fmt.Sprintf("%s:%v", value.Kind, value.Value))
 		}
-		t.Fatalf("operand depth after exit through stopped to for = %d, want %d; actual operands (bottom to top): %#v", got, len(want), actual)
+		t.Fatalf("operand depth after exit through stopped to for = %d, want %d; actual operands (bottom to top): %v", got, len(want), actual)
 	}
 	for index, expected := range want {
 		got, peekErr := context.OperandStack.Peek(len(want) - 1 - index)
