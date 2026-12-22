@@ -8864,3 +8864,11 @@
 - 沿用现有测试，无新增文件/fixture，无生产代码修改。
 - 测试提交：82a3c19ce84017a70e23fe2758a0256cfe40b051。
 - Go 测试未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2493：重复 discard-unread 重试保持 unread 失效
+- 在 TestReadWriteFileDiscardingUnreadRetriesSharedWriteErrorBeforeDeferredReadError 的每轮部分提交后，增加 pushback/unread eligibility 状态检查及 UnreadByte() 拒绝断言。
+- 确认拒绝旧读取历史不会重新排队 pushback，且 deferred read error 仍保留；后续原有错误交付和输出顺序断言继续覆盖。
+- 无生产代码修改，无新增测试文件或 fixture。
+- 测试提交：c11fe2ee76252c80537749ad3fa4b2cac9a85c73。
+- Go 测试未执行；CI 结果忽略。
