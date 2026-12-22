@@ -11748,3 +11748,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 object/object_test.go 既有测试与 sharedFlushAppendStream；无新增文件、函数或 fixture，无生产代码修改。
 - [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
 - 完成度：回归断言与计划记录已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2551 — 修正部分 Flush 错误时的可见数据断言
+
+- [x] 修复 Increment 2550 暴露的错误断言：底层 Flush 先将 staged 前缀移动到 readable，再返回注入错误；错误路径尚未由 File.Flush 读取，因此不能只检查 readBytes。
+- [x] 每轮失败 Flush 改为检查 readBytes 与 readable 的拼接结果，继续验证 staged 剩余长度及交错追加写入顺序。
+- [x] 保留最终成功 Flush 对 readBytes 实际消费结果 oldnewagain! 的检查，以及 flushfile EOF ownership 断言。
+- [x] 仅修正既有测试断言，无生产代码修改、无新增文件/函数/fixture。
+- [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
+- 完成度：错误断言修正及开发记录已提交，Go 运行验证待本地执行（约 85%）。
