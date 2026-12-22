@@ -50639,7 +50639,7 @@ func TestCloseFileOperatorRejectsInvalidOperandsAtomically(t *testing.T) {
 
 func TestFileCloseConcurrentCallsCloseHostResourceOnce(t *testing.T) {
 	closer := &vmCountingCloser{}
-	file, err := object.NewFile(nil, nil, closer, object.FileWriteOnly)
+	file, err := object.NewFile(nil, &bytes.Buffer{}, closer, object.FileWriteOnly)
 	if err != nil {
 		t.Fatal(err)
 	}
