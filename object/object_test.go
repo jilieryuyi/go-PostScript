@@ -30104,6 +30104,9 @@ func TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErr
 	if !file.eof || file.pendingErr != io.EOF || file.hasPending || file.IsClosed() {
 		t.Fatalf("final state: eof=%v pendingErr=%v pending=%v closed=%v; want stable EOF and open", file.eof, file.pendingErr, file.hasPending, file.IsClosed())
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after final Flush EOF = %d, %v; want exhausted/unknown (-1)", available, err)
+	}
 }
 
 func TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder(t *testing.T) {
