@@ -9324,3 +9324,11 @@
 - 验证成功重试后 canUnread、hasPending、coalescePending 均为 false。
 - 仅修改现有 object/object_test.go，无生产代码修改、无新增文件/函数/fixture。测试提交：`c5af99c4cbf7eb100f82525471b08c2c270cae03`。
 - Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2544：部分 Flush 后切换普通 Write 完成 discard-unread 后缀
+
+- 在既有共享读写 partial Flush 测试中，WriteDiscardingUnread 部分提交 Z 并返回 writer error 后，改用普通 Write 提交后缀 W。
+- 验证暂存数据仍为 YZW，后续 partial Flush 发布顺序仍为 XYZW；pushback/unread/coalesce 状态清理，deferred read error 保留并按原顺序交付。
+- 仅修改现有 object/object_test.go，无生产代码修改、无新增文件/函数/fixture。测试提交：`b954640d75d6ce427cf50fede38f59d6f3de450a`。
+- Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
