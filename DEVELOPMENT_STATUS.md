@@ -3363,3 +3363,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - VM commit: e3bd1f706e5c89970fedd1adcf9d7b17f1de8d36.
 - Test commit: 8a25d8618585b8569ce90075228793f50dd44de7.
 - Plan: docs/plans/2026-12-22-distinguish-normal-and-failed-file-close-increment-2166.md.
+
+
+## Increment 2167 — IMPLEMENTED / VALIDATION PENDING
+- [x] First EOF-triggered Close error is still returned by the operation that observes EOF.
+- [x] Subsequent reads of a terminally closed readable file return stable EOF.
+- [x] read retry returns false; readline retry returns empty/false.
+- [x] Closed-file operator matrix and CR lookahead behavior retained.
+- [ ] Focused and full Go tests not run; CI ignored.
+- Revert object state commit: e7b668f96eec37eaab7f9a2033e62a64bf08051f.
+- VM commit: 7cc927f971093850b5a39ab99c9d416306aed290.
+- Regression commit: cf72a464724a1cd9108e4c7130b77f9162650659.
+- Plan: docs/plans/2026-12-22-stable-eof-after-terminal-close-error-increment-2167.md.
