@@ -21200,3 +21200,68 @@ func TestFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 		t.Fatalf("underlying Close calls = %d; want exactly 1", closer.calls)
 	}
 }
+
+
+// closeSerializingReader blocks an in-flight File.Read until the test releases it.
+type closeSerializingReader struct {
+	entered chan struct{}
+	release chan struct{}
+}
+
+func (r *closeSerializingReader) Read(p []byte) (int, error) {
+	close(r.entered)
+	<-r.release
+	return copy(p, []byte("x")), nil
+}
+
+func TestFileCloseWaitsForInFlightRead(t *testing.T) {
+	reader := &closeSerializingReader{entered: make(chan struct{}), release: make(chan struct{})}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	type readResult struct {
+		n   int
+		err error
+		data byte
+	}
+	readDone := make(chan readResult, 1)
+	go func() {
+		var buffer [1]byte
+		n, readErr := file.Read(buffer[:])
+		readDone <- readResult{n: n, err: readErr, data: buffer[0]}
+	}()
+	select {
+	case <-reader.entered:
+	case <-time.After(time.Second):
+		t.Fatal("Read did not enter the blocking underlying reader")
+	}
+
+	closeStarted := make(chan struct{})
+	closeDone := make(chan error, 1)
+	go func() {
+		close(closeStarted)
+		closeDone <- file.Close()
+	}()
+	<-closeStarted
+
+	select {
+	case err := <-closeDone:
+		t.Fatalf("Close completed while Read was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(reader.release)
+	read := <-readDone
+	if read.n != 1 || read.err != nil || read.data != 'x' {
+		t.Fatalf("Read = %d, %q, %v; want 1, x, nil", read.n, read.data, read.err)
+	}
+	if err := <-closeDone; err != nil {
+		t.Fatalf("Close after Read: %v", err)
+	}
+	if !file.IsClosed() || file.CanRead() || file.CanWrite() {
+		t.Fatalf("terminal state: closed=%v readable=%v writable=%v; want true/false/false",
+			file.IsClosed(), file.CanRead(), file.CanWrite())
+	}
+}
