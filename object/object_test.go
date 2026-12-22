@@ -6076,8 +6076,8 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 				if err != nil {
 					t.Fatalf("%s Values with %v: %v", name, access, err)
 				}
-				if snapshot != nil || len(snapshot) != 0 {
-					t.Fatalf("%s Values with %v = %#v (nil=%v, len=%d), want nil empty snapshot", name, access, snapshot, snapshot == nil, len(snapshot))
+				if snapshot == nil || len(snapshot) != 0 {
+					t.Fatalf("%s Values with %v = %#v (nil=%v, len=%d), want non-nil empty snapshot", name, access, snapshot, snapshot == nil, len(snapshot))
 				}
 			}
 			for _, access := range []Access{ExecuteOnly, NoAccess} {
@@ -6108,8 +6108,8 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 			if err != nil {
 				t.Fatalf("ExecutableValues with %v: %v", access, err)
 			}
-			if snapshot != nil || len(snapshot) != 0 {
-				t.Fatalf("ExecutableValues with %v = %#v, want nil empty snapshot", access, snapshot)
+			if snapshot == nil || len(snapshot) != 0 {
+				t.Fatalf("ExecutableValues with %v = %#v, want non-nil empty snapshot", access, snapshot)
 			}
 		}
 		for _, access := range []Access{NoAccess} {
@@ -6152,8 +6152,8 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 				if err != nil {
 					t.Fatalf("%s Bytes with %v: %v", name, access, err)
 				}
-				if snapshot != nil || len(snapshot) != 0 {
-					t.Fatalf("%s Bytes with %v = %#v (nil=%v, len=%d), want nil empty snapshot", name, access, snapshot, snapshot == nil, len(snapshot))
+				if snapshot == nil || len(snapshot) != 0 {
+					t.Fatalf("%s Bytes with %v = %#v (nil=%v, len=%d), want non-nil empty snapshot", name, access, snapshot, snapshot == nil, len(snapshot))
 				}
 			}
 			for _, access := range []Access{ExecuteOnly, NoAccess} {
@@ -6181,8 +6181,8 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 			if err != nil {
 				t.Fatalf("ExecutableBytes with %v: %v", access, err)
 			}
-			if snapshot != nil || len(snapshot) != 0 {
-				t.Fatalf("ExecutableBytes with %v = %#v, want nil empty snapshot", access, snapshot)
+			if snapshot == nil || len(snapshot) != 0 {
+				t.Fatalf("ExecutableBytes with %v = %#v, want non-nil empty snapshot", access, snapshot)
 			}
 		}
 		for _, access := range []Access{NoAccess} {
@@ -6202,8 +6202,8 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 	t.Run("empty success differs from nil receiver failure", func(t *testing.T) {
 		array := ArrayFrom(nil)
 		arrayValues, arrayErr := array.Values()
-		if arrayErr != nil || arrayValues != nil {
-			t.Fatalf("empty Array.Values = %#v, %v; want nil, nil", arrayValues, arrayErr)
+		if arrayErr != nil || arrayValues == nil {
+			t.Fatalf("empty Array.Values = %#v, %v; want non-nil empty snapshot, nil", arrayValues, arrayErr)
 		}
 		var nilArray *Array
 		if nilValues, err := nilArray.Values(); err == nil || nilValues != nil {
@@ -6211,8 +6211,8 @@ func TestEmptyCompositeSnapshotSemantics(t *testing.T) {
 		}
 		value := NewString(nil)
 		stringBytes, stringErr := value.Bytes()
-		if stringErr != nil || stringBytes != nil {
-			t.Fatalf("empty String.Bytes = %#v, %v; want nil, nil", stringBytes, stringErr)
+		if stringErr != nil || stringBytes == nil {
+			t.Fatalf("empty String.Bytes = %#v, %v; want non-nil empty snapshot, nil", stringBytes, stringErr)
 		}
 		var nilString *String
 		if nilBytes, err := nilString.Bytes(); err == nil || nilBytes != nil {
