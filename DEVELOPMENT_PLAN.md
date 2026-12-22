@@ -12385,3 +12385,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：三项失败原因已按状态机修复并提交；运行验证待执行（约 90%）。
 - 代码提交：`3230a43a766dbcd59b850ebca79b7ff17263d4ff`、`52240585df62a6157cf3b99bec550756e6bae096`。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-pushback-unread-recovery-increment-2604.md`。
+
+
+## Increment 2605 — Successful partial Discard followed by drain data+error
+
+- [x] 审计共享 ReadWrite Flush 的顺序：writer Flush 发布新输入，Buffered/Discard 成功推进后，同一次 Flush 继续 host Read drain。
+- [x] 在既有 `object/object_test.go` 新增 `TestReadWriteFileSharedFlushPartialDiscardThenDrainDataAndErrorPreservesPushback`，复用 `sharedFlushPartialDiscardStream`，无新增 fixture 或测试文件。
+- [x] 覆盖初始读取并 pushback `a)，写入发布 `bc)，Discard 成功消费 `b)，随后同一次 Flush 的 host Read 返回 `c` + non-EOF error。
+- [x] 断言 pushback `a` 保留且仍先于错误后的 retry；host unread history 因 Discard 已推进而撤销，host Read history 精确为 `ac`。
+- [x] 断言 retry 不重复 Discard/Read，最终建立稳定 flushfile EOF，文件保持打开。
+- [ ] 执行该用例、Increment 2591–2605 共享 Flush 回归及 `go test ./... -count=1 -v -timeout 10s`；当前通过 GitHub 源码接口提交，未执行本地 Go 测试，CI 结果忽略。
+- [ ] 后续继续审查 Discard 完整推进+error 与 data+non-EOF error 的错误优先级组合，以及重复 retry 的 pushback/unread history。
+- 完成度：静态状态机审查和组合回归编写完成；运行验证待执行（约 95%）。
+- 代码提交：`c1b51fac2c64682bf9b6fc9ba71106618b36db14`。
