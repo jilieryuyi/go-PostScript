@@ -9306,4 +9306,4 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 检查操作数顺序、执行栈清理、backing slots 清零和 context 执行栈引用恢复。
 - 复用 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码。
 - 本地 Go 测试未执行；等待用户全量测试反馈。CI 忽略。
-- Test commit: b5f7ab89b484fbcfeb9b2da12ad0ed57329eb1a7。
+- Test commits: b5f7ab89b484fbcfeb9b2da12ad0ed57329eb1a7、b9e42d0a27b9b16f5d4e3b0857685d33e687bd70（作用域编号澄清）。
