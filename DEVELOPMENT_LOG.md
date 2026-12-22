@@ -8043,3 +8043,13 @@
 - 复用 `sharedWriteCountStream`，只修改既有测试文件，未修改生产代码、未新增测试文件。
 - 测试提交：`ff2bd8ce75eddb3956667b848b74679964f74638`；补充错误组合断言提交：`945262e92a7aef787335e5523321b55d60f1828e`。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
+
+
+## 2026-12-22 — Increment 2396：非法 Write 计数恢复后的 deferred EOF 周期重建
+- 复核发现既有 `TestReadWriteFileInvalidWriteCountsPreserveDeferredEOFAndPushback` 已覆盖负数/越界计数时保留 data-bearing EOF 与 Pushback，但缺少非法计数后的有效写入重试。
+- 扩展该既有测试：非法计数后将 writer count 修正为 1 并写入 `x`，断言旧 EOF、pendingDataEOF、observedDataEOF、dataEOFOrigin 和 flushEOF 元数据清除。
+- 验证 pushback `a` 保留且 coalescePending 开启；`BytesAvailable` 计数包含 pushback 和新输出；合并读取严格得到 `ax`。
+- 新输出伴随的 data-bearing EOF 再次延迟到下一次 Read；最终 EOF 状态稳定、Pushback/coalescing 清空、File 仍开放。
+- 仅扩展既有 `object/object_test.go`，复用 `sharedWriteCountStream`，未修改生产代码、未新增测试文件。
+- 测试提交：`514f92e66c91b35d1563ad4455e63715183f9336`。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
