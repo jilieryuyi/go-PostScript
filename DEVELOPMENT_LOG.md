@@ -6636,3 +6636,12 @@
 - Added direct shared-endpoint assertions to the two shared Flush/Close regression tests.
 - Left the four-read sequence fixture expectation intact pending a real runtime trace; no speculative test weakening.
 - Plan: docs/plans/2026-12-22-file-flush-regression-and-vm-syntax-increment-2109.md. Runtime tests unavailable in remote-edit workflow; CI ignored.
+
+
+## 2026-12-22 — Increment 2110
+- Reconciled the latest three File.Flush/Close diagnostics against the current main source.
+- Verified ordinary data+error Flush returns after one host Read and retry drains remaining data/EOF.
+- Verified shared ReadWrite Flush publishes output before returning the deferred input error, without consuming published bytes; pushback and pending error remain available.
+- Verified Close performs terminal cleanup after attempting endpoint Flush/Close.
+- Rechecked the VM t.Run block at the reported parser location; closure is balanced, and the same multiline closure parses under gofmt.
+- No assertions were weakened. Runtime validation against the exact main commit remains pending because no repository checkout is available in this environment. CI ignored.
