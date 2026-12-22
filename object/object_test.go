@@ -15395,6 +15395,31 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		}
 	})
 
+	t.Run("repeated shared writer Flush renews flushfile EOF ownership", func(t *testing.T) {
+		stream := &sharedFlushAppendStream{staged: []byte("a"), eofWithData: true}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		if err := file.Flush(); err != nil { t.Fatalf("first Flush: %v", err) }
+		if stream.flushes != 1 || stream.readCalls != 1 || string(stream.readBytes) != "a" {
+			t.Fatalf("after first Flush: flushes=%d readCalls=%d readBytes=%q; want one publication and one drain read", stream.flushes, stream.readCalls, stream.readBytes)
+		}
+		if !file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" || file.pendingErr != io.EOF || file.IsClosed() {
+			t.Fatalf("first EOF state: flushed=%v origin=%q pendingErr=%v closed=%v; want open flushfile EOF", file.WasFlushedToEOF(), file.DataEOFOrigin(), file.pendingErr, file.IsClosed())
+		}
+		if err := file.Flush(); err != nil { t.Fatalf("second Flush without staged bytes: %v", err) }
+		if stream.flushes != 2 || stream.readCalls != 2 || string(stream.readBytes) != "a" {
+			t.Fatalf("after second Flush: flushes=%d readCalls=%d readBytes=%q; want a fresh EOF probe without duplicate data consumption", stream.flushes, stream.readCalls, stream.readBytes)
+		}
+		if !file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" || file.pendingErr != io.EOF || file.hasPending || file.canUnread || file.IsClosed() {
+			t.Fatalf("second EOF state: flushed=%v origin=%q pendingErr=%v pending=%v canUnread=%v closed=%v; want renewed flushfile EOF and open file", file.WasFlushedToEOF(), file.DataEOFOrigin(), file.pendingErr, file.hasPending, file.canUnread, file.IsClosed())
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF { t.Fatalf("Read after second Flush = %d, %v; want EOF", n, err) }
+		if stream.readCalls != 2 || file.DataEOFOrigin() != "flushfile" || !file.WasFlushedToEOF() || file.IsClosed() {
+			t.Fatalf("after EOF delivery: readCalls=%d origin=%q flushed=%v closed=%v; want stable ownership without another host read or close", stream.readCalls, file.DataEOFOrigin(), file.WasFlushedToEOF(), file.IsClosed())
+		}
+	})
+
 	t.Run("shared Flush replaces deferred data EOF after publishing new bytes", func(t *testing.T) {
 		stream := &sharedFlushAppendStream{readable: []byte("a"), staged: []byte("b"), eofWithData: true}
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
