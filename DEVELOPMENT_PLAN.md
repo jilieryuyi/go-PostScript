@@ -8597,5 +8597,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修复 readline 的 Bare-CR lookahead 回推：成功 UnreadByte 后立即记录 readline EOF owner，使后续字符串读取即使消费回推字节并继续读到终止 EOF，也不会夺取上游文件关闭权。
 - [x] 复用现有 TestFileStringReadersPropagateCloseErrorsAfterPartialEOF、TestReadLineBareCRPushbackIsConsumedByStringReaders 及既有 EOF/Flush 所有权测试；未新建测试文件。
 - [ ] 执行上述专项测试及完整 go test ./... -count=1 -v -timeout 10s；GitHub 文件接口不能执行 Go 命令，忽略 CI。
-- 状态：生产代码已提交 main；测试待本地执行。
-- 提交：62acdb517f9156a2992b0e7897a173eef002db45。
+- [x] 后续审查：同步修正 readstring/readhexstring 注释，明确本次调用首次取得 data+EOF 时仍由当前操作负责 Close 及传播 Close 错误；入口已存在的上游 EOF 仍保持原 owner。
+- 状态：生产代码与语义注释已提交 main；测试待本地执行（当前容器无法解析 github.com，不能克隆仓库运行 Go 测试）。
+- 提交：62acdb517f9156a2992b0e7897a173eef002db45、01ded21c6df66abc375cde35092f40be5d48bb50。
