@@ -24969,6 +24969,70 @@ func TestFileWriteDiscardingUnreadInvalidCountPreservesDeferredEOF(t *testing.T)
 	}
 }
 
+func TestReadWriteFileDiscardingUnreadPartialRetryReopensDeferredDataEOF(t *testing.T) {
+	writeErr := errors.New("partial discarding write after deferred data EOF")
+	stream := &sharedWriteCountStream{
+		writeCount: 1,
+		writeErr:   writeErr,
+		data:       []byte("a"),
+		eofWithData: true,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !file.HasDeferredDataEOF() {
+		t.Fatal("initial Read did not defer data-bearing EOF")
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	if n, err := file.WriteDiscardingUnread([]byte("XY")); n != 1 || !errors.Is(err, writeErr) {
+		t.Fatalf("partial WriteDiscardingUnread = %d, %v; want committed X and original write error", n, err)
+	}
+	if file.hasPending || file.pendingErr == io.EOF || file.pendingDataEOF || file.eof ||
+		file.IsClosed() || string(stream.data) != "X" {
+		t.Fatalf("state after partial commit: pending=%v pendingErr=%v dataEOF=%v eof=%v closed=%v data=%q; want pushback and stale EOF cleared, X committed, file open",
+			file.hasPending, file.pendingErr, file.pendingDataEOF, file.eof, file.IsClosed(), stream.data)
+	}
+	if file.HasDeferredDataEOF() {
+		t.Fatal("committed discarding write did not reopen shared input epoch")
+	}
+
+	stream.writeCount = 1
+	stream.writeErr = nil
+	if n, err := file.WriteDiscardingUnread([]byte("Y")); n != 1 || err != nil {
+		t.Fatalf("retry unwritten suffix = %d, %v; want 1, nil", n, err)
+	}
+	if got := string(stream.data); got != "XY" {
+		t.Fatalf("committed shared bytes after retry = %q; want XY exactly once and in order", got)
+	}
+	if file.pendingErr == io.EOF || file.pendingDataEOF || file.eof || file.IsClosed() {
+		t.Fatalf("state after suffix retry: pendingErr=%v dataEOF=%v eof=%v closed=%v; want open non-EOF epoch",
+			file.pendingErr, file.pendingDataEOF, file.eof, file.IsClosed())
+	}
+	var committed [2]byte
+	if n, err := file.Read(committed[:]); n != 2 || err != nil || string(committed[:]) != "XY" {
+		t.Fatalf("Read committed output = %d, %q, %v; want exactly XY", n, committed[:], err)
+	}
+	if len(stream.data) != 0 {
+		t.Fatalf("remaining shared endpoint data = %q; want empty", stream.data)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after committed output = %d, %v; want EOF", n, err)
+	}
+	if !file.eof || file.pendingErr != nil || file.IsClosed() {
+		t.Fatalf("final state: eof=%v pendingErr=%v closed=%v; want stable EOF and open file",
+			file.eof, file.pendingErr, file.IsClosed())
+	}
+}
+
 func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
 	t.Run("blocked Read completes before Close", func(t *testing.T) {
 		reader := &blockingFileReader{started: make(chan struct{}), release: make(chan struct{})}
