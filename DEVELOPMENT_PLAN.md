@@ -8530,3 +8530,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 移除 Increment 2236 的额外 deferredDataEOFClose 标记和对应读写逻辑，避免跨调用遗留归属状态。
 - [ ] 本地 gofmt -w object/file.go vm/operator.go；运行三个本轮失败测试、token/readline 遗留 EOF 所有权测试、Close 错误传播测试和完整 go test ./... -count=1 -v -timeout 10s。当前接口不能执行 Go 测试；忽略 CI。
 - 状态：代码和计划已提交 main，测试待本地验证。
+
+
+## Increment 2238 — 修正 readhexstring 延迟 EOF 的操作归属
+- [x] 核对本轮失败与 main 当前实现：readhexstring 在入口判断 EOF 是否由前序操作遗留时，错误地将 `readstring` 作为自身操作名；因此同一个 readhexstring 首次精确填满目标后留下的 EOF，会被下一次 readhexstring 误判为外部继承状态。
+- [x] 将 readhexstring 的归属比较修正为 `readhexstring`；readstring 的比较保持为 `readstring`。不改变 token/readline 留下的 EOF 由原操作持有的规则。
+- [x] 复用既有 `TestStringReadersDeferEOFWhenDestinationFillsExactly`、`TestFileReadOperatorsCloseInputOnImmediateEOF` 和已有跨操作 EOF 所有权测试；不新增测试文件。
+- [ ] 继续排查本轮 immediate-EOF/readhexstring 失败是否与该分支同源；在可执行 Go 的工作区运行两个报告测试及相关 token/readline EOF 所有权测试，然后运行完整 `go test ./... -count=1 -v -timeout 10s`。GitHub 文件接口不能执行 Go 命令；不采纳 CI 结果。
+- 状态：readhexstring 归属比较修复已提交 main；本地专项及全量测试尚未执行。
+- 提交：852f6858487d2c0528d5873ccd7bd97dfaf30590。
