@@ -5827,3 +5827,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 根因是 reader wrapper 与原始 stream 分别传入 NewFile，破坏 sameFileEndpoint 检测，sharedIO=false；Flush 未走共享端点状态更新路径。
 - 测试提交：`559d6fe4f37660c67ee1465fd7fcbdb485a3018d`；计划提交：`f958e064fcd4de2aa57e76eebf9c362c52d357f6`。
 - [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2566 — DIAGNOSTIC ASSERTIONS COMMITTED / ROOT CAUSE UNCONFIRMED
+- 目标用例新增前置断言：file.sharedIO 必须为 true，且 writer 必须实现 Flush() error。
+- 目的是确认 partial Flush 失败后 EOF 元数据未清除是否确由 shared endpoint 识别/Flush 接口分派导致；当前仅凭失败状态不能可靠断言生产逻辑缺陷。
+- 测试提交：`af543761e6bf5986aa272fe2e894ae62ea77c3ed`；计划提交：`94fcee3f2a0cfdcf70df510ac6f95db30843edfb`。
+- [ ] 等待本地 Go 定向测试结果及全量测试结果；不将 CI 结果作为验收依据。
