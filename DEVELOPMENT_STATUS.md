@@ -4125,3 +4125,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：断言与计划记录完成；本地运行验证待执行（约 80%）。
 - 测试提交：fa513441db336fef978ad2d1e868407ee429a558。
 - 计划归档：docs/plans/2026-12-22-failed-close-access-capabilities-increment-2334.md。
+
+
+## Increment 2335 — 所有访问模式下关闭失败的能力撤销
+- [x] 在既有生命周期测试中增加表驱动覆盖：ReadOnly、WriteOnly、ReadWrite。
+- [x] 验证各模式关闭前的 CanRead/CanWrite 能力符合访问模式。
+- [x] 验证底层 Close 报错后 Access 保持原值、IsClosed 为 true，且 CanRead/CanWrite 均为 false。
+- [x] 验证底层 Close 仍只调用一次。
+- [ ] 本地执行定向生命周期测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s；忽略 CI。
+- 完成度：表驱动回归覆盖已添加并回读；本地运行验证待执行（约 90%）。
+- 测试提交：a24ba65c3a2d1a5d14250fdff826ceb251efd003。
+- 计划归档：docs/plans/2026-12-22-failed-close-capabilities-all-access-modes-increment-2335.md。
