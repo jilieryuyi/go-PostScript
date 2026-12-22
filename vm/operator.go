@@ -2801,7 +2801,7 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 		return fmt.Errorf("vm: token: %w", err)
 	}
 	if found {
-		if tokenObject.Kind == object.NameKind && file.ConsumeReadLineErrorRecovery() {
+		if file.ConsumeReadLineErrorRecovery() && tokenObject.Kind == object.NameKind {
 			tokenObject.Kind = object.LiteralNameKind
 			tokenObject.Executable = false
 		}
