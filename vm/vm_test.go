@@ -37792,17 +37792,15 @@ func TestTokenFileOperatorBOSFollowedByASCIIObject(t *testing.T) {
 	for _, encoding := range encodings {
 		for _, extended := range []bool{false, true} {
 			headerName := "normal"
-			headerSize := 4
 			if extended {
 				headerName = "extended"
-				headerSize = 8
 			}
 			t.Run(encoding.name+"/"+headerName, func(t *testing.T) {
-				var source []byte
 				littleEndian := encoding.typ == 129 || encoding.typ == 131
+				var source []byte
 				if extended {
 					if littleEndian {
-						source = []byte{encoding.typ, 0, 1, 16, 0, 0, 0, 0}
+						source = []byte{encoding.typ, 0, 1, 0, 16, 0, 0, 0}
 					} else {
 						source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
 					}
@@ -37811,39 +37809,77 @@ func TestTokenFileOperatorBOSFollowedByASCIIObject(t *testing.T) {
 				} else {
 					source = []byte{encoding.typ, 1, 0, 12}
 				}
-				source = append(source, 1, 0, 0, 0, 0, 0, 0, 42, 'x')
+				integerRecord := []byte{1, 0, 0, 0, 0, 0, 0, 42}
+				if littleEndian {
+					integerRecord = []byte{1, 0, 0, 0, 42, 0, 0, 0}
+				}
+				source = append(source, integerRecord...)
+				source = append(source, 'x', ' ')
+
 				file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
 				if err != nil {
-			t.Fatal(err)
-		}
+					t.Fatal(err)
+				}
 				context, err := NewExecutionContext(8, 2, 32)
 				if err != nil {
-			t.Fatal(err)
-		}
+					t.Fatal(err)
+				}
 				interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
 				if err != nil {
-			t.Fatal(err)
-		}
-				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
-				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
-				if err := interpreter.Execute(program); err != nil { t.Fatalf("first token (BOS): %v", err) }
-				if context.OperandStack.Len() != 2 { t.Fatalf("first token stack = %#v; want BOS wrapper and true", context.OperandStack.values) }
-				wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
-				if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 1 || flag.Kind != object.BooleanKind || flag.Value != true {
-					t.Fatalf("BOS result = %#v / %#v; want one-element wrapper / true", wrapper, flag)
+					t.Fatal(err)
 				}
-				if root := wrapper.Children[0]; root.Kind != object.IntegerKind || root.Value != int64(42) {
+				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+				readToken := func(label string) (object.Object, object.Object) {
+					t.Helper()
+					if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+						t.Fatal(err)
+					}
+					if err := interpreter.Execute(program); err != nil {
+						t.Fatalf("%s token: %v", label, err)
+					}
+					if context.OperandStack.Len() != 2 {
+						t.Fatalf("%s stack = %#v; want token and true", label, context.OperandStack.values)
+					}
+					token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
+					context.OperandStack.Clear()
+					if flag.Kind != object.BooleanKind || flag.Value != true {
+						t.Fatalf("%s flag = %#v; want true", label, flag)
+					}
+					return token, flag
+				}
+
+				wrapper, _ := readToken("BOS")
+				if wrapper.Kind != object.ArrayKind {
+					t.Fatalf("BOS wrapper kind = %s; want array", wrapper.Kind)
+				}
+				var root object.Object
+				if runtimeArray, ok := wrapper.Value.(*object.Array); ok && runtimeArray != nil {
+					if runtimeArray.Len() != 1 {
+						t.Fatalf("BOS runtime wrapper length = %d; want 1", runtimeArray.Len())
+					}
+					root, err = runtimeArray.Get(0)
+					if err != nil {
+						t.Fatalf("BOS runtime wrapper root: %v", err)
+					}
+				} else if wrapper.Value == nil {
+					if len(wrapper.Children) != 1 {
+						t.Fatalf("BOS inline wrapper length = %d; want 1", len(wrapper.Children))
+					}
+					root = wrapper.Children[0]
+				} else {
+					t.Fatalf("BOS wrapper payload = %T; want runtime or inline array", wrapper.Value)
+				}
+				if root.Kind != object.IntegerKind || root.Value != int64(42) {
 					t.Fatalf("BOS root = %#v; want integer 42", root)
 				}
-				if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil { t.Fatal(err) }
-				if err := interpreter.Execute(program); err != nil { t.Fatalf("second token (following ASCII name): %v", err) }
-				if context.OperandStack.Len() != 4 { t.Fatalf("second token stack = %#v; want BOS wrapper, true, name, true", context.OperandStack.values) }
-				name, nameFlag := context.OperandStack.values[2], context.OperandStack.values[3]
-				if name.Kind != object.LiteralNameKind || name.Value != "x" || nameFlag.Kind != object.BooleanKind || nameFlag.Value != true {
-					t.Fatalf("following ASCII token = %#v / %#v; want literal name x / true", name, nameFlag)
+
+				name, _ := readToken("following ASCII name")
+				if name.Kind != object.NameKind || name.Value != "x" || !name.Executable {
+					t.Fatalf("following ASCII token = %#v; want executable name x", name)
 				}
-				if file.IsClosed() { t.Fatal("file closed before following ASCII token was read") }
-				_ = headerSize
+				if file.IsClosed() {
+					t.Fatal("file closed before following ASCII token was read")
+				}
 			})
 		}
 	}
