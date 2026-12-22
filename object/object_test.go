@@ -15445,6 +15445,82 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		}
 	})
 
+	t.Run("partial shared Write retry survives partial Flush publication error", func(t *testing.T) {
+		writeErr := errors.New("shared Write accepted prefix then failed")
+		flushErr := errors.New("shared Flush published prefix then failed")
+		stream := &sharedFlushAppendStream{
+			readable: []byte("a"),
+			eofWithData: true,
+			writeLimit: 1,
+			writeErr: writeErr,
+			flushLimit: 1,
+			flushErr: flushErr,
+		}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte before partial Write: %v", err)
+		}
+		if n, err := file.Write([]byte("xy")); n != 1 || !errors.Is(err, writeErr) {
+			t.Fatalf("partial Write = %d, %v; want accepted x and writer error", n, err)
+		}
+		if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending ||
+			string(stream.staged) != "x" || file.pendingErr != nil || file.eof {
+			t.Fatalf("state after partial Write: pending=%v byte=%q coalesce=%v staged=%q pendingErr=%v eof=%v",
+				file.hasPending, file.pendingByte, file.coalescePending, stream.staged, file.pendingErr, file.eof)
+		}
+
+		stream.writeErr = nil
+		if n, err := file.Write([]byte("y")); n != 1 || err != nil {
+			t.Fatalf("retry unaccepted Write suffix = %d, %v; want 1, nil", n, err)
+		}
+		if string(stream.staged) != "xy" {
+			t.Fatalf("staged bytes after suffix retry = %q; want xy", stream.staged)
+		}
+
+		if err := file.Flush(); !errors.Is(err, flushErr) {
+			t.Fatalf("partial-publication Flush = %v; want %v", err, flushErr)
+		}
+		if stream.flushes != 1 || string(stream.readable) != "x" || string(stream.staged) != "y" ||
+			!file.hasPending || file.pendingByte != 'a' || !file.coalescePending ||
+			file.pendingErr != nil || file.pendingDataEOF || file.eof || file.flushEOF ||
+			file.DataEOFOrigin() != "" {
+			t.Fatalf("state after partial Flush error: flushes=%d readable=%q staged=%q pending=%v byte=%q coalesce=%v pendingErr=%v dataEOF=%v eof=%v flushEOF=%v origin=%q; want a queued, x published, y staged, and fresh EOF epoch",
+				stream.flushes, stream.readable, stream.staged, file.hasPending, file.pendingByte,
+				file.coalescePending, file.pendingErr, file.pendingDataEOF, file.eof, file.flushEOF, file.DataEOFOrigin())
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 2 {
+			t.Fatalf("BytesAvailable after partial Flush error = %d, %v; want pushback a plus published x", available, err)
+		}
+
+		stream.flushErr = nil
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry Flush: %v", err)
+		}
+		if stream.flushes != 2 || string(stream.readBytes) != "xy" ||
+			len(stream.readable) != 0 || len(stream.staged) != 0 ||
+			file.hasPending || file.coalescePending || !file.flushEOF ||
+			file.pendingErr != io.EOF || file.DataEOFOrigin() != "flushfile" ||
+			!file.WasFlushedToEOF() || file.IsClosed() {
+			t.Fatalf("state after retry Flush: flushes=%d readBytes=%q readable=%q staged=%q pending=%v coalesce=%v flushEOF=%v pendingErr=%v origin=%q flushed=%v closed=%v; want x and y drained once, pushback discarded, and flushfile EOF",
+				stream.flushes, stream.readBytes, stream.readable, stream.staged, file.hasPending, file.coalescePending,
+				file.flushEOF, file.pendingErr, file.DataEOFOrigin(), file.WasFlushedToEOF(), file.IsClosed())
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after retry Flush = %d, %v; want stable EOF", n, err)
+		}
+		if string(stream.readBytes) != "xy" || stream.readCalls != 2 || file.IsClosed() {
+			t.Fatalf("final state: readBytes=%q readCalls=%d closed=%v; want no duplicate reads and open file",
+				stream.readBytes, stream.readCalls, file.IsClosed())
+		}
+	})
+
 	t.Run("pushback combines in order with bytes appended by write", func(t *testing.T) {
 		stream := bytes.NewBufferString("a")
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
