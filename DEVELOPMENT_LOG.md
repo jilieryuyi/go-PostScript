@@ -6465,3 +6465,12 @@
 - Source commit: 06895f9ac1294556a6265d043b18d7659d563b8d.
 - Runtime tests and hosted CI validation pending.
 - Plan archive: docs/plans/2026-12-22-closefile-flush-error-finalization-increment-2090.md.
+
+
+## 2026-12-22 — Increment 2091
+- Extended the existing VM shared ReadWrite flush-publishing endpoint helper with a counted Close operation.
+- Added VM coverage for read/unread pushback followed by closefile; verified the file operand is consumed and shared Flush/Close each run exactly once.
+- Verified an empty-stack closefile attempt fails without repeating endpoint operations.
+- Source commit: ab25913c731019e9d829b0b74362fb7d4a5b9120.
+- Runtime tests and hosted CI validation pending.
+- Plan archive: docs/plans/2026-12-22-closefile-shared-pushback-lifecycle-increment-2091.md.
