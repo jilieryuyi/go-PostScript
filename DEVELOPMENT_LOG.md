@@ -6716,3 +6716,10 @@
 - Final test fixture commits: `4fe8dd64d5a07acc7958c5c3d35bdc5986438311` and `8c5de22fec13509101c678e1e1a7374fa95abedb`; the final main state restores the unrelated test constructor and sets only the interval-view overflow case to operand limit 3.
 
 - Renamed the VM nested-view regression to `TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndSharedAccess` so the test name matches its assertions under shared access semantics (`df8a4903cb0d944086d710d310b0e192f7416e02`).
+
+
+## 2026-12-22 — Increment 2121
+- Re-audited current main against the repeated 268-failure report. The three representative outcomes cannot be produced by the checked-in main source: Array.Slice returns the same accessState pointer; dictstack and getinterval use that Slice; aload checks available capacity before mutating the operand stack.
+- Confirmed the current interval-view overflow test constructs a two-element view, places two operands on a stack with limit 3, and the operator preflight requires two additional slots, so it must return ErrStackOverflow without mutation.
+- The local failure output therefore does not identify the code currently checked in on GitHub main, or the local checkout has uncommitted/partially synchronized source. Need exact local HEAD and git status before any further production edits.
+- No source change made: avoid weakening correct tests or changing correct operator behavior without a reproducible main-branch defect. CI ignored.
