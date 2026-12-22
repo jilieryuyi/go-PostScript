@@ -9940,3 +9940,11 @@
 - The regression asserts that exit unwinds both stopped scopes and terminates for without stopped false results; the current for value and prior side effect remain, remaining iterations and post-exit body work are discarded, and outer execution resumes.
 - Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
 - No production changes and no new test file. Test execution pending user feedback; CI ignored.
+
+
+## 2026-12-23 — Increment 2655 verified; Increment 2656 added
+- User reports `go test ./... -count=1 -v -timeout 300s` passed; marked Increment 2655 verified without rerunning tests. CI results ignored.
+- Added `TestExitCrossesThreeNestedStoppedScopesToLoop` to existing `vm/vm_test.go`, covering loop → stopped → stopped → stopped → exit.
+- The test asserts exit unwinds three stopped operators and terminates the loop without stopped false results; retains the pre-exit side effect, discards post-exit sentinels at every scope, and resumes outer execution after loop.
+- Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
+- No production changes and no new test file. Test execution pending user feedback; CI ignored.
