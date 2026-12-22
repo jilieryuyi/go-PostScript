@@ -8839,3 +8839,12 @@
 - 沿用既有测试组织，无新增测试函数、fixture 类型或测试文件；无生产逻辑修改。
 - 测试提交：02c4d3acd27a46a005d3abf698d7d58d6564c6e4。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2490：修复空写入测试的 UnreadByte 断言
+- 用户反馈 TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility 失败，报错显示 UnreadByte 后 canUnread=true。
+- 核对 object/file.go：UnreadByte 成功时设置 pendingByte/hasPending/coalescePending，但有意不清除 canUnread；pushback 尚在队列时 hasPending 阻止重复 UnreadByte，消费后可再次 unread。
+- 因此失败是 Increment 2488 测试断言与现有契约不符，而非生产代码回归。将断言修正为 hasPending=true、pendingByte='i'、canUnread=true。
+- 不修改生产代码、不新增测试文件。
+- 提交：30e430c6dd090425fc99023ef17249b30a30d4c2。
+- Go 测试尚未执行；CI 结果忽略。
