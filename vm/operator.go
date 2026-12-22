@@ -2,6 +2,7 @@ package vm
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"math"
@@ -2902,7 +2903,7 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 					// terminal once EOF has been observed. Finish the owned
 					// file lifecycle before returning the parse failure.
 					if closeErr := file.Close(); closeErr != nil {
-						return object.Object{}, false, fmt.Errorf("%v; vm: token: close after EOF parse error: %w", parseErr, closeErr)
+						return object.Object{}, false, errors.Join(parseErr, fmt.Errorf("vm: token: close after EOF parse error: %w", closeErr))
 					}
 					return object.Object{}, false, parseErr
 				}
