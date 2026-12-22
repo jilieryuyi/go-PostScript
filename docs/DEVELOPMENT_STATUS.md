@@ -9677,3 +9677,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] `bytesToError: 2` 保持不变，错误在 `a` 与 CR 之后触发。
 - [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
 - Commit：`e339c57e1abd6f716d7cd2d25ec6ac2b8fede3f3`。
+
+
+## Increment 2593 — Shared Flush deferred data EOF ownership
+- [x] 静态审查 deferred data+EOF → pushback → shared writer Flush → fresh EOF epoch 状态交接。
+- [x] 在现有 Object 测试文件增加 `TestReadWriteFileSharedFlushReplacesDeferredDataEOFWithFlushEOF`，验证旧 EOF ownership 被 flushfile ownership 替换。
+- [x] 验证 pushback 在成功 Flush 后丢弃、host 数据只消费一次、文件保持打开且后续 EOF 稳定。
+- [x] 复用既有 fixture；未新增文件或修改生产代码。
+- [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
+- 完成度：静态审查与回归编写 100%；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-deferred-data-eof-increment-2593.md`。
