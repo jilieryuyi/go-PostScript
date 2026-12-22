@@ -7280,3 +7280,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Ignore hosted CI results per user instruction.
 - Commits: `46b9cdc` (object), `aacb847` (VM), `3a3e648` (lexer surgical correction; supersedes the preceding lexer edit).
 - Plan archive: `docs/plans/2026-12-22-test-build-breakage-repair-increment-2100.md`.
+
+
+## Increment 2101 — reconcile repeated test build diagnostics
+- [x] Re-inspect the exact object, lexer, and VM locations reported by the repeated compiler output.
+- [x] Confirm the stray object token is absent.
+- [x] Confirm the duplicate lexer short declarations are absent.
+- [x] Scan VM tests and confirm no three-result `OperandStack.Pop()` assignments remain.
+- [ ] Run `go test ./... -count=1 -v -timeout 10s`; local execution blocked because GitHub DNS resolution fails in this environment.
+- [x] Determine that the supplied diagnostics refer to a stale source snapshot; no duplicate source edits made.
+- Plan: `docs/plans/2026-12-22-reconcile-repeated-test-build-diagnostics-increment-2101.md`.
