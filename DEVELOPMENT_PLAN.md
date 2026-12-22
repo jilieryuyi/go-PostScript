@@ -8229,3 +8229,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：测试断言修复已提交；运行验证待执行。
 - 提交：`d19fc826ca071efa30e3ee1e6ff1c2b1ad6562a2`。
 
+## Increment 2204 — 统一 BOS 字节序测试的数组读取断言
+- [x] 回归审计发现同模块 `TestTokenFileOperatorBOSByteOrdersAndExtendedHeader` 仍直接读取顶层数组的 `Children`，其中包含 little-endian native-real type 131，与本轮 runtime-backed array 表示差异相同。
+- [x] 在该既有测试内增加局部数组读取断言，兼容 `Value.(*object.Array)` 与 inline `Children`。
+- [x] normal header 检查整数 42；extended header 检查 256 个对象中的最后一个整数 255。
+- [x] 仅修改既有 `vm/vm_test.go`，不新增测试文件、不改生产代码。
+- [ ] 执行 BOS 字节序专项及全量 Go 测试（待本地执行）。
+- 状态：回归测试断言修复已提交；运行验证待执行。
+- 提交：`d5d44a1dbfbfa5046dec1fb84126deca677cc956`。
+
