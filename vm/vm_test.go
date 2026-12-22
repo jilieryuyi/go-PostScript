@@ -43504,9 +43504,9 @@ func TestExecRunsLiteralExecuteOnlyArray(t *testing.T) {
 	}
 	// Array execution preserves source order in the operand stack.
 	for index, want := range []int64{21, 22} {
-		got, err := context.OperandStack.Peek(index)
+		got, err := context.OperandStack.At(index)
 		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
-			t.Fatalf("operand at depth %d = %#v, %v; want integer %d", index, got, err, want)
+			t.Fatalf("operand at stack index %d = %#v, %v; want integer %d", index, got, err, want)
 		}
 	}
 	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 {
