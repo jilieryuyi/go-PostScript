@@ -21453,3 +21453,69 @@ func TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDeliver
 		t.Fatalf("state after Flush: flushed=%v eof=%v pendingErr=%v; want flushfile EOF", file.WasFlushedToEOF(), file.eof, file.pendingErr)
 	}
 }
+
+
+func TestArrayViewForIdentitySharesAccessStateAcrossAliases(t *testing.T) {
+	values := []Object{{Kind: IntegerKind, Value: int64(1)}}
+	identity := &Identity{}
+
+	first, err := ArrayViewForIdentity(values, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity first: %v", err)
+	}
+	second, err := ArrayViewForIdentity(values, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity second: %v", err)
+	}
+	if first.Access() != ReadWrite || second.Access() != ReadWrite || identity.Access() != ReadWrite {
+		t.Fatalf("initial access = first:%v second:%v identity:%v; want ReadWrite", first.Access(), second.Access(), identity.Access())
+	}
+
+	if err := first.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("first.SetAccess(ReadOnly): %v", err)
+	}
+	if first.Access() != ReadOnly || second.Access() != ReadOnly || identity.Access() != ReadOnly {
+		t.Fatalf("shared access after view restriction = first:%v second:%v identity:%v; want ReadOnly", first.Access(), second.Access(), identity.Access())
+	}
+	if err := second.Put(0, Object{Kind: IntegerKind, Value: int64(2)}); err == nil {
+		t.Fatal("second identity alias accepted a write after first alias became ReadOnly")
+	}
+	if err := identity.SetAccess(NoAccess); err != nil {
+		t.Fatalf("identity.SetAccess(NoAccess): %v", err)
+	}
+	if first.Access() != NoAccess || second.Access() != NoAccess {
+		t.Fatalf("shared access after identity restriction = first:%v second:%v; want NoAccess", first.Access(), second.Access())
+	}
+	if err := second.SetAccess(ReadOnly); err == nil {
+		t.Fatal("identity alias access restriction was reversible")
+	}
+}
+
+func TestArrayViewForIdentityNilAndStandaloneViewsKeepIndependentAccess(t *testing.T) {
+	values := []Object{{Kind: IntegerKind, Value: int64(1)}}
+	first, err := ArrayViewForIdentity(values, nil)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity nil identity: %v", err)
+	}
+	second, err := ArrayViewForIdentity(values, nil)
+	if err != nil {
+		t.Fatalf("second ArrayViewForIdentity nil identity: %v", err)
+	}
+	standalone, err := ArrayView(values, ReadWrite)
+	if err != nil {
+		t.Fatalf("ArrayView: %v", err)
+	}
+
+	if err := first.SetAccess(ExecuteOnly); err != nil {
+		t.Fatalf("first.SetAccess(ExecuteOnly): %v", err)
+	}
+	if first.Access() != ExecuteOnly || second.Access() != ReadWrite || standalone.Access() != ReadWrite {
+		t.Fatalf("independent view access = first:%v second:%v standalone:%v; want ExecuteOnly/ReadWrite/ReadWrite", first.Access(), second.Access(), standalone.Access())
+	}
+	if err := standalone.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("standalone.SetAccess(ReadOnly): %v", err)
+	}
+	if second.Access() != ReadWrite || standalone.Access() != ReadOnly {
+		t.Fatalf("standalone restriction leaked: second:%v standalone:%v; want ReadWrite/ReadOnly", second.Access(), standalone.Access())
+	}
+}
