@@ -26,3 +26,11 @@ Commit: `a7be699bd7967a021254b4b9a6f561fed6338b16`.
 - [x] Corrected the neighboring BOS header matrix fixture using the same byte-order rule.
 - [ ] Focused and full local Go test execution remain pending.
 - Follow-up test commit: `07b3ce40b848ec3430f896236138d28c7fbd9382`.
+
+
+## Increment 2035 follow-up 2 — 2026-12-22
+- [x] Fixed little-endian extended header count encoding: count is the 16-bit field immediately after the zero extended marker; bytes are now `[0,1,0]` before the 32-bit total-size field.
+- [x] Encoded the binary integer record's value in the selected BOS byte order (42 is little-endian for token types 129/131).
+- [x] Corrected the following plain executable ASCII name expectation from `LiteralNameKind` to `NameKind`.
+- [ ] Focused and full local Go tests remain pending; CI is ignored as requested.
+- Commit: `b0887979618b3cf2334288e8f5eb0f8c9907b074`.
