@@ -20360,14 +20360,29 @@ func TestConcurrentFileClosePreservesFirstCloseError(t *testing.T) {
 	}
 
 	closer.unblock()
-	if err := <-firstResult; !errors.Is(err, closeErr) {
-		t.Fatalf("first Close = %v; want endpoint error %v", err, closeErr)
+	select {
+	case err := <-firstResult:
+		if !errors.Is(err, closeErr) {
+			t.Fatalf("first Close = %v; want endpoint error %v", err, closeErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for first Close completion")
 	}
-	if err := <-secondResult; err != nil {
-		t.Fatalf("second Close = %v; want terminal no-op nil", err)
+	select {
+	case err := <-secondResult:
+		if err != nil {
+			t.Fatalf("second Close = %v; want terminal no-op nil", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for second Close completion")
 	}
-	if err := <-closeErrorResult; !errors.Is(err, closeErr) {
-		t.Fatalf("concurrent CloseError() = %v; want preserved first Close error %v", err, closeErr)
+	select {
+	case err := <-closeErrorResult:
+		if !errors.Is(err, closeErr) {
+			t.Fatalf("concurrent CloseError() = %v; want preserved first Close error %v", err, closeErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for concurrent CloseError completion")
 	}
 	if err := file.CloseError(); !errors.Is(err, closeErr) {
 		t.Fatalf("CloseError() = %v; want preserved first Close error %v", err, closeErr)
@@ -20415,11 +20430,21 @@ func TestFileCloseSerializesWaitingWriteWhenEndpointCloseFails(t *testing.T) {
 		t.Fatalf("timed out waiting for writeStarted")
 	}
 	closer.unblock()
-	if err := <-closeResult; !errors.Is(err, closeErr) {
-		t.Fatalf("Close = %v; want endpoint close error %v", err, closeErr)
+	select {
+	case err := <-closeResult:
+		if !errors.Is(err, closeErr) {
+			t.Fatalf("Close = %v; want endpoint close error %v", err, closeErr)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Close completion")
 	}
-	if err := <-writeResult; err != nil {
-		t.Fatal(err)
+	select {
+	case err := <-writeResult:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for queued Write completion")
 	}
 	if output.Len() != 0 {
 		t.Fatalf("writer received %q after Close began; want no writes", output.String())
@@ -20482,8 +20507,13 @@ func TestConcurrentSharedFileMultipleWritesAfterPartialFlushPreserveArrivalOrder
 			results <- writeResult{value: value, err: err}
 		}()
 	}
-	<-started
-	<-started
+	for i := 0; i < 2; i++ {
+		select {
+		case <-started:
+		case <-time.After(time.Second):
+			t.Fatalf("timed out waiting for concurrent Write %d to start", i+1)
+		}
+	}
 	select {
 	case result := <-results:
 		t.Fatalf("Write(%q) completed while partial Flush held the File lock: %v", result.value, result.err)
@@ -20491,13 +20521,22 @@ func TestConcurrentSharedFileMultipleWritesAfterPartialFlushPreserveArrivalOrder
 	}
 
 	stream.unblockFlush()
-	if err := <-flushResult; !errors.Is(err, flushErr) {
-		t.Fatalf("partial Flush = %v; want original flush error", err)
+	select {
+	case err := <-flushResult:
+		if !errors.Is(err, flushErr) {
+			t.Fatalf("partial Flush = %v; want original flush error", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for partial Flush completion")
 	}
-	for range 2 {
-		result := <-results
-		if result.err != nil {
-			t.Fatalf("Write(%q): %v", result.value, result.err)
+	for i := 0; i < 2; i++ {
+		select {
+		case result := <-results:
+			if result.err != nil {
+				t.Fatalf("Write(%q): %v", result.value, result.err)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("timed out waiting for concurrent Write %d completion", i+1)
 		}
 	}
 	if len(stream.written) != 4 || stream.written[0] != 'A' || stream.written[1] != 'B' {
@@ -20577,8 +20616,13 @@ func TestConcurrentSharedFileMultiByteWritesRemainAtomicAfterPartialFlush(t *tes
 			results <- writeResult{value: value, err: err}
 		}()
 	}
-	<-started
-	<-started
+	for i := 0; i < 2; i++ {
+		select {
+		case <-started:
+		case <-time.After(time.Second):
+			t.Fatalf("timed out waiting for concurrent Write %d to start", i+1)
+		}
+	}
 	select {
 	case result := <-results:
 		t.Fatalf("Write(%q) completed while partial Flush held the File lock: %v", result.value, result.err)
@@ -20586,13 +20630,22 @@ func TestConcurrentSharedFileMultiByteWritesRemainAtomicAfterPartialFlush(t *tes
 	}
 
 	stream.unblockFlush()
-	if err := <-flushResult; !errors.Is(err, flushErr) {
-		t.Fatalf("partial Flush = %v; want original flush error", err)
+	select {
+	case err := <-flushResult:
+		if !errors.Is(err, flushErr) {
+			t.Fatalf("partial Flush = %v; want original flush error", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for partial Flush completion")
 	}
-	for range 2 {
-		result := <-results
-		if result.err != nil {
-			t.Fatalf("Write(%q): %v", result.value, result.err)
+	for i := 0; i < 2; i++ {
+		select {
+		case result := <-results:
+			if result.err != nil {
+				t.Fatalf("Write(%q): %v", result.value, result.err)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("timed out waiting for concurrent Write %d completion", i+1)
 		}
 	}
 
@@ -20675,11 +20728,21 @@ func TestConcurrentSharedFileCloseWaitsForPartialFlushAndPublishesRemainder(t *t
 	}
 
 	stream.unblockFlush()
-	if err := <-flushResult; !errors.Is(err, flushErr) {
-		t.Fatalf("initial Flush = %v; want original partial-flush error", err)
+	select {
+	case err := <-flushResult:
+		if !errors.Is(err, flushErr) {
+			t.Fatalf("initial Flush = %v; want original partial-flush error", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for initial Flush completion")
 	}
-	if err := <-closeResult; err != nil {
-		t.Fatalf("Close retrying the staged suffix = %v; want nil", err)
+	select {
+	case err := <-closeResult:
+		if err != nil {
+			t.Fatalf("Close retrying the staged suffix = %v; want nil", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Close after partial Flush")
 	}
 	if string(stream.published) != "AB" || len(stream.staged) != 0 {
 		t.Fatalf("Close publication = %q staged=%q; want exactly AB and empty staging",
@@ -20755,12 +20818,22 @@ func TestConcurrentSharedFileRepeatedCloseAfterPartialFlushIsIdempotent(t *testi
 	}
 
 	stream.unblockFlush()
-	if err := <-flushResult; !errors.Is(err, flushErr) {
-		t.Fatalf("initial Flush = %v; want original partial-flush error", err)
+	select {
+	case err := <-flushResult:
+		if !errors.Is(err, flushErr) {
+			t.Fatalf("initial Flush = %v; want original partial-flush error", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for initial Flush completion")
 	}
 	for i := 0; i < 2; i++ {
-		if err := <-closeResults; err != nil {
-			t.Fatalf("concurrent Close result %d = %v; want nil", i, err)
+		select {
+		case err := <-closeResults:
+			if err != nil {
+				t.Fatalf("concurrent Close result %d = %v; want nil", i, err)
+			}
+		case <-time.After(time.Second):
+			t.Fatalf("timed out waiting for concurrent Close result %d", i+1)
 		}
 	}
 
@@ -20888,7 +20961,12 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 	}
 
 	stream.unblockClose()
-	gotCloseErr := <-closeResult
+	var gotCloseErr error
+	select {
+	case gotCloseErr = <-closeResult:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Close completion")
+	}
 	if !errors.Is(gotCloseErr, flushErr) || !errors.Is(gotCloseErr, closeErr) {
 		t.Fatalf("Close = %v; want joined flush and endpoint close errors", gotCloseErr)
 	}
@@ -21010,11 +21088,21 @@ func TestConcurrentSharedFilePartialFlushErrorPreservesQueuedWriteOrder(t *testi
 	}
 
 	stream.unblockFlush()
-	if err := <-flushResult; !errors.Is(err, flushErr) {
-		t.Fatalf("partial Flush = %v; want original flush error", err)
+	select {
+	case err := <-flushResult:
+		if !errors.Is(err, flushErr) {
+			t.Fatalf("partial Flush = %v; want original flush error", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for partial Flush completion")
 	}
-	if err := <-writeResult; err != nil {
-		t.Fatal(err)
+	select {
+	case err := <-writeResult:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for queued Write completion")
 	}
 	if string(stream.written) != "ABC" || string(stream.published) != "A" || string(stream.staged) != "BC" {
 		t.Fatalf("after queued Write: accepted=%q published=%q staged=%q; want ABC / A / BC",
@@ -21095,11 +21183,21 @@ func TestConcurrentSharedFilePartialWriteErrorAndFlushPreservePublicationOrder(t
 	}
 
 	stream.unblockFlush()
-	if err := <-flushResult; err != nil {
-		t.Fatalf("Flush after partial Write = %v; want nil", err)
+	select {
+	case err := <-flushResult:
+		if err != nil {
+			t.Fatalf("Flush after partial Write = %v; want nil", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Flush after partial Write")
 	}
-	if err := <-writeResult; err != nil {
-		t.Fatal(err)
+	select {
+	case err := <-writeResult:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for retry Write completion")
 	}
 	if string(stream.written) != "AB" || string(stream.published) != "A" || string(stream.staged) != "B" {
 		t.Fatalf("after retry: accepted=%q published=%q staged=%q; want AB / A / B",
@@ -21175,11 +21273,21 @@ func TestConcurrentSharedFileWriteAndFlushPreservePublicationOrder(t *testing.T)
 	}
 
 	stream.unblockFlush()
-	if err := <-flushResult; err != nil {
-		t.Fatalf("first Flush = %v; want nil", err)
+	select {
+	case err := <-flushResult:
+		if err != nil {
+			t.Fatalf("first Flush = %v; want nil", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for first Flush completion")
 	}
-	if err := <-writeResult; err != nil {
-		t.Fatal(err)
+	select {
+	case err := <-writeResult:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for queued Write completion")
 	}
 	if string(stream.published) != "A" || string(stream.staged) != "B" {
 		t.Fatalf("after serialized Write: published=%q staged=%q; want A / B",
