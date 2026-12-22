@@ -8824,3 +8824,17 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Local Go tests were not run in this environment; runtime verification remains pending. CI results ignored.
 - Test commit: 7017c9072367a7288bb9203937db307d2929e01a.
 - Plan: docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md.
+
+## Increment 2337 implementation — 2026-12-22: File.Close 与进行中的 Flush
+
+- Added TestFileCloseWaitsForInFlightFlush to the existing object/object_test.go, reusing blockingFileFlusher and countingFileCloser; no new helper or test file.
+- The test blocks an explicit Flush, starts Close, verifies Close and the underlying closer remain pending, releases Flush, and checks that Close performs its final Flush afterward and closes the endpoint exactly once.
+- No production change: File.Flush and File.Close already hold the same File.mu across host writer operations.
+- Runtime tests were not executed because the connected GitHub repository interface has no local shell/Go execution facility. CI results are ignored; no passing test claim is made.
+- Test commit: 9c4070fe33a59f537ae523853a18bea545223e64.
+- Plan: docs/plans/2026-12-22-file-close-waits-for-inflight-flush-increment-2337.md.
+
+## Increment 2336 validation reconciliation
+
+- Corrected the archived plan checklist: regression implementation is complete, but focused repeated tests, object package tests and the full Go suite remain unexecuted.
+- Recorded the execution limitation accurately; no CI status is used as a substitute for local validation.
