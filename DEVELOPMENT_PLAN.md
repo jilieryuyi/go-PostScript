@@ -8539,3 +8539,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 继续排查本轮 immediate-EOF/readhexstring 失败是否与该分支同源；在可执行 Go 的工作区运行两个报告测试及相关 token/readline EOF 所有权测试，然后运行完整 `go test ./... -count=1 -v -timeout 10s`。GitHub 文件接口不能执行 Go 命令；不采纳 CI 结果。
 - 状态：readhexstring 归属比较修复已提交 main；本地专项及全量测试尚未执行。
 - 提交：852f6858487d2c0528d5873ccd7bd97dfaf30590。
+
+
+## Increment 2239 — 区分字符串读取的立即 EOF、数据伴随 EOF 与普通 EOF
+- [x] 定位本轮失败：readstring/readhexstring 仅凭“入口没有继承 EOF”就在任意 EOF 上关闭文件，误把本次已经消费部分数据后的普通 EOF 当成自动关闭条件；这同时破坏普通部分读取保持打开和非 EOF Reader 错误后的恢复重试。
+- [x] readstring 在每次读取前快照 `HasDeferredDataEOF()`；仅当 EOF 是底层明确随数据返回的延迟 EOF，或本次尚未消费任何字节（立即 EOF）时关闭；普通 EOF 在已读取部分数据后保持文件打开。
+- [x] readhexstring 使用相同规则，并单独跟踪本次是否消费任何输入字节（包括空白及被忽略的非十六进制字符），避免把奇数 nibble/过滤字符错误当成“未读取”。
+- [x] 继续尊重入口已有的 token/readline EOF 来源标记；Close 失败仍发生在目标字符串写入及操作数栈更新之前。
+- [x] 复用现有 `TestFileStringReadersLeaveFileOpenAtEOFAndPropagateExplicitCloseError`、`TestStringReadersRecoverAfterDataAndErrorFromSameRead`、`TestFileStringReadersPropagateCloseErrorsAfterPartialEOF`、`TestStringReadersDeferEOFWhenDestinationFillsExactly` 与 `TestFileReadOperatorsCloseInputOnImmediateEOF`；未新增测试文件。
+- [ ] 在可执行 Go 的工作区运行上述专项测试、token/readline EOF 所有权回归及完整 `go test ./... -count=1 -v -timeout 10s`；GitHub 文件接口不能运行 Go 命令，忽略 CI。
+- 状态：生产代码及注释已提交 main；Go 专项与全量测试尚未执行。
+- 提交：04d08545b8ae63e83c24eca82fd1b5de57bf8f10、48a571df7b9c254fe85c72b74ee3f1aa0a88039f、2369e434e923ed88dfd573f8ef940d089a2fbc02。
