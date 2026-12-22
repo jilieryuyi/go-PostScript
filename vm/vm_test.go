@@ -53381,6 +53381,7 @@ func TestExitInsideForAcrossNestedStoppedScopesPreservesRepeatAndForall(t *testi
 		for repeatIndex := 0; repeatIndex < 2; repeatIndex++ {
 			want = append(want,
 				object.Object{Kind: object.IntegerKind, Value: forallValue},
+				object.Object{Kind: object.IntegerKind, Value: int64(1)}, // Initial for iteration value is retained by exit.
 				object.Object{Kind: object.IntegerKind, Value: int64(1)},
 				object.Object{Kind: object.IntegerKind, Value: int64(5)},
 				object.Object{Kind: object.BooleanKind, Value: false},
@@ -53470,9 +53471,9 @@ func TestExitCrossesStoppedToForPreservesOuterRepeatAndForall(t *testing.T) {
 	// without producing false; the enclosing repeat and forall continue.
 	want := []object.Object{}
 	for _, forallValue := range []int64{10, 20} {
+		want = append(want, object.Object{Kind: object.IntegerKind, Value: forallValue})
 		for repeatIndex := 0; repeatIndex < 2; repeatIndex++ {
 			want = append(want,
-				object.Object{Kind: object.IntegerKind, Value: forallValue},
 				object.Object{Kind: object.IntegerKind, Value: int64(1)},
 				object.Object{Kind: object.IntegerKind, Value: int64(5)},
 				object.Object{Kind: object.IntegerKind, Value: int64(7)},
