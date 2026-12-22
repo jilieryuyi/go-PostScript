@@ -12262,3 +12262,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划：`docs/plans/2026-12-23-object-shared-flush-repeated-errors-deferred-eof-increment-2594.md`。
 
 - [x] 修正重试次数断言：两次失败加一次成功，`stream.flushes` 预期为 3；底层读取仍为 2 次。提交：`d5d3fe80ed1b58f54f1e90b43765b2a43b06add3`。
+
+
+## Increment 2595 — Shared Flush zero-progress Buffered Discard recovery
+
+- [x] 审计共享 ReadWrite Flush 中 Buffered Discard 返回有效零进度且无错误的分支；实现按契约返回 `io.ErrUnexpectedEOF`，且不撤销未发生 host 前进的 pushback unread history。
+- [x] 在既有 `object/object_test.go` 复用 `sharedFlushPartialDiscardStream`，新增 `TestReadWriteFileSharedFlushZeroProgressDiscardPreservesPushbackAndRetries`。
+- [x] 验证首次 Flush 返回 `io.ErrUnexpectedEOF`，已发布字节仍留在 host buffer，pushback 与 `canUnread` 保持，文件不关闭。
+- [x] 验证 pushback 可交付，retry 重新查询 Buffered 并成功丢弃缓冲字节，不额外调用 host Read、不重复消费。
+- [x] 验证成功 retry 建立稳定 flushfile EOF，文件仍保持打开。
+- [x] 无生产代码修改、无新增 fixture 类型或测试文件。
+- [ ] 执行定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 操作环境无本地 Go shell，CI 结果忽略。
+- 完成度：状态机静态审查与回归编写完成；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-zero-progress-discard-increment-2595.md`。
