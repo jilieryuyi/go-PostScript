@@ -11255,3 +11255,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行专项及全仓 Go 测试；当前接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归矩阵和计划记录已提交，Go 运行验证待执行（约 85%）。
 - 计划归档：`docs/plans/2026-12-23-partial-discard-write-clears-shared-eof-increment-2501.md`。
+
+
+## Increment 2502 — 部分 discard-unread 写入替换带数据的延迟共享 EOF
+
+- [x] 扩展既有 `TestReadWriteFilePartialSharedWriteClearsEOFAndPreservesWriteResult`，补充“data+EOF → UnreadByte pushback → 部分 WriteDiscardingUnread”组合状态。
+- [x] 覆盖部分写入附带 writer error 与无错误短写（File 转换为 ErrShortWrite）两种结果。
+- [x] 验证正进度提交后 pushback、延迟 EOF 元数据及 unread eligibility 均清除；BytesAvailable 仅暴露已提交前缀，随后读取该前缀并重新观察 EOF。
+- [x] 沿用 object/object_test.go 既有测试函数及 sharedWriteCountStream fixture，无新增测试文件、测试函数或生产代码修改。
+- [ ] 执行该专项测试、object 包及全仓 Go 测试；当前可用 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
+- 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
