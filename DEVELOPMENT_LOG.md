@@ -8676,3 +8676,10 @@
 - 在 object/object_test.go 的 TestFileFlushInvalidatesUnreadAfterPartialInputProgress 中新增 empty host Read + non-EOF error 子测试，验证 Flush 返回原错误、canUnread=false 且 UnreadByte 被拒绝。
 - 测试提交：45497c8ac24b0a638f565932e4eb2963f15af04b；未修改生产逻辑，未新增测试文件。
 - Go 测试尚未执行；CI 结果忽略。
+
+## 2026-12-23 — Increment 2473：共享端点 writer.Flush 发布后撤销无 pushback 的 unread 历史
+- 复核发现共享 ReadWrite 文件的 writer.Flush 可能在返回错误前发布部分 staged input。此前代码重置 EOF epoch，但无 pushback 时仍保留旧 canUnread，和共享端点有效写入会撤销旧读取历史的规则不一致。
+- 在 object/file.go 中增加共享 writer Flush 状态转换：无 wrapper pushback 时撤销 canUnread；pushback 仍排队时不清除其交付资格，继续保持 pushback 在新发布数据之前交付。
+- 在 object/object_test.go 的 TestReadWriteFileSharedEndpointStateTransitions 增加部分发布后返回错误、无 pushback 的对照测试，并验证 UnreadByte 被拒绝、已发布数据可读、重试 Flush 可完成。
+- 生产提交：e67f1be608ccedc54a7f3c936fb8c5c337e46ad6；测试提交：14c40a5ed152226d4692bf029c20804e2347a1de。
+- Go 测试尚未执行；CI 结果忽略。
