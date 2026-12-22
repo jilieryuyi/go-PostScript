@@ -9187,3 +9187,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态审查未发现需要生产代码修改的实现缺陷。
 - 测试提交：`0511fad996ad27f0124e4c88a8f5bde82de284dc`。
 - 计划：`docs/plans/2026-12-22-identity-access-vs-array-storage-increment-2298.md`。
+
+
+## Increment 2299 — nil Identity 的 Array view 权限域隔离
+- [x] 覆盖 `ArrayViewForIdentity(values, nil)` 的 legacy fallback。
+- [x] 验证同一 backing slice 的多个 nil-Identity view 共享数据，但各自持有独立 accessState。
+- [x] 验证普通子 view 的权限收紧不传播到父 view 或兄弟 view。
+- [x] 验证 sibling 写入仍可通过共享 backing storage 观察，受限子 view 的失败写入不修改数据。
+- [x] 测试追加至既有 object/object_test.go，无新增测试文件。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- [x] 静态审查未发现生产代码缺陷，无生产代码改动。
+- 测试提交：`890af8f5bcfe5d168dfa943f438b47a573c038e3`。
+- 计划：`docs/plans/2026-12-22-nil-identity-array-access-scopes-increment-2299.md`。
