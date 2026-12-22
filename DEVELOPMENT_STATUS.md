@@ -4323,3 +4323,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Focused/full Go test execution pending; CI results ignored.
 - Test commit: `2af5f00331fc1e6cfa290a2a6a460fad597cf4d7`.
 - Plan: `docs/plans/2026-12-22-shared-write-after-deferred-read-error-increment-2351.md`.
+
+
+## Increment 2352 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added optional one-shot `readErr` behavior to the existing `sharedPartialWriteErrorStream` fixture; nil preserves prior behavior.
+- [x] Added `TestReadWriteFilePartialSharedWriteErrorPreservesPushbackBeforeDeferredReadError` in `object/object_test.go`.
+- [x] Covered data+non-EOF-error, UnreadByte, partial committed write plus write error, pushback precedence, deferred error delivery, and subsequent output visibility.
+- [x] Verified BytesAvailable transitions: 1 (pushback), 0 (error blocks committed output), 1 (after error delivery).
+- [x] No production code changes and no new test file.
+- [ ] Focused/full Go test execution pending; CI results ignored.
+- Test commit: `bc4d6e7f241f47431e803f7e8d175e48a21a6e5c`.
+- Plan: `docs/plans/2026-12-22-partial-shared-write-deferred-read-error-increment-2352.md`.
