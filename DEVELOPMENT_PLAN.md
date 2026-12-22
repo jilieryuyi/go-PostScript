@@ -7826,3 +7826,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行专项与完整 Go 测试；忽略 CI。
 - 状态：测试修正已提交，运行验证待执行。
 - 计划：docs/plans/2026-12-22-readline-lookahead-deferred-eof-close-increment-2164.md。
+
+
+## Increment 2165 — bytesavailable 已知零字节与延迟 EOF
+- [x] 将 token → bytesavailable 测试夹具从不提供 Len 的 vmChunkedReader 改为已有 vmChunkedTerminalReader。
+- [x] 让断言精确覆盖：已知剩余字节为 0，但 EOF 仍等待下一次 Read 观察。
+- [x] 保留未知可用性返回 -1 的生产语义，不改生产代码。
+- [x] 测试仍集中 vm/vm_test.go。
+- [ ] 执行专项与完整 Go 测试；忽略 CI。
+- 状态：测试夹具修正已提交，运行验证待执行。
+- 计划：docs/plans/2026-12-22-bytesavailable-known-zero-before-deferred-eof-increment-2165.md。
