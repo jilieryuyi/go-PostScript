@@ -12860,8 +12860,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证 exit 选择位于两层 stopped 外部的最近 repeat，并同时展开两层 stopped 的待执行工作；两个 stopped 均不产生 false。
 - [x] 使用两个 forall 元素验证外层 forall 在 repeat 被退出后继续；断言结果顺序为 10/5/20/5，嵌套 stopped/repeat 后续对象均被丢弃。
 - [x] 检查执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复；不修改生产代码、不新增测试文件。
-- [x] 用户反馈当前 main 的全量 Go 测试 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
-- 完成度：100%。
+- [ ] 后续回归反馈再次报告本测试失败（操作数深度 30，预期 28）；重新打开验证，先补充实际操作数序列诊断。CI 忽略。
+- 完成度：测试提交完成，失败定位中（约 85%）。
 - 测试提交：`451f2218ca94a3e6612636072e33b4c3375dd728`。
 - 专项计划：`docs/plans/2026-12-23-vm-exit-through-nested-stopped-repeat-increment-2644.md`。
 
