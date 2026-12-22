@@ -19921,8 +19921,10 @@ func TestConcurrentSharedFileRepeatedCloseAfterPartialFlushIsIdempotent(t *testi
 
 
 func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
+	flushErr := errors.New("shared endpoint flush failed")
 	closeErr := errors.New("shared endpoint close failed")
 	stream := &blockingSharedFileEndpoint{
+		flushErr: flushErr,
 		closeErr: closeErr,
 		flushStarted: make(chan struct{}),
 		flushRelease: make(chan struct{}),
@@ -19988,13 +19990,14 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 	}
 
 	close(stream.closeRelease)
-	if err := <-closeResult; err != closeErr {
-		t.Fatalf("Close = %v; want endpoint error %v", err, closeErr)
+	gotCloseErr := <-closeResult
+	if !errors.Is(gotCloseErr, flushErr) || !errors.Is(gotCloseErr, closeErr) {
+		t.Fatalf("Close = %v; want joined flush and endpoint close errors", gotCloseErr)
 	}
 	select {
 	case err := <-errorResults:
-		if err != closeErr {
-			t.Fatalf("concurrent CloseError() = %v; want endpoint error %v", err, closeErr)
+		if err != gotCloseErr || !errors.Is(err, flushErr) || !errors.Is(err, closeErr) {
+			t.Fatalf("concurrent CloseError() = %v; want same joined error %v", err, gotCloseErr)
 		}
 	case <-time.After(time.Second):
 		t.Fatal("concurrent CloseError query did not complete after Close")
@@ -20014,8 +20017,14 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 	if !file.IsClosed() || file.CanRead() || file.CanWrite() || file.HasCloser() {
 		t.Fatal("synchronous post-Close state queries disagree with the concurrent query results")
 	}
-	if got := file.CloseError(); got != closeErr {
-		t.Fatalf("CloseError() = %v; want endpoint error %v", got, closeErr)
+	if got := file.CloseError(); got != gotCloseErr {
+		t.Fatalf("CloseError() = %v; want retained joined error %v", got, gotCloseErr)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("repeated Close() = %v; want nil", err)
+	}
+	if got := file.CloseError(); got != gotCloseErr {
+		t.Fatalf("CloseError() after repeated Close = %v; want retained joined error %v", got, gotCloseErr)
 	}
 	if stream.closeCalls != 1 || stream.flushCalls != 1 {
 		t.Fatalf("endpoint calls after queries: Close=%d Flush=%d; want 1, 1",
