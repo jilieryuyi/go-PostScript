@@ -3677,3 +3677,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 生产代码：`vm/operator.go` 在 BOS 头部/负载读取失败时优先传播非 EOF I/O 错误；EOF 截断仍保留原有截断诊断。
 - 测试：`vm/vm_test.go` 新增同文件辅助函数，兼容 runtime `*object.Array` 与 inline `Children`，修复注释前缀和完整 BOS 断言。
 - 验证：尚未运行 Go 测试；忽略 CI。
+
+
+### Increment 2207
+- 状态：测试代码整理已提交，待本地验证。
+- 将 BOS 短读、EOF/Reader 错误延迟及 BOS 后 ASCII 对象/字符串测试统一复用 `tokenTestArrayValues`。
+- 生产代码无变化；未新增测试文件。
+- Go 测试尚未执行；CI 忽略。
