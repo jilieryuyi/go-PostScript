@@ -9061,3 +9061,11 @@
 - 将后续场景变量重命名为 `repeatedOrdinarySequenceReadErr`，并同步更新该场景所有引用；未调整测试断言、fixture 或生产代码。
 - 修复提交：`ebb0cdcad6455687603f528d0450dbe4b43c6894`。
 - Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+## 2026-12-23 — Increment 2515：部分 Flush 期间 BytesAvailable 的错误屏障语义
+- 审查已有共享端点部分 Flush 回归场景：reader 已暂存非 EOF 错误，UnreadByte 形成 pushback，writer Flush 分批发布数据并失败，期间还会有交错写入。
+- 在既有 `TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErrorOrder` 中增加 `BytesAvailable` 断言：两次部分 Flush 后只报告 pushback（1）；pushback 被读取但 deferred error 未交付时报告 0；deferred error 交付后报告两个已发布字节（2）。
+- 该覆盖确保可用字节查询不会越过 deferred error 屏障，同时不会漏算仍排队的 pushback；不改生产逻辑。
+- 复用现有测试函数与 fixture，无新增测试文件/函数/fixture。
+- 测试提交：`07b39f1f384bfe43217e226cbeba9b121319a4a1`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
