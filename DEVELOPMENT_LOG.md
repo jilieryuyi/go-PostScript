@@ -6341,3 +6341,12 @@
 - Test commit: 4fe3d072b4a98d613c9fd3bd3ce3ce8875133050.
 - Runtime tests not executed; hosted CI pending.
 - Plan archive: docs/plans/2026-12-22-shared-flush-drain-retry-increment-2076.md.
+
+
+## 2026-12-22 — Increment 2077
+- Audited the complete VM flushfile retry contract across object and VM layers.
+- Cross-checked existing object tests for buffered Discard partial/error paths, invalid reader counts, no-progress, data-plus-error reads, output flush failures, and retry.
+- Verified VM tests cover preserving the file operand on failure, consuming it after successful retry, preserving pushback/deferred errors, EOF state, and explicit close behavior.
+- No evidence-backed production defect or missing regression was found; no duplicate test or new test file was added.
+- Source commit under validation: 4fe3d072b4a98d613c9fd3bd3ce3ce8875133050. Go CI run #5559 is queued with no Runner steps; validation is not claimed.
+- Plan archive: docs/plans/2026-12-22-flushfile-vm-retry-contract-audit-increment-2077.md.
