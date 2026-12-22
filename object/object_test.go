@@ -31333,7 +31333,6 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 	if err != nil {
 		t.Fatal(err)
 	}
-	var one [1]byte
 	if n, err := successFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("data+error Read before successful write = %d, %q, %v; want 1, a, nil", n, one[0], err)
 	}
