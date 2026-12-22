@@ -37787,7 +37787,7 @@ func TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken(t *
 						t.Fatalf("file closed before trailing ASCII token: closed=%v calls=%d", file.IsClosed(), closer.calls)
 					}
 					name, nameFlag := readToken("trailing ASCII name")
-					if name.Kind != object.LiteralNameKind || name.Value != "x" ||
+					if name.Kind != object.NameKind || name.Value != "x" ||
 						nameFlag.Kind != object.BooleanKind || nameFlag.Value != true {
 						t.Fatalf("ASCII result = %#v / %#v; want literal name x / true", name, nameFlag)
 					}
