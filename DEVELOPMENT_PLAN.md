@@ -7170,6 +7170,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Extend the existing VM flush-publishing endpoint helper with a counted Close operation.
 - [x] Add VM integration coverage that reads and unreads a byte on a shared ReadWrite file before closefile.
 - [x] Verify closefile consumes its operand, closes the shared endpoint exactly once, and flushes exactly once.
+- [x] Verify post-close Read and UnreadByte reject access to the terminally closed file.
 - [x] Verify a subsequent empty-stack closefile fails without repeating endpoint operations.
 - [x] Reuse vm/vm_test.go and its existing endpoint helper; no new test file or production change.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
