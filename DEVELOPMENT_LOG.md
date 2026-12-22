@@ -8264,3 +8264,12 @@
 - 仅修改既有 object/object_test.go；无生产代码修改、无新增测试文件。
 - 测试提交：31900628120e9775178948370b985cd9c437cce8。
 - 尚未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2426：共享部分写入重试与 Pushback / 延迟读取错误交错
+- 新增回归覆盖 data+non-EOF-error 读取后 UnreadByte，随后共享写入部分提交并返回 writer error，再成功重试未提交后缀。
+- 验证 pushback a、deferred read error 在两次写入间保留，输出按 XY 顺序提交。
+- 验证读取顺序为 a → 原始 read error → XY → EOF；无重复、丢失或错误重放。
+- 仅修改既有 object/object_test.go；复用 sharedWriteCountStream，无生产代码改动、无新增测试文件。
+- 测试提交：966f0a3a3cedd8fd83b07bc8da46614129ce7836。
+- 本地 Go 测试尚未执行；CI 结果忽略。
