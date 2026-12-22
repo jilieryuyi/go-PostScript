@@ -8772,3 +8772,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - `BytesAvailable` previously classified every `pendingErr == io.EOF` with no pushback as Flush-generated terminal EOF and returned -1. It now checks `pendingDataEOF`: data-bearing deferred EOF remains unobserved, so known reader availability (including zero) is returned until a later read consumes EOF.
 - `operatorReadLine` previously permitted a closed readable file through validation, so retrying readline after EOF returned another successful EOF result. Removed that exception; retry now fails before changing operands or target string.
 - Existing VM tests already cover the displayed scenarios. No tests run locally. The earlier full output also showed VM archive write failure from disk exhaustion; this remains separate from source fixes. CI ignored.
+
+
+## Increment 2261 — 2026-12-22: scope pushback coalescing to EOF recovery
+- The latest regression `TestSharedReadWriteEndpointInterleavesUnreadAndEOFRecovery` showed that Increment 2259's generic coalescing rule merged a pushed-back byte with bytes already queued in an ordinary live input stream. That ordering is wrong: the pushed-back byte must be returned alone.
+- Added `coalescePending` as an explicit one-shot state. It is set only when a positive shared Write or writer Flush reopens an EOF-exhausted input epoch while a pushback byte is queued. The next sufficiently wide Read may then combine the pushback byte with newly published bytes. Ordinary writes before EOF continue to return pushback separately.
+- Tightened `BytesAvailable` EOF classification so a still-pending data-bearing EOF is not hidden by the generic EOF branch. `readline` also performs an explicit closed-file check before testing read capability.
+- Existing regression tests already cover the three scenarios; no new test files. No local test execution was performed. CI ignored.
