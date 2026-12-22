@@ -7524,3 +7524,17 @@
 - 测试提交：`890af8f5bcfe5d168dfa943f438b47a573c038e3`。
 - 计划：`docs/plans/2026-12-22-nil-identity-array-access-scopes-increment-2299.md`。
 - 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
+
+
+## 2026-12-22 — Increment 2300：Identity 权限转换与 backing storage 变更交错
+
+- 新增 `TestIdentityArrayAccessTransitionsInterleavedWithBackingStorageChanges` 至既有 `object/object_test.go`。
+- 覆盖 ReadOnly 下 caller-owned backing slice 的外部更新仍被只读 aliases 观察，同时 Array API 的写入仍被拒绝且不修改存储。
+- 覆盖 ReadOnly 状态下继续创建派生 Slice，再由派生 view 转为 ExecuteOnly，验证 Identity、root、child、sibling 和后建 alias 共享同一权限状态。
+- 覆盖 ExecuteOnly 下 backing 数据更新后 `ExecutableValues` 返回最新 detached snapshot。
+- 覆盖 ExecuteOnly 后建 alias 收紧为 NoAccess 后，所有旧/新 aliases 均拒绝执行快照。
+- 静态审查 `Array.Slice`、`Array.SetAccess`、`ArrayViewForIdentity`：状态共享与数据引用关系符合设计，未发现需修改生产代码的缺陷。
+- 无新增测试文件、无生产代码改动。
+- 测试提交：`790678a009f5404a245c3eab90a46e4b6ea207ff`。
+- 计划：`docs/plans/2026-12-22-identity-access-storage-interleaving-increment-2300.md`。
+- 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
