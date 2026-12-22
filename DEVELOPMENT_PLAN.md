@@ -9746,3 +9746,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归测试和静态审查已完成，运行验证待执行（约 80%）。
 - 测试提交：7ca44ba94800b92516a3679c074bcc66feb31409。
 - 计划归档：docs/plans/2026-12-22-shared-pushback-coalescing-empty-read-increment-2366.md。
+
+
+## Increment 2367 — 修复共享 Pushback 合并窗口未在普通读取后关闭
+- [x] 根据 TestReadWriteFileSharedPushbackCoalescingSurvivesTransientEmptyRead 的失败定位状态缺陷：Pushback 合并读取遇到 0,nil 后保留 coalescePending 正确，但后续普通 Read 已取得追加数据时未清除该标记。
+- [x] 修复 object/file.go：普通底层 Read 在 n>0 或返回非 nil error 时清除 coalescePending；仅在 0,nil 无进展时保留。
+- [x] 保留原回归断言，覆盖暂时零进展后成功读取追加字节，且 coalescing 标记关闭、端点缓冲耗尽。
+- [ ] 本地定向测试、go test ./object -count=1 及 go test ./... -count=1 -v -timeout 10s 待执行；忽略 CI 结果。
+- 完成度：生产修复和静态审查已完成，运行验证待执行（约 80%）。
+- 生产修复提交：82a07605ea26034229cafc0411e3cb0097e6794e。
+- 计划归档：docs/plans/2026-12-22-shared-pushback-coalescing-state-fix-increment-2367.md。
