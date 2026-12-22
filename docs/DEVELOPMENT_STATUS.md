@@ -9281,3 +9281,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added a whitespace terminator after the final ASCII name so the test does not conflate token termination with EOF.
 - [ ] Focused and full Go tests remain pending; CI ignored.
 - Test commit: `c126b76883ad0dcaf0b1f24436f17b60589b7bf6`.
+
+
+## Increment 2035 follow-up 8 — BOS record endianness and ASCII syntax-tree assertions
+- [x] Corrected the eight-byte integer object record in `TestTokenFileOperatorBOSFollowedByASCIIComposites`: little-endian BOS types 129/131 now encode the 32-bit integer payload as `42,0,0,0`, while big-endian types retain `0,0,0,42`. This addresses the observed decoded value `704643072`.
+- [x] Kept the BOS result assertion on its runtime `*object.Array` representation, but restored `Children` traversal for nested ASCII arrays. ASCII composite tokens are syntax-tree objects; they do not use the BOS runtime-array payload representation. This corrects the invalid test assumption that caused the nested-array assertion failure.
+- [ ] Focused and full Go tests remain pending; CI ignored.
+- Test commit: `35889bc4a435009619cddf874216298f95e8afcf`.
