@@ -747,6 +747,23 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 
 		if callbackErr != nil {
+			// A failed dictionary write must not leave a temporary scope opened
+			// earlier in this Execute call installed on the caller's dictionary
+			// stack. In particular, store against a ReadOnly shadow is an
+			// atomic failure: it must neither fall through to an outer dictionary
+			// nor strand the begin scope that exposed the shadow.
+			if name == "store" && len(dictionaryStack.values) > len(dictionariesAtEntry) {
+				preservesEntryPrefix := true
+				for index, dictionary := range dictionariesAtEntry {
+					if dictionaryStack.values[index] != dictionary {
+						preservesEntryPrefix = false
+						break
+					}
+				}
+				if preservesEntryPrefix {
+					dictionaryRollbackOnError = true
+				}
+			}
 			return fmt.Errorf("vm: operator %s: %w", name, callbackErr)
 		}
 		if randomStateChanged && name != "rand" && name != "srand" {
