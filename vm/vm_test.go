@@ -1276,6 +1276,55 @@ func TestForOperatorInclusivePositiveAndNegativeRanges(t *testing.T) {
 	}
 }
 
+
+func TestForOperatorExecutesProcedureOnFinalIteration(t *testing.T) {
+	cases := []struct {
+		name        string
+		start, step int64
+		limit       int64
+		want        []int64
+	}{
+		{name: "single iteration", start: 4, step: 1, limit: 4, want: []int64{14}},
+		{name: "positive final iteration", start: 1, step: 1, limit: 3, want: []int64{11, 12, 13}},
+		{name: "negative final iteration", start: 3, step: -1, limit: 1, want: []int64{13, 12, 11}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(16, 2, 120)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(10)},
+				{Kind: object.NameKind, Value: "add", Executable: true},
+			}}
+			program := &object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: tc.start},
+				{Kind: object.IntegerKind, Value: tc.step},
+				{Kind: object.IntegerKind, Value: tc.limit},
+				procedure,
+				{Kind: object.NameKind, Value: "for", Executable: true},
+			}}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatal(err)
+			}
+			if context.OperandStack.Len() != len(tc.want) {
+				t.Fatalf("for result depth=%d want=%d", context.OperandStack.Len(), len(tc.want))
+			}
+			for index, want := range tc.want {
+				got, err := context.OperandStack.At(index)
+				if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+					t.Fatalf("iteration %d=%#v,%v want=%d", index, got, err, want)
+				}
+			}
+		})
+	}
+}
+
 func TestForOperatorFractionalAndMixedNumericRanges(t *testing.T) {
 	cases := []struct {
 		name        string
