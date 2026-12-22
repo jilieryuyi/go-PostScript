@@ -21729,6 +21729,72 @@ func TestReadWriteFileRetriesOnlyUnwrittenSuffixAfterDeferredReadError(t *testin
 	}
 }
 
+func TestReadWriteFileRepeatedShortSharedWritesPreserveDeferredReadErrorOrdering(t *testing.T) {
+	readErr := errors.New("deferred read error across repeated short writes")
+	stream := &sharedPartialWriteErrorStream{
+		data:    []byte("a"),
+		readErr: readErr,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	for _, tc := range []struct {
+		input string
+		want  byte
+	}{
+		{input: "bcde", want: 'b'},
+		{input: "cde", want: 'c'},
+		{input: "de", want: 'd'},
+		{input: "e", want: 'e'},
+	} {
+		n, err := file.Write([]byte(tc.input))
+		if n != 1 || (tc.want != 'e' && !errors.Is(err, io.ErrShortWrite)) || (tc.want == 'e' && err != nil) {
+			t.Fatalf("Write(%q) = %d, %v; want one byte %q and expected short-write status", tc.input, n, err, tc.want)
+		}
+		if got := stream.data[len(stream.data)-1]; got != tc.want {
+			t.Fatalf("last committed byte after Write(%q) = %q; want %q", tc.input, got, tc.want)
+		}
+		if !errors.Is(file.pendingErr, readErr) || !file.hasPending || file.pendingByte != 'a' {
+			t.Fatalf("state after Write(%q): pending=%v byte=%q pendingErr=%v; want pushed-back a and deferred read error", tc.input, file.hasPending, file.pendingByte, file.pendingErr)
+		}
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable before pushback = %d, %v; want 1", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable while deferred error pending = %d, %v; want 0", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred error = %d, %v; want original read error", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 4 {
+		t.Fatalf("BytesAvailable after deferred error delivery = %d, %v; want 4", available, err)
+	}
+	var committed [4]byte
+	if n, err := file.Read(committed[:]); n != 4 || err != nil || string(committed[:]) != "bcde" {
+		t.Fatalf("Read committed bytes = %d, %q, %v; want exactly bcde", n, committed[:], err)
+	}
+	if len(stream.data) != 0 {
+		t.Fatalf("remaining shared data = %q; want empty", stream.data)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after committed bytes = %d, %v; want EOF", n, err)
+	}
+}
+
 func TestReadWriteFilePartialSharedWriteErrorPreservesPushbackAfterEOF(t *testing.T) {
 	writeErr := errors.New("partial shared write with pushed-back input")
 	stream := &sharedPartialWriteErrorStream{
