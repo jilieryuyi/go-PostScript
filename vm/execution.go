@@ -379,8 +379,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		return fmt.Errorf("vm: execution stack is not empty")
 	}
 	operandStack := context.OperandStack
-	// A failed Execute is a transaction for operand-stack mutations: retain
-	// the caller's entry operands and discard values produced by the failed run.
+	// Keep an entry snapshot for panic rollback. Ordinary language/operator
+	// errors preserve the live operand stack so operators that reject work
+	// atomically can leave their operands available for inspection or retry.
 	operandValuesAtEntry := append([]object.Object(nil), operandStack.values...)
 	dictionaryStack := context.DictionaryStack
 	defer executionStack.Clear()
