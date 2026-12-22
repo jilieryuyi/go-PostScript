@@ -19972,8 +19972,9 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 		value bool
 	}
 	results := make(chan queryResult, 4)
+	accessResults := make(chan FileAccess, 1)
 	errorResults := make(chan error, 1)
-	started := make(chan struct{}, 5)
+	started := make(chan struct{}, 6)
 	queries := []struct {
 		name string
 		fn   func() bool
@@ -19994,7 +19995,11 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 		started <- struct{}{}
 		errorResults <- file.CloseError()
 	}()
-	for i := 0; i < 5; i++ {
+	go func() {
+		started <- struct{}{}
+		accessResults <- file.Access()
+	}()
+	for i := 0; i < 6; i++ {
 		<-started
 	}
 	select {
@@ -20026,6 +20031,14 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 		}
 	case <-time.After(time.Second):
 		t.Fatal("concurrent CloseError query did not complete after Close")
+	}
+	select {
+	case access := <-accessResults:
+		if access != FileReadWrite {
+			t.Fatalf("concurrent Access() = %v; want immutable FileReadWrite", access)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("concurrent Access query did not complete after Close")
 	}
 	observed := make(map[string]bool, len(queries))
 	for range queries {
