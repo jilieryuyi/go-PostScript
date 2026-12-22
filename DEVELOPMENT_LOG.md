@@ -9266,3 +9266,12 @@
 - 验证 BytesAvailable 在 reader error 交付前只报告 pushback；数据交付顺序严格为 pushback、原始 reader error、短写已提交前缀，最后 EOF 正常出现。
 - 仅修改现有测试文件，无生产代码修改、无新增测试函数/fixture/文件。提交：`c2b3699ac634cf324d84851ce310ed5c83c8d935`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2537：部分写入重试期间的 BytesAvailable 屏障
+
+- 扩展现有 `TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadError`，不另建测试函数或 fixture。
+- 首次部分写入提交 X、后缀重试提交 Y 后，deferred reader error 仍阻止底层输出暴露，BytesAvailable 仅报告 queued pushback（1）。消费 pushback 后、错误交付前为 0；原始错误交付后可用量才变为 2（XY）。
+- 保留并强化既有读取顺序验证：pushback → deferred reader error（只交付一次）→ X → Y → EOF。
+- 仅修改现有测试文件，无生产代码修改、无新增文件/函数/fixture。测试提交：`d2c130f84350e5ab493b30e86c1f4093358a2856`。
+- Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
