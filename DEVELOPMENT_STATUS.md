@@ -3079,3 +3079,9 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Exec capacity regression now validates the runtime Array backing representation and unchanged values after rejected expansion.
 - [x] Current main already contains the corrected Repeat malformed-procedure error contract; no redundant change made.
 - [ ] Focused and full local Go tests pending on synchronized main. CI ignored.
+
+
+## Increment 2138 — EXEC ARRAY VALIDATION FOLLOW-UP
+- [x] ExecuteOnly Array test now pops 22 then 21, matching source-order execution and LIFO operand semantics.
+- [x] operatorExec explicitly validates malformed Array representation before scheduling and preserves the operand on rejection.
+- [ ] Focused and full local Go tests pending. CI ignored.
