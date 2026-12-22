@@ -8744,3 +8744,12 @@
 - Re-fetched `object/object_test.go` from main and verified the line in the correct location.
 - Correct test commit: 82c2fe38d4f63b9ffafe5d0cbea3d02fbf631d48. An earlier misplaced edit commit exists but is unrelated to the target case.
 - Go tests not run locally; CI results ignored.
+
+
+## 2026-12-23 — Increment 2479：BytesAvailable 等待共享 writer Flush
+- 复查 File.BytesAvailable 的并发测试矩阵，确认 Close、输入 Flush、UnreadByte、Read、Write 与共享 Write 已有覆盖；但 ReadWrite 共享端点 writer.Flush 发布阶段没有直接验证查询锁序列化。
+- 在 object/object_test.go 既有 BytesAvailable 测试组增加 TestFileBytesAvailableWaitsForSharedWriterFlushToFinish。先写入 staged 数据，再阻塞共享 writer.Flush；并发 BytesAvailable 不得在 Flush 持锁期间返回。
+- 释放 Flush 后，测试验证 staged 数据确已发布、输入 drain 已观察 EOF、BytesAvailable 返回 -1,nil，且 File 未关闭。
+- 复用 blockingSharedFileEndpoint，不增加 fixture 类型、不新增测试文件、不修改生产逻辑。
+- 测试提交：3d9982cecc88748a6902cbc0170117392de3ec1d。
+- Go 测试尚未执行；CI 结果按要求忽略。
