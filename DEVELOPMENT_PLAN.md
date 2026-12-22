@@ -7699,3 +7699,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reused existing EOF lookahead and data-plus-error regressions in `vm/vm_test.go`; no new test file.
 - [ ] Local focused/full Go tests unavailable in this environment; GitHub CI is intentionally ignored.
 - Plan: `docs/plans/2026-12-22-string-reader-eof-close-lifecycle-increment-2154.md`.
+
+
+## Increment 2155 — Restore string-reader caller-owned EOF lifecycle
+- [x] Reconcile reported regressions with the pre-existing Increment 2152 contract: readstring/readhexstring must leave caller-owned files open at EOF.
+- [x] Revert Increment 2154's over-broad EOF-close behavior for readstring/readhexstring only.
+- [x] Preserve EOF-close and host Close-error propagation for read/readline and other stream operators.
+- [x] Reuse existing lifecycle, transient-error recovery, and odd-nibble EOF regressions in vm/vm_test.go; no new test file.
+- [ ] Run focused reader tests and full Go suite locally; CI ignored.
+- Status: source correction committed; runtime validation pending.
+- Plan: docs/plans/2026-12-22-string-reader-eof-lifecycle-correction-increment-2155.md.
