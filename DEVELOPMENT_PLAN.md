@@ -7259,7 +7259,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Plan archive: `docs/plans/2026-12-22-file-close-waits-for-inflight-read-increment-2099.md`.
 
 
-## Increment 2099 — nil File receiver contract
+## Increment 2100 — nil File receiver contract
 - [x] Archive the incremental plan before implementation.
 - [x] Add one grouped nil-`*File` receiver test in the existing `object/object_test.go`.
 - [x] Cover all public query, Read, Write, BytesAvailable, UnreadByte, Flush, and Close methods.
