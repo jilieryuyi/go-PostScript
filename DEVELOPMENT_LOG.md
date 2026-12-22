@@ -9307,3 +9307,11 @@
 - 验证查询稳定报告 R（1），空写和查询不改变 endpoint/EOF 状态、不消耗剩余 writer 重试脚本，后缀 S 随后仍正常提交。
 - 仅修改现有测试文件，无生产代码修改、无新增文件/函数/fixture。测试提交：`353197e6f350ec535e56a5d16129669edb87c167`。
 - Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2542：交替写入 API 完成后缀重试
+
+- 在普通 Write 部分提交 R 并返回 writer error 后，改用 WriteDiscardingUnread 提交后缀 S，覆盖两种写入 API 在同一重试事务中的交替调用。
+- 验证重试成功，输出仍按 RS 顺序读取并正常 EOF；discard-unread 重试后 canUnread、hasPending、coalescePending 均为 false。
+- 仅修改现有测试文件，无生产代码修改、无新增文件/函数/fixture。测试提交：`600eb47f6871fa1c3f70c50fcb4457f911211de5`。
+- Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
