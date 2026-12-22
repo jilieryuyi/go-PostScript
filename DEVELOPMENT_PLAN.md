@@ -7406,3 +7406,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Confirmed `vm/vm_test.go:38999` is blank; the preceding test closes at 38998.
 - [ ] Obtain local `HEAD`, `origin/main`, and `git status --short` plus fresh output after fast-forward sync; repeated line/state contradictions prevent a safe source fix against current main.
 - Status: verification/reconciliation complete; no source changes justified. CI ignored.
+
+## Increment 2114 — Preserve shared pushback eligibility across failed Flush
+- [x] Fixed `File.Flush`: when a shared ReadWrite endpoint has a deferred non-EOF read error, return that error without clearing `canUnread`; the queued pushback byte was not consumed, so its unread eligibility must remain intact.
+- [x] Kept output-first behavior: a writer Flush that publishes bytes and returns an error still invalidates stale EOF, returns the writer error, and leaves pushback state untouched for retry/read.
+- [x] Confirmed the shared deferred-error branch preserves `pendingErr` and `hasPending`; Close still releases all wrapper state after attempting output Flush and endpoint Close.
+- [ ] Run focused object tests and full `go test ./... -count=1 -v -timeout 10s` in a local Go environment; remote GitHub editing environment cannot execute Go tests.
+- [ ] Reconcile reported VM syntax line against local checkout; current main has a blank line 38999 following a balanced function close at 38998.
+- Status: source fix committed; runtime verification pending. CI ignored.
