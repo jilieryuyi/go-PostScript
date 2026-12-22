@@ -176,8 +176,10 @@ func (f *File) Read(p []byte) (int, error) {
 		f.hasPending = false
 		f.lastReadByte = p[0]
 		f.canUnread = true
-		// Return the pushed-back byte first, then fill the caller's remaining
-		// buffer from the endpoint when no terminal result is pending.
+		// A shared endpoint may have received appended bytes since the
+		// pushback was queued. Preserve stream ordering by returning the
+		// pushed-back byte alone; the next Read observes endpoint data. For
+		// independent readers, use the remaining buffer to validate/read ahead.
 		if f.pendingErr != nil || f.eof || len(p) == 1 || f.sharedIO {
 			f.coalescePending = false
 			return 1, nil
