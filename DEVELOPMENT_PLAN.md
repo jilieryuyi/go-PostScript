@@ -9334,3 +9334,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地运行定向 Close、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - Status: API 回归覆盖与静态审查完成；Go 运行验证待执行。
 - Plan archive: `docs/plans/2026-12-22-file-close-error-retention-increment-2320.md`.
+
+
+## Increment 2321 — File endpoint and deferred-input state queries
+- [x] Extend TestFileObjectAccessAndLifecycle: HasCloser before Close; HasCloser/HasPendingByte/HasDeferredDataEOF after Close.
+- [x] Extend TestFileReadDataAndEOFState: deferred data+EOF and pushback transitions through UnreadByte, consumption, and EOF delivery.
+- [x] Extend TestNilFileReceiverPublicMethodContract: nil receiver returns false for all three state queries.
+- [x] Reuse object/object_test.go; no new test file or production change.
+- [ ] Run focused File tests, object package tests, and full Go suite locally; ignore CI results.
+- Status: regression assertions and static review complete; local Go execution pending.
+- Plan archive: `docs/plans/2026-12-22-file-state-query-contract-increment-2321.md`.
