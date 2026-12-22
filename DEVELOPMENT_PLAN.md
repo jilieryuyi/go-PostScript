@@ -7146,3 +7146,21 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go and the existing flush-publishing endpoint helper; no new test file or production change.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-flushfile-publish-error-increment-2088.md.
+
+
+## Increment 2089 — flushfile retry does not duplicate published output
+- [x] Extend the shared ReadWrite publish-then-error VM regression with read-once then successful flushfile retry.
+- [x] Verify retry preserves the lower stack item, consumes the file operand, and does not republish consumed data.
+- [x] Verify the following VM read reports EOF.
+- [x] Reuse vm/vm_test.go and its existing endpoint helper; no additional test file or production change.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-flushfile-retry-no-duplicate-increment-2089.md.
+
+## Increment 2090 — closefile finalizes after Flush error
+- [x] Add VM coverage for closefile when Flush fails but the underlying Close succeeds.
+- [x] Verify the error propagates, the complete operand stack remains unchanged, and the file becomes terminally closed.
+- [x] Verify subsequent Write and Flush reject the closed file.
+- [x] Verify retry consumes the retained operand without repeating Flush or Close.
+- [x] Reuse vm/vm_test.go and existing helpers; no new test file or production change.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-closefile-flush-error-finalization-increment-2090.md.
