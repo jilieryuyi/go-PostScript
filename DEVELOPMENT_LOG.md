@@ -8689,3 +8689,9 @@
 - 验证 writer Flush 错误优先返回且不会吞掉 deferred reader error；无 pushback 时旧 canUnread 撤销；重试 Flush 在 writer 成功后仍返回原 reader error；交付 reader error 后已发布数据可读，最终 Flush 可继续完成。
 - 测试提交：71947d0daa9f89d971825919b9cf73975c177ada；未修改生产逻辑、未新增测试文件。
 - Go 测试尚未执行；CI 结果忽略。
+
+## 2026-12-23 — Increment 2475：成功 writer.Flush 后延迟错误与普通 EOF 所有权
+- 新增共享 ReadWrite 端点回归测试：writer.Flush 成功发布 staged input，但 input Flush 被此前延迟的非 EOF reader error 阻断。
+- 断言发布后 pending reader error 保留，且 eof/flushEOF/DataEOFOrigin 不提前变更；交付错误后发布数据可读；普通 Read EOF 不得被标记为 flushfile EOF，也不应关闭文件。
+- 测试提交：2f2a550edeb64f1639e9d47a8f4e58cdc78bd470；未修改生产逻辑、未新增测试文件。
+- Go 测试尚未执行；CI 结果忽略。
