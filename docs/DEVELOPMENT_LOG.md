@@ -8798,3 +8798,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - `BytesAvailable` 在 data-bearing EOF 尚未交付、且 pushback 已消费时返回 -1。
 - 未新增测试文件；本地测试尚未执行，不将用户日志或 CI 结果当作本地验证。
 - 计划文档：`docs/plans/2026-12-22-token-eof-readline-recovery-increment-2263.md`。
+
+
+## 2026-12-22 — Increment 2286：Procedure Identity 预先受限状态继承
+
+- 补充测试覆盖 Identity 在创建 Array view 前已通过 SetAccess(ReadOnly) 初始化共享状态的场景，确认根视图、嵌套视图均继承当前状态。
+- 覆盖 ReadOnly → ExecuteOnly → NoAccess 的合法权限单调收紧；验证 ExecuteOnly 允许执行快照但拒绝读取、切片和写入，NoAccess 拒绝执行快照。
+- 验证权限收紧后新创建的 Identity alias 加入同一共享状态，且不能恢复已撤销的读取/执行权限。
+- 仅修改既有 object/object_test.go，无新增测试文件、无生产代码修改。
+- 测试提交：12da041e2db133f5a8a87b863dbf3250fc52739d。定向测试、object 包测试及全仓测试尚未执行；忽略 CI，不宣称测试通过。
