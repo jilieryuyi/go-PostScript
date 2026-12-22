@@ -11559,3 +11559,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改现有 `object/object_test.go` 测试子用例；无生产代码修改、无新增测试文件/函数/fixture。
 - [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
 - 完成度：测试代码与计划记录已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2533 — deferred reader error 屏障期间的 BytesAvailable
+
+- [x] 扩展既有 `TestReadWriteFileSharedEndpointStateTransitions` 子测试 `writer Flush error preserves deferred read error behind queued pushback`，复用已有 `sharedFlushAppendAvailabilityStream`，不新增 fixture。
+- [x] 使用可查询 Len 的共享 Flush stream，覆盖初始 data+non-EOF-error、UnreadByte pushback、连续两次部分 Flush、deferred error 交付及数据消费各阶段。
+- [x] 验证错误未交付时 BytesAvailable 不越过错误屏障：无 pushback 时为 0；pushback 存在时为 1；pushback 消费后及两次 Flush 后仍为 0。
+- [x] 验证原始错误交付后才暴露已发布的 `bc`（2）；消费数据后为 0，EOF 观察后的既有终态检查继续生效。
+- [x] 仅扩展现有 `object/object_test.go` 子测试；无生产代码修改、无新增测试函数/fixture/文件。
+- [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
+- 完成度：测试代码与计划记录已提交，Go 运行验证待本地执行（约 85%）。
