@@ -8267,3 +8267,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 定向验证上述三个测试及相关 EOF / closefile 用例。
 - [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：测试夹具修正已提交；测试待本地验证。
+
+
+### Increment 2274 — 嵌套 Array 视图访问权限隔离
+
+- [x] 定位 `Array.Slice` 复用父视图 `accessState` 导致子视图限制反向污染独立 observer 的问题。
+- [x] 保持切片共享底层元素存储，但在创建视图时复制当前访问模式到独立 `accessState`。
+- [x] 确认对象层已有 `TestNestedArraySliceAccessSnapshotsAcrossAncestorRestrictions`、`TestCompositeSliceAccessCannotBeElevatedAcrossNestedViews`、`TestCompositeSliceAccessSnapshotIndependence` 等分组回归覆盖该权限快照语义。
+- [x] VM 层沿用 `vm/vm_test.go` 的嵌套视图 aload/astore 失败原子性与 observer 独立性测试；未新增测试文件。
+- [ ] 执行 object/VM 定向测试及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 工具环境无本地 Go 工作区，等待用户工作区验证。
+- [x] 忽略 CI 运行结果。
+- 源码提交：`cde6f6681e24ebd8fb399aaa54d61a28f9b6f020`；独立计划提交：`7477df40dc18e5d35df74ed83ad84c49735a5014`。
+- 状态：实现及计划归档完成；运行时验证未完成，不宣称测试通过。
