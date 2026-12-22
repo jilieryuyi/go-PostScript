@@ -20003,6 +20003,7 @@ func TestReadWriteFileRecoversSharedEOFAfterPartialWriteError(t *testing.T) {
 type sharedWriteCountStream struct {
 	writeCount    int
 	writeErr      error
+	readErr       error
 	data          []byte
 	eofWithData   bool
 }
@@ -20013,6 +20014,11 @@ func (s *sharedWriteCountStream) Read(p []byte) (int, error) {
 	}
 	n := copy(p, s.data)
 	s.data = s.data[n:]
+	if s.readErr != nil {
+		err := s.readErr
+		s.readErr = nil
+		return n, err
+	}
 	if s.eofWithData && len(s.data) == 0 {
 		return n, io.EOF
 	}
@@ -20115,6 +20121,52 @@ func TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite(t *testing.T) {
 	}
 }
 
+
+func TestReadWriteFileWritesAfterDeferredSharedReadErrorDelivery(t *testing.T) {
+	readErr := errors.New("shared read boundary failure")
+	stream := &sharedWriteCountStream{
+		writeCount: 1,
+		readErr:    readErr,
+		data:       []byte("old"),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
+		t.Fatalf("initial data+error Read = %d, %q, %v; want 3, old, nil", n, data[:], err)
+	}
+	if !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("deferred read error = %v; want original error", file.pendingErr)
+	}
+	if n, err := file.Read(data[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("deliver deferred read error = %d, %v; want original error", n, err)
+	}
+	if file.pendingErr != nil {
+		t.Fatalf("pending error after delivery = %v; want nil", file.pendingErr)
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte succeeded after deferred non-EOF error delivery")
+	}
+
+	if n, err := file.Write([]byte("x")); n != 1 || err != nil {
+		t.Fatalf("Write after deferred read error = %d, %v; want 1, nil", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after recovery Write = %d, %v; want 1", available, err)
+	}
+	if n, err := file.Read(data[:1]); n != 1 || err != nil || data[0] != 'x' {
+		t.Fatalf("Read after recovery Write = %d, %q, %v; want 1, x, nil", n, data[:1], err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after consuming recovery byte = %d, %v; want 0", available, err)
+	}
+	if n, err := file.Read(data[:1]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after recovery byte = %d, %v; want EOF", n, err)
+	}
+}
 
 func TestReadWriteFileClearsDeferredSharedEOFAfterSuccessfulWrite(t *testing.T) {
 	stream := &sharedWriteCountStream{
