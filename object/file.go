@@ -26,6 +26,7 @@ type File struct {
 	closer       io.Closer
 	access       FileAccess
 	sharedIO     bool
+	sharedWriteAfterPushback bool
 	closed       bool
 	closeErr     error
 	eof          bool
@@ -173,7 +174,9 @@ func (f *File) Read(p []byte) (int, error) {
 		// Preserve the one-byte boundary while an error is deferred. Once a
 		// shared endpoint has accepted new data, however, the pushed-back byte
 		// and that appended data form one contiguous readable sequence.
-		if !f.sharedIO || f.pendingErr != nil || f.eof || len(p) == 1 {
+		allowSharedContinuation := f.sharedIO && (f.sharedWriteAfterPushback || !f.eof)
+		f.sharedWriteAfterPushback = false
+		if !allowSharedContinuation || f.pendingErr != nil || len(p) == 1 {
 			return 1, nil
 		}
 		n, err := f.reader.Read(p[1:])
@@ -389,6 +392,9 @@ func (f *File) Write(p []byte) (int, error) {
 	// A write to the same endpoint can make newly appended bytes readable
 	// after an earlier EOF (for example, a shared bytes.Buffer).
 	if n > 0 && f.sharedIO {
+		if f.hasPending {
+			f.sharedWriteAfterPushback = true
+		}
 		f.eof = false
 		if f.pendingErr == io.EOF {
 			f.pendingErr = nil
