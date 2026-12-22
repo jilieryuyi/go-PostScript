@@ -9345,3 +9345,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Existing regressions cover the three reported object cases; no extra test file added.
 - [ ] Focused object tests and full suite pending. The report also shows `vm` compilation blocked by disk space; do not classify that as a source failure.
 - Completion: source fix 100%; runtime verification pending. CI ignored.
+
+
+## Increment 2260 — Deferred EOF visibility and readline lifecycle
+- [x] `BytesAvailable` now distinguishes a data-bearing deferred EOF from a Flush-generated terminal EOF; the former continues to expose known availability (including zero) until EOF is consumed.
+- [x] `readline` rejects already-closed files rather than treating retries as another successful EOF result.
+- [x] Existing VM tests exercise the supplied final-line, empty-input, and token/bytesavailable sequence cases.
+- [ ] Focused and full tests pending; previous output's VM compiler archive failure remains a disk-space blocker.
+- Completion: source changes 100%; runtime verification pending. CI ignored.
