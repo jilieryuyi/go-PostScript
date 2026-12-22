@@ -18049,6 +18049,7 @@ func TestFileClosePreservesNestedFlushAndCloseErrorCauses(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	file.MarkReadLineErrorRecovery()
 
 	closeErr := file.Close()
 	if !errors.Is(closeErr, flushCause) {
@@ -18062,6 +18063,12 @@ func TestFileClosePreservesNestedFlushAndCloseErrorCauses(t *testing.T) {
 	}
 	if writer.flushes != 1 || closer.calls != 1 || !file.IsClosed() {
 		t.Errorf("flushes=%d close calls=%d closed=%v; want 1, 1, true", writer.flushes, closer.calls, file.IsClosed())
+	}
+	if file.literalizeNextToken {
+		t.Error("combined Flush/Close failure retained readline recovery marker")
+	}
+	if file.reader != nil || file.writer != nil || file.closer != nil {
+		t.Errorf("combined Flush/Close failure retained endpoints: reader=%v writer=%v closer=%v", file.reader, file.writer, file.closer)
 	}
 	if err := file.Close(); err != nil {
 		t.Errorf("idempotent Close = %v; want nil", err)
