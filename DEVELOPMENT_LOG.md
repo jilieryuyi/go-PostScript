@@ -9229,3 +9229,13 @@
 - 仅扩展既有子测试，无生产代码修改、无新增测试函数、fixture 或测试文件。
 - 测试提交：`b7ccee0da9a8deac935b8a8c1af207e01933c0e8`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2533：deferred reader error 屏障期间的 BytesAvailable
+
+- 扩展既有 `TestReadWriteFileSharedEndpointStateTransitions` 子测试，使用已有 `sharedFlushAppendAvailabilityStream` 包装共享 Flush stream，使底层可用字节数可查询。
+- 增加断言覆盖初始 deferred non-EOF error、UnreadByte pushback、第一次部分 Flush、pushback 消费、第二次部分 Flush、原始错误交付和发布数据消费：错误交付前 BytesAvailable 只能报告 pushback（1）或 0，不得暴露其后的已发布数据；错误交付后才报告 `bc`（2）。
+- 消费 `bc` 后可用量回到 0；既有 EOF 与最终 Flush 状态断言保持不变。
+- 仅修改既有测试子用例，无生产代码修改、无新增测试函数/fixture/文件。
+- 测试提交：`323ba979abeb2d05fe335408357d20c705d3c724`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
