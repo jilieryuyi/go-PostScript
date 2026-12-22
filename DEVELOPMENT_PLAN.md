@@ -7203,3 +7203,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
 - Plan archive: `docs/plans/2026-12-22-closefile-invalid-operands-atomicity-increment-2094.md`.
 - Test commit: `3a2853b87e9a2e664343df465c734022447005ea`.
+
+
+## Increment 2095 — concurrent File.Close idempotence
+- [x] Archive the incremental plan before implementation.
+- [x] Add a 32-caller concurrent `File.Close` regression using the existing counting closer.
+- [x] Assert every call succeeds, the file is terminally closed with capabilities revoked, and the underlying closer is invoked exactly once.
+- [x] Reuse `vm/vm_test.go`; no new test file or production change.
+- [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
+- Plan archive: `docs/plans/2026-12-22-file-close-concurrent-idempotence-increment-2095.md`.
+- Test commit: `be17097a32332804fd973fd0ca9a5c196267b7a8`.
