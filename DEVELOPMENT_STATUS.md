@@ -4538,3 +4538,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 仅修改既有 `object/object_test.go`，未改生产代码、未新增测试文件。
 - 提交：`772d6ba11e40ff57eb2f6165626d7d1bb3385c3f`。
 - Go 测试尚未执行；CI 结果忽略。
+
+
+## Increment 2406 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added TestFileWriteDiscardingUnreadInvalidCountPreservesPushbackAndDeferredReadError to the existing object/object_test.go.
+- [x] Covered invalid writer count while both wrapper pushback and a deferred non-EOF read error are pending.
+- [x] Asserted the invalid count commits no output and preserves both pending input states without enabling coalescing.
+- [x] Covered successful retry: discard-unread removes pushback only after a positive commit, preserves the deferred read error, then exposes committed output exactly once.
+- [x] Reused sharedWriteCountStream; no production changes and no additional test file.
+- [ ] Focused and full local Go tests pending; GitHub file interface has no local Go shell. CI results ignored.
+- Test commit: ef4f54cca88bbb0096ae3fd21eee628021ab5ba0.
