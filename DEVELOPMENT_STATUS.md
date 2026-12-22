@@ -3283,3 +3283,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Test commit: 029ad7515459c0676ba98ee6710b6101f6f80f65.
 - Follow-up correction: fixed the bare-CR discriminator to use the Go carriage-return escape; commit b4e97a691776a306871cd3741f04a521d6f9b2ba.
 - Plan: docs/plans/2026-12-22-string-reader-eof-after-readline-ownership-increment-2159.md.
+
+
+## Increment 2160 — IMPLEMENTED / VALIDATION PENDING
+- [x] Corrected vmDataAndErrorReader to preserve unread bytes across short reads and return its terminal error only with the final chunk.
+- [x] This restores the intended token → bytesavailable → read sequence, allowing token to consume `123 ` before deferred EOF is observed; read then receives the Close error exactly once.
+- [x] Reused vm/vm_test.go; no production change and no new test file.
+- [x] Verified the other reported test name is stale: current main renamed it in Increment 2159 and expects LF + readstring/readhexstring EOF to leave the file open / zero Close calls.
+- [ ] Focused and full Go tests not run in this environment; CI ignored.
+- Test commit: 7001a54cb0c61eb13cdb8b148d446ce78b212a7e.
+- Plan: docs/plans/2026-12-22-token-deferred-eof-data-error-reader-increment-2160.md.
