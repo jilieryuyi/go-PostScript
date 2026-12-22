@@ -20100,8 +20100,8 @@ func TestReadWriteFilePartialWriteFlushFailurePreservesPushbackOrder(t *testing.
 	if err := file.Flush(); err != nil {
 		t.Fatalf("retry Flush after suffix Write = %v", err)
 	}
-	if stream.flushes != 2 || len(stream.readable) != 0 || len(stream.staged) != 0 || string(stream.readBytes) != "bc" {
-		t.Fatalf("final stream state: flushes=%d readable=%q staged=%q consumed=%q; want 2 flushes, empty buffers, consumed bc",
+	if stream.flushes != 2 || len(stream.readable) != 0 || len(stream.staged) != 0 || string(stream.readBytes) != "abc" {
+		t.Fatalf("final stream state: flushes=%d readable=%q staged=%q consumed=%q; want 2 flushes, empty buffers, initial a plus appended bc consumed exactly once",
 			stream.flushes, stream.readable, stream.staged, stream.readBytes)
 	}
 	if !file.eof || file.pendingErr != io.EOF || file.hasPending || file.coalescePending || file.IsClosed() {
