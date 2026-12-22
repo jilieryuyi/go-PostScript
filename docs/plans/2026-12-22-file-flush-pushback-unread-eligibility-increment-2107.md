@@ -5,12 +5,12 @@ Align existing object.File Flush failure regressions with the Increment 2106 con
 
 ## Findings
 - Reviewed the current main implementation of File.Read, UnreadByte, Write, Flush, and Close.
-- Found four stale assertions in the existing object/object_test.go Flush failure cases. They expected canUnread=false immediately after UnreadByte even though no intervening non-empty write, read failure, or successful Flush invalidated eligibility.
-- The affected paths cover input-drain failure, deferred reader-error Flush recovery, shared output Flush failure after publishing bytes, and shared output Flush failure before input draining.
+- Found three stale assertions in the existing object/object_test.go Flush failure cases. They expected canUnread=false immediately after UnreadByte even though no intervening non-empty write, read failure, or successful Flush invalidated eligibility.
+- The affected paths cover input-drain failure and shared output Flush failures (including publish-then-error). The separate shared deferred-reader-error path intentionally clears canUnread on Flush failure and retains its false assertion.
 - Existing TestFileUnreadByteRequiresReadBetweenUnreadCalls already covers repeated pushback after the queued byte is consumed; no duplicate test or new test file was needed.
 
 ## Changes
-- [x] Updated the four stale assertions to require canUnread=true while hasPending remains true.
+- [x] Updated three stale assertions to require canUnread=true while hasPending remains true.
 - [x] Clarified assertion messages to distinguish queued pushback from unread eligibility.
 - [x] Kept all tests in object/object_test.go.
 - [x] Committed directly to main: 97304c24911f3ddf72e6730993ba380e8fc7ee0e.
