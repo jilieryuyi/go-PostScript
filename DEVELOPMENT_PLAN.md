@@ -9450,3 +9450,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused shared endpoint close tests, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
 - Status: regression assertions and static review complete; local Go execution pending.
 - Plan archive: docs/plans/2026-12-22-joined-close-error-retention-increment-2331.md.
+
+
+## Increment 2332 — Close failure complete wrapper cleanup
+- [x] Seed all transient wrapper state before a failing Close in the existing File lifecycle test.
+- [x] Assert all transient fields are cleared after endpoint Close returns an error.
+- [x] Preserve terminal-state, endpoint-release, exactly-once, and post-close Read assertions.
+- [ ] Run focused lifecycle test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
+- Status: regression coverage and static review complete; local Go execution pending.
+- Plan archive: docs/plans/2026-12-22-close-failure-complete-wrapper-cleanup-increment-2332.md.
