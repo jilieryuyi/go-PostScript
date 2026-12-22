@@ -7268,3 +7268,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Ignore hosted CI results per user instruction.
 - Plan archive: `docs/plans/2026-12-22-nil-file-receiver-contract-increment-2100.md`.
 - Test commit: `9c216fd1a38828f2cda13ab78b6697a1d479b9e5`.
+
+
+## Increment 2100 — repair reported test build breakage
+- [x] Archive the repair plan before editing.
+- [x] Remove the unmatched standalone `)` from `object/object_test.go`.
+- [x] Remove only the duplicated `All()` recovery assertion block in `lexer/lexer_test.go`; retain the extended-length error assertion and recovery checks.
+- [x] Update all stale three-result `OperandStack.Pop()` assignments in `vm/vm_test.go` to the current two-result API (9 value assignments and 7 discard assignments).
+- [x] Re-scan the VM test file for remaining three-result Pop assignments; none remain.
+- [ ] Run gofmt and `go test ./... -count=1 -v -timeout 10s`; local execution unavailable because this environment cannot resolve github.com to obtain the repository checkout.
+- [x] Ignore hosted CI results per user instruction.
+- Commits: `46b9cdc` (object), `aacb847` (VM), `3a3e648` (lexer surgical correction; supersedes the preceding lexer edit).
+- Plan archive: `docs/plans/2026-12-22-test-build-breakage-repair-increment-2100.md`.
