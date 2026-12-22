@@ -49154,7 +49154,7 @@ func TestManagedArrayNestedIntervalPutIntervalOverlapUsesSnapshot(t *testing.T) 
 	}
 }
 
-func TestManagedArrayNestedIntervalPutIntervalFailuresPreserveOperandsAndSharedAccess(t *testing.T) {
+func TestManagedArrayNestedIntervalPutIntervalFailuresPreserveOperandsAndAccessSnapshots(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	integer := func(value int64) object.Object {
 		return object.Object{Kind: object.IntegerKind, Value: value}
@@ -49518,7 +49518,7 @@ func TestManagedArrayNestedViewCopyOverlapUsesSnapshot(t *testing.T) {
 	}
 }
 
-func TestManagedArrayNestedViewCopyFailuresPreserveOperandsAndSharedAccess(t *testing.T) {
+func TestManagedArrayNestedViewCopyFailuresPreserveOperandsAndAccessSnapshots(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	integer := func(value int64) object.Object {
 		return object.Object{Kind: object.IntegerKind, Value: value}
@@ -49851,7 +49851,7 @@ func TestManagedArrayNestedViewAstoreWritesOnlyViewAndReturnsView(t *testing.T) 
 	}
 }
 
-func TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndSharedAccess(t *testing.T) {
+func TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndAccessSnapshots(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
 	for _, tc := range []struct {
