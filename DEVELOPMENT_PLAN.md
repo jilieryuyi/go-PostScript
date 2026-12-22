@@ -7970,3 +7970,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在同步 main 的工作树执行新增专项测试与完整 Go 测试；按要求忽略 CI 结果。
 - 状态：源码与回归测试已提交；本轮 GitHub 文件接口不提供本地 Go 测试执行能力，运行验证待执行。
 - 计划：`docs/plans/2026-12-22-file-token-form-feed-comment-termination-increment-2179.md`。
+
+ 
+## Increment 2180 — Bare-CR pushback 回归用例校正
+- [x] 确认 readhexstring 会跳过 PostScript 空白；检查末尾空格改用 readstring，避免让 readhexstring 返回其规范上应忽略的空白。
+- [x] 修正 readstring/readhexstring 在 EOF 时的文件生命周期断言：两者保留调用方文件所有权，不应自动 Close。
+- [x] 修正裸名称 `next` 的预期类型为可执行 NameKind，而非 LiteralNameKind。
+- [x] 核对共享 Token/ReadLine 测试当前 main 已使用原子 token fixture `x\\rZ\\n`；失败日志对应旧 fixture/旧工作树，未重复改动正确的运行时代码。
+- [ ] 在同步 main 的本地工作树运行三个专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；CI 结果忽略。
+- 状态：测试断言与测试方法修正已提交；运行验证待执行。
+- 计划：`docs/plans/2026-12-22-bare-cr-pushback-regression-reconciliation-increment-2180.md`。
