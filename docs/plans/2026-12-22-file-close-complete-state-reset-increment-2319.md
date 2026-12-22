@@ -9,8 +9,9 @@ Close the remaining assertion gap in the shared partial-Flush plus endpoint-Clos
 - Assert Close clears every field even when both endpoint operations fail.
 - Do not add test files or redundant test functions; production changes only if a regression exposes a defect.
 
-## Acceptance
-- [ ] Assert all EOF ownership and coalescing fields reset.
-- [ ] Keep both error causes, partial publication, endpoint call counts, no-drain, and idempotence checks.
-- [ ] Update plan/status/archive.
+## Results
+- [x] Extended the existing shared partial-Flush plus endpoint-Close error test.
+- [x] Seeded and asserted reset of pendingDataEOF, observedDataEOF, dataEOFOrigin, flushEOF, coalescePending, pendingByte, hasPending, canUnread, lastReadByte, and literalizeNextToken.
+- [x] Asserted endpoint references are released and retained the dual error, partial publication, no-drain, call-count, and idempotence checks.
+- [x] No production change or new test file was needed.
 - [ ] Local Go validation pending; ignore CI results.
