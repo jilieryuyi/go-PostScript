@@ -5915,3 +5915,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - `readCalls == 2` 保持不变：一次初始读取，一次 drain 读取；没有重复消费发布数据。
 - 修正提交：`0b2fddfbeb5ac13944189df497158b114ed5aa57`。
 - [ ] Go 测试待执行，未标记通过。
+
+
+## Increment 2576 — TEST ADDED / GO TEST RUN PENDING
+
+- 新增 shared ReadWrite 交错回归：data+non-EOF error → pushback → shared Write → Flush 发布数据，但 deferred error 阻止同次 input drain。
+- 断言 pushback 先交付、原始 deferred error 随后交付；在错误交付前新发布数据不可越过错误被读取。
+- 错误交付后 retry Flush 消费发布数据，验证底层读取历史 `xy`、host Read 共 3 次（初始 data+error、发布数据、终止 EOF），EOF ownership 为 `flushfile`。
+- 复用既有 fixture；无新增文件/fixture，无生产代码修改。
+- 测试提交：`acc71be3c61baa391e87bdddafa6be5c547891ed`。
+- [ ] Go 测试待执行；CI 结果忽略。完成度约 85%。
