@@ -12836,11 +12836,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 - [x] 覆盖 forall → repeat → stopped → exit，与 Increment 2640 的 forall → stopped → repeat → exit 形成反向嵌套对照。
 - [x] 在现有 vm/vm_test.go 增加 TestExitInsideStoppedNestedInRepeatForallPreservesOuterForall，验证 exit 穿越 stopped 后终止最近 repeat。
-- [x] 断言 stopped 正常返回 false、repeat 后续对象被丢弃、外层 forall 继续第二个元素；结果为 10/5/false/20/5/false。
+- [x] 修正操作数预期：exit 的目标 repeat 位于 stopped 外部，因此退出会一并展开 stopped 操作；stopped 不会返回 false。每个 forall 元素只保留输入元素和 stopped 内先压入的 5，最终为 10/5/20/5。
 - [x] 检查执行栈、backing slots 和 context 执行栈引用清理；不修改生产代码、不新增测试文件。
-- [ ] 新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
-- 完成度：测试及计划提交完成，验证待反馈（约 85%）。
-- Commit: a250637819dcf79720ad92d3bdf3d7f5a2e5d386。
+- [ ] 修正后的测试等待用户重新运行反馈；CI 忽略。
+- 完成度：断言修正已提交，验证待反馈（约 90%）。
+- 原测试提交: a250637819dcf79720ad92d3bdf3d7f5a2e5d386；断言修正: 7164141d7baa158fcbc4adfcb747790a251116d3。
 
 
 ## Increment 2643 — forall/repeat/stopped/for 中 exit 的最近循环作用域
