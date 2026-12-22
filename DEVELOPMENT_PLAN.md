@@ -7669,3 +7669,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Restore the Execute-entry dictionary scope chain when a valid cleardictstack is followed by an error; ordinary begin/end scope changes remain observable after ordinary errors.
 - [ ] Run focused panic, nested random, clear-scope, and full Go tests locally; CI ignored.
 - Status: source changes committed; runtime verification pending.
+
+
+## Increment 2145 — Recovered panic budget classification
+- [x] Classify errors.As-wrapped operatorPanicError before deciding whether a failed Execute restores its step counter.
+- [x] Preserve the dispatch charge for both direct panics and panics recovered by OperatorRegistry; ordinary errors remain non-consuming and ErrExecutionLimit retains its consumed budget.
+- [x] Consolidate panic classification into one declaration in deferred cleanup to avoid duplicate declarations and keep operand/dictionary rollback decisions consistent.
+- [ ] Run focused nested panic budget, dictionary rollback, and full Go tests locally; CI ignored.
+- Status: source committed; runtime verification pending.
