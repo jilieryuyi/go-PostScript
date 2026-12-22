@@ -11496,3 +11496,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留最终重试、数据恰好一次且顺序为 `old!?`、Flush EOF 等原有检查；无新增测试函数、fixture 或文件，无生产代码修改。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
 - 完成度：回归断言及计划记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2527 — 共享输入 epoch 切换后的 UnreadByte 资格
+
+- [x] 扩展既有 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`，在第二次部分 Flush 发布新 epoch 数据后，调用公开的 `UnreadByte` 接口。
+- [x] 断言尚未从新 epoch 读取任何字节时，`UnreadByte` 必须失败，不能把旧 epoch 的最后读取字节重新压回输入流。
+- [x] 复用 Increment 2526 的 EOF→Write→partial Flush 状态序列；无新增测试函数、fixture 或文件，无生产代码修改。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
+- 完成度：回归断言及计划记录已提交，运行验证待本地执行（约 85%）。
