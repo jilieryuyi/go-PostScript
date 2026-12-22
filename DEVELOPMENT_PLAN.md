@@ -11150,3 +11150,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用 object/object_test.go 现有测试，无新测试文件、fixture 或生产代码修改。
 - [ ] 执行专项测试及 go test ./... -count=1 -v -timeout 10s；当前接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：测试扩展已提交，运行验证待执行（约 85%）。
+
+
+## Increment 2492 — 部分提交 discard-unread 后拒绝旧 UnreadByte 历史
+
+- [x] 审查共享 WriteDiscardingUnread 成功/部分提交后 unread eligibility 的既有覆盖。
+- [x] 扩展 TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError：部分提交后显式调用 UnreadByte，验证返回不可 unread 错误，且 pushback/eligibility 状态及原 deferred read error 不变。
+- [x] 沿用现有 object/object_test.go 测试，无新增测试文件、fixture 或生产代码修改。
+- [ ] 执行专项测试、object 包和全仓测试；当前接口无法执行 Go 命令，CI 结果忽略。
+- 完成度：回归断言已提交，运行验证待执行（约 85%）。
