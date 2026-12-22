@@ -8252,3 +8252,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修复 BOS 帧读取期间非 EOF I/O 错误被部分帧解析诊断覆盖的问题；保留底层 reader 错误供调用方识别。
 - [x] 统一相关 BOS 测试对 runtime-backed 数组与 inline Children 的读取方式，覆盖连续注释、延迟错误场景。
 - [ ] 本地执行针对性 BOS 测试及完整 Go 测试套件；CI 结果忽略。
+
+
+### Increment 2207 — 统一 BOS 顶层数组测试读取
+- [x] 审计 BOS 短读、延迟 EOF/Reader 错误及 BOS 后 ASCII token 测试中的重复数组解包逻辑。
+- [x] 统一使用 `tokenTestArrayValues` 读取顶层数组，避免同一模块对 runtime-backed `*object.Array` 和 inline `Children` 的兼容行为不一致。
+- [x] 保留数组长度、元素值、后续 ASCII token 和文件生命周期断言；仅整理既有 `vm/vm_test.go`，不新增测试文件。
+- [ ] 执行 BOS 专项及完整 Go 测试（待本地执行）；忽略 CI。
