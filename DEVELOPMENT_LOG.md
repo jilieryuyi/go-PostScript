@@ -9023,3 +9023,11 @@
 - 复用 object/object_test.go 既有测试函数与 sharedWriteCountStream，无新增测试函数、fixture、测试文件或生产代码。
 - 测试提交：072f284c2f6a58bbfc97d4d3fd29f2d798ec1d9c。
 - Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2510：普通写入跨越共享 data-bearing EOF 的状态转换
+- 在既有测试函数中增加 data+EOF → UnreadByte → 普通 Write 零进度且返回 writer error 的场景，断言 pushback、pending EOF、pendingDataEOF、eof、observedDataEOF 保留，canUnread 撤销，BytesAvailable 仍报告 pushback。
+- 随后执行普通正进度 Write，断言 pushback 保留、coalescePending 开启、旧 EOF epoch 元数据清除；BytesAvailable 反映底层新字节，Read 合并返回 `az` 并保持顺序，之后再次 EOF。
+- 复用 object/object_test.go 既有测试函数与 sharedWriteCountStream，无新增测试函数、fixture、测试文件或生产代码。
+- 测试提交：36d7047151f38b4801b1fc691e9412034c9d7690。
+- Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
