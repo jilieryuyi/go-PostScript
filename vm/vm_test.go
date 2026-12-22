@@ -38570,12 +38570,14 @@ func TestTokenAndReadOperatorsShareFileStreamPosition(t *testing.T) {
 	tests := []struct {
 		name       string
 		source     string
-		firstOp    string
-		firstKind  object.Kind
-		firstValue any
-		secondOp   string
-		secondKind object.Kind
-		secondVal  any
+		firstOp          string
+		firstKind        object.Kind
+		firstValue       any
+		firstExecutable  bool
+		secondOp         string
+		secondKind       object.Kind
+		secondVal        any
+		secondExecutable bool
 	}{
 		{
 			name: "read then token",
@@ -38586,7 +38588,7 @@ func TestTokenAndReadOperatorsShareFileStreamPosition(t *testing.T) {
 		{
 			name: "token then read",
 			source: "x A",
-			firstOp: "token", firstKind: object.LiteralNameKind, firstValue: "x",
+			firstOp: "token", firstKind: object.NameKind, firstValue: "x", firstExecutable: true,
 			secondOp: "read", secondKind: object.IntegerKind, secondVal: int64('A'),
 		},
 	}
@@ -38625,14 +38627,14 @@ func TestTokenAndReadOperatorsShareFileStreamPosition(t *testing.T) {
 			}
 
 			first, firstFlag := executeFileOperator(test.firstOp)
-			if first.Kind != test.firstKind || first.Value != test.firstValue ||
+			if first.Kind != test.firstKind || first.Value != test.firstValue || first.Executable != test.firstExecutable ||
 				firstFlag.Kind != object.BooleanKind || firstFlag.Value != true {
 				t.Fatalf("first %s result = %#v / %#v; want %s(%v) / true",
 					test.firstOp, first, firstFlag, test.firstKind, test.firstValue)
 			}
 
 			second, secondFlag := executeFileOperator(test.secondOp)
-			if second.Kind != test.secondKind || second.Value != test.secondVal ||
+			if second.Kind != test.secondKind || second.Value != test.secondVal || second.Executable != test.secondExecutable ||
 				secondFlag.Kind != object.BooleanKind || secondFlag.Value != true {
 				t.Fatalf("second %s result = %#v / %#v; want %s(%v) / true",
 					test.secondOp, second, secondFlag, test.secondKind, test.secondVal)
