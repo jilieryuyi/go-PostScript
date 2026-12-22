@@ -12,16 +12,18 @@ const (
 	NoAccess
 )
 
-// accessState is shared by aliases and views of one composite object. It is intentionally
-// unsynchronized: callers must externally synchronize concurrent access to the
-// object and every alias that shares this state.
+// accessState is shared by aliases of one Array value. Distinct Slice views
+// snapshot the current access mode and then restrict independently. It is
+// intentionally unsynchronized: callers must externally synchronize concurrent
+// access to the object and every alias that shares this state.
 type accessState struct {
 	access Access
 }
 
 // Array is a mutable, reference-backed sequence of PostScript objects.
-// Slices share both element storage and restrictive access state. Array values
-// and their aliases are not safe for concurrent access without external synchronization.
+// Slices share element storage while retaining independent access attributes.
+// Array values and their aliases are not safe for concurrent access without
+// external synchronization.
 type Array struct {
 	values []Object
 	state  *accessState
@@ -141,7 +143,7 @@ func (a *Array) Slice(start, end int) (*Array, error) {
 	if a.state == nil {
 		a.state = &accessState{access: a.Access()}
 	}
-	return &Array{values: a.values[start:end:end], state: a.state}, nil
+	return &Array{values: a.values[start:end:end], state: &accessState{access: a.Access()}}, nil
 }
 
 func (a *Array) Values() ([]Object, error) {
