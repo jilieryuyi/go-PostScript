@@ -626,7 +626,11 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if budgetChanged {
 			context.budget = executionBudget
 		}
-		integrityChanged := budgetChanged
+		// A nested Execute may exhaust a different context while sharing this
+		// registry. In that case this callback's dispatch is intentionally
+		// uncharged; preserve the enclosing context's budget snapshot and do
+		// not misclassify the nested budget transition as callback corruption.
+		integrityChanged := budgetChanged && !nestedBudgetFailureHandled
 		minimumSteps := stepsBefore
 		if !nestedBudgetFailureHandled && stepsBefore < executionBudget {
 			minimumSteps++
