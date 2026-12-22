@@ -7415,3 +7415,5 @@
 - 本地验证命令：`go test ./vm -run 'TestTokenFileOperator(BOS|SequentialBOS)' -count=1 -v`，随后 `go test ./... -count=1 -v -timeout 10s`；CI 忽略。
 
 - 后续审计发现共享/独立数组 identity 和自引用 BOS 用例仍直接读取 wrapper/子数组的 `Children`；已一并改为 helper 解包，并保留 runtime array 指针 identity 断言。
+
+- 再次扫描同一 BOS 测试区间，补齐 sequence 边界和嵌套数组转换两个遗漏的直接 `Children` 断言；改用 helper 并保留嵌套层级/叶子值检查。
