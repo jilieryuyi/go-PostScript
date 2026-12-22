@@ -9362,3 +9362,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] `readline` explicitly rejects a closed file.
 - [ ] Focused and full test runs pending; CI ignored.
 - Completion: source changes 100%; runtime verification pending.
+
+
+## 2026-12-22 Increment 2262 — shared pushback 与 readline 关闭错误
+
+- [x] `object/file.go`：共享写入与共享 Flush 仅在 `observedDataEOF` 标记有效时启用 pushback/data 合并，避免普通 EOF 状态污染 unread/read 交错。
+- [x] `vm/operator.go`：`readline` 的 `CanRead` 失败路径复查 `IsClosed`，终态关闭返回 closed-file 错误。
+- [x] 复用既有对象层与 VM 测试，不新增测试文件。
+- [ ] 本地定向测试 / 全量测试：待执行；未将用户提供的失败日志视为本地测试结果。
+- [ ] CI 结果：按项目要求忽略。
+- 源码提交：`2b7e8e90f597c27258fc718f57348c8eb7e6d9ac`、`d4fa324aead172e36f05307c1f26c5daa68be5b2`；增量计划：`docs/plans/2026-12-22-shared-pushback-readline-close-increment-2262.md`。
