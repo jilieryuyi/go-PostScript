@@ -4587,3 +4587,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Only modified the existing object/object_test.go; no production changes or new test files.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Test commit: afd079aab10088f509d6668371f9542bc7652d6f.
+
+
+## Increment 2411 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended TestFileReadWriteSharedPartialFailedFlushCanRetryWithoutLosingData.
+- [x] Verified the first partial failing Flush publishes `ne`, retains `w`, and the consumed prefix can be followed by EOF.
+- [x] Verified a second partial failing Flush publishes the remaining `w`, returns the original flush error, and does not retain stale EOF state.
+- [x] Asserted the endpoint's cumulative consumed bytes are exactly `oldnew`, with no duplication or loss.
+- [x] A third successful Flush completes draining; asserted flush count, empty buffers, and stable EOF.
+- [x] Only modified the existing object/object_test.go; no production changes or new test files.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Test commit: 73047c6b40354806bb29dfa375b33482e35977f8.
