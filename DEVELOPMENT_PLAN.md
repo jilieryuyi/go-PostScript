@@ -12035,3 +12035,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有 availability wrapper/stream fixture；仅修改 `object/object_test.go`，无新增文件/fixture、无生产代码修改。
 - [ ] 定向 Go 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
 - 完成度：回归用例已提交，待运行验证（约 85%）。
+
+- [x] 修正回归测试对 `flushLimit: 1` 的预期：第二次 Flush 只发布 `c`，`d` 仍 staged；错误交付后读取 `bc`，最终 Flush 再发布并读取 `d`。
+- [x] 将 host read call 计数修正为 4，包含最终 drain 完成时的 EOF 探测。
