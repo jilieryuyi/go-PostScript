@@ -5855,3 +5855,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 移除误放在相邻 pushback 测试中的同名检查点；保留目标用例的累计 `abc` 与 retry 新增 `c` 断言。
 - 测试提交：`3472fea4851803d00423832aa0cdd637b8b59447`；计划提交：`d1df39ee12894e16e76867793f64864fff707b96`。
 - [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
+
+
+## Increment 2570 — RETRY CHECKPOINT SCOPE VERIFIED / LOCAL TEST PENDING
+- 用户报告的 Go 编译错误是 retry 检查点定义与引用分属不同测试子测试的问题。
+- 核验当前 main：`readBytesBeforeRetry` 只有一个定义，位于目标 partial-publication 子测试，且其后引用也在该子测试作用域内；相邻 pushback 子测试没有该定义。
+- 当前测试文件 blob：`6340e8beecd16cfbe18b68855a74fcdbefc37de8`。该布局已在前一轮测试提交中修正，本轮不重复修改源码。
+- [ ] 同步最新 main 后重新执行 Go 定向测试和全量测试；当前环境未运行 Go 测试，CI 结果忽略。
