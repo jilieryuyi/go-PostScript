@@ -49382,14 +49382,19 @@ func TestManagedArrayNestedViewAloadReturnsViewAndReadsRelativeElements(t *testi
 			t.Fatal(err)
 		}
 	if err := nested.Value.(*object.Array).SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+	if observer.Access() != object.ReadOnly {
+		t.Fatalf("backing observer access = %v; want shared ReadOnly", observer.Access())
+	}
 	if err := ctx.OperandStack.Push(nested); err != nil { t.Fatal(err) }
 	if err := registry.Execute("aload", ctx); err != nil { t.Fatalf("aload nested view: %v", err) }
 	got := append([]object.Object(nil), ctx.OperandStack.values...)
 	want := []object.Object{integer(30), integer(40), nested}
 	if !reflect.DeepEqual(got, want) { t.Fatalf("aload stack = %#v; want %#v", got, want) }
+	values, err := observer.Values()
+	if err != nil { t.Fatalf("read backing through ReadOnly observer: %v", err) }
 	for i, expected := range []int64{10, 20, 30, 40, 50, 60} {
-		value, err := observer.Get(i)
-		if err != nil || value.Value != expected { t.Fatalf("backing[%d] = %#v, %v; want %d", i, value, err, expected) }
+		value := values[i]
+		if value.Kind != object.IntegerKind || value.Value != expected { t.Fatalf("backing[%d] = %#v; want %d", i, value, expected) }
 	}
 }
 
