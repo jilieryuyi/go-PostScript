@@ -9592,3 +9592,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No demonstrated gap or production defect; no redundant test/source modification.
 - [ ] Local Go tests remain unexecuted via the GitHub repository interface. CI ignored.
 - Completion: static implementation/test audit 100%; runtime verification pending.
+
+
+## Increment 2501 — File.Flush input-drain state machine audit
+- [x] Reviewed output-before-input ordering and deferred non-EOF error blocking.
+- [x] Reviewed Buffered/Discard/Reader count validation, partial progress, data+error/EOF, and bounded no-progress handling.
+- [x] Reviewed pushback/unread recovery and shared endpoint publication/retry ordering.
+- [x] Confirmed existing regressions cover repeated partial Flush, invalid counts, deferred errors, and no-progress recovery.
+- [x] No demonstrated gap or production defect; no redundant test/source modification.
+- [ ] Local Go tests remain unexecuted via the GitHub repository interface. CI ignored.
+- Completion: static implementation/test audit 100%; runtime verification pending.
