@@ -10891,3 +10891,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修改集中在 object/file.go 和 object/object_test.go，无新增测试文件。
 - [ ] 本地定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s 待执行；忽略 CI 结果。
 - 完成度：源码、回归断言与计划文档已提交并远程静态复核，运行验证待执行（约 85%）。
+
+
+## Increment 2466 — Flush 内部空读撤销过期 unread 历史
+
+- [x] 对齐 File.Read 的状态规则：Flush drain 在没有 wrapper pushback 时遇到 n=0 的底层读取，撤销前一次成功读取留下的 canUnread。
+- [x] 保留 hasPending 场景的 unread eligibility：排队的 wrapper 字节仍是下一次可交付字节，内部 drain 的空读不能错误撤销该字节的资格。
+- [x] 在 object/object_test.go 增加回归测试：先成功读取 A，再让 Flush 连续遇到 100 次 (0, nil)，确认 ErrNoProgress、canUnread=false、UnreadByte 失败且 File 保持可重试。
+- [x] 修改集中在 object/file.go 与现有 object/object_test.go，无新增测试文件。
+- [ ] 本地定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s 待执行；忽略 CI 结果。
+- 完成度：源码、测试和远程文档更新完成，运行验证待执行（约 85%）。
