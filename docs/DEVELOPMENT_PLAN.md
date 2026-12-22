@@ -8687,3 +8687,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 重新执行用户报告的全量 Go 测试及定向测试；本地运行验证待执行。
 - [x] 忽略 CI 结果。
 - 完成度：同步顺序修复已提交，运行验证待执行。
+
+
+### Increment 2451 — 并发 Close fixture 提前注册 Cleanup
+
+- [x] 审查 Increment 2450 的阻塞 Close fixture 生命周期，发现一个并发 Close 测试将 t.Cleanup 注册在正常释放和收取结果之后。
+- [x] 将 Cleanup 提前到 fixture 初始化后、任何 Close goroutine 启动前，确保测试提前失败时也可解除阻塞。
+- [x] 保留 sync.Once 保护的 unblock()，正常路径与 Cleanup 重复释放安全。
+- [x] 复核同类阻塞 fixture 的其他实例，确认其 Cleanup 均在异步操作启动前注册。
+- [x] 修改集中于既有 object/object_test.go，无新增测试文件、无生产代码改动。
+- [ ] 执行定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 编辑环境无本地 Go shell，运行验证待执行。
+- [x] 忽略 CI 结果。
+- 完成度：修复提交及远程静态审查完成，运行验证待执行（约 85%）。
