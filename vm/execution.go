@@ -404,9 +404,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	stepsAtEntry := context.steps
 	dictionariesAtEntry := append([]*object.Dictionary(nil), dictionaryStack.values...)
 	// Unauthorized dictionary-stack mutations are always rolled back.
-	// Valid begin-only temporary scopes remain observable after ordinary
-	// errors; successful end/clear transitions and permanent-scope restoration
-	// are separately marked as transactional below.
+	// Successful begin-only scope changes persist across Execute calls, while
+	// any dictionary-stack change made by an Execute that later fails is
+	// restored to its entry snapshot during deferred cleanup.
 	dictionaryIntegrityViolation := false
 	permanentDictionaryViolation := false
 	// cleardictstack is a valid operation, but it destroys caller scopes.
