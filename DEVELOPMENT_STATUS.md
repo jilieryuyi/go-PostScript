@@ -5634,3 +5634,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - EOF 后进一步断言 pendingErr、pushback（hasPending）和 pendingDataEOF 已清理，闭合 pushback → deferred reader error → 重试输出 → EOF 的状态生命周期。
 - 复用原测试函数和 fixture，无生产代码修改、无新增测试文件/函数/fixture。测试提交：`a7464d41c25e06c088364a3da18e2f48a7a6ea5c`。
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2539 — TEST EXTENDED / GO TEST RUN PENDING
+- 在既有共享部分写入重试测试中，完成旧 deferred reader error 与 EOF 生命周期后成功写入 `Q`，验证新 epoch 的 EOF/deferred/pushback 状态干净，BytesAvailable 为 1。
+- 新 epoch 读取仅返回 `Q`，随后返回 EOF；旧 reader error 不会重放，EOF 后 BytesAvailable 为 -1。
+- 复用原测试函数和 fixture，无生产代码修改、无新增文件/函数/fixture。测试提交：`e1c71137f479f5e1f1fb81a7f6bd3f2b241e577f`。
+- [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
