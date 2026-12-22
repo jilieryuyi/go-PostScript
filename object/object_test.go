@@ -14672,11 +14672,14 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		stream.data = []byte("b")
 		stream.readErr = readErr
 		var two [2]byte
-		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "ab" {
-			t.Fatalf("Read pushback plus data+error = %d, %q, %v; want 2, ab, nil", n, two[:], err)
+		if n, err := file.Read(two[:]); n != 1 || err != nil || two[0] != 'a' {
+			t.Fatalf("Read pushback before appended data = %d, %q, %v; want 1, a, nil", n, two[:n], err)
 		}
 		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
 			t.Fatalf("Read deferred error = %d, %v; want original error", n, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+			t.Fatalf("Read appended data after deferred error = %d, %q, %v; want 1, b, nil", n, one[0], err)
 		}
 		stream.data = []byte("c")
 		if available, err := file.BytesAvailable(); err != nil || available != 1 {
@@ -14782,8 +14785,11 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("BytesAvailable after append = %d, %v; want 2 including pushback", available, err)
 		}
 		var two [2]byte
-		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "ab" {
-			t.Fatalf("Read pushback and appended data = %d, %q, %v; want 2, ab, nil", n, two[:n], err)
+		if n, err := file.Read(two[:]); n != 1 || err != nil || two[0] != 'a' {
+			t.Fatalf("Read pushback before appended data = %d, %q, %v; want 1, a, nil", n, two[:n], err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+			t.Fatalf("Read appended data = %d, %q, %v; want 1, b, nil", n, one[0], err)
 		}
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF { t.Fatalf("Read after appended data = %d, %v; want EOF", n, err) }
 		if available, err := file.BytesAvailable(); err != nil || available != -1 {
