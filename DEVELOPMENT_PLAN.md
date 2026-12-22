@@ -10618,3 +10618,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 测试放入既有 object/object_test.go，无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2441 — UnreadByte 与 Close 的并发序列化
+
+- [x] 复用既有 blockingFileCloser，让 Close 在持有 File 锁时阻塞于底层 Close。
+- [x] 在 Close 阻塞期间启动 UnreadByte，验证其不会提前完成或绕过文件锁。
+- [x] Close 释放后验证 UnreadByte 观察到 closed 状态并返回关闭错误。
+- [x] 验证底层 Close 只执行一次且 File 保持 closed 状态；测试集中放在 object/object_test.go。
+- [x] 无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
