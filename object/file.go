@@ -196,7 +196,12 @@ func (f *File) Read(p []byte) (int, error) {
 			}
 			return 0, countErr
 		}
-		f.coalescePending = false
+		// A zero-byte, nil-error read made no progress; retain the
+		// coalescing permission so the next Read can still collect bytes
+		// published in the reopened shared-endpoint EOF epoch.
+		if n > 0 || err != nil {
+			f.coalescePending = false
+		}
 		if n > 0 {
 			f.lastReadByte = p[n]
 			f.canUnread = true
