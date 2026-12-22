@@ -8310,3 +8310,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地运行 `gofmt`、object/vm 专项和完整 `go test ./... -count=1 -v -timeout 10s`；当前环境无法执行 Go 命令，结果待验证。忽略 CI。
 - 状态：修复已提交到 `main`；此前 77 项失败报告可能来自本轮提交前的测试快照，必须使用最新提交重新运行确认。
 - 提交：`af82eebcd6a99de5bbd9f1da183050c1b0cb2c20`、`ccb5b318f05a4a7c626edb8e66a75571429a3306`。
+
+
+## Increment 2213 — 共享 File pushback 与追加数据连续读取
+- [x] 调整 `File.Read` 的 pushback 分支：普通/非共享端点以及仍有 deferred error 或 EOF 状态时，仍只交付 pushback 字节；共享读写端点在写入/Flush 已清除旧 EOF/error 且有追加数据时，可在同一次 Read 中按顺序交付 pushback 字节与追加数据。
+- [x] 保留底层 reader 的错误：pushback 后读取若返回 data+error，则先返回数据并延迟错误；若返回零字节错误，则 pushback 先返回，下一次 Read 再交付错误。
+- [x] 校验底层 Reader 返回的字节数，避免共享 pushback 快速路径绕过原有非法计数保护。
+- [x] 修复 `vm/vm_test.go` 目标 BOS 测试的长度表达式布局，将 `len(bosValues)` 独立赋值到 `bosValueCount`，避免错误工作树中的 `iff len(...)` 拼接诊断；当前远端 main 原表达式本身已是合法 if。
+- [ ] 本地执行 `gofmt`、File 相关专项测试、VM 编译/专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前环境不能运行本地 Go 命令，结果待验证。忽略 CI。
+- 状态：源码和既有 VM 测试调整已提交到 main；三项 pushback 失败的修复逻辑尚待本地复测确认。
+- 提交：`02f04d6e1e58fce7065e6c38fbdd80a760854c93`、`5d1bc303f0f411689c6bfeb669b83237aabfc749`。
