@@ -2758,3 +2758,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
 - Plan archive: docs/plans/2026-12-22-flushfile-transient-error-recovery-increment-2086.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2087 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended TestFlushFileOperatorRecoversAfterTransientFlushError with a lower-stack sentinel.
+- [x] Verified the failed flushfile preserves both sentinel and file operand in original order.
+- [x] Verified successful retry consumes only the file operand and preserves the sentinel.
+- [x] Source commit: 99f774d1b02a233b8c294c66077a150e19589d04.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Plan archive: docs/plans/2026-12-22-flushfile-stack-preservation-increment-2087.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
