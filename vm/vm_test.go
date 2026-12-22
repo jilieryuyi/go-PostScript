@@ -37545,12 +37545,24 @@ func TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads(t *testing.T) {
 			for _, chunkSize := range []int{1, 3} {
 				t.Run(fmt.Sprintf("%s/%s/chunk-%d", encoding.name, headerName, chunkSize), func(t *testing.T) {
 					var source []byte
+					littleEndian := encoding.typ == 129 || encoding.typ == 131
 					if extended {
-						source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+						if littleEndian {
+							source = []byte{encoding.typ, 0, 1, 0, 16, 0, 0, 0}
+						} else {
+							source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+						}
+					} else if littleEndian {
+						source = []byte{encoding.typ, 1, 12, 0}
 					} else {
 						source = []byte{encoding.typ, 1, 0, 12}
 					}
-					source = append(source, 1, 0, 0, 0, 0, 0, 0, 42, 'x', ' ')
+					integerRecord := []byte{1, 0, 0, 0, 0, 0, 0, 42}
+					if littleEndian {
+						integerRecord = []byte{1, 0, 0, 0, 42, 0, 0, 0}
+					}
+					source = append(source, integerRecord...)
+					source = append(source, 'x', ' ')
 					reader := &vmChunkedReader{reader: bytes.NewReader(source), maxChunk: chunkSize}
 					file, err := object.NewFile(reader, nil, nil, object.FileReadOnly)
 					if err != nil {
