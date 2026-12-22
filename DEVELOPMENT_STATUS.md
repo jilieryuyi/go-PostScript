@@ -5165,3 +5165,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 文件：仅 object/object_test.go；无生产逻辑修改、无新增文件。
 - [ ] 失败子测试、相关共享 Flush 测试、object 包及全仓 Go 测试待执行；CI 结果忽略。
 - 完成度：修复已提交，运行验证待执行（约 90%）。
+
+
+## Increment 2477 follow-up correction — FIXED / LOCAL TEST PENDING
+- The previous follow-up commit did not leave `stream.flushErr = nil` in the current test body; the latest failure exposed that mismatch.
+- Added the reset directly after the first expected Flush error, before pushback/error/data delivery and final Flush retry.
+- Only `object/object_test.go` changed; production behavior and test assertions otherwise unchanged.
+- [ ] Focused, object-package, and full Go tests pending; CI results ignored.
+- Completion: correction committed; local execution pending (about 90%).
