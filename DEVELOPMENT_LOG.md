@@ -7848,3 +7848,10 @@
 - 验证输出按 `n`、`e` 分次发布，读取顺序为 Pushback `d`、原始延迟错误、已发布前缀 `ne`；最终 Flush 发布 `w` 并确认底层读取字节恰为 `oldnew`。
 - 复用 `sharedFlushAppendAvailabilityStream`，未新增测试文件，未修改生产代码。
 - 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2361：修正共享 Flush 重试测试夹具
+- 修复 `TestReadWriteFileSharedFlushFailurePreservesPushbackAndDeferredReadError`：首次 Flush 失败后，将夹具的 `flushErr` 清空，再执行第二次 Flush。
+- 根因是 `sharedFlushAppendStream.Flush` 每次都会返回固定的 `flushErr`；测试原本意图模拟暂时性输出错误后重试成功，再由输入阶段返回 deferred read error。错误来自测试夹具未模拟恢复，不是生产逻辑缺陷。
+- 保留对 Pushback、原始延迟错误和不提前读取输入的断言；未修改生产代码，未新增测试文件。
+- 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
