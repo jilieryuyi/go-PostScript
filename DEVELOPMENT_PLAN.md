@@ -9724,3 +9724,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：测试与静态审查完成，运行验证待执行（约 80%）。
 - 测试提交：daf9ba7bf8195043a60deb73252d057e0c16a8a0。
 - 计划归档：docs/plans/2026-12-22-shared-flush-retry-after-no-progress-increment-2364.md。
+
+
+## Increment 2365 — 部分 Flush 失败后交错 Write 的发布顺序
+- [x] 审计共享 ReadWrite 状态转换，补足“Flush 部分发布并失败 → Read 消费已发布前缀并观察 EOF → Write 追加新字节 → Flush 重试”的组合路径。
+- [x] 在 object/object_test.go 现有共享 File 测试组新增 TestReadWriteFileSharedWriteAfterPartialFlushFailurePreservesPublishedOrder。
+- [x] 验证首次 Flush 仅发布旧输出前缀，未发布后缀仍保留；Read 只能消费已发布前缀。
+- [x] 验证观察 EOF 后追加写入会重新打开共享输入 epoch；重试 Flush 按旧后缀、新字节顺序发布并 drain，最终字节严格为 old!。
+- [ ] 本地定向、go test ./object -count=1 及 go test ./... -count=1 -v -timeout 10s 待执行；忽略 CI 结果。
+- 完成度：回归测试和静态审查已完成，运行验证待执行（约 80%）。
+- 测试提交：13155687c338ed8cf59367dc5c0b8773ec1c4574。
+- 计划归档：docs/plans/2026-12-22-shared-write-after-partial-flush-failure-increment-2365.md。
