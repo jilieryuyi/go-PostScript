@@ -5021,7 +5021,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Eligibility is restored only when the input Flush did not complete and the same wrapper pushback remains queued; successful EOF drain still clears it.
 - [x] Existing regression in object/object_test.go is reused; no additional test file.
 - [ ] Focused and full local Go tests pending; CI results ignored.
-- Source commit: pending.
+- Source commit: b1fe714ed7ddb5081119c51d4d33459bcc6d7d54.
 
 
 ## Increment 2463 — IMPLEMENTED / VALIDATION PENDING
@@ -5030,4 +5030,4 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Partial buffered Discard: revoke unread eligibility whenever host input advances.
 - [x] Newly encountered Read-drain data+error: preserve queued pushback unread eligibility, as required by the focused regression.
 - [ ] Focused and full local Go tests pending; CI results ignored.
-- Source commit: pending.
+- Source commit: 6a69081756e70d96114f94313a0d192cd657f773.
