@@ -7646,3 +7646,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep random-state rollback on any failed Execute, preserving transaction semantics for srand followed by a later error.
 - [ ] Run the three reported focused tests and full Go suite on a synchronized checkout; CI ignored.
 - Status: source committed; local runtime verification pending.
+
+
+## Increment 2142 — Clarify and lock down ordinary-error operand semantics
+- [x] Correct Execute's entry-snapshot documentation: the snapshot is for panic rollback, not ordinary language/operator errors.
+- [x] Add a regression test proving ordinary errors preserve both caller operands and values produced before the error, while execution resources are released and the interpreter remains reusable.
+- [ ] Run focused transaction/array/repeat tests and the full Go suite on a synchronized checkout; CI ignored.
+- Status: source and regression test committed; local runtime verification pending.
