@@ -2610,3 +2610,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Plan archive: docs/plans/2026-12-22-concurrent-read-write-close-serialization-increment-2073.md.
+
+## Increment 2074 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added TestSharedReadWriteFlushFailureInvalidatesStaleEOF to vm/vm_test.go.
+- [x] Verified EOF and BytesAvailable state before publication.
+- [x] Verified a shared endpoint can publish a byte during Flush and still return a sentinel Flush error.
+- [x] Verified subsequent Read receives the published byte, proving stale EOF was invalidated on the error path.
+- [x] Reused existing VM test file; no production change or additional test file.
+- [x] Test commit: 155523738c91eb6a0ef3d056041e3084e648aa5e.
+- [ ] Focused/full tests, Race, configured Fuzz, Vet, and coverage not yet executed.
+- [ ] Hosted CI pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Plan archive: docs/plans/2026-12-22-shared-flush-eof-recovery-increment-2074.md.
