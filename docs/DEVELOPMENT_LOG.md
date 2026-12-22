@@ -9274,4 +9274,14 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 检查操作数顺序、执行栈清理、backing slots 清零及 context 执行栈引用恢复。
 - 复用现有 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码。
 - 本地 Go 测试未执行；等待用户定向或全量测试反馈。CI 忽略。
-- Test commit: 7e871347ecdeaa82197e354cdc7817019e850aaf。
+- Test 保留并恢复完整测试文件的提交：08076f753870d2d26e42dfaaad820e2ef22e0931。
+
+
+## Increment 2694 — exit 穿越十二层 stopped 作用域终止 forall
+
+- 在现有 `vm/vm_test.go` 增加 `TestExitCrossesTwelveNestedStoppedScopesToForall`，从十一层 forall 回归路径增加一层 stopped，覆盖 exit 穿越十二层 stopped 后命中最外层 forall。
+- 覆盖后续 forall 元素跳过、退出前操作数副作用保留、各层 stopped 及 forall 过程体退出后哨兵丢弃、forall 后外层程序继续执行。
+- 检查操作数顺序、执行栈长度、backing slots 清零及 context 执行栈引用恢复。
+- 复用现有 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码。
+- 本地 Go 测试未执行；等待用户测试反馈。CI 忽略。
+- Test commit: 27e919e30900e68d6c57227bd05938f6a95ca958。
