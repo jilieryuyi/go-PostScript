@@ -8892,3 +8892,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 忽略 CI 结果。
 - [x] 生产修复、回归测试和计划记录均已直接提交 main；复核三个提交的 diff 与 main 最新提交顺序，确认文件改动符合 Increment 目标。
 - 完成度：代码、回归测试及远程静态复核完成；本地运行验证待执行（约 90%）。
+
+
+
+### Increment 2469 — 覆盖无错误但部分推进的 Buffered Discard
+
+- [x] 复核 File.Flush 的 Discard 返回路径：合法正数但小于 Buffered() 的返回值会以 io.ErrUnexpectedEOF 结束本次 Flush。
+- [x] 确认生产逻辑已在任何合法正 Discard 进度后撤销 canUnread，同时保留尚未完成 Flush 前的 wrapper pushback，避免部分推进后重放旧读取历史。
+- [x] 在 object/object_test.go 增加 discard 返回正数、无错误但未完成全部缓冲区的回归用例，覆盖首次 Flush、pushback 保留、UnreadByte 拒绝及重试成功。
+- [x] 复用现有 object/object_test.go，无新增测试文件、无不必要生产代码变更。
+- [ ] 本地执行定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前仅通过 GitHub 远程操作，未运行 Go 测试。
+- [x] 忽略 CI 结果。
+- [ ] 远程复核本次测试提交与 main HEAD。
+- 完成度：回归测试已提交；远程复核和本地运行验证待完成（约 80%）。
