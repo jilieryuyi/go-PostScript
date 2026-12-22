@@ -24903,3 +24903,67 @@ func TestReadWriteFileSharedFlushCanRetryAfterReaderNoProgress(t *testing.T) {
 		t.Fatal("observing Flush EOF cleared its ownership marker")
 	}
 }
+
+
+func TestReadWriteFileSharedWriteAfterPartialFlushFailurePreservesPublishedOrder(t *testing.T) {
+	flushErr := errors.New("shared partial publication failed")
+	stream := &sharedFlushAppendStream{
+		staged:     []byte("old"),
+		flushErr:   flushErr,
+		flushLimit: 1,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The first Flush publishes only the prefix and fails. That prefix must
+	// remain readable even though the suffix is still staged.
+	if err := file.Flush(); !errors.Is(err, flushErr) {
+		t.Fatalf("first Flush = %v; want partial publication error", err)
+	}
+	if string(stream.readable) != "o" || string(stream.staged) != "ld" {
+		t.Fatalf("after partial Flush: readable=%q staged=%q; want o/ld", stream.readable, stream.staged)
+	}
+	if file.eof || file.pendingErr == io.EOF || file.IsClosed() {
+		t.Fatalf("state after partial Flush: eof=%v pendingErr=%v closed=%v; want open non-EOF state",
+			file.eof, file.pendingErr, file.IsClosed())
+	}
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 1 || err != nil || string(data[:n]) != "o" {
+		t.Fatalf("Read published prefix = %d, %q, %v; want 1, o, nil", n, data[:n], err)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after published prefix = %d, %v; want EOF", n, err)
+	}
+
+	// Append while the previous publication's suffix is still staged. A
+	// successful retry must publish the old suffix before the new byte.
+	if n, err := file.Write([]byte("!")); n != 1 || err != nil {
+		t.Fatalf("Write after partial Flush = %d, %v; want 1, nil", n, err)
+	}
+	if file.eof || file.pendingErr == io.EOF {
+		t.Fatalf("Write did not reopen shared input epoch: eof=%v pendingErr=%v", file.eof, file.pendingErr)
+	}
+
+	stream.flushErr = nil
+	stream.flushLimit = 0
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush after append = %v", err)
+	}
+	if stream.flushes != 2 || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after retry: flushes=%d readable=%q staged=%q; want two flushes and empty buffers",
+			stream.flushes, stream.readable, stream.staged)
+	}
+	if got := string(stream.readBytes); got != "old!" {
+		t.Fatalf("shared endpoint bytes drained = %q; want old! exactly once and in order", got)
+	}
+	if !file.eof || file.pendingErr != io.EOF || !file.WasFlushedToEOF() || file.IsClosed() {
+		t.Fatalf("final state: eof=%v pendingErr=%v flushedToEOF=%v closed=%v; want Flush EOF and open file",
+			file.eof, file.pendingErr, file.WasFlushedToEOF(), file.IsClosed())
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after retry = %d, %v; want stable EOF", n, err)
+	}
+}
