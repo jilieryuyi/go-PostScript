@@ -34330,6 +34330,22 @@ func (e *vmSharedFlushReadWriteEndpoint) Close() error {
 }
 
 
+
+type vmBlockingCloser struct {
+	calls   int
+	entered chan struct{}
+	release chan struct{}
+}
+
+func (c *vmBlockingCloser) Close() error {
+	c.calls++
+	if c.calls == 1 {
+		close(c.entered)
+		<-c.release
+	}
+	return nil
+}
+
 type vmBlockingFlushWriter struct {
 	calls    int
 	entered  chan struct{}
@@ -49445,5 +49461,72 @@ func TestFileCloseWaitsForConcurrentFlushAndClosesOnce(t *testing.T) {
 	}
 	if writer.calls != 2 || closer.calls != 1 {
 		t.Fatalf("calls after repeated Close = flush %d / close %d; want 2 / 1", writer.calls, closer.calls)
+	}
+}
+
+
+func TestFileConcurrentCloseIsExactlyOnceAndRejectsOperations(t *testing.T) {
+	endpoint := &bytes.Buffer{}
+	closer := &vmBlockingCloser{entered: make(chan struct{}), release: make(chan struct{})}
+	file, err := object.NewFile(endpoint, endpoint, closer, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	firstDone := make(chan error, 1)
+	go func() { firstDone <- file.Close() }()
+	select {
+	case <-closer.entered:
+	case <-time.After(time.Second):
+		t.Fatal("first Close did not enter underlying closer")
+	}
+
+	secondStarted := make(chan struct{})
+	secondDone := make(chan error, 1)
+	go func() {
+		close(secondStarted)
+		secondDone <- file.Close()
+	}()
+	<-secondStarted
+	select {
+	case err := <-secondDone:
+		t.Fatalf("second Close completed before first underlying Close: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(closer.release)
+	if err := <-firstDone; err != nil {
+		t.Fatalf("first Close: %v", err)
+	}
+	if err := <-secondDone; err != nil {
+		t.Fatalf("second Close: %v", err)
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying Close calls = %d; want exactly 1", closer.calls)
+	}
+
+	if n, err := file.Read(make([]byte, 1)); err == nil || n != 0 {
+		t.Fatalf("Read after Close = %d, %v; want error and zero bytes", n, err)
+	}
+	if n, err := file.Write([]byte("x")); err == nil || n != 0 {
+		t.Fatalf("Write after Close = %d, %v; want error and zero bytes", n, err)
+	}
+	if err := file.Flush(); err == nil {
+		t.Fatal("Flush after Close succeeded; want error")
+	}
+	if available, err := file.BytesAvailable(); err == nil || available != -1 {
+		t.Fatalf("BytesAvailable after Close = %d, %v; want -1 and error", available, err)
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte after Close succeeded; want error")
+	}
+	if !file.IsClosed() {
+		t.Fatal("file is not closed after concurrent Close calls")
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("idempotent Close after concurrent closes: %v", err)
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying Close calls after retry = %d; want exactly 1", closer.calls)
 	}
 }
