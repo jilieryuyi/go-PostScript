@@ -21922,6 +21922,44 @@ func TestFileFlushPartialBufferedDiscardWithoutErrorInvalidatesUnread(t *testing
 }
 
 
+func TestFileFlushPartialReadErrorPreservesPushbackButInvalidatesUnread(t *testing.T) {
+	readErr := errors.New("partial Flush drain failed")
+	reader := &sequenceFileReader{results: []fileReadResult{
+		{data: []byte("a")},
+		{data: []byte("b"), err: readErr},
+		{err: io.EOF},
+	}}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before Flush: %v", err)
+	}
+	if err := file.Flush(); !errors.Is(err, readErr) {
+		t.Fatalf("Flush = %v; want %v", err, readErr)
+	}
+	if !file.hasPending || file.pendingByte != 'a' {
+		t.Fatalf("pushback after partial Flush: pending=%v byte=%q; want preserved a", file.hasPending, file.pendingByte)
+	}
+	if file.canUnread {
+		t.Fatal("partial Flush read left stale UnreadByte history eligible")
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte succeeded after partial Flush read; want stale history invalidated")
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred Flush error = %d, %v; want %v", n, err, readErr)
+	}
+}
+
 func TestReadWriteFileRetriesInputDrainAfterOutputFlush(t *testing.T) {
 	readErr := errors.New("temporary input drain failure")
 	reader := &sequenceFileReader{results: []fileReadResult{
