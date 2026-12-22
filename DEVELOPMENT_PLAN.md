@@ -7322,3 +7322,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused and full Go tests; local runtime execution remains blocked by GitHub DNS resolution.
 - [ ] Obtain details for the other 28 failed cases to assess additional regressions.
 - Plan: `docs/plans/2026-12-22-shared-file-eof-flush-recovery-increment-2104.md`.
+
+
+## Increment 2105 — Repeated File regressions and VM syntax
+- [x] Verify the deferred non-EOF Flush recovery branch performs a host read and keep its no-progress retry fixture in the correct regression test.
+- [x] Return zero availability for data-bearing deferred EOF when the reader has no Len/Buffered capability.
+- [x] Preserve UnreadByte eligibility across stable EOF on shared ReadWrite endpoints while retaining read-only EOF invalidation.
+- [x] Remove the extra closing brace in the flushfile VM test closure (reported vm_test.go:35429).
+- [x] Static scan confirms old VM API mismatch and private-field references remain absent.
+- [ ] Execute focused and full Go tests; unavailable in this environment.
+- [ ] Investigate remaining failures from the 84-case report when complete diagnostics are supplied.
+- Plan: `docs/plans/2026-12-22-file-regressions-vm-syntax-increment-2105.md`.
