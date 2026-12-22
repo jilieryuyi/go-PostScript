@@ -11074,3 +11074,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 blockingSharedReadWriteFile 和既有 File 并发测试区域；无新增 fixture 类型、无新增测试文件、无生产逻辑修改。
 - [ ] 执行新增专项、共享 Read/Write 并发组、object 包及全仓 Go 测试；当前接口不能执行 Go 命令，CI 忽略。
 - 完成度：测试已提交，待远端复核与运行验证（约 85%）。
+
+
+## Increment 2484 — Close 与共享 WriteDiscardingUnread 并发串行化
+
+- [x] 复查 Close 等待进行中 Read/Write 的既有覆盖，以及 Increment 2481/2483 对共享 WriteDiscardingUnread 的独立入口覆盖；确认缺少该入口与 Close 交错的直接回归。
+- [x] 在既有 TestFileCloseWaitsForInFlightReadAndWrite 中新增子测试：阻塞共享 ReadWrite endpoint 的 WriteDiscardingUnread，同时调用 Close。
+- [x] 验证 Close 在写入完成前不能返回、底层 closer 不会提前调用；释放写入后 Close 正常完成且底层资源恰好关闭一次。
+- [x] 复用 blockingSharedReadWriteFile 与 countingFileCloser，测试仍集中在 object/object_test.go；无新增 fixture 类型、无新增测试文件、无生产逻辑修改。
+- [ ] 执行新增子测试、Close/WriteDiscardingUnread 并发组、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归测试已提交并完成远程静态核对；Go 运行验证待执行（约 85%）。
