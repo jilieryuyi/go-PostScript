@@ -10135,3 +10135,5 @@
 - Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
 - No production changes and no new test file. Test execution pending user feedback; CI ignored.
 - Test commit: `6ea1aedddb7f20e99e81bf0594c5aac843519b36`.
+
+- Static review caught and corrected the copied expected operand to match the integer `8` pushed immediately before `exit`; correction commit: `9c29d3723e0a62c510e391ae9f60773c63bab336`.
