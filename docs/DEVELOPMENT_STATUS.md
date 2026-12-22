@@ -9227,3 +9227,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Production code changed: no.
 - CI: ignored per user instruction.
 - Commit: `a7be699bd7967a021254b4b9a6f561fed6338b16`.
+
+
+### Increment 2035 follow-up correction
+- Applied the endian-specific fixture correction to the targeted `TestTokenFileOperatorBOSFollowedByEmptyCompositesAndEOF` block (the initial edit had matched a neighboring BOS header matrix first).
+- The neighboring BOS header matrix now uses the same correctly endian-encoded header bytes; both changes stay within `vm/vm_test.go`.
+- Follow-up test commit: `07b3ce40b848ec3430f896236138d28c7fbd9382`.
+- Focused/full runtime tests remain pending; no passing result is claimed.
