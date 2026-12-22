@@ -8020,3 +8020,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：断言修正 100%；运行验证待完成。
 - 测试提交：`21830e87b4de1e7ee77dc99f5abd22862995d643`。
 - 计划归档：`docs/plans/2026-12-22-bos-recovery-name-semantics-increment-2183.md`。
+
+ 
+## Increment 2184 — IMPLEMENTED / VALIDATION PENDING
+- [x] 定位恢复阶段文件关闭原因：恢复名称 `x` 位于输入末尾，scanner 为确定 token 边界而观察到 EOF，触发既有 EOF close 行为。
+- [x] 在既有 BOS fixture 中追加空白分隔符 `x `，使 token 在 delimiter 处完成，不触发 EOF。
+- [x] 复用 `vm/vm_test.go`；无生产代码变更、无新增测试文件。
+- [ ] 专项及全量 Go 测试待执行；忽略 CI。
+- 完成度：fixture 修正 100%；运行验证待完成。
+- 测试提交：`fb08928aac462ef2ac3273658d108b6af9b88ceb`。
+- 计划归档：`docs/plans/2026-12-22-bos-recovery-eof-boundary-increment-2184.md`。
