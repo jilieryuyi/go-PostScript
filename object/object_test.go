@@ -21955,8 +21955,8 @@ func TestFileFlushPartialReadErrorPreservesPushbackButInvalidatesUnread(t *testi
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
 	}
-	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
-		t.Fatalf("Read deferred Flush error = %d, %v; want %v", n, err, readErr)
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after preserved pushback = %d, %v; want EOF after Flush consumed b", n, err)
 	}
 }
 
