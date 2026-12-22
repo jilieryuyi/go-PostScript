@@ -5427,11 +5427,15 @@ func TestCompositeSliceBidirectionalAliasingAndIndependentAccess(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		sibling, err := parent.Slice(0, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
 		if err := view.SetAccess(ReadOnly); err != nil {
 			t.Fatal(err)
 		}
-		if parent.Access() != ReadWrite {
-			t.Fatalf("restricting view changed parent access to %v", parent.Access())
+		if parent.Access() != ReadWrite || sibling.Access() != ReadWrite {
+			t.Fatalf("restricting view changed parent/sibling access to %v/%v; want ReadWrite/ReadWrite", parent.Access(), sibling.Access())
 		}
 		if view.Access() != ReadOnly {
 			t.Fatalf("view access = %v, want ReadOnly", view.Access())
