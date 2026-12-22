@@ -21620,6 +21620,86 @@ func TestConcurrentSharedFilePartialWriteErrorAndFlushPreservePublicationOrder(t
 }
 
 
+func TestConcurrentSharedFileWriteDiscardingUnreadAndFlushPreservePublicationOrder(t *testing.T) {
+	stream := &blockingSharedFileEndpoint{
+		flushStarted: make(chan struct{}),
+		flushRelease: make(chan struct{}),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(stream.unblockFlush)
+	if n, err := file.Write([]byte("A")); n != 1 || err != nil {
+		t.Fatalf("initial Write = %d, %v; want 1, nil", n, err)
+	}
+
+	flushResult := make(chan error, 1)
+	go func() { flushResult <- file.Flush() }()
+	select {
+	case <-stream.flushStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Flush did not enter the blocking shared endpoint")
+	}
+	if string(stream.published) != "A" || len(stream.staged) != 0 {
+		t.Fatalf("first Flush publication = %q staged=%q; want A and empty", stream.published, stream.staged)
+	}
+
+	discardResult := make(chan error, 1)
+	go func() {
+		n, err := file.WriteDiscardingUnread([]byte("B"))
+		if err == nil && n != 1 {
+			err = fmt.Errorf("WriteDiscardingUnread() = %d, nil; want 1", n)
+		}
+		discardResult <- err
+	}()
+	select {
+	case err := <-discardResult:
+		t.Fatalf("WriteDiscardingUnread completed while Flush held the File lock: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+	if stream.writeCalls != 1 || len(stream.staged) != 0 {
+		t.Fatalf("endpoint write while Flush blocked: calls=%d staged=%q; want 1 / empty",
+			stream.writeCalls, stream.staged)
+	}
+
+	stream.unblockFlush()
+	select {
+	case err := <-flushResult:
+		if err != nil {
+			t.Fatalf("first Flush = %v; want nil", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for first Flush completion")
+	}
+	select {
+	case err := <-discardResult:
+		if err != nil {
+			t.Fatalf("WriteDiscardingUnread after Flush: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for queued WriteDiscardingUnread")
+	}
+	if string(stream.published) != "A" || string(stream.staged) != "B" {
+		t.Fatalf("after queued WriteDiscardingUnread: published=%q staged=%q; want A / B",
+			stream.published, stream.staged)
+	}
+	if stream.writeCalls != 2 || stream.flushCalls != 1 {
+		t.Fatalf("endpoint calls after first Flush: Write=%d Flush=%d; want 2, 1",
+			stream.writeCalls, stream.flushCalls)
+	}
+	if err := file.Flush(); err != nil {
+		t.Fatalf("second Flush = %v; want nil", err)
+	}
+	if string(stream.published) != "AB" || len(stream.staged) != 0 {
+		t.Fatalf("final publication = %q staged=%q; want exactly AB and empty",
+			stream.published, stream.staged)
+	}
+	if file.IsClosed() {
+		t.Fatal("WriteDiscardingUnread or Flush unexpectedly closed the File")
+	}
+}
+
 func TestConcurrentSharedFileWriteAndFlushPreservePublicationOrder(t *testing.T) {
 	stream := &blockingSharedFileEndpoint{
 		flushStarted: make(chan struct{}),
