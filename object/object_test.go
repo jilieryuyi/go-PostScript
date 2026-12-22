@@ -24357,6 +24357,12 @@ func TestReadWriteFileSharedPartialWriteFlushRetriesPreservePushbackAndDeferredR
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("Read pushback = %d, %q, %v; want a", n, one[0], err)
 	}
+	if !file.lastReadUnreadRevoked {
+		t.Fatal("lastReadUnreadRevoked after ordinary-write pushback delivery = false; want true")
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte after ordinary shared Write = nil; want pre-write read history rejected")
+	}
 	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
 		t.Fatalf("Read deferred error = %d, %v; want original error", n, err)
 	}
