@@ -3393,3 +3393,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - 完成度：源码、回归测试、计划归档和开发记录 100%；运行验证待执行。
 - 源码提交：`ac617807a2ec281a2d135c80582d6be4579d53b9`；测试提交：`4fab407f23e3b81b39c3bcba7d92e718e15252c7`。
 - 计划：docs/plans/2026-12-22-file-token-form-feed-comment-termination-increment-2179.md。
+
+ 
+## Increment 2180 — IMPLEMENTED / VALIDATION PENDING
+- [x] readhexstring 后检查未消费空白时改用 readstring；hex reader 自身继续按规范忽略空白。
+- [x] readstring/readhexstring EOF 后保持 caller-owned file open 的断言已校正。
+- [x] 裸名称 `next` 断言修正为 NameKind + Executable=true。
+- [x] 当前 main 的 CR delimiter 混合测试已核对为 `x\\rZ\\n`，没有改动正确的生产代码。
+- [ ] 本地专项与完整 Go 测试尚未执行；CI 忽略。
+- 完成度：诊断、测试修正、计划归档 100%；运行验证待执行。
+- 测试提交：`edfefea0cfb60abf35d2b8cff32fa13cc5b94038`。
+- 计划：docs/plans/2026-12-22-bare-cr-pushback-regression-reconciliation-increment-2180.md。
