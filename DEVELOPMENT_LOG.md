@@ -6760,3 +6760,10 @@
 - Strengthened `TestManagedArrayNestedViewAloadReturnsViewAndReadsRelativeElements`: it now explicitly checks that ReadOnly set on a nested view propagates to a pre-existing full-range observer and validates backing values through `Values`.
 - Commit: `bb79760896ef1d9ef5392020b4458fe9ec50c3a4`.
 - Go tests were not executable through the remote GitHub editing interface. CI ignored.
+
+
+## 2026-12-22 — Increment 2127
+- Fixed the remaining observer-creation ordering defect in the consolidated VM interval-view aload/astore regression.
+- The full-range observer is now created and retained before any view changes the shared Array access state. The assertion helper reuses that observer and still uses Values for ReadWrite/ReadOnly, ExecutableValues for ExecuteOnly, and no public read for NoAccess.
+- This preserves the intended PostScript alias semantics and keeps the backing-content/operand-stack atomicity checks intact. No production code or new test file.
+- Runtime Go tests were not executable through the remote GitHub editing interface. CI ignored as requested.
