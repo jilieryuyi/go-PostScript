@@ -6394,3 +6394,12 @@
 - Test commit: bba72ed049afaebe46a81bf4784a0af34125c4e1.
 - Runtime validation pending; preceding Go CI #5563 remained queued without Runner steps at last inspection.
 - Plan archive: docs/plans/2026-12-22-string-write-operators-revive-shared-eof-increment-2082.md.
+
+
+## 2026-12-22 — Increment 2083
+- Identified a VM integration coverage gap: existing data-plus-error writer tests returned the full input length, not a partial positive count.
+- Added prefix-accepting writer coverage for writestring and writehexstring, asserting exact published prefixes, error propagation, and unchanged operands.
+- Kept all additions in vm/vm_test.go; no production change or new test file.
+- Test commit: 900179510de6dc09da4ba4fc34d7f5d48b029ab9.
+- Runtime validation pending; preceding Go CI #5564 remained queued without Runner steps at last inspection.
+- Plan archive: docs/plans/2026-12-22-partial-string-write-error-stack-increment-2083.md.
