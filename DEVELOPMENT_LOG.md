@@ -9916,3 +9916,7 @@
 - Diagnostic test commit: `ac1dae5c8cfb03c40455cc00a324c10014535c7f`.
 - No production code change; no new test file. CI ignored.
 - Next: use the reported operand sequence to correct the test expectation if the retained values match established for/stopped semantics, or investigate production unwinding if they do not.
+
+## 2026-12-23 — Two stopped/for exit operand mismatches
+- User subsequently reported two failing tests: `TestExitInsideForAcrossNestedStoppedScopesPreservesRepeatAndForall` (30 actual vs 28 expected) and `TestExitCrossesStoppedToForPreservesOuterRepeatAndForall` (14 actual vs 16 expected). Both expectations now emit the full operand stack bottom-to-top on depth mismatch, using `Peek` with top-relative indexing. Diagnostic commit: `654d14544871603daa3e98cddc8ece4edf89ed6e`. No production changes; awaiting the actual operand sequences before changing expectations or loop unwinding. CI ignored.
+- Inspection of `operatorFor` confirms the initial loop value is pushed before the for body; `operatorExit` removes the nearest loop marker. Do not adjust either expected count until actual operand sequences establish whether values are retained or dropped.
