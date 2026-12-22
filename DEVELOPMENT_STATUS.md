@@ -4877,3 +4877,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused object/object_test.go and the existing blocking shared endpoint fixture; no new files or production changes.
 - [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
 - Test commit: e89ecb39f3b67c05caf294619dfe65f6f4e558e4.
+
+
+## Increment 2438 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing blocking shared endpoint fixture so its underlying Close can pause at a controlled point.
+- [x] Added a regression that concurrently queries IsClosed/CanRead/CanWrite/HasCloser while File.Close is inside endpoint Close and still holds the File lock.
+- [x] Verified all state queries remain blocked until endpoint Close is released, preventing observation of intermediate Close state.
+- [x] Verified terminal results: IsClosed=true; CanRead/CanWrite/HasCloser=false; CloseError=nil.
+- [x] Verified concurrent and subsequent synchronous query results agree and queries do not cause extra endpoint Flush/Close calls.
+- [x] Reused object/object_test.go and its existing fixture; no new files or production changes.
+- [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
+- Test commit: e9208db34f24c88e4b69d854037e24155e5759c2.
