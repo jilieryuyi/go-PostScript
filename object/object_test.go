@@ -31619,6 +31619,58 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("Read EOF after reopened epoch = %d, %v; want EOF", n, err)
 	}
 
+
+	// A zero-progress ordinary write must preserve shared pushback and the
+	// deferred data-bearing EOF. A later positive ordinary write retains the
+	// pushback and coalesces it with newly appended bytes in stream order.
+	ordinaryEOFWriteErr := errors.New("ordinary zero-progress write at data EOF")
+	ordinaryEOFStream := &sharedWriteCountStream{
+		data: []byte("a"),
+		eofWithData: true,
+		writeCounts: []int{0, 1},
+		writeErrors: []error{ordinaryEOFWriteErr, nil},
+	}
+	ordinaryEOFFile, err := NewFile(ordinaryEOFStream, ordinaryEOFStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := ordinaryEOFFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("ordinary-write data-bearing EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := ordinaryEOFFile.UnreadByte(); err != nil {
+		t.Fatalf("ordinary-write data-bearing EOF UnreadByte = %v", err)
+	}
+	if n, err := ordinaryEOFFile.Write([]byte("z")); n != 0 || !errors.Is(err, ordinaryEOFWriteErr) {
+		t.Fatalf("ordinary zero-progress write at data EOF = %d, %v; want 0 and writer error", n, err)
+	}
+	if !ordinaryEOFFile.hasPending || ordinaryEOFFile.pendingByte != 'a' || ordinaryEOFFile.pendingErr != io.EOF || !ordinaryEOFFile.pendingDataEOF || !ordinaryEOFFile.eof || !ordinaryEOFFile.observedDataEOF || ordinaryEOFFile.canUnread {
+		t.Fatalf("state after ordinary zero-progress write: pending=%v byte=%q pendingErr=%v pendingDataEOF=%v eof=%v observedDataEOF=%v canUnread=%v; want pushback and deferred EOF preserved, unread eligibility revoked",
+			ordinaryEOFFile.hasPending, ordinaryEOFFile.pendingByte, ordinaryEOFFile.pendingErr, ordinaryEOFFile.pendingDataEOF, ordinaryEOFFile.eof, ordinaryEOFFile.observedDataEOF, ordinaryEOFFile.canUnread)
+	}
+	if available, err := ordinaryEOFFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after ordinary zero-progress write = %d, %v; want pushed-back byte", available, err)
+	}
+	if n, err := ordinaryEOFFile.Write([]byte("z")); n != 1 || err != nil {
+		t.Fatalf("ordinary positive write after data EOF = %d, %v; want 1, nil", n, err)
+	}
+	if !ordinaryEOFFile.hasPending || ordinaryEOFFile.pendingByte != 'a' || !ordinaryEOFFile.coalescePending || ordinaryEOFFile.pendingErr != nil || ordinaryEOFFile.pendingDataEOF || ordinaryEOFFile.eof || ordinaryEOFFile.observedDataEOF {
+		t.Fatalf("state after ordinary positive write: pending=%v byte=%q coalescePending=%v pendingErr=%v pendingDataEOF=%v eof=%v observedDataEOF=%v; want pushback retained and EOF epoch reopened",
+			ordinaryEOFFile.hasPending, ordinaryEOFFile.pendingByte, ordinaryEOFFile.coalescePending, ordinaryEOFFile.pendingErr, ordinaryEOFFile.pendingDataEOF, ordinaryEOFFile.eof, ordinaryEOFFile.observedDataEOF)
+	}
+	if available, err := ordinaryEOFFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after ordinary positive write = %d, %v; want underlying appended byte", available, err)
+	}
+	var ordinaryCombined [2]byte
+	if n, err := ordinaryEOFFile.Read(ordinaryCombined[:]); n != 2 || err != nil || string(ordinaryCombined[:]) != "az" {
+		t.Fatalf("coalesced ordinary write Read = %d, %q, %v; want 2, az, nil", n, ordinaryCombined[:], err)
+	}
+	if ordinaryEOFFile.hasPending || ordinaryEOFFile.coalescePending {
+		t.Fatalf("state after coalesced ordinary read: pending=%v coalescePending=%v; want both cleared", ordinaryEOFFile.hasPending, ordinaryEOFFile.coalescePending)
+	}
+	if n, err := ordinaryEOFFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read EOF after coalesced ordinary write = %d, %v; want EOF", n, err)
+	}
+
 }
 
 
