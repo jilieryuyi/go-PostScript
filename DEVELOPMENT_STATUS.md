@@ -2669,3 +2669,15 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Previous Go CI run #5559 for source 4fe3d072 remains queued with no Runner steps; no new run returned yet for 26c7045.
 - Plan archive: docs/plans/2026-12-22-write-only-flushfile-reuse-increment-2078.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2079 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended TestFileReadWriteAndClosefileOperators with a counting closer and preserved lower-stack sentinel.
+- [x] Verified successful closefile closes exactly once and consumes only the file operand.
+- [x] Verified repeated closefile on the same closed file does not call the underlying closer again and preserves the sentinel.
+- [x] Test commit: 4467dc1f12e77874387c75e54232ad91a30dd91f.
+- [x] Reused vm/vm_test.go; no production change or extra test file.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Previous Go CI run #5560 for 26c7045 remains queued without Runner steps; no run returned yet for 4467dc1.
+- Plan archive: docs/plans/2026-12-22-closefile-success-idempotency-increment-2079.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
