@@ -8711,3 +8711,12 @@
 - 复用 sharedFlushAppendStream 与 object/object_test.go，无新增测试文件、无生产逻辑修改。
 - 测试提交：8010e0366e0af2b6e6039aed05de51e1f55bd359；计划/状态文档随后更新。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2478：BytesAvailable 与 deferred data EOF/pushback
+- 审查 File.BytesAvailable 的状态优先级：已观察 EOF、Flush EOF、deferred non-EOF error、deferred data EOF、wrapper pushback，以及 Len/Buffered 不可用时的未知值处理。
+- 补充之前缺少的 deferred data EOF 与 pushback 交互对照：未知 reader 必须在 pushback 排队时报告 1，消费后恢复 -1；已知 Len reader 在相同状态下报告 1，消费后报告 0，直到 EOF 真正交付后报告 -1。
+- 额外确认 HasDeferredDataEOF 在 pushback 消费前后持续为 true，只有下一次 Read 交付 EOF 后才清除。
+- 测试集中在 object/object_test.go，复用 dataAndErrorReader/deferredErrorLenReader；无生产逻辑修改、无新增文件。
+- 测试提交：dd0c6bf80127678daebe344fdcecf8561132a1a8；计划和状态文档随后更新。
+- Go 测试尚未执行；CI 结果按要求忽略。
