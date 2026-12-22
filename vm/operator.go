@@ -3187,7 +3187,7 @@ func scanOneToken(source []byte) ([]lexer.Token, bool, error) {
 		}
 		if isCompositeClosingToken(token.Kind) {
 			if token.Kind != expected[len(expected)-1] {
-				return nil, false, fmt.Errorf("token: mismatched composite closing delimiter %q", token.Lexeme)
+				return nil, false, fmt.Errorf("token: mismatched composite closing delimiter (kind %v)", token.Kind)
 			}
 			expected = expected[:len(expected)-1]
 		}
