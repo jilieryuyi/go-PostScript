@@ -9038,3 +9038,11 @@
 - 原测试仅期待底层新增字节数 1，低估了 pushback；修正期望值和诊断文本，不改生产代码。
 - 测试提交：80e6ebc3292254bbb826d6dd5ca7d98a9469cc79。
 - 修复后 Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
+
+## 2026-12-23 — Increment 2512：普通共享写入保留延迟读取错误顺序
+- 审查 Increment 2511 后的共享 File 状态转换：普通正进度 Write 在共享端点保留 wrapper pushback，并开启 coalescePending；若此前 Read 已暂存非 EOF 错误，该错误仍必须先于底层新数据交付。
+- 在 `TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError` 中追加 data+error → UnreadByte → 普通 Write 场景。
+- 验证 BytesAvailable 在 deferred error 交付前只报告 pushback；Read 先返回 pushback，再交付原始错误；错误交付后 BytesAvailable 报告新写入字节，随后读取新字节并到达 EOF。
+- 复用 object/object_test.go 既有测试函数及 sharedWriteCountStream，无生产代码修改、无新增测试文件/函数/fixture。
+- 测试提交：18c6e2ef645265ded55342efb095f8e263d99d05。
+- Go 测试尚未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
