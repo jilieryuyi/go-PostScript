@@ -9748,3 +9748,14 @@
 - Test commit: `76fc3f67682dacb9153116c541668e13bb86c345`; plan commit: `71360b6952ff18d03bc572a142880bddf2c0c5d8`.
 - Focused and full Go tests remain pending local execution; connected GitHub interface has no local Go shell. CI results ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-zero-progress-discard-host-error-increment-2598.md`.
+
+
+## 2026-12-23 — Increment 2599: Oversized Discard count joined with host error
+
+- Extended the existing table-driven `TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAndRetries` with an oversized Discard count accompanied by a host error.
+- This exercises the upper-bound invalid-count branch in addition to the already-covered negative-count branch. The test requires the invalid-count diagnostic and the original host error to remain discoverable through the joined error.
+- The impossible reported progress invalidates `canUnread`, while the queued pushback byte remains available for delivery. A later Flush retry must recover and drain the published input without duplicate host reads.
+- No production code or new test file added.
+- Test commit: `42d9eafa934c4136316f28066956f2cf207ba463`; plan commit: `3893f7453a2d8e6f8b3fa0c1cd24ee8025446acb`.
+- Focused and full Go tests pending local execution; CI results ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-oversized-discard-host-error-increment-2599.md`.
