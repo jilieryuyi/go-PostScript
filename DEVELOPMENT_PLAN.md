@@ -8841,3 +8841,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - operator 提交：4ae03a776de4a346ce90ebe8abe5e520bd2f07cb。
 - execution 提交：702f1b8b515013b79b72d254ad1d9de2bf4fde3e。
 - 测试提交：591b124df7d4d57a57c52c0339ff0e0cd883a45c。
+
+
+### Increment 2287 — 统一数组视图访问快照测试契约
+
+- [x] 修正 `TestArrayIntervalNestedViewsAndPutIntervalAccessAtomicity`：父视图限制访问权限不追溯修改已创建的子视图或 backing view；视图仍共享元素存储，未受限的子视图写入应反映到其他视图。
+- [x] 修正 `no-access destination` 等 `putinterval` 原子性用例：限制 destination 后，先前创建的 observer 保留创建时的 `ReadWrite` 快照，但观察到的 backing 元素不得被失败操作修改。
+- [x] 与 `object.Array.Slice` 的独立 accessState 快照实现及既有 `TestCompositeCopyOverlappingViewsRespectDestinationAccess` 断言保持一致。
+- [x] 复用 `vm/vm_test.go`，无新增测试文件、无生产代码变更。
+- [ ] 用户同步最新 main 后，重跑数组视图与 panic 专项测试。
+- [ ] 执行 VM 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：测试契约修正已提交 main；未执行 Go 测试。
+- 测试提交：51c91ff071f7d21a456f7cb89008ef4a1010aff9。
+- 说明：用户本次日志中的 `want shared ReadOnly` 与 `TestCompositeCopyOverlappingViewsRespectDestinationAccess` 当前 main 的断言 `want independent ExecuteOnly/ReadOnly` 不一致，说明其测试工作树未包含 Increment 2286 的测试提交；需先同步 main 再判断剩余失败。
