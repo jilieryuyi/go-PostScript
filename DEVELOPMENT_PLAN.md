@@ -8929,3 +8929,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行完整 go test ./... -count=1 -v -timeout 10s；忽略 CI 结果。
 - 状态：生产修复已提交 main；尚未执行 Go 测试。
 - 代码提交：bf71518e8579b0503f48e94978bbd36086f4d3fa。
+
+
+### Increment 2294 — 失败作用域回滚规则一致性审查
+
+- [x] 静态复核 Increment 2293 的 deferred cleanup：普通错误仅在当前 dictionary-stack 链与 Execute 入口快照不一致时触发回滚；operand stack 不参与该回滚。
+- [x] 确认成功 Execute 的 `begin` 仍会持久化，后续 Execute 入口快照包含该作用域；失败 Execute 则恢复其调用前作用域链。
+- [x] 修正 `vm/execution.go` 中与新失败回滚规则矛盾的旧注释，避免继续声称 begin-only scope 在普通错误后保留。
+- [ ] 运行 Increment 2293 列出的三个回归用例及 `go test ./vm -count=1 -timeout 10s`。
+- [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：静态审查及注释修正已提交 main；由于当前无法在 GitHub 文件连接器中执行 Go 命令，测试仍待本地运行。
+- 注释提交：14f8392189a72d55c47004519f5e5be995d5c93b。
