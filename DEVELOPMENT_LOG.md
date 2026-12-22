@@ -9077,3 +9077,11 @@
 - 仅扩展既有测试函数并复用 `sharedFlushAppendStream`，无生产代码及 fixture 变更。
 - 测试提交：`97c60f656153fe81a2434f453e44af3eb62508fb`；断言位置校正提交：`4f2160fa854e59e8db962fa8f45f69d680198ae6`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+## 2026-12-23 — Increment 2517：修复 BytesAvailable 断言与 reader 能力不匹配
+- 根据用户提供的失败日志定位 `object/object_test.go:29832`。
+- 检查 `File.BytesAvailable` 实现及 fixture：只有 reader 实现 `Len()` 或 `Buffered()` 才能提供底层可用字节数；目标测试使用的 `sharedFlushAppendStream` 不实现这两个接口。
+- 部分 Flush 发布 `X` 后，`BytesAvailable` 返回 1（仅 wrapper pushback `a`）是正确行为。原断言期待 2 错误地假定了 reader 可查询底层缓冲量。
+- 将断言修正为 1，补充原因说明；同时更正 Increment 2516 计划、状态和日志中的相关错误描述。无生产代码修改。
+- 测试修复提交：`93efe2b7f9cd2ade8cb8fdf95da60d7cf992461a`；文档更正提交：plan `36fd2407`、status `16dbdc52`、log `4e0e7faa`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
