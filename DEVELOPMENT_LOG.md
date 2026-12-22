@@ -8619,3 +8619,11 @@
 - 为失败后的状态断言补充 canUnread=true，并将该字段加入失败诊断。该断言锁定“错误由当前 Flush drain 的 Read 新产生”这一场景，避免后续将其误改成与 Flush 入口前已存在 deferred error 相同的失效策略。
 - 仅修改现有 object/object_test.go，无新增测试文件及生产代码变更。
 - 测试提交：619c3043ce460d106e8ded065cfac074a3df56c1；本地 Go 测试未执行，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2465：Flush 非法 Reader/Discard 计数状态修复
+- 代码审查发现 Flush 的三类非法 host-reader count 返回路径未像 Read 的非法 count 路径一样撤销 canUnread：Buffered 返回负数、Discard 返回负数/超出请求长度、Read 返回负数/超出 drain buffer。
+- 这些结果使底层输入位置或进度不可信，现统一撤销旧 unread eligibility；保留 wrapper pushback 字节及共享 coalescing 状态，允许后续 Read/Flush 重试按原顺序恢复。
+- 在已有测试中补充 invalid Discard、普通 invalid Reader count、shared invalid Reader count 与 repeated invalid count 的 canUnread=false 断言；未增加测试文件。
+- 源码提交：749b217175b6ec5f2a7319cb78ccaa615fe742ae；测试提交：952173f1232eba9b1e564eb4b04467b646982f2e。
+- 未运行本地 Go 测试；CI 结果按要求忽略。
