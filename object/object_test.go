@@ -24195,6 +24195,44 @@ func TestReadWriteFilePreservesPushbackWhenSuccessfulWriteClearsDeferredEOF(t *t
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after consuming pushback and appended byte = %d, %v; want EOF", n, err)
 	}
+	// Discard-unread writes deliberately drop wrapper pushback while also
+	// clearing a deferred EOF after the shared writer commits new input.
+	discardStream := &sharedWriteCountStream{
+		writeCount:  1,
+		data:        []byte("a"),
+		eofWithData: true,
+	}
+	discardFile, err := NewFile(discardStream, discardStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := discardFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("discard path Read with deferred EOF = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := discardFile.UnreadByte(); err != nil {
+		t.Fatalf("discard path UnreadByte before write: %v", err)
+	}
+	if !discardFile.hasPending || !discardFile.eof || discardFile.pendingErr != io.EOF {
+		t.Fatalf("discard path state before write: pending=%v eof=%v pendingErr=%v; want pushback and deferred EOF",
+			discardFile.hasPending, discardFile.eof, discardFile.pendingErr)
+	}
+	if n, err := discardFile.WriteDiscardingUnread([]byte("b")); n != 1 || err != nil {
+		t.Fatalf("WriteDiscardingUnread after pushback/deferred EOF = %d, %v; want 1, nil", n, err)
+	}
+	if discardFile.hasPending || discardFile.eof || discardFile.pendingErr != nil || discardFile.pendingDataEOF {
+		t.Fatalf("state after discard write: pending=%v eof=%v pendingErr=%v pendingDataEOF=%v; want pushback and deferred EOF cleared",
+			discardFile.hasPending, discardFile.eof, discardFile.pendingErr, discardFile.pendingDataEOF)
+	}
+	if available, err := discardFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after discard write = %d, %v; want only appended byte", available, err)
+	}
+	if n, err := discardFile.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read after discard write = %d, %q, %v; want appended b without discarded pushback", n, one[0], err)
+	}
+	if n, err := discardFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read EOF after discard write = %d, %v; want EOF", n, err)
+	}
+
 }
 
 
