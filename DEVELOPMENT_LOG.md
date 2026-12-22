@@ -7453,3 +7453,11 @@
 - 仅扩展 object/object_test.go；无生产代码改动、无新增测试文件。
 - 测试提交：eda7ce2a8662a6392d7eff0aa9a075436208ee63。
 - Go 测试尚未在本执行环境运行；需本地验证，忽略 CI 结果。
+
+## 2026-12-22 — Increment 2292：深层 Array/Procedure/Array 嵌套隔离与失败原子性
+- 新增 TestDeepArrayProcedureArrayNestingPreservesIsolationAndAtomicity，覆盖 Procedure → Array → Procedure → Array 多层组合。
+- 断言内层 Procedure Identity 的 NoAccess 在其别名及派生 Slice 间传播，但不泄漏到外层 Procedure、Array、叶级 Array 及叶级独立 view。
+- 覆盖 NoAccess 下 Get/Put 失败、禁止权限放宽，以及失败操作后通过共享叶级 backing storage 检查数据不变。
+- 仅扩展 object/object_test.go；无生产代码改动、无新增测试文件。
+- 测试提交：3bafe022088b7df1d473f276e07564c61eaf40f1。
+- Go 测试尚未在本执行环境运行；待本地验证，忽略 CI 结果。
