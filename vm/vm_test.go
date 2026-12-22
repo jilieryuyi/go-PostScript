@@ -52054,3 +52054,54 @@ func TestCvlitProcedureNestedViewsGetPutAndIntervalBoundsAreAtomic(t *testing.T)
 		}
 	})
 }
+
+
+func TestWriteStringOperatorsRejectReversedOperandOrderAtomically(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, operator := range []string{"writestring", "writehexstring"} {
+		t.Run(operator, func(t *testing.T) {
+			output := &bytes.Buffer{}
+			file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			value := object.Object{Kind: object.StringKind, Value: object.StringFromText("payload")}
+
+			context.OperandStack.values = nil
+			// Deliberately reverse the PostScript operand order: file string.
+			// Both write operators require string file, with file on top.
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(value); err != nil {
+				t.Fatal(err)
+			}
+			before := cloneObjectSliceForTest(context.OperandStack.values)
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+			if err := interpreter.Execute(program); err == nil {
+				t.Fatalf("%s accepted reversed file/string operands", operator)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("%s changed operands after rejecting reversed order: got %#v, want %#v", operator, context.OperandStack.values, before)
+			}
+			if output.Len() != 0 {
+				t.Fatalf("%s emitted %q before rejecting reversed operands", operator, output.Bytes())
+			}
+			if !file.CanWrite() {
+				t.Fatalf("%s changed file write capability after operand rejection", operator)
+			}
+		})
+	}
+}
