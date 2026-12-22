@@ -17235,14 +17235,19 @@ func (w *contractWriter) Write(p []byte) (int, error) {
 }
 
 type sharedInvalidCountWithPendingEndpoint struct {
-	readCalls int
+	readCalls   int
 	writeCount int
+	eofWithData bool
 }
 
 func (e *sharedInvalidCountWithPendingEndpoint) Read(p []byte) (int, error) {
 	e.readCalls++
 	if e.readCalls == 1 {
-		return copy(p, "a"), nil
+		n := copy(p, "a")
+		if e.eofWithData {
+			return n, io.EOF
+		}
+		return n, nil
 	}
 	return 0, io.EOF
 }
@@ -17582,6 +17587,50 @@ func TestFileValidatesHostReaderAndWriterCounts(t *testing.T) {
 		}
 	})
 
+
+	t.Run("invalid shared writer count preserves deferred data EOF behind pushback", func(t *testing.T) {
+		writeErr := errors.New("shared writer invalid count with deferred EOF")
+		endpoint := &sharedInvalidCountWithPendingEndpoint{
+			writeCount: -1,
+			eofWithData: true,
+		}
+		file, err := NewFile(endpoint, endpoint, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, gotErr := file.Read(one[:]); n != 1 || gotErr != nil || one[0] != 'a' {
+			t.Fatalf("data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], gotErr)
+		}
+		if !file.HasDeferredDataEOF() {
+			t.Fatal("data-bearing EOF was not deferred")
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if n, gotErr := file.Write([]byte("x")); n != 0 || gotErr == nil || !strings.Contains(gotErr.Error(), "invalid count") {
+			t.Fatalf("invalid shared Write = %d, %v; want invalid-count error", n, gotErr)
+		}
+		if !file.hasPending || file.pendingByte != 'a' || file.pendingErr != io.EOF ||
+			!file.pendingDataEOF || !file.eof || file.IsClosed() {
+			t.Fatalf("state after invalid Write: pending=%v byte=%q pendingErr=%v dataEOF=%v eof=%v closed=%v; want pushback and deferred EOF preserved",
+				file.hasPending, file.pendingByte, file.pendingErr, file.pendingDataEOF, file.eof, file.IsClosed())
+		}
+		if !file.HasDeferredDataEOF() {
+			t.Fatal("invalid Write cleared deferred data-bearing EOF")
+		}
+		if n, gotErr := file.Read(one[:]); n != 1 || gotErr != nil || one[0] != 'a' {
+			t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], gotErr)
+		}
+		if n, gotErr := file.Read(one[:]); n != 0 || gotErr != io.EOF {
+			t.Fatalf("Read deferred EOF = %d, %v; want EOF", n, gotErr)
+		}
+		if file.HasDeferredDataEOF() || file.IsClosed() {
+			t.Fatalf("state after EOF delivery: deferred=%v closed=%v; want delivered EOF and open file",
+				file.HasDeferredDataEOF(), file.IsClosed())
+		}
+		_ = writeErr
+	})
 }
 
 
