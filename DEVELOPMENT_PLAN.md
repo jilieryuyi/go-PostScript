@@ -10825,3 +10825,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
 - [x] 忽略 CI 结果。
 - 完成度：代码修改及远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2459 — 限制 File 状态查询与生命周期串行测试等待
+
+- [x] 扫描 File 状态查询及生命周期串行化测试，识别解除阻塞后的无界结果等待。
+- [x] 为 10 个既有测试的关键 Read/Write/Flush/Close/UnreadByte/BytesAvailable 结果等待增加 1 秒超时。
+- [x] 保留原有结果、状态和顺序断言；复用 object/object_test.go，无新增测试文件及生产代码改动。
+- [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
+- [x] 忽略 CI 结果。
+- 完成度：代码修改及远程静态复核完成，运行验证待执行（约 85%）。
