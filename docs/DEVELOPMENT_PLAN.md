@@ -8955,3 +8955,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local Go runtime verification pending; ignore CI.
 - Status: static audit complete; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-file-read-state-machine-audit-increment-2499.md`.
+
+
+### Increment 2500 — File.write state machine and retry semantics audit
+- [x] Audit zero-length/access guards, invalid writer counts, and accompanying error preservation.
+- [x] Audit zero-progress, partial/full writes, short-write normalization, and original writer errors.
+- [x] Audit shared pushback/deferred-error ordering, EOF reopening, and WriteDiscardingUnread semantics.
+- [x] Existing Object tests cover repeated suffix retries and committed-prefix ordering; no redundant tests or source edits.
+- [ ] Local Go runtime verification pending; ignore CI.
+- Status: static audit complete; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-file-write-state-machine-audit-increment-2500.md`.
