@@ -8899,3 +8899,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
 - Test commit: f56d3121f0f21659a8633a19dc983d25e75dd49c.
 - Plan: docs/plans/2026-12-22-file-flush-data-eof-increment-2342.md.
+
+
+## Increment 2343 implementation — 2026-12-22: BytesAvailable after terminal Flush
+
+- Audited BytesAvailable's terminal EOF handling and existing availability tests.
+- Extended TestFileFlushDiscardsDataReturnedWithEOF to assert BytesAvailable reports -1 immediately after Flush and after the pending flush-owned EOF is observed, ensuring discarded input is not represented as zero available bytes.
+- No production change; reused object/object_test.go without adding a test file.
+- Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
+- Test commit: 64f3ad8e5cdc8d5a5f54b93ad0762e2fc85c208e.
+- Plan: docs/plans/2026-12-22-bytesavailable-after-flush-increment-2343.md.
