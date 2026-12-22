@@ -37,3 +37,13 @@ Fixture correction committed; local test execution/verification remains pending 
 - [ ] Obtain the actual test worktree revision using `git rev-parse HEAD` and sync to `origin/main` (commit `ff1b01761ee1e63153377a7138df7187bfcb97ba` or a later main commit) before repeating the test.
 - [ ] If the synchronized checkout still fails, capture the current line number and run the exact subtest with `-run 'TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken/little-endian-native-real/extended-false/chunk-3'`; diagnose that exact revision rather than changing correct framing code speculatively.
 - No code changes in this follow-up. Local Go tests are unavailable in the GitHub connector environment; CI remains ignored.
+
+## Follow-up 3 — BOS short-read assertion accepts runtime array wrapper (2026-12-22)
+
+- [x] The latest failure now maps to the current assertion at `vm/vm_test.go:37750`, proving the previous endian fixture issue is passed and the active failure is a separate assertion mismatch.
+- [x] Failure payload shows `Kind: ArrayKind` with `Value: *object.Array` and `Children: nil`. The test incorrectly required the inline `Children` representation.
+- [x] Updated `TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken` to accept both supported array representations: read one element via runtime Array `Len/Get`, or use inline `Children` when `Value == nil`; reject unexpected payloads and retain the integer-42 and true-flag assertions.
+- [x] Kept all encoding/header/chunk subtests in the existing `vm/vm_test.go`; no production code change and no new test file.
+- [ ] Run the focused short-read test and full Go test command locally; the GitHub connector cannot execute Go tests. Ignore CI as requested.
+- Status: assertion correction committed; runtime verification pending.
+- Test commit: `8088f8fd943fc01ca21a81ea235fc2953b6dcd6a`.
