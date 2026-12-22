@@ -6907,3 +6907,10 @@
 - Captured recovered operator panics at the operator boundary and carried explicit panic classification into Execute cleanup, preserving consumed step counts across nested Execute error wrapping.
 - Reused existing regressions in vm/vm_test.go; no new test file. Local Go tests unavailable through remote GitHub editing; focused/full verification pending. CI ignored.
 - Commit: 5bbe8d79c8a2d0f600d4021a465576449985173d (code); 71cb4b15d1702a85459c725eb21e9548b27f5098 (plan).
+
+
+## 2026-12-22 — Increment 2148
+- Fixed dictionary rollback marker detection for successful `end` operations by validating the actual before/after dictionary stack transition (one top entry removed, remaining identities/order unchanged), independent of registry dispatch metadata.
+- This covers direct and dictionary-resolved Operator dispatch and addresses caller-scope loss after a later Execute error, including consecutive end and mixed begin/end sequences.
+- Existing vm/vm_test.go cases reused; no new test file. Focused/full Go test execution remains pending in a local Go environment; CI ignored.
+- Commit: f99be3d4cf26e1a833f54743efc52b0323f4c242 (code); 141e58d6fe4de9f80da04e74086f818ada55b464 (plan).
