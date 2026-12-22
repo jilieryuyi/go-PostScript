@@ -8770,3 +8770,11 @@
 - 复用并扩展 blockingWriteCloseEndpoint，使用 sync.Once 仅阻塞首次写入，并记录调用次数和字节序列；不增加 fixture 类型或测试文件，不修改生产逻辑。
 - 测试提交：0efd1d709eb67c567d78f0cdc8d1b4bf18a4e431。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2482：WriteDiscardingUnread 与共享 Flush 串行化
+- 复核普通 Write 与共享 Flush 的并发测试，并检查 WriteDiscardingUnread 的部分 Flush/部分写入错误恢复用例。已覆盖顺序执行与重试，但缺少 discard-unread API 与正在执行的共享 Flush 直接交错的测试。
+- 新增 TestConcurrentSharedFileWriteDiscardingUnreadAndFlushPreservePublicationOrder：写入 A 后阻塞 Flush，在 Flush 持锁期间并发调用 WriteDiscardingUnread 写入 B，确认后者不能提前完成或进入底层 endpoint；释放后验证 staged 为 B，最终发布字节严格为 AB。
+- 复用 blockingSharedFileEndpoint，不增加 fixture 类型或测试文件，不修改生产逻辑。
+- 测试提交：e1e5c9847a44c54c26ccb4854c4b5f61ec0c6d09。
+- Go 测试尚未执行；CI 结果按要求忽略。
