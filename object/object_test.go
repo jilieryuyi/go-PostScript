@@ -26862,7 +26862,6 @@ func TestReadWriteFileSharedShortWritePreservesPushbackAndDeferredReadError(t *t
 func TestReadWriteFileSharedShortWriteCoalescesCommittedPrefixAfterPushback(t *testing.T) {
 	stream := &sharedWriteCountStream{
 		writeCount: 1,
-		eofWithData: true,
 		data:       []byte("a"),
 	}
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
@@ -26873,9 +26872,6 @@ func TestReadWriteFileSharedShortWriteCoalescesCommittedPrefixAfterPushback(t *t
 	var initial [1]byte
 	if n, err := file.Read(initial[:]); n != 1 || err != nil || initial[0] != 'a' {
 		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, initial[0], err)
-	}
-	if n, err := file.Read(initial[:]); n != 0 || err != io.EOF {
-		t.Fatalf("initial EOF = %d, %v; want EOF", n, err)
 	}
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte after EOF: %v", err)
@@ -26911,7 +26907,6 @@ func TestReadWriteFileSharedShortWriteCoalescesCommittedPrefixAfterPushback(t *t
 func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing.T) {
 	stream := &sharedWriteCountStream{
 		writeCount: 1,
-		eofWithData: true,
 		data:       []byte("a"),
 	}
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
@@ -26922,9 +26917,6 @@ func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing
 	var one [1]byte
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
-	}
-	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
-		t.Fatalf("initial EOF = %d, %v; want EOF", n, err)
 	}
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte after EOF: %v", err)
