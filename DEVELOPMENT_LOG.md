@@ -9802,3 +9802,14 @@
 - Test commit: `df23360d22a7ec6cb8872bbc2e84d230178b27a5`; plan commit: `b53a5ae490429fc5b6bd1a1c5dd27cf0b7f51e47`.
 - Focused and full Go tests pending local execution; CI results ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-alternating-discard-progress-increment-2603.md`.
+
+
+## 2026-12-23 — Increment 2604: Shared Flush pushback unread recovery
+
+- Fixed `File.Read` so delivering a queued pushback byte preserves the existing `canUnread` validity instead of unconditionally reviving stale host-read history after Discard progress or an invalid Discard count.
+- Corrected the invalid-Discard retry assertion: after the test explicitly reads the published byte from the host, retry observes Buffered=0 and does not issue a redundant Discard call.
+- Corrected the partial-Discard fixture to publish `bc` once rather than pre-staging and then writing the same bytes (which had published `bcbc`).
+- Changes are confined to `object/file.go` and existing `object/object_test.go`; no new test file or fixture type.
+- Commits: `3230a43a766dbcd59b850ebca79b7ff17263d4ff`, `52240585df62a6157cf3b99bec550756e6bae096`.
+- Focused and full Go tests remain pending because the connected GitHub interface does not expose a local Go shell. CI results are ignored as requested.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-pushback-unread-recovery-increment-2604.md`.
