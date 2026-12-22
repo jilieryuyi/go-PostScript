@@ -8965,3 +8965,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local Go runtime verification pending; ignore CI.
 - Status: static audit complete; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-file-write-state-machine-audit-increment-2500.md`.
+
+
+### Increment 2501 — File.Flush input-drain state machine audit
+- [x] Audit output-before-input Flush order, deferred errors, and buffered discard semantics.
+- [x] Audit invalid Buffered/Discard/Reader counts, partial progress, data+error/EOF, and retry behavior.
+- [x] Audit bounded zero-progress handling, pushback/unread eligibility, and shared publication ordering.
+- [x] Existing Object tests cover the reviewed failure/retry matrix; no redundant tests or source edits.
+- [ ] Local Go runtime verification pending; ignore CI.
+- Status: static audit complete; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-file-flush-input-drain-audit-increment-2501.md`.
