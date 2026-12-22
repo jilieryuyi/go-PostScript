@@ -9461,3 +9461,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 本轮仅增加测试，无生产代码变更。
 - 测试提交：`4cd0cf8ee6a604c9e322f63458eab794215f8b15`。
 - 计划归档：`docs/plans/2026-12-22-zero-buffer-flush-increment-2310.md`（`fc952e41fe0ec4e3f606fab3da5ce2e1dec5f4e3`）。
+
+
+### Increment 2311 — Flush recovery after data-bearing read errors
+
+- [x] 审计输入 Flush 排空时 Reader 返回 `n>0` 与非 EOF 错误的行为：当前实现返回底层错误，不提前提交 EOF，也不清理 wrapper pushback；无需生产代码修改。
+- [x] 在既有 `object/object_test.go` 使用脚本化 Reader 增加回归测试。
+- [x] 验证 data+error 会使本次 Flush 返回原错误，pushback 在失败后仍可读取。
+- [x] 验证消费 pushback 后再次 Flush 能继续排空并建立稳定 EOF。
+- [x] 测试继续集中在 Object 模块现有测试文件，无新增测试文件。
+- [ ] 定向 Flush 测试、`go test ./object -count=1` 与全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行。
+- [x] 忽略 CI 结果。
+- 完成度：代码审计与回归编写 100%；运行验证待执行，不宣称测试通过。
+- 本轮仅增加测试，无生产代码变更。
+- 测试提交：`f639aa20a5d69bded48c9e076fe7020c598f397a`。
+- 计划归档：`docs/plans/2026-12-22-flush-read-error-recovery-increment-2311.md`（`52e0875f19a513954ac126509969996871509e76`）。
