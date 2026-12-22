@@ -21797,6 +21797,80 @@ func TestArrayViewForIdentitySharesRestrictionsAcrossAliasEntryPoints(t *testing
 	}
 }
 
+func TestProcedureChildReplacementPreservesDetachedIdentityAndAtomicPutRange(t *testing.T) {
+	oldChild := Object{
+		Kind:     ProcedureKind,
+		Identity: &Identity{},
+		Children: []Object{{Kind: IntegerKind, Value: int64(11)}},
+	}
+	newChild := Object{
+		Kind:     ProcedureKind,
+		Identity: &Identity{},
+		Children: []Object{{Kind: IntegerKind, Value: int64(22)}},
+	}
+	oldView, err := ArrayViewForIdentity(oldChild.Children, oldChild.Identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(old child): %v", err)
+	}
+	if err := oldView.SetAccess(NoAccess); err != nil {
+		t.Fatalf("oldView.SetAccess(NoAccess): %v", err)
+	}
+
+	parent := Object{
+		Kind:     ProcedureKind,
+		Identity: &Identity{},
+		Children: []Object{oldChild, {Kind: IntegerKind, Value: int64(33)}},
+	}
+	parentView, err := ArrayViewForIdentity(parent.Children, parent.Identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity(parent): %v", err)
+	}
+
+	// Replacing the parent slot must not mutate the detached old child's
+	// Identity token, and the replacement must retain its own token.
+	if err := parentView.Put(0, newChild); err != nil {
+		t.Fatalf("parentView.Put replacement: %v", err)
+	}
+	replaced, err := parentView.Get(0)
+	if err != nil {
+		t.Fatalf("parentView.Get(0): %v", err)
+	}
+	if replaced.Identity != newChild.Identity {
+		t.Fatal("replacement procedure did not retain its Identity token")
+	}
+	if oldChild.Identity.Access() != NoAccess || oldView.Access() != NoAccess {
+		t.Fatalf("replacing child changed detached old identity: identity=%v view=%v", oldChild.Identity.Access(), oldView.Access())
+	}
+	if newChild.Identity.Access() != ReadWrite {
+		t.Fatalf("replacement child access = %v, want independent ReadWrite", newChild.Identity.Access())
+	}
+
+	// An invalid range must be rejected before any element is copied.
+	before, err := parentView.Values()
+	if err != nil {
+		t.Fatalf("parentView.Values before invalid PutRange: %v", err)
+	}
+	replacement := []Object{
+		{Kind: IntegerKind, Value: int64(44)},
+		{Kind: IntegerKind, Value: int64(55)},
+	}
+	if err := parentView.PutRange(1, replacement); err == nil {
+		t.Fatal("out-of-range PutRange unexpectedly succeeded")
+	}
+	after, err := parentView.Values()
+	if err != nil {
+		t.Fatalf("parentView.Values after invalid PutRange: %v", err)
+	}
+	if len(after) != len(before) {
+		t.Fatalf("failed PutRange changed length: got %d, want %d", len(after), len(before))
+	}
+	for i := range before {
+		if after[i].Kind != before[i].Kind || after[i].Value != before[i].Value || after[i].Identity != before[i].Identity {
+			t.Fatalf("failed PutRange changed element %d: before=%#v after=%#v", i, before[i], after[i])
+		}
+	}
+}
+
 func TestDeepArrayProcedureArrayNestingPreservesIsolationAndAtomicity(t *testing.T) {
 	leaf := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(71)}})
 	leafSibling, err := leaf.Slice(0, 1)
