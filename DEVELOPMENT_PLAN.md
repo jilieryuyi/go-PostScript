@@ -10979,3 +10979,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 测试追加至既有 TestReadWriteFileSharedEndpointStateTransitions，不新增测试文件；生产逻辑无需变更。
 - [ ] 执行新增子测试、相关共享 EOF/Flush 测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前接口不能执行 Go 命令，CI 忽略。
 - 完成度：回归测试和远程静态复核完成，运行验证待执行（约 85%）。
+
+## Increment 2476 — 共享端点延迟数据 EOF 重开后的 pushback 顺序
+
+- [x] 增加组合场景：Read 返回数据+EOF，调用 UnreadByte 后，writer.Flush 发布新数据但自身返回错误。
+- [x] 验证 writer Flush 错误优先返回时，旧 deferred EOF 元数据被清除、新 EOF epoch 打开，pushback 保留且 coalescePending 允许其后读取新发布数据。
+- [x] 验证下一次 Read 按 pushback 字节在前、新发布字节在后的顺序返回，并将新 epoch 的数据+EOF 作为新的 deferred EOF。
+- [x] 验证后续 EOF 仍是普通 reader EOF，不会错误标记 flushfile 所有权或关闭文件。
+- [x] 测试追加到既有 TestReadWriteFileSharedEndpointStateTransitions，不新增文件；生产逻辑无需变更。
+- [ ] 执行新增子测试、共享 EOF/pushback/Flush 测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前接口不能执行 Go 命令，CI 忽略。
+- 完成度：组合回归与远程静态复核完成，运行验证待执行（约 85%）。
