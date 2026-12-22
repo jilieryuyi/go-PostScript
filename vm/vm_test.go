@@ -22401,11 +22401,6 @@ func TestNestedIndependentContextDictionaryScopeRollbackIsIsolated(t *testing.T)
 	primaryDictionaries := append([]*object.Dictionary(nil), primaryContext.DictionaryStack.values...)
 	secondaryDictionaries := append([]*object.Dictionary(nil), secondaryContext.DictionaryStack.values...)
 
-	// Both interpreters initialize their permanent dictionaries during construction.
-	// Capture each independent rollback baseline only after initialization.
-	primaryDictionaries := append([]*object.Dictionary(nil), primaryContext.DictionaryStack.values...)
-	secondaryDictionaries := append([]*object.Dictionary(nil), secondaryContext.DictionaryStack.values...)
-
 	if err := primary.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.OperatorKind, Value: "increment-1891-nested-dictionary-scope-failure"},
 		{Kind: object.IntegerKind, Value: int64(18911)},
