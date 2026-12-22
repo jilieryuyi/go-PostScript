@@ -8878,3 +8878,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 忽略 CI 结果。
 - [x] 远程复核生产代码提交及 main 分支状态。
 - 完成度：生产逻辑修复及远程静态复核完成；运行验证待执行（约 90%）。
+
+
+
+### Increment 2468 — 部分 Flush 输入进度使旧 UnreadByte 历史失效
+
+- [x] 审查 File.Flush 的 Buffered/Discard 快速路径与普通 Reader drain 路径，确认失败返回前可能已经消费宿主输入。
+- [x] 定位状态缺陷：Discard 返回合法正进度并伴随错误，或 drain Read 返回数据并伴随错误时，旧 canUnread 仍可能保持有效，允许 UnreadByte 回放 Flush 前的过期字节。
+- [x] 修复 object/file.go：仅在宿主端点报告合法正进度后撤销 canUnread；零进度、非法计数和未推进的错误仍保留原状态。
+- [x] 在 object/object_test.go 增加 Reader 部分 drain 及 Buffered/Discard 部分进度失败的回归用例，验证旧 UnreadByte 历史失效。
+- [x] 复用 object/object_test.go，无新增测试文件；保留现有 pushback 字节在 Flush 失败时可恢复读取的行为。
+- [ ] 本地执行定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前通过 GitHub 远程文件操作，未执行本地测试。
+- [x] 忽略 CI 结果。
+- [x] 生产修复和回归测试已直接提交 main，待最终远程 diff/HEAD 复核。
+- 完成度：代码与回归测试已提交，远程静态复核待完成；本地运行验证待执行（约 85%）。
