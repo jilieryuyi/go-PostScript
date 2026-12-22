@@ -412,6 +412,13 @@ func (f *File) Flush() error {
 		// together with an error. Flush makes one recovery read so a transient
 		// reader can advance, but reports the original error and preserves
 		// wrapper pushback; a later Flush can then finish draining the stream.
+		// On a shared endpoint, output Flush may publish bytes that must
+		// remain unread until the already-deferred input error is observed.
+		// Do not use the recovery probe here: it would consume those newly
+		// published bytes and violate the read-side ordering guarantee.
+		if f.sharedIO && f.pendingErr != nil && f.pendingErr != io.EOF {
+			return f.pendingErr
+		}
 		if f.pendingErr != nil && f.pendingErr != io.EOF {
 			deferredErr := f.pendingErr
 			f.pendingErr = nil
