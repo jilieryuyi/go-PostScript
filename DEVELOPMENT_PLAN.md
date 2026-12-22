@@ -8511,3 +8511,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 确认三个 object 回归测试仍在原有 object/object_test.go 中，VM 两处 helper 测试调用均已传入显式策略参数。
 - [ ] 本地运行三个报告失败用例、共享端点 EOF/追加写入相关用例，以及完整 go test ./... -count=1 -v -timeout 10s。当前 GitHub 文件接口不能执行 Go 测试；CI 结果忽略。
 - 状态：兼容性修正已提交 main，测试待本地验证。
+
+
+## Increment 2236 — 区分字符串精确填满与上游遗留的延迟 EOF
+- [x] 定位 107 个失败的共同原因：readstring/readhexstring 入口把任何已有延迟 EOF 都视为上游操作遗留；当本次字符串读取恰好填满目标时，EOF 留给下一次调用，下一次调用因此错误地不关闭文件。
+- [x] 在 File 上增加延迟数据 EOF 的关闭归属标记，仅在 pendingDataEOF 仍有效时允许标记和查询；EOF 被消费、Flush 清除或 File 关闭时清除标记。
+- [x] readstring/readhexstring 在目标恰好填满且仍有数据伴随 EOF 时标记该 EOF 由字符串读取拥有；后续字符串读取允许在实际观察 EOF 时关闭。
+- [x] 保持 token/readline 留下的未标记延迟 EOF 不会被字符串读取擅自关闭。
+- [ ] 本地 gofmt -w object/file.go vm/operator.go；运行 TestFileReadOperatorsCloseAfterConsumingFinalInput、TestStringReadersDeferEOFWhenDestinationFillsExactly、TestTokenThenStringReadersPreserveDeferredEOFWithoutClosingFile、TestReadLineThenStringReadersAtEOFRespectCloseOwnership、相关 close-error 测试和完整 go test ./... -count=1 -v -timeout 10s。GitHub 文件接口不能执行 Go 测试，忽略 CI。
+- 状态：代码与计划已提交 main，Go 测试待本地验证。
