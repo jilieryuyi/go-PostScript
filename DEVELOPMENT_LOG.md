@@ -9208,3 +9208,14 @@
 - 仅扩展既有测试，无生产代码修改、无新增测试函数/fixture/文件。
 - 测试提交：`0d38233659860da3745f4ee196839299cfeb3c15`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2531：连续部分 Flush 与 deferred reader error
+
+- 扩展既有 `TestReadWriteFileSharedEndpointStateTransitions` 中的 `writer Flush error preserves deferred read error behind queued pushback` 子测试。
+- staged 数据由 `b` 扩展为 `bc`，设置每次 Flush 最多发布一个字节：第一次部分发布 `b` 并返回 writer error；消费 pushback `a` 后第二次 Flush 发布 `c`，仍须返回原 deferred reader error。
+- 验证第二次 Flush 后 `bc` 已完整发布、staged 为空，deferred error 未被清除，pushback 未复活；随后先交付原 reader error，再按序读取 `bc` 恰好一次。
+- 最终 Flush 次数为 3，EOF ownership 仍为 `flushfile`，文件保持打开。
+- 仅扩展既有子测试，无生产代码修改、无新增测试函数/fixture/文件。
+- 测试提交：`938bdb7f6d0ddf44fea1aa0e759b2df47ff84da2`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
