@@ -7816,3 +7816,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行专项与完整 Go 测试；忽略 CI。
 - 状态：代码及计划已提交，运行验证待执行。
 - 计划：docs/plans/2026-12-22-closed-file-read-retry-after-eof-close-increment-2163.md。
+
+
+## Increment 2164 — readline CR lookahead 延迟 EOF 关闭
+- [x] 统一冲突测试的预期：bare-CR lookahead 只确认行结束，第一次 readline 返回空行 / true，不关闭调用方文件。
+- [x] 下一次真正读取才观察延迟 EOF，触发 Close 并传播 host Close 错误。
+- [x] Close 失败后的再次读取返回 file is closed，底层 Close 仍只调用一次。
+- [x] 测试集中 vm/vm_test.go，无新增测试文件。
+- [ ] 执行专项与完整 Go 测试；忽略 CI。
+- 状态：测试修正已提交，运行验证待执行。
+- 计划：docs/plans/2026-12-22-readline-lookahead-deferred-eof-close-increment-2164.md。
