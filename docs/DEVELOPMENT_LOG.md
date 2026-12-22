@@ -9063,8 +9063,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## Increment 2507 — VM Token to string-reader EOF ownership
 - Reviewed `scanFileToken`: a completed token with trailing delimiter leaves data+EOF deferred for the next stream operation and records token EOF ownership.
 - Reviewed both string-reader operators' inherited EOF ownership handling.
-- Added `TestTokenThenStringReadersPreserveDeferredDataEOFOwnership` to `vm/vm_test.go`, covering token followed by `readstring` and `readhexstring` on a data+EOF stream.
-- The regression checks token kind/value/executability, empty string result and false completion, original target preservation, no premature Close, and exactly one explicit host Close.
+- Avoided duplicate coverage and strengthened the existing grouped test in `vm/vm_test.go` with an assertion that the caller's destination string remains unchanged after deferred EOF.
+- Existing assertions continue to cover token result, empty substring/false, caller-owned file lifecycle, and explicit Close behavior; the added assertion verifies destination preservation.
 - Reused existing `vmDataAndErrorReader`; no production change and no new test file/fixture.
 - Local Go tests not executed through the connected GitHub interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-vm-token-string-reader-eof-ownership-increment-2507.md`.
