@@ -5620,3 +5620,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - queued pushback + deferred non-EOF reader error 同时存在时，短写保留 pushback/coalescing/deferred error；BytesAvailable 在错误交付前只报告 pushback，Read 顺序为 pushback → 原始 reader error → 已提交前缀，最终到达 EOF。
 - 复用 `sharedWriteCountStream` 和现有测试结构，无生产代码修改、无新增测试函数/fixture/文件。测试提交：`c2b3699ac634cf324d84851ce310ed5c83c8d935`。
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2537 — TEST EXTENDED / GO TEST RUN PENDING
+- 扩展既有 `TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadError`，覆盖部分写入与后缀重试期间的 BytesAvailable 屏障：首次提交 X、重试提交 Y 后，在 deferred reader error 未交付时只报告 pushback（1）。
+- 消费 pushback 后、错误交付前可用量为 0；原始 reader error 交付后才报告重试输出 XY（2）。原测试同时验证错误只交付一次，随后读取 X、Y 并到达 EOF。
+- 复用既有测试函数和 fixture，无生产代码修改、无新增测试文件/函数/fixture。测试提交：`d2c130f84350e5ab493b30e86c1f4093358a2856`。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
