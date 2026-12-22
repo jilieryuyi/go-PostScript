@@ -7929,3 +7929,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Production commits: `c35db57768bfc772f03cd8e228c0ee02f8df18ec`, `72f999eb07cd4ed20cd2cccfef6f8281258fc664`; test commit: `1f69c73bd54011efe03d80f43bca7fd056fc6ff9`.
 - Plan: `docs/plans/2026-12-22-string-reader-eof-ownership-correction-increment-2239.md`.
 - Supersedes Increment 2238's partial-consumption auto-close decision; Increment 2155 caller-owned EOF contract is authoritative.
+
+
+## Increment 2240 — Audit repeated string-reader EOF failure report
+- [x] Re-audit latest `main`: both string readers explicitly disable EOF auto-close.
+- [x] Verify `object.File.Read` never invokes `Close` and retry regressions remain grouped in `vm/vm_test.go`.
+- [x] Record that the repeated reported close-at-EOF failures do not match the current source call paths.
+- [ ] Reproduce against exact HEAD `f3a51e382dc2ec157697287f6b6c20509eb1666b`; local Go execution unavailable due to github.com DNS failure.
+- No production/test behavior changed; avoid speculative edits until the discrepancy is reproduced. CI ignored.
+- Audit note appended to Increment 2239 plan.
