@@ -10804,3 +10804,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 object/object_test.go，无新增测试文件、无生产代码改动。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：代码提交和远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2457 — 修复并发 Close 测试构建语法问题
+
+- [x] 根据构建错误定位共享文件并发 Close 测试的结果检查代码。
+- [x] 将匿名结果结构体/内联检查函数改为具名 error 变量、独立 select 超时及直接断言。
+- [x] 远程复核 5 个操作结果均有 1 秒完成超时，成功/失败语义断言保留。
+- [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s，确认编译及测试通过。
+- [x] 忽略 CI 结果。
+- 完成度：代码修改及远程静态复核完成，运行验证待执行（约 85%）。
