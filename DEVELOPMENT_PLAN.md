@@ -11466,3 +11466,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 `object/object_test.go` 现有测试函数和 `deferredErrorLenReader`，不新增测试文件、测试函数或 fixture，无生产代码修改。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归测试及计划记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2524 — partial shared Flush 后的可用量边界
+
+- [x] 扩展既有 `TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErrorOrder`，不新建测试函数。
+- [x] 在 deferred read error 已交付、已发布前缀 `ne` 被消费后，断言 `BytesAvailable` 为 0；尚未 Flush 发布的 staged 数据不得提前计入可用量。
+- [x] 在最终 Flush 完成并建立 flush EOF 后，断言 `BytesAvailable` 为 -1，避免将终止状态误报为已知零字节。
+- [x] 复用现有 sharedFlushAppendAvailabilityStream fixture；无新增文件、fixture 或生产代码修改。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
+- 完成度：回归断言、开发计划及日志已提交；运行验证待本地执行（约 85%）。
