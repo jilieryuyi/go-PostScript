@@ -2723,6 +2723,19 @@ func operatorToken(c *ExecutionContext) error {
 	case object.StringKind:
 		return operatorStringToken(c, value)
 	case object.FileKind:
+		file, fileErr := fileOperand(value, "token")
+		if fileErr != nil {
+			return fileErr
+		}
+		// Enforce the terminal state at the public operator boundary as well
+		// as in operatorFileToken, so no alternate dispatch path can turn a
+		// closed file into a clean EOF result.
+		if file.IsClosed() {
+			if closeErr := file.CloseError(); closeErr != nil {
+				return fmt.Errorf("vm: token: file is closed after close error: %w", closeErr)
+			}
+			return fmt.Errorf("vm: token: file is closed")
+		}
 		return operatorFileToken(c, value)
 	default:
 		return fmt.Errorf("vm: token requires a string or file")
