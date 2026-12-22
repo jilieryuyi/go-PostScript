@@ -10640,3 +10640,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 测试与 fixture 放入既有 object/object_test.go，无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2443 — BytesAvailable 与 Flush 的并发序列化
+
+- [x] 复用既有 blockingReadFlushFileReader，使 Flush 的底层读取阶段可控阻塞并最终 drain 到 EOF。
+- [x] Flush 阻塞期间启动 BytesAvailable，验证查询等待文件锁，不会观察到中间状态。
+- [x] Flush 完成后验证 BytesAvailable 返回 -1、nil，符合已 drain EOF 的状态语义。
+- [x] 验证 Flush 不关闭文件，后续 Read 返回 EOF。
+- [x] 测试复用既有 fixture 并放入 object/object_test.go，无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
