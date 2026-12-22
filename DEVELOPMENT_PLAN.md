@@ -10151,3 +10151,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 `object/object_test.go`，未新增测试文件、未修改生产代码。
 - [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
 - 完成度：回归断言与远程静态核对完成，运行验证待执行（约 80%）。
+
+
+
+## Increment 2400 — 共享部分提交后的零进展尾部写入重试
+
+- [x] 对照 Increment 2391 的普通共享 Write 零进展重试与 Increment 2399 的部分提交/非法计数恢复，确认缺少已提交前缀和恢复后缀之后再次零进展的交错覆盖。
+- [x] 扩展既有 `TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadError`，不新增测试函数或文件。
+- [x] 在 `XY` 已按前缀提交及后缀恢复后，追加 `Z` 的零进展写入，断言返回 `io.ErrShortWrite`。
+- [x] 验证零进展不回滚/重复提交已发布的 `XY`，且 Pushback、Deferred Read Error、coalescing 状态保持。
+- [x] 修正 writer count 后重试 `Z`，验证底层数据严格为 `XYZ`。
+- [x] 验证读取顺序为 Pushback `a`、Deferred Read Error、`X`、`Y`、`Z`、EOF。
+- [x] 仅修改既有 `object/object_test.go`，未新增测试文件、未修改生产代码。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归断言与远程静态核对完成，运行验证待执行（约 80%）。
