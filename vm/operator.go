@@ -2866,7 +2866,7 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 					if commentErr != nil {
 						return object.Object{}, false, commentErr
 					}
-					if commentByte == '\n' || commentByte == '\r' {
+					if commentByte == '\n' || commentByte == '\r' || commentByte == '\f' {
 						break
 					}
 				}
