@@ -3447,3 +3447,25 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Go 测试待运行，未声称通过。
 - 完成度：fixture 修正 100%；运行验证待完成。
 - 提交：`fb08928aac462ef2ac3273658d108b6af9b88ceb`。
+
+ 
+## Increment 2185 — IMPLEMENTED / VALIDATION PENDING
+
+### Scope
+修复 `TestTokenFileOperatorBOSFollowedByASCIIComposites` 在四种 BOS 编码和 normal/extended 头组合下报告的外层 ASCII 数组结构断言失败。
+
+### Diagnosis
+文件版 `token` 对扫描到的 ASCII 复合对象调用 `parseOneTokenSource`，再经 `object.Convert` 生成运行时对象。运行时数组与字典分别由 `*object.Array`、`*object.Dictionary` 承载；`Object.Children` 是转换前/内联复合表示，不能用于断言已物化的运行时对象内容。失败来自测试检查了错误的表示层，不是 BOS/ASCII token 解析缺陷。
+
+### Changes
+- 将嵌套数组检查改为通过 `*object.Array` 的 `Len/Get` 逐层验证值 1、2、3。
+- 将字典检查改为断言 `*object.Dictionary` 非空。
+- 保留现有测试文件和八个编码/头宽组合；不改生产逻辑、不新增测试文件。
+
+### Acceptance
+- [x] 根因与运行时对象转换路径对应。
+- [x] 回归断言使用实际运行时对象表示。
+- [x] 变更已提交到 main。
+- [ ] 专项测试与完整 Go 测试执行并通过（忽略 CI）。
+
+提交：`94a3248bf4423e97972b963b50fee6bda7ca4733`。
