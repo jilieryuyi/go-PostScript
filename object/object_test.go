@@ -15378,6 +15378,73 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		}
 	})
 
+	t.Run("partial shared Write followed by Flush discards pushback and consumes accepted prefix", func(t *testing.T) {
+		writeErr := errors.New("shared partial Write failed after accepting prefix")
+		stream := &sharedFlushAppendStream{
+			readable: []byte("a"),
+			eofWithData: true,
+			writeLimit: 1,
+			writeErr: writeErr,
+		}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if !file.HasDeferredDataEOF() {
+			t.Fatal("initial Read did not preserve deferred data EOF")
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte before partial Write: %v", err)
+		}
+		if n, err := file.Write([]byte("xy")); n != 1 || !errors.Is(err, writeErr) {
+			t.Fatalf("partial Write = %d, %v; want accepted x and writer error", n, err)
+		}
+		if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending ||
+			string(stream.staged) != "x" || file.pendingErr != nil || file.eof {
+			t.Fatalf("state after partial Write: pending=%v byte=%q coalesce=%v staged=%q pendingErr=%v eof=%v; want queued a and staged x in fresh epoch",
+				file.hasPending, file.pendingByte, file.coalescePending, stream.staged, file.pendingErr, file.eof)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable before Flush = %d, %v; want only queued pushback", available, err)
+		}
+
+		stream.writeErr = nil
+		if err := file.Flush(); err != nil {
+			t.Fatalf("Flush after partial Write: %v", err)
+		}
+		if file.hasPending || file.coalescePending || !file.flushEOF ||
+			file.DataEOFOrigin() != "flushfile" || !file.WasFlushedToEOF() ||
+			file.pendingErr != io.EOF || !file.IsOpen() ||
+			string(stream.readBytes) != "ax" || len(stream.readable) != 0 || len(stream.staged) != 0 {
+			t.Fatalf("state after Flush: pending=%v coalesce=%v flushEOF=%v origin=%q flushed=%v pendingErr=%v open=%v readBytes=%q readable=%q staged=%q; want pushback discarded and accepted x drained to flushfile EOF",
+				file.hasPending, file.coalescePending, file.flushEOF, file.DataEOFOrigin(), file.WasFlushedToEOF(),
+				file.pendingErr, file.IsOpen(), stream.readBytes, stream.readable, stream.staged)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after Flush = %d, %v; want flushfile EOF", n, err)
+		}
+
+		if n, err := file.Write([]byte("y")); n != 1 || err != nil {
+			t.Fatalf("retry Write of unaccepted suffix = %d, %v; want 1, nil", n, err)
+		}
+		if file.flushEOF || file.pendingErr != nil || string(stream.staged) != "y" {
+			t.Fatalf("state after suffix retry: flushEOF=%v pendingErr=%v staged=%q; want fresh staged y epoch",
+				file.flushEOF, file.pendingErr, stream.staged)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("Flush retried suffix: %v", err)
+		}
+		if string(stream.readBytes) != "axy" || len(stream.readable) != 0 || len(stream.staged) != 0 ||
+			!file.flushEOF || file.DataEOFOrigin() != "flushfile" || file.IsClosed() {
+			t.Fatalf("final state: readBytes=%q readable=%q staged=%q flushEOF=%v origin=%q closed=%v; want x then y consumed once and open flushfile EOF",
+				stream.readBytes, stream.readable, stream.staged, file.flushEOF, file.DataEOFOrigin(), file.IsClosed())
+		}
+	})
+
 	t.Run("pushback combines in order with bytes appended by write", func(t *testing.T) {
 		stream := bytes.NewBufferString("a")
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
