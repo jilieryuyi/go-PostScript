@@ -6627,3 +6627,12 @@
 - Added an explicit trailing comma to the multiline VM `t.Run` argument list at the reported line. A minimal Go 1.23 parser/gofmt check accepted the syntax; the full repository test suite was not run.
 - CI ignored as requested.
 - Plan: `docs/plans/2026-12-22-shared-flush-order-vm-parser-increment-2107.md`.
+
+
+## 2026-12-22 — Increment 2109
+- Triaged the three reported File.Flush/Close failures and the VM parser diagnostic.
+- Normalized the VM multiline flushfile test closure to `})`.
+- Replaced implicit interface equality for shared pointer endpoints with an explicit pointer-identity helper and comparable-value fallback.
+- Added direct shared-endpoint assertions to the two shared Flush/Close regression tests.
+- Left the four-read sequence fixture expectation intact pending a real runtime trace; no speculative test weakening.
+- Plan: docs/plans/2026-12-22-file-flush-regression-and-vm-syntax-increment-2109.md. Runtime tests unavailable in remote-edit workflow; CI ignored.
