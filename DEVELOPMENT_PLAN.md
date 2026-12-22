@@ -13650,6 +13650,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证十二层 stopped 均正常完成并按顺序保留 false 结果及各层后续哨兵值；repeat 两轮和 forall 两个元素继续执行。
 - [x] 检查操作数完整顺序、执行栈清理、backing slots 清零及 context 执行栈引用恢复。
 - [x] 复用现有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
+- 完成度：100%（实现、静态核对及用户反馈全量运行验证均完成）。
+- Test commits: `df7c6e85135ebaec139a0ba3c1eb9dea74ce0d00`, `9cb316fa5ab3553f25c73943a35e21d00a87e6e3`。
+
+
+### Increment 2696 — 用户反馈验证通过
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，十二层 stopped 内层 for exit 保留外层 repeat/forall 回归验证通过；不重复执行。
+- [x] Increment 2696 完成运行验证，完成度：100%。CI 结果忽略。
+
+## Increment 2697 — forall exit 穿越十二层 stopped 并保留外层 repeat
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat`，扩展既有 forall 嵌套 repeat 的退出回归。
+- [x] 将 forall 调用置于十二层 stopped 内，验证 exit 只终止 forall，不中止外围 stopped 或 repeat。
+- [x] 验证十二层 stopped 均正常返回 false 并按层保留哨兵值；外层 repeat 两轮继续执行，forall 每轮只处理首个元素。
+- [x] 检查完整操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用现有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
 - [ ] 等待用户提供全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
 - 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
-- Test commits: `df7c6e85135ebaec139a0ba3c1eb9dea74ce0d00`, `9cb316fa5ab3553f25c73943a35e21d00a87e6e3`。
+- Test commits: `825df2cae4fb7b1ba76401fb9da51ae0e0e94a15`, `a706eeb3a1a68f004f603428b83e3b1cb698c9a2`, `855826445bac2b3fe2a6e3bebcda3a8fb357a594`, `f5829fccdcfc649f4aa9a3961e49c5dc8403950c`。
