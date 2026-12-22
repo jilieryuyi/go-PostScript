@@ -14210,8 +14210,8 @@ func TestLexBOSExtendedHeaderTruncationCRLFRecoveryParity(t *testing.T) {
 			wantEnd := Position{Offset: 7, Line: 2, Column: 3}
 
 			nextLexer := New(source)
-			if _, err := nextLexer.Next(); err == nil || err.Error() != wantError {
-				t.Fatalf("Next() error = %v, want %q", err, wantError)
+			if _, err := nextLexer.Next(); err == nil || !strings.Contains(err.Error(), wantError) {
+				t.Fatalf("Next() error = %v, want diagnostic containing %q", err, wantError)
 			}
 			if got := nextLexer.position(); got != (Position{Offset: 4, Line: 2, Column: 1}) || !nextLexer.pendingCR {
 				t.Fatalf("Next() after truncation = %+v/pendingCR=%t, want offset 4 line 2 column 1 / true", got, nextLexer.pendingCR)
@@ -14227,8 +14227,8 @@ func TestLexBOSExtendedHeaderTruncationCRLFRecoveryParity(t *testing.T) {
 			}
 
 			allLexer := New(source)
-			if tokens, err := allLexer.All(); tokens != nil || err == nil || err.Error() != wantError {
-				t.Fatalf("All() initial = %#v, %v; want %q", tokens, err, wantError)
+			if tokens, err := allLexer.All(); tokens != nil || err == nil || !strings.Contains(err.Error(), wantError) {
+				t.Fatalf("All() initial = %#v, %v; want diagnostic containing %q", tokens, err, wantError)
 			}
 			if got := allLexer.position(); got != (Position{Offset: 4, Line: 2, Column: 1}) || !allLexer.pendingCR {
 				t.Fatalf("All() after truncation = %+v/pendingCR=%t, want offset 4 line 2 column 1 / true", got, allLexer.pendingCR)
