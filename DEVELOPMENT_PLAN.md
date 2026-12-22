@@ -10236,3 +10236,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 object/object_test.go；未修改生产代码、未新增测试文件。
 - [ ] 本地定向测试、go test ./object -count=1 及 go test ./... -count=1 -v -timeout 10s 待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态核对完成，运行验证待执行（约 80%）。
+
+
+## Increment 2407 — 非法 discard-unread 写入后 Flush 被延迟读取错误阻塞
+
+- [x] 复审 Increment 2406 的非法 writer count + Pushback + deferred non-EOF read error 场景，补足其间执行 Flush 的交错路径。
+- [x] 扩展既有 TestFileWriteDiscardingUnreadInvalidCountPreservesPushbackAndDeferredReadError：非法计数后立即调用 Flush，断言 Flush 返回原 deferred read error。
+- [x] 验证被阻塞的 Flush 不消费 Pushback、不清除 deferred read error、不关闭 File，并撤销 UnreadByte eligibility。
+- [x] 保留后续有效 WriteDiscardingUnread 重试及错误先于提交输出交付的既有断言。
+- [x] 仅扩展 object/object_test.go 既有测试；未修改生产代码、未新增测试文件。
+- [ ] 定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
