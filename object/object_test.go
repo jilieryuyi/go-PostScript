@@ -14447,6 +14447,9 @@ func TestFileObjectAccessAndLifecycle(t *testing.T) {
 	if got := file.Access(); got != FileReadWrite {
 		t.Fatalf("file access = %d, want FileReadWrite", got)
 	}
+	if !file.HasCloser() {
+		t.Fatal("HasCloser() = false before Close; want true")
+	}
 	var data [5]byte
 	if n, err := file.Read(data[:]); err != nil || n != 5 || string(data[:]) != "input" {
 		t.Fatalf("Read() = %d, %q, %v; want 5, input, nil", n, data, err)
@@ -14462,6 +14465,10 @@ func TestFileObjectAccessAndLifecycle(t *testing.T) {
 	}
 	if !file.IsClosed() {
 		t.Fatal("IsClosed() = false after Close")
+	}
+	if file.HasCloser() || file.HasPendingByte() || file.HasDeferredDataEOF() {
+		t.Errorf("terminal state retained: HasCloser=%v HasPendingByte=%v HasDeferredDataEOF=%v",
+			file.HasCloser(), file.HasPendingByte(), file.HasDeferredDataEOF())
 	}
 	if _, err := file.Read(data[:]); err == nil {
 		t.Fatal("Read() after Close succeeded")
@@ -18142,11 +18149,17 @@ func TestFileReadDataAndEOFState(t *testing.T) {
 		if n, err := file.Read(data[:]); n != 2 || err != nil || string(data[:]) != "ab" {
 			t.Fatalf("Read data with EOF = %d, %q, %v; want 2, ab, nil", n, data, err)
 		}
+		if !file.HasDeferredDataEOF() || file.HasPendingByte() {
+			t.Fatalf("after data+EOF: deferred=%v pendingByte=%v; want true,false", file.HasDeferredDataEOF(), file.HasPendingByte())
+		}
 		if available, err := file.BytesAvailable(); available != -1 || err != nil {
 			t.Fatalf("BytesAvailable before pushback = %d, %v; want -1, nil", available, err)
 		}
 		if err := file.UnreadByte(); err != nil {
 			t.Fatalf("UnreadByte after data+EOF = %v", err)
+		}
+		if !file.HasPendingByte() || !file.HasDeferredDataEOF() {
+			t.Fatalf("after UnreadByte: pendingByte=%v deferred=%v; want true,true", file.HasPendingByte(), file.HasDeferredDataEOF())
 		}
 		if available, err := file.BytesAvailable(); available != 1 || err != nil {
 			t.Fatalf("BytesAvailable with pushed-back byte = %d, %v; want 1, nil", available, err)
@@ -18156,8 +18169,14 @@ func TestFileReadDataAndEOFState(t *testing.T) {
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
 			t.Fatalf("Read pushed-back byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
 		}
+		if file.HasPendingByte() || !file.HasDeferredDataEOF() {
+			t.Fatalf("after consuming pushback: pendingByte=%v deferred=%v; want false,true", file.HasPendingByte(), file.HasDeferredDataEOF())
+		}
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("Read deferred EOF = %d, %v; want 0, EOF", n, err)
+		}
+		if file.HasDeferredDataEOF() || file.HasPendingByte() {
+			t.Fatalf("after deferred EOF delivery: deferred=%v pendingByte=%v; want false,false", file.HasDeferredDataEOF(), file.HasPendingByte())
 		}
 		if available, err := file.BytesAvailable(); available != -1 || err != nil {
 			t.Fatalf("BytesAvailable after EOF = %d, %v; want -1, nil", available, err)
@@ -21673,6 +21692,10 @@ func TestNilFileReceiverPublicMethodContract(t *testing.T) {
 	}
 	if file.CanWrite() {
 		t.Error("nil CanWrite = true; want false")
+	}
+	if file.HasCloser() || file.HasDeferredDataEOF() || file.HasPendingByte() {
+		t.Errorf("nil state queries: HasCloser=%v HasDeferredDataEOF=%v HasPendingByte=%v; want false",
+			file.HasCloser(), file.HasDeferredDataEOF(), file.HasPendingByte())
 	}
 	if !file.IsClosed() {
 		t.Error("nil IsClosed = false; want true")
