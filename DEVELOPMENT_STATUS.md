@@ -6052,3 +6052,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`1a8a550d998751ea5196eb69ab22a27d375ddc35`。
 - 计划提交：`4fcdce54218ec19d1448f1e7551ad723639dd69b`。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-partial-discard-zero-progress-retry-increment-2597.md`。
+
+
+## Increment 2598 — zero-progress Discard 携带 host error
+
+- [x] 扩展既有 invalid-Discard-count 表格测试，加入零进度且带 host error 的边界。
+- [x] 验证错误身份、pushback、`canUnread` 和 retry 行为。
+- [x] 无生产代码或新增测试文件。
+- [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
+- 完成度：静态审查与回归编写 100%；运行验证待执行。
+- 测试提交：`76fc3f67682dacb9153116c541668e13bb86c345`。
+- 计划提交：`71360b6952ff18d03bc572a142880bddf2c0c5d8`。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-zero-progress-discard-host-error-increment-2598.md`。
