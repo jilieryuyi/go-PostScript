@@ -7709,3 +7709,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused reader tests and full Go suite locally; CI ignored.
 - Status: source correction committed; runtime validation pending.
 - Plan: docs/plans/2026-12-22-string-reader-eof-lifecycle-correction-increment-2155.md.
+
+
+## Increment 2156 — Reconcile contradictory string-reader EOF regressions
+- [x] Keep the PostScript readstring/readhexstring contract: EOF returns the partial result without closing the caller-owned file.
+- [x] Remove readhexstring from the EOF-close-error lookahead test; retain readline coverage for EOF-triggered close-error propagation.
+- [x] Correct data-plus-transient-error recovery lifecycle expectation to remain open at EOF, then explicitly close the file and assert exactly one host Close call.
+- [x] Reuse vm/vm_test.go; no new test file.
+- [ ] Run focused and full Go tests locally; CI ignored.
+- Status: contradictory regression expectations corrected; runtime validation pending.
+- Plan: docs/plans/2026-12-22-reconcile-string-reader-eof-regressions-increment-2156.md.
