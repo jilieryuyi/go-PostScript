@@ -10927,3 +10927,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用 object/object_test.go 中两个既有失败用例和 Increment 2468 回归，不新增测试文件。
 - [ ] 运行专项及全量 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：代码修改和远程静态复核完成，Go 测试待执行（约 85%）。
+
+## Increment 2470 — 区分首次 drain 错误与已有推进后的后续错误
+
+- [x] 复核 Increment 2469 的恢复条件：只有 drain 尚未成功推进时，非 EOF 错误才可恢复先前 pushback 的 unread 资格。
+- [x] 在 object/object_test.go 增加多步 drain 对照测试：首个底层读取成功消费数据，后续读取返回数据+非 EOF 错误；断言 pushback 仍保留，但 canUnread 不恢复。
+- [x] 验证后续 Flush 重试仍可完成 drain 并进入 EOF，未新增测试文件。
+- [ ] 执行新增专项测试、相关 Flush/pushback 测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：对照回归测试和远程静态复核完成，运行验证待执行（约 85%）。
