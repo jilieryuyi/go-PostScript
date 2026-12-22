@@ -8151,3 +8151,11 @@
 - 仅修改既有 object/object_test.go；未修改生产代码、未新增测试文件。
 - 提交：63c25bc6ba30c3eb86b7e29c6cf1437b491a25a1。
 - 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2414 测试失败修正
+- 用户反馈测试在读取新 epoch 字节时得到 EOF。排查确认不是生产代码回归：File.Flush 对 ReadWrite 文件先提交输出，再执行输入 drain；新发布的 Q 会被输入阶段消费/丢弃。
+- 修正测试：使用 fixture 的 writer-side Flush 单独发布 Q，避免把 File.Flush 的 flushfile 输入丢弃语义误当成普通输出提交。
+- 继续验证新 epoch 的 EOF / pending error 清理及 Q 的读取，不重复交付旧 deferred read error。
+- 提交：2aa65db07adef983ae326aeb35e65589a951125d。
+- Go 测试尚未执行，待运行验证；忽略 CI 结果。
