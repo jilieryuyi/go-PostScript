@@ -10091,3 +10091,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留并继续检查 pushback、原始 deferred error、已提交前缀的读取顺序。
 - [ ] 定向及全仓 Go 测试待本地运行环境执行；CI 结果忽略。
 - 测试提交：`2f3b0d8f185f927c51650425ee9b7ac1ee88f47a`。
+
+- 语法稳健性复核：将空切片用例写成显式 `[]byte{}`；后续提交：`d8b7adc7d6b3283beb808b27cdb102bafa50a402`。
