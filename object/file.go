@@ -531,6 +531,17 @@ func (f *File) Flush() error {
 		if f.reader == nil {
 			return fmt.Errorf("object: file is not readable")
 		}
+		// Input Flush is transactional with respect to wrapper pushback:
+		// until the drain reaches EOF, a queued byte remains unread-eligible.
+		// Snapshot this before touching the host reader because writer-side
+		// Flush and intermediate drain paths may update read-side eligibility.
+		preservePendingUnread := f.hasPending && f.canUnread
+		inputFlushComplete := false
+		defer func() {
+			if !inputFlushComplete && preservePendingUnread && f.hasPending {
+				f.canUnread = true
+			}
+		}()
 		// A deferred non-EOF error belongs to the next Read, not to Flush.
 		// Keep it pending until the caller observes it; probing the reader here
 		// could consume bytes behind the error and silently lose them. A later
@@ -634,6 +645,7 @@ func (f *File) Flush() error {
 		f.hasPending = false
 		f.coalescePending = false
 		f.canUnread = false
+		inputFlushComplete = true
 	}
 	return nil
 }
