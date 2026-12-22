@@ -12422,3 +12422,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行两个失败用例、Increment 2604–2607 共享 Flush/Discard/Pushback 回归及全量 `go test ./... -count=1 -v -timeout 300s`；本轮仅通过 GitHub 源码接口提交，未执行本地 Go 测试，CI 忽略。
 - 完成度：两个报告失败的直接原因均已修复并提交；运行验证待执行（约 90%）。
 - 代码提交：`75dfd2a7227f5bb8ebfd4611ebd7fcc9a5c3484a`、`7a1f1198a90e888b074029933b0c1f7a715cee78`、`13d4d619bd42d78e191a7bcd39c5e201d2fb6e05`。
+
+
+## Increment 2608 — 复核 partial Discard 返回 unexpected EOF 的回归报告
+
+- [x] 重新读取 main 当前 `object/file.go`：有效的短 Discard（`0 < discarded < buffered`）且返回 nil error 时，不再合成或返回 `io.ErrUnexpectedEOF`；代码会继续执行后续 host Read。
+- [x] 确认本次目标用例 `TestReadWriteFileSharedFlushPartialDiscardThenDrainDataAndErrorPreservesPushback` 使用 `discardLimit: 1`，仅设置 `readErr`，没有设置 `discardErr`；按当前 fixture，Discard 返回正数短计数和 nil，后续 Read 应返回 data + 指定的 `readErr`。
+- [x] 保留另一类真实错误：若 Discard 自身显式返回错误（包括 `io.ErrUnexpectedEOF`），Flush 仍返回该错误；不能把真实 Discard error 静默吞掉。
+- [x] 审查确认当前 `object/file.go` 中不存在合成 `io.ErrUnexpectedEOF` 的路径。当前读取到的文件 blob SHA：`6870721397715a3b53bd431039356d16805c6417`；该版本已包含 Increment 2607 的短 Discard 继续 drain 逻辑。
+- [ ] 需要在包含上述 main 文件版本的工作树重新执行目标用例；若仍复现，请提供实际检出的 HEAD SHA 和目标测试完整日志，以区分运行树未同步与 Discard 实际返回错误。未执行本地 Go 测试，CI 忽略。
+- 完成度：源码路径复核完成；运行环境一致性和回归复验待完成（约 75%）。
+- 本增量未改动生产代码或测试；只记录复核结论。
