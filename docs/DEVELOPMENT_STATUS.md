@@ -9612,3 +9612,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No demonstrated production defect or sufficiently grounded test gap; no source/test changes.
 - [ ] Local Go tests remain unexecuted via the GitHub repository interface. CI ignored.
 - Completion: static implementation/test audit 100%; runtime verification pending.
+
+
+## Increment 2503 — File.BytesAvailable accounting audit
+- [x] Reviewed guards, unknown-count semantics, and pushback accounting.
+- [x] Reviewed deferred non-EOF error, data+EOF, observed EOF, Flush-owned EOF, and token EOF-origin handling.
+- [x] Reviewed Len/Buffered precedence, negative/zero values, and MaxInt64 saturation.
+- [x] Reviewed shared write/EOF epoch behavior and concurrent operation serialization.
+- [x] No demonstrated production defect or grounded test gap; no source/test changes.
+- [ ] Local Go tests remain unexecuted via the GitHub repository interface. CI ignored.
+- Completion: static implementation/test audit 100%; runtime verification pending.
