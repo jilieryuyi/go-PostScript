@@ -5737,3 +5737,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 验证失败后数据仍在共享 reader 中且未重复发布；File 保持打开、未建立 EOF ownership。恢复 reader 后重试 Flush，数据恰好消费一次并建立 flushfile EOF。
 - 复用 object/object_test.go 原测试函数和 sharedFlushAppendStream；无生产代码修改、无新增测试函数/fixture/文件。测试提交：f8b33044bb22d2a0469e45f3aef9d6667d3d6b71。
 - [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2554 — TEST EXTENDED / GO TEST RUN PENDING
+- 在既有共享 ReadWrite 状态转换测试中增加 writer Flush 发布 bc 后，input drain 返回 (n>0, 非 EOF error) 的覆盖。
+- 验证失败后 pushback a 保留并先于已消费的发布数据交付，UnreadByte 可在交付后重新使用；重试 Flush 不重复消费输入并建立 flushfile EOF。
+- 复用 object/object_test.go 既有测试与 sharedFlushAppendStream fixture/wrapper；无生产代码修改、无新增测试函数/fixture/文件。测试提交：8a7c3306f5c372a3bbbbb65fcfce3f915b54a7db。
+- [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
