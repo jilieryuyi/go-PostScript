@@ -6966,3 +6966,11 @@
 - 保留暂态读取错误语义：首次 data+error 仍原样返回且不提交；重试读取后续数据，直到观察到 EOF 才关闭文件，Close 只执行一次。
 - 复用 `vm/vm_test.go` 中已有的 EOF lookahead、data+error 重试测试，没有新增测试文件。
 - 源码提交：`f374292a5e589c4c0b365368f65ba34b92c07aa6`。本地无法解析 github.com，未能克隆仓库执行 Go 测试；按要求忽略 CI。
+
+
+## 2026-12-22 — Increment 2155：恢复字符串读取器的调用方文件所有权
+- 本轮 275 个失败中，三个代表性用例明确要求 readstring/readhexstring 在 EOF 后保持 File 打开，Close 调用次数为 0。
+- 对照 Increment 2152 的既有契约，确认 Increment 2154 把字符串读取器错误地纳入了统一 EOF 自动关闭逻辑。
+- 修正 vm/operator.go：仅 readstring/readhexstring 在 EOF 时不调用 File.Close；read/readline 等其他读取操作继续保留 EOF 关闭及 host Close 错误传播。
+- 复用 vm/vm_test.go 已有测试，未新增测试文件。
+- 源码提交：4e55518ead4ba3493d21d9d3284b9e96a550bcf1。当前执行环境不能本地克隆并运行 Go 测试；CI 按要求忽略。
