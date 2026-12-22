@@ -7841,3 +7841,10 @@
 - 将失败 Flush 后的断言修正为 `hasPending=true`、`pendingByte='a'`、`canUnread=false`，并明确说明撤销资格来自中间的 Write。
 - 保留延迟读取错误、Pushback 读取顺序和已发布输出验证；未修改生产代码，未新增测试文件。
 - 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2360：共享端点部分 Flush 重试与延迟读取错误顺序
+- 新增 `TestReadWriteFileSharedPartialFlushRetriesPreserveDeferredReadErrorOrder`，覆盖共享输出连续两次部分发布并返回错误时，Pushback、deferred non-EOF read error 和 staged suffix 的状态。
+- 验证输出按 `n`、`e` 分次发布，读取顺序为 Pushback `d`、原始延迟错误、已发布前缀 `ne`；最终 Flush 发布 `w` 并确认底层读取字节恰为 `oldnew`。
+- 复用 `sharedFlushAppendAvailabilityStream`，未新增测试文件，未修改生产代码。
+- 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
