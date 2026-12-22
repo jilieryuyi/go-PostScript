@@ -31303,6 +31303,9 @@ func TestCloseFileOperatorClosesSharedReadWriteEndpointAndReleasesPushback(t *te
 	if _, err := context.OperandStack.Pop(); err != nil {
 		t.Fatal(err)
 	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64('x')}); err != nil {
+		t.Fatal(err)
+	}
 	if err := context.OperandStack.Push(fileValue); err != nil {
 		t.Fatal(err)
 	}
