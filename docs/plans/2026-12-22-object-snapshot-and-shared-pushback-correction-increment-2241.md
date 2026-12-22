@@ -78,3 +78,5 @@ The latest supplied 8-failure report matches assertions and build references tha
 - [x] Reset the marker when a shared endpoint successfully appends new input and when the file closes.
 - [x] Make readstring/readhexstring snapshot the persistent provenance marker at entry.
 - [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
+
+- [x] Follow-up audit: also mark data-bearing EOF in the direct `File.Read` path (not only the pushback-read path), covering one-byte/chunked readers that return `n > 0, io.EOF` directly.
