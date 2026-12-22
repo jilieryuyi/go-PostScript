@@ -10793,3 +10793,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态复核目标信号无裸等待；改动集中在现有测试文件，无生产代码改动。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：修复提交及远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2456 — 共享文件并发 Close 结果等待超时
+
+- [x] 复查共享文件并发 Close/Read/Write/Flush 测试中的阶段与完成信号。
+- [x] 为 4 个阶段信号增加 1 秒超时。
+- [x] 为 first Close、排队 Write/Flush/Read、second Close 的 5 个结果增加 1 秒完成超时和错误断言。
+- [x] 保留阻塞期间未提前完成检查及 endpoint 调用次数/终态断言。
+- [x] 复用 object/object_test.go，无新增测试文件、无生产代码改动。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：代码提交和远程静态复核完成，运行验证待执行（约 85%）。
