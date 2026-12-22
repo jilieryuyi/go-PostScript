@@ -22258,3 +22258,75 @@ func TestProcedureObjectCopiesPreserveIdentityAccessState(t *testing.T) {
 		t.Fatalf("replacing copied Identity changed original access to %v", original.Identity.Access())
 	}
 }
+
+
+func TestEmptyNestedIdentityArrayViewsRetainSharedAccessScope(t *testing.T) {
+	values := []Object{
+		{Kind: IntegerKind, Value: int64(10)},
+		{Kind: IntegerKind, Value: int64(20)},
+	}
+	identity := &Identity{}
+	root, err := ArrayViewForIdentity(values, identity)
+	if err != nil {
+		t.Fatalf("ArrayViewForIdentity: %v", err)
+	}
+	empty, err := root.Slice(1, 1)
+	if err != nil {
+		t.Fatalf("root.Slice empty range: %v", err)
+	}
+	deepEmpty, err := empty.Slice(0, 0)
+	if err != nil {
+		t.Fatalf("empty.Slice empty range: %v", err)
+	}
+
+	// A standalone view over the same storage is a separate access domain,
+	// even when both of its descendants are empty.
+	standalone, err := ArrayView(values, ReadWrite)
+	if err != nil {
+		t.Fatalf("ArrayView standalone: %v", err)
+	}
+	standaloneEmpty, err := standalone.Slice(1, 1)
+	if err != nil {
+		t.Fatalf("standalone.Slice empty range: %v", err)
+	}
+	standaloneDeepEmpty, err := standaloneEmpty.Slice(0, 0)
+	if err != nil {
+		t.Fatalf("standaloneEmpty.Slice empty range: %v", err)
+	}
+
+	if err := deepEmpty.SetAccess(NoAccess); err != nil {
+		t.Fatalf("deepEmpty.SetAccess(NoAccess): %v", err)
+	}
+	for name, access := range map[string]Access{
+		"identity": identity.Access(),
+		"root": root.Access(),
+		"empty": empty.Access(),
+		"deep empty": deepEmpty.Access(),
+	} {
+		if access != NoAccess {
+			t.Errorf("%s access = %v, want NoAccess", name, access)
+		}
+	}
+	for name, access := range map[string]Access{
+		"standalone": standalone.Access(),
+		"standalone empty": standaloneEmpty.Access(),
+		"standalone deep empty": standaloneDeepEmpty.Access(),
+	} {
+		if access != ReadWrite {
+			t.Errorf("%s access = %v, want independent ReadWrite", name, access)
+		}
+	}
+
+	if err := standaloneDeepEmpty.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("standaloneDeepEmpty.SetAccess(ReadOnly): %v", err)
+	}
+	if standalone.Access() != ReadWrite || standaloneEmpty.Access() != ReadWrite ||
+		standaloneDeepEmpty.Access() != ReadOnly {
+		t.Fatalf("standalone empty access scopes = %v/%v/%v; want ReadWrite/ReadWrite/ReadOnly",
+			standalone.Access(), standaloneEmpty.Access(), standaloneDeepEmpty.Access())
+	}
+	if identity.Access() != NoAccess || root.Access() != NoAccess ||
+		empty.Access() != NoAccess || deepEmpty.Access() != NoAccess {
+		t.Fatal("standalone empty-view restriction changed the Identity access scope")
+	}
+}
