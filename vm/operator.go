@@ -2346,6 +2346,14 @@ func operatorAstore(c *ExecutionContext) error {
 			return err
 		}
 	}
+	// Check a managed array's destination permission before runtimeArray
+	// snapshots its contents. astore needs the length, not read access to the
+	// elements, and a write-only destination must fail without probing data.
+	if arrayValue.Kind == object.ArrayKind {
+		if destination, ok := arrayValue.Value.(*object.Array); ok && destination != nil && destination.Access() != object.ReadWrite {
+			return fmt.Errorf("vm: astore destination array is not writable")
+		}
+	}
 	array, values, err := runtimeArray(arrayValue)
 	if err != nil {
 		return err
