@@ -11168,3 +11168,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保持原有测试布局，无新增测试函数、fixture、测试文件或生产代码修改。
 - [ ] 专项测试、object 包及全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：回归断言已提交，运行验证待执行（约 85%）。
+
+
+## Increment 2494 — 零进度 discard-unread 写入拒绝旧 UnreadByte 历史
+
+- [x] 扩展现有 `TestFileWriteDiscardingUnreadZeroProgressRetryPreservesDeferredReadError`，覆盖零进度写入后公开 `UnreadByte()` 的拒绝语义。
+- [x] 验证 pushback 字节及原 deferred read error 保留、`canUnread` 撤销；拒绝调用不改变这些状态。
+- [x] 复用 `object/object_test.go` 和既有 fixture，无生产代码修改、无新增测试文件。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；忽略 CI 结果。
+- 完成度：回归断言及计划记录已提交，Go 运行验证待执行（约 85%）。
+- 计划归档：`docs/plans/2026-12-23-zero-progress-discard-unread-rejects-unread-increment-2494.md`。
