@@ -11225,3 +11225,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行专项测试与全仓 Go 测试；当前接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：断言修正和文档记录已提交，Go 运行验证待执行（约 85%）。
 - 计划归档：`docs/plans/2026-12-23-shared-eof-unread-eligibility-expectation-increment-2498.md`。
+
+
+## Increment 2499 — 成功的 discard-unread 写入重新开启共享 EOF
+- [x] 扩展既有 `TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite`，覆盖观察 EOF 后通过 `WriteDiscardingUnread` 成功提交正数字节。
+- [x] 验证成功提交后 EOF 清除、`canUnread` 仍撤销、pending error 清空。
+- [x] 验证 `BytesAvailable` 返回新写入字节数，读取新字节后再次观察 EOF。
+- [x] 复用 `sharedWriteCountStream`，无生产代码修改，无新增测试函数/fixture/测试文件。
+- [ ] 执行专项测试和全仓 Go 测试；当前接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归测试与计划记录已提交，Go 运行验证待执行（约 85%）。
+- 计划归档：`docs/plans/2026-12-23-successful-discard-write-reopens-shared-eof-increment-2499.md`。
