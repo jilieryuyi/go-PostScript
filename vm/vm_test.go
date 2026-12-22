@@ -53166,3 +53166,85 @@ func TestExitInsideStoppedNestedInRepeatForallPreservesOuterForall(t *testing.T)
 		t.Fatalf("context execution stack after exit through stopped to repeat = %p, want nil", context.ExecutionStack)
 	}
 }
+
+
+func TestExitInsideForNestedInStoppedRepeatForallPreservesOuterScopes(t *testing.T) {
+	context, err := NewExecutionContext(48, 4, 320)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	forBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded by the for exit.
+	}}
+	stoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		forBody,
+		{Kind: object.NameKind, Value: "for", Executable: true},
+	}}
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		stoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(5)},
+	}}
+	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		repeatBody,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+	values := object.Object{Kind: object.ArrayKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.IntegerKind, Value: int64(20)},
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		values,
+		forallBody,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}); err != nil {
+		t.Fatalf("forall containing repeat/stopped/for/exit: %v", err)
+	}
+
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.BooleanKind, Value: false},
+		{Kind: object.IntegerKind, Value: int64(5)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.BooleanKind, Value: false},
+		{Kind: object.IntegerKind, Value: int64(5)},
+		{Kind: object.IntegerKind, Value: int64(20)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.BooleanKind, Value: false},
+		{Kind: object.IntegerKind, Value: int64(5)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.BooleanKind, Value: false},
+		{Kind: object.IntegerKind, Value: int64(5)},
+	}
+	if got := context.OperandStack.Len(); got != len(want) {
+		t.Fatalf("operand depth after for exit through stopped in repeat/forall = %d, want %d", got, len(want))
+	}
+	for index := range want {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != want[index].Kind || got.Value != want[index].Value {
+			t.Fatalf("operand %d after for exit through stopped in repeat/forall = %#v, %v; want %#v", index, got, err, want[index])
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after for exit through stopped in repeat/forall = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained stopped/for/repeat/forall marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after for exit through stopped in repeat/forall = %p, want nil", context.ExecutionStack)
+	}
+}
