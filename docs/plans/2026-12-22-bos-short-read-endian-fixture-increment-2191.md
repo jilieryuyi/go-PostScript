@@ -56,3 +56,12 @@ Fixture correction committed; local test execution/verification remains pending 
 - [ ] Run both focused tests and the full Go suite locally; current GitHub connector cannot execute Go tests. Ignore CI.
 - Status: exact failing test assertion now corrected and committed; runtime verification pending.
 - Corrective test commit: `e6bce90c8f8a77ed328aeafbdd7afee546777ff9`.
+
+## Follow-up 5 — repeated pre-fix assertion output after exact-test correction (2026-12-22)
+
+- [x] Re-fetched `vm/vm_test.go` from current `main` (blob `80b72940dd70237927ca46c31ee1f76e366393e5`). The exact `TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken` test now reads runtime `*object.Array` with `Len/Get`, and supports inline Children only when Value is nil.
+- [x] Current line 37750 is the `OperandStack.Push` error check inside the `readToken` helper; current BOS validation is at lines 37763–37784 and its failure prints `bosValues`, not the complete `bos` object.
+- [x] The newly supplied failure still prints the old assertion text `BOS result = object.Object{...}` at line 37750. That exact assertion no longer exists in the current target test. This report therefore comes from a checkout that has not incorporated commit `e6bce90c8f8a77ed328aeafbdd7afee546777ff9` (or has a stale test binary/source tree).
+- [ ] Sync the test worktree to current `origin/main` (latest plan commit `af530682166de9ecd1ca2cff9151e0d24438cc23`) and verify `git rev-parse HEAD`. If the test still fails, capture the new error text and line number from that checkout.
+- No further source change is appropriate from this repeated stale output; changing current-main production code or duplicating the assertion would not address the reported run.
+- Local Go tests remain unavailable in this GitHub connector environment; CI is ignored as requested.
