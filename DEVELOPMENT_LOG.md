@@ -6821,3 +6821,9 @@
 - Corrected the procedure `astore` and `copy` access-precedence tests: their shared execution context retains results from preceding successful subtests, so checking `Len()==2` falsely reported a mutation. Both now snapshot the full stack after operand setup and verify exact equality after the expected permission error; destination contents are also checked unchanged.
 - Made the interval-view `aload` overflow regression deterministic. It now creates the managed view directly with `object.ArrayViewForIdentity`, uses a two-slot stack, fills it with the initial operands, and verifies that expanding the two-element view cannot fit. This avoids coupling overflow setup to temporary `getinterval` stack usage.
 - Test commits: `f7731e2b502d8ca35552d189df4ef2d0dca18086` and cleanup `0b019f09a560747c1e62e43c62c69c77d41da548`. No production operator changes were needed. Tests not executed remotely; runtime verification pending. CI ignored.
+
+
+## 2026-12-22 — Increment 2136
+- Updated `TestRepeatRejectsProcedureWithMissingChildStorage` to assert the stable underlying malformed-procedure message. The interpreter wraps the operator error with `repeat procedure ...`, so the prior expectation for an `execution marker` phrase was stale.
+- Isolated the execute-only procedure `astore` and `copy` tests with fresh execution contexts. These tests previously reused a context populated by earlier successful subtests, obscuring the atomicity assertion and making the reported failure hard to interpret. Each now snapshots the isolated stack and checks that both stack and destination remain unchanged.
+- Source/test commit: `6b1fb0ffe5fca52a3c775138120cbe32a4098509`. No production code changes. Go tests not executed through the GitHub connector; runtime verification pending. CI ignored.
