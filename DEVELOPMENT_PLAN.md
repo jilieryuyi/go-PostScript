@@ -7868,3 +7868,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地专项与完整 Go 测试尚未执行；忽略所有 CI 结果。
 - 状态：测试预期修正已提交；运行验证待执行。
 - 计划：docs/plans/2026-12-22-token-read-stable-eof-retry-increment-2168.md。
+
+
+## Increment 2169 — 终态关闭竞态与文件 token 名称类型校正
+- [x] 修复 File.Read 与 IsClosed 分离调用之间的关闭竞态：若 Read 返回错误时文件已进入终态关闭，将该错误归一化为稳定 EOF；首次观察 EOF 时的 Close 错误仍由原调用传播。
+- [x] 修正 TestTokenAndReadOperatorsShareFileStreamPosition：普通 PostScript 名称 token（如 `x`）应返回可执行 NameKind，而不是 LiteralNameKind；同时明确检查 Executable 标志。
+- [x] 保持改动局限于 vm/operator.go 与 vm/vm_test.go，不新增测试文件。
+- [ ] 本地专项及完整 Go 测试待执行；按要求忽略 CI 结果。
+- 状态：代码与测试已更新，验证待执行。
+- 计划：docs/plans/2026-12-22-terminal-close-race-token-name-increment-2169.md。
