@@ -4081,3 +4081,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试构造修复提交：0f135746f1fb58e340736ec27e19f81c118a0689。
 - 并发 CloseError 测试提交：95218d2516530817a5f762c0fe572aa35e9fd057。
 - 计划归档：docs/plans/2026-12-22-close-error-query-serialization-increment-2330.md。
+
+
+## Increment 2331 — Joined Close error retention
+- [x] 扩展既有共享端点 Flush/Close 双失败测试，检查 CloseError() 同时保留两种错误原因。
+- [x] 检查重复 Close 返回 nil 后，CloseError() 仍保留首次关闭的组合错误。
+- [x] 确认重复 Close 不会再次调用 Flush 或底层 Close。
+- [ ] 本地执行共享端点关闭定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s；忽略 CI。
+- 完成度：回归断言与静态审查完成；本地 Go 运行验证待执行（整体约 85%）。
+- 测试提交：e89a7e5ec6869a4ac75e2a5616562b82a045f757。
+- 计划归档：docs/plans/2026-12-22-joined-close-error-retention-increment-2331.md。
