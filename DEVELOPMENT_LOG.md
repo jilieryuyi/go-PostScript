@@ -6385,3 +6385,12 @@
 - Test commit: 06aec833e9126440ee8bc6a0ccb3ff38e678f8b8.
 - Runtime validation pending; prior CI #5562 was queued without Runner steps at last inspection.
 - Plan archive: docs/plans/2026-12-22-shared-unread-string-write-boundaries-increment-2081.md.
+
+
+## 2026-12-22 — Increment 2082
+- Audited existing object-level shared-write EOF recovery tests and identified a VM operator integration gap.
+- Added grouped VM regressions proving writestring and writehexstring can append data after shared ReadWrite EOF and that the new raw/hex bytes become readable.
+- Verified successful operator operand consumption; no production change or new test file.
+- Test commit: bba72ed049afaebe46a81bf4784a0af34125c4e1.
+- Runtime validation pending; preceding Go CI #5563 remained queued without Runner steps at last inspection.
+- Plan archive: docs/plans/2026-12-22-string-write-operators-revive-shared-eof-increment-2082.md.
