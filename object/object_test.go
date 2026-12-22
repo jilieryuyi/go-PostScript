@@ -18677,6 +18677,7 @@ func TestReadWriteFileRetriesInputDrainAfterOutputFlush(t *testing.T) {
 	readErr := errors.New("temporary input drain failure")
 	reader := &sequenceFileReader{results: []fileReadResult{
 		{data: []byte("discarded"), err: readErr},
+		{}, // The first Flush recovery read makes no progress; retry drains the remaining input.
 		{data: []byte("remaining")},
 		{err: io.EOF},
 	}}
