@@ -4896,3 +4896,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Preserved a valid flushStarted channel so the fixture's first Flush cannot close a nil channel.
 - [ ] Re-run the focused regression and full Go test suite; local verification remains pending.
 - Fix commit: 3b7c13d0cad8f69ed32075ea44d6300dc68e7af1.
+
+
+### Increment 2438 second follow-up — FIXED / VALIDATION PENDING
+- [x] Further root-cause analysis: blockingSharedFileEndpoint is shared by multiple tests, and not every instance initializes flushStarted/flushRelease. Its Flush previously closed flushStarted unconditionally, allowing nil-channel panics in other fixture users.
+- [x] Made the Flush gate optional: signal only when flushStarted is non-nil, and wait only when flushRelease is non-nil.
+- [x] Preserved explicit gate initialization in the state-query regression for tests that require deterministic blocking.
+- [ ] Re-run focused and full Go tests; execution remains pending.
+- Fixture fix commit: c8e9fa39df2d119bedc884a4b3557ea95931f5fb.
