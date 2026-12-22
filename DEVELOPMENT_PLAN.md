@@ -11698,3 +11698,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有 object/object_test.go 测试与 sharedFlushAppendStream；无新增文件、函数或 fixture，无生产代码修改。
 - [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归断言与计划已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2546 — Flush-owned EOF 交付后部分丢弃式写入重试
+
+- [x] 扩展既有 Flush EOF ownership 测试，在已交付 Flush-owned EOF 后改用 WriteDiscardingUnread 开启新输入 epoch。
+- [x] 将新 epoch 的写入限制为两字节并注入 writer error，验证部分提交后 EOF/pendingErr/observedDataEOF/flushEOF/origin 均正确清理。
+- [x] 使用 WriteDiscardingUnread 重试剩余后缀，验证 staged 精确为 again，pushback/coalesce/unread 状态保持清理。
+- [x] Flush 后验证共享端点只消费 oldnewagain 一次，且重新建立 flushfile EOF ownership。
+- [x] 复用 object/object_test.go 既有测试和 sharedFlushAppendStream；无新增文件、函数或 fixture，无生产代码修改。
+- [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归断言与计划已提交，Go 运行验证待本地执行（约 85%）。
