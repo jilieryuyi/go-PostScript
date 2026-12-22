@@ -11406,3 +11406,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅扩展既有测试函数，复用 `sharedFlushAppendStream`；无新增测试文件、测试函数、fixture 或生产代码修改。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归断言及计划记录已提交，Go 运行验证待执行（约 85%）。
+
+## Increment 2517 — 修正部分 Flush 后 BytesAvailable 的错误预期
+
+- [x] 根据失败信息检查 `File.BytesAvailable`：底层 reader 只有实现 `Len()` 或 `Buffered()` 才能报告其可用字节数。
+- [x] 确认 `TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF` 使用的 `sharedFlushAppendStream` 未实现上述接口；部分 Flush 后已知的只有 wrapper pushback，因此返回 1 正确，不能期待 pushback + 已发布前缀为 2。
+- [x] 将错误断言修正为 1，并明确说明 reader availability 不可查询；不修改生产实现。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：失败断言及文档修正已提交，Go 运行验证待执行（约 85%）。
