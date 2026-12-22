@@ -10999,3 +10999,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证错误恢复后 Flush 可完成 EOF drain，文件仍保持打开；测试集中于 object/object_test.go，不新增测试文件。
 - [ ] 执行新增子测试、相关共享 Flush/deferred-error/pushback 测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；本轮 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归测试与远程静态复核已提交；Go 运行验证待执行（约 85%）。
+
+
+## Increment 2478 — BytesAvailable 与 deferred data EOF/pushback 组合边界
+
+- [x] 审查 BytesAvailable 在普通可用计数、未知 Len/Buffered、pushback、deferred non-EOF error、deferred data EOF 与 Flush EOF 下的状态分支。
+- [x] 在既有 TestFileBytesAvailableKnownUnknownEOFAndAccess 中增加未知底层可用性场景：Reader 返回 data+EOF，UnreadByte 后 BytesAvailable 必须返回 1；pushback 消费后恢复未知值 -1；随后正常交付延迟 EOF。
+- [x] 增加已知 Len 对照场景：data+EOF 后 Len 为 0，pushback 使可用数变为 1；pushback 消费后回到 0，EOF 交付后变为 -1。
+- [x] 复用 dataAndErrorReader/deferredErrorLenReader 与 object/object_test.go，不新增测试文件、不修改生产逻辑。
+- [ ] 执行新增两个子测试、TestFileBytesAvailableKnownUnknownEOFAndAccess、相关 deferred EOF/UnreadByte 测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：测试与计划提交，远程静态复核及 Go 运行验证待完成（约 85%）。
