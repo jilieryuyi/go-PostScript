@@ -4500,3 +4500,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 未修改生产代码，未新增测试文件。
 - 测试提交：`2f3b0d8f185f927c51650425ee9b7ac1ee88f47a`。
 - Go 测试尚待执行；CI 结果忽略。
+
+- Follow-up: made the empty-slice test case explicit (`[]byte{}`) for clarity; commit `d8b7adc7d6b3283beb808b27cdb102bafa50a402`.
