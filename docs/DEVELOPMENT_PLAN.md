@@ -8290,3 +8290,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行两个定向测试及 object 包全量测试。
 - [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：测试语义修正已提交；运行时验证待执行。源码行为继续遵循 Increment 2274 的独立权限快照设计。
+
+### Increment 2276 — 澄清嵌套切片权限快照测试名称
+
+- [x] 复核 Array 切片的权限继承、已有视图独立性、父级后续收紧、嵌套视图写入共享存储及权限不可提升测试。
+- [x] 将 `TestNestedCompositeSlicesPreserveAliasingAndAccess` 中已不再准确的子测试名称从“nested array access sharing”改为“nested array access snapshots”，与 Increment 2274/2275 的独立访问状态快照语义一致。
+- [x] 不改动生产代码、不新增测试文件，仅调整既有 `object/object_test.go` 子测试名称。
+- [ ] 执行 object 定向测试、object 包全量测试及 `go test ./... -count=1 -v -timeout 10s`；当前远端操作环境无 Go 执行工作区，等待用户本地验证。
+- [x] 忽略 CI 结果。
+- 状态：命名澄清已提交；运行时验证待完成，不宣称测试通过。
