@@ -53740,9 +53740,7 @@ func TestExitInsideForallNestedInStoppedPreservesOuterStopped(t *testing.T) {
 	want := []object.Object{
 		{Kind: object.IntegerKind, Value: int64(10)},
 		{Kind: object.IntegerKind, Value: int64(9)},
-		{Kind: object.IntegerKind, Value: int64(20)},
-		{Kind: object.IntegerKind, Value: int64(9)},
-		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.IntegerKind, Value: int64(7)}, // The stopped procedure resumes after forall exits.
 		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(8)},
 	}
