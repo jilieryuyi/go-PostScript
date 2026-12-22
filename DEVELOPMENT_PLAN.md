@@ -7930,3 +7930,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 用户本地工作树同步 main 后重新执行专项与完整 Go 测试；CI 忽略。
 - 状态：测试断言修正已提交；待用户同步并验证。
 - 计划：docs/plans/2026-12-22-cr-pushback-name-kind-worktree-sync-increment-2175.md。
+
+
+## Increment 2176 — Token 后 ReadLine 的名称类型断言
+- [x] `TestTokenThenReadLineConsumesDeferredEOFAfterCR` 将未转义名称 `x` 的预期改为可执行 `NameKind`，并校验 `Executable=true`。
+- [x] `TestTokenThenReadLineAcrossChunkedCRLF` 同样修正名称类型预期；保留后续 ReadLine 对 CR/LF 与分块输入的验证。
+- [x] 复核 `TestTokenAndReadLineOperatorsShareCRPushback`：远程 main 已接受可执行 `NameKind`；本轮不重复改动该测试。
+- [ ] 同步 main 后运行专项及完整 Go 测试；CI 忽略。
+- 状态：断言修正已提交，运行验证待执行。
+- 计划：docs/plans/2026-12-22-token-readline-name-kind-increment-2176.md。
