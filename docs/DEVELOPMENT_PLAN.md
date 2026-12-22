@@ -9005,3 +9005,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local Go runtime verification pending; ignore CI.
 - Status: static audit complete; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-file-close-lifecycle-audit-increment-2504.md`.
+
+
+## Increment 2506 — VM Token/Readline recovery marker scope
+- [x] Traced marker creation in `readline` and consumption after successful `scanFileToken` in `token`.
+- [x] Confirmed existing coverage tested literalization of a recovered name but not consumption by a non-name token.
+- [x] Added `TestReadLineRecoveryMarkerAppliesToExactlyNextToken` to existing `vm/vm_test.go`: after CR-lookahead recovery, integer `42` consumes the marker and the following `dangerous` remains executable `NameKind`.
+- [x] Verified intended assertions cover both token values/kinds, executable flag, completion flags, and open-file lifecycle.
+- [x] Reused the existing VM test file; no new fixture, test file, or production change.
+- [ ] Focused VM test and full `go test ./... -count=1 -v -timeout 10s` remain unexecuted because no local Go shell is available through the connected GitHub interface. CI results ignored.
+- Completion: static call-site audit and regression authoring 100%; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-vm-token-readline-recovery-increment-2506.md`.
