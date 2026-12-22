@@ -15119,9 +15119,13 @@ func TestFileBytesAvailableKnownUnknownEOFAndAccess(t *testing.T) {
 		}
 	})
 	t.Run("buffered reader reports prefetched bytes", func(t *testing.T) {
-		file, err := NewFile(bufio.NewReader(strings.NewReader("abc")), nil, nil, FileReadOnly)
+		reader := bufio.NewReader(strings.NewReader("abc"))
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
 		if err != nil {
 			t.Fatal(err)
+		}
+		if _, err := reader.Peek(3); err != nil {
+			t.Fatalf("prefetch reader bytes: %v", err)
 		}
 		if available, err := file.BytesAvailable(); err != nil || available != 3 {
 			t.Fatalf("BytesAvailable initially = %d, %v; want 3, nil", available, err)
