@@ -6974,3 +6974,12 @@
 - 修正 vm/operator.go：仅 readstring/readhexstring 在 EOF 时不调用 File.Close；read/readline 等其他读取操作继续保留 EOF 关闭及 host Close 错误传播。
 - 复用 vm/vm_test.go 已有测试，未新增测试文件。
 - 源码提交：4e55518ead4ba3493d21d9d3284b9e96a550bcf1。当前执行环境不能本地克隆并运行 Go 测试；CI 按要求忽略。
+
+
+## 2026-12-22 — Increment 2156：统一字符串读取器 EOF 回归契约
+- 对照旧有的连续错误恢复、奇数 nibble EOF 测试与近期新增的 data+error 恢复/EOF close-error 测试，确认后两者错误地要求 readstring/readhexstring 自动关闭文件。
+- 保留 PostScript 字符串读取器的调用方所有权：readstring/readhexstring 在 EOF 返回部分结果，不关闭 File；read/readline 等操作继续保留 EOF 自动关闭行为。
+- 从 EOF-close-error lookahead 测试中移除 readhexstring 场景，保留 readline CR lookahead 的 Close 错误传播验证。
+- 修正 data+error 恢复测试：EOF 后断言文件仍打开，再显式 Close 并验证底层 Close 恰好一次。
+- 修改集中在 vm/vm_test.go，没有新增测试文件；未改生产代码。
+- 测试提交：4a887dd2fa413faa2bc94b4b5ffffabd5f9162b5。Go 测试未能在当前环境执行；CI 按要求忽略。
