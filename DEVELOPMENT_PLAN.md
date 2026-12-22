@@ -11944,3 +11944,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 最新 main 已包含上述修正（测试文件 blob `6340e8beecd16cfbe18b68855a74fcdbefc37de8`）；用户报错对应修正前的源码布局。无需再重复改动测试源码。
 - [ ] 用户需同步最新 main 后重跑 Go 编译/定向测试；本环境未执行 Go 测试。CI 结果忽略。
 - 完成度：源码作用域核验完成；运行验证待本地执行（约 90%）。
+
+
+## Increment 2571 — 普通 EOF 不得提前消费 partial Flush 暂存后缀
+
+- [x] 在现有 `data EOF without pushback is replaced by partial writer publication` 子测试中，普通 Read 观察到 EOF 后、retry Flush 前，新增 fixture 状态断言。
+- [x] 断言此时仍只有一次 partial Flush，底层累计读取保持 `ab`，readable 为空，尚未发布的 staged 后缀仍为 `c`。
+- [x] 该检查将普通 Read EOF 与后续 retry Flush 的职责分离：普通 Read 不应隐式 drain writer 暂存数据，只有 retry Flush 才能消费 `c`。
+- [x] 复用现有 `object/object_test.go`、测试子用例和 fixture；无生产代码修改、无新增文件。
+- [ ] Go 定向测试及全量测试待本地执行；CI 结果忽略。
+- 完成度：回归断言已提交；运行验证待完成（约 90%）。
