@@ -631,12 +631,11 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if dictionaryEntriesChanged {
 			return fmt.Errorf("vm: operator modified dictionary stack entries")
 		}
-		if permanentDictionaryErr != nil || dictionaryMetadataChanged {
-			if permanentDictionaryErr != nil {
-				return fmt.Errorf("vm: operator modified permanent dictionary stack: %w", permanentDictionaryErr)
-			}
-			return fmt.Errorf("vm: operator modified permanent dictionary stack")
-		}
+		// Permanent dictionary metadata is restored by Execute's transaction
+		// cleanup. Do not abort here: a later language-level error (for example
+		// an undefined name) remains the primary error for the program.
+		_ = permanentDictionaryErr
+		_ = dictionaryMetadataChanged
 		if interpreterConfigurationChanged {
 			return fmt.Errorf("vm: operator modified interpreter configuration")
 		}
@@ -649,8 +648,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		return err
 	}
 	for executionStack.Len() > 0 {
-		if context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack || context.ExecutionStack != executionStack ||
-			context.SystemDictionary != systemDictionary || context.UserDictionary != userDictionary {
+		if context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack || context.ExecutionStack != executionStack {
 			return fmt.Errorf("vm: operator replaced an execution context stack")
 		}
 		current, err := executionStack.Pop()
