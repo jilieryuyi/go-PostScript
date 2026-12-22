@@ -176,9 +176,8 @@ func (f *File) Read(p []byte) (int, error) {
 		f.hasPending = false
 		f.lastReadByte = p[0]
 		f.canUnread = true
-		// Preserve a queued terminal result, but after a shared writer has
-		// reopened the input epoch, coalesce the restored byte with newly
-		// published endpoint bytes when the caller's buffer has room.
+		// Return the pushed-back byte first, then fill the caller's remaining
+		// buffer from the endpoint when no terminal result is pending.
 		if f.pendingErr != nil || f.eof || len(p) == 1 {
 			f.coalescePending = false
 			return 1, nil
