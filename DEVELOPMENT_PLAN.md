@@ -8375,3 +8375,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 确认修复已包含在 main 提交 `bea5d0e9810708295559db85b160ecedba516ce3`，后续整理提交 `c7c80cb7cf56d20d43a060ae9583f3b2fee8d27a`，开发计划提交 `1d5bc0ad092f35ca7279d1f104c18ca2056ed0c6`。
 - [ ] 需将本地工作树同步到上述 main HEAD 后重新运行目标测试及完整 go test ./... -count=1 -v -timeout 10s；本轮报告中的行号和失败文本对应修复前源码，当前远端 main 已不存在该断言。当前接口不能执行 Go 命令，不能代替本地验证。忽略 CI。
 - 状态：远端代码已修复；本次重复报告判定为本地源码未同步或测试输出未刷新，等待最新源码重跑，不重复改动已修复逻辑。
+
+## Increment 2221 — 修正 dictstack/getinterval Array view 权限快照测试
+- [x] 将 TestDictStackResultViewSharesAccessRestrictionsWithDestination 调整为独立权限快照语义：限制 dictstack 返回 view 不改变 destination 权限；验证 destination 仍可写入且 view 可观察到共享存储更新，同时 view 自身拒绝写入。
+- [x] 将空 dictionary stack 测试调整为验证空 view 为独立对象、view ReadOnly 与 destination ReadWrite 权限快照互不传播。
+- [x] 修正 TestArrayGetIntervalAccessModesAndViewRestrictionsAreAtomic：read-only source 创建 read-only interval view 后，将 view 收紧为 ExecuteOnly 不应改变 source 的 ReadOnly 权限；分别验证 view 读失败、source 仍可读。
+- [x] 修改集中在既有 vm/vm_test.go，不改生产代码、不新增测试文件；保留共享存储及操作数栈原子性验证。
+- [ ] 本地执行 gofmt -w vm/vm_test.go、三个目标测试、相关 Array/dictstack 测试及完整 go test ./... -count=1 -v -timeout 10s；当前接口无法运行 Go 命令，测试待本地验证。忽略 CI。
+- 状态：测试断言修正已提交 main；格式化与运行验证待本地执行。
+- 提交：851b3a393b192280c02e0f6f9c5f4c0ed758002d。
