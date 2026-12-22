@@ -12520,6 +12520,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 - [x] Increment 2615 follow-up: revoke queued unread snapshots on invalid coalesced reads, deferred-error-blocked Flush, and Flush drain progress; add a focused deferred-error regression.
 
-- [x] Increment 2615 follow-up: revoke queued unread snapshots on ordinary shared writes and discard-unread write attempts; cover ordinary zero-progress/retry writes in the existing object test file.
+- [x] Increment 2615 follow-up: retain fresh UnreadByte eligibility after ordinary shared Write when queued pushback is consumed; keep revocation scoped to explicit discard/invalid/error paths.
 
 - [x] Add explicit zero-progress shared-write assertion that queued pushback delivery cannot restore the pre-write UnreadByte snapshot.
+
+- [x] Fix `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`: valid partial Discard/Flush progress invalidates the old host snapshot but must not prevent a subsequently consumed queued pushback byte from becoming the current UnreadByte position.
