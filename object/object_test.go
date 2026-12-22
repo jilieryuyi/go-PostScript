@@ -21882,11 +21882,20 @@ func TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry(t 
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after consuming pushback = %d, %v; want one published byte", available, err)
+	}
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
 		t.Fatalf("Read published output = %d, %q, %v; want 1, b, nil", n, one[0], err)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after consuming published output = %d, %v; want 0 before EOF observation", available, err)
+	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read EOF after published output = %d, %v; want EOF", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after observing EOF = %d, %v; want -1", available, err)
 	}
 
 	stream.flushErr = nil
