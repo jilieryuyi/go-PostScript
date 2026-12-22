@@ -9630,3 +9630,8 @@
 - 仅修改既有 `object/object_test.go`，复用 availability wrapper/stream fixture；无新增文件/fixture、无生产代码修改。
 - 测试提交：`212dcacfce612c32c12b9fb0a5725cef52922f08`。
 - 本环境未执行 Go 测试；CI 结果按要求忽略。
+
+- 根据失败现场 `readable="bc" staged="d"` 修正断言：`flushLimit: 1` 使 retry Flush 只发布 `c`；`d` 留待最终 Flush。
+- deferred error 交付后先读取 `bc`，最终 Flush 发布并 drain `d`；检查完整顺序 `bcd`，无重复消费。
+- 修正 host readCalls 为 4，计入最终 EOF probe。
+- 修复提交：`4abf789d11018d80d12c0481dbb5dd9461c7adca`、`bb36881e91664f886c8536c75e08e674bb0395a8`。
