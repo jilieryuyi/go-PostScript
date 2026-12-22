@@ -8406,3 +8406,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：cvlit 后多层 Procedure 视图的 get/put 相对索引、getinterval 权限继承及边界失败原子性回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
 - 测试提交：`78bf0b3109ee7afdd2e063203b2af9f5c6bd6c80`。
+
+
+### Increment 2285 — 验证 Identity 与普通 Array 视图混合嵌套时的权限隔离
+
+- [x] 复核 `ArrayViewForIdentity` 与 `ArrayView`：前者及其 `Slice` 后代共享 Identity 状态；普通 `ArrayView` 及普通 `Slice` 保持各自的访问快照。
+- [x] 在既有 `object/object_test.go` 增加混合别名测试：Identity-backed root/nested 与 standalone root/nested 指向同一 backing values，但权限状态彼此隔离。
+- [x] 验证 Identity 嵌套视图收紧为 ReadOnly 时只传播到 Identity、Identity root 和 Identity nested，不影响普通视图。
+- [x] 验证普通 nested view 写入仍按其独立权限执行，底层数据变化可被 Identity view 观察，明确区分存储别名与访问状态别名。
+- [x] 验证普通视图收紧为 ExecuteOnly 不影响 Identity 状态；Identity 状态进一步收紧为 NoAccess 也不影响普通视图。
+- [x] 不修改生产实现，不新增测试文件；测试追加到现有 object 模块测试文件。
+- [ ] 执行新增定向 object 测试及 object 包全量测试。
+- [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：Identity 与 standalone Array 混合嵌套别名的存储共享/权限隔离回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
+- 测试提交：`cf4e4df21352e3ed40b04be0ee96661b05f6f43e`。
