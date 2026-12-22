@@ -8159,3 +8159,13 @@
 - 继续验证新 epoch 的 EOF / pending error 清理及 Q 的读取，不重复交付旧 deferred read error。
 - 提交：2aa65db07adef983ae326aeb35e65589a951125d。
 - Go 测试尚未执行，待运行验证；忽略 CI 结果。
+
+
+## 2026-12-22 — Increment 2415：共享短写与 pushback / 延迟读取错误顺序
+- 在既有 object/object_test.go 增加共享 ReadWrite 端点的无 writer error 正数短写测试。
+- 验证 File.Write 返回 io.ErrShortWrite，已提交前缀 X 保留，wrapper pushback a 与原始 deferred read error 不被覆盖。
+- 验证读取顺序为 pushback a、原始 deferred read error、已提交前缀 X、EOF。
+- 使用 fixture 的 writer-side Flush 发布 X，避免 File.Flush 的输入 drain 语义影响断言。
+- 仅修改既有 object/object_test.go；未修改生产代码、未新增测试文件。
+- 测试提交：fd2ace3c3a37c84ce1492900c6cd9cf5fabcbdfa。
+- 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
