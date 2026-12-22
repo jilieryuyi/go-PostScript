@@ -9652,4 +9652,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add a test-local shared Flush stream wrapper exposing Len(), so BytesAvailable can observe the published byte count instead of correctly returning -1 for an opaque reader.
 - [x] Keep the Len capability scoped to this regression; existing sharedFlushAppendStream behavior and unrelated tests remain unchanged.
 - [x] Fix the reported assertion failure caused by the original fixture lacking a Len/Buffered availability interface.
+- [x] Correct the post-failed-Flush count to 2: one retained pushback byte plus one byte already published by the writer Flush.
 - Test fixture correction commit: 95599451eb434d473d6556a3843d3093eb39904a.
