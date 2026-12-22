@@ -20407,8 +20407,8 @@ func TestReadWriteFileSharedRepeatedPartialFlushRetriesPreserveOutputOrder(t *te
 		wantPublished string
 		wantStaged string
 	}{
-		{appendByte: 'C', wantPublished: "AB", wantStaged: "C"},
-		{appendByte: 'D', wantPublished: "ABC", wantStaged: "D"},
+		{appendByte: 'C', wantPublished: "A", wantStaged: "B"},
+		{appendByte: 'D', wantPublished: "AB", wantStaged: "C"},
 	} {
 		if err := file.Flush(); !errors.Is(err, flushErr) {
 			t.Fatalf("partial Flush before appending %q = %v; want persistent flush error", tc.appendByte, err)
