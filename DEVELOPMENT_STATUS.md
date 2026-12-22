@@ -5758,3 +5758,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 验证成功 Flush 丢弃旧 pushback/deferred data EOF，将 EOF ownership 归属 flushfile；新发布字节恰好消费一次，pendingDataEOF/coalescePending 清除，EOF delivery 后文件仍打开。
 - 复用 object/object_test.go 既有测试函数与 sharedFlushAppendStream；无生产代码修改、无新增测试函数/fixture/文件。测试提交：4a91d2dfe7e167bd3367fb092155b573ee25254e。
 - [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2557 — TEST EXTENDED / GO TEST RUN PENDING
+- 在既有共享 ReadWrite 状态转换测试中增加连续两次 writer Flush 场景。首次 Flush 发布数据并完成 drain；第二次无 staged bytes，仍需开启新输入 epoch、重新探测 EOF，并建立新的 flushfile EOF ownership。
+- 验证已发布数据不重复消费，EOF delivery 不触发额外 host read、不关闭文件，WasFlushedToEOF 与 DataEOFOrigin 保持稳定。
+- 复用 object/object_test.go 既有测试函数与 sharedFlushAppendStream；无生产代码修改、无新增测试函数/fixture/文件。测试提交：db5f809049b3bf6015f6081f9c36600fa9b24e0c。
+- [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
