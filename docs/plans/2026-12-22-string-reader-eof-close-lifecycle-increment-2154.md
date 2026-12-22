@@ -26,3 +26,7 @@ The existing regressions reported that readhexstring did not propagate a host Cl
 
 ## Validation
 Source change committed to main as `f374292a5e589c4c0b365368f65ba34b92c07aa6`. Local clone/test execution was blocked because this environment could not resolve github.com. CI results are intentionally ignored per request.
+
+
+## Superseded by Increment 2155
+The original Increment 2154 decision to close files at EOF for readstring/readhexstring was incorrect. The established Increment 2152 contract is authoritative: these two operators return EOF/partial results without closing the caller-owned file. Other stream operators retain their EOF-close behavior. See Increment 2155 correction plan.
