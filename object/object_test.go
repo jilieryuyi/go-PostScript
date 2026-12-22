@@ -23898,3 +23898,58 @@ func TestNewFileSharedEndpointIdentityComparison(t *testing.T) {
 		}
 	})
 }
+
+
+func TestFileNilReceiverPublicAPISafety(t *testing.T) {
+	var file *File
+
+	if got := file.Access(); got != FileReadOnly {
+		t.Fatalf("nil Access = %v; want FileReadOnly zero value", got)
+	}
+	if file.CanRead() || file.CanWrite() {
+		t.Fatal("nil File unexpectedly reports readable or writable")
+	}
+	if !file.IsClosed() {
+		t.Fatal("nil File must report closed")
+	}
+	if file.CloseError() != nil {
+		t.Fatalf("nil CloseError = %v; want nil", file.CloseError())
+	}
+	if file.HasCloser() || file.HasDeferredDataEOF() || file.WasFlushedToEOF() || file.HasPendingByte() {
+		t.Fatal("nil File unexpectedly reports active lifecycle state")
+	}
+	if got := file.DataEOFOrigin(); got != "" {
+		t.Fatalf("nil DataEOFOrigin = %q; want empty", got)
+	}
+	if file.ConsumeReadLineErrorRecovery() {
+		t.Fatal("nil File consumed a readline recovery marker")
+	}
+
+	// Marker setters are intentionally harmless no-ops for nil receivers.
+	file.MarkDataEOFOrigin("token")
+	file.MarkEOFOrigin("readline")
+	file.MarkReadLineErrorRecovery()
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err == nil {
+		t.Fatalf("nil Read = %d, %v; want 0 and error", n, err)
+	}
+	if n, err := file.Write(one[:]); n != 0 || err == nil {
+		t.Fatalf("nil Write = %d, %v; want 0 and error", n, err)
+	}
+	if n, err := file.WriteDiscardingUnread(one[:]); n != 0 || err == nil {
+		t.Fatalf("nil WriteDiscardingUnread = %d, %v; want 0 and error", n, err)
+	}
+	if available, err := file.BytesAvailable(); available != -1 || err == nil {
+		t.Fatalf("nil BytesAvailable = %d, %v; want -1 and error", available, err)
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("nil UnreadByte succeeded; want error")
+	}
+	if err := file.Flush(); err == nil {
+		t.Fatal("nil Flush succeeded; want error")
+	}
+	if err := file.Close(); err == nil {
+		t.Fatal("nil Close succeeded; want error")
+	}
+}
