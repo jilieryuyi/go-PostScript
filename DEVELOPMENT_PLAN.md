@@ -12222,3 +12222,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Focused VM tests and full `go test ./... -count=1 -v -timeout 10s` not executed; the connected GitHub interface does not provide a local Go shell. CI results ignored.
 - Completion: static source audit and existing regression refinement 100%; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-vm-token-string-reader-eof-ownership-increment-2507.md`.
+
+
+## Increment 2506 follow-up — 修复 Readline CR lookahead 回归输入
+- [x] 修复 `TestReadLineRecoveryMarkerAppliesToExactlyNextToken` 的输入字节：将字面量反斜线+r 改为实际 `\r` 回车转义，确保 `bytesToError: 2` 对应 `a` 后的 CR lookahead 错误。
+- [x] 保留原测试意图：恢复后第一个 token 为整数 `42` 并消费 marker，第二个 token `dangerous` 保持 executable `NameKind`。
+- [x] 仅修复测试 fixture 字符串，无生产代码修改、无新增测试文件或 fixture。
+- [ ] 定向 VM 测试及全量 Go 测试待本地执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
+- 修复提交：`e73e20a3cdecd27eb588b970f7f39701ca1acb08`。
+- 计划：`docs/plans/2026-12-23-vm-token-readline-recovery-increment-2506.md`。
