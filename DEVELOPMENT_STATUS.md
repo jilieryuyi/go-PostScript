@@ -2857,3 +2857,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Test commit: `be17097a32332804fd973fd0ca9a5c196267b7a8`; fixture correction: `7939c6f6a30544e39d150e51f3e4a8ee59da6493`.
 - Plan: `docs/plans/2026-12-22-file-close-concurrent-idempotence-increment-2095.md`.
+
+
+## Increment 2096 — concurrent Close flushes shared endpoint once
+- [x] Added 32-caller concurrent Close coverage for shared ReadWrite Flush/Close endpoint.
+- [x] Verified exactly one Flush and one Close, zero read/write calls, and closed state with access revoked.
+- [x] Reused `vm/vm_test.go`; no new test file or production change.
+- [ ] Focused/full tests, Race, configured Fuzz, Vet, and coverage pending.
+- [ ] Hosted CI acceptance pending; queued runs do not block continued development.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Test commit: `209949311f3a82e875ba0a8cbd7dbfc6dacda868`.
+- Plan: `docs/plans/2026-12-22-file-close-concurrent-flush-once-increment-2096.md`.
