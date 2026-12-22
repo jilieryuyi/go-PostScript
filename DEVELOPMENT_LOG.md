@@ -7106,3 +7106,13 @@
 - 提交：object a34054a9e76624c8c0d19e9a9f59650d1e7cd20b；VM e3bd1f706e5c89970fedd1adcf9d7b17f1de8d36；测试 8a25d8618585b8569ce90075228793f50dd44de7。
 - Go 测试尚未实际执行；忽略 CI。
 - 计划：docs/plans/2026-12-22-distinguish-normal-and-failed-file-close-increment-2166.md。
+
+
+## 2026-12-22 — Increment 2167：Close 错误后的稳定 EOF
+- 用户报告表明当前契约是：首次读取触发 EOF 并执行 Close 时，底层 Close error 必须返回；但 Close 已终态后重复 read/readline 应按稳定 EOF 返回 false，而不是重复报 closed-file error。正常关闭文件行为矩阵也要求 read=false。
+- 撤销 Increment 2166 增加的 File.closeErr / CloseError()，恢复 File.Close 原有的一次性错误返回方式。
+- readStreamByteWithEOFPolicy 对已经关闭的文件统一返回 io.EOF；首次触发 EOF 的 Close 错误仍在原调用中传播。
+- read/readline 和 CR lookahead 的重试测试统一验证稳定 EOF；readline 结果为空字符串/false。测试继续集中 vm/vm_test.go。
+- 提交：object revert e7b668f96eec37eaab7f9a2033e62a64bf08051f；VM 7cc927f971093850b5a39ab99c9d416306aed290；测试 cf72a464724a1cd9108e4c7130b77f9162650659。
+- Go 测试尚未实际执行；忽略 CI。
+- 计划：docs/plans/2026-12-22-stable-eof-after-terminal-close-error-increment-2167.md。
