@@ -21822,6 +21822,63 @@ func TestFileFlushRetriesAfterReaderReturnsDataAndError(t *testing.T) {
 }
 
 
+func TestFileFlushInvalidatesUnreadAfterPartialInputProgress(t *testing.T) {
+	t.Run("reader drain returns data and error", func(t *testing.T) {
+		readErr := errors.New("partial flush drain failed")
+		reader := &sequenceFileReader{results: []fileReadResult{
+			{data: []byte("a")},
+			{data: []byte("discarded"), err: readErr},
+		}}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.Flush(); !errors.Is(err, readErr) {
+			t.Fatalf("Flush = %v; want %v", err, readErr)
+		}
+		if file.canUnread {
+			t.Fatal("UnreadByte history remained eligible after Flush consumed host input")
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte succeeded after partial Flush drain; want stale history invalidated")
+		}
+	})
+
+	t.Run("buffered discard advances before error", func(t *testing.T) {
+		discardErr := errors.New("partial buffered discard failed")
+		reader := &transientDiscardReader{
+			reader: bufio.NewReader(strings.NewReader("ab")),
+			discardErr: discardErr,
+			discardPartial: 1,
+		}
+		if _, err := reader.reader.Peek(1); err != nil {
+			t.Fatal(err)
+		}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.Flush(); !errors.Is(err, discardErr) {
+			t.Fatalf("Flush = %v; want %v", err, discardErr)
+		}
+		if file.canUnread {
+			t.Fatal("UnreadByte history remained eligible after buffered Discard advanced input")
+		}
+		if err := file.UnreadByte(); err == nil {
+			t.Fatal("UnreadByte succeeded after partial buffered Discard; want stale history invalidated")
+		}
+	})
+}
+
+
 func TestReadWriteFileRetriesInputDrainAfterOutputFlush(t *testing.T) {
 	readErr := errors.New("temporary input drain failure")
 	reader := &sequenceFileReader{results: []fileReadResult{
