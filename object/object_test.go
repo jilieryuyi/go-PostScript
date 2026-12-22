@@ -20605,6 +20605,35 @@ func TestFileReadWriteSharedWriteAfterDeferredEOFPreservesPushback(t *testing.T)
 }
 
 
+func TestFileWriteDiscardingUnreadDropsSharedPushbackAfterCommittedWrite(t *testing.T) {
+	endpoint := bytes.NewBufferString("ab")
+	file, err := NewFile(endpoint, endpoint, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before write = %v", err)
+	}
+	if n, err := file.WriteDiscardingUnread([]byte("X")); n != 1 || err != nil {
+		t.Fatalf("WriteDiscardingUnread = %d, %v; want 1, nil", n, err)
+	}
+	if file.hasPending || file.canUnread {
+		t.Fatalf("read state after committed write: hasPending=%v canUnread=%v; want both false", file.hasPending, file.canUnread)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read after WriteDiscardingUnread = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'X' {
+		t.Fatalf("Read appended byte = %d, %q, %v; want 1, X, nil", n, one[0], err)
+	}
+}
+
+
 func TestReadWriteFilePartialSharedWriteErrorPreservesPushbackAfterEOF(t *testing.T) {
 	writeErr := errors.New("partial shared write with pushed-back input")
 	stream := &sharedPartialWriteErrorStream{
