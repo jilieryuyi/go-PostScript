@@ -2987,7 +2987,7 @@ Regression test committed to main; formatting, execution, and CI validation pend
 
 ## Increment 2107 — IMPLEMENTED / RUNTIME VALIDATION PENDING
 - [x] Updated three object.File Flush failure regression assertions to match preserved unread eligibility while pushback is queued.
-- [x] Covered input-drain error, deferred reader error, shared output Flush failure, and shared publish-then-error Flush paths.
+- [x] Covered input-drain error, shared output Flush failure, and shared publish-then-error Flush paths; the shared deferred-reader-error path intentionally retains its separate canUnread=false behavior.
 - [x] Reused object/object_test.go; no production change and no new test file.
 - [x] Direct-main test commit: 97304c24911f3ddf72e6730993ba380e8fc7ee0e.
 - [x] Plan archive committed: docs/plans/2026-12-22-file-flush-pushback-unread-eligibility-increment-2107.md.
