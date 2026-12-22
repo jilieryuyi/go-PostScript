@@ -9046,3 +9046,11 @@
 - 复用 object/object_test.go 既有测试函数及 sharedWriteCountStream，无生产代码修改、无新增测试文件/函数/fixture。
 - 测试提交：18c6e2ef645265ded55342efb095f8e263d99d05。
 - Go 测试尚未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
+
+## 2026-12-23 — Increment 2513：连续普通共享写入与不同 Read 缓冲区的顺序
+- 检查共享 File 普通 Write 路径：零进度不会清除 pushback/deferred read error；正进度会开启 coalescePending 并重开共享 EOF epoch，但 deferred 非 EOF 错误仍必须先交付。
+- 在既有 `TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError` 中新增连续普通写入场景，依次执行零进度写入、部分写入、后续正进度写入。
+- 验证大缓冲区 Read 在 deferred error 前只返回 pushback；随后原始错误独立交付；BytesAvailable 报告两个已提交字节；不同大小 Read 依序取得部分前缀 `x` 与后续字节 `z`，最后 EOF。
+- 复用 `object/object_test.go` 既有测试函数及 `sharedWriteCountStream`，无新增测试文件、函数、fixture 或生产代码修改。
+- 测试提交：`c48d27086781362d80f77648db6b4abb01eed2ef`。
+- Go 测试尚未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
