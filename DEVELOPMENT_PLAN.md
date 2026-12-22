@@ -9441,3 +9441,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused concurrent Close test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
 - Status: test setup correction, regression extension, and static review complete; local Go execution pending.
 - Plan archive: docs/plans/2026-12-22-close-error-query-serialization-increment-2330.md.
+
+
+## Increment 2331 — Joined Close error retention
+- [x] Extend the existing shared-endpoint Flush/Close dual-failure test to assert CloseError preserves both causes.
+- [x] Verify both causes remain available after repeated Close returns nil.
+- [x] Verify repeated Close does not retry Flush or endpoint Close.
+- [ ] Run focused shared endpoint close tests, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
+- Status: regression assertions and static review complete; local Go execution pending.
+- Plan archive: docs/plans/2026-12-22-joined-close-error-retention-increment-2331.md.
