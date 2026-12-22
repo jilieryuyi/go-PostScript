@@ -24921,6 +24921,54 @@ func TestFileWriteDiscardingUnreadPreservesPushbackUntilBytesCommit(t *testing.T
 }
 
 
+func TestFileWriteDiscardingUnreadInvalidCountPreservesDeferredEOF(t *testing.T) {
+	stream := &sharedWriteCountStream{
+		writeCount: 3,
+		data:       []byte("a"),
+		eofWithData: true,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !file.HasDeferredDataEOF() {
+		t.Fatal("initial Read did not defer data-bearing EOF")
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	if n, err := file.WriteDiscardingUnread([]byte("XY")); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") {
+		t.Fatalf("invalid WriteDiscardingUnread = %d, %v; want invalid-count error", n, err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || file.pendingErr != io.EOF ||
+		!file.pendingDataEOF || !file.eof || file.canUnread || file.IsClosed() {
+		t.Fatalf("state after invalid discarding Write: pending=%v byte=%q pendingErr=%v dataEOF=%v eof=%v canUnread=%v closed=%v; want pushback and deferred EOF preserved",
+			file.hasPending, file.pendingByte, file.pendingErr, file.pendingDataEOF, file.eof, file.canUnread, file.IsClosed())
+	}
+	if !file.HasDeferredDataEOF() {
+		t.Fatal("invalid WriteDiscardingUnread cleared deferred data-bearing EOF")
+	}
+	if got := string(stream.data); got != "" {
+		t.Fatalf("endpoint data after invalid WriteDiscardingUnread = %q; want no committed output", got)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read deferred EOF = %d, %v; want 0, EOF", n, err)
+	}
+	if file.HasDeferredDataEOF() || file.IsClosed() {
+		t.Fatalf("final state: deferred=%v closed=%v; want delivered EOF and open file",
+			file.HasDeferredDataEOF(), file.IsClosed())
+	}
+}
+
 func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
 	t.Run("blocked Read completes before Close", func(t *testing.T) {
 		reader := &blockingFileReader{started: make(chan struct{}), release: make(chan struct{})}
