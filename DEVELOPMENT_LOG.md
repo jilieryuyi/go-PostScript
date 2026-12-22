@@ -6665,3 +6665,9 @@
 - Shared Flush regression has a `sharedIO` guard; current code publishes the staged bytes then returns the deferred read error without a recovery read.
 - Current VM line 38999 is an empty line, not an extra brace.
 - The repeated reported behavior therefore comes from a local source state different from the fetched main content. Await local SHA/status and a fresh run; no speculative source changes. CI ignored.
+
+## 2026-12-22 — Increment 2114
+- Changed `object/file.go`: shared ReadWrite `Flush` with a deferred non-EOF read error no longer clears `canUnread`. It returns the deferred error while retaining `hasPending`, `pendingByte`, `pendingErr`, and the eligibility of the still-queued byte.
+- This addresses the semantic inconsistency exposed by the latest pushback regressions: a failed Flush that has not consumed the queued byte must not revoke its UnreadByte eligibility.
+- Output Flush that publishes bytes and then fails already returns before input draining and preserves pushback; stale EOF is invalidated for shared endpoints.
+- Committed as `d642f3193c5828407f014b3b4e0f16872f58df0c`. Tests were not executable in the remote editing environment. VM line 38999 in fetched main is blank, so that report still indicates a different local checkout. CI ignored.
