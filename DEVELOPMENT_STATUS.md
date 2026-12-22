@@ -5751,3 +5751,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 验证无 pushback 时旧 UnreadByte 资格被撤销，File 保持可重试非 EOF 状态；重试不重复消费并建立 flushfile EOF ownership。与 Increment 2554 的 queued pushback 保留分支互补。
 - 复用 object/object_test.go 既有测试函数与 sharedFlushAppendStream，无生产代码修改、无新增测试函数/fixture/文件。测试提交：bcabe1c7bc230abe03bc6e398b7b9e780f7df2ef。
 - [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2556 — TEST EXTENDED / GO TEST RUN PENDING
+- 在既有共享 ReadWrite 状态转换测试中增加 reader 返回 data+EOF、UnreadByte 排队后，writer Flush 发布新字节并由 input drain 再次遇到 EOF 的场景。
+- 验证成功 Flush 丢弃旧 pushback/deferred data EOF，将 EOF ownership 归属 flushfile；新发布字节恰好消费一次，pendingDataEOF/coalescePending 清除，EOF delivery 后文件仍打开。
+- 复用 object/object_test.go 既有测试函数与 sharedFlushAppendStream；无生产代码修改、无新增测试函数/fixture/文件。测试提交：4a91d2dfe7e167bd3367fb092155b573ee25254e。
+- [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
