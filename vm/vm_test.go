@@ -37654,10 +37654,27 @@ func TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken(t *testing.
 						return token, flag
 					}
 					bos, bosFlag := readToken("BOS")
-					if bos.Kind != object.ArrayKind || len(bos.Children) != 1 ||
-						bos.Children[0].Kind != object.IntegerKind || bos.Children[0].Value != int64(42) ||
+					if bos.Kind != object.ArrayKind {
+						t.Fatalf("BOS wrapper kind = %s; want array", bos.Kind)
+					}
+					var bosValues []object.Object
+					if runtimeArray, ok := bos.Value.(*object.Array); ok && runtimeArray != nil {
+						if runtimeArray.Len() != 1 {
+							t.Fatalf("BOS runtime wrapper length = %d; want 1", runtimeArray.Len())
+						}
+						root, err := runtimeArray.Get(0)
+						if err != nil {
+							t.Fatalf("BOS runtime wrapper root: %v", err)
+						}
+						bosValues = []object.Object{root}
+					} else if bos.Value == nil {
+						bosValues = bos.Children
+					} else {
+						t.Fatalf("BOS wrapper payload = %T; want runtime or inline array", bos.Value)
+					}
+					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) ||
 						bosFlag.Kind != object.BooleanKind || bosFlag.Value != true {
-						t.Fatalf("BOS result = %#v / %#v; want [42] / true", bos, bosFlag)
+						t.Fatalf("BOS result = %#v / %#v; want [42] / true", bosValues, bosFlag)
 					}
 					if file.IsClosed() || closer.calls != 0 {
 						t.Fatalf("file closed before trailing ASCII token: closed=%v calls=%d", file.IsClosed(), closer.calls)
