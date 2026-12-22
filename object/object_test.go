@@ -20065,7 +20065,7 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 			t.Fatal("state query did not complete after Close released the File lock")
 		}
 	}
-	if observed["IsClosed"] != true || observed["CanRead"] || observed["CanWrite"] || observed["HasCloser"] {
+	if observed["IsClosed"] != true || observed["CanRead"] || observed["CanWrite"] || observed["HasCloser"] || observed["HasDeferredDataEOF"] || observed["WasFlushedToEOF"] || observed["HasPendingByte"] {
 		t.Fatalf("post-Close query results = %#v; want IsClosed=true and all capabilities false", observed)
 	}
 	if !file.IsClosed() || file.CanRead() || file.CanWrite() || file.HasCloser() {
