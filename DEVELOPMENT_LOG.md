@@ -8635,3 +8635,10 @@
 - 新增现有测试文件中的回归用例：读取 A 后连续 100 次空读，Flush 返回 io.ErrNoProgress，canUnread 被撤销且 UnreadByte 失败，文件保持非终态。
 - 源码提交：9a8592ede3b7edc7fdd89925ccd584f5b6dd3363；测试提交：00a836e55f634bf85f62e99aca97b9eedb6d7c39。
 - 未运行本地 Go 测试；CI 结果忽略。
+
+## 2026-12-23 — Increment 2467：Flush 部分读取错误后的 UnreadByte 历史失效
+- 审查 Flush drain 的 pushback 状态发现：底层 Read 返回 n>0 且随后带非 EOF 错误时，旧实现因 hasPending=true 而保留 canUnread，导致已经过期的 lastReadByte 仍可再次 UnreadByte。
+- 修正 object/file.go：Flush drain 只要底层成功消费字节就撤销 canUnread；保留 hasPending/pendingByte，避免丢失 wrapper pushback。
+- 在 object/object_test.go 增加 TestFileFlushPartialReadErrorPreservesPushbackButInvalidatesUnread，复用 sequenceFileReader 与 fileReadResult，未新增测试文件。
+- 生产提交：2ea6605429a278ca95f7d495f7b588bfcbdca065；测试提交：139eccd3a1fb88ec179727fb7c0e1008ceaa8e11。
+- Go 测试尚未执行；CI 结果按要求忽略。
