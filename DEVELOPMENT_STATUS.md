@@ -3907,15 +3907,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 计划：`docs/plans/2026-12-22-restricted-nested-identity-putrange-offsets-increment-2305.md`。
 
 
-## Increment 2316 — PLANNED / AUDIT IN PROGRESS
+## Increment 2316 — STATIC AUDIT COMPLETE / LOCAL VALIDATION PENDING
 
-- [x] 从 Increment 2308–2315 的连续 Flush 状态审计中确定下一边界：底层 Buffered/Discard 在部分消费与错误同时出现时的重试一致性。
-- [x] 静态核对 `File.Flush` 当前顺序：先校验 Buffered 与 Discard 返回计数，再传播 Discard 错误/短消费；仅在完整排空至 EOF 后提交 wrapper EOF、清除 pushback。
-- [ ] 在既有 `object/object_test.go` 复用/扩展脚本化 Buffered Reader，覆盖 partial+n​​il、partial+error、full+error 及重试。
-- [ ] 验证 pushback、UnreadByte 资格、EOF ownership 与文件打开状态在中断后保持契约一致。
-- [ ] 只有在测试证明存在实际缺陷时才修改 `object/file.go`。
-- [ ] 执行定向 Flush 测试、Object 包测试及全仓 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
-- 当前进度：计划/范围/静态审查 35%；回归用例、验证待完成。
+- [x] 静态核对 `File.Flush` 的 Buffered/Discard 计数校验、错误传播和 EOF 提交顺序。
+- [x] 确认既有 `object/object_test.go` 已覆盖 partial+error、full+error、partial+nil、zero-progress+nil 及重试行为。
+- [x] 核对 pushback、UnreadByte、EOF、文件保持打开，以及 ReadWrite writer Flush 重试断言。
+- [x] 核对非法负数/超长 Discard count；无需重复添加测试或新建文件。
+- [x] 未发现生产代码缺陷；本增量不修改 `object/file.go`。
+- [ ] 本地运行定向 Flush、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 完成度：静态审查 100%；运行验证待执行（整体约 85%）。
 - 计划归档：`docs/plans/2026-12-22-file-flush-partial-discard-recovery-increment-2316.md`。
 
 
