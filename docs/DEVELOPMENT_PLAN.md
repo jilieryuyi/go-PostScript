@@ -8090,3 +8090,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Run focused object tests and serial full suite locally; runtime verification remains pending an adequately sized build volume.
 - [x] No new test file; CI results ignored.
 - Status: source fix and regression committed; runtime verification pending.
+
+
+## Increment 2256 — Recover Windows full-suite test build from disk exhaustion
+- [x] Classified the latest `go test ./...` output: Windows linker could not extend `parser.test.exe`; compiler could not write `object` and `vm` package archives because the disk was full.
+- [x] Confirmed this is a local build-workspace/storage failure, not a diagnosed source or test failure. Partial package PASS lines do not represent a completed suite.
+- [x] Expanded `docs/CI_RECOVERY.md` with explicit temporary directory/cache redirection, free-space/path checks, module-cache caution, and serial (`-p 1`) focused/full commands.
+- [ ] Run focused object tests and the serial full suite on a volume with sufficient free space; record exit codes and complete output.
+- [x] No speculative production edits; no new test file; ignore CI results.
+- Status: diagnosis and recovery documentation complete; runtime verification pending.
