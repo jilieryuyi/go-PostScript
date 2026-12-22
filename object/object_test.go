@@ -15522,22 +15522,22 @@ func TestFileBytesAvailableSharedEndpointPartialWriteError(t *testing.T) {
 	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
 		t.Fatalf("initial Read = %d, %q, %v; want 3, old, nil", n, data[:], err)
 	}
-	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
-		t.Fatalf("Read at EOF = %d, %v; want 0, EOF", n, err)
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before shared partial Write: %v", err)
 	}
 
 	if n, err := file.Write([]byte("new")); n != 2 || !errors.Is(err, writeErr) {
 		t.Fatalf("partial Write = %d, %v; want 2 and original write error", n, err)
 	}
-	if available, err := file.BytesAvailable(); err != nil || available != 2 {
-		t.Fatalf("BytesAvailable after partial Write error = %d, %v; want 2 committed bytes", available, err)
+	if available, err := file.BytesAvailable(); err != nil || available != 3 {
+		t.Fatalf("BytesAvailable after partial Write error = %d, %v; want 1 pushed-back plus 2 committed bytes", available, err)
 	}
-	var written [2]byte
-	if n, err := file.Read(written[:]); n != 2 || err != nil || string(written[:]) != "ne" {
-		t.Fatalf("Read committed bytes = %d, %q, %v; want 2, ne, nil", n, written[:], err)
+	var written [3]byte
+	if n, err := file.Read(written[:]); n != 3 || err != nil || string(written[:]) != "dne" {
+		t.Fatalf("Read pushed-back byte and committed bytes = %d, %q, %v; want 3, dne, nil", n, written[:], err)
 	}
 	if available, err := file.BytesAvailable(); err != nil || available != 0 {
-		t.Fatalf("BytesAvailable after consuming committed bytes = %d, %v; want 0 before EOF observation", available, err)
+		t.Fatalf("BytesAvailable after consuming pushed-back and committed bytes = %d, %v; want 0 before EOF observation", available, err)
 	}
 	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after committed bytes = %d, %v; want 0, EOF", n, err)
