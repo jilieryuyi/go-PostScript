@@ -449,13 +449,17 @@ func (f *File) Flush() error {
 			// endpoint, invalidate stale read-side EOF regardless of the result
 			// so callers can still read any bytes the writer made visible.
 			if f.sharedIO {
+				// A shared writer flush may publish a new input epoch even when
+				// EOF was already delivered by an earlier Read. Reset all EOF
+				// ownership metadata unconditionally; otherwise the new bytes
+				// inherit the previous operator's terminal-EOF ownership.
 				f.eof = false
+				f.observedDataEOF = false
+				f.dataEOFOrigin = ""
+				f.flushEOF = false
 				if f.pendingErr == io.EOF {
 					f.pendingErr = nil
 					f.pendingDataEOF = false
-					f.observedDataEOF = false
-					f.dataEOFOrigin = ""
-					f.flushEOF = false
 				}
 			}
 			if flushErr != nil {
