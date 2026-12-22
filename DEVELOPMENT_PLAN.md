@@ -12521,3 +12521,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Increment 2615 follow-up: revoke queued unread snapshots on invalid coalesced reads, deferred-error-blocked Flush, and Flush drain progress; add a focused deferred-error regression.
 
 - [x] Increment 2615 follow-up: revoke queued unread snapshots on ordinary shared writes and discard-unread write attempts; cover ordinary zero-progress/retry writes in the existing object test file.
+
+- [x] Add explicit zero-progress shared-write assertion that queued pushback delivery cannot restore the pre-write UnreadByte snapshot.
