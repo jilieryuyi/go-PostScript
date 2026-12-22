@@ -506,6 +506,14 @@ func (f *File) Flush() error {
 			// endpoint, invalidate stale read-side EOF regardless of the result
 			// so callers can still read any bytes the writer made visible.
 			if f.sharedIO {
+				// A shared writer Flush may publish staged input even when it
+				// returns an error. Without a queued pushback byte, that
+				// publication supersedes the previous host-read history.
+				// Preserve eligibility only for the still-queued pushback,
+				// whose delivery remains ordered ahead of published bytes.
+				if !f.hasPending {
+					f.canUnread = false
+				}
 				if f.hasPending && (f.eof || f.pendingErr == io.EOF) {
 					f.coalescePending = true
 				}
