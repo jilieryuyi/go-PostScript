@@ -5771,3 +5771,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 修复 Increment 2556 的共享 Flush EOF 测试断言：sharedFlushAppendStream.readBytes 是累计读取记录，初始 Read 消费 `a` 后，Flush drain 消费 `b`，因此正确值为 `ab`，而非 `b`。
 - 测试提交：f2a9b40305d58ce4ef7590122b96a99d0e7216ca。仅修改既有断言与描述，无生产代码修改、无新增测试文件。
 - [ ] 定向测试及完整 go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2559 — SHARED FLUSH ERROR / PRIOR EOF COVERAGE ADDED
+- 在既有共享端点状态转换测试中覆盖：先建立 flushfile EOF，随后 writer Flush 返回错误且 fixture 未发布字节。
+- 明确状态语义：Flush 错误可能伴随部分发布，故旧 EOF ownership 必须失效；失败后 BytesAvailable 返回底层已知可用数 0，而非沿用旧的终止 EOF -1；新 Read 观察到 EOF 后再恢复 -1。
+- 测试提交：95f2668f5454b9b21151b1a1442e6136e8df80c9。仅新增既有测试函数中的子测试，无生产代码修改、无新增测试文件。
+- [ ] 定向及完整 Go 测试待本地执行；CI 结果忽略。完成度约 85%。
