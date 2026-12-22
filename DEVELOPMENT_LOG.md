@@ -6932,3 +6932,9 @@
 - Commits: 62a614a, a2af14c, 613afa6, 2cff0b4; plan 3d18b58c5cbe4a0cfbf10396c26da3ef3b796e17.
 
 - Follow-up: adjusted operator callback minimum-step validation to recognize a handled nested budget failure as an intentional non-charge, avoiding a false integrity error. Commit: 67638f26fbf8fd52211571b73f220eae1bf9e8d2.
+
+
+## 2026-12-22 — Increment 2151
+- Fixed retry behavior after EOF close errors: already-closed files with read permission now pass reader access validation and flow through readStreamByte's terminal-EOF path. This covers readline CR lookahead and readhexstring pending high nibble while preserving write-only rejection.
+- Adjusted nested budget handling so a handled nested Execute exhaustion does not surface as an enclosing callback budget-integrity error; the enclosing context's budget snapshot is still restored.
+- Reused existing VM regressions; no new test file. Focused/full Go tests pending local execution; CI ignored.
