@@ -8596,3 +8596,11 @@
 - 仅在输入已成功排空到 EOF、且原有 pending 清理完成后标记成功；失败路径不改变 pendingByte、hasPending、文件打开状态和 EOF 状态。
 - 复用既有 TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError，不新增测试文件。
 - 本地 focused/full Go tests 尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2463：按失败发生阶段区分 unread eligibility
+- 三个新失败揭示 Increment 2462 的 defer 回滚过宽：它把“Flush 入口前已存在的 deferred read error”和“Discard 已推进底层输入”也错误恢复为 canUnread=true。
+- 移除整个输入 Flush 的无条件回滚。若入口时已有非 EOF pendingErr，Flush 被阻断且立即撤销 canUnread，但保留 pendingByte/hasPending 供后续 Read 交付。
+- Buffered Discard 只要 discarded>0，无论 wrapper pending 是否仍在，都撤销 canUnread，因为底层读取历史已推进。
+- 保留另一条明确语义：若本次 Read drain 自身返回数据+错误，且 wrapper pushback 仍排队，则不撤销该 pending 字节对应的 unread eligibility。这样区分“错误先于 Flush”与“错误由本次 drain 产生”。
+- 复用 object/object_test.go 既有测试，不新增测试文件；本地 focused/full tests 尚未执行，CI 结果忽略。
