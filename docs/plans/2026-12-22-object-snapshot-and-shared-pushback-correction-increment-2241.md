@@ -1,0 +1,34 @@
+# Increment 2241 — Empty composite snapshots and shared-file pushback
+
+Date: 2026-12-22
+
+## Scope
+
+Resolve the reported object-package regressions and the VM test build failure without creating another test file. Keep related object semantics grouped in `object/object_test.go` and VM lifecycle tests in `vm/vm_test.go`.
+
+## Changes
+
+- Empty `Array.Values`, `Array.ExecutableValues`, `String.Bytes`, and `String.ExecutableBytes` now return a nil empty snapshot with nil error after permission validation. Nil receivers and denied access continue returning errors.
+- A queued `UnreadByte` is returned as the sole result of the next `File.Read`, even when the caller's buffer has spare capacity and a shared writer has appended data. Appended bytes remain available to the next Read.
+- Removed obsolete `sharedWriteAfterPushback` continuation state and its unreachable read path.
+- Updated existing shared endpoint tests to assert pushback-first, separate subsequent reads.
+- Removed the obsolete VM regression that directly called the deleted deferred-EOF auto-close helper and contradicted the caller-owned EOF contract. The current string-reader ownership tests remain.
+
+## Progress
+
+- [x] Empty snapshot semantics fixed across all four snapshot APIs.
+- [x] Shared endpoint pushback ordering fixed and state simplified.
+- [x] Related object tests updated in the existing test file.
+- [x] Stale VM helper test removed; no new test file created.
+- [x] Development plan updated.
+- [ ] Focused and full Go tests pending; local Go execution is not available in this environment. CI is intentionally ignored.
+
+## Commits
+
+- `f6ffff943838e4570f1098875fb04c6a5cd5f4c5` — Preserve nil snapshots for empty composites
+- `df8f4b78362ae92632db02a15f05b1888c4cbcbe` — Return shared-file pushback before appended data
+- `fab9028775212b228f785f49b4841ea26cac03b2` — Remove obsolete deferred EOF auto-close test
+- `49c2919d94f43807621fa715b49d604176f85df1` — Align shared endpoint tests with one-byte pushback reads
+- `658587c75ea680241cf971db9547732908fcf511` — Handle empty executable snapshots consistently
+- `6315e138fdf154687bb16e24c255910e37dec5cc` — Remove unreachable shared pushback read path
+- `1ff219517c13fd1d5f765e5634eead480680d65a` — Remove obsolete shared pushback continuation state
