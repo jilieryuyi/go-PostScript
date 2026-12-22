@@ -7399,3 +7399,10 @@
 - 修复：测试通过共享辅助函数读取两种数组表示；扫描器对非 EOF 读取错误直接返回原错误，仅对 `io.ErrUnexpectedEOF` 保留截断解析诊断。
 - 范围：修改 `vm/operator.go` 和既有 `vm/vm_test.go`，未新增测试文件。
 - 验证状态：待本地运行 `go test ./vm -run 'TestTokenFileOperatorBOS' -count=1 -v` 与 `go test ./... -count=1 -v -timeout 10s`；CI 忽略。
+
+
+## Increment 2207
+- 对 BOS 模块做一致性审计，发现短读、EOF/Reader 错误延迟及 BOS 后 ASCII token 的多个测试仍重复实现 runtime array / inline Children 分支。
+- 统一复用 `tokenTestArrayValues`，降低测试断言分叉风险；保留各用例的类型、长度、元素值及文件生命周期检查。
+- 修改范围仅为既有 `vm/vm_test.go`；不改生产代码、不新增文件。
+- 验证待本地运行 `go test ./vm -run 'TestTokenFileOperator(BOS|ShortReads)' -count=1 -v` 及完整测试；忽略 CI。
