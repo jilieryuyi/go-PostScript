@@ -19936,8 +19936,8 @@ func TestReadWriteFileSharedFlushFailurePreservesPushbackAndDeferredReadError(t 
 	if stream.flushes != 1 || string(stream.readable) != "b" || len(stream.staged) != 0 {
 		t.Fatalf("after failed publishing Flush: flushes=%d readable=%q staged=%q; want b published exactly once", stream.flushes, stream.readable, stream.staged)
 	}
-	if !file.hasPending || file.pendingByte != 'a' || !file.canUnread || !errors.Is(file.pendingErr, readErr) || file.IsClosed() {
-		t.Fatalf("state after failed Flush: pending=%v byte=%q canUnread=%v pendingErr=%v closed=%v; want pushback a, unread eligibility, deferred error, open file",
+	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || !errors.Is(file.pendingErr, readErr) || file.IsClosed() {
+		t.Fatalf("state after failed Flush: pending=%v byte=%q canUnread=%v pendingErr=%v closed=%v; want pushback a retained, unread eligibility revoked by intervening Write, deferred error, open file",
 			file.hasPending, file.pendingByte, file.canUnread, file.pendingErr, file.IsClosed())
 	}
 

@@ -7834,3 +7834,10 @@
 - 覆盖 Flush 重试先完成输出 Flush、再被延迟读取错误阻断输入 drain；读取顺序为 pushback、原始读取错误、已发布输出，随后再次 Flush 成功到达 EOF。
 - 未修改生产代码，未新增测试文件。
 - 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2359：修正共享 Flush 回归测试的 UnreadByte 预期
+- 根据 `go test` 报错定位到 Increment 2358 测试断言错误：`UnreadByte` 后执行非空 `Write("b")`，`File.write` 会按设计撤销 `canUnread`，但共享端点的 Pushback 字节仍保留。
+- 将失败 Flush 后的断言修正为 `hasPending=true`、`pendingByte='a'`、`canUnread=false`，并明确说明撤销资格来自中间的 Write。
+- 保留延迟读取错误、Pushback 读取顺序和已发布输出验证；未修改生产代码，未新增测试文件。
+- 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
