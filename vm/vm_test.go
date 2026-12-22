@@ -31547,23 +31547,52 @@ func TestCloseFileOperatorAccessModeEndpointMatrix(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			closer := &vmCountingCloser{}
 			var hostCloser io.Closer = closer
-			if tc.nilCloser { hostCloser = nil }
+			if tc.nilCloser {
+				hostCloser = nil
+			}
 			file, err := object.NewFile(tc.reader, tc.writer, hostCloser, tc.access)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
+			if file.CanRead() != tc.wantRead || file.CanWrite() != tc.wantWrite {
+				t.Fatalf("initial capabilities: readable=%v writable=%v; want %v/%v", file.CanRead(), file.CanWrite(), tc.wantRead, tc.wantWrite)
+			}
 			context, err := NewExecutionContext(4, 2, 32)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			interpreter, err := NewInterpreter(context, registry, 8)
-			if err != nil { t.Fatal(err) }
+			if err != nil {
+				t.Fatal(err)
+			}
 			sentinel := object.Object{Kind: object.IntegerKind, Value: int64(41)}
 			fileValue := object.Object{Kind: object.FileKind, Value: file}
-			if err := context.OperandStack.Push(sentinel); err != nil { t.Fatal(err) }
-			if err := context.OperandStack.Push(fileValue); err != nil { t.Fatal(err) }
+			if err := context.OperandStack.Push(sentinel); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(fileValue); err != nil {
+				t.Fatal(err)
+			}
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}
-			if err := interpreter.Execute(program); err != nil { t.Fatalf("closefile: %v", err) }
-			if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) { t.Fatalf("stack after closefile = %#v; want sentinel", context.OperandStack.values) }
-			if !file.IsClosed() || file.CanRead() || file.CanWrite() || (!tc.nilCloser && closer.calls != 1) { t.Fatalf("closed=%v readable=%v writable=%v close calls=%d; want true/false/false/1", file.IsClosed(), file.CanRead(), file.CanWrite(), closer.calls) }
-			if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}); err == nil { t.Fatal("closefile without operand unexpectedly succeeded") }
-			if !tc.nilCloser && closer.calls != 1 { t.Fatalf("underlying Close calls after empty-stack attempt = %d; want 1", closer.calls) }
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("closefile: %v", err)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) {
+				t.Fatalf("stack after closefile = %#v; want sentinel", context.OperandStack.values)
+			}
+			wantCloseCalls := 1
+			if tc.nilCloser {
+				wantCloseCalls = 0
+			}
+			if !file.IsClosed() || file.CanRead() || file.CanWrite() || closer.calls != wantCloseCalls {
+				t.Fatalf("closed=%v readable=%v writable=%v close calls=%d; want true/false/false/%d", file.IsClosed(), file.CanRead(), file.CanWrite(), closer.calls, wantCloseCalls)
+			}
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}); err == nil {
+				t.Fatal("closefile without operand unexpectedly succeeded")
+			}
+			if closer.calls != wantCloseCalls {
+				t.Fatalf("underlying Close calls after empty-stack attempt = %d; want %d", closer.calls, wantCloseCalls)
+			}
 		})
 	}
 }
