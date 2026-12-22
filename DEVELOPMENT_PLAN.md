@@ -8270,3 +8270,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 补充修复 BOS 共享/独立数组身份及自引用数组测试中的 runtime-backed wrapper 和子数组断言。
 
 - [x] 进一步修复 BOS 基础 sequence 边界及嵌套数组转换测试的 runtime-backed 数组断言。
+
+
+## Increment 2209 — File BytesAvailable EOF 与 BOS 测试语法修复
+- [x] 修复 `vm/vm_test.go` 中数组读取断言与后续 `if` 被意外拼接在同一行导致的 Go 语法错误。
+- [x] 修正 `object.File.BytesAvailable`：底层 Read 已返回数据并同时报告 EOF 时，EOF 已被观察到；即使 EOF 错误仍延迟到数据消费后交付，也应返回 -1，而不是把未知可用量误报为 0。
+- [x] 修正 bufio.Reader 回归测试：显式调用 `Peek(3)` 建立预读缓存，再验证 `Buffered()` 报告的 3/2 字节；不要求 BytesAvailable 主动阻塞预读未知底层数据。
+- [ ] 运行 `gofmt`、相关 object/vm 专项测试及 `go test ./... -count=1 -v -timeout 10s`；本轮 GitHub 文件接口不能执行本地 Go 命令，测试状态保持待验证。
+- 状态：源代码及既有测试修复已提交到 `main`；运行验证待完成。忽略 CI 结果。
+- 提交：`844629f14e31167afde931d10e17df16964bc2c8`、`121459a04e82f8451170a6aef251af649d11acd2`、`efa373a4271f3d08b5a1c7cf7e719b9ad1c22520`。
