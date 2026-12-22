@@ -8708,3 +8708,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。当前 GitHub 文件接口不能执行 Go 命令，尚未验证编译与测试。
 - 状态：静态检查发现的编译问题已修复并提交 main；专项及全量测试待本地验证。
 - 代码提交：fec7baf98a726d0953594f6bf6959939d7e67c57。
+
+
+### Increment 2276 — 跟进嵌套 Execute 回归（待隔离）
+
+- [x] 记录本轮本地全量测试结果：42 个失败；用户提供的最近三个用例为 TestNestedIndependentContextDictionaryScopeRollbackIsIsolated、TestNestedIndependentContextDictionaryStackReplacementRollbackIsIsolated、TestExecuteThreeLevelNestedErrorPropagationPreservesPartialResults。
+- [x] 静态核对三个层级的步骤计费：三层嵌套错误链中，inner 在字面对象和失败 Operator dispatch 上消耗 2 步，middle 和 outer 各消耗 1 步；按 Increment 2274 的“已执行工作不回滚”语义，剩余预算 6/7/7（inner/middle/outer），旧测试断言全部为 8 与新语义冲突。
+- [ ] 对两项字典隔离失败进行单独运行，确认是否为独立上下文状态污染：TestNestedIndependentContextDictionaryScopeRollbackIsIsolated、TestNestedIndependentContextDictionaryStackReplacementRollbackIsIsolated。
+- [ ] 根据单测隔离结果修复字典栈/永久字典元数据恢复；不得为迎合旧预算断言而回滚已计费步骤，也不得未经验证改写断言。
+- [ ] 收集并处理其余 39 个失败用例；完成后重跑相关 VM 专项测试与完整 `go test ./... -count=1 -v -timeout 10s`。忽略 CI 结果。
+- 状态：已完成失败分类与步骤计费静态核算；两个字典隔离失败尚未定位，当前不提交未经验证的生产逻辑变更。
