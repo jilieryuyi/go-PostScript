@@ -9544,3 +9544,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Completion: audit and regression implementation complete; runtime verification pending (approximately 80%).
 - Test commit: dc7e94a97748d01b09100088420539f57d66f4bc.
 - Plan: docs/plans/2026-12-22-file-nil-receiver-api-increment-2339.md.
+
+
+## Increment 2340 — File.Close clears terminal input metadata
+- [x] Audited Close cleanup assignments against existing lifecycle regressions; found the shared pushback/deferred-EOF test did not assert every terminal metadata field.
+- [x] Strengthened existing TestFileCloseReleasesSharedPushbackAndDeferredEOF: set data-EOF origin and readline recovery state before Close, then assert pendingDataEOF, observedDataEOF, dataEOFOrigin, flushEOF, coalescePending, literalizeNextToken, and existing pushback/endpoint state are cleared.
+- [x] Reused object/object_test.go; no new test file and no production change.
+- [ ] Run focused test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; no local Go shell is available through the connected repository interface. CI ignored.
+- Completion: regression and static review complete; runtime validation pending (approximately 80%).
+- Test commit: c1b4d4beeb1706886e5a18157bf9c45afd15899f.
+- Plan: docs/plans/2026-12-22-file-close-clears-terminal-metadata-increment-2340.md.
