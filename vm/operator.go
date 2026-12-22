@@ -2777,6 +2777,14 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 	if err != nil {
 		return err
 	}
+	// Closed files are terminal errors, not ordinary read-access failures.
+	// Keep the original Close error visible without retrying the resource.
+	if file.IsClosed() {
+		if closeErr := file.CloseError(); closeErr != nil {
+			return fmt.Errorf("vm: token: file is closed after close error: %w", closeErr)
+		}
+		return fmt.Errorf("vm: token: file is closed")
+	}
 	if !file.CanRead() {
 		return fmt.Errorf("vm: token: file is not readable")
 	}
