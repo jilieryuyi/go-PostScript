@@ -9167,3 +9167,12 @@
 - 仅扩展 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`，复用既有 availability wrapper；无生产代码修改、无新增测试函数、fixture 或测试文件。
 - 测试提交：`4805821ead6f9946de5f7130cc23e41a97dc225d`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2527：验证共享输入 epoch 切换后的 UnreadByte 资格
+
+- 在 Increment 2526 已覆盖的“部分 Flush → 消费发布前缀 → 观察 EOF → 写入 → 再次部分 Flush”序列中，补充公开 API 回归断言。
+- 第二次部分 Flush 发布新 epoch 的 `l` 后、尚未从新 epoch 读取字节时，`UnreadByte` 必须返回错误；旧 epoch 读取过的 `o` 不得因新数据发布而恢复 UnreadByte 资格。
+- 仅扩展既有 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`，无生产代码修改、无新增测试函数、fixture 或测试文件。
+- 测试提交：`f5654e114e9b770ae09702f553b6da2406c9e8fc`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
