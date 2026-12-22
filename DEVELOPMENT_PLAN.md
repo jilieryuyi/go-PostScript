@@ -8627,3 +8627,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行上述专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 文件接口不能运行 Go 命令，忽略 CI。
 - 状态：生产代码已提交 main；测试待本地执行。
 - 提交：7d8a41479282da11c471f755572641e76837c98a。
+
+
+
+## Increment 2248 — 恢复 writestring/writehexstring 的操作数读取顺序
+- [x] 根据 126 个失败用例中的共同错误定位根因：Increment 2247 将 writestring/writehexstring 的 Peek 顺序反转，导致现有调用约定下把字符串对象传给 fileOperand，错误表现为“requires a file”；零字节写入恢复测试、短写重试测试和 data+error 原子性测试均因此无法到达写入逻辑。
+- [x] 恢复两个操作从操作数栈读取字符串为 Peek(0)、文件为 Peek(1)，与仓库现有调用约定及测试构造（先 Push file、再 Push string）保持一致。
+- [x] 保留写入错误时不消费操作数的行为；短写及 data+error 测试继续验证外部已写入前缀不会回滚、重试可能重复前缀。
+- [x] 复用 vm/vm_test.go 中现有 writestring/writehexstring 测试，不新增测试文件。
+- [ ] 在可执行 Go 的工作区运行 TestWriteStringOperatorRetryAfterShortWriteCanDuplicatePrefix、TestWriteStringOperatorsPreserveOperandsWhenWriterReturnsDataAndError、TestWriteOperatorsRecoverAfterZeroByteWriteError，以及完整 go test ./... -count=1 -v -timeout 10s。GitHub 文件接口不能执行 Go 命令；忽略 CI。
+- 状态：生产代码修复已提交 main；专项与全量测试待本地执行。
+- 提交：c6af30b236266ee2b10bcba21a965ca0c7f6a35b。
