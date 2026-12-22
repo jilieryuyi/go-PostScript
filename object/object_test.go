@@ -19558,6 +19558,72 @@ func TestReadWriteFileCloseFlushesAndClosesSingleSharedEndpointOnce(t *testing.T
 }
 
 
+func TestReadWriteFileCloseAfterPartialPublishFailurePreservesFirstCloseError(t *testing.T) {
+	readErr := errors.New("deferred read error before terminal close")
+	flushErr := errors.New("close Flush published prefix before failing")
+	closeErr := errors.New("shared endpoint close failed after partial publish")
+	stream := &sharedFlushAppendStream{
+		readable:   []byte("a"),
+		readErr:    readErr,
+		flushErr:   flushErr,
+		closeErr:   closeErr,
+		flushLimit: 1,
+	}
+	file, err := NewFile(stream, stream, stream, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("deferred read error = %v; want original read error", file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before Close: %v", err)
+	}
+	if n, err := file.Write([]byte("XY")); n != 2 || err != nil {
+		t.Fatalf("Write before Close = %d, %v; want 2, nil", n, err)
+	}
+	if string(stream.staged) != "XY" {
+		t.Fatalf("staged output before Close = %q; want XY", stream.staged)
+	}
+
+	closeResult := file.Close()
+	if !errors.Is(closeResult, flushErr) || !errors.Is(closeResult, closeErr) {
+		t.Fatalf("Close error = %v; want both partial Flush and endpoint Close errors", closeResult)
+	}
+	if stream.flushes != 1 || stream.closeCalls != 1 {
+		t.Fatalf("first Close operations: Flush=%d Close=%d; want 1, 1", stream.flushes, stream.closeCalls)
+	}
+	if string(stream.closeReadable) != "X" || string(stream.staged) != "Y" {
+		t.Fatalf("endpoint at Close: readable=%q staged=%q; want published X and uncommitted Y",
+			stream.closeReadable, stream.staged)
+	}
+	if !file.IsClosed() || file.reader != nil || file.writer != nil || file.closer != nil || file.sharedIO ||
+		file.hasPending || file.pendingErr != nil || file.canUnread || file.coalescePending {
+		t.Fatalf("terminal state after failed Close: closed=%v reader=%v writer=%v closer=%v shared=%v pending=%v pendingErr=%v canUnread=%v coalesce=%v; want all wrapper state released",
+			file.IsClosed(), file.reader != nil, file.writer != nil, file.closer != nil, file.sharedIO,
+			file.hasPending, file.pendingErr, file.canUnread, file.coalescePending)
+	}
+	if closeError := file.CloseError(); !errors.Is(closeError, flushErr) || !errors.Is(closeError, closeErr) {
+		t.Fatalf("CloseError() = %v; want original joined errors", closeError)
+	}
+
+	if err := file.Close(); err != nil {
+		t.Fatalf("repeated Close = %v; want terminal no-op nil", err)
+	}
+	if closeError := file.CloseError(); !errors.Is(closeError, flushErr) || !errors.Is(closeError, closeErr) {
+		t.Fatalf("CloseError() after repeated Close = %v; want first Close errors unchanged", closeError)
+	}
+	if stream.flushes != 1 || stream.closeCalls != 1 || string(stream.closeReadable) != "X" {
+		t.Fatalf("repeated Close retried endpoint operations: Flush=%d Close=%d closeReadable=%q; want 1, 1, X",
+			stream.flushes, stream.closeCalls, stream.closeReadable)
+	}
+}
+
+
 func TestReadWriteFileCloseJoinsFlushAndCloseErrorsOnSharedEndpoint(t *testing.T) {
 	flushErr := errors.New("shared endpoint flush failed")
 	closeErr := errors.New("shared endpoint close failed")
