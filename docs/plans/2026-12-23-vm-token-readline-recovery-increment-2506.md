@@ -23,3 +23,11 @@ After readline fails during CR lookahead and leaves the recovery marker pending,
 
 ## Status
 Complete (static call-site audit and regression authoring) — the recovery marker is asserted to be consumed by the first successful token regardless of kind; runtime verification remains pending.
+
+
+## Follow-up fix — CR lookahead fixture correction
+- [x] Corrected the test input from the two literal bytes `\\` and `r` to an actual carriage-return escape `\r`, so the injected transient error occurs after `a` and CR as intended.
+- [x] Kept `bytesToError: 2`; the reader now fails specifically during CR lookahead, then resumes at `42 dangerous `.
+- [x] No production-code change; no new test or fixture.
+- [ ] Runtime verification remains pending; run `go test ./vm -run '^TestReadLineRecoveryMarkerAppliesToExactlyNextToken$' -count=1` and the requested full suite locally. CI ignored.
+- Commit: `e73e20a3cdecd27eb588b970f7f39701ca1acb08`.
