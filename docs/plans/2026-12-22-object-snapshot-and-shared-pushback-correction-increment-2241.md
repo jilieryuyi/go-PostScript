@@ -45,3 +45,11 @@ The latest supplied 8-failure report matches assertions and build references tha
 - `vm/vm_test.go` contains zero references to `readStreamByteWithDeferredEOFClose`.
 - Therefore this failure output is from a stale checkout or stale test execution, not the current main tree. No additional production change is warranted based on this repeated report.
 - [ ] User-side focused/full test rerun against the exact HEAD above remains pending; this environment cannot execute Go tests. CI remains ignored.
+
+
+## Increment 2243 — Deferred EOF close propagation and regression alignment
+- [x] Preserve caller-owned file openness when EOF is discovered by a later read, while propagating terminal close errors when the reader returned data and EOF together and the string reader consumes that deferred EOF.
+- [x] Keep readstring/readhexstring updates atomic on deferred-EOF close failure: destination and operand stack are unchanged.
+- [x] Align the VM shared-endpoint test with the established one-byte pushback contract already asserted by object tests.
+- [x] Align the empty anchorsearch prefix assertion with the nil empty snapshot contract.
+- [ ] Focused/full Go tests pending; this environment cannot execute Go tests. CI ignored.
