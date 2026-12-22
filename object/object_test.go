@@ -29004,8 +29004,76 @@ func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
 			t.Fatalf("underlying Close calls=%d closed=%v; want 1, true", closer.calls, file.IsClosed())
 		}
 	})
-}
 
+	t.Run("blocked shared WriteDiscardingUnread completes before Close", func(t *testing.T) {
+		stream := &blockingSharedReadWriteFile{
+			writeStarted: make(chan struct{}),
+			writeRelease: make(chan struct{}),
+			readStarted:  make(chan struct{}),
+		}
+		t.Cleanup(stream.unblock)
+		closer := &countingFileCloser{}
+		file, err := NewFile(stream, stream, closer, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		writeResult := make(chan error, 1)
+		go func() {
+			n, err := file.WriteDiscardingUnread([]byte("payload"))
+			if err == nil && n != len("payload") {
+				err = fmt.Errorf("WriteDiscardingUnread = %d, nil; want %d", n, len("payload"))
+			}
+			writeResult <- err
+		}()
+		select {
+		case <-stream.writeStarted:
+		case <-time.After(time.Second):
+			t.Fatal("WriteDiscardingUnread did not enter the shared endpoint")
+		}
+
+		closeStarted := make(chan struct{})
+		closeResult := make(chan error, 1)
+		go func() {
+			close(closeStarted)
+			closeResult <- file.Close()
+		}()
+		select {
+		case <-closeStarted:
+		case <-time.After(time.Second):
+			t.Fatal("Close goroutine did not start")
+		}
+		select {
+		case err := <-closeResult:
+			t.Fatalf("Close completed while shared WriteDiscardingUnread was blocked: %v", err)
+		case <-time.After(20 * time.Millisecond):
+		}
+		if closer.calls != 0 {
+			t.Fatalf("underlying Close calls while WriteDiscardingUnread blocked = %d; want 0", closer.calls)
+		}
+
+		stream.unblock()
+		select {
+		case err := <-writeResult:
+			if err != nil {
+				t.Fatalf("in-flight WriteDiscardingUnread: %v", err)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("timed out waiting for WriteDiscardingUnread completion")
+		}
+		select {
+		case err := <-closeResult:
+			if err != nil {
+				t.Fatalf("Close after WriteDiscardingUnread: %v", err)
+			}
+		case <-time.After(time.Second):
+			t.Fatal("timed out waiting for Close after WriteDiscardingUnread")
+		}
+		if closer.calls != 1 || !file.IsClosed() {
+			t.Fatalf("underlying Close calls=%d closed=%v; want 1, true", closer.calls, file.IsClosed())
+		}
+	})
+}
 
 func TestNewFileSharedEndpointIdentityComparison(t *testing.T) {
 	t.Run("equal comparable values are shared", func(t *testing.T) {
