@@ -8807,3 +8807,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 验证权限收紧后新创建的 Identity alias 加入同一共享状态，且不能恢复已撤销的读取/执行权限。
 - 仅修改既有 object/object_test.go，无新增测试文件、无生产代码修改。
 - 测试提交：12da041e2db133f5a8a87b863dbf3250fc52739d。定向测试、object 包测试及全仓测试尚未执行；忽略 CI，不宣称测试通过。
+
+
+## Increment 2336 — 2026-12-22: File.Close 与进行中的端点 I/O
+
+- 审查 object/file.go，确认 Read、Write、Close 均在同一把 File.mu 下执行，且锁覆盖底层 Reader/Writer/Closer 调用；因此 Close 应等待正在进行的 I/O 完成。
+- 现有并发测试已覆盖 Close 与 Close、CloseError 与 Close 的互斥及首次错误保留；本增量避免重复增加同类用例，下一步专门验证 Read/Write 与 Close 的交错。
+- 本次仅新增增量计划，不修改生产代码或测试代码；不声称运行测试。
+- 计划：docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md。
