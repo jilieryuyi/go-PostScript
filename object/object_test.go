@@ -19975,6 +19975,84 @@ func TestReadWriteFileSharedPartialFlushRetriesPreserveDeferredReadErrorOrder(t 
 	}
 }
 
+
+func TestReadWriteFilePartialWriteFlushFailurePreservesPushbackOrder(t *testing.T) {
+	writeErr := errors.New("partial shared write before flush")
+	flushErr := errors.New("shared flush failed after publishing partial write")
+	stream := &sharedFlushAppendStream{
+		readable:   []byte("a"),
+		eofWithData: true,
+		writeLimit: 1,
+		writeErr:   writeErr,
+		flushErr:   flushErr,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !file.HasDeferredDataEOF() {
+		t.Fatal("initial Read did not defer data-bearing EOF")
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	if n, err := file.Write([]byte("bc")); n != 1 || !errors.Is(err, writeErr) {
+		t.Fatalf("partial Write = %d, %v; want one committed byte and original error", n, err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending || file.eof || file.pendingErr != nil {
+		t.Fatalf("state after partial Write: pending=%v byte=%q coalesce=%v eof=%v pendingErr=%v; want retained pushback and reopened input",
+			file.hasPending, file.pendingByte, file.coalescePending, file.eof, file.pendingErr)
+	}
+
+	if err := file.Flush(); !errors.Is(err, flushErr) {
+		t.Fatalf("first Flush = %v; want publication error", err)
+	}
+	if stream.flushes != 1 || string(stream.readable) != "b" || len(stream.staged) != 0 {
+		t.Fatalf("after failed Flush: flushes=%d readable=%q staged=%q; want b published once",
+			stream.flushes, stream.readable, stream.staged)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending || file.IsClosed() {
+		t.Fatalf("state after failed Flush: pending=%v byte=%q coalesce=%v closed=%v; want pushback retained and coalescing enabled",
+			file.hasPending, file.pendingByte, file.coalescePending, file.IsClosed())
+	}
+
+	var combined [2]byte
+	if n, err := file.Read(combined[:]); n != 2 || err != nil || string(combined[:]) != "ab" {
+		t.Fatalf("Read pushback with published prefix = %d, %q, %v; want ab in order", n, combined[:n], err)
+	}
+	if file.hasPending || file.coalescePending || !file.HasDeferredDataEOF() {
+		t.Fatalf("state after combined Read: pending=%v coalesce=%v deferredEOF=%v; want pushback cleared and data EOF deferred",
+			file.hasPending, file.coalescePending, file.HasDeferredDataEOF())
+	}
+
+	stream.writeLimit = 0
+	stream.writeErr = nil
+	if n, err := file.Write([]byte("c")); n != 1 || err != nil {
+		t.Fatalf("Write suffix after partial failure = %d, %v; want 1, nil", n, err)
+	}
+	stream.flushErr = nil
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush after suffix Write = %v", err)
+	}
+	if stream.flushes != 2 || len(stream.readable) != 0 || len(stream.staged) != 0 || string(stream.readBytes) != "bc" {
+		t.Fatalf("final stream state: flushes=%d readable=%q staged=%q consumed=%q; want 2 flushes, empty buffers, consumed bc",
+			stream.flushes, stream.readable, stream.staged, stream.readBytes)
+	}
+	if !file.eof || file.pendingErr != io.EOF || file.hasPending || file.coalescePending || file.IsClosed() {
+		t.Fatalf("final File state: eof=%v pendingErr=%v pending=%v coalesce=%v closed=%v; want stable Flush EOF and open file",
+			file.eof, file.pendingErr, file.hasPending, file.coalescePending, file.IsClosed())
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after retry Flush = %d, %v; want stable EOF", n, err)
+	}
+}
+
 func TestReadWriteFileSharedFlushFailurePreservesPushbackAndDeferredReadError(t *testing.T) {
 	readErr := errors.New("deferred shared read error across output flush failure")
 	flushErr := errors.New("shared output flush publishes then fails")
