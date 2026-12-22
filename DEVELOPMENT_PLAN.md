@@ -11215,3 +11215,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s`；当前接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归矩阵与计划记录已提交，Go 运行验证待执行（约 85%）。
 - 计划归档：`docs/plans/2026-12-23-failed-discard-write-preserves-shared-eof-increment-2497.md`。
+
+
+## Increment 2498 — 修正共享 EOF 后 UnreadByte 资格断言
+- [x] 定位 Increment 2496 回归：零字节 EOF 读取已按 Read 契约撤销 `canUnread`，旧断言错误期待仍为 true。
+- [x] 修正既有 `TestReadWriteFileClearsSharedEOFAfterSuccessfulWrite`，空 discard-unread 写入继续保持 EOF，且不制造 pushback。
+- [x] 验证 EOF 后 `UnreadByte` 返回 unavailable-byte 错误，拒绝操作不改变 EOF/pushback 状态。
+- [x] 保留后续成功写入重新开启共享 EOF epoch 的原有验证。
+- [ ] 执行专项测试与全仓 Go 测试；当前接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：断言修正和文档记录已提交，Go 运行验证待执行（约 85%）。
+- 计划归档：`docs/plans/2026-12-23-shared-eof-unread-eligibility-expectation-increment-2498.md`。
