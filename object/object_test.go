@@ -30796,3 +30796,76 @@ func TestFileBytesAvailableSerializesWithInFlightSharedWrite(t *testing.T) {
 		t.Fatal("BytesAvailable or Write unexpectedly closed the File")
 	}
 }
+
+
+func TestFileBytesAvailableSerializesWithInFlightSharedWriteDiscardingUnread(t *testing.T) {
+	stream := &blockingSharedReadWriteFile{
+		writeStarted: make(chan struct{}),
+		writeRelease: make(chan struct{}),
+		readStarted:  make(chan struct{}),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(stream.unblock)
+
+	writeResult := make(chan error, 1)
+	go func() {
+		n, err := file.WriteDiscardingUnread([]byte("payload"))
+		if err == nil && n != len("payload") {
+			err = fmt.Errorf("WriteDiscardingUnread() = %d, nil; want %d", n, len("payload"))
+		}
+		writeResult <- err
+	}()
+	select {
+	case <-stream.writeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("WriteDiscardingUnread did not enter the blocking shared endpoint")
+	}
+
+	availableStarted := make(chan struct{})
+	availableResult := make(chan struct {
+		count int64
+		err   error
+	}, 1)
+	go func() {
+		close(availableStarted)
+		count, err := file.BytesAvailable()
+		availableResult <- struct {
+			count int64
+			err   error
+		}{count: count, err: err}
+	}()
+	select {
+	case <-availableStarted:
+	case <-time.After(time.Second):
+		t.Fatal("BytesAvailable goroutine did not start")
+	}
+	select {
+	case result := <-availableResult:
+		t.Fatalf("BytesAvailable completed while WriteDiscardingUnread was blocked: %d, %v", result.count, result.err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	stream.unblock()
+	select {
+	case err := <-writeResult:
+		if err != nil {
+			t.Fatalf("in-flight WriteDiscardingUnread: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for WriteDiscardingUnread completion")
+	}
+	select {
+	case result := <-availableResult:
+		if result.err != nil || result.count != -1 {
+			t.Fatalf("BytesAvailable after WriteDiscardingUnread = %d, %v; want -1, nil for unknown reader", result.count, result.err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("BytesAvailable did not complete after WriteDiscardingUnread released the File lock")
+	}
+	if file.IsClosed() {
+		t.Fatal("BytesAvailable or WriteDiscardingUnread unexpectedly closed the File")
+	}
+}
