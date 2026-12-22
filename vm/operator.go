@@ -4766,6 +4766,11 @@ func operatorReadHexString(c *ExecutionContext) error {
 	for len(decoded) < target.Len() {
 		value, readErr := readStreamByte(file, "readhexstring")
 		if readErr == io.EOF {
+			if !hasHigh && len(decoded) == 0 && file.HasCloser() {
+				if closeErr := file.Close(); closeErr != nil {
+					return fmt.Errorf("vm: readhexstring: close at EOF: %w", closeErr)
+				}
+			}
 			if hasHigh {
 				decoded = append(decoded, high<<4)
 			}
@@ -4959,6 +4964,13 @@ func operatorReadString(c *ExecutionContext) error {
 	for len(data) < target.Len() {
 		value, readErr := readStreamByte(file, "readstring")
 		if readErr == io.EOF {
+			// Empty-input EOF has no partial result to commit. Surface a host
+			// close failure before changing the destination or operand stack.
+			if len(data) == 0 && file.HasCloser() {
+				if closeErr := file.Close(); closeErr != nil {
+					return fmt.Errorf("vm: readstring: close at EOF: %w", closeErr)
+				}
+			}
 			break
 		}
 		if readErr != nil {
