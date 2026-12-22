@@ -3254,3 +3254,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Confirmed both readstring and readhexstring EOF assertions now require open / zero Close calls, followed by one explicit Close.
 - [ ] Go tests not run locally; CI ignored.
 - Follow-up test commit: 12a037dd8759a55c81c48d6466baa894b7f80827.
+
+
+## Increment 2158 — IMPLEMENTED / VALIDATION PENDING
+- [x] Corrected partial destination expectation in string-reader EOF tests: the destination is modified in place, with "Az" expected after reading "A" into "zz".
+- [x] Retained file ownership assertions (open / zero Close calls at EOF) and explicit host Close-error propagation.
+- [x] Confirmed latest main already has the corrected readstring lifecycle assertion; the reported closed / 1 result indicates a stale checkout.
+- [ ] Go tests not run locally; CI ignored.
+- Test commit: 7196e2e9929e8a9c9cd248d096be64ad7c2045e4.
+- Plan: docs/plans/2026-12-22-correct-string-reader-partial-destination-eof-expectation-increment-2158.md.
