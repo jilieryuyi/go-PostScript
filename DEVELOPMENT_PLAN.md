@@ -8801,3 +8801,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行 VM 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：生产逻辑已提交 main；未执行 Go 测试。用户日志中的永久字典错误文本仍是旧版本，需确认本地工作树已同步到包含 Increment 2282/2283 的最新 main。
 - 代码提交：b6514030bd65c0a1c8945a4edda00a1f7ba0ad45。
+
+
+### Increment 2284 — 修复空 operand stack 上的 panic 副作用保留
+
+- [x] 修复 panic callback 的 operand suffix 检测：不再用 `reflect.DeepEqual` 比较 nil 空快照与非 nil 零长度前缀，改为按元素验证已有前缀；空栈 callback 成功 Push 后再 panic 时，正确保留该 Push。
+- [x] 在识别 `operatorPanicError` 时先恢复 callback 篡改的 dispatch steps 到调用前值，随后由 Execute 事务清理统一恢复到本次 Execute 的入口 steps；避免 callback 将 steps 清零后重新计入 panic dispatch。
+- [x] 继续复用 `vm/vm_test.go` 中 `TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries` 与 `TestExecutePanicRestoresExecutionBudgetAndRandomState`，不新增测试文件。
+- [ ] 执行上述两个 panic 专项测试。
+- [ ] 执行 `TestExecuteRestoresPermanentMetadataAfterLaterExecutionFailure`，确认本地工作树包含 Increment 2283 的延迟错误优先级修复；当前用户日志中的错误文本 `operator modified permanent dictionary metadata` 与最新 main 的 `operator modified permanent dictionary stack metadata` 不一致。
+- [ ] 执行 VM 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：修复已提交 main；未执行 Go 测试，等待用户同步最新 main 后验证。
+- 代码提交：33188c24470671bbccf9e6f7f389ba11d70f4b53。
