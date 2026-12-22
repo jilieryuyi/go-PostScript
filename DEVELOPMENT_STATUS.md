@@ -5841,3 +5841,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 原断言只比较 `c`，错误地把累计字段当成本次 Flush 的局部记录；现改为比较 `abc` 并更新诊断文案。
 - 测试提交：`b656cc7dc7d5cc971d66a10bcfd65fed2ca038df`；计划提交：`02a4a06cf3dab49bf254b96803d8833b0625fd39`。
 - [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
+
+
+## Increment 2568 — RETRY SUFFIX ASSERTION COMMITTED / GO TEST RUN PENDING
+- retry Flush 前明确记录 host 累计读取历史 `ab`；retry 后断言累计历史 `abc` 且本次新增后缀严格为 `c`。
+- 该断言比单独检查最终 `abc` 更精确，可定位 retry drain 是否重复消费或误消费此前已读字节。
+- 测试提交：`3553027b6dff4c9682ed8b92bfe774e2979541e6`。
+- [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
