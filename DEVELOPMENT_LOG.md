@@ -7793,3 +7793,13 @@
 - 未修改生产代码，未新增测试文件。
 - 测试提交：`7a4db8db4a11651c8adbd42e5f5ee959078b7d9a`。
 - 本轮未执行本地 Go 测试；定向及全仓验证待执行。CI 结果忽略，不宣称测试通过。
+
+
+## 2026-12-22 — Increment 2354：连续短写与 deferred read-error 顺序
+- 在 `object/object_test.go` 同一共享 File 测试组新增 `TestReadWriteFileRepeatedShortSharedWritesPreserveDeferredReadErrorOrdering`。
+- 测试保留 pushback `a` 与 deferred non-EOF read error，连续调用 `Write("bcde")`、`Write("cde")`、`Write("de")`、`Write("e")`；既有 fixture 每次只提交一个字节。
+- 验证每次写入只提交当前后缀首字节，前三次返回 `io.ErrShortWrite`，最后一次成功；最终输出严格为 `bcde`，没有重复前缀。
+- 验证 BytesAvailable 在错误交付前仅报告 pushback（1），pushback 消费后且错误仍pending时为0，错误交付后报告4个已提交字节。
+- 未修改生产代码，未新增测试文件。
+- 测试提交：`28dac11858fc1fbd7cdcadea45cc0bed5b16b0ff`。
+- 本轮未执行本地 Go 测试；定向及全仓验证待执行。CI 结果忽略，不宣称测试通过。
