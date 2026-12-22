@@ -428,9 +428,12 @@ func (f *File) write(p []byte, discardUnread bool) (int, error) {
 	if len(p) == 0 {
 		return 0, nil
 	}
-	// Validate the writer count before changing read-side state. A malformed
-	// count is not a committed write and must preserve UnreadByte eligibility,
-	// pushback, and deferred reader errors for a safe retry.
+	// Discard-unread writes revoke UnreadByte eligibility as soon as the
+	// attempt begins, even if the writer later reports an invalid count.
+	// Ordinary writes defer this transition until the count is validated.
+	if discardUnread {
+		f.canUnread = false
+	}
 	n, err := f.writer.Write(p)
 	if n < 0 || n > len(p) {
 		countErr := fmt.Errorf("object: writer returned invalid count %d for buffer length %d", n, len(p))
