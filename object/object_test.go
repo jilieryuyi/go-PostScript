@@ -28577,8 +28577,8 @@ func TestFileWriteDiscardingUnreadZeroProgressRetryPreservesDeferredReadError(t 
 		t.Fatalf("state after zero-progress write: pushback=%v byte=%q canUnread=%v pendingErr=%v; want a retained, unread eligibility revoked, and deferred read error",
 			file.hasPending, file.pendingByte, file.canUnread, file.pendingErr)
 	}
-	if err := file.UnreadByte(); err == nil || !strings.Contains(err.Error(), "no byte is available to unread") {
-		t.Fatalf("UnreadByte after zero-progress WriteDiscardingUnread = %v; want unavailable-byte error", err)
+	if err := file.UnreadByte(); err == nil || !strings.Contains(err.Error(), "already has an unread byte") {
+		t.Fatalf("UnreadByte after zero-progress WriteDiscardingUnread = %v; want existing-pushback error", err)
 	}
 	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || !errors.Is(file.pendingErr, readErr) {
 		t.Fatalf("state after rejected UnreadByte: pushback=%v byte=%q canUnread=%v pendingErr=%v; want original pushback and deferred error unchanged",
