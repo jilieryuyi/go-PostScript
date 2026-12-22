@@ -10846,3 +10846,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
 - [x] 忽略 CI 结果。
 - 完成度：代码修改及远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2461 — Preserve unread eligibility across failed input Flush drain
+- [x] Reproduced the reported state transition in the existing `TestReadWriteFileFlushRetryPreservesPushbackAfterInputDrainError`: a queued wrapper pushback byte was incorrectly invalidated when the host reader advanced before returning a drain error.
+- [x] Updated `File.Flush` so deferred input errors and partial Discard/Read progress invalidate stale unread history only when no wrapper-level pushback byte remains queued.
+- [x] Successful input Flush still clears pushback and unread eligibility after reaching EOF; failed Flush preserves the queued byte and permits retry.
+- [x] Reused the existing regression in `object/object_test.go`; no new test file.
+- [ ] Focused and full local Go tests pending; CI results ignored.
