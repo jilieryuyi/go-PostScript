@@ -8750,3 +8750,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - The latest report repeats the prior linker failure resizing `parser.test.exe` and compiler archive write failures for `object` and `vm`. No source-level compile error or assertion failure is shown.
 - The reported invocation remains `go test ./...`; it does not show that the prior `-p 1` and temporary/cache relocation procedure was applied. Added a same-shell PowerShell setup and a hard verification gate using `[System.IO.Path]::GetTempPath()` before retrying.
 - Require the user to verify the active temp/cache paths and available space, then run focused and serial full tests in that same shell. No speculative code changes; CI ignored.
+
+
+## Increment 2258 — 2026-12-22: file and binary string regression fixes
+- New test output is no longer a disk-full build failure; it reports 52 assertion failures, with the supplied tail showing three distinct cases.
+- In `object/file.go`, `BytesAvailable` now recognizes pending EOF after the pushed-back byte has been consumed without requiring `canUnread` to be false. That flag describes read history, not a queued byte.
+- Added `WriteDiscardingUnread` backed by the same locked write implementation. Direct `File.Write` continues preserving shared pushback (existing contract); stream `writestring` and `writehexstring` discard it after at least one byte is committed.
+- In `vm/vm_test.go`, binary search parts are compared with `bytes.Equal`, since nil and empty zero-length slices have identical byte content. Added a direct object-level regression in the existing object test file.
+- The complete 52-failure output was not supplied, so only the three displayed failures have been specifically addressed. Focused/full test execution remains pending; CI ignored.
