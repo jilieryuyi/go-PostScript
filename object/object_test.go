@@ -21157,17 +21157,16 @@ func TestFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 	}
 
 	var early []queryResult
+	earlyBeforeRelease := false
 	select {
 	case result := <-results:
 		early = append(early, result)
+		earlyBeforeRelease = true
 	case <-time.After(20 * time.Millisecond):
 	}
 	close(closer.release)
 	if err := <-closeDone; err != nil {
 		t.Fatalf("Close: %v", err)
-	}
-	for len(early)+0 < 0 {
-		// Keep the result collection below independent of scheduling order.
 	}
 	for i := len(early); i < len(queries); i++ {
 		select {
@@ -21179,6 +21178,9 @@ func TestFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 	}
 	if len(early) != len(queries) {
 		t.Fatalf("state query results = %d; want %d", len(early), len(queries))
+	}
+	if earlyBeforeRelease {
+		t.Fatal("a state query completed while Close was blocked; want queries serialized behind Close")
 	}
 	for _, result := range early {
 		if result.name == "Access" && result.access != FileReadWrite {
