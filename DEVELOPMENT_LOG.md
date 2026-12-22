@@ -7165,3 +7165,11 @@
 - 当前错误报告与远程 main 测试断言仍不一致，两个 token 名称失败尤其表明执行测试的工作树可能落后于 main。同步到最新 main 后重跑专项测试，若仍失败请提供 commit SHA。
 - 未执行本地 Go 测试；CI 忽略。
 - 计划：docs/plans/2026-12-22-token-close-error-preflight-increment-2172.md。
+
+
+## 2026-12-22 — Increment 2173：CR Pushback 字面名称样例与 Token 扫描边界保护
+- 用户报告 CR pushback 组合测试中的 token 返回 NameKind，而断言只允许 LiteralNameKind 或 StringKind。检查测试输入发现两个相关场景均使用未转义的 x，却要求字面名称；按 PostScript 语义，未转义 x 是可执行 NameKind。为保留该测试原本验证字面名称的意图，将对应输入改为 /x，而不是错误改变解析器名称分类。
+- 同时在 scanFileToken 入口增加终态 CloseError 检查，与 operatorFileToken 的前置检查形成边界保护；失败关闭后的直接扫描调用也返回 closed-file error，不会把终态错误当作 EOF。
+- 修改 vm/operator.go 与现有 vm/vm_test.go，不新增测试文件。
+- 本轮未运行本地 Go 测试；需同步 main 后运行专项与完整测试。忽略 CI。
+- 计划：docs/plans/2026-12-22-token-cr-pushback-close-boundary-increment-2173.md。
