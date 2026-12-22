@@ -8077,3 +8077,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：测试 fixture/断言修正已提交，运行验证待完成。
 - 提交：`c400c7c941741caf12def041022915f6734fb2b1`。
 - 计划归档：`docs/plans/2026-12-22-file-token-bos-string-name-endian-increment-2188.md`。
+
+ 
+## Increment 2189 — BOS 后续 ASCII 对象测试修正
+
+- [x] 修正 little-endian extended BOS 头部字段位置，统一使用已验证的布局 `type, 0, 1, 0, 16, 0, 0, 0`。
+- [x] little-endian 整数记录按小端序编码。
+- [x] BOS wrapper 同时支持 runtime `*object.Array` 和 inline `Children`，并通过 Len/Get 或 Children 验证唯一根对象 42。
+- [x] 裸名称 `x` 按可执行 `NameKind` 断言；尾部补空格 delimiter。
+- [x] 复用现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- [ ] 专项与全量 Go 测试待执行；忽略 CI。
+- 状态：测试修正已提交，运行验证待完成。
+- 提交：`343de1d8515a3c4ea992b7df80868d651140b5c2`。
+- 计划归档：`docs/plans/2026-12-22-file-token-bos-ascii-object-increment-2189.md`。
