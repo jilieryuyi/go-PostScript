@@ -7312,3 +7312,12 @@
 - 将既有测试断言改为 `NameKind` 并显式检查 `Executable=true`，未改输入或生产代码。
 - 无新增测试文件。提交：`18918fd34d596985b40d61b510c4928d535edd63`。专项和全量 Go 测试尚未执行；忽略 CI。
 - 计划：`docs/plans/2026-12-22-file-token-following-executable-name-increment-2187.md`。
+
+ 
+## 2026-12-22 — Increment 2188：修正 BOS + ASCII string/name 测试
+- 用户报告 227 个失败，集中于 `TestTokenFileOperatorBOSFollowedByASCIIStringAndName`。
+- 失败证据显示两类问题：BOS 结果是 `*object.Array` 而测试只读 `Children`；little-endian normal/extended fixture 误用 big-endian header / integer bytes，造成 extended length 被错误解释；另裸 `x` 应为可执行 NameKind。
+- 修正测试 fixture 按 129/131 编码小端 BOS 头和整数记录；BOS 断言兼容 runtime/inline array；裸名称期望改为 NameKind + Executable；末尾加空白 delimiter。
+- 仅改 `vm/vm_test.go`，不改生产逻辑，不新增文件。提交：`c400c7c941741caf12def041022915f6734fb2b1`。
+- 专项和全量 Go 测试尚未执行，不能宣称通过；忽略 CI。
+- 计划：`docs/plans/2026-12-22-file-token-bos-string-name-endian-increment-2188.md`。
