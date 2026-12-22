@@ -4069,3 +4069,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归实现与静态审查 100%；本地 Go 运行验证待执行（整体约 85%）。
 - 测试提交：16485f9eddf096b5cb8bda7f2b6b01cd629ab2d9。
 - 计划归档：docs/plans/2026-12-22-concurrent-file-close-error-retention-increment-2329.md。
+
+
+## Increment 2330 — CloseError query serialization
+- [x] 修复 Increment 2329 测试构造错误：只读 File 必须提供非 nil reader，现使用空 reader。
+- [x] 扩展既有 TestConcurrentFileClosePreservesFirstCloseError，检查 CloseError 在底层 Close 阻塞期间不会提前返回。
+- [x] 验证 CloseError 等待关闭完成后返回首次底层关闭错误。
+- [x] 保留第二次 Close 等待、返回 nil，以及底层 Close 仅执行一次的断言。
+- [ ] 本地执行定向并发 Close 测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s；忽略 CI。
+- 完成度：测试修复、扩展与静态审查 100%；本地 Go 运行验证待执行（整体约 85%）。
+- 测试构造修复提交：0f135746f1fb58e340736ec27e19f81c118a0689。
+- 并发 CloseError 测试提交：95218d2516530817a5f762c0fe572aa35e9fd057。
+- 计划归档：docs/plans/2026-12-22-close-error-query-serialization-increment-2330.md。
