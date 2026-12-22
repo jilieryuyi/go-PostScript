@@ -478,13 +478,6 @@ func (f *File) write(p []byte, discardUnread bool) (int, error) {
 	// host-read history when it is consumed.
 	f.canUnread = false
 	f.pendingCanUnread = false
-	if f.hasPending {
-		// A valid write attempt changes the shared endpoint's logical input
-		// history even when it makes no host-side progress. Keep queued
-		// pushback deliverable, but do not let its delivery revive the
-		// pre-write UnreadByte snapshot.
-		f.pendingUnreadRevoked = true
-	}
 	if !f.sharedIO || (discardUnread && n > 0) {
 		f.hasPending = false
 		f.coalescePending = false
