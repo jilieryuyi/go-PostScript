@@ -9512,3 +9512,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 忽略 CI 结果。
 - 代码提交：`816a77cba5c5a295b0427b256cde93f2c0755ee2`。
 - 计划：`docs/plans/2026-12-22-shared-flush-no-progress-recovery-increment-2313.md`。
+
+
+### Increment 2314 — Preserve shared pushback across interrupted Flush
+
+- [x] 审计共享 writer Flush 发布数据、已有 data+EOF 与 pushback 同时存在时的 `coalescePending` 状态迁移。
+- [x] 在现有 `object/object_test.go` shared Flush 测试组增加组合回归：输入侧 100 次空读中断后，pushback 字节、UnreadByte 资格和 EOF 重开状态均保留。
+- [x] 验证重试成功后 Flush 才清理 pushback，并建立稳定 EOF，文件保持打开。
+- [x] 未发现需要修改生产代码的确定性缺陷；没有新增测试文件。
+- [ ] 定向、Object 包及全仓 Go 测试待本地执行；未宣称通过。
+- [x] 忽略 CI 结果。
+- 测试提交：`f37296f937d26707e59ac0e6e7aee409e0c66f66`。
+- 计划：`docs/plans/2026-12-22-shared-pushback-flush-interruption-increment-2314.md`。
