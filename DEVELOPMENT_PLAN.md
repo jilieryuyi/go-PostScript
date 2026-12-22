@@ -8659,3 +8659,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 运行 `go test ./lexer -run TestLexBOSAllRecoveryAcrossMultipleMalformedSequences -count=1 -v` 及完整 `go test ./... -count=1 -v -timeout 10s`。用户报告另有 Windows 构建临时目录磁盘空间不足；需先释放磁盘空间再判断构建结果。忽略 CI。
 - 状态：测试断言修正已提交 main；专项与全量测试待本地执行。
 - 提交：2f3fc7c614c3c5d11c0cf919e0fe0e63072dd7f9。
+
+
+## Increment 2251 — 统一第二处损坏 BOS 错误断言
+- [x] 继续审查 Increment 2250 的多重损坏恢复用例，发现第二个损坏 BOS 与第一个使用相同的短 payload（两个数字加行结束符），同样在对象记录边界校验处失败。
+- [x] 将第二次错误断言从不可能到达的 `undefined type code` 改为实际且稳定的 `top-level object count exceeds sequence bounds`，保留错误起始位置、第二个 header 后游标及后续 All() 恢复验证。
+- [ ] 运行 `go test ./lexer -run TestLexBOSAllRecoveryAcrossMultipleMalformedSequences -count=1 -v`；随后运行完整 `go test ./... -count=1 -v -timeout 10s`。若仍遇到 Windows 临时目录磁盘不足，先清理临时目录/释放空间再执行。忽略 CI。
+- 状态：第二处测试断言已提交 main；专项及全量测试待本地执行。
+- 提交：b04534d91b81c2ef5cbfbe2106764deac1cbff00。
