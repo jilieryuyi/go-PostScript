@@ -50211,9 +50211,22 @@ func TestFlushFileOperatorSharedPublishThenErrorPreservesOperandAndReadability(t
 		t.Fatalf("file after publishing flush error: closed=%v flushes=%d; want open / 1", file.IsClosed(), endpoint.flushes)
 	}
 
+	// Recover the endpoint's transient error and retry flushfile before reading.
+	// The already-published byte must survive the retry and must not be duplicated.
+	endpoint.flushErr = nil
+	if err := interpreter.Execute(flushProgram); err != nil {
+		t.Fatalf("flushfile retry after publish-then-error: %v", err)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) {
+		t.Fatalf("operands after successful retry = %#v; want sentinel only", context.OperandStack.values)
+	}
+	if endpoint.flushes != 2 || len(endpoint.pending) != 0 {
+		t.Fatalf("endpoint after retry: flushes=%d pending=%q; want 2 / empty", endpoint.flushes, endpoint.pending)
+	}
+
 	readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
 	if err := interpreter.Execute(readProgram); err != nil {
-		t.Fatalf("read published byte after flushfile error: %v", err)
+		t.Fatalf("read published byte after flushfile retry: %v", err)
 	}
 	want := []object.Object{
 		sentinel,
@@ -50225,6 +50238,16 @@ func TestFlushFileOperatorSharedPublishThenErrorPreservesOperandAndReadability(t
 	}
 	if endpoint.readable.Len() != 0 {
 		t.Fatalf("published bytes remaining after read = %q; want empty", endpoint.readable.String())
+	}
+	if err := interpreter.Execute(readProgram); err != nil {
+		t.Fatalf("read after consuming published byte: %v", err)
+	}
+	want = append(want[:1], object.Object{Kind: object.BooleanKind, Value: false})
+	if !reflect.DeepEqual(context.OperandStack.values, want) {
+		t.Fatalf("stack after second read = %#v; want sentinel and false EOF result", context.OperandStack.values)
+	}
+	if endpoint.readable.Len() != 0 || len(endpoint.pending) != 0 {
+		t.Fatalf("endpoint after second read: readable=%q pending=%q; want empty", endpoint.readable.String(), endpoint.pending)
 	}
 }
 
