@@ -9931,3 +9931,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归测试、fixture 扩展及静态审查完成，运行验证待执行（约 80%）。
 - 测试提交：2babb8ec35c3b2bcd6e1b75dfd2cead10c791486。
 - 计划归档：`docs/plans/2026-12-22-shared-flush-repeated-invalid-reader-count-retry-increment-2382.md`。
+
+
+## Increment 2383 — 共享非法 Write count 保留 Pushback 后的 Data-bearing EOF
+
+- [x] 审计共享 ReadWrite endpoint 的非法 writer count 路径及现有 pushback/EOF 测试。
+- [x] 识别覆盖缺口：既有非法共享 Write 测试覆盖普通 pushback 与普通 EOF，但未验证 data+EOF 已延迟、字节被 UnreadByte 推回时，非法 writer count 是否保留延迟 EOF。
+- [x] 扩展既有 `sharedInvalidCountWithPendingEndpoint` fixture，按开关让首次 Read 返回 `a, io.EOF`；默认行为不变。
+- [x] 在既有 FileWrite/ReadWrite 测试组新增子测试 `invalid shared writer count preserves deferred data EOF behind pushback`。
+- [x] 验证非法 Write count 不清除 pushback 字节、`pendingErr == io.EOF`、`pendingDataEOF` 与 EOF 状态；延迟 EOF 仍可查询。
+- [x] 验证先重新读取 pushback 字节，再交付 EOF；文件保持开放，延迟 Data EOF 标记按预期清除。
+- [x] 仅修改既有 object/object_test.go，复用 fixture；未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归测试与静态核对完成，运行验证待执行（约 80%）。
+- 测试提交：`e411dd2a272bebc0b1672773a6b6aff9f49da383`（后续整理提交：`ab467e481177da14e78552c9a065af75dd0b4ea6`）。
+- 计划归档：`docs/plans/2026-12-22-shared-invalid-write-count-deferred-eof-increment-2383.md`。
