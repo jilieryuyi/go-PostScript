@@ -9670,3 +9670,5 @@
 - 复核并修正 pushback 与读取历史断言：保留/交付的 pushback 是 `a)，host Read history 是 `ac)（初始 `a) 与 retry 的 `c)）。修正提交：`24cd33b9cf653898b90d8bc60d5d605108c4c559`。
 
 - 用户报告首轮 Flush 返回 retry drain error。根因是 fixture 初始即配置 `readErr`，初始 Read 先消费数据并缓存 deferred error；Flush 按既有契约在 pending non-EOF error 存在时提前返回，未执行 Discard。将 `readErr` 改为初始 Read/Unread 后再注入，使错误仅在 retry drain 时产生。修复提交：`f5380562109650e252a3cccf94d9a11c45867165`。
+
+- 第二次用户回报表明首次 Flush 仍进入 retry drain。根因是初始 `file.Read` 已触发一次 `Buffered()`，因此首次 Flush 实际是第二次 probe，过早命中 zero-buffer 条件。将 fixture 改为按调用阈值控制（第 2 次仍报告真实长度，第 3 次起返回 0），并更新计数断言。提交：`208adb9ac47cf9b09b97bf8a6604f81cd40609d6`。
