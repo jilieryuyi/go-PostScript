@@ -8649,3 +8649,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行定向测试、object 包测试及全量 Go 测试；运行验证待执行。
 - [x] 忽略 CI 结果。
 - 完成度：回归用例与静态审查完成，运行验证待执行（约 85%）。
+
+
+### Increment 2440 — Flush 与底层 Close 双重失败的并发错误可见性
+
+- [x] 扩展既有共享 File 状态查询回归，同时配置 Flush 错误与底层 Close 错误。
+- [x] 验证 Close 仍会在 Flush 失败后继续关闭底层 endpoint。
+- [x] 验证底层 Close 阻塞期间，IsClosed/CanRead/CanWrite/HasCloser/CloseError 查询均不能提前返回。
+- [x] 释放底层 Close 后，验证 File.Close 返回同时包含 Flush 与 Close 两个原因的 joined error。
+- [x] 验证并发及后续 CloseError 返回同一 joined error，且 errors.Is 可分别识别两个原始错误。
+- [x] 验证重复 Close 返回 nil、不重复调用 Flush/Close，并保留首次 Close 的 joined error。
+- [x] 复用 object/object_test.go 与现有 fixture，不新增文件、不修改生产代码。
+- [ ] 执行定向测试、object 包测试及全量 Go 测试；运行验证待执行。
+- [x] 忽略 CI 结果。
+- 完成度：回归扩展与静态审查完成，运行验证待执行（约 85%）。
