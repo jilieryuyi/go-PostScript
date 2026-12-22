@@ -1386,6 +1386,29 @@ func TestForOperatorFractionalAndMixedNumericRanges(t *testing.T) {
 	}
 }
 
+func TestForOperatorExitOnFinalIteration(t *testing.T) {
+	context, _ := NewExecutionContext(8, 2, 40)
+	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "exit", Executable: true},
+		}},
+		{Kind: object.NameKind, Value: "for", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("exit on final for iteration left %d operands, want 1", context.OperandStack.Len())
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(7) {
+		t.Fatalf("final for value before exit=%#v,%v, want 7", got, err)
+	}
+}
+
 func TestForOperatorExitAndExecutionBudget(t *testing.T) {
 	context, _ := NewExecutionContext(16, 2, 80)
 	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
