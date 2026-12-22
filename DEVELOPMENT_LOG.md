@@ -8350,3 +8350,12 @@
 - 只修改 object/object_test.go，无生产代码与新增测试文件。
 - 测试提交：37ac1ed6e485c63270a84ac88db53282d5b48793。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2436：并发 Close 等待部分 Flush 并提交剩余输出
+- 新增回归：共享 ReadWrite endpoint 首次 Flush 仅发布 A 后阻塞并返回错误；并发 Close 必须等待 File 锁。
+- 释放首次 Flush 后，Close 再次 Flush 提交剩余 B，验证最终输出严格为 AB，Flush/Close 调用次数为 2/1。
+- 验证 Close 完成后 Write 被拒绝，且 endpoint 输出、暂存区和调用计数不再变化。
+- 只修改 object/object_test.go，复用既有 fixture，无生产代码与新增测试文件。
+- 测试提交：4489ecef76f5630627f5c48e45ab6873bd88d10d。
+- 本地 Go 测试尚未执行；CI 结果忽略。
