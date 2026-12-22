@@ -11758,3 +11758,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修正既有测试断言，无生产代码修改、无新增文件/函数/fixture。
 - [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
 - 完成度：错误断言修正及开发记录已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2552 — 修正部分 Flush 前缀发布后的 staged 剩余长度
+
+- [x] 修正既有 `TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDelivered`：第一次 partial Flush 发布 `ag` 后，追加写入 `!` 尚未发生，staged 实际为 `ain`，因此该轮剩余长度应为 3；追加后才变为 `ain!`（长度 4）。
+- [x] 后续两轮 partial Flush 的 staged 剩余长度仍分别为 2、0；累计发布内容与最终输出断言保持不变。
+- [x] 仅修正既有 `object/object_test.go` 中的断言；无生产代码修改、无新增测试文件/函数/fixture。
+- [ ] 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：失败根因定位与测试断言修正 100%；运行验证待本地执行（约 85%）。
