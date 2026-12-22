@@ -7185,3 +7185,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no new test file or production change.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-closefile-combined-errors-invariants-increment-2092.md.
+
+## Increment 2093 — closefile access-mode and optional endpoint matrix
+- [x] Add a table-driven VM regression for read-only, write-only, and read-write files using endpoints without Flush support.
+- [x] Cover an absent optional io.Closer and verify closefile still succeeds.
+- [x] Verify initial access capabilities, stack sentinel preservation, terminal capability revocation, and exactly-once/no-op host close behavior.
+- [x] Reuse vm/vm_test.go; no new test file or production change.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-closefile-access-mode-endpoint-matrix-increment-2093.md.
