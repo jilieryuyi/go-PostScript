@@ -180,7 +180,7 @@ func (f *File) Read(p []byte) (int, error) {
 		// pushback was queued. Preserve stream ordering by returning the
 		// pushed-back byte alone; the next Read observes endpoint data. For
 		// independent readers, use the remaining buffer to validate/read ahead.
-		if f.pendingErr != nil || f.eof || len(p) == 1 || f.sharedIO {
+		if f.pendingErr != nil || f.eof || len(p) == 1 || (f.sharedIO && !f.coalescePending) {
 			f.coalescePending = false
 			return 1, nil
 		}
