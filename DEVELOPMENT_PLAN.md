@@ -10944,3 +10944,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 对齐既有 TestFileFlushInvalidatesUnreadAfterPartialInputProgress/reader_drain_returns_data_and_error 断言；不新增测试文件。
 - [ ] 运行该失败子测试、pushback 错误重试对照测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；Go 命令当前不可由 GitHub 文件接口执行，CI 忽略。
 - 完成度：生产修复与远程静态复核完成，运行验证待执行（约 85%）。
+
+## Increment 2472 — Flush 空读伴随错误时撤销 unread 资格
+
+- [x] 复核 Flush 与 Read/UnreadByte/BytesAvailable 状态转换，确认无 pushback 的空读错误也必须终止上一轮 unread 历史。
+- [x] 在既有 TestFileFlushInvalidatesUnreadAfterPartialInputProgress 中增加 empty host Read + non-EOF error 子测试，断言 canUnread 被撤销且 UnreadByte 被拒绝。
+- [x] 继续复用 object/object_test.go，不新增测试文件；生产逻辑无需变更。
+- [ ] 执行相关 Flush 错误与 pushback 测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s；当前 GitHub 文件接口不能执行 Go 命令，CI 忽略。
+- 完成度：回归测试和远程静态复核完成，运行验证待执行（约 85%）。
