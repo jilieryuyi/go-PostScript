@@ -18835,6 +18835,12 @@ func TestFileCloseReleasesSharedPushbackAndDeferredEOF(t *testing.T) {
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
 		t.Fatalf("Read data with EOF = %d, %q, %v; want 1, x, nil", n, one[0], err)
 	}
+	file.MarkDataEOFOrigin("readstring")
+	file.MarkReadLineErrorRecovery()
+	if !file.observedDataEOF || !file.pendingDataEOF || file.DataEOFOrigin() != "readstring" || !file.literalizeNextToken {
+		t.Fatalf("terminal metadata setup: observed=%v pendingDataEOF=%v origin=%q recovery=%v; want true, true, readstring, true",
+			file.observedDataEOF, file.pendingDataEOF, file.DataEOFOrigin(), file.literalizeNextToken)
+	}
 	if !file.eof || file.pendingErr != io.EOF {
 		t.Fatalf("deferred EOF setup: eof=%v pendingErr=%v; want true, EOF", file.eof, file.pendingErr)
 	}
@@ -18853,11 +18859,15 @@ func TestFileCloseReleasesSharedPushbackAndDeferredEOF(t *testing.T) {
 			stream.flushes, stream.closeCalls, stream.readCalls)
 	}
 	if !file.IsClosed() || file.reader != nil || file.writer != nil || file.closer != nil ||
-		file.sharedIO || file.eof || file.pendingErr != nil || file.pendingByte != 0 ||
-		file.hasPending || file.canUnread || file.lastReadByte != 0 {
-		t.Fatalf("state after Close: closed=%v reader=%v writer=%v closer=%v shared=%v eof=%v pendingErr=%v pendingByte=%q hasPending=%v canUnread=%v lastReadByte=%q",
+		file.sharedIO || file.eof || file.pendingErr != nil || file.pendingDataEOF ||
+		file.observedDataEOF || file.dataEOFOrigin != "" || file.flushEOF ||
+		file.pendingByte != 0 || file.hasPending || file.coalescePending ||
+		file.literalizeNextToken || file.canUnread || file.lastReadByte != 0 {
+		t.Fatalf("state after Close: closed=%v reader=%v writer=%v closer=%v shared=%v eof=%v pendingErr=%v pendingDataEOF=%v observedDataEOF=%v dataEOFOrigin=%q flushEOF=%v pendingByte=%q hasPending=%v coalescePending=%v literalizeNextToken=%v canUnread=%v lastReadByte=%q",
 			file.IsClosed(), file.reader, file.writer, file.closer, file.sharedIO, file.eof,
-			file.pendingErr, file.pendingByte, file.hasPending, file.canUnread, file.lastReadByte)
+			file.pendingErr, file.pendingDataEOF, file.observedDataEOF, file.dataEOFOrigin,
+			file.flushEOF, file.pendingByte, file.hasPending, file.coalescePending,
+			file.literalizeNextToken, file.canUnread, file.lastReadByte)
 	}
 	if n, err := file.Read(one[:]); n != 0 || err == nil || !strings.Contains(err.Error(), "closed") {
 		t.Fatalf("Read after Close = %d, %v; want closed-file error", n, err)
