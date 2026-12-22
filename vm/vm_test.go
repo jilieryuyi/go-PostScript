@@ -38583,7 +38583,7 @@ func TestTokenAndReadOperatorsShareFileStreamPosition(t *testing.T) {
 			name: "read then token",
 			source: "A x ",
 			firstOp: "read", firstKind: object.IntegerKind, firstValue: int64('A'),
-			secondOp: "token", secondKind: object.LiteralNameKind, secondVal: "x",
+			secondOp: "token", secondKind: object.NameKind, secondVal: "x", secondExecutable: true,
 		},
 		{
 			name: "token then read",
