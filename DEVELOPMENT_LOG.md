@@ -7486,3 +7486,15 @@
 - 仅修改 object/object_test.go；无生产代码改动、无新增测试文件。
 - 测试提交：98a95552552bf4acfee2d2e4c7fb1b4ba2359d57。
 - Go 测试尚未在本执行环境运行；待本地验证，忽略 CI 结果。
+
+
+## 2026-12-22 — Increment 2297：Identity-backed Array 后建别名继承权限
+
+- 在既有 `object/object_test.go` 新增 `TestIdentityArrayViewsCreatedAfterRestrictionInheritAccess`。
+- 分别以 nil 与非 nil 空 backing slice 验证：Identity 收紧为 ReadOnly、ExecuteOnly、NoAccess 后，再创建的 Identity-backed Array alias 和 Slice 均继承当前状态。
+- 验证 ReadOnly 仍允许非 nil 空 Values 快照；ExecuteOnly 允许非 nil 空 ExecutableValues 快照但拒绝普通 Values；NoAccess 沿全部别名传播且不能重新放宽。
+- 静态复核 `ArrayViewForIdentity` 与 `Array.Slice` 已复用 Identity 的共享 `accessState`，未发现需要生产代码修复的证据。
+- 无新增测试文件、无生产代码改动。
+- 测试提交：`8490ae46b4ea387912c8b336c105f90c5f2bd164`。
+- 计划：`docs/plans/2026-12-22-identity-array-late-alias-inheritance-increment-2297.md`。
+- GitHub 文件工作流无法执行 Go 命令；定向及全仓 Go 测试待本地运行。忽略 CI。
