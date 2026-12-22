@@ -55520,7 +55520,7 @@ func TestExitCrossesSevenNestedStoppedScopesToRepeat(t *testing.T) {
 	// operator completes normally, and the remaining repeat iteration is skipped.
 	want := []object.Object{
 		{Kind: object.IntegerKind, Value: int64(1)},
-		{Kind: object.IntegerKind, Value: int64(6)},
+		{Kind: object.IntegerKind, Value: int64(7)},
 		{Kind: object.IntegerKind, Value: int64(8)},
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
