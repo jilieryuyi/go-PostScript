@@ -9476,3 +9476,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 本轮仅增加测试，无生产代码变更。
 - 测试提交：`f639aa20a5d69bded48c9e076fe7020c598f397a`。
 - 计划归档：`docs/plans/2026-12-22-flush-read-error-recovery-increment-2311.md`（`52e0875f19a513954ac126509969996871509e76`）。
+
+
+### Increment 2312 — Reset Flush no-progress budget after data
+
+- [x] 审计现有连续空读保护：已有测试覆盖连续 100 次空读返回 `io.ErrNoProgress`、保留 pushback 并允许恢复重试。
+- [x] 补充边界回归：两组各 99 次空读之间有成功数据读取，验证成功进展会重置连续空读计数，不会错误累计触发 `io.ErrNoProgress`。
+- [x] 验证 Flush 最终到达 EOF，且文件保持打开。
+- [x] 测试继续集中在 Object 模块现有 `object/object_test.go`，无新增测试文件。
+- [ ] 定向 Flush 测试、`go test ./object -count=1` 与全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行。
+- [x] 忽略 CI 结果。
+- 完成度：代码审计与回归编写 100%；运行验证待执行，不宣称测试通过。
+- 本轮仅增加测试，无生产代码变更。
+- 测试提交：`22a76cf6d5a4d6c0f0ec2a78ecce7f340684b89a`；断言修正：`19466d6dd8db3ea79dbe2eee26e903af9adba5f9`。
+- 计划归档：`docs/plans/2026-12-22-flush-no-progress-reset-increment-2312.md`（`17bec03503fcc5be9e202a91ec9e45d4ed058396`）。
