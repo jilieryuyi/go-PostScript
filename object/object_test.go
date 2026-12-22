@@ -31488,6 +31488,71 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("Read after invalid-count recovery = %d, %v; want EOF", n, err)
 	}
 
+
+	// Repeated invalid counts (negative, then oversized) must not consume
+	// shared pushback or its deferred read error; a later valid write recovers.
+	negativeReadErr := errors.New("deferred read error across repeated invalid counts")
+	negativeWriterErr := errors.New("writer error with negative count")
+	oversizedWriterErr := errors.New("writer error with oversized count")
+	negativeStream := &sharedWriteCountStream{
+		data: []byte("a"),
+		readErr: negativeReadErr,
+		writeCounts: []int{-1, 3, 1},
+		writeErrors: []error{negativeWriterErr, oversizedWriterErr, nil},
+	}
+	negativeFile, err := NewFile(negativeStream, negativeStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := negativeFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("repeated-invalid data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := negativeFile.UnreadByte(); err != nil {
+		t.Fatalf("repeated-invalid UnreadByte = %v", err)
+	}
+	for _, tc := range []struct {
+		name string
+		writerErr error
+		wantCount int
+	}{
+		{name: "negative count", writerErr: negativeWriterErr, wantCount: -1},
+		{name: "oversized count", writerErr: oversizedWriterErr, wantCount: 3},
+	} {
+		n, writeErr := negativeFile.WriteDiscardingUnread([]byte("xy"))
+		if n != 0 || writeErr == nil || !strings.Contains(writeErr.Error(), fmt.Sprintf("invalid count %d", tc.wantCount)) || !errors.Is(writeErr, tc.writerErr) {
+			t.Fatalf("%s discard write = %d, %v; want invalid count %d joined with writer error", tc.name, n, writeErr, tc.wantCount)
+		}
+		if !negativeFile.hasPending || negativeFile.pendingByte != 'a' || negativeFile.canUnread || !errors.Is(negativeFile.pendingErr, negativeReadErr) || negativeFile.pendingDataEOF {
+			t.Fatalf("state after %s: pending=%v byte=%q canUnread=%v pendingErr=%v pendingDataEOF=%v; want pushback and deferred error retained",
+				tc.name, negativeFile.hasPending, negativeFile.pendingByte, negativeFile.canUnread, negativeFile.pendingErr, negativeFile.pendingDataEOF)
+		}
+		if available, err := negativeFile.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after %s = %d, %v; want pushback only", tc.name, available, err)
+		}
+	}
+	if n, err := negativeFile.WriteDiscardingUnread([]byte("z")); n != 1 || err != nil {
+		t.Fatalf("recovery after repeated invalid counts = %d, %v; want 1, nil", n, err)
+	}
+	if negativeFile.hasPending || !errors.Is(negativeFile.pendingErr, negativeReadErr) || negativeFile.pendingDataEOF {
+		t.Fatalf("state after repeated-invalid recovery: pending=%v pendingErr=%v pendingDataEOF=%v; want pushback cleared and deferred error retained",
+			negativeFile.hasPending, negativeFile.pendingErr, negativeFile.pendingDataEOF)
+	}
+	if n, err := negativeFile.Read(one[:]); n != 0 || !errors.Is(err, negativeReadErr) {
+		t.Fatalf("deferred error after repeated invalid counts = %d, %v; want original error", n, err)
+	}
+	if negativeFile.pendingErr != nil {
+		t.Fatalf("pendingErr after repeated-invalid error delivery = %v; want nil", negativeFile.pendingErr)
+	}
+	if available, err := negativeFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after repeated-invalid recovery = %d, %v; want one byte", available, err)
+	}
+	if n, err := negativeFile.Read(one[:]); n != 1 || err != nil || one[0] != 'z' {
+		t.Fatalf("Read after repeated-invalid recovery = %d, %q, %v; want 1, z, nil", n, one[0], err)
+	}
+	if n, err := negativeFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after repeated-invalid output = %d, %v; want EOF", n, err)
+	}
+
 }
 
 
