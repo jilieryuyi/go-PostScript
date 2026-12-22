@@ -49877,8 +49877,16 @@ func TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndSharedAcces
 			if err := registry.Execute(tc.operator, ctx); err == nil { t.Fatalf("%s unexpectedly succeeded", tc.operator) }
 			if !reflect.DeepEqual(ctx.OperandStack.values, before) { t.Fatal("failed operation changed operand stack") }
 			// Slice views share backing elements but snapshot access independently.
-			// The observer remains readable; the nested view enforces its restriction.
-			// cannot be read after ExecuteOnly/NoAccess restrictions.
+			values, err := observer.Values()
+			if err != nil {
+				t.Fatalf("read backing through independent observer: %v", err)
+			}
+			for i, expected := range []int64{10, 20, 30, 40, 50} {
+				value := values[i]
+				if value.Kind != object.IntegerKind || value.Value != expected {
+					t.Fatalf("backing[%d] = %#v; want %d", i, value, expected)
+				}
+			}
 
 		})
 	}
