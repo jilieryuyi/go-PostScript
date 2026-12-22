@@ -17713,6 +17713,8 @@ func (f *blockingFileFlusher) Flush() error {
 type blockingSharedFileEndpoint struct {
 	flushStarted chan struct{}
 	flushRelease chan struct{}
+	closeStarted chan struct{}
+	closeRelease chan struct{}
 	readCalls    int
 	writeCalls   int
 	flushCalls   int
@@ -17765,6 +17767,10 @@ func (s *blockingSharedFileEndpoint) Flush() error {
 
 func (s *blockingSharedFileEndpoint) Close() error {
 	s.closeCalls++
+	if s.closeStarted != nil {
+		close(s.closeStarted)
+		<-s.closeRelease
+	}
 	return nil
 }
 
@@ -19907,6 +19913,85 @@ func TestConcurrentSharedFileRepeatedCloseAfterPartialFlushIsIdempotent(t *testi
 	if stream.flushCalls != 2 || stream.closeCalls != 1 {
 		t.Fatalf("later Close changed endpoint calls: Flush=%d Close=%d; want 2, 1",
 			stream.flushCalls, stream.closeCalls)
+	}
+}
+
+
+func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
+	stream := &blockingSharedFileEndpoint{
+		closeStarted: make(chan struct{}),
+		closeRelease: make(chan struct{}),
+	}
+	file, err := NewFile(stream, stream, stream, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- file.Close() }()
+	select {
+	case <-stream.closeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not reach the blocking endpoint Close")
+	}
+	if stream.closeCalls != 1 {
+		t.Fatalf("endpoint Close calls = %d; want 1 while blocked", stream.closeCalls)
+	}
+
+	type queryResult struct {
+		name  string
+		value bool
+	}
+	results := make(chan queryResult, 4)
+	started := make(chan struct{}, 4)
+	queries := []struct {
+		name string
+		fn   func() bool
+	}{
+		{name: "IsClosed", fn: file.IsClosed},
+		{name: "CanRead", fn: file.CanRead},
+		{name: "CanWrite", fn: file.CanWrite},
+		{name: "HasCloser", fn: file.HasCloser},
+	}
+	for _, query := range queries {
+		query := query
+		go func() {
+			started <- struct{}{}
+			results <- queryResult{name: query.name, value: query.fn()}
+		}()
+	}
+	for range queries {
+		<-started
+	}
+	select {
+	case result := <-results:
+		t.Fatalf("%s completed while endpoint Close still held the File lock with value %v",
+			result.name, result.value)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(stream.closeRelease)
+	if err := <-closeResult; err != nil {
+		t.Fatalf("Close = %v; want nil", err)
+	}
+	observed := make(map[string]bool, len(queries))
+	for range queries {
+		select {
+		case result := <-results:
+			observed[result.name] = result.value
+		case <-time.After(time.Second):
+			t.Fatal("state query did not complete after Close released the File lock")
+		}
+	}
+	if observed["IsClosed"] != true || observed["CanRead"] || observed["CanWrite"] || observed["HasCloser"] {
+		t.Fatalf("post-Close query results = %#v; want IsClosed=true and all capabilities false", observed)
+	}
+	if !file.IsClosed() || file.CanRead() || file.CanWrite() || file.HasCloser() || file.CloseError() != nil {
+		t.Fatal("synchronous post-Close state queries disagree with the concurrent query results")
+	}
+	if stream.closeCalls != 1 || stream.flushCalls != 1 {
+		t.Fatalf("endpoint calls after queries: Close=%d Flush=%d; want 1, 1",
+			stream.closeCalls, stream.flushCalls)
 	}
 }
 
