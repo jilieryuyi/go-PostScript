@@ -7477,3 +7477,12 @@
 - 仅修改 object/object_test.go，无生产代码改动、无新增测试文件。
 - 提交：3f3d2fa27de48a12722e938f4c321e1fa5724a2a；修正并最终测试提交：63bf33f44d92a3704156a36e9bf3ac1de08e872f。
 - Go 测试尚未在本执行环境运行；待本地验证，忽略 CI 结果。
+
+## 2026-12-22 — Increment 2295：深层混合 Array view 权限域隔离
+- 新增 TestDeepMixedArrayViewNestingKeepsAccessScopesIndependent。
+- 建立 Identity-backed 与 standalone 两组三层嵌套 view，明确两组共享同一 backing storage、但访问权限状态域独立。
+- 覆盖 standalone 中间层 ReadOnly 不传播至父层/后代层；Identity 深层 NoAccess 传播至全部 Identity aliases 且不影响 standalone 各层。
+- 验证 standalone 后代写入可跨权限域共享存储观察，并验证 Identity NoAccess 写入失败不改变 backing value。
+- 仅修改 object/object_test.go；无生产代码改动、无新增测试文件。
+- 测试提交：98a95552552bf4acfee2d2e4c7fb1b4ba2359d57。
+- Go 测试尚未在本执行环境运行；待本地验证，忽略 CI 结果。
