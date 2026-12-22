@@ -10538,3 +10538,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试与阻塞 writer fixture，无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2433 — BytesAvailable 与进行中 Write 的并发序列化
+
+- [x] 复用既有 `blockingFileWriter`，构造底层 Write 阻塞期间并发调用 BytesAvailable 的场景。
+- [x] 验证 BytesAvailable 不会绕过 File 锁提前返回，即使文件访问模式最终会拒绝该查询。
+- [x] Write 完成后验证 BytesAvailable 正确返回 WriteOnly 文件的 not-readable 权限错误。
+- [x] 测试放在既有 `object/object_test.go`，无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
