@@ -8010,3 +8010,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：实现与计划归档 100%；运行验证待完成。
 - 实现提交：`be32b76aa25f6c64005407a018618f53aaad2277`。
 - 计划：docs/plans/2026-12-22-malformed-bos-file-token-framing-increment-2182.md。
+
+ 
+## Increment 2183 — IMPLEMENTED / VALIDATION PENDING
+- [x] 核对 BOS 帧边界修复仍在 main；本次失败已进入恢复 token 断言，说明测试正在检查后续对象。
+- [x] 修正 `TestTokenFileOperatorBOSUndefinedObjectTypesAreAtomic`：源数据为未转义的 `x`，按 PostScript 语义应为 `object.NameKind` 且 `Executable=true)，不是 LiteralNameKind。
+- [x] 复用 `vm/vm_test.go`，未新增测试文件；本次无生产代码修改。
+- [ ] 专项及全量 Go 测试待执行；忽略 CI。
+- 完成度：断言修正 100%；运行验证待完成。
+- 测试提交：`21830e87b4de1e7ee77dc99f5abd22862995d643`。
+- 计划归档：`docs/plans/2026-12-22-bos-recovery-name-semantics-increment-2183.md`。
