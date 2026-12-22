@@ -9977,3 +9977,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归测试与远程静态核对完成，运行验证待执行（约 80%）。
 - 测试提交：`e6372f1358c72197d37b83e43cec760bc3e8ce7f`。
 - 计划归档：`docs/plans/2026-12-22-discarding-write-partial-retry-deferred-eof-increment-2385.md`。
+
+## Increment 2386 — 共享部分 Flush 失败重试保留 pushback 与延迟 Data EOF
+
+- [x] 审计共享 endpoint 部分 Flush 发布、pushback coalescing 和 deferred data EOF 的现有覆盖。
+- [x] 确认既有部分 Flush 测试未同时覆盖 pushback 字节与 data-bearing EOF。
+- [x] 复用 `sharedFlushAppendStream`，构造 `a + io.EOF`、UnreadByte、部分发布 `X` 并留下 `Y` 的场景。
+- [x] 新增 `TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF`。
+- [x] 验证 Flush 失败后 pushback `a` 仍在，读取时与已发布前缀 `X` 按序合并。
+- [x] 验证合并读取产生的 deferred data EOF 不丢失，后续成功 Flush 发布并排空剩余 `Y`。
+- [x] 验证底层读取历史严格为 `aXY`，没有重复发布或乱序，最终 Flush EOF 稳定且文件保持开放。
+- [x] 仅修改既有 object/object_test.go，复用既有 fixture；未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归测试与远程静态核对完成，运行验证待执行（约 80%）。
+- 测试提交：`65954358e23a5baa9a9768d19a274fa177e610d1`。
+- 计划归档：`docs/plans/2026-12-22-shared-partial-flush-pushback-data-eof-increment-2386.md`。
