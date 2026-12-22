@@ -8729,3 +8729,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行修正后的三层预算测试及全量测试，收集剩余失败。忽略 CI 结果；本环境不能执行 Go 测试。
 - 状态：预算测试断言已修正并提交 main；字典隔离问题待专项测试反馈。
 - 提交：12790a7471cd8a00eb4c2083284e64deac3f7231。
+
+
+### Increment 2278 — 修复嵌套独立上下文字典回滚测试基线
+
+- [x] 定位 `TestNestedIndependentContextDictionaryScopeRollbackIsIsolated` 的误报：测试在调用 `NewInterpreter` 前保存空字典栈快照，而 `NewInterpreter` 会为每个空上下文初始化 systemdict/userdict；因此后续比较把正常初始化误判成 nested rollback 污染。
+- [x] 定位 `TestNestedIndependentContextDictionaryStackReplacementRollbackIsIsolated` 的误报：测试在构造 Interpreter 前保存永久字典元数据，快照为 nil；构造器随后正常初始化元数据，导致 primary metadata 比较失败。
+- [x] 将两个测试的 rollback baseline 移至 primary/secondary Interpreter 均构造完成之后；不改动生产代码的字典恢复逻辑。
+- [x] 核对 Increment 2277 已在 main：三层错误传播测试期望 inner/middle/outer 剩余预算为 6/7/7。用户本轮日志仍显示 want 8，表明测试工作树未包含该提交或未同步最新 main；应先更新本地 main 再验证。
+- [ ] 运行三个专项测试，随后运行完整 `go test ./... -count=1 -v -timeout 10s`；按新失败继续修复。忽略 CI 结果。
+- 状态：两个字典隔离用例的测试基线错误已修正并提交；尚未运行 Go 测试。
+- 提交：47c2c3449fd6eaccac7f0be4afd5f2e9421cd43e。
