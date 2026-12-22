@@ -49326,3 +49326,46 @@ func TestCloseFileReadWriteSharedEndpointFlushesWithoutDrainingInput(t *testing.
 		t.Fatal("Write after terminal Close succeeded")
 	}
 }
+
+func TestSharedReadWriteEndpointInterleavesUnreadAndEOFRecovery(t *testing.T) {
+	endpoint := bytes.NewBufferString("ab")
+	file, err := object.NewFile(endpoint, endpoint, nil, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var first [1]byte
+	if n, err := file.Read(first[:]); n != 1 || err != nil || first[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, first[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before shared write: %v", err)
+	}
+	if n, err := file.Write([]byte("c")); n != 1 || err != nil {
+		t.Fatalf("shared Write after pushback = %d, %v; want 1, nil", n, err)
+	}
+
+	var interleaved [3]byte
+	if n, err := file.Read(interleaved[:]); n != 3 || err != nil || string(interleaved[:]) != "abc" {
+		t.Fatalf("Read after pushback/write = %d, %q, %v; want 3, abc, nil", n, interleaved, err)
+	}
+	if n, err := file.Read(first[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read at shared endpoint EOF = %d, %v; want 0, EOF", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable at EOF = %d, %v; want -1, nil", available, err)
+	}
+
+	if n, err := file.Write([]byte("d")); n != 1 || err != nil {
+		t.Fatalf("shared Write after EOF = %d, %v; want 1, nil", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after shared write revived EOF = %d, %v; want 1, nil", available, err)
+	}
+	if n, err := file.Read(first[:]); n != 1 || err != nil || first[0] != 'd' {
+		t.Fatalf("Read after shared write revived EOF = %d, %q, %v; want 1, d, nil", n, first[0], err)
+	}
+	if n, err := file.Read(first[:]); n != 0 || err != io.EOF {
+		t.Fatalf("final Read = %d, %v; want 0, EOF", n, err)
+	}
+}
