@@ -15448,14 +15448,14 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 	t.Run("partial shared Write retry survives partial Flush publication error", func(t *testing.T) {
 		writeErr := errors.New("shared Write accepted prefix then failed")
 		flushErr := errors.New("shared Flush published prefix then failed")
-		stream := &sharedFlushAppendStream{
+		stream := &sharedFlushAppendAvailabilityStream{sharedFlushAppendStream: &sharedFlushAppendStream{
 			readable: []byte("a"),
 			eofWithData: true,
 			writeLimit: 1,
 			writeErr: writeErr,
 			flushLimit: 1,
 			flushErr: flushErr,
-		}
+		}}
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
 		if err != nil {
 			t.Fatal(err)
