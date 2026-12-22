@@ -13,6 +13,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
 	"github.com/jilieryuyi/go-PostScript/object"
@@ -34328,6 +34329,26 @@ func (e *vmSharedFlushReadWriteEndpoint) Close() error {
 	return e.closeErr
 }
 
+
+type vmBlockingFlushWriter struct {
+	calls   int
+	entered chan struct{}
+	release chan struct{}
+}
+
+func (w *vmBlockingFlushWriter) Write(data []byte) (int, error) {
+	return len(data), nil
+}
+
+func (w *vmBlockingFlushWriter) Flush() error {
+	w.calls++
+	if w.calls == 1 {
+		close(w.entered)
+		<-w.release
+	}
+	return nil
+}
+
 type vmFlushWriter struct {
 	flushErr error
 	flushes  int
@@ -49367,5 +49388,59 @@ func TestSharedReadWriteEndpointInterleavesUnreadAndEOFRecovery(t *testing.T) {
 	}
 	if n, err := file.Read(first[:]); n != 0 || err != io.EOF {
 		t.Fatalf("final Read = %d, %v; want 0, EOF", n, err)
+	}
+}
+
+func TestFileCloseWaitsForConcurrentFlushAndClosesOnce(t *testing.T) {
+	writer := &vmBlockingFlushWriter{entered: make(chan struct{}), release: make(chan struct{})}
+	closer := &vmCountingCloser{}
+	file, err := object.NewFile(nil, writer, closer, object.FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	flushDone := make(chan error, 1)
+	go func() { flushDone <- file.Flush() }()
+	select {
+	case <-writer.entered:
+	case <-time.After(time.Second):
+		t.Fatal("Flush did not enter the blocking writer")
+	}
+
+	closeStarted := make(chan struct{})
+	closeDone := make(chan error, 1)
+	go func() {
+		close(closeStarted)
+		closeDone <- file.Close()
+	}()
+	<-closeStarted
+
+	select {
+	case err := <-closeDone:
+		t.Fatalf("Close completed while Flush was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(writer.release)
+	if err := <-flushDone; err != nil {
+		t.Fatalf("concurrent Flush: %v", err)
+	}
+	if err := <-closeDone; err != nil {
+		t.Fatalf("Close after Flush: %v", err)
+	}
+	if !file.IsClosed() {
+		t.Fatal("Close did not finalize the file")
+	}
+	if writer.calls != 2 {
+		t.Fatalf("Flush calls = %d; want one explicit Flush and one Close flush", writer.calls)
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying Close calls = %d; want exactly 1", closer.calls)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("idempotent Close: %v", err)
+	}
+	if writer.calls != 2 || closer.calls != 1 {
+		t.Fatalf("calls after repeated Close = flush %d / close %d; want 2 / 1", writer.calls, closer.calls)
 	}
 }
