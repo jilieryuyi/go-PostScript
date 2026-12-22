@@ -4619,3 +4619,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Only extended the existing object/object_test.go; no production changes or new test files.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Test commit: 44cd95b0e7daca52ab6a4960e4a3749d48fc5b05.
+
+
+## Increment 2414 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing TestReadWriteFileSharedPartialWriteFlushRetriesPreservePushbackAndDeferredReadError.
+- [x] After consuming pushback, the deferred read error, and all committed output in order through EOF, appended a new shared write `Q`.
+- [x] Verified the new write clears stale EOF / pending-error state and the new epoch can be flushed and read independently.
+- [x] Verified the old deferred read error is not replayed in the new epoch and endpoint consumption is exactly `aXYZQ`.
+- [x] Only extended object/object_test.go; no production changes or new test files.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Test commit: 63c25bc6ba30c3eb86b7e29c6cf1437b491a25a1.
