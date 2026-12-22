@@ -9037,3 +9037,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：生产实现与历史测试断言已提交 main；GitHub 文件接口无法运行 Go 测试，执行结果待本地验证。
 - 实现提交：2d989d9ca7e09bd44909c740daf64dda5df6e42e
 - 测试提交：73ad1456eec2fe3370e905ced4b46025618540e8
+
+### Increment 2303 — 排查空 String 快照回归报告与 main 源码不一致
+
+- [x] 复核 main 的 `String.Bytes()`：空字符串分支明确返回 `make([]byte, 0), nil`，不会返回 nil 切片。
+- [x] 复核 main 的 `String.ExecutableBytes()`：空字符串分支同样明确返回非 nil 空切片。
+- [x] 复核 `NewString`、`StringFromText` 与零长度 `Slice` 的构造路径；均由上述快照 API 统一处理空内容。
+- [x] 复核 `TestCompositeEmptySnapshotNilnessAcrossConstructorsAndViews`：构造器与空视图断言要求非 nil、零长度快照，与当前 main 实现一致。
+- [x] 确认当前 main HEAD 为 `bc92b0cd3786bff2749e6d4b789d259de40dcd50`，其祖先包含 String 快照修复提交 `2d989d9ca7e09bd44909c740daf64dda5df6e42e` 及对应测试提交 `73ad1456eec2fe3370e905ced4b46025618540e8`。
+- [ ] 核对本地工作树是否包含上述两个提交，并确认 `object/composite.go` 中 `String.Bytes()` 的空分支不是旧实现。
+- [ ] 在本地执行 `git rev-parse HEAD`、`git status --short`，确认实际测试代码与实现来自同一工作树。
+- [ ] 同步最新 main 后执行 `go test ./object -run 'TestCompositeEmptySnapshotNilnessAcrossConstructorsAndViews|TestEmptyCompositeSnapshotSemantics' -count=1 -v`。
+- [ ] 再执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：已完成远端静态审查；当前报告的 `Bytes() = []byte(nil)` 无法由 main 当前实现产生，尚无证据支持新的生产代码补丁。等待本地 HEAD/工作树核对，不提交重复或猜测性代码修改。
+- 当前 main HEAD：`bc92b0cd3786bff2749e6d4b789d259de40dcd50`。
+- 既有实现提交：`2d989d9ca7e09bd44909c740daf64dda5df6e42e`；测试提交：`73ad1456eec2fe3370e905ced4b46025618540e8`。
