@@ -19069,7 +19069,7 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 		go func() {
 			closeResult <- file.Close()
 		}()
-		close(writer.release)
+		writer.unblock()
 		if err := <-writeResult; err != nil {
 			t.Fatalf("in-flight Write: %v", err)
 		}
