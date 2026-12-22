@@ -9884,3 +9884,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s 待本地执行；忽略 CI 结果。
 - 完成度：回归测试、fixture 与静态审查完成，运行验证待执行（约 80%）。
 - 测试提交：a7fa717597fb6a27cc7b9cfc6ce22fba6cdca6ac。
+
+## Increment 2379 — 共享 Flush 成功后清理过期 Pushback coalescing 状态
+
+- [x] 审计 data-bearing EOF + UnreadByte + 共享输出 Flush + 输入排空失败的状态交叉路径。
+- [x] 定位生产缺陷：共享 writer Flush 为 pushback 设置 coalescePending 后，若输入排空阶段失败，该标记需要保留以便重试；但后续 Flush 成功清除 hasPending 时，原实现未清除 coalescePending，留下无对应 pushback 的过期授权状态。
+- [x] 在 object/file.go 的成功输入 Flush 收尾阶段同步清除 coalescePending。
+- [x] 在 object/object_test.go 新增 TestReadWriteFileSharedFlushInvalidReaderCountPreservesDeferredEOFCoalescing，覆盖 data-bearing EOF、UnreadByte、输出发布、非法 Reader count 携带 cause、失败后保留 coalescing、重试成功后清理状态。
+- [x] 验证已发布字节仅排空一次，Pushback 与 deferred EOF 状态在失败阶段保持正确，成功 Flush 后 coalescing 不残留。
+- [x] 测试集中在 object/object_test.go，未新增测试文件。
+- [ ] 本地定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s 待本地执行；忽略 CI 结果。
+- 完成度：生产修复、回归测试与静态审查完成，运行验证待执行（约 80%）。
+- 生产修复提交：e8f83b40a90d92ffce20a8906b27ff0fbeb4cded。
+- 测试提交：c08f2392f987f25d299bc4b761ab9b6348277208。
