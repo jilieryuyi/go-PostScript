@@ -15475,6 +15475,68 @@ func (r *deferredErrorLenReader) Read(p []byte) (int, error) {
 func (r *deferredErrorLenReader) Len() int { return len(r.data) }
 
 
+type sharedDualAvailabilityBuffer struct {
+	*bytes.Buffer
+	unknownLen    bool
+	bufferedExtra int
+}
+
+func (b *sharedDualAvailabilityBuffer) Len() int {
+	if b.unknownLen {
+		return -1
+	}
+	return b.Buffer.Len()
+}
+
+func (b *sharedDualAvailabilityBuffer) Buffered() int {
+	return b.Buffer.Len() + b.bufferedExtra
+}
+
+func TestFileBytesAvailableSharedEndpointLenAndBufferedAfterWrite(t *testing.T) {
+	tests := []struct {
+		name          string
+		unknownLen    bool
+		bufferedExtra int
+		want          int64
+	}{
+		{name: "usable Len takes precedence", bufferedExtra: 5, want: 3},
+		{name: "Buffered fallback when Len is unknown", unknownLen: true, want: 3},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			stream := &sharedDualAvailabilityBuffer{
+				Buffer:        bytes.NewBufferString("old"),
+				unknownLen:    tt.unknownLen,
+				bufferedExtra: tt.bufferedExtra,
+			}
+			file, err := NewFile(stream, stream, nil, FileReadWrite)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			var data [3]byte
+			if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
+				t.Fatalf("initial Read = %d, %q, %v; want 3, old, nil", n, data[:], err)
+			}
+			if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+				t.Fatalf("Read at initial EOF = %d, %v; want 0, EOF", n, err)
+			}
+			if n, err := file.Write([]byte("new")); n != 3 || err != nil {
+				t.Fatalf("Write after EOF = %d, %v; want 3, nil", n, err)
+			}
+			if available, err := file.BytesAvailable(); err != nil || available != tt.want {
+				t.Fatalf("BytesAvailable after shared Write = %d, %v; want %d", available, err, tt.want)
+			}
+			if n, err := file.Read(data[:1]); n != 1 || err != nil || data[0] != 'n' {
+				t.Fatalf("Read newly written byte = %d, %q, %v; want 1, n, nil", n, data[:1], err)
+			}
+			if available, err := file.BytesAvailable(); err != nil || available != 2 {
+				t.Fatalf("BytesAvailable after consuming one written byte = %d, %v; want 2", available, err)
+			}
+		})
+	}
+}
+
 type dualAvailabilityReader struct {
 	*bytes.Reader
 	lenValue      int
