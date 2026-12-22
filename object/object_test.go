@@ -28697,3 +28697,94 @@ func TestFileFlushWaitsForInFlightWrite(t *testing.T) {
 		t.Fatalf("Flush after Write: %v", err)
 	}
 }
+
+
+type blockingWriteCloseEndpoint struct {
+	writeStarted chan struct{}
+	writeRelease chan struct{}
+	flushStarted chan struct{}
+	closeStarted chan struct{}
+	flushCalls   int
+	closeCalls   int
+}
+
+func (w *blockingWriteCloseEndpoint) Read([]byte) (int, error) { return 0, io.EOF }
+
+func (w *blockingWriteCloseEndpoint) Write(p []byte) (int, error) {
+	close(w.writeStarted)
+	<-w.writeRelease
+	return len(p), nil
+}
+
+func (w *blockingWriteCloseEndpoint) Flush() error {
+	w.flushCalls++
+	close(w.flushStarted)
+	return nil
+}
+
+func (w *blockingWriteCloseEndpoint) Close() error {
+	w.closeCalls++
+	close(w.closeStarted)
+	return nil
+}
+
+func TestFileCloseWaitsForInFlightSharedWrite(t *testing.T) {
+	stream := &blockingWriteCloseEndpoint{
+		writeStarted: make(chan struct{}),
+		writeRelease: make(chan struct{}),
+		flushStarted: make(chan struct{}),
+		closeStarted: make(chan struct{}),
+	}
+	file, err := NewFile(stream, stream, stream, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	writeResult := make(chan error, 1)
+	go func() {
+		n, err := file.Write([]byte("payload"))
+		if err == nil && n != len("payload") {
+			err = fmt.Errorf("Write() = %d, nil; want %d", n, len("payload"))
+		}
+		writeResult <- err
+	}()
+	select {
+	case <-stream.writeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Write did not enter the blocking shared endpoint")
+	}
+
+	closeResult := make(chan error, 1)
+	go func() { closeResult <- file.Close() }()
+	select {
+	case <-stream.flushStarted:
+		t.Fatal("Close flushed the shared endpoint while Write was blocked")
+	case <-stream.closeStarted:
+		t.Fatal("Close reached the shared endpoint while Write was blocked")
+	case err := <-closeResult:
+		t.Fatalf("Close completed while Write was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(stream.writeRelease)
+	if err := <-writeResult; err != nil {
+		t.Fatalf("in-flight Write: %v", err)
+	}
+	select {
+	case <-stream.flushStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not flush after Write completed")
+	}
+	select {
+	case <-stream.closeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not close the endpoint after Flush")
+	}
+	if err := <-closeResult; err != nil {
+		t.Fatalf("Close after Write: %v", err)
+	}
+	if stream.flushCalls != 1 || stream.closeCalls != 1 || !file.IsClosed() {
+		t.Fatalf("endpoint calls/state: Flush=%d Close=%d IsClosed=%v; want 1, 1, true",
+			stream.flushCalls, stream.closeCalls, file.IsClosed())
+	}
+}
