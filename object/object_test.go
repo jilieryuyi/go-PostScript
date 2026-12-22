@@ -22466,7 +22466,7 @@ func TestFileReadWriteSharedZeroLengthWritePreservesUnreadEligibility(t *testing
 
 
 func TestFileReadWriteZeroLengthReadPreservesPendingInputState(t *testing.T) {
-	for _, empty := range [][]byte{nil, []byte{}} {
+	for _, empty := range [][]byte{nil, {}} {
 		name := "nil"
 		if empty != nil {
 			name = "empty"
