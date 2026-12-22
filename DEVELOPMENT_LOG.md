@@ -9283,3 +9283,11 @@
 - 额外确认 EOF 后 deferred error、pushback 和 pendingDataEOF 状态清理，完整覆盖 pushback → deferred reader error → 重试输出 → EOF。
 - 仅修改现有测试文件，无生产代码修改、无新增文件/函数/fixture。测试提交：`a7464d41c25e06c088364a3da18e2f48a7a6ea5c`。
 - Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2539：EOF 后新 epoch 隔离
+
+- 扩展既有共享部分写入重试测试：旧 deferred reader error 已交付、重试输出消费并观察 EOF 后，成功写入新字节 Q，验证新 epoch 状态清洁。
+- 验证新 epoch BytesAvailable 为 1，读取只交付 Q 而不重放旧 reader error，随后正常 EOF 且 BytesAvailable 为 -1。
+- 仅修改现有测试文件，无生产代码修改、无新增文件/函数/fixture。测试提交：`e1c71137f479f5e1f1fb81a7f6bd3f2b241e577f`。
+- Go 测试尚未执行；当前 GitHub 接口不能运行本地 Go 命令，CI 结果按要求忽略。
