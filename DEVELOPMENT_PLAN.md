@@ -12912,3 +12912,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Committed directly to `main`: `da3e1c82db6f479e21544891a0147c7a6cc26437` (initial expectation correction), `0d1a56ff157845b5b6942e7a0bef3452dbfd1a85` (forall value emitted once).
 - [ ] Await targeted/full Go test result from user; do not rerun a command the user has already executed. CI ignored.
 - Completion: test expectation fixes and plan updates committed (90%); runtime verification pending.
+
+
+## Increment 2645 — stale expected-depth report follow-up
+
+- [x] Compared the latest user-reported `30 actual / 32 want` failure with the current `main` version of `TestExitInsideForAcrossNestedStoppedScopesPreservesRepeatAndForall`.
+- [x] Confirmed the report matches the intermediate test version before commit `0d1a56ff157845b5b6942e7a0bef3452dbfd1a85`, where the `forall` element was still appended once per repeat (16 expected values per forall element).
+- [x] Current `main` appends each `forall` element once, outside the repeat loop, and expects 30 operands: `2 * (1 + 2 * 7)`. The supplied actual sequence has exactly this structure.
+- [x] No further source changes required; production code unchanged. Latest test correction already committed on `main` as `0d1a56ff157845b5b6942e7a0bef3452dbfd1a85`.
+- [ ] User to sync latest `main` and rerun the reported Go test command; local runtime verification pending. CI ignored.
+- Completion: source correction and static comparison complete (95%); fresh test result pending.
