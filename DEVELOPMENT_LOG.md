@@ -7439,3 +7439,10 @@
 - 仅修改既有 object/object_test.go；无生产代码变更、无新增测试源文件。
 - 提交：8379f74e93f8f8b2ad9e11612a866ec39762b375。
 - Go 测试命令未能通过 GitHub 文件接口执行，需在用户环境重跑；忽略 CI 结果。
+
+## 2026-12-22 — Increment 2290：嵌套及空 Procedure Identity 隔离
+- 复核 object.convertNode：每个 ProcedureNode（包括空 Procedure）均分配独立的 *Identity；浅拷贝保留 token。
+- 新增 TestNestedProcedureObjectsHaveIndependentIdentityAccessStates，覆盖两个独立空 Procedure、父/子/兄弟 Procedure 权限隔离，以及嵌套 Procedure 浅拷贝继承权限。
+- 仅扩展既有 object/object_test.go；无生产代码改动，无新增测试文件。
+- 测试提交：5cdc741deee634be54337b2a776a6732a52ad2a8。
+- Go 测试尚未通过 GitHub 文件接口执行，需本地验证；忽略 CI 结果。
