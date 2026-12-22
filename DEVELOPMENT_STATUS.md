@@ -5173,3 +5173,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Only `object/object_test.go` changed; production behavior and test assertions otherwise unchanged.
 - [ ] Focused, object-package, and full Go tests pending; CI results ignored.
 - Completion: correction committed; local execution pending (about 90%).
+
+
+## Increment 2477 target-specific correction — SOURCE VERIFIED / TEST PENDING
+- The earlier insertion attempts matched an earlier occurrence elsewhere in object/object_test.go, not the failing subtest. The latest correction scopes the search to the named subtest and places the reset before its own state assertion.
+- Remote re-fetch confirms `stream.flushErr = nil` is now in the intended subtest.
+- Test commit: 82c2fe38d4f63b9ffafe5d0cbea3d02fbf631d48; no production changes.
+- [ ] Go tests not yet executed locally; CI ignored.
