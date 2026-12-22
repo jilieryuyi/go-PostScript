@@ -12175,3 +12175,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 再次逐项核对 pushback 与 host Read history 断言，修正为 pushback 始终是初始读取的 `a)，host Read history 为 `ac)（初始读取 `a) + retry drain 读取 `c)）。修正提交：`24cd33b9cf653898b90d8bc60d5d605108c4c559`。
 
 - 修复用户报告的首轮 Flush 错误：测试原先在初始 Read 前就设置 `readErr`，导致首次 Read 已将其转成 deferred error，Flush 在 Discard 前按设计直接返回该错误。现改为完成初始 Read/Unread 后才设置 `stream.readErr`，确保首次 Flush 先覆盖 partial Discard error，第二次 Flush 才覆盖 drain data+error。修复提交：`f5380562109650e252a3cccf94d9a11c45867165`。
+
+- 再次修正 Increment 2591 的 probe 时序：初始 `Read` 本身会调用 fixture 的 `Buffered()`，所以原先“第二次调用返回 0”使首次 Flush 跳过 Discard。fixture 改为在第 2 次 Buffered 调用后（即 retry 阶段）才返回 0，并同步调整调用计数断言。提交：`208adb9ac47cf9b09b97bf8a6604f81cd40609d6`。
