@@ -5058,3 +5058,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Focused, object-package, and full local Go tests pending; CI results ignored.
 - Source commit: 9a8592ede3b7edc7fdd89925ccd584f5b6dd3363.
 - Test commit: 00a836e55f634bf85f62e99aca97b9eedb6d7c39.
+
+## Increment 2467 — Flush 部分读取错误后的 UnreadByte 历史失效
+
+- 状态：IMPLEMENTED / LOCAL TEST PENDING
+- 生产文件：object/file.go
+- 回归测试：object/object_test.go（沿用现有 sequenceFileReader/fileReadResult fixture；未新增测试文件）
+- 修复：Flush drain 成功读取任何底层字节后撤销旧 canUnread；保留 wrapper pushback，确保其仍在延迟错误之前交付。
+- 验收：远程源码与测试静态复核待最终确认；Go 专项及全量测试尚未执行。
+- 完成度：约 85%。
