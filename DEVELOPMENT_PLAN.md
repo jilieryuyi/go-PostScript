@@ -10179,3 +10179,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 `object/object_test.go`，复用既有 fixture；未修改生产代码。
 - [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
 - 完成度：回归断言与远程静态核对完成，运行验证待执行（约 80%）。
+
+
+## Increment 2402 — 修复 WriteDiscardingUnread 测试的残留输出断言
+
+- [x] 根据 `TestReadWriteFileDiscardingUnreadRetriesSharedWriteErrorBeforeDeferredReadError` 失败位置检查完整用例及共享流 fixture。
+- [x] 确认用例四次 `WriteDiscardingUnread` 只提交 `bcde`，并显式断言 deferred read error 后读取的四字节恰为 `bcde`、底层共享数据已清空。
+- [x] 删除该用例中不属于其写入序列的残留 `Z` 读取断言；该断言与前面的完整消费及 EOF 状态矛盾，导致 EOF 被错误地期待为额外字节。
+- [x] 保留紧随其后的 `0, io.EOF` 断言，确保所有已提交数据消费后稳定到达 EOF。
+- [x] 仅修改既有 `object/object_test.go`，不改生产代码，不新增测试文件。
+- [ ] 本地失败用例定向测试及 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
+- 完成度：断言修复与远程静态核对完成，运行验证待执行（约 80%）。
