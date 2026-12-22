@@ -30165,6 +30165,21 @@ func TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPre
 	if err := file.UnreadByte(); err == nil {
 		t.Fatal("UnreadByte succeeded before reading from the reopened input epoch")
 	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'l' {
+		t.Fatalf("Read first byte from reopened input epoch = %d, %q, %v; want l", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte for reopened input epoch = %v; want success", err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable with reopened-epoch pushback = %d, %v; want one pushed-back byte", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'l' {
+		t.Fatalf("Read reopened-epoch pushback = %d, %q, %v; want l exactly once", n, one[0], err)
+	}
+	if got := string(stream.readBytes); got != "ol" {
+		t.Fatalf("underlying bytes after pushback replay = %q; want ol without duplicate underlying reads", got)
+	}
 	if n, err := file.Write([]byte("?")); n != 1 || err != nil {
 		t.Fatalf("second interleaved Write = %d, %v; want 1, nil", n, err)
 	}
