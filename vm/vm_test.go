@@ -22161,11 +22161,6 @@ func TestExecuteAllowsNestedInterpretersWithIndependentContexts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// NewInterpreter initializes permanent dictionaries on an empty context.
-	// Capture the rollback baseline only after both contexts are initialized.
-	primaryDictionaries := append([]*object.Dictionary(nil), primaryContext.DictionaryStack.values...)
-	secondaryDictionaries := append([]*object.Dictionary(nil), secondaryContext.DictionaryStack.values...)
-
 	if err := primary.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.OperatorKind, Value: "increment-1889-execute-independent-context"},
 		{Kind: object.IntegerKind, Value: int64(18892)},
@@ -22402,6 +22397,10 @@ func TestNestedIndependentContextDictionaryScopeRollbackIsIsolated(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Capture rollback baselines after both independent contexts are initialized.
+	primaryDictionaries := append([]*object.Dictionary(nil), primaryContext.DictionaryStack.values...)
+	secondaryDictionaries := append([]*object.Dictionary(nil), secondaryContext.DictionaryStack.values...)
+
 	// Both interpreters initialize their permanent dictionaries during construction.
 	// Capture each independent rollback baseline only after initialization.
 	primaryDictionaries := append([]*object.Dictionary(nil), primaryContext.DictionaryStack.values...)
