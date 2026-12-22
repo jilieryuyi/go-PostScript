@@ -9871,3 +9871,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s 待本地执行；忽略 CI 结果。
 - 完成度：回归测试与静态审查完成，运行验证待执行（约 80%）。
 - 测试提交：1bbe32ab37ba4df4ce020060dd6ca2e0a2ff92e9。
+
+## Increment 2378 — 共享 Flush 排空阶段非法 Reader count 的恢复
+
+- [x] 审计既有 FileReadOnly Flush 非法 Reader count 恢复测试及共享 Flush no-progress/部分发布重试测试。
+- [x] 识别缺口：共享 ReadWrite Flush 已发布输出后，在输入排空阶段遇到非法 Reader count 并携带底层 cause，尚无覆盖 pushback 保留与后续重试的用例。
+- [x] 在 object/object_test.go 新增 sharedFlushInvalidCountStream fixture，嵌入既有 sharedFlushAppendStream，仅在指定读取调用返回非法 count 与 cause。
+- [x] 新增 TestReadWriteFileSharedFlushInvalidReaderCountPreservesPublishedBytesAndPushback。
+- [x] 验证首轮 Flush 已发布的 b 不重复发布，错误保留 invalid-count 诊断和底层 cause，pushback a 与文件开放状态保留。
+- [x] 验证 Flush 重试准确排空 b 一次，清除 pushback，建立稳定 Flush EOF。
+- [x] 仅修改 object/object_test.go，未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s 待本地执行；忽略 CI 结果。
+- 完成度：回归测试、fixture 与静态审查完成，运行验证待执行（约 80%）。
+- 测试提交：a7fa717597fb6a27cc7b9cfc6ce22fba6cdca6ac。
