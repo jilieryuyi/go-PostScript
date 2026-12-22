@@ -23777,15 +23777,15 @@ func TestReadWriteFileSharedPartialFlushDiscardUnreadPartialWriteRetryPreservesO
 	}
 
 	stream.writeErr = nil
-	if n, err := file.WriteDiscardingUnread([]byte("W")); n != 1 || err != nil {
-		t.Fatalf("retry WriteDiscardingUnread suffix = %d, %v; want 1, nil", n, err)
+	if n, err := file.Write([]byte("W")); n != 1 || err != nil {
+		t.Fatalf("ordinary Write suffix retry after partial WriteDiscardingUnread = %d, %v; want 1, nil", n, err)
 	}
 	if string(stream.staged) != "YZW" {
-		t.Fatalf("staged after discard-unread retry = %q; want YZW", stream.staged)
+		t.Fatalf("staged after ordinary suffix retry = %q; want YZW", stream.staged)
 	}
-	if !errors.Is(file.pendingErr, readErr) || file.hasPending {
-		t.Fatalf("state after discard-unread retry: pending=%v err=%v; want no pushback and deferred error retained",
-			file.hasPending, file.pendingErr)
+	if file.hasPending || file.coalescePending || file.canUnread || !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("state after ordinary suffix retry: pending=%v coalesce=%v canUnread=%v err=%v; want no pushback/unread state and deferred error retained",
+			file.hasPending, file.coalescePending, file.canUnread, file.pendingErr)
 	}
 
 	if err := file.Flush(); !errors.Is(err, flushErr) {
