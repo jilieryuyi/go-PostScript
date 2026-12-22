@@ -7373,3 +7373,12 @@
 - 提交：`d19fc826ca071efa30e3ee1e6ff1c2b1ad6562a2`。
 - Go 专项及全量测试尚未执行；忽略 CI。
 
+## 2026-12-22 — Increment 2204：补齐 BOS 字节序测试的 runtime array 兼容
+
+- 对 BOS 相关测试做同模块回归审计，发现 `TestTokenFileOperatorBOSByteOrdersAndExtendedHeader` 的 normal/extended 断言仍直接依赖顶层对象的 Children。
+- 该测试包含 little-endian native-real type 131，与前一轮失败场景存在相同的 runtime-backed array 表示差异。
+- 为该测试增加局部读取函数：Value 为 `*object.Array` 时按 Len/Get 读取；Value 为 nil 时兼容 Children；其他 payload 明确失败。
+- 保留 normal 42 与 extended 最后一个整数 255 的语义断言。仅改既有 `vm/vm_test.go`，不改生产代码、不新增测试文件。
+- 提交：`d5d44a1dbfbfa5046dec1fb84126deca677cc956`。
+- Go 测试尚未执行；忽略 CI。
+
