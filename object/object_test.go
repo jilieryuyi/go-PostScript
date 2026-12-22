@@ -17711,6 +17711,24 @@ func (c *blockingFileCloser) Close() error {
 	return c.err
 }
 
+type blockingUnreadFlushFileReader struct {
+	calls   int
+	started chan struct{}
+	release chan struct{}
+}
+
+func (r *blockingUnreadFlushFileReader) Read(p []byte) (int, error) {
+	r.calls++
+	if r.calls == 1 {
+		return copy(p, "x"), nil
+	}
+	if r.calls == 2 {
+		close(r.started)
+		<-r.release
+	}
+	return 0, io.EOF
+}
+
 type blockingReadFlushFileReader struct {
 	started chan struct{}
 	release chan struct{}
@@ -28957,6 +28975,60 @@ func TestFileCloseWaitsForInFlightRead(t *testing.T) {
 	}
 }
 
+
+func TestFileUnreadByteWaitsForFlushToFinish(t *testing.T) {
+	reader := &blockingUnreadFlushFileReader{started: make(chan struct{}), release: make(chan struct{})}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before Flush: %v", err)
+	}
+
+	flushResult := make(chan error, 1)
+	go func() { flushResult <- file.Flush() }()
+	select {
+	case <-reader.started:
+	case <-time.After(time.Second):
+		t.Fatal("Flush did not enter the blocking reader")
+	}
+
+	unreadStarted := make(chan struct{})
+	unreadResult := make(chan error, 1)
+	go func() {
+		close(unreadStarted)
+		unreadResult <- file.UnreadByte()
+	}()
+	select {
+	case <-unreadStarted:
+	case <-time.After(time.Second):
+		t.Fatal("UnreadByte goroutine did not start")
+	}
+	select {
+	case err := <-unreadResult:
+		t.Fatalf("UnreadByte completed while Flush held the file lock: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(reader.release)
+	if err := <-flushResult; err != nil {
+		t.Fatalf("Flush: %v", err)
+	}
+	if err := <-unreadResult; err == nil || !strings.Contains(err.Error(), "no byte is available") {
+		t.Fatalf("UnreadByte after Flush = %v; want no-byte-available error", err)
+	}
+	if file.IsClosed() {
+		t.Fatal("Flush closed the file")
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after Flush = %d, %v; want 0, EOF", n, err)
+	}
+}
 
 func TestFileFlushWaitsForInFlightRead(t *testing.T) {
 	reader := &blockingReadFlushFileReader{started: make(chan struct{}), release: make(chan struct{})}
