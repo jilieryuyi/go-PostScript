@@ -14793,6 +14793,17 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if available, err := file.BytesAvailable(); err != nil || available != 1 {
 			t.Fatalf("BytesAvailable with queued pushback before Flush = %d, %v; want 1", available, err)
 		}
+		if n, err := file.Write(nil); n != 0 || err != nil {
+			t.Fatalf("zero-length Write with queued pushback = %d, %v; want 0, nil", n, err)
+		}
+		if n, err := file.WriteDiscardingUnread(nil); n != 0 || err != nil {
+			t.Fatalf("zero-length WriteDiscardingUnread with queued pushback = %d, %v; want 0, nil", n, err)
+		}
+		if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending ||
+			file.pendingErr != io.EOF || !file.pendingDataEOF || !file.eof {
+			t.Fatalf("state after zero-length writes with pushback: pending=%v byte=%q coalesce=%v pendingErr=%v dataEOF=%v eof=%v; want queued byte and deferred EOF unchanged",
+				file.hasPending, file.pendingByte, file.coalescePending, file.pendingErr, file.pendingDataEOF, file.eof)
+		}
 		if err := file.Flush(); !errors.Is(err, flushErr) {
 			t.Fatalf("Flush = %v; want writer error %v", err, flushErr)
 		}
@@ -14984,6 +14995,21 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		}
 		if available, err := file.BytesAvailable(); err != nil || available != 0 {
 			t.Fatalf("BytesAvailable behind deferred reader error = %d, %v; want 0", available, err)
+		}
+		// Both zero-length write APIs are strict no-ops: they must not
+		// invalidate the last-read byte or consume the deferred reader error.
+		if n, err := file.Write(nil); n != 0 || err != nil {
+			t.Fatalf("zero-length Write before pushback = %d, %v; want 0, nil", n, err)
+		}
+		if n, err := file.WriteDiscardingUnread(nil); n != 0 || err != nil {
+			t.Fatalf("zero-length WriteDiscardingUnread before pushback = %d, %v; want 0, nil", n, err)
+		}
+		if file.pendingErr != readErr || !file.canUnread || file.hasPending {
+			t.Fatalf("state after zero-length writes: pendingErr=%v canUnread=%v pending=%v; want deferred error and unread eligibility preserved",
+				file.pendingErr, file.canUnread, file.hasPending)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable after zero-length writes = %d, %v; want 0", available, err)
 		}
 		if err := file.UnreadByte(); err != nil {
 			t.Fatalf("UnreadByte before writer Flush: %v", err)
