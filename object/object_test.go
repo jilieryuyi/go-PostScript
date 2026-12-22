@@ -20759,12 +20759,18 @@ func TestFileReadWriteSharedEndpointShortWritePreservesEOF(t *testing.T) {
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read at EOF = %d, %v; want 0, EOF", n, err)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable before zero-progress Write = %d, %v; want -1 at observed EOF", available, err)
+	}
 
 	if n, err := file.Write([]byte("b")); n != 0 || err != io.ErrShortWrite {
 		t.Fatalf("zero-progress Write = %d, %v; want 0, ErrShortWrite", n, err)
 	}
 	if !file.eof || file.pendingErr != nil || file.hasPending {
 		t.Fatalf("failed write changed EOF state: eof=%v pendingErr=%v hasPending=%v", file.eof, file.pendingErr, file.hasPending)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after zero-progress Write = %d, %v; want -1 because no bytes were committed", available, err)
 	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after failed write = %d, %v; want stable EOF", n, err)
@@ -20793,11 +20799,20 @@ func TestFileReadWriteSharedEndpointPartialWriteWithErrorClearsEOF(t *testing.T)
 	if file.eof || file.pendingErr == io.EOF {
 		t.Fatalf("partial successful write did not clear EOF: eof=%v pendingErr=%v", file.eof, file.pendingErr)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after partial Write = %d, %v; want 1 committed byte", available, err)
+	}
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
 		t.Fatalf("Read partially appended data = %d, %q, %v; want 1, b, nil", n, one[0], err)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after consuming committed byte = %d, %v; want 0 before EOF observation", available, err)
+	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after partial appended data = %d, %v; want 0, EOF", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after observing appended-data EOF = %d, %v; want -1", available, err)
 	}
 }
 
