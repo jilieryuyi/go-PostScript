@@ -9476,3 +9476,13 @@
 - 仅扩展 object/object_test.go 既有测试函数，复用 sharedFlushAppendStream；无生产代码修改、无新增测试文件/函数/fixture。
 - 测试提交：`38d59b18a13ce99ff34ea7b9b0a0edb7c3e7a570`；计划提交：`a3b1759321ddfcaa1f1c49cb6ca161d876fd2bbd`；状态提交：`0713a66e200ca4318666f3c0e22fe6acaf29dfa2`。
 - 未执行 Go 测试；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2564：修复 BytesAvailable 测试 fixture
+
+- 用户反馈失败：`BytesAvailable after partial publication = -1`，测试预期 1。
+- 定位到 `sharedFlushAppendStream` 不提供 `Len/Buffered`，因此 BytesAvailable 返回 -1 表示未知是符合接口契约的；失败来自测试对不可知长度作了精确断言。
+- 将目标用例 reader 替换为既有 `sharedFlushAppendAvailabilityStream` 包装器，writer 仍使用共享 stream，明确提供当前 readable 长度；保留原断言以验证发布后的可用字节数。
+- 无生产代码修改、无新增文件或 fixture；复用既有适配器。
+- 测试提交：`47f0e9e31f7e5bb5cd753ad6b71b8f412974bccd`；计划提交：`9a5f89de71e2b169e9d0ca2b7c5eddbf663c74d5`；状态提交：`8a60ad5772aef6b8f9e689d6287bfc6fe688d182`。
+- 未执行 Go 测试；CI 结果按要求忽略。
