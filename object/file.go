@@ -493,11 +493,12 @@ func (f *File) Flush() error {
 				}
 			}
 		}
-		// flushfile consumes all remaining input but, unlike EOF-triggered
-		// reads, does not close an ordinary input file. Retain EOF explicitly
-		// so one-shot readers cannot turn the next Read into a false no-progress.
-		if f.eof && f.pendingErr == nil {
-			f.pendingErr = io.EOF
+		// flushfile drains through EOF itself, so exhaustion is already
+		// observed by this operation. Keep the stable eof flag and clear any
+		// deferred EOF token: BytesAvailable must report -1 after Flush, while
+		// the next Read still returns EOF through the f.eof fast path.
+		if f.eof {
+			f.pendingErr = nil
 		}
 		f.hasPending = false
 		f.canUnread = false
