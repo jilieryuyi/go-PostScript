@@ -14961,9 +14961,10 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		readErr := errors.New("shared reader deferred error")
 		stream := &sharedFlushAppendStream{
 			readable: []byte("a"),
-			staged:   []byte("b"),
-			readErr:  readErr,
-			flushErr: flushErr,
+			staged:     []byte("bc"),
+			readErr:    readErr,
+			flushErr:   flushErr,
+			flushLimit: 1,
 		}
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
 		if err != nil {
@@ -14984,7 +14985,7 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("first Flush = %v; want writer error %v", err, flushErr)
 		}
 		stream.flushErr = nil // the first Flush failure is transient; retry may succeed
-		if stream.flushes != 1 || string(stream.readable) != "b" || len(stream.staged) != 0 ||
+		if stream.flushes != 1 || string(stream.readable) != "b" || string(stream.staged) != "c" ||
 			file.pendingErr != readErr || !file.hasPending || file.pendingByte != 'a' ||
 			!file.canUnread || file.coalescePending || file.IsClosed() {
 			t.Fatalf("state after writer Flush error: flushes=%d readable=%q staged=%q pendingErr=%v pending=%v byte=%q canUnread=%v coalesce=%v closed=%v; want queued a, deferred error, published b and open file",
@@ -14998,6 +14999,14 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("state after pushback delivery: pending=%v pendingErr=%v canUnread=%v; want deferred error retained and last delivered byte eligible",
 				file.hasPending, file.pendingErr, file.canUnread)
 		}
+		if err := file.Flush(); !errors.Is(err, readErr) {
+			t.Fatalf("second Flush after pushback delivery = %v; want deferred reader error %v", err, readErr)
+		}
+		if stream.flushes != 2 || string(stream.readable) != "bc" || len(stream.staged) != 0 ||
+			file.pendingErr != readErr || file.hasPending || file.canUnread || file.IsClosed() {
+			t.Fatalf("state after second partial Flush: flushes=%d readable=%q staged=%q pendingErr=%v pending=%v canUnread=%v closed=%v; want bc published behind deferred error",
+				stream.flushes, stream.readable, stream.staged, file.pendingErr, file.hasPending, file.canUnread, file.IsClosed())
+		}
 		if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
 			t.Fatalf("Read deferred reader error = %d, %v; want original error", n, err)
 		}
@@ -15005,14 +15014,18 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("state after deferred error delivery: pendingErr=%v canUnread=%v; want cleared error and revoked unread history",
 				file.pendingErr, file.canUnread)
 		}
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
-			t.Fatalf("Read published input after error delivery = %d, %q, %v; want 1, b, nil", n, one[0], err)
+		var two [2]byte
+		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "bc" {
+			t.Fatalf("Read published input after error delivery = %d, %q, %v; want bc exactly once", n, two[:], err)
 		}
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("Read after published input = %d, %v; want EOF", n, err)
 		}
 		if err := file.Flush(); err != nil {
 			t.Fatalf("final Flush after deferred error delivery: %v", err)
+		}
+		if stream.flushes != 3 || len(stream.readable) != 0 || len(stream.staged) != 0 {
+			t.Fatalf("final Flush state: flushes=%d readable=%q staged=%q; want 3 and empty buffers", stream.flushes, stream.readable, stream.staged)
 		}
 		if !file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" || file.IsClosed() {
 			t.Fatalf("final state: flushed=%v origin=%q closed=%v; want flushfile EOF and open file",
