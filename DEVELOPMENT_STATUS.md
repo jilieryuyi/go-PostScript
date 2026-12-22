@@ -5935,3 +5935,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 验证底层读取历史 `abcd`，发布字节只消费一次，最终 EOF ownership 为 `flushfile`。
 - 测试提交：`d1d79d9afedea39841585aaea12a3cfd50aebb2d`；无新增文件/fixture、无生产代码修改。
 - [ ] Go 测试待执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2578 — TEST ADDED / GO TEST RUN PENDING
+
+- 新增 partial Flush 失败后调用 `WriteDiscardingUnread` 的 shared ReadWrite 回归。
+- `WriteDiscardingUnread("d")` 丢弃 queued pushback `a`，并将 `d` 接在 staged `c` 后；原 deferred non-EOF error 必须保持。
+- retry Flush 发布 `bcd` 后仍返回原始 deferred error；交付错误后读取 `bcd` 一次，host read history 为 `abcd`，最终 EOF ownership 为 `flushfile`。
+- 测试提交：`212dcacfce612c32c12b9fb0a5725cef52922f08`；无新增文件/fixture、无生产代码修改。
+- [ ] Go 测试待执行；CI 结果忽略。完成度约 85%。
