@@ -8801,3 +8801,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
 - [x] 忽略 CI 结果。
 - 完成度：代码修改及远程静态复核完成，运行验证待执行（约 85%）。
+
+
+### Increment 2462 — File 并发测试等待与清理完整性审查
+
+- [x] 复核 object/object_test.go 中 File 并发、生命周期、共享端点及阻塞 I/O 测试。
+- [x] 检查异步 Read/Write/Flush/Close/BytesAvailable 结果等待；已存在的异步结果等待均使用有界 select。
+- [x] 核对阻塞 endpoint 的 Cleanup/unblock 路径，确认失败退出时可释放阻塞 I/O；worker start gate 使用显式 close 广播，不属于异步结果等待。
+- [x] 复核重复短写共享流用例为同步状态机测试，不含后台 goroutine 或异步等待；不增加冗余测试。
+- [x] 未发现有证据支持的新增缺陷；无生产代码或测试代码改动，无新增文件。
+- [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
+- [x] 忽略 CI 结果。
+- 完成度：并发等待与清理静态审查完成，运行验证待执行（约 85%）。
