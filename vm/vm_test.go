@@ -44758,7 +44758,9 @@ func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
 		}
 
 		procedure := newProcedure()
-		ctx, err := NewExecutionContext(4, 2, 3)
+		// Leave room for the two initial operands but not for aload's
+		// two elements plus the array result.
+		ctx, err := NewExecutionContext(3, 2, 20)
 		if err != nil {
 			t.Fatal(err)
 		}
