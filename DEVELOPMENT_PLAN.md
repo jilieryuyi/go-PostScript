@@ -12983,3 +12983,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户提供定向或全量 Go 测试结果；不重复执行用户已运行的测试。CI 忽略。
 - 完成度：测试实现及静态核对完成，运行验证待反馈（约 85%）。
 - Commit: `db8e1bd5bd2b4c46a06abaacf1f9e0b4cf9c8b3a`。
+
+
+## Increment 2652 — exit 穿越多个 stopped 作用域终止 forall
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitCrossesNestedStoppedScopesToForall`，覆盖 forall → stopped → stopped → exit。
+- [x] 验证 exit 穿越两个 stopped 作用域并命中最外层 forall；当前 forall 元素及 exit 前副作用保留，两个 stopped 过程体及 forall 中 exit 后对象丢弃。
+- [x] 验证两个 stopped 均不产生正常完成的 `false`，第二个 forall 元素不执行，forall 后的外层程序继续执行。
+- [x] 逐项检查操作数顺序，并检查执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用 `vm/vm_test.go`，不新增测试文件；不修改生产代码。
+- [ ] 等待用户提供定向或全量 Go 测试结果；Increment 2650、2651 的修正/新增测试也一并纳入回归验证。CI 忽略。
+- 完成度：测试实现及静态核对完成，运行验证待反馈（约 85%）。
+- Commit: `b64e666d942a8c343e86f47f5b9cdb3635774204`。
