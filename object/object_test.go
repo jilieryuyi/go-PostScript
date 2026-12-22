@@ -19581,6 +19581,99 @@ func TestFileCloseSerializesWaitingWriteWhenEndpointCloseFails(t *testing.T) {
 }
 
 
+func TestConcurrentSharedFileMultipleWritesAfterPartialFlushPreserveArrivalOrder(t *testing.T) {
+	flushErr := errors.New("partial flush interrupted concurrent writers")
+	stream := &blockingSharedFileEndpoint{
+		flushStarted: make(chan struct{}),
+		flushRelease: make(chan struct{}),
+		flushLimit:   1,
+		flushErr:     flushErr,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := file.Write([]byte("AB")); n != 2 || err != nil {
+		t.Fatalf("initial Write = %d, %v; want 2, nil", n, err)
+	}
+
+	flushResult := make(chan error, 1)
+	go func() { flushResult <- file.Flush() }()
+	select {
+	case <-stream.flushStarted:
+	case <-time.After(time.Second):
+		t.Fatal("partial Flush did not reach its blocking point")
+	}
+	if string(stream.published) != "A" || string(stream.staged) != "B" {
+		t.Fatalf("partial Flush state: published=%q staged=%q; want A / B", stream.published, stream.staged)
+	}
+
+	type writeResult struct {
+		value byte
+		err   error
+	}
+	started := make(chan byte, 2)
+	results := make(chan writeResult, 2)
+	for _, value := range []byte{'C', 'D'} {
+		value := value
+		go func() {
+			started <- value
+			n, err := file.Write([]byte{value})
+			if n != 1 && err == nil {
+				err = fmt.Errorf("Write(%q) returned %d, nil; want 1", value, n)
+			}
+			results <- writeResult{value: value, err: err}
+		}()
+	}
+	<-started
+	<-started
+	select {
+	case result := <-results:
+		t.Fatalf("Write(%q) completed while partial Flush held the File lock: %v", result.value, result.err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(stream.flushRelease)
+	if err := <-flushResult; !errors.Is(err, flushErr) {
+		t.Fatalf("partial Flush = %v; want original flush error", err)
+	}
+	for range 2 {
+		result := <-results
+		if result.err != nil {
+			t.Fatalf("Write(%q): %v", result.value, result.err)
+		}
+	}
+	if len(stream.written) != 4 || stream.written[0] != 'A' || stream.written[1] != 'B' {
+		t.Fatalf("accepted bytes after concurrent writes = %q; want AB plus both writers", stream.written)
+	}
+	if string(stream.published) != "A" || string(stream.staged) != string(stream.written[1:]) {
+		t.Fatalf("after queued writes: accepted=%q published=%q staged=%q; want published A and staged accepted suffix %q",
+			stream.written, stream.published, stream.staged, stream.written[1:])
+	}
+	if got := string(stream.staged); got != "BCD" && got != "BDC" {
+		t.Fatalf("concurrent write serialization order = %q; want BCD or BDC", got)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush = %v; want nil", err)
+	}
+	if string(stream.published) != string(stream.written) || len(stream.staged) != 0 {
+		t.Fatalf("final publication=%q accepted=%q staged=%q; want exact accepted sequence and empty staging",
+			stream.published, stream.written, stream.staged)
+	}
+	if stream.writeCalls != 3 || stream.flushCalls != 2 {
+		t.Fatalf("endpoint calls: Write=%d Flush=%d; want 3, 2", stream.writeCalls, stream.flushCalls)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("Close = %v; want nil", err)
+	}
+	if string(stream.published) != string(stream.written) || len(stream.staged) != 0 {
+		t.Fatalf("Close changed publication: published=%q accepted=%q staged=%q",
+			stream.published, stream.written, stream.staged)
+	}
+}
+
+
 func TestConcurrentSharedFilePartialFlushErrorPreservesQueuedWriteOrder(t *testing.T) {
 	flushErr := errors.New("partial shared flush published prefix before failing")
 	stream := &blockingSharedFileEndpoint{
