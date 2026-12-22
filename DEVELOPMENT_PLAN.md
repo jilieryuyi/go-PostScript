@@ -11265,3 +11265,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用 object/object_test.go 既有测试函数及 sharedWriteCountStream fixture，无新增测试文件、测试函数或生产代码修改。
 - [ ] 执行该专项测试、object 包及全仓 Go 测试；当前可用 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
 - 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2503 — 零进度 discard-unread 写入保留延迟共享 EOF 与 pushback
+
+- [x] 扩展既有 `TestReadWriteFileDoesNotClearSharedEOFWithoutSuccessfulWriteBytes`，覆盖 data+EOF 后 UnreadByte，再执行零进度 `WriteDiscardingUnread`。
+- [x] 覆盖 writer error、零进度 short write、非法 writer count 三条路径。
+- [x] 验证 pushback 字节和 deferred EOF 元数据均保留，discard-unread 尝试仍撤销后续 UnreadByte 资格。
+- [x] 验证 BytesAvailable 仅报告排队 pushback，读取顺序为 pushback 字节后交付 EOF。
+- [x] 复用 object/object_test.go 既有测试函数与 sharedWriteCountStream，无新增测试函数、fixture 或测试文件，无生产代码修改。
+- [ ] 执行专项测试、object 包及全仓 Go 测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
+- 完成度：回归覆盖和计划记录已提交，运行验证待本地执行（约 85%）。
