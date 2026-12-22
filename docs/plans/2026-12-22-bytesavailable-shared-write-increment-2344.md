@@ -18,5 +18,4 @@ Verify availability queries follow bytes actually committed to a shared ReadWrit
 ## Initial audit
 - [x] Shared endpoint write tests already cover EOF preservation for zero-byte writes and EOF invalidation for committed partial writes.
 - [x] BytesAvailable tests cover known Len and ordinary EOF, but do not combine the shared-write transitions with availability queries.
-- [ ] Run focused tests and package/full Go tests locally when a Go shell is available; CI ignored.
 - Status: regression and static inspection complete; runtime verification pending (approximately 80%).
