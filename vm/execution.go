@@ -466,7 +466,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.budget = executionBudget
 			integrityChanged = true
 		}
-		if executeErr != nil && !errors.Is(executeErr, ErrExecutionLimit) && !panicking {
+		var recoveredOperatorPanic *operatorPanicError
+		operatorPanicked := errors.As(executeErr, &recoveredOperatorPanic)
+		if executeErr != nil && !errors.Is(executeErr, ErrExecutionLimit) && !panicking && !operatorPanicked {
 			// Ordinary language/operator errors are non-consuming. A panic is
 			// different: operator dispatch was actually charged before it
 			// panicked, so retain those consumed steps while rolling back state.
@@ -485,8 +487,6 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			// rolls back an earlier successful srand in the same program.
 			context.randomState = randomStateAtEntry
 		}
-		var recoveredOperatorPanic *operatorPanicError
-		operatorPanicked := errors.As(executeErr, &recoveredOperatorPanic)
 		if panicking || operatorPanicked {
 			// Operand rollback is narrower than general error cleanup. Ordinary
 			// operator errors preserve their validated operands (e.g. repeat's
