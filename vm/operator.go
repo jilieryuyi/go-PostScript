@@ -4692,6 +4692,8 @@ func readStreamByteWithEOFPolicyImpl(file *object.File, operator string, closeAt
 			if closeErr := file.Close(); closeErr != nil {
 				return 0, fmt.Errorf("vm: %s: close at EOF: %w", operator, closeErr)
 			}
+		} else {
+			file.MarkEOFOrigin(operator)
 		}
 		return 0, io.EOF
 	}
