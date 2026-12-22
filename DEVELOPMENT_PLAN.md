@@ -10961,3 +10961,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修改集中于 object/file.go 与 object/object_test.go，无新增测试文件。
 - [ ] 执行新增专项测试、共享端点 Flush/pushback 测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 文件接口不能执行 Go 命令，CI 忽略。
 - 完成度：生产修复、回归测试和远程静态复核完成；Go 运行验证待执行（约 85%）。
+
+## Increment 2474 — 共享 writer.Flush 错误与延迟 reader 错误并存
+
+- [x] 增加共享 ReadWrite 端点复合故障回归：初始 Read 返回数据并延迟非 EOF 错误；writer.Flush 发布 staged input 后也返回错误。
+- [x] 验证首次 Flush 返回 writer 错误时保留 deferred reader error、撤销无 pushback 的旧 unread 资格，并允许已发布数据在错误交付后读取。
+- [x] 验证 writer Flush 重试成功后，input Flush 仍按序返回 deferred reader error；错误交付后可读取发布数据并再次 Flush。
+- [x] 测试追加到既有 TestReadWriteFileSharedEndpointStateTransitions，不新增文件；生产逻辑沿用 Increment 2473。
+- [ ] 执行新增子测试、相关共享 Flush 错误重试测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前接口无法运行 Go 命令，CI 忽略。
+- 完成度：复合故障回归与远程静态复核完成，运行验证待执行（约 85%）。
