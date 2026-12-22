@@ -5371,3 +5371,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 仅修改 `object/object_test.go` 既有测试，无生产代码或新测试文件。
 - 测试提交：`edbcc708b0db141257936bed13ec538fc9f8bdc6`。
 - [ ] Go 专项和全仓测试待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2501 — PARTIAL DISCARD-WRITE EOF COVERAGE ADDED / GO TEST PENDING
+- 扩展既有部分共享写入矩阵，普通 Write 和 WriteDiscardingUnread 均覆盖部分进度+writer error 与部分进度+隐式 ErrShortWrite。
+- 验证正进度清除共享 EOF、撤销 unread eligibility、已提交前缀可读且消费后重新观察 EOF。
+- 仅修改 `object/object_test.go` 既有测试，无生产代码或新测试文件。
+- 测试提交：`5ad8c851a07f0738f8845735e1e0a331da3add2b`。
+- [ ] Go 专项和全仓测试待本地执行；CI 结果忽略。完成度约 85%。
