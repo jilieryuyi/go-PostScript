@@ -5116,3 +5116,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 回归测试：TestReadWriteFileSharedEndpointStateTransitions/ writer Flush partial publication invalidates unread without pushback。
 - 文件：object/file.go、object/object_test.go；无新增测试文件。
 - Go 专项及全量测试尚未执行；完成度约 85%。
+
+## Increment 2474 — 共享 writer.Flush 错误与延迟 reader 错误并存
+
+- 状态：TEST ADDED / LOCAL TEST PENDING
+- 回归测试：TestReadWriteFileSharedEndpointStateTransitions/writer Flush error preserves deferred read error and published input。
+- 覆盖：writer.Flush 部分发布后返回错误；deferred reader error 保持不丢失；无 pushback 时旧 canUnread 被撤销；重试时 reader error 仍按序交付；已发布输入随后可读。
+- 生产逻辑未修改，沿用 Increment 2473；测试仍集中在 object/object_test.go。
+- Go 测试尚未执行；完成度约 85%。
