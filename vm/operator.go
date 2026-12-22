@@ -4661,8 +4661,8 @@ func readStreamByteWithEOFPolicy(file *object.File, operator string, closeAtEOF 
 // readStreamByteWithDeferredEOFClose additionally closes when the underlying
 // reader returned its final data and io.EOF together. Ordinary EOF and EOF
 // produced by flushfile remain caller-owned for string-reading operators.
-func readStreamByteWithDeferredEOFClose(file *object.File, operator string) (byte, error) {
-	return readStreamByteWithEOFPolicies(file, operator, false, true)
+func readStreamByteWithDeferredEOFClose(file *object.File, operator string, observedInput bool) (byte, error) {
+	return readStreamByteWithEOFPolicies(file, operator, false, observedInput)
 }
 
 func readStreamByteWithEOFPolicies(file *object.File, operator string, closeAtEOF, closeOnDeferredDataEOF bool) (byte, error) {
@@ -4772,8 +4772,9 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// but does not mean the requested destination was completely filled by
 	// a complete pair of input digits.
 	filled := false
+	readAnyInput := false
 	for len(decoded) < target.Len() {
-		value, readErr := readStreamByteWithDeferredEOFClose(file, "readhexstring")
+		value, readErr := readStreamByteWithDeferredEOFClose(file, "readhexstring", readAnyInput)
 		if readErr == io.EOF {
 			if hasHigh {
 				decoded = append(decoded, high<<4)
@@ -4783,6 +4784,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 		if readErr != nil {
 			return readErr
 		}
+		readAnyInput = true
 		if isPostScriptWhitespace(value) {
 			continue
 		}
@@ -4966,7 +4968,7 @@ func operatorReadString(c *ExecutionContext) error {
 
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
-		value, readErr := readStreamByteWithDeferredEOFClose(file, "readstring")
+		value, readErr := readStreamByteWithDeferredEOFClose(file, "readstring", len(data) > 0)
 		if readErr == io.EOF {
 			// readstring reports EOF through its boolean result. The caller
 			// retains ownership of the file and may close it explicitly.
