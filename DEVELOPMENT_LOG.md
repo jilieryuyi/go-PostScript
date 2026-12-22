@@ -9841,3 +9841,5 @@
 - Production commit: `a987f376a9ef7c55836895cd28a5edc59ac118a2`; formatting commit follows.
 - Focused and full Go tests remain unexecuted; no local Go shell is available through the connected GitHub interface. CI results ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-pushback-last-read-revocation-increment-2615.md`.
+
+- Follow-up regression hardening: added explicit internal-state assertions to the existing invalid-count, later-invalid, and alternating-discard tests, confirming the revocation marker survives pushback delivery. Test commit: `2910db7bb577fbdb075231a613ed459793f3b88f`.
