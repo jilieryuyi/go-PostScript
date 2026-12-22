@@ -11664,3 +11664,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试函数与 fixture，无新增文件/函数/fixture，无生产代码修改。
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归断言与文档已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2543 — 丢弃 unread 部分写入后切回普通写入重试
+
+- [x] 在既有共享 ReadWrite 文件回归测试中增加独立的新 epoch，覆盖 `WriteDiscardingUnread("TU")` 部分提交 T 并返回 writer error。
+- [x] 使用普通 `Write("U")` 完成未写后缀，验证两种写入 API 反向交替时不会重复提交或丢失字节。
+- [x] 验证新 epoch 不复活旧 EOF/deferred EOF，成功重试后 canUnread、hasPending、coalescePending 均保持清理。
+- [x] 验证 BytesAvailable、TU 读取顺序及最终 EOF。
+- [x] 复用 `object/object_test.go` 中既有测试和 fixture；无新增文件、函数或 fixture，无生产代码修改。
+- [ ] Go 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归断言与计划已提交，Go 运行验证待本地执行（约 85%）。
