@@ -8062,3 +8062,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Rechecked the newest report: it repeats the same three disk-full diagnostics and supplies no new source-level failure; no duplicate production changes are warranted.
 - [x] Ignore CI results as requested.
 - Status: environment resource exhaustion remains the only reported blocker; runtime verification pending.
+
+
+## Increment 2253 — Make the Windows Go test workspace explicit
+- [x] Rechecked the latest `main` HEAD (`4f767fe672b9b940b4f2263f59c030ac017e7af5`): the latest change only refines this recovery checklist; the preceding source fix remains Increment 2249's shared ReadWrite pushback atomicity change.
+- [x] Confirmed the latest reported build diagnostics are linker/compiler disk exhaustion, not Go source diagnostics or failing assertions. Do not make speculative source edits from an incomplete build.
+- [x] Added a deterministic PowerShell recovery sequence in `docs/CI_RECOVERY.md`: inspect free space, clear only the rebuildable default Go cache if needed, redirect `GOCACHE`, `GOTMPDIR`, `TEMP`, and `TMP` to a roomy volume, verify the effective paths, then run focused object tests and the serial full suite.
+- [x] Kept the work in existing tracking documents; no new plan/test file and no extra tests.
+- [ ] Await a local run with adequate disk space: focused `object` regressions, then `go test -p 1 ./... -count=1 -v -timeout 10s`. Record actual output before marking runtime verification complete.
+- [x] Ignore all CI results as requested.
+- Status: recovery procedure documented; source-level verification remains blocked pending a successful local Go build.
