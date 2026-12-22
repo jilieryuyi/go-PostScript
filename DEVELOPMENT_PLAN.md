@@ -12515,3 +12515,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Commit: `a987f376a9ef7c55836895cd28a5edc59ac118a2`（后续格式整理提交见 Git 历史）。
 
 - [x] Increment 2615 follow-up: strengthened three existing regression paths with direct assertions that `lastReadUnreadRevoked` remains set after the queued byte is delivered.
+
+- [x] Increment 2615 follow-up: assert that each recovery host Read clears `lastReadUnreadRevoked`, in addition to asserting that pushback delivery preserves it.
