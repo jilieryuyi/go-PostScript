@@ -14956,15 +14956,19 @@ func (*nilFileEndpointCloser) Close() error { return nil }
 
 type nilFileEndpointFunc func([]byte) (int, error)
 func (nilFileEndpointFunc) Read([]byte) (int, error) { panic("typed-nil function reader must not be called") }
+func (nilFileEndpointFunc) Write([]byte) (int, error) { panic("typed-nil function writer must not be called") }
 
 type nilFileEndpointMap map[string]int
 func (nilFileEndpointMap) Read([]byte) (int, error) { panic("typed-nil map reader must not be called") }
+func (nilFileEndpointMap) Write([]byte) (int, error) { panic("typed-nil map writer must not be called") }
 
 type nilFileEndpointSlice []byte
 func (nilFileEndpointSlice) Read([]byte) (int, error) { panic("typed-nil slice reader must not be called") }
+func (nilFileEndpointSlice) Write([]byte) (int, error) { panic("typed-nil slice writer must not be called") }
 
 type nilFileEndpointChan chan struct{}
 func (nilFileEndpointChan) Read([]byte) (int, error) { panic("typed-nil channel reader must not be called") }
+func (nilFileEndpointChan) Write([]byte) (int, error) { panic("typed-nil channel writer must not be called") }
 
 func TestNewFileRejectsInvalidEndpointsAndAccess(t *testing.T) {
 	cases := []struct {
@@ -16480,7 +16484,7 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if err := file.Write([]byte("first")); err != nil {
+		if _, err := file.Write([]byte("first")); err != nil {
 			t.Fatalf("initial Write: %v", err)
 		}
 		if err := file.Flush(); !errors.Is(err, flushErr) {
@@ -16490,7 +16494,7 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 			t.Fatal("failed Flush closed the file")
 		}
 		writer.flushErr = nil
-		if err := file.Write([]byte("second")); err != nil {
+		if _, err := file.Write([]byte("second")); err != nil {
 			t.Fatalf("Write after failed Flush: %v", err)
 		}
 		if err := file.Flush(); err != nil {
