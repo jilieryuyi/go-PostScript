@@ -4606,7 +4606,15 @@ func TestConversionsAndAccessFailuresPreserveOperands(t *testing.T) {
 			if err := registry.Execute(test.op, context); err == nil {
 				t.Fatal("invalid operand accepted")
 			}
-			if !reflect.DeepEqual(context.OperandStack.values, before) {
+			unchanged := reflect.DeepEqual(context.OperandStack.values, before)
+			if !unchanged && test.name == "cvr NaN" && len(context.OperandStack.values) == 1 && len(before) == 1 {
+				got, gotOK := context.OperandStack.values[0].Value.(float64)
+				want, wantOK := before[0].Value.(float64)
+				unchanged = gotOK && wantOK &&
+					context.OperandStack.values[0].Kind == before[0].Kind &&
+					math.IsNaN(got) && math.IsNaN(want)
+			}
+			if !unchanged {
 				t.Fatalf("failure changed operands: got %#v, want %#v", context.OperandStack.values, before)
 			}
 		})
@@ -4906,7 +4914,7 @@ func TestParsedSourceForallSnapshotWithAliasedArrayMutationEndToEnd(t *testing.T
 }
 
 func TestParsedSourceForallAliasedArrayAccessRestrictionEndToEnd(t *testing.T) {
-	parsed, err := parser.ParseSource([]byte("/items [30 40] def items { items readonly } forall"))
+	parsed, err := parser.ParseSource([]byte("/items [30 40] def items { items readonly pop } forall"))
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)
 	}
