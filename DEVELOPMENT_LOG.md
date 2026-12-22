@@ -8736,3 +8736,11 @@
 - Preserved all existing assertions for queued pushback, deferred reader error, published input order, flushfile EOF ownership, and open-file state.
 - Test commit: 30b115bb85b99a9f23e22924c6f88110c5450b3b. No production change and no new files.
 - Go tests not run locally; CI results ignored.
+
+
+## 2026-12-23 — Increment 2477 target-specific correction verified
+- Diagnosed why two earlier edit attempts did not resolve the failing case: the broad text match selected a prior `stream.flushes` assertion in another test, rather than the occurrence inside `writer Flush error preserves deferred read error behind queued pushback`.
+- Re-applied the change with the search anchored after the exact subtest name. `stream.flushErr = nil` now appears immediately after that subtest's first Flush-error assertion and before its own post-Flush state checks.
+- Re-fetched `object/object_test.go` from main and verified the line in the correct location.
+- Correct test commit: 82c2fe38d4f63b9ffafe5d0cbea3d02fbf631d48. An earlier misplaced edit commit exists but is unrelated to the target case.
+- Go tests not run locally; CI results ignored.
