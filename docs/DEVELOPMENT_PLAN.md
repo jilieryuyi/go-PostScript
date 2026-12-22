@@ -8791,3 +8791,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 本地定向测试和全仓测试待执行。
 - [x] 忽略 CI 结果。
 - 完成度：代码与远程静态复核完成，运行验证待执行（约 85%）。
+
+
+### Increment 2461 — 限制 File 并发状态查询测试等待
+
+- [x] 复核现有 File 并发状态查询与 Close 测试，确认 worker 汇合使用无界 WaitGroup.Wait。
+- [x] 为并发 worker 完成增加 1 秒有界等待，超时给出明确失败信息。
+- [x] 保留并发查询次数、Close 结果及关闭后状态断言；复用 object/object_test.go，无新增测试文件、无生产代码改动。
+- [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
+- [x] 忽略 CI 结果。
+- 完成度：代码修改及远程静态复核完成，运行验证待执行（约 85%）。
