@@ -152,6 +152,12 @@ func (a *Array) Values() ([]Object, error) {
 	if a.Access() == ExecuteOnly || a.Access() == NoAccess {
 		return nil, fmt.Errorf("object: array is not readable")
 	}
+	if len(a.values) == 0 {
+		return nil, nil
+	}
+	if len(a.values) == 0 {
+		return nil, nil
+	}
 	values := make([]Object, len(a.values))
 	copy(values, a.values)
 	return values, nil
@@ -282,6 +288,12 @@ func (s *String) Bytes() ([]byte, error) {
 	}
 	if s.Access() == ExecuteOnly || s.Access() == NoAccess {
 		return nil, fmt.Errorf("object: string is not readable")
+	}
+	if len(s.bytes) == 0 {
+		return nil, nil
+	}
+	if len(s.bytes) == 0 {
+		return nil, nil
 	}
 	data := make([]byte, len(s.bytes))
 	copy(data, s.bytes)
