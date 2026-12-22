@@ -48105,7 +48105,7 @@ func TestDictStackExactCapacityReplacementAndTailPreservation(t *testing.T) {
 }
 
 
-func TestDictStackResultViewSharesAccessRestrictionsWithDestination(t *testing.T) {
+func TestDictStackResultViewKeepsIndependentAccessSnapshot(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(1, 2, 20)
 	if err != nil {
@@ -48139,25 +48139,25 @@ func TestDictStackResultViewSharesAccessRestrictionsWithDestination(t *testing.T
 	if err := view.SetAccess(object.ReadOnly); err != nil {
 		t.Fatalf("restrict returned view: %v", err)
 	}
-	if view.Access() != object.ReadOnly || array.Access() != object.ReadOnly {
-		t.Fatalf("access restriction not shared: view=%v destination=%v", view.Access(), array.Access())
+	if view.Access() != object.ReadOnly || array.Access() != object.ReadWrite {
+		t.Fatalf("access snapshots = view:%v destination:%v; want ReadOnly and ReadWrite", view.Access(), array.Access())
 	}
 	replacement := object.Object{Kind: object.IntegerKind, Value: int64(99)}
 	if err := view.Put(0, replacement); err == nil {
 		t.Fatal("restricted result view unexpectedly allowed a write")
 	}
-	if err := array.Put(0, replacement); err == nil {
-		t.Fatal("restricting result view did not restrict destination array")
+	if err := array.Put(0, replacement); err != nil {
+		t.Fatalf("independent destination remained writable: %v", err)
 	}
-	if err := array.SetAccess(object.ReadWrite); err == nil {
-		t.Fatal("destination array unexpectedly re-enabled write access")
+	if err := array.SetAccess(object.ReadWrite); err != nil {
+		t.Fatalf("destination access snapshot was unexpectedly restricted: %v", err)
 	}
-	if got, err := array.Get(0); err != nil || got.Kind != object.DictionaryKind || got.Value != dictionary {
-		t.Fatalf("access restriction changed stored dictionary: %#v, %v", got, err)
+	if got, err := view.Get(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(99) {
+		t.Fatalf("result view did not share destination storage: %#v, %v", got, err)
 	}
 }
 
-func TestDictStackWithEmptyDictionaryStackReturnsEmptySharedView(t *testing.T) {
+func TestDictStackWithEmptyDictionaryStackReturnsEmptyViewWithIndependentAccess(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(1, 1, 20)
 	if err != nil {
@@ -48187,8 +48187,8 @@ func TestDictStackWithEmptyDictionaryStackReturnsEmptySharedView(t *testing.T) {
 	if err := view.SetAccess(object.ReadOnly); err != nil {
 		t.Fatal(err)
 	}
-	if array.Access() != object.ReadOnly {
-		t.Fatalf("empty result view access restriction not shared with destination: %v", array.Access())
+	if view.Access() != object.ReadOnly || array.Access() != object.ReadWrite {
+		t.Fatalf("empty view/destination access = %v/%v; want ReadOnly/ReadWrite snapshots", view.Access(), array.Access())
 	}
 }
 
@@ -48314,14 +48314,14 @@ func TestArrayGetIntervalAccessModesAndViewRestrictionsAreAtomic(t *testing.T) {
 			if err := view.SetAccess(object.ExecuteOnly); err != nil {
 				t.Fatalf("further restrict interval view: %v", err)
 			}
-			if source.Access() != object.ExecuteOnly || view.Access() != object.ExecuteOnly {
-				t.Fatalf("view restriction not shared: source=%v view=%v", source.Access(), view.Access())
+			if source.Access() != object.ReadOnly || view.Access() != object.ExecuteOnly {
+				t.Fatalf("view/source access snapshots = %v/%v; want ExecuteOnly/ReadOnly", view.Access(), source.Access())
 			}
 			if _, err := view.Get(0); err == nil {
 				t.Fatal("execute-only interval view unexpectedly allowed read")
 			}
-			if _, err := source.Get(1); err == nil {
-				t.Fatal("execute-only view restriction did not affect source")
+			if got, err := source.Get(1); err != nil || got.Kind != object.IntegerKind || got.Value != int64(20) {
+				t.Fatalf("restricting interval view affected readable source: %#v, %v", got, err)
 			}
 		})
 	}
