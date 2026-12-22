@@ -12136,3 +12136,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 重新运行该失败用例、Increment 2586–2588 相关定向测试及完整 `go test ./... -count=1 -v -timeout 10s`；本轮通过 GitHub 源码修改，未在此环境执行 Go 测试，CI 结果忽略。
 - [ ] 后续继续审计共享端点有效正 Discard 进度并返回 error 时 pushback 保留、Unread eligibility 和 retry 的组合。
 - 完成度：invalid Buffered count 的状态断言已按实际 Buffered Discard 语义修正；重新执行验证待完成（约 92%）。
+
+
+## Increment 2589 — 共享端点完整 Buffered Discard 后返回错误的恢复回归
+
+- [x] 在既有 `object/object_test.go` 中新增 `TestReadWriteFileSharedFlushFullBufferedDiscardErrorPreservesPushbackAndRetries`，覆盖 writer Flush 发布 `b` 后，Buffered Discard 完整消费该字节但同时返回 host error 的路径。
+- [x] 验证首次 Flush 返回原始 Discard error，pushback `a` 仍可交付、`canUnread` 被撤销、文件保持打开；已完整消费的缓冲区不应在 retry 时再次 Discard。
+- [x] 验证 retry 重新查询 Buffered（返回 0），直接完成 EOF drain；底层 Read history 仍为初始的 `a`，没有把由 Discard 消费的 `b` 错记为 Read，也没有重复消费。
+- [x] 复用 `sharedFlushPartialDiscardStream`，测试与相关共享 Flush 用例继续集中在 `object/object_test.go`，没有新增测试文件或 fixture，也未修改生产逻辑。
+- [ ] 同步最新 main 后运行本增量定向测试、2583–2589 相关测试及 `go test ./... -count=1 -v -timeout 10s`；本轮通过 GitHub 源码提交，未在此环境执行 Go 测试，CI 结果忽略。
+- [ ] 后续复核 Discard 完整推进+error 后，host reader 若在 retry drain 阶段返回 data+non-EOF error 时，pushback 与 unread eligibility 的保留规则是否已有直接组合覆盖。
+- 完成度：完整 Discard 进度+error 与 retry 路径已增加直接回归；Go 执行验证及后续 drain-error 交错审计待完成（约 95%）。
