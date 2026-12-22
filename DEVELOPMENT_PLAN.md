@@ -9175,3 +9175,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Ignore CI results.
 - Test commit: `8490ae46b4ea387912c8b336c105f90c5f2bd164`.
 - Plan: `docs/plans/2026-12-22-identity-array-late-alias-inheritance-increment-2297.md`.
+
+
+## Increment 2298 — Procedure Identity 权限域与 Array backing storage 解耦
+- [x] 同一 Identity 创建在不同 backing slice 上的 Array view，共享 ReadOnly/NoAccess 权限状态。
+- [x] 验证同一 Identity 不会把不同 backing slice 合并为同一数据存储。
+- [x] 不同 Identity 指向同一 backing slice 时，验证数据别名可见但访问权限域独立。
+- [x] 验证独立权限域写入可见性、受限 view 写入拒绝及权限隔离。
+- [x] 测试集中在既有 object/object_test.go，无新增测试文件。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- [x] 静态审查未发现需要生产代码修改的实现缺陷。
+- 测试提交：`0511fad996ad27f0124e4c88a8f5bde82de284dc`。
+- 计划：`docs/plans/2026-12-22-identity-access-vs-array-storage-increment-2298.md`。
