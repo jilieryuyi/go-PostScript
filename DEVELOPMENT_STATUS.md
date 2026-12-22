@@ -5561,3 +5561,40 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - deferred error 交付后才报告已发布 `bc` 的 2 字节；消费后为 0，随后沿用原 EOF/Flush 终态检查。
 - 无生产代码修改、无新增测试函数/fixture/文件。测试提交：`323ba979abeb2d05fe335408357d20c705d3c724`。
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2522 — TEST EXTENDED / GO TEST PENDING
+- 补充 operator-owned deferred EOF（readstring）消费 pushback 后 BytesAvailable=-1 的边界；与 token owner 对照。复用既有测试与 fixture，无生产代码或文件新增。
+- [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 忽略。完成度约 85%。
+
+## Increment 2523 — TEST EXTENDED / GO TEST PENDING
+- 补充 token-owned deferred EOF 消费 pushback 后 BytesAvailable=0 的对照场景；复用既有测试与 fixture，无生产代码或文件新增。
+- [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 忽略。完成度约 85%。
+
+## Increment 2524 — TEST EXTENDED / GO TEST PENDING
+- 在 partial shared Flush 测试中补充已发布前缀消费后 BytesAvailable=0，以及最终 flush EOF 后为 -1 的断言。
+- [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 忽略。完成度约 85%。
+
+## Increment 2525 — TEST EXTENDED / GO TEST PENDING
+- 补充连续部分 Flush 发布前缀递增时 BytesAvailable 的 1→2 变化，未发布 staged 数据不计入；复用既有 availability wrapper。
+- [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 忽略。完成度约 85%。
+
+## Increment 2526 — TEST EXTENDED / GO TEST PENDING
+- 补充部分 Flush EOF 后追加写入重新开放输入状态，以及新发布前缀的可用量恢复；保持整体数据顺序与 EOF 检查。
+- [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 忽略。完成度约 85%。
+
+## Increment 2527 — TEST EXTENDED / GO TEST PENDING
+- 验证共享输入 epoch 切换后，尚未读取新 epoch 字节时 UnreadByte 不得复用旧 epoch 资格。
+- [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 忽略。完成度约 85%。
+
+## Increment 2528 — TEST EXTENDED / GO TEST PENDING
+- 验证新 epoch 字节读取后 UnreadByte 回放成功，BytesAvailable 计入 pushback，底层读取不重复。
+- [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 忽略。完成度约 85%。
+
+## Increment 2529 — TEST EXTENDED / GO TEST PENDING
+- 验证 queued pushback 跨连续部分 Flush 保留顺序，BytesAvailable 合计 pushback 与已发布字节，未发布 staged 后缀不提前可读。
+- [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 忽略。完成度约 85%。
+
+## Increment 2530 — TEST EXTENDED / GO TEST PENDING
+- 验证消费 queued pushback 后继续部分 Flush，不复活 pushback；可用量、底层读取记录与最终数据顺序保持一致。
+- [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 忽略。完成度约 85%。
