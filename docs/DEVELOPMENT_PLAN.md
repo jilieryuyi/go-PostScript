@@ -8187,3 +8187,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 运行 BOS 两种 little-endian normal/extended 子用例、token→bytesavailable→read、read pushback→bytesavailable 定向用例。
 - [ ] 运行 `go test ./... -count=1 -v -timeout 10s`；仅记录本地结果，忽略 CI。
 - 状态：代码及回归断言已提交；本轮没有可执行仓库工作区，测试验证待用户本地运行。
+
+## Increment 2266 — 复核重复 EOF 报告并强化 token 边界
+
+- [x] 复核 Increment 2265 后仍报告的两个代表失败；保持区分 read 来源 EOF（pushback 消费后应为 -1）与 token 来源 EOF（应报告底层 Len，包括 0）。
+- [x] 在公共 `operatorToken` 的 file dispatch 边界增加 closed-file 终态检查，并保留 `operatorFileToken` 内部检查；已关闭文件不再可能被解释为正常 EOF。
+- [x] 调整 `BytesAvailable`：data-bearing EOF 的来源为 token 或尚未标记时，读取底层 Len；明确来源为其他 reader operator 时仍返回 -1。
+- [x] 复用既有文件及测试集合，不新增测试文件。
+- [ ] 定向验证 BOS empty composites EOF 两种 little-endian 变体及 token→bytesavailable→read。
+- [ ] 定向验证 read→pushback→bytesavailable 仍为 -1。
+- [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；CI 结果忽略。
+- 状态：代码已提交；尚未取得基于本轮 HEAD 的本地 Go 测试输出。
