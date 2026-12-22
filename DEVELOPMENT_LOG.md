@@ -6682,3 +6682,8 @@
 - Current VM source already contains the previous low-byte mask fix at line 36566. The repeated compiler report is therefore from a checkout that has not incorporated current main.
 - The latest reported `canUnread=false` conflicts with current shared deferred-error Flush branch, which returns the deferred error without changing `canUnread`; local checkout needs synchronization before another speculative change.
 - Commit `61a9cfbce93687aeff2db7ed72608a4b5e756938`. Tests not executed in remote editor; CI ignored.
+
+## 2026-12-22 — Increment 2117
+- Fixed the remaining `BytesAvailable()==0` case for data-bearing deferred EOF. The old guard required `f.eof` to be true; the new guard keys directly off `pendingErr == io.EOF` and absence of wrapper pushback, so an underlying `Len()==0` cannot override the known EOF state. Pushback still follows the count path and is reported as one byte.
+- Verified current `vm/vm_test.go` already contains `byte(totalSize & 0xff)` at line 36566. The reported `byte(2056)` overflow cannot originate from the current main content and indicates a stale local checkout.
+- Commit: `d9478d6843584b5a6010d3137725d9c1387e7cab`. Tests unavailable in remote editor; CI ignored.
