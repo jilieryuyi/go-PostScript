@@ -3110,3 +3110,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Document panic-only operand snapshot restoration accurately.
 - [x] Add coverage for caller + in-flight operands surviving an ordinary ErrUndefinedName and successful interpreter reuse.
 - [ ] Focused and full local Go tests pending. CI ignored.
+
+
+## Increment 2143 — NESTED ERROR / DICTIONARY SCOPE SEMANTICS
+- [x] Failed executions restore consumed steps except ErrExecutionLimit; nested failures compose without charging parent dispatches.
+- [x] Valid begin/end dictionary scopes survive subsequent ordinary language errors.
+- [x] Dictionary stack rollback is limited to structural integrity violations or panics.
+- [x] Execute-only array test now inspects source-order stack slots with Peek.
+- [ ] Focused and full local Go tests pending. CI ignored.
