@@ -7118,3 +7118,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production changes or extra test files.
 - [ ] Execute focused/full tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-write-operator-zero-byte-error-recovery-increment-2085.md.
+
+
+## Increment 2086 — flushfile transient error recovery
+- [x] Add a fail-once Flush writer in the existing VM test file.
+- [x] Verify first flushfile error propagation and file operand preservation.
+- [x] Verify a flush failure leaves the file open and writable.
+- [x] Verify retry succeeds, consumes the operand, and a subsequent write remains functional.
+- [x] Reuse vm/vm_test.go; no production change or additional test file.
+- [ ] Execute focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-flushfile-transient-error-recovery-increment-2086.md.
