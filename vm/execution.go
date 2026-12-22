@@ -416,6 +416,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	// Remember it at the innermost operator boundary so step accounting does
 	// not depend on the final error chain retaining its concrete wrapper.
 	operatorPanicObserved := false
+	operatorPanicMutatedSteps := false
 	defer func() {
 		panicValue := recover()
 		panicking := panicValue != nil
@@ -490,10 +491,11 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.steps = executionBudget
 			integrityChanged = true
 		}
-		if panicking || operatorPanicked {
-			// A panicking operator aborts the Execute transaction. Unlike an
-			// ordinary returned error, its dispatch accounting is rolled back
-			// together with the callback's protected state.
+		if panicking || operatorPanicMutatedSteps {
+			// A direct panic or a callback that corrupts the step counter
+			// aborts its execution transaction. A nested Execute whose
+			// callback panics without changing accounting still consumes the
+			// work completed before the panic.
 			context.steps = stepsAtEntry
 		}
 		if executeErr != nil || panicking {
@@ -517,6 +519,15 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if integrityChanged && executeErr == nil {
 			executeErr = fmt.Errorf("vm: operator replaced an execution context stack")
 		}
+		if permanentDictionaryViolation && executeErr != nil {
+			// Rejecting permanent metadata mutation also rolls back operands
+			// produced later in the same program; none may escape a failed
+			// integrity transaction.
+			for n := range operandStack.values {
+				operandStack.values[n] = object.Object{}
+			}
+			operandStack.values = append(operandStack.values[:0], operandValuesAtEntry...)
+		}
 		if panicking || operatorPanicked || (executeErr != nil && (dictionaryIntegrityViolation || dictionaryRollbackOnError)) {
 			for n := range dictionaryStack.values {
 				dictionaryStack.values[n] = nil
@@ -538,29 +549,30 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		var callbackPanic *operatorPanicError
 		if errors.As(callbackErr, &callbackPanic) {
 			operatorPanicObserved = true
-			// The callback may have overwritten the live step counter before
-			// panicking. Keep the dispatch boundary's pre-call value available
-			// until Execute's outer rollback restores its own entry snapshot.
-			context.steps = stepsBefore
-			// Preserve direct mutations made by the panicking callback only
-			// when it appended to its input stack. Effects of earlier successful
-			// operators remain transactional, while prior literal operands and
-			// completed callback-local pushes survive cleanup.
+			dispatchSteps := stepsBefore
+			if stepsBefore < executionBudget {
+				dispatchSteps++
+			}
+			if context.steps < dispatchSteps {
+				operatorPanicMutatedSteps = true
+			}
+			// Preserve dispatch accounting while discarding a callback's
+			// unauthorized counter rewrite. The outer transaction decides
+			// whether this is a nested panic or a corrupted top-level budget.
+			context.steps = dispatchSteps
+			callbackValues := callbackPanic.operandValues
 			callbackAppend := []object.Object(nil)
-			if len(operandStack.values) >= len(operandValuesBeforeOperator) {
-				// A nil snapshot and a non-nil zero-length prefix represent the
-				// same empty stack. Compare elements explicitly so a callback
-				// that pushes onto an initially empty stack keeps that completed
-				// push even when it subsequently panics.
+			if callbackPanic.operandStack == operandStack &&
+				len(callbackValues) >= len(operandValuesBeforeOperator) {
 				prefixUnchanged := true
 				for index, value := range operandValuesBeforeOperator {
-					if !reflect.DeepEqual(operandStack.values[index], value) {
+					if !reflect.DeepEqual(callbackValues[index], value) {
 						prefixUnchanged = false
 						break
 					}
 				}
 				if prefixUnchanged {
-					callbackAppend = append(callbackAppend, operandStack.values[len(operandValuesBeforeOperator):]...)
+					callbackAppend = append(callbackAppend, callbackValues[len(operandValuesBeforeOperator):]...)
 				}
 			}
 			operandValuesAtPanic = append(operandValuesAtRecovery[:0:0], operandValuesAtRecovery...)
