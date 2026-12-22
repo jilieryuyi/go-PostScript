@@ -8676,3 +8676,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行定向测试、object 包测试及全量 Go 测试；运行验证待执行。
 - [x] 忽略 CI 结果。
 - 完成度：并发回归扩展与静态审查完成，运行验证待执行（约 85%）。
+
+
+#### Increment 2441 补充修复 — 确定首个 Close 的执行顺序
+
+- [x] 修复 TestConcurrentSharedFileStateQueriesWaitForCloseToFinish 的 goroutine 启动竞态。
+- [x] 将第二个并发 Close 的启动移动到首个 Close 已进入底层 endpoint Close 阻塞点之后。
+- [x] 确保 closeResult 对应的首个 Close 必然执行 Flush/Close 并产生 joined error，第二个 Close 才作为等待者验证幂等性。
+- [x] 保留第二个 Close 在首个 Close 释放前不能完成的断言。
+- [ ] 重新执行用户报告的全量 Go 测试及定向测试；本地运行验证待执行。
+- [x] 忽略 CI 结果。
+- 完成度：同步顺序修复已提交，运行验证待执行。
