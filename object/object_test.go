@@ -13812,11 +13812,9 @@ func TestIdentityArraySlicePutRangeOverlappingAliases(t *testing.T) {
 			if err != nil {
 				t.Fatalf("destination Slice: %v", err)
 			}
-			source, err := sourceView.Values()
-			if err != nil {
-				t.Fatalf("source Values: %v", err)
-			}
-			if err := destinationView.PutRange(tt.start, source); err != nil {
+			// Pass the actual aliased backing slice (not Values' detached
+			// snapshot) to exercise overlapping source/destination storage.
+			if err := destinationView.PutRange(tt.start, sourceView.values); err != nil {
 				t.Fatalf("PutRange: %v", err)
 			}
 			for i, want := range tt.want {
