@@ -7538,3 +7538,18 @@
 - 测试提交：`790678a009f5404a245c3eab90a46e4b6ea207ff`。
 - 计划：`docs/plans/2026-12-22-identity-access-storage-interleaving-increment-2300.md`。
 - 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
+
+
+## 2026-12-22 — Increment 2301：嵌套 Identity Array slice 容量隔离
+
+- 在既有 `object/object_test.go` 新增 `TestNestedIdentityArraySliceCapacityCannotReachAdjacentStorage`。
+- 覆盖 Identity-backed root 连续创建非零偏移 outer/inner slices，验证内层 view 的容量严格等于长度。
+- 对内层 view 的底层 slice 执行 append，确认不会覆盖紧邻的 root/outer backing storage 元素。
+- 验证 append 不改变 view 自身的 len/cap，也不改变 Identity 权限状态。
+- 覆盖位于内部边界的空 view 和二级空 view，验证容量均为零，append 不影响相邻元素。
+- 对照既有 `TestCompositeSliceCapacityCannotReachSiblingStorage`：普通 Array 和 String 的直接兄弟切片已有覆盖，本轮补足连续 Identity-backed 嵌套切片场景。
+- 静态审查 `Array.Slice` 使用 `a.values[start:end:end]` 三段切片表达式，符合容量隔离设计，无需生产代码修改。
+- 无新增测试文件。
+- 测试提交：`f5cc76f65074a2bceb90d04bf4f9534a7747479e`。
+- 计划：`docs/plans/2026-12-22-nested-identity-array-slice-capacity-increment-2301.md`。
+- 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
