@@ -19396,10 +19396,16 @@ func TestFileFlushDiscardsDataReturnedWithEOF(t *testing.T) {
 	if file.IsClosed() {
 		t.Fatal("input Flush closed the file")
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable immediately after Flush = %d, %v; want unknown/exhausted (-1)", available, err)
+	}
 
 	var one [1]byte
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after Flush = %d, %v; want 0, EOF", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after observing Flush EOF = %d, %v; want unknown/exhausted (-1)", available, err)
 	}
 	if reader.readCalls != 1 {
 		t.Fatalf("host Read calls after observing flushed EOF = %d; want 1", reader.readCalls)
