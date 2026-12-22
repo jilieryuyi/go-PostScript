@@ -23969,6 +23969,62 @@ func TestReadWriteFileDoesNotClearSharedEOFWithoutSuccessfulWriteBytes(t *testin
 			}
 		})
 	}
+
+	// A zero-progress discard write after data+EOF must retain queued
+	// pushback and the deferred EOF, while revoking further UnreadByte use.
+	deferredEOFWriteErr := errors.New("zero-progress discard write after deferred EOF")
+	for _, tc := range []struct {
+		name      string
+		writeCount int
+		writeErr  error
+		wantErr   error
+		invalid   bool
+	}{
+		{name: "writer error", writeCount: 0, writeErr: deferredEOFWriteErr, wantErr: deferredEOFWriteErr},
+		{name: "short write", writeCount: 0, wantErr: io.ErrShortWrite},
+		{name: "invalid count", writeCount: 3, invalid: true},
+	} {
+		t.Run("deferred EOF pushback "+tc.name, func(t *testing.T) {
+			stream := &sharedWriteCountStream{data: []byte("a"), eofWithData: true, writeCount: tc.writeCount, writeErr: tc.writeErr}
+			file, err := NewFile(stream, stream, nil, FileReadWrite)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var one [1]byte
+			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+				t.Fatalf("data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+			}
+			if !file.pendingDataEOF || file.pendingErr != io.EOF {
+				t.Fatalf("deferred EOF state: pendingDataEOF=%v pendingErr=%v; want deferred EOF", file.pendingDataEOF, file.pendingErr)
+			}
+			if err := file.UnreadByte(); err != nil {
+				t.Fatalf("UnreadByte = %v", err)
+			}
+			if n, err := file.WriteDiscardingUnread([]byte("xyz")); n != 0 {
+				t.Fatalf("WriteDiscardingUnread count = %d; want 0 (error %v)", n, err)
+			} else if tc.invalid {
+				if err == nil || !strings.Contains(err.Error(), "invalid count") {
+					t.Fatalf("WriteDiscardingUnread error = %v; want invalid count", err)
+				}
+			} else if !errors.Is(err, tc.wantErr) {
+				t.Fatalf("WriteDiscardingUnread error = %v; want %v", err, tc.wantErr)
+			}
+			if !file.hasPending || file.pendingByte != 'a' || file.canUnread || !file.pendingDataEOF || file.pendingErr != io.EOF {
+				t.Fatalf("state after zero-progress discard write: pending=%v byte=%q canUnread=%v pendingDataEOF=%v pendingErr=%v; want pushback+deferred EOF retained and unread eligibility revoked",
+					file.hasPending, file.pendingByte, file.canUnread, file.pendingDataEOF, file.pendingErr)
+			}
+			if available, err := file.BytesAvailable(); err != nil || available != 1 {
+				t.Fatalf("BytesAvailable = %d, %v; want queued pushback only", available, err)
+			}
+			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+				t.Fatalf("Read pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+			}
+			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+				t.Fatalf("Read deferred EOF = %d, %v; want 0, EOF", n, err)
+			}
+		})
+	}
+
 }
 
 
