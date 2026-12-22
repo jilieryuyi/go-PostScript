@@ -12301,3 +12301,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；GitHub 操作环境无本地 Go shell，CI 忽略。
 - 完成度：静态审查与回归编写完成；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-partial-discard-zero-progress-retry-increment-2597.md`。
+
+
+## Increment 2598 — Zero-progress shared Discard with a host error
+
+- [x] 在既有 invalid Discard count table 增加 `count=0` 且 host 返回原始错误的场景。
+- [x] 验证 Flush 原样返回 host error，而不是 invalid-count diagnostic 或 `io.ErrUnexpectedEOF`。
+- [x] 验证 Discard 零进度时 pushback 保留且 `canUnread` 不被撤销。
+- [x] 验证消费 pushback 后 retry 成功，发布输入只被清理一次，并建立稳定 flushfile EOF。
+- [x] 测试集中在既有 `object/object_test.go`，无生产代码或新增测试文件。
+- [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；GitHub 操作环境无本地 Go shell，CI 忽略。
+- 完成度：静态审查与回归编写完成；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-zero-progress-discard-host-error-increment-2598.md`。
