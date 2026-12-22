@@ -10007,3 +10007,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归测试与远程静态核对完成，运行验证待执行（约 80%）。
 - 测试提交：`9dca3a18931c65d35b0a4c36e094edd528564095`。
 - 计划归档：`docs/plans/2026-12-22-shared-repeated-partial-flush-interleaved-writes-increment-2387.md`。
+
+## Increment 2388 — 交错追加写入下部分 Flush 保留 Deferred Read Error 顺序
+
+- [x] 审计已有 deferred read error 与多轮部分 Flush 测试，确认其未覆盖每轮失败后再次追加数据。
+- [x] 复用 `sharedFlushAppendAvailabilityStream`，构造 `old` 携带 deferred read error、UnreadByte、写入 `new` 的场景。
+- [x] 新增 `TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErrorOrder`。
+- [x] 验证首次部分 Flush 发布 `n`、保留 `ew`，追加 `!` 后 staged 顺序为 `ew!`。
+- [x] 验证第二次部分 Flush 发布 `e`、保留 `w!`，pushback `d` 与原 deferred read error 均保持。
+- [x] 验证读取顺序为 pushback `d`、原 deferred read error、已发布数据 `ne`。
+- [x] 验证最终 Flush 后底层读取历史严格为 `oldnew!`，无重复发布或乱序，EOF 稳定且文件开放。
+- [x] 仅修改既有 object/object_test.go，复用既有 fixture；未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归测试与远程静态核对完成，运行验证待执行（约 80%）。
+- 测试提交：`65b3a58de56b89e7208dc859b4a9c50d82a99164`。
+- 计划归档：`docs/plans/2026-12-22-shared-partial-flush-interleaved-deferred-read-error-increment-2388.md`。
