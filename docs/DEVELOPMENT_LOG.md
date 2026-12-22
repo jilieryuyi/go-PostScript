@@ -8722,3 +8722,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - The supplied failure has no source-level compiler/vet diagnostic or failed assertion. It is not evidence for another object/parser/VM code change.
 - Added a concrete PowerShell recovery sequence to `docs/CI_RECOVERY.md` so the next run can prove which volume backs Go's temp workspace and build cache.
 - No production/test source changed and no extra test file was added. Runtime tests remain pending an adequately sized local volume. CI results ignored.
+
+
+## Increment 2254 — 2026-12-22: shared ReadWrite committed-byte write outcomes
+- Audited the existing shared-write matrix in object/object_test.go. It covered zero-byte failures, invalid counts, and partial writes with a non-nil error, but did not explicitly pair the two Go Writer edge cases where bytes are committed while the call still returns an error: full count plus error, and short count plus nil error.
+- Added both subcases using the existing sharedWriteCountStream helper. Assertions cover exact error identity / io.ErrShortWrite, EOF reopening only after committed bytes, byte availability/readback, and terminal EOF after consumption.
+- No production code or new test file. Runtime tests remain pending an adequately sized local build volume. CI results ignored.
+- Test commit: b7ad7219ea77a8ece154e3f6befdf9db257899aa.
