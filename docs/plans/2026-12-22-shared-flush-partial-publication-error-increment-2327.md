@@ -21,4 +21,4 @@ Verify that a shared ReadWrite endpoint starts a fresh read-side EOF epoch when 
 Regression implementation and static review in progress; local Go runtime validation pending.
 
 ## Implementation
-- Test commit: 043e1abc230ce7458e0513f681d01a7b7f1e63a2.
+- Test commits: 043e1abc230ce7458e0513f681d01a7b7f1e63a2 (initial regression) and 94fd896a43cbd1efea21c492d7e7a1cf807d048b (unread-eligibility expectation correction).
