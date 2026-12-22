@@ -6505,3 +6505,10 @@
 - No production change and no new test file. Test commit: `be17097a32332804fd973fd0ca9a5c196267b7a8`; plan: `docs/plans/2026-12-22-file-close-concurrent-idempotence-increment-2095.md`.
 - Fixture review caught that `object.NewFile` requires a non-nil writer for `FileWriteOnly`; corrected the test to use an empty `bytes.Buffer` before validation. Correction commit: `7939c6f6a30544e39d150e51f3e4a8ee59da6493`.
 - Race/full-suite and hosted CI validation pending.
+
+
+## Increment 2096 — 2026-12-22: concurrent Close flushes shared endpoint once
+- Extended concurrent close lifecycle coverage to a shared ReadWrite endpoint implementing Flush and Close, reusing `vmSharedFlushReadWriteEndpoint` in `vm/vm_test.go`.
+- Thirty-two concurrent Close callers must all succeed while the endpoint sees exactly one Flush and one Close and no read/write calls; the file must end closed with both capabilities revoked.
+- No production change and no new test file. Test commit: `209949311f3a82e875ba0a8cbd7dbfc6dacda868`; plan: `docs/plans/2026-12-22-file-close-concurrent-flush-once-increment-2096.md`.
+- Race/full-suite and hosted CI validation pending.
