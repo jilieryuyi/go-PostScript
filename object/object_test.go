@@ -18489,8 +18489,51 @@ func TestFileReadRestoresPushbackAfterInvalidReaderCount(t *testing.T) {
 	}
 }
 
+func TestReadWriteFileSharedPushbackCoalescingRestoresAfterInvalidReaderCount(t *testing.T) {
+	stream := &sequenceThenInvalidReader{first: []byte("a"), invalid: true}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+	if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+		t.Fatalf("shared Write = %d, %v; want 1, nil", n, err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending {
+		t.Fatalf("state before invalid Read: pending=%v byte=%q coalesce=%v; want retained pushback and coalescing",
+			file.hasPending, file.pendingByte, file.coalescePending)
+	}
+
+	var combined [2]byte
+	if n, err := file.Read(combined[:]); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") {
+		t.Fatalf("shared Read with invalid endpoint count = %d, %q, %v; want invalid-count error", n, combined[:n], err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending || file.IsClosed() {
+		t.Fatalf("state after invalid Read: pending=%v byte=%q coalesce=%v closed=%v; want pushback/coalescing retained and file open",
+			file.hasPending, file.pendingByte, file.coalescePending, file.IsClosed())
+	}
+
+	if n, err := file.Read(combined[:]); n != 2 || err != nil || string(combined[:]) != "ab" {
+		t.Fatalf("shared Read after invalid-count recovery = %d, %q, %v; want 2, ab, nil", n, combined[:n], err)
+	}
+	if file.hasPending || file.coalescePending {
+		t.Fatalf("state after recovered coalesced Read: pending=%v coalesce=%v; want both cleared", file.hasPending, file.coalescePending)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after recovered data = %d, %v; want EOF", n, err)
+	}
+}
+
 type sequenceThenInvalidReader struct {
 	first []byte
+	appended []byte
 	calls int
 	invalid bool
 }
@@ -18503,10 +18546,20 @@ func (r *sequenceThenInvalidReader) Read(p []byte) (int, error) {
 	if r.invalid && r.calls == 2 {
 		return len(p) + 1, nil
 	}
+	if len(r.appended) > 0 {
+		n := copy(p, r.appended)
+		r.appended = r.appended[n:]
+		return n, nil
+	}
 	if r.calls == 3 {
 		return copy(p, []byte("b")), nil
 	}
 	return 0, io.EOF
+}
+
+func (r *sequenceThenInvalidReader) Write(p []byte) (int, error) {
+	r.appended = append(r.appended, p...)
+	return len(p), nil
 }
 
 
