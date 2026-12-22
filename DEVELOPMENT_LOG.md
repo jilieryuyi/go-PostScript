@@ -7068,3 +7068,13 @@
 - 测试提交：883ad38d4f77c63370d394933f5b85ee6183b738；token 代码注释：85c263e63da22b4c13dd1fbd182fb9f57445578a。
 
 - token → bytesavailable → read 回归调整为 bytesavailable 返回 0：此时底层 Reader 已无可立即读取字节，但 EOF 尚未由 Read 观察；后续 read 才收到 EOF 并传播 Close 错误。提交：8ccbc9ecbc702839b4c14fa8266c20dfe0bcbacb。
+
+
+## 2026-12-22 — Increment 2163：修复 EOF Close 失败后的 closed-file retry
+- 根因：readStreamByteWithEOFPolicy 在文件已关闭且为可读权限时返回 io.EOF，吞掉了 closed-file 状态，导致首次 EOF Close 失败后的第二次 read 错误地返回 nil。
+- 修复：对已关闭文件统一返回 `vm: <operator>: file is closed`；不会再次调用底层 closer。
+- 现有 TestTokenThenReadPropagatesDeferredEOFCloseErrorAtomically 已覆盖首次 Close 错误、Close exactly-once 及重试 closed-file 错误，无需新增测试文件。
+- 对报告中的其他两项进行 main 对照：旧 string-reader 用例要求 EOF 时关闭调用方文件，与当前明确的所有权约定冲突；当前主线用例已更名并要求保持 open。bytesavailable 当前主线测试要求延迟 EOF + 已知 Len()==0 时返回 0，之后 read 才观察 EOF；报告中的 -1 断言来自不同测试版本。
+- 代码提交：55254f12807b74ddea1fde80e3b23a6c3e68ef7f。
+- 计划：docs/plans/2026-12-22-closed-file-read-retry-after-eof-close-increment-2163.md。
+- 测试尚未运行；忽略 CI。
