@@ -17326,7 +17326,7 @@ func TestFileReadPreservesErrorsWithInvalidCounts(t *testing.T) {
 				file.hasPending, file.pendingByte, file.coalescePending)
 		}
 		if n, gotErr := file.Read(two[:]); n != 2 || gotErr != nil || string(two[:]) != "ab" {
-			t.Fatalf("shared Read after invalid count = %d, %q, %v; want ab", n, two[:n], gotErr)
+			t.Fatalf("shared Read after invalid count = %d, %q, %v; want ab", n, two[:], gotErr)
 		}
 		if file.hasPending || file.coalescePending {
 			t.Fatalf("state after recovered shared Read: pending=%v coalesce=%v; want cleared", file.hasPending, file.coalescePending)
