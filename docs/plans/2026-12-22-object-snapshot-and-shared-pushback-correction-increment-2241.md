@@ -89,3 +89,11 @@ The latest supplied 8-failure report matches assertions and build references tha
 - [x] Keep token/readline-origin deferred EOF caller-owned when a string reader observes it.
 - [x] Restore close-on-immediate-EOF for string readers when no upstream operator owns the EOF.
 - [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
+
+ 
+## Increment 2247 — Deferred EOF producer ownership (follow-up)
+- [x] Record data-bearing EOF against the operator that consumed the final byte.
+- [x] Record EOF intentionally observed by non-closing lookahead (notably readline CR lookahead).
+- [x] String readers close immediate EOF and EOF owned by their own earlier exact-fill invocation, but leave token/readline-owned EOF open.
+- [x] Reset EOF ownership when shared endpoints receive new input, including after the previous EOF has already been delivered.
+- [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
