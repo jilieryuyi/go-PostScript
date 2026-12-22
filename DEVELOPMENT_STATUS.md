@@ -5180,3 +5180,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Remote re-fetch confirms `stream.flushErr = nil` is now in the intended subtest.
 - Test commit: 82c2fe38d4f63b9ffafe5d0cbea3d02fbf631d48; no production changes.
 - [ ] Go tests not yet executed locally; CI ignored.
+
+
+## Increment 2479 — TEST ADDED / LOCAL TEST PENDING
+- 新增回归：TestFileBytesAvailableWaitsForSharedWriterFlushToFinish。
+- 覆盖 BytesAvailable 与共享 ReadWrite 端点 writer.Flush 发布阶段的互斥：查询不能在 Flush 持锁时提前返回；Flush 完成后查询看到 input EOF 状态。
+- 复用 blockingSharedFileEndpoint 和 object/object_test.go 既有测试区域；无生产逻辑修改、无新增文件。
+- [ ] 新增专项、BytesAvailable 并发测试、object 包及全仓 Go 测试待执行；CI 结果忽略。
+- 完成度：测试提交待复核，运行验证待执行（约 85%）。
