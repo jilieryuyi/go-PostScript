@@ -8910,8 +8910,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 ### Increment 2495 — WriteDiscardingUnread shared-endpoint transition audit
 - [x] Inspect the current `File.write` / `WriteDiscardingUnread` transition path.
 - [x] Confirm zero-length writes are no-ops and invalid counts do not clear shared queued pushback.
-- [ ] Inventory existing Object tests for zero progress, partial/full commit, writer errors, invalid counts, and deferred EOF/non-EOF errors.
-- [ ] Add only missing regressions to the existing `object/object_test.go`; no new test file.
-- [ ] Record local test execution only when available; ignore CI results.
-- Status: in progress. Source inspection complete; test inventory and regression decision pending.
+- [x] Inventory existing Object tests for zero progress, partial/full commit, writer errors, invalid counts, and deferred EOF/non-EOF errors.
+- [x] Confirm existing grouped cases cover the relevant pushback, deferred-error, and EOF transitions; no redundant test or production change was warranted.
+- [ ] Local test execution remains unavailable; CI results are ignored.
+- Status: static audit complete; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-write-discarding-unread-transition-audit-increment-2495.md`.
