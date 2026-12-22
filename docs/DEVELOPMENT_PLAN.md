@@ -8392,3 +8392,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：cvlit 嵌套视图的 aload/astore 别名与失败原子性回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
 - 测试提交：`92f2aa26cf4bcdc2ce83ad960fa0dd96b991a57f`。
+
+
+### Increment 2284 — 覆盖 cvlit 后 Procedure 多层视图的 get/put 与区间边界
+
+- [x] 审查 `get`/`put` 数组路径：经 `runtimeArray` 取得当前视图快照，索引由视图自身的 `Get`/`Put` 处理；成功后才消费操作数。
+- [x] 审查 `getinterval`：对 Managed Array 调用 `Slice`，嵌套切片沿用共享访问状态；边界由 `checkedInterval` 相对于当前视图长度校验。
+- [x] 在既有 `vm/vm_test.go` 新增 `cvlit` + 两层 `getinterval` 端到端测试，验证 `get`/`put` 使用最深层视图相对索引，并通过兄弟别名观察 Procedure Children 更新。
+- [x] 验证从 ReadOnly 嵌套视图继续 `getinterval` 时子视图继承 ReadOnly，且仍允许读取。
+- [x] 覆盖负索引、视图长度处索引、越界区间，以及 ReadOnly 目标 `put` 的失败原子性：操作数栈、Procedure Children 和共享权限均保持不变。
+- [x] 不修改生产实现，不新增测试文件。
+- [ ] 执行新增定向 VM 测试及 VM 包全量测试。
+- [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：cvlit 后多层 Procedure 视图的 get/put 相对索引、getinterval 权限继承及边界失败原子性回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
+- 测试提交：`78bf0b3109ee7afdd2e063203b2af9f5c6bd6c80`。
