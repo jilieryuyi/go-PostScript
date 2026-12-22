@@ -465,6 +465,7 @@ func (f *File) write(p []byte, discardUnread bool) (int, error) {
 	if !f.sharedIO || (discardUnread && n > 0) {
 		f.hasPending = false
 		f.coalescePending = false
+		f.pendingCanUnread = false
 	}
 	// A positive write to the same endpoint appends input after any
 	// wrapper-level pushback. Permit a larger Read to return both in stream
@@ -683,6 +684,7 @@ func (f *File) Flush() error {
 		f.hasPending = false
 		f.coalescePending = false
 		f.canUnread = false
+		f.pendingCanUnread = false
 	}
 	return nil
 }
