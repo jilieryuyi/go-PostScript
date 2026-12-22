@@ -17743,6 +17743,20 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 		if n, err := file.Write([]byte("new")); n != 2 || !errors.Is(err, writeErr) {
 			t.Fatalf("Write = %d, %v; want accepted prefix 2 and write error", n, err)
 		}
+		// Seed every wrapper-owned read/EOF marker so terminal cleanup is
+		// verified even when both endpoint operations fail.
+		file.eof = true
+		file.pendingErr = io.EOF
+		file.pendingDataEOF = true
+		file.observedDataEOF = true
+		file.dataEOFOrigin = "readstring"
+		file.flushEOF = true
+		file.pendingByte = 'p'
+		file.hasPending = true
+		file.coalescePending = true
+		file.literalizeNextToken = true
+		file.lastReadByte = 'p'
+		file.canUnread = true
 		closeResult := file.Close()
 		if !errors.Is(closeResult, flushErr) || !errors.Is(closeResult, closeErr) {
 			t.Fatalf("Close error = %v; want both flush error %v and endpoint error %v", closeResult, flushErr, closeErr)
@@ -17758,6 +17772,17 @@ func TestFileCloseFlushesOutputBeforeClosingResource(t *testing.T) {
 		}
 		if !file.IsClosed() {
 			t.Fatal("File must remain terminally closed when Flush and endpoint Close fail")
+		}
+		if file.reader != nil || file.writer != nil || file.closer != nil || file.sharedIO ||
+			file.eof || file.pendingErr != nil || file.pendingDataEOF || file.observedDataEOF ||
+			file.dataEOFOrigin != "" || file.flushEOF || file.pendingByte != 0 ||
+			file.hasPending || file.coalescePending || file.literalizeNextToken ||
+			file.lastReadByte != 0 || file.canUnread {
+			t.Fatalf("wrapper state retained after combined Close errors: reader=%T writer=%T closer=%T shared=%v eof=%v pendingErr=%v pendingDataEOF=%v observedDataEOF=%v origin=%q flushEOF=%v pendingByte=%q hasPending=%v coalesce=%v literalize=%v lastRead=%q canUnread=%v",
+				file.reader, file.writer, file.closer, file.sharedIO, file.eof, file.pendingErr,
+				file.pendingDataEOF, file.observedDataEOF, file.dataEOFOrigin, file.flushEOF,
+				file.pendingByte, file.hasPending, file.coalescePending, file.literalizeNextToken,
+				file.lastReadByte, file.canUnread)
 		}
 		if err := file.Close(); err != nil {
 			t.Fatalf("repeated Close = %v; want nil", err)
