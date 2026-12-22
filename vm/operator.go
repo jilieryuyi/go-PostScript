@@ -1659,6 +1659,9 @@ func forValueInRange(current, limit, increment object.Object) (bool, error) {
 }
 
 func advanceForMarker(context *ExecutionContext, stack *ExecutionStack, marker *executionMarker) error {
+	if marker.terminal {
+		return nil
+	}
 	inRange, err := forValueInRange(marker.current, marker.limit, marker.increment)
 	if err != nil || !inRange {
 		return err
@@ -1667,6 +1670,13 @@ func advanceForMarker(context *ExecutionContext, stack *ExecutionStack, marker *
 	if err != nil {
 		return err
 	}
+	stalled, err := compareNumericOperands(next, marker.current)
+	if err != nil {
+		return err
+	}
+	// Floating-point precision can make a non-zero increment fail to change
+	// the value (for example, MinInt64-1 rounds back to MinInt64). Run the
+	// current iteration, then let its terminal marker close the loop.
 	// Always schedule the next marker together with this iteration's body.
 	// If next is out of range, that marker becomes a harmless terminator after
 	// the current (final) body has executed.
@@ -1678,6 +1688,7 @@ func advanceForMarker(context *ExecutionContext, stack *ExecutionStack, marker *
 	}
 	nextMarker := *marker
 	nextMarker.current = next
+	nextMarker.terminal = stalled == 0
 	return stack.pushProcedureScope(&nextMarker)
 }
 
@@ -1733,10 +1744,14 @@ func operatorFor(c *ExecutionContext) error {
 		if err != nil {
 			return err
 		}
+		stalled, err := compareNumericOperands(next, initial)
+		if err != nil {
+			return err
+		}
 		if len(procedure.Children)+1 > stack.limit-stack.Len() {
 			return ErrStackOverflow
 		}
-		marker := &executionMarker{kind: markerFor, procedure: procedure, current: next, increment: increment, limit: limit}
+		marker := &executionMarker{kind: markerFor, procedure: procedure, current: next, increment: increment, limit: limit, terminal: stalled == 0}
 		if err := stack.pushProcedureScope(marker); err != nil {
 			return err
 		}
