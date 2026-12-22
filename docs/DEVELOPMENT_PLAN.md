@@ -8905,3 +8905,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 忽略 CI 结果。
 - [x] 远程复核测试提交 diff 与 main HEAD，确认只新增一个聚焦回归用例，未增加文件。
 - 完成度：回归测试与远程静态复核完成；本地运行验证待执行（约 90%）。
+
+
+### Increment 2495 — WriteDiscardingUnread shared-endpoint transition audit
+- [x] Inspect the current `File.write` / `WriteDiscardingUnread` transition path.
+- [x] Confirm zero-length writes are no-ops and invalid counts do not clear shared queued pushback.
+- [ ] Inventory existing Object tests for zero progress, partial/full commit, writer errors, invalid counts, and deferred EOF/non-EOF errors.
+- [ ] Add only missing regressions to the existing `object/object_test.go`; no new test file.
+- [ ] Record local test execution only when available; ignore CI results.
+- Status: in progress. Source inspection complete; test inventory and regression decision pending.
+- Plan: `docs/plans/2026-12-23-write-discarding-unread-transition-audit-increment-2495.md`.
