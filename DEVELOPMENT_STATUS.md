@@ -3951,3 +3951,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归扩展、静态审查及计划记录 100%；Go 运行验证待执行（整体约 85%）。
 - 测试提交：`930ca40185feb214daca591f95330a89a0ab34bd`。
 - 计划归档：`docs/plans/2026-12-22-file-close-complete-state-reset-increment-2319.md`。
+
+
+## Increment 2320 — PLANNED / CLOSEERROR API COVERAGE
+- [x] 静态审查发现公开方法 `CloseError()` 在 object/object_test.go 中没有直接调用断言。
+- [ ] 扩展既有双错误 Close 测试，验证关闭后仍保留两个嵌套错误根因和上下文。
+- [ ] 验证重复 Close 返回 nil 但不清除缓存错误；成功 Close 与 nil receiver 返回 nil。
+- [ ] 本地执行定向 Close、Object 包及全仓测试；忽略 CI 结果。
+- 当前进度：API 覆盖审查 25%；回归扩展待完成。
+- 计划归档：`docs/plans/2026-12-22-file-close-error-retention-increment-2320.md`。
