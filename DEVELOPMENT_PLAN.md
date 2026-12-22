@@ -7428,3 +7428,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Rechecked current `vm/vm_test.go`: line 36566 now masks the low byte (`byte(totalSize & 0xff)`); the reported overflow is fixed on current main.
 - [ ] Run focused object tests and full Go suite locally; remote editor cannot execute Go tests. Investigate the reported `canUnread=false` output against synchronized main because current shared deferred-error Flush branch does not clear it. CI ignored.
 - Status: EOF availability fix committed; local verification pending.
+
+## Increment 2117 — Deferred EOF availability semantics
+- [x] Refined `File.BytesAvailable`: a deferred `io.EOF` with no wrapper pushback now returns `-1` before consulting `Len`/`Buffered`; this fixes readers that return data+EOF while still reporting `Len()==0`.
+- [x] Preserve pushback visibility: when a wrapper byte is pending, availability continues through the normal count path and includes that byte.
+- [x] Keep the exhausted-stream case (`eof` with no pending error and no pushback) at `-1`.
+- [x] Rechecked current `vm/vm_test.go:36566`: low-byte assignment is `byte(totalSize & 0xff)`; the repeated overflow report is from a checkout without the current main revision.
+- [ ] Run focused object tests and full Go suite locally; remote editing environment cannot execute Go tests. CI ignored.
+- Status: source change committed; runtime verification pending.
