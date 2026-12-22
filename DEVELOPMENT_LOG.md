@@ -8449,3 +8449,11 @@
 - 修改仅涉及 object/object_test.go，无新增文件及生产代码改动。
 - 修复提交：50c7b4d5cdf80991cc0afb21af2732ec18e733c0。
 - 本地测试尚未执行；CI 结果忽略。
+
+## 2026-12-23 — Increment 2446：阻塞 Len fixture 生命周期清理
+- 复核 UnreadByte/BytesAvailable 回归的同步与释放路径。
+- 为测试注册 t.Cleanup(reader.unblock)，使断言提前失败、超时或正常结束时都能释放 Len 阻塞点。
+- unblock() 通过 releaseOnce 保证正常路径已释放后 Cleanup 再次调用也安全。
+- 仅修改 object/object_test.go，无新增测试文件及生产代码修改。
+- 测试提交：605c758740127f75c21c284286a931c1fbc866b3。
+- 本地 Go 测试尚未执行；CI 结果忽略。
