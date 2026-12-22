@@ -6350,3 +6350,12 @@
 - No evidence-backed production defect or missing regression was found; no duplicate test or new test file was added.
 - Source commit under validation: 4fe3d072b4a98d613c9fd3bd3ce3ce8875133050. Go CI run #5559 is queued with no Runner steps; validation is not claimed.
 - Plan archive: docs/plans/2026-12-22-flushfile-vm-retry-contract-audit-increment-2077.md.
+
+
+## 2026-12-22 — Increment 2078
+- Found a focused VM regression gap: the write-only flushfile success test did not assert the file remained open/writable or reusable after the operator completed.
+- Extended the existing grouped test in vm/vm_test.go to check open/writable state, perform another write, execute a second flushfile, and verify the second flush plus continued usability.
+- No production change or new test file.
+- Test commit: 26c7045b66082a87e581200545c5754f33c02453.
+- Runtime validation pending. Prior Go CI run #5559 remains queued with no Runner steps; no new run was returned yet for this source SHA.
+- Plan archive: docs/plans/2026-12-22-write-only-flushfile-reuse-increment-2078.md.
