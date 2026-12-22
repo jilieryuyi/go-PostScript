@@ -8779,3 +8779,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added `coalescePending` as an explicit one-shot state. It is set only when a positive shared Write or writer Flush reopens an EOF-exhausted input epoch while a pushback byte is queued. The next sufficiently wide Read may then combine the pushback byte with newly published bytes. Ordinary writes before EOF continue to return pushback separately.
 - Tightened `BytesAvailable` EOF classification so a still-pending data-bearing EOF is not hidden by the generic EOF branch. `readline` also performs an explicit closed-file check before testing read capability.
 - Existing regression tests already cover the three scenarios; no new test files. No local test execution was performed. CI ignored.
+
+
+## 2026-12-22 — Increment 2262 shared pushback 与 readline 关闭错误
+
+- 根据 51 个失败用例中最近三个错误，拆分处理 shared endpoint pushback 合并条件与 `readline` 终态关闭错误映射。
+- `object/file.go` 的 Write / Flush 两个合并入口增加 `observedDataEOF` 门槛。普通 EOF 后的共享写入不再意外把 unread 字节与 endpoint 后续数据合并；data-bearing EOF 恢复语义保留。
+- `vm/operator.go` 的 `readline` 在 `CanRead()` 失败时复核 `IsClosed()`，将已关闭文件映射为 closed-file 错误。
+- 复用已有测试文件，无新增测试文件。未执行本地 Go 测试；用户日志仅用于定位，不代表本地验证。CI 结果忽略。
+- 计划：`docs/plans/2026-12-22-shared-pushback-readline-close-increment-2262.md`。
