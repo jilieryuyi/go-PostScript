@@ -7364,3 +7364,12 @@
 - 提交：`9c63ad7363049f55f556faa0e2823a206bda6f4f`。
 - 专项及全量 Go 测试尚未执行；忽略 CI。
 
+## 2026-12-22 — Increment 2203：修复 BOS runtime array 测试断言
+
+- 用户提供的新失败已从此前的长度解析错误推进到 BOS 内容断言：返回对象为 ArrayKind，Value 是 `*object.Array`，Children 为 nil。
+- 对照相邻 EOF 测试已采用的读取方式，确认这是 runtime-backed array 的合法表示，不是生产解码错误。
+- 更新现有短读测试，优先从 runtime array 的 Get(0) 读取；inline array 则回退到 Children，并继续严格检查单元素整数 42。
+- 仅修改 `vm/vm_test.go`，不新增文件、不修改生产代码。
+- 提交：`d19fc826ca071efa30e3ee1e6ff1c2b1ad6562a2`。
+- Go 专项及全量测试尚未执行；忽略 CI。
+
