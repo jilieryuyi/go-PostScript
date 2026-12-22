@@ -11,8 +11,10 @@ Lock down the public File API's behavior when invoked through a nil `*File` rece
 
 ## Validation
 - [x] Plan archived before implementation.
-- [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
+- [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage; runtime validation pending.
 - [x] Ignore hosted CI results per user instruction.
 
 ## Status
-Plan recorded; implementation pending.
+Implemented; runtime validation pending. No production change or new test file.
+
+- Test commit: `9c216fd1a38828f2cda13ab78b6697a1d479b9e5`.
