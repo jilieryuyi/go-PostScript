@@ -7381,3 +7381,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Validate exact main commit with a fresh local full Go test run; no runnable checkout is available in this remote edit session.
 - Status: source-level reconciliation complete; runtime confirmation pending. CI ignored.
 - Plan: docs/plans/2026-12-22-file-flush-regression-and-vm-syntax-increment-2109.md.
+
+
+## Increment 2111 — Diagnostic reconciliation
+- [x] Re-fetch current main File implementation, focused regressions, and VM test source.
+- [x] Verify current File.Flush behavior matches the one-read failure expectation and shared deferred-error ordering assertions.
+- [x] Verify current VM test closure at lines 38937–38998 is balanced; reported line 38999 is blank in current main.
+- [ ] Require a fresh local test run from the exact current main commit before changing source further; reported diagnostics do not match the fetched branch state.
+- Status: source review complete; exact-checkout runtime confirmation pending. CI ignored.
+- Plan: docs/plans/2026-12-22-file-flush-regression-and-vm-syntax-increment-2109.md.
