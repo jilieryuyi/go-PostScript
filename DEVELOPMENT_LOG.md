@@ -9456,3 +9456,13 @@
 - 验证失败后 pushback 与 published byte 都仍可用，BytesAvailable 返回 2；后续 coalescing Read 按序返回 `ab`，host 对 `b` 只读取一次。
 - 验证 data-bearing EOF 延迟交付；随后 Flush 重试重新探测 EOF 并建立 flushfile ownership，读数据无重复。
 - 测试提交：75db3335f209629077e5607be8ef248e13fc933e。未执行 Go 测试，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2562：无 pushback 的 data EOF 被部分 Flush 发布替换
+
+- 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中增加共享 ReadWrite 回归：reader 返回 data+EOF，调用方不执行 UnreadByte；writer Flush 仅发布一个字节后返回错误。
+- 验证部分发布清除旧 deferred/observed EOF ownership 并撤销旧 unread 资格；已发布前缀可读，未发布后缀仍 staged。
+- 验证随后观察到的普通 EOF 不继承 flushfile ownership；成功重试 Flush 后剩余字节只消费一次，最终建立 flushfile EOF ownership 且文件保持打开。
+- 仅扩展 object/object_test.go 既有测试函数，复用 sharedFlushAppendStream；无生产代码修改、无新增测试文件/函数/fixture。
+- 测试提交：`730db478ee631e00e59188eed26b2142bbd699c4`；计划提交：`ef13856d8be2524a4dcab4394d60688d82825239`；状态提交：`f519d0e4c73bfc7b53b66ac6860b7ff769b49bc9`。
+- 未执行 Go 测试；CI 结果按要求忽略。
