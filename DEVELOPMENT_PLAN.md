@@ -9385,3 +9385,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused shared ReadWrite tests, object package tests, and full Go suite locally; ignore CI results.
 - Status: regression test and static review complete; local Go execution pending.
 - Plan archive: `docs/plans/2026-12-22-shared-flush-deferred-read-error-increment-2325.md`.
+
+
+## Increment 2326 — WriteDiscardingUnread commit-boundary semantics
+- [x] Add grouped regression coverage in object/object_test.go using the existing sharedWriteCountStream fixture.
+- [x] Cover zero-byte error/short-write, partial error/short-write, full commit, and invalid count plus writer error.
+- [x] Assert pushback is retained when no bytes commit or the count is invalid, and discarded after any positive commit.
+- [x] Assert error identity, io.ErrShortWrite, stream byte order, and terminal EOF.
+- [x] No production changes or new test source files.
+- [ ] Execute focused regression, Object package tests, and full go test ./... -count=1 -v -timeout 10s; ignore CI results.
+- Status: regression code and static review complete; local Go execution pending.
+- Plan archive: docs/plans/2026-12-22-write-discarding-unread-commit-boundaries-increment-2326.md.
