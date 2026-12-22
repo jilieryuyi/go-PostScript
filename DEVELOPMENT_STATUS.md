@@ -3167,3 +3167,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Reuse existing VM regression tests; no new test file.
 - [ ] Focused VM tests and full Go suite pending local execution. CI ignored.
 - Commit: 2f2b69bee97b6219abb788bbae4a9dd1892bf031.
+
+
+## Increment 2150 — READER / NIL STACK / NESTED BUDGET
+- [x] Correct odd-nibble EOF completion flag for `readhexstring`.
+- [x] Return `ErrStackUnderflow` from nil `ExecutionStack.Pop`.
+- [x] Isolate parent step accounting when nested Execute budget exhaustion is handled by the callback.
+- [x] Reuse existing VM regression tests; no new test file.
+- [ ] Focused VM tests and full Go suite pending local execution. CI ignored.
+- Plan: 3d18b58c5cbe4a0cfbf10396c26da3ef3b796e17; code commits: 62a614a, a2af14c, 613afa6, 2cff0b4.
