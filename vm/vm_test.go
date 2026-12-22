@@ -33744,6 +33744,54 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 			t.Fatalf("read after non-empty writestring = %d, %q, %v; want next endpoint byte b", n, first[0], err)
 		}
 	})
+	t.Run("writestring revives shared EOF", func(t *testing.T) {
+		endpoint := bytes.NewBufferString("ab")
+		file, err := object.NewFile(endpoint, endpoint, nil, object.FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var data [2]byte
+		if n, err := file.Read(data[:]); n != 2 || err != nil || string(data[:]) != "ab" {
+			t.Fatalf("initial Read = %d, %q, %v; want 2, ab, nil", n, data, err)
+		}
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read at EOF = %d, %v; want 0, EOF", n, err)
+		}
+		if err := execute("writestring", file, object.Object{Kind: object.StringKind, Value: object.StringFromText("c")}); err != nil {
+			t.Fatalf("writestring after EOF: %v", err)
+		}
+		var appended [1]byte
+		if n, err := file.Read(appended[:]); n != 1 || err != nil || appended[0] != 'c' {
+			t.Fatalf("Read after writestring = %d, %q, %v; want 1, c, nil", n, appended[0], err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("stack after successful writestring = %#v; want empty", context.OperandStack.values)
+		}
+	})
+	t.Run("writehexstring revives shared EOF", func(t *testing.T) {
+		endpoint := bytes.NewBufferString("ab")
+		file, err := object.NewFile(endpoint, endpoint, nil, object.FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var data [2]byte
+		if n, err := file.Read(data[:]); n != 2 || err != nil || string(data[:]) != "ab" {
+			t.Fatalf("initial Read = %d, %q, %v; want 2, ab, nil", n, data, err)
+		}
+		if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read at EOF = %d, %v; want 0, EOF", n, err)
+		}
+		if err := execute("writehexstring", file, object.Object{Kind: object.StringKind, Value: object.StringFromText("c")}); err != nil {
+			t.Fatalf("writehexstring after EOF: %v", err)
+		}
+		var appended [2]byte
+		if n, err := file.Read(appended[:]); n != 2 || err != nil || string(appended[:]) != "63" {
+			t.Fatalf("Read after writehexstring = %d, %q, %v; want 2, 63, nil", n, appended, err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("stack after successful writehexstring = %#v; want empty", context.OperandStack.values)
+		}
+	})
 	t.Run("writehexstring emits uppercase hexadecimal", func(t *testing.T) {
 		output := &bytes.Buffer{}
 		file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
