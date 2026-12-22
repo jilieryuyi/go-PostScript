@@ -7398,3 +7398,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Confirmed current vm/vm_test.go line 38999 is blank after a balanced function close at 38998, unlike the reported extra brace.
 - [ ] Sync the local checkout to origin/main and rerun the exact command before making further source changes.
 - Status: source matches the intended regressions; supplied diagnostics map to an older/different local checkout. CI ignored.
+
+## Increment 2113 — Reconcile repeated File/VM diagnostics against main
+- [x] Re-fetched current main and confirmed `TestFileCloseReleasesDeferredInputStateWithoutDraining` asserts `hasPending && canUnread` before Close; `Close` itself performs output Flush only and does not drain or mutate input state until terminal cleanup.
+- [x] Confirmed current shared ReadWrite tests include explicit `sharedIO` guards before exercising the shared Flush path.
+- [x] Confirmed current shared Flush publishes output, retains the deferred non-EOF error, preserves pushback byte, and disables only subsequent UnreadByte eligibility.
+- [x] Confirmed `vm/vm_test.go:38999` is blank; the preceding test closes at 38998.
+- [ ] Obtain local `HEAD`, `origin/main`, and `git status --short` plus fresh output after fast-forward sync; repeated line/state contradictions prevent a safe source fix against current main.
+- Status: verification/reconciliation complete; no source changes justified. CI ignored.
