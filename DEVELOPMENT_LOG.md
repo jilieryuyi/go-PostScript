@@ -7015,3 +7015,13 @@
 - 将断言修正为 EOF 后文件仍打开、底层 Close 次数为 0；随后显式 File.Close，并验证底层 Close 恰好一次。
 - 同时复核 Increment 2158 的目标缓冲区断言已为 "Az"；用户报告的 unchanged zz 与最新 main 不一致，说明测试运行目录仍需同步。
 - 测试提交：2a67238d836fd9eaf2525265b99216897bc5aa5b。未运行 Go 测试；CI 忽略。
+
+
+## 2026-12-22 — Increment 2159：修正 readline 后字符串读取器 EOF 生命周期回归
+- 复核用户报告的 TestReadLineThenStringReadersAtEOFCloseOnce：当前 main 的生产 helper 已正确区分 readstring/readhexstring 的调用方文件所有权，但该测试仍把所有 EOF 路径统一断言为 closed / 1。
+- 定位到两类不同状态：LF 结束时 readline 只消费换行符，底层 data+io.EOF 会延迟到后续 readstring/readhexstring 才被观察；字符串读取器观察 EOF 后必须保持文件打开、底层 Close 次数为 0。bare-CR 路径则由 readline 的 CR lookahead 自己观察 EOF 并关闭一次，后续字符串读取器面对已关闭可读文件返回 EOF，不应重复关闭。
+- 将回归测试改名为 TestReadLineThenStringReadersAtEOFRespectCloseOwnership，按 LF/bare-CR 两种路径分别断言，并在 LF 场景显式 Close 后验证底层 Close 恰好一次。
+- 仅修改既有 vm/vm_test.go；未修改生产代码、未新增测试文件。测试提交：029ad7515459c0676ba98ee6710b6101f6f80f65。
+- 新增计划并更新 DEVELOPMENT_PLAN.md、DEVELOPMENT_STATUS.md。
+- 远程 GitHub 编辑环境不能执行 Go 测试；本轮未声称测试通过。按要求忽略 CI。
+- 计划：docs/plans/2026-12-22-string-reader-eof-after-readline-ownership-increment-2159.md。
