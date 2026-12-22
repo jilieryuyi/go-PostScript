@@ -8082,3 +8082,13 @@
 - 仅修改 object/object_test.go，未修改生产代码、未新增测试文件。
 - 提交：79db9b0761e41cabe6a52acc163102d810784c8d。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
+
+
+## 2026-12-22 — Increment 2408：重复 Flush 被延迟读取错误阻塞时保持 Pushback 可见性
+- 在 Increment 2407 的延迟非 EOF 读取错误与 Pushback 场景中增加连续第二次 Flush。
+- 验证重复 Flush 始终返回同一原始错误，保留 pushback 与 pendingErr，不推进输入状态。
+- 验证 BytesAvailable 仍返回 1，File 不关闭且 UnreadByte eligibility 保持撤销。
+- 保留成功 discard-unread 重试、延迟错误先交付、输出随后读取和最终 EOF 的顺序断言。
+- 仅修改既有 object/object_test.go，未修改生产代码、未新增测试文件。
+- 提交：01d874ae79fe291a15c999ef29d55c1c3b19199f。
+- 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
