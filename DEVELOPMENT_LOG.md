@@ -9496,3 +9496,13 @@
 - 无生产代码修改、无新增文件；仅修正既有测试用例构造。
 - 测试提交：`559d6fe4f37660c67ee1465fd7fcbdb485a3018d`；计划提交：`f958e064fcd4de2aa57e76eebf9c362c52d357f6`；状态提交：`04480efad52ab22a53589a6725687e2a5e387408`。
 - 未执行 Go 测试；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2566：增加 shared endpoint 前置断言
+
+- 用户反馈目标用例在 partial publication 后仍保留 `eof=true`、`pendingErr=EOF`、`pendingDataEOF=true`、`observedDataEOF=true`、`canUnread=true`。
+- 当前 main 的 `File.Flush` 仅在共享端点且 writer 实现 Flush 时重置上述旧 EOF ownership 状态。目标测试已改为 reader/writer 共用 availability wrapper，按实现应满足条件。
+- 为避免未经验证地修改生产逻辑，在目标用例增加 `file.sharedIO` 与 writer Flush 接口断言；下次定向测试能明确指出是否在 NewFile 识别或接口分派阶段偏离预期。
+- 本轮尚未确认生产代码根因，未修改生产代码。
+- 测试提交：`af543761e6bf5986aa272fe2e894ae62ea77c3ed`；计划提交：`94fcee3f2a0cfdcf70df510ac6f95db30843edfb`；状态提交：`3ee9cab9b60309b69d22c06c2045817a768a04fe`。
+- Go 测试未在此环境执行。
