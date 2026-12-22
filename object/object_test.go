@@ -19941,6 +19941,22 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 
 	closeResult := make(chan error, 1)
 	go func() { closeResult <- file.Close() }()
+	secondCloseStarted := make(chan struct{})
+	secondCloseResult := make(chan error, 1)
+	go func() {
+		close(secondCloseStarted)
+		secondCloseResult <- file.Close()
+	}()
+	select {
+	case <-secondCloseStarted:
+	case <-time.After(time.Second):
+		t.Fatal("second Close did not start")
+	}
+	select {
+	case err := <-secondCloseResult:
+		t.Fatalf("second Close completed while first Close was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
 	select {
 	case <-stream.closeStarted:
 	case <-time.After(time.Second):
@@ -19993,6 +20009,14 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 	gotCloseErr := <-closeResult
 	if !errors.Is(gotCloseErr, flushErr) || !errors.Is(gotCloseErr, closeErr) {
 		t.Fatalf("Close = %v; want joined flush and endpoint close errors", gotCloseErr)
+	}
+	select {
+	case err := <-secondCloseResult:
+		if err != nil {
+			t.Fatalf("second concurrent Close() = %v; want nil after first Close completed", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("second concurrent Close did not complete after first Close")
 	}
 	select {
 	case err := <-errorResults:
