@@ -11287,3 +11287,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 object/object_test.go 既有测试函数与 sharedWriteCountStream，无新增测试文件、测试函数或 fixture，无生产代码修改。
 - [ ] 执行专项测试、object 包及全仓 Go 测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
 - 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2505 — 成功 discard-unread 写入不越过延迟非 EOF 读取错误
+
+- [x] 扩展既有 `TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError`，覆盖 data+非 EOF error、UnreadByte 后的完整成功 WriteDiscardingUnread。
+- [x] 验证成功写入清除 pushback，但不吞掉或提前交付原始 deferred read error。
+- [x] 验证 BytesAvailable 在 deferred error 交付前为 0，错误交付后准确报告新提交的字节数。
+- [x] 验证 Read 顺序为原始读取错误、新写入字节，最后到达 EOF；错误只交付一次。
+- [x] 复用既有测试函数与 sharedWriteCountStream，无新增测试文件、函数、fixture 或生产代码修改。
+- [ ] 执行专项测试、object 包及全仓 Go 测试；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
+- 完成度：回归测试与开发记录已提交，运行验证待本地执行（约 85%）。
