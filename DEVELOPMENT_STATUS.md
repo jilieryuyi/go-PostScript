@@ -3193,3 +3193,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Other stream operators retain their existing EOF-close behavior, including close-error propagation.
 - [x] Existing string-reader regressions reused; no new test file.
 - [ ] Focused reader tests and full Go suite pending local execution. CI ignored.
+
+
+## Increment 2153 — PLANNED
+- [ ] Reproduce the reported consecutive-reader-error failures on current main.
+- [ ] Audit readstring/readhexstring retry semantics and odd-nibble EOF handling.
+- [ ] Keep regression tests in vm/vm_test.go; no new test file.
+- [ ] Make only evidence-backed production changes; local focused/full validation pending.
+- Plan: docs/plans/2026-12-22-string-reader-transient-error-recovery-increment-2153.md.
