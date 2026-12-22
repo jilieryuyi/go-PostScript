@@ -11,11 +11,12 @@ Strengthen the existing Close cleanup regression so every terminal-input ownersh
 
 ## Acceptance
 - [x] Inspect Close cleanup assignments and existing cleanup tests.
-- [ ] Strengthen the existing grouped Close cleanup test without creating a new test file.
-- [ ] Verify the test statically and inspect the resulting diff.
+- [x] Strengthen existing TestFileCloseReleasesSharedPushbackAndDeferredEOF in object/object_test.go; no new test file.
+- [x] Verified the setup exercises data-bearing EOF, origin ownership, pushback, and readline recovery; inspected Close cleanup assignments and test diff.
 - [ ] Run focused test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally when a Go shell is available; CI ignored.
 
 ## Initial audit
 - [x] Close resets eof, pendingErr, pendingDataEOF, observedDataEOF, dataEOFOrigin, flushEOF, pendingByte, hasPending, coalescePending, literalizeNextToken, lastReadByte, and canUnread.
 - [x] Existing TestFileCloseReleasesSharedPushbackAndDeferredEOF verifies only a subset of these fields.
-- Status: regression gap identified; implementation pending.
+- [ ] Run focused test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally when a Go shell is available; CI ignored.
+- Status: regression implementation and static review complete; runtime verification pending (approximately 80%).
