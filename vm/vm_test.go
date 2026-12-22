@@ -36563,7 +36563,7 @@ func TestTokenFileOperatorBOSByteOrdersAndExtendedHeader(t *testing.T) {
 		source[4] = byte(totalSize >> 24)
 		source[5] = byte(totalSize >> 16)
 		source[6] = byte(totalSize >> 8)
-		source[7] = byte(totalSize)
+		source[7] = byte(totalSize & 0xff)
 		for i := 0; i < count; i++ {
 			source = append(source, 1, 0, 0, 0, 0, 0, byte(i>>8), byte(i))
 		}
