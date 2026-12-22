@@ -9320,3 +9320,16 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 验证完整操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
 - 未新增测试文件、fixture 或生产代码；测试实现与静态核对完成，等待用户全量 Go 测试反馈。本地未执行 Go 测试，CI 忽略。
 - Test commits: df7c6e85135ebaec139a0ba3c1eb9dea74ce0d00、9cb316fa5ab3553f25c73943a35e21d00a87e6e3。
+
+
+## Increment 2696 — 用户反馈验证通过
+
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；十二层 stopped 内层 for exit 保留外层 repeat/forall 用例验证通过。Increment 2696 完成度更新为 100%，不重复执行。CI 忽略。
+
+## Increment 2697 — forall exit 穿越十二层 stopped 并保留外层 repeat
+
+- 在现有 `vm/vm_test.go` 增加 `TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat`，将 forall 调用嵌入十二层 stopped，再置于外层 repeat。
+- 验证 forall 内 exit 仅结束 forall；十二层 stopped 均正常完成并按顺序产生 false 与哨兵值，外层 repeat 两轮均继续，forall 每轮只处理首个元素。
+- 静态核对确认恰有十二个 stopped 操作、一个 forall 操作、repeat 控制结构、24 个 false 预期值及十二个层级哨兵；并保留执行栈/backing slots/context 引用清理断言。文件头仍为 `package vm`。
+- 未新增测试文件、fixture 或生产代码；测试实现与静态核对完成，等待用户全量 Go 测试反馈。本地未执行 Go 测试，CI 忽略。
+- Test commits: 825df2cae4fb7b1ba76401fb9da51ae0e0e94a15、a706eeb3a1a68f004f603428b83e3b1cb698c9a2、855826445bac2b3fe2a6e3bebcda3a8fb357a594、f5829fccdcfc649f4aa9a3961e49c5dc8403950c。
