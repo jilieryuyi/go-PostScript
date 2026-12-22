@@ -12841,3 +12841,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
 - 完成度：测试及计划提交完成，验证待反馈（约 85%）。
 - Commit: a250637819dcf79720ad92d3bdf3d7f5a2e5d386。
+
+
+## Increment 2643 — forall/repeat/stopped/for 中 exit 的最近循环作用域
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitInsideForNestedInStoppedRepeatForallPreservesOuterScopes`，覆盖 forall → repeat → stopped → for → exit。
+- [x] 使用两个 forall 元素、每轮两次 repeat；断言 exit 只终止最近 for，stopped 返回 false，外层 repeat/forall 继续。
+- [x] 断言 for 当前迭代值保留、exit 后对象丢弃，以及执行栈/backing slots/context 执行栈清理；未修改生产代码、未新增测试文件。
+- [ ] 定向及全量 Go 测试等待用户反馈；CI 忽略。
+- 完成度：测试和计划已提交，验证待反馈（约 85%）。
+- 测试提交：`a10434f17876104a1f53f3840acd41b708d6d45b`。
+- 计划：`docs/plans/2026-12-23-vm-for-exit-through-stopped-repeat-forall-increment-2643.md`。
