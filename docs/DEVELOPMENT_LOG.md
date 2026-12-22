@@ -9007,3 +9007,14 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Existing tests cover the reviewed matrix. No demonstrated missing contract or production defect; no duplicate tests or source changes were made.
 - Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-file-flush-input-drain-audit-increment-2501.md`.
+
+
+## Increment 2502 — File.UnreadByte and pushback lifecycle audit
+- Reviewed `UnreadByte` guards and the single queued-byte invariant. Repeated UnreadByte is rejected until a subsequent Read consumes the queued byte; that Read establishes the next eligible byte.
+- Reviewed last-byte tracking for multi-byte reads, zero-length reads, empty reads, invalid Reader counts, and data+error delivery.
+- Verified pushback is delivered before deferred non-EOF errors and deferred EOF, including when the caller supplies a larger read buffer.
+- Reviewed shared ReadWrite append behavior, ordinary Write versus WriteDiscardingUnread, and EOF epoch reopening while preserving queued pushback order.
+- Reviewed Flush invalidation/discard behavior, Close state clearing, and lock-based serialization against concurrent Read/Write/Flush/Close/UnreadByte.
+- Existing `object/object_test.go` contains coverage for these transitions, including invalid-count recovery, deferred terminal results, shared endpoint appends, and concurrent operations. No demonstrated production defect or sufficiently grounded test gap was found; no redundant tests or source changes were made.
+- Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
+- Plan: `docs/plans/2026-12-23-file-unreadbyte-pushback-audit-increment-2502.md`.
