@@ -24653,6 +24653,28 @@ func TestFileBytesAvailableSaturatesPushbackCountAtMaxInt64(t *testing.T) {
 	if available, err := file.BytesAvailable(); err != nil || available != want {
 		t.Fatalf("BytesAvailable = %d, %v; want %d", available, err, want)
 	}
+
+	t.Run("Buffered fallback also saturates with pushback", func(t *testing.T) {
+		reader := &dualAvailabilityReader{
+			Reader:        bytes.NewReader([]byte("x")),
+			lenValue:      -1,
+			bufferedValue: maxInt,
+		}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != want {
+			t.Fatalf("BytesAvailable with Buffered fallback and pushback = %d, %v; want saturated %d", available, err, want)
+		}
+	})
 }
 
 func TestFileBytesAvailableUnknownCountStillIncludesPushback(t *testing.T) {
