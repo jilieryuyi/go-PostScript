@@ -5944,3 +5944,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - retry Flush 发布 `bcd` 后仍返回原始 deferred error；交付错误后读取 `bcd` 一次，host read history 为 `abcd`，最终 EOF ownership 为 `flushfile`。
 - 测试提交：`212dcacfce612c32c12b9fb0a5725cef52922f08`；无新增文件/fixture、无生产代码修改。
 - [ ] Go 测试待执行；CI 结果忽略。完成度约 85%。
+
+- 修正失败断言：fixture 每次 Flush 最多发布 1 字节，retry Flush 后应为 readable `bc` / staged `d`；读取 deferred error 后先读 `bc`，最终 Flush 发布 `d` 并完成 EOF drain。
+- host read history 仍应为 `abcd`；readCalls 预期为 4（包含最终 EOF probe）。
+- 修复提交：`4abf789d11018d80d12c0481dbb5dd9461c7adca`、`bb36881e91664f886c8536c75e08e674bb0395a8`。
