@@ -55460,7 +55460,7 @@ func TestExitCrossesSevenNestedStoppedScopesToRepeat(t *testing.T) {
 	}
 
 	innerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.IntegerKind, Value: int64(6)},
+		{Kind: object.IntegerKind, Value: int64(7)},
 		{Kind: object.NameKind, Value: "exit", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded when exit crosses all seven stopped scopes.
 	}}
