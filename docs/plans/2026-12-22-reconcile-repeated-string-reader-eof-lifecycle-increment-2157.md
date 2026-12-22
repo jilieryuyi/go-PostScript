@@ -19,3 +19,9 @@ readstring and readhexstring return a partial substring and false when EOF is ob
 
 ## Commit
 Test changes: 10706fef3b4d9342e825b8e2b0301b6f12b4091b.
+
+
+## Follow-up correction
+Remote source reinspection found that the first pass had not changed the readstring lifecycle assertion inside TestRepeatedFlushFileAndReadOperatorsAtEOF. That exact assertion is now corrected to require open / zero Close calls. The readhexstring assertion in the same test also requires open / zero, and an explicit File.Close at the end verifies exactly one underlying Close call.
+
+Follow-up test commit: 12a037dd8759a55c81c48d6466baa894b7f80827.
