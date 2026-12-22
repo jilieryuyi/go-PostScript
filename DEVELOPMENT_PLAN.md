@@ -8185,3 +8185,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改现有 `vm/vm_test.go`，不改生产代码、不新增测试文件。
 - [ ] 待运行专项测试及全量 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub connector 无法执行本地 Go 测试，忽略 CI。
 - 详细记录：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
+
+ 
+## Increment 2199 — ReaderError ASCII 断言诊断与源码版本核对
+- [x] 复核 main：断言已使用 `NameKind`（0x6）、`BooleanKind`（0x4），并检查名称字符串 `x` 与布尔值 true。
+- [x] 报告中的两个 Kind 和显示值与当前断言的预期一致；对象转换代码也保证 Name/Boolean payload 分别为 string/bool，因此该输出无法解释为当前断言仍要求 LiteralNameKind。
+- [x] 将失败诊断文字从 “want literal name” 更新为 “want executable name”，用于识别实际执行的源码版本。
+- [ ] 若再次失败，要求提供执行目录的 `git rev-parse HEAD` 和 `sed -n '37786,37794p' vm/vm_test.go`，核实是否真正运行了 main 最新源码。
+- [ ] 待执行专项与全量 Go 测试；当前无法从 GitHub connector 执行，忽略 CI。
