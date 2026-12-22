@@ -5862,3 +5862,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 核验当前 main：`readBytesBeforeRetry` 只有一个定义，位于目标 partial-publication 子测试，且其后引用也在该子测试作用域内；相邻 pushback 子测试没有该定义。
 - 当前测试文件 blob：`6340e8beecd16cfbe18b68855a74fcdbefc37de8`。该布局已在前一轮测试提交中修正，本轮不重复修改源码。
 - [ ] 同步最新 main 后重新执行 Go 定向测试和全量测试；当前环境未运行 Go 测试，CI 结果忽略。
+
+
+## Increment 2571 — ORDINARY EOF MUST PRESERVE STAGED SUFFIX / GO TEST PENDING
+- 目标 partial-publication 子测试现在在普通 Read 观察到 EOF 后、retry Flush 前断言：Flush 次数仍为 1、累计 host read 仍为 `ab`、readable 为空、staged 仍为 `c`。
+- 这验证普通 EOF 观察不会提前 drain 尚未发布的 writer 后缀；retry Flush 才负责消费 `c`。
+- 测试提交：`c559c4eefb924f3348be575ec0bbca2420df69ca`。
+- [ ] Go 定向测试和全量测试待本地执行；当前环境未运行 Go 测试，CI 结果忽略。
