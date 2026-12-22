@@ -605,6 +605,10 @@ func (f *File) Flush() error {
 					if !f.hasPending {
 						f.canUnread = false
 					}
+				} else if !f.hasPending {
+					// An empty host read supersedes the previous successful
+					// read just as it does in File.Read.
+					f.canUnread = false
 				}
 				if readErr == io.EOF {
 					f.eof = true
