@@ -10478,3 +10478,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用同一阻塞 shared endpoint 和同一测试函数；仅修改既有 `object/object_test.go`，无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
 - 完成度：回归测试扩展与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2427 — ReadOnly Close 不触碰未授权写端点
+
+- [x] 审计 Close 的 access-mode 分支：只有 WriteOnly / ReadWrite 才允许调用 writer Flush。
+- [x] 在既有 `TestFileCloseFlushesOutputBeforeClosingResource` 中增加 ReadOnly 子测试，故意提供额外 writer endpoint，确保 Close 不会调用其 Flush。
+- [x] 同时验证拥有的 closer 仍恰好关闭一次，File 进入 closed 状态。
+- [x] 复用现有测试函数及 fixture，无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
