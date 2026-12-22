@@ -28816,8 +28816,14 @@ func TestFileWriteDiscardingUnreadInvalidCountPreservesPushbackAndDeferredReadEr
 		t.Fatalf("state after successful retry: pending=%v pendingErr=%v data=%q; want discarded pushback, retained error, output X",
 			file.hasPending, file.pendingErr, stream.data)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable before deferred error delivery = %d, %v; want 0", available, err)
+	}
 	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
 		t.Fatalf("Read deferred error = %d, %v; want original error", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after deferred error delivery = %d, %v; want one committed retry byte", available, err)
 	}
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'X' {
 		t.Fatalf("Read committed output = %d, %q, %v; want X", n, one[0], err)
