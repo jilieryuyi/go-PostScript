@@ -8667,3 +8667,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 运行 `go test ./lexer -run TestLexBOSAllRecoveryAcrossMultipleMalformedSequences -count=1 -v`；随后运行完整 `go test ./... -count=1 -v -timeout 10s`。若仍遇到 Windows 临时目录磁盘不足，先清理临时目录/释放空间再执行。忽略 CI。
 - 状态：第二处测试断言已提交 main；专项及全量测试待本地执行。
 - 提交：b04534d91b81c2ef5cbfbe2106764deac1cbff00。
+
+
+## Increment 2252 — 统一空复合对象快照的非 nil 语义
+- [x] 定位 `NewString(nil)`、`NewString([]byte{})`、`StringFromText("")` 及空字符串视图的共同问题：`String.Bytes()` 在长度为零时返回 nil slice，与空快照测试约定不符。
+- [x] 将 `String.Bytes()` 与 `String.ExecutableBytes()` 的空结果统一为非 nil 的 `[]byte{}`，保持返回值为独立快照的语义。
+- [x] 同步修正 `Array.Values()` 与 `Array.ExecutableValues()` 的空结果为非 nil 的 `[]Object{}`，使两类复合对象的普通/可执行快照行为一致。
+- [ ] 运行 `go test ./object -run TestCompositeEmptySnapshotNilnessAcrossConstructorsAndViews -count=1 -v`，再运行完整 `go test ./... -count=1 -v -timeout 10s`。本次日志中 lexer 链接及 vm 编译均报告磁盘不足，须先释放 Windows 系统盘/Go 临时目录空间；这些构建中断不能作为测试结论。忽略 CI。
+- 状态：快照实现修复已提交 main；专项及全量测试待本地执行。
+- 提交：53291a26dc45fe1c879605c4cac2de3f4d134702。
