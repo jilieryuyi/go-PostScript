@@ -7116,3 +7116,13 @@
 - 提交：object revert e7b668f96eec37eaab7f9a2033e62a64bf08051f；VM 7cc927f971093850b5a39ab99c9d416306aed290；测试 cf72a464724a1cd9108e4c7130b77f9162650659。
 - Go 测试尚未实际执行；忽略 CI。
 - 计划：docs/plans/2026-12-22-stable-eof-after-terminal-close-error-increment-2167.md。
+
+
+## 2026-12-22 — Increment 2168：统一 token 后 read/readline 的终态 EOF 重试语义
+- 复核 Increment 2167 的稳定 EOF 契约时，发现两个组合路径测试仍保留 Increment 2163 的旧预期：token 后 read/readline 首次观察 EOF 并遇到 Close 错误后，重试仍要求返回 file is closed。
+- 这与同文件中的 TestReadOperatorRecoversAfterEOFCloseError、TestReadLineOperatorRecoversAfterEOFCloseError、TestReaderLookaheadDefersEOFCloseErrorUntilNextRead 以及 Increment 2167 计划不一致。
+- 已修正 TestTokenThenReadPropagatesDeferredEOFCloseErrorAtomically：首次错误仍传播且操作数不变；重试返回 false；Close 调用次数保持 1。
+- 已修正 TestTokenThenReadLinePropagatesDeferredEOFCloseErrorAtomically：首次错误仍传播且操作数不变；重试返回空字符串 / false；Close 调用次数保持 1。
+- token 操作自身在已关闭文件上的错误行为、readstring/readhexstring 的调用方文件所有权语义均未更改。所有测试仍集中 vm/vm_test.go，无新增测试文件。
+- 测试与计划更新提交后，未执行本地 Go 测试；按用户要求忽略 CI。
+- 计划：docs/plans/2026-12-22-token-read-stable-eof-retry-increment-2168.md。
