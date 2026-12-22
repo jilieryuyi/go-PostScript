@@ -39601,8 +39601,14 @@ func TestReadLineFlushFileThenReadHexStringAtEOF(t *testing.T) {
 	if err != nil || string(original) != "keep" {
 		t.Fatalf("target after readhexstring EOF = %q, %v; want keep", original, err)
 	}
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after readhexstring EOF: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("explicit Close after readhexstring EOF: %v", err)
+	}
 	if !file.IsClosed() || closer.calls != 1 {
-		t.Fatalf("file lifecycle after readhexstring EOF: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+		t.Fatalf("file lifecycle after explicit Close: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
 	}
 }
 
