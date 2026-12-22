@@ -6782,3 +6782,9 @@
 - Source commit: `eead06951a0d904daa9073c3e8dcf3b3c94a6a1f`. Go tests cannot be run through the remote GitHub editing interface; runtime verification pending. CI ignored.
 
 - Follow-up correction: removed the variadic `...` suffix from all 226 helper invocations (the helper accepts a slice, not variadic arguments). Corrected source commit: `9cf970f6b631ec38d2723ef4853891b3d323d827`.
+
+
+## 2026-12-22 — Increment 2130
+- Re-audited the repeated 290-case index/roll underflow report against current `main` after Increment 2129. `NewOperandStack` constructs `values` with `make([]object.Object, 0, limit)`, so an empty stack is non-nil. The underflow test now snapshots with `cloneObjectSliceForTest`, preserving that non-nil empty state.
+- Inspected `operatorIndex` and `operatorRoll`: both return on their initial `Peek` underflow before any Pop or stack mutation. Thus current-main source cannot yield the reported `before=nil, after=[]` for the unchanged empty-stack path.
+- No speculative production changes made. The repeated failure output is from a checkout that has not incorporated the latest test snapshot helper, or otherwise differs from current `main`. Next step is to synchronize local checkout and rerun focused tests. CI ignored.
