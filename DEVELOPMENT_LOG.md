@@ -8907,3 +8907,12 @@
 - 未修改生产代码；无新增测试函数、fixture 或测试文件。
 - 测试提交：8f6297c9cc7098a29a9a78f8b57da08e45c0c022。
 - Go 测试待本地执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2497：失败的 discard-unread 写入保留共享 EOF
+- 扩展 `TestReadWriteFileDoesNotClearSharedEOFWithoutSuccessfulWriteBytes`，将普通 Write 和 WriteDiscardingUnread 的失败结果纳入同一表格。
+- 新增 discard-unread 的零字节 writer error、零字节 short write、非法 count 三种场景。
+- 验证 discard-unread 尝试撤销 `canUnread`，但没有有效提交字节时共享 EOF 不会被清除；BytesAvailable 仍为 -1，Read 仍返回 EOF。
+- 未修改生产代码；复用现有测试与 fixture，无新增测试文件。
+- 测试提交：ec849cba67d73f5b7a41fa64d92a6c01a283c831。
+- Go 测试待本地执行；CI 结果忽略。
