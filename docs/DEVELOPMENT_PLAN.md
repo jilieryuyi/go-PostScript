@@ -8433,3 +8433,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行新增定向 object 测试及 object 包全量测试。
 - [ ] 执行 go test ./... -count=1 -v -timeout 10s；忽略 CI 结果。
 - 状态：测试已提交；本轮 GitHub 文件接口不提供本地 Go 命令执行环境，运行时验证待执行，不宣称测试通过。
+
+
+## Increment 2296 — 空的嵌套 Procedure Identity Array view 权限域
+
+- [x] 在既有 `object/object_test.go` 增加零长度 Identity-backed Array view 回归测试，覆盖 root → empty child → empty grandchild。
+- [x] 验证最深层空视图收紧到 NoAccess 后，Identity 及全部 Identity-backed 祖先视图同步受限。
+- [x] 在相同 backing storage 上建立 standalone 空视图链，验证普通视图的访问快照与 Identity 域相互隔离；反向收紧也不污染 Identity 域。
+- [x] 不新增测试文件，继续集中维护 Object 模块测试。
+- [ ] 定向 Object 测试、Object 包全量测试及全仓测试待本地执行；CI 结果忽略。
+- 状态：回归测试已提交 main（`ad06beffc83de155535382a8008f862122fd5a24`）；当前环境无本地仓库工作区，运行时验证待执行。
