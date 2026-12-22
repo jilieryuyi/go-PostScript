@@ -22569,6 +22569,57 @@ func TestReadWriteFileZeroProgressWritePreservesDeferredEOFAndPushback(t *testin
 }
 
 
+func TestReadWriteFileInvalidWriteCountPreservesPushbackAndDeferredReadError(t *testing.T) {
+	readErr := errors.New("shared deferred read error before invalid write")
+	writeErr := errors.New("shared writer error accompanying invalid count")
+	stream := &sharedWriteCountStream{
+		writeCount: 2,
+		writeErr:   writeErr,
+		readErr:    readErr,
+		data:       []byte("a"),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, gotErr := file.Read(one[:]); n != 1 || gotErr != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], gotErr)
+	}
+	if !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("deferred read error = %v; want original read error", file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	if n, gotErr := file.Write([]byte("x")); n != 0 ||
+		!errors.Is(gotErr, writeErr) || !strings.Contains(gotErr.Error(), "invalid count") {
+		t.Fatalf("invalid shared Write = %d, %v; want invalid-count diagnostic and writer cause", n, gotErr)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) ||
+		file.coalescePending || file.IsClosed() {
+		t.Fatalf("state after invalid Write: pending=%v byte=%q pendingErr=%v coalesce=%v closed=%v; want pushback and deferred read error preserved",
+			file.hasPending, file.pendingByte, file.pendingErr, file.coalescePending, file.IsClosed())
+	}
+	if len(stream.data) != 0 {
+		t.Fatalf("shared endpoint data after invalid Write = %q; want no committed bytes", stream.data)
+	}
+	if available, gotErr := file.BytesAvailable(); available != 1 || gotErr != nil {
+		t.Fatalf("BytesAvailable after invalid Write = %d, %v; want pushed-back byte only", available, gotErr)
+	}
+	if n, gotErr := file.Read(one[:]); n != 1 || gotErr != nil || one[0] != 'a' {
+		t.Fatalf("Read pushback = %d, %q, %v; want 1, a, nil", n, one[0], gotErr)
+	}
+	if n, gotErr := file.Read(one[:]); n != 0 || !errors.Is(gotErr, readErr) {
+		t.Fatalf("Read deferred error = %d, %v; want original read error", n, gotErr)
+	}
+	if n, gotErr := file.Read(one[:]); n != 0 || gotErr != io.EOF {
+		t.Fatalf("Read after deferred error = %d, %v; want EOF", n, gotErr)
+	}
+}
+
 func TestReadWriteFileInvalidWriteCountsPreserveDeferredEOFAndPushback(t *testing.T) {
 	tests := []struct {
 		name       string
