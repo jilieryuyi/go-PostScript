@@ -176,7 +176,10 @@ func (f *File) Read(p []byte) (int, error) {
 		p[0] = f.pendingByte
 		f.hasPending = false
 		f.lastReadByte = p[0]
-		f.canUnread = f.pendingCanUnread
+		// Delivering the queued byte establishes a fresh logical read
+		// position. Its eligibility must not be inherited from the stale
+		// pre-write snapshot: the byte has now been consumed by this Read.
+		f.canUnread = true
 		f.pendingCanUnread = false
 		// Restore only the unread eligibility captured when this byte was
 		// pushed back. Host-side Discard/drain progress revokes the separate
