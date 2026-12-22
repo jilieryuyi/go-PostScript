@@ -9383,3 +9383,10 @@
 - 根因：fixture Flush 在返回注入错误前已将部分 staged 数据移动到 readable；File.Flush 遇错时尚未将其读入 readBytes。
 - 将失败轮次的累计发布断言改为 readBytes + readable；最终成功轮次继续检查 readBytes 的实际消费结果 oldnewagain!。
 - 仅修正既有测试断言，无生产代码修改及新增文件/函数/fixture。测试提交：ec1ad34fc6615a16977065c0ef9e67a23d8651b7。Go 测试待本地执行，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2552：修正 partial Flush staged 长度期望
+
+- 根因：循环在第一次 Flush 后立即检查 staged，此时尚未执行循环内的交错 Write("!")；第一次发布 ag 后 staged 为 ain（3 字节），不是追加后的 ain!（4 字节）。
+- 将逐轮剩余长度期望从 4、2、0 修正为 3、2、0；追加写入后的 ain! 独立断言仍保持不变。
+- 仅修正既有 object/object_test.go 断言，无生产代码修改及新增文件/函数/fixture。Go 测试待本地执行，CI 结果忽略。
