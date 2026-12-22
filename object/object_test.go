@@ -25154,7 +25154,7 @@ func TestReadWriteFileSharedFlushRetryDrainDataAndErrorPreservesPushback(t *test
 	readErr := errors.New("retry drain returned data and error")
 	stream := &sharedFlushPartialDiscardStream{
 		sharedFlushAppendStream: &sharedFlushAppendStream{
-			readable: []byte("bc"),
+			readable: []byte("a"),
 			readErr:  readErr,
 		},
 		discardLimit:           1,
@@ -25167,11 +25167,14 @@ func TestReadWriteFileSharedFlushRetryDrainDataAndErrorPreservesPushback(t *test
 	}
 
 	var one [1]byte
-	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
-		t.Fatalf("initial Read = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
 	}
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte before Flush: %v", err)
+	}
+	if n, err := file.Write([]byte("bc")); n != 2 || err != nil {
+		t.Fatalf("Write staged bytes = %d, %v; want 2, nil", n, err)
 	}
 	if err := file.Flush(); !errors.Is(err, discardErr) {
 		t.Fatalf("first Flush = %v; want partial Discard error", err)
@@ -25181,7 +25184,7 @@ func TestReadWriteFileSharedFlushRetryDrainDataAndErrorPreservesPushback(t *test
 		t.Fatalf("after first Flush: flushes=%d Buffered=%d Discard=%d readable=%q staged=%q; want c remaining after b was discarded",
 			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readable, stream.staged)
 	}
-	if !file.hasPending || file.pendingByte != 'b' || file.canUnread || file.IsClosed() {
+	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || file.IsClosed() {
 		t.Fatalf("after first Flush: pushback=%v byte=%q canUnread=%v closed=%v; want b retained, unread revoked, open",
 			file.hasPending, file.pendingByte, file.canUnread, file.IsClosed())
 	}
@@ -25190,8 +25193,8 @@ func TestReadWriteFileSharedFlushRetryDrainDataAndErrorPreservesPushback(t *test
 		t.Fatalf("retry Flush = %v; want host data+error from drain", err)
 	}
 	if stream.flushes != 2 || stream.bufferedCalls != 2 || stream.discardCalls != 1 ||
-		len(stream.readable) != 0 || string(stream.readBytes) != "c" {
-		t.Fatalf("after retry drain error: flushes=%d Buffered=%d Discard=%d readable=%q readHistory=%q; want c consumed once by host Read",
+		len(stream.readable) != 0 || string(stream.readBytes) != "ac" {
+		t.Fatalf("after retry drain error: flushes=%d Buffered=%d Discard=%d readable=%q readHistory=%q; want initial a and retry c consumed once",
 			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readable, stream.readBytes)
 	}
 	if !file.hasPending || file.pendingByte != 'b' || file.canUnread || file.eof || file.pendingErr != nil || file.IsClosed() {
