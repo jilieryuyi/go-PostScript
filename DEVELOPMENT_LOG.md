@@ -9069,3 +9069,11 @@
 - 复用现有测试函数与 fixture，无新增测试文件/函数/fixture。
 - 测试提交：`07b39f1f384bfe43217e226cbeba9b121319a4a1`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+## 2026-12-23 — Increment 2516：data-bearing EOF Flush 重试期间的 BytesAvailable
+- 审查既有 `TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF`：初始 reader 返回数据与 EOF，随后 UnreadByte；第一次 Flush 只发布一字节并失败；读取 pushback 与已发布前缀后再次形成 data-bearing EOF；最终 Flush 重试成功。
+- 增加四处 `BytesAvailable` 断言：初始 pushback=1；部分 Flush 后 pushback 加已发布前缀=2；消费两字节并暂存 data-bearing EOF 后=-1；成功 Flush 重试后=-1。
+- 这些断言覆盖 wrapper pushback、共享 reader 已发布字节及 deferred/observed EOF 状态间的可用量转换。
+- 仅扩展既有测试函数并复用 `sharedFlushAppendStream`，无生产代码及 fixture 变更。
+- 测试提交：`97c60f656153fe81a2434f453e44af3eb62508fb`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
