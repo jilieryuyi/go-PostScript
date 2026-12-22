@@ -4806,7 +4806,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 			filled = true
 		}
 	}
-	if len(decoded) == target.Len() && file.HasDeferredDataEOF() {
+	if closeDeferredDataEOF && len(decoded) == target.Len() && file.HasDeferredDataEOF() {
 		// Preserve ownership across an exact-fill boundary: the next string
 		// read must close only when it consumes this operation's deferred EOF.
 		file.MarkDeferredDataEOFClose()
@@ -4988,7 +4988,7 @@ func operatorReadString(c *ExecutionContext) error {
 		}
 		data = append(data, value)
 	}
-	if len(data) == target.Len() && file.HasDeferredDataEOF() {
+	if closeDeferredDataEOF && len(data) == target.Len() && file.HasDeferredDataEOF() {
 		// The destination filled exactly, so this operation leaves the
 		// data-bearing EOF for the next readstring/readhexstring invocation.
 		file.MarkDeferredDataEOFClose()
