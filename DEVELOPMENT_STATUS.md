@@ -3748,3 +3748,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 测试追加到既有 object/object_test.go，无新增测试文件、无生产代码改动。
 - [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
 - 测试提交：3bafe022088b7df1d473f276e07564c61eaf40f1。
+
+## Increment 2293 — Procedure 子对象替换与批量写入原子性
+- [x] 验证父 Procedure 替换子 Procedure 槽位后，旧子对象的 Identity/既有 view 保持原有 NoAccess 状态。
+- [x] 验证新子 Procedure 保留自身 Identity，且不继承被替换旧对象的权限。
+- [x] 验证越界 PutRange 失败后，父 Procedure 的所有元素及 Identity 引用保持不变。
+- [x] 测试追加至既有 object/object_test.go，无新增测试文件、无生产代码改动。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- 测试提交：da83e7ba18aa82c342c3ceb9e340af7ecf197fc3。
