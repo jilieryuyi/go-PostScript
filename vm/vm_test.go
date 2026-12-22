@@ -39518,8 +39518,8 @@ func TestReadLineFlushFileThenReadStringAtEOF(t *testing.T) {
 	if err != nil || len(got) != 0 {
 		t.Fatalf("readstring EOF substring = %q, %v; want empty", got, err)
 	}
-	if !file.IsClosed() || closer.calls != 1 {
-		t.Fatalf("file lifecycle after readstring EOF: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after readstring EOF: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
 	}
 }
 
@@ -39694,8 +39694,14 @@ func TestRepeatedFlushFileAndReadOperatorsAtEOF(t *testing.T) {
 	if err != nil || string(original) != "keep" {
 		t.Fatalf("readhexstring target = %q, %v; want keep", original, err)
 	}
-	if !file.IsClosed() || closer.calls != 1 {
-		t.Fatalf("file lifecycle after repeated EOF read: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+	if file.IsClosed() || closer.calls != 0 {
+		t.Fatalf("file lifecycle after repeated EOF read: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("explicit Close after string reads: %v", err)
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying Close calls after explicit Close = %d; want 1", closer.calls)
 	}
 }
 
@@ -40167,20 +40173,20 @@ func TestFlushFileFailureThenCloseFileClosesPreservedInputState(t *testing.T) {
 }
 
 
-func TestFileStringReadersRecoverAfterEOFCloseError(t *testing.T) {
+func TestFileStringReadersLeaveFileOpenAtEOFAndPropagateExplicitCloseError(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
 		operator string
 		input    string
+		want     []byte
 	}{
-		{name: "readstring", operator: "readstring", input: "A"},
-		{name: "readhexstring", operator: "readhexstring", input: "41"},
+		{name: "readstring", operator: "readstring", input: "A", want: []byte("A")},
+		{name: "readhexstring", operator: "readhexstring", input: "41", want: []byte("A")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			closeErr := errors.New("host close failed at EOF")
+			closeErr := errors.New("host close failed during explicit close")
 			closer := &vmCountingCloser{err: closeErr}
-			reader := strings.NewReader(tc.input)
-			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+			file, err := object.NewFile(strings.NewReader(tc.input), nil, closer, object.FileReadOnly)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -40205,43 +40211,35 @@ func TestFileStringReadersRecoverAfterEOFCloseError(t *testing.T) {
 			if err := context.OperandStack.Push(stringValue); err != nil {
 				t.Fatal(err)
 			}
-			before := cloneObjectSliceForTest( context.OperandStack.values)
 			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
-			if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
-				t.Fatalf("first %s error = %v; want host close error %v", tc.operator, err, closeErr)
-			}
-			if !reflect.DeepEqual(context.OperandStack.values, before) {
-				t.Fatalf("operands after failed EOF close = %#v; want unchanged %#v", context.OperandStack.values, before)
-			}
-			if got, err := target.Bytes(); err != nil || !reflect.DeepEqual(got, []byte("zz")) {
-				t.Fatalf("target after failed EOF close = %q, %v; want unchanged zz", got, err)
-			}
-			if !file.IsClosed() || closer.calls != 1 {
-				t.Fatalf("file lifecycle after failed EOF close: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
-			}
-
 			if err := interpreter.Execute(program); err != nil {
-				t.Fatalf("retry %s against terminal file: %v", tc.operator, err)
+				t.Fatalf("%s at EOF: %v", tc.operator, err)
 			}
 			if context.OperandStack.Len() != 2 {
-				t.Fatalf("retry stack = %#v; want empty substring and false", context.OperandStack.values)
+				t.Fatalf("%s stack = %#v; want partial substring / false", tc.operator, context.OperandStack.values)
 			}
 			result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
 			got, err := result.Value.(*object.String).Bytes()
-			if result.Kind != object.StringKind || err != nil || len(got) != 0 ||
+			if result.Kind != object.StringKind || err != nil || !reflect.DeepEqual(got, tc.want) ||
 				flag.Kind != object.BooleanKind || flag.Value != false {
-				t.Fatalf("retry %s result = %q / %#v, err=%v; want empty / false", tc.operator, got, flag, err)
+				t.Fatalf("%s result = %q / %#v, err=%v; want %q / false", tc.operator, got, flag, err, tc.want)
 			}
 			if original, err := target.Bytes(); err != nil || !reflect.DeepEqual(original, []byte("zz")) {
-				t.Fatalf("original target after retry = %q, %v; want unchanged zz", original, err)
+				t.Fatalf("original target after EOF = %q, %v; want unchanged zz", original, err)
 			}
-			if closer.calls != 1 {
-				t.Fatalf("underlying Close calls after retry = %d; want 1", closer.calls)
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after %s EOF: closed=%v calls=%d; want open / 0", tc.operator, file.IsClosed(), closer.calls)
+			}
+
+			if err := file.Close(); !errors.Is(err, closeErr) {
+				t.Fatalf("explicit Close after %s EOF = %v; want host close error %v", tc.operator, err, closeErr)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("file lifecycle after explicit Close: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
 			}
 		})
 	}
 }
-
 
 func TestReadOperatorRecoversAfterEOFCloseError(t *testing.T) {
 	closeErr := errors.New("host close failed at EOF")
