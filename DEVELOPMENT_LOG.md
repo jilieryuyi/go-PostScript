@@ -8033,3 +8033,13 @@
 - 未修改生产代码，未新增测试文件。
 - 测试提交：`ff2bd8ce75eddb3956667b848b74679964f74638`。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
+
+
+## 2026-12-22 — Increment 2395：非法共享 Write 计数与 Pushback/延迟错误交错
+- 审计共享普通 Write 非法计数路径，补足 pushback 与 deferred non-EOF read error 同时存在的状态组合。
+- 新增 `TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadError`：读取 data+error 字节并 UnreadByte，随后模拟 writer 返回越界计数。
+- 断言非法计数不提交数据，不改变 pushback、deferred read error 或 coalescing 状态；同时 writer 返回的原始错误仍可通过 `errors.Is` 识别，count error 与 writer error 被组合返回。
+- 修正 writer 计数后重试成功，读取顺序为 pushback `a` → 原始 deferred read error → 输出 `X` → EOF。
+- 复用 `sharedWriteCountStream`，只修改既有测试文件，未修改生产代码、未新增测试文件。
+- 测试提交：`ff2bd8ce75eddb3956667b848b74679964f74638`；补充错误组合断言提交：`945262e92a7aef787335e5523321b55d60f1828e`。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
