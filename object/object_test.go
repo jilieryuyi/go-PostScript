@@ -22915,3 +22915,70 @@ func TestNestedIdentityArrayPutRangeSelfAliasEmptyRangesAndAccess(t *testing.T) 
 		})
 	}
 }
+
+
+// TestNestedIdentityArrayPutRangeExtremeOffsetsAreAtomic verifies invalid
+// integer offsets cannot overflow range validation or partially mutate a
+// nested Identity-backed array view.
+func TestNestedIdentityArrayPutRangeExtremeOffsetsAreAtomic(t *testing.T) {
+	storage := []Object{
+		{Kind: IntegerKind, Value: int64(5)},
+		{Kind: IntegerKind, Value: int64(6)},
+		{Kind: IntegerKind, Value: int64(7)},
+		{Kind: IntegerKind, Value: int64(8)},
+	}
+	identity := &Identity{}
+	root, err := ArrayViewForIdentity(storage, identity)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parent, err := root.Slice(1, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	child, err := parent.Slice(0, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	maxInt := int(^uint(0) >> 1)
+	minInt := -maxInt - 1
+	invalidStarts := []struct {
+		name  string
+		start int
+	}{
+		{name: "negative one", start: -1},
+		{name: "minimum int", start: minInt},
+		{name: "maximum int", start: maxInt},
+	}
+	for _, tc := range invalidStarts {
+		t.Run(tc.name, func(t *testing.T) {
+			before := append([]Object(nil), storage...)
+			if err := child.PutRange(tc.start, []Object{{Kind: IntegerKind, Value: int64(99)}}); err == nil {
+				t.Fatalf("PutRange(%d, one value) unexpectedly succeeded", tc.start)
+			}
+			if err := child.PutRange(tc.start, nil); err == nil {
+				t.Fatalf("PutRange(%d, nil) unexpectedly succeeded", tc.start)
+			}
+			for i := range storage {
+				if storage[i].Kind != before[i].Kind || storage[i].Value != before[i].Value {
+					t.Errorf("invalid offset changed storage[%d]: got %#v want %#v", i, storage[i], before[i])
+				}
+			}
+		})
+	}
+	if err := child.PutRange(child.Len(), nil); err != nil {
+		t.Fatalf("valid empty end-boundary PutRange: %v", err)
+	}
+	if err := child.PutRange(child.Len(), []Object{{Kind: IntegerKind, Value: int64(99)}}); err == nil {
+		t.Fatal("non-empty PutRange at end boundary unexpectedly succeeded")
+	}
+	if storage[0].Value != int64(5) || storage[1].Value != int64(6) ||
+		storage[2].Value != int64(7) || storage[3].Value != int64(8) {
+		t.Fatalf("boundary checks changed backing storage: %#v", storage)
+	}
+	if identity.Access() != ReadWrite || root.Access() != ReadWrite ||
+		parent.Access() != ReadWrite || child.Access() != ReadWrite {
+		t.Fatalf("range checks changed shared permissions: identity=%v root=%v parent=%v child=%v",
+			identity.Access(), root.Access(), parent.Access(), child.Access())
+	}
+}
