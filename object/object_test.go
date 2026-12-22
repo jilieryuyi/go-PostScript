@@ -15999,11 +15999,15 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("final state: flushes=%d readable=%q staged=%q flushed=%v origin=%q closed=%v; want remaining d published once and clean flushfile EOF",
 				stream.flushes, stream.readable, stream.staged, file.WasFlushedToEOF(), file.DataEOFOrigin(), file.IsClosed())
 		}
-		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'd' {
-			t.Fatalf("Read final published byte = %d, %q, %v; want d exactly once", n, one[0], err)
+		// The final Flush publishes the staged d and then performs the
+		// readable side of flushfile, draining that byte through EOF. It is
+		// therefore consumed exactly once by Flush rather than remaining
+		// available to a subsequent Read.
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after final flushfile drain = %d, %q, %v; want stable EOF after d was drained", n, one[0], err)
 		}
 		if string(stream.readBytes) != "abcd" || stream.readCalls != 4 {
-			t.Fatalf("host read history = %q with %d calls; want initial a and published bcd consumed in order", stream.readBytes, stream.readCalls)
+			t.Fatalf("host read history = %q with %d calls; want initial a and published bcd consumed in order, including final d drain", stream.readBytes, stream.readCalls)
 		}
 	})
 	t.Run("shared input drain data error invalidates unread history without pushback", func(t *testing.T) {
