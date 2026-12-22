@@ -440,7 +440,7 @@ func (f *File) Flush() error {
 			if f.sharedIO {
 				f.eof = false
 				if f.pendingErr == io.EOF {
-						f.pendingErr = nil
+					f.pendingErr = nil
 					f.pendingDataEOF = false
 					f.observedDataEOF = false
 					f.dataEOFOrigin = ""
@@ -570,8 +570,21 @@ func (f *File) MarkDataEOFOrigin(operator string) {
 	}
 }
 
-// DataEOFOrigin reports the operator that first received data together with
-// io.EOF in the current input epoch.
+// MarkEOFOrigin records an operator that intentionally observes EOF without
+// closing the file (for example readline's CR lookahead).
+func (f *File) MarkEOFOrigin(operator string) {
+	if f == nil || operator == "" {
+		return
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if !f.closed && f.dataEOFOrigin == "" {
+		f.dataEOFOrigin = operator
+	}
+}
+
+// DataEOFOrigin reports the operator that first observed the terminal EOF
+// in the current input epoch.
 func (f *File) DataEOFOrigin() string {
 	if f == nil {
 		return ""
