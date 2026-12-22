@@ -5553,3 +5553,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`b7ccee0da9a8deac935b8a8c1af207e01933c0e8`。
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：测试代码与状态记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2533 — TEST EXTENDED / GO TEST RUN PENDING
+- 在 Increment 2531/2532 的既有 deferred reader error 子测试中，复用 `sharedFlushAppendAvailabilityStream` 暴露底层 Len，补齐错误屏障各阶段的可用量断言。
+- deferred error 交付前：无 pushback 时为 0；pushback 存在时为 1；pushback 消费后及连续部分 Flush 后仍为 0。
+- deferred error 交付后才报告已发布 `bc` 的 2 字节；消费后为 0，随后沿用原 EOF/Flush 终态检查。
+- 无生产代码修改、无新增测试函数/fixture/文件。测试提交：`323ba979abeb2d05fe335408357d20c705d3c724`。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
