@@ -3858,3 +3858,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：测试实现、静态审查、计划及进度记录 100%；运行验证待执行（整体约 85%）。
 - 测试提交：`93c6607fce60ef17e902cd925b403604a047e181`、`0d5eec59a38c2e34eecfc9a2045e03e05dea54db`。
 - 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-overlap-increment-2302.md`。
+
+
+## Increment 2303 — IMPLEMENTED / LOCAL VALIDATION PENDING
+- [x] 新增 `TestNestedIdentityArrayPutRangeSelfAliasEmptyRangesAndAccess`。
+- [x] 覆盖精确 self-alias、nil/非 nil 空 source 在起点和终点的合法写入。
+- [x] 覆盖 ReadOnly、ExecuteOnly、NoAccess 下空写入及非空写入均被拒绝。
+- [x] 验证 self/empty 操作结果稳定，拒绝写入保持 backing storage 不变。
+- [x] 验证权限收紧同步到 root、parent、child。
+- [x] 测试集中于 object/object_test.go，无新增测试文件、无生产代码修改。
+- [ ] 本地执行 `go test ./object -run '^TestNestedIdentityArrayPutRangeSelfAliasEmptyRangesAndAccess$' -count=1 -v`。
+- [ ] 本地执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 完成度：实现、静态审查、计划及进度记录 100%；运行验证待执行（整体约 85%）。
+- 测试提交：`c10192735d2d395f064f5189d22a6ad3a0b526c9`。
+- 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-edge-cases-increment-2303.md`。
