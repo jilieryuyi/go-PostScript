@@ -8054,3 +8054,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：测试辅助函数与字典断言修正已提交；运行验证待执行。
 - 提交：`a144f2446ee2a4772ac414638ed7fb08d540fd74`。
 - 计划：`docs/plans/2026-12-22-file-token-nested-inline-composite-increment-2186.md`。
+ 
+## Increment 2187 — BOS 后 ASCII 可执行名称断言修正
+
+- [x] 根据失败对象确认词法器返回 `Kind: NameKind`、`Value: "x"`、`Executable: true`。
+- [x] 将后续 token 的期望类型从 `LiteralNameKind` 修正为 `NameKind`，并显式断言 Executable=true。
+- [x] 保留输入字节 `x `，因为本用例验证的是未转义 ASCII 名称，而不是字面名称 `/x`。
+- [x] 不修改生产代码，不新增测试文件。
+- [ ] 专项与全量 Go 测试待执行；忽略 CI。
+- 状态：测试断言修正已提交；运行验证待执行。
+- 提交：`18918fd34d596985b40d61b510c4928d535edd63`。
+- 计划归档：`docs/plans/2026-12-22-file-token-following-executable-name-increment-2187.md`。
