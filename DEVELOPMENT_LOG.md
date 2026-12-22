@@ -9239,3 +9239,12 @@
 - 仅修改既有测试子用例，无生产代码修改、无新增测试函数/fixture/文件。
 - 测试提交：`323ba979abeb2d05fe335408357d20c705d3c724`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2534：共享端点 deferred 状态下的零长度写入
+
+- 在既有 deferred reader error 子测试中，读取 data+non-EOF-error 后分别调用 `Write(nil)` 与 `WriteDiscardingUnread(nil)`，断言均为 (0, nil)，且 pending reader error、UnreadByte eligibility 与 BytesAvailable(0) 不变。
+- 在既有 deferred data+EOF 且 queued pushback 的子测试中，执行相同两种空写，断言 queued byte、原始 coalescing 状态及 pending EOF 元数据保持不变。
+- 复用原有测试结构与 fixture，无生产代码修改、无新增测试函数/fixture/文件。
+- 测试提交：`83e0cf66cc25bfe281ac759e367c93acf746fb38`；期望状态修正提交：`711107be26657fd279a6abde79b242d2ce229258`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
