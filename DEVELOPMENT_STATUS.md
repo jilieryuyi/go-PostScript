@@ -5022,3 +5022,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Existing regression in object/object_test.go is reused; no additional test file.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Source commit: pending.
+
+
+## Increment 2463 — IMPLEMENTED / VALIDATION PENDING
+- [x] Replaced broad rollback with path-specific unread-history transitions.
+- [x] Pre-existing deferred non-EOF error: preserve pushback byte but revoke unread eligibility.
+- [x] Partial buffered Discard: revoke unread eligibility whenever host input advances.
+- [x] Newly encountered Read-drain data+error: preserve queued pushback unread eligibility, as required by the focused regression.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Source commit: pending.
