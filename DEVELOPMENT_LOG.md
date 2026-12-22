@@ -10137,3 +10137,9 @@
 - Test commit: `6ea1aedddb7f20e99e81bf0594c5aac843519b36`.
 
 - Static review caught and corrected the copied expected operand to match the integer `8` pushed immediately before `exit`; correction commit: `9c29d3723e0a62c510e391ae9f60773c63bab336`.
+
+## 2026-12-23 — Fix Increment 2677 repeat exit expectation
+- User reported `TestExitCrossesEightNestedStoppedScopesToRepeat` failed because operand 1 was `8` while the copied test expected `7`.
+- Inspected the test: its innermost stopped body explicitly pushes integer `8` immediately before `exit`; the runtime result preserves that value. Corrected the stale expected operand from `7` to `8`.
+- Test-only correction in the existing `vm/vm_test.go`; no production changes and no new test file. Awaiting user rerun; no local test rerun. CI ignored.
+- Fix commit: `b64a359247d43e460789aed17fc34a9e0750e0a3`.
