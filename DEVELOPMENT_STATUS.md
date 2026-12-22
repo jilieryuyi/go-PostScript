@@ -3776,3 +3776,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 测试追加至 object/object_test.go，无新增测试文件、无生产代码改动。
 - [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
 - 测试提交：98a95552552bf4acfee2d2e4c7fb1b4ba2359d57。
+
+
+## Increment 2297 — IMPLEMENTED / LOCAL VALIDATION PENDING
+- [x] 新增 Identity-backed Array late-alias 回归：在 Identity 已收紧为 ReadOnly、ExecuteOnly、NoAccess 后创建的新 view 均继承当前共享状态。
+- [x] 覆盖 nil 与非 nil 的空 backing slice，以及 root、late alias、late child 的状态传播。
+- [x] 验证 ReadOnly 空 Values 快照、ExecuteOnly 空 ExecutableValues 快照及普通 Values 拒绝语义。
+- [x] 验证 NoAccess 对所有既有/后建 alias 可见，且权限不能重新放宽。
+- [x] 测试集中在既有 object/object_test.go；无新增测试文件、无生产代码改动。
+- [ ] 本地执行 `go test ./object -run '^TestIdentityArrayViewsCreatedAfterRestrictionInheritAccess$' -count=1 -v`。
+- [ ] 本地执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 完成度：实现、回归断言、计划与进度记录 100%；运行验证待执行（整体约 85%）。
+- 测试提交：`8490ae46b4ea387912c8b336c105f90c5f2bd164`。
+- 计划：`docs/plans/2026-12-22-identity-array-late-alias-inheritance-increment-2297.md`。
