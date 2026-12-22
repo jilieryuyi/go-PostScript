@@ -3020,3 +3020,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Current vm/vm_test.go reported closure at lines 35386–35430 is syntactically balanced; same closure shape passes standalone gofmt parser.
 - [ ] Full repository test run against exact current main commit unavailable in this environment; require fresh local result to establish whether diagnostics are stale or reveal an additional issue.
 - CI results ignored as requested.
+
+
+## Increment 2111 — CHECKOUT MISMATCH SUSPECTED / RUNTIME PENDING
+- [x] Current main's ordinary File.Flush path returns after one read carrying a non-EOF error; retry drains remaining input.
+- [x] Current main's shared ReadWrite Flush publishes staged bytes and returns the deferred input error before reading those bytes; Close performs terminal state cleanup.
+- [x] Both shared regression tests assert sharedIO at construction.
+- [x] Current vm/vm_test.go function at lines 38937–38998 is balanced; line 38999 is blank in fetched main.
+- [ ] Validate against the exact local checkout producing the reported errors. Do not weaken tests or remove balanced code based on diagnostics that do not map to current main.
+- No full Go test run available in this remote editing environment. CI ignored.
