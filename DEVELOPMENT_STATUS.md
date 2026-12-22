@@ -3375,3 +3375,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - VM commit: 7cc927f971093850b5a39ab99c9d416306aed290.
 - Regression commit: cf72a464724a1cd9108e4c7130b77f9162650659.
 - Plan: docs/plans/2026-12-22-stable-eof-after-terminal-close-error-increment-2167.md.
+
+## Increment 2178 — Token/ReadLine CR failure report reconciliation
+- [x] 核对远程 main 中 Token/ReadLine 两个 EOF 断言：NameKind、Executable=true、Boolean true 均已正确。
+- [x] 核对 CR delimiter 混合测试已使用原子 token 输入 `x\rZ\n`，复合字符串边界不再被误测为 token 消费 CR。
+- [x] 未修改运行时代码；当前报告与 main 源码/断言不一致，优先判定为测试工作树未同步，而非制造重复补丁。
+- [ ] 同步 main 后运行专项和完整 Go 测试；本工作流无本地 Go 执行环境，CI 忽略。
+- 完成度：源码核对/诊断/计划归档 100%；运行验证待执行。
+- 基线 HEAD：`7a2b93b0ef609ebddb7637810be176267174609d`；计划：docs/plans/2026-12-22-token-readline-cr-report-main-sync-increment-2178.md。
