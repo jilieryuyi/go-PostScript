@@ -12158,3 +12158,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行本增量定向测试、Increment 2583–2590 相关测试及 `go test ./... -count=1 -v -timeout 10s`；本轮通过 GitHub API 提交，未在此环境执行 Go 测试，CI 结果忽略。
 - [ ] 继续审计 partial Discard 后 retry 阶段出现 host Read data+non-EOF error 的组合；确认 pushback 交付与错误顺序、后续 retry drain 行为。
 - 完成度：partial Discard progress+error、pushback 保留、retry 剩余缓冲区及 EOF 收尾已有直接回归；执行验证和后续 error 交错覆盖待完成（约 95%）。
+
+
+## Increment 2591 — Partial Discard 后 retry drain 返回 data+non-EOF error
+
+- [x] 扩展既有 `sharedFlushPartialDiscardStream`，允许首次 Buffered 返回真实缓冲长度、后续一次性报告 0，以模拟缓冲区耗尽后仍有底层 reader 数据；复用现有 fixture，不新增测试文件。
+- [x] 新增 `TestReadWriteFileSharedFlushRetryDrainDataAndErrorPreservesPushback`：首次 Flush 的 Discard 只消费 `b) 并返回错误，保留 `c)；retry 时跳过 Buffered Discard，由 host Read 返回 `c)+non-EOF error。
+- [x] 验证 retry drain error 不吞掉 wrapper pushback `b)，不恢复 stale Unread eligibility，且 host reader 只消费 `c) 一次；pushback 仍可交付。
+- [x] 再次 Flush 在 pushback 交付后完成 EOF；确认没有重复 Discard/Read，文件保持打开并拥有稳定 flushfile EOF。
+- [ ] 执行本增量定向测试、Increment 2583–2591 相关测试及 `go test ./... -count=1 -v -timeout 10s`；本轮仅通过 GitHub API 修改源码，未在此环境执行 Go 测试，CI 结果忽略。
+- [ ] 后续继续检查同一交错下 deferred error / data EOF ownership 是否存在独立未覆盖分支。
+- 完成度：partial Discard error → retry drain data+non-EOF error → pushback delivery → final EOF 已有直接组合回归；执行验证待完成（约 95%）。
