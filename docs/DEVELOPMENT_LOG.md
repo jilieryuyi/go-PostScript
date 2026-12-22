@@ -8685,3 +8685,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - [x] Kept the change in the existing `vm/vm_test.go`; no production code or additional test file.
 - [ ] Focused and full local Go tests remain pending; CI ignored.
 - Test commit: `b8edd23af6395fb1848226d200df29bc9b98a8ae`.
+
+
+## Increment 2035 follow-up 5 — preserve unread whitespace before explicit EOF
+- [x] Extended the final-name fixture terminator from one space to two. The first whitespace terminates `x`; a second remains unread, making the assertion that the file is still open independent of any delimiter lookahead behavior.
+- [x] Kept the change in the existing grouped VM test; production code unchanged and no new test file.
+- [ ] Focused and full Go tests remain pending; CI ignored.
+- Test commit: `0ac19178ed4b2090ca3a0bffed1fd5765ee0720a`.
