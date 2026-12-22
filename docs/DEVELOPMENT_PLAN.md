@@ -7962,3 +7962,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Align VM shared ReadWrite pushback test with one-byte pushback reads.
 - [ ] Focused/full Go tests pending; local execution unavailable. CI ignored.
 - Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md` (Increment 2243 follow-up).
+
+
+## Increment 2244 — Re-audit repeated stale VM failure report
+- [x] Revalidated deferred EOF close-error handling in readstring/readhexstring.
+- [x] Revalidated nil empty anchorsearch prefix assertion and split shared pushback reads in `vm/vm_test.go`.
+- [x] Determined the supplied repeated failure output is inconsistent with current `main` test expectations; no duplicate code changes.
+- [ ] Fresh user-side test run against exact HEAD `a26b00741172dd88c503e133dfc371c29bf4a5a4` pending. Local Go test execution unavailable; CI ignored.
+- Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
