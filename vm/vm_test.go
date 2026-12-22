@@ -34002,6 +34002,62 @@ func TestWriteStringOperatorsPreserveOperandsWhenWriterReturnsPartialDataAndErro
 	}
 }
 
+func TestWriteStringOperatorRetryAfterShortWriteCanDuplicatePrefix(t *testing.T) {
+	cases := []struct {
+		name     string
+		operator string
+		input    []byte
+		want     []byte
+	}{
+		{name: "writestring", operator: "writestring", input: []byte("data"), want: []byte("ddata")},
+		{name: "writehexstring", operator: "writehexstring", input: []byte("AB"), want: []byte("44AB")},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			output := &vmShortThenFullWriter{}
+			file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(tc.input)}); err != nil {
+				t.Fatal(err)
+			}
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
+			if err := interpreter.Execute(program); !errors.Is(err, io.ErrShortWrite) {
+				t.Fatalf("first %s error = %v; want io.ErrShortWrite", tc.operator, err)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("stack after first %s = %#v; want original operands", tc.operator, context.OperandStack.values)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("second %s attempt: %v", tc.operator, err)
+			}
+			if !bytes.Equal(output.written, tc.want) {
+				t.Fatalf("output after retrying full operand = %q; want %q (the first accepted prefix is not rolled back)", output.written, tc.want)
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("stack after successful second %s = %#v; want empty", tc.operator, context.OperandStack.values)
+			}
+		})
+	}
+}
+
 func TestWriteStringOperatorsPreserveOperandsWhenWriterReturnsDataAndError(t *testing.T) {
 	writeErr := errors.New("writer published data before reporting failure")
 	cases := []struct {
@@ -34468,6 +34524,21 @@ type vmZeroWriter struct {
 
 func (w *vmZeroWriter) Write(data []byte) (int, error) {
 	return 0, nil
+}
+
+type vmShortThenFullWriter struct {
+	written  []byte
+	first    bool
+}
+
+func (w *vmShortThenFullWriter) Write(data []byte) (int, error) {
+	if !w.first && len(data) > 0 {
+		w.first = true
+		w.written = append(w.written, data[0])
+		return 1, nil
+	}
+	w.written = append(w.written, data...)
+	return len(data), nil
 }
 
 type vmShortWriter struct {
