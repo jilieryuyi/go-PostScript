@@ -9068,3 +9068,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Reused existing `vmDataAndErrorReader`; no production change and no new test file/fixture.
 - Local Go tests not executed through the connected GitHub interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-vm-token-string-reader-eof-ownership-increment-2507.md`.
+
+
+## Increment 2506 follow-up — Readline CR lookahead fixture fix
+- Fixed `TestReadLineRecoveryMarkerAppliesToExactlyNextToken`: its source used a literal backslash followed by `r`, not a carriage return. This meant the transient error interrupted token bytes and produced `r42` instead of exercising CR lookahead.
+- Changed the byte input to contain an actual Go `\r` escape. With `bytesToError: 2`, the transient error now occurs after `a` and CR; recovery resumes at integer `42`, followed by executable name `dangerous`.
+- Test-only correction; no production change or new test file/fixture.
+- Local focused and full Go tests remain pending; CI results ignored.
+- Commit: `e73e20a3cdecd27eb588b970f7f39701ca1acb08`.
