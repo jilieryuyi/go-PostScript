@@ -8050,3 +8050,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Verify the test process actually inherits `GOTMPDIR`, `TEMP`, and `TMP` pointing to a different volume with adequate free space; then rerun.
 - [x] Continue to ignore CI results.
 - Status: repeated environment blocker; no production code changes. Runtime verification remains pending.
+
+
+## Increment 2252 — Reduce peak disk use during Go test builds
+- [x] Reclassified the newest output: parser linking and object/VM compilation still fail only with Windows disk-full errors; the visible passing lexer tests do not establish a complete package or suite pass.
+- [x] No source-level compiler/vet diagnostic or failing assertion is shown; avoid unrelated production-code edits.
+- [x] Corrected the diagnostic limitation: the literal `$WORK` path in Go's output does not disclose its expanded directory, so the actual temporary volume must be checked rather than assumed.
+- [x] Added a lower-concurrency verification path: run package builds serially with `go test -p 1` to reduce simultaneous temporary artifacts.
+- [ ] Confirm the expanded Go temporary directory and cache are on a volume with adequate free space; run focused tests and then the serial full suite.
+- [x] Ignore CI results as requested.
+- Status: environment resource exhaustion remains the only reported blocker; runtime verification pending.
