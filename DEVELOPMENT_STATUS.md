@@ -6190,9 +6190,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Test commits: `9d094873b4380e2c30fe2a7f13a4f353a9ccf746`, `6a9260a480c5b25ed1a4755e135530789562ac8d`.
 
 
-## Increment 2645 — VERIFIED
-- [x] User reports full `go test ./... -count=1 -v -timeout 300s` passed on current main; no rerun. CI ignored.
-- Completion: 100%.
+## Increment 2645 — REGRESSION REPORTED / INVESTIGATING
+- [x] Previously reported full-suite pass recorded; subsequent user feedback reports this test failing with operand depth 30 vs expected 28.
+- [x] Added failure diagnostics to print the actual operand stack bottom-to-top; test commit: `ac1dae5c8cfb03c40455cc00a324c10014535c7f`.
+- [ ] Correct expected sequence or production behavior after inspecting actual operands; rerun pending user feedback. CI ignored.
+- Completion: investigation in progress (about 85%).
 
 ## Increment 2646 — IMPLEMENTED / VALIDATION PENDING
 - [x] Added `TestExitCrossesStoppedToForPreservesOuterRepeatAndForall` to existing `vm/vm_test.go`.
