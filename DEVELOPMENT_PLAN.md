@@ -11996,3 +11996,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有 `sharedFlushAppendAvailabilityStream` / `sharedFlushAppendStream`，无新增测试文件/fixture，无生产代码修改。
 - [ ] 本地定向 Go 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
 - 完成度：回归用例已提交，待运行验证（约 85%）。
+
+
+### Increment 2575 回归断言修正
+
+- [x] 修正底层读取历史断言：`readBytes` 包含最初 Read 消费的 `a)，以及 retry Flush 消费的 `xy)，正确结果为 `axy`。
+- [x] 保留 `readCalls == 2` 断言，分别对应初始读取与 retry Flush drain；确认已发布字节没有重复读取。
+- [ ] Go 测试待本地执行。
