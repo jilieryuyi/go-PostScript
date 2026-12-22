@@ -21143,13 +21143,21 @@ func TestConcurrentSharedFileCloseSerializesReadWriteAndFlush(t *testing.T) {
 	case <-time.After(time.Second):
 		t.Fatalf("timed out waiting for writeStarted")
 	}
-	<-flushStarted
+	select {
+	case <-flushStarted:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for flushStarted")
+	}
 	select {
 	case <-readStarted:
 	case <-time.After(time.Second):
 		t.Fatalf("timed out waiting for readStarted")
 	}
-	<-secondCloseStarted
+	select {
+	case <-secondCloseStarted:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for secondCloseStarted")
+	}
 
 	for name, result := range map[string]<-chan error{
 		"Write": writeResult, "Flush": flushResult, "Read": readResult, "second Close": secondCloseResult,
@@ -21162,20 +21170,50 @@ func TestConcurrentSharedFileCloseSerializesReadWriteAndFlush(t *testing.T) {
 	}
 
 	stream.unblockFlush()
-	if err := <-closeResult; err != nil {
-		t.Fatalf("first Close = %v; want nil", err)
+	var resultErr error
+	select {
+	case resultErr = <-closeResult:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for first Close completion")
 	}
-	if err := <-writeResult; err == nil || !strings.Contains(err.Error(), "closed") {
-		t.Fatalf("Write queued behind Close = %v; want closed-file error", err)
+	if resultErr err != nil {
+		t.Fatalf("first Close = %v; want nil", resultErr)
 	}
-	if err := <-flushResult; err == nil || !strings.Contains(err.Error(), "closed") {
-		t.Fatalf("Flush queued behind Close = %v; want closed-file error", err)
+	var resultErr error
+	select {
+	case resultErr = <-writeResult:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for queued Write completion")
 	}
-	if err := <-readResult; err == nil || !strings.Contains(err.Error(), "closed") {
-		t.Fatalf("Read queued behind Close = %v; want closed-file error", err)
+	if resultErr err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Fatalf("Write queued behind Close = %v; want closed-file error", resultErr)
 	}
-	if err := <-secondCloseResult; err != nil {
-		t.Fatalf("second Close = %v; want terminal no-op nil", err)
+	var resultErr error
+	select {
+	case resultErr = <-flushResult:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for queued Flush completion")
+	}
+	if resultErr err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Fatalf("Flush queued behind Close = %v; want closed-file error", resultErr)
+	}
+	var resultErr error
+	select {
+	case resultErr = <-readResult:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for queued Read completion")
+	}
+	if resultErr err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Fatalf("Read queued behind Close = %v; want closed-file error", resultErr)
+	}
+	var resultErr error
+	select {
+	case resultErr = <-secondCloseResult:
+	case <-time.After(time.Second):
+		t.Fatalf("timed out waiting for second Close completion")
+	}
+	if resultErr err != nil {
+		t.Fatalf("second Close = %v; want terminal no-op nil", resultErr)
 	}
 	if stream.writeCalls != 1 || string(stream.written) != "before" ||
 		stream.flushCalls != 1 || stream.closeCalls != 1 || stream.readCalls != 0 {
