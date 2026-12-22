@@ -4345,3 +4345,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Focused/full Go test execution pending; CI results ignored.
 - Test commit: `7a4db8db4a11651c8adbd42e5f5ee959078b7d9a`.
 - Plan: `docs/plans/2026-12-22-shared-partial-write-suffix-retry-increment-2353.md`.
+
+
+## Increment 2354 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestReadWriteFileRepeatedShortSharedWritesPreserveDeferredReadErrorOrdering` to `object/object_test.go`.
+- [x] Exercises four successive writes of the remaining suffixes: `bcde`, `cde`, `de`, `e`; the fixture commits one byte per call.
+- [x] Keeps pushback `a` and the deferred non-EOF read error pending across all writes; verifies exact committed order `bcde` without duplication.
+- [x] Verifies BytesAvailable transitions from 1 (pushback only), to 0 (deferred error blocks endpoint bytes), to 4 (after error delivery).
+- [x] No production changes and no new test file.
+- [ ] Focused/full Go test execution pending; CI results ignored.
+- Test commit: `28dac11858fc1fbd7cdcadea45cc0bed5b16b0ff`.
+- Plan: `docs/plans/2026-12-22-repeated-short-shared-writes-increment-2354.md`.
