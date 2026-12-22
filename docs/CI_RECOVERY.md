@@ -184,3 +184,33 @@ go test -p 1 ./... -count=1 -v -timeout 10s
 ```
 
 If the Go module cache (`go env GOMODCACHE`) is also on a nearly full volume, move or repopulate it on a volume with sufficient space before retrying; do not delete module source/cache blindly. `-p 1` reduces concurrent package builds but does not replace the need for free space. Preserve the complete output of each command. Mark runtime validation complete only after the focused and full commands finish with exit code zero. CI results remain ignored per project instruction.
+
+
+## Increment 2257 — repeated disk-full report; verify the active Windows temp path first (2026-12-22)
+
+The follow-up report repeats the same three disk-full build errors and still shows the original parallel command `go test ./...` rather than the documented serial command. Before retrying, verify that the current PowerShell process actually points Windows temporary files and Go's build cache at the roomy volume. Merely creating `E:\\go-tmp` does not move `$WORK` unless the environment variables are set in the same shell before invoking Go.
+
+Run this block in one PowerShell window, replacing `E:` with a volume that has sufficient free space:
+
+```powershell
+$env:TEMP = 'E:\\go-tmp'
+$env:TMP = 'E:\\go-tmp'
+$env:GOTMPDIR = 'E:\\go-tmp'
+$env:GOCACHE = 'E:\\go-cache'
+New-Item -ItemType Directory -Force $env:TEMP, $env:GOCACHE | Out-Null
+
+# These must show E:\\go-tmp and E:\\go-cache before running go test.
+$env:TEMP
+$env:TMP
+[System.IO.Path]::GetTempPath()
+go env GOTMPDIR GOCACHE GOMODCACHE
+Get-PSDrive C, E
+
+# Keep these commands in this same PowerShell process.
+go test -p 1 ./object -count=1 -v -timeout 10s
+if ($LASTEXITCODE -ne 0) { throw "object tests failed: $LASTEXITCODE" }
+go test -p 1 ./... -count=1 -v -timeout 10s
+if ($LASTEXITCODE -ne 0) { throw "full suite failed: $LASTEXITCODE" }
+```
+
+If `[System.IO.Path]::GetTempPath()` still prints a C: path, stop: the environment is not configured for this shell, so do not launch another full build. If it prints E: but disk errors persist, inspect free space on E: and the reported `GOMODCACHE` volume; the module cache and temporary workspace both need capacity. The repeated original command alone provides no evidence that the prior relocation/serial workaround was applied. No source changes are justified by this failure. CI results remain ignored.
