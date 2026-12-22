@@ -31254,6 +31254,74 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after committed output = %d, %v; want EOF", n, err)
 	}
+
+	// Zero-progress discard writes must retain both an already queued
+	// pushback byte and the deferred non-EOF read error behind it.
+	zeroProgressErr := errors.New("zero-progress discard write with deferred read error")
+	for _, tc := range []struct {
+		name       string
+		writeCount int
+		writeErr   error
+		invalid    bool
+	}{
+		{name: "writer error", writeCount: 0, writeErr: zeroProgressErr},
+		{name: "short write", writeCount: 0},
+		{name: "invalid count", writeCount: 3, invalid: true},
+	} {
+		t.Run("zero-progress preserves pushback before deferred read error "+tc.name, func(t *testing.T) {
+			deferredReadErr := errors.New("deferred non-EOF read failure")
+			shared := &sharedWriteCountStream{
+				data: []byte("a"), readErr: deferredReadErr,
+				writeCount: tc.writeCount, writeErr: tc.writeErr,
+			}
+			sharedFile, err := NewFile(shared, shared, nil, FileReadWrite)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var one [1]byte
+			if n, err := sharedFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+				t.Fatalf("data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+			}
+			if !errors.Is(sharedFile.pendingErr, deferredReadErr) || sharedFile.pendingDataEOF {
+				t.Fatalf("deferred read state: pendingErr=%v pendingDataEOF=%v; want non-EOF error", sharedFile.pendingErr, sharedFile.pendingDataEOF)
+			}
+			if err := sharedFile.UnreadByte(); err != nil {
+				t.Fatalf("UnreadByte = %v", err)
+			}
+			n, writeErr := sharedFile.WriteDiscardingUnread([]byte("xy"))
+			if n != 0 {
+				t.Fatalf("WriteDiscardingUnread count = %d; want 0 (error %v)", n, writeErr)
+			}
+			if tc.invalid {
+				if writeErr == nil || !strings.Contains(writeErr.Error(), "invalid count") {
+					t.Fatalf("WriteDiscardingUnread error = %v; want invalid count", writeErr)
+				}
+			} else if tc.writeErr != nil {
+				if !errors.Is(writeErr, tc.writeErr) {
+					t.Fatalf("WriteDiscardingUnread error = %v; want %v", writeErr, tc.writeErr)
+				}
+			} else if !errors.Is(writeErr, io.ErrShortWrite) {
+				t.Fatalf("WriteDiscardingUnread error = %v; want %v", writeErr, io.ErrShortWrite)
+			}
+			if !sharedFile.hasPending || sharedFile.pendingByte != 'a' || sharedFile.canUnread || !errors.Is(sharedFile.pendingErr, deferredReadErr) || sharedFile.pendingDataEOF {
+				t.Fatalf("state after zero-progress discard write: pending=%v byte=%q canUnread=%v pendingErr=%v pendingDataEOF=%v; want pushback and deferred error retained, unread eligibility revoked",
+					sharedFile.hasPending, sharedFile.pendingByte, sharedFile.canUnread, sharedFile.pendingErr, sharedFile.pendingDataEOF)
+			}
+			if available, err := sharedFile.BytesAvailable(); err != nil || available != 1 {
+				t.Fatalf("BytesAvailable before pushback delivery = %d, %v; want 1", available, err)
+			}
+			if n, err := sharedFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+				t.Fatalf("Read pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+			}
+			if available, err := sharedFile.BytesAvailable(); err != nil || available != 0 {
+				t.Fatalf("BytesAvailable before deferred error = %d, %v; want 0", available, err)
+			}
+			if n, err := sharedFile.Read(one[:]); n != 0 || !errors.Is(err, deferredReadErr) {
+				t.Fatalf("Read deferred error = %d, %v; want original read error", n, err)
+			}
+		})
+	}
+
 }
 
 
