@@ -9832,3 +9832,12 @@
 - Production commit: `a5ef808891104a56d5eae7a6c268f7d15cfafaaa`.
 - Focused and full Go test execution remain pending; the connected GitHub interface does not provide a local Go shell. CI results ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-discard-pushback-revocation-increment-2614.md`.
+
+
+## 2026-12-23 — Increment 2615: persist unread revocation after pushback delivery
+- The repeated assertions indicate the revocation must be represented independently of the transient `canUnread` boolean. Added `lastReadUnreadRevoked` to remember that the most recently delivered byte came from a pushback invalidated by Discard.
+- Pushback delivery transfers `pendingUnreadRevoked` into `lastReadUnreadRevoked`; `UnreadByte` rejects while that marker is set, even if another path accidentally leaves `canUnread` true. A subsequent successful host read (including coalesced host data) establishes a new byte and clears the marker.
+- Existing tests already exercise invalid counts with joined host errors, later invalid Discard, alternating partial/invalid Discard, and subsequent fresh host reads. Kept all tests in `object/object_test.go`; no new test file.
+- Production commit: `a987f376a9ef7c55836895cd28a5edc59ac118a2`; formatting commit follows.
+- Focused and full Go tests remain unexecuted; no local Go shell is available through the connected GitHub interface. CI results ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-pushback-last-read-revocation-increment-2615.md`.
