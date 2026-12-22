@@ -559,8 +559,11 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.steps = dispatchSteps
 			callbackValues := callbackPanic.operandValues
 			callbackAppend := []object.Object(nil)
-			if callbackPanic.operandStack == operandStack &&
-				len(callbackValues) >= len(operandValuesBeforeOperator) {
+			if len(callbackValues) >= len(operandValuesBeforeOperator) {
+				// The registry snapshot is taken from the stack object captured
+				// at dispatch, before the callback can replace context.OperandStack.
+				// Validate the pre-dispatch prefix rather than relying on the
+				// context's possibly replaced stack pointer.
 				prefixUnchanged := true
 				for index, value := range operandValuesBeforeOperator {
 					if !reflect.DeepEqual(callbackValues[index], value) {
