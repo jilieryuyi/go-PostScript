@@ -8753,3 +8753,12 @@
 - 复用 blockingSharedFileEndpoint，不增加 fixture 类型、不新增测试文件、不修改生产逻辑。
 - 测试提交：3d9982cecc88748a6902cbc0170117392de3ec1d。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2480：共享端点 Flush 等待进行中的 Write
+- 现有 TestFileFlushWaitsForInFlightWrite 与 TestFileFlushSerializesWithReadWrite 使用分离的 reader/writer；共享端点的 Write/Flush 锁序列化缺少直接回归覆盖。
+- 在 object/object_test.go 既有共享端点并发测试区域新增 TestFileFlushWaitsForInFlightSharedWrite，复用 blockingWriteCloseEndpoint。
+- 测试先阻塞共享 endpoint.Write，再启动 File.Flush；确认底层 Flush 未进入且 File.Flush 未返回。释放 Write 后，确认 Flush 执行一次并正常结束，File 仍保持打开。
+- 无生产代码修改、无新增 fixture 类型或测试文件。
+- 测试提交：25793679acbb9142aa3301ffe74a31675f3dcdf1。
+- Go 测试尚未执行；CI 结果按要求忽略。
