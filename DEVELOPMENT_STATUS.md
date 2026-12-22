@@ -5482,3 +5482,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 仅扩展 `object/object_test.go` 既有测试函数，复用 `sharedWriteCountStream`；无生产代码、新测试文件、测试函数或 fixture 变更。
 - 测试提交：`c48d27086781362d80f77648db6b4abb01eed2ef`。
 - [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 结果忽略。完成度约 85%。
+
+## Increment 2514 — BUILD FIX COMMITTED / GO TEST PENDING
+- 修复 `object/object_test.go` 同一测试函数内 `sequenceReadErr :=` 重复声明导致的 `no new variables on left side of :=` 编译错误。
+- 后续连续普通写入场景统一改用 `repeatedOrdinarySequenceReadErr`，共更新声明及全部引用；测试语义和断言保持不变，无生产代码修改。
+- 修复提交：`ebb0cdcad6455687603f528d0450dbe4b43c6894`。
+- [ ] 全仓 `go test ./... -count=1 -v -timeout 10s` 待执行；当前无法从 GitHub 文件接口运行 Go 命令，CI 结果忽略。完成度约 80%。
