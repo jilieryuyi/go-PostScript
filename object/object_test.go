@@ -19971,10 +19971,11 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 		name  string
 		value bool
 	}
-	results := make(chan queryResult, 4)
+	results := make(chan queryResult, 8)
 	accessResults := make(chan FileAccess, 1)
+	originResults := make(chan string, 1)
 	errorResults := make(chan error, 1)
-	started := make(chan struct{}, 6)
+	started := make(chan struct{}, 10)
 	queries := []struct {
 		name string
 		fn   func() bool
@@ -19983,6 +19984,9 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 		{name: "CanRead", fn: file.CanRead},
 		{name: "CanWrite", fn: file.CanWrite},
 		{name: "HasCloser", fn: file.HasCloser},
+		{name: "HasDeferredDataEOF", fn: file.HasDeferredDataEOF},
+		{name: "WasFlushedToEOF", fn: file.WasFlushedToEOF},
+		{name: "HasPendingByte", fn: file.HasPendingByte},
 	}
 	for _, query := range queries {
 		query := query
@@ -19999,7 +20003,11 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 		started <- struct{}{}
 		accessResults <- file.Access()
 	}()
-	for i := 0; i < 6; i++ {
+	go func() {
+		started <- struct{}{}
+		originResults <- file.DataEOFOrigin()
+	}()
+	for i := 0; i < 10; i++ {
 		<-started
 	}
 	select {
@@ -20039,6 +20047,14 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 		}
 	case <-time.After(time.Second):
 		t.Fatal("concurrent Access query did not complete after Close")
+	}
+	select {
+	case origin := <-originResults:
+		if origin != "" {
+			t.Fatalf("concurrent DataEOFOrigin() = %q; want empty after Close", origin)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("concurrent DataEOFOrigin query did not complete after Close")
 	}
 	observed := make(map[string]bool, len(queries))
 	for range queries {
