@@ -8872,3 +8872,12 @@
 - 无生产代码修改，无新增测试文件或 fixture。
 - 测试提交：c11fe2ee76252c80537749ad3fa4b2cac9a85c73。
 - Go 测试未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2494：零进度 discard-unread 写入后的 UnreadByte 拒绝
+- 审查现有零进度 `WriteDiscardingUnread` 重试测试，确认已检查 pushback 保留与延迟读取错误，但缺少对公开 `UnreadByte()` API 的直接拒绝断言。
+- 扩展 `TestFileWriteDiscardingUnreadZeroProgressRetryPreservesDeferredReadError`：零进度写入后要求 `canUnread=false`，调用 `UnreadByte()` 必须返回不可 unread 错误，且 pushback 字节和原 deferred read error 不变。
+- 保留既有后续部分提交重试、错误交付和输出顺序检查；无生产代码修改，无新增测试文件或 fixture。
+- 测试提交：d330a203007fffdecb1a8f0829ea418de42b310a。
+- 计划提交：6389a554d4dcf5a8d38dbec7d696f6cad4104020。
+- Go 测试未执行；CI 结果按要求忽略。
