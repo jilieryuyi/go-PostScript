@@ -38913,7 +38913,7 @@ func TestTokenThenReadPropagatesDeferredEOFCloseErrorAtomically(t *testing.T) {
 func TestTokenThenBytesAvailablePreservesDeferredEOFForRead(t *testing.T) {
 	closeErr := errors.New("token bytesavailable deferred EOF close failure")
 	closer := &vmFailingCountingCloser{err: closeErr}
-	reader := &vmChunkedReader{reader: strings.NewReader("123 "), maxChunk: 1}
+	reader := &vmChunkedTerminalReader{data: []byte("123 "), maxChunk: 1, terminalErr: io.EOF}
 	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
