@@ -7981,3 +7981,13 @@
 - 仅修改 `object/object_test.go`，未修改生产代码、未新增测试文件。
 - 测试提交：`24e5c72a049cb7b88c07a4c3770a684503decac2`。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不宣称测试通过。
+
+
+## 2026-12-22 — Increment 2391：普通共享 Write 零进展重试的 Pushback/Error 顺序
+- 对照普通 Write 与 WriteDiscardingUnread 的零进展重试测试，发现普通 Write 缺少 pushback 与 deferred read error 同时存在时的覆盖。
+- 新增 `TestReadWriteFileSharedWriteZeroProgressRetryPreservesPushbackAndDeferredReadError`，复用既有 `sharedWriteCountStream`。
+- 首次零进展 Write 返回 `io.ErrShortWrite`，断言 pushback 和 deferred error 保留；成功重试后再次断言两者仍保留。
+- 验证消费顺序为 pushback `a`、原 deferred read error、追加输出 `X`。
+- 仅修改既有 `object/object_test.go`，未修改生产代码或新增测试文件。
+- 测试提交：`9fa97f22678bb3935cf37f900c7e24c40df00f84`。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不宣称测试通过。
