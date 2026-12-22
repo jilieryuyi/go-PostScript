@@ -27988,8 +27988,8 @@ func TestFileWriteDiscardingUnreadInvalidCountPreservesDeferredEOF(t *testing.T)
 		t.Fatalf("invalid WriteDiscardingUnread = %d, %v; want invalid-count error", n, err)
 	}
 	if !file.hasPending || file.pendingByte != 'a' || file.pendingErr != io.EOF ||
-		!file.pendingDataEOF || !file.eof || file.canUnread || file.IsClosed() {
-		t.Fatalf("state after invalid discarding Write: pending=%v byte=%q pendingErr=%v dataEOF=%v eof=%v canUnread=%v closed=%v; want pushback and deferred EOF preserved",
+		!file.pendingDataEOF || !file.eof || !file.canUnread || file.IsClosed() {
+		t.Fatalf("state after invalid discarding Write: pending=%v byte=%q pendingErr=%v dataEOF=%v eof=%v canUnread=%v closed=%v; want pushback, deferred EOF, and unread eligibility preserved",
 			file.hasPending, file.pendingByte, file.pendingErr, file.pendingDataEOF, file.eof, file.canUnread, file.IsClosed())
 	}
 	if !file.HasDeferredDataEOF() {
@@ -28037,15 +28037,15 @@ func TestFileWriteDiscardingUnreadInvalidCountPreservesPushbackAndDeferredReadEr
 		t.Fatalf("invalid WriteDiscardingUnread = %d, %v; want invalid-count error", n, err)
 	}
 	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) ||
-		file.coalescePending || file.canUnread || file.IsClosed() {
-		t.Fatalf("state after invalid discard-unread Write: pending=%v byte=%q pendingErr=%v coalesce=%v canUnread=%v closed=%v; want pushback and deferred error preserved",
+		file.coalescePending || !file.canUnread || file.IsClosed() {
+		t.Fatalf("state after invalid discard-unread Write: pending=%v byte=%q pendingErr=%v coalesce=%v canUnread=%v closed=%v; want pushback, deferred error, and unread eligibility preserved",
 			file.hasPending, file.pendingByte, file.pendingErr, file.coalescePending, file.canUnread, file.IsClosed())
 	}
 	if err := file.Flush(); !errors.Is(err, readErr) {
 		t.Fatalf("Flush with deferred read error = %v; want original error", err)
 	}
 	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) ||
-		file.canUnread || file.IsClosed() {
+		!file.canUnread || file.IsClosed() {
 		t.Fatalf("state after blocked Flush: pending=%v byte=%q pendingErr=%v canUnread=%v closed=%v; want pushback and deferred error retained",
 			file.hasPending, file.pendingByte, file.pendingErr, file.canUnread, file.IsClosed())
 	}
@@ -28057,7 +28057,7 @@ func TestFileWriteDiscardingUnreadInvalidCountPreservesPushbackAndDeferredReadEr
 		t.Fatalf("BytesAvailable after repeated blocked Flush = %d, %v; want retained pushback count 1", available, err)
 	}
 	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) ||
-		file.canUnread || file.IsClosed() {
+		!file.canUnread || file.IsClosed() {
 		t.Fatalf("state after repeated blocked Flush: pending=%v byte=%q pendingErr=%v canUnread=%v closed=%v; want unchanged pending state",
 			file.hasPending, file.pendingByte, file.pendingErr, file.canUnread, file.IsClosed())
 	}
