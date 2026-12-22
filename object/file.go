@@ -312,10 +312,11 @@ func (f *File) BytesAvailable() (int64, error) {
 		}
 		return -1, nil
 	}
-	// A data-bearing EOF remains indeterminate after its final pushed-back
-	// byte is consumed. Do not report the underlying reader's zero length as
-	// confirmed availability until the deferred EOF is delivered by Read.
-	if f.pendingDataEOF && f.pendingErr == io.EOF && !f.hasPending {
+	// A data-bearing EOF observed by read (or with no owning token operation)
+	// remains indeterminate after its final pushed-back byte is consumed.
+	// A token leaves its delimiter-terminated EOF deferred for the next reader,
+	// so preserve the underlying reader's known availability in that case.
+	if f.pendingDataEOF && f.pendingErr == io.EOF && !f.hasPending && f.dataEOFOrigin != "token" {
 		return -1, nil
 	}
 	// A deferred non-EOF error is delivered before the underlying reader is
