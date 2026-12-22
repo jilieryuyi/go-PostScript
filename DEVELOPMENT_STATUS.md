@@ -5765,3 +5765,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 验证已发布数据不重复消费，EOF delivery 不触发额外 host read、不关闭文件，WasFlushedToEOF 与 DataEOFOrigin 保持稳定。
 - 复用 object/object_test.go 既有测试函数与 sharedFlushAppendStream；无生产代码修改、无新增测试函数/fixture/文件。测试提交：db5f809049b3bf6015f6081f9c36600fa9b24e0c。
 - [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2558 — ASSERTION FIXED / GO TEST RUN PENDING
+- 修复 Increment 2556 的共享 Flush EOF 测试断言：sharedFlushAppendStream.readBytes 是累计读取记录，初始 Read 消费 `a` 后，Flush drain 消费 `b`，因此正确值为 `ab`，而非 `b`。
+- 测试提交：f2a9b40305d58ce4ef7590122b96a99d0e7216ca。仅修改既有断言与描述，无生产代码修改、无新增测试文件。
+- [ ] 定向测试及完整 go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
