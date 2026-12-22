@@ -9082,3 +9082,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 运行结果。
 - 状态：Lexer 诊断断言修复已提交 main；Array 远端实现已核验正确，报告中的 0/0 表示本地仍运行旧的独立状态实现或未同步当前提交，需以本地 HEAD 和源码确认；Go 测试尚未在当前环境执行。
 - Lexer 测试提交：`0335e2efd5d9f4a23ff3c41ace776014e6fb484d`。
+
+
+## Increment 2287 — Identity 别名权限变更入口一致性
+- [x] 增加根视图、嵌套视图、兄弟别名交替收紧权限的回归测试。
+- [x] 覆盖 ReadOnly → ExecuteOnly → NoAccess，以及后创建 alias 的状态继承。
+- [x] 验证 ExecuteOnly 的读取/执行 API 差异和 NoAccess 的执行拒绝。
+- [x] 测试集中在既有 object/object_test.go，无生产代码变更、无新增测试源文件。
+- [ ] 定向测试、object 包测试及全仓测试：待 Go 执行环境验证。
+- [ ] CI 结果按用户要求忽略。
+- 测试提交：fc933fd5f867505527c8a9671e1ca3fa4aa0b3b7。
