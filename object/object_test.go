@@ -18300,6 +18300,47 @@ func TestFileBytesAvailableSerializesWithInFlightRead(t *testing.T) {
 	}
 }
 
+func TestFileBytesAvailableSerializesWithInFlightWrite(t *testing.T) {
+	writer := &blockingFileWriter{started: make(chan struct{}), release: make(chan struct{})}
+	file, err := NewFile(nil, writer, nil, FileWriteOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	writeResult := make(chan error, 1)
+	go func() {
+		n, err := file.Write([]byte("output"))
+		if err == nil && n != len("output") {
+			err = fmt.Errorf("Write() = %d, nil; want %d", n, len("output"))
+		}
+		writeResult <- err
+	}()
+	select {
+	case <-writer.started:
+	case <-time.After(time.Second):
+		t.Fatal("Write did not enter the blocking writer")
+	}
+
+	availableResult := make(chan error, 1)
+	go func() {
+		_, err := file.BytesAvailable()
+		availableResult <- err
+	}()
+	select {
+	case err := <-availableResult:
+		t.Fatalf("BytesAvailable completed while Write was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(writer.release)
+	if err := <-writeResult; err != nil {
+		t.Fatalf("in-flight Write: %v", err)
+	}
+	if err := <-availableResult; err == nil || !strings.Contains(err.Error(), "not readable") {
+		t.Fatalf("BytesAvailable after Write = %v; want not-readable access error", err)
+	}
+}
+
 func TestFileFlushSerializesWithReadWrite(t *testing.T) {
 	writer := &orderedBlockingFlushWriter{
 		started: make(chan struct{}),
