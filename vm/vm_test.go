@@ -20622,10 +20622,11 @@ func TestCompositeCopyOverlappingViewsRespectDestinationAccess(t *testing.T) {
 		if err := destination.SetAccess(object.ReadOnly); err != nil {
 			t.Fatal(err)
 		}
-		// Array slices share access state: restricting either view also
-		// restricts its aliases, unlike String slices.
-		if source.Access() != object.ReadOnly || destination.Access() != object.ReadOnly {
-			t.Fatalf("array view access modes = source %v, destination %v; want shared ReadOnly", source.Access(), destination.Access())
+		// Array slices share element storage but retain independent access
+		// snapshots. The source can be execute-only while the destination is
+		// read-only; copy must reject the destination before reading source.
+		if source.Access() != object.ExecuteOnly || destination.Access() != object.ReadOnly {
+			t.Fatalf("array view access modes = source %v, destination %v; want independent ExecuteOnly/ReadOnly", source.Access(), destination.Access())
 		}
 		before, err := base.Values()
 		if err != nil {
