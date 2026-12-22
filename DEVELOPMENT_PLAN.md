@@ -13365,3 +13365,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户提供下一次定向或全量 Go 测试结果；本地 Go 测试未执行。CI 忽略。
 - 完成度：回归测试实现与静态核对完成，运行验证待反馈（约 85%）。
 - Test commit: `6ea1aedddb7f20e99e81bf0594c5aac843519b36`。
+
+- [x] 后续静态复核将 exit 前实际压入的整数 `8` 同步到 forall 操作数预期；测试修正提交 `9c29d3723e0a62c510e391ae9f60773c63bab336`。
