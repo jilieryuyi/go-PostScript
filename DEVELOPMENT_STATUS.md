@@ -5013,7 +5013,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Kept successful Flush terminal cleanup unchanged; the pushed-back byte is cleared only after a complete input drain.
 - [x] Existing regression remains in object/object_test.go; no additional test file.
 - [ ] Focused and full local Go tests pending; CI results ignored.
-- Source commit: pending.
+- Source commit: 9a7ef02bcac2bb00c6698175c7aca7d46ba2d469.
 
 
 ## Increment 2462 — IMPLEMENTED / VALIDATION PENDING
