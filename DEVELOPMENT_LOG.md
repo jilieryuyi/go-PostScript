@@ -8978,3 +8978,12 @@
 - 复用 object/object_test.go 既有测试函数和 sharedWriteCountStream，无新增测试函数、fixture、测试文件或生产代码。
 - 测试提交：9b8d222e570c3dd5c9beecf7765d18d1166786be。
 - Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2505：成功 discard-unread 写入不越过延迟非 EOF 读取错误
+- 在既有 deferred read error/discard-unread 测试中新增完整成功写入场景：共享 Reader 先返回 data+非 EOF error，UnreadByte 建立 pushback，再由 WriteDiscardingUnread 完整提交两个字节。
+- 验证成功写入清除 pushback，但保留原始 deferred read error；错误交付前 BytesAvailable 为 0，交付后报告两个新写入字节。
+- 验证 Read 先交付原始读取错误，再依序读取新写入字节，最后得到 EOF。
+- 复用 object/object_test.go 既有测试函数与 sharedWriteCountStream，无新增测试函数、fixture、测试文件或生产代码。
+- 测试提交：6c920e783879f5a7dd1253d12bbf20159d13b6d8（含后续同提交序列中的 buffer 声明修正）。
+- Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
