@@ -7391,3 +7391,11 @@
 - 提交：`a7050cf460fe5f6fe6174fb42372a5579ff8e6ae`。
 - Go 测试尚未执行；忽略 CI。
 
+
+
+## Increment 2206
+- 输入失败：`TestTokenFileOperatorBOSAfterConsecutiveComments/CRLF` 与 `TestTokenFileOperatorDeferredErrorAfterCompleteBOSIsAtomic` 将 runtime-backed 数组误判为空；`TestTokenFileOperatorBOSReadErrorIsAtomicAndKeepsFileOpen` 收到长度截断错误而非注入的 reader 错误。
+- 根因：BOS 转换后的顶层数组存放于 `Object.Value.(*object.Array)`；文件扫描器在非 EOF 读取失败后尝试解析不完整帧，并用次级长度错误覆盖底层 I/O 错误。
+- 修复：测试通过共享辅助函数读取两种数组表示；扫描器对非 EOF 读取错误直接返回原错误，仅对 `io.ErrUnexpectedEOF` 保留截断解析诊断。
+- 范围：修改 `vm/operator.go` 和既有 `vm/vm_test.go`，未新增测试文件。
+- 验证状态：待本地运行 `go test ./vm -run 'TestTokenFileOperatorBOS' -count=1 -v` 与 `go test ./... -count=1 -v -timeout 10s`；CI 忽略。
