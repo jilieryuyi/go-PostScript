@@ -9333,3 +9333,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 静态核对确认恰有十二个 stopped 操作、一个 forall 操作、repeat 控制结构、24 个 false 预期值及十二个层级哨兵；并保留执行栈/backing slots/context 引用清理断言。文件头仍为 `package vm`。
 - 未新增测试文件、fixture 或生产代码；测试实现与静态核对完成，等待用户全量 Go 测试反馈。本地未执行 Go 测试，CI 忽略。
 - Test commits: 825df2cae4fb7b1ba76401fb9da51ae0e0e94a15、a706eeb3a1a68f004f603428b83e3b1cb698c9a2、855826445bac2b3fe2a6e3bebcda3a8fb357a594、f5829fccdcfc649f4aa9a3961e49c5dc8403950c。
+
+
+## Increment 2696 — stack overflow 修复
+
+- 用户反馈全量测试中 `TestExitInsideForAcrossTwelveStoppedScopesPreservesRepeatAndForall` 失败，错误为 `vm: stack overflow`。
+- 该用例包含十二层 stopped，并叠加 for、repeat、forall 控制作用域；原测试解释器执行栈容量为 72，不足以容纳此路径。
+- 将该用例的 `NewInterpreter` 执行栈容量从 72 提高到 256，保留原有行为与完整断言，不修改生产代码。
+- 静态核对确认修复仅针对目标测试的资源配置。等待用户重新运行全量 Go 测试；本地未执行测试，CI 忽略。
+- Fix commit: `b8ba9dad0135a342245eb1a9bd2a736941b00fbe`。
