@@ -9432,3 +9432,11 @@
 - 根据失败信息确认问题来自测试预期而非生产逻辑：fixture 的 readBytes 记录所有 host read，包含 Flush 前读取的 `a` 和 Flush drain 新发布的 `b`，因此累计结果应为 `ab`。
 - 将断言修正为 `ab`，并更新失败说明；保持检查新发布字节被 drain 且不重复消费的目标。
 - 测试提交：f2a9b40305d58ce4ef7590122b96a99d0e7216ca。Go 测试待本地执行，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2559：shared writer Flush 错误后的 EOF ownership 回归覆盖
+
+- 新增测试：先成功 shared Flush 并建立 `flushfile` EOF，再让 writer Flush 在没有实际发布新字节时返回错误。
+- 验证 writer Flush 的错误结果不能证明没有发布数据，因此实现会清除旧 EOF ownership；BytesAvailable 随之回到底层已知的 0。后续 Read 重新探测到 EOF 后，BytesAvailable 才恢复为 -1。
+- 同时验证失败 Flush 不执行 input drain、不关闭文件。
+- 测试提交：95f2668f5454b9b21151b1a1442e6136e8df80c9。未执行 Go 测试，CI 结果忽略。
