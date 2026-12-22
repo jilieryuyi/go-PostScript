@@ -1044,6 +1044,19 @@ func operatorExec(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
+	// Reject malformed array representations before attempting to schedule
+	// work or consuming the operand. In particular, a nil backing payload and
+	// nil inline Children are not an empty array.
+	if value.Kind == object.ArrayKind {
+		if value.Value == nil && value.Children == nil {
+			return fmt.Errorf("vm: exec array has no valid contents")
+		}
+		if value.Value != nil {
+			if _, ok := value.Value.(*object.Array); !ok {
+				return fmt.Errorf("vm: exec array has malformed contents %T", value.Value)
+			}
+		}
+	}
 	if value.Kind == object.StringKind {
 		source, err := executableStringBytes(value, "exec")
 		if err != nil {
