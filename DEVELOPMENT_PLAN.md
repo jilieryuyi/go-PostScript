@@ -11114,3 +11114,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 sharedPartialWriteErrorStream；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
 - [ ] 执行新增专项、共享部分写入/BytesAvailable 测试组、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：测试已提交；Go 运行验证待执行（约 85%）。
+
+
+## Increment 2488 — 空 WriteDiscardingUnread 的状态保持
+
+- [x] 审查零长度写入、无效计数及部分写入重试覆盖；现有普通 Write 已覆盖空写入与状态保持，但共享 WriteDiscardingUnread 缺少 nil/空切片的直接回归。
+- [x] 新增 TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility，验证 nil 与空切片均为无操作，不撤销 canUnread、不改动共享流数据，并允许后续 UnreadByte 正常恢复刚读字节。
+- [x] 复用 bytes.Buffer；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
+- [ ] 执行新增专项、WriteDiscardingUnread 空写入/无效计数/部分写入组、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：测试已提交；Go 运行验证待执行（约 85%）。
