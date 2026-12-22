@@ -15877,6 +15877,45 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("data with non-EOF error preserves pushback and permits retry", func(t *testing.T) {
+		readErr := errors.New("flush drain interrupted after data")
+		reader := &sequenceFileReader{results: []fileReadResult{
+			{data: []byte("a")},
+			{data: []byte("discarded"), err: readErr},
+			{err: io.EOF},
+		}}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatal(err)
+		}
+		if err := file.Flush(); !errors.Is(err, readErr) {
+			t.Fatalf("first Flush = %v; want %v", err, readErr)
+		}
+		if !file.hasPending || file.pendingByte != 'a' || file.eof {
+			t.Fatalf("state after failed Flush: pending=%v byte=%q eof=%v; want preserved pushback and no EOF",
+				file.hasPending, file.pendingByte, file.eof)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry Flush: %v", err)
+		}
+		if !file.eof || file.hasPending || file.canUnread {
+			t.Fatalf("state after retry: eof=%v pending=%v canUnread=%v; want stable EOF", file.eof, file.hasPending, file.canUnread)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after retry Flush = %d, %v; want EOF", n, err)
+		}
+	})
+
 	t.Run("zero Buffered count skips Discard and drains underlying input", func(t *testing.T) {
 		base := &failingDiscardReader{Reader: strings.NewReader("remaining"), discardN: 0}
 		reader := &zeroBufferedDiscardReader{failingDiscardReader: base}
