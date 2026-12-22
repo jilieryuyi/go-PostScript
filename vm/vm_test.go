@@ -41644,6 +41644,15 @@ func TestExecuteThreeLevelNestedErrorPropagationPreservesPartialResults(t *testi
 	if !errors.Is(outerErr, sentinelErr) {
 		t.Fatalf("outer Execute error = %v, want wrapped sentinel failure", outerErr)
 	}
+	expectedRemainingBudgets := map[string]uint64{
+		// The inner program evaluates one literal and dispatches one failing
+		// operator. The middle and outer programs each dispatch one operator.
+		// Failed nested execution preserves all work already charged to each
+		// independent context rather than refunding its budget.
+		"inner": 6,
+		"middle": 7,
+		"outer": 7,
+	}
 	for name, context := range map[string]*ExecutionContext{
 		"inner": innerContext, "middle": middleContext, "outer": outerContext,
 	} {
@@ -41653,8 +41662,8 @@ func TestExecuteThreeLevelNestedErrorPropagationPreservesPartialResults(t *testi
 		if context.executionGuard.isActive() {
 			t.Errorf("%s execution guard remained active", name)
 		}
-		if context.RemainingBudget() != 8 {
-			t.Errorf("%s remaining budget = %d, want 8", name, context.RemainingBudget())
+		if got, want := context.RemainingBudget(), expectedRemainingBudgets[name]; got != want {
+			t.Errorf("%s remaining budget = %d, want %d", name, got, want)
 		}
 	}
 	if got := innerContext.OperandStack.Len(); got != 1 {
