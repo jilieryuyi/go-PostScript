@@ -2901,3 +2901,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Hosted CI results intentionally ignored per user instruction.
 - Completion: test authoring 100%; runtime validation pending.
 - Plan: `docs/plans/2026-12-22-file-close-waits-for-inflight-read-increment-2099.md`.
+
+
+## Increment 2099 — nil File receiver contract
+- [x] Added grouped nil-`*File` receiver coverage for all public File methods.
+- [x] Verified Access default, false capabilities, terminal IsClosed, and errors for Read/Write/BytesAvailable/UnreadByte/Flush/Close.
+- [x] Reused `object/object_test.go`; no new test file or production change.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage pending.
+- [x] Hosted CI results intentionally ignored per user instruction.
+- Completion: regression authoring 100%; runtime validation pending.
+- Test commit: `9c216fd1a38828f2cda13ab78b6697a1d479b9e5`.
+- Plan: `docs/plans/2026-12-22-nil-file-receiver-contract-increment-2099.md`.
