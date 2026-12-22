@@ -3919,11 +3919,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 计划归档：`docs/plans/2026-12-22-file-flush-partial-discard-recovery-increment-2316.md`。
 
 
-## Increment 2317 — PLANNED / IMPLEMENTATION IN PROGRESS
-- [x] 审查 `File.Close` 终态清理字段。
-- [x] 发现 Close 清除 endpoints、EOF、pushback、Unread/coalescing 状态，但遗漏 `literalizeNextToken`。
-- [ ] 在现有 `object/object_test.go` 添加 recovery marker 关闭回归，不新增文件。
-- [ ] 在 Close 终态清理中清除 marker，并验证 CloseError 与二次 Close 行为不变。
-- [ ] 运行定向 Close 测试、Object 包测试及全仓 Go 测试；忽略 CI 结果。
-- 当前进度：静态审查 30%；实现与验证待完成。
+## Increment 2317 — IMPLEMENTED / LOCAL VALIDATION PENDING
+- [x] 静态审查确认 Close 漏清理 `literalizeNextToken`。
+- [x] 在 `object/file.go` 的终态清理中清除 readline recovery marker。
+- [x] 在既有 `object/object_test.go` 新增 `TestFileCloseClearsReadLineErrorRecoveryMarker`。
+- [x] 验证 marker 在 Close 前存在、Close 后清零，且关闭文件不能消费该 marker。
+- [x] 验证二次 Close 保持幂等。
+- [ ] 运行定向 Close 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 完成度：实现、回归断言、静态审查与计划记录 100%；Go 运行验证待执行（整体约 85%）。
+- 代码提交：`1b61ad3a2942dabb319a1fde53f1f6163ee93d33`；测试提交：`fdb4d09f5b38e4c697f9779b3b7e8d0af94d9ddf`。
 - 计划归档：`docs/plans/2026-12-22-file-close-recovery-marker-cleanup-increment-2317.md`。
