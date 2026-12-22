@@ -9092,3 +9092,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向测试、object 包测试及全仓测试：待 Go 执行环境验证。
 - [ ] CI 结果按用户要求忽略。
 - 测试提交：fc933fd5f867505527c8a9671e1ca3fa4aa0b3b7。
+
+## Increment 2288 — Procedure Object 浅拷贝后的 Identity 连续性
+- [x] 增加 Procedure Object 值拷贝后共享 Identity token 的回归测试。
+- [x] 覆盖通过原对象/拷贝对象创建 Array view 时的 ReadOnly、ExecuteOnly 状态传播。
+- [x] 验证重新赋值拷贝对象的 Identity 字段不会替换原对象的 token。
+- [x] 仅修改既有 object/object_test.go，无生产代码变更、无新增测试源文件。
+- [ ] 定向测试、object 包全量测试、全仓测试：待 Go 环境执行。
+- [ ] CI 结果按用户要求忽略。
+- 测试提交：7972c6fdf34b18ba0bdb2547ea0b36933d1b6319、0081ce811fcc149e91b41145781526f26a380c2b。
