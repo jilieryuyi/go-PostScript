@@ -20381,6 +20381,29 @@ func TestReadWriteFileSharedPartialWriteFlushRetriesPreservePushbackAndDeferredR
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after published output = %d, %v; want EOF", n, err)
 	}
+
+	// Once the deferred error has been delivered and the prior output epoch
+	// reaches EOF, a later shared write starts a fresh epoch. The old error
+	// must not be replayed ahead of the newly committed byte.
+	if n, err := file.Write([]byte("Q")); n != 1 || err != nil {
+		t.Fatalf("Write after delivered deferred error and EOF = %d, %v; want 1, nil", n, err)
+	}
+	if file.eof || file.pendingErr != nil || file.observedDataEOF || file.flushEOF {
+		t.Fatalf("state after opening next epoch: eof=%v pendingErr=%v observed=%v flushEOF=%v; want cleared EOF/error state",
+			file.eof, file.pendingErr, file.observedDataEOF, file.flushEOF)
+	}
+	if err := file.Flush(); err != nil {
+		t.Fatalf("Flush next input epoch: %v", err)
+	}
+	if got := string(stream.readBytes); got != "aXYZQ" {
+		t.Fatalf("shared endpoint consumed across epochs = %q; want aXYZQ exactly once", got)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'Q' {
+		t.Fatalf("Read next epoch byte = %d, %q, %v; want 1, Q, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after next epoch byte = %d, %v; want EOF without replaying old read error", n, err)
+	}
 }
 
 
