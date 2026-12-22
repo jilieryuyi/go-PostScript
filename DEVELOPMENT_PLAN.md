@@ -12795,6 +12795,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 vm/vm_test.go 增加 TestExitInsideForNestedInForallPreservesOuterForall：两次 forall 迭代分别启动 for，for 过程体第一次执行 exit。
 - [x] 断言 exit 仅终止内层 for，保留当前 for 迭代值和既有副作用，并继续外层 forall 的下一项；检查执行栈/backing slots 清理。
 - [x] 不修改生产代码、不新增测试文件；复用 vm/vm_test.go。
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；按要求未重复执行。CI 忽略。
+- 完成度：100%。
+- Commit: b7f177d7e7742490af28ec477f250daff9cc5f4f。
+
+
+## Increment 2639 — forall 内 stopped 中的 for 执行 exit
+
+- [x] 验证 exit 穿越 stopped 作用域时仍以最近循环 marker 为目标：内层 for 应结束，stopped 应正常完成并压入 false。
+- [x] 在现有 vm/vm_test.go 增加 TestExitInsideStoppedForNestedInForallPreservesOuterForall，覆盖两个 forall 元素各自执行 stopped 包裹的 for/exit。
+- [x] 断言 for 的 exit 不会终止外层 forall，也不会错误触发 stopped 的 true 结果；后续迭代继续，结果序列为 10/5/false/20/5/false。
+- [x] 检查执行栈、backing slots 和 context 执行栈引用清理；不修改生产代码、不新增测试文件。
 - [ ] 本增量新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
 - 完成度：测试及计划提交完成，验证待反馈（约 85%）。
-- Commit: b7f177d7e7742490af28ec477f250daff9cc5f4f。
+- Commit: c466a0562cf49f397a68fc84804084cf9e3620f1。
