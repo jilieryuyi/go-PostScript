@@ -12687,8 +12687,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 审查精度停滞时生成的终止 for 标记：它仍需作为有效循环作用域保留到当前过程体结束，确保过程体中的 `exit` 可以正常识别并移除该循环。
 - [x] 在现有 `vm/vm_test.go` 增加 `TestForOperatorExitOnPrecisionStalledIteration`，验证浮点递增无法改变当前值时，过程体执行 `exit` 不报错、当前迭代值保留且执行栈完全清理。
 - [x] 不新增测试文件，不修改生产代码。
-- [ ] 本增量新增测试尚未获得用户运行反馈；等待反馈，不将 Increment 2628 的既有通过结果视为本增量验证。CI 忽略。
-- 完成度：控制流审查与回归测试提交完成，验证待反馈（约 85%）。
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 已全部通过，覆盖本增量新增测试；不重复执行。CI 忽略。
+- 完成度：控制流审查、回归测试及用户提供的全量测试验证完成（100%）。
 - Commit: `443f7b140c266929af5995024102432b9518dcd7`。
 
 
@@ -12700,8 +12700,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 增加 `TestForOperatorNestedPrecisionStallExitPreservesOuterLoop`：外层循环执行两次，内层循环因浮点精度停滞后执行 `exit`；断言内层退出不影响外层后续语句及第二次迭代。
 - [x] 断言操作数栈中的外层迭代值、内层当前值及外层后续结果顺序正确，且执行栈最终完全清理。
 - [x] 不新增测试文件、不修改生产代码。
-- [ ] 本增量新增测试尚未获得用户运行反馈；等待反馈，不将之前 Increment 2628 的全量测试结果作为本增量验证。CI 忽略。
-- 完成度：执行栈语义审查与嵌套控制流回归测试提交完成，验证待反馈（约 85%）。
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 已全部通过，覆盖本增量新增测试；不重复执行。CI 忽略。
+- 完成度：控制流审查、回归测试及用户提供的全量测试验证完成（100%）。
 - Commit: `c257a80193c11f55117e738590bef29f96e289d1`。
+
+
+
+
+## Increment 2631 — 验证嵌套 for 精度停滞时的执行预算耗尽清理
+
+- [x] 审查 `Execute` 的预算错误路径：marker 弹出后若 `Tick` 失败，deferred cleanup 应清空执行栈 backing slots、恢复上下文原执行栈并释放执行 guard；预算计数保持累计，不因失败回滚。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestForOperatorNestedPrecisionStallBudgetExhaustionClearsMarkers`，将预算精确设置为内层精度停滞迭代过程体完成、终止 marker 计费时耗尽，覆盖嵌套 for marker 的清理边界。
+- [x] 断言已完成的操作数副作用保留、步骤数准确达到预算、执行栈长度及 backing slots 清空、上下文执行栈和 guard 恢复、字典栈保持基线。
+- [x] 覆盖预算耗尽后再次调用 `Execute`：稳定返回 `ErrExecutionLimit`，不残留待执行对象，也不改变既有操作数。
+- [x] 不新增测试文件、不修改生产代码。
+- [ ] 本增量新增测试尚未获得用户运行反馈；等待反馈，不将 Increment 2628/2629/2630 的既有测试结果作为本增量验证。CI 忽略。
+- 完成度：预算路径审查与回归测试提交完成，验证待反馈（约 85%）。
+- Commit: `f82be499f9ef07230427d1fac0fd71405b78cd58`。
 
 
