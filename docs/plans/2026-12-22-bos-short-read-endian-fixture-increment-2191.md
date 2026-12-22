@@ -18,3 +18,12 @@ The failing test `TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingA
 
 ## Status
 Fixture correction committed; local test execution/verification remains pending because this GitHub workflow does not provide a local Go test runner.
+
+## Follow-up — repeated failure report reconciliation (2026-12-22)
+
+- [x] Re-fetched current `main`: `vm/vm_test.go` blob is `47d0108e3f71278d699448d4868e0dd5af17023a`; the endian-correct fixture from commit `84aea4e7a21d985f166057f47d8e3cc576e2fadd` is present.
+- [x] Verified the reported source location: current `vm/vm_test.go:37734` is the `t.Fatal(err)` branch for pushing the file operand inside the `readToken` helper. The BOS error assertion is currently at line 37737. Therefore the reported `vm_test.go:37734: BOS token: ...` does not match the current main file's line mapping and is evidence that the failing test was run from a different/older checkout.
+- [x] Rechecked the production scanner and lexer header layouts: both recognize extended headers from top-level count zero; type 129/131 use little-endian u16/u32 lengths. The committed test fixture now follows those layouts.
+- [ ] Re-run after syncing the test worktree to the latest `origin/main`; capture `git rev-parse HEAD` and the current failing line if any.
+- [ ] Run the focused test and full Go suite locally. CI remains intentionally ignored.
+- No further code changes made: do not duplicate or overwrite the already-committed endian fix based on a failure report whose line number does not match current main.
