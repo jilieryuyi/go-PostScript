@@ -9276,3 +9276,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
 - 测试提交：`be0a5ca288ffe731afc5f27c758da62b9abac95e`。
 - 计划：`docs/plans/2026-12-22-restricted-nested-identity-putrange-offsets-increment-2305.md`。
+
+## Increment 2306 — writestring/writehexstring 反向操作数顺序原子性
+- [x] 静态审查两个写字符串运算符的栈顶 File / 次顶 String 取值顺序，与 PostScript `string file` 调用约定一致。
+- [x] 在既有 `vm/vm_test.go` 增加合并回归测试，覆盖 `writestring` 和 `writehexstring` 的反向 `file string` 操作数。
+- [x] 验证错误顺序不写入输出、不消费/改写操作数，且文件写能力保持不变。
+- [x] 无生产代码修改、无新增测试文件。
+- [ ] 定向测试、VM 包测试及全仓 Go 测试待本地执行；不将 CI 结果作为验收依据。
+- 测试提交：`e6aec81cf4db2012905d579d05d62167840ff825`。
