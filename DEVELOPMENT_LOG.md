@@ -8368,3 +8368,12 @@
 - 只修改 object/object_test.go，复用既有 fixture，无生产代码与新增测试文件。
 - 测试提交：e89ecb39f3b67c05caf294619dfe65f6f4e558e4。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2438：Close 执行期间并发状态查询的同步可见性
+- 扩展既有阻塞共享 endpoint fixture，允许底层 Close 在受控位置阻塞。
+- 新增回归：File.Close 持有 File 锁并进入 endpoint Close 时，并发 IsClosed/CanRead/CanWrite/HasCloser 查询不得提前返回。
+- 释放 endpoint Close 后验证终态查询一致：IsClosed=true，其余能力查询为 false，CloseError=nil。
+- 确认状态查询不会额外触发 endpoint 调用；只修改 object/object_test.go，无新增文件及生产代码改动。
+- 测试提交：e9208db34f24c88e4b69d854037e24155e5759c2。
+- 本地 Go 测试尚未执行；CI 结果忽略。
