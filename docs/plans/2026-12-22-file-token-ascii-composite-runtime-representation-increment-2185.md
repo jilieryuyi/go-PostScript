@@ -1,7 +1,7 @@
 # Increment 2185 — File token ASCII composite runtime representation
 
 ## Problem
-The reported `TestTokenFileOperatorBOSFollowedByASCIIComposites` failures asserted that parsed ASCII arrays and dictionaries were stored in `Object.Children`. The file-token path converts parsed AST nodes into runtime objects, where arrays and dictionaries are pointer-backed payloads.
+The reported `TestTokenFileOperatorBOSFollowedByASCIIComposites` failures asserted that parsed ASCII arrays and dictionaries were stored in `Object.Children`. The file-token path normalizes the top-level array into a pointer-backed runtime payload. Nested arrays and parser dictionaries may remain inline in `Object.Children`; Increment 2186 records the follow-up correction to the test assumptions.
 
 ## Diagnosis
 The path is `operatorFileToken → scanFileToken → parseOneTokenSource → object.Convert → normalizeRuntimeObject`. `normalizeRuntimeObject` materializes inline array children into `*object.Array`; dictionaries are represented by `*object.Dictionary`. The test was checking the wrong representation layer. No production behavior change is warranted.
