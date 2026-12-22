@@ -8915,3 +8915,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local test execution remains unavailable; CI results are ignored.
 - Status: static audit complete; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-write-discarding-unread-transition-audit-increment-2495.md`.
+
+
+### Increment 2496 — File.Close lifecycle and shared-endpoint teardown audit
+- [x] Inspect Close's serialized Flush/Close and terminal cleanup sequence.
+- [x] Audit existing success/failure, joined-error, CloseError, repeated-close, shared-endpoint, and concurrency regressions.
+- [x] Confirm all wrapper input and recovery metadata is released on terminal Close.
+- [x] No uncovered contract or production defect demonstrated; no redundant test/source edits.
+- [ ] Local Go runtime verification pending; ignore CI.
+- Status: static audit complete; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-file-close-lifecycle-audit-increment-2496.md`.
