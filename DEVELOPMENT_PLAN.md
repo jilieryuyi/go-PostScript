@@ -13367,3 +13367,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Test commit: `6ea1aedddb7f20e99e81bf0594c5aac843519b36`。
 
 - [x] 后续静态复核将 exit 前实际压入的整数 `8` 同步到 forall 操作数预期；测试修正提交 `9c29d3723e0a62c510e391ae9f60773c63bab336`。
+
+### Increment 2677 — 测试反馈修正
+- [x] 根据用户失败反馈，将 `TestExitCrossesEightNestedStoppedScopesToRepeat` 中退出前实际压入的整数 `8` 对应的操作数预期从 `7` 修正为 `8`。
+- [x] 确认为测试断言错误，不涉及 VM 生产逻辑。
+- [ ] 等待用户重新运行全量 Go 测试确认；本地未重复执行，CI 忽略。
+- Fix commit: `b64a359247d43e460789aed17fc34a9e0750e0a3`。
