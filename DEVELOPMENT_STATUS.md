@@ -5149,3 +5149,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 文件：仅 object/object_test.go，复用 sharedFlushAppendStream；无新增测试文件、无生产逻辑修改。
 - [ ] 专项、object 包及全仓本地 Go 测试待执行；CI 结果忽略。
 - 完成度：测试已提交并静态核对，运行验证待执行（约 85%）。
+
+
+## Increment 2478 — TEST ADDED / LOCAL TEST PENDING
+- 回归测试：TestFileBytesAvailableKnownUnknownEOFAndAccess/deferred data EOF with pushback and unknown availability；deferred data EOF pushback is counted with known Len。
+- 覆盖：data+EOF 后 pushback 的可用字节计数；未知 reader 返回 pushback=1、消费后恢复 -1；已知 Len 返回 0、pushback 后 1、消费后 0；最终 EOF 交付后 -1。
+- 复用 object/object_test.go 既有 fixture，无新增测试文件、无生产逻辑修改。
+- [ ] 新增专项、相关 EOF/UnreadByte 测试、object 包及全仓本地 Go 测试待执行；CI 结果忽略。
+- 完成度：测试已提交，运行验证待执行（约 85%）。
