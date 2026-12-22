@@ -7346,13 +7346,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Plan: `docs/plans/2026-12-22-file-pushback-flush-vm-syntax-increment-2106.md`.
  
 
-## Increment 2107 — File Flush pushback unread eligibility
+## Increment 2108 — File Flush pushback unread eligibility
 - [x] Audited the current File.Read/UnreadByte/Write/Flush/Close state transitions.
 - [x] Reconciled three stale Flush-failure assertions: UnreadByte preserves canUnread while hasPending blocks duplicate queueing; errors/Flush failures do not silently invalidate the last successful byte.
 - [x] Updated the existing object/object_test.go cases only; no new test file.
 - [ ] Run focused/full Go tests and gofmt when a runnable local checkout is available.
 - Status: implemented; runtime validation pending. CI results ignored as requested.
-- Plan: docs/plans/2026-12-22-file-flush-pushback-unread-eligibility-increment-2107.md.
+- Plan: docs/plans/2026-12-22-file-flush-pushback-unread-eligibility-increment-2108.md.
 
 
 ## Increment 2107 — Shared Flush ordering and VM parser
