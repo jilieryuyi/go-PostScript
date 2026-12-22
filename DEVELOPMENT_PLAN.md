@@ -7070,3 +7070,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or extra test file.
 - [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-empty-writestring-unread-state-increment-2080.md.
+
+
+## Increment 2081 — shared unread state across string writes
+- [x] Verify empty writehexstring preserves a pending UnreadByte on a shared ReadWrite endpoint.
+- [x] Verify successful empty writehexstring consumes its VM operands.
+- [x] Verify non-empty writestring invalidates prior unread-byte eligibility and the next read advances normally.
+- [x] Reuse vm/vm_test.go; no production change or additional test file.
+- [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-shared-unread-string-write-boundaries-increment-2081.md.
