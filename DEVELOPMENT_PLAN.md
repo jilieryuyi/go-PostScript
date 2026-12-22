@@ -8246,3 +8246,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：断言修复已提交，运行验证待执行。
 - 提交：`a7050cf460fe5f6fe6174fb42372a5579ff8e6ae`。
 
+
+
+### Increment 2206 — BOS 文件读取错误与运行时数组断言
+- [x] 修复 BOS 帧读取期间非 EOF I/O 错误被部分帧解析诊断覆盖的问题；保留底层 reader 错误供调用方识别。
+- [x] 统一相关 BOS 测试对 runtime-backed 数组与 inline Children 的读取方式，覆盖连续注释、延迟错误场景。
+- [ ] 本地执行针对性 BOS 测试及完整 Go 测试套件；CI 结果忽略。
