@@ -34333,6 +34333,36 @@ func (e *vmSharedFlushReadWriteEndpoint) Close() error {
 
 
 
+
+type vmRecoveringFlushEndpoint struct {
+	readable   bytes.Buffer
+	pending    []byte
+	flushErr   error
+	readErr    error
+	failNext   bool
+	flushCalls int
+}
+
+func (e *vmRecoveringFlushEndpoint) Read(p []byte) (int, error) {
+	if e.failNext {
+		e.failNext = false
+		return 0, e.readErr
+	}
+	return e.readable.Read(p)
+}
+
+func (e *vmRecoveringFlushEndpoint) Write(p []byte) (int, error) {
+	e.pending = append(e.pending, p...)
+	return len(p), nil
+}
+
+func (e *vmRecoveringFlushEndpoint) Flush() error {
+	e.flushCalls++
+	_, _ = e.readable.Write(e.pending)
+	e.pending = nil
+	return e.flushErr
+}
+
 type vmFlushPublishingEndpoint struct {
 	readable bytes.Buffer
 	pending  []byte
@@ -49722,5 +49752,51 @@ func TestSharedReadWriteSuccessfulFlushDrainsPublishedBytesExactlyOnce(t *testin
 	}
 	if n, readErr := file.Read(buffer[:]); n != 0 || readErr != io.EOF {
 		t.Fatalf("Read after repeated Flush = %d, %v; want 0, EOF", n, readErr)
+	}
+}
+
+
+func TestSharedReadWriteFlushRetryPreservesPushbackAfterDrainError(t *testing.T) {
+	readErr := errors.New("transient input drain failure")
+	endpoint := &vmRecoveringFlushEndpoint{readErr: readErr}
+	_, _ = endpoint.readable.WriteString("ab")
+	file, err := object.NewFile(endpoint, endpoint, nil, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var buffer [1]byte
+	if n, readErr := file.Read(buffer[:]); n != 1 || readErr != nil || buffer[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, buffer[0], readErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before Flush: %v", err)
+	}
+	if n, writeErr := file.Write([]byte("x")); n != 1 || writeErr != nil {
+		t.Fatalf("Write before Flush = %d, %v; want 1, nil", n, writeErr)
+	}
+	endpoint.failNext = true
+	if flushErr := file.Flush(); !errors.Is(flushErr, readErr) {
+		t.Fatalf("first Flush error = %v; want %v", flushErr, readErr)
+	}
+	if endpoint.flushCalls != 1 || len(endpoint.pending) != 0 {
+		t.Fatalf("after failed Flush: calls=%d pending=%q; want 1 and empty", endpoint.flushCalls, endpoint.pending)
+	}
+
+	// A failed drain must not discard the wrapper's unread byte.
+	if n, readErr := file.Read(buffer[:]); n != 1 || readErr != nil || buffer[0] != 'a' {
+		t.Fatalf("Read after failed Flush = %d, %q, %v; want preserved byte a", n, buffer[0], readErr)
+	}
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush: %v", err)
+	}
+	if endpoint.flushCalls != 2 || len(endpoint.pending) != 0 || endpoint.readable.Len() != 0 {
+		t.Fatalf("after retry: flushes=%d pending=%q readable=%q; want 2, empty, empty", endpoint.flushCalls, endpoint.pending, endpoint.readable.String())
+	}
+	if available, availableErr := file.BytesAvailable(); available != -1 || availableErr != nil {
+		t.Fatalf("BytesAvailable after retry = %d, %v; want -1, nil", available, availableErr)
+	}
+	if n, readErr := file.Read(buffer[:]); n != 0 || readErr != io.EOF {
+		t.Fatalf("Read after retry = %d, %v; want 0, EOF", n, readErr)
 	}
 }
