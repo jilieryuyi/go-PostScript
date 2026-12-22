@@ -3789,3 +3789,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：实现、回归断言、计划与进度记录 100%；运行验证待执行（整体约 85%）。
 - 测试提交：`8490ae46b4ea387912c8b336c105f90c5f2bd164`。
 - 计划：`docs/plans/2026-12-22-identity-array-late-alias-inheritance-increment-2297.md`。
+
+
+## Increment 2298 — IMPLEMENTED / LOCAL VALIDATION PENDING
+- [x] 新增 `TestIdentityAccessScopeIsIndependentFromArrayBackingStorage`。
+- [x] 验证同一 Identity 对不同 backing slice 创建的 view 共享 ReadOnly/NoAccess 状态。
+- [x] 验证不同 backing slice 的内容不会因 Identity 相同而合并；拒绝写入保持两个存储不变。
+- [x] 验证不同 Identity 对同一 backing slice 可共享元素变化，但权限状态保持独立。
+- [x] 测试集中在 object/object_test.go，无新增测试文件、无生产代码修改。
+- [ ] 本地执行 `go test ./object -run '^TestIdentityAccessScopeIsIndependentFromArrayBackingStorage$' -count=1 -v`。
+- [ ] 本地执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 完成度：测试实现、静态审查、计划与进度记录 100%；运行验证待执行（整体约 85%）。
+- 测试提交：`0511fad996ad27f0124e4c88a8f5bde82de284dc`。
+- 计划：`docs/plans/2026-12-22-identity-access-vs-array-storage-increment-2298.md`。
