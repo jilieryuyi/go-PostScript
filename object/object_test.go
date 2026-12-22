@@ -15814,9 +15814,9 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 	t.Run("failed input discard preserves wrapper pushback", func(t *testing.T) {
 		discardErr := errors.New("discard failed")
 		cases := []struct {
-			name       string
-			discardN   int
-			discardErr error
+			name             string
+			discardN         int
+			discardErr       error
 			wantErr          error
 			wantInvalidCount bool
 		}{
