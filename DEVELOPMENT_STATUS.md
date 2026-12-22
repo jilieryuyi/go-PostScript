@@ -3228,3 +3228,12 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Source commit: 4e55518ead4ba3493d21d9d3284b9e96a550bcf1.
 - Plan: docs/plans/2026-12-22-string-reader-eof-lifecycle-correction-increment-2155.md.
 - Note: Increment 2154's universal-close assertion was incorrect and is superseded by this correction.
+
+
+## Increment 2156 — IMPLEMENTED / VALIDATION PENDING
+- [x] Removed the conflicting readhexstring case from the EOF-close-error test; readline still verifies close-error propagation.
+- [x] Updated data-plus-error string-reader recovery to require the file remain open at EOF and explicitly close it afterward.
+- [x] Kept production lifecycle semantics unchanged: readstring/readhexstring do not close caller-owned files on EOF.
+- [ ] Focused/full Go tests not run in this environment; CI ignored.
+- Test commit: 4a887dd2fa413faa2bc94b4b5ffffabd5f9162b5.
+- Plan: docs/plans/2026-12-22-reconcile-string-reader-eof-regressions-increment-2156.md.
