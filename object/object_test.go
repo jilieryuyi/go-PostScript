@@ -21138,25 +21138,15 @@ func TestConcurrentSharedFileCloseSerializesReadWriteAndFlush(t *testing.T) {
 		close(secondCloseStarted)
 		secondCloseResult <- file.Close()
 	}()
-	select {
-	case <-writeStarted:
-	case <-time.After(time.Second):
-		t.Fatalf("timed out waiting for writeStarted")
-	}
-	select {
-	case <-flushStarted:
-	case <-time.After(time.Second):
-		t.Fatal("timed out waiting for flushStarted")
-	}
-	select {
-	case <-readStarted:
-	case <-time.After(time.Second):
-		t.Fatalf("timed out waiting for readStarted")
-	}
-	select {
-	case <-secondCloseStarted:
-	case <-time.After(time.Second):
-		t.Fatal("timed out waiting for secondCloseStarted")
+	for name, started := range map[string]<-chan struct{}{
+		"writeStarted": writeStarted, "flushStarted": flushStarted,
+		"readStarted": readStarted, "secondCloseStarted": secondCloseStarted,
+	} {
+		select {
+		case <-started:
+		case <-time.After(time.Second):
+			t.Fatalf("timed out waiting for %s", name)
+		}
 	}
 
 	for name, result := range map[string]<-chan error{
@@ -21170,50 +21160,27 @@ func TestConcurrentSharedFileCloseSerializesReadWriteAndFlush(t *testing.T) {
 	}
 
 	stream.unblockFlush()
-	var resultErr error
-	select {
-	case resultErr = <-closeResult:
-	case <-time.After(time.Second):
-		t.Fatalf("timed out waiting for first Close completion")
+	results := []struct {
+		name string
+		ch   <-chan error
+		check func(error) bool
+		want string
+	}{
+		{name: "first Close", ch: closeResult, check: func(err error) bool { return err == nil }, want: "nil"},
+		{name: "queued Write", ch: writeResult, check: func(err error) bool { return err != nil && strings.Contains(err.Error(), "closed") }, want: "closed-file error"},
+		{name: "queued Flush", ch: flushResult, check: func(err error) bool { return err != nil && strings.Contains(err.Error(), "closed") }, want: "closed-file error"},
+		{name: "queued Read", ch: readResult, check: func(err error) bool { return err != nil && strings.Contains(err.Error(), "closed") }, want: "closed-file error"},
+		{name: "second Close", ch: secondCloseResult, check: func(err error) bool { return err == nil }, want: "nil"},
 	}
-	if resultErr err != nil {
-		t.Fatalf("first Close = %v; want nil", resultErr)
-	}
-	var resultErr error
-	select {
-	case resultErr = <-writeResult:
-	case <-time.After(time.Second):
-		t.Fatalf("timed out waiting for queued Write completion")
-	}
-	if resultErr err == nil || !strings.Contains(err.Error(), "closed") {
-		t.Fatalf("Write queued behind Close = %v; want closed-file error", resultErr)
-	}
-	var resultErr error
-	select {
-	case resultErr = <-flushResult:
-	case <-time.After(time.Second):
-		t.Fatalf("timed out waiting for queued Flush completion")
-	}
-	if resultErr err == nil || !strings.Contains(err.Error(), "closed") {
-		t.Fatalf("Flush queued behind Close = %v; want closed-file error", resultErr)
-	}
-	var resultErr error
-	select {
-	case resultErr = <-readResult:
-	case <-time.After(time.Second):
-		t.Fatalf("timed out waiting for queued Read completion")
-	}
-	if resultErr err == nil || !strings.Contains(err.Error(), "closed") {
-		t.Fatalf("Read queued behind Close = %v; want closed-file error", resultErr)
-	}
-	var resultErr error
-	select {
-	case resultErr = <-secondCloseResult:
-	case <-time.After(time.Second):
-		t.Fatalf("timed out waiting for second Close completion")
-	}
-	if resultErr err != nil {
-		t.Fatalf("second Close = %v; want terminal no-op nil", resultErr)
+	for _, result := range results {
+		select {
+		case err := <-result.ch:
+			if !result.check(err) {
+				t.Errorf("%s = %v; want %s", result.name, err, result.want)
+			}
+		case <-time.After(time.Second):
+			t.Errorf("timed out waiting for %s completion", result.name)
+		}
 	}
 	if stream.writeCalls != 1 || string(stream.written) != "before" ||
 		stream.flushCalls != 1 || stream.closeCalls != 1 || stream.readCalls != 0 {
@@ -21224,7 +21191,6 @@ func TestConcurrentSharedFileCloseSerializesReadWriteAndFlush(t *testing.T) {
 		t.Fatal("concurrent Close did not leave a released terminal File")
 	}
 }
-
 
 func TestReadWriteFileCloseFlushesAndClosesSingleSharedEndpointOnce(t *testing.T) {
 	stream := &sharedFlushAppendStream{readable: []byte("input")}
