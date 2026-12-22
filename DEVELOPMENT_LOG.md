@@ -6834,3 +6834,10 @@
 - Updated the consolidated vm/vm_test.go capacity-atomicity regression to inspect the runtime *object.Array backing created from inline Children rather than expecting Children to remain attached after normalization. It still verifies the original values and retained operand on overflow.
 - Audited TestRepeatRejectsProcedureWithMissingChildStorage on current main: its current assertion already matches the wrapped "procedure has no valid contents" error, so no duplicate fix was introduced.
 - Runtime Go tests are unavailable through the GitHub remote editing interface; local verification remains pending. CI ignored.
+
+
+## 2026-12-22 — Increment 2138
+- Corrected the ExecuteOnly Array test to expect 22 then 21 when popping the operand stack. This is a test-order correction, not a change to execution ordering.
+- Added explicit Array payload preflight to operatorExec: nil Value with nil Children is rejected as missing contents, and a non-nil Value must be a non-nil-compatible *object.Array type before scheduling. This occurs before operand consumption.
+- Existing scheduleExecObject still performs execute-access validation through Array.ExecutableValues and reserves full execution-stack capacity before mutation.
+- GitHub remote editing does not execute Go tests; runtime verification remains pending. CI ignored.
