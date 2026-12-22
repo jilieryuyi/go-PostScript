@@ -37337,17 +37337,40 @@ func TestTokenFileOperatorBOSAfterWhitespaceAndComment(t *testing.T) {
 		t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
 	}
 	wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
-	if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 1 ||
-		flag.Kind != object.BooleanKind || flag.Value != true {
+	values := tokenTestArrayValues(t, wrapper)
+	if len(values) != 1 || flag.Kind != object.BooleanKind || flag.Value != true {
 		t.Fatalf("BOS token results = %#v / %#v; want one-element wrapper / true", wrapper, flag)
 	}
-	if got := wrapper.Children[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
+	if got := values[0]; got.Kind != object.IntegerKind || got.Value != int64(42) {
 		t.Fatalf("BOS root = %#v; want integer 42", got)
 	}
 	next, err := readStreamByte(file, "test")
 	if err != nil || next != 'x' {
 		t.Fatalf("byte after whitespace/comment-prefixed BOS = %q, err=%v; want x", next, err)
 	}
+}
+
+func tokenTestArrayValues(t *testing.T, value object.Object) []object.Object {
+	t.Helper()
+	if value.Kind != object.ArrayKind {
+		t.Fatalf("array kind = %s; want array", value.Kind)
+	}
+	if runtimeArray, ok := value.Value.(*object.Array); ok && runtimeArray != nil {
+		values := make([]object.Object, runtimeArray.Len())
+		for i := range values {
+			var err error
+			values[i], err = runtimeArray.Get(i)
+			if err != nil {
+				t.Fatalf("array element %d: %v", i, err)
+			}
+		}
+		return values
+	}
+	if value.Value == nil {
+		return value.Children
+	}
+	t.Fatalf("array payload = %T; want runtime or inline array", value.Value)
+	return nil
 }
 
 func TestTokenFileOperatorBOSAfterConsecutiveComments(t *testing.T) {
@@ -37387,11 +37410,11 @@ func TestTokenFileOperatorBOSAfterConsecutiveComments(t *testing.T) {
 				t.Fatalf("stack depth = %d; want 2", context.OperandStack.Len())
 			}
 			wrapper, flag := context.OperandStack.values[0], context.OperandStack.values[1]
-			if wrapper.Kind != object.ArrayKind || len(wrapper.Children) != 1 ||
-				flag.Kind != object.BooleanKind || flag.Value != true {
+			values := tokenTestArrayValues(t, wrapper)
+			if len(values) != 1 || flag.Kind != object.BooleanKind || flag.Value != true {
 				t.Fatalf("BOS token results = %#v / %#v; want one-element wrapper / true", wrapper, flag)
 			}
-			if got := wrapper.Children[0]; got.Kind != object.IntegerKind || got.Value != int64(17) {
+			if got := values[0]; got.Kind != object.IntegerKind || got.Value != int64(17) {
 				t.Fatalf("BOS root = %#v; want integer 17", got)
 			}
 			next, err := readStreamByte(file, "test")
@@ -37528,8 +37551,8 @@ func TestTokenFileOperatorDeferredErrorAfterCompleteBOSIsAtomic(t *testing.T) {
 		t.Fatalf("BOS stack depth = %d; want token and true", context.OperandStack.Len())
 	}
 	token, flag := context.OperandStack.values[0], context.OperandStack.values[1]
-	if token.Kind != object.ArrayKind || len(token.Children) != 1 ||
-		token.Children[0].Kind != object.IntegerKind || token.Children[0].Value != int64(42) ||
+	values := tokenTestArrayValues(t, token)
+	if len(values) != 1 || values[0].Kind != object.IntegerKind || values[0].Value != int64(42) ||
 		flag.Kind != object.BooleanKind || flag.Value != true {
 		t.Fatalf("BOS result = %#v / %#v; want [42] / true", token, flag)
 	}
