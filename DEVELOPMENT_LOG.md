@@ -7025,3 +7025,5 @@
 - 新增计划并更新 DEVELOPMENT_PLAN.md、DEVELOPMENT_STATUS.md。
 - 远程 GitHub 编辑环境不能执行 Go 测试；本轮未声称测试通过。按要求忽略 CI。
 - 计划：docs/plans/2026-12-22-string-reader-eof-after-readline-ownership-increment-2159.md。
+
+- Increment 2159 follow-up：提交后复核实际 Go 源码转义，修正 bare-CR 判别表达式为 `"line\\r"`，避免将反斜杠字符序列误作回车；修正提交：`b4e97a691776a306871cd3741f04a521d6f9b2ba`。随后尝试浅克隆 main 执行两个专项测试，但运行环境 DNS 无法解析 github.com；未执行成功，CI 继续忽略。
