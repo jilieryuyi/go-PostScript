@@ -11537,3 +11537,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试和 fixture，无生产代码修改、无新增测试函数/fixture/文件。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
 - 完成度：回归断言及计划记录已提交，运行验证待本地执行（约 85%）。
+
+
+## Increment 2531 — 连续部分 Flush 保留 deferred reader error 的交付顺序
+
+- [x] 扩展既有 `TestReadWriteFileSharedEndpointStateTransitions` 子测试 `writer Flush error preserves deferred read error behind queued pushback`，让 staged 后缀为 `bc`，每次 Flush 最多发布一个字节。
+- [x] 首次 Flush 部分发布 `b` 并返回 writer error；消费 queued pushback `a` 后再次 Flush，发布 `c`，但必须继续返回原 deferred reader error。
+- [x] 验证第二次 Flush 后 `bc` 已发布且未提前越过 deferred error，pushback 不复活、错误仍保留、文件保持打开。
+- [x] 验证原 reader error 仍先于 `bc` 交付，随后 `bc` 恰好一次且顺序正确；最终 EOF/Flush 状态稳定。
+- [x] 复用既有测试子用例及 fixture，无生产代码修改、无新增测试函数/fixture/文件。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。
+- 完成度：回归断言及计划记录已提交，运行验证待本地执行（约 85%）。
