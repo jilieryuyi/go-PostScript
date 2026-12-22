@@ -8309,3 +8309,11 @@
 - 仅修改既有 object/object_test.go；无生产代码修改、无新增测试文件。
 - 测试提交：3c8517542d88c1c3acf0f3ef7c0ec2fc59b027c0。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2431：共享 endpoint 并发 Write/Flush 发布顺序
+- 扩展既有阻塞共享 endpoint fixture，区分累计写入、暂存与已发布数据。
+- 新增并发测试：Flush 发布 A 后阻塞，Write(B) 排队；Flush 释放后 B 才暂存，第二次 Flush 后最终发布严格为 AB。
+- 验证无重复/丢失、Close 不改变发布顺序；只修改 object/object_test.go，无生产代码与新增文件。
+- 测试提交：cf5a22da47f19a9a282a98f6cfdf7beff3d9f092。
+- 本地 Go 测试尚未执行；CI 结果忽略。
