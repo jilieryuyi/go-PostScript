@@ -31474,7 +31474,11 @@ func TestCloseFileOperatorPreservesFlushAndCloseErrors(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(29)}
 	value := object.Object{Kind: object.FileKind, Value: file}
+	if err := context.OperandStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
 	if err := context.OperandStack.Push(value); err != nil {
 		t.Fatal(err)
 	}
@@ -31490,6 +31494,18 @@ func TestCloseFileOperatorPreservesFlushAndCloseErrors(t *testing.T) {
 	if !file.IsClosed() {
 		t.Fatal("closefile must finalize file even when flush and host close fail")
 	}
+	if n, readErr := file.Read(make([]byte, 1)); n != 0 || readErr == nil || !strings.Contains(readErr.Error(), "closed") {
+		t.Fatalf("Read after combined close errors = %d, %v; want closed-file error", n, readErr)
+	}
+	if n, writeErr := file.Write([]byte("x")); n != 0 || writeErr == nil || !strings.Contains(writeErr.Error(), "closed") {
+		t.Fatalf("Write after combined close errors = %d, %v; want closed-file error", n, writeErr)
+	}
+	if err := file.Flush(); err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Fatalf("Flush after combined close errors = %v; want closed-file error", err)
+	}
+	if err := file.UnreadByte(); err == nil || !strings.Contains(err.Error(), "closed") {
+		t.Fatalf("UnreadByte after combined close errors = %v; want closed-file error", err)
+	}
 	if writer.flushes != 1 || closer.calls != 1 {
 		t.Fatalf("flush calls = %d, close calls = %d; want 1, 1", writer.flushes, closer.calls)
 	}
@@ -31500,8 +31516,8 @@ func TestCloseFileOperatorPreservesFlushAndCloseErrors(t *testing.T) {
 	if err := interpreter.Execute(program); err != nil {
 		t.Fatalf("closefile retry after combined flush/close failure: %v", err)
 	}
-	if context.OperandStack.Len() != 0 {
-		t.Fatalf("operand stack after idempotent retry = %#v; want empty", context.OperandStack.values)
+	if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) {
+		t.Fatalf("operand stack after idempotent retry = %#v; want sentinel only", context.OperandStack.values)
 	}
 	if writer.flushes != 1 || closer.calls != 1 {
 		t.Fatalf("flush/close calls after retry = %d/%d; want exactly 1/1", writer.flushes, closer.calls)
