@@ -6403,3 +6403,13 @@
 - Test commit: 900179510de6dc09da4ba4fc34d7f5d48b029ab9.
 - Runtime validation pending; preceding Go CI #5564 remained queued without Runner steps at last inspection.
 - Plan archive: docs/plans/2026-12-22-partial-string-write-error-stack-increment-2083.md.
+
+
+## 2026-12-22 — Increment 2084
+- Audited VM short-write behavior: an error preserves operands, but already-accepted output bytes cannot be rolled back.
+- Added stateful writer tests for writestring and writehexstring proving that blindly retrying the complete original operand duplicates the first accepted prefix.
+- Test outputs document the side-effect boundary (ddata and 44142); this is not a safe-retry guarantee.
+- Reused vm/vm_test.go; no production code or additional test file.
+- Source commits: 2fad60ae3409214dc83c93e37c44c7c97147b389 and corrected final test commit c511de1de7cd854d6fc23a672f72e494ce3b64cf.
+- Runtime validation pending; prior Go CI #5565 remained queued without Runner steps at last inspection.
+- Plan archive: docs/plans/2026-12-22-partial-write-retry-duplication-increment-2084.md.
