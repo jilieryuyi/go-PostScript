@@ -9407,3 +9407,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused shared endpoint test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
 - Status: regression implementation and static review complete; local Go execution pending.
 - Plan archive: docs/plans/2026-12-22-shared-flush-partial-publication-error-increment-2327.md.
+
+
+## Increment 2328 — Shared File Close complete wrapper cleanup
+- [x] Extend the existing shared partial-write Close aggregate-error test in object/object_test.go.
+- [x] Seed deferred/data EOF, EOF ownership, pushback/coalescing, token-recovery, and unread markers before Close.
+- [x] Assert both Flush and endpoint Close errors remain discoverable and endpoint Close is attempted despite Flush failure.
+- [x] Assert terminal Close clears all endpoint references and wrapper-owned state/markers.
+- [x] Assert repeated Close does not retry either endpoint operation.
+- [ ] Run focused Close test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
+- Status: regression extension and static review complete; local Go execution pending.
+- Plan archive: docs/plans/2026-12-22-shared-file-close-complete-wrapper-cleanup-increment-2328.md.
+
+## Follow-up: Increment 2327 reported failure
+- The reported failure text expected canUnread=false while actual state was true. Current main already contains commit 94fd896a43cbd1efea21c492d7e7a1cf807d048b, which corrected the assertion to expect true. This matches the retained UnreadByte eligibility contract; no production change is warranted.
