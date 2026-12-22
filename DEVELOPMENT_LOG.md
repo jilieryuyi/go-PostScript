@@ -6359,3 +6359,12 @@
 - Test commit: 26c7045b66082a87e581200545c5754f33c02453.
 - Runtime validation pending. Prior Go CI run #5559 remains queued with no Runner steps; no new run was returned yet for this source SHA.
 - Plan archive: docs/plans/2026-12-22-write-only-flushfile-reuse-increment-2078.md.
+
+
+## 2026-12-22 — Increment 2079
+- Found a gap in the successful closefile integration test: no lower stack sentinel or repeated successful closefile assertion.
+- Extended the existing vm/vm_test.go test with a counting closer; verified only the file operand is consumed, the sentinel is preserved, and repeated closefile does not close the underlying resource twice.
+- No production change or new test file.
+- Test commit: 4467dc1f12e77874387c75e54232ad91a30dd91f.
+- Runtime validation pending. Previous Go CI run #5560 remains queued with no Runner steps; no run returned yet for this source commit.
+- Plan archive: docs/plans/2026-12-22-closefile-success-idempotency-increment-2079.md.
