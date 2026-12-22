@@ -8279,3 +8279,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 忽略 CI 运行结果。
 - 源码提交：`cde6f6681e24ebd8fb399aaa54d61a28f9b6f020`；独立计划提交：`7477df40dc18e5d35df74ed83ad84c49735a5014`。
 - 状态：实现及计划归档完成；运行时验证未完成，不宣称测试通过。
+
+
+### Increment 2275 — 统一 Array 切片权限快照回归断言
+
+- [x] 分析本轮两个 object 测试失败：它们仍断言 Array 切片共享 ACL，与 Increment 2274 已确立并由对象层其他测试覆盖的独立访问状态快照语义冲突。
+- [x] 将 `TestCompositeSliceBidirectionalAliasingAndIndependentAccess/slice_restriction_is_shared_and_monotonic` 改为验证 view、parent、sibling 的访问状态独立，同时验证每个视图内权限单向收紧。
+- [x] 将 `TestNestedCompositeSlicesPreserveAliasingAndAccess/nested_array_access_sharing_and_string_snapshots` 改为验证 grandchild 收紧到 NoAccess 不污染 child/root 的 ReadOnly 快照。
+- [x] 仅调整既有 `object/object_test.go` 分组测试，不新增测试文件，不改动生产代码。
+- [ ] 执行两个定向测试及 object 包全量测试。
+- [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：测试语义修正已提交；运行时验证待执行。源码行为继续遵循 Increment 2274 的独立权限快照设计。
