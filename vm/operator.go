@@ -4774,8 +4774,9 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// Snapshot EOF ownership before consuming anything. A deferred EOF
 	// inherited from token/readline must remain caller-owned.
 	closeDeferredDataEOF := !file.HasDeferredDataEOF() && !file.HasPendingByte()
+	consumedInput := false
 	for len(decoded) < target.Len() {
-		value, readErr := readStreamByteWithDeferredEOFClose(file, "readhexstring", closeDeferredDataEOF)
+		value, readErr := readStreamByteWithDeferredEOFClose(file, "readhexstring", closeDeferredDataEOF && consumedInput)
 		if readErr == io.EOF {
 			if hasHigh {
 				decoded = append(decoded, high<<4)
@@ -4785,6 +4786,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 		if readErr != nil {
 			return readErr
 		}
+		consumedInput = true
 		if isPostScriptWhitespace(value) {
 			continue
 		}
@@ -4969,9 +4971,10 @@ func operatorReadString(c *ExecutionContext) error {
 	// Only close for deferred data EOF created during this operation. A
 	// deferred EOF already present on entry belongs to an earlier operator.
 	closeDeferredDataEOF := !file.HasDeferredDataEOF() && !file.HasPendingByte()
+	consumedInput := false
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
-		value, readErr := readStreamByteWithDeferredEOFClose(file, "readstring", closeDeferredDataEOF)
+		value, readErr := readStreamByteWithDeferredEOFClose(file, "readstring", closeDeferredDataEOF && consumedInput)
 		if readErr == io.EOF {
 			// readstring reports EOF through its boolean result. The caller
 			// retains ownership of the file and may close it explicitly.
@@ -4980,6 +4983,7 @@ func operatorReadString(c *ExecutionContext) error {
 		if readErr != nil {
 			return readErr
 		}
+		consumedInput = true
 		data = append(data, value)
 	}
 	if err := target.PutRange(0, data); err != nil {
