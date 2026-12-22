@@ -7688,3 +7688,12 @@
 
 ## Increment 2332 clarification
 - The expanded assertions are in TestFileCloseFlushesOutputBeforeClosingResource, specifically its combined Flush and endpoint Close failure scenario. The plan archive was clarified to match the actual test location.
+
+
+## 2026-12-22 — Increment 2333: Successful Close complete wrapper cleanup
+- Extended the existing successful-close subtest in TestFileCloseLifecycleAndConcurrentRead in object/object_test.go.
+- The test seeds all transient wrapper metadata before Close and verifies every field is reset afterward, alongside endpoint release, access-mode preservation, terminal state, and exactly-once endpoint close.
+- No production changes and no new test file.
+- Test commit: d43caa50ecd05159581717ff3a17226d22502959.
+- Local Go execution pending; CI ignored.
+- Plan: docs/plans/2026-12-22-successful-close-complete-wrapper-cleanup-increment-2333.md.
