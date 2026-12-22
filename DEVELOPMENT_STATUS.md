@@ -5525,3 +5525,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用 dualAvailabilityReader；无生产代码修改、无新增测试函数/fixture/文件。
 - 测试提交：ed41c5320ab15b7ca47f51b8c48cf32d6231b4f3。
 - [ ] 专项、go test ./object -count=1、全仓 go test ./... -count=1 -v -timeout 10s 待本地执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
+
+## Increment 2520 — TEST EXTENDED / GO TEST PENDING
+
+- 扩展 TestFileBytesAvailablePrefersUsableLenAndFallsBackToBuffered，新增 Len=-1、Buffered=0 的回退场景。
+- 断言无 pushback 时 BytesAvailable=0；读取一个字节并 UnreadByte 后结果为 1，验证 Buffered 的零值有效且 pushback 仍被计数。
+- 复用 dualAvailabilityReader；无生产代码修改、无新增测试函数/fixture/文件。
+- 测试提交：12d041a84e1e07d7f8db809555fa255487033169。
+- [ ] 专项、go test ./object -count=1、全仓 go test ./... -count=1 -v -timeout 10s 待本地执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
