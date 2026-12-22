@@ -34110,6 +34110,71 @@ func TestWriteStringOperatorsPreserveOperandsWhenWriterReturnsDataAndError(t *te
 	}
 }
 
+func TestWriteOperatorsRecoverAfterZeroByteWriteError(t *testing.T) {
+	writeErr := errors.New("temporary writer failure")
+	cases := []struct {
+		name     string
+		operator string
+		input    object.Object
+		want     []byte
+	}{
+		{name: "write", operator: "write", input: object.Object{Kind: object.IntegerKind, Value: int64('Q')}, want: []byte{'Q'}},
+		{name: "writestring", operator: "writestring", input: object.Object{Kind: object.StringKind, Value: object.NewString([]byte("data"))}, want: []byte("data")},
+		{name: "writehexstring", operator: "writehexstring", input: object.Object{Kind: object.StringKind, Value: object.NewString([]byte{0x0a, 0xff})}, want: []byte("0AFF")},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			output := &vmFailOnceWriter{err: writeErr}
+			file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			values := []object.Object{tc.input, {Kind: object.FileKind, Value: file}}
+			for _, value := range values {
+				if err := context.OperandStack.Push(value); err != nil {
+					t.Fatal(err)
+				}
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
+			if err := interpreter.Execute(program); !errors.Is(err, writeErr) {
+				t.Fatalf("first %s attempt error = %v; want %v", tc.operator, err, writeErr)
+			}
+			if len(output.written) != 0 {
+				t.Fatalf("output after failed first %s attempt = %q; want empty", tc.operator, output.written)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("%s changed operands after zero-byte failure: got %#v, want %#v", tc.operator, context.OperandStack.values, before)
+			}
+			if !file.CanWrite() {
+				t.Fatalf("%s failure made file unwritable", tc.operator)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("second %s attempt: %v", tc.operator, err)
+			}
+			if !bytes.Equal(output.written, tc.want) {
+				t.Fatalf("output after recovered %s = %x; want %x", tc.operator, output.written, tc.want)
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("%s stack after successful retry = %#v; want empty", tc.operator, context.OperandStack.values)
+			}
+		})
+	}
+}
+
 func TestWriteOperatorPreservesOperandsWhenWriterReturnsDataAndError(t *testing.T) {
 	writeErr := errors.New("writer published byte before reporting failure")
 	output := &vmDataAndErrorWriter{err: writeErr}
@@ -34516,6 +34581,21 @@ func TestBytesAvailableOperatorRejectsInvalidFilesAtomically(t *testing.T) {
 			}
 		})
 	}
+}
+
+type vmFailOnceWriter struct {
+	written []byte
+	err     error
+	failed  bool
+}
+
+func (w *vmFailOnceWriter) Write(data []byte) (int, error) {
+	if !w.failed {
+		w.failed = true
+		return 0, w.err
+	}
+	w.written = append(w.written, data...)
+	return len(data), nil
 }
 
 type vmZeroWriter struct {
