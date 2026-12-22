@@ -7685,3 +7685,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Add only confirmed regression coverage to existing vm/vm_test.go; no new test file.
 - [ ] Implement the smallest evidence-backed fix and validate locally where execution is available.
 - Status: planned; see docs/plans/2026-12-22-string-reader-transient-error-recovery-increment-2153.md. CI is ignored.
+
+### Increment 2153 audit progress
+- [x] Static audit confirms existing VM regressions intentionally discard bytes consumed by failed readstring/readhexstring attempts and retry from the next stream byte.
+- [x] Current implementations stage destination data and commit only on success/EOF, matching those assertions; no evidence-backed source defect found.
+- [ ] Focused local reproduction remains pending because the environment cannot resolve github.com. Do not make speculative changes.
