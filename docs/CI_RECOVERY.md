@@ -160,3 +160,27 @@ go test -p 1 ./... -count=1 -v -timeout 10s
 ```
 
 Do not mark tests as passing until both commands finish successfully. If the focused object package exposes an assertion failure, capture the complete failure and fix that specific behavior before the full suite. If the linker/compiler still reports disk exhaustion, verify that the selected drive has enough free space and that the printed Go paths point to it. This is a local environment recovery path; hosted CI results remain excluded per user instruction.
+
+
+## Increment 2256 — parallel Go test build exhausts Windows disk (2026-12-22)
+
+The latest local command, `go test ./... -count=1 -v -timeout 10s`, did not reach a complete test run. The Windows linker could not extend `$WORK\\b136\\parser.test.exe`, and the Go compiler could not write package archives for `object` and `vm`; each reported `There is not enough space on the disk`. This is a temporary-workspace/storage failure, not evidence of a source compile error or failing assertion. Ignore the partial package output and do not edit production code to address it.
+
+Use a volume with ample free space for both Go's temporary build workspace and cache. In PowerShell (replace `E:` with the actual roomy volume):
+
+```powershell
+Get-PSDrive C, E
+New-Item -ItemType Directory -Force E:\\go-tmp, E:\\go-cache | Out-Null
+$env:GOTMPDIR = 'E:\\go-tmp'
+$env:GOCACHE = 'E:\\go-cache'
+$env:TEMP = 'E:\\go-tmp'
+$env:TMP = 'E:\\go-tmp'
+go env GOTMPDIR GOCACHE GOMODCACHE
+Get-PSDrive E
+
+# Reduce simultaneous linker/compiler temporary files.
+go test -p 1 ./object -count=1 -v -timeout 10s
+go test -p 1 ./... -count=1 -v -timeout 10s
+```
+
+If the Go module cache (`go env GOMODCACHE`) is also on a nearly full volume, move or repopulate it on a volume with sufficient space before retrying; do not delete module source/cache blindly. `-p 1` reduces concurrent package builds but does not replace the need for free space. Preserve the complete output of each command. Mark runtime validation complete only after the focused and full commands finish with exit code zero. CI results remain ignored per project instruction.
