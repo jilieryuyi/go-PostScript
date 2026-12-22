@@ -8520,3 +8520,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保持 token/readline 留下的未标记延迟 EOF 不会被字符串读取擅自关闭。
 - [ ] 本地 gofmt -w object/file.go vm/operator.go；运行 TestFileReadOperatorsCloseAfterConsumingFinalInput、TestStringReadersDeferEOFWhenDestinationFillsExactly、TestTokenThenStringReadersPreserveDeferredEOFWithoutClosingFile、TestReadLineThenStringReadersAtEOFRespectCloseOwnership、相关 close-error 测试和完整 go test ./... -count=1 -v -timeout 10s。GitHub 文件接口不能执行 Go 测试，忽略 CI。
 - 状态：代码与计划已提交 main，Go 测试待本地验证。
+
+
+## Increment 2237 — 精确填满 EOF 与 readline 回推字节的归属
+- [x] 复核 Increment 2236：按“仅有 data+EOF 延迟态”判断归属不够，因为逐字节 Reader 在目标恰好填满时尚未探测 EOF；下一次调用观察的是普通 EOF，仍应按字符串读取入口的归属策略关闭。
+- [x] 新增 File.HasPendingByte()，让 readstring/readhexstring 在入口识别 readline/token 留下的回推字节。
+- [x] 两个字符串读取操作仅在入口没有上游延迟 EOF、也没有待消费回推字节时取得 EOF 关闭权；因此正常精确填满后续 EOF 可关闭，而 Bare-CR readline 回推路径不会错误关闭。
+- [x] EOF helper 在 closeDeferredDataEOF 策略允许时，对本次观察到的普通 EOF 或延迟 EOF 都执行关闭；继承的 EOF 则仍不关闭。
+- [x] 移除 Increment 2236 的额外 deferredDataEOFClose 标记和对应读写逻辑，避免跨调用遗留归属状态。
+- [ ] 本地 gofmt -w object/file.go vm/operator.go；运行三个本轮失败测试、token/readline 遗留 EOF 所有权测试、Close 错误传播测试和完整 go test ./... -count=1 -v -timeout 10s。当前接口不能执行 Go 测试；忽略 CI。
+- 状态：代码和计划已提交 main，测试待本地验证。
