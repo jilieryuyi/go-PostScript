@@ -5804,3 +5804,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用 object/object_test.go 既有测试函数与 sharedFlushAppendStream；无生产代码修改、无新增测试文件/函数/fixture。
 - 测试提交：`730db478ee631e00e59188eed26b2142bbd699c4`。计划提交：`ef13856d8be2524a4dcab4394d60688d82825239`。
 - [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2563 — TEST ADDED / GO TEST RUN PENDING
+- 在既有共享 ReadWrite 状态转换测试中覆盖 data+EOF 无 pushback、partial Flush 发布 b 后返回错误、随后追加写入 d 的组合。
+- 验证旧 staged 后缀 c 保留并与新写入按序形成 cd；下一次 partial Flush 发布 c 后仅剩 d，最终成功 Flush 消费累计输入 abcd 一次。
+- 验证 EOF ownership 在失败/重试期间不被旧 data EOF 污染，最终建立稳定 flushfile EOF，文件保持打开。
+- 复用 object/object_test.go 既有测试函数及 sharedFlushAppendStream；无生产代码修改、无新增测试文件/函数/fixture。
+- 测试提交：`38d59b18a13ce99ff34ea7b9b0a0edb7c3e7a570`；计划提交：`a3b1759321ddfcaa1f1c49cb6ca161d876fd2bbd`。
+- [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
