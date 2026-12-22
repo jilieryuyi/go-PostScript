@@ -9499,3 +9499,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 无生产代码变更；仍复用 `object/object_test.go`。
 - [ ] 定向测试及全仓测试待本地重新执行；本轮不宣称通过。
 - 修正提交：`e001a697abbaf3fa7a1bd514536794b2a3cf0eef`。
+
+
+### Increment 2313 — Shared ReadWrite Flush no-progress recovery
+
+- [x] 审计共享读写端点写入侧 Flush 成功后，输入侧 Flush 遇到连续空读时的状态转换。
+- [x] 扩展现有 shared Flush 测试辅助对象，支持脚本化空读。
+- [x] 在 `object/object_test.go` 增加回归：输出先成功发布，输入侧 100 次空读返回 `io.ErrNoProgress`，随后重试成功排空输入并稳定到达 EOF。
+- [x] 复用现有测试文件，没有新增测试文件。
+- [x] 未发现需要修改生产代码的确定性缺陷。
+- [ ] 定向测试、`go test ./object -count=1` 和全仓测试待本地执行；未宣称通过。
+- [x] 忽略 CI 结果。
+- 代码提交：`816a77cba5c5a295b0427b256cde93f2c0755ee2`。
+- 计划：`docs/plans/2026-12-22-shared-flush-no-progress-recovery-increment-2313.md`。
