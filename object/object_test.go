@@ -21179,7 +21179,7 @@ func TestConcurrentSharedFileCloseSerializesReadWriteAndFlush(t *testing.T) {
 				t.Errorf("%s = %v; want %s", result.name, err, result.want)
 			}
 		case <-time.After(time.Second):
-			t.Errorf("timed out waiting for %s completion", result.name)
+			t.Fatalf("timed out waiting for %s completion", result.name)
 		}
 	}
 	if stream.writeCalls != 1 || string(stream.written) != "before" ||
