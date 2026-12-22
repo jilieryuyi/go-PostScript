@@ -9314,3 +9314,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Completion: source and regression 100%; runtime verification pending.
 - Source commit: 9ae4a1f6613f3583d75bee8ee9644d1b64299080.
 - Test commit: aff0e31423351bd3a39695646e455b7f291c73a2.
+
+
+## Increment 2256 — Windows test build disk exhaustion
+- [x] Diagnosed linker `parser.test.exe` truncate failure and compiler archive write failures in `object`/`vm` as insufficient disk space in the Windows Go build workspace.
+- [x] Updated `docs/CI_RECOVERY.md`: redirect `GOTMPDIR`, `GOCACHE`, `TEMP`, and `TMP` to a roomy volume; inspect effective paths/free space; run focused and full tests with `-p 1`.
+- [ ] Runtime validation pending a successful local run with sufficient free space.
+- Completion: diagnosis/recovery documentation 100%; test verification pending. CI ignored.
