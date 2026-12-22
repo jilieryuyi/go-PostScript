@@ -6599,3 +6599,13 @@
 - Static scans show no old ExecutionStack.Peek, stale Dictionary.Get arity, private File field access, or malformed VM closure at the reported location.
 - Go tests were not executable in this environment; no claim of passing tests. Hosted CI ignored as requested.
 - Plan: `docs/plans/2026-12-22-file-regressions-vm-syntax-increment-2105.md`.
+
+
+## Increment 2106 — 2026-12-22: File pushback/Flush fixtures and VM syntax
+- Changed `File.UnreadByte` to retain `canUnread` while queuing the last-read byte. `hasPending` rejects another UnreadByte until the queued byte is consumed, after which the same byte can be unread again.
+- Corrected the `TestFileFlushRetriesAfterReaderReturnsDataAndError` sequence: the first underlying Read now returns data and the transient error together, so the test's first Flush error and one-call expectation match the fixture.
+- Verified the separate `TestFileFlushRecoversAfterDataAndErrorFromSameRead` fixture contains an explicit no-progress result; the deferred-error recovery branch consumes exactly one recovery read before returning the original error.
+- Investigated the VM parser diagnostic. The closure at the cited line 35429 is balanced in current main; a separate extra closing brace existed at the end of `TestFlushFileReadWriteRetriesBeforeDrainingInput` and has been removed.
+- A lexical scan over the complete `vm/vm_test.go` now finds balanced braces, brackets, and parentheses. This is static validation, not a substitute for `go test`.
+- Go tests remain unexecuted in this environment; CI ignored as requested.
+- Plan: `docs/plans/2026-12-22-file-pushback-flush-vm-syntax-increment-2106.md`.
