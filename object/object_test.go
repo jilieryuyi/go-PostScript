@@ -24288,6 +24288,61 @@ func TestReadWriteFilePartialSharedWriteClearsEOFAndPreservesWriteResult(t *test
 	}
 }
 
+	// A partial discard-unread write must also replace a data-bearing
+	// deferred EOF when a pushed-back final byte is queued. This combines
+	// the partial-commit and deferred-EOF transitions in one shared epoch.
+	for _, tc := range []struct {
+		name     string
+		writeErr error
+		wantErr  error
+	}{
+		{name: "partial write with error", writeErr: errors.New("partial discard write after deferred EOF"), wantErr: errors.New("partial discard write after deferred EOF")},
+		{name: "partial short write", wantErr: io.ErrShortWrite},
+	} {
+		t.Run("discard-unread "+tc.name+" clears deferred EOF", func(t *testing.T) {
+			stream := &sharedWriteCountStream{
+				writeCount: 1,
+				writeErr: tc.writeErr,
+				data: []byte("a"),
+				eofWithData: true,
+			}
+			file, err := NewFile(stream, stream, nil, FileReadWrite)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var one [1]byte
+			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+				t.Fatalf("Read with deferred EOF = %d, %q, %v; want 1, a, nil", n, one[0], err)
+			}
+			if !file.pendingDataEOF || file.pendingErr != io.EOF {
+				t.Fatalf("state after data+EOF Read: pendingDataEOF=%v pendingErr=%v; want deferred EOF", file.pendingDataEOF, file.pendingErr)
+			}
+			if err := file.UnreadByte(); err != nil {
+				t.Fatalf("UnreadByte before partial discard write: %v", err)
+			}
+			if !file.hasPending || file.pendingByte != 'a' {
+				t.Fatalf("pushback before partial discard write: pending=%v byte=%q; want queued a", file.hasPending, file.pendingByte)
+			}
+			if n, err := file.WriteDiscardingUnread([]byte("bc")); n != 1 || !errors.Is(err, tc.wantErr) {
+				t.Fatalf("partial WriteDiscardingUnread = %d, %v; want 1, %v", n, err, tc.wantErr)
+			}
+			if file.hasPending || file.canUnread || file.eof || file.pendingErr != nil || file.pendingDataEOF {
+				t.Fatalf("state after partial discard write: pending=%v canUnread=%v eof=%v pendingErr=%v pendingDataEOF=%v; want pushback and deferred EOF cleared",
+					file.hasPending, file.canUnread, file.eof, file.pendingErr, file.pendingDataEOF)
+			}
+			if available, err := file.BytesAvailable(); err != nil || available != 1 {
+				t.Fatalf("BytesAvailable after partial discard write = %d, %v; want committed prefix only", available, err)
+			}
+			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+				t.Fatalf("Read committed prefix = %d, %q, %v; want 1, b, nil", n, one[0], err)
+			}
+			if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+				t.Fatalf("Read after committed prefix = %d, %v; want EOF", n, err)
+			}
+		})
+	}
+}
+
 func TestReadWriteFileCloseReleasesPushbackAndDeferredEOFAfterFlushFailure(t *testing.T) {
 	flushErr := errors.New("close output flush failure")
 	stream := &sharedEOFAppendStream{data: []byte("a")}
