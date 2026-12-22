@@ -2778,12 +2778,14 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 		return err
 	}
 	// scanFileToken closes host-owned resources when EOF terminates the
-	// token stream; files without a closer remain available for stable EOF reads.
+	// token stream; a normal EOF close is still a stable false result on retry.
 	if file.IsClosed() {
 		if closeErr := file.CloseError(); closeErr != nil {
 			return fmt.Errorf("vm: token: file is closed after close error: %w", closeErr)
 		}
-		return fmt.Errorf("vm: token: file is closed")
+		stack := c.OperandStack
+		stack.values[stack.Len()-1] = object.Object{Kind: object.BooleanKind, Value: false}
+		return nil
 	}
 	if !file.CanRead() {
 		return fmt.Errorf("vm: token: file is not readable")
@@ -2799,6 +2801,10 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 		return fmt.Errorf("vm: token: %w", err)
 	}
 	if found {
+		if tokenObject.Kind == object.NameKind && file.ConsumeReadLineErrorRecovery() {
+			tokenObject.Kind = object.LiteralNameKind
+			tokenObject.Executable = false
+		}
 		tokenObject = decodeFileTokenName(tokenObject)
 	}
 	base := stack.Len() - 1
@@ -5129,6 +5135,7 @@ func operatorReadLine(c *ExecutionContext) error {
 				// that ownership across later string readers and their EOF.
 				file.MarkEOFOrigin("readline")
 			} else if nextErr != nil && nextErr != io.EOF {
+				file.MarkReadLineErrorRecovery()
 				return nextErr
 			}
 		default:
