@@ -25655,8 +25655,14 @@ func TestReadWriteFileDiscardingUnreadRetriesSharedWriteErrorBeforeDeferredReadE
 		if got := stream.data[len(stream.data)-1]; got != tc.want {
 			t.Fatalf("last committed byte after WriteDiscardingUnread(%q) = %q; want %q", tc.input, got, tc.want)
 		}
-		if file.hasPending {
-			t.Fatalf("WriteDiscardingUnread(%q) retained pushed-back byte %q; want it discarded after committed output", tc.input, file.pendingByte)
+		if file.hasPending || file.canUnread {
+			t.Fatalf("state after WriteDiscardingUnread(%q): pending=%v canUnread=%v; want discarded pushback and revoked unread eligibility", tc.input, file.hasPending, file.canUnread)
+		}
+		if err := file.UnreadByte(); err == nil || !strings.Contains(err.Error(), "no byte is available to unread") {
+			t.Fatalf("UnreadByte after WriteDiscardingUnread(%q) = %v; want unavailable-byte error", tc.input, err)
+		}
+		if file.hasPending || file.canUnread {
+			t.Fatalf("state after rejected UnreadByte for %q: pending=%v canUnread=%v; want both false", tc.input, file.hasPending, file.canUnread)
 		}
 		if !errors.Is(file.pendingErr, readErr) {
 			t.Fatalf("pending read error after WriteDiscardingUnread(%q) = %v; want original deferred error", tc.input, file.pendingErr)
