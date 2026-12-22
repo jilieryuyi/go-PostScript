@@ -35997,6 +35997,31 @@ func TestFileStringReadersPropagateCloseErrorsAfterPartialEOF(t *testing.T) {
 	}
 }
 
+func TestReadStreamByteDeferredDataEOFClosesCallerOwnedStringFiles(t *testing.T) {
+	for _, operator := range []string{"readstring", "readhexstring"} {
+		t.Run(operator, func(t *testing.T) {
+			closeErr := errors.New("deferred data EOF close failed")
+			closer := &vmFailingCountingCloser{err: closeErr}
+			file, err := object.NewFile(&vmDataAndErrorReader{data: []byte("A"), err: io.EOF}, nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := readStreamByteWithDeferredEOFClose(file, operator); err != nil {
+				t.Fatalf("read data byte: %v", err)
+			}
+			if !file.HasDeferredDataEOF() {
+				t.Fatal("file did not retain deferred data-bearing EOF")
+			}
+			if _, err := readStreamByteWithDeferredEOFClose(file, operator); !errors.Is(err, closeErr) {
+				t.Fatalf("deferred EOF error = %v; want close error", err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("file lifecycle: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
+
 func TestReadStreamByteEOFPolicyKeepsCallerOwnedStringFilesOpen(t *testing.T) {
 	for _, operator := range []string{"readstring", "readhexstring"} {
 		t.Run(operator, func(t *testing.T) {
