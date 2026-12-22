@@ -7266,5 +7266,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify safe zero/terminal query values and errors for operations requiring a live File; no production change or new test file.
 - [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, and coverage.
 - [x] Ignore hosted CI results per user instruction.
-- Plan archive: `docs/plans/2026-12-22-nil-file-receiver-contract-increment-2099.md`.
+- Plan archive: `docs/plans/2026-12-22-nil-file-receiver-contract-increment-2100.md`.
 - Test commit: `9c216fd1a38828f2cda13ab78b6697a1d479b9e5`.
