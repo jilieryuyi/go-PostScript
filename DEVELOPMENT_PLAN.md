@@ -12838,8 +12838,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 vm/vm_test.go 增加 TestExitInsideStoppedNestedInRepeatForallPreservesOuterForall，验证 exit 穿越 stopped 后终止最近 repeat。
 - [x] 修正操作数预期：exit 的目标 repeat 位于 stopped 外部，因此退出会一并展开 stopped 操作；stopped 不会返回 false。每个 forall 元素只保留输入元素和 stopped 内先压入的 5，最终为 10/5/20/5。
 - [x] 检查执行栈、backing slots 和 context 执行栈引用清理；不修改生产代码、不新增测试文件。
-- [ ] 修正后的测试等待用户重新运行反馈；CI 忽略。
-- 完成度：断言修正已提交，验证待反馈（约 90%）。
+- [x] 用户反馈当前 main 的全量 Go 测试全部通过；不重复执行。CI 忽略。
+- 完成度：100%。
 - 原测试提交: a250637819dcf79720ad92d3bdf3d7f5a2e5d386；断言修正: 7164141d7baa158fcbc4adfcb747790a251116d3。
 
 
@@ -12848,8 +12848,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 增加 `TestExitInsideForNestedInStoppedRepeatForallPreservesOuterScopes`，覆盖 forall → repeat → stopped → for → exit。
 - [x] 使用两个 forall 元素、每轮两次 repeat；断言 exit 只终止最近 for，stopped 返回 false，外层 repeat/forall 继续。
 - [x] 断言 for 当前迭代值保留、exit 后对象丢弃，以及执行栈/backing slots/context 执行栈清理；未修改生产代码、未新增测试文件。
-- [ ] 定向及全量 Go 测试等待用户反馈；CI 忽略。
-- 完成度：测试和计划已提交，验证待反馈（约 85%）。
+- [x] 用户反馈当前 main 的全量 Go 测试全部通过；不重复执行。CI 忽略。
+- 完成度：100%。
 - 测试提交：`a10434f17876104a1f53f3840acd41b708d6d45b`。
 - 计划：`docs/plans/2026-12-23-vm-for-exit-through-stopped-repeat-forall-increment-2643.md`。
 
