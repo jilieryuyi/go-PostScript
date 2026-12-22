@@ -14669,8 +14669,10 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
 		}
 		if err := file.UnreadByte(); err != nil { t.Fatal(err) }
-		stream.data = []byte("b")
 		stream.readErr = readErr
+		if n, err := file.Write([]byte("b")); n != 1 || err != nil {
+			t.Fatalf("Write appended data = %d, %v; want 1, nil", n, err)
+		}
 		var two [2]byte
 		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "ab" {
 			t.Fatalf("Read pushback with appended data = %d, %q, %v; want 2, ab, nil", n, two[:n], err)
