@@ -6712,3 +6712,5 @@
 - Corrected a separate false-positive test setup: the aload overflow case configured an operand limit of 4 with two operands already on the stack and a two-element array, leaving exactly two free slots. It therefore was not an overflow. The test now uses limit 3, leaving only one free slot.
 - Commits: `acafb930af0330d3a983df0c9d1e0f2098e3c119` (restore shared Array access state), `cd896bc33d761300b667641d4ddaa4978da67c94` (object access tests), `bde067ce8f1fd5cc719916e3b609acd6680b4fc4` (VM nested view tests), plus the pending overflow-fixture and plan/log commits.
 - Go tests were not executable through the remote GitHub editing connector. Re-run focused and full tests on synchronized main; CI ignored.
+
+- Final test fixture commits: `4fe8dd64d5a07acc7958c5c3d35bdc5986438311` and `8c5de22fec13509101c678e1e1a7374fa95abedb`; the final main state restores the unrelated test constructor and sets only the interval-view overflow case to operand limit 3.
