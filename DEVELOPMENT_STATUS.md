@@ -5925,3 +5925,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用既有 fixture；无新增文件/fixture，无生产代码修改。
 - 测试提交：`acc71be3c61baa391e87bdddafa6be5c547891ed`。
 - [ ] Go 测试待执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2577 — TEST ADDED / GO TEST RUN PENDING
+
+- 新增连续两次 partial writer Flush error 的 shared ReadWrite 回归：初始 data+non-EOF error 与 pushback 保持，staged `bcd` 分三次发布。
+- 前两次 Flush 分别发布 `b`、`c` 并返回 writer error；断言每次后缀、pushback、deferred error 均准确保留。
+- 第三次发布 `d` 后，input drain 仍返回原始 deferred error；随后按 pushback → error → `bcd` 顺序读取。
+- 验证底层读取历史 `abcd`，发布字节只消费一次，最终 EOF ownership 为 `flushfile`。
+- 测试提交：`d1d79d9afedea39841585aaea12a3cfd50aebb2d`；无新增文件/fixture、无生产代码修改。
+- [ ] Go 测试待执行；CI 结果忽略。完成度约 85%。
