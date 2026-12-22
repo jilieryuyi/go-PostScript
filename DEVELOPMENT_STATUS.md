@@ -5039,3 +5039,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused object/object_test.go; no new test file and no production-code change.
 - [ ] Focused, object-package, and full local Go tests pending; CI results ignored.
 - Test commit: 619c3043ce460d106e8ded065cfac074a3df56c1.
+
+
+## Increment 2465 — IMPLEMENTED / VALIDATION PENDING
+- [x] Flush now revokes stale unread eligibility when Buffered reports a negative count, Discard reports an impossible count, or Read returns a negative/oversized count.
+- [x] Pending wrapper pushback and shared coalescing state remain preserved for retry; only stale unread eligibility is revoked.
+- [x] Extended existing invalid-count regressions in object/object_test.go, including repeated shared invalid counts; no new test file.
+- [ ] Focused, object-package, and full local Go tests pending; CI results ignored.
+- Source commit: 749b217175b6ec5f2a7319cb78ccaa615fe742ae.
+- Test commit: 952173f1232eba9b1e564eb4b04467b646982f2e.
