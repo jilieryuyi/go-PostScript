@@ -38271,8 +38271,14 @@ func TestReadLineBareCRPushbackIsConsumedByStringReaders(t *testing.T) {
 			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(make([]byte, 1))}); err != nil {
 				t.Fatal(err)
 			}
-			if err := interpreter.Execute(readerProgram); err != nil {
-				t.Fatalf("%s trailing byte: %v", tc.operator, err)
+			trailingProgram := readerProgram
+			if tc.operator == "readhexstring" {
+				// readhexstring intentionally skips whitespace; use readstring to
+				// prove that the byte after the decoded hex value remains unread.
+				trailingProgram = &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readstring", Executable: true}}}
+			}
+			if err := interpreter.Execute(trailingProgram); err != nil {
+				t.Fatalf("read trailing byte after %s: %v", tc.operator, err)
 			}
 			trailing := context.OperandStack.values[0].Value.(*object.String)
 			trailingBytes, err := trailing.Bytes()
@@ -38292,8 +38298,8 @@ func TestReadLineBareCRPushbackIsConsumedByStringReaders(t *testing.T) {
 			if err := interpreter.Execute(readerProgram); err != nil {
 				t.Fatalf("%s deferred EOF: %v", tc.operator, err)
 			}
-			if !file.IsClosed() || closer.calls != 1 {
-				t.Fatalf("file lifecycle after deferred EOF = %v / %d; want closed / 1", file.IsClosed(), closer.calls)
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after %s EOF = %v / %d; want caller-owned open file / 0", tc.operator, file.IsClosed(), closer.calls)
 			}
 		})
 	}
@@ -38348,7 +38354,7 @@ func TestReadLineBareCRPushbackIsConsumedByToken(t *testing.T) {
 		t.Fatalf("token stack = %#v; want token and true", context.OperandStack.values)
 	}
 	token, tokenOK := context.OperandStack.values[0], context.OperandStack.values[1]
-	if token.Kind != object.LiteralNameKind || token.Value != "next" ||
+	if token.Kind != object.NameKind || token.Value != "next" || !token.Executable ||
 		tokenOK.Kind != object.BooleanKind || tokenOK.Value != true {
 		t.Fatalf("token after readline = %#v / %#v; want next / true", token, tokenOK)
 	}
