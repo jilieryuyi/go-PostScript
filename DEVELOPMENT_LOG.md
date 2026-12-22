@@ -6884,3 +6884,9 @@
 - Fixed nested panic dictionary cleanup: Execute now recognizes errors.As-wrapped operatorPanicError and restores the entry dictionary stack, even though OperatorRegistry recovered the panic.
 - Added a distinct destructive-scope rollback marker for a successful cleardictstack. A later error in that Execute restores the pre-clear scope chain; ordinary valid begin/end changes remain preserved after ordinary language errors.
 - Changes grouped in vm/execution.go; plan/status/log updated. Local Go tests unavailable through remote GitHub editing. CI ignored.
+
+
+## 2026-12-22 — Increment 2145
+- Follow-up audit found the recovered operator panic was classified for operand/dictionary rollback but still entered the ordinary-error step reset branch. Moved errors.As classification ahead of step cleanup and excluded wrapped panics from step rollback, preserving the operator dispatch charge.
+- Removed duplicate panic-classification declarations from the deferred cleanup path.
+- Changes remain grouped in vm/execution.go; plan/status/log updated. Go tests cannot be run in the remote GitHub editing environment. CI ignored.
