@@ -4681,10 +4681,7 @@ func readStreamByteWithEOFPolicy(file *object.File, operator string, closeAtEOF 
 		return 0, io.EOF
 	}
 	if err == io.EOF {
-		// readstring and readhexstring operate on caller-owned files. The
-		// readline CR lookahead also preserves ownership because EOF is only
-		// used to disambiguate CR from CRLF, not returned as the line result.
-		if closeAtEOF && operator != "readstring" && operator != "readhexstring" {
+		if closeAtEOF {
 			if closeErr := file.Close(); closeErr != nil {
 				return 0, fmt.Errorf("vm: %s: close at EOF: %w", operator, closeErr)
 			}
@@ -4764,7 +4761,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// a complete pair of input digits.
 	filled := false
 	for len(decoded) < target.Len() {
-		value, readErr := readStreamByte(file, "readhexstring")
+		value, readErr := readStreamByteWithEOFPolicy(file, "readhexstring", false)
 		if readErr == io.EOF {
 			if hasHigh {
 				decoded = append(decoded, high<<4)
@@ -4957,7 +4954,7 @@ func operatorReadString(c *ExecutionContext) error {
 
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
-		value, readErr := readStreamByte(file, "readstring")
+		value, readErr := readStreamByteWithEOFPolicy(file, "readstring", false)
 		if readErr == io.EOF {
 			// readstring reports EOF through its boolean result. The caller
 			// retains ownership of the file and may close it explicitly.
