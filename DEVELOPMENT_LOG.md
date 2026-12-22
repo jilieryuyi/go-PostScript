@@ -6687,3 +6687,12 @@
 - Fixed the remaining `BytesAvailable()==0` case for data-bearing deferred EOF. The old guard required `f.eof` to be true; the new guard keys directly off `pendingErr == io.EOF` and absence of wrapper pushback, so an underlying `Len()==0` cannot override the known EOF state. Pushback still follows the count path and is reported as one byte.
 - Verified current `vm/vm_test.go` already contains `byte(totalSize & 0xff)` at line 36566. The reported `byte(2056)` overflow cannot originate from the current main content and indicates a stale local checkout.
 - Commit: `d9478d6843584b5a6010d3137725d9c1387e7cab`. Tests unavailable in remote editor; CI ignored.
+
+
+## 2026-12-22 — Increment 2118
+- Fixed managed Array view access isolation: `Array.Slice` now snapshots the source view's access mode into a new accessState while continuing to share backing element storage. This matches the existing composite access-snapshot tests and lets a backing observer remain readable when a nested view is restricted.
+- Fixed `operatorAstore` permission-check order: managed array destination write access is validated before `runtimeArray` attempts to read/snapshot elements. No-access and read-only destinations fail without reading their contents or mutating operands/backing storage.
+- Reused existing tests in `object/object_test.go` and `vm/vm_test.go`; no additional test files.
+- Audited both reported shared File Flush cases. Current main's successful Flush drains until EOF, sets `eof`, latches `pendingErr=io.EOF`, and `BytesAvailable` returns -1 when no pushback byte remains. The reported 0 result is not supported by the fetched source path, so no speculative File code change was made.
+- Commits: `47dfeb0e3c5d0683d3bb274f04b2d82a1c30dac8` (object composite access), `de250c3c42c929c25dee9cb24b2bae4d78b578b1` (VM astore permission order), `416c24cbbb47c409fd0fc241748a64ecf834f050` (increment plan).
+- Tests were not executed in the remote GitHub editing environment. Runtime validation remains pending on a synchronized local checkout; CI ignored.
