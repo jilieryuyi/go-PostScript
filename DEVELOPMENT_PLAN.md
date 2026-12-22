@@ -7653,3 +7653,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add a regression test proving ordinary errors preserve both caller operands and values produced before the error, while execution resources are released and the interpreter remains reusable.
 - [ ] Run focused transaction/array/repeat tests and the full Go suite on a synchronized checkout; CI ignored.
 - Status: source and regression test committed; local runtime verification pending.
+
+
+## Increment 2143 — Nested error state and scope preservation
+- [x] Roll back consumed execution steps for ordinary failed programs and recovered panics, while retaining charges for actual execution-budget exhaustion.
+- [x] Preserve valid dictionary scopes opened before a later language error; roll back only structurally corrupted/replaced dictionary stacks.
+- [x] Correct the execute-only array order assertion to inspect stack depth without popping in reverse order; execution remains source ordered.
+- [ ] Run focused nested-error, dictionary-scope, panic/budget, and exec-array tests plus full Go suite; CI ignored.
+- Status: source and regression expectation committed; local runtime verification pending.
