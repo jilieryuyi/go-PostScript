@@ -8945,3 +8945,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local Go runtime verification pending; ignore CI.
 - Status: static audit complete; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-bytes-available-state-consistency-increment-2498.md`.
+
+
+### Increment 2499 — File.Read state machine and UnreadByte lifecycle audit
+- [x] Audit data/error/EOF, zero-progress, invalid-count, and zero-length Read behavior.
+- [x] Audit deferred-error ordering, pushback restoration, and UnreadByte eligibility transitions.
+- [x] Audit shared endpoint EOF reopening and pushback/coalescing order.
+- [x] Existing Object tests cover the reviewed combinations; no redundant tests or source edits.
+- [ ] Local Go runtime verification pending; ignore CI.
+- Status: static audit complete; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-file-read-state-machine-audit-increment-2499.md`.
