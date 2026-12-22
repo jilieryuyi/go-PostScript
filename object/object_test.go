@@ -30076,6 +30076,9 @@ type blockingWriteCloseEndpoint struct {
 	flushStarted chan struct{}
 	closeStarted chan struct{}
 	releaseOnce  sync.Once
+	writeOnce    sync.Once
+	writeCalls   int
+	written      []byte
 	flushCalls   int
 	closeCalls   int
 }
@@ -30087,8 +30090,12 @@ func (w *blockingWriteCloseEndpoint) unblock() {
 func (w *blockingWriteCloseEndpoint) Read([]byte) (int, error) { return 0, io.EOF }
 
 func (w *blockingWriteCloseEndpoint) Write(p []byte) (int, error) {
-	close(w.writeStarted)
-	<-w.writeRelease
+	w.writeCalls++
+	w.written = append(w.written, p...)
+	w.writeOnce.Do(func() {
+		close(w.writeStarted)
+		<-w.writeRelease
+	})
 	return len(p), nil
 }
 
@@ -30102,6 +30109,77 @@ func (w *blockingWriteCloseEndpoint) Close() error {
 	w.closeCalls++
 	close(w.closeStarted)
 	return nil
+}
+
+func TestFileWriteDiscardingUnreadWaitsForInFlightSharedWrite(t *testing.T) {
+	stream := &blockingWriteCloseEndpoint{
+		writeStarted: make(chan struct{}),
+		writeRelease: make(chan struct{}),
+		flushStarted: make(chan struct{}),
+		closeStarted: make(chan struct{}),
+	}
+	t.Cleanup(stream.unblock)
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	firstResult := make(chan error, 1)
+	go func() {
+		n, err := file.Write([]byte("first"))
+		if err == nil && n != len("first") {
+			err = fmt.Errorf("initial Write() = %d, nil; want %d", n, len("first"))
+		}
+		firstResult <- err
+	}()
+	select {
+	case <-stream.writeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("initial Write did not enter the blocking shared endpoint")
+	}
+
+	discardResult := make(chan error, 1)
+	go func() {
+		n, err := file.WriteDiscardingUnread([]byte("discard"))
+		if err == nil && n != len("discard") {
+			err = fmt.Errorf("WriteDiscardingUnread() = %d, nil; want %d", n, len("discard"))
+		}
+		discardResult <- err
+	}()
+	select {
+	case err := <-discardResult:
+		t.Fatalf("WriteDiscardingUnread completed while shared Write was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+	if stream.writeCalls != 1 || string(stream.written) != "first" {
+		t.Fatalf("endpoint writes while first Write blocked: calls=%d data=%q; want 1 / first",
+			stream.writeCalls, stream.written)
+	}
+
+	stream.unblock()
+	select {
+	case err := <-firstResult:
+		if err != nil {
+			t.Fatalf("in-flight shared Write: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for initial shared Write")
+	}
+	select {
+	case err := <-discardResult:
+		if err != nil {
+			t.Fatalf("WriteDiscardingUnread after shared Write: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for queued WriteDiscardingUnread")
+	}
+	if stream.writeCalls != 2 || string(stream.written) != "firstdiscard" {
+		t.Fatalf("shared endpoint writes: calls=%d data=%q; want 2 / firstdiscard",
+			stream.writeCalls, stream.written)
+	}
+	if file.IsClosed() {
+		t.Fatal("WriteDiscardingUnread unexpectedly closed the shared File")
+	}
 }
 
 func TestFileFlushWaitsForInFlightSharedWrite(t *testing.T) {
