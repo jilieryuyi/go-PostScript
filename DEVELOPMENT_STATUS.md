@@ -2825,3 +2825,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
 - Plan archive: docs/plans/2026-12-22-closefile-combined-errors-invariants-increment-2092.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+## Increment 2093 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added table-driven VM coverage for read-only, write-only, and read-write access modes with endpoints lacking Flush support.
+- [x] Covered an absent optional io.Closer; closefile succeeds without a host Close call.
+- [x] Verified access capabilities before and after close, preserved lower stack sentinel, and exactly-once/no-op closer behavior.
+- [x] Reused vm/vm_test.go; no new test file or production change.
+- [x] Source commit: deb7880ab2520dd9eb9a0028beaa17199bc99cb6.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Plan archive: docs/plans/2026-12-22-closefile-access-mode-endpoint-matrix-increment-2093.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
