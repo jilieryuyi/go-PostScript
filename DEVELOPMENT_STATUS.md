@@ -5820,3 +5820,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 根因是原 reader fixture 不实现 Len/Buffered，BytesAvailable 合法返回 -1（未知）；原断言错误要求其返回 1。生产逻辑无需修改。
 - 测试提交：`47f0e9e31f7e5bb5cd753ad6b71b8f412974bccd`；计划提交：`9a5f89de71e2b169e9d0ca2b7c5eddbf663c74d5`。
 - [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2565 — TEST FIX COMMITTED / GO TEST RUN PENDING
+- 修复上轮 fixture 调整不完整的问题：reader 与 writer 现共用同一个 availabilityStream 实例。
+- 根因是 reader wrapper 与原始 stream 分别传入 NewFile，破坏 sameFileEndpoint 检测，sharedIO=false；Flush 未走共享端点状态更新路径。
+- 测试提交：`559d6fe4f37660c67ee1465fd7fcbdb485a3018d`；计划提交：`f958e064fcd4de2aa57e76eebf9c362c52d357f6`。
+- [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
