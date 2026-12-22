@@ -8168,3 +8168,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 测试工作树同步到 `origin/main`，至少包含修复提交 `e6bce90c8f8a77ed328aeafbdd7afee546777ff9`，并提供 `git rev-parse HEAD`。同步后按新的失败文本继续定位。
 - 状态：当前 main 源码复核完成；未发现可据此追加的代码修复。Go 测试无法在 GitHub connector 环境执行；忽略 CI。
 - 计划续记：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
+
+ 
+## Increment 2197 — BOS 断言仍打印完整 wrapper 对象
+- [x] 重新核对 main 的 `vm/vm_test.go`，blob SHA 仍为 `80b72940dd70237927ca46c31ee1f76e366393e5`。
+- [x] 目标 ReaderError 测试已通过 `*object.Array.Len/Get` 提取根元素，并对 `bosValues` 断言；当前失败消息在第 37784 行，打印 `bosValues`。
+- [x] 本轮报告第 37767 行仍打印完整 `object.Object{Kind:0xb, Value:(*object.Array)...}`。虽然行号变化，但与当前 main 的失败消息参数仍不匹配。
+- [ ] 在实际执行测试的工作树核实 `git rev-parse HEAD` 以及目标测试的数组提取分支；如仍失败，提供该行附近源码与新的完整错误。避免重复修改解码器或已修复断言。
+- 状态：源码核对与计划记录完成；无法在 GitHub connector 环境执行本地 Go 测试；忽略 CI。
+- 详细记录：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
