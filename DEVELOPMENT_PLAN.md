@@ -8685,3 +8685,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在用户本地完成磁盘空间处理后，执行 `go test ./object -run TestCompositeEmptySnapshotNilnessAcrossConstructorsAndViews -count=1 -v`，随后执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI。
 - 状态：代码无需重复修改；测试环境阻塞已记录，等待本地重新执行。
 - 参考代码提交：53291a26dc45fe1c879605c4cac2de3f4d134702；当前 main HEAD（计划更新前）：34008dfaecde9257a635d1caeb4378bac3a92da4。
+
+
+### Increment 2274 — 修正执行错误计费与 Operator panic 操作数恢复
+
+- [x] 定位普通 Operator 错误后步骤数归零的根因：Execute 的延迟清理在非 ErrExecutionLimit 错误时将 context.steps 回滚到入口快照，覆盖了 OperatorRegistry.Execute 已实际计费的 dispatch。
+- [x] 移除 Execute 错误路径对已消耗步骤的回滚；预算只由 Tick 增加，达到预算上限后仍保持精确计数。Stopped marker 完成时的 Push 溢出保留此前执行步骤，不额外虚增步骤。
+- [x] 修正 Operator panic 的操作数恢复边界：保留此前已执行的普通字面对象，同时回滚此前成功 Operator 的事务性操作数效果；若当前 panic callback 在其输入栈基础上追加操作数，则保留这些 callback-local push，兼容既有回调副作用测试。
+- [x] 继续复用 vm/vm_test.go 现有错误恢复、Stopped、panic、嵌套 Execute 和 OperatorRegistry 计费测试，不新增测试文件。
+- [ ] 定向执行 TestRecoverableOperatorErrorAllowsInterpreterReuse、TestStoppedCompletionStackOverflowPreservesOperandsAndCleansExecutionState、TestPanickingOperatorClearsPendingWorkAndAllowsInterpreterReuse，以及 TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries、TestExecuteFailureClearsPendingExecutionReferencesAndAllowsReuse、嵌套 panic 回滚用例。
+- [ ] 执行完整 go test ./... -count=1 -v -timeout 10s；忽略 CI 运行结果。当前仅通过 GitHub 文件接口修改代码，未执行本地 Go 测试。
+- 状态：生产代码修复已提交 main；专项与全量 Go 测试待验证。
+- 提交：f1b4d8416933299186a6a8d2f3e33fb663eb90a4。
