@@ -3208,3 +3208,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Verified existing vm/vm_test.go regressions encode discard-on-error and retry-from-next-byte semantics.
 - [x] Static implementation matches those assertions; no source or test change justified.
 - [ ] Focused local reproduction pending; CI ignored.
+
+
+## Increment 2154 — IMPLEMENTED / LOCAL VALIDATION BLOCKED
+- [x] Fixed `readStreamByte`: readstring/readhexstring no longer bypass EOF-triggered File.Close.
+- [x] EOF close failures propagate before partial string/operand-stack commit, including readhexstring's pending high nibble.
+- [x] A retry after a deferred transient read error consumes later data, then closes exactly once when EOF is observed.
+- [x] Reused existing `vm/vm_test.go` regressions; no new test file.
+- [ ] Focused and full Go tests not run: this execution environment cannot resolve github.com for a local clone. CI results ignored as requested.
+- Commit: `f374292a5e589c4c0b365368f65ba34b92c07aa6`.
+- Plan: `docs/plans/2026-12-22-string-reader-eof-close-lifecycle-increment-2154.md`.
