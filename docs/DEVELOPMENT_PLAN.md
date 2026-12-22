@@ -8119,3 +8119,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Run focused object and VM regressions, then the full suite; verify all 52 reported failures are resolved or classify remaining failures from complete output.
 - [x] No new test files; CI results ignored.
 - Status: code and regression changes committed; runtime verification pending.
+
+
+## Increment 2259 — Coalesce shared pushback with reopened input
+- [x] Fixed `File.Read` so a queued byte on a shared endpoint is coalesced with newly readable bytes after a successful write or writer Flush reopens the input epoch.
+- [x] Preserve one-byte delivery when a deferred error/EOF is pending, EOF remains active, or the caller supplied a one-byte buffer; this protects `read`/`bytesavailable` deferred-EOF semantics.
+- [x] The three newly supplied object failures share this root cause: the read path unconditionally returned a shared pushback byte before consulting the reopened endpoint.
+- [ ] Run the three focused object regressions and full suite; the latest report also contains a separate VM package disk-full compile failure.
+- [x] No new test files; existing object tests cover failed Flush, full shared Write, and partial shared Write with pushback.
+- Status: source fix committed; runtime verification pending. CI ignored.
