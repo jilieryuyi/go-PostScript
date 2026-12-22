@@ -5606,3 +5606,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 同时覆盖 queued pushback 与 deferred data EOF 并存时的两种空写，确认 pushback、coalescing 标志及 EOF 状态不变。
 - 无生产代码修改、无新增测试函数/fixture/文件。测试提交：`83e0cf66cc25bfe281ac759e367c93acf746fb38`，随后修正 pushback 初始 coalescing 期望：`711107be26657fd279a6abde79b242d2ce229258`。
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2535 — TEST EXTENDED / GO TEST RUN PENDING
+- 扩展现有共享写入序列测试，覆盖普通 `Write` 零进度并返回 writer error 的路径（区别于已有 `WriteDiscardingUnread` 路径）。
+- 在 queued pushback + deferred non-EOF reader error 并存时，确认普通零进度写保留 pushback/error、撤销旧 UnreadByte 资格；BytesAvailable 仅计 pushback，Read 顺序为 pushback → 原始 reader error；错误交付后可写入并读取新数据。
+- 复用 `sharedWriteCountStream` 与现有测试函数，无生产代码修改、无新增测试函数/fixture/文件。测试提交：`de7e7763899739c0335e3bbe64b5001c93bd4910`。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
