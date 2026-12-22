@@ -8676,3 +8676,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 运行 `go test ./object -run TestCompositeEmptySnapshotNilnessAcrossConstructorsAndViews -count=1 -v`，再运行完整 `go test ./... -count=1 -v -timeout 10s`。本次日志中 lexer 链接及 vm 编译均报告磁盘不足，须先释放 Windows 系统盘/Go 临时目录空间；这些构建中断不能作为测试结论。忽略 CI。
 - 状态：快照实现修复已提交 main；专项及全量测试待本地执行。
 - 提交：53291a26dc45fe1c879605c4cac2de3f4d134702。
+
+
+## Increment 2253 — 记录全量测试的磁盘空间阻塞并明确恢复步骤
+- [x] 复核最新 main：Increment 2252 的四个空快照 API 均已返回非 nil 空切片；对应测试仍断言非 nil 且长度为零，代码与测试契约一致。
+- [x] 分析最新全量测试日志：失败集中在 Windows Go 编译/链接临时产物写入（lexer.test.exe、object 的 _pkg_.a、vm 的 _pkg_.a），均为系统盘/Go 临时目录空间不足；没有新的代码级失败证据。
+- [x] 明确恢复步骤：在空间充足的磁盘建立独立 TMP/TEMP、GOTMPDIR、GOCACHE，清理测试缓存后先执行 object 空快照专项测试，再执行完整测试；不得将因磁盘写入失败而中断的运行标记为通过或代码失败。
+- [ ] 在用户本地完成磁盘空间处理后，执行 `go test ./object -run TestCompositeEmptySnapshotNilnessAcrossConstructorsAndViews -count=1 -v`，随后执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI。
+- 状态：代码无需重复修改；测试环境阻塞已记录，等待本地重新执行。
+- 参考代码提交：53291a26dc45fe1c879605c4cac2de3f4d134702；当前 main HEAD（计划更新前）：34008dfaecde9257a635d1caeb4378bac3a92da4。
