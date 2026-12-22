@@ -7432,3 +7432,10 @@
 - 未发现需要修改生产代码的缺陷；无新增测试源文件。
 - 测试提交：7972c6fdf34b18ba0bdb2547ea0b36933d1b6319；断言修正：0081ce811fcc149e91b41145781526f26a380c2b。
 - GitHub 接口不能执行 Go 命令，定向、object 包及全仓测试仍待本地执行；CI 忽略。
+
+## 2026-12-22 — Increment 2289：Procedure Object 复制测试 ReadOnly 断言修正
+- 用户反馈 TestProcedureObjectCopiesPreserveIdentityAccessState 失败，失败文本表明 ReadOnly copied view 的 Get(0) 被测试错误地视为应拒绝。
+- PostScript Array 的 ReadOnly 权限允许读取、禁止写入；ExecuteOnly/NoAccess 才拒绝 Get。复核 object/composite.go 的 Get 实现及当前测试后，明确断言 ReadOnly Get(0) 成功，并单独检查错误和 Integer 值。
+- 仅修改既有 object/object_test.go；无生产代码变更、无新增测试源文件。
+- 提交：8379f74e93f8f8b2ad9e11612a866ec39762b375。
+- Go 测试命令未能通过 GitHub 文件接口执行，需在用户环境重跑；忽略 CI 结果。
