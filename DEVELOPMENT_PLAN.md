@@ -11388,3 +11388,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 检查同一场景中该错误变量的全部引用，统一重命名；保留原测试逻辑与断言，不改生产代码。
 - [ ] 执行 `go test ./... -count=1 -v -timeout 10s`，确认编译及运行结果；当前 GitHub 接口不能执行本地 Go 命令，CI 结果忽略。
 - 完成度：编译错误修复已提交，Go 测试验证待执行（约 80%）。
+
+## Increment 2515 — 部分 Flush 与 deferred read error 期间的 BytesAvailable
+
+- [x] 扩展既有 `TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErrorOrder`，覆盖两次部分 Flush 失败及交错写入期间的可用字节数。
+- [x] 验证 pushback 与 deferred 非 EOF 错误同时排队时，第一次和第二次部分 Flush 后 `BytesAvailable` 均只报告 pushback（1），不越过错误暴露已发布数据。
+- [x] 验证 pushback 交付后、deferred error 尚未交付时 `BytesAvailable` 为 0；错误交付后才报告已发布前缀 `ne`（2）。
+- [x] 仅扩展既有测试函数，未增加测试文件、测试函数或 fixture，未修改生产代码。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归断言和计划记录已提交，Go 运行验证待执行（约 85%）。
