@@ -13412,3 +13412,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户全量 Go 测试反馈；本地未运行测试。CI 忽略。
 - 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
 - Test commit: `50be26117807f4aaf94f079cd6a52aad915f2b18`。
+
+
+## Increment 2681 — exit 穿越九层 stopped 作用域终止 repeat
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitCrossesNineNestedStoppedScopesToRepeat`，覆盖 repeat → stopped × 9 → exit。
+- [x] 验证 exit 穿越九层 stopped 并终止最外层 repeat，九个 stopped 均不正常完成，repeat 剩余迭代被跳过。
+- [x] 验证退出前副作用保留、九层 stopped 与 repeat 过程体中的退出后哨兵丢弃，repeat 后外层程序继续执行。
+- [x] 检查操作数顺序、执行栈清理、全部 backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用现有 `vm/vm_test.go`，不新增测试文件、不修改生产代码。
+- [ ] 等待用户提供定向或全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
+- 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
+- Test commit: `b362e422891fb27e5d0f9ec2faf2eaddb5951e54`。
