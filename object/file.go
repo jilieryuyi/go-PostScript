@@ -534,6 +534,13 @@ func (f *File) Flush() error {
 				buffered := reader.Buffered()
 				if buffered > 0 {
 					discarded, err := reader.Discard(buffered)
+					if discarded < 0 || discarded > buffered {
+						countErr := fmt.Errorf("object: reader discarded invalid count %d for requested length %d", discarded, buffered)
+						if err != nil {
+							return errors.Join(countErr, err)
+						}
+						return countErr
+					}
 					if err != nil {
 						return err
 					}
