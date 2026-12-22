@@ -4374,3 +4374,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 本地定向及全仓 Go 测试待执行；GitHub 文件连接器没有本地 Go shell。CI 结果忽略。
 - 状态：回归已提交，运行验证待执行（约 80%）。
 - 提交：daf9ba7bf8195043a60deb73252d057e0c16a8a0。
+
+
+## Increment 2365 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added TestReadWriteFileSharedWriteAfterPartialFlushFailurePreservesPublishedOrder to the existing object/object_test.go shared File group.
+- [x] Covered partial output publication, read of published prefix, EOF observation, append write, and retry Flush.
+- [x] Asserted exact endpoint consumption order old! with no lost or duplicated bytes; final Flush EOF ownership remains recorded and file stays open.
+- [x] No production code changes and no new test file.
+- [ ] Focused/full local Go tests pending; GitHub file interface has no local Go shell. CI results ignored.
+- Test commit: 13155687c338ed8cf59367dc5c0b8773ec1c4574.
+- Plan: docs/plans/2026-12-22-shared-write-after-partial-flush-failure-increment-2365.md.
