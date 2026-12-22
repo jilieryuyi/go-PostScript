@@ -5888,3 +5888,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用 `TestReadWriteFileSharedEndpointStateTransitions` 与既有 `partialWriteSharedStream`，无新增测试文件或 fixture，无生产代码修改。
 - 测试提交：`6726796a5427bf8f249a26dffd5055c8133377f8`。
 - [ ] Go 定向测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2574 — TEST ADDED / GO TEST RUN PENDING
+
+- 新增 partial shared Write → Flush → retry suffix → Flush 组合回归；初始 reader 返回 data+EOF，旧字节通过 UnreadByte 排队，Write 接受 `x) 后返回错误。
+- 验证 Flush 发布并 drain `x)，按输入 Flush 语义清除 pushback，且建立 `flushfile` EOF ownership；随后写入未接受后缀 `y) 并再次 Flush，读取历史严格为 `axy)。
+- 验证 Flush 前 BytesAvailable 仅报告 pushback，不报告 staged 前缀；复用既有 `sharedFlushAppendStream`，无新增测试文件/fixture，无生产代码修改。
+- 测试提交：`20683dfbdf5f61404d56b7b9629e03f0f3e96c60`；open-state 断言修正：`96a3850ef3b4d0787302db96758628c5b6a85af0`。
+- [ ] Go 定向测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。完成度约 85%。
