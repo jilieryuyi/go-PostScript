@@ -6313,3 +6313,12 @@
 - Test commit: 781ec81a9bd2c62e2e2640a5ce76f49e4904397e.
 - Runtime tests not executed; hosted CI pending.
 - Plan archive: docs/plans/2026-12-22-concurrent-read-write-close-serialization-increment-2073.md.
+
+## 2026-12-22 — Increment 2074
+- Audited shared ReadWrite Flush behavior: a host flusher can publish data even when it returns an error, so stale EOF must be invalidated before the error is returned.
+- Added TestSharedReadWriteFlushFailureInvalidatesStaleEOF to vm/vm_test.go.
+- Covered EOF observation, host-side publication during Flush, preservation of the sentinel Flush error, and successful subsequent Read of the newly published byte.
+- No production change or additional test file was needed.
+- Test commit: 155523738c91eb6a0ef3d056041e3084e648aa5e.
+- Runtime tests not executed; hosted CI pending.
+- Plan archive: docs/plans/2026-12-22-shared-flush-eof-recovery-increment-2074.md.
