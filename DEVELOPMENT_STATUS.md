@@ -5599,3 +5599,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - deferred error 交付后才报告已发布 `bc` 的 2 字节；消费后为 0，随后沿用原 EOF/Flush 终态检查。
 - 无生产代码修改、无新增测试函数/fixture/文件。测试提交：`323ba979abeb2d05fe335408357d20c705d3c724`。
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2534 — TEST EXTENDED / GO TEST RUN PENDING
+- 扩展既有共享端点状态转换测试，覆盖 deferred non-EOF error 仍待交付且最后读取字节仍可 Unread 时的 `Write(nil)` / `WriteDiscardingUnread(nil)` no-op 语义。
+- 同时覆盖 queued pushback 与 deferred data EOF 并存时的两种空写，确认 pushback、coalescing 标志及 EOF 状态不变。
+- 无生产代码修改、无新增测试函数/fixture/文件。测试提交：`83e0cf66cc25bfe281ac759e367c93acf746fb38`，随后修正 pushback 初始 coalescing 期望：`711107be26657fd279a6abde79b242d2ce229258`。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。完成度约 85%。
