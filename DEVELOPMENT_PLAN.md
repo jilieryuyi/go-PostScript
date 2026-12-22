@@ -7719,3 +7719,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused and full Go tests locally; CI ignored.
 - Status: contradictory regression expectations corrected; runtime validation pending.
 - Plan: docs/plans/2026-12-22-reconcile-string-reader-eof-regressions-increment-2156.md.
+
+
+
+## Increment 2157 — Reconcile repeated string-reader EOF lifecycle expectations
+- [x] Keep readstring/readhexstring caller-owned file semantics: EOF returns partial substring / false and leaves the file open.
+- [x] Correct TestRepeatedFlushFileAndReadOperatorsAtEOF to expect open / zero Close calls after both string-reader operations; explicitly close once at the end.
+- [x] Replace the contradictory EOF-close-error string-reader test with coverage that verifies partial results, unchanged destination strings, open file state at EOF, and host Close-error propagation only on explicit File.Close.
+- [x] Preserve separate read/readline EOF-close-error coverage.
+- [x] Keep all tests in vm/vm_test.go; no new test file.
+- [ ] Run focused and full Go tests locally; CI ignored.
+- Status: test expectations corrected; runtime validation pending.
+- Plan: docs/plans/2026-12-22-reconcile-repeated-string-reader-eof-lifecycle-increment-2157.md.
