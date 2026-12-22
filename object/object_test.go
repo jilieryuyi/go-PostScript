@@ -29828,8 +29828,8 @@ func TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF
 		t.Fatalf("state after partial Flush: pushback=%v byte=%q coalesce=%v eof=%v pendingErr=%v; want a retained and new input epoch",
 			file.hasPending, file.pendingByte, file.coalescePending, file.eof, file.pendingErr)
 	}
-	if available, err := file.BytesAvailable(); err != nil || available != 2 {
-		t.Fatalf("BytesAvailable after partial Flush = %d, %v; want pushback plus published prefix", available, err)
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after partial Flush = %d, %v; want only the known pushback byte because the reader exposes no availability interface", available, err)
 	}
 
 	var combined [2]byte
