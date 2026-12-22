@@ -9843,3 +9843,5 @@
 - Plan: `docs/plans/2026-12-23-object-shared-pushback-last-read-revocation-increment-2615.md`.
 
 - Follow-up regression hardening: added explicit internal-state assertions to the existing invalid-count, later-invalid, and alternating-discard tests, confirming the revocation marker survives pushback delivery. Test commit: `2910db7bb577fbdb075231a613ed459793f3b88f`.
+
+- Further regression coverage: the same three recovery paths now assert that a successful fresh host Read clears `lastReadUnreadRevoked`; this pairs the earlier persistence assertions with explicit reset assertions. Test commit: `a8bdc6ff01a6468090cca4a10973a4cb7002edf2`.
