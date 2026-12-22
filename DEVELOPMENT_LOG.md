@@ -7684,3 +7684,7 @@
 - Test commit: 4936f9f7dddff7c6819688950ed751bc92d2cee3.
 - Local Go execution pending; CI ignored.
 - Plan: docs/plans/2026-12-22-close-failure-complete-wrapper-cleanup-increment-2332.md.
+
+
+## Increment 2332 clarification
+- The expanded assertions are in TestFileCloseFlushesOutputBeforeClosingResource, specifically its combined Flush and endpoint Close failure scenario. The plan archive was clarified to match the actual test location.
