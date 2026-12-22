@@ -21648,12 +21648,14 @@ func TestFileCloseReleasesSharedPushbackAndDeferredEOF(t *testing.T) {
 		file.sharedIO || file.eof || file.pendingErr != nil || file.pendingDataEOF ||
 		file.observedDataEOF || file.dataEOFOrigin != "" || file.flushEOF ||
 		file.pendingByte != 0 || file.hasPending || file.coalescePending ||
-		file.literalizeNextToken || file.canUnread || file.lastReadByte != 0 {
-		t.Fatalf("state after Close: closed=%v reader=%v writer=%v closer=%v shared=%v eof=%v pendingErr=%v pendingDataEOF=%v observedDataEOF=%v dataEOFOrigin=%q flushEOF=%v pendingByte=%q hasPending=%v coalescePending=%v literalizeNextToken=%v canUnread=%v lastReadByte=%q",
+		file.literalizeNextToken || file.canUnread || file.lastReadByte != 0 ||
+		file.pendingCanUnread || file.pendingUnreadRevoked || file.lastReadUnreadRevoked {
+		t.Fatalf("state after Close: closed=%v reader=%v writer=%v closer=%v shared=%v eof=%v pendingErr=%v pendingDataEOF=%v observedDataEOF=%v dataEOFOrigin=%q flushEOF=%v pendingByte=%q hasPending=%v coalescePending=%v literalizeNextToken=%v canUnread=%v lastReadByte=%q pendingCanUnread=%v pendingUnreadRevoked=%v lastReadUnreadRevoked=%v",
 			file.IsClosed(), file.reader, file.writer, file.closer, file.sharedIO, file.eof,
 			file.pendingErr, file.pendingDataEOF, file.observedDataEOF, file.dataEOFOrigin,
 			file.flushEOF, file.pendingByte, file.hasPending, file.coalescePending,
-			file.literalizeNextToken, file.canUnread, file.lastReadByte)
+			file.literalizeNextToken, file.canUnread, file.lastReadByte,
+			file.pendingCanUnread, file.pendingUnreadRevoked, file.lastReadUnreadRevoked)
 	}
 	if n, err := file.Read(one[:]); n != 0 || err == nil || !strings.Contains(err.Error(), "closed") {
 		t.Fatalf("Read after Close = %d, %v; want closed-file error", n, err)
