@@ -9285,3 +9285,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 复用现有 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码。
 - 本地 Go 测试未执行；等待用户测试反馈。CI 忽略。
 - Test commit: 27e919e30900e68d6c57227bd05938f6a95ca958。
+
+
+## Build repair — vm 测试文件 package 声明
+
+- 用户报告 `vm/vm_test.go:2:1: expected 'package', found 'func'`。重新读取 main 分支完整文件，确认并重新保存文件头，保证第一行是 `package vm`、第二行空行，并保留原有完整测试文件与十二层回归测试。
+- 未执行 Go 测试，等待用户重新验证；CI 忽略。
+- Repair commit: ab6759281473b18643fc44290a1b9579ea2a9642。
