@@ -7972,3 +7972,12 @@
 - 仅修改 `object/object_test.go`，未修改生产代码、未新增测试文件。
 - 测试提交：`4112c5593a1a7680d4021267bf870e15dc22190e`。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不宣称测试通过。
+
+
+## 2026-12-22 — Increment 2390：部分 Flush 延迟错误交付期间空 Write 不得改变状态
+- 在 Increment 2389 的同一共享 ReadWrite 回归测试中补充零长度写入边界。
+- 分别在 pushback 字节交付前调用 `Write(nil)`，以及 pushback 已交付、deferred non-EOF read error 尚未交付时调用 `Write([]byte{})`。
+- 验证空 Write 返回 `0, nil`，不会清除 pushback、不会消费延迟错误，也不改变既有 staged 输出顺序。
+- 仅修改 `object/object_test.go`，未修改生产代码、未新增测试文件。
+- 测试提交：`24e5c72a049cb7b88c07a4c3770a684503decac2`。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不宣称测试通过。
