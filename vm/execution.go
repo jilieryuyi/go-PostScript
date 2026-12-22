@@ -383,6 +383,11 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	// errors preserve the live operand stack so operators that reject work
 	// atomically can leave their operands available for inspection or retry.
 	operandValuesAtEntry := append([]object.Object(nil), operandStack.values...)
+	// Keep the last operand state established by non-operator program objects.
+	// A callback panic rolls back completed operator effects, but must not erase
+	// literal operands that were already evaluated before the panicking callback.
+	operandValuesAtRecovery := append([]object.Object(nil), operandValuesAtEntry...)
+	operandValuesAtPanic := append([]object.Object(nil), operandValuesAtEntry...)
 	dictionaryStack := context.DictionaryStack
 	defer executionStack.Clear()
 
@@ -473,12 +478,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		var recoveredOperatorPanic *operatorPanicError
 		operatorPanicked := operatorPanicObserved || errors.As(executeErr, &recoveredOperatorPanic)
-		if executeErr != nil && !errors.Is(executeErr, ErrExecutionLimit) && !panicking && !operatorPanicked {
-			// Ordinary language/operator errors are non-consuming. A panic is
-			// different: operator dispatch was actually charged before it
-			// panicked, so retain those consumed steps while rolling back state.
-			context.steps = stepsAtEntry
-		}
+		// Execution steps are consumed work, even when an operator or later
+		// control-scope completion returns an error. Never roll them back here.
 		if context.steps < stepsAtEntry {
 			context.steps = stepsAtEntry
 			integrityChanged = true
@@ -503,7 +504,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			for n := range operandStack.values {
 				operandStack.values[n] = object.Object{}
 			}
-			operandStack.values = append(operandStack.values[:0], operandValuesAtEntry...)
+			operandStack.values = append(operandStack.values[:0], operandValuesAtPanic...)
 		}
 		// Treat integrity failures discovered during deferred cleanup exactly
 		// like errors returned by the execution loop: the dictionary stack must
@@ -528,6 +529,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		budgetFailureVersion := operatorRegistry.budgetFailureVersion()
 		randomStateBefore := context.randomState
 		dictionaryEntriesBefore := append([]*object.Dictionary(nil), dictionaryStack.values...)
+		operandValuesBeforeOperator := append([]object.Object(nil), operandStack.values...)
 		callbackErr := operatorRegistry.Execute(name, context)
 		// If this callback synchronously handled a nested Execute budget
 		// exhaustion, do not charge the enclosing dispatch to its own context.
@@ -540,6 +542,17 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		var callbackPanic *operatorPanicError
 		if errors.As(callbackErr, &callbackPanic) {
 			operatorPanicObserved = true
+			// Preserve direct mutations made by the panicking callback only
+			// when it appended to its input stack. Effects of earlier successful
+			// operators remain transactional, while prior literal operands and
+			// completed callback-local pushes survive cleanup.
+			callbackAppend := []object.Object(nil)
+			if len(operandStack.values) >= len(operandValuesBeforeOperator) &&
+				reflect.DeepEqual(operandStack.values[:len(operandValuesBeforeOperator)], operandValuesBeforeOperator) {
+				callbackAppend = append(callbackAppend, operandStack.values[len(operandValuesBeforeOperator):]...)
+			}
+			operandValuesAtPanic = append(operandValuesAtRecovery[:0:0], operandValuesAtRecovery...)
+			operandValuesAtPanic = append(operandValuesAtPanic, callbackAppend...)
 		}
 
 		// Validate every protected field before selecting the returned error.
@@ -854,6 +867,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if err := context.OperandStack.Push(normalizeRuntimeObject(current)); err != nil {
 			return err
 		}
+		// Literal objects are completed program work, not speculative effects
+		// of an operator callback. Retain them if a later callback panics.
+		operandValuesAtRecovery = append(operandValuesAtRecovery[:0:0], operandStack.values...)
 	}
 	return nil
 }
