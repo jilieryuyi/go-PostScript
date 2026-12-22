@@ -18061,6 +18061,11 @@ func TestFileClosePreservesNestedFlushAndCloseErrorCauses(t *testing.T) {
 	if !strings.Contains(closeErr.Error(), "flush wrapper") || !strings.Contains(closeErr.Error(), "close wrapper") {
 		t.Errorf("Close error %q does not retain both contextual wrappers", closeErr)
 	}
+	cachedErr := file.CloseError()
+	if !errors.Is(cachedErr, flushCause) || !errors.Is(cachedErr, closeCause) ||
+		!strings.Contains(cachedErr.Error(), "flush wrapper") || !strings.Contains(cachedErr.Error(), "close wrapper") {
+		t.Errorf("CloseError() = %v; want both original nested causes and wrappers", cachedErr)
+	}
 	if writer.flushes != 1 || closer.calls != 1 || !file.IsClosed() {
 		t.Errorf("flushes=%d close calls=%d closed=%v; want 1, 1, true", writer.flushes, closer.calls, file.IsClosed())
 	}
@@ -18072,6 +18077,9 @@ func TestFileClosePreservesNestedFlushAndCloseErrorCauses(t *testing.T) {
 	}
 	if err := file.Close(); err != nil {
 		t.Errorf("idempotent Close = %v; want nil", err)
+	}
+	if got := file.CloseError(); !errors.Is(got, flushCause) || !errors.Is(got, closeCause) {
+		t.Errorf("CloseError() after idempotent Close = %v; want cached original failure", got)
 	}
 }
 
@@ -21665,6 +21673,9 @@ func TestNilFileReceiverPublicMethodContract(t *testing.T) {
 	}
 	if !file.IsClosed() {
 		t.Error("nil IsClosed = false; want true")
+	}
+	if err := file.CloseError(); err != nil {
+		t.Errorf("nil CloseError = %v; want nil", err)
 	}
 
 	var buffer [1]byte
