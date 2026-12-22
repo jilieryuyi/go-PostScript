@@ -3940,3 +3940,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归扩展与静态检查 100%；Go 运行验证待执行（整体约 85%）。
 - 测试提交：`057c319431477286c9f1adbf86942afdb52b77c5`。
 - 计划归档：`docs/plans/2026-12-22-file-close-combined-error-cleanup-increment-2318.md`。
+
+
+## Increment 2319 — PLANNED / COMPLETE TERMINAL-STATE ASSERTIONS
+- [x] 审查共享端点 Flush 与 Close 双错误用例，发现现有终态断言未覆盖全部 EOF 所有权及 coalescing 字段。
+- [ ] 扩展既有测试，检查 pendingDataEOF、observedDataEOF、dataEOFOrigin、flushEOF、coalescePending 与 pushback 字段清理。
+- [ ] 保留双错误根因、部分发布、不 drain、endpoint 调用次数及二次 Close 幂等断言。
+- [ ] 本地执行定向 Close、Object 包和全仓 Go 测试；忽略 CI 结果。
+- 当前进度：静态审查 25%；回归扩展待完成。
+- 计划归档：`docs/plans/2026-12-22-file-close-complete-state-reset-increment-2319.md`。
