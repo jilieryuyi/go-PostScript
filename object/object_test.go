@@ -15503,20 +15503,20 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if err := file.Flush(); err != nil {
 			t.Fatalf("retry Flush: %v", err)
 		}
-		if stream.flushes != 2 || string(stream.readBytes) != "xy" ||
+		if stream.flushes != 2 || string(stream.readBytes) != "axy" ||
 			len(stream.readable) != 0 || len(stream.staged) != 0 ||
 			file.hasPending || file.coalescePending || !file.flushEOF ||
 			file.pendingErr != io.EOF || file.DataEOFOrigin() != "flushfile" ||
 			!file.WasFlushedToEOF() || file.IsClosed() {
-			t.Fatalf("state after retry Flush: flushes=%d readBytes=%q readable=%q staged=%q pending=%v coalesce=%v flushEOF=%v pendingErr=%v origin=%q flushed=%v closed=%v; want x and y drained once, pushback discarded, and flushfile EOF",
+			t.Fatalf("state after retry Flush: flushes=%d readBytes=%q readable=%q staged=%q pending=%v coalesce=%v flushEOF=%v pendingErr=%v origin=%q flushed=%v closed=%v; want initial a plus published x and y recorded once, pushback discarded, and flushfile EOF",
 				stream.flushes, stream.readBytes, stream.readable, stream.staged, file.hasPending, file.coalescePending,
 				file.flushEOF, file.pendingErr, file.DataEOFOrigin(), file.WasFlushedToEOF(), file.IsClosed())
 		}
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("Read after retry Flush = %d, %v; want stable EOF", n, err)
 		}
-		if string(stream.readBytes) != "xy" || stream.readCalls != 2 || file.IsClosed() {
-			t.Fatalf("final state: readBytes=%q readCalls=%d closed=%v; want no duplicate reads and open file",
+		if string(stream.readBytes) != "axy" || stream.readCalls != 2 || file.IsClosed() {
+			t.Fatalf("final state: readBytes=%q readCalls=%d closed=%v; want initial read plus one drain read, no duplicate published bytes, and open file",
 				stream.readBytes, stream.readCalls, file.IsClosed())
 		}
 	})
