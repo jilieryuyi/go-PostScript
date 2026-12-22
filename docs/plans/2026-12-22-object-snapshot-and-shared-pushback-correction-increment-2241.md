@@ -33,3 +33,15 @@ Resolve the reported object-package regressions and the VM test build failure wi
 - `6315e138fdf154687bb16e24c255910e37dec5cc` — Remove unreachable shared pushback read path
 - `1ff219517c13fd1d5f765e5634eead480680d65a` — Remove obsolete shared pushback continuation state
 - `293863fef40ea58ec9e2ab44dc8924220904d242` — Preserve non-shared pushback read recovery
+
+
+## Repeated failure-report audit
+
+The latest supplied 8-failure report matches assertions and build references that have already been corrected on `main`. Rechecked at HEAD `ebba7977fb2057071ed175e5b5e7750f7bc79e93`:
+
+- All four empty snapshot APIs return `nil, nil` for accessible empty values, after access validation.
+- The shared ReadWrite pushback branch returns the pushed-back byte alone; the appended byte remains for the next call.
+- The grouped regression test in `object/object_test.go` asserts separate reads for `a` and `b`.
+- `vm/vm_test.go` contains zero references to `readStreamByteWithDeferredEOFClose`.
+- Therefore this failure output is from a stale checkout or stale test execution, not the current main tree. No additional production change is warranted based on this repeated report.
+- [ ] User-side focused/full test rerun against the exact HEAD above remains pending; this environment cannot execute Go tests. CI remains ignored.
