@@ -10061,3 +10061,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
 - 完成度：回归测试与远程静态核查完成，运行验证待执行（约 80%）。
 - 测试提交：`9fa97f22678bb3935cf37f900c7e24c40df00f84`。
+
+
+## Increment 2392 — 共享普通 Write 部分提交并返回错误时保留输入顺序
+
+- [x] 对照普通共享 Write 零进展重试、WriteDiscardingUnread 部分提交及共享 Flush 部分发布测试。
+- [x] 识别缺口：普通共享 Write 在提交部分字节且同时返回 writer error 时，缺少 pushback 与 deferred non-EOF read error 同时存在的回归覆盖。
+- [x] 在既有 `object/object_test.go` 新增 `TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadError`，复用 `sharedWriteCountStream`。
+- [x] 验证部分 Write 返回已提交计数及原 writer error，pushback、deferred read error 和 coalescing 状态均正确保留。
+- [x] 验证共享端点只追加已提交前缀，未提交后缀不出现。
+- [x] 验证读取顺序为 pushback `a`、原 deferred read error、已提交前缀 `X`，随后 EOF。
+- [x] 仅修改既有 `object/object_test.go`，未新增测试文件、未修改生产代码。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归测试与远程静态核查完成，运行验证待执行（约 80%）。
+- 测试提交：`7255f2c225acce1a288f3de8b6fe2429ad757336`。
