@@ -24635,6 +24635,31 @@ func TestFileBytesAvailablePrefersUsableLenAndFallsBackToBuffered(t *testing.T) 
 			t.Fatalf("BytesAvailable with pushback = %d, %v; want Buffered fallback plus pushback 5", available, err)
 		}
 	})
+	t.Run("zero Buffered fallback remains known and includes pushback", func(t *testing.T) {
+		reader := &dualAvailabilityReader{
+			Reader:        bytes.NewReader([]byte("x")),
+			lenValue:      -1,
+			bufferedValue: 0,
+		}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable with zero Buffered fallback = %d, %v; want 0", available, err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+			t.Fatalf("Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable with zero Buffered fallback and pushback = %d, %v; want 1", available, err)
+		}
+	})
+
 	t.Run("negative Len and Buffered without pushback remain unknown", func(t *testing.T) {
 		reader := &dualAvailabilityReader{
 			Reader:        bytes.NewReader([]byte("x")),
