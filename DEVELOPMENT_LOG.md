@@ -6589,3 +6589,13 @@
 - Static scan confirms the repeated VM build diagnostics refer to stale source: all cited API mismatches and private-field references are absent from current main.
 - Runtime Go tests remain unverified because this environment cannot resolve github.com for a local checkout. Hosted CI is ignored as requested.
 - Plan: `docs/plans/2026-12-22-shared-file-eof-flush-recovery-increment-2104.md`.
+
+
+## Increment 2105 — 2026-12-22: repeated File regressions and VM syntax
+- Rechecked the reported Flush read-call mismatch against current main. The deferred non-EOF error branch performs one direct host Read; the regression fixture now includes a no-progress result for that recovery read before remaining data and EOF are drained on retry.
+- Updated BytesAvailable fallback to report zero while a data-bearing EOF remains deferred and the reader cannot report a length.
+- Updated stable EOF handling so a shared ReadWrite endpoint retains the last successful byte for UnreadByte; a later non-empty Write still invalidates that eligibility.
+- Fixed the extra closing brace in the flushfile VM test that caused the parser error at vm_test.go:35429.
+- Static scans show no old ExecutionStack.Peek, stale Dictionary.Get arity, private File field access, or malformed VM closure at the reported location.
+- Go tests were not executable in this environment; no claim of passing tests. Hosted CI ignored as requested.
+- Plan: `docs/plans/2026-12-22-file-regressions-vm-syntax-increment-2105.md`.
