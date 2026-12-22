@@ -14555,10 +14555,15 @@ type sharedFlushPartialDiscardStream struct {
 	discardCalls  int
 	discardLimit  int
 	discardErr    error
+	invalidBufferedOnce bool
 }
 
 func (s *sharedFlushPartialDiscardStream) Buffered() int {
 	s.bufferedCalls++
+	if s.invalidBufferedOnce {
+		s.invalidBufferedOnce = false
+		return -1
+	}
 	return len(s.readable)
 }
 
@@ -24943,6 +24948,57 @@ func TestReadWriteFileSharedPartialFlushWriteDiscardingUnreadPreservesOutputOrde
 	}
 	if len(stream.readable) != 0 { t.Fatalf("remaining readable output = %q; want empty", stream.readable) }
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF { t.Fatalf("Read after committed output = %d, %v; want EOF", n, err) }
+}
+
+func TestReadWriteFileSharedFlushRejectsInvalidBufferedCountPreservesPublishedBytesAndPushback(t *testing.T) {
+	stream := &sharedFlushPartialDiscardStream{
+		sharedFlushAppendStream: &sharedFlushAppendStream{
+			readable: []byte("a"),
+			staged:   []byte("b"),
+		},
+		invalidBufferedOnce: true,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	if err := file.Flush(); err == nil || !strings.Contains(err.Error(), "invalid buffered count -1") {
+		t.Fatalf("Flush with negative Buffered count = %v; want invalid buffered count diagnostic", err)
+	}
+	if stream.flushes != 1 || string(stream.readable) != "b" || len(stream.staged) != 0 ||
+		stream.bufferedCalls != 1 || stream.discardCalls != 0 {
+		t.Fatalf("after invalid Buffered count: flushes=%d readable=%q staged=%q Buffered=%d Discard=%d; want b published before one invalid probe and no Discard",
+			stream.flushes, stream.readable, stream.staged, stream.bufferedCalls, stream.discardCalls)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || file.canUnread || file.eof || file.pendingErr != nil || file.IsClosed() {
+		t.Fatalf("state after invalid Buffered count: pending=%v byte=%q canUnread=%v eof=%v pendingErr=%v closed=%v; want pushback a retained, unread revoked, open",
+			file.hasPending, file.pendingByte, file.canUnread, file.eof, file.pendingErr, file.IsClosed())
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("Flush retry after Buffered recovery: %v", err)
+	}
+	if stream.flushes != 2 || stream.bufferedCalls != 2 || stream.discardCalls != 1 ||
+		string(stream.readBytes) != "b" || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after retry: flushes=%d Buffered=%d Discard=%d readHistory=%q readable=%q staged=%q; want published b drained once",
+			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readBytes, stream.readable, stream.staged)
+	}
+	if !file.eof || file.pendingErr != io.EOF || file.hasPending || file.canUnread || file.IsClosed() {
+		t.Fatalf("state after successful retry: eof=%v pendingErr=%v pushback=%v canUnread=%v closed=%v; want stable Flush EOF and open",
+			file.eof, file.pendingErr, file.hasPending, file.canUnread, file.IsClosed())
+	}
 }
 
 func TestReadWriteFileSharedPartialBufferedDiscardErrorPreservesPushbackAfterDeferredErrorDelivery(t *testing.T) {
