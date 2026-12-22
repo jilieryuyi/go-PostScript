@@ -25044,8 +25044,40 @@ func TestFileUnreadBytePushbackPrecedesDeferredEOFWithLargerBuffer(t *testing.T)
 		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 			t.Fatalf("Read operator-owned deferred EOF = %d, %v; want 0, EOF", n, err)
 		}
+
 	})
 
+	t.Run("token-owned deferred EOF retains known zero availability", func(t *testing.T) {
+		reader := &deferredErrorLenReader{data: []byte("e"), err: io.EOF}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'e' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, e, nil", n, one[0], err)
+		}
+		file.MarkDataEOFOrigin("token")
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte: %v", err)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable before token pushback delivery = %d, %v; want 1", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'e' {
+			t.Fatalf("Read token pushback = %d, %q, %v; want 1, e, nil", n, one[0], err)
+		}
+		if !file.pendingDataEOF || file.pendingErr != io.EOF {
+			t.Fatalf("state after token pushback: pendingDataEOF=%v pendingErr=%v; want deferred EOF retained", file.pendingDataEOF, file.pendingErr)
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 0 {
+			t.Fatalf("BytesAvailable after token pushback = %d, %v; want known zero for token-owned EOF", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read token-owned deferred EOF = %d, %v; want 0, EOF", n, err)
+		}
+	})
+ 
 }
 
 func TestFileReadWriteSharedEndpointCanReadDataAppendedAfterEOF(t *testing.T) {
