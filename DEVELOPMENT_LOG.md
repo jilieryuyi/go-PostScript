@@ -8528,3 +8528,12 @@
 - 仅修改既有 object/object_test.go，无新增测试文件及生产代码改动。
 - 修复提交：95f830f17e001978a6d09630686b7014adabab2b。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2455：并发生命周期测试信号等待超时
+- 静态扫描 object/object_test.go，发现多处测试主 goroutine 直接等待 started/readStarted/closeStarted 等同步信号，若对应异步操作未能启动会无限等待，最终只能依赖全包测试超时定位。
+- 将 22 处裸信号接收改为带 time.After(time.Second) 的 select，并提供具体信号名称的失败信息；覆盖 Read/Write/Flush/Close、UnreadByte、状态查询及共享 endpoint 并发场景。
+- 保留结果 channel 的既有断言及业务等待语义；仅为启动/阶段信号增加有界等待。
+- 远程复核确认上述目标信号不再存在裸等待；修改集中在既有 object/object_test.go，无新增测试文件、无生产代码改动。
+- 修复提交：8c54b9a9a1ae7067b43b007320b9e63af4c8f466。
+- 本地 Go 测试尚未执行；CI 结果忽略。
