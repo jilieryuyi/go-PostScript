@@ -7469,3 +7469,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run object/VM focused tests and the full Go suite on synchronized main. Remote GitHub editor cannot execute Go tests. CI ignored.
 - Commits: `acafb930af0330d3a983df0c9d1e0f2098e3c119`, `cd896bc33d761300b667641d4ddaa4978da67c94`, `bde067ce8f1fd5cc719916e3b609acd6680b4fc4`, pending final test-fixture and plan/log commits.
 - Status: production semantics and the reported shared-access expectations corrected; runtime verification pending.
+
+- Increment 2120 final test fixture commits: `4fe8dd64d5a07acc7958c5c3d35bdc5986438311` and `8c5de22fec13509101c678e1e1a7374fa95abedb`; final main state restores the unrelated fixture and changes only the intended interval-view overflow test to operand limit 3.
