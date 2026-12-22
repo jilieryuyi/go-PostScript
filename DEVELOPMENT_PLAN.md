@@ -7052,3 +7052,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no new test file or production-code change.
 - [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-write-only-flushfile-reuse-increment-2078.md.
+
+
+## Increment 2079 — successful closefile idempotency and stack preservation
+- [x] Extend the existing successful closefile integration test with a lower-stack sentinel and a counting closer.
+- [x] Verify successful closefile consumes only the file operand and preserves the sentinel.
+- [x] Verify repeated closefile on the terminally closed file consumes the re-pushed file operand without closing the host resource twice.
+- [x] Reuse vm/vm_test.go; no production change or extra test file.
+- [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-closefile-success-idempotency-increment-2079.md.
