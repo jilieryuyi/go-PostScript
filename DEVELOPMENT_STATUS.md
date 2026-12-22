@@ -2890,3 +2890,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Completion: test authoring 100%; runtime validation pending.
 - Test commits: `5c465638c7bb67ae3048d251986a4e0eb0853c4a`, `7a94283c56dd2daee6c8727cc9f40ab3fdbdb07b`.
 - Plan: `docs/plans/2026-12-22-file-state-queries-serialize-with-close-increment-2098.md`.
+
+
+## Increment 2099 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a channel-controlled reader and in-flight Read/Close serialization regression in `object/object_test.go`.
+- [x] Verified Close remains blocked until the host Read is released; the read byte is delivered before Close completes.
+- [x] Verified terminal closed state and revocation of read/write capabilities.
+- [x] Reused the existing object test file; no production change or new test file.
+- [ ] gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage pending.
+- [x] Hosted CI results intentionally ignored per user instruction.
+- Completion: test authoring 100%; runtime validation pending.
+- Plan: `docs/plans/2026-12-22-file-close-waits-for-inflight-read-increment-2099.md`.
