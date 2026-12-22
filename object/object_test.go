@@ -23456,6 +23456,22 @@ func TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadErr
 	if available, err := file.BytesAvailable(); err != nil || available != 1 {
 		t.Fatalf("BytesAvailable after new-epoch partial Write = %d, %v; want committed prefix R", available, err)
 	}
+	if n, err := file.Write(nil); n != 0 || err != nil {
+		t.Fatalf("zero-length Write between partial write and retry = %d, %v; want 0, nil", n, err)
+	}
+	if n, err := file.WriteDiscardingUnread(nil); n != 0 || err != nil {
+		t.Fatalf("zero-length WriteDiscardingUnread between partial write and retry = %d, %v; want 0, nil", n, err)
+	}
+	for i := 0; i < 2; i++ {
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable query %d between partial write and retry = %d, %v; want stable 1", i+1, available, err)
+		}
+	}
+	if string(stream.data) != "R" || file.eof || file.pendingErr != nil || file.pendingDataEOF ||
+		len(stream.writeCounts) != 1 || len(stream.writeErrors) != 1 {
+		t.Fatalf("state after zero-length writes/availability queries: data=%q eof=%v pendingErr=%v pendingDataEOF=%v remainingWriteCounts=%d remainingWriteErrors=%d; want unchanged partial prefix and retry setup",
+			stream.data, file.eof, file.pendingErr, file.pendingDataEOF, len(stream.writeCounts), len(stream.writeErrors))
+	}
 	if n, err := file.Write([]byte("S")); n != 1 || err != nil {
 		t.Fatalf("new-epoch suffix retry = %d, %v; want 1, nil", n, err)
 	}
