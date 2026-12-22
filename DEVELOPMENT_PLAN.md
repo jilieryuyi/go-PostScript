@@ -13019,3 +13019,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户提供定向或全量 Go 测试结果；本地 Go 测试未执行。CI 忽略。
 - 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
 - Commit: 待记录。
+
+
+## Increment 2655 — exit 穿越多个 stopped 作用域终止 for
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitCrossesNestedStoppedScopesToFor`，覆盖 for → stopped → stopped → exit。
+- [x] 验证 exit 穿越两层 stopped 并命中外层 for；两个 stopped 均不产生 `false`。
+- [x] 验证当前 for 迭代值与 exit 前副作用保留，for 后续迭代及过程体尾部对象被丢弃，for 后的外层程序继续执行。
+- [x] 逐项检查操作数顺序、执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用 `vm/vm_test.go`，不新增测试文件；不修改生产代码。
+- [ ] 等待用户提供定向或全量 Go 测试结果；本地 Go 测试未执行。CI 忽略。
+- 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
+- Commit: 待记录。
