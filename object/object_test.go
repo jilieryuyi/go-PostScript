@@ -24933,6 +24933,7 @@ func TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadErr
 	}
 
 	stream.writeCount = 1
+	stream.writeErr = nil
 	if n, err := file.Write([]byte("X")); n != 1 || err != nil {
 		t.Fatalf("valid Write retry = %d, %v; want 1, nil", n, err)
 	}
