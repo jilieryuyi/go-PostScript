@@ -4677,7 +4677,6 @@ func readStreamByteWithEOFPolicies(file *object.File, operator string, closeAtEO
 		}
 		return 0, io.EOF
 	}
-	closeOnDeferredDataEOF = closeOnDeferredDataEOF || file.HasDeferredDataEOF()
 	var one [1]byte
 	n, err := file.Read(one[:])
 	if n == 1 {
