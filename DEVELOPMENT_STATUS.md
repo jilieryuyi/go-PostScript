@@ -4193,3 +4193,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：审查和回归实现完成，运行验证待执行（约 80%）。
 - 测试提交：dc7e94a97748d01b09100088420539f57d66f4bc。
 - 计划归档：docs/plans/2026-12-22-file-nil-receiver-api-increment-2339.md。
+
+
+## Increment 2340 — File.Close 终止输入元数据清理
+- [x] 对照 Close 的清理赋值与已有生命周期测试，发现共享 pushback/deferred EOF 测试未断言全部终止元数据。
+- [x] 增强既有 TestFileCloseReleasesSharedPushbackAndDeferredEOF：Close 前建立 data-bearing EOF、EOF 来源和 readline recovery 状态；Close 后检查 pendingDataEOF、observedDataEOF、dataEOFOrigin、flushEOF、coalescePending、literalizeNextToken 及已有 pushback/端点状态全部清空。
+- [x] 复用 object/object_test.go，无新增测试文件、无生产代码修改。
+- [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地 Go 环境执行；忽略 CI。
+- 完成度：回归和静态审查完成，运行验证待执行（约 80%）。
+- 测试提交：c1b4d4beeb1706886e5a18157bf9c45afd15899f。
+- 计划归档：docs/plans/2026-12-22-file-close-clears-terminal-metadata-increment-2340.md。
