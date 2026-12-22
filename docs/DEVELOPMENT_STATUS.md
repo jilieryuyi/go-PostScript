@@ -9353,3 +9353,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Existing VM tests exercise the supplied final-line, empty-input, and token/bytesavailable sequence cases.
 - [ ] Focused and full tests pending; previous output's VM compiler archive failure remains a disk-space blocker.
 - Completion: source changes 100%; runtime verification pending. CI ignored.
+
+
+## Increment 2261 — Scoped shared pushback recovery
+- [x] Shared pushback coalescing is now enabled only when a positive shared write or writer Flush reopens an EOF-exhausted input epoch with a queued byte.
+- [x] Normal shared ReadWrite interleaving retains the pushed-back byte as a standalone read.
+- [x] Deferred data EOF remains visible to `BytesAvailable` even if other EOF flags are in a transitional state.
+- [x] `readline` explicitly rejects a closed file.
+- [ ] Focused and full test runs pending; CI ignored.
+- Completion: source changes 100%; runtime verification pending.
