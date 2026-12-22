@@ -4780,7 +4780,6 @@ func operatorReadHexString(c *ExecutionContext) error {
 	ownedDeferredEOF := dataEOFOrigin == "readhexstring"
 	readAnyInput := false
 	for len(decoded) < target.Len() {
-		deferredDataEOF := file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readhexstring", false)
 		if readErr == io.EOF {
 			if !inheritedDeferredEOF && (ownedDeferredEOF || !readAnyInput) {
@@ -4987,7 +4986,6 @@ func operatorReadString(c *ExecutionContext) error {
 	ownedDeferredEOF := dataEOFOrigin == "readstring"
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
-		deferredDataEOF := file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readstring", false)
 		if readErr == io.EOF {
 			if !inheritedDeferredEOF && (ownedDeferredEOF || len(data) == 0) {
