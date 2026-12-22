@@ -6877,3 +6877,10 @@
 - Fixed dictionary-scope cleanup to preserve valid begin/end mutations made before a later language error. A dedicated integrity flag limits rollback to stack replacement, invalid entries, or unauthorized membership changes, plus direct panic.
 - Corrected TestExecRunsLiteralExecuteOnlyArray: execution produces source-order stack contents [21,22], so the test now checks Peek(depth) rather than popping in reverse order and incorrectly expecting 21 first.
 - Grouped changes in vm/execution.go and existing vm/vm_test.go. Local Go tests unavailable through remote GitHub editing. CI ignored.
+
+
+## 2026-12-22 — Increment 2144
+- Fixed panic accounting: operator dispatch increments the step counter before callback invocation, so recovered operator panics now retain consumed steps instead of restoring the Execute-entry count.
+- Fixed nested panic dictionary cleanup: Execute now recognizes errors.As-wrapped operatorPanicError and restores the entry dictionary stack, even though OperatorRegistry recovered the panic.
+- Added a distinct destructive-scope rollback marker for a successful cleardictstack. A later error in that Execute restores the pre-clear scope chain; ordinary valid begin/end changes remain preserved after ordinary language errors.
+- Changes grouped in vm/execution.go; plan/status/log updated. Local Go tests unavailable through remote GitHub editing. CI ignored.
