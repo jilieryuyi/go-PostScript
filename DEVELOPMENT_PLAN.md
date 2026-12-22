@@ -11371,3 +11371,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用 `object/object_test.go` 既有测试函数与 `sharedWriteCountStream`，无新增测试文件、测试函数或 fixture，无生产代码修改。
 - [ ] 执行专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归测试及计划记录已提交，Go 运行验证待本地执行（约 85%）。
+
+## Increment 2513 — 连续普通共享写入与不同 Read 缓冲区的顺序
+
+- [x] 在既有 `TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError` 中扩展普通共享写入序列：data+非 EOF read error → UnreadByte → 零进度普通 Write → 部分普通 Write → 后续正进度普通 Write。
+- [x] 验证零进度写入不提前开启 coalescePending；部分及后续正进度写入保留 pushback、开启 coalescePending，且不清除原始 deferred read error。
+- [x] 使用较大 Read 缓冲区验证 deferred error 尚未交付时只返回 pushback；随后单独交付原始错误。
+- [x] 在错误交付后验证 BytesAvailable 为两个已提交字节，并使用不同大小 Read 缓冲区按顺序读取部分写入前缀 `x` 和后续写入 `z`，最后到达 EOF。
+- [x] 复用 `object/object_test.go` 既有测试函数及 `sharedWriteCountStream`，无新增测试文件、测试函数、fixture 或生产代码修改。
+- [ ] 执行专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
+- 完成度：回归场景及计划记录已提交，运行验证待本地执行（约 85%）。
