@@ -26940,9 +26940,18 @@ func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing
 		t.Fatalf("shared endpoint after repeated short writes = %q; want XZ (pushback a is wrapper-owned; rejected Y/W absent)", got)
 	}
 
-	var combined [4]byte
-	if n, err := file.Read(combined[:]); n != 3 || err != nil || string(combined[:n]) != "aXZ" {
-		t.Fatalf("coalesced Read = %d, %q, %v; want 3, aXZ, nil", n, combined[:n], err)
+	// A later complete write must append after both committed short-write
+	// prefixes without dropping or duplicating the wrapper pushback byte.
+	if n, err := file.Write([]byte("Q")); n != 1 || err != nil {
+		t.Fatalf("complete Write after short writes = %d, %v; want 1, nil", n, err)
+	}
+	if got := string(stream.data); got != "XZQ" {
+		t.Fatalf("shared endpoint after recovery Write = %q; want XZQ", got)
+	}
+
+	var combined [5]byte
+	if n, err := file.Read(combined[:]); n != 4 || err != nil || string(combined[:n]) != "aXZQ" {
+		t.Fatalf("coalesced Read after recovery Write = %d, %q, %v; want 4, aXZQ, nil", n, combined[:n], err)
 	}
 	if file.hasPending || file.coalescePending {
 		t.Fatalf("state after coalesced Read: pending=%v coalesce=%v; want both false", file.hasPending, file.coalescePending)
