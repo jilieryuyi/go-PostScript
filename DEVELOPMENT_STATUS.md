@@ -3504,3 +3504,21 @@ Increment 2185 的 `arrayValues` 只接受 `*object.Array`。实际 `normalizeRu
 - 已检查提交 `a144f2446ee2a4772ac414638ed7fb08d540fd74` 的实际 diff，确认该提交正是移除旧断言并增加 inline Children 支持的修改。
 - 因此本轮报告不能证明当前 main 仍有同一缺陷；最可能是测试工作树未同步该提交，或报告来自旧运行结果。没有继续改动生产代码或重复改写测试。
 - 仍需在包含该提交的最新 main 工作树执行专项测试及全量测试。未执行 CI。
+
+ 
+## Increment 2187 — IMPLEMENTED / VALIDATION PENDING
+
+### Root cause
+ASCII 后续 token 的输入字节是 `x `（未带 `/`）。词法器正确地产生可执行名称：`Kind=NameKind`、`Value="x"`、`Executable=true`。测试却要求 `LiteralNameKind`，把普通可执行名称误判为字面名称。
+
+### Changes
+- `vm/vm_test.go` 改为要求 `NameKind`，并检查值为 `x` 且 `Executable=true`。
+- 保留输入，明确覆盖未转义 ASCII 名称。
+- 无生产代码修改，无新增测试文件。
+
+### Acceptance
+- [x] 断言与实际 PostScript 名称词法语义一致。
+- [x] 修改提交到 main。
+- [ ] 专项与完整 Go 测试通过（尚未执行；CI 忽略）。
+
+提交：`18918fd34d596985b40d61b510c4928d535edd63`。
