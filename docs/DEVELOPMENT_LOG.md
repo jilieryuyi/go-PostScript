@@ -8846,3 +8846,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Reused existing blocking fixtures; all tests remain in object/object_test.go with no new test file or helper type.
 - Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored.
 - Updated plan archives: docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md and docs/plans/2026-12-22-file-close-waits-for-inflight-flush-increment-2337.md.
+
+## Increment 2338 — 2026-12-22: NewFile shared endpoint identity comparison
+
+- Audited sameFileEndpoint and NewFile: pointer endpoints compare by identity, comparable value endpoints compare by interface equality, and uncomparable value endpoints conservatively remain independent. NewFile validates required endpoints and normalizes typed-nil optional closers.
+- Existing constructor tests already cover invalid access/required endpoints and typed-nil endpoint kinds. Added TestNewFileSharedEndpointIdentityComparison to the existing object/object_test.go for equal comparable values, distinct comparable values, and uncomparable values; no new test file.
+- No production change; no concrete defect found during the audit.
+- Runtime tests were not executed because the connected GitHub repository interface has no local Go shell. CI results are ignored; no passing test claim is made.
+- Test commit: 236feb35eff4a3256fd0b9e4a86dd26baffbb431.
+- Plan: docs/plans/2026-12-22-newfile-shared-endpoint-identity-increment-2338.md.
