@@ -33,3 +33,20 @@ The reported failures exposed a regression introduced by Increment 2238: `readst
 
 ## Supersession
 This increment supersedes Increment 2238's incorrect decision to close a string-reader file when the current invocation consumed input before observing EOF. Increment 2155 and its follow-up contract corrections remain authoritative.
+
+
+## Follow-up audit — repeated 113-failure report
+
+Date: 2026-12-22
+
+- [x] Re-read the latest `main` implementation of `operatorReadString` and `operatorReadHexString`.
+- [x] Confirm both operators call `readStreamByteWithEOFPolicy(..., false)`; neither enables EOF-triggered close.
+- [x] Inspect `object.File.Read`: it records/dequeues EOF and deferred errors but does not call `File.Close`.
+- [x] Confirm the dedicated explicit-close-error and data-plus-transient-error retry regressions remain present in `vm/vm_test.go`.
+- [x] Search all VM Go sources: the only generic helper branch producing `close at EOF` is guarded by `closeAtEOF`; current string-reader call sites pass false.
+- [ ] Re-run the reported tests against the exact current `main` HEAD. This environment cannot execute Go tests or obtain a local clone because github.com DNS is unavailable.
+- [ ] If the same failures reproduce on this exact HEAD, inspect the complete runtime stack and concurrent file ownership path before changing production code.
+
+Current audited HEAD: `f3a51e382dc2ec157697287f6b6c20509eb1666b`.
+
+Assessment: supplied failure output is inconsistent with the audited source state and may have been produced by a stale checkout or an earlier test run. No speculative production change is justified until the report is reproduced against this HEAD. CI remains out of scope.
