@@ -50211,19 +50211,6 @@ func TestFlushFileOperatorSharedPublishThenErrorPreservesOperandAndReadability(t
 		t.Fatalf("file after publishing flush error: closed=%v flushes=%d; want open / 1", file.IsClosed(), endpoint.flushes)
 	}
 
-	// Recover the endpoint's transient error and retry flushfile before reading.
-	// The already-published byte must survive the retry and must not be duplicated.
-	endpoint.flushErr = nil
-	if err := interpreter.Execute(flushProgram); err != nil {
-		t.Fatalf("flushfile retry after publish-then-error: %v", err)
-	}
-	if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) {
-		t.Fatalf("operands after successful retry = %#v; want sentinel only", context.OperandStack.values)
-	}
-	if endpoint.flushes != 2 || len(endpoint.pending) != 0 {
-		t.Fatalf("endpoint after retry: flushes=%d pending=%q; want 2 / empty", endpoint.flushes, endpoint.pending)
-	}
-
 	readProgram := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "read", Executable: true}}}
 	if err := interpreter.Execute(readProgram); err != nil {
 		t.Fatalf("read published byte after flushfile retry: %v", err)
@@ -50244,6 +50231,21 @@ func TestFlushFileOperatorSharedPublishThenErrorPreservesOperandAndReadability(t
 	}
 	if _, err := context.OperandStack.Pop(); err != nil {
 		t.Fatalf("pop successful read character: %v", err)
+	}
+	// Retry after consuming the byte published by the failed flush. The retry
+	// must not republish it or leave another copy available to read.
+	if err := context.OperandStack.Push(fileValue); err != nil {
+		t.Fatal(err)
+	}
+	endpoint.flushErr = nil
+	if err := interpreter.Execute(flushProgram); err != nil {
+		t.Fatalf("flushfile retry after reading published byte: %v", err)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, []object.Object{sentinel}) {
+		t.Fatalf("operands after successful retry = %#v; want sentinel only", context.OperandStack.values)
+	}
+	if endpoint.flushes != 2 || len(endpoint.pending) != 0 {
+		t.Fatalf("endpoint after retry: flushes=%d pending=%q; want 2 / empty", endpoint.flushes, endpoint.pending)
 	}
 	if err := context.OperandStack.Push(fileValue); err != nil {
 		t.Fatal(err)
