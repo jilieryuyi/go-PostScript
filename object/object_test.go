@@ -26981,4 +26981,26 @@ func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing
 	if n, err := file.Read(next[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after new shared-input epoch = %d, %v; want EOF", n, err)
 	}
+
+	// Repeated short writes in the new epoch must not inherit stale state
+	// from the preceding epoch or lose the order of committed prefixes.
+	if n, err := file.Write([]byte("TU")); n != 1 || !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("first repeated short Write in new epoch = %d, %v; want 1 and io.ErrShortWrite", n, err)
+	}
+	if n, err := file.Write([]byte("VW")); n != 1 || !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("second repeated short Write in new epoch = %d, %v; want 1 and io.ErrShortWrite", n, err)
+	}
+	if got := string(stream.data); got != "TV" {
+		t.Fatalf("shared endpoint after repeated new-epoch writes = %q; want TV", got)
+	}
+	if file.eof || file.pendingErr == io.EOF || file.pendingDataEOF {
+		t.Fatalf("state after repeated new-epoch writes: eof=%v pendingErr=%v pendingDataEOF=%v; want fresh input epoch",
+			file.eof, file.pendingErr, file.pendingDataEOF)
+	}
+	if n, err := file.Read(next[:]); n != 2 || err != nil || string(next[:n]) != "TV" {
+		t.Fatalf("Read after repeated new-epoch writes = %d, %q, %v; want 2, TV, nil", n, next[:n], err)
+	}
+	if n, err := file.Read(next[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after repeated new-epoch data = %d, %v; want EOF", n, err)
+	}
 }
