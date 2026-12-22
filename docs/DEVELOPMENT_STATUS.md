@@ -9328,3 +9328,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added same-shell TEMP/TMP/GOTMPDIR/GOCACHE setup, `[System.IO.Path]::GetTempPath()` verification, and serial command exit checks to `docs/CI_RECOVERY.md`.
 - [ ] Await evidence that the effective temp/cache paths use a roomy volume, then rerun focused and full tests.
 - Completion: diagnosis and recovery guard 100%; runtime verification pending. CI ignored.
+
+
+## Increment 2258 — Stream operator regression fixes
+- [x] Corrected deferred-EOF availability after pushback consumption in `object/file.go`.
+- [x] Added `WriteDiscardingUnread` and used it for non-empty `writestring`/`writehexstring` output, without changing direct shared `File.Write` pushback preservation.
+- [x] Fixed binary search test comparison for nil versus empty zero-length slices.
+- [x] Added focused object regression in `object/object_test.go`; VM regressions remain grouped in `vm/vm_test.go`.
+- [ ] Focused and full Go test execution pending; the report says tests ran, but this environment has not executed them.
+- Completion: source/test changes 100%; runtime verification pending. CI ignored.
