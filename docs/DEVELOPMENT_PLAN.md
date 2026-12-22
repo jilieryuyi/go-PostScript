@@ -8177,3 +8177,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 按要求忽略 CI 结果。
 
 状态：源码修复已在当前 main；本轮报告与 Increment 2263 的修复目标完全对应。当前未获得基于 HEAD `0af6c939` 的新本地测试输出，因此不宣称测试通过。
+
+## Increment 2265 — BOS token 关闭语义与延迟 EOF 可用性
+
+- [x] 统一 file `token` 的关闭文件行为：移除 operator 层将已关闭文件伪装成正常 EOF 的特殊分支，统一交由 `scanFileToken` 返回 `file is closed`；关闭错误仍保留原始原因。
+- [x] 将既有 `TestReadHexStringThenTokenAtEOFClosesFileOnce` 的重复 token 断言调整为关闭文件错误，并验证操作数不变、底层 closer 不重复调用；与 BOS empty-composites EOF 用例的契约一致。
+- [x] 修正 `BytesAvailable`：仅当延迟 data EOF 的来源不是 `token` 时，在 pushback 已消费后返回 `-1`；token 已完成分隔符读取时，保留底层已知可用量（包括 0），且不提前交付 EOF。
+- [x] 复用 `vm/operator.go`、`object/file.go` 和现有 `vm/vm_test.go`；未新增测试文件。
+- [ ] 运行 BOS 两种 little-endian normal/extended 子用例、token→bytesavailable→read、read pushback→bytesavailable 定向用例。
+- [ ] 运行 `go test ./... -count=1 -v -timeout 10s`；仅记录本地结果，忽略 CI。
+- 状态：代码及回归断言已提交；本轮没有可执行仓库工作区，测试验证待用户本地运行。
