@@ -9054,3 +9054,5 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Focused, adjacent shared Flush, and full Go tests remain pending local execution; CI ignored.
 - Status: static audit and regression authoring complete; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-deferred-data-eof-increment-2593.md`.
+
+- Follow-up: corrected the pre-Flush assertion to match the implementation: `UnreadByte` queues pushback with `coalescePending=false`; the shared writer Flush arms coalescing. Commit: `a74bcbf32a46dc255b458da0b9a97652bf6a6edd`.
