@@ -7922,3 +7922,14 @@
 - 测试提交：766bd1e469ca47ead7259f7eb487573b987ea765。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
 - 计划：docs/plans/2026-12-22-shared-pushback-coalescing-deferred-error-increment-2368.md。
+
+
+## 2026-12-22 — Increment 2369：部分共享 Write 与 Pushback/Flush 重试交错
+- 审计发现现有用例分别覆盖 partial Write、pushback 和 partial Flush，但未直接覆盖三者交错后再次追加后缀并 Flush 的完整顺序。
+- 在 object/object_test.go 的现有 sharedFlushAppendStream 测试区域增加 TestReadWriteFilePartialWriteFlushFailurePreservesPushbackOrder。
+- 测试先读取 a 并观察 data-bearing EOF，再 UnreadByte；Write("bc") 仅提交 b 并返回错误；Flush 发布 b 后失败；Read 将 pushback a 与已发布 b 按 ab 顺序合并；之后 Write("c") 并成功 Flush。
+- 断言端点实际读取 bc 恰好一次，缓冲区清空，最终 EOF 由 Flush 建立且 File 仍开放。
+- 未修改生产代码、未新增测试文件。
+- 测试提交：7c16ae878bb44bdd14a6fc7817130eb863ba4e14。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
+- 计划：docs/plans/2026-12-22-partial-write-flush-retry-pushback-increment-2369.md。
