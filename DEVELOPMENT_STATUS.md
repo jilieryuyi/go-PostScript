@@ -6155,3 +6155,21 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`a10434f17876104a1f53f3840acd41b708d6d45b`；计划提交：`a5dd02d51c60bb7b7208de8d6d138adc0ee64d2a`；开发计划提交：`550c064186a03342d37bf50364f35c6c4f2ada64`。
 - 定向及全量 Go 测试等待用户反馈；CI 结果忽略。
 - 完成度约 85%（测试和计划已提交，运行验证待完成）。
+
+
+## Increment 2642 — VERIFIED
+- [x] 用户反馈当前 main 全量测试 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
+- 完成度：100%。
+
+## Increment 2643 — VERIFIED
+- [x] 用户反馈当前 main 全量测试 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
+- 完成度：100%。
+
+## Increment 2644 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestExitCrossesNestedStoppedScopesToRepeatPreservesForall` in existing `vm/vm_test.go`.
+- [x] Covered forall → repeat → stopped → stopped → exit; exit crosses both stopped scopes and terminates the enclosing repeat without emitting stopped booleans.
+- [x] Verified forall continues across two elements, operand order is 10/5/20/5, discarded work is absent, and execution-stack backing slots/context reference are cleaned.
+- [x] No production change and no new test file.
+- [ ] Focused and full Go tests pending user feedback; CI ignored.
+- Completion: regression authoring 100%; runtime validation pending (about 85% overall).
+- Test commit: `451f2218ca94a3e6612636072e33b4c3375dd728`.
