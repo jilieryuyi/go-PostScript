@@ -183,9 +183,9 @@ func (f *File) Read(p []byte) (int, error) {
 		f.canUnread = !f.pendingUnreadRevoked
 		f.pendingCanUnread = false
 		f.pendingUnreadRevoked = false
-		// Restore only the unread eligibility captured when this byte was
-		// pushed back. Host-side Discard/drain progress revokes the separate
-		// host-read eligibility, but does not invalidate this wrapper byte.
+		// A Discard-side invalidation must survive delivery of the queued
+		// byte; ordinary Write invalidation does not, because consuming the
+		// byte establishes a fresh logical read position.
 
 		// A shared endpoint normally returns pushback alone so newly
 		// appended bytes remain ordered on the next Read. When a write or
@@ -586,7 +586,9 @@ func (f *File) Flush() error {
 					// position unknowable; do not retain stale unread history.
 					f.canUnread = false
 					f.pendingCanUnread = false
-					if f.hasPending { f.pendingUnreadRevoked = true }
+					if f.hasPending {
+						f.pendingUnreadRevoked = true
+					}
 					return fmt.Errorf("object: reader reported invalid buffered count %d", buffered)
 				}
 				if buffered > 0 {
