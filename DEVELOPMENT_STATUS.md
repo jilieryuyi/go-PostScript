@@ -4058,3 +4058,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 
 ## Test failure follow-up — Increment 2327
 - 用户报告的 canUnread 失败来自修正提交之前的测试版本；当前 main 已在 94fd896a43cbd1efea21c492d7e7a1cf807d048b 将预期修正为 true，与 UnreadByte 保留资格的实际状态一致。无需生产代码修改。
+
+
+## Increment 2329 — Concurrent File Close error retention
+- [x] 在既有 object/object_test.go 中新增并发 Close 回归，复用 blockingFileCloser，不新增测试文件。
+- [x] 阻塞首次底层 Close 并启动第二个 Close，验证第二个调用等待终态转换。
+- [x] 验证首次 Close 返回底层错误，后续 Close 对已关闭文件返回 nil。
+- [x] 验证 CloseError 保留首次 Close 错误，底层 Close 只执行一次。
+- [ ] 本地执行定向并发 Close 测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s；忽略 CI。
+- 完成度：回归实现与静态审查 100%；本地 Go 运行验证待执行（整体约 85%）。
+- 测试提交：16485f9eddf096b5cb8bda7f2b6b01cd629ab2d9。
+- 计划归档：docs/plans/2026-12-22-concurrent-file-close-error-retention-increment-2329.md。
