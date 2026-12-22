@@ -40379,17 +40379,11 @@ func TestReadLineOperatorRecoversAfterEOFCloseError(t *testing.T) {
 		t.Fatalf("file lifecycle after readline EOF close error: remaining=%d closed=%v calls=%d; want 0 / closed / 1", reader.Len(), file.IsClosed(), closer.calls)
 	}
 
-	if err := interpreter.Execute(program); err != nil {
-		t.Fatalf("retry readline against terminal file: %v", err)
+	if err := interpreter.Execute(program); err == nil || !strings.Contains(err.Error(), "file is closed") || !errors.Is(err, closeErr) {
+		t.Fatalf("retry readline against file with failed Close = %v; want closed-file error wrapping %v", err, closeErr)
 	}
-	if context.OperandStack.Len() != 2 {
-		t.Fatalf("retry readline stack = %#v; want empty substring / false", context.OperandStack.values)
-	}
-	result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
-	got, err := result.Value.(*object.String).Bytes()
-	if result.Kind != object.StringKind || err != nil || len(got) != 0 ||
-		flag.Kind != object.BooleanKind || flag.Value != false {
-		t.Fatalf("retry readline result = %q / %#v, err=%v; want empty / false", got, flag, err)
+	if !reflect.DeepEqual(context.OperandStack.values, before) {
+		t.Fatalf("operands after failed-Close retry = %#v; want unchanged %#v", context.OperandStack.values, before)
 	}
 	if closer.calls != 1 {
 		t.Fatalf("underlying Close calls after readline retry = %d; want 1", closer.calls)
