@@ -6567,3 +6567,15 @@
 - Static scan found no remaining one-result File.Write assignments, no VM Pop three-result assignments, and no duplicate lexer declarations at the cited lines in current main.
 - The lexer/VM diagnostics therefore describe an older local checkout. Full test execution remains unavailable because this environment cannot resolve github.com.
 - Plan: `docs/plans/2026-12-22-file-test-api-mismatch-repair-increment-2102.md`.
+
+
+## Increment 2103 — 2026-12-22: VM test API mismatch repair
+- Fixed VM tests calling nonexistent ExecutionStack.Peek by reading the package-private backing slice after checking Len.
+- Updated Dictionary.Get assignment to its current three-return-value API.
+- Fixed an undefined `before` variable by declaring the snapshot at the relevant test location.
+- Added a Len helper to vmChunkedTerminalReader.
+- Replaced cross-package reads of private object.File.eof/pendingErr fields with public File.Read EOF assertions.
+- Static scans confirm no remaining references to the reported unsupported APIs or private fields.
+- Current lexer line 559 is valid syntax; object File.Write and typed-nil writer fixtures were already corrected in current main. Those diagnostics refer to stale checkout contents.
+- Full Go test execution remains blocked because this environment cannot resolve github.com. CI is intentionally ignored.
+- Plan: `docs/plans/2026-12-22-vm-test-api-mismatch-repair-increment-2103.md`.
