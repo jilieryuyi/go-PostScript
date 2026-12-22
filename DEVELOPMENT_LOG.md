@@ -8418,3 +8418,12 @@
 - 验证首次 CloseError 不被重复 Close 覆盖，endpoint Flush/Close 均只调用一次。
 - 测试提交：9fed50b9e782b0ad5f8c0c2afe75b931615459fe。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2441 补充修复：并发 Close 测试启动竞态
+- 用户反馈全量测试中 TestConcurrentSharedFileStateQueriesWaitForCloseToFinish 报 Close = nil，预期 joined Flush/Close errors。
+- 根因：测试在确认首个 Close 已进入 endpoint Close 前就启动第二个 Close；调度顺序可能使第二个 goroutine 抢先取得 File 锁并完成关闭，导致原先的 closeResult 接收到 nil。
+- 修复：先启动首个 Close，并等待 closeStarted，确认它已阻塞在底层 Close 后，再启动第二个 Close。
+- 保留第二个 Close 必须等待首个 Close 完成的断言。
+- 修复提交：980c6a501afdc7f564516bd308273ad4c0259701。
+- 本地 Go 测试尚未执行；CI 结果忽略。
