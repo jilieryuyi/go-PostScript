@@ -15651,6 +15651,14 @@ func (r *failingDiscardReader) Buffered() int {
 	return 1
 }
 
+type negativeBufferedDiscardReader struct {
+	*failingDiscardReader
+}
+
+func (r *negativeBufferedDiscardReader) Buffered() int {
+	return -1
+}
+
 func (r *failingDiscardReader) Discard(n int) (int, error) {
 	r.discardCalls++
 	return r.discardN, r.discardErr
@@ -15861,6 +15869,36 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("negative Buffered count is rejected without consuming input or pushback", func(t *testing.T) {
+		base := &failingDiscardReader{Reader: strings.NewReader("ab"), discardN: 1}
+		reader := &negativeBufferedDiscardReader{failingDiscardReader: base}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatal(err)
+		}
+		flushErr := file.Flush()
+		if flushErr == nil || !strings.Contains(flushErr.Error(), "invalid buffered count") {
+			t.Fatalf("Flush error = %v, want invalid buffered count", flushErr)
+		}
+		if base.discardCalls != 0 {
+			t.Fatalf("Discard calls = %d, want 0", base.discardCalls)
+		}
+		if !file.hasPending || file.pendingByte != 'a' || file.eof {
+			t.Fatalf("state after rejected Buffered count: pending=%v byte=%q eof=%v; want preserved pushback and no EOF",
+				file.hasPending, file.pendingByte, file.eof)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("Read after failed Flush = %d, %q, %v; want preserved byte a", n, one[0], err)
+		}
+	})
+	
 	t.Run("partial buffered discard with error preserves pushback and retries", func(t *testing.T) {
 		discardErr := errors.New("partial buffered discard failed")
 		reader := &transientDiscardReader{
