@@ -4255,3 +4255,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归和静态检查完成，运行验证待执行（约 80%）。
 - 测试提交：fa426b5fa55e838cde935491a764ab143363d5b8。
 - 计划归档：docs/plans/2026-12-22-bytesavailable-shared-len-buffered-increment-2345.md。
+
+
+## Increment 2346 — 共享端点部分写入报错后的 BytesAvailable
+- [x] 审查共享 File.write 状态转换与 BytesAvailable 处理。
+- [x] 扩展 sharedDualAvailabilityBuffer，支持可配置部分写入及错误返回。
+- [x] 增加 TestFileBytesAvailableSharedEndpointPartialWriteError：EOF 后部分写入提交两个字节并返回错误；BytesAvailable 依次为 2、消费后 0、观察 EOF 后 -1。
+- [x] 复用 object/object_test.go，无生产代码修改、无新增测试文件。
+- [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地 Go 环境执行；忽略 CI。
+- 完成度：回归和静态检查完成，运行验证待执行（约 80%）。
+- 测试提交：9f45f6df34727a1fe42e35aecebe6a3950a286a1。
+- 计划归档：docs/plans/2026-12-22-bytesavailable-partial-shared-write-error-increment-2346.md。
