@@ -8848,3 +8848,11 @@
 - 不修改生产代码、不新增测试文件。
 - 提交：30e430c6dd090425fc99023ef17249b30a30d4c2。
 - Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2491：空写入后的 UnreadByte 往返覆盖
+- 检查 UnreadByte 实现和既有拒绝重复调用测试，确认 hasPending 阻止同一 pushback 被重复排队，消费 pushback 后 canUnread 保留以支持再次 unread。
+- 扩展 TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility：验证第一次 unread、queued 状态下第二次 unread 被拒绝且状态不变、消费后再次 unread 成功并再次读回原字节。
+- 复用现有测试，无新文件/fixture，未改生产代码。
+- 测试提交：676ff993a834b49ee020888db53e5911bf7f175e。
+- Go 测试未执行；CI 结果忽略。
