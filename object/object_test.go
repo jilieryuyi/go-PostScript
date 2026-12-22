@@ -15156,6 +15156,12 @@ func TestFileObjectEnforcesDirectionalAccess(t *testing.T) {
 	if _, err := readOnly.Write([]byte("x")); err == nil {
 		t.Fatal("write to read-only file succeeded")
 	}
+	if n, err := readOnly.Write(nil); n != 0 || err == nil || !strings.Contains(err.Error(), "not writable") {
+		t.Fatalf("zero-length Write to read-only file = %d, %v; want not-writable error", n, err)
+	}
+	if available, err := readOnly.BytesAvailable(); err != nil || available != 4 {
+		t.Fatalf("BytesAvailable on read-only file = %d, %v; want 4, nil", available, err)
+	}
 	writeBuffer := &bytes.Buffer{}
 	writeOnly, err := NewFile(nil, writeBuffer, nil, FileWriteOnly)
 	if err != nil {
@@ -15166,6 +15172,15 @@ func TestFileObjectEnforcesDirectionalAccess(t *testing.T) {
 	}
 	if n, err := writeOnly.Read(nil); n != 0 || err == nil || !strings.Contains(err.Error(), "not readable") {
 		t.Fatalf("zero-length Read from write-only file = %d, %v; want not-readable error", n, err)
+	}
+	if available, err := writeOnly.BytesAvailable(); available != -1 || err == nil || !strings.Contains(err.Error(), "not readable") {
+		t.Fatalf("BytesAvailable on write-only file = %d, %v; want not-readable error", available, err)
+	}
+	if err := writeOnly.UnreadByte(); err == nil || !strings.Contains(err.Error(), "not readable") {
+		t.Fatalf("UnreadByte on write-only file = %v; want not-readable error", err)
+	}
+	if n, err := writeOnly.Write(nil); n != 0 || err != nil {
+		t.Fatalf("zero-length Write on write-only file = %d, %v; want 0, nil", n, err)
 	}
 	if _, err := writeOnly.Write([]byte("x")); err != nil {
 		t.Fatalf("write to write-only file: %v", err)
