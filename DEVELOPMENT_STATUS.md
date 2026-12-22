@@ -3721,3 +3721,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 仅修改既有 object/object_test.go，不修改生产代码，不新增测试源文件。
 - [ ] 定向测试及全仓测试：待用户环境重新执行；CI 结果忽略。
 - 修复提交：8379f74e93f8f8b2ad9e11612a866ec39762b375。
+
+## Increment 2290 — 嵌套及空 Procedure Identity 隔离
+- [x] 为两个独立空 Procedure 验证 Identity token 非 nil 且互不共享。
+- [x] 验证嵌套 Procedure 收紧为 ReadOnly 不影响父 Procedure 与兄弟 Procedure。
+- [x] 验证嵌套 Procedure 的浅拷贝继承自身 Identity 的权限状态。
+- [x] 测试追加至既有 object/object_test.go，无新增测试文件、无生产代码改动。
+- [ ] 定向及全仓 Go 测试待在本地执行；忽略 CI 结果。
+- 测试提交：5cdc741deee634be54337b2a776a6732a52ad2a8。
