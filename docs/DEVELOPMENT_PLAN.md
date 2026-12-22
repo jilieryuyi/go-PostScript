@@ -8339,3 +8339,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - 生产修复提交：`91002325bfdf877277b282d89e3052807d352ecf`。
 - VM 测试提交：`f3c4e2a75ae29b1e3f75bc1a73c1afbd72359b5a`。
 - Object 测试提交：`9311ccc2ffb5216e459e30bc16a5a79846d7c62b`。
+
+
+### Increment 2280 — 验证 cvlit/cvx 后嵌套 Procedure 数组视图的权限身份
+
+- [x] 复核 `cvlit` 将 Procedure 转换为 `ArrayViewForIdentity`，`getinterval` 对运行时数组继续调用 `Array.Slice`，`cvx` 仅切换 executable 属性而不应切断数组引用。
+- [x] 在既有 `vm/vm_test.go` 增加端到端测试：Procedure 经 `cvlit`、两层 `getinterval` 和 `cvx` 后，对深层视图执行 `readonly`。
+- [x] 断言 Procedure Identity、cvlit 根数组、兄弟区间及深层区间同步变为 ReadOnly，且兄弟区间仍可读但不能写入。
+- [x] 断言被拒绝的兄弟视图写入不会修改 Procedure 原始 Children。
+- [x] 沿用既有 VM 测试文件，不新增测试文件、不改变普通 Array 视图的权限快照语义。
+- [ ] 执行该定向测试及 VM 包全量测试。
+- [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：交叉转换回归测试已提交；当前 GitHub 远端编辑环境无本地 Go 执行工作区，运行时验证待完成，不宣称测试通过。
+- 测试提交：`5274cac5708d1338decac4d661e54dbdf112f582`。
