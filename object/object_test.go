@@ -25043,6 +25043,11 @@ func TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAnd
 			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 				t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
 			}
+			if !wantCanUnread {
+				if err := file.UnreadByte(); err == nil {
+					t.Fatal("UnreadByte after invalid Discard progress = nil; want stale host-read history rejected")
+				}
+			}
 
 			if err := file.Flush(); err != nil {
 				t.Fatalf("Flush retry after invalid Discard recovery: %v", err)
