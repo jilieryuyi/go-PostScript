@@ -180,7 +180,12 @@ func (f *File) Read(p []byte) (int, error) {
 	if f.pendingErr != nil {
 		err := f.pendingErr
 		f.pendingErr = nil
-		f.canUnread = false
+		// A shared ReadWrite endpoint may receive new bytes after EOF. Keep
+		// the last successfully read byte eligible for UnreadByte so callers
+		// can preserve their position before a subsequent shared write.
+		if err != io.EOF || !f.sharedIO {
+			f.canUnread = false
+		}
 		if err == io.EOF {
 			f.eof = true
 		}
@@ -241,7 +246,10 @@ func (f *File) BytesAvailable() (int64, error) {
 	if f.access == FileWriteOnly || f.reader == nil {
 		return -1, fmt.Errorf("object: file is not readable")
 	}
-	if f.eof {
+	// A data-bearing EOF is deferred until the caller asks for another
+	// byte. While that EOF is pending, report the underlying reader's known
+	// availability (often zero) rather than treating EOF as already observed.
+	if f.eof && f.pendingErr != io.EOF {
 		if f.hasPending {
 			return 1, nil
 		}
