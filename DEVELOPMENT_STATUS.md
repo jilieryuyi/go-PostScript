@@ -4629,3 +4629,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Only extended object/object_test.go; no production changes or new test files.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Test commit: 63c25bc6ba30c3eb86b7e29c6cf1437b491a25a1.
+
+
+## Increment 2414 follow-up — TEST EXPECTATION CORRECTED
+- [x] Diagnosed that File.Flush on ReadWrite files also drains/discards input after committing output; expecting the just-published `Q` to remain readable after File.Flush was incorrect.
+- [x] Changed the fixture step to call the endpoint's writer-side Flush directly, avoiding File.Flush's intentional input-drain semantics.
+- [x] Retained checks that File.Write clears stale EOF/error state and that the next File.Read returns `Q` without replaying the old error.
+- [ ] Go tests pending; CI results ignored.
+- Fix commit: 2aa65db07adef983ae326aeb35e65589a951125d.
