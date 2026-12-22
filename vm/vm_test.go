@@ -49309,7 +49309,7 @@ func TestManagedArrayNestedViewAstoreWritesOnlyViewAndReturnsView(t *testing.T) 
 	}
 }
 
-func TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndBacking(t *testing.T) {
+func TestManagedArrayNestedViewAloadAstoreFailuresPreserveOperandsAndSharedAccess(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	integer := func(value int64) object.Object { return object.Object{Kind: object.IntegerKind, Value: value} }
 	for _, tc := range []struct {
