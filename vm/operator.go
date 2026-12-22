@@ -1671,24 +1671,18 @@ func advanceForMarker(context *ExecutionContext, stack *ExecutionStack, marker *
 	if err != nil {
 		return err
 	}
-	if nextInRange {
-		if len(marker.procedure.Children)+1 > stack.limit-stack.Len() {
-			return ErrStackOverflow
-		}
-	} else if len(marker.procedure.Children) > stack.limit-stack.Len() {
+	// Always schedule the next marker together with this iteration's body.
+	// If next is out of range, that marker becomes a harmless terminator after
+	// the current (final) body has executed.
+	if len(marker.procedure.Children)+1 > stack.limit-stack.Len() {
 		return ErrStackOverflow
 	}
 	if err := context.OperandStack.Push(marker.current); err != nil {
 		return err
 	}
-	if nextInRange {
-		nextMarker := *marker
-		nextMarker.current = next
-		return stack.pushProcedureScope(&nextMarker)
-	}
-	// The continuation marker runs after the preceding iteration's body.
-	// Even when this is the terminal value, its body must still be scheduled.
-	return pushExecutionObjects(stack, marker.procedure.Children)
+	nextMarker := *marker
+	nextMarker.current = next
+	return stack.pushProcedureScope(&nextMarker)
 }
 
 // operatorFor executes a procedure for each value in an inclusive numeric range.
@@ -1743,27 +1737,12 @@ func operatorFor(c *ExecutionContext) error {
 		if err != nil {
 			return err
 		}
-		nextInRange, err := forValueInRange(next, limit, increment)
-		if err != nil {
-			return err
+		if len(procedure.Children)+1 > stack.limit-stack.Len() {
+			return ErrStackOverflow
 		}
-		if nextInRange {
-			if len(procedure.Children)+1 > stack.limit-stack.Len() {
-				return ErrStackOverflow
-			}
-			marker := &executionMarker{kind: markerFor, procedure: procedure, current: next, increment: increment, limit: limit}
-			if err := stack.pushProcedureScope(marker); err != nil {
-				return err
-			}
-		} else {
-			// The final in-range value still executes the procedure; it simply
-			// has no continuation marker after its body completes.
-			if len(procedure.Children) > stack.limit-stack.Len() {
-				return ErrStackOverflow
-			}
-			if err := pushExecutionObjects(stack, procedure.Children); err != nil {
-				return err
-			}
+		marker := &executionMarker{kind: markerFor, procedure: procedure, current: next, increment: increment, limit: limit}
+		if err := stack.pushProcedureScope(marker); err != nil {
+			return err
 		}
 	}
 	for n := 0; n < 4; n++ {
