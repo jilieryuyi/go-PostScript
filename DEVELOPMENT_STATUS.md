@@ -5834,3 +5834,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 目的是确认 partial Flush 失败后 EOF 元数据未清除是否确由 shared endpoint 识别/Flush 接口分派导致；当前仅凭失败状态不能可靠断言生产逻辑缺陷。
 - 测试提交：`af543761e6bf5986aa272fe2e894ae62ea77c3ed`；计划提交：`94fcee3f2a0cfdcf70df510ac6f95db30843edfb`。
 - [ ] 等待本地 Go 定向测试结果及全量测试结果；不将 CI 结果作为验收依据。
+
+
+## Increment 2567 — TEST ASSERTION FIX COMMITTED / GO TEST RUN PENDING
+- retry Flush 后底层累计读取应为 `abc`：初次 Read 消费 `a`，读取已发布前缀消费 `b`，最终 retry Flush drain `c`。
+- 原断言只比较 `c`，错误地把累计字段当成本次 Flush 的局部记录；现改为比较 `abc` 并更新诊断文案。
+- 测试提交：`b656cc7dc7d5cc971d66a10bcfd65fed2ca038df`；计划提交：`02a4a06cf3dab49bf254b96803d8833b0625fd39`。
+- [ ] Go 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。
