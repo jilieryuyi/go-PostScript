@@ -57547,7 +57547,7 @@ func TestExitInsideForAcrossTwelveStoppedScopesPreservesRepeatAndForall(t *testi
 	stoppedBody1 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		innerStoppedBody,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(21)}, // Discarded only if the nested for exit crosses this stopped scope.
+		{Kind: object.IntegerKind, Value: int64(21)}, // Runs after the nested for exits normally.
 	}}
 	stoppedBody2 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody1,
@@ -57632,18 +57632,29 @@ func TestExitInsideForAcrossTwelveStoppedScopesPreservesRepeatAndForall(t *testi
 				object.Object{Kind: object.IntegerKind, Value: int64(1)}, // Initial for iteration value is retained by exit.
 				object.Object{Kind: object.IntegerKind, Value: int64(1)},
 				object.Object{Kind: object.IntegerKind, Value: int64(5)},
-				object.Object{Kind: object.BooleanKind, Value: false}, // One normally completed stopped scope.
-				object.Object{Kind: object.BooleanKind, Value: false}, // One normally completed stopped scope.
-				object.Object{Kind: object.BooleanKind, Value: false}, // One normally completed stopped scope.
-				object.Object{Kind: object.BooleanKind, Value: false}, // One normally completed stopped scope.
-				object.Object{Kind: object.BooleanKind, Value: false}, // One normally completed stopped scope.
-				object.Object{Kind: object.BooleanKind, Value: false}, // One normally completed stopped scope.
-				object.Object{Kind: object.BooleanKind, Value: false}, // One normally completed stopped scope.
-				object.Object{Kind: object.BooleanKind, Value: false}, // One normally completed stopped scope.
-				object.Object{Kind: object.BooleanKind, Value: false}, // One normally completed stopped scope.
-				object.Object{Kind: object.BooleanKind, Value: false}, // One normally completed stopped scope.
-				object.Object{Kind: object.BooleanKind, Value: false}, // One normally completed stopped scope.
-				object.Object{Kind: object.BooleanKind, Value: false}, // One normally completed stopped scope.
+				object.Object{Kind: object.BooleanKind, Value: false},
+				object.Object{Kind: object.IntegerKind, Value: int64(21)},
+				object.Object{Kind: object.BooleanKind, Value: false},
+				object.Object{Kind: object.IntegerKind, Value: int64(22)},
+				object.Object{Kind: object.BooleanKind, Value: false},
+				object.Object{Kind: object.IntegerKind, Value: int64(23)},
+				object.Object{Kind: object.BooleanKind, Value: false},
+				object.Object{Kind: object.IntegerKind, Value: int64(24)},
+				object.Object{Kind: object.BooleanKind, Value: false},
+				object.Object{Kind: object.IntegerKind, Value: int64(25)},
+				object.Object{Kind: object.BooleanKind, Value: false},
+				object.Object{Kind: object.IntegerKind, Value: int64(26)},
+				object.Object{Kind: object.BooleanKind, Value: false},
+				object.Object{Kind: object.IntegerKind, Value: int64(27)},
+				object.Object{Kind: object.BooleanKind, Value: false},
+				object.Object{Kind: object.IntegerKind, Value: int64(28)},
+				object.Object{Kind: object.BooleanKind, Value: false},
+				object.Object{Kind: object.IntegerKind, Value: int64(29)},
+				object.Object{Kind: object.BooleanKind, Value: false},
+				object.Object{Kind: object.IntegerKind, Value: int64(30)},
+				object.Object{Kind: object.BooleanKind, Value: false},
+				object.Object{Kind: object.IntegerKind, Value: int64(31)},
+				object.Object{Kind: object.BooleanKind, Value: false},
 				object.Object{Kind: object.IntegerKind, Value: int64(7)},
 			)
 		}
