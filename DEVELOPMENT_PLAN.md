@@ -8437,3 +8437,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地 gofmt 及目标测试、完整 `go test ./... -count=1 -v -timeout 10s` 待执行；当前 GitHub 工具不能运行 Go 命令。忽略 CI。
 - 状态：生产代码与测试 fixture 已提交 main；本地验证待执行。
 - 提交：c823dbcc8fae0a8e3dda52a2a753d034f85238db、bf5a19d74d881e7d47897ab6317d9c3a816afecf。
+
+
+## Increment 2228 — 修复 readstring/readhexstring EOF 错误自动关闭文件
+- [x] 定位 121 个失败用例的共同根因：Increment 2226/2227 在 operatorReadString、operatorReadHexString 中加入空输入 EOF 自动 Close，违背此前确认的字符串读取生命周期契约；flushfile 后再次读取 EOF 因此错误关闭文件。
+- [x] 移除 readstring 与 readhexstring 的 HasCloser 所有权快照及空 EOF 自动关闭；EOF 仍通过返回的空/部分 substring 和 false 表示，文件由调用者显式关闭。
+- [x] 保留 read、readline、token 各自的 EOF 关闭行为及其 Close 错误传播；调整 EOF close-error 矩阵，只对仍应自动关闭的 readline、token 验证关闭错误原子性。
+- [x] 保留既有 TestFileStringReadersLeaveFileOpenAtEOFAndPropagateExplicitCloseError 与 flushfile 后 EOF 测试，覆盖部分 EOF、空 EOF、显式 Close 及重复 flush/read 生命周期；测试继续集中在 vm/vm_test.go。
+- [ ] 本地执行 gofmt、字符串读取 EOF/显式关闭测试、EOF close-error 矩阵、readline/token EOF 专项及完整 go test ./... -count=1 -v -timeout 10s；当前 GitHub 文件接口不能运行 Go 命令，结果待本地验证。忽略 CI。
+- 状态：生产逻辑与冲突测试预期已修正并提交 main；运行验证待本地执行。
