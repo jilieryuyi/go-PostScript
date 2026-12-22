@@ -4510,10 +4510,13 @@ func readStreamByteWithEOFPolicy(file *object.File, operator string, closeAtEOF 
 		return 0, fmt.Errorf("vm: %s: nil file", operator)
 	}
 	if file.IsClosed() {
-		// A prior EOF-triggered Close may itself have failed. Do not turn
-		// subsequent operations on that now-closed file into a successful
-		// EOF result; callers must see that the file is no longer usable.
-		return 0, fmt.Errorf("vm: %s: file is closed", operator)
+		// A successful explicit/EOF close is a stable EOF for readable
+		// PostScript files. If the terminal Close attempt failed, retain
+		// that distinction and reject retries against the unusable file.
+		if closeErr := file.CloseError(); closeErr != nil {
+			return 0, fmt.Errorf("vm: %s: file is closed after close error: %w", operator, closeErr)
+		}
+		return 0, io.EOF
 	}
 	var one [1]byte
 	n, err := file.Read(one[:])
