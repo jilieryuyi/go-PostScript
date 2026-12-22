@@ -15479,6 +15479,20 @@ type sharedDualAvailabilityBuffer struct {
 	*bytes.Buffer
 	unknownLen    bool
 	bufferedExtra int
+	writeLimit    int
+	writeErr      error
+}
+
+func (b *sharedDualAvailabilityBuffer) Write(p []byte) (int, error) {
+	n := len(p)
+	if b.writeLimit > 0 && n > b.writeLimit {
+		n = b.writeLimit
+	}
+	written, err := b.Buffer.Write(p[:n])
+	if err != nil {
+		return written, err
+	}
+	return written, b.writeErr
 }
 
 func (b *sharedDualAvailabilityBuffer) Len() int {
@@ -15490,6 +15504,47 @@ func (b *sharedDualAvailabilityBuffer) Len() int {
 
 func (b *sharedDualAvailabilityBuffer) Buffered() int {
 	return b.Buffer.Len() + b.bufferedExtra
+}
+
+func TestFileBytesAvailableSharedEndpointPartialWriteError(t *testing.T) {
+	writeErr := errors.New("shared partial write failed after committing bytes")
+	stream := &sharedDualAvailabilityBuffer{
+		Buffer:     bytes.NewBufferString("old"),
+		writeLimit: 2,
+		writeErr:   writeErr,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
+		t.Fatalf("initial Read = %d, %q, %v; want 3, old, nil", n, data[:], err)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read at EOF = %d, %v; want 0, EOF", n, err)
+	}
+
+	if n, err := file.Write([]byte("new")); n != 2 || !errors.Is(err, writeErr) {
+		t.Fatalf("partial Write = %d, %v; want 2 and original write error", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after partial Write error = %d, %v; want 2 committed bytes", available, err)
+	}
+	var written [2]byte
+	if n, err := file.Read(written[:]); n != 2 || err != nil || string(written[:]) != "ne" {
+		t.Fatalf("Read committed bytes = %d, %q, %v; want 2, ne, nil", n, written[:], err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after consuming committed bytes = %d, %v; want 0 before EOF observation", available, err)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after committed bytes = %d, %v; want 0, EOF", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after observing EOF = %d, %v; want -1", available, err)
+	}
 }
 
 func TestFileBytesAvailableSharedEndpointLenAndBufferedAfterWrite(t *testing.T) {
