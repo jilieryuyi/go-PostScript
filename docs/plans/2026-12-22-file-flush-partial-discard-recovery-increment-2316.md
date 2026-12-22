@@ -11,12 +11,12 @@ Audit and lock down the input-side `File.Flush` contract when a buffered reader'
 - Verify invalid discard counts remain rejected before wrapper state is committed.
 - Change production code only if a reproducible contract violation is found.
 
-## Acceptance
-- [ ] Reuse or minimally extend existing scripted buffered-reader fixtures in `object/object_test.go`.
-- [ ] Assert reader position, retry behavior, pending pushback, UnreadByte eligibility, EOF state, and that Flush does not close the file.
-- [ ] Run focused Flush tests and `go test ./object -count=1`.
-- [ ] Run `go test ./... -count=1 -v -timeout 10s`; ignore CI results as requested.
-- [ ] Update `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md` with evidence and final progress.
+## Audit results
+- [x] Existing `object/object_test.go` already covers partial discard + error, full discard + error, partial discard + nil error, and zero-progress discard + nil error.
+- [x] Each interrupted case verifies the wrapper pushback survives and a later Flush retry drains the remaining buffered input and establishes EOF.
+- [x] Existing cases also cover invalid negative/oversized counts and ReadWrite writer-Flush retry behavior.
+- [x] Static review found no production defect; no redundant tests or new test files were added.
+- [ ] Run focused Flush tests, `go test ./object -count=1`, and `go test ./... -count=1 -v -timeout 10s`; ignore CI results.
 
-## Initial status
-Planned; static review started. No production defect has yet been established.
+## Status
+Static audit complete; local Go validation pending. No source/test changes required.
