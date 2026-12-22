@@ -8702,3 +8702,12 @@
 - 验证新 EOF 交付后仍不标记 flushfile EOF、不关闭文件。
 - 测试提交：3790d4d0666dee0ffdefffc3fa40e677a1a003a7；未修改生产逻辑、未新增测试文件。
 - Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2477：共享 writer.Flush 错误与 pushback 后延迟 reader 错误顺序
+- 对照 Increment 2474 与 2476，补齐两者交互边界：此前分别覆盖了无 pushback 的 deferred non-EOF reader error，以及 data+EOF 后 pushback 在 writer Flush 错误时的顺序，但没有覆盖 deferred non-EOF reader error 与 pushback 同时存在的组合。
+- 在既有 TestReadWriteFileSharedEndpointStateTransitions 中增加回归：初次 Read 返回数据+非 EOF 错误，UnreadByte 排队后 writer.Flush 发布新数据并返回独立错误。
+- 断言 writer Flush 错误先返回且不吞掉 reader error；pushback 先交付，随后 reader error，再读取已发布数据；reader error 交付后 unread 历史失效，最终 Flush 可完成 EOF drain。
+- 复用 sharedFlushAppendStream 与 object/object_test.go，无新增测试文件、无生产逻辑修改。
+- 测试提交：8010e0366e0af2b6e6039aed05de51e1f55bd359；计划/状态文档随后更新。
+- Go 测试尚未执行；CI 结果按要求忽略。
