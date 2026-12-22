@@ -8299,3 +8299,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行 object 定向测试、object 包全量测试及 `go test ./... -count=1 -v -timeout 10s`；当前远端操作环境无 Go 执行工作区，等待用户本地验证。
 - [x] 忽略 CI 结果。
 - 状态：命名澄清已提交；运行时验证待完成，不宣称测试通过。
+
+
+### Increment 2277 — 澄清 VM 嵌套数组视图权限快照测试命名
+
+- [x] 复核 VM 层嵌套 Array 的 `putinterval`、`copy`、`aload`、`astore` 失败原子性用例：observer 与被限制的 nested view 是独立访问快照，但共享底层元素存储。
+- [x] 将三个仍带有 `SharedAccess` 名称的 VM 顶层测试统一改为 `AccessSnapshots`，避免把 Array.Slice 的独立权限状态误描述为共享 ACL。
+- [x] 保留测试对操作数栈不变、observer 访问权限不受污染、嵌套视图自身拒绝访问及底层数据不被失败操作修改的断言。
+- [x] 仅修改既有 `vm/vm_test.go`，不新增测试文件，不改动生产代码。
+- [ ] 执行三个定向 VM 测试及 VM 包全量测试。
+- [ ] 执行 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：测试命名与注释整理已提交；当前 GitHub 操作环境无本地 Go 工作区，运行时验证待执行，不宣称测试通过。
+- 测试提交：`3a19e4b872c0d758afdccf24b88f4a9aee9f9466`。
