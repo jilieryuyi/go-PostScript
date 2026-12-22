@@ -10201,3 +10201,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用现有测试文件和 fixture，无生产代码修改、无新增测试文件。
 - [ ] 本地定向测试及全仓测试待执行；CI 结果忽略。
 - 完成度：测试实现及远程静态核对完成，运行验证待执行（约 80%）。
+
+
+## Increment 2404 — 部分 Flush 后 WriteDiscardingUnread 的交错恢复
+
+- [x] 审计已有共享部分 Flush、交错 Write 及独立 WriteDiscardingUnread 测试，确认缺少“部分 Flush 留有 staged 后缀时，执行成功的 WriteDiscardingUnread”组合场景。
+- [x] 新增 `TestReadWriteFileSharedPartialFlushWriteDiscardingUnreadPreservesOutputOrder`，复用 `sharedFlushAppendStream`，覆盖初始输出 `XY`、部分发布 `X` 后保留 staged `Y`，再执行 `WriteDiscardingUnread("Z")`。
+- [x] 验证正数提交的 discard-unread 写入清除 pushback/coalescing/unread 状态，但不清除 deferred non-EOF read error。
+- [x] 验证旧 staged 后缀 `Y` 排在新追加的 `Z` 之前；后续部分 Flush 和成功重试最终只发布 `XYZ`，无重复、无丢失。
+- [x] 验证读取顺序为 deferred read error → committed output `XYZ` → EOF（pushback `d` 已由显式 discard 操作丢弃）。
+- [x] 仅扩展既有 `object/object_test.go`，复用已有 fixture；未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、`go test ./object -count=1` 及全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态核对完成，运行验证待执行（约 80%）。
