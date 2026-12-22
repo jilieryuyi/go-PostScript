@@ -4458,3 +4458,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Test-only change in the existing object test file; no production changes and no additional test file.
 - [ ] Focused and full local Go tests pending; GitHub file interface has no local Go shell. CI results ignored.
 - Test commit: `4112c5593a1a7680d4021267bf870e15dc22190e`.
+
+
+## Increment 2390 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing shared partial-Flush/deferred-read-error test with both `Write(nil)` and `Write([]byte{})` while pushback and deferred error are queued.
+- [x] Verified zero-length writes return `0, nil`, preserve the queued pushback byte, and do not consume the deferred non-EOF read error.
+- [x] Test-only change in the existing `object/object_test.go`; no production changes and no additional test file.
+- [ ] Focused and full local Go tests pending; GitHub file interface has no local Go shell. CI results ignored.
+- Test commit: `24e5c72a049cb7b88c07a4c3770a684503decac2`.
