@@ -5509,3 +5509,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 将断言修正为 1，并修正 Increment 2516 开发记录中“部分 Flush 后可用量为 2”的错误描述。未修改生产代码。
 - 测试修复提交：`93efe2b7f9cd2ade8cb8fdf95da60d7cf992461a`；文档更正提交：plan `36fd2407`、status `16dbdc52`、log `4e0e7faa`。
 - [ ] 专项、`go test ./object -count=1`、全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
+
+## Increment 2518 — TEST EXTENDED / GO TEST PENDING
+
+- 扩展 `TestFileBytesAvailableSaturatesPushbackCountAtMaxInt64`，新增 Buffered fallback 路径：Len=-1、Buffered=MaxInt、存在一个 pushback 字节。
+- 断言 `BytesAvailable` 返回饱和后的 MaxInt64，确保 Len 与 Buffered 两条查询路径在计数溢出边界上一致。
+- 复用既有 `dualAvailabilityReader`；无生产代码修改、无新增测试函数/fixture/文件。
+- 测试提交：`ddf3b08e0c53e8555c3a50ea70f7fc8f1d377394`。
+- [ ] 专项、`go test ./object -count=1`、全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
