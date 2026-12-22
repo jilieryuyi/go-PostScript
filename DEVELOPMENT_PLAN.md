@@ -8878,3 +8878,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] VM 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：完成源码与测试断言静态审查；未执行 Go 测试。
 - 审查基线：main HEAD `e11589c330acc9732cd01c7f7cca217f38e7c3d1`。
+
+
+
+### Increment 2290 — 修复只读 shadowed store 失败后的临时作用域回滚
+
+- [x] 修复 `store` 在本次 Execute 已通过 `begin` 打开临时字典作用域、随后因最近的 shadowing dictionary 为 ReadOnly 而失败时，遗留临时 dictionary-stack entry 的问题。
+- [x] 仅当失败的 `store` 发生在 Execute 入口字典栈的严格扩展链上、且原始栈前缀未被改写时，标记回滚入口字典栈；不改变普通 `begin` 后其他错误的既有恢复语义。
+- [x] `operatorStore` 仍通过 `DictionaryStack.Find` 选择最近定义；只读 shadow 写入失败不会回退到外层字典，也不会消费 operand。
+- [ ] 运行 `TestInterpreterReadOnlyShadowedStoreFailsWithoutOuterFallback` 与 VM 专项测试。
+- [ ] 复核并运行 `TestExecuteOperatorFailureRestoresContextAfterStackMutation`、`TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries`，确认执行环境同步到包含 Increment 2288/2289 的 main。
+- [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：生产修复已提交 main；Go 测试尚未执行。其余两个失败的当前 main 源码路径已包含 Increment 2288 的 panic operand 快照合并和 Increment 2289 的静态回归审查，需在最新 main 上验证后再作进一步修改。
+- 代码提交：cb4ed79d5dc65cdca04cbf669be0f6a9e0af79aa。
