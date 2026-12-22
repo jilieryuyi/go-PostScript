@@ -9584,3 +9584,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
 - Test commit: 64f3ad8e5cdc8d5a5f54b93ad0762e2fc85c208e.
 - Plan: docs/plans/2026-12-22-bytesavailable-after-flush-increment-2343.md.
+
+
+## Increment 2344 — BytesAvailable across shared writes
+- [x] Audited BytesAvailable Len/Buffered handling and existing shared endpoint write tests.
+- [x] Extended the zero-progress shared write regression to assert BytesAvailable remains -1 before and after a write that commits no bytes.
+- [x] Extended the partial-write-with-error regression to assert one committed byte is available, zero remains before EOF observation after consuming it, and -1 is reported after EOF.
+- [x] Reused existing tests in object/object_test.go; no production change and no new test file.
+- [ ] Run focused tests, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; no local Go shell is available through the connected repository interface. CI ignored.
+- Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
+- Test commit: d51f54f66b97478ee64ce6d7a847a5a2a3bbe6a9.
+- Plan: docs/plans/2026-12-22-bytesavailable-shared-write-increment-2344.md.
