@@ -18364,11 +18364,22 @@ func TestFileUnreadByteWaitsForCloseToFinish(t *testing.T) {
 	}
 
 	closer.unblock()
-	if err := <-closeResult; err != nil {
-		t.Fatalf("Close: %v", err)
+	select {
+	case err := <-closeResult:
+		if err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Close completion")
 	}
-	if err := <-unreadResult; err == nil || !strings.Contains(err.Error(), "closed") {
-		t.Fatalf("UnreadByte after Close = %v; want closed error", err)
+	var unreadErr error
+	select {
+	case unreadErr = <-unreadResult:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for UnreadByte completion")
+	}
+	if unreadErr == nil || !strings.Contains(unreadErr.Error(), "closed") {
+		t.Fatalf("UnreadByte after Close = %v; want closed error", unreadErr)
 	}
 	if closer.calls != 1 || !file.IsClosed() {
 		t.Fatalf("underlying Close calls=%d IsClosed=%v; want 1, true", closer.calls, file.IsClosed())
@@ -18416,11 +18427,21 @@ func TestFileUnreadByteSerializesWithInFlightRead(t *testing.T) {
 	}
 
 	reader.unblock()
-	if err := <-readResult; err != nil {
-		t.Fatalf("in-flight Read: %v", err)
+	select {
+	case err := <-readResult:
+		if err != nil {
+			t.Fatalf("in-flight Read: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for in-flight Read completion")
 	}
-	if err := <-unreadResult; err != nil {
-		t.Fatalf("UnreadByte after Read: %v", err)
+	select {
+	case err := <-unreadResult:
+		if err != nil {
+			t.Fatalf("UnreadByte after Read: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for UnreadByte after Read")
 	}
 	if available, err := file.BytesAvailable(); err != nil || available != 1 {
 		t.Fatalf("BytesAvailable after serialized UnreadByte = %d, %v; want 1, nil", available, err)
@@ -18472,10 +18493,23 @@ func TestFileBytesAvailableWaitsForCloseToFinish(t *testing.T) {
 	}
 
 	closer.unblock()
-	if err := <-closeResult; err != nil {
-		t.Fatalf("Close: %v", err)
+	select {
+	case err := <-closeResult:
+		if err != nil {
+			t.Fatalf("Close: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Close completion")
 	}
-	result := <-availableResult
+	var result struct {
+		count int64
+		err error
+	}
+	select {
+	case result = <-availableResult:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for BytesAvailable after Close")
+	}
 	if result.count != -1 || result.err == nil || !strings.Contains(result.err.Error(), "closed") {
 		t.Fatalf("BytesAvailable after Close = %d, %v; want -1 and closed error", result.count, result.err)
 	}
@@ -18525,10 +18559,23 @@ func TestFileBytesAvailableWaitsForFlushToFinish(t *testing.T) {
 	}
 
 	reader.unblock()
-	if err := <-flushResult; err != nil {
-		t.Fatalf("Flush: %v", err)
+	select {
+	case err := <-flushResult:
+		if err != nil {
+			t.Fatalf("Flush: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Flush completion")
 	}
-	result := <-availableResult
+	var result struct {
+		count int64
+		err error
+	}
+	select {
+	case result = <-availableResult:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for BytesAvailable after Flush")
+	}
 	if result.err != nil || result.count != -1 {
 		t.Fatalf("BytesAvailable after Flush = %d, %v; want -1, nil for drained EOF", result.count, result.err)
 	}
@@ -18588,12 +18635,25 @@ func TestFileBytesAvailableSerializesWithUnreadByte(t *testing.T) {
 	}
 
 	reader.unblock()
-	result := <-availableResult
+	var result struct {
+		count int64
+		err error
+	}
+	select {
+	case result = <-availableResult:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for BytesAvailable completion")
+	}
 	if result.err != nil || result.count != 0 {
 		t.Fatalf("BytesAvailable before UnreadByte = %d, %v; want 0, nil", result.count, result.err)
 	}
-	if err := <-unreadResult; err != nil {
-		t.Fatalf("UnreadByte after BytesAvailable: %v", err)
+	select {
+	case err := <-unreadResult:
+		if err != nil {
+			t.Fatalf("UnreadByte after BytesAvailable: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for UnreadByte after BytesAvailable")
 	}
 	if available, err := file.BytesAvailable(); err != nil || available != 1 {
 		t.Fatalf("BytesAvailable after UnreadByte = %d, %v; want 1, nil", available, err)
@@ -18652,10 +18712,23 @@ func TestFileBytesAvailableSerializesWithInFlightRead(t *testing.T) {
 	}
 
 	reader.unblock()
-	if err := <-readResult; err != nil {
-		t.Fatalf("in-flight Read: %v", err)
+	select {
+	case err := <-readResult:
+		if err != nil {
+			t.Fatalf("in-flight Read: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for in-flight Read completion")
 	}
-	result := <-availableResult
+	var result struct {
+		count int64
+		err error
+	}
+	select {
+	case result = <-availableResult:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for BytesAvailable after Read")
+	}
 	if result.err != nil || result.count != 0 {
 		t.Fatalf("BytesAvailable after Read = %d, %v; want 0, nil", result.count, result.err)
 	}
@@ -18709,11 +18782,21 @@ func TestFileReadSerializesWithInFlightSharedWrite(t *testing.T) {
 	}
 
 	stream.unblock()
-	if err := <-writeResult; err != nil {
-		t.Fatalf("in-flight Write: %v", err)
+	select {
+	case err := <-writeResult:
+		if err != nil {
+			t.Fatalf("in-flight Write: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for in-flight Write completion")
 	}
-	if err := <-readResult; err != nil {
-		t.Fatalf("Read after Write: %v", err)
+	select {
+	case err := <-readResult:
+		if err != nil {
+			t.Fatalf("Read after Write: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Read after Write")
 	}
 	select {
 	case <-stream.readStarted:
@@ -18756,11 +18839,22 @@ func TestFileBytesAvailableSerializesWithInFlightWrite(t *testing.T) {
 	}
 
 	writer.unblock()
-	if err := <-writeResult; err != nil {
-		t.Fatalf("in-flight Write: %v", err)
+	select {
+	case err := <-writeResult:
+		if err != nil {
+			t.Fatalf("in-flight Write: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for in-flight Write completion")
 	}
-	if err := <-availableResult; err == nil || !strings.Contains(err.Error(), "not readable") {
-		t.Fatalf("BytesAvailable after Write = %v; want not-readable access error", err)
+	var availableErr error
+	select {
+	case availableErr = <-availableResult:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for BytesAvailable after Write")
+	}
+	if availableErr == nil || !strings.Contains(availableErr.Error(), "not readable") {
+		t.Fatalf("BytesAvailable after Write = %v; want not-readable access error", availableErr)
 	}
 }
 
@@ -18809,15 +18903,33 @@ func TestFileFlushSerializesWithReadWrite(t *testing.T) {
 	}()
 
 	writer.unblock()
-	if err := <-flushResult; err != nil {
-		t.Fatalf("in-flight Flush: %v", err)
+	select {
+	case err := <-flushResult:
+		if err != nil {
+			t.Fatalf("in-flight Flush: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for in-flight Flush completion")
 	}
-	available := <-availableResult
+	var available struct {
+		count int64
+		err error
+	}
+	select {
+	case available = <-availableResult:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for BytesAvailable after Flush")
+	}
 	if available.err != nil || available.count != -1 {
 		t.Fatalf("BytesAvailable after Flush = %d, %v; want -1, nil", available.count, available.err)
 	}
-	if err := <-writeResult; err != nil {
-		t.Fatalf("Write after Flush: %v", err)
+	select {
+	case err := <-writeResult:
+		if err != nil {
+			t.Fatalf("Write after Flush: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Write after Flush")
 	}
 	if got, want := strings.Join(writer.events, ","), "flush-start,flush-end,write"; got != want {
 		t.Fatalf("operation order = %q; want %q", got, want)
@@ -18870,11 +18982,21 @@ func TestFileFlushSerializesWithClose(t *testing.T) {
 	}
 
 	flusher.unblock()
-	if err := <-flushResult; err != nil {
-		t.Fatalf("in-flight Flush: %v", err)
+	select {
+	case err := <-flushResult:
+		if err != nil {
+			t.Fatalf("in-flight Flush: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for in-flight Flush completion")
 	}
-	if err := <-closeResult; err != nil {
-		t.Fatalf("Close after Flush: %v", err)
+	select {
+	case err := <-closeResult:
+		if err != nil {
+			t.Fatalf("Close after Flush: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for Close after Flush")
 	}
 	if flusher.calls != 2 {
 		t.Fatalf("Flush calls = %d, want 2 (explicit Flush then Close flush)", flusher.calls)
