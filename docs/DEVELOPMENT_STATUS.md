@@ -9642,3 +9642,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 忽略 CI 结果。
 - 完成度：静态审查和回归编写 100%；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-file-readline-recovery-marker-increment-2505.md`。
+
+
+## 2026-12-23 VM Token/Readline 恢复标记增量 2506
+- [x] 审查 readline CR lookahead 错误时标记创建与 token 成功扫描后的消费顺序。
+- [x] 在既有 `vm/vm_test.go` 增加组合回归：恢复后的第一个 token 为整数 `42)，消费标记；后续名称 `dangerous` 保持可执行 `NameKind`。
+- [x] 检查 token 类型、值、执行属性、完成标记和文件生命周期断言。
+- [x] 复用现有测试文件，无新增 fixture、测试文件或生产代码修改。
+- [ ] 定向 VM 测试及全仓 `go test ./... -count=1 -v -timeout 10s` 尚未运行；当前 GitHub 接口无本地 Go shell。CI 结果忽略。
+- 完成度：静态审查与回归编写 100%；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-vm-token-readline-recovery-increment-2506.md`。
