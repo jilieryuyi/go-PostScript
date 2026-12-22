@@ -7033,3 +7033,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or extra test file.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-shared-flush-drain-retry-increment-2076.md.
+
+
+## Increment 2077 — flushfile VM retry contract audit
+- [x] Trace VM flushfile operand consumption and error propagation across failed and successful retries.
+- [x] Cross-check object-level buffered Discard failures, partial progress, reader errors, no-progress handling, and retry behavior.
+- [x] Verify VM-level operand preservation on failure, successful retry consumption, pushback recovery, EOF, and file lifetime.
+- [x] No demonstrated defect or missing regression; avoid duplicate tests and speculative production changes.
+- [x] Reuse the existing object/object_test.go and vm/vm_test.go coverage; no new test file.
+- [ ] Run focused/full tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-flushfile-vm-retry-contract-audit-increment-2077.md.
