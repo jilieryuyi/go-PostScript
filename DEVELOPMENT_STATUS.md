@@ -2747,3 +2747,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
 - Plan archive: docs/plans/2026-12-22-write-operator-zero-byte-error-recovery-increment-2085.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2086 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added fail-once Flush writer coverage in vm/vm_test.go.
+- [x] Verified transient flushfile error propagation, operand preservation, and open/writable file state.
+- [x] Verified retry success consumes the file operand, keeps the file writable, and allows a subsequent write.
+- [x] Source commit: 2d2a2a6fc1c8d8bb3e44015c7d078120b4f8b90a.
+- [x] No production code changes or additional test files.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Plan archive: docs/plans/2026-12-22-flushfile-transient-error-recovery-increment-2086.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
