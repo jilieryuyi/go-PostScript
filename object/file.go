@@ -37,6 +37,7 @@ type File struct {
 	pendingByte  byte
 	hasPending   bool
 	coalescePending bool
+	literalizeNextToken bool
 	lastReadByte byte
 	canUnread    bool
 }
@@ -309,6 +310,12 @@ func (f *File) BytesAvailable() (int64, error) {
 		if f.hasPending {
 			return 1, nil
 		}
+		return -1, nil
+	}
+	// A data-bearing EOF remains indeterminate after its final pushed-back
+	// byte is consumed. Do not report the underlying reader's zero length as
+	// confirmed availability until the deferred EOF is delivered by Read.
+	if f.pendingDataEOF && f.pendingErr == io.EOF && !f.hasPending {
 		return -1, nil
 	}
 	// A deferred non-EOF error is delivered before the underlying reader is
@@ -651,6 +658,35 @@ func (f *File) DataEOFOrigin() string {
 		return ""
 	}
 	return f.dataEOFOrigin
+}
+
+// MarkReadLineErrorRecovery marks the next file token as a literal name when
+// readline aborts during CR lookahead. This prevents a partially consumed line
+// boundary from turning the recovery token into an executable operator.
+func (f *File) MarkReadLineErrorRecovery() {
+	if f == nil {
+		return
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if !f.closed {
+		f.literalizeNextToken = true
+	}
+}
+
+// ConsumeReadLineErrorRecovery reports and clears the pending readline recovery
+// marker. It is consumed only when a subsequent token is successfully scanned.
+func (f *File) ConsumeReadLineErrorRecovery() bool {
+	if f == nil {
+		return false
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.closed || !f.literalizeNextToken {
+		return false
+	}
+	f.literalizeNextToken = false
+	return true
 }
 
 // HasPendingByte reports whether a byte pushed back by UnreadByte is waiting
