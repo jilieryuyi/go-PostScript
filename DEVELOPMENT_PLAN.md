@@ -8346,3 +8346,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 `gofmt -w vm/vm_test.go`、两个目标 VM 测试和完整 `go test ./... -count=1 -v -timeout 10s`；当前环境无法执行 Go 命令，结果待验证。忽略 CI。
 - 状态：测试修正已提交 main；回归测试待本地执行。
 - 提交：`8ff11dac874501425dc2c6527d4af83c616db909`。
+
+## Increment 2217 — 修正 Nested Array putinterval 权限快照断言
+- [x] 修正 `TestManagedArrayNestedIntervalPutIntervalFailuresPreserveOperandsAndSharedAccess`：backing observer 应保持独立的 `ReadWrite` 权限快照；nested view 自身单独断言为测试指定的权限。
+- [x] 保留 putinterval 失败时 operand stack 不变、backing 数据未改变的验证；不修改 `Array.Slice` 生产实现。
+- [ ] 本地执行 `gofmt -w vm/vm_test.go`、目标测试及完整 `go test ./... -count=1 -v -timeout 10s`；当前环境无法执行 Go 命令，结果待验证。忽略 CI。
+- 状态：测试断言修正已提交 main；回归测试待本地执行。
+- 提交：`237c5f79d39ccb6a67cf2a60fe725f20969f489f`。
