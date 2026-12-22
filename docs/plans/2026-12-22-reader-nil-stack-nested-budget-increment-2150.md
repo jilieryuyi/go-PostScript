@@ -21,6 +21,7 @@ Target: `main`
 - `a2af14cb6446609fe8b32ee79e1135b4580a4355` — readhexstring partial-fill flag.
 - `613afa615f91dd2a14d534c1deac29ed6a8eb30c` — nested budget failure generation tracking.
 - `2cff0b4b9e78d6e3382832f119cec236f8d1b7f2` — enclosing step isolation.
+- `67638f26fbf8fd52211571b73f220eae1bf9e8d2` — align callback step validation with handled nested budget exhaustion.
 
 ## Status
-Code changes committed; runtime verification pending because remote GitHub editing does not execute Go tests.
+Code changes committed, including the nested-budget validation follow-up; runtime verification pending because remote GitHub editing does not execute Go tests.
