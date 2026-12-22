@@ -11381,3 +11381,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 `object/object_test.go` 既有测试函数及 `sharedWriteCountStream`，无新增测试文件、测试函数、fixture 或生产代码修改。
 - [ ] 执行专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能执行 Go 命令，CI 结果按要求忽略。
 - 完成度：回归场景及计划记录已提交，运行验证待本地执行（约 85%）。
+
+## Increment 2514 — 修复回归测试变量重复声明
+
+- [x] 修复 `object/object_test.go:31725` 编译错误：同一测试函数中重复使用 `sequenceReadErr :=`，将后续连续普通写入场景的变量重命名为 `repeatedOrdinarySequenceReadErr`。
+- [x] 检查同一场景中该错误变量的全部引用，统一重命名；保留原测试逻辑与断言，不改生产代码。
+- [ ] 执行 `go test ./... -count=1 -v -timeout 10s`，确认编译及运行结果；当前 GitHub 接口不能执行本地 Go 命令，CI 结果忽略。
+- 完成度：编译错误修复已提交，Go 测试验证待执行（约 80%）。
