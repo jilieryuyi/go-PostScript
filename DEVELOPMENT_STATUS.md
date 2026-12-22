@@ -4502,3 +4502,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Go 测试尚待执行；CI 结果忽略。
 
 - Follow-up: made the empty-slice test case explicit (`[]byte{}`) for clarity; commit `d8b7adc7d6b3283beb808b27cdb102bafa50a402`.
+
+- Final diff cleanup: explicit empty-slice syntax is scoped to the Increment 2393 regression; unrelated test formatting was restored. Commits: `5c12aa043db705688cde770722fa4367ed44f635`, `02d104beccd0eb378f96c389cd743a67b38c7398`.
