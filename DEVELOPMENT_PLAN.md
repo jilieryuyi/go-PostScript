@@ -12187,3 +12187,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行 Increment 2591/2592 定向测试、相关共享 Flush 回归及 `go test ./... -count=1 -v -timeout 10s`；当前仅通过 GitHub API 提交，未在此环境执行 Go 测试，CI 结果忽略。
 - [ ] 若后续测试发现 EOF ownership 或 pushback 顺序问题，再依据失败状态机修复生产逻辑；本增量仅增加组合回归。
 - 完成度：新增组合覆盖及计划记录已提交，执行验证待完成（约 95%）。
+
+- 修复用户报告的 Increment 2591 首次 Flush Buffered 计数断言：实际首次 Flush 只调用一次 Buffered（初始 Read 不调用该 fixture 的 Buffered）。此前阈值设为 2，导致 retry 未进入 drain 分支。现将两个 retry-drain 测试阈值统一改为 1，并将调用计数修正为首次/重试/最终 Flush 分别 1/2/3；Increment 2592 data+EOF 测试同步修正，确保 EOF 也确实来自 retry host Read。提交：`b0184d3ccd25dbd21d9e019faa733d8b00aa4135`。
