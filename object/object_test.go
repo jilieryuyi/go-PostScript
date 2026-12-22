@@ -25074,8 +25074,8 @@ func TestReadWriteFileSharedFlushRejectsInvalidBufferedCountPreservesPublishedBy
 		t.Fatalf("Flush retry after Buffered recovery: %v", err)
 	}
 	if stream.flushes != 2 || stream.bufferedCalls != 2 || stream.discardCalls != 1 ||
-		string(stream.readBytes) != "b" || len(stream.readable) != 0 || len(stream.staged) != 0 {
-		t.Fatalf("after retry: flushes=%d Buffered=%d Discard=%d readHistory=%q readable=%q staged=%q; want published b drained once",
+		string(stream.readBytes) != "a" || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after retry: flushes=%d Buffered=%d Discard=%d readHistory=%q readable=%q staged=%q; want b discarded from the buffer once without another host Read",
 			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readBytes, stream.readable, stream.staged)
 	}
 	if !file.eof || file.pendingErr != io.EOF || file.hasPending || file.canUnread || file.IsClosed() {
