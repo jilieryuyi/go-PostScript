@@ -55477,12 +55477,12 @@ func TestExitCrossesEightNestedStoppedScopesToFor(t *testing.T) {
 
 
 
-func TestExitCrossesEightNestedStoppedScopesToLoop(t *testing.T) {
-	context, err := NewExecutionContext(56, 4, 400)
+func TestExitCrossesNineNestedStoppedScopesToLoop(t *testing.T) {
+	context, err := NewExecutionContext(64, 4, 440)
 	if err != nil {
 		t.Fatal(err)
 	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 96)
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 104)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55490,10 +55490,15 @@ func TestExitCrossesEightNestedStoppedScopesToLoop(t *testing.T) {
 	innerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.IntegerKind, Value: int64(8)},
 		{Kind: object.NameKind, Value: "exit", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded when exit crosses all eight stopped scopes.
+		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded when exit crosses all nine stopped scopes.
+	}}
+	eighthStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(100)}, // Discarded with the eighth stopped scope.
 	}}
 	seventhStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		innerStoppedBody,
+		eighthStoppedBody,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(98)}, // Discarded with the seventh stopped scope.
 	}}
@@ -55537,34 +55542,34 @@ func TestExitCrossesEightNestedStoppedScopesToLoop(t *testing.T) {
 		{Kind: object.NameKind, Value: "loop", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(8)}, // Runs after exit crosses all stopped scopes.
 	}}); err != nil {
-		t.Fatalf("loop containing eight nested stopped/exit scopes: %v", err)
+		t.Fatalf("loop containing nine nested stopped/exit scopes: %v", err)
 	}
 
-	// exit targets loop outside all eight stopped operators. No stopped
+	// exit targets loop outside all nine stopped operators. No stopped
 	// operator completes normally, and execution resumes after loop.
 	want := []object.Object{
 		{Kind: object.IntegerKind, Value: int64(8)},
 		{Kind: object.IntegerKind, Value: int64(8)},
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after exit through eight stopped scopes to loop = %d, want %d", got, len(want))
+		t.Fatalf("operand depth after exit through nine stopped scopes to loop = %d, want %d", got, len(want))
 	}
 	for index, expected := range want {
 		got, peekErr := context.OperandStack.At(index)
 		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after exit through eight stopped scopes to loop = %#v, %v; want %#v", index, got, peekErr, expected)
+			t.Fatalf("operand %d after exit through nine stopped scopes to loop = %#v, %v; want %#v", index, got, peekErr, expected)
 		}
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after exit through eight stopped scopes to loop = %d, want 0", got)
+		t.Fatalf("execution stack after exit through nine stopped scopes to loop = %d, want 0", got)
 	}
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
 		if !reflect.DeepEqual(value, object.Object{}) {
-			t.Fatalf("execution backing slot %d retained eight stopped/loop marker: %#v", index, value)
+			t.Fatalf("execution backing slot %d retained nine stopped/loop marker: %#v", index, value)
 		}
 	}
 	if context.ExecutionStack != nil {
-		t.Fatalf("context execution stack after exit through eight stopped scopes to loop = %p, want nil", context.ExecutionStack)
+		t.Fatalf("context execution stack after exit through nine stopped scopes to loop = %p, want nil", context.ExecutionStack)
 	}
 }
 
