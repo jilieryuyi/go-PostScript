@@ -428,10 +428,9 @@ func (f *File) write(p []byte, discardUnread bool) (int, error) {
 	if len(p) == 0 {
 		return 0, nil
 	}
-	// A write invalidates UnreadByte eligibility, but keep the queued byte
-	// until the write count is validated. Invalid writer counts must not
-	// destroy deferred EOF or pushback state.
-	f.canUnread = false
+	// Validate the writer count before changing read-side state. A malformed
+	// count is not a committed write and must preserve UnreadByte eligibility,
+	// pushback, and deferred reader errors for a safe retry.
 	n, err := f.writer.Write(p)
 	if n < 0 || n > len(p) {
 		countErr := fmt.Errorf("object: writer returned invalid count %d for buffer length %d", n, len(p))
@@ -440,6 +439,9 @@ func (f *File) write(p []byte, discardUnread bool) (int, error) {
 		}
 		return 0, countErr
 	}
+	// A valid write attempt invalidates UnreadByte eligibility, even when
+	// the endpoint reports zero progress or a write error.
+	f.canUnread = false
 	if !f.sharedIO || (discardUnread && n > 0) {
 		f.hasPending = false
 		f.coalescePending = false
