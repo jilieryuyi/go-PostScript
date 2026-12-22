@@ -11141,3 +11141,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修正测试断言为 canUnread=true，并保留 pendingByte='i' 与 hasPending=true 检查；不修改生产代码。
 - [ ] 执行失败专项及 go test ./... -count=1 -v -timeout 10s；当前接口无法执行 Go 命令，CI 结果忽略。
 - 完成度：断言修复已提交，Go 测试待执行（约 85%）。
+
+
+## Increment 2491 — 空写入后的重复 UnreadByte 往返
+
+- [x] 审查 UnreadByte 对 queued pushback 的拒绝语义及消费后保留 eligibility 的既有实现。
+- [x] 扩展 TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility：空写入后第一次 UnreadByte 成功；pushback 尚在队列时第二次调用被拒绝且状态不变；消费 pushback 后再次 UnreadByte 成功并可再次读回同一字节。
+- [x] 沿用 object/object_test.go 现有测试，无新测试文件、fixture 或生产代码修改。
+- [ ] 执行专项测试及 go test ./... -count=1 -v -timeout 10s；当前接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：测试扩展已提交，运行验证待执行（约 85%）。
