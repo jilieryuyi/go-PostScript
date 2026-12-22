@@ -8041,3 +8041,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Rerun focused and full tests after directing Go temporary work and build cache to a volume with sufficient free space (or freeing space on the current volume).
 - [x] CI results remain excluded as requested.
 - Status: environment blocker isolated; runtime verification pending a successful local build.
+
+
+## Increment 2251 — Repeated disk-exhaustion report
+- [x] Compared the latest report with Increment 2250: it is the same infrastructure failure class, now explicitly affecting parser linker output plus object and VM compiler artifacts on the Windows system volume.
+- [x] No Go source diagnostic, vet diagnostic, or failed test assertion is present in the supplied excerpt; do not alter parser/object/vm code based on this output.
+- [x] Confirmed the prior mitigation has not yet taken effect in the reported run: Go is still creating `$WORK` under the constrained Windows temp volume.
+- [ ] Verify the test process actually inherits `GOTMPDIR`, `TEMP`, and `TMP` pointing to a different volume with adequate free space; then rerun.
+- [x] Continue to ignore CI results.
+- Status: repeated environment blocker; no production code changes. Runtime verification remains pending.
