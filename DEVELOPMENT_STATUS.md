@@ -4019,3 +4019,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归测试与静态审查 100%；Go 运行验证待执行（整体约 85%）。
 - 测试提交：`65000a5c6b1555c6c3ab8fa5af94c7b9112f1f78`。
 - 计划归档：`docs/plans/2026-12-22-shared-flush-deferred-read-error-increment-2325.md`。
+
+
+## Increment 2326 — WriteDiscardingUnread commit-boundary semantics
+- [x] Extend the existing Object test source with a table-driven WriteDiscardingUnread regression.
+- [x] Cover zero-byte writes with/without writer errors, partial writes with/without writer errors, full writes, and invalid counts with a writer error.
+- [x] Verify zero committed bytes and invalid counts preserve queued pushback; any positive committed count discards it.
+- [x] Verify original writer error identity, io.ErrShortWrite behavior, resulting byte order, and stable EOF.
+- [x] Reuse object/object_test.go and sharedWriteCountStream; no new test source file and no production change.
+- [ ] Run focused regression, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; CI ignored.
+- Completion: regression authoring and static review 100%; local Go runtime validation pending (overall approximately 85%).
+- Test commits: 3411dc35516f07f6545f00514646764ad4d2d3df, 5fee8c3c9f528046f2e1c08acf073d0fa7770f43.
+- Plan: docs/plans/2026-12-22-write-discarding-unread-commit-boundaries-increment-2326.md.
