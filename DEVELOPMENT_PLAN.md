@@ -11622,3 +11622,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用现有测试函数与 fixture；无生产代码修改、无新增测试文件/函数/fixture。
 - [ ] 执行专项测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 接口不能运行 Go 命令，CI 结果按要求忽略。
 - 完成度：回归断言与文档已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2539 — EOF 后新写入 epoch 隔离旧 reader error
+
+- [x] 在既有共享部分写入重试测试中，完成旧 deferred reader error 交付、重试输出消费和 EOF 观察后，再成功写入新字节 `Q`。
+- [x] 验证成功写入清除旧 EOF/deferred/pushback 状态，新 epoch 的 BytesAvailable 为 1。
+- [x] 验证新 epoch 读取只交付 `Q`，随后 EOF；旧 reader error 不会再次出现，EOF 后 BytesAvailable 为 -1。
+- [x] 复用 Increment 2538 的测试函数与 fixture，不增加测试函数、fixture 或文件，不修改生产代码。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：测试断言和计划/状态/日志已提交，Go 运行验证待本地执行（约 85%）。
