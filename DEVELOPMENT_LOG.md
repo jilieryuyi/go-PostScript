@@ -7763,3 +7763,13 @@
 - 未修改生产代码，无新增测试文件。
 - 测试提交：`c227d31610b803032e13318ff6f0f62ebb748005`。
 - 当前工作流无法执行本地 Go 测试；定向与全仓验证待本地执行。CI 结果忽略，不宣称测试通过。
+
+
+## 2026-12-22 — Increment 2351：deferred non-EOF read error 交付后的共享写入恢复
+- 在既有 `sharedWriteCountStream` 夹具增加可选的一次性 `readErr`，仅在读出数据时返回 data+error；默认 nil 不改变其他测试行为。
+- 在 `object/object_test.go` 同一共享 File 测试组新增 `TestReadWriteFileWritesAfterDeferredSharedReadErrorDelivery`。
+- 测试先读出 `old` 并暂存普通读错误，再由下一次 Read 交付原始错误；确认错误已清除且旧字节不可再 UnreadByte。
+- 随后对共享端点成功写入 `x`，确认 BytesAvailable 为 1，读取 `x` 后为 0，再次 Read 返回 EOF。
+- 未修改生产代码；未新增测试文件。
+- 测试提交：`2af5f00331fc1e6cfa290a2a6a460fad597cf4d7`。
+- 本轮无法执行本地 Go 测试；定向及全仓验证待本地执行。CI 结果忽略，不宣称测试通过。
