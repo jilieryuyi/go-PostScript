@@ -6209,3 +6209,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 2645/2646 — INVESTIGATING
 - User subsequently reported two failing tests: `TestExitInsideForAcrossNestedStoppedScopesPreservesRepeatAndForall` (30 actual vs 28 expected) and `TestExitCrossesStoppedToForPreservesOuterRepeatAndForall` (14 actual vs 16 expected). Both expectations now emit the full operand stack bottom-to-top on depth mismatch, using `Peek` with top-relative indexing. Diagnostic commit: `654d14544871603daa3e98cddc8ece4edf89ed6e`. No production changes; awaiting the actual operand sequences before changing expectations or loop unwinding. CI ignored.
 - Completion: diagnostics committed; root cause pending (about 85%).
+
+## Increment 2645/2646 — ROOT CAUSE PARTIALLY IDENTIFIED
+- User supplied the actual prefix for Increment 2645: `10, 1, 1, 5, false...`; the extra `1` is consistent with `operatorFor` publishing its current iteration value before executing the for body. The test's expected sequence currently omits that value, but the report was truncated and the exact full sequence/count is unavailable. Increment 2646 also reports depth 14 vs 16; its full sequence was not included. Updated both diagnostics to compact `Kind:Value` output to make the next report readable. Diagnostic commit: `65760782de1242c03d43bb4b5d8449449d31a478`. Do not alter production control-flow or final expected counts until complete sequences establish the precise iteration/continuation behavior.
+- Completion: exact expected sequences pending (about 85%).
