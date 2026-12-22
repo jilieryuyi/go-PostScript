@@ -9617,3 +9617,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
 - Test commit: 9f45f6df34727a1fe42e35aecebe6a3950a286a1.
 - Plan: docs/plans/2026-12-22-bytesavailable-partial-shared-write-error-increment-2346.md.
+
+
+## Increment 2347 — BytesAvailable with shared partial-write pushback
+- [x] Extend the existing TestFileBytesAvailableSharedEndpointPartialWriteError in object/object_test.go; no new test file.
+- [x] Queue the final previously read byte before a shared partial write that commits two bytes and returns an error.
+- [x] Assert BytesAvailable counts the wrapper pushback plus both committed bytes, and that the subsequent read preserves stream order (dne).
+- [x] Assert availability returns zero after consuming the queued and committed bytes, then -1 after EOF is observed.
+- [ ] Run the focused test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; the connected GitHub repository interface has no local Go shell. CI is ignored.
+- Completion: regression implementation and static review complete; runtime validation pending (approximately 80%).
+- Test commit: b2ce5a1caa507679d4458b084ddcf22c1a01e44e.
+- Plan: docs/plans/2026-12-22-bytesavailable-shared-pushback-partial-write-increment-2347.md.
