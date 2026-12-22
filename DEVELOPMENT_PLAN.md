@@ -10598,3 +10598,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 测试与 fixture 放入既有 object/object_test.go，无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2439 — Read 与 BytesAvailable 并发测试同步加固
+
+- [x] 审查既有 TestFileBytesAvailableSerializesWithInFlightRead，确认其已覆盖底层 Read 阻塞期间查询等待、Read 完成后的可用字节数及 UnreadByte 回推状态。
+- [x] 为查询 goroutine 增加显式启动信号，确保断言前查询任务已启动，减少仅依赖调度时序造成的假阳性。
+- [x] 保留既有测试位置与 blockingAvailableFileReader fixture，不重复创建同类测试、不新增测试文件。
+- [x] 未发现需要修改的生产代码。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试同步加固与远程静态审查完成，运行验证待执行（约 85%）。
