@@ -17,7 +17,7 @@ The VM string readers must distinguish an EOF reached after consuming input in t
 - [x] Inspect current `main` and reconcile the two reported lifecycle expectations.
 - [x] Implement per-invocation input-consumption tracking in both string readers.
 - [x] Commit the production change directly to `main`.
-- [ ] Run focused VM lifecycle tests and `go test ./... -count=1 -v -timeout 10s` locally; execution is not available through the GitHub connector in this session.
+- [ ] Run focused VM lifecycle tests and `go test ./... -count=1 -v -timeout 10s` locally; attempted clone/test, but this environment cannot resolve github.com (DNS), so runtime validation remains blocked.
 - [ ] Reconcile any remaining local failures from the same test run; ignore CI results as requested.
 
 ## Validation
