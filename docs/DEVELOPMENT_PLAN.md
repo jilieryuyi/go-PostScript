@@ -8164,3 +8164,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] data-bearing EOF 的最后一个 pushback 字节消费后，`bytesavailable` 返回 `-1`，直到后续 Read 实际交付 EOF。
 - [x] 复用现有 `object/object_test.go` 与 `vm/vm_test.go`，不新增测试文件。
 - [ ] 本地定向与全量 Go 测试：待执行；CI 结果忽略。
+
+## Increment 2264 — 核验 EOF / readline / pushback 重复失败报告
+
+- [x] 核对当前 `main` HEAD：`0af6c9397aea17b226e56914f73a76130af88904`。
+- [x] 对照用户本轮三个代表失败与 Increment 2263 的目标，确认属于同一组 EOF 生命周期 / readline 恢复 / pushback 可用性问题，而非三个新的独立根因。
+- [x] 核验当前 `vm/operator.go`：正常 EOF 关闭后的重复 file-token 返回 `false`；CloseError 仍传播；readline CR lookahead 暂时性错误会设置一次性恢复标记，后续成功 token 消费标记并将裸名称转为 literal name。
+- [x] 核验当前 `object/file.go`：data-bearing EOF 尚未交付且 pushback 已消费时，`BytesAvailable` 返回 `-1`。
+- [x] 核验上述修复已存在于 main 的提交 `9adcd24`、`327b12c`、`37d622a`；本轮不重复修改生产代码、不重复添加测试。
+- [x] 测试仍放在现有 `vm/vm_test.go` / `object/object_test.go`，未新增测试文件。
+- [ ] 用户侧重新同步当前 main 后，执行三个定向用例及 `go test ./... -count=1 -v -timeout 10s`；记录真实结果后再关闭验证项。
+- [x] 按要求忽略 CI 结果。
+
+状态：源码修复已在当前 main；本轮报告与 Increment 2263 的修复目标完全对应。当前未获得基于 HEAD `0af6c939` 的新本地测试输出，因此不宣称测试通过。
