@@ -33949,6 +33949,59 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 	})
 }
 
+func TestWriteStringOperatorsPreserveOperandsWhenWriterReturnsPartialDataAndError(t *testing.T) {
+	writeErr := errors.New("writer published a prefix before reporting failure")
+	cases := []struct {
+		name     string
+		operator string
+		input    []byte
+		limit    int
+		want     []byte
+	}{
+		{name: "writestring", operator: "writestring", input: []byte{0x00, 0x41, 0xff}, limit: 1, want: []byte{0x00}},
+		{name: "writehexstring", operator: "writehexstring", input: []byte{0x00, 0xab, 0xff}, limit: 2, want: []byte("00")},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(4, 2, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+			output := &vmPrefixDataAndErrorWriter{limit: tc.limit, err: writeErr}
+			file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(tc.input)}); err != nil {
+				t.Fatal(err)
+			}
+			before := append([]object.Object(nil), context.OperandStack.values...)
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
+			if err := interpreter.Execute(program); !errors.Is(err, writeErr) {
+				t.Fatalf("%s error = %v; want wrapped writer error %v", tc.operator, err, writeErr)
+			}
+			if !bytes.Equal(output.written, tc.want) {
+				t.Fatalf("%s published prefix = %x; want %x", tc.operator, output.written, tc.want)
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("%s consumed operands after partial data-plus-error write: got %#v, want %#v", tc.operator, context.OperandStack.values, before)
+			}
+		})
+	}
+}
+
 func TestWriteStringOperatorsPreserveOperandsWhenWriterReturnsDataAndError(t *testing.T) {
 	writeErr := errors.New("writer published data before reporting failure")
 	cases := []struct {
@@ -34427,6 +34480,21 @@ func (w *vmShortWriter) Write(data []byte) (int, error) {
 	}
 	w.written = append(w.written, data[0])
 	return 1, nil
+}
+
+type vmPrefixDataAndErrorWriter struct {
+	written []byte
+	limit   int
+	err     error
+}
+
+func (w *vmPrefixDataAndErrorWriter) Write(data []byte) (int, error) {
+	n := len(data)
+	if n > w.limit {
+		n = w.limit
+	}
+	w.written = append(w.written, data[:n]...)
+	return n, w.err
 }
 
 type vmDataAndErrorWriter struct {
