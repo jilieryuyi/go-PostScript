@@ -9384,3 +9384,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] CI 结果：按要求忽略。
 - 源码提交：`9adcd24e4516c0227da787104beef06489005e5a`、`327b12c1b52cb37eb24cc4f06ceedba48145d406`、`37d622a5ca321904df649928180bfb7aa8303634`。
 - 增量计划：`docs/plans/2026-12-22-token-eof-readline-recovery-increment-2263.md`。
+
+
+## Increment 2286 — Procedure Identity 预先受限状态继承
+
+- [x] 增加 Identity 在 Array view 创建前已设为 ReadOnly 的继承测试。
+- [x] 覆盖 ReadOnly → ExecuteOnly → NoAccess 的共享状态单调收紧。
+- [x] 覆盖 ExecuteOnly 的读取/执行接口差异、后创建 alias 的状态继承及禁止权限恢复。
+- [x] 测试集中在既有 object/object_test.go，无新增测试文件、无生产代码变更。
+- [ ] 本地定向测试、object 包测试和全仓测试：待执行。
+- [ ] CI：按用户要求忽略。
+- 测试提交：12da041e2db133f5a8a87b863dbf3250fc52739d。
