@@ -26797,3 +26797,63 @@ func TestReadWriteFileSharedPushbackCoalescingDefersReadError(t *testing.T) {
 	}
 }
 
+
+
+func TestReadWriteFileSharedShortWritePreservesPushbackAndDeferredReadError(t *testing.T) {
+	readErr := errors.New("deferred read error across shared short write")
+	stream := &sharedFlushAppendStream{
+		readable:   []byte("a"),
+		readErr:    readErr,
+		writeLimit: 1,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("deferred read error = %v; want original error", file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	if n, err := file.Write([]byte("XY")); n != 1 || !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("short Write = %d, %v; want 1 and io.ErrShortWrite", n, err)
+	}
+	if string(stream.staged) != "X" || len(stream.readable) != 0 {
+		t.Fatalf("after short Write: staged=%q readable=%q; want staged X and empty input", stream.staged, stream.readable)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("state after short Write: pending=%v byte=%q err=%v; want pushback and deferred error preserved",
+			file.hasPending, file.pendingByte, file.pendingErr)
+	}
+
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred error = %d, %v; want original read error", n, err)
+	}
+
+	// Publish output without invoking File.Flush's input-drain semantics.
+	if err := stream.Flush(); err != nil {
+		t.Fatalf("writer-side Flush: %v", err)
+	}
+	if string(stream.readable) != "X" || len(stream.staged) != 0 {
+		t.Fatalf("after writer-side Flush: readable=%q staged=%q; want X and empty", stream.readable, stream.staged)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'X' {
+		t.Fatalf("Read committed prefix = %d, %q, %v; want 1, X, nil", n, one[0], err)
+	}
+	if got := string(stream.readBytes); got != "aX" {
+		t.Fatalf("bytes consumed from shared endpoint = %q; want aX exactly once", got)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after committed prefix = %d, %v; want EOF", n, err)
+	}
+}
