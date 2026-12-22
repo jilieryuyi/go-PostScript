@@ -9321,3 +9321,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Updated `docs/CI_RECOVERY.md`: redirect `GOTMPDIR`, `GOCACHE`, `TEMP`, and `TMP` to a roomy volume; inspect effective paths/free space; run focused and full tests with `-p 1`.
 - [ ] Runtime validation pending a successful local run with sufficient free space.
 - Completion: diagnosis/recovery documentation 100%; test verification pending. CI ignored.
+
+
+## Increment 2257 — Repeated Windows disk exhaustion
+- [x] Confirmed the new report repeats Increment 2256's linker/compiler disk-full errors; it does not contain a source diagnostic.
+- [x] Added same-shell TEMP/TMP/GOTMPDIR/GOCACHE setup, `[System.IO.Path]::GetTempPath()` verification, and serial command exit checks to `docs/CI_RECOVERY.md`.
+- [ ] Await evidence that the effective temp/cache paths use a roomy volume, then rerun focused and full tests.
+- Completion: diagnosis and recovery guard 100%; runtime verification pending. CI ignored.
