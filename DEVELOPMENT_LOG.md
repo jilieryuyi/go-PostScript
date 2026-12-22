@@ -8627,3 +8627,11 @@
 - 在已有测试中补充 invalid Discard、普通 invalid Reader count、shared invalid Reader count 与 repeated invalid count 的 canUnread=false 断言；未增加测试文件。
 - 源码提交：749b217175b6ec5f2a7319cb78ccaa615fe742ae；测试提交：952173f1232eba9b1e564eb4b04467b646982f2e。
 - 未运行本地 Go 测试；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2466：Flush 空读后撤销过期 unread 历史
+- 对齐 File.Read 的语义：内部 Flush drain 在没有 wrapper pushback 时遇到 0 字节 host Read，表示此前成功读取历史已被一次空读隔开，因此撤销 canUnread。
+- 若 hasPending=true，则保留资格，因为排队的 wrapper pushback 仍是下一次交付的字节；不将其与普通空读混为一谈。
+- 新增现有测试文件中的回归用例：读取 A 后连续 100 次空读，Flush 返回 io.ErrNoProgress，canUnread 被撤销且 UnreadByte 失败，文件保持非终态。
+- 源码提交：9a8592ede3b7edc7fdd89925ccd584f5b6dd3363；测试提交：00a836e55f634bf85f62e99aca97b9eedb6d7c39。
+- 未运行本地 Go 测试；CI 结果忽略。
