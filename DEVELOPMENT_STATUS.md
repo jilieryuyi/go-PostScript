@@ -5204,3 +5204,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 验证两次底层写入严格按 first、discard 顺序发生，File 保持打开。
 - [ ] Go 专项、共享写入并发组、object 包及全仓测试待执行；CI 结果忽略。
 - 完成度：测试提交，运行验证待执行（约 85%）。
+
+
+## Increment 2482 — TEST ADDED / LOCAL TEST PENDING
+- 新增 TestConcurrentSharedFileWriteDiscardingUnreadAndFlushPreservePublicationOrder，覆盖 WriteDiscardingUnread 在同一共享 endpoint 的 Flush 尚未完成时必须等待的情形。
+- 复用 blockingSharedFileEndpoint；确认 Flush 发布 A 后，排队的 WriteDiscardingUnread 才能追加 B，最终发布内容严格为 AB。
+- 仅修改 object/object_test.go；无生产逻辑修改、无新增 fixture 类型或测试文件。
+- [ ] Go 专项、共享写入/Flush 并发组、object 包及全仓测试待执行；CI 结果忽略。
+- 完成度：测试提交，运行验证待执行（约 85%）。
