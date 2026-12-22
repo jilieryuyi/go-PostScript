@@ -9030,3 +9030,14 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Existing `object/object_test.go` covers the reviewed cases, including deferred error visibility, pushback, Len/Buffered precedence, max-int saturation, shared partial writes, and synchronization. No demonstrated production defect or justified test gap was identified; no source/test changes were made.
 - Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-file-bytesavailable-audit-increment-2503.md`.
+
+
+## Increment 2504 — File.Close lifecycle audit
+- Audited full-lock Close lifecycle and output Flush-before-Close ordering for writable files; read-only Close does not flush an unused writer.
+- Confirmed a Flush failure does not suppress the configured endpoint Close attempt, and both errors retain wrapped causes through joined error handling.
+- Verified success and failure both release reader/writer/closer references and all wrapper-owned state, including deferred errors/EOF, pushback, unread eligibility, and token recovery markers.
+- Confirmed first Close caches its result for CloseError; repeated/concurrent Close calls do not retry endpoint operations and return nil after terminal closure.
+- Reviewed shared ReadWrite endpoint single-close behavior, typed-nil optional closer normalization, required typed-nil endpoint rejection, and serialization with in-flight Read/Write/Flush/state queries.
+- Existing `object/object_test.go` covers the reviewed cases, including partial shared flush publication and nested error identity. No demonstrated production defect or justified test gap was found; no production/test changes were made.
+- Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
+- Plan: `docs/plans/2026-12-23-file-close-lifecycle-audit-increment-2504.md`.
