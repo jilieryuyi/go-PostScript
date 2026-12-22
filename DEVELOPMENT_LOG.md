@@ -7134,3 +7134,13 @@
 - read/readline 共享 readStreamByteWithEOFPolicy。IsClosed 与 Read 是两个独立锁操作，二者之间存在并发 Close 的竞态窗口；新增 Read 返回错误后再次检查终态关闭的兜底，将竞态产生的 closed-file error 归一化为稳定 EOF。首次观察 EOF 时触发的 Close 错误仍在首次调用传播。
 - 修改集中 vm/operator.go、vm/vm_test.go，无新增测试文件。远程 GitHub 文件编辑未执行本地 Go 测试；忽略 CI。
 - 计划：docs/plans/2026-12-22-terminal-close-race-token-name-increment-2169.md。
+
+
+## 2026-12-22 — Increment 2170：复核 token 名称与 EOF Close 失败后的重试报告
+- 用户本轮报告仍显示 token 两个方向都期待 LiteralNameKind，且 read 重试错误包含“file is closed after close error”。
+- 逐项读取当前 GitHub main 的实际源码后，发现远程 main 已与该失败输出不一致：TestTokenAndReadOperatorsShareFileStreamPosition 两个方向都断言 object.NameKind + Executable=true；TestReadOperatorRecoversAfterEOFCloseError 已断言 Close 错误首次传播后，第二次 read 成功返回 false。
+- 当前 vm/operator.go 的 readStreamByteWithEOFPolicy 在 File.IsClosed() 为 true 时直接返回 io.EOF；当前 object.File.Close 在 host Close 返回错误时仍先设置 closed=true 并释放 host endpoint。因此后续 read 不会再次触发 Read，也不会重试 Close。
+- 在当前 main 中没有找到“file is closed after close error”字符串或 closeErr 专用状态；该错误文本对应的代码不在本次读取的 main 文件版本中。
+- 因此本轮没有重复修改已正确的实现或制造无效补丁；需要确保测试命令运行的工作树已同步到最新 main，并提供失败时的 commit SHA/相关源码片段以继续定位。
+- 未运行本地 Go 测试；按要求忽略 CI。测试文件仍集中 vm/vm_test.go，无新增测试文件。
+- 计划：docs/plans/2026-12-22-token-eof-retry-worktree-sync-increment-2170.md。
