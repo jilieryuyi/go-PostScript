@@ -21265,3 +21265,40 @@ func TestFileCloseWaitsForInFlightRead(t *testing.T) {
 			file.IsClosed(), file.CanRead(), file.CanWrite())
 	}
 }
+
+
+func TestNilFileReceiverPublicMethodContract(t *testing.T) {
+	var file *File
+	if got := file.Access(); got != FileReadOnly {
+		t.Errorf("nil Access = %v; want safe default %v", got, FileReadOnly)
+	}
+	if file.CanRead() {
+		t.Error("nil CanRead = true; want false")
+	}
+	if file.CanWrite() {
+		t.Error("nil CanWrite = true; want false")
+	}
+	if !file.IsClosed() {
+		t.Error("nil IsClosed = false; want true")
+	}
+
+	var buffer [1]byte
+	if n, err := file.Read(buffer[:]); n != 0 || err == nil {
+		t.Errorf("nil Read = %d, %v; want zero and error", n, err)
+	}
+	if n, err := file.Write([]byte("x")); n != 0 || err == nil {
+		t.Errorf("nil Write = %d, %v; want zero and error", n, err)
+	}
+	if available, err := file.BytesAvailable(); available != -1 || err == nil {
+		t.Errorf("nil BytesAvailable = %d, %v; want -1 and error", available, err)
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Error("nil UnreadByte succeeded; want error")
+	}
+	if err := file.Flush(); err == nil {
+		t.Error("nil Flush succeeded; want error")
+	}
+	if err := file.Close(); err == nil {
+		t.Error("nil Close succeeded; want error")
+	}
+}
