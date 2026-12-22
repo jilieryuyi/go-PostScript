@@ -6803,3 +6803,9 @@
 - Corrected the nested view copy expected backing values based on the actual zero-based nested ranges: source [30,40] and destination backing[2:4], yielding [1,2,30,40,5].
 - Fixed the failed-copy atomicity test to snapshot the operand stack after source and destination operands are pushed and immediately before registry.Execute(copy, ctx).
 - Commit: 755cf8ec7cdecfc7259c8a04a73413d147c61777. Tests not executed in the remote editing environment; runtime verification pending. CI ignored.
+
+
+## 2026-12-22 — Increment 2133
+- Fixed shared ReadWrite Flush completion: after Flush drains input through EOF, it now clears the deferred EOF token while retaining f.eof as the stable exhausted-state flag. This makes BytesAvailable return -1 immediately after Flush; subsequent Read still returns EOF via the eof fast path.
+- Rechecked the reported nested copy failure at vm/vm_test.go:45972 against current main. That line is now the source operand Push error check; the atomicity assertion is later in the test. The current test snapshots the stack after pushing source and destination, immediately before copy. The reported line therefore does not match current main's test layout and should be rerun after syncing.
+- Source commit: e2d7ca3f6d11997bcb6b2fc47d21a6faa9effb38. Tests not executed in remote editing environment; runtime verification pending. CI ignored.
