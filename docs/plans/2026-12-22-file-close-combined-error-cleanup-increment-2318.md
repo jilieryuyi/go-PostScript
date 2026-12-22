@@ -10,11 +10,12 @@ Strengthen the terminal-state regression for Close when both writer Flush and un
 - Retain assertions that both nested causes and contextual wrappers survive, both endpoint operations are attempted once, and repeated Close is a no-op.
 - Production code changes only if the strengthened regression demonstrates a defect.
 
-## Acceptance
-- [ ] Extend the existing combined-error Close test.
-- [ ] Verify marker cleanup and endpoint release after combined errors.
-- [ ] Run focused Close tests and Object/full Go tests locally if available; ignore CI results.
-- [ ] Update development plan/status and this archive.
+## Results
+- [x] Extended existing `TestFileClosePreservesNestedFlushAndCloseErrorCauses`; no new test function/file.
+- [x] Set the recovery marker before Close and assert it is cleared when both Flush and Close return errors.
+- [x] Assert reader, writer, and closer endpoints are released.
+- [x] Retained nested error cause, context, call-count, and idempotent second-Close assertions.
+- [ ] Local Go test execution pending; CI results are ignored.
 
 ## Status
-Planned; audit found an opportunity to test the terminal cleanup guarantee on the error path rather than only successful Close.
+Regression extension and static review complete; local Go validation pending.
