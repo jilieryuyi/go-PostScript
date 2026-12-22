@@ -18138,6 +18138,43 @@ func (r *sequenceThenInvalidReader) Read(p []byte) (int, error) {
 
 
 func TestFileReadDataAndEOFState(t *testing.T) {
+	t.Run("EOF origin is first-writer-wins within an input epoch", func(t *testing.T) {
+		reader := &dataAndErrorReader{data: []byte("x"), err: io.EOF}
+		file, err := NewFile(reader, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		file.MarkEOFOrigin("")
+		if got := file.DataEOFOrigin(); got != "" {
+			t.Fatalf("empty MarkEOFOrigin changed origin to %q", got)
+		}
+		file.MarkEOFOrigin("readline")
+		file.MarkEOFOrigin("token")
+		if got := file.DataEOFOrigin(); got != "readline" {
+			t.Fatalf("first EOF observer origin = %q; want readline", got)
+		}
+
+		dataFile, err := NewFile(&dataAndErrorReader{data: []byte("y"), err: io.EOF}, nil, nil, FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, readErr := dataFile.Read(one[:]); n != 1 || readErr != nil || one[0] != 'y' {
+			t.Fatalf("Read data+EOF = %d, %q, %v; want 1, y, nil", n, one[0], readErr)
+		}
+		dataFile.MarkDataEOFOrigin("token")
+		dataFile.MarkDataEOFOrigin("readline")
+		dataFile.MarkEOFOrigin("later")
+		if got := dataFile.DataEOFOrigin(); got != "token" {
+			t.Fatalf("data EOF origin = %q; want first token owner", got)
+		}
+		if err := dataFile.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if got := dataFile.DataEOFOrigin(); got != "" {
+			t.Fatalf("closed file EOF origin = %q; want empty", got)
+		}
+	})
 	t.Run("pushback remains available before deferred EOF", func(t *testing.T) {
 		reader := &dataAndErrorReader{data: []byte("ab"), err: io.EOF}
 		file, err := NewFile(reader, nil, nil, FileReadOnly)
@@ -21702,6 +21739,11 @@ func TestNilFileReceiverPublicMethodContract(t *testing.T) {
 	}
 	if err := file.CloseError(); err != nil {
 		t.Errorf("nil CloseError = %v; want nil", err)
+	}
+	file.MarkEOFOrigin("readline")
+	file.MarkDataEOFOrigin("token")
+	if got := file.DataEOFOrigin(); got != "" {
+		t.Errorf("nil DataEOFOrigin = %q; want empty", got)
 	}
 
 	var buffer [1]byte
