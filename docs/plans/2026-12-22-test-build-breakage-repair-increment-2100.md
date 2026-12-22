@@ -14,7 +14,7 @@ Restore test source compilation for the reported `go test ./... -count=1 -v -tim
 - [x] Fix all user-reported compile errors.
 - [ ] Run gofmt and focused/full tests; local checkout/test execution blocked by unavailable github.com DNS.
 - [x] Update development plan, status, and log.
-- [ ] Ignore hosted CI results per user instruction.
+- [x] Ignore hosted CI results per user instruction.
 
 ## Status
 Source fixes implemented; local runtime validation pending.
