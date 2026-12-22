@@ -11904,3 +11904,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在用户本地执行定向测试及全量测试，取得新增前置断言的结果；未运行前不推断根因。
 - [ ] 根据运行结果决定是否需要生产代码修复。
 - 完成度：诊断断言已提交；根因确认和运行验证待完成（约 60%）。
+
+
+## Increment 2567 — 修正 retry Flush 的累计读取断言
+
+- [x] 修复 `data EOF without pushback is replaced by partial writer publication` 的 retry Flush 断言。
+- [x] 根因：`sharedFlushAppendStream.readBytes` 记录的是整个测试期间所有底层 Read 消费的累计字节，不是本次 retry Flush 独自消费的字节。初次 Read 已记录 `a`，读取部分发布前缀又记录 `b`，retry Flush 再记录 `c`，正确累计值为 `abc`。
+- [x] 将期望值从 `c` 改为 `abc`，并明确断言说明，确保后缀 `c` 仅被消费一次且没有丢失或重复。
+- [x] 无生产代码修改；复用现有测试和 fixture。
+- [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：断言修复及文档记录已提交，运行验证待完成（约 85%）。
