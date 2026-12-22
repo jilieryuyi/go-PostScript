@@ -9687,3 +9687,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
 - 完成度：静态审查与回归编写 100%；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-deferred-data-eof-increment-2593.md`。
+
+- [x] 复核并修正 pre-Flush pushback 状态断言：`UnreadByte` 后 `coalescePending=false`，共享 writer Flush 才开启 coalescing。
+- 修正提交：`a74bcbf32a46dc255b458da0b9a97652bf6a6edd`。
