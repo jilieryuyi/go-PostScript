@@ -2736,3 +2736,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Previous Go CI #5565 for source 90017951 was queued without Runner steps; validation is not claimed.
 - Plan archive: docs/plans/2026-12-22-partial-write-retry-duplication-increment-2084.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2085 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a fail-once writer helper and table-driven tests for write, writestring, and writehexstring.
+- [x] Verified zero-byte first-call errors propagate without publishing bytes or consuming operands; the file remains writable.
+- [x] Verified retry after a zero-byte failure succeeds with exact output and consumes operands.
+- [x] Source commit: cf130f6299a22a7e73a23879e11e04dbee62abb7.
+- [x] Reused vm/vm_test.go; no production code or additional test files.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Plan archive: docs/plans/2026-12-22-write-operator-zero-byte-error-recovery-increment-2085.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
