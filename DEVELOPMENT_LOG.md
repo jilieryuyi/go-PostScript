@@ -8960,3 +8960,12 @@
 - 仅修改 object/object_test.go，复用 sharedWriteCountStream；无生产代码、新测试函数、fixture 或测试文件。
 - 测试提交：26eeaa1bf06ef12d67a7f0735dd79cc7928ceda5。
 - Go 测试未执行；当前接口不能运行 Go 命令，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2503：零进度 discard-unread 写入保留延迟共享 EOF 与 pushback
+- 在既有共享 EOF 失败写入矩阵中补充 data+EOF 后 UnreadByte，再进行零进度 WriteDiscardingUnread 的状态组合。
+- 覆盖 writer error、零进度短写、非法 writer count。三种结果均不得清除排队 pushback 或 deferred EOF；discard-unread 尝试撤销 canUnread。
+- 验证 BytesAvailable 只报告 pushback，Read 先交付 pushback 字节、随后交付 EOF。
+- 复用 object/object_test.go 既有测试函数与 sharedWriteCountStream，无新增测试函数、fixture、测试文件或生产代码。
+- 最终测试提交：df58b9a9fc9d5e59af3cbf70fbc48fcc97058e73。
+- Go 测试未执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
