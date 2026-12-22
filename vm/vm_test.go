@@ -35426,7 +35426,6 @@ func TestFlushFileOperatorReaderCountAndPartialErrorRecovery(t *testing.T) {
 		if file.IsClosed() || closer.calls != 0 {
 			t.Fatalf("file lifecycle after retry: closed=%v close calls=%d; want open / 0", file.IsClosed(), closer.calls)
 		}
-		}
 	})
 }
 
