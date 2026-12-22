@@ -7661,3 +7661,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Correct the execute-only array order assertion to inspect stack depth without popping in reverse order; execution remains source ordered.
 - [ ] Run focused nested-error, dictionary-scope, panic/budget, and exec-array tests plus full Go suite; CI ignored.
 - Status: source and regression expectation committed; local runtime verification pending.
+
+
+## Increment 2144 — Panic accounting and destructive scope rollback
+- [x] Preserve execution steps consumed by recovered operator panics while restoring panic-mutated operand/random/dictionary state.
+- [x] Treat wrapped operatorPanicError as a panic for dictionary rollback, including nested Execute calls.
+- [x] Restore the Execute-entry dictionary scope chain when a valid cleardictstack is followed by an error; ordinary begin/end scope changes remain observable after ordinary errors.
+- [ ] Run focused panic, nested random, clear-scope, and full Go tests locally; CI ignored.
+- Status: source changes committed; runtime verification pending.
