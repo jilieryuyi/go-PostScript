@@ -18900,6 +18900,81 @@ func TestFileBytesAvailableWaitsForFlushToFinish(t *testing.T) {
 	}
 }
 
+func TestFileBytesAvailableWaitsForSharedWriterFlushToFinish(t *testing.T) {
+	stream := &blockingSharedFileEndpoint{
+		flushStarted: make(chan struct{}),
+		flushRelease: make(chan struct{}),
+	}
+	t.Cleanup(stream.unblockFlush)
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := file.Write([]byte("x")); n != 1 || err != nil {
+		t.Fatalf("Write staged input = %d, %v; want 1, nil", n, err)
+	}
+
+	flushResult := make(chan error, 1)
+	go func() { flushResult <- file.Flush() }()
+	select {
+	case <-stream.flushStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Flush did not enter the blocking shared writer Flush")
+	}
+
+	availableStarted := make(chan struct{})
+	availableResult := make(chan struct {
+		count int64
+		err   error
+	}, 1)
+	go func() {
+		close(availableStarted)
+		count, err := file.BytesAvailable()
+		availableResult <- struct {
+			count int64
+			err   error
+		}{count: count, err: err}
+	}()
+	select {
+	case <-availableStarted:
+	case <-time.After(time.Second):
+		t.Fatal("BytesAvailable goroutine did not start")
+	}
+	select {
+	case result := <-availableResult:
+		t.Fatalf("BytesAvailable completed while shared writer Flush held the file lock: %d, %v", result.count, result.err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	stream.unblockFlush()
+	select {
+	case err := <-flushResult:
+		if err != nil {
+			t.Fatalf("Flush after releasing shared writer: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for shared Flush completion")
+	}
+	var result struct {
+		count int64
+		err   error
+	}
+	select {
+	case result = <-availableResult:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for BytesAvailable after shared Flush")
+	}
+	if result.err != nil || result.count != -1 {
+		t.Fatalf("BytesAvailable after shared Flush = %d, %v; want -1, nil after input drain reaches EOF", result.count, result.err)
+	}
+	if string(stream.published) != "x" || len(stream.staged) != 0 {
+		t.Fatalf("shared writer publication = %q, staged = %q; want published x and no staged bytes", stream.published, stream.staged)
+	}
+	if file.IsClosed() {
+		t.Fatal("shared Flush or BytesAvailable unexpectedly closed the file")
+	}
+}
+
 func TestFileBytesAvailableSerializesWithUnreadByte(t *testing.T) {
 	reader := &blockingLenUnreadFileReader{started: make(chan struct{}), release: make(chan struct{})}
 	t.Cleanup(reader.unblock)
