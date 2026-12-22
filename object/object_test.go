@@ -14713,6 +14713,10 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
 			t.Fatalf("Read partially published byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
 		}
+		readBytesBeforeRetry := len(stream.readBytes)
+		if got := string(stream.readBytes); got != "ab" {
+			t.Fatalf("underlying bytes consumed before retry Flush = %q; want initial a plus published b", got)
+		}
 
 		stream.flushErr = nil
 		if err := file.Flush(); err != nil {
@@ -15823,9 +15827,10 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("retry Flush = %v; want nil", err)
 		}
 		if stream.flushes != 2 || string(stream.readBytes) != "abc" ||
+			string(stream.readBytes[readBytesBeforeRetry:]) != "c" ||
 			len(stream.readable) != 0 || len(stream.staged) != 0 {
-			t.Fatalf("after retry Flush: flushes=%d readBytes=%q readable=%q staged=%q; want cumulative host reads abc (a initially, b published, c drained once)",
-				stream.flushes, stream.readBytes, stream.readable, stream.staged)
+			t.Fatalf("after retry Flush: flushes=%d readBytes=%q newlyDrained=%q readable=%q staged=%q; want cumulative abc and retry-only c drained once",
+				stream.flushes, stream.readBytes, stream.readBytes[readBytesBeforeRetry:], stream.readable, stream.staged)
 		}
 		if !file.eof || file.pendingErr != io.EOF || !file.flushEOF ||
 			!file.WasFlushedToEOF() || file.DataEOFOrigin() != "flushfile" ||
