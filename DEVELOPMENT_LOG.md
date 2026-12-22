@@ -7271,3 +7271,14 @@
 - 测试提交：`fb08928aac462ef2ac3273658d108b6af9b88ceb`。
 - 专项和全量 Go 测试待运行；CI 忽略。
 - 计划归档提交：`6dcb2af12fabd0444732d79b82d0ec40a75a5c81`。
+
+ 
+## 2026-12-22 — Increment 2185：修正 File token ASCII 复合对象测试表示
+
+- 用户报告 235 个失败用例，代表性失败为 BOS 后读取深层 ASCII 数组时 `outer ASCII array` 的 `Children` 为空。
+- 追踪 `operatorFileToken → scanFileToken → parseOneTokenSource → object.Convert → normalizeRuntimeObject`，确认 ASCII 数组被物化为 `*object.Array`，字典被物化为 `*object.Dictionary`。因此旧测试用 AST/内联 `Children` 表示检查运行时对象，断言层级错误。
+- 修正既有 `vm/vm_test.go`：使用 Array.Len/Get 验证完整嵌套数组，使用 Dictionary.Len 验证解析条目。
+- 无生产代码修改、无新增测试文件；四种 BOS 编码和 normal/extended 组合保持不变。
+- 提交：`94a3248bf4423e97972b963b50fee6bda7ca4733`。
+- 当前 GitHub 文件接口不执行 Go 测试；专项及完整测试仍待本地执行。按要求忽略 CI。
+- 计划：`docs/plans/2026-12-22-file-token-ascii-composite-runtime-representation-increment-2185.md`。
