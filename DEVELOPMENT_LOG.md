@@ -7665,3 +7665,13 @@
 - Test extension commit: 95218d2516530817a5f762c0fe572aa35e9fd057.
 - Local Go execution pending; CI ignored.
 - Plan: docs/plans/2026-12-22-close-error-query-serialization-increment-2330.md.
+
+
+## 2026-12-22 — Increment 2331: Joined Close error retention
+- Extended TestReadWriteFileCloseJoinsFlushAndCloseErrorsOnSharedEndpoint in object/object_test.go.
+- The test now verifies CloseError exposes both Flush and endpoint Close causes after the first Close, and continues to expose both after a repeated Close returns nil.
+- Existing exactly-once assertions ensure the repeated Close does not retry Flush or endpoint Close.
+- No production changes and no new test file.
+- Test commit: e89a7e5ec6869a4ac75e2a5616562b82a045f757.
+- Local Go execution pending; CI ignored.
+- Plan: docs/plans/2026-12-22-joined-close-error-retention-increment-2331.md.
