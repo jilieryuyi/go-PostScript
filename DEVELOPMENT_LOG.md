@@ -9988,3 +9988,11 @@
 - The regression asserts exit unwinds all four stopped scopes and terminates repeat; preserves the pre-exit side effect, skips remaining repeat iterations, discards post-exit sentinels at every level, and resumes outer execution.
 - Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
 - No production changes and no new test file. Test execution pending user feedback; CI ignored.
+
+
+## 2026-12-23 — Increment 2661 verified; Increment 2662 added
+- User reports `go test ./... -count=1 -v -timeout 300s` passed; marked Increment 2661 verified without rerunning tests. CI results ignored.
+- Added `TestExitCrossesFourNestedStoppedScopesToForall` to existing `vm/vm_test.go`, covering forall → four nested stopped operators → exit.
+- The regression asserts exit unwinds all four stopped scopes and terminates forall; preserves the current forall element and pre-exit side effect, skips remaining elements, discards post-exit sentinels at every level, and resumes outer execution.
+- Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
+- No production changes and no new test file. Test execution pending user feedback; CI ignored.
