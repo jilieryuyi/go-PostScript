@@ -8788,3 +8788,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - `vm/operator.go` 的 `readline` 在 `CanRead()` 失败时复核 `IsClosed()`，将已关闭文件映射为 closed-file 错误。
 - 复用已有测试文件，无新增测试文件。未执行本地 Go 测试；用户日志仅用于定位，不代表本地验证。CI 结果忽略。
 - 计划：`docs/plans/2026-12-22-shared-pushback-readline-close-increment-2262.md`。
+
+
+## 2026-12-22 — Increment 2263 token EOF 重试与 readline 恢复
+
+- 根据用户反馈的三个代表性失败，分别处理 EOF-close 后 token 重试、readline CR lookahead 错误后的 token 恢复，以及 pushback 消费后的 data-bearing EOF 可用字节数。
+- 正常 EOF 关闭后，file token 返回 false；只有底层 Close 失败时才保留错误传播。
+- readline CR lookahead 的暂时性错误写入一次性恢复标记；下一次成功 token 扫描清除此标记，并将恢复路径中的裸名称转为 literal name。
+- `BytesAvailable` 在 data-bearing EOF 尚未交付、且 pushback 已消费时返回 -1。
+- 未新增测试文件；本地测试尚未执行，不将用户日志或 CI 结果当作本地验证。
+- 计划文档：`docs/plans/2026-12-22-token-eof-readline-recovery-increment-2263.md`。
