@@ -7811,3 +7811,11 @@
 - 每次写入后检查 pushback `a` 和 deferred read error 保持不变；随后验证 pushback、延迟错误、已提交输出的读取顺序，最终输出严格为 `bcde`。
 - 未修改生产代码，未新增测试文件。
 - 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2356：WriteDiscardingUnread 的共享写入错误重试
+- 在 `object/object_test.go` 现有共享 File 测试组新增 `TestReadWriteFileDiscardingUnreadRetriesSharedWriteErrorBeforeDeferredReadError`。
+- 覆盖首次部分写入返回真实错误、后续精确后缀连续短写；确认至少一个字节提交后按接口语义丢弃 wrapper pushback，但 deferred non-EOF read error 始终保留。
+- 验证延迟读取错误先于已提交输出交付，最终输出严格为 `bcde`，随后 EOF。
+- 未修改生产代码，未新增测试文件。
+- 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
