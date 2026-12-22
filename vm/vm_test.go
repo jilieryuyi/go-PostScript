@@ -33675,6 +33675,29 @@ func TestWriteStringAndWriteHexStringOperators(t *testing.T) {
 			t.Fatalf("writestring stack length = %d; want 0", context.OperandStack.Len())
 		}
 	})
+	t.Run("empty writestring preserves shared unread byte", func(t *testing.T) {
+		endpoint := bytes.NewBufferString("ab")
+		file, err := object.NewFile(endpoint, endpoint, nil, object.FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var first [1]byte
+		if n, err := file.Read(first[:]); n != 1 || err != nil || first[0] != 'a' {
+			t.Fatalf("initial read = %d, %q, %v; want 1, a, nil", n, first[0], err)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte before empty writestring: %v", err)
+		}
+		if err := execute("writestring", file, object.Object{Kind: object.StringKind, Value: object.NewString(nil)}); err != nil {
+			t.Fatalf("empty writestring: %v", err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("stack after empty writestring = %#v; want empty", context.OperandStack.values)
+		}
+		if n, err := file.Read(first[:]); n != 1 || err != nil || first[0] != 'a' {
+			t.Fatalf("read after empty writestring = %d, %q, %v; want preserved unread a", n, first[0], err)
+		}
+	})
 	t.Run("writehexstring emits uppercase hexadecimal", func(t *testing.T) {
 		output := &bytes.Buffer{}
 		file, err := object.NewFile(nil, output, nil, object.FileWriteOnly)
