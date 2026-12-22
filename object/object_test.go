@@ -19996,6 +19996,8 @@ func TestReadWriteFileSharedRepeatedPartialFlushPreservesPushbackOrder(t *testin
 	if !file.HasDeferredDataEOF() {
 		t.Fatal("initial Read did not defer data-bearing EOF")
 	}
+	// Exclude the initial input byte so readBytes measures appended output consumption.
+	stream.readBytes = nil
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte: %v", err)
 	}
@@ -20058,6 +20060,8 @@ func TestReadWriteFilePartialWriteFlushFailurePreservesPushbackOrder(t *testing.
 	if !file.HasDeferredDataEOF() {
 		t.Fatal("initial Read did not defer data-bearing EOF")
 	}
+	// Count only bytes consumed after the initial input read; pushback is wrapper state.
+	stream.readBytes = nil
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte: %v", err)
 	}
@@ -20100,8 +20104,8 @@ func TestReadWriteFilePartialWriteFlushFailurePreservesPushbackOrder(t *testing.
 	if err := file.Flush(); err != nil {
 		t.Fatalf("retry Flush after suffix Write = %v", err)
 	}
-	if stream.flushes != 2 || len(stream.readable) != 0 || len(stream.staged) != 0 || string(stream.readBytes) != "abc" {
-		t.Fatalf("final stream state: flushes=%d readable=%q staged=%q consumed=%q; want 2 flushes, empty buffers, initial a plus appended bc consumed exactly once",
+	if stream.flushes != 2 || len(stream.readable) != 0 || len(stream.staged) != 0 || string(stream.readBytes) != "bc" {
+		t.Fatalf("final stream state: flushes=%d readable=%q staged=%q consumed=%q; want 2 flushes, empty buffers, appended bc consumed exactly once",
 			stream.flushes, stream.readable, stream.staged, stream.readBytes)
 	}
 	if !file.eof || file.pendingErr != io.EOF || file.hasPending || file.coalescePending || file.IsClosed() {
