@@ -30460,6 +30460,36 @@ func TestNestedIdentityArrayPutRangeExtremeOffsetsAreAtomic(t *testing.T) {
 }
 
 
+func TestFileReadLineErrorRecoveryMarkerIsConsumedOnce(t *testing.T) {
+	file, err := NewFile(strings.NewReader("input"), nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if file.ConsumeReadLineErrorRecovery() {
+		t.Fatal("ConsumeReadLineErrorRecovery() = true before marking; want false")
+	}
+	file.MarkReadLineErrorRecovery()
+	file.MarkReadLineErrorRecovery() // Re-arming an already-set marker remains a single pending recovery.
+	if !file.ConsumeReadLineErrorRecovery() {
+		t.Fatal("ConsumeReadLineErrorRecovery() = false for an active marker; want true")
+	}
+	if file.literalizeNextToken {
+		t.Fatal("successful marker consumption did not clear literalizeNextToken")
+	}
+	if file.ConsumeReadLineErrorRecovery() {
+		t.Fatal("ConsumeReadLineErrorRecovery() returned true more than once for one marker")
+	}
+
+	file.MarkReadLineErrorRecovery()
+	if !file.ConsumeReadLineErrorRecovery() {
+		t.Fatal("re-armed recovery marker was not consumable")
+	}
+	if file.ConsumeReadLineErrorRecovery() {
+		t.Fatal("re-armed recovery marker was not one-shot")
+	}
+}
+
 func TestFileCloseClearsReadLineErrorRecoveryMarker(t *testing.T) {
 	file, err := NewFile(strings.NewReader("input"), nil, nil, FileReadOnly)
 	if err != nil {
