@@ -37617,12 +37617,24 @@ func TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken(t *testing.
 			for _, chunkSize := range []int{1, 3} {
 				t.Run(fmt.Sprintf("%s/extended-%v/chunk-%d", encoding.name, extended, chunkSize), func(t *testing.T) {
 					var source []byte
+					littleEndian := encoding.typ == 129 || encoding.typ == 131
 					if extended {
-						source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+						if littleEndian {
+							source = []byte{encoding.typ, 0, 1, 0, 16, 0, 0, 0}
+						} else {
+							source = []byte{encoding.typ, 0, 0, 1, 0, 0, 0, 16}
+						}
+					} else if littleEndian {
+						source = []byte{encoding.typ, 1, 12, 0}
 					} else {
 						source = []byte{encoding.typ, 1, 0, 12}
 					}
-					source = append(source, 1, 0, 0, 0, 0, 0, 0, 42, 'x')
+					integerRecord := []byte{1, 0, 0, 0, 0, 0, 0, 42}
+					if littleEndian {
+						integerRecord = []byte{1, 0, 0, 0, 42, 0, 0, 0}
+					}
+					source = append(source, integerRecord...)
+					source = append(source, 'x')
 					closer := &vmCountingCloser{}
 					reader := &vmChunkedTerminalReader{data: source, maxChunk: chunkSize}
 					file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
@@ -37680,9 +37692,9 @@ func TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken(t *testing.
 						t.Fatalf("file closed before trailing ASCII token: closed=%v calls=%d", file.IsClosed(), closer.calls)
 					}
 					name, nameFlag := readToken("trailing ASCII name")
-					if name.Kind != object.LiteralNameKind || name.Value != "x" ||
+					if name.Kind != object.NameKind || name.Value != "x" ||
 						nameFlag.Kind != object.BooleanKind || nameFlag.Value != true {
-						t.Fatalf("ASCII result = %#v / %#v; want literal name x / true", name, nameFlag)
+						t.Fatalf("ASCII result = %#v / %#v; want executable name x / true", name, nameFlag)
 					}
 					if !file.IsClosed() || closer.calls != 1 {
 						t.Fatalf("deferred EOF lifecycle: closed=%v calls=%d; want true, 1", file.IsClosed(), closer.calls)
