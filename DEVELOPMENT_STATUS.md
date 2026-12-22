@@ -4101,3 +4101,8 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：测试扩展与静态审查完成；本地 Go 运行验证待执行（整体约 85%）。
 - 测试提交：4936f9f7dddff7c6819688950ed751bc92d2cee3。
 - 计划归档：docs/plans/2026-12-22-close-failure-complete-wrapper-cleanup-increment-2332.md。
+
+
+## Increment 2332 clarification
+- 实际扩展位置为既有 TestFileCloseFlushesOutputBeforeClosingResource 的组合 Flush/Close 双失败子测试，而非单独 Close-error 生命周期子测试；该场景同时验证两个端点操作均失败时的完整状态清理。
+- 修正归档计划中的测试定位说明；测试实现提交保持不变。
