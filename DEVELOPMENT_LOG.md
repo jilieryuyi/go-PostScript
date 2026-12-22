@@ -7725,3 +7725,12 @@
 - 提交：b2ce5a1caa507679d4458b084ddcf22c1a01e44e。
 - 当前 GitHub 文件工作流无法运行本地 Go 测试；运行验证仍待执行。CI 忽略，不声称测试通过。
 - 计划：docs/plans/2026-12-22-bytesavailable-shared-pushback-partial-write-increment-2347.md。
+
+
+## 2026-12-22 — Increment 2348：WriteDiscardingUnread 后的 BytesAvailable
+- 复核 WriteDiscardingUnread 对共享端点 pushback 的提交门槛：写入零字节或返回非法 count 时保留 queued byte；至少提交一个字节后丢弃 pushback。
+- 扩展 object/object_test.go 中既有 TestFileWriteDiscardingUnreadPreservesPushbackUntilBytesCommit 表驱动测试，在每种写入结果后断言 BytesAvailable。
+- 期望值覆盖底层剩余字节、已提交输出及 pushback 保留状态的组合；不改生产代码、不新增测试文件。
+- 提交：4bf432c4aede05cfd5ec427de5338515875cda6e。
+- 本地 Go 测试无法通过当前 GitHub 文件连接器执行；运行验证待本地环境执行。CI 忽略。
+- 计划：docs/plans/2026-12-22-bytesavailable-write-discarding-unread-increment-2348.md。
