@@ -9864,3 +9864,12 @@
 - No production changes and no new test files.
 - Test commit: `a10434f17876104a1f53f3840acd41b708d6d45b`; plan: `docs/plans/2026-12-23-vm-for-exit-through-stopped-repeat-forall-increment-2643.md`.
 - Focused and full Go test execution pending user feedback; CI results ignored.
+
+
+## 2026-12-23 — Increment 2642 assertion correction
+- User reported `TestExitInsideStoppedNestedInRepeatForallPreservesOuterForall` failed with actual operand depth 4 versus expected 6.
+- Reviewed the test and neighboring stopped/exit coverage. The repeat marker is outside the stopped operator; when exit targets that repeat, unwinding crosses and abandons the stopped operator too. Consequently stopped does not resume to push false. The two false values in the old expected sequence were incorrect; no production behavior change is warranted.
+- Corrected the expected operand sequence to 10/5/20/5 and documented why no stopped boolean is produced.
+- Test-only change in existing `vm/vm_test.go`; no new test file.
+- Commit: `7164141d7baa158fcbc4adfcb747790a251116d3`.
+- Focused/full Go test validation pending user feedback; CI ignored.
