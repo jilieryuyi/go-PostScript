@@ -4775,13 +4775,15 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// Preserve EOF ownership from token/readline. Close on immediate EOF,
 	// or when the underlying reader explicitly paired its final data with EOF;
 	// ordinary EOF after partial input remains caller-owned.
-	inheritedDeferredEOF := file.DataEOFOrigin() != "" && file.DataEOFOrigin() != "readhexstring"
+	dataEOFOrigin := file.DataEOFOrigin()
+	inheritedDeferredEOF := dataEOFOrigin != "" && dataEOFOrigin != "readhexstring"
+	ownedDeferredEOF := dataEOFOrigin == "readhexstring"
 	readAnyInput := false
 	for len(decoded) < target.Len() {
 		deferredDataEOF := file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readhexstring", false)
 		if readErr == io.EOF {
-			if !inheritedDeferredEOF && (deferredDataEOF || !readAnyInput) {
+			if !inheritedDeferredEOF && (ownedDeferredEOF || !readAnyInput) {
 				if closeErr := file.Close(); closeErr != nil {
 					return fmt.Errorf("vm: readhexstring: close at deferred EOF: %w", closeErr)
 				}
@@ -4980,13 +4982,15 @@ func operatorReadString(c *ExecutionContext) error {
 	// the operator that consumed that input (for example token/readline).
 	// Close on immediate EOF or this operation's data+EOF, but leave a plain
 	// EOF after partial input to the caller.
-	inheritedDeferredEOF := file.DataEOFOrigin() != "" && file.DataEOFOrigin() != "readstring"
+	dataEOFOrigin := file.DataEOFOrigin()
+	inheritedDeferredEOF := dataEOFOrigin != "" && dataEOFOrigin != "readstring"
+	ownedDeferredEOF := dataEOFOrigin == "readstring"
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
 		deferredDataEOF := file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readstring", false)
 		if readErr == io.EOF {
-			if !inheritedDeferredEOF && (deferredDataEOF || len(data) == 0) {
+			if !inheritedDeferredEOF && (ownedDeferredEOF || len(data) == 0) {
 				if closeErr := file.Close(); closeErr != nil {
 					return fmt.Errorf("vm: readstring: close at deferred EOF: %w", closeErr)
 				}
