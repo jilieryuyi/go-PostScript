@@ -5085,10 +5085,12 @@ func operatorReadLine(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if file.IsClosed() {
-		return fmt.Errorf("vm: readline: file is closed")
-	}
 	if !file.CanRead() {
+		// CanRead may lose a race with terminal Close after an earlier state
+		// check. Prefer the stable closed-file result over an access error.
+		if file.IsClosed() {
+			return fmt.Errorf("vm: readline: file is closed")
+		}
 		return fmt.Errorf("vm: readline: file is not readable")
 	}
 	if stringValue.Kind != object.StringKind {
