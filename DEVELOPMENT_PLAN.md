@@ -11653,3 +11653,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试函数/fixture，无新增文件、测试函数或 fixture，无生产代码修改。
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归断言与文档已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2542 — 部分写入后切换到丢弃 unread 的后缀重试
+
+- [x] 在既有新 epoch 场景中保留普通 `Write("RS")` 的部分提交 R 与 writer error。
+- [x] 将后缀 S 的重试切换为 `WriteDiscardingUnread("S")`，覆盖普通写入与丢弃 unread 写入交替调用。
+- [x] 验证切换 API 后后缀仍成功提交，BytesAvailable 与 R/S 读取顺序及 EOF 结果保持正确。
+- [x] 断言成功的 discard-unread 重试后 canUnread、hasPending、coalescePending 均为 false。
+- [x] 复用既有测试函数与 fixture，无新增文件/函数/fixture，无生产代码修改。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归断言与文档已提交，Go 运行验证待本地执行（约 85%）。
