@@ -27381,10 +27381,26 @@ func TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDeliver
 		t.Fatalf("state after partial write reopened EOF: eof=%v pendingErr=%v observed=%v flushed=%v origin=%q; want fresh epoch",
 			file.eof, file.pendingErr, file.observedDataEOF, file.flushEOF, file.DataEOFOrigin())
 	}
+	// A second, independent partial-write failure while retrying the suffix
+	// must preserve the already committed prefix and keep the reopened epoch
+	// free of the previously delivered Flush EOF ownership.
+	retryErr := errors.New("second partial suffix retry after delivered Flush EOF")
+	stream.writeErr = retryErr
+	stream.writeLimit = 1
+	if n, err := file.Write([]byte("ain")); n != 1 || !errors.Is(err, retryErr) {
+		t.Fatalf("ordinary Write second partial suffix retry after delivered Flush EOF = %d, %v; want 1 and retry error", n, err)
+	}
+	if string(stream.staged) != "aga" {
+		t.Fatalf("staged after second partial suffix retry = %q; want aga", stream.staged)
+	}
+	if file.eof || file.pendingErr != nil || file.observedDataEOF || file.flushEOF || file.DataEOFOrigin() != "" {
+		t.Fatalf("state after second partial suffix failure: eof=%v pendingErr=%v observed=%v flushed=%v origin=%q; want active non-EOF epoch",
+			file.eof, file.pendingErr, file.observedDataEOF, file.flushEOF, file.DataEOFOrigin())
+	}
 	stream.writeErr = nil
 	stream.writeLimit = 0
-	if n, err := file.WriteDiscardingUnread([]byte("ain")); n != 3 || err != nil {
-		t.Fatalf("WriteDiscardingUnread suffix retry after delivered Flush EOF = %d, %v; want 3, nil", n, err)
+	if n, err := file.WriteDiscardingUnread([]byte("in")); n != 2 || err != nil {
+		t.Fatalf("WriteDiscardingUnread final suffix retry after delivered Flush EOF = %d, %v; want 2, nil", n, err)
 	}
 	if string(stream.staged) != "again" || file.hasPending || file.coalescePending || file.canUnread {
 		t.Fatalf("post-EOF discard-unread retry state: staged=%q pending=%v coalesce=%v canUnread=%v; want again and cleared unread state",
