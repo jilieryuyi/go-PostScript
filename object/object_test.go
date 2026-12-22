@@ -25252,6 +25252,7 @@ func TestReadWriteFileSharedFlushInvalidReaderCountPreservesDeferredEOFCoalescin
 	if n, gotErr := file.Read(one[:]); n != 1 || gotErr != nil || one[0] != 'a' {
 		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], gotErr)
 	}
+	initialReadBytes := len(stream.readBytes)
 	if !file.HasDeferredDataEOF() {
 		t.Fatal("initial data-bearing EOF was not deferred")
 	}
@@ -25275,9 +25276,10 @@ func TestReadWriteFileSharedFlushInvalidReaderCountPreservesDeferredEOFCoalescin
 	if gotErr := file.Flush(); gotErr != nil {
 		t.Fatalf("Flush retry: %v", gotErr)
 	}
-	if string(stream.readBytes) != "b" || len(stream.readable) != 0 || len(stream.staged) != 0 {
-		t.Fatalf("retry drain: readBytes=%q readable=%q staged=%q; want b drained exactly once",
-			stream.readBytes, stream.readable, stream.staged)
+	if string(stream.readBytes[initialReadBytes:]) != "b" || string(stream.readBytes) != "ab" ||
+		len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("retry drain: readBytes=%q newlyDrained=%q readable=%q staged=%q; want initial a plus b drained exactly once",
+			stream.readBytes, stream.readBytes[initialReadBytes:], stream.readable, stream.staged)
 	}
 	if file.hasPending || file.coalescePending || file.canUnread || !file.eof ||
 		file.pendingErr != io.EOF || file.IsClosed() {
