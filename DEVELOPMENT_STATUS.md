@@ -3691,3 +3691,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 修复五处 BOS 边界测试将 `Children` 当作 runtime 数组内容的假设：空数组、EOF 边界、空字符串、互相引用数组、连续 BOS 根节点。
 - 统一通过 `tokenTestArrayValues` 解包，生产代码无变化，无新增测试文件。
 - 尚未执行 Go 测试；CI 忽略。
+
+- Increment 2208 追加核对：共享/独立数组 identity 与自引用 BOS 测试也已改用 `tokenTestArrayValues`，保留 identity 比较。
