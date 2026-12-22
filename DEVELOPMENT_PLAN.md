@@ -7568,3 +7568,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run the three focused File regressions and VM snapshot/index/roll tests.
 - [ ] Run `go test ./object ./vm -count=1`, then the full Go suite. CI ignored.
 - Status: source fixes committed; runtime verification pending.
+
+
+## Increment 2132 — Procedure and nested interval copy regression cleanup
+- [x] Make the empty-procedure test fixture use a non-nil empty Children slice, preserving the distinction between a valid empty Procedure and a malformed nil-contents Procedure.
+- [x] Correct the nested getinterval/copy expectation: source resolves to [30, 40], destination resolves to backing[2:4], so the backing result is [1, 2, 30, 40, 5].
+- [x] Capture the operand stack after pushing copy operands and immediately before executing copy, so the atomic-failure assertion compares the actual pre-operation state.
+- [ ] Run focused Procedure copy and nested interval tests, then go test ./vm -count=1 and the full suite. CI ignored.
+- Status: reported regression cases corrected in tests; runtime verification pending.
