@@ -552,11 +552,17 @@ func (f *File) Flush() error {
 			}); ok {
 				buffered := reader.Buffered()
 				if buffered < 0 {
+					// An invalid host count makes the reader's current
+					// position unknowable; do not retain stale unread history.
+					f.canUnread = false
 					return fmt.Errorf("object: reader reported invalid buffered count %d", buffered)
 				}
 				if buffered > 0 {
 					discarded, err := reader.Discard(buffered)
 					if discarded < 0 || discarded > buffered {
+						// The host may have advanced despite reporting an
+						// impossible count, so previous unread history is stale.
+						f.canUnread = false
 						countErr := fmt.Errorf("object: reader discarded invalid count %d for requested length %d", discarded, buffered)
 						if err != nil {
 							return errors.Join(countErr, err)
@@ -582,6 +588,9 @@ func (f *File) Flush() error {
 			for {
 				n, readErr := f.reader.Read(buffer)
 				if n < 0 || n > len(buffer) {
+					// An impossible count leaves host-reader progress
+					// unknowable; invalidate any previously read byte.
+					f.canUnread = false
 					countErr := fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(buffer))
 					if readErr != nil {
 						return errors.Join(countErr, readErr)
