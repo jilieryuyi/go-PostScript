@@ -4733,3 +4733,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] No production changes and no new test files.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Test commit: 556b04897b56c38e1c33726b103580403873cf29.
+
+
+## Increment 2424 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing sharedWriteCountStream fixture with an optional per-write error queue; the existing writeErr fallback remains intact.
+- [x] Added a later-epoch partial-write-with-error scenario to the existing multi-epoch regression.
+- [x] Verified Write reports the committed count and original writer error, while the uncommitted suffix is absent from the endpoint.
+- [x] Verified the committed prefix is read once, followed by EOF, without stale prior-epoch EOF state.
+- [x] Only the existing object/object_test.go changed; no production changes and no new test files.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Test commits: 65654503f11b8599ff1b23b814868c77c766fb9f, c783cee44eaa54645e097029f3aabcab90a0b5a8.
