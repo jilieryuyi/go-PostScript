@@ -35997,6 +35997,30 @@ func TestFileStringReadersPropagateCloseErrorsAfterPartialEOF(t *testing.T) {
 	}
 }
 
+func TestReadStreamByteEOFPolicyKeepsCallerOwnedStringFilesOpen(t *testing.T) {
+	for _, operator := range []string{"readstring", "readhexstring"} {
+		t.Run(operator, func(t *testing.T) {
+			closer := &vmCountingCloser{}
+			file, err := object.NewFile(strings.NewReader(""), nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := readStreamByteWithEOFPolicy(file, operator, false); err != io.EOF {
+				t.Fatalf("EOF result = %v; want io.EOF", err)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after caller-owned EOF: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
+			}
+			if err := file.Close(); err != nil {
+				t.Fatalf("explicit Close: %v", err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("file lifecycle after explicit Close: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
+
 func TestFileReadOperatorsPropagateEOFCloseErrorsAtomically(t *testing.T) {
 	for _, tc := range []struct {
 		operator string
