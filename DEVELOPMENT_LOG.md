@@ -8385,3 +8385,10 @@
 - 修复：测试初始化两个 Flush channel，并预先关闭 flushRelease，让 Flush 通过；继续单独阻塞底层 Close，以验证状态查询锁同步。
 - 修复提交：3b7c13d0cad8f69ed32075ea44d6300dc68e7af1。
 - 定向及全量 Go 测试尚待重跑。
+
+
+## 2026-12-22 — Increment 2438 二次修复：共享 Flush fixture nil 防护
+- 再次排查发现该阻塞 fixture 被多个测试复用，其他实例未必初始化 Flush gate；仅修复目标测试初始化不足以防止其他复用场景 panic。
+- 调整 Flush：flushStarted 非 nil 才 close；flushRelease 非 nil 才等待。需要阻塞的测试继续显式提供两个 channel。
+- 修复提交：c8e9fa39df2d119bedc884a4b3557ea95931f5fb。
+- 定向及全量 Go 测试尚待重跑。
