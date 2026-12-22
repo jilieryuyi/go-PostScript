@@ -9176,3 +9176,13 @@
 - 仅扩展既有 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`，无生产代码修改、无新增测试函数、fixture 或测试文件。
 - 测试提交：`f5654e114e9b770ae09702f553b6da2406c9e8fc`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2528：验证新输入 epoch 的 UnreadByte 回放
+
+- 在连续部分 Flush 的既有回归用例中，第二次部分 Flush 发布新 epoch 字节 `l` 后，先验证尚未读取时 `UnreadByte` 失败。
+- 读取 `l` 后验证 `UnreadByte` 成功；`BytesAvailable` 应将单个 pushback 字节计入可读量；再次 Read 应回放 `l`。
+- 检查底层读取记录为 `ol`，说明 pushback 回放没有重复读取底层 stream；保留后续写入、最终 Flush、字节顺序和 EOF 检查。
+- 仅扩展 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`，无生产代码修改、无新增测试函数、fixture 或测试文件。
+- 测试提交：`8ad1161d00252a25e70b89a0e7da068754a0141c`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
