@@ -2846,3 +2846,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Test commit: `3a2853b87e9a2e664343df465c734022447005ea`.
 - Plan: `docs/plans/2026-12-22-closefile-invalid-operands-atomicity-increment-2094.md`.
+
+
+## Increment 2095 — concurrent File.Close idempotence
+- [x] Added a 32-caller concurrent Close regression in `vm/vm_test.go`.
+- [x] Verified all Close calls succeed, terminal state and access revocation hold, and the host closer runs exactly once.
+- [x] No production change or new test file.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, and coverage remain pending.
+- [ ] Hosted CI result pending; queued runs do not block continued development.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Test commit: `be17097a32332804fd973fd0ca9a5c196267b7a8`.
+- Plan: `docs/plans/2026-12-22-file-close-concurrent-idempotence-increment-2095.md`.
