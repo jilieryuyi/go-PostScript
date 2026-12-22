@@ -15440,7 +15440,7 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("failed writer Flush = %v; want %v", err, flushErr)
 		}
 		if !file.hasPending || file.pendingByte != 'a' || !file.canUnread || !file.coalescePending ||
-			file.eof || file.pendingErr != nil || file.pendingDataEOF || !file.IsClosed() == false {
+			file.eof || file.pendingErr != nil || file.pendingDataEOF || file.IsClosed() {
 			t.Fatalf("state after failed Flush: pending=%v byte=%q canUnread=%v coalesce=%v eof=%v pendingErr=%v dataEOF=%v closed=%v; want queued pushback and reopened epoch",
 				file.hasPending, file.pendingByte, file.canUnread, file.coalescePending, file.eof, file.pendingErr, file.pendingDataEOF, file.IsClosed())
 		}
