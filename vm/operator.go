@@ -4762,7 +4762,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 		return fmt.Errorf("vm: readhexstring has malformed string payload %T", stringValue.Value)
 	}
 	if target.Access() != object.ReadWrite {
-		return fmt.Errorf("vm: readhexstring: string is not writable")
+		return fmt.Errorf("vm: readhexstring: invalidaccess: string is not writable")
 	}
 
 	decoded := make([]byte, 0, target.Len())
@@ -4977,7 +4977,7 @@ func operatorReadString(c *ExecutionContext) error {
 		return fmt.Errorf("vm: readstring has malformed string payload %T", stringValue.Value)
 	}
 	if target.Access() != object.ReadWrite {
-		return fmt.Errorf("vm: readstring: string is not writable")
+		return fmt.Errorf("vm: readstring: invalidaccess: string is not writable")
 	}
 	if target.Len() == 0 {
 		return fmt.Errorf("vm: readstring: rangecheck: zero-length string")
@@ -5059,7 +5059,7 @@ func operatorReadLine(c *ExecutionContext) error {
 		return fmt.Errorf("vm: readline has malformed string payload %T", stringValue.Value)
 	}
 	if target.Access() != object.ReadWrite {
-		return fmt.Errorf("vm: readline: string is not writable")
+		return fmt.Errorf("vm: readline: invalidaccess: string is not writable")
 	}
 
 	line := make([]byte, 0, target.Len())
