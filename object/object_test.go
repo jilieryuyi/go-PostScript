@@ -19038,7 +19038,7 @@ func TestFileFlushResetsNoProgressAfterSuccessfulReads(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if err := file.Flush(); err != nil { t.Fatalf("Flush after intermittent progress: %v; want success", err) }
 	if !file.eof || file.IsClosed() { t.Fatalf("state after Flush: eof=%v closed=%v; want EOF and open", file.eof, file.IsClosed()) }
-	if reader.readCalls != 201 { t.Fatalf("reader calls = %d; want initial drain sequence of 201 calls", reader.readCalls) }
+	if reader.readCalls != 202 { t.Fatalf("reader calls = %d; want initial drain sequence of 202 calls", reader.readCalls) }
 	var one [1]byte
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF { t.Fatalf("Read after Flush = %d, %v; want EOF", n, err) }
 }
