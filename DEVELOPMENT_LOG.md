@@ -9072,8 +9072,8 @@
 
 ## 2026-12-23 — Increment 2516：data-bearing EOF Flush 重试期间的 BytesAvailable
 - 审查既有 `TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF`：初始 reader 返回数据与 EOF，随后 UnreadByte；第一次 Flush 只发布一字节并失败；读取 pushback 与已发布前缀后再次形成 data-bearing EOF；最终 Flush 重试成功。
-- 增加四处 `BytesAvailable` 断言：初始 pushback=1；部分 Flush 后 pushback 加已发布前缀=2；消费两字节并暂存 data-bearing EOF 后=-1；成功 Flush 重试后=-1。
-- 这些断言覆盖 wrapper pushback、共享 reader 已发布字节及 deferred/observed EOF 状态间的可用量转换。
+- 增加四处 `BytesAvailable` 断言：初始 pushback=1；部分 Flush 后仍为 1（底层 reader 未实现 `Len`/`Buffered`，可用量未知，只能报告已知 pushback）；消费两字节并暂存 data-bearing EOF 后=-1；成功 Flush 重试后=-1。
+- 这些断言覆盖 wrapper pushback 与 deferred/observed EOF 状态间的可用量转换；底层 reader 不提供可用量接口时不推断其新发布字节数。
 - 仅扩展既有测试函数并复用 `sharedFlushAppendStream`，无生产代码及 fixture 变更。
 - 测试提交：`97c60f656153fe81a2434f453e44af3eb62508fb`；断言位置校正提交：`4f2160fa854e59e8db962fa8f45f69d680198ae6`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
