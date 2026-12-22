@@ -3475,3 +3475,24 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - 已尝试在本地获取 main 工作树并执行专项 Go 测试，但运行环境无法解析 `github.com`（`Could not resolve host: github.com`），仓库克隆失败。
 - 因此没有产生专项测试或全量测试结果；不使用 CI 结果替代本地验证。
 - 代码及断言已通过 GitHub 文件内容回读确认；测试执行状态仍为待验证，不能标记为通过。
+
+ 
+## Increment 2186 — IMPLEMENTED / VALIDATION PENDING
+
+### Root cause
+Increment 2185 的 `arrayValues` 只接受 `*object.Array`。实际 `normalizeRuntimeObject` 仅规范化顶层返回对象；嵌套数组保留在父数组元素中时仍可使用 `Object.Children`。因此在首层嵌套数组处出现 `payload = <nil>` 并非解析失败，而是测试误判了合法的 inline 表示。
+
+### Changes
+- `vm/vm_test.go` 的 `arrayValues` 同时读取 runtime Array 和 inline Children。
+- 字典检查兼容 inline Children，并校验外层 `/a`、内层 `/b` 以及其值数组 `[4]`。
+- 保留八种 BOS/头宽场景，不改生产代码、不新增测试文件。
+
+### Acceptance
+- [x] 根因对应 `normalizeRuntimeObject` 的顶层规范化行为。
+- [x] 嵌套数组断言支持两种合法对象表示。
+- [x] 嵌套字典断言检查实际键值结构。
+- [x] 修改已提交 main。
+- [ ] 专项与完整 Go 测试执行通过（尚未运行；CI 忽略）。
+
+提交：`a144f2446ee2a4772ac414638ed7fb08d540fd74`。
+计划：`docs/plans/2026-12-22-file-token-nested-inline-composite-increment-2186.md`。
