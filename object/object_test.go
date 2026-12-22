@@ -31322,6 +31322,50 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		})
 	}
 
+
+	// A fully successful discard write removes the pushed-back byte, but
+	// must not overtake a deferred non-EOF read error from the shared reader.
+	successReadErr := errors.New("deferred read error before successful shared write")
+	successStream := &sharedWriteCountStream{
+		data: []byte("a"), readErr: successReadErr, writeCount: 2,
+	}
+	successFile, err := NewFile(successStream, successStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var one [1]byte
+	if n, err := successFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read before successful write = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := successFile.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before successful discard write: %v", err)
+	}
+	if n, err := successFile.WriteDiscardingUnread([]byte("bc")); n != 2 || err != nil {
+		t.Fatalf("successful WriteDiscardingUnread = %d, %v; want 2, nil", n, err)
+	}
+	if successFile.hasPending || successFile.canUnread || !errors.Is(successFile.pendingErr, successReadErr) || successFile.pendingDataEOF {
+		t.Fatalf("state after successful discard write: pending=%v canUnread=%v pendingErr=%v pendingDataEOF=%v; want pushback cleared, deferred non-EOF error retained, unread eligibility revoked",
+			successFile.hasPending, successFile.canUnread, successFile.pendingErr, successFile.pendingDataEOF)
+	}
+	if available, err := successFile.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable before deferred read error = %d, %v; want 0", available, err)
+	}
+	if n, err := successFile.Read(one[:]); n != 0 || !errors.Is(err, successReadErr) {
+		t.Fatalf("Read deferred error before committed output = %d, %v; want original read error", n, err)
+	}
+	if available, err := successFile.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after deferred read error = %d, %v; want 2 committed bytes", available, err)
+	}
+	if n, err := successFile.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read first committed byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if n, err := successFile.Read(one[:]); n != 1 || err != nil || one[0] != 'c' {
+		t.Fatalf("Read second committed byte = %d, %q, %v; want 1, c, nil", n, one[0], err)
+	}
+	if n, err := successFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after successful shared write = %d, %v; want EOF", n, err)
+	}
+
 }
 
 
