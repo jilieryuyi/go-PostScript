@@ -4658,9 +4658,10 @@ func readStreamByteWithEOFPolicy(file *object.File, operator string, closeAtEOF 
 	return readStreamByteWithEOFPolicies(file, operator, closeAtEOF, false)
 }
 
-// readStreamByteWithDeferredEOFClose additionally closes when the underlying
-// reader returned its final data and io.EOF together. Ordinary EOF and EOF
-// produced by flushfile remain caller-owned for string-reading operators.
+// readStreamByteWithDeferredEOFClose closes on EOF only when the caller has
+// established ownership for the current operation. String readers pass true
+// only after consuming input in this invocation and only when no inherited
+// deferred EOF or pushback was present on entry.
 func readStreamByteWithDeferredEOFClose(file *object.File, operator string, closeDeferredDataEOF bool) (byte, error) {
 	return readStreamByteWithEOFPolicies(file, operator, false, closeDeferredDataEOF)
 }
@@ -4976,8 +4977,8 @@ func operatorReadString(c *ExecutionContext) error {
 	for len(data) < target.Len() {
 		value, readErr := readStreamByteWithDeferredEOFClose(file, "readstring", closeDeferredDataEOF && consumedInput)
 		if readErr == io.EOF {
-			// readstring reports EOF through its boolean result. The caller
-			// retains ownership of the file and may close it explicitly.
+			// EOF is reported through the boolean result. The helper closes
+			// only when this invocation consumed input and owns the EOF.
 			break
 		}
 		if readErr != nil {
