@@ -54029,3 +54029,78 @@ func TestExitCrossesNestedStoppedScopesToRepeat(t *testing.T) {
 		t.Fatalf("context execution stack after nested stopped exit to repeat = %p, want nil", context.ExecutionStack)
 	}
 }
+
+
+func TestExitCrossesNestedStoppedScopesToFor(t *testing.T) {
+	context, err := NewExecutionContext(32, 4, 240)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	innerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5)},
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded when exit crosses both stopped scopes.
+	}}
+	outerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(98)}, // Discarded with the outer stopped scope.
+	}}
+	forBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		outerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(97)}, // Discarded by the for exit.
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		forBody,
+		{Kind: object.NameKind, Value: "for", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(8)}, // Runs after exit crosses both stopped scopes.
+	}}); err != nil {
+		t.Fatalf("for containing nested stopped/exit: %v", err)
+	}
+
+	// exit targets the for outside both stopped operators; neither stopped
+	// operator emits false, the current for value is retained, and the
+	// remaining for iterations and body work are discarded.
+	want := []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(5)},
+		{Kind: object.IntegerKind, Value: int64(8)},
+	}
+	if got := context.OperandStack.Len(); got != len(want) {
+		actual := make([]string, 0, got)
+		for index := 0; index < got; index++ {
+			value, peekErr := context.OperandStack.Peek(got - 1 - index)
+			if peekErr != nil {
+				t.Fatalf("read operand %d while diagnosing nested stopped/for exit: %v", index, peekErr)
+			}
+			actual = append(actual, fmt.Sprintf("%s:%v", value.Kind, value.Value))
+		}
+		t.Fatalf("operand depth after exit through nested stopped scopes to for = %d, want %d; actual operands (bottom to top): %v", got, len(want), actual)
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.Peek(len(want) - 1 - index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d after exit through nested stopped scopes to for = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after exit through nested stopped scopes to for = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained nested stopped/for marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after nested stopped exit to for = %p, want nil", context.ExecutionStack)
+	}
+}
