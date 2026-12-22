@@ -80,3 +80,12 @@ The latest supplied 8-failure report matches assertions and build references tha
 - [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
 
 - [x] Follow-up audit: also mark data-bearing EOF in the direct `File.Read` path (not only the pushback-read path), covering one-byte/chunked readers that return `n > 0, io.EOF` directly.
+
+ 
+## Increment 2247 — Attribute deferred EOF to its producing operator
+- [x] Replace the ambiguous sticky EOF boolean as the ownership decision with a persistent operator-origin marker.
+- [x] Record the operator that receives the final data byte together with deferred EOF.
+- [x] Let the same string-reader operator complete/close EOF on a later invocation after an exact destination fill.
+- [x] Keep token/readline-origin deferred EOF caller-owned when a string reader observes it.
+- [x] Restore close-on-immediate-EOF for string readers when no upstream operator owns the EOF.
+- [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
