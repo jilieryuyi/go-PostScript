@@ -9701,3 +9701,15 @@
 - No production code, fixture type, or test file added.
 - Corrected retry count: two failed Flush attempts plus one successful retry means three writer Flush calls; host reads remain two. Commit: `d5d3fe80ed1b58f54f1e90b43765b2a43b06add3`.
 - Runtime Go tests remain pending local execution; CI ignored.
+
+
+## 2026-12-23 — Increment 2595: Shared Flush zero-progress Buffered Discard recovery
+
+- Audited the valid zero-progress case where shared reader `Buffered()` reports bytes but `Discard(n)` returns `0, nil`. `File.Flush` correctly reports `io.ErrUnexpectedEOF`; with no confirmed host advancement, the queued pushback and prior unread eligibility remain valid.
+- Added `TestReadWriteFileSharedFlushZeroProgressDiscardPreservesPushbackAndRetries` to the existing `object/object_test.go`, reusing `sharedFlushPartialDiscardStream`.
+- The regression verifies published bytes remain buffered after the failed Flush, pushback remains deliverable, and the file stays open.
+- After pushback delivery, retry re-probes Buffered and discards the remaining byte exactly once without an additional host Read; successful retry records stable flushfile EOF.
+- No production code, fixture type, or test file added.
+- Test commit: `e282ff09211d14c643b96e5d2a58837bf42bc0b0`.
+- Focused and full Go tests remain pending local execution; the connected GitHub interface has no local Go shell. CI results ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-zero-progress-discard-increment-2595.md`.
