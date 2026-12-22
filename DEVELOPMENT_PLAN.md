@@ -9654,3 +9654,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Fix the reported assertion failure caused by the original fixture lacking a Len/Buffered availability interface.
 - [x] Correct the post-failed-Flush count to 2: one retained pushback byte plus one byte already published by the writer Flush.
 - Test fixture correction commit: 95599451eb434d473d6556a3843d3093eb39904a.
+
+
+## Increment 2350 — Shared Flush deferred-error availability boundary
+- [x] Extend the existing shared ReadWrite Flush/deferred-read-error regression in `object/object_test.go`.
+- [x] Expose the fixture's readable byte count through a test-local availability wrapper.
+- [x] Assert pushback-only availability while the deferred non-EOF error is pending (1, then 0 after consuming pushback).
+- [x] Assert published bytes become visible only after the deferred error is delivered (3), then availability returns to 0 after consuming them.
+- [ ] Run focused and full Go tests locally; runtime validation remains pending. Ignore CI results.
+- Status: implementation committed; validation pending.
+- Plan archive: `docs/plans/2026-12-22-shared-flush-deferred-error-availability-increment-2350.md`.
