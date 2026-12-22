@@ -3043,3 +3043,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] VM line 38999 is blank after a balanced closing brace at 38998.
 - [ ] Await local checkout identifiers and fresh test output after syncing to origin/main.
 - No speculative implementation/test changes; no test expectations weakened. CI ignored.
+
+## Increment 2114 — SHARED PUSHBACK FIX COMMITTED
+- [x] `object/file.go`: removed the erroneous `canUnread=false` mutation from the shared deferred-read-error Flush path. The pending byte remains unread and eligible because Flush does not consume it.
+- [x] Shared writer Flush error path already preserves pushback while clearing stale EOF after publication; retained unchanged.
+- [ ] Focused and full Go test execution pending in local environment.
+- [ ] VM syntax report remains inconsistent with current main (`vm/vm_test.go:38999` is blank).
+- Commit: `d642f3193c5828407f014b3b4e0f16872f58df0c`. CI ignored.
