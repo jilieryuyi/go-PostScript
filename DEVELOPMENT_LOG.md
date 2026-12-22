@@ -7498,3 +7498,16 @@
 - 测试提交：`8490ae46b4ea387912c8b336c105f90c5f2bd164`。
 - 计划：`docs/plans/2026-12-22-identity-array-late-alias-inheritance-increment-2297.md`。
 - GitHub 文件工作流无法执行 Go 命令；定向及全仓 Go 测试待本地运行。忽略 CI。
+
+
+## 2026-12-22 — Increment 2298：Identity 权限域与 Array 存储别名解耦
+
+- 在既有 `object/object_test.go` 新增 `TestIdentityAccessScopeIsIndependentFromArrayBackingStorage`。
+- 覆盖同一 Identity 对不同 backing slice 创建 view：权限状态共享，但元素存储不合并。
+- 覆盖不同 Identity 对同一 backing slice 创建 view：元素写入可互相观察，但权限状态独立。
+- 验证 ReadOnly/NoAccess 传播、受限写入原子性及独立权限域写入可见性。
+- 静态审查 `ArrayViewForIdentity`：Identity 只提供共享 accessState；每个 Array 保留各自传入的 values slice。当前未发现生产代码缺陷。
+- 无新增测试文件、无生产代码改动。
+- 测试提交：`0511fad996ad27f0124e4c88a8f5bde82de284dc`。
+- 计划：`docs/plans/2026-12-22-identity-access-vs-array-storage-increment-2298.md`。
+- 定向与全仓 Go 测试尚未在当前 GitHub 文件工作流执行；待本地运行。忽略 CI。
