@@ -9713,3 +9713,15 @@
 - Test commit: `e282ff09211d14c643b96e5d2a58837bf42bc0b0`.
 - Focused and full Go tests remain pending local execution; the connected GitHub interface has no local Go shell. CI results ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-zero-progress-discard-increment-2595.md`.
+
+
+## 2026-12-23 — Increment 2596: Zero-progress shared Discard after deferred read-error delivery
+
+- Added `TestReadWriteFileSharedFlushZeroProgressDiscardAfterDeferredErrorPreservesPushback` to the existing `object/object_test.go`, reusing `sharedFlushPartialDiscardStream`.
+- The test first receives data with a deferred non-EOF error, consumes the pushed-back byte, observes the deferred error exactly once, reads the next byte, and pushes that byte back.
+- Shared writer Flush then publishes staged output while the first Buffered Discard returns `0, nil`. The regression asserts `io.ErrUnexpectedEOF`, retained pushback and `canUnread`, cleared deferred error, and an open file.
+- A subsequent pushback read and successful Flush retry verify that remaining buffered input is drained without rereading consumed bytes and leaves stable flushfile EOF.
+- No production code, fixture type, or test file added.
+- Test commit: `12ebf13aad869875386a757f7890178297bdd231`; plan commit: `8e659b79eabcf88fda4c0175d856ce904022658e`.
+- Focused and full Go tests remain pending local execution; connected GitHub interface has no local Go shell. CI results ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-zero-progress-after-deferred-error-increment-2596.md`.
