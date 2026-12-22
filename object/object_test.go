@@ -15820,6 +15820,12 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 				file.flushEOF, file.DataEOFOrigin(), file.WasFlushedToEOF(), file.IsClosed())
 		}
 
+		if stream.flushes != 1 || string(stream.readBytes) != "ab" ||
+			len(stream.readable) != 0 || string(stream.staged) != "c" {
+			t.Fatalf("before retry Flush: flushes=%d readBytes=%q readable=%q staged=%q; want one partial publication, no extra drain, and staged c preserved",
+				stream.flushes, stream.readBytes, stream.readable, stream.staged)
+		}
+
 		stream.flushErr = nil
 		stream.flushLimit = 0
 		if err := file.Flush(); err != nil {
