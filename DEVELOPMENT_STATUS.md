@@ -4936,3 +4936,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused the existing object/object_test.go regression and fixture; no new files or production changes.
 - [ ] Focused, object-package, and full local Go tests pending; CI results ignored.
 - Test commit: 9fed50b9e782b0ad5f8c0c2afe75b931615459fe.
+
+
+## Increment 2441 follow-up — FIXED / VALIDATION PENDING
+- [x] Fixed the test goroutine-start race by waiting until the first Close reaches the blocked endpoint Close before launching the second Close.
+- [x] This guarantees closeResult belongs to the first Close operation (the one expected to return the joined Flush/Close error); the second Close is deterministically the waiting idempotent caller.
+- [x] Kept the assertion that the second Close cannot complete while the first Close is blocked.
+- [ ] Re-run the reported full Go test command and the focused test; local execution pending.
+- Test fix commit: 980c6a501afdc7f564516bd308273ad4c0259701.
+- CI results ignored.
