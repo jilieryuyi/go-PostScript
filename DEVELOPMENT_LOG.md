@@ -6331,3 +6331,13 @@
 - Test commit: 2afe39e9450d739792fd140781a9c02e1ce737b2.
 - Runtime tests not executed; hosted CI pending.
 - Plan archive: docs/plans/2026-12-22-shared-flush-success-drain-increment-2075.md.
+
+## 2026-12-22 — Increment 2076
+- Audited shared ReadWrite Flush retry behavior after a non-EOF input drain error.
+- Added vmRecoveringFlushEndpoint and TestSharedReadWriteFlushRetryPreservesPushbackAfterDrainError in vm/vm_test.go.
+- Verified the first Flush publishes staged output and returns a one-shot reader error without clearing unread pushback.
+- Verified the pushback byte remains readable, then a retry drains the remaining input and published output through EOF without duplicate pending data.
+- No production change or additional test file was needed.
+- Test commit: 4fe3d072b4a98d613c9fd3bd3ce3ce8875133050.
+- Runtime tests not executed; hosted CI pending.
+- Plan archive: docs/plans/2026-12-22-shared-flush-drain-retry-increment-2076.md.
