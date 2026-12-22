@@ -5907,3 +5907,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用既有 `sharedFlushAppendAvailabilityStream` 与 `sharedFlushAppendStream`；无新增文件/fixture、无生产代码修改。
 - 测试提交：`854c76dd12343341201adc9b2d7821c1c6d1f160`；availability wrapper 修正：`7e202c75f49d65952c1670ea2066aa5c94d11706`。
 - [ ] Go 定向测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。完成度约 85%。
+
+
+### 最新失败反馈修正（Increment 2575）
+
+- 已修复 `partial_shared_Write_retry_survives_partial_Flush_publication_error` 的错误期望：底层读取历史应为 `axy`，因为初始 Read 已消费 `a`；retry Flush 再消费已发布的 `xy`。
+- `readCalls == 2` 保持不变：一次初始读取，一次 drain 读取；没有重复消费发布数据。
+- 修正提交：`0b2fddfbeb5ac13944189df497158b114ed5aa57`。
+- [ ] Go 测试待执行，未标记通过。
