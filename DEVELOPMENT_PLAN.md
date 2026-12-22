@@ -10710,3 +10710,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修改集中在 object/object_test.go，无新增文件、无生产代码修改。
 - [ ] 定向及全仓 Go 测试待本地执行；CI 结果忽略。
 - 完成度：fixture 生命周期修复和远程静态检查完成，运行验证待执行（约 85%）。
+
+## Increment 2448 — 补齐 Read/Availability fixture 的 unblock 接口
+
+- [x] 根据构建报错定位：blockingReadFlushFileReader 与 blockingAvailableFileReader 被测试调用 unblock()，但类型未定义该方法。
+- [x] 为两个 fixture 增加 releaseOnce 和 sync.Once 保护的 unblock()。
+- [x] 对两个 blockingReadFlushFileReader 实例及 blockingAvailableFileReader 实例注册 t.Cleanup。
+- [x] 将 TestFileFlushWaitsForInFlightRead 的直接释放改为 reader.unblock()，修复正常路径和 Cleanup 的重复释放风险。
+- [x] 修正 cleanup 注册位置，确认没有插入 reader 复合字面量内部。
+- [x] 改动集中在 object/object_test.go，无新增文件、无生产代码修改。
+- [ ] 本地定向构建、测试及全仓测试待执行；CI 结果忽略。
+- 完成度：构建错误根因修复及远程静态核对完成，运行验证待执行（约 85%）。
