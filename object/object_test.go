@@ -17757,9 +17757,10 @@ func (r *blockingFileReader) Read(p []byte) (int, error) {
 }
 
 type blockingLenUnreadFileReader struct {
-	started chan struct{}
-	release chan struct{}
-	read    bool
+	started     chan struct{}
+	release     chan struct{}
+	startedOnce sync.Once
+	read        bool
 }
 
 func (r *blockingLenUnreadFileReader) Read(p []byte) (int, error) {
@@ -17771,7 +17772,7 @@ func (r *blockingLenUnreadFileReader) Read(p []byte) (int, error) {
 }
 
 func (r *blockingLenUnreadFileReader) Len() int {
-	close(r.started)
+	r.startedOnce.Do(func() { close(r.started) })
 	<-r.release
 	return 0
 }
