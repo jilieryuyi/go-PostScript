@@ -5085,7 +5085,7 @@ func operatorReadLine(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
-	if !file.CanRead() && !(file.IsClosed() && readableFileAccess(file)) {
+	if !file.CanRead() {
 		return fmt.Errorf("vm: readline: file is not readable")
 	}
 	if stringValue.Kind != object.StringKind {
