@@ -5006,3 +5006,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Static remote review confirms cleanup registration follows fixture initialization in all 10 affected test functions.
 - [ ] Local focused and full Go tests pending; CI results ignored.
 - Fix commit: 5687bf858dd475d16e4b6658b53e52182d59ff6b.
+
+
+## Increment 2461 — IMPLEMENTED / VALIDATION PENDING
+- [x] Fixed Flush input-drain failure handling so a queued wrapper pushback byte retains unread eligibility across deferred read errors and partial host-reader progress.
+- [x] Kept successful Flush terminal cleanup unchanged; the pushed-back byte is cleared only after a complete input drain.
+- [x] Existing regression remains in object/object_test.go; no additional test file.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Source commit: pending.
