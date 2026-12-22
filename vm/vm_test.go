@@ -37648,22 +37648,7 @@ func TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads(t *testing.T) {
 					if bos.Kind != object.ArrayKind {
 						t.Fatalf("BOS token kind = %s; want array", bos.Kind)
 					}
-					var bosValues []object.Object
-					if runtimeArray, ok := bos.Value.(*object.Array); ok && runtimeArray != nil {
-						if runtimeArray.Len() != 1 {
-							t.Fatalf("BOS runtime array length = %d; want 1", runtimeArray.Len())
-						}
-						value, err := runtimeArray.Get(0)
-						if err != nil {
-							t.Fatalf("BOS runtime array element: %v", err)
-						}
-						bosValues = []object.Object{value}
-					} else if bos.Value == nil {
-						bosValues = bos.Children
-					} else {
-						t.Fatalf("BOS array payload = %T; want runtime or inline array", bos.Value)
-					}
-					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) {
+					bosValues := tokenTestArrayValues(t, bos)					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) {
 						t.Fatalf("BOS token values = %#v; want [42]", bosValues)
 					}
 					name := readToken("following ASCII name")
@@ -37747,22 +37732,7 @@ func TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken(t *testing.
 					if bos.Kind != object.ArrayKind {
 						t.Fatalf("BOS wrapper kind = %s; want array", bos.Kind)
 					}
-					var bosValues []object.Object
-					if runtimeArray, ok := bos.Value.(*object.Array); ok && runtimeArray != nil {
-						if runtimeArray.Len() != 1 {
-							t.Fatalf("BOS runtime wrapper length = %d; want 1", runtimeArray.Len())
-						}
-						root, err := runtimeArray.Get(0)
-						if err != nil {
-							t.Fatalf("BOS runtime wrapper root: %v", err)
-						}
-						bosValues = []object.Object{root}
-					} else if bos.Value == nil {
-						bosValues = bos.Children
-					} else {
-						t.Fatalf("BOS wrapper payload = %T; want runtime or inline array", bos.Value)
-					}
-					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) ||
+					bosValues := tokenTestArrayValues(t, bos)					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) ||
 						bosFlag.Kind != object.BooleanKind || bosFlag.Value != true {
 						t.Fatalf("BOS result = %#v / %#v; want [42] / true", bosValues, bosFlag)
 					}
@@ -37854,22 +37824,7 @@ func TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken(t *
 					if bos.Kind != object.ArrayKind {
 						t.Fatalf("BOS wrapper kind = %s; want array", bos.Kind)
 					}
-					var bosValues []object.Object
-					if runtimeArray, ok := bos.Value.(*object.Array); ok && runtimeArray != nil {
-						if runtimeArray.Len() != 1 {
-							t.Fatalf("BOS runtime wrapper length = %d; want 1", runtimeArray.Len())
-						}
-						root, err := runtimeArray.Get(0)
-						if err != nil {
-							t.Fatalf("BOS runtime wrapper root: %v", err)
-						}
-						bosValues = []object.Object{root}
-					} else if bos.Value == nil {
-						bosValues = bos.Children
-					} else {
-						t.Fatalf("BOS wrapper payload = %T; want runtime or inline array", bos.Value)
-					}
-					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) ||
+					bosValues := tokenTestArrayValues(t, bos)					if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) ||
 						bosFlag.Kind != object.BooleanKind || bosFlag.Value != true {
 						t.Fatalf("BOS result = %#v / %#v; want [42] / true", bosValues, bosFlag)
 					}
@@ -37988,23 +37943,11 @@ func TestTokenFileOperatorBOSFollowedByASCIIObject(t *testing.T) {
 				if wrapper.Kind != object.ArrayKind {
 					t.Fatalf("BOS wrapper kind = %s; want array", wrapper.Kind)
 				}
-				var root object.Object
-				if runtimeArray, ok := wrapper.Value.(*object.Array); ok && runtimeArray != nil {
-					if runtimeArray.Len() != 1 {
-						t.Fatalf("BOS runtime wrapper length = %d; want 1", runtimeArray.Len())
-					}
-					root, err = runtimeArray.Get(0)
-					if err != nil {
-						t.Fatalf("BOS runtime wrapper root: %v", err)
-					}
-				} else if wrapper.Value == nil {
-					if len(wrapper.Children) != 1 {
-						t.Fatalf("BOS inline wrapper length = %d; want 1", len(wrapper.Children))
-					}
-					root = wrapper.Children[0]
-				} else {
-					t.Fatalf("BOS wrapper payload = %T; want runtime or inline array", wrapper.Value)
+				values := tokenTestArrayValues(t, wrapper)
+				if len(values) != 1 {
+					t.Fatalf("BOS wrapper length = %d; want 1", len(values))
 				}
+				root := values[0]
 				if root.Kind != object.IntegerKind || root.Value != int64(42) {
 					t.Fatalf("BOS root = %#v; want integer 42", root)
 				}
@@ -38090,22 +38033,7 @@ func TestTokenFileOperatorBOSFollowedByASCIIStringAndName(t *testing.T) {
 				if bos.Kind != object.ArrayKind {
 					t.Fatalf("BOS kind = %s; want array", bos.Kind)
 				}
-				var bosValues []object.Object
-				if runtimeArray, ok := bos.Value.(*object.Array); ok && runtimeArray != nil {
-					if runtimeArray.Len() != 1 {
-						t.Fatalf("BOS runtime array length = %d; want 1", runtimeArray.Len())
-					}
-					value, err := runtimeArray.Get(0)
-					if err != nil {
-						t.Fatal(err)
-					}
-					bosValues = []object.Object{value}
-				} else if bos.Value == nil {
-					bosValues = bos.Children
-				} else {
-					t.Fatalf("BOS payload = %T; want runtime or inline array", bos.Value)
-				}
-				if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) {
+				bosValues := tokenTestArrayValues(t, bos)				if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) {
 					t.Fatalf("BOS values = %#v; want [42]", bosValues)
 				}
 
