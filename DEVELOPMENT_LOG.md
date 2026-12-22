@@ -7892,3 +7892,13 @@
 - 测试提交：13155687c338ed8cf59367dc5c0b8773ec1c4574。
 - 本轮未执行本地 Go 测试；定向及全仓验证待执行。CI 结果忽略，不声称测试通过。
 - 计划：docs/plans/2026-12-22-shared-write-after-partial-flush-failure-increment-2365.md。
+
+
+## 2026-12-22 — Increment 2366：共享 Pushback 合并读取的零进展恢复
+- 审计 shared ReadWrite 的 pushback coalescing 逻辑，补足暂时零进展的组合场景：读取 data+EOF、UnreadByte、共享 Write 追加新数据，随后合并读取时底层先返回 0,nil。
+- 在 object/object_test.go 追加 sharedWriteTransientEmptyReadStream 与 TestReadWriteFileSharedPushbackCoalescingSurvivesTransientEmptyRead。
+- 验证第一次合并 Read 只交付 pushback 字节，coalescePending 保持；第二次 Read 读取追加的 new 恰好一次，之后返回 EOF。
+- 本次未发现生产逻辑缺陷，未修改生产代码；未新增测试文件。
+- 测试提交：7ca44ba94800b92516a3679c074bcc66feb31409。
+- 本轮未执行本地 Go 测试；定向及全仓验证待执行。CI 结果忽略，不声称测试通过。
+- 计划：docs/plans/2026-12-22-shared-pushback-coalescing-empty-read-increment-2366.md。
