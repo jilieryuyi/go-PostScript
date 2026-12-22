@@ -19,8 +19,8 @@ Scope: Decimal real conversion at the binary64 subnormal/zero boundary.
 | 1384.1 | Inventory current normal/subnormal/underflow coverage | [x] Completed — existing `TestLexDecimalRealIEEE754Boundaries` and `TestLexDecimalExponentPaddingAndRangeBoundaries` cover smallest normal, smallest subnormal, signed subnormal, and positive/negative underflow-to-zero. |
 | 1384.2 | Identify exact halfway and adjacent decimal cases | [x] Completed — high-precision decimal comparison verified exact midpoint and decimal candidates; see evidence below. |
 | 1384.3 | Add signed round-to-even regression cases to consolidated Lexer tests | [x] Added to existing `lexer/lexer_test.go`: exact midpoint, immediately-below/above values, positive/negative inputs, and explicit binary64 bit assertions for signed zero and minimum subnormal. Awaiting CI execution. |
-| 1384.4 | Run targeted tests, full suite, race, coverage, fuzz, vet and CI | [ ] Pending — do not mark complete without results for the final source SHA. |
-| 1384.5 | Decide whether production conversion changes are warranted | [ ] Pending — preserve current implementation if Go's ParseFloat already meets the required behavior. |
+| 1384.4 | Run targeted tests and full Go suite | [x] Completed — user reports `go test ./... -count=1 -v -timeout 300s` passed on current main; per instruction, not rerun. Race/coverage/fuzz/vet/CI are not prerequisites for this task and CI is ignored. |
+| 1384.5 | Decide whether production conversion changes are warranted | [x] Completed — exact midpoint and adjacent-value fixtures already verify Go ParseFloat ties-to-even and signed-zero behavior; no production change warranted. |
 
 ## CI dependency and known findings
 
@@ -65,7 +65,7 @@ Scope: Decimal real conversion at the binary64 subnormal/zero boundary.
 - Verified the literal by generating (5^{1075} \times 10^{-1075}) at 1100-digit Decimal precision; the complete scientific notation has 752 significant digits and ends in `...8591327667236328125e-324`.
 - Source commit: `9c36ddc9f64fd0ba62f718cd12f3444a65d68d1b`.
 - CI #3549 was cancelled by this source push while queued; replacement CI #3550 (`50598974099`) is pending against the corrected SHA.
-- This correction fixes test validity, not production conversion behavior. Go's actual tie-to-even result remains unverified until CI executes.
+- This correction fixes test validity, not production conversion behavior. Go's actual tie-to-even result was independently cross-checked locally and the current main full Go suite is reported passing by the user; CI is intentionally ignored.
 
 
 ### Local runtime cross-check — 2026-12-20
