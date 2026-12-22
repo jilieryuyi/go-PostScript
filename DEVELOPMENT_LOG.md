@@ -6815,3 +6815,9 @@
 - Fixed the `aload` overflow fixture: `NewExecutionContext` takes operand-stack capacity as its first argument, but the test previously passed 4 while intending a capacity of 3. It now uses `(3, 2, 20)`, allowing the initial two operands while ensuring the expanded `aload` result exceeds capacity. No production `aload` change was warranted.
 - Hardened `object.File.Flush`: after a successful input flush, explicitly set the exhausted `eof` state and clear deferred EOF. This makes `BytesAvailable` return -1 after flush and preserves EOF for the next `Read`.
 - Source commits: `3f10ea1386d6599e42deaed7e6560f4005f0a2dd`; test commit: `6b35b7b08330b379087d5ea3d9a5e24e5fd65a57`. Tests not executed remotely; runtime verification pending. CI ignored.
+
+
+## 2026-12-22 — Increment 2135
+- Corrected the procedure `astore` and `copy` access-precedence tests: their shared execution context retains results from preceding successful subtests, so checking `Len()==2` falsely reported a mutation. Both now snapshot the full stack after operand setup and verify exact equality after the expected permission error; destination contents are also checked unchanged.
+- Made the interval-view `aload` overflow regression deterministic. It now creates the managed view directly with `object.ArrayViewForIdentity`, uses a two-slot stack, fills it with the initial operands, and verifies that expanding the two-element view cannot fit. This avoids coupling overflow setup to temporary `getinterval` stack usage.
+- Test commits: `f7731e2b502d8ca35552d189df4ef2d0dca18086` and cleanup `0b019f09a560747c1e62e43c62c69c77d41da548`. No production operator changes were needed. Tests not executed remotely; runtime verification pending. CI ignored.
