@@ -9595,3 +9595,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
 - Test commit: d51f54f66b97478ee64ce6d7a847a5a2a3bbe6a9.
 - Plan: docs/plans/2026-12-22-bytesavailable-shared-write-increment-2344.md.
+
+
+## Increment 2345 — BytesAvailable Len/Buffered on shared endpoints
+- [x] Audited BytesAvailable source selection and existing Len/Buffered tests.
+- [x] Added sharedDualAvailabilityBuffer and TestFileBytesAvailableSharedEndpointLenAndBufferedAfterWrite in object/object_test.go.
+- [x] Covered successful shared write after observed EOF, Len precedence when Len and Buffered disagree, Buffered fallback when Len is negative, and availability after consuming a newly written byte.
+- [x] No production change and no new test file.
+- [ ] Run focused tests, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; no local Go shell is available through the connected repository interface. CI ignored.
+- Completion: regression and static inspection complete; runtime validation pending (approximately 80%).
+- Test commit: fa426b5fa55e838cde935491a764ab143363d5b8.
+- Plan: docs/plans/2026-12-22-bytesavailable-shared-len-buffered-increment-2345.md.
