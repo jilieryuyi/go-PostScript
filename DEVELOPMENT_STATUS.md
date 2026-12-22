@@ -5124,3 +5124,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 覆盖：writer.Flush 部分发布后返回错误；deferred reader error 保持不丢失；无 pushback 时旧 canUnread 被撤销；重试时 reader error 仍按序交付；已发布输入随后可读。
 - 生产逻辑未修改，沿用 Increment 2473；测试仍集中在 object/object_test.go。
 - Go 测试尚未执行；完成度约 85%。
+
+## Increment 2475 — 成功 writer.Flush 后延迟错误与普通 EOF 所有权
+
+- 状态：TEST ADDED / LOCAL TEST PENDING
+- 回归测试：TestReadWriteFileSharedEndpointStateTransitions/successful writer Flush defers reader error without claiming flush EOF。
+- 覆盖：writer.Flush 成功发布数据后，input Flush 因 deferred reader error 中止；不提前建立 flushfile EOF；错误交付后可读发布数据；后续普通 Read EOF 不错误继承 flush EOF 所有权。
+- 生产逻辑无需变更；测试集中于 object/object_test.go。
+- Go 测试尚未执行；完成度约 85%。
