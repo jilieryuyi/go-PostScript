@@ -12581,3 +12581,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Apply user-provided current-main full-suite result: `go test ./... -count=1 -v -timeout 300s` passed; do not rerun. CI ignored.
 - 完成度：数值运算/转换边界审查及测试映射完成（100%）。
 - 本增量仅更新开发计划；无生产代码变更。
+
+
+## Increment 2620 — 修复 for 最后一次迭代未执行过程体
+
+- [x] 审查 `operatorFor` 与 `advanceForMarker` 的首次调度/续体调度关系，发现终止迭代只把当前数值压入操作数栈，却没有调度该次过程体。
+- [x] 修复首次/后续迭代的终止分支：当下一个数值已超出范围时，仍将当前迭代过程体按源顺序压入执行栈，但不再创建续体标记。
+- [x] 保持完整容量预检查与失败原子性；最后一次过程体调度失败时，不消费 `for` 的四个输入操作数。
+- [x] 在现有 `vm/vm_test.go` 增加单次迭代、正向范围最后一次迭代、负向范围最后一次迭代的非空过程体验证；没有新增测试文件。
+- [ ] 本次代码修改后的定向与全量 Go 测试尚待用户反馈；此前用户报告的全量测试通过发生在本次修复之前，不作为本提交的验证结果。CI 忽略。
+- 完成度：缺陷定位、修复与回归用例提交完成；运行验证待执行。
+- Commits: `86c4795401dde9901862eea6bd09fa076f368124`（修复），`9238ff1d82d9ebc45214255623e71edd6819a97e`（测试）。
