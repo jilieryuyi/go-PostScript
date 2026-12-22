@@ -12885,8 +12885,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证外围 repeat 的后续对象仍执行、repeat 两轮均完成，且 forall 继续处理第二个元素。
 - [x] 逐项断言操作数顺序，并检查执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复。
 - [x] 复用现有测试文件；不修改生产代码、不新增测试文件。
-- [ ] 定向及全量 Go 测试等待用户反馈；不重复执行用户已提供的测试。CI 忽略。
-- 完成度：回归测试提交完成，运行验证待反馈（约 85%）。
+- [x] 用户反馈当前 main 的 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
+- 完成度：100%。
 - 测试提交：`5e6cf015d23c1a52ad53953d5809204e4e13c7cd`。
 - 专项计划：`docs/plans/2026-12-23-vm-exit-through-stopped-to-for-increment-2646.md`。
 
@@ -12910,8 +12910,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Fixed `TestExitCrossesStoppedToForPreservesOuterRepeatAndForall`: append each `forall` input element once, then append the two repeat iterations' `1/5/7` values. This matches the 14 observed operands and avoids duplicating the forall value in the expected sequence.
 - [x] Kept both regressions in `vm/vm_test.go`; no new test files and no production-code changes.
 - [x] Committed directly to `main`: `da3e1c82db6f479e21544891a0147c7a6cc26437` (initial expectation correction), `0d1a56ff157845b5b6942e7a0bef3452dbfd1a85` (forall value emitted once).
-- [ ] Await targeted/full Go test result from user; do not rerun a command the user has already executed. CI ignored.
-- Completion: test expectation fixes and plan updates committed (90%); runtime verification pending.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passes after syncing the corrected expectations; no rerun. CI ignored.
+- Completion: expectation fixes and user-reported full test verification complete (100%).
 
 
 ## Increment 2645 — stale expected-depth report follow-up
@@ -12920,5 +12920,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Confirmed the report matches the intermediate test version before commit `0d1a56ff157845b5b6942e7a0bef3452dbfd1a85`, where the `forall` element was still appended once per repeat (16 expected values per forall element).
 - [x] Current `main` appends each `forall` element once, outside the repeat loop, and expects 30 operands: `2 * (1 + 2 * 7)`. The supplied actual sequence has exactly this structure.
 - [x] No further source changes required; production code unchanged. Latest test correction already committed on `main` as `0d1a56ff157845b5b6942e7a0bef3452dbfd1a85`.
-- [ ] User to sync latest `main` and rerun the reported Go test command; local runtime verification pending. CI ignored.
-- Completion: source correction and static comparison complete (95%); fresh test result pending.
+- [x] User subsequently reports `go test ./... -count=1 -v -timeout 300s` passes; the stale intermediate 32-operand report is resolved. No rerun. CI ignored.
+- Completion: source correction, static comparison and user-reported full test verification complete (100%).
+
+
+## Increment 2647 — repeat 内部 forall 的 exit 作用域隔离
+
+- [x] 对照既有 `TestExitInsideRepeatNestedInForallPreservesOuterForall`，补齐反向嵌套：repeat → forall → exit。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitInsideForallNestedInRepeatPreservesOuterRepeat`：forall 过程体压入副作用后执行 exit，并安排 exit 后对象作为丢弃哨兵。
+- [x] 验证 exit 只终止最近的 forall，当前 forall 元素与 exit 前副作用保留，exit 后对象被丢弃，外层 repeat 的剩余过程体继续执行并进入下一轮。
+- [x] 逐项检查操作数顺序，并检查执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用 `vm/vm_test.go`，不新增测试文件；不修改生产代码。
+- [ ] 等待用户提供定向或全量 Go 测试结果；不重复执行用户已运行的测试。CI 忽略。
+- 完成度：测试实现及静态核对完成，运行验证待反馈（约 85%）。
+- Commit: `b6ff12fe358b1521d2c87f26eed91136e811ff3f`。
