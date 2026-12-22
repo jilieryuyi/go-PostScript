@@ -3118,3 +3118,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Dictionary stack rollback is limited to structural integrity violations or panics.
 - [x] Execute-only array test now inspects source-order stack slots with Peek.
 - [ ] Focused and full local Go tests pending. CI ignored.
+
+
+## Increment 2144 — PANIC ACCOUNTING / DICTIONARY ROLLBACK
+- [x] Recovered operator panic retains charged execution steps.
+- [x] Wrapped operator panic triggers dictionary snapshot rollback.
+- [x] Successful cleardictstack marks destructive scope state for rollback if the same Execute later fails.
+- [ ] Focused and full Go tests pending. CI ignored.
