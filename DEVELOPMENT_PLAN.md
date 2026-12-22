@@ -9152,3 +9152,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 测试追加至既有 object/object_test.go，无新增测试文件、无生产代码改动。
 - [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
 - 测试提交：63bf33f44d92a3704156a36e9bf3ac1de08e872f（包含前一提交 3f3d2fa 的初始测试及本提交的真实别名修正）。
+
+## Increment 2295 — 深层混合 Array view 权限域隔离
+- [x] 构造 Identity-backed root/child/grandchild 三层 view。
+- [x] 构造共享同一 backing storage 的 standalone root/child/grandchild 三层 view。
+- [x] 验证 standalone 中间层 ReadOnly 不影响其父层、后代层或 Identity-backed 权限域。
+- [x] 验证 standalone 后代写入可由 Identity-backed alias 观察到。
+- [x] 验证 Identity 深层 NoAccess 向所有 Identity 别名传播，但不污染 standalone 各层。
+- [x] 验证 NoAccess 下失败写入不修改共享 backing value。
+- [x] 测试追加至 object/object_test.go，无新增测试文件、无生产代码改动。
+- [ ] 定向及全仓 Go 测试待本地执行；忽略 CI 结果。
+- 测试提交：98a95552552bf4acfee2d2e4c7fb1b4ba2359d57。
