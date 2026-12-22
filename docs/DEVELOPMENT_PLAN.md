@@ -8128,3 +8128,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Run the three focused object regressions and full suite; the latest report also contains a separate VM package disk-full compile failure.
 - [x] No new test files; existing object tests cover failed Flush, full shared Write, and partial shared Write with pushback.
 - Status: source fix committed; runtime verification pending. CI ignored.
+
+
+## Increment 2260 — Preserve deferred data EOF through availability and readline retry
+- [x] Distinguished data-bearing deferred EOF (`pendingDataEOF`) from EOF synthesized by Flush in `BytesAvailable`; a token that consumed the final data byte now reports the underlying known availability (zero) until a later read observes EOF.
+- [x] Removed `readline`'s exception that allowed an already-closed readable file through validation. A retry after `readline` has observed EOF now fails before touching operands or target string.
+- [x] Existing VM regressions cover unterminated final line, empty input, and token → bytesavailable → read with a close failure; kept them in `vm/vm_test.go`.
+- [ ] Run focused VM/object tests and full suite; full test output still reports disk-full while compiling `vm`, which must be cleared separately.
+- [x] No new test files; CI ignored.
+- Status: source changes committed; runtime verification pending.
