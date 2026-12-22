@@ -24,4 +24,5 @@ Verify that PutRange remains correct when source and destination are overlapping
 - Test committed on `main`: `93c6607fce60ef17e902cd925b403604a047e181`.
 - Follow-up test assertion hardening committed: `0d5eec59a38c2e34eecfc9a2045e03e05dea54db`.
 - Static review: Array.PutRange delegates overlap handling to Go's `copy`, whose semantics support overlapping slices; no production change currently justified.
+- Syntax correction: removed an extra closing brace after the table-driven test loop; commit `563f55d075c4bdd9ba46a4c69418db0b31e3b5f7`.
 - Local Go execution remains pending.
