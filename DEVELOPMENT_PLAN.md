@@ -8360,3 +8360,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 gofmt -w vm/vm_test.go、该目标测试、Nested Array 相关 VM 测试及完整 go test ./... -count=1 -v -timeout 10s；当前环境无法执行 Go 命令，结果待验证。忽略 CI。
 - 状态：测试补充已提交 main；格式化和运行验证待本地完成。
 - 提交：4c7e03e97afbb8690883d60b26be3ca41e26ec8f。
+
+## Increment 2219 — 修正 Nested Array interval get/put 权限快照断言
+- [x] 修正 TestManagedArrayNestedIntervalPutFailuresPreserveOperandsAndBacking：backing observer 断言独立 ReadWrite 快照，view 单独断言 tc.access；通过 observer.Values() 验证失败 put 未修改全部 backing 元素。
+- [x] 修正 TestManagedArrayNestedIntervalGetFailuresPreserveOperandsAndBacking：backing observer 与 nested view 分别验证权限快照；通过独立 observer 读取并核对全部 backing 元素。
+- [x] 保留失败 get/put 的 operand stack 原子性断言；不改动 Array.Slice 生产语义，不新增测试文件。
+- [ ] 本地执行 gofmt -w vm/vm_test.go、两个目标测试、Nested Array interval 专项及完整 go test ./... -count=1 -v -timeout 10s；当前 GitHub 文件接口不能运行 Go 命令，结果待验证。忽略 CI。
+- 状态：两组冲突断言已修正并提交 main；格式化与测试运行待本地验证。
+- 提交：b748e4c23202bec2abc96d90b363002f83ea243b、bea5d0e9810708295559db85b160ecedba516ce3、c7c80cb7cf56d20d43a060ae9583f3b2fee8d27a。
