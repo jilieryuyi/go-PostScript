@@ -14275,7 +14275,7 @@ func TestLexBOSHeaderCRLFWithinStagedRead(t *testing.T) {
 func TestLexBOSExtendedHeaderCRLFWithinSizeRead(t *testing.T) {
 	// Keep a CRLF pair wholly inside the staged four-byte extended-size read.
 	// The oversized declaration fails after the complete header is consumed.
-	source := []byte{128, 0, 0, 0, 0, '\r', '\n', 0}
+	source := []byte{128, 0, 0, 1, 0, '\r', '\n', 0}
 	l := New(source)
 	_, err := l.Next()
 	if err == nil || !strings.Contains(err.Error(), "extended sequence length exceeds input size") {
