@@ -8279,3 +8279,4 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 运行 `gofmt`、相关 object/vm 专项测试及 `go test ./... -count=1 -v -timeout 10s`；本轮 GitHub 文件接口不能执行本地 Go 命令，测试状态保持待验证。
 - 状态：源代码及既有测试修复已提交到 `main`；运行验证待完成。忽略 CI 结果。
 - 提交：`844629f14e31167afde931d10e17df16964bc2c8`、`121459a04e82f8451170a6aef251af649d11acd2`、`efa373a4271f3d08b5a1c7cf7e719b9ad1c22520`。
+- 后续整理提交：`a81f5277712349f6b84ec453b67acc7fa79b7f97`（移除冗余分支，未知可用量统一返回 -1）。
