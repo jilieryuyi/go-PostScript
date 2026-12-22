@@ -12469,3 +12469,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 未执行 Go 测试；需验证目标用例、Increment 2610 的 invalid/alternating Discard 用例及完整 `go test ./... -count=1 -v -timeout 300s`。忽略 CI。
 - 完成度：修复已提交，测试验证待执行（约 85%）。
 - Commit: `c2ddccddbd05dc957cd267dd8f4b69c883b2b584`.
+
+
+## Increment 2612 — 短 Discard 保护条件绑定当前 host-read 历史
+
+- [x] 针对重复失败重新收紧判定：不能仅凭 `pendingCanUnread` 快照决定短 Discard 是否应中止；还必须确认对应的当前 `canUnread` host-read 历史仍有效。
+- [x] 将保护条件收敛为 `f.hasPending && f.pendingCanUnread && f.canUnread`。这样旧快照即使因历史状态残留，也不会让已被 Write 撤销的 host-read history 错误触发 `io.ErrUnexpectedEOF`。
+- [x] 保留真正有效的 queued pushback 短 Discard 保护，以及正数短 Discard 无 pushback 时继续 drain 的路径。
+- [ ] 未执行 Go 测试；需验证目标 data+error 用例、Increment 2610/2611 的 pushback 与 invalid-count 用例，以及全量测试。CI 忽略。
+- 完成度：控制条件修复已提交，测试验证待执行（约 85%）。
+- Commit: `980d7c8e1596e40b289eca2b6414c5fb2e0291fe`.
