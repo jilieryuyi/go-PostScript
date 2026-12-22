@@ -423,7 +423,7 @@ func (f *File) write(p []byte, discardUnread bool) (int, error) {
 	// readable after an earlier EOF. Keep a pushed-back byte ahead of those
 	// bytes; the next Read returns it separately before the appended input.
 	if n > 0 && f.sharedIO {
-		if f.hasPending && (f.eof || f.pendingErr == io.EOF) {
+		if f.hasPending && f.observedDataEOF && (f.eof || f.pendingErr == io.EOF) {
 			f.coalescePending = true
 		}
 		f.eof = false
@@ -468,7 +468,7 @@ func (f *File) Flush() error {
 			// endpoint, invalidate stale read-side EOF regardless of the result
 			// so callers can still read any bytes the writer made visible.
 			if f.sharedIO {
-				if f.hasPending && (f.eof || f.pendingErr == io.EOF) {
+				if f.hasPending && f.observedDataEOF && (f.eof || f.pendingErr == io.EOF) {
 					f.coalescePending = true
 				}
 				// A shared writer flush may publish a new input epoch even when
