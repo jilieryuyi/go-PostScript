@@ -9769,3 +9769,14 @@
 - Test commit: `678f1ba5660841082b16c30c1b22ace42b4b37c4`; plan commit: `61a0bc232c5bc47ac30a0bcbbddaf12e1ac6ce06`.
 - Focused and full Go tests pending local execution; CI results ignored.
 - Plan: `docs/plans/2026-12-23-object-shared-flush-invalid-discard-unread-api-increment-2600.md`.
+
+
+## 2026-12-23 — Increment 2601: Fresh UnreadByte history after Discard recovery
+
+- Extended the existing table-driven shared Flush invalid-Discard test to cover recovery of unread eligibility. After the retained pushback byte is delivered, impossible Discard counts must reject UnreadByte against the stale prior host-read history.
+- A subsequent successful host Read of the next byte must establish a fresh unread history: UnreadByte succeeds, and the pushed-back byte is delivered exactly once.
+- The subsequent Flush retry confirms the fresh host byte was read only once and the file reaches stable flushfile EOF. The zero-progress-plus-host-error control case remains covered.
+- No production code, fixtures, or new test files added.
+- Test commits: `0083623f2a774e6d77dc2408e4b08a83028c840e`, `4b2661d4310a066ea33d3b81986d49ba1fcbbdd7`; plan commit: `925dc355ec4c72020a58d938e25a0b8b5fb2010c`.
+- Focused and full Go tests pending local execution; CI results ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-fresh-unread-history-increment-2601.md`.
