@@ -7262,3 +7262,12 @@
 - 测试提交：`21830e87b4de1e7ee77dc99f5abd22862995d643`。
 - 专项和全量 Go 测试待运行；CI 忽略。
 - 计划归档提交：`dae23ad33e6554df24cfb2bad42dccfbbf702910`。
+
+ 
+## 2026-12-22 — Increment 2184：修正 BOS 恢复 token 的 EOF 边界 fixture
+- 用户报告恢复 token `x` 成功后文件却被关闭。
+- 根因：fixture 在 `x` 后立即结束。scanner 必须观察 EOF 才能确认末尾名称结束，随后按既有 EOF 策略关闭文件；原测试却期待文件仍打开。
+- 在同一 fixture 的 `x` 后追加空格 delimiter，使 token 在 EOF 前结束；保留文件打开断言。
+- 测试提交：`fb08928aac462ef2ac3273658d108b6af9b88ceb`。
+- 专项和全量 Go 测试待运行；CI 忽略。
+- 计划归档提交：`6dcb2af12fabd0444732d79b82d0ec40a75a5c81`。
