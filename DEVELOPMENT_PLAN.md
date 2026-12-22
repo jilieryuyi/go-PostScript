@@ -10280,3 +10280,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅扩展 object/object_test.go 既有测试；未修改生产代码、未新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
+
+
+## Increment 2411 — 多次部分失败 Flush 逐段发布与重试顺序
+
+- [x] 扩展既有 TestFileReadWriteSharedPartialFailedFlushCanRetryWithoutLosingData。
+- [x] 验证第一次部分失败 Flush 发布 `ne`、保留 `w`，读取前缀后观察 EOF。
+- [x] 第二次部分失败 Flush 发布剩余 `w`，仍返回原 flush error，且不恢复陈旧 EOF。
+- [x] 验证读取 `w` 后端点累计消费内容为 `oldnew`，无重复、无丢失。
+- [x] 第三次成功 Flush 完成最终排空，确认调用次数、空缓冲区和稳定 EOF。
+- [x] 仅扩展 object/object_test.go 既有测试；未修改生产代码、未新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态核对完成，运行验证待执行（约 85%）。
