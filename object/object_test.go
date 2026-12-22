@@ -25164,14 +25164,15 @@ func (s *sharedFlushNoProgressStream) Flush() error {
 // bytes and the first input drain exhausted the no-progress budget.
 type sharedFlushInvalidCountStream struct {
 	*sharedFlushAppendStream
-	reads        int
-	invalidCount int
-	invalidErr   error
+	reads              int
+	invalidCount       int
+	invalidErr         error
+	repeatInvalidCount bool
 }
 
 func (s *sharedFlushInvalidCountStream) Read(p []byte) (int, error) {
 	s.reads++
-	if s.reads == 2 {
+	if s.reads == 2 || (s.repeatInvalidCount && s.reads == 3) {
 		return s.invalidCount, s.invalidErr
 	}
 	return s.sharedFlushAppendStream.Read(p)
@@ -25288,6 +25289,74 @@ func TestReadWriteFileSharedFlushInvalidReaderCountPreservesDeferredEOFCoalescin
 	}
 	if n, gotErr := file.Read(one[:]); n != 0 || gotErr != io.EOF {
 		t.Fatalf("Read after retry = %d, %v; want stable EOF", n, gotErr)
+	}
+}
+
+
+func TestReadWriteFileSharedFlushPreservesPushbackAcrossRepeatedInvalidReaderCounts(t *testing.T) {
+	readErr := errors.New("repeated shared flush invalid-count cause")
+	stream := &sharedFlushInvalidCountStream{
+		sharedFlushAppendStream: &sharedFlushAppendStream{
+			readable:    []byte("a"),
+			staged:      []byte("b"),
+			eofWithData: true,
+		},
+		invalidCount:       32*1024 + 1,
+		invalidErr:         readErr,
+		repeatInvalidCount: true,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, gotErr := file.Read(one[:]); n != 1 || gotErr != nil || one[0] != 'a' {
+		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], gotErr)
+	}
+	initialReadBytes := len(stream.readBytes)
+	if !file.HasDeferredDataEOF() {
+		t.Fatal("initial data-bearing EOF was not deferred")
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+
+	for attempt := 1; attempt <= 2; attempt++ {
+		gotErr := file.Flush()
+		if !errors.Is(gotErr, readErr) || !strings.Contains(gotErr.Error(), "invalid count") {
+			t.Fatalf("Flush attempt %d = %v; want invalid-count diagnostic and reader cause", attempt, gotErr)
+		}
+		if stream.flushes != attempt || string(stream.readable) != "b" || len(stream.staged) != 0 {
+			t.Fatalf("after failed Flush %d: flushes=%d readable=%q staged=%q; want b published once",
+				attempt, stream.flushes, stream.readable, stream.staged)
+		}
+		if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending ||
+			file.pendingErr != nil || file.eof || file.IsClosed() {
+			t.Fatalf("state after failed Flush %d: pending=%v byte=%q coalesce=%v pendingErr=%v eof=%v closed=%v; want pushback/coalescing retained and open",
+				attempt, file.hasPending, file.pendingByte, file.coalescePending, file.pendingErr, file.eof, file.IsClosed())
+		}
+		if string(stream.readBytes) != "a" {
+			t.Fatalf("underlying read history after failed Flush %d = %q; want initial a only", attempt, stream.readBytes)
+		}
+	}
+
+	if gotErr := file.Flush(); gotErr != nil {
+		t.Fatalf("Flush after repeated Reader recovery: %v", gotErr)
+	}
+	if stream.flushes != 3 || stream.reads != 4 ||
+		string(stream.readBytes[initialReadBytes:]) != "b" || string(stream.readBytes) != "ab" ||
+		len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after final retry: flushes=%d reads=%d readBytes=%q newlyDrained=%q readable=%q staged=%q; want b drained once after two failed attempts",
+			stream.flushes, stream.reads, stream.readBytes, stream.readBytes[initialReadBytes:], stream.readable, stream.staged)
+	}
+	if file.hasPending || file.coalescePending || file.canUnread || !file.eof ||
+		file.pendingErr != io.EOF || file.IsClosed() {
+		t.Fatalf("state after final retry: pending=%v coalesce=%v canUnread=%v eof=%v pendingErr=%v closed=%v; want cleared wrapper state, Flush EOF, open",
+			file.hasPending, file.coalescePending, file.canUnread, file.eof, file.pendingErr, file.IsClosed())
+	}
+	if n, gotErr := file.Read(one[:]); n != 0 || gotErr != io.EOF {
+		t.Fatalf("Read after final retry = %d, %v; want stable EOF", n, gotErr)
 	}
 }
 
