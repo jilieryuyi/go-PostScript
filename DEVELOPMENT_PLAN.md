@@ -12275,3 +12275,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 操作环境无本地 Go shell，CI 结果忽略。
 - 完成度：状态机静态审查与回归编写完成；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-zero-progress-discard-increment-2595.md`。
+
+
+## Increment 2596 — Zero-progress shared Discard after deferred read-error delivery
+
+- [x] 覆盖 deferred non-EOF read error 已交付并清空后，后续读取成功并 UnreadByte，再进入共享 writer Flush 的零进度 Discard 交错场景。
+- [x] 在既有 `object/object_test.go` 复用 `sharedFlushPartialDiscardStream`，新增 `TestReadWriteFileSharedFlushZeroProgressDiscardAfterDeferredErrorPreservesPushback`。
+- [x] 验证 deferred error 在 Flush 前仅交付一次；零进度 Discard 返回 `io.ErrUnexpectedEOF`，pushback 和 `canUnread` 保持，文件保持打开。
+- [x] 验证 retry 丢弃剩余缓冲并 drain 至 EOF，不重复读取此前已消费的输入。
+- [x] 无生产代码、fixture 类型或额外测试文件。
+- [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；GitHub 操作环境无本地 Go shell，CI 忽略。
+- 完成度：状态机静态审查与回归编写完成；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-zero-progress-after-deferred-error-increment-2596.md`。
