@@ -21995,13 +21995,39 @@ func TestFileReadWriteSharedPartialFailedFlushCanRetryWithoutLosingData(t *testi
 		t.Fatalf("Read after published prefix = %d, %v; want EOF", n, err)
 	}
 
+	// A second partial Flush may publish the remaining suffix while still
+	// reporting an error. It must not resurrect the prior EOF or duplicate
+	// the already consumed prefix.
+	if err := file.Flush(); !errors.Is(err, flushErr) {
+		t.Fatalf("second partial Flush = %v; want %v", err, flushErr)
+	}
+	if stream.flushes != 2 || string(stream.readable) != "w" || len(stream.staged) != 0 {
+		t.Fatalf("after second partial Flush: flushes=%d readable=%q staged=%q; want 2, w, empty",
+			stream.flushes, stream.readable, stream.staged)
+	}
+	if file.eof || file.pendingErr == io.EOF {
+		t.Fatalf("second partial Flush retained stale EOF: eof=%v pendingErr=%v", file.eof, file.pendingErr)
+	}
+	if n, err := file.Read(data[:]); n != 1 || err != nil || string(data[:n]) != "w" {
+		t.Fatalf("Read published suffix = %d, %q, %v; want 1, w, nil", n, data[:n], err)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after published suffix = %d, %v; want EOF", n, err)
+	}
+	if got := string(stream.readBytes); got != "oldnew" {
+		t.Fatalf("shared endpoint consumed before final retry = %q; want oldnew exactly once", got)
+	}
+
 	stream.flushErr = nil
 	stream.flushLimit = 0
 	if err := file.Flush(); err != nil {
 		t.Fatalf("retry Flush: %v", err)
 	}
-	if stream.flushes != 2 || len(stream.readable) != 0 || len(stream.staged) != 0 {
-		t.Fatalf("after retry: flushes=%d readable=%q staged=%q; want 2 and both buffers empty", stream.flushes, stream.readable, stream.staged)
+	if stream.flushes != 3 || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after final retry: flushes=%d readable=%q staged=%q; want 3 and both buffers empty", stream.flushes, stream.readable, stream.staged)
+	}
+	if got := string(stream.readBytes); got != "oldnew" {
+		t.Fatalf("shared endpoint consumed after final retry = %q; want oldnew exactly once", got)
 	}
 	if !file.eof || file.pendingErr != io.EOF {
 		t.Fatalf("state after retry = eof:%v pendingErr:%v; want EOF", file.eof, file.pendingErr)
