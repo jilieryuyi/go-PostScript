@@ -10742,3 +10742,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修改仍集中在 object/object_test.go，无新增文件、无生产代码改动。
 - [ ] 本地定向与全仓 Go 测试待执行；CI 结果忽略。
 - 完成度：fixture 生命周期改造及远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2451 — 并发 Close fixture 提前注册 Cleanup
+
+- [x] 复核 Increment 2450 的 6 个 blockingFileCloser 实例，检查 Cleanup 与异步 Close 的先后顺序。
+- [x] 将“concurrent Close calls close the endpoint once”中的 t.Cleanup(closer.unblock) 移至 fixture 初始化后、启动 goroutine 前。
+- [x] 确保断言失败或测试提前退出时，Cleanup 仍能释放阻塞中的底层 Close；unblock() 可与正常释放重复调用。
+- [x] 保持测试集中在 object/object_test.go，无新增文件、无生产代码改动。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：修复提交及远程静态复核完成，运行验证待执行（约 85%）。
