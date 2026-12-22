@@ -22402,6 +22402,10 @@ func TestNestedIndependentContextDictionaryScopeRollbackIsIsolated(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Both interpreters initialize their permanent dictionaries during construction.
+	// Capture each independent rollback baseline only after initialization.
+	primaryDictionaries := append([]*object.Dictionary(nil), primaryContext.DictionaryStack.values...)
+	secondaryDictionaries := append([]*object.Dictionary(nil), secondaryContext.DictionaryStack.values...)
 
 	if err := primary.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.OperatorKind, Value: "increment-1891-nested-dictionary-scope-failure"},
@@ -41535,11 +41539,13 @@ func TestExecuteNestedBudgetExhaustionIsolatedAcrossThreeContexts(t *testing.T) 
 		"middle": {context: middleContext, want: 1902},
 		"outer":  {context: outerContext, want: 1903},
 	} {
-		if result.context.Steps() != 0 {
-			t.Errorf("%s steps = %d, want 0", name, result.context.Steps())
+		// Each successful operator dispatch consumes one step even when it
+		// handles a nested context's budget exhaustion.
+		if result.context.Steps() != 1 {
+			t.Errorf("%s steps = %d, want 1", name, result.context.Steps())
 		}
-		if result.context.RemainingBudget() != 8 {
-			t.Errorf("%s remaining budget = %d, want 8", name, result.context.RemainingBudget())
+		if result.context.RemainingBudget() != 7 {
+			t.Errorf("%s remaining budget = %d, want 7", name, result.context.RemainingBudget())
 		}
 		if result.context.OperandStack.Len() != 1 {
 			t.Errorf("%s operand depth = %d, want 1", name, result.context.OperandStack.Len())
