@@ -9095,3 +9095,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Plan: `docs/plans/2026-12-23-object-shared-flush-deferred-data-eof-increment-2593.md`.
 
 - Static review caught and corrected the test's pre-Flush coalescing expectation: `UnreadByte` explicitly clears `coalescePending`; shared writer Flush arms it when reopening the EOF epoch. Commit: `a74bcbf32a46dc255b458da0b9a97652bf6a6edd`.
+
+
+## Increment 2594 — Repeated shared writer Flush errors with deferred EOF pushback
+- Extended the existing shared writer Flush error subtest to perform a second consecutive failing Flush before consuming the queued pushback byte.
+- Verified in assertions that the second failure does not cause another host read, consume/reorder pushback, restore deferred data-EOF ownership, or close the file; pushback eligibility and coalescing remain intact.
+- No production code, fixture type, or test file added.
+- Runtime Go tests remain pending local execution; CI ignored.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-repeated-errors-deferred-eof-increment-2594.md`.
