@@ -12348,3 +12348,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 忽略。
 - 完成度：静态审查与回归编写完成；运行验证待执行。
 - 计划：`docs/plans/2026-12-23-object-shared-flush-fresh-unread-history-increment-2601.md`。
+
+
+## Increment 2602 — Later invalid Discard revokes fresh unread history
+
+- [x] 扩展共享 Flush 测试 fixture，支持指定后续 Discard 调用返回异常计数。
+- [x] 新增回归：首次 invalid Discard 后恢复读取，建立并使用新的 UnreadByte 历史，再触发第二次 invalid Discard。
+- [x] 验证第二次异常使新 unread history 失效，但保留 wrapper pushback，且不消费 host 尚可读取的字节。
+- [x] 验证 pushback 只交付一次、陈旧 UnreadByte 被拒绝、后续 host 字节仍可读取。
+- [x] 测试集中在 `object/object_test.go`，无生产代码或新测试文件。
+- [ ] 定向 Object 测试及 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 忽略。
+- 完成度：静态审查与回归编写完成；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-later-invalid-discard-unread-history-increment-2602.md`。
