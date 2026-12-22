@@ -17718,6 +17718,8 @@ type blockingSharedFileEndpoint struct {
 	flushCalls   int
 	closeCalls   int
 	written      []byte
+	staged       []byte
+	published    []byte
 }
 
 func (s *blockingSharedFileEndpoint) Read(p []byte) (int, error) {
@@ -17728,11 +17730,14 @@ func (s *blockingSharedFileEndpoint) Read(p []byte) (int, error) {
 func (s *blockingSharedFileEndpoint) Write(p []byte) (int, error) {
 	s.writeCalls++
 	s.written = append(s.written, p...)
+	s.staged = append(s.staged, p...)
 	return len(p), nil
 }
 
 func (s *blockingSharedFileEndpoint) Flush() error {
 	s.flushCalls++
+	s.published = append(s.published, s.staged...)
+	s.staged = nil
 	if s.flushCalls == 1 {
 		close(s.flushStarted)
 		<-s.flushRelease
@@ -19554,6 +19559,84 @@ func TestFileCloseSerializesWaitingWriteWhenEndpointCloseFails(t *testing.T) {
 	}
 	if closer.calls != 1 {
 		t.Fatalf("repeated Close called endpoint %d times; want 1", closer.calls)
+	}
+}
+
+
+func TestConcurrentSharedFileWriteAndFlushPreservePublicationOrder(t *testing.T) {
+	stream := &blockingSharedFileEndpoint{
+		flushStarted: make(chan struct{}),
+		flushRelease: make(chan struct{}),
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := file.Write([]byte("A")); n != 1 || err != nil {
+		t.Fatalf("initial Write = %d, %v; want 1, nil", n, err)
+	}
+
+	flushResult := make(chan error, 1)
+	go func() { flushResult <- file.Flush() }()
+	select {
+	case <-stream.flushStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Flush did not enter the blocking shared endpoint")
+	}
+	if string(stream.published) != "A" || len(stream.staged) != 0 {
+		t.Fatalf("first Flush publication = %q staged=%q; want A and empty", stream.published, stream.staged)
+	}
+
+	writeStarted := make(chan struct{})
+	writeResult := make(chan error, 1)
+	go func() {
+		close(writeStarted)
+		n, err := file.Write([]byte("B"))
+		if n != 1 || err != nil {
+			writeResult <- fmt.Errorf("queued Write = %d, %v; want 1, nil", n, err)
+			return
+		}
+		writeResult <- nil
+	}()
+	<-writeStarted
+	select {
+	case err := <-writeResult:
+		t.Fatalf("Write completed while Flush held the File lock: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(stream.flushRelease)
+	if err := <-flushResult; err != nil {
+		t.Fatalf("first Flush = %v; want nil", err)
+	}
+	if err := <-writeResult; err != nil {
+		t.Fatal(err)
+	}
+	if string(stream.published) != "A" || string(stream.staged) != "B" {
+		t.Fatalf("after serialized Write: published=%q staged=%q; want A / B",
+			stream.published, stream.staged)
+	}
+	if stream.writeCalls != 2 || stream.flushCalls != 1 {
+		t.Fatalf("after first Flush: Write calls=%d Flush calls=%d; want 2, 1",
+			stream.writeCalls, stream.flushCalls)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("second Flush = %v; want nil", err)
+	}
+	if string(stream.published) != "AB" || len(stream.staged) != 0 {
+		t.Fatalf("final publication = %q staged=%q; want exactly AB and empty", stream.published, stream.staged)
+	}
+	if stream.writeCalls != 2 || stream.flushCalls != 2 {
+		t.Fatalf("final endpoint calls: Write=%d Flush=%d; want 2, 2",
+			stream.writeCalls, stream.flushCalls)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("Close = %v; want nil", err)
+	}
+	if string(stream.published) != "AB" || len(stream.staged) != 0 {
+		t.Fatalf("Close changed publication: published=%q staged=%q; want AB / empty",
+			stream.published, stream.staged)
 	}
 }
 
