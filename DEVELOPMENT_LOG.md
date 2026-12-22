@@ -7655,3 +7655,13 @@
 - No production change and no new test source file. Static review complete; local Go execution pending; CI ignored.
 - Test commit: 16485f9eddf096b5cb8bda7f2b6b01cd629ab2d9.
 - Plan: docs/plans/2026-12-22-concurrent-file-close-error-retention-increment-2329.md.
+
+
+## 2026-12-22 — Increment 2330: CloseError query serialization
+- Fixed the prior concurrent Close test setup: FileReadOnly construction now receives strings.NewReader("") rather than a nil reader, satisfying NewFile's constructor contract.
+- Extended TestConcurrentFileClosePreservesFirstCloseError to start CloseError while endpoint Close is blocked. The test verifies both the second Close and CloseError query wait for the first terminal transition; CloseError then exposes the first endpoint error.
+- Kept all assertions in object/object_test.go; no production change and no new test file.
+- Constructor fix commit: 0f135746f1fb58e340736ec27e19f81c118a0689.
+- Test extension commit: 95218d2516530817a5f762c0fe572aa35e9fd057.
+- Local Go execution pending; CI ignored.
+- Plan: docs/plans/2026-12-22-close-error-query-serialization-increment-2330.md.
