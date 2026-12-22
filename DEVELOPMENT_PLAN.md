@@ -12065,3 +12065,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 下一增量继续审计 `Flush` 与上述写入状态的交错，重点检查 deferred non-EOF error、pushback、部分 drain 及 flushfile EOF ownership 的组合。
 - [ ] 本地 Go 测试仍待可执行工作区同步到最新 `main` 后运行；本轮仅完成 GitHub 源码静态审计，不宣称测试通过；CI 结果忽略。
 - 完成度：写入状态迁移静态审计完成，Flush 交错审计与运行验证待后续（约 60%）。
+
+## Increment 2582 — Flush 输入 drain 与 wrapper 状态保留审计
+
+- [x] 逐段复核 `File.Flush` 的输出优先顺序：共享 writer Flush 即使返回错误也可能已发布数据，因此先重置旧 EOF ownership，并仅在无 queued pushback 时撤销既有 unread eligibility。
+- [x] 复核 deferred non-EOF error 的屏障语义：输出 Flush 成功后，输入阶段不得越过 pending error 读取新数据；重复 Flush 保持原错误与 pushback，直到调用方通过 Read 交付错误。
+- [x] 复核 buffered Discard 的计数/错误分支：负数、超范围计数使 unread history 失效；正进度使旧 unread history 失效；部分成功不完整返回 `io.ErrUnexpectedEOF`；Discard 错误时保留 wrapper pushback 供后续读取/重试。
+- [x] 复核后续 drain：仅当成功推进输入时撤销 unread history；data+non-EOF error 在 pushback 仍排队且 drain 尚未推进时保留其 eligibility；一旦推进则撤销；EOF 完成后统一建立 flushfile EOF 状态并清理 pushback。
+- [x] 对照 `object/object_test.go` 中重复 partial Flush、deferred error、invalid reader count、partial buffered Discard、data-bearing EOF 与 retry 场景；现有实现和断言相互一致，本轮未发现可确认的实现缺陷。
+- [ ] 后续增量补充一个共享 reader/writer 同端点场景：buffered Discard 部分推进后返回非 EOF 错误，同时 wrapper pushback 与 deferred read error 尚未交付；验证错误优先级、pushback 可读性及 retry 不重复消费。
+- [ ] 本地 Go 测试待工作区同步到最新 `main` 后执行；本轮仅进行 GitHub 源码审计，不宣称测试通过；忽略 CI 结果。
+- 完成度：Flush 状态迁移静态审计完成；共享 buffered Discard 交错用例和运行验证待完成（约 65%）。
