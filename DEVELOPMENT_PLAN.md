@@ -11178,3 +11178,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；忽略 CI 结果。
 - 完成度：回归断言及计划记录已提交，Go 运行验证待执行（约 85%）。
 - 计划归档：`docs/plans/2026-12-23-zero-progress-discard-unread-rejects-unread-increment-2494.md`。
+
+
+### Increment 2494 follow-up — 修正 UnreadByte 错误优先级期望
+- [x] 根据失败信息确认 pushback 仍在队列时，`UnreadByte()` 优先返回 `object: file already has an unread byte`，而非 `no byte is available to unread`。
+- [x] 修正既有测试的错误文案期望；继续验证 pushback、`canUnread` 和 deferred read error 均不变。生产逻辑无需修改。
+- [ ] 重新执行失败专项、object 包及全仓 Go 测试；CI 结果忽略。
+- 修正提交：`f555bccf42617932386ab36954ab1ef49e4f1f5d`。运行验证待执行。
