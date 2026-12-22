@@ -10498,3 +10498,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试函数和 fixture；仅修改既有 `object/object_test.go`，无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2429 — File 定向访问的零长度与查询边界
+
+- [x] 扩展既有 `TestFileObjectEnforcesDirectionalAccess`，验证 ReadOnly 的零长度 Write 仍拒绝写权限，且 BytesAvailable 可正常查询输入剩余量。
+- [x] 验证 WriteOnly 的 BytesAvailable 与 UnreadByte 均拒绝读权限，不能因没有实际 I/O 而绕过能力检查。
+- [x] 验证 WriteOnly 的零长度 Write 是合法 no-op；保留既有零长度 Read 权限拒绝断言。
+- [x] 复用现有测试函数，无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
