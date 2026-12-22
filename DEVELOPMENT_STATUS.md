@@ -3320,3 +3320,6 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Kept token → read and token → bytesavailable → read cases asserting EOF-close error propagation by the read operator.
 - [ ] Runtime test execution remains pending; CI ignored.
 - Test commit: 883ad38d4f77c63370d394933f5b85ee6183b738.
+
+- [x] Updated token → bytesavailable → read expectation: bytesavailable reports 0 while the reader has zero immediately available bytes but EOF has not yet been observed; the subsequent read observes EOF and owns close-error propagation.
+- Test commit: 8ccbc9ecbc702839b4c14fa8266c20dfe0bcbacb.
