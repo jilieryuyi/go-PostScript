@@ -2813,9 +2813,15 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 		// its whitespace terminator.
 		value, err := readStreamByteWithEOFPolicy(file, "token", false)
 		if err == io.EOF {
-			if len(buffer) > 0 && atomic && isPostScriptWhitespace(buffer[len(buffer)-1]) {
-				tokenObject, _, _, parseErr := parseOneTokenSource(buffer[:len(buffer)-1])
-				return tokenObject, parseErr == nil, parseErr
+			// Be defensive about readers that surface their terminal result
+			// immediately after the final delimiter: if removing the trailing
+			// whitespace yields one complete object, the token was already
+			// terminated and EOF belongs to the next operation.
+			if len(buffer) > 0 && isPostScriptWhitespace(buffer[len(buffer)-1]) {
+				tokenObject, _, found, parseErr := parseOneTokenSource(buffer[:len(buffer)-1])
+				if parseErr == nil && found {
+					return tokenObject, true, nil
+				}
 			}
 			if closeErr := file.Close(); closeErr != nil {
 				return object.Object{}, false, fmt.Errorf("vm: token: close at EOF: %w", closeErr)
