@@ -8813,3 +8813,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
 - [x] 忽略 CI 结果。
 - 完成度：并发等待与清理静态审查完成，运行验证待执行（约 85%）。
+
+
+### Increment 2463 — 非法 Writer 返回值保留 UnreadByte 状态
+
+- [x] 审查 File EOF、deferred error、pushback 与共享 ReadWrite 写入状态转换。
+- [x] 定位非法 Writer count 时过早清除 canUnread 的状态破坏：写入计数尚未验证，失败路径却已改变读侧状态。
+- [x] 调整 File.write：先验证 Writer count，只有计数合法后才使 UnreadByte 资格失效；合法零进度/错误写入仍按既有语义失效。
+- [x] 扩展 object/object_test.go 的非法及重复非法写入用例，断言 pushback、deferred error、coalescing 和 canUnread 均保持不变。
+- [x] 复用现有测试文件，无新增文件；生产修改限于 object/file.go。
+- [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
+- [x] 忽略 CI 结果。
+- 完成度：生产修复、回归断言及远程提交复核待完成（约 85%）。
