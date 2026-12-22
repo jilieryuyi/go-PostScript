@@ -11185,3 +11185,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修正既有测试的错误文案期望；继续验证 pushback、`canUnread` 和 deferred read error 均不变。生产逻辑无需修改。
 - [ ] 重新执行失败专项、object 包及全仓 Go 测试；CI 结果忽略。
 - 修正提交：`f555bccf42617932386ab36954ab1ef49e4f1f5d`。运行验证待执行。
+
+
+## Increment 2495 — 空 discard-unread 写入保留 pushback 与延迟读取错误
+- [x] 扩展现有 `TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility`，复用 `sharedWriteCountStream` fixture。
+- [x] 覆盖 pushback 已排队且 deferred read error 已暂存时，nil 与非 nil 空切片写入均保持 no-op。
+- [x] 验证 pushback 字节、`canUnread`、原 deferred read error 均不变；重复 `UnreadByte()` 被正确拒绝且不改变状态。
+- [x] 验证读取顺序仍为 pushback 字节优先、随后交付原 deferred read error。
+- [ ] 执行专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s`；当前接口无法执行 Go 命令，CI 结果忽略。
+- 完成度：回归测试及计划记录已提交，Go 运行验证待执行（约 85%）。
+- 计划归档：`docs/plans/2026-12-23-empty-discard-write-preserves-pushback-error-increment-2495.md`。
