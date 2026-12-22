@@ -6599,3 +6599,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Forall 断言修复已包含在 `9c29d3723e0a62c510e391ae9f60773c63bab336`：operand 2 预期为 `8`。
 - [x] 重新读取 `main:vm/vm_test.go`，两处当前源码均为 `8`；失败输出中的 `want 7` 不是当前 main 内容。
 - [ ] 等待用户同步最新 main 后重跑全量测试；本次未运行测试。
+
+
+## Increment 2678 — VERIFIED
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，八层 stopped → forall → exit 用例通过；未重复执行。
+- [x] 此前 repeat/forall 预期值修复均包含在 main；本轮测试反馈确认全量通过。
+- 完成度：100%。
+
+## Increment 2679 — IMPLEMENTED / VALIDATION PENDING
+- [x] 新增 `TestExitCrossesEightNestedStoppedScopesToFor`，覆盖 for → 八层 stopped → exit。
+- [x] 八层 stopped 嵌套、退出后哨兵丢弃、for 后外层继续执行及退出栈清理断言已实现。
+- [x] 当前 for 值与 exit 前副作用的操作数预期已静态复核为实际压入值 `8`。
+- [x] 复用 `vm/vm_test.go`，无新增测试文件、无生产代码修改。
+- [ ] 等待用户全量测试反馈；本地未运行测试，CI 忽略。
+- 完成度：约 85%。
+- Test commits: `e51a8551081646664d95284b8778ad06a7514fc7`, `609d9ad8e0432f84b44071c287939da8f344f955`。
