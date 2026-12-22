@@ -7877,3 +7877,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地专项及完整 Go 测试待执行；按要求忽略 CI 结果。
 - 状态：代码与测试已更新，验证待执行。
 - 计划：docs/plans/2026-12-22-terminal-close-race-token-name-increment-2169.md。
+
+
+## Increment 2170 — 复核 token 名称与 EOF Close 失败后的重试报告
+- [x] 对照最新 main 的 TestTokenAndReadOperatorsShareFileStreamPosition：read → token 与 token → read 两个方向均已期待可执行 NameKind，Executable=true；普通未转义名称 x 不应期待 LiteralNameKind。
+- [x] 对照最新 main 的 TestReadOperatorRecoversAfterEOFCloseError：首次 EOF Close 错误通过 errors.Is 传播，且操作数保持不变；下一次 read 通过稳定 EOF 返回 false。
+- [x] 对照最新 main 的 vm/operator.go 与 object/file.go：Close 即使返回 host error 仍设置 closed=true；readStreamByteWithEOFPolicy 在后续调用首先检查 IsClosed 并返回 io.EOF，不会再次调用 Read 或 Close。
+- [ ] 用户本地测试工作区同步到最新 main 后，重新执行所报专项测试并核对实际源码行号；本轮未执行本地 Go 测试。
+- 状态：最新 main 已包含相应实现和回归断言；当前报告与远程 main 内容不一致，需先确认测试运行目录/提交版本。
+- 计划：docs/plans/2026-12-22-token-eof-retry-worktree-sync-increment-2170.md。
