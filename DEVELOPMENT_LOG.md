@@ -8728,3 +8728,11 @@
 - 保留最终 WasFlushedToEOF/DataEOFOrigin/IsClosed 断言，不降低覆盖范围。
 - 测试提交：7dcb8694c5af048f30bd11534d7c0cde89c4b698；计划和状态随后更新。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2477 follow-up correction: reset absent Flush error in test body
+- Re-fetched main after the repeated failure and inspected the complete subtest: the earlier follow-up commit's expected `stream.flushErr = nil` line was not present in the actual current test body, explaining why the final Flush still returned the original error.
+- Inserted the reset immediately after asserting the first Flush error. This models the intended transient writer Flush failure; the initial call still publishes staged bytes and returns flushErr, while the later Flush retry can proceed.
+- Preserved all existing assertions for queued pushback, deferred reader error, published input order, flushfile EOF ownership, and open-file state.
+- Test commit: 30b115bb85b99a9f23e22924c6f88110c5450b3b. No production change and no new files.
+- Go tests not run locally; CI results ignored.
