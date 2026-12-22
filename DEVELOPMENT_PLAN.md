@@ -10165,3 +10165,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 `object/object_test.go`，未新增测试文件、未修改生产代码。
 - [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
 - 完成度：回归断言与远程静态核对完成，运行验证待执行（约 80%）。
+
+
+## Increment 2401 — 共享部分 Write 与发布型 Flush 失败交错恢复
+
+- [x] 审计现有共享 Flush 发布后失败、部分 Write 错误及延迟读取错误用例，确认缺少部分写入暂存后经 Flush 发布失败、继续写入并多次 Flush 重试的组合覆盖。
+- [x] 在既有 `object/object_test.go` 中新增 `TestReadWriteFileSharedPartialWriteFlushRetriesPreservePushbackAndDeferredReadError`，复用 `sharedFlushAppendStream`，不新增测试文件。
+- [x] 验证首个部分 Write 仅暂存 `X` 并返回 writer error；第一次 Flush 发布 `X` 后返回 flush error。
+- [x] 在 Flush 失败后继续写入 `Y`，第二次 Flush 再发布 `Y` 并失败；随后写入 `Z`，第三次 Flush 成功发布。
+- [x] 验证各阶段 staged/readable 内容，确认已发布字节不重复、暂存后缀不丢失。
+- [x] 验证 Pushback `a` 与 deferred read error 跨多次 Flush 保持，成功输出 Flush 的输入阶段仍按约定返回 deferred error。
+- [x] 验证最终读取顺序为 Pushback `a`、Deferred Read Error、`X`、`Y`、`Z`、EOF。
+- [x] 仅修改既有 `object/object_test.go`，复用既有 fixture；未修改生产代码。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归断言与远程静态核对完成，运行验证待执行（约 80%）。
