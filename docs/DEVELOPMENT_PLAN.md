@@ -9044,3 +9044,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 保持 `bytesToError: 2`，注入错误仍安排在 `a` 和 CR 两个字节之后。
 - [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
 - Commit：`e339c57e1abd6f716d7cd2d25ec6ac2b8fede3f3`。
+
+
+### Increment 2593 — Shared Flush replaces deferred data EOF ownership
+- [x] Audited data+EOF deferral, `UnreadByte` pushback, and shared writer Flush EOF-epoch reset transitions.
+- [x] Added a grouped regression in the existing `object/object_test.go`: old data `old` arrives with EOF, the final byte is pushed back, then Flush publishes and drains new data `new`.
+- [x] Asserted old `readstring` EOF ownership is replaced by `flushfile`, successful Flush discards pushback, the file remains open, and later Read sees stable EOF without extra host reads.
+- [x] Reused `sharedFlushAppendStream`; no fixture, test file, or production code added.
+- [ ] Focused, adjacent shared Flush, and full Go tests remain pending local execution; CI ignored.
+- Status: static audit and regression authoring complete; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-object-shared-flush-deferred-data-eof-increment-2593.md`.
