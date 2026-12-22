@@ -7819,3 +7819,10 @@
 - 验证延迟读取错误先于已提交输出交付，最终输出严格为 `bcde`，随后 EOF。
 - 未修改生产代码，未新增测试文件。
 - 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2357：WriteDiscardingUnread 零进展重试状态
+- 在 `object/object_test.go` 现有 WriteDiscardingUnread 测试组新增 `TestFileWriteDiscardingUnreadZeroProgressRetryPreservesDeferredReadError`。
+- 覆盖零字节且返回真实错误时保留 pushback 与 deferred read error；后续部分提交后丢弃 pushback，但继续保留延迟错误；再重试剩余后缀并验证错误交付顺序及最终输出 `XY`。
+- 复用 `sharedWriteCountStream`，未新增 helper 或测试文件，未修改生产代码。
+- 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
