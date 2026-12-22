@@ -15395,6 +15395,46 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		}
 	})
 
+	t.Run("shared writer publication survives input drain no-progress retry", func(t *testing.T) {
+		stream := &sharedFlushAppendStream{
+			staged:     []byte("new"),
+			emptyReads: 100,
+		}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// The writer-side Flush publishes the bytes, but the following
+		// input drain temporarily makes no progress and must remain retryable.
+		if err := file.Flush(); !errors.Is(err, io.ErrNoProgress) {
+			t.Fatalf("first shared Flush = %v; want io.ErrNoProgress", err)
+		}
+		if stream.flushes != 1 || string(stream.readable) != "new" || len(stream.staged) != 0 || len(stream.readBytes) != 0 {
+			t.Fatalf("after no-progress input drain: flushes=%d readable=%q staged=%q readBytes=%q; want one publication and no consumption",
+				stream.flushes, stream.readable, stream.staged, stream.readBytes)
+		}
+		if file.eof || file.pendingErr != nil || file.pendingDataEOF || file.flushEOF ||
+			file.DataEOFOrigin() != "" || file.IsClosed() {
+			t.Fatalf("state after no-progress input drain: eof=%v pendingErr=%v pendingDataEOF=%v flushEOF=%v origin=%q closed=%v; want retryable non-EOF state",
+				file.eof, file.pendingErr, file.pendingDataEOF, file.flushEOF, file.DataEOFOrigin(), file.IsClosed())
+		}
+
+		stream.emptyReads = 0
+		if err := file.Flush(); err != nil {
+			t.Fatalf("retry shared Flush after transient no-progress: %v", err)
+		}
+		if stream.flushes != 2 || string(stream.readBytes) != "new" || len(stream.readable) != 0 || len(stream.staged) != 0 {
+			t.Fatalf("after retry: flushes=%d readBytes=%q readable=%q staged=%q; want new consumed exactly once",
+				stream.flushes, stream.readBytes, stream.readable, stream.staged)
+		}
+		if !file.eof || file.pendingErr != io.EOF || !file.flushEOF ||
+			file.DataEOFOrigin() != "flushfile" || file.IsClosed() {
+			t.Fatalf("state after successful retry: eof=%v pendingErr=%v flushEOF=%v origin=%q closed=%v; want open flushfile EOF",
+				file.eof, file.pendingErr, file.flushEOF, file.DataEOFOrigin(), file.IsClosed())
+		}
+	})
+
 	t.Run("zero-byte write does not clear observed EOF", func(t *testing.T) {
 		stream := bytes.NewBufferString("a")
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
