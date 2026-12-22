@@ -24846,7 +24846,7 @@ func TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadErr
 	if got := string(stream.data); got != "X" {
 		t.Fatalf("shared endpoint after partial Write = %q; want only committed suffix X (a remains wrapper pushback)", got)
 	}
-	for _, empty := range [][]byte{nil, {}} {
+	for _, empty := range [][]byte{nil, []byte{}} {
 		if n, err := file.Write(empty); n != 0 || err != nil {
 			t.Fatalf("empty Write after partial error = %d, %v; want 0, nil", n, err)
 		}
