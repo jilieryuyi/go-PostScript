@@ -7193,3 +7193,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no new test file or production change.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-closefile-access-mode-endpoint-matrix-increment-2093.md.
+
+
+## Increment 2094 — closefile invalid operand atomicity
+- [x] Archive the incremental plan before implementation.
+- [x] Add grouped table-driven cases for wrong-kind and typed-nil file operands in `vm/vm_test.go`.
+- [x] Assert the complete operand stack is preserved and a lower live file/host closer is untouched on rejection.
+- [x] Reuse the existing VM test file; no new test file or production change.
+- [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
+- Plan archive: `docs/plans/2026-12-22-closefile-invalid-operands-atomicity-increment-2094.md`.
+- Test commit: `3a2853b87e9a2e664343df465c734022447005ea`.
