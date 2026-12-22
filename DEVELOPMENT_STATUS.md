@@ -2868,3 +2868,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Test commit: `209949311f3a82e875ba0a8cbd7dbfc6dacda868`.
 - Plan: `docs/plans/2026-12-22-file-close-concurrent-flush-once-increment-2096.md`.
+
+
+## Increment 2097 — file operations queued behind Close
+- [x] Added regression coverage for Read, Write, Flush, BytesAvailable, and UnreadByte queued behind a blocked Close.
+- [x] Verified all queued calls reject the terminally closed file; endpoint sees only one Close-time Flush and no Read/Write.
+- [x] Reused existing fixtures in `vm/vm_test.go`; no new test file or production change.
+- [ ] Local gofmt, focused/full tests, Race, configured Fuzz, Vet, and coverage remain pending.
+- [x] Hosted CI results intentionally ignored per user instruction.
+- Completion: implementation/test authoring 100%; runtime validation pending.
+- Test commit: `f6e3c91ce252708e1c3c8f86dc347396926403d3`.
+- Plan: `docs/plans/2026-12-22-file-operations-queued-behind-close-increment-2097.md`.
