@@ -7362,3 +7362,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add explicit trailing comma to the multiline VM subtest argument list at the reported parser location; validated this syntax form with Go 1.23 gofmt/parser.
 - [ ] Run object, VM, and full Go tests; not executable in this remote editing session.
 - Plan: `docs/plans/2026-12-22-shared-flush-order-vm-parser-increment-2107.md`.
+
+
+## Increment 2109 — File Flush regressions and VM test syntax
+- [x] Normalize the reported VM flushfile test call to conventional closing syntax.
+- [x] Make pointer-backed shared reader/writer endpoint identity explicit.
+- [x] Add shared-endpoint guards to the two failing shared Flush/Close regression tests.
+- [ ] Re-run focused object/VM tests and trace the remaining sequence-reader call-count mismatch.
+- Status: implementation updates committed; runtime validation pending. CI ignored.
+- Plan: docs/plans/2026-12-22-file-flush-regression-and-vm-syntax-increment-2109.md.
