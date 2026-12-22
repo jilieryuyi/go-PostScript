@@ -6497,3 +6497,10 @@
 - Added a table-driven regression in the existing `vm/vm_test.go`. Each invalid top operand is tested above a lower live file and sentinel; the complete stack remains unchanged, the live file remains readable/open, and its counting closer is not called.
 - No production change and no new test file. Test commit: `3a2853b87e9a2e664343df465c734022447005ea`; plan: `docs/plans/2026-12-22-closefile-invalid-operands-atomicity-increment-2094.md`.
 - Runtime tests and hosted CI validation pending.
+
+
+## Increment 2095 — 2026-12-22: concurrent File.Close idempotence
+- Reviewed the File.Close mutex/terminal-state contract and added a concurrent lifecycle regression in the existing `vm/vm_test.go`.
+- Thirty-two goroutines close the same File; the test asserts every call succeeds, the file remains terminally closed with read/write capabilities revoked, and the counting host closer is called exactly once.
+- No production change and no new test file. Test commit: `be17097a32332804fd973fd0ca9a5c196267b7a8`; plan: `docs/plans/2026-12-22-file-close-concurrent-idempotence-increment-2095.md`.
+- Race/full-suite and hosted CI validation pending.
