@@ -8141,3 +8141,13 @@
 - 仅修改既有 object/object_test.go；未修改生产代码、未新增测试文件。
 - 提交：44cd95b0e7daca52ab6a4960e4a3749d48fc5b05。
 - 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2414：延迟读取错误交付后的新共享输入 epoch
+- 扩展既有 TestReadWriteFileSharedPartialWriteFlushRetriesPreservePushbackAndDeferredReadError。
+- 在 pushback、原始 deferred read error、已提交输出均按顺序消费并观察 EOF 后，再追加共享写入 `Q`。
+- 验证新写入开启独立 epoch，旧 EOF / pending error 状态清除，Flush 后新字节可正常读取。
+- 验证旧 deferred read error 不会在新 epoch 重复交付，底层累计消费严格为 `aXYZQ`。
+- 仅修改既有 object/object_test.go；未修改生产代码、未新增测试文件。
+- 提交：63c25bc6ba30c3eb86b7e29c6cf1437b491a25a1。
+- 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
