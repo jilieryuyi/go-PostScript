@@ -333,7 +333,7 @@ func (f *File) BytesAvailable() (int64, error) {
 		// io.EOF together. With no availability interface, zero is the only
 		// safe count until the caller performs the next Read and observes EOF.
 		if f.eof && f.pendingErr == io.EOF {
-			return 0, nil
+			return -1, nil
 		}
 		return -1, nil
 	}
