@@ -9219,3 +9219,13 @@
 - 仅扩展既有子测试，无生产代码修改、无新增测试函数/fixture/文件。
 - 测试提交：`938bdb7f6d0ddf44fea1aa0e759b2df47ff84da2`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2532：deferred reader error 交付后的共享写入恢复
+
+- 在 Increment 2531 已覆盖的 `TestReadWriteFileSharedEndpointStateTransitions` 子测试中继续扩展：原始 deferred reader error 交付后，读取已发布的 `bc`，观察 EOF，并通过最终 Flush 建立 `flushfile` EOF。
+- 随后执行普通共享 Write 写入 `d`，断言旧 `eof`、`pendingErr`、`pendingDataEOF`、`flushEOF`、`observedDataEOF` 与 EOF owner 均被清除，数据进入 staged 缓冲区。
+- 再次 Flush 后断言第 4 次 Flush 完成发布与输入 drain，缓冲区清空，文件保持打开且重新处于稳定 `flushfile` EOF。
+- 仅扩展既有子测试，无生产代码修改、无新增测试函数、fixture 或测试文件。
+- 测试提交：`b7ccee0da9a8deac935b8a8c1af207e01933c0e8`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
