@@ -8985,3 +8985,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Existing `object/object_test.go` covers the identified transitions. No missing contract or production defect was demonstrated, so no duplicate tests or source changes were made.
 - Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-file-read-state-machine-audit-increment-2499.md`.
+
+
+## Increment 2500 — File.write state machine and retry semantics audit
+- Audited `File.write` validation and result handling for zero-length, negative/oversized counts, zero progress, short writes, partial/full writes, and writer errors accompanying committed bytes.
+- Confirmed invalid counts are not treated as committed progress and accompanying writer errors remain discoverable; valid short writes without an error normalize to `io.ErrShortWrite`.
+- Reviewed the distinction between ordinary Write and WriteDiscardingUnread: shared ordinary writes preserve queued pushback/deferred read errors; discard-unread attempts revoke further UnreadByte eligibility immediately but discard queued pushback only after positive committed progress.
+- Verified shared EOF ownership is reopened only for positive committed bytes, including partial writes with errors. Repeated suffix retries preserve committed prefixes without duplication and maintain pushback/error/output order.
+- Existing `object/object_test.go` covers the reviewed result matrix and retry transitions. No demonstrated missing contract or production defect, so no duplicate tests or source changes were made.
+- Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
+- Plan: `docs/plans/2026-12-23-file-write-state-machine-audit-increment-2500.md`.
