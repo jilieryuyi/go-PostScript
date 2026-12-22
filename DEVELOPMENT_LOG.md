@@ -8273,3 +8273,12 @@
 - 仅修改既有 object/object_test.go；复用 sharedWriteCountStream，无生产代码改动、无新增测试文件。
 - 测试提交：966f0a3a3cedd8fd83b07bc8da46614129ce7836。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2427：连续部分写入错误与部分 Flush 失败交错
+- 新增 object 回归测试：两次部分 Write 分别返回不同 writer error，中间执行两次部分发布后失败的 Flush。
+- 验证已发布前缀/暂存后缀正确衔接，最终输出为 XYZ。
+- 验证 pushback a 和 deferred read error 跨全部写入/Flush 重试保留，读取顺序 a → read error → XYZ → EOF。
+- 仅修改既有 object/object_test.go，复用 sharedFlushAppendStream；无生产代码修改、无新增测试文件。
+- 测试提交：64503b88e421ffcc0e172e13b57a705c0cf98ecd。
+- 本地 Go 测试尚未执行；CI 结果忽略。
