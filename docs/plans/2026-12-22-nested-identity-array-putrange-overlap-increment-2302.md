@@ -26,3 +26,9 @@ Verify that PutRange remains correct when source and destination are overlapping
 - Static review: Array.PutRange delegates overlap handling to Go's `copy`, whose semantics support overlapping slices; no production change currently justified.
 - Syntax correction: removed an extra closing brace after the table-driven test loop; commit `563f55d075c4bdd9ba46a4c69418db0b31e3b5f7`.
 - Local Go execution remains pending.
+
+
+## Increment 2302 补充：构建语法错误修复
+- 修复 `TestNestedIdentityArrayPutRangeOverlappingViews` 循环后多余的右花括号，解决 `expected declaration, found t`。
+- 修复提交：`563f55d075c4bdd9ba46a4c69418db0b31e3b5f7`。
+- 已重新读取 main 文件片段确认后续 atomicity 子测试位于父测试函数内部；Go 本地测试仍待执行。
