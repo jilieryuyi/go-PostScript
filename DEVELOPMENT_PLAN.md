@@ -12611,6 +12611,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 统一 operatorFor 首次调度与 advanceForMarker 续体调度：无论下一数值是否越界，都通过 pushProcedureScope 原子地安排“下一续体标记 + 当前迭代过程体”。
 - [x] 越界续体标记在最后一次过程体执行后被消费，并因当前值越界而自然结束；不再直接绕过作用域机制调用 pushExecutionObjects。
 - [x] 统一按“过程体长度 + 1”预检查执行栈容量，避免终止迭代与普通迭代采用不同容量语义。
-- [ ] 本次修复后的定向与全量 Go 测试待用户反馈；未重复执行。CI 忽略。
-- 完成度：回归原因定位及调度机制修复已提交，验证待反馈。
+- [x] 用户反馈本次修复后的 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行。CI 忽略。
+- 完成度：回归原因定位、调度机制修复及全量测试验证完成（100%）。
 - Commit: 9dc90e655f60aebbce77abc387cb292cc3c71f71。
+
+
+## Increment 2623 — 覆盖 for 最后一次迭代中的 exit 控制流
+
+- [x] 审查统一续体标记方案与 exit 的最近循环标记移除逻辑，确认终止迭代仍需保留一个位于过程体下方的 for 标记，才能让最后一次过程体中的 exit 正常退出。
+- [x] 在现有 vm/vm_test.go 的 for 控制流测试区增加单次/终止迭代 exit 回归用例：过程体仅执行 exit，验证不报“exit is not inside a loop”、最终迭代值保留且不遗留额外操作数。
+- [x] 不新增测试文件；复用现有 for 控制流测试位置。
+- [ ] 本次新增回归用例待用户反馈测试结果；不重复执行之前已通过的全量测试。CI 忽略。
+- 完成度：控制流审查与回归测试提交完成，验证待反馈。
+- Commit: 6e6e27366e35d15e19893ac6ab0d14c37bcf19a9。
