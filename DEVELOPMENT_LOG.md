@@ -7954,3 +7954,12 @@
 - 修复提交：a3e0ff64ada43efa89e117db19e8357d284d4bfb。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
 - 计划：docs/plans/2026-12-22-shared-stream-consumption-accounting-fix-increment-2371.md。
+
+
+## 2026-12-22 — Increment 2372：统一 Pushback 测试消费统计口径
+- 用户报告两个 Pushback/Flush 测试均观测到 `readBytes="abc"`，但预期追加输出 `bc`。
+- 确认 fixture 在初始读取 `a` 时就累计 readBytes；这两个测试实际要验证的是后续 Flush 发布的 `bc` 是否恰好被底层读取一次，而不是初始输入读取。
+- 因此在初始 data-bearing EOF 读取断言完成后重置 `stream.readBytes`，使后续计数只覆盖追加输出；保留 `bc` exactly-once 断言及其他状态断言。
+- 未修改生产代码，未新增测试文件。
+- 修复提交：f20d55738de923b9492049a0d37304f428035ac8。
+- 本轮未执行本地 Go 测试；定向及全仓测试待用户环境执行。CI 结果忽略。
