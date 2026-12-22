@@ -12,10 +12,11 @@ Static audit of object/file.go shows Close clears endpoints, EOF metadata, pushb
 - Clear literalizeNextToken in Close's terminal cleanup.
 - Preserve existing CloseError behavior and idempotent second Close semantics.
 
-## Acceptance
-- [ ] Focused regression and relevant File.Close tests pass.
-- [ ] go test ./object -count=1 and go test ./... -count=1 -v -timeout 10s run locally if available; ignore CI results.
-- [ ] Update development plan/status and this archive.
+## Results
+- [x] Added `TestFileCloseClearsReadLineErrorRecoveryMarker` to the existing Object test file.
+- [x] `File.Close` now clears `literalizeNextToken` with the other terminal wrapper state.
+- [x] Regression checks pre-Close marker setup, post-Close clearing, inability to consume after close, and idempotent second Close.
+- [ ] Focused regression, Object package, and full Go suite execution remain pending in a local Go environment; CI results are ignored.
 
 ## Status
-Planned; static audit identified a small terminal-state cleanup omission.
+Implementation and static review complete; local Go validation pending.
