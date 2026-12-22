@@ -53640,3 +53640,66 @@ func TestExitInsideForallNestedInForPreservesOuterFor(t *testing.T) {
 		t.Fatalf("context execution stack after forall exit inside for = %p, want nil", context.ExecutionStack)
 	}
 }
+
+
+func TestExitInsideForallNestedInLoopPreservesOuterLoop(t *testing.T) {
+	context, err := NewExecutionContext(24, 4, 180)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(9)}, // Side effect before forall exit is retained.
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded by forall's exit.
+	}}
+	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.ArrayKind, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+		}},
+		forallBody,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(7)}, // Proves the outer loop body resumes.
+		{Kind: object.NameKind, Value: "exit", Executable: true}, // Explicitly exits the outer loop.
+		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded by the outer loop's exit.
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		loopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(8)}, // Runs after the outer loop exits.
+	}}); err != nil {
+		t.Fatalf("loop containing forall exit: %v", err)
+	}
+
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(9)},
+		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.IntegerKind, Value: int64(8)},
+	}
+	if got := context.OperandStack.Len(); got != len(want) {
+		t.Fatalf("operand depth after forall exit inside loop = %d, want %d", got, len(want))
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.Peek(len(want) - 1 - index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d after forall exit inside loop = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after forall exit inside loop = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained loop/forall marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after forall exit inside loop = %p, want nil", context.ExecutionStack)
+	}
+}
