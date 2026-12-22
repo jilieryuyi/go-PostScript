@@ -6938,3 +6938,9 @@
 - Fixed retry behavior after EOF close errors: already-closed files with read permission now pass reader access validation and flow through readStreamByte's terminal-EOF path. This covers readline CR lookahead and readhexstring pending high nibble while preserving write-only rejection.
 - Adjusted nested budget handling so a handled nested Execute exhaustion does not surface as an enclosing callback budget-integrity error; the enclosing context's budget snapshot is still restored.
 - Reused existing VM regressions; no new test file. Focused/full Go tests pending local execution; CI ignored.
+
+
+## 2026-12-22 — Increment 2152
+- Fixed string-reader lifecycle regression: readstring/readhexstring now return EOF without closing the caller-owned file. This preserves retry/inspection and explicit-close semantics after partial reads, including odd-nibble padding at EOF.
+- Kept existing EOF close behavior for read/readline and other stream operators so their close-error recovery contracts remain intact.
+- Reused vm/vm_test.go; no new test file. Tests pending local execution; CI ignored.
