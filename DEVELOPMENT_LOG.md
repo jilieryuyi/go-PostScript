@@ -7327,3 +7327,12 @@
 - 再次收到的错误仍是旧测试断言的诊断文本 `BOS result = ...; want [42] / true`，与已提交修复后的诊断不同。
 - 从 GitHub main 回读当前 `vm/vm_test.go`（blob `0672526585c1f213c2efbf680779404fad63a583`）：little-endian BOS header / integer record 已按字节序构造；数组断言兼容 runtime Array 和 inline Children；后续裸名称按 executable NameKind 断言；尾部含 whitespace delimiter。当前函数不会产生所报告的旧 `BOS result` 文本。
 - GitHub 代码搜索未命中旧断言文本。未进行无证据的重复代码修改；要求核对运行工作树提交号和实际源码。测试仍未执行，CI 忽略。
+
+ 
+## 2026-12-22 — Increment 2189：修正 BOS 后续 ASCII 对象测试
+- 用户报告 219 个失败，集中于 `TestTokenFileOperatorBOSFollowedByASCIIObject`。
+- little-endian extended fixture 把长度字段写在错误字节位置，修正为 `type, 0, 1, 0, 16, 0, 0, 0`；整数记录也按小端序生成。
+- BOS wrapper 实际是 runtime `*object.Array`，原断言只检查 inline Children；现兼容两种表示并验证 root 42。
+- 裸 `x` 是可执行名称，修正为 NameKind + Executable=true；末尾增加空格 delimiter。
+- 仅修改既有 `vm/vm_test.go`，无生产代码和新增测试文件。提交：`343de1d8515a3c4ea992b7df80868d651140b5c2`。
+- 专项与全量 Go 测试尚未执行；忽略 CI。计划：`docs/plans/2026-12-22-file-token-bos-ascii-object-increment-2189.md`。
