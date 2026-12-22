@@ -8920,3 +8920,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
 - Test commit: d51f54f66b97478ee64ce6d7a847a5a2a3bbe6a9.
 - Plan: docs/plans/2026-12-22-bytesavailable-shared-write-increment-2344.md.
+
+
+## Increment 2345 implementation — 2026-12-22: BytesAvailable Len/Buffered on shared endpoints
+
+- Audited BytesAvailable's Len precedence and Buffered fallback plus existing read-only coverage.
+- Added a shared ReadWrite buffer helper and regression covering a successful write after observed EOF, conflicting Len/Buffered counts (Len wins), negative Len fallback to Buffered, and the count after consuming a written byte.
+- Reused object/object_test.go; no production code change and no additional test file.
+- Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
+- Test commit: fa426b5fa55e838cde935491a764ab143363d5b8.
+- Plan: docs/plans/2026-12-22-bytesavailable-shared-len-buffered-increment-2345.md.
