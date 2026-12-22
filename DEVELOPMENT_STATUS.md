@@ -3281,4 +3281,5 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] No production change and no new test file; current readStreamByte implementation already matches the ownership contract.
 - [ ] Focused and full Go tests not run; remote GitHub editing cannot execute Go tests. CI ignored.
 - Test commit: 029ad7515459c0676ba98ee6710b6101f6f80f65.
+- Follow-up correction: fixed the bare-CR discriminator to use the Go carriage-return escape; commit b4e97a691776a306871cd3741f04a521d6f9b2ba.
 - Plan: docs/plans/2026-12-22-string-reader-eof-after-readline-ownership-increment-2159.md.
