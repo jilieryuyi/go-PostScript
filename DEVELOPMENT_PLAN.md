@@ -8368,3 +8368,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 gofmt -w vm/vm_test.go、两个目标测试、Nested Array interval 专项及完整 go test ./... -count=1 -v -timeout 10s；当前 GitHub 文件接口不能运行 Go 命令，结果待验证。忽略 CI。
 - 状态：两组冲突断言已修正并提交 main；格式化与测试运行待本地验证。
 - 提交：b748e4c23202bec2abc96d90b363002f83ea243b、bea5d0e9810708295559db85b160ecedba516ce3、c7c80cb7cf56d20d43a060ae9583f3b2fee8d27a。
+
+## Increment 2220 — 核对重复的 Nested Interval get/put 失败报告
+- [x] 对照用户本次报告的两个测试名及旧失败文本，复查 main 上对应测试函数；两处现已分别断言 observer 为独立 ReadWrite 快照、view/nested 保留 tc.access，并验证 backing 数据及 operand stack。
+- [x] 在 main 的 vm/vm_test.go 全文检索旧断言文本 `view restriction not shared with backing observer` 与 `observer.Access() != tc.access`，均无匹配；GitHub 代码搜索旧失败文本亦无结果。
+- [x] 确认修复已包含在 main 提交 `bea5d0e9810708295559db85b160ecedba516ce3`，后续整理提交 `c7c80cb7cf56d20d43a060ae9583f3b2fee8d27a`，开发计划提交 `1d5bc0ad092f35ca7279d1f104c18ca2056ed0c6`。
+- [ ] 需将本地工作树同步到上述 main HEAD 后重新运行目标测试及完整 go test ./... -count=1 -v -timeout 10s；本轮报告中的行号和失败文本对应修复前源码，当前远端 main 已不存在该断言。当前接口不能执行 Go 命令，不能代替本地验证。忽略 CI。
+- 状态：远端代码已修复；本次重复报告判定为本地源码未同步或测试输出未刷新，等待最新源码重跑，不重复改动已修复逻辑。
