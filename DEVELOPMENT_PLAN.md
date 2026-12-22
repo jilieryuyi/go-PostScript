@@ -8570,3 +8570,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在可执行 Go 的工作区运行上述专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；GitHub 文件接口不能执行 Go 命令，忽略 CI。
 - 状态：关闭条件修正和注释已提交 main；专项与全量测试尚未执行。
 - 提交：c77fc28b7c8101aac76e8d6b108dbdc710bcf747、050a2f92715f3f37179e13f8c0fd728a597db638、d23d1f32b1a5d65fd85cb181ad8fad86f281b81e。
+
+
+## Increment 2242 — 保留 flushfile 建立的 EOF 所有权
+- [x] 定位 readline 后 flushfile 再接 readstring/readhexstring 误关闭文件的原因：成功的输入 Flush 将 EOF 留给后续 Read，但未记录 EOF 来源，字符串读取因此把 flushfile EOF 误判为自身立即 EOF。
+- [x] `object.File.Flush` 成功排空输入后，在没有更早 EOF 来源时记录 `flushfile`；若已有 readline/token 等来源则保留首次来源，不覆盖上游所有权。
+- [x] 复用 `TestReadLineFlushFileThenReadStringAtEOF`、`TestReadLineFlushFileThenReadHexStringAtEOF`、`TestRepeatedFlushFileAndReadOperatorsAtEOF`，不新增测试文件。
+- [ ] 执行上述专项测试、Flush 与 token/readline EOF 所有权回归及完整 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 文件接口不能运行 Go 命令，忽略 CI。
+- 状态：生产代码已提交 main；测试待本地执行。
+- 提交：870a0dedd4cd5cdbdba0f92dd685a54d97eb2e14。
