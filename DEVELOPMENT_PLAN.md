@@ -11132,3 +11132,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保持既有用例组织，不新增测试函数、fixture 类型或测试文件；无生产逻辑修改。
 - [ ] 执行该专项测试、WriteDiscardingUnread 无效计数/重试/BytesAvailable 测试组、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归断言已提交；Go 运行验证待执行（约 85%）。
+
+
+## Increment 2490 — 修正空写入测试的 UnreadByte 状态期望
+
+- [x] 定位 TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility 失败：测试错误地要求 UnreadByte 成功后 canUnread=false。
+- [x] 对照 File.UnreadByte 实现契约：成功 pushback 后保留 canUnread，使 pushback 字节被消费后仍可再次 UnreadByte；hasPending 用于阻止重复排队。
+- [x] 修正测试断言为 canUnread=true，并保留 pendingByte='i' 与 hasPending=true 检查；不修改生产代码。
+- [ ] 执行失败专项及 go test ./... -count=1 -v -timeout 10s；当前接口无法执行 Go 命令，CI 结果忽略。
+- 完成度：断言修复已提交，Go 测试待执行（约 85%）。
