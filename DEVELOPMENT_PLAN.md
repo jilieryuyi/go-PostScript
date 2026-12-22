@@ -8579,3 +8579,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行上述专项测试、Flush 与 token/readline EOF 所有权回归及完整 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 文件接口不能运行 Go 命令，忽略 CI。
 - 状态：生产代码已提交 main；测试待本地执行。
 - 提交：870a0dedd4cd5cdbdba0f92dd685a54d97eb2e14。
+
+
+## Increment 2243 — 独立跟踪 flushfile 的终止 EOF 状态
+- [x] 复核 Increment 2242 后三个回归仍失败；不再仅依赖 `dataEOFOrigin` 字符串表示 flushfile EOF，增加独立的 `flushEOF` 状态。
+- [x] `File.Flush` 成功完成输入排空后设置 `flushEOF`；共享读写端点产生新输入或输出 Flush 使旧输入状态失效时清除；关闭文件时清除。
+- [x] 提供 `WasFlushedToEOF`，`readstring` 和 `readhexstring` 在入口快照此状态，并将 flushfile EOF 作为继承 EOF，避免自动关闭。
+- [x] 保留首次 `dataEOFOrigin` 归属，不覆盖 token/readline 的来源信息。
+- [ ] 执行三个 flushfile 回归用例及完整 `go test ./... -count=1 -v -timeout 10s`；GitHub 文件接口不能执行 Go 命令，忽略 CI。
+- 状态：独立 EOF 状态与字符串读取判断已提交 main；测试待本地执行。
+- 提交：b7a8e49e947095d601ddde885d1d2cc908424773、59f92eeb67289dd994938d0321a73a4a4ea1f534、60f34cf890f5300d710da2e22f6a0bf7275067fa。
