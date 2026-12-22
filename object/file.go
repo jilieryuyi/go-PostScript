@@ -26,7 +26,6 @@ type File struct {
 	closer       io.Closer
 	access       FileAccess
 	sharedIO     bool
-	sharedWriteAfterPushback bool
 	closed       bool
 	closeErr     error
 	eof          bool
@@ -175,7 +174,6 @@ func (f *File) Read(p []byte) (int, error) {
 		// A pushed-back byte is one logical read result. Do not coalesce
 		// bytes appended through a shared writer into the same Read call;
 		// callers observe the restored byte before subsequently written data.
-		f.sharedWriteAfterPushback = false
 		return 1, nil
 	}
 
@@ -371,9 +369,6 @@ func (f *File) Write(p []byte) (int, error) {
 	// A write to the same endpoint can make newly appended bytes readable
 	// after an earlier EOF (for example, a shared bytes.Buffer).
 	if n > 0 && f.sharedIO {
-		if f.hasPending {
-			f.sharedWriteAfterPushback = true
-		}
 		f.eof = false
 		if f.pendingErr == io.EOF {
 			f.pendingErr = nil
