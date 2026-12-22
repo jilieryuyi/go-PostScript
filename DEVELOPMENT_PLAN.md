@@ -10380,3 +10380,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 object/object_test.go；无新增测试文件。
 - [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
 - 完成度：fixture 修正与静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2418 follow-up — 修正 UnreadByte 测试前置条件
+
+- [x] 根据两项失败反馈重新检查 Read / UnreadByte 的状态转换。
+- [x] 确认这两项短写测试只需验证“最近一次成功读取字节”的 pushback；无需先额外读取 EOF。
+- [x] 将 UnreadByte 移至成功读取 `a` 后立即调用，避免让测试依赖共享 EOF 交付后的额外资格保留行为。
+- [x] 移除这两个测试中无必要的 EOF 预读及 `eofWithData` 配置；保留短写、pushback、提交前缀合并与最终 EOF 断言。
+- [x] 不修改生产代码，不新增测试文件。
+- [ ] 定向与全仓 Go 测试待执行；忽略 CI 结果。
