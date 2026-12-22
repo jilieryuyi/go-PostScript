@@ -7024,3 +7024,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or extra test file.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-shared-flush-success-drain-increment-2075.md.
+
+## Increment 2076 — Shared Flush drain retry after transient read error
+- [x] Cover a one-shot non-EOF reader error during shared ReadWrite Flush drain.
+- [x] Verify the original error is returned and wrapper pushback remains readable after failure.
+- [x] Retry Flush and verify remaining input plus newly published output drain to EOF.
+- [x] Verify no pending output remains or is duplicated after retry.
+- [x] Reuse vm/vm_test.go; no production change or extra test file.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-shared-flush-drain-retry-increment-2076.md.
