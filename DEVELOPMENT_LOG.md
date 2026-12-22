@@ -6704,3 +6704,11 @@
 - No further production change was made: current main already contains the independent-view fix from `47dfeb0e3c5d0683d3bb274f04b2d82a1c30dac8`. Avoided changing correct access semantics based on output that contradicts the fetched main source.
 - Commits: `e8360884e04e82b549db59af57ccebc51831a0fe` (object sibling-view test), `488200837740ee598e7f65a4b67e8f0b837dc451` (VM precondition assertion).
 - Tests not executed remotely; run focused tests and full suite on synchronized main. CI ignored.
+
+
+## 2026-12-22 — Increment 2120
+- Corrected the Array view access model after the latest regressions exposed the prior independent-view change as incompatible with PostScript composite semantics and existing VM contracts. Array Slice/getinterval/dictstack aliases share one accessState; restricting any alias monotonically restricts all aliases. The prior Increment 2118/2119 independent Array view implementation was reverted.
+- Updated the object composite test to assert shared restriction across parent, sibling, and view; updated the VM nested-view test to assert the observer sees the same restriction and to check failure stack atomicity without trying to read an inaccessible alias.
+- Corrected a separate false-positive test setup: the aload overflow case configured an operand limit of 4 with two operands already on the stack and a two-element array, leaving exactly two free slots. It therefore was not an overflow. The test now uses limit 3, leaving only one free slot.
+- Commits: `acafb930af0330d3a983df0c9d1e0f2098e3c119` (restore shared Array access state), `cd896bc33d761300b667641d4ddaa4978da67c94` (object access tests), `bde067ce8f1fd5cc719916e3b609acd6680b4fc4` (VM nested view tests), plus the pending overflow-fixture and plan/log commits.
+- Go tests were not executable through the remote GitHub editing connector. Re-run focused and full tests on synchronized main; CI ignored.
