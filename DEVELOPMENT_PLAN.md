@@ -8476,3 +8476,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：独立 EOF 来源标记已提交 main；运行验证待本地执行。
 
 - [x] 补充复核并修正 Increment 2231 的漏点：首次增加 pendingDataEOF 时只覆盖了 hasPending 分支，普通底层 Read 的 n>0、err==io.EOF 分支未设置该标记，正是本轮 114 个失败仍出现的直接原因；现已在普通 Read 分支同步设置 pendingDataEOF = (err == io.EOF)。
+
+
+## Increment 2232 — 限定延迟 EOF 关闭的操作归属
+- [x] 分析 115 个失败：pendingDataEOF 可能由先前执行的 token/readline 留下；后续 readstring/readhexstring 不能替先前操作关闭文件。另一方面，同一次字符串读取先消费部分输入、再观察其自身延迟 EOF 时，仍必须执行 Close 并传播错误。
+- [x] readStreamByteWithDeferredEOFClose 增加 observedInput 参数，只有当前字符串读取操作已消费至少一个输入字节时，才对延迟数据 EOF 执行 Close。
+- [x] readstring 以当前操作已写入 data 的长度作为归属条件；readhexstring 独立跟踪 readAnyInput，空白和非十六进制字节同样计入当前操作已消费输入。
+- [x] 保留 token/readline 之后的 deferred EOF 为调用方所有；保留当前字符串读取部分输入后遇到 EOF 的 Close 错误传播及原子性。
+- [ ] 本地 gofmt -w vm/operator.go；运行 TestTokenThenStringReadersPreserveDeferredEOFWithoutClosingFile、TestReadLineThenStringReadersAtEOFRespectCloseOwnership、TestFileStringReadersPropagateCloseErrorsAfterPartialEOF、TestReadStreamByteDeferredDataEOFClosesCallerOwnedStringFiles 及完整 go test ./... -count=1 -v -timeout 10s。GitHub 文件接口不能执行 Go 命令，测试结果待本地验证；忽略 CI。
+- 状态：策略修复和计划已提交 main；运行验证待本地执行。
