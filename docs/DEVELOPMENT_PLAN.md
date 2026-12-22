@@ -7839,3 +7839,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Status: regression authored; runtime/CI validation pending.
 - Test commits: `e08b1890b8f5743aec31f681b1925a60788d67ce`, correction `4c0b66d1aaba2c11ca58d07e82d33069ee34c3a1`; plan update `a0269509350321077812ff6f91959d0ef1c705ce`.
 - Plan: `docs/plans/2026-12-22-write-string-access-matrix-increment-2034.md`.
+
+
+## Increment 2035 — BOS TokenFile empty-composite and EOF regression correction
+- [x] Corrected little-endian normal/extended BOS header fixtures in the grouped VM TokenFile test.
+- [x] Updated BOS/empty-array assertions to inspect normalized managed runtime arrays rather than parser-only inline children.
+- [x] Reused `vm/vm_test.go`; no production change and no additional test file.
+- [ ] Focused and full local Go test execution on synchronized `main`.
+- Status: regression correction committed; runtime verification pending.
+- Commit: `a7be699bd7967a021254b4b9a6f561fed6338b16`; plan: `docs/plans/2026-12-22-bos-tokenfile-empty-composites-increment-2035.md`.
