@@ -9362,3 +9362,10 @@
 - 在既有 EOF ownership 测试中增加第二次独立部分写入错误：discard-unread 首次提交 ag；普通 Write 重试只提交 a 并返回第二个错误；最后由 WriteDiscardingUnread 完成 in。
 - 验证第二次失败后旧 EOF ownership 不复活，暂存序列 aga → again，最终 Flush 输出仍为 oldnewagain，且建立新的 flushfile EOF。
 - 仅扩展现有测试，无生产代码修改及新增文件/函数/fixture。测试提交：a72abf18d4293192e30c834122916f78a3b6b17b。Go 测试待本地执行，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2549：Flush EOF 后多轮部分发布恢复
+
+- 在既有 EOF ownership 回归测试中，将新 epoch 的最终 Flush 改为三轮受限发布：每轮最多发布两个字节并返回 publication error。
+- 断言共享端点累计消费 oldnewag、oldnewagai、oldnewagain，staged 长度依次为 3、1、0；随后清除错误/限制并完成最终 Flush。
+- 仅扩展既有测试，无生产代码修改及新增文件/函数/fixture。测试提交：aa4b731fdaa01fdaa057a63f6615f54dab18f590。Go 测试待本地执行，CI 结果忽略。
