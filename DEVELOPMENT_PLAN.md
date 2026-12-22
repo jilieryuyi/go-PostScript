@@ -7804,3 +7804,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修正 token 后 readstring/readhexstring 的回归预期：两者观察延迟 EOF 时返回空字符串 / false，不关闭调用方文件。
 - [x] 验证调用方显式 Close 才触发底层 Close 错误，且只调用一次。
 - [x] 保留 token 后 read 的 EOF-close 错误传播测试。
+
+- [x] 修正 bytesavailable 预期：token 已消费分隔符但 EOF 尚未由后续 Read 观察时，底层 Len 为 0，bytesavailable 返回 0；后续 read 才观察 EOF 并负责关闭。
