@@ -5533,3 +5533,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用 dualAvailabilityReader；无生产代码修改、无新增测试函数/fixture/文件。
 - 测试提交：12d041a84e1e07d7f8db809555fa255487033169。
 - [ ] 专项、go test ./object -count=1、全仓 go test ./... -count=1 -v -timeout 10s 待本地执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
+
+## Increment 2521 — TEST EXTENDED / GO TEST PENDING
+
+- 扩展 TestFileUnreadBytePushbackPrecedesDeferredEOFWithLargerBuffer，明确断言 deferred data+EOF 的可用量状态转换：数据+EOF 尚未交付时为 0；UnreadByte 后仍为 1（既有断言）；消费 pushback、EOF 尚未交付时为 0；EOF 交付后为 -1。
+- 复用现有 deferredErrorLenReader；无生产代码修改、无新增测试函数/fixture/文件。
+- 测试提交：c35bdd6f7807bc31e9b47650c724e3f37b3e66f1。
+- [ ] 专项、go test ./object -count=1、全仓 go test ./... -count=1 -v -timeout 10s 待本地执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
