@@ -12872,7 +12872,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证 exit 只终止最内层 for；两层 stopped 随后各自正常返回 false，repeat 与 forall 继续执行。
 - [x] 使用两个 forall 元素及每元素两轮 repeat，逐项断言 for 当前迭代值、两层 stopped 结果及外围副作用，且 exit 后的 for 尾部对象被丢弃。
 - [x] 检查执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复；复用现有测试文件，不修改生产代码、不新增测试文件。
-- [ ] 定向及全量 Go 测试等待用户反馈；不重复执行用户已提供的测试。CI 忽略。
-- 完成度：回归测试提交完成，运行验证待反馈（约 85%）。
+- [x] 用户反馈当前 main 的全量 Go 测试 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
+- 完成度：100%。
 - 测试提交：`9d094873b4380e2c30fe2a7f13a4f353a9ccf746`；兼容性调整：`6a9260a480c5b25ed1a4755e135530789562ac8d`。
 - 专项计划：`docs/plans/2026-12-23-vm-for-exit-through-nested-stopped-repeat-forall-increment-2645.md`。
+
+
+## Increment 2646 — for 外部 stopped 中的 exit 穿越 stopped
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitCrossesStoppedToForPreservesOuterRepeatAndForall`，覆盖 forall → repeat → for → stopped → exit。
+- [x] 验证 exit 选择 stopped 外部最近的 for；退出时一并展开 stopped，因此 stopped 不产生 false，for 后续对象被丢弃。
+- [x] 验证外围 repeat 的后续对象仍执行、repeat 两轮均完成，且 forall 继续处理第二个元素。
+- [x] 逐项断言操作数顺序，并检查执行栈长度、全部 backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用现有测试文件；不修改生产代码、不新增测试文件。
+- [ ] 定向及全量 Go 测试等待用户反馈；不重复执行用户已提供的测试。CI 忽略。
+- 完成度：回归测试提交完成，运行验证待反馈（约 85%）。
+- 测试提交：`5e6cf015d23c1a52ad53953d5809204e4e13c7cd`。
+- 专项计划：`docs/plans/2026-12-23-vm-exit-through-stopped-to-for-increment-2646.md`。
