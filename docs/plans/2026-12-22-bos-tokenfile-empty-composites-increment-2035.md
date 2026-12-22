@@ -34,3 +34,11 @@ Commit: `a7be699bd7967a021254b4b9a6f561fed6338b16`.
 - [x] Corrected the following plain executable ASCII name expectation from `LiteralNameKind` to `NameKind`.
 - [ ] Focused and full local Go tests remain pending; CI is ignored as requested.
 - Commit: `b0887979618b3cf2334288e8f5eb0f8c9907b074`.
+
+
+## Increment 2035 follow-up 3 — stale test-run diagnosis
+- Compared the newly reported failure against remote `main` at `fb4ea585e76725942e80215869e96d9512856b1f`.
+- The report still expects `LiteralNameKind` (`want literal-name`), while the committed target test now expects `object.NameKind`; its reported source line 38103 also predates the current assertion at line 38107. The reported run therefore did not execute the latest committed `vm/vm_test.go`.
+- The little-endian/native-real integer mismatch and extended-header diagnostic are likewise reported against the older fixture line layout. Do not change lexer production code based on this stale run; current `lexer/binary.go` already selects little-endian for token types 129 and 131 and uses the decoded type-specific byte order for integer records.
+- [ ] Re-run the focused test and full suite after syncing `main` to `fb4ea585e76725942e80215869e96d9512856b1f` (or newer). Runtime verification remains pending; CI ignored.
+- No source change in this follow-up.
