@@ -19042,7 +19042,7 @@ func TestConcurrentFileClosePreservesFirstCloseError(t *testing.T) {
 		release: make(chan struct{}),
 		err:     closeErr,
 	}
-	file, err := NewFile(nil, nil, closer, FileReadOnly)
+	file, err := NewFile(strings.NewReader(""), nil, closer, FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
 	}
