@@ -11914,3 +11914,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 无生产代码修改；复用现有测试和 fixture。
 - [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：断言修复及文档记录已提交，运行验证待完成（约 85%）。
+
+
+## Increment 2568 — 精确验证 retry Flush 仅消费剩余后缀
+
+- [x] 在 partial publication 用例中记录 retry Flush 前的底层累计读取长度，并断言此前历史为 `ab`。
+- [x] retry Flush 后同时断言累计读取为 `abc`、本次新增读取后缀为 `c`，避免仅凭最终累计值无法区分重复消费/错误消费。
+- [x] 继续断言 readable/staged 为空及 Flush 次数正确；复用既有测试与 fixture，不新增测试文件。
+- [x] 仅加强测试诊断，不修改生产代码。
+- [ ] Go 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：测试和开发记录已提交，运行验证待完成（约 85%）。
