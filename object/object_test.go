@@ -18853,8 +18853,8 @@ func TestFileFlushReturnsNoProgressAndPreservesInputState(t *testing.T) {
 func TestFileFlushRecoversAfterDataAndErrorFromSameRead(t *testing.T) {
 	readErr := errors.New("flush reader returned data and transient error")
 	reader := &sequenceFileReader{results: []fileReadResult{
-		{data: []byte("discarded"), err: readErr},
-		{}, // The first Flush recovery read makes no progress; retry drains the remaining input.
+		{data: []byte("d")},
+		{data: []byte("error data"), err: readErr},
 		{data: []byte("remaining")},
 		{err: io.EOF},
 	}}
