@@ -6999,3 +6999,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production change or additional test file.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-concurrent-close-terminal-state-increment-2072.md.
+
+## Increment 2073 — Concurrent Read/Write and Close serialization
+- [x] Cover Close waiting for a blocked host Read on a shared ReadWrite endpoint.
+- [x] Cover Close waiting for a blocked host Write on a shared ReadWrite endpoint.
+- [x] Verify in-flight operations finish before Close and host Close occurs exactly once.
+- [x] Reuse vm/vm_test.go; no production change or additional test file.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-concurrent-read-write-close-serialization-increment-2073.md.
