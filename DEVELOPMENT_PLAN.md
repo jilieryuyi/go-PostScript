@@ -10190,3 +10190,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 `object/object_test.go`，不改生产代码，不新增测试文件。
 - [ ] 本地失败用例定向测试及 `go test ./... -count=1 -v -timeout 10s` 待执行；CI 结果忽略。
 - 完成度：断言修复与远程静态核对完成，运行验证待执行（约 80%）。
+
+
+## Increment 2403 — 多次部分发布 Flush 与交错追加写入
+
+- [x] 复用 `sharedFlushAppendStream` 的 `flushLimit=1`，覆盖每次 Flush 只发布一个字节且返回错误的情形。
+- [x] 新增 `TestReadWriteFileSharedRepeatedPartialFlushRetriesPreserveOutputOrder`，覆盖初始暂存 `AB`、部分发布后交错追加 `C` / `D`、连续失败重试及最终成功排空。
+- [x] 验证每次发布的 readable 前缀与 staged 后缀，确认无重复提交、无丢失、顺序严格为 `ABCD`。
+- [x] 验证 pushback `a`、deferred read error 在连续输出 Flush 失败期间保留；最终成功输出 Flush 后仍按 pushback → deferred error → committed output → EOF 顺序读取。
+- [x] 复用现有测试文件和 fixture，无生产代码修改、无新增测试文件。
+- [ ] 本地定向测试及全仓测试待执行；CI 结果忽略。
+- 完成度：测试实现及远程静态核对完成，运行验证待执行（约 80%）。
