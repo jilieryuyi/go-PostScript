@@ -8465,3 +8465,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在既有 vm/vm_test.go 增加 TestReadStreamByteDeferredDataEOFClosesCallerOwnedStringFiles，覆盖两个操作的延迟 EOF、Close 错误传播及只关闭一次；保留普通 EOF 和 flushfile 回归测试，不新增测试文件。
 - [ ] 本地 gofmt -w object/file.go vm/operator.go vm/vm_test.go；运行 TestFileStringReadersPropagateCloseErrorsAfterPartialEOF、TestFileStringReadersLeaveFileOpenAtEOFAndPropagateExplicitCloseError、TestReadStreamByteDeferredDataEOFClosesCallerOwnedStringFiles、三个 flushfile EOF 测试及完整 go test ./... -count=1 -v -timeout 10s。当前 GitHub 文件接口不能运行 Go 命令，结果待本地验证；忽略 CI。
 - 状态：生产修复、专项回归测试及计划已提交 main；运行验证待本地执行。
+
+
+## Increment 2231 — 稳定记录数据伴随 EOF 的来源
+- [x] 继续复核 Increment 2230：原 HasDeferredDataEOF 通过 canUnread 推断数据伴随 EOF，但 canUnread 是 UnreadByte 的可变资格状态，会被其他读取/回退路径改变，不应兼作 EOF 来源标记。
+- [x] 在 object.File 中增加独立 pendingDataEOF 状态，仅当底层 Read 同时返回 n>0 与 io.EOF 时设置；普通 EOF、Flush EOF、非 EOF 错误均不设置。
+- [x] 交付延迟 EOF、共享端点写入刷新 EOF、Flush 成功和 Close 时清理来源标记；HasDeferredDataEOF 改为读取独立标记，不再依赖 canUnread。
+- [x] 保留 readstring/readhexstring 对普通 EOF 与 flushfile EOF 的调用方所有权策略，以及数据伴随 EOF 时 Close 错误原子传播。
+- [ ] 本地 gofmt -w object/file.go vm/operator.go vm/vm_test.go；运行 TestFileStringReadersPropagateCloseErrorsAfterPartialEOF、TestReadStreamByteDeferredDataEOFClosesCallerOwnedStringFiles、普通 EOF/flushfile 回归及完整 go test ./... -count=1 -v -timeout 10s。GitHub 文件接口不能执行 Go 命令，测试结果待本地验证；忽略 CI。
+- 状态：独立 EOF 来源标记已提交 main；运行验证待本地执行。
