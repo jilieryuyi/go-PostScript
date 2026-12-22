@@ -7858,3 +7858,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行专项与完整 Go 测试；忽略 CI。
 - 状态：实现与回归测试已提交，运行验证待执行。
 - 计划：docs/plans/2026-12-22-stable-eof-after-terminal-close-error-increment-2167.md。
+
+
+## Increment 2168 — 统一 token 后 read/readline 的终态 EOF 重试语义
+- [x] 对照 Increment 2167 的契约：首次观察 EOF 时仍传播底层 Close 错误；文件进入终态后，read 重试返回 false，readline 重试返回空字符串 / false。
+- [x] 修正 token → read 与 token → readline 两个遗留回归测试中仍要求 closed-file error 的断言，使其与直接 read/readline 生命周期测试一致。
+- [x] 保留操作数原子性断言（首次 Close 错误时不消费操作数）、底层 Close exactly-once 断言，以及 token 自身在已关闭文件上的错误语义。
+- [x] 测试继续集中 vm/vm_test.go，无新增测试文件。
+- [ ] 本地专项与完整 Go 测试尚未执行；忽略所有 CI 结果。
+- 状态：测试预期修正已提交；运行验证待执行。
+- 计划：docs/plans/2026-12-22-token-read-stable-eof-retry-increment-2168.md。
