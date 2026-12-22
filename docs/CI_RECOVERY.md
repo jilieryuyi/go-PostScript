@@ -130,3 +130,33 @@ If a run remains queued without job allocation, treat it as an Actions schedulin
 - Both Go CI and Parser and Lexer Coverage workflows are enabled and define `workflow_dispatch`. Go CI concurrency has `cancel-in-progress: false`; its first job step records hosted-runner metadata, and coverage/report/artifact steps run with `always()` after a runner starts.
 - The linked GitHub connection has repository admin/push permission, but the available Actions tool surface has no workflow-dispatch operation; it can inspect runs and rerun existing failed jobs only. The pending run has no failed job to rerun.
 - Plan: `docs/plans/2026-12-20-ci-runner-allocation-recheck-increment-1197.md`.
+
+## Increment 2253 — Windows local Go test disk recovery (2026-12-22)
+The latest local report still fails while the Windows linker/compiler writes build artifacts. Before changing source, make the actual Go workspace/cache locations explicit. In PowerShell, replace `E:` below with a volume that has ample free space:
+
+```powershell
+# Check the destination volume before using it.
+Get-PSDrive E
+New-Item -ItemType Directory -Force E:\go-tmp, E:\go-cache | Out-Null
+
+# If the default C: Go cache is the space consumer, clear only Go's rebuildable
+# cache while the old/default GOCACHE is still in effect.
+Remove-Item -Recurse -Force (go env GOCACHE)
+go clean -testcache
+
+# Redirect both Go temporary work and cache, plus child-process temp paths.
+$env:GOTMPDIR = 'E:\go-tmp'
+$env:GOCACHE = 'E:\go-cache'
+$env:TEMP = 'E:\go-tmp'
+$env:TMP = 'E:\go-tmp'
+
+# Verify the effective paths and free space before starting the build.
+go env GOTMPDIR GOCACHE
+Get-PSDrive E
+
+# Run the focused object regressions first, then the full suite serially.
+go test -p 1 ./object -count=1 -v -timeout 10s
+go test -p 1 ./... -count=1 -v -timeout 10s
+```
+
+Do not mark tests as passing until both commands finish successfully. If the focused object package exposes an assertion failure, capture the complete failure and fix that specific behavior before the full suite. If the linker/compiler still reports disk exhaustion, verify that the selected drive has enough free space and that the printed Go paths point to it. This is a local environment recovery path; hosted CI results remain excluded per user instruction.
