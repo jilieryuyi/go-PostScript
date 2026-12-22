@@ -9490,3 +9490,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused lifecycle test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
 - Status: table-driven regression coverage added and reviewed; local Go execution pending.
 - Plan archive: docs/plans/2026-12-22-failed-close-capabilities-all-access-modes-increment-2335.md.
+
+
+## Increment 2336 — File.Close waits for in-flight endpoint I/O
+- [x] Audited File.Read, File.Write, and File.Close mutex scope; all hold the same mutex across host endpoint calls.
+- [x] Confirmed existing concurrent Close/CloseError coverage, avoiding duplicate tests for that behavior.
+- [ ] Add focused blocked-Read/blocked-Write versus Close regressions in object/object_test.go, reusing existing fixtures where possible.
+- [ ] Run focused concurrency tests repeatedly, object package tests, and the full Go suite locally; ignore CI.
+- Status: planned; no production or test source changes yet.
+- Plan: docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md.
