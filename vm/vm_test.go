@@ -40397,80 +40397,40 @@ func TestReadLineOperatorRecoversAfterEOFCloseError(t *testing.T) {
 }
 
 
-func TestReaderLookaheadRecoversAfterEOFCloseError(t *testing.T) {
-	for _, tc := range []struct {
-		name     string
-		operator string
-		input    string
-	}{
-		{name: "readline CR lookahead", operator: "readline", input: "\r"},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			closeErr := errors.New("host close failed during reader lookahead")
-			closer := &vmCountingCloser{err: closeErr}
-			reader := strings.NewReader(tc.input)
-			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
-			if err != nil {
-				t.Fatal(err)
-			}
-			registry, err := NewStandardOperatorRegistryWithError()
-			if err != nil {
-				t.Fatal(err)
-			}
-			context, err := NewExecutionContext(8, 4, 64)
-			if err != nil {
-				t.Fatal(err)
-			}
-			interpreter, err := NewInterpreter(context, registry, 16)
-			if err != nil {
-				t.Fatal(err)
-			}
-			target := object.StringFromText("keep")
-			fileValue := object.Object{Kind: object.FileKind, Value: file}
-			stringValue := object.Object{Kind: object.StringKind, Value: target}
-			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: tc.operator, Executable: true}}}
-			if err := context.OperandStack.Push(fileValue); err != nil {
-				t.Fatal(err)
-			}
-			if err := context.OperandStack.Push(stringValue); err != nil {
-				t.Fatal(err)
-			}
-			before := cloneObjectSliceForTest( context.OperandStack.values)
-			if err := interpreter.Execute(program); !errors.Is(err, closeErr) {
-				t.Fatalf("first %s error = %v; want host close error %v", tc.operator, err, closeErr)
-			}
-			if !reflect.DeepEqual(context.OperandStack.values, before) {
-				t.Fatalf("operands after lookahead close error = %#v; want unchanged %#v", context.OperandStack.values, before)
-			}
-			if got, err := target.Bytes(); err != nil || string(got) != "keep" {
-				t.Fatalf("target after lookahead close error = %q, %v; want keep", got, err)
-			}
-			if reader.Len() != 0 || !file.IsClosed() || closer.calls != 1 {
-				t.Fatalf("file lifecycle after lookahead close error: remaining=%d closed=%v calls=%d; want 0 / closed / 1", reader.Len(), file.IsClosed(), closer.calls)
-			}
-
-			if err := interpreter.Execute(program); err != nil {
-				t.Fatalf("retry %s against terminal file: %v", tc.operator, err)
-			}
-			if context.OperandStack.Len() != 2 {
-				t.Fatalf("retry %s stack = %#v; want empty substring / false", tc.operator, context.OperandStack.values)
-			}
-			result, flag := context.OperandStack.values[0], context.OperandStack.values[1]
-			got, err := result.Value.(*object.String).Bytes()
-			if result.Kind != object.StringKind || err != nil || len(got) != 0 ||
-				flag.Kind != object.BooleanKind || flag.Value != false {
-				t.Fatalf("retry %s result = %q / %#v, err=%v; want empty / false", tc.operator, got, flag, err)
-			}
-			if original, err := target.Bytes(); err != nil || string(original) != "keep" {
-				t.Fatalf("original target after retry = %q, %v; want keep", original, err)
-			}
-			if closer.calls != 1 {
-				t.Fatalf("underlying Close calls after retry = %d; want 1", closer.calls)
-			}
-		})
-	}
+func TestReaderLookaheadDefersEOFCloseErrorUntilNextRead(t *testing.T) {
+	closeErr := errors.New("host close failed after deferred reader lookahead EOF")
+	closer := &vmCountingCloser{err: closeErr}
+	reader := strings.NewReader("\r")
+	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil { t.Fatal(err) }
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(8, 4, 64)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, registry, 16)
+	if err != nil { t.Fatal(err) }
+	fileValue := object.Object{Kind: object.FileKind, Value: file}
+	target := object.StringFromText("keep")
+	stringValue := object.Object{Kind: object.StringKind, Value: target}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "readline", Executable: true}}}
+	if err := context.OperandStack.Push(fileValue); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(stringValue); err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("first readline (CR lookahead): %v", err) }
+	if context.OperandStack.Len() != 2 { t.Fatalf("first readline stack = %#v; want substring / true", context.OperandStack.values) }
+	line, ok := context.OperandStack.values[0].Value.(*object.String)
+	if context.OperandStack.values[0].Kind != object.StringKind || !ok || line.Len() != 0 || context.OperandStack.values[1].Kind != object.BooleanKind || context.OperandStack.values[1].Value != true { t.Fatalf("first readline result = %#v; want empty / true", context.OperandStack.values) }
+	if file.IsClosed() || closer.calls != 0 { t.Fatalf("CR lookahead lifecycle: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls) }
+	context.OperandStack.Clear()
+	if err := context.OperandStack.Push(fileValue); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(stringValue); err != nil { t.Fatal(err) }
+	before := cloneObjectSliceForTest(context.OperandStack.values)
+	if err := interpreter.Execute(program); !errors.Is(err, closeErr) { t.Fatalf("second readline observing deferred EOF = %v; want host close error %v", err, closeErr) }
+	if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatalf("operands after deferred EOF close error = %#v; want unchanged %#v", context.OperandStack.values, before) }
+	if !file.IsClosed() || closer.calls != 1 { t.Fatalf("file lifecycle after deferred EOF close error: closed=%v calls=%d; want closed / 1", file.IsClosed(), closer.calls) }
+	if err := interpreter.Execute(program); err == nil || !strings.Contains(err.Error(), "file is closed") { t.Fatalf("readline retry after Close error = %v; want closed-file error", err) }
+	if !reflect.DeepEqual(context.OperandStack.values, before) { t.Fatalf("operands after closed-file retry = %#v; want unchanged %#v", context.OperandStack.values, before) }
+	if closer.calls != 1 { t.Fatalf("underlying Close calls after retry = %d; want 1", closer.calls) }
 }
-
 
 func TestFullBufferStringReadersDeferEOFClose(t *testing.T) {
 	for _, tc := range []struct {
