@@ -8508,3 +8508,14 @@
 - 改动集中在既有 object/object_test.go，无新增测试文件。
 - 修复提交：7784e3bd649fb46cd2a1d29b63055991d515f975。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2453：共享 endpoint Flush/Close 阻塞清理
+- 审查 blockingSharedFileEndpoint 的 9 个测试使用点，发现 Flush/Close 阻塞 channel 缺少统一的异常路径释放保障。
+- 为 fixture 增加独立 sync.Once 保护的 unblockFlush() 与 unblockClose()；对可选 release channel 做 nil 检查。
+- 9 个测试均在启动并发操作前注册两项 t.Cleanup；正常路径的直接 close(flushRelease/closeRelease) 改为幂等释放方法。
+- 覆盖部分 Flush 后并发写入、Close 等待 Flush、重复 Close、状态查询等待 Close、部分写入/Flush 发布顺序等既有场景。
+- 仅修改 object/object_test.go，无新增测试文件及生产代码改动。
+- 修复提交：157334c6ba764b897df4650905aaf6a1223d6e5b。
+- 远程静态复核确认 9/9 实例均有 Cleanup，未遗留直接关闭 release channel 的路径。
+- 本地 Go 测试尚未执行；CI 结果忽略。
