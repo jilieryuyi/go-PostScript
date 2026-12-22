@@ -9374,3 +9374,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused shared Flush tests, object package tests, and full Go suite locally; ignore CI results.
 - Status: regression assertions and static review complete; local Go execution pending.
 - Plan archive: `docs/plans/2026-12-22-shared-flush-eof-ownership-increment-2324.md`.
+
+
+## Increment 2325 — Shared Flush with deferred non-EOF read error
+- [x] Add a focused case to the existing shared ReadWrite endpoint transition test suite.
+- [x] Verify writer Flush publishes staged bytes but returns the deferred reader error without losing that error or queued pushback.
+- [x] Verify read order: pushback byte, deferred error, then newly published bytes.
+- [x] Verify retry Flush after error delivery establishes stable `flushfile` EOF ownership and clears pushback.
+- [x] Reuse `object/object_test.go`; no new test file or production change.
+- [ ] Run focused shared ReadWrite tests, object package tests, and full Go suite locally; ignore CI results.
+- Status: regression test and static review complete; local Go execution pending.
+- Plan archive: `docs/plans/2026-12-22-shared-flush-deferred-read-error-increment-2325.md`.
