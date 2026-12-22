@@ -6295,3 +6295,12 @@
 - Test commits: 1cad8f47c43dc95be17144a66d9e2191259c5275, 7be6333330af41d2d79922a12bfe658d4cef573d, 5e0197a3439925fcd7519bfea8c3d9a5cc78f2a3.
 - Runtime tests not executed; hosted CI pending.
 - Plan archive: docs/plans/2026-12-22-concurrent-flush-close-serialization-increment-2071.md.
+
+## 2026-12-22 — Increment 2072
+- Audited concurrent File.Close behavior and post-close operation guards. The File mutex serializes callers; terminal state makes later Close calls idempotent and clears I/O endpoints.
+- Added TestFileConcurrentCloseIsExactlyOnceAndRejectsOperations to vm/vm_test.go using a blocking closer.
+- Covered two overlapping Close calls, exactly-once underlying Close, and rejection of Read, Write, Flush, BytesAvailable, and UnreadByte after closure.
+- No production change or new test file was needed.
+- Test commit: 835525b1a509ecf7f87fc545c9c7a0403f4103f7.
+- Runtime tests not executed; hosted CI pending.
+- Plan archive: docs/plans/2026-12-22-concurrent-close-terminal-state-increment-2072.md.
