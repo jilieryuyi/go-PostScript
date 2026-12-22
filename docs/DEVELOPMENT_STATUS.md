@@ -9288,3 +9288,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Kept the BOS result assertion on its runtime `*object.Array` representation, but restored `Children` traversal for nested ASCII arrays. ASCII composite tokens are syntax-tree objects; they do not use the BOS runtime-array payload representation. This corrects the invalid test assumption that caused the nested-array assertion failure.
 - [ ] Focused and full Go tests remain pending; CI ignored.
 - Test commit: `35889bc4a435009619cddf874216298f95e8afcf`.
+
+
+## Increment 2253 — Windows Go test workspace recovery
+- [x] Latest `main` audited; no new source-level diagnostic in the reported failure.
+- [x] Added explicit PowerShell steps to verify free space and redirect Go temp/cache paths to a roomy volume in `docs/CI_RECOVERY.md`.
+- [x] No production code or test files changed; CI ignored.
+- [ ] Focused object tests and serial full suite await execution with sufficient disk space.
+- Completion: diagnosis/documentation 100%; runtime verification pending.
