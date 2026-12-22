@@ -2954,3 +2954,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Runtime test execution pending; GitHub DNS resolution unavailable.
 - Lexer/object diagnostics in the supplied output are from stale source snapshots; current main already contains those fixes.
 - Hosted CI results ignored.
+
+
+## Increment 2104 — SHARED FILE EOF/FLUSH RECOVERY PATCHED
+- [x] BytesAvailable now reports known zero bytes while data-bearing EOF is deferred, rather than returning -1 prematurely.
+- [x] Shared ReadWrite files retain the last-read byte's UnreadByte eligibility when deferred EOF is delivered.
+- [x] Flush performs one recovery read after a deferred non-EOF error and returns the original error; wrapper pushback remains intact.
+- [x] Flush recovery fixture now models a transient empty read before remaining data and EOF.
+- [x] VM build diagnostics rechecked: current main has no ExecutionStack.Peek calls, stale two-result Dictionary.Get assignment, missing vmChunkedTerminalReader.Len, or cross-package File private-field access.
+- [ ] Runtime tests not executed; local checkout/network access unavailable. CI ignored as requested.
+- [ ] Remaining 28 test failures require their full diagnostics for targeted triage.
