@@ -9257,3 +9257,12 @@
 - 验证读取顺序为先返回 pushback 字节，再交付原始 reader error；错误交付后普通写入可恢复，新增字节可用且可读。
 - 仅修改现有测试文件，无生产代码修改、无新增测试函数/fixture/文件。提交：`de7e7763899739c0335e3bbe64b5001c93bd4910`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2536：普通共享短写的错误与数据交付顺序
+
+- 扩展既有共享写入序列测试，使用 `sharedWriteCountStream` 构造底层正进度但无错误的短写，验证普通 `Write` 返回 `io.ErrShortWrite`。
+- 在 queued pushback 与 deferred non-EOF reader error 并存时，确认短写保留 pushback、coalescing 标志及原始 reader error。
+- 验证 BytesAvailable 在 reader error 交付前只报告 pushback；数据交付顺序严格为 pushback、原始 reader error、短写已提交前缀，最后 EOF 正常出现。
+- 仅修改现有测试文件，无生产代码修改、无新增测试函数/fixture/文件。提交：`c2b3699ac634cf324d84851ce310ed5c83c8d935`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
