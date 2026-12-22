@@ -28630,3 +28630,70 @@ func TestReadWriteFileSharedRepeatedShortWritesPreserveCoalescedOrder(t *testing
 		t.Fatalf("Read after retried partial-write data = %d, %v; want EOF", n, err)
 	}
 }
+
+
+type blockingWriteFlushEndpoint struct {
+	writeStarted chan struct{}
+	writeRelease chan struct{}
+	flushStarted chan struct{}
+}
+
+func (w *blockingWriteFlushEndpoint) Write(p []byte) (int, error) {
+	close(w.writeStarted)
+	<-w.writeRelease
+	return len(p), nil
+}
+
+func (w *blockingWriteFlushEndpoint) Flush() error {
+	close(w.flushStarted)
+	return nil
+}
+
+func TestFileFlushWaitsForInFlightWrite(t *testing.T) {
+	writer := &blockingWriteFlushEndpoint{
+		writeStarted: make(chan struct{}),
+		writeRelease: make(chan struct{}),
+		flushStarted: make(chan struct{}),
+	}
+	file, err := NewFile(strings.NewReader("input"), writer, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	writeResult := make(chan error, 1)
+	go func() {
+		n, err := file.Write([]byte("output"))
+		if err == nil && n != len("output") {
+			err = fmt.Errorf("Write() = %d, nil; want %d", n, len("output"))
+		}
+		writeResult <- err
+	}()
+	select {
+	case <-writer.writeStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Write did not enter the blocking endpoint")
+	}
+
+	flushResult := make(chan error, 1)
+	go func() { flushResult <- file.Flush() }()
+	select {
+	case <-writer.flushStarted:
+		t.Fatal("Flush entered the endpoint while Write still held the File lock")
+	case err := <-flushResult:
+		t.Fatalf("Flush completed while Write was blocked: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+
+	close(writer.writeRelease)
+	if err := <-writeResult; err != nil {
+		t.Fatalf("in-flight Write: %v", err)
+	}
+	select {
+	case <-writer.flushStarted:
+	case <-time.After(time.Second):
+		t.Fatal("Flush did not enter the endpoint after Write completed")
+	}
+	if err := <-flushResult; err != nil {
+		t.Fatalf("Flush after Write: %v", err)
+	}
+}
