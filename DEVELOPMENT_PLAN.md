@@ -8137,3 +8137,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 同步后运行单个失败子测试；若仍失败，按新行号与当前源码继续修复。
 - 状态：帧格式与解码路径复核完成；版本一致性仍待确认。无生产代码或测试代码变更；本地 Go 测试不可由当前 GitHub connector 执行，忽略 CI。
 - 计划续记：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
+
+ 
+## Increment 2194 — BOS 短读测试兼容 runtime Array wrapper
+- [x] 根据最新失败输出确认 BOS 已成功解析，返回 `Kind=ArrayKind`、`Value=*object.Array`、`Children=nil`；此前 211 个失败中的端序/长度错误已不再出现。
+- [x] 修正短读测试错误地只检查 inline `Children` 的断言：优先兼容 runtime `*object.Array`（`Len/Get`），同时保留 `Value=nil` 时 inline Children 的兼容分支。
+- [x] 继续校验 wrapper 恰有一个元素、元素为整数 42，且 token flag 为 true；异常 payload 明确失败。
+- [x] 修改复用 `vm/vm_test.go`，不新增测试文件、不修改生产代码。
+- [ ] 执行专项 `go test ./vm -run '^TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken$' -count=1 -v`。
+- [ ] 执行全量 `go test ./... -count=1 -v -timeout 10s`；忽略 CI。
+- 状态：测试断言修复已提交；Go 测试运行验证待执行。
+- 提交：`8088f8fd943fc01ca21a81ea235fc2953b6dcd6a`。
+- 计划归档：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
