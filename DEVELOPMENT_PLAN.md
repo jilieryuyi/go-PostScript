@@ -9847,3 +9847,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s 待本地执行；忽略 CI 结果。
 - 完成度：回归用例与 fixture 已提交，静态审查完成；运行验证待执行（约 80%）。
 - 测试提交：45f3af69922d4a0bc61cb9b79b37ad6e286df8c0。
+
+## Increment 2376 — 共享 Pushback 非法读取数量错误保留底层 cause
+
+- [x] 审计 TestFileReadPreservesErrorsWithInvalidCounts：原有 pending pushback 用例仅覆盖 FileReadOnly。
+- [x] 在同一测试组新增共享 ReadWrite 子用例，覆盖初始读取、UnreadByte、共享 Write、非法读取数量并携带底层 cause、失败后重试。
+- [x] 扩展 sequenceThenInvalidReaderWithError fixture 支持写入追加数据；保留原只读用例在无写入时的 ab 行为。
+- [x] 断言共享 Read 同时保留 invalid-count 诊断与 errors.Is 底层 cause。
+- [x] 断言失败后 pushback byte 与 coalescePending 恢复，后续重试按 ab 顺序交付，成功后清除状态并稳定返回 EOF。
+- [x] 仅修改 object/object_test.go，未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s 待本地执行；忽略 CI 结果。
+- 完成度：测试与 fixture 已提交，静态审查完成；运行验证待执行（约 80%）。
+- 测试提交：d135d827476c6f22851ff0ab6d2e3ad96b3ea5b3。
