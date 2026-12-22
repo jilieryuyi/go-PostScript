@@ -9049,3 +9049,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - No production change was justified; no new test file or fixture was added.
 - Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-file-readline-recovery-marker-increment-2505.md`.
+
+
+## Increment 2506 — VM Token/Readline recovery marker scope
+- Reviewed the VM call sites: `readline` marks CR-lookahead recovery; `token` consumes the marker only after a successful token scan.
+- Existing coverage verified a recovered name becomes a literal name, but did not verify that a non-name token consumes the marker and prevents a later name from being literalized.
+- Added `TestReadLineRecoveryMarkerAppliesToExactlyNextToken` to `vm/vm_test.go`. The first recovered token is integer `42`; the next is executable `NameKind("dangerous")`.
+- No production code change and no new test file/fixture.
+- Local Go tests were not executed through the connected GitHub interface; CI results ignored.
+- Plan: `docs/plans/2026-12-23-vm-token-readline-recovery-increment-2506.md`.
