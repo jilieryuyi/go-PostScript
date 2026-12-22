@@ -11414,3 +11414,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将错误断言修正为 1，并明确说明 reader availability 不可查询；不修改生产实现。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：失败断言及文档修正已提交，Go 运行验证待执行（约 85%）。
+
+## Increment 2518 — BytesAvailable 的 Buffered fallback 饱和边界
+
+- [x] 扩展既有 `TestFileBytesAvailableSaturatesPushbackCountAtMaxInt64`，覆盖 `Len()` 返回负值、`Buffered()` 返回最大 int、同时存在 pushback 的组合。
+- [x] 验证 Buffered fallback 加 1 个 pushback 字节时仍饱和到 MaxInt64，不发生有符号整数溢出。
+- [x] 复用既有 `dualAvailabilityReader` 和测试函数；不增加测试文件、测试函数、fixture 或生产代码修改。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归覆盖与计划记录已提交，Go 运行验证待执行（约 85%）。
