@@ -30943,3 +30943,54 @@ func TestFileUnreadByteSerializesWithInFlightSharedWriteDiscardingUnread(t *test
 		t.Fatalf("state after serialized UnreadByte: hasPending=%v canUnread=%v closed=%v; want false, false, false", file.hasPending, file.canUnread, file.IsClosed())
 	}
 }
+
+
+func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError(t *testing.T) {
+	readErr := errors.New("deferred read error across partial discard-unread write")
+	writeErr := errors.New("partial discard-unread write")
+	stream := &sharedPartialWriteErrorStream{
+		data:         []byte("a"),
+		readErr:      readErr,
+		writeErr:     writeErr,
+		writeErrOnce: true,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("deferred read error = %v; want original read error", file.pendingErr)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before partial discard-unread write: %v", err)
+	}
+
+	if n, err := file.WriteDiscardingUnread([]byte("bc")); n != 1 || !errors.Is(err, writeErr) {
+		t.Fatalf("partial WriteDiscardingUnread = %d, %v; want one committed byte and writer error", n, err)
+	}
+	if file.hasPending || file.canUnread || !errors.Is(file.pendingErr, readErr) {
+		t.Fatalf("state after partial discard-unread write: pending=%v canUnread=%v pendingErr=%v; want no pushback, no unread eligibility, original deferred error",
+			file.hasPending, file.canUnread, file.pendingErr)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable before deferred read error delivery = %d, %v; want 0", available, err)
+	}
+
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred error = %d, %v; want original read error", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after deferred read error delivery = %d, %v; want one committed byte", available, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read committed partial output = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after committed output = %d, %v; want EOF", n, err)
+	}
+}
