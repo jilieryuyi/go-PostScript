@@ -8169,3 +8169,12 @@
 - 仅修改既有 object/object_test.go；未修改生产代码、未新增测试文件。
 - 测试提交：fd2ace3c3a37c84ce1492900c6cd9cf5fabcbdfa。
 - 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2416：共享短写提交前缀与 pushback 的单次 Read 合并顺序
+- 在既有 object/object_test.go 增加共享短写后较大 Read 合并 pushback 的回归测试。
+- 底层只接受 X、拒绝 Y 时，File.Write 返回 io.ErrShortWrite；端点只包含原始 a 与已提交 X。
+- 验证单次 Read 按序返回 aX，coalescePending 随成功合并读取清除，后续稳定 EOF。
+- 未修改生产代码，未新增测试文件。
+- 测试提交：092148e2e5ab7a9073f4f247ca7f3e6334e1f0b1。
+- 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
