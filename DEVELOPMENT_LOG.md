@@ -9907,3 +9907,12 @@
 - Test commit: `5e6cf015d23c1a52ad53953d5809204e4e13c7cd`.
 - Increment 2646 focused/full Go tests pending user feedback; CI ignored.
 - Plan: `docs/plans/2026-12-23-vm-exit-through-stopped-to-for-increment-2646.md`.
+
+
+## 2026-12-23 — Reopened Increment 2645 after operand-depth regression
+- User reported `TestExitInsideForAcrossNestedStoppedScopesPreservesRepeatAndForall` failing: actual operand depth 30, expected 28.
+- Reopened Increment 2645 validation rather than treating the earlier full-suite pass as final.
+- Added a diagnostic to the existing depth assertion to print the actual operand stack bottom-to-top, so the next report identifies the extra values rather than only their count.
+- Diagnostic test commit: `ac1dae5c8cfb03c40455cc00a324c10014535c7f`.
+- No production code change; no new test file. CI ignored.
+- Next: use the reported operand sequence to correct the test expectation if the retained values match established for/stopped semantics, or investigate production unwinding if they do not.
