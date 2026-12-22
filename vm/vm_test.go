@@ -54238,3 +54238,79 @@ func TestExitCrossesThreeNestedStoppedScopesToRepeat(t *testing.T) {
 		t.Fatalf("context execution stack after exit through three stopped scopes to repeat = %p, want nil", context.ExecutionStack)
 	}
 }
+
+
+func TestExitCrossesThreeNestedStoppedScopesToForall(t *testing.T) {
+	context, err := NewExecutionContext(40, 4, 280)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 56)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	innerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(3)},
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded when exit crosses all three stopped scopes.
+	}}
+	middleStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(98)}, // Discarded with the middle stopped scope.
+	}}
+	outerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		middleStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(97)}, // Discarded with the outer stopped scope.
+	}}
+	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		outerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(96)}, // Discarded by the forall exit.
+	}}
+	values := object.Object{Kind: object.ArrayKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.IntegerKind, Value: int64(20)},
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		values,
+		forallBody,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(8)}, // Runs after exit crosses all stopped scopes.
+	}}); err != nil {
+		t.Fatalf("forall containing three nested stopped/exit scopes: %v", err)
+	}
+
+	// exit targets forall outside all three stopped operators. No stopped
+	// operator completes normally, the second forall value is skipped, and
+	// execution resumes after forall.
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(3)},
+		{Kind: object.IntegerKind, Value: int64(8)},
+	}
+	if got := context.OperandStack.Len(); got != len(want) {
+		t.Fatalf("operand depth after exit through three stopped scopes to forall = %d, want %d", got, len(want))
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.At(index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d after exit through three stopped scopes to forall = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after exit through three stopped scopes to forall = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained three stopped/forall marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after exit through three stopped scopes to forall = %p, want nil", context.ExecutionStack)
+	}
+}
