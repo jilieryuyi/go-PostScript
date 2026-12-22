@@ -10138,3 +10138,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 `object/object_test.go`，复用 `sharedWriteCountStream`；不新增测试文件，不修改生产代码。
 - [ ] 本地定向测试、`go test ./object -count=1` 和 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
 - 完成度：回归测试与远程静态核对完成，运行验证待执行（约 80%）。
+
+
+
+## Increment 2399 — 部分共享 Write 后非法计数及后缀恢复
+
+- [x] 对照 Increment 2392/2393 的部分提交错误覆盖与 Increment 2394/2398 的非法计数覆盖，确认缺少“已有部分提交后，后续后缀 Write 遭遇非法计数，再成功恢复”的交叉场景。
+- [x] 扩展既有 `TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadError`，复用同一 `sharedWriteCountStream` fixture。
+- [x] 首次 Write 提交前缀 `X` 并返回 writer error 后，令后续后缀 `Y` 返回越界计数；验证底层端点仍只有 `X`，Pushback、Deferred Read Error 与 coalescing 状态不变。
+- [x] 修正 writer count 后重试 `Y`，验证端点严格为 `XY`，不重复提交 `X`，输入状态仍保留。
+- [x] 验证读取顺序为 Pushback `a`、原 Deferred Read Error、已提交前缀 `X`、重试后缀 `Y`、EOF。
+- [x] 仅修改既有 `object/object_test.go`，未新增测试文件、未修改生产代码。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归断言与远程静态核对完成，运行验证待执行（约 80%）。
