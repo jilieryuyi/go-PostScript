@@ -9101,3 +9101,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向测试、object 包全量测试、全仓测试：待 Go 环境执行。
 - [ ] CI 结果按用户要求忽略。
 - 测试提交：7972c6fdf34b18ba0bdb2547ea0b36933d1b6319、0081ce811fcc149e91b41145781526f26a380c2b。
+
+## Increment 2289 — 修正 Procedure Object 复制测试的 ReadOnly 断言
+- [x] 核对失败行：ReadOnly 允许读取，原测试曾使用“ReadOnly 应拒绝读取”的错误预期。
+- [x] 将断言明确改为 ReadOnly copied view 的 Get(0) 必须成功，并分别校验错误与返回对象类型/值。
+- [x] 仅修改既有 object/object_test.go，不修改生产代码，不新增测试源文件。
+- [ ] 定向测试及全仓测试：待用户环境重新执行；CI 结果忽略。
+- 修复提交：8379f74e93f8f8b2ad9e11612a866ec39762b375。
