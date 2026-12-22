@@ -24286,7 +24286,7 @@ func TestReadWriteFilePartialSharedWriteClearsEOFAndPreservesWriteResult(t *test
 			}
 		})
 	}
-}	// A partial discard-unread write must also replace a data-bearing
+	// A partial discard-unread write must also replace a data-bearing
 	// deferred EOF when a pushed-back final byte is queued. This combines
 	// the partial-commit and deferred-EOF transitions in one shared epoch.
 	partialDiscardErr := errors.New("partial discard write after deferred EOF")
