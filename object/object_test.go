@@ -15433,8 +15433,8 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		}
 		if err := file.UnreadByte(); err != nil { t.Fatalf("UnreadByte before Flush: %v", err) }
 		if err := file.Flush(); err != nil { t.Fatalf("shared Flush: %v", err) }
-		if stream.flushes != 1 || string(stream.readBytes) != "b" || len(stream.readable) != 0 || len(stream.staged) != 0 {
-			t.Fatalf("after Flush: flushes=%d readBytes=%q readable=%q staged=%q; want published b drained exactly once", stream.flushes, stream.readBytes, stream.readable, stream.staged)
+		if stream.flushes != 1 || string(stream.readBytes) != "ab" || len(stream.readable) != 0 || len(stream.staged) != 0 {
+			t.Fatalf("after Flush: flushes=%d readBytes=%q readable=%q staged=%q; want initial a plus published b consumed exactly once", stream.flushes, stream.readBytes, stream.readable, stream.staged)
 		}
 		if file.hasPending || file.canUnread || file.coalescePending || !file.eof || file.pendingErr != io.EOF || file.pendingDataEOF || !file.flushEOF || file.DataEOFOrigin() != "flushfile" || file.IsClosed() {
 			t.Fatalf("state after Flush: pending=%v canUnread=%v coalesce=%v eof=%v pendingErr=%v pendingDataEOF=%v flushEOF=%v origin=%q closed=%v; want pushback discarded and new flushfile EOF ownership", file.hasPending, file.canUnread, file.coalescePending, file.eof, file.pendingErr, file.pendingDataEOF, file.flushEOF, file.DataEOFOrigin(), file.IsClosed())
