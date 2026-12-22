@@ -397,6 +397,10 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	randomStateAtEntry := context.randomState
 	stepsAtEntry := context.steps
 	dictionariesAtEntry := append([]*object.Dictionary(nil), dictionaryStack.values...)
+	// Only structural dictionary-stack corruption is rolled back. Valid
+	// begin/end scope changes completed before a language error are observable
+	// PostScript state and must remain available to the caller.
+	dictionaryIntegrityViolation := false
 	defer func() {
 		panicValue := recover()
 		panicking := panicValue != nil
@@ -459,6 +463,12 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			context.budget = executionBudget
 			integrityChanged = true
 		}
+		if executeErr != nil && !errors.Is(executeErr, ErrExecutionLimit) || panicking {
+			// Failed programs do not consume execution budget unless they
+			// actually exhausted it. This also makes nested Execute rollback
+			// compositional when an inner language error is propagated outward.
+			context.steps = stepsAtEntry
+		}
 		if context.steps < stepsAtEntry {
 			context.steps = stepsAtEntry
 			integrityChanged = true
@@ -490,7 +500,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if integrityChanged && executeErr == nil {
 			executeErr = fmt.Errorf("vm: operator replaced an execution context stack")
 		}
-		if executeErr != nil || panicking {
+		if panicking || dictionaryIntegrityViolation {
 			for n := range dictionaryStack.values {
 				dictionaryStack.values[n] = nil
 			}
@@ -612,6 +622,9 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		var dictionaryStackErr error
 		if err := dictionaryStack.validateEntries(); err != nil {
 			dictionaryStackErr = err
+		}
+		if contextStackChanged || dictionaryStackErr != nil || dictionaryEntriesChanged {
+			dictionaryIntegrityViolation = true
 		}
 		var permanentDictionaryErr error
 		if _, err := context.permanentDictionaryDepth(); err != nil {
