@@ -8023,3 +8023,13 @@
 - 追加核查：将复合字面量中的空切片元素显式写为 `[]byte{}`，避免依赖类型省略写法；提交：`d8b7adc7d6b3283beb808b27cdb102bafa50a402`。
 
 - 最终 diff 清理：显式 `[]byte{}` 仅保留在 Increment 2393 新增循环中，恢复既有无关测试的原样；对应提交：`5c12aa043db705688cde770722fa4367ed44f635`、`02d104beccd0eb378f96c389cd743a67b38c7398`。
+
+
+## 2026-12-22 — Increment 2394：非法共享 Write 计数保留输入状态
+- 审计共享 Write 非法 writer count 路径，发现现有覆盖验证 EOF 状态，但未同时验证 wrapper pushback 与 deferred non-EOF read error。
+- 新增 `TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadError`，复用 `sharedWriteCountStream`。
+- 先读取 data+error 字节 `a` 并 UnreadByte；writer 对长度 1 的请求错误返回计数 2。断言非法计数报错、底层无数据提交、pushback/deferred error 保留且未错误开启 coalescing。
+- 随后将 writer 计数改为 1 重试，断言 pushback 与 deferred error 继续保留，读取顺序为 `a` → 原始读取错误 → `X` → EOF。
+- 未修改生产代码，未新增测试文件。
+- 测试提交：`ff2bd8ce75eddb3956667b848b74679964f74638`。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
