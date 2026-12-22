@@ -2780,3 +2780,23 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
 - Plan archive: docs/plans/2026-12-22-flushfile-publish-error-increment-2088.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2089 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the shared ReadWrite publish-then-error regression to read the published byte once before retrying flushfile.
+- [x] Verified successful retry consumes only the file operand, does not republish data, and the next read reports EOF.
+- [x] Source commit: 233c133da50ed46d2f0005b72e8c89d01419d622.
+- [x] Reused vm/vm_test.go; no production change or additional test file.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Plan archive: docs/plans/2026-12-22-flushfile-retry-no-duplicate-increment-2089.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+
+## Increment 2090 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added VM coverage for closefile when Flush fails but the underlying Close succeeds.
+- [x] Verified error propagation, full operand preservation, terminal closed state, and rejection of later Write/Flush calls.
+- [x] Verified retry consumes the retained operand without repeating endpoint operations.
+- [x] Source commit: 06895f9ac1294556a6265d043b18d7659d563b8d.
+- [x] Reused vm/vm_test.go and existing helpers; no production change or new test file.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Plan archive: docs/plans/2026-12-22-closefile-flush-error-finalization-increment-2090.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
