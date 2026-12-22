@@ -12127,3 +12127,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 同步最新 `main` 后运行 Increment 2583–2587 定向测试和 `go test ./... -count=1 -v -timeout 10s`；本轮未运行本地 Go 测试，CI 结果忽略。
 - [ ] 下一步复核 invalid Discard count 同时返回错误时 `errors.Join` 的顺序/错误文本约束，并检查是否还存在“有效正进度 + error”与 wrapper pushback 同时存在的未覆盖共享场景。
 - 完成度：deferred error 屏障、partial discard error、invalid Buffered count、invalid Discard count（含 host error）及 writer 发布顺序均有共享端点回归；执行验证待完成（约 90%）。
+
+## Increment 2588 — 修正共享 invalid Buffered count 测试的读历史断言
+
+- [x] 根据 `TestReadWriteFileSharedFlushRejectsInvalidBufferedCountPreservesPublishedBytesAndPushback` 失败日志，定位 retry 后实际 `readHistory="a"` 与断言预期 `"b"` 不一致。
+- [x] 修正断言：`b` 已由 `Buffered`/`Discard` 阶段直接从 host 缓冲区丢弃，不会经过 `File.reader.Read`，因此 host Read history 应仍为初始读取的 `a`；同时要求 readable/staged 均为空，Buffered/Discard 次数符合预期。
+- [x] 调整失败诊断文本，明确区分 Buffered Discard 与 host Read，避免将已丢弃数据误判为 Read drain。
+- [ ] 重新运行该失败用例、Increment 2586–2588 相关定向测试及完整 `go test ./... -count=1 -v -timeout 10s`；本轮通过 GitHub 源码修改，未在此环境执行 Go 测试，CI 结果忽略。
+- [ ] 后续继续审计共享端点有效正 Discard 进度并返回 error 时 pushback 保留、Unread eligibility 和 retry 的组合。
+- 完成度：invalid Buffered count 的状态断言已按实际 Buffered Discard 语义修正；重新执行验证待完成（约 92%）。
