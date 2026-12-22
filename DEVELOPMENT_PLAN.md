@@ -7591,3 +7591,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] On successful input `Flush`, explicitly retain the exhausted EOF state and clear deferred EOF, so `BytesAvailable` reports -1 immediately after the drain.
 - [ ] Run focused procedure interval `aload` and shared ReadWrite Flush tests, then object/VM/full test suites. CI ignored.
 - Status: source and regression fixture updates committed; runtime verification pending.
+
+
+## Increment 2135 — Procedure mutation atomicity test isolation
+- [x] Snapshot the complete operand stack immediately before the failing procedure `astore` operation; compare exact stack state instead of assuming a fixed depth in a shared test context.
+- [x] Apply the same exact before/after stack snapshot to the failing procedure `copy` access-precedence test.
+- [x] Make the `aload` overflow fixture deterministic by constructing its managed interval view directly and filling a two-slot operand stack before execution.
+- [ ] Run focused procedure mutation/copy and interval-view `aload` tests, then VM/object/full suites. CI ignored.
+- Status: regression tests corrected and committed; runtime verification pending.
