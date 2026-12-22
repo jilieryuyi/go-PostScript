@@ -25155,7 +25155,6 @@ func TestReadWriteFileSharedFlushRetryDrainDataAndErrorPreservesPushback(t *test
 	stream := &sharedFlushPartialDiscardStream{
 		sharedFlushAppendStream: &sharedFlushAppendStream{
 			readable: []byte("a"),
-			readErr:  readErr,
 		},
 		discardLimit:           1,
 		discardErr:             discardErr,
@@ -25173,6 +25172,9 @@ func TestReadWriteFileSharedFlushRetryDrainDataAndErrorPreservesPushback(t *test
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte before Flush: %v", err)
 	}
+	// Defer the host error until retry: the first Flush must reach the
+	// partial Buffered/Discard path before the retry drain reads c+error.
+	stream.readErr = readErr
 	if n, err := file.Write([]byte("bc")); n != 2 || err != nil {
 		t.Fatalf("Write staged bytes = %d, %v; want 2, nil", n, err)
 	}
