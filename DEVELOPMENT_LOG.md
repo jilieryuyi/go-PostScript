@@ -9101,3 +9101,11 @@
 - 复用 dualAvailabilityReader；无生产代码修改，无新增测试函数、fixture 或测试文件。
 - 测试提交：ed41c5320ab15b7ca47f51b8c48cf32d6231b4f3。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+## 2026-12-23 — Increment 2520：覆盖 BytesAvailable 的零值 Buffered fallback
+
+- 在既有 TestFileBytesAvailablePrefersUsableLenAndFallsBackToBuffered 中新增子测试，覆盖 Len=-1、Buffered=0 的组合。
+- 验证 Buffered 的零值应作为已知计数返回：初始可用量为 0；Read 一个字节后调用 UnreadByte，可用量为 1。
+- 复用 dualAvailabilityReader；无生产代码修改，无新增测试函数、fixture 或测试文件。
+- 测试提交：12d041a84e1e07d7f8db809555fa255487033169。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
