@@ -20013,6 +20013,9 @@ func TestReadWriteFileSharedFlushFailurePreservesPushbackAndDeferredReadError(t 
 			file.hasPending, file.pendingByte, file.canUnread, file.pendingErr, file.IsClosed())
 	}
 
+	// The output Flush failure is transient: allow the retry to succeed so
+	// this call reaches the input-drain phase and reports the deferred read error.
+	stream.flushErr = nil
 	if err := file.Flush(); !errors.Is(err, readErr) {
 		t.Fatalf("second Flush = %v; want deferred read error without draining input", err)
 	}
