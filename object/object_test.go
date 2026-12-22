@@ -31719,6 +31719,74 @@ func TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferred
 		t.Fatalf("Read EOF after ordinary write recovery = %d, %v; want EOF", n, err)
 	}
 
+	// Repeated ordinary writes may publish several prefixes while the
+	// pushback byte and deferred read error remain queued. Vary Read buffer
+	// sizes to ensure neither the committed prefix nor the error is reordered.
+	sequenceReadErr := errors.New("deferred read error across repeated ordinary writes")
+	firstOrdinaryWriteErr := errors.New("first ordinary write made no progress")
+	partialOrdinaryWriteErr := errors.New("second ordinary write committed a prefix")
+	ordinarySequenceStream := &sharedWriteCountStream{
+		data: []byte("a"),
+		readErr: sequenceReadErr,
+		writeCounts: []int{0, 1, 1},
+		writeErrors: []error{firstOrdinaryWriteErr, partialOrdinaryWriteErr, nil},
+	}
+	ordinarySequenceFile, err := NewFile(ordinarySequenceStream, ordinarySequenceStream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := ordinarySequenceFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("ordinary sequence data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := ordinarySequenceFile.UnreadByte(); err != nil {
+		t.Fatalf("ordinary sequence UnreadByte = %v", err)
+	}
+	if n, err := ordinarySequenceFile.Write([]byte("xy")); n != 0 || !errors.Is(err, firstOrdinaryWriteErr) {
+		t.Fatalf("first ordinary zero-progress write = %d, %v; want 0 and writer error", n, err)
+	}
+	if !ordinarySequenceFile.hasPending || ordinarySequenceFile.pendingByte != 'a' ||
+		ordinarySequenceFile.coalescePending || !errors.Is(ordinarySequenceFile.pendingErr, sequenceReadErr) {
+		t.Fatalf("state after first ordinary write: pending=%v byte=%q coalesce=%v pendingErr=%v; want pushback and deferred error retained without coalescing",
+			ordinarySequenceFile.hasPending, ordinarySequenceFile.pendingByte, ordinarySequenceFile.coalescePending, ordinarySequenceFile.pendingErr)
+	}
+	if n, err := ordinarySequenceFile.Write([]byte("xy")); n != 1 || !errors.Is(err, partialOrdinaryWriteErr) {
+		t.Fatalf("second ordinary partial write = %d, %v; want 1 and writer error", n, err)
+	}
+	if n, err := ordinarySequenceFile.Write([]byte("z")); n != 1 || err != nil {
+		t.Fatalf("third ordinary write = %d, %v; want 1, nil", n, err)
+	}
+	if !ordinarySequenceFile.hasPending || ordinarySequenceFile.pendingByte != 'a' ||
+		!ordinarySequenceFile.coalescePending || !errors.Is(ordinarySequenceFile.pendingErr, sequenceReadErr) {
+		t.Fatalf("state after repeated ordinary writes: pending=%v byte=%q coalesce=%v pendingErr=%v; want pushback, coalescing permission, and original deferred error",
+			ordinarySequenceFile.hasPending, ordinarySequenceFile.pendingByte, ordinarySequenceFile.coalescePending, ordinarySequenceFile.pendingErr)
+	}
+	if available, err := ordinarySequenceFile.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable before ordinary sequence pushback = %d, %v; want pushback only", available, err)
+	}
+	var ordinarySequenceBuffer [4]byte
+	if n, err := ordinarySequenceFile.Read(ordinarySequenceBuffer[:]); n != 1 || err != nil || ordinarySequenceBuffer[0] != 'a' {
+		t.Fatalf("large Read of ordinary sequence pushback = %d, %q, %v; want 1, a, nil before deferred error", n, ordinarySequenceBuffer[:], err)
+	}
+	if ordinarySequenceFile.hasPending || ordinarySequenceFile.coalescePending {
+		t.Fatalf("state after ordinary sequence pushback: pending=%v coalesce=%v; want both cleared", ordinarySequenceFile.hasPending, ordinarySequenceFile.coalescePending)
+	}
+	if n, err := ordinarySequenceFile.Read(one[:]); n != 0 || !errors.Is(err, sequenceReadErr) {
+		t.Fatalf("ordinary sequence deferred error = %d, %v; want original read error", n, err)
+	}
+	if available, err := ordinarySequenceFile.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after ordinary sequence deferred error = %d, %v; want two committed bytes", available, err)
+	}
+	if n, err := ordinarySequenceFile.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
+		t.Fatalf("small Read of first committed prefix = %d, %q, %v; want 1, x, nil", n, one[0], err)
+	}
+	var ordinaryTail [2]byte
+	if n, err := ordinarySequenceFile.Read(ordinaryTail[:]); n != 1 || err != nil || ordinaryTail[0] != 'z' {
+		t.Fatalf("larger Read of final committed prefix = %d, %q, %v; want 1, z, nil", n, ordinaryTail[:], err)
+	}
+	if n, err := ordinarySequenceFile.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read EOF after repeated ordinary writes = %d, %v; want EOF", n, err)
+	}
+
 }
 
 
