@@ -6983,3 +6983,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no new test file or production change.
 - [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
 - Plan archive: docs/plans/2026-12-22-shared-readwrite-interleaving-increment-2070.md.
+
+## Increment 2071 — Concurrent Flush/Close serialization
+- [x] Verify Close waits for an in-flight Flush holding the File mutex.
+- [x] Verify a failed concurrent Flush returns its error while Close still proceeds.
+- [x] Verify Close flushes and closes once after the in-flight Flush; repeated Close is idempotent.
+- [x] Reuse vm/vm_test.go; no production change or extra test file.
+- [ ] Run focused/full Go tests, Race, configured Fuzz, Vet, coverage, and inspect/repair hosted CI.
+- Plan archive: docs/plans/2026-12-22-concurrent-flush-close-serialization-increment-2071.md.
