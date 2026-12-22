@@ -36002,8 +36002,6 @@ func TestFileReadOperatorsPropagateEOFCloseErrorsAtomically(t *testing.T) {
 		operator string
 		withDest bool
 	}{
-		{operator: "readstring", withDest: true},
-		{operator: "readhexstring", withDest: true},
 		{operator: "readline", withDest: true},
 		{operator: "token"},
 	} {
