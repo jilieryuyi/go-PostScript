@@ -24946,6 +24946,9 @@ func TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadErr
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'Y' {
 		t.Fatalf("Read committed retry suffix = %d, %q, %v; want Y", n, one[0], err)
 	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'Z' {
+		t.Fatalf("Read trailing committed output = %d, %q, %v; want Z", n, one[0], err)
+	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after committed output = %d, %v; want EOF", n, err)
 	}
