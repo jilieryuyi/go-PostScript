@@ -11642,3 +11642,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用现有测试函数与 fixture；无新增文件、测试函数或 fixture，无生产代码修改。
 - [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归断言与文档已提交，Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2541 — 部分写入与后缀重试之间的空写/查询稳定性
+
+- [x] 在新 epoch 的 `RS` 部分写入提交 R 后、后缀 S 重试前，插入普通零长度 Write 与 WriteDiscardingUnread 零长度调用。
+- [x] 重复调用 BytesAvailable，验证始终只报告已提交前缀 R（值 1）。
+- [x] 验证空写和可用量查询不改变 endpoint 数据、EOF/deferred EOF 状态，也不消耗后缀重试所需的 writer count/error 脚本。
+- [x] 随后正常重试 S，沿用既有 R/S 顺序与 EOF 断言。
+- [x] 复用既有测试函数/fixture，无新增文件、测试函数或 fixture，无生产代码修改。
+- [ ] 专项测试、`go test ./object -count=1`、`go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归断言与文档已提交，Go 运行验证待本地执行（约 85%）。
