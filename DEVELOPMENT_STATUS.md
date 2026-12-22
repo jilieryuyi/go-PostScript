@@ -3247,3 +3247,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused/full Go tests not run in this environment; CI ignored.
 - Test commit: 10706fef3b4d9342e825b8e2b0301b6f12b4091b.
 - Plan: docs/plans/2026-12-22-reconcile-repeated-string-reader-eof-lifecycle-increment-2157.md.
+
+
+### Increment 2157 correction — VERIFIED IN REMOTE SOURCE
+- [x] Fixed the remaining stale readstring EOF assertion in TestRepeatedFlushFileAndReadOperatorsAtEOF.
+- [x] Confirmed both readstring and readhexstring EOF assertions now require open / zero Close calls, followed by one explicit Close.
+- [ ] Go tests not run locally; CI ignored.
+- Follow-up test commit: 12a037dd8759a55c81c48d6466baa894b7f80827.
