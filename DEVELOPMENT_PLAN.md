@@ -7584,3 +7584,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Recheck the reported nested-copy failure location against current main; reported line 45972 is now the source operand Push error check, not the atomicity assertion. The submitted test already snapshots both operands after pushing them and immediately before copy.
 - [ ] Run focused shared ReadWrite Flush tests and nested interval copy test, then VM/object/full suites. CI ignored.
 - Status: EOF state fix committed; runtime verification pending.
+
+
+## Increment 2134 — Aload overflow fixture and Flush EOF finalization
+- [x] Correct the `aload` overflow test to configure operand-stack capacity as the first `NewExecutionContext` argument; use a limit that permits initial operands but rejects the expanded result.
+- [x] On successful input `Flush`, explicitly retain the exhausted EOF state and clear deferred EOF, so `BytesAvailable` reports -1 immediately after the drain.
+- [ ] Run focused procedure interval `aload` and shared ReadWrite Flush tests, then object/VM/full test suites. CI ignored.
+- Status: source and regression fixture updates committed; runtime verification pending.
