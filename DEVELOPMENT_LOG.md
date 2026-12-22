@@ -8663,3 +8663,10 @@
 - 复用 sequenceFileReader/fileReadResult，未新增测试文件；本增量不改生产逻辑。
 - 测试提交：c876d9f287714f8a923b09f21abeb5421e128c08。
 - Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2471：无 pushback 的部分 Flush 读取错误撤销 unread 资格
+- 用户报告 TestFileFlushInvalidatesUnreadAfterPartialInputProgress/reader_drain_returns_data_and_error 失败。远程 main 的 Flush drain 分支显示，n>0 且非 EOF 错误时无条件保留 canUnread，与该测试要求的“底层输入已推进则旧 unread 历史失效”冲突。
+- 修正 object/file.go：数据伴随非 EOF 错误时，只有 drain 前快照表明存在 unread-eligible pushback 且 pushback 仍排队，才保留 canUnread；没有 pushback 时撤销 canUnread。保留 Increment 2469 对首次 drain 错误与 pushback 的恢复逻辑。
+- 生产提交：4e9132a366a9e18dad792a4f6f18d70e578403c4。
+- 复用既有失败测试，无新增测试文件；Go 测试尚未执行，CI 结果忽略。
