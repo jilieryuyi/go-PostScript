@@ -25636,6 +25636,60 @@ func TestReadWriteFileSharedPartialFlushRetryPreservesPushbackAndDeferredDataEOF
 	}
 }
 
+func TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder(t *testing.T) {
+	flushErr := errors.New("repeated shared partial publication failure")
+	stream := &sharedFlushAppendStream{
+		staged:     []byte("old"),
+		flushErr:   flushErr,
+		flushLimit: 1,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil { t.Fatal(err) }
+
+	if err := file.Flush(); !errors.Is(err, flushErr) {
+		t.Fatalf("first Flush = %v; want partial publication error", err)
+	}
+	if string(stream.readable) != "o" || string(stream.staged) != "ld" {
+		t.Fatalf("after first partial Flush: readable=%q staged=%q; want o/ld", stream.readable, stream.staged)
+	}
+	if n, err := file.Write([]byte("!")); n != 1 || err != nil {
+		t.Fatalf("first interleaved Write = %d, %v; want 1, nil", n, err)
+	}
+	if string(stream.staged) != "ld!" {
+		t.Fatalf("staged bytes after first append = %q; want ld!", stream.staged)
+	}
+
+	if err := file.Flush(); !errors.Is(err, flushErr) {
+		t.Fatalf("second Flush = %v; want partial publication error", err)
+	}
+	if string(stream.readable) != "ol" || string(stream.staged) != "d!" {
+		t.Fatalf("after second partial Flush: readable=%q staged=%q; want ol/d!", stream.readable, stream.staged)
+	}
+	if n, err := file.Write([]byte("?")); n != 1 || err != nil {
+		t.Fatalf("second interleaved Write = %d, %v; want 1, nil", n, err)
+	}
+	if string(stream.staged) != "d!?" {
+		t.Fatalf("staged bytes after second append = %q; want d!?", stream.staged)
+	}
+
+	stream.flushErr = nil
+	stream.flushLimit = 0
+	if err := file.Flush(); err != nil { t.Fatalf("final Flush = %v; want nil", err) }
+	if stream.flushes != 3 || len(stream.readable) != 0 || len(stream.staged) != 0 {
+		t.Fatalf("after final Flush: flushes=%d readable=%q staged=%q; want 3 and empty buffers", stream.flushes, stream.readable, stream.staged)
+	}
+	if got := string(stream.readBytes); got != "old!?" {
+		t.Fatalf("shared endpoint bytes drained = %q; want old!? exactly once and in order", got)
+	}
+	if !file.eof || file.pendingErr != io.EOF || !file.WasFlushedToEOF() || file.IsClosed() {
+		t.Fatalf("final state: eof=%v pendingErr=%v flushedToEOF=%v closed=%v; want stable Flush EOF and open file", file.eof, file.pendingErr, file.WasFlushedToEOF(), file.IsClosed())
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after final Flush = %d, %v; want stable EOF", n, err)
+	}
+}
+
 func TestReadWriteFileSharedWriteAfterPartialFlushFailurePreservesPublishedOrder(t *testing.T) {
 	flushErr := errors.New("shared partial publication failed")
 	stream := &sharedFlushAppendStream{
