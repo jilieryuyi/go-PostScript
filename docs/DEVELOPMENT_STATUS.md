@@ -9632,3 +9632,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Existing tests cover lifecycle, errors, cleanup, and concurrency; no source/test changes.
 - [ ] Local Go tests remain unexecuted via the GitHub repository interface. CI ignored.
 - Completion: static implementation/test audit 100%; runtime verification pending.
+
+
+## 2026-12-23 File readline recovery marker 增量 2505
+- [x] 审查 `MarkReadLineErrorRecovery` / `ConsumeReadLineErrorRecovery` 的 nil、closed 与 one-shot 状态转换。
+- [x] 在既有 `object/object_test.go` 增加成功消费、重复消费、重复设置及重新设置后再次消费的回归。
+- [x] 复用现有测试文件；无新增文件、fixture 或生产代码改动。
+- [ ] 定向 Object 测试及全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行；不据此声明通过。
+- [x] 忽略 CI 结果。
+- 完成度：静态审查和回归编写 100%；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-file-readline-recovery-marker-increment-2505.md`。
