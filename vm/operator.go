@@ -4772,9 +4772,9 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// but does not mean the requested destination was completely filled by
 	// a complete pair of input digits.
 	filled := false
-	// Preserve EOF ownership from token/readline. Close on immediate EOF,
-	// or when this same operator observes a deferred EOF it owned from an
-	// earlier exact-fit read. EOF after partial input remains caller-owned.
+	// Preserve EOF ownership from token/readline. A data+EOF result first
+	// produced by this invocation is also owned here, including after partial
+	// hexadecimal input or an unmatched high nibble.
 	dataEOFOrigin := file.DataEOFOrigin()
 	flushedEOF := file.WasFlushedToEOF()
 	inheritedDeferredEOF := flushedEOF || (dataEOFOrigin != "" && dataEOFOrigin != "readhexstring")
@@ -4985,8 +4985,9 @@ func operatorReadString(c *ExecutionContext) error {
 
 	// A deferred data+EOF condition already present at entry belongs to
 	// the operator that consumed that input (for example token/readline).
-	// Close on immediate EOF or this operator's previously deferred EOF,
-	// but leave EOF after partial input to the caller.
+	// Also recognize data+EOF first produced by this invocation: the final
+	// bytes are delivered before EOF, but this operator still owns that EOF
+	// and must propagate any host Close error.
 	dataEOFOrigin := file.DataEOFOrigin()
 	flushedEOF := file.WasFlushedToEOF()
 	inheritedDeferredEOF := flushedEOF || (dataEOFOrigin != "" && dataEOFOrigin != "readstring")
