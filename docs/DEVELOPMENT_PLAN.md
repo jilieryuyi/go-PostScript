@@ -8866,3 +8866,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 忽略 CI 结果。
 - [x] 远程复核测试更新及当前 main 的 WriteDiscardingUnread 调用路径。
 - 完成度：断言修正与远程静态复核完成；运行验证待执行（约 90%）。
+
+
+### Increment 2467 — 区分共享与非共享端点的非法 Write 历史失效语义
+
+- [x] 分析宿主 Reader/Writer 测试与共享 ReadWrite 测试的不同契约：非共享 host writer 的失败写入尝试会使先前 UnreadByte 历史失效；共享端点非法 count 不代表有效提交，必须保留 pushback、deferred EOF 与 unread 资格。
+- [x] 修复 object/file.go：Writer 返回负数或超出输入长度时，仅在 !sharedIO 且非 discard-unread（discard-unread 已提前撤销资格）时撤销 canUnread；共享端点普通 Write 保留该资格。
+- [x] 保留 WriteDiscardingUnread 的早期资格撤销逻辑，确保非法计数及附带 Writer error 时仍符合 discard 语义。
+- [x] 复用现有 object/object_test.go 中宿主 Writer 与共享端点回归用例，无新增测试文件；未为掩盖失败而放宽断言。
+- [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前通过 GitHub 远程文件操作提交，未执行本地测试。
+- [x] 忽略 CI 结果。
+- [x] 远程复核生产代码提交及 main 分支状态。
+- 完成度：生产逻辑修复及远程静态复核完成；运行验证待执行（约 90%）。
