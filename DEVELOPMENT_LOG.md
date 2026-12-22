@@ -8612,3 +8612,10 @@
 - 再次核对 object/file.go 的 deferred non-EOF error 与 partial Discard 分支，确认当前 main 包含 canUnread=false 状态转换；三个相关回归测试断言也与该语义一致。
 - 远程 GitHub 文件连接器不能执行 Go 命令，因此 focused/full Go tests 仍标记为待本地执行；按要求不读取或采用 CI 结果。
 - 文档提交：4009bfe332fe6b2406c76602969327785759b220。
+
+
+## 2026-12-23 — Increment 2464：补强 Flush 本次 drain data+error 的 unread eligibility 回归断言
+- 静态复核发现既有 TestFileFlushRecoversAfterDataAndErrorFromSameRead 验证了 pending byte 保留和 Flush 重试，但没有直接断言 canUnread 的关键语义。
+- 为失败后的状态断言补充 canUnread=true，并将该字段加入失败诊断。该断言锁定“错误由当前 Flush drain 的 Read 新产生”这一场景，避免后续将其误改成与 Flush 入口前已存在 deferred error 相同的失效策略。
+- 仅修改现有 object/object_test.go，无新增测试文件及生产代码变更。
+- 测试提交：619c3043ce460d106e8ded065cfac074a3df56c1；本地 Go 测试未执行，CI 结果忽略。
