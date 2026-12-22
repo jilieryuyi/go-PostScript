@@ -8604,3 +8604,11 @@
 - Buffered Discard 只要 discarded>0，无论 wrapper pending 是否仍在，都撤销 canUnread，因为底层读取历史已推进。
 - 保留另一条明确语义：若本次 Read drain 自身返回数据+错误，且 wrapper pushback 仍排队，则不撤销该 pending 字节对应的 unread eligibility。这样区分“错误先于 Flush”与“错误由本次 drain 产生”。
 - 复用 object/object_test.go 既有测试，不新增测试文件；本地 focused/full tests 尚未执行，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2463 follow-up：补齐开发状态中的源码提交引用
+- 复核 main 分支 HEAD 与 Increment 2461–2463 的 Git 提交链，确认三个源码提交均已进入当前 main。
+- 将 DEVELOPMENT_STATUS.md 中三个仍标记为 pending 的 Source commit 分别补齐为 9a7ef02bcac2bb00c6698175c7aca7d46ba2d469、b1fe714ed7ddb5081119c51d4d33459bcc6d7d54、6a69081756e70d96114f94313a0d192cd657f773。
+- 再次核对 object/file.go 的 deferred non-EOF error 与 partial Discard 分支，确认当前 main 包含 canUnread=false 状态转换；三个相关回归测试断言也与该语义一致。
+- 远程 GitHub 文件连接器不能执行 Go 命令，因此 focused/full Go tests 仍标记为待本地执行；按要求不读取或采用 CI 结果。
+- 文档提交：4009bfe332fe6b2406c76602969327785759b220。
