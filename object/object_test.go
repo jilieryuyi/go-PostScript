@@ -24239,12 +24239,15 @@ func TestReadWriteFilePreservesPushbackWhenSuccessfulWriteClearsDeferredEOF(t *t
 func TestReadWriteFilePartialSharedWriteClearsEOFAndPreservesWriteResult(t *testing.T) {
 	writeErr := errors.New("partial shared write failure")
 	tests := []struct {
-		name     string
-		writeErr error
-		wantErr  error
+		name       string
+		discard    bool
+		writeErr   error
+		wantErr    error
 	}{
-		{name: "partial write with error", writeErr: writeErr, wantErr: writeErr},
-		{name: "partial write without error", wantErr: io.ErrShortWrite},
+		{name: "ordinary write with error", writeErr: writeErr, wantErr: writeErr},
+		{name: "ordinary short write", wantErr: io.ErrShortWrite},
+		{name: "discard-unread write with error", discard: true, writeErr: writeErr, wantErr: writeErr},
+		{name: "discard-unread short write", discard: true, wantErr: io.ErrShortWrite},
 	}
 
 	for _, tt := range tests {
@@ -24259,15 +24262,21 @@ func TestReadWriteFilePartialSharedWriteClearsEOFAndPreservesWriteResult(t *test
 				t.Fatalf("initial Read = %d, %v; want EOF", n, err)
 			}
 
-			n, err := file.Write([]byte("xy"))
-			if n != 1 || !errors.Is(err, tt.wantErr) {
-				t.Fatalf("partial Write = %d, %v; want 1, %v", n, err, tt.wantErr)
+			var n int
+			if tt.discard {
+				n, err = file.WriteDiscardingUnread([]byte("xy"))
+			} else {
+				n, err = file.Write([]byte("xy"))
 			}
-			if file.eof || file.pendingErr != nil {
-				t.Fatalf("state after partial Write: eof=%v pendingErr=%v; want cleared read EOF", file.eof, file.pendingErr)
+			if n != 1 || !errors.Is(err, tt.wantErr) {
+				t.Fatalf("partial write = %d, %v; want 1, %v", n, err, tt.wantErr)
+			}
+			if file.eof || file.pendingErr != nil || file.canUnread {
+				t.Fatalf("state after partial write: eof=%v pendingErr=%v canUnread=%v; want cleared read EOF and revoked unread eligibility",
+					file.eof, file.pendingErr, file.canUnread)
 			}
 			if available, err := file.BytesAvailable(); available != 1 || err != nil {
-				t.Fatalf("BytesAvailable after partial Write = %d, %v; want 1, nil", available, err)
+				t.Fatalf("BytesAvailable after partial write = %d, %v; want 1, nil", available, err)
 			}
 			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
 				t.Fatalf("Read partially written byte = %d, %q, %v; want 1, x, nil", n, one[0], err)
@@ -24278,7 +24287,6 @@ func TestReadWriteFilePartialSharedWriteClearsEOFAndPreservesWriteResult(t *test
 		})
 	}
 }
-
 
 func TestReadWriteFileCloseReleasesPushbackAndDeferredEOFAfterFlushFailure(t *testing.T) {
 	flushErr := errors.New("close output flush failure")
