@@ -3104,3 +3104,9 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Ordinary failures preserve operator operands; panic failures restore the Execute-entry operand snapshot.
 - [x] Random state still rolls back for every failed Execute.
 - [ ] Focused and full local Go tests pending. CI ignored.
+
+
+## Increment 2142 — ORDINARY ERROR OPERAND SEMANTICS
+- [x] Document panic-only operand snapshot restoration accurately.
+- [x] Add coverage for caller + in-flight operands surviving an ordinary ErrUndefinedName and successful interpreter reuse.
+- [ ] Focused and full local Go tests pending. CI ignored.
