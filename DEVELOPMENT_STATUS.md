@@ -5431,3 +5431,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 仅扩展 object/object_test.go 既有测试函数并复用 sharedWriteCountStream；无生产代码、新测试函数、fixture 或测试文件。
 - 测试提交：d79b5c147ad2c66c44ea2b51cc899b44ed0b5a24。
 - [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2508 — TEST EXTENDED / GO TEST RUN PENDING
+- 扩展既有 deferred read error/discard-unread 测试，覆盖连续非法 writer count：先负数计数，再超出输入长度的计数；两次均附带各自 writer error。
+- 验证每次非法计数后 pushback 与原始 deferred read error 保留、pendingDataEOF=false、canUnread=false，且错误保留 invalid-count 诊断与 writer error identity。
+- 验证连续非法计数后有效写入恢复，清除 pushback但保留 deferred read error；错误只交付一次，BytesAvailable/Read 顺序正确，最终 EOF。
+- 仅扩展 object/object_test.go 既有测试函数并复用 sharedWriteCountStream；无生产代码、新测试函数、fixture 或测试文件。
+- 测试提交：2405a793b055b6744d66d168021537cafe3437a9。
+- [ ] 专项、object 包及全仓 Go 测试待本地执行；CI 结果忽略。完成度约 85%。
