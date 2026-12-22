@@ -175,7 +175,12 @@ func (f *File) Read(p []byte) (int, error) {
 		p[0] = f.pendingByte
 		f.hasPending = false
 		f.lastReadByte = p[0]
-		f.canUnread = true
+		// Keep the existing unread-history validity. Discard or another
+		// host-side position change may have invalidated it while this
+		// wrapper byte was queued; delivering pushback must not resurrect
+		// that stale host-read history. A subsequent successful host Read
+		// establishes a fresh UnreadByte opportunity.
+
 		// A shared endpoint normally returns pushback alone so newly
 		// appended bytes remain ordered on the next Read. When a write or
 		// writer Flush explicitly reopened an EOF epoch, coalescePending
