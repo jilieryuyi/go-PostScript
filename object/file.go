@@ -388,7 +388,10 @@ func (f *File) Write(p []byte) (int, error) {
 	if len(p) == 0 {
 		return 0, nil
 	}
+	// A write supersedes wrapper-level read history. In particular, do not
+	// replay a byte pushed back before writing to a shared endpoint.
 	f.canUnread = false
+	f.hasPending = false
 	n, err := f.writer.Write(p)
 	if n < 0 || n > len(p) {
 		countErr := fmt.Errorf("object: writer returned invalid count %d for buffer length %d", n, len(p))
