@@ -9835,3 +9835,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：根因定位、回归断言修正和静态审查完成，运行验证待执行（约 80%）。
 - 修复提交：81173f60c85bf2379931031d74b073bac8795ba4。
 - 计划归档：docs/plans/2026-12-22-shared-repeated-partial-flush-eof-state-increment-2374.md。
+
+## Increment 2375 — 共享 Pushback 合并读取在非法 Reader 返回数量后恢复
+
+- [x] 审计既有非法 Reader count 测试：原用例只覆盖 FileReadOnly，未覆盖共享 ReadWrite 端点在 EOF epoch 重开后的 pushback coalescing 路径。
+- [x] 在 object/object_test.go 现有 File.Read 测试组新增 TestReadWriteFileSharedPushbackCoalescingRestoresAfterInvalidReaderCount。
+- [x] 扩展既有 sequenceThenInvalidReader fixture 支持追加写入；保留原只读用例的既有调用序列和预期。
+- [x] 验证共享 ReadWrite 写入后 pushback/coalescing 已启用；合并 Read 遇到非法底层读取数量时返回错误并完整恢复 pushback 与 coalescing 状态。
+- [x] 验证后续重试按 ab 顺序合并交付，成功消费后清除 pushback/coalescing，最终稳定到达 EOF。
+- [x] 仅修改 object/object_test.go，未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s 待本地执行；忽略 CI 结果。
+- 完成度：回归用例与 fixture 已提交，静态审查完成；运行验证待执行（约 80%）。
+- 测试提交：45f3af69922d4a0bc61cb9b79b37ad6e286df8c0。
