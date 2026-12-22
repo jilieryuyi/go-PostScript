@@ -395,10 +395,30 @@ func (f *File) Flush() error {
 		if f.reader == nil {
 			return fmt.Errorf("object: file is not readable")
 		}
-		// A deferred non-EOF error means the stream could not be drained to
-		// EOF. Report it without dropping wrapper pushback or the deferred error.
+		// A deferred non-EOF error means the previous Read delivered data
+		// together with an error. Flush makes one recovery read so a transient
+		// reader can advance, but reports the original error and preserves
+		// wrapper pushback; a later Flush can then finish draining the stream.
 		if f.pendingErr != nil && f.pendingErr != io.EOF {
-			return f.pendingErr
+			deferredErr := f.pendingErr
+			f.pendingErr = nil
+			probe := make([]byte, 32*1024)
+			n, readErr := f.reader.Read(probe)
+			if n < 0 || n > len(probe) {
+				countErr := fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(probe))
+				if readErr != nil {
+					return errors.Join(deferredErr, countErr, readErr)
+				}
+				return errors.Join(deferredErr, countErr)
+			}
+			if readErr == io.EOF {
+				f.eof = true
+				f.pendingErr = io.EOF
+			}
+			if readErr != nil && readErr != io.EOF {
+				return errors.Join(deferredErr, readErr)
+			}
+			return deferredErr
 		}
 		if f.pendingErr != io.EOF && !f.eof {
 			// Discard already-prefetched bytes first, then drain the remaining
