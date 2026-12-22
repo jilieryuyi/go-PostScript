@@ -8072,3 +8072,13 @@
 - 未修改生产代码，未新增测试文件。
 - 测试提交：ef4f54cca88bbb0096ae3fd21eee628021ab5ba0。
 - 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不宣称测试通过。
+
+
+## 2026-12-22 — Increment 2407：非法 discard-unread 写入后 Flush 被延迟读取错误阻塞
+- 继续审计 Increment 2406 的非法计数、Pushback 与 deferred non-EOF read error 组合，补足其间调用 Flush 的状态交错。
+- 扩展既有 TestFileWriteDiscardingUnreadInvalidCountPreservesPushbackAndDeferredReadError：非法 writer count 后调用 Flush，要求返回原 deferred read error。
+- 断言 Flush 不消费 pushback、不清除延迟错误、不关闭 File，并撤销 UnreadByte eligibility。
+- 保留有效写入重试后 pushback 仅在正数提交时丢弃、延迟错误先于输出交付的断言。
+- 仅修改 object/object_test.go，未修改生产代码、未新增测试文件。
+- 提交：79db9b0761e41cabe6a52acc163102d810784c8d。
+- 本轮未执行本地 Go 测试；定向及全仓运行验证待执行。CI 结果忽略，不声称测试通过。
