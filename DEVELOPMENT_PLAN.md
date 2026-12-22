@@ -13634,6 +13634,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证退出前副作用保留、各层 stopped 与 repeat 过程体退出后哨兵丢弃，repeat 后外层程序继续执行。
 - [x] 检查操作数顺序、执行栈长度、backing slots 清零及 context 执行栈引用恢复。
 - [x] 复用现有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
+- 完成度：100%（实现、静态核对及用户反馈全量运行验证均完成）。
+- Test commit: `b5f7ab89b484fbcfeb9b2da12ad0ed57329eb1a7`。
+
+
+### Increment 2695 — 用户反馈验证通过
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，十二层 stopped → repeat 回归用例验证通过；不重复执行。
+- [x] Increment 2695 完成运行验证，完成度：100%。CI 结果忽略。
+
+## Increment 2696 — 十二层 stopped 内层 for exit 保留外层 repeat/forall
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitInsideForAcrossTwelveStoppedScopesPreservesRepeatAndForall`，复用既有嵌套 for/repeat/forall 回归结构。
+- [x] 将 for 放入十二层 stopped 中，验证 exit 只终止最近的 for，不错误终止外层 repeat 或 forall。
+- [x] 验证十二层 stopped 均正常完成并按顺序保留 false 结果及各层后续哨兵值；repeat 两轮和 forall 两个元素继续执行。
+- [x] 检查操作数完整顺序、执行栈清理、backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用现有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
 - [ ] 等待用户提供全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
 - 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
-- Test commit: `b5f7ab89b484fbcfeb9b2da12ad0ed57329eb1a7`。
+- Test commits: `df7c6e85135ebaec139a0ba3c1eb9dea74ce0d00`, `9cb316fa5ab3553f25c73943a35e21d00a87e6e3`。
