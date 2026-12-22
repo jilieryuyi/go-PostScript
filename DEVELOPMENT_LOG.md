@@ -8804,3 +8804,12 @@
 - 复用 blockingSharedReadWriteFile；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
 - 测试提交：95f435cd615533102bf0b26081141a32ef88c64e。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2486：UnreadByte 与共享 WriteDiscardingUnread 并发串行化
+- 对照现有 Read/BytesAvailable/Close 与共享 WriteDiscardingUnread 的并发测试，确认 UnreadByte 缺少与该独立写入入口的直接交错覆盖。
+- 新增 TestFileUnreadByteSerializesWithInFlightSharedWriteDiscardingUnread：先读取一个字节建立 UnreadByte 资格，再阻塞共享 WriteDiscardingUnread 并发调用 UnreadByte。
+- 验证 UnreadByte 在写入期间不能提前返回；写入完成后因 discard-unread 已撤销资格而返回预期错误，且无 pushback 状态残留。
+- 复用 blockingSharedReadWriteFile；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
+- 测试提交：426e3724f48259beb5e0b51ae1d12835ac159c91。
+- Go 测试尚未执行；CI 结果按要求忽略。
