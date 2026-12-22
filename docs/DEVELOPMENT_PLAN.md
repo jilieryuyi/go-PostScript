@@ -8219,3 +8219,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 确认本地执行目录已同步至上述 main 提交，并检查 `git rev-parse HEAD`、`git status --short`。
 - [ ] 在同步后的工作区重新运行三个定向用例，再运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：远端 main 源码核对完成；本轮未发现可在当前 main 上复现的对应源码缺陷，需先排除本地工作区版本不一致。
+
+### Increment 2269 — token 最后一个无分隔符对象拥有 EOF
+
+- [x] 修正文件 token 在 EOF 终止最后一个完整对象时的所有权：若 token 缓冲区末尾没有空白分隔符，EOF 是该 token 完成所必需的，应由本次 token 关闭 host-owned endpoint。
+- [x] 在返回 token 之前执行 Close，并将 Close 错误返回给 operator，确保 operand stack 保持原样。
+- [x] 保留带尾随空白的行为：token 已由分隔符完成时，不提前消费/关闭延迟 EOF，交给下一次流操作。
+- [x] 覆盖现有 BOS 后 ASCII token 短读场景及 partial EOF Close 错误用例；测试仍集中在 `vm/vm_test.go`，不新增测试文件。
+- [ ] 定向验证 `TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken`、`TestTokenFileOperatorPropagatesEOFCloseErrorAtomically`，以及 token 后 read/readline 的延迟 EOF 所有权用例。
+- [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：生产逻辑修复已提交；Go 测试结果待本地工作区验证。
