@@ -7096,3 +7096,13 @@
 - 报告中的旧 lookahead 测试名在当前 main 已不存在；当前为 TestReaderLookaheadDefersEOFCloseErrorUntilNextRead。token → read 重试断言和 closed-file guard 均在当前源码中存在，报告的 nil 重试结果与当前提交源码不一致，需要确保测试运行于最新 main。
 - 测试提交：c71a933655da04c730fc5734780684a474237c50。Go 测试尚未执行；忽略 CI。
 - 计划：docs/plans/2026-12-22-bytesavailable-known-zero-before-deferred-eof-increment-2165.md。
+
+
+## 2026-12-22 — Increment 2166：区分正常关闭与 Close 失败的终态
+- 用户报告的失败揭示：仅凭 IsClosed 无法区分正常关闭和 EOF 自动 Close 返回 host error 后的终态。之前统一将 closed file 作为错误，会破坏正常关闭文件的 read=false 兼容行为；统一当 EOF 又会吞掉 Close error。
+- object.File 新增 closeErr 状态及 CloseError()，保留 flush/close 单错或 errors.Join 结果，即使底层 endpoints 已释放也可读取。
+- readStreamByteWithEOFPolicy：正常关闭的可读文件返回 io.EOF；终态 Close 失败的文件返回包含原始 Close error 的 closed-file 错误。
+- TestReadLineOperatorRecoversAfterEOFCloseError 改为要求重试返回 closed-file 错误，并确认操作数不变。TestClosedFileOperatorBehaviorMatrix 的正常关闭 read=false 行为不需改动。CR lookahead 仍使用延迟 EOF 语义；报告中的旧 TestReaderLookaheadRecoversAfterEOFCloseError 在当前 main 不存在。
+- 提交：object a34054a9e76624c8c0d19e9a9f59650d1e7cd20b；VM e3bd1f706e5c89970fedd1adcf9d7b17f1de8d36；测试 8a25d8618585b8569ce90075228793f50dd44de7。
+- Go 测试尚未实际执行；忽略 CI。
+- 计划：docs/plans/2026-12-22-distinguish-normal-and-failed-file-close-increment-2166.md。
