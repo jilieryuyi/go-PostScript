@@ -8249,3 +8249,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 定向验证 `TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic` 及 EOF Close 错误相关用例。
 - [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：修复已提交；测试待本地验证。
+
+### Increment 2272 — 复合 token 错配闭合符号必须报错
+
+- [x] 修正 `scanOneToken` 对复合对象遇到错误闭合符号时仅提前结束扫描、却仍可能把不完整前缀当作有效对象的问题。
+- [x] 遇到与当前复合层级不匹配的闭合符号时明确返回解析错误；流式扫描继续读取到 EOF 后由 EOF 错误路径关闭文件。
+- [x] 保持 operand stack 原子性，并复用 `TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic` 中的数组、过程、字典错配用例。
+- [ ] 定向验证 `TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic`，以及不完整复合对象的正常 EOF/Close 错误用例。
+- [ ] 运行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：修复已提交；测试待本地验证。
