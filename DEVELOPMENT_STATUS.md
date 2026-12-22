@@ -6138,3 +6138,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Commits: `3230a43a766dbcd59b850ebca79b7ff17263d4ff`、`52240585df62a6157cf3b99bec550756e6bae096`。
 - [ ] 本地定向及全量 Go 测试待执行；当前连接方式不能运行 Go shell。CI 结果忽略。
 - 完成度：代码与断言修复已提交；测试执行验证待完成（约 90%）。
+
+
+## Increment 2642 — forall/repeat/stopped 反向嵌套中的 exit
+- [x] 覆盖 forall → repeat → stopped → exit，断言 exit 终止最近 repeat，stopped 返回 false，外层 forall 继续。
+- [x] 用户反馈最新 `go test ./... -count=1 -v -timeout 300s` 全部通过；按要求未重复执行。CI 忽略。
+- 完成度：100%。
+- 测试提交：`a250637819dcf79720ad92d3bdf3d7f5a2e5d386`；计划状态更新：`3c12d74d622d33f02658eab2efdf1164bbd870fb`。
+
+## Increment 2643 — forall/repeat/stopped/for 中 exit 的最近循环作用域
+- 新增 `TestExitInsideForNestedInStoppedRepeatForallPreservesOuterScopes`，覆盖 forall → repeat → stopped → for → exit。
+- 断言 for 当前迭代值、stopped false、repeat/forall 继续迭代，以及执行栈/backing slots/context 执行栈清理。
+- 修改仅限现有 `vm/vm_test.go`，未修改生产代码、未新增测试文件。
+- 测试提交：`a10434f17876104a1f53f3840acd41b708d6d45b`；计划提交：`a5dd02d51c60bb7b7208de8d6d138adc0ee64d2a`；开发计划提交：`550c064186a03342d37bf50364f35c6c4f2ada64`。
+- 定向及全量 Go 测试等待用户反馈；CI 结果忽略。
+- 完成度约 85%（测试和计划已提交，运行验证待完成）。
