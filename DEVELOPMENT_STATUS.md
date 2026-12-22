@@ -4998,3 +4998,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Preserved the concurrency assertions and kept all changes in object/object_test.go.
 - [ ] Local focused and full Go tests pending; CI results ignored.
 - Fix commits: 7046289471ceea1bc2abb12c5a2ce4c8105f6a03, 9f023676b9163af4e36b8ad78941b3ef0006f7df.
+
+## Increment 2450 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added sync.Once-protected unblock methods to blockingFileCloser, blockingUnreadFlushFileReader, orderedBlockingFlushWriter, and blockingFileFlusher.
+- [x] Registered t.Cleanup for all corresponding fixture instances (6 closers, 1 unread/flush reader, 1 ordered flush writer, 2 flushers).
+- [x] Replaced direct release-channel closes with idempotent unblock calls in the affected tests, including timeout cleanup paths.
+- [x] Static remote review confirms cleanup registration follows fixture initialization in all 10 affected test functions.
+- [ ] Local focused and full Go tests pending; CI results ignored.
+- Fix commit: 5687bf858dd475d16e4b6658b53e52182d59ff6b.
