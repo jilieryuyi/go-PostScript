@@ -7144,3 +7144,14 @@
 - 因此本轮没有重复修改已正确的实现或制造无效补丁；需要确保测试命令运行的工作树已同步到最新 main，并提供失败时的 commit SHA/相关源码片段以继续定位。
 - 未运行本地 Go 测试；按要求忽略 CI。测试文件仍集中 vm/vm_test.go，无新增测试文件。
 - 计划：docs/plans/2026-12-22-token-eof-retry-worktree-sync-increment-2170.md。
+
+
+## 2026-12-22 — Increment 2171：持久化终态 Close 错误并拒绝失败后的重试
+- 用户报告的三个失败明确要求：token 自身在 EOF Close 错误后重试、token 后 read/readline 在延迟 EOF Close 错误后重试，均返回 closed-file error，而不是 nil/false。
+- 根因：File.Close 返回 host 错误后虽然已设置 closed=true 并释放 endpoint，但没有保留错误；readStreamByteWithEOFPolicy 只能看到 closed，无法区分正常关闭与失败关闭。token 扫描亦因同一 helper 的 EOF 结果而把失败关闭误报成正常无 token。
+- 在 object.File 中持久化终态 Close/Flush 错误并提供 CloseError()；Close 的首次调用仍返回原始错误，后续调用不重复执行 host closer。
+- readStreamByteWithEOFPolicy 在 closed 状态区分 CloseError：正常关闭返回 io.EOF；失败关闭返回包含原始错误的 closed-file error。竞态兜底采用相同区分。
+- 更新 vm/vm_test.go 中直接 read/readline、CR lookahead，以及 token → read/readline 的重试预期；失败后操作数保持不变，底层 Close exactly once。Token 自身 EOF Close 错误测试原本已有对应断言。
+- 测试仍集中 vm/vm_test.go，无新增测试文件。
+- 本轮未运行本地 Go 测试；忽略 CI。
+- 计划：docs/plans/2026-12-22-terminal-close-error-retry-contract-increment-2171.md。
