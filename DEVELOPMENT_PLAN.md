@@ -9946,3 +9946,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归测试与静态核对完成，运行验证待执行（约 80%）。
 - 测试提交：`e411dd2a272bebc0b1672773a6b6aff9f49da383`（后续整理提交：`ab467e481177da14e78552c9a065af75dd0b4ea6`）。
 - 计划归档：`docs/plans/2026-12-22-shared-invalid-write-count-deferred-eof-increment-2383.md`。
+
+
+## Increment 2384 — WriteDiscardingUnread 非法 count 保留延迟 Data EOF
+
+- [x] 审计共享 endpoint 的 WriteDiscardingUnread 路径及既有非法 writer count 覆盖。
+- [x] 确认既有测试分别覆盖普通 pushback 的非法 WriteDiscardingUnread、普通 Write 的 deferred data EOF，但未覆盖二者交叉。
+- [x] 复用既有 `sharedWriteCountStream`，以 data+EOF 输入和非法 writer count 构造回归场景。
+- [x] 新增 `TestFileWriteDiscardingUnreadInvalidCountPreservesDeferredEOF`，验证非法 count 不得提前丢弃 pushback 或延迟 EOF。
+- [x] 验证非法写入没有提交任何输出；pushback 字节先被重新读取，随后正确交付 EOF。
+- [x] 验证 `HasDeferredDataEOF` 在失败期间保持 true、EOF 交付后清除，文件始终保持开放。
+- [x] 仅修改既有 object/object_test.go，复用现有 fixture；未修改生产代码、未新增测试文件。
+- [ ] 本地定向测试、`go test ./object -count=1` 及 `go test ./... -count=1 -v -timeout 10s` 待执行；忽略 CI 结果。
+- 完成度：回归测试与远程静态核对完成，运行验证待执行（约 80%）。
+- 测试提交：`2e10246e3626c8c217cbaed1999221a91c87b241`。
+- 计划归档：`docs/plans/2026-12-22-discarding-write-invalid-count-deferred-eof-increment-2384.md`。
