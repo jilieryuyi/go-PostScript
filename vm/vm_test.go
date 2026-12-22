@@ -51539,3 +51539,128 @@ func TestCvlitProcedureNestedArrayViewsRetainIdentityAccessState(t *testing.T) {
 		t.Fatalf("rejected sibling write changed procedure storage: %#v", procedure.Children)
 	}
 }
+
+
+func TestProcedureIdentityNestedViewsCopyAccessAndAtomicity(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	integer := func(value int64) object.Object {
+		return object.Object{Kind: object.IntegerKind, Value: value}
+	}
+	newProcedure := func(values ...int64) object.Object {
+		children := make([]object.Object, len(values))
+		for i, value := range values {
+			children[i] = integer(value)
+		}
+		return object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: children}
+	}
+	ctx, err := NewExecutionContext(12, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	makeInterval := func(source object.Object, start, count int64) object.Object {
+		t.Helper()
+		for _, operand := range []object.Object{source, integer(start), integer(count)} {
+			if err := ctx.OperandStack.Push(operand); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := registry.Execute("getinterval", ctx); err != nil {
+			t.Fatalf("getinterval [%d,%d): %v", start, start+count, err)
+		}
+		view, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		return view
+	}
+
+	t.Run("readonly nested source copies into writable nested destination", func(t *testing.T) {
+		sourceProcedure := newProcedure(11, 22, 33, 44)
+		sourceRoot := makeInterval(sourceProcedure, 0, 4)
+		sourceNested := makeInterval(sourceRoot, 1, 2)
+		if err := sourceProcedure.Identity.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+
+		destinationProcedure := newProcedure(0, 0, 0, 0, 0)
+		destinationRoot := makeInterval(destinationProcedure, 0, 5)
+		destinationNested := makeInterval(destinationRoot, 1, 3)
+		destinationArray, ok := destinationNested.Value.(*object.Array)
+		if !ok || destinationArray == nil {
+			t.Fatalf("destination nested view = %#v; want runtime array", destinationNested)
+		}
+
+		if err := ctx.OperandStack.Push(sourceNested); err != nil {
+			t.Fatal(err)
+		}
+		if err := ctx.OperandStack.Push(destinationNested); err != nil {
+			t.Fatal(err)
+		}
+		if err := registry.Execute("copy", ctx); err != nil {
+			t.Fatalf("copy from readonly identity-backed nested view: %v", err)
+		}
+		result, err := ctx.OperandStack.Pop()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if result.Kind != object.ArrayKind || result.Value != destinationArray {
+			t.Fatalf("copy result = %#v; want exact destination nested view", result)
+		}
+		want := []int64{0, 22, 33, 0, 0}
+		for i, expected := range want {
+			if got := destinationProcedure.Children[i].Value; got != expected {
+				t.Fatalf("destination procedure[%d] = %v; want %d", i, got, expected)
+			}
+		}
+		if sourceProcedure.Identity.Access() != object.ReadOnly {
+			t.Fatalf("copy changed source identity access to %v", sourceProcedure.Identity.Access())
+		}
+		if destinationProcedure.Identity.Access() != object.ReadWrite {
+			t.Fatalf("copy changed destination identity access to %v", destinationProcedure.Identity.Access())
+		}
+	})
+
+	t.Run("nested destination restriction wins and preserves operands and storage", func(t *testing.T) {
+		destinationProcedure := newProcedure(70, 80, 90, 100)
+		root := makeInterval(destinationProcedure, 0, 4)
+		nested := makeInterval(root, 1, 2)
+		nestedArray, ok := nested.Value.(*object.Array)
+		if !ok || nestedArray == nil {
+			t.Fatalf("nested destination = %#v; want runtime array", nested)
+		}
+		sibling := makeInterval(root, 0, 4)
+		siblingArray, ok := sibling.Value.(*object.Array)
+		if !ok || siblingArray == nil {
+			t.Fatalf("sibling destination = %#v; want runtime array", sibling)
+		}
+		if err := nestedArray.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		if destinationProcedure.Identity.Access() != object.ReadOnly || siblingArray.Access() != object.ReadOnly {
+			t.Fatal("nested restriction did not propagate to Procedure identity and sibling view")
+		}
+
+		source := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{integer(1), integer(2)})}
+		if err := ctx.OperandStack.Push(source); err != nil {
+			t.Fatal(err)
+		}
+		if err := ctx.OperandStack.Push(nested); err != nil {
+			t.Fatal(err)
+		}
+		stackBefore := cloneObjectSliceForTest(ctx.OperandStack.values)
+		childrenBefore := cloneObjectSliceForTest(destinationProcedure.Children)
+		err := registry.Execute("copy", ctx)
+		if err == nil || !strings.Contains(err.Error(), "destination array is not writable") {
+			t.Fatalf("copy error = %v; want destination access error", err)
+		}
+		if !reflect.DeepEqual(ctx.OperandStack.values, stackBefore) {
+			t.Fatal("failed copy changed operand stack")
+		}
+		if !reflect.DeepEqual(destinationProcedure.Children, childrenBefore) {
+			t.Fatal("failed copy changed Procedure backing storage")
+		}
+		if destinationProcedure.Identity.Access() != object.ReadOnly || siblingArray.Access() != object.ReadOnly {
+			t.Fatal("failed copy changed shared identity access")
+		}
+	})
+}
