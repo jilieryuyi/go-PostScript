@@ -8628,3 +8628,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 保留 flushStarted 的有效 channel，避免 fixture 首次 Flush 执行 close(nil)。
 - [ ] 重新执行失败用例及全量 Go 测试；本地执行结果待用户环境反馈。
 - 完成度：修复已提交，运行验证待执行。
+
+
+#### Increment 2438 二次修复 — 共享 Flush fixture 对可选 gate 做 nil 防护
+- [x] 根因进一步确认：blockingSharedFileEndpoint 被多个测试复用，并非所有实例都会初始化 flushStarted/flushRelease；Flush 原实现无条件 close(flushStarted)，使其他复用者也可能 panic。
+- [x] 将 Flush 阻塞行为改为可选：仅 flushStarted 非 nil 时发出开始信号；仅 flushRelease 非 nil 时等待释放。
+- [x] 保留本回归测试显式初始化 gate 的行为，兼容需要真实阻塞的既有测试。
+- [ ] 重新执行定向及全量 Go 测试；运行验证待执行。
+- 完成度：fixture nil 防护已提交，运行验证待执行。
