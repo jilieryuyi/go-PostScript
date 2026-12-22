@@ -15420,6 +15420,65 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		}
 	})
 
+	t.Run("shared writer Flush error preserves deferred EOF pushback for retry", func(t *testing.T) {
+		stream := &sharedFlushAppendAvailabilityStream{sharedFlushAppendStream: &sharedFlushAppendStream{
+			readable: []byte("a"),
+			eofWithData: true,
+		}}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if !file.HasDeferredDataEOF() { t.Fatal("initial data-bearing EOF was not deferred") }
+		if err := file.UnreadByte(); err != nil { t.Fatalf("initial UnreadByte: %v", err) }
+
+		flushErr := errors.New("shared writer Flush failed with deferred EOF pushback")
+		stream.flushErr = flushErr
+		if err := file.Flush(); !errors.Is(err, flushErr) {
+			t.Fatalf("failed writer Flush = %v; want %v", err, flushErr)
+		}
+		if !file.hasPending || file.pendingByte != 'a' || !file.canUnread || !file.coalescePending ||
+			file.eof || file.pendingErr != nil || file.pendingDataEOF || !file.IsClosed() == false {
+			t.Fatalf("state after failed Flush: pending=%v byte=%q canUnread=%v coalesce=%v eof=%v pendingErr=%v dataEOF=%v closed=%v; want queued pushback and reopened epoch",
+				file.hasPending, file.pendingByte, file.canUnread, file.coalescePending, file.eof, file.pendingErr, file.pendingDataEOF, file.IsClosed())
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after failed Flush = %d, %v; want queued pushback only (1, nil)", available, err)
+		}
+
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("Read queued pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if err := file.UnreadByte(); err != nil { t.Fatalf("UnreadByte after pushback delivery: %v", err) }
+		if available, err := file.BytesAvailable(); err != nil || available != 1 {
+			t.Fatalf("BytesAvailable after re-UnreadByte = %d, %v; want 1, nil", available, err)
+		}
+
+		stream.flushErr = nil
+		if err := file.Flush(); err != nil { t.Fatalf("retry Flush: %v", err) }
+		if stream.flushes != 2 || stream.readCalls != 2 || string(stream.readBytes) != "a" ||
+			len(stream.readable) != 0 || len(stream.staged) != 0 {
+			t.Fatalf("after retry Flush: flushes=%d readCalls=%d readBytes=%q readable=%q staged=%q; want one initial read and one EOF drain without duplicate data",
+				stream.flushes, stream.readCalls, stream.readBytes, stream.readable, stream.staged)
+		}
+		if file.hasPending || file.canUnread || file.coalescePending || !file.eof ||
+			file.pendingErr != io.EOF || file.pendingDataEOF || !file.flushEOF || file.IsClosed() {
+			t.Fatalf("state after retry: pending=%v canUnread=%v coalesce=%v eof=%v pendingErr=%v dataEOF=%v flushEOF=%v closed=%v; want clean flushfile EOF",
+				file.hasPending, file.canUnread, file.coalescePending, file.eof, file.pendingErr, file.pendingDataEOF, file.flushEOF, file.IsClosed())
+		}
+		if available, err := file.BytesAvailable(); err != nil || available != -1 {
+			t.Fatalf("BytesAvailable after retry Flush = %d, %v; want -1, nil", available, err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read after retry Flush = %d, %v; want stable EOF", n, err)
+		}
+		if stream.readCalls != 2 || file.DataEOFOrigin() != "flushfile" || file.IsClosed() {
+			t.Fatalf("after EOF delivery: readCalls=%d origin=%q closed=%v; want stable flushfile EOF", stream.readCalls, file.DataEOFOrigin(), file.IsClosed())
+		}
+	})
+
 	t.Run("shared writer Flush error invalidates prior flushfile EOF without publication", func(t *testing.T) {
 		stream := &sharedFlushAppendAvailabilityStream{sharedFlushAppendStream: &sharedFlushAppendStream{}}
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
