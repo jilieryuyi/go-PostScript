@@ -38063,7 +38063,8 @@ func TestTokenFileOperatorBOSFollowedByASCIIStringAndName(t *testing.T) {
 				if bos.Kind != object.ArrayKind {
 					t.Fatalf("BOS kind = %s; want array", bos.Kind)
 				}
-				bosValues := tokenTestArrayValues(t, bos)				if len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) {
+				bosValues := tokenTestArrayValues(t, bos)		
+				iff len(bosValues) != 1 || bosValues[0].Kind != object.IntegerKind || bosValues[0].Value != int64(42) {
 					t.Fatalf("BOS values = %#v; want [42]", bosValues)
 				}
 
