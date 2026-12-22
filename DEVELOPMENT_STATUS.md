@@ -4484,3 +4484,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused existing fixture; no production changes and no additional test file.
 - [ ] Focused and full local Go tests pending; GitHub file interface has no local Go shell. CI results ignored.
 - Test commit: `7255f2c225acce1a288f3de8b6fe2429ad757336`.
+
+
+### Increment 2392 — follow-up assertion correction
+- [x] Corrected backing-stream expectation from `aX` to `X`: the initial `a` was already consumed from the underlying stream and `UnreadByte` stores it only in the File wrapper.
+- [x] Kept the behavioral read-order assertions for pushback, deferred error, and committed suffix.
+- [ ] Re-run focused and full Go tests when local execution is available; CI results ignored.
+- Correction commit: `1ac7ab1ddd6c41c600da22e26f40d8c60b39a254`.
