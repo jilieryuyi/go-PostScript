@@ -12621,7 +12621,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 审查统一续体标记方案与 exit 的最近循环标记移除逻辑，确认终止迭代仍需保留一个位于过程体下方的 for 标记，才能让最后一次过程体中的 exit 正常退出。
 - [x] 在现有 vm/vm_test.go 的 for 控制流测试区增加单次/终止迭代 exit 回归用例：过程体仅执行 exit，验证不报“exit is not inside a loop”、最终迭代值保留且不遗留额外操作数。
 - [x] 不新增测试文件；复用现有 for 控制流测试位置。
-- [ ] 本次新增回归用例待用户反馈测试结果；不重复执行之前已通过的全量测试。CI 忽略。
+- [x] 用户反馈当前 main 的 `go test ./... -count=1 -v -timeout 300s` 全部通过，覆盖本增量最终迭代 `exit` 回归用例；不重复执行。CI 忽略。
 - 完成度：控制流审查、回归测试与用户提供的全量测试验证完成（100%）。
 - Commit: 6e6e27366e35d15e19893ac6ab0d14c37bcf19a9。
 
@@ -12631,7 +12631,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 根据用户反馈定位构建失败：统一续体调度后，advanceForMarker 中 nextInRange 的计算结果已不再参与分支判断，形成未使用局部变量，导致 Go 编译失败。
 - [x] 删除冗余的 forValueInRange(next, ...) 判断；保留 addForNumbers 的错误检查，避免吞掉数值递增溢出错误。
 - [x] 用户反馈当前 main 的 `go test ./... -count=1 -v -timeout 300s` 全部通过，编译错误已由全量测试验证消除。CI 忽略。
-- 完成度：编译阻断修复已提交，验证待反馈。
+- 完成度：编译阻断修复与用户提供的全量测试验证完成（100%）。
 - Commit: 6f31ad9164bd9f43354fc94885aab2e9cd1d5670。
 
 
@@ -12641,7 +12641,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 确认 main 当前 `advanceForMarker` 已不存在 `nextInRange` 声明及相关计算；对应代码在 1664–1676 行范围内直接进行 `addForNumbers` 后调度，不会触发该未使用变量编译错误。
 - [x] 确认 main 与修复提交后的计划提交 `501db24310f030eed140fe0e9693ef5c9c5f9998` 完全一致，没有后续提交覆盖修复。
 - [x] 用户反馈当前 main 全量测试全部通过，覆盖 Increment 2623 的最终迭代 `exit` 回归用例；此前重复的旧编译报错已由当前 main 状态及全量测试结果排除。CI 忽略。
-- 完成度：重复错误核验完成；当前 main 已包含修复，需确保测试环境检出最新 main 后再验证。
+- 完成度：重复错误核验及当前 main 全量测试结果协调完成（100%）。
 
 
 
