@@ -8550,3 +8550,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在可执行 Go 的工作区运行上述专项测试、token/readline EOF 所有权回归及完整 `go test ./... -count=1 -v -timeout 10s`；GitHub 文件接口不能运行 Go 命令，忽略 CI。
 - 状态：生产代码及注释已提交 main；Go 专项与全量测试尚未执行。
 - 提交：04d08545b8ae63e83c24eca82fd1b5de57bf8f10、48a571df7b9c254fe85c72b74ee3f1aa0a88039f、2369e434e923ed88dfd573f8ef940d089a2fbc02。
+
+
+## Increment 2240 — 保持延迟 EOF 的首次操作归属
+- [x] 复核回推字节路径：下游 readstring/readhexstring 消费 token/readline 留下的 pushback byte 时，readStreamByteWithEOFPolicy 会再次标记 data+EOF 来源；旧 MarkDataEOFOrigin 无条件覆盖来源，使后续调用可能误把上游 EOF 当成字符串操作自身的 EOF。
+- [x] object.File.MarkDataEOFOrigin 仅在来源尚未记录时写入，保持首次观察 EOF 的操作归属；不影响同一操作重复标记。
+- [x] 与 Increment 2239 的入口归属快照配合，避免 token/readline 的延迟 EOF 在经过字符串读取后被错误关闭。
+- [ ] 运行 token/readline 回推后接 readstring/readhexstring 的所有权矩阵、Increment 2239 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；Go 测试无法通过 GitHub 文件接口执行，忽略 CI。
+- 状态：归属标记修复已提交 main；Go 测试待本地执行。
+- 提交：0a0bfe5183d207680c737213c61c10d062db4ec5。
