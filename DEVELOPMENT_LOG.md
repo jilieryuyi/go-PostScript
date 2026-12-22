@@ -10029,3 +10029,11 @@
 - Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
 - No production changes and no new test file. Test execution pending user feedback; CI ignored.
 - Test commit: `63b86d85fe58c6472be198dea115b383be05f85f`.
+
+## 2026-12-23 — Increment 2666 verified; Increment 2667 added
+- User reports `go test ./... -count=1 -v -timeout 300s` passed; marked Increment 2666 verified without rerunning tests. CI results ignored.
+- Added `TestExitCrossesFiveNestedStoppedScopesToFor` to existing `vm/vm_test.go`, covering for → five nested stopped operators → exit.
+- The regression asserts exit unwinds all five stopped scopes and terminates for; preserves the current for value and pre-exit side effect, skips remaining iterations, discards post-exit sentinels at every level, and resumes outer execution.
+- Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
+- No production changes and no new test file. Test execution pending user feedback; CI ignored.
+- Test commit: `605eabf7aa8f6f122a72f5146fef1428e96944a4`.
