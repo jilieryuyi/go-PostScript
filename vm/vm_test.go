@@ -34337,6 +34337,7 @@ type vmFlushPublishingEndpoint struct {
 	readable bytes.Buffer
 	pending  []byte
 	flushErr error
+	flushes  int
 }
 
 func (e *vmFlushPublishingEndpoint) Read(p []byte) (int, error) {
@@ -34349,6 +34350,7 @@ func (e *vmFlushPublishingEndpoint) Write(p []byte) (int, error) {
 }
 
 func (e *vmFlushPublishingEndpoint) Flush() error {
+	e.flushes++
 	_, _ = e.readable.Write(e.pending)
 	e.pending = nil
 	return e.flushErr
@@ -49677,5 +49679,48 @@ func TestSharedReadWriteFlushFailureInvalidatesStaleEOF(t *testing.T) {
 	}
 	if n, readErr := file.Read(buffer[:]); n != 1 || readErr != nil || buffer[0] != 'x' {
 		t.Fatalf("Read after publishing Flush error = %d, %q, %v; want 1, x, nil", n, buffer[0], readErr)
+	}
+}
+
+
+func TestSharedReadWriteSuccessfulFlushDrainsPublishedBytesExactlyOnce(t *testing.T) {
+	endpoint := &vmFlushPublishingEndpoint{}
+	file, err := object.NewFile(endpoint, endpoint, nil, object.FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var buffer [1]byte
+	if n, readErr := file.Read(buffer[:]); n != 0 || readErr != io.EOF {
+		t.Fatalf("initial Read = %d, %v; want 0, EOF", n, readErr)
+	}
+	endpoint.pending = append(endpoint.pending, 'x')
+	if err := file.Flush(); err != nil {
+		t.Fatalf("successful Flush: %v", err)
+	}
+	if endpoint.flushes != 1 {
+		t.Fatalf("Flush calls = %d; want 1", endpoint.flushes)
+	}
+	if endpoint.readable.Len() != 0 || len(endpoint.pending) != 0 {
+		t.Fatalf("published input was not fully drained: readable=%q pending=%q", endpoint.readable.String(), endpoint.pending)
+	}
+	if available, availableErr := file.BytesAvailable(); available != -1 || availableErr != nil {
+		t.Fatalf("BytesAvailable after Flush = %d, %v; want -1, nil", available, availableErr)
+	}
+	if n, readErr := file.Read(buffer[:]); n != 0 || readErr != io.EOF {
+		t.Fatalf("Read after Flush = %d, %v; want 0, EOF", n, readErr)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("repeated Flush: %v", err)
+	}
+	if endpoint.flushes != 2 {
+		t.Fatalf("Flush calls after repeat = %d; want 2", endpoint.flushes)
+	}
+	if endpoint.readable.Len() != 0 || len(endpoint.pending) != 0 {
+		t.Fatalf("repeated Flush duplicated data: readable=%q pending=%q", endpoint.readable.String(), endpoint.pending)
+	}
+	if n, readErr := file.Read(buffer[:]); n != 0 || readErr != io.EOF {
+		t.Fatalf("Read after repeated Flush = %d, %v; want 0, EOF", n, readErr)
 	}
 }
