@@ -14559,6 +14559,7 @@ type sharedFlushPartialDiscardStream struct {
 	invalidBufferedOnce bool
 	invalidDiscardOnce bool
 	invalidDiscardCount int
+	invalidDiscardOnCall int
 	zeroProgressDiscardOnCall int
 }
 
@@ -14578,6 +14579,9 @@ func (s *sharedFlushPartialDiscardStream) Discard(n int) (int, error) {
 	s.discardCalls++
 	if s.zeroProgressDiscardOnCall > 0 && s.discardCalls == s.zeroProgressDiscardOnCall {
 		return 0, nil
+	}
+	if s.invalidDiscardOnCall > 0 && s.discardCalls == s.invalidDiscardOnCall {
+		return s.invalidDiscardCount, nil
 	}
 	if s.invalidDiscardOnce {
 		s.invalidDiscardOnce = false
@@ -25073,6 +25077,70 @@ func TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAnd
 					file.eof, file.pendingErr, file.hasPending, file.canUnread, file.IsClosed())
 			}
 		})
+	}
+}
+
+
+func TestReadWriteFileSharedFlushInvalidatesFreshUnreadHistoryOnLaterInvalidDiscard(t *testing.T) {
+	stream := &sharedFlushPartialDiscardStream{
+		sharedFlushAppendStream: &sharedFlushAppendStream{
+			readable: []byte("a"),
+			staged:   []byte("b"),
+		},
+		invalidDiscardOnce:     true,
+		invalidDiscardCount:    -1,
+		invalidDiscardOnCall:   2,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("initial UnreadByte: %v", err)
+	}
+	if err := file.Flush(); err == nil || !strings.Contains(err.Error(), "invalid count") {
+		t.Fatalf("first Flush = %v; want invalid Discard count", err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read retained pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read fresh host byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte for fresh host byte: %v", err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read fresh pushback = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+
+	// Simulate more bytes becoming visible from the shared host endpoint
+	// without a wrapper write that would itself invalidate unread history.
+	stream.readable = append(stream.readable, 'c')
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before later Flush: %v", err)
+	}
+	if err := file.Flush(); err == nil || !strings.Contains(err.Error(), "invalid count") {
+		t.Fatalf("second Flush = %v; want invalid Discard count", err)
+	}
+	if stream.discardCalls != 2 || string(stream.readable) != "c" ||
+		!file.hasPending || file.pendingByte != 'b' || file.canUnread || file.eof || file.IsClosed() {
+		t.Fatalf("after later invalid Discard: calls=%d readable=%q pending=%v byte=%q canUnread=%v eof=%v closed=%v; want c untouched, b pushback retained, unread revoked, open",
+			stream.discardCalls, stream.readable, file.hasPending, file.pendingByte, file.canUnread, file.eof, file.IsClosed())
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read later retained pushback = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte after later invalid Discard = nil; want fresh host-read history invalidated")
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'c' {
+		t.Fatalf("Read after later invalid Discard = %d, %q, %v; want 1, c, nil", n, one[0], err)
 	}
 }
 
