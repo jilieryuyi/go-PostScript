@@ -7826,3 +7826,11 @@
 - 覆盖零字节且返回真实错误时保留 pushback 与 deferred read error；后续部分提交后丢弃 pushback，但继续保留延迟错误；再重试剩余后缀并验证错误交付顺序及最终输出 `XY`。
 - 复用 `sharedWriteCountStream`，未新增 helper 或测试文件，未修改生产代码。
 - 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2358：共享 Flush 失败与延迟读取错误交错
+- 在 `object/object_test.go` 现有共享 File Flush 测试组新增 `TestReadWriteFileSharedFlushFailurePreservesPushbackAndDeferredReadError`。
+- 使用既有 `sharedFlushAppendStream` 覆盖 Flush 先发布输出再返回错误；验证 pushback 与 deferred non-EOF read error 保留。
+- 覆盖 Flush 重试先完成输出 Flush、再被延迟读取错误阻断输入 drain；读取顺序为 pushback、原始读取错误、已发布输出，随后再次 Flush 成功到达 EOF。
+- 未修改生产代码，未新增测试文件。
+- 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
