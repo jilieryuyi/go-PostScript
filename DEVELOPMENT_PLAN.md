@@ -11104,3 +11104,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 blockingSharedReadWriteFile；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
 - [ ] 执行新增专项、UnreadByte/共享写入并发组、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：测试已提交；Go 运行验证待执行（约 85%）。
+
+
+## Increment 2487 — 部分 WriteDiscardingUnread 与 BytesAvailable 状态一致性
+
+- [x] 审查共享端点部分写入、pushback、延迟读取错误及 BytesAvailable 的既有测试；确认 discard-unread 部分写入路径缺少 BytesAvailable 对延迟读取错误的直接断言。
+- [x] 新增 TestReadWriteFileDiscardingUnreadPartialWriteBytesAvailableRespectsDeferredReadError：建立 data+error 延迟读取错误与 pushback，执行提交一个字节后返回写入错误的 WriteDiscardingUnread。
+- [x] 验证已提交写入丢弃 pushback/UnreadByte 资格，但保留原延迟读取错误；错误交付前 BytesAvailable 为 0，交付后报告已提交字节。
+- [x] 复用 sharedPartialWriteErrorStream；仅修改 object/object_test.go，无新增 fixture 类型/测试文件，无生产逻辑修改。
+- [ ] 执行新增专项、共享部分写入/BytesAvailable 测试组、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：测试已提交；Go 运行验证待执行（约 85%）。
