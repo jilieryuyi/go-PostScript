@@ -38958,8 +38958,8 @@ func TestTokenThenBytesAvailablePreservesDeferredEOFForRead(t *testing.T) {
 		t.Fatalf("bytesavailable after token: %v", err)
 	}
 	available, err := context.OperandStack.Pop()
-	if err != nil || available.Kind != object.IntegerKind || available.Value != int64(-1) {
-		t.Fatalf("bytesavailable after token = %#v, %v; want -1", available, err)
+	if err != nil || available.Kind != object.IntegerKind || available.Value != int64(0) {
+		t.Fatalf("bytesavailable after token = %#v, %v; want 0 while EOF remains unobserved", available, err)
 	}
 	if file.IsClosed() || closer.calls != 0 {
 		t.Fatalf("bytesavailable changed file lifecycle: closed=%v calls=%d; want open / 0", file.IsClosed(), closer.calls)
