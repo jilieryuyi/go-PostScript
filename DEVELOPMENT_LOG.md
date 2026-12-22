@@ -9486,3 +9486,13 @@
 - 无生产代码修改、无新增文件或 fixture；复用既有适配器。
 - 测试提交：`47f0e9e31f7e5bb5cd753ad6b71b8f412974bccd`；计划提交：`9a5f89de71e2b169e9d0ca2b7c5eddbf663c74d5`；状态提交：`8a60ad5772aef6b8f9e689d6287bfc6fe688d182`。
 - 未执行 Go 测试；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2565：修复 shared endpoint fixture 身份
+
+- 用户反馈 Increment 2564 后同一 BytesAvailable 断言仍失败。
+- 进一步定位：上轮 reader 使用 availability wrapper，而 writer 使用原始 stream。尽管 wrapper 嵌入原 stream 并提供 Len，但 NewFile 的 shared endpoint 判定要求 reader/writer 是同一 endpoint 实例；分开传入导致 sharedIO=false，Flush 没有清理旧 EOF，BytesAvailable 仍返回 -1。
+- 修复为创建单一 availabilityStream，并将该实例同时传给 NewFile(reader, writer, ...)。这样 BytesAvailable 可见 Len，同时 sharedIO 保持 true。
+- 无生产代码修改、无新增文件；仅修正既有测试用例构造。
+- 测试提交：`559d6fe4f37660c67ee1465fd7fcbdb485a3018d`；计划提交：`f958e064fcd4de2aa57e76eebf9c362c52d357f6`；状态提交：`04480efad52ab22a53589a6725687e2a5e387408`。
+- 未执行 Go 测试；CI 结果按要求忽略。
