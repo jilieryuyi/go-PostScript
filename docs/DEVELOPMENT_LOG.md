@@ -8729,3 +8729,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added both subcases using the existing sharedWriteCountStream helper. Assertions cover exact error identity / io.ErrShortWrite, EOF reopening only after committed bytes, byte availability/readback, and terminal EOF after consumption.
 - No production code or new test file. Runtime tests remain pending an adequately sized local build volume. CI results ignored.
 - Test commit: b7ad7219ea77a8ece154e3f6befdf9db257899aa.
+
+
+## Increment 2255 — 2026-12-22: reset shared EOF ownership after output Flush
+- Code audit found a lifecycle hole in File.Flush: for shared endpoints, a writer Flush correctly reopened eof, but observedDataEOF/dataEOFOrigin/flushEOF were reset only if pendingErr still equaled io.EOF. Once a caller had consumed the deferred EOF, pendingErr was nil and stale operator ownership survived into the next input epoch.
+- Updated the shared writer Flush transition to reset the EOF ownership metadata unconditionally; pendingErr and pendingDataEOF are still cleared only when the deferred EOF itself is pending.
+- Added a grouped object regression: data+EOF is attributed to readstring, deferred EOF is delivered, then Flush publishes staged bytes and the new terminal EOF must be attributed to flushfile.
+- No new test file. Tests not run in this environment; local runtime verification pending sufficient disk. CI ignored.
+- Source commit: 9ae4a1f6613f3583d75bee8ee9644d1b64299080. Test commit: aff0e31423351bd3a39695646e455b7f291c73a2.
