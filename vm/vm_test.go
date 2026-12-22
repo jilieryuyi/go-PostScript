@@ -34334,6 +34334,7 @@ type vmBlockingFlushWriter struct {
 	calls   int
 	entered chan struct{}
 	release chan struct{}
+	firstErr error
 }
 
 func (w *vmBlockingFlushWriter) Write(data []byte) (int, error) {
@@ -49392,7 +49393,8 @@ func TestSharedReadWriteEndpointInterleavesUnreadAndEOFRecovery(t *testing.T) {
 }
 
 func TestFileCloseWaitsForConcurrentFlushAndClosesOnce(t *testing.T) {
-	writer := &vmBlockingFlushWriter{entered: make(chan struct{}), release: make(chan struct{})}
+	flushErr := errors.New("blocked flush failed")
+	writer := &vmBlockingFlushWriter{entered: make(chan struct{}), release: make(chan struct{}), firstErr: flushErr}
 	closer := &vmCountingCloser{}
 	file, err := object.NewFile(nil, writer, closer, object.FileWriteOnly)
 	if err != nil {
@@ -49422,8 +49424,8 @@ func TestFileCloseWaitsForConcurrentFlushAndClosesOnce(t *testing.T) {
 	}
 
 	close(writer.release)
-	if err := <-flushDone; err != nil {
-		t.Fatalf("concurrent Flush: %v", err)
+	if err := <-flushDone; !errors.Is(err, flushErr) {
+		t.Fatalf("concurrent Flush error = %v; want %v", err, flushErr)
 	}
 	if err := <-closeDone; err != nil {
 		t.Fatalf("Close after Flush: %v", err)
