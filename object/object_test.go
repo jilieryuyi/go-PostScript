@@ -14542,6 +14542,16 @@ type sharedFlushAppendStream struct {
 	emptyReads    int
 }
 
+// sharedFlushAppendAvailabilityStream exposes the currently readable bytes
+// to BytesAvailable without changing the behavior of other Flush fixtures.
+type sharedFlushAppendAvailabilityStream struct {
+	*sharedFlushAppendStream
+}
+
+func (s *sharedFlushAppendAvailabilityStream) Len() int {
+	return len(s.readable)
+}
+
 func (s *sharedFlushAppendStream) Read(p []byte) (int, error) {
 	s.readCalls++
 	if s.emptyReads > 0 {
@@ -21835,11 +21845,13 @@ func TestReadWriteFileInvalidWriteCountsPreserveDeferredEOFAndPushback(t *testin
 
 func TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry(t *testing.T) {
 	flushErr := errors.New("shared flush published output before failing")
-	stream := &sharedFlushAppendStream{
-		readable:    []byte("a"),
-		staged:      []byte("b"),
-		flushErr:    flushErr,
-		eofWithData: true,
+	stream := &sharedFlushAppendAvailabilityStream{
+		sharedFlushAppendStream: &sharedFlushAppendStream{
+			readable:    []byte("a"),
+			staged:      []byte("b"),
+			flushErr:    flushErr,
+			eofWithData: true,
+		},
 	}
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
 	if err != nil {
