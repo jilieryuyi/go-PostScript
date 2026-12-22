@@ -24875,8 +24875,10 @@ func TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadErr
 
 func TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadError(t *testing.T) {
 	readErr := errors.New("deferred read error across invalid shared write count")
+	writeErr := errors.New("writer error accompanying invalid count")
 	stream := &sharedWriteCountStream{
 		writeCount: 2,
+		writeErr:   writeErr,
 		readErr:    readErr,
 		data:       []byte("a"),
 	}
@@ -24896,8 +24898,8 @@ func TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadErr
 		t.Fatalf("UnreadByte: %v", err)
 	}
 
-	if n, err := file.Write([]byte("X")); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") {
-		t.Fatalf("invalid-count Write = %d, %v; want invalid writer count", n, err)
+	if n, err := file.Write([]byte("X")); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") || !errors.Is(err, writeErr) {
+		t.Fatalf("invalid-count Write = %d, %v; want invalid-count and writer errors", n, err)
 	}
 	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || file.coalescePending {
 		t.Fatalf("state after invalid Write: pushback=%v byte=%q pendingErr=%v coalesce=%v; want pushback/error preserved without coalescing",
