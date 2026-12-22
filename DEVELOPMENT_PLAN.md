@@ -9907,3 +9907,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行失败用例及 go test ./... -count=1 -v -timeout 10s 待验证；忽略 CI 结果。
 - 完成度：断言修正与静态核对完成，运行验证待执行（约 80%）。
 - 测试提交：f37f2b5250cc551e3620e80954abd582496bbb1c。
+
+
+## Increment 2381 — 修正共享 Flush 延迟 EOF 重试测试的累计读取断言
+
+- [x] 根据失败日志确认第二个测试与 Increment 2380 属于同一断言问题：初始 data+EOF Read 已将 `a` 写入累计 readBytes。
+- [x] 在初始 Read 后记录 `initialReadBytes`，分别断言累计历史为 `ab`、Flush 重试新增读取为 `b`。
+- [x] 保留 deferred EOF coalescing、pushback 清理、Flush 次数、底层缓冲区清空及稳定 EOF 断言。
+- [x] 仅修改既有 `object/object_test.go`，不修改生产代码、不新增测试文件。
+- [ ] 本地执行两个失败用例及 `go test ./... -count=1 -v -timeout 10s` 待验证；忽略 CI 结果。
+- 完成度：断言修正与静态核对完成，运行验证待执行（约 80%）。
