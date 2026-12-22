@@ -8869,3 +8869,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Runtime tests remain unexecuted because the connected GitHub repository interface has no local Go shell. CI results are ignored; no passing test claim is made.
 - Test commit: dc7e94a97748d01b09100088420539f57d66f4bc.
 - Plan: docs/plans/2026-12-22-file-nil-receiver-api-increment-2339.md.
+
+
+## Increment 2340 implementation — 2026-12-22: File.Close clears terminal input metadata
+
+- Compared File.Close's cleanup assignments with existing lifecycle tests. The shared pushback/deferred-EOF regression covered endpoint and byte state but omitted several terminal metadata fields.
+- Strengthened the existing TestFileCloseReleasesSharedPushbackAndDeferredEOF in object/object_test.go. The setup now records data-bearing EOF ownership and readline recovery; post-Close assertions cover pendingDataEOF, observedDataEOF, dataEOFOrigin, flushEOF, coalescePending, literalizeNextToken, plus the existing endpoint/pushback state.
+- No production change or new test file.
+- Runtime tests remain unexecuted because no local Go shell is available through the connected repository interface. CI is ignored; no passing test claim is made.
+- Test commit: c1b4d4beeb1706886e5a18157bf9c45afd15899f.
+- Plan: docs/plans/2026-12-22-file-close-clears-terminal-metadata-increment-2340.md.
