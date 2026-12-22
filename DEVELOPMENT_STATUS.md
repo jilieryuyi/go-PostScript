@@ -3693,3 +3693,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 尚未执行 Go 测试；CI 忽略。
 
 - Increment 2208 追加核对：共享/独立数组 identity 与自引用 BOS 测试也已改用 `tokenTestArrayValues`，保留 identity 比较。
+
+- Increment 2208 追加：基础 BOS sequence 边界与嵌套数组转换断言已统一使用 helper。
