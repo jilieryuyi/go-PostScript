@@ -3522,3 +3522,23 @@ ASCII 后续 token 的输入字节是 `x `（未带 `/`）。词法器正确地�
 - [ ] 专项与完整 Go 测试通过（尚未执行；CI 忽略）。
 
 提交：`18918fd34d596985b40d61b510c4928d535edd63`。
+
+ 
+## Increment 2188 — IMPLEMENTED / VALIDATION PENDING
+
+### Root cause
+`TestTokenFileOperatorBOSFollowedByASCIIStringAndName` 的测试 fixture 对所有编码都使用 big-endian BOS 头和整数记录，导致 little-endian 测试把长度解读为超大值并报 extended sequence length exceeds input size。另有两个断言与真实对象语义不符：BOS 顶层数组可能已规范化为 `*object.Array`，而裸名称 `x` 是可执行 `NameKind`，不是 `LiteralNameKind`。
+
+### Changes
+- normal/extended BOS header 和 integer record 均按 little-endian 编码分支构造。
+- BOS 数组断言兼容 runtime Array 与 inline Children，检查整数 42。
+- 后续裸名称断言为可执行 NameKind。
+- 在末尾名称后添加空格 delimiter，保证连续 token 测试不依赖 EOF。
+- 仅修改既有 `vm/vm_test.go`；不改生产代码、不新增测试文件。
+
+### Acceptance
+- [x] 失败输出中 BOS runtime Array 与 little-endian 长度错误均有对应修正。
+- [x] 修复已提交到 main。
+- [ ] 专项和全量 Go 测试执行并通过（尚未执行；CI 忽略）。
+
+提交：`c400c7c941741caf12def041022915f6734fb2b1`。
