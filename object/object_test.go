@@ -25144,6 +25144,76 @@ func TestReadWriteFileSharedFlushInvalidatesFreshUnreadHistoryOnLaterInvalidDisc
 	}
 }
 
+
+func TestReadWriteFileSharedFlushAlternatesInvalidAndPartialDiscardPreservingPushback(t *testing.T) {
+	stream := &sharedFlushPartialDiscardStream{
+		sharedFlushAppendStream: &sharedFlushAppendStream{
+			readable: []byte("a"),
+			staged:   []byte("b"),
+		},
+		discardLimit:          1,
+		invalidDiscardOnce:    true,
+		invalidDiscardCount:   -1,
+		invalidDiscardOnCall:  3,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("initial UnreadByte: %v", err)
+	}
+	if err := file.Flush(); err == nil || !strings.Contains(err.Error(), "invalid count") {
+		t.Fatalf("first Flush = %v; want invalid Discard count", err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read initial pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read published host byte = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte for published host byte: %v", err)
+	}
+	stream.readable = append(stream.readable, 'c', 'd')
+
+	// The second Flush makes valid partial progress. The pending wrapper
+	// pushback remains deliverable, but its unread eligibility is revoked.
+	if err := file.Flush(); !errors.Is(err, io.ErrUnexpectedEOF) {
+		t.Fatalf("second Flush = %v; want io.ErrUnexpectedEOF after partial Discard", err)
+	}
+	if stream.discardCalls != 2 || string(stream.readable) != "d" ||
+		!file.hasPending || file.pendingByte != 'b' || file.canUnread || file.eof || file.IsClosed() {
+		t.Fatalf("after partial Discard: calls=%d readable=%q pending=%v byte=%q canUnread=%v eof=%v closed=%v; want d remaining, b pushback retained, unread revoked, open",
+			stream.discardCalls, stream.readable, file.hasPending, file.pendingByte, file.canUnread, file.eof, file.IsClosed())
+	}
+
+	// A third Flush reports impossible progress after the partial success.
+	// It must not resurrect unread eligibility or consume the remaining d.
+	if err := file.Flush(); err == nil || !strings.Contains(err.Error(), "invalid count") {
+		t.Fatalf("third Flush = %v; want invalid Discard count", err)
+	}
+	if stream.discardCalls != 3 || string(stream.readable) != "d" ||
+		!file.hasPending || file.pendingByte != 'b' || file.canUnread || file.eof || file.IsClosed() {
+		t.Fatalf("after later invalid Discard: calls=%d readable=%q pending=%v byte=%q canUnread=%v eof=%v closed=%v; want d untouched, b pushback retained, unread revoked, open",
+			stream.discardCalls, stream.readable, file.hasPending, file.pendingByte, file.canUnread, file.eof, file.IsClosed())
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
+		t.Fatalf("Read retained pushback = %d, %q, %v; want 1, b, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err == nil {
+		t.Fatal("UnreadByte after alternating Discard failures = nil; want stale history rejected")
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'd' {
+		t.Fatalf("Read remaining host byte = %d, %q, %v; want 1, d, nil", n, one[0], err)
+	}
+}
+
 func TestReadWriteFileSharedFlushPartialDiscardErrorThenZeroProgressPreservesPushback(t *testing.T) {
 	discardErr := errors.New("partial discard before zero-progress retry")
 	stream := &sharedFlushPartialDiscardStream{
