@@ -7947,3 +7947,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Focused and full Go tests pending; CI ignored.
 - Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
 - Commits: `f6ffff943838e4570f1098875fb04c6a5cd5f4c5`, `df8f4b78362ae92632db02a15f05b1888c4cbcbe`, `fab9028775212b228f785f49b4841ea26cac03b2`, `49c2919d94f43807621fa715b49d604176f85df1`, `658587c75ea680241cf971db9547732908fcf511`, `6315e138fdf154687bb16e24c255910e37dec5cc`, `1ff219517c13fd1d5f765e5634eead480680d65a`, `293863fef40ea58ec9e2ab44dc8924220904d242`.
+
+
+## Increment 2242 — Audit repeated stale object/VM failure report
+- [x] Revalidated Increment 2241 fixes against current `main` HEAD `ebba7977fb2057071ed175e5b5e7750f7bc79e93`.
+- [x] Confirmed all four empty snapshot methods return nil snapshots, shared pushback reads separately, and obsolete VM helper references are absent.
+- [x] Recorded that the supplied repeated output is stale relative to current `main`; no speculative code changes.
+- [ ] Await focused/full test rerun against the exact HEAD; local Go test execution unavailable. CI ignored.
