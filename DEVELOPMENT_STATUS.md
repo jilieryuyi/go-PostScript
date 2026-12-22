@@ -5090,3 +5090,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 预期：wrapper pushback 保留；由于 drain 已成功推进，旧 canUnread 不恢复；重试 Flush 最终到达 EOF。
 - 文件：仅修改 object/object_test.go，复用 sequenceFileReader/fileReadResult。
 - Go 专项及全量测试尚未执行；完成度约 85%。
+
+
+## Increment 2471 — 无 pushback 的部分 Flush 读取错误撤销 unread 资格
+
+- 状态：IMPLEMENTED / LOCAL TEST PENDING
+- 失败用例：TestFileFlushInvalidatesUnreadAfterPartialInputProgress/reader_drain_returns_data_and_error。
+- 修复：n>0 且非 EOF 错误时，若 drain 前没有待交付 pushback（或 pushback 已不在队列），撤销 canUnread；只有原有 pushback 仍排队时才保留其 unread 资格。
+- 生产文件：object/file.go；复用既有 object/object_test.go 测试，无新增文件。
+- Go 专项及全量测试尚未执行；完成度约 85%。
