@@ -23931,6 +23931,14 @@ func TestFileWriteDiscardingUnreadPreservesPushbackUntilBytesCommit(t *testing.T
 			if committed < 0 || committed > 2 {
 				committed = 0
 			}
+			wantAvailable := int64(1 + committed)
+			if tt.wantPushback {
+				wantAvailable++
+			}
+			if available, err := file.BytesAvailable(); err != nil || available != wantAvailable {
+				t.Fatalf("BytesAvailable after WriteDiscardingUnread = %d, %v; want %d (remaining source + committed output + retained pushback)", available, err, wantAvailable)
+			}
+
 			wantRead := "b" + string([]byte("XY")[:committed])
 			if tt.wantPushback {
 				wantRead = "a" + wantRead
