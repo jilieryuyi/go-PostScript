@@ -10082,3 +10082,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留 pushback、deferred read error、已提交前缀的读取顺序断言。
 - [ ] 重新执行定向及全仓 Go 测试，待运行环境提供；CI 结果忽略。
 - 修正提交：`1ac7ab1ddd6c41c600da22e26f40d8c60b39a254`。
+
+
+### Increment 2393：部分 Write 错误后的空写入状态保持
+- [x] 对照普通共享 Write 的零进展、部分提交错误、连续短写后缀重试，以及空写入回归用例，确认缺少“部分提交错误后空写入”交叉场景。
+- [x] 扩展既有 `TestReadWriteFileSharedPartialWriteErrorPreservesPushbackAndDeferredReadError`，在部分 Write 返回正计数及 writer error 后分别执行 `Write(nil)` 与 `Write([]byte{})`。
+- [x] 验证两种空写入均返回 `0, nil`，不改变 pushback、deferred read error、coalescing 状态或底层已提交字节。
+- [x] 保留并继续检查 pushback、原始 deferred error、已提交前缀的读取顺序。
+- [ ] 定向及全仓 Go 测试待本地运行环境执行；CI 结果忽略。
+- 测试提交：`2f3b0d8f185f927c51650425ee9b7ac1ee88f47a`。
