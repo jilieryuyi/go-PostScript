@@ -8581,3 +8581,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 编辑环境无本地 Go shell，运行验证待执行。
 - [x] 忽略 CI 结果。
 - 完成度：回归用例与静态审查完成，运行验证待执行（约 85%）。
+
+
+### Increment 2436 — 并发 Close 等待部分 Flush 并提交剩余输出
+
+- [x] 新增回归：共享 ReadWrite endpoint 暂存 AB，首次 Flush 只发布 A 后阻塞并返回错误。
+- [x] 在首次 Flush 持有 File 锁期间启动 Close，验证 Close 不会提前完成。
+- [x] 释放 Flush 后验证其原始错误保留，随后 Close 再次 Flush 并提交剩余 B。
+- [x] 验证最终发布严格为 AB、暂存区为空，endpoint Flush/Close 调用次数分别为 2/1。
+- [x] 验证 Close 完成后 Write 返回 closed-file 错误，且 endpoint 状态与调用计数不再变化。
+- [x] 复用既有 `object/object_test.go` 与阻塞共享 endpoint fixture，不新增文件、不修改生产代码。
+- [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 编辑环境无本地 Go shell，运行验证待执行。
+- [x] 忽略 CI 结果。
+- 完成度：回归用例与静态审查完成，运行验证待执行（约 85%）。
