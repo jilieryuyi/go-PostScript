@@ -53002,9 +53002,11 @@ func TestExitInsideStoppedForNestedInForallPreservesOuterForall(t *testing.T) {
 
 	want := []object.Object{
 		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.IntegerKind, Value: int64(1)}, // The for operator's current value survives exit.
 		{Kind: object.IntegerKind, Value: int64(5)},
 		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(20)},
+		{Kind: object.IntegerKind, Value: int64(1)}, // Each forall iteration starts a fresh for.
 		{Kind: object.IntegerKind, Value: int64(5)},
 		{Kind: object.BooleanKind, Value: false},
 	}
