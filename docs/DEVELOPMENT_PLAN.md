@@ -8155,3 +8155,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行 object / vm 定向回归测试与 `go test ./...`；CI 结果忽略。
 - [x] 复用现有 `object/object_test.go` 与 `vm/vm_test.go` 测试，无新增测试文件。
 - [x] 归档本增量计划、状态与日志。
+
+
+### Increment 2263 — token EOF 重试与 readline 恢复
+
+- [x] 正常 EOF 关闭后的重复 file `token` 返回 `false`；Close 本身失败时仍传播原始关闭错误。
+- [x] CR lookahead 遇到暂时性错误后记录一次性恢复标记；下一次成功扫描的可执行名称按恢复路径返回 literal name，避免意外执行。
+- [x] data-bearing EOF 的最后一个 pushback 字节消费后，`bytesavailable` 返回 `-1`，直到后续 Read 实际交付 EOF。
+- [x] 复用现有 `object/object_test.go` 与 `vm/vm_test.go`，不新增测试文件。
+- [ ] 本地定向与全量 Go 测试：待执行；CI 结果忽略。
