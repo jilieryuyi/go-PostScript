@@ -9690,3 +9690,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - [x] 复核并修正 pre-Flush pushback 状态断言：`UnreadByte` 后 `coalescePending=false`，共享 writer Flush 才开启 coalescing。
 - 修正提交：`a74bcbf32a46dc255b458da0b9a97652bf6a6edd`。
+
+
+## Increment 2594 — 连续共享 Flush 失败
+- [x] 在现有 deferred EOF pushback 子测试中增加连续第二次 writer Flush 失败。
+- [x] 覆盖 pushback、UnreadByte eligibility、coalescing、EOF ownership、host read 次数及文件打开状态。
+- [x] 复用现有测试文件和 stream fixture，无生产代码修改。
+- [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
+- 完成度：静态审查与回归更新 100%；运行验证待执行。
+- 计划：`docs/plans/2026-12-23-object-shared-flush-repeated-errors-deferred-eof-increment-2594.md`。
