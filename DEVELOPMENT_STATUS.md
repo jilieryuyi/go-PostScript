@@ -3263,3 +3263,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Go tests not run locally; CI ignored.
 - Test commit: 7196e2e9929e8a9c9cd248d096be64ad7c2045e4.
 - Plan: docs/plans/2026-12-22-correct-string-reader-partial-destination-eof-expectation-increment-2158.md.
+
+
+### Increment 2158 follow-up — IMPLEMENTED / VALIDATION PENDING
+- [x] Corrected the remaining readhexstring EOF test after readline/flushfile to expect open / zero Close calls.
+- [x] Added explicit Close and exactly-once underlying Close verification.
+- [x] Latest main also expects the partial destination buffer "Az"; the reported "unchanged zz" failure is stale.
+- [ ] Go tests not run locally; CI ignored.
+- Follow-up test commit: 2a67238d836fd9eaf2525265b99216897bc5aa5b.
