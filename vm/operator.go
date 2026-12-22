@@ -1749,6 +1749,15 @@ func operatorFor(c *ExecutionContext) error {
 			if err := stack.pushProcedureScope(marker); err != nil {
 				return err
 			}
+		} else {
+			// The final in-range value still executes the procedure; it simply
+			// has no continuation marker after its body completes.
+			if len(procedure.Children) > stack.limit-stack.Len() {
+				return ErrStackOverflow
+			}
+			if err := pushExecutionObjects(stack, procedure.Children); err != nil {
+				return err
+			}
 		}
 	}
 	for n := 0; n < 4; n++ {
