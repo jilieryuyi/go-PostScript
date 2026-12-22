@@ -10518,3 +10518,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 测试放入既有 `object/object_test.go`，复用 fixture，无新增测试文件、无生产代码修改。
 - [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2431 — BytesAvailable 与进行中 Read 的并发序列化
+
+- [x] 增加专用阻塞 reader fixture，同时提供 `Len()`，使底层可用字节数能反映 Read 完成前后的变化。
+- [x] 在 Read 阻塞期间并发调用 BytesAvailable，验证查询不会越过 File 锁观察到半完成状态。
+- [x] Read 完成后验证 BytesAvailable 返回底层剩余量 0；随后 UnreadByte 后返回 1，覆盖包装层 pushback 计数。
+- [x] 测试与 fixture 均放在既有 `object/object_test.go`，无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、`go test ./object -count=1` 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
