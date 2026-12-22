@@ -57526,7 +57526,7 @@ func TestExitInsideForAcrossTwelveStoppedScopesPreservesRepeatAndForall(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 72)
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
 	if err != nil {
 		t.Fatal(err)
 	}
