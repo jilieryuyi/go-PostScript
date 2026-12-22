@@ -4954,3 +4954,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] No new test file and no production code changes.
 - [ ] Focused test, go test ./object -count=1, and full local Go tests pending; CI results ignored.
 - Test commit: b6601e9c0846e2ee58859aa3a221b4b25e8bbe00.
+
+## Increment 2445 follow-up — FIXED / VALIDATION PENDING
+- [x] Fixed the panic in TestFileBytesAvailableSerializesWithUnreadByte: blockingLenUnreadFileReader.Len previously closed its started channel on every invocation.
+- [x] Added sync.Once so only the first Len call signals started; subsequent calls retain the same release-gate behavior.
+- [x] Kept the regression test and fixture in object/object_test.go; no new files or production changes.
+- [ ] Focused regression and full local Go test rerun pending; CI results ignored.
+- Fix commit: e29de3e97e4939c2b7fe0d17a02b10e018ef8744.
