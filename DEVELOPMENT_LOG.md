@@ -7417,3 +7417,11 @@
 - 后续审计发现共享/独立数组 identity 和自引用 BOS 用例仍直接读取 wrapper/子数组的 `Children`；已一并改为 helper 解包，并保留 runtime array 指针 identity 断言。
 
 - 再次扫描同一 BOS 测试区间，补齐 sequence 边界和嵌套数组转换两个遗漏的直接 `Children` 断言；改用 helper 并保留嵌套层级/叶子值检查。
+
+
+## 2026-12-22 — Increment 2287：Identity 别名权限变更入口一致性
+- 静态复核 Identity-backed Array 的共享 accessState 路径，生产实现已将根视图、嵌套视图、兄弟视图和 Identity 指向同一状态；本轮未发现需要修改生产代码的证据。
+- 在既有 object/object_test.go 增加交替入口回归：根视图收紧为 ReadOnly、嵌套视图收紧为 ExecuteOnly、兄弟视图收紧为 NoAccess。
+- 验证已有别名同步观察状态、后创建 alias 继承当前状态、ExecuteOnly 允许 ExecutableValues 但拒绝 Get、NoAccess 拒绝执行快照及权限不可恢复。
+- 无新增测试文件。测试提交：fc933fd5f867505527c8a9671e1ca3fa4aa0b3b7。
+- 当前连接器仅提供 GitHub 文件读写，不提供 Go 命令执行；定向、object 包和全仓测试尚未运行。CI 结果忽略。
