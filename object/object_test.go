@@ -23493,6 +23493,43 @@ func TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadErr
 	if available, err := file.BytesAvailable(); err != nil || available != -1 {
 		t.Fatalf("BytesAvailable after new-epoch retried output EOF = %d, %v; want -1", available, err)
 	}
+
+	// Exercise the reverse API transition in another fresh epoch: a
+	// discard-unread partial write is completed by an ordinary Write.
+	reverseEpochWriteErr := errors.New("discard-unread partial write before ordinary suffix retry")
+	stream.writeCounts = []int{1, 1}
+	stream.writeErrors = []error{reverseEpochWriteErr, nil}
+	if n, err := file.WriteDiscardingUnread([]byte("TU")); n != 1 || !errors.Is(err, reverseEpochWriteErr) {
+		t.Fatalf("reverse-epoch partial WriteDiscardingUnread = %d, %v; want 1 and writer error", n, err)
+	}
+	if got := string(stream.data); got != "T" {
+		t.Fatalf("endpoint after reverse-epoch partial discard-unread write = %q; want committed prefix T", got)
+	}
+	if file.eof || file.pendingErr != nil || file.pendingDataEOF {
+		t.Fatalf("state after reverse-epoch partial discard-unread write: eof=%v pendingErr=%v pendingDataEOF=%v; want fresh active epoch",
+			file.eof, file.pendingErr, file.pendingDataEOF)
+	}
+	if n, err := file.Write([]byte("U")); n != 1 || err != nil {
+		t.Fatalf("reverse-epoch ordinary suffix retry after discard-unread partial Write = %d, %v; want 1, nil", n, err)
+	}
+	if file.canUnread || file.hasPending || file.coalescePending {
+		t.Fatalf("state after ordinary suffix retry: canUnread=%v hasPending=%v coalescePending=%v; want read history and pushback cleared",
+			file.canUnread, file.hasPending, file.coalescePending)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after reverse-epoch suffix retry = %d, %v; want TU", available, err)
+	}
+	for _, want := range []byte{'T', 'U'} {
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != want {
+			t.Fatalf("Read reverse-epoch retried output = %d, %q, %v; want 1, %q, nil", n, one[0], err, want)
+		}
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after reverse-epoch retried output = %d, %v; want EOF", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != -1 {
+		t.Fatalf("BytesAvailable after reverse-epoch retried output EOF = %d, %v; want -1", available, err)
+	}
 }
 
 
