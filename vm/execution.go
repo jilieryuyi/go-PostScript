@@ -71,6 +71,7 @@ type executionMarker struct {
 	procedure object.Object
 	remaining int64
 	current   object.Object
+	terminal  bool
 	increment object.Object
 	limit     object.Object
 	values    []object.Object
