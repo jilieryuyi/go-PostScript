@@ -10588,3 +10588,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 测试放入既有 object/object_test.go，未新增测试文件、未修改生产代码。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
+
+
+## Increment 2438 — 进行中 Read 与 Flush 的并发序列化
+
+- [x] 新增轻量阻塞 reader：首个 Read 可控阻塞，后续 Read 返回 EOF，供 Flush drain 完成验证。
+- [x] 在 ReadOnly 文件的底层 Read 阻塞期间并发调用 Flush，验证 Flush 不会提前完成。
+- [x] 释放 Read 后验证 Flush 接管输入并 drain 至 EOF，文件保持打开且后续 Read 返回 EOF。
+- [x] 测试与 fixture 放入既有 object/object_test.go，无新增测试文件、无生产代码修改。
+- [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
+- 完成度：测试实现与远程静态审查完成，运行验证待执行（约 85%）。
