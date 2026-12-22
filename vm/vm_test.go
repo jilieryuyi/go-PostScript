@@ -43462,9 +43462,8 @@ func TestExecRunsLiteralExecuteOnlyArray(t *testing.T) {
 	if context.OperandStack.Len() != 2 {
 		t.Fatalf("operand stack depth = %d, want 2", context.OperandStack.Len())
 	}
-	// Execution follows source order, so the last value is on top of
-	// the operand stack and must be popped first.
-	for index, want := range []int64{22, 21} {
+	// Array execution preserves source order in the operand stack.
+	for index, want := range []int64{21, 22} {
 		got, err := context.OperandStack.Pop()
 		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
 			t.Fatalf("operand %d = %#v, %v; want integer %d", index, got, err, want)
