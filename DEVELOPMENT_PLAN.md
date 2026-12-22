@@ -12231,3 +12231,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向 VM 测试及全量 Go 测试待本地执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。
 - 修复提交：`e73e20a3cdecd27eb588b970f7f39701ca1acb08`。
 - 计划：`docs/plans/2026-12-23-vm-token-readline-recovery-increment-2506.md`。
+
+
+## Increment 2506 follow-up — 显式构造 CR 测试字节
+- [x] 将恢复测试输入改为 `[]byte{'a', '\r', '4', '2', ...}`，避免字符串转义层级造成误读。
+- [x] 保持 `bytesToError: 2`，注入错误仍安排在 `a` 和 CR 两个字节之后。
+- [ ] 定向及全量 Go 测试待本地执行；CI 忽略。
+- Commit：`e339c57e1abd6f716d7cd2d25ec6ac2b8fede3f3`。
