@@ -9447,3 +9447,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`f05472cfb9303acb4e05494a0b6714405a59e7d5`。
 - 测试格式整理：`85a44759afcf5d08b16a639c451cc1a93ff4143d`。
 - 计划归档：`docs/plans/2026-12-22-negative-buffered-count-increment-2309.md`（`db43d04b41e84c623c8bc6efbc3bf2d19df525d0`）。
+
+
+### Increment 2310 — Zero-buffer Flush contract regression
+
+- [x] 审计 Increment 2308/2309 后的 Flush 流程：合法 `Buffered()==0` 时当前实现会跳过 `Discard`，随后继续排空底层 Reader；没有证据要求修改生产逻辑。
+- [x] 在既有 `object/object_test.go` 增加零缓冲读取器夹具与回归测试。
+- [x] 验证零缓冲时不调用 `Discard`，Flush 仍排空底层输入并建立稳定 EOF。
+- [x] 测试继续集中在 Object 模块现有测试文件，无新增测试文件。
+- [ ] 定向 Flush 测试、`go test ./object -count=1` 与全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行。
+- [x] 忽略 CI 结果。
+- 完成度：代码审计与回归编写 100%；运行验证待执行，不宣称测试通过。
+- 本轮仅增加测试，无生产代码变更。
+- 测试提交：`4cd0cf8ee6a604c9e322f63458eab794215f8b15`。
+- 计划归档：`docs/plans/2026-12-22-zero-buffer-flush-increment-2310.md`（`fc952e41fe0ec4e3f606fab3da5ce2e1dec5f4e3`）。
