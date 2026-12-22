@@ -4041,5 +4041,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 复用 object/object_test.go 与 sharedFlushAppendStream；没有新增测试文件或生产代码修改。
 - [ ] 本地执行定向共享端点测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s；忽略 CI。
 - 完成度：回归实现与静态审查 100%；本地 Go 运行验证待执行（整体约 85%）。
-- 测试提交：043e1abc230ce7458e0513f681d01a7b7f1e63a2。
+- 测试提交：043e1abc230ce7458e0513f681d01a7b7f1e63a2、94fd896a43cbd1efea21c492d7e7a1cf807d048b（修正 UnreadByte eligibility 预期）。
 - 计划归档：docs/plans/2026-12-22-shared-flush-partial-publication-error-increment-2327.md。
