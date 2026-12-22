@@ -4521,3 +4521,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 未修改生产代码，未新增测试文件。
 - 提交：`ff2bd8ce75eddb3956667b848b74679964f74638`；补充错误组合断言：`945262e92a7aef787335e5523321b55d60f1828e`。
 - Go 测试尚待执行；CI 结果忽略。
+
+
+### Increment 2396 — IMPLEMENTED / VALIDATION PENDING
+- 扩展既有非法共享 Write 计数 + deferred EOF + Pushback 测试，加入修正计数后的成功重试。
+- 断言成功重试开启新 EOF epoch，清除旧 EOF 所有权元数据，同时保留 pushback 并开启 coalescing。
+- 验证 Pushback `a` 与追加输出 `x` 合并为 `ax`，新 epoch 的 data-bearing EOF 延迟到下一次 Read；最终 EOF 稳定且文件仍开放。
+- 仅修改既有 `object/object_test.go`，未修改生产代码、未新增测试文件。
+- 测试提交：`514f92e66c91b35d1563ad4455e63715183f9336`。
+- Go 测试尚待执行；CI 结果忽略。
