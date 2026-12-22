@@ -8193,3 +8193,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将失败诊断文字从 “want literal name” 更新为 “want executable name”，用于识别实际执行的源码版本。
 - [ ] 若再次失败，要求提供执行目录的 `git rev-parse HEAD` 和 `sed -n '37786,37794p' vm/vm_test.go`，核实是否真正运行了 main 最新源码。
 - [ ] 待执行专项与全量 Go 测试；当前无法从 GitHub connector 执行，忽略 CI。
+
+## Increment 2200 — 修复 BOS 短读 EOF 测试的端序 fixture
+- [x] 定位本轮 195 个失败的共同根因：失败测试 `TestTokenFileOperatorShortReadsDeferEOFUntilFollowingASCIIToken` 的 little-endian normal/extended BOS 头仍按 big-endian 字节布局生成，整数记录也固定为 big-endian；因此合法的 12/16 字节帧被解码为错误长度并触发 `extended sequence length exceeds input size`。
+- [x] 对照同模块 ReaderError 短读测试，按 type 129/131 使用 little-endian normal header、extended header 和整数记录；type 128/130 保持 big-endian。
+- [x] 将后续裸名称 `x` 的预期类型修正为可执行 `NameKind`（输入无 `/` 前缀）；EOF 仍在该 ASCII token 后触发。
+- [x] 仅修改既有 `vm/vm_test.go`，不新增测试文件、不改生产解析器。
+- [ ] 运行 EOF 短读专项测试及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 文件接口不能执行本地 Go 测试，忽略 CI。
+- 状态：代码与测试 fixture 修正已提交；运行验证待执行。
+- 提交：`e4bd1a3d379f129467d5a68108bdd49139460829`。
+
