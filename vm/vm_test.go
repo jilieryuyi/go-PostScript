@@ -1561,6 +1561,78 @@ func TestForOperatorNestedPrecisionStallExitPreservesOuterLoop(t *testing.T) {
 	}
 }
 
+func TestForOperatorNestedPrecisionStallBudgetExhaustionClearsMarkers(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 13)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previousExecutionStack := context.ExecutionStack
+	innerStart := float64(1 << 53)
+	innerProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(88)},
+	}}
+	outerProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.RealKind, Value: innerStart},
+		{Kind: object.RealKind, Value: float64(1)},
+		{Kind: object.RealKind, Value: innerStart + 4},
+		innerProcedure,
+		{Kind: object.NameKind, Value: "for", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(77)},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		outerProcedure,
+		{Kind: object.NameKind, Value: "for", Executable: true},
+	}}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("nested precision-stalled for budget error=%v, want ErrExecutionLimit", err)
+	}
+	if context.Steps() != 13 || context.RemainingBudget() != 0 {
+		t.Fatalf("nested for budget state=(%d,%d), want (13,0)", context.Steps(), context.RemainingBudget())
+	}
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.RealKind, Value: innerStart},
+		{Kind: object.IntegerKind, Value: int64(88)},
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, want) {
+		t.Fatalf("operands after nested for budget exhaustion=%#v, want %#v", context.OperandStack.values, want)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack after nested for budget exhaustion=%d, want 0", interpreter.ExecutionStack.Len())
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained a marker/object: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != previousExecutionStack || context.executionGuard.isActive() {
+		t.Fatal("nested for budget exhaustion retained execution context resources")
+	}
+	if got := context.DictionaryStack.Len(); got != 2 {
+		t.Fatalf("dictionary stack after nested for budget exhaustion=%d, want 2", got)
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(42)},
+	}}); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("Execute after exhausted nested-for budget=%v, want ErrExecutionLimit", err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != previousExecutionStack {
+		t.Fatal("exhausted-budget reuse retained nested for execution state")
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, want) {
+		t.Fatalf("exhausted-budget reuse changed operands=%#v, want %#v", context.OperandStack.values, want)
+	}
+}
+
 func TestForOperatorExitOnFinalIteration(t *testing.T) {
 	context, _ := NewExecutionContext(8, 2, 40)
 	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
