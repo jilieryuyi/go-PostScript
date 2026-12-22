@@ -4031,3 +4031,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: regression authoring and static review 100%; local Go runtime validation pending (overall approximately 85%).
 - Test commits: 3411dc35516f07f6545f00514646764ad4d2d3df, 5fee8c3c9f528046f2e1c08acf073d0fa7770f43.
 - Plan: docs/plans/2026-12-22-write-discarding-unread-commit-boundaries-increment-2326.md.
+
+
+## Increment 2327 — Shared Flush partial publication before error
+- [x] 在既有共享 ReadWrite endpoint 状态转换测试中覆盖 writer Flush 部分发布数据后返回错误。
+- [x] 从 data-bearing EOF 与 readstring 所有权状态开始，并建立 wrapper pushback。
+- [x] 验证 Flush 失败后旧 EOF 所有权清除、pushback 保留并可与新数据顺序读取。
+- [x] 验证成功重试发布剩余数据并建立稳定的 flushfile EOF 所有权。
+- [x] 复用 object/object_test.go 与 sharedFlushAppendStream；没有新增测试文件或生产代码修改。
+- [ ] 本地执行定向共享端点测试、go test ./object -count=1 和 go test ./... -count=1 -v -timeout 10s；忽略 CI。
+- 完成度：回归实现与静态审查 100%；本地 Go 运行验证待执行（整体约 85%）。
+- 测试提交：043e1abc230ce7458e0513f681d01a7b7f1e63a2。
+- 计划归档：docs/plans/2026-12-22-shared-flush-partial-publication-error-increment-2327.md。
