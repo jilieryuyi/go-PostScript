@@ -4514,8 +4514,8 @@ func TestDictionaryDeleteRejectedAndMissingRequestsAreAtomic(t *testing.T) {
 
 	assertUnchanged := func(label string, before []Entry, beforeLen, beforeCap int) {
 		t.Helper()
-		if !reflect.DeepEqual(dictionary.Entries(), before) {
-			t.Errorf("%s changed entries: got %#v want %#v", label, dictionary.Entries(), before)
+		if !reflect.DeepEqual(dictionary.entries, before[:beforeLen]) {
+			t.Errorf("%s changed entries: got %#v want %#v", label, dictionary.entries, before[:beforeLen])
 		}
 		if len(dictionary.entries) != beforeLen || cap(dictionary.entries) != beforeCap {
 			t.Errorf("%s changed len/cap: got %d/%d want %d/%d", label, len(dictionary.entries), cap(dictionary.entries), beforeLen, beforeCap)
