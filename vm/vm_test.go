@@ -37994,24 +37994,45 @@ func TestTokenFileOperatorBOSFollowedByASCIIComposites(t *testing.T) {
 					t.Fatalf("BOS first value = %#v, err=%v; want integer 42", bosValue, err)
 				}
 				array := readToken("deeply nested ASCII array", object.ArrayKind)
-				if len(array.Children) != 1 || array.Children[0].Kind != object.ArrayKind {
-					t.Fatalf("outer ASCII array = %#v; want one nested array", array)
+				arrayValues := func(value object.Object, label string, wantLen int) []object.Object {
+					t.Helper()
+					runtimeArray, ok := value.Value.(*object.Array)
+					if !ok || runtimeArray == nil {
+						t.Fatalf("%s payload = %T; want runtime array", label, value.Value)
+					}
+					if runtimeArray.Len() != wantLen {
+						t.Fatalf("%s length = %d; want %d", label, runtimeArray.Len(), wantLen)
+					}
+					values := make([]object.Object, wantLen)
+					for i := range values {
+						var err error
+						values[i], err = runtimeArray.Get(i)
+						if err != nil {
+							t.Fatalf("%s element %d: %v", label, i, err)
+						}
+					}
+					return values
 				}
-				level1 := array.Children[0]
-				if len(level1.Children) != 2 || level1.Children[0].Kind != object.IntegerKind || level1.Children[0].Value != int64(1) || level1.Children[1].Kind != object.ArrayKind {
-					t.Fatalf("first nested array = %#v; want [1 [..]]", level1)
+				level1 := arrayValues(array, "outer ASCII array", 1)
+				if level1[0].Kind != object.ArrayKind {
+					t.Fatalf("outer ASCII array element = %#v; want nested array", level1[0])
 				}
-				level2 := level1.Children[1]
-				if len(level2.Children) != 2 || level2.Children[0].Kind != object.IntegerKind || level2.Children[0].Value != int64(2) || level2.Children[1].Kind != object.ArrayKind {
-					t.Fatalf("second nested array = %#v; want [2 [3]]", level2)
+				level2 := arrayValues(level1[0], "first nested array", 2)
+				if level2[0].Kind != object.IntegerKind || level2[0].Value != int64(1) || level2[1].Kind != object.ArrayKind {
+					t.Fatalf("first nested array values = %#v; want [1 [..]]", level2)
 				}
-				level3 := level2.Children[1]
-				if len(level3.Children) != 1 || level3.Children[0].Kind != object.IntegerKind || level3.Children[0].Value != int64(3) {
-					t.Fatalf("deepest nested array = %#v; want [3]", level3)
+				level3 := arrayValues(level2[1], "second nested array", 2)
+				if level3[0].Kind != object.IntegerKind || level3[0].Value != int64(2) || level3[1].Kind != object.ArrayKind {
+					t.Fatalf("second nested array values = %#v; want [2 [3]]", level3)
+				}
+				level4 := arrayValues(level3[1], "deepest nested array", 1)
+				if level4[0].Kind != object.IntegerKind || level4[0].Value != int64(3) {
+					t.Fatalf("deepest nested array value = %#v; want integer 3", level4[0])
 				}
 				dictionary := readToken("nested ASCII dictionary", object.DictionaryKind)
-				if len(dictionary.Children) == 0 {
-					t.Fatalf("ASCII dictionary = %#v; want parsed entries", dictionary)
+				runtimeDictionary, ok := dictionary.Value.(*object.Dictionary)
+				if !ok || runtimeDictionary == nil || runtimeDictionary.Len() == 0 {
+					t.Fatalf("ASCII dictionary payload = %#v; want runtime dictionary with parsed entries", dictionary)
 				}
 				name := readToken("following ASCII name", object.LiteralNameKind)
 				if name.Value != "x" {
