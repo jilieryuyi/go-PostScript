@@ -2769,3 +2769,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
 - Plan archive: docs/plans/2026-12-22-flushfile-stack-preservation-increment-2087.md.
 - Completion: regression authoring 100%; runtime/CI validation pending.
+
+
+## Increment 2088 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added VM integration coverage for a shared ReadWrite Flush that publishes output before returning an error.
+- [x] Verified flushfile propagates the error and preserves both lower sentinel and file operand.
+- [x] Verified the published byte remains readable exactly once through the VM read operator.
+- [x] Reused vm/vm_test.go and the existing vmFlushPublishingEndpoint helper; no production change or additional test file.
+- [x] Source commit: c3bb3ad15764ff7d1c33d7bc2b6f89f5047acf8b.
+- [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
+- Plan archive: docs/plans/2026-12-22-flushfile-publish-error-increment-2088.md.
+- Completion: regression authoring 100%; runtime/CI validation pending.
