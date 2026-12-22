@@ -17699,9 +17699,14 @@ func (c *countingFileCloser) Close() error {
 
 type blockingFileCloser struct {
 	started chan struct{}
-	release chan struct{}
+	release     chan struct{}
+	releaseOnce sync.Once
 	calls   int
 	err     error
+}
+
+func (c *blockingFileCloser) unblock() {
+	c.releaseOnce.Do(func() { close(c.release) })
 }
 
 func (c *blockingFileCloser) Close() error {
@@ -17714,7 +17719,12 @@ func (c *blockingFileCloser) Close() error {
 type blockingUnreadFlushFileReader struct {
 	calls   int
 	started chan struct{}
-	release chan struct{}
+	release     chan struct{}
+	releaseOnce sync.Once
+}
+
+func (r *blockingUnreadFlushFileReader) unblock() {
+	r.releaseOnce.Do(func() { close(r.release) })
 }
 
 func (r *blockingUnreadFlushFileReader) Read(p []byte) (int, error) {
@@ -17814,8 +17824,13 @@ func (r *blockingAvailableFileReader) Len() int { return r.remaining }
 
 type orderedBlockingFlushWriter struct {
 	started chan struct{}
-	release chan struct{}
+	release     chan struct{}
+	releaseOnce sync.Once
 	events  []string
+}
+
+func (w *orderedBlockingFlushWriter) unblock() {
+	w.releaseOnce.Do(func() { close(w.release) })
 }
 
 func (w *orderedBlockingFlushWriter) Write(p []byte) (int, error) {
@@ -17833,8 +17848,13 @@ func (w *orderedBlockingFlushWriter) Flush() error {
 
 type blockingFileFlusher struct {
 	started chan struct{}
-	release chan struct{}
+	release     chan struct{}
+	releaseOnce sync.Once
 	calls   int
+}
+
+func (f *blockingFileFlusher) unblock() {
+	f.releaseOnce.Do(func() { close(f.release) })
 }
 
 func (f *blockingFileFlusher) Write(p []byte) (int, error) {
@@ -18293,6 +18313,7 @@ func TestFileUnreadByteWaitsForCloseToFinish(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(closer.unblock)
 
 	closeResult := make(chan error, 1)
 	go func() { closeResult <- file.Close() }()
@@ -18319,7 +18340,7 @@ func TestFileUnreadByteWaitsForCloseToFinish(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(closer.release)
+	closer.unblock()
 	if err := <-closeResult; err != nil {
 		t.Fatalf("Close: %v", err)
 	}
@@ -18389,6 +18410,7 @@ func TestFileBytesAvailableWaitsForCloseToFinish(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(closer.unblock)
 
 	closeResult := make(chan error, 1)
 	go func() { closeResult <- file.Close() }()
@@ -18422,7 +18444,7 @@ func TestFileBytesAvailableWaitsForCloseToFinish(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(closer.release)
+	closer.unblock()
 	if err := <-closeResult; err != nil {
 		t.Fatalf("Close: %v", err)
 	}
@@ -18719,6 +18741,7 @@ func TestFileFlushSerializesWithReadWrite(t *testing.T) {
 		started: make(chan struct{}),
 		release: make(chan struct{}),
 	}
+	t.Cleanup(writer.unblock)
 	file, err := NewFile(strings.NewReader("input"), writer, nil, FileReadWrite)
 	if err != nil {
 		t.Fatal(err)
@@ -18754,7 +18777,7 @@ func TestFileFlushSerializesWithReadWrite(t *testing.T) {
 		writeResult <- err
 	}()
 
-	close(writer.release)
+	writer.unblock()
 	if err := <-flushResult; err != nil {
 		t.Fatalf("in-flight Flush: %v", err)
 	}
@@ -18779,6 +18802,7 @@ func TestFileFlushSerializesWithClose(t *testing.T) {
 		started: make(chan struct{}),
 		release: make(chan struct{}),
 	}
+	t.Cleanup(flusher.unblock)
 	closer := &countingFileCloser{}
 	file, err := NewFile(nil, flusher, closer, FileWriteOnly)
 	if err != nil {
@@ -18810,7 +18834,7 @@ func TestFileFlushSerializesWithClose(t *testing.T) {
 			flusher.calls, closer.calls)
 	}
 
-	close(flusher.release)
+	flusher.unblock()
 	if err := <-flushResult; err != nil {
 		t.Fatalf("in-flight Flush: %v", err)
 	}
@@ -18997,12 +19021,13 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 		go func() { results <- file.Close() }()
 		<-closer.started
 		go func() { results <- file.Close() }()
-		close(closer.release)
+		closer.unblock()
 		for i := 0; i < 2; i++ {
 			if err := <-results; err != nil {
 				t.Fatalf("concurrent Close %d: %v", i+1, err)
 			}
 		}
+		t.Cleanup(closer.unblock)
 		if closer.calls != 1 || !file.IsClosed() {
 			t.Fatalf("closer calls = %d, closed = %v; want 1, true", closer.calls, file.IsClosed())
 		}
@@ -20067,6 +20092,7 @@ func TestFileCloseSerializesWaitingReadBehindCloseFlush(t *testing.T) {
 		started: make(chan struct{}),
 		release: make(chan struct{}),
 	}
+	t.Cleanup(flusher.unblock)
 	closer := &countingFileCloser{}
 	file, err := NewFile(strings.NewReader("input"), flusher, closer, FileReadWrite)
 	if err != nil {
@@ -20091,7 +20117,7 @@ func TestFileCloseSerializesWaitingReadBehindCloseFlush(t *testing.T) {
 	}()
 	<-readStarted
 
-	close(flusher.release)
+	flusher.unblock()
 	if err := <-closeResult; err != nil {
 		t.Fatalf("Close: %v", err)
 	}
@@ -20111,6 +20137,7 @@ func TestConcurrentFileClosePreservesFirstCloseError(t *testing.T) {
 		release: make(chan struct{}),
 		err:     closeErr,
 	}
+	t.Cleanup(closer.unblock)
 	file, err := NewFile(strings.NewReader(""), nil, closer, FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
@@ -20151,7 +20178,7 @@ func TestConcurrentFileClosePreservesFirstCloseError(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(closer.release)
+	closer.unblock()
 	if err := <-firstResult; !errors.Is(err, closeErr) {
 		t.Fatalf("first Close = %v; want endpoint error %v", err, closeErr)
 	}
@@ -20176,6 +20203,7 @@ func TestFileCloseSerializesWaitingWriteWhenEndpointCloseFails(t *testing.T) {
 		release: make(chan struct{}),
 		err:     closeErr,
 	}
+	t.Cleanup(closer.unblock)
 	var output bytes.Buffer
 	file, err := NewFile(nil, &output, closer, FileWriteOnly)
 	if err != nil {
@@ -20199,7 +20227,7 @@ func TestFileCloseSerializesWaitingWriteWhenEndpointCloseFails(t *testing.T) {
 	}()
 	<-writeStarted
 
-	close(closer.release)
+	closer.unblock()
 	if err := <-closeResult; !errors.Is(err, closeErr) {
 		t.Fatalf("Close = %v; want endpoint close error %v", err, closeErr)
 	}
@@ -25293,6 +25321,7 @@ func TestFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(closer.unblock)
 
 	closeDone := make(chan error, 1)
 	go func() { closeDone <- file.Close() }()
@@ -25331,7 +25360,7 @@ func TestFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 		select {
 		case <-started:
 		case <-time.After(time.Second):
-			close(closer.release)
+			closer.unblock()
 			t.Fatal("timed out starting state queries")
 		}
 	}
@@ -25344,7 +25373,7 @@ func TestFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 		earlyBeforeRelease = true
 	case <-time.After(20 * time.Millisecond):
 	}
-	close(closer.release)
+	closer.unblock()
 	if err := <-closeDone; err != nil {
 		t.Fatalf("Close: %v", err)
 	}
@@ -29152,6 +29181,7 @@ func TestFileUnreadByteWaitsForFlushToFinish(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	t.Cleanup(reader.unblock)
 	var one [1]byte
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'x' {
 		t.Fatalf("initial Read = %d, %q, %v; want 1, x, nil", n, one[0], err)
@@ -29185,7 +29215,7 @@ func TestFileUnreadByteWaitsForFlushToFinish(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(reader.release)
+	reader.unblock()
 	if err := <-flushResult; err != nil {
 		t.Fatalf("Flush: %v", err)
 	}
