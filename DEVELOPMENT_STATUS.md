@@ -4577,3 +4577,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Only modified the existing object/object_test.go; no production changes or new test files.
 - [ ] Focused and full local Go tests pending; CI results ignored.
 - Test commit: cc96150a32349dbbb483494eef6aabf9b45cdb2d.
+
+
+## Increment 2410 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing shared Flush EOF ownership regression.
+- [x] After delivering and repeating a Flush-owned EOF, wrote new bytes and asserted the successful shared write clears stale EOF, flushEOF, observedDataEOF, and EOF origin.
+- [x] Flushed again and verified the newly written bytes are published and drained under a fresh flushfile EOF ownership epoch.
+- [x] Asserted old/new/again input bytes are consumed exactly once and the final state is stable EOF.
+- [x] Only modified the existing object/object_test.go; no production changes or new test files.
+- [ ] Focused and full local Go tests pending; CI results ignored.
+- Test commit: afd079aab10088f509d6668371f9542bc7652d6f.
