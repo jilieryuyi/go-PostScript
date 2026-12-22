@@ -10691,3 +10691,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修改仍集中在 object/object_test.go，无新增文件、无生产代码修改。
 - [ ] 定向测试与全仓本地测试待执行；CI 结果忽略。
 - 完成度：防御性修复已提交，运行验证待执行（约 85%）。
+
+## Increment 2446 — BytesAvailable/UnreadByte 阻塞 fixture 生命周期清理
+
+- [x] 复核 Increment 2445 回归及相关阻塞 fixture 的信号/释放路径。
+- [x] 为 TestFileBytesAvailableSerializesWithUnreadByte 注册 t.Cleanup(reader.unblock)，确保测试提前失败或超时时仍释放 Len 阻塞点。
+- [x] unblock() 已由 releaseOnce 保护，正常路径和 Cleanup 重复调用安全。
+- [x] 保持测试与 fixture 在 object/object_test.go，不新增文件、不修改生产代码。
+- [ ] 定向与全仓 Go 测试待本地执行；CI 结果忽略。
+- 完成度：生命周期清理实现及远程静态核对完成，运行验证待执行（约 85%）。
