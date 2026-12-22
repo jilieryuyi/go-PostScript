@@ -1,0 +1,28 @@
+# Increment 2615 — persist unread revocation after pushback delivery
+
+## Goal
+Stop the six shared Flush invalid-Discard regressions from reappearing after Increment 2614 by making revocation of the last delivered pushback byte an explicit state, rather than relying only on `canUnread`.
+
+## State transition
+- `pendingUnreadRevoked`: queued pushback byte's inherited unread eligibility was revoked by invalid Buffered/Discard counts or positive Discard progress.
+- When queued pushback is delivered, transfer that bit to `lastReadUnreadRevoked`.
+- `UnreadByte` rejects if either `canUnread` is false or `lastReadUnreadRevoked` is true.
+- A subsequent successful host read establishes a new last-read byte and clears `lastReadUnreadRevoked`.
+- Ordinary Write invalidation does not set the revocation bit, preserving Increment 2613's fresh logical read position after queued pushback delivery.
+
+## Checklist
+- [x] Add persistent last-read revocation state.
+- [x] Transfer queued revocation on pushback delivery.
+- [x] Guard UnreadByte with the persistent revocation state.
+- [x] Clear revocation only when a new host byte is successfully read.
+- [x] Keep related regressions in existing `object/object_test.go`.
+- [x] Update development plan and log.
+- [ ] Run focused Object regressions and full `go test ./... -count=1 -v -timeout 300s` locally.
+- [x] Ignore CI results.
+
+## Status
+Production change committed to `main`; static state-transition review complete. Runtime verification pending due to lack of a local Go execution environment in the connected GitHub tools.
+
+**Completion:** implementation/static review complete; runtime verification pending (approximately 85% overall).
+
+**Commit:** `a987f376a9ef7c55836895cd28a5edc59ac118a2`.
