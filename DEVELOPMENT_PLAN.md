@@ -12501,3 +12501,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 定向 Object 回归与完整 `go test ./... -count=1 -v -timeout 300s` 尚未执行；当前连接环境无法提供本地 Go 执行环境。CI 结果忽略。
 - 完成度：生产状态机修复和静态核对完成，运行验证待执行（约 85%）。
 - Commit: `a5ef808891104a56d5eae7a6c268f7d15cfafaaa`。
+
+
+## Increment 2615 — pushback 交付后的 unread 撤销必须独立持久化
+
+- [x] 复核 2614 后仍出现的相同断言：仅在 pushback Read 分支计算 `canUnread`，不足以保证后续 UnreadByte 不会被其他读取路径重新放行。
+- [x] 新增 `lastReadUnreadRevoked`，把“最近一次交付的字节不可再次 Unread”作为独立状态保留到下一次成功的 host Read。
+- [x] pushback 交付时从 `pendingUnreadRevoked` 转移该状态；`UnreadByte` 同时检查该状态；后续成功的普通/合并 host Read 清除它。
+- [x] 保留现有 object/object_test.go 中六个相关回归用例，不新增测试文件。
+- [x] 更新本计划与开发日志。
+- [ ] 定向与完整 Go 测试运行待执行；当前 GitHub 工具只提供仓库文件/提交操作，没有本地 Go shell。CI 结果忽略。
+- 完成度：生产状态机补强与静态核对完成，运行验证待执行（约 85%）。
+- Commit: `a987f376a9ef7c55836895cd28a5edc59ac118a2`（后续格式整理提交见 Git 历史）。
