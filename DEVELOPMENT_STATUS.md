@@ -3654,3 +3654,19 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 
 提交：`d5d44a1dbfbfa5046dec1fb84126deca677cc956`。
 
+## Increment 2205 — IMPLEMENTED / VALIDATION PENDING
+
+### Finding
+`TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads` 对后续 ASCII 字节 `x` 错误断言为 `LiteralNameKind`。实际对象为 `NameKind`、`Executable=true`，符合未带斜杠的 PostScript 可执行名称语义。
+
+### Changes
+- 将断言改为 `NameKind`、值 `x` 且 `Executable=true`。
+- 仅改既有测试文件；无生产代码修改，无新增文件。
+
+### Acceptance
+- [x] 修正 ASCII token kind 与 executable 属性预期。
+- [x] 提交至 main。
+- [ ] BOS 短读专项及全量 Go 测试通过（尚未执行；忽略 CI）。
+
+提交：`a7050cf460fe5f6fe6174fb42372a5579ff8e6ae`。
+
