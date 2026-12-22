@@ -8569,3 +8569,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；远端 GitHub 编辑环境无本地 Go shell，运行验证待执行。
 - [x] 忽略 CI 结果。
 - 完成度：回归用例与静态审查完成，运行验证待执行（约 85%）。
+
+
+### Increment 2435 — 部分 Flush 失败后并发多字节 Write 的原子顺序
+
+- [x] 新增回归：暂存 AB，Flush 仅发布 A 并阻塞，两个并发调用分别 Write("CD")/Write("EF")。
+- [x] 验证 Flush 持锁期间两个 Write 均不能完成；释放后不假设 goroutine/mutex waiter FIFO。
+- [x] 验证 endpoint 接收后缀只能是 CDEF 或 EFCD，禁止两个 Write 调用的字节发生交错。
+- [x] 验证暂存内容等于已接收但未发布的完整后缀；重试 Flush 后发布序列严格等于 endpoint 接收序列。
+- [x] 验证 Close 不改变最终输出；复用既有 `object/object_test.go` 和阻塞 fixture，不新增文件、不修改生产代码。
+- [ ] 执行新增定向测试、object 包测试及 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub 编辑环境无本地 Go shell，运行验证待执行。
+- [x] 忽略 CI 结果。
+- 完成度：回归用例与静态审查完成，运行验证待执行（约 85%）。
