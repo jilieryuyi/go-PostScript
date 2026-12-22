@@ -526,6 +526,12 @@ func (f *File) Flush() error {
 		// that is still deferred behind a byte eligible for UnreadByte.
 		f.pendingErr = io.EOF
 		f.pendingDataEOF = false
+		// The EOF produced by flushfile belongs to the flush operation.
+		// Later read operators must report it without claiming ownership
+		// or closing the still-open file as if they had reached EOF directly.
+		if f.dataEOFOrigin == "" {
+			f.dataEOFOrigin = "flushfile"
+		}
 		f.hasPending = false
 		f.canUnread = false
 	}
