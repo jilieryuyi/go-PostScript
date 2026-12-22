@@ -4154,3 +4154,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：计划、测试实现及静态检查完成；运行验证待执行（整体约 80%）。
 - 测试提交：7017c9072367a7288bb9203937db307d2929e01a。
 - 计划归档：docs/plans/2026-12-22-file-close-waits-for-inflight-io-increment-2336.md。
+
+## Increment 2337 — File.Close 等待进行中的 Flush
+- [x] 审查 File.Flush 与 File.Close，确认二者均通过 File.mu 串行化底层 writer 操作。
+- [x] 在 object/object_test.go 新增 TestFileCloseWaitsForInFlightFlush，复用 blockingFileFlusher、countingFileCloser，无新增测试文件和辅助类型。
+- [x] 覆盖显式 Flush 阻塞时 Close/底层 closer 不得提前完成；释放后显式 Flush 先完成，Close 再执行最终 Flush，底层 Close 恰好一次。
+- [ ] 定向测试重复运行、object 包测试及全仓测试待有本地 Go shell 时执行；当前 GitHub 仓库连接器不提供本地命令执行。忽略 CI，不声称测试通过。
+- 完成度：代码与断言实现完成，运行验证待执行（约 80%）。
+- 测试提交：9c4070fe33a59f537ae523853a18bea545223e64。
+- 计划归档：docs/plans/2026-12-22-file-close-waits-for-inflight-flush-increment-2337.md。
+
+## Increment 2336 验证状态校正
+- [x] 将计划清单更正为明确区分已实现回归测试和未执行的运行时测试。
+- [x] 记录当前无可用本地 Go 命令执行环境；不声称测试通过，忽略 CI。
