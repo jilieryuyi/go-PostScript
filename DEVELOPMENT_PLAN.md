@@ -12692,3 +12692,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Commit: `443f7b140c266929af5995024102432b9518dcd7`。
 
 
+
+
+## Increment 2630 — 验证嵌套 for 中精度停滞循环的 exit 隔离性
+
+- [x] 审查执行栈最近循环标记移除语义：内层 `exit` 应仅清除内层 for 标记及其待执行过程体，保留外层 for 标记和外层过程体剩余工作。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestForOperatorNestedPrecisionStallExitPreservesOuterLoop`：外层循环执行两次，内层循环因浮点精度停滞后执行 `exit`；断言内层退出不影响外层后续语句及第二次迭代。
+- [x] 断言操作数栈中的外层迭代值、内层当前值及外层后续结果顺序正确，且执行栈最终完全清理。
+- [x] 不新增测试文件、不修改生产代码。
+- [ ] 本增量新增测试尚未获得用户运行反馈；等待反馈，不将之前 Increment 2628 的全量测试结果作为本增量验证。CI 忽略。
+- 完成度：执行栈语义审查与嵌套控制流回归测试提交完成，验证待反馈（约 85%）。
+- Commit: `c257a80193c11f55117e738590bef29f96e289d1`。
+
+
