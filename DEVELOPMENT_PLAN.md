@@ -8753,3 +8753,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：生产计费逻辑与对应测试已提交 main；字典回滚快照已按目标测试修正；尚未执行 Go 测试。
 - 测试提交：992c42725b355a07a8da9cb7a3d7a0f345e22458。
 - 生产提交：c6a4d968081f60eff0edc7ff5c4a3a38d43c8348、1007c46cc3ddc16908c8a93af8f8f8d91941e0e。
+
+
+### Increment 2280 — 修复文件 pushback 与共享 EOF 状态
+
+- [x] 修复 VM 测试编译错误：此前 dictionary baseline 声明误插入相邻的 independent-context budget 测试，导致未使用变量；目标 dictionary scope 测试缺少声明。现已将快照声明放入正确测试，并移除重复声明。
+- [x] 修复 `File.Read`：存在 wrapper pushback 且目标缓冲区还有空间时，继续读取底层 reader 填充剩余缓冲区；不再因为 `coalescePending` 为 false 而提前只返回 pushback 字节。底层 reader 返回非法 count 时仍恢复 pushback，后续读取可重试。
+- [x] 修复延迟 data-bearing EOF 的状态完成：当后续 Read 实际交付挂起的 EOF 时，清除 `pendingDataEOF`，保留 sticky `eof` / `observedDataEOF`，使 `BytesAvailable` 对已观察完毕的 EOF 返回 -1。
+- [x] 保留零字节短写与空写的 no-op/错误语义；它们不会重新打开共享 reader 的 EOF epoch。
+- [ ] 运行 object 相关专项测试和 VM 字典隔离专项测试；随后运行完整 `go test ./... -count=1 -v -timeout 10s`。忽略 CI 结果。
+- 状态：测试声明修复及 object 文件状态修复已提交 main；尚未执行 Go 测试。
+- VM 测试提交：e9530f98ab9f1209a63d97d4d12d6f85c7f0930c、f8784f45586bdfe9e5bab589eb5deeff0f219ed1。
+- object 修复提交：215df3d2bb8f520c2134646849b30ece3097d811。
