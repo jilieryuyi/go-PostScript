@@ -15321,6 +15321,63 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 			t.Fatalf("BytesAvailable after recovered EOF = %d, %v; want -1, nil", available, err)
 		}
 	})
+	t.Run("partial shared write after deferred EOF preserves pushback order", func(t *testing.T) {
+		writeErr := errors.New("shared partial append failed after accepting prefix")
+		stream := &partialWriteSharedStream{data: []byte("a"), writeErr: writeErr, writeLimit: 1}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+			t.Fatalf("initial data+EOF Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+		}
+		if !file.HasDeferredDataEOF() || !file.canUnread {
+			t.Fatalf("initial state: deferredEOF=%v canUnread=%v; want deferred EOF and unread eligibility",
+				file.HasDeferredDataEOF(), file.canUnread)
+		}
+		if err := file.UnreadByte(); err != nil {
+			t.Fatalf("UnreadByte before partial Write: %v", err)
+		}
+		if n, err := file.Write([]byte("xy")); n != 1 || !errors.Is(err, writeErr) {
+			t.Fatalf("partial Write = %d, %v; want accepted x and original writer error", n, err)
+		}
+		if !file.hasPending || file.pendingByte != 'a' || !file.coalescePending ||
+			file.pendingErr != nil || file.pendingDataEOF || file.eof || file.canUnread ||
+			string(stream.data) != "x" || file.IsClosed() {
+			t.Fatalf("state after partial Write: pending=%v byte=%q coalesce=%v pendingErr=%v dataEOF=%v eof=%v canUnread=%v data=%q closed=%v; want queued a before accepted x in a fresh epoch",
+				file.hasPending, file.pendingByte, file.coalescePending, file.pendingErr,
+				file.pendingDataEOF, file.eof, file.canUnread, stream.data, file.IsClosed())
+		}
+
+		var two [2]byte
+		if n, err := file.Read(two[:]); n != 2 || err != nil || string(two[:]) != "ax" {
+			t.Fatalf("Read pushback and accepted prefix = %d, %q, %v; want 2, ax, nil", n, two[:], err)
+		}
+		if !file.HasDeferredDataEOF() || file.hasPending || file.coalescePending {
+			t.Fatalf("state after combined Read: deferredEOF=%v pending=%v coalesce=%v; want deferred EOF after ax",
+				file.HasDeferredDataEOF(), file.hasPending, file.coalescePending)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("Read deferred EOF after ax = %d, %v; want 0, EOF", n, err)
+		}
+
+		stream.writeErr = nil
+		if n, err := file.Write([]byte("y")); n != 1 || err != nil {
+			t.Fatalf("retry Write of unwritten suffix = %d, %v; want 1, nil", n, err)
+		}
+		if file.eof || file.pendingErr != nil || file.pendingDataEOF || string(stream.data) != "y" {
+			t.Fatalf("state after suffix retry: eof=%v pendingErr=%v dataEOF=%v data=%q; want fresh epoch containing y",
+				file.eof, file.pendingErr, file.pendingDataEOF, stream.data)
+		}
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'y' {
+			t.Fatalf("Read recovered suffix = %d, %q, %v; want 1, y, nil", n, one[0], err)
+		}
+		if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+			t.Fatalf("EOF after recovered suffix = %d, %v; want 0, EOF", n, err)
+		}
+	})
+
 	t.Run("pushback combines in order with bytes appended by write", func(t *testing.T) {
 		stream := bytes.NewBufferString("a")
 		file, err := NewFile(stream, stream, nil, FileReadWrite)
