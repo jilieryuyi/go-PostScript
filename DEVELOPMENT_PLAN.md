@@ -7576,3 +7576,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Capture the operand stack after pushing copy operands and immediately before executing copy, so the atomic-failure assertion compares the actual pre-operation state.
 - [ ] Run focused Procedure copy and nested interval tests, then go test ./vm -count=1 and the full suite. CI ignored.
 - Status: reported regression cases corrected in tests; runtime verification pending.
+
+
+## Increment 2133 — Shared ReadWrite Flush EOF observation
+- [x] Clear deferred EOF after Flush itself drains the shared input stream through EOF; retain the stable eof flag so subsequent Read still returns EOF.
+- [x] Ensure BytesAvailable reports -1 after a completed input Flush, rather than exposing the drained reader's Len()==0 as readable availability.
+- [x] Recheck the reported nested-copy failure location against current main; reported line 45972 is now the source operand Push error check, not the atomicity assertion. The submitted test already snapshots both operands after pushing them and immediately before copy.
+- [ ] Run focused shared ReadWrite Flush tests and nested interval copy test, then VM/object/full suites. CI ignored.
+- Status: EOF state fix committed; runtime verification pending.
