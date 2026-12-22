@@ -4276,3 +4276,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归实现与静态检查完成，运行验证待执行（约 80%）。
 - 测试提交：b2ce5a1caa507679d4458b084ddcf22c1a01e44e。
 - 计划归档：docs/plans/2026-12-22-bytesavailable-shared-pushback-partial-write-increment-2347.md。
+
+
+## Increment 2348 — WriteDiscardingUnread 后的 BytesAvailable
+- [x] 扩展既有 TestFileWriteDiscardingUnreadPreservesPushbackUntilBytesCommit 表驱动测试，继续使用 object/object_test.go，未新增测试文件。
+- [x] 覆盖零字节写入（保留 pushback）、部分写入（提交后丢弃 pushback）、完整写入及非法 writer count（保留 pushback）。
+- [x] 根据底层剩余字节、已提交输出字节及 pushback 是否保留，断言 BytesAvailable 精确值。
+- [ ] 定向测试、go test ./object -count=1 和全仓测试待本地 Go shell 可用时执行；当前 GitHub 连接器不提供本地 Go 命令执行。忽略 CI，不声称测试通过。
+- 完成度：回归实现与静态检查完成，运行验证待执行（约 80%）。
+- 测试提交：4bf432c4aede05cfd5ec427de5338515875cda6e。
+- 计划归档：docs/plans/2026-12-22-bytesavailable-write-discarding-unread-increment-2348.md。
