@@ -2983,3 +2983,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Removed the additional unmatched closing brace in `TestFlushFileReadWriteRetriesBeforeDrainingInput` (near former line 38998); current VM test file passes lexical delimiter balance scan. The cited line 35429 is balanced in current main.
 - [ ] Go tests not run; runtime unavailable. Hosted CI ignored.
 - [ ] Remaining failures need full test names/assertions for diagnosis.
+
+
+## Increment 2107 — IMPLEMENTED / RUNTIME VALIDATION PENDING
+- [x] Updated four object.File Flush failure regression assertions to match preserved unread eligibility while pushback is queued.
+- [x] Covered input-drain error, deferred reader error, shared output Flush failure, and shared publish-then-error Flush paths.
+- [x] Reused object/object_test.go; no production change and no new test file.
+- [x] Direct-main test commit: 97304c24911f3ddf72e6730993ba380e8fc7ee0e.
+- [x] Plan archive committed: docs/plans/2026-12-22-file-flush-pushback-unread-eligibility-increment-2107.md.
+- [ ] Focused/full Go tests and gofmt not executed in this environment.
+- Hosted CI results intentionally ignored per user instruction.
