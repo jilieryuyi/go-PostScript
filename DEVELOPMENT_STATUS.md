@@ -5778,3 +5778,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 明确状态语义：Flush 错误可能伴随部分发布，故旧 EOF ownership 必须失效；失败后 BytesAvailable 返回底层已知可用数 0，而非沿用旧的终止 EOF -1；新 Read 观察到 EOF 后再恢复 -1。
 - 测试提交：95f2668f5454b9b21151b1a1442e6136e8df80c9。仅新增既有测试函数中的子测试，无生产代码修改、无新增测试文件。
 - [ ] 定向及完整 Go 测试待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2560 — DEFERRED EOF PUSHBACK / FLUSH RETRY COVERAGE ADDED
+- 新增共享端点回归：reader 返回 data+EOF，调用 UnreadByte 后 writer Flush 返回错误且没有发布新字节。
+- 验证失败路径保留 pushback 和 UnreadByte 资格，coalesce 窗口及 EOF 状态重置符合预期；BytesAvailable 仅计入 queued pushback（1）。
+- 验证 pushback 可交付并再次 UnreadByte，随后 Flush 重试丢弃 wrapper pushback、drain host EOF，readBytes 不重复增长，BytesAvailable 变为 -1，EOF origin 为 flushfile。
+- 测试提交：fb1f257117b4a353cc6362a0e30652aeb633ded1（修正后的测试）；初始测试提交：130c0b96c5d5c2471c2cbc539c76970f28d329d2。
+- [ ] 定向及完整 Go 测试待本地执行；CI 结果忽略。完成度约 85%。
