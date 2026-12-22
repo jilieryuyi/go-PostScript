@@ -7371,3 +7371,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Re-run focused object/VM tests and trace the remaining sequence-reader call-count mismatch.
 - Status: implementation updates committed; runtime validation pending. CI ignored.
 - Plan: docs/plans/2026-12-22-file-flush-regression-and-vm-syntax-increment-2109.md.
+
+
+## Increment 2110 — Reconcile latest File Flush diagnostics
+- [x] Re-audit non-shared data+error Flush retry: first call returns the initial error after one read; retry drains remaining data and EOF.
+- [x] Re-audit shared ReadWrite deferred-error path: publish output, return original input error without consuming published bytes; preserve pushback/error.
+- [x] Re-audit Close terminal cleanup and both shared-endpoint test guards.
+- [x] Inspect VM parser location; current multiline t.Run closure is balanced and equivalent syntax passes gofmt parsing.
+- [ ] Validate exact main commit with a fresh local full Go test run; no runnable checkout is available in this remote edit session.
+- Status: source-level reconciliation complete; runtime confirmation pending. CI ignored.
+- Plan: docs/plans/2026-12-22-file-flush-regression-and-vm-syntax-increment-2109.md.
