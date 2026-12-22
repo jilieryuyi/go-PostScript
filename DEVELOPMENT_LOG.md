@@ -7611,3 +7611,10 @@
 - 测试提交：`be0a5ca288ffe731afc5f27c758da62b9abac95e`。
 - 计划：`docs/plans/2026-12-22-restricted-nested-identity-putrange-offsets-increment-2305.md`。
 - 定向与全仓 Go 测试待本地执行；忽略 CI 结果。
+
+## 2026-12-22 — Increment 2306：writestring/writehexstring 反向操作数顺序原子性
+- 审查 `vm/operator.go` 中两个写字符串运算符：栈顶为文件、次顶为字符串，符合 PostScript `string file` 操作数顺序。
+- 在既有 `vm/vm_test.go` 增加 `TestWriteStringOperatorsRejectReversedOperandOrderAtomically`，分别验证 `writestring` / `writehexstring` 遇到反向 `file string` 时拒绝执行。
+- 测试检查错误顺序不产生输出、不改变操作数栈，且文件仍保持可写；无生产代码修改，无新增测试文件。
+- 提交：`e6aec81cf4db2012905d579d05d62167840ff825`。
+- GitHub 文件工作流不能运行 Go 测试；定向及全仓测试待本地执行。CI 忽略，不宣称测试通过。
