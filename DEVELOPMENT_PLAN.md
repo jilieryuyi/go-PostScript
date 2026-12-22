@@ -12536,7 +12536,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复核普通 Read、queued pushback 交付、coalescing Read、invalid Read count、UnreadByte、普通/Discarding Write、writer Flush、input Flush/Discard、Close 的状态清理与恢复路径。
 - [x] 对照既有 `object/object_test.go` 回归：重复部分 Flush + 交错 Write、invalid/later invalid/alternating Discard、pushback 交付后 UnreadByte、Close 清理；确认同模块测试仍集中在单一测试文件。
 - [x] 确认 Close 清理三个 unread-revocation 字段及 queued snapshot，且已有专门断言覆盖；本增量未发现足以支持额外生产改动或重复测试的缺口。
-- [ ] 本地执行目标用例、object 包测试和 `go test ./... -count=1 -v -timeout 300s`；当前 GitHub 文件接口不提供本地 Go shell，未执行测试。CI 结果忽略。
-- [ ] 在可执行 Go 的工作树复验当前 main HEAD，随后再关闭 Increment 2615/2616 的验证状态。
-- 完成度：静态生命周期审查完成；运行验证待执行（约 90%）。
+- [x] 用户反馈当前 main 工作树执行 `go test ./... -count=1 -v -timeout 300s` 全部通过；本轮不重复执行。
+- [x] Increment 2615/2616 的完整回归验证已由用户提供的全量测试结果覆盖。
+- 完成度：静态生命周期审查及全量测试验证完成（100%）。
 - 本增量未修改生产代码或新增测试文件；仅补充开发计划记录。
