@@ -10952,3 +10952,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 继续复用 object/object_test.go，不新增测试文件；生产逻辑无需变更。
 - [ ] 执行相关 Flush 错误与 pushback 测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s；当前 GitHub 文件接口不能执行 Go 命令，CI 忽略。
 - 完成度：回归测试和远程静态复核完成，运行验证待执行（约 85%）。
+
+## Increment 2473 — 共享端点 writer.Flush 发布后撤销无 pushback 的 unread 历史
+
+- [x] 复核 ReadWrite 共享端点 writer.Flush：Flush 可能在返回错误前部分发布 staged input，且该路径先于 input drain 执行。
+- [x] 修正共享 writer Flush 状态转换：若没有 wrapper pushback，撤销此前 host-read 的 canUnread；若 pushback 仍排队，保留其既有交付资格，维持 pushback 先于新发布数据的顺序。
+- [x] 在既有 TestReadWriteFileSharedEndpointStateTransitions 中增加部分发布 + writer Flush 错误 + 无 pushback 子测试，覆盖旧 unread 资格撤销、发布数据可读及 Flush 重试。
+- [x] 修改集中于 object/file.go 与 object/object_test.go，无新增测试文件。
+- [ ] 执行新增专项测试、共享端点 Flush/pushback 测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；当前 GitHub 文件接口不能执行 Go 命令，CI 忽略。
+- 完成度：生产修复、回归测试和远程静态复核完成；Go 运行验证待执行（约 85%）。
