@@ -10881,3 +10881,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 object/object_test.go，不新增测试文件，不修改生产逻辑。
 - [ ] 本地定向测试、go test ./object -count=1 与全仓测试待执行；忽略 CI 结果。
 - 完成度：测试断言已提交并远程静态复核，运行验证待执行（约 85%）。
+
+
+## Increment 2465 — Flush 非法 Reader/Discard 计数撤销过期 unread 历史
+
+- [x] 对齐 Read 与 Flush 的非法读取计数语义：底层返回负数或超过请求长度时，主机读取进度不可知，撤销旧 canUnread。
+- [x] Buffered() 返回负数、Discard 返回负数或超过缓冲长度时，同样撤销旧 canUnread，避免不可信主机状态保留旧读取历史。
+- [x] 扩展既有 invalid Reader count、invalid Discard count 与 shared repeated invalid-count 测试，明确 pending pushback/coalescing 可以保留，但 canUnread 必须撤销。
+- [x] 修改集中在 object/file.go 和 object/object_test.go，无新增测试文件。
+- [ ] 本地定向测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s 待执行；忽略 CI 结果。
+- 完成度：源码、回归断言与计划文档已提交并远程静态复核，运行验证待执行（约 85%）。
