@@ -7803,3 +7803,11 @@
 - 未修改生产代码，未新增测试文件。
 - 测试提交：`28dac11858fc1fbd7cdcadea45cc0bed5b16b0ff`。
 - 本轮未执行本地 Go 测试；定向及全仓验证待执行。CI 结果忽略，不宣称测试通过。
+
+
+## 2026-12-22 — Increment 2355：真实写入错误后的连续短写后缀重试
+- 在 `object/object_test.go` 现有共享 File 测试组新增 `TestReadWriteFileRepeatedShortSharedWritesPreserveWriteErrorRetryState`。
+- 使用 `sharedPartialWriteErrorStream` 的一次性写入错误：首次 `Write("bcde")` 提交 `b` 并返回原始写入错误；随后只重试未写入后缀 `cde`、`de`、`e`，检查逐字节提交及 `io.ErrShortWrite`。
+- 每次写入后检查 pushback `a` 和 deferred read error 保持不变；随后验证 pushback、延迟错误、已提交输出的读取顺序，最终输出严格为 `bcde`。
+- 未修改生产代码，未新增测试文件。
+- 本轮未执行 Go 测试；定向及全仓验证待执行。CI 结果忽略。
