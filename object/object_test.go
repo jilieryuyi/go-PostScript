@@ -16280,6 +16280,27 @@ func TestFileFlushChecksAccessAndPropagatesWriterErrors(t *testing.T) {
 		}
 	})
 
+	t.Run("shared no-progress preserves pushback across deferred EOF", func(t *testing.T) {
+		stream := &sharedFlushAppendStream{readable: []byte("a"), eofWithData: true}
+		file, err := NewFile(stream, stream, nil, FileReadWrite)
+		if err != nil { t.Fatal(err) }
+		var one [1]byte
+		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' { t.Fatalf("initial Read = %d, %q, %v; want 1, a, nil", n, one[0], err) }
+		if !file.eof || file.pendingErr != io.EOF { t.Fatalf("initial state: eof=%v pendingErr=%v; want deferred EOF", file.eof, file.pendingErr) }
+		if err := file.UnreadByte(); err != nil { t.Fatal(err) }
+		stream.staged = []byte("b")
+		stream.emptyReads = 100
+		if err := file.Flush(); !errors.Is(err, io.ErrNoProgress) { t.Fatalf("first Flush = %v; want io.ErrNoProgress", err) }
+		if !file.hasPending || file.pendingByte != 'a' || !file.canUnread || file.eof || file.pendingErr != nil || !file.coalescePending {
+			t.Fatalf("state after interrupted Flush: pending=%v byte=%q canUnread=%v eof=%v pendingErr=%v coalesce=%v; want preserved pushback and reopened EOF", file.hasPending, file.pendingByte, file.canUnread, file.eof, file.pendingErr, file.coalescePending)
+		}
+		stream.emptyReads = 0
+		if err := file.Flush(); err != nil { t.Fatalf("retry Flush: %v", err) }
+		if file.hasPending || file.canUnread || !file.eof || file.pendingErr != io.EOF || file.IsClosed() {
+			t.Fatalf("state after retry: pending=%v canUnread=%v eof=%v pendingErr=%v closed=%v; want cleared pushback, stable EOF, open file", file.hasPending, file.canUnread, file.eof, file.pendingErr, file.IsClosed())
+		}
+	})
+
 	t.Run("shared input no-progress Flush can be retried after output publication", func(t *testing.T) {
 		stream := &sharedFlushAppendStream{
 			readable:   []byte("input"),
