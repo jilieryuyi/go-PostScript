@@ -4356,3 +4356,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Focused/full Go test execution pending; CI results ignored.
 - Test commit: `28dac11858fc1fbd7cdcadea45cc0bed5b16b0ff`.
 - Plan: `docs/plans/2026-12-22-repeated-short-shared-writes-increment-2354.md`.
+
+
+## Increment 2363 — File.Flush 零进展后重试
+- [x] 已在 object/object_test.go 增加恢复性回归测试，复用同一模块测试文件。
+- [x] 首次 Flush 的 io.ErrNoProgress 不得关闭 File、标记 EOF 或留下 pending EOF。
+- [x] 后续 Flush 成功到达 EOF 后，确认 Flush EOF 所有权在 Read 观察终止结果后仍保留。
+- [ ] 本地定向及全仓 Go 测试待执行；当前 GitHub 文件连接器不提供本地 Go shell。CI 结果忽略。
+- 状态：实现已提交，运行验证待执行（约 80%）。
+- 提交：a64fb37a83c8144d7c4c155cedbf997738b652f6。
