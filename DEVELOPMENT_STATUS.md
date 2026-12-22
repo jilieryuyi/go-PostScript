@@ -4991,3 +4991,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Verified cleanup registration is outside composite literals and all relevant fixture instances are covered.
 - [ ] Local focused build/tests and full Go suite pending; CI results ignored.
 - Fix commit: 84e4912a849673bb966e3f436d9d3554de7885f8.
+
+## Increment 2449 — IMPLEMENTED / VALIDATION PENDING
+- [x] Fixed the in-flight Read Close test: normal release now calls reader.unblock() rather than closing the release channel directly before Cleanup.
+- [x] Applied the same correction to the adjacent in-flight Write Close test using writer.unblock().
+- [x] Preserved the concurrency assertions and kept all changes in object/object_test.go.
+- [ ] Local focused and full Go tests pending; CI results ignored.
+- Fix commits: 7046289471ceea1bc2abb12c5a2ce4c8105f6a03, 9f023676b9163af4e36b8ad78941b3ef0006f7df.
