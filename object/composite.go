@@ -19,12 +19,14 @@ type accessState struct {
 }
 
 // Array is a mutable, reference-backed sequence of PostScript objects.
-// Slices share element storage but keep independent, monotonically restrictive
-// access attributes. Array values and their views are not safe for concurrent
-// access without external synchronization.
+// Ordinary slices share element storage but keep independent, monotonically
+// restrictive access attributes. Slices of procedure-identity views retain the
+// shared identity access state. Array values and their views are not safe for
+// concurrent access without external synchronization.
 type Array struct {
-	values []Object
-	state  *accessState
+	values       []Object
+	state        *accessState
+	sharedAccess bool
 }
 
 // NewArray creates an array of the requested length, initialized with null objects.
@@ -138,10 +140,15 @@ func (a *Array) Slice(start, end int) (*Array, error) {
 	if start < 0 || end < start || end > len(a.values) {
 		return nil, fmt.Errorf("object: invalid array slice [%d,%d) for length %d", start, end, len(a.values))
 	}
-	return &Array{
+	view := &Array{
 		values: a.values[start:end:end],
 		state:  &accessState{access: a.Access()},
-	}, nil
+	}
+	if a.sharedAccess {
+		view.state = a.state
+		view.sharedAccess = true
+	}
+	return view, nil
 }
 
 func (a *Array) Values() ([]Object, error) {
@@ -374,7 +381,8 @@ func ArrayView(values []Object, access Access) (*Array, error) {
 }
 
 // ArrayViewForIdentity creates an array view over procedure storage and shares
-// the procedure's access state, so later restrictions apply to every alias.
+// the procedure's access state, so later restrictions apply to every alias and
+// to slices derived from this identity-backed view.
 func ArrayViewForIdentity(values []Object, identity *Identity) (*Array, error) {
 	if identity == nil {
 		return &Array{values: values, state: &accessState{access: ReadWrite}}, nil
@@ -382,5 +390,5 @@ func ArrayViewForIdentity(values []Object, identity *Identity) (*Array, error) {
 	if identity.state == nil {
 		identity.state = &accessState{access: identity.access}
 	}
-	return &Array{values: values, state: identity.state}, nil
+	return &Array{values: values, state: identity.state, sharedAccess: true}, nil
 }
