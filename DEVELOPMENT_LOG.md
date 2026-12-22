@@ -7706,3 +7706,12 @@
 - Test commit: fa513441db336fef978ad2d1e868407ee429a558.
 - Local Go execution pending; CI ignored.
 - Plan: docs/plans/2026-12-22-failed-close-access-capabilities-increment-2334.md.
+
+
+## 2026-12-22 — Increment 2335: Failed Close capabilities across access modes
+- Added a table-driven subtest to TestFileCloseLifecycleAndConcurrentRead in object/object_test.go for ReadOnly, WriteOnly, and ReadWrite.
+- Checked pre-close capabilities and post-failure terminal state: Access is preserved, IsClosed is true, and both CanRead and CanWrite are false.
+- Verified the endpoint Close is attempted once. No production changes and no new test file.
+- Test commit: a24ba65c3a2d1a5d14250fdff826ceb251efd003.
+- Local Go execution pending; CI ignored.
+- Plan: docs/plans/2026-12-22-failed-close-capabilities-all-access-modes-increment-2335.md.
