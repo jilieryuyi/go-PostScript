@@ -73,3 +73,10 @@ Fixture correction committed; local test execution/verification remains pending 
 - [x] The new report points to line 37767 and still prints the complete `object.Object{Kind:0xb, Value:(*object.Array)...}`. This output cannot be emitted by the current assertion path. The line number has shifted, but the decisive mismatch (full wrapper object versus extracted slice) remains.
 - [ ] Do not change decoder or duplicate the test fix based on this output. Ensure the executed worktree's target test contains the exact runtime-array extraction branch and the fatal arguments `bosValues, bosFlag`; capture `git rev-parse HEAD` and the surrounding source if the mismatch persists.
 - Local Go tests cannot be executed through the available GitHub connector. CI results remain intentionally ignored.
+
+## Follow-up 7 — trailing ASCII executable-name expectation (2026-12-22)
+
+- [x] The repeated BOS wrapper assertion now passes in the reported run; execution advances to the following ASCII token.
+- [x] Corrected only `TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken`: the trailing unprefixed executable token `x` is asserted as `object.NameKind`, not `object.LiteralNameKind`. Its value remains `"x"`, and the test continues to require the executable-name flag `true` and the deferred reader error/lifecycle behavior.
+- [x] No production code changed; test remains in the existing `vm/vm_test.go`.
+- [ ] Run the focused ReaderError test and then `go test ./... -count=1 -v -timeout 10s`; local execution is unavailable through the GitHub connector, and CI is ignored by request.
