@@ -4482,6 +4482,14 @@ func operatorFlushFile(c *ExecutionContext) error {
 // PostScript input files close automatically when EOF is observed; reading an
 // already-closed readable file also reports EOF.
 func readStreamByte(file *object.File, operator string) (byte, error) {
+	return readStreamByteWithEOFPolicy(file, operator, true)
+}
+
+// readStreamByteWithEOFPolicy reads one byte and optionally closes the input
+// when EOF is observed. readline's CR lookahead uses closeAtEOF=false because
+// EOF there only establishes that the CR is a complete line ending; it is not
+// an EOF result exposed to the caller. A subsequent reader owns that EOF.
+func readStreamByteWithEOFPolicy(file *object.File, operator string, closeAtEOF bool) (byte, error) {
 	if file == nil {
 		return 0, fmt.Errorf("vm: %s: nil file", operator)
 	}
@@ -4497,10 +4505,10 @@ func readStreamByte(file *object.File, operator string) (byte, error) {
 		return one[0], nil
 	}
 	if err == io.EOF {
-		// readstring and readhexstring operate on caller-owned files: EOF
-		// completes the current string read but does not close the file.
-		// Other stream operators retain their historical EOF-close behavior.
-		if operator != "readstring" && operator != "readhexstring" {
+		// readstring and readhexstring operate on caller-owned files. The
+		// readline CR lookahead also preserves ownership because EOF is only
+		// used to disambiguate CR from CRLF, not returned as the line result.
+		if closeAtEOF && operator != "readstring" && operator != "readhexstring" {
 			if closeErr := file.Close(); closeErr != nil {
 				return 0, fmt.Errorf("vm: %s: close at EOF: %w", operator, closeErr)
 			}
@@ -4847,7 +4855,7 @@ func operatorReadLine(c *ExecutionContext) error {
 			terminated = true
 		case '\r':
 			terminated = true
-			next, nextErr := readStreamByte(file, "readline")
+			next, nextErr := readStreamByteWithEOFPolicy(file, "readline", false)
 			if nextErr == nil && next != '\n' {
 				if err := file.UnreadByte(); err != nil {
 					return err
