@@ -604,7 +604,9 @@ func (f *File) Flush() error {
 						// do not let its later delivery restore stale eligibility.
 						f.canUnread = false
 						f.pendingCanUnread = false
-						if f.hasPending { f.pendingUnreadRevoked = true }
+						if f.hasPending {
+							f.pendingUnreadRevoked = true
+						}
 						countErr := fmt.Errorf("object: reader discarded invalid count %d for requested length %d", discarded, buffered)
 						if err != nil {
 							return errors.Join(countErr, err)
