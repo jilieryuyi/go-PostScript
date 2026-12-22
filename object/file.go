@@ -472,10 +472,10 @@ func (f *File) write(p []byte, discardUnread bool) (int, error) {
 		}
 		return 0, countErr
 	}
-	// A valid write attempt invalidates UnreadByte eligibility, even when
-	// the endpoint reports zero progress or a write error. A queued pushback
-	// byte remains deliverable, but must not later restore the pre-write
-	// host-read history when it is consumed.
+	// A valid write attempt invalidates the previous host-read snapshot,
+	// even when the endpoint reports zero progress or a write error. A queued
+	// pushback byte remains deliverable; consuming it establishes a fresh
+	// logical read position rather than restoring the pre-write snapshot.
 	f.canUnread = false
 	f.pendingCanUnread = false
 	if !f.sharedIO || (discardUnread && n > 0) {
@@ -904,6 +904,8 @@ func (f *File) Close() error {
 	f.hasPending = false
 	f.coalescePending = false
 	f.pendingCanUnread = false
+	f.pendingUnreadRevoked = false
+	f.lastReadUnreadRevoked = false
 	f.literalizeNextToken = false
 	f.lastReadByte = 0
 	f.canUnread = false
