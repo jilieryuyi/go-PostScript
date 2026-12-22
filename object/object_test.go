@@ -25060,6 +25060,9 @@ func TestReadWriteFileSharedFlushRejectsInvalidDiscardCountsPreservesPushbackAnd
 			if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'b' {
 				t.Fatalf("Read after stale UnreadByte rejection = %d, %q, %v; want 1, b, nil", n, one[0], err)
 			}
+			if file.lastReadUnreadRevoked {
+				t.Fatal("lastReadUnreadRevoked after fresh host Read = true; want cleared")
+			}
 			if err := file.UnreadByte(); err != nil {
 				t.Fatalf("UnreadByte after fresh host Read: %v", err)
 			}
@@ -25148,6 +25151,9 @@ func TestReadWriteFileSharedFlushInvalidatesFreshUnreadHistoryOnLaterInvalidDisc
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'c' {
 		t.Fatalf("Read after later invalid Discard = %d, %q, %v; want 1, c, nil", n, one[0], err)
 	}
+	if file.lastReadUnreadRevoked {
+		t.Fatal("lastReadUnreadRevoked after reading c = true; want cleared")
+	}
 }
 
 
@@ -25220,6 +25226,9 @@ func TestReadWriteFileSharedFlushAlternatesInvalidAndPartialDiscardPreservingPus
 	}
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'd' {
 		t.Fatalf("Read remaining host byte = %d, %q, %v; want 1, d, nil", n, one[0], err)
+	}
+	if file.lastReadUnreadRevoked {
+		t.Fatal("lastReadUnreadRevoked after reading d = true; want cleared")
 	}
 }
 
