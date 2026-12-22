@@ -5488,3 +5488,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 后续连续普通写入场景统一改用 `repeatedOrdinarySequenceReadErr`，共更新声明及全部引用；测试语义和断言保持不变，无生产代码修改。
 - 修复提交：`ebb0cdcad6455687603f528d0450dbe4b43c6894`。
 - [ ] 全仓 `go test ./... -count=1 -v -timeout 10s` 待执行；当前无法从 GitHub 文件接口运行 Go 命令，CI 结果忽略。完成度约 80%。
+
+## Increment 2515 — TEST EXTENDED / GO TEST PENDING
+- 扩展 `TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErrorOrder`，在连续两次部分 Flush 失败、交错写入、pushback 交付及 deferred error 交付各阶段检查 `BytesAvailable`。
+- 两次部分 Flush 后均只报告 pushback 字节数 1；pushback 交付后、deferred error 交付前报告 0；原始错误交付后才报告两个已发布字节。
+- 生产代码未修改；沿用现有 stream fixture 和测试函数，没有新增测试文件/函数/fixture。
+- 测试提交：`07b39f1f384bfe43217e226cbeba9b121319a4a1`。
+- [ ] 专项、`go test ./object -count=1`、全仓 `go test ./... -count=1 -v -timeout 10s` 待本地执行；当前 GitHub 接口不能运行 Go 命令，CI 结果忽略。完成度约 85%。
