@@ -9390,3 +9390,10 @@
 - 根因：循环在第一次 Flush 后立即检查 staged，此时尚未执行循环内的交错 Write("!")；第一次发布 ag 后 staged 为 ain（3 字节），不是追加后的 ain!（4 字节）。
 - 将逐轮剩余长度期望从 4、2、0 修正为 3、2、0；追加写入后的 ain! 独立断言仍保持不变。
 - 仅修正既有 object/object_test.go 断言，无生产代码修改及新增文件/函数/fixture。Go 测试待本地执行，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2553：共享 Flush 发布后 input drain 无进展的重试覆盖
+
+- 在既有 TestReadWriteFileSharedEndpointStateTransitions 中新增子测试：writer Flush 将 staged 的 new 发布到 readable 后，input drain 连续 100 次返回 (0, nil)，File.Flush 返回 io.ErrNoProgress。
+- 断言失败时 new 已发布但尚未消费、staged 为空，File 未关闭且没有错误地建立 EOF/flushfile ownership；恢复 reader 后重试，new 只消费一次并建立 flushfile EOF。
+- 仅增加既有 object/object_test.go 测试函数中的子测试，复用 sharedFlushAppendStream；无生产代码修改、无新增测试函数/fixture/文件。测试提交：f8b33044bb22d2a0469e45f3aef9d6667d3d6b71。Go 测试待本地执行，CI 结果忽略。
