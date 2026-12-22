@@ -531,29 +531,16 @@ func (f *File) Flush() error {
 		if f.reader == nil {
 			return fmt.Errorf("object: file is not readable")
 		}
-		// Input Flush is transactional with respect to wrapper pushback:
-		// until the drain reaches EOF, a queued byte remains unread-eligible.
-		// Snapshot this before touching the host reader because writer-side
-		// Flush and intermediate drain paths may update read-side eligibility.
-		preservePendingUnread := f.hasPending && f.canUnread
-		inputFlushComplete := false
-		defer func() {
-			if !inputFlushComplete && preservePendingUnread && f.hasPending {
-				f.canUnread = true
-			}
-		}()
 		// A deferred non-EOF error belongs to the next Read, not to Flush.
 		// Keep it pending until the caller observes it; probing the reader here
 		// could consume bytes behind the error and silently lose them. A later
 		// Flush can drain input after Read has delivered the deferred error.
 		if f.pendingErr != nil && f.pendingErr != io.EOF {
-			// A queued wrapper-level pushback byte is independent of the
-			// unread history invalidated by the deferred host read error.
-			// Preserve its eligibility until the byte is consumed; Flush
-			// will clear it only after a complete drain succeeds.
-			if !f.hasPending {
-				f.canUnread = false
-			}
+			// The deferred host error predates this input drain. It blocks
+			// Flush before any new bytes can be consumed, so the previous
+			// UnreadByte history is no longer eligible even if its pushed-back
+			// byte remains queued for delivery.
+			f.canUnread = false
 			return f.pendingErr
 		}
 		if f.pendingErr != io.EOF && !f.eof {
@@ -576,10 +563,10 @@ func (f *File) Flush() error {
 						}
 						return countErr
 					}
-					if discarded > 0 && !f.hasPending {
-						// The host reader has advanced even if Discard also
-						// reports an error. A wrapper-level pushback byte is
-						// still valid because it has not been consumed.
+					if discarded > 0 {
+						// Discard advances the same host input history from which
+						// the last byte was read. Even when wrapper pushback remains
+						// queued, another UnreadByte must not replay stale history.
 						f.canUnread = false
 					}
 					if err != nil {
@@ -645,7 +632,6 @@ func (f *File) Flush() error {
 		f.hasPending = false
 		f.coalescePending = false
 		f.canUnread = false
-		inputFlushComplete = true
 	}
 	return nil
 }
