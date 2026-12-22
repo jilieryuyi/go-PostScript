@@ -31082,4 +31082,41 @@ func TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility(t *testin
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'i' {
 		t.Fatalf("Read second restored pushback = %d, %q, %v; want 1, i, nil", n, one[0], err)
 	}
+
+	// Empty discard-unread writes are also no-ops when wrapper pushback and
+	// a deferred read error are both pending on a shared endpoint.
+	readErr := errors.New("deferred read error across empty discard-unread write")
+	shared := &sharedWriteCountStream{data: []byte("a"), readErr: readErr}
+	sharedFile, err := NewFile(shared, shared, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n, err := sharedFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := sharedFile.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte before empty writes: %v", err)
+	}
+	for _, input := range [][]byte{nil, {}} {
+		if n, err := sharedFile.WriteDiscardingUnread(input); n != 0 || err != nil {
+			t.Fatalf("empty WriteDiscardingUnread(%v) = %d, %v; want 0, nil", input, n, err)
+		}
+		if !sharedFile.hasPending || sharedFile.pendingByte != 'a' || !sharedFile.canUnread || !errors.Is(sharedFile.pendingErr, readErr) {
+			t.Fatalf("state after empty WriteDiscardingUnread: pending=%v byte=%q canUnread=%v pendingErr=%v; want pushback, unread eligibility, and deferred error preserved",
+				sharedFile.hasPending, sharedFile.pendingByte, sharedFile.canUnread, sharedFile.pendingErr)
+		}
+	}
+	if err := sharedFile.UnreadByte(); err == nil || !strings.Contains(err.Error(), "already has an unread byte") {
+		t.Fatalf("UnreadByte with preserved pushback = %v; want existing-pushback error", err)
+	}
+	if !sharedFile.hasPending || sharedFile.pendingByte != 'a' || !sharedFile.canUnread || !errors.Is(sharedFile.pendingErr, readErr) {
+		t.Fatalf("state after rejected duplicate UnreadByte: pending=%v byte=%q canUnread=%v pendingErr=%v; want unchanged state",
+			sharedFile.hasPending, sharedFile.pendingByte, sharedFile.canUnread, sharedFile.pendingErr)
+	}
+	if n, err := sharedFile.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := sharedFile.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred error = %d, %v; want original read error", n, err)
+	}
 }
