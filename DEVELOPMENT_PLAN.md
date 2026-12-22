@@ -9294,3 +9294,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在用户 Go 环境运行既有定向 Flush 测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - Status: 静态审查完成；运行验证待执行。
 - Plan archive: `docs/plans/2026-12-22-file-flush-partial-discard-recovery-increment-2316.md`.
+
+
+## Increment 2317 — File.Close recovery-marker cleanup
+- [ ] Extend existing `object/object_test.go` with a focused Close recovery-marker regression; do not create a new test file.
+- [ ] Clear `literalizeNextToken` during terminal Close cleanup.
+- [ ] Verify the marker is cleared after Close and remains unconsumable; preserve CloseError and idempotence behavior.
+- [ ] Run focused Close tests, `go test ./object -count=1`, and `go test ./... -count=1 -v -timeout 10s`; ignore CI results.
+- Status: planned; static audit identified a stale recovery-marker cleanup omission.
+- Plan archive: `docs/plans/2026-12-22-file-close-recovery-marker-cleanup-increment-2317.md`.
