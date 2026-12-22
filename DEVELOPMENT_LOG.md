@@ -8571,3 +8571,12 @@
 - 保留原有错误语义、状态值、数据与操作顺序断言；仅修改 object/object_test.go，不新增测试文件或生产代码。
 - 代码提交：0c9cdc441dc853b860e86bd2a576f75f8c865292。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2460：限制共享部分 Flush 与 CloseError 并发测试等待
+- 继续审查共享文件部分 Flush、并发 Close、CloseError 与排队写入测试，发现 10 个测试在释放阻塞操作后仍直接等待异步结果，另有多写入测试对启动信号裸接收。
+- 为首个/后续 Close、CloseError、部分 Flush、排队 Write 及并发写入结果增加 1 秒 select 超时；两个多写入测试的 writer-start 信号也改为有界等待。
+- 保留原有部分发布前缀、staged suffix、写入到达顺序、CloseError 保留和 endpoint 调用次数断言；继续使用 object/object_test.go，无新增测试文件或生产代码改动。
+- 代码提交：f21e1fd8d130f5fcc8ea271cb1e61d4732806068。
+- 远程重新读取修改文件，确认 10 个目标测试均包含有界等待并保留 Cleanup。
+- 本地 Go 测试尚未执行；CI 结果忽略。
