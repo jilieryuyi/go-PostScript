@@ -20370,6 +20370,9 @@ func TestFileReadWriteSharedFlushDefersPublishedBytesBehindPendingReadError(t *t
 	if err != nil {
 		t.Fatal(err)
 	}
+	if !file.sharedIO {
+		t.Fatal("NewFile did not recognize the shared reader/writer endpoint")
+	}
 
 	var data [4]byte
 	if n, err := file.Read(data[:3]); n != 3 || err != nil || string(data[:3]) != "old" {
@@ -20439,6 +20442,9 @@ func TestFileReadWriteCloseAfterFlushDeferredReadErrorReleasesState(t *testing.T
 	file, err := NewFile(stream, stream, stream, FileReadWrite)
 	if err != nil {
 		t.Fatal(err)
+	}
+	if !file.sharedIO {
+		t.Fatal("NewFile did not recognize the shared reader/writer endpoint")
 	}
 
 	var data [3]byte
