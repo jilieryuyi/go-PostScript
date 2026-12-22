@@ -2777,9 +2777,8 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 	if err != nil {
 		return err
 	}
-	// EOF is terminal for token: a subsequent request must report a
-	// closed-file error rather than converting the closed stream into another
-	// successful false/EOF result.
+	// A clean EOF is reported as a false token result without closing the
+	// caller-owned file. Explicit close remains the responsibility of closefile.
 	if file.IsClosed() {
 		if closeErr := file.CloseError(); closeErr != nil {
 			return fmt.Errorf("vm: token: file is closed after close error: %w", closeErr)
