@@ -6422,3 +6422,12 @@
 - Source commit: cf130f6299a22a7e73a23879e11e04dbee62abb7.
 - Runtime tests and hosted CI validation pending.
 - Plan archive: docs/plans/2026-12-22-write-operator-zero-byte-error-recovery-increment-2085.md.
+
+
+## 2026-12-22 — Increment 2086
+- Added transient Flush failure recovery test for flushfile using a fail-once writer.
+- Verified error/stack atomicity, file remains open and writable, retry succeeds, and subsequent output remains usable.
+- Reused vm/vm_test.go; no production code or new test files.
+- Source commit: 2d2a2a6fc1c8d8bb3e44015c7d078120b4f8b90a.
+- Runtime tests and hosted CI validation pending.
+- Plan archive: docs/plans/2026-12-22-flushfile-transient-error-recovery-increment-2086.md.
