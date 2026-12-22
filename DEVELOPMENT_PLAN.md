@@ -11422,3 +11422,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有 `dualAvailabilityReader` 和测试函数；不增加测试文件、测试函数、fixture 或生产代码修改。
 - [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：回归覆盖与计划记录已提交，Go 运行验证待执行（约 85%）。
+
+## Increment 2519 — BytesAvailable 的零值 Len 优先级
+
+- [x] 扩展既有 TestFileBytesAvailablePrefersUsableLenAndFallsBackToBuffered，覆盖 Len()=0 且 Buffered()=7 的组合。
+- [x] 验证 Len 的零值是有效可用量，不应错误回退到 Buffered；同时验证 pushback 存在时结果从 0 增至 1。
+- [x] 复用 dualAvailabilityReader 和现有测试函数；不增加测试文件、测试函数、fixture 或生产代码修改。
+- [ ] 执行专项、object 包及全仓 Go 测试；当前 GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
+- 完成度：回归覆盖与开发记录已提交，Go 运行验证待执行（约 85%）。
