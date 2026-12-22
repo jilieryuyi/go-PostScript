@@ -30090,6 +30090,9 @@ func TestReadWriteFileSharedPartialFlushInterleavedWritesPreserveDeferredReadErr
 	if n, err := file.Read(published[:]); n != 2 || err != nil || string(published[:]) != "ne" {
 		t.Fatalf("Read published prefix = %d, %q, %v; want ne", n, published[:n], err)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after consuming published prefix = %d, %v; want zero while remaining bytes are still staged", available, err)
+	}
 
 	stream.flushErr = nil
 	stream.flushLimit = 0
