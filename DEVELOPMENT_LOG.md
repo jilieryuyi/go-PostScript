@@ -8130,3 +8130,14 @@
 - 仅修改既有 object/object_test.go；未修改生产代码、未新增测试文件。
 - 提交：1e9238a93a6e1632ea227b7335b6ca6cfbec5d85。
 - 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2413：部分写入与多轮 Flush 后的 UnreadByte 单次资格
+- 扩展既有 TestReadWriteFileSharedPartialWriteFlushRetriesPreservePushbackAndDeferredReadError。
+- 覆盖已放回的 pushback 字节跨越部分写入、多轮失败 Flush 和最终输入阶段 deferred read error 的保留行为。
+- 明确验证成功共享写入撤销 UnreadByte 的单次资格；Flush 重试不得恢复资格。
+- 再次 UnreadByte 必须失败，且不得破坏仍排队的 pushback 字节和原始延迟读取错误。
+- 保持最终读取顺序为 pushback、原始读取错误、已提交输出字节。
+- 仅修改既有 object/object_test.go；未修改生产代码、未新增测试文件。
+- 提交：44cd95b0e7daca52ab6a4960e4a3749d48fc5b05。
+- 未执行本地 Go 测试；运行验证待执行，CI 结果忽略。
