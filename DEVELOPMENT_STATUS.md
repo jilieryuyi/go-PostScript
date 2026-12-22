@@ -6592,3 +6592,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 仅修改现有 `vm/vm_test.go` 测试断言；无生产代码变更、无新增测试文件。
 - [ ] 等待用户重新运行全量 Go 测试；本地未重复执行，CI 忽略。
 - Fix commit: `b64a359247d43e460789aed17fc34a9e0750e0a3`。
+
+
+## Increment 2677/2678 — SOURCE VERIFIED / USER RERUN REQUIRED
+- [x] Repeat 断言修复已包含在 `b64a359247d43e460789aed17fc34a9e0750e0a3`：operand 1 预期为 `8`。
+- [x] Forall 断言修复已包含在 `9c29d3723e0a62c510e391ae9f60773c63bab336`：operand 2 预期为 `8`。
+- [x] 重新读取 `main:vm/vm_test.go`，两处当前源码均为 `8`；失败输出中的 `want 7` 不是当前 main 内容。
+- [ ] 等待用户同步最新 main 后重跑全量测试；本次未运行测试。
