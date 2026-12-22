@@ -31325,6 +31325,13 @@ func TestCloseFileOperatorClosesSharedReadWriteEndpointAndReleasesPushback(t *te
 		t.Fatalf("after closefile: closed=%v flushes=%d closes=%d; want true/1/1",
 			file.IsClosed(), endpoint.flushes, endpoint.closeCalls)
 	}
+	var afterClose [1]byte
+	if n, readErr := file.Read(afterClose[:]); n != 0 || readErr == nil || !strings.Contains(readErr.Error(), "closed") {
+		t.Fatalf("Read after closefile = %d, %v; want closed-file error", n, readErr)
+	}
+	if unreadErr := file.UnreadByte(); unreadErr == nil || !strings.Contains(unreadErr.Error(), "closed") {
+		t.Fatalf("UnreadByte after closefile = %v; want closed-file error", unreadErr)
+	}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "closefile", Executable: true}}}); err == nil {
 		t.Fatal("closefile without a file operand unexpectedly succeeded")
 	}
