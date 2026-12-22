@@ -7872,3 +7872,13 @@
 - 提交：a64fb37a83c8144d7c4c155cedbf997738b652f6。
 - 本轮未执行本地 Go 测试；定向与全仓运行验证待执行。CI 结果忽略，不声称测试通过。
 - 计划：docs/plans/2026-12-22-file-flush-retry-after-no-progress-increment-2363.md。
+
+
+## 2026-12-22 — Increment 2364：共享端点 Flush 零进展恢复
+- 补足 Increment 2363 的覆盖范围：原测试仅使用 FileReadOnly，未覆盖共享 ReadWrite 端点在 writer Flush 已发布数据后，input drain 进入 io.ErrNoProgress 的组合。
+- 在 object/object_test.go 增加 sharedFlushNoProgressStream 和 TestReadWriteFileSharedFlushCanRetryAfterReaderNoProgress。
+- 回归断言首次 Flush 只发布一次数据且失败后不提交 EOF；重试 drain 已发布字节恰好一次，建立 Flush EOF，文件保持打开。
+- 未修改生产代码，未新增测试文件。
+- 提交：daf9ba7bf8195043a60deb73252d057e0c16a8a0。
+- 本轮未执行本地 Go 测试；定向与全仓运行验证待执行。CI 结果忽略，不声称测试通过。
+- 计划：docs/plans/2026-12-22-shared-flush-retry-after-no-progress-increment-2364.md。
