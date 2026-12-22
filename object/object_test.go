@@ -21296,11 +21296,11 @@ func TestFileReadWriteSharedFlushDiscardsPushbackAfterDeferredEOFAndDrainsPublis
 
 func TestFileReadWriteSharedFlushDefersPublishedBytesBehindPendingReadError(t *testing.T) {
 	readErr := errors.New("shared read failed before output flush")
-	stream := &sharedFlushAppendStream{
+	stream := &sharedFlushAppendAvailabilityStream{sharedFlushAppendStream: &sharedFlushAppendStream{
 		readable: []byte("old"),
 		staged:   []byte("new"),
 		readErr:  readErr,
-	}
+	}}
 	file, err := NewFile(stream, stream, nil, FileReadWrite)
 	if err != nil {
 		t.Fatal(err)
@@ -21326,6 +21326,9 @@ func TestFileReadWriteSharedFlushDefersPublishedBytesBehindPendingReadError(t *t
 	if stream.flushes != 1 || string(stream.readable) != "new" || len(stream.staged) != 0 {
 		t.Fatalf("after output Flush: flushes=%d readable=%q staged=%q; want published new bytes", stream.flushes, stream.readable, stream.staged)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable while deferred read error blocks published data = %d, %v; want pushback only", available, err)
+	}
 
 	// A retry while the deferred read error is still pending may flush the
 	// writer again, but must neither replace the error nor duplicate published
@@ -21344,11 +21347,20 @@ func TestFileReadWriteSharedFlushDefersPublishedBytesBehindPendingReadError(t *t
 	if n, err := file.Read(data[:]); n != 1 || err != nil || data[0] != 'd' {
 		t.Fatalf("Read pushback before deferred error = %d, %q, %v; want 1, d, nil", n, data[:n], err)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after pushback before deferred error delivery = %d, %v; want 0", available, err)
+	}
 	if n, err := file.Read(data[:]); n != 0 || !errors.Is(err, readErr) {
 		t.Fatalf("Read deferred error = %d, %v; want original read error", n, err)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 3 {
+		t.Fatalf("BytesAvailable after deferred error delivery = %d, %v; want three published bytes", available, err)
+	}
 	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:n]) != "new" {
 		t.Fatalf("Read published bytes after deferred error = %d, %q, %v; want 3, new, nil", n, data[:n], err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after consuming published bytes = %d, %v; want 0 before EOF drain", available, err)
 	}
 	if got := string(stream.readBytes); got != "oldnew" {
 		t.Fatalf("bytes consumed from shared endpoint = %q; want oldnew exactly once", got)
