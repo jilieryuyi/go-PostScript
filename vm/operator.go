@@ -4778,10 +4778,10 @@ func operatorReadHexString(c *ExecutionContext) error {
 	// that caused the deferred EOF.
 	inheritedDeferredEOF := file.DataEOFOrigin() != "" && file.DataEOFOrigin() != "readhexstring"
 	for len(decoded) < target.Len() {
-		deferredDataEOF := !inheritedDeferredEOF
+		deferredDataEOF := file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readhexstring", false)
 		if readErr == io.EOF {
-			if deferredDataEOF {
+			if !inheritedDeferredEOF && (deferredDataEOF || !readAnyInput) {
 				if closeErr := file.Close(); closeErr != nil {
 					return fmt.Errorf("vm: readhexstring: close at deferred EOF: %w", closeErr)
 				}
@@ -4794,6 +4794,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 		if readErr != nil {
 			return readErr
 		}
+		readAnyInput = true
 		if isPostScriptWhitespace(value) {
 			continue
 		}
@@ -4982,10 +4983,10 @@ func operatorReadString(c *ExecutionContext) error {
 	inheritedDeferredEOF := file.DataEOFOrigin() != "" && file.DataEOFOrigin() != "readstring"
 	data := make([]byte, 0, target.Len())
 	for len(data) < target.Len() {
-		deferredDataEOF := !inheritedDeferredEOF
+		deferredDataEOF := file.HasDeferredDataEOF()
 		value, readErr := readStreamByteWithEOFPolicy(file, "readstring", false)
 		if readErr == io.EOF {
-			if deferredDataEOF {
+			if !inheritedDeferredEOF && (deferredDataEOF || len(data) == 0) {
 				if closeErr := file.Close(); closeErr != nil {
 					return fmt.Errorf("vm: readstring: close at deferred EOF: %w", closeErr)
 				}
