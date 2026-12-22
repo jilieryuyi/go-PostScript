@@ -8474,3 +8474,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留 readstring/readhexstring 对普通 EOF 与 flushfile EOF 的调用方所有权策略，以及数据伴随 EOF 时 Close 错误原子传播。
 - [ ] 本地 gofmt -w object/file.go vm/operator.go vm/vm_test.go；运行 TestFileStringReadersPropagateCloseErrorsAfterPartialEOF、TestReadStreamByteDeferredDataEOFClosesCallerOwnedStringFiles、普通 EOF/flushfile 回归及完整 go test ./... -count=1 -v -timeout 10s。GitHub 文件接口不能执行 Go 命令，测试结果待本地验证；忽略 CI。
 - 状态：独立 EOF 来源标记已提交 main；运行验证待本地执行。
+
+- [x] 补充复核并修正 Increment 2231 的漏点：首次增加 pendingDataEOF 时只覆盖了 hasPending 分支，普通底层 Read 的 n>0、err==io.EOF 分支未设置该标记，正是本轮 114 个失败仍出现的直接原因；现已在普通 Read 分支同步设置 pendingDataEOF = (err == io.EOF)。
