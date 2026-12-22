@@ -5710,3 +5710,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 逐轮验证 readBytes 精确增长为 oldnewag → oldnewagai → oldnewagain，staged 长度依次为 3、1、0；最后清除限制和错误并执行成功 Flush，保留最终 EOF ownership 检查。
 - 复用 object/object_test.go 既有测试和 sharedFlushAppendStream，无生产代码修改、无新增文件/函数/fixture。测试提交：aa4b731fdaa01fdaa057a63f6615f54dab18f590。
 - [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
+
+
+## Increment 2550 — TEST EXTENDED / GO TEST RUN PENDING
+- 第一次 partial Flush 发布 ag 并返回错误后，插入普通 Write("!")；断言原有 staged 后缀 ain 未被覆盖或重排，追加后为 ain!。
+- 后续两轮 partial Flush 逐轮断言累计输出 oldnewag、oldnewagai、oldnewagain!，staged 长度为 4、2、0；最终成功 Flush 验证 oldnewagain! 和 flushfile EOF ownership。
+- 复用既有 object/object_test.go 测试与 sharedFlushAppendStream，无生产代码修改、无新增文件/函数/fixture。测试提交：e7e45d045f981b7362fd924ab1f55405d141d084。
+- [ ] Go 专项测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地执行；CI 结果忽略。完成度约 85%。
