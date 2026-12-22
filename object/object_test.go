@@ -17746,8 +17746,13 @@ func (r *blockingReadFlushFileReader) Read(p []byte) (int, error) {
 }
 
 type blockingFileReader struct {
-	started chan struct{}
-	release chan struct{}
+	started     chan struct{}
+	release     chan struct{}
+	releaseOnce sync.Once
+}
+
+func (r *blockingFileReader) unblock() {
+	r.releaseOnce.Do(func() { close(r.release) })
 }
 
 func (r *blockingFileReader) Read(p []byte) (int, error) {
@@ -17921,8 +17926,13 @@ func (s *blockingSharedReadWriteFile) Write(p []byte) (int, error) {
 }
 
 type blockingFileWriter struct {
-	started chan struct{}
-	release chan struct{}
+	started     chan struct{}
+	release     chan struct{}
+	releaseOnce sync.Once
+}
+
+func (w *blockingFileWriter) unblock() {
+	w.releaseOnce.Do(func() { close(w.release) })
 }
 
 func (w *blockingFileWriter) Write(p []byte) (int, error) {
@@ -18313,6 +18323,7 @@ func TestFileUnreadByteWaitsForCloseToFinish(t *testing.T) {
 
 func TestFileUnreadByteSerializesWithInFlightRead(t *testing.T) {
 	reader := &blockingFileReader{started: make(chan struct{}), release: make(chan struct{})}
+	t.Cleanup(reader.unblock)
 	file, err := NewFile(reader, nil, nil, FileReadOnly)
 	if err != nil {
 		t.Fatal(err)
@@ -18346,7 +18357,7 @@ func TestFileUnreadByteSerializesWithInFlightRead(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(reader.release)
+	reader.unblock()
 	if err := <-readResult; err != nil {
 		t.Fatalf("in-flight Read: %v", err)
 	}
@@ -18453,7 +18464,7 @@ func TestFileBytesAvailableWaitsForFlushToFinish(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(reader.release)
+	reader.unblock()
 	if err := <-flushResult; err != nil {
 		t.Fatalf("Flush: %v", err)
 	}
@@ -18579,7 +18590,7 @@ func TestFileBytesAvailableSerializesWithInFlightRead(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(reader.release)
+	reader.unblock()
 	if err := <-readResult; err != nil {
 		t.Fatalf("in-flight Read: %v", err)
 	}
@@ -18651,6 +18662,7 @@ func TestFileReadSerializesWithInFlightSharedWrite(t *testing.T) {
 
 func TestFileBytesAvailableSerializesWithInFlightWrite(t *testing.T) {
 	writer := &blockingFileWriter{started: make(chan struct{}), release: make(chan struct{})}
+		t.Cleanup(writer.unblock)
 	file, err := NewFile(nil, writer, nil, FileWriteOnly)
 	if err != nil {
 		t.Fatal(err)
@@ -18681,7 +18693,7 @@ func TestFileBytesAvailableSerializesWithInFlightWrite(t *testing.T) {
 	case <-time.After(20 * time.Millisecond):
 	}
 
-	close(writer.release)
+	writer.unblock()
 	if err := <-writeResult; err != nil {
 		t.Fatalf("in-flight Write: %v", err)
 	}
@@ -18989,6 +19001,7 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 			started: make(chan struct{}),
 			release: make(chan struct{}),
 		}
+		t.Cleanup(reader.unblock)
 		closer := &countingFileCloser{}
 		file, err := NewFile(reader, nil, closer, FileReadOnly)
 		if err != nil {
@@ -19025,6 +19038,7 @@ func TestFileCloseLifecycleAndConcurrentRead(t *testing.T) {
 			started: make(chan struct{}),
 			release: make(chan struct{}),
 		}
+		t.Cleanup(writer.unblock)
 		closer := &countingFileCloser{}
 		file, err := NewFile(nil, writer, closer, FileWriteOnly)
 		if err != nil {
@@ -27714,6 +27728,7 @@ func TestReadWriteFileDiscardingUnreadPartialRetryReopensDeferredDataEOF(t *test
 func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
 	t.Run("blocked Read completes before Close", func(t *testing.T) {
 		reader := &blockingFileReader{started: make(chan struct{}), release: make(chan struct{})}
+	t.Cleanup(reader.unblock)
 		closer := &countingFileCloser{}
 		file, err := NewFile(reader, nil, closer, FileReadOnly)
 		if err != nil {
@@ -27752,7 +27767,7 @@ func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
 			t.Fatalf("underlying Close calls while Read blocked = %d; want 0", closer.calls)
 		}
 
-		close(reader.release)
+		reader.unblock()
 		if err := <-readResult; err != nil {
 			t.Fatal(err)
 		}
@@ -27766,6 +27781,7 @@ func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
 
 	t.Run("blocked Write completes before Close", func(t *testing.T) {
 		writer := &blockingFileWriter{started: make(chan struct{}), release: make(chan struct{})}
+		t.Cleanup(writer.unblock)
 		closer := &countingFileCloser{}
 		file, err := NewFile(nil, writer, closer, FileWriteOnly)
 		if err != nil {
@@ -27803,7 +27819,7 @@ func TestFileCloseWaitsForInFlightReadAndWrite(t *testing.T) {
 			t.Fatalf("underlying Close calls while Write blocked = %d; want 0", closer.calls)
 		}
 
-		close(writer.release)
+		writer.unblock()
 		if err := <-writeResult; err != nil {
 			t.Fatal(err)
 		}
@@ -29070,6 +29086,7 @@ func TestFileCloseWaitsForInFlightSharedWrite(t *testing.T) {
 
 func TestFileCloseWaitsForInFlightRead(t *testing.T) {
 	reader := &blockingFileReader{started: make(chan struct{}), release: make(chan struct{})}
+	t.Cleanup(reader.unblock)
 	writer := &flushTestWriter{}
 	closer := &countingFileCloser{}
 	file, err := NewFile(reader, writer, closer, FileReadWrite)
@@ -29103,7 +29120,7 @@ func TestFileCloseWaitsForInFlightRead(t *testing.T) {
 		t.Fatalf("Close touched endpoints before Read completed: flushes=%d closes=%d; want 0, 0", writer.flushes, closer.calls)
 	}
 
-	close(reader.release)
+	reader.unblock()
 	if err := <-readResult; err != nil {
 		t.Fatalf("in-flight Read: %v", err)
 	}
