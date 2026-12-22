@@ -15,3 +15,6 @@
 ## 状态
 - [x] 测试已提交 main：`98a95552552bf4acfee2d2e4c7fb1b4ba2359d57`。
 - [ ] 定向及全仓 Go 测试待本地执行；CI 结果忽略。
+- 开发计划：`bb39072d8b278e883783bc1f812f88a034af9f1d`
+- 状态记录：`214f3c4dde4a9cd4ea361ac63c9979e96a5d6fee`
+- 开发日志：`19de74f61b47207dfd66cb9c71c4cfa23a84500d`
