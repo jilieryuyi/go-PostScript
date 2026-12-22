@@ -24761,3 +24761,55 @@ func TestFileNilReceiverPublicAPISafety(t *testing.T) {
 		t.Fatal("nil Close succeeded; want error")
 	}
 }
+
+
+// flushZeroProgressReader simulates a reader that temporarily cannot make
+// progress before eventually reaching EOF.
+type flushZeroProgressReader struct {
+	remaining int
+}
+
+func (r *flushZeroProgressReader) Read([]byte) (int, error) {
+	if r.remaining > 0 {
+		r.remaining--
+		return 0, nil
+	}
+	return 0, io.EOF
+}
+
+// TestFileFlushCanRetryAfterReaderNoProgress verifies a failed input Flush
+// leaves the File retryable when the reader temporarily returns no progress.
+func TestFileFlushCanRetryAfterReaderNoProgress(t *testing.T) {
+	reader := &flushZeroProgressReader{remaining: 100}
+	file, err := NewFile(reader, nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := file.Flush(); !errors.Is(err, io.ErrNoProgress) {
+		t.Fatalf("first Flush = %v; want io.ErrNoProgress", err)
+	}
+	if file.IsClosed() || file.WasFlushedToEOF() {
+		t.Fatalf("state after no-progress Flush: closed=%v flushedToEOF=%v; want open and not flushed",
+			file.IsClosed(), file.WasFlushedToEOF())
+	}
+	if file.eof || file.pendingErr != nil || file.pendingDataEOF {
+		t.Fatalf("no-progress Flush committed terminal state: eof=%v pendingErr=%v pendingDataEOF=%v",
+			file.eof, file.pendingErr, file.pendingDataEOF)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("retry Flush = %v; want success", err)
+	}
+	if !file.WasFlushedToEOF() || !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after successful retry: flushedToEOF=%v eof=%v pendingErr=%v; want terminal Flush EOF",
+			file.WasFlushedToEOF(), file.eof, file.pendingErr)
+	}
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after successful retry = %d, %v; want stable EOF", n, err)
+	}
+	if !file.WasFlushedToEOF() {
+		t.Fatal("observing Flush EOF cleared its ownership marker")
+	}
+}
