@@ -19975,7 +19975,7 @@ func TestConcurrentSharedFileStateQueriesWaitForCloseToFinish(t *testing.T) {
 		started <- struct{}{}
 		errorResults <- file.CloseError()
 	}()
-	for range started {
+	for i := 0; i < 5; i++ {
 		<-started
 	}
 	select {
