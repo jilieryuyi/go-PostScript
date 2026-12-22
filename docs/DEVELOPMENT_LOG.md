@@ -8957,3 +8957,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Existing tests already cover successful CloseError nil, failed CloseError retention, shared endpoint publication ordering, no input drain during Close, and cleanup of deferred EOF/pushback/recovery state. No new regression or production edit was justified.
 - Local Go tests were not executed through the available repository interface; CI results ignored.
 - Plan: `docs/plans/2026-12-23-file-close-lifecycle-audit-increment-2496.md`.
+
+
+## Increment 2497 — NewFile endpoint validation, identity, and ownership audit
+- Audited constructor helpers in `object/file.go`: required access capabilities are validated, typed-nil required endpoints are rejected across nil-able kinds, and a typed-nil optional closer is normalized to nil.
+- Reviewed shared endpoint identity: identical pointers and equal comparable values are recognized as shared; different comparable and uncomparable values are conservatively independent.
+- Existing `object/object_test.go` covers these identity cases, all access-mode validation, and the guarantee that rejected construction does not close caller-owned resources. Flush tests verify unused endpoints are not invoked.
+- No uncovered contract or production defect was demonstrated; no redundant test/source changes were made.
+- Local Go tests were not executed through the connected GitHub repository interface; CI results ignored.
+- Plan: `docs/plans/2026-12-23-newfile-endpoint-ownership-audit-increment-2497.md`.
