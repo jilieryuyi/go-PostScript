@@ -5592,7 +5592,7 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 		}
 	})
 
-	t.Run("nested access snapshots and monotonicity", func(t *testing.T) {
+	t.Run("nested array access sharing and string snapshots", func(t *testing.T) {
 		array := ArrayFrom([]Object{{Kind: IntegerKind, Value: int64(1)}})
 		if err := array.SetAccess(ReadOnly); err != nil {
 			t.Fatal(err)
@@ -5611,8 +5611,8 @@ func TestNestedCompositeSlicesPreserveAliasingAndAccess(t *testing.T) {
 		if err := grandchild.SetAccess(NoAccess); err != nil {
 			t.Fatal(err)
 		}
-		if child.Access() != ReadOnly || array.Access() != ReadOnly {
-			t.Fatalf("restricting grandchild changed ancestors: root=%v child=%v", array.Access(), child.Access())
+		if child.Access() != NoAccess || array.Access() != NoAccess {
+			t.Fatalf("restricting grandchild did not update shared array access: root=%v child=%v", array.Access(), child.Access())
 		}
 		if err := grandchild.SetAccess(ReadOnly); err == nil {
 			t.Fatal("grandchild access restriction was reversible")
