@@ -37644,8 +37644,8 @@ func TestTokenFileOperatorBOSAndASCIITokensAcrossShortReads(t *testing.T) {
 						t.Fatalf("BOS token values = %#v; want [42]", bosValues)
 					}
 					name := readToken("following ASCII name")
-					if name.Kind != object.LiteralNameKind || name.Value != "x" {
-						t.Fatalf("following ASCII token = %#v; want literal name x", name)
+					if name.Kind != object.NameKind || name.Value != "x" || !name.Executable {
+						t.Fatalf("following ASCII token = %#v; want executable name x", name)
 					}
 					if file.IsClosed() {
 						t.Fatal("file closed before EOF")
