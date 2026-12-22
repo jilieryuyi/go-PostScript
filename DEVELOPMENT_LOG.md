@@ -7619,3 +7619,12 @@
 - 提交：`e6aec81cf4db2012905d579d05d62167840ff825`。
 - GitHub 文件工作流不能运行 Go 测试；定向及全仓测试待本地执行。CI 忽略，不宣称测试通过。
 - 为尝试完成 Increment 2306 的本地验证，执行 `git clone --depth 1 https://github.com/jilieryuyi/go-PostScript.git`，但当前容器 DNS 无法解析 github.com，克隆失败；因此未运行 Go 测试，维持待验证状态。
+
+
+## 2026-12-22 — Increment 2326: WriteDiscardingUnread commit-boundary semantics
+- Audited File.write and confirmed the intended boundary: WriteDiscardingUnread only drops wrapper pushback after a valid positive write count; zero-byte outcomes and invalid counts leave the queued byte intact.
+- Added a table-driven regression to the existing object/object_test.go, reusing sharedWriteCountStream. It covers zero-byte writer error, zero-byte short write, partial writer error, partial short write, full commit, and invalid count combined with an underlying writer error.
+- Assertions verify pushback retention/removal, exact error identity or io.ErrShortWrite, output ordering, and stable EOF.
+- No production change and no new test source file. Test commits: 3411dc35516f07f6545f00514646764ad4d2d3df, 5fee8c3c9f528046f2e1c08acf073d0fa7770f43.
+- Local Go execution remains pending because this GitHub editing workflow does not provide a checked-out Go workspace; do not treat source commits or CI as runtime verification. CI ignored.
+- Plan: docs/plans/2026-12-22-write-discarding-unread-commit-boundaries-increment-2326.md.
