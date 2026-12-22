@@ -8778,3 +8778,11 @@
 - 复用 blockingSharedFileEndpoint，不增加 fixture 类型或测试文件，不修改生产逻辑。
 - 测试提交：e1e5c9847a44c54c26ccb4854c4b5f61ec0c6d09。
 - Go 测试尚未执行；CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2483：共享 WriteDiscardingUnread 与 Read 串行化
+- 对照现有 TestFileReadSerializesWithInFlightSharedWrite，确认普通共享 Write 阻塞期间 Read 已有直接回归覆盖，但 WriteDiscardingUnread 的独立公开入口尚无同等验证。
+- 新增 TestFileReadSerializesWithInFlightSharedWriteDiscardingUnread：阻塞共享 endpoint 的 WriteDiscardingUnread，启动并发 Read，确认 Read 未进入 endpoint；释放写入后，Read 正常进入 endpoint 并读取预期字节。
+- 复用 blockingSharedReadWriteFile，无新增 fixture 类型、测试文件或生产逻辑改动。
+- 测试提交：938e1111e79447a4c8ab981b523f58172d3a9dc0。
+- Go 测试尚未执行；CI 结果按要求忽略。
