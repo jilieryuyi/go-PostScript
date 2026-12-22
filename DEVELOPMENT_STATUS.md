@@ -5973,3 +5973,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`5338e480b0b7ab71960da886cc0cb6ebfd4fe8b4`；fixture 输入修正：`fc399e72b9e7c4d77323ad5ceaa504c2f90824ae`。
 - 未运行 Go 测试；需执行定向与全量本地测试，CI 结果忽略。
 - 完成度约 95%（代码及计划记录待同步）。
+
+- 复核并修正测试输入顺序：先读取/pushback 原始 `a)，再发布 `bc)；首次 Discard 消费 `b)，retry host Read 消费 `c)+error。最终 host Read history 应为 `ac)。修正提交：`596c61973a9b5a1f21f26d0dd482cd86ddff263d`。
