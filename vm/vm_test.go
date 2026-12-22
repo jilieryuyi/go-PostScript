@@ -57522,7 +57522,7 @@ func TestExitCrossesTwelveNestedStoppedScopesToRepeat(t *testing.T) {
 
 
 func TestExitInsideForAcrossTwelveStoppedScopesPreservesRepeatAndForall(t *testing.T) {
-	context, err := NewExecutionContext(48, 4, 320)
+	context, err := NewExecutionContext(128, 4, 320)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57691,11 +57691,11 @@ func TestExitInsideForAcrossTwelveStoppedScopesPreservesRepeatAndForall(t *testi
 
 
 func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testing.T) {
-	context, err := NewExecutionContext(24, 4, 180)
+	context, err := NewExecutionContext(128, 4, 180)
 	if err != nil {
 		t.Fatal(err)
 	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 40)
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
 	if err != nil {
 		t.Fatal(err)
 	}
