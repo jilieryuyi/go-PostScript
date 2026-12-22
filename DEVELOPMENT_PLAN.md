@@ -8177,3 +8177,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在实际执行测试的工作树核实 `git rev-parse HEAD` 以及目标测试的数组提取分支；如仍失败，提供该行附近源码与新的完整错误。避免重复修改解码器或已修复断言。
 - 状态：源码核对与计划记录完成；无法在 GitHub connector 环境执行本地 Go 测试；忽略 CI。
 - 详细记录：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
+
+ 
+## Increment 2198 — 修正 ReaderError 测试的 ASCII 名称类型预期
+- [x] 根据新失败确认 BOS 断言已通过，失败发生在后续 ASCII token。
+- [x] 将目标测试中未加 `/` 前缀的可执行名称 `x` 预期由 `LiteralNameKind` 改为 `NameKind`；继续检查值 `x`、可执行标志 `true` 和延迟 reader error 生命周期。
+- [x] 仅修改现有 `vm/vm_test.go`，不改生产代码、不新增测试文件。
+- [ ] 待运行专项测试及全量 `go test ./... -count=1 -v -timeout 10s`；当前 GitHub connector 无法执行本地 Go 测试，忽略 CI。
+- 详细记录：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
