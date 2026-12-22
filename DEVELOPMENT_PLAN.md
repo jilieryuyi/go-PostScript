@@ -8102,3 +8102,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 在该版本运行指定 BOS/ASCII 专项及完整 `go test ./... -count=1 -v -timeout 10s`；忽略所有 CI 结果。
 - 状态：远程源码诊断完成；执行工作树同步与本地验证待完成。无生产代码/测试改动，无新增测试文件。
 - 计划归档：`docs/plans/2026-12-22-bos-ascii-failure-main-source-reconciliation-increment-2190.md`。
+
+ 
+## Increment 2191 — BOS 短读错误延迟测试端序修正
+- [x] 定位 211 个失败用例的共同根因：`TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken` 对所有编码都使用大端 BOS 头及大端整数记录；type 129/131 小端解码时将长度字段解释成异常大值，触发 `extended sequence length exceeds input size`。
+- [x] normal 头按端序分别构造：大端 `type,1,0,12`；小端 `type,1,12,0`。
+- [x] extended 头按端序分别构造：大端 `type,0,0,1,0,0,0,16`；小端 `type,0,1,0,16,0,0,0`。
+- [x] 整数记录按对应 BOS 编码端序构造。
+- [x] 保留四种编码、normal/extended、chunk 1/3 的全部覆盖；复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- [ ] 执行 `go test ./vm -run '^TestTokenFileOperatorShortReadsDeferReaderErrorUntilFollowingASCIIToken$' -count=1 -v`。
+- [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：测试 fixture 修正已提交；本地运行验证待完成（当前 GitHub 操作环境未提供 Go 测试执行器）。
+- 测试提交：`84aea4e7a21d985f166057f47d8e3cc576e2fadd`。
+- 计划归档：`docs/plans/2026-12-22-bos-short-read-endian-fixture-increment-2191.md`。
