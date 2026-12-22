@@ -8005,3 +8005,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Reset provenance on new shared endpoint input and close.
 - [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
 - Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
+
+ 
+## Increment 2248 — Fix deferred EOF ownership comparisons
+- [x] readstring now recognizes its own prior exact-fill EOF as self-owned, allowing the following call to close at EOF.
+- [x] token and readline explicitly mark ownership when they return while a data-bearing EOF remains deferred.
+- [x] Keep token/readline-owned EOF caller-owned when a string reader observes it.
+- [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
+- Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
