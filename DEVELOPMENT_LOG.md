@@ -7008,3 +7008,10 @@
 - 将目标缓冲区断言修正为 "Az"，同时保留部分结果 / false、EOF 后文件保持打开、显式 Close 错误传播等检查。
 - 仅修改 vm/vm_test.go，没有修改生产代码或新增测试文件。
 - 测试提交：7196e2e9929e8a9c9cd248d096be64ad7c2045e4。未运行 Go 测试；CI 按要求忽略。
+
+
+### Increment 2158 follow-up — 修正 readline/flushfile 后的 readhexstring 生命周期断言
+- 最新 main 中确认 TestReadLineFlushFileThenReadHexStringAtEOF 仍错误期待 readhexstring EOF 自动关闭 File；这与 readstring/readhexstring 的调用方文件所有权契约冲突。
+- 将断言修正为 EOF 后文件仍打开、底层 Close 次数为 0；随后显式 File.Close，并验证底层 Close 恰好一次。
+- 同时复核 Increment 2158 的目标缓冲区断言已为 "Az"；用户报告的 unchanged zz 与最新 main 不一致，说明测试运行目录仍需同步。
+- 测试提交：2a67238d836fd9eaf2525265b99216897bc5aa5b。未运行 Go 测试；CI 忽略。
