@@ -4286,3 +4286,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归实现与静态检查完成，运行验证待执行（约 80%）。
 - 测试提交：4bf432c4aede05cfd5ec427de5338515875cda6e。
 - 计划归档：docs/plans/2026-12-22-bytesavailable-write-discarding-unread-increment-2348.md。
+
+
+## Increment 2349 — 共享 Flush 发布失败及重试期间的 BytesAvailable
+- [x] 扩展既有 TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry，继续集中在 object/object_test.go，未新增测试文件。
+- [x] 消费保留的 pushback 后，断言 BytesAvailable 仍统计已发布字节。
+- [x] 消费已发布字节、尚未观察 EOF 时断言可用数为 0；观察 EOF 后断言为 -1。
+- [x] 保留既有重试断言，确保成功重试不重复发布已消费字节，也不破坏终态 EOF。
+- [ ] 定向测试、go test ./object -count=1 和全仓测试待本地 Go shell 执行；当前 GitHub 文件连接器不提供本地 Go 命令执行。忽略 CI，不声称测试通过。
+- 完成度：回归实现与静态检查完成，运行验证待执行（约 80%）。
+- 测试提交：783b5caebee0aa51100b6ce657b2fd15a8df40ff。
+- 计划归档：docs/plans/2026-12-22-bytesavailable-failed-shared-flush-retry-increment-2349.md。
