@@ -3085,3 +3085,10 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] ExecuteOnly Array test now pops 22 then 21, matching source-order execution and LIFO operand semantics.
 - [x] operatorExec explicitly validates malformed Array representation before scheduling and preserves the operand on rejection.
 - [ ] Focused and full local Go tests pending. CI ignored.
+
+
+## Increment 2139 — EXECUTE TRANSACTION ROLLBACK
+- [x] Failed Execute restores the entry operand stack, preventing nested panic transactions from leaking operands.
+- [x] Corrupted step counters restore the pre-callback step value.
+- [x] ExecuteOnly Array pop-order expectation corrected to 21 then 22.
+- [ ] Focused and full local tests pending. CI ignored.
