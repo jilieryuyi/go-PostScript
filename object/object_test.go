@@ -22330,3 +22330,81 @@ func TestEmptyNestedIdentityArrayViewsRetainSharedAccessScope(t *testing.T) {
 		t.Fatal("standalone empty-view restriction changed the Identity access scope")
 	}
 }
+
+
+// TestIdentityArrayViewsCreatedAfterRestrictionInheritAccess verifies that
+// aliases created after each permission transition join the existing
+// procedure-identity access scope, including for empty backing storage.
+func TestIdentityArrayViewsCreatedAfterRestrictionInheritAccess(t *testing.T) {
+	for _, values := range [][]Object{nil, {}} {
+		identity := &Identity{}
+		root, err := ArrayViewForIdentity(values, identity)
+		if err != nil {
+			t.Fatalf("ArrayViewForIdentity(%#v): %v", values, err)
+		}
+
+		if err := identity.SetAccess(ReadOnly); err != nil {
+			t.Fatalf("identity.SetAccess(ReadOnly): %v", err)
+		}
+		readOnlyAlias, err := ArrayViewForIdentity(values, identity)
+		if err != nil {
+			t.Fatalf("ArrayViewForIdentity after ReadOnly: %v", err)
+		}
+		readOnlyChild, err := root.Slice(0, 0)
+		if err != nil {
+			t.Fatalf("root.Slice after ReadOnly: %v", err)
+		}
+		for name, view := range map[string]*Array{
+			"root": root, "late alias": readOnlyAlias, "late child": readOnlyChild,
+		} {
+			if view.Access() != ReadOnly {
+				t.Errorf("%s access = %v, want ReadOnly", name, view.Access())
+			}
+		}
+		if snapshot, err := readOnlyAlias.Values(); err != nil || snapshot == nil || len(snapshot) != 0 {
+			t.Errorf("ReadOnly empty Values() = %#v, %v; want non-nil empty snapshot", snapshot, err)
+		}
+
+		if err := readOnlyChild.SetAccess(ExecuteOnly); err != nil {
+			t.Fatalf("readOnlyChild.SetAccess(ExecuteOnly): %v", err)
+		}
+		executeOnlyAlias, err := ArrayViewForIdentity(values, identity)
+		if err != nil {
+			t.Fatalf("ArrayViewForIdentity after ExecuteOnly: %v", err)
+		}
+		for name, view := range map[string]*Array{
+			"root": root, "ReadOnly alias": readOnlyAlias,
+			"ReadOnly child": readOnlyChild, "late ExecuteOnly alias": executeOnlyAlias,
+		} {
+			if view.Access() != ExecuteOnly {
+				t.Errorf("%s access = %v, want ExecuteOnly", name, view.Access())
+			}
+		}
+		if snapshot, err := executeOnlyAlias.ExecutableValues(); err != nil || snapshot == nil || len(snapshot) != 0 {
+			t.Errorf("ExecuteOnly empty ExecutableValues() = %#v, %v; want non-nil empty snapshot", snapshot, err)
+		}
+		if _, err := executeOnlyAlias.Values(); err == nil {
+			t.Error("ExecuteOnly empty Values() unexpectedly succeeded")
+		}
+
+		if err := executeOnlyAlias.SetAccess(NoAccess); err != nil {
+			t.Fatalf("executeOnlyAlias.SetAccess(NoAccess): %v", err)
+		}
+		noAccessAlias, err := ArrayViewForIdentity(values, identity)
+		if err != nil {
+			t.Fatalf("ArrayViewForIdentity after NoAccess: %v", err)
+		}
+		for name, view := range map[string]*Array{
+			"root": root, "ReadOnly alias": readOnlyAlias,
+			"ReadOnly child": readOnlyChild, "ExecuteOnly alias": executeOnlyAlias,
+			"late NoAccess alias": noAccessAlias,
+		} {
+			if view.Access() != NoAccess {
+				t.Errorf("%s access = %v, want NoAccess", name, view.Access())
+			}
+			if err := view.SetAccess(ReadWrite); err == nil {
+				t.Errorf("%s unexpectedly widened NoAccess to ReadWrite", name)
+			}
+		}
+	}
+}
