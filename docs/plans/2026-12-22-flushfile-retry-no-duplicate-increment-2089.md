@@ -13,7 +13,7 @@ Extend the VM integration regression for a shared ReadWrite endpoint whose Flush
 ## Validation
 - [x] Regression assertions authored.
 - [ ] Focused/full Go tests, Race, configured Fuzz, Vet, coverage, and hosted CI terminal validation pending.
-- Source commit: `9cd74150559ef99d6c8dbb097387538b7e336b84`.
+- Source commit: `936d1a2bc81ce6b83e1754c7adbbb78ec60cbe27`.
 
 ## Status
 Regression authoring complete; runtime and hosted CI validation pending.
