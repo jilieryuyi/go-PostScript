@@ -172,25 +172,25 @@ func (f *File) Read(p []byte) (int, error) {
 		f.hasPending = false
 		f.lastReadByte = p[0]
 		f.canUnread = true
-		// Preserve the one-byte boundary while an error is deferred. Once a
-		// shared endpoint has accepted new data, however, the pushed-back byte
-		// and that appended data form one contiguous readable sequence.
-		allowSharedContinuation := f.sharedIO && (f.sharedWriteAfterPushback || !f.eof)
+		// A pushed-back byte is returned before any deferred error. When the
+		// caller supplied room for more data, continue reading the endpoint;
+		// this also validates the host reader's count for the remaining slice.
 		f.sharedWriteAfterPushback = false
-		if !allowSharedContinuation || f.pendingErr != nil || len(p) == 1 {
+		if f.pendingErr != nil || len(p) == 1 {
 			return 1, nil
 		}
 		n, err := f.reader.Read(p[1:])
 		if n < 0 || n > len(p)-1 {
 			countErr := fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(p)-1)
+			// The endpoint violated io.Reader's contract. Do not consume the
+			// already queued byte: let the caller retry after handling the error.
+			f.pendingByte = p[0]
+			f.hasPending = true
+			f.canUnread = false
 			if err != nil {
-				f.pendingErr = errors.Join(countErr, err)
-				f.pendingDataEOF = false
-			} else {
-				f.pendingErr = countErr
-				f.pendingDataEOF = false
+				return 0, errors.Join(countErr, err)
 			}
-			return 1, nil
+			return 0, countErr
 		}
 		if n > 0 {
 			f.lastReadByte = p[n]
