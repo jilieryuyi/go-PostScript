@@ -10149,3 +10149,12 @@
 - User reported both eight-stopped repeat and forall tests still expected 7. Re-fetched `main:vm/vm_test.go` and checked exact assertions and source line numbers.
 - Verified repeat's expected retained operand is already 8 in commit `b64a359247d43e460789aed17fc34a9e0750e0a3`; verified forall's corresponding expected operand is already 8 in commit `9c29d3723e0a62c510e391ae9f60773c63bab336`.
 - Current `main` contains 8 in both `want` arrays. The supplied failure output (`want 7`) therefore does not match current main source; likely the tested checkout has not incorporated these commits or has local stale content. No duplicate source edit made. Asked user to sync main and rerun. No tests run; CI ignored.
+
+
+## 2026-12-23 — Increment 2678 verified; Increment 2679 added
+- User reports the full `go test ./... -count=1 -v -timeout 300s` suite passed. Marked Increment 2678 verified without rerunning tests; CI ignored.
+- Added `TestExitCrossesEightNestedStoppedScopesToFor` to existing `vm/vm_test.go`, extending the seven-stopped-scope for/exit regression to eight nested stopped operators.
+- The test checks exit terminates the outer for, skips remaining iterations, preserves the current for value and pre-exit side effect, discards post-exit sentinels, resumes outer execution, and cleans the execution stack/backing slots/context reference.
+- Static review caught the copied expected side-effect value and aligned it with the integer 8 pushed immediately before exit.
+- No production changes and no new test file. Awaiting user test feedback; no local Go test run. CI ignored.
+- Test commit: `e51a8551081646664d95284b8778ad06a7514fc7`; expectation correction: `609d9ad8e0432f84b44071c287939da8f344f955`.
