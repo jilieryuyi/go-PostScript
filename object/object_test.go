@@ -19937,9 +19937,10 @@ func TestReadWriteFileFlushOutputFailurePreservesInputForRetry(t *testing.T) {
 
 
 type sharedPartialWriteErrorStream struct {
-	data     []byte
-	writeErr error
-	readErr  error
+	data         []byte
+	writeErr     error
+	writeErrOnce bool
+	readErr      error
 }
 
 func (s *sharedPartialWriteErrorStream) Read(p []byte) (int, error) {
@@ -19964,7 +19965,11 @@ func (s *sharedPartialWriteErrorStream) Write(p []byte) (int, error) {
 		return 0, nil
 	}
 	s.data = append(s.data, p[0])
-	return 1, s.writeErr
+	err := s.writeErr
+	if s.writeErrOnce {
+		s.writeErr = nil
+	}
+	return 1, err
 }
 
 func (s *sharedPartialWriteErrorStream) Len() int { return len(s.data) }
@@ -21672,6 +21677,55 @@ func TestReadWriteFilePartialSharedWriteErrorPreservesPushbackBeforeDeferredRead
 	}
 	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
 		t.Fatalf("Read after committed byte = %d, %v; want EOF", n, err)
+	}
+}
+
+func TestReadWriteFileRetriesOnlyUnwrittenSuffixAfterDeferredReadError(t *testing.T) {
+	readErr := errors.New("deferred shared read error before write retry")
+	writeErr := errors.New("partial shared write requiring suffix retry")
+	stream := &sharedPartialWriteErrorStream{
+		data:         []byte("a"),
+		readErr:      readErr,
+		writeErr:     writeErr,
+		writeErrOnce: true,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var one [1]byte
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("data+error Read = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if err := file.UnreadByte(); err != nil {
+		t.Fatalf("UnreadByte: %v", err)
+	}
+	if n, err := file.Write([]byte("bc")); n != 1 || !errors.Is(err, writeErr) {
+		t.Fatalf("initial partial Write = %d, %v; want committed b and write error", n, err)
+	}
+	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
+		t.Fatalf("Read pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
+	}
+	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
+		t.Fatalf("Read deferred error = %d, %v; want original read error", n, err)
+	}
+
+	if n, err := file.Write([]byte("c")); n != 1 || err != nil {
+		t.Fatalf("retry unwritten suffix = %d, %v; want 1, nil", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after suffix retry = %d, %v; want 2 committed bytes", available, err)
+	}
+	var committed [2]byte
+	if n, err := file.Read(committed[:]); n != 2 || err != nil || string(committed[:]) != "bc" {
+		t.Fatalf("Read committed output = %d, %q, %v; want exactly bc", n, committed[:], err)
+	}
+	if len(stream.data) != 0 {
+		t.Fatalf("remaining shared endpoint data = %q; want empty", stream.data)
+	}
+	if n, err := file.Read(one[:]); n != 0 || err != io.EOF {
+		t.Fatalf("Read after retried suffix = %d, %v; want EOF", n, err)
 	}
 }
 
