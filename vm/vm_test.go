@@ -52729,3 +52729,61 @@ func TestStopThenExecutionErrorPreservesResultAndRestoresOuterRepeatDictionarySc
 		t.Fatalf("context execution stack after post-stop repeat error = %p, want nil", context.ExecutionStack)
 	}
 }
+
+
+func TestStopThenExecutionErrorPreservesResultAndRestoresOuterForallDictionaryScope(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 120)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entryDictionaries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(4)},
+		{Kind: object.NameKind, Value: "dict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "stop", Executable: true},
+		}},
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.NameKind, Value: "missing_after_successful_stop_in_forall_6103", Executable: true},
+	}}
+	values := object.Object{Kind: object.ArrayKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(7)},
+	}}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		values,
+		forallBody,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("execution after successful stop in forall = %v, want ErrUndefinedName", err)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand depth after post-stop forall error = %d, want iterated value and stop result", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.BooleanKind || got.Value != true {
+		t.Fatalf("stop result after forall error = %#v, %v; want true", got, peekErr)
+	}
+	if got, peekErr := context.OperandStack.Peek(1); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(7) {
+		t.Fatalf("forall iteration value after error = %#v, %v; want 7", got, peekErr)
+	}
+	if !reflect.DeepEqual(context.DictionaryStack.values, entryDictionaries) {
+		t.Fatalf("dictionary stack after post-stop forall error = %#v, want entry scope %#v", context.DictionaryStack.values, entryDictionaries)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("private execution stack after post-stop forall error = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained forall marker/body: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after post-stop forall error = %p, want nil", context.ExecutionStack)
+	}
+}
