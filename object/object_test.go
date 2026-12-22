@@ -31033,8 +31033,8 @@ func TestFileWriteDiscardingUnreadEmptyWritePreservesUnreadEligibility(t *testin
 	if err := file.UnreadByte(); err != nil {
 		t.Fatalf("UnreadByte after empty WriteDiscardingUnread: %v", err)
 	}
-	if !file.hasPending || file.pendingByte != 'i' || file.canUnread {
-		t.Fatalf("state after UnreadByte: pending=%v byte=%q canUnread=%v; want pushed-back i and revoked eligibility",
+	if !file.hasPending || file.pendingByte != 'i' || !file.canUnread {
+		t.Fatalf("state after UnreadByte: pending=%v byte=%q canUnread=%v; want pushed-back i with eligibility retained for repeated unread after consumption",
 			file.hasPending, file.pendingByte, file.canUnread)
 	}
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'i' {
