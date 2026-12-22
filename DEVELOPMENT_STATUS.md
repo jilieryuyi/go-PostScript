@@ -5188,3 +5188,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用 blockingSharedFileEndpoint 和 object/object_test.go 既有测试区域；无生产逻辑修改、无新增文件。
 - [ ] 新增专项、BytesAvailable 并发测试、object 包及全仓 Go 测试待执行；CI 结果忽略。
 - 完成度：测试提交待复核，运行验证待执行（约 85%）。
+
+
+## Increment 2480 — TEST ADDED / LOCAL TEST PENDING
+- 新增 TestFileFlushWaitsForInFlightSharedWrite，覆盖同一 ReadWrite endpoint 上 Write 尚未返回时 Flush 必须等待的场景。
+- 复用 blockingWriteCloseEndpoint；验证底层 Flush 不会早于 Write，Write 结束后 Flush 恰好执行一次。
+- 仅修改 object/object_test.go，无生产逻辑修改、无新文件。
+- [ ] Go 专项、并发组、object 包及全仓测试待执行；CI 结果忽略。
+- 完成度：测试提交，运行验证待执行（约 85%）。
