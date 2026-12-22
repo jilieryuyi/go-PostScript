@@ -9337,3 +9337,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Added focused object regression in `object/object_test.go`; VM regressions remain grouped in `vm/vm_test.go`.
 - [ ] Focused and full Go test execution pending; the report says tests ran, but this environment has not executed them.
 - Completion: source/test changes 100%; runtime verification pending. CI ignored.
+
+
+## Increment 2259 — Shared pushback coalescing
+- [x] Changed `File.Read` to combine queued pushback with bytes appended to a reopened shared endpoint when the caller buffer has room.
+- [x] Deferred EOF/errors and stable EOF still return the pushback byte alone, leaving the terminal result for the next read.
+- [x] Existing regressions cover the three reported object cases; no extra test file added.
+- [ ] Focused object tests and full suite pending. The report also shows `vm` compilation blocked by disk space; do not classify that as a source failure.
+- Completion: source fix 100%; runtime verification pending. CI ignored.
