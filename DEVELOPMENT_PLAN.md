@@ -10814,3 +10814,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s，确认编译及测试通过。
 - [x] 忽略 CI 结果。
 - 完成度：代码修改及远程静态复核完成，运行验证待执行（约 85%）。
+
+
+## Increment 2458 — 限制并发生命周期操作结果等待
+
+- [x] 审查 File Read/Write/Flush/Close 并发测试中解除阻塞后的结果 channel 等待。
+- [x] 为 6 个生命周期/状态查询测试中的关键操作结果等待增加 1 秒超时。
+- [x] 为 blockingWriteFlushEndpoint 增加 sync.Once 保护的 unblock()，并注册 t.Cleanup 防止失败退出遗留阻塞 goroutine。
+- [x] 保留原有结果断言、endpoint 调用次数及 File 终态检查；无新增测试文件、无生产代码改动。
+- [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
+- [x] 忽略 CI 结果。
+- 完成度：代码修改及远程静态复核完成，运行验证待执行（约 85%）。
