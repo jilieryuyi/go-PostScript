@@ -27,6 +27,7 @@ type File struct {
 	access       FileAccess
 	sharedIO     bool
 	closed       bool
+	closeErr     error
 	eof          bool
 	pendingErr   error
 	pendingByte  byte
@@ -131,6 +132,17 @@ func (f *File) IsClosed() bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	return f.closed
+}
+
+// CloseError reports the terminal error returned by the Close operation.
+// It remains available after the host endpoints have been released.
+func (f *File) CloseError() error {
+	if f == nil {
+		return nil
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.closeErr
 }
 
 // Read reads from a readable file. The file lock serializes I/O and Close.
@@ -556,10 +568,11 @@ func (f *File) Close() error {
 	f.canUnread = false
 
 	if flushErr != nil && closeErr != nil {
-		return errors.Join(flushErr, closeErr)
+		f.closeErr = errors.Join(flushErr, closeErr)
+	} else if flushErr != nil {
+		f.closeErr = flushErr
+	} else {
+		f.closeErr = closeErr
 	}
-	if flushErr != nil {
-		return flushErr
-	}
-	return closeErr
+	return f.closeErr
 }
