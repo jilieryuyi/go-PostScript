@@ -9396,3 +9396,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Execute focused regression, Object package tests, and full go test ./... -count=1 -v -timeout 10s; ignore CI results.
 - Status: regression code and static review complete; local Go execution pending.
 - Plan archive: docs/plans/2026-12-22-write-discarding-unread-commit-boundaries-increment-2326.md.
+
+
+## Increment 2327 — Shared Flush partial publication before error
+- [x] Extend the existing shared ReadWrite endpoint transition test with partial writer Flush publication followed by an error.
+- [x] Begin from data-bearing EOF owned by readstring and a queued UnreadByte.
+- [x] Assert stale EOF ownership is cleared while pushback is retained/coalesced and published bytes remain readable.
+- [x] Retry Flush successfully; assert remaining staged bytes are published and drained into stable flushfile EOF.
+- [x] Reuse object/object_test.go and sharedFlushAppendStream; no new test file or production change.
+- [ ] Run focused shared endpoint test, go test ./object -count=1, and go test ./... -count=1 -v -timeout 10s locally; ignore CI.
+- Status: regression implementation and static review complete; local Go execution pending.
+- Plan archive: docs/plans/2026-12-22-shared-flush-partial-publication-error-increment-2327.md.
