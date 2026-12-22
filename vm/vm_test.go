@@ -33060,7 +33060,7 @@ func TestReadLineErrorThenReadOperatorsRecoverStream(t *testing.T) {
 func TestReadLineRecoveryMarkerAppliesToExactlyNextToken(t *testing.T) {
 	readErr := errors.New("readline CR lookahead transient failure before non-name token")
 	reader := &vmRecoveringErrorReader{
-		data: []byte("a\\r42 dangerous "), err: readErr, bytesToError: 2,
+		data: []byte("a\r42 dangerous "), err: readErr, bytesToError: 2,
 	}
 	closer := &vmCountingCloser{}
 	file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
