@@ -408,6 +408,7 @@ func (f *File) Write(p []byte) (int, error) {
 		if f.pendingErr == io.EOF {
 			f.pendingErr = nil
 			f.pendingDataEOF = false
+			f.deferredDataEOFClose = false
 		}
 	}
 	if n < len(p) && err == nil {
@@ -445,7 +446,6 @@ func (f *File) Flush() error {
 				if f.pendingErr == io.EOF {
 						f.pendingErr = nil
 					f.pendingDataEOF = false
-					f.deferredDataEOFClose = false
 					f.deferredDataEOFClose = false
 				}
 			}
