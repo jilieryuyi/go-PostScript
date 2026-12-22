@@ -49185,8 +49185,11 @@ func TestManagedArrayNestedIntervalPutIntervalFailuresPreserveOperandsAndSharedA
 			if !reflect.DeepEqual(ctx.OperandStack.values, before) {
 				t.Fatal("failed putinterval changed operand stack")
 			}
-			if observer.Access() != tc.access {
-				t.Fatalf("nested view restriction not shared with backing observer: got %v, want %v", observer.Access(), tc.access)
+			if observer.Access() != object.ReadWrite {
+				t.Fatalf("backing observer access = %v; want independent ReadWrite snapshot", observer.Access())
+			}
+			if nested.Access() != tc.access {
+				t.Fatalf("nested view access = %v; want %v", nested.Access(), tc.access)
 			}
 			var backingValues []object.Object
 			var readErr error
