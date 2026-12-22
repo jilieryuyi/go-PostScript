@@ -8692,3 +8692,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - [x] Kept the change in the existing grouped VM test; production code unchanged and no new test file.
 - [ ] Focused and full Go tests remain pending; CI ignored.
 - Test commit: `0ac19178ed4b2090ca3a0bffed1fd5765ee0720a`.
+
+
+## Increment 2035 follow-up 6 — reject token after normal EOF close
+- [x] Diagnosed why the second token call returned `false` with no error: `operatorFileToken` and `scanFileToken` only rejected a closed file when its Close had failed, while the readable-access exception allowed a normally closed readable file to reach the scanner and be interpreted as EOF again.
+- [x] Both entry points now reject every already-closed file. A prior close error remains wrapped and observable; a successful terminal close returns `vm: token: file is closed`.
+- [x] Removed the closed-file readable-capability bypass from `operatorFileToken`; ordinary unreadable open files still return the not-readable error.
+- [ ] Focused and full Go tests remain pending; CI ignored.
+- Production fix commit: `fab9dd4fb8bf8e5f734243be70d1ff51bec4fca7`.
