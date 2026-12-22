@@ -3010,3 +3010,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Added assertions that the two shared Flush regressions actually exercise a shared reader/writer endpoint.
 - [ ] The sequence-reader regression's reported 3-versus-4 host Read discrepancy still needs runtime tracing; its four-step expectation has not been weakened.
 - [ ] Focused object and VM tests not executable in this remote-edit workflow. Hosted CI ignored.
+
+
+## Increment 2110 — SOURCE REVIEW COMPLETE / RUNTIME CONFIRMATION PENDING
+- [x] Confirmed current File.Flush source returns immediately on the initial data+error reader result; retry reads remaining data and EOF.
+- [x] Confirmed current shared ReadWrite Flush publishes staged bytes before returning the preserved deferred input error, without consuming the published bytes.
+- [x] Confirmed Close clears reader/writer/closer and wrapper state after attempting output Flush and endpoint Close.
+- [x] Confirmed shared regression tests assert sharedIO; no duplicate test files added.
+- [x] Current vm/vm_test.go reported closure at lines 35386–35430 is syntactically balanced; same closure shape passes standalone gofmt parser.
+- [ ] Full repository test run against exact current main commit unavailable in this environment; require fresh local result to establish whether diagnostics are stale or reveal an additional issue.
+- CI results ignored as requested.
