@@ -3237,3 +3237,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused/full Go tests not run in this environment; CI ignored.
 - Test commit: 4a887dd2fa413faa2bc94b4b5ffffabd5f9162b5.
 - Plan: docs/plans/2026-12-22-reconcile-string-reader-eof-regressions-increment-2156.md.
+
+
+
+## Increment 2157 — IMPLEMENTED / VALIDATION PENDING
+- [x] Updated repeated flush/read EOF lifecycle assertions for readstring/readhexstring to require open / zero Close calls.
+- [x] Reworked the string-reader close-error regression to verify EOF leaves the file open and explicit File.Close propagates the host error exactly once.
+- [x] Preserved read/readline EOF-close-error tests and reused vm/vm_test.go.
+- [ ] Focused/full Go tests not run in this environment; CI ignored.
+- Test commit: 10706fef3b4d9342e825b8e2b0301b6f12b4091b.
+- Plan: docs/plans/2026-12-22-reconcile-repeated-string-reader-eof-lifecycle-increment-2157.md.
