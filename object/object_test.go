@@ -23363,6 +23363,9 @@ func TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadErr
 	if got := string(stream.data); got != "X" {
 		t.Fatalf("endpoint after partial Write = %q; want committed prefix X", got)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after partial Write = %d, %v; want pushback only behind deferred read error", available, err)
+	}
 	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || file.canUnread {
 		t.Fatalf("state after partial Write: pending=%v byte=%q pendingErr=%v canUnread=%v; want pushback and deferred error retained, eligibility revoked",
 			file.hasPending, file.pendingByte, file.pendingErr, file.canUnread)
@@ -23374,6 +23377,9 @@ func TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadErr
 	if got := string(stream.data); got != "XY" {
 		t.Fatalf("endpoint after suffix retry = %q; want XY", got)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 1 {
+		t.Fatalf("BytesAvailable after suffix retry = %d, %v; want pushback only until deferred read error delivery", available, err)
+	}
 	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || file.canUnread {
 		t.Fatalf("state after suffix retry: pending=%v byte=%q pendingErr=%v canUnread=%v; want pushback and deferred error retained",
 			file.hasPending, file.pendingByte, file.pendingErr, file.canUnread)
@@ -23382,8 +23388,14 @@ func TestReadWriteFileSharedPartialWriteRetryPreservesPushbackAndDeferredReadErr
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("Read wrapper pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
 	}
+	if available, err := file.BytesAvailable(); err != nil || available != 0 {
+		t.Fatalf("BytesAvailable after pushback consumption = %d, %v; want 0 while deferred error blocks output", available, err)
+	}
 	if n, err := file.Read(one[:]); n != 0 || !errors.Is(err, readErr) {
 		t.Fatalf("Read deferred error = %d, %v; want original read error", n, err)
+	}
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after deferred error delivery = %d, %v; want retried output XY", available, err)
 	}
 	for _, want := range []byte{'X', 'Y'} {
 		if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != want {
