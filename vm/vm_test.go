@@ -39508,6 +39508,87 @@ func TestReadLineThenStringReadersPreserveFollowingBytes(t *testing.T) {
 }
 
 
+func TestTokenThenStringReadersPreserveDeferredDataEOFOwnership(t *testing.T) {
+	for _, operator := range []string{"readstring", "readhexstring"} {
+		t.Run(operator, func(t *testing.T) {
+			closer := &vmCountingCloser{}
+			reader := &vmDataAndErrorReader{data: []byte("name "), err: io.EOF}
+			file, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fileObject := object.Object{Kind: object.FileKind, Value: file}
+			execute := func(name string, target *object.String) {
+				t.Helper()
+				context.OperandStack.Clear()
+				if err := context.OperandStack.Push(fileObject); err != nil {
+					t.Fatal(err)
+				}
+				if target != nil {
+					if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: target}); err != nil {
+						t.Fatal(err)
+					}
+				}
+				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: name, Executable: true}}}
+				if err := interpreter.Execute(program); err != nil {
+					t.Fatalf("%s: %v", name, err)
+				}
+			}
+
+			execute("token", nil)
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("token stack = %#v; want token and true", context.OperandStack.values)
+			}
+			token, complete := context.OperandStack.values[0], context.OperandStack.values[1]
+			if token.Kind != object.NameKind || token.Value != "name" || !token.Executable ||
+				complete.Kind != object.BooleanKind || complete.Value != true {
+				t.Fatalf("token result = %#v / %#v; want executable name / true", token, complete)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after token = closed %v / %d; want open / 0", file.IsClosed(), closer.calls)
+			}
+
+			target := object.NewString([]byte("keep"))
+			if operator == "readhexstring" {
+				target = object.StringFromText("keep")
+			}
+			execute(operator, target)
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("%s stack = %#v; want empty substring and false", operator, context.OperandStack.values)
+			}
+			result, filled := context.OperandStack.values[0], context.OperandStack.values[1]
+			if result.Kind != object.StringKind || filled.Kind != object.BooleanKind || filled.Value != false {
+				t.Fatalf("%s result = %#v / %#v; want string / false", operator, result, filled)
+			}
+			got, err := result.Value.(*object.String).Bytes()
+			if err != nil || len(got) != 0 {
+				t.Fatalf("%s EOF substring = %q, %v; want empty", operator, got, err)
+			}
+			original, err := target.Bytes()
+			if err != nil || string(original) != "keep" {
+				t.Fatalf("%s target after deferred EOF = %q, %v; want keep", operator, original, err)
+			}
+			if file.IsClosed() || closer.calls != 0 {
+				t.Fatalf("file lifecycle after %s EOF = closed %v / %d; want open / 0", operator, file.IsClosed(), closer.calls)
+			}
+			if err := file.Close(); err != nil {
+				t.Fatalf("explicit Close after %s EOF: %v", operator, err)
+			}
+			if !file.IsClosed() || closer.calls != 1 {
+				t.Fatalf("final file lifecycle after %s = closed %v / %d; want closed / 1", operator, file.IsClosed(), closer.calls)
+			}
+		})
+	}
+}
+
 func TestReadLineThenStringReadersAtEOFRespectCloseOwnership(t *testing.T) {
 	tests := []struct {
 		name   string
