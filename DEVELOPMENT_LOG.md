@@ -6870,3 +6870,10 @@
 - Added TestExecuteOrdinaryErrorPreservesCallerAndProducedOperands to lock down the intended ordinary-error behavior: pre-existing caller operands and values pushed before ErrUndefinedName remain available, execution resources are released, and the interpreter can be reused.
 - Grouped the regression in the existing vm/vm_test.go; no new test file.
 - Local Go tests unavailable through remote GitHub editing. CI ignored.
+
+
+## 2026-12-22 — Increment 2143
+- Fixed nested Execute error propagation consuming one execution step at each interpreter layer: ordinary failed programs now restore their entry step count; ErrExecutionLimit retains consumed budget, and panic cleanup restores the entry count.
+- Fixed dictionary-scope cleanup to preserve valid begin/end mutations made before a later language error. A dedicated integrity flag limits rollback to stack replacement, invalid entries, or unauthorized membership changes, plus direct panic.
+- Corrected TestExecRunsLiteralExecuteOnlyArray: execution produces source-order stack contents [21,22], so the test now checks Peek(depth) rather than popping in reverse order and incorrectly expecting 21 first.
+- Grouped changes in vm/execution.go and existing vm/vm_test.go. Local Go tests unavailable through remote GitHub editing. CI ignored.
