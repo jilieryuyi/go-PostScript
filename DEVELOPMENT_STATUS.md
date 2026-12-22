@@ -4763,3 +4763,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused object/object_test.go and sharedWriteCountStream; no production changes and no new test files.
 - [ ] Focused and full local Go tests pending; this GitHub editing environment has no local Go shell. CI results ignored.
 - Test commit: 966f0a3a3cedd8fd83b07bc8da46614129ce7836.
+
+
+## Increment 2427 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added regression for two partial Write calls returning distinct writer errors, interleaved with two partial Flush failures.
+- [x] Verified each Flush publishes only its accepted prefix and leaves the correct staged remainder; final endpoint order is XYZ.
+- [x] Verified pushback byte a and the original deferred read error survive all retries; UnreadByte eligibility is not restored.
+- [x] Verified read order: a, original deferred read error, XYZ, EOF.
+- [x] Reused object/object_test.go and sharedFlushAppendStream; no production changes and no new test files.
+- [ ] Focused and full local Go tests pending; GitHub editing environment has no local Go shell. CI results ignored.
+- Test commit: 64503b88e421ffcc0e172e13b57a705c0cf98ecd.
