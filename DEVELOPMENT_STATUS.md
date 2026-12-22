@@ -2993,3 +2993,11 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [x] Plan archive committed: docs/plans/2026-12-22-file-flush-pushback-unread-eligibility-increment-2107.md.
 - [ ] Focused/full Go tests and gofmt not executed in this environment.
 - Hosted CI results intentionally ignored per user instruction.
+
+
+## Increment 2107 — SHARED FLUSH ORDER / VM PARSER UPDATED
+- [x] Shared `File.Flush` no longer consumes newly published output bytes while a deferred non-EOF input error is pending. Output flush completes first; the original input error is returned and retained.
+- [x] Failed shared Flush retains `hasPending`, `pendingByte`, and `pendingErr`, while ending the current `canUnread` eligibility window.
+- [x] Flush recovery fixture now matches its four-read assertion: initial byte, data+error, remaining bytes, EOF.
+- [x] Reported VM `t.Run` close now has an explicit trailing argument comma. Go 1.23 parser/gofmt accepted the equivalent minimal syntax.
+- [ ] Repository Go tests not run; no passing status claimed. CI ignored.
