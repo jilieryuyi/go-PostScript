@@ -7757,3 +7757,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reconfirmed the partial destination expectation is "Az"; the user's repeated "unchanged zz" output is stale relative to current main.
 - [ ] Focused and full Go tests pending local execution; CI ignored.
 - Follow-up test commit: 2a67238d836fd9eaf2525265b99216897bc5aa5b.
+
+
+## Increment 2159 — String-reader EOF after readline ownership
+- [x] Confirm the production helper already leaves caller-owned files open when readstring/readhexstring observe EOF.
+- [x] Separate LF deferred-EOF behavior (string reader leaves file open) from bare-CR lookahead behavior (readline itself observes EOF and closes once).
+- [x] Correct and rename the consolidated regression in vm/vm_test.go; no new test file and no production change.
+- [ ] Run focused lifecycle tests and the full Go suite on a synchronized local checkout; CI ignored.
+- Status: test expectation corrected on main; runtime validation pending.
+- Plan: docs/plans/2026-12-22-string-reader-eof-after-readline-ownership-increment-2159.md.
