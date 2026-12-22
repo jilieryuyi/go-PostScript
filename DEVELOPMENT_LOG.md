@@ -8643,3 +8643,10 @@
 - 生产提交：2ea6605429a278ca95f7d495f7b588bfcbdca065；测试提交：139eccd3a1fb88ec179727fb7c0e1008ceaa8e11。
 - Go 测试尚未执行；CI 结果按要求忽略。
 - 后续静态复核确认 Flush 将本轮 host Read 错误直接返回，而非转存为下一次 Read 的 deferred error；已将回归测试的末尾断言修正为 pushback 交付后观察 EOF。测试断言修正提交：6936a83a0a1311d5a7ff8933aa3925e8b9ba360e。
+
+## 2026-12-23 — Increment 2468：Flush 数据伴随非 EOF 错误时保留 pushback 资格
+- 根据用户提供的两个失败测试，定位 Increment 2467 的回归：Flush drain 对 n>0 无条件撤销 canUnread，但数据伴随非 EOF 错误时 Flush 会立即失败，pushback 尚未交付，原有 unread 资格必须保留。
+- 修改 object/file.go：仅当 host Read 无错误或返回 EOF 时撤销 canUnread；n>0 且伴随非 EOF 错误时保留 pushback 和 unread 状态，供后续交付及 Flush 重试。
+- 更新 object/object_test.go：扩展部分读取错误回归，验证 pending pushback 保留、重复 UnreadByte 被拒绝、pushback 重放后资格仍有效、重试 Flush 最终到达 EOF。
+- 生产修复提交：ac60bcb26e1bf36c5a8ffd246db4c5dd9ddfffdd；测试提交：874a621f5fd81ebb00cb21b2868bf40aa531a4ec。
+- Go 测试尚未执行；CI 结果按要求忽略。
