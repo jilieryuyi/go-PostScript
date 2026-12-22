@@ -53248,3 +53248,76 @@ func TestExitInsideForNestedInStoppedRepeatForallPreservesOuterScopes(t *testing
 		t.Fatalf("context execution stack after for exit through stopped in repeat/forall = %p, want nil", context.ExecutionStack)
 	}
 }
+
+
+func TestExitCrossesNestedStoppedScopesToRepeatPreservesForall(t *testing.T) {
+	context, err := NewExecutionContext(40, 4, 280)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 56)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	innerStoppedProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5)},
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded when exit crosses both stopped scopes.
+	}}
+	outerStoppedProcedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerStoppedProcedure,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(98)}, // Discarded with the outer stopped scope.
+	}}
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		outerStoppedProcedure,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(97)}, // Discarded by the repeat exit.
+	}}
+	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		repeatBody,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+	values := object.Object{Kind: object.ArrayKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.IntegerKind, Value: int64(20)},
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		values,
+		forallBody,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}); err != nil {
+		t.Fatalf("forall containing repeat/nested stopped/exit: %v", err)
+	}
+
+	// exit targets the repeat outside both stopped operators, so neither
+	// stopped operator resumes to produce a false result.
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(10)},
+		{Kind: object.IntegerKind, Value: int64(5)},
+		{Kind: object.IntegerKind, Value: int64(20)},
+		{Kind: object.IntegerKind, Value: int64(5)},
+	}
+	if got := context.OperandStack.Len(); got != len(want) {
+		t.Fatalf("operand depth after exit through nested stopped scopes to repeat = %d, want %d", got, len(want))
+	}
+	for index := range want {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != want[index].Kind || got.Value != want[index].Value {
+			t.Fatalf("operand %d after exit through nested stopped scopes to repeat = %#v, %v; want %#v", index, got, err, want[index])
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after exit through nested stopped scopes = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained nested stopped/repeat/forall marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after nested stopped exit = %p, want nil", context.ExecutionStack)
+	}
+}
