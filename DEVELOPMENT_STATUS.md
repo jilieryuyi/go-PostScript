@@ -3872,3 +3872,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：实现、静态审查、计划及进度记录 100%；运行验证待执行（整体约 85%）。
 - 测试提交：`c10192735d2d395f064f5189d22a6ad3a0b526c9`。
 - 计划：`docs/plans/2026-12-22-nested-identity-array-putrange-edge-cases-increment-2303.md`。
+
+
+## Increment 2302 构建修复补记
+- [x] 删除 `TestNestedIdentityArrayPutRangeOverlappingViews` 测试循环后多余的右花括号，修复 `expected declaration, found t`。
+- 修复提交：`563f55d075c4bdd9ba46a4c69418db0b31e3b5f7`。
+- [ ] Go 本地测试仍待执行。
