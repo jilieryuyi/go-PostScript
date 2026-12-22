@@ -12743,3 +12743,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本增量新增测试等待用户运行反馈；不以此前全量测试结果替代验证。CI 忽略。
 - 完成度：错误路径审查与回归测试提交完成，验证待反馈（约 85%）。
 - Commit: ad1b24dedc5644896040bbb54c54b0bc9ba73e13。
+
+
+## Increment 2634 — stop 后外层 repeat 续体错误时的字典作用域恢复
+
+- [x] 对照 Increment 2633 的外层 loop 场景，扩展审查到外层 repeat marker：内层 stopped 成功执行 stop 后，最近 stopped marker 被移除，但外层 repeat 仍拥有未完成的过程体。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestStopThenExecutionErrorPreservesResultAndRestoresOuterRepeatDictionaryScope`，覆盖 repeat 过程体先打开临时字典、内层 stopped 执行 stop、stopped 返回 true 后再触发未定义名称错误的时序。
+- [x] 断言 stop 的 true 操作数副作用保留、临时字典作用域回滚、repeat marker/过程体及其 backing slots 清空。
+- [x] 不修改生产代码、不新增测试文件；继续复用 `vm/vm_test.go`。
+- [ ] 本增量新增测试等待用户运行反馈；未执行本地 Go 测试。CI 忽略。
+- 完成度：场景审查与回归测试提交完成，验证待反馈（约 85%）。
+- Commit: `26e566ad572056934a5aa3fb228fe81cf3598e16`。
