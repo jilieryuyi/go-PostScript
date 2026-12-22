@@ -12411,3 +12411,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 检查所有 pushback 清理/替换路径是否同步维护新状态字段。
 - 完成度：实现修改及静态路径审查已提交；运行验证和全路径复核待执行（约 85%）。
 - 代码提交：`f78df344d9a7f8062ff7729a7928c83cde1ac5da`、`1e4011fb313ab5f7cd9db56155aeb44e6f1c5368`、`efd5fdc390e121c33601ba6fbf1b2dd27d6b3c87`。
+
+
+## Increment 2607 — 修复 Pushback 快照与短 Discard 的 Flush 语义
+
+- [x] 修复重复部分 Flush + 交错写入回归：Pushback 自身的 unread 快照独立于 host Reader 的读取历史；Flush drain 推进 host Reader 时只撤销 host-read eligibility，不得清除仍排队 wrapper byte 的快照。交付该 Pushback 后，仍可对该字节执行 UnreadByte。
+- [x] 修复 partial Discard + drain data/error 回归：有效的短 Discard 是部分进度，不应直接返回 `io.ErrUnexpectedEOF`；继续 drain 剩余 host input，使同一次 Flush 能观察后续 Read 返回的数据和 non-EOF error。
+- [x] 保留 Discard/drain 对通用 `canUnread` 的撤销，避免恢复陈旧 host-read history；只保留独立的 `pendingCanUnread` wrapper-byte 快照。
+- [x] 复核 pushback 丢弃、invalid Read count、成功 Flush 和 Close 的快照清理路径。
+- [ ] 执行两个失败用例、Increment 2604–2607 共享 Flush/Discard/Pushback 回归及全量 `go test ./... -count=1 -v -timeout 300s`；本轮仅通过 GitHub 源码接口提交，未执行本地 Go 测试，CI 忽略。
+- 完成度：两个报告失败的直接原因均已修复并提交；运行验证待执行（约 90%）。
+- 代码提交：`75dfd2a7227f5bb8ebfd4611ebd7fcc9a5c3484a`、`7a1f1198a90e888b074029933b0c1f7a715cee78`。
