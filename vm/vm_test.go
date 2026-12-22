@@ -57705,8 +57705,12 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 		{Kind: object.NameKind, Value: "exit", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded by forall's exit.
 	}}
-	stoppedBody1 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	forallInvocation := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		forallBody,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}
+	stoppedBody1 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		forallInvocation,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(21)}, // Runs after forall exits this stopped scope.
 	}}
