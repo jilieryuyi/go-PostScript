@@ -10158,3 +10158,11 @@
 - Static review caught the copied expected side-effect value and aligned it with the integer 8 pushed immediately before exit.
 - No production changes and no new test file. Awaiting user test feedback; no local Go test run. CI ignored.
 - Test commit: `e51a8551081646664d95284b8778ad06a7514fc7`; expectation correction: `609d9ad8e0432f84b44071c287939da8f344f955`.
+
+
+## 2026-12-23 — Increment 2679 verified; Increment 2680 added
+- User reports the full `go test ./... -count=1 -v -timeout 300s` suite passed. Marked Increment 2679 verified without rerunning tests; CI ignored.
+- Added `TestExitCrossesNineNestedStoppedScopesToLoop` to the existing `vm/vm_test.go`, extending loop/exit unwinding coverage from eight to nine nested stopped operators.
+- The test checks all nine stopped scopes are crossed, loop terminates, post-exit sentinels are discarded, outer execution resumes, and execution-stack/backing-slot/context-reference cleanup holds.
+- No production changes and no new test file. Awaiting user test feedback; no local Go test run. CI ignored.
+- Test commit: `50be26117807f4aaf94f079cd6a52aad915f2b18`.
