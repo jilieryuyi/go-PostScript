@@ -7697,3 +7697,12 @@
 - Test commit: d43caa50ecd05159581717ff3a17226d22502959.
 - Local Go execution pending; CI ignored.
 - Plan: docs/plans/2026-12-22-successful-close-complete-wrapper-cleanup-increment-2333.md.
+
+
+## 2026-12-22 — Increment 2334: Access capabilities after failed Close
+- Extended the existing failed-close subtest in TestFileCloseLifecycleAndConcurrentRead in object/object_test.go.
+- Asserted that FileAccess remains ReadOnly for diagnostics while CanRead and CanWrite are revoked after the failed Close transition.
+- No production changes and no new test file.
+- Test commit: fa513441db336fef978ad2d1e868407ee429a558.
+- Local Go execution pending; CI ignored.
+- Plan: docs/plans/2026-12-22-failed-close-access-capabilities-increment-2334.md.
