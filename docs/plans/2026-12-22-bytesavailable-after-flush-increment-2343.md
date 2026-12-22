@@ -10,11 +10,12 @@ Verify BytesAvailable reports exhausted input after Flush consumes a data+EOF re
 
 ## Acceptance
 - [x] Audited BytesAvailable terminal-state branches and existing availability tests.
-- [ ] Extend the existing data+EOF Flush regression with pre/post-Read BytesAvailable assertions.
-- [ ] Static-review the change and confirm test grouping remains in object/object_test.go.
+- [x] Extended TestFileFlushDiscardsDataReturnedWithEOF with pre/post-Read BytesAvailable assertions.
+- [x] Static-reviewed the change; kept the regression in object/object_test.go with no new test file.
 - [ ] Run focused test and package/full Go tests locally when a Go shell is available; CI ignored.
 
 ## Initial audit
 - [x] BytesAvailable intentionally distinguishes a data-bearing deferred EOF from a Flush-consumed EOF.
 - [x] Existing availability tests cover ordinary EOF, pushback, deferred errors, and Len/Buffered fallbacks, but do not directly combine BytesAvailable with Flush consuming data+EOF.
-- Status: narrow observable-contract gap identified; implementation pending.
+- [ ] Run focused test and package/full Go tests locally when a Go shell is available; CI ignored.
+- Status: regression and static inspection complete; runtime verification pending (approximately 80%).
