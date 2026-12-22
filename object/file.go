@@ -177,31 +177,6 @@ func (f *File) Read(p []byte) (int, error) {
 		// callers observe the restored byte before subsequently written data.
 		f.sharedWriteAfterPushback = false
 		return 1, nil
-		n, err := f.reader.Read(p[1:])
-		if n < 0 || n > len(p)-1 {
-			countErr := fmt.Errorf("object: reader returned invalid count %d for buffer length %d", n, len(p)-1)
-			// The endpoint violated io.Reader's contract. Do not consume the
-			// already queued byte: let the caller retry after handling the error.
-			f.pendingByte = p[0]
-			f.hasPending = true
-			f.canUnread = false
-			if err != nil {
-				return 0, errors.Join(countErr, err)
-			}
-			return 0, countErr
-		}
-		if n > 0 {
-			f.lastReadByte = p[n]
-			f.canUnread = true
-		}
-		if err != nil {
-			f.pendingErr = err
-			f.pendingDataEOF = err == io.EOF
-			if err == io.EOF {
-				f.eof = true
-			}
-		}
-		return n + 1, nil
 	}
 
 	if f.pendingErr != nil {
