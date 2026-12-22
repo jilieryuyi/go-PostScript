@@ -12445,3 +12445,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：代码修复与既有测试对照完成，运行验证待执行（约 85%）。
 - Commit: `315d8ff88f239d6fdc44f8f2645cd6f96cf0e200`.
 - 规则澄清：Increment 2607/2608 的“短 Discard 继续 drain”仅适用于 `discarded > 0` 的有效部分进度；零进度必须返回 `io.ErrUnexpectedEOF`，不应将两者视为同一种情况。
+
+
+## Increment 2610 — Discard 异常计数与排队 unread 快照一致性
+
+- [x] 修复 invalid Buffered/Discard count：host reader 位置可能已不可知时，除撤销 `canUnread` 外，同时撤销 `pendingCanUnread`。保留排队字节本身，但交付后不得恢复失效的 unread 历史。
+- [x] 修复有效正数 Discard 推进：撤销 host-side `canUnread` 和 queued wrapper-byte 的旧 unread 快照，避免 pushback 交付时重新激活旧历史。
+- [x] 区分正数短 Discard 的两种情形：若存在仍具 unread 资格的排队 pushback，则部分推进后返回 `io.ErrUnexpectedEOF`，保留后续 host bytes 供调用方先消费 pushback；若没有此类排队字节，则继续 drain，以保留 data+non-EOF-error 行为。
+- [x] 保留零进度且带 host error 的语义：返回原始 host error，不清除尚未推进的 queued unread 快照；零进度且无错误仍返回 `io.ErrUnexpectedEOF`。
+- [x] 对照既有失败用例：invalid oversized count + host error、later invalid Discard、alternating invalid/partial Discard；测试继续集中在 `object/object_test.go`，没有新建测试文件。
+- [ ] 本地 Go 测试未执行；需在工作树运行 object 包回归及 `go test ./... -count=1 -v -timeout 300s`。CI 忽略。
+- 完成度：源码修复和用例路径对照完成，运行验证待执行（约 85%）。
+- Commits: `b8ec5965b7c668af72310e7b981bdd3ac5edc8eb`（逻辑修复），后续格式整理提交见本增量历史。
+- 语义说明：invalid count 或正数 Discard 推进会使 queued pushback byte 仍可交付，但不再允许其恢复旧 host unread eligibility。
