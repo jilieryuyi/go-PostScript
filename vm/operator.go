@@ -2777,6 +2777,14 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 	if err != nil {
 		return err
 	}
+	// A failed terminal EOF close must remain observable on every subsequent
+	// token attempt. Check it before the readable-capability fast path so a
+	// closed File cannot be mistaken for an empty stream.
+	if file.IsClosed() {
+		if closeErr := file.CloseError(); closeErr != nil {
+			return fmt.Errorf("vm: token: file is closed after close error: %w", closeErr)
+		}
+	}
 	if !file.CanRead() && !(file.IsClosed() && readableFileAccess(file)) {
 		return fmt.Errorf("vm: token: file is not readable")
 	}
