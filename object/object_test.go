@@ -21387,3 +21387,44 @@ func TestReadWriteFileSharedWriteReopensEOFForCommittedBytesWithError(t *testing
 		})
 	}
 }
+
+
+func TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDelivered(t *testing.T) {
+	stream := &sharedFlushAppendStream{
+		readable:    []byte("old"),
+		staged:      []byte("new"),
+		eofWithData: true,
+	}
+	file, err := NewFile(stream, stream, nil, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var data [3]byte
+	if n, err := file.Read(data[:]); n != 3 || err != nil || string(data[:]) != "old" {
+		t.Fatalf("initial data+EOF Read = %d, %q, %v; want 3, old, nil", n, data[:], err)
+	}
+	file.MarkDataEOFOrigin("readstring")
+	if got := file.DataEOFOrigin(); got != "readstring" {
+		t.Fatalf("initial EOF origin = %q; want readstring", got)
+	}
+	if n, err := file.Read(data[:]); n != 0 || err != io.EOF {
+		t.Fatalf("deliver deferred EOF = %d, %v; want EOF", n, err)
+	}
+	if file.pendingErr != nil || !file.observedDataEOF {
+		t.Fatalf("state after deferred EOF delivery: pendingErr=%v observedDataEOF=%v; want delivered EOF", file.pendingErr, file.observedDataEOF)
+	}
+
+	if err := file.Flush(); err != nil {
+		t.Fatalf("Flush new shared output: %v", err)
+	}
+	if got := string(stream.readBytes); got != "oldnew" {
+		t.Fatalf("shared endpoint consumed = %q; want oldnew", got)
+	}
+	if got := file.DataEOFOrigin(); got != "flushfile" {
+		t.Fatalf("EOF origin after Flush = %q; want flushfile, not stale readstring", got)
+	}
+	if !file.WasFlushedToEOF() || !file.eof || file.pendingErr != io.EOF {
+		t.Fatalf("state after Flush: flushed=%v eof=%v pendingErr=%v; want flushfile EOF", file.WasFlushedToEOF(), file.eof, file.pendingErr)
+	}
+}
