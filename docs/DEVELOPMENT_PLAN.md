@@ -8072,3 +8072,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Await a local run with adequate disk space: focused `object` regressions, then `go test -p 1 ./... -count=1 -v -timeout 10s`. Record actual output before marking runtime verification complete.
 - [x] Ignore all CI results as requested.
 - Status: recovery procedure documented; source-level verification remains blocked pending a successful local Go build.
+
+
+## Increment 2254 — Shared ReadWrite writes that commit bytes while returning errors
+- [x] Audited the existing shared-write outcome coverage: zero-byte failures and partial writes with an error were covered, but the complementary contracts (full byte count plus non-nil error, and short byte count plus nil error) were not asserted together.
+- [x] Added both cases to the existing grouped object/object_test.go file using the existing sharedWriteCountStream helper.
+- [x] Asserted the original writer error / io.ErrShortWrite, reopened shared EOF state, immediate availability of committed bytes, successful readback, and EOF after consuming those bytes.
+- [ ] Run the focused object tests and serial full suite on a volume with sufficient free space.
+- [x] No production source change, no new test file, and CI results ignored.
+- Status: regression authoring complete; runtime verification pending.
