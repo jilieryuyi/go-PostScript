@@ -8041,3 +8041,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：测试断言修复已提交；运行验证待执行。
 - 提交：`94a3248bf4423e97972b963b50fee6bda7ca4733`。
 - 计划：`docs/plans/2026-12-22-file-token-ascii-composite-runtime-representation-increment-2185.md`。
+
+ 
+## Increment 2186 — File token nested inline composite assertions
+
+- [x] 根据新失败定位 Increment 2185 的辅助函数仍错误假设所有嵌套数组均已物化为 `*object.Array`。
+- [x] 核对 `normalizeRuntimeObject`：只规范化 `parseOneTokenSource` 返回的顶层数组；外层 runtime Array 中的嵌套 Array 对象仍可通过 `Object.Children` 内联表示。
+- [x] 修正既有 `vm/vm_test.go` 的 `arrayValues`，同时支持 runtime Array（`Len/Get`）和 inline Children；拒绝未知非空 payload。
+- [x] 修正字典断言，兼容 inline Dictionary Children，并验证 `/a` → 嵌套字典 `/b` → 数组 `[4]`。
+- [x] 保留原有四种 BOS 编码 × normal/extended 组合；无生产代码修改、无新增测试文件。
+- [ ] 专项与完整 Go 测试待执行；忽略 CI 结果。
+- 状态：测试辅助函数与字典断言修正已提交；运行验证待执行。
+- 提交：`a144f2446ee2a4772ac414638ed7fb08d540fd74`。
+- 计划：`docs/plans/2026-12-22-file-token-nested-inline-composite-increment-2186.md`。
