@@ -9157,3 +9157,13 @@
 - 保留最终重试与 EOF 原有断言。仅扩展既有测试函数，无生产代码修改、无新增 fixture 或测试文件。
 - 测试提交：`cbdc0001e597a82a9adee43c2e088fbe399642df`。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2526：覆盖部分 Flush EOF 后写入重新开放
+
+- 在既有连续部分 Flush 回归用例中加入读取已发布前缀的步骤：第一次 Flush 发布 `o` 后读取该字节，确认 `BytesAvailable` 从 1 变为 0；随后 Read 观察到 EOF，确认可用量为 -1。
+- 在已观察 EOF 后写入 `!`，检查 File 清除 EOF 状态；第二次部分 Flush 发布 `l` 后，可用量恢复为 1，尚未发布的 `d!` 不提前计入。
+- 最终 Flush 仍须按序且恰好一次地交付 `old!?`，并进入稳定 Flush EOF。
+- 仅扩展 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`，复用既有 availability wrapper；无生产代码修改、无新增测试函数、fixture 或测试文件。
+- 测试提交：`4805821ead6f9946de5f7130cc23e41a97dc225d`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
