@@ -8813,3 +8813,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 执行 VM 专项测试及完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
 - 状态：修复已提交 main；未执行 Go 测试，等待用户同步最新 main 后验证。
 - 代码提交：33188c24470671bbccf9e6f7f389ba11d70f4b53。
+
+
+### Increment 2285 — 修复 panic 栈快照、嵌套预算与永久字典事务回滚
+
+- [x] 将 operator panic 时原始 operand stack 的现场快照移动到 `OperatorRegistry.Execute` 的 recover 边界，并显式记录 callback 执行前的栈对象；避免 callback 替换 `context.OperandStack` 后，外层才读取错误栈对象而丢失已完成 Push。
+- [x] 修复嵌套 Execute 的步骤语义：若 panic callback 未篡改 steps，保留 panic 前已消费的 dispatch 计数；若 callback 将 steps 改小，则恢复本次 Execute 入口计数，防止篡改计费状态。预算值仍按事务快照恢复。
+- [x] 永久字典完整性错误导致 Execute 失败时，回滚本次执行期间产生的 operand，恢复 Execute 入口栈快照，避免完整性失败后残留后续字面量。
+- [x] 修改集中在现有 `vm/operator.go`、`vm/execution.go`，复用现有 `vm/vm_test.go`，不新增测试文件。
+- [ ] 执行 `TestExecutePanicPathRestoresContextAndRollsBackDictionaryEntries`、`TestExecuteRestoresPermanentDictionaryMetadataAfterOperatorMutation`、`TestNestedRandomMutationBeforePanicRollsBackOnlyInnerTransaction`。
+- [ ] 执行 `TestExecutePanicRestoresExecutionBudgetAndRandomState`、`TestExecuteRestoresPermanentMetadataAfterLaterExecutionFailure` 及 VM 专项测试。
+- [ ] 执行完整 `go test ./... -count=1 -v -timeout 10s`；忽略 CI 结果。
+- 状态：代码已提交 main；未执行 Go 测试，等待用户验证。
+- operator 提交：7d8caed4d98fa5d979759d93b52708ee74ad21a6。
+- execution 提交：c8b27b6edb5cca07efce2f910ea0119602fdfec9。
