@@ -9845,3 +9845,5 @@
 - Follow-up regression hardening: added explicit internal-state assertions to the existing invalid-count, later-invalid, and alternating-discard tests, confirming the revocation marker survives pushback delivery. Test commit: `2910db7bb577fbdb075231a613ed459793f3b88f`.
 
 - Further regression coverage: the same three recovery paths now assert that a successful fresh host Read clears `lastReadUnreadRevoked`; this pairs the earlier persistence assertions with explicit reset assertions. Test commit: `a8bdc6ff01a6468090cca4a10973a4cb7002edf2`.
+
+- Additional Increment 2615 audit found more host transitions that could invalidate `canUnread` without revoking the queued snapshot. Updated `object/file.go` to propagate revocation through invalid coalesced Read counts, deferred non-EOF errors that block Flush, invalid drain counts, and successful Flush drain progress. Added `TestReadWriteFileSharedFlushDeferredErrorRevokesQueuedUnreadHistory`. Production commit: `d4ba9962e4698f59074a01d89ded7231dd38fcb5`; regression commit: `9a7c965ba7b311c776055ff95cb934a36c6ebe23`.
