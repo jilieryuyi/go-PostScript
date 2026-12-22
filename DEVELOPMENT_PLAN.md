@@ -8238,3 +8238,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 状态：回归测试断言修复已提交；运行验证待执行。
 - 提交：`d5d44a1dbfbfa5046dec1fb84126deca677cc956`。
 
+## Increment 2205 — 修正 BOS 后 ASCII 名称 token 预期
+- [x] 根据失败对象确认后续字节 `x` 被正确解析为 `NameKind` 且 `Executable=true`。
+- [x] 将短读跨 BOS 测试的错误预期 `LiteralNameKind` 修正为可执行 `NameKind`，并明确检查 Executable。
+- [x] 仅修改既有 `vm/vm_test.go`，不修改 Lexer/生产代码，不新增测试文件。
+- [ ] 执行 BOS 短读专项及全量 Go 测试（待本地执行）。
+- 状态：断言修复已提交，运行验证待执行。
+- 提交：`a7050cf460fe5f6fe6174fb42372a5579ff8e6ae`。
+
