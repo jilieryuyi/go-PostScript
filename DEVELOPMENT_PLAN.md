@@ -11787,3 +11787,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有 `object/object_test.go` 测试函数与 `sharedFlushAppendStream` / availability wrapper；无生产代码修改、无新增测试函数/fixture/文件。
 - [ ] 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：场景分析、回归测试与开发记录已提交；Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2555 — 共享 Flush drain 数据+非 EOF 错误且无 pushback
+
+- [x] 在既有 `TestReadWriteFileSharedEndpointStateTransitions` 中增加无 pushback 场景：writer Flush 发布 `bc` 后，input drain 返回已消费数据与非 EOF reader error。
+- [x] 验证失败后旧 UnreadByte 资格被撤销、File 未错误进入 EOF/关闭状态；重试 Flush 不重复消费数据，并成功建立 `flushfile` EOF ownership。
+- [x] 与 Increment 2554 的 pushback 保留场景形成对照；复用既有测试函数及 `sharedFlushAppendStream`，无新增测试函数/fixture/文件，无生产代码修改。
+- [ ] 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：回归测试与开发记录已提交；Go 运行验证待本地执行（约 85%）。
