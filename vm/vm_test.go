@@ -1601,6 +1601,7 @@ func TestForOperatorNestedPrecisionStallBudgetExhaustionClearsMarkers(t *testing
 		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.RealKind, Value: innerStart},
 		{Kind: object.IntegerKind, Value: int64(88)},
+		{Kind: object.IntegerKind, Value: int64(77)},
 	}
 	if !reflect.DeepEqual(context.OperandStack.values, want) {
 		t.Fatalf("operands after nested for budget exhaustion=%#v, want %#v", context.OperandStack.values, want)
