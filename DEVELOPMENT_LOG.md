@@ -8300,3 +8300,12 @@
 - 仅修改既有 object/object_test.go，复用 sharedFlushAppendStream；无生产代码修改、无新增测试文件。
 - 测试提交：d74e5917f435c9cd1436b6a365dd1a37ca62e0fa。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2430：共享 endpoint Close 与并发读写/Flush 串行化
+- 新增可阻塞 Flush 的共享 endpoint fixture，覆盖 Close 在 endpoint Flush 内持锁期间并发排队的 Read、Write、Flush、第二次 Close。
+- 验证 Close 完成后排队读写/Flush 均返回 closed-file 错误，第二次 Close 为 no-op；底层只发生一次预先写入、一次 Flush、一次 Close。
+- 验证终态释放 endpoint 引用及 sharedIO 状态。
+- 仅修改既有 object/object_test.go；无生产代码修改、无新增测试文件。
+- 测试提交：3c8517542d88c1c3acf0f3ef7c0ec2fc59b027c0。
+- 本地 Go 测试尚未执行；CI 结果忽略。
