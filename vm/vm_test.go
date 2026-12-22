@@ -44720,7 +44720,7 @@ func TestProcedureIntervalViewAloadAstorePermissionsAndAtomicity(t *testing.T) {
 		}
 
 		procedure := newProcedure()
-		ctx, err := NewExecutionContext(3, 2, 3)
+		ctx, err := NewExecutionContext(4, 2, 3)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -48036,7 +48036,7 @@ func TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity(t *testing.T) {
 
 	t.Run("aload stack overflow is atomic for interval view", func(t *testing.T) {
 		backing := newBacking()
-		ctx, err := NewExecutionContext(4, 2, 3)
+		ctx, err := NewExecutionContext(3, 2, 3)
 		if err != nil {
 			t.Fatal(err)
 		}
