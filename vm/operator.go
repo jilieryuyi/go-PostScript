@@ -2808,9 +2808,9 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 	var first byte
 	atomic := false
 	for {
-		// Token owns EOF only when it is needed to terminate the token. Keep
-		// incidental EOF deferred when an atomic token has already consumed
-		// its whitespace terminator.
+		// Token owns EOF only when it is needed to terminate the token.
+		// A completed token's trailing whitespace leaves EOF for the next
+		// stream operation to observe.
 		value, err := readStreamByteWithEOFPolicy(file, "token", false)
 		if err == io.EOF {
 			// Be defensive about readers that surface their terminal result
