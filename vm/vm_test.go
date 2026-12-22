@@ -44673,7 +44673,7 @@ func TestProcedureRCheckAndWCheckPermissions(t *testing.T) {
 }
 
 
-func TestCompositeAccessRestrictionsPropagateAcrossViews(t *testing.T) {
+func TestCompositeAccessRestrictionsRespectIdentityAndViewSnapshots(t *testing.T) {
 	procedure := object.Object{
 		Kind: object.ProcedureKind,
 		Identity: &object.Identity{},
@@ -44701,11 +44701,17 @@ func TestCompositeAccessRestrictionsPropagateAcrossViews(t *testing.T) {
 	if err := array.SetAccess(object.ExecuteOnly); err != nil {
 		t.Fatalf("restrict array: %v", err)
 	}
-	if view.Access() != object.ExecuteOnly {
-		t.Fatalf("array view access = %v, want ExecuteOnly after parent restriction", view.Access())
+	if view.Access() != object.ReadWrite || array.Access() != object.ExecuteOnly {
+		t.Fatalf("array/view access snapshots = %v/%v; want parent ExecuteOnly and view ReadWrite", array.Access(), view.Access())
 	}
-	if _, err := view.Get(0); err == nil {
-		t.Fatal("array view remained readable after parent became executeonly")
+	if got, err := view.Get(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(3) {
+		t.Fatalf("parent restriction affected independent array view: %#v, %v", got, err)
+	}
+	if err := view.SetAccess(object.ReadOnly); err != nil {
+		t.Fatalf("restrict independent array view: %v", err)
+	}
+	if array.Access() != object.ExecuteOnly || view.Access() != object.ReadOnly {
+		t.Fatalf("array/view access after local restriction = %v/%v; want ExecuteOnly/ReadOnly", array.Access(), view.Access())
 	}
 
 	t.Run("zero-value array views initialize shared access state", func(t *testing.T) {
