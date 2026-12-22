@@ -4402,3 +4402,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Production commit: 82a07605ea26034229cafc0411e3cb0097e6794e.
 - [ ] Focused and full local Go tests pending; GitHub file interface has no local Go shell. CI results ignored.
 - Plan: docs/plans/2026-12-22-shared-pushback-coalescing-state-fix-increment-2367.md.
+
+
+## Increment 2368 — IMPLEMENTED / VALIDATION PENDING
+- [x] Extended the existing shared transient-empty-read fixture with a one-shot non-EOF read error.
+- [x] Added TestReadWriteFileSharedPushbackCoalescingDefersReadError in object/object_test.go.
+- [x] Verified pushback first, transient 0,nil retry, appended data before deferred error, coalescing cleared, and subsequent EOF.
+- [x] No production changes and no new test file.
+- [ ] Focused/full local Go tests pending; GitHub file interface has no local Go shell. CI results ignored.
+- Test commit: 766bd1e469ca47ead7259f7eb487573b987ea765.
+- Plan: docs/plans/2026-12-22-shared-pushback-coalescing-deferred-error-increment-2368.md.
