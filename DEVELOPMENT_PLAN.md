@@ -12624,3 +12624,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本次新增回归用例待用户反馈测试结果；不重复执行之前已通过的全量测试。CI 忽略。
 - 完成度：控制流审查与回归测试提交完成，验证待反馈。
 - Commit: 6e6e27366e35d15e19893ac6ab0d14c37bcf19a9。
+
+
+## Increment 2624 — 修复 for 续体调度的编译错误
+
+- [x] 根据用户反馈定位构建失败：统一续体调度后，advanceForMarker 中 nextInRange 的计算结果已不再参与分支判断，形成未使用局部变量，导致 Go 编译失败。
+- [x] 删除冗余的 forValueInRange(next, ...) 判断；保留 addForNumbers 的错误检查，避免吞掉数值递增溢出错误。
+- [ ] 修复后的定向与全量 Go 测试待用户反馈；不重复执行。CI 忽略。
+- 完成度：编译阻断修复已提交，验证待反馈。
+- Commit: 6f31ad9164bd9f43354fc94885aab2e9cd1d5670。
