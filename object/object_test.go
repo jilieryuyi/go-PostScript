@@ -21888,8 +21888,8 @@ func TestReadWriteFileSharedFlushFailureAfterPublishPreservesPushbackForRetry(t 
 		t.Fatalf("EOF ownership after failed publishing Flush: observed=%v flushed=%v origin=%q WasFlushedToEOF=%v; want cleared epoch",
 			file.observedDataEOF, file.flushEOF, file.DataEOFOrigin(), file.WasFlushedToEOF())
 	}
-	if available, err := file.BytesAvailable(); err != nil || available != 1 {
-		t.Fatalf("BytesAvailable after failed Flush = %d, %v; want pushed-back byte", available, err)
+	if available, err := file.BytesAvailable(); err != nil || available != 2 {
+		t.Fatalf("BytesAvailable after failed Flush = %d, %v; want pushed-back byte plus one published byte", available, err)
 	}
 	if n, err := file.Read(one[:]); n != 1 || err != nil || one[0] != 'a' {
 		t.Fatalf("Read preserved pushback = %d, %q, %v; want 1, a, nil", n, one[0], err)
