@@ -8853,3 +8853,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 忽略 CI 结果。
 - [x] 远程复核生产代码与测试 diff，确认变更已提交 main。
 - 完成度：生产修复、回归断言及远程静态复核完成；运行验证待执行（约 90%）。
+
+
+### Increment 2466 — 对齐普通 Write 非法计数的 unread 资格断言
+
+- [x] 分析用户报告的 negative/oversized writer count 失败，确认现有测试在非法普通 Write 后错误地要求 canUnread=false，与 Increment 2463 的状态保护契约及共享非法写入测试要求相反。
+- [x] 修正 TestReadWriteFileInvalidWriteCountsPreserveDeferredEOFAndPushback：非法普通 Write 保留 pushback、deferred EOF 以及 canUnread 资格。
+- [x] 复核 WriteDiscardingUnread 路径：当前 main 的 WriteDiscardingUnread 委托 f.write(p, true)，且 discardUnread=true 在调用 Writer 前撤销 canUnread；invalid_count_with_writer_error 子测试保留对应断言。
+- [x] 确认 Increment 2465 已在 main 提交该生产修复（39486d4）；用户报告中的 discard-unread 失败与当前 main 源码不符，需确认执行测试的工作树已包含该提交。
+- [x] 无需再次改动生产代码；复用 object/object_test.go，无新增文件。
+- [ ] 本地执行 go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s。
+- [x] 忽略 CI 结果。
+- [x] 远程复核测试更新及当前 main 的 WriteDiscardingUnread 调用路径。
+- 完成度：断言修正与远程静态复核完成；运行验证待执行（约 90%）。
