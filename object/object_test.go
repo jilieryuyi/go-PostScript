@@ -18662,7 +18662,7 @@ func TestFileReadSerializesWithInFlightSharedWrite(t *testing.T) {
 
 func TestFileBytesAvailableSerializesWithInFlightWrite(t *testing.T) {
 	writer := &blockingFileWriter{started: make(chan struct{}), release: make(chan struct{})}
-		t.Cleanup(writer.unblock)
+	t.Cleanup(writer.unblock)
 	file, err := NewFile(nil, writer, nil, FileWriteOnly)
 	if err != nil {
 		t.Fatal(err)
