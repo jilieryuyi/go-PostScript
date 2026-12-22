@@ -10095,3 +10095,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 语法稳健性复核：将空切片用例写成显式 `[]byte{}`；后续提交：`d8b7adc7d6b3283beb808b27cdb102bafa50a402`。
 
 - 最终测试字面量核查：显式空切片限定在 Increment 2393 目标用例，撤销了对既有无关用例的格式改动；提交：`5c12aa043db705688cde770722fa4367ed44f635`、`02d104beccd0eb378f96c389cd743a67b38c7398`。
+
+
+### Increment 2394：非法共享 Write 计数与 Pushback/延迟错误保持
+- [x] 对照共享 Write 非法计数与 Pushback/deferred read error 用例，补足三者同时存在时的状态转换覆盖。
+- [x] 新增 `TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadError`，复用 `sharedWriteCountStream`，验证非法计数不提交数据且不清除 pushback、deferred non-EOF error 或错误前的 coalescing 状态。
+- [x] 将 writer 计数修正后重试，验证成功提交后 pushback 与 deferred error 仍按既定顺序交付，之后读取新输出并到达 EOF。
+- [ ] 定向及全仓 Go 测试待本地运行环境执行；CI 结果忽略。
+- 测试提交：`ff2bd8ce75eddb3956667b848b74679964f74638`。
