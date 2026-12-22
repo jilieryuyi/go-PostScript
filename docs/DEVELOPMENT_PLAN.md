@@ -7918,3 +7918,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Run focused VM lifecycle tests and full `go test ./... -count=1 -v -timeout 10s`; runtime execution pending, CI ignored.
 - Production commit: `d71bc13b5e323e11b42124988f042d5baeda478f`.
 - Plan: `docs/plans/2026-12-22-string-reader-eof-partial-consumption-increment-2238.md`.
+
+
+## Increment 2239 — Restore caller-owned EOF for string readers
+- [x] Reverted Increment 2238's incorrect auto-close behavior: `readstring` and `readhexstring` now report EOF without closing caller-owned files, including after partial input consumption and transient-error retry.
+- [x] Removed obsolete deferred-data-EOF auto-close helper/policy branch.
+- [x] Removed the contradictory string-reader rows from the EOF-close matrix; retained `readline` and `token` coverage there. Dedicated string-reader tests continue asserting open / zero closes and explicit Close error propagation.
+- [x] Kept related regressions in `vm/vm_test.go`; no new test file.
+- [ ] Focused and full Go tests remain pending; local clone/test execution is blocked by github.com DNS resolution. CI ignored.
+- Production commits: `c35db57768bfc772f03cd8e228c0ee02f8df18ec`, `72f999eb07cd4ed20cd2cccfef6f8281258fc664`; test commit: `1f69c73bd54011efe03d80f43bca7fd056fc6ff9`.
+- Plan: `docs/plans/2026-12-22-string-reader-eof-ownership-correction-increment-2239.md`.
+- Supersedes Increment 2238's partial-consumption auto-close decision; Increment 2155 caller-owned EOF contract is authoritative.
