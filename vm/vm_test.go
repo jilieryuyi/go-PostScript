@@ -50239,6 +50239,12 @@ func TestFlushFileOperatorSharedPublishThenErrorPreservesOperandAndReadability(t
 	if endpoint.readable.Len() != 0 {
 		t.Fatalf("published bytes remaining after read = %q; want empty", endpoint.readable.String())
 	}
+	if _, err := context.OperandStack.Pop(); err != nil {
+		t.Fatalf("pop successful read flag: %v", err)
+	}
+	if _, err := context.OperandStack.Pop(); err != nil {
+		t.Fatalf("pop successful read character: %v", err)
+	}
 	if err := context.OperandStack.Push(fileValue); err != nil {
 		t.Fatal(err)
 	}
