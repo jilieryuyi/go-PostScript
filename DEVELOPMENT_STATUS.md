@@ -2599,3 +2599,14 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Hosted CI pending.
 - Completion: regression authoring 100%; runtime/CI validation pending.
 - Plan archive: docs/plans/2026-12-22-concurrent-close-terminal-state-increment-2072.md.
+
+## Increment 2073 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added TestFileCloseWaitsForConcurrentReadAndWrite in vm/vm_test.go.
+- [x] Verified Close waits for a blocked Read and for a blocked Write independently.
+- [x] Verified each operation completes before Close and the underlying closer runs exactly once.
+- [x] Reused existing VM test file; no production change or additional test file.
+- [x] Test commit: 781ec81a9bd2c62e2e2640a5ce76f49e4904397e.
+- [ ] Focused/full tests, Race, configured Fuzz, Vet, and coverage not yet executed.
+- [ ] Hosted CI pending.
+- Completion: regression authoring 100%; runtime/CI validation pending.
+- Plan archive: docs/plans/2026-12-22-concurrent-read-write-close-serialization-increment-2073.md.
