@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"testing"
+	"time"
 
 	"github.com/jilieryuyi/go-PostScript/lexer"
 	"github.com/jilieryuyi/go-PostScript/parser"
@@ -21103,4 +21104,97 @@ func TestCompositeEmptySnapshotNilnessAcrossConstructorsAndViews(t *testing.T) {
 			})
 		}
 	})
+}
+
+
+func TestFileStateQueriesWaitForCloseToFinish(t *testing.T) {
+	closer := &blockingFileCloser{started: make(chan struct{}), release: make(chan struct{})}
+	file, err := NewFile(strings.NewReader("input"), &bytes.Buffer{}, closer, FileReadWrite)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	closeDone := make(chan error, 1)
+	go func() { closeDone <- file.Close() }()
+	select {
+	case <-closer.started:
+	case <-time.After(time.Second):
+		t.Fatal("Close did not enter the blocking underlying closer")
+	}
+
+	type queryResult struct {
+		name     string
+		access   FileAccess
+		canRead  bool
+		canWrite bool
+		closed   bool
+	}
+	queries := []struct {
+		name string
+		call func() queryResult
+	}{
+		{name: "Access", call: func() queryResult { return queryResult{name: "Access", access: file.Access()} }},
+		{name: "CanRead", call: func() queryResult { return queryResult{name: "CanRead", canRead: file.CanRead()} }},
+		{name: "CanWrite", call: func() queryResult { return queryResult{name: "CanWrite", canWrite: file.CanWrite()} }},
+		{name: "IsClosed", call: func() queryResult { return queryResult{name: "IsClosed", closed: file.IsClosed()} }},
+	}
+	started := make(chan struct{}, len(queries))
+	results := make(chan queryResult, len(queries))
+	for _, query := range queries {
+		query := query
+		go func() {
+			started <- struct{}{}
+			results <- query.call()
+		}()
+	}
+	for range queries {
+		select {
+		case <-started:
+		case <-time.After(time.Second):
+			close(closer.release)
+			t.Fatal("timed out starting state queries")
+		}
+	}
+
+	var early []queryResult
+	select {
+	case result := <-results:
+		early = append(early, result)
+	case <-time.After(20 * time.Millisecond):
+	}
+	close(closer.release)
+	if err := <-closeDone; err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	for len(early)+0 < 0 {
+		// Keep the result collection below independent of scheduling order.
+	}
+	for i := len(early); i < len(queries); i++ {
+		select {
+		case result := <-results:
+			early = append(early, result)
+		case <-time.After(time.Second):
+			t.Fatal("timed out waiting for state query")
+		}
+	}
+	if len(early) != len(queries) {
+		t.Fatalf("state query results = %d; want %d", len(early), len(queries))
+	}
+	for _, result := range early {
+		if result.name == "Access" && result.access != FileReadWrite {
+			t.Errorf("Access after Close = %v; want immutable ReadWrite", result.access)
+		}
+		if result.name == "CanRead" && result.canRead {
+			t.Error("CanRead after Close = true; want false")
+		}
+		if result.name == "CanWrite" && result.canWrite {
+			t.Error("CanWrite after Close = true; want false")
+		}
+		if result.name == "IsClosed" && !result.closed {
+			t.Error("IsClosed after Close = false; want true")
+		}
+	}
+	if closer.calls != 1 {
+		t.Fatalf("underlying Close calls = %d; want exactly 1", closer.calls)
+	}
 }
