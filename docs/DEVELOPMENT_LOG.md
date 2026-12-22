@@ -8715,3 +8715,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - [x] Kept the BOS result assertion on its runtime `*object.Array` representation, but restored `Children` traversal for nested ASCII arrays. ASCII composite tokens are syntax-tree objects; they do not use the BOS runtime-array payload representation. This corrects the invalid test assumption that caused the nested-array assertion failure.
 - [ ] Focused and full Go tests remain pending; CI ignored.
 - Test commit: `35889bc4a435009619cddf874216298f95e8afcf`.
+
+
+## Increment 2253 — 2026-12-22: explicit Windows Go test workspace recovery
+- Rechecked `main` at `4f767fe672b9b940b4f2263f59c030ac017e7af5`. The recent source change is still Increment 2249's shared ReadWrite pushback fix; subsequent changes only document the repeated Windows disk-full blocker.
+- The supplied failure has no source-level compiler/vet diagnostic or failed assertion. It is not evidence for another object/parser/VM code change.
+- Added a concrete PowerShell recovery sequence to `docs/CI_RECOVERY.md` so the next run can prove which volume backs Go's temp workspace and build cache.
+- No production/test source changed and no extra test file was added. Runtime tests remain pending an adequately sized local volume. CI results ignored.
