@@ -14983,6 +14983,7 @@ func TestReadWriteFileSharedEndpointStateTransitions(t *testing.T) {
 		if err := file.Flush(); !errors.Is(err, flushErr) {
 			t.Fatalf("first Flush = %v; want writer error %v", err, flushErr)
 		}
+		stream.flushErr = nil // the first Flush failure is transient; retry may succeed
 		if stream.flushes != 1 || string(stream.readable) != "b" || len(stream.staged) != 0 ||
 			file.pendingErr != readErr || !file.hasPending || file.pendingByte != 'a' ||
 			!file.canUnread || file.coalescePending || file.IsClosed() {
