@@ -11009,3 +11009,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 dataAndErrorReader/deferredErrorLenReader 与 object/object_test.go，不新增测试文件、不修改生产逻辑。
 - [ ] 执行新增两个子测试、TestFileBytesAvailableKnownUnknownEOFAndAccess、相关 deferred EOF/UnreadByte 测试、go test ./object -count=1 与 go test ./... -count=1 -v -timeout 10s；GitHub 文件接口不能执行 Go 命令，CI 结果忽略。
 - 完成度：测试与计划提交，远程静态复核及 Go 运行验证待完成（约 85%）。
+
+
+## Increment 2477 follow-up — 修复 Flush 重试回归 fixture
+- [x] 修正 writer Flush 错误复合测试：首次 Flush 返回预期错误并已发布 staged 数据后，将 fixture 的 flushErr 清除，明确模拟一次性/瞬态 Flush 故障。
+- [x] 保留最终 Flush 成功断言，用于验证 deferred reader error 被交付、发布数据被读取后，后续 input Flush retry 能成功建立 flushfile EOF。
+- [ ] 运行失败子测试、相关共享 Flush 测试、go test ./object -count=1 与全仓测试；当前接口不能执行 Go 命令，CI 忽略。
+- 完成度：fixture 修正已提交，Go 运行验证待执行（约 90%）。
