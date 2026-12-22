@@ -7506,3 +7506,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Preserve operand-stack atomicity checks and keep all cases in `vm/vm_test.go`.
 - [ ] Run focused VM tests and full Go suite locally. CI ignored.
 - Status: test assertions committed; runtime verification pending.
+
+
+## Increment 2125 — Make aload/astore backing assertions access-aware
+- [x] Update the shared `assertBacking` helper in `TestManagedArrayIntervalViewAloadAstoreAliasesAndAtomicity` to read through a full-range alias using the correct public API for each access mode.
+- [x] Use `Values` for ReadWrite/ReadOnly, `ExecutableValues` for ExecuteOnly, and skip public reads for NoAccess.
+- [x] Preserve existing aload/astore success, rejection, stack atomicity, and backing-content assertions where reads are permitted.
+- [x] Keep tests consolidated in `vm/vm_test.go`; production code unchanged.
+- [ ] Run focused and full Go test suites locally. CI ignored.
+- Status: test fix committed; runtime verification pending.
