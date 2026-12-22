@@ -11816,3 +11816,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试函数及 `sharedFlushAppendStream`，无生产代码修改、无新增测试函数/fixture/文件。
 - [ ] 定向测试、`go test ./object -count=1` 与 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
 - 完成度：回归测试与开发记录已提交；Go 运行验证待本地执行（约 85%）。
+
+
+## Increment 2558 — 修正 shared Flush EOF 回归测试累计读取断言
+
+- [x] 修复 `shared Flush replaces deferred data EOF after publishing new bytes` 中对 fixture 累计读取记录的错误预期：初始 Read 已消费 `a`，Flush drain 再消费发布的 `b`，累计应为 `ab`。
+- [x] 保留“发布的 b 被 drain 且仅消费一次”的验证意图，同时正确计入 Flush 前的读取历史。
+- [ ] 定向测试及完整 `go test ./... -count=1 -v -timeout 10s` 待本地执行；CI 结果忽略。
+- 完成度：断言修复和记录已提交；Go 运行验证待本地执行（约 85%）。
