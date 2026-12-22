@@ -7996,3 +7996,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] EOF left by token/readline remains caller-owned when observed by string readers.
 - [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
 - Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
+
+ 
+## Increment 2247 — Deferred EOF producer ownership
+- [x] Persist the originating stream operator for deferred data+EOF and non-closing lookahead EOF.
+- [x] Correct exact-fill second-call close behavior and immediate-EOF close behavior for readstring/readhexstring.
+- [x] Preserve token/readline ownership when string readers subsequently observe EOF.
+- [x] Reset provenance on new shared endpoint input and close.
+- [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
+- Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
