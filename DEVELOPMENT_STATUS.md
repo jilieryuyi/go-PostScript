@@ -6586,3 +6586,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Test commit: `6ea1aedddb7f20e99e81bf0594c5aac843519b36`。
 
 - [x] 静态复核并修正操作数预期，使其与 exit 前实际压入的整数 `8` 一致；修正提交 `9c29d3723e0a62c510e391ae9f60773c63bab336`。
+
+## Increment 2677 — EXPECTATION FIXED / VALIDATION PENDING
+- [x] 修正 `TestExitCrossesEightNestedStoppedScopesToRepeat` 的错误预期：exit 前压入 `8`，故 operand 1 应为 `8`，不是 `7`。
+- [x] 仅修改现有 `vm/vm_test.go` 测试断言；无生产代码变更、无新增测试文件。
+- [ ] 等待用户重新运行全量 Go 测试；本地未重复执行，CI 忽略。
+- Fix commit: `b64a359247d43e460789aed17fc34a9e0750e0a3`。
