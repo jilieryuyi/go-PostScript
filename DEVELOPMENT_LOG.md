@@ -6890,3 +6890,12 @@
 - Follow-up audit found the recovered operator panic was classified for operand/dictionary rollback but still entered the ordinary-error step reset branch. Moved errors.As classification ahead of step cleanup and excluded wrapped panics from step rollback, preserving the operator dispatch charge.
 - Removed duplicate panic-classification declarations from the deferred cleanup path.
 - Changes remain grouped in vm/execution.go; plan/status/log updated. Go tests cannot be run in the remote GitHub editing environment. CI ignored.
+
+
+## 2026-12-22 — Increment 2146
+- Fixed shared ReadWrite File Flush terminal-state reporting: successful input Flush now retains pending io.EOF until the next Read observes it.
+- BytesAvailable distinguishes a completed Flush (pushback cleared and UnreadByte revoked) from a data-bearing deferred EOF, preserving the documented availability behavior.
+- Existing regressions remain grouped in object/object_test.go; no new test file.
+- Current main already has the duplicate recoveredOperatorPanic declaration removed by Increment 2145.
+- Local Go tests unavailable through remote GitHub editing; focused/full test verification pending. CI ignored.
+- Commits: d54f8d19597e568411d23359f1bb763e5e72cc10 (code), 4e913fcb697321c0db39aa032fe06574804b9902 (plan).
