@@ -24932,6 +24932,20 @@ func TestReadWriteFileSharedInvalidWriteCountPreservesPushbackAndDeferredReadErr
 		t.Fatalf("shared endpoint after invalid Write = %q; want unchanged empty endpoint", stream.data)
 	}
 
+	// A second invalid count must be equally non-destructive: repeated
+	// validation failures cannot consume pushback or the deferred read error.
+	stream.writeErr = nil
+	if n, err := file.Write([]byte("X")); n != 0 || err == nil || !strings.Contains(err.Error(), "invalid count") {
+		t.Fatalf("repeated invalid-count Write = %d, %v; want invalid-count error", n, err)
+	}
+	if !file.hasPending || file.pendingByte != 'a' || !errors.Is(file.pendingErr, readErr) || file.coalescePending {
+		t.Fatalf("state after repeated invalid Write: pushback=%v byte=%q pendingErr=%v coalesce=%v; want pushback/error preserved without coalescing",
+			file.hasPending, file.pendingByte, file.pendingErr, file.coalescePending)
+	}
+	if len(stream.data) != 0 {
+		t.Fatalf("shared endpoint after repeated invalid Write = %q; want unchanged empty endpoint", stream.data)
+	}
+
 	stream.writeCount = 1
 	stream.writeErr = nil
 	if n, err := file.Write([]byte("X")); n != 1 || err != nil {
