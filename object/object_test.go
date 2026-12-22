@@ -23245,3 +23245,30 @@ func TestNestedIdentityArrayPutRangeExtremeOffsetsAreAtomic(t *testing.T) {
 			root.Access(), parent.Access(), child.Access())
 	}
 }
+
+
+func TestFileCloseClearsReadLineErrorRecoveryMarker(t *testing.T) {
+	file, err := NewFile(strings.NewReader("input"), nil, nil, FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	file.MarkReadLineErrorRecovery()
+	if !file.literalizeNextToken {
+		t.Fatal("recovery marker was not set before Close")
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+	if file.literalizeNextToken {
+		t.Fatal("Close retained the readline error-recovery marker")
+	}
+	if file.ConsumeReadLineErrorRecovery() {
+		t.Fatal("closed file consumed a stale readline error-recovery marker")
+	}
+	if err := file.Close(); err != nil {
+		t.Fatalf("second Close: %v; want idempotent nil", err)
+	}
+	if file.literalizeNextToken {
+		t.Fatal("second Close changed recovery marker state")
+	}
+}
