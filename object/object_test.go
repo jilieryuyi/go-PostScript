@@ -19302,7 +19302,16 @@ func TestFileConcurrentStateQueriesAndClose(t *testing.T) {
 	if err := file.Close(); err != nil {
 		t.Fatalf("Close: %v", err)
 	}
-	wg.Wait()
+	workersDone := make(chan struct{})
+	go func() {
+		wg.Wait()
+		close(workersDone)
+	}()
+	select {
+	case <-workersDone:
+	case <-time.After(time.Second):
+		t.Fatal("timed out waiting for concurrent File state-query workers")
+	}
 
 	if file.CanRead() || file.CanWrite() || !file.IsClosed() {
 		t.Fatalf("terminal state: CanRead=%v CanWrite=%v IsClosed=%v; want false, false, true",
