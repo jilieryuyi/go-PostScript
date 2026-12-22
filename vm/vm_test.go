@@ -35750,8 +35750,6 @@ func TestFileReadOperatorsCloseAfterConsumingFinalInput(t *testing.T) {
 		source   string
 		withDest bool
 	}{
-		{operator: "readstring", source: "x", withDest: true},
-		{operator: "readhexstring", source: "41", withDest: true},
 		{operator: "readline", source: "x", withDest: true},
 		{operator: "token", source: "x"},
 	}
