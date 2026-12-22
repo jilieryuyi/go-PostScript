@@ -7986,3 +7986,5 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Reset provenance on shared-endpoint input append and file close.
 - [ ] Focused/full Go tests pending; local Go execution unavailable. CI ignored.
 - Plan: `docs/plans/2026-12-22-object-snapshot-and-shared-pushback-correction-increment-2241.md`.
+
+- Increment 2246 follow-up: corrected the direct-reader `n > 0, io.EOF` branch to set persistent EOF provenance as well as the pushback-reader branch.
