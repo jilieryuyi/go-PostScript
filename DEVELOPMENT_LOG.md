@@ -8546,3 +8546,11 @@
 - 改动仅位于既有 object/object_test.go，无新增测试文件、无生产代码改动。
 - 修复提交：c3ec1ada9166b7d1b7c0c45faf9f9fd762e9c233。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2457：修复并发 Close 测试构建语法问题
+- 根据用户提供的 go test 构建错误，定位到 object/object_test.go 的共享文件并发 Close 测试结果检查区段（原报错行 21179 附近）。
+- 移除该区段中用于汇总结果的匿名结构体及内联函数检查写法，改为对 first Close、排队 Write/Flush/Read、second Close 分别使用具名 error 变量、select 超时和直接断言，降低语法复杂度并保持原有检查语义。
+- 远程重新读取并核对修改区段，确认各结果 channel 均有 1 秒超时，且对应错误断言完整。
+- 修复提交：e2f7e8931abee13f834c9cbd538a2e6480d79986。
+- 本地 Go 测试尚未执行；CI 结果忽略。
