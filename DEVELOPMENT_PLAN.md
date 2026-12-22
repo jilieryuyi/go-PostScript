@@ -7749,3 +7749,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run focused and full Go tests locally; CI ignored.
 - Status: test expectation corrected; runtime validation pending.
 - Plan: docs/plans/2026-12-22-correct-string-reader-partial-destination-eof-expectation-increment-2158.md.
+
+
+### Increment 2158 follow-up
+- [x] Corrected TestReadLineFlushFileThenReadHexStringAtEOF: readhexstring EOF leaves the caller-owned file open / zero Close calls, even after readline and flushfile.
+- [x] Added explicit File.Close and exactly-once underlying Close assertion after the EOF lifecycle check.
+- [x] Reconfirmed the partial destination expectation is "Az"; the user's repeated "unchanged zz" output is stale relative to current main.
+- [ ] Focused and full Go tests pending local execution; CI ignored.
+- Follow-up test commit: 2a67238d836fd9eaf2525265b99216897bc5aa5b.
