@@ -6440,3 +6440,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户测试反馈；本地 Go 测试未执行。CI 忽略。
 - 完成度：实现完成，运行验证待反馈（约 85%）。
 - Test commit: `a6bfb1a23bcb4fa5d816b24e0e83afaa0da368c4`。
+
+## Increment 2669 — VERIFIED
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。CI 忽略。
+- [x] 六层 stopped → repeat → exit 回归测试通过。
+- 完成度：100%。
+
+## Increment 2670 — IMPLEMENTED / VALIDATION PENDING
+- [x] 新增 `TestExitCrossesSixNestedStoppedScopesToForall`，覆盖 forall → 六层 stopped → exit。
+- [x] 验证六层 stopped 均不产生正常完成的 false，exit 终止 forall 并跳过后续元素。
+- [x] 验证当前 forall 元素及退出前副作用保留、所有退出后哨兵丢弃、forall 后外层程序继续执行。
+- [x] 检查操作数顺序、执行栈长度、全部 backing slots 清零与 context 执行栈引用恢复。
+- [x] 测试集中在现有 `vm/vm_test.go`，无新测试文件、无生产代码变更。
+- [ ] 等待用户测试反馈；本地 Go 测试未执行。CI 忽略。
+- 完成度：实现完成，运行验证待反馈（约 85%）。
+- Test commit: `29e5d1c54e16efe8b49b388ae9c25f88362bf118`。
