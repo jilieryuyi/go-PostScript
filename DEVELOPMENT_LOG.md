@@ -8341,3 +8341,12 @@
 - 验证 Close 不改变最终输出；只修改 object/object_test.go，无生产代码与新增文件。
 - 测试提交：cdd2d514964f626f3ef66b8dd9ff528ce9b7f52a。
 - 本地 Go 测试尚未执行；CI 结果忽略。
+
+
+## 2026-12-22 — Increment 2435：部分 Flush 失败后的并发多字节 Write 原子顺序
+- 新增回归：暂存 AB，Flush 仅发布 A 并阻塞；两个并发调用分别写入 CD 与 EF。
+- 验证 File 锁保证每次多字节 Write 的调用原子顺序，允许 CDEF/EFCD 两种调度，但不允许字节交错。
+- 验证未发布暂存后缀与 endpoint 实际接收顺序一致，重试 Flush 后无重复、丢失或重排，Close 不改变最终输出。
+- 只修改 object/object_test.go，无生产代码与新增测试文件。
+- 测试提交：37ac1ed6e485c63270a84ac88db53282d5b48793。
+- 本地 Go 测试尚未执行；CI 结果忽略。
