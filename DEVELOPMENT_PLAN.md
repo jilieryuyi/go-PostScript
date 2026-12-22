@@ -12000,6 +12000,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ### Increment 2575 回归断言修正
 
-- [x] 修正底层读取历史断言：`readBytes` 包含最初 Read 消费的 `a)，以及 retry Flush 消费的 `xy)，正确结果为 `axy`。
+- [x] 修正底层读取历史断言：`readBytes` 包含最初 Read 消费的 `a`，以及 retry Flush 消费的 `xy`，正确结果为 `axy`。
 - [x] 保留 `readCalls == 2` 断言，分别对应初始读取与 retry Flush drain；确认已发布字节没有重复读取。
 - [ ] Go 测试待本地执行。
