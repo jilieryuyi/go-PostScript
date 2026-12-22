@@ -11058,3 +11058,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 blockingWriteCloseEndpoint 并以 sync.Once 支持后续写入；不增加 fixture 类型、不新增测试文件、不修改生产逻辑。
 - [ ] 执行新增专项、共享写入并发组、object 包及全仓 Go 测试；当前接口不能执行 Go 命令，CI 忽略。
 - 完成度：测试已提交，待远端复核与运行验证（约 85%）。
+
+
+## Increment 2482 — WriteDiscardingUnread 与共享 Flush 串行化
+- [x] 复查普通 Write/Flush 的并发覆盖与 WriteDiscardingUnread 的既有部分 Flush、部分写入重试用例；确认缺少 WriteDiscardingUnread 直接跨越正在执行的共享 Flush 的并发入口覆盖。
+- [x] 新增 TestConcurrentSharedFileWriteDiscardingUnreadAndFlushPreservePublicationOrder：先阻塞共享 Flush，再启动 WriteDiscardingUnread，确认它不会提前完成或进入 endpoint；释放 Flush 后验证 B 只能追加在已发布 A 之后，最终发布顺序为 AB。
+- [x] 复用 blockingSharedFileEndpoint 和既有并发测试区域；无新增 fixture 类型、无新增测试文件、无生产逻辑修改。
+- [ ] 执行新增专项、共享写入/Flush 并发组、object 包及全仓 Go 测试；当前接口不能执行 Go 命令，CI 忽略。
+- 完成度：测试已提交，待远端复核与运行验证（约 85%）。
