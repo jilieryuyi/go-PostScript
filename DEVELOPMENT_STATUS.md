@@ -4233,3 +4233,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 完成度：回归和静态检查完成，运行验证待执行（约 80%）。
 - 测试提交：64f3ad8e5cdc8d5a5f54b93ad0762e2fc85c208e。
 - 计划归档：docs/plans/2026-12-22-bytesavailable-after-flush-increment-2343.md。
+
+
+## Increment 2344 — 共享写入期间的 BytesAvailable
+- [x] 审查 BytesAvailable 的 Len/Buffered 处理及共享端点写入测试。
+- [x] 扩展零进展写入测试：写入未提交任何字节时，BytesAvailable 在写入前后均保持 -1。
+- [x] 扩展带错误的部分写入测试：确认已提交字节可用数量为 1，消费后且 EOF 尚未观察时为 0，观察 EOF 后为 -1。
+- [x] 复用 object/object_test.go 中既有测试，无生产代码修改、无新增测试文件。
+- [ ] 定向测试、go test ./object -count=1、go test ./... -count=1 -v -timeout 10s 待本地 Go 环境执行；忽略 CI。
+- 完成度：回归和静态检查完成，运行验证待执行（约 80%）。
+- 测试提交：d51f54f66b97478ee64ce6d7a847a5a2a3bbe6a9。
+- 计划归档：docs/plans/2026-12-22-bytesavailable-shared-write-increment-2344.md。
