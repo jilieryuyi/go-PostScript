@@ -9404,3 +9404,10 @@
 - 在既有 TestReadWriteFileSharedEndpointStateTransitions 中增加共享 writer Flush 发布 bc 后，input drain 返回 bc 与非 EOF error 的场景。
 - 断言 drain 失败后 pushback a 仍在队首、发布数据只消费一次且文件未进入 EOF/关闭状态；先交付 pushback，再次 UnreadByte，重试 Flush 不重复消费并建立 flushfile EOF ownership。
 - 仅扩展既有 object/object_test.go 测试，复用 sharedFlushAppendStream 及 availability wrapper；无生产代码修改、无新增测试函数/fixture/文件。测试提交：8a7c3306f5c372a3bbbbb65fcfce3f915b54a7db。Go 测试待本地执行，CI 结果忽略。
+
+
+## 2026-12-23 — Increment 2555：共享 Flush 数据+错误且无 pushback 的恢复
+
+- 在既有 TestReadWriteFileSharedEndpointStateTransitions 中增加无 pushback 场景：共享 writer Flush 发布 bc，input drain 返回已消费数据与非 EOF reader error。
+- 验证没有排队 pushback 时旧 UnreadByte 资格被撤销，错误返回后文件仍可重试；重试不重复消费 bc，并建立 flushfile EOF ownership。
+- 与 Increment 2554 的 pushback 保留路径形成互补。仅扩展 object/object_test.go 既有测试函数，复用 sharedFlushAppendStream；无生产代码修改、无新增测试函数/fixture/文件。测试提交：bcabe1c7bc230abe03bc6e398b7b9e780f7df2ef。Go 测试待本地执行，CI 结果忽略。
