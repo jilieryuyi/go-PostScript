@@ -7212,4 +7212,4 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse `vm/vm_test.go`; no new test file or production change.
 - [ ] Run gofmt, focused/full Go tests, Race, configured Fuzz, Vet, coverage; inspect and repair hosted CI.
 - Plan archive: `docs/plans/2026-12-22-file-close-concurrent-idempotence-increment-2095.md`.
-- Test commit: `be17097a32332804fd973fd0ca9a5c196267b7a8`.
+- Test commit: `be17097a32332804fd973fd0ca9a5c196267b7a8`; fixture correction: `7939c6f6a30544e39d150e51f3e4a8ee59da6493`.
