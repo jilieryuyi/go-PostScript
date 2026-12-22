@@ -9147,3 +9147,13 @@
 - 仅扩展既有测试函数，复用 `sharedFlushAppendAvailabilityStream`；无生产代码修改、无新增测试函数、fixture 或测试文件。
 - 测试提交：`bb5a7b193c7ba469fb668bb1007c007a719ef2e5`（补充部分发布前缀消费后的断言）、`291c96d6c92fe7f6e965e4bc6dd61488ce22bb57`（补充最终 Flush EOF 断言）。
 - Go 测试尚未执行；当前 GitHub 文件接口不能运行 Go 命令，CI 结果按要求忽略。
+
+
+## 2026-12-23 — Increment 2525：验证连续部分 Flush 的可用量递增
+
+- 审查既有 `TestReadWriteFileSharedRepeatedPartialFlushFailuresWithInterleavedWritesPreserveOrder`：测试已验证多次部分发布、交错追加、最终重试及字节顺序，但未断言各次 Flush 后 reader 可用量随已发布前缀增长。
+- 将该用例的 stream 包装为已有 `sharedFlushAppendAvailabilityStream`，不改变共享 endpoint 行为。
+- 新增断言：第一次 Flush 发布 `o` 后可用量为 1；第二次 Flush 累计发布 `ol` 后可用量为 2。未发布 staged 后缀始终不计入 reader 可用量。
+- 保留最终重试与 EOF 原有断言。仅扩展既有测试函数，无生产代码修改、无新增 fixture 或测试文件。
+- 测试提交：`cbdc0001e597a82a9adee43c2e088fbe399642df`。
+- Go 测试尚未执行；当前 GitHub 文件接口不能运行本地 Go 命令，CI 结果按要求忽略。
