@@ -172,11 +172,12 @@ func (f *File) Read(p []byte) (int, error) {
 		f.hasPending = false
 		f.lastReadByte = p[0]
 		f.canUnread = true
-		// A pushed-back byte is returned before any deferred error. When the
-		// caller supplied room for more data, continue reading the endpoint;
-		// this also validates the host reader's count for the remaining slice.
+		// A pushed-back byte is returned before any deferred error. Continue
+		// into the endpoint when the caller supplied room for more data, except
+		// when a shared endpoint has reached EOF and has not been appended to.
+		allowSharedContinuation := f.sharedIO && (f.sharedWriteAfterPushback || !f.eof)
 		f.sharedWriteAfterPushback = false
-		if f.pendingErr != nil || len(p) == 1 {
+		if (f.sharedIO && !allowSharedContinuation) || f.pendingErr != nil || len(p) == 1 {
 			return 1, nil
 		}
 		n, err := f.reader.Read(p[1:])
