@@ -27411,8 +27411,8 @@ func TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDeliver
 	flushErr := errors.New("partial publication after delivered Flush EOF")
 	stream.flushLimit = 2
 	stream.flushErr = flushErr
-	for attempt, want := range []string{"oldnewag", "oldnewagai", "oldnewagain"} {
-		remaining := []int{3, 1, 0}[attempt]
+	for attempt, want := range []string{"oldnewag", "oldnewagai", "oldnewagain!"} {
+		remaining := []int{4, 2, 0}[attempt]
 		if err := file.Flush(); !errors.Is(err, flushErr) {
 			t.Fatalf("partial Flush attempt %d after EOF retry = %v; want publication error", attempt+1, err)
 		}
@@ -27422,14 +27422,24 @@ func TestReadWriteFileSharedFlushStartsNewEOFOwnershipAfterDeferredEOFWasDeliver
 		if len(stream.staged) != remaining {
 			t.Fatalf("staged bytes after partial Flush attempt %d = %q; want %d remaining", attempt+1, stream.staged, remaining)
 		}
+		if attempt == 0 {
+			// A new write after a failed partial Flush must append behind the
+			// still-staged suffix, not jump ahead of or replace it.
+			if n, err := file.Write([]byte("!")); n != 1 || err != nil {
+				t.Fatalf("Write between partial Flush retries = %d, %v; want 1, nil", n, err)
+			}
+			if got := string(stream.staged); got != "ain!" {
+				t.Fatalf("staged after interleaved write = %q; want ain!", got)
+			}
+		}
 	}
 	stream.flushErr = nil
 	stream.flushLimit = 0
 	if err := file.Flush(); err != nil {
 		t.Fatalf("final Flush after partial publication retries: %v", err)
 	}
-	if got := string(stream.readBytes); got != "oldnewagain" {
-		t.Fatalf("shared endpoint consumed after discard-unread retry and Flush = %q; want oldnewagain exactly once", got)
+	if got := string(stream.readBytes); got != "oldnewagain!" {
+		t.Fatalf("shared endpoint consumed after interleaved write and partial Flush retries = %q; want oldnewagain! exactly once", got)
 	}
 	if got := file.DataEOFOrigin(); got != "flushfile" || !file.WasFlushedToEOF() || !file.eof || file.pendingErr != io.EOF {
 		t.Fatalf("EOF state after discard-unread retry and Flush: origin=%q flushed=%v eof=%v pendingErr=%v; want fresh flushfile EOF",
