@@ -10085,3 +10085,11 @@
 - Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
 - No production changes and no new test file. Test execution pending user feedback; CI ignored.
 - Test commits: `de727d4e5cab51d825fac63ff4a9f357b57dfb75`, `e0144de3e695c6307a9c295e2edee92efced0ac3`.
+
+
+## 2026-12-23 — Increment 2674 added
+- Added `TestExitCrossesSevenNestedStoppedScopesToForall` to the existing `vm/vm_test.go`, covering forall → seven nested stopped operators → exit.
+- The regression asserts exit unwinds all seven stopped scopes and terminates forall, skips the remaining forall element, preserves the current forall value and pre-exit side effect, discards post-exit sentinels at every level, and resumes outer execution.
+- Asserted operand order, execution-stack cleanup, cleared backing slots, and restoration of the context execution-stack reference.
+- No production changes and no new test file. Test execution pending user feedback; CI ignored.
+- Test commit: `dd9499ca29f4cfdbe5449ac70a9fc2d42d649887`.
