@@ -12517,3 +12517,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Increment 2615 follow-up: strengthened three existing regression paths with direct assertions that `lastReadUnreadRevoked` remains set after the queued byte is delivered.
 
 - [x] Increment 2615 follow-up: assert that each recovery host Read clears `lastReadUnreadRevoked`, in addition to asserting that pushback delivery preserves it.
+
+- [x] Increment 2615 follow-up: revoke queued unread snapshots on invalid coalesced reads, deferred-error-blocked Flush, and Flush drain progress; add a focused deferred-error regression.
