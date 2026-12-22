@@ -3332,3 +3332,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - [ ] Focused and full Go tests not run; CI ignored.
 - Implementation commit: 55254f12807b74ddea1fde80e3b23a6c3e68ef7f.
 - Plan: docs/plans/2026-12-22-closed-file-read-retry-after-eof-close-increment-2163.md.
+
+
+## Increment 2164 — IMPLEMENTED / VALIDATION PENDING
+- [x] CR lookahead preserves caller-owned file lifetime on the first readline call.
+- [x] The next actual read observes deferred EOF, performs Close, and propagates the host Close error.
+- [x] A retry after failed Close returns a closed-file error without a second underlying Close.
+- [x] Consolidated regression remains in vm/vm_test.go.
+- [ ] Focused and full Go tests not run; CI ignored.
+- Test commit: 3335de8362c95bffd12ef21db4f4b23f41091559.
+- Plan: docs/plans/2026-12-22-readline-lookahead-deferred-eof-close-increment-2164.md.
