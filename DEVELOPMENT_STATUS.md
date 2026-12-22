@@ -3404,3 +3404,13 @@ Regression test committed to main; formatting, execution, and CI validation pend
 - 完成度：诊断、测试修正、计划归档 100%；运行验证待执行。
 - 测试提交：`edfefea0cfb60abf35d2b8cff32fa13cc5b94038`。
 - 计划：docs/plans/2026-12-22-bare-cr-pushback-regression-reconciliation-increment-2180.md。
+
+ 
+## Increment 2181 — DIAGNOSED / WORKTREE SYNC REQUIRED
+- [x] 远程 main 已包含 readstring trailing-byte、caller-owned EOF 生命周期及可执行 NameKind 三项测试修正。
+- [x] 远程 main 的共享 CR fixture 已核实为 `x\\rZ\\n`。
+- [x] 当前远程 main HEAD：`c56cd4fc7abe6ded7677890ac1ee34c8cdb6a2a8`。
+- [ ] 同步产生失败日志的本地工作树并重新运行测试。
+- 完成度：远程源码核对与根因定位 100%；本地同步及运行验证待执行。
+- 本轮不修改运行时代码，避免在陈旧测试日志基础上引入无关变更。
+- 计划：docs/plans/2026-12-22-cr-pushback-worktree-sync-increment-2181.md。
