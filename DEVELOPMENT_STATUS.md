@@ -7981,11 +7981,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Preserved exact 168-object OperandStack order, consumed-prefix/retained-trigger semantics, stopped flags, sentinel 97, and execution-stack cleanup.
 - User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed for the latest increment; no rerun performed. CI ignored.
 
-## Increment 2996 — IMPLEMENTED / VALIDATION PENDING (80%)
-- Added the eighteenth-element Stop regression (trigger 198) across twenty-one outer iterations to existing `vm/vm_test.go`.
-- Source and expected-stack assertions were audited; runtime validation remains pending user feedback. CI ignored.
+## Increments 2996–2997 — VERIFIED / 100%
+- User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; both eighteenth-element (198) and nineteenth-element (209) Stop regressions are verified across twenty-one outer iterations.
+- Both tests remain in existing `vm/vm_test.go`; no new test files or production-code changes. CI ignored.
 
-## Increment 2997 — IMPLEMENTED / VALIDATION PENDING (80%)
-- Added the nineteenth-element Stop regression (trigger 209) across twenty-one outer iterations to existing `vm/vm_test.go`.
-- Reused the existing VM test file; no production-code changes or new test files. Exact 168-object result order and execution cleanup assertions are included.
-- Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; CI ignored.
+
+
+## Increment 2998 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the twentieth-element Stop regression (trigger 220) across twenty-one outer iterations to existing `vm/vm_test.go`.
+- Includes exact 168-object OperandStack order, consumed-prefix/retained-trigger behavior, stopped/sentinel results, and execution-stack cleanup assertions.
+- No production-code changes or new test files. Await user-reported full-suite validation; CI ignored.
