@@ -13,7 +13,7 @@ Extend the existing six-level nested Array Forall Stop regression by one inner s
 ## Acceptance
 - [x] Preserve all existing source values through `5038`.
 - [x] Append `5049` as the 459th source value.
-- [x] Set the new test's Stop comparison target to `5049`.
+- [x] Set the new test's Stop comparison target to `5049` and expected operand-stack value to `5049`.
 - [x] Use a distinct 459th-element test name and diagnostics.
 - [x] Reuse the existing VM regression test file.
 - [ ] Await user-reported full Go test result: `go test ./... -count=1 -v -timeout 300s`.
