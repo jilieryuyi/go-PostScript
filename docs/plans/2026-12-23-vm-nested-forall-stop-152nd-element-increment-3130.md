@@ -12,11 +12,11 @@ Extend the six-level nested Array forall Stop regression boundary to the 152nd i
 
 ## Acceptance / Progress
 - [x] Plan recorded.
-- [ ] Add the 152nd-element regression to the existing VM test file.
-- [ ] Preserve prior values and append 1672.
-- [ ] Retain cleanup and stack assertions.
+- [x] Add the 152nd-element regression to the existing VM test file.
+- [x] Preserve prior values (11 through 1661) and append 1672.
+- [x] Retain cleanup and stack assertions.
 - [ ] User/local focused VM regression and full `go test ./... -count=1 -v -timeout 300s` validation.
 - [ ] Update validation status after feedback; CI ignored.
 
 ## Status
-PLANNED — 0%. Direct implementation on `main`.
+IMPLEMENTED / VALIDATION PENDING — 80%. Direct commit to `main`; await user test feedback. CI ignored.
