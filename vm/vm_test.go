@@ -27040,9 +27040,10 @@ func TestAdvanceForallMarkerDetachesEachContinuationSnapshot(t *testing.T) {
 	if queued.Kind != object.InvalidKind || !ok || next == nil {
 		t.Fatalf("queued marker = %#v; want valid forall marker", queued)
 	}
-	if next.index != 2 || len(next.values) != 2 ||
-		next.values[0].Value != int64(31) || next.values[1].Value != int64(32) {
-		t.Fatalf("next forall marker = %#v; want index 2 and snapshot [31 32]", next)
+	if next.index != 2 || len(next.values) != 3 ||
+		next.values[0].Value != int64(31) || next.values[1].Value != int64(32) ||
+		next.values[2].Value != int64(33) {
+		t.Fatalf("next forall marker = %#v; want index 2 and snapshot [31 32 33]", next)
 	}
 	if &next.values[0] == &marker.values[0] {
 		t.Fatal("next forall continuation shares caller-owned snapshot storage")
