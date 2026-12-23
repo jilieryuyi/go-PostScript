@@ -12466,3 +12466,9 @@
 - Increment 3224 在 `vm/vm_forall_stop_regression_test.go` 追加六层嵌套 Array Forall 第 246 个内层元素 Stop（2706）回归，累计源值 246 个，末尾序列为 2640/2651/2662/2673/2684/2695/2706。
 - 沿用 21 轮外围迭代及 OperandStack、stopped/sentinel、ExecutionStack、backing slots 和 context 引用清理断言。无新增测试文件、无生产代码修改。
 - Increment 3224 当前 IMPLEMENTED / VALIDATION PENDING / 80%，等待用户全量 Go 测试反馈；本轮不运行测试，忽略 CI 结果。
+
+## 2026-12-24 — Increment 3224 verification and Increment 3225 implementation
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 3224 更新为 VERIFIED / 100%。未重复执行测试，CI 结果忽略。
+- Increment 3225 在 `vm/vm_forall_stop_regression_test.go` 追加六层嵌套 Array Forall 第 247 个内层元素 Stop（2717）回归，累计源值 247 个，末尾序列为 2651/2662/2673/2684/2695/2706/2717。
+- 沿用 21 轮外围迭代及 OperandStack、stopped/sentinel、ExecutionStack、backing slots 和 context 引用清理断言。无新增测试文件、无生产代码修改。
+- Increment 3225 当前 IMPLEMENTED / VALIDATION PENDING / 80%，等待用户全量 Go 测试反馈；本轮不运行测试，忽略 CI 结果。
