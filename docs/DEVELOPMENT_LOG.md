@@ -9578,3 +9578,6 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 断言键值及回调结果顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复；未新增测试文件、fixture 或生产代码。
 - Test commit: 0b109a515f7f1e0e73a922871230b4f4d0555c05。
 - 未执行 Go 测试；等待用户反馈。CI 忽略。
+
+
+2026-12-23 — Increment 3107 实施：在现有 vm/vm_forall_stop_regression_test.go 追加第一百二十九个元素 Stop（1419）跨二十一轮外围迭代回归，内层数组保留前一百二十八个元素（11..1408），1419 为第 129 个触发值。沿用六层嵌套、OperandStack 完整顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。不新增测试文件、不修改生产代码。计划与测试已提交 main；等待本地 Go 测试反馈。CI 忽略。完成度：80%。
