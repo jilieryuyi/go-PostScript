@@ -43768,17 +43768,13 @@ func TestExecuteNestedExecutableArrayRepeatErrorRestoresControlScopeAndAllowsReu
 			{Kind: object.IntegerKind, Value: int64(27843)}, // Must not run after the nested error.
 		}),
 	}
-	repeatBody := object.Object{
-		Kind:       object.ArrayKind,
-		Executable: true,
-		Value: object.ArrayFrom([]object.Object{
-			{Kind: object.IntegerKind, Value: int64(27842)},
-			{Kind: object.NameKind, Value: "dict", Executable: true},
-			{Kind: object.NameKind, Value: "begin", Executable: true},
-			nested,
-			{Kind: object.IntegerKind, Value: int64(27844)}, // Must not run after the nested error.
-		}),
-	}
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(27842)},
+		{Kind: object.NameKind, Value: "dict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		nested,
+		{Kind: object.IntegerKind, Value: int64(27844)}, // Must not run after the nested error.
+	}}
 
 	err = interpreter.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.IntegerKind, Value: int64(3)},
