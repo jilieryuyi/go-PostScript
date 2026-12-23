@@ -9807,3 +9807,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## 2026-12-24 — Increment 3384 extra-brace correction
 - 修复 3384 测试函数末尾多余的右花括号，处理 `expected declaration, found '}'` 构建错误。
 - 代码提交：`c0dbb2bdd92b070220e1ba1d79a28b0c6869c815`。等待用户回归测试反馈。
+
+
+## 2026-12-24 — Increment 3385 implementation
+- 在既有 `vm/vm_forall_stop_regression_test.go` 追加六层嵌套 Array Forall 第 461 个内层元素 Stop 回归，目标值为 5071；从第 460 个元素测试扩展，保留此前全部 460 个源元素并在 5060 后追加 5071。
+- 保持六层嵌套结构、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 仅复用现有 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改；静态核验测试声明、源数组尾部、Stop 目标和预期值一致。
+- Increment 3385 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；不运行测试、不参考 CI。
