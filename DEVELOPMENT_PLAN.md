@@ -16910,5 +16910,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Assert all twenty-one exact eight-object OperandStack result groups (168 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [x] Source audit: Stop comparator and retained operand use 231; fixture includes preceding twentieth value 220; expected groups are generated once for all 21 outer values.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
+- Completion: VERIFIED / 100%.
+
+### Increment 3000 — Six-level nested Array Forall / twenty-second-element Stop across twenty-one outer iterations
+- [x] Add `TestStopOnTwentySecondElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the inner fixture to [11, 22, 33, 44, 55, 66, 77, 88, 99, 110, 121, 132, 143, 154, 165, 176, 187, 198, 209, 220, 231, 242] and stop on twenty-second element 242 across twenty-one outer values (101 through 2121).
+- [x] Verify 11 through 231 are consumed while Stop-triggering value 242 is retained.
+- [x] Assert all twenty-one exact eight-object OperandStack result groups (168 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
+- [x] Source audit: Stop comparator and retained operand use 242; fixture includes preceding twenty-first value 231; expected groups are generated once for all 21 outer values.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
