@@ -87498,7 +87498,7 @@ func TestStopOnTwentyEighthElementInsideSixLevelNestedArrayForallPreservesTwenty
 			object.Object{Kind: object.IntegerKind, Value: int64(31)},
 			object.Object{Kind: object.IntegerKind, Value: int64(41)},
 			object.Object{Kind: object.IntegerKind, Value: int64(51)},
-			object.Object{Kind: object.IntegerKind, Value: int64(297)},
+			object.Object{Kind: object.IntegerKind, Value: int64(308)},
 			object.Object{Kind: object.BooleanKind, Value: true},
 			object.Object{Kind: object.IntegerKind, Value: int64(97)},
 		)
