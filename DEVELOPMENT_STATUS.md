@@ -6993,3 +6993,19 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`5076fea978c1158e18b5f439ff7e7168950be242`。
 - 计划：`docs/plans/2026-12-23-vm-for-nested-array-budget-increment-2803.md`。
 - 完成度：回归实现与静态审查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2803 — VERIFIED / 100%
+- [x] 用户确认 `go test ./... -count=1 -v -timeout 300s` 全部通过；新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForScopeAndAllowsReuse` 已包含在通过的全量测试中。
+- [x] 未重复运行测试；CI 忽略。
+- 完成度：100%。
+
+## Increment 2804 — IMPLEMENTED / VALIDATION PENDING
+- [x] 补齐 Repeat 外层 + Loop 内层同时活跃时，nested executable-array 扩展耗尽预算的组合回归。
+- [x] 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsRepeatLoopScopesAndAllowsReuse`，验证精确预算、数组部分结果顺序和两层 continuation 清理。
+- [x] 覆盖 execution backing slots 清理、caller execution stack/sentinel 恢复、guard 释放及 Interpreter 预算扩展后重用。
+- [x] 仅扩展现有 `vm/vm_test.go`；无生产代码修改、无新增测试文件；CI 忽略。
+- [ ] 等待用户反馈本次新增测试后的全量 Go 测试。
+- 测试提交：`134378eea3f4d83affa2b7fe9f1f3794b2e56015`。
+- 计划：`docs/plans/2026-12-23-vm-repeat-loop-nested-array-budget-increment-2804.md`。
+- 完成度：回归实现与静态审查完成，运行验证待反馈（约 90%）。
