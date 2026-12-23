@@ -17947,9 +17947,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Extend the six-level nested Array forall regression to stop on inner element 149 (1639), preserving the prior 148 elements and 21 outer iterations.
 - [x] Keep all operand-stack, stopped/sentinel, execution-stack cleanup, backing-slot clearing, and context-reference release assertions.
 - [x] Reuse `vm/vm_forall_stop_regression_test.go`; no new test file or production code change.
-- [ ] Validate from user-provided focused/full Go test feedback; CI ignored.
+- [x] User reported full `go test ./... -count=1 -v -timeout 300s` passed; no rerun. CI ignored.
 - Plan archive: `docs/plans/2026-12-23-vm-nested-forall-stop-149th-element-increment-3127.md`.
-- Status: implemented, validation pending, 80%.
+- Status: verified, 100%.
 
 
 ## Increment 3127 — 149th nested Array forall stop element
@@ -17963,9 +17963,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ## Increment 3128 — 150th nested Array forall stop element
-- [ ] Extend the six-level nested Array forall regression to stop on inner element 150 (1650), preserving the prior 149 elements and 21 outer iterations.
-- [ ] Keep all operand-stack, stopped/sentinel, execution-stack cleanup, backing-slot clearing, and context-reference release assertions.
-- [ ] Reuse `vm/vm_forall_stop_regression_test.go`; do not add a test file or modify production code without a demonstrated defect.
+- [x] Extend the six-level nested Array forall regression to stop on inner element 150 (1650), preserving the prior 149 elements and 21 outer iterations.
+- [x] Keep all operand-stack, stopped/sentinel, execution-stack cleanup, backing-slot clearing, and context-reference release assertions.
+- [x] Reuse `vm/vm_forall_stop_regression_test.go`; no new test file or production code change.
 - [ ] Validate from user-provided focused/full Go test feedback; CI ignored.
 - Plan archive: `docs/plans/2026-12-23-vm-nested-forall-stop-150th-element-increment-3128.md`.
-- Status: planned, 0%.
+- Status: implemented, validation pending, 80%.
