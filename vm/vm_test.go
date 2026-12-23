@@ -66966,3 +66966,81 @@ func TestStopOnFirstElementInsideNestedArrayForallPreservesOuterForContinuation(
 	}
 }
 
+
+
+func TestStopOnFirstElementInsideNestedArrayForallPreservesOuterLoopContinuation(t *testing.T) {
+	context, err := NewExecutionContext(64, 4, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	stopOnFirstElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "dup", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.NameKind, Value: "eq", Executable: true},
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "stop", Executable: true},
+		}},
+		{Kind: object.NameKind, Value: "if", Executable: true},
+		// A non-stopping iteration must discard its current element; the
+		// first-element stopping iteration unwinds before reaching this pop.
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+	}}
+	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}})},
+		stopOnFirstElement,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}
+	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerForall,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		// stop leaves the interrupted Forall's current element on the operand
+		// stack and pushes the stopped result; discard both, preserving the
+		// outer Loop counter for the following add.
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+		{Kind: object.NameKind, Value: "dup", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.NameKind, Value: "ge", Executable: true},
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "exit", Executable: true},
+		}},
+		{Kind: object.NameKind, Value: "if", Executable: true},
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)},
+		loopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}); err != nil {
+		t.Fatalf("first-element nested array Forall stop preserving outer Loop: %v", err)
+	}
+
+	want := []object.Object{{Kind: object.IntegerKind, Value: int64(2)}}
+	if got := context.OperandStack.Len(); got != len(want) {
+		t.Fatalf("operand depth after nested array Forall stop = %d, want %d", got, len(want))
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.At(index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d after nested array Forall stop = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after nested array Forall stop = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained nested Forall stop/Loop marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after nested array Forall stop = %p, want nil", context.ExecutionStack)
+	}
+}
+
