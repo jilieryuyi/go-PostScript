@@ -13941,3 +13941,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user feedback from `go test ./... -count=1 -v -timeout 300s`; no local execution. CI ignored.
 - Fix commit: `6d6929d301d0242d9fad673ef14a1f632a48e905`.
 - Completion: source repair committed; runtime validation pending (about 90%).
+
+
+### Increment 2716 — duplicate declaration follow-up
+- [x] Re-fetched `vm/vm_test.go` directly from `main` after the repeated compiler report.
+- [x] Verified the exact reported function `TestExitInsideLoopAcrossDeeperStoppedScopesPreservesRepeatAndForall` occurs exactly once in the current remote file (line 57872); the fetched blob SHA is `c7867a8f03146c2ffdee386f8aa117e8c9ed2acf`, matching the repair commit's resulting blob.
+- [x] The reported second declaration at line 58525 is not present in the current remote `main` snapshot. No further deletion is safe or necessary; the repeated error likely came from a local checkout/test snapshot that had not incorporated the repair commit or still contained an uncommitted duplicate.
+- [ ] Await confirmation that the user's working tree is synchronized to `main` commit `6d6929d301d0242d9fad673ef14a1f632a48e905` (or later), then rerun the requested Go test. Runtime validation remains pending; CI ignored.
+- Completion: remote source verification complete; user-worktree synchronization and runtime validation pending (about 90%).
