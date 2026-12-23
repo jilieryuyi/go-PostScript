@@ -9933,7 +9933,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 ## Increment 3302 — 六层嵌套 Array forall 第 361 个元素 Stop
 - [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 361 个元素 Stop（3971）回归，保留此前完整源序列。
 - [x] 保留六层嵌套、外围 21 次迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
-- [x] 静态核验源数组共 353 项，末尾五项为 3938、3949、3960、3971；触发值及最终栈值为 3971。
+- [x] 静态核验源数组共 353 项，末尾五项为 3927、3938、3949、3960、3971；触发值及最终栈值为 3971。
 - [x] 复用既有 VM 回归测试文件；无新增测试文件、fixture 或生产代码修改。
 - [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行，CI 忽略。
 - 测试提交：`39de2ae6aadf5ba7e37bb41a124dbe0b656c1099`。
