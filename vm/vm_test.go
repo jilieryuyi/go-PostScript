@@ -65357,6 +65357,7 @@ func TestStopOnLaterNestedDictionaryForallEntryPreservesOuterLoopContinuation(t 
 		}},
 		{Kind: object.NameKind, Value: "if", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(95)},
+		{Kind: object.NameKind, Value: "pop", Executable: true},
 	}}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.IntegerKind, Value: int64(0)},
