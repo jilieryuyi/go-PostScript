@@ -2026,6 +2026,9 @@ func arrayLength(value object.Object) (int, error) {
 		if !ok || dictionary == nil {
 			return 0, fmt.Errorf("vm: dictionary has malformed payload %T", value.Value)
 		}
+		if access := dictionary.Access(); access == object.ExecuteOnly || access == object.NoAccess {
+			return 0, fmt.Errorf("vm: length requires a readable dictionary")
+		}
 		return dictionary.Len(), nil
 	case object.ArrayKind:
 		if array, ok := value.Value.(*object.Array); ok {
@@ -2102,6 +2105,9 @@ func operatorMaxLength(c *ExecutionContext) error {
 	dictionary, ok := value.Value.(*object.Dictionary)
 	if !ok || dictionary == nil {
 		return fmt.Errorf("vm: maxlength has malformed dictionary payload %T", value.Value)
+	}
+	if access := dictionary.Access(); access == object.ExecuteOnly || access == object.NoAccess {
+		return fmt.Errorf("vm: maxlength requires a readable dictionary")
 	}
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(dictionary.Capacity())})
