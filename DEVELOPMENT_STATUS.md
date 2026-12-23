@@ -8237,3 +8237,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件；CI 忽略。
 - [ ] 等待用户反馈全量 Go 测试结果。
 - 完成度：80%。
+
+
+## Increment 3044 — VERIFIED / 100%
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第六十五元素 Stop（715）跨二十一轮外围迭代验证通过。
+- 测试保留在 `vm/vm_test.go`；无生产代码修改、无新增测试文件。CI 忽略。
+
+## Increment 3045 — NOT IMPLEMENTED / BLOCKED (0%)
+- 目标：新增第六十六元素 Stop（726）跨二十一轮外围迭代回归，保留前六十五元素（11..715）。
+- 尚未写入源码：GitHub 对 `vm/vm_test.go` 的大文件更新连续返回传输错误。
+- 暂不标记完成；恢复源码写入后继续，CI 忽略。
+- 完成度：0%。
