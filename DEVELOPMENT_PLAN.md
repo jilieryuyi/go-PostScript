@@ -18934,27 +18934,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 ## Increment 3212 — 六层嵌套 Array Forall 第 234 个元素 Stop 跨二十一轮外围迭代
 - [x] 在现有 `vm/vm_forall_stop_regression_test.go` 追加第 234 个内层 Array Forall 元素 Stop（2574）回归，保留前 233 个元素（11..2563）。
 - [x] 保持六层嵌套、外围 21 次迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
-- [x] 复用同一 VM 回归测试文件；不新增测试文件、不修改生产代码。
-- [x] 静态核验新测试函数、数组长度 234、末尾元素 2574、前一元素 2563、Stop 触发值与预期栈终值一致，并保留完整清理断言。
-- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；本轮不重复执行测试；CI 结果忽略。
+- [x] 将 234 项数组改为源值切片加循环转换，避免超长复合字面量的语法问题。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行测试；CI 结果忽略。
+- **状态：VERIFIED / 100%。**
+
+
+
+## Increment 3213 — 六层嵌套 Array Forall 第 235 个元素 Stop 跨二十一轮外围迭代
+- [x] 在同一 VM 回归测试文件追加第 235 个内层 Array Forall 元素 Stop（2585）测试，保留前 234 个元素（11..2574）。
+- [x] 沿用六层嵌套、21 轮外围迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 使用源值切片和循环构造对象数组，避免大规模复合字面量。
+- [x] 静态核验测试函数、235 个源值、末尾相邻值 2574/2585、Stop 触发值和预期栈终值。
+- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；本轮不运行测试；CI 结果忽略。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
-
-
-### Increment 3212 构建错误修复记录
-- [x] 修复 `vm/vm_forall_stop_regression_test.go` 中内层 Array Forall 数组复合字面量结束处缺失的逗号；保留后续 `stopOnTwoHundredThirtyThirdElement` 过程元素。
-- [x] 静态确认修复位置与下一数组元素之间的复合字面量分隔符。
-- [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不重复执行；CI 结果忽略。
-
-- [x] 进一步修正 Go 多行复合字面量：在内层数组最后一个元素 `2563` 后添加尾随逗号，并将 `[]object.Object`、`ArrayFrom` 调用和外层 `object.Object` 的闭合符号分行，避免误把逗号放在外层元素之后。
-- [ ] 等待重新执行全量 Go 测试确认构建通过；本轮未运行测试，CI 结果忽略。
-
-
-### Increment 3213 构建错误修复记录
-- [x] 修复第 234 个元素 Stop 回归测试的内层 Array Forall 数组尾部：为 `2574` 元素添加尾随逗号，并在下一行正确关闭 `[]object.Object`、`ArrayFrom` 与 ArrayKind 字面量。
-- [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不运行测试；CI 结果忽略。
-
-
-### Increment 3213 构建修复（数组构造重构）
-- [x] 将 234 个元素的内层数组从深层嵌套的 `object.Object` 复合字面量改为 `[]int64` 源值、循环转换为 `[]object.Object`，再构造 Forall；完整保留原有 234 个数值及其顺序（包括中间的特殊值）。
-- [x] 将内层 Forall 的短结构压为单行，避免超长复合字面量尾部逗号/闭合符号再次产生构建错误。
-- [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮未运行测试；CI 结果忽略。
