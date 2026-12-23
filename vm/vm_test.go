@@ -10290,6 +10290,36 @@ func TestExecutionMarkerValidationRejectsMalformedMetadata(t *testing.T) {
 			marker: &executionMarker{kind: markerRepeat, procedure: object.Object{Kind: object.ProcedureKind}, remaining: -1},
 			want:   "vm: repeat marker has invalid remaining count -1",
 		},
+		{
+			name:   "for zero increment",
+			marker: &executionMarker{kind: markerFor, procedure: object.Object{Kind: object.ProcedureKind}, current: object.Object{Kind: object.IntegerKind, Value: int64(1)}, increment: object.Object{Kind: object.IntegerKind, Value: int64(0)}, limit: object.Object{Kind: object.IntegerKind, Value: int64(2)}},
+			want:   "vm: for marker has zero increment",
+		},
+		{
+			name:   "for malformed increment",
+			marker: &executionMarker{kind: markerFor, procedure: object.Object{Kind: object.ProcedureKind}, current: object.Object{Kind: object.IntegerKind, Value: int64(1)}, increment: object.Object{Kind: object.StringKind, Value: object.StringFromText("x")}, limit: object.Object{Kind: object.IntegerKind, Value: int64(2)}},
+			want:   "vm: invalid for marker increment: vm: expected numeric operand",
+		},
+		{
+			name:   "forall invalid item width",
+			marker: &executionMarker{kind: markerForall, procedure: object.Object{Kind: object.ProcedureKind}, values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}, index: 1, width: 3},
+			want:   "vm: forall marker has invalid item width 3",
+		},
+		{
+			name:   "forall incomplete dictionary pair",
+			marker: &executionMarker{kind: markerForall, procedure: object.Object{Kind: object.ProcedureKind}, values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}, index: 1, width: 2},
+			want:   "vm: forall marker has invalid snapshot index 1",
+		},
+		{
+			name:   "forall zero snapshot index",
+			marker: &executionMarker{kind: markerForall, procedure: object.Object{Kind: object.ProcedureKind}, values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}, index: 0, width: 1},
+			want:   "vm: forall marker has invalid snapshot index 0",
+		},
+		{
+			name:   "forall index beyond snapshot",
+			marker: &executionMarker{kind: markerForall, procedure: object.Object{Kind: object.ProcedureKind}, values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}, index: 2, width: 1},
+			want:   "vm: forall marker has invalid snapshot index 2",
+		},
 	}
 
 	for _, tt := range tests {
