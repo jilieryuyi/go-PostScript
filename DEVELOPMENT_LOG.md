@@ -10192,3 +10192,11 @@
 - Added the executable `stopped` operator immediately after `outerStoppedBody` in `repeatBody`. This makes the intended outer stopped scope active and reaches the twelve nested stopped scopes and forall exit.
 - Kept the existing test file and all production code unchanged. Awaiting user full-suite feedback; CI ignored.
 - Test commit: 59792673463593a87f52b7fcbfd68eda30f92883.
+
+
+## Increment 2697 follow-up — remove malformed duplicate test tail
+
+- The reported Go parser error at vm/vm_test.go:57821 was caused by a stray duplicate tail fragment beginning `ve-stopped marker: %#v` after the test function had already closed.
+- Removed only that orphaned fragment; retained the complete test body and its closing braces.
+- No production code or new test files. Awaiting user full-suite result; CI ignored.
+- Fix commit: 3a5cc83b50a208070219dcbb0381fe468beab7fc.
