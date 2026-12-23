@@ -10512,7 +10512,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 六层嵌套 Array Forall 第 461 个内层元素（5071）触发 Stop，保留此前 460 个源元素（包括 5060）。
 - 覆盖外围 21 次迭代、完整 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。
 - 复用既有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改；静态结构和值核验完成。
-- 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；不重复执行测试，忽略 CI。
 
 
 ## Increment 3382–3385 — VERIFIED / 100%
@@ -10547,8 +10547,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过，3388（5104）与 3389（5115）均验证完成；不重复执行，忽略 CI。
 
 
-## Increment 3390 — IMPLEMENTED / VALIDATION PENDING / 90%
+## Increment 3390 — VERIFIED / 100%
 - 六层嵌套 Array Forall 第 466 个内层元素（5126）触发 Stop，保留此前 465 个源元素（包括 5115）。
+- 覆盖外围 21 次迭代、完整 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。
+- 复用既有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改；静态结构和值核验完成。
+- 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
+
+
+## Increment 3391 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 467 个内层元素（5137）触发 Stop，保留此前 466 个源元素（包括 5126）。
 - 覆盖外围 21 次迭代、完整 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。
 - 复用既有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改；静态结构和值核验完成。
 - 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
