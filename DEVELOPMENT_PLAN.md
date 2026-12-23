@@ -14954,6 +14954,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestStopOnLaterNestedDictionaryForallEntryPreservesOuterLoopContinuation`。第一个字典 entry 正常完成，第二个 entry 触发 Stop；stopped 捕获后清理 Forall 结果并继续 Loop，直到第二轮按条件退出。
 - [x] 断言 Loop 最终计数、循环体后续语句可执行，以及 execution stack/backing slots/context execution stack 清理。
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
-- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- [x] 用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
 - 测试提交：`b3f35d3542847dec625c00f39cd204e59c1befa0`；测试设置修正：`c2d65775c6374f75432e0fcaec1d2e62589ef9d7`。
+- 完成度：100%。
+
+
+## Increment 2825 — stop on a later nested dictionary Forall entry preserves outer array Forall
+- [x] 用户确认 Increment 2824（内层字典 Forall 后续 entry 触发 Stop 后保留外层 Loop continuation）新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
+- [x] 将后续 entry 才触发 Stop 的字典 Forall 中途恢复场景扩展到外层数组 Forall，覆盖外层数组当前元素与 continuation 在 stopped 捕获后的保留。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopOnLaterNestedDictionaryForallEntryPreservesOuterArrayForallContinuation`。字典 Forall 第一个 value 正常完成，第二个 value 触发 Stop；外层数组 Forall 继续处理两个数组元素。
+- [x] 断言每轮外层数组元素、字典两个 key/value、stopped true 和循环体后续语句均保留，并检查 execution stack/backing slots/context execution stack 清理。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 测试提交：`449dc6a861ee6daf43fa873866a5b6051e442c3f`。
 - 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
