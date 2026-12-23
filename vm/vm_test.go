@@ -60301,6 +60301,7 @@ func TestBeginRejectsUnreadableDictionaryWithoutConsumingOperand(t *testing.T) {
 				t.Fatal(err)
 			}
 			dictionaryObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+			dictionaryDepthBefore := context.DictionaryStack.Len()
 			err = interpreter.Execute(&object.Program{Objects: []object.Object{
 				dictionaryObject,
 				{Kind: object.NameKind, Value: "begin", Executable: true},
@@ -60314,8 +60315,8 @@ func TestBeginRejectsUnreadableDictionaryWithoutConsumingOperand(t *testing.T) {
 			if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.DictionaryKind || got.Value != dictionary {
 				t.Fatalf("dictionary operand after rejected begin = %#v, %v", got, peekErr)
 			}
-			if got := context.DictionaryStack.Len(); got != 3 {
-				t.Fatalf("rejected begin changed dictionary stack depth to %d, want permanent depth 3", got)
+			if got := context.DictionaryStack.Len(); got != dictionaryDepthBefore {
+				t.Fatalf("rejected begin changed dictionary stack depth from %d to %d", dictionaryDepthBefore, got)
 			}
 		})
 	}
