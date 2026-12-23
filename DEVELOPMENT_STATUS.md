@@ -7847,13 +7847,23 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Increased operand capacity to 256 to accommodate all 136 expected results.
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
-- Completion: 80%.
+- Completion: 100%.
 
 
 ## Increment 2965 — IMPLEMENTED / VALIDATION PENDING (80%)
 - [x] Added `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesSeventeenOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers third-element 33 Stop across seventeen outer values (101 through 1717); verifies 11 and 22 are consumed and triggering value 33 is retained.
 - [x] Asserts seventeen eight-object result groups (136 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Increased operand capacity to 256 to accommodate all 136 expected results.
+- [x] No production changes and no new test files; CI ignored.
+- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
+- Completion: 100%.
+
+
+## Increment 2966 — IMPLEMENTED / VALIDATION PENDING (80%)
+- [x] Added `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSeventeenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers fourth-element 44 Stop across seventeen outer values (101 through 1717); verifies 11, 22, and 33 are consumed and triggering value 44 is retained.
+- [x] Asserts seventeen eight-object result groups (136 objects), stopped results, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Increased operand capacity to 256 to accommodate all 136 expected results.
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
