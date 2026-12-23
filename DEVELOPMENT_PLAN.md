@@ -14264,7 +14264,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改现有 `vm/vm_test.go`，不修改生产代码、不新增测试文件。
 - [x] 用户反馈此前全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；该反馈早于本轮矩阵列表修正，不能视为已验证新增 Procedure 分支。
 - [x] 修正测试类型列表，确保 Procedure 分支实际执行；复用 `vm/vm_test.go`，无新增测试文件。
-- [ ] 等待用户反馈修正后的全量测试；不重复执行用户已运行的测试，忽略 CI。
+- [x] 用户反馈修正后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行，忽略 CI。
 - 计划：`docs/plans/2026-12-23-procedure-access-check-matrix-increment-2765.md`。
 - 测试提交：`d4b01950c921a67f2781af2015a9d6185c0bd5ab`、`0f195938aba1e10a7f9a08fdbd49551776b1cc58`。
-- 完成度：实现与静态检查完成，修正后的运行验证待反馈（约 90%）。
+- 完成度：100%。
+
+
+## Increment 2766 — 过程对象 xcheck 与访问权限独立性
+- [x] 审计 `operatorXCheck`：有效 Procedure 对象的可执行类型语义独立于共享 Identity 的访问模式。
+- [x] 扩展现有 `TestExecutableAndAccessCheckOperators`，覆盖 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 四种过程访问模式，均断言 `xcheck` 为 true。
+- [x] 保留既有 executable/literal name、array、string 与 scalar 测试；复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- 计划：`docs/plans/2026-12-23-procedure-xcheck-access-independence-increment-2766.md`。
+- 测试提交：`a41b37453fa63af9bfa52086f0e22fabc63aee0d`。
+- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
