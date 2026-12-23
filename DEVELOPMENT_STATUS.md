@@ -7301,3 +7301,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Existing `vm/vm_test.go` only; no production changes or new test files; CI ignored.
 - [ ] Await user full-suite feedback.
 - Completion: 80%; implementation/static review complete, runtime verification pending.
+
+
+## Increment 2884 — VERIFIED / 100%
+- [x] User confirms `go test ./... -count=1 -v -timeout 300s` passes; the five-level nested Array Forall first-element Stop / outermost continuation regression is included.
+- [x] No duplicate test execution; CI ignored.
+- Completion: 100%.
+
+## Increment 2885 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnFirstElementInsideFiveLevelNestedArrayForallPreservesOuterStringForallContinuation` to existing `vm/vm_test.go`.
+- [x] Covers outer String Forall X/Y continuation around five nested Array Forall scopes; Stop on innermost first value 11, skip 22, continue both outer array values 101/202, consume stopped per outer-array callback, and execute sentinel 98.
+- [x] Asserts exact 32-object operand sequence, execution stack empty, backing slots zeroed, and context execution stack nil.
+- [x] No production changes and no new test files; CI ignored.
+- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- Test commit: `1726fe10b695d34bc1d6e229026771d4b70a15f9`.
+- Completion: implementation and static review complete; runtime validation pending (80%).
