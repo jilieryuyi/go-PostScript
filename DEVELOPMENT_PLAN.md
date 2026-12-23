@@ -15992,5 +15992,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify Stop unwinds all six Forall scopes and the outer Loop can continue, advance its counter, and exit cleanly.
 - [x] Assert final Loop counter, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
+- [x] User-reported full local Go test suite passed; VERIFIED / 100%. CI ignored.
+- Completion: 100% (user-reported local runtime validation passed).
+
+
+### Increment 2908 — Six-level nested Array Forall / outer Loop continuation, first-element Stop
+- [x] Add first-element Stop regression at six nested Array Forall levels inside an outer Loop.
+- [x] Verify Stop unwinds all six Forall scopes and the outer Loop can continue, advance its counter, and exit cleanly.
+- [x] Assert final Loop counter, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
 - [ ] Await local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
 - Completion: 80% (regression added and statically reviewed; runtime validation pending).
