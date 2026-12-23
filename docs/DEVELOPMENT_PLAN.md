@@ -9411,3 +9411,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Reused existing vm/vm_test.go; no new test file, fixture, or production change.
 - [ ] Await user-reported full Go test result; do not rerun the already-confirmed prior baseline.
 - Completion: approximately 90% (implementation and static review complete; runtime validation pending).
+
+## Increment 2839 — 嵌套 String forall stop 保留外层 Procedure forall
+
+- [x] 审查嵌套 forall 来源组合矩阵，确认 String 内层 + Procedure 外层缺少 stop continuation 直接覆盖。
+- [x] 在既有 `vm/vm_test.go` 增加 `TestStopInsideNestedStringForallPreservesOuterProcedureForallContinuation`，内层 String forall 在第二个字节触发 stop。
+- [x] 验证 stopped 捕获后外层 Procedure forall 继续第二个元素，操作数顺序完整。
+- [x] 验证执行栈归零、全部 backing slots 清零及 context 执行栈引用恢复。
+- [x] 仅修改既有 vm/vm_test.go；无新测试文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈全量 Go 测试；忽略 CI。
+- 完成度：约 90%（实现和静态审查完成，运行验证待反馈）。
