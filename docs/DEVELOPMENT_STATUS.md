@@ -10513,3 +10513,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 覆盖外围 21 次迭代、完整 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。
 - 复用既有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改；静态结构和值核验完成。
 - 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
+
+
+## Increment 3382–3385 — VERIFIED / 100%
+- 用户反馈当前 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；3382（5038）、3383（5049）、3384（5060）和 3385（5071）均通过验证。
+- 同时验证 3382/3383 expected stack value 修复及 3384 语法修复；不重复执行测试，忽略 CI。
+
+## Increment 3386 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 462 个内层元素（5082）触发 Stop，保留此前 461 个源元素（包括 5071）。
+- 覆盖外围 21 次迭代、完整 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。
+- 复用既有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改；静态结构和值核验完成。
+- 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
