@@ -13205,3 +13205,9 @@
 - Increment 3374 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 450 个内层元素 Stop（4950），从第 449 项测试扩展，保留此前全部 449 个源元素。
 - 沿用六层嵌套结构、21 次外围迭代、OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。
 - 复用既有测试文件，无新增测试文件、fixture 或生产代码修改；静态核验完成。Increment 3374 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量测试反馈。未在本环境运行 Go 测试，CI 忽略。
+
+## 2026-12-24 — Increment 3375 implementation
+- 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 451 个内层元素 Stop 回归测试，目标值为 4961；从第 450 项测试扩展，保留此前全部 450 个源元素并在 4950 后追加 4961。
+- 保持六层嵌套结构、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 静态核验 Stop 比较目标与预期值均为 4961、源数组尾部正确、测试名称和诊断文本使用 451st 序数；无新增测试文件、fixture 或生产代码修改。
+- Increment 3375 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；不在本环境重复执行已通过测试，CI 忽略。
