@@ -63294,7 +63294,7 @@ func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallStoppedScopesA
 	for i := range arrayValues { arrayValues[i] = object.Object{Kind: object.IntegerKind, Value: int64(288000+i)} }
 	nested := object.Object{Kind: object.ArrayKind, Executable: true, Value: object.ArrayFrom(arrayValues)}
 	stoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
-	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{stoppedBody, {Kind: object.NameKind, Value: "stopped", Executable: true}}}
+	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.NameKind, Value: "pop", Executable: true}, stoppedBody, {Kind: object.NameKind, Value: "stopped", Executable: true}}}
 	source := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}
 	err = interpreter.Execute(&object.Program{Objects: []object.Object{source, forallBody, {Kind: object.NameKind, Value: "forall", Executable: true}}})
 	if !errors.Is(err, ErrExecutionLimit) { t.Fatalf("nested Forall/Stopped executable-array execution = %v, want ErrExecutionLimit", err) }
@@ -63330,7 +63330,7 @@ func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallLoopScopesAndA
 	for i := range arrayValues { arrayValues[i] = object.Object{Kind: object.IntegerKind, Value: int64(287000+i)} }
 	nested := object.Object{Kind: object.ArrayKind, Executable: true, Value: object.ArrayFrom(arrayValues)}
 	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
-	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{loopBody, {Kind: object.NameKind, Value: "loop", Executable: true}}}
+	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.NameKind, Value: "pop", Executable: true}, loopBody, {Kind: object.NameKind, Value: "loop", Executable: true}}}
 	source := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}
 	err = interpreter.Execute(&object.Program{Objects: []object.Object{source, forallBody, {Kind: object.NameKind, Value: "forall", Executable: true}}})
 	if !errors.Is(err, ErrExecutionLimit) { t.Fatalf("nested Forall/Loop executable-array execution = %v, want ErrExecutionLimit", err) }
