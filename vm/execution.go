@@ -97,8 +97,12 @@ func validateExecutionMarker(marker *executionMarker) error {
 		if _, err := compareNumericOperands(marker.current, marker.limit); err != nil {
 			return fmt.Errorf("vm: invalid for marker current/limit: %w", err)
 		}
-		if _, err := compareNumericOperands(marker.increment, object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
+		step, err := compareNumericOperands(marker.increment, object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		if err != nil {
 			return fmt.Errorf("vm: invalid for marker increment: %w", err)
+		}
+		if step == 0 {
+			return fmt.Errorf("vm: for marker has zero increment")
 		}
 	case markerForall:
 		if marker.width != 1 && marker.width != 2 {
