@@ -14659,7 +14659,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsLoopScopeAndAllowsReuse`，覆盖 loop body 中 nested executable-array 预算耗尽。
 - [x] 覆盖 ErrExecutionLimit、精确预算计数、已完成 operand prefix 与嵌套数组部分进度、dictionary rollback、loop marker/pending work/backing slots 清理、caller sentinel 恢复、guard 释放及扩充预算后的 Interpreter 重用。
 - [x] 不新增测试文件；CI 忽略。
-- [ ] 等待用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行已反馈通过的测试。
+- [x] 用户确认新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记 Increment 2800 为 100%，不重复执行。
 - 计划归档：`docs/plans/2026-12-23-vm-loop-nested-array-budget-increment-2800.md`。
 - 测试提交：`cdcb00f4a000c14389e586e875b0751ee0760a94`。
 - 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
@@ -14692,5 +14692,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 不新增测试文件；无生产代码修改，除非测试暴露具体缺陷；CI 忽略。
 - 计划：`docs/plans/2026-12-23-vm-forall-nested-array-budget-increment-2802.md`。
 - [x] 测试实现提交：`791a2b1f2ffc18f91d3fcc873862b3dc02b87dba`；无生产代码修改、无新增测试文件。
-- [ ] 等待用户反馈全量测试；本轮不自行重复执行。
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记 Increment 2802 为 100%，不重复执行。
 - 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
+
+
+## Increment 2803 — nested executable-array budget exhaustion inside for scope
+- [x] 用户确认 Increment 2802 forall-scope nested executable-array budget exhaustion 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2802 标记为 100%，不重复执行。
+- [x] 对照 loop、repeat、forall 的 nested executable-array budget exhaustion 回归，以及现有 for-scope callback-panic 回归，识别 for marker 活跃期间 nested-array 扩展耗尽预算的组合覆盖缺口。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForScopeAndAllowsReuse`。
+- [x] 静态核对 `operatorFor` 的 initial/increment/limit/procedure 操作数顺序与 marker continuation 清理；覆盖预算、operand prefix、部分 nested-array 进度、dictionary rollback、execution backing slots、caller stack/sentinel、guard 和 Interpreter reuse。
+- [x] 不新增测试文件；无生产代码修改；CI 忽略。
+- [ ] 等待用户反馈本次新增回归后的全量 Go 测试；不自行重复执行。
+- 计划：`docs/plans/2026-12-23-vm-for-nested-array-budget-increment-2803.md`。
+- 测试提交：`5076fea978c1158e18b5f439ff7e7168950be242`。
+- 完成度：回归实现和静态审查完成，运行验证待反馈（约 90%）。
