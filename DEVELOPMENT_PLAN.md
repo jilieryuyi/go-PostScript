@@ -14376,11 +14376,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：100%（实现审查与现有回归覆盖核对完成）。
 
 ## Increment 2776 — VM getinterval/putinterval 嵌套普通数组视图权限边界审计
-- [ ] 审计 VM `getinterval` 对普通数组嵌套视图的权限继承、范围相对性及失败原子性。
-- [ ] 审计 `putinterval` 对目标视图写权限、源视图读权限和重叠区间快照的检查顺序。
-- [ ] 区分普通数组视图与 Procedure identity-backed 视图的权限传播规则。
-- [ ] 对照现有 `vm/vm_test.go` 中的 interval 回归测试，识别真实缺口；仅补充必要断言。
+- [x] 审查 `vm/operator.go` 中 operatorGetInterval、operatorPutInterval、runtimeArray、checkedInterval 的权限检查和校验顺序。
+- [x] 确认 getinterval 先验证源可读性与 view-relative 范围，再创建 Array.Slice；失败时不消费操作数。
+- [x] 确认 putinterval 先检查目标可写性，再检查源可读性与目标范围，成功前不消费操作数。
+- [x] 确认 managed Array 通过 PutRange 执行写入，重叠源数据先快照，避免覆盖传播。
+- [x] 核对普通数组视图局部权限与 Procedure identity-backed 共享权限两条路径。
+- [x] 复核 vm/vm_test.go 现有嵌套 getinterval、putinterval、受限源/目标、相对范围、重叠快照及失败原子性测试；覆盖充分，无需增加测试。
+- [x] 无生产代码和测试代码改动，无新增测试文件；用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，不重复运行，忽略 CI。
+- 计划：`docs/plans/2026-12-23-vm-nested-array-interval-access-audit-increment-2776.md`。
+- 完成度：100%（实现审查与现有回归覆盖核对完成）。
+
+## Increment 2777 — VM aload/astore 嵌套数组视图权限与原子性审计
+- [ ] 审计 `aload` 对嵌套 managed Array 视图的读取权限、view-relative 元素顺序及操作数栈容量检查。
+- [ ] 审计 `astore` 对嵌套视图的写入权限、索引范围、目标数组引用保留及失败原子性。
+- [ ] 区分普通数组视图的局部权限快照与 Procedure identity-backed 视图的共享权限。
+- [ ] 对照现有 `vm/vm_test.go` 中的 nested view aload/astore 测试，识别真实缺口；仅补充必要断言。
 - [ ] 不新增测试文件，保持同模块测试集中。
 - [ ] 如有源代码/测试变更，执行针对性验证；等待用户反馈全量测试，不重复执行已反馈通过的命令。
-- 计划：`docs/plans/2026-12-23-vm-nested-array-interval-access-audit-increment-2776.md`。
+- 计划：`docs/plans/2026-12-23-vm-nested-array-aload-astore-access-audit-increment-2777.md`。
 - 完成度：计划阶段（0%）。
