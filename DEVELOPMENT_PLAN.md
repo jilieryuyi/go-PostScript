@@ -17579,5 +17579,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保持六层嵌套及二十一轮外围迭代；断言 OperandStack 完整顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。
 - [x] 用例继续集中在 `vm/vm_forall_stop_regression_test.go`，不新增测试文件、不修改生产代码。
 - [x] 已提交 main；静态核对新增触发值位于第 98 位，预期栈终值同步为 1078。
+- [x] 用户反馈新增用例后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。
+- **状态：VERIFIED / 100%。** CI 结果忽略。
+
+
+## Increment 3078 — 六层嵌套 Array Forall 第九十九个元素 Stop 跨二十一轮外围迭代
+- [x] 新增第九十九个元素 Stop（1089），内层数组包含前九十八个元素（11..1078），1089 为第 99 个触发值。
+- [x] 保持六层嵌套及二十一轮外围迭代；断言 OperandStack 完整顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。
+- [x] 用例继续集中在 `vm/vm_forall_stop_regression_test.go`，不新增测试文件、不修改生产代码。
+- [x] 已提交 main；静态核对新增触发值位于第 99 位，预期栈终值同步为 1089。
 - [ ] 等待用户反馈新增用例后的全量 Go 测试；CI 结果忽略。
 - 完成度：实现与静态核对完成，运行验证待反馈（80%）。
