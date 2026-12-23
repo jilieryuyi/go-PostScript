@@ -14284,7 +14284,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 扩展 `TestExecutableAndAccessCheckOperators`，覆盖 executable array 在 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 下的 xcheck 结果。
 - [x] 覆盖 executable string 在 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 下的 xcheck 结果。
 - [x] 保留原有 literal array、标量及其他类型测试；复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；验证完成，不重复运行，忽略 CI。
 - 计划：`docs/plans/2026-12-23-executable-composite-xcheck-access-matrix-increment-2767.md`。
 - 测试提交：`841371c2fe4929e1b0c3e5f0c7ae2ea3048241f6`。
-- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+- 完成度：100%。
+
+## Increment 2768 — xcheck 畸形复合对象载荷校验
+- [x] 审计发现 xcheck 对 ArrayKind/StringKind 仅读取 Executable 标记，未像 rcheck/wcheck 一样验证运行时载荷。
+- [x] 修改 operatorXCheck：数组必须持有非 nil `*object.Array`，字符串必须持有非 nil `*object.String`。
+- [x] 新增回归测试，覆盖数组/字符串错误类型载荷和 nil 载荷。
+- [x] 验证失败时操作数栈保持原样；有效对象的 xcheck 与访问模式无关的既有语义保持不变。
+- [x] 复用 `vm/vm_test.go`，无新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- 计划：`docs/plans/2026-12-23-xcheck-malformed-composite-validation-increment-2768.md`。
+- 生产提交：`61f3c37c9afd64e68ca10917497ee3ff92106a32`；测试提交：`7c984a2ca2bf3335f8b820f8d29dad51ac122c79`。
+- 完成度：实现与静态审查完成，运行验证待反馈（约 90%）。
