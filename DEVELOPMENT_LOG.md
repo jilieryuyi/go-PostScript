@@ -10282,3 +10282,5 @@
 - Test commit: `c5978d9628c1abb40064a2b015ee5283a867d0c8`.
 
 - Fixed the reported `go vet` format mismatch in the Increment 2708 regression: supplied `depth` for the second `%d` in the operand diagnostic. Commit: `9353baf22951139e94278a40a8af192b625481a6`. Awaiting user test feedback; no local tests run.
+
+- Investigated repeated `go vet` report at `vm/vm_test.go:58737`. The reported bad argument list is the pre-fix version. Confirmed current `main` has `index, depth, got, peekErr, expected`; commit `9353baf22951139e94278a40a8af192b625481a6` changes exactly this line. No additional code change; user needs to sync the test checkout to updated `main`. No tests rerun or claimed.
