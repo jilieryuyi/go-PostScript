@@ -72357,7 +72357,7 @@ func TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesOuterDictiona
 		{Kind: object.IntegerKind, Value: int64(31)},
 		{Kind: object.IntegerKind, Value: int64(41)},
 		{Kind: object.IntegerKind, Value: int64(51)},
-		{Kind: object.IntegerKind, Value: int64(22)},
+		{Kind: object.IntegerKind, Value: int64(11)},
 		{Kind: object.BooleanKind, Value: true},
 		{Kind: object.IntegerKind, Value: int64(99)},
 	}
