@@ -9821,10 +9821,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，确认嵌套 String forall stop 保留外层 Procedure forall 回归通过。
 - Increment 2839 运行验证完成，完成度 100%；不重复执行用户已确认通过的测试。CI 忽略。
 
-## Increment 2840 — 嵌套 Array forall stop 保留外层 Procedure forall
-- [x] 审查嵌套 forall 来源组合矩阵，确认 Array 内层 + Procedure 外层缺少 stop continuation 直接覆盖。
-- [x] 在既有 `vm/vm_test.go` 增加 `TestStopInsideNestedArrayForallPreservesOuterProcedureForallContinuation`。
-- [x] 覆盖内层 Array forall 在第二个元素触发 stop，stopped 捕获后外层 Procedure forall 继续第二个元素。
+## Increment 2840 — 用户反馈验证通过
+
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，确认嵌套 Array forall stop 保留外层 Procedure forall 回归通过。
+- Increment 2840 运行验证完成，完成度 100%；不重复执行用户已确认通过的测试。CI 忽略。
+
+## Increment 2841 — 嵌套 Procedure forall stop 保留外层 Procedure forall
+- [x] 审查嵌套 forall 来源组合矩阵，确认 Procedure 内层 + Procedure 外层缺少 stop continuation 直接覆盖。
+- [x] 在既有 `vm/vm_test.go` 增加 `TestStopInsideNestedProcedureForallPreservesOuterProcedureForallContinuation`。
+- [x] 覆盖内层 Procedure forall 在第二个元素触发 stop，stopped 捕获后外层 Procedure forall 继续第二个元素。
 - [x] 断言完整操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
 - [x] 不新增测试文件、fixture 或生产代码。
 - [ ] 等待用户全量 Go 测试反馈；忽略 CI。
