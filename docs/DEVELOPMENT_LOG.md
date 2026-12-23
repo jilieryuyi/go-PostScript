@@ -9969,3 +9969,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 沿用六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 无新增测试文件、fixture 或生产代码修改。静态核验 401 个顶层测试函数声明无重复；新增测试唯一，内层数组尾部为 5236、5247，Stop 比较目标与预期栈值均为 5247。
 - 代码提交：`0f9e44e74a819f74d9e0007050080c464f41909a`。本轮未执行 Go 测试；Increment 3404：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。忽略 CI。
+
+
+## 2026-12-24 — Increment 3405 implemented; Increment 3404 validation pending
+- 用户发出继续指令，未提供 Increment 3404 的测试反馈；因此保持 Increment 3404 为 VALIDATION PENDING，不标记 VERIFIED。
+- 在既有 `vm/vm_forall_stop_regression_test.go` 追加 Increment 3405：第 478 个内层元素 Stop（5258），从第 477 个用例扩展，保留此前 469 个源元素并在 5247 后追加 5258。
+- 沿用六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 无新增测试文件、fixture 或生产代码修改。静态核验 402 个顶层测试函数声明无重复；新增测试唯一，内层数组尾部为 5247、5258，Stop 比较目标与预期栈值均为 5258。
+- 代码提交：`04563ce387adda483603907a1cec29b64c4a2b6f`。本轮未执行 Go 测试；Increment 3405：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。忽略 CI。
