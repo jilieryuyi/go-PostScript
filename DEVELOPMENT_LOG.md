@@ -13187,3 +13187,9 @@
 - Increment 3372 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 448 个内层元素 Stop（4928），由第 447 个测试扩展，保留 4917 并追加 4928。
 - 沿用六层嵌套结构、21 次外围迭代、OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言；静态核验完成。
 - 无新增测试文件、fixture 或生产代码修改。Increment 3372 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；CI 忽略。
+
+## 2026-12-24 — Increment 3372 syntax failure repair
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 构建失败，编译器定位到 `vm/vm_forall_stop_regression_test.go` 的第 447 项测试声明。
+- 根因：第 447 项测试被追加时，文件尾部保留了一段不完整的重复前缀；新的函数声明因此进入未闭合的 `innerSourceValues` 数组字面量。
+- 删除该不完整前缀（3,592 字符），保留完整的第 447 项 Stop 测试（4917）及第 448 项 Stop 测试（4928）。
+- 静态核验两项函数声明均唯一且顺序正确；未声称运行 Go 测试，等待用户重新提供全量测试结果。CI 忽略。
