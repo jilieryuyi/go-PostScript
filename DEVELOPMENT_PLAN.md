@@ -14504,3 +14504,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划：`docs/plans/2026-12-23-vm-nested-executable-array-loop-error-recovery-increment-2785.md`。
 - 测试提交：`6118e35f7a936a6ff415b478b017554212da1491`。
 - 完成度：实现与静态审查完成，运行验证待反馈（约 90%）。
+## Increment 2786 — 修正嵌套 forall/repeat 错误恢复回归夹具
+- [x] 根据用户反馈定位 forall 失败根因：forallBody 使用 Executable ArrayKind，导致过程体在 forall 运算符执行前就被立即展开；改为 ProcedureKind/Children，使 forall 正确消费过程操作数并由 marker 调度过程体。
+- [x] 复核 repeatBody：当前 main 已是 ProcedureKind/Children，符合 operatorRepeat 的操作数契约；保留该语义并在夹具中明确注释，强调 repeat 会消费 count 和 procedure 后再调度过程体。
+- [x] 保留 nested executable array 作为过程体内部触发 ErrUndefinedName 的对象，避免把外层过程体与内部待审计数组混淆。
+- [x] 仅修改现有 `vm/vm_test.go`；无生产代码修改、无新增测试文件。
+- [ ] 等待用户同步最新 main 后反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- 测试提交：`c523f3155ae2d4b60070f90dea09caeeeb12710d`。
+- 完成度：夹具修复与静态核对完成，运行验证待反馈（约 90%）。
