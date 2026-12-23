@@ -31628,6 +31628,56 @@ func TestForallExecutionStackOverflowPreservesOperands(t *testing.T) {
 	}
 }
 
+func TestForallExecutionStackOverflowPreservesPendingWork(t *testing.T) {
+	context, err := NewExecutionContext(3, 2, 80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = stack
+	pending := object.Object{Kind: object.IntegerKind, Value: int64(8201)}
+	if err := stack.Push(pending); err != nil {
+		t.Fatal(err)
+	}
+
+	composite := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+		{Kind: object.IntegerKind, Value: int64(81)},
+		{Kind: object.IntegerKind, Value: int64(82)},
+	})}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(8101)},
+	}}
+	if err := context.OperandStack.Push(composite); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(procedure); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := operatorForall(context); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("operatorForall error = %v, want ErrStackOverflow", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack length after execution overflow = %d, want 2", context.OperandStack.Len())
+	}
+	for i, want := range []object.Object{composite, procedure} {
+		got, err := context.OperandStack.At(i)
+		if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+			t.Fatalf("preserved forall operand %d = %#v, %v; want %#v", i, got, err, want)
+		}
+	}
+	if stack.Len() != 1 {
+		t.Fatalf("execution stack length after forall overflow = %d, want 1", stack.Len())
+	}
+	got, err := stack.Pop()
+	if err != nil || got.Kind != pending.Kind || got.Value != pending.Value {
+		t.Fatalf("pending execution item after forall overflow = %#v, %v; want %#v", got, err, pending)
+	}
+}
+
 func TestForallSingleValueIterationOverflowPreservesCurrentValue(t *testing.T) {
 	tests := []struct {
 		name  string
