@@ -6719,3 +6719,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 仅修改现有 `vm/vm_test.go` 注释，不改变 fixture、断言或生产代码。
 - [ ] 等待用户全量 Go 测试反馈；本地未执行测试，CI 忽略。
 - Comment commit: `f360942ee665fb708abab0e96374fea60efd3d3d`。
+
+
+## Increment 2703 — IMPLEMENTED / VALIDATION PENDING
+
+- [x] User confirmed the preceding full Go test command passed; no repeat execution was requested.
+- [x] Added a single table-driven test in existing `vm/vm_test.go` for 13, 16, and 32 nested stopped scopes around forall/repeat/inner-loop stop unwinding.
+- [x] Verified by source review that each case builds the requested depth and asserts operand ordering, preserved outer-loop continuation, execution-stack emptiness, zeroed backing slots, and cleared context reference.
+- [x] No production changes and no additional test files.
+- [ ] Await user feedback for the newly added Increment 2703 regression; the reported passing full-suite run occurred before this test was committed.
+- Commits: `2377e2aac17666d916ebdf28f943f830a2cc4441`, `8547f9ab0ab45a6217cad56b546df1ef24627de7`.
+- Completion: implementation/static review complete; runtime validation pending (about 80%). CI ignored.
