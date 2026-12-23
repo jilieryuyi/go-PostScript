@@ -70648,6 +70648,104 @@ func TestStopOnThirdElementInsideFiveLevelNestedArrayForallPreservesOuterRepeatC
 	}
 }
 
+func TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesOuterRepeatContinuation(t *testing.T) {
+	context, err := NewExecutionContext(64, 4, 1024)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1024)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "dup", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(33)},
+		{Kind: object.NameKind, Value: "eq", Executable: true},
+		{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.NameKind, Value: "stop", Executable: true}}},
+		{Kind: object.NameKind, Value: "if", Executable: true},
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+	}}
+	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(11)},
+			{Kind: object.IntegerKind, Value: int64(22)},
+			{Kind: object.IntegerKind, Value: int64(33)},
+			{Kind: object.IntegerKind, Value: int64(44)},
+		})},
+		stopOnThirdElement,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}
+	wrapForall := func(values []int64, nested object.Object) object.Object {
+		body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
+		body.Children = append(body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
+		items := make([]object.Object, len(values))
+		for i, value := range values {
+			items[i] = object.Object{Kind: object.IntegerKind, Value: value}
+		}
+		return object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.ArrayKind, Value: object.ArrayFrom(items)},
+			body,
+			{Kind: object.NameKind, Value: "forall", Executable: true},
+		}}
+	}
+	level4Forall := wrapForall([]int64{51, 52}, innerForall)
+	level3Forall := wrapForall([]int64{41, 42}, level4Forall)
+	level2Forall := wrapForall([]int64{31, 32}, level3Forall)
+	level1Forall := wrapForall([]int64{21, 22}, level2Forall)
+	level0Forall := wrapForall([]int64{61, 62}, level1Forall)
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		level0Forall,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(100)},
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		repeatBody,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}); err != nil {
+		t.Fatalf("six-level nested Array Forall third-element stop preserving outer Repeat: %v", err)
+	}
+
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(61)},
+		{Kind: object.IntegerKind, Value: int64(21)},
+		{Kind: object.IntegerKind, Value: int64(31)},
+		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.IntegerKind, Value: int64(51)},
+		{Kind: object.IntegerKind, Value: int64(33)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(100)},
+		{Kind: object.IntegerKind, Value: int64(21)},
+		{Kind: object.IntegerKind, Value: int64(31)},
+		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.IntegerKind, Value: int64(51)},
+		{Kind: object.IntegerKind, Value: int64(33)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(100)},
+	}
+	if got := context.OperandStack.Len(); got != len(want) {
+		t.Fatalf("operand depth after six-level nested Array Forall stop in Repeat = %d, want %d", got, len(want))
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.At(index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d after five-level nested Array Forall stop in Repeat = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after five-level nested Array Forall stop in Repeat = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained six-level nested Array Forall stop/Repeat marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after five-level nested Array Forall stop in Repeat = %p, want nil", context.ExecutionStack)
+	}
+}
+
 func TestStopOnThirdElementInsideFiveLevelNestedArrayForallPreservesOuterExecutableArrayContinuation(t *testing.T) {
 	context, err := NewExecutionContext(64, 4, 512)
 	if err != nil {
