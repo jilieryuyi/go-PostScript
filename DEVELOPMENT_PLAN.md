@@ -14222,7 +14222,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：实现已修正，重新验证待反馈（约 90%）。
 
 ## Increment 2762 — 字典栈与访问权限边界审计
-- [x] 审计 currentdict/systemdict/userdict：只返回字典引用，不读取条目；后续 length/get 仍执行访问权限检查。
+- [x] 审计 currentdict/systemdict/userdict：只返回字典引用，不读取条目；后续 get 仍执行访问权限检查；length/maxlength 公开元数据可读。
 - [x] 审计 begin/forall：ExecuteOnly/NoAccess 字典在改变操作数或执行状态前被拒绝。
 - [x] 审计 end/countdictstack/dictstack：仅操作或报告字典栈结构；dictstack 返回引用并保留字典自身访问权限。
 - [x] 审计 dictionary copy：CopyFrom 在修改前检查源可读性和目标可写性；既有 VM 测试覆盖权限优先级与原子性。
