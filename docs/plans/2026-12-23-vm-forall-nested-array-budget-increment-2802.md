@@ -20,13 +20,17 @@ Existing coverage includes nested executable-array ordinary errors inside forall
 ## Checklist
 - [x] Confirm Increment 2801 full-suite test feedback; mark it verified without rerunning.
 - [x] Audit existing forall error and budget coverage.
-- [ ] Add `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallScopeAndAllowsReuse`.
-- [ ] Review cleanup and reuse assertions.
+- [x] Add `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallScopeAndAllowsReuse` to existing `vm/vm_test.go`.
+- [x] Statically review budget accounting, partial nested-array progress, dictionary rollback, forall marker/backing-slot cleanup, caller stack/sentinel restoration, guard release and Interpreter reuse.
 - [ ] Await user full-suite validation.
 
 ## Validation
 - Increment 2801 was confirmed by the user as passing the full Go test suite.
-- Increment 2802 runtime validation is pending; no local test execution planned.
+- Increment 2802 runtime validation is pending; no local test execution was performed.
 
 ## Status
-Planned; implementation in progress.
+Regression committed and statically reviewed; awaiting user full-suite validation (about 90%).
+
+
+## Commit
+- Test implementation: `791a2b1f2ffc18f91d3fcc873862b3dc02b87dba`.
