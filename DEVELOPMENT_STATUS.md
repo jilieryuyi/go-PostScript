@@ -6804,3 +6804,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Follow-up build/vet repair: corrected the `Fatalf` argument order in the new deep-for regression (commit `9353baf22951139e94278a40a8af192b625481a6`). Awaiting user rerun; no test execution claimed.
 
 - Follow-up: the repeated vet report still shows the pre-fix argument list (`index, got, peekErr, expected`). Verified current `main` contains the corrected list (`index, depth, got, peekErr, expected`) from commit `9353baf22951139e94278a40a8af192b625481a6`; no additional source edit is needed. The reported test run was against a checkout that does not include this fix. Sync local `main` to the latest commit before rerunning. Increment 2708 remains pending runtime validation.
+
+
+## Increment 2708 — VERIFIED / 100%
+- [x] 用户确认同步修复后的全量命令 go test ./... -count=1 -v -timeout 300s 已全部通过。
+- [x] 深层 13/16/32 层 stopped 中的 for-exit 测试及 vet 格式修复均已验证。
+- [x] 未重复执行测试；CI 忽略。
+
+## Increment 2709 — IMPLEMENTED / VALIDATION PENDING
+- [x] 在现有 vm/vm_test.go 新增 TestExitInsideForAcrossDeeperStoppedScopesPreservesOuterLoopRepeatAndForall，覆盖 13、16、32 层 stopped。
+- [x] 验证 for 内 exit 只退出 for；stopped 正常完成；外围 repeat 两轮、forall 两个元素继续；最后恢复外层 loop 并由外层 exit 终止。
+- [x] 验证完整 OperandStack 顺序/深度、执行栈清空、backing slots 清零及 context 引用释放。
+- [x] 无生产代码修改，无新增测试文件。
+- [ ] 等待用户反馈全量 Go 测试；未在此处执行测试，CI 忽略。
+- Test commit: c9cd361bd3ca949684c2e65d702869504e1f5fe6。
+- 完成度：实现与静态检查完成，运行验证待反馈（约 80%）。
