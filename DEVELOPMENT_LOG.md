@@ -11688,3 +11688,8 @@
 2026-12-23 — 用户反馈 Increment 3025 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，第四十七个元素 Stop（517）跨二十一轮外围迭代验证通过，更新为 VERIFIED / 100%；未重复执行测试，CI 忽略。
 
 2026-12-23 — Increment 3026 实施：在现有 `vm/vm_test.go` 末尾追加第四十八个元素 Stop（528）跨二十一轮外围迭代回归，保留 11..517 前序元素；验证 168 个 OperandStack 对象、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。仅增加同模块测试，不修改生产代码、不新增测试文件。提交至 main，静态检查完成，等待用户反馈全量 Go 测试；CI 忽略。完成度：80%。
+
+
+2026-12-23 — 用户反馈 Increment 3026 对应全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，第四十八元素 Stop（528）用例通过，按用户反馈更新为 VERIFIED / 100%。随后审查发现第四十七、第四十八元素测试的内层数组前序值数量与名称序号不一致；本轮将前序元素分别补齐至 46、47 个，并纳入 Increment 3027 待测修正，不将修正后版本提前视为已验证。
+
+2026-12-23 — Increment 3027 实施：修正第四十七、第四十八元素 Stop 用例的数组长度，使其真实触发序号与名称一致；新增第四十九元素 Stop（539）跨二十一轮外围迭代回归，内层数组包含 48 个前序元素和触发值 539。验证 OperandStack、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。仅修改同模块 `vm/vm_test.go`，不新增测试文件、不修改生产代码。提交至 main，静态核对完成，等待用户反馈全量 Go 测试；CI 忽略。完成度：80%。
