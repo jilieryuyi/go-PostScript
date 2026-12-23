@@ -6849,3 +6849,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - No production changes and no new test file; only existing `vm/vm_test.go` was extended.
 - Test commit: `d4b01950c921a67f2781af2015a9d6185c0bd5ab`.
 - Increment 2765 awaits user full-suite validation; no local test execution and no CI-based claims.
+
+
+## Increment 2784 — repeat fixture correction / VALIDATION PENDING
+- Fixed the reported assertion mismatch by correcting the test fixture, not by changing VM runtime behavior.
+- `repeat` requires a procedure operand. The previous executable ArrayKind body was expanded directly, leaving the count (3) on the operand stack; it did not represent a body scheduled by repeat.
+- Changed the outer body to ProcedureKind/Children and retained the nested executable ArrayKind that raises ErrUndefinedName.
+- Committed directly to main: `f1e3122ca67fa1a447c388af6127acc165c0f0ff`.
+- Only existing `vm/vm_test.go` changed; no production changes and no new test files. Await user full-suite validation after syncing main. CI ignored.
+- Completion: implementation/static review complete; runtime validation pending (about 95%).
