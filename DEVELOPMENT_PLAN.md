@@ -13852,6 +13852,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将 `TestExitTargetsRepeatAcrossDeeperStoppedScopesPreservesOuterLoop` 深度矩阵扩展为 13/16/32/64/128。
 - [x] 保留各测试既有的控制流语义、操作数精确顺序/深度，以及执行栈 backing slots 清理和 context 引用释放断言。
 - [x] 复用同一 VM 测试文件；无新增测试文件、无生产代码改动。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；本增量新增的 64/128 层用例按反馈验证通过，无需重复执行。CI 忽略。
+- 完成度：100%。
+- Test commit: `fc5bf647ca2e0d56d16c3aa74854d0a27d0e431c`。
+
+
+## Increment 2712 — 深层 stopped 中 stop 保留外围 loop
+
+- [x] 在现有 `vm/vm_test.go` 的 `TestStopInsideForallRepeatAndLoopAcrossDeeperStoppedScopesPreservesOuterLoop` 中，将深度矩阵从 13/16/32 扩展为 13/16/32/64/128。
+- [x] 覆盖 stop 从 forall 内部穿越 repeat、内层 loop 并由最内层 stopped 捕获；外围 stopped 依次正常返回，外围 loop 继续并执行 exit。
+- [x] 保留操作数栈精确顺序/深度、被丢弃的 forall/repeat/inner-loop 后续工作、执行栈清理、backing slots 清零及 context 引用释放断言。
+- [x] 复用现有 `vm/vm_test.go`；无新增测试文件、无生产代码改动。
 - [ ] 等待用户反馈本次扩展的全量 Go 测试结果；不重复执行用户已执行的测试，CI 忽略。
 - 完成度：代码提交与静态核对完成，运行验证待反馈（约 85%）。
-- Test commit: `fc5bf647ca2e0d56d16c3aa74854d0a27d0e431c`。
+- Test commit: `5b761efed8f0aac1731121a3a0e891bd202a64d9`。
