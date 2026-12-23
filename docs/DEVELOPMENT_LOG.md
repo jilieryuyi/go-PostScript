@@ -9466,3 +9466,17 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 断言操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复；未新增测试文件、fixture 或生产代码。
 - Test commit: 3b58903a36b49c54d5c765aba710c37f04995579。
 - 未执行 Go 测试；等待用户反馈。CI 忽略。
+
+## Increment 2838 — 用户反馈验证通过
+
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，确认 Increment 2838 嵌套 Dictionary forall stop 保留外层 Procedure forall 回归通过。
+- 将 Increment 2838 运行验证标记完成，完成度 100%；不重复执行用户已确认通过的测试。CI 忽略。
+
+## Increment 2839 — 嵌套 String forall stop 保留外层 Procedure forall
+
+- 审查已有 nested stop 测试矩阵，发现 String 内层 + Procedure 外层组合缺少直接覆盖。
+- 在既有 `vm/vm_test.go` 增加 `TestStopInsideNestedStringForallPreservesOuterProcedureForallContinuation`。
+- 覆盖外层 Procedure 两个元素；每轮内层 String forall 对第二个字节触发 stop，由 stopped 捕获后外层 Procedure forall 继续。
+- 断言操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复；未新增测试文件、fixture 或生产代码。
+- Test commit: d3324bc95d04399d59b5747231d927cdd7fb828f。
+- 未执行 Go 测试；等待用户反馈。CI 忽略。
