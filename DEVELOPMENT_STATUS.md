@@ -7627,7 +7627,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Retains fixture [11, 22, 33, 44] and checks the triggering value 11, all eleven result groups and sentinels, execution-stack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported local `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
-- Completion: 80%.
+- Completion: 100%.
 
 
 ## Increment 2944 — VERIFIED / 100%
@@ -7676,7 +7676,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Covers fourth-element 44 Stop across eleven outer values (101 through 1111); verifies 11, 22, and 33 consumed and 44 retained.
 - [x] Asserts eleven eight-object result groups, stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; CI ignored.
-- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed after repair; no rerun performed.
 - Completion: 80%.
 
 
@@ -7822,7 +7822,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: 100%.
 
 
-## Increment 2963 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2963 — VERIFIED / 100%
 - [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSeventeenOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers first-element 11 Stop across seventeen outer values (101 through 1717); verifies triggering value 11 is retained and later inner values are not consumed.
 - [x] Asserts seventeen eight-object result groups (136 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
@@ -7832,9 +7832,19 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: 80%.
 
 
-### Increment 2963 regression repair — IMPLEMENTED / VALIDATION PENDING
+### Increment 2963 regression repair — VERIFIED / 100%
 - [x] Restored `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSixteenOuterIterations`, which had been overwritten when the seventeen-iteration test was introduced; restored 128-object expectation and operand capacity 128.
 - [x] Corrected the final three expected groups in the seventeen-iteration test to preserve source order 1515, 1616, 1717 (136 objects; operand capacity 256).
 - [x] Confirmed both test declarations and their expected object counts/order by fetching the updated main-branch file.
 - [x] No production code changes; CI ignored.
-- [ ] Await user-reported local full-suite validation; do not mark Increment 2963 verified yet.
+- [x] User-reported local full-suite validation passed; repair accepted.
+
+
+## Increment 2964 — IMPLEMENTED / VALIDATION PENDING (80%)
+- [x] Added `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesSeventeenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers second-element 22 Stop across seventeen outer values (101 through 1717); verifies 11 is consumed and triggering value 22 is retained.
+- [x] Asserts seventeen eight-object result groups (136 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Increased operand capacity to 256 to accommodate all 136 expected results.
+- [x] No production changes and no new test files; CI ignored.
+- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
+- Completion: 80%.
