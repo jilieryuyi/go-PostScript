@@ -19155,13 +19155,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用六层嵌套、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [x] 复用现有 VM 回归测试文件，不新增测试文件、不修改生产代码。
 - [x] 完成静态结构核验；全量 Go 测试由用户反馈通过，不重复执行。
-- [ ] 后续继续检查 Forall Stop 跨层传播及清理边界，避免仅机械增加相邻元素用例。
-- **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过（对应已包含第 258、259 个元素用例的主分支代码）；未重复执行测试，CI 结果忽略。
+- **状态：VERIFIED / 100%。**
 
 
 ## Increment 3237 — 六层嵌套 Array Forall 第 259 个元素 Stop 跨二十一轮外围迭代
 - [x] 在现有 `vm/vm_forall_stop_regression_test.go` 追加第 259 个内层 Array Forall 元素 Stop（2849）回归，保留前 258 个元素。
 - [x] 沿用六层嵌套、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [x] 继续复用同一 VM 回归测试文件，不新增测试文件、不修改生产代码。
-- [ ] 等待用户针对当前代码的全量 Go 测试反馈；不重复执行测试，CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；本轮不重复执行测试，CI 结果忽略。
+- **状态：VERIFIED / 100%。**
+
+
+## Increment 3238 — 六层嵌套 Array Forall 第 260 个元素 Stop 跨二十一轮外围迭代
+- [x] 在现有 `vm/vm_forall_stop_regression_test.go` 追加第 260 个内层 Array Forall 元素 Stop（2860）回归，保留前 259 个元素。
+- [x] 沿用六层嵌套、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 静态核验源数组共 260 个元素，末尾值为 2761/2772/2783/2794/2805/2816/2827/2838/2849/2860，Stop 目标及预期栈值均为 2860。
+- [x] 复用现有 VM 回归测试文件，不新增测试文件、不修改生产代码。
+- [ ] 等待当前增量对应的全量 Go 测试反馈；不重复执行测试，CI 结果忽略。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
