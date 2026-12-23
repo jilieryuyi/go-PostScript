@@ -8727,3 +8727,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] No production code change and no new test source file.
 - [ ] Await user test feedback. CI ignored.
 - Plan: `docs/plans/2026-12-23-vm-nested-forall-stop-152nd-element-increment-3130.md`.
+
+
+## Increment 3130 — VERIFIED / 100%
+- [x] 152nd inner Array forall element (1672) Stop regression retained six-level nesting and 21 outer iterations.
+- [x] Operand-stack order/length, stopped/sentinel, execution-stack cleanup, backing-slot clearing, and context-reference release assertions retained.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` fully passed; no rerun. CI ignored.
+- Plan: `docs/plans/2026-12-23-vm-nested-forall-stop-152nd-element-increment-3130.md`.
+
+## Increment 3131 — PLANNED / 0%
+- [ ] Add the 153rd inner Array forall element (1683) Stop boundary to the existing consolidated VM regression test file.
+- [ ] Preserve six-level nesting, 21 outer iterations, stack and cleanup invariants.
+- [ ] Await user test feedback; CI ignored.
+- Plan: `docs/plans/2026-12-23-vm-nested-forall-stop-153rd-element-increment-3131.md`.
