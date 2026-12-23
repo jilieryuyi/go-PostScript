@@ -73904,7 +73904,7 @@ func TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesOutermostCont
 			{Kind: object.IntegerKind, Value: int64(11)},
 			{Kind: object.IntegerKind, Value: int64(22)},
 			{Kind: object.IntegerKind, Value: int64(33)},
-			{Kind: object.IntegerKind, Value: int64(11)},
+			{Kind: object.IntegerKind, Value: int64(44)},
 		})},
 		stopOnFirstElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
