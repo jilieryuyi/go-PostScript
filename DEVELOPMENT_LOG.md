@@ -10660,3 +10660,11 @@
 - 基于既有第二元素 Stop / Dictionary Forall fixture，将内层源扩展为 11/22/33/44，回调消费 11、22，在 33 触发 Stop 并跳过 44；验证字典两个 key/value entry 均继续执行。
 - 新增 `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterDictionaryForallContinuation` 至既有 `vm/vm_test.go`，断言 OperandStack 精确顺序、stopped 结果、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
 - 无生产代码修改、无新增测试文件；本轮未运行测试，等待用户全量测试反馈；CI 忽略。
+
+
+## 2026-12-23 — Increments 2871/2872 verified; Increment 2873 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2871 外层 String Forall continuation、Increment 2872 外层 Dictionary Forall continuation 均标记 VERIFIED / 100%，未重复执行测试，CI 忽略。
+- 延续四层嵌套 Array Forall 第三元素触发 Stop 的 continuation 矩阵，新增 Increment 2873：外层 Repeat continuation。
+- 基于既有第二元素 Stop / Repeat fixture，将 innermost 源扩展为 11/22/33/44，回调消费 11、22，在 33 触发 Stop 并跳过 44；验证 Repeat 两轮均继续执行。
+- 新增 `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterRepeatContinuation` 至既有 `vm/vm_test.go`，断言 OperandStack 精确顺序、stopped 结果、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 无生产代码修改、无新增测试文件；本轮未运行测试，等待用户全量测试反馈；CI 忽略。
