@@ -63046,3 +63046,123 @@ func TestExecuteNestedExecutableArrayErrorUnwindsDeepStoppedScopesAndAllowsReuse
 	}
 }
 
+func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsDeepStoppedScopesAndAllowsReuse(t *testing.T) {
+	const budget int64 = 64
+	for _, depth := range []int{3, 6, 12} {
+		depth := depth
+		t.Run(fmt.Sprintf("depth_%d", depth), func(t *testing.T) {
+			context, err := NewExecutionContext(128, 4, int(budget))
+			if err != nil {
+				t.Fatal(err)
+			}
+			callerStack, err := NewExecutionStack(3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sentinel := object.Object{Kind: object.IntegerKind, Value: int64(279900 + depth)}
+			if err := callerStack.Push(sentinel); err != nil {
+				t.Fatal(err)
+			}
+			context.ExecutionStack = callerStack
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+			if err != nil {
+				t.Fatal(err)
+			}
+			entryDictionaries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+			arrayValues := make([]object.Object, 100)
+			for i := range arrayValues {
+				arrayValues[i] = object.Object{Kind: object.IntegerKind, Value: int64(280000 + i)}
+			}
+			nested := object.Object{
+				Kind:       object.ArrayKind,
+				Executable: true,
+				Value:      object.ArrayFrom(arrayValues),
+			}
+			body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(0)},
+				{Kind: object.NameKind, Value: "dict", Executable: true},
+				{Kind: object.NameKind, Value: "begin", Executable: true},
+				{Kind: object.IntegerKind, Value: int64(279898)}, // Completed prefix before nested-array expansion.
+				nested,
+				{Kind: object.IntegerKind, Value: int64(279897)}, // Must not run after budget exhaustion.
+			}}
+			for level := 0; level < depth; level++ {
+				body = object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+					body,
+					{Kind: object.NameKind, Value: "stopped", Executable: true},
+					{Kind: object.IntegerKind, Value: int64(279896)}, // Must not run after inner work exhausts the budget.
+				}}
+			}
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				body,
+				{Kind: object.NameKind, Value: "stopped", Executable: true},
+				{Kind: object.IntegerKind, Value: int64(279895)}, // Must not run after budget exhaustion.
+			}})
+			if !errors.Is(err, ErrExecutionLimit) {
+				t.Fatalf("nested-array execution at stopped depth %d = %v, want ErrExecutionLimit", depth, err)
+			}
+			if got := context.Steps(); got != int(budget) {
+				t.Fatalf("steps after depth-%d budget exhaustion = %d, want %d", depth, got, budget)
+			}
+			if got := context.RemainingBudget(); got != 0 {
+				t.Fatalf("remaining budget after depth-%d exhaustion = %d, want 0", depth, got)
+			}
+			if got := context.OperandStack.Len(); got <= 1 {
+				t.Fatalf("operand depth after depth-%d exhaustion = %d, want completed prefix and partial nested-array values", depth, got)
+			}
+			if got := context.OperandStack.values[0]; got.Kind != object.IntegerKind || got.Value != int64(279898) {
+				t.Fatalf("depth-%d completed operand prefix = %#v, want 279898", depth, got)
+			}
+			for index, got := range context.OperandStack.values[1:] {
+				want := int64(280000 + index)
+				if got.Kind != object.IntegerKind || got.Value != want {
+					t.Fatalf("depth-%d nested-array operand %d = %#v, want integer %d", depth, index, got, want)
+				}
+			}
+			if !reflect.DeepEqual(context.DictionaryStack.values, entryDictionaries) {
+				t.Fatalf("dictionary stack after depth-%d budget exhaustion = %#v, want entry scopes %#v", depth, context.DictionaryStack.values, entryDictionaries)
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack after depth-%d budget exhaustion = %d, want 0", depth, got)
+			}
+			for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+				if !reflect.DeepEqual(value, object.Object{}) {
+					t.Fatalf("depth-%d execution backing slot %d retained stopped marker or nested-array work: %#v", depth, index, value)
+				}
+			}
+			if context.ExecutionStack != callerStack {
+				t.Fatalf("depth-%d budget exhaustion did not restore caller execution stack", depth)
+			}
+			if got := callerStack.Len(); got != 1 {
+				t.Fatalf("depth-%d caller execution stack depth = %d, want 1", depth, got)
+			}
+			if got := callerStack.values[0]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+				t.Fatalf("depth-%d caller execution stack sentinel = %#v, want %#v", depth, got, sentinel)
+			}
+			if context.executionGuard.isActive() {
+				t.Fatalf("execution guard remained active after depth-%d budget exhaustion", depth)
+			}
+
+			context.budget = context.Steps() + 2
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(279894)},
+			}}); err != nil {
+				t.Fatalf("depth-%d interpreter reuse after budget extension: %v", depth, err)
+			}
+			if got := context.Steps(); got != int(budget)+1 {
+				t.Fatalf("steps after depth-%d interpreter reuse = %d, want %d", depth, got, int(budget)+1)
+			}
+			if got := context.RemainingBudget(); got != 1 {
+				t.Fatalf("remaining budget after depth-%d interpreter reuse = %d, want 1", depth, got)
+			}
+			if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(279894) {
+				t.Fatalf("depth-%d interpreter reuse result = %#v, %v; want 279894", depth, got, peekErr)
+			}
+			if context.ExecutionStack != callerStack || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+				t.Fatalf("depth-%d interpreter reuse left execution stack attachment, pending work, or guard active", depth)
+			}
+		})
+	}
+}
+
