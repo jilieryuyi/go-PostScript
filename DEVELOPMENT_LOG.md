@@ -12676,3 +12676,16 @@
 - Increment 3298 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 320 个内层元素 Stop（3520），保留前 319 个源元素、六层嵌套及 21 轮外围迭代。
 - 沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言；静态核验新增测试以第 319 项 3509 为前缀，仅追加 3520。
 - 无新增测试文件、fixture 或生产代码修改。Increment 3298 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量测试反馈；不重复执行测试，CI 忽略。
+
+
+## Increment 3271 — 六层嵌套 Array forall 第 330 个元素 Stop
+- [x] 回归用例提交，覆盖第 330 个元素（3630）Stop、外围 21 次迭代及执行资源清理。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；无需重复执行。
+- [x] CI 结果忽略。
+- 测试提交：`c2f2cf8444e34afd3452b3859fa9b9d5f57fff72`；计划验证提交：`ccb8d8f2040ebee9c7a9bfb975ab028a0e93c627`。
+
+## Increment 3272 — 六层嵌套 Array forall 第 331 个元素 Stop
+- [x] 在既有 VM forall stop 测试文件追加第 331 个元素（3641）Stop 回归。
+- [x] 验证断言覆盖外围 21 次迭代、操作数序列和执行栈/backing slots/context 清理。
+- [ ] 等待用户反馈全量 Go 测试；不重复执行，不参考 CI。
+- 测试提交：`bed3242a32377f73de78b48c898e7120cbf0cbf8`。
