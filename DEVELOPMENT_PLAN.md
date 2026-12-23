@@ -14199,3 +14199,24 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划：docs/plans/2026-12-23-dictionary-unreadable-string-key-increment-2760.md。
 - 测试提交：70d221f3fc1f44a782c6ac8c84e616ef4ae5e225。
 - 完成度：测试实现和静态审查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2760 — 字典操作符拒绝不可读字符串键
+- [x] 审查 normalizeRuntimeDictionaryKey 及 load/where/store/get/known/put/undef 七条操作符路径。
+- [x] 新增 TestDictionaryOperatorsRejectUnreadableStringKeysAtomically，覆盖 ExecuteOnly 和 NoAccess 字符串键及七个字典操作符。
+- [x] 用户反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；未重复运行。
+- [x] 复用 vm/vm_test.go；未修改生产代码、未新增测试文件。
+- [x] 计划：docs/plans/2026-12-23-dictionary-unreadable-string-key-increment-2760.md。
+- 测试提交：70d221f3fc1f44a782c6ac8c84e616ef4ae5e225。
+- 完成度：100%。
+
+## Increment 2761 — 字典 length/maxlength 访问权限
+- [x] 审查 arrayLength 的 dictionary 分支与 operatorMaxLength，发现两者此前未检查字典可读权限。
+- [x] 更新 length 与 maxlength：ReadWrite/ReadOnly 允许；ExecuteOnly/NoAccess 拒绝。
+- [x] 新增 TestDictionaryLengthOperatorsRequireReadableAccessAtomically，覆盖两个操作符、四种访问模式、成功结果、失败栈原子性及字典状态不变。
+- [x] 测试集中在 vm/vm_test.go；未新增测试文件。
+- [ ] 等待用户反馈 go test ./... -count=1 -v -timeout 300s；不重复执行用户已运行的测试，忽略 CI。
+- 计划：docs/plans/2026-12-23-dictionary-length-access-increment-2761.md。
+- 生产提交：6367bfa5539d7a0424f0569e4f914555248fe755。
+- 测试提交：1b370449dc8b8385e5cb2ea1da60ef933d31af87。
+- 完成度：代码与回归测试已提交，运行验证待反馈（约 90%）。
