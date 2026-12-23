@@ -14228,6 +14228,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 审计 dictionary copy：CopyFrom 在修改前检查源可读性和目标可写性；既有 VM 测试覆盖权限优先级与原子性。
 - [x] 在 vm/vm_test.go 增加 TestDictionaryIntrospectionPreservesUnreadableAccess，覆盖 currentdict/systemdict/userdict/dictstack 对 ExecuteOnly/NoAccess 字典的引用返回、length 元数据可读及 get 内容读取拒绝。
 - [x] 修正 length/maxlength 元数据语义冲突；未新增测试文件。
+- [x] 修复 `TestDictionaryOperatorsRejectUnreadableStringKeysAtomically` 中 `beforeOperands` 未声明导致的构建失败；快照在操作符执行前捕获，提交 `3c09fa9d806e9dab58859882e5deb3667cb9c54e`。
 - [ ] 等待用户反馈全量 go test ./... -count=1 -v -timeout 300s；不重复执行用户已运行的测试。忽略 CI。
 - 计划：docs/plans/2026-12-23-dictionary-stack-access-audit-increment-2762.md。
 - 测试提交：5ebd17dbb48c20d493646ed35e6ed473f208c40a。
