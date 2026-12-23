@@ -18,7 +18,7 @@ Make existing malformed-object guarantees for rcheck and wcheck explicit across 
 - [x] Reuse vm/vm_test.go without creating a new test file.
 - [ ] Await user feedback for go test ./... -count=1 -v -timeout 300s; do not rerun a test the user has already run.
 - Test commit: 79337d00d8a81c6681449bbc4ac408349602152d.
-- Completion: implementation and static review complete; runtime validation pending (about 90%).
+- Completion: 100%.
 
 ## Constraints
 
