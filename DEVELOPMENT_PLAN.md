@@ -20638,3 +20638,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态核验 Stop 比较目标、源数组尾部、预期栈值和 448th 序数。
 - [ ] 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
+
+## Increment 3372 — 测试构建错误修复记录
+- [x] 修复 `vm/vm_forall_stop_regression_test.go` 中第 447 项测试前残留的不完整重复前缀；该前缀使函数声明落入 `innerSourceValues` 数组字面量内部，触发 parser 的 `expected '(', found TestStopOnFourHundredFortySeventh...` 错误。
+- [x] 保留唯一完整的第 447 项（4917）和第 448 项（4928）测试；静态确认两项函数声明各出现一次且顺序正确。
+- [ ] 等待用户重新反馈全量 Go 测试结果；未在本环境执行 Go 测试，CI 忽略。
