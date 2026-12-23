@@ -14162,3 +14162,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 结果忽略。
 - 测试提交：`128bf89cd322d5c87354bc2643f897a7082115d8`。
 - 完成度：测试扩展及远程静态核对完成，运行验证待反馈（约 85%）。
+
+
+## Increment 2758 — 只读字典 begin/forall 兼容性
+- [x] 在 vm/vm_test.go 增加只读字典 begin 与 forall 回归覆盖，验证可读性、栈行为及访问属性保持。
+- [x] 修正 begin 子测试的字典栈容量、执行预算和解释器执行栈容量配置。
+- [x] 用户反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；未重复运行。
+- [x] 计划：docs/plans/2026-12-23-readonly-dictionary-access-increment-2758.md。
+- 完成度：100%。
+
+## Increment 2759 — 只读字典 get/known 与 put/undef 权限边界
+- [x] 审查 operatorGet/operatorKnown/operatorPut/operatorUndef，确认操作符依赖 Dictionary.Get/Put/Delete 的访问权限检查。
+- [x] 在 vm/vm_test.go 新增 TestReadOnlyDictionaryGetKnownAllowAndPutUndefReject：get/known 成功读取；put/undef 拒绝写入并保留字典内容、ReadOnly 属性及失败操作数。
+- [x] 未发现需要修改的生产代码；测试集中在现有 vm/vm_test.go，无新增测试文件。
+- [ ] 等待用户反馈 go test ./... -count=1 -v -timeout 300s；不重复执行用户已运行的测试，CI 忽略。
+- 计划：docs/plans/2026-12-23-dictionary-readonly-lookup-mutation-increment-2759.md。
+- 测试提交：ec957c3c936a9db0c129ae2a764e0d4fac0f0814。
+- 完成度：静态审查与回归用例已提交，运行验证待反馈（约 90%）。
