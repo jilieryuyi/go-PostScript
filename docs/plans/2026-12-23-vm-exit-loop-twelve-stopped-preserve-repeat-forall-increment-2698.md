@@ -13,3 +13,9 @@ Cover the complementary control-flow path where `exit` targets a `loop` marker n
 
 ## Status
 Regression authored and statically reviewed; runtime verification pending.
+
+## Commits
+- Test: `9e6999da1a7205736f80a363bd3046a61a93be30`.
+- Plan index: `ad8e55d3df20e2be3ca178a4e88e3356b9f27dfd`.
+- Progress log: `1e5963fd1d9b67664b6ab97d3b0d4b78e50ec864`.
+- Archive: `98442cc4c2a6bc9ea1ac3af8222698a969a37705`.
