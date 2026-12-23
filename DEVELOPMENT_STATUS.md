@@ -7875,16 +7875,22 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 2973 — VERIFIED / 100%
 - User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. CI ignored.
 
-## Increment 2974 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2974 — VERIFIED / 100%
 - Added the nineteen-iteration fourth-element Stop regression to existing `vm/vm_test.go`; 152 expected OperandStack objects and execution cleanup assertions.
-- No production-code changes and no new test file. Await user-reported full-suite validation; CI ignored.
+- Fixed execution-budget exhaustion by raising only its context work budget to 4096; retained interpreter execution-stack limit 1024 and all assertions.
+- User-reported full-suite passed after the repair; no rerun. CI ignored.
 
 
-## Increment 2975 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2975 — VERIFIED / 100%
 - Added the twenty-iteration first-element Stop regression to existing `vm/vm_test.go`; expected 160 OperandStack objects are generated and checked in exact order.
-- Execution-stack length, backing-slot cleanup, and nil context execution stack are asserted. No production-code changes or new test files. Await user-reported full-suite validation; CI ignored.
+- Execution-stack length, backing-slot cleanup, and nil context execution stack are asserted. No production-code changes or new test files. User-reported full-suite passed; no rerun. CI ignored.
 
 
 ## Increment 2974 repair — IMPLEMENTED / VALIDATION PENDING (90%)
 - Fixed reported execution-budget exhaustion by increasing only the failing nineteen-iteration fourth-element Stop test's `NewExecutionContext` budget from 1024 to 4096.
 - Kept `NewInterpreter` execution-stack limit at 1024 and retained all stack/order/cleanup assertions. Await user-reported full-suite validation; CI ignored.
+
+
+## Increment 2976 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the twenty-iteration second-element Stop regression to existing `vm/vm_test.go`; explicit 160-object OperandStack expectation.
+- Preserves Stop-triggering value 22, sentinel/stopped checks, and execution-stack cleanup assertions. No production changes or new test files. Await user-reported full-suite validation; CI ignored.
