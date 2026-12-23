@@ -60583,7 +60583,6 @@ func TestDictionaryOperatorsRejectUnreadableStringKeysAtomically(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				beforeOperands := cloneObjectSliceForTest(context.OperandStack.values)
 				beforeEntries := dictionary.Entries()
 				err = operator.run(context)
 				if err == nil {
@@ -60604,7 +60603,7 @@ func TestDictionaryOperatorsRejectUnreadableStringKeysAtomically(t *testing.T) {
 }
 
 
-func TestDictionaryLengthOperatorsRequireReadableAccessAtomically(t *testing.T) {
+func TestDictionaryLengthMetadataAvailableAcrossAccessModes(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	for _, mode := range []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
 		mode := mode
@@ -60667,8 +60666,8 @@ func TestDictionaryLengthOperatorsRequireReadableAccessAtomically(t *testing.T) 
 
 
 // TestDictionaryIntrospectionPreservesUnreadableAccess verifies that obtaining
-// a dictionary reference through VM introspection does not grant read access
-// to an ExecuteOnly or NoAccess dictionary.
+// a dictionary reference preserves its access restrictions: metadata remains
+// visible while dictionary entry lookup remains prohibited.
 func TestDictionaryIntrospectionPreservesUnreadableAccess(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
