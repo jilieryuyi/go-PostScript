@@ -13737,3 +13737,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Clarify that `exit` removes the nearest forall loop marker, while stopped markers below it remain active and complete normally; each such scope returns `false` and resumes its post-stopped sentinel.
 - Keep the regression fixture and expected operand sequence unchanged; comments only, no production changes or new files.
 - Await user full-suite feedback; CI ignored.
+
+
+### Increment 2703 — deeper stopped unwinding for forall/repeat/loop
+- [x] Added table-driven regression cases for 13, 16, and 32 nested stopped scopes in the existing `vm/vm_test.go`.
+- [x] Reused the established forall → repeat → inner loop → stopped → outer loop scenario and asserted preserved side effects, stopped results/sentinels, outer-loop continuation, operand order, execution-stack cleanup, cleared backing slots, and nil context execution-stack reference.
+- [x] No production code changes and no new test files.
+- [x] User reported the preceding full `go test ./... -count=1 -v -timeout 300s` run passed; that run preceded this new regression, so validation of Increment 2703 itself remains pending. Do not rerun unless requested. CI ignored.
+- Completion: implementation committed; awaiting test feedback for the newly added cases (about 80%).
+- Commits: `2377e2aac17666d916ebdf28f943f830a2cc4441`, `8547f9ab0ab45a6217cad56b546df1ef24627de7`.
