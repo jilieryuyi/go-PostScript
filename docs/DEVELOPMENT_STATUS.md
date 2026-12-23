@@ -10419,3 +10419,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 用户报告 `vm/vm_forall_stop_regression_test.go:54682:829` 缺少逗号；定位为第 370 个元素测试 `innerSourceValues` 最后一项 `4070` 后缺少尾随逗号。
 - 已补逗号；只修改测试文件的语法标点，不改测试逻辑或生产代码。
 - 等待用户重新反馈全量 Go 测试；未自行执行测试，不参考 CI。
+
+
+## Increment 3312 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 371 个元素（4081）触发 Stop，继承第 370 个元素测试的完整结构并追加源元素。
+- 静态核验源数组共 363 项，末尾五项为 4037/4048/4059/4070/4081；触发值和最终栈值均为 4081。
+- 复用既有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改。
+- 等待用户全量 Go 测试反馈；未自行执行测试，不参考 CI。
