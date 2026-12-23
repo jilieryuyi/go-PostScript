@@ -31993,6 +31993,56 @@ func TestForallDictionaryInitialSchedulingAtExactCapacityPreservesPendingWork(t 
 	}
 }
 
+func TestForallDictionaryOperandStackOverflowPreservesPendingWork(t *testing.T) {
+	dictionary, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := object.Object{Kind: object.LiteralNameKind, Value: "operand"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(8601)}
+	if err := dictionary.Put(key, value); err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(3, 2, 80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stack, err := NewExecutionStack(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = stack
+	pending := object.Object{Kind: object.IntegerKind, Value: int64(8602)}
+	if err := stack.Push(pending); err != nil {
+		t.Fatal(err)
+	}
+	composite := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(8603)},
+	}}
+	for _, operand := range []object.Object{composite, procedure} {
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	beforeOperands := cloneObjectSliceForTest(context.OperandStack.values)
+	beforeExecution := cloneObjectSliceForTest(stack.values)
+	beforeBacking := context.OperandStack.values[:cap(context.OperandStack.values)]
+
+	if err := operatorForall(context); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("operatorForall dictionary error = %v, want ErrStackOverflow", err)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+		t.Fatalf("dictionary forall operands changed on operand overflow: got %#v, want %#v", context.OperandStack.values, beforeOperands)
+	}
+	if !reflect.DeepEqual(stack.values, beforeExecution) {
+		t.Fatalf("pending execution work changed on dictionary forall operand overflow: got %#v, want %#v", stack.values, beforeExecution)
+	}
+	if got := beforeBacking[2]; !reflect.DeepEqual(got, object.Object{}) {
+		t.Fatalf("dictionary forall operand overflow wrote into unused operand slot: %#v", got)
+	}
+}
+
 func TestForallDictionaryExecutionStackOverflowPreservesPendingWork(t *testing.T) {
 	dictionary, err := object.NewDictionary(1)
 	if err != nil {
