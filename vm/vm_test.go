@@ -77071,13 +77071,14 @@ func TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesNineOuterIter
 		object.Object{Kind: object.IntegerKind, Value: int64(707)},
 		object.Object{Kind: object.IntegerKind, Value: int64(808)},
 		object.Object{Kind: object.IntegerKind, Value: int64(909)},
+		object.Object{Kind: object.IntegerKind, Value: int64(1010)},
 	})}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
 		outerSource,
 		outerBody,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}); err != nil {
-		t.Fatalf("six-level nested Array Forall third-element stop preserving nine outer iterations: %v", err)
+		t.Fatalf("six-level nested Array Forall third-element stop preserving ten outer iterations: %v", err)
 	}
 
 	want := []object.Object{
@@ -77154,18 +77155,26 @@ func TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesNineOuterIter
 		{Kind: object.IntegerKind, Value: int64(33)},
 		{Kind: object.BooleanKind, Value: true},
 		{Kind: object.IntegerKind, Value: int64(97)},
+		{Kind: object.IntegerKind, Value: int64(1010)},
+		{Kind: object.IntegerKind, Value: int64(61)},
+		{Kind: object.IntegerKind, Value: int64(31)},
+		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.IntegerKind, Value: int64(51)},
+		{Kind: object.IntegerKind, Value: int64(33)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(97)},
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after six-level nested Array Forall third-element stop across nine outer iterations = %d, want %d", got, len(want))
+		t.Fatalf("operand depth after six-level nested Array Forall third-element stop across ten outer iterations = %d, want %d", got, len(want))
 	}
 	for index, expected := range want {
 		got, peekErr := context.OperandStack.At(index)
 		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after six-level nested Array Forall third-element stop across nine outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
+			t.Fatalf("operand %d after six-level nested Array Forall third-element stop across ten outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
 		}
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after six-level nested Array Forall third-element stop across nine outer iterations = %d, want 0", got)
+		t.Fatalf("execution stack after six-level nested Array Forall third-element stop across ten outer iterations = %d, want 0", got)
 	}
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
 		if !reflect.DeepEqual(value, object.Object{}) {
