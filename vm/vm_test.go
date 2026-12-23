@@ -67308,10 +67308,8 @@ func TestStopOnFirstElementInsideTripleNestedArrayForallPreservesOutermostArrayF
 		stopOnFirstElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
-	middleBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		innerForall,
-	}}
-		{Kind: object.NameKind, Value: "exec", Executable: true},
+	middleBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
+	middleBody.Children = append(middleBody.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
 	middleForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 			{Kind: object.IntegerKind, Value: int64(31)},
