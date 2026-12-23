@@ -31,3 +31,9 @@ Regression committed and statically reviewed; runtime verification passed by use
 
 ## Commit
 - Test implementation: `6b8368b2051e1b1e37766a979d23a0773c5ea557`.
+
+## Follow-up correction — Forall stack after explicit pop
+- [x] 用户反馈确认两个用例在 operand stack 索引 0 得到嵌套数组首值（Loop: 287000；Stopped: 288000），说明前一轮新增的“迭代元素仍在索引 0”断言不符合实际执行结果。
+- [x] 保留 procedure 开头的 `pop`，修正断言为从索引 0 验证嵌套数组部分结果及顺序。
+- [ ] 等待用户重新反馈全量测试；本轮未自行运行。
+- 修复提交：`d9ab2c12ebedcd10c6aeb6557c8f54fd1cf3cac1`。
