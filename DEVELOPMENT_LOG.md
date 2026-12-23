@@ -13363,3 +13363,11 @@
 - 沿用六层嵌套结构、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 静态核验新增测试声明唯一，Stop 目标与预期值均为 5445，源数组尾部顺序为 5434、5445；测试函数声明总数 419。
 - 无新增测试文件、fixture 或生产代码修改。Increment 3422 当前 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；CI 忽略。Increment 3421 仍保持 VALIDATION PENDING，未收到该项测试结果，不标记为已验证。
+
+
+## 2026-12-24 — Increment 3422 verification and Increment 3423 implementation
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，将 Increment 3422（第 495 个内层元素 Stop，5445）更新为 VERIFIED / 100%；未重复执行测试，CI 忽略。
+- 在既有 `vm/vm_forall_stop_regression_test.go` 复用第 495 个用例，新增第 496 个内层元素 Stop（5456），保留此前全部 495 个源元素并在 5445 后追加 5456。
+- 沿用六层嵌套结构、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 静态核验新增测试声明唯一，Stop 目标与预期值均为 5456，源数组尾部顺序为 5445、5456；测试函数声明总数 420。
+- 无新增测试文件、fixture 或生产代码修改。Increment 3423 当前 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；CI 忽略。Increment 3421 仍保持 VALIDATION PENDING，未收到该项独立反馈，不标记为已验证。
