@@ -11181,3 +11181,8 @@
 - 保持内层 fixture [11, 22, 33, 44]；验证触发 Stop 的 11 保留、后续内层元素不被消费；断言七轮 OperandStack 完整结果组、七个 stopped=true、七个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
 - 复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；源代码一致性检查通过。本轮不运行 Go 测试，等待用户本地全量验收；CI 忽略。
 - Increment 2936 完成度：80%（测试已添加并静态审查，运行验证待用户反馈）。
+
+## 2026-12-23 — Increment 2936 scope correction
+- 检查现有 `vm/vm_test.go` 后确认六层嵌套首元素 11 Stop、七轮外层迭代的测试此前已经存在；移除了本轮误追加的重复测试函数，没有保留重复定义。
+- 将 Increment 2936 调整为新的八轮外层迭代覆盖：`TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesEightOuterIterations`，外层值 101、202、303、404、505、606、707、808。
+- 保持 fixture [11, 22, 33, 44]，检查首元素 11 Stop 保留、八组 OperandStack 结果、八个 stopped 结果和八个 sentinel 97，以及执行栈清理断言。未运行 Go 测试，等待用户本地验收；CI 忽略。
