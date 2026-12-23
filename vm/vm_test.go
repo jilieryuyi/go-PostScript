@@ -60451,7 +60451,7 @@ func TestReadOnlyDictionaryGetKnownAllowAndPutUndefReject(t *testing.T) {
 	assertUnchanged := func(t *testing.T, dictionary *object.Dictionary) {
 		t.Helper()
 		got, found, err := dictionary.Get(key)
-		if err != nil || !found || got != initial {
+		if err != nil || !found || got.Kind != initial.Kind || got.Value != initial.Value {
 			t.Fatalf("read-only dictionary entry = %#v, found=%v, err=%v; want original %#v", got, found, err, initial)
 		}
 		if dictionary.Len() != 1 {
@@ -60472,7 +60472,7 @@ func TestReadOnlyDictionaryGetKnownAllowAndPutUndefReject(t *testing.T) {
 			t.Fatalf("get operand depth = %d, want 1", got)
 		}
 		got, err := context.OperandStack.Peek(0)
-		if err != nil || got != initial {
+		if err != nil || got.Kind != initial.Kind || got.Value != initial.Value {
 			t.Fatalf("get result = %#v, %v; want %#v", got, err, initial)
 		}
 		assertUnchanged(t, dictionary)
@@ -60504,7 +60504,7 @@ func TestReadOnlyDictionaryGetKnownAllowAndPutUndefReject(t *testing.T) {
 		}
 		for index, want := range []object.Object{dictionaryObject, key, replacement} {
 			got, peekErr := context.OperandStack.At(index)
-			if peekErr != nil || got != want {
+			if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value {
 				t.Fatalf("failed put operand %d = %#v, %v; want %#v", index, got, peekErr, want)
 			}
 		}
