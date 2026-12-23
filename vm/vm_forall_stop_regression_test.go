@@ -55953,7 +55953,7 @@ func TestStopOnThreeHundredEightiethElementInsideSixLevelNestedArrayForallPreser
 }
 
 
-func TestStopOnThreeHundredEightiethOneElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
+func TestStopOnThreeHundredEightyFirstElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
 	context, err := NewExecutionContext(256, 4, 4194304)
 	if err != nil {
 		t.Fatal(err)
@@ -55963,7 +55963,7 @@ func TestStopOnThreeHundredEightiethOneElementInsideSixLevelNestedArrayForallPre
 		t.Fatal(err)
 	}
 
-	stopOnThreeHundredEightiethOneElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThreeHundredEightyFirstElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(4191)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -56005,7 +56005,7 @@ func TestStopOnThreeHundredEightiethOneElementInsideSixLevelNestedArrayForallPre
 	for i, value := range innerSourceValues {
 		innerValues[i] = object.Object{Kind: object.IntegerKind, Value: value}
 	}
-	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.ArrayKind, Value: object.ArrayFrom(innerValues)}, stopOnThreeHundredEightiethOneElement, {Kind: object.NameKind, Value: "forall", Executable: true}}}
+	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.ArrayKind, Value: object.ArrayFrom(innerValues)}, stopOnThreeHundredEightyFirstElement, {Kind: object.NameKind, Value: "forall", Executable: true}}}
 	wrapForall := func(sourceValues []int64, nested object.Object) object.Object {
 		body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
 		body.Children = append(body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
@@ -56039,7 +56039,7 @@ func TestStopOnThreeHundredEightiethOneElementInsideSixLevelNestedArrayForallPre
 		outerBody,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}); err != nil {
-		t.Fatalf("six-level nested Array Forall three-hundred-eightieth-first-element stop preserving twenty-one outer iterations: %v", err)
+		t.Fatalf("six-level nested Array Forall three-hundred-eighty-first-element stop preserving twenty-one outer iterations: %v", err)
 	}
 
 	want := make([]object.Object, 0, 21*8)
@@ -56056,16 +56056,16 @@ func TestStopOnThreeHundredEightiethOneElementInsideSixLevelNestedArrayForallPre
 		)
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after six-level nested Array Forall three-hundred-eightieth-first-element stop across twenty-one outer iterations = %d, want %d", got, len(want))
+		t.Fatalf("operand depth after six-level nested Array Forall three-hundred-eighty-first-element stop across twenty-one outer iterations = %d, want %d", got, len(want))
 	}
 	for index, expected := range want {
 		got, peekErr := context.OperandStack.At(index)
 		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after six-level nested Array Forall three-hundred-eightieth-first-element stop across twenty-one outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
+			t.Fatalf("operand %d after six-level nested Array Forall three-hundred-eighty-first-element stop across twenty-one outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
 		}
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after six-level nested Array Forall three-hundred-eightieth-first-element stop across twenty-one outer iterations = %d, want 0", got)
+		t.Fatalf("execution stack after six-level nested Array Forall three-hundred-eighty-first-element stop across twenty-one outer iterations = %d, want 0", got)
 	}
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
 		if !reflect.DeepEqual(value, object.Object{}) {
