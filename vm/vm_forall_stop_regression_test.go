@@ -19866,7 +19866,7 @@ func TestStopOnOneHundredSixtyFourthElementInsideSixLevelNestedArrayForallPreser
 			{Kind: object.IntegerKind, Value: int64(1760)},
 			{Kind: object.IntegerKind, Value: int64(1771)},
 			{Kind: object.IntegerKind, Value: int64(1782)},
-			{Kind: object.IntegerKind, Value: int64(1804)},
+			{Kind: object.IntegerKind, Value: int64(1793)},
 			{Kind: object.IntegerKind, Value: int64(1804)},
 		})},
 		stopOnOneHundredSixtyThirdElement,
