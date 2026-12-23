@@ -20,8 +20,8 @@ Existing coverage tests loop budget exhaustion and nested executable-array budge
 ## Checklist
 - [x] Confirm Increment 2799 full-suite test feedback; mark it verified without rerunning.
 - [x] Identify missing nested-array budget exhaustion inside loop scope.
-- [ ] Add regression to existing `vm/vm_test.go`.
-- [ ] Review budget boundary, cleanup and reuse assertions.
+- [x] Add `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsLoopScopeAndAllowsReuse` to existing `vm/vm_test.go`.
+- [x] Review budget accounting, partial nested-array progress, dictionary rollback, loop marker/backing-slot cleanup, caller stack/sentinel restoration, guard release and reuse after budget extension.
 - [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`.
 
 ## Validation
@@ -29,4 +29,4 @@ Existing coverage tests loop budget exhaustion and nested executable-array budge
 - Increment 2800 runtime validation is pending.
 
 ## Status
-Planned; implementation pending.
+Regression committed and statically reviewed; runtime validation pending (about 90%).
