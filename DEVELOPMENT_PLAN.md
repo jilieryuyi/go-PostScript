@@ -16639,8 +16639,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Assert all nineteen exact eight-object OperandStack result groups (152 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [x] Source audit: exactly one `want :=` declaration and 152 expected objects in the new test.
-- [ ] Await user-reported local full-suite `go test ./... -count=1 -v -timeout 300s` validation; do not rerun preemptively. Ignore CI.
-- Completion: IMPLEMENTED / VALIDATION PENDING (80%).
+- [x] Fix reported `vm: execution budget exhausted`: raise only this test's `NewExecutionContext` work budget from 1024 to 4096; retain the independent execution-stack limit and all nineteen-iteration assertions.
+- [x] Confirm source-level budget argument is the `ExecutionContext` Tick budget; `NewInterpreter`'s separate 1024 argument remains unchanged.
+- [ ] Await user-reported local full-suite `go test ./... -count=1 -v -timeout 300s` validation after the budget correction; do not rerun preemptively. Ignore CI.
+- Completion: IMPLEMENTED / VALIDATION PENDING (90%).
 
 ### Increment 2975 — Six-level nested Array Forall / first-element Stop across twenty outer iterations
 - [x] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesTwentyOuterIterations` to existing `vm/vm_test.go`.
