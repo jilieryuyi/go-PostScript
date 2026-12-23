@@ -27189,6 +27189,87 @@ func TestAdvanceForallMarkerStackOverflowLeavesStacksUnchanged(t *testing.T) {
 	})
 }
 
+func TestAdvanceForallDictionaryPairOverflowLeavesStacksUnchanged(t *testing.T) {
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(7121)},
+	}}
+	values := []object.Object{
+		{Kind: object.LiteralNameKind, Value: "a"},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.LiteralNameKind, Value: "b"},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	}
+	marker := &executionMarker{
+		kind: markerForall, procedure: procedure, values: values, index: 1, width: 2,
+	}
+
+	t.Run("operand stack overflow", func(t *testing.T) {
+		context, err := NewExecutionContext(1, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		operandSentinel := object.Object{Kind: object.IntegerKind, Value: int64(7122)}
+		if err := context.OperandStack.Push(operandSentinel); err != nil {
+			t.Fatal(err)
+		}
+		stack, err := NewExecutionStack(3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pending := object.Object{Kind: object.IntegerKind, Value: int64(7123)}
+		if err := stack.Push(pending); err != nil {
+			t.Fatal(err)
+		}
+		beforeOperands := cloneObjectSliceForTest(context.OperandStack.values)
+		beforeExecution := cloneObjectSliceForTest(stack.values)
+		beforeBacking := stack.values[:cap(stack.values)]
+
+		if err := advanceForallMarker(context, stack, marker); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("advanceForallMarker error = %v, want ErrStackOverflow", err)
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+			t.Fatalf("operand stack changed on pair overflow: got %#v, want %#v", context.OperandStack.values, beforeOperands)
+		}
+		if !reflect.DeepEqual(stack.values, beforeExecution) {
+			t.Fatalf("execution stack changed on pair overflow: got %#v, want %#v", stack.values, beforeExecution)
+		}
+		if got := beforeBacking[1]; !reflect.DeepEqual(got, object.Object{}) {
+			t.Fatalf("pair overflow wrote into unused execution slot: %#v", got)
+		}
+	})
+
+	t.Run("execution stack overflow", func(t *testing.T) {
+		context, err := NewExecutionContext(2, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		stack, err := NewExecutionStack(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pending := object.Object{Kind: object.IntegerKind, Value: int64(7124)}
+		if err := stack.Push(pending); err != nil {
+			t.Fatal(err)
+		}
+		beforeOperands := cloneObjectSliceForTest(context.OperandStack.values)
+		beforeExecution := cloneObjectSliceForTest(stack.values)
+		beforeBacking := stack.values[:cap(stack.values)]
+
+		if err := advanceForallMarker(context, stack, marker); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("advanceForallMarker error = %v, want ErrStackOverflow", err)
+		}
+		if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+			t.Fatalf("operand stack changed before execution overflow: got %#v, want %#v", context.OperandStack.values, beforeOperands)
+		}
+		if !reflect.DeepEqual(stack.values, beforeExecution) {
+			t.Fatalf("pending execution work changed on overflow: got %#v, want %#v", stack.values, beforeExecution)
+		}
+		if got := beforeBacking[1]; !reflect.DeepEqual(got, object.Object{}) {
+			t.Fatalf("execution overflow wrote into unused slot: %#v", got)
+		}
+	})
+}
+
 func TestAdvanceForallMarkerRejectsInvalidContextAndMarker(t *testing.T) {
 	context, err := NewExecutionContext(4, 2, 20)
 	if err != nil {
