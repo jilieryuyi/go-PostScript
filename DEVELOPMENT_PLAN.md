@@ -15153,3 +15153,27 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行。
 - 测试提交：`8d60d01178daddf1ccbeb6391aa8db2fb0fc7ad9`。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+
+## Increment 2838 — VERIFIED / 100%
+
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；String/String 嵌套 Stop 保留外层 String Forall continuation 回归验收。
+- [x] 未重复运行测试；CI 忽略。
+- 测试提交：`c4b9b554c1890bb20b50fba0faaf30b6ca478e12`。
+- 完成度：100%。
+
+## Increment 2839 — VERIFIED / 100%
+
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；内层 String Forall Stop 保留外层 Repeat continuation 回归验收。
+- [x] 未重复运行测试；CI 忽略。
+- 测试提交：`8d60d01178daddf1ccbeb6391aa8db2fb0fc7ad9`。
+- 完成度：100%。
+
+## Increment 2840 — stop inside nested String Forall preserves outer For
+
+- [x] 新增内层 String Forall Stop、外层 For continuation 交叉组合回归：外层 For 迭代 1、2，每轮内层字符串 `AB` 的第二字节 `B` 触发 Stop。
+- [x] 验证 `stopped` 捕获后外层 For 继续下一次迭代并执行后续语句。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterForContinuation`，精确断言迭代计数、内层 A/B、stopped true、后续操作数以及 ExecutionStack/backing slots/context stack 清理。
+- [x] 全文件测试函数名静态扫描无重复；不新增测试文件、不修改生产代码；CI 忽略。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行。
+- 测试提交：`fb42b55699b5ead7f45e51fc5ce3666ab8dbef01`。
+- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
