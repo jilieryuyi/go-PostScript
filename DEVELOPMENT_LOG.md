@@ -12544,3 +12544,10 @@
 - 沿用 21 轮外围迭代及 OperandStack、stopped/sentinel、ExecutionStack、backing slots 和 context 引用清理断言。无新增测试文件、无生产代码修改。
 - 静态核验完成；全量测试不重复执行，等待用户反馈，忽略 CI。
 - Increment 3253 当前 IMPLEMENTED / VALIDATION PENDING / 80%。
+
+
+2026-12-24 — Increment 3261 验证完成、Increment 3262 实施
+- 用户反馈修复后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 3261（第 283 个内层 Array Forall 元素 Stop，3113）及第 282/283 项变量引用构建修复标记为 VERIFIED / 100%。未重复执行测试，CI 忽略。
+- Increment 3262 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 284 个内层元素 Stop（3124）回归，保留前 283 个源值、六层嵌套及 21 轮外围迭代。
+- 沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言；静态核验源数组共 284 个元素，末尾为 3080/3091/3102/3113/3124。
+- 无新增测试文件、fixture 或生产代码修改。Increment 3262 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量测试反馈；不重复运行测试，CI 忽略。测试提交：f71d654a9ae02860562dd5ee225fc846159ca6e1。
