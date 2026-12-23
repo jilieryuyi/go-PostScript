@@ -16990,3 +16990,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 同模块测试继续集中在 `vm/vm_test.go`；不新增测试文件，不修改生产代码。
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行已反馈通过的测试，CI 结果忽略。
 - 完成度：测试实现与静态核对完成，运行验证待反馈（80%）。
+
+
+## Increment 3008 — 六层嵌套 Array Forall 第三十元素 Stop 跨二十一轮外围迭代
+- [x] 在现有 `vm/vm_test.go` 复用第二十九元素回归结构，新增第三十元素触发 Stop 的相邻边界用例；内层数组在 319 后追加 330。
+- [x] 保持六层嵌套 Array Forall 与二十一轮外围迭代，验证前二十九个元素被消费、330 被保留，以及操作数对象数量、stopped 标记、sentinel 97、执行栈清理、backing slots 清零和 context 引用释放。
+- [x] 同模块测试继续集中在 `vm/vm_test.go`；不新增测试文件，不修改生产代码。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行已反馈通过的测试，CI 结果忽略。
+- 完成度：测试实现与静态核对完成，运行验证待反馈（80%）。
