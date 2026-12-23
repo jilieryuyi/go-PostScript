@@ -18944,3 +18944,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修复 `vm/vm_forall_stop_regression_test.go` 中内层 Array Forall 数组复合字面量结束处缺失的逗号；保留后续 `stopOnTwoHundredThirtyThirdElement` 过程元素。
 - [x] 静态确认修复位置与下一数组元素之间的复合字面量分隔符。
 - [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不重复执行；CI 结果忽略。
+
+- [x] 进一步修正 Go 多行复合字面量：在内层数组最后一个元素 `2563` 后添加尾随逗号，并将 `[]object.Object`、`ArrayFrom` 调用和外层 `object.Object` 的闭合符号分行，避免误把逗号放在外层元素之后。
+- [ ] 等待重新执行全量 Go 测试确认构建通过；本轮未运行测试，CI 结果忽略。
