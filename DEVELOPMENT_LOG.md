@@ -11477,3 +11477,8 @@
 2026-12-23 — Corrected status bookkeeping: the user's full-suite pass report preceded Increment 2976, so Increment 2976 remains VALIDATION PENDING (80%). Increment 2974 repair and Increment 2975 remain VERIFIED / 100% based on the reported pass. CI ignored.
 
 2026-12-23 — Increment 2977 implemented: added third-element Stop regression across twenty outer iterations (101 through 2020) to existing vm/vm_test.go, with 160 explicit expected OperandStack objects and execution-stack cleanup assertions. Validation pending (80%); no production changes or new test files; CI ignored.
+
+
+2026-12-23 — User reported `go test ./... -count=1 -v -timeout 300s` fully passed after Increment 2977. Marked Increment 2976 and Increment 2977 VERIFIED / 100%; no rerun performed, CI ignored.
+
+2026-12-23 — Increment 2978 implemented: added fourth-element Stop regression across twenty outer iterations (101 through 2020) to existing vm/vm_test.go, with 160 explicit expected OperandStack objects, corrected work budget 4096, interpreter stack limit 1024, and execution-stack cleanup assertions. Validation pending (80%); no production changes or new test files; CI ignored.
