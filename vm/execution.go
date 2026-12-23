@@ -75,6 +75,7 @@ type executionMarker struct {
 	increment object.Object
 	limit     object.Object
 	values    []object.Object
+	valuesOwned bool
 	index     int
 	width     int
 }
@@ -146,9 +147,12 @@ func (s *ExecutionStack) pushProcedureScope(marker *executionMarker) error {
 	// Keep the procedure object itself shared: Repeat intentionally snapshots
 	// its current children for each subsequent iteration.
 	scheduledMarker := *marker
-	// Forall owns an iteration snapshot; detach its backing array so later
-	// mutation of the caller's marker cannot rewrite already-scheduled work.
-	scheduledMarker.values = append([]object.Object(nil), marker.values...)
+	// Detach the caller-owned snapshot once. Continuations then share this
+	// execution-stack-owned immutable slice instead of copying it per iteration.
+	if marker.kind == markerForall && !marker.valuesOwned {
+		scheduledMarker.values = append([]object.Object(nil), marker.values...)
+		scheduledMarker.valuesOwned = true
+	}
 	s.values[start] = markerObject(&scheduledMarker)
 	for n := range children {
 		s.values[start+1+n] = children[len(children)-1-n]
