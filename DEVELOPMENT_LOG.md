@@ -10217,3 +10217,11 @@
 - Swapped the expected `false, 32` pair to `32, false` in both repeat iterations. Operand count remains 54.
 - Only existing vm/vm_test.go changed; no production code or new test files. Awaiting full-suite feedback; CI ignored.
 - Commit: `2cf6f8109f8ed8970907a0639f86cb5654852644`.
+
+
+## 2026-12-23 — Increment 2697: clarify stopped-scope completion comments
+
+- Reviewed the latest forall/stopped/repeat fixture against `operatorExit` and `ExecutionStack.removeNearestMarker`. Correct semantics: exit removes the nearest forall marker and pending work above it; stopped markers below it remain and complete normally.
+- Updated the stale/misleading comments for all twelve stopped levels to describe normal completion and post-stopped continuation. No fixture or assertion changes, no production code changes, no new files.
+- Commit: `f360942ee665fb708abab0e96374fea60efd3d3d`.
+- Awaiting user full-suite feedback; local tests not run, CI ignored.
