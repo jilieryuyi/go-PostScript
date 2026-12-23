@@ -16163,9 +16163,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ### Increment 2926 — Six-level nested Array Forall / first-element Stop across four outer iterations
-- [ ] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesFourOuterIterations` to existing `vm/vm_test.go`.
-- [ ] Verify Stop on the first inner element 11 unwinds six nested Array Forall scopes and all four outer iterations resume.
-- [ ] Keep inner fixture exactly [11, 22, 33, 44] and assert exact OperandStack order, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesFourOuterIterations` to existing `vm/vm_test.go`.
+- [x] Verify Stop on the first inner element 11 unwinds six nested Array Forall scopes and all four outer iterations resume.
+- [x] Keep inner fixture exactly [11, 22, 33, 44] and assert exact OperandStack order, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] User-reported local `go test ./... -count=1 -v -timeout 300s` passed; VERIFIED / 100%. CI ignored.
+- Completion: 100%.
+
+
+### Increment 2927 — Six-level nested Array Forall / first-element Stop across five outer iterations
+- [ ] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesFiveOuterIterations` to existing `vm/vm_test.go`.
+- [ ] Verify Stop on the first inner element 11 unwinds six nested Array Forall scopes and all five outer iterations resume (101, 202, 303, 404, 505).
+- [ ] Keep inner fixture exactly [11, 22, 33, 44] and assert exact OperandStack order, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack for all five iterations.
 - [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: implementation pending validation.
