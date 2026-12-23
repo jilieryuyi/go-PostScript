@@ -74747,7 +74747,7 @@ func TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesFourOuterIter
 			{Kind: object.IntegerKind, Value: int64(33)},
 			{Kind: object.IntegerKind, Value: int64(44)},
 		})},
-		stopOnFourthElement,
+		stopOnFirstElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 
