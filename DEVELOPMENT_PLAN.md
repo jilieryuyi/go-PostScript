@@ -14316,7 +14316,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 增加不支持的 FileKind 与标量参数用例。
 - [x] 对 readonly、executeonly、noaccess 分别覆盖全部用例，断言报错且完整操作数栈不变。
 - [x] 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；验证完成，不重复运行，忽略 CI。
 - 计划：`docs/plans/2026-12-23-access-restriction-malformed-operands-increment-2770.md`。
 - 测试提交：`547a516e91c64b7580c5a07fd6da9cf0a15e3436`。
+- 完成度：100%。
+
+## Increment 2771 — Procedure 访问限制在别名间传播
+- [x] 审计 Procedure 使用稳定共享的 object.Identity 保存访问权限。
+- [x] 新增 readonly、executeonly、noaccess 表驱动测试。
+- [x] 每个用例在限制权限前复制 Procedure 别名，验证别名仍共享同一 Identity 并观察到新权限。
+- [x] 验证操作数栈保留原 Procedure identity 和预期深度。
+- [x] 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- 计划：`docs/plans/2026-12-23-procedure-access-alias-propagation-increment-2771.md`。
+- 测试提交：`9bd4c1a374426ba10cd61a1fe8ea7ae9a33a1e83`。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
