@@ -13812,3 +13812,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Test commit: `c5978d9628c1abb40064a2b015ee5283a867d0c8`.
 
 - Follow-up repair: corrected the operand-mismatch `Fatalf` arguments so the depth value is supplied for `%d`; fix commit `9353baf22951139e94278a40a8af192b625481a6`. Awaiting user rerun; validation remains pending.
+
+
+### Increment 2708 — validation complete
+- [x] User confirmed the full go test ./... -count=1 -v -timeout 300s run passed after the formatting fix was synchronized; no rerun.
+- [x] Marked the 13/16/32-depth for-exit regression and its runtime validation complete.
+- Completion: 100%. CI ignored.
+
+### Increment 2709 — deep for exit preserves outer loop, repeat, and forall
+- [x] Added one table-driven regression to existing vm/vm_test.go for 13, 16, and 32 nested stopped scopes.
+- [x] The for-targeted exit runs inside a repeat nested in forall; after all stopped scopes complete, both repeat iterations and both forall values continue, then the outer loop resumes and exits normally.
+- [x] Asserted exact operand order/depth, discarded post-exit work, empty execution stack, cleared backing slots, and nil context execution-stack reference.
+- [x] No production changes and no new test file.
+- [ ] Await user full Go test feedback; no local test execution. CI ignored.
+- Test commit: c9cd361bd3ca949684c2e65d702869504e1f5fe6.
+- Completion: implementation/static review complete; runtime validation pending (about 80%).
