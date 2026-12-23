@@ -66694,7 +66694,7 @@ func TestStopInsideNestedArrayForallPreservesOuterLoopContinuation(t *testing.T)
 			{Kind: object.NameKind, Value: "stop", Executable: true},
 		}},
 		{Kind: object.NameKind, Value: "if", Executable: true},
-		// A non-stopping iteration must discard its current byte; the
+		// A non-stopping iteration must discard its current element; the
 		// stopping iteration unwinds before reaching this pop.
 		{Kind: object.NameKind, Value: "pop", Executable: true},
 	}}
@@ -66706,7 +66706,7 @@ func TestStopInsideNestedArrayForallPreservesOuterLoopContinuation(t *testing.T)
 	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		innerForall,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		// stop leaves the interrupted Forall's current byte on the operand
+		// stop leaves the interrupted Forall's current element on the operand
 		// stack and pushes the stopped result; discard both, preserving the
 		// outer Loop counter for the following add.
 		{Kind: object.NameKind, Value: "pop", Executable: true},
