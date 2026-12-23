@@ -8662,3 +8662,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Preserve six-level nesting, 21 outer iterations, stack and cleanup invariants.
 - [ ] Await user test feedback; CI ignored.
 - Plan: `docs/plans/2026-12-23-vm-nested-forall-stop-149th-element-increment-3127.md`.
+
+
+## Increment 3127 — IMPLEMENTED / VALIDATION PENDING / 80%
+- [x] 149th inner Array forall element (1639) Stop regression added to `vm/vm_forall_stop_regression_test.go`.
+- [x] Preserved prior 148 elements, six-level nesting, 21 outer iterations, and stack/cleanup invariants.
+- [x] No production code change and no new test file.
+- [ ] Await user test feedback. CI ignored.
+- Plan: `docs/plans/2026-12-23-vm-nested-forall-stop-149th-element-increment-3127.md`.
