@@ -14764,3 +14764,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划：`docs/plans/2026-12-23-vm-forall-stopped-nested-array-budget-increment-2807.md`。
 - 测试提交：`6b8368b2051e1b1e37766a979d23a0773c5ea557`。
 - 完成度：回归实现和静态审查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2807 — nested executable-array budget exhaustion across Forall and Stopped scopes
+- [x] 用户反馈 Increment 2806 Forall+Loop 组合回归及全量测试通过；标记 Increment 2806 为 100%，未重复运行测试。
+- [x] 根据用户指出的 Forall+Loop 失败（迭代元素残留在 operand stack 顶部），修正 Forall+Loop 与 Forall+Stopped 两个新用例：在进入嵌套控制结构前显式执行 `pop`，确保后续 operand stack 断言只检查 nested-array 结果。
+- [x] 静态检查两个 fixture 的执行顺序、budget 耗尽断言、部分数组结果顺序和 scope cleanup。
+- [ ] 等待修复后的全量 Go 测试反馈；不自行运行或重复执行用户测试。
+- 测试/修复提交：`6b8368b2051e1b1e37766a979d23a0773c5ea557`、`c6e32276198ffce942e210fa38ae39cfb8b3b061`。
+- 计划：`docs/plans/2026-12-23-vm-forall-stopped-nested-array-budget-increment-2807.md`。
+- 完成度：修复及静态审查完成，运行验证待反馈（约 90%）。
