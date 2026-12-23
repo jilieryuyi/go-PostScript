@@ -20,5 +20,5 @@ Verify that Stop from the first item of the innermost Array Forall unwinds four 
 - [x] User confirms Increment 2857 full-suite test passes; mark VERIFIED / 100%.
 - [x] Added the four-level nested Array Forall / outer Loop regression to existing `vm/vm_test.go`.
 - [x] No production code changed and no new test file created.
-- [x] User confirms full `go test ./... -count=1 -v -timeout 300s` passes; runtime verification accepted.
-- Status: VERIFIED / 100%. No test rerun performed.
+- [ ] Re-run full suite after correcting cleanup of all four interrupted Forall elements plus the stopped result.
+- Status: implementation corrected; runtime verification pending.
