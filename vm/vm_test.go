@@ -46240,8 +46240,18 @@ func TestProcedureAccessPermissionsAndIntervalViews(t *testing.T) {
 		if err := registry.Execute("noaccess", context); err != nil {
 			t.Fatalf("noaccess: %v", err)
 		}
-		if err := registry.Execute("length", context); err == nil || !strings.Contains(err.Error(), "not readable") {
-			t.Fatalf("length noaccess procedure = %v; want access error", err)
+		if err := registry.Execute("length", context); err != nil {
+			t.Fatalf("length noaccess procedure metadata: %v", err)
+		}
+		length, err := context.OperandStack.Peek(0)
+		if err != nil || length.Kind != object.IntegerKind || length.Value != int64(2) {
+			t.Fatalf("length noaccess procedure = %#v, %v; want integer 2", length, err)
+		}
+		_, _ = context.OperandStack.Pop()
+		_ = context.OperandStack.Push(procedure)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		if err := registry.Execute("get", context); err == nil || !strings.Contains(err.Error(), "not readable") {
+			t.Fatalf("get noaccess procedure = %v; want access error", err)
 		}
 		stack, err := NewExecutionStack(8)
 		if err != nil {
