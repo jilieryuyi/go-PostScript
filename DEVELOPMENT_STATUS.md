@@ -6867,3 +6867,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户反馈全量 Go 测试；此处未执行测试。
 - 测试提交：`6118e35f7a936a6ff415b478b017554212da1491`。
 - 完成度：实现和静态审查完成，运行验证待反馈（约 90%）。
+## Increment 2786 — IMPLEMENTED / VALIDATION PENDING
+- [x] 修复 forall 回归测试夹具：将 forallBody 从立即执行的 Executable ArrayKind 改为 ProcedureKind/Children。
+- [x] 复核 repeat 回归测试夹具在 main 上已使用 ProcedureKind/Children；补充操作数契约注释。用户报告的残留 count=3 与当前 main 的过程体构造不一致，需在同步最新提交后复测确认。
+- [x] 未修改生产代码；未新增测试文件；CI 忽略。
+- [ ] 等待用户反馈全量 Go 测试。
+- 测试提交：`c523f3155ae2d4b60070f90dea09caeeeb12710d`。
+- 完成度：夹具修复及静态核对完成，运行验证待反馈（约 90%）。
