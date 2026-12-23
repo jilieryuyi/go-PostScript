@@ -10360,3 +10360,10 @@
 - 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayForErrorRestoresControlScopeAndAllowsReuse`。覆盖 for marker 和 nested array pending work 清理、dictionary stack 回滚、backing slots 清零、caller execution stack/sentinel 恢复、guard 释放及 Interpreter 重用。
 - 无生产代码修改、无新增测试文件；本轮全量测试尚待用户反馈。
 - 测试提交：`214e764c0700e59f9ad40facd2ad64039b87d63d`。
+ 
+## 2026-12-23 — Increment 2789 verified; Increment 2790 implemented
+- 用户确认 Increment 2789 新增 `for` marker nested executable-array 错误恢复回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。将 Increment 2789 标记为 100%，未重复运行测试，忽略 CI。
+- 复核 `operatorStopped` 与执行循环中的 `markerStopped` 完成路径，并检查已有 stop-then-execution-error 回归。既有用例在成功执行 `stop` 后再触发外层错误，未覆盖 stopped procedure 内部嵌套 executable array 触发普通运行期错误、且 stopped marker 仍待清理的路径。
+- 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayErrorRestoresStoppedScopeAndAllowsReuse`。测试断言 ErrUndefinedName、已完成结果保留、临时字典作用域回滚、stopped marker 和后续对象清理、execution backing slots 清零、caller stack/sentinel 恢复、guard 释放及 Interpreter 重用。
+- 无生产代码修改、无新增测试文件；本轮测试待用户反馈。
+- 测试提交：`3d62312719b188f5c4c97987b887ee8c7a8ee5e9`。
