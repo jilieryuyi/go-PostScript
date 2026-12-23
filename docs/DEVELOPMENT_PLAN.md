@@ -9361,6 +9361,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 每种输入均验证返回对应输入错误，composite 与 procedure 两个操作数保持原样及原顺序。
 - [x] 每种输入均验证执行栈中的 pending sentinel 保留，拒绝路径未创建 continuation 或破坏已有工作。
 - [x] 仅修改既有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
-- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成。
 - 测试提交：`aa8f746baece241a2e6045897662b4775749a593`。
+- 完成度：100%。
+
+
+## Increment 2753 — forall 执行期间修改源 String 时保持初始字节快照
+- [x] 审查 Array 与 Dictionary 已有“回调修改源 composite 但迭代继续使用初始快照”的测试，发现可变 String 缺少对应的端到端回归。
+- [x] 在既有 `vm/vm_test.go` 增加 `TestForallUsesSnapshotWhenProcedureMutatesSourceString`，通过回调中的 `put` 修改源 String 的首字节。
+- [x] 断言迭代结果仍为初始字节序列 `A, Z`，同时源 String 确实变为 `BZ`，证明快照与源存储分离。
+- [x] 仅修改既有测试文件，无新文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- 测试提交：`63388835e308b67c24097939e67befe2a5b3ae68`。
 - 状态：回归用例完成，运行验证待反馈；完成度约 90%。
