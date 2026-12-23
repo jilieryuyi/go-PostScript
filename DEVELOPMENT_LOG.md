@@ -10637,3 +10637,10 @@
 - 修正 `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterExecutableArrayContinuation`：预期由 17 项调整为 13 项。两轮迭代中 11、22 已被回调 pop 消费，Stop 在 33 触发时不应将 11、22 保留在 OperandStack 预期中。
 - 保留 101/202 外层迭代、31/41 嵌套迭代、33、stopped=true、97 及末尾 sentinel 909 的顺序断言，并保留执行栈清理断言。
 - 仅修改既有 `vm/vm_test.go` 与开发状态/日志；无生产代码修改、无新增测试文件；不自行运行测试，等待用户反馈；CI 忽略。
+
+
+## 2026-12-23 — Correct Increment 2870 enclosing-procedure operand expectation
+- 用户反馈 Increment 2869/2870 两个四层嵌套 Array Forall 第三元素 Stop 用例的实际 OperandStack 深度均为 13，旧预期为 17。
+- 复核远端 main：外层 executable-array 用例已经修正为 13；enclosing-procedure 用例仍保留两轮已被 callback pop 消费的 11、22，因此错误地期望 17 项。
+- 将 enclosing-procedure 用例两轮中的 11、22 从预期 OperandStack 移除，保留 101/202、31/41、33、stopped=true、97 和 sentinel 919，预期深度调整为 13。
+- 仅修改既有 `vm/vm_test.go` 与开发计划/状态/日志；无生产代码修改、无新增测试文件。本轮不自行运行测试，等待用户全量测试反馈；CI 忽略。
