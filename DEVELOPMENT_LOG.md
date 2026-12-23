@@ -10393,3 +10393,12 @@
 - 断言 panic 上下文、已完成 operand prefix 保留、临时字典作用域回滚、stopped marker/pending work/backing slots 清理、caller stack/sentinel 恢复、guard 释放及 Interpreter 重用。
 - 无生产代码修改、无新增测试文件；本轮全量测试等待用户反馈。
 - 测试提交：`92b4b0f14204ae5a188cec554b4d3be146b55ce8`。
+
+
+## 2026-12-23 — Increment 2793 verified; Increment 2794 implemented
+- 用户确认 Increment 2793 的 stopped marker + nested executable-array operator panic 回归后，全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。标记 Increment 2793 为 100%，不重复运行测试，忽略 CI。
+- 继续检查控制 marker 的 panic 覆盖：已有 for marker 下 nested executable-array 普通错误回归（Increment 2789），repeat marker 下 callback panic（Increment 2792）及 stopped marker 下 callback panic（Increment 2793），但缺少 for marker 下 callback panic 的组合回归。
+- 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayOperatorPanicUnwindsForScopeAndAllowsReuse`，在 for body 中通过 nested executable array 调用故意 panic 的注册 operator。
+- 断言 for 迭代值消费、panic 上下文、已完成 operand prefix 保留、临时字典作用域回滚、marker/pending work/backing slots 清理、caller stack/sentinel 恢复、guard 释放及 Interpreter 重用。
+- 无生产代码修改、无新增测试文件；本轮全量测试等待用户反馈。
+- 测试提交：`77db8cdabad358c022386b86801bac7d1504aa1a`。
