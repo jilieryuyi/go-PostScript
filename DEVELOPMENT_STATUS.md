@@ -7643,3 +7643,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported local `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
 - Completion: 80%.
+
+
+## Increment 2944 — VALIDATION PENDING (test expectation corrected)
+- [x] Fixed the expected stack ordering reported at operand 74: the 1010 result group now completes before the 1111 group begins.
+- [x] Expected stack now contains eleven complete groups (88 objects); no production changes and no new test files.
+- [ ] Await user-reported full-suite rerun after correction.
+- Completion: correction committed; runtime validation pending.
