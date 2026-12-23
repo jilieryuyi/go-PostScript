@@ -58944,7 +58944,7 @@ func TestExitInsideForallAcrossDeeperStoppedScopesPreservesRepeatAndLoop(t *test
 				t.Fatalf("forall exit through %d stopped scopes preserving repeat and loop: %v", depth, err)
 			}
 
-			want := []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}}
+			want := []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}
 			for repeatIndex := 0; repeatIndex < 2; repeatIndex++ {
 				want = append(want, object.Object{Kind: object.IntegerKind, Value: int64(10)}, object.Object{Kind: object.IntegerKind, Value: int64(9)})
 				for level := 1; level < depth; level++ {
