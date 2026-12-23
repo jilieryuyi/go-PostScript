@@ -15492,10 +15492,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-preserves-outer-loop-increment-2858.md`.
 
 
-## Increment 2858 — VERIFIED / 100%
-- [x] User confirms `go test ./... -count=1 -v -timeout 300s` passes; four-level nested Array Forall Stop preserves the outer Loop continuation through its two iterations and explicit exit.
-- [x] Final counter, execution-stack cleanup, zeroed backing slots, and context stack detachment covered.
-- [x] No production code changes, no new test file; CI ignored. No redundant test rerun.
+## Increment 2858 — corrected; verification pending
+- [x] Fixed test cleanup: Stop from four nested Forall scopes leaves four interrupted current elements plus the stopped result; remove all five before updating the outer Loop counter.
+- [x] No production code changes or new test files; CI ignored.
+- [ ] Await user-provided full-suite result after the correction.
 
 ## Increment 2859 — Second-element Stop preserves four-level outermost Array Forall continuation
 - [x] Reviewed existing first-element Stop coverage; added distinct second-element Stop position.
@@ -15505,3 +15505,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuses existing test file; no production changes or new test files; CI ignored.
 - [ ] Await user-provided full-suite result; do not rerun preemptively.
 - Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-outermost-continuation-increment-2859.md`.
+
+- Increment 2858 follow-up: `vm/vm_test.go` cleanup correction committed; the previously reported full-suite result is superseded for this test and must be revalidated.
