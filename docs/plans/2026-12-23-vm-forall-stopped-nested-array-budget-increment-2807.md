@@ -24,10 +24,10 @@ Existing coverage tests Forall and Stopped nested-array error/budget behavior se
 - [x] Add `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallStoppedScopesAndAllowsReuse` to `vm/vm_test.go`.
 - [x] Statically review fixture nesting, including the Forall iteration operand at stack index zero, followed by nested-array results, budget boundary, partial-array ordering, scope cleanup, and reuse assertions.
 - [x] Correct the paired Forall+Loop fixture to discard its iteration operand before checking nested-array results at operand-stack index zero.
-- [ ] Await user full-suite validation.
+- [x] User confirmed the full `go test ./... -count=1 -v -timeout 300s` suite passed; no rerun performed.
 
 ## Status
-Regression committed and statically reviewed; runtime verification pending.
+Regression committed and statically reviewed; runtime verification passed by user-reported full-suite result (100%).
 
 ## Commit
 - Test implementation: `6b8368b2051e1b1e37766a979d23a0773c5ea557`.
