@@ -17,8 +17,8 @@ Increment 2746 added an initialization-overflow regression with one pre-existing
 - [x] Increment 2746 full-suite validation recorded from user feedback; no test rerun.
 - [x] Exact-capacity pending-work regression added to `vm/vm_test.go`.
 - [x] Change committed directly to `main`: `eceedb44a728a6faa8e7d7519cd7717cabf48378`.
-- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`; do not rerun a test the user has already executed.
-- Completion: implementation and static review complete; runtime validation pending (about 90%).
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; runtime validation complete, and the test was not rerun.
+- Completion: 100%; regression coverage and user-reported full-suite validation complete.
 
 ## Constraints
 
