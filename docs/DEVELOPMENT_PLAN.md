@@ -10128,3 +10128,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 复用既有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件。
 - [ ] 等待修复后的全量 Go 测试反馈；忽略 CI。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
+
+
+## Increment 3384 — Six-level nested Array Forall Stop at 5060
+- [x] 在既有 5049 源值后追加 5060，并将 Stop predicate/OperandStack 对应预期同步为 5060。
+- [x] 复用现有 VM 回归测试文件，保留 21 轮外围迭代和完整清理断言。
+- [ ] 等待用户全量 Go 测试反馈；同时复验 3382/3383 预期值修复；忽略 CI。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
