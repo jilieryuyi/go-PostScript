@@ -14215,11 +14215,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修正 arrayLength 与 operatorMaxLength：四种访问模式均可读取元数据。
 - [x] 更新回归测试 TestDictionaryLengthMetadataAvailableAcrossAccessModes，覆盖四种访问模式、结果值、操作数栈及字典状态不变。
 - [x] 保留 get/forall 等内容读取路径的 ExecuteOnly/NoAccess 权限限制。
-- [x] 用户反馈后续全量测试曾通过；本轮因 2762 新增断言暴露语义冲突，已修正，等待重新反馈。
+- [x] 用户确认最新全量测试全部通过；本增量验证完成，不重复运行。
 - 计划：docs/plans/2026-12-23-dictionary-length-access-increment-2761.md。
 - 原始修复提交：6367bfa5539d7a0424f0569e4f914555248fe755。
 - 语义修正提交：da002c6312feeefc7964eca037586804b14a49d4。
-- 完成度：实现已修正，重新验证待反馈（约 90%）。
+- 完成度：100%。
 
 ## Increment 2762 — 字典栈与访问权限边界审计
 - [x] 审计 currentdict/systemdict/userdict：只返回字典引用，不读取条目；后续 get 仍执行访问权限检查；length/maxlength 公开元数据可读。
@@ -14229,7 +14229,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在 vm/vm_test.go 增加 TestDictionaryIntrospectionPreservesUnreadableAccess，覆盖 currentdict/systemdict/userdict/dictstack 对 ExecuteOnly/NoAccess 字典的引用返回、length 元数据可读及 get 内容读取拒绝。
 - [x] 修正 length/maxlength 元数据语义冲突；未新增测试文件。
 - [x] 修复 `TestDictionaryOperatorsRejectUnreadableStringKeysAtomically` 中 `beforeOperands` 未声明导致的构建失败；快照在操作符执行前捕获，提交 `3c09fa9d806e9dab58859882e5deb3667cb9c54e`。
-- [ ] 等待用户反馈全量 go test ./... -count=1 -v -timeout 300s；不重复执行用户已运行的测试。忽略 CI。
+- [x] 用户确认最新全量 go test ./... -count=1 -v -timeout 300s 全部通过；验证完成，不重复运行。忽略 CI。
 - 计划：docs/plans/2026-12-23-dictionary-stack-access-audit-increment-2762.md。
 - 测试提交：5ebd17dbb48c20d493646ed35e6ed473f208c40a。
-- 完成度：审计和回归测试已提交，运行验证待反馈（约 90%）。
+- 完成度：100%。
+
+
+## Increment 2763 — 过程数组 length 元数据访问权限
+- [x] 审计发现 `arrayLength` 对 ProcedureKind 单独调用 `requireProcedureReadable`，与普通数组、字符串及字典公开长度元数据语义不一致。
+- [x] 修改为仅验证过程存储结构有效；ExecuteOnly/NoAccess 仍禁止读取过程元素及执行 NoAccess 过程。
+- [x] 新增 `TestProcedureLengthMetadataAvailableAcrossAccessModes`，覆盖四种访问模式、length 结果、访问属性不变、get 读取权限和失败原子性。
+- [x] 更新既有 NoAccess 过程测试，明确 length 元数据可读而 get/exec 仍拒绝。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已完成的测试，忽略 CI。
+- 计划：`docs/plans/2026-12-23-procedure-length-metadata-access-increment-2763.md`。
+- 生产提交：`0a8590b2a1ed7b1300a19cd1d870af9d48f920a1`；测试提交：`2dc913400ebf6b13c371f08c1550a29dd1b96d8d`、`5450230b1468f120c82fdaa8f78e0c6ccdf73722`。
+- 完成度：实现与回归覆盖已提交，运行验证待反馈（约 90%）。
