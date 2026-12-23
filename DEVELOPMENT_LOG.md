@@ -10948,3 +10948,13 @@
 - 仅修改既有 `vm/vm_test.go` 与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
 - 测试提交：`5dbe1f9163d96b39bfcf5c3c2169539d09019f46`。
 - Increment 2900 完成度：80%（实现与远程静态检查完成，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2900 verified; Increment 2901 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2900 六层嵌套 Array Forall 第二元素 Stop 后保留 enclosing procedure continuation，标记 VERIFIED / 100%，不重复执行测试，CI 忽略。
+- 新增 Increment 2901：六层嵌套 Array Forall 第二元素触发 Stop，验证外层 executable Array continuation。
+- 在既有 `vm/vm_test.go` 中新增 `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesOuterExecutableArrayContinuation`。基于四层嵌套 / 第二元素 Stop / executable Array 场景增加两层 Array Forall；验证停止元素 22 后跳过剩余内层元素，恢复 executable-array forall body 并继续处理源数组第二项。
+- 精确断言两个外层源元素 101、202、六层当前元素 61/21/31/41、停止元素 22、stopped=true、sentinel 97 和末尾 909 的 OperandStack 顺序；并检查 ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 仅修改既有 `vm/vm_test.go` 与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
+- 测试提交：`dc815bef4b0decb65f022e425263ebdaf85321df`。
+- Increment 2901 完成度：80%（实现与远程静态检查完成，运行验证待用户反馈）。
