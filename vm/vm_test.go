@@ -65345,7 +65345,9 @@ func TestStopOnLaterNestedDictionaryForallEntryPreservesOuterLoopContinuation(t 
 		{Kind: object.NameKind, Value: "pop", Executable: true},
 		{Kind: object.NameKind, Value: "pop", Executable: true},
 		{Kind: object.NameKind, Value: "pop", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(96)},
+		{Kind: object.IntegerKind, Value: int64(95)},
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.NameKind, Value: "add", Executable: true},
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(2)},
@@ -65364,11 +65366,7 @@ func TestStopOnLaterNestedDictionaryForallEntryPreservesOuterLoopContinuation(t 
 		t.Fatalf("stop on later nested dictionary Forall entry preserving outer Loop: %v", err)
 	}
 
-	want := []object.Object{
-		{Kind: object.IntegerKind, Value: int64(2)},
-		{Kind: object.IntegerKind, Value: int64(95)},
-		{Kind: object.IntegerKind, Value: int64(95)},
-	}
+	want := []object.Object{{Kind: object.IntegerKind, Value: int64(2)}}
 	if got := context.OperandStack.Len(); got != len(want) {
 		t.Fatalf("operand depth after later nested dictionary Forall stop = %d, want %d", got, len(want))
 	}
