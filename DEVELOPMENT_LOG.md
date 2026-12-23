@@ -10499,3 +10499,10 @@
 - 扩展检查发现同一文件另有 `TestStopInsideNestedDictionaryForallPreservesOuterDictionaryForallContinuation` 重复声明；分别来自早期已有回归与后续增量新增回归。
 - 保留所有测试逻辑和断言，仅为较新的两条测试名增加 `Increment2836`、`Increment2837` 后缀。对整个测试文件扫描 `Test*` 函数名，确认无重复声明。
 - 未修改生产代码、未新增文件；修复提交：`673cc638c892f91c09eda2cf6975cd80485f5343`。等待用户重新反馈全量测试，本轮未自行执行。CI 忽略。
+
+## 2026-12-23 — Increment 2837 verified; Increment 2838 implemented
+- 用户确认主分支同步后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，Increment 2837 的 Dictionary/Dictionary 嵌套 Stop 回归与重复声明修复均通过；标记为 100%，未重复执行测试，忽略 CI。
+- 延续 Forall 嵌套 Stop 组合矩阵，补齐 String/String 同类型嵌套：外层字符串 `XY` 的每轮执行内层字符串 `AB` 的 Forall，第二个内层字节触发 Stop，验证 stopped 捕获后外层继续下一字节。
+- 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterStringForallContinuation`，覆盖精确 OperandStack、ExecutionStack/backing slots/context stack 清理。
+- 无生产代码修改、无新增测试文件；Increment 2838 等待用户全量测试反馈，本轮未自行运行。CI 忽略。
+- 测试提交：`c4b9b554c1890bb20b50fba0faaf30b6ca478e12`。
