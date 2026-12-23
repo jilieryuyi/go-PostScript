@@ -10548,3 +10548,11 @@
 - 将既有测试的清理从一次 `pop` 改为两次，分别移除 stopped 布尔结果和中断时残留的 Forall 字节，保留 Loop 计数器供 `add` 使用。
 - 只修改 `vm/vm_test.go` 既有用例与开发计划/日志，无生产代码变更、无新增测试文件。本轮未自行运行 Go 测试，等待用户反馈；CI 忽略。
 - 测试修正提交：`000de3250b9e35a2077ec21d3316a798b9965159`。
+
+
+## 2026-12-23 — Increment 2841 String Forall callback stack cleanup (round 3)
+- 用户反馈两次 pop 后测试不再在 add 处下溢，但最终 operand stack depth 为 3（期望 1）。
+- 追踪发现非停止分支处理首字节 A 后没有清理该迭代元素；回调继续到第二字节 B 并 Stop，因此首字节残留跨越 stopped 作用域。
+- 在现有 stopOnSecondByte 回调中，于 if stop 后增加 pop：正常的 A 分支清理自身迭代字节；B 分支执行 stop 并展开 stopped scope，不会执行后续 pop。stopped 外层仍两次 pop，清理 B 与 true，保留 Loop 计数器。
+- 仅修改 vm/vm_test.go 与计划/日志，无生产代码修改、无新增文件；本轮不自行运行测试，等待用户反馈；忽略 CI。
+- 测试修正提交：3c84a6db4a1c04c9bd24b2dae97c01621ca71d08。
