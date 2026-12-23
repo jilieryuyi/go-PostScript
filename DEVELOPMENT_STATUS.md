@@ -7847,7 +7847,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Asserts seventeen eight-object result groups (136 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Increased operand capacity to 256 to accommodate all 136 expected results.
 - [x] No production changes and no new test files; CI ignored.
-- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed.
 - Completion: 100%.
 
 
@@ -7857,7 +7857,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Asserts seventeen eight-object result groups (136 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Increased operand capacity to 256 to accommodate all 136 expected results.
 - [x] No production changes and no new test files; CI ignored.
-- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed.
 - Completion: 100%.
 
 
@@ -7866,6 +7866,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Covers fourth-element 44 Stop across seventeen outer values (101 through 1717); verifies 11, 22, and 33 are consumed and triggering value 44 is retained.
 - [x] Asserts seventeen eight-object result groups (136 objects), stopped results, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Increased operand capacity to 256 to accommodate all 136 expected results.
+- [x] Preserved the original sixteen-iteration fourth-element regression test alongside the seventeen-iteration case.
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
 - Completion: 80%.
