@@ -45789,6 +45789,78 @@ func TestCvxRejectsProcedureWithoutChildStorage(t *testing.T) {
 	}
 }
 
+func TestProcedureLengthMetadataAvailableAcrossAccessModes(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, tc := range []struct {
+		name       string
+		access     object.Access
+		readable   bool
+	}{
+		{name: "read-write", access: object.ReadWrite, readable: true},
+		{name: "read-only", access: object.ReadOnly, readable: true},
+		{name: "execute-only", access: object.ExecuteOnly, readable: false},
+		{name: "no-access", access: object.NoAccess, readable: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			identity := &object.Identity{}
+			if err := identity.SetAccess(tc.access); err != nil {
+				t.Fatal(err)
+			}
+			procedure := object.Object{
+				Kind: object.ProcedureKind,
+				Identity: identity,
+				Children: []object.Object{
+					{Kind: object.IntegerKind, Value: int64(17)},
+					{Kind: object.IntegerKind, Value: int64(23)},
+				},
+			}
+			context, err := NewExecutionContext(6, 2, 20)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(procedure); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute("length", context); err != nil {
+				t.Fatalf("length procedure with access %v: %v", tc.access, err)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != object.IntegerKind || got.Value != int64(2) {
+				t.Fatalf("length result = %#v, %v; want integer 2", got, err)
+			}
+			if identity.Access() != tc.access {
+				t.Fatalf("length changed procedure access to %v, want %v", identity.Access(), tc.access)
+			}
+
+			_, _ = context.OperandStack.Pop()
+			if err := context.OperandStack.Push(procedure); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
+				t.Fatal(err)
+			}
+			before := cloneObjectSliceForTest(context.OperandStack.values)
+			err = registry.Execute("get", context)
+			if tc.readable {
+				if err != nil {
+					t.Fatalf("get readable procedure: %v", err)
+				}
+				got, peekErr := context.OperandStack.Peek(0)
+				if peekErr != nil || got.Value != int64(17) {
+					t.Fatalf("get result = %#v, %v; want 17", got, peekErr)
+				}
+			} else {
+				if err == nil || !strings.Contains(err.Error(), "not readable") {
+					t.Fatalf("get unreadable procedure error = %v, want access error", err)
+				}
+				if !reflect.DeepEqual(context.OperandStack.values, before) {
+					t.Fatalf("failed get changed operands: before=%#v after=%#v", before, context.OperandStack.values)
+				}
+			}
+		})
+	}
+}
+
 func TestLengthRejectsProcedureWithoutChildStorage(t *testing.T) {
 	context, err := NewExecutionContext(4, 2, 20)
 	if err != nil {
