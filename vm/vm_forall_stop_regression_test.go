@@ -68664,7 +68664,7 @@ func TestStopOnFourHundredFiftyNinthElementInsideSixLevelNestedArrayForallPreser
 	if context.ExecutionStack != nil {
 		t.Fatalf("context execution stack after six-level nested Array Forall stop = %p, want nil", context.ExecutionStack)
 	}
-
+}
 
 func TestStopOnFourHundredSixtiethElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
 	context, err := NewExecutionContext(256, 4, 4194304)
