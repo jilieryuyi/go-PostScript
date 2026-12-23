@@ -9702,3 +9702,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - [x] 修正成功重试的 Flush 调用次数断言：两次失败与一次成功合计 3 次；host read 仍为 2 次。
 - 修正提交：`d5d3fe80ed1b58f54f1e90b43765b2a43b06add3`。
+
+
+## Increment 2747 — 深层嵌套 Array forall 外层 continuation 边界审查
+- [ ] 复核六层嵌套 Array forall + stop 的外层 continuation 迭代次数矩阵，重点核对 8/9 次边界与下一档覆盖。
+- [ ] 仅在确认存在行为缺口时扩展现有 vm/vm_test.go；不新增测试文件或 fixture，不重复等价场景。
+- [ ] 保留操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复断言。
+- [ ] Go 测试等待用户本地反馈；忽略 CI。
+- 状态：待审查；完成度 0%。
