@@ -7532,20 +7532,30 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: 100%.
 
 
-## Increment 2929 — IMPLEMENTED / VALIDATION PENDING
+## Increment 2929 — VERIFIED / 100%
 - [x] Added `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesSixOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers Stop on the second inner element 22 and six outer Array Forall iterations (101, 202, 303, 404, 505, 606).
 - [x] Retains inner fixture [11, 22, 33, 44]; verifies the first element 11 is consumed and the Stop-triggering second element 22 is retained in the expected stack sequence.
 - [x] Asserts six stopped results, six sentinels 97, exact OperandStack sequence, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; static checks passed; CI ignored.
-- [ ] Await user-provided full-suite validation; do not rerun preemptively.
-- Completion: implementation and static review complete; runtime validation pending (80%).
+- [x] Await user-provided full-suite validation; do not rerun preemptively.
+- Completion: 100%.
 
 
-## Increment 2930 — IMPLEMENTED / VALIDATION PENDING
+## Increment 2930 — VERIFIED / 100%
 - [x] Added `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesSixOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers Stop on the third inner element 33 and six outer Array Forall iterations (101, 202, 303, 404, 505, 606).
 - [x] Retains fixture [11, 22, 33, 44]; expected stack verifies 11 and 22 are consumed and 33 is retained for each outer iteration.
+- [x] Asserts six stopped results, six sentinels 97, exact OperandStack sequence, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] No production changes and no new test files; source-level consistency checks passed; CI ignored.
+- [x] Await user-provided full-suite validation; do not rerun preemptively.
+- Completion: 100%.
+
+
+## Increment 2931 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSixOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers Stop on the fourth/final inner element 44 and six outer Array Forall iterations (101, 202, 303, 404, 505, 606).
+- [x] Retains fixture [11, 22, 33, 44]; expected stack verifies 11, 22, and 33 are consumed and 44 is retained for each outer iteration.
 - [x] Asserts six stopped results, six sentinels 97, exact OperandStack sequence, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; source-level consistency checks passed; CI ignored.
 - [ ] Await user-provided full-suite validation; do not rerun preemptively.
