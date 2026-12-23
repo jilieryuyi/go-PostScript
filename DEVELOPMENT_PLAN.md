@@ -14211,23 +14211,23 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：100%。
 
 ## Increment 2761 — 字典 length/maxlength 访问权限
-- [x] 审查 arrayLength 的 dictionary 分支与 operatorMaxLength，发现两者此前未检查字典可读权限。
-- [x] 更新 length 与 maxlength：ReadWrite/ReadOnly 允许；ExecuteOnly/NoAccess 拒绝。
-- [x] 新增 TestDictionaryLengthOperatorsRequireReadableAccessAtomically，覆盖两个操作符、四种访问模式、成功结果、失败栈原子性及字典状态不变。
-- [x] 测试集中在 vm/vm_test.go；未新增测试文件。
-- [x] 用户反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；不重复执行。CI 忽略。
-- [x] 计划：docs/plans/2026-12-23-dictionary-length-access-increment-2761.md。
-- 生产提交：6367bfa5539d7a0424f0569e4f914555248fe755。
-- 测试提交：1b370449dc8b8385e5cb2ea1da60ef933d31af87。
-- 完成度：100%。
+- [x] 识别 length/maxlength 为字典公开元数据，不属于字典条目内容读取。
+- [x] 修正 arrayLength 与 operatorMaxLength：四种访问模式均可读取元数据。
+- [x] 更新回归测试 TestDictionaryLengthMetadataAvailableAcrossAccessModes，覆盖四种访问模式、结果值、操作数栈及字典状态不变。
+- [x] 保留 get/forall 等内容读取路径的 ExecuteOnly/NoAccess 权限限制。
+- [x] 用户反馈后续全量测试曾通过；本轮因 2762 新增断言暴露语义冲突，已修正，等待重新反馈。
+- 计划：docs/plans/2026-12-23-dictionary-length-access-increment-2761.md。
+- 原始修复提交：6367bfa5539d7a0424f0569e4f914555248fe755。
+- 语义修正提交：da002c6312feeefc7964eca037586804b14a49d4。
+- 完成度：实现已修正，重新验证待反馈（约 90%）。
 
 ## Increment 2762 — 字典栈与访问权限边界审计
 - [x] 审计 currentdict/systemdict/userdict：只返回字典引用，不读取条目；后续 length/get 仍执行访问权限检查。
 - [x] 审计 begin/forall：ExecuteOnly/NoAccess 字典在改变操作数或执行状态前被拒绝。
 - [x] 审计 end/countdictstack/dictstack：仅操作或报告字典栈结构；dictstack 返回引用并保留字典自身访问权限。
 - [x] 审计 dictionary copy：CopyFrom 在修改前检查源可读性和目标可写性；既有 VM 测试覆盖权限优先级与原子性。
-- [x] 在 vm/vm_test.go 增加 TestDictionaryIntrospectionPreservesUnreadableAccess，覆盖 currentdict/systemdict/userdict/dictstack 对 ExecuteOnly/NoAccess 字典的引用返回及后续 length 拒绝。
-- [x] 未发现需要修改生产代码的语义缺口；未新增测试文件。
+- [x] 在 vm/vm_test.go 增加 TestDictionaryIntrospectionPreservesUnreadableAccess，覆盖 currentdict/systemdict/userdict/dictstack 对 ExecuteOnly/NoAccess 字典的引用返回、length 元数据可读及 get 内容读取拒绝。
+- [x] 修正 length/maxlength 元数据语义冲突；未新增测试文件。
 - [ ] 等待用户反馈全量 go test ./... -count=1 -v -timeout 300s；不重复执行用户已运行的测试。忽略 CI。
 - 计划：docs/plans/2026-12-23-dictionary-stack-access-audit-increment-2762.md。
 - 测试提交：5ebd17dbb48c20d493646ed35e6ed473f208c40a。
