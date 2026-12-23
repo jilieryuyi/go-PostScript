@@ -17,8 +17,8 @@ Increment 2747 adds exact-capacity coverage for initial forall scheduling with o
 - [x] Increment 2747 full-suite validation recorded from user feedback; no test rerun.
 - [x] Added exact-capacity width-2 dictionary continuation regression to `vm/vm_test.go`.
 - [x] Committed directly to `main`: `9f4ab350a50ed8206170e3d125470d3472fbfe75`.
-- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`; do not rerun a test the user has already executed.
-- Completion: regression implementation and static review complete; runtime validation pending (about 90%).
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; runtime validation complete, and the test was not rerun.
+- Completion: 100%; regression coverage and user-reported full-suite validation complete.
 
 ## Constraints
 
