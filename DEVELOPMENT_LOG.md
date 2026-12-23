@@ -10348,3 +10348,9 @@
 - 保留原有字典作用域回滚、执行栈清理、调用方 execution stack/sentinel 恢复及 Interpreter 重用断言。仅修改现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
 - 等待用户全量测试反馈；未执行测试，忽略 CI。
 - 测试提交：`ada0a673b398aa8e6c7706dfd5eaa47052d4fb18`。
+## 2026-12-23 — Increment 2788 normalize nested control-scope fixtures
+- 用户反馈 forall/repeat/loop 三个 nested executable-array 错误恢复测试均在错误后得到 operand depth 0。复核确认 loop 过程体确实将结果整数直接交给 `dict`，而 `dict` 会消费该容量操作数。
+- 为避免三个夹具在临时字典初始化阶段混用预期结果值，统一改为先压入独立容量 `0`，执行 `dict begin`，再压入已完成结果值（27852/27842/27858），最后执行 nested executable array 触发错误。
+- 保留原有控制 marker 清理、字典栈回滚、执行栈 backing slots 清理、调用方栈恢复及 Interpreter 重用断言。仅修改现有 `vm/vm_test.go`；无生产代码修改、无新增测试文件。
+- 等待用户全量测试反馈；未执行测试，忽略 CI。
+- 测试提交：`81b050bcf8c3ea19784dce2472484b7fb5b75347`。
