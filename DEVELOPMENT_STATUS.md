@@ -6858,3 +6858,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Committed directly to main: `f1e3122ca67fa1a447c388af6127acc165c0f0ff`.
 - Only existing `vm/vm_test.go` changed; no production changes and no new test files. Await user full-suite validation after syncing main. CI ignored.
 - Completion: implementation/static review complete; runtime validation pending (about 95%).
+
+## Increment 2785 — IMPLEMENTED / VALIDATION PENDING
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayLoopErrorRestoresControlScopeAndAllowsReuse`，补齐 loop marker 下 nested executable array runtime error 的恢复覆盖。
+- [x] 覆盖已完成 operand、dictionary-stack 回滚、loop marker/嵌套数组 pending work 清理、backing slots 清零。
+- [x] 覆盖 caller-owned execution stack 与 sentinel 恢复、guard 释放及同一 Interpreter 重用。
+- [x] 无生产代码修改，无新增测试文件；CI 忽略。
+- [ ] 等待用户反馈全量 Go 测试；此处未执行测试。
+- 测试提交：`6118e35f7a936a6ff415b478b017554212da1491`。
+- 完成度：实现和静态审查完成，运行验证待反馈（约 90%）。
