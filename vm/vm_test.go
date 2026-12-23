@@ -60643,29 +60643,19 @@ func TestDictionaryLengthOperatorsRequireReadableAccessAtomically(t *testing.T) 
 				beforeOperands := cloneObjectSliceForTest(context.OperandStack.values)
 				beforeLength, beforeCapacity, beforeAccess := dictionary.Len(), dictionary.Capacity(), dictionary.Access()
 				err = operator.run(context)
-				readable := mode == object.ReadWrite || mode == object.ReadOnly
-				if readable {
-					if err != nil {
-						t.Fatalf("%s rejected readable dictionary access %d: %v", operator.name, mode, err)
-					}
-					if context.OperandStack.Len() != 2 {
-						t.Fatalf("%s result stack depth = %d; want sentinel and result", operator.name, context.OperandStack.Len())
-					}
-					result, peekErr := context.OperandStack.Peek(0)
-					if peekErr != nil || result.Kind != object.IntegerKind || result.Value != operator.want {
-						t.Fatalf("%s result = %#v, %v; want %d", operator.name, result, peekErr, operator.want)
-					}
-					remaining, peekErr := context.OperandStack.Peek(1)
-					if peekErr != nil || remaining.Kind != sentinel.Kind || remaining.Value != sentinel.Value {
-						t.Fatalf("%s changed lower sentinel: %#v, %v", operator.name, remaining, peekErr)
-					}
-				} else {
-					if err == nil {
-						t.Fatalf("%s accepted unreadable dictionary access %d", operator.name, mode)
-					}
-					if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
-						t.Fatalf("%s failure changed operands: before=%#v after=%#v", operator.name, beforeOperands, context.OperandStack.values)
-					}
+				if err != nil {
+					t.Fatalf("%s rejected dictionary metadata at access %d: %v", operator.name, mode, err)
+				}
+				if context.OperandStack.Len() != 2 {
+					t.Fatalf("%s result stack depth = %d; want sentinel and result", operator.name, context.OperandStack.Len())
+				}
+				result, peekErr := context.OperandStack.Peek(0)
+				if peekErr != nil || result.Kind != object.IntegerKind || result.Value != operator.want {
+					t.Fatalf("%s result = %#v, %v; want %d", operator.name, result, peekErr, operator.want)
+				}
+				remaining, peekErr := context.OperandStack.Peek(1)
+				if peekErr != nil || remaining.Kind != sentinel.Kind || remaining.Value != sentinel.Value {
+					t.Fatalf("%s changed lower sentinel: %#v, %v", operator.name, remaining, peekErr)
 				}
 				if dictionary.Len() != beforeLength || dictionary.Capacity() != beforeCapacity || dictionary.Access() != beforeAccess {
 					t.Fatalf("%s changed dictionary state: len=%d capacity=%d access=%d", operator.name, dictionary.Len(), dictionary.Capacity(), dictionary.Access())
@@ -60757,12 +60747,25 @@ func TestDictionaryIntrospectionPreservesUnreadableAccess(t *testing.T) {
 					if err := context.OperandStack.Push(dictionaryReference); err != nil {
 						t.Fatal(err)
 					}
+					if err := registry.Execute("length", context); err != nil {
+						t.Fatalf("%s could not read public dictionary length: %v", operator, err)
+					}
+					length, err := context.OperandStack.Pop()
+					if err != nil || length.Kind != object.IntegerKind || length.Value != int64(1) {
+						t.Fatalf("%s length = %#v, %v; want 1", operator, length, err)
+					}
+					if err := context.OperandStack.Push(dictionaryReference); err != nil {
+						t.Fatal(err)
+					}
+					if err := context.OperandStack.Push(key); err != nil {
+						t.Fatal(err)
+					}
 					before := cloneObjectSliceForTest(context.OperandStack.values)
-					if err := registry.Execute("length", context); err == nil {
-						t.Fatalf("%s exposed unreadable dictionary to length", operator)
+					if err := registry.Execute("get", context); err == nil {
+						t.Fatalf("%s exposed unreadable dictionary entries to get", operator)
 					}
 					if !reflect.DeepEqual(context.OperandStack.values, before) {
-						t.Fatalf("%s failed length changed operands: got %#v, want %#v", operator, context.OperandStack.values, before)
+						t.Fatalf("%s failed get changed operands: got %#v, want %#v", operator, context.OperandStack.values, before)
 					}
 					if got := dictionary.Access(); got != access {
 						t.Fatalf("%s changed dictionary access to %v; want %v", operator, got, access)
