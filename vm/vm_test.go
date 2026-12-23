@@ -44104,6 +44104,102 @@ func TestExecuteNestedExecutableArrayErrorRestoresStoppedScopeAndAllowsReuse(t *
 	}
 }
 
+func TestExecuteNestedExecutableArrayErrorUnwindsNestedStoppedScopesAndAllowsReuse(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 96)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previousExecutionStack, err := NewExecutionStack(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(27907)}
+	if err := previousExecutionStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = previousExecutionStack
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entryDictionaries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	nested := object.Object{
+		Kind:       object.ArrayKind,
+		Executable: true,
+		Value: object.ArrayFrom([]object.Object{
+			{Kind: object.NameKind, Value: "increment-2791-nested-stopped-undefined", Executable: true},
+			{Kind: object.IntegerKind, Value: int64(27909)}, // Must not run after the nested error.
+		}),
+	}
+	innerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)}, // Keep dict capacity separate from the retained result.
+		{Kind: object.NameKind, Value: "dict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(27908)}, // Completed inner stopped-body prefix.
+		nested,
+		{Kind: object.IntegerKind, Value: int64(27910)}, // Must not run after the nested error.
+	}}
+	outerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(27911)}, // Must not run after the inner error propagates.
+	}}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		outerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(27912)}, // Must not run after the outer error propagates.
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("nested executable-array error across stopped scopes = %v, want ErrUndefinedName", err)
+	}
+	if got, want := context.OperandStack.Len(), 1; got != want {
+		t.Fatalf("operand depth after nested stopped-scope error = %d, want %d (completed inner prefix only)", got, want)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(27908) {
+		t.Fatalf("completed inner stopped-body operand = %#v, %v; want 27908", got, peekErr)
+	}
+	if !reflect.DeepEqual(context.DictionaryStack.values, entryDictionaries) {
+		t.Fatalf("dictionary stack after nested stopped-scope error = %#v, want entry scopes %#v", context.DictionaryStack.values, entryDictionaries)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after nested stopped-scope error = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained nested stopped marker or executable array: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != previousExecutionStack {
+		t.Fatal("nested stopped-scope error did not restore caller execution stack")
+	}
+	if got := previousExecutionStack.Len(); got != 1 {
+		t.Fatalf("caller execution stack depth = %d, want 1", got)
+	}
+	if got := previousExecutionStack.values[0]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, want %#v", got, sentinel)
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after nested stopped-scope error")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(27913)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after nested stopped-scope error: %v", err)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(27913) {
+		t.Fatalf("interpreter reuse result = %#v, %v; want 27913", got, peekErr)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand depth after interpreter reuse = %d, want 2", got)
+	}
+	if context.ExecutionStack != previousExecutionStack || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("interpreter reuse left execution stack attachment, pending work, or guard active")
+	}
+}
+
 func TestExecuteNestedExecutableArrayRuntimeErrorsPreserveProgressAndAllowReuse(t *testing.T) {
 	tests := []struct {
 		name       string
