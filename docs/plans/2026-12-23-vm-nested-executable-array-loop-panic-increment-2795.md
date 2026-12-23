@@ -20,8 +20,8 @@ Increments 2792–2794 cover nested executable-array callback panics under repea
 ## Checklist
 - [x] Confirm Increment 2794 full-suite test feedback and mark it verified; do not rerun the user-confirmed test.
 - [x] Compare existing loop ordinary-error coverage with repeat/stopped/for callback-panic coverage.
-- [ ] Add the loop-marker nested executable-array callback-panic regression.
-- [ ] Review cleanup and reuse assertions.
+- [x] Add `TestExecuteNestedExecutableArrayOperatorPanicUnwindsLoopScopeAndAllowsReuse` to the existing `vm/vm_test.go`.
+- [x] Review operand-prefix preservation, dictionary rollback, marker/pending-work/backing-slot cleanup, caller stack/sentinel restoration, guard release, and Interpreter reuse assertions.
 - [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`.
 
 ## Validation
@@ -29,4 +29,4 @@ Increments 2792–2794 cover nested executable-array callback panics under repea
 - Increment 2795 runtime validation is pending.
 
 ## Status
-Planned; implementation pending.
+Regression committed and statically reviewed; runtime validation pending (about 90%).
