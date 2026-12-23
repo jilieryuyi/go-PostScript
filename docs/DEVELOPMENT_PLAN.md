@@ -10141,8 +10141,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 461 个内层元素 Stop（5071），保留此前全部 460 个源元素并在 5060 后追加 5071。
 - [x] 沿用六层嵌套结构、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [x] 复用既有 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改；静态核验测试声明唯一、Stop 目标与预期值均为 5071、源数组尾部正确。
-- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不自行重复执行已报告通过的测试，忽略 CI。
-- **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过，3390 验证完成。
+- **状态：VERIFIED / 100%。**
 
 
 ## Increment 3382–3385 — VERIFIED / 100%
@@ -10188,5 +10188,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 466 个内层元素 Stop（5126），保留此前全部 465 个源元素并在 5115 后追加 5126。
 - [x] 沿用六层嵌套结构、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [x] 复用既有 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改；静态核验测试声明唯一、Stop 目标与预期值均为 5126、源数组尾部正确。
+- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不自行重复执行已报告通过的测试，忽略 CI。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
+
+
+## Increment 3391 — 六层嵌套 Array Forall 第 467 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 467 个内层元素 Stop（5137），保留此前全部 466 个源元素并在 5126 后追加 5137。
+- [x] 沿用六层嵌套结构、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 复用既有 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改；静态核验测试声明唯一、Stop 目标与预期值均为 5137、源数组尾部正确。
 - [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不自行重复执行已报告通过的测试，忽略 CI。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
