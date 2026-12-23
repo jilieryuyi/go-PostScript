@@ -9359,3 +9359,15 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Increment 2697：用户反馈实际 operand depth 为 6、旧预期为 54。按测试的实际控制结构，`exit` 退出 forall 时会一并丢弃其上方待执行的 stopped 作用域；外围 repeat 仍继续两轮。因此最终应保留每轮的 forall 元素、过程副作用值和 repeat 后续哨兵，即 `[1, 9, 7, 1, 9, 7]`，深度 6。修正错误的 54 项预期，不改生产逻辑。
 - 两项测试已静态复核；本地未运行 Go 测试，等待用户全量测试反馈。CI 忽略。
 - Fix commit: `69fe39d1a821dac2276277ddb943634ac97866be`。
+
+## Increment 2697 — 用户反馈验证通过
+
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；确认十二层 stopped 内 forall exit 保留外层 repeat 的回归用例及前序修复均通过。
+- Increment 2697 运行验证完成，完成度 100%；不重复执行用户已确认通过的测试，CI 忽略。
+
+## Increment 2698 — loop exit 穿越十二层 stopped 并保留外层 repeat/forall
+
+- 在现有 `vm/vm_test.go` 增加 `TestExitInsideLoopAcrossTwelveStoppedScopesPreservesRepeatAndForall`，覆盖 loop 内 exit 穿越十二层 stopped 后只终止 loop。
+- 预期覆盖 loop 后续语句丢弃、十二层 stopped 正常返回 false 与层级哨兵、外层 repeat 两轮和 forall 两元素继续执行，以及操作数/执行栈/backing slots/context 引用清理。
+- 复用现有 `vm/vm_test.go`，未新增测试文件或 fixture；无生产代码修改。
+- 静态实现完成，等待用户定向或全量 Go 测试反馈；CI 忽略。
