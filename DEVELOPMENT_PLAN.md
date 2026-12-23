@@ -15360,9 +15360,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 精确断言最外层两轮、中间层与内层当前元素、stopped true、标记值 96，以及 OperandStack/ExecutionStack/backing slots/context stack 清理。
 - [x] 复用现有测试文件；无生产代码修改、无新增测试文件；忽略 CI。
 - [x] 修复测试构造：ProcedureKind 不会自动执行，在嵌套 Forall body 中追加显式 `exec`，确保 Stop 实际发生在三层嵌套循环内。
-- [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- [x] 用户确认修复后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；验收 VERIFIED / 100%。
+- [x] 不重复运行测试；CI 忽略。
 - 计划归档：`docs/plans/2026-12-23-triple-nested-array-forall-first-stop-increment-2851.md`。
-- 完成度：测试构造已修复，运行验证待反馈（约 95%）。
+- 完成度：100%。
 ## Increment 2851 — VERIFIED / 100%
 
 - [x] 用户确认 `go test ./... -count=1 -v -timeout 300s` 全部通过；三层嵌套 Array Forall 最内层首元素 Stop 后最外层 continuation 回归验收。
@@ -15377,9 +15378,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 精确断言两轮最外层元素、三个活动内层值、stopped true、标记值 97，以及 OperandStack/ExecutionStack/backing slots/context stack 清理。
 - [x] 复用现有测试文件；无生产代码修改、无新增测试文件；忽略 CI。
 - [x] 修复测试构造：在两层嵌套过程体中追加显式 `exec`，确保四层 Forall 确实执行到最内层 Stop。
-- [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- [x] 用户确认修复后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；验收 VERIFIED / 100%。
+- [x] 不重复运行测试；CI 忽略。
 - 计划归档：`docs/plans/2026-12-23-four-level-nested-array-forall-first-stop-increment-2852.md`。
-- 完成度：测试构造已修复，运行验证待反馈（约 95%）。
+- 完成度：100%。
 
 
 ## Follow-up — nested Forall Stop test invocation correction
