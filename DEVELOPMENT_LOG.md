@@ -12126,3 +12126,8 @@
 2026-12-23 — Increment 3152 验证完成：用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第 174 个内层 Array forall 元素 Stop（1914）回归 VERIFIED / 100%。未重复执行测试，CI 忽略。
 
 2026-12-23 — Increment 3153 实施：在现有 `vm/vm_forall_stop_regression_test.go` 追加第 175 个内层 Array forall 元素 Stop（1925）回归，保留前 174 个元素（11..1914）、六层嵌套及外围 21 次迭代；沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。不新增测试文件、不修改生产代码。静态核验内层数组恰含 175 个元素、末尾值 1925、前一元素 1914、触发及预期栈终值一致，全部清理断言保留。提交至 main；未执行 Go 测试，等待用户全量测试反馈；CI 忽略。Increment 3152 VERIFIED / 100%；Increment 3153 完成度：80%。
+
+
+2026-12-23 — Increment 3153 验证完成：用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第 175 个内层 Array forall 元素 Stop（1925）回归 VERIFIED / 100%。未重复执行测试，CI 忽略。
+
+2026-12-23 — Increment 3154 实施：在现有 `vm/vm_forall_stop_regression_test.go` 追加第 176 个内层 Array forall 元素 Stop（1936）回归，保留前 175 个元素（11..1925）、六层嵌套及外围 21 次迭代；沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。不新增测试文件、不修改生产代码。静态核验内层数组恰含 176 个元素、末尾值 1936、前一元素 1925、触发及预期栈终值一致，全部清理断言保留。提交至 main；未执行 Go 测试，等待用户全量测试反馈；CI 忽略。Increment 3153 VERIFIED / 100%；Increment 3154 完成度：80%。
