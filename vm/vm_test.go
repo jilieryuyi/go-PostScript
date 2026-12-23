@@ -57872,7 +57872,7 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 func TestExitInsideLoopAcrossDeeperStoppedScopesPreservesRepeatAndForall(t *testing.T) {
 	for _, depth := range []int{13, 16, 32, 64, 128, 256, 512} {
 		t.Run(fmt.Sprintf("depth_%d", depth), func(t *testing.T) {
-			context, err := NewExecutionContext(4096, 4, 1048576)
+			context, err := NewExecutionContext(1048576, 4, 1048576)
 			if err != nil {
 				t.Fatal(err)
 			}
