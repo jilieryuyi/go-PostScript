@@ -9437,3 +9437,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 保留六层嵌套、21 轮外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 引用清理断言。
 - [x] 复用现有测试文件，无新增测试文件、无生产代码修改；静态结构和值核验完成。
 - [ ] 等待用户全量 Go 测试反馈；本轮不运行测试，CI 结果忽略。
+
+
+## Increment 3271 — VERIFIED / 100%
+- 六层嵌套 Array forall 第 330 个内层元素（3630）触发 Stop。
+- 覆盖外围 21 次迭代、操作数序列及执行资源清理。
+- 用户反馈全量 Go 测试通过；未重复执行，CI 忽略。
+- 测试提交：`c2f2cf8444e34afd3452b3859fa9b9d5f57fff72`。
+
+## Increment 3272 — IMPLEMENTED / VALIDATION PENDING / 80%
+- 六层嵌套 Array forall 第 331 个内层元素（3641）触发 Stop。
+- 复用 `vm/vm_forall_stop_regression_test.go`，未增加测试文件。
+- 等待用户反馈全量 Go 测试；不重复执行，不参考 CI。
+- 测试提交：`bed3242a32377f73de78b48c898e7120cbf0cbf8`。
