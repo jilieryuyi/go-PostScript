@@ -68867,4 +68867,4 @@ func TestStopOnFourHundredSixtiethElementInsideSixLevelNestedArrayForallPreserve
 	if context.ExecutionStack != nil {
 		t.Fatalf("context execution stack after six-level nested Array Forall stop = %p, want nil", context.ExecutionStack)
 	}
-}}
+}
