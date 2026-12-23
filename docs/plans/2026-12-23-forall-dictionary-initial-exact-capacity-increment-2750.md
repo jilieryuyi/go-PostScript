@@ -19,8 +19,8 @@ Increment 2749 adds failure-atomicity coverage for advancing a dictionary forall
 - [x] Added exact-capacity initial dictionary forall scheduling regression to `vm/vm_test.go`.
 - [x] Added post-scheduling source dictionary mutation check to verify continuation snapshot isolation.
 - [x] Committed directly to `main`: `1c813001637a2696e3d3aeca233c0e4a82a67cef` and `fee2873f624372630e833ef5f303dd110ee3db5d`.
-- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`; do not rerun a test the user has already executed.
-- Completion: regression implementation and static review complete; runtime validation pending (about 90%).
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; runtime validation complete, and the test was not rerun.
+- Completion: 100%; regression coverage and user-reported full-suite validation complete.
 
 ## Constraints
 
