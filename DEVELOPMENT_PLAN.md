@@ -18415,3 +18415,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态核对新测试函数名、变量声明/引用、触发值 2046、数组长度 186、末尾值 2035/2046 及预期栈终值。
 - [ ] 等待用户提供全量 `go test ./... -count=1 -v -timeout 300s` 反馈；CI 结果忽略。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
+
+
+## Increment 3164 — 六层嵌套 Array Forall 第一百八十六个元素 Stop 跨二十一轮外围迭代（验证更新）
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第 186 个内层元素 Stop（2046）回归通过，未重复执行。
+- [x] CI 结果忽略。
+- **状态：VERIFIED / 100%。**
+
+## Increment 3165 — 六层嵌套 Array Forall 第一百八十七个元素 Stop 跨二十一轮外围迭代
+- [x] 新增第 187 个内层元素 Stop（2057）回归，保留前 186 个元素（11..2046）。
+- [x] 保持六层嵌套、外围 21 次迭代及完整 OperandStack、stopped/sentinel、ExecutionStack、backing slots、context 引用清理断言。
+- [x] 复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件、不修改生产代码。
+- [x] 静态核对新测试函数名、变量声明/引用、触发值 2057、数组长度 187、末尾值 2046/2057 及预期栈终值。
+- [ ] 等待用户提供全量 `go test ./... -count=1 -v -timeout 300s` 反馈；CI 结果忽略。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
