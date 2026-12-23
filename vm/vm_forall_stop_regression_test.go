@@ -19692,7 +19692,7 @@ func TestStopOnOneHundredSixtyFourthElementInsideSixLevelNestedArrayForallPreser
 		t.Fatal(err)
 	}
 
-	stopOnOneHundredSixtyThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnOneHundredSixtyFourthElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(1804)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -19869,7 +19869,7 @@ func TestStopOnOneHundredSixtyFourthElementInsideSixLevelNestedArrayForallPreser
 			{Kind: object.IntegerKind, Value: int64(1793)},
 			{Kind: object.IntegerKind, Value: int64(1804)},
 		})},
-		stopOnOneHundredSixtyThirdElement,
+		stopOnOneHundredSixtyFourthElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 
