@@ -7406,3 +7406,20 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] This validates that the outer Loop continuation survives Stop by observing subsequent body execution and successful exit, without fragile stack cleanup assumptions.
 - [ ] Await user-provided full-suite validation; no tests run here.
 - Fix commit: `0298cb3b54e2ad0efde1fb2b1f059120f449fcd9`.
+
+
+## Increment 2890 — VERIFIED / 100%
+- [x] User confirms full `go test ./... -count=1 -v -timeout 300s` passes, including the six-level outermost Array Forall continuation regression.
+- [x] The five-level outer Loop continuation regression also passes after replacing fragile manual stack cleanup with direct sentinel/exit control-flow assertions.
+- [x] No duplicate test execution; CI ignored.
+- Completion: 100%.
+
+## Increment 2891 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesOuterStringForallContinuation` to existing `vm/vm_test.go`.
+- [x] Extends the five-level outer String Forall scenario to six nested Array Forall scopes.
+- [x] Verifies continuation across both String Forall characters and exact operand sequence including the additional nesting level.
+- [x] Asserts execution-stack/backing-slot/context-stack cleanup.
+- [x] No production changes and no new test files; CI ignored.
+- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- Test commit: `3e8b1468e1a3803e6381aa856e47898bb555a9c3`.
+- Completion: implementation and static review complete; runtime validation pending (80%).
