@@ -7078,3 +7078,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 保留原有执行预算、continuation/backing slot 清理、caller execution stack、guard 和复用断言。
 - [ ] 等待修复后的全量 Go 测试反馈；未自行运行。
 - 修复提交：`b19b780200984ea8bc9cd0bff287f426cc9d6d70`。
+
+
+## Increment 2807 — VERIFIED / 100%
+- [x] 用户确认 `go test ./... -count=1 -v -timeout 300s` 全部通过，Forall+Loop 与 Forall+Stopped 组合回归均通过。
+- [x] 未重复运行测试；CI 忽略。
+- 完成度：100%。
+
+## Increment 2808 — IMPLEMENTED / VALIDATION PENDING
+- [x] 审查现有预算耗尽组合用例，识别 Repeat+Forall 组合覆盖缺口。
+- [x] 在既有 `vm/vm_test.go` 增加 Repeat+Forall nested executable-array budget exhaustion 回归，覆盖预算边界、部分结果顺序、continuation/backing slot 清理、caller stack、guard 与复用。
+- [ ] 等待用户全量 Go 测试反馈。
+- 测试提交：`354720e38968e57d1215a22e63a863b0405acafb`。
+- 完成度：约 90%。
