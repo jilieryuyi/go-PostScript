@@ -18,8 +18,8 @@ Dictionary `forall` and `begin` both require readable dictionaries. The implemen
 - [x] Audited `operatorBegin`: readability is checked before pushing to the dictionary stack or consuming the operand.
 - [x] Added `TestBeginRejectsUnreadableDictionaryWithoutConsumingOperand` to `vm/vm_test.go`, covering `ExecuteOnly` and `NoAccess`.
 - [x] No production defect identified; no production changes needed.
-- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`; do not rerun a test the user has already executed.
-- Completion: implementation and static review complete; runtime validation pending (about 90%).
+- [x] Full-suite validation confirmed by user feedback: `go test ./... -count=1 -v -timeout 300s` passed; no test rerun.
+- Completion: implementation and static review complete; runtime validation complete (100%).
 
 ## Constraints
 
