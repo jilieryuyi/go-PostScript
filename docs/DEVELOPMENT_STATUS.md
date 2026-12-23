@@ -9740,6 +9740,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 将空来源表驱动测试扩展至空 Array、空 Procedure、空 String，并调整测试名以准确表达覆盖范围。
 - [x] 验证满载执行栈中的 pending sentinel 保留、两个操作数被消费、没有产生 continuation。
 - [x] 仅修改既有 `vm/vm_test.go`，无新文件、fixture 或生产代码改动。
-- [ ] 等待用户反馈本次全量 Go 测试；忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。
 - 测试提交：`0ea17dab78b807157ec840fce60a97538c9a311e`。
+- 状态：完成；完成度 100%。
+
+
+## Increment 2751 — forall 拒绝 malformed String 时保留操作数与待执行工作
+- [x] 审查 String 来源验证发生在容量预检及操作数弹出之前，补充错误路径状态保持回归。
+- [x] 新增 malformed String（StringKind + nil payload）用例，验证 forall 返回输入错误。
+- [x] 断言 String 与 procedure 操作数原样保留，pending execution sentinel 未被修改或丢失。
+- [x] 仅修改既有 `vm/vm_test.go`，无新增文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈本次全量 Go 测试；忽略 CI。
+- 测试提交：`da1db36ac7adfaab2e73389ed7a811ee2cee6431`。
 - 状态：回归用例完成，运行验证待反馈；完成度约 90%。
