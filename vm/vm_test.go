@@ -68002,8 +68002,12 @@ func TestStopOnFirstElementInsideFourLevelNestedArrayForallPreservesOuterLoopCon
 	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		outerArrayForall,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		// Remove the interrupted innermost element and stopped result before
-		// updating the Loop counter.
+		// Stop unwinds four nested Forall scopes. Each interrupted scope
+		// leaves its current element on the operand stack, followed by the
+		// stopped result; remove all five values before updating the Loop counter.
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		{Kind: object.NameKind, Value: "pop", Executable: true},
 		{Kind: object.NameKind, Value: "pop", Executable: true},
 		{Kind: object.NameKind, Value: "pop", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(1)},
