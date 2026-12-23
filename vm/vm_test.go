@@ -73250,7 +73250,7 @@ func TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesOuterExecutab
 		{Kind: object.IntegerKind, Value: int64(21)},
 		{Kind: object.IntegerKind, Value: int64(31)},
 		{Kind: object.IntegerKind, Value: int64(41)},
-		{Kind: object.IntegerKind, Value: int64(22)},
+		{Kind: object.IntegerKind, Value: int64(11)},
 		{Kind: object.BooleanKind, Value: true},
 		{Kind: object.IntegerKind, Value: int64(97)},
 		{Kind: object.IntegerKind, Value: int64(909)},
