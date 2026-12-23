@@ -8092,18 +8092,6 @@ func TestStopOnOneHundredFourteenthElementInsideSixLevelNestedArrayForallPreserv
 
 	stopOnOneHundredFourteenthElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
-		func TestStopOnOneHundredFourteenthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(256, 4, 4194304)
-	if err != nil {
-		t.Fatal(err)
-	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1024)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	stopOnOneHundredFourteenthElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(1254)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
 		{Kind: object.ProcedureKind, Children: []object.Object{
