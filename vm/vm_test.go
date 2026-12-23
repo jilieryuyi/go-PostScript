@@ -65348,7 +65348,7 @@ func TestStopOnLaterNestedDictionaryForallEntryPreservesOuterLoopContinuation(t 
 	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		innerForall,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		// Discard both entries and the stopped result, preserving the loop counter.
+		// Discard both entries and the stopped result; the loop counter lives in a separate dictionary.
 		{Kind: object.NameKind, Value: "pop", Executable: true},
 		{Kind: object.NameKind, Value: "pop", Executable: true},
 		{Kind: object.NameKind, Value: "pop", Executable: true},
