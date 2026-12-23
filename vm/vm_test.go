@@ -43830,6 +43830,95 @@ func TestExecuteNestedExecutableArrayRepeatErrorRestoresControlScopeAndAllowsReu
 	}
 }
 
+func TestExecuteNestedExecutableArrayLoopErrorRestoresControlScopeAndAllowsReuse(t *testing.T) {
+	context, err := NewExecutionContext(16, 4, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	previousExecutionStack, err := NewExecutionStack(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(27857)}
+	if err := previousExecutionStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = previousExecutionStack
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entryDictionaries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	nested := object.Object{
+		Kind:       object.ArrayKind,
+		Executable: true,
+		Value: object.ArrayFrom([]object.Object{
+			{Kind: object.NameKind, Value: "increment-2785-loop-undefined", Executable: true},
+			{Kind: object.IntegerKind, Value: int64(27859)}, // Must not run after the nested error.
+		}),
+	}
+	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(27858)},
+		{Kind: object.NameKind, Value: "dict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		nested,
+		{Kind: object.IntegerKind, Value: int64(27860)}, // Must not run after the nested error.
+	}}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		loopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}})
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("nested executable-array loop error = %v, want ErrUndefinedName", err)
+	}
+	if got, want := context.OperandStack.Len(), 1; got != want {
+		t.Fatalf("operand depth after nested loop error = %d, want %d (completed body prefix only)", got, want)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(27858) {
+		t.Fatalf("completed loop-body operand = %#v, %v; want 27858", got, peekErr)
+	}
+	if !reflect.DeepEqual(context.DictionaryStack.values, entryDictionaries) {
+		t.Fatalf("dictionary stack after nested loop error = %#v, want entry scopes %#v", context.DictionaryStack.values, entryDictionaries)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after nested loop error = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained loop marker or nested array: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != previousExecutionStack {
+		t.Fatal("nested loop error did not restore caller execution stack")
+	}
+	if got := previousExecutionStack.Len(); got != 1 {
+		t.Fatalf("caller execution stack depth = %d, want 1", got)
+	}
+	if got := previousExecutionStack.values[0]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, want %#v", got, sentinel)
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after nested loop error")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(27861)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after nested loop error: %v", err)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(27861) {
+		t.Fatalf("interpreter reuse result = %#v, %v; want 27861", got, peekErr)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand depth after interpreter reuse = %d, want 2", got)
+	}
+	if context.ExecutionStack != previousExecutionStack || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("interpreter reuse left execution stack attachment, pending work, or guard active")
+	}
+}
+
 func TestExecuteNestedExecutableArrayRuntimeErrorsPreserveProgressAndAllowReuse(t *testing.T) {
 	tests := []struct {
 		name       string
