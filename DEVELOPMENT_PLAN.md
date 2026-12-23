@@ -15412,3 +15412,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将三层 Array Forall 和显式 `exec` 封装进 `stoppedBody`，在每次 String Forall 回调内调用 `stopped`，保留 Stop 后外层字符串继续的验证目标。
 - [x] 仅修改测试构造及计划记录，未改生产代码；等待修复后的全量测试反馈，不重复执行测试；忽略 CI。
 - Increment 2853 仍为运行验证待反馈（约 95%）。
+
+
+### Increment 2853 second test-structure correction
+
+- [x] 第二次反馈仍为 `stop is not inside stopped`。对照同模块已通过的嵌套 Forall 用例，确认标准构造是将完整循环过程直接作为 `stopped` 的过程操作数（`outerArrayForall stopped`）。
+- [x] 移除多余的 `stoppedBody`/`exec` 包装层；String Forall 回调现在直接执行 `outerArrayForall stopped 98`。内层为进入下一层 Forall 而必须的显式 `exec` 保留。
+- [x] 仅修正测试结构和计划记录，不修改生产代码；等待全量测试反馈，不自行执行测试；忽略 CI。
+- Increment 2853 仍待运行验收（约 95%）。
