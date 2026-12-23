@@ -19,6 +19,7 @@ Dictionary access checks must distinguish readability from writability. `ReadOnl
 - [x] Added `TestReadOnlyDictionaryAccessAllowsBeginAndForall` to `vm/vm_test.go`.
 - [x] Corrected the `begin` test's dictionary-stack capacity: `NewExecutionContext` takes dictionary-stack capacity as its second argument, so the test now allocates sufficient capacity for permanent dictionaries plus the temporary `begin` entry.
 - [x] Made the expected post-`begin` dictionary-stack depth relative to the measured pre-execution baseline rather than hard-coding a depth of 4.
+- [x] Corrected the `NewExecutionContext` call after checking its actual signature `(operandLimit, dictionaryLimit, budget)`: the prior adjustment accidentally set the execution budget to `2`, causing the reported `stack overflow`; the test now uses `(8, 40, 40)`.
 - [ ] Await user feedback for a fresh `go test ./... -count=1 -v -timeout 300s` run after these test corrections; do not rerun tests already executed by the user.
 - Completion: regression implementation and test setup corrections complete; runtime validation pending (about 90%).
 
