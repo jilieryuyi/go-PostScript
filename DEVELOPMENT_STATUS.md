@@ -9991,3 +9991,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 3353 — IMPLEMENTED / VALIDATION PENDING / 90%
 - 六层嵌套 Array Forall 第 429 个内层元素（4719）触发 Stop，保留 4708 并追加目标值。
 - 复用既有 VM 回归测试文件，无新增文件或生产代码修改；静态结构和值核验完成，等待用户测试反馈，CI 忽略。
+
+## Increment 3353 — VERIFIED / 100%
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行测试，CI 忽略。
+
+## Increment 3354 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 430 个内层元素（4730）触发 Stop，保留 4719 并追加目标值。
+- 复用既有 VM 回归测试文件，无新增文件或生产代码修改；静态结构和值核验完成，等待用户测试反馈，CI 忽略。
