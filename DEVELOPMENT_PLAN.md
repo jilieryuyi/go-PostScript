@@ -15547,6 +15547,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Innermost Forall consumes 11, stops on 22, leaves 33 unprocessed; outer Loop resumes and exits after two observable iterations.
 - [x] Asserts final counter, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
 - [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [x] User confirms full `go test ./... -count=1 -v -timeout 300s` passes after the test was committed; VERIFIED / 100%.
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-outer-loop-increment-2864.md`.
+
+
+## Increment 2865 — Second-element Stop preserves four-level outer executable-array continuation
+- [x] Added `TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterExecutableArrayContinuation` to existing `vm/vm_test.go`.
+- [x] Wrapped the nested Forall sequence and a trailing sentinel integer in one executable Array; verified the sentinel executes after both stopped outer callback iterations.
+- [x] Asserts exact operand order, sentinel execution, stopped results, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
 - [ ] Await full-suite result after this test was committed; do not rerun preemptively.
 - Status: implementation complete; verification pending (80%).
-- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-outer-loop-increment-2864.md`.
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-outer-executable-array-increment-2865.md`.
