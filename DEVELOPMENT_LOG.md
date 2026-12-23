@@ -10493,3 +10493,9 @@
 - 继续补齐迭代器嵌套矩阵中的同类型 Dictionary/Dictionary 组合：外层字典每个 entry 执行内层字典 Forall，内层第二个 value 触发 Stop，stopped 捕获后外层继续下一 entry。
 - 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedDictionaryForallPreservesOuterDictionaryForallContinuation`，断言两轮外层 key/value、两轮内层完整 key/value、stopped true、后续操作数及 execution stack/backing slots/context stack 清理。
 - 无生产代码修改、无新增测试文件；Increment 2837 全量测试等待用户反馈，本轮未自行运行。CI 忽略。
+
+## 2026-12-23 — Fix duplicate VM test declarations
+- 用户反馈全量 Go 测试构建失败：`TestStopInsideNestedStringForallPreservesOuterDictionaryForallContinuation` 在 `vm/vm_test.go` 重复声明。
+- 扩展检查发现同一文件另有 `TestStopInsideNestedDictionaryForallPreservesOuterDictionaryForallContinuation` 重复声明；分别来自早期已有回归与后续增量新增回归。
+- 保留所有测试逻辑和断言，仅为较新的两条测试名增加 `Increment2836`、`Increment2837` 后缀。对整个测试文件扫描 `Test*` 函数名，确认无重复声明。
+- 未修改生产代码、未新增文件；修复提交：`673cc638c892f91c09eda2cf6975cd80485f5343`。等待用户重新反馈全量测试，本轮未自行执行。CI 忽略。
