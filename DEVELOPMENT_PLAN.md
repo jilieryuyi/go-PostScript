@@ -13709,3 +13709,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - The repeat body must push the outerStoppedBody procedure literal and then execute `stopped`; without this operator the procedure remains on the operand stack and the nested stopped/forall regression never runs.
 - Preserve the twelve nested stopped scopes, forall procedure argument, outer repeat continuation, and expected operands [1,9,7,1,9,7].
 - Validation pending user feedback from the full Go test command. CI ignored.
+
+
+#### Increment 2697 — remove duplicated trailing test fragment
+
+- Ensure `vm/vm_test.go` contains exactly one closing tail for `TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat`; remove the orphaned `ve-stopped marker` fragment after the function.
+- Keep the fixture logic and assertions unchanged. Await full Go test feedback; CI ignored.
