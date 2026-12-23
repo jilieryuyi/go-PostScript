@@ -10486,3 +10486,4 @@
 - 延续 String/Dictionary 迭代器交叉审查，补充反向嵌套：外层 Dictionary Forall 每个 key/value entry 内执行 String Forall，第二个字节触发 Stop，验证外层字典继续下一 entry。
 - 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterDictionaryForallContinuation`，断言外层 key/value、内层 X/Y 字节、stopped true、后续语句及 execution stack/backing slots/context stack 清理。
 - 无生产代码修改、无新增测试文件；Increment 2836 全量测试等待用户反馈，本轮未自行运行。CI 忽略。
+- Increment 2836 静态复核后修正 Stopped 夹具顺序：将内层 String Forall procedure 放在 `stopped` 操作数之前，确保 Stop 由该 Stopped scope 捕获；仅修正现有 `vm/vm_test.go`，无生产代码变更。修复提交：`caeb3d63d6b0bfa34f44870546d9096e3b0f2dce`。
