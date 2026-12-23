@@ -10569,3 +10569,11 @@
 - 继续扩展 Stop/Forall continuation 矩阵：新增内层 Array Forall、外层 For 组合。内层数组第二个元素触发 Stop，外层 For 继续下一轮；断言精确操作数、控制栈清理和 backing slots 清零。
 - 只在既有 vm/vm_test.go 中增加用例；全文件测试函数名扫描无重复，无生产代码修改，无新增测试文件；不运行测试，等待用户反馈；CI 忽略。
 - 测试提交：d96a18bd3341156775f10307ce986e8ea33a0c3d。
+
+
+## 2026-12-23 — Increment 2843 verified; Increment 2844 implemented
+- 用户确认全量 go test ./... -count=1 -v -timeout 300s 全部通过，Increment 2843 Array Forall -> For continuation 回归验收 VERIFIED / 100%；未重复运行测试，忽略 CI。
+- 新增 Increment 2844：Array Forall 内层第二个元素触发 Stop，外层 Loop 捕获后清理停止布尔值和当前元素，继续下一轮并通过计数/exit 结束。
+- 正常首元素分支增加 pop，防止 Forall 元素残留污染 Loop 计数；Stop 分支会跳过该 pop。断言最终计数、OperandStack、ExecutionStack/backing slots/context stack 清理。
+- 只修改既有 vm/vm_test.go，未修改生产代码、未新增测试文件；测试函数名静态扫描无重复。本轮不运行测试，等待用户反馈；忽略 CI。
+- 测试提交：e2a151c36d7ed4e1fb72846e04725f48efe72f65；注释修订：a83b0958bd8906a989aed99dbd65b1009f0e333f。
