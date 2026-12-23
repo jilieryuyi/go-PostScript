@@ -15142,3 +15142,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行。
 - 测试提交：`c4b9b554c1890bb20b50fba0faaf30b6ca478e12`。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+
+## Increment 2839 — stop inside nested String Forall preserves outer Repeat
+
+- [x] 延续 Forall 嵌套 Stop 矩阵，补充内层 String Forall 与外层 Repeat 的 continuation 组合。
+- [x] 外层 Repeat 执行两轮；每轮内层 String Forall 遍历 `AB`，第二个字节 `B` 触发 Stop。
+- [x] `stopped` 捕获后验证外层 Repeat 继续第二轮，并执行后续语句。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterRepeatContinuation`，断言两轮内层字节、stopped true、后续操作数、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复。
+- [x] 全文件测试函数名静态扫描无重复；不新增测试文件、不修改生产代码；CI 忽略。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行。
+- 测试提交：`8d60d01178daddf1ccbeb6391aa8db2fb0fc7ad9`。
+- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
