@@ -14675,8 +14675,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 ## Increment 2801 — nested executable-array budget exhaustion inside repeat scope
 - [x] 用户确认 Increment 2800 的 nested executable-array loop-scope budget exhaustion 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2800 标记为 100%，不重复执行。
 - [x] 对照 repeat continuation budget exhaustion、repeat 内 nested executable-array 普通错误及 Increment 2800 loop-scope budget exhaustion，识别 repeat marker 活跃期间 nested executable-array 扩展耗尽预算的组合覆盖缺口。
-- [ ] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsRepeatScopeAndAllowsReuse`，覆盖 repeat body 内 nested executable-array 预算耗尽。
-- [ ] 验证 ErrExecutionLimit、精确预算计数、已完成 operand prefix 与嵌套数组部分进度、dictionary rollback、repeat marker/pending work/backing slots 清理、caller stack/sentinel 恢复、guard 释放及扩充预算后的 Interpreter 重用。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsRepeatScopeAndAllowsReuse`，覆盖 repeat body 内 nested executable-array 预算耗尽。
+- [x] 静态审查 ErrExecutionLimit、精确预算计数、已完成 operand prefix 与嵌套数组部分进度、dictionary rollback、repeat marker/pending work/backing slots 清理、caller stack/sentinel 恢复、guard 释放及扩充预算后的 Interpreter 重用。
 - [ ] 不新增测试文件；无生产代码修改，除非测试暴露具体缺陷；CI 忽略。
 - 计划：`docs/plans/2026-12-23-vm-repeat-nested-array-budget-increment-2801.md`。
-- 完成度：计划和审查完成，测试实现中（约 30%）。
+- [x] 测试实现提交：`6d4754bf9cda9acb3c15874741879ce7a03958e1`；无生产代码修改、无新增测试文件。
+- [ ] 等待用户反馈全量测试；本轮不自行重复执行。
+- 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
