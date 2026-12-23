@@ -14468,7 +14468,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ## Increment 2784 — 嵌套 executable array 与控制作用域错误恢复审计
 - [x] 对照现有控制作用域运行期错误测试：repeat、nested stopped 和 stop-then-error 覆盖 procedure literal，但缺少控制操作符内部 nested executable array 失败用例。
-- [ ] 审查嵌套 executable array 在 repeat、loop、for、forall、stopped 中失败时的 marker 清理及 dictionary scope rollback。
+- [x] 检查 forall 现有测试：已有调度/overflow/控制退出覆盖，但没有嵌套 executable-array 运行期失败覆盖。
 - [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayRepeatErrorRestoresControlScopeAndAllowsReuse`，验证已完成 operand effects、pending marker/backing slots 清理、dictionary scope rollback、caller execution stack 恢复及 Interpreter 重用。
 - [x] 无生产代码修改；无新增测试文件。
 - [ ] 等待用户反馈全量测试，不重复运行已反馈通过的命令；忽略 CI。
@@ -14492,4 +14492,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 仅在发现具体缺口时补充现有 `vm/vm_test.go`；不新增测试文件。
 - [ ] 如有源代码/测试变更，执行针对性验证；等待用户反馈全量测试，不重复执行已反馈通过的命令。
 - 计划：`docs/plans/2026-12-23-vm-executable-array-nested-expansion-atomicity-increment-2781.md`。
-- 完成度：计划阶段（0%）。
+- 测试提交：`945fbb3fd7e67a14f4a48cd4bd248135d83817b6`。
+- 完成度：约 85%，等待全量测试反馈。
