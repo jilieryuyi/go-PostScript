@@ -20,13 +20,17 @@ The suite now covers nested executable-array budget exhaustion inside a `loop` s
 ## Checklist
 - [x] Confirm Increment 2800 full-suite test feedback; mark it verified without rerunning.
 - [x] Audit existing repeat marker and nested executable-array budget coverage.
-- [ ] Add `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsRepeatScopeAndAllowsReuse`.
-- [ ] Review all cleanup and reuse assertions.
+- [x] Add `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsRepeatScopeAndAllowsReuse` to existing `vm/vm_test.go`.
+- [x] Statically review exact budget accounting, partial nested-array progress, dictionary rollback, repeat marker/backing-slot cleanup, caller stack/sentinel restoration, guard release and Interpreter reuse.
 - [ ] Await user full-suite validation.
 
 ## Validation
 - Increment 2800 was confirmed by the user as passing the full Go test suite.
-- Increment 2801 runtime validation is pending.
+- Increment 2801 runtime validation is pending; no local test execution was performed.
 
 ## Status
-Planned; implementation in progress.
+Regression committed and statically reviewed; awaiting user full-suite validation (about 90%).
+
+
+## Commit
+- Test implementation: `6d4754bf9cda9acb3c15874741879ce7a03958e1`.
