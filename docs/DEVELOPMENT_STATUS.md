@@ -9730,6 +9730,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 新增表驱动子测试，分别覆盖空 Array、空 Procedure；执行栈预置唯一 pending sentinel 并达到容量上限。
 - [x] 断言 forall 成功、操作数栈清空、pending sentinel 保留且没有额外 continuation。
 - [x] 仅修改既有 `vm/vm_test.go`，不新增测试文件或 fixture；无生产代码改动。
-- [ ] 等待用户反馈本次全量 Go 测试；忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。
 - 测试提交：`434bdfd9a83871e2136213ea3144f3d271fd7fab`。
+- 状态：完成；完成度 100%。
+
+
+## Increment 2750 — 空 String forall 在执行栈满载时的空迭代语义
+- [x] 对照 `snapshotForallValues` 支持的四类来源及现有满载测试，确认空 String 是尚未覆盖的空来源。
+- [x] 将空来源表驱动测试扩展至空 Array、空 Procedure、空 String，并调整测试名以准确表达覆盖范围。
+- [x] 验证满载执行栈中的 pending sentinel 保留、两个操作数被消费、没有产生 continuation。
+- [x] 仅修改既有 `vm/vm_test.go`，无新文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈本次全量 Go 测试；忽略 CI。
+- 测试提交：`0ea17dab78b807157ec840fce60a97538c9a311e`。
 - 状态：回归用例完成，运行验证待反馈；完成度约 90%。
