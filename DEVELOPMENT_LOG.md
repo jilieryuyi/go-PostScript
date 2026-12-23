@@ -12480,3 +12480,11 @@
 - 沿用 21 轮外围迭代及 OperandStack、stopped/sentinel、ExecutionStack、backing slots 和 context 引用清理断言。无新增测试文件、无生产代码修改。
 - 静态核验确认测试函数唯一、源数组包含 267 个元素，2937 为第 267 个触发值；全量测试不重复执行，等待用户反馈，忽略 CI。
 - Increment 3245 当前 IMPLEMENTED / VALIDATION PENDING / 80%。
+
+
+## 2026-12-24 — Increment 3245 verification and Increment 3246 implementation
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 3245（第 267 个元素 Stop，2937）更新为 VERIFIED / 100%。未重复执行测试，CI 结果忽略。
+- Increment 3246 在现有 `vm/vm_forall_stop_regression_test.go` 追加六层嵌套 Array Forall 第 268 个内层元素 Stop（2948）回归，累计源值 268 个，末尾序列为 2860/2871/2882/2893/2904/2915/2926/2937/2948。
+- 沿用 21 轮外围迭代及 OperandStack、stopped/sentinel、ExecutionStack、backing slots 和 context 引用清理断言。无新增测试文件、无生产代码修改。
+- 静态核验完成；全量测试不重复执行，等待用户反馈，忽略 CI。
+- Increment 3246 当前 IMPLEMENTED / VALIDATION PENDING / 80%。
