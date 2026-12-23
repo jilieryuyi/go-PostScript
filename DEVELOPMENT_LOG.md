@@ -11946,3 +11946,7 @@
 2026-12-23 — 用户反馈 Increment 3105 对应全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第一百二十六个元素 Stop（1386）跨二十一轮外围迭代回归更新为 VERIFIED / 100%。未重复执行测试，CI 忽略。
 
 2026-12-23 — Increment 3106 实施：在现有 `vm/vm_forall_stop_regression_test.go` 追加第一百二十七个元素 Stop（1397）跨二十一轮外围迭代回归，内层数组保留前一百二十六个元素（11..1386），1397 为第 127 个触发值。沿用六层嵌套、OperandStack 完整顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。不新增测试文件、不修改生产代码。已提交 main，静态核对函数声明、数组末尾、触发值及预期栈终值完成；等待用户全量 Go 测试反馈。CI 忽略。完成度：80%。
+
+2026-12-23 — 用户反馈 Increment 3106 对应全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第一百二十七个元素 Stop（1397）跨二十一轮外围迭代回归更新为 VERIFIED / 100%。未重复执行测试，CI 忽略。
+
+2026-12-23 — Increment 3107 实施：在现有 `vm/vm_forall_stop_regression_test.go` 追加第一百二十八个元素 Stop（1408）跨二十一轮外围迭代回归，内层数组保留前一百二十七个元素（11..1397），1408 为第 128 个触发值。沿用六层嵌套、OperandStack 完整顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。不新增测试文件、不修改生产代码。已提交 main，静态核对函数声明、数组末尾、触发值及预期栈终值完成；等待用户全量 Go 测试反馈。CI 忽略。完成度：80%。
