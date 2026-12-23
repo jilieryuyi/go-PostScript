@@ -57715,57 +57715,57 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 	stoppedBody1 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		forallInvocation,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(21)}, // This stopped scope is unwound when exit reaches the forall marker.
+		{Kind: object.IntegerKind, Value: int64(21)}, // Runs after forall exits; this stopped scope then completes normally.
 	}}
 	stoppedBody2 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody1,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(22)}, // Runs after forall exits this stopped scope.
+		{Kind: object.IntegerKind, Value: int64(22)}, // Runs after forall exits; this stopped scope then completes normally.
 	}}
 	stoppedBody3 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody2,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(23)}, // Runs after forall exits this stopped scope.
+		{Kind: object.IntegerKind, Value: int64(23)}, // Runs after forall exits; this stopped scope then completes normally.
 	}}
 	stoppedBody4 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody3,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(24)}, // Runs after forall exits this stopped scope.
+		{Kind: object.IntegerKind, Value: int64(24)}, // Runs after forall exits; this stopped scope then completes normally.
 	}}
 	stoppedBody5 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody4,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(25)}, // Runs after forall exits this stopped scope.
+		{Kind: object.IntegerKind, Value: int64(25)}, // Runs after forall exits; this stopped scope then completes normally.
 	}}
 	stoppedBody6 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody5,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(26)}, // Runs after forall exits this stopped scope.
+		{Kind: object.IntegerKind, Value: int64(26)}, // Runs after forall exits; this stopped scope then completes normally.
 	}}
 	stoppedBody7 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody6,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(27)}, // Runs after forall exits this stopped scope.
+		{Kind: object.IntegerKind, Value: int64(27)}, // Runs after forall exits; this stopped scope then completes normally.
 	}}
 	stoppedBody8 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody7,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(28)}, // Runs after forall exits this stopped scope.
+		{Kind: object.IntegerKind, Value: int64(28)}, // Runs after forall exits; this stopped scope then completes normally.
 	}}
 	stoppedBody9 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody8,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(29)}, // Runs after forall exits this stopped scope.
+		{Kind: object.IntegerKind, Value: int64(29)}, // Runs after forall exits; this stopped scope then completes normally.
 	}}
 	stoppedBody10 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody9,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(30)}, // Runs after forall exits this stopped scope.
+		{Kind: object.IntegerKind, Value: int64(30)}, // Runs after forall exits; this stopped scope then completes normally.
 	}}
 	stoppedBody11 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody10,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(31)}, // Runs after forall exits this stopped scope.
+		{Kind: object.IntegerKind, Value: int64(31)}, // Runs after forall exits; this stopped scope then completes normally.
 	}}
 	outerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody11,
