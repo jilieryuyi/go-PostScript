@@ -10480,3 +10480,9 @@
 - 修正两个测试为从索引 0 校验 nested-array 部分结果及顺序，保留 `pop` 和其他清理/复用断言。
 - 未修改生产代码、未新增测试文件；本轮未自行运行测试，等待用户重新验证。
 - 修复提交：`d9ab2c12ebedcd10c6aeb6557c8f54fd1cf3cac1`。
+
+## 2026-12-23 — Increment 2835 verified; Increment 2836 implemented
+- 用户确认 Increment 2835 的内层 Dictionary Forall Stop 保留外层 String Forall continuation 回归后，全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记 Increment 2835 为 100%，未重复执行测试，忽略 CI。
+- 延续 String/Dictionary 迭代器交叉审查，补充反向嵌套：外层 Dictionary Forall 每个 key/value entry 内执行 String Forall，第二个字节触发 Stop，验证外层字典继续下一 entry。
+- 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterDictionaryForallContinuation`，断言外层 key/value、内层 X/Y 字节、stopped true、后续语句及 execution stack/backing slots/context stack 清理。
+- 无生产代码修改、无新增测试文件；Increment 2836 全量测试等待用户反馈，本轮未自行运行。CI 忽略。
