@@ -6670,3 +6670,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户重新运行全量 go test ./... -count=1 -v -timeout 300s；本地未执行，CI 忽略。
 - Fix commit: b84deb210825f98bcc125c06fd0147378fef19bd。
 - 完成度：夹具修正和调度语义静态核对完成，运行验证待反馈（约 85%）。
+
+
+## Increment 2697 — outer stopped invocation fixture correction / VALIDATION PENDING
+
+- [x] 根据最新失败中 operand 0 仍为 Array，重新逐层检查过程体调度，定位到最外层 `outerStoppedBody` 虽被压入操作数栈，但 `repeatBody` 未执行 `stopped` 操作符消费它，因此十二层 stopped/forall 逻辑根本没有运行。
+- [x] 在 `repeatBody` 中的 `outerStoppedBody` 后补上可执行 `stopped` 名称，使外层 stopped 真正调用该过程；保留内部各层 stopped 调用、forall 过程参数及最终操作数断言。
+- [x] 仅修改现有 vm/vm_test.go，无生产代码修改、无新增测试文件。
+- [ ] 等待用户重新运行全量 go test ./... -count=1 -v -timeout 300s；本地未执行，CI 忽略。
+- Fix commit: 59792673463593a87f52b7fcbfd68eda30f92883。
+- 完成度：测试夹具控制流修正完成，运行验证待反馈（约 85%）。
