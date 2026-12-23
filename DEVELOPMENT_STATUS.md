@@ -10223,3 +10223,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 覆盖外围 21 次迭代、完整 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。
 - 复用既有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改；静态结构和值核验完成。
 - 等待用户全量 Go 测试反馈；不重复执行已通过测试，CI 忽略。
+
+## Increment 3380 — VERIFIED / 100%
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第 456 个内层元素 Stop（5016）验证完成。未重复执行测试，CI 忽略。
+
+## Increment 3381 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 457 个内层元素（5027）触发 Stop，保留此前 456 个源元素（包括 5016）。
+- 覆盖外围 21 次迭代、完整 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。
+- 复用既有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改；静态结构和值核验完成。
+- 等待用户全量 Go 测试反馈；不重复执行已通过测试，CI 忽略。
