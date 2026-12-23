@@ -16156,8 +16156,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ### Increment 2925 — Six-level nested Array Forall / fourth-element Stop across four outer iterations
 - [ ] Add `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesFourOuterIterations` in existing `vm/vm_test.go`.
-- [ ] Verify Stop on inner element 44 (the final inner-array element) unwinds six nested Array Forall scopes and all four outer iterations resume.
+- [x] Verify the corrected inner fixture is exactly [11, 22, 33, 44], so Stop on 44 is exclusively the fourth (final) element; all four outer iterations resume.
 - [ ] Assert exact OperandStack order for source values 101, 202, 303, 404; stopped result; sentinel 97; ExecutionStack cleanup; cleared backing slots; nil context execution stack.
 - [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
-- [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
+- [ ] Await user-reported local full-suite validation of the corrected fixture; the earlier pass preceded this correction. Do not rerun preemptively. Ignore CI.
 - Completion: implementation pending validation.
