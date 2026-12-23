@@ -80422,6 +80422,8 @@ func TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesFourteenOute
 		object.Object{Kind: object.IntegerKind, Value: int64(1010)},
 		object.Object{Kind: object.IntegerKind, Value: int64(1111)},
 		object.Object{Kind: object.IntegerKind, Value: int64(1212)},
+		object.Object{Kind: object.IntegerKind, Value: int64(1313)},
+		object.Object{Kind: object.IntegerKind, Value: int64(1414)},
 	})}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
 		outerSource,
