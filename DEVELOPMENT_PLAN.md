@@ -15280,3 +15280,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将测试期望修正为两组 `[1, true, 92]`；未修改生产代码，未新增测试文件。
 - [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；CI 忽略。
 - 修正提交：`9f863545947ccc02b8cb69ce96e68dbfdb9309c0`。
+
+
+## Increment 2846 — Stop on first Array Forall element preserves outer For
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestStopOnFirstElementInsideNestedArrayForallPreservesOuterForContinuation`，以既有 Array Forall -> For 用例为基础覆盖首元素立即 Stop。
+- [x] 验证每次外层 For 迭代均在 Array Forall 首元素触发 Stop 后，经 `stopped` 捕获继续执行后续标记语句并进入下一轮。
+- [x] 精确断言两轮外层 For 计数、每轮首元素、stopped true、标记值 93、OperandStack 内容及 ExecutionStack/backing slots/context stack 清理。
+- [x] 全文件 Test 函数名静态扫描无重复；复用既有测试文件，无生产代码修改、无新增测试文件；忽略 CI。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`。
+- 测试提交：`a4ae7125d61b2d03629020d50db329002b9c8813`。
+- 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
