@@ -77387,7 +77387,7 @@ func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesTenOuterIter
 
 
 
-func TestForallEmptyArrayAndProcedureConsumeOperandsWithFullExecutionStack(t *testing.T) {
+func TestForallEmptyCompositesConsumeOperandsWithFullExecutionStack(t *testing.T) {
 	tests := []struct {
 		name      string
 		composite object.Object
@@ -77399,6 +77399,10 @@ func TestForallEmptyArrayAndProcedureConsumeOperandsWithFullExecutionStack(t *te
 		{
 			name:      "empty procedure",
 			composite: object.Object{Kind: object.ProcedureKind, Children: []object.Object{}},
+		},
+		{
+			name:      "empty string",
+			composite: object.Object{Kind: object.StringKind, Value: object.NewString([]byte{})},
 		},
 	}
 
