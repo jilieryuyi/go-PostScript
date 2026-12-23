@@ -14603,3 +14603,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划归档：`docs/plans/2026-12-23-vm-nested-executable-array-loop-panic-increment-2795.md`。
 - 测试提交：`5f35f3792f005e9e82dfab5bf4d4025da3d68bdf`。
 - 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
+
+
+## Increment 2796 — nested executable-array operator panic across nested stopped scopes
+- [x] 用户确认 Increment 2795 loop marker + nested executable-array operator panic 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2795 标记为 100%，不重复执行。
+- [x] 对照 Increment 2791 的 nested stopped scopes 普通错误传播，以及 Increment 2793 的单层 stopped marker callback panic，识别双层 stopped marker 下 callback panic 的组合覆盖缺口。
+- [ ] 在现有 `vm/vm_test.go` 新增双层 stopped marker + nested executable-array operator panic 回归。
+- [ ] 覆盖 operand prefix、dictionary rollback、双层 marker/pending work/backing slots 清理、caller stack/sentinel 恢复、guard 释放及 Interpreter 重用。
+- [x] 不新增测试文件；CI 忽略。
+- [ ] 等待用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已反馈通过的测试。
+- 计划归档：`docs/plans/2026-12-23-vm-nested-executable-array-panic-nested-stopped-increment-2796.md`。
+- 完成度：计划与覆盖缺口审查完成，测试实现待提交（约 25%）。
