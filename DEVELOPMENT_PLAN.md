@@ -14623,7 +14623,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayOperatorPanicUnwindsDeepStoppedScopesAndAllowsReuse`，使用 3/6/12 层深度子测试。
 - [x] 覆盖错误上下文、operand prefix、dictionary rollback、execution stack/backing slots 清理、caller sentinel 恢复、guard 释放及 Interpreter 重用。
 - [x] 不新增测试文件；CI 忽略。
-- [ ] 等待用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行已反馈通过的测试。
-- 计划归档：`docs/plans/2026-12-23-vm-deep-nested-stopped-panic-increment-2797.md`。
+- [x] 用户确认 Increment 2797 深度 3/6/12 stopped marker 下 nested executable-array operator panic 回归后的全量测试全部通过；标记为 100%，不重复执行。
+- [x] 计划归档：`docs/plans/2026-12-23-vm-deep-nested-stopped-panic-increment-2797.md`。
 - 测试提交：`c47633c79556e157dc9af7f4f7c269b945f9a008`。
-- 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
+- 完成度：100%。
+
+
+## Increment 2798 — deep nested stopped-scope runtime-error unwinding
+- [x] 用户确认 Increment 2797 深度 stopped marker operator panic 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2797 标记为 100%，不重复执行。
+- [x] 对照 Increment 2791 两层 stopped marker 普通错误回归与 Increment 2797 深层 callback panic 回归，识别深层普通运行期错误传播覆盖缺口。
+- [ ] 在现有 `vm/vm_test.go` 新增 depth 3/6/12 表驱动的 nested executable-array undefined-name 回归。
+- [ ] 覆盖 operand prefix、dictionary rollback、execution stack/backing slots 清理、caller sentinel 恢复、guard 释放及 Interpreter 重用。
+- [x] 不新增测试文件；CI 忽略。
+- [ ] 等待用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行已反馈通过的测试。
+- 计划归档：`docs/plans/2026-12-23-vm-deep-nested-stopped-error-increment-2798.md`。
+- 完成度：计划与缺口审查完成，测试实现待提交（约 25%）。
