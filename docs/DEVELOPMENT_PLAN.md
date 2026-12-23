@@ -9394,3 +9394,20 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
 - 测试提交：`26b1f8eaa5298b3cc38c6e4bb27eb51f6a23ad4d`。
 - 状态：回归用例完成，运行验证待反馈；完成度约 90%。
+
+## Increment 2837 — nested Dictionary forall stop preserves outer Dictionary forall
+
+- [x] Added a regression proving that stop caught by an inner Dictionary forall does not discard the outer Dictionary forall continuation.
+- [x] Asserted both outer entries continue, inner stop is caught, operand ordering is exact, and execution stack/backing slots/context reference are fully restored.
+- [x] Reused existing vm/vm_test.go; no new test file, fixture, or production change.
+- [x] User reported full `go test ./... -count=1 -v -timeout 300s` passed; validation accepted without rerunning.
+- [x] Archived the increment plan and recorded completion.
+- Completion: 100%.
+
+## Increment 2838 — nested Dictionary forall stop preserves outer Procedure forall
+
+- [x] Added a regression where an inner Dictionary forall triggers stop inside each outer Procedure forall iteration.
+- [x] Asserted both outer Procedure elements continue, the inner stop is caught, operand ordering is exact, and execution stack/backing slots/context reference are fully restored.
+- [x] Reused existing vm/vm_test.go; no new test file, fixture, or production change.
+- [ ] Await user-reported full Go test result; do not rerun the already-confirmed prior baseline.
+- Completion: approximately 90% (implementation and static review complete; runtime validation pending).
