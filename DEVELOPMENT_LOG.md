@@ -10878,3 +10878,13 @@
 - 仅修改既有 `vm/vm_test.go` 与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
 - 测试提交：`4de95c320d2eaf69cfbe94e0453588f53a67c8e0`。
 - Increment 2893 完成度：80%（实现与远程静态检查完成，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2893 verified; Increment 2894 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2893 六层嵌套 Array Forall 第三元素 Stop 后保留外层 String Forall continuation，标记 VERIFIED / 100%，不重复执行测试，CI 忽略。
+- 新增 Increment 2894：六层嵌套 Array Forall 第三元素触发 Stop，验证外层 Dictionary Forall continuation。
+- 在既有 `vm/vm_test.go` 中新增 `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesOuterDictionaryForallContinuation`。以双键值 Dictionary 作为最外层 Forall；内层六层 Array Forall 的最内层 11、22 正常消费，33 触发 Stop、44 跳过；Stop 展开后验证 Dictionary Forall 的下一键值回调继续执行。
+- 精确断言两个 Dictionary 键值回调的 OperandStack 顺序、嵌套层值、stopped=true、sentinel 99，并检查 ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 仅修改既有 `vm/vm_test.go` 与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
+- 测试提交：`0e71e4e4bd8210f99eb67165a0fcc750974b25db`。
+- Increment 2894 完成度：80%（实现与远程静态检查完成，运行验证待用户反馈）。
