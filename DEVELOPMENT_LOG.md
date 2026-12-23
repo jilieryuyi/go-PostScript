@@ -11488,3 +11488,6 @@
 
 
 2026-12-23 — Increment 2980 implemented: extended six-level nested Array Forall second-element Stop regression to twenty-one outer iterations (101 through 2121), with 168 expected OperandStack objects and execution-stack cleanup assertions. Reused vm/vm_test.go; no production changes or new test files. Validation pending (80%); CI ignored.
+
+
+2026-12-23 — Increment 2981 implemented: extended six-level nested Array Forall third-element Stop regression to twenty-one outer iterations (101 through 2121), with 168 expected OperandStack objects and execution-stack cleanup assertions. Reused vm/vm_test.go; no production changes or new test files. Validation pending (80%); CI ignored.
