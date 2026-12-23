@@ -10280,3 +10280,5 @@
 - The test verifies the for exits after its first iteration, each enclosing stopped scope completes normally with false plus its sentinel, and both repeat iterations and both forall values continue. It also checks exact operand order/depth and execution-stack/backing-slot/context cleanup.
 - No production code changes and no new test files. Await user feedback for Increment 2708; no local test execution. CI ignored.
 - Test commit: `c5978d9628c1abb40064a2b015ee5283a867d0c8`.
+
+- Fixed the reported `go vet` format mismatch in the Increment 2708 regression: supplied `depth` for the second `%d` in the operand diagnostic. Commit: `9353baf22951139e94278a40a8af192b625481a6`. Awaiting user test feedback; no local tests run.
