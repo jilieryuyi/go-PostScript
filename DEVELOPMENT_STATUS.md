@@ -7790,8 +7790,8 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Covers second-element 22 Stop across sixteen outer values (101 through 1616); verifies 11 is consumed and triggering value 22 is retained.
 - [x] Asserts sixteen eight-object result groups (128 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; CI ignored.
-- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
-- Completion: 80%.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed.
+- Completion: 100%.
 
 
 ## Increment 2960 — VERIFIED / 100%
@@ -7801,12 +7801,21 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Asserts 128 exact OperandStack objects, sixteen stopped results, sixteen sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test file; CI ignored.
 - [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed.
-- Completion: 80%.
+- Completion: 100%.
 
 
-## Increment 2961 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2961 — VERIFIED / 100%
 - [x] Added `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSixteenOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers fourth-element 44 Stop across sixteen outer values (101 through 1616); verifies 11, 22, and 33 are consumed and triggering value 44 is retained.
+- [x] Asserts sixteen eight-object result groups (128 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
+- [x] No production changes and no new test files; CI ignored.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed.
+- Completion: 100%.
+
+
+## Increment 2962 — IMPLEMENTED / VALIDATION PENDING (80%)
+- [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSixteenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers first-element 11 Stop across sixteen outer values (101 through 1616); verifies triggering value 11 is retained and later inner values are not consumed.
 - [x] Asserts sixteen eight-object result groups (128 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
