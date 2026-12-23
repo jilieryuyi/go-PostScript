@@ -62830,3 +62830,116 @@ func TestExecuteNestedExecutableArrayOperatorPanicUnwindsNestedStoppedScopesAndA
 	}
 }
 
+func TestExecuteNestedExecutableArrayOperatorPanicUnwindsDeepStoppedScopesAndAllowsReuse(t *testing.T) {
+	for _, depth := range []int{3, 6, 12} {
+		depth := depth
+		t.Run(fmt.Sprintf("depth_%d", depth), func(t *testing.T) {
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			operatorName := fmt.Sprintf("increment-2797-stopped-panic-depth-%d", depth)
+			panicMessage := fmt.Sprintf("increment 2797 deliberate callback panic at depth %d", depth)
+			if err := registry.Register(operatorName, func(*ExecutionContext) error {
+				panic(panicMessage)
+			}); err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(16, 4, 128)
+			if err != nil {
+				t.Fatal(err)
+			}
+			callerStack, err := NewExecutionStack(3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sentinel := object.Object{Kind: object.IntegerKind, Value: int64(279700 + depth)}
+			if err := callerStack.Push(sentinel); err != nil {
+				t.Fatal(err)
+			}
+			context.ExecutionStack = callerStack
+			interpreter, err := NewInterpreter(context, registry, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			entryDictionaries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+			nested := object.Object{
+				Kind:       object.ArrayKind,
+				Executable: true,
+				Value: object.ArrayFrom([]object.Object{
+					{Kind: object.OperatorKind, Value: operatorName},
+					{Kind: object.IntegerKind, Value: int64(279799)}, // Must not run after the panic.
+				}),
+			}
+			body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(0)},
+				{Kind: object.NameKind, Value: "dict", Executable: true},
+				{Kind: object.NameKind, Value: "begin", Executable: true},
+				{Kind: object.IntegerKind, Value: int64(279798)}, // Completed innermost prefix.
+				nested,
+				{Kind: object.IntegerKind, Value: int64(279797)}, // Must not run after the panic.
+			}}
+			for level := 0; level < depth; level++ {
+				body = object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+					body,
+					{Kind: object.NameKind, Value: "stopped", Executable: true},
+					{Kind: object.IntegerKind, Value: int64(279796)}, // Must not run after inner panic propagates.
+				}}
+			}
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				body,
+				{Kind: object.NameKind, Value: "stopped", Executable: true},
+				{Kind: object.IntegerKind, Value: int64(279795)}, // Must not run after outer panic propagates.
+			}})
+			if err == nil || !strings.Contains(err.Error(), panicMessage) {
+				t.Fatalf("nested executable-array panic at stopped depth %d = %v, want contextual callback-panic error", depth, err)
+			}
+			if got := context.OperandStack.Len(); got != 1 {
+				t.Fatalf("operand depth after depth-%d stopped panic = %d, want completed innermost prefix only", depth, got)
+			}
+			if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(279798) {
+				t.Fatalf("completed innermost operand after depth-%d panic = %#v, %v; want 279798", depth, got, peekErr)
+			}
+			if !reflect.DeepEqual(context.DictionaryStack.values, entryDictionaries) {
+				t.Fatalf("dictionary stack after depth-%d stopped panic = %#v, want entry scopes %#v", depth, context.DictionaryStack.values, entryDictionaries)
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("execution stack after depth-%d stopped panic = %d, want 0", depth, got)
+			}
+			for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+				if !reflect.DeepEqual(value, object.Object{}) {
+					t.Fatalf("depth-%d execution backing slot %d retained stopped marker or nested array after panic: %#v", depth, index, value)
+				}
+			}
+			if context.ExecutionStack != callerStack {
+				t.Fatalf("depth-%d panic did not restore caller execution stack", depth)
+			}
+			if got := callerStack.Len(); got != 1 {
+				t.Fatalf("depth-%d caller execution stack depth = %d, want 1", depth, got)
+			}
+			if got := callerStack.values[0]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+				t.Fatalf("depth-%d caller execution stack sentinel = %#v, want %#v", depth, got, sentinel)
+			}
+			if context.executionGuard.isActive() {
+				t.Fatalf("execution guard remained active after depth-%d stopped panic", depth)
+			}
+
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(279794)},
+			}}); err != nil {
+				t.Fatalf("depth-%d interpreter reuse after stopped panic: %v", depth, err)
+			}
+			if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(279794) {
+				t.Fatalf("depth-%d interpreter reuse result = %#v, %v; want 279794", depth, got, peekErr)
+			}
+			if got := context.OperandStack.Len(); got != 2 {
+				t.Fatalf("depth-%d operand depth after interpreter reuse = %d, want 2", depth, got)
+			}
+			if context.ExecutionStack != callerStack || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+				t.Fatalf("depth-%d interpreter reuse left execution stack attachment, pending work, or guard active", depth)
+			}
+		})
+	}
+}
+
