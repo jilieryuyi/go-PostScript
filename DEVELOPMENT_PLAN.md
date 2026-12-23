@@ -16814,5 +16814,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Assert all twenty-one exact eight-object OperandStack result groups (168 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [x] Source audit: derived from the eleventh-element regression; comparator and retained operand use 132, fixture includes both 121 and 132, and one `want :=` declaration generates 21 outer result groups.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
+- Completion: VERIFIED / 100%.
+
+
+### Increment 2991 — Six-level nested Array Forall / thirteenth-element Stop across twenty-one outer iterations
+- [x] Add `TestStopOnThirteenthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the inner fixture to [11, 22, 33, 44, 55, 66, 77, 88, 99, 110, 121, 132, 143] and stop on thirteenth element 143 across twenty-one outer values (101 through 2121).
+- [x] Verify 11 through 132 are consumed while Stop-triggering value 143 is retained.
+- [x] Assert all twenty-one exact eight-object OperandStack result groups (168 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
+- [x] Source audit: comparator and retained operand use 143, fixture includes both 132 and 143, and one `want :=` declaration generates 21 outer result groups.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
