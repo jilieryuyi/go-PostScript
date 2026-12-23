@@ -45789,6 +45789,87 @@ func TestCvxRejectsProcedureWithoutChildStorage(t *testing.T) {
 	}
 }
 
+func TestArrayAndStringLengthMetadataAvailableAcrossAccessModes(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, mode := range []struct {
+		name     string
+		access   object.Access
+		readable bool
+	}{
+		{name: "read-write", access: object.ReadWrite, readable: true},
+		{name: "read-only", access: object.ReadOnly, readable: true},
+		{name: "execute-only", access: object.ExecuteOnly},
+		{name: "no-access", access: object.NoAccess},
+	} {
+		for _, kind := range []string{"array", "string"} {
+			t.Run(mode.name+"/"+kind, func(t *testing.T) {
+				var container object.Object
+				var first object.Object
+				switch kind {
+				case "array":
+					array := object.ArrayFrom([]object.Object{
+						{Kind: object.IntegerKind, Value: int64(17)},
+						{Kind: object.IntegerKind, Value: int64(23)},
+					})
+					if err := array.SetAccess(mode.access); err != nil {
+						t.Fatal(err)
+					}
+					container = object.Object{Kind: object.ArrayKind, Value: array}
+					first = object.Object{Kind: object.IntegerKind, Value: int64(17)}
+				case "string":
+					str := object.NewString([]byte("ab"))
+					if err := str.SetAccess(mode.access); err != nil {
+						t.Fatal(err)
+					}
+					container = object.Object{Kind: object.StringKind, Value: str}
+					first = object.Object{Kind: object.IntegerKind, Value: int64('a')}
+				}
+
+				context, err := NewExecutionContext(6, 2, 20)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(container); err != nil {
+					t.Fatal(err)
+				}
+				if err := registry.Execute("length", context); err != nil {
+					t.Fatalf("length metadata with access %v: %v", mode.access, err)
+				}
+				got, err := context.OperandStack.Peek(0)
+				if err != nil || got.Kind != object.IntegerKind || got.Value != int64(2) {
+					t.Fatalf("length result = %#v, %v; want integer 2", got, err)
+				}
+
+				_, _ = context.OperandStack.Pop()
+				if err := context.OperandStack.Push(container); err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
+					t.Fatal(err)
+				}
+				before := cloneObjectSliceForTest(context.OperandStack.values)
+				err = registry.Execute("get", context)
+				if mode.readable {
+					if err != nil {
+						t.Fatalf("get readable %s: %v", kind, err)
+					}
+					got, peekErr := context.OperandStack.Peek(0)
+					if peekErr != nil || !reflect.DeepEqual(got, first) {
+						t.Fatalf("get result = %#v, %v; want %#v", got, peekErr, first)
+					}
+				} else {
+					if err == nil || !strings.Contains(err.Error(), "not readable") {
+						t.Fatalf("get unreadable %s error = %v, want access error", kind, err)
+					}
+					if !reflect.DeepEqual(context.OperandStack.values, before) {
+						t.Fatalf("failed get changed operands: before=%#v after=%#v", before, context.OperandStack.values)
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestProcedureLengthMetadataAvailableAcrossAccessModes(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	for _, tc := range []struct {
