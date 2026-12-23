@@ -9207,8 +9207,21 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 在标记入栈及执行前统一校验时拒绝零增量，避免已终止标记或被直接构造的内部标记绕过循环不变量。
 - [x] 扩展既有 `TestExecutionMarkerValidationRejectsMalformedMetadata`，覆盖 for 零增量、非法增量类型，以及 forall 非法 item width、不完整字典键值对快照、零索引和越界索引。
 - [x] 所有测试放在现有 `vm/vm_test.go`，不新增文件；不改变合法 for/forall 的执行语义。
-- [x] 用户反馈上一批全量测试通过；本 Increment 改动尚未执行测试，等待反馈。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行。
 - [x] 忽略 CI 结果。
 - 生产代码提交：`e5688e40053ea0b808fdfbaae420ff30a6832f97`。
 - 测试提交：`a080b79548dc8d0fa1e21a9dde71e0fa90d96564`；断言修正：`7ac6add8d9045569204d82df140adbad6b785bf9`。
+- 完成度：100%；代码、回归用例及用户反馈的全量测试均完成。
+
+
+## Increment 2739 — 隔离已调度 forall 标记的迭代快照
+
+- [x] 审查 `pushProcedureScope` 的标记快照逻辑，发现虽然复制了 `executionMarker` 结构体，但 `markerForall.values` 仅复制 slice header，底层数组仍与调用方共享。
+- [x] 调度时深复制 `values` 对应的 object slice，确保已入执行栈的 forall 迭代快照不受调用方后续写入影响；procedure 对象及其 children 继续保持原有共享语义。
+- [x] 在既有 `vm/vm_test.go` 的 `TestPushProcedureScopeSnapshotsForallValues` 覆盖入栈后修改原始 slice 的场景，并断言已调度 marker 的值与底层存储均独立。
+- [x] 复用现有测试文件，不新增测试文件；未改变合法 forall 的迭代顺序或字典快照语义。
+- [x] 本 Increment 尚待用户反馈全量测试；不重复执行测试。CI 结果忽略。
+- [x] 忽略 CI 结果。
+- 生产代码提交：`6d9075ef015d13feed9941099439cbcfdd2db7df`。
+- 测试提交：`39866a5cda843c46d7e19df364d9d83a2738a1cf`。
 - 完成度：代码与回归用例完成，运行验证待反馈（约 90%）。
