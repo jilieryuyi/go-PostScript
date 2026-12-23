@@ -10675,3 +10675,10 @@
 - 延续四层嵌套 Array Forall 第三元素触发 Stop 的 continuation 矩阵，新增 Increment 2874：外层 Loop continuation。
 - 基于既有第二元素 Stop / Loop fixture，将 innermost 源扩展为 11/22/33/44，回调消费 11、22，在 33 触发 Stop 并跳过 44；沿用 Loop 对被中断 Forall 元素及 stopped 标记的清理逻辑，并验证 Loop 计数推进至终止值。
 - 新增 `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterLoopContinuation` 至既有 `vm/vm_test.go`；无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
+
+
+## 2026-12-23 — Increment 2874 verified; Increment 2875 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2874 外层 Loop continuation 标记 VERIFIED / 100%，未重复执行测试，CI 忽略。
+- 延续四层嵌套 Array Forall 第三元素触发 Stop 的 continuation 矩阵，新增 Increment 2875：外层 For continuation。
+- 基于既有第二元素 Stop / For fixture，将 innermost 源扩展为 11/22/33/44，回调消费 11、22，在 33 触发 Stop 并跳过 44；外层 For 两轮均继续，保留当前元素 33、stopped 标记和后续 sentinel。
+- 新增 `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterForContinuation` 至既有 `vm/vm_test.go`；无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
