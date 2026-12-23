@@ -7111,3 +7111,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 仅扩展现有 `vm/vm_test.go`；无生产代码修改、无新增测试文件；CI 忽略。
 - [ ] 等待用户反馈本次新增测试后的全量 Go 测试。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+
+## Increment 2836 — VERIFIED / 100%
+- [x] 用户确认 `go test ./... -count=1 -v -timeout 300s` 全部通过；新增 String/Dictionary 反向嵌套 Stop 回归已包含在通过的全量测试中。
+- [x] 未重复运行测试；CI 忽略。
+- 完成度：100%。
+
+## Increment 2837 — IMPLEMENTED / VALIDATION PENDING
+- [x] 补齐内层 Dictionary Forall 的 Stop 保留外层 Dictionary Forall continuation 的同类型嵌套回归。
+- [x] 验证内层第二个 value 触发 Stop，stopped 捕获后外层字典继续下一 entry。
+- [x] 覆盖 OperandStack 精确结果、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复。
+- [x] 仅扩展现有 `vm/vm_test.go`；无生产代码修改、无新增测试文件；CI 忽略。
+- [ ] 等待用户反馈本次新增测试后的全量 Go 测试。
+- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
