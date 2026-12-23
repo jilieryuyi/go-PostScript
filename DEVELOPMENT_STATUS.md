@@ -9272,5 +9272,6 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 第 258 个内层 Array Forall 元素 Stop（2838）回归已追加到 `vm/vm_forall_stop_regression_test.go`。
 - [x] 保留六层嵌套、21 轮外围迭代、OperandStack 顺序/长度、stopped/sentinel 及 ExecutionStack/backing slots/context 引用清理断言。
 - [x] 复用现有测试文件，无新增测试文件、无生产代码修改。
+- [x] 静态复核确认内层源数组恰含 258 个元素，末尾序列为 2761/2772/2783/2794/2805/2816/2827/2838，Stop 目标及预期栈值均为 2838。
 - [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；本轮未重复执行；CI 结果忽略。
 - [ ] 等待本增量代码对应的全量 Go 测试反馈。
