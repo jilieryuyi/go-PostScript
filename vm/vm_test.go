@@ -58695,13 +58695,13 @@ func TestExitInsideForAcrossDeeperStoppedScopesPreservesRepeatAndForall(t *testi
 
 
 func TestExitInsideForAcrossDeeperStoppedScopesPreservesOuterLoopRepeatAndForall(t *testing.T) {
-	for _, depth := range []int{13, 16, 32, 64, 128} {
+	for _, depth := range []int{13, 16, 32, 64, 128, 256, 512} {
 		t.Run(fmt.Sprintf("depth_%d", depth), func(t *testing.T) {
 			context, err := NewExecutionContext(8192, 4, 8192)
 			if err != nil {
 				t.Fatal(err)
 			}
-			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8192)
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 65536)
 			if err != nil {
 				t.Fatal(err)
 			}
