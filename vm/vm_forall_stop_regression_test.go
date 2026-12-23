@@ -57393,7 +57393,7 @@ func TestStopOnThreeHundredNinetySecondElementInsideSixLevelNestedArrayForallPre
 		t.Fatal(err)
 	}
 
-	stopOnThreeHundredNinetyFirstElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThreeHundredNinetySecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(4312)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -57446,7 +57446,7 @@ func TestStopOnThreeHundredNinetySecondElementInsideSixLevelNestedArrayForallPre
 	for i, value := range innerSourceValues {
 		innerValues[i] = object.Object{Kind: object.IntegerKind, Value: value}
 	}
-	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.ArrayKind, Value: object.ArrayFrom(innerValues)}, stopOnThreeHundredNinetyFirstElement, {Kind: object.NameKind, Value: "forall", Executable: true}}}
+	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.ArrayKind, Value: object.ArrayFrom(innerValues)}, stopOnThreeHundredNinetySecondElement, {Kind: object.NameKind, Value: "forall", Executable: true}}}
 	wrapForall := func(sourceValues []int64, nested object.Object) object.Object {
 		body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
 		body.Children = append(body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
