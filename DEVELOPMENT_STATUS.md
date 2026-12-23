@@ -6758,3 +6758,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Await user feedback for the new regression; no local test execution. CI ignored.
 - Test commit: `fd19e943dabe18d12cf8d7bfb287040e38f5e5fc`.
 - Completion: implementation/static review complete; runtime validation pending (about 80%).
+
+
+## Increment 2705 — VERIFIED
+- [x] User confirmed `go test ./... -count=1 -v -timeout 300s` passed after Increment 2705's deeper loop-exit regression was committed; no rerun.
+- Completion: 100%. CI ignored.
+
+## Increment 2706 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestExitTargetsRepeatAcrossDeeperStoppedScopesPreservesOuterLoop` to existing `vm/vm_test.go` for 13, 16, and 32 stopped scopes.
+- [x] Verifies repeat-targeted exit discards nested stopped continuations and repeat remainder, then resumes the outer loop and allows its later exit.
+- [x] Checks exact operand order/depth, empty execution stack, cleared backing slots, and nil context execution-stack reference.
+- [x] No production code changes and no new test files.
+- [ ] Await user feedback for the new regression; no local test execution. CI ignored.
+- Test commit: `738506efa4ff7daddb017f705be288d56d7d977e`.
+- Completion: implementation/static review complete; runtime validation pending (about 80%).
