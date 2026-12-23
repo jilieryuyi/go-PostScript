@@ -7315,7 +7315,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-provided full-suite result; do not rerun preemptively.
 - Test commit: `1726fe10b695d34bc1d6e229026771d4b70a15f9`.
-- Completion: implementation and static review complete; runtime validation pending (80%).
+- Completion: implementation and static review complete; runtime validation pending after fixture correction (80%).
 
 
 ## Increment 2885 — VERIFIED / 100%
@@ -7503,7 +7503,8 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 2925 — IMPLEMENTED / VALIDATION PENDING
 - [x] Added `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesFourOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers Stop on innermost final element 44 and four outer Array Forall iterations (101, 202, 303, 404).
+- [x] Corrected the inner fixture to exactly [11, 22, 33, 44]; the prior generated fixture had duplicated 44 and could stop on the third element.
 - [x] Asserts exact OperandStack sequence for all four iterations, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; CI ignored.
-- [ ] Await user-provided full-suite validation; do not rerun preemptively.
+- [ ] Await user-provided full-suite validation of the corrected fixture; the previous pass was before this correction.
 - Completion: implementation and static review complete; runtime validation pending (80%).
