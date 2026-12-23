@@ -14222,10 +14222,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：100%。
 
 ## Increment 2762 — 字典栈与访问权限边界审计
-- [ ] 审计 currentdict、systemdict、userdict、begin/end、dictstack/countdictstack 与 forall 对 ExecuteOnly/NoAccess 字典的处理，并对照 PostScript 语义。
-- [ ] 重点检查 dictstack 返回的字典引用、数组写入失败原子性，以及不可读字典是否可通过 VM introspection 间接读取内容或元数据。
-- [ ] 对已由现有实现/测试充分覆盖的行为不重复添加测试；仅对确认的语义缺口补充生产修复和回归用例。
-- [ ] 测试统一放在 vm/vm_test.go；不新增测试文件。
-- [ ] 用户反馈全量 go test ./... -count=1 -v -timeout 300s 通过后标记完成；不重复执行用户已运行的测试。忽略 CI。
+- [x] 审计 currentdict/systemdict/userdict：只返回字典引用，不读取条目；后续 length/get 仍执行访问权限检查。
+- [x] 审计 begin/forall：ExecuteOnly/NoAccess 字典在改变操作数或执行状态前被拒绝。
+- [x] 审计 end/countdictstack/dictstack：仅操作或报告字典栈结构；dictstack 返回引用并保留字典自身访问权限。
+- [x] 审计 dictionary copy：CopyFrom 在修改前检查源可读性和目标可写性；既有 VM 测试覆盖权限优先级与原子性。
+- [x] 在 vm/vm_test.go 增加 TestDictionaryIntrospectionPreservesUnreadableAccess，覆盖 currentdict/systemdict/userdict/dictstack 对 ExecuteOnly/NoAccess 字典的引用返回及后续 length 拒绝。
+- [x] 未发现需要修改生产代码的语义缺口；未新增测试文件。
+- [ ] 等待用户反馈全量 go test ./... -count=1 -v -timeout 300s；不重复执行用户已运行的测试。忽略 CI。
 - 计划：docs/plans/2026-12-23-dictionary-stack-access-audit-increment-2762.md。
-- 完成度：计划已建立，审计待推进（0%）。
+- 测试提交：5ebd17dbb48c20d493646ed35e6ed473f208c40a。
+- 完成度：审计和回归测试已提交，运行验证待反馈（约 90%）。
