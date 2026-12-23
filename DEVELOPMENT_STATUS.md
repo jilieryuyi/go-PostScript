@@ -7780,10 +7780,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Fourth-element 44 Stop across fifteen outer iterations is covered by `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesFifteenOuterIterations`.
 - [x] Exact 120-object OperandStack order and execution cleanup assertions retained; no production changes or new test files. CI ignored.
 
-## Increment 2958 — IMPLEMENTED / VALIDATION PENDING
-- [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesFifteenOuterIterations` to existing `vm/vm_test.go`.
-- [x] Covers first-element 11 Stop across fifteen outer values (101 through 1515); verifies the triggering value is retained and later inner elements are not consumed.
-- [x] Asserts fifteen eight-object result groups (120 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
+## Increment 2958 — VERIFIED / 100%
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed.
+- [x] First-element 11 Stop across fifteen outer iterations is covered by `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesFifteenOuterIterations`.
+- [x] Exact 120-object OperandStack order and execution cleanup assertions retained; no production changes or new test files. CI ignored.
+
+## Increment 2959 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesSixteenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers second-element 22 Stop across sixteen outer values (101 through 1616); verifies 11 is consumed and triggering value 22 is retained.
+- [x] Asserts sixteen eight-object result groups (128 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
 - Completion: 80%.
