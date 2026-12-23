@@ -10611,3 +10611,12 @@
 - 仅新增现有测试文件中的测试函数，无生产代码修改、无新增测试文件；全文件 Test 函数名静态扫描无重复。本轮不自行运行测试，等待用户全量测试反馈；CI 忽略。
 - 测试提交：`a572b9134722c37d26e50856755daa947952cbe8`。
 - 开发计划提交：`ce3bdc771cc2d6739dea8bdbc74a1b6f28cefb89`。
+
+
+## 2026-12-23 — Increment 2847 verified; Increment 2848 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2847 Array Forall 首元素 Stop -> 外层 Loop continuation 验收 VERIFIED / 100%。不重复运行测试，忽略 CI。
+- 新增 Increment 2848：在现有 `vm/vm_test.go` 增加 `TestStopOnFirstElementInsideNestedArrayForallPreservesOuterStringForallContinuation`，覆盖外层 String Forall 每个字符回调中，内层 Array Forall 首元素立即 Stop，随后 stopped 捕获并继续下一个字符串字符。
+- 精确断言每轮外层字符、内层首元素、stopped true、标记值 91，及 OperandStack、ExecutionStack、backing slots 和 context stack 清理。
+- 仅增加既有测试文件中的测试函数，无生产代码修改、无新增测试文件；全文件 Test 函数名静态扫描无重复。本轮不自行运行测试，等待用户反馈；CI 忽略。
+- 测试提交：`309e709b1ce770466b2b0715b8942ef6b326acf8`。
+- 开发计划提交：`a76fb9162d23b73afbedabe01814addf2c4d1b89`。
