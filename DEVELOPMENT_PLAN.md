@@ -13931,3 +13931,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已执行的测试，CI 忽略。
 - 测试提交：`a9e950790d076f4ab426f96e9b016b208c1c2468`。
 - 完成度：代码与计划已提交，运行验证待反馈（约 85%）。
+
+
+### Increment 2716 — duplicate test declaration repair
+- [x] Reproduced the reported compile-time redeclaration in the current `main` snapshot: `TestExitInsideLoopAcrossDeeperStoppedScopesPreservesRepeatAndForall` appeared twice in `vm/vm_test.go`.
+- [x] Removed the later duplicate block and retained the earlier 13/16/32/64/128-depth regression, which configures the interpreter execution stack to 65536 for the deepest case.
+- [x] Confirmed `TestExitTargetsRepeatAcrossDeeperStoppedScopesPreservesOuterLoop` has exactly one declaration in the current fetched `main` snapshot; no deletion was needed for that name.
+- [x] Kept all tests in the existing `vm/vm_test.go`; no new test file and no production-code change.
+- [ ] Await user feedback from `go test ./... -count=1 -v -timeout 300s`; no local execution. CI ignored.
+- Fix commit: `6d6929d301d0242d9fad673ef14a1f632a48e905`.
+- Completion: source repair committed; runtime validation pending (about 90%).
