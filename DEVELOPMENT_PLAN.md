@@ -18148,4 +18148,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件、不修改生产代码。
 - [x] 静态核对新测试函数、触发值 1826、数组长度 166、前一元素 1815 及预期栈终值。
 - [ ] 等待用户提供全量 Go 测试反馈；CI 结果忽略。
+- [x] 修复第 165 个元素回归中误引用第 164 个元素变量导致的 Go 编译错误；静态确认声明与引用一致。
+- [ ] 等待用户重新反馈全量 Go 测试结果；CI 结果忽略。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
