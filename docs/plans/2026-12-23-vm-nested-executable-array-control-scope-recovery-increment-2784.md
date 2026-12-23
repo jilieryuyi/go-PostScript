@@ -19,9 +19,10 @@ Audit recovery when nested executable arrays execute inside control operators an
 - [x] Traced Execute's deferred cleanup: active control markers trigger dictionary-stack rollback on failure, while completed operands remain available.
 - [x] Added `TestExecuteNestedExecutableArrayRepeatErrorRestoresControlScopeAndAllowsReuse` to existing `vm/vm_test.go`; no new test file.
 - [x] Regression asserts completed body prefix retention, dictionary scope restoration, cleared marker/nested-array backing slots, caller execution-stack identity/sentinel restoration, guard release, and same-interpreter reuse.
-- [x] Updated `DEVELOPMENT_PLAN.md` and this archive after the successful full-suite report.
-- [x] User reported full `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed.
-- [ ] Ignore CI results.
+- [x] Updated `DEVELOPMENT_PLAN.md` and this archive with the test-fixture correction.
+- [x] Follow-up diagnosis: the repeat operand must be a `ProcedureKind`; an executable `ArrayKind` is executed directly and does not model the procedure operand consumed by `repeat`.
+- [x] Converted only the outer repeat body to `ProcedureKind`/Children while retaining the nested executable array that triggers the runtime error.
+- [ ] Await user full-suite validation after syncing latest `main`; do not rerun user-reported commands. Ignore CI results.
 
 ## Constraints
 
@@ -31,6 +32,7 @@ Audit recovery when nested executable arrays execute inside control operators an
 
 ## Status
 
-Completed; 100% complete.
+Implementation and static review complete; runtime validation pending (about 95%).
 
-- Test commit: `863e30b9ebabe8d606c297d4cf096399579d9d65`.
+- Initial test commit: `863e30b9ebabe8d606c297d4cf096399579d9d65`.
+- Fixture correction commit: `f1e3122ca67fa1a447c388af6127acc165c0f0ff`.
