@@ -9803,3 +9803,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## 2026-12-24 — Increment 3384 syntax correction
 - 修复 `vm/vm_forall_stop_regression_test.go` 中 3383 测试函数结尾漏掉的 `}`，消除 3384 函数声明处的 Go 语法错误。
 - 保持 Stop 目标、OperandStack 预期值和其他测试断言不变；等待用户全量测试反馈，不运行测试、不参考 CI。
+
+## 2026-12-24 — Increment 3384 extra-brace correction
+- 修复 3384 测试函数末尾多余的右花括号，处理 `expected declaration, found '}'` 构建错误。
+- 代码提交：`c0dbb2bdd92b070220e1ba1d79a28b0c6869c815`。等待用户回归测试反馈。
