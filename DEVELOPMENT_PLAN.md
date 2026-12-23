@@ -14148,6 +14148,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留 loop 内 exit 穿越 stopped scopes 后外围 repeat 两轮继续执行、外围 forall 继续处理两个元素的控制流断言。
 - [x] 保留 stopped 正常返回值、操作数栈精确顺序/深度、执行栈清空、backing slots 清零及 context 执行栈引用释放检查。
 - [x] 复用现有 `vm/vm_test.go`，无新增测试文件、无生产代码改动。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行，CI 结果忽略。
 - 测试提交：`68a526f642820834a03c18cf8697956b29754915`。
+- 完成度：100%。
+
+
+## Increment 2731 — exit 穿越超深 stopped 到达 for
+- [x] 将现有 `TestExitCrossesDeeperStoppedScopesToFor` 深度矩阵从 13/16/32/64/128 扩展至 13/16/32/64/128/256/512。
+- [x] 将该测试专属 `NewExecutionContext` 执行预算从 4096 提高至 1048576；操作数栈容量 4096、解释器执行栈容量 65536 保持不变。
+- [x] 保留 stopped scopes 内 exit 终止目标 for、丢弃 for body 后续对象，并在 for 之后继续执行程序对象的断言。
+- [x] 保留最终操作数栈精确顺序/深度、执行栈清空、backing slots 清零及 context 执行栈引用释放检查。
+- [x] 复用现有 `vm/vm_test.go`，无新增测试文件、无生产代码改动。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 结果忽略。
+- 测试提交：`128bf89cd322d5c87354bc2643f897a7082115d8`。
 - 完成度：测试扩展及远程静态核对完成，运行验证待反馈（约 85%）。
