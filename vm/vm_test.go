@@ -43638,6 +43638,106 @@ func TestExecuteNestedArrayBudgetExhaustionPreservesProgressAndAllowsReuse(t *te
 	}
 }
 
+func TestExecuteNestedExecutableArrayRuntimeErrorsPreserveProgressAndAllowReuse(t *testing.T) {
+	tests := []struct {
+		name       string
+		failing    object.Object
+		wantErr    error
+		operator   string
+	}{
+		{
+			name:    "undefined name",
+			failing: object.Object{Kind: object.NameKind, Value: "increment-2783-undefined", Executable: true},
+			wantErr: ErrUndefinedName,
+		},
+		{
+			name:     "operator error",
+			failing:  object.Object{Kind: object.OperatorKind, Value: "increment-2783-fail"},
+			wantErr:  errors.New("increment 2783 operator failure"),
+			operator: "increment-2783-fail",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			registry, err := NewStandardOperatorRegistryWithError()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if test.operator != "" {
+				if err := registry.Register(test.operator, func(*ExecutionContext) error {
+					return test.wantErr
+				}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 8)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			inner := object.Object{
+				Kind:       object.ArrayKind,
+				Executable: true,
+				Value: object.ArrayFrom([]object.Object{
+					{Kind: object.IntegerKind, Value: int64(19102)},
+					test.failing,
+					{Kind: object.IntegerKind, Value: int64(19104)},
+				}),
+			}
+			outer := object.Object{
+				Kind:       object.ArrayKind,
+				Executable: true,
+				Value: object.ArrayFrom([]object.Object{
+					{Kind: object.IntegerKind, Value: int64(19101)},
+					inner,
+					{Kind: object.IntegerKind, Value: int64(19105)},
+				}),
+			}
+
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{outer}})
+			if !errors.Is(err, test.wantErr) {
+				t.Fatalf("nested runtime error = %v, want %v", err, test.wantErr)
+			}
+			want := []object.Object{
+				{Kind: object.IntegerKind, Value: int64(19101)},
+				{Kind: object.IntegerKind, Value: int64(19102)},
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, want) {
+				t.Fatalf("operands after nested runtime error = %#v, want completed prefix %#v", context.OperandStack.values, want)
+			}
+			if interpreter.ExecutionStack.Len() != 0 {
+				t.Fatalf("pending execution depth after nested runtime error = %d, want 0", interpreter.ExecutionStack.Len())
+			}
+			for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+				if !reflect.DeepEqual(value, object.Object{}) {
+					t.Fatalf("execution backing slot %d retained %#v after nested runtime error", index, value)
+				}
+			}
+			if context.ExecutionStack != nil || context.executionGuard.isActive() {
+				t.Fatal("nested runtime error retained execution attachment or guard")
+			}
+
+			if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(19106)},
+			}}); err != nil {
+				t.Fatalf("interpreter reuse after nested runtime error: %v", err)
+			}
+			want = append(want, object.Object{Kind: object.IntegerKind, Value: int64(19106)})
+			if !reflect.DeepEqual(context.OperandStack.values, want) {
+				t.Fatalf("operands after interpreter reuse = %#v, want %#v (no discarded sibling replay)", context.OperandStack.values, want)
+			}
+			if interpreter.ExecutionStack.Len() != 0 || context.ExecutionStack != nil || context.executionGuard.isActive() {
+				t.Fatal("interpreter reuse left nested execution state attached or pending")
+			}
+		})
+	}
+}
+
 func TestExecuteNestedNoAccessArrayExpansionClearsPendingWorkAndAllowsReuse(t *testing.T) {
 	context, err := NewExecutionContext(8, 4, 32)
 	if err != nil {
