@@ -15177,3 +15177,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行。
 - 测试提交：`fb42b55699b5ead7f45e51fc5ce3666ab8dbef01`。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+
+## Increment 2840 — VERIFIED / 100%
+
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；String Forall 内层 Stop 保留外层 For continuation 回归验收。
+- [x] 未重复运行测试；CI 忽略。
+- 测试提交：`fb42b55699b5ead7f45e51fc5ce3666ab8dbef01`。
+- 完成度：100%。
+
+## Increment 2841 — stop inside nested String Forall preserves outer Loop
+
+- [x] 新增内层 String Forall Stop、外层 Loop continuation 交叉组合回归。
+- [x] 使用循环计数与 `exit` 控制两轮循环；每轮内层字符串 `AB` 的第二字节 `B` 触发 Stop，随后清理中断的 Forall 操作数并验证 Loop 进入下一轮。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterLoopContinuation`，精确断言最终计数、ExecutionStack/backing slots 清零及 context execution stack 恢复。
+- [x] 全文件测试函数名静态扫描无重复；不新增测试文件、不修改生产代码；CI 忽略。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行。
+- 测试提交：`d15c6daa52260817133f48caba73fe32aa218d62`。
+- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
