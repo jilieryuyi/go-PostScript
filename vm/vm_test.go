@@ -57819,10 +57819,3 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 		t.Fatalf("context execution stack after forall exit inside repeat = %p, want nil", context.ExecutionStack)
 	}
 }
-ve-stopped marker: %#v", index, value)
-		}
-	}
-	if context.ExecutionStack != nil {
-		t.Fatalf("context execution stack after forall exit inside repeat = %p, want nil", context.ExecutionStack)
-	}
-}
