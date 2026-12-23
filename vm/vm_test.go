@@ -68056,7 +68056,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOutermostCo
 		t.Fatal(err)
 	}
 
-	stopOnFirstElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(22)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -68070,8 +68070,9 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOutermostCo
 		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 			{Kind: object.IntegerKind, Value: int64(11)},
 			{Kind: object.IntegerKind, Value: int64(22)},
+			{Kind: object.IntegerKind, Value: int64(33)},
 		})},
-		stopOnFirstElement,
+		stopOnSecondElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level3Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
