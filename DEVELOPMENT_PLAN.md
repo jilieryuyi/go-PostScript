@@ -14580,3 +14580,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已反馈通过的测试。
 - 测试提交：`92b4b0f14204ae5a188cec554b4d3be146b55ce8`。
 - 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
+
+
+## Increment 2794 — nested executable-array operator panic inside a for scope
+- [x] 用户确认 Increment 2793 的 stopped marker + nested executable-array operator panic 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2793 标记为 100%，不重复执行。
+- [x] 对照 Increment 2789 的 for marker nested executable-array 普通错误回归，以及 Increment 2792/2793 的 repeat/stopped marker panic 回归，识别 for marker 下同类 panic 覆盖缺口。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayOperatorPanicUnwindsForScopeAndAllowsReuse`，在 for body 中通过 nested executable array 调用注册的故意 panic operator。
+- [x] 覆盖 for 迭代值消费、panic contextualization、已完成 body operand prefix 保留、临时 dictionary scope rollback、for marker/pending work 清理、backing slots 清零、caller execution stack/sentinel 恢复、guard 释放及 Interpreter 重用。
+- [x] 无生产代码修改、无新增测试文件；CI 忽略。
+- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已反馈通过的测试。
+- 测试提交：`77db8cdabad358c022386b86801bac7d1504aa1a`。
+- 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
