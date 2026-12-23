@@ -23,10 +23,10 @@ Existing coverage tests Forall and Loop nested-array budget exhaustion independe
 - [x] Audit existing Forall, Loop, and nested-array budget tests.
 - [x] Add `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallLoopScopesAndAllowsReuse` to `vm/vm_test.go`.
 - [x] Statically review fixture shape, budget boundary, partial-array ordering, continuation cleanup, and reuse assertions.
-- [ ] Await user full-suite validation.
+- [x] User confirmed the full `go test ./... -count=1 -v -timeout 300s` suite passed; no rerun performed.
 
 ## Status
-Regression committed and statically reviewed; runtime verification pending.
+Regression committed, statically reviewed, and user-validated by the full Go suite (100%).
 
 ## Commit
 - Test implementation: `20f368e08cccd0733c73e472c661ed28137ed744`.
