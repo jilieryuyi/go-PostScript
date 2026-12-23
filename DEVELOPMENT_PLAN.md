@@ -14409,11 +14409,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：100%（实现审查与现有回归覆盖核对完成）。
 
 ## Increment 2779 — VM 数组 exec/执行访问与嵌套视图边界审计
-- [ ] 审计 exec 对普通 managed Array 与 Procedure-backed Array view 的执行权限检查。
-- [ ] 核对 ReadOnly、ExecuteOnly、NoAccess 下的执行语义与元素读取限制是否一致。
-- [ ] 检查嵌套普通数组视图的执行快照是否遵循视图自身访问状态，不受其他视图权限变化影响。
-- [ ] 对照现有 `vm/vm_test.go` 中 executable array、exec、嵌套视图和 Procedure identity 测试，识别真实缺口。
-- [ ] 仅在发现具体缺口时补充现有 `vm/vm_test.go`；不新增测试文件。
-- [ ] 如有源代码/测试变更，执行针对性验证；等待用户反馈全量测试，不重复执行已反馈通过的命令。
+- [x] 审查 `vm/operator.go` 的 operatorExec，并审查 `vm/execution.go` 的 scheduleExecObject。
+- [x] 确认 managed Array 执行通过 ExecutableValues：ReadWrite/ReadOnly/ExecuteOnly 可执行，NoAccess 拒绝；只展开传入视图可见范围。
+- [x] 确认 Procedure 执行沿用独立共享 Identity 权限检查。
+- [x] 识别缺少 VM 层直接回归：ExecuteOnly 嵌套普通数组视图执行时应只执行自身范围，且不受独立 NoAccess 兄弟视图影响。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecRunsNestedExecuteOnlyArrayViewWithSiblingIsolation`，覆盖视图相对顺序、ExecuteOnly 读取拒绝、兄弟权限隔离、根/视图权限状态和执行栈清理。
+- [x] 未修改生产代码；复用现有测试文件，无新增测试文件。
+- [ ] 等待用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；之前的通过反馈早于本次测试提交，不能代替本次验证；不重复执行用户已运行的测试，忽略 CI。
 - 计划：`docs/plans/2026-12-23-vm-nested-array-exec-access-audit-increment-2779.md`。
-- 完成度：计划阶段（0%）。
+- 测试提交：`0f208aebd40c845558800cf002c01564932de566`。
+- 完成度：实现审查和回归用例已提交，等待全量测试反馈（约 85%）。
