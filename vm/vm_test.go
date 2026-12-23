@@ -32592,6 +32592,51 @@ func TestAccessCheckOperatorsPreserveOperandsOnMalformedObjects(t *testing.T) {
 	}
 }
 
+func TestAccessCheckOperatorsRejectMalformedCompositePayloadsAtomically(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name  string
+		value object.Object
+	}{
+		{name: "array wrong payload", value: object.Object{Kind: object.ArrayKind, Value: "not-an-array"}},
+		{name: "array nil payload", value: object.Object{Kind: object.ArrayKind}},
+		{name: "string wrong payload", value: object.Object{Kind: object.StringKind, Value: int64(7)}},
+		{name: "string nil payload", value: object.Object{Kind: object.StringKind}},
+		{name: "dictionary wrong payload", value: object.Object{Kind: object.DictionaryKind, Value: "not-a-dictionary"}},
+		{name: "dictionary nil payload", value: object.Object{Kind: object.DictionaryKind}},
+		{name: "file wrong payload", value: object.Object{Kind: object.FileKind, Value: "not-a-file"}},
+		{name: "file nil payload", value: object.Object{Kind: object.FileKind}},
+	}
+	for _, operator := range []string{"rcheck", "wcheck"} {
+		for _, tc := range cases {
+			t.Run(operator+"/"+tc.name, func(t *testing.T) {
+				context, err := NewExecutionContext(2, 2, 16)
+				if err != nil {
+					t.Fatal(err)
+				}
+				interpreter, err := NewInterpreter(context, registry, 4)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(tc.value); err != nil {
+					t.Fatal(err)
+				}
+				before := cloneObjectSliceForTest(context.OperandStack.values)
+				program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: operator, Executable: true}}}
+				if err := interpreter.Execute(program); err == nil {
+					t.Fatalf("%s unexpectedly accepted malformed %s", operator, tc.name)
+				}
+				if !reflect.DeepEqual(context.OperandStack.values, before) {
+					t.Fatalf("%s changed operands on malformed input: got %#v, want %#v", operator, context.OperandStack.values, before)
+				}
+			})
+		}
+	}
+}
+
 func TestXCheckRejectsMalformedCompositePayloadsAtomically(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
