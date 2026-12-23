@@ -12620,3 +12620,10 @@
 - Increment 3289 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 311 个内层元素 Stop（3421），保留前 310 个源元素、六层嵌套及 21 轮外围迭代；沿用 OperandStack、stopped/sentinel、ExecutionStack、backing slots 和 context 引用清理断言。无新增测试文件、fixture 或生产代码修改。状态：IMPLEMENTED / VALIDATION PENDING / 90%。
 - Increment 3290 在同一测试文件追加第 312 个内层元素 Stop（3432），保留前 311 个源元素及全部清理断言；无新增测试文件、fixture 或生产代码修改。状态：IMPLEMENTED / VALIDATION PENDING / 90%。
 - 两项增量均等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行用户已反馈通过的测试，CI 结果忽略。
+
+
+## 2026-12-24 — Increment 3289/3290 verification and Increment 3291 implementation
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 3289（第 311 个内层 Array Forall 元素 Stop，3421）和 Increment 3290（第 312 个元素 Stop，3432）更新为 VERIFIED / 100%。未重复执行测试，CI 结果忽略。
+- Increment 3291 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 313 个内层元素 Stop（3443），保留前 312 个源元素、六层嵌套及 21 轮外围迭代。
+- 沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言；静态核验新增测试以第 312 项 3432 为前缀，仅追加 3443。
+- 无新增测试文件、fixture 或生产代码修改。Increment 3291 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量测试反馈；不重复执行测试，CI 忽略。
