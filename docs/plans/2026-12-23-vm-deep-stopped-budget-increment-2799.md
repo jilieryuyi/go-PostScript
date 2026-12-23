@@ -30,3 +30,10 @@ The suite separately covers nested executable-array budget exhaustion and deep s
 
 ## Status
 Regression committed and statically reviewed; runtime validation pending (about 90%).
+
+
+## Follow-up compile fix
+- [x] Corrected the budget test constant to `uint64`, matching `NewExecutionContext`, `Steps()`, and cumulative budget accounting types.
+- [x] Removed the invalid `int(budget)` conversions from construction and assertions.
+- [x] Committed fix: `a4ad1f69ffa3ee59d6e30a56a1537ec04870072c`.
+- [ ] Await user full-suite validation; do not rerun the reported command automatically.
