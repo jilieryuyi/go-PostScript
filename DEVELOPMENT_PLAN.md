@@ -16515,6 +16515,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Preserve inner fixture [11, 22, 33, 44]; verify Stop-triggering value 11 is retained and later inner values are not consumed.
 - [x] Assert all seventeen exact OperandStack result groups (136 objects), stopped results, sentinel 97 values, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Increase test operand capacity to 256 so all 136 expected results fit without capacity interference.
+- [x] Restore the original sixteen-iteration regression test after detecting it was overwritten during test generation.
+- [x] Correct the seventeen-iteration expected result order to match outer iteration order (1515, 1616, 1717).
 - [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
