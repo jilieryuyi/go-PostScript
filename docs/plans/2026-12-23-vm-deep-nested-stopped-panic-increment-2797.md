@@ -19,8 +19,8 @@ Increment 2796 verifies two nested stopped markers. Existing deep-scope control-
 ## Checklist
 - [x] Confirm Increment 2796 full-suite test feedback; mark it verified without rerunning.
 - [x] Identify depth-scaled coverage gap beyond the two-level stopped-scope panic regression.
-- [ ] Add table-driven depth 3/6/12 regression to existing `vm/vm_test.go`.
-- [ ] Review all cleanup and reuse assertions.
+- [x] Add `TestExecuteNestedExecutableArrayOperatorPanicUnwindsDeepStoppedScopesAndAllowsReuse` to existing `vm/vm_test.go`, with depth 3/6/12 subtests.
+- [x] Review panic context, completed operand prefix, dictionary rollback, execution stack/backing-slot cleanup, caller stack/sentinel restoration, guard release, and Interpreter reuse assertions.
 - [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`.
 
 ## Validation
@@ -28,4 +28,4 @@ Increment 2796 verifies two nested stopped markers. Existing deep-scope control-
 - Increment 2797 runtime validation is pending.
 
 ## Status
-Planned; implementation pending.
+Regression committed and statically reviewed; runtime validation pending (about 90%).
