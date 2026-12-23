@@ -10225,3 +10225,13 @@
 - Updated the stale/misleading comments for all twelve stopped levels to describe normal completion and post-stopped continuation. No fixture or assertion changes, no production code changes, no new files.
 - Commit: `f360942ee665fb708abab0e96374fea60efd3d3d`.
 - Awaiting user full-suite feedback; local tests not run, CI ignored.
+
+
+## 2026-12-23 — Increment 2703: extend stopped-depth regression coverage
+
+- User reported `go test ./... -count=1 -v -timeout 300s` passed. This confirms the previously committed work; the report arrived before the new Increment 2703 test, so it is not treated as runtime validation of the new cases.
+- Added one table-driven test to the existing `vm/vm_test.go` covering 13, 16, and 32 nested stopped scopes while `stop` unwinds forall, repeat, and an inner loop and preserves the enclosing outer-loop continuation.
+- Each subtest checks the operand sequence, the true/false stopped results and sentinels, outer-loop continuation values, empty execution stack, cleared backing slots, and nil context execution-stack reference.
+- Reused the existing VM test file. No production code changes and no new test files. CI ignored.
+- Commits: `2377e2aac17666d916ebdf28f943f830a2cc4441`, `8547f9ab0ab45a6217cad56b546df1ef24627de7`.
+- Validation of the newly added cases awaits user feedback; no test command rerun.
