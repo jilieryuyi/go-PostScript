@@ -77527,3 +77527,37 @@ func TestForallRejectsMalformedInputsWithoutConsumingOperandsOrPendingWork(t *te
 		})
 	}
 }
+
+
+func TestForallUsesSnapshotWhenProcedureMutatesSourceString(t *testing.T) {
+	stringValue := object.StringFromText("AZ")
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.StringKind, Value: stringValue},
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.IntegerKind, Value: int64('B')},
+		{Kind: object.NameKind, Value: "put", Executable: true},
+	}}
+	context, _ := NewExecutionContext(16, 2, 120)
+	interpreter, _ := NewInterpreter(context, NewStandardOperatorRegistry(), 24)
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.StringKind, Value: stringValue},
+		procedure,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	want := []int64{int64('A'), int64('Z')}
+	if got := context.OperandStack.Len(); got != len(want) {
+		t.Fatalf("forall string mutation operand depth=%d want=%d", got, len(want))
+	}
+	for i, expected := range want {
+		got, err := context.OperandStack.At(i)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != expected {
+			t.Fatalf("snapshot string iteration %d=%#v,%v want=%d", i, got, err, expected)
+		}
+	}
+	mutated, err := stringValue.Text()
+	if err != nil || mutated != "BZ" {
+		t.Fatalf("procedure mutation did not update source string: %q, %v; want BZ", mutated, err)
+	}
+}
