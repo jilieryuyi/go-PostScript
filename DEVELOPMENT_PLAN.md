@@ -16697,3 +16697,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Source audit: expected groups generated from all twenty-one outer values; one `want :=` declaration.
 - [ ] Await user-reported local full-suite `go test ./... -count=1 -v -timeout 300s` validation; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
+
+
+### Increment 2980 — Six-level nested Array Forall / second-element Stop across twenty-one outer iterations
+- [x] Add `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the twenty-iteration second-element Stop scenario to twenty-one outer values (101 through 2121).
+- [x] Preserve inner fixture [11, 22, 33, 44]; verify 11 is consumed and Stop-triggering value 22 is retained.
+- [x] Assert all twenty-one exact eight-object OperandStack result groups (168 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
+- [x] Source audit: expected groups generated from all twenty-one outer values; one `want :=` declaration.
+- [ ] Await user-reported local full-suite `go test ./... -count=1 -v -timeout 300s` validation; do not rerun preemptively. Ignore CI.
+- Completion: IMPLEMENTED / VALIDATION PENDING (80%).

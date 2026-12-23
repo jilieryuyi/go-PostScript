@@ -7909,3 +7909,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 2979 — IMPLEMENTED / VALIDATION PENDING (80%)
 - Added the twenty-one-iteration first-element Stop regression to existing `vm/vm_test.go`; dynamic exact expectation covers 168 OperandStack objects.
 - Preserves Stop-triggering value 11, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files. Await user-reported full-suite validation; CI ignored.
+
+
+## Increment 2980 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the twenty-one-iteration second-element Stop regression to existing `vm/vm_test.go`; dynamic exact expectation covers 168 OperandStack objects.
+- Preserves consumption of 11 and Stop-triggering value 22, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files.
+- Await user-reported full-suite validation; CI ignored.
