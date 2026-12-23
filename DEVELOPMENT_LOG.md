@@ -10487,3 +10487,9 @@
 - 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterDictionaryForallContinuation`，断言外层 key/value、内层 X/Y 字节、stopped true、后续语句及 execution stack/backing slots/context stack 清理。
 - 无生产代码修改、无新增测试文件；Increment 2836 全量测试等待用户反馈，本轮未自行运行。CI 忽略。
 - Increment 2836 静态复核后修正 Stopped 夹具顺序：将内层 String Forall procedure 放在 `stopped` 操作数之前，确保 Stop 由该 Stopped scope 捕获；仅修正现有 `vm/vm_test.go`，无生产代码变更。修复提交：`caeb3d63d6b0bfa34f44870546d9096e3b0f2dce`。
+
+## 2026-12-23 — Increment 2836 verified; Increment 2837 implemented
+- 用户确认 Increment 2836 的内层 String Forall Stop 保留外层 Dictionary Forall continuation 回归后，全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记 Increment 2836 为 100%，未重复执行测试，忽略 CI。
+- 继续补齐迭代器嵌套矩阵中的同类型 Dictionary/Dictionary 组合：外层字典每个 entry 执行内层字典 Forall，内层第二个 value 触发 Stop，stopped 捕获后外层继续下一 entry。
+- 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedDictionaryForallPreservesOuterDictionaryForallContinuation`，断言两轮外层 key/value、两轮内层完整 key/value、stopped true、后续操作数及 execution stack/backing slots/context stack 清理。
+- 无生产代码修改、无新增测试文件；Increment 2837 全量测试等待用户反馈，本轮未自行运行。CI 忽略。
