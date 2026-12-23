@@ -15490,3 +15490,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuses existing test file; no production changes or new test files; CI ignored.
 - [ ] Await user-provided full-suite result; do not rerun preemptively.
 - Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-preserves-outer-loop-increment-2858.md`.
+
+
+## Increment 2858 — VERIFIED / 100%
+- [x] User confirms `go test ./... -count=1 -v -timeout 300s` passes; four-level nested Array Forall Stop preserves the outer Loop continuation through its two iterations and explicit exit.
+- [x] Final counter, execution-stack cleanup, zeroed backing slots, and context stack detachment covered.
+- [x] No production code changes, no new test file; CI ignored. No redundant test rerun.
+
+## Increment 2859 — Second-element Stop preserves four-level outermost Array Forall continuation
+- [x] Reviewed existing first-element Stop coverage; added distinct second-element Stop position.
+- [x] Added `TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOutermostContinuation` to existing `vm/vm_test.go`.
+- [x] Innermost Forall consumes/discards 11, triggers Stop on 22, and outermost Array Forall must continue to its second source element.
+- [x] Asserts exact operand order, stopped result, continuation marker, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-outermost-continuation-increment-2859.md`.
