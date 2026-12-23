@@ -1,0 +1,16 @@
+# Increment 2699 — repeat exit through twelve stopped scopes preserves outer loop
+
+## Goal
+Verify that `exit` targets the nearest repeat marker nested beneath twelve stopped scopes, preserves all stopped continuations and the outer loop, and that a later exit still reaches that outer loop.
+
+## Checklist
+- [x] Add `TestExitTargetsRepeatAcrossTwelveStoppedScopesPreservesOuterLoop` to existing `vm/vm_test.go`.
+- [x] Assert repeat runs once and discards its remaining body.
+- [x] Assert all twelve stopped scopes complete normally with ordered false results and sentinels.
+- [x] Assert the outer loop resumes, executes its following sentinel, and is then terminated by a second exit.
+- [x] Assert complete operand order, empty execution stack, zeroed backing slots, and cleared context execution-stack reference.
+- [x] Reuse existing VM test file; no fixture or production code added.
+- [ ] Await user Go test feedback; CI ignored.
+
+## Status
+Regression authored and statically reviewed; runtime verification pending.
