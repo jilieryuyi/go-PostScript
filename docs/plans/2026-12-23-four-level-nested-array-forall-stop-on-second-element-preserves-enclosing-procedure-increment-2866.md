@@ -21,5 +21,4 @@ Verify that Stop raised by the second element of the innermost Array Forall does
 - [x] Executed an enclosing procedure containing the nested Forall and a trailing sentinel integer; verified the procedure resumes and emits the sentinel after both stopped callbacks.
 - [x] Asserts exact operand order, stopped results, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
 - [x] Reuses existing test file; no production changes or new test files; CI ignored.
-- [ ] Await a full-suite result after this test was committed; do not rerun preemptively.
-- Status: implementation complete; verification pending (80%).
+- [x] User confirms full `go test ./... -count=1 -v -timeout 300s` passes after this test was committed; VERIFIED / 100%.
