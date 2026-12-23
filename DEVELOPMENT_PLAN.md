@@ -16412,7 +16412,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Assert all thirteen exact OperandStack result groups (104 objects), stopped results, sentinel 97 values, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
-- Completion: IMPLEMENTED / VALIDATION PENDING (80%).
+- Completion: VERIFIED / 100%.
 
 
 ### Increment 2953 — Six-level nested Array Forall / first-element Stop across fourteen outer iterations
@@ -16526,6 +16526,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesSeventeenOuterIterations` to existing `vm/vm_test.go`.
 - [x] Extend the sixteen-iteration second-element Stop scenario to seventeen outer values (101, 202, 303, 404, 505, 606, 707, 808, 909, 1010, 1111, 1212, 1313, 1414, 1515, 1616, 1717).
 - [x] Preserve inner fixture [11, 22, 33, 44]; verify 11 is consumed and Stop-triggering value 22 is retained.
+- [x] Assert all seventeen exact OperandStack result groups (136 objects), stopped results, sentinel 97 values, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Increase test operand capacity to 256 so all 136 expected results fit without capacity interference.
+- [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
+- [x] User-reported local full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
+- Completion: VERIFIED / 100%.
+
+
+### Increment 2965 — Six-level nested Array Forall / third-element Stop across seventeen outer iterations
+- [x] Add `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesSeventeenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the sixteen-iteration third-element Stop scenario to seventeen outer values (101, 202, 303, 404, 505, 606, 707, 808, 909, 1010, 1111, 1212, 1313, 1414, 1515, 1616, 1717).
+- [x] Preserve inner fixture [11, 22, 33, 44]; verify 11 and 22 are consumed and Stop-triggering value 33 is retained.
 - [x] Assert all seventeen exact OperandStack result groups (136 objects), stopped results, sentinel 97 values, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Increase test operand capacity to 256 so all 136 expected results fit without capacity interference.
 - [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
