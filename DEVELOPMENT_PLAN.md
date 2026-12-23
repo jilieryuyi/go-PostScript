@@ -14596,9 +14596,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 ## Increment 2795 — nested executable-array operator panic inside a loop scope
 - [x] 用户确认 Increment 2794 的 for marker + nested executable-array operator panic 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2794 标记为 100%，不重复执行。
 - [x] 对照 Increment 2788 的 loop marker nested executable-array 普通错误回归，以及 Increment 2792–2794 的 repeat/stopped/for marker callback panic 回归，识别 loop marker 下同类 panic 覆盖缺口。
-- [ ] 在现有 `vm/vm_test.go` 新增 loop marker 下 nested executable-array operator panic 回归。
-- [ ] 覆盖 operand prefix、dictionary rollback、loop marker/pending work/backing slots 清理、caller stack/sentinel 恢复、guard 释放及 Interpreter 重用。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayOperatorPanicUnwindsLoopScopeAndAllowsReuse`，覆盖 loop marker 下 nested executable-array operator panic。
+- [x] 覆盖 operand prefix、dictionary rollback、loop marker/pending work/backing slots 清理、caller stack/sentinel 恢复、guard 释放及 Interpreter 重用。
 - [x] 无新增测试文件；CI 忽略。
 - [ ] 等待用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已反馈通过的测试。
 - 计划归档：`docs/plans/2026-12-23-vm-nested-executable-array-loop-panic-increment-2795.md`。
-- 完成度：计划与覆盖缺口审查完成，测试实现待提交（约 25%）。
+- 测试提交：`5f35f3792f005e9e82dfab5bf4d4025da3d68bdf`。
+- 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
