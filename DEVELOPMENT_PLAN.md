@@ -16334,12 +16334,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Preserve inner fixture [11, 22, 33, 44]; verify 11 is consumed and Stop-triggering value 22 is retained.
 - [x] Assert all eleven exact OperandStack result groups, stopped results, sentinel 97 values, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
-- [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
-- Completion: IMPLEMENTED / VALIDATION PENDING (80%).
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
+- Completion: VERIFIED / 100%.
 
 
 ### Increment 2944 validation correction — eleven-iteration expected stack order
 - [x] Fix the expected OperandStack sequence in `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesElevenOuterIterations`: restore the complete eight-object result group for outer value 1010 before the group for 1111.
 - [x] Keep the expected sequence at exactly eleven groups / 88 objects, in the same order as the runtime continuation.
-- [ ] Await user-reported full-suite rerun after this correction. Do not claim validation until confirmed; ignore CI.
-- Completion: implementation correction complete; runtime validation pending.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed after this correction; no rerun performed. Ignore CI.
+- Completion: VERIFIED / 100%.
+
+
+### Increment 2946 — Six-level nested Array Forall / third-element Stop across eleven outer iterations
+- [x] Add `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesElevenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the ten-iteration third-element Stop scenario to eleven outer values (101, 202, 303, 404, 505, 606, 707, 808, 909, 1010, 1111).
+- [x] Preserve inner fixture [11, 22, 33, 44]; verify 11 and 22 are consumed and Stop-triggering value 33 is retained.
+- [x] Assert all eleven exact OperandStack result groups (88 objects), stopped results, sentinel 97 values, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
+- [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
+- Completion: IMPLEMENTED / VALIDATION PENDING (80%).
