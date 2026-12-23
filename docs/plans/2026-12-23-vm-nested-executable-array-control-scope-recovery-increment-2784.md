@@ -15,10 +15,10 @@ Audit recovery when nested executable arrays execute inside control operators an
 
 ## Checklist
 
-- [ ] Inventory existing control-scope runtime-error tests and determine which cover executable arrays versus procedure literals.
-- [ ] Trace marker cleanup and dictionary rollback for nested executable-array failures under control operators.
-- [ ] Add a focused regression for any missing combination, without adding a test file.
-- [ ] Confirm completed operand effects, dictionary scope restoration, pending marker/backing-slot cleanup, caller execution-stack restoration, and interpreter reuse.
+- [x] Inventory existing control-scope runtime-error tests: repeat, nested stopped, and stop-then-error cases cover procedure literals, but lacked a nested executable-array failure inside a control operator.
+- [x] Traced Execute's deferred cleanup: active control markers trigger dictionary-stack rollback on failure, while completed operands remain available.
+- [x] Added `TestExecuteNestedExecutableArrayRepeatErrorRestoresControlScopeAndAllowsReuse` to existing `vm/vm_test.go`; no new test file.
+- [x] Regression asserts completed body prefix retention, dictionary scope restoration, cleared marker/nested-array backing slots, caller execution-stack identity/sentinel restoration, guard release, and same-interpreter reuse.
 - [ ] Update `DEVELOPMENT_PLAN.md` and this archive.
 - [ ] Await user-reported full `go test ./... -count=1 -v -timeout 300s`; do not rerun an already reported successful suite.
 - [ ] Ignore CI results.
@@ -31,4 +31,6 @@ Audit recovery when nested executable arrays execute inside control operators an
 
 ## Status
 
-Planned; 0% complete.
+Regression committed; awaiting user-reported full test result. Approximately 85% complete.
+
+- Test commit: `863e30b9ebabe8d606c297d4cf096399579d9d65`.
