@@ -6638,3 +6638,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户重新运行全量 `go test ./... -count=1 -v -timeout 300s`；本地未重复执行，CI 忽略。
 - 修复 commit: `69fe39d1a821dac2276277ddb943634ac97866be`。
 - 完成度：断言修复及源码核对完成，运行验证待反馈（约 85%）。
+
+
+## Increment 2697 — operand assertion indexing fix / VALIDATION PENDING
+
+- [x] 根据用户反馈核对失败位置：操作数深度断言已通过（6），失败发生在逐项读取断言。
+- [x] 对照同模块已通过的 forall 退出测试，确认 `OperandStack.At(index)` 用于按底部到顶部顺序读取；此前错误使用 `Peek(len(want)-1-index)`，导致读取方向/索引语义混淆。
+- [x] 将本用例逐项断言改为 `OperandStack.At(index)`，保持预期的六个整数及其顺序不变；未修改生产代码、未新增测试文件。
+- [ ] 等待用户重新运行全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 忽略。
+- Fix commit: `b45ed9c66fb278218d8c635a854c4719974a6166`。
+- 完成度：断言读取方式修复及静态核对完成，运行验证待反馈（约 85%）。
