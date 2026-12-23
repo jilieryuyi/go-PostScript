@@ -10822,3 +10822,13 @@
 - 仅修改既有 VM 测试文件和开发记录，无生产代码修改、无新增测试文件；本轮不重复执行用户已确认通过的全量测试，等待新增用例验收；CI 忽略。
 - 测试提交：`59805b69a4ab2272f9e311cf6fd0d3b843f41a84`。
 - Increment 2889 完成度：80%（实现与静态检查完成，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2889 verified; Increment 2890 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2889 五层嵌套 Array Forall 首元素 Stop 保留外层 Loop continuation，标记 VERIFIED / 100%。不重复执行测试，CI 忽略。
+- 新增 Increment 2890：将外层最外层 Array Forall continuation 的首元素 Stop 回归场景从五层扩展到六层嵌套 Array Forall。
+- 在既有 `vm/vm_test.go` 中新增 `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesOutermostContinuation`。新增一层 Array Forall，验证内层 Stop 展开后最外层源数组的两个元素均继续处理，保留每次回调的 stopped 结果和 sentinel。
+- 精确断言 OperandStack 顺序、ExecutionStack 清空、backing slots 清零及 context execution stack 恢复 nil。
+- 仅修改既有 VM 测试文件和开发记录，无生产代码修改、无新增测试文件；本轮不重复执行用户已确认通过的全量测试，等待新增用例验收；CI 忽略。
+- 测试提交：`ebc238ea361e8c873adf72111dac3421bcc3551d`。
+- Increment 2890 完成度：80%（实现与静态检查完成，运行验证待用户反馈）。
