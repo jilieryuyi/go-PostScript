@@ -10448,3 +10448,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 保留外围 21 次迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
 - 复用既有测试文件，无新增测试文件、fixture 或生产代码修改。
 - 等待用户全量 Go 测试反馈；未自行执行测试，不参考 CI。
+
+
+## Increment 3314 — VERIFIED / 100%
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；第 373 个元素 Stop（4103）验证完成。
+- 未重复执行测试，CI 结果忽略。
+
+## Increment 3315 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 374 个元素（4114）触发 Stop；源数组 366 项，末尾五项为 4070/4081/4092/4103/4114。
+- 保留外围 21 次迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
+- 复用既有测试文件，无新增测试文件、fixture 或生产代码修改。
+- 等待用户全量 Go 测试反馈；未自行执行测试，不参考 CI。
