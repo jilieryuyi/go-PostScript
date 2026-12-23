@@ -60674,3 +60674,104 @@ func TestDictionaryLengthOperatorsRequireReadableAccessAtomically(t *testing.T) 
 		}
 	}
 }
+
+
+// TestDictionaryIntrospectionPreservesUnreadableAccess verifies that obtaining
+// a dictionary reference through VM introspection does not grant read access
+// to an ExecuteOnly or NoAccess dictionary.
+func TestDictionaryIntrospectionPreservesUnreadableAccess(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+		t.Run(fmt.Sprintf("access_%d", access), func(t *testing.T) {
+			for _, operator := range []string{"currentdict", "systemdict", "userdict", "dictstack"} {
+				t.Run(operator, func(t *testing.T) {
+					dictionary, err := object.NewDictionary(2)
+					if err != nil {
+						t.Fatal(err)
+					}
+					key := object.Object{Kind: object.LiteralNameKind, Value: "private"}
+					if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(73)}); err != nil {
+						t.Fatal(err)
+					}
+					if err := dictionary.SetAccess(access); err != nil {
+						t.Fatal(err)
+					}
+
+					context, err := NewExecutionContext(4, 2, 20)
+					if err != nil {
+						t.Fatal(err)
+					}
+					var dictionaryReference object.Object
+					switch operator {
+					case "currentdict":
+						if err := context.DictionaryStack.Push(dictionary); err != nil {
+							t.Fatal(err)
+						}
+						if err := registry.Execute(operator, context); err != nil {
+							t.Fatalf("%s: %v", operator, err)
+						}
+						dictionaryReference, err = context.OperandStack.Peek(0)
+					case "systemdict":
+						context.SystemDictionary = dictionary
+						if err := registry.Execute(operator, context); err != nil {
+							t.Fatalf("%s: %v", operator, err)
+						}
+						dictionaryReference, err = context.OperandStack.Peek(0)
+					case "userdict":
+						context.UserDictionary = dictionary
+						if err := registry.Execute(operator, context); err != nil {
+							t.Fatalf("%s: %v", operator, err)
+						}
+						dictionaryReference, err = context.OperandStack.Peek(0)
+					case "dictstack":
+						if err := context.DictionaryStack.Push(dictionary); err != nil {
+							t.Fatal(err)
+						}
+						array, err := object.NewArray(1)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if err := context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array}); err != nil {
+							t.Fatal(err)
+						}
+						if err := registry.Execute(operator, context); err != nil {
+							t.Fatalf("%s: %v", operator, err)
+						}
+						viewValue, err := context.OperandStack.Peek(0)
+						if err != nil {
+							t.Fatal(err)
+						}
+						view, ok := viewValue.Value.(*object.Array)
+						if viewValue.Kind != object.ArrayKind || !ok || view == nil {
+							t.Fatalf("dictstack result = %#v; want array", viewValue)
+						}
+						dictionaryReference, err = view.Get(0)
+					}
+					if err != nil {
+						t.Fatal(err)
+					}
+					if dictionaryReference.Kind != object.DictionaryKind || dictionaryReference.Value != dictionary {
+						t.Fatalf("%s reference = %#v; want original dictionary", operator, dictionaryReference)
+					}
+
+					if err := context.OperandStack.Push(dictionaryReference); err != nil {
+						t.Fatal(err)
+					}
+					before := cloneObjectSliceForTest(context.OperandStack.values)
+					if err := registry.Execute("length", context); err == nil {
+						t.Fatalf("%s exposed unreadable dictionary to length", operator)
+					}
+					if !reflect.DeepEqual(context.OperandStack.values, before) {
+						t.Fatalf("%s failed length changed operands: got %#v, want %#v", operator, context.OperandStack.values, before)
+					}
+					if got := dictionary.Access(); got != access {
+						t.Fatalf("%s changed dictionary access to %v; want %v", operator, got, access)
+					}
+					if got := dictionary.Len(); got != 1 {
+						t.Fatalf("%s changed dictionary length to %d; want 1", operator, got)
+					}
+				})
+			}
+		})
+	}
+}
