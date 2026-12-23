@@ -9895,3 +9895,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 不新增测试文件、fixture 或生产代码。
 - [ ] 等待用户全量 Go 测试反馈；忽略 CI。
 - 状态：实现及静态审查完成，运行验证待反馈；完成度约 90%。
+
+
+## Increment 3254 — 六层嵌套 Array forall 第 276 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 增加第 276 个内层 Array forall 元素 Stop（3036）回归。
+- [x] 保留前 275 个源元素、六层嵌套、外围 21 次迭代及操作数顺序/深度断言。
+- [x] 保留 stopped/sentinel、执行栈归零、backing slots 清零及 context 执行栈引用释放断言。
+- [x] 未修改生产代码；未新增测试文件或 fixture。
+- [ ] 等待用户反馈本次全量 Go 测试；忽略 CI。
+- 计划：`docs/plans/2026-12-24-vm-forall-stop-276th-element-increment-3254.md`。
+- 测试提交：`35f6f66b8ad9e3b5144365819d03ceb63615a59c`。
+- 计划提交：`4e0285a69e15a6e905589b15a5e7aebb9b7d5b23`。
+- 状态：实现及静态审查完成，运行验证待反馈；完成度约 90%。
