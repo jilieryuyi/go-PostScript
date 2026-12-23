@@ -57972,18 +57972,18 @@ func TestExitTargetsRepeatAcrossTwelveStoppedScopesPreservesOuterLoop(t *testing
 		t.Fatal(err)
 	}
 
-	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	exitBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.IntegerKind, Value: int64(9)},
 		{Kind: object.NameKind, Value: "exit", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded by the repeat exit.
 	}}
 	nestedStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		repeatBody,
+		exitBody,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(21)},
 	}}
 	// Add eleven enclosing stopped scopes, for twelve total. The repeat
-	// marker is created outside these stopped scopes, so exit unwinds all
+	// marker is created before this procedure runs, so exit unwinds all
 	// twelve stopped scopes while preserving the outer loop marker.
 	for level := int64(2); level <= 12; level++ {
 		nestedStoppedBody = object.Object{Kind: object.ProcedureKind, Children: []object.Object{
@@ -57992,10 +57992,14 @@ func TestExitTargetsRepeatAcrossTwelveStoppedScopesPreservesOuterLoop(t *testing
 			{Kind: object.IntegerKind, Value: 20 + level},
 		}}
 	}
-	repeatInvocation := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.IntegerKind, Value: int64(2)},
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		nestedStoppedBody,
 		{Kind: object.NameKind, Value: "exec", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(77)}, // Discarded by the repeat exit.
+	}}
+	repeatInvocation := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		repeatBody,
 		{Kind: object.NameKind, Value: "repeat", Executable: true},
 	}};
 	for level := int64(2); level <= 12; level++ {
