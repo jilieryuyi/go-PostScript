@@ -14537,3 +14537,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试。
 - 测试提交：`214e764c0700e59f9ad40facd2ad64039b87d63d`。
 - 完成度：新增回归和静态审查完成，运行验证待反馈（约 90%）。
+ 
+## Increment 2790 — nested executable-array error recovery in stopped scope
+- [x] 用户确认 Increment 2789 后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2789 标记为 100%，不重复执行。
+- [x] 对照 `markerStopped` 的调度/错误清理路径及现有 stop-then-error 回归，确认既有测试覆盖 stop 成功移除 stopped marker 后的外层错误，但缺少 stopped procedure 内部嵌套 executable array 直接失败时的 marker 清理回归。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayErrorRestoresStoppedScopeAndAllowsReuse`，验证嵌套 ErrUndefinedName 时已完成 body prefix 保留、临时 dictionary scope 回滚、stopped marker/后续执行对象清理。
+- [x] 覆盖 execution backing slots 清零、caller execution stack/sentinel 恢复、guard 释放及同一 Interpreter 重用。
+- [x] 无生产代码修改、无新增测试文件；CI 忽略。
+- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已反馈通过的测试。
+- 测试提交：`3d62312719b188f5c4c97987b887ee8c7a8ee5e9`。
+- 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
