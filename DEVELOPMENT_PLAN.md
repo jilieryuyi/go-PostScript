@@ -14899,6 +14899,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedDictionaryForallPreservesOuterRepeatContinuation`，Repeat 执行两轮；每轮内层字典 Forall 触发 Stop，由 stopped 捕获后继续执行 Repeat body 的剩余语句。
 - [x] 静态审查两轮迭代的 key/value、Stop 前副作用、stopped true、Repeat 后续语句及 execution stack/backing slots 清理。
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
-- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- [x] 用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
 - 测试提交：`693af79acf54459470989f2e3427afe32704c443`。
+- 完成度：100%。
+
+
+## Increment 2820 — nested dictionary Forall stop preserves outer For continuation
+- [x] 用户确认 Increment 2819（内层字典 Forall Stop 后保留外层 Repeat continuation）新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
+- [x] 延续 Stop 与迭代控制结构的交叉审查，识别内层字典 Forall 被 Stop 中断后，外层 For continuation 是否仍能执行下一轮的直接覆盖缺口。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedDictionaryForallPreservesOuterForContinuation`，外层 For 遍历两个整数；每轮内层字典 Forall 触发 Stop，由 stopped 捕获后执行 For body 剩余语句。
+- [x] 断言两个 For 迭代值、内层首个 key/value、副作用、stopped true、For body 后续语句及 execution stack/backing slots 清理。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 测试提交：`336974871936e269d9c5c42b10259d19a684e6a9`。
 - 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
