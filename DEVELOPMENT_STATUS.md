@@ -7813,10 +7813,20 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: 100%.
 
 
-## Increment 2962 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2962 — VERIFIED / 100%
 - [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSixteenOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers first-element 11 Stop across sixteen outer values (101 through 1616); verifies triggering value 11 is retained and later inner values are not consumed.
 - [x] Asserts sixteen eight-object result groups (128 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
+- [x] No production changes and no new test files; CI ignored.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed.
+- Completion: 100%.
+
+
+## Increment 2963 — IMPLEMENTED / VALIDATION PENDING (80%)
+- [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSeventeenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers first-element 11 Stop across seventeen outer values (101 through 1717); verifies triggering value 11 is retained and later inner values are not consumed.
+- [x] Asserts seventeen eight-object result groups (136 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Increased operand capacity to 256 to accommodate all 136 expected results.
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
 - Completion: 80%.
