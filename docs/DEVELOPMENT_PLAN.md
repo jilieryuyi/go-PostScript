@@ -9321,6 +9321,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 将既有第一、第二、第四元素 stop 的九次外层 continuation 用例扩展至十次，分别验证第十个外层输入及完整八项结果序列。
 - [x] 统一修正第三元素用例的函数名，使其准确反映十次迭代；四个 stop 位置均使用 TenOuterIterations 命名。
 - [x] 保留 stopped 结果、操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复断言；仅修改既有 vm/vm_test.go。
-- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成。
 - 测试提交：`eb0e66c2594c2ffffae6e17ef8739af79cd9c3b7`。
-- 状态：回归矩阵扩展完成，运行验证待反馈；完成度约 90%。
+- 完成度：100%。
+
+
+## Increment 2749 — 空 Array / Procedure forall 在执行栈满载时的空迭代语义
+- [x] 对照空 Dictionary forall 的既有覆盖与 `operatorForall` 实现，确认空 Array 和空 Procedure 同样不需要调度执行 scope，但缺少执行栈已满时的直接回归。
+- [x] 在既有 `vm/vm_test.go` 增加表驱动子测试，分别验证空 Array、空 Procedure 在执行栈仅剩一个可用容量且已被 pending sentinel 占满时，仍成功消费 composite/procedure 操作数。
+- [x] 断言 pending execution item 完整保留，未创建额外 continuation，操作数栈为空且执行栈可正常取回 sentinel。
+- [x] 复用现有测试文件和既有构造方式；不新增 fixture 或测试文件，不修改生产代码。
+- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- 测试提交：`434bdfd9a83871e2136213ea3144f3d271fd7fab`。
+- 状态：静态审查与回归用例完成，运行验证待反馈；完成度约 90%。
