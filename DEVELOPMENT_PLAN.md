@@ -20551,8 +20551,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用六层嵌套结构、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [x] 复用同一 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改。
 - [x] 静态核验目标值、源数组尾部、预期栈值及 440th 测试标识。
-- [ ] 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
-- **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
+- [x] 用户反馈全量 Go 测试通过，Increment 3364 验证完成；不重复执行测试，CI 忽略。
+- **状态：VERIFIED / 100%。**
 
 
 ## Increment 3365 — 六层嵌套 Array Forall 第 441 个元素 Stop
@@ -20560,5 +20560,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用六层嵌套结构、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [x] 复用同一 VM 回归测试文件；无新增测试文件、fixture 或生产代码修改。
 - [x] 静态核验目标值、源数组尾部、预期栈值及 441st 测试标识。
-- [ ] Increment 3364、3365 等待用户全量 Go 测试反馈；未收到反馈前不标记 VERIFIED，不重复执行测试，忽略 CI。
+- [x] 用户反馈全量 Go 测试通过，Increment 3365 验证完成；不重复执行测试，CI 忽略。
+- **状态：VERIFIED / 100%。**
+
+
+## Increment 3364–3365 — 全量测试验证完成
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 3364（4840）和 Increment 3365（4851）均更新为 **VERIFIED / 100%**。未重复执行测试，CI 忽略。
+
+## Increment 3366 — 六层嵌套 Array Forall 第 442 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 442 个内层元素 Stop（4862），保留第 441 个元素 4851 并追加目标值。
+- [x] 沿用六层嵌套结构、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 复用同一 VM 回归测试文件；无新增测试文件、fixture 或生产代码修改。
+- [x] 静态核验目标值、源数组尾部、预期栈值及 442nd 测试标识。
+- [ ] 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
