@@ -14365,11 +14365,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：100%。
 
 ## Increment 2775 — 嵌套普通数组视图的访问状态局部性
-- [ ] 审查 Array.Slice 实现及现有嵌套视图测试。
-- [ ] 区分普通视图与 Procedure identity-backed view 的访问状态语义。
-- [ ] 检查限制子视图是否影响直接父视图、根数组及兄弟/同级视图。
-- [ ] 检查从已受限普通视图继续切片时的权限继承，确保不能恢复已撤销权限。
-- [ ] 仅在发现真实缺口时补充 object/object_test.go 或 vm/vm_test.go；不新增测试文件。
-- [ ] 根据变更执行针对性测试，并等待用户反馈全量测试；不重复运行已报告通过的测试。
+- [x] 审查 `object/composite.go` 中 Array.Slice：普通视图创建独立 accessState，并从源视图当前权限初始化。
+- [x] 确认 ReadOnly 源视图的后代继承 ReadOnly，且 SetAccess 不允许恢复 ReadWrite。
+- [x] 确认 ExecuteOnly/NoAccess 无法通过 Slice 创建可读子视图。
+- [x] 核对普通视图限制不会传播到父视图、根数组和兄弟视图；底层元素存储仍保持别名。
+- [x] 核对 Procedure identity-backed 视图走独立共享 Identity accessState 路径。
+- [x] 复核 object/object_test.go 中已有嵌套、空视图、权限继承、权限隔离及 Identity 共享测试；覆盖充分，无需重复增加用例。
+- [x] 无生产代码和测试代码改动，无新增测试文件；用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，不重复运行，忽略 CI。
 - 计划：`docs/plans/2026-12-23-nested-array-view-access-state-increment-2775.md`。
+- 完成度：100%（实现审查与现有回归覆盖核对完成）。
+
+## Increment 2776 — VM getinterval/putinterval 嵌套普通数组视图权限边界审计
+- [ ] 审计 VM `getinterval` 对普通数组嵌套视图的权限继承、范围相对性及失败原子性。
+- [ ] 审计 `putinterval` 对目标视图写权限、源视图读权限和重叠区间快照的检查顺序。
+- [ ] 区分普通数组视图与 Procedure identity-backed 视图的权限传播规则。
+- [ ] 对照现有 `vm/vm_test.go` 中的 interval 回归测试，识别真实缺口；仅补充必要断言。
+- [ ] 不新增测试文件，保持同模块测试集中。
+- [ ] 如有源代码/测试变更，执行针对性验证；等待用户反馈全量测试，不重复执行已反馈通过的命令。
+- 计划：`docs/plans/2026-12-23-vm-nested-array-interval-access-audit-increment-2776.md`。
 - 完成度：计划阶段（0%）。
