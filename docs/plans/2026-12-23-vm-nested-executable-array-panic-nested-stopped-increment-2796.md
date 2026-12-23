@@ -19,8 +19,8 @@ Increment 2791 covers ordinary runtime-error propagation across nested stopped s
 ## Checklist
 - [x] Confirm Increment 2795 full-suite test feedback; mark it verified without rerunning.
 - [x] Compare nested stopped ordinary-error coverage with single stopped callback-panic coverage.
-- [ ] Add nested-stopped-scope nested-executable-array callback-panic regression.
-- [ ] Review cleanup and reuse assertions.
+- [x] Add `TestExecuteNestedExecutableArrayOperatorPanicUnwindsNestedStoppedScopesAndAllowsReuse` to existing `vm/vm_test.go`.
+- [x] Review completed operand-prefix preservation, dictionary rollback, both marker/pending-work/backing-slot cleanup, caller stack/sentinel restoration, guard release, and Interpreter reuse assertions.
 - [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`.
 
 ## Validation
@@ -28,4 +28,4 @@ Increment 2791 covers ordinary runtime-error propagation across nested stopped s
 - Increment 2796 runtime validation is pending.
 
 ## Status
-Planned; implementation pending.
+Regression committed and statically reviewed; runtime validation pending (about 90%).
