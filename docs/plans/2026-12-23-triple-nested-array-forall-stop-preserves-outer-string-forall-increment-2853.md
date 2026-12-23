@@ -29,3 +29,11 @@ Verify that a Stop raised by the first element of the innermost Array Forall unw
 - The callback now executes a dedicated `stoppedBody` procedure containing the triple-nested Array Forall, followed by the `stopped` operator. Each String Forall iteration therefore owns a valid Stop-catching scope.
 - Production code remains unchanged. Await the user's next full-suite result; no test rerun performed here.
 - Status: corrected test structure; runtime verification pending.
+
+
+## Second failure correction
+
+- The prior wrapper introduced an unnecessary extra procedure/exec layer around the outermost Array Forall. The established working pattern in this module passes the complete loop procedure directly as the operand to `stopped` (`outerArrayForall stopped`).
+- The String Forall callback now places `outerArrayForall` immediately before `stopped`; the `stopped` operator owns and schedules the entire triple-nested loop. Explicit `exec` remains only at the inner callback boundaries where a procedure literal must be invoked to enter the next Forall.
+- No production changes. Await user-provided full-suite verification; no test run performed.
+- Status: corrected test structure; runtime verification pending.
