@@ -18032,9 +18032,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **状态：VERIFIED / 100%。**
 
 ## Increment 3135 — 六层嵌套 Array Forall 第一百五十七个元素 Stop 跨二十一轮外围迭代
-- [ ] 新增第 157 个内层元素 Stop（1727）回归，保留前 156 个元素（11..1716）。
-- [ ] 保持六层嵌套、外围 21 次迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
-- [ ] 复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件、不修改生产代码。
-- [ ] 静态核对新测试函数、触发值、数组长度及预期栈终值。
+- [x] 新增第 157 个内层元素 Stop（1727）回归，保留前 156 个元素（11..1716）。
+- [x] 保持六层嵌套、外围 21 次迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件、不修改生产代码。
+- [x] 静态核对新测试函数、触发值 1727、数组长度 157 及预期栈终值。
 - [ ] 等待用户提供全量 Go 测试反馈；CI 结果忽略。
-- **状态：PLANNED / 0%。**
+- **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
