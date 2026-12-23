@@ -19,3 +19,9 @@ Extend the existing twelve-stopped-scope regression for `exit` targeting a neste
 
 ## Status
 Implementation and static review complete; runtime validation pending user feedback (about 80%).
+
+## Follow-up repair
+- Corrected the operand diagnostic's missing `depth` argument, which had shifted `object.Object` into a `%d` formatting slot and caused the reported vet failure.
+- Reviewed all `Fatalf` calls in the new test; the remaining format verbs and arguments align on static inspection.
+- Fix commit: `9353baf22951139e94278a40a8af192b625481a6`.
+- Runtime validation remains pending user feedback; no local test execution. Ignore CI.
