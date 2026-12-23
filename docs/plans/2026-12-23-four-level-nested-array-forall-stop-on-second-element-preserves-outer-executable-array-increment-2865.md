@@ -7,7 +7,7 @@ Verify that a Stop raised by the second element of the innermost Array Forall un
 - Work directly on `main`; ignore CI.
 - Reuse `vm/vm_test.go`; do not add a test file.
 - Test-only unless a concrete production defect is demonstrated.
-- Increment 2864 remains pending full-suite verification until a result covering its committed test is supplied.
+- Increment 2864 full-suite verification was subsequently supplied by the user and is recorded as VERIFIED / 100%.
 
 ## Coverage
 - Execute a program whose outer executable array contains the four-level nested Array Forall and subsequent continuation operators.
@@ -16,8 +16,10 @@ Verify that a Stop raised by the second element of the innermost Array Forall un
 - Assert exact operand order, sentinel execution, stopped result, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
 
 ## Progress
-- [ ] Inspect existing executable-array continuation tests and choose a non-overlapping sentinel scenario.
-- [ ] Add focused regression to existing `vm/vm_test.go`.
-- [ ] Review exact stack and continuation assertions.
-- [ ] Await user-provided full-suite result; do not rerun preemptively.
-- Status: planned (0%).
+- [x] Inspected existing executable-array execution coverage and reused the four-level second-element Stop scenario.
+- [x] Added `TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterExecutableArrayContinuation` to existing `vm/vm_test.go`.
+- [x] Wrapped the source Array, outer callback, Forall, and a trailing sentinel integer in one executable Array; verified the sentinel remains after both stopped callback results.
+- [x] Asserts exact operand order, sentinel execution, stopped results, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [ ] Await a full-suite result after this test was committed; do not rerun preemptively.
+- Status: implementation complete; verification pending (80%).
