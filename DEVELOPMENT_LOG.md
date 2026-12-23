@@ -10448,3 +10448,11 @@
 - 无生产代码修改、无新增测试文件；Increment 2807 全量测试等待用户反馈，未自行运行。CI 忽略。
 - 测试提交：`6b8368b2051e1b1e37766a979d23a0773c5ea557`。
 - 计划：`docs/plans/2026-12-23-vm-forall-stopped-nested-array-budget-increment-2807.md`。
+
+
+## 2026-12-23 — Increment 2807 Forall operand-stack assertion fix
+- 用户反馈 Forall+Loop 新回归失败：operand stack 索引 0 是当前 Forall 迭代元素，而非 nested-array 的首个值。
+- 修正 Forall+Loop fixture，在进入 Loop 前执行 `pop`；同步修正 Forall+Stopped fixture，在进入 Stopped 前执行 `pop`，避免相同栈语义问题。
+- 仅修改现有 `vm/vm_test.go` 测试构造，没有生产代码修改、没有新增测试文件。
+- 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮未自行运行。
+- 修复提交：`c6e32276198ffce942e210fa38ae39cfb8b3b061`。
