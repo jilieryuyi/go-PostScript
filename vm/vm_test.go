@@ -73353,14 +73353,17 @@ func TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesOuterArrayFor
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 
-	executableProgram := object.Object{Kind: object.ArrayKind, Executable: true, Children: []object.Object{
-		source,
-		object.Object{Kind: object.ProcedureKind, Children: []object.Object{level0Forall, {Kind: object.NameKind, Value: "stopped", Executable: true}, {Kind: object.IntegerKind, Value: int64(98)}}},
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-		
+	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		level0Forall,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(98)},
 	}}
-	if err := interpreter.Execute(&object.Program{Objects: []object.Object{executableProgram}}); err != nil {
-		t.Fatalf("six-level nested Array Forall first-element stop preserving outer executable-array continuation: %v", err)
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		source,
+		outerBody,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}); err != nil {
+		t.Fatalf("six-level nested Array Forall first-element stop preserving outer Array Forall continuation: %v", err)
 	}
 
 	want := []object.Object{
@@ -73380,7 +73383,6 @@ func TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesOuterArrayFor
 		{Kind: object.IntegerKind, Value: int64(11)},
 		{Kind: object.BooleanKind, Value: true},
 		{Kind: object.IntegerKind, Value: int64(98)},
-		{Kind: object.IntegerKind, Value: int64(909)},
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
 		t.Fatalf("operand depth after six-level nested Array Forall first-element stop preserving outer Array Forall = %d, want %d", got, len(want))
