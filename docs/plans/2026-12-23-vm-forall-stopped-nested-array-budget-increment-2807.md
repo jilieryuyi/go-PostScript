@@ -22,7 +22,7 @@ Existing coverage tests Forall and Stopped nested-array error/budget behavior se
 - [x] Confirm Increment 2806 full-suite pass feedback without rerunning.
 - [x] Audit existing Forall, Stopped, and nested-array budget tests.
 - [x] Add `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallStoppedScopesAndAllowsReuse` to `vm/vm_test.go`.
-- [x] Statically review fixture nesting, including explicit `pop` of the Forall iteration operand before nested control execution, budget boundary, partial-array ordering, scope cleanup, and reuse assertions.
+- [x] Statically review fixture nesting, including the Forall iteration operand at stack index zero, followed by nested-array results, budget boundary, partial-array ordering, scope cleanup, and reuse assertions.
 - [x] Correct the paired Forall+Loop fixture to discard its iteration operand before checking nested-array results at operand-stack index zero.
 - [ ] Await user full-suite validation.
 
