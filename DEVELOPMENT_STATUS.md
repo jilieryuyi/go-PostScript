@@ -8624,3 +8624,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Full go test ./... -count=1 -v -timeout 300s awaits user/local test feedback; CI ignored.
 - Plan: docs/plans/2026-12-23-vm-nested-forall-stop-136th-element-increment-3114.md.
 - Completion: 80%.
+
+## Increment 3114 — VERIFIED / 100%
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第 136 个元素 Stop（1496）跨 21 次外围迭代回归验证通过。
+- 未重复执行测试；CI 忽略。
+
+## Increment 3115 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the 137th inner Array forall stop element (1507), preserving the preceding 136 values (11..1496), six-level nesting, and 21 outer iterations.
+- Retained full operand-stack ordering/length and execution-stack cleanup/backing-slot/context-release assertions.
+- Reused vm/vm_forall_stop_regression_test.go; no new test source file and no production change.
+- Static source check confirms 1496 and 1507 are present in the new regression.
+- Full go test ./... -count=1 -v -timeout 300s awaits user/local test feedback; CI ignored.
+- Plan: docs/plans/2026-12-23-vm-nested-forall-stop-137th-element-increment-3115.md.
+- Completion: 80%.
