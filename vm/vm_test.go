@@ -27002,6 +27002,48 @@ func TestPushProcedureScopeSnapshotsForallValues(t *testing.T) {
 	}
 }
 
+func TestAdvanceForallMarkerRejectsInvalidContextAndMarker(t *testing.T) {
+	context, err := NewExecutionContext(4, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stack, err := NewExecutionStack(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
+	valid := &executionMarker{kind: markerForall, procedure: procedure, values: []object.Object{{Kind: object.IntegerKind, Value: int64(2)}}, index: 1, width: 1}
+
+	cases := []struct {
+		name    string
+		context *ExecutionContext
+		stack   *ExecutionStack
+		marker  *executionMarker
+		want    string
+	}{
+		{name: "nil context", context: nil, stack: stack, marker: valid, want: "available execution context"},
+		{name: "nil operand stack", context: &ExecutionContext{}, stack: stack, marker: valid, want: "available execution context"},
+		{name: "nil execution stack", context: context, stack: nil, marker: valid, want: "available execution stack"},
+		{name: "nil marker", context: context, stack: stack, marker: nil, want: "nil execution marker"},
+		{name: "zero width", context: context, stack: stack, marker: &executionMarker{kind: markerForall, procedure: procedure, index: 1}, want: "invalid item width"},
+		{name: "invalid index", context: context, stack: stack, marker: &executionMarker{kind: markerForall, procedure: procedure, values: []object.Object{{Kind: object.IntegerKind, Value: int64(3)}}, index: 0, width: 1}, want: "invalid snapshot index"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			err := advanceForallMarker(tc.context, tc.stack, tc.marker)
+			if err == nil || !strings.Contains(err.Error(), tc.want) {
+				t.Fatalf("advanceForallMarker error = %v, want substring %q", err, tc.want)
+			}
+			if stack.Len() != 0 {
+				t.Fatalf("execution stack mutated on invalid input: %d entries", stack.Len())
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("operand stack mutated on invalid input: %d entries", context.OperandStack.Len())
+			}
+		})
+	}
+}
+
 func TestAdvanceForallMarkerDetachesEachContinuationSnapshot(t *testing.T) {
 	context, err := NewExecutionContext(8, 4, 40)
 	if err != nil {
