@@ -14495,3 +14495,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划：`docs/plans/2026-12-23-vm-executable-array-nested-expansion-atomicity-increment-2781.md`。
 - 测试提交：`945fbb3fd7e67a14f4a48cd4bd248135d83817b6`。
 - 完成度：约 85%，等待全量测试反馈。
+## Increment 2785 — 嵌套 executable array 在 loop 控制作用域中的错误恢复审计
+- [x] 对照 Increment 2784 的 repeat/forall 覆盖及既有 procedure-based loop 错误恢复测试，确认缺少 loop marker 下嵌套 executable array 运行期错误回归。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayLoopErrorRestoresControlScopeAndAllowsReuse`，覆盖 loop body 已完成前缀、临时 dictionary scope、嵌套数组未执行兄弟及 loop 尾部清理。
+- [x] 验证断言覆盖 caller execution stack/sentinel 恢复、执行 backing slots 清理、execution guard 释放及同一 Interpreter 重用。
+- [x] 无生产代码修改、无新增测试文件；测试继续集中在现有 VM 测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行命令，忽略 CI。
+- 计划：`docs/plans/2026-12-23-vm-nested-executable-array-loop-error-recovery-increment-2785.md`。
+- 测试提交：`6118e35f7a936a6ff415b478b017554212da1491`。
+- 完成度：实现与静态审查完成，运行验证待反馈（约 90%）。
