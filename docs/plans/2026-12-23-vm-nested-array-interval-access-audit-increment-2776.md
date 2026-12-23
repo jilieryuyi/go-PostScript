@@ -4,33 +4,35 @@
 
 Audit VM `getinterval` and `putinterval` behavior over nested ordinary Array views. Confirm permission checks, view-relative offsets, overlap handling, and failure atomicity remain consistent without conflating ordinary view-local access state with Procedure identity-backed shared access.
 
-## Scope
+## Audit findings
 
-- Trace `getinterval` and `putinterval` operator implementations and their object-layer calls.
-- Verify getinterval requires a readable source and returns a view with the source view's current access mode.
-- Verify putinterval checks destination writability and source readability before mutation, including overlapping nested views.
-- Verify all offsets are relative to the supplied view, not its root backing array.
-- Verify rejected operations preserve operand stack, source/destination contents, and access modes.
-- Compare ordinary arrays with Procedure-backed array views, whose Identity access state is shared.
+- `vm/operator.go:operatorGetInterval` obtains a readable runtime array snapshot through `runtimeArray`, validates the requested range with `checkedInterval`, and creates a managed Array slice through `Array.Slice`. Operands are removed only after all validation and view creation succeed.
+- `runtimeArray` uses `Array.Values` for managed arrays, enforcing read permission; Procedure sources pass `requireProcedureReadable`.
+- `operatorPutInterval` checks managed destination write permission before source reads/range validation, then validates source readability and destination bounds before mutation.
+- Managed array writes use `Array.PutRange`, which validates write permission and bounds and copies the source snapshot, preserving overlap correctness.
+- Procedure destinations retain their separate shared-Identity write check; procedure sources retain the shared-Identity read check.
+- Existing `vm/vm_test.go` coverage is sufficient:
+  - `TestArrayGetIntervalAccessModesAndViewRestrictionsAreAtomic`
+  - `TestManagedCompositeNestedGetIntervalPreservesReadonlyAccess`
+  - `TestManagedCompositeNestedGetIntervalRestrictedParentIsAtomic`
+  - `TestManagedCompositeNestedGetIntervalBoundsAreRelativeAndAtomic`
+  - `TestArrayIntervalNestedViewsAndPutIntervalAccessAtomicity`
+  - `TestManagedArrayNestedIntervalPutIntervalUsesViewRelativeOffset`
+  - `TestManagedArrayNestedIntervalPutIntervalOverlapUsesSnapshot`
+  - `TestManagedArrayNestedIntervalPutIntervalFailuresPreserveOperandsAndAccessSnapshots`
+  - Existing Procedure interval permission/identity tests.
+- No concrete implementation or coverage defect was found.
 
-## Checklist
+## Changes and validation
 
-- [ ] Inspect operator implementations and helper validation order.
-- [ ] Inventory matching tests in existing `vm/vm_test.go`.
-- [ ] Cross-check ordinary nested views, restricted source/destination, overlap, empty ranges, and malformed payloads.
-- [ ] Add only evidence-backed missing assertions to `vm/vm_test.go`; no new test file.
-- [ ] Avoid production changes unless a concrete semantic defect is established.
-- [ ] Run focused VM tests only if source/tests change.
-- [ ] Await user-reported full `go test ./... -count=1 -v -timeout 300s`; do not repeat an already reported successful run.
-- [ ] Update `DEVELOPMENT_PLAN.md` and this archive with exact status/progress.
-
-## Constraints
-
-- Commit directly to `main`.
-- Keep related tests grouped in the existing module test file.
-- Ignore all CI results.
-- Do not weaken existing assertions or make speculative changes.
+- [x] Inspect operator implementations and helper validation order.
+- [x] Inventory matching tests in existing `vm/vm_test.go`.
+- [x] Cross-check nested views, restricted source/destination, overlap, empty/bounds behavior, and failure atomicity.
+- [x] Confirm access checks precede mutations and operand removal occurs only after successful operations.
+- [x] Confirm ordinary view-local access remains distinct from Procedure shared Identity access.
+- [x] No redundant tests or production changes added; no new test file.
+- [x] User reported full `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. CI results ignored.
 
 ## Status
 
-Planned; 0% complete.
+Completed; 100%. Audit-only increment; no source/test commit required.
