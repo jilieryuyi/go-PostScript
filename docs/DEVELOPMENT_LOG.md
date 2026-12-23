@@ -9906,3 +9906,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 确认两个用例的 Stop operator、比较目标和预期栈值分别对应 5170/5181；当前测试文件 395 个顶层函数声明无重复。
 - 修复提交：`124fdd9b23e8553136ce9a3a65848eafc61fcf3f`。未运行 Go 测试；等待用户反馈。
 - Increment 3398：SOURCE FIXED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。
+
+
+## 2026-12-24 — Increment 3398 follow-up: required trailing commas
+- 用户反馈编译错误：`vm/vm_forall_stop_regression_test.go:70879:7: missing ',' before newline in composite literal`。
+- 复核发现第 470 个用例内层数组最后一项 5170 缺少尾逗号；同一批次新增的第 471 个用例最后一项 5181 也缺少尾逗号。
+- 分别补齐两个多行复合字面量的尾逗号，并静态扫描确认没有剩余的“数字行后直接闭合复合字面量”可疑位置；395 个顶层函数声明无重复。
+- 修复提交：`3a1cb09f37c412b80967c062939ca1a6dc21b55f`、`db359c3ea46c39af364ae4bcb7ad6387d05efac1`。未运行 Go 测试，等待用户反馈。
+- Increment 3398：SOURCE FIXED / STATIC CHECK PASSED / VALIDATION PENDING / 95%。
