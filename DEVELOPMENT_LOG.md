@@ -11467,3 +11467,8 @@
 
 
 2026-12-23 — Repaired Increment 2974 test failure `vm: execution budget exhausted`: `NewExecutionContext(256, 4, 1024)` changed to budget 4096 in the failing nineteen-iteration fourth-element Stop test only. `NewInterpreter(..., 1024)` execution-stack bound and all behavioral assertions unchanged. Validation pending; CI ignored.
+
+
+2026-12-23 — User reported `go test ./... -count=1 -v -timeout 300s` fully passed after Increment 2974 execution-budget repair. Marked Increment 2974 (including repair) and Increment 2975 VERIFIED / 100%; no rerun performed, CI ignored.
+
+2026-12-23 — Increment 2976 implemented: added second-element Stop regression across twenty outer iterations (101 through 2020) to existing vm/vm_test.go, preserving the inner fixture and explicitly checking 160 expected OperandStack objects plus execution-stack cleanup. Validation pending (80%); no production changes or new test files; CI ignored.
