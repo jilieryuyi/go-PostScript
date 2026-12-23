@@ -58000,7 +58000,7 @@ func TestExitTargetsRepeatAcrossTwelveStoppedScopesPreservesOuterLoop(t *testing
 	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.IntegerKind, Value: int64(1)},
 		nestedStoppedBody,
-		{Kind: object.IntegerKind, Value: int64(2)}, // Runs after all twelve stopped scopes finish.
+		{Kind: object.IntegerKind, Value: int64(2)}, // Runs after repeat exit unwinds twelve stopped scopes.
 		{Kind: object.NameKind, Value: "exit", Executable: true}, // Now targets the outer loop.
 		{Kind: object.IntegerKind, Value: int64(88)}, // Discarded by the loop exit.
 	}}
@@ -58011,7 +58011,7 @@ func TestExitTargetsRepeatAcrossTwelveStoppedScopesPreservesOuterLoop(t *testing
 		t.Fatalf("loop containing repeat exit across twelve stopped scopes: %v", err)
 	}
 
-// exit targets the repeat inside all twelve stopped scopes. The stopped
+	// exit targets the repeat inside all twelve stopped scopes. The stopped
 	// continuations are discarded with the repeat; the outer loop remains live.
 	want := []object.Object{
 		{Kind: object.IntegerKind, Value: int64(1)},
