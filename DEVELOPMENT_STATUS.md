@@ -7703,6 +7703,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Added `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesTwelveOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers second-element 22 Stop across twelve outer values (101 through 1212); verifies 11 consumed and 22 retained.
 - [x] Asserts twelve eight-object result groups (96 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Preserved the original sixteen-iteration fourth-element regression test alongside the seventeen-iteration case.
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
 - Completion: 80%.
@@ -7850,7 +7851,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: 100%.
 
 
-## Increment 2965 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2965 — VERIFIED / 100%
 - [x] Added `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesSeventeenOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers third-element 33 Stop across seventeen outer values (101 through 1717); verifies 11 and 22 are consumed and triggering value 33 is retained.
 - [x] Asserts seventeen eight-object result groups (136 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
