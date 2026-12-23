@@ -14412,10 +14412,29 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 审查 `vm/operator.go` 的 operatorExec，并审查 `vm/execution.go` 的 scheduleExecObject。
 - [x] 确认 managed Array 执行通过 ExecutableValues：ReadWrite/ReadOnly/ExecuteOnly 可执行，NoAccess 拒绝；只展开传入视图可见范围。
 - [x] 确认 Procedure 执行沿用独立共享 Identity 权限检查。
-- [x] 识别缺少 VM 层直接回归：ExecuteOnly 嵌套普通数组视图执行时应只执行自身范围，且不受独立 NoAccess 兄弟视图影响。
 - [x] 在现有 `vm/vm_test.go` 新增 `TestExecRunsNestedExecuteOnlyArrayViewWithSiblingIsolation`，覆盖视图相对顺序、ExecuteOnly 读取拒绝、兄弟权限隔离、根/视图权限状态和执行栈清理。
-- [x] 未修改生产代码；复用现有测试文件，无新增测试文件。
-- [ ] 等待用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；之前的通过反馈早于本次测试提交，不能代替本次验证；不重复执行用户已运行的测试，忽略 CI。
+- [x] 用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无生产代码修改、无新增测试文件，不重复运行，忽略 CI。
 - 计划：`docs/plans/2026-12-23-vm-nested-array-exec-access-audit-increment-2779.md`。
 - 测试提交：`0f208aebd40c845558800cf002c01564932de566`。
-- 完成度：实现审查和回归用例已提交，等待全量测试反馈（约 85%）。
+- 完成度：100%。
+
+## Increment 2780 — 普通解释器分派的嵌套可执行数组视图审计
+- [x] 审查 `vm/execution.go` 的 `scheduleObject`，确认普通 executable Array dispatch 使用 `Array.ExecutableValues`。
+- [x] 区分普通可执行数组分派与显式 `exec` 运算符的 `scheduleExecObject` 路径。
+- [x] 识别缺少 VM 层回归：ExecuteOnly 嵌套普通数组视图直接作为 executable object 分派时，必须只展开视图可见范围。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestInterpreterRunsNestedExecuteOnlyExecutableArrayViewWithSiblingIsolation`，覆盖视图相对元素、ExecuteOnly 权限、NoAccess 兄弟视图隔离和执行状态清理。
+- [x] 无生产代码修改；复用现有测试文件，无新增测试文件。
+- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行已反馈通过的旧测试，忽略 CI。
+- 计划：`docs/plans/2026-12-23-vm-nested-array-normal-executable-dispatch-increment-2780.md`。
+- 测试提交：`374aa7f441c7a100e094b517bb74785b1176854c`。
+- 完成度：回归已提交，等待全量测试反馈（约 85%）。
+
+## Increment 2781 — VM executable array 嵌套扩展失败原子性审计
+- [ ] 审查 executable Array 展开过程中嵌套数组扩展失败时的 execution stack rollback 行为。
+- [ ] 验证嵌套普通视图的权限拒绝、栈容量不足和 malformed 子对象不会留下部分排队的执行对象。
+- [ ] 验证失败后 operand stack、execution stack、execution guard 和 interpreter reuse 状态。
+- [ ] 对照现有 `vm/vm_test.go` 中 executable-array expansion、nested overflow、NoAccess 和错误恢复测试，识别真实缺口。
+- [ ] 仅在发现具体缺口时补充现有 `vm/vm_test.go`；不新增测试文件。
+- [ ] 如有源代码/测试变更，执行针对性验证；等待用户反馈全量测试，不重复执行已反馈通过的命令。
+- 计划：`docs/plans/2026-12-23-vm-executable-array-nested-expansion-atomicity-increment-2781.md`。
+- 完成度：计划阶段（0%）。
