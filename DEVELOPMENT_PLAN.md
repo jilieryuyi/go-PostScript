@@ -16145,3 +16145,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
 - [ ] Await user-reported local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
 - Completion: 80% (regression added and statically reviewed; runtime validation pending).
+
+
+### Increment 2923 — Six-level nested Array Forall / second-element Stop across four outer iterations
+- [x] Extend the second-element Stop regression to four outer source-array elements (101, 202, 303, 404).
+- [x] Verify Stop on inner element 22 unwinds six nested Array Forall scopes and all four outer iterations resume.
+- [x] Assert exact OperandStack order, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] User-reported local `go test ./... -count=1 -v -timeout 300s` passed; VERIFIED / 100%. CI ignored.
+- Completion: 100%.
+
+
+### Increment 2924 — Six-level nested Array Forall / third-element Stop across four outer iterations
+- [ ] Add a third-element Stop regression with four outer source-array elements (101, 202, 303, 404).
+- [ ] Verify Stop on inner element 33 unwinds six nested Array Forall scopes and all four outer iterations resume.
+- [ ] Assert exact OperandStack order, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [ ] Keep test in existing `vm/vm_test.go`; no production-code change or new test file unless a defect is demonstrated.
+- [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
+- Completion: planned.
