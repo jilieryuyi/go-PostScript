@@ -57576,6 +57576,7 @@ func TestStopOnThreeHundredNinetyThirdElementInsideSixLevelNestedArrayForallPres
 		4279,
 		4290,
 		4301,
+		4312,
 		4323,
 	}
 	innerValues := make([]object.Object, len(innerSourceValues))
@@ -57616,7 +57617,7 @@ func TestStopOnThreeHundredNinetyThirdElementInsideSixLevelNestedArrayForallPres
 		outerBody,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}); err != nil {
-		t.Fatalf("six-level nested Array Forall three-hundred-ninetieth-element stop preserving twenty-one outer iterations: %v", err)
+		t.Fatalf("six-level nested Array Forall three-hundred-ninety-third-element stop preserving twenty-one outer iterations: %v", err)
 	}
 
 	want := make([]object.Object, 0, 21*8)
@@ -57633,16 +57634,16 @@ func TestStopOnThreeHundredNinetyThirdElementInsideSixLevelNestedArrayForallPres
 		)
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after six-level nested Array Forall three-hundred-ninetieth-element stop across twenty-one outer iterations = %d, want %d", got, len(want))
+		t.Fatalf("operand depth after six-level nested Array Forall three-hundred-ninety-third-element stop across twenty-one outer iterations = %d, want %d", got, len(want))
 	}
 	for index, expected := range want {
 		got, peekErr := context.OperandStack.At(index)
 		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after six-level nested Array Forall three-hundred-ninetieth-element stop across twenty-one outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
+			t.Fatalf("operand %d after six-level nested Array Forall three-hundred-ninety-third-element stop across twenty-one outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
 		}
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after six-level nested Array Forall three-hundred-ninetieth-element stop across twenty-one outer iterations = %d, want 0", got)
+		t.Fatalf("execution stack after six-level nested Array Forall three-hundred-ninety-third-element stop across twenty-one outer iterations = %d, want 0", got)
 	}
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
 		if !reflect.DeepEqual(value, object.Object{}) {
