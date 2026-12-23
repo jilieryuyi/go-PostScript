@@ -66138,7 +66138,7 @@ func TestStopInsideNestedDictionaryForallPreservesOuterStringForallContinuation(
 	}
 }
 
-func TestStopInsideNestedStringForallPreservesOuterDictionaryForallContinuation(t *testing.T) {
+func TestStopInsideNestedStringForallPreservesOuterDictionaryForallContinuationIncrement2836(t *testing.T) {
 	dictionary, err := object.NewDictionary(2)
 	if err != nil {
 		t.Fatal(err)
@@ -66218,7 +66218,7 @@ func TestStopInsideNestedStringForallPreservesOuterDictionaryForallContinuation(
 	}
 }
 
-func TestStopInsideNestedDictionaryForallPreservesOuterDictionaryForallContinuation(t *testing.T) {
+func TestStopInsideNestedDictionaryForallPreservesOuterDictionaryForallContinuationIncrement2837(t *testing.T) {
 	outerDictionary, err := object.NewDictionary(2)
 	if err != nil {
 		t.Fatal(err)
