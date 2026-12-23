@@ -1,7 +1,7 @@
 # Increment 3291 — 六层嵌套 Array forall 第 350 个元素 Stop
 
 ## 目标
-继续扩展六层嵌套 Array forall 的 stop 位置回归矩阵，覆盖第 350 个内层元素，并确认 stop 不破坏外围 21 次迭代及执行资源清理。
+扩展六层嵌套 Array forall 的 stop 位置回归矩阵，覆盖第 350 个内层元素，并确认 stop 不破坏外围 21 次迭代及执行资源清理。
 
 ## 实施
 - 在既有 `vm/vm_forall_stop_regression_test.go` 中追加第 350 个元素（3850）触发 stop 的测试。
@@ -14,5 +14,5 @@
 - [x] 回归用例已提交到 main：`2835644904ed14a3c481a1b020088d7a67e5efa8`。
 - [x] 复用既有 VM forall stop 回归测试文件。
 - [x] 静态检查新增用例结构、目标值及前序源序列保留情况。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行，不参考 CI。
-- 完成度：约 90%（实现和静态检查完成，运行验证待反馈）。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；未重复执行，CI 忽略。
+- 完成度：100%。
