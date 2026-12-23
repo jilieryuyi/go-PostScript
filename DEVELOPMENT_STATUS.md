@@ -9273,7 +9273,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 保留六层嵌套、21 轮外围迭代、OperandStack 顺序/长度、stopped/sentinel 及 ExecutionStack/backing slots/context 引用清理断言。
 - [x] 复用现有测试文件，无新增测试文件、无生产代码修改。
 - [x] 静态复核确认内层源数组恰含 258 个元素，末尾序列为 2761/2772/2783/2794/2805/2816/2827/2838，Stop 目标及预期栈值均为 2838。
-- [ ] 等待本增量代码对应的全量 Go 测试反馈；用户最近一次通过反馈对应前一增量代码，本轮不重复执行测试；CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过（覆盖当前主分支上的 3236、3237 测试）；本轮未重复执行；CI 结果忽略。
 
 
 ## Increment 3237 — IMPLEMENTED / VALIDATION PENDING / 80%
@@ -9281,4 +9281,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 保留六层嵌套、21 轮外围迭代、OperandStack 顺序/长度、stopped/sentinel 及 ExecutionStack/backing slots/context 引用清理断言。
 - [x] 复用现有测试文件，无新增测试文件、无生产代码修改。
 - [x] 静态复核确认第 259 个目标为 2849，源数组应包含前序 258 个值。
-- [ ] 等待用户针对当前代码的全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行测试，CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行测试，CI 结果忽略。
+
+
+## Increment 3238 — IMPLEMENTED / VALIDATION PENDING / 80%
+- [x] 第 260 个内层 Array Forall 元素 Stop（2860）回归已追加到 `vm/vm_forall_stop_regression_test.go`，保留前 259 个元素。
+- [x] 保留六层嵌套、21 轮外围迭代、OperandStack 顺序/长度、stopped/sentinel 及 ExecutionStack/backing slots/context 引用清理断言。
+- [x] 静态核验源数组 260 个元素，末尾值 2761/2772/2783/2794/2805/2816/2827/2838/2849/2860，触发目标及预期栈值为 2860。
+- [x] 复用现有测试文件，无新增测试文件、无生产代码修改。
+- [ ] 等待当前增量对应的全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行测试，CI 结果忽略。
