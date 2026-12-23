@@ -12,6 +12,7 @@ Audit rollback and failure atomicity when executable arrays recursively expand a
 - Nested managed-array expansion overflow was already covered by `TestExecuteNestedManagedArrayExpansionOverflowRestoresOperandAndCallerStack`, including caller-owned stack restoration and interpreter reuse.
 - Malformed executable-array dispatch and direct NoAccess exec failures were covered, but a nested NoAccess child after earlier siblings had been scheduled lacked a regression proving pending sibling work is discarded while completed operand effects remain inspectable.
 - Added `TestExecuteNestedNoAccessArrayExpansionClearsPendingWorkAndAllowsReuse` to the existing `vm/vm_test.go`.
+- Follow-up test feedback exposed an incorrect assertion: ordinary expansion failure intentionally restores the rejected executable array object to the operand stack alongside already completed prefix effects. Corrected the regression to assert both values and verify both survive interpreter reuse; no VM behavior change was needed.
 
 ## Changes
 
