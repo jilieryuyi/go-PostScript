@@ -60280,3 +60280,43 @@ func TestForallRejectsUnreadableDictionaryWithoutConsumingOperands(t *testing.T)
 		})
 	}
 }
+
+
+func TestBeginRejectsUnreadableDictionaryWithoutConsumingOperand(t *testing.T) {
+	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+		t.Run(fmt.Sprintf("access_%d", access), func(t *testing.T) {
+			dictionary, err := object.NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 2, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			dictionaryObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				dictionaryObject,
+				{Kind: object.NameKind, Value: "begin", Executable: true},
+			}})
+			if err == nil || !strings.Contains(err.Error(), "begin requires a readable dictionary") {
+				t.Fatalf("begin error = %v; want readable-dictionary access error", err)
+			}
+			if got := context.OperandStack.Len(); got != 1 {
+				t.Fatalf("rejected begin consumed operand: stack depth = %d, want 1", got)
+			}
+			if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.DictionaryKind || got.Value != dictionary {
+				t.Fatalf("dictionary operand after rejected begin = %#v, %v", got, peekErr)
+			}
+			if got := context.DictionaryStack.Len(); got != 3 {
+				t.Fatalf("rejected begin changed dictionary stack depth to %d, want permanent depth 3", got)
+			}
+		})
+	}
+}
