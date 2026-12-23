@@ -23,10 +23,10 @@ Existing tests cover mixed Repeat/Stopped/Loop budget exhaustion during ordinary
 - [x] Audit existing mixed-scope and nested-array budget tests.
 - [x] Add `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsRepeatStoppedLoopScopesAndAllowsReuse` to `vm/vm_test.go`.
 - [x] Statically review fixture nesting, partial-array ordering, budget boundary, scope cleanup, and reuse assertions.
-- [ ] Await user full-suite validation.
+- [x] User confirmed the full `go test ./... -count=1 -v -timeout 300s` suite passed; no rerun performed.
 
 ## Status
-Regression committed and statically reviewed; runtime verification pending.
+Regression committed, statically reviewed, and user-validated by the full Go suite (100%).
 
 ## Commit
 - Test implementation: `c851241a8ff210fef902a69d4772041126700fb0`.
