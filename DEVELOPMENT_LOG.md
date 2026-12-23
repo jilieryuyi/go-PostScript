@@ -13193,3 +13193,9 @@
 - 根因：第 447 项测试被追加时，文件尾部保留了一段不完整的重复前缀；新的函数声明因此进入未闭合的 `innerSourceValues` 数组字面量。
 - 删除该不完整前缀（3,592 字符），保留完整的第 447 项 Stop 测试（4917）及第 448 项 Stop 测试（4928）。
 - 静态核验两项函数声明均唯一且顺序正确；未声称运行 Go 测试，等待用户重新提供全量测试结果。CI 忽略。
+
+## 2026-12-24 — Increment 3373 implementation
+- 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 449 个内层元素 Stop 回归测试，目标值为 4939；从第 448 项测试复制完整六层嵌套场景，保留 4928 并追加 4939。
+- 保持 21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 静态核验 449th 测试声明唯一、目标和预期值一致、数组尾部正确；无新增测试文件、fixture 或生产代码修改。
+- Increment 3372 的修复版本仍未收到用户全量测试通过反馈，因此不标记为 VERIFIED；Increment 3373 同样为 IMPLEMENTED / VALIDATION PENDING / 90%。未在本环境运行 Go 测试，CI 忽略。
