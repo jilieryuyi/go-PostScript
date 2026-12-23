@@ -10003,3 +10003,19 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`2abcc60d979075deb4ab81ebeaac5f3ed240047e`。
 - 计划提交：`0a6cfd49736bde6cc15d750e338fb94ac6725779`。
 - 状态：实现及静态审查完成，运行验证待反馈；完成度约 90%。
+
+
+## Increment 3260 — 用户反馈验证通过
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，确认第 282 个内层 Array forall 元素 Stop（3102）回归通过。
+- Increment 3260 运行验证完成，完成度 100%；不重复执行用户已确认通过的测试。CI 忽略。
+
+## Increment 3261 — 六层嵌套 Array forall 第 283 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 增加第 283 个内层 Array forall 元素 Stop（3113）回归。
+- [x] 保留前 282 个源元素、六层嵌套、外围 21 次迭代及操作数顺序/深度断言。
+- [x] 保留 stopped/sentinel、执行栈归零、backing slots 清零及 context 执行栈引用释放断言。
+- [x] 未修改生产代码；未新增测试文件或 fixture。
+- [ ] 等待用户反馈本次全量 Go 测试；忽略 CI。
+- 计划：`docs/plans/2026-12-24-vm-forall-stop-283rd-element-increment-3261.md`。
+- 测试提交：`edb01f0b3ee6829c2e8f0c4e6e1c7fc541ca31fc`。
+- 计划提交：`293357c59189c887e0ae5fc0339928c82233ceb3`。
+- 状态：实现及静态审查完成，运行验证待反馈；完成度约 90%。
