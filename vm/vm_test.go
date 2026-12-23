@@ -60228,3 +60228,55 @@ func TestStopInsideForAcrossDeeperStoppedScopesPreservesOuterLoopAndRepeat(t *te
 		})
 	}
 }
+
+
+func TestForallRejectsUnreadableDictionaryWithoutConsumingOperands(t *testing.T) {
+	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+		t.Run(fmt.Sprintf("access_%d", access), func(t *testing.T) {
+			dictionary, err := object.NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.Put(
+				object.Object{Kind: object.LiteralNameKind, Value: "key"},
+				object.Object{Kind: object.IntegerKind, Value: int64(1)},
+			); err != nil {
+				t.Fatal(err)
+			}
+			if err := dictionary.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+
+			context, err := NewExecutionContext(8, 2, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			dictionaryObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+			procedure := object.Object{Kind: object.ProcedureKind}
+			err = interpreter.Execute(&object.Program{Objects: []object.Object{
+				dictionaryObject,
+				procedure,
+				{Kind: object.NameKind, Value: "forall", Executable: true},
+			}})
+			if err == nil || !strings.Contains(err.Error(), "forall requires a readable dictionary") {
+				t.Fatalf("forall error = %v; want readable-dictionary access error", err)
+			}
+			if got := context.OperandStack.Len(); got != 2 {
+				t.Fatalf("rejected forall consumed operands: stack depth = %d, want 2", got)
+			}
+			if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.ProcedureKind {
+				t.Fatalf("procedure operand after rejected forall = %#v, %v", got, peekErr)
+			}
+			if got, peekErr := context.OperandStack.Peek(1); peekErr != nil || got.Kind != object.DictionaryKind || got.Value != dictionary {
+				t.Fatalf("dictionary operand after rejected forall = %#v, %v", got, peekErr)
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("rejected forall scheduled %d execution entries, want 0", got)
+			}
+		})
+	}
+}
