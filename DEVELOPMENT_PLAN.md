@@ -16581,6 +16581,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Extend the seventeen-iteration third-element Stop scenario to eighteen outer values (101 through 1818).
 - [x] Preserve inner fixture [11, 22, 33, 44]; verify 11 and 22 are consumed and Stop-triggering value 33 is retained.
 - [x] Assert all eighteen exact eight-object OperandStack result groups (144 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Fix duplicate `want :=` declaration by removing the obsolete seventeen-iteration expected-value block; retain the complete eighteen-iteration expectation.
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
