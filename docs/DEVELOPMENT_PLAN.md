@@ -9169,10 +9169,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 保留 13/16/32/64/128/256/512 层既有覆盖，并增加 1024 层边界压力场景。
 - [x] 保持两种外层 continuation 组合及操作数顺序、执行栈归零、backing slots 清零、context 执行栈引用释放断言。
 - [x] 复用现有 `vm/vm_test.go`，无新增测试文件、fixture 或生产代码改动。
-- [ ] 用户反馈 depth_1024 出现 `vm: stack overflow`；已将本用例操作数栈容量从 8192 提升至 1048576，等待重新验证。CI 结果忽略。
+- [x] 用户反馈修正后全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；1024 层验证完成，不重复执行。CI 结果忽略。
 - 测试提交：`e0189d6dbfa54da2338d8aaccb843f0eef888ff7`。
 - 测试容量修正提交：`1241dde07c1600f2f3d63259a921c0958894a59e`。
-- 完成度：95%，运行验证待反馈。
+- 完成度：100%；代码、深度矩阵及用户反馈的全量测试均完成。
 
 
 ## Increment 2736 — stop 穿越 1024 层 stopped 中的 forall/repeat/loop
@@ -9183,6 +9183,19 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 检查完整操作数栈顺序、stopped 布尔结果、执行栈归零、backing slots 清零及 context 执行栈引用释放。
 - [x] 复用现有 `vm/vm_test.go`，无新增测试文件、fixture 或生产代码改动。
 - [x] 参考同批 1024 层 stop/for 测试的 stack overflow 反馈，将本用例操作数栈容量从 4096 提升至 1048576，避免相同深度压力下容量不足。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行。CI 结果忽略。
 - 测试提交：`47d318c0754ec8ab3fb9083953fd7ff52e293366`；容量修正：`1241dde07c1600f2f3d63259a921c0958894a59e`。
-- 完成度：测试扩展与容量调整完成 90%，运行验证待反馈。
+- 完成度：100%；代码、深度矩阵、容量调整及用户反馈的全量测试均完成。
+
+
+## Increment 2737 — exit 穿越 1024 层 stopped 的深层回归覆盖
+
+- [x] 复核现有 exit-in-for / exit-in-forall 深层作用域测试，确认多个外层 continuation 组合仍仅覆盖至 512 层。
+- [x] 将六个现有 exit 深层回归矩阵统一扩展至 1024 层：forall exit 保留 repeat、loop 或 repeat+loop；for exit 保留 repeat+forall、loop+repeat+forall；以及 exit 穿越 stopped 定位外层 for。
+- [x] 将上述六个测试的操作数栈容量统一提升至 1048576，避免 1024 层组合场景因测试栈配置不足而误报 stack overflow；执行预算与执行栈容量保持原值。
+- [x] 所有改动集中在既有 `vm/vm_test.go`，不新增测试文件或 fixture，不改动生产代码。
+- [x] 用户反馈上一批 stop 深层用例全仓测试通过；本 Increment 新增的 1024 层 exit 用例尚待测试反馈。
+- [ ] 等待用户反馈 `go test ./... -count=1 -v -timeout 300s`；收到通过结果后记录完成状态，不重复执行。
+- [x] 忽略 CI 结果。
+- 测试提交：`32b28d1bd1a692e12d5c2d24e21d178deb636ba8`。
+- 完成度：代码与远程静态复核完成，运行验证待反馈（约 90%）。
