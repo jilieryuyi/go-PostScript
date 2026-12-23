@@ -11216,3 +11216,11 @@
 - 保持内层 fixture [11, 22, 33, 44]；验证 Stop 触发值 11 保留、后续内层值未消费；断言九轮 OperandStack 完整结果组、九个 stopped=true、九个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
 - 复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；本轮不运行 Go 测试，等待用户本地全量验收；CI 忽略。
 - Increment 2940 完成度：80%（测试已添加并完成静态结构检查，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2940 verified; Increment 2941 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2940（六层嵌套 Array Forall 首元素 11 Stop，九个外层迭代）标记 VERIFIED / 100%，不重复运行测试，CI 忽略。
+- 新增 Increment 2941：`TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations`，将六层嵌套 Array Forall 第二元素 22 Stop 的外层续执行覆盖扩展到九轮，源值为 101、202、303、404、505、606、707、808、909。
+- 保持内层 fixture [11, 22, 33, 44]；验证 11 已消费、触发 Stop 的 22 保留；断言九轮 OperandStack 完整结果组、九个 stopped=true、九个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；本轮不运行 Go 测试，等待用户本地全量验收；CI 忽略。
+- Increment 2941 完成度：80%（测试已添加并完成静态结构检查，运行验证待用户反馈）。
