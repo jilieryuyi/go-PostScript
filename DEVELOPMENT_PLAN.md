@@ -13694,3 +13694,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户重新运行全量 Go 测试；本地未执行测试。CI 忽略。
 - 完成度：实现和静态核对完成，运行验证待反馈（约 85%）。
 - Fix commit: `69fe39d1a821dac2276277ddb943634ac97866be`。
+
+
+#### Increment 2697 — control-flow and fixture clarification
+
+- `exit` searches outward for the nearest loop/forall marker and removes that marker together with every execution item above it. The twelve nested stopped markers are therefore unwound, not resumed to return false or execute their sentinels.
+- The expected operand result remains two repetitions of [1, 9, 7], for depth 6.
+- Procedure literals encountered as ordinary program objects are pushed onto the operand stack. The forall invocation fixture must therefore pass forallBody directly as a ProcedureKind literal immediately before the forall operator; do not replace it with a userdict/load indirection.
+- Validation remains pending user feedback from the full Go test command. CI ignored.
