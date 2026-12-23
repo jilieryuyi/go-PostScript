@@ -69087,11 +69087,6 @@ func TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesOuterExecuta
 		level2Body,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
-	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		level2Forall,
-		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(97)},
-	}}
 	source := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 		{Kind: object.IntegerKind, Value: int64(101)},
 		{Kind: object.IntegerKind, Value: int64(202)},
