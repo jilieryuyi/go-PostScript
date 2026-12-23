@@ -11452,3 +11452,9 @@
 - 保持内层 fixture [11, 22, 33, 44]；验证 11、22、33 被消费、触发 Stop 的 44 被保留；断言十七组（136 个对象）OperandStack 精确顺序、十七个 stopped=true、十七个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack nil。
 - 测试 OperandStack 容量调整为 256。复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
 - 本轮未运行 Go 测试，等待用户本地全量验收；忽略 CI。Increment 2966 完成度：80%。
+
+
+## 2026-12-23 — Increment 2966 regression repair
+- 在提交十七轮第四元素 Stop 测试时发现原十六轮测试位于文件末尾，新增测试替换时覆盖了原函数。
+- 从新增测试提交的父版本恢复 `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSixteenOuterIterations`，保留原有 128 对象期望与容量 128；十七轮新测试独立保留 136 对象期望与容量 256。
+- 已在 main 上提交恢复；等待用户本地全量测试验收。CI 忽略。
