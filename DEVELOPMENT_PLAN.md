@@ -14056,3 +14056,21 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 结果忽略。
 - 测试提交：`3654ad870916b24d387ce16f5223152bd08048ef`。
 - 完成度：测试扩展及远程静态核对完成，运行验证待反馈（约 85%）。
+
+
+### Increment 2720/2721/2722 — 用户反馈全量验证通过
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；本次反馈覆盖此前待验证的 2720 测试期望修复、2721 的 for exit 512 层压力用例及 2722 的 forall exit 512 层压力用例。
+- [x] 将 Increment 2721、2722 及 2720 后续验证状态更新为完成；不重复执行用户已完成的测试。
+- [x] CI 运行结果忽略。
+- 完成度：2720、2721、2722 均为 100%。
+
+
+## Increment 2723 — stop 穿越超深 stopped 并保留外围 loop
+- [x] 将现有 `TestStopInsideRepeatAndLoopAcrossDeeperStoppedScopesPreservesOuterLoop` 深度矩阵从 13/16/32/64/128 扩展至 13/16/32/64/128/256/512。
+- [x] 将该测试专属 `NewExecutionContext` 执行预算从 4096 提高至 1048576，覆盖 512 层 stopped 与 repeat/inner-loop 交叉执行的累计步骤；操作数栈容量 4096、解释器执行栈容量 65536 保持不变。
+- [x] 保留 stop 由最内层 stopped 捕获、外围 stopped 依次返回 false、repeat/内层 loop 后续工作被丢弃、外围 loop 继续并显式 exit 的语义断言。
+- [x] 保留操作数栈精确顺序/深度、执行栈清空、backing slots 清零及 context 执行栈引用释放断言。
+- [x] 复用现有 `vm/vm_test.go`，无新增测试文件、无生产代码改动。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 结果忽略。
+- 测试提交：`f483f5615a7492019855d793481350d56ba45fac`。
+- 完成度：测试扩展及远程静态核对完成，运行验证待反馈（约 85%）。
