@@ -13299,3 +13299,10 @@
 - 沿用 21 次外围迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 复用现有测试文件，无新增测试文件、fixture 或生产代码修改；静态核对新增测试声明、Stop 目标/预期值和源数组尾部。
 - Increment 3413 当前 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；CI 忽略。
+
+
+## 2026-12-24 — Increment 3413 validation and Increment 3414 implementation
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 已全部通过；Increment 3413（第 486 个元素 Stop，5346）标记完成。
+- 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 487 个内层元素 Stop（5357）用例，保留此前全部 486 个源元素并追加 5357。
+- 沿用六层嵌套、21 次外围迭代、OperandStack 完整断言、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放。
+- 复用原测试文件，无新增测试文件、fixture 或生产代码修改；等待用户全量 Go 测试反馈，CI 忽略。
