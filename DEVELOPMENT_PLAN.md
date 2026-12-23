@@ -16962,3 +16962,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Source audit: Stop comparator and retained operand use 286; fixture includes preceding twenty-fifth value 275; expected groups are generated once for all 21 outer values.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
+
+
+## Increment 3005 — 六层嵌套 Array Forall 第二十七元素 Stop 跨二十一轮外围迭代
+- [x] 在现有 `vm/vm_test.go` 复用第二十六元素回归结构，新增第二十七元素触发 Stop 的相邻边界用例；内层数组覆盖 11 至 297，Stop 值为 297。
+- [x] 保持六层嵌套 Array Forall 与二十一轮外围迭代，验证 26 个前序元素被消费、297 被保留，以及 168 个操作数对象、stopped 标记、sentinel 97、执行栈清理、backing slots 清零和 context 引用释放。
+- [x] 同模块测试仍集中在 `vm/vm_test.go`；不新增测试文件，不修改生产代码。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 结果忽略。
+- 完成度：测试实现与静态检查已完成，运行验证待反馈（80%）。
+
+### Increment 3004 — 用户反馈验证通过
+- [x] 根据用户近期反馈，全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；Increment 3004 标记 VERIFIED / 100%，不重复执行。
+- [x] CI 运行结果忽略。
