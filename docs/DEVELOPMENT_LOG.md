@@ -9783,3 +9783,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Increment 3382：用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；第 458 个元素（5038）Stop 验证完成，状态更新为 VERIFIED / 100%。未重复执行测试，CI 忽略。
 - Increment 3383：在既有 `vm/vm_forall_stop_regression_test.go` 扩展六层嵌套 Array Forall Stop 至第 459 个元素（5049），保留此前完整源数组、外围 21 次迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
 - 仅复用现有 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改；等待用户全量 Go 测试反馈，状态 IMPLEMENTED / VALIDATION PENDING / 90%。CI 忽略。
+
+## 2026-12-24 — Nested Array Forall Stop expected-value correction
+- 用户报告 3382 测试失败：Stop 实际命中 5038，但第 5 个 OperandStack 预期值仍为 5027。已将 3382 预期修正为 5038。
+- 同步将 3383 复制用例的相同位置预期修正为 5049，避免下一轮出现同类失败。
+- 复用原 VM 测试文件，无新增文件或生产代码修改。3382/3383 等待修复后的全量 Go 测试反馈；CI 忽略。
