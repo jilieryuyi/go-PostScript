@@ -14879,8 +14879,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedDictionaryForallPreservesOuterForallContinuation`，验证内层字典 Forall 只保留当前 key/value pair 和副作用，Stopped 返回 true，外层 Forall 继续处理后续数组元素。
 - [x] 断言两次外层迭代的结果顺序、内层 Forall 后续 pair 被中断、外层 continuation 存活，以及 execution stack/backing slots 清理。
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
-- [ ] 等待用户反馈本次新增回归后的全量 Go 测试；不自行重复执行。
-- 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
+- [x] 用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
+- 完成度：100%。
 
 ## Increment 2818 — nested dictionary Forall stop preserves outer dictionary Forall continuation
 - [x] 同步修复相同的 stopped 边界错误：外层 `stopped` 现在包围内层字典 Forall Procedure，避免 `stop is not inside stopped`。
@@ -14890,7 +14890,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
 - [x] 用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
 - 测试提交：`f6c2e9ec2579017693de9d3265399a3517f28c02`。
-- 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
+- 完成度：100%。
 
 
 ## Increment 2819 — nested dictionary Forall stop preserves outer Repeat continuation
