@@ -20,5 +20,5 @@ Verify that when the innermost Array Forall discards its first element and Stop 
 - [x] Reviewed first-element String Forall coverage; added the distinct second-element Stop position.
 - [x] Added `TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterStringForallContinuation` to existing `vm/vm_test.go`.
 - [x] No production code changed and no new test file created.
-- [ ] Await user-provided full-suite result; do not rerun preemptively.
-- Status: implementation committed; runtime verification pending (about 90%).
+- [x] User confirms full `go test ./... -count=1 -v -timeout 300s` passes; runtime verification accepted.
+- Status: VERIFIED / 100%. No test rerun performed.
