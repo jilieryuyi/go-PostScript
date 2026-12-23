@@ -9147,3 +9147,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 保留前 200 个元素、六层嵌套、21 轮外围迭代及全部栈/资源清理不变量。
 - [x] 无生产代码改动、无新增测试文件；静态核对数组长度 201、末尾触发值 2211、前一元素 2200、预期栈终值及清理断言。
 - [ ] 等待用户全量 Go 测试反馈；本轮不重复执行，CI 忽略。
+
+## Increment 3215 — IMPLEMENTED / VALIDATION PENDING
+- Added the 237th-element Stop regression (2607) to the existing VM Forall regression test file.
+- Retained the six-level nested Array Forall structure, 21 outer iterations, operand ordering, stopped/sentinel values, and execution-stack cleanup assertions.
+- Reused `vm/vm_forall_stop_regression_test.go`; no new test file and no production-code change.
+- Static structure/value checks completed. Awaiting user-reported full Go test result; do not rerun it. Ignore CI results.
+- Progress: 80%.
