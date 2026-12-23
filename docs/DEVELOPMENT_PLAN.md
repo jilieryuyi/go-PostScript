@@ -10206,3 +10206,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 复用既有 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改；静态核验测试声明唯一、Stop 目标与预期值均为 5148、源数组尾部正确。
 - [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不自行重复执行已报告通过的测试，忽略 CI。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
+
+
+## Increment 3393 — 六层嵌套 Array Forall 第 462 个实际内层元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 462 个实际内层元素 Stop（5159），保留此前全部 461 个源元素并在 5148 后追加 5159。
+- [x] 沿用六层嵌套结构、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 复用既有 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改；静态计数确认 innermost `innerSourceValues` 共 462 项，Stop 目标及最终栈值均为 5159。
+- [ ] 后续单独校准历史 3389–3392 的“第 465–468 个”命名/计划编号与实际内层数组长度差 7 的问题，避免继续传播错误序号。
+- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不自行运行测试，不参考 CI。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
+
+## 计划校准备注
+- 静态检查发现历史测试 3389–3392 虽分别命名为第 465–468 个元素，但对应 innermost `innerSourceValues` 实际长度分别为 458–461；新用例按真实数组序号命名为第 462 个元素。后续任务需单独统一历史测试名称和计划/日志描述，不改变既有测试行为。
