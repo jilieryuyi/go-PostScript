@@ -9803,5 +9803,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 在既有 `vm/vm_test.go` 增加内层 Dictionary forall stop、外层 Procedure forall continuation 回归。
 - [x] 验证外层 Procedure 的两个元素均继续执行，内层 stop 被捕获，操作数顺序及执行栈/backing slots/context 引用清理正确。
 - [x] 未新增测试文件、fixture 或生产代码。
-- [ ] 等待用户全量 Go 测试反馈；不重复执行上一轮已通过的测试，忽略 CI。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。
+- 状态：完成；完成度 100%。
+
+## Increment 2839 — 嵌套 String forall stop 保留外层 Procedure forall
+- [x] 审查嵌套 forall 来源组合矩阵，确认 String 内层 + Procedure 外层缺少 stop continuation 直接覆盖。
+- [x] 在既有 `vm/vm_test.go` 增加 `TestStopInsideNestedStringForallPreservesOuterProcedureForallContinuation`。
+- [x] 覆盖内层 String forall 在第二个字节触发 stop，stopped 捕获后外层 Procedure forall 继续第二个元素。
+- [x] 断言完整操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
+- [x] 不新增测试文件、fixture 或生产代码。
+- [ ] 等待用户全量 Go 测试反馈；不重复执行本轮之前已通过的测试，忽略 CI。
 - 状态：实现及静态检查完成，运行验证待反馈；完成度约 90%。
