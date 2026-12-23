@@ -15,8 +15,8 @@ Extend the six-level nested Array forall stop regression boundary to the 148th i
 - [x] Add the 148th-element regression to the existing VM test file.
 - [x] Preserve prior values and append 1628.
 - [x] Retain cleanup and stack assertions.
-- [ ] User/local focused VM regression and full `go test ./... -count=1 -v -timeout 300s` validation.
+- [x] User-reported full `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed.
 - [ ] Update validation status after feedback; CI ignored.
 
 ## Status
-IMPLEMENTED / VALIDATION PENDING — 80%. Direct commit to `main`.
+VERIFIED — 100%. User reported the full Go test suite passed; CI ignored. Direct commit to `main`.
