@@ -13,7 +13,8 @@ Extend the existing six-level nested Array Forall Stop regression to the 283rd i
 - [x] Added a 283rd-element regression with Stop target and expected operand value 3113.
 - [x] Preserved the preceding 282 source elements, six-level nesting, and 21 outer iterations.
 - [x] Reused the existing VM regression test file and cleanup assertions.
-- [ ] User-reported full Go test result for this exact increment.
+- [x] User reported the full `go test ./... -count=1 -v -timeout 300s` suite passed after the variable-reference fix.
+- [x] Fixed the Stop procedure references in the 282nd and 283rd element tests; fix commit `16a921854933b76f4471ab59793af8252e63bb1c`.
 
 ## Status
-Implementation and static source review complete; validation feedback pending. CI results are ignored.
+VERIFIED / 100%. User-reported full Go test passed. The suite was not rerun; CI results are ignored.
