@@ -15613,3 +15613,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Fixed the failing expected operand sequence: callback pop consumes 11 and 22; Stop on 33 leaves only 33 from the inner source on the operand stack.
 - [x] Both outer iteration groups now match the observed depth of 12; no production code changed.
 - [ ] Await user-provided full-suite result after correction; do not rerun preemptively.
+
+
+## Increment 2870 follow-up — correct enclosing-procedure Stop operand expectations
+- [x] Corrected the enclosing-procedure third-element Stop expectation from 17 to 13 operands: callback pops consume 11 and 22 in each outer iteration; Stop on 33 leaves 33, the stopped result, and the enclosing-procedure sentinel 919.
+- [x] Kept the existing test in `vm/vm_test.go`; no production changes and no new test files.
+- [ ] Await user-provided full-suite result; CI ignored.
+- Completion: expectation correction complete; verification pending.
