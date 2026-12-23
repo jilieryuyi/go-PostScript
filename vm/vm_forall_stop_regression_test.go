@@ -6025,7 +6025,7 @@ func TestStopOnOneHundredThirdElementInsideSixLevelNestedArrayForallPreservesTwe
 		t.Fatal(err)
 	}
 
-	stopOnOneHundredThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnOneHundredFourthElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(1133)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -6141,7 +6141,7 @@ func TestStopOnOneHundredThirdElementInsideSixLevelNestedArrayForallPreservesTwe
 			{Kind: object.IntegerKind, Value: int64(1122)},
 			{Kind: object.IntegerKind, Value: int64(1133)},
 		})},
-		stopOnOneHundredThirdElement,
+		stopOnOneHundredFourthElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 
@@ -6227,7 +6227,7 @@ func TestStopOnOneHundredFourthElementInsideSixLevelNestedArrayForallPreservesTw
 		t.Fatal(err)
 	}
 
-	stopOnOneHundredThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnOneHundredFourthElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(1144)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -6344,7 +6344,7 @@ func TestStopOnOneHundredFourthElementInsideSixLevelNestedArrayForallPreservesTw
 			{Kind: object.IntegerKind, Value: int64(1133)},
 			{Kind: object.IntegerKind, Value: int64(1144)},
 		})},
-		stopOnOneHundredThirdElement,
+		stopOnOneHundredFourthElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 
