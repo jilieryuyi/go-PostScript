@@ -10402,3 +10402,13 @@
 - 断言 for 迭代值消费、panic 上下文、已完成 operand prefix 保留、临时字典作用域回滚、marker/pending work/backing slots 清理、caller stack/sentinel 恢复、guard 释放及 Interpreter 重用。
 - 无生产代码修改、无新增测试文件；本轮全量测试等待用户反馈。
 - 测试提交：`77db8cdabad358c022386b86801bac7d1504aa1a`。
+
+
+## 2026-12-23 — Increment 2802 verified; Increment 2803 implemented
+- 用户确认 Increment 2802 的 forall marker + nested executable-array budget exhaustion 回归后，全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。标记 Increment 2802 为 100%，不重复运行测试，忽略 CI。
+- 继续对照 nested-array budget exhaustion 的 loop/repeat/forall 覆盖及现有 for-scope callback panic 回归，发现缺少 for marker 活跃时 nested-array 扩展直接耗尽预算的组合覆盖。
+- 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForScopeAndAllowsReuse`：使用 initial/increment/limit/procedure/for 建立 continuation，过程体创建临时 dictionary、保留已完成 prefix 并启动大数组扩展。
+- 静态检查 ErrExecutionLimit、预算精确耗尽、部分数组结果顺序、临时 dictionary rollback、for marker 与 pending work 清理、执行栈 backing slots 清零、caller stack/sentinel 恢复、guard 释放及预算扩展后的 Interpreter reuse。
+- 无生产代码修改、无新增测试文件；Increment 2803 全量测试等待用户反馈。CI 忽略。
+- 测试提交：`5076fea978c1158e18b5f439ff7e7168950be242`。
+- 计划：`docs/plans/2026-12-23-vm-for-nested-array-budget-increment-2803.md`。
