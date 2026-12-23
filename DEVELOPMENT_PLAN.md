@@ -15565,6 +15565,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Invoked an enclosing procedure containing the nested Forall and trailing sentinel integer; verified continuation after both stopped callbacks.
 - [x] Asserts exact operand order, stopped results, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
 - [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [x] User confirms full `go test ./... -count=1 -v -timeout 300s` passes after this test was committed; VERIFIED / 100%.
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-enclosing-procedure-increment-2866.md`.
+
+
+## Increment 2867 — Stop cleanup permits interpreter reuse after four-level nested Array Forall
+- [x] Added `TestFourLevelNestedArrayForallSecondElementStopAllowsInterpreterReuse` to existing `vm/vm_test.go`.
+- [x] Verified execution-stack cleanup, zeroed backing slots, and nil context execution stack after the Stop execution.
+- [x] Reused the same interpreter/context for an independent `7 8 add` program; verified result 15 and clean state after reuse.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
 - [ ] Await full-suite result after this test was committed; do not rerun preemptively.
 - Status: implementation complete; verification pending (80%).
-- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-enclosing-procedure-increment-2866.md`.
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-interpreter-reuse-increment-2867.md`.
