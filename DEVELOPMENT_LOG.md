@@ -13284,3 +13284,11 @@
 - 沿用六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 静态核验新增测试声明唯一，文件共 408 个顶层测试函数声明；源数组尾部为 5313、5324，Stop 目标与预期值为 5324。
 - 无新增测试文件、fixture 或生产代码修改。Increment 3411 当前 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%，等待用户全量测试反馈；CI 忽略。
+
+
+## 2026-12-24 — Increment 3411 verification and Increment 3412 implementation
+- 用户反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；将 Increment 3411（5324）更新为 VERIFIED / 100%，未重复执行测试，CI 忽略。
+- 在既有 vm/vm_forall_stop_regression_test.go 从第 484 个用例扩展第 485 个内层元素 Stop（5335），保留此前全部 484 个源元素。
+- 沿用六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 静态核验新增测试声明唯一，文件共 409 个顶层测试函数声明；源数组尾部为 5324、5335，Stop 目标与预期值为 5335。
+- 无新增测试文件、fixture 或生产代码修改。Increment 3412 当前 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%，等待用户全量测试反馈；CI 忽略。
