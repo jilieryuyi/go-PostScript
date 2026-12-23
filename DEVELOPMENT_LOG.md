@@ -11731,3 +11731,8 @@
 
 
 2026-12-23 — Increment 3035 实施：在 `vm/vm_test.go` 同一测试文件新增第五十六元素 Stop（616）跨二十一轮外围迭代回归；内层数组保留前五十五个元素（11..605），并将 616 作为第 56 个触发值。沿用六层嵌套、OperandStack 顺序、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。不新增测试文件、不修改生产代码。静态核对测试构造与预期栈结果完成；Increment 3034/3035 均等待用户全量测试反馈，不将尚未反馈的场景标记为 VERIFIED。CI 忽略。完成度：80%。
+
+
+2026-12-23 — 用户反馈 Increment 3034、3035 对应全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。Increment 3034 第五十五元素 Stop（605）位置修正、Increment 3035 第五十六元素 Stop（616）回归均按反馈更新为 VERIFIED / 100%；未重复执行测试，CI 忽略。
+
+2026-12-23 — Increment 3036 实施：在 `vm/vm_test.go` 同一测试文件新增第五十七元素 Stop（627）跨二十一轮外围迭代回归；内层数组保留前五十六个元素（11..616），并将 627 作为第 57 个触发值。沿用六层嵌套、OperandStack 顺序、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。不新增测试文件、不修改生产代码。静态核对测试构造及预期栈结果完成；等待用户全量 Go 测试反馈。CI 忽略。完成度：80%。
