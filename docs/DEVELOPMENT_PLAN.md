@@ -9245,7 +9245,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 保留首次调度的隔离保证；不改变 forall 项目顺序、字典键值配对或 procedure 共享语义。
 - [x] 扩展既有 `TestAdvanceForallMarkerDetachesEachContinuationSnapshot`，验证首次调度与调用方存储隔离、后续 continuation 共享同一份执行栈拥有的快照。
 - [x] 复用既有 `vm/vm_test.go`，不新增测试文件。
-- [ ] 等待用户反馈本 Increment 全量测试结果；不重复执行测试。CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行测试。CI 结果忽略。
 - 生产代码提交：`ca2437480e7f7055e79a4831058d8d0953f7d4ab`。
 - 测试提交：`ce68c8c77a0413ae1635d35452319ee80776a62d`；断言长度修正：`01bb40c642a1e9f511894b092ff8f36621c6b121`。
-- 完成度：代码与回归用例完成，运行验证待反馈（约 90%）。
+- 完成度：100%；代码、回归用例及用户反馈的全量测试均完成。
