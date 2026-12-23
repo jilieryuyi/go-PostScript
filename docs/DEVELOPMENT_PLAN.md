@@ -9351,6 +9351,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 在既有 `vm/vm_test.go` 增加 `TestForallRejectsMalformedStringWithoutConsumingOperandsOrPendingWork`，以 StringKind + nil payload 触发错误。
 - [x] 断言返回 malformed-string 错误后，原 String 与 procedure 操作数仍按原顺序保留，执行栈中的 pending sentinel 未丢失或被替换。
 - [x] 复用既有测试文件，不新增文件或 fixture；不修改生产代码。
-- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成。
 - 测试提交：`da1db36ac7adfaab2e73389ed7a811ee2cee6431`。
+- 完成度：100%。
+
+
+## Increment 2752 — forall malformed 输入拒绝路径的统一原子性覆盖
+- [x] 将 Increment 2751 的 malformed String 专项测试整理为表驱动拒绝路径测试，扩展覆盖 malformed Array payload、malformed String payload、malformed Dictionary payload，以及带无效 contents identity 的 malformed procedure 回调。
+- [x] 每种输入均验证返回对应输入错误，composite 与 procedure 两个操作数保持原样及原顺序。
+- [x] 每种输入均验证执行栈中的 pending sentinel 保留，拒绝路径未创建 continuation 或破坏已有工作。
+- [x] 仅修改既有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
+- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- 测试提交：`aa8f746baece241a2e6045897662b4775749a593`。
 - 状态：回归用例完成，运行验证待反馈；完成度约 90%。
