@@ -15268,7 +15268,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 覆盖内层 Array Forall 首个元素立即触发 Stop（不经过任何正常迭代清理分支），stopped 捕获后外层 Repeat 仍完成第二轮。
 - [x] 精确断言每轮中断时仅残留首元素（Stop 在第二元素入栈前触发）、stopped true、后续标记值及 OperandStack/ExecutionStack/backing slots/context stack 清理。
 - [x] 全文件测试函数名静态扫描无重复；复用现有 vm/vm_test.go，无生产代码修改、无新增测试文件；忽略 CI。
-- [ ] 等待用户反馈全量 go test ./... -count=1 -v -timeout 300s；本轮不自行运行。
+- [x] 用户确认修正后的全量 go test ./... -count=1 -v -timeout 300s 全部通过；Increment 2845 验收 VERIFIED / 100%。
 - 测试提交：d0198564509a0f406f40fc25739fcc704ded995b。
 - 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
 
@@ -15278,7 +15278,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 根据用户反馈 operand depth 实际为 6、预期为 8，核对 Stop 的中断点与 Array Forall 元素入栈时序。
 - [x] 确认首元素立即触发 Stop 时，第二个数组元素尚未入栈；每轮只留下首元素、stopped 的 true 与后续标记值，因此两轮正确 OperandStack 深度为 6，而非沿用第二元素触发场景的深度 8。
 - [x] 将测试期望修正为两组 `[1, true, 92]`；未修改生产代码，未新增测试文件。
-- [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；CI 忽略。
+- [x] 用户确认修正后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2845 验收 VERIFIED / 100%；CI 忽略。
 - 修正提交：`9f863545947ccc02b8cb69ce96e68dbfdb9309c0`。
 
 
@@ -15288,6 +15288,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证每次外层 For 迭代均在 Array Forall 首元素触发 Stop 后，经 `stopped` 捕获继续执行后续标记语句并进入下一轮。
 - [x] 精确断言两轮外层 For 计数、每轮首元素、stopped true、标记值 93、OperandStack 内容及 ExecutionStack/backing slots/context stack 清理。
 - [x] 全文件 Test 函数名静态扫描无重复；复用既有测试文件，无生产代码修改、无新增测试文件；忽略 CI。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`。
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2846 验收 VERIFIED / 100%。
 - 测试提交：`a4ae7125d61b2d03629020d50db329002b9c8813`。
+- 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2847 — Stop on first Array Forall element preserves outer Loop
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestStopOnFirstElementInsideNestedArrayForallPreservesOuterLoopContinuation`，以 Increment 2844 用例为基础覆盖首元素立即触发 Stop。
+- [x] 验证首元素 Stop 跳过 Forall 正常迭代清理；外层 Loop 通过 `stopped` 捕获后清理中断元素与布尔结果，保留并更新 Loop 计数器，继续下一轮。
+- [x] 精确断言最终 Loop 计数为 2、OperandStack 精确内容及 ExecutionStack/backing slots/context stack 清理。
+- [x] 全文件 Test 函数名静态扫描无重复；复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；忽略 CI。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`。
+- 测试提交：`a572b9134722c37d26e50856755daa947952cbe8`。
 - 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
