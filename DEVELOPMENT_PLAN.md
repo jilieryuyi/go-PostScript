@@ -16336,3 +16336,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
+
+
+### Increment 2944 validation correction — eleven-iteration expected stack order
+- [x] Fix the expected OperandStack sequence in `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesElevenOuterIterations`: restore the complete eight-object result group for outer value 1010 before the group for 1111.
+- [x] Keep the expected sequence at exactly eleven groups / 88 objects, in the same order as the runtime continuation.
+- [ ] Await user-reported full-suite rerun after this correction. Do not claim validation until confirmed; ignore CI.
+- Completion: implementation correction complete; runtime validation pending.
