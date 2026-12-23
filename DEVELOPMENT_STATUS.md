@@ -7398,3 +7398,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Corrected the stale comment that incorrectly described four nested scopes.
 - [ ] Await user-provided full-suite validation; no test rerun performed here.
 - Fix commit: `8ff32a9c1b47aed1808e4a546c7163f5545d5393`.
+
+
+## Follow-up — Direct outer Loop continuation assertion
+- [x] Reworked `TestStopOnFirstElementInsideFiveLevelNestedArrayForallPreservesOuterLoopContinuation`: removed synthetic counter arithmetic and repeated `pop` cleanup.
+- [x] The Loop body now executes `stopped`, pushes sentinel 97, then executes `exit`. Expected operands explicitly include the five preserved Forall elements, `true`, and sentinel 97.
+- [x] This validates that the outer Loop continuation survives Stop by observing subsequent body execution and successful exit, without fragile stack cleanup assumptions.
+- [ ] Await user-provided full-suite validation; no tests run here.
+- Fix commit: `0298cb3b54e2ad0efde1fb2b1f059120f449fcd9`.
