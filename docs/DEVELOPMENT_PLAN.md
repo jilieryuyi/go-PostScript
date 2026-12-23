@@ -9220,8 +9220,19 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 调度时深复制 `values` 对应的 object slice，确保已入执行栈的 forall 迭代快照不受调用方后续写入影响；procedure 对象及其 children 继续保持原有共享语义。
 - [x] 在既有 `vm/vm_test.go` 的 `TestPushProcedureScopeSnapshotsForallValues` 覆盖入栈后修改原始 slice 的场景，并断言已调度 marker 的值与底层存储均独立。
 - [x] 复用现有测试文件，不新增测试文件；未改变合法 forall 的迭代顺序或字典快照语义。
-- [x] 本 Increment 尚待用户反馈全量测试；不重复执行测试。CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行测试。CI 结果忽略。
 - [x] 忽略 CI 结果。
 - 生产代码提交：`6d9075ef015d13feed9941099439cbcfdd2db7df`。
 - 测试提交：`39866a5cda843c46d7e19df364d9d83a2738a1cf`。
-- 完成度：代码与回归用例完成，运行验证待反馈（约 90%）。
+- 完成度：100%；代码、回归用例及用户反馈的全量测试均完成。
+
+
+## Increment 2740 — 验证 forall 每轮 continuation 的快照独立性
+
+- [x] 追踪 `advanceForallMarker`：每轮通过浅复制 marker 构造下一 continuation，再调用 `pushProcedureScope` 入栈；确认该路径必须持续获得独立的 values backing array。
+- [x] 在既有 `vm/vm_test.go` 增加 `TestAdvanceForallMarkerDetachesEachContinuationSnapshot`，直接覆盖下一迭代值入操作数栈、index 前进、procedure body 调度及 continuation 快照隔离。
+- [x] 断言修改先前 marker 的源 values 不会改变已调度的下一轮快照。
+- [x] 复用现有测试文件，不新增 fixture 或测试文件；无额外生产代码修改。
+- [ ] 等待用户反馈本 Increment 全量测试结果；不重复执行测试。CI 结果忽略。
+- 测试提交：`4ef813bd1032ae89c68ed93d19d0f9246c5e7a63`。
+- 完成度：回归用例完成，运行验证待反馈（约 90%）。
