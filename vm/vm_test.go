@@ -32435,6 +32435,20 @@ func TestExecutableAndAccessCheckOperators(t *testing.T) {
 		}
 		return object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
 	}
+	arrayWithAccess := func(access object.Access) object.Object {
+		array := object.ArrayFrom(nil)
+		if err := array.SetAccess(access); err != nil {
+			t.Fatalf("set array access %v: %v", access, err)
+		}
+		return object.Object{Kind: object.ArrayKind, Value: array, Executable: true}
+	}
+	stringWithAccess := func(access object.Access) object.Object {
+		str := object.StringFromText("x")
+		if err := str.SetAccess(access); err != nil {
+			t.Fatalf("set string access %v: %v", access, err)
+		}
+		return object.Object{Kind: object.StringKind, Value: str, Executable: true}
+	}
 	cases := []struct {
 		name  string
 		value object.Object
@@ -32449,6 +32463,14 @@ func TestExecutableAndAccessCheckOperators(t *testing.T) {
 		{name: "procedure execute-only", value: procedureWithAccess(object.ExecuteOnly), want: true},
 		{name: "procedure no-access", value: procedureWithAccess(object.NoAccess), want: true},
 		{name: "executable array", value: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil), Executable: true}, want: true},
+		{name: "executable array read-write", value: arrayWithAccess(object.ReadWrite), want: true},
+		{name: "executable array read-only", value: arrayWithAccess(object.ReadOnly), want: true},
+		{name: "executable array execute-only", value: arrayWithAccess(object.ExecuteOnly), want: true},
+		{name: "executable array no-access", value: arrayWithAccess(object.NoAccess), want: true},
+		{name: "executable string read-write", value: stringWithAccess(object.ReadWrite), want: true},
+		{name: "executable string read-only", value: stringWithAccess(object.ReadOnly), want: true},
+		{name: "executable string execute-only", value: stringWithAccess(object.ExecuteOnly), want: true},
+		{name: "executable string no-access", value: stringWithAccess(object.NoAccess), want: true},
 		{name: "literal array", value: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil)}, want: false},
 		{name: "executable string", value: object.Object{Kind: object.StringKind, Value: object.StringFromText("x"), Executable: true}, want: true},
 		{name: "integer", value: object.Object{Kind: object.IntegerKind, Value: int64(1)}, want: false},
