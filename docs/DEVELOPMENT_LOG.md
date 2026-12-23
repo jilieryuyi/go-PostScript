@@ -9869,3 +9869,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 保持六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 静态核验发现历史 3389–3392 测试名分别声称第 465–468 个元素，但 innermost 数组实际长度为 458–461（固定相差 7）；已在开发计划登记后续校准任务，本提交不改动历史测试行为。
 - 仅修改既有 VM 回归测试文件及开发计划/日志，无新增测试文件、fixture 或生产代码修改。Increment 3393 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；不自行执行测试，不参考 CI。
+
+
+## 2026-12-24 — Increment 3393 verified; Increment 3394 implemented
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，将 Increment 3393 标记 VERIFIED / 100%，未重复执行测试。
+- 审计发现 3393 新增测试沿用了既有第 462 个测试名，造成同文件重复函数声明；同时计划声称存在的第 468 个测试在当前 main 文件中缺失。
+- 恢复第 468 个用例（Stop 5148，内层数组 461 项），并将 3393 新增用例唯一命名为第 469 个（Stop 5159，内层数组 462 项）。已有第 462 个测试保留不变。
+- 所有测试仍集中在 `vm/vm_forall_stop_regression_test.go`，无新增文件或生产代码修改。3394 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户测试反馈；不运行测试、不参考 CI。
