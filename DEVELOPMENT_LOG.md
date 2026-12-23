@@ -12753,3 +12753,11 @@
 - 沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。
 - 无新增测试文件、fixture 或生产代码修改。Increment 3280 当前 IMPLEMENTED / VALIDATION PENDING / 80%，等待用户全量测试反馈；不重复执行测试，CI 忽略。
 - 测试提交：`d6334e4a9c4c55f1031949a217e74f1e8b490efc`；计划提交：`bd7245b2e21154c1d9b3601775269cd728aceff6`。
+
+
+## Increment 3280 verification and Increment 3281 implementation
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 3280（第 339 个内层 Array forall 元素 Stop，3729）更新为 VERIFIED / 100%。未重复执行测试，CI 忽略。
+- Increment 3281 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 340 个内层元素 Stop（3740），保留前 339 个源元素、六层嵌套及 21 轮外围迭代。
+- 沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。
+- 无新增测试文件、fixture 或生产代码修改。Increment 3281 当前 IMPLEMENTED / VALIDATION PENDING / 80%，等待用户全量测试反馈；不重复执行测试，CI 忽略。
+- 测试提交：`63c466de3f22695234b8ec164a27bb1d8de6db24`；计划提交：`a82415806814112c7b524bcd07ba5d2b3edfd8a6`。
