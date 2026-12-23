@@ -7475,10 +7475,19 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: 100%.
 
 
-## Increment 2922 — IMPLEMENTED / VALIDATION PENDING
+## Increment 2922 — VERIFIED / 100%
 - [x] Added `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesThreeOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers Stop on the second innermost element 22 and verifies all three outer Array Forall iterations (101, 202, 303).
 - [x] Asserts exact OperandStack sequence, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] No production changes and no new test files; CI ignored.
+- [x] User confirms full `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. CI ignored.
+- Completion: 100%.
+
+
+## Increment 2923 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesFourOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extends second-element Stop (22) to four outer Array Forall iterations (101, 202, 303, 404).
+- [x] Asserts exact OperandStack sequence for all four outer iterations, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-provided full-suite validation; do not rerun preemptively.
 - Completion: implementation and static review complete; runtime validation pending (80%).
