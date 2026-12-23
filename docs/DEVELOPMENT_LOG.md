@@ -9799,3 +9799,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## 2026-12-24 — Repeated stale expected-value failure report
 - 用户反馈日志仍包含 3382/3383 的旧预期 5027；核对当前 main 后确认修复提交 `41274ba96d44340c92a57a928cb4d63dfd73368c` 已将对应预期改为 5038/5049。
 - 当前源码对应断言已更新；该失败输出与当前 main 不一致，需先快进同步本地工作树再验证。没有再次重复修改断言，也没有执行测试。
+
+## 2026-12-24 — Increment 3384 syntax correction
+- 修复 `vm/vm_forall_stop_regression_test.go` 中 3383 测试函数结尾漏掉的 `}`，消除 3384 函数声明处的 Go 语法错误。
+- 保持 Stop 目标、OperandStack 预期值和其他测试断言不变；等待用户全量测试反馈，不运行测试、不参考 CI。
