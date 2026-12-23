@@ -13,5 +13,7 @@ Verify that a Stop raised by the first element of the innermost Array Forall unw
 - [x] Trigger Stop on the first element of the innermost Array Forall.
 - [x] Verify the middle and inner loops are unwound and the outermost loop continues with its second element.
 - [x] Assert exact operand stack contents and execution-stack/backing-slot/context cleanup.
-- [ ] Wait for user confirmation of `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2851 验收 VERIFIED / 100%，不重复运行。
+- [x] CI 忽略。
+- 完成度：100%。
 - Status: implementation and static review complete; runtime verification pending (about 90%).
