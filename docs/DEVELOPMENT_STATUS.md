@@ -9760,6 +9760,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 断言错误返回后两个操作数原样保留，顺序不变。
 - [x] 断言 pending execution sentinel 保留，未产生 continuation。
 - [x] 仅修改既有 `vm/vm_test.go`，无新增文件、fixture 或生产代码改动。
-- [ ] 等待用户反馈本次全量 Go 测试；忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。
 - 测试提交：`aa8f746baece241a2e6045897662b4775749a593`。
+- 状态：完成；完成度 100%。
+
+
+## Increment 2753 — forall 执行期间修改源 String 时保持初始字节快照
+- [x] 补齐 String 来源与 Array、Dictionary 一致的源对象变更快照回归。
+- [x] forall 回调通过 `put` 修改源 String 首字节；断言后续迭代仍读取原始快照 `A, Z`。
+- [x] 同时断言源 String 的最终内容为 `BZ`，确认写入生效但不污染迭代快照。
+- [x] 仅修改既有 `vm/vm_test.go`，无新增文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈本次全量 Go 测试；忽略 CI。
+- 测试提交：`63388835e308b67c24097939e67befe2a5b3ae68`。
 - 状态：回归用例完成，运行验证待反馈；完成度约 90%。
