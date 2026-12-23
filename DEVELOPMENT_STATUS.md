@@ -7516,10 +7516,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: 100%.
 
 
-## Increment 2927 — IMPLEMENTED / VALIDATION PENDING
+## Increment 2927 — VERIFIED / 100%
 - [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesFiveOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers Stop on the first inner element 11 and five outer Array Forall iterations (101, 202, 303, 404, 505).
-- [x] Retains inner fixture [11, 22, 33, 44] and asserts the exact OperandStack sequence, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack for all five iterations.
+- [x] Retains inner fixture [11, 22, 33, 44] and asserts exact OperandStack sequence, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack for all five iterations.
+- [x] Corrected assertion diagnostics to first-element Stop; user confirms `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. CI ignored.
+- Completion: 100%.
+
+
+## Increment 2928 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSixOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers Stop on the first inner element 11 and six outer Array Forall iterations (101, 202, 303, 404, 505, 606).
+- [x] Retains inner fixture [11, 22, 33, 44] and asserts exact OperandStack sequence, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack for all six iterations.
 - [x] No production changes and no new test files; static checks passed; CI ignored.
 - [ ] Await user-provided full-suite validation; do not rerun preemptively.
 - Completion: implementation and static review complete; runtime validation pending (80%).
