@@ -15521,5 +15521,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] The innermost Forall discards 11, triggers Stop on 22, and outer Dictionary Forall must resume with its second key/value pair.
 - [x] Asserts exact operand sequence, stopped result, continuation marker, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
 - [x] Reuses existing test file; no production changes or new test files; CI ignored.
-- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- [x] User confirms full `go test ./... -count=1 -v -timeout 300s` passes; VERIFIED / 100%.
 - Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-outer-dictionary-forall-increment-2861.md`.
+
+## Increment 2862 — Second-element Stop preserves four-level outer Repeat continuation
+- [x] Added `TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterRepeatContinuation` to existing `vm/vm_test.go`.
+- [x] The innermost Forall discards 11, triggers Stop on 22, and the outer Repeat must execute its second iteration.
+- [x] Asserts exact operand sequence for both iterations, stopped result, continuation marker, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-outer-repeat-increment-2862.md`.
