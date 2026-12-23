@@ -10184,3 +10184,11 @@
 - Correct control-flow expectation: exit removes the nearest forall marker and all execution items above it, including the twelve stopped markers; each outer repeat iteration then resumes after that unwound region and appends 7. Final operands remain [1,9,7,1,9,7].
 - No production changes and no new test files. Full test result pending user feedback; CI ignored.
 - Test commit: b84deb210825f98bcc125c06fd0147378fef19bd.
+
+
+## Increment 2697 follow-up — invoke outer stopped body
+
+- The reported Array at operand 0 showed that the forall body had still not executed. Reinspection found the actual fixture omission: `repeatBody` placed `outerStoppedBody` as a procedure literal but never invoked `stopped` to consume and execute it.
+- Added the executable `stopped` operator immediately after `outerStoppedBody` in `repeatBody`. This makes the intended outer stopped scope active and reaches the twelve nested stopped scopes and forall exit.
+- Kept the existing test file and all production code unchanged. Awaiting user full-suite feedback; CI ignored.
+- Test commit: 59792673463593a87f52b7fcbfd68eda30f92883.
