@@ -67311,6 +67311,7 @@ func TestStopOnFirstElementInsideTripleNestedArrayForallPreservesOutermostArrayF
 	middleBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		innerForall,
 	}}
+		{Kind: object.NameKind, Value: "exec", Executable: true},
 	middleForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 			{Kind: object.IntegerKind, Value: int64(31)},
@@ -67398,6 +67399,7 @@ func TestStopOnFirstElementInsideFourLevelNestedArrayForallPreservesOutermostCon
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level3Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
+	level3Body.Children = append(level3Body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
 	level3Forall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 			{Kind: object.IntegerKind, Value: int64(41)},
@@ -67407,6 +67409,7 @@ func TestStopOnFirstElementInsideFourLevelNestedArrayForallPreservesOutermostCon
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level2Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{level3Forall}}
+	level2Body.Children = append(level2Body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
 	level2Forall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 			{Kind: object.IntegerKind, Value: int64(31)},
