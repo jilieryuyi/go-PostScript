@@ -88043,20 +88043,7 @@ func TestStopOnThirtySecondElementInsideSixLevelNestedArrayForallPreservesTwenty
 	}
 }
 
-
 func TestStopOnThirtyThirdElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(256, 4, 4194304)
-	if err != nil {
-		t.Fatal(err)
-	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1024)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	stopOnThirtyThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "dup", Executable: true},
-		{Kind: object.IntegerKind, func TestStopOnThirtyThirdElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
 	context, err := NewExecutionContext(256, 4, 4194304)
 	if err != nil {
 		t.Fatal(err)
@@ -88110,6 +88097,7 @@ func TestStopOnThirtyThirdElementInsideSixLevelNestedArrayForallPreservesTwentyO
 			{Kind: object.IntegerKind, Value: int64(330)},
 			{Kind: object.IntegerKind, Value: int64(341)},
 			{Kind: object.IntegerKind, Value: int64(352)},
+			{Kind: object.IntegerKind, Value: int64(363)},
 			{Kind: object.IntegerKind, Value: int64(363)},
 		})},
 		stopOnThirtyThirdElement,
@@ -88186,7 +88174,6 @@ func TestStopOnThirtyThirdElementInsideSixLevelNestedArrayForallPreservesTwentyO
 		t.Fatalf("context execution stack after six-level nested Array Forall stop = %p, want nil", context.ExecutionStack)
 	}
 }
-
 
 func TestStopOnThirtyFourthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
 	context, err := NewExecutionContext(256, 4, 4194304)
