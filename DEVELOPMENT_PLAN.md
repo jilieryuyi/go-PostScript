@@ -13874,6 +13874,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证最内层 stopped 捕获 stop 并返回 true，外围 stopped 依次返回 false，repeat 的两次迭代均继续执行。
 - [x] 保留 stop 后代码丢弃、每层 sentinel 与布尔结果顺序、操作数栈深度/内容、执行栈清理、backing slots 清零及 context 引用释放断言。
 - [x] 复用现有 `vm/vm_test.go`，没有新增测试文件或生产代码改动。
-- [ ] 等待用户反馈本次扩展的全量 Go 测试结果；不重复执行用户已执行的测试，CI 忽略。
-- 完成度：代码提交与静态核对完成，运行验证待反馈（约 85%）。
+- [ ] 等待本次修复后的全量 Go 测试反馈；不重复执行用户已执行的测试，CI 忽略。
+- 完成度：代码与静态核对完成，运行验证待反馈（约 85%）。
 - Test commit: `70e746d3f37a51740032f689a842068afbd4c5de`。
+
+
+### Increment 2712 — 深度 128 执行栈容量修复
+
+- [x] 根据用户报告定位 `TestStopInsideForallRepeatAndLoopAcrossDeeperStoppedScopesPreservesOuterLoop/depth_128` 的 `vm: stack overflow`。
+- [x] 将该测试的 `NewExecutionContext` 首个容量参数从 256 提升至 4096，与该测试的 128 层嵌套规模及同组深层回归测试配置一致；避免测试执行栈容量不足造成误报。
+- [x] 只调整现有 `vm/vm_test.go` 的测试配置；未改生产代码、未新增测试文件。
+- [ ] 等待用户重新反馈全量 Go 测试结果；本轮不自行重复执行。CI 忽略。
+- 修复提交：`65c3ddf7a58650da5a21a2199fde34d4265b533b`。
+- 完成度：修复已提交，运行验证待反馈（约 90%）。
