@@ -58321,7 +58321,7 @@ func TestStopInsideForallRepeatAndLoopAcrossDeeperStoppedScopesPreservesOuterLoo
 			if err != nil {
 				t.Fatal(err)
 			}
-			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 4096)
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 65536)
 			if err != nil {
 				t.Fatal(err)
 			}
