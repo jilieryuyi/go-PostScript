@@ -9814,3 +9814,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 保持六层嵌套结构、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 仅复用现有 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改；静态核验测试声明、源数组尾部、Stop 目标和预期值一致。
 - Increment 3385 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；不运行测试、不参考 CI。
+
+
+## 2026-12-24 — Increment 3382–3385 verified; Increment 3386 implemented
+- 用户反馈当前代码全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 3382（5038）、3383（5049）、3384（5060）和 3385（5071）统一更新为 VERIFIED / 100%。3382/3383 expected stack value 修复及 3384 语法修复也由该轮全量测试覆盖。未重复执行测试，CI 忽略。
+- 随后在既有 `vm/vm_forall_stop_regression_test.go` 追加 Increment 3386：第 462 个内层元素 Stop（5082），从 461st 测试扩展，保留此前全部源元素并在 5071 后追加 5082。
+- 保持六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 无新增测试文件、fixture 或生产代码修改；静态核验测试声明唯一、Stop 目标/预期值及源数组尾部一致。Increment 3386 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；不运行测试、不参考 CI。
