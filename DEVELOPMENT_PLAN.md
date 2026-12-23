@@ -14547,3 +14547,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已反馈通过的测试。
 - 测试提交：`3d62312719b188f5c4c97987b887ee8c7a8ee5e9`。
 - 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
+
+ 
+## Increment 2791 — nested executable-array error unwinding across nested stopped scopes
+- [x] 用户确认 Increment 2790 新增 stopped marker 内部 nested executable-array error 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2790 标记为 100%，不重复执行测试。
+- [x] 对照 `TestNestedStoppedErrorPropagatesAndInterpreterCanBeReused` 与 Increment 2790 单层 stopped marker 回归，识别缺少两层 stopped marker 同时活跃、且最内层 nested executable array 触发普通运行期错误的组合覆盖。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayErrorUnwindsNestedStoppedScopesAndAllowsReuse`，验证 ErrUndefinedName 向外传播时两层 stopped marker 与其 continuation 均清理。
+- [x] 覆盖 inner body 已完成 operand prefix 保留、临时 dictionary scope 回滚、pending work/backing slots 清零、caller execution stack/sentinel 恢复、guard 释放及 Interpreter 重用。
+- [x] 无生产代码修改、无新增测试文件；CI 忽略。
+- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已反馈通过的测试。
+- 测试提交：`cd7163d7929631006b09cfb7e79c9c8d55fa79fc`。
+- 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
