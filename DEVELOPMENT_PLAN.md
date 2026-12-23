@@ -14774,3 +14774,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 测试/修复提交：`6b8368b2051e1b1e37766a979d23a0773c5ea557`、`c6e32276198ffce942e210fa38ae39cfb8b3b061`。
 - 计划：`docs/plans/2026-12-23-vm-forall-stopped-nested-array-budget-increment-2807.md`。
 - 完成度：修复及静态审查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2807 — Forall nested control scopes: operand-stack assertion correction
+- [x] 根据第二轮全量测试反馈，确认 Forall+Loop 与 Forall+Stopped 中，当前迭代元素仍位于 operand stack 索引 0；此前断言错误地假定该元素已被 pop 移除。
+- [x] 修正两个用例：明确验证索引 0 的 Forall 迭代元素为 1，并从索引 1 起验证嵌套可执行数组的部分结果及顺序。
+- [x] 保留预算耗尽、执行栈/continuation 清理、caller stack 恢复、guard 释放及 interpreter reuse 检查。
+- [ ] 等待用户重新运行全量 Go 测试；本轮未自行运行。
+- 修复提交：`b19b780200984ea8bc9cd0bff287f426cc9d6d70`。
+- 完成度：断言修复及静态审查完成，运行验证待反馈（约 90%）。
