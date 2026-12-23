@@ -14973,10 +14973,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ## Increment 2826 — 修正后续字典 Forall Stop 外层 Loop 回归用例的栈平衡
 
-- [x] 根据用户反馈定位 `TestStopOnLaterNestedDictionaryForallEntryPreservesOuterLoopContinuation` 的最终操作数栈多出一个元素。
-- [x] 逐项核对测试循环体：停止捕获后保留的 key/value 与 stopped 结果由五次 pop 清理；当外层 Loop 继续下一轮时，上一轮条件判断之后压入的哨兵值必须在本轮结束前配对清理。
-- [x] 在循环体末尾为哨兵值补充对应的 `pop`。当条件不满足时，哨兵被立即消费；当 `exit` 成立时，`exit` 会连同循环体剩余对象一起丢弃，因此不会改变退出语义。
-- [x] 仅调整既有 `vm/vm_test.go` 中的该回归用例；不改生产代码、不新增测试文件。
+- [x] 根据用户反馈确认首次在循环体末尾追加 `pop` 后，全量测试仍然失败；该修正未解决问题，不能作为完成项。
+- [x] 复核回归测试发现原测试将 Loop 计数器放在操作数栈上，导致控制流 bookkeeping 与 Stop 后保留的 Forall 操作数共用同一栈，诊断不够隔离。
+- [x] 将原尝试标记为被 Increment 2827 取代；不把未通过的修正计入完成进度。
+- [x] 不修改生产代码、不新增测试文件；忽略 CI。
+- 完成度：首次修正已被证实无效，后续重构见 Increment 2827。
+
+
+## Increment 2827 — 隔离后续字典 Forall Stop 外层 Loop 回归用例的计数状态
+
+- [x] 将外层 Loop 的迭代计数从操作数栈迁移到独立 Dictionary，避免循环控制值与 Stop 中断后遗留的字典 Forall key/value、stopped 结果混用。
+- [x] 每轮先明确 pop 清理两组 key/value 与 stopped 返回值，再通过 Dictionary 的 `get`/`add`/`put` 更新计数并判断是否执行 `exit`。
+- [x] 移除旧测试遗留的初始整数计数操作数；Loop 结束后从计数 Dictionary 读取最终值 2，仍严格断言操作数栈深度为 1。
+- [x] 保留在同一 `vm/vm_test.go`，不新增测试文件，不修改生产代码。
 - [ ] 等待用户反馈定向及全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已反馈的测试。忽略 CI。
-- 测试提交：`ec2398fd9fb49e221a0a0229a3603b2351a3ddda`。
-- 完成度：修正与静态栈效应审查完成，运行验证待反馈（约 90%）。
+- 测试提交：`3b24d926bce97b28a66888399d1274cf9b855ee5`、`9e7c9217d194fe4e9b3b1b9d671b11b9b316b4dc`、`40dd5bfa9c81b95abace37c74c0be5be0557a2d9`。
+- 完成度：测试重构与静态栈效应审查完成，运行验证待反馈（约 90%）。
