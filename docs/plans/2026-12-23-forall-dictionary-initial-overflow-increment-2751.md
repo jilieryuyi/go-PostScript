@@ -16,8 +16,8 @@ Increment 2750 adds exact-capacity coverage for initial dictionary forall schedu
 - [x] Added exact-capacity initial dictionary forall scheduling regression for Increment 2750 to `vm/vm_test.go`.
 - [x] Added initial dictionary forall execution-stack overflow atomicity regression to `vm/vm_test.go`.
 - [x] Committed directly to `main`: `f8c8653e00e1bd8ba72a6c209c986abeae556d53`.
-- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`; do not rerun a test the user has already executed.
-- Completion: regression implementation and static review complete; runtime validation pending (about 90%).
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; runtime validation complete, and the test was not rerun.
+- Completion: 100%; regression coverage and user-reported full-suite validation complete.
 
 ## Constraints
 
