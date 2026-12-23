@@ -10540,3 +10540,11 @@
 - 将四次 `pop` 修正为一次，只移除 `stopped` 的布尔结果，保留计数器供后续 `add` 使用。未修改生产代码。
 - 全文件测试函数名静态扫描无重复；本轮未自行运行测试，等待用户重新反馈。CI 忽略。
 - 修复提交：`17bc61f54714853bf055b8cfeb1a605a0912f047`。
+
+
+## 2026-12-23 — Increment 2841 stopped/Forall stack cleanup correction (round 2)
+- 用户再次反馈 `TestStopInsideNestedStringForallPreservesOuterLoopContinuation` 在 `add` 处栈下溢；重新核对 `vm/operator.go` 中 `operatorStop`、`operatorStopped` 与 `operatorForall`。
+- 根因是上一轮修正的栈语义判断有误：`stop` 仅移除 execution stack 上最近的 stopped scope 并压入 `true`，不会回滚 operand stack；当前 String Forall 字节仍留在 operand stack。
+- 将既有测试的清理从一次 `pop` 改为两次，分别移除 stopped 布尔结果和中断时残留的 Forall 字节，保留 Loop 计数器供 `add` 使用。
+- 只修改 `vm/vm_test.go` 既有用例与开发计划/日志，无生产代码变更、无新增测试文件。本轮未自行运行 Go 测试，等待用户反馈；CI 忽略。
+- 测试修正提交：`000de3250b9e35a2077ec21d3316a798b9965159`。
