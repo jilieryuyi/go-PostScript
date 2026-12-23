@@ -13341,3 +13341,10 @@
 - 在既有 `vm/vm_forall_stop_regression_test.go` 追加六层嵌套 Array Forall 第 492 个内层元素 Stop（5412）用例，保留此前全部 491 个源元素并追加 5412。
 - 沿用 21 次外围迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - Increment 3419 当前 IMPLEMENTED / VALIDATION PENDING / 90%；CI 忽略。
+
+
+## 2026-12-24 — Increment 3420 implementation
+- 在既有 `vm/vm_forall_stop_regression_test.go` 复制第 492 个元素 Stop 场景，新增第 493 个内层元素 Stop，目标值 5423；保留源数组中原有 5412 并在其后追加 5423。
+- 保持六层嵌套 Array Forall、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 静态核验新测试声明唯一，目标/预期值均为 5423，源数组末尾顺序为 5412、5423；VM 测试文件顶层测试声明总数 417。
+- 无新增测试文件、fixture 或生产代码修改。Increment 3420 当前 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；CI 忽略。
