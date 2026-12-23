@@ -10456,3 +10456,11 @@
 - 仅修改现有 `vm/vm_test.go` 测试构造，没有生产代码修改、没有新增测试文件。
 - 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮未自行运行。
 - 修复提交：`c6e32276198ffce942e210fa38ae39cfb8b3b061`。
+
+
+## 2026-12-23 — Increment 2807 Forall operand-stack expectation correction (round 2)
+- 第二轮用户测试仍显示两个 Forall 组合用例的 operand stack 索引 0 为整数 1。
+- 调整测试预期：将该值作为 Forall 当前迭代元素显式验证，nested-array 部分结果从索引 1 起验证，不再错误地要求嵌套数组结果占据索引 0。
+- 未修改生产代码，仍只修改既有 `vm/vm_test.go`；未新增测试文件。
+- 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮未自行运行。
+- 修复提交：`b19b780200984ea8bc9cd0bff287f426cc9d6d70`。
