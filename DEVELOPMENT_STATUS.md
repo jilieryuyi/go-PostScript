@@ -6882,3 +6882,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户同步 main 并反馈全量 Go 测试。
 - 测试提交：`ada0a673b398aa8e6c7706dfd5eaa47052d4fb18`。
 - 完成度：夹具修复和静态语义核对完成，运行验证待反馈（约 90%）。
+## Increment 2788 — IMPLEMENTED / VALIDATION PENDING
+- [x] 统一 forall/repeat/loop 测试夹具：先使用独立容量操作数创建并 begin 临时字典，再压入预期保留的已完成结果，最后触发 nested executable array 错误。
+- [x] 修复 loop 用例遗漏独立 dict 容量参数的问题；同时将 forall/repeat 的结果压入移动到字典作用域建立之后，消除初始化操作对结果断言的干扰。
+- [x] 保留错误类型、字典栈恢复、执行栈/backing slots 清理、caller stack/sentinel 恢复、guard 释放和 Interpreter 重用断言。
+- [x] 仅修改现有 `vm/vm_test.go`；无生产代码修改、无新增测试文件；CI 忽略。
+- [ ] 等待用户反馈全量 Go 测试。
+- 测试提交：`81b050bcf8c3ea19784dce2472484b7fb5b75347`。
+- 完成度：夹具修复及静态语义核对完成，运行验证待反馈（约 90%）。
