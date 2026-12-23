@@ -11231,3 +11231,9 @@
 - 根因是测试为 OperandStack 配置容量 64，但九轮每轮预期保留 8 个结果，共需 72 个槽位；这是测试夹具容量不足，不是已证实的解释器生产代码缺陷。
 - 将 Increment 2940 和 Increment 2941 两个九轮测试的 `NewExecutionContext` 首参数从 64 提高到 128，覆盖 72 个结果并留有余量；生产代码不变。
 - 更新 DEVELOPMENT_PLAN.md，将 Increment 2940 重新置为运行验收待确认，并记录 Increment 2941 同样的容量修正。等待用户重新执行全量测试；CI 忽略。
+
+
+## 2026-12-23 — Correct Go composite literal build error in nine-iteration tests
+- 用户报告 `go test ./... -count=1 -v -timeout 300s` 构建失败，定位到 `vm/vm_test.go:76741`，错误为 struct literal 混用了 keyed 与 unkeyed elements。
+- 修正 Increment 2940 和 2941 两个九轮测试的 outerSource 数组元素：将九个值全部显式写为 `object.Object{Kind: ..., Value: ...}`，不再使用省略类型的复合字面量；保留 128 的 OperandStack 容量。
+- 生产代码未修改。等待用户重新运行全量 Go 测试确认；CI 忽略。
