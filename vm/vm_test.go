@@ -10298,7 +10298,7 @@ func TestExecutionMarkerValidationRejectsMalformedMetadata(t *testing.T) {
 		{
 			name:   "for malformed increment",
 			marker: &executionMarker{kind: markerFor, procedure: object.Object{Kind: object.ProcedureKind}, current: object.Object{Kind: object.IntegerKind, Value: int64(1)}, increment: object.Object{Kind: object.StringKind, Value: object.StringFromText("x")}, limit: object.Object{Kind: object.IntegerKind, Value: int64(2)}},
-			want:   "vm: invalid for marker increment: vm: expected numeric operand",
+			want:   "vm: invalid for marker increment: vm: relational operator requires integer or real operands",
 		},
 		{
 			name:   "forall invalid item width",
