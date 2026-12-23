@@ -9068,3 +9068,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Plan: `docs/plans/2026-12-23-object-shared-flush-repeated-errors-deferred-eof-increment-2594.md`.
 
 - Follow-up: adjusted the successful retry assertion to expect three writer Flush calls (two failures and one success), while host reads remain two. Commit: `d5d3fe80ed1b58f54f1e90b43765b2a43b06add3`.
+
+## Increment 2698 — loop exit 穿越十二层 stopped 并保留外层 repeat/forall
+
+- [ ] 在现有 `vm/vm_test.go` 增加 `TestExitInsideLoopAcrossTwelveStoppedScopesPreservesRepeatAndForall`，将 loop 置于十二层 stopped 内，并置于外层 repeat/forall。
+- [ ] 验证 exit 只终止最近的 loop；loop 剩余过程体被丢弃，十二层 stopped 正常完成并按顺序返回 false 与哨兵值。
+- [ ] 验证外层 repeat 两轮、forall 两个元素均继续执行，退出后副作用与外层哨兵顺序正确。
+- [ ] 检查操作数完整顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用现有 `vm/vm_test.go`，不新增测试文件或 fixture；仅增加一个同模块回归用例。
+- [ ] 等待用户定向或全量 Go 测试反馈；不重复执行用户已确认通过的上一轮全量测试。CI 忽略。
+- Status: regression authored; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-vm-exit-loop-twelve-stopped-preserve-repeat-forall-increment-2698.md`.
