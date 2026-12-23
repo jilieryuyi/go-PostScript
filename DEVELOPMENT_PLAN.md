@@ -13666,8 +13666,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证十二层 stopped 均正常返回 false 并按层保留哨兵值；外层 repeat 两轮继续执行，forall 每轮只处理首个元素。
 - [x] 检查完整操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
 - [x] 复用现有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
-- [ ] 等待用户提供全量 Go 测试反馈；本地未执行 Go 测试。CI 忽略。
-- 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，覆盖本增量的 13/16/32 层 stopped 回归；无需重复执行。CI 忽略。
+- 完成度：100%。
 - Test commits: `825df2cae4fb7b1ba76401fb9da51ae0e0e94a15`, `a706eeb3a1a68f004f603428b83e3b1cb698c9a2`, `855826445bac2b3fe2a6e3bebcda3a8fb357a594`, `f5829fccdcfc649f4aa9a3961e49c5dc8403950c`。
 
 
