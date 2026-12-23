@@ -22,5 +22,6 @@ Increment 2761 closed the direct dictionary length/maxlength metadata-read gap. 
 - [x] Audited end and countdictstack: they manipulate/report dictionary-stack structure without reading dictionary contents; dictstack copies references into a writable array and preserves each dictionary's own access mode.
 - [x] Audited dictionary copy: CopyFrom checks source readability and destination writability before mutation; existing VM tests cover permission precedence and atomicity.
 - [x] Added TestDictionaryIntrospectionPreservesUnreadableAccess in existing vm/vm_test.go. It covers currentdict/systemdict/userdict/dictstack for ExecuteOnly and NoAccess and verifies that returned references expose only public metadata; get remains blocked for unreadable dictionaries.
+- [x] Fixed the subsequent test-build error in TestDictionaryOperatorsRejectUnreadableStringKeysAtomically by capturing `beforeOperands` immediately before invoking the operator; commit `3c09fa9d806e9dab58859882e5deb3667cb9c54e`.
 - [ ] Await user feedback for go test ./... -count=1 -v -timeout 300s; do not rerun a test suite already run by the user. Ignore CI.
 - Completion: audit and regression coverage committed; runtime validation pending (about 90%).
