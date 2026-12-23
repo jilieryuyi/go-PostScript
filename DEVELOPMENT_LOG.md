@@ -10244,3 +10244,12 @@
 - Added a table-driven test to existing `vm/vm_test.go` for 13, 16, and 32 stopped scopes around `exit` inside forall nested in repeat. It checks first-item-only forall behavior, preserved side effect, stopped false/sentinel order, both repeat iterations, operand stack order, and execution-state cleanup.
 - No production changes and no new test files. New test runtime validation awaits user feedback; CI ignored.
 - Test commit: `c75103b0b5dfef14719d1f6246339cf8c73b13da`.
+
+
+## 2026-12-23 — Increment 2704 verified; Increment 2705 implemented
+
+- User confirmed the full `go test ./... -count=1 -v -timeout 300s` run passed after Increment 2704's deeper forall-exit regression was committed. Marked Increment 2704 100% complete; did not rerun tests.
+- Added Increment 2705 table-driven coverage in existing `vm/vm_test.go` for `exit` inside a loop nested beneath 13, 16, and 32 stopped scopes, with repeat and forall outside.
+- The test checks the loop's pre-exit side effect, discards post-exit loop work, verifies all stopped scopes return false and run sentinels, and confirms both repeat iterations and both forall values continue. It also asserts full operand order/depth and execution-stack/backing-slot/context cleanup.
+- No production code changes and no new test files. Await user feedback for Increment 2705; no local test execution. CI ignored.
+- Test commit: `fd19e943dabe18d12cf8d7bfb287040e38f5e5fc`.
