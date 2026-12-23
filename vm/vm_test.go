@@ -59047,6 +59047,7 @@ func TestStopInsideForAcrossDeeperStoppedScopesPreservesOuterRepeatAndForall(t *
 				want = append(want, object.Object{Kind: object.IntegerKind, Value: forallValue})
 				for repeatIndex := 0; repeatIndex < 2; repeatIndex++ {
 					want = append(want,
+					object.Object{Kind: object.IntegerKind, Value: int64(1)}, // for leaves its current iteration value on the operand stack when stop interrupts the body.
 						object.Object{Kind: object.IntegerKind, Value: int64(5)},
 						object.Object{Kind: object.BooleanKind, Value: true},
 						object.Object{Kind: object.IntegerKind, Value: int64(22)},
@@ -59145,6 +59146,7 @@ func TestStopInsideForAcrossDeeperStoppedScopesPreservesOuterLoopAndRepeat(t *te
 			want := make([]object.Object, 0, 2*(2*depth+4))
 			for repeatIndex := 0; repeatIndex < 2; repeatIndex++ {
 				want = append(want,
+					object.Object{Kind: object.IntegerKind, Value: int64(1)}, // for leaves its current iteration value on the operand stack when stop interrupts the body.
 					object.Object{Kind: object.IntegerKind, Value: int64(5)},
 					object.Object{Kind: object.BooleanKind, Value: true},
 					object.Object{Kind: object.IntegerKind, Value: int64(22)},
