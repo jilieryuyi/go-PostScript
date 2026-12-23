@@ -14647,7 +14647,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsDeepStoppedScopesAndAllowsReuse`，使用 depth 3/6/12 子测试。
 - [x] 覆盖 ErrExecutionLimit、steps/remaining-budget 计数、嵌套数组已完成前缀、dictionary rollback、execution stack/backing slots 清理、caller sentinel 恢复、guard 释放及扩充预算后的 Interpreter 重用。
 - [x] 不新增测试文件；CI 忽略。
-- [ ] 等待用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行已反馈通过的测试。
-- 计划归档：`docs/plans/2026-12-23-vm-deep-stopped-budget-increment-2799.md`。
+- [x] 用户确认 Increment 2799 深度 3/6/12 stopped marker 下 nested executable-array budget exhaustion 回归后的全量测试全部通过；标记为 100%，不重复执行。
+- [x] 计划归档：`docs/plans/2026-12-23-vm-deep-stopped-budget-increment-2799.md`。
 - 测试提交：`15b218365a773f457b1ff1bbf45c6ab9e795d7e4`。
-- 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
+- 完成度：100%。
+
+
+## Increment 2800 — nested executable-array budget exhaustion inside loop scope
+- [x] 用户确认 Increment 2799 深度 stopped marker + nested executable-array budget exhaustion 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2799 标记为 100%，不重复执行。
+- [x] 对照现有 loop budget exhaustion、nested executable-array budget exhaustion 和 nested executable-array loop 普通错误回归，识别 loop marker 下预算耗尽组合覆盖缺口。
+- [ ] 在现有 `vm/vm_test.go` 新增 nested executable-array 在 loop body 中耗尽预算的回归。
+- [ ] 覆盖 ErrExecutionLimit、精确预算计数、已完成 operand prefix、dictionary rollback、loop marker/pending work/backing slots 清理、caller sentinel 恢复、guard 释放及扩充预算后的 Interpreter 重用。
+- [x] 不新增测试文件；CI 忽略。
+- [ ] 等待用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行已反馈通过的测试。
+- 计划归档：`docs/plans/2026-12-23-vm-loop-nested-array-budget-increment-2800.md`。
+- 完成度：计划与缺口审查完成，测试实现待提交（约 25%）。
