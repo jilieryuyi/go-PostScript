@@ -27592,6 +27592,7 @@ func TestStopOnOneHundredNinetySecondElementInsideSixLevelNestedArrayForallPrese
 			{Kind: object.IntegerKind, Value: int64(2068)},
 			{Kind: object.IntegerKind, Value: int64(2079)},
 			{Kind: object.IntegerKind, Value: int64(2090)},
+			{Kind: object.IntegerKind, Value: int64(2101)},
 			{Kind: object.IntegerKind, Value: int64(2112)}})},
 		stopOnOneHundredNinetySecondElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
