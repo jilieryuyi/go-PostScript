@@ -10556,3 +10556,9 @@
 - 在现有 stopOnSecondByte 回调中，于 if stop 后增加 pop：正常的 A 分支清理自身迭代字节；B 分支执行 stop 并展开 stopped scope，不会执行后续 pop。stopped 外层仍两次 pop，清理 B 与 true，保留 Loop 计数器。
 - 仅修改 vm/vm_test.go 与计划/日志，无生产代码修改、无新增文件；本轮不自行运行测试，等待用户反馈；忽略 CI。
 - 测试修正提交：3c84a6db4a1c04c9bd24b2dae97c01621ca71d08。
+
+
+## 2026-12-23 — Increment 2841 and 2842 verified
+- 用户确认全量 go test ./... -count=1 -v -timeout 300s 全部通过；Increment 2841 第三轮 String Forall callback operand cleanup 修复验收完成，最终标记 VERIFIED / 100%。
+- 同次全量测试通过，验收 Increment 2842 Array Forall 内层 Stop 保留外层 Repeat continuation 回归，标记 VERIFIED / 100%。
+- 不重复运行测试；不参考 CI。接下来继续扩展内层 Array Forall Stop 与外层不同循环类型的 continuation 组合覆盖。
