@@ -63300,10 +63300,9 @@ func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallStoppedScopesA
 	if !errors.Is(err, ErrExecutionLimit) { t.Fatalf("nested Forall/Stopped executable-array execution = %v, want ErrExecutionLimit", err) }
 	if got := context.Steps(); got != budget { t.Fatalf("steps after nested Forall/Stopped exhaustion = %d, want %d", got, budget) }
 	if got := context.RemainingBudget(); got != 0 { t.Fatalf("remaining budget after nested Forall/Stopped exhaustion = %d, want 0", got) }
-	// Forall's current iteration value remains below the nested control body's results.
-	if got := context.OperandStack.Len(); got < 2 || got >= len(arrayValues)+1 { t.Fatalf("partial nested-array operand count = %d, want Forall item plus between 1 and %d nested values", got, len(arrayValues)-1) }
-	if got := context.OperandStack.values[0]; got.Kind != object.IntegerKind || got.Value != int64(1) { t.Fatalf("Forall iteration operand = %#v, want integer 1", got) }
-	for index, got := range context.OperandStack.values[1:] { want := int64(288000+index); if got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("partial nested-array operand %d = %#v, want integer %d", index, got, want) } }
+	// The Forall body pops its iteration value before evaluating the nested array.
+	if got := context.OperandStack.Len(); got == 0 || got >= len(arrayValues) { t.Fatalf("partial nested-array operand count = %d, want between 1 and %d", got, len(arrayValues)-1) }
+	for index, got := range context.OperandStack.values { want := int64(288000+index); if got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("partial nested-array operand %d = %#v, want integer %d", index, got, want) } }
 	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack retained %d Forall/Stopped continuation entries", got) }
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] { if !reflect.DeepEqual(value, object.Object{}) { t.Fatalf("execution backing slot %d retained Forall/Stopped state: %#v", index, value) } }
 	if context.ExecutionStack != callerStack { t.Fatal("caller execution stack was not restored after Forall/Stopped exhaustion") }
@@ -63338,10 +63337,9 @@ func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallLoopScopesAndA
 	if !errors.Is(err, ErrExecutionLimit) { t.Fatalf("nested Forall/Loop executable-array execution = %v, want ErrExecutionLimit", err) }
 	if got := context.Steps(); got != budget { t.Fatalf("steps after nested Forall/Loop exhaustion = %d, want %d", got, budget) }
 	if got := context.RemainingBudget(); got != 0 { t.Fatalf("remaining budget after nested Forall/Loop exhaustion = %d, want 0", got) }
-	// Forall's current iteration value remains below the nested control body's results.
-	if got := context.OperandStack.Len(); got < 2 || got >= len(arrayValues)+1 { t.Fatalf("partial nested-array operand count = %d, want Forall item plus between 1 and %d nested values", got, len(arrayValues)-1) }
-	if got := context.OperandStack.values[0]; got.Kind != object.IntegerKind || got.Value != int64(1) { t.Fatalf("Forall iteration operand = %#v, want integer 1", got) }
-	for index, got := range context.OperandStack.values[1:] { want := int64(287000+index); if got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("partial nested-array operand %d = %#v, want integer %d", index, got, want) } }
+	// The Forall body pops its iteration value before evaluating the nested array.
+	if got := context.OperandStack.Len(); got == 0 || got >= len(arrayValues) { t.Fatalf("partial nested-array operand count = %d, want between 1 and %d", got, len(arrayValues)-1) }
+	for index, got := range context.OperandStack.values { want := int64(287000+index); if got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("partial nested-array operand %d = %#v, want integer %d", index, got, want) } }
 	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack retained %d Forall/Loop continuation entries", got) }
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] { if !reflect.DeepEqual(value, object.Object{}) { t.Fatalf("execution backing slot %d retained Forall/Loop state: %#v", index, value) } }
 	if context.ExecutionStack != callerStack { t.Fatal("caller execution stack was not restored after Forall/Loop exhaustion") }
