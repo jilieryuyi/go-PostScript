@@ -18983,8 +18983,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用六层嵌套、21 轮外围迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [x] 使用源值切片和循环构造对象数组，继续复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件、不修改生产代码。
 - [x] 静态核验测试函数、239 个源值、末尾相邻值 2574/2585/2596/2607/2618/2629、Stop 触发值和预期栈终值。
-- [ ] 修正累计源值遗漏后，等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；先前测试反馈对应修正前代码，不作为本版本验证；本轮不运行测试，CI 结果忽略。
-- **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
+- [x] 用户反馈累计序列修正后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行测试；CI 结果忽略。
+- **状态：VERIFIED / 100%。**
 
 
 ## Increment 3218 — 六层嵌套 Array Forall 第 240 个元素 Stop 跨二十一轮外围迭代
@@ -18992,8 +18992,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用六层嵌套、21 轮外围迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [x] 使用源值切片和循环构造对象数组，继续复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件、不修改生产代码。
 - [x] 静态核验测试函数、240 个源值、末尾相邻值 2596/2607/2618/2629/2640、Stop 触发值和预期栈终值。
-- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；本轮不运行测试；CI 结果忽略。
-- **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
+- [x] 用户反馈累计序列修正后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行测试；CI 结果忽略。
+- **状态：VERIFIED / 100%。**
 
 
 ## Increment 3219 — 六层嵌套 Array Forall 第 241 个元素 Stop 跨二十一轮外围迭代
@@ -19001,5 +19001,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用六层嵌套、21 轮外围迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [x] 使用源值切片和循环构造对象数组，继续复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件、不修改生产代码。
 - [x] 静态核验测试函数、241 个源值、末尾相邻值 2596/2607/2618/2629/2640/2651、Stop 触发值和预期栈终值。
+- [x] 用户反馈累计序列修正后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行测试；CI 结果忽略。
+- **状态：VERIFIED / 100%。**
+
+
+## Increment 3220 — 六层嵌套 Array Forall 第 242 个元素 Stop 跨二十一轮外围迭代
+- [x] 在同一 VM 回归测试文件追加第 242 个内层 Array Forall 元素 Stop（2662）测试，保留前 241 个元素（11..2651）。
+- [x] 沿用六层嵌套、21 轮外围迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 使用源值切片和循环构造对象数组，继续复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件、不修改生产代码。
+- [x] 静态核验测试函数、242 个源值、末尾相邻值 2596/2607/2618/2629/2640/2651/2662、Stop 触发值和预期栈终值。
 - [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；本轮不运行测试；CI 结果忽略。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
