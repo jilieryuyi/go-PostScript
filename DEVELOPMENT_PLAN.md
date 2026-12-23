@@ -14520,3 +14520,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
 - 测试提交：`ada0a673b398aa8e6c7706dfd5eaa47052d4fb18`。
 - 完成度：夹具修复与静态语义核对完成，运行验证待反馈（约 90%）。
+## Increment 2788 — 隔离控制过程体中的字典初始化与已完成操作数
+- [x] 根据最新三例反馈复核 forall/repeat/loop 过程体，发现 loop 夹具仍将结果整数直接放在 `dict` 前，必然被 `dict` 当作容量消费。
+- [x] 将三个过程体统一调整为先压入独立容量 `0`、执行 `dict begin`，再压入需要验证的已完成结果，随后执行 nested executable array。
+- [x] 使已完成结果的产生严格位于临时字典作用域建立之后，避免结果值参与字典初始化；保留原有作用域回滚及执行状态恢复断言。
+- [x] 仅修改现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- 测试提交：`81b050bcf8c3ea19784dce2472484b7fb5b75347`。
+- 完成度：夹具调整与静态语义核对完成，运行验证待反馈（约 90%）。
