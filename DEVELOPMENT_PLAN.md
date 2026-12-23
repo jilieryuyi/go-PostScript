@@ -18623,8 +18623,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保持六层嵌套、外围 21 次迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [x] 复用同一 VM 回归测试文件；不新增测试文件、不修改生产代码。
 - [x] 静态核对新测试函数、触发值 2211、数组长度 201、末尾值 2211、前一元素 2200，以及触发和预期栈终值一致；保留完整清理断言。
-- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；本轮不重复执行测试；CI 结果忽略。
-- **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行测试，CI 结果忽略。
+- **状态：VERIFIED / 100%。**
 
 
 ## Increment 3180 — 六层嵌套 Array Forall 第二百零二个元素 Stop 跨二十一轮外围迭代
@@ -18704,5 +18704,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 保持六层嵌套、外围 21 次迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [ ] 复用同一 VM 回归测试文件；不新增测试文件、不修改生产代码。
 - [ ] 静态核对新测试函数、触发值 2310、数组长度 210、末尾值 2310、前一元素 2299，以及触发和预期栈终值一致；保留完整清理断言。
+- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；本轮不重复执行测试；CI 结果忽略。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
+
+
+## Increment 3189 — 六层嵌套 Array Forall 第二百一十一个元素 Stop 跨二十一轮外围迭代
+- [ ] 在现有 `vm/vm_forall_stop_regression_test.go` 追加第 211 个内层元素 Stop（2321）回归，保留前 210 个元素（11..2310）。
+- [ ] 保持六层嵌套、外围 21 次迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [ ] 复用同一 VM 回归测试文件；不新增测试文件、不修改生产代码。
+- [ ] 静态核对新测试函数、触发值 2321、数组长度 211、末尾值 2321、前一元素 2310，以及触发和预期栈终值一致；保留完整清理断言。
 - [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；本轮不重复执行测试；CI 结果忽略。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
