@@ -10174,3 +10174,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 计划：`docs/plans/2026-12-24-vm-forall-stop-293rd-element-increment-3271.md`。
 - 测试提交：`667bc449b575c1c8b5ec36a0d5e4bd7200d74e78`。
 - 状态：实现及静态审查完成，运行验证待反馈；完成度 90%。
+
+## Increment 3292 — VERIFIED / 100%
+- 六层嵌套 Array Forall 第 351 个元素（3861）触发 Stop。
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行，CI 忽略。
+- 复用 `vm/vm_forall_stop_regression_test.go`，无新增测试文件或生产代码修改。
+- 测试提交：`33f15e4325f948ad201298955e572519799bc9f4`。
+
+## Increment 3293 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 352 个元素（3872）触发 Stop，保留此前完整源序列及外围 21 次迭代。
+- 已静态核验源数组共 344 项、末尾三项为 3850/3861/3872，触发值和最终栈值均为 3872。
+- 复用 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改。
+- 等待用户全量 Go 测试反馈；不重复执行，不参考 CI。
+- 测试提交：`012e9757abf0aeb92e3981853de6cdf49b5bdb9c`。
