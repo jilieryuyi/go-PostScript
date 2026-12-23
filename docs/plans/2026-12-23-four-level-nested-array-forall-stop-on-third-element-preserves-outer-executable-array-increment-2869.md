@@ -16,8 +16,11 @@ Verify that Stop raised by the third element of the innermost Array Forall unwin
 - Assert exact operand ordering, sentinel execution, stopped results, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
 
 ## Progress
-- [ ] Inspect existing third-element nested Stop tests and adapt the executable-array continuation scenario.
-- [ ] Add focused regression to existing `vm/vm_test.go`.
-- [ ] Review exact stack and cleanup assertions.
-- [ ] Await user-provided full-suite result; do not rerun preemptively.
-- Status: planned (0%).
+- [x] Inspected existing four-level nested Stop coverage and adapted the established executable-array continuation scenario.
+- [x] Added `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterExecutableArrayContinuation` to existing `vm/vm_test.go`.
+- [x] Changed the innermost callback to trigger Stop on 33; verified 11 and 22 are consumed, 44 is skipped, and both outer Forall iterations preserve their expected results.
+- [x] Wrapped the complete sequence in an executable Array and asserted its trailing sentinel 909 executes after Stop handling.
+- [x] Asserted exact operand order, stopped results, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [ ] Await a full-suite result after this test was committed; do not rerun preemptively.
+- Status: implementation complete; verification pending (80%).
