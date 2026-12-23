@@ -27002,6 +27002,65 @@ func TestPushProcedureScopeSnapshotsForallValues(t *testing.T) {
 	}
 }
 
+func TestAdvanceForallMarkerStackOverflowLeavesStacksUnchanged(t *testing.T) {
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(7001)}}}
+	marker := &executionMarker{
+		kind:      markerForall,
+		procedure: procedure,
+		values:    []object.Object{{Kind: object.IntegerKind, Value: int64(41)}, {Kind: object.IntegerKind, Value: int64(42)}},
+		index:     1,
+		width:     1,
+	}
+
+	t.Run("operand stack overflow", func(t *testing.T) {
+		context, err := NewExecutionContext(1, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sentinel := object.Object{Kind: object.IntegerKind, Value: int64(7002)}
+		if err := context.OperandStack.Push(sentinel); err != nil {
+			t.Fatal(err)
+		}
+		stack, err := NewExecutionStack(4)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := advanceForallMarker(context, stack, marker); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("advanceForallMarker error = %v, want ErrStackOverflow", err)
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("operand stack length after overflow = %d, want 1", context.OperandStack.Len())
+		}
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+			t.Fatalf("operand sentinel after overflow = %#v, %v; want %#v", got, err, sentinel)
+		}
+		if stack.Len() != 0 {
+			t.Fatalf("execution stack length after operand overflow = %d, want 0", stack.Len())
+		}
+	})
+
+	t.Run("execution stack overflow", func(t *testing.T) {
+		context, err := NewExecutionContext(4, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		stack, err := NewExecutionStack(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := advanceForallMarker(context, stack, marker); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("advanceForallMarker error = %v, want ErrStackOverflow", err)
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length after execution overflow = %d, want 0", context.OperandStack.Len())
+		}
+		if stack.Len() != 0 {
+			t.Fatalf("execution stack length after overflow = %d, want 0", stack.Len())
+		}
+	})
+}
+
 func TestAdvanceForallMarkerRejectsInvalidContextAndMarker(t *testing.T) {
 	context, err := NewExecutionContext(4, 2, 20)
 	if err != nil {
