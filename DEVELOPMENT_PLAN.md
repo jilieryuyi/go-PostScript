@@ -17960,3 +17960,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-provided focused/full Go test feedback; do not rerun the already reported full test for Increment 3126. CI ignored.
 - Plan archive: `docs/plans/2026-12-23-vm-nested-forall-stop-149th-element-increment-3127.md`.
 - Status: implemented, validation pending, 80%.
+
+
+## Increment 3128 — 150th nested Array forall stop element
+- [ ] Extend the six-level nested Array forall regression to stop on inner element 150 (1650), preserving the prior 149 elements and 21 outer iterations.
+- [ ] Keep all operand-stack, stopped/sentinel, execution-stack cleanup, backing-slot clearing, and context-reference release assertions.
+- [ ] Reuse `vm/vm_forall_stop_regression_test.go`; do not add a test file or modify production code without a demonstrated defect.
+- [ ] Validate from user-provided focused/full Go test feedback; CI ignored.
+- Plan archive: `docs/plans/2026-12-23-vm-nested-forall-stop-150th-element-increment-3128.md`.
+- Status: planned, 0%.
