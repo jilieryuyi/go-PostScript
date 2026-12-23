@@ -10342,3 +10342,9 @@
 - repeatBody 在当前 main 已为 ProcedureKind/Children，符合 operatorRepeat 要求；在夹具中补充说明以明确 repeat 消费 count/procedure 后再调度 body。用户报告的 count=3 与当前 main 构造不一致，需以最新提交复测确认，不据此修改生产实现或弱化断言。
 - 仅更新现有 `vm/vm_test.go`，无新增测试文件、无生产代码修改。等待用户全量测试反馈；CI 忽略。
 - 测试提交：`c523f3155ae2d4b60070f90dea09caeeeb12710d`。
+## 2026-12-23 — Increment 2787 nested forall/repeat operand fixture correction
+- 用户反馈 forall/repeat 两个测试的 operand depth 均为 0。检查过程体发现：两例都在结果值后执行 `dict`，而 PostScript `dict` 会消费栈顶整数作为容量参数；因此 27852/27842 被正常消费，并非 VM 错误恢复丢失了结果。
+- 在两个过程体的结果值之后各增加独立容量操作数 `0`，再执行 `dict begin`。这样字典创建只消费容量值，结果值应保留至 nested executable array 的 ErrUndefinedName 错误。
+- 保留原有字典作用域回滚、执行栈清理、调用方 execution stack/sentinel 恢复及 Interpreter 重用断言。仅修改现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- 等待用户全量测试反馈；未执行测试，忽略 CI。
+- 测试提交：`ada0a673b398aa8e6c7706dfd5eaa47052d4fb18`。
