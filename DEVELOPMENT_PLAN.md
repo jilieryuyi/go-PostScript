@@ -15049,6 +15049,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedArrayForallPreservesOuterArrayForallContinuation`，精确断言两轮外层元素、内层元素、stopped true 和后续语句。
 - [x] 检查 OperandStack 内容、ExecutionStack 为空、backing slots 清零及 context execution stack 恢复。
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- [x] 用户确认本轮全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
 - 测试提交：`30141b64f96b1ca1fded6b0911c1140d43dca287`。
+- 完成度：100%。
+
+
+## Increment 2833 — stop inside nested array Forall preserves outer dictionary Forall
+
+- [x] 用户确认 Increment 2832（内层 Array Forall 的 Stop 保留外层 Array Forall continuation）全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
+- [x] 补充 Dictionary/Array 嵌套：外层 Dictionary Forall 遍历两个 entry，每轮执行内层 Array Forall。
+- [x] 内层数组遍历 `1`、`2`，第二个元素触发 Stop；`stopped` 捕获后外层 Dictionary Forall 必须继续处理第二个 entry。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedArrayForallPreservesOuterDictionaryForallContinuation`，精确断言两轮外层 key/value、内层元素、stopped true 和后续语句。
+- [x] 检查 OperandStack 内容、ExecutionStack 为空、backing slots 清零及 context execution stack 恢复。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 测试提交：`26d65fc987a9d4b901c3f8257e791d6787be5722`。
 - 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
