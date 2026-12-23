@@ -11060,3 +11060,11 @@
 - 新增 Increment 2921：`TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesThreeOuterIterations`，验证最内层第一个元素 11 触发 Stop 后，三个外层源数组元素 101、202、303 均能继续迭代。
 - 新用例放入既有 `vm/vm_test.go`；仅修改测试与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量验收；CI 忽略。
 - Increment 2921 完成度：80%（回归用例已添加并静态检查，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2920/2921 verified; Increment 2922 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 通过，包含已修正为 [11, 22, 33, 44] 的第四元素 Stop fixture；Increment 2920 与 Increment 2921 均标记 VERIFIED / 100%，未重复运行测试。
+- 新增 Increment 2922：`TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesThreeOuterIterations`，覆盖最内层第二元素 22 触发 Stop，验证外层三个源数组元素 101、202、303 均恢复迭代。
+- 新用例放入既有 `vm/vm_test.go`，保留原内层 fixture [11, 22, 33, 44]，只将 Stop 条件与期望结果改为 22；静态检查确认新函数声明唯一。
+- 仅修改测试与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量验收；CI 忽略。
+- Increment 2922 完成度：80%（回归用例已添加并静态检查，运行验证待用户反馈）。
