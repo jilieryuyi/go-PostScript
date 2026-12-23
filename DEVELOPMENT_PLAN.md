@@ -14850,5 +14850,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsRepeatForForallStoppedLoopScopesAndAllowsReuse`，覆盖 Repeat 内进入 For、Forall、Stopped 和 Loop，最终在 nested executable array 扩展期间耗尽预算。
 - [x] 静态审查 ErrExecutionLimit、精确 steps/remaining budget、部分数组结果顺序、execution stack/backing slots 清理、caller stack/sentinel 恢复、guard 释放及 Interpreter reuse。
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
-- [ ] 等待用户反馈本次新增回归后的全量 Go 测试；不自行重复执行。
-- 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
+- [x] 用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
+- 完成度：100%。
