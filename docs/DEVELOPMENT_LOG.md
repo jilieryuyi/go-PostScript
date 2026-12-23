@@ -9431,3 +9431,16 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Increment 2700：同样由 repeat body 的 stopped 加内部十一层 stopped 共十二层。最内层捕获 stop，外层十一层正常返回 false；每轮 25 个操作数，两轮共 50 个。
 - 清除 2699 构造中 repeatInvocation 创建后残留的重复嵌套循环。
 - 只修改现有 `vm/vm_test.go` 测试构造和断言，没有修改生产代码或新增测试文件；等待用户重新运行全量 Go 测试。CI 忽略。
+
+## Increment 2699 / 2700 — 用户反馈验证通过
+
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2699 repeat exit 穿越十二层 stopped 并保留外层 loop，以及 Increment 2700 最内层 stopped 捕获 stop、外层十一层正常完成并保留 repeat 两轮均通过。
+- 将 Increment 2699、2700 标记完成，完成度均为 100%；不重复执行用户已确认通过的测试。CI 忽略。
+
+## Increment 2701 — stop 穿越 repeat/loop 与十二层 stopped，保留外层 loop
+
+- 在现有 `vm/vm_test.go` 增加 `TestStopInsideRepeatAndLoopAcrossTwelveStoppedScopesPreservesOuterLoop`。
+- 构造十二层 stopped，将 repeat 与内层 loop 放在最内层 stopped 中；stop 应丢弃内层 loop/repeat 的剩余执行，最内层 stopped 返回 true，外层十一层返回 false 并保留哨兵。
+- 验证外层 loop continuation 仍然有效，后续 exit 只终止外层 loop；检查操作数顺序、执行栈归零、backing slots 清零和 context 执行栈引用恢复。
+- 复用现有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。测试提交：`a893d5eef59cc39347d8e9e1cfc94d330b413c20`。
+- 静态实现完成，等待用户全量 Go 测试反馈；本地未执行 Go 测试，CI 忽略。
