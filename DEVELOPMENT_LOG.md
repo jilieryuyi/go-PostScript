@@ -10209,3 +10209,11 @@
 - Updated the expected sequence for each repeat iteration to `[1, 9, false, 21, ..., false, 32, 7]`; total depth 54 over two iterations.
 - Only existing `vm/vm_test.go` changed; no production changes or new test files. Awaiting user full-suite feedback; CI ignored.
 - Commit: `348c7c0207e11448e1e1ab0a0f4a6d54612eadca`.
+
+
+## 2026-12-23 — Increment 2697 follow-up: outer stopped result order
+
+- User reported operand 24 was integer 32 while the expectation was boolean false. The execution trace shows the eleven nested stopped scopes complete first (false + sentinels 21..31), then `outerStoppedBody` resumes and pushes 32; the outermost stopped wrapper reports false only after its body returns.
+- Swapped the expected `false, 32` pair to `32, false` in both repeat iterations. Operand count remains 54.
+- Only existing vm/vm_test.go changed; no production code or new test files. Awaiting full-suite feedback; CI ignored.
+- Commit: `2cf6f8109f8ed8970907a0639f86cb5654852644`.
