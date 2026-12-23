@@ -77616,3 +77616,60 @@ func TestForallRejectsUnreadableStringWithoutConsumingOperandsOrPendingWork(t *t
 		})
 	}
 }
+
+
+func TestForallRejectsUnreadableProcedureSourceWithoutConsumingOperandsOrPendingWork(t *testing.T) {
+	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+		t.Run(fmt.Sprintf("access_%d", access), func(t *testing.T) {
+			identity := &object.Identity{}
+			if err := identity.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			source := object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(8643)},
+			}}
+			callback := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(8644)},
+			}}
+			context, err := NewExecutionContext(2, 2, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			stack, err := NewExecutionStack(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context.ExecutionStack = stack
+			pending := object.Object{Kind: object.IntegerKind, Value: int64(8645)}
+			if err := stack.Push(pending); err != nil {
+				t.Fatal(err)
+			}
+			for _, operand := range []object.Object{source, callback} {
+				if err := context.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			err = operatorForall(context)
+			if err == nil || !strings.Contains(err.Error(), "forall source procedure is not readable") {
+				t.Fatalf("operatorForall error = %v; want unreadable-procedure error", err)
+			}
+			if got := context.OperandStack.Len(); got != 2 {
+				t.Fatalf("unreadable-procedure forall consumed operands: depth=%d want=2", got)
+			}
+			if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.ProcedureKind || len(got.Children) != 1 {
+				t.Fatalf("callback operand after rejection = %#v, %v", got, peekErr)
+			}
+			if got, peekErr := context.OperandStack.Peek(1); peekErr != nil || got.Kind != object.ProcedureKind || got.Identity != identity || len(got.Children) != 1 {
+				t.Fatalf("source operand after rejection = %#v, %v", got, peekErr)
+			}
+			if got := stack.Len(); got != 1 {
+				t.Fatalf("pending execution stack length after rejection = %d want=1", got)
+			}
+			got, popErr := stack.Pop()
+			if popErr != nil || got.Kind != pending.Kind || got.Value != pending.Value {
+				t.Fatalf("pending execution item after rejection = %#v, %v; want %#v", got, popErr, pending)
+			}
+		})
+	}
+}
