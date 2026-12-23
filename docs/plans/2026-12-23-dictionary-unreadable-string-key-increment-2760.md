@@ -19,8 +19,8 @@ VM dictionary operators accept runtime PostScript strings as dictionary keys by 
 - [x] Added TestDictionaryOperatorsRejectUnreadableStringKeysAtomically for both ExecuteOnly and NoAccess keys across all seven operators.
 - [x] Reused vm/vm_test.go; no production changes and no new test file.
 - Test commit: 70d221f3fc1f44a782c6ac8c84e616ef4ae5e225.
-- [ ] Await user feedback for go test ./... -count=1 -v -timeout 300s; do not rerun tests already executed by the user.
-- Completion: regression implementation and static review complete; runtime validation pending (about 90%).
+- [x] User confirmed the full go test ./... -count=1 -v -timeout 300s suite passed; no rerun performed.
+- Completion: regression coverage and full-suite validation complete (100%).
 
 ## Constraints
 
