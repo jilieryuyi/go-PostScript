@@ -14528,3 +14528,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
 - 测试提交：`81b050bcf8c3ea19784dce2472484b7fb5b75347`。
 - 完成度：夹具调整与静态语义核对完成，运行验证待反馈（约 90%）。
+## Increment 2789 — 嵌套 executable array 在 for 控制作用域中的错误恢复审计
+- [x] 用户反馈 Increment 2788 修改后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2784–2788 的运行验证状态更新为通过，不重复执行测试。
+- [x] 对照 forall/repeat/loop 的 nested executable-array 错误恢复回归，识别缺少 `markerFor` 控制作用域下的同类覆盖。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayForErrorRestoresControlScopeAndAllowsReuse`，覆盖 for 迭代值消费、已完成 body 前缀、临时 dictionary scope rollback、nested array error、marker/pending work 清理。
+- [x] 验证 caller execution stack/sentinel、execution backing slots、guard 释放和同一 Interpreter 重用。
+- [x] 无生产代码修改、无新增测试文件；测试仍集中在现有 VM 测试文件；CI 忽略。
+- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试。
+- 测试提交：`214e764c0700e59f9ad40facd2ad64039b87d63d`。
+- 完成度：新增回归和静态审查完成，运行验证待反馈（约 90%）。
