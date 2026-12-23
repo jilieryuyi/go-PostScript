@@ -11504,3 +11504,6 @@
 
 
 2026-12-23 — Increment 2983 source audit correction: aligned the expected retained OperandStack trigger value with fifth-element Stop value 55. No test rerun; awaiting user-reported validation. CI ignored.
+
+
+2026-12-23 — Fixed reported failure in Increment 2982: the twenty-one-iteration fourth-element Stop test exhausted its context execution budget at 1024. Raised only the context budget to 4096, matching the established twenty-iteration fourth-element regression; retained execution-stack limit 1024 and all assertions. Awaiting user-reported full-suite validation; no test rerun performed; CI ignored.

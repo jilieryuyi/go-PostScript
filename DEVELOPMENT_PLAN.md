@@ -16728,8 +16728,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Assert all twenty-one exact eight-object OperandStack result groups (168 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [x] Source audit: expected groups generated from all twenty-one outer values; one `want :=` declaration.
-- [x] User reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
-- Completion: VERIFIED / 100%.
+- [x] Match the established twenty-iteration fourth-element regression's execution budget: `NewExecutionContext(256, 4, 4096)`; retain execution-stack limit 1024.
+- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s` after budget correction; do not rerun preemptively. Ignore CI.
+- Completion: FIXED / VALIDATION PENDING (90%).
 
 
 ### Increment 2983 — Six-level nested Array Forall / fifth-element Stop across twenty-one outer iterations
