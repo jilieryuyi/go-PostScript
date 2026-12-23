@@ -16,8 +16,8 @@ Existing dictionary forall coverage verifies that overwriting an existing value 
 - [x] Increment 2754 full-suite validation recorded from user feedback; no test rerun.
 - [x] Added dictionary membership-mutation snapshot regression to `vm/vm_test.go`.
 - [x] Committed directly to `main`: `d897c640acdf1cc4cbe4e52cebb04a9ec9f8c2f9`.
-- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`; do not rerun a test the user has already executed.
-- Completion: regression implementation and static review complete; runtime validation pending (about 90%).
+- [x] Full-suite validation confirmed by user feedback: `go test ./... -count=1 -v -timeout 300s` passed; no test rerun.
+- [x] Increment 2755 completed and validated (100%).
 
 ## Constraints
 
