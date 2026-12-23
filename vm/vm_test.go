@@ -31978,8 +31978,11 @@ func TestForallDictionaryInitialSchedulingAtExactCapacityPreservesPendingWork(t 
 			t.Fatalf("continuation snapshot item %d = %#v; want %#v", i, marker.values[i], want)
 		}
 	}
-	if &marker.values[0] == &wantSnapshot[0] {
-		t.Fatal("continuation snapshot aliases test-owned dictionary values")
+	if err := dictionary.Put(keyB, object.Object{Kind: object.IntegerKind, Value: int64(99)}); err != nil {
+		t.Fatal(err)
+	}
+	if marker.values[3].Kind != object.IntegerKind || marker.values[3].Value != int64(2) {
+		t.Fatalf("continuation snapshot changed after source dictionary mutation: %#v", marker.values[3])
 	}
 	remaining, err := stack.Pop()
 	if err != nil || remaining.Kind != pending.Kind || remaining.Value != pending.Value {
