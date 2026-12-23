@@ -9144,6 +9144,18 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 断言 stop 丢弃当前 for 的后续迭代及 stopped body 尾部对象；最内层 stopped 返回 true，外围 stopped 按序返回 false。
 - [x] 断言外围 repeat 两轮及 forall 两个元素继续执行，完整检查操作数栈顺序/深度、执行栈清空、backing slots 清零及 context 执行栈引用释放。
 - [x] 复用现有 `vm/vm_test.go`，无新增测试文件、fixture 或生产代码改动。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行。CI 忽略。
 - 测试提交：`604c34100526b6eead3cfd3470a6a46443faf394`。
+- 完成度：100%。
+
+
+## Increment 2734 — stop 穿越深层 stopped 中的 for，保留外层 loop/repeat
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideForAcrossDeeperStoppedScopesPreservesOuterLoopAndRepeat`。
+- [x] 覆盖深度 13/16/32/64/128/256/512：stop 从深层 stopped 内的 for body 触发，外围 repeat 继续两轮。
+- [x] 验证每轮最内层 stopped 返回 true、外围 stopped 按序返回 false；for 与 stopped body 尾部被丢弃。
+- [x] 验证 repeat 完成后外层 loop 仍执行后续语句并由 exit 终止。
+- [x] 检查操作数栈完整顺序/深度、执行栈归零、backing slots 清零及 context 执行栈引用释放。
+- [x] 复用现有 `vm/vm_test.go`，无新增测试文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 结果忽略。
+- 测试提交：`9ac3eb91ddab43e70c87e7e4fe7b317d1b2a6e30`。
 - 完成度：测试编写与静态核对 85%，运行验证待反馈。
