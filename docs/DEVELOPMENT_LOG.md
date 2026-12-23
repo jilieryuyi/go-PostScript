@@ -9876,3 +9876,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 审计发现 3393 新增测试沿用了既有第 462 个测试名，造成同文件重复函数声明；同时计划声称存在的第 468 个测试在当前 main 文件中缺失。
 - 恢复第 468 个用例（Stop 5148，内层数组 461 项），并将 3393 新增用例唯一命名为第 469 个（Stop 5159，内层数组 462 项）。已有第 462 个测试保留不变。
 - 所有测试仍集中在 `vm/vm_forall_stop_regression_test.go`，无新增文件或生产代码修改。3394 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户测试反馈；不运行测试、不参考 CI。
+
+
+## 2026-12-24 — Increment 3395: duplicate declaration report reconciled
+- 用户反馈 Go 编译报错，指出第 69076 与 70321 行重复声明第 462 个 Forall Stop 测试。
+- 复核当前远程 main：修复提交 `edd16df4c19b425488860796de1a93becfb7c08e` 已将第二处误命名函数恢复为第 468 个测试。当前文件第 69076 行是唯一的第 462 个声明；第 70321 行现为第 468 个声明。
+- 对当前文件全部 393 个顶层函数声明进行静态计数，未发现重复；第 469 个测试声明存在且唯一。当前文件 blob SHA：`3332d3bb3ec2e8404c2e87fa26093749352e06f9`。
+- 因报错文本对应修复前的文件状态，当前 main 无需再删除任何测试；请先同步最新 main 后重新运行全量测试。如仍复现，记录实际检出的 commit SHA 进一步定位。
+- Increment 3395：SOURCE FIXED / STATIC CHECK PASSED / TEST VALIDATION PENDING / 90%。不运行测试，不参考 CI。
