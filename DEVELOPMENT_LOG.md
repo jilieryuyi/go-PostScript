@@ -11029,3 +11029,11 @@
 - 精确断言两轮 OperandStack 顺序、停止元素 11、stopped=true、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
 - 仅修改既有 VM 测试文件与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户新增用例验收；CI 忽略。
 - Increment 2917 完成度：80%（回归用例已添加并静态检查，运行验证待用户反馈）。
+
+## 2026-12-23 — Increment 2917 verified; Increment 2918 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2917 六层嵌套 Array Forall 首元素 Stop 后保留 outermost continuation，标记 VERIFIED / 100%。不重复运行测试，CI 忽略。
+- 新增 Increment 2918：六层嵌套 Array Forall 第三元素 33 触发 Stop，验证 outermost Array Forall continuation。
+- 在既有 `vm/vm_test.go` 中新增 `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesOutermostContinuation`，沿用现有六层嵌套结构，验证 Stop 展开后外层源数组第二项仍继续执行。
+- 精确断言两轮 OperandStack 顺序、停止元素 33、stopped=true、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 仅修改既有 VM 测试文件与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户新增用例验收；CI 忽略。
+- Increment 2918 完成度：80%（回归用例已添加并静态检查，运行验证待用户反馈）。
