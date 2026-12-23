@@ -25,3 +25,8 @@ Implementation and static review complete; runtime validation pending user feedb
 - Reviewed all `Fatalf` calls in the new test; the remaining format verbs and arguments align on static inspection.
 - Fix commit: `9353baf22951139e94278a40a8af192b625481a6`.
 - Runtime validation remains pending user feedback; no local test execution. Ignore CI.
+
+## Repeated vet report investigation
+- The reported `Fatalf` mismatch corresponds to the pre-fix source (missing `depth` argument).
+- Confirmed the current `main` version at the reported line supplies `depth` before `got`; the exact correction is in commit `9353baf22951139e94278a40a8af192b625481a6`.
+- No additional code edit is warranted. Sync the local checkout to latest `main` before rerunning; Increment 2708 runtime validation remains pending. Ignore CI.
