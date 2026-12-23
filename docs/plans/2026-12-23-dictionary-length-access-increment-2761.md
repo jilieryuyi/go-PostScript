@@ -1,4 +1,4 @@
-# Increment 2761 — dictionary length operators enforce readable access
+# Increment 2761 — dictionary length operators expose public metadata
 
 ## Context
 
@@ -22,8 +22,8 @@ Dictionary `length` and `maxlength` expose public metadata, not dictionary entri
 - Production commit: 6367bfa5539d7a0424f0569e4f914555248fe755.
 - Test commit: 1b370449dc8b8385e5cb2ea1da60ef933d31af87.
 - [x] Corrected the metadata-access semantics after user-reported regressions; content access checks remain enforced by dictionary Get/forall paths.
-- [ ] Await user feedback for go test ./... -count=1 -v -timeout 300s; do not rerun tests already executed by the user.
-- Completion: implementation and regression coverage corrected and committed; runtime validation pending (about 90%).
+- [x] User confirmed the full `go test ./... -count=1 -v -timeout 300s` suite passed after the follow-up fixes; no rerun.
+- Completion: 100% (implementation, regression coverage, and user-reported full-suite validation).
 
 ## Constraints
 
