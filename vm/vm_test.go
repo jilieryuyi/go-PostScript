@@ -64758,10 +64758,13 @@ func TestStopInsideNestedDictionaryForallPreservesOuterForallContinuation(t *tes
 		{Kind: object.NameKind, Value: "stop", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(902)}, // Discarded by stop.
 	}}
-	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.DictionaryKind, Value: dictionary},
 		innerBody,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}
+	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerForall,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(90)}, // Proves the outer Forall continues.
 	}}
@@ -64837,10 +64840,13 @@ func TestStopInsideNestedDictionaryForallPreservesOuterDictionaryForallContinuat
 		{Kind: object.NameKind, Value: "stop", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(902)}, // Discarded by stop.
 	}}
-	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.DictionaryKind, Value: dictionary},
 		innerBody,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}
+	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerForall,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(91)}, // Proves the outer dictionary Forall continues.
 	}}
