@@ -15936,5 +15936,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify Stop unwinding skips remaining inner elements, resumes the executable-array forall body, and advances to the next source element.
 - [x] Assert exact OperandStack order, six nested current elements, stopped result, sentinel 97/909, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
-- [ ] Await user-reported local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
-- Completion: 80% (implementation and remote static review complete; runtime validation pending).
+- [x] User-reported full local Go test suite passed; VERIFIED / 100%. CI ignored.
+- Completion: 100% (user-reported local runtime validation passed).
+
+
+
+### Increment 2902 — Six-level nested Array Forall / outer Dictionary Forall continuation, second-element Stop
+- [x] Add second-element Stop regression at six nested Array Forall levels under an outer Dictionary Forall.
+- [x] Verify Stop at the second inner element skips the remaining inner elements and resumes the next Dictionary key/value callback.
+- [x] Assert exact OperandStack order, stopped result, sentinel, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
+- [ ] Await local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
+- Completion: 80% (regression added and statically reviewed; runtime validation pending).
