@@ -9821,3 +9821,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 随后在既有 `vm/vm_forall_stop_regression_test.go` 追加 Increment 3386：第 462 个内层元素 Stop（5082），从 461st 测试扩展，保留此前全部源元素并在 5071 后追加 5082。
 - 保持六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 无新增测试文件、fixture 或生产代码修改；静态核验测试声明唯一、Stop 目标/预期值及源数组尾部一致。Increment 3386 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；不运行测试、不参考 CI。
+
+
+## 2026-12-24 — Increment 3387 implementation
+- 在既有 `vm/vm_forall_stop_regression_test.go` 追加六层嵌套 Array Forall 第 463 个内层元素 Stop 回归，目标值为 5093；从第 462 个元素测试扩展，保留此前全部 462 个源元素并在 5082 后追加 5093。
+- 保持六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 仅复用现有 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改；静态核验测试声明唯一、源数组尾部、Stop 目标和预期值一致。
+- Increment 3387 当前 IMPLEMENTED / VALIDATION PENDING / 90%；Increment 3386（5082）亦仍待全量测试反馈。等待用户运行全量 Go 测试，不自行执行，不参考 CI。
