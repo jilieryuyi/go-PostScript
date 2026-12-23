@@ -15920,3 +15920,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
 - [ ] Await user-reported local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
 - Completion: 80% (implementation and remote static review complete; runtime validation pending).
+
+
+### Increment 2900 — Six-level nested Array Forall / enclosing procedure continuation, second-element Stop
+- [x] Add second-element Stop regression at six nested Array Forall levels inside an enclosing procedure.
+- [x] Verify Stop unwinding skips remaining inner elements, resumes enclosing procedure continuation, and advances to the next outer source element.
+- [x] Assert exact OperandStack order, six active nested current elements, stopped result, sentinel 97/919, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
+- [ ] Await user-reported local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
+- Completion: 80% (implementation and remote static review complete; runtime validation pending).
