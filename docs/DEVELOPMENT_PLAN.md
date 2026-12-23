@@ -9126,3 +9126,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 等待用户全量 Go 测试反馈；Increment 2701 同样仍待验证；CI 忽略。
 - Status: regression authored; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-vm-stop-forall-repeat-loop-through-twelve-stopped-increment-2702.md`.
+
+
+## Increment 2732 — 深层 stopped/loop exit 穿越执行预算
+- [x] 根据用户报告定位 `TestExitInsideLoopAcrossDeeperStoppedScopesPreservesRepeatAndForall/depth_512` 的 `vm: stack overflow`。
+- [x] 对照 Increment 2731：同类深层 stopped/exit 测试已将执行预算提高至 1048576；本测试仍为 4096。
+- [x] 将本测试的 `NewExecutionContext` 执行预算从 4096 提高至 1048576；操作数栈容量 4、预算参数第三项 1048576、解释器执行栈容量 65536 保持不变。
+- [x] 保留 13/16/32/64/128/256/512 深度矩阵及 repeat/forall 续执行、操作数栈、执行栈清理断言。
+- [x] 复用现有 `vm/vm_test.go`，无新增测试文件、无生产代码改动。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 结果忽略。
+- 测试提交：待记录。
+- 完成度：实现与静态核对 85%，运行验证待反馈。
