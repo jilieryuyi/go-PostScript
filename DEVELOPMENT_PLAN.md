@@ -14512,3 +14512,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户同步最新 main 后反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
 - 测试提交：`c523f3155ae2d4b60070f90dea09caeeeb12710d`。
 - 完成度：夹具修复与静态核对完成，运行验证待反馈（约 90%）。
+## Increment 2787 — 修复 nested forall/repeat 错误恢复测试中的 dict 容量操作数污染
+- [x] 根据最新失败（两个用例 operand depth 均为 0）检查实际 PostScript 操作数语义，确认过程体中的 `dict` 会消费栈顶整数作为字典容量，而非无操作数地创建字典。
+- [x] 在 forall/repeat 两个过程体中，已完成结果值之后额外压入容量 `0`，再执行 `dict begin`，确保 dict 只消费容量而保留应验证的已完成结果。
+- [x] 保留 nested executable array 作为触发 ErrUndefinedName 的内部对象；保留对字典作用域回滚、pending work 清理、caller execution stack 恢复和 Interpreter 重用的原有断言。
+- [x] 仅修改现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- 测试提交：`ada0a673b398aa8e6c7706dfd5eaa47052d4fb18`。
+- 完成度：夹具修复与静态语义核对完成，运行验证待反馈（约 90%）。
