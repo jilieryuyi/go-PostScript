@@ -27002,6 +27002,59 @@ func TestPushProcedureScopeSnapshotsForallValues(t *testing.T) {
 	}
 }
 
+func TestAdvanceForallMarkerDetachesEachContinuationSnapshot(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stack, err := NewExecutionStack(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(6071)},
+	}}
+	values := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(31)},
+		{Kind: object.IntegerKind, Value: int64(32)},
+	}
+	marker := &executionMarker{
+		kind: markerForall, procedure: procedure, values: values, index: 1, width: 1,
+	}
+	if err := advanceForallMarker(context, stack, marker); err != nil {
+		t.Fatalf("advanceForallMarker: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Value != int64(32) {
+		t.Fatalf("scheduled next forall value = %#v, %v; want 32", got, err)
+	}
+	body, err := stack.Pop()
+	if err != nil || body.Kind != object.IntegerKind || body.Value != int64(6071) {
+		t.Fatalf("scheduled procedure body = %#v, %v; want integer 6071", body, err)
+	}
+	queued, err := stack.Pop()
+	if err != nil {
+		t.Fatalf("pop next forall marker: %v", err)
+	}
+	next, ok := queued.Value.(*executionMarker)
+	if queued.Kind != object.InvalidKind || !ok || next == nil {
+		t.Fatalf("queued marker = %#v; want valid forall marker", queued)
+	}
+	if next.index != 2 || len(next.values) != 2 ||
+		next.values[0].Value != int64(31) || next.values[1].Value != int64(32) {
+		t.Fatalf("next forall marker = %#v; want index 2 and snapshot [31 32]", next)
+	}
+	if &next.values[0] == &marker.values[0] {
+		t.Fatal("next forall continuation shares prior marker snapshot storage")
+	}
+	values[0] = object.Object{Kind: object.IntegerKind, Value: int64(99)}
+	if next.values[0].Value != int64(31) {
+		t.Fatalf("next forall snapshot changed after source mutation: %#v", next.values)
+	}
+	if got := stack.Len(); got != 0 {
+		t.Fatalf("execution stack depth after pop = %d, want 0", got)
+	}
+}
+
 func TestPanickingOperatorClearsPendingWorkAndAllowsInterpreterReuse(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
