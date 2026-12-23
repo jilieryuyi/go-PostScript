@@ -14045,3 +14045,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 修复提交：`0601d86273d63570e05daeb6366ed9255846c3d1`。
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 忽略。
 - 完成度：预算配置修复已提交，运行验证待反馈（约 90%）。
+
+
+## Increment 2722 — forall exit 保留外围 repeat/loop 的超深 stopped 压力覆盖
+- [x] 将现有 `TestExitInsideForallAcrossDeeperStoppedScopesPreservesRepeatAndLoop` 深度矩阵从 13/16/32/64/128 扩展至 13/16/32/64/128/256/512。
+- [x] 将该测试专属 `NewExecutionContext` 执行预算由 8192 提高至 1048576，以覆盖 512 层 stopped 与 forall/repeat/loop 交叉执行的累计步骤；操作数栈容量 8192、解释器执行栈容量 65536 保持不变。
+- [x] 保留 forall exit 只终止目标 forall、外围 stopped 正常返回、repeat 两轮继续、外围 loop 后续执行并由显式 exit 结束的语义断言。
+- [x] 保留操作数栈顺序/深度、执行栈归零、backing slots 清零及 context 执行栈引用释放断言。
+- [x] 复用现有 `vm/vm_test.go`，无新增测试文件、无生产代码改动。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 结果忽略。
+- 测试提交：`3654ad870916b24d387ce16f5223152bd08048ef`。
+- 完成度：测试扩展及远程静态核对完成，运行验证待反馈（约 85%）。
