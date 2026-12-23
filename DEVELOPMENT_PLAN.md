@@ -15585,4 +15585,4 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuses existing test file; no production changes or new test files; CI ignored.
 - [ ] Await full-suite result after this test was committed; do not rerun preemptively.
 - Status: implementation complete; verification pending (80%).
-- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-outer-array-forall-increment-2868.md`.
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-third-element-preserves-outer-array-forall-increment-2868.md`.
