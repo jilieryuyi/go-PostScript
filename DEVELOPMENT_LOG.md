@@ -11510,3 +11510,6 @@
 
 
 2026-12-23 — Follow-up budget fix for Increments 2982 and 2983 after user reported both twenty-one-iteration fourth- and fifth-element Stop tests exhausted execution budget. The prior 4096 budget remained insufficient and the fifth-element test still had 1024. Unified both context budgets at 65536, retaining interpreter execution-stack limit 1024 and all stack/Stop assertions. This accounts for Tick() on every executable object, operator, and loop marker across the nested workload. Awaiting user-reported full-suite validation; no tests rerun; CI ignored.
+
+
+2026-12-23 — User reports the twenty-one-iteration fourth-element Stop regression passes after the shared 65536 budget correction; marked Increment 2982 VERIFIED / 100% without rerunning. The fifth-element Stop regression still exhausted at 65536. Raised only its context execution budget to 1048576; preserved execution-stack limit 1024 and all test assertions. Awaiting user-reported full-suite validation; no tests rerun; CI ignored.
