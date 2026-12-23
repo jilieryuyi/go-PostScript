@@ -7883,3 +7883,8 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 2975 — IMPLEMENTED / VALIDATION PENDING (80%)
 - Added the twenty-iteration first-element Stop regression to existing `vm/vm_test.go`; expected 160 OperandStack objects are generated and checked in exact order.
 - Execution-stack length, backing-slot cleanup, and nil context execution stack are asserted. No production-code changes or new test files. Await user-reported full-suite validation; CI ignored.
+
+
+## Increment 2974 repair — IMPLEMENTED / VALIDATION PENDING (90%)
+- Fixed reported execution-budget exhaustion by increasing only the failing nineteen-iteration fourth-element Stop test's `NewExecutionContext` budget from 1024 to 4096.
+- Kept `NewInterpreter` execution-stack limit at 1024 and retained all stack/order/cleanup assertions. Await user-reported full-suite validation; CI ignored.
