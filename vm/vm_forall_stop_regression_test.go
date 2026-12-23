@@ -20396,7 +20396,7 @@ func TestStopOnOneHundredSixtySixthElementInsideSixLevelNestedArrayForallPreserv
 			{Kind: object.IntegerKind, Value: int64(1815)},
 			{Kind: object.IntegerKind, Value: int64(1826)},
 		})},
-		stopOnOneHundredSixtyFourthElement,
+		stopOnOneHundredSixtySixthElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 
@@ -20470,3 +20470,4 @@ func TestStopOnOneHundredSixtySixthElementInsideSixLevelNestedArrayForallPreserv
 		t.Fatalf("context execution stack after six-level nested Array Forall stop = %p, want nil", context.ExecutionStack)
 	}
 }
+
