@@ -11237,3 +11237,11 @@
 - 用户报告 `go test ./... -count=1 -v -timeout 300s` 构建失败，定位到 `vm/vm_test.go:76741`，错误为 struct literal 混用了 keyed 与 unkeyed elements。
 - 修正 Increment 2940 和 2941 两个九轮测试的 outerSource 数组元素：将九个值全部显式写为 `object.Object{Kind: ..., Value: ...}`，不再使用省略类型的复合字面量；保留 128 的 OperandStack 容量。
 - 生产代码未修改。等待用户重新运行全量 Go 测试确认；CI 忽略。
+
+
+## 2026-12-23 — Increments 2940-2941 verified; Increment 2942 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。Increment 2940 和 2941 的九轮 Stop 测试（分别在首元素 11、第二元素 22 触发 Stop）标记 VERIFIED / 100%；不重复运行测试，CI 忽略。
+- 新增 Increment 2942：`TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations`，将第三元素 33 Stop 的覆盖扩展至九轮外层迭代（101、202、303、404、505、606、707、808、909）。
+- 复用既有 `vm/vm_test.go`；内层 fixture [11, 22, 33, 44]；检查 11、22 消费，33 保留，九组 OperandStack 结果、九个 stopped=true、九个 sentinel 97，以及执行栈清理、backing slots 清零和 context execution stack nil。
+- 九轮测试使用 OperandStack 容量 128，并为 outerSource 显式指定 `object.Object{...}` 元素类型，避免此前容量不足及 composite literal 构建错误。生产代码不变，无新增测试文件。
+- Increment 2942 完成度 80%，等待用户本地全量测试验收。
