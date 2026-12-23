@@ -15673,3 +15673,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuses the existing VM test file; no production changes and no new test files; CI ignored.
 - [ ] Await user-provided full-suite result; do not rerun preemptively.
 - Completion: implementation and static review complete; validation pending (80%).
+
+
+## Increment 2874 — VERIFIED / 100%
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；外层 Loop continuation 回归验收。
+- [x] 未重复运行测试；CI 忽略。
+- Completion: 100%.
+
+
+## Increment 2875 — Third-element Stop preserves four-level outer For continuation
+- [x] Added `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterForContinuation` to existing `vm/vm_test.go`, adapting the established second-element For fixture.
+- [x] Expanded the innermost source to 11/22/33/44; callback consumes 11 and 22, triggers Stop on 33, and skips 44.
+- [x] Verifies both outer For iterations, retained current element 33, stopped result, following sentinel, exact operand ordering, and execution-stack cleanup.
+- [x] Reuses the existing VM test file; no production changes and no new test files; CI ignored.
+- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- Completion: implementation and static review complete; validation pending (80%).
