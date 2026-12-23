@@ -11411,3 +11411,11 @@
 - 保持内层 fixture [11, 22, 33, 44]；验证触发 Stop 的 11 保留、后续内层值未消费；断言十六组（128 个对象）OperandStack 精确顺序、十六个 stopped=true、十六个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack nil。
 - 复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。本轮未运行 Go 测试，等待用户本地全量验收；忽略 CI。
 - Increment 2962 完成度：80%（测试及计划/状态/日志已提交，运行验收待反馈）。
+
+
+## 2026-12-23 — Increment 2962 verified; Increment 2963 implemented
+- 用户确认本地全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2962（六层嵌套 Array Forall 首元素 11 Stop，十六轮外层迭代）标记 VERIFIED / 100%，不重复运行测试，CI 忽略。
+- 新增 Increment 2963：`TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSeventeenOuterIterations`，将首元素 11 Stop 的覆盖从十六轮扩展至十七轮，新增外层值 1717。
+- 保持内层 fixture [11, 22, 33, 44]；验证触发 Stop 的 11 保留、后续内层值未消费；断言十七组（136 个对象）OperandStack 精确顺序、十七个 stopped=true、十七个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack nil。
+- 测试 OperandStack 容量调整为 256，避免 136 个预期结果受容量限制。复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- 本轮未运行 Go 测试，等待用户本地全量验收；忽略 CI。Increment 2963 完成度：80%。
