@@ -19309,3 +19309,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态核验累计源数组 275 个元素，末尾保留 3014 并追加 3025，触发目标为 3025。
 - [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行测试，CI 结果忽略。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
+
+
+## Increment 3261 — 六层嵌套 Array Forall 第 283 个元素 Stop（验证完成）
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 覆盖第 283 个内层元素 Stop（3113），保留前 282 个源元素、六层嵌套和 21 轮外围迭代。
+- [x] 修复第 282/283 个回归中 Stop procedure 变量引用错误。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行，CI 忽略。
+- **状态：VERIFIED / 100%。**
+
+## Increment 3262 — 六层嵌套 Array Forall 第 284 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 284 个内层元素 Stop（3124），保留前 283 个源元素。
+- [x] 保留六层嵌套、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 静态核验累计源数组 284 个元素，末尾序列为 3080/3091/3102/3113/3124，Stop 目标及预期栈值均为 3124。
+- [x] 复用既有 VM 回归测试文件；无新增测试文件、fixture 或生产代码修改。
+- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行，CI 忽略。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
