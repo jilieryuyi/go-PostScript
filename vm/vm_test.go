@@ -83471,7 +83471,7 @@ func TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesTwentyOneOute
 
 
 func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(256, 4, 1024)
+	context, err := NewExecutionContext(256, 4, 4096)
 	if err != nil {
 		t.Fatal(err)
 	}
