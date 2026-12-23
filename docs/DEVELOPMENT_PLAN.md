@@ -9926,15 +9926,25 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 360 个元素 Stop（3960）回归，保留此前完整源序列及外围 21 次迭代。
 - [x] 保留 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。
 - [x] 复用既有 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改。
-- [ ] 等待用户全量 Go 测试反馈；不重复执行，不参考 CI。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；未重复执行，CI 忽略。
 - 测试提交：`8284e0e6ddf98556eacb21e3f0452050095adc10`。
-- 完成度：90%（实现和静态结构检查完成，运行验证待反馈）。
+- 完成度：100%。
 
 ## Increment 3302 — 六层嵌套 Array forall 第 361 个元素 Stop
 - [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 361 个元素 Stop（3971）回归，保留此前完整源序列。
 - [x] 保留六层嵌套、外围 21 次迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
 - [x] 静态核验源数组共 353 项，末尾五项为 3927、3938、3949、3960、3971；触发值及最终栈值为 3971。
 - [x] 复用既有 VM 回归测试文件；无新增测试文件、fixture 或生产代码修改。
-- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行，CI 忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；未重复执行，CI 忽略。
 - 测试提交：`39de2ae6aadf5ba7e37bb41a124dbe0b656c1099`。
+- 完成度：100%.
+
+
+## Increment 3303 — 六层嵌套 Array forall 第 362 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 362 个元素 Stop（3982）回归，保留此前完整源序列。
+- [x] 保留六层嵌套、外围 21 次迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
+- [x] 静态核验源数组共 354 项，末尾五项为 3938、3949、3960、3971、3982；触发值及最终栈值为 3982。
+- [x] 复用既有 VM 回归测试文件；无新增测试文件、fixture 或生产代码修改。
+- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行，CI 忽略。
+- 测试提交：待提交。
 - 完成度：90%（实现和静态结构检查完成，运行验证待反馈）。
