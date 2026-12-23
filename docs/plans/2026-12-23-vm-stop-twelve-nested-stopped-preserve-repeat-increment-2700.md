@@ -9,7 +9,7 @@ Verify that `stop` is caught by the innermost of twelve nested `stopped` operato
 - [x] Assert the innermost procedure tail is discarded, the outer eleven scopes return false with sentinels in order, and repeat resumes twice (25 operands per iteration; 50 total).
 - [x] Assert operand ordering, empty execution stack, zeroed backing slots, and cleared context execution-stack reference.
 - [x] Reuse existing VM test file; no fixture or production code added.
-- [ ] Await user Go test feedback; CI ignored.
+- [x] User reports full `go test ./... -count=1 -v -timeout 300s` passed; runtime verification complete. CI ignored.
 
 ## Status
-Regression authored and statically reviewed; runtime verification pending.
+Completed; 100%. Regression authored, statically reviewed, and runtime verified by the user's passing full Go test suite.
