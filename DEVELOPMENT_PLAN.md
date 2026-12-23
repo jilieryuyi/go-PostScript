@@ -14179,3 +14179,23 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划：docs/plans/2026-12-23-dictionary-readonly-lookup-mutation-increment-2759.md。
 - 测试提交：ec957c3c936a9db0c129ae2a764e0d4fac0f0814。
 - 完成度：静态审查与回归用例已提交，运行验证待反馈（约 90%）。
+
+
+## Increment 2759 — 只读字典 get/known 与 put/undef 权限边界
+- [x] 审查 operatorGet/operatorKnown/operatorPut/operatorUndef，确认操作符依赖 Dictionary.Get/Put/Delete 的访问权限检查。
+- [x] 在 vm/vm_test.go 新增 TestReadOnlyDictionaryGetKnownAllowAndPutUndefReject：get/known 成功读取；put/undef 拒绝写入并保留字典内容、ReadOnly 属性及失败操作数。
+- [x] 用户反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；未重复运行。
+- [x] 无需生产代码修改，无新增测试文件。
+- [x] 计划：docs/plans/2026-12-23-dictionary-readonly-lookup-mutation-increment-2759.md。
+- 测试提交：ec957c3c936a9db0c129ae2a764e0d4fac0f0814。
+- 完成度：100%。
+
+## Increment 2760 — 字典操作符拒绝不可读字符串键
+- [x] 审查 normalizeRuntimeDictionaryKey 及 load/where/store/get/known/put/undef 七条操作符路径。
+- [x] 新增 TestDictionaryOperatorsRejectUnreadableStringKeysAtomically，覆盖 ExecuteOnly 和 NoAccess 字符串键及七个字典操作符。
+- [x] 验证访问失败不消费操作数、不修改字典内容或字典访问模式。
+- [x] 复用 vm/vm_test.go；未修改生产代码、未新增测试文件。
+- [ ] 等待用户反馈 go test ./... -count=1 -v -timeout 300s；不重复执行用户已运行的测试，忽略 CI。
+- 计划：docs/plans/2026-12-23-dictionary-unreadable-string-key-increment-2760.md。
+- 测试提交：70d221f3fc1f44a782c6ac8c84e616ef4ae5e225。
+- 完成度：测试实现和静态审查完成，运行验证待反馈（约 90%）。
