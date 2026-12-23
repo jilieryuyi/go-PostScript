@@ -11491,3 +11491,8 @@
 
 
 2026-12-23 — Increment 2981 implemented: extended six-level nested Array Forall third-element Stop regression to twenty-one outer iterations (101 through 2121), with 168 expected OperandStack objects and execution-stack cleanup assertions. Reused vm/vm_test.go; no production changes or new test files. Validation pending (80%); CI ignored.
+
+
+2026-12-23 — User reported `go test ./... -count=1 -v -timeout 300s` fully passed after Increment 2981. Marked Increments 2978–2981 VERIFIED / 100%; no rerun performed, CI ignored.
+
+2026-12-23 — Increment 2982 implemented: added six-level nested Array Forall fourth-element Stop regression across twenty-one outer iterations (101 through 2121), with 168 expected OperandStack objects and execution-stack cleanup assertions. Reused vm/vm_test.go; no production changes or new test files. Validation pending (80%); CI ignored.

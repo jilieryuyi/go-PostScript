@@ -7901,23 +7901,29 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Preserves Stop-triggering value 33, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files. User-reported full-suite passed; no rerun. CI ignored.
 
 
-## Increment 2978 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2978 — VERIFIED / 100%
 - Added the twenty-iteration fourth-element Stop regression to existing `vm/vm_test.go`; explicit 160-object OperandStack expectation.
-- Preserves Stop-triggering value 44, corrected work budget, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files. Await user-reported full-suite validation; CI ignored.
+- Preserves Stop-triggering value 44, corrected work budget, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files. User reported full-suite passed; no rerun performed. CI ignored.
 
 
-## Increment 2979 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2979 — VERIFIED / 100%
 - Added the twenty-one-iteration first-element Stop regression to existing `vm/vm_test.go`; dynamic exact expectation covers 168 OperandStack objects.
-- Preserves Stop-triggering value 11, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files. Await user-reported full-suite validation; CI ignored.
+- Preserves Stop-triggering value 11, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files. User reported full-suite passed; no rerun performed. CI ignored.
 
 
-## Increment 2980 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2980 — VERIFIED / 100%
 - Added the twenty-one-iteration second-element Stop regression to existing `vm/vm_test.go`; dynamic exact expectation covers 168 OperandStack objects.
 - Preserves consumption of 11 and Stop-triggering value 22, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files.
-- Await user-reported full-suite validation; CI ignored.
+- User reported full-suite passed; no rerun performed. CI ignored.
 
 
-## Increment 2981 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2981 — VERIFIED / 100%
 - Added the twenty-one-iteration third-element Stop regression to existing `vm/vm_test.go`; dynamic exact expectation covers 168 OperandStack objects.
 - Preserves consumption of 11 and 22 and Stop-triggering value 33, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files.
+- User reported full-suite passed; no rerun performed. CI ignored.
+
+
+## Increment 2982 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the twenty-one-iteration fourth-element Stop regression to existing `vm/vm_test.go`; dynamic exact expectation covers 168 OperandStack objects.
+- Preserves consumption of 11, 22, and 33 and Stop-triggering value 44, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files.
 - Await user-reported full-suite validation; CI ignored.
