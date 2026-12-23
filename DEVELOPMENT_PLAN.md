@@ -15102,3 +15102,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
 - 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
+
+## Increment 2837 — stop inside nested Dictionary Forall preserves outer Dictionary Forall
+
+- [x] 用户确认 Increment 2836 的 String/Dictionary 反向嵌套 Stop 回归后，全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
+- [x] 补齐同类型 Dictionary/Dictionary 嵌套：外层 Dictionary Forall 每轮执行内层 Dictionary Forall。
+- [x] 内层字典第二个 value（82）触发 Stop；stopped 捕获后外层字典必须继续下一 entry。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedDictionaryForallPreservesOuterDictionaryForallContinuation`，断言外层 key/value、内层完整 key/value 序列、stopped true 和后续操作数。
+- [x] 检查 OperandStack 精确内容、ExecutionStack 为空、backing slots 清零及 context execution stack 恢复。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
