@@ -11105,3 +11105,11 @@
 - 保持内层 fixture 为 [11, 22, 33, 44]，仅以首元素 11 作为 Stop 条件；断言四轮 OperandStack 精确顺序、stopped=true、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
 - 复用现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；本轮不运行测试，等待用户全量验收；CI 忽略。
 - Increment 2926 完成度：80%（测试已添加，静态审查完成，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2926 verified; Increment 2927 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2926（六层嵌套 Array Forall 首元素 11 Stop，四个外层迭代）标记 VERIFIED / 100%，不重复运行测试，CI 忽略。
+- 新增 Increment 2927：`TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesFiveOuterIterations`，在同样六层嵌套首元素 Stop 场景中，将外层 Array Forall 续执行覆盖从四轮扩展到五轮，源值为 101、202、303、404、505。
+- 保持内层 fixture [11, 22, 33, 44]，断言五轮 OperandStack 完整顺序、stopped=true、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 复用现有 `vm/vm_test.go`；无生产代码修改、无新增测试文件。静态检查确认测试函数唯一、五个源值与五组期望结果、五个 Stop 标记和 sentinel、fixture 与清理断言一致。本轮不运行测试，等待用户全量验收；CI 忽略。
+- Increment 2927 完成度：80%（测试已添加并静态审查，运行验证待用户反馈）。
