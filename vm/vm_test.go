@@ -58323,7 +58323,7 @@ func TestStopInsideForallRepeatAndLoopAcrossTwelveStoppedScopesPreservesOuterLoo
 
 
 func TestStopInsideForallRepeatAndLoopAcrossDeeperStoppedScopesPreservesOuterLoop(t *testing.T) {
-	for _, depth := range []int{13, 16, 32, 64, 128, 256, 512} {
+	for _, depth := range []int{13, 16, 32, 64, 128, 256, 512, 1024} {
 		t.Run(fmt.Sprintf("depth_%d", depth), func(t *testing.T) {
 			context, err := NewExecutionContext(4096, 4, 1048576)
 			if err != nil {
