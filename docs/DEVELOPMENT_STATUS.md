@@ -10265,3 +10265,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 复用 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改。
 - 等待用户全量 Go 测试反馈；不重复执行，不参考 CI。
 - 测试提交：`026d567f14032367a86eaa81f2fa71d3aa62da11`。
+
+## Increment 3300 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 359 个元素（3949）触发 Stop，保留此前完整源序列及外围 21 次迭代。
+- 已静态核验源数组共 351 项、末尾五项为 3905/3916/3927/3938/3949，触发值和最终栈值均为 3949。
+- 复用 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改。
+- 等待用户全量 Go 测试反馈；不重复执行，不参考 CI。
+- 测试提交：`d2fbb3b66897b247110194fc3d9087f282f40c5e`。
+
+## Increment 3299 — VALIDATION PENDING / 90%
+- 第 358 个元素（3938）Stop 回归已提交，但本轮尚未收到该增量的全量测试通过反馈。
+- 保持待验证状态，不推断测试通过；测试提交：`026d567f14032367a86eaa81f2fa71d3aa62da11`。
