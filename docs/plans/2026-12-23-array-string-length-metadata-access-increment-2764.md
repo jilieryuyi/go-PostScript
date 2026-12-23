@@ -17,9 +17,9 @@ Increment 2761 established that dictionary length/capacity are public metadata, 
 - [x] Audited the Array and String branches of `arrayLength`: both use Len metadata and do not read contents.
 - [x] Added `TestArrayAndStringLengthMetadataAvailableAcrossAccessModes`, covering both types and all four access modes.
 - [x] Verified in the regression that `get` remains available for ReadWrite/ReadOnly and rejected atomically for ExecuteOnly/NoAccess.
-- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`; do not rerun it here.
+- [x] User confirmed the full `go test ./... -count=1 -v -timeout 300s` suite passed; no rerun.
 - Test commit: `e136ec33d8a2eaa146a7b451f878635d1c4b4e2f`.
-- Completion: regression coverage committed; runtime validation pending (about 90%).
+- Completion: 100% (regression coverage and user-reported full-suite validation).
 
 ## Constraints
 
