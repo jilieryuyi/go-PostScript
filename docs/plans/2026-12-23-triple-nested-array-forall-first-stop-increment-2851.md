@@ -19,4 +19,4 @@ The nested procedure literal is not invoked automatically by the VM. The middle 
 - [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2851 验收 VERIFIED / 100%，不重复运行。
 - [x] CI 忽略。
 - 完成度：100%。
-- Status: implementation and static review complete; runtime verification pending (about 90%).
+- Status: VERIFIED / 100%; user confirmed the corrected full Go test suite passed. No rerun performed.
