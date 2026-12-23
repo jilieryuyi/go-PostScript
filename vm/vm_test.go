@@ -60602,3 +60602,75 @@ func TestDictionaryOperatorsRejectUnreadableStringKeysAtomically(t *testing.T) {
 		}
 	}
 }
+
+
+func TestDictionaryLengthOperatorsRequireReadableAccessAtomically(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, mode := range []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
+		mode := mode
+		for _, operator := range []struct {
+			name string
+			run  func(*ExecutionContext) error
+			want int64
+		}{
+			{name: "length", run: operatorLength, want: 1},
+			{name: "maxlength", run: operatorMaxLength, want: 3},
+		} {
+			operator := operator
+			t.Run(fmt.Sprintf("%s/access-%d", operator.name, mode), func(t *testing.T) {
+				dictionary, err := object.NewDictionary(3)
+				if err != nil {
+					t.Fatal(err)
+				}
+				key := object.Object{Kind: object.LiteralNameKind, Value: "length-entry"}
+				if err := dictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(8)}); err != nil {
+					t.Fatal(err)
+				}
+				if err := dictionary.SetAccess(mode); err != nil {
+					t.Fatal(err)
+				}
+				dictionaryObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+				context, err := NewExecutionContext(4, 2, 20)
+				if err != nil {
+					t.Fatal(err)
+				}
+				sentinel := object.Object{Kind: object.IntegerKind, Value: int64(91)}
+				for _, operand := range []object.Object{sentinel, dictionaryObject} {
+					if err := context.OperandStack.Push(operand); err != nil {
+						t.Fatal(err)
+					}
+				}
+				beforeOperands := cloneObjectSliceForTest(context.OperandStack.values)
+				beforeLength, beforeCapacity, beforeAccess := dictionary.Len(), dictionary.Capacity(), dictionary.Access()
+				err = operator.run(context)
+				readable := mode == object.ReadWrite || mode == object.ReadOnly
+				if readable {
+					if err != nil {
+						t.Fatalf("%s rejected readable dictionary access %d: %v", operator.name, mode, err)
+					}
+					if context.OperandStack.Len() != 2 {
+						t.Fatalf("%s result stack depth = %d; want sentinel and result", operator.name, context.OperandStack.Len())
+					}
+					result, peekErr := context.OperandStack.Peek(0)
+					if peekErr != nil || result.Kind != object.IntegerKind || result.Value != operator.want {
+						t.Fatalf("%s result = %#v, %v; want %d", operator.name, result, peekErr, operator.want)
+					}
+					remaining, peekErr := context.OperandStack.Peek(1)
+					if peekErr != nil || remaining.Kind != sentinel.Kind || remaining.Value != sentinel.Value {
+						t.Fatalf("%s changed lower sentinel: %#v, %v", operator.name, remaining, peekErr)
+					}
+				} else {
+					if err == nil {
+						t.Fatalf("%s accepted unreadable dictionary access %d", operator.name, mode)
+					}
+					if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+						t.Fatalf("%s failure changed operands: before=%#v after=%#v", operator.name, beforeOperands, context.OperandStack.values)
+					}
+				}
+				if dictionary.Len() != beforeLength || dictionary.Capacity() != beforeCapacity || dictionary.Access() != beforeAccess {
+					t.Fatalf("%s changed dictionary state: len=%d capacity=%d access=%d", operator.name, dictionary.Len(), dictionary.Capacity(), dictionary.Access())
+				}
+			})
+		}
+	}
+}
