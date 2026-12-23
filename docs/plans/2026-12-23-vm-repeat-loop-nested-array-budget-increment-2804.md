@@ -21,9 +21,13 @@ Existing tests cover Repeat/Loop simultaneous continuations exhausting the budge
 ## Checklist
 - [x] Confirm Increment 2803 full-suite test feedback without rerunning.
 - [x] Audit existing Repeat/Loop mixed-marker and individual nested-array budget tests.
-- [ ] Add focused nested-array budget regression for simultaneous Repeat and Loop continuations.
-- [ ] Statically review exact budget and cleanup assertions.
+- [x] Add `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsRepeatLoopScopesAndAllowsReuse` to existing `vm/vm_test.go`.
+- [x] Statically review exact budget accounting, partial-array ordering, both continuation cleanup, backing-slot clearing, caller stack/sentinel restoration, guard release and interpreter reuse.
 - [ ] Await user full-suite validation.
 
 ## Status
-Plan created; implementation pending.
+Regression committed and statically reviewed; runtime verification pending.
+
+
+## Commit
+- Test implementation: `134378eea3f4d83affa2b7fe9f1f3794b2e56015`.
