@@ -15,12 +15,12 @@ Audit partial progress and recovery semantics when a nested executable array enc
 
 ## Checklist
 
-- [ ] Inspect Execute's ordinary-error and operator-error cleanup paths.
-- [ ] Inventory nested-array error, NoAccess, overflow, and budget exhaustion tests.
-- [ ] Identify a concrete missing recovery assertion, if any.
-- [ ] Add regression coverage to existing `vm/vm_test.go` only when justified.
-- [ ] Update `DEVELOPMENT_PLAN.md` and this archive.
-- [ ] Await user-reported full test feedback; do not rerun an already reported successful full suite.
+- [x] Inspected Execute's ordinary-error and operator-error cleanup paths; ordinary language/operator errors preserve live operand effects, while deferred cleanup clears pending execution work and restores context attachment/guard.
+- [x] Inventoried nested-array NoAccess, overflow, budget exhaustion, ordinary error, and operator-error coverage; no dedicated nested executable-array runtime-error regression existed.
+- [x] Identified the missing nested runtime-error assertion for both undefined-name and operator-error paths.
+- [x] Added `TestExecuteNestedExecutableArrayRuntimeErrorsPreserveProgressAndAllowReuse` to existing `vm/vm_test.go`, with undefined-name and operator-error subtests; verifies completed operands, cleared pending work/backing slots, restored guard/context, and no replay after interpreter reuse.
+- [x] Updated `DEVELOPMENT_PLAN.md` and this archive.
+- [ ] Await user-reported full `go test ./... -count=1 -v -timeout 300s` after this new regression; do not rerun the already reported earlier successful suite.
 - [ ] Ignore CI results.
 
 ## Constraints
@@ -31,4 +31,6 @@ Audit partial progress and recovery semantics when a nested executable array enc
 
 ## Status
 
-Planned; 0% complete.
+Regression committed; awaiting user test feedback. Approximately 85% complete.
+
+- Test commit: `7fa553015a58d9b9373a10c4239831902469ae4c`.
