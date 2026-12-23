@@ -13320,3 +13320,10 @@
 - 在既有 `vm/vm_forall_stop_regression_test.go` 追加六层嵌套 Array Forall 第 489 个内层元素 Stop（5379）用例，保留此前全部 488 个源元素并追加 5379。
 - 沿用 21 次外围迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - Increment 3416 当前 IMPLEMENTED / VALIDATION PENDING / 90%；CI 忽略。
+
+
+## 2026-12-24 — Increment 3416 verification and Increment 3417 implementation
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，Increment 3416（5379）标记 VERIFIED / 100%。
+- 在既有 `vm/vm_forall_stop_regression_test.go` 追加六层嵌套 Array Forall 第 490 个内层元素 Stop（5390）用例，保留此前全部 489 个源元素并追加 5390。
+- 沿用 21 次外围迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- Increment 3417 当前 IMPLEMENTED / VALIDATION PENDING / 90%；CI 忽略。
