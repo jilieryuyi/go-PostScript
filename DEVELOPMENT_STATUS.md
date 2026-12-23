@@ -8021,6 +8021,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 已在 `vm/vm_test.go` 添加六层嵌套 Array Forall 第三十二元素 Stop（352）跨二十一轮外围迭代回归。
 - [x] 覆盖前三十一个元素消费、352 保留、168 个 OperandStack 对象及 stopped/sentinel/执行栈和 backing slots 清理。
 - [x] 无生产代码修改、无新增测试文件；CI 忽略。
+- [x] 修复函数体拼接错误；从完整的 3093 回归用例克隆出完整函数，避免函数声明落入未闭合复合字面量。
 - [ ] 等待用户反馈全量 Go 测试结果。
 
 ## Increment 3011 — IMPLEMENTED / VALIDATION PENDING (80%)
@@ -8386,7 +8387,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第一百一十四个元素 Stop（1254）跨二十一轮外围迭代回归验证通过。
 - 测试保留在 `vm/vm_forall_stop_regression_test.go`；无生产代码修改、无新增测试文件。CI 结果忽略。
 
-## Increment 3094 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 3094 — IMPLEMENTED / BUILD FIX APPLIED; TEST VALIDATION PENDING (80%)
 - [x] 新增第一百一十五个元素 Stop（1265）跨二十一轮外围迭代回归，保留前一百一十四个元素（11..1254）。
 - [x] 覆盖 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。
 - [x] 复用 `vm/vm_forall_stop_regression_test.go`，无生产代码修改、无新增测试文件；CI 忽略。
