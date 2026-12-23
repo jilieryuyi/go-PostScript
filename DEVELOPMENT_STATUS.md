@@ -7091,3 +7091,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户全量 Go 测试反馈。
 - 测试提交：`354720e38968e57d1215a22e63a863b0405acafb`。
 - 完成度：约 90%。
+
+
+## Increment 2807 — VALIDATION FOLLOW-UP
+- [x] 修复 Forall+Loop 与 Forall+Stopped 对 operand stack 索引 0 的错误预期：显式 `pop` 后，索引 0 是 nested-array 首值（分别为 287000、288000）。
+- [x] 保留部分结果顺序、预算耗尽、执行栈/backing slot 清理、caller stack 恢复、guard 释放及 interpreter reuse 断言。
+- [ ] 等待用户重新反馈全量测试。
+- 修复提交：`d9ab2c12ebedcd10c6aeb6557c8f54fd1cf3cac1`。
