@@ -58207,3 +58207,104 @@ func TestStopInsideRepeatAndLoopAcrossTwelveStoppedScopesPreservesOuterLoop(t *t
 		t.Fatalf("context execution stack after nested stop/repeat/loop = %p, want nil", context.ExecutionStack)
 	}
 }
+
+func TestStopInsideForallRepeatAndLoopAcrossTwelveStoppedScopesPreservesOuterLoop(t *testing.T) {
+	context, err := NewExecutionContext(128, 4, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(5)}, // Side effect survives stop.
+		{Kind: object.NameKind, Value: "stop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(902)}, // Discarded with the forall continuation.
+	}}
+	innerLoopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.IntegerKind, Value: int64(2)},
+		})},
+		forallBody,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(906)}, // Discarded when stop unwinds the inner loop.
+	}}
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerLoopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(903)}, // Discarded when stop unwinds repeat.
+	}}
+	innermostStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		repeatBody,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(904)}, // Discarded by stop.
+	}}
+	nestedStoppedBody := innermostStoppedBody
+	// Eleven inner stopped scopes plus the outermost stopped below make
+	// twelve total. Stop unwinds forall, inner loop and repeat to the
+	// innermost stopped marker, while preserving the enclosing outer loop.
+	for level := int64(2); level <= 12; level++ {
+		nestedStoppedBody = object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+			nestedStoppedBody,
+			{Kind: object.NameKind, Value: "stopped", Executable: true},
+			{Kind: object.IntegerKind, Value: 20 + level},
+		}}
+	}
+	outerLoopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		nestedStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true}, // Twelfth stopped scope.
+		{Kind: object.IntegerKind, Value: int64(18)}, // Proves the outer loop continuation survived.
+		{Kind: object.NameKind, Value: "exit", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(905)}, // Discarded by outer loop exit.
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		outerLoopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(7)}, // Runs after the outer loop exits.
+	}}); err != nil {
+		t.Fatalf("stop through forall/repeat/inner loop and twelve stopped scopes: %v", err)
+	}
+
+	// The first forall item and the side effect before stop survive. The
+	// stop discards forall's remaining iteration, the inner loop and repeat;
+	// the innermost stopped returns true and eleven outer scopes return false.
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(5)},
+		{Kind: object.BooleanKind, Value: true},
+	}
+	for level := int64(2); level <= 12; level++ {
+		want = append(want,
+			object.Object{Kind: object.IntegerKind, Value: 20 + level},
+			object.Object{Kind: object.BooleanKind, Value: false},
+		)
+	}
+	want = append(want,
+		object.Object{Kind: object.IntegerKind, Value: int64(18)},
+		object.Object{Kind: object.IntegerKind, Value: int64(7)},
+	)
+	if got := context.OperandStack.Len(); got != len(want) {
+		t.Fatalf("operand depth after stop through forall/repeat/loop and twelve stopped scopes = %d, want %d", got, len(want))
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.At(index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d after stop through forall/repeat/loop and twelve stopped scopes = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after nested stop/forall/repeat/loop = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained stop/forall/repeat/loop marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after nested stop/forall/repeat/loop = %p, want nil", context.ExecutionStack)
+	}
+}
