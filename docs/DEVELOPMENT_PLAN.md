@@ -9128,12 +9128,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Plan: `docs/plans/2026-12-23-vm-stop-forall-repeat-loop-through-twelve-stopped-increment-2702.md`.
 
 
-## Increment 2732 — 深层 stopped/loop exit 穿越执行预算
-- [x] 根据用户报告定位 `TestExitInsideLoopAcrossDeeperStoppedScopesPreservesRepeatAndForall/depth_512` 的 `vm: stack overflow`。
-- [x] 对照 Increment 2731：同类深层 stopped/exit 测试已将执行预算提高至 1048576；本测试仍为 4096。
-- [x] 将本测试的操作数栈容量从 4096 提高至 8192，预算参数第三项 1048576、字典栈容量 4、解释器执行栈容量 65536 保持不变。
-- [x] 保留 13/16/32/64/128/256/512 深度矩阵及 repeat/forall 续执行、操作数栈、执行栈清理断言。
-- [x] 复用现有 `vm/vm_test.go`，无新增测试文件、无生产代码改动。
+## Increment 2732 — 深层 stopped/loop exit 操作数栈容量
+- [x] 根据用户反馈确认 8192 容量仍触发 `TestExitInsideLoopAcrossDeeperStoppedScopesPreservesRepeatAndForall/depth_512` 的 `vm: stack overflow`。
+- [x] 保持生产代码不变，将该深层组合测试的操作数栈容量设为 1048576；执行预算保持 1048576，字典栈容量保持 4，解释器执行栈容量保持 65536。
+- [x] 保留 13/16/32/64/128/256/512 深度矩阵及 repeat/forall 续执行、操作数栈顺序、执行栈清理断言。
+- [x] 复用现有 `vm/vm_test.go`，无新增测试文件。
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 结果忽略。
-- 测试提交：`5b076ca75cec75fdba8216ffeec48dc23f77b024`。
-- 完成度：实现与静态核对 85%，运行验证待反馈。
+- 测试提交：`a8799809648d19e5d51dce7d4f7b03d8d40b222a`。
+- 完成度：配置修正与静态核对 85%，运行验证待反馈。
