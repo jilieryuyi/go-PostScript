@@ -76395,15 +76395,15 @@ func TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesNineOuterIter
 		{Kind: object.IntegerKind, Value: int64(97)},
 	}}
 	outerSource := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
-		{Kind: object.IntegerKind, Value: int64(101)},
-		{Kind: object.IntegerKind, Value: int64(202)},
-		{Kind: object.IntegerKind, Value: int64(303)},
-		{Kind: object.IntegerKind, Value: int64(404)},
-		{Kind: object.IntegerKind, Value: int64(505)},
-		{Kind: object.IntegerKind, Value: int64(606)},
-		{Kind: object.IntegerKind, Value: int64(707)},
-		{Kind: object.IntegerKind, Value: int64(808)},
-		{Kind: object.IntegerKind, Value: int64(909)},
+		object.Object{Kind: object.IntegerKind, Value: int64(101)},
+		object.Object{Kind: object.IntegerKind, Value: int64(202)},
+		object.Object{Kind: object.IntegerKind, Value: int64(303)},
+		object.Object{Kind: object.IntegerKind, Value: int64(404)},
+		object.Object{Kind: object.IntegerKind, Value: int64(505)},
+		object.Object{Kind: object.IntegerKind, Value: int64(606)},
+		object.Object{Kind: object.IntegerKind, Value: int64(707)},
+		object.Object{Kind: object.IntegerKind, Value: int64(808)},
+		object.Object{Kind: object.IntegerKind, Value: int64(909)},
 	})}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
 		outerSource,
@@ -76730,15 +76730,15 @@ func TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesNineOuterIte
 		{Kind: object.IntegerKind, Value: int64(97)},
 	}}
 	outerSource := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
-		{Kind: object.IntegerKind, Value: int64(101)},
-		{Kind: object.IntegerKind, Value: int64(202)},
-		{Kind: object.IntegerKind, Value: int64(303)},
-		{Kind: object.IntegerKind, Value: int64(404)},
-		{Kind: object.IntegerKind, Value: int64(505)},
-		{Kind: object.IntegerKind, Value: int64(606)},
-		{Kind: object.IntegerKind, Value: int64(707)},
-		{Kind: object.IntegerKind, Value: int64(808)},
-		{Kind: object.IntegerKind, Value: int64(909)},
+		object.Object{Kind: object.IntegerKind, Value: int64(101)},
+		object.Object{Kind: object.IntegerKind, Value: int64(202)},
+		object.Object{Kind: object.IntegerKind, Value: int64(303)},
+		object.Object{Kind: object.IntegerKind, Value: int64(404)},
+		object.Object{Kind: object.IntegerKind, Value: int64(505)},
+		object.Object{Kind: object.IntegerKind, Value: int64(606)},
+		object.Object{Kind: object.IntegerKind, Value: int64(707)},
+		object.Object{Kind: object.IntegerKind, Value: int64(808)},
+		object.Object{Kind: object.IntegerKind, Value: int64(909)},
 	})}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
 		outerSource,
