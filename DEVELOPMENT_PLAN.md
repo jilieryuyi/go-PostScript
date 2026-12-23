@@ -14295,7 +14295,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 新增回归测试，覆盖数组/字符串错误类型载荷和 nil 载荷。
 - [x] 验证失败时操作数栈保持原样；有效对象的 xcheck 与访问模式无关的既有语义保持不变。
 - [x] 复用 `vm/vm_test.go`，无新增测试文件。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；验证完成，不重复运行，忽略 CI。
 - 计划：`docs/plans/2026-12-23-xcheck-malformed-composite-validation-increment-2768.md`。
 - 生产提交：`61f3c37c9afd64e68ca10917497ee3ff92106a32`；测试提交：`7c984a2ca2bf3335f8b820f8d29dad51ac122c79`。
-- 完成度：实现与静态审查完成，运行验证待反馈（约 90%）。
+- 完成度：100%。
+
+## Increment 2769 — rcheck/wcheck 畸形复合对象载荷矩阵
+- [x] 审计确认生产代码已对 Array、String、Dictionary、File 四种载荷执行具体类型与非 nil 校验。
+- [x] 扩展回归测试，覆盖四种类型的错误类型载荷与 nil 载荷。
+- [x] 对 rcheck/wcheck 两个操作符分别执行全部用例，断言返回错误且完整操作数栈不变。
+- [x] 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- 计划：`docs/plans/2026-12-23-rcheck-wcheck-malformed-composite-matrix-increment-2769.md`。
+- 测试提交：`79337d00d8a81c6681449bbc4ac408349602152d`。
+- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
