@@ -14,3 +14,4 @@ Verify that `exit` targets the nearest repeat marker nested beneath twelve stopp
 
 ## Status
 Regression authored and statically reviewed; runtime verification pending.
+- Follow-up static review corrected the test construction to exactly twelve stopped operators; commit: `d13e8c55f218ee29f98fca6dfcb434c44ba0de3c`.
