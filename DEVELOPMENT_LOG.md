@@ -10439,3 +10439,12 @@
 - 无生产代码修改、无新增测试文件；Increment 2806 全量测试等待用户反馈，未自行运行。CI 忽略。
 - 测试提交：`20f368e08cccd0733c73e472c661ed28137ed744`。
 - 计划：`docs/plans/2026-12-23-vm-forall-loop-nested-array-budget-increment-2806.md`。
+
+
+## 2026-12-23 — Increment 2806 verified; Increment 2807 implemented
+- 用户确认 Increment 2806 Forall+Loop 双 continuation nested executable-array budget exhaustion 回归后，全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。标记 Increment 2806 为 100%，未重复运行测试，忽略 CI。
+- 审查 Forall、Stopped 的 nested-array 错误/预算覆盖及 Forall+Loop 组合回归，补齐 Forall + Stopped 同时活跃时在 nested-array 扩展期间耗尽预算的组合测试。
+- 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallStoppedScopesAndAllowsReuse`，验证精确预算、部分数组结果顺序、双 scope/backing slots 清理、caller stack/sentinel 恢复、guard 释放及扩充预算后 Interpreter reuse。
+- 无生产代码修改、无新增测试文件；Increment 2807 全量测试等待用户反馈，未自行运行。CI 忽略。
+- 测试提交：`6b8368b2051e1b1e37766a979d23a0773c5ea557`。
+- 计划：`docs/plans/2026-12-23-vm-forall-stopped-nested-array-budget-increment-2807.md`。
