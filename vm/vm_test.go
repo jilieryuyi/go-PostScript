@@ -60523,7 +60523,7 @@ func TestReadOnlyDictionaryGetKnownAllowAndPutUndefReject(t *testing.T) {
 		}
 		for index, want := range []object.Object{dictionaryObject, key} {
 			got, peekErr := context.OperandStack.At(index)
-			if peekErr != nil || got != want {
+			if peekErr != nil || got.Kind != want.Kind || got.Value != want.Value {
 				t.Fatalf("failed undef operand %d = %#v, %v; want %#v", index, got, peekErr, want)
 			}
 		}
