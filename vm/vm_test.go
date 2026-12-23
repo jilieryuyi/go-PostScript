@@ -62725,3 +62725,108 @@ func TestExecuteNestedExecutableArrayOperatorPanicUnwindsLoopScopeAndAllowsReuse
 	}
 }
 
+func TestExecuteNestedExecutableArrayOperatorPanicUnwindsNestedStoppedScopesAndAllowsReuse(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-2796-nested-stopped-panic", func(*ExecutionContext) error {
+		panic("increment 2796 deliberate nested stopped callback panic")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(16, 4, 96)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(27967)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+	interpreter, err := NewInterpreter(context, registry, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entryDictionaries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	nested := object.Object{
+		Kind:       object.ArrayKind,
+		Executable: true,
+		Value: object.ArrayFrom([]object.Object{
+			{Kind: object.OperatorKind, Value: "increment-2796-nested-stopped-panic"},
+			{Kind: object.IntegerKind, Value: int64(27969)}, // Must not run after the panic.
+		}),
+	}
+	innerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)}, // Keep dict capacity separate from retained result.
+		{Kind: object.NameKind, Value: "dict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(27968)}, // Completed inner stopped-body prefix.
+		nested,
+		{Kind: object.IntegerKind, Value: int64(27970)}, // Must not run after the panic.
+	}}
+	outerStoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(27971)}, // Must not run after the inner panic propagates.
+	}}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		outerStoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(27972)}, // Must not run after the outer panic propagates.
+	}})
+	if err == nil || !strings.Contains(err.Error(), "increment 2796 deliberate nested stopped callback panic") {
+		t.Fatalf("nested executable-array panic across nested stopped scopes = %v, want contextual callback-panic error", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after nested stopped-scope panic = %d, want completed inner prefix only", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(27968) {
+		t.Fatalf("completed inner stopped-body operand after panic = %#v, %v; want 27968", got, peekErr)
+	}
+	if !reflect.DeepEqual(context.DictionaryStack.values, entryDictionaries) {
+		t.Fatalf("dictionary stack after nested stopped-scope panic = %#v, want entry scopes %#v", context.DictionaryStack.values, entryDictionaries)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after nested stopped-scope panic = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained nested stopped marker or executable array after panic: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("nested stopped-scope panic did not restore caller execution stack")
+	}
+	if got := callerStack.Len(); got != 1 {
+		t.Fatalf("caller execution stack depth = %d, want 1", got)
+	}
+	if got := callerStack.values[0]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, want %#v", got, sentinel)
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after nested stopped-scope panic")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(27973)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after nested stopped-scope panic: %v", err)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(27973) {
+		t.Fatalf("interpreter reuse result = %#v, %v; want 27973", got, peekErr)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand depth after interpreter reuse = %d, want 2", got)
+	}
+	if context.ExecutionStack != callerStack || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("interpreter reuse left execution stack attachment, pending work, or guard active")
+	}
+}
+
