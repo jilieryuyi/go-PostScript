@@ -10472,3 +10472,11 @@
 - 新用例验证预算耗尽、部分数组结果、执行栈和 backing slots 清理、caller execution stack 恢复、guard 释放及 interpreter reuse。
 - Increment 2808 等待用户全量测试反馈；本轮未自行运行。
 - 测试提交：`354720e38968e57d1215a22e63a863b0405acafb`。
+
+
+## 2026-12-23 — Forall stack assertion correction (follow-up)
+- 用户再次反馈 Forall+Loop 与 Forall+Stopped 的 operand stack 索引 0 分别为 287000 和 288000。
+- 由此确认 procedure 开头的 `pop` 已移除迭代元素；此前“索引 0 保留迭代元素 1”的断言错误。
+- 修正两个测试为从索引 0 校验 nested-array 部分结果及顺序，保留 `pop` 和其他清理/复用断言。
+- 未修改生产代码、未新增测试文件；本轮未自行运行测试，等待用户重新验证。
+- 修复提交：`d9ab2c12ebedcd10c6aeb6557c8f54fd1cf3cac1`。
