@@ -10652,3 +10652,11 @@
 - 基于已有第二元素 Stop / String Forall 用例复制同一结构，将 innermost 源扩展为 11/22/33/44，回调消费 11、22，在 33 触发 Stop 并跳过 44；验证外层字符串 X、Y 两轮均继续执行。
 - 新增 `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterStringForallContinuation` 至既有 `vm/vm_test.go`，断言 OperandStack 精确顺序、stopped 结果、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
 - 无生产代码修改、无新增测试文件；本轮未运行测试，等待用户全量测试反馈；CI 忽略。
+
+
+## 2026-12-23 — Increment 2872 implemented; Increment 2871 awaiting validation
+- 本轮用户仅要求继续，未提供 Increment 2871 新增测试后的全量测试反馈，因此保留 Increment 2871 为 IMPLEMENTED / VALIDATION PENDING，不将其误标为通过。
+- 延续四层嵌套 Array Forall 第三元素触发 Stop 的 continuation 矩阵，新增 Increment 2872：外层 Dictionary Forall continuation。
+- 基于既有第二元素 Stop / Dictionary Forall fixture，将内层源扩展为 11/22/33/44，回调消费 11、22，在 33 触发 Stop 并跳过 44；验证字典两个 key/value entry 均继续执行。
+- 新增 `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterDictionaryForallContinuation` 至既有 `vm/vm_test.go`，断言 OperandStack 精确顺序、stopped 结果、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 无生产代码修改、无新增测试文件；本轮未运行测试，等待用户全量测试反馈；CI 忽略。
