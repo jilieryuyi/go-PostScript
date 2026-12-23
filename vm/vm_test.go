@@ -47548,6 +47548,101 @@ func TestCompositeAccessRestrictionsPropagateAcrossRuntimeAliases(t *testing.T) 
 	}
 }
 
+func TestAccessRestrictionOperatorsCannotRestoreRevokedPermissions(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	accesses := []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess}
+	operators := []struct {
+		name   string
+		access object.Access
+	}{
+		{name: "readonly", access: object.ReadOnly},
+		{name: "executeonly", access: object.ExecuteOnly},
+		{name: "noaccess", access: object.NoAccess},
+	}
+	makeValue := func(t *testing.T, kind string, access object.Access) (object.Object, func() object.Access) {
+		t.Helper()
+		switch kind {
+		case "procedure":
+			identity := &object.Identity{}
+			if err := identity.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			return object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}, identity.Access
+		case "array":
+			array := object.ArrayFrom(nil)
+			if err := array.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			return object.Object{Kind: object.ArrayKind, Value: array}, array.Access
+		case "string":
+			str := object.StringFromText("x")
+			if err := str.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			return object.Object{Kind: object.StringKind, Value: str}, str.Access
+		case "dictionary":
+			dict, err := object.NewDictionary(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := dict.SetAccess(access); err != nil {
+				t.Fatal(err)
+			}
+			return object.Object{Kind: object.DictionaryKind, Value: dict}, dict.Access
+		default:
+			t.Fatalf("unknown object kind %q", kind)
+			return object.Object{}, nil
+		}
+	}
+	canRestrict := func(current, next object.Access) bool {
+		allowsRead := func(a object.Access) bool { return a == object.ReadWrite || a == object.ReadOnly }
+		allowsWrite := func(a object.Access) bool { return a == object.ReadWrite }
+		allowsExecute := func(a object.Access) bool { return a == object.ReadWrite || a == object.ReadOnly || a == object.ExecuteOnly }
+		return (!allowsRead(next) || allowsRead(current)) &&
+			(!allowsWrite(next) || allowsWrite(current)) &&
+			(!allowsExecute(next) || allowsExecute(current))
+	}
+	for _, kind := range []string{"procedure", "array", "string", "dictionary"} {
+		for _, current := range accesses {
+			for _, operator := range operators {
+				t.Run(kind+"/"+strconv.Itoa(int(current))+"/"+operator.name, func(t *testing.T) {
+					value, currentAccess := makeValue(t, kind, current)
+					context, err := NewExecutionContext(4, 2, 16)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if err := context.OperandStack.Push(value); err != nil {
+						t.Fatal(err)
+					}
+					before := cloneObjectSliceForTest(context.OperandStack.values)
+					err = registry.Execute(operator.name, context)
+					if canRestrict(current, operator.access) {
+						if err != nil {
+							t.Fatalf("%s from access %d: %v", operator.name, current, err)
+						}
+						if got := currentAccess(); got != operator.access {
+							t.Fatalf("access after %s = %d, want %d", operator.name, got, operator.access)
+						}
+						if context.OperandStack.Len() != 1 {
+							t.Fatalf("successful %s changed operand depth to %d", operator.name, context.OperandStack.Len())
+						}
+					} else {
+						if err == nil {
+							t.Fatalf("%s restored permissions from access %d", operator.name, current)
+						}
+						if got := currentAccess(); got != current {
+							t.Fatalf("failed %s changed access from %d to %d", operator.name, current, got)
+						}
+						if !reflect.DeepEqual(context.OperandStack.values, before) {
+							t.Fatalf("failed %s changed operands: got %#v, want %#v", operator.name, context.OperandStack.values, before)
+						}
+					}
+				})
+			}
+		}
+	}
+}
+
 func TestProcedureAccessOperatorsRejectMalformedPayloadAtomically(t *testing.T) {
 	for _, operator := range []string{"readonly", "executeonly", "noaccess", "xcheck", "rcheck", "wcheck"} {
 		t.Run(operator, func(t *testing.T) {
