@@ -7591,10 +7591,20 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: 100%.
 
 
-## Increment 2935 — IMPLEMENTED / VALIDATION PENDING
+## Increment 2935 — VERIFIED / 100%
 - [x] Added `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSevenOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers Stop on the fourth inner element 44 and seven outer Array Forall iterations (101, 202, 303, 404, 505, 606, 707).
 - [x] Retains fixture [11, 22, 33, 44]; expected stack verifies 11, 22, and 33 are consumed and 44 is retained for each outer iteration.
+- [x] Asserts seven stopped results, seven sentinels 97, exact OperandStack sequence, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] No production changes and no new test files; source-level consistency checks passed; CI ignored.
+- [x] Await user-provided full-suite validation; do not rerun preemptively.
+- Completion: 100%.
+
+
+## Increment 2936 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSevenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers Stop on the first inner element 11 and seven outer Array Forall iterations (101, 202, 303, 404, 505, 606, 707).
+- [x] Retains fixture [11, 22, 33, 44]; expected stack verifies the Stop-triggering value 11 remains and subsequent inner values are not consumed for each outer iteration.
 - [x] Asserts seven stopped results, seven sentinels 97, exact OperandStack sequence, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; source-level consistency checks passed; CI ignored.
 - [ ] Await user-provided full-suite validation; do not rerun preemptively.
