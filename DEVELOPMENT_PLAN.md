@@ -16796,3 +16796,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Start with context execution budget 4194304; retain interpreter execution-stack limit 1024. Adjust only if a demonstrated budget failure is reported.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
+
+
+### Increment 2988 — 验收状态更新
+- [ ] 等待用户确认针对当前 main（含 tenth-element / twenty-one outer iterations 用例）的全量 Go 测试通过；收到反馈后更新为 VERIFIED / 100%。本轮未执行本地 Go 测试，不以 CI 结果验收。
+- 当前状态：IMPLEMENTED / VALIDATION PENDING（80%）。
+
+### Increment 2989 — Six-level nested Array Forall / eleventh-element Stop across twenty-one outer iterations
+- [x] Add `TestStopOnEleventhElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the inner fixture to [11, 22, 33, 44, 55, 66, 77, 88, 99, 110, 121] and stop on eleventh element 121 across twenty-one outer values (101 through 2121).
+- [x] Verify 11 through 110 are consumed while Stop-triggering value 121 is retained.
+- [x] Assert all twenty-one exact eight-object OperandStack result groups (168 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
+- [x] Source audit: derived from the existing tenth-element regression; one `want :=` declaration, 21 outer result groups, stop comparator and retained operand both use 121.
+- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively. Ignore CI.
+- Completion: IMPLEMENTED / VALIDATION PENDING (80%).
