@@ -9,10 +9,10 @@ Cover the complementary control-flow path where `exit` targets a `loop` marker n
 - [x] Assert both repeat iterations and both forall elements continue, with the expected operand sequence.
 - [x] Assert the execution stack is empty, all backing slots are zeroed, and the context execution-stack reference is cleared.
 - [x] Reuse the existing VM test file; add no test file or fixture and make no production-code change.
-- [ ] Run focused and full Go tests locally; unavailable through the connected GitHub interface. Await user feedback. Ignore CI.
+- [x] User reports full `go test ./... -count=1 -v -timeout 300s` passed; runtime verification complete. Do not rerun. Ignore CI.
 
 ## Status
-Regression authored and statically reviewed; runtime verification pending.
+Regression authored, statically reviewed, and runtime verified by user-reported passing full Go test suite; 100% complete.
 
 ## Commits
 - Test: `9e6999da1a7205736f80a363bd3046a61a93be30`.
