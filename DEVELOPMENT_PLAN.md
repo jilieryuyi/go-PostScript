@@ -18964,5 +18964,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用六层嵌套、21 轮外围迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [x] 使用源值切片和循环构造对象数组，避免大规模复合字面量；继续复用 `vm/vm_forall_stop_regression_test.go`。
 - [x] 静态核验测试函数、237 个源值、末尾相邻值 2574/2585/2596/2607、Stop 触发值和预期栈终值。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行测试；CI 结果忽略。
+- **状态：VERIFIED / 100%。**
+
+
+
+## Increment 3216 — 六层嵌套 Array Forall 第 238 个元素 Stop 跨二十一轮外围迭代
+- [x] 在同一 VM 回归测试文件追加第 238 个内层 Array Forall 元素 Stop（2618）测试，保留前 237 个元素（11..2607）。
+- [x] 沿用六层嵌套、21 轮外围迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 使用源值切片和循环构造对象数组，避免大规模复合字面量；继续复用 `vm/vm_forall_stop_regression_test.go`。
+- [x] 静态核验测试函数、238 个源值、末尾相邻值 2585/2596/2607/2618、Stop 触发值和预期栈终值。
 - [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；本轮不运行测试；CI 结果忽略。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
