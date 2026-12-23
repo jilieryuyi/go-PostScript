@@ -9422,3 +9422,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 保持预期 `[1, 9, 2]`：repeat 内的 9 保留，exit 展开十二层 stopped，随后外层 loop 执行 2 并退出。
 - 2700 同样通过 `exec` 显式执行嵌套 stopped 过程，确保 stop 真正在十二层 stopped 中被捕获。
 - 仍未修改生产代码；等待用户重新运行全量 Go 测试。CI 忽略。
+
+## Increment 2699 / 2700 — 十二层 stopped 用例构造再次校正
+
+- 用户反馈 2699 operand 1 仍为 ProcedureKind，2700 只有 4 个操作数；上一轮使用 `exec` 执行嵌套过程的构造仍不符合仓库既有 stopped 测试的直接调用模式。
+- 对照 `TestNestedStoppedScopesIndependentlyCatchSuccessiveStops`、`TestExitCrossesTwelveNestedStoppedScopesToRepeat` 等通过既有结构的用例，改为 repeat body 直接放置嵌套过程字面量和 `stopped` 运算符，由 stopped 建立最外层 marker，再进入内部嵌套。
+- Increment 2699：repeat marker 在 repeat body 执行前建立；repeat body 的 stopped 加内部十一层 stopped 共十二层。exit 穿越全部 stopped 到 repeat，外层 loop 继续。
+- Increment 2700：同样由 repeat body 的 stopped 加内部十一层 stopped 共十二层。最内层捕获 stop，外层十一层正常返回 false；每轮 25 个操作数，两轮共 50 个。
+- 清除 2699 构造中 repeatInvocation 创建后残留的重复嵌套循环。
+- 只修改现有 `vm/vm_test.go` 测试构造和断言，没有修改生产代码或新增测试文件；等待用户重新运行全量 Go 测试。CI 忽略。
