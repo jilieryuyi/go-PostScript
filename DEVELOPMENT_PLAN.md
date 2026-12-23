@@ -14026,3 +14026,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 忽略。
 - 测试提交：`75b5bcbae7cfed6d9a6047755546c7d6b9f9aa2e`。
 - 完成度：测试扩展与静态核对完成，运行验证待反馈（约 85%）。
+
+
+### Increment 2720 — 修复用户反馈的测试期望错误
+- [x] 根据全量测试反馈定位 `TestExitInsideForallAcrossDeeperStoppedScopesPreservesRepeatAndLoop` 在各深度均少 1 个实际操作数的原因：测试程序中的整数 `2` 是 `repeat` 的次数参数，会被 `repeat` 消费，不应计入最终操作数栈期望。
+- [x] 从期望栈前缀中移除被 `repeat` 消费的整数 `2`；保留 repeat 两轮、forall exit、深层 stopped 返回值与 sentinel，以及外围 loop 后续执行的全部语义断言。
+- [x] 未修改 VM 生产代码；仅修正现有 `vm/vm_test.go` 测试预期。
+- 修复提交：`190809c6275e919270424e05a81f0c2d06e083b4`。
+- [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 忽略。
+- 完成度：测试期望修复已提交，运行验证待反馈（约 90%）。
