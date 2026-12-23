@@ -66178,7 +66178,6 @@ func TestStopInsideNestedStringForallPreservesOuterDictionaryForallContinuation(
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "stopped", Executable: true},
 		innerForall,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(95)},
