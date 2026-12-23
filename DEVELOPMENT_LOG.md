@@ -11348,3 +11348,11 @@
 - 保持内层 fixture [11, 22, 33, 44]；验证 11 已消费、触发 Stop 的 22 保留；断言十四组（112 个对象）OperandStack 结果、十四个 stopped=true、十四个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack nil。
 - 复用 `vm/vm_test.go`，OperandStack 容量 128；无生产代码修改、无新增测试文件。本轮不运行测试，等待用户本地全量验收；CI 忽略。
 - Increment 2954 完成度：80%（测试及计划/状态/日志已提交，运行验收待反馈）。
+
+
+## 2026-12-23 — Increment 2954 verified; Increment 2955 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2954（六层嵌套 Array Forall 第二元素 22 Stop，十四轮外层迭代）标记 VERIFIED / 100%，不重复运行测试，CI 忽略。
+- 新增 Increment 2955：`TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesFifteenOuterIterations`，将第二元素 22 Stop 的覆盖扩展至十五轮外层迭代，外层值为 101、202、303、404、505、606、707、808、909、1010、1111、1212、1313、1414、1515。
+- 保持内层 fixture [11, 22, 33, 44]；验证 11 已消费、触发 Stop 的 22 保留；断言十五组（120 个对象）OperandStack 结果、十五个 stopped=true、十五个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack nil。
+- 复用 `vm/vm_test.go`，OperandStack 容量 128；无生产代码修改、无新增测试文件。本轮不运行 Go 测试，等待用户本地全量验收；CI 忽略。
+- Increment 2955 完成度：80%（测试及计划/状态/日志已提交，运行验收待反馈）。
