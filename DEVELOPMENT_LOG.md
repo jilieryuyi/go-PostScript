@@ -10772,3 +10772,13 @@
 - 仅修改既有测试文件与开发日志；无生产代码修改、无新增测试文件。本轮未运行测试，等待用户反馈；CI 忽略。
 - 测试提交：`49f6e594bd88501bf2185173777ac421f682d731`。
 - 完成度：80%（测试实现与静态检查完成，运行验证待反馈）。
+
+
+## 2026-12-23 — Increment 2884 verified; Increment 2885 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2884 五层嵌套 Array Forall 首元素 Stop 后保留最外层 Array Forall continuation，标记 VERIFIED / 100%。不重复执行测试，忽略 CI。
+- 新增 Increment 2885：将首元素 Stop continuation 矩阵从五层 Array Forall 的最外层 Array 场景扩展到外层 String Forall。
+- 在现有 `vm/vm_test.go` 新增 `TestStopOnFirstElementInsideFiveLevelNestedArrayForallPreservesOuterStringForallContinuation`。外层 String Forall 遍历 X/Y；每个字符回调中执行五层 Array Forall，最内层首值 11 触发 Stop、22 跳过；Stop 逐层展开后由最外层 Array Forall 回调消费 stopped 结果并压入 97，外层数组继续处理 101/202，String 回调最后压入 sentinel 98。
+- 精确断言 32 项 OperandStack 顺序、ExecutionStack 清空、backing slots 清零及 context execution stack 恢复 nil。
+- 仅修改既有 VM 测试文件和开发记录，无生产代码修改、无新增测试文件。测试函数名静态检查确认目标名称唯一；本轮不重复运行用户已确认通过的全量测试，等待新用例测试反馈；CI 忽略。
+- 测试提交：`1726fe10b695d34bc1d6e229026771d4b70a15f9`。
+- Increment 2885 完成度：80%（实现与静态检查完成，运行验证待用户反馈）。
