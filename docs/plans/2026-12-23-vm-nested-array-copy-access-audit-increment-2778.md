@@ -4,33 +4,35 @@
 
 Audit array `copy` over nested managed Array views. Confirm source readability, destination writability/capacity, overlap snapshot behavior, destination reference preservation, and separation between ordinary view-local permissions and Procedure identity-backed permissions.
 
-## Scope
+## Audit findings
 
-- Trace the array branch of `operatorCopy` and its runtime array helpers.
-- Verify destination write permission is checked before source content reads.
-- Verify source read permission and destination length are validated before any mutation or operand consumption.
-- Verify overlapping source/destination views use a stable source snapshot.
-- Verify nested offsets and lengths are relative to the supplied views.
-- Compare ordinary managed arrays with Procedure-backed arrays and inline arrays.
+- The array branch of `operatorCopy` checks managed destination write access before calling `runtimeArray` to read destination/source elements.
+- `runtimeArray` enforces source readability for managed arrays through `Array.Values` and for Procedures through `requireProcedureReadable`.
+- Destination capacity is validated before mutation. Managed destinations are updated through `Array.PutRange`, which copies the already-materialized source snapshot and therefore handles overlapping views safely.
+- Successful copy consumes source and destination operands and returns the original destination object; failures leave operands and backing storage unchanged.
+- Procedure destinations use `requireProcedureWritable` and the shared Identity access domain, distinct from ordinary Array view-local access state.
+- Existing `vm/vm_test.go` coverage is sufficient:
+  - `TestArrayCopyOverlapAndAccessAtomicity`
+  - `TestArrayCopyPermissionMatrix`
+  - `TestArrayCopyViewAccessAndCompositeBoundaries`
+  - `TestCompositeCopyUsesSnapshotForOverlappingArrayAndStringViews`
+  - `TestCompositeCopyOverlappingViewsRespectDestinationAccess`
+  - `TestManagedArrayNestedViewCopyUsesViewAndPreservesBackingAliases`
+  - `TestManagedArrayNestedViewCopyOverlapUsesSnapshot`
+  - `TestManagedArrayNestedViewCopyFailuresPreserveOperandsAndAccessSnapshots`
+  - `TestNestedProcedureArrayViewCopyOverlap` and related cross-kind Procedure tests.
+- No concrete implementation or regression-coverage defect was found.
 
-## Checklist
+## Changes and validation
 
-- [ ] Inspect implementation and validation order.
-- [ ] Inventory existing array-copy and nested-view copy tests in `vm/vm_test.go`.
-- [ ] Cross-check source/destination access failures, overlap, bounds, and operand/backing atomicity.
-- [ ] Add only evidence-backed missing assertions to existing `vm/vm_test.go`; no new test file.
-- [ ] Avoid production changes unless a concrete semantic defect is established.
-- [ ] Run focused VM tests only if source/tests change.
-- [ ] Await user-reported full `go test ./... -count=1 -v -timeout 300s`; do not repeat an already reported successful run.
-- [ ] Update `DEVELOPMENT_PLAN.md` and this archive with exact status/progress.
-
-## Constraints
-
-- Commit directly to `main`.
-- Keep related tests grouped in the existing module test file.
-- Ignore all CI results.
-- Do not weaken existing assertions or make speculative changes.
+- [x] Inspect implementation and validation order.
+- [x] Inventory existing array-copy and nested-view copy tests in `vm/vm_test.go`.
+- [x] Cross-check source/destination access failures, overlap, bounds, and operand/backing atomicity.
+- [x] Confirm nested view offsets/lengths and destination reference preservation.
+- [x] Distinguish ordinary view-local access from Procedure shared Identity access.
+- [x] No redundant tests or production changes added; no new test file.
+- [x] User reported full `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. CI results ignored.
 
 ## Status
 
-Planned; 0% complete.
+Completed; 100%. Audit-only increment; no source/test commit required.
