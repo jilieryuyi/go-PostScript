@@ -9310,7 +9310,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 在既有第三元素 stop / 九次外层 continuation 测试中扩展到十次，增加第十个外层输入及完整八项操作数序列断言。
 - [x] 保留每轮 stopped 结果、操作数顺序、执行栈归零、全部 backing slots 清零及 context 执行栈引用恢复断言。
 - [x] 仅修改既有 vm/vm_test.go，不新增测试文件或 fixture；未发现需要修改生产代码的证据。
-- [ ] 等待用户反馈全量 Go 测试；GitHub 接口不执行本地 Go 测试，CI 结果忽略。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成。
 - 测试提交：`e89243114c9572f6657ddc0bfebb1c1aab9ca394`。
-- 状态：代码审查与回归扩展完成，运行验证待反馈；完成度约 90%。
+- 完成度：100%。
 
+
+
+## Increment 2748 — 六层嵌套 Array forall 十次 continuation 停止位置矩阵补齐
+- [ ] 审查 10 次外层 continuation 的 stop 位置矩阵，避免只有第三个内层元素 stop 覆盖十次边界。
+- [x] 将既有第一、第二、第四元素 stop 的九次外层 continuation 用例扩展至十次，分别验证第十个外层输入及完整八项结果序列。
+- [x] 统一修正第三元素用例的函数名，使其准确反映十次迭代；四个 stop 位置均使用 TenOuterIterations 命名。
+- [x] 保留 stopped 结果、操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复断言；仅修改既有 vm/vm_test.go。
+- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- 测试提交：`eb0e66c2594c2ffffae6e17ef8739af79cd9c3b7`。
+- 状态：回归矩阵扩展完成，运行验证待反馈；完成度约 90%。
