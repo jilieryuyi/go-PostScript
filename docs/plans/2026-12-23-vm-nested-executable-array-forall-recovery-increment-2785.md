@@ -14,9 +14,9 @@ Verify that a runtime error inside a nested executable array scheduled by `foral
 
 ## Checklist
 
-- [ ] Inspect forall marker lifecycle and existing error-recovery coverage.
-- [ ] Add a nested executable-array forall failure regression when a concrete coverage gap exists.
-- [ ] Verify marker/snapshot references are released and execution/dictionary state is restored.
+- [x] Inspected forall marker lifecycle and existing error-recovery coverage; existing forall cases cover scheduling/overflow and control exits but not a nested executable-array runtime failure.
+- [x] Added `TestExecuteNestedExecutableArrayForallErrorRestoresControlScopeAndAllowsReuse` to existing `vm/vm_test.go`.
+- [x] Regression verifies completed iteration result retention, skipped sibling/next iteration work, cleared execution backing slots (including forall marker), dictionary scope rollback, caller execution stack restoration, guard release, and interpreter reuse.
 - [ ] Update `DEVELOPMENT_PLAN.md` and this archive.
 - [ ] Await user-reported full `go test ./... -count=1 -v -timeout 300s`; do not rerun an already reported successful suite.
 - [ ] Ignore CI results.
@@ -29,4 +29,6 @@ Verify that a runtime error inside a nested executable array scheduled by `foral
 
 ## Status
 
-Planned; 0% complete.
+Regression committed; awaiting user-reported full test result. Approximately 85% complete.
+
+- Test commit: `945fbb3fd7e67a14f4a48cd4bd248135d83817b6`.
