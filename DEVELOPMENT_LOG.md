@@ -10562,3 +10562,10 @@
 - 用户确认全量 go test ./... -count=1 -v -timeout 300s 全部通过；Increment 2841 第三轮 String Forall callback operand cleanup 修复验收完成，最终标记 VERIFIED / 100%。
 - 同次全量测试通过，验收 Increment 2842 Array Forall 内层 Stop 保留外层 Repeat continuation 回归，标记 VERIFIED / 100%。
 - 不重复运行测试；不参考 CI。接下来继续扩展内层 Array Forall Stop 与外层不同循环类型的 continuation 组合覆盖。
+
+
+## 2026-12-23 — Increment 2843 implemented
+- 用户确认全量 go test ./... -count=1 -v -timeout 300s 全部通过，Increment 2841 第三轮栈清理修复验收 VERIFIED / 100%；同次通过验收 Increment 2842 Array Forall -> Repeat。
+- 继续扩展 Stop/Forall continuation 矩阵：新增内层 Array Forall、外层 For 组合。内层数组第二个元素触发 Stop，外层 For 继续下一轮；断言精确操作数、控制栈清理和 backing slots 清零。
+- 只在既有 vm/vm_test.go 中增加用例；全文件测试函数名扫描无重复，无生产代码修改，无新增测试文件；不运行测试，等待用户反馈；CI 忽略。
+- 测试提交：d96a18bd3341156775f10307ce986e8ea33a0c3d。
