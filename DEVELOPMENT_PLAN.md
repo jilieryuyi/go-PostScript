@@ -20698,3 +20698,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有测试文件，无新增测试文件、fixture 或生产代码修改；静态核验 Stop 目标、预期值、数组尾部及 454th 测试标识。
 - [ ] 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
+
+## Increment 3378 — 全量测试验证完成
+- [x] 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；第 454 个内层元素 Stop（4994）验证完成。
+- [x] Increment 3378 更新为 **VERIFIED / 100%**；未重复执行测试，CI 忽略。
+
+## Increment 3379 — 六层嵌套 Array Forall 第 455 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 455 个内层元素 Stop（5005），保留此前全部 454 个源元素并在 4994 后追加 5005。
+- [x] 沿用六层嵌套结构、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 复用既有测试文件，无新增测试文件、fixture 或生产代码修改；静态核验 Stop 目标、预期值、数组尾部及 455th 测试标识。
+- [ ] 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
