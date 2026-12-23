@@ -10337,3 +10337,8 @@
 - 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayLoopErrorRestoresControlScopeAndAllowsReuse`。测试验证已完成前缀保留、dictionary scope 回滚、嵌套数组未执行兄弟和 loop 尾部不执行、执行栈/backing slots 清理、caller execution stack/sentinel 恢复、guard 释放及 Interpreter 重用。
 - 未修改生产代码；未新增测试文件。测试尚未运行，等待用户反馈；忽略 CI。
 - 测试提交：`6118e35f7a936a6ff415b478b017554212da1491`。
+## 2026-12-23 — Increment 2786 nested forall/repeat fixture repair
+- 用户反馈 forall/repeat 两个 nested executable-array error tests 失败。审查 operator 契约后确认 forallBody 被错误建模为 Executable ArrayKind，VM 会在 forall 运算符之前立即展开它；现已改为 ProcedureKind/Children。
+- repeatBody 在当前 main 已为 ProcedureKind/Children，符合 operatorRepeat 要求；在夹具中补充说明以明确 repeat 消费 count/procedure 后再调度 body。用户报告的 count=3 与当前 main 构造不一致，需以最新提交复测确认，不据此修改生产实现或弱化断言。
+- 仅更新现有 `vm/vm_test.go`，无新增测试文件、无生产代码修改。等待用户全量测试反馈；CI 忽略。
+- 测试提交：`c523f3155ae2d4b60070f90dea09caeeeb12710d`。
