@@ -10367,3 +10367,11 @@
 - 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayErrorRestoresStoppedScopeAndAllowsReuse`。测试断言 ErrUndefinedName、已完成结果保留、临时字典作用域回滚、stopped marker 和后续对象清理、execution backing slots 清零、caller stack/sentinel 恢复、guard 释放及 Interpreter 重用。
 - 无生产代码修改、无新增测试文件；本轮测试待用户反馈。
 - 测试提交：`3d62312719b188f5c4c97987b887ee8c7a8ee5e9`。
+
+ 
+## 2026-12-23 — Increment 2790 verified; Increment 2791 implemented
+- 用户确认 Increment 2790 的 stopped-scope nested executable-array error regression 后，全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。将 Increment 2790 标记为 100%，未重复运行测试，忽略 CI。
+- 继续对照已有 `TestNestedStoppedErrorPropagatesAndInterpreterCanBeReused`（两层 stopped scope 中普通 executable name error）与 Increment 2790（单层 stopped scope 中 nested executable-array error），识别组合覆盖缺口：两层 stopped marker 同时待清理时，nested executable array 内部错误向外传播。
+- 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayErrorUnwindsNestedStoppedScopesAndAllowsReuse`。断言错误传播、内层已完成 operand prefix 保留、临时字典作用域回滚、两层 stopped marker 和 continuation 清理、backing slots 清零、caller stack/sentinel 恢复、guard 释放及 Interpreter 重用。
+- 无生产代码修改、无新增测试文件；本轮全量测试等待用户反馈。
+- 测试提交：`cd7163d7929631006b09cfb7e79c9c8d55fa79fc`。
