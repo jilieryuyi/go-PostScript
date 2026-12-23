@@ -10271,3 +10271,12 @@
 - The test verifies the current for value and pre-exit side effect survive, post-exit work and remaining iterations are skipped, and execution resumes after `for`; it also checks exact operand order/depth and execution-stack/backing-slot/context cleanup.
 - No production code changes and no new test files. Await user feedback for Increment 2707; no local test execution. CI ignored.
 - Test commit: `a2290330dd57536b592ecf0cd0e0eac793fa39c0`.
+
+
+## 2026-12-23 — Increment 2707 verified; Increment 2708 implemented
+
+- User confirmed the full `go test ./... -count=1 -v -timeout 300s` run passed after Increment 2707's deep-for-exit regression was committed. Marked Increment 2707 100% complete; did not rerun tests.
+- Added Increment 2708 table-driven coverage in existing `vm/vm_test.go` for `exit` inside a `for` nested beneath 13, 16, and 32 stopped scopes, with outer repeat and forall continuations.
+- The test verifies the for exits after its first iteration, each enclosing stopped scope completes normally with false plus its sentinel, and both repeat iterations and both forall values continue. It also checks exact operand order/depth and execution-stack/backing-slot/context cleanup.
+- No production code changes and no new test files. Await user feedback for Increment 2708; no local test execution. CI ignored.
+- Test commit: `c5978d9628c1abb40064a2b015ee5283a867d0c8`.
