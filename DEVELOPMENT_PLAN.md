@@ -19157,3 +19157,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 完成静态结构核验；全量 Go 测试由用户反馈通过，不重复执行。
 - [ ] 后续继续检查 Forall Stop 跨层传播及清理边界，避免仅机械增加相邻元素用例。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
+
+
+## Increment 3237 — 六层嵌套 Array Forall 第 259 个元素 Stop 跨二十一轮外围迭代
+- [x] 在现有 `vm/vm_forall_stop_regression_test.go` 追加第 259 个内层 Array Forall 元素 Stop（2849）回归，保留前 258 个元素。
+- [x] 沿用六层嵌套、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 继续复用同一 VM 回归测试文件，不新增测试文件、不修改生产代码。
+- [ ] 等待用户针对当前代码的全量 Go 测试反馈；不重复执行测试，CI 结果忽略。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
