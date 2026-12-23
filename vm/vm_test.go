@@ -65313,6 +65313,15 @@ func TestStopOnLaterNestedDictionaryForallEntryPreservesOuterLoopContinuation(t 
 		t.Fatal(err)
 	}
 
+	counterDictionary, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	counterKey := object.Object{Kind: object.LiteralNameKind, Value: "later_loop_stop_count_2826"}
+	if err := counterDictionary.Put(counterKey, object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
+		t.Fatal(err)
+	}
+
 	context, err := NewExecutionContext(64, 4, 512)
 	if err != nil {
 		t.Fatal(err)
@@ -65345,24 +65354,34 @@ func TestStopOnLaterNestedDictionaryForallEntryPreservesOuterLoopContinuation(t 
 		{Kind: object.NameKind, Value: "pop", Executable: true},
 		{Kind: object.NameKind, Value: "pop", Executable: true},
 		{Kind: object.NameKind, Value: "pop", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(95)},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
+		// Update the iteration counter in a dictionary so the loop-control
+		// bookkeeping does not share the operand stack with interrupted Forall
+		// entries.
+		{Kind: object.DictionaryKind, Value: counterDictionary},
+		counterKey,
+		{Kind: object.DictionaryKind, Value: counterDictionary},
+		counterKey,
+		{Kind: object.NameKind, Value: "get", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.NameKind, Value: "add", Executable: true},
-		{Kind: object.NameKind, Value: "dup", Executable: true},
+		{Kind: object.NameKind, Value: "put", Executable: true},
+		{Kind: object.DictionaryKind, Value: counterDictionary},
+		counterKey,
+		{Kind: object.NameKind, Value: "get", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(2)},
 		{Kind: object.NameKind, Value: "ge", Executable: true},
 		{Kind: object.ProcedureKind, Children: []object.Object{
 			{Kind: object.NameKind, Value: "exit", Executable: true},
 		}},
 		{Kind: object.NameKind, Value: "if", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(95)},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
 	}}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
 		{Kind: object.IntegerKind, Value: int64(0)},
 		loopBody,
 		{Kind: object.NameKind, Value: "loop", Executable: true},
+		{Kind: object.DictionaryKind, Value: counterDictionary},
+		counterKey,
+		{Kind: object.NameKind, Value: "get", Executable: true},
 	}}); err != nil {
 		t.Fatalf("stop on later nested dictionary Forall entry preserving outer Loop: %v", err)
 	}
