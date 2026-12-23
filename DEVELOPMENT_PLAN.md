@@ -15404,3 +15404,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
 - 计划归档：`docs/plans/2026-12-23-triple-nested-array-forall-stop-preserves-outer-string-forall-increment-2853.md`。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+
+
+### Increment 2853 test-structure correction
+
+- [x] 用户反馈 `stop is not inside stopped`；确认原用例把 `stopped` 放在了过程执行之后，未将嵌套循环作为 `stopped` 的过程操作数。
+- [x] 将三层 Array Forall 和显式 `exec` 封装进 `stoppedBody`，在每次 String Forall 回调内调用 `stopped`，保留 Stop 后外层字符串继续的验证目标。
+- [x] 仅修改测试构造及计划记录，未改生产代码；等待修复后的全量测试反馈，不重复执行测试；忽略 CI。
+- Increment 2853 仍为运行验证待反馈（约 95%）。
