@@ -84369,7 +84369,7 @@ func TestStopOnTwelfthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOu
 			{Kind: object.IntegerKind, Value: int64(88)},
 			{Kind: object.IntegerKind, Value: int64(99)},
 			{Kind: object.IntegerKind, Value: int64(110)},
-			{Kind: object.IntegerKind, Value: int64(132)},
+			{Kind: object.IntegerKind, Value: int64(121)},
 			{Kind: object.IntegerKind, Value: int64(132)},
 		})},
 		stopOnTwelfthElement,
