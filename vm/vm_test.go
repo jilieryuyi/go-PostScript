@@ -47467,6 +47467,87 @@ func TestProcedureAccessOperatorsPropagateRestrictionsAcrossAliases(t *testing.T
 	}
 }
 
+func TestCompositeAccessRestrictionsPropagateAcrossRuntimeAliases(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		make  func(t *testing.T) (object.Object, func() object.Access)
+	}{
+		{
+			name: "array",
+			make: func(t *testing.T) (object.Object, func() object.Access) {
+				array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+				return object.Object{Kind: object.ArrayKind, Value: array}, array.Access
+			},
+		},
+		{
+			name: "string",
+			make: func(t *testing.T) (object.Object, func() object.Access) {
+				str := object.StringFromText("alias")
+				return object.Object{Kind: object.StringKind, Value: str}, str.Access
+			},
+		},
+		{
+			name: "dictionary",
+			make: func(t *testing.T) (object.Object, func() object.Access) {
+				dict, err := object.NewDictionary(2)
+				if err != nil {
+					t.Fatal(err)
+				}
+				return object.Object{Kind: object.DictionaryKind, Value: dict}, dict.Access
+			},
+		},
+	} {
+		for _, restriction := range []struct {
+			operator string
+			access   object.Access
+		}{
+			{operator: "readonly", access: object.ReadOnly},
+			{operator: "executeonly", access: object.ExecuteOnly},
+			{operator: "noaccess", access: object.NoAccess},
+		} {
+			t.Run(tc.name+"/"+restriction.operator, func(t *testing.T) {
+				value, aliasAccess := tc.make(t)
+				alias := value
+				context, err := NewExecutionContext(4, 2, 16)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(value); err != nil {
+					t.Fatal(err)
+				}
+				registry := NewStandardOperatorRegistry()
+				if err := registry.Execute(restriction.operator, context); err != nil {
+					t.Fatalf("%s: %v", restriction.operator, err)
+				}
+				if got := aliasAccess(); got != restriction.access {
+					t.Fatalf("runtime alias access = %v, want %v", got, restriction.access)
+				}
+				if got, err := context.OperandStack.Peek(0); err != nil || got.Value != alias.Value {
+					t.Fatalf("operator replaced runtime reference: got %#v, err=%v", got, err)
+				}
+				for _, check := range []struct {
+					operator string
+					want     bool
+				}{
+					{operator: "rcheck", want: restriction.access == object.ReadOnly},
+					{operator: "wcheck", want: false},
+				} {
+					if err := context.OperandStack.Push(alias); err != nil {
+						t.Fatal(err)
+					}
+					if err := registry.Execute(check.operator, context); err != nil {
+						t.Fatalf("%s: %v", check.operator, err)
+					}
+					result, err := context.OperandStack.Pop()
+					if err != nil || result.Kind != object.BooleanKind || result.Value != check.want {
+						t.Fatalf("%s after %s = %#v, %v; want %v", check.operator, restriction.operator, result, err, check.want)
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestProcedureAccessOperatorsRejectMalformedPayloadAtomically(t *testing.T) {
 	for _, operator := range []string{"readonly", "executeonly", "noaccess", "xcheck", "rcheck", "wcheck"} {
 		t.Run(operator, func(t *testing.T) {
