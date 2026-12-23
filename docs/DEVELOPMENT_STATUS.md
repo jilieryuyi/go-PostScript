@@ -10466,13 +10466,20 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 复用既有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改；静态结构和值核验完成。
 - 等待用户全量 Go 测试反馈；不重复执行已通过测试，CI 忽略。
 
-## Increment 3382 — VERIFIED / 100%
-- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；第 458 个元素 Stop（5038）验证完成。
-- 未重复执行测试，CI 结果忽略。
-- 复用既有 VM 回归测试文件，无新增测试文件或生产代码修改。
+## Increment 3382 — REOPENED / VALIDATION PENDING / 90%
+- 后续用户回归反馈指出第 458 个元素 Stop（5038）后，OperandStack 第 5 项仍错误期待 5027；实际值为 5038。
+- 已修正该测试的 expected stack value 为 5038；此前通过记录不再作为当前代码验证结论。
+- 等待修复后的全量 Go 测试反馈；不自行重复执行，CI 忽略。
 
 ## Increment 3383 — IMPLEMENTED / VALIDATION PENDING / 90%
 - 六层嵌套 Array Forall Stop 目标值由 5038 扩展至 5049，保留此前完整源数组及 5038。
 - 保留外围 21 次迭代、OperandStack 及 stopped/sentinel 预期、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 复用 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改。
 - 等待用户全量 Go 测试反馈；不重复执行已通过测试，CI 忽略。
+
+
+## Regression fix — Increment 3382/3383 expected stack values
+- 根据用户反馈，将 3382 的第 5 个操作数栈预期值从 5027 修正为 5038，与 Stop 实际触发元素一致。
+- 同步修正 3383 的对应预期值为 5049，避免复制测试中遗留相同的旧预期。
+- 复用原有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件；等待用户重新运行全量测试。
+- 3382、3383 均为 IMPLEMENTED / VALIDATION PENDING；忽略 CI。
