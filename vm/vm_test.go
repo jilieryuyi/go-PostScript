@@ -60338,7 +60338,7 @@ func TestReadOnlyDictionaryAccessAllowsBeginAndForall(t *testing.T) {
 		if err := dictionary.SetAccess(object.ReadOnly); err != nil {
 			t.Fatal(err)
 		}
-		context, err := NewExecutionContext(8, 40, 2)
+		context, err := NewExecutionContext(8, 40, 40)
 		if err != nil {
 			t.Fatal(err)
 		}
