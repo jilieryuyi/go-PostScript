@@ -7930,8 +7930,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - User reports this fourth-element regression now passes; no rerun performed. CI ignored.
 
 
-## Increment 2983 — FIXED / VALIDATION PENDING (90%)
-- Added the twenty-one-iteration fifth-element Stop regression to existing `vm/vm_test.go`; inner fixture now contains [11, 22, 33, 44, 55], with dynamic exact expectation covering 168 OperandStack objects.
+## Increment 2983 — VERIFIED / 100%
+- Added the twenty-one-iteration fifth-element Stop regression to existing `vm/vm_test.go`; inner fixture contains [11, 22, 33, 44, 55], with dynamic exact expectation covering 168 OperandStack objects.
 - Preserves consumption of 11, 22, 33, and 44 and Stop-triggering value 55, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files.
-- Raised the context execution budget from 1048576 to 4194304 after the user-reported failure persisted at 1048576; preserved execution-stack limit 1024 and all assertions.
+- Raised the context execution budget to 4194304 after the user-reported failure persisted at 1048576; preserved execution-stack limit 1024 and all assertions.
+- User reports full-suite passed; no rerun performed. CI ignored.
+
+
+## Increment 2984 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the twenty-one-iteration sixth-element Stop regression to existing `vm/vm_test.go`; inner fixture contains [11, 22, 33, 44, 55, 66], with dynamic exact expectation covering 168 OperandStack objects.
+- Preserves consumption of 11, 22, 33, 44, and 55 and Stop-triggering value 66, stopped/sentinel checks, and execution-stack cleanup assertions.
+- Reuses the existing test file; no production-code changes or new test files.
+- Starts with context execution budget 4194304 and interpreter execution-stack limit 1024.
 - Await user-reported full-suite validation; CI ignored.
