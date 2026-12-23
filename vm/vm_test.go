@@ -32592,6 +32592,45 @@ func TestAccessCheckOperatorsPreserveOperandsOnMalformedObjects(t *testing.T) {
 	}
 }
 
+func TestXCheckRejectsMalformedCompositePayloadsAtomically(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name  string
+		value object.Object
+	}{
+		{name: "array wrong payload", value: object.Object{Kind: object.ArrayKind, Value: "not-an-array", Executable: true}},
+		{name: "array nil payload", value: object.Object{Kind: object.ArrayKind, Executable: true}},
+		{name: "string wrong payload", value: object.Object{Kind: object.StringKind, Value: int64(7), Executable: true}},
+		{name: "string nil payload", value: object.Object{Kind: object.StringKind, Executable: true}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			context, err := NewExecutionContext(2, 2, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, registry, 4)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(tc.value); err != nil {
+				t.Fatal(err)
+			}
+			before := cloneObjectSliceForTest(context.OperandStack.values)
+			program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "xcheck", Executable: true}}}
+			if err := interpreter.Execute(program); err == nil {
+				t.Fatal("xcheck unexpectedly accepted malformed composite")
+			}
+			if !reflect.DeepEqual(context.OperandStack.values, before) {
+				t.Fatalf("xcheck changed operands on malformed input: got %#v, want %#v", context.OperandStack.values, before)
+			}
+		})
+	}
+}
+
 func TestAccessCheckOperatorsScalarDefaults(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
