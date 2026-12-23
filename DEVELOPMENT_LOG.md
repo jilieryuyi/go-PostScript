@@ -11464,3 +11464,6 @@
 
 
 2026-12-23 — Increment 2975 added: six-level nested Array Forall first-element Stop regression extended to twenty outer iterations (160 exact expected OperandStack objects), in existing vm/vm_test.go only. Execution cleanup assertions retained. Validation pending (80%); no production changes/new test files; CI ignored. Increment 2974 remains pending user validation.
+
+
+2026-12-23 — Repaired Increment 2974 test failure `vm: execution budget exhausted`: `NewExecutionContext(256, 4, 1024)` changed to budget 4096 in the failing nineteen-iteration fourth-element Stop test only. `NewInterpreter(..., 1024)` execution-stack bound and all behavioral assertions unchanged. Validation pending; CI ignored.
