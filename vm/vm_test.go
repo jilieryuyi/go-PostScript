@@ -58350,7 +58350,7 @@ func TestStopInsideForallRepeatAndLoopAcrossDeeperStoppedScopesPreservesOuterLoo
 			nestedStoppedBody := innermostStoppedBody
 			// Each wrapper adds one stopped scope. The final stopped below
 			// completes the requested depth, including the innermost catcher.
-			for level := 2; level < depth; level++ {
+			for level := 2; level <= depth; level++ {
 				nestedStoppedBody = object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 					nestedStoppedBody,
 					{Kind: object.NameKind, Value: "stopped", Executable: true},
@@ -58377,7 +58377,7 @@ func TestStopInsideForallRepeatAndLoopAcrossDeeperStoppedScopesPreservesOuterLoo
 				{Kind: object.IntegerKind, Value: int64(5)},
 				{Kind: object.BooleanKind, Value: true},
 			}
-			for level := 2; level < depth; level++ {
+			for level := 2; level <= depth; level++ {
 				want = append(want,
 					object.Object{Kind: object.IntegerKind, Value: int64(20 + level)},
 					object.Object{Kind: object.BooleanKind, Value: false},
