@@ -9669,3 +9669,30 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - 专项计划：`docs/plans/2026-12-24-vm-forall-stop-341st-element-increment-3282.md`。
 - 测试提交：`914707c58eccf5466384c4ee7705e6240c118947`。
 - 完成度：约 90%（实现和静态检查完成，运行验证待反馈）。
+
+
+## Increment 3281 — 六层嵌套 Array forall 第 340 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 340 个内层元素 Stop（3740）回归。
+- [x] 保留六层嵌套、外围 21 次迭代及操作数/执行栈/backing slots/context 清理断言。
+- [x] 复用同一 VM 回归测试文件，无新增测试文件或生产代码改动。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；CI 忽略。
+- 专项计划：`docs/plans/2026-12-24-vm-forall-stop-340th-element-increment-3281.md`。
+- 完成度：100%。
+
+## Increment 3282 — 六层嵌套 Array forall 第 341 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 341 个内层元素 Stop（3751）回归，保留前 340 个源元素。
+- [x] 保留六层嵌套、外围 21 次迭代及操作数/执行栈/backing slots/context 清理断言。
+- [x] 复用同一 VM 回归测试文件，无新增测试文件或生产代码改动。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；CI 忽略。
+- 专项计划：`docs/plans/2026-12-24-vm-forall-stop-341st-element-increment-3282.md`。
+- 测试提交：`914707c58eccf5466384c4ee7705e6240c118947`。
+- 完成度：100%。
+
+## Increment 3283 — 六层嵌套 Array forall 第 342 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 342 个内层元素 Stop（3762）回归，保留前 341 个源元素。
+- [x] 保留六层嵌套、外围 21 次迭代及操作数/执行栈/backing slots/context 清理断言。
+- [x] 复用同一 VM 回归测试文件，无新增测试文件或生产代码改动。
+- [ ] 等待用户反馈全量 Go 测试；CI 忽略。
+- 专项计划：`docs/plans/2026-12-24-vm-forall-stop-342nd-element-increment-3283.md`。
+- 测试提交：`a26c509a9a3440d976d2e2f782e01831f2cca6c4`。
+- 完成度：约 90%（实现和静态检查完成，运行验证待反馈）。
