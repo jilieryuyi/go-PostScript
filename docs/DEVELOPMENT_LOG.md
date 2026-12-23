@@ -9898,3 +9898,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 471 个内层元素 Stop 回归：Stop 目标/预期栈值 5181，内层数组 464 项；沿用六层嵌套、21 次外围迭代及完整栈与执行栈清理断言。
 - 静态核验当前测试文件 395 个顶层函数声明无重复，新用例命名唯一，源数组末值为 5181。
 - 代码提交：`b625de01c596c2e9e7892f10e28d2a4cc74e5e6b`。Increment 3397：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。不运行测试，忽略 CI。
+
+
+## 2026-12-24 — Increment 3398: repair malformed 470th/471st test literals
+- 用户反馈构建错误：`vm/vm_forall_stop_regression_test.go:70878:8: expected operand, found ','`。
+- 定位第 470 个测试源数组尾部为 `5170,, 5170`，导致双逗号语法错误且目标重复；第 471 个用例尾部也重复了 5181。修复两个数组，恢复连续尾值：第 470 个为 5148、5159、5170（总计 462 项）；第 471 个为 5148、5159、5170、5181（总计 463 项）。
+- 确认两个用例的 Stop operator、比较目标和预期栈值分别对应 5170/5181；当前测试文件 395 个顶层函数声明无重复。
+- 修复提交：`124fdd9b23e8553136ce9a3a65848eafc61fcf3f`。未运行 Go 测试；等待用户反馈。
+- Increment 3398：SOURCE FIXED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。
