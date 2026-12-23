@@ -13916,6 +13916,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 深度矩阵扩展为 13/16/32/64/128；验证 repeat 内部的 exit 穿越全部 stopped scope，正确退出 repeat 并保留外围 loop，随后外围 loop 可继续执行并正常退出。
 - [x] 保留操作数栈精确顺序/深度、被丢弃工作、执行栈清空、backing slots 清零及 context 执行栈引用释放断言。
 - [x] 复用 `vm/vm_test.go`，无新增测试文件、无生产代码改动；深层场景使用足够的操作数栈与执行栈容量。
+- [x] 修复全量测试构建失败：删除 `vm/vm_test.go` 中重复声明的 `TestExitTargetsRepeatAcrossDeeperStoppedScopesPreservesOuterLoop`，保留执行栈容量为 65536 的深层测试版本；同名测试现仅保留一处。
 - [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；深度 13/16/32/64/128 场景验证通过，无需重复执行。CI 忽略。
 - 测试提交：`159b7fcb6fd89d32815e16410faece447880d893`。
 - 完成度：100%。
