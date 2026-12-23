@@ -47423,6 +47423,50 @@ func TestBindRequiresWritableRootAndNestedProcedures(t *testing.T) {
 }
 
 
+func TestProcedureAccessOperatorsPropagateRestrictionsAcrossAliases(t *testing.T) {
+	for _, tc := range []struct {
+		operator string
+		access   object.Access
+	}{
+		{operator: "readonly", access: object.ReadOnly},
+		{operator: "executeonly", access: object.ExecuteOnly},
+		{operator: "noaccess", access: object.NoAccess},
+	} {
+		t.Run(tc.operator, func(t *testing.T) {
+			identity := &object.Identity{}
+			procedure := object.Object{
+				Kind:     object.ProcedureKind,
+				Identity: identity,
+				Children: []object.Object{{Kind: object.IntegerKind, Value: int64(11)}},
+			}
+			alias := procedure
+			context, err := NewExecutionContext(4, 2, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(procedure); err != nil {
+				t.Fatal(err)
+			}
+			if err := NewStandardOperatorRegistry().Execute(tc.operator, context); err != nil {
+				t.Fatalf("%s: %v", tc.operator, err)
+			}
+			if alias.Identity != identity {
+				t.Fatal("procedure alias lost shared identity")
+			}
+			if got := alias.Identity.Access(); got != tc.access {
+				t.Fatalf("alias access = %v, want %v", got, tc.access)
+			}
+			if context.OperandStack.Len() != 1 {
+				t.Fatalf("%s changed operand count: got %d, want 1", tc.operator, context.OperandStack.Len())
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Identity != identity || got.Kind != object.ProcedureKind {
+				t.Fatalf("%s replaced procedure identity: got %#v, err=%v", tc.operator, got, err)
+			}
+		})
+	}
+}
+
 func TestProcedureAccessOperatorsRejectMalformedPayloadAtomically(t *testing.T) {
 	for _, operator := range []string{"readonly", "executeonly", "noaccess", "xcheck", "rcheck", "wcheck"} {
 		t.Run(operator, func(t *testing.T) {
