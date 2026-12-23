@@ -14740,3 +14740,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划：`docs/plans/2026-12-23-vm-repeat-stopped-loop-nested-array-budget-increment-2805.md`。
 - 测试提交：`c851241a8ff210fef902a69d4772041126700fb0`。
 - 完成度：回归实现和静态审查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2806 — nested executable-array budget exhaustion across Forall and Loop scopes
+- [x] 用户确认 Increment 2805 Repeat+Stopped+Loop 三层 continuation nested executable-array budget exhaustion 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2805 标记为 100%，不重复执行。
+- [x] 审查 Forall、Loop 各自的 nested-array budget exhaustion 回归及 Forall iteration 行为测试，识别 Forall + Loop 双 continuation 同时活跃时 nested-array 扩展耗尽预算的组合覆盖缺口。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallLoopScopesAndAllowsReuse`，覆盖 Forall iteration 内进入 Loop，且 Loop body 执行 nested executable array 时耗尽预算。
+- [x] 覆盖 ErrExecutionLimit、精确 steps/remaining budget、部分数组结果顺序、Forall/Loop continuation 与 execution backing slots 清理、caller execution stack/sentinel 恢复、guard 释放及扩充预算后的 Interpreter 重用。
+- [x] 不新增测试文件；无生产代码修改；CI 忽略。
+- [ ] 等待用户反馈本次新增回归后的全量 Go 测试；不自行重复执行。
+- 计划：`docs/plans/2026-12-23-vm-forall-loop-nested-array-budget-increment-2806.md`。
+- 测试提交：`20f368e08cccd0733c73e472c661ed28137ed744`。
+- 完成度：回归实现和静态审查完成，运行验证待反馈（约 90%）。
