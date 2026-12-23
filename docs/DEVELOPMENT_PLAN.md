@@ -9157,7 +9157,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 检查操作数栈完整顺序/深度、执行栈归零、backing slots 清零及 context 执行栈引用释放。
 - [x] 复用现有 `vm/vm_test.go`，无新增测试文件、fixture 或生产代码改动。
 - [x] 根据 Increment 2733 的失败反馈，补齐 stop 中断 for 时保留的当前迭代值 `1`；修正本测试相同的操作数栈预期。
-- [x] 根据 vet 反馈修正该测试中 `Fatalf` 的格式参数：补齐深度参数，避免 `%d` 接收到 `object.Object`。
+- [x] 根据 vet 反馈简化两个 stop-in-for 测试的操作数断言格式字符串，移除深度格式占位符，避免格式参数错位。
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 结果忽略。
-- 测试提交：`9ac3eb91ddab43e70c87e7e4fe7b317d1b2a6e30`；预期修正：`d2a3919de7b13a2f75f7b8c331c73f4cacabc67c`；vet 修正：`c6b023a93b032b6fc3626b99ee10bfce18bb1bb0`。
+- 测试提交：`9ac3eb91ddab43e70c87e7e4fe7b317d1b2a6e30`；预期修正：`d2a3919de7b13a2f75f7b8c331c73f4cacabc67c`；vet 修正：`c6b023a93b032b6fc3626b99ee10bfce18bb1bb0`；格式简化：`419c684d8db8c20a81b297d009d7d0e64e483117`。
 - 完成度：测试编写与静态核对 85%，运行验证待反馈。
