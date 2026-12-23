@@ -7391,3 +7391,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Await user-provided full-suite result; do not rerun preemptively.
 - Test commit: `ebc238ea361e8c873adf72111dac3421bcc3551d`.
 - Completion: implementation and static review complete; runtime validation pending (80%).
+
+
+## Follow-up — Five-level Loop Stop test cleanup correction
+- [x] Fixed `TestStopOnFirstElementInsideFiveLevelNestedArrayForallPreservesOuterLoopContinuation`: added the sixth cleanup `pop` for the five interrupted Forall elements plus the `stopped` result.
+- [x] Corrected the stale comment that incorrectly described four nested scopes.
+- [ ] Await user-provided full-suite validation; no test rerun performed here.
+- Fix commit: `8ff32a9c1b47aed1808e4a546c7163f5545d5393`.
