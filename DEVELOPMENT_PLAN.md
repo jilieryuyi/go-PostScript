@@ -14035,3 +14035,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 修复提交：`190809c6275e919270424e05a81f0c2d06e083b4`。
 - [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 忽略。
 - 完成度：测试期望修复已提交，运行验证待反馈（约 90%）。
+
+
+### Increment 2721 — 512 层压力测试执行预算修正
+- [x] 根据用户反馈定位 `TestExitInsideForAcrossDeeperStoppedScopesPreservesOuterLoopRepeatAndForall/depth_512` 的失败原因：`NewExecutionContext` 第三个参数是执行预算；原值 8192 不足以覆盖 512 层 stopped 在 forall/repeat/loop 交叉执行时累计产生的解释器步骤。
+- [x] 将该测试专属执行预算由 8192 提高至 1048576；操作数栈容量仍为 8192，解释器执行栈容量仍为 65536。
+- [x] 仅调整现有 `vm/vm_test.go` 中该压力测试的预算配置，不修改生产代码、全局预算策略或其他测试。
+- [x] 保留 13/16/32/64/128/256/512 深度矩阵及所有操作数顺序、控制流副作用和执行栈清理断言。
+- 修复提交：`0601d86273d63570e05daeb6366ed9255846c3d1`。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 忽略。
+- 完成度：预算配置修复已提交，运行验证待反馈（约 90%）。
