@@ -14430,10 +14430,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 ## Increment 2781 — VM 可执行数组嵌套扩展失败原子性审计
 - [x] 审查 `pushExecutionObjects`、`scheduleObject` 和 Execute 延迟清理逻辑；核对批量扩展容量检查及错误清理行为。
 - [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedNoAccessArrayExpansionClearsPendingWorkAndAllowsReuse`，验证嵌套 NoAccess 拒绝展开时 pending work/backing slots 清理、已完成操作数保留、执行栈挂载/guard 恢复和同一解释器重用。
-- [x] 用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无生产代码修改、无新增测试文件，不重复运行，忽略 CI。
+- [x] 新增嵌套 NoAccess 回归，覆盖 pending work/backing slots 清理、已完成操作数保留、执行栈挂载/guard 恢复和同一解释器重用。
+- [x] 根据后续测试反馈修正断言：失败的 executable array 本身按 VM 恢复语义保留在操作数栈，和已完成前缀同时存在；补充验证该对象在 Interpreter 重用后仍保留。
+- [ ] 等待修正后的全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不自行重复运行用户已执行的全量命令，忽略 CI。
 - 计划：`docs/plans/2026-12-23-vm-executable-array-nested-expansion-atomicity-increment-2781.md`。
-- 测试提交：`feeee8613ada791febfded2328671030c7061c6d`。
-- 完成度：100%。
+- 原测试提交：`feeee8613ada791febfded2328671030c7061c6d`；断言修正：`96cc1e88985fc9175e04a3662870baebdfac638d`。
+- 完成度：修正已提交，等待测试反馈（约 95%）。
 
 ## Increment 2782 — 嵌套 executable array 执行预算与部分进度审计
 - [x] 审查 Execute 步骤计数、budget exhaustion 退出和延迟清理；确认每个 executable array 与其执行子对象分别计费。
