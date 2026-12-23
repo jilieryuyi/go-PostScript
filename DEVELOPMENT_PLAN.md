@@ -13715,3 +13715,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 - Ensure `vm/vm_test.go` contains exactly one closing tail for `TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat`; remove the orphaned `ve-stopped marker` fragment after the function.
 - Keep the fixture logic and assertions unchanged. Await full Go test feedback; CI ignored.
+
+
+#### Increment 2697 — correct stopped scope count and expected results
+
+- The forall `exit` removes the nearest loop marker only. Stopped markers below that forall marker remain active, complete normally, push `false`, and execute their post-stopped sentinels.
+- Correct the fixture to exactly twelve stopped scopes: replace the extra `stopped` in `outerStoppedBody` with `exec` so `stoppedBody11` is invoked without creating a thirteenth stopped scope.
+- Assert both repeat iterations preserve the forall current value and pre-exit side effect, then twelve `false`/sentinel pairs, then the repeat continuation value. Expected total operand depth: 54.
+- Await user full-suite feedback; no local test execution; CI ignored.
