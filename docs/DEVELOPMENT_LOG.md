@@ -9405,3 +9405,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 对照已有 `TestExitCrossesThreeNestedStoppedScopesToRepeat` 等用例确认：`exit` 命中 repeat 时，会一并展开 repeat 上方的 stopped 执行作用域；这些 stopped 不会恢复执行，因此不产生 false 或哨兵值。
 - 修正该用例的预期为 `[1, 9, 2]`：保留 loop 初始值与 repeat 内副作用；repeat exit 展开十二层 stopped；外层 loop 继续执行值 2，再由第二个 exit 终止 loop。
 - 同步更正注释与 Increment 2699 计划描述；生产代码不变。等待用户重新运行全量 Go 测试；CI 忽略。
+
+## Increment 2699 / 2700 — 嵌套过程调用构造修正
+
+- 用户反馈 2699 与 2700 的实际 operand depth 分别为 3 和 4，明显低于各自预期。
+- 根因是测试把嵌套过程作为过程字面量放入外层过程后，没有用 `exec` 显式调用它；因此嵌套 repeat/stopped 结构没有执行，后续控制流语句操作的是外层上下文。
+- 在 2699 的 loop body 与 2700 的 repeat body 中，于嵌套过程字面量之后增加可执行名称 `exec`，显式展开嵌套过程。
+- 2699 的预期保留为 `[1, 9, 2]`：repeat exit 展开十二层 stopped，随后外层 loop 继续并退出。
+- 2700 的预期保留为每轮 26 项、两轮共 52 项：最内层 stopped 返回 true，另外十一层返回 false 并执行哨兵，repeat 两轮继续。
+- 仅修正测试程序构造及计划记录，未修改生产代码；等待用户重新运行全量 Go 测试。CI 忽略。
