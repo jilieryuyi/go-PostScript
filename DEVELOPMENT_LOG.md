@@ -10908,3 +10908,13 @@
 - 仅修改既有 `vm/vm_test.go` 与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
 - 测试提交：`fcc71f88e2ee85a2d6aafc377d579d8c453fe866`。
 - Increment 2896 完成度：80%（实现与远程静态检查完成，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2896 verified; Increment 2897 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2896 六层嵌套 Array Forall 第三元素 Stop 后保留外层 For continuation，标记 VERIFIED / 100%，不重复执行测试，CI 忽略。
+- 新增 Increment 2897：六层嵌套 Array Forall 第三元素触发 Stop，验证外层 Loop continuation。
+- 在既有 `vm/vm_test.go` 中新增 `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesOuterLoopContinuation`。在五层嵌套 Forall / 外层 Loop 回归结构上增加第六层 Array Forall；Stop 展开后清理六层当前元素及 stopped 结果，再验证 Loop 继续并按预期退出。
+- 精确断言最终 OperandStack 只保留 Loop 计数器 2，并检查 ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。清理动作对应六层 Forall 的六个当前元素和 stopped 布尔值。
+- 仅修改既有 `vm/vm_test.go` 与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
+- 测试提交：`2ad0ca2fc22816bffcabee86fb80643afc8dde15`。
+- Increment 2897 完成度：80%（实现与远程静态检查完成，运行验证待用户反馈）。
