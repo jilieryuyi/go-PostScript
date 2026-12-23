@@ -17,9 +17,9 @@ Verify that readonly, executeonly, and noaccess update the shared runtime refere
 - [x] Assert the operator leaves the original runtime reference on the operand stack.
 - [x] Assert rcheck is true only for readonly and wcheck is false for all restricted modes.
 - [x] Reuse vm/vm_test.go; no production changes and no new test file.
-- [ ] Await user feedback for go test ./... -count=1 -v -timeout 300s; do not rerun tests already executed by the user.
+- [x] User confirmed go test ./... -count=1 -v -timeout 300s passed; validation accepted without rerunning.
 - Test commit: bd8596f05c181d2ce1886493d8d6e1e56512815a.
-- Completion: implementation and static review complete; runtime validation pending (about 90%).
+- Completion: 100%.
 
 ## Constraints
 
