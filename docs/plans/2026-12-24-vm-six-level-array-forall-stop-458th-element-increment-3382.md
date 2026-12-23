@@ -13,10 +13,11 @@ Extend the existing nested Array Forall Stop regression by one inner element, pr
 ## Acceptance
 - [x] Extend the existing six-level nested Array Forall regression to the 458th element.
 - [x] Preserve all 457 preceding source values and append only `5038`.
-- [x] Verify the stop predicate and expected stack value both target `5038`.
+- [x] Verify the Stop predicate targets `5038`.
+- [x] Correct the expected operand-stack value to `5038` after user-reported regression exposed the stale `5027` expectation.
 - [x] Verify test name and diagnostic text use the 458th-element identity.
 - [x] Keep the test suite consolidated; no new test file or fixture.
-- [x] User reported full Go test result: `go test ./... -count=1 -v -timeout 300s` — all packages passed; not rerun.
+- [ ] Re-run full Go tests after correcting the stale expected stack value; await user feedback.
 
 ## Status
-VERIFIED / 100%. CI results are intentionally ignored.
+IMPLEMENTED / VALIDATION PENDING / 90% (previous verification invalidated by the reported stale expectation). CI results are intentionally ignored.
