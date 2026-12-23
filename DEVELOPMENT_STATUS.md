@@ -6730,3 +6730,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] User confirmed the full `go test ./... -count=1 -v -timeout 300s` run passed after the new cases were committed; no rerun.
 - Commits: `2377e2aac17666d916ebdf28f943f830a2cc4441`, `8547f9ab0ab45a6217cad56b546df1ef24627de7`.
 - Completion: 100%. CI ignored.
+
+
+## Increment 2703 — VERIFIED
+- [x] User confirmed the full `go test ./... -count=1 -v -timeout 300s` run passed after the 13/16/32-depth stop regression was committed.
+- [x] Marked implementation, test coverage, and runtime validation complete; no repeated test execution.
+- Completion: 100%. CI ignored.
+
+## Increment 2704 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestExitInsideForallAcrossDeeperStoppedScopesPreservesOuterRepeat` in existing `vm/vm_test.go`, table-driven for 13, 16, and 32 stopped scopes.
+- [x] Each case verifies forall exits after its first item, pre-exit side effect survives, enclosing stopped scopes return false and run sentinels, and outer repeat completes both iterations.
+- [x] Verifies full operand order/depth, empty execution stack, cleared backing slots, and nil context execution-stack reference.
+- [x] No production code changes and no new test files.
+- [ ] Await user feedback for Increment 2704's new test; no local test execution. CI ignored.
+- Test commit: `c75103b0b5dfef14719d1f6246339cf8c73b13da`.
+- Completion: implementation/static review complete; runtime validation pending (about 80%).
