@@ -17,9 +17,9 @@ The `xcheck` operator reports an object's executable attribute/type semantics, w
 - [x] Audited `operatorXCheck`: valid Procedure objects are classified executable independently of their shared access mode.
 - [x] Extended the existing `TestExecutableAndAccessCheckOperators` table with four procedure access-mode cases.
 - [x] Reused `vm/vm_test.go`; no production code changes and no new test file.
-- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed `go test ./... -count=1 -v -timeout 300s` passed; validation accepted without rerunning.
 - Test commit: `a41b37453fa63af9bfa52086f0e22fabc63aee0d`.
-- Completion: implementation and static review complete; runtime validation pending (about 90%).
+- Completion: 100%.
 
 ## Constraints
 
