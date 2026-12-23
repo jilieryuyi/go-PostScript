@@ -13685,3 +13685,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户重新运行全量 Go 测试；本地未执行 Go 测试。CI 忽略。
 - 修复 commit: `9cf83c5884d458752d2c3549013098ea6faf1ef0`。
 - Increment 2696、2697 的运行验证均暂标为待反馈（约 85%），收到全量通过反馈后再更新为 100%。
+
+
+### Increment 2696 / 2697 — 第三轮失败反馈修正
+- [x] 用户反馈 Increment 2696 的 for-in-stopped 用例仍报 `vm: stack overflow`。结合测试的重复 forall/repeat 输出规模，将该用例操作数栈上限从 128 提高到 512；执行栈容量保持 256。
+- [x] 用户反馈 Increment 2697 的 forall-in-stopped 用例实际操作数深度为 6，而旧断言预期 54。核对 `operatorExit` 的最近循环标记语义及现有十二层 stopped → forall 测试后，修正预期为两轮 repeat 各保留 `[1, 9, 7]`，合计 6 个操作数；不再错误期待被 exit 跨越的 stopped 层继续产出 false 和哨兵值。
+- [x] 未改生产代码；保留两个测试的控制流结构及执行栈清理断言。
+- [ ] 等待用户重新运行全量 Go 测试；本地未执行测试。CI 忽略。
+- 完成度：实现和静态核对完成，运行验证待反馈（约 85%）。
+- Fix commit: `69fe39d1a821dac2276277ddb943634ac97866be`。
