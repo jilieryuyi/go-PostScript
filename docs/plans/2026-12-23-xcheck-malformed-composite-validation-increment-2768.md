@@ -19,10 +19,10 @@ The `xcheck` operator reports the executable attribute for arrays and strings. B
 - [x] Added runtime payload validation for executable arrays and strings.
 - [x] Added atomicity tests for wrong-type and nil array/string payloads.
 - [x] Reused the existing VM test file.
-- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed `go test ./... -count=1 -v -timeout 300s` passed; validation accepted without rerunning.
 - Production commit: `61f3c37c9afd64e68ca10917497ee3ff92106a32`.
 - Test commit: `7c984a2ca2bf3335f8b820f8d29dad51ac122c79`.
-- Completion: implementation and static review complete; runtime validation pending (about 90%).
+- Completion: 100%.
 
 ## Constraints
 
