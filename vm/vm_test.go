@@ -77385,3 +77385,63 @@ func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesTenOuterIter
 
 
 
+
+
+func TestForallEmptyArrayAndProcedureConsumeOperandsWithFullExecutionStack(t *testing.T) {
+	tests := []struct {
+		name      string
+		composite object.Object
+	}{
+		{
+			name:      "empty array",
+			composite: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil)},
+		},
+		{
+			name:      "empty procedure",
+			composite: object.Object{Kind: object.ProcedureKind, Children: []object.Object{}},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(2, 2, 40)
+			if err != nil {
+				t.Fatal(err)
+			}
+			stack, err := NewExecutionStack(1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context.ExecutionStack = stack
+			pending := object.Object{Kind: object.IntegerKind, Value: int64(8621)}
+			if err := stack.Push(pending); err != nil {
+				t.Fatal(err)
+			}
+			procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+				{Kind: object.IntegerKind, Value: int64(8622)},
+			}}
+			for _, operand := range []object.Object{test.composite, procedure} {
+				if err := context.OperandStack.Push(operand); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			if err := operatorForall(context); err != nil {
+				t.Fatalf("operatorForall %s with full execution stack: %v", test.name, err)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack length after %s forall = %d, want 0", test.name, got)
+			}
+			if got := stack.Len(); got != 1 {
+				t.Fatalf("execution stack length after %s forall = %d, want 1", test.name, got)
+			}
+			got, err := stack.Pop()
+			if err != nil || got.Kind != pending.Kind || got.Value != pending.Value {
+				t.Fatalf("pending execution item after %s forall = %#v, %v; want %#v", test.name, got, err, pending)
+			}
+			if got := stack.Len(); got != 0 {
+				t.Fatalf("execution stack after draining pending item = %d, want 0", got)
+			}
+		})
+	}
+}
