@@ -10375,3 +10375,12 @@
 - 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayErrorUnwindsNestedStoppedScopesAndAllowsReuse`。断言错误传播、内层已完成 operand prefix 保留、临时字典作用域回滚、两层 stopped marker 和 continuation 清理、backing slots 清零、caller stack/sentinel 恢复、guard 释放及 Interpreter 重用。
 - 无生产代码修改、无新增测试文件；本轮全量测试等待用户反馈。
 - 测试提交：`cd7163d7929631006b09cfb7e79c9c8d55fa79fc`。
+
+
+## 2026-12-23 — Increment 2791 verified; Increment 2792 implemented
+- 用户确认 Increment 2791 的两层 stopped marker + nested executable-array runtime-error 回归后，全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。标记 Increment 2791 为 100%，不重复执行测试，忽略 CI。
+- 继续审查 panic/error recovery 的组合路径。已有用例分别覆盖 nested executable-array 普通运行期错误、operator callback panic 清理及 control marker 错误恢复，但未覆盖 control marker 仍活跃时 nested executable array 内 operator callback panic。
+- 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayOperatorPanicUnwindsControlScopeAndAllowsReuse`：repeat marker 调度过程体，内部嵌套 executable array 调用故意 panic 的注册 operator。
+- 断言 panic 上下文、已完成 operand prefix 保留、临时 dictionary scope rollback、marker/pending work/backing slots 清理、caller execution stack/sentinel 恢复、guard 释放和 Interpreter 重用。
+- 无生产代码修改、无新增测试文件；本轮全量测试等待用户反馈。
+- 测试提交：`36e31222d5da9e56cba8ab90ffa0fc3e3317eff8`。
