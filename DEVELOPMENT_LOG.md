@@ -10577,3 +10577,11 @@
 - 正常首元素分支增加 pop，防止 Forall 元素残留污染 Loop 计数；Stop 分支会跳过该 pop。断言最终计数、OperandStack、ExecutionStack/backing slots/context stack 清理。
 - 只修改既有 vm/vm_test.go，未修改生产代码、未新增测试文件；测试函数名静态扫描无重复。本轮不运行测试，等待用户反馈；忽略 CI。
 - 测试提交：e2a151c36d7ed4e1fb72846e04725f48efe72f65；注释修订：a83b0958bd8906a989aed99dbd65b1009f0e333f。
+
+
+## 2026-12-23 — Increment 2844 verified; Increment 2845 implemented
+- 用户确认全量 go test ./... -count=1 -v -timeout 300s 全部通过，Increment 2844 Array Forall -> Loop continuation 回归验收 VERIFIED / 100%；不重复运行测试，忽略 CI。
+- 新增 Increment 2845：补充 Array Forall 第一个元素立即触发 Stop 的边界场景，与既有第二元素触发场景形成对照。内层回调没有先完成正常元素迭代，直接触发 Stop；stopped 捕获后外层 Repeat 仍完成两轮。
+- 精确检查两轮残留的首元素、stopped true、后续标记值及 operand/execution stack 清理、backing slots 清零、context stack 恢复。
+- 只在既有 vm/vm_test.go 增加测试；全文件测试函数名静态扫描无重复，无生产代码修改、无新增测试文件。本轮不运行测试，等待用户反馈；CI 忽略。
+- 测试提交：d0198564509a0f406f40fc25739fcc704ded995b。
