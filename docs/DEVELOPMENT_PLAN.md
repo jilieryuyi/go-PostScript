@@ -10116,7 +10116,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 未重复执行测试；忽略 CI。
 
 ## Increment 3383 — 六层嵌套 Array Forall 第 459 个元素 Stop
-- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 新增第 459 个元素（5049）Stop 回归，完整保留此前 458 个源元素。
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 新增第 459 个元素（5049）Stop 回归，完整保留此前源数组及 5038。
 - [x] 保留外围 21 次迭代、OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
 - [x] 复用现有测试文件，无新增测试文件、fixture 或生产代码修改。
 - [ ] 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
