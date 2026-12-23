@@ -15629,3 +15629,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuses the existing VM test file; no production changes and no new test files; CI ignored.
 - [ ] Await user-provided full-suite result; do not rerun preemptively.
 - Completion: implementation and static review complete; validation pending (80%).
+
+
+## Increment 2872 — Third-element Stop preserves four-level outer Dictionary Forall continuation
+- [x] Added `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterDictionaryForallContinuation` to existing `vm/vm_test.go`, adapting the established second-element Dictionary Forall fixture.
+- [x] Expanded the innermost source to 11/22/33/44; callback consumes 11 and 22, triggers Stop on 33, and skips 44.
+- [x] Verifies continuation across both dictionary key/value entries, exact operand order, stopped results, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] Reuses the existing VM test file; no production changes and no new test files; CI ignored.
+- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- Completion: implementation and static review complete; validation pending (80%).
