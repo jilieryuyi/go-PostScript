@@ -7953,9 +7953,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - User reported full-suite passed; no rerun performed. CI ignored.
 
 
-## Increment 2986 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2986 — VERIFIED / 100%
 - Added the twenty-one-iteration eighth-element Stop regression to existing `vm/vm_test.go`; inner fixture contains [11, 22, 33, 44, 55, 66, 77, 88], with dynamic exact expectation covering 168 OperandStack objects.
 - Preserves consumption of 11, 22, 33, 44, 55, 66, and 77 and Stop-triggering value 88, stopped/sentinel checks, and execution-stack cleanup assertions.
+- Reuses the existing test file; no production-code changes or new test files.
+- Starts with context execution budget 4194304 and interpreter execution-stack limit 1024.
+- User reported full-suite passed; no rerun performed. CI ignored.
+
+
+## Increment 2987 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the twenty-one-iteration ninth-element Stop regression to existing `vm/vm_test.go`; inner fixture contains [11, 22, 33, 44, 55, 66, 77, 88, 99], with dynamic exact expectation covering 168 OperandStack objects.
+- Preserves consumption of 11, 22, 33, 44, 55, 66, 77, and 88 and Stop-triggering value 99, stopped/sentinel checks, and execution-stack cleanup assertions.
 - Reuses the existing test file; no production-code changes or new test files.
 - Starts with context execution budget 4194304 and interpreter execution-stack limit 1024.
 - Await user-reported full-suite validation; CI ignored.
