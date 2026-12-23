@@ -66545,6 +66545,9 @@ func TestStopInsideNestedStringForallPreservesOuterLoopContinuation(t *testing.T
 			{Kind: object.NameKind, Value: "stop", Executable: true},
 		}},
 		{Kind: object.NameKind, Value: "if", Executable: true},
+		// A non-stopping iteration must discard its current byte; the
+		// stopping iteration unwinds before reaching this pop.
+		{Kind: object.NameKind, Value: "pop", Executable: true},
 	}}
 	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.StringKind, Value: object.StringFromText("AB")},
