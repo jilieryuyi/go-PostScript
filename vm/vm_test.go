@@ -60604,7 +60604,6 @@ func TestDictionaryOperatorsRejectUnreadableStringKeysAtomically(t *testing.T) {
 
 
 func TestDictionaryLengthMetadataAvailableAcrossAccessModes(t *testing.T) {
-	registry := NewStandardOperatorRegistry()
 	for _, mode := range []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
 		mode := mode
 		for _, operator := range []struct {
