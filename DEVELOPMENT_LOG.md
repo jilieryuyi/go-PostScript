@@ -10840,3 +10840,11 @@
 - 在 Loop counter 更新前增加第六次 `pop`，并修正注释中“四层”与实际“五层”不一致的问题。只修改既有 `vm/vm_test.go`，不改生产代码，不新增测试文件。
 - 修复提交：`8ff32a9c1b47aed1808e4a546c7163f5545d5393`。
 - 本轮未运行测试，等待用户重新反馈全量测试结果；CI 忽略。
+
+
+## 2026-12-23 — Rework five-level Forall Stop / outer Loop regression
+- 用户再次反馈五层嵌套 Array Forall / 外层 Loop 测试仍然残留一个 OperandStack 值；之前增加 pop 的修复没有解决问题。
+- 重新检查 Loop 和 Forall 运算符语义后，确认原测试把“验证 Loop continuation”与手工计数器算术、猜测性清栈混在一起，导致断言脆弱且难以定位栈值来源。
+- 将测试改为直接验证控制流：Loop body 执行五层嵌套 Array Forall，再执行 `stopped`，随后压入 sentinel 97 并执行 `exit`。期望操作数精确包含五个被中断 Forall 的当前元素、`true` 和 sentinel 97。若 Stop 错误地移除了外层 Loop continuation，sentinel 不会执行或 exit 会报错。
+- 删除人工 Loop counter 与六次 pop；保留 ExecutionStack 清空、backing slots 清零及 context stack nil 断言。只修改既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- 修复提交：`0298cb3b54e2ad0efde1fb2b1f059120f449fcd9`。本轮不运行测试，等待用户全量测试反馈；CI 忽略。
