@@ -10928,3 +10928,13 @@
 - 仅修改既有 `vm/vm_test.go` 与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
 - 测试提交：`6c59c13492be82283b1adcbd1af6c0f59a163f8b`。
 - Increment 2898 完成度：80%（实现与远程静态检查完成，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2898 verified; Increment 2899 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2898 六层嵌套 Array Forall 第三元素 Stop 后保留外层 executable Array continuation，标记 VERIFIED / 100%，不重复执行测试，CI 忽略。
+- 新增 Increment 2899：六层嵌套 Array Forall 第三元素触发 Stop，验证 enclosing procedure continuation。
+- 在既有 `vm/vm_test.go` 中新增 `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesEnclosingProcedureContinuation`。在五层嵌套 Array Forall / enclosing procedure 场景上增加第六层 Array Forall；验证 Stop 展开后 enclosing procedure 中的 forall body 继续处理源数组下一个元素，并执行末尾 sentinel 919。
+- 精确断言两个源元素 101、202、六层当前元素 61、停止元素 33、stopped=true、sentinel 97 和末尾 919 的完整 OperandStack 顺序；并检查 ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 仅修改既有 `vm/vm_test.go` 与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
+- 测试提交：`9c452b8821b01da2b5292a348b7d5a9c069f2f4d`。
+- Increment 2899 完成度：80%（实现与远程静态检查完成，运行验证待用户反馈）。
