@@ -19282,3 +19282,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态核验累计源数组 272 个元素，末尾保留 2981 并追加 2992，触发目标为 2992。
 - [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行测试，CI 结果忽略。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
+
+
+## Increment 3251 — 六层嵌套 Array Forall 第 273 个元素 Stop 跨二十一轮外围迭代
+- [x] 在现有 `vm/vm_forall_stop_regression_test.go` 追加第 273 个内层 Array Forall 元素 Stop（3003）回归，保留前 272 个元素。
+- [x] 沿用六层嵌套、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 继续复用同一 VM 回归测试文件，不新增测试文件、不修改生产代码。
+- [x] 静态核验累计源数组 273 个元素，末尾保留 2992 并追加 3003，触发目标为 3003。
+- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行测试，CI 结果忽略。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
