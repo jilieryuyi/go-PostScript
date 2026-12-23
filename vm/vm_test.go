@@ -65741,7 +65741,7 @@ func TestStopInsideNestedArrayForallPreservesOuterStringForallContinuation(t *te
 		t.Fatal(err)
 	}
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(22)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -65755,7 +65755,7 @@ func TestStopInsideNestedArrayForallPreservesOuterStringForallContinuation(t *te
 			{Kind: object.IntegerKind, Value: int64(11)},
 			{Kind: object.IntegerKind, Value: int64(22)},
 		})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
@@ -65816,7 +65816,7 @@ func TestStopInsideNestedArrayForallPreservesOuterArrayForallContinuation(t *tes
 		t.Fatal(err)
 	}
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(2)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -65830,7 +65830,7 @@ func TestStopInsideNestedArrayForallPreservesOuterArrayForallContinuation(t *tes
 			{Kind: object.IntegerKind, Value: int64(1)},
 			{Kind: object.IntegerKind, Value: int64(2)},
 		})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
@@ -65908,7 +65908,7 @@ func TestStopInsideNestedArrayForallPreservesOuterDictionaryForallContinuation(t
 		t.Fatal(err)
 	}
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(2)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -65922,7 +65922,7 @@ func TestStopInsideNestedArrayForallPreservesOuterDictionaryForallContinuation(t
 			{Kind: object.IntegerKind, Value: int64(1)},
 			{Kind: object.IntegerKind, Value: int64(2)},
 		})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
@@ -66537,7 +66537,7 @@ func TestStopInsideNestedArrayForallPreservesOuterForContinuation(t *testing.T) 
 		t.Fatal(err)
 	}
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(2)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -66548,7 +66548,7 @@ func TestStopInsideNestedArrayForallPreservesOuterForContinuation(t *testing.T) 
 	}}
 	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	outerForBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
@@ -66686,7 +66686,7 @@ func TestStopInsideNestedArrayForallPreservesOuterLoopContinuation(t *testing.T)
 		t.Fatal(err)
 	}
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(2)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -66700,7 +66700,7 @@ func TestStopInsideNestedArrayForallPreservesOuterLoopContinuation(t *testing.T)
 	}}
 	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(2)}})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
@@ -66762,7 +66762,7 @@ func TestStopInsideNestedArrayForallPreservesOuterRepeatContinuation(t *testing.
 		t.Fatal(err)
 	}
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(2)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -66776,7 +66776,7 @@ func TestStopInsideNestedArrayForallPreservesOuterRepeatContinuation(t *testing.
 			{Kind: object.IntegerKind, Value: int64(1)},
 			{Kind: object.IntegerKind, Value: int64(2)},
 		})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
@@ -67965,7 +67965,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterForCon
 	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 512)
 	if err != nil { t.Fatal(err) }
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(22)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -67975,7 +67975,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterForCon
 	}}
 	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(11)}, {Kind: object.IntegerKind, Value: int64(22)}, {Kind: object.IntegerKind, Value: int64(33)}})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level3Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
@@ -68150,7 +68150,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterLoopCo
 	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 512)
 	if err != nil { t.Fatal(err) }
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(22)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -68160,7 +68160,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterLoopCo
 	}}
 	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(11)}, {Kind: object.IntegerKind, Value: int64(22)}, {Kind: object.IntegerKind, Value: int64(33)}})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level3Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
@@ -68245,7 +68245,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOutermostCo
 		t.Fatal(err)
 	}
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(22)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -68261,7 +68261,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOutermostCo
 			{Kind: object.IntegerKind, Value: int64(22)},
 			{Kind: object.IntegerKind, Value: int64(33)},
 		})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level3Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
@@ -68348,7 +68348,7 @@ func TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOutermostCon
 		t.Fatal(err)
 	}
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(33)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -68365,7 +68365,7 @@ func TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOutermostCon
 			{Kind: object.IntegerKind, Value: int64(33)},
 			{Kind: object.IntegerKind, Value: int64(44)},
 		})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level3Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
@@ -68456,7 +68456,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterExecut
 		t.Fatal(err)
 	}
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(22)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -68472,7 +68472,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterExecut
 			{Kind: object.IntegerKind, Value: int64(22)},
 			{Kind: object.IntegerKind, Value: int64(33)},
 		})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level3Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
@@ -68562,7 +68562,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesEnclosingPr
 		t.Fatal(err)
 	}
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(22)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -68578,7 +68578,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesEnclosingPr
 			{Kind: object.IntegerKind, Value: int64(22)},
 			{Kind: object.IntegerKind, Value: int64(33)},
 		})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level3Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
@@ -68671,7 +68671,7 @@ func TestFourLevelNestedArrayForallSecondElementStopAllowsInterpreterReuse(t *te
 		t.Fatal(err)
 	}
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(22)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -68687,7 +68687,7 @@ func TestFourLevelNestedArrayForallSecondElementStopAllowsInterpreterReuse(t *te
 			{Kind: object.IntegerKind, Value: int64(22)},
 			{Kind: object.IntegerKind, Value: int64(33)},
 		})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level3Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
@@ -68820,7 +68820,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterString
 		t.Fatal(err)
 	}
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(22)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -68836,7 +68836,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterString
 			{Kind: object.IntegerKind, Value: int64(22)},
 			{Kind: object.IntegerKind, Value: int64(33)},
 		})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level3Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
@@ -68939,7 +68939,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterDictio
 	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 512)
 	if err != nil { t.Fatal(err) }
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(22)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -68949,7 +68949,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterDictio
 	}}
 	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(11)}, {Kind: object.IntegerKind, Value: int64(22)}, {Kind: object.IntegerKind, Value: int64(33)}})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level3Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
@@ -69032,7 +69032,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterRepeat
 	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 512)
 	if err != nil { t.Fatal(err) }
 
-	stopOnSecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(22)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
@@ -69042,7 +69042,7 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterRepeat
 	}}
 	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(11)}, {Kind: object.IntegerKind, Value: int64(22)}, {Kind: object.IntegerKind, Value: int64(33)}})},
-		stopOnSecondElement,
+		stopOnThirdElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	level3Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
