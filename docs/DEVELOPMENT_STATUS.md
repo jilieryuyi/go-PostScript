@@ -10426,3 +10426,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 静态核验源数组共 363 项，末尾五项为 4037/4048/4059/4070/4081；触发值和最终栈值均为 4081。
 - 复用既有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改。
 - 等待用户全量 Go 测试反馈；未自行执行测试，不参考 CI。
+
+
+## Increment 3311/3312 — VERIFIED / 100%
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；第 370 个元素 Stop（4070）与第 371 个元素 Stop（4081）均验证完成。
+- 未重复执行测试，CI 结果忽略。
+
+## Increment 3313 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 372 个元素（4092）触发 Stop；源数组 364 项，末尾五项为 4048/4059/4070/4081/4092。
+- 保留外围 21 次迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
+- 复用既有测试文件，无新增测试文件、fixture 或生产代码修改。
+- 等待用户全量 Go 测试反馈；未自行执行测试，不参考 CI。
