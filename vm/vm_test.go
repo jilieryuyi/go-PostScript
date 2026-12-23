@@ -27017,6 +27017,7 @@ func TestAdvanceForallMarkerDetachesEachContinuationSnapshot(t *testing.T) {
 	values := []object.Object{
 		{Kind: object.IntegerKind, Value: int64(31)},
 		{Kind: object.IntegerKind, Value: int64(32)},
+		{Kind: object.IntegerKind, Value: int64(33)},
 	}
 	marker := &executionMarker{
 		kind: markerForall, procedure: procedure, values: values, index: 1, width: 1,
@@ -27044,11 +27045,40 @@ func TestAdvanceForallMarkerDetachesEachContinuationSnapshot(t *testing.T) {
 		t.Fatalf("next forall marker = %#v; want index 2 and snapshot [31 32]", next)
 	}
 	if &next.values[0] == &marker.values[0] {
-		t.Fatal("next forall continuation shares prior marker snapshot storage")
+		t.Fatal("next forall continuation shares caller-owned snapshot storage")
+	}
+	if !next.valuesOwned {
+		t.Fatal("scheduled forall continuation does not own its snapshot")
 	}
 	values[0] = object.Object{Kind: object.IntegerKind, Value: int64(99)}
 	if next.values[0].Value != int64(31) {
 		t.Fatalf("next forall snapshot changed after source mutation: %#v", next.values)
+	}
+
+	// Subsequent iterations should reuse the owned immutable snapshot rather
+	// than allocating and copying the complete values slice again.
+	if err := advanceForallMarker(context, stack, next); err != nil {
+		t.Fatalf("advance second forall continuation: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Value != int64(33) {
+		t.Fatalf("second scheduled forall value = %#v, %v; want 33", got, err)
+	}
+	if _, err := stack.Pop(); err != nil { // procedure body
+		t.Fatalf("pop second procedure body: %v", err)
+	}
+	queuedAgain, err := stack.Pop()
+	if err != nil {
+		t.Fatalf("pop second forall continuation: %v", err)
+	}
+	nextAgain, ok := queuedAgain.Value.(*executionMarker)
+	if queuedAgain.Kind != object.InvalidKind || !ok || nextAgain == nil {
+		t.Fatalf("second queued marker = %#v; want valid forall marker", queuedAgain)
+	}
+	if &nextAgain.values[0] != &next.values[0] {
+		t.Fatal("forall continuation recopied an already-owned immutable snapshot")
+	}
+	if nextAgain.index != 3 || !nextAgain.valuesOwned {
+		t.Fatalf("second continuation index/ownership = %d/%t; want 3/true", nextAgain.index, nextAgain.valuesOwned)
 	}
 	if got := stack.Len(); got != 0 {
 		t.Fatalf("execution stack depth after pop = %d, want 0", got)
