@@ -16267,9 +16267,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Completion: 100% (user-reported runtime validation passed).
 
 ### Increment 2938 — Six-level nested Array Forall / third-element Stop across eight outer iterations
-- [ ] Add `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesEightOuterIterations` to existing `vm/vm_test.go`.
-- [ ] Verify Stop on the third inner element 33 unwinds six nested Array Forall scopes and all eight outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808).
-- [ ] Keep inner fixture exactly [11, 22, 33, 44]; verify 11 and 22 are consumed and Stop-triggering value 33 is retained; assert exact OperandStack order, eight stopped results, eight sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Add `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesEightOuterIterations` to existing `vm/vm_test.go`.
+- [x] Verify Stop on the third inner element 33 unwinds six nested Array Forall scopes and all eight outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808).
+- [x] Keep inner fixture exactly [11, 22, 33, 44]; verify 11 and 22 are consumed and Stop-triggering value 33 is retained; assert exact OperandStack order, eight stopped results, eight sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Keep test-only; no production changes or new test files.
+- [x] User-reported local `go test ./... -count=1 -v -timeout 300s` passed. CI ignored.
+- Completion: VERIFIED / 100%.
+
+### Increment 2939 — Six-level nested Array Forall / fourth-element Stop across eight outer iterations
+- [ ] Add `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesEightOuterIterations` to existing `vm/vm_test.go`.
+- [ ] Verify Stop on the fourth/final inner element 44 unwinds six nested Array Forall scopes and all eight outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808).
+- [ ] Keep inner fixture exactly [11, 22, 33, 44]; verify 11, 22, and 33 are consumed and Stop-triggering value 44 is retained; assert exact OperandStack order, eight stopped results, eight sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
-- Completion: implementation pending validation.
+- Completion: implementation pending validation (80%).
