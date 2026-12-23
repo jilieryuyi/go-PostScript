@@ -70716,6 +70716,7 @@ func TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesOuterRepeatCo
 		{Kind: object.IntegerKind, Value: int64(33)},
 		{Kind: object.BooleanKind, Value: true},
 		{Kind: object.IntegerKind, Value: int64(100)},
+		{Kind: object.IntegerKind, Value: int64(61)},
 		{Kind: object.IntegerKind, Value: int64(21)},
 		{Kind: object.IntegerKind, Value: int64(31)},
 		{Kind: object.IntegerKind, Value: int64(41)},
@@ -70730,11 +70731,11 @@ func TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesOuterRepeatCo
 	for index, expected := range want {
 		got, peekErr := context.OperandStack.At(index)
 		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after five-level nested Array Forall stop in Repeat = %#v, %v; want %#v", index, got, peekErr, expected)
+			t.Fatalf("operand %d after six-level nested Array Forall stop in Repeat = %#v, %v; want %#v", index, got, peekErr, expected)
 		}
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after five-level nested Array Forall stop in Repeat = %d, want 0", got)
+		t.Fatalf("execution stack after six-level nested Array Forall stop in Repeat = %d, want 0", got)
 	}
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
 		if !reflect.DeepEqual(value, object.Object{}) {
@@ -70742,7 +70743,7 @@ func TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesOuterRepeatCo
 		}
 	}
 	if context.ExecutionStack != nil {
-		t.Fatalf("context execution stack after five-level nested Array Forall stop in Repeat = %p, want nil", context.ExecutionStack)
+		t.Fatalf("context execution stack after six-level nested Array Forall stop in Repeat = %p, want nil", context.ExecutionStack)
 	}
 }
 
