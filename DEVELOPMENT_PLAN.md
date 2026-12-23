@@ -15688,3 +15688,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuses the existing VM test file; no production changes and no new test files; CI ignored.
 - [ ] Await user-provided full-suite result; do not rerun preemptively.
 - Completion: implementation and static review complete; validation pending (80%).
+
+
+## Increment 2885 — First-element Stop preserves outer String Forall continuation across five nested Array Forall scopes
+- [x] Extend the first-element Stop continuation matrix from the existing five-level Array Forall / outermost Array case to an enclosing String Forall.
+- [x] Add `TestStopOnFirstElementInsideFiveLevelNestedArrayForallPreservesOuterStringForallContinuation` to existing `vm/vm_test.go`.
+- [x] Cover both outer String Forall characters (X/Y), both outer Array Forall source elements (101/202), immediate Stop on innermost value 11, skipped value 22, per-array stopped handling, and trailing sentinel 98.
+- [x] Assert exact operand order plus execution-stack, backing-slot, and context-stack cleanup.
+- [x] Keep all regression coverage in the existing VM test file; no production code change and no new test file.
+- [ ] Await user-provided full-suite result; do not rerun preemptively. Ignore CI.
+- Status: implementation committed; validation pending (80%).
