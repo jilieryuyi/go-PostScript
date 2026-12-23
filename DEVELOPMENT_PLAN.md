@@ -20611,3 +20611,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep the regression in `vm/vm_forall_stop_regression_test.go`; no new test file, fixture, or production code change.
 - [ ] Await user-reported full Go test result; do not rerun a test suite already reported passing, and ignore CI results.
 - Status: IMPLEMENTED / VALIDATION PENDING / 90%.
+
+## Increment 3369–3370 — 全量测试验证完成
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 3369（第 445 个内层元素 Stop，4895）与 Increment 3370（第 446 个元素 Stop，4906）均更新为 **VERIFIED / 100%**。
+- [x] 未重复执行测试；忽略 CI 结果。
+
+
+## Increment 3371 — 六层嵌套 Array Forall 第 447 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 447 个内层元素 Stop（4917），保留此前全部 446 个源元素，并在 4906 后追加目标值。
+- [x] 沿用六层嵌套、21 轮外围迭代及 OperandStack、stopped/sentinel、ExecutionStack、backing slots、context 清理断言。
+- [x] 复用既有测试文件，无新增测试文件、fixture 或生产代码修改。
+- [x] 静态核验 Stop 比较目标、源数组尾部、预期栈值和 447th 序数。
+- [ ] 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
