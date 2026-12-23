@@ -16596,5 +16596,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Assert all eighteen exact eight-object OperandStack result groups (144 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [x] Source audit: exactly one `want :=` declaration and 144 expected objects in the new test.
+- [x] User-reported local full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
+- Completion: VERIFIED / 100%.
+- Completion: IMPLEMENTED / VALIDATION PENDING (80%).
+
+### Increment 2971 — Six-level nested Array Forall / first-element Stop across nineteen outer iterations
+- [x] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesNineteenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the eighteen-iteration first-element Stop scenario to nineteen outer values (101 through 1919).
+- [x] Preserve inner fixture [11, 22, 33, 44]; verify Stop-triggering value 11 is retained and later inner values are not consumed.
+- [x] Assert all nineteen exact eight-object OperandStack result groups (152 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
+- [x] Source audit: exactly one `want :=` declaration; expected results are generated for all nineteen outer values.
 - [ ] Await user-reported local full-suite `go test ./... -count=1 -v -timeout 300s` validation; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
