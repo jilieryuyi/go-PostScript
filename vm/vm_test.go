@@ -31814,6 +31814,67 @@ func TestForallUsesDictionarySnapshotWhenProcedureMutatesSourceDictionary(t *tes
 	}
 }
 
+func TestForallUsesDictionarySnapshotWhenProcedureChangesMembership(t *testing.T) {
+	dictionary, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyA := object.Object{Kind: object.LiteralNameKind, Value: "a"}
+	keyB := object.Object{Kind: object.LiteralNameKind, Value: "b"}
+	keyC := object.Object{Kind: object.LiteralNameKind, Value: "c"}
+	if err := dictionary.Put(keyA, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(keyB, object.Object{Kind: object.IntegerKind, Value: int64(2)}); err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.DictionaryKind, Value: dictionary},
+		keyB,
+		{Kind: object.NameKind, Value: "undef", Executable: true},
+		{Kind: object.DictionaryKind, Value: dictionary},
+		keyC,
+		{Kind: object.IntegerKind, Value: int64(3)},
+		{Kind: object.NameKind, Value: "put", Executable: true},
+	}}
+	context, err := NewExecutionContext(16, 2, 200)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.DictionaryKind, Value: dictionary},
+		procedure,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}); err != nil {
+		t.Fatal(err)
+	}
+
+	wantIteration := []object.Object{
+		keyA, {Kind: object.IntegerKind, Value: int64(1)},
+		keyB, {Kind: object.IntegerKind, Value: int64(2)},
+	}
+	if context.OperandStack.Len() != len(wantIteration) {
+		t.Fatalf("dictionary membership mutation iteration depth = %d, want %d", context.OperandStack.Len(), len(wantIteration))
+	}
+	for i, want := range wantIteration {
+		got, err := context.OperandStack.At(i)
+		if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+			t.Fatalf("snapshot iteration item %d = %#v, %v; want %#v", i, got, err, want)
+		}
+	}
+	if _, found, err := dictionary.Get(keyB); err != nil || found {
+		t.Fatalf("deleted dictionary key b found=%t err=%v, want absent", found, err)
+	}
+	inserted, found, err := dictionary.Get(keyC)
+	if err != nil || !found || inserted.Kind != object.IntegerKind || inserted.Value != int64(3) {
+		t.Fatalf("inserted dictionary key c = %#v found=%t err=%v, want integer 3", inserted, found, err)
+	}
+}
+
 func TestForallExecutionStackOverflowPreservesOperands(t *testing.T) {
 	context, err := NewExecutionContext(3, 2, 80)
 	if err != nil {
