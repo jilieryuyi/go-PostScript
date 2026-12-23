@@ -16741,5 +16741,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [x] Source audit: expected groups generated from all twenty-one outer values; one `want :=` declaration.
 - [x] Raise the context execution budget from 1048576 to 4194304 after the user-reported fifth-element regression still exhausted at 1048576; retain execution-stack limit 1024 and all stack/Stop assertions.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
+- Completion: VERIFIED / 100%.
+
+
+### Increment 2984 — Six-level nested Array Forall / sixth-element Stop across twenty-one outer iterations
+- [ ] Add `TestStopOnSixthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations` to existing `vm/vm_test.go`.
+- [ ] Extend the inner fixture to [11, 22, 33, 44, 55, 66] and stop on sixth element 66 across twenty-one outer values (101 through 2121).
+- [ ] Verify 11, 22, 33, 44, and 55 are consumed while Stop-triggering value 66 is retained.
+- [ ] Assert all twenty-one exact eight-object OperandStack result groups (168 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [ ] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
+- [ ] Source audit: expected groups generated from all twenty-one outer values; one `want :=` declaration.
+- [ ] Start with the established 4194304 context execution budget; retain interpreter execution-stack limit 1024. Adjust only if the user reports a demonstrated budget failure.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively. Ignore CI.
-- Completion: FIXED / VALIDATION PENDING (90%).
+- Completion: IMPLEMENTED / VALIDATION PENDING (80%).
