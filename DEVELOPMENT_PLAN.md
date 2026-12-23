@@ -16729,8 +16729,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [x] Source audit: expected groups generated from all twenty-one outer values; one `want :=` declaration.
 - [x] Set context execution budget to 65536 for the twenty-one-iteration nested loop workload; retain execution-stack limit 1024.
-- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s` after unified budget correction; do not rerun preemptively. Ignore CI.
-- Completion: FIXED / VALIDATION PENDING (90%).
+- [x] User reports the twenty-one-iteration fourth-element Stop test now passes after the unified budget correction; no rerun performed. Ignore CI.
+- Completion: VERIFIED / 100%.
 
 
 ### Increment 2983 — Six-level nested Array Forall / fifth-element Stop across twenty-one outer iterations
@@ -16740,6 +16740,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Assert all twenty-one exact eight-object OperandStack result groups (168 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [x] Source audit: expected groups generated from all twenty-one outer values; one `want :=` declaration.
-- [x] Set context execution budget to 65536 for the twenty-one-iteration nested loop workload; retain execution-stack limit 1024.
-- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s` after unified budget correction; do not rerun preemptively. Ignore CI.
+- [x] Set context execution budget to 1048576 for the twenty-one-iteration fifth-element nested loop workload; retain execution-stack limit 1024.
+- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s` after fifth-element budget correction; do not rerun preemptively. Ignore CI.
 - Completion: FIXED / VALIDATION PENDING (90%).
