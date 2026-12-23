@@ -8837,3 +8837,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 保留前 157 个元素、六层嵌套、21 轮外围迭代及全部栈/清理不变量。
 - [x] 无生产代码改动、无新增测试文件；静态核对数组恰含 158 个元素，末尾为 1705、1716、1727、1738。
 - [ ] 等待用户全量 Go 测试反馈；CI 忽略。
+
+
+## Increment 3136 — VERIFIED / 100%
+- [x] 第 158 个内层 Array forall 元素（1738）Stop 回归通过。
+- [x] 用户报告全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行，CI 忽略。
+
+## Increment 3137 — PLANNED / 0%
+- [ ] Add the 159th inner Array forall element (1749) Stop regression, preserving 158 prior elements.
+- [ ] Preserve six-level nesting, 21 outer iterations, and stack/resource cleanup invariants.
+- [ ] Reuse the consolidated VM regression test file; no production code change or new test file.
+- [ ] Await user test feedback; CI ignored.
