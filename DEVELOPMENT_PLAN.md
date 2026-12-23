@@ -16371,5 +16371,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Preserve inner fixture [11, 22, 33, 44]; verify Stop on 11 retains the triggering value and prevents consumption of later inner values.
 - [x] Assert all twelve exact OperandStack result groups (96 objects), stopped results, sentinel 97 values, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
+- Completion: VERIFIED / 100%.
+
+
+### Increment 2949 — Six-level nested Array Forall / second-element Stop across twelve outer iterations
+- [x] Add `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesTwelveOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the eleven-iteration second-element Stop scenario to twelve outer values (101, 202, 303, 404, 505, 606, 707, 808, 909, 1010, 1111, 1212).
+- [x] Preserve inner fixture [11, 22, 33, 44]; verify 11 is consumed and Stop-triggering value 22 is retained.
+- [x] Assert all twelve exact OperandStack result groups (96 objects), stopped results, sentinel 97 values, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
