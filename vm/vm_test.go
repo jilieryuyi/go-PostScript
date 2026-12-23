@@ -63279,6 +63279,42 @@ func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsLoopScopeAndAllowsRe
 
 
 
+func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallStoppedScopesAndAllowsReuse(t *testing.T) {
+	const budget = 14
+	context, err := NewExecutionContext(128, 4, budget)
+	if err != nil { t.Fatal(err) }
+	callerStack, err := NewExecutionStack(3)
+	if err != nil { t.Fatal(err) }
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(287101)}
+	if err := callerStack.Push(sentinel); err != nil { t.Fatal(err) }
+	context.ExecutionStack = callerStack
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil { t.Fatal(err) }
+	arrayValues := make([]object.Object, 100)
+	for i := range arrayValues { arrayValues[i] = object.Object{Kind: object.IntegerKind, Value: int64(288000+i)} }
+	nested := object.Object{Kind: object.ArrayKind, Executable: true, Value: object.ArrayFrom(arrayValues)}
+	stoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
+	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{stoppedBody, {Kind: object.NameKind, Value: "stopped", Executable: true}}}
+	source := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{source, forallBody, {Kind: object.NameKind, Value: "forall", Executable: true}}})
+	if !errors.Is(err, ErrExecutionLimit) { t.Fatalf("nested Forall/Stopped executable-array execution = %v, want ErrExecutionLimit", err) }
+	if got := context.Steps(); got != budget { t.Fatalf("steps after nested Forall/Stopped exhaustion = %d, want %d", got, budget) }
+	if got := context.RemainingBudget(); got != 0 { t.Fatalf("remaining budget after nested Forall/Stopped exhaustion = %d, want 0", got) }
+	if got := context.OperandStack.Len(); got == 0 || got >= len(arrayValues) { t.Fatalf("partial nested-array operand count = %d, want between 1 and %d", got, len(arrayValues)-1) }
+	for index, got := range context.OperandStack.values { want := int64(288000+index); if got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("partial nested-array operand %d = %#v, want integer %d", index, got, want) } }
+	if got := interpreter.ExecutionStack.Len(); got != 0 { t.Fatalf("execution stack retained %d Forall/Stopped continuation entries", got) }
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] { if !reflect.DeepEqual(value, object.Object{}) { t.Fatalf("execution backing slot %d retained Forall/Stopped state: %#v", index, value) } }
+	if context.ExecutionStack != callerStack { t.Fatal("caller execution stack was not restored after Forall/Stopped exhaustion") }
+	if got := callerStack.Len(); got != 1 { t.Fatalf("caller execution stack depth = %d, want 1", got) }
+	if got := callerStack.values[0]; got.Kind != sentinel.Kind || got.Value != sentinel.Value { t.Fatalf("caller execution stack sentinel = %#v, want %#v", got, sentinel) }
+	if context.executionGuard.isActive() { t.Fatal("execution guard remained active after Forall/Stopped exhaustion") }
+	context.budget = context.Steps()+2
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.IntegerKind, Value: int64(287102)}}}); err != nil { t.Fatalf("interpreter reuse after Forall/Stopped budget extension: %v", err) }
+	if got := context.Steps(); got != budget+1 { t.Fatalf("steps after Forall/Stopped interpreter reuse = %d, want %d", got, budget+1) }
+	if got := context.RemainingBudget(); got != 1 { t.Fatalf("remaining budget after Forall/Stopped interpreter reuse = %d, want 1", got) }
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(287102) { t.Fatalf("Forall/Stopped interpreter reuse result = %#v, %v; want 287102", got, peekErr) }
+	if context.ExecutionStack != callerStack || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() { t.Fatal("Forall/Stopped interpreter reuse left execution stack attachment, pending work, or guard active") }
+}
 func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallLoopScopesAndAllowsReuse(t *testing.T) {
 	const budget = 12
 	context, err := NewExecutionContext(128, 4, budget)
