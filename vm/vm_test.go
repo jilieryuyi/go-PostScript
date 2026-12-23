@@ -81274,8 +81274,8 @@ func TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesSeventeenOute
 
 
 
-func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSixteenOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(128, 4, 1024)
+func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSeventeenOuterIterations(t *testing.T) {
+	context, err := NewExecutionContext(256, 4, 1024)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -81345,13 +81345,14 @@ func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSixteenOuter
 		object.Object{Kind: object.IntegerKind, Value: int64(1414)},
 		object.Object{Kind: object.IntegerKind, Value: int64(1515)},
 		object.Object{Kind: object.IntegerKind, Value: int64(1616)},
+		object.Object{Kind: object.IntegerKind, Value: int64(1717)},
 	})}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
 		outerSource,
 		outerBody,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}); err != nil {
-		t.Fatalf("six-level nested Array Forall fourth-element stop preserving ten outer iterations: %v", err)
+		t.Fatalf("six-level nested Array Forall fourth-element stop preserving seventeen outer iterations: %v", err)
 	}
 
 	want := []object.Object{
@@ -81483,18 +81484,26 @@ func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSixteenOuter
 		{Kind: object.IntegerKind, Value: int64(44)},
 		{Kind: object.BooleanKind, Value: true},
 		{Kind: object.IntegerKind, Value: int64(97)},
+		{Kind: object.IntegerKind, Value: int64(1717)},
+		{Kind: object.IntegerKind, Value: int64(61)},
+		{Kind: object.IntegerKind, Value: int64(31)},
+		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.IntegerKind, Value: int64(51)},
+		{Kind: object.IntegerKind, Value: int64(44)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(97)},
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after six-level nested Array Forall fourth-element stop across ten outer iterations = %d, want %d", got, len(want))
+		t.Fatalf("operand depth after six-level nested Array Forall fourth-element stop across seventeen outer iterations = %d, want %d", got, len(want))
 	}
 	for index, expected := range want {
 		got, peekErr := context.OperandStack.At(index)
 		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after six-level nested Array Forall fourth-element stop across ten outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
+			t.Fatalf("operand %d after six-level nested Array Forall fourth-element stop across seventeen outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
 		}
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after six-level nested Array Forall fourth-element stop across ten outer iterations = %d, want 0", got)
+		t.Fatalf("execution stack after six-level nested Array Forall fourth-element stop across seventeen outer iterations = %d, want 0", got)
 	}
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
 		if !reflect.DeepEqual(value, object.Object{}) {
@@ -81505,6 +81514,9 @@ func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSixteenOuter
 		t.Fatalf("context execution stack after six-level nested Array Forall stop = %p, want nil", context.ExecutionStack)
 	}
 }
+
+
+
 
 
 
