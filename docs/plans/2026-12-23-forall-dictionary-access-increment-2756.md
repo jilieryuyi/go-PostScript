@@ -16,11 +16,11 @@ Dictionary `forall` now has regression coverage for snapshot behavior when the p
 ## Status
 
 - [x] Increment 2755 full-suite validation recorded from user feedback; no test rerun.
-- [ ] Inspect dictionary `forall` access checks and current tests.
-- [ ] Add or adjust focused coverage in `vm/vm_test.go`, if needed.
-- [ ] Apply a production fix only if a defect is confirmed.
+- [x] Audited `snapshotForallValues`: dictionary `forall` explicitly rejects execute-only and no-access dictionaries before operand consumption.
+- [x] Added `TestForallRejectsUnreadableDictionaryWithoutConsumingOperands` to the existing `vm/vm_test.go`, covering both access modes and confirming operands/execution stack remain unchanged.
+- [x] No production defect found; no production changes needed.
 - [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`; do not rerun a test the user has already executed.
-- Completion: planned; implementation not started (0%).
+- Completion: audit and regression implementation complete; full-suite runtime validation pending (about 90%).
 
 ## Constraints
 
