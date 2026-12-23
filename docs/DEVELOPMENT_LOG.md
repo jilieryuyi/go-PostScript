@@ -9398,3 +9398,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 断言仅最内层 stopped 返回 true，其余十一层返回 false；stop 丢弃最内层过程体剩余语句，各层哨兵与 repeat 后续语句按序执行两轮。
 - 检查完整操作数顺序、执行栈归零、backing slots 清零和 context 执行栈引用恢复。
 - 复用 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码；实现完成，等待用户 Go 测试反馈。CI 忽略。
+
+## Increment 2699 — 测试预期修正
+
+- 用户反馈 `TestExitTargetsRepeatAcrossTwelveStoppedScopesPreservesOuterLoop` 的实际 operand depth 为 3，原预期 27 不正确。
+- 对照已有 `TestExitCrossesThreeNestedStoppedScopesToRepeat` 等用例确认：`exit` 命中 repeat 时，会一并展开 repeat 上方的 stopped 执行作用域；这些 stopped 不会恢复执行，因此不产生 false 或哨兵值。
+- 修正该用例的预期为 `[1, 9, 2]`：保留 loop 初始值与 repeat 内副作用；repeat exit 展开十二层 stopped；外层 loop 继续执行值 2，再由第二个 exit 终止 loop。
+- 同步更正注释与 Increment 2699 计划描述；生产代码不变。等待用户重新运行全量 Go 测试；CI 忽略。
