@@ -27283,8 +27283,7 @@ func TestAdvanceForallDictionaryPairOverflowPreservesContinuationState(t *testin
 
 	assertMarkerUnchanged := func(t *testing.T, marker *executionMarker, originalValues []object.Object) {
 		t.Helper()
-		if marker.kind != markerForall || marker.procedure.Kind != procedure.Kind ||
-			marker.procedure.Children[0].Value != procedure.Children[0].Value ||
+		if marker.kind != markerForall || !reflect.DeepEqual(marker.procedure, procedure) ||
 			marker.index != 1 || marker.width != 2 || marker.valuesOwned {
 			t.Fatalf("continuation marker changed after overflow: kind=%v index=%d width=%d owned=%t procedure=%#v",
 				marker.kind, marker.index, marker.width, marker.valuesOwned, marker.procedure)
