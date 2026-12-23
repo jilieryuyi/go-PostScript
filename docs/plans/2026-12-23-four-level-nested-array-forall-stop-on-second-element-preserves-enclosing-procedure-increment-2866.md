@@ -7,7 +7,7 @@ Verify that Stop raised by the second element of the innermost Array Forall does
 - Work directly on `main`; ignore CI.
 - Reuse `vm/vm_test.go`; no new test file.
 - Test-only unless a concrete production defect is demonstrated.
-- Increment 2865 remains pending full-suite verification until a result covering its committed test is supplied.
+- Increment 2865 full-suite verification was subsequently supplied by the user and is recorded as VERIFIED / 100%.
 
 ## Coverage
 - Use a named or directly invoked enclosing procedure containing the four-level nested Array Forall.
@@ -16,8 +16,10 @@ Verify that Stop raised by the second element of the innermost Array Forall does
 - Assert exact operand order, sentinel execution, stopped result, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
 
 ## Progress
-- [ ] Inspect existing procedure invocation and continuation tests.
-- [ ] Add focused regression to existing `vm/vm_test.go`.
-- [ ] Review exact operand and cleanup assertions.
-- [ ] Await user-provided full-suite result; do not rerun preemptively.
-- Status: planned (0%).
+- [x] Inspected existing `exec`-invoked procedure tests and reused the four-level second-element Stop scenario.
+- [x] Added `TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesEnclosingProcedureContinuation` to existing `vm/vm_test.go`.
+- [x] Executed an enclosing procedure containing the nested Forall and a trailing sentinel integer; verified the procedure resumes and emits the sentinel after both stopped callbacks.
+- [x] Asserts exact operand order, stopped results, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [ ] Await a full-suite result after this test was committed; do not rerun preemptively.
+- Status: implementation complete; verification pending (80%).
