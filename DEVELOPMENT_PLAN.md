@@ -14965,9 +14965,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestStopOnLaterNestedDictionaryForallEntryPreservesOuterArrayForallContinuation`。字典 Forall 第一个 value 正常完成，第二个 value 触发 Stop；外层数组 Forall 继续处理两个数组元素。
 - [x] 断言每轮外层数组元素、字典两个 key/value、stopped true 和循环体后续语句均保留，并检查 execution stack/backing slots/context execution stack 清理。
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
-- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- [x] 用户随后确认修复后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；本项纳入该次全量验收，标记为 100%，不重复执行。
 - 测试提交：`449dc6a861ee6daf43fa873866a5b6051e442c3f`。
-- 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
+- 完成度：100%。
 
 
 
@@ -14986,6 +14986,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 每轮先明确 pop 清理两组 key/value 与 stopped 返回值，再通过 Dictionary 的 `get`/`add`/`put` 更新计数并判断是否执行 `exit`。
 - [x] 移除旧测试遗留的初始整数计数操作数；Loop 结束后从计数 Dictionary 读取最终值 2，仍严格断言操作数栈深度为 1。
 - [x] 保留在同一 `vm/vm_test.go`，不新增测试文件，不修改生产代码。
-- [ ] 等待用户反馈定向及全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已反馈的测试。忽略 CI。
+- [x] 用户确认本轮全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。忽略 CI。
 - 测试提交：`3b24d926bce97b28a66888399d1274cf9b855ee5`、`9e7c9217d194fe4e9b3b1b9d671b11b9b316b4dc`、`40dd5bfa9c81b95abace37c74c0be5be0557a2d9`、`e46dc7b2d0030527ab791c493bc21f07fa224386`。计划归档：`3d9e2d7b38f1f490e77d883e49930c27c11dd8b9`。
-- 完成度：测试重构与静态栈效应审查完成，运行验证待反馈（约 90%）。
+- 完成度：100%。
+
+
+## Increment 2828 — stop on a later nested dictionary Forall entry preserves outer string Forall
+
+- [x] 用户确认 Increment 2827 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
+- [x] 扩展 Stop/Forall 交叉控制流覆盖：内层 Dictionary Forall 先完成首个 entry，再在第二个 entry 触发 Stop；外层 String Forall 必须保留字节迭代 continuation。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopOnLaterNestedDictionaryForallEntryPreservesOuterStringForallContinuation`，以字符串 `AB` 验证恢复后依次保留字节值 `'A'`、`'B'`。
+- [x] 断言每轮字典 key/value、stopped true、循环体后续操作数、最终 OperandStack 内容及 ExecutionStack/backing slots/context stack 清理。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 测试提交：`8a25e0d3f143c56b7c1e476e1d122147c8351b0d`。
+- 完成度：测试实现及静态检查完成，运行验证待反馈（约 90%）。
