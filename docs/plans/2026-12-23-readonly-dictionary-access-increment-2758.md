@@ -21,8 +21,8 @@ Dictionary access checks must distinguish readability from writability. `ReadOnl
 - [x] Made the expected post-`begin` dictionary-stack depth relative to the measured pre-execution baseline rather than hard-coding a depth of 4.
 - [x] Corrected the `NewExecutionContext` call to `(8, 40, 40)`, matching its `(operandLimit, dictionaryLimit, budget)` signature.
 - [x] Increased this focused test's separate `NewInterpreter` execution-stack limit from 16 to 64, so its execution stack is not the limiting resource during `begin` execution.
-- [ ] Await user feedback for a fresh `go test ./... -count=1 -v -timeout 300s` run after these test corrections; do not rerun tests already executed by the user.
-- Completion: regression implementation and test setup corrections complete; runtime validation pending (about 90%).
+- [x] User confirmed the full `go test ./... -count=1 -v -timeout 300s` suite passed after the test setup corrections; no rerun performed.
+- Completion: regression coverage and full-suite validation complete (100%).
 
 ## Constraints
 
