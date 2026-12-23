@@ -18,8 +18,8 @@ Increment 2750 covers successful initial dictionary forall scheduling when the o
 - [x] Increment 2751 full-suite validation recorded from user feedback; no test rerun.
 - [x] Added initial dictionary forall operand-stack overflow atomicity regression to `vm/vm_test.go`.
 - [x] Committed directly to `main`: `5933cbb964f017e832f9e5b8832464d8df025818`.
-- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`; do not rerun a test the user has already executed.
-- Completion: regression implementation and static review complete; runtime validation pending (about 90%).
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; runtime validation complete, and the test was not rerun.
+- Completion: 100%; regression coverage and user-reported full-suite validation complete.
 
 ## Constraints
 
