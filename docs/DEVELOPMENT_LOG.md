@@ -9385,3 +9385,4 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 断言 repeat 后续语句与 loop 尾部语句被丢弃，十二层 stopped 的 false/哨兵顺序正确，外层 loop 后续副作用保留。
 - 检查操作数顺序、执行栈归零、backing slots 清零和 context 执行栈引用恢复。
 - 复用 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码；实现完成，等待用户 Go 测试反馈。CI 忽略。
+- Increment 2699 follow-up: corrected nesting to exactly twelve stopped operators (the initial innermost scope plus eleven enclosing scopes); removed an unintended thirteenth stopped operator from the loop body. Commit: `d13e8c55f218ee29f98fca6dfcb434c44ba0de3c`.
