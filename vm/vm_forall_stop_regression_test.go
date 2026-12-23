@@ -68438,7 +68438,7 @@ func TestStopOnFourHundredFiftyEighthElementInsideSixLevelNestedArrayForallPrese
 			object.Object{Kind: object.IntegerKind, Value: int64(31)},
 			object.Object{Kind: object.IntegerKind, Value: int64(41)},
 			object.Object{Kind: object.IntegerKind, Value: int64(51)},
-			object.Object{Kind: object.IntegerKind, Value: int64(5027)},
+			object.Object{Kind: object.IntegerKind, Value: int64(5038)},
 			object.Object{Kind: object.BooleanKind, Value: true},
 			object.Object{Kind: object.IntegerKind, Value: int64(97)},
 		)
@@ -68639,7 +68639,7 @@ func TestStopOnFourHundredFiftyNinthElementInsideSixLevelNestedArrayForallPreser
 			object.Object{Kind: object.IntegerKind, Value: int64(31)},
 			object.Object{Kind: object.IntegerKind, Value: int64(41)},
 			object.Object{Kind: object.IntegerKind, Value: int64(51)},
-			object.Object{Kind: object.IntegerKind, Value: int64(5027)},
+			object.Object{Kind: object.IntegerKind, Value: int64(5049)},
 			object.Object{Kind: object.BooleanKind, Value: true},
 			object.Object{Kind: object.IntegerKind, Value: int64(97)},
 		)
