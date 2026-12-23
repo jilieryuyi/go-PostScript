@@ -19,8 +19,8 @@ Increment 2791 covers ordinary nested stopped-scope errors at two levels; Increm
 ## Checklist
 - [x] Confirm Increment 2797 full-suite test feedback; mark it verified without rerunning.
 - [x] Compare two-level ordinary-error coverage with deep callback-panic coverage.
-- [ ] Add table-driven depth 3/6/12 ordinary-error regression to existing `vm/vm_test.go`.
-- [ ] Review all cleanup and reuse assertions.
+- [x] Add `TestExecuteNestedExecutableArrayErrorUnwindsDeepStoppedScopesAndAllowsReuse` to existing `vm/vm_test.go`, with depth 3/6/12 subtests.
+- [x] Review ErrUndefinedName identity/name, completed operand prefix, dictionary rollback, execution stack/backing-slot cleanup, caller stack/sentinel restoration, guard release, and Interpreter reuse assertions.
 - [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`.
 
 ## Validation
@@ -28,4 +28,4 @@ Increment 2791 covers ordinary nested stopped-scope errors at two levels; Increm
 - Increment 2798 runtime validation is pending.
 
 ## Status
-Planned; implementation pending.
+Regression committed and statically reviewed; runtime validation pending (about 90%).
