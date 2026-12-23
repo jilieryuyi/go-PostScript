@@ -9952,3 +9952,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 覆盖外围 21 次迭代、完整操作数序列及执行资源清理。
 - 复用既有 VM 回归测试文件，无新增文件或生产代码修改。
 - 静态结构和值核验完成，等待用户全量测试反馈；不重复执行测试，CI 忽略。
+
+## Increment 3348 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 424 个内层元素（4664）触发 Stop；沿用 21 轮外围迭代及完整资源清理断言。
+- 复用既有 VM 回归测试文件，无新增文件或生产代码修改；等待用户测试反馈，CI 忽略。
+
+## Increment 3349 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 425 个内层元素（4675）触发 Stop；保留 4664 并追加目标值。
+- 复用既有 VM 回归测试文件，无新增文件或生产代码修改；静态结构和值核验完成，等待用户测试反馈，CI 忽略。
