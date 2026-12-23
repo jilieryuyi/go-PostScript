@@ -10464,3 +10464,11 @@
 - 未修改生产代码，仍只修改既有 `vm/vm_test.go`；未新增测试文件。
 - 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮未自行运行。
 - 修复提交：`b19b780200984ea8bc9cd0bff287f426cc9d6d70`。
+
+
+## 2026-12-23 — Increment 2807 verified; Increment 2808 added
+- 用户确认 Increment 2807 的 Forall+Loop、Forall+Stopped 回归及全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；归档为 100%，未重复运行。
+- 审查既有 nested executable-array budget exhaustion 测试组合，新增此前未覆盖的 Repeat+Forall 组合用例，仍放在 `vm/vm_test.go`。
+- 新用例验证预算耗尽、部分数组结果、执行栈和 backing slots 清理、caller execution stack 恢复、guard 释放及 interpreter reuse。
+- Increment 2808 等待用户全量测试反馈；本轮未自行运行。
+- 测试提交：`354720e38968e57d1215a22e63a863b0405acafb`。
