@@ -76737,8 +76737,8 @@ func TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesNineOuterIte
 		{Kind: object.IntegerKind, Value: int64(505)},
 		{Kind: object.IntegerKind, Value: int64(606)},
 		{Kind: object.IntegerKind, Value: int64(707)},
-		{Kind: object.IntegerKind, Value: int64(808),
-		{Kind: object.IntegerKind, Value: int64(909)}},
+		{Kind: object.IntegerKind, Value: int64(808)},
+		{Kind: object.IntegerKind, Value: int64(909)},
 	})}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
 		outerSource,
