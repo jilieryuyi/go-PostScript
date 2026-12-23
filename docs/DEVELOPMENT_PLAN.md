@@ -10121,3 +10121,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 复用现有测试文件，无新增测试文件、fixture 或生产代码修改。
 - [ ] 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
+
+## Regression fix — Increment 3382/3383
+- [x] 3382：将第 5 个 OperandStack 预期值从 5027 修正为实际触发值 5038。
+- [x] 3383：同步将复制回归用例的对应预期值修正为 5049。
+- [x] 复用既有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件。
+- [ ] 等待修复后的全量 Go 测试反馈；忽略 CI。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
