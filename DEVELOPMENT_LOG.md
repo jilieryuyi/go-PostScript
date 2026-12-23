@@ -10331,3 +10331,9 @@
 - Changed only the outer body to ProcedureKind with Children. The nested executable array remains inside the procedure and still raises the intended undefined-name error after the completed prefix value 27842.
 - No production code change, no additional test file. Updated the Increment 2784 plan and archive; awaiting user full-suite feedback. CI ignored.
 - Fixture correction commit: `f1e3122ca67fa1a447c388af6127acc165c0f0ff`.
+
+## 2026-12-23 — Increment 2785 implemented
+- 对照 Increment 2784 的 repeat/forall nested executable-array error coverage 与已有 procedure-based loop 错误恢复测试，补齐 loop 控制 marker 路径的覆盖缺口。
+- 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayLoopErrorRestoresControlScopeAndAllowsReuse`。测试验证已完成前缀保留、dictionary scope 回滚、嵌套数组未执行兄弟和 loop 尾部不执行、执行栈/backing slots 清理、caller execution stack/sentinel 恢复、guard 释放及 Interpreter 重用。
+- 未修改生产代码；未新增测试文件。测试尚未运行，等待用户反馈；忽略 CI。
+- 测试提交：`6118e35f7a936a6ff415b478b017554212da1491`。
