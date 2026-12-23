@@ -15529,7 +15529,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] The innermost Forall discards 11, triggers Stop on 22, and the outer Repeat must execute its second iteration.
 - [x] Asserts exact operand sequence for both iterations, stopped result, continuation marker, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
 - [x] Reuses existing test file; no production changes or new test files; CI ignored.
-- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- [x] User confirms full `go test ./... -count=1 -v -timeout 300s` passes; VERIFIED / 100%.
 - Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-outer-repeat-increment-2862.md`.
 
 
@@ -15538,6 +15538,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Covers two outer For iterations; each enters four nested Array Forall levels, discards 11, stops on 22, and skips 33 in the interrupted innermost Forall.
 - [x] Asserts exact operand sequence, both loop indices, stopped result, continuation marker, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
 - [x] Reuses existing test file; no production changes or new test files; CI ignored.
-- [ ] Await a full-suite result after the test was committed; the supplied pass predates this test's presence on `main` and is not counted as verification.
-- Status: implementation complete; verification pending (80%).
+- [x] User confirms full `go test ./... -count=1 -v -timeout 300s` passes after the test was committed; VERIFIED / 100%.
 - Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-outer-for-increment-2863.md`.
+
+
+## Increment 2864 — Second-element Stop preserves four-level outer Loop continuation
+- [x] Added `TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterLoopContinuation` to existing `vm/vm_test.go`.
+- [x] Innermost Forall consumes 11, stops on 22, leaves 33 unprocessed; outer Loop resumes and exits after two observable iterations.
+- [x] Asserts final counter, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [ ] Await full-suite result after this test was committed; do not rerun preemptively.
+- Status: implementation complete; verification pending (80%).
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-outer-loop-increment-2864.md`.
