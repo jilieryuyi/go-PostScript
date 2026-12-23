@@ -16287,7 +16287,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify Stop on the first inner element 11 unwinds six nested Array Forall scopes and all nine outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808, 909).
 - [x] Keep inner fixture exactly [11, 22, 33, 44]; verify Stop-triggering value 11 is retained and later inner values are not consumed; assert exact OperandStack order, nine stopped results, nine sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Increase the test OperandStack capacity from 64 to 128 because nine result groups require 72 entries; keep production code unchanged.
-- [ ] Await a fresh user-reported full-suite run after the stack-capacity correction. Ignore CI.
+- [ ] Correct the nine-item outer-source composite literals in both nine-iteration tests to use explicit `object.Object{...}` elements, avoiding ambiguous shorthand at the reported Go parser location.
+- [ ] Await a fresh user-reported full-suite run after the syntax correction. Ignore CI.
 - Completion: implementation corrected; runtime validation pending.
 
 ### Increment 2941 — Six-level nested Array Forall / second-element Stop across nine outer iterations
