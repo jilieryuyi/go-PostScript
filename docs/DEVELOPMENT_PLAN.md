@@ -9169,9 +9169,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 保留 13/16/32/64/128/256/512 层既有覆盖，并增加 1024 层边界压力场景。
 - [x] 保持两种外层 continuation 组合及操作数顺序、执行栈归零、backing slots 清零、context 执行栈引用释放断言。
 - [x] 复用现有 `vm/vm_test.go`，无新增测试文件、fixture 或生产代码改动。
-- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行。CI 结果忽略。
+- [ ] 用户反馈 depth_1024 出现 `vm: stack overflow`；已将本用例操作数栈容量从 8192 提升至 1048576，等待重新验证。CI 结果忽略。
 - 测试提交：`e0189d6dbfa54da2338d8aaccb843f0eef888ff7`。
-- 完成度：100%；用户反馈全量测试全部通过。
+- 测试容量修正提交：`1241dde07c1600f2f3d63259a921c0958894a59e`。
+- 完成度：95%，运行验证待反馈。
 
 
 ## Increment 2736 — stop 穿越 1024 层 stopped 中的 forall/repeat/loop
@@ -9181,6 +9182,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 保持 stop 从 forall body 触发、丢弃内部 forall/repeat/loop continuation，并验证最外层 loop 仍继续。
 - [x] 检查完整操作数栈顺序、stopped 布尔结果、执行栈归零、backing slots 清零及 context 执行栈引用释放。
 - [x] 复用现有 `vm/vm_test.go`，无新增测试文件、fixture 或生产代码改动。
+- [x] 参考同批 1024 层 stop/for 测试的 stack overflow 反馈，将本用例操作数栈容量从 4096 提升至 1048576，避免相同深度压力下容量不足。
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 结果忽略。
-- 测试提交：`47d318c0754ec8ab3fb9083953fd7ff52e293366`。
-- 完成度：测试扩展与静态核对 85%，运行验证待反馈。
+- 测试提交：`47d318c0754ec8ab3fb9083953fd7ff52e293366`；容量修正：`1241dde07c1600f2f3d63259a921c0958894a59e`。
+- 完成度：测试扩展与容量调整完成 90%，运行验证待反馈。
