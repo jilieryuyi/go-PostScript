@@ -7886,11 +7886,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Execution-stack length, backing-slot cleanup, and nil context execution stack are asserted. No production-code changes or new test files. User-reported full-suite passed; no rerun. CI ignored.
 
 
-## Increment 2974 repair — IMPLEMENTED / VALIDATION PENDING (90%)
+## Increment 2974 repair — VERIFIED / 100%
 - Fixed reported execution-budget exhaustion by increasing only the failing nineteen-iteration fourth-element Stop test's `NewExecutionContext` budget from 1024 to 4096.
-- Kept `NewInterpreter` execution-stack limit at 1024 and retained all stack/order/cleanup assertions. Await user-reported full-suite validation; CI ignored.
+- Kept `NewInterpreter` execution-stack limit at 1024 and retained all stack/order/cleanup assertions. User-reported full-suite passed after repair; no rerun. CI ignored.
 
 
 ## Increment 2976 — IMPLEMENTED / VALIDATION PENDING (80%)
 - Added the twenty-iteration second-element Stop regression to existing `vm/vm_test.go`; explicit 160-object OperandStack expectation.
 - Preserves Stop-triggering value 22, sentinel/stopped checks, and execution-stack cleanup assertions. No production changes or new test files. Await user-reported full-suite validation; CI ignored.
+
+
+## Increment 2977 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the twenty-iteration third-element Stop regression to existing `vm/vm_test.go`; explicit 160-object OperandStack expectation.
+- Preserves Stop-triggering value 33, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files. Await user-reported full-suite validation; CI ignored.
