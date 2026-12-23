@@ -59172,7 +59172,7 @@ func TestStopInsideForAcrossDeeperStoppedScopesPreservesOuterLoopAndRepeat(t *te
 			for index, expected := range want {
 				got, peekErr := context.OperandStack.At(index)
 				if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-					t.Fatalf("operand %d after stop through for and %d stopped scopes = %#v, %v; want %#v", index, got, peekErr, expected)
+					t.Fatalf("operand %d after stop through for and %d stopped scopes = %#v, %v; want %#v", index, depth, got, peekErr, expected)
 				}
 			}
 			if got := interpreter.ExecutionStack.Len(); got != 0 {
