@@ -43552,6 +43552,70 @@ func TestExecutePreservesCallbackBudgetConsumptionAcrossExhaustionAndReuse(t *te
 	}
 }
 
+func TestExecuteNestedNoAccessArrayExpansionClearsPendingWorkAndAllowsReuse(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	restricted := object.ArrayFrom([]object.Object{
+		{Kind: object.IntegerKind, Value: int64(19062)},
+	})
+	if err := restricted.SetAccess(object.NoAccess); err != nil {
+		t.Fatal(err)
+	}
+	outer := object.Object{
+		Kind:       object.ArrayKind,
+		Executable: true,
+		Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(19061)},
+			{Kind: object.ArrayKind, Executable: true, Value: restricted},
+			{Kind: object.IntegerKind, Value: int64(19063)},
+		}),
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{outer}})
+	if err == nil {
+		t.Fatal("execution unexpectedly expanded nested NoAccess array")
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand depth after nested access failure = %d, want completed prefix result only", context.OperandStack.Len())
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19061) {
+		t.Fatalf("completed prefix operand = %#v, %v; want integer 19061", got, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("pending execution depth after nested access failure = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained %#v after nested access failure", index, value)
+		}
+	}
+	if context.ExecutionStack != nil || context.executionGuard.isActive() {
+		t.Fatal("nested access failure did not detach execution stack or release guard")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(19064)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after nested access failure: %v", err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19064) {
+		t.Fatalf("reuse result = %#v, %v; want integer 19064", got, err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19061) {
+		t.Fatalf("preserved prefix after reuse = %#v, %v; want integer 19061", got, err)
+	}
+	if context.ExecutionStack != nil || context.executionGuard.isActive() || interpreter.ExecutionStack.Len() != 0 {
+		t.Fatal("interpreter reuse left execution state attached or pending")
+	}
+}
+
 func TestExecuteNestedManagedArrayExpansionOverflowRestoresOperandAndCallerStack(t *testing.T) {
 	context, err := NewExecutionContext(8, 4, 32)
 	if err != nil {
