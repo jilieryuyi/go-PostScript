@@ -12331,3 +12331,6 @@
 2026-12-23 — Increment 3193 验证完成：用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第 215 个内层 Array Forall 元素 Stop（2365）回归 VERIFIED / 100%。未重复执行测试，CI 忽略。
 
 2026-12-23 — Increment 3194 实施：在现有 `vm/vm_forall_stop_regression_test.go` 追加第 216 个内层 Array Forall 元素 Stop（2376）回归，保留前 215 个元素（11..2365）、六层嵌套及外围 21 次迭代；沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。不新增测试文件、不修改生产代码。静态核验新测试函数、触发值 2376、数组长度 216、末尾值 2376、前一元素 2365、触发及预期栈终值一致，全部清理断言保留。提交至 main；未执行 Go 测试，等待用户全量测试反馈；CI 忽略。Increment 3193 VERIFIED / 100%；Increment 3194 完成度：80%。
+
+
+2026-12-23 — 修复 Increment 3193/3194 回归测试预期值：用户反馈全量 Go 测试中第 215 个元素 Stop 用例在 OperandStack 第 5 项实际为 2365、预期错误保留为 2354。根因是复制上一用例时未同步更新 want 栈断言。已将第 215 个元素用例预期终值更新为 2365，并检查发现第 216 个元素用例同样残留 2354，亦同步更新为 2376。只修改现有 vm_forall_stop_regression_test.go 及开发计划/日志，不修改生产代码、不新增文件。尚未重新执行 Go 测试，等待用户复测；CI 忽略。
