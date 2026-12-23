@@ -14251,7 +14251,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 新增 `TestArrayAndStringLengthMetadataAvailableAcrossAccessModes`，覆盖两种类型及 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 四种模式。
 - [x] 验证 `get` 仅对可读模式成功，ExecuteOnly/NoAccess 失败时操作数栈保持不变。
 - [x] 复用现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已完成的测试，忽略 CI。
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复运行，忽略 CI。
 - 计划：`docs/plans/2026-12-23-array-string-length-metadata-access-increment-2764.md`。
 - 测试提交：`e136ec33d8a2eaa146a7b451f878635d1c4b4e2f`。
+- 完成度：100%。
+
+
+## Increment 2765 — 过程对象 rcheck/wcheck 访问权限矩阵
+- [x] 审计 `operatorRCheck`、`operatorWCheck` 与 `procedureAccess`，确认过程对象通过共享 Identity 读取访问模式。
+- [x] 扩展现有 `TestExecutableAndAccessCheckOperators`，加入有效过程对象并覆盖四种访问模式。
+- [x] 预期：ReadWrite 的 rcheck/wcheck 均为 true；ReadOnly 仅 rcheck 为 true；ExecuteOnly/NoAccess 均为 false。
+- [x] 仅修改现有 `vm/vm_test.go`，不修改生产代码、不新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- 计划：`docs/plans/2026-12-23-procedure-access-check-matrix-increment-2765.md`。
+- 测试提交：`d4b01950c921a67f2781af2015a9d6185c0bd5ab`。
 - 完成度：回归覆盖已提交，运行验证待反馈（约 90%）。
