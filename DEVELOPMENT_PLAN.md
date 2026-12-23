@@ -13756,3 +13756,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user feedback for the newly added Increment 2704 test; no local test execution. CI ignored.
 - Completion: implementation and static review complete; runtime validation pending (about 80%).
 - Test commit: `c75103b0b5dfef14719d1f6246339cf8c73b13da`.
+
+
+### Increment 2704 — validation complete
+- [x] User confirmed `go test ./... -count=1 -v -timeout 300s` passed after the Increment 2704 forall-exit regression was committed; no rerun.
+- Completion: 100%. CI ignored.
+
+### Increment 2705 — loop exit through deeper stopped scopes
+- [x] Added table-driven 13/16/32-depth regression to existing `vm/vm_test.go` for `exit` inside loop beneath stopped scopes, preserving repeat and forall continuations.
+- [x] Asserted loop side effect, discarded post-exit work, false/sentinel completion for every stopped scope, both repeat iterations and both forall values, exact operand order, and execution-stack cleanup.
+- [x] No production changes and no new test files.
+- [ ] Await user test feedback; no local test execution. CI ignored.
+- Completion: implementation/static review complete; runtime validation pending (about 80%).
+- Test commit: `fd19e943dabe18d12cf8d7bfb287040e38f5e5fc`.
