@@ -7254,3 +7254,22 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Existing `vm/vm_test.go` only; no production changes or new test files; CI ignored.
 - [ ] Await user full-suite feedback.
 - Completion: 80%; implementation/static review complete, runtime verification pending.
+
+
+## Increment 2871 — VERIFIED / 100%
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；外层 String Forall continuation 回归验收。
+- [x] 未重复运行测试；CI 忽略。
+- Completion: 100%.
+
+## Increment 2872 — VERIFIED / 100%
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；外层 Dictionary Forall continuation 回归验收。
+- [x] 未重复运行测试；CI 忽略。
+- Completion: 100%.
+
+
+## Increment 2873 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added four-level nested Array Forall third-element Stop regression preserving outer Repeat continuation.
+- [x] Covers consumption of 11/22, Stop on 33, skipped 44, both Repeat iterations, exact operand sequence, execution stack/backing slot cleanup, and context stack restoration.
+- [x] Existing `vm/vm_test.go` only; no production changes or new test files; CI ignored.
+- [ ] Await user full-suite feedback.
+- Completion: 80%; implementation/static review complete, runtime verification pending.
