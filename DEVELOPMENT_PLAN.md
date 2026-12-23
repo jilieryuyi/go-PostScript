@@ -15476,3 +15476,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuses existing test file; no production changes or new test files; CI ignored.
 - [ ] Await user-provided full-suite result; do not rerun preemptively.
 - Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-preserves-outer-for-increment-2857.md`.
+
+
+## Increment 2857 — VERIFIED / 100%
+- [x] User confirms `go test ./... -count=1 -v -timeout 300s` passes; four-level nested Array Forall Stop preserves the outer For continuation across both iterations.
+- [x] Exact operand sequence, stopped result and continuation marker per iteration, execution-stack cleanup, zeroed backing slots, and context stack detachment covered.
+- [x] No production code changes, no new test file; CI ignored. No redundant test rerun.
+
+## Increment 2858 — Four-level nested Array Forall Stop preserves outer Loop
+- [x] Added `TestStopOnFirstElementInsideFourLevelNestedArrayForallPreservesOuterLoopContinuation` to existing `vm/vm_test.go`.
+- [x] Covers an outer Loop with two iterations; each invokes four nested Array Forall levels and triggers Stop on the innermost first element.
+- [x] Asserts final counter, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-preserves-outer-loop-increment-2858.md`.
