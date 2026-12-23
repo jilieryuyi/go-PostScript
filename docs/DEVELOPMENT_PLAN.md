@@ -9371,6 +9371,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 在既有 `vm/vm_test.go` 增加 `TestForallUsesSnapshotWhenProcedureMutatesSourceString`，通过回调中的 `put` 修改源 String 的首字节。
 - [x] 断言迭代结果仍为初始字节序列 `A, Z`，同时源 String 确实变为 `BZ`，证明快照与源存储分离。
 - [x] 仅修改既有测试文件，无新文件、fixture 或生产代码改动。
-- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成。
 - 测试提交：`63388835e308b67c24097939e67befe2a5b3ae68`。
+- 完成度：100%。
+
+
+## Increment 2754 — forall 拒绝不可读 String 时保持调用状态
+- [x] 对照 Array 的不可读来源测试与 Dictionary 的 ExecuteOnly/NoAccess 测试，发现 String 来源缺少访问权限拒绝路径的直接覆盖。
+- [x] 在既有 `vm/vm_test.go` 增加 `TestForallRejectsUnreadableStringWithoutConsumingOperandsOrPendingWork`，覆盖 ExecuteOnly 与 NoAccess 两种访问级别。
+- [x] 验证 forall 返回不可读 String 错误后，String/procedure 操作数及顺序不变，既有 pending execution sentinel 保留。
+- [x] 仅修改既有测试文件，无新增文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- 测试提交：`a79239938de71752521552cf64fd8d66be515b7c`。
 - 状态：回归用例完成，运行验证待反馈；完成度约 90%。
