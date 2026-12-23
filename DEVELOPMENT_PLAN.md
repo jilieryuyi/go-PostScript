@@ -14011,3 +14011,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 忽略。
 - 测试提交：`ecd34b7dd4220dc1e5250a70978f7cd63099aba7`。
 - 完成度：测试实现与静态核对完成，运行验证待反馈（约 85%）。
+
+
+### Increment 2720 — 用户反馈全量验证通过
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；深层 forall exit 同时保留外围 repeat 与 loop 的 13/16/32/64/128 层场景通过，无需重复执行。
+- [x] Increment 2720 完成度更新为 100%；CI 结果忽略。
+
+## Increment 2721 — for exit 保留 loop/repeat/forall 的超深 stopped 压力覆盖
+- [x] 将现有 `TestExitInsideForAcrossDeeperStoppedScopesPreservesOuterLoopRepeatAndForall` 的深度矩阵由 13/16/32/64/128 扩展为 13/16/32/64/128/256/512。
+- [x] 将该测试解释器执行栈容量从 8192 提高至 65536，匹配 256/512 层 stopped 与 for/loop/repeat/forall 的交叉嵌套规模；操作数栈配置保持不变。
+- [x] 保留原有语义断言：for 内 exit 仅终止目标 for，外围 stopped、repeat、forall 与 loop 的后续执行关系不变。
+- [x] 保留操作数栈精确内容、执行栈清空、backing slots 清零及 context 执行栈引用释放断言。
+- [x] 仅调整现有 `vm/vm_test.go` 测试矩阵与执行栈容量，无生产代码改动、无新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 忽略。
+- 测试提交：`75b5bcbae7cfed6d9a6047755546c7d6b9f9aa2e`。
+- 完成度：测试扩展与静态核对完成，运行验证待反馈（约 85%）。
