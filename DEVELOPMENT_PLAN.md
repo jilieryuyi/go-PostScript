@@ -13810,3 +13810,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user test feedback; no local test execution. CI ignored.
 - Completion: implementation/static review complete; runtime validation pending (about 80%).
 - Test commit: `c5978d9628c1abb40064a2b015ee5283a867d0c8`.
+
+- Follow-up repair: corrected the operand-mismatch `Fatalf` arguments so the depth value is supplied for `%d`; fix commit `9353baf22951139e94278a40a8af192b625481a6`. Awaiting user rerun; validation remains pending.
