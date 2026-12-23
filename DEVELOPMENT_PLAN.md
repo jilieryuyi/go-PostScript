@@ -13949,3 +13949,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] The reported second declaration at line 58525 is not present in the current remote `main` snapshot. No further deletion is safe or necessary; the repeated error likely came from a local checkout/test snapshot that had not incorporated the repair commit or still contained an uncommitted duplicate.
 - [ ] Await confirmation that the user's working tree is synchronized to `main` commit `6d6929d301d0242d9fad673ef14a1f632a48e905` (or later), then rerun the requested Go test. Runtime validation remains pending; CI ignored.
 - Completion: remote source verification complete; user-worktree synchronization and runtime validation pending (about 90%).
+
+
+### Increment 2716 — 用户反馈全量验证通过
+- [x] 用户确认 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2716 深层 stopped → loop exit 并保留外围 repeat/forall 场景验证通过。
+- [x] 本轮不重复执行测试；CI 结果忽略。
+- [x] Increment 2716 完成度更新为 100%。
+
+## Increment 2717 — 深层 stopped 中 exit 终止 for
+- [x] 扩展现有 `TestExitCrossesDeeperStoppedScopesToFor` 深度矩阵，从 13/16/32 增加至 13/16/32/64/128。
+- [x] 保留原有 for 退出语义断言：exit 穿越所有 stopped 作用域，丢弃退出后的 for/stopped 工作，保留退出前副作用及 for 后续外层程序结果。
+- [x] 保留操作数栈深度与顺序、执行栈清空、全部 backing slots 清零及 context 执行栈引用释放检查。
+- [x] 为 128 层最深场景将测试解释器执行栈容量提高至 65536；不改变生产代码、测试断言语义或其他测试资源。
+- [x] 继续复用 `vm/vm_test.go`，未新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 忽略。
+- 测试提交：`e2109416409e49a71952b084ef959cd303a62d22`。
+- 完成度：代码修改及静态核对完成，运行验证待反馈（约 85%）。
