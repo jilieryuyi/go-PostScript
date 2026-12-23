@@ -19,8 +19,8 @@ Increment 2750 covers successful initial dictionary forall scheduling when the o
 - [x] Committed directly to `main`: `5933cbb964f017e832f9e5b8832464d8df025818`.
 - [x] Earlier full-suite pass was reported by the user.
 - [x] Corrected the flawed test expectation after the subsequent failure report; no production change was needed.
-- [ ] Await fresh user feedback for `go test ./... -count=1 -v -timeout 300s`; do not rerun a test the user has already executed.
-- Completion: correction committed; runtime validation pending (about 90%).
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed after syncing the corrected `main`; runtime validation complete, and the test was not rerun.
+- Completion: 100%; corrected regression coverage and user-reported full-suite validation complete.
 
 ## Constraints
 
