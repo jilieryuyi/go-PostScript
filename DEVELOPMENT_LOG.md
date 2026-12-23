@@ -10958,3 +10958,12 @@
 - 仅修改既有 `vm/vm_test.go` 与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
 - 测试提交：`dc815bef4b0decb65f022e425263ebdaf85321df`。
 - Increment 2901 完成度：80%（实现与远程静态检查完成，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2909 verified; Increment 2910 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2909 六层嵌套 Array Forall 首元素 Stop 后保留外层 Repeat continuation，标记 VERIFIED / 100%。不重复运行测试，CI 忽略。
+- 新增 Increment 2910：六层嵌套 Array Forall 首元素触发 Stop，验证外层 For continuation。
+- 在既有 `vm/vm_test.go` 中新增 `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesOuterForContinuation`。最内层首元素 11 触发 Stop，跳过后续元素，验证外层 For 的两个迭代均恢复并执行 stopped 与 sentinel 101。
+- 精确断言两轮 OperandStack 顺序、六层当前元素、stopped=true、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 仅修改既有 VM 测试文件和开发记录，无生产代码修改、无新增测试文件。本轮不重复执行用户已确认通过的测试，等待新增用例验收；CI 忽略。
+- Increment 2910 完成度：80%（回归用例已添加并静态检查，运行验证待用户反馈）。
