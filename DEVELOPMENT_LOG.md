@@ -11186,3 +11186,10 @@
 - 检查现有 `vm/vm_test.go` 后确认六层嵌套首元素 11 Stop、七轮外层迭代的测试此前已经存在；移除了本轮误追加的重复测试函数，没有保留重复定义。
 - 将 Increment 2936 调整为新的八轮外层迭代覆盖：`TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesEightOuterIterations`，外层值 101、202、303、404、505、606、707、808。
 - 保持 fixture [11, 22, 33, 44]，检查首元素 11 Stop 保留、八组 OperandStack 结果、八个 stopped 结果和八个 sentinel 97，以及执行栈清理断言。未运行 Go 测试，等待用户本地验收；CI 忽略。
+
+## 2026-12-23 — Increment 2936 verified; Increment 2937 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2936（六层嵌套 Array Forall 首元素 11 Stop，八个外层迭代）标记 VERIFIED / 100%，不重复运行测试，CI 忽略。
+- 新增 Increment 2937：`TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesEightOuterIterations`，覆盖六层嵌套 Array Forall 第二元素 22 触发 Stop，并验证八个外层源值 101、202、303、404、505、606、707、808 均恢复执行。
+- 保持内层 fixture [11, 22, 33, 44]；验证 11 已消费、触发 Stop 的 22 保留；断言八轮 OperandStack 完整结果组、八个 stopped=true、八个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；源代码一致性检查通过。本轮不运行 Go 测试，等待用户本地全量验收；CI 忽略。
+- Increment 2937 完成度：80%（测试已添加并静态审查，运行验证待用户反馈）。
