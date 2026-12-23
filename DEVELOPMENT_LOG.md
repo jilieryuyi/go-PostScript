@@ -11113,3 +11113,12 @@
 - 保持内层 fixture [11, 22, 33, 44]，断言五轮 OperandStack 完整顺序、stopped=true、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
 - 复用现有 `vm/vm_test.go`；无生产代码修改、无新增测试文件。静态检查确认测试函数唯一、五个源值与五组期望结果、五个 Stop 标记和 sentinel、fixture 与清理断言一致。本轮不运行测试，等待用户全量验收；CI 忽略。
 - Increment 2927 完成度：80%（测试已添加并静态审查，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2927 verified; Increment 2928 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2927（六层嵌套 Array Forall 首元素 11 Stop，五个外层迭代）标记 VERIFIED / 100%，不重复运行测试，CI 忽略。
+- 复核 2927 时同步修正了从先前用例复制的失败诊断文本，将错误的 “fourth-element stop” 改为 “first-element stop”；不改变测试行为。
+- 新增 Increment 2928：`TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSixOuterIterations`，将相同场景外层 Array Forall 续执行扩展到六轮，源值为 101、202、303、404、505、606。
+- 保持内层 fixture [11, 22, 33, 44]，断言六轮 OperandStack 完整顺序、stopped=true、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 复用现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。静态检查确认测试函数唯一、六个外层源值与六组期望结果、六个 Stop 标记和 sentinel、fixture、诊断文本及清理断言一致。本轮不运行测试，等待用户全量验收；CI 忽略。
+- Increment 2928 完成度：80%（测试已添加并静态审查，运行验证待用户反馈）。
