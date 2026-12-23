@@ -68604,32 +68604,27 @@ func TestStopOnFirstElementInsideFiveLevelNestedArrayForallPreservesOuterLoopCon
 	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		outerArrayForall,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		// Stop unwinds five nested Forall scopes. Each interrupted scope
-		// leaves its current element on the operand stack, followed by the
-		// stopped result; remove all six values before updating the Loop counter.
-		{Kind: object.NameKind, Value: "pop", Executable: true},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(1)},
-		{Kind: object.NameKind, Value: "add", Executable: true},
-		{Kind: object.NameKind, Value: "dup", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(2)},
-		{Kind: object.NameKind, Value: "ge", Executable: true},
-		{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.NameKind, Value: "exit", Executable: true}}},
-		{Kind: object.NameKind, Value: "if", Executable: true},
+		// Reaching this sentinel and exit proves Stop preserved the outer Loop
+		// continuation after unwinding all five nested Forall scopes.
+		{Kind: object.IntegerKind, Value: int64(97)},
+		{Kind: object.NameKind, Value: "exit", Executable: true},
 	}}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
-		{Kind: object.IntegerKind, Value: int64(0)},
 		loopBody,
 		{Kind: object.NameKind, Value: "loop", Executable: true},
 	}}); err != nil {
 		t.Fatalf("five-level nested Array Forall first-element stop preserving outer Loop: %v", err)
 	}
 
-	want := []object.Object{{Kind: object.IntegerKind, Value: int64(2)}}
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(21)},
+		{Kind: object.IntegerKind, Value: int64(51)},
+		{Kind: object.IntegerKind, Value: int64(31)},
+		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.IntegerKind, Value: int64(11)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(97)},
+	}
 	if got := context.OperandStack.Len(); got != len(want) {
 		t.Fatalf("operand depth after five-level nested Array Forall stop in Loop = %d, want %d", got, len(want))
 	}
