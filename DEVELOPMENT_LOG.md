@@ -12713,3 +12713,11 @@
 - 沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言；静态检查确认目标值为 3674 且源数组尾部依次为 3663、3674。
 - 无新增测试文件、fixture 或生产代码修改。Increment 3275 当前 IMPLEMENTED / VALIDATION PENDING / 80%，等待用户全量测试反馈；不重复执行测试，CI 忽略。
 - 测试提交：`a518bfb4f3b49ea7cf5e62aebcb6538bd19c1420`；计划提交：`f098993d0a4fa7b0752bdbf3d8999f0dec981b4f`。
+
+
+## Increment 3275 verification and Increment 3276 implementation
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 3275（第 334 个内层 Array forall 元素 Stop，3674）更新为 VERIFIED / 100%。未重复执行测试，CI 忽略。
+- Increment 3276 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 335 个内层元素 Stop（3685），保留前 334 个源元素、六层嵌套及 21 轮外围迭代。
+- 沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言；静态检查待提交后执行。
+- 无新增测试文件、fixture 或生产代码修改。Increment 3276 当前 IMPLEMENTED / VALIDATION PENDING / 80%，等待用户全量测试反馈；不重复执行测试，CI 忽略。
+- 测试提交：`1b162c11a3392a6db8b726b2cf8d549268ead779`；计划提交：`de6c37657a567d4e39b51f62c0c4f6ab714e52f9`。
