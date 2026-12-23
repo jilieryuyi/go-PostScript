@@ -15698,3 +15698,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep all regression coverage in the existing VM test file; no production code change and no new test file.
 - [ ] Await user-provided full-suite result; do not rerun preemptively. Ignore CI.
 - Status: implementation committed; validation pending (80%).
+
+
+## Increment 2886 — Five-level nested Array Forall first-element Stop preserves outer Dictionary Forall continuation
+- [x] Extend the existing four-level outer Dictionary Forall regression to five nested Array Forall scopes.
+- [x] Add `TestStopOnFirstElementInsideFiveLevelNestedArrayForallPreservesOuterDictionaryForallContinuation` to existing `vm/vm_test.go`.
+- [x] Verify both dictionary key/value iterations, first-element Stop at innermost value 11, skipped value 22, per-array stopped handling, and continuation to the second dictionary entry.
+- [x] Assert exact operand sequence, execution stack cleanup, backing-slot clearing, and nil context execution stack.
+- [x] Keep coverage in the existing VM test file; no new test file or production-code change.
+- [ ] Await user-provided full-suite result; do not rerun preemptively. Ignore CI.
+- Status: implementation committed; validation pending (80%).
