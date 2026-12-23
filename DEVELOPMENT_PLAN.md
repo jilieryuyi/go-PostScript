@@ -20146,7 +20146,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ## Increment 3322 — 六层嵌套 Array Forall 第 398 个元素 Stop
-- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 398 个内层元素 Stop（4378），完整保留此前 397 个源元素。
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 398 个内层元素 Stop（4378），完整保留既有源数组内容并追加目标值。
 - [x] 沿用六层嵌套、21 轮外围迭代及 OperandStack、stopped/sentinel、ExecutionStack、backing slots、context 清理断言。
 - [x] 复用现有测试文件，无新增测试文件、fixture 或生产代码修改。
 - [x] 静态核验新用例的 Stop 目标和值为 4378，源数组尾部保留 4367 并追加 4378，测试名称及诊断文本使用 398th 序数。
