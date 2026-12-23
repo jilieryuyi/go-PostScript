@@ -15420,3 +15420,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 移除多余的 `stoppedBody`/`exec` 包装层；String Forall 回调现在直接执行 `outerArrayForall stopped 98`。内层为进入下一层 Forall 而必须的显式 `exec` 保留。
 - [x] 仅修正测试结构和计划记录，不修改生产代码；等待全量测试反馈，不自行执行测试；忽略 CI。
 - Increment 2853 仍待运行验收（约 95%）。
+
+
+## Increment 2853 — Triple-nested Array Forall Stop preserves outer String Forall
+- [x] Added the triple-nested Array Forall Stop regression under an outer two-character String Forall in existing `vm/vm_test.go`.
+- [x] Corrected the test fixture so the complete outer Array Forall procedure is passed directly to `stopped`; nested `exec` remains only at inner procedure boundaries.
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passes; Increment 2853 runtime validation complete.
+- [x] No production code changes and no new test file.
+
+## Increment 2854 — Four-level nested Array Forall Stop preserves outer String Forall
+- [x] Added a four-level nested Array Forall regression under a two-character String Forall in existing `vm/vm_test.go`.
+- [x] Asserted exact operand sequence, per-character stopped result, execution-stack cleanup, zeroed backing slots, and context stack detachment.
+- [x] No production code changes and no new test file.
+- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-preserves-outer-string-forall-increment-2854.md`.
