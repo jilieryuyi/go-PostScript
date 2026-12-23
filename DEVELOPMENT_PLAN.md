@@ -14240,7 +14240,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修改为仅验证过程存储结构有效；ExecuteOnly/NoAccess 仍禁止读取过程元素及执行 NoAccess 过程。
 - [x] 新增 `TestProcedureLengthMetadataAvailableAcrossAccessModes`，覆盖四种访问模式、length 结果、访问属性不变、get 读取权限和失败原子性。
 - [x] 更新既有 NoAccess 过程测试，明确 length 元数据可读而 get/exec 仍拒绝。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已完成的测试，忽略 CI。
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；验证完成，不重复运行。
 - 计划：`docs/plans/2026-12-23-procedure-length-metadata-access-increment-2763.md`。
 - 生产提交：`0a8590b2a1ed7b1300a19cd1d870af9d48f920a1`；测试提交：`2dc913400ebf6b13c371f08c1550a29dd1b96d8d`、`5450230b1468f120c82fdaa8f78e0c6ccdf73722`。
-- 完成度：实现与回归覆盖已提交，运行验证待反馈（约 90%）。
+- 完成度：100%。
+
+
+## Increment 2764 — 数组与字符串 length 元数据访问权限
+- [x] 审计 `arrayLength` 的 Array/String 分支：仅读取元素数/字节数元数据，不访问内容。
+- [x] 新增 `TestArrayAndStringLengthMetadataAvailableAcrossAccessModes`，覆盖两种类型及 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 四种模式。
+- [x] 验证 `get` 仅对可读模式成功，ExecuteOnly/NoAccess 失败时操作数栈保持不变。
+- [x] 复用现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已完成的测试，忽略 CI。
+- 计划：`docs/plans/2026-12-23-array-string-length-metadata-access-increment-2764.md`。
+- 测试提交：`e136ec33d8a2eaa146a7b451f878635d1c4b4e2f`。
+- 完成度：回归覆盖已提交，运行验证待反馈（约 90%）。
