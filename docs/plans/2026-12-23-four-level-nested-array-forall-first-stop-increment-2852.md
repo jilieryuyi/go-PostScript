@@ -18,5 +18,6 @@ The level3 and level2 procedure literals are now explicitly invoked with `exec`;
 - [x] Assert the retained active values, stopped=true, continuation marker 97, and exact operand stack contents.
 - [x] Assert execution stack, backing slots, and context execution stack are cleaned up.
 - [x] Corrected both nested procedure bodies to invoke their procedure objects with `exec`.
-- [ ] Wait for renewed user confirmation of `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
-- Status: test setup corrected; runtime revalidation pending (about 95%).
+- [x] User confirmed the corrected full `go test ./... -count=1 -v -timeout 300s` suite passed; Increment 2852 is VERIFIED / 100%.
+- [x] No test rerun; CI ignored.
+- Status: VERIFIED / 100%.
