@@ -9862,3 +9862,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 在既有 `vm/vm_forall_stop_regression_test.go` 追加 Increment 3392：第 468 个内层元素 Stop（5148），保留此前全部 467 个源元素并在 5137 后追加 5148。
 - 保持六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 无新增测试文件、fixture 或生产代码修改；静态核验完成。3392 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量测试反馈；不运行测试、不参考 CI。
+
+
+## 2026-12-24 — Increment 3393 implemented; ordinal drift identified
+- 在既有 `vm/vm_forall_stop_regression_test.go` 追加六层嵌套 Array Forall 实际第 462 个内层元素 Stop 回归，目标值为 5159；保留此前 461 个源元素并在 5148 后追加 5159。测试名与实际 `innerSourceValues` 长度一致。
+- 保持六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 静态核验发现历史 3389–3392 测试名分别声称第 465–468 个元素，但 innermost 数组实际长度为 458–461（固定相差 7）；已在开发计划登记后续校准任务，本提交不改动历史测试行为。
+- 仅修改既有 VM 回归测试文件及开发计划/日志，无新增测试文件、fixture 或生产代码修改。Increment 3393 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；不自行执行测试，不参考 CI。
