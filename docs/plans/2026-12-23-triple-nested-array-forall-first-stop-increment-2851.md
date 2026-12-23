@@ -8,6 +8,9 @@ Verify that a Stop raised by the first element of the innermost Array Forall unw
 - Test-only change unless a concrete production defect is demonstrated.
 - Ignore CI.
 
+## Correction
+The nested procedure literal is not invoked automatically by the VM. The middle Forall body now explicitly executes the inner procedure with `exec`, so the regression genuinely reaches the innermost `stop`.
+
 ## Acceptance
 - [x] Build three nested Array Forall levels, each with two elements.
 - [x] Trigger Stop on the first element of the innermost Array Forall.
