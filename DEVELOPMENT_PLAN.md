@@ -14724,7 +14724,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsRepeatLoopScopesAndAllowsReuse`，覆盖外层 Repeat、内层 Loop 同时活跃时 nested executable-array 扩展耗尽预算。
 - [x] 覆盖 ErrExecutionLimit、精确 steps/remaining budget、数组部分结果顺序、两层 continuation 与 execution backing slots 清理、caller execution stack/sentinel 恢复、guard 释放及扩充预算后的 Interpreter 重用。
 - [x] 不新增测试文件；无生产代码修改；CI 忽略。
-- [ ] 等待用户反馈本次新增回归后的全量 Go 测试；不自行重复执行。
+- [x] 用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
 - 计划：`docs/plans/2026-12-23-vm-repeat-loop-nested-array-budget-increment-2804.md`。
 - 测试提交：`134378eea3f4d83affa2b7fe9f1f3794b2e56015`。
 - 完成度：回归实现和静态审查完成，运行验证待反馈（约 90%）。
@@ -14888,6 +14888,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedDictionaryForallPreservesOuterDictionaryForallContinuation`，覆盖内层字典 Forall 触发 Stop 后，Stopped 正确返回 true，外层字典 Forall 仍继续处理下一组 key/value。
 - [x] 断言两次外层字典迭代的 key/value 顺序、内层只保留首个 key/value pair、Stop 后续代码被丢弃，以及 execution stack/backing slots 清理。
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
-- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- [x] 用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
 - 测试提交：`f6c2e9ec2579017693de9d3265399a3517f28c02`。
+- 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2819 — nested dictionary Forall stop preserves outer Repeat continuation
+- [x] 用户确认 Increment 2817（内层字典 Forall Stop 后保留外层数组 Forall continuation）与 Increment 2818（保留外层字典 Forall continuation）新增回归后的全量 Go 测试全部通过；两项均标记为 100%，不重复执行。
+- [x] 延续 Stop 与不同 continuation 的交叉审查，识别内层字典 Forall 被 Stop 中断后，外层 Repeat continuation 是否仍能完成后续迭代的直接覆盖缺口。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedDictionaryForallPreservesOuterRepeatContinuation`，Repeat 执行两轮；每轮内层字典 Forall 触发 Stop，由 stopped 捕获后继续执行 Repeat body 的剩余语句。
+- [x] 静态审查两轮迭代的 key/value、Stop 前副作用、stopped true、Repeat 后续语句及 execution stack/backing slots 清理。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 测试提交：`693af79acf54459470989f2e3427afe32704c443`。
 - 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
