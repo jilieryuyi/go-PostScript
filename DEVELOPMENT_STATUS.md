@@ -7144,3 +7144,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户反馈全量 Go 测试。
 - 测试提交：`c4b9b554c1890bb20b50fba0faaf30b6ca478e12`。
 - 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
+
+## Increment 2839 — IMPLEMENTED / VALIDATION PENDING
+- [x] 新增内层 String Forall Stop 保留外层 Repeat continuation 的回归；外层 Repeat 两轮执行，内层第二字节触发 Stop，stopped 捕获后 Repeat 继续。
+- [x] 断言两轮 A/B 字节、stopped 结果、后续操作数及 ExecutionStack/backing slot/context stack 清理。
+- [x] 全文件测试函数名静态扫描无重复；仅扩展现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；CI 忽略。
+- [ ] 等待用户反馈全量 Go 测试。
+- 测试提交：`8d60d01178daddf1ccbeb6391aa8db2fb0fc7ad9`。
+- 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
