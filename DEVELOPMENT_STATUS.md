@@ -6819,3 +6819,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户反馈全量 Go 测试；未在此处执行测试，CI 忽略。
 - Test commit: c9cd361bd3ca949684c2e65d702869504e1f5fe6。
 - 完成度：实现与静态检查完成，运行验证待反馈（约 80%）。
+
+
+## 2026-12-23 — Increment 2761/2762 verified; Increment 2763 implemented
+
+- User confirmed the full `go test ./... -count=1 -v -timeout 300s` suite passed after the dictionary metadata and dictionary-stack access changes. Marked Increment 2761 and 2762 100% complete; did not rerun tests; CI ignored.
+- Increment 2763 found that `arrayLength` applied a readability gate only to ProcedureKind, unlike ordinary array/string length metadata and the established dictionary metadata rule.
+- Updated procedure length to validate backing storage without requiring element-read access. Added four-mode coverage and verified that get remains blocked for ExecuteOnly/NoAccess and NoAccess procedures remain non-executable.
+- Changes are committed directly to main; no new test file.
+- Production: `0a8590b2a1ed7b1300a19cd1d870af9d48f920a1`; tests: `2dc913400ebf6b13c371f08c1550a29dd1b96d8d`, `5450230b1468f120c82fdaa8f78e0c6ccdf73722`.
+- Increment 2763 awaits user full-suite validation; no local test execution and no CI-based claims.
