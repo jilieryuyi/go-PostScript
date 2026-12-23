@@ -9317,7 +9317,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 
 ## Increment 2748 — 六层嵌套 Array forall 十次 continuation 停止位置矩阵补齐
-- [ ] 审查 10 次外层 continuation 的 stop 位置矩阵，避免只有第三个内层元素 stop 覆盖十次边界。
+- [x] 审查 10 次外层 continuation 的 stop 位置矩阵，避免只有第三个内层元素 stop 覆盖十次边界。
 - [x] 将既有第一、第二、第四元素 stop 的九次外层 continuation 用例扩展至十次，分别验证第十个外层输入及完整八项结果序列。
 - [x] 统一修正第三元素用例的函数名，使其准确反映十次迭代；四个 stop 位置均使用 TenOuterIterations 命名。
 - [x] 保留 stopped 结果、操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复断言；仅修改既有 vm/vm_test.go。
@@ -9341,6 +9341,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 将既有空来源表驱动测试扩展为 Array、Procedure、String 三种类型，并将函数名调整为 `TestForallEmptyCompositesConsumeOperandsWithFullExecutionStack`。
 - [x] 空 String 使用现有 `object.NewString([]byte{})` 构造；复用相同满载 pending sentinel 场景，验证空来源不调度 continuation、成功消费两个操作数并保留原有执行工作。
 - [x] 仅修改既有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
-- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成。
 - 测试提交：`0ea17dab78b807157ec840fce60a97538c9a311e`。
+- 完成度：100%。
+
+
+## Increment 2751 — forall 拒绝 malformed String 时保留操作数与待执行工作
+- [x] 审查 `snapshotForallValues` 的 String 分支：`runtimeString` 在执行栈容量检查与操作数弹出之前验证 payload；但缺少直接证明 malformed String 拒绝路径不会破坏调用方状态的回归。
+- [x] 在既有 `vm/vm_test.go` 增加 `TestForallRejectsMalformedStringWithoutConsumingOperandsOrPendingWork`，以 StringKind + nil payload 触发错误。
+- [x] 断言返回 malformed-string 错误后，原 String 与 procedure 操作数仍按原顺序保留，执行栈中的 pending sentinel 未丢失或被替换。
+- [x] 复用既有测试文件，不新增文件或 fixture；不修改生产代码。
+- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- 测试提交：`da1db36ac7adfaab2e73389ed7a811ee2cee6431`。
 - 状态：回归用例完成，运行验证待反馈；完成度约 90%。
