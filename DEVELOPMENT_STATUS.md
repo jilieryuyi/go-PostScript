@@ -7196,3 +7196,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户反馈全量 Go 测试。
 - 测试提交：`7841c480d4f37e48cf93f66bc82a25fe5530c211`。
 - 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
+
+## Increment 2841 — FIXED / VALIDATION PENDING
+- [x] 修复测试中错误的四次 `pop`：`stopped` 只在过程入口栈深度上压入一个布尔结果，现只弹出布尔值并保留外层 Loop 计数器，解决 `add` stack underflow。
+- [x] 全文件测试函数名静态扫描无重复；仅修改现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- [ ] 等待用户重新反馈全量 Go 测试；CI 忽略。
+- 修复提交：`17bc61f54714853bf055b8cfeb1a605a0912f047`。
