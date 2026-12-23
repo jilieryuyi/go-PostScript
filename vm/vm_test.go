@@ -43552,6 +43552,92 @@ func TestExecutePreservesCallbackBudgetConsumptionAcrossExhaustionAndReuse(t *te
 	}
 }
 
+func TestExecuteNestedArrayBudgetExhaustionPreservesProgressAndAllowsReuse(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	inner := object.Object{
+		Kind:       object.ArrayKind,
+		Executable: true,
+		Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(19072)},
+			{Kind: object.IntegerKind, Value: int64(19073)},
+		}),
+	}
+	outer := object.Object{
+		Kind:       object.ArrayKind,
+		Executable: true,
+		Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(19071)},
+			inner,
+			{Kind: object.IntegerKind, Value: int64(19074)},
+		}),
+	}
+
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{outer}})
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("nested array execution error = %v, want ErrExecutionLimit", err)
+	}
+	// The outer array, prefix value, nested array, and first nested value
+	// consume exactly four steps. The second nested value must not run.
+	if got := context.Steps(); got != 4 {
+		t.Fatalf("steps after nested-array budget exhaustion = %d, want 4", got)
+	}
+	if got := context.RemainingBudget(); got != 0 {
+		t.Fatalf("remaining budget after nested-array exhaustion = %d, want 0", got)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand depth after nested-array exhaustion = %d, want completed prefix and nested value", got)
+	}
+	for depth, want := range []int64{19072, 19071} {
+		got, err := context.OperandStack.Peek(depth)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("operand at depth %d = %#v, %v; want %d", depth, got, err, want)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("pending execution depth after exhaustion = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained %#v after exhaustion", index, value)
+		}
+	}
+	if context.ExecutionStack != nil || context.executionGuard.isActive() {
+		t.Fatal("nested-array budget exhaustion did not restore execution attachment and guard")
+	}
+
+	// Extending the budget permits new work, but the discarded nested sibling
+	// and outer trailing object are not replayed by interpreter reuse.
+	context.budget = 6
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(19075)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after budget extension: %v", err)
+	}
+	if got := context.Steps(); got != 5 {
+		t.Fatalf("steps after reuse = %d, want 5 (monotonic across Execute calls)", got)
+	}
+	if got := context.RemainingBudget(); got != 1 {
+		t.Fatalf("remaining budget after reuse = %d, want 1", got)
+	}
+	for depth, want := range []int64{19075, 19072, 19071} {
+		got, err := context.OperandStack.Peek(depth)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("operand at depth %d after reuse = %#v, %v; want %d", depth, got, err, want)
+		}
+	}
+	if context.ExecutionStack != nil || context.executionGuard.isActive() || interpreter.ExecutionStack.Len() != 0 {
+		t.Fatal("interpreter reuse left nested execution state attached or pending")
+	}
+}
+
 func TestExecuteNestedNoAccessArrayExpansionClearsPendingWorkAndAllowsReuse(t *testing.T) {
 	context, err := NewExecutionContext(8, 4, 32)
 	if err != nil {
