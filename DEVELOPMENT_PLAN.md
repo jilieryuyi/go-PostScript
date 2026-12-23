@@ -15599,9 +15599,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ## Increment 2870 — Third-element Stop preserves enclosing procedure continuation
-- [ ] Planned regression: Stop on 33 inside four-level nested Array Forall; enclosing procedure must execute its trailing sentinel.
-- [ ] Reuse `vm/vm_test.go`; no new test file; CI ignored.
-- Status: planned (0%).
+- [x] Inspected existing four-level nested third-element Stop and enclosing-procedure continuation regressions.
+- [x] Added `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesEnclosingProcedureContinuation` to existing `vm/vm_test.go`.
+- [x] Reused the established four-level fixture: innermost values 11/22 are consumed, Stop on 33 skips 44, both outer iterations are preserved, and enclosing procedure sentinel 919 executes.
+- [x] Asserted exact operand order, stopped results, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] No production changes, no new test files; CI ignored.
+- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- Status: implementation complete; verification pending (80%).
 - Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-third-element-preserves-enclosing-procedure-increment-2870.md`.
 
 

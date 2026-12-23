@@ -10620,3 +10620,12 @@
 - 仅增加既有测试文件中的测试函数，无生产代码修改、无新增测试文件；全文件 Test 函数名静态扫描无重复。本轮不自行运行测试，等待用户反馈；CI 忽略。
 - 测试提交：`309e709b1ce770466b2b0715b8942ef6b326acf8`。
 - 开发计划提交：`a76fb9162d23b73afbedabe01814addf2c4d1b89`。
+
+
+## 2026-12-23 — Increment 2870 implemented
+- 延续四层嵌套 Array Forall 第三元素触发 Stop 的覆盖矩阵，新增外层 Procedure continuation 场景。
+- 在既有 `vm/vm_test.go` 增加 `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesEnclosingProcedureContinuation`：内层 11、22 正常消费，33 触发 Stop，44 不执行；两个外层迭代均完成 stopped 捕获，外层 Procedure 最后的 sentinel 919 正常执行。
+- 精确断言 OperandStack 顺序、stopped 结果、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 仅修改现有测试文件与计划/状态/日志，无生产代码修改、无新增测试文件；忽略 CI。
+- Increment 2870 实现完成，等待用户提供全量 `go test ./... -count=1 -v -timeout 300s` 结果；本轮未自行运行。
+- 完成度：80%（实现与静态检查完成，运行验证待反馈）。
