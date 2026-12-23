@@ -9795,3 +9795,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 保留 21 轮外围迭代、OperandStack 顺序/长度及 ExecutionStack/backing slots/context 清理断言。
 - 复用既有测试文件，无新增测试文件、fixture 或生产代码改动。
 - 等待用户全量测试反馈，并复验 3382/3383 的 expected-value 修复；CI 忽略。
+
+## 2026-12-24 — Repeated stale expected-value failure report
+- 用户反馈日志仍包含 3382/3383 的旧预期 5027；核对当前 main 后确认修复提交 `41274ba96d44340c92a57a928cb4d63dfd73368c` 已将对应预期改为 5038/5049。
+- 当前源码对应断言已更新；该失败输出与当前 main 不一致，需先快进同步本地工作树再验证。没有再次重复修改断言，也没有执行测试。
