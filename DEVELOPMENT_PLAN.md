@@ -14348,10 +14348,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 分别执行 readonly、executeonly、noaccess，验证允许的权限转移成功。
 - [x] 验证禁止恢复权限的转移报错，原权限和完整操作数栈保持不变。
 - [x] 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复运行，忽略 CI。
 - 计划：`docs/plans/2026-12-23-monotonic-access-restriction-matrix-increment-2773.md`。
 - 测试提交：`c43bbb741e6b591ce6345d311d4a327e89148d92`。
-- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+- 完成度：100%。
 
 ## Increment 2774 — 普通数组视图的访问限制保持局部性
 - [x] 审计普通 Array.Slice 使用独立访问状态，与 Procedure identity-backed view 的共享状态语义区分。
