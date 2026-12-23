@@ -14880,3 +14880,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
 - [ ] 等待用户反馈本次新增回归后的全量 Go 测试；不自行重复执行。
 - 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
+
+## Increment 2818 — nested dictionary Forall stop preserves outer dictionary Forall continuation
+- [x] 延续 Increment 2817 的嵌套 Forall stop 审查，补充外层迭代器同样为字典 Forall 的反向组合；不将 Increment 2817 的运行验证状态提前标记为完成。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedDictionaryForallPreservesOuterDictionaryForallContinuation`，覆盖内层字典 Forall 触发 Stop 后，Stopped 正确返回 true，外层字典 Forall 仍继续处理下一组 key/value。
+- [x] 断言两次外层字典迭代的 key/value 顺序、内层只保留首个 key/value pair、Stop 后续代码被丢弃，以及 execution stack/backing slots 清理。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 测试提交：`f6c2e9ec2579017693de9d3265399a3517f28c02`。
+- 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
