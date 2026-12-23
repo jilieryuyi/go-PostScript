@@ -14783,3 +14783,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户重新运行全量 Go 测试；本轮未自行运行。
 - 修复提交：`b19b780200984ea8bc9cd0bff287f426cc9d6d70`。
 - 完成度：断言修复及静态审查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2808 — nested executable-array budget exhaustion across Repeat and Forall
+- [x] 根据现有预算耗尽测试清单审查组合覆盖：已有 Repeat+Loop、Forall+Loop、Forall+Stopped、Repeat+Stopped+Loop 等用例，未发现 Repeat+Forall 的同类回归。
+- [x] 在现有 `vm/vm_test.go` 增加 Repeat+Forall nested executable-array budget exhaustion 测试，验证部分数组结果、精确预算耗尽、execution stack/backing slots 清理、caller stack/sentinel 恢复、guard 释放及 interpreter reuse。
+- [ ] 等待用户全量 Go 测试反馈；不自行运行测试。
+- 测试提交：`354720e38968e57d1215a22e63a863b0405acafb`。
+- 详细计划：`docs/plans/2026-12-23-vm-repeat-forall-nested-array-budget-increment-2808.md`。
+- 完成度：测试新增并静态审查完成，运行验证待反馈（约 90%）。
