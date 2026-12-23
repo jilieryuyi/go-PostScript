@@ -14663,3 +14663,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划归档：`docs/plans/2026-12-23-vm-loop-nested-array-budget-increment-2800.md`。
 - 测试提交：`cdcb00f4a000c14389e586e875b0751ee0760a94`。
 - 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
+
+
+## Follow-up — execution budget test compile fix
+- [x] 根据用户反馈修复 Increment 2799 深层 stopped-scope budget 测试的类型不匹配：budget 常量改为 `uint64`，与 `NewExecutionContext` 参数及 `Steps()` 返回值保持一致；移除不必要的 `int(budget)` 转换。
+- [x] 提交：`a4ad1f69ffa3ee59d6e30a56a1537ec04870072c`。
+- [x] 检查 `vm/vm_test.go`，未发现遗留的 `int(budget)` 或 `const budget int64`。
+- [ ] 等待用户重新反馈全量测试结果；本轮不自行重复执行用户报告的命令。
