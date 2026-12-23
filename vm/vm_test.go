@@ -69038,7 +69038,7 @@ func TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOutermostCon
 }
 
 
-func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterExecutableArrayContinuation(t *testing.T) {
+func TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesOuterExecutableArrayContinuation(t *testing.T) {
 	context, err := NewExecutionContext(64, 4, 512)
 	if err != nil {
 		t.Fatal(err)
@@ -69096,24 +69096,50 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterExecut
 		{Kind: object.IntegerKind, Value: int64(101)},
 		{Kind: object.IntegerKind, Value: int64(202)},
 	})}
+
+	level1Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{level2Forall}}
+	level1Body.Children = append(level1Body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
+	level1Forall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(21)},
+			{Kind: object.IntegerKind, Value: int64(22)},
+		})},
+		level1Body,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}
+	level0Body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{level1Forall}}
+	level0Body.Children = append(level0Body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
+	level0Forall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(61)},
+			{Kind: object.IntegerKind, Value: int64(62)},
+		})},
+		level0Body,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}
+
 	executableProgram := object.Object{Kind: object.ArrayKind, Executable: true, Children: []object.Object{
 		source,
-		outerBody,
+		object.Object{Kind: object.ProcedureKind, Children: []object.Object{level0Forall, {Kind: object.NameKind, Value: "stopped", Executable: true}, {Kind: object.IntegerKind, Value: int64(97)}}},
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(909)},
 	}}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{executableProgram}}); err != nil {
-		t.Fatalf("four-level nested Array Forall second-element stop preserving outer executable-array continuation: %v", err)
+		t.Fatalf("six-level nested Array Forall second-element stop preserving outer executable-array continuation: %v", err)
 	}
 
 	want := []object.Object{
 		{Kind: object.IntegerKind, Value: int64(101)},
+		{Kind: object.IntegerKind, Value: int64(61)},
+		{Kind: object.IntegerKind, Value: int64(21)},
 		{Kind: object.IntegerKind, Value: int64(31)},
 		{Kind: object.IntegerKind, Value: int64(41)},
 		{Kind: object.IntegerKind, Value: int64(22)},
 		{Kind: object.BooleanKind, Value: true},
 		{Kind: object.IntegerKind, Value: int64(97)},
 		{Kind: object.IntegerKind, Value: int64(202)},
+		{Kind: object.IntegerKind, Value: int64(61)},
+		{Kind: object.IntegerKind, Value: int64(21)},
 		{Kind: object.IntegerKind, Value: int64(31)},
 		{Kind: object.IntegerKind, Value: int64(41)},
 		{Kind: object.IntegerKind, Value: int64(22)},
@@ -69122,24 +69148,24 @@ func TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterExecut
 		{Kind: object.IntegerKind, Value: int64(909)},
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after four-level nested Array Forall second-element stop in executable array = %d, want %d", got, len(want))
+		t.Fatalf("operand depth after six-level nested Array Forall second-element stop in executable array = %d, want %d", got, len(want))
 	}
 	for index, expected := range want {
 		got, peekErr := context.OperandStack.At(index)
 		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after four-level nested Array Forall second-element stop in executable array = %#v, %v; want %#v", index, got, peekErr, expected)
+			t.Fatalf("operand %d after six-level nested Array Forall second-element stop in executable array = %#v, %v; want %#v", index, got, peekErr, expected)
 		}
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after four-level nested Array Forall second-element stop in executable array = %d, want 0", got)
+		t.Fatalf("execution stack after six-level nested Array Forall second-element stop in executable array = %d, want 0", got)
 	}
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
 		if !reflect.DeepEqual(value, object.Object{}) {
-			t.Fatalf("execution backing slot %d retained four-level nested Array Forall stop marker: %#v", index, value)
+			t.Fatalf("execution backing slot %d retained six-level nested Array Forall stop marker: %#v", index, value)
 		}
 	}
 	if context.ExecutionStack != nil {
-		t.Fatalf("context execution stack after four-level nested Array Forall stop = %p, want nil", context.ExecutionStack)
+		t.Fatalf("context execution stack after six-level nested Array Forall stop = %p, want nil", context.ExecutionStack)
 	}
 }
 
