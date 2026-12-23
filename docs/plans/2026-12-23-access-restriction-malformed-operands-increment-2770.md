@@ -18,9 +18,9 @@ Verify readonly, executeonly, and noaccess reject malformed or unsupported opera
 - [x] Exercise readonly, executeonly, and noaccess against every case.
 - [x] Assert errors preserve the complete operand stack.
 - [x] Reuse vm/vm_test.go; no production change and no new test file.
-- [ ] Await user feedback for go test ./... -count=1 -v -timeout 300s; do not rerun tests already executed by the user.
+- [x] User confirmed go test ./... -count=1 -v -timeout 300s passed; validation accepted without rerunning.
 - Test commit: 547a516e91c64b7580c5a07fd6da9cf0a15e3436.
-- Completion: implementation and static review complete; runtime validation pending (about 90%).
+- Completion: 100%.
 
 ## Constraints
 
