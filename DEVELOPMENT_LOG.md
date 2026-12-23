@@ -10354,3 +10354,9 @@
 - 保留原有控制 marker 清理、字典栈回滚、执行栈 backing slots 清理、调用方栈恢复及 Interpreter 重用断言。仅修改现有 `vm/vm_test.go`；无生产代码修改、无新增测试文件。
 - 等待用户全量测试反馈；未执行测试，忽略 CI。
 - 测试提交：`81b050bcf8c3ea19784dce2472484b7fb5b75347`。
+## 2026-12-23 — Increment 2784–2788 verified; Increment 2789 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。该结果在 Increment 2788 最新提交之后反馈，因此将 Increment 2784、2785、2786、2787、2788 全部标记为运行验证通过；没有重复执行测试，CI 忽略。
+- 新审计发现同组 nested executable-array control-scope error tests 已覆盖 forall/repeat/loop，但缺少 `for` 的独立 marker 路径。`for` 还会在 body 开始时压入当前迭代值，因此新增用例先 pop 当前迭代值，再创建临时 dict 并压入已完成 body prefix，最后由 nested executable array 触发 ErrUndefinedName。
+- 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayForErrorRestoresControlScopeAndAllowsReuse`。覆盖 for marker 和 nested array pending work 清理、dictionary stack 回滚、backing slots 清零、caller execution stack/sentinel 恢复、guard 释放及 Interpreter 重用。
+- 无生产代码修改、无新增测试文件；本轮全量测试尚待用户反馈。
+- 测试提交：`214e764c0700e59f9ad40facd2ad64039b87d63d`。
