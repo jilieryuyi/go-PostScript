@@ -32468,7 +32468,7 @@ func TestExecutableAndAccessCheckOperators(t *testing.T) {
 
 	for _, operator := range []string{"rcheck", "wcheck"} {
 		for _, access := range []object.Access{object.ReadWrite, object.ReadOnly, object.ExecuteOnly, object.NoAccess} {
-			for _, kind := range []string{"array", "string", "dictionary"} {
+			for _, kind := range []string{"array", "string", "dictionary", "procedure"} {
 				t.Run(operator+"/"+kind+"/"+strconv.Itoa(int(access)), func(t *testing.T) {
 					var value object.Object
 					switch kind {
