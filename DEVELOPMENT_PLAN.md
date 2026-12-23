@@ -16583,5 +16583,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Assert all eighteen exact eight-object OperandStack result groups (144 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Fix duplicate `want :=` declaration by removing the obsolete seventeen-iteration expected-value block; retain the complete eighteen-iteration expectation.
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
+- [x] Remove the duplicate obsolete seventeen-iteration expected-value block; retain the complete eighteen-iteration expectation.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
