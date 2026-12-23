@@ -14071,6 +14071,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留 stop 由最内层 stopped 捕获、外围 stopped 依次返回 false、repeat/内层 loop 后续工作被丢弃、外围 loop 继续并显式 exit 的语义断言。
 - [x] 保留操作数栈精确顺序/深度、执行栈清空、backing slots 清零及 context 执行栈引用释放断言。
 - [x] 复用现有 `vm/vm_test.go`，无新增测试文件、无生产代码改动。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行，本地不运行测试，CI 结果忽略。
 - 测试提交：`f483f5615a7492019855d793481350d56ba45fac`。
+- 完成度：100%。
+
+
+## Increment 2724 — stop 穿越超深 stopped 并保留外围 forall/repeat/loop
+- [x] 将现有 `TestStopInsideForallRepeatAndLoopAcrossDeeperStoppedScopesPreservesOuterLoop` 深度矩阵从 13/16/32/64/128 扩展至 13/16/32/64/128/256/512。
+- [x] 将该测试专属 `NewExecutionContext` 执行预算从 4096 提高至 1048576，覆盖 512 层 stopped 与 forall/repeat/inner-loop 交叉执行的累计步骤；操作数栈容量 4096、解释器执行栈容量 65536 保持不变。
+- [x] 保留 stop 由最内层 stopped 捕获、外围 stopped 依次返回 false、forall/repeat/内层 loop 后续工作按既有语义被丢弃、外围 loop 继续并显式 exit 的语义断言。
+- [x] 保留操作数栈精确顺序/深度、执行栈清空、backing slots 清零及 context 执行栈引用释放断言。
+- [x] 复用现有 `vm/vm_test.go`，无新增测试文件、无生产代码改动。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行测试，CI 结果忽略。
+- 测试提交：`14a4d856c274efc026fcc7e8b3c8cba004ef8664`。
 - 完成度：测试扩展及远程静态核对完成，运行验证待反馈（约 85%）。
