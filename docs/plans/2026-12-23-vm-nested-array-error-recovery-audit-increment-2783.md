@@ -20,7 +20,7 @@ Audit partial progress and recovery semantics when a nested executable array enc
 - [x] Identified the missing nested runtime-error assertion for both undefined-name and operator-error paths.
 - [x] Added `TestExecuteNestedExecutableArrayRuntimeErrorsPreserveProgressAndAllowReuse` to existing `vm/vm_test.go`, with undefined-name and operator-error subtests; verifies completed operands, cleared pending work/backing slots, restored guard/context, and no replay after interpreter reuse.
 - [x] Updated `DEVELOPMENT_PLAN.md` and this archive.
-- [ ] Await user-reported full `go test ./... -count=1 -v -timeout 300s` after this new regression; do not rerun the already reported earlier successful suite.
+- [x] User reported full `go test ./... -count=1 -v -timeout 300s` passed after this regression; no rerun performed.
 - [ ] Ignore CI results.
 
 ## Constraints
@@ -31,6 +31,6 @@ Audit partial progress and recovery semantics when a nested executable array enc
 
 ## Status
 
-Regression committed; awaiting user test feedback. Approximately 85% complete.
+Completed; 100% complete.
 
 - Test commit: `7fa553015a58d9b9373a10c4239831902469ae4c`.
