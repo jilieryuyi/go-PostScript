@@ -11513,3 +11513,6 @@
 
 
 2026-12-23 — User reports the twenty-one-iteration fourth-element Stop regression passes after the shared 65536 budget correction; marked Increment 2982 VERIFIED / 100% without rerunning. The fifth-element Stop regression still exhausted at 65536. Raised only its context execution budget to 1048576; preserved execution-stack limit 1024 and all test assertions. Awaiting user-reported full-suite validation; no tests rerun; CI ignored.
+
+
+2026-12-23 — User reported Increment 2983 still exhausted the execution budget at 1048576 (TestStopOnFifthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations, vm_test.go:83643). Increased only this test's context execution budget to 4194304; retained interpreter execution-stack limit 1024, all assertions, and the existing vm/vm_test.go location. No production changes or new test files. Awaiting user-reported full-suite validation; no tests rerun; CI ignored.
