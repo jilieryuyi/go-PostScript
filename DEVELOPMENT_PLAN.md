@@ -16584,5 +16584,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Fix duplicate `want :=` declaration by removing the obsolete seventeen-iteration expected-value block; retain the complete eighteen-iteration expectation.
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [x] Remove the duplicate obsolete seventeen-iteration expected-value block; retain the complete eighteen-iteration expectation.
-- [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
+- [x] Re-audit latest `main`: third-element test contains exactly one `want :=` declaration; stale duplicate at the previously reported line 83101 is absent.
+- [ ] Await user-reported local full-suite validation after syncing latest `main`; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
