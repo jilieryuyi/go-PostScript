@@ -6711,3 +6711,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户重新运行全量 Go 测试；本地未执行，CI 忽略。
 - Fix commit: `2cf6f8109f8ed8970907a0639f86cb5654852644`。
 - 完成度：断言顺序修正完成，运行验证待反馈（约 95%）。
+
+
+### Increment 2697 — stopped-scope comment consistency
+
+- [x] 对照 `operatorExit` 与 `removeNearestMarker` 的真实语义，修正该回归用例中 12 处容易误导的注释：`exit` 只终止最近的 forall marker；其下方 stopped 作用域保留并正常完成，随后压入 false、执行哨兵。
+- [x] 仅修改现有 `vm/vm_test.go` 注释，不改变 fixture、断言或生产代码。
+- [ ] 等待用户全量 Go 测试反馈；本地未执行测试，CI 忽略。
+- Comment commit: `f360942ee665fb708abab0e96374fea60efd3d3d`。
