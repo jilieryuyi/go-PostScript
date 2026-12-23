@@ -11571,3 +11571,8 @@
 2026-12-23 — User reported `go test ./... -count=1 -v -timeout 300s` fully passed after Increment 3003; marked Increment 3003 VERIFIED / 100% without rerunning. CI ignored.
 
 2026-12-23 — Increment 3004 implemented: added the six-level nested Array Forall twenty-sixth-element Stop regression across twenty-one outer iterations (101 through 2121) to existing `vm/vm_test.go`. The inner fixture extends through 275 and stops on 286; verifies the preceding twenty-five values are consumed, 286 is retained, and all 168 expected OperandStack objects plus stopped flags, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack. Reused the existing test file; no production changes or new test files. Source audit completed; runtime validation pending user-reported `go test ./... -count=1 -v -timeout 300s`. CI ignored. Completion: 80%.
+
+
+2026-12-23 — 用户反馈 Increment 3004 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记 Increment 3004 VERIFIED / 100%，不重复执行，CI 忽略。
+
+2026-12-23 — Increment 3005 实施：在现有 `vm/vm_test.go` 增加六层嵌套 Array Forall 第二十七元素 Stop 回归，跨二十一轮外围迭代，内层数组至 297，验证前二十六个元素消费、297 保留、168 个操作数对象及 stopped/sentinel/执行栈清理状态。无生产代码修改、无新增测试文件。静态核对完成，等待用户反馈全量 Go 测试；CI 忽略。完成度：80%。
