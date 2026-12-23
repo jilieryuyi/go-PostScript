@@ -16028,13 +16028,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify Stop unwinds nested Forall scopes and resumes the executable Array's remaining continuation for each source element.
 - [x] Assert exact OperandStack order, stopped result, trailing sentinel 909, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
-- [ ] Await user-reported local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
+- [x] User-reported local `go test ./... -count=1 -v -timeout 300s` passed; VERIFIED / 100%. CI ignored.
 - Completion: 100% (user-reported local runtime validation passed).
 
 
 ### Increment 2912 — Six-level nested Array Forall / outer Array Forall continuation, first-element Stop
 - [x] Add first-element Stop regression at six nested Array Forall levels inside an outer Array Forall body.
 - [x] Verify Stop unwinds the six inner Forall scopes and resumes the next outer source-array element.
+- [x] Assert exact OperandStack order for both outer source elements, stopped result, sentinel 98, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
+- [x] User-reported local `go test ./... -count=1 -v -timeout 300s` passed; VERIFIED / 100%. CI ignored.
+- Completion: 100% (user-reported local runtime validation passed).
+
+
+### Increment 2913 — Six-level nested Array Forall / outer Array Forall continuation, second-element Stop
+- [x] Add second-element Stop regression at six nested Array Forall levels inside an outer Array Forall body.
+- [x] Verify Stop on inner element 22 skips remaining inner elements and resumes the next outer source-array element.
 - [x] Assert exact OperandStack order for both outer source elements, stopped result, sentinel 98, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
 - [ ] Await user-reported local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
