@@ -32068,7 +32068,7 @@ func TestForallDictionaryInitialSchedulingAtExactCapacityPreservesPendingWork(t 
 	}
 }
 
-func TestForallDictionaryOperandStackOverflowPreservesPendingWork(t *testing.T) {
+func TestForallDictionaryOperandStackReplacementCapacityPreservesPendingWork(t *testing.T) {
 	dictionary, err := object.NewDictionary(1)
 	if err != nil {
 		t.Fatal(err)
@@ -32078,6 +32078,8 @@ func TestForallDictionaryOperandStackOverflowPreservesPendingWork(t *testing.T) 
 	if err := dictionary.Put(key, value); err != nil {
 		t.Fatal(err)
 	}
+	// Only one slot is free before forall consumes its two input operands.
+	// The resulting key/value pair still fits after those operands are removed.
 	context, err := NewExecutionContext(3, 2, 80)
 	if err != nil {
 		t.Fatal(err)
@@ -32100,21 +32102,49 @@ func TestForallDictionaryOperandStackOverflowPreservesPendingWork(t *testing.T) 
 			t.Fatal(err)
 		}
 	}
-	beforeOperands := cloneObjectSliceForTest(context.OperandStack.values)
-	beforeExecution := cloneObjectSliceForTest(stack.values)
-	beforeBacking := context.OperandStack.values[:cap(context.OperandStack.values)]
+	if available := context.OperandStack.Limit() - context.OperandStack.Len(); available != 1 {
+		t.Fatalf("initial operand capacity = %d, want one free slot", available)
+	}
 
-	if err := operatorForall(context); !errors.Is(err, ErrStackOverflow) {
-		t.Fatalf("operatorForall dictionary error = %v, want ErrStackOverflow", err)
+	if err := operatorForall(context); err != nil {
+		t.Fatalf("operatorForall dictionary with post-consumption pair capacity: %v", err)
 	}
-	if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
-		t.Fatalf("dictionary forall operands changed on operand overflow: got %#v, want %#v", context.OperandStack.values, beforeOperands)
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack length after dictionary forall = %d, want 2", context.OperandStack.Len())
 	}
-	if !reflect.DeepEqual(stack.values, beforeExecution) {
-		t.Fatalf("pending execution work changed on dictionary forall operand overflow: got %#v, want %#v", stack.values, beforeExecution)
+	for i, want := range []object.Object{key, value} {
+		got, err := context.OperandStack.At(i)
+		if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+			t.Fatalf("dictionary forall operand %d = %#v, %v; want %#v", i, got, err, want)
+		}
 	}
-	if got := beforeBacking[2]; !reflect.DeepEqual(got, object.Object{}) {
-		t.Fatalf("dictionary forall operand overflow wrote into unused operand slot: %#v", got)
+	if stack.Len() != 3 {
+		t.Fatalf("execution stack length after dictionary forall = %d, want 3", stack.Len())
+	}
+	body, err := stack.Pop()
+	if err != nil || body.Kind != object.IntegerKind || body.Value != int64(8603) {
+		t.Fatalf("scheduled procedure item = %#v, %v; want 8603", body, err)
+	}
+	queued, err := stack.Pop()
+	if err != nil {
+		t.Fatalf("pop dictionary forall continuation: %v", err)
+	}
+	marker, ok := queued.Value.(*executionMarker)
+	if queued.Kind != object.InvalidKind || !ok || marker == nil ||
+		marker.kind != markerForall || marker.index != 1 || marker.width != 2 || !marker.valuesOwned {
+		t.Fatalf("dictionary forall continuation = %#v; want owned width-2 marker at index 1", queued)
+	}
+	if len(marker.values) != 2 ||
+		marker.values[0].Kind != key.Kind || marker.values[0].Value != key.Value ||
+		marker.values[1].Kind != value.Kind || marker.values[1].Value != value.Value {
+		t.Fatalf("dictionary forall snapshot = %#v; want key/value pair", marker.values)
+	}
+	remaining, err := stack.Pop()
+	if err != nil || remaining.Kind != pending.Kind || remaining.Value != pending.Value {
+		t.Fatalf("pre-existing execution item = %#v, %v; want %#v", remaining, err, pending)
+	}
+	if stack.Len() != 0 {
+		t.Fatalf("execution stack after draining = %d, want 0", stack.Len())
 	}
 }
 
