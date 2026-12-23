@@ -9970,3 +9970,18 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行，CI 忽略。
 - 测试提交：`8c9829ca209813af54ee85e2ff85eda6a6dc739a`。
 - 完成度：90%（实现和静态结构检查完成，运行验证待反馈）。
+
+
+## Increment 3304 — VERIFIED / 100%
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；第 363 个元素 Stop（3993）验证完成。
+- 未重复执行测试，CI 结果忽略。
+- 测试提交：`8c9829ca209813af54ee85e2ff85eda6a6dc739a`。
+
+## Increment 3305 — 六层嵌套 Array forall 第 364 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 364 个元素 Stop（4004）回归，保留此前完整源序列。
+- [x] 保留六层嵌套、外围 21 次迭代及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
+- [x] 静态核验源数组共 356 项，末尾五项为 3960、3971、3982、3993、4004；触发值及最终栈值为 4004。
+- [x] 复用既有 VM 回归测试文件；无新增测试文件、fixture 或生产代码修改。
+- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行，CI 忽略。
+- 测试提交：待提交。
+- 完成度：90%（实现和静态结构检查完成，运行验证待反馈）。
