@@ -43668,10 +43668,13 @@ func TestExecuteNestedNoAccessArrayExpansionClearsPendingWorkAndAllowsReuse(t *t
 	if err == nil {
 		t.Fatal("execution unexpectedly expanded nested NoAccess array")
 	}
-	if context.OperandStack.Len() != 1 {
-		t.Fatalf("operand depth after nested access failure = %d, want completed prefix result only", context.OperandStack.Len())
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand depth after nested access failure = %d, want completed prefix and rejected executable array", context.OperandStack.Len())
 	}
-	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19061) {
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.ArrayKind || !got.Executable || got.Value != restricted {
+		t.Fatalf("rejected nested executable array = %#v, %v; want original NoAccess array", got, err)
+	}
+	if got, err := context.OperandStack.Peek(1); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19061) {
 		t.Fatalf("completed prefix operand = %#v, %v; want integer 19061", got, err)
 	}
 	if interpreter.ExecutionStack.Len() != 0 {
@@ -43693,6 +43696,9 @@ func TestExecuteNestedNoAccessArrayExpansionClearsPendingWorkAndAllowsReuse(t *t
 	}
 	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19064) {
 		t.Fatalf("reuse result = %#v, %v; want integer 19064", got, err)
+	}
+	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.ArrayKind || !got.Executable || got.Value != restricted {
+		t.Fatalf("preserved rejected array after reuse = %#v, %v; want original NoAccess array", got, err)
 	}
 	if got, err := context.OperandStack.Pop(); err != nil || got.Kind != object.IntegerKind || got.Value != int64(19061) {
 		t.Fatalf("preserved prefix after reuse = %#v, %v; want integer 19061", got, err)
