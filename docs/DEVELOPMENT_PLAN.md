@@ -9331,6 +9331,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 在既有 `vm/vm_test.go` 增加表驱动子测试，分别验证空 Array、空 Procedure 在执行栈仅剩一个可用容量且已被 pending sentinel 占满时，仍成功消费 composite/procedure 操作数。
 - [x] 断言 pending execution item 完整保留，未创建额外 continuation，操作数栈为空且执行栈可正常取回 sentinel。
 - [x] 复用现有测试文件和既有构造方式；不新增 fixture 或测试文件，不修改生产代码。
-- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成。
 - 测试提交：`434bdfd9a83871e2136213ea3144f3d271fd7fab`。
-- 状态：静态审查与回归用例完成，运行验证待反馈；完成度约 90%。
+- 完成度：100%。
+
+
+## Increment 2750 — 空 String forall 在执行栈满载时的空迭代语义
+- [x] 复核 `snapshotForallValues` 支持 Array、Procedure、String、Dictionary 四类来源；Increment 2749 已覆盖空 Array 与空 Procedure，既有用例覆盖空 Dictionary，但空 String 缺少同样的满载执行栈回归。
+- [x] 将既有空来源表驱动测试扩展为 Array、Procedure、String 三种类型，并将函数名调整为 `TestForallEmptyCompositesConsumeOperandsWithFullExecutionStack`。
+- [x] 空 String 使用现有 `object.NewString([]byte{})` 构造；复用相同满载 pending sentinel 场景，验证空来源不调度 continuation、成功消费两个操作数并保留原有执行工作。
+- [x] 仅修改既有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。
+- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- 测试提交：`0ea17dab78b807157ec840fce60a97538c9a311e`。
+- 状态：回归用例完成，运行验证待反馈；完成度约 90%。
