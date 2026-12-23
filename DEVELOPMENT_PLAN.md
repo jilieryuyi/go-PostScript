@@ -15299,6 +15299,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证首元素 Stop 跳过 Forall 正常迭代清理；外层 Loop 通过 `stopped` 捕获后清理中断元素与布尔结果，保留并更新 Loop 计数器，继续下一轮。
 - [x] 精确断言最终 Loop 计数为 2、OperandStack 精确内容及 ExecutionStack/backing slots/context stack 清理。
 - [x] 全文件 Test 函数名静态扫描无重复；复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；忽略 CI。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`。
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2847 验收 VERIFIED / 100%。
 - 测试提交：`a572b9134722c37d26e50856755daa947952cbe8`。
+- 完成度：100%。
+
+
+## Increment 2848 — Stop on first Array Forall element preserves outer String Forall
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestStopOnFirstElementInsideNestedArrayForallPreservesOuterStringForallContinuation`，以既有 Array Forall -> String Forall 用例为基础覆盖首元素立即 Stop。
+- [x] 验证外层 String Forall 在每个字符回调中遇到内层 Array Forall 首元素 Stop 后，`stopped` 捕获仍恢复并继续处理下一个字符串字符。
+- [x] 精确断言两轮字符、内层首元素、stopped true、后续标记值 91，以及 OperandStack/ExecutionStack/backing slots/context stack 清理。
+- [x] 全文件 Test 函数名静态扫描无重复；复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；忽略 CI。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`。
+- 测试提交：`309e709b1ce770466b2b0715b8942ef6b326acf8`。
 - 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
