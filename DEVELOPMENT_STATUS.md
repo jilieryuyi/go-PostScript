@@ -7891,11 +7891,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Kept `NewInterpreter` execution-stack limit at 1024 and retained all stack/order/cleanup assertions. User-reported full-suite passed after repair; no rerun. CI ignored.
 
 
-## Increment 2976 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2976 — VERIFIED / 100%
 - Added the twenty-iteration second-element Stop regression to existing `vm/vm_test.go`; explicit 160-object OperandStack expectation.
-- Preserves Stop-triggering value 22, sentinel/stopped checks, and execution-stack cleanup assertions. No production changes or new test files. Await user-reported full-suite validation; CI ignored.
+- Preserves Stop-triggering value 22, sentinel/stopped checks, and execution-stack cleanup assertions. No production changes or new test files. User-reported full-suite passed; no rerun. CI ignored.
 
 
-## Increment 2977 — IMPLEMENTED / VALIDATION PENDING (80%)
+## Increment 2977 — VERIFIED / 100%
 - Added the twenty-iteration third-element Stop regression to existing `vm/vm_test.go`; explicit 160-object OperandStack expectation.
-- Preserves Stop-triggering value 33, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files. Await user-reported full-suite validation; CI ignored.
+- Preserves Stop-triggering value 33, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files. User-reported full-suite passed; no rerun. CI ignored.
+
+
+## Increment 2978 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the twenty-iteration fourth-element Stop regression to existing `vm/vm_test.go`; explicit 160-object OperandStack expectation.
+- Preserves Stop-triggering value 44, corrected work budget, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files. Await user-reported full-suite validation; CI ignored.
