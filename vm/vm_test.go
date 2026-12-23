@@ -27002,6 +27002,62 @@ func TestPushProcedureScopeSnapshotsForallValues(t *testing.T) {
 	}
 }
 
+func TestAdvanceForallMarkerSchedulesAtExactStackCapacity(t *testing.T) {
+	context, err := NewExecutionContext(1, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stack, err := NewExecutionStack(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(7101)},
+		{Kind: object.IntegerKind, Value: int64(7102)},
+	}}
+	values := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(71)},
+		{Kind: object.IntegerKind, Value: int64(72)},
+	}
+	marker := &executionMarker{kind: markerForall, procedure: procedure, values: values, index: 1, width: 1}
+
+	if err := advanceForallMarker(context, stack, marker); err != nil {
+		t.Fatalf("advanceForallMarker at exact capacity: %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack length = %d, want 1", context.OperandStack.Len())
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Value != int64(72) {
+		t.Fatalf("scheduled forall operand = %#v, %v; want 72", got, err)
+	}
+	if stack.Len() != 3 {
+		t.Fatalf("execution stack length = %d, want exact capacity 3", stack.Len())
+	}
+	for _, want := range []int64{7101, 7102} {
+		got, err := stack.Pop()
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("procedure execution item = %#v, %v; want %d", got, err, want)
+		}
+	}
+	queued, err := stack.Pop()
+	if err != nil {
+		t.Fatalf("pop forall continuation: %v", err)
+	}
+	next, ok := queued.Value.(*executionMarker)
+	if queued.Kind != object.InvalidKind || !ok || next == nil {
+		t.Fatalf("queued continuation = %#v; want valid marker", queued)
+	}
+	if next.index != 2 || !next.valuesOwned || len(next.values) != len(values) {
+		t.Fatalf("queued continuation index/ownership/length = %d/%t/%d", next.index, next.valuesOwned, len(next.values))
+	}
+	if &next.values[0] == &values[0] {
+		t.Fatal("queued continuation aliases caller-owned snapshot")
+	}
+	if stack.Len() != 0 {
+		t.Fatalf("execution stack after draining = %d, want 0", stack.Len())
+	}
+}
+
 func TestAdvanceForallMarkerStackOverflowLeavesStacksUnchanged(t *testing.T) {
 	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(7001)}}}
 	marker := &executionMarker{
