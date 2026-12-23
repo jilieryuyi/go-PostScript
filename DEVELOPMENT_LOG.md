@@ -10303,3 +10303,13 @@
 - Changes are committed directly to main; no new test file.
 - Production: `0a8590b2a1ed7b1300a19cd1d870af9d48f920a1`; tests: `2dc913400ebf6b13c371f08c1550a29dd1b96d8d`, `5450230b1468f120c82fdaa8f78e0c6ccdf73722`.
 - Increment 2763 awaits user full-suite validation; no local test execution and no CI-based claims.
+
+
+## 2026-12-23 — Increment 2763 verified; Increment 2764 implemented
+
+- User confirmed the full `go test ./... -count=1 -v -timeout 300s` suite passed for Increment 2763. Marked it 100% complete; did not rerun tests; CI ignored.
+- Increment 2764 audited ordinary Array and String length metadata. Both branches use Len without reading elements/bytes, so metadata remains available in all access modes.
+- Added `TestArrayAndStringLengthMetadataAvailableAcrossAccessModes` for both types and all four access modes. It also verifies that get remains blocked and operand-atomic for ExecuteOnly/NoAccess.
+- No production changes and no new test file; test added to existing `vm/vm_test.go`.
+- Test commit: `e136ec33d8a2eaa146a7b451f878635d1c4b4e2f`.
+- Increment 2764 awaits user full-suite validation; no local test execution and no CI-based claims.
