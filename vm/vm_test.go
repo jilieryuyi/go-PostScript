@@ -43668,10 +43668,10 @@ func TestExecuteNestedExecutableArrayForallErrorRestoresControlScopeAndAllowsReu
 	}
 	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "pop", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(27852)}, // Completed iteration result must survive dictionary creation.
-		{Kind: object.IntegerKind, Value: int64(0)}, // dict consumes only its capacity operand.
+		{Kind: object.IntegerKind, Value: int64(0)}, // dict capacity is isolated from completed body results.
 		{Kind: object.NameKind, Value: "dict", Executable: true},
 		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(27852)}, // Completed iteration result is pushed after scope setup.
 		nested,
 		{Kind: object.IntegerKind, Value: int64(27855)}, // Must not run after the nested error.
 	}}
@@ -43768,10 +43768,10 @@ func TestExecuteNestedExecutableArrayRepeatErrorRestoresControlScopeAndAllowsReu
 	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		// repeat consumes this procedure and the preceding count before scheduling
 		// its children; keeping it a ProcedureKind is essential to exercise marker cleanup.
-		{Kind: object.IntegerKind, Value: int64(27842)}, // Completed body prefix must survive dictionary creation.
-		{Kind: object.IntegerKind, Value: int64(0)}, // dict consumes only its capacity operand.
+		{Kind: object.IntegerKind, Value: int64(0)}, // dict capacity is isolated from completed body results.
 		{Kind: object.NameKind, Value: "dict", Executable: true},
 		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(27842)}, // Completed body prefix is pushed after scope setup.
 		nested,
 		{Kind: object.IntegerKind, Value: int64(27844)}, // Must not run after the nested error.
 	}}
@@ -43859,9 +43859,10 @@ func TestExecuteNestedExecutableArrayLoopErrorRestoresControlScopeAndAllowsReuse
 		}),
 	}
 	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.IntegerKind, Value: int64(27858)},
+		{Kind: object.IntegerKind, Value: int64(0)}, // dict consumes its own capacity operand.
 		{Kind: object.NameKind, Value: "dict", Executable: true},
 		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(27858)}, // Completed body prefix follows scope setup.
 		nested,
 		{Kind: object.IntegerKind, Value: int64(27860)}, // Must not run after the nested error.
 	}}
