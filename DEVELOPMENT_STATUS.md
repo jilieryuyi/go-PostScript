@@ -7221,3 +7221,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Reused `vm/vm_test.go`; no production changes or new test files.
 - [ ] Await user-provided full-suite result; CI ignored.
 - Completion: 80%.
+
+
+## Increment 2869 — EXPECTATION CORRECTED / VALIDATION PENDING
+- [x] Corrected the executable-array third-element Stop expectation from 17 to 13 operands: the callback consumes 11 and 22 in each outer iteration; only 33 remains when Stop fires.
+- [x] Confirmed the outermost-continuation case in current main already expects 12 operands, matching the reported actual depth; no further change was needed there.
+- [x] Retained both outer iterations, stopped=true results, trailing sentinel 909, and execution-stack cleanup assertions.
+- [ ] Await user-provided full-suite result; CI ignored.
+- No production changes or new test files.
+- Completion: implementation correction complete; verification pending.
