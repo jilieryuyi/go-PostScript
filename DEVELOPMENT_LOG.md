@@ -11224,3 +11224,10 @@
 - 保持内层 fixture [11, 22, 33, 44]；验证 11 已消费、触发 Stop 的 22 保留；断言九轮 OperandStack 完整结果组、九个 stopped=true、九个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
 - 复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；本轮不运行 Go 测试，等待用户本地全量验收；CI 忽略。
 - Increment 2941 完成度：80%（测试已添加并完成静态结构检查，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Correct nine-iteration Forall test stack capacity
+- 用户报告 `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations` 在 `interpreter.Execute` 处返回 `vm: stack overflow`。
+- 根因是测试为 OperandStack 配置容量 64，但九轮每轮预期保留 8 个结果，共需 72 个槽位；这是测试夹具容量不足，不是已证实的解释器生产代码缺陷。
+- 将 Increment 2940 和 Increment 2941 两个九轮测试的 `NewExecutionContext` 首参数从 64 提高到 128，覆盖 72 个结果并留有余量；生产代码不变。
+- 更新 DEVELOPMENT_PLAN.md，将 Increment 2940 重新置为运行验收待确认，并记录 Increment 2941 同样的容量修正。等待用户重新执行全量测试；CI 忽略。
