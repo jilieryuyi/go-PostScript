@@ -15434,3 +15434,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] No production code changes and no new test file.
 - [ ] Await user-provided full-suite result; do not rerun preemptively.
 - Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-preserves-outer-string-forall-increment-2854.md`.
+
+
+## Increment 2854 — VERIFIED / 100%
+- [x] User confirms `go test ./... -count=1 -v -timeout 300s` passes; four-level nested Array Forall Stop correctly preserves the outer String Forall continuation.
+- [x] Exact operand sequence, per-character stopped result, execution stack cleanup, zeroed backing slots, and context stack detachment are covered.
+- [x] No production code changes, no new test file; CI ignored. No redundant test rerun.
+
+## Increment 2855 — Four-level nested Array Forall Stop preserves outer Dictionary Forall
+- [x] Added `TestStopOnFirstElementInsideFourLevelNestedArrayForallPreservesOuterDictionaryForallContinuation` to existing `vm/vm_test.go`.
+- [x] Covers two Dictionary Forall entries, each running four nested Array Forall levels with innermost first-element Stop; asserts exact operands and continuation state for both entries.
+- [x] Checks execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-preserves-outer-dictionary-forall-increment-2855.md`.
