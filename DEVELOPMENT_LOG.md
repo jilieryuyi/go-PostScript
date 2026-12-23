@@ -10421,3 +10421,12 @@
 - 无生产代码修改、无新增测试文件；Increment 2804 全量测试等待用户反馈，未自行运行。CI 忽略。
 - 测试提交：`134378eea3f4d83affa2b7fe9f1f3794b2e56015`。
 - 计划：`docs/plans/2026-12-23-vm-repeat-loop-nested-array-budget-increment-2804.md`。
+
+
+## 2026-12-23 — Increment 2804 verified; Increment 2805 implemented
+- 用户确认 Increment 2804 Repeat+Loop 双 continuation nested executable-array budget exhaustion 回归后，全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。标记 Increment 2804 为 100%，未重复运行测试，忽略 CI。
+- 审查已有 Repeat/Stopped/Loop 普通预算耗尽回归及 Repeat+Loop nested executable-array 预算耗尽回归，补齐三层 marker 同时活跃时在 nested-array 扩展期间耗尽预算的组合覆盖。
+- 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsRepeatStoppedLoopScopesAndAllowsReuse`，构造 Repeat -> Stopped -> Loop -> nested executable array，验证精确预算、部分数组结果顺序、三层 continuation/backing slots 清理、caller stack/sentinel 恢复、guard 释放及扩充预算后 Interpreter reuse。
+- 无生产代码修改、无新增测试文件；Increment 2805 全量测试等待用户反馈，未自行运行。CI 忽略。
+- 测试提交：`c851241a8ff210fef902a69d4772041126700fb0`。
+- 计划：`docs/plans/2026-12-23-vm-repeat-stopped-loop-nested-array-budget-increment-2805.md`。
