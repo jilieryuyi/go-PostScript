@@ -14823,5 +14823,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsRepeatForallStoppedLoopScopesAndAllowsReuse`，覆盖四种控制结构嵌套期间数组扩展耗尽预算。
 - [x] 静态审查预算/steps、部分数组结果顺序、execution stack/backing slots 清理、caller stack/sentinel 恢复、guard 释放和 Interpreter reuse。
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [x] 用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
+- 完成度：100%。
+
+## Increment 2812 — nested executable-array budget exhaustion across For, Forall, Stopped and Loop scopes
+- [x] 用户确认 Increment 2811（Repeat+Forall+Stopped+Loop）新增回归后的全量 Go 测试全部通过；标记为 100%，不重复执行。
+- [x] 对照现有 For 单独、Forall+Stopped、Forall+Loop 与 Repeat+Forall+Stopped+Loop 覆盖，补充 For continuation 与 Forall iteration、Stopped marker、Loop continuation 同时活跃时的预算耗尽组合。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForForallStoppedLoopScopesAndAllowsReuse`，覆盖 For 内执行 Forall，Forall body 经 Stopped 进入 Loop，并在 nested executable array 扩展期间耗尽预算。
+- [x] 静态审查 ErrExecutionLimit、精确 steps/remaining budget、部分数组结果顺序、execution stack/backing slots 清理、caller stack/sentinel 恢复、guard 释放及 Interpreter reuse。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
 - [ ] 等待用户反馈本次新增回归后的全量 Go 测试；不自行重复执行。
 - 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
