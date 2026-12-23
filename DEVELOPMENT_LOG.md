@@ -11193,3 +11193,10 @@
 - 保持内层 fixture [11, 22, 33, 44]；验证 11 已消费、触发 Stop 的 22 保留；断言八轮 OperandStack 完整结果组、八个 stopped=true、八个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
 - 复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；源代码一致性检查通过。本轮不运行 Go 测试，等待用户本地全量验收；CI 忽略。
 - Increment 2937 完成度：80%（测试已添加并静态审查，运行验证待用户反馈）。
+
+## 2026-12-23 — Increment 2937 verified; Increment 2938 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2937（六层嵌套 Array Forall 第二元素 22 Stop，八个外层迭代）标记 VERIFIED / 100%，不重复运行测试，CI 忽略。
+- 新增 Increment 2938：`TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesEightOuterIterations`，覆盖六层嵌套 Array Forall 第三元素 33 触发 Stop，并验证八个外层源值 101、202、303、404、505、606、707、808 均恢复执行。
+- 保持内层 fixture [11, 22, 33, 44]；验证 11、22 已消费、触发 Stop 的 33 保留；断言八轮 OperandStack 完整结果组、八个 stopped=true、八个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 复用既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；静态结构检查通过。本轮不运行 Go 测试，等待用户本地全量验收；CI 忽略。
+- Increment 2938 完成度：80%（测试已添加并静态审查，运行验证待用户反馈）。
