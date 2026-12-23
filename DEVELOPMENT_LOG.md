@@ -11083,3 +11083,11 @@
 - 复用 Increment 2923 的嵌套结构和现有 `vm/vm_test.go`，只调整 Stop 条件与期望结果；断言四轮 OperandStack 顺序、stopped=true、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
 - 无生产代码修改、无新增测试文件；不重复执行用户已报告通过的测试，等待新用例验收；CI 忽略。
 - Increment 2924 完成度：80%（测试已添加，静态审查完成，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2924 verified; Increment 2925 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2924（六层嵌套 Array Forall 第三元素 33 Stop，四个外层迭代）标记 VERIFIED / 100%，未重复运行测试，CI 忽略。
+- 新增 Increment 2925：`TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesFourOuterIterations`，覆盖最内层最后一个元素 44 触发 Stop，验证外层 Array Forall 的四个源元素 101、202、303、404 均恢复执行。
+- 基于 Increment 2924 的同一嵌套结构生成回归用例，复用现有 `vm/vm_test.go`；静态检查确认函数声明唯一、停止条件为 44、四个外层源值及四轮完整 OperandStack 期望序列均存在，且包含 ExecutionStack 与 context stack 清理断言。
+- 无生产代码修改、无新增测试文件；不重复执行用户已报告通过的测试，等待新用例验收；CI 忽略。
+- Increment 2925 完成度：80%（测试已添加并静态审查，运行验证待用户反馈）。
