@@ -9280,6 +9280,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 验证容量刚好满足时调度成功，迭代值正确压栈，procedure body 顺序正确，marker 位于 body 下方。
 - [x] 验证成功调度仍会复制调用方快照并设置执行栈所有权标记。
 - [x] 复用既有 `vm/vm_test.go`，不新增测试文件；本 Increment 无生产代码改动。
-- [ ] 等待用户反馈本 Increment 全量测试结果；不重复执行测试。CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行测试。CI 结果忽略。
 - 测试提交：`5fed6b7cd3a0bcdaa8edc87a6704f12d8056e0fd`。
+- 完成度：100%；回归用例及用户反馈的全量测试均完成。
+
+## Increment 2745 — 验证 forall 初始化时执行栈溢出的原子性
+
+- [x] 新增 `TestForallExecutionStackOverflowPreservesOperands`，直接覆盖 `operatorForall` 初始调度阶段的执行栈容量不足。
+- [x] 构造操作数栈可容纳首个迭代项、但执行栈无法容纳 procedure body 与 marker 的场景。
+- [x] 断言返回 `ErrStackOverflow` 时，原始 composite 与 procedure 仍完整保留，执行栈无部分调度内容。
+- [x] 复用既有 `vm/vm_test.go`，不新增测试文件；本 Increment 无生产代码改动。
+- [ ] 等待用户反馈本 Increment 全量测试结果；不重复执行测试。CI 结果忽略。
+- 测试提交：`3b5cf06b58e46ee35a5b0401f798403ebce4fc07`。
 - 完成度：回归用例完成，运行验证待反馈（约 90%）。
