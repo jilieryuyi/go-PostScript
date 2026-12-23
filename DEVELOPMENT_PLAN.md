@@ -14274,7 +14274,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 审计 `operatorXCheck`：有效 Procedure 对象的可执行类型语义独立于共享 Identity 的访问模式。
 - [x] 扩展现有 `TestExecutableAndAccessCheckOperators`，覆盖 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 四种过程访问模式，均断言 `xcheck` 为 true。
 - [x] 保留既有 executable/literal name、array、string 与 scalar 测试；复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；验证完成，不重复运行，忽略 CI。
 - 计划：`docs/plans/2026-12-23-procedure-xcheck-access-independence-increment-2766.md`。
 - 测试提交：`a41b37453fa63af9bfa52086f0e22fabc63aee0d`。
+- 完成度：100%。
+
+## Increment 2767 — 可执行数组/字符串 xcheck 访问权限矩阵
+- [x] 审计 `operatorXCheck`：ArrayKind 和 StringKind 使用 Executable 标记判断可执行属性，独立于运行时访问权限。
+- [x] 扩展 `TestExecutableAndAccessCheckOperators`，覆盖 executable array 在 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 下的 xcheck 结果。
+- [x] 覆盖 executable string 在 ReadWrite、ReadOnly、ExecuteOnly、NoAccess 下的 xcheck 结果。
+- [x] 保留原有 literal array、标量及其他类型测试；复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- 计划：`docs/plans/2026-12-23-executable-composite-xcheck-access-matrix-increment-2767.md`。
+- 测试提交：`841371c2fe4929e1b0c3e5f0c7ae2ea3048241f6`。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
