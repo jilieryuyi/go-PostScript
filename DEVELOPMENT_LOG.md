@@ -11531,3 +11531,8 @@
 2026-12-23 — User reported `go test ./... -count=1 -v -timeout 300s` fully passed after Increment 2985. Marked Increment 2985 VERIFIED / 100%; no rerun performed, CI ignored.
 
 2026-12-23 — Increment 2986 implemented: added the six-level nested Array Forall eighth-element Stop regression across twenty-one outer iterations (101 through 2121) to existing vm/vm_test.go. The inner fixture is [11, 22, 33, 44, 55, 66, 77, 88], verifies prior seven values are consumed and 88 retained, and checks all 168 expected OperandStack objects plus execution-stack cleanup. Starts with context work budget 4194304 and interpreter stack limit 1024. No production changes or new test files. Validation pending (80%); no tests rerun; CI ignored.
+
+
+2026-12-23 — User reported `go test ./... -count=1 -v -timeout 300s` fully passed after Increment 2986. Marked Increment 2986 VERIFIED / 100%; no rerun performed, CI ignored.
+
+2026-12-23 — Increment 2987 implemented: added the six-level nested Array Forall ninth-element Stop regression across twenty-one outer iterations (101 through 2121) to existing vm/vm_test.go. The inner fixture is [11, 22, 33, 44, 55, 66, 77, 88, 99], verifies prior eight values are consumed and 99 retained, and checks all 168 expected OperandStack objects plus execution-stack cleanup. Starts with context work budget 4194304 and interpreter stack limit 1024. No production changes or new test files. Validation pending (80%); no tests rerun; CI ignored.
