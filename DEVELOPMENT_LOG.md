@@ -10166,3 +10166,12 @@
 - The test checks all nine stopped scopes are crossed, loop terminates, post-exit sentinels are discarded, outer execution resumes, and execution-stack/backing-slot/context-reference cleanup holds.
 - No production changes and no new test file. Awaiting user test feedback; no local Go test run. CI ignored.
 - Test commit: `50be26117807f4aaf94f079cd6a52aad915f2b18`.
+
+
+## Increment 2697 follow-up — fix forall test fixture ordering
+
+- Corrected `TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat`: its nested `ProcedureKind` was being executed immediately as part of the invocation procedure, before the `forall` operator could establish its control marker.
+- Stored the body procedure in the user dictionary and used a literal name plus `load` before `forall`, ensuring the procedure is passed as an operand and only runs after forall iteration starts.
+- No production changes and no new test files; the existing VM test file remains the home for this regression.
+- Commit: `a1c4483ab98be765e8dda640f051260016189db1`.
+- Validation: awaiting user-reported full test result; CI ignored.
