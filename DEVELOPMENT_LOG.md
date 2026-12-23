@@ -11068,3 +11068,10 @@
 - 新用例放入既有 `vm/vm_test.go`，保留原内层 fixture [11, 22, 33, 44]，只将 Stop 条件与期望结果改为 22；静态检查确认新函数声明唯一。
 - 仅修改测试与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量验收；CI 忽略。
 - Increment 2922 完成度：80%（回归用例已添加并静态检查，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2922 verified; Increment 2923 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 通过，Increment 2922（第二元素 22 Stop，三个外层迭代）标记 VERIFIED / 100%；未重复运行测试。
+- 新增 Increment 2923：`TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesFourOuterIterations`，在同一六层嵌套场景中扩展外层源数组为 101、202、303、404，验证第二元素 Stop 后四个外层迭代全部恢复。
+- 新用例置于现有 `vm/vm_test.go`；静态核验函数声明唯一，并检查四个外层源值与四组期望操作数。本轮未运行测试，等待用户全量验收；CI 忽略。
+- 无生产代码修改、无新增测试文件。Increment 2923 完成度：80%（用例已添加并静态检查，运行验证待用户反馈）。
