@@ -9373,3 +9373,15 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 静态实现完成，等待用户定向或全量 Go 测试反馈；CI 忽略。
 
 - Increment 2698 commit references: test `9e6999da1a7205736f80a363bd3046a61a93be30`; plan index `ad8e55d3df20e2be3ca178a4e88e3356b9f27dfd`; plan archive `98442cc4c2a6bc9ea1ac3af8222698a969a37705`. Runtime test feedback remains pending.
+
+## Increment 2698 — 用户反馈验证通过
+
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；确认 loop exit 穿越十二层 stopped 并保留外层 repeat/forall 的回归用例通过。
+- Increment 2698 运行验证完成，完成度 100%；不重复执行用户已确认通过的测试，CI 忽略。
+
+## Increment 2699 — repeat exit 穿越十二层 stopped 并保留外层 loop
+
+- 在现有 `vm/vm_test.go` 增加 `TestExitTargetsRepeatAcrossTwelveStoppedScopesPreservesOuterLoop`：repeat 内 exit 穿越十二层 stopped，之后所有 stopped 完成，外层 loop 后续语句继续执行，再由第二个 exit 终止 loop。
+- 断言 repeat 后续语句与 loop 尾部语句被丢弃，十二层 stopped 的 false/哨兵顺序正确，外层 loop 后续副作用保留。
+- 检查操作数顺序、执行栈归零、backing slots 清零和 context 执行栈引用恢复。
+- 复用 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码；实现完成，等待用户 Go 测试反馈。CI 忽略。
