@@ -14702,7 +14702,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForScopeAndAllowsReuse`。
 - [x] 静态核对 `operatorFor` 的 initial/increment/limit/procedure 操作数顺序与 marker continuation 清理；覆盖预算、operand prefix、部分 nested-array 进度、dictionary rollback、execution backing slots、caller stack/sentinel、guard 和 Interpreter reuse。
 - [x] 不新增测试文件；无生产代码修改；CI 忽略。
-- [ ] 等待用户反馈本次新增回归后的全量 Go 测试；不自行重复执行。
+- [x] 用户确认新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记 Increment 2803 为 100%，不重复执行。
 - 计划：`docs/plans/2026-12-23-vm-for-nested-array-budget-increment-2803.md`。
 - 测试提交：`5076fea978c1158e18b5f439ff7e7168950be242`。
 - 完成度：回归实现和静态审查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2804 — nested executable-array budget exhaustion across Repeat and Loop continuations
+- [x] 用户确认 Increment 2803 for-scope nested executable-array budget exhaustion 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2803 标记为 100%，不重复执行。
+- [x] 审查组合控制流预算用例：已有 Repeat/Loop 双 continuation 预算耗尽及 Repeat/Stopped/Loop 混合 marker 预算耗尽，但这些用例没有在嵌套 executable-array 扩展过程中触发耗尽；单 marker 的 loop/repeat/forall/for 组合回归也不能覆盖双 continuation 同时活跃的清理路径。
+- [ ] 在现有 `vm/vm_test.go` 新增一个 Repeat 外层 + Loop 内层 + nested executable-array 扩展预算耗尽回归。
+- [ ] 验证 ErrExecutionLimit、精确预算、数组已完成前缀、Repeat/Loop 两层 continuation 与 backing slots 清理、caller execution stack/sentinel 恢复、guard 释放和扩充预算后 Interpreter 重用。
+- [ ] 静态审查并等待用户全量测试反馈；不自行重复执行用户已反馈通过的测试。
+- 计划：`docs/plans/2026-12-23-vm-repeat-loop-nested-array-budget-increment-2804.md`。
+- 完成度：计划已建立，实施待完成。
