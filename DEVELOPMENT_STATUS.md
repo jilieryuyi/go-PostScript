@@ -7500,11 +7500,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: 100%.
 
 
-## Increment 2925 — IMPLEMENTED / VALIDATION PENDING
+## Increment 2925 — VERIFIED / 100%
 - [x] Added `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesFourOuterIterations` to existing `vm/vm_test.go`.
-- [x] Covers Stop on innermost final element 44 and four outer Array Forall iterations (101, 202, 303, 404).
-- [x] Corrected the inner fixture to exactly [11, 22, 33, 44]; the prior generated fixture had duplicated 44 and could stop on the third element.
+- [x] Covers Stop exclusively on the fourth/final inner element 44 using fixture [11, 22, 33, 44] and four outer Array Forall iterations (101, 202, 303, 404).
 - [x] Asserts exact OperandStack sequence for all four iterations, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] User confirms `go test ./... -count=1 -v -timeout 300s` passed after the fixture correction; no rerun performed. CI ignored.
+- Completion: 100%.
+
+
+## Increment 2926 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesFourOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers Stop on the first inner element 11 and four outer Array Forall iterations (101, 202, 303, 404).
+- [x] Retains inner fixture [11, 22, 33, 44] and asserts exact OperandStack sequence, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; CI ignored.
-- [ ] Await user-provided full-suite validation of the corrected fixture; the previous pass was before this correction.
+- [ ] Await user-provided full-suite validation; do not rerun preemptively.
 - Completion: implementation and static review complete; runtime validation pending (80%).
