@@ -15363,14 +15363,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
 - 计划归档：`docs/plans/2026-12-23-triple-nested-array-forall-first-stop-increment-2851.md`。
 - 完成度：测试构造已修复，运行验证待反馈（约 95%）。
-## Increment 2851 — revalidation pending (test setup corrected)
+## Increment 2851 — VERIFIED / 100%
 
 - [x] 用户确认 `go test ./... -count=1 -v -timeout 300s` 全部通过；三层嵌套 Array Forall 最内层首元素 Stop 后最外层 continuation 回归验收。
 - [x] 不重复运行全量测试；CI 忽略。
 - 测试提交：`5b6e0aa7366beeb3dcb3a16b544df84e66dfd0d5`。
 - 完成度：100%。
 
-## Increment 2852 — Four-level nested Array Forall first-element Stop unwinding (revalidation pending)
+## Increment 2852 — VERIFIED / 100%
 
 - [x] 在现有 `vm/vm_test.go` 增加 `TestStopOnFirstElementInsideFourLevelNestedArrayForallPreservesOutermostContinuation`。
 - [x] 构造四层 Array Forall，每层两个元素；三个嵌套过程均显式通过 `exec` 调用，最内层首元素触发 Stop，最外层 stopped 捕获后继续第二个元素。
@@ -15387,4 +15387,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 根据用户报告定位根因：`ProcedureKind` 在 VM 中作为过程对象压入 OperandStack，不会在嵌套过程体内自动调用；原测试缺少显式 `exec`，因此没有真正执行下一层 Forall，导致 OperandStack 深度与预期不符。
 - [x] Increment 2851 的 middle body 增加 `exec`；Increment 2852 的 level3/level2 body 均增加 `exec`。
 - [x] 仅修复测试构造，没有修改生产代码；继续复用 `vm/vm_test.go`，忽略 CI。
-- [ ] 等待用户重新运行全量测试确认。
+- [x] 用户确认修复后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2851、2852 均验收 VERIFIED / 100%。
+- [x] 不重复运行测试；CI 忽略。
+
+
+
+## Increment 2853 — Triple-nested Array Forall Stop preserves outer String Forall
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestStopOnFirstElementInsideTripleNestedArrayForallPreservesOuterStringForallContinuation`。
+- [x] 覆盖外层 String Forall 的两个字符；每个字符回调进入三层嵌套 Array Forall，最内层首元素触发 Stop，外层 String Forall 必须继续处理下一个字符。
+- [x] 所有嵌套 ProcedureKind 均显式通过 `exec` 执行，避免仅将过程对象压入 OperandStack。
+- [x] 精确断言两轮字符、三层活动数组值、stopped true、标记值 98，以及 OperandStack/ExecutionStack/backing slots/context stack 清理。
+- [x] 复用现有测试文件；无生产代码修改、无新增测试文件；忽略 CI。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 计划归档：`docs/plans/2026-12-23-triple-nested-array-forall-stop-preserves-outer-string-forall-increment-2853.md`。
+- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
