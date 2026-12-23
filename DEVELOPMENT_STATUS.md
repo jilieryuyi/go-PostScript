@@ -6628,3 +6628,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户全量测试反馈；本地未运行测试，CI 忽略。
 - 完成度：约 85%。
 - Test commit: `50be26117807f4aaf94f079cd6a52aad915f2b18`。
+
+
+## Increment 2697 — EXPECTATION FIXED / VALIDATION PENDING
+
+- [x] 根据用户反馈核对 `TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat`：`operatorExit` 会移除最近的循环标记（此处为 forall），同时一并丢弃其上方十二层 stopped 及待执行内容；这些 stopped 不会继续返回 false 或执行各层哨兵。
+- [x] 将该用例操作数深度预期从 54 修正为 6；两轮外层 repeat 各保留 `[1, 9, 7]`，与实际执行语义一致。
+- [x] 重新读取 `main:vm/vm_test.go`，确认当前源码断言已为 6；生产代码未修改，测试仍集中在现有 `vm/vm_test.go`。
+- [ ] 等待用户重新运行全量 `go test ./... -count=1 -v -timeout 300s`；本地未重复执行，CI 忽略。
+- 修复 commit: `69fe39d1a821dac2276277ddb943634ac97866be`。
+- 完成度：断言修复及源码核对完成，运行验证待反馈（约 85%）。
