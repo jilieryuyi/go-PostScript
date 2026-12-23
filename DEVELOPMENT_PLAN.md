@@ -14398,11 +14398,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：100%（实现审查与现有回归覆盖核对完成）。
 
 ## Increment 2778 — VM copy 嵌套数组视图权限与重叠语义审计
-- [ ] 审计数组 copy 对源视图可读性、目标视图可写性及目标容量的检查顺序。
-- [ ] 验证 nested ordinary Array 视图的复制范围、目标引用保留和重叠源快照语义。
-- [ ] 区分普通数组视图局部权限与 Procedure identity-backed 视图共享权限。
-- [ ] 对照现有 `vm/vm_test.go` 中 array copy、nested view copy、权限失败原子性测试，识别真实缺口。
+- [x] 审查 `vm/operator.go` 中数组 copy 分支的目标写权限、源读权限和容量校验顺序。
+- [x] 确认目标权限先于源内容读取检查；源值快照和目标长度验证均在写入与操作数消费前完成。
+- [x] 确认 managed Array 通过 PutRange 写入快照，重叠视图复制不会发生源数据被提前覆盖。
+- [x] 确认复制仅使用传入视图的可见长度/范围，成功后返回原目标引用。
+- [x] 核对普通视图局部权限与 Procedure identity-backed 共享权限的差异。
+- [x] 复核 vm/vm_test.go 现有 copy 权限矩阵、嵌套视图、重叠快照、边界和失败原子性测试；覆盖充分，无需增加测试。
+- [x] 无生产代码和测试代码改动，无新增测试文件；用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，不重复运行，忽略 CI。
+- 计划：`docs/plans/2026-12-23-vm-nested-array-copy-access-audit-increment-2778.md`。
+- 完成度：100%（实现审查与现有回归覆盖核对完成）。
+
+## Increment 2779 — VM 数组 exec/执行访问与嵌套视图边界审计
+- [ ] 审计 exec 对普通 managed Array 与 Procedure-backed Array view 的执行权限检查。
+- [ ] 核对 ReadOnly、ExecuteOnly、NoAccess 下的执行语义与元素读取限制是否一致。
+- [ ] 检查嵌套普通数组视图的执行快照是否遵循视图自身访问状态，不受其他视图权限变化影响。
+- [ ] 对照现有 `vm/vm_test.go` 中 executable array、exec、嵌套视图和 Procedure identity 测试，识别真实缺口。
 - [ ] 仅在发现具体缺口时补充现有 `vm/vm_test.go`；不新增测试文件。
 - [ ] 如有源代码/测试变更，执行针对性验证；等待用户反馈全量测试，不重复执行已反馈通过的命令。
-- 计划：`docs/plans/2026-12-23-vm-nested-array-copy-access-audit-increment-2778.md`。
+- 计划：`docs/plans/2026-12-23-vm-nested-array-exec-access-audit-increment-2779.md`。
 - 完成度：计划阶段（0%）。
