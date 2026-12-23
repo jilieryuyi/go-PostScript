@@ -17,9 +17,9 @@ Verify that readonly, executeonly, and noaccess update the shared Identity token
 - [x] Assert the alias retains the same Identity pointer and observes the requested access mode.
 - [x] Assert the stack still contains the original procedure identity and expected operand count.
 - [x] Reuse vm/vm_test.go; no production changes and no new test file.
-- [ ] Await user feedback for go test ./... -count=1 -v -timeout 300s; do not rerun tests already executed by the user.
+- [x] User confirmed go test ./... -count=1 -v -timeout 300s passed; validation accepted without rerunning.
 - Test commit: 9bd4c1a374426ba10cd61a1fe8ea7ae9a33a1e83.
-- Completion: implementation and static review complete; runtime validation pending (about 90%).
+- Completion: 100%.
 
 ## Constraints
 
