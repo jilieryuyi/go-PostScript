@@ -19455,9 +19455,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行测试，CI 忽略。
 - **状态：VERIFIED / 100%。**
 
-<!-- validation recorded -->
-- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行，CI 结果忽略。
-
 
 ## Increment 3273 — 六层嵌套 Array Forall 第 295 个元素 Stop 跨二十一轮外围迭代
 - [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 295 个内层元素 Stop（3245），保留前 294 个源元素。
