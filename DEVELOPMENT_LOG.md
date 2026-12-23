@@ -10602,3 +10602,12 @@
 - 仅修改既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；全文件 Test 函数名静态扫描无重复。本轮不自行运行测试，等待用户全量测试反馈；CI 忽略。
 - 测试提交：`a4ae7125d61b2d03629020d50db329002b9c8813`。
 - 开发计划提交：`72bf61b25abf646f8be992daa460c51a7f8a2d7b`。
+ 
+
+## 2026-12-23 — Increment 2845 and 2846 verified; Increment 2847 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2845 首元素 Stop -> 外层 Repeat 的栈期望修正验收 VERIFIED / 100%，Increment 2846 首元素 Stop -> 外层 For 验收 VERIFIED / 100%。不重复运行测试，忽略 CI。
+- 新增 Increment 2847：在既有 `vm/vm_test.go` 增加 `TestStopOnFirstElementInsideNestedArrayForallPreservesOuterLoopContinuation`，覆盖 Array Forall 第一个元素立即 Stop，外层 Loop 捕获 stopped 后清理布尔值与当前元素、保留计数器并继续下一轮。
+- 断言最终 Loop 计数为 2、OperandStack 精确内容、ExecutionStack 清空、backing slots 清零及 context stack 恢复 nil。
+- 仅新增现有测试文件中的测试函数，无生产代码修改、无新增测试文件；全文件 Test 函数名静态扫描无重复。本轮不自行运行测试，等待用户全量测试反馈；CI 忽略。
+- 测试提交：`a572b9134722c37d26e50856755daa947952cbe8`。
+- 开发计划提交：`ce3bdc771cc2d6739dea8bdbc74a1b6f28cefb89`。
