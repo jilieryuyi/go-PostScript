@@ -32428,6 +32428,13 @@ func TestExecutableAndAccessCheckOperators(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	procedureWithAccess := func(access object.Access) object.Object {
+		identity := &object.Identity{}
+		if err := identity.SetAccess(access); err != nil {
+			t.Fatalf("set procedure access %v: %v", access, err)
+		}
+		return object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
+	}
 	cases := []struct {
 		name  string
 		value object.Object
@@ -32437,6 +32444,10 @@ func TestExecutableAndAccessCheckOperators(t *testing.T) {
 		{name: "literal name", value: object.Object{Kind: object.LiteralNameKind, Value: "x"}, want: false},
 		{name: "operator", value: object.Object{Kind: object.OperatorKind, Value: "dup"}, want: true},
 		{name: "procedure", value: object.Object{Kind: object.ProcedureKind}, want: true},
+		{name: "procedure read-write", value: procedureWithAccess(object.ReadWrite), want: true},
+		{name: "procedure read-only", value: procedureWithAccess(object.ReadOnly), want: true},
+		{name: "procedure execute-only", value: procedureWithAccess(object.ExecuteOnly), want: true},
+		{name: "procedure no-access", value: procedureWithAccess(object.NoAccess), want: true},
 		{name: "executable array", value: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil), Executable: true}, want: true},
 		{name: "literal array", value: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil)}, want: false},
 		{name: "executable string", value: object.Object{Kind: object.StringKind, Value: object.StringFromText("x"), Executable: true}, want: true},
