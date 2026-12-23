@@ -17366,9 +17366,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **状态：VERIFIED / 100%。** CI 结果忽略。
 
 ## Increment 3050 — 六层嵌套 Array Forall 第七十一个元素 Stop 跨二十一轮外围迭代
-- [x] 新增第七十一个元素 Stop（781），内层数组包含前七十个元素（11..770），781 为第 71 个触发值。
+- [x] 新增第七十一个元素 Stop（781），内层数组包含前七十个元素（11..770）。
+- [x] 保持六层嵌套、二十一轮外围迭代及完整栈/执行栈清理断言。
+- [x] 用例集中在 `vm/vm_forall_stop_regression_test.go`，无生产代码修改。
+- [x] 测试源码提交 main（`7213aa1fc60fbb542dabfd8678b1fcea9234a197`）。
+- [x] 用户反馈新增用例后的全量测试全部通过。
+- **状态：VERIFIED / 100%。** CI 结果忽略。
+
+## Increment 3051 — 六层嵌套 Array Forall 第七十二个元素 Stop 跨二十一轮外围迭代
+- [x] 新增第七十二元素 Stop（792），内层数组包含前七十一个元素（11..781），792 为第 72 个触发值。
 - [x] 保持六层嵌套及二十一轮外围迭代；保留 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。
 - [x] 用例继续集中在 `vm/vm_forall_stop_regression_test.go`，不新增测试文件、不修改生产代码。
-- [x] 新用例已静态核对并提交 main（`7213aa1fc60fbb542dabfd8678b1fcea9234a197`）。
-- [ ] 等待新增第七十一个元素用例后的用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；此前通过反馈发生在本用例写入之前；CI 结果忽略。
+- [x] 新用例已静态核对并提交 main（`fd9a9980f926b77a6e910ef6ed7ac915a9c7d63e`）。
+- [ ] 等待新增第七十二元素用例后的用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；此前通过反馈发生在本用例写入之前；CI 结果忽略。
 - 完成度：实现与静态核对完成，运行验证待反馈（80%）。
