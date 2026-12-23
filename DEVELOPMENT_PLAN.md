@@ -13905,6 +13905,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 深度矩阵扩展为 13/16/32/64/128，验证 stop 在 repeat 与内层 loop 中触发后由最内层 stopped 捕获，外围 stopped 逐层返回 false，外围 loop 继续执行并正常 exit。
 - [x] 保留副作用、被丢弃的后续工作、操作数栈完整顺序、执行栈清空、backing slots 清零及 context 执行栈引用释放断言。
 - [x] 复用现有 `vm/vm_test.go`，无新增测试文件、无生产代码改动；执行栈容量设置为 65536，以覆盖最深嵌套。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已执行的测试，CI 忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；深度 13/16/32/64/128 场景验证通过，无需重复执行。CI 忽略。
 - 测试提交：`14e9a968b12307631ea17a8abcc7edae9f86c93b`。
+- 完成度：100%。
+
+
+## Increment 2715 — repeat exit 穿越深层 stopped 的覆盖扩展
+
+- [x] 将固定 12 层测试 `TestExitTargetsRepeatAcrossTwelveStoppedScopesPreservesOuterLoop` 重构为表驱动测试 `TestExitTargetsRepeatAcrossDeeperStoppedScopesPreservesOuterLoop`。
+- [x] 深度矩阵扩展为 13/16/32/64/128；验证 repeat 内部的 exit 穿越全部 stopped scope，正确退出 repeat 并保留外围 loop，随后外围 loop 可继续执行并正常退出。
+- [x] 保留操作数栈精确顺序/深度、被丢弃工作、执行栈清空、backing slots 清零及 context 执行栈引用释放断言。
+- [x] 复用 `vm/vm_test.go`，无新增测试文件、无生产代码改动；深层场景使用足够的操作数栈与执行栈容量。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已执行的测试，CI 忽略。
+- 测试提交：`159b7fcb6fd89d32815e16410faece447880d893`。
 - 完成度：代码与计划已提交，运行验证待反馈（约 85%）。
