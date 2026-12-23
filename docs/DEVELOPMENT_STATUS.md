@@ -10483,3 +10483,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 同步修正 3383 的对应预期值为 5049，避免复制测试中遗留相同的旧预期。
 - 复用原有 `vm/vm_forall_stop_regression_test.go`，无新增测试文件；等待用户重新运行全量测试。
 - 3382、3383 均为 IMPLEMENTED / VALIDATION PENDING；忽略 CI。
+
+
+## Increment 3384 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall Stop 目标值由 5049 扩展至 5060，追加到既有源序列末尾。
+- 预期 OperandStack 对应值同步设为 5060；保留外围 21 次迭代及全部栈/清理断言。
+- 复用 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改。
+- 3382/3383 的预期值修复仍等待用户全量测试复验；3384 同样等待验证。CI 忽略。
