@@ -13033,3 +13033,9 @@
 - Increment 3337 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 413 个内层元素 Stop（4543），保留此前源数组元素并追加目标值，维持六层嵌套及 21 轮外围迭代。
 - 沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言；静态核验源数组尾部保留 4532 并追加 4543，Stop 目标和值均为 4543，测试名称及诊断文本使用 413th 序数。
 - 无新增测试文件、fixture 或生产代码修改。Increment 3337 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量测试反馈；不重复执行测试，CI 忽略。
+
+## 2026-12-24 — Increment 3348 tracking reconciliation and Increment 3349 implementation
+- 将计划中已有的 Increment 3348（第 424 个内层 Array Forall 元素 Stop，4664）同步补入状态与日志；当前仍为 IMPLEMENTED / VALIDATION PENDING / 90%，未收到新的用户测试反馈，不擅自标记完成。
+- Increment 3349 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 425 个内层元素 Stop（4675），从第 424 个测试复制相同六层嵌套结构及 21 轮外围迭代，保留此前全部源值并追加 4675。
+- 沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言；静态核验 Stop 目标和值均为 4675，测试名称和诊断文本使用 425th 序数。
+- 无新增测试文件、fixture 或生产代码修改。Increment 3349 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
