@@ -14359,7 +14359,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 验证目标视图权限变化不会传播到父数组或兄弟视图。
 - [x] 验证操作数保留原视图引用，并检查视图与父数组的 rcheck/wcheck 结果。
 - [x] 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；验证完成，不重复运行，忽略 CI。
 - 计划：`docs/plans/2026-12-23-ordinary-array-view-access-locality-increment-2774.md`。
 - 测试提交：`63c833827d9c268d235f9369b1584ffdb3a74fcf`。
-- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+- 完成度：100%。
+
+## Increment 2775 — 嵌套普通数组视图的访问状态局部性
+- [ ] 审查 Array.Slice 实现及现有嵌套视图测试。
+- [ ] 区分普通视图与 Procedure identity-backed view 的访问状态语义。
+- [ ] 检查限制子视图是否影响直接父视图、根数组及兄弟/同级视图。
+- [ ] 检查从已受限普通视图继续切片时的权限继承，确保不能恢复已撤销权限。
+- [ ] 仅在发现真实缺口时补充 object/object_test.go 或 vm/vm_test.go；不新增测试文件。
+- [ ] 根据变更执行针对性测试，并等待用户反馈全量测试；不重复运行已报告通过的测试。
+- 计划：`docs/plans/2026-12-23-nested-array-view-access-state-increment-2775.md`。
+- 完成度：计划阶段（0%）。
