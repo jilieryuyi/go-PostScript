@@ -146,6 +146,9 @@ func (s *ExecutionStack) pushProcedureScope(marker *executionMarker) error {
 	// Keep the procedure object itself shared: Repeat intentionally snapshots
 	// its current children for each subsequent iteration.
 	scheduledMarker := *marker
+	// Forall owns an iteration snapshot; detach its backing array so later
+	// mutation of the caller's marker cannot rewrite already-scheduled work.
+	scheduledMarker.values = append([]object.Object(nil), marker.values...)
 	s.values[start] = markerObject(&scheduledMarker)
 	for n := range children {
 		s.values[start+1+n] = children[len(children)-1-n]
