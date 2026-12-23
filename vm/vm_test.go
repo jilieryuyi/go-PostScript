@@ -60414,3 +60414,119 @@ func TestReadOnlyDictionaryAccessAllowsBeginAndForall(t *testing.T) {
 		}
 	})
 }
+
+
+func TestReadOnlyDictionaryGetKnownAllowAndPutUndefReject(t *testing.T) {
+	key := object.Object{Kind: object.LiteralNameKind, Value: "readonly-key"}
+	initial := object.Object{Kind: object.IntegerKind, Value: int64(7)}
+	newFixture := func(t *testing.T) (*ExecutionContext, *object.Dictionary, object.Object) {
+		t.Helper()
+		dictionary, err := object.NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.Put(key, initial); err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(8, 4, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32); err != nil {
+			t.Fatal(err)
+		}
+		return context, dictionary, object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	}
+	push := func(t *testing.T, context *ExecutionContext, values ...object.Object) {
+		t.Helper()
+		for _, value := range values {
+			if err := context.OperandStack.Push(value); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	assertUnchanged := func(t *testing.T, dictionary *object.Dictionary) {
+		t.Helper()
+		got, found, err := dictionary.Get(key)
+		if err != nil || !found || got != initial {
+			t.Fatalf("read-only dictionary entry = %#v, found=%v, err=%v; want original %#v", got, found, err, initial)
+		}
+		if dictionary.Len() != 1 {
+			t.Fatalf("read-only dictionary length = %d, want 1", dictionary.Len())
+		}
+		if dictionary.Access() != object.ReadOnly {
+			t.Fatalf("dictionary access = %d, want ReadOnly", dictionary.Access())
+		}
+	}
+
+	t.Run("get reads existing entry", func(t *testing.T) {
+		context, dictionary, dictionaryObject := newFixture(t)
+		push(t, context, dictionaryObject, key)
+		if err := operatorGet(context); err != nil {
+			t.Fatalf("get from read-only dictionary: %v", err)
+		}
+		if got := context.OperandStack.Len(); got != 1 {
+			t.Fatalf("get operand depth = %d, want 1", got)
+		}
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || got != initial {
+			t.Fatalf("get result = %#v, %v; want %#v", got, err, initial)
+		}
+		assertUnchanged(t, dictionary)
+	})
+
+	t.Run("known reads existing entry", func(t *testing.T) {
+		context, dictionary, dictionaryObject := newFixture(t)
+		push(t, context, dictionaryObject, key)
+		if err := operatorKnown(context); err != nil {
+			t.Fatalf("known on read-only dictionary: %v", err)
+		}
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || got.Kind != object.BooleanKind || got.Value != true {
+			t.Fatalf("known result = %#v, %v; want true", got, err)
+		}
+		assertUnchanged(t, dictionary)
+	})
+
+	t.Run("put rejects mutation without changing dictionary or operands", func(t *testing.T) {
+		context, dictionary, dictionaryObject := newFixture(t)
+		replacement := object.Object{Kind: object.IntegerKind, Value: int64(99)}
+		push(t, context, dictionaryObject, key, replacement)
+		err := operatorPut(context)
+		if err == nil || !strings.Contains(err.Error(), "dictionary is not writable") {
+			t.Fatalf("put error = %v; want dictionary-not-writable error", err)
+		}
+		if got := context.OperandStack.Len(); got != 3 {
+			t.Fatalf("failed put operand depth = %d, want 3", got)
+		}
+		for index, want := range []object.Object{dictionaryObject, key, replacement} {
+			got, peekErr := context.OperandStack.At(index)
+			if peekErr != nil || got != want {
+				t.Fatalf("failed put operand %d = %#v, %v; want %#v", index, got, peekErr, want)
+			}
+		}
+		assertUnchanged(t, dictionary)
+	})
+
+	t.Run("undef rejects mutation without changing dictionary or operands", func(t *testing.T) {
+		context, dictionary, dictionaryObject := newFixture(t)
+		push(t, context, dictionaryObject, key)
+		err := operatorUndef(context)
+		if err == nil || !strings.Contains(err.Error(), "dictionary is not writable") {
+			t.Fatalf("undef error = %v; want dictionary-not-writable error", err)
+		}
+		if got := context.OperandStack.Len(); got != 2 {
+			t.Fatalf("failed undef operand depth = %d, want 2", got)
+		}
+		for index, want := range []object.Object{dictionaryObject, key} {
+			got, peekErr := context.OperandStack.At(index)
+			if peekErr != nil || got != want {
+				t.Fatalf("failed undef operand %d = %#v, %v; want %#v", index, got, peekErr, want)
+			}
+		}
+		assertUnchanged(t, dictionary)
+	})
+}
