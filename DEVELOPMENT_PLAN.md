@@ -20658,3 +20658,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用既有回归测试文件，不新增测试文件、fixture 或生产代码修改。
 - [ ] 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
+
+## Increment 3375 — 六层嵌套 Array Forall 第 451 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 451 个内层元素 Stop（4961），保留此前全部 450 个源元素并在 4950 后追加 4961。
+- [x] 沿用六层嵌套结构、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 复用既有测试文件，无新增测试文件、fixture 或生产代码修改；静态核验 Stop 目标、预期值、数组尾部及 451st 测试标识。
+- [ ] 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
