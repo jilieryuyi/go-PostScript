@@ -9194,3 +9194,21 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 保留六层嵌套、21 轮外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 引用清理断言。
 - [x] 复用现有测试文件，无新增测试文件、无生产代码修改；静态核验 241 个源值及末尾序列完成。
 - [ ] 等待用户全量 Go 测试反馈；本轮不运行测试，CI 结果忽略。
+
+## Increment 3217 — VERIFIED / 100%
+- [x] 修正累计源值序列后的第 239 个内层元素 Stop（2629）回归通过用户反馈的全量 Go 测试。
+- [x] 未重复执行测试；CI 结果忽略。
+
+## Increment 3218 — VERIFIED / 100%
+- [x] 修正累计源值序列后的第 240 个内层元素 Stop（2640）回归通过用户反馈的全量 Go 测试。
+- [x] 未重复执行测试；CI 结果忽略。
+
+## Increment 3219 — VERIFIED / 100%
+- [x] 第 241 个内层元素 Stop（2651）回归通过用户反馈的全量 Go 测试。
+- [x] 未重复执行测试；CI 结果忽略。
+
+## Increment 3220 — IMPLEMENTED / VALIDATION PENDING / 80%
+- [x] 第 242 个内层元素 Stop（2662）回归已加入 `vm/vm_forall_stop_regression_test.go`，累计源值共 242 个。
+- [x] 保留六层嵌套、21 轮外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 引用清理断言。
+- [x] 复用现有测试文件，无新增测试文件、无生产代码修改；静态结构和值核验完成。
+- [ ] 等待用户全量 Go 测试反馈；本轮不运行测试，CI 结果忽略。
