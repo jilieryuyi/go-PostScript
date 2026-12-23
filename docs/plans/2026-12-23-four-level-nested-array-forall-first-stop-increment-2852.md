@@ -8,11 +8,15 @@ Verify that a Stop raised by the first element of the innermost Array Forall unw
 - Test-only change unless a concrete production defect is demonstrated.
 - Ignore CI.
 
+## Correction
+The level3 and level2 procedure literals are now explicitly invoked with `exec`; previously they were only pushed onto the operand stack, so the test did not enter the intended nested Forall/Stop path.
+
 ## Acceptance
 - [x] Build four nested Array Forall levels, each with two elements.
 - [x] Trigger Stop on the first element of the innermost Array Forall.
 - [x] Verify the three inner loops unwind and the outermost loop processes both elements.
 - [x] Assert the retained active values, stopped=true, continuation marker 97, and exact operand stack contents.
 - [x] Assert execution stack, backing slots, and context execution stack are cleaned up.
-- [ ] Wait for user confirmation of `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
-- Status: implementation and static review complete; runtime verification pending (about 90%).
+- [x] Corrected both nested procedure bodies to invoke their procedure objects with `exec`.
+- [ ] Wait for renewed user confirmation of `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
+- Status: test setup corrected; runtime revalidation pending (about 95%).
