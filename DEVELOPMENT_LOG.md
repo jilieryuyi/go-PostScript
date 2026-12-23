@@ -11458,3 +11458,6 @@
 - 在提交十七轮第四元素 Stop 测试时发现原十六轮测试位于文件末尾，新增测试替换时覆盖了原函数。
 - 从新增测试提交的父版本恢复 `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSixteenOuterIterations`，保留原有 128 对象期望与容量 128；十七轮新测试独立保留 136 对象期望与容量 256。
 - 已在 main 上提交恢复；等待用户本地全量测试验收。CI 忽略。
+
+
+2026-12-23 — Increment 2973 verified at 100% from user-reported full-suite Go test success (no rerun; CI ignored). Increment 2974 added the nineteen-outer-iteration, fourth-element Stop regression to existing vm/vm_test.go; validation pending (80%). No production changes or new test files.
