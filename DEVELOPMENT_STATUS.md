@@ -8112,3 +8112,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件；CI 忽略。
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`。
 - 完成度：80%。
+
+
+
+## Increment 3017 — VERIFIED / 100%
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第三十九元素 Stop（429）跨二十一轮外围迭代验证通过。
+- 测试保留在 `vm/vm_test.go`；无生产代码修改、无新增测试文件。CI 忽略。
+
+## Increment 3018 — IMPLEMENTED / VALIDATION PENDING (80%)
+- [x] 新增第四十元素 Stop（440）跨二十一轮外围迭代回归，保留 11..429 前序元素。
+- [x] 覆盖 168 个 OperandStack 对象、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放。
+- [x] 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件；CI 忽略。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`。
+- 完成度：80%。
