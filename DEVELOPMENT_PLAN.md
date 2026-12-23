@@ -15330,3 +15330,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
 - 计划归档：`docs/plans/2026-12-23-stop-on-first-array-forall-preserves-outer-dictionary-forall-increment-2849.md`。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+## Increment 2849 — VERIFIED / 100%
+
+- [x] 用户确认 `go test ./... -count=1 -v -timeout 300s` 全部通过；首个 Array Forall 元素触发 Stop 后，外层 Dictionary Forall continuation 回归验收。
+- [x] 不重复运行全量测试；CI 忽略。
+- 测试提交：`b51d95e7a1b90d3096fb62e9ea21b7d9a2b57ec9`。
+- 完成度：100%。
+
+## Increment 2850 — Stop on first Array Forall element preserves outer Array Forall
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestStopOnFirstElementInsideNestedArrayForallPreservesOuterArrayForallContinuation`，覆盖内外层均为 Array Forall 的首元素 Stop 组合。
+- [x] 外层 Array Forall 遍历 11、22；每轮内层 Array Forall 首元素 11 立即触发 Stop，`stopped` 捕获后外层继续下一元素。
+- [x] 精确断言两轮外层元素、内层首元素、stopped true、后续标记值 95，以及 OperandStack/ExecutionStack/backing slots/context stack 清理。
+- [x] 复用现有测试文件；无生产代码修改、无新增测试文件；忽略 CI。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 计划归档：`docs/plans/2026-12-23-stop-on-first-array-forall-preserves-outer-array-forall-increment-2850.md`。
+- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
