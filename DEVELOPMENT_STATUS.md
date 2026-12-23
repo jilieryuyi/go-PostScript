@@ -10004,8 +10004,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用既有 VM 回归测试文件，无新增文件或生产代码修改；静态结构和值核验完成，等待用户测试反馈，CI 忽略。
 
 
-## Increment 3356 — IMPLEMENTED / VALIDATION PENDING / 90%
+## Increment 3356 — VERIFIED / 100%
 - 六层嵌套 Array Forall 第 432 个内层元素（4752）触发 Stop，保留前 431 个源元素。
+- 覆盖外围 21 次迭代、完整操作数序列及执行资源清理。
+- 复用既有 VM 回归测试文件，无新增文件或生产代码修改。
+- 用户反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；无需重复执行测试，CI 忽略。
+
+
+## Increment 3356 — VERIFIED / 100%
+- 用户反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；无需重复执行测试，CI 忽略。
+
+## Increment 3357 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 433 个内层元素（4763）触发 Stop，保留前 432 个源元素。
 - 覆盖外围 21 次迭代、完整操作数序列及执行资源清理。
 - 复用既有 VM 回归测试文件，无新增文件或生产代码修改。
 - 静态结构和值核验完成，等待用户全量测试反馈；不重复执行测试，忽略 CI。
