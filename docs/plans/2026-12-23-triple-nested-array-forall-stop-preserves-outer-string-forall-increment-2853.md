@@ -21,3 +21,11 @@ Verify that a Stop raised by the first element of the innermost Array Forall unw
 - [x] Static review confirms unique test name and no production changes/new test files.
 - [ ] Await user confirmation of full `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
 - Status: implementation and static review complete; runtime verification pending (about 90%).
+
+
+## Failure correction
+
+- The first test version placed `stopped` after the nested loop in the callback instead of supplying the loop as its procedure operand; the VM correctly reported `stop is not inside stopped`.
+- The callback now executes a dedicated `stoppedBody` procedure containing the triple-nested Array Forall, followed by the `stopped` operator. Each String Forall iteration therefore owns a valid Stop-catching scope.
+- Production code remains unchanged. Await the user's next full-suite result; no test rerun performed here.
+- Status: corrected test structure; runtime verification pending.
