@@ -2015,7 +2015,10 @@ func integerOperand(value object.Object, operator string) (int64, error) {
 
 func arrayLength(value object.Object) (int, error) {
 	if value.Kind == object.ProcedureKind {
-		if err := requireProcedureReadable(value, "length"); err != nil {
+		// A procedure's element count is public metadata, just like an
+		// ordinary array's length; inspecting its elements still requires
+		// readable access through the normal procedure access checks.
+		if err := requireProcedure(value, "length"); err != nil {
 			return 0, err
 		}
 		return len(value.Children), nil
