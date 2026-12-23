@@ -27270,6 +27270,82 @@ func TestAdvanceForallDictionaryPairOverflowLeavesStacksUnchanged(t *testing.T) 
 	})
 }
 
+func TestAdvanceForallDictionaryPairOverflowPreservesContinuationState(t *testing.T) {
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(7131)},
+	}}
+	values := []object.Object{
+		{Kind: object.LiteralNameKind, Value: "a"},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.LiteralNameKind, Value: "b"},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	}
+
+	assertMarkerUnchanged := func(t *testing.T, marker *executionMarker, originalValues []object.Object) {
+		t.Helper()
+		if marker.kind != markerForall || marker.procedure.Kind != procedure.Kind ||
+			marker.procedure.Children[0].Value != procedure.Children[0].Value ||
+			marker.index != 1 || marker.width != 2 || marker.valuesOwned {
+			t.Fatalf("continuation marker changed after overflow: kind=%v index=%d width=%d owned=%t procedure=%#v",
+				marker.kind, marker.index, marker.width, marker.valuesOwned, marker.procedure)
+		}
+		if len(marker.values) != len(originalValues) {
+			t.Fatalf("continuation snapshot length = %d, want %d", len(marker.values), len(originalValues))
+		}
+		for i, want := range originalValues {
+			if marker.values[i].Kind != want.Kind || marker.values[i].Value != want.Value {
+				t.Fatalf("continuation snapshot item %d = %#v, want %#v", i, marker.values[i], want)
+			}
+		}
+		if &marker.values[0] != &originalValues[0] {
+			t.Fatal("failed continuation advance replaced caller-owned snapshot storage")
+		}
+	}
+
+	t.Run("operand stack overflow", func(t *testing.T) {
+		context, err := NewExecutionContext(1, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		stack, err := NewExecutionStack(3)
+		if err != nil {
+			t.Fatal(err)
+		}
+		markerValues := cloneObjectSliceForTest(values)
+		marker := &executionMarker{kind: markerForall, procedure: procedure, values: markerValues, index: 1, width: 2}
+		if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(7132)}); err != nil {
+			t.Fatal(err)
+		}
+		if err := stack.Push(object.Object{Kind: object.IntegerKind, Value: int64(7133)}); err != nil {
+			t.Fatal(err)
+		}
+		if err := advanceForallMarker(context, stack, marker); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("advanceForallMarker error = %v, want ErrStackOverflow", err)
+		}
+		assertMarkerUnchanged(t, marker, markerValues)
+	})
+
+	t.Run("execution stack overflow", func(t *testing.T) {
+		context, err := NewExecutionContext(2, 2, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		stack, err := NewExecutionStack(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		markerValues := cloneObjectSliceForTest(values)
+		marker := &executionMarker{kind: markerForall, procedure: procedure, values: markerValues, index: 1, width: 2}
+		if err := stack.Push(object.Object{Kind: object.IntegerKind, Value: int64(7134)}); err != nil {
+			t.Fatal(err)
+		}
+		if err := advanceForallMarker(context, stack, marker); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("advanceForallMarker error = %v, want ErrStackOverflow", err)
+		}
+		assertMarkerUnchanged(t, marker, markerValues)
+	})
+}
+
 func TestAdvanceForallMarkerRejectsInvalidContextAndMarker(t *testing.T) {
 	context, err := NewExecutionContext(4, 2, 20)
 	if err != nil {
