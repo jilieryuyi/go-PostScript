@@ -32637,6 +32637,46 @@ func TestAccessCheckOperatorsRejectMalformedCompositePayloadsAtomically(t *testi
 	}
 }
 
+func TestAccessRestrictionOperatorsRejectMalformedPayloadsAtomically(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cases := []struct {
+		name  string
+		value object.Object
+	}{
+		{name: "array wrong payload", value: object.Object{Kind: object.ArrayKind, Value: "not-an-array"}},
+		{name: "array nil payload", value: object.Object{Kind: object.ArrayKind}},
+		{name: "string wrong payload", value: object.Object{Kind: object.StringKind, Value: int64(7)}},
+		{name: "string nil payload", value: object.Object{Kind: object.StringKind}},
+		{name: "dictionary wrong payload", value: object.Object{Kind: object.DictionaryKind, Value: "not-a-dictionary"}},
+		{name: "dictionary nil payload", value: object.Object{Kind: object.DictionaryKind}},
+		{name: "file unsupported payload", value: object.Object{Kind: object.FileKind, Value: "not-a-file"}},
+		{name: "scalar unsupported kind", value: object.Object{Kind: object.IntegerKind, Value: int64(9)}},
+	}
+	for _, operator := range []string{"readonly", "executeonly", "noaccess"} {
+		for _, tc := range cases {
+			t.Run(operator+"/"+tc.name, func(t *testing.T) {
+				context, err := NewExecutionContext(2, 2, 16)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(tc.value); err != nil {
+					t.Fatal(err)
+				}
+				before := cloneObjectSliceForTest(context.OperandStack.values)
+				if err := registry.Execute(operator, context); err == nil {
+					t.Fatalf("%s unexpectedly accepted %s", operator, tc.name)
+				}
+				if !reflect.DeepEqual(context.OperandStack.values, before) {
+					t.Fatalf("%s changed operands on invalid input: got %#v, want %#v", operator, context.OperandStack.values, before)
+				}
+			})
+		}
+	}
+}
+
 func TestXCheckRejectsMalformedCompositePayloadsAtomically(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
