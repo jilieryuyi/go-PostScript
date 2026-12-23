@@ -9095,7 +9095,7 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ## Increment 2700 — stop 穿越十二层 stopped 并保留外层 repeat
 
-- [x] 在现有 `vm/vm_test.go` 增加 `TestStopInsideTwelveNestedStoppedScopesPreservesOuterRepeat`，并通过 `exec` 显式执行嵌套过程，覆盖最内层 stopped 捕获 stop、十二层逐层返回及外层 repeat 两轮继续执行。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestStopInsideTwelveNestedStoppedScopesPreservesOuterRepeat`，通过 repeat body 的外层 `stopped` 直接调用内部十一层嵌套过程，覆盖最内层 stopped 捕获 stop、十二层逐层返回及外层 repeat 两轮继续执行。
 - [ ] 验证仅最内层 stopped 返回 true，其余十一层返回 false，所有层级哨兵按执行顺序保留。
 - [ ] 验证 stop 后最内层过程体尾部语句被丢弃，所有外层 stopped 及 repeat 后续语句继续执行。
 - [ ] 检查两轮完整操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
