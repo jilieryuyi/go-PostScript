@@ -21010,6 +21010,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 沿用六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - [x] 复用现有 VM 回归测试文件；无新增测试文件、fixture 或生产代码修改。
 - [x] 静态核验新增测试声明唯一，Stop 目标与预期值为 5456，源数组尾部依次为 5445、5456；测试函数声明总数 420。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 3423 验证完成，不重复执行测试，忽略所有 CI 结果。
+- **状态：VERIFIED / 100%。**
+- Plan: docs/plans/2026-12-24-vm-six-level-nested-array-forall-496th-stop-increment-3423.md.
+
+
+## Increment 3423 — VERIFIED / 100%
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第 496 个内层元素 Stop（5456）验证完成。
+
+## Increment 3424 — 六层嵌套 Array Forall 第 497 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 复用第 496 个用例，追加第 497 个内层元素 Stop（5467），保留此前全部 496 个源元素（含 5456）并追加 5467。
+- [x] 沿用六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 复用现有 VM 回归测试文件；无新增测试文件、fixture 或生产代码修改。
+- [x] 静态核验新增测试声明唯一，Stop 目标与预期值为 5467，源数组尾部依次为 5456、5467；测试函数声明总数 421。
 - [ ] 等待用户全量 Go 测试反馈；不重复执行已反馈通过的测试，忽略所有 CI 结果。
 - **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。**
-- Plan: docs/plans/2026-12-24-vm-six-level-nested-array-forall-496th-stop-increment-3423.md.
+- Plan: docs/plans/2026-12-24-vm-six-level-nested-array-forall-497th-stop-increment-3424.md.
