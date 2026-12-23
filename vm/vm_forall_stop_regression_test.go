@@ -59448,6 +59448,7 @@ func TestStopOnFourHundredSixthElementInsideSixLevelNestedArrayForallPreservesTw
 		4422,
 		4433,
 		4444,
+		4455,
 		4466,
 	}
 	innerValues := make([]object.Object, len(innerSourceValues))
