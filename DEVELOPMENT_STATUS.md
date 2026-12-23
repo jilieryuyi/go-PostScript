@@ -7376,3 +7376,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Await user-provided full-suite result; do not rerun preemptively.
 - Test commit: `59805b69a4ab2272f9e311cf6fd0d3b843f41a84`.
 - Completion: implementation and static review complete; runtime validation pending (80%).
+
+
+## Increment 2889 — VERIFIED / 100%
+- [x] User confirms `go test ./... -count=1 -v -timeout 300s` passes; five-level nested Array Forall first-element Stop preserves outer Loop continuation.
+- [x] No duplicate test execution; CI ignored.
+- Completion: 100%.
+
+## Increment 2890 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesOutermostContinuation` to existing `vm/vm_test.go`.
+- [x] Extends the five-level outermost Array Forall Stop regression to six nested Array Forall scopes.
+- [x] Checks both outermost source elements, per-callback stopped result, exact operand order, and execution-stack/backing-slot/context-stack cleanup.
+- [x] No production changes and no new test files; CI ignored.
+- [ ] Await user-provided full-suite result; do not rerun preemptively.
+- Test commit: `ebc238ea361e8c873adf72111dac3421bcc3551d`.
+- Completion: implementation and static review complete; runtime validation pending (80%).
