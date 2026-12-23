@@ -16147,9 +16147,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ### Increment 2924 — Six-level nested Array Forall / third-element Stop across four outer iterations
-- [ ] Add a third-element Stop regression with four outer source-array elements (101, 202, 303, 404).
-- [ ] Verify Stop on inner element 33 unwinds six nested Array Forall scopes and all four outer iterations resume.
-- [ ] Assert exact OperandStack order, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
-- [ ] Keep test in existing `vm/vm_test.go`; no production-code change or new test file unless a defect is demonstrated.
+- [x] Add `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesFourOuterIterations` in existing `vm/vm_test.go`.
+- [x] Verify Stop on inner element 33 unwinds six nested Array Forall scopes and all four outer iterations resume.
+- [x] Assert exact OperandStack order, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] User-reported local `go test ./... -count=1 -v -timeout 300s` passed; VERIFIED / 100%. CI ignored.
+- Completion: 100%.
+
+
+### Increment 2925 — Six-level nested Array Forall / fourth-element Stop across four outer iterations
+- [ ] Add `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesFourOuterIterations` in existing `vm/vm_test.go`.
+- [ ] Verify Stop on inner element 44 (the final inner-array element) unwinds six nested Array Forall scopes and all four outer iterations resume.
+- [ ] Assert exact OperandStack order for source values 101, 202, 303, 404; stopped result; sentinel 97; ExecutionStack cleanup; cleared backing slots; nil context execution stack.
+- [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
-- Completion: planned.
+- Completion: implementation pending validation.
