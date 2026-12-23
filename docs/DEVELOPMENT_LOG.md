@@ -9884,3 +9884,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 对当前文件全部 393 个顶层函数声明进行静态计数，未发现重复；第 469 个测试声明存在且唯一。当前文件 blob SHA：`3332d3bb3ec2e8404c2e87fa26093749352e06f9`。
 - 因报错文本对应修复前的文件状态，当前 main 无需再删除任何测试；请先同步最新 main 后重新运行全量测试。如仍复现，记录实际检出的 commit SHA 进一步定位。
 - Increment 3395：SOURCE FIXED / STATIC CHECK PASSED / TEST VALIDATION PENDING / 90%。不运行测试，不参考 CI。
+
+
+## 2026-12-24 — Increment 3396: 470th nested Forall Stop regression
+- 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 470 个元素 Stop 测试，基于第 469 个用例完整保留六层嵌套、21 次外围迭代及栈状态/执行栈清理断言；Stop 目标和预期值为 5170，内层数组从 462 项扩展至 463 项。
+- 静态核验文件共有 394 个顶层函数声明，未发现重复；新增用例命名唯一，源数组最后一项为 5170。
+- 代码提交：`9fbde2b683f2b47b583dc38e0ed46a48fdd78211`。未执行 Go 测试；Increment 3395 的用户本地重复声明报错仍待确认已同步修复提交。
+- Increment 3396：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。忽略 CI。
