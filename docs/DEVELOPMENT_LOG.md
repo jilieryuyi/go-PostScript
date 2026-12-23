@@ -9418,7 +9418,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## Increment 2699 — repeat 与 stopped 的控制作用域顺序再校正
 
 - 进一步审查发现，repeat 必须在进入十二层 stopped 之前创建，才能验证 `exit` 穿过 stopped 到达外层 repeat。
-- 将 repeatInvocation 调整为 `2 nestedStoppedBody exec repeat`，并由 loop body 显式 `exec` 调用它；十二层 stopped 位于 repeat marker 之上。
+- 将 repeatInvocation 调整为 `2 repeatBody repeat`，repeatBody 再通过 `nestedStoppedBody exec` 执行十二层 stopped；由 loop body 显式 `exec` 调用 repeatInvocation，确保 repeat marker 位于全部 stopped marker 之外。
 - 保持预期 `[1, 9, 2]`：repeat 内的 9 保留，exit 展开十二层 stopped，随后外层 loop 执行 2 并退出。
 - 2700 同样通过 `exec` 显式执行嵌套 stopped 过程，确保 stop 真正在十二层 stopped 中被捕获。
 - 仍未修改生产代码；等待用户重新运行全量 Go 测试。CI 忽略。
