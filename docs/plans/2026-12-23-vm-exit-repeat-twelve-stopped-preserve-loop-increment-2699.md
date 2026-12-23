@@ -10,8 +10,8 @@ Verify that `exit` targets the nearest repeat marker nested beneath twelve stopp
 - [x] Assert the outer loop resumes, executes its following sentinel, and is then terminated by a second exit.
 - [x] Assert complete operand order, empty execution stack, zeroed backing slots, and cleared context execution-stack reference.
 - [x] Reuse existing VM test file; no fixture or production code added.
-- [ ] Await user Go test feedback; CI ignored.
+- [x] User reports full `go test ./... -count=1 -v -timeout 300s` passed; runtime verification complete. CI ignored.
 
 ## Status
-Regression authored and statically reviewed; runtime verification pending.
+Regression authored, statically reviewed, and runtime verified by user-reported passing full Go test suite; 100% complete.
 - Follow-up static review corrected the test construction to exactly twelve stopped operators; commit: `d13e8c55f218ee29f98fca6dfcb434c44ba0de3c`.
