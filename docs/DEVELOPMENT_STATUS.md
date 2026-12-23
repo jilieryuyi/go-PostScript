@@ -10019,3 +10019,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 测试提交：`edb01f0b3ee6829c2e8f0c4e6e1c7fc541ca31fc`。
 - 计划提交：`293357c59189c887e0ae5fc0339928c82233ceb3`。
 - 状态：实现及静态审查完成，运行验证待反馈；完成度约 90%。
+
+
+## Increment 3261 — 构建错误修复（等待重新验证）
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 构建失败：第 282 个回归声明 `stopOnTwoHundredEightySecondElement` 却引用第 281 个变量；第 283 个回归也存在同类的旧变量引用。
+- 已在两个测试函数内分别修正引用，使声明与调用一致：
+  - 第 282 个元素：`stopOnTwoHundredEightySecondElement`。
+  - 第 283 个元素：`stopOnTwoHundredEightyThirdElement`。
+- 修复提交：`16a921854933b76f4471ab59793af8252e63bb1c`。
+- Increment 3261 尚未获得通过反馈；等待用户重新运行全量 Go 测试。CI 忽略。
