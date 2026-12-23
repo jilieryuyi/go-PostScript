@@ -15122,3 +15122,23 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户重新反馈 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行。
 - 修复提交：`673cc638c892f91c09eda2cf6975cd80485f5343`。
 - 完成度：重复声明修复及静态扫描完成，运行验证待反馈（约 95%）。
+
+## Increment 2837 — VERIFIED / 100%
+
+- [x] 用户确认修复重复声明后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2837 的 Dictionary/Dictionary 嵌套 Stop 回归及相关构建修复均验收通过。
+- [x] 用户通过反馈确认主分支同步后的测试构建成功；不重复运行测试。
+- [x] 保留原有回归用例，仅为较新的重复测试增加 Increment 标识；全文件测试函数名静态扫描无重复。
+- [x] CI 忽略。
+- 修复提交：`673cc638c892f91c09eda2cf6975cd80485f5343`。
+- 完成度：100%。
+
+## Increment 2838 — stop inside nested String Forall preserves outer String Forall
+
+- [x] 补齐同类型 String/String 嵌套：外层 String Forall 遍历 `X`、`Y`，每轮执行内层 String Forall。
+- [x] 内层字符串 `AB` 的第二个字节 `B` 触发 Stop；`stopped` 捕获后外层 String Forall 必须继续下一字节。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterStringForallContinuation`，精确断言两轮外层字节、内层 A/B 字节、stopped true 及后续操作数。
+- [x] 检查 OperandStack 精确内容、ExecutionStack 为空、backing slots 清零及 context execution stack 恢复。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行。
+- 测试提交：`c4b9b554c1890bb20b50fba0faaf30b6ca478e12`。
+- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
