@@ -9891,3 +9891,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 静态核验文件共有 394 个顶层函数声明，未发现重复；新增用例命名唯一，源数组最后一项为 5170。
 - 代码提交：`9fbde2b683f2b47b583dc38e0ed46a48fdd78211`。未执行 Go 测试；Increment 3395 的用户本地重复声明报错仍待确认已同步修复提交。
 - Increment 3396：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。忽略 CI。
+
+
+## 2026-12-24 — Increments 3394–3396 verified; Increment 3397 implemented
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；据此将 Increments 3394、3395、3396 标记 VERIFIED / 100%，不重复执行测试。重复声明问题在该全量测试中亦得到验证。
+- 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 471 个内层元素 Stop 回归：Stop 目标/预期栈值 5181，内层数组 464 项；沿用六层嵌套、21 次外围迭代及完整栈与执行栈清理断言。
+- 静态核验当前测试文件 395 个顶层函数声明无重复，新用例命名唯一，源数组末值为 5181。
+- 代码提交：`b625de01c596c2e9e7892f10e28d2a4cc74e5e6b`。Increment 3397：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。不运行测试，忽略 CI。
