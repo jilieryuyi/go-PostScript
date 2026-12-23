@@ -18014,3 +18014,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Validate from user-provided focused/full Go test feedback; CI ignored.
 - Plan archive: `docs/plans/2026-12-23-vm-nested-forall-stop-155th-element-increment-3133.md`.
 - Status: implemented, validation pending, 80%.
+
+
+## Increment 3134 — 六层嵌套 Array Forall 第一百五十六个元素 Stop 跨二十一轮外围迭代
+- [x] 追加第 156 个内层元素 Stop（1716）回归，保留前 155 个元素（11..1705）。
+- [x] 保持六层嵌套、外围 21 次迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件、不修改生产代码。
+- [x] 静态核对新测试函数、Stop 触发值、数组末尾及预期栈终值均为 1716。
+- [ ] 等待用户提供全量 Go 测试反馈；CI 结果忽略。
+- **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
