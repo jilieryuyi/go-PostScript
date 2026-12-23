@@ -9750,6 +9750,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 新增 malformed String（StringKind + nil payload）用例，验证 forall 返回输入错误。
 - [x] 断言 String 与 procedure 操作数原样保留，pending execution sentinel 未被修改或丢失。
 - [x] 仅修改既有 `vm/vm_test.go`，无新增文件、fixture 或生产代码改动。
-- [ ] 等待用户反馈本次全量 Go 测试；忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。
 - 测试提交：`da1db36ac7adfaab2e73389ed7a811ee2cee6431`。
+- 状态：完成；完成度 100%。
+
+
+## Increment 2752 — forall malformed 输入拒绝路径的统一原子性覆盖
+- [x] 将 malformed String 回归扩展为表驱动测试，覆盖 malformed Array、String、Dictionary payload 和 malformed procedure contents。
+- [x] 断言错误返回后两个操作数原样保留，顺序不变。
+- [x] 断言 pending execution sentinel 保留，未产生 continuation。
+- [x] 仅修改既有 `vm/vm_test.go`，无新增文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈本次全量 Go 测试；忽略 CI。
+- 测试提交：`aa8f746baece241a2e6045897662b4775749a593`。
 - 状态：回归用例完成，运行验证待反馈；完成度约 90%。
