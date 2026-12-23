@@ -65295,3 +65295,98 @@ func TestStopOnLaterNestedDictionaryForallEntryPreservesOuterForContinuation(t *
 		t.Fatalf("context execution stack after later nested dictionary Forall stop = %p, want nil", context.ExecutionStack)
 	}
 }
+
+
+func TestStopOnLaterNestedDictionaryForallEntryPreservesOuterLoopContinuation(t *testing.T) {
+	dictionary, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	keyA := object.Object{Kind: object.LiteralNameKind, Value: "later_loop_stop_key_a_2824"}
+	keyB := object.Object{Kind: object.LiteralNameKind, Value: "later_loop_stop_key_b_2824"}
+	valueA := object.Object{Kind: object.IntegerKind, Value: int64(71)}
+	valueB := object.Object{Kind: object.IntegerKind, Value: int64(82)}
+	if err := dictionary.Put(keyA, valueA); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(keyB, valueB); err != nil {
+		t.Fatal(err)
+	}
+
+	context, err := NewExecutionContext(64, 4, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	stopOnSecondValue := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "dup", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(82)},
+		{Kind: object.NameKind, Value: "eq", Executable: true},
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "stop", Executable: true},
+		}},
+		{Kind: object.NameKind, Value: "if", Executable: true},
+	}}
+	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.DictionaryKind, Value: dictionary},
+		stopOnSecondValue,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}
+	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		innerForall,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		// Discard both entries and the stopped result, preserving the loop counter.
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(96)},
+		{Kind: object.NameKind, Value: "add", Executable: true},
+		{Kind: object.NameKind, Value: "dup", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.NameKind, Value: "ge", Executable: true},
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "exit", Executable: true},
+		}},
+		{Kind: object.NameKind, Value: "if", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(95)},
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)},
+		loopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}); err != nil {
+		t.Fatalf("stop on later nested dictionary Forall entry preserving outer Loop: %v", err)
+	}
+
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.IntegerKind, Value: int64(95)},
+		{Kind: object.IntegerKind, Value: int64(95)},
+	}
+	if got := context.OperandStack.Len(); got != len(want) {
+		t.Fatalf("operand depth after later nested dictionary Forall stop = %d, want %d", got, len(want))
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.At(index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d after later nested dictionary Forall stop = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after later nested dictionary Forall stop = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained later Forall stop/Loop marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after later nested dictionary Forall stop = %p, want nil", context.ExecutionStack)
+	}
+}
