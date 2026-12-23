@@ -7975,3 +7975,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Reuses the existing test file; no production-code changes or new test files.
 - Starts with context execution budget 4194304 and interpreter execution-stack limit 1024.
 - Await user-reported full-suite validation; CI ignored.
+
+## Increments 2989–2995 — VERIFIED / 100%
+- Added the eleventh- through seventeenth-element Stop regressions for six-level nested Array Forall across twenty-one outer iterations in existing `vm/vm_test.go`.
+- Preserved exact 168-object OperandStack order, consumed-prefix/retained-trigger semantics, stopped flags, sentinel 97, and execution-stack cleanup.
+- User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed for the latest increment; no rerun performed. CI ignored.
+
+## Increment 2996 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the eighteenth-element Stop regression (trigger 198) across twenty-one outer iterations to existing `vm/vm_test.go`.
+- Source and expected-stack assertions were audited; runtime validation remains pending user feedback. CI ignored.
+
+## Increment 2997 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the nineteenth-element Stop regression (trigger 209) across twenty-one outer iterations to existing `vm/vm_test.go`.
+- Reused the existing VM test file; no production-code changes or new test files. Exact 168-object result order and execution cleanup assertions are included.
+- Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; CI ignored.
