@@ -15788,3 +15788,21 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep the test in the existing `vm/vm_test.go`; no production code or new test file.
 - [ ] Await user-reported local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
 - Completion: 80% (implementation and remote static review complete; runtime validation pending).
+
+
+## VM Control-Flow Regression Track — 2026-12-23 (continued)
+
+### Increment 2892 — Six-level nested Array Forall / outermost Array Forall continuation
+- [x] Add third-element Stop regression at six nested Array Forall levels.
+- [x] Verify 11 and 22 are consumed, 33 triggers Stop, 44 is skipped, and outer Array Forall continues with its second source element.
+- [x] Assert exact OperandStack order, stopped result, sentinel, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] User-reported full local Go test suite passed; VERIFIED / 100%. CI ignored.
+
+### Increment 2893 — Six-level nested Array Forall / outer String Forall continuation
+- [x] Add third-element Stop regression at six nested Array Forall levels under an outer String Forall.
+- [x] Verify both String Forall iterations (X and Y) continue; each nested outer Array Forall processes 101 and 202.
+- [x] Verify 11 and 22 are consumed, 33 triggers Stop, 44 is skipped, and stopped/sentinel values remain in exact order.
+- [x] Assert ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Keep test in existing `vm/vm_test.go`; no production code or new test file.
+- [ ] Await user-reported local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
+- Completion: 80% (implementation and remote static review complete; runtime validation pending).
