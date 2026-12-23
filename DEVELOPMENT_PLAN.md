@@ -20604,3 +20604,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态核验目标值、源数组尾部、预期栈值及 445th 测试标识。
 - [ ] 等待用户全量 Go 测试反馈；不重复执行已通过测试，忽略 CI。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
+
+## Increment 3370 — Six-level nested Array Forall 446th-element Stop boundary
+- [x] Extend the existing six-level nested Array Forall Stop regression by one inner element (446th, value 4906), preserving the previous 445 values.
+- [x] Retain the 21 outer iterations, full operand-stack ordering, stopped/sentinel checks, execution-stack cleanup, backing-slot zeroing, and context reference release assertions.
+- [x] Keep the regression in `vm/vm_forall_stop_regression_test.go`; no new test file, fixture, or production code change.
+- [ ] Await user-reported full Go test result; do not rerun a test suite already reported passing, and ignore CI results.
+- Status: IMPLEMENTED / VALIDATION PENDING / 90%.
