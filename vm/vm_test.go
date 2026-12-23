@@ -60583,6 +60583,7 @@ func TestDictionaryOperatorsRejectUnreadableStringKeysAtomically(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
+				beforeOperands := cloneObjectSliceForTest(context.OperandStack.values)
 				beforeEntries := dictionary.Entries()
 				err = operator.run(context)
 				if err == nil {
