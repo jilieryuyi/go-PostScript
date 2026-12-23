@@ -10,7 +10,7 @@ Extend the repeat-targeting `exit` regression beyond twelve nested `stopped` sco
 - [x] Assert execution resumes after repeat exit and the later exit terminates the outer loop.
 - [x] Assert exact operand order/depth and execution-stack/backing-slot/context-reference cleanup.
 - [x] Update development plan/status/log while preserving prior increment history.
-- [ ] Await user feedback for the new test run; no local test execution. Ignore CI.
+- [x] User confirmed `go test ./... -count=1 -v -timeout 300s` passed after the Increment 2706 regression was committed; no rerun. Ignore CI.
 
 ## Constraints
 - Work directly on `main`.
@@ -19,4 +19,4 @@ Extend the repeat-targeting `exit` regression beyond twelve nested `stopped` sco
 - Ignore all CI results.
 
 ## Status
-Implementation and static review complete; runtime validation pending user feedback (about 80%).
+Verified complete (100%): user confirmed the full Go test suite passed after the regression was committed.
