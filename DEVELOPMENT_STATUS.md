@@ -8830,3 +8830,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Preserve six-level nesting, 21 outer iterations, and stack/resource cleanup invariants.
 - [ ] Reuse the consolidated VM regression test file; no production code change or new test file.
 - [ ] Await user test feedback; CI ignored.
+
+
+## Increment 3136 — IMPLEMENTED / VALIDATION PENDING / 80%
+- [x] 第 158 个内层 Array forall 元素（1738）Stop 回归已加入 `vm/vm_forall_stop_regression_test.go`。
+- [x] 保留前 157 个元素、六层嵌套、21 轮外围迭代及全部栈/清理不变量。
+- [x] 无生产代码改动、无新增测试文件；静态核对数组恰含 158 个元素，末尾为 1705、1716、1727、1738。
+- [ ] 等待用户全量 Go 测试反馈；CI 忽略。
