@@ -15219,3 +15219,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅修改既有 `vm/vm_test.go`，没有新增测试文件或生产代码；全文件测试函数名保持唯一。
 - [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行，CI 忽略。
 - 修复提交：待用户测试反馈后归档。
+
+
+## Increment 2841 — test correction (round 3)
+
+- [x] 根据用户反馈 operand stack depth 为 3 而非 1，继续追踪 Forall 每次回调的操作数生命周期。
+- [x] 确认非触发 Stop 的首字节 A 在回调结束时仍留在 operand stack；此前仅清理 Stop 分支的布尔结果与第二字节，未清理第一字节。
+- [x] 在既有 stopOnSecondByte 回调的 if stop 之后增加一次 pop，只清理正常完成的迭代字节；Stop 分支会中断执行，不会运行该 pop。
+- [x] 保留 stopped 后两次 pop：分别清理 Stop 留下的第二字节与 stopped 布尔值，使外层 Loop 计数器成为 add 的操作数。
+- [x] 仅修改现有 vm/vm_test.go，无新增测试文件、无生产代码修改；忽略 CI。
+- [ ] 等待用户重新反馈全量 go test ./... -count=1 -v -timeout 300s；本轮不自行运行。
+- 测试修正提交：3c84a6db4a1c04c9bd24b2dae97c01621ca71d08。
+- 完成度：栈生命周期修正与静态审查完成，运行验证待反馈（约 95%）。
