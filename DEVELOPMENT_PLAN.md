@@ -15946,7 +15946,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify Stop at the second inner element skips the remaining inner elements and resumes the next Dictionary key/value callback.
 - [x] Assert exact OperandStack order, stopped result, sentinel, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
-- [ ] Await local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
+- [x] User-reported full local Go test suite passed; VERIFIED / 100%. CI ignored.
 - Completion: 100% (user-reported local runtime validation passed).
 
 
