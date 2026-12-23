@@ -7650,3 +7650,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Expected stack now contains eleven complete groups (88 objects); no production changes and no new test files.
 - [ ] Await user-reported full-suite rerun after correction.
 - Completion: correction committed; runtime validation pending.
+
+
+## Increments 2944–2945 — VERIFIED / 100%
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed after correcting Increment 2944's expected stack order; no rerun performed.
+- [x] Increment 2944 first-element Stop and Increment 2945 second-element Stop each cover eleven outer iterations.
+- [x] Both tests retain exact 88-object stack assertions and cleanup checks; no production changes or new test files. CI ignored.
+
+## Increment 2946 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesElevenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers third-element 33 Stop across eleven outer values (101 through 1111); verifies 11 and 22 consumed and 33 retained.
+- [x] Asserts eleven eight-object result groups, stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
+- [x] No production changes and no new test files; CI ignored.
+- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
+- Completion: 80%.
