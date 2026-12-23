@@ -9300,15 +9300,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 验证容量预检计入已有执行项，返回 `ErrStackOverflow`，不覆盖或丢失原有待执行对象。
 - [x] 验证 composite 与 procedure 仍完整保留在操作数栈，执行栈仅保留原有 sentinel。
 - [x] 复用既有 `vm/vm_test.go`，不新增测试文件；本 Increment 无生产代码改动。
-- [ ] 等待用户反馈本 Increment 全量测试结果；不重复执行测试。CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行。CI 结果忽略。
 - 测试提交：`5b2289e4645e9a35d21067bef25a7b7c88b7a317`。
-- 完成度：回归用例完成，运行验证待反馈（约 90%）。
+- 完成度：100%。
 
 
 ## Increment 2747 — 深层嵌套 Array forall 外层 continuation 边界审查
-- [ ] 复核现有六层嵌套 Array forall + stop 回归矩阵，确认外层 continuation 迭代次数覆盖边界及相邻组合。
-- [ ] 重点检查已有 8/9 次外层迭代用例是否存在第 10 次迭代的状态清理、快照索引或 continuation 丢失风险；仅在发现明确缺口时补充回归。
-- [ ] 若需测试，集中复用现有 vm/vm_test.go，不新增测试文件或 fixture；不为追求数量重复已有等价场景。
-- [ ] 不放宽既有操作数顺序、执行栈清理、backing slots 清零及 context 引用恢复断言。
-- [ ] 完成静态审查后再决定是否修改生产代码；所有 Go 测试以用户本地反馈为准，CI 结果忽略。
-- 状态：待审查；完成度 0%。
+- [x] 复核六层嵌套 Array forall + stop 的外层 continuation 迭代次数矩阵：已有 3–9 次覆盖，但 10 次边界缺少直接回归。
+- [x] 在既有第三元素 stop / 九次外层 continuation 测试中扩展到十次，增加第十个外层输入及完整八项操作数序列断言。
+- [x] 保留每轮 stopped 结果、操作数顺序、执行栈归零、全部 backing slots 清零及 context 执行栈引用恢复断言。
+- [x] 仅修改既有 vm/vm_test.go，不新增测试文件或 fixture；未发现需要修改生产代码的证据。
+- [ ] 等待用户反馈全量 Go 测试；GitHub 接口不执行本地 Go 测试，CI 结果忽略。
+- 测试提交：`e89243114c9572f6657ddc0bfebb1c1aab9ca394`。
+- 状态：代码审查与回归扩展完成，运行验证待反馈；完成度约 90%。
+
