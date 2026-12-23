@@ -16303,10 +16303,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ### Increment 2942 — Six-level nested Array Forall / third-element Stop across nine outer iterations
-- [ ] Add `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations` to existing `vm/vm_test.go`.
+- [x] Add `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations` to existing `vm/vm_test.go`.
 - [ ] Verify Stop on the third inner element 33 unwinds six nested Array Forall scopes and all nine outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808, 909).
 - [ ] Keep inner fixture exactly [11, 22, 33, 44]; verify 11 and 22 are consumed and Stop-triggering value 33 is retained; assert exact OperandStack order, nine stopped results, nine sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [ ] Use OperandStack capacity 128 and explicit object.Object elements in the nine-item outer source.
+- [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
+- [x] User-reported local full-suite `go test ./... -count=1 -v -timeout 300s` passed. Ignore CI.
+- Completion: VERIFIED / 100%.
+
+
+### Increment 2943 — Six-level nested Array Forall / fourth-element Stop across nine outer iterations
+- [ ] Add `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations` to existing `vm/vm_test.go`.
+- [ ] Verify Stop on the fourth/final inner element 44 unwinds six nested Array Forall scopes and all nine outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808, 909).
+- [ ] Keep inner fixture exactly [11, 22, 33, 44]; verify 11, 22, and 33 are consumed and Stop-triggering value 44 is retained; assert exact OperandStack order, nine stopped results, nine sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [ ] Use OperandStack capacity 128 and explicit `object.Object{...}` elements in the nine-item outer source.
 - [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: implementation pending validation (80%).
