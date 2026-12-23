@@ -64558,7 +64558,6 @@ func TestStopInsideForAndForallAcrossDeeperStoppedScopesPreservesOuterLoop(t *te
 		{Kind: object.IntegerKind, Value: int64(902)}, // Discarded by stop.
 	}}
 	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "pop", Executable: true}, // Remove the Forall iteration value.
 		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.IntegerKind, Value: int64(2)},
