@@ -15574,6 +15574,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verified execution-stack cleanup, zeroed backing slots, and nil context execution stack after the Stop execution.
 - [x] Reused the same interpreter/context for an independent `7 8 add` program; verified result 15 and clean state after reuse.
 - [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [x] User confirms full `go test ./... -count=1 -v -timeout 300s` passes after this test was committed; VERIFIED / 100%.
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-interpreter-reuse-increment-2867.md`.
+
+
+## Increment 2868 — Third-element Stop preserves four-level outer Array Forall continuation
+- [x] Added `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOutermostContinuation` to existing `vm/vm_test.go`.
+- [x] Extended the innermost source to `[11, 22, 33, 44]`; Stop on 33 preserves consumed values 11 and 22 while skipping 44.
+- [x] Verified the outer Array Forall resumes for both source elements 101 and 202; asserted exact operand order, stopped results, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
 - [ ] Await full-suite result after this test was committed; do not rerun preemptively.
 - Status: implementation complete; verification pending (80%).
-- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-interpreter-reuse-increment-2867.md`.
+- Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-second-element-preserves-outer-array-forall-increment-2868.md`.
