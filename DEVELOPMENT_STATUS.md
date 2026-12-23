@@ -7230,3 +7230,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Await user-provided full-suite result; CI ignored.
 - No production changes or new test files.
 - Completion: implementation correction complete; verification pending.
+
+
+## Increment 2870 — EXPECTATION CORRECTED / VALIDATION PENDING
+- [x] Corrected `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesEnclosingProcedureContinuation` from 17 to 13 expected operands; each callback consumes 11 and 22 before Stop fires on 33.
+- [x] Retained both outer iterations, stopped=true results, sentinel 919, and execution-stack/backing-slot cleanup assertions.
+- [ ] Await user-provided full-suite result; CI ignored.
+- No production changes or new test files.
+- Completion: correction complete; verification pending.
