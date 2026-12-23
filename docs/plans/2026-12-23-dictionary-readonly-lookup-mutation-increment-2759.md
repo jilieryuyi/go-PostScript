@@ -20,8 +20,8 @@ PostScript dictionary operators must respect the distinction between readable an
 - [x] Added TestReadOnlyDictionaryGetKnownAllowAndPutUndefReject covering readable lookups, rejected mutations, dictionary immutability, preserved access mode, and operand-stack atomicity.
 - [x] Reused vm/vm_test.go; no production code changes and no additional test file.
 - Test commit: ec957c3c936a9db0c129ae2a764e0d4fac0f0814.
-- [ ] Await user feedback for go test ./... -count=1 -v -timeout 300s; do not rerun a test the user has already executed.
-- Completion: implementation and static review complete; runtime validation pending (about 90%).
+- [x] User confirmed the full go test ./... -count=1 -v -timeout 300s suite passed; no rerun performed.
+- Completion: regression coverage and full-suite validation complete (100%).
 
 ## Constraints
 
