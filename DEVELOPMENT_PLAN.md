@@ -14987,5 +14987,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 移除旧测试遗留的初始整数计数操作数；Loop 结束后从计数 Dictionary 读取最终值 2，仍严格断言操作数栈深度为 1。
 - [x] 保留在同一 `vm/vm_test.go`，不新增测试文件，不修改生产代码。
 - [ ] 等待用户反馈定向及全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已反馈的测试。忽略 CI。
-- 测试提交：`3b24d926bce97b28a66888399d1274cf9b855ee5`、`9e7c9217d194fe4e9b3b1b9d671b11b9b316b4dc`、`40dd5bfa9c81b95abace37c74c0be5be0557a2d9`。
+- 测试提交：`3b24d926bce97b28a66888399d1274cf9b855ee5`、`9e7c9217d194fe4e9b3b1b9d671b11b9b316b4dc`、`40dd5bfa9c81b95abace37c74c0be5be0557a2d9`、`e46dc7b2d0030527ab791c493bc21f07fa224386`。计划归档：`3d9e2d7b38f1f490e77d883e49930c27c11dd8b9`。
 - 完成度：测试重构与静态栈效应审查完成，运行验证待反馈（约 90%）。
