@@ -10,7 +10,7 @@ Extend the `exit` regression matrix beyond twelve nested `stopped` scopes for th
 - [x] Verify all enclosing stopped scopes complete normally, return false, and run their sentinels in deterministic order.
 - [x] Verify outer repeat runs both iterations and forall processes both values.
 - [x] Assert exact operand sequence/depth and execution-stack/backing-slot/context-reference cleanup.
-- [ ] Await user feedback for the new test run; do not repeat tests already confirmed by the user. Ignore CI.
+- [x] User confirmed `go test ./... -count=1 -v -timeout 300s` passed after the Increment 2705 regression was committed; no rerun. Ignore CI.
 - [x] Update development plan/status/log while preserving prior increment history.
 
 ## Constraints
@@ -20,4 +20,4 @@ Extend the `exit` regression matrix beyond twelve nested `stopped` scopes for th
 - Ignore all CI results.
 
 ## Status
-Implementation and static review complete; runtime validation pending user feedback (about 80%).
+Verified complete (100%): user confirmed the full Go test suite passed after the regression was committed.
