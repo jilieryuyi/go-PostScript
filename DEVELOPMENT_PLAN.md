@@ -13702,3 +13702,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - The expected operand result remains two repetitions of [1, 9, 7], for depth 6.
 - Procedure literals encountered as ordinary program objects are pushed onto the operand stack. The forall invocation fixture must therefore pass forallBody directly as a ProcedureKind literal immediately before the forall operator; do not replace it with a userdict/load indirection.
 - Validation remains pending user feedback from the full Go test command. CI ignored.
+
+
+#### Increment 2697 — invoke the outer stopped procedure
+
+- The repeat body must push the outerStoppedBody procedure literal and then execute `stopped`; without this operator the procedure remains on the operand stack and the nested stopped/forall regression never runs.
+- Preserve the twelve nested stopped scopes, forall procedure argument, outer repeat continuation, and expected operands [1,9,7,1,9,7].
+- Validation pending user feedback from the full Go test command. CI ignored.
