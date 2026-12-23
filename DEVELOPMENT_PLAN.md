@@ -15210,3 +15210,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行。
 - 测试提交：`7841c480d4f37e48cf93f66bc82a25fe5530c211`。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+
+## Increment 2841 — test correction
+
+- [x] 修复 `TestStopInsideNestedStringForallPreservesOuterLoopContinuation` 的测试栈清理：`stopped` 恢复过程入口的 operand stack 深度后只压入布尔结果，因此只弹出该布尔值，保留外层 Loop 计数器。
+- [x] 移除错误的四次 `pop`，避免计数器被误删后 `add` 栈下溢。
+- [x] 全文件测试函数名静态扫描无重复；仅修改现有 `vm/vm_test.go`。
+- [ ] 等待用户重新反馈全量 Go 测试；本轮不自行运行，CI 忽略。
+- 修复提交：`17bc61f54714853bf055b8cfeb1a605a0912f047`。
