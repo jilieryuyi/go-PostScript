@@ -7999,7 +7999,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; twenty-second-element Stop (242) is verified across twenty-one outer iterations.
 - Test remains in existing `vm/vm_test.go`; no new test files or production-code changes. CI ignored.
 
-## Increment 3001 — IMPLEMENTED / VALIDATION PENDING (80%)
-- Added the twenty-third-element Stop regression (trigger 253) across twenty-one outer iterations to existing `vm/vm_test.go`.
+## Increment 3001 — VERIFIED / 100%
+- User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; twenty-third-element Stop (253) is verified across twenty-one outer iterations.
+- Test remains in existing `vm/vm_test.go`; no new test files or production-code changes. CI ignored.
+
+## Increment 3002 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the twenty-fourth-element Stop regression (trigger 264) across twenty-one outer iterations to existing `vm/vm_test.go`.
 - Includes exact 168-object OperandStack order, consumed-prefix/retained-trigger behavior, stopped/sentinel results, and execution-stack cleanup assertions.
 - No production-code changes or new test files. Await user-reported full-suite validation; CI ignored.
