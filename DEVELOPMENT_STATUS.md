@@ -6690,3 +6690,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户重新运行全量 go test ./... -count=1 -v -timeout 300s；本地未执行，CI 忽略。
 - Fix commit: 3a5cc83b50a208070219dcbb0381fe468beab7fc。
 - 完成度：语法错误修复完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2697 — stopped nesting and exit semantics correction / VALIDATION PENDING
+
+- [x] 用户反馈实际 operand depth 为 56。重新按执行栈顺序核对后确认：`exit` 移除最近的 `forall` marker，但 `stopped` markers 位于该 forall marker 下方，故不会被 exit 一并移除；外围 stopped 会正常压入 `false` 并执行后续哨兵。
+- [x] 原 fixture 实际有 13 层 stopped：repeatBody 的外层 stopped、outerStoppedBody 中的 stopped，以及 stoppedBody11..1 的链。将 outerStoppedBody 中的额外 stopped 改为 `exec`，保留 12 层 stopped 与 12 个哨兵。
+- [x] 将断言从错误的 6 个整数改为两轮 repeat 各自的完整结果：`1, 9, false, 21, ..., false, 32, 7`；总 operand depth 54。
+- [x] 仅修改现有 `vm/vm_test.go`，无生产代码改动、无新增测试文件。
+- [ ] 等待用户重新运行全量 Go 测试；本地未执行，CI 忽略。
+- Fix commit: `348c7c0207e11448e1e1ab0a0f4a6d54612eadca`。
+- 完成度：夹具和断言修正完成，运行验证待反馈（约 90%）。
