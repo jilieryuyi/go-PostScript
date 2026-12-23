@@ -65317,7 +65317,7 @@ func TestStopOnLaterNestedDictionaryForallEntryPreservesOuterLoopContinuation(t 
 	if err != nil {
 		t.Fatal(err)
 	}
-	counterKey := object.Object{Kind: object.LiteralNameKind, Value: "later_loop_stop_count_2826"}
+	counterKey := object.Object{Kind: object.LiteralNameKind, Value: "later_loop_stop_count_2827"}
 	if err := counterDictionary.Put(counterKey, object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
 		t.Fatal(err)
 	}
