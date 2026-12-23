@@ -9249,3 +9249,26 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - 生产代码提交：`ca2437480e7f7055e79a4831058d8d0953f7d4ab`。
 - 测试提交：`ce68c8c77a0413ae1635d35452319ee80776a62d`；断言长度修正：`01bb40c642a1e9f511894b092ff8f36621c6b121`。
 - 完成度：100%；代码、回归用例及用户反馈的全量测试均完成。
+
+
+## Increment 2742 — 强化 forall continuation 输入校验
+
+- [x] 为 `advanceForallMarker` 增加执行上下文、操作数栈和执行栈的空值检查。
+- [x] 调度前调用 `validateExecutionMarker`，拒绝空 marker、非法 item width、非法 snapshot index 及不合法 procedure 元数据，避免空指针和除零 panic。
+- [x] 在既有 `vm/vm_test.go` 增加 `TestAdvanceForallMarkerRejectsInvalidContextAndMarker`，覆盖空上下文、空操作数栈、空执行栈、空 marker、零宽度和非法索引。
+- [x] 断言所有非法输入均不会修改操作数栈或执行栈。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行测试。CI 结果忽略。
+- 生产代码提交：`25a14ad6faaaa4ce873e7760857a531fc99525b2`。
+- 测试提交：`3308ce92a1e1b7a049f2937fa4e5011bf1f30756`。
+- 完成度：100%；代码、回归用例及用户反馈的全量测试均完成。
+
+## Increment 2743 — 验证 forall continuation 栈溢出的原子性
+
+- [x] 审查 `advanceForallMarker` 的两阶段容量检查：先检查操作数栈可用容量，再检查执行栈中 procedure body 与 continuation marker 的总容量。
+- [x] 在既有 `vm/vm_test.go` 增加 `TestAdvanceForallMarkerStackOverflowLeavesStacksUnchanged`，分别覆盖操作数栈溢出和执行栈溢出。
+- [x] 断言操作数栈溢出时既有 sentinel 保持不变，执行栈无新增条目。
+- [x] 断言执行栈溢出时操作数栈不会提前压入 forall 项目，执行栈保持为空。
+- [x] 复用现有测试文件，不新增测试文件；本 Increment 无生产代码改动。
+- [ ] 等待用户反馈本 Increment 全量测试结果；不重复执行测试。CI 结果忽略。
+- 测试提交：`a204838af93df329594170b10bac2b470a7027d9`。
+- 完成度：回归用例完成，运行验证待反馈（约 90%）。
