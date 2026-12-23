@@ -14921,6 +14921,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedDictionaryForallPreservesOuterLoopContinuation`。外层 Loop 以操作数栈计数器控制为两轮；每轮内层字典 Forall 触发 Stop，由 stopped 捕获并清理 Forall 残留后递增计数器。
 - [x] 断言 Loop 确实完成两轮并正常 exit，最终计数器为 2，且 execution stack/backing slots/context execution stack 均正确清理。
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
-- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- [x] 用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
 - 测试提交：`b2dd777bf383588da6d4945eae03a9d45e226780`。
+- 完成度：100%。
+
+
+## Increment 2822 — stop on a later nested dictionary Forall entry preserves outer Repeat
+- [x] 用户确认 Increment 2821（内层字典 Forall Stop 后保留外层 Loop continuation）新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
+- [x] 深入检查 Forall 中途被 Stop 中断的边界，发现既有嵌套字典 Forall 用例均在首个 entry 触发 Stop，缺少先完成至少一次迭代、再在后续 entry 触发 Stop 的直接回归。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopOnLaterNestedDictionaryForallEntryPreservesOuterRepeatContinuation`。内层字典 Forall 对第一个 value 正常完成，在第二个 value 命中条件后触发 Stop；外层 Repeat 执行两轮。
+- [x] 断言每轮此前已完成的 key/value 与触发 Stop 的 key/value 均保留，stopped 返回 true，Repeat body 后续语句执行，并检查 execution stack/backing slots/context execution stack 清理。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 测试提交：`13bb3f6fddc15c38677ab7498aed6c67e5268b48`。
 - 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
