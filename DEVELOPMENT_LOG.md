@@ -11316,3 +11316,11 @@
 - 保持内层 fixture [11, 22, 33, 44]；验证 11、22 已消费、触发 Stop 的 33 保留；断言十二组（96 个对象）OperandStack 结果、stopped=true、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack nil。
 - 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。本轮不运行 Go 测试，等待用户本地全量验收；CI 忽略。
 - Increment 2950 完成度：80%（测试及计划/状态/日志已提交，运行验收待反馈）。
+
+
+## 2026-12-23 — Increment 2950 verified; Increment 2951 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。Increment 2950（六层嵌套 Array Forall 第三元素 33 Stop，十二轮外层迭代）标记 VERIFIED / 100%；不重复运行测试，CI 忽略。
+- 新增 Increment 2951：`TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesTwelveOuterIterations`，将第四/最后元素 44 Stop 的覆盖扩展到十二轮外层迭代，外层值 101、202、303、404、505、606、707、808、909、1010、1111、1212。
+- 保持内层 fixture [11, 22, 33, 44]；验证 11、22、33 已消费、触发 Stop 的 44 保留；断言十二组（96 个对象）OperandStack 结果、stopped=true、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack nil。
+- 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。本轮不运行 Go 测试，等待用户本地全量验收；CI 忽略。
+- Increment 2951 完成度：80%（测试及计划/状态/日志已提交，运行验收待反馈）。
