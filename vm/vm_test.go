@@ -32148,6 +32148,52 @@ func TestForallDictionaryOperandStackReplacementCapacityPreservesPendingWork(t *
 	}
 }
 
+func TestForallEmptyDictionaryConsumesOperandsWithFullExecutionStack(t *testing.T) {
+	dictionary, err := object.NewDictionary(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(2, 2, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stack, err := NewExecutionStack(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = stack
+	pending := object.Object{Kind: object.IntegerKind, Value: int64(8611)}
+	if err := stack.Push(pending); err != nil {
+		t.Fatal(err)
+	}
+	composite := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(8612)},
+	}}
+	for _, operand := range []object.Object{composite, procedure} {
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if err := operatorForall(context); err != nil {
+		t.Fatalf("operatorForall empty dictionary with full execution stack: %v", err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack length after empty dictionary forall = %d, want 0", context.OperandStack.Len())
+	}
+	if stack.Len() != 1 {
+		t.Fatalf("execution stack length after empty dictionary forall = %d, want 1", stack.Len())
+	}
+	got, err := stack.Pop()
+	if err != nil || got.Kind != pending.Kind || got.Value != pending.Value {
+		t.Fatalf("pending execution item after empty dictionary forall = %#v, %v; want %#v", got, err, pending)
+	}
+	if stack.Len() != 0 {
+		t.Fatalf("execution stack after draining pending item = %d, want 0", stack.Len())
+	}
+}
+
 func TestForallDictionaryExecutionStackOverflowPreservesPendingWork(t *testing.T) {
 	dictionary, err := object.NewDictionary(1)
 	if err != nil {
