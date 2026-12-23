@@ -13730,3 +13730,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Execution order: the eleven inner stopped scopes complete first, each producing `false` then its sentinel (21..31). The outerStoppedBody then resumes and pushes 32. Only after that body returns does the twelfth, outermost stopped operator push its `false`; repeatBody then pushes 7.
 - Expected per repeat iteration: `1, 9, (false,21)..(false,31), 32, false, 7`; total depth remains 54 across two iterations.
 - Await user full-suite feedback; no local test execution; CI ignored.
+
+
+#### Increment 2697 — keep control-flow comments aligned with runtime semantics
+
+- Clarify that `exit` removes the nearest forall loop marker, while stopped markers below it remain active and complete normally; each such scope returns `false` and resumes its post-stopped sentinel.
+- Keep the regression fixture and expected operand sequence unchanged; comments only, no production changes or new files.
+- Await user full-suite feedback; CI ignored.
