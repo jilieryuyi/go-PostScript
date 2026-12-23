@@ -14998,6 +14998,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestStopOnLaterNestedDictionaryForallEntryPreservesOuterStringForallContinuation`，以字符串 `AB` 验证恢复后依次保留字节值 `'A'`、`'B'`。
 - [x] 断言每轮字典 key/value、stopped true、循环体后续操作数、最终 OperandStack 内容及 ExecutionStack/backing slots/context stack 清理。
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- [x] 用户确认本轮全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
 - 测试提交：`8a25e0d3f143c56b7c1e476e1d122147c8351b0d`。
-- 完成度：测试实现及静态检查完成，运行验证待反馈（约 90%）。
+- 完成度：100%。
+
+
+## Increment 2829 — stop inside nested string Forall preserves outer dictionary Forall
+
+- [x] 用户确认 Increment 2828（内层 Dictionary Forall 的 Stop 保留外层 String Forall continuation）全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
+- [x] 补充反向嵌套组合：外层 Dictionary Forall 的每次迭代中执行内层 String Forall；内层字符串第二个字节触发 Stop。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterDictionaryForallContinuation`，验证内层字节 A 已正常迭代、字节 B 触发 Stop，stopped 捕获后外层字典继续处理下一 entry。
+- [x] 精确断言两轮外层 key/value、内层残留字节 A/B、stopped true、后续语句，以及 OperandStack、ExecutionStack/backing slots/context stack 清理。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 测试提交：`f9415cd21c1f2297507188d3b7e931164342f4a3`。
+- 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
