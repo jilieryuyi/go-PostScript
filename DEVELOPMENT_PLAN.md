@@ -18150,4 +18150,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户提供全量 Go 测试反馈；CI 结果忽略。
 - [x] 修复第 165 个元素回归中误引用第 164 个元素变量导致的 Go 编译错误；静态确认声明与引用一致。
 - [ ] 等待用户重新反馈全量 Go 测试结果；CI 结果忽略。
+- [x] 修复第 166 个元素回归中误引用第 164 个元素变量导致的 Go 编译错误；静态核对第 164、165、166 个测试函数的变量声明与引用均一致。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
