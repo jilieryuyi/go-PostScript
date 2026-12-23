@@ -17,9 +17,9 @@ Prove the VM access operators preserve the monotonic permission model: a later r
 - [x] Assert permitted transitions update access and preserve the operand.
 - [x] Assert forbidden transitions return an error, preserve the original access, and leave the complete operand stack unchanged.
 - [x] Reuse vm/vm_test.go; no production changes and no new test file.
-- [ ] Await user feedback for go test ./... -count=1 -v -timeout 300s; do not rerun tests already executed by the user.
-- Test commit: c43bbb741e6b591ce6345d311d4a327e89148d92.
-- Completion: implementation and static review complete; runtime validation pending (about 90%).
+- [x] User reported full `go test ./... -count=1 -v -timeout 300s` passed; runtime validation complete, no rerun performed.
+- Test commit: `c43bbb741e6b591ce6345d311d4a327e89148d92`.
+- Completion: 100%.
 
 ## Constraints
 
