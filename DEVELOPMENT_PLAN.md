@@ -20759,3 +20759,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态核验新增测试声明唯一，文件共 398 个顶层测试函数声明；源数组末尾为 5203、5214，Stop 目标与预期值为 5214。
 - [ ] 等待用户全量 Go 测试反馈；不重复执行已反馈通过的测试，忽略 CI。
 - **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。**
+
+
+## Increment 3402 — 六层嵌套 Array Forall 第 475 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 从第 474 个用例扩展第 475 个内层元素 Stop（5225），保留此前全部 466 个源元素并追加 5225。
+- [x] 沿用六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 复用现有 VM 回归测试文件；无新增测试文件、fixture 或生产代码修改。
+- [x] 静态核验新增测试声明唯一，文件共 399 个顶层测试函数声明；源数组末尾为 5214、5225，Stop 目标与预期值为 5225。
+- [ ] 等待用户全量 Go 测试反馈；Increment 3401 仍为 VALIDATION PENDING，不因继续指令自动标记验证通过；忽略 CI。
+- **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。**
