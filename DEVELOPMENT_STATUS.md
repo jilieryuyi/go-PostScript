@@ -6839,3 +6839,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - No production changes and no new test file; test added to existing `vm/vm_test.go`.
 - Test commit: `e136ec33d8a2eaa146a7b451f878635d1c4b4e2f`.
 - Increment 2764 awaits user full-suite validation; no local test execution and no CI-based claims.
+
+
+## 2026-12-23 — Increment 2764 verified; Increment 2765 implemented
+
+- User confirmed the full `go test ./... -count=1 -v -timeout 300s` suite passed for Increment 2764. Marked it 100% complete; did not rerun tests; CI ignored.
+- Increment 2765 audited `rcheck`/`wcheck` for procedures. The implementation reads the shared procedure Identity access mode; the existing access matrix covered Array, String, and Dictionary but not Procedure.
+- Extended `TestExecutableAndAccessCheckOperators` with valid identity-backed procedures in ReadWrite, ReadOnly, ExecuteOnly, and NoAccess modes. Expected rcheck/wcheck values are checked by the same matrix.
+- No production changes and no new test file; only existing `vm/vm_test.go` was extended.
+- Test commit: `d4b01950c921a67f2781af2015a9d6185c0bd5ab`.
+- Increment 2765 awaits user full-suite validation; no local test execution and no CI-based claims.
