@@ -66554,8 +66554,10 @@ func TestStopInsideNestedStringForallPreservesOuterLoopContinuation(t *testing.T
 	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		innerForall,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		// stopped restores the operand stack to the procedure-entry depth
-		// and pushes only its boolean result; preserve the Loop counter.
+		// stop leaves the interrupted Forall's current byte on the operand
+		// stack and pushes the stopped result; discard both, preserving the
+		// outer Loop counter for the following add.
+		{Kind: object.NameKind, Value: "pop", Executable: true},
 		{Kind: object.NameKind, Value: "pop", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.NameKind, Value: "add", Executable: true},
