@@ -10208,16 +10208,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
 
 
-## Increment 3393 — 六层嵌套 Array Forall 第 462 个实际内层元素 Stop
-- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 462 个实际内层元素 Stop（5159），保留此前全部 461 个源元素并在 5148 后追加 5159。
+## Increment 3393 — 六层嵌套 Array Forall 第 469 个序号 Stop（内层数组 462 项）
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 469 个序号 Stop（5159，内层数组 462 项），保留此前全部 461 个源元素并在 5148 后追加 5159。
 - [x] 沿用六层嵌套结构、21 轮外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
-- [x] 复用既有 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改；静态计数确认 innermost `innerSourceValues` 共 462 项，Stop 目标及最终栈值均为 5159。
+- [x] 复用既有 VM 回归测试文件，无新增测试文件、fixture 或生产代码修改；静态计数确认 innermost `innerSourceValues` 共 462 项，按既有回归序号体系命名为第 469 个用例，Stop 目标及最终栈值均为 5159。
 - [x] 完成历史序号审计：恢复缺失的第 468 个元素回归（5148，461 个内层源值），将本增量新增用例命名为第 469 个元素（5159，462 个内层源值），并消除重复的第 462 个测试函数声明。
 - [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不自行运行测试，不参考 CI。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
 
 ## 计划校准备注
-- 静态检查发现历史测试 3389–3392 虽分别命名为第 465–468 个元素，但对应 innermost `innerSourceValues` 实际长度分别为 458–461；新用例按真实数组序号命名为第 462 个元素。后续任务需单独统一历史测试名称和计划/日志描述，不改变既有测试行为。
+- 审计发现第 468 个测试曾缺失，且 3393 新增用例与既有第 462 个用例重名。3394 已恢复第 468 个（内层数组 461 项）并将 3393 用例唯一命名为第 469 个（内层数组 462 项）；后续保持序号、Stop 目标及源数组长度一致。
 
 
 ## Increment 3394 — 修复 Forall Stop 回归序号连续性与重复声明
