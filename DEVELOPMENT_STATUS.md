@@ -6701,3 +6701,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户重新运行全量 Go 测试；本地未执行，CI 忽略。
 - Fix commit: `348c7c0207e11448e1e1ab0a0f4a6d54612eadca`。
 - 完成度：夹具和断言修正完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2697 follow-up — outer stopped completion order / VALIDATION PENDING
+
+- [x] 根据用户反馈 operand 24 实际为 32、预期却为 false，重新追踪执行顺序：11 个内层 stopped 先各自压入 false 并执行 21..31；随后 `outerStoppedBody` 继续执行并压入 32；最后包裹整个 outerStoppedBody 的第 12 个（最外层）stopped 才压入 false，之后 repeatBody 执行 7。
+- [x] 修正两轮 repeat 的断言顺序：`1, 9, (false,21)..(false,31), 32, false, 7`。总深度仍为 54。
+- [x] 仅调整现有 vm/vm_test.go 的 expected sequence，无生产代码修改、无新增文件。
+- [ ] 等待用户重新运行全量 Go 测试；本地未执行，CI 忽略。
+- Fix commit: `2cf6f8109f8ed8970907a0639f86cb5654852644`。
+- 完成度：断言顺序修正完成，运行验证待反馈（约 95%）。
