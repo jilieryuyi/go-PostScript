@@ -8525,3 +8525,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 复用 `vm/vm_forall_stop_regression_test.go`，无生产代码修改、无新增测试文件；CI 忽略。
 - 已提交 main 并静态核对函数声明、数组末尾、触发值与预期栈终值。
 - 等待用户反馈全量 Go 测试结果；完成度 80%。
+
+
+## Increment 3107 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added the 129th inner Array forall stop element (1419) in the existing vm/vm_forall_stop_regression_test.go.
+- [x] Preserved the preceding 128 elements (11..1408), six-level nesting, and 21 outer iterations.
+- [x] Retained full operand-stack ordering/length and execution-stack cleanup/backing-slot/context-release assertions.
+- [x] Reused the existing VM regression test file; no production changes and no new test source file.
+- [ ] Focused VM regression and full go test ./... -count=1 -v -timeout 300s: pending user/local test feedback.
+- [ ] Update validation status after feedback; CI ignored.
+- Plan: docs/plans/2026-12-23-vm-nested-forall-stop-129th-element-increment-3107.md.
+- Completion: 80%.
