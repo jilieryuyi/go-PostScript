@@ -57705,17 +57705,11 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 		{Kind: object.NameKind, Value: "exit", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded by forall's exit.
 	}}
-	// Store the procedure as a value so load places it on the operand
-	// stack; embedding ProcedureKind directly would execute it before forall.
-	if err := context.UserDictionary.Put(
-		object.Object{Kind: object.NameKind, Value: "forallBody"},
-		forallBody,
-	); err != nil {
-		t.Fatal(err)
-	}
+	// A procedure literal is pushed as an operand by the interpreter.
+	// The following forall operator consumes it together with the array
+	// already left on the operand stack by repeatBody.
 	forallInvocation := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "forallBody"},
-		{Kind: object.NameKind, Value: "load", Executable: true},
+		forallBody,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	stoppedBody1 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
@@ -57818,6 +57812,13 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
 		if !reflect.DeepEqual(value, object.Object{}) {
 			t.Fatalf("execution backing slot %d retained repeat/forall/twelve-stopped marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after forall exit inside repeat = %p, want nil", context.ExecutionStack)
+	}
+}
+ve-stopped marker: %#v", index, value)
 		}
 	}
 	if context.ExecutionStack != nil {
