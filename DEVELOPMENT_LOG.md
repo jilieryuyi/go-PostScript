@@ -10234,4 +10234,4 @@
 - Each subtest checks the operand sequence, the true/false stopped results and sentinels, outer-loop continuation values, empty execution stack, cleared backing slots, and nil context execution-stack reference.
 - Reused the existing VM test file. No production code changes and no new test files. CI ignored.
 - Commits: `2377e2aac17666d916ebdf28f943f830a2cc4441`, `8547f9ab0ab45a6217cad56b546df1ef24627de7`.
-- Validation of the newly added cases awaits user feedback; no test command rerun.
+- User subsequently confirmed the full `go test ./... -count=1 -v -timeout 300s` run passed, validating these newly added cases. No test command rerun; CI ignored.
