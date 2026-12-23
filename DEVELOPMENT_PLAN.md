@@ -16205,9 +16205,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ### Increment 2931 — Six-level nested Array Forall / fourth-element Stop across six outer iterations
-- [ ] Add `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSixOuterIterations` to existing `vm/vm_test.go`.
-- [ ] Verify Stop on the fourth/final inner element 44 unwinds six nested Array Forall scopes and all six outer iterations resume (101, 202, 303, 404, 505, 606).
-- [ ] Keep inner fixture exactly [11, 22, 33, 44]; verify 11, 22, and 33 are consumed, 44 is retained at Stop, and assert exact OperandStack order, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Add `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSixOuterIterations` to existing `vm/vm_test.go`.
+- [x] Verify Stop on the fourth/final inner element 44 unwinds six nested Array Forall scopes and all six outer iterations resume (101, 202, 303, 404, 505, 606).
+- [x] Keep inner fixture exactly [11, 22, 33, 44]; verify 11, 22, and 33 are consumed, 44 is retained at Stop, and assert exact OperandStack order, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
+- [x] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
+- Completion: 100%.
+
+
+### Increment 2932 — Six-level nested Array Forall / first-element Stop across seven outer iterations
+- [ ] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSevenOuterIterations` to existing `vm/vm_test.go`.
+- [ ] Verify Stop on the first inner element 11 unwinds six nested Array Forall scopes and all seven outer iterations resume (101, 202, 303, 404, 505, 606, 707).
+- [ ] Keep inner fixture exactly [11, 22, 33, 44] and assert exact OperandStack order, seven stopped results, seven sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: implementation pending validation.
