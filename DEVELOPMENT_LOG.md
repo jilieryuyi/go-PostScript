@@ -10702,3 +10702,13 @@
 - 仅修改既有测试文件与开发日志；无生产代码修改、无新增测试文件。本轮未运行测试，等待用户反馈；CI 忽略。
 - 测试提交：`44931d08818fcdfaa5e8efedf2849f3f01016b8b`。
 - 完成度：80%（测试实现与静态检查完成，运行验证待反馈）。
+
+
+## 2026-12-23 — Increments 2876/2877 verified; Increment 2878 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2876 五层嵌套最外层 Array Forall continuation、Increment 2877 五层嵌套外层 String Forall continuation 均标记 VERIFIED / 100%，不重复执行测试，CI 忽略。
+- 新增 Increment 2878：五层嵌套 Array Forall 第三元素触发 Stop，验证外层 Dictionary Forall continuation。
+- 新增 `TestStopOnThirdElementInsideFiveLevelNestedArrayForallPreservesOuterDictionaryForallContinuation` 至既有 `vm/vm_test.go`；内层 11、22 被消费，33 触发 Stop、44 跳过，外层 Dictionary 的两个 key/value entry 均继续。
+- 精确断言 OperandStack 顺序、stopped=true、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 仅修改既有测试文件与开发日志；无生产代码修改、无新增测试文件。本轮未运行测试，等待用户反馈；CI 忽略。
+- 测试提交：`9e3395fae6a5f6988c5d782cf53e715769474205`。
+- 完成度：80%（测试实现与静态检查完成，运行验证待反馈）。
