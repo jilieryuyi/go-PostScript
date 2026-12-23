@@ -15239,3 +15239,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 不重复运行测试；CI 忽略。
 - 测试提交：7841c480d4f37e48cf93f66bc82a25fe5530c211。
 - 完成度：100%。
+
+
+## Increment 2843 — stop inside nested Array Forall preserves outer For
+
+- [x] 在现有 vm/vm_test.go 增加 TestStopInsideNestedArrayForallPreservesOuterForContinuation，覆盖内层 Array Forall 第二个元素触发 Stop、外层 For 继续下一轮。
+- [x] 精确断言两轮外层 For 计数、内层数组元素序列、stopped true、后续标记值、OperandStack 内容及 ExecutionStack/backing slots/context stack 清理。
+- [x] 全文件 Test 函数名静态扫描无重复；复用现有测试文件，不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈全量 go test ./... -count=1 -v -timeout 300s；本轮不自行运行。
+- 测试提交：d96a18bd3341156775f10307ce986e8ea33a0c3d。
+- 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
