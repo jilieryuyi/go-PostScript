@@ -1,0 +1,25 @@
+# Increment 2758 — read-only dictionary access compatibility
+
+## Context
+
+Dictionary access checks must distinguish readability from writability. `ReadOnly` dictionaries remain readable and executable where applicable, and should be accepted by `begin` and `forall`; only `ExecuteOnly` and `NoAccess` are unreadable.
+
+## Scope
+
+- Add regression coverage in the existing `vm/vm_test.go` for read-only dictionaries used with `begin` and `forall`.
+- Verify `begin` consumes its operand and pushes the dictionary, then permits normal `end`.
+- Verify `forall` visits the read-only dictionary entry.
+- Verify neither operator silently changes the dictionary's access mode.
+- Do not create a new test file; change production code only if the tests reveal a defect.
+
+## Status
+
+- [x] Increment 2757 full-suite validation recorded from user feedback; no test rerun.
+- [x] Reviewed dictionary access semantics: `ReadOnly` is readable; existing `begin` and `forall` checks reject only `ExecuteOnly` and `NoAccess`.
+- [x] Added `TestReadOnlyDictionaryAccessAllowsBeginAndForall` to `vm/vm_test.go`.
+- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`; do not rerun a test the user has already executed.
+- Completion: regression implementation complete; runtime validation pending (about 90%).
+
+## Constraints
+
+Develop directly on `main`. Keep related VM tests together in `vm/vm_test.go`. Avoid unnecessary test files. Ignore all CI results.
