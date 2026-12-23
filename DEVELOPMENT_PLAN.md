@@ -15728,3 +15728,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep coverage in the existing VM test file; no new test file or production-code change.
 - [ ] Await user-provided full-suite result; do not rerun preemptively. Ignore CI.
 - Status: implementation committed; validation pending (80%).
+
+
+## Increment 2889 — Five-level nested Array Forall first-element Stop preserves outer Loop continuation
+- [x] Extend the existing outer Loop / nested Array Forall Stop regression to five nested Array Forall scopes.
+- [x] Add `TestStopOnFirstElementInsideFiveLevelNestedArrayForallPreservesOuterLoopContinuation` to existing `vm/vm_test.go`.
+- [x] Verify Stop unwinding and cleanup of interrupted Forall operands before Loop counter progression and exit.
+- [x] Assert final Loop counter, execution stack cleanup, backing-slot clearing, and nil context execution stack.
+- [x] Keep coverage in the existing VM test file; no new test file or production-code change.
+- [ ] Await user-provided full-suite result; do not rerun preemptively. Ignore CI.
+- Status: implementation committed; validation pending (80%).
