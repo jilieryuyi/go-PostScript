@@ -9772,3 +9772,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - 专项计划：`docs/plans/2026-12-24-vm-forall-stop-346th-element-increment-3287.md`。
 - 测试提交：`d5ab7678759690504b82b4dfadd56295d9ae08c2`。
 - 完成度：约 90%（实现和静态检查完成，运行验证待反馈）。
+
+
+## Increment 3288 — 六层嵌套 Array forall 第 347 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 347 个内层元素 Stop（3817）回归，保留前 346 个源元素。
+- [x] 保留六层嵌套、外围 21 次迭代及操作数/执行栈/backing slots/context 清理断言。
+- [x] 复用同一 VM 回归测试文件，无新增测试文件或生产代码改动。
+- [ ] 等待用户反馈全量 Go 测试；CI 忽略。
+- 专项计划：`docs/plans/2026-12-24-vm-forall-stop-347th-element-increment-3288.md`。
+- 测试提交：`d4ed89df892ebd355dbb4684dac80fe22b8e97ba`。
+- 完成度：约 90%（实现和静态检查完成，运行验证待反馈）。
