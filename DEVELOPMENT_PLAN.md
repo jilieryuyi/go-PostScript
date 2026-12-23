@@ -15257,6 +15257,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 正常完成的首个 Array Forall 迭代显式 pop 当前元素，避免污染外层 Loop 计数器；Stop 分支跳出回调，不执行该 pop。
 - [x] 精确断言最终 Loop 计数、OperandStack、ExecutionStack/backing slots/context stack 清理；全文件测试函数名静态扫描无重复。
 - [x] 复用现有 vm/vm_test.go，不修改生产代码，不新增测试文件；忽略 CI。
+- [x] 用户确认全量 go test ./... -count=1 -v -timeout 300s 全部通过；Increment 2844 验收完成。
+- [x] 测试提交：e2a151c36d7ed4e1fb72846e04725f48efe72f65（注释修订：a83b0958bd8906a989aed99dbd65b1009f0e333f）。
+- 完成度：100%。
+
+
+## Increment 2845 — Stop on first Array Forall element preserves outer Repeat
+
+- [x] 在现有 vm/vm_test.go 增加 TestStopOnFirstElementInsideNestedArrayForallPreservesOuterRepeatContinuation。
+- [x] 覆盖内层 Array Forall 首个元素立即触发 Stop（不经过任何正常迭代清理分支），stopped 捕获后外层 Repeat 仍完成第二轮。
+- [x] 精确断言每轮中断时残留的首元素、stopped true、后续标记值及 OperandStack/ExecutionStack/backing slots/context stack 清理。
+- [x] 全文件测试函数名静态扫描无重复；复用现有 vm/vm_test.go，无生产代码修改、无新增测试文件；忽略 CI。
 - [ ] 等待用户反馈全量 go test ./... -count=1 -v -timeout 300s；本轮不自行运行。
-- 测试提交：e2a151c36d7ed4e1fb72846e04725f48efe72f65（注释修订：a83b0958bd8906a989aed99dbd65b1009f0e333f）。
+- 测试提交：d0198564509a0f406f40fc25739fcc704ded995b。
 - 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
