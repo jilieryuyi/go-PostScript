@@ -57815,8 +57815,8 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 		{Kind: object.IntegerKind, Value: int64(30)},
 		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(31)},
-		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(32)},
+		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(7)},
 		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.IntegerKind, Value: int64(9)},
@@ -57842,8 +57842,8 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 		{Kind: object.IntegerKind, Value: int64(30)},
 		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(31)},
-		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(32)},
+		{Kind: object.BooleanKind, Value: false},
 		{Kind: object.IntegerKind, Value: int64(7)},
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
