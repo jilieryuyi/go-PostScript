@@ -14438,7 +14438,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：修正已提交，等待测试反馈（约 95%）。
 
 ## Increment 2782 — 嵌套 executable array 执行预算与部分进度审计
-- [x] 审查 Execute 步骤计数、budget exhaustion 退出和延迟清理；确认每个 executable array 与其执行子对象分别计费。
+- [x] 审查 Execute 步骤计数、预算耗尽退出和延迟清理；确认嵌套数组对象及子对象分别计费。
+- [x] 新增 `TestExecuteNestedArrayBudgetExhaustionPreservesProgressAndAllowsReuse`，验证精确步骤数、已完成 operand effects、pending work/backing slots 清理、guard/context 恢复及预算扩容后的解释器重用。
+- [x] 无生产代码修改；复用现有 `vm/vm_test.go`，无新增测试文件。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复运行。
+- 计划：`docs/plans/2026-12-23-vm-nested-array-execution-budget-audit-increment-2782.md`。
+- 测试提交：`2679cd9c1b3b630714220b8138bebd006aca1bcc`。
+- 完成度：100%。
+
+
 - [x] 对照既有 callback budget、nested expansion overflow、budget exhaustion cleanup 和 interpreter reuse 测试。
 - [x] 识别嵌套数组特有的预算边界缺口：预算恰好耗尽在第一个嵌套子对象之后时，应保留已完成前缀及子对象，清理嵌套后续兄弟和外层尾部对象。
 - [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedArrayBudgetExhaustionPreservesProgressAndAllowsReuse`，覆盖精确步骤数、剩余预算、operand effects、pending work/backing slots 清理、guard/context 恢复，以及扩容后同一解释器继续执行且不重放已丢弃对象。
@@ -14449,7 +14457,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：回归已提交，等待测试反馈（约 90%）。
 
 ## Increment 2783 — 嵌套可执行数组错误后部分执行结果与恢复边界审计
-- [ ] 审计 nested executable array 在运行期遇到 undefined name、operator error 时，已完成操作数结果、数组对象保留策略与执行栈清理的一致性。
+- [x] 审查 Execute 普通语言错误与 operator error 的处理：已完成 operand effects 保留，延迟清理清空 pending execution work 并恢复 context/guard。
+- [x] 对照 NoAccess、overflow、budget exhaustion 和已有普通/operator error 测试，识别缺失的嵌套数组运行期错误回归。
+- [x] 新增 `TestExecuteNestedExecutableArrayRuntimeErrorsPreserveProgressAndAllowReuse`，覆盖 undefined name 与 operator error；验证嵌套前缀结果保留、待执行兄弟及外层尾部不重放、backing slots 清理、guard/context 恢复和同一 Interpreter 重用。
+- [x] 无生产代码修改；复用现有 `vm/vm_test.go`，无新增测试文件。
+- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复运行此前已通过的测试，忽略 CI。
+- 计划：`docs/plans/2026-12-23-vm-nested-array-error-recovery-audit-increment-2783.md`。
+- 测试提交：`7fa553015a58d9b9373a10c4239831902469ae4c`。
+- 完成度：约 85%，等待测试反馈。
+
+
 - [ ] 对照 NoAccess、overflow、budget exhaustion 三类失败，检查错误类别不同是否导致意外重放或丢失已完成工作。
 - [ ] 检查同一 interpreter 在修复输入/程序后重用时，不重复执行已完成对象。
 - [ ] 仅在发现具体缺口时补充现有 `vm/vm_test.go`，不新增测试文件。
@@ -14459,7 +14476,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：计划阶段（0%）。
 
 ## Increment 2781 — VM executable array 嵌套扩展失败原子性审计
-- [ ] 审查 executable Array 展开过程中嵌套数组扩展失败时的 execution stack rollback 行为。
+- [x] 审查嵌套 executable array 展开失败时的 execution stack rollback、NoAccess 权限拒绝及 pending work 清理。
+- [x] 新增回归验证已完成前缀与被拒绝数组对象均按语义保留，并验证 execution backing slots 清理、guard/context 恢复及 Interpreter 重用。
+- [x] 根据首次反馈修正测试预期：失败展开时原始 executable array 本身会恢复到 operand stack；修正后用户反馈全量测试通过。
+- [x] 无生产代码修改；测试集中在现有 `vm/vm_test.go`，无新增测试文件。
+- 计划：`docs/plans/2026-12-23-vm-executable-array-nested-expansion-atomicity-increment-2781.md`。
+- 测试提交：`feeee8613ada791febfded2328671030c7061c6d`；断言修正：`96cc1e88985fc9175e04a3662870baebdfac638d`。
+- 完成度：100%。
+
+
 - [ ] 验证嵌套普通视图的权限拒绝、栈容量不足和 malformed 子对象不会留下部分排队的执行对象。
 - [ ] 验证失败后 operand stack、execution stack、execution guard 和 interpreter reuse 状态。
 - [ ] 对照现有 `vm/vm_test.go` 中 executable-array expansion、nested overflow、NoAccess 和错误恢复测试，识别真实缺口。
