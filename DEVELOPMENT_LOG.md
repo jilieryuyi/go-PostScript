@@ -11097,3 +11097,11 @@
 - 复核用户反馈全量测试通过后，发现 Increment 2925 从第三元素测试复制时将内层 fixture 错误替换成 [11, 22, 44, 44]，因此 Stop 条件 44 可能在第三项触发，不能证明第四项 Stop。
 - 已修正 `vm/vm_test.go` 中 Increment 2925 的内层数组为 [11, 22, 33, 44]，确保 44 只在第四项出现。修正提交：`0ab68575b0329aa49f99089b4a678052e9c7a518`。
 - 因用户先前的全量测试发生在该修正之前，不能据此验收修正后的 Increment 2925；等待用户重新提供全量测试结果，不自行重复执行。CI 忽略。
+
+
+## 2026-12-23 — Increment 2925 verified; Increment 2926 implemented
+- 用户确认修正后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2925（六层嵌套 Array Forall 第四/最后元素 44 Stop，四个外层迭代）标记 VERIFIED / 100%，不重复运行测试，CI 忽略。
+- 新增 Increment 2926：`TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesFourOuterIterations`，将既有三外层迭代的首元素 Stop 覆盖扩展到四个外层源值 101、202、303、404。
+- 保持内层 fixture 为 [11, 22, 33, 44]，仅以首元素 11 作为 Stop 条件；断言四轮 OperandStack 精确顺序、stopped=true、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 复用现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；本轮不运行测试，等待用户全量验收；CI 忽略。
+- Increment 2926 完成度：80%（测试已添加，静态审查完成，运行验证待用户反馈）。
