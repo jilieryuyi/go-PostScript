@@ -10506,3 +10506,10 @@
 - 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterStringForallContinuation`，覆盖精确 OperandStack、ExecutionStack/backing slots/context stack 清理。
 - 无生产代码修改、无新增测试文件；Increment 2838 等待用户全量测试反馈，本轮未自行运行。CI 忽略。
 - 测试提交：`c4b9b554c1890bb20b50fba0faaf30b6ca478e12`。
+
+## 2026-12-23 — Increment 2839 implemented
+- 继续扩展 Forall 嵌套 Stop continuation 矩阵，新增 String Forall 内层、Repeat 外层的交叉组合。
+- 外层 Repeat 执行两轮；每轮内层字符串 `AB` 的第二字节触发 Stop，验证 stopped 捕获后 Repeat 仍继续并运行后续操作数。
+- 新增测试 `TestStopInsideNestedStringForallPreservesOuterRepeatContinuation` 至既有 `vm/vm_test.go`，覆盖精确 operand stack 与 execution stack/backing slots/context stack 清理。
+- 未新增测试文件、未修改生产代码；全文件测试函数名静态扫描无重复；本轮未自行运行测试，等待用户全量测试反馈。CI 忽略。
+- 测试提交：`8d60d01178daddf1ccbeb6391aa8db2fb0fc7ad9`。
