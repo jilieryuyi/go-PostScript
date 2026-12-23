@@ -10629,3 +10629,11 @@
 - 仅修改现有测试文件与计划/状态/日志，无生产代码修改、无新增测试文件；忽略 CI。
 - Increment 2870 实现完成，等待用户提供全量 `go test ./... -count=1 -v -timeout 300s` 结果；本轮未自行运行。
 - 完成度：80%（实现与静态检查完成，运行验证待反馈）。
+
+
+## 2026-12-23 — Correct Increment 2869 third-element Stop operand expectation
+- 用户反馈全量测试中两个用例的实际 OperandStack 深度分别为 12 和 13，而原断言分别期望 16 和 17。
+- 核对当前远端 main：`TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOutermostContinuation` 已明确断言 12 项，和反馈的实际深度一致；该处不需再改动，报告中的 want 16 与当前远端文件不一致，需确保本地 checkout 同步 main。
+- 修正 `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterExecutableArrayContinuation`：预期由 17 项调整为 13 项。两轮迭代中 11、22 已被回调 pop 消费，Stop 在 33 触发时不应将 11、22 保留在 OperandStack 预期中。
+- 保留 101/202 外层迭代、31/41 嵌套迭代、33、stopped=true、97 及末尾 sentinel 909 的顺序断言，并保留执行栈清理断言。
+- 仅修改既有 `vm/vm_test.go` 与开发状态/日志；无生产代码修改、无新增测试文件；不自行运行测试，等待用户反馈；CI 忽略。
