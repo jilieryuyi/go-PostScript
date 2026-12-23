@@ -43666,18 +43666,14 @@ func TestExecuteNestedExecutableArrayForallErrorRestoresControlScopeAndAllowsReu
 			{Kind: object.IntegerKind, Value: int64(27854)}, // Must not run after the nested error.
 		}),
 	}
-	forallBody := object.Object{
-		Kind:       object.ArrayKind,
-		Executable: true,
-		Value: object.ArrayFrom([]object.Object{
-			{Kind: object.NameKind, Value: "pop", Executable: true},
-			{Kind: object.IntegerKind, Value: int64(27852)},
-			{Kind: object.NameKind, Value: "dict", Executable: true},
-			{Kind: object.NameKind, Value: "begin", Executable: true},
-			nested,
-			{Kind: object.IntegerKind, Value: int64(27855)}, // Must not run after the nested error.
-		}),
-	}
+	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(27852)},
+		{Kind: object.NameKind, Value: "dict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		nested,
+		{Kind: object.IntegerKind, Value: int64(27855)}, // Must not run after the nested error.
+	}}
 	source := object.Object{
 		Kind: object.ArrayKind,
 		Value: object.ArrayFrom([]object.Object{
@@ -43769,6 +43765,8 @@ func TestExecuteNestedExecutableArrayRepeatErrorRestoresControlScopeAndAllowsReu
 		}),
 	}
 	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		// repeat consumes this procedure and the preceding count before scheduling
+		// its children; keeping it a ProcedureKind is essential to exercise marker cleanup.
 		{Kind: object.IntegerKind, Value: int64(27842)},
 		{Kind: object.NameKind, Value: "dict", Executable: true},
 		{Kind: object.NameKind, Value: "begin", Executable: true},
