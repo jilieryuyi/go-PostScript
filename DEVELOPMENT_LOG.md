@@ -10534,3 +10534,9 @@
 - 新增 `TestStopInsideNestedArrayForallPreservesOuterRepeatContinuation` 至现有 `vm/vm_test.go`，覆盖精确 OperandStack、ExecutionStack/backing slots/context stack 清理。
 - 无生产代码修改、无新增测试文件；全文件测试函数名静态扫描无重复。本轮未自行运行测试，等待用户反馈。CI 忽略。
 - 测试提交：`7841c480d4f37e48cf93f66bc82a25fe5530c211`。
+
+## 2026-12-23 — Fix Increment 2841 regression test stack underflow
+- 根据用户反馈，`TestStopInsideNestedStringForallPreservesOuterLoopContinuation` 在 `add` 处栈下溢。定位为测试清理错误：`stopped` 将 operand stack 恢复到过程入口深度后仅压入一个布尔值，原先四次 `pop` 误删外层 Loop 计数器。
+- 将四次 `pop` 修正为一次，只移除 `stopped` 的布尔结果，保留计数器供后续 `add` 使用。未修改生产代码。
+- 全文件测试函数名静态扫描无重复；本轮未自行运行测试，等待用户重新反馈。CI 忽略。
+- 修复提交：`17bc61f54714853bf055b8cfeb1a605a0912f047`。
