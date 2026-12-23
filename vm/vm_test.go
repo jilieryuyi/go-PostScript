@@ -63047,11 +63047,11 @@ func TestExecuteNestedExecutableArrayErrorUnwindsDeepStoppedScopesAndAllowsReuse
 }
 
 func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsDeepStoppedScopesAndAllowsReuse(t *testing.T) {
-	const budget int64 = 64
+	const budget uint64 = 64
 	for _, depth := range []int{3, 6, 12} {
 		depth := depth
 		t.Run(fmt.Sprintf("depth_%d", depth), func(t *testing.T) {
-			context, err := NewExecutionContext(128, 4, int(budget))
+			context, err := NewExecutionContext(128, 4, budget)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -63102,7 +63102,7 @@ func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsDeepStoppedScopesAnd
 			if !errors.Is(err, ErrExecutionLimit) {
 				t.Fatalf("nested-array execution at stopped depth %d = %v, want ErrExecutionLimit", depth, err)
 			}
-			if got := context.Steps(); got != int(budget) {
+			if got := context.Steps(); got != budget {
 				t.Fatalf("steps after depth-%d budget exhaustion = %d, want %d", depth, got, budget)
 			}
 			if got := context.RemainingBudget(); got != 0 {
@@ -63150,8 +63150,8 @@ func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsDeepStoppedScopesAnd
 			}}); err != nil {
 				t.Fatalf("depth-%d interpreter reuse after budget extension: %v", depth, err)
 			}
-			if got := context.Steps(); got != int(budget)+1 {
-				t.Fatalf("steps after depth-%d interpreter reuse = %d, want %d", depth, got, int(budget)+1)
+			if got := context.Steps(); got != budget+1 {
+				t.Fatalf("steps after depth-%d interpreter reuse = %d, want %d", depth, got, budget+1)
 			}
 			if got := context.RemainingBudget(); got != 1 {
 				t.Fatalf("remaining budget after depth-%d interpreter reuse = %d, want 1", depth, got)
