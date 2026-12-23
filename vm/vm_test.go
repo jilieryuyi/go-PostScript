@@ -60639,7 +60639,6 @@ func TestDictionaryLengthMetadataAvailableAcrossAccessModes(t *testing.T) {
 						t.Fatal(err)
 					}
 				}
-				beforeOperands := cloneObjectSliceForTest(context.OperandStack.values)
 				beforeLength, beforeCapacity, beforeAccess := dictionary.Len(), dictionary.Capacity(), dictionary.Access()
 				err = operator.run(context)
 				if err != nil {
