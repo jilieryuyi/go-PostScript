@@ -13181,3 +13181,9 @@
 - Increment 3371 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 447 个内层元素 Stop（4917），由第 446 个测试扩展，保留 4906 并追加 4917。
 - 沿用六层嵌套结构、21 次外围迭代、OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言；静态核验完成。
 - 无新增测试文件、fixture 或生产代码修改。Increment 3371 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；CI 忽略。
+
+## 2026-12-24 — Increment 3371 verification and Increment 3372 implementation
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，将 Increment 3371（第 447 个内层元素 Stop，4917）更新为 VERIFIED / 100%；未重复执行测试，CI 忽略。
+- Increment 3372 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 448 个内层元素 Stop（4928），由第 447 个测试扩展，保留 4917 并追加 4928。
+- 沿用六层嵌套结构、21 次外围迭代、OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言；静态核验完成。
+- 无新增测试文件、fixture 或生产代码修改。Increment 3372 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；CI 忽略。
