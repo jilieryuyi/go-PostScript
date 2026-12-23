@@ -16193,3 +16193,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: implementation pending validation.
+
+
+### Increment 2930 — Six-level nested Array Forall / third-element Stop across six outer iterations
+- [ ] Add `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesSixOuterIterations` to existing `vm/vm_test.go`.
+- [ ] Verify Stop on the third inner element 33 unwinds six nested Array Forall scopes and all six outer iterations resume (101, 202, 303, 404, 505, 606).
+- [ ] Keep inner fixture exactly [11, 22, 33, 44]; verify 11 and 22 are consumed, 33 is retained at Stop, and assert exact OperandStack order, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
+- [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
+- Completion: implementation pending validation.
