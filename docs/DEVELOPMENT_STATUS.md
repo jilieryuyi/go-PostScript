@@ -9791,3 +9791,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 等待用户反馈本次全量 Go 测试；忽略 CI。
 - 测试提交：`26b1f8eaa5298b3cc38c6e4bb27eb51f6a23ad4d`。
 - 状态：回归用例完成，运行验证待反馈；完成度约 90%。
+
+## Increment 2837 — 嵌套 Dictionary forall stop 保留外层 Dictionary forall
+- [x] 在既有 `vm/vm_test.go` 增加嵌套 Dictionary forall 的 stop continuation 回归。
+- [x] 验证内层 stop 被 stopped 捕获后，外层 Dictionary forall 的两个条目均继续执行；核对操作数顺序、执行栈清理、backing slots 清零和 context 执行栈引用恢复。
+- [x] 未新增测试文件、fixture 或生产代码。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。
+- 状态：完成；完成度 100%。
+
+## Increment 2838 — 嵌套 Dictionary forall stop 保留外层 Procedure forall
+- [x] 在既有 `vm/vm_test.go` 增加内层 Dictionary forall stop、外层 Procedure forall continuation 回归。
+- [x] 验证外层 Procedure 的两个元素均继续执行，内层 stop 被捕获，操作数顺序及执行栈/backing slots/context 引用清理正确。
+- [x] 未新增测试文件、fixture 或生产代码。
+- [ ] 等待用户全量 Go 测试反馈；不重复执行上一轮已通过的测试，忽略 CI。
+- 状态：实现及静态检查完成，运行验证待反馈；完成度约 90%。
