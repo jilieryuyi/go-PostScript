@@ -10200,3 +10200,12 @@
 - Removed only that orphaned fragment; retained the complete test body and its closing braces.
 - No production code or new test files. Awaiting user full-suite result; CI ignored.
 - Fix commit: 3a5cc83b50a208070219dcbb0381fe468beab7fc.
+
+
+## 2026-12-23 — Increment 2697: correct stopped nesting semantics
+
+- User reported operand depth 56 versus the incorrect expected 6. Re-reading `operatorExit` and `ExecutionStack.removeNearestMarker` established that exit removes the nearest loop/forall marker and work above it, but does not remove stopped markers below it. Those stopped scopes finish normally, each pushing `false` and running its sentinel.
+- The fixture had thirteen stopped scopes, not twelve: the outer stopped invocation plus the stopped operator in `outerStoppedBody` plus the stoppedBody11..1 chain. Replaced the extra stopped operator in `outerStoppedBody` with `exec`, preserving procedure execution while making the total exactly twelve.
+- Updated the expected sequence for each repeat iteration to `[1, 9, false, 21, ..., false, 32, 7]`; total depth 54 over two iterations.
+- Only existing `vm/vm_test.go` changed; no production changes or new test files. Awaiting user full-suite feedback; CI ignored.
+- Commit: `348c7c0207e11448e1e1ab0a0f4a6d54612eadca`.
