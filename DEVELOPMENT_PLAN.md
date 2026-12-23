@@ -17215,3 +17215,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 已提交到 main；完成源码结构与元素数量静态核对。
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已报告通过的测试，CI 结果忽略。
 - 完成度：实现完成，运行验证待反馈（80%）。
+
+
+### Increment 3027 — 用户反馈验证通过
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第四十九个元素 Stop（539）回归及第四十七、第四十八元素用例序号修正均通过验证。
+- [x] Increment 3027 更新为 VERIFIED / 100%；不重复执行测试，CI 结果忽略。
+
+## Increment 3028 — 六层嵌套 Array Forall 第五十个元素 Stop 跨二十一轮外围迭代
+- [x] 在第四十九元素 Stop 用例基础上新增第五十个元素触发 Stop 的相邻边界回归；内层数组包含前四十九个 11 的倍数（11..539）并追加 550，确保实际第 50 个元素触发 Stop。
+- [x] 保持六层嵌套 Array Forall 与二十一轮外围迭代，验证 168 个 OperandStack 对象、stopped 标记、sentinel 97、ExecutionStack 清理、backing slots 清零和 context 引用释放。
+- [x] 测试继续集中在 `vm/vm_test.go`；不新增测试文件，不修改生产代码。
+- [x] 已提交到 main；完成源码结构与元素数量静态核对。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已报告通过的测试，CI 结果忽略。
+- 完成度：实现完成，运行验证待反馈（80%）。
