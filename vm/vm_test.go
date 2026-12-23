@@ -31993,6 +31993,56 @@ func TestForallDictionaryInitialSchedulingAtExactCapacityPreservesPendingWork(t 
 	}
 }
 
+func TestForallDictionaryExecutionStackOverflowPreservesPendingWork(t *testing.T) {
+	dictionary, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := object.Object{Kind: object.LiteralNameKind, Value: "pending"}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(8501)}
+	if err := dictionary.Put(key, value); err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(4, 2, 80)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stack, err := NewExecutionStack(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = stack
+	pending := object.Object{Kind: object.IntegerKind, Value: int64(8502)}
+	if err := stack.Push(pending); err != nil {
+		t.Fatal(err)
+	}
+	composite := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(8503)},
+	}}
+	for _, operand := range []object.Object{composite, procedure} {
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	beforeOperands := cloneObjectSliceForTest(context.OperandStack.values)
+	beforeExecution := cloneObjectSliceForTest(stack.values)
+	beforeBacking := stack.values[:cap(stack.values)]
+
+	if err := operatorForall(context); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("operatorForall dictionary error = %v, want ErrStackOverflow", err)
+	}
+	if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+		t.Fatalf("dictionary forall operands changed on execution overflow: got %#v, want %#v", context.OperandStack.values, beforeOperands)
+	}
+	if !reflect.DeepEqual(stack.values, beforeExecution) {
+		t.Fatalf("pending execution work changed on dictionary forall overflow: got %#v, want %#v", stack.values, beforeExecution)
+	}
+	if got := beforeBacking[1]; !reflect.DeepEqual(got, object.Object{}) {
+		t.Fatalf("dictionary forall overflow wrote into unused execution slot: %#v", got)
+	}
+}
+
 func TestForallSingleValueIterationOverflowPreservesCurrentValue(t *testing.T) {
 	tests := []struct {
 		name  string
