@@ -15356,25 +15356,35 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 ## Increment 2851 — Triple-nested Array Forall first-element Stop unwinding
 
 - [x] 在现有 `vm/vm_test.go` 增加 `TestStopOnFirstElementInsideTripleNestedArrayForallPreservesOutermostArrayForallContinuation`。
-- [x] 构造三层 Array Forall，每层两个元素；最内层首元素立即触发 Stop，中间层 Forall 被展开，最外层 stopped 捕获后继续处理第二个元素。
+- [x] 构造三层 Array Forall，每层两个元素；中间层显式执行内层过程（`exec`），最内层首元素触发 Stop，最外层 stopped 捕获后继续处理第二个元素。
 - [x] 精确断言最外层两轮、中间层与内层当前元素、stopped true、标记值 96，以及 OperandStack/ExecutionStack/backing slots/context stack 清理。
 - [x] 复用现有测试文件；无生产代码修改、无新增测试文件；忽略 CI。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- [x] 修复测试构造：ProcedureKind 不会自动执行，在嵌套 Forall body 中追加显式 `exec`，确保 Stop 实际发生在三层嵌套循环内。
+- [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
 - 计划归档：`docs/plans/2026-12-23-triple-nested-array-forall-first-stop-increment-2851.md`。
-- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
-## Increment 2851 — VERIFIED / 100%
+- 完成度：测试构造已修复，运行验证待反馈（约 95%）。
+## Increment 2851 — revalidation pending (test setup corrected)
 
 - [x] 用户确认 `go test ./... -count=1 -v -timeout 300s` 全部通过；三层嵌套 Array Forall 最内层首元素 Stop 后最外层 continuation 回归验收。
 - [x] 不重复运行全量测试；CI 忽略。
 - 测试提交：`5b6e0aa7366beeb3dcb3a16b544df84e66dfd0d5`。
 - 完成度：100%。
 
-## Increment 2852 — Four-level nested Array Forall first-element Stop unwinding
+## Increment 2852 — Four-level nested Array Forall first-element Stop unwinding (revalidation pending)
 
 - [x] 在现有 `vm/vm_test.go` 增加 `TestStopOnFirstElementInsideFourLevelNestedArrayForallPreservesOutermostContinuation`。
-- [x] 构造四层 Array Forall，每层两个元素；最内层首元素立即触发 Stop，三个内层回调层级展开，最外层 stopped 捕获后继续第二个元素。
+- [x] 构造四层 Array Forall，每层两个元素；三个嵌套过程均显式通过 `exec` 调用，最内层首元素触发 Stop，最外层 stopped 捕获后继续第二个元素。
 - [x] 精确断言两轮最外层元素、三个活动内层值、stopped true、标记值 97，以及 OperandStack/ExecutionStack/backing slots/context stack 清理。
 - [x] 复用现有测试文件；无生产代码修改、无新增测试文件；忽略 CI。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- [x] 修复测试构造：在两层嵌套过程体中追加显式 `exec`，确保四层 Forall 确实执行到最内层 Stop。
+- [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
 - 计划归档：`docs/plans/2026-12-23-four-level-nested-array-forall-first-stop-increment-2852.md`。
-- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+- 完成度：测试构造已修复，运行验证待反馈（约 95%）。
+
+
+## Follow-up — nested Forall Stop test invocation correction
+
+- [x] 根据用户报告定位根因：`ProcedureKind` 在 VM 中作为过程对象压入 OperandStack，不会在嵌套过程体内自动调用；原测试缺少显式 `exec`，因此没有真正执行下一层 Forall，导致 OperandStack 深度与预期不符。
+- [x] Increment 2851 的 middle body 增加 `exec`；Increment 2852 的 level3/level2 body 均增加 `exec`。
+- [x] 仅修复测试构造，没有修改生产代码；继续复用 `vm/vm_test.go`，忽略 CI。
+- [ ] 等待用户重新运行全量测试确认。
