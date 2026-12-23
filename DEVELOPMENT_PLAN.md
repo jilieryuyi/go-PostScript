@@ -15761,3 +15761,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] After `stopped` returns, push a sentinel and execute `exit`; assert all five interrupted Forall elements, the true stopped result, and the sentinel remain in exact order.
 - [x] This directly proves execution resumed inside the outer Loop after Stop, without assuming internal operand-stack cleanup counts.
 - [ ] Await user-provided full-suite validation; CI ignored.
+
+
+## Increment 2891 — Six-level nested Array Forall first-element Stop preserves outer String Forall continuation
+- [x] Extend the existing five-level outer String Forall regression to six nested Array Forall scopes.
+- [x] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesOuterStringForallContinuation` to existing `vm/vm_test.go`.
+- [x] Verify both String Forall character iterations continue after the six-level nested Stop path, preserving each stopped result and sentinel.
+- [x] Assert exact operand order, execution stack cleanup, backing-slot clearing, and nil context execution stack.
+- [x] Keep the test in the existing VM test file; no production-code change or new test file.
+- [ ] Await user-provided full-suite result; do not rerun preemptively. Ignore CI.
+- Status: implementation committed; validation pending (80%).
