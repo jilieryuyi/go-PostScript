@@ -14644,9 +14644,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 ## Increment 2799 — execution-budget exhaustion through deep stopped scopes
 - [x] 用户确认 Increment 2798 深度 3/6/12 stopped marker + nested executable-array ErrUndefinedName 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2798 标记为 100%，不重复执行。
 - [x] 对照现有 nested executable-array budget exhaustion 与 Increment 2797/2798 深层 stopped marker panic/普通错误回归，识别预算耗尽跨越多层 stopped marker 的组合覆盖缺口。
-- [ ] 在现有 `vm/vm_test.go` 新增 depth 3/6/12 表驱动预算耗尽回归。
-- [ ] 覆盖 ErrExecutionLimit、steps/budget 计数、已完成 operand prefix、dictionary rollback、execution stack/backing slots 清理、caller sentinel 恢复、guard 释放及扩充预算后的 Interpreter 重用。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsDeepStoppedScopesAndAllowsReuse`，使用 depth 3/6/12 子测试。
+- [x] 覆盖 ErrExecutionLimit、steps/remaining-budget 计数、嵌套数组已完成前缀、dictionary rollback、execution stack/backing slots 清理、caller sentinel 恢复、guard 释放及扩充预算后的 Interpreter 重用。
 - [x] 不新增测试文件；CI 忽略。
 - [ ] 等待用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行已反馈通过的测试。
 - 计划归档：`docs/plans/2026-12-23-vm-deep-stopped-budget-increment-2799.md`。
-- 完成度：计划与缺口审查完成，测试实现待提交（约 25%）。
+- 测试提交：`15b218365a773f457b1ff1bbf45c6ab9e795d7e4`。
+- 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
