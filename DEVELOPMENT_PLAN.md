@@ -14808,3 +14808,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 不新增测试文件；无生产代码修改；忽略 CI。
 - [ ] 等待用户反馈新增回归后的全量 Go 测试；不自行重复执行。
 - 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
+
+## Increment 2810 — nested executable-array budget exhaustion across Repeat, Forall and Loop scopes
+- [x] 在 Increment 2809 的 Repeat+Forall+Stopped 回归基础上继续检查三层控制流组合，识别 Repeat continuation、Forall iteration 与 Loop continuation 同时活跃时 nested executable-array 扩展耗尽预算的覆盖缺口。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsRepeatForallLoopScopesAndAllowsReuse`，覆盖 Repeat 内执行 Forall，Forall body 再进入 Loop，并在 Loop body 的 nested executable array 扩展期间耗尽预算。
+- [x] 静态审查精确 steps/remaining budget、数组部分结果顺序、Repeat/Forall/Loop continuation 及 backing slots 清理、caller stack/sentinel 恢复、guard 释放和扩充预算后的 Interpreter reuse。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] Increment 2809 与本 Increment 的全量 Go 测试反馈待用户提供；不自行重复执行。
+- 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
