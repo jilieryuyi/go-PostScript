@@ -6659,3 +6659,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户重新运行全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 忽略。
 - Fix commit: `a1c4483ab98be765e8dda640f051260016189db1`。
 - 完成度：测试夹具修复完成，运行验证待反馈（约 85%）。
+
+
+## Increment 2697 — restore direct procedure-literal argument / VALIDATION PENDING
+
+- [x] 根据用户再次反馈的实际值（operand 0 仍是 Array）重新审查 VM 的 Execute 调度语义，发现前一轮“嵌入的 ProcedureKind 会立即执行”的诊断错误。
+- [x] Execute 对程序中的 procedure literal 会将其压入 operand stack；只有显式执行/调度路径才展开 procedure。故 forallInvocation 应直接包含 forallBody 过程字面量，随后执行 forall，由 forall 消费栈顶过程与此前压入的数组。
+- [x] 撤销前一轮多余的 userdict/load fixture 改动，恢复直接 procedure literal 参数；保持既有数组输入、十二层 stopped、repeat 两轮及 [1,9,7] 预期。
+- [x] 仅修改现有 vm/vm_test.go 测试夹具；无生产代码修改、无新增文件。
+- [ ] 等待用户重新运行全量 go test ./... -count=1 -v -timeout 300s；本地未执行，CI 忽略。
+- Fix commit: b84deb210825f98bcc125c06fd0147378fef19bd。
+- 完成度：夹具修正和调度语义静态核对完成，运行验证待反馈（约 85%）。
