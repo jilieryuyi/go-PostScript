@@ -19,7 +19,9 @@ Verify that Stop on the second element of the innermost Array Forall unwinds all
 ## Progress
 - [x] Increment 2862 accepted from user-provided full-suite result; no redundant test rerun.
 - [x] Reviewed existing first-element outer-For coverage and second-element outer-Repeat coverage to isolate the missing combination.
-- [ ] Add focused regression to existing `vm/vm_test.go`.
-- [ ] Review exact operand sequence and cleanup assertions.
-- [ ] Await user-provided full-suite result; do not rerun preemptively.
-- Status: planned; implementation pending (20%).
+- [x] Added `TestStopOnSecondElementInsideFourLevelNestedArrayForallPreservesOuterForContinuation` to existing `vm/vm_test.go`.
+- [x] Covers two outer `for` iterations; each enters four nested Array Forall levels, discards 11, triggers Stop on 22, and leaves 33 unprocessed in the interrupted innermost Forall.
+- [x] Asserts exact operand sequence, both loop indices, stopped result, continuation marker, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [ ] Await a full-suite result after this test was committed; the previously supplied pass predates the test's presence on `main` and is not treated as verification of this addition.
+- Status: implementation complete; verification pending (80%).
