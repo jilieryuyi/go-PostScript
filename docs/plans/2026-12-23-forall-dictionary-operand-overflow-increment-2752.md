@@ -2,7 +2,7 @@
 
 ## Context
 
-Increment 2750 covers successful initial dictionary forall scheduling when the operand and execution stacks have exactly enough capacity. Increment 2751 covers execution-stack exhaustion while preserving the original operands and pending execution item. The remaining initial-scheduling boundary is insufficient operand capacity for the dictionary's two-object key/value pair.
+Increment 2750 covers successful initial dictionary forall scheduling when the operand and execution stacks have exactly enough capacity. Increment 2751 covers execution-stack exhaustion while preserving the original operands and pending execution item. The remaining boundary is the interaction between the two consumed input operands and the two-object key/value result: capacity must be evaluated after accounting for the operands that forall removes.
 
 ## Scope
 
