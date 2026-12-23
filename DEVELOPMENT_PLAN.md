@@ -15194,3 +15194,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行。
 - 测试提交：`d15c6daa52260817133f48caba73fe32aa218d62`。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+
+## Increment 2841 — VERIFIED / 100%
+
+- [x] 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；String Forall 内层 Stop 保留外层 Loop continuation 回归验收。
+- [x] 未重复运行测试；CI 忽略。
+- 测试提交：`d15c6daa52260817133f48caba73fe32aa218d62`。
+- 完成度：100%。
+
+## Increment 2842 — stop inside nested Array Forall preserves outer Repeat
+
+- [x] 新增内层 Array Forall Stop、外层 Repeat continuation 交叉组合回归；内层数组第二个元素触发 Stop，验证 stopped 捕获后 Repeat 继续第二轮。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedArrayForallPreservesOuterRepeatContinuation`，精确断言两轮内层元素、stopped true、后续操作数及 ExecutionStack/backing slots/context stack 清理。
+- [x] 全文件测试函数名静态扫描无重复；不新增测试文件、不修改生产代码；CI 忽略。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行。
+- 测试提交：`7841c480d4f37e48cf93f66bc82a25fe5530c211`。
+- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
