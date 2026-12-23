@@ -11614,3 +11614,6 @@
 
 
 2026-12-23 — 用户反馈 Increment 3012 全量测试构建失败：`vm/vm_test.go:88059:35: expected '(', found TestStopOnThirtyThirdElement...`。定位为第三十三元素测试函数声明意外重复插入到对象字面量中。已从结构完整的第三十四元素测试恢复第三十三元素用例，重建两个函数边界，保留所有原有 fixture 和断言。等待用户重新反馈全量测试；CI 忽略。
+
+
+2026-12-23 — Increment 3013 实施：新增第三十五元素 Stop（385）跨二十一轮外围迭代回归，内层数组保留 11..374 并追加 385；验证前三十四个元素消费、385 保留，以及 168 个 OperandStack 对象、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放。测试仅追加到 vm/vm_test.go，不修改生产代码、不新增测试文件。源码结构静态检查完成，等待用户反馈全量 Go 测试；CI 忽略。完成度：80%。
