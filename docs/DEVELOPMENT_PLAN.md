@@ -9561,3 +9561,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 修复第 283 个测试的 Stop procedure 变量引用。
 - [ ] 等待用户重新运行全量 Go 测试并反馈；在验证通过前不标记完成。
 - 修复提交：`16a921854933b76f4471ab59793af8252e63bb1c`。
+
+
+## Increment 3262 — 六层嵌套 Array forall 第 321 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 321 个内层 Array forall 元素 Stop（3531）回归，保留前 320 个元素。
+- [x] 保留六层嵌套、外围 21 次迭代，以及 OperandStack/ExecutionStack/backing slots/context 清理断言。
+- [x] 复用同一 VM 回归测试文件；无新增测试文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不执行或参考 CI。
+- 测试提交：`4756b7239a9c93a079a7cb1b8390c012dcc0a5cb`。
+- 完成度：约 90%（回归用例和静态结构检查完成，运行验证待反馈）。
