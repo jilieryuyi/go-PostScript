@@ -64307,3 +64307,119 @@ func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForForallStoppedLoop
 		t.Fatal("For/Forall/Stopped/Loop interpreter reuse left execution stack attachment, pending work, or guard active")
 	}
 }
+
+
+func TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForRepeatForallStoppedLoopScopesAndAllowsReuse(t *testing.T) {
+	const budget = 24
+	context, err := NewExecutionContext(128, 4, budget)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(294101)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	arrayValues := make([]object.Object, 100)
+	for i := range arrayValues {
+		arrayValues[i] = object.Object{Kind: object.IntegerKind, Value: int64(294000 + i)}
+	}
+	nested := object.Object{Kind: object.ArrayKind, Executable: true, Value: object.ArrayFrom(arrayValues)}
+	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
+	stoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		loopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+	}}
+	forallBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		stoppedBody,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+	}}
+	source := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+	})}
+	repeatBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		source,
+		forallBody,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}
+	forBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		repeatBody,
+		{Kind: object.NameKind, Value: "repeat", Executable: true},
+	}}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(3)},
+		forBody,
+		{Kind: object.NameKind, Value: "for", Executable: true},
+	}})
+	if !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("nested For/Repeat/Forall/Stopped/Loop executable-array execution = %v, want ErrExecutionLimit", err)
+	}
+	if got := context.Steps(); got != budget {
+		t.Fatalf("steps after nested For/Repeat/Forall/Stopped/Loop exhaustion = %d, want %d", got, budget)
+	}
+	if got := context.RemainingBudget(); got != 0 {
+		t.Fatalf("remaining budget after nested For/Repeat/Forall/Stopped/Loop exhaustion = %d, want 0", got)
+	}
+	if got := context.OperandStack.Len(); got == 0 || got >= len(arrayValues) {
+		t.Fatalf("partial nested-array operand count = %d, want between 1 and %d", got, len(arrayValues)-1)
+	}
+	for index, got := range context.OperandStack.values {
+		want := int64(294000 + index)
+		if got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("partial nested-array operand %d = %#v, want integer %d", index, got, want)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack retained For/Repeat/Forall/Stopped/Loop continuation entries: %d", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained For/Repeat/Forall/Stopped/Loop state: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("caller execution stack was not restored after For/Repeat/Forall/Stopped/Loop exhaustion")
+	}
+	if got := callerStack.Len(); got != 1 {
+		t.Fatalf("caller execution stack depth = %d, want 1", got)
+	}
+	if got := callerStack.values[0]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, want %#v", got, sentinel)
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after For/Repeat/Forall/Stopped/Loop exhaustion")
+	}
+
+	context.budget = context.Steps() + 2
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(294102)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after For/Repeat/Forall/Stopped/Loop budget extension: %v", err)
+	}
+	if got := context.Steps(); got != budget+1 {
+		t.Fatalf("steps after For/Repeat/Forall/Stopped/Loop interpreter reuse = %d, want %d", got, budget+1)
+	}
+	if got := context.RemainingBudget(); got != 1 {
+		t.Fatalf("remaining budget after For/Repeat/Forall/Stopped/Loop interpreter reuse = %d, want 1", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(294102) {
+		t.Fatalf("For/Repeat/Forall/Stopped/Loop interpreter reuse result = %#v, %v; want 294102", got, peekErr)
+	}
+	if context.ExecutionStack != callerStack || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("For/Repeat/Forall/Stopped/Loop interpreter reuse left execution stack attachment, pending work, or guard active")
+	}
+}
