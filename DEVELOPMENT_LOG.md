@@ -11723,3 +11723,8 @@
 2026-12-23 — 用户反馈 Increment 3032 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第五十四个元素 Stop（594）跨二十一轮外围迭代回归验证通过，更新为 VERIFIED / 100%；未重复执行测试，CI 忽略。
 
 2026-12-23 — Increment 3033 实施：在 `vm/vm_test.go` 新增第五十五个元素 Stop（605）跨二十一轮外围迭代回归，内层数组包含前五十四个元素（11..594）及触发值 605。沿用 OperandStack、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。仅修改同模块测试，不新增测试文件、不修改生产代码。提交至 main，静态核对完成，等待用户反馈全量 Go 测试；CI 忽略。完成度：80%。
+
+
+2026-12-23 — 用户反馈 Increment 3033 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。复核后发现原用例的触发值 605 实际位于内层数组第 49 位，因此该测试通过不能证明第 55 位 Stop 场景；不将该语义目标标记 VERIFIED，纳入 Increment 3034 修正。测试反馈已记录，未重复执行测试，CI 忽略。
+
+2026-12-23 — Increment 3034 实施：修正 `vm/vm_test.go` 中既有第五十五元素 Stop 回归用例，将触发值 605 从第 49 位移动到数组末尾第 55 位（前置元素 11..594 共五十四个）。保留六层嵌套、二十一轮外围迭代、OperandStack 顺序、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。不新增测试文件、不修改生产代码。静态核对数组元素顺序与触发位置完成；等待用户反馈全量 Go 测试。CI 忽略。完成度：80%。
