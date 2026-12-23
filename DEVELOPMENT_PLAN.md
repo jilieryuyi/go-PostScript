@@ -15967,3 +15967,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
 - [ ] Await local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
 - Completion: 80% (regression added and statically reviewed; runtime validation pending).
+
+
+### Increment 2905 — Six-level nested Array Forall / outer Repeat continuation, second-element Stop
+- [x] Add second-element Stop regression at six nested Array Forall levels inside a two-iteration Repeat.
+- [x] Verify each Repeat iteration resumes after Stop and reaches the stopped result and sentinel 100.
+- [x] Assert exact OperandStack order for both Repeat iterations, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
+- [ ] Await local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
+- Completion: 80% (regression added and statically reviewed; runtime validation pending).
