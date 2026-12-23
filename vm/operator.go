@@ -3713,7 +3713,17 @@ func operatorXCheck(c *ExecutionContext) error {
 			return true, nil
 		case object.NameKind, object.OperatorKind:
 			return true, nil
-		case object.ArrayKind, object.StringKind:
+		case object.ArrayKind:
+			array, ok := value.Value.(*object.Array)
+			if !ok || array == nil {
+				return false, fmt.Errorf("vm: xcheck has malformed array")
+			}
+			return value.Executable, nil
+		case object.StringKind:
+			str, ok := value.Value.(*object.String)
+			if !ok || str == nil {
+				return false, fmt.Errorf("vm: xcheck has malformed string")
+			}
 			return value.Executable, nil
 		default:
 			return false, nil
