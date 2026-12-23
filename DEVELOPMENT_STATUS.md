@@ -6903,3 +6903,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户反馈本次新增测试后的全量 Go 测试。
 - 测试提交：`214e764c0700e59f9ad40facd2ad64039b87d63d`。
 - 完成度：新增回归及静态检查完成，运行验证待反馈（约 90%）。
+ 
+## Increment 2789 — VERIFIED / 100%
+- [x] 用户确认 `go test ./... -count=1 -v -timeout 300s` 全部通过；新增 `TestExecuteNestedExecutableArrayForErrorRestoresControlScopeAndAllowsReuse` 已包含在本次通过的全量测试中。
+- [x] 未重复运行测试；CI 忽略。
+- 完成度：100%。
+
+## Increment 2790 — IMPLEMENTED / VALIDATION PENDING
+- [x] 补齐 `markerStopped` 下 nested executable-array runtime error 的独立回归；原有 stop-then-error 测试验证的是 stop 已移除 marker 后的错误路径，并非 marker 仍活跃时的错误清理。
+- [x] 覆盖已完成 body prefix 保留、临时 dictionary scope 回滚、stopped marker 与 pending work 清理。
+- [x] 覆盖 execution backing slots 清零、caller execution stack/sentinel 恢复、guard 释放和 Interpreter 重用。
+- [x] 仅扩展现有 `vm/vm_test.go`；无生产代码修改、无新增测试文件；CI 忽略。
+- [ ] 等待用户反馈本次新增测试后的全量 Go 测试。
+- 测试提交：`3d62312719b188f5c4c97987b887ee8c7a8ee5e9`。
+- 完成度：新增回归及静态审查完成，运行验证待反馈（约 90%）。
