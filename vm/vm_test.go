@@ -45492,6 +45492,59 @@ func TestGetPutArrayStringMalformedPayloadsAndStringByteBoundaries(t *testing.T)
 }
 
 
+func TestInterpreterRunsNestedExecuteOnlyExecutableArrayViewWithSiblingIsolation(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	backing := object.ArrayFrom([]object.Object{
+		{Kind: object.IntegerKind, Value: int64(51)},
+		{Kind: object.IntegerKind, Value: int64(52)},
+		{Kind: object.IntegerKind, Value: int64(53)},
+		{Kind: object.IntegerKind, Value: int64(54)},
+	})
+	view, err := backing.Slice(1, 3)
+	if err != nil {
+		t.Fatalf("create nested executable view: %v", err)
+	}
+	sibling, err := backing.Slice(0, backing.Len())
+	if err != nil {
+		t.Fatalf("create sibling view: %v", err)
+	}
+	if err := view.SetAccess(object.ExecuteOnly); err != nil {
+		t.Fatalf("restrict executable view: %v", err)
+	}
+	if err := sibling.SetAccess(object.NoAccess); err != nil {
+		t.Fatalf("restrict sibling view: %v", err)
+	}
+
+	executableView := object.Object{Kind: object.ArrayKind, Value: view, Executable: true}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{executableView}}); err != nil {
+		t.Fatalf("execute nested executable view through normal dispatch: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack depth = %d, want 2", context.OperandStack.Len())
+	}
+	for index, want := range []int64{52, 53} {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("operand at stack index %d = %#v, %v; want integer %d", index, got, err, want)
+		}
+	}
+	if backing.Access() != object.ReadWrite || view.Access() != object.ExecuteOnly || sibling.Access() != object.NoAccess {
+		t.Fatalf("view access states changed: backing=%v view=%v sibling=%v", backing.Access(), view.Access(), sibling.Access())
+	}
+	if context.ExecutionStack != nil || interpreter.ExecutionStack.Len() != 0 {
+		t.Fatal("normal executable-array dispatch left execution state attached or pending")
+	}
+}
+
 func TestExecRunsNestedExecuteOnlyArrayViewWithSiblingIsolation(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	context, err := NewExecutionContext(8, 4, 32)
