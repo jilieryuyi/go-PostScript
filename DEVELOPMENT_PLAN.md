@@ -14792,3 +14792,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 测试提交：`354720e38968e57d1215a22e63a863b0405acafb`。
 - 详细计划：`docs/plans/2026-12-23-vm-repeat-forall-nested-array-budget-increment-2808.md`。
 - 完成度：测试新增并静态审查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2807 — follow-up assertion correction
+- [x] Forall+Loop / Forall+Stopped 的 `pop` 会移除当前迭代元素；索引 0 应为 nested-array 首值，而不是迭代元素 1。
+- [x] 两项断言现从索引 0 校验部分数组结果和顺序；原有 scope cleanup、caller stack、guard 和 reuse 检查不变。
+- [ ] 等待修复后的全量 Go 测试反馈；未自行运行。
+- 修复提交：`d9ab2c12ebedcd10c6aeb6557c8f54fd1cf3cac1`。
