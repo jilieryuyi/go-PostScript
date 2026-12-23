@@ -15113,3 +15113,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
 - 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
+
+## Increment 2837 — duplicate test declaration build fix
+
+- [x] 根据用户反馈定位到 `vm/vm_test.go` 中两个重复的测试函数声明：String/Dictionary（原 2829 与 2836）及 Dictionary/Dictionary（原 2818 与 2837）。
+- [x] 保留两组回归测试的全部断言与测试内容，仅将较新的声明重命名为 `TestStopInsideNestedStringForallPreservesOuterDictionaryForallContinuationIncrement2836` 和 `TestStopInsideNestedDictionaryForallPreservesOuterDictionaryForallContinuationIncrement2837`。
+- [x] 对整个 `vm/vm_test.go` 扫描所有 `Test*` 声明，确认没有重复测试函数名。
+- [ ] 等待用户重新反馈 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行。
+- 修复提交：`673cc638c892f91c09eda2cf6975cd80485f5343`。
+- 完成度：重复声明修复及静态扫描完成，运行验证待反馈（约 95%）。
