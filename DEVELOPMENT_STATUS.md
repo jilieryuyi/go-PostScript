@@ -7124,3 +7124,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 仅扩展现有 `vm/vm_test.go`；无生产代码修改、无新增测试文件；CI 忽略。
 - [ ] 等待用户反馈本次新增测试后的全量 Go 测试。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+
+## Increment 2837 — BUILD FIXED / VALIDATION PENDING
+- [x] 修复用户报告的重复测试函数声明构建错误；保留两组测试内容，仅为较新的 String/Dictionary 与 Dictionary/Dictionary 回归增加 Increment 后缀，避免覆盖旧测试。
+- [x] 扫描 `vm/vm_test.go` 全部测试函数名，确认无重复声明。
+- [ ] 等待用户重新反馈全量 Go 测试；不自行运行，CI 忽略。
+- 修复提交：`673cc638c892f91c09eda2cf6975cd80485f5343`。
+- 完成度：构建冲突修复和静态检查完成，运行验证待反馈（约 95%）。
