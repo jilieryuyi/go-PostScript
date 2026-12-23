@@ -7202,3 +7202,22 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 全文件测试函数名静态扫描无重复；仅修改现有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
 - [ ] 等待用户重新反馈全量 Go 测试；CI 忽略。
 - 修复提交：`17bc61f54714853bf055b8cfeb1a605a0912f047`。
+
+
+## Increment 2868 — CORRECTED / VALIDATION PENDING
+- [x] Corrected the third-element Stop operand expectations: callback pops consume 11 and 22; Stop on 33 leaves only 33 from the innermost source.
+- [x] Corrected both outer iteration groups to the observed operand depth of 12.
+- [ ] Await a full-suite result covering the correction; CI ignored.
+- No production changes or new test files.
+
+## Increment 2869 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added the third-element Stop regression for continuation of the enclosing executable Array, including trailing sentinel 909.
+- [x] Reused `vm/vm_test.go`; no production changes or new test files.
+- [ ] Await user-provided full-suite result; CI ignored.
+- Completion: 80%.
+
+## Increment 2870 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added the third-element Stop regression for continuation of the enclosing Procedure, including trailing sentinel 919.
+- [x] Reused `vm/vm_test.go`; no production changes or new test files.
+- [ ] Await user-provided full-suite result; CI ignored.
+- Completion: 80%.
