@@ -16287,9 +16287,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify Stop on the first inner element 11 unwinds six nested Array Forall scopes and all nine outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808, 909).
 - [x] Keep inner fixture exactly [11, 22, 33, 44]; verify Stop-triggering value 11 is retained and later inner values are not consumed; assert exact OperandStack order, nine stopped results, nine sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Increase the test OperandStack capacity from 64 to 128 because nine result groups require 72 entries; keep production code unchanged.
-- [ ] Correct the nine-item outer-source composite literals in both nine-iteration tests to use explicit `object.Object{...}` elements, avoiding ambiguous shorthand at the reported Go parser location.
-- [ ] Await a fresh user-reported full-suite run after the syntax correction. Ignore CI.
-- Completion: implementation corrected; runtime validation pending.
+- [x] Correct the nine-item outer-source composite literals in both nine-iteration tests to use explicit `object.Object{...}` elements, avoiding ambiguous shorthand at the reported Go parser location.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed after the syntax correction. Ignore CI.
+- Completion: VERIFIED / 100%.
 
 ### Increment 2941 — Six-level nested Array Forall / second-element Stop across nine outer iterations
 - [ ] Add `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations` to existing `vm/vm_test.go`.
@@ -16297,5 +16297,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Keep inner fixture exactly [11, 22, 33, 44]; verify 11 is consumed and Stop-triggering value 22 is retained; assert exact OperandStack order, nine stopped results, nine sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
 - [x] Increase test OperandStack capacity from 64 to 128 to accommodate the 72 expected result entries.
-- [ ] Await user-reported local full-suite validation after the capacity correction; do not rerun preemptively. Ignore CI.
-- Completion: implementation corrected; runtime validation pending.
+- [x] Correct outer-source literals to explicit `object.Object{...}` elements.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed after the syntax correction. Ignore CI.
+- Completion: VERIFIED / 100%.
+
+
+### Increment 2942 — Six-level nested Array Forall / third-element Stop across nine outer iterations
+- [ ] Add `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations` to existing `vm/vm_test.go`.
+- [ ] Verify Stop on the third inner element 33 unwinds six nested Array Forall scopes and all nine outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808, 909).
+- [ ] Keep inner fixture exactly [11, 22, 33, 44]; verify 11 and 22 are consumed and Stop-triggering value 33 is retained; assert exact OperandStack order, nine stopped results, nine sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [ ] Use OperandStack capacity 128 and explicit object.Object elements in the nine-item outer source.
+- [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
+- [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
+- Completion: implementation pending validation (80%).
