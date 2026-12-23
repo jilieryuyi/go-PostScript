@@ -68564,7 +68564,7 @@ func TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterExecuta
 
 	stopOnThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(22)},
+		{Kind: object.IntegerKind, Value: int64(33)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
 		{Kind: object.ProcedureKind, Children: []object.Object{
 			{Kind: object.NameKind, Value: "stop", Executable: true},
@@ -68633,7 +68633,9 @@ func TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterExecuta
 		{Kind: object.IntegerKind, Value: int64(202)},
 		{Kind: object.IntegerKind, Value: int64(31)},
 		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.IntegerKind, Value: int64(11)},
 		{Kind: object.IntegerKind, Value: int64(22)},
+		{Kind: object.IntegerKind, Value: int64(33)},
 		{Kind: object.BooleanKind, Value: true},
 		{Kind: object.IntegerKind, Value: int64(97)},
 		{Kind: object.IntegerKind, Value: int64(909)},
