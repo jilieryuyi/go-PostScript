@@ -21,10 +21,10 @@ A procedure is represented as an executable array with shared identity access. L
 - [x] Changed procedure length to validate structure with `requireProcedure` while leaving content access checks unchanged.
 - [x] Added `TestProcedureLengthMetadataAvailableAcrossAccessModes` for all four access modes, checking length result, unchanged access state, readable get behavior, and atomic rejection for ExecuteOnly/NoAccess.
 - [x] Updated the existing NoAccess procedure regression to distinguish public length metadata from blocked content reads and execution.
-- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`; do not rerun it here.
+- [x] User confirmed the full `go test ./... -count=1 -v -timeout 300s` suite passed; no rerun.
 - Production commit: `0a8590b2a1ed7b1300a19cd1d870af9d48f920a1`.
 - Test commits: `2dc913400ebf6b13c371f08c1550a29dd1b96d8d`, `5450230b1468f120c82fdaa8f78e0c6ccdf73722`.
-- Completion: implementation and regression coverage committed; runtime validation pending (about 90%).
+- Completion: 100% (implementation, regression coverage, and user-reported full-suite validation).
 
 ## Constraints
 
