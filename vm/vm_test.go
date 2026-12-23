@@ -87285,130 +87285,7 @@ func TestStopOnTwentySeventhElementInsideSixLevelNestedArrayForallPreservesTwent
 
 	stopOnTwentySeventhElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
-		func TestStopOnTwentySeventhElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(256, 4, 4194304)
-	if err != nil {
-		t.Fatal(err)
-	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1024)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	stopOnTwentySeventhElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "dup", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(286)},
-			{Kind: object.IntegerKind, Value: int64(297)},
-		{Kind: object.NameKind, Value: "eq", Executable: true},
-		{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.NameKind, Value: "stop", Executable: true},
-		}},
-		{Kind: object.NameKind, Value: "if", Executable: true},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
-	}}
-	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
-			{Kind: object.IntegerKind, Value: int64(11)},
-			{Kind: object.IntegerKind, Value: int64(22)},
-			{Kind: object.IntegerKind, Value: int64(33)},
-			{Kind: object.IntegerKind, Value: int64(44)},
-			{Kind: object.IntegerKind, Value: int64(55)},
-			{Kind: object.IntegerKind, Value: int64(66)},
-			{Kind: object.IntegerKind, Value: int64(77)},
-			{Kind: object.IntegerKind, Value: int64(88)},
-			{Kind: object.IntegerKind, Value: int64(99)},
-			{Kind: object.IntegerKind, Value: int64(110)},
-			{Kind: object.IntegerKind, Value: int64(121)},
-			{Kind: object.IntegerKind, Value: int64(132)},
-			{Kind: object.IntegerKind, Value: int64(143)},
-			{Kind: object.IntegerKind, Value: int64(154)},
-			{Kind: object.IntegerKind, Value: int64(165)},
-			{Kind: object.IntegerKind, Value: int64(176)},
-			{Kind: object.IntegerKind, Value: int64(187)},
-			{Kind: object.IntegerKind, Value: int64(198)},
-			{Kind: object.IntegerKind, Value: int64(209)},
-			{Kind: object.IntegerKind, Value: int64(220)},
-			{Kind: object.IntegerKind, Value: int64(231)},
-			{Kind: object.IntegerKind, Value: int64(242)},
-			{Kind: object.IntegerKind, Value: int64(253)},
-			{Kind: object.IntegerKind, Value: int64(264)},
-			{Kind: object.IntegerKind, Value: int64(275)},
-			{Kind: object.IntegerKind, Value: int64(286)},
-		})},
-		stopOnTwentySeventhElement,
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-	}}
-
-	wrapForall := func(sourceValues []int64, nested object.Object) object.Object {
-		body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
-		body.Children = append(body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
-		values := make([]object.Object, len(sourceValues))
-		for i, value := range sourceValues {
-			values[i] = object.Object{Kind: object.IntegerKind, Value: value}
-		}
-		return object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.ArrayKind, Value: object.ArrayFrom(values)},
-			body,
-			{Kind: object.NameKind, Value: "forall", Executable: true},
-		}}
-	}
-
-	level4Forall := wrapForall([]int64{51, 52}, innerForall)
-	level3Forall := wrapForall([]int64{41, 42}, level4Forall)
-	level2Forall := wrapForall([]int64{31, 32}, level3Forall)
-	level1Forall := wrapForall([]int64{61, 62}, level2Forall)
-	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		level1Forall,
-		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(97)},
-	}}
-	outerValues := make([]object.Object, 21)
-	for i := range outerValues {
-		outerValues[i] = object.Object{Kind: object.IntegerKind, Value: int64((i + 1) * 101)}
-	}
-	outerSource := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(outerValues)}
-	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
-		outerSource,
-		outerBody,
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-	}}); err != nil {
-		t.Fatalf("six-level nested Array Forall twenty-seventh-element stop preserving twenty-one outer iterations: %v", err)
-	}
-
-	want := make([]object.Object, 0, 21*8)
-	for i := range outerValues {
-		want = append(want,
-			object.Object{Kind: object.IntegerKind, Value: int64((i + 1) * 101)},
-			object.Object{Kind: object.IntegerKind, Value: int64(61)},
-			object.Object{Kind: object.IntegerKind, Value: int64(31)},
-			object.Object{Kind: object.IntegerKind, Value: int64(41)},
-			object.Object{Kind: object.IntegerKind, Value: int64(51)},
-			object.Objectfunc TestStopOnTwentySeventhElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(256, 4, 4194304)
-	if err != nil {
-		t.Fatal(err)
-	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1024)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	stopOnTwentySeventhElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "dup", Executable: true},
-		func TestStopOnTwentySeventhElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(256, 4, 4194304)
-	if err != nil {
-		t.Fatal(err)
-	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1024)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	stopOnTwentySeventhElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "dup", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(297)},
-			{Kind: object.IntegerKind, Value: int64(297)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
 		{Kind: object.ProcedureKind, Children: []object.Object{
 			{Kind: object.NameKind, Value: "stop", Executable: true},
@@ -87444,6 +87321,7 @@ func TestStopOnTwentySeventhElementInsideSixLevelNestedArrayForallPreservesTwent
 			{Kind: object.IntegerKind, Value: int64(264)},
 			{Kind: object.IntegerKind, Value: int64(275)},
 			{Kind: object.IntegerKind, Value: int64(286)},
+			{Kind: object.IntegerKind, Value: int64(297)},
 		})},
 		stopOnTwentySeventhElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
@@ -87493,7 +87371,7 @@ func TestStopOnTwentySeventhElementInsideSixLevelNestedArrayForallPreservesTwent
 			object.Object{Kind: object.IntegerKind, Value: int64(31)},
 			object.Object{Kind: object.IntegerKind, Value: int64(41)},
 			object.Object{Kind: object.IntegerKind, Value: int64(51)},
-			object.Object{Kind: object.IntegerKind, Value: int64(286)},
+			object.Object{Kind: object.IntegerKind, Value: int64(297)},
 			object.Object{Kind: object.BooleanKind, Value: true},
 			object.Object{Kind: object.IntegerKind, Value: int64(97)},
 		)
