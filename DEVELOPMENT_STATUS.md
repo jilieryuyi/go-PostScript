@@ -7057,3 +7057,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试提交：`6b8368b2051e1b1e37766a979d23a0773c5ea557`。
 - 计划：`docs/plans/2026-12-23-vm-forall-stopped-nested-array-budget-increment-2807.md`。
 - 完成度：回归实现与静态审查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2806 — VERIFIED / 100%
+- [x] 用户确认 `go test ./... -count=1 -v -timeout 300s` 全部通过；Forall+Loop nested executable-array budget exhaustion 回归已包含在通过的全量测试中。
+- [x] 未重复运行测试；CI 忽略。
+- 完成度：100%。
+
+## Increment 2807 — FIXED / VALIDATION PENDING
+- [x] 修复 Forall+Loop 回归断言：Forall 当前迭代元素会留在 operand stack；在进入 loop 前显式 `pop`，使断言从 nested-array 结果起始位置检查。
+- [x] 同步修正 Forall+Stopped 新用例，避免相同的迭代元素干扰部分数组结果断言。
+- [x] 静态复核两条 fixture；没有生产代码修改、没有新增测试文件。
+- [ ] 等待修复后的全量 Go 测试反馈。
+- 修复提交：`c6e32276198ffce942e210fa38ae39cfb8b3b061`。
+- 完成度：修复和静态审查完成，运行验证待反馈（约 90%）。
