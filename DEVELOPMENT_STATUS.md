@@ -6680,3 +6680,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户重新运行全量 go test ./... -count=1 -v -timeout 300s；本地未执行，CI 忽略。
 - Fix commit: 59792673463593a87f52b7fcbfd68eda30f92883。
 - 完成度：测试夹具控制流修正完成，运行验证待反馈（约 85%）。
+
+
+## Increment 2697 — Go syntax/build correction / VALIDATION PENDING
+
+- [x] 根据用户提供的编译错误定位 `vm/vm_test.go:57821` 函数外残留了一段重复的测试尾部代码（从 `ve-stopped marker` 开始），导致 parser 报 `expected declaration, found ve`。
+- [x] 删除该孤立重复片段，保留前面完整且闭合的测试函数及断言。
+- [x] 仅修改现有 vm/vm_test.go；无生产代码改动、无新增文件。
+- [ ] 等待用户重新运行全量 go test ./... -count=1 -v -timeout 300s；本地未执行，CI 忽略。
+- Fix commit: 3a5cc83b50a208070219dcbb0381fe468beab7fc。
+- 完成度：语法错误修复完成，运行验证待反馈（约 90%）。
