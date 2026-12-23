@@ -6648,3 +6648,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待用户重新运行全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 忽略。
 - Fix commit: `b45ed9c66fb278218d8c635a854c4719974a6166`。
 - 完成度：断言读取方式修复及静态核对完成，运行验证待反馈（约 85%）。
+
+
+## Increment 2697 — forall fixture execution-order correction / VALIDATION PENDING
+
+- [x] 根据复现结果确认前两次只修正了操作数断言，没有修复测试构造本身。
+- [x] 根因：测试把 `ProcedureKind` 直接嵌入 `forallInvocation`；解释器会立即执行该过程体，导致 `exit` 在 `forall` 建立 marker 前触发，实际退出外层 repeat，数组未被消费。
+- [x] 将过程存入用户字典，通过字面名称与 `load` 将过程作为操作数压栈，再执行 `forall`；现在执行顺序符合 PostScript 的过程参数语义。
+- [x] 复用 `vm/vm_test.go`，不修改生产代码，不增加测试文件。
+- [ ] 等待用户重新运行全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 忽略。
+- Fix commit: `a1c4483ab98be765e8dda640f051260016189db1`。
+- 完成度：测试夹具修复完成，运行验证待反馈（约 85%）。
