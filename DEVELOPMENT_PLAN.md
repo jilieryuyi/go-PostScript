@@ -16609,12 +16609,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Source audit: exactly one `want :=` declaration; expected results are generated for all nineteen outer values.
 - [x] User-reported local full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
 - Completion: VERIFIED / 100%.
-- Completion: IMPLEMENTED / VALIDATION PENDING (80%).
 
 ### Increment 2972 — Six-level nested Array Forall / second-element Stop across nineteen outer iterations
 - [x] Add `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesNineteenOuterIterations` to existing `vm/vm_test.go`.
 - [x] Extend the eighteen-iteration second-element Stop scenario to nineteen outer values (101 through 1919).
 - [x] Preserve inner fixture [11, 22, 33, 44]; verify 11 is consumed and Stop-triggering value 22 is retained.
+- [x] Assert all nineteen exact eight-object OperandStack result groups (152 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
+- [x] Source audit: exactly one `want :=` declaration and 152 expected objects in the new test.
+- [x] User-reported local full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
+- Completion: IMPLEMENTED / VALIDATION PENDING (80%).
+- Completion: VERIFIED / 100%.
+
+### Increment 2973 — Six-level nested Array Forall / third-element Stop across nineteen outer iterations
+- [x] Add `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesNineteenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the eighteen-iteration third-element Stop scenario to nineteen outer values (101 through 1919).
+- [x] Preserve inner fixture [11, 22, 33, 44]; verify 11 and 22 are consumed and Stop-triggering value 33 is retained.
 - [x] Assert all nineteen exact eight-object OperandStack result groups (152 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [x] Source audit: exactly one `want :=` declaration and 152 expected objects in the new test.
