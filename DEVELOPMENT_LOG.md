@@ -10175,3 +10175,12 @@
 - No production changes and no new test files; the existing VM test file remains the home for this regression.
 - Commit: `a1c4483ab98be765e8dda640f051260016189db1`.
 - Validation: awaiting user-reported full test result; CI ignored.
+
+
+## Increment 2697 follow-up — revert incorrect load-based fixture diagnosis
+
+- The user-reported operand 0 remained the original Array after the prior load-based fixture change. Reinspection of the VM execution loop showed the previous diagnosis was wrong: ordinary ProcedureKind literals are pushed to the operand stack; they are not immediately invoked.
+- Restored the direct forallBody procedure literal in forallInvocation, followed by the executable forall name. This passes the procedure and pre-existing array as forall operands in the intended order.
+- Correct control-flow expectation: exit removes the nearest forall marker and all execution items above it, including the twelve stopped markers; each outer repeat iteration then resumes after that unwound region and appends 7. Final operands remain [1,9,7,1,9,7].
+- No production changes and no new test files. Full test result pending user feedback; CI ignored.
+- Test commit: b84deb210825f98bcc125c06fd0147378fef19bd.
