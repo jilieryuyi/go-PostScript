@@ -9111,8 +9111,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 验证最内层返回 true，外层十一层返回 false 并按序保留哨兵，外层 loop 仍继续并由 exit 终止。
 - [x] 检查操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
 - [x] 复用现有 `vm/vm_test.go`，不新增测试文件或 fixture；无生产代码修改。
-- [ ] 等待用户全量 Go 测试反馈；CI 忽略。
-- Status: regression authored; runtime verification pending.
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行。CI 忽略。
+- Status: completed; 100%.
 - Plan: `docs/plans/2026-12-23-vm-stop-unwinds-repeat-loop-through-twelve-stopped-increment-2701.md`.
 
 ## Increment 2702 — stop 从 forall 穿越 repeat/loop 与十二层 stopped，保留外层 loop
@@ -9123,8 +9123,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 断言最内层 stopped 返回 true，外层十一层返回 false 并保留哨兵，外层 loop 继续并由 exit 终止。
 - [x] 检查完整操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
 - [x] 复用现有 `vm/vm_test.go`，无新增测试文件、fixture 或生产代码。
-- [ ] 等待用户全量 Go 测试反馈；Increment 2701 同样仍待验证；CI 忽略。
-- Status: regression authored; runtime verification pending.
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行。CI 忽略。
+- Status: completed; 100%.
 - Plan: `docs/plans/2026-12-23-vm-stop-forall-repeat-loop-through-twelve-stopped-increment-2702.md`.
 
 
@@ -9133,6 +9133,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 保持生产代码不变，将该深层组合测试的操作数栈容量设为 1048576；执行预算保持 1048576，字典栈容量保持 4，解释器执行栈容量保持 65536。
 - [x] 保留 13/16/32/64/128/256/512 深度矩阵及 repeat/forall 续执行、操作数栈顺序、执行栈清理断言。
 - [x] 复用现有 `vm/vm_test.go`，无新增测试文件。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行。CI 忽略。
 - 测试提交：`a8799809648d19e5d51dce7d4f7b03d8d40b222a`。
-- 完成度：配置修正与静态核对 85%，运行验证待反馈。
+- 完成度：100%。
+
+
+## Increment 2733 — stop 穿越深层 stopped 中的 for，保留外层 repeat/forall
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideForAcrossDeeperStoppedScopesPreservesOuterRepeatAndForall`。
+- [x] 覆盖深度 13/16/32/64/128/256/512：在每轮 forall/repeat 中，由深层 stopped 内的 for body 触发 stop。
+- [x] 断言 stop 丢弃当前 for 的后续迭代及 stopped body 尾部对象；最内层 stopped 返回 true，外围 stopped 按序返回 false。
+- [x] 断言外围 repeat 两轮及 forall 两个元素继续执行，完整检查操作数栈顺序/深度、执行栈清空、backing slots 清零及 context 执行栈引用释放。
+- [x] 复用现有 `vm/vm_test.go`，无新增测试文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；本地未执行，CI 结果忽略。
+- 测试提交：`604c34100526b6eead3cfd3470a6a46443faf394`。
+- 完成度：测试编写与静态核对 85%，运行验证待反馈。
