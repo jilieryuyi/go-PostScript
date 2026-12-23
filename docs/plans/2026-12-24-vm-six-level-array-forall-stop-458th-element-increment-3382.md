@@ -16,7 +16,7 @@ Extend the existing nested Array Forall Stop regression by one inner element, pr
 - [x] Verify the stop predicate and expected stack value both target `5038`.
 - [x] Verify test name and diagnostic text use the 458th-element identity.
 - [x] Keep the test suite consolidated; no new test file or fixture.
-- [ ] Await user-reported full Go test result: `go test ./... -count=1 -v -timeout 300s`.
+- [x] User reported full Go test result: `go test ./... -count=1 -v -timeout 300s` — all packages passed; not rerun.
 
 ## Status
-IMPLEMENTED / VALIDATION PENDING / 90%. CI results are intentionally ignored.
+VERIFIED / 100%. CI results are intentionally ignored.
