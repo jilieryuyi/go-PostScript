@@ -10848,3 +10848,13 @@
 - 将测试改为直接验证控制流：Loop body 执行五层嵌套 Array Forall，再执行 `stopped`，随后压入 sentinel 97 并执行 `exit`。期望操作数精确包含五个被中断 Forall 的当前元素、`true` 和 sentinel 97。若 Stop 错误地移除了外层 Loop continuation，sentinel 不会执行或 exit 会报错。
 - 删除人工 Loop counter 与六次 pop；保留 ExecutionStack 清空、backing slots 清零及 context stack nil 断言。只修改既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
 - 修复提交：`0298cb3b54e2ad0efde1fb2b1f059120f449fcd9`。本轮不运行测试，等待用户全量测试反馈；CI 忽略。
+
+
+## 2026-12-23 — Increment 2890 verified; Increment 2891 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，Increment 2890 六层嵌套 Array Forall 首元素 Stop 保留最外层 Array Forall continuation，标记 VERIFIED / 100%。同时确认此前修正后的五层外层 Loop continuation 测试通过；不重复运行测试，CI 忽略。
+- 新增 Increment 2891：将五层嵌套 Array Forall 首元素 Stop 保留外层 String Forall continuation 的场景扩展为六层嵌套。
+- 在既有 `vm/vm_test.go` 中新增 `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesOuterStringForallContinuation`。在原有五层结构中增加一层 Array Forall，验证外层 String Forall 的两个字符迭代均能继续，并检查对应 stopped 结果及 sentinel。
+- 精确断言操作数顺序、ExecutionStack 清空、backing slots 清零及 context execution stack 恢复 nil。
+- 仅修改既有 VM 测试文件和开发记录，无生产代码修改、无新增测试文件；本轮不运行测试，等待用户全量测试反馈；CI 忽略。
+- 测试提交：`3e8b1468e1a3803e6381aa856e47898bb555a9c3`。
+- Increment 2891 完成度：80%（实现与静态检查完成，运行验证待用户反馈）。
