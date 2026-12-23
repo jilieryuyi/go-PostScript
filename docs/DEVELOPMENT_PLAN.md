@@ -10258,5 +10258,6 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 修复第 470 个用例数组尾部的双逗号及重复 5170，恢复连续尾值 5148、5159、5170；数组共 462 项，Stop 目标/最终栈值 5170。
 - [x] 修复第 471 个用例数组尾部重复的 5181，恢复连续尾值 5148、5159、5170、5181；数组共 463 项，Stop 目标/最终栈值 5181。
 - [x] 静态检查 395 个顶层函数声明无重复，两个用例的 Stop operator 引用、目标值、数组计数和末值一致。
+- [x] 补齐第 470/471 个用例多行数组字面量最后一项的必需尾逗号，修复 Go 编译器报告的 `missing ',' before newline in composite literal`。
 - [ ] 等待用户对修复后 main 执行全量 `go test ./... -count=1 -v -timeout 300s`；不自行运行测试，不参考 CI。
-- **状态：SOURCE FIXED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。**
+- **状态：SOURCE FIXED / STATIC CHECK PASSED / VALIDATION PENDING / 95%。**
