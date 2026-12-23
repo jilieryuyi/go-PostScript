@@ -77177,8 +77177,8 @@ func TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesNineOuterIter
 	}
 }
 
-func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesEightOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(64, 4, 1024)
+func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations(t *testing.T) {
+	context, err := NewExecutionContext(128, 4, 1024)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77232,21 +77232,22 @@ func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesEightOuterIt
 		{Kind: object.IntegerKind, Value: int64(97)},
 	}}
 	outerSource := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
-		{Kind: object.IntegerKind, Value: int64(101)},
-		{Kind: object.IntegerKind, Value: int64(202)},
-		{Kind: object.IntegerKind, Value: int64(303)},
-		{Kind: object.IntegerKind, Value: int64(404)},
-		{Kind: object.IntegerKind, Value: int64(505)},
-		{Kind: object.IntegerKind, Value: int64(606)},
-		{Kind: object.IntegerKind, Value: int64(707)},
-		{Kind: object.IntegerKind, Value: int64(808)},
+		object.Object{Kind: object.IntegerKind, Value: int64(101)},
+		object.Object{Kind: object.IntegerKind, Value: int64(202)},
+		object.Object{Kind: object.IntegerKind, Value: int64(303)},
+		object.Object{Kind: object.IntegerKind, Value: int64(404)},
+		object.Object{Kind: object.IntegerKind, Value: int64(505)},
+		object.Object{Kind: object.IntegerKind, Value: int64(606)},
+		object.Object{Kind: object.IntegerKind, Value: int64(707)},
+		object.Object{Kind: object.IntegerKind, Value: int64(808)},
+		object.Object{Kind: object.IntegerKind, Value: int64(909)},
 	})}
 	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
 		outerSource,
 		outerBody,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}); err != nil {
-		t.Fatalf("six-level nested Array Forall fourth-element stop preserving eight outer iterations: %v", err)
+		t.Fatalf("six-level nested Array Forall fourth-element stop preserving nine outer iterations: %v", err)
 	}
 
 	want := []object.Object{
@@ -77315,18 +77316,26 @@ func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesEightOuterIt
 		{Kind: object.IntegerKind, Value: int64(44)},
 		{Kind: object.BooleanKind, Value: true},
 		{Kind: object.IntegerKind, Value: int64(97)},
+		{Kind: object.IntegerKind, Value: int64(909)},
+		{Kind: object.IntegerKind, Value: int64(61)},
+		{Kind: object.IntegerKind, Value: int64(31)},
+		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.IntegerKind, Value: int64(51)},
+		{Kind: object.IntegerKind, Value: int64(44)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(97)},
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after six-level nested Array Forall fourth-element stop across eight outer iterations = %d, want %d", got, len(want))
+		t.Fatalf("operand depth after six-level nested Array Forall fourth-element stop across nine outer iterations = %d, want %d", got, len(want))
 	}
 	for index, expected := range want {
 		got, peekErr := context.OperandStack.At(index)
 		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after six-level nested Array Forall fourth-element stop across eight outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
+			t.Fatalf("operand %d after six-level nested Array Forall fourth-element stop across nine outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
 		}
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after six-level nested Array Forall fourth-element stop across eight outer iterations = %d, want 0", got)
+		t.Fatalf("execution stack after six-level nested Array Forall fourth-element stop across nine outer iterations = %d, want 0", got)
 	}
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
 		if !reflect.DeepEqual(value, object.Object{}) {
