@@ -15603,3 +15603,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Reuse `vm/vm_test.go`; no new test file; CI ignored.
 - Status: planned (0%).
 - Plan: `docs/plans/2026-12-23-four-level-nested-array-forall-stop-on-third-element-preserves-enclosing-procedure-increment-2870.md`.
+
+
+## Increment 2868 follow-up — correct Stop operand expectations
+- [x] Fixed the failing expected operand sequence: callback pop consumes 11 and 22; Stop on 33 leaves only 33 from the inner source on the operand stack.
+- [x] Both outer iteration groups now match the observed depth of 12; no production code changed.
+- [ ] Await user-provided full-suite result after correction; do not rerun preemptively.
