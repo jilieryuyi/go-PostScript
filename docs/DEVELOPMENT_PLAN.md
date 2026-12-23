@@ -9381,6 +9381,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 在既有 `vm/vm_test.go` 增加 `TestForallRejectsUnreadableStringWithoutConsumingOperandsOrPendingWork`，覆盖 ExecuteOnly 与 NoAccess 两种访问级别。
 - [x] 验证 forall 返回不可读 String 错误后，String/procedure 操作数及顺序不变，既有 pending execution sentinel 保留。
 - [x] 仅修改既有测试文件，无新增文件、fixture 或生产代码改动。
-- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成。
 - 测试提交：`a79239938de71752521552cf64fd8d66be515b7c`。
+- 完成度：100%。
+
+
+## Increment 2755 — forall 拒绝不可读 Procedure 来源时保持调用状态
+- [x] 对照 String 与 Dictionary 的访问限制拒绝路径，补齐 Procedure 来源 ExecuteOnly/NoAccess 的直接覆盖。
+- [x] 在既有 `vm/vm_test.go` 增加 `TestForallRejectsUnreadableProcedureSourceWithoutConsumingOperandsOrPendingWork`，覆盖两种访问级别。
+- [x] 验证拒绝时 source procedure 与 callback 操作数及顺序不变，pending execution sentinel 保留。
+- [x] 仅修改既有测试文件，无新增文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈本次全量 Go 测试；GitHub 接口不执行本地 Go 测试，忽略 CI。
+- 测试提交：`26b1f8eaa5298b3cc38c6e4bb27eb51f6a23ad4d`。
 - 状态：回归用例完成，运行验证待反馈；完成度约 90%。
