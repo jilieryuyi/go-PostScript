@@ -10832,3 +10832,11 @@
 - 仅修改既有 VM 测试文件和开发记录，无生产代码修改、无新增测试文件；本轮不重复执行用户已确认通过的全量测试，等待新增用例验收；CI 忽略。
 - 测试提交：`ebc238ea361e8c873adf72111dac3421bcc3551d`。
 - Increment 2890 完成度：80%（实现与静态检查完成，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Fix five-level Array Forall Stop cleanup in outer Loop test
+- 用户报告 `TestStopOnFirstElementInsideFiveLevelNestedArrayForallPreservesOuterLoopContinuation` 失败：OperandStack 深度为 2，预期 1。
+- 检查测试构造后确认 Loop body 在 Stop 后清理不足：五层被中断的 Forall 各留下当前元素，`stopped` 再产生一个结果，共需清理六个值；原测试只执行五次 `pop`，导致残留一个值。
+- 在 Loop counter 更新前增加第六次 `pop`，并修正注释中“四层”与实际“五层”不一致的问题。只修改既有 `vm/vm_test.go`，不改生产代码，不新增测试文件。
+- 修复提交：`8ff32a9c1b47aed1808e4a546c7163f5545d5393`。
+- 本轮未运行测试，等待用户重新反馈全量测试结果；CI 忽略。
