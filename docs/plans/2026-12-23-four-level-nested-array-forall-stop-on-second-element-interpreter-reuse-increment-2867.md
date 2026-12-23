@@ -7,7 +7,7 @@ Verify that a completed Stop inside the second element of a four-level nested Ar
 - Work directly on `main`; ignore CI.
 - Reuse `vm/vm_test.go`; no new test file.
 - Test-only unless a concrete production defect is demonstrated.
-- Increment 2866 remains pending full-suite verification until a result covering its committed test is supplied.
+- Increment 2866 full-suite verification was subsequently supplied by the user and is recorded as VERIFIED / 100%.
 
 ## Coverage
 - Trigger Stop on 22 after consuming 11 inside the innermost Array Forall; 33 must remain unprocessed.
@@ -16,8 +16,10 @@ Verify that a completed Stop inside the second element of a four-level nested Ar
 - Assert operand ordering, second-program result, execution-stack cleanup, zeroed backing slots, and nil context execution stack after each run.
 
 ## Progress
-- [ ] Inspect existing interpreter reuse-after-unwind tests and reuse their assertions.
-- [ ] Add focused regression to existing `vm/vm_test.go`.
-- [ ] Review cleanup between first and second executions.
-- [ ] Await user-provided full-suite result; do not rerun preemptively.
-- Status: planned (0%).
+- [x] Inspected existing interpreter reuse-after-unwind tests and reused their cleanup assertions.
+- [x] Added `TestFourLevelNestedArrayForallSecondElementStopAllowsInterpreterReuse` to existing `vm/vm_test.go`.
+- [x] Verified the first nested Stop execution leaves the interpreter execution stack empty, backing slots zeroed, and context execution stack nil.
+- [x] Cleared the first execution's asserted operand results, then executed an independent `7 8 add` program on the same interpreter/context and verified result 15 with clean execution state.
+- [x] Reuses existing test file; no production changes or new test files; CI ignored.
+- [ ] Await a full-suite result after this test was committed; do not rerun preemptively.
+- Status: implementation complete; verification pending (80%).
