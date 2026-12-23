@@ -18760,5 +18760,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 不新增测试文件、不修改生产代码；同模块回归继续集中存放。
 - [x] 静态核验新测试函数、触发值 2376、数组长度 216、末尾值 2376、前一元素 2365及完整清理断言。
 - [x] 将 OperandStack 预期终值同步修正为 2376，避免复制用例遗留前一增量的预期值。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行测试，CI 结果忽略。
+- **状态：VERIFIED / 100%。**
+
+
+## Increment 3195 — 六层嵌套 Array Forall 第 217 个元素 Stop 跨二十一轮外围迭代
+- [x] 在现有 `vm/vm_forall_stop_regression_test.go` 追加第 217 个内层 Array Forall 元素 Stop（2387）回归，保留前 216 个元素（11..2376）。
+- [x] 保持六层嵌套、外围 21 次迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 复用同一 VM 回归测试文件；不新增测试文件、不修改生产代码。
+- [x] 静态核验新测试函数、触发值 2387、数组长度 217、末尾值 2387、前一元素 2376，以及触发和预期栈终值一致；保留完整清理断言。
 - [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；本轮不重复执行测试；CI 结果忽略。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 80%。**
