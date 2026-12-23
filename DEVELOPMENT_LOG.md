@@ -10585,3 +10585,11 @@
 - 精确检查两轮残留的首元素、stopped true、后续标记值及 operand/execution stack 清理、backing slots 清零、context stack 恢复。
 - 只在既有 vm/vm_test.go 增加测试；全文件测试函数名静态扫描无重复，无生产代码修改、无新增测试文件。本轮不运行测试，等待用户反馈；CI 忽略。
 - 测试提交：d0198564509a0f406f40fc25739fcc704ded995b。
+
+
+## 2026-12-23 — Correct Increment 2845 first-element Stop operand expectation
+- 用户反馈 `TestStopOnFirstElementInsideNestedArrayForallPreservesOuterRepeatContinuation` 的实际 OperandStack depth 为 6，原断言期望 8。
+- 根因是首个数组元素立即触发 Stop，第二个元素尚未进入 OperandStack；每轮只留下首元素、`stopped` 压入的 `true` 与后续标记值 `92`。原期望错误复用了第二元素触发 Stop 时两元素均已入栈的栈形状。
+- 将两轮 OperandStack 期望修正为 `[1, true, 92, 1, true, 92]`；外层 Repeat 的两轮 continuation 仍由两组 `true` 和 `92` 断言覆盖。
+- 仅修改既有 `vm/vm_test.go` 及计划/日志，无生产代码修改、无新增测试文件；不自行运行测试，等待用户全量测试反馈；CI 忽略。
+- 测试修正提交：`9f863545947ccc02b8cb69ce96e68dbfdb9309c0`。
