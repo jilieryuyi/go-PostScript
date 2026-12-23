@@ -14468,13 +14468,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ## Increment 2784 — 嵌套 executable array 与控制作用域错误恢复审计
 - [x] 对照现有控制作用域运行期错误测试：repeat、nested stopped 和 stop-then-error 覆盖 procedure literal，但缺少控制操作符内部 nested executable array 失败用例。
-- [x] 检查 forall 现有测试：已有调度/overflow/控制退出覆盖，但没有嵌套 executable-array 运行期失败覆盖。
 - [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayRepeatErrorRestoresControlScopeAndAllowsReuse`，验证已完成 operand effects、pending marker/backing slots 清理、dictionary scope rollback、caller execution stack 恢复及 Interpreter 重用。
-- [x] 无生产代码修改；无新增测试文件。
-- [ ] 等待用户反馈全量测试，不重复运行已反馈通过的命令；忽略 CI。
+- [x] 根据用户反馈定位测试夹具错误：repeat 的过程操作数必须是 `ProcedureKind`；原夹具使用 `Executable ArrayKind`，导致其被当作普通可执行数组直接展开，repeat count `3` 留在操作数栈，断言误认为过程体已经由 repeat 调度。
+- [x] 将 repeatBody 修正为 `ProcedureKind` / `Children`，内部 nested executable array 保持不变；这样 repeat 消费 count 和过程操作数，再由 repeat marker 调度过程体，嵌套 undefined name 才能覆盖控制作用域错误清理路径。
+- [x] 仅修改现有 `vm/vm_test.go`，无生产代码改动、无新增测试文件。
+- [ ] 等待用户同步最新 main 后反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
 - 计划：`docs/plans/2026-12-23-vm-nested-executable-array-control-scope-recovery-increment-2784.md`。
-- 测试提交：`863e30b9ebabe8d606c297d4cf096399579d9d65`。
-- 完成度：约 85%，等待全量测试反馈。
+- 初始测试提交：`863e30b9ebabe8d606c297d4cf096399579d9d65`；夹具修正提交：`f1e3122ca67fa1a447c388af6127acc165c0f0ff`。
+- 完成度：修复和静态检查完成，等待全量测试反馈（约 95%）。
 
 ## Increment 2781 — VM executable array 嵌套扩展失败原子性审计
 - [x] 审查嵌套 executable array 展开失败时的 execution stack rollback、NoAccess 权限拒绝及 pending work 清理。
