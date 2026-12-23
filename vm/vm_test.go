@@ -76341,7 +76341,7 @@ func TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesEightOuterIte
 }
 
 func TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(64, 4, 1024)
+	context, err := NewExecutionContext(128, 4, 1024)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -76676,7 +76676,7 @@ func TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesEightOuterIt
 }
 
 func TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(64, 4, 1024)
+	context, err := NewExecutionContext(128, 4, 1024)
 	if err != nil {
 		t.Fatal(err)
 	}
