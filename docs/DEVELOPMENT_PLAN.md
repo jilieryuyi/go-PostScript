@@ -9083,11 +9083,23 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 ## Increment 2699 — repeat exit 穿越十二层 stopped 并保留外层 loop
 
-- [ ] 在现有 `vm/vm_test.go` 增加 `TestExitTargetsRepeatAcrossTwelveStoppedScopesPreservesOuterLoop`，覆盖 repeat 内 exit 穿越十二层 stopped，之后外层 loop 仍可继续并由第二个 exit 正常终止。
-- [ ] 验证内层 repeat 只执行一次，repeat 后续语句被丢弃；十二层 stopped 正常返回 false 与对应哨兵。
-- [ ] 验证所有 stopped 完成后 loop 后续语句执行，第二个 exit 命中外层 loop，loop 尾部语句被丢弃。
-- [ ] 检查操作数完整顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
+- [x] 在现有 `vm/vm_test.go` 增加 `TestExitTargetsRepeatAcrossTwelveStoppedScopesPreservesOuterLoop`，覆盖 repeat 内 exit 穿越十二层 stopped，之后外层 loop 仍可继续并由第二个 exit 正常终止。
+- [x] 验证内层 repeat 只执行一次，repeat 后续语句被丢弃；十二层 stopped 正常返回 false 与对应哨兵。
+- [x] 验证所有 stopped 完成后 loop 后续语句执行，第二个 exit 命中外层 loop，loop 尾部语句被丢弃。
+- [x] 检查操作数完整顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用现有 `vm/vm_test.go`，不新增测试文件或 fixture；无生产代码修改。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成。CI 忽略。
+- Status: completed; 100%.
+- Plan: `docs/plans/2026-12-23-vm-exit-repeat-twelve-stopped-preserve-loop-increment-2699.md`.
+
+
+## Increment 2700 — stop 穿越十二层 stopped 并保留外层 repeat
+
+- [ ] 在现有 `vm/vm_test.go` 增加 `TestStopInsideTwelveNestedStoppedScopesPreservesOuterRepeat`，覆盖最内层 stopped 捕获 stop，十二层嵌套逐层正常返回，外层 repeat 两轮继续执行。
+- [ ] 验证仅最内层 stopped 返回 true，其余十一层返回 false，所有层级哨兵按执行顺序保留。
+- [ ] 验证 stop 后最内层过程体尾部语句被丢弃，所有外层 stopped 及 repeat 后续语句继续执行。
+- [ ] 检查两轮完整操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
 - [x] 复用现有 `vm/vm_test.go`，不新增测试文件或 fixture；无生产代码修改。
 - [ ] 等待用户 Go 测试反馈；CI 忽略。
 - Status: regression authored; runtime verification pending.
-- Plan: `docs/plans/2026-12-23-vm-exit-repeat-twelve-stopped-preserve-loop-increment-2699.md`.
+- Plan: `docs/plans/2026-12-23-vm-stop-twelve-nested-stopped-preserve-repeat-increment-2700.md`.
