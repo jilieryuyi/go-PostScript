@@ -10228,3 +10228,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 所有相关测试仍放在既有 VM 回归测试文件；无新文件、无生产代码修改。
 - [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈。
 - **状态：IMPLEMENTED / VALIDATION PENDING / 90%。**
+
+
+## Increment 3395 — Go 测试重复声明错误核对与收敛
+- [x] 根据用户编译输出核对 `TestStopOnFourHundredSixtySecondElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations` 重复声明问题。
+- [x] 确认修复提交 `edd16df4c19b425488860796de1a93becfb7c08e` 已将第二处误命名声明改为第 468 个用例；当前 main 的第 462 个声明仅一处（第 69076 行），第 70321 行为第 468 个声明。
+- [x] 对当前 main 的 VM 测试文件 393 个顶层函数声明进行全量静态唯一性检查，重复声明列表为空；第 469 个用例也存在且命名唯一。
+- [ ] 用户同步最新 main 后重新执行全量 `go test ./... -count=1 -v -timeout 300s`；若仍出现相同错误，需提供实际检出的 commit SHA，以核对本地工作树与远程 main 是否一致。
+- **状态：SOURCE FIXED / STATIC CHECK PASSED / TEST VALIDATION PENDING / 90%。**
