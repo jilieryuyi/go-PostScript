@@ -21,7 +21,7 @@ Audit rollback and failure atomicity when executable arrays recursively expand a
 - [x] Assert pending execution work and backing slots are cleared, completed operand effects remain, context attachment/guard are restored, and the same interpreter can be reused.
 - [x] Reuse existing `vm/vm_test.go`; no new test file.
 - [x] No production code change; existing nested overflow and malformed-payload behavior remains unchanged.
-- [ ] Await user-reported full `go test ./... -count=1 -v -timeout 300s` after this regression commit.
+- [x] User reported full `go test ./... -count=1 -v -timeout 300s` passed after this regression commit; no rerun performed.
 - [ ] Update `DEVELOPMENT_PLAN.md` and this archive after test feedback.
 
 ## Constraints
@@ -32,6 +32,6 @@ Audit rollback and failure atomicity when executable arrays recursively expand a
 
 ## Status
 
-Regression committed; awaiting test feedback. Approximately 90% complete.
+Completed; 100% complete.
 
 - Test commit: `feeee8613ada791febfded2328671030c7061c6d`.
