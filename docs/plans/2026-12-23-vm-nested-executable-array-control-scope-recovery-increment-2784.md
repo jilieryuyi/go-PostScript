@@ -19,8 +19,8 @@ Audit recovery when nested executable arrays execute inside control operators an
 - [x] Traced Execute's deferred cleanup: active control markers trigger dictionary-stack rollback on failure, while completed operands remain available.
 - [x] Added `TestExecuteNestedExecutableArrayRepeatErrorRestoresControlScopeAndAllowsReuse` to existing `vm/vm_test.go`; no new test file.
 - [x] Regression asserts completed body prefix retention, dictionary scope restoration, cleared marker/nested-array backing slots, caller execution-stack identity/sentinel restoration, guard release, and same-interpreter reuse.
-- [ ] Update `DEVELOPMENT_PLAN.md` and this archive.
-- [ ] Await user-reported full `go test ./... -count=1 -v -timeout 300s`; do not rerun an already reported successful suite.
+- [x] Updated `DEVELOPMENT_PLAN.md` and this archive after the successful full-suite report.
+- [x] User reported full `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed.
 - [ ] Ignore CI results.
 
 ## Constraints
@@ -31,6 +31,6 @@ Audit recovery when nested executable arrays execute inside control operators an
 
 ## Status
 
-Regression committed; awaiting user-reported full test result. Approximately 85% complete.
+Completed; 100% complete.
 
 - Test commit: `863e30b9ebabe8d606c297d4cf096399579d9d65`.
