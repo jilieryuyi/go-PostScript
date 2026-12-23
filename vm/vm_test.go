@@ -60530,3 +60530,75 @@ func TestReadOnlyDictionaryGetKnownAllowAndPutUndefReject(t *testing.T) {
 		assertUnchanged(t, dictionary)
 	})
 }
+
+
+func TestDictionaryOperatorsRejectUnreadableStringKeysAtomically(t *testing.T) {
+	keyName := object.Object{Kind: object.LiteralNameKind, Value: "restricted-runtime-key"}
+	initial := object.Object{Kind: object.IntegerKind, Value: int64(17)}
+	replacement := object.Object{Kind: object.IntegerKind, Value: int64(29)}
+	operators := []struct {
+		name string
+		run  func(*ExecutionContext) error
+		args func(object.Object, object.Object) []object.Object
+		useDictionaryStack bool
+	}{
+		{name: "load", run: operatorLoad, args: func(key, _ object.Object) []object.Object { return []object.Object{key} }, useDictionaryStack: true},
+		{name: "where", run: operatorWhere, args: func(key, _ object.Object) []object.Object { return []object.Object{key} }, useDictionaryStack: true},
+		{name: "store", run: operatorStore, args: func(key, value object.Object) []object.Object { return []object.Object{key, value} }, useDictionaryStack: true},
+		{name: "get", run: operatorGet, args: func(key, dict object.Object) []object.Object { return []object.Object{dict, key} }},
+		{name: "known", run: operatorKnown, args: func(key, dict object.Object) []object.Object { return []object.Object{dict, key} }},
+		{name: "put", run: operatorPut, args: func(key, dict object.Object) []object.Object { return []object.Object{dict, key, replacement} }},
+		{name: "undef", run: operatorUndef, args: func(key, dict object.Object) []object.Object { return []object.Object{dict, key} }},
+	}
+
+	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+		access := access
+		for _, operator := range operators {
+			operator := operator
+			t.Run(fmt.Sprintf("%s/key-access-%d", operator.name, access), func(t *testing.T) {
+				dictionary, err := object.NewDictionary(2)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := dictionary.Put(keyName, initial); err != nil {
+					t.Fatal(err)
+				}
+				dictionaryObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+				context, err := NewExecutionContext(8, 4, 64)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if operator.useDictionaryStack {
+					if err := context.DictionaryStack.Push(dictionary); err != nil {
+						t.Fatal(err)
+					}
+				}
+				keyString := object.StringFromText("restricted-runtime-key")
+				if err := keyString.SetAccess(access); err != nil {
+					t.Fatal(err)
+				}
+				key := object.Object{Kind: object.StringKind, Value: keyString}
+				for _, operand := range operator.args(key, dictionaryObject) {
+					if err := context.OperandStack.Push(operand); err != nil {
+						t.Fatal(err)
+					}
+				}
+				beforeOperands := cloneObjectSliceForTest(context.OperandStack.values)
+				beforeEntries := dictionary.Entries()
+				err = operator.run(context)
+				if err == nil {
+					t.Fatalf("%s accepted a string key with access mode %d", operator.name, access)
+				}
+				if !reflect.DeepEqual(context.OperandStack.values, beforeOperands) {
+					t.Fatalf("%s changed operands on unreadable-key failure: before=%#v after=%#v", operator.name, beforeOperands, context.OperandStack.values)
+				}
+				if !reflect.DeepEqual(dictionary.Entries(), beforeEntries) {
+					t.Fatalf("%s changed dictionary entries on unreadable-key failure", operator.name)
+				}
+				if dictionary.Access() != object.ReadWrite {
+					t.Fatalf("%s changed dictionary access mode to %d", operator.name, dictionary.Access())
+				}
+			})
+		}
+	}
+}
