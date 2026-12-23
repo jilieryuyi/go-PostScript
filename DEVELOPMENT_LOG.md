@@ -12003,3 +12003,6 @@
 
 
 2026-12-23 — Increment 3133 实施：在现有 `vm/vm_forall_stop_regression_test.go` 追加第 155 个内层 Array forall 元素 Stop（1705）回归，保留前 154 个元素（11..1694）、六层嵌套和外围 21 次迭代。保留 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。静态核对数组恰含 155 个元素且末尾为 1672、1683、1694、1705。无生产代码修改、无新增测试源文件。等待本地 Go 测试反馈；CI 忽略。完成度：80%。
+
+
+2026-12-23 — Increment 3134 实施：在现有 `vm/vm_forall_stop_regression_test.go` 追加第 156 个内层 Array forall 元素 Stop（1716）回归，保留前 155 个元素（11..1705）、六层嵌套及外围 21 次迭代；保留 OperandStack 完整顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。不新增测试文件、不修改生产代码。静态核对新测试函数、Stop 触发值、数组末尾及预期栈终值均为 1716。等待用户全量 Go 测试反馈；CI 忽略。完成度：80%。
