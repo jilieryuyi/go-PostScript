@@ -11052,3 +11052,11 @@
 - 验证最内层最后一个元素触发 Stop 后，六层 Forall scope 正确展开，外层 Array Forall 的三个迭代均执行；精确检查 OperandStack 顺序、stopped=true、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
 - 仅修改现有 VM 测试与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
 - Increment 2920 完成度：80%（回归用例已添加并静态检查，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2919/2920 verified; Increment 2921 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 通过，Increment 2919（三个外层迭代的第三元素 Stop）与 Increment 2920（第四元素 Stop）均标记 VERIFIED / 100%；不重复执行测试，CI 忽略。
+- 复核第四元素 fixture 时发现第三个值误写为 44，导致此前实际命中第三项。已精确修正为 [11, 22, 33, 44]，保持 stop 条件为 44；该修正需随下一轮全量测试验收。
+- 新增 Increment 2921：`TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesThreeOuterIterations`，验证最内层第一个元素 11 触发 Stop 后，三个外层源数组元素 101、202、303 均能继续迭代。
+- 新用例放入既有 `vm/vm_test.go`；仅修改测试与开发记录，无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量验收；CI 忽略。
+- Increment 2921 完成度：80%（回归用例已添加并静态检查，运行验证待用户反馈）。
