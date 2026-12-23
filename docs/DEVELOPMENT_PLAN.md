@@ -9588,3 +9588,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；CI 忽略。
 - 测试提交：`52555796e602872b381c05096c9a3863061fb816`。
 - 完成度：100%（用户确认全量测试通过）。
+
+
+## Increment 3265 — 六层嵌套 Array forall 第 324 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 324 个内层 Array forall 元素 Stop（3564）回归，保留前序源值序列并追加目标值。
+- [x] 保留六层嵌套、外围 21 次迭代，以及操作数/执行栈/backing slots/context 清理断言。
+- [x] 复用同一 VM 回归测试文件；无新增测试文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不执行或参考 CI。
+- 测试提交：`c42fa2a8d4c029371b42bc843535c2c92ad96630`。
+- 完成度：约 90%（静态结构检查完成，运行验证待反馈）。
