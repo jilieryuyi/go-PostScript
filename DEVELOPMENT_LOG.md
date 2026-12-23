@@ -10520,3 +10520,10 @@
 - 新增 `TestStopInsideNestedStringForallPreservesOuterForContinuation` 至现有 `vm/vm_test.go`，覆盖精确 OperandStack、ExecutionStack/backing slots/context stack 清理。
 - 无生产代码修改、无新增测试文件；全文件测试函数名静态扫描无重复。本轮未自行运行测试，等待用户反馈。CI 忽略。
 - 测试提交：`fb42b55699b5ead7f45e51fc5ce3666ab8dbef01`。
+
+## 2026-12-23 — Increment 2840 verified; Increment 2841 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，验收 Increment 2840 的 String Forall 内层 Stop 保留外层 For continuation 回归；标记 100%，不重复运行测试，忽略 CI。
+- 新增 Increment 2841：内层 String Forall 的第二字节触发 Stop，外层 Loop 清理中断 Forall 操作数后继续下一轮，使用循环计数与 `exit` 确认 continuation。
+- 新增 `TestStopInsideNestedStringForallPreservesOuterLoopContinuation` 至现有 `vm/vm_test.go`，覆盖最终 operand stack、ExecutionStack/backing slots/context stack 清理。
+- 无生产代码修改、无新增测试文件；全文件测试函数名静态扫描无重复。本轮未自行运行测试，等待用户反馈。CI 忽略。
+- 测试提交：`d15c6daa52260817133f48caba73fe32aa218d62`。
