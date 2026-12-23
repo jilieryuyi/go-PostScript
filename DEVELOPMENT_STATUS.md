@@ -7664,3 +7664,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
 - Completion: 80%.
+
+
+## Increment 2946 — VERIFIED / 100%
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed.
+- [x] Third-element 33 Stop across eleven outer iterations is covered by `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesElevenOuterIterations`.
+- [x] Exact 88-object OperandStack order and execution cleanup assertions retained; no production changes or new test files. CI ignored.
+
+## Increment 2947 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesElevenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers fourth-element 44 Stop across eleven outer values (101 through 1111); verifies 11, 22, and 33 consumed and 44 retained.
+- [x] Asserts eleven eight-object result groups, stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
+- [x] No production changes and no new test files; CI ignored.
+- [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
+- Completion: 80%.
