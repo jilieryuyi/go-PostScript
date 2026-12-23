@@ -11611,3 +11611,6 @@
 2026-12-23 — 用户反馈 Increment 3010、3011 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；两项均更新为 VERIFIED / 100%，未重复执行，CI 忽略。
 
 2026-12-23 — Increment 3012 实施：在现有 `vm/vm_test.go` 复用第三十三元素 Stop 回归结构，新增第三十四元素 Stop（374）跨二十一轮外围迭代测试。内层数组保留 11..363 并追加 374；验证前三十三个元素消费、374 保留，以及 168 个 OperandStack 对象、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放。仅增加同模块测试，不修改生产代码，不新增测试文件。源码结构静态检查完成，等待用户反馈全量 Go 测试；CI 忽略。完成度：80%。
+
+
+2026-12-23 — 用户反馈 Increment 3012 全量测试构建失败：`vm/vm_test.go:88059:35: expected '(', found TestStopOnThirtyThirdElement...`。定位为第三十三元素测试函数声明意外重复插入到对象字面量中。已从结构完整的第三十四元素测试恢复第三十三元素用例，重建两个函数边界，保留所有原有 fixture 和断言。等待用户重新反馈全量测试；CI 忽略。

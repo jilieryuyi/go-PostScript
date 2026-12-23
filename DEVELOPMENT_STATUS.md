@@ -8045,3 +8045,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件；CI 忽略。
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`。
 - 完成度：80%。
+
+
+### Increment 3012 构建修复
+- [x] 修复 `vm/vm_test.go:88059` 附近的函数声明被插入到复合字面量中造成的语法错误。
+- [x] 重建第三十三、第三十四元素两个完整测试函数；保留现有断言和 fixture。
+- [ ] 等待用户重新反馈全量 Go 测试；Increment 3012 仍为 VALIDATION PENDING（80%）。
