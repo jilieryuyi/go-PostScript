@@ -14467,13 +14467,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：100%。
 
 ## Increment 2784 — 嵌套 executable array 与控制作用域错误恢复审计
-- [ ] 对照现有控制作用域运行期错误测试，确认哪些覆盖 executable array、哪些仅覆盖 procedure literal。
+- [x] 对照现有控制作用域运行期错误测试：repeat、nested stopped 和 stop-then-error 覆盖 procedure literal，但缺少控制操作符内部 nested executable array 失败用例。
 - [ ] 审查嵌套 executable array 在 repeat、loop、for、forall、stopped 中失败时的 marker 清理及 dictionary scope rollback。
-- [ ] 若发现缺口，在现有 `vm/vm_test.go` 添加回归，验证已完成 operand effects、待执行对象清理、caller execution stack 恢复及 Interpreter 重用。
-- [ ] 不新增测试文件；无可复现缺陷时不修改生产代码。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayRepeatErrorRestoresControlScopeAndAllowsReuse`，验证已完成 operand effects、pending marker/backing slots 清理、dictionary scope rollback、caller execution stack 恢复及 Interpreter 重用。
+- [x] 无生产代码修改；无新增测试文件。
 - [ ] 等待用户反馈全量测试，不重复运行已反馈通过的命令；忽略 CI。
 - 计划：`docs/plans/2026-12-23-vm-nested-executable-array-control-scope-recovery-increment-2784.md`。
-- 完成度：计划阶段（0%）。
+- 测试提交：`863e30b9ebabe8d606c297d4cf096399579d9d65`。
+- 完成度：约 85%，等待全量测试反馈。
 
 ## Increment 2781 — VM executable array 嵌套扩展失败原子性审计
 - [x] 审查嵌套 executable array 展开失败时的 execution stack rollback、NoAccess 权限拒绝及 pending work 清理。
