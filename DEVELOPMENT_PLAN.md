@@ -14687,8 +14687,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 ## Increment 2802 — nested executable-array budget exhaustion inside forall scope
 - [x] 用户确认 Increment 2801 repeat-scope nested executable-array budget exhaustion 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2801 标记为 100%，不重复执行。
 - [x] 审查 forall 相关覆盖：已有 nested executable-array 普通错误、forall 常规预算耗尽及 stop 行为测试，但缺少 nested executable-array 扩展期间在 forall marker 活跃状态下耗尽预算的组合回归。
-- [ ] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallScopeAndAllowsReuse`。
-- [ ] 验证 ErrExecutionLimit、精确预算计数、已完成 iteration prefix 和嵌套数组部分进度、dictionary rollback、forall marker/pending work/backing slots 清理、caller stack/sentinel 恢复、guard 释放及扩充预算后的 Interpreter 重用。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallScopeAndAllowsReuse`。
+- [x] 静态审查 ErrExecutionLimit、精确预算计数、已完成 iteration prefix 和嵌套数组部分进度、dictionary rollback、forall marker/pending work/backing slots 清理、caller stack/sentinel 恢复、guard 释放及扩充预算后的 Interpreter 重用。
 - [ ] 不新增测试文件；无生产代码修改，除非测试暴露具体缺陷；CI 忽略。
 - 计划：`docs/plans/2026-12-23-vm-forall-nested-array-budget-increment-2802.md`。
-- 完成度：计划和审查完成，测试实现中（约 30%）。
+- [x] 测试实现提交：`791a2b1f2ffc18f91d3fcc873862b3dc02b87dba`；无生产代码修改、无新增测试文件。
+- [ ] 等待用户反馈全量测试；本轮不自行重复执行。
+- 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
