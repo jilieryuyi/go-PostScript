@@ -10682,3 +10682,13 @@
 - 延续四层嵌套 Array Forall 第三元素触发 Stop 的 continuation 矩阵，新增 Increment 2875：外层 For continuation。
 - 基于既有第二元素 Stop / For fixture，将 innermost 源扩展为 11/22/33/44，回调消费 11、22，在 33 触发 Stop 并跳过 44；外层 For 两轮均继续，保留当前元素 33、stopped 标记和后续 sentinel。
 - 新增 `TestStopOnThirdElementInsideFourLevelNestedArrayForallPreservesOuterForContinuation` 至既有 `vm/vm_test.go`；无生产代码修改、无新增测试文件。本轮未运行测试，等待用户全量测试反馈；CI 忽略。
+
+
+## 2026-12-23 — Increment 2875 verified; Increment 2876 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2875 外层 For continuation 标记 VERIFIED / 100%，未重复执行测试，CI 忽略。
+- 新增 Increment 2876：五层嵌套 Array Forall 第三元素触发 Stop，验证最外层 Forall continuation。
+- 新增 `TestStopOnThirdElementInsideFiveLevelNestedArrayForallPreservesOutermostContinuation` 至既有 `vm/vm_test.go`；内层 11、22 被消费，33 触发 Stop，44 不执行；五层嵌套逐层返回后，外层第二个元素 202 仍继续执行。
+- 精确断言 OperandStack 顺序、stopped=true、外层 continuation、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 仅修改既有测试文件与开发日志；无生产代码修改、无新增测试文件。静态检查完成，本轮不自行运行测试；等待用户全量测试反馈，CI 忽略。
+- 测试提交：`444e0081a8b6fce90b3e72191910a6e7f968e8de`。
+- 完成度：80%（测试实现与静态检查完成，运行验证待反馈）。
