@@ -9895,7 +9895,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 
 ## 2026-12-24 — Increments 3394–3396 verified; Increment 3397 implemented
 - 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；据此将 Increments 3394、3395、3396 标记 VERIFIED / 100%，不重复执行测试。重复声明问题在该全量测试中亦得到验证。
-- 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 471 个内层元素 Stop 回归：Stop 目标/预期栈值 5181，内层数组 464 项；沿用六层嵌套、21 次外围迭代及完整栈与执行栈清理断言。
+- 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 471 个内层元素 Stop 回归：Stop 目标/预期栈值 5181，内层数组 463 项；沿用六层嵌套、21 次外围迭代及完整栈与执行栈清理断言。
 - 静态核验当前测试文件 395 个顶层函数声明无重复，新用例命名唯一，源数组末值为 5181。
 - 代码提交：`b625de01c596c2e9e7892f10e28d2a4cc74e5e6b`。Increment 3397：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。不运行测试，忽略 CI。
 
@@ -9914,3 +9914,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 分别补齐两个多行复合字面量的尾逗号，并静态扫描确认没有剩余的“数字行后直接闭合复合字面量”可疑位置；395 个顶层函数声明无重复。
 - 修复提交：`3a1cb09f37c412b80967c062939ca1a6dc21b55f`、`db359c3ea46c39af364ae4bcb7ad6387d05efac1`。未运行 Go 测试，等待用户反馈。
 - Increment 3398：SOURCE FIXED / STATIC CHECK PASSED / VALIDATION PENDING / 95%。
+
+
+## 2026-12-24 — Increment 3398 documentation audit
+- 用户发出继续指令但未提供修复后测试结果；因此不将 3398 标记 VERIFIED，也不开始依赖其编译通过的新增增量。
+- 重新读取当前 main 的 VM 测试文件，确认第 470 个用例内层源数组实际 462 项，第 471 个实际 463 项；两者数组末项 5170/5181 均带必需尾逗号，395 个顶层函数声明无重复。
+- 校正开发计划和日志中 3396/3397 的源数组计数记录，消除同一增量内部互相矛盾的静态检查数字。
+- 本轮仅修正文档，无 Go 测试执行；3398 仍为 VALIDATION PENDING，需用户提供最新全量测试结果。
