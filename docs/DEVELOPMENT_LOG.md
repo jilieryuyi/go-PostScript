@@ -9444,3 +9444,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 验证外层 loop continuation 仍然有效，后续 exit 只终止外层 loop；检查操作数顺序、执行栈归零、backing slots 清零和 context 执行栈引用恢复。
 - 复用现有 `vm/vm_test.go`，不新增测试文件、fixture 或生产代码。测试提交：`a893d5eef59cc39347d8e9e1cfc94d330b413c20`。
 - 静态实现完成，等待用户全量 Go 测试反馈；本地未执行 Go 测试，CI 忽略。
+
+## Increment 2702 — stop 从 forall 穿越 repeat/loop 与十二层 stopped，保留外层 loop
+
+- 新增 `TestStopInsideForallRepeatAndLoopAcrossTwelveStoppedScopesPreservesOuterLoop`，在 forall 过程体内触发 stop；forall 位于 repeat 中，repeat 位于内层 loop 中，整体位于十二层 stopped 中。
+- 预期保留 forall 首个迭代值及 stop 前副作用；stop 丢弃 forall 的剩余迭代、内层 loop 与 repeat continuation。
+- 最内层 stopped 捕获 stop 返回 true；外层十一层返回 false 并按序保留哨兵；外层 loop 继续，随后由 exit 终止。
+- 检查操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
+- 复用 `vm/vm_test.go`，未新增测试文件、fixture 或生产代码。测试提交：`0a7d7748c2f40b1edf4d00edb29f46813636bb25`。
+- Increment 2701 用户测试反馈尚未提供；2702 同样等待用户全量 Go 测试反馈。未在 GitHub 接口执行 Go 测试，CI 忽略。
