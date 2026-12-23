@@ -17,10 +17,10 @@ Increment 2761 closed the direct dictionary length/maxlength metadata-read gap. 
 
 - [x] Increment 2761 full-suite validation confirmed by user feedback.
 - [x] Audited current dictionary metadata paths at a high level: length, maxlength, and dictionary forall explicitly reject unreadable dictionaries; dictionary copy delegates to Dictionary.CopyFrom, which checks source readability and destination writability atomically.
-- [x] Audited currentdict/systemdict/userdict: these operators return dictionary references without reading entries; subsequent length/get operations still enforce the referenced dictionary's access mode.
+- [x] Audited currentdict/systemdict/userdict: these operators return dictionary references without reading entries; subsequent get operations still enforce the referenced dictionary's access mode, while length/maxlength expose public metadata.
 - [x] Audited begin and forall: both reject ExecuteOnly/NoAccess dictionaries before changing operand or execution state.
 - [x] Audited end and countdictstack: they manipulate/report dictionary-stack structure without reading dictionary contents; dictstack copies references into a writable array and preserves each dictionary's own access mode.
 - [x] Audited dictionary copy: CopyFrom checks source readability and destination writability before mutation; existing VM tests cover permission precedence and atomicity.
-- [x] Added TestDictionaryIntrospectionPreservesUnreadableAccess in existing vm/vm_test.go. It covers currentdict/systemdict/userdict/dictstack for ExecuteOnly and NoAccess and verifies that a returned reference cannot be used to bypass length access checks.
+- [x] Added TestDictionaryIntrospectionPreservesUnreadableAccess in existing vm/vm_test.go. It covers currentdict/systemdict/userdict/dictstack for ExecuteOnly and NoAccess and verifies that returned references expose only public metadata; get remains blocked for unreadable dictionaries.
 - [ ] Await user feedback for go test ./... -count=1 -v -timeout 300s; do not rerun a test suite already run by the user. Ignore CI.
 - Completion: audit and regression coverage committed; runtime validation pending (about 90%).
