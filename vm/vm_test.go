@@ -74618,7 +74618,7 @@ func TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesFourOuterIte
 		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
 			{Kind: object.IntegerKind, Value: int64(11)},
 			{Kind: object.IntegerKind, Value: int64(22)},
-			{Kind: object.IntegerKind, Value: int64(44)},
+			{Kind: object.IntegerKind, Value: int64(33)},
 			{Kind: object.IntegerKind, Value: int64(44)},
 		})},
 		stopOnFourthElement,
