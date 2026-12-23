@@ -7755,9 +7755,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] First-element 11 Stop across thirteen outer iterations is covered by `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesThirteenOuterIterations`.
 - [x] Exact 104-object OperandStack order and execution cleanup assertions retained; no production changes or new test files. CI ignored.
 
-## Increment 2953 — IMPLEMENTED / VALIDATION PENDING
-- [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesFourteenOuterIterations` to existing `vm/vm_test.go`.
-- [x] Covers first-element 11 Stop across fourteen outer values (101 through 1414); verifies the triggering value is retained and later inner elements are not consumed.
+## Increment 2953 — VERIFIED / 100%
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed.
+- [x] First-element 11 Stop across fourteen outer iterations is covered by `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesFourteenOuterIterations`.
+- [x] Exact 112-object OperandStack order and execution cleanup assertions retained; no production changes or new test files. CI ignored.
+
+## Increment 2954 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesFourteenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers second-element 22 Stop across fourteen outer values (101 through 1414); verifies 11 is consumed and the triggering value 22 is retained.
 - [x] Asserts fourteen eight-object result groups (112 objects), stopped values, sentinel 97, execution-stack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
