@@ -67416,12 +67416,8 @@ func TestStopOnFirstElementInsideTripleNestedArrayForallPreservesOuterStringFora
 		outerArrayBody,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
-	stoppedBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		outerArrayForall,
-		{Kind: object.NameKind, Value: "exec", Executable: true},
-	}}
 	stringBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		stoppedBody,
+		outerArrayForall,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(98)},
 	}}
