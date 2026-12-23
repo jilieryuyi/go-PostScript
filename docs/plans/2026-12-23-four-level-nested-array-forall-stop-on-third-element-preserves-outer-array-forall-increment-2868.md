@@ -22,3 +22,10 @@ Verify that Stop raised by the third element of the innermost Array Forall unwin
 - [x] Verified the enclosing outer Array Forall resumes for its next source element (101 and 202), with exact operand ordering, stopped results, execution-stack cleanup, zeroed backing slots, and nil context execution stack.
 - [x] Reuses existing test file; no production changes or new test files; CI ignored.
 - [x] User confirms full `go test ./... -count=1 -v -timeout 300s` passes after this test was committed; VERIFIED / 100%.
+
+
+### Increment 2868 follow-up — expected operand correction
+- The reported failure was an incorrect test expectation, not a VM implementation defect.
+- The callback duplicates each input, compares it with 33, invokes Stop on the match, and otherwise executes pop. Therefore 11 and 22 are consumed; only 33 remains on the operand stack when Stop unwinds.
+- Corrected both outer-iteration expected groups to omit 11 and 22. The expected total depth is now 12, matching the observed stack depth.
+- No production code changed. Await the next user-provided full-suite result; tests were not rerun.
