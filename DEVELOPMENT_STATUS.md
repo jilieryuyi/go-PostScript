@@ -10435,16 +10435,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 3428 — VERIFIED / 100%
 - 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第 501 个内层元素（5511）验证完成。
 
-## Increment 3429 — IMPLEMENTED / VALIDATION PENDING / 90%
-- 新增六层嵌套 Array Forall 第 502 个内层元素（5522）Stop 回归用例，保留此前 501 个源元素（含 5511）。
-- 沿用 21 次外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
-- 复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件或 fixture，不修改生产代码；静态检查通过，测试声明总数 426。
-- 等待用户全量 Go 测试反馈；CI 结果忽略。
+## Increment 3429 — VERIFIED / 100%
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第 502 个内层元素（5522）验证完成。
 
+## Increment 3430 — VERIFIED / 100%
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；第 503 个内层元素（5533）验证完成。
 
-## Increment 3430 — IMPLEMENTED / VALIDATION PENDING / 90%
-- 新增六层嵌套 Array Forall 第 503 个内层元素（5533）Stop 回归用例，保留此前 502 个源元素（含 5522）。
+## Increment 3431 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 新增六层嵌套 Array Forall 第 504 个内层元素（5544）Stop 回归用例，保留此前 503 个源元素（含 5533）。
 - 沿用 21 次外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
-- 复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件或 fixture，不修改生产代码；静态检查通过，测试声明总数 427。
-- Increment 3429（第 502 个元素 Stop，5522）仍等待用户全量 Go 测试反馈；CI 结果忽略。
+- 复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件或 fixture，不修改生产代码；静态检查通过，测试声明总数 428。
 - 等待用户全量 Go 测试反馈；CI 结果忽略。
