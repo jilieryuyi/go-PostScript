@@ -7870,3 +7870,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
 - Completion: 80%.
+
+
+## Increment 2973 — VERIFIED / 100%
+- User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. CI ignored.
+
+## Increment 2974 — IMPLEMENTED / VALIDATION PENDING (80%)
+- Added the nineteen-iteration fourth-element Stop regression to existing `vm/vm_test.go`; 152 expected OperandStack objects and execution cleanup assertions.
+- No production-code changes and no new test file. Await user-reported full-suite validation; CI ignored.
