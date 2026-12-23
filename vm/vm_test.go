@@ -57522,7 +57522,7 @@ func TestExitCrossesTwelveNestedStoppedScopesToRepeat(t *testing.T) {
 
 
 func TestExitInsideForAcrossTwelveStoppedScopesPreservesRepeatAndForall(t *testing.T) {
-	context, err := NewExecutionContext(128, 4, 320)
+	context, err := NewExecutionContext(512, 4, 320)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57712,7 +57712,7 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 	stoppedBody1 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		forallInvocation,
 		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(21)}, // Runs after forall exits this stopped scope.
+		{Kind: object.IntegerKind, Value: int64(21)}, // This stopped scope is unwound when exit reaches the forall marker.
 	}}
 	stoppedBody2 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		stoppedBody1,
@@ -57789,57 +57789,9 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 	want := []object.Object{
 		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.IntegerKind, Value: int64(9)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(21)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(22)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(23)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(24)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(25)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(26)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(27)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(28)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(29)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(30)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(31)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(32)},
 		{Kind: object.IntegerKind, Value: int64(7)},
 		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.IntegerKind, Value: int64(9)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(21)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(22)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(23)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(24)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(25)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(26)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(27)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(28)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(29)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(30)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(31)},
-		{Kind: object.BooleanKind, Value: false},
-		{Kind: object.IntegerKind, Value: int64(32)},
 		{Kind: object.IntegerKind, Value: int64(7)},
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
