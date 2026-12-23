@@ -10155,3 +10155,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 已删除第 447 项测试前 3,592 字符的不完整重复前缀，保留完整 447/448 项测试。
 - 静态确认两项函数声明各一处、顺序正确，且不再存在缩进嵌套的测试函数声明。
 - 状态仍为 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户重新运行全量 Go 测试。
+
+## Increment 3373 — IMPLEMENTED / VALIDATION PENDING / 90%
+- 六层嵌套 Array Forall 第 449 个内层元素（4939）触发 Stop；保留第 448 个元素 4928 及此前源值。
+- 沿用 21 次外围迭代、完整 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 复用既有 VM 回归测试文件，无新增文件、fixture 或生产代码修改；静态结构和值核验完成。
+- Increment 3372 的修复版本及 Increment 3373 均等待用户全量测试反馈；不擅自标记 VERIFIED，CI 忽略。
