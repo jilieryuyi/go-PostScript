@@ -27058,6 +27058,78 @@ func TestAdvanceForallMarkerSchedulesAtExactStackCapacity(t *testing.T) {
 	}
 }
 
+func TestAdvanceForallDictionaryPairSchedulesAtExactStackCapacity(t *testing.T) {
+	context, err := NewExecutionContext(2, 2, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stack, err := NewExecutionStack(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pending := object.Object{Kind: object.IntegerKind, Value: int64(7110)}
+	if err := stack.Push(pending); err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(7111)},
+	}}
+	keyA := object.Object{Kind: object.LiteralNameKind, Value: "a"}
+	valueA := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+	keyB := object.Object{Kind: object.LiteralNameKind, Value: "b"}
+	valueB := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+	values := []object.Object{keyA, valueA, keyB, valueB}
+	marker := &executionMarker{
+		kind: markerForall, procedure: procedure, values: values, index: 1, width: 2,
+	}
+
+	if err := advanceForallMarker(context, stack, marker); err != nil {
+		t.Fatalf("advance dictionary forall pair at exact capacity: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack length = %d, want exact capacity 2", context.OperandStack.Len())
+	}
+	for i, want := range []object.Object{keyB, valueB} {
+		got, err := context.OperandStack.At(i)
+		if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+			t.Fatalf("dictionary pair operand %d = %#v, %v; want %#v", i, got, err, want)
+		}
+	}
+	if stack.Len() != 3 {
+		t.Fatalf("execution stack length = %d, want exact capacity 3", stack.Len())
+	}
+	body, err := stack.Pop()
+	if err != nil || body.Kind != object.IntegerKind || body.Value != int64(7111) {
+		t.Fatalf("scheduled procedure item = %#v, %v; want 7111", body, err)
+	}
+	queued, err := stack.Pop()
+	if err != nil {
+		t.Fatalf("pop dictionary forall continuation: %v", err)
+	}
+	next, ok := queued.Value.(*executionMarker)
+	if queued.Kind != object.InvalidKind || !ok || next == nil {
+		t.Fatalf("queued continuation = %#v; want valid marker", queued)
+	}
+	if next.index != 2 || next.width != 2 || !next.valuesOwned || len(next.values) != len(values) {
+		t.Fatalf("queued continuation index/width/ownership/length = %d/%d/%t/%d", next.index, next.width, next.valuesOwned, len(next.values))
+	}
+	for i, want := range values {
+		if next.values[i].Kind != want.Kind || next.values[i].Value != want.Value {
+			t.Fatalf("continuation snapshot item %d = %#v; want %#v", i, next.values[i], want)
+		}
+	}
+	if &next.values[0] == &values[0] {
+		t.Fatal("queued continuation aliases caller-owned dictionary snapshot")
+	}
+	remaining, err := stack.Pop()
+	if err != nil || remaining.Kind != pending.Kind || remaining.Value != pending.Value {
+		t.Fatalf("pre-existing execution item = %#v, %v; want %#v", remaining, err, pending)
+	}
+	if stack.Len() != 0 {
+		t.Fatalf("execution stack after draining = %d, want 0", stack.Len())
+	}
+}
+
 func TestAdvanceForallMarkerStackOverflowLeavesStacksUnchanged(t *testing.T) {
 	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(7001)}}}
 	marker := &executionMarker{
