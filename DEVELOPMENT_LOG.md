@@ -10235,3 +10235,12 @@
 - Reused the existing VM test file. No production code changes and no new test files. CI ignored.
 - Commits: `2377e2aac17666d916ebdf28f943f830a2cc4441`, `8547f9ab0ab45a6217cad56b546df1ef24627de7`.
 - User subsequently confirmed the full `go test ./... -count=1 -v -timeout 300s` run passed, validating these newly added cases. No test command rerun; CI ignored.
+
+
+## 2026-12-23 — Increment 2703 verified; Increment 2704 implemented
+
+- User confirmed `go test ./... -count=1 -v -timeout 300s` passed after Increment 2703's 13/16/32-depth stop regression was committed. Marked Increment 2703 100% complete; did not rerun tests.
+- Created Increment 2704 to extend the complementary `exit` path beyond twelve stopped scopes.
+- Added a table-driven test to existing `vm/vm_test.go` for 13, 16, and 32 stopped scopes around `exit` inside forall nested in repeat. It checks first-item-only forall behavior, preserved side effect, stopped false/sentinel order, both repeat iterations, operand stack order, and execution-state cleanup.
+- No production changes and no new test files. New test runtime validation awaits user feedback; CI ignored.
+- Test commit: `c75103b0b5dfef14719d1f6246339cf8c73b13da`.
