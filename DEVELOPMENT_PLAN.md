@@ -16213,10 +16213,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Completion: 100%.
 
 
-### Increment 2932 — Six-level nested Array Forall / first-element Stop across seven outer iterations
-- [x] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSevenOuterIterations` to existing `vm/vm_test.go`.
-- [x] Verify Stop on the first inner element 11 unwinds six nested Array Forall scopes and all seven outer iterations resume (101, 202, 303, 404, 505, 606, 707).
-- [x] Keep inner fixture exactly [11, 22, 33, 44] and assert exact OperandStack order, seven stopped results, seven sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+### Increment 2932 — Six-level nested Array Forall / first-element Stop across eight outer iterations
+- [x] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesEightOuterIterations` to existing `vm/vm_test.go`.
+- [x] Verify Stop on the first inner element 11 unwinds six nested Array Forall scopes and all eight outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808).
+- [x] Keep inner fixture exactly [11, 22, 33, 44] and assert exact OperandStack order, seven stopped results, eight sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
 - [x] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: 100%.
@@ -16224,8 +16224,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ### Increment 2933 — Six-level nested Array Forall / second-element Stop across seven outer iterations
 - [x] Add `TestStopOnSecondElementInsideSixLevelNestedArrayForallPreservesSevenOuterIterations` to existing `vm/vm_test.go`.
-- [x] Verify Stop on the second inner element 22 unwinds six nested Array Forall scopes and all seven outer iterations resume (101, 202, 303, 404, 505, 606, 707).
-- [x] Keep inner fixture exactly [11, 22, 33, 44]; verify first value 11 is consumed and Stop-triggering value 22 is retained; assert exact OperandStack order, seven stopped results, seven sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Verify Stop on the second inner element 22 unwinds six nested Array Forall scopes and all eight outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808).
+- [x] Keep inner fixture exactly [11, 22, 33, 44]; verify first value 11 is consumed and Stop-triggering value 22 is retained; assert exact OperandStack order, seven stopped results, eight sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
 - [x] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: 100%.
@@ -16233,8 +16233,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ### Increment 2934 — Six-level nested Array Forall / third-element Stop across seven outer iterations
 - [x] Add `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesSevenOuterIterations` to existing `vm/vm_test.go`.
-- [x] Verify Stop on the third inner element 33 unwinds six nested Array Forall scopes and all seven outer iterations resume (101, 202, 303, 404, 505, 606, 707).
-- [x] Keep inner fixture exactly [11, 22, 33, 44]; verify 11 and 22 are consumed and Stop-triggering value 33 is retained; assert exact OperandStack order, seven stopped results, seven sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Verify Stop on the third inner element 33 unwinds six nested Array Forall scopes and all eight outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808).
+- [x] Keep inner fixture exactly [11, 22, 33, 44]; verify 11 and 22 are consumed and Stop-triggering value 33 is retained; assert exact OperandStack order, seven stopped results, eight sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
 - [x] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: 100%.
@@ -16242,17 +16242,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ### Increment 2935 — Six-level nested Array Forall / fourth-element Stop across seven outer iterations
 - [x] Add `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSevenOuterIterations` to existing `vm/vm_test.go`.
-- [x] Verify Stop on the fourth inner element 44 unwinds six nested Array Forall scopes and all seven outer iterations resume (101, 202, 303, 404, 505, 606, 707).
-- [x] Keep inner fixture exactly [11, 22, 33, 44]; verify 11, 22, and 33 are consumed and Stop-triggering value 44 is retained; assert exact OperandStack order, seven stopped results, seven sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Verify Stop on the fourth inner element 44 unwinds six nested Array Forall scopes and all eight outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808).
+- [x] Keep inner fixture exactly [11, 22, 33, 44]; verify 11, 22, and 33 are consumed and Stop-triggering value 44 is retained; assert exact OperandStack order, seven stopped results, eight sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
 - [x] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: 100%.
 
 
-### Increment 2936 — Six-level nested Array Forall / first-element Stop across seven outer iterations
-- [ ] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSevenOuterIterations` to existing `vm/vm_test.go`.
-- [ ] Verify Stop on the first inner element 11 unwinds six nested Array Forall scopes and all seven outer iterations resume (101, 202, 303, 404, 505, 606, 707).
-- [ ] Keep inner fixture exactly [11, 22, 33, 44]; verify Stop-triggering value 11 is retained and the subsequent inner elements are not consumed; assert exact OperandStack order, seven stopped results, seven sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+### Increment 2936 — Six-level nested Array Forall / first-element Stop across eight outer iterations
+- [ ] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesEightOuterIterations` to existing `vm/vm_test.go`.
+- [ ] Verify Stop on the first inner element 11 unwinds six nested Array Forall scopes and all eight outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808).
+- [ ] Keep inner fixture exactly [11, 22, 33, 44]; verify Stop-triggering value 11 is retained and the subsequent inner elements are not consumed; assert exact OperandStack order, seven stopped results, eight sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: implementation pending validation.
