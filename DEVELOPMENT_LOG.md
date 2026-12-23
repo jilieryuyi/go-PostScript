@@ -10262,3 +10262,12 @@
 - The test verifies the repeat's pre-exit side effect, that nested stopped/repeat continuations and the repeat remainder are discarded, that execution resumes after repeat in the outer loop, and that a subsequent exit terminates that loop. It also checks exact operand stack contents and execution-stack/backing-slot/context cleanup.
 - No production code changes and no new test files. Await user feedback for Increment 2706; no local test execution. CI ignored.
 - Test commit: `738506efa4ff7daddb017f705be288d56d7d977e`.
+
+
+## 2026-12-23 — Increment 2706 verified; Increment 2707 implemented
+
+- User confirmed the full `go test ./... -count=1 -v -timeout 300s` run passed after Increment 2706's deeper repeat-exit regression was committed. Marked Increment 2706 100% complete; did not rerun tests.
+- Added Increment 2707 table-driven coverage in existing `vm/vm_test.go` for `exit` targeting `for` across 13, 16, and 32 nested stopped scopes.
+- The test verifies the current for value and pre-exit side effect survive, post-exit work and remaining iterations are skipped, and execution resumes after `for`; it also checks exact operand order/depth and execution-stack/backing-slot/context cleanup.
+- No production code changes and no new test files. Await user feedback for Increment 2707; no local test execution. CI ignored.
+- Test commit: `a2290330dd57536b592ecf0cd0e0eac793fa39c0`.
