@@ -11245,3 +11245,11 @@
 - 复用既有 `vm/vm_test.go`；内层 fixture [11, 22, 33, 44]；检查 11、22 消费，33 保留，九组 OperandStack 结果、九个 stopped=true、九个 sentinel 97，以及执行栈清理、backing slots 清零和 context execution stack nil。
 - 九轮测试使用 OperandStack 容量 128，并为 outerSource 显式指定 `object.Object{...}` 元素类型，避免此前容量不足及 composite literal 构建错误。生产代码不变，无新增测试文件。
 - Increment 2942 完成度 80%，等待用户本地全量测试验收。
+
+
+## 2026-12-23 — Increment 2942 verified; Increment 2943 implemented
+- 用户确认全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 2942（六层嵌套 Array Forall 第三元素 33 Stop，九个外层迭代）标记 VERIFIED / 100%，不重复运行测试，CI 忽略。
+- 新增 Increment 2943：`TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations`，覆盖六层嵌套 Array Forall 第四/最后元素 44 触发 Stop，并验证九个外层源值 101、202、303、404、505、606、707、808、909 均恢复执行。
+- 保持内层 fixture [11, 22, 33, 44]；验证 11、22、33 已消费、触发 Stop 的 44 保留；断言九轮 OperandStack 完整结果组、九个 stopped=true、九个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
+- 复用既有 `vm/vm_test.go`，OperandStack 容量 128，九个 outerSource 元素显式指定 `object.Object{...}`；无生产代码修改、无新增测试文件。本轮不运行测试，等待用户本地全量验收；CI 忽略。
+- Increment 2943 完成度：80%（测试已添加，运行验证待用户反馈）。
