@@ -14615,3 +14615,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划归档：`docs/plans/2026-12-23-vm-nested-executable-array-panic-nested-stopped-increment-2796.md`。
 - 测试提交：`0658e36b4de3555e41f0df1853be6967310d0dd0`。
 - 完成度：回归已提交并完成静态审查，运行验证待反馈（约 90%）。
+
+
+## Increment 2797 — deep nested stopped-scope callback-panic unwinding
+- [x] 用户确认 Increment 2796 双层 stopped marker + nested executable-array operator panic 回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 2796 标记为 100%，不重复执行。
+- [x] 识别深层覆盖缺口：现有 panic 回归覆盖双层 stopped marker，但缺少 3/6/12 层 marker 深度扩展验证。
+- [ ] 在现有 `vm/vm_test.go` 新增深度表驱动的 nested stopped-scope operator panic 回归。
+- [ ] 覆盖错误上下文、operand prefix、dictionary rollback、execution stack/backing slots 清理、caller sentinel 恢复、guard 释放及 Interpreter 重用。
+- [x] 不新增测试文件；CI 忽略。
+- [ ] 等待用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行已反馈通过的测试。
+- 计划归档：`docs/plans/2026-12-23-vm-deep-nested-stopped-panic-increment-2797.md`。
+- 完成度：计划与缺口审查完成，测试实现待提交（约 25%）。
