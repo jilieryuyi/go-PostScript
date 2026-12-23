@@ -19,4 +19,4 @@ Extend the VM control-flow regression boundary beyond the twelve-scope cases. Ve
 - CI is explicitly excluded from validation and completion decisions.
 
 ## Status
-Implementation and static review complete; runtime validation of the new depth cases is pending user feedback (about 80%). The user-reported passing full-suite run preceded these changes.
+Verified complete (100%): user-reported full Go test suite passed after the new depth cases were committed.
