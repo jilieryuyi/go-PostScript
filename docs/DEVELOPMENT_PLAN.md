@@ -9269,6 +9269,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 断言操作数栈溢出时既有 sentinel 保持不变，执行栈无新增条目。
 - [x] 断言执行栈溢出时操作数栈不会提前压入 forall 项目，执行栈保持为空。
 - [x] 复用现有测试文件，不新增测试文件；本 Increment 无生产代码改动。
-- [ ] 等待用户反馈本 Increment 全量测试结果；不重复执行测试。CI 结果忽略。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；运行验证完成，不重复执行测试。CI 结果忽略。
 - 测试提交：`a204838af93df329594170b10bac2b470a7027d9`。
+- 完成度：100%；回归用例及用户反馈的全量测试均完成。
+
+
+## Increment 2744 — 验证 forall continuation 的精确容量边界
+
+- [x] 新增 `TestAdvanceForallMarkerSchedulesAtExactStackCapacity`，让操作数栈恰好容纳下一迭代值，执行栈恰好容纳 procedure body 与 continuation marker。
+- [x] 验证容量刚好满足时调度成功，迭代值正确压栈，procedure body 顺序正确，marker 位于 body 下方。
+- [x] 验证成功调度仍会复制调用方快照并设置执行栈所有权标记。
+- [x] 复用既有 `vm/vm_test.go`，不新增测试文件；本 Increment 无生产代码改动。
+- [ ] 等待用户反馈本 Increment 全量测试结果；不重复执行测试。CI 结果忽略。
+- 测试提交：`5fed6b7cd3a0bcdaa8edc87a6704f12d8056e0fd`。
 - 完成度：回归用例完成，运行验证待反馈（约 90%）。
