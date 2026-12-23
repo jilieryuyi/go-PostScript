@@ -10323,3 +10323,11 @@
 - No production changes and no new test file; only existing `vm/vm_test.go` was extended.
 - Test commit: `d4b01950c921a67f2781af2015a9d6185c0bd5ab`.
 - Increment 2765 awaits user full-suite validation; no local test execution and no CI-based claims.
+
+
+## 2026-12-23 — Increment 2784 follow-up: correct repeat procedure fixture
+- User reported `TestExecuteNestedExecutableArrayRepeatErrorRestoresControlScopeAndAllowsReuse` saw integer 3 instead of expected 27842.
+- Diagnosed a fixture error: the repeat body was an executable ArrayKind. It was directly expanded as executable code rather than supplied as a procedure operand to repeat, so the repeat count remained on the operand stack.
+- Changed only the outer body to ProcedureKind with Children. The nested executable array remains inside the procedure and still raises the intended undefined-name error after the completed prefix value 27842.
+- No production code change, no additional test file. Updated the Increment 2784 plan and archive; awaiting user full-suite feedback. CI ignored.
+- Fixture correction commit: `f1e3122ca67fa1a447c388af6127acc165c0f0ff`.
