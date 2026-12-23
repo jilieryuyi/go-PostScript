@@ -10236,3 +10236,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 对当前 main 的 VM 测试文件 393 个顶层函数声明进行全量静态唯一性检查，重复声明列表为空；第 469 个用例也存在且命名唯一。
 - [ ] 用户同步最新 main 后重新执行全量 `go test ./... -count=1 -v -timeout 300s`；若仍出现相同错误，需提供实际检出的 commit SHA，以核对本地工作树与远程 main 是否一致。
 - **状态：SOURCE FIXED / STATIC CHECK PASSED / TEST VALIDATION PENDING / 90%。**
+
+
+## Increment 3396 — 六层嵌套 Array Forall 第 470 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 470 个元素 Stop 回归，Stop 目标与最终栈值为 5170，内层源数组共 463 项（在第 469 项 5159 后追加 5170）。
+- [x] 沿用六层嵌套 Array Forall、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 静态检查当前文件 394 个顶层函数声明均唯一；第 470 个测试源数组计数为 463，末值与 Stop 目标均为 5170。
+- [ ] 等待用户同步最新 main 后执行全量 `go test ./... -count=1 -v -timeout 300s`；Increment 3395 的重复声明问题仍需用户确认本地已同步修复提交，若复现请提供 `git rev-parse HEAD`。不自行运行测试，不参考 CI。
+- **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。**
