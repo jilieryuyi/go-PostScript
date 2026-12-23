@@ -13239,3 +13239,10 @@
 - 沿用六层嵌套结构、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 静态核验 Stop 比较目标与预期值均为 5005、源数组尾部正确、测试名称和诊断文本使用 455th 序数；无新增测试文件、fixture 或生产代码修改。
 - Increment 3379 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；CI 忽略。
+
+## 2026-12-24 — Increment 3379 verification and Increment 3380 implementation
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；将 Increment 3379（第 455 个内层元素 Stop，5005）更新为 VERIFIED / 100%。未重复执行测试，CI 忽略。
+- Increment 3380 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 456 个内层元素 Stop（5016），保留此前全部 455 个源元素并在 5005 后追加 5016。
+- 沿用六层嵌套结构、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 静态核验 Stop 比较目标与预期值均为 5016、源数组尾部正确、测试名称和诊断文本使用 456th 序数；无新增测试文件、fixture 或生产代码修改。
+- Increment 3380 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；CI 忽略。
