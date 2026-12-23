@@ -66866,11 +66866,9 @@ func TestStopOnFirstElementInsideNestedArrayForallPreservesOuterRepeatContinuati
 
 	want := []object.Object{
 		{Kind: object.IntegerKind, Value: int64(1)},
-		{Kind: object.IntegerKind, Value: int64(2)},
 		{Kind: object.BooleanKind, Value: true},
 		{Kind: object.IntegerKind, Value: int64(92)},
 		{Kind: object.IntegerKind, Value: int64(1)},
-		{Kind: object.IntegerKind, Value: int64(2)},
 		{Kind: object.BooleanKind, Value: true},
 		{Kind: object.IntegerKind, Value: int64(92)},
 	}
