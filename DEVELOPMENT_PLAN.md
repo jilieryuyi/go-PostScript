@@ -14968,3 +14968,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
 - 测试提交：`449dc6a861ee6daf43fa873866a5b6051e442c3f`。
 - 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
+
+
+
+## Increment 2826 — 修正后续字典 Forall Stop 外层 Loop 回归用例的栈平衡
+
+- [x] 根据用户反馈定位 `TestStopOnLaterNestedDictionaryForallEntryPreservesOuterLoopContinuation` 的最终操作数栈多出一个元素。
+- [x] 逐项核对测试循环体：停止捕获后保留的 key/value 与 stopped 结果由五次 pop 清理；当外层 Loop 继续下一轮时，上一轮条件判断之后压入的哨兵值必须在本轮结束前配对清理。
+- [x] 在循环体末尾为哨兵值补充对应的 `pop`。当条件不满足时，哨兵被立即消费；当 `exit` 成立时，`exit` 会连同循环体剩余对象一起丢弃，因此不会改变退出语义。
+- [x] 仅调整既有 `vm/vm_test.go` 中的该回归用例；不改生产代码、不新增测试文件。
+- [ ] 等待用户反馈定向及全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已反馈的测试。忽略 CI。
+- 测试提交：`ec2398fd9fb49e221a0a0229a3603b2351a3ddda`。
+- 完成度：修正与静态栈效应审查完成，运行验证待反馈（约 90%）。
