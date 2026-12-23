@@ -1811,6 +1811,15 @@ func snapshotForallValues(value object.Object) ([]object.Object, int, error) {
 
 // advanceForallMarker schedules the next snapshot item(s) and procedure body.
 func advanceForallMarker(context *ExecutionContext, stack *ExecutionStack, marker *executionMarker) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: forall continuation requires an available execution context and operand stack")
+	}
+	if stack == nil {
+		return fmt.Errorf("vm: forall continuation requires an available execution stack")
+	}
+	if err := validateExecutionMarker(marker); err != nil {
+		return fmt.Errorf("vm: invalid forall continuation marker: %w", err)
+	}
 	count := len(marker.values) / marker.width
 	if marker.index >= count {
 		return nil
