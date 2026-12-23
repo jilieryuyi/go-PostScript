@@ -57798,7 +57798,7 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 		t.Fatalf("operand depth after forall exit through twelve stopped scopes inside repeat = %d, want %d", got, len(want))
 	}
 	for index, expected := range want {
-		got, peekErr := context.OperandStack.Peek(len(want) - 1 - index)
+		got, peekErr := context.OperandStack.At(index)
 		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
 			t.Fatalf("operand %d after forall exit inside repeat = %#v, %v; want %#v", index, got, peekErr, expected)
 		}
