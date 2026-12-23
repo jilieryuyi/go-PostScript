@@ -10067,3 +10067,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 仅修改测试文件中的一个标点；未修改测试逻辑、生产代码或新增文件。
 - [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行，CI 忽略。
 - 语法修复提交待记录；Increment 3311 保持 90% / VALIDATION PENDING。
+
+
+## Increment 3312 — 六层嵌套 Array forall 第 371 个元素 Stop
+- [x] 基于第 370 个元素测试的完整结构，在既有 `vm/vm_forall_stop_regression_test.go` 追加第 371 个元素 Stop（4081）回归。
+- [x] 保留六层嵌套、外围 21 次迭代、OperandStack 顺序/长度、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
+- [x] 静态核验新测试源数组共 363 项，末尾五项为 4037、4048、4059、4070、4081；Stop 触发值和最终栈值均为 4081。
+- [x] 复用既有测试文件；无新增测试文件、fixture 或生产代码修改。
+- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈；不自行执行测试，CI 忽略。
+- 完成度：90%（实现和静态结构检查完成，运行验证待反馈）。
