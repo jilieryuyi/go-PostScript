@@ -14461,18 +14461,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 对照 NoAccess、overflow、budget exhaustion 和已有普通/operator error 测试，识别缺失的嵌套数组运行期错误回归。
 - [x] 新增 `TestExecuteNestedExecutableArrayRuntimeErrorsPreserveProgressAndAllowReuse`，覆盖 undefined name 与 operator error；验证嵌套前缀结果保留、待执行兄弟及外层尾部不重放、backing slots 清理、guard/context 恢复和同一 Interpreter 重用。
 - [x] 无生产代码修改；复用现有 `vm/vm_test.go`，无新增测试文件。
-- [ ] 等待用户反馈本次新增回归后的全量 `go test ./... -count=1 -v -timeout 300s`；不重复运行此前已通过的测试，忽略 CI。
+- [x] 用户反馈新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复运行。
 - 计划：`docs/plans/2026-12-23-vm-nested-array-error-recovery-audit-increment-2783.md`。
 - 测试提交：`7fa553015a58d9b9373a10c4239831902469ae4c`。
-- 完成度：约 85%，等待测试反馈。
+- 完成度：100%。
 
-
-- [ ] 对照 NoAccess、overflow、budget exhaustion 三类失败，检查错误类别不同是否导致意外重放或丢失已完成工作。
-- [ ] 检查同一 interpreter 在修复输入/程序后重用时，不重复执行已完成对象。
-- [ ] 仅在发现具体缺口时补充现有 `vm/vm_test.go`，不新增测试文件。
-- [ ] 无明确缺陷时仅更新审计归档，不做生产代码改动。
-- [ ] 等待用户反馈全量测试，不重复执行已反馈通过的命令；忽略 CI。
-- 计划：`docs/plans/2026-12-23-vm-nested-array-error-recovery-audit-increment-2783.md`。
+## Increment 2784 — 嵌套 executable array 与控制作用域错误恢复审计
+- [ ] 对照现有控制作用域运行期错误测试，确认哪些覆盖 executable array、哪些仅覆盖 procedure literal。
+- [ ] 审查嵌套 executable array 在 repeat、loop、for、forall、stopped 中失败时的 marker 清理及 dictionary scope rollback。
+- [ ] 若发现缺口，在现有 `vm/vm_test.go` 添加回归，验证已完成 operand effects、待执行对象清理、caller execution stack 恢复及 Interpreter 重用。
+- [ ] 不新增测试文件；无可复现缺陷时不修改生产代码。
+- [ ] 等待用户反馈全量测试，不重复运行已反馈通过的命令；忽略 CI。
+- 计划：`docs/plans/2026-12-23-vm-nested-executable-array-control-scope-recovery-increment-2784.md`。
 - 完成度：计划阶段（0%）。
 
 ## Increment 2781 — VM executable array 嵌套扩展失败原子性审计
