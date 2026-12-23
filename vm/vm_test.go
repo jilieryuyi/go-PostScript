@@ -46634,6 +46634,76 @@ func TestCompositeAccessRestrictionsRespectIdentityAndViewSnapshots(t *testing.T
 }
 
 
+func TestAccessRestrictionOperatorsKeepOrdinaryArrayViewPermissionsLocal(t *testing.T) {
+	for _, restriction := range []struct {
+		operator string
+		access   object.Access
+		}{
+			{operator: "readonly", access: object.ReadOnly},
+			{operator: "executeonly", access: object.ExecuteOnly},
+			{operator: "noaccess", access: object.NoAccess},
+		} {
+		t.Run(restriction.operator, func(t *testing.T) {
+			parent := object.ArrayFrom([]object.Object{
+				{Kind: object.IntegerKind, Value: int64(1)},
+				{Kind: object.IntegerKind, Value: int64(2)},
+			})
+			view, err := parent.Slice(0, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sibling, err := parent.Slice(1, 2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			viewObject := object.Object{Kind: object.ArrayKind, Value: view}
+			viewAlias := viewObject
+			context, err := NewExecutionContext(8, 2, 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+			registry := NewStandardOperatorRegistry()
+			if err := context.OperandStack.Push(viewObject); err != nil {
+				t.Fatal(err)
+			}
+			if err := registry.Execute(restriction.operator, context); err != nil {
+				t.Fatalf("%s: %v", restriction.operator, err)
+			}
+			if view.Access() != restriction.access {
+				t.Fatalf("restricted view access = %v, want %v", view.Access(), restriction.access)
+			}
+			if parent.Access() != object.ReadWrite || sibling.Access() != object.ReadWrite {
+				t.Fatalf("restriction leaked to parent/sibling: parent=%v sibling=%v", parent.Access(), sibling.Access())
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Value != viewAlias.Value {
+				t.Fatalf("operator replaced view reference: %#v, %v", got, err)
+			}
+			for _, check := range []struct {
+				operator string
+				value    object.Object
+				want     bool
+			}{
+				{operator: "rcheck", value: viewAlias, want: restriction.access == object.ReadOnly},
+				{operator: "wcheck", value: viewAlias, want: false},
+				{operator: "rcheck", value: object.Object{Kind: object.ArrayKind, Value: parent}, want: true},
+				{operator: "wcheck", value: object.Object{Kind: object.ArrayKind, Value: parent}, want: true},
+			} {
+				if err := context.OperandStack.Push(check.value); err != nil {
+					t.Fatal(err)
+				}
+				if err := registry.Execute(check.operator, context); err != nil {
+					t.Fatalf("%s: %v", check.operator, err)
+				}
+				result, err := context.OperandStack.Pop()
+				if err != nil || result.Kind != object.BooleanKind || result.Value != check.want {
+					t.Fatalf("%s for %s = %#v, %v; want %t", check.operator, restriction.operator, result, err, check.want)
+				}
+			}
+		})
+	}
+}
+
 func TestProcedureNestedIntervalViewsRetainIdentityAccessState(t *testing.T) {
 	ctx, err := NewExecutionContext(12, 4, 32)
 	if err != nil {
