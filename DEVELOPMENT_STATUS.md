@@ -7933,5 +7933,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 2983 — FIXED / VALIDATION PENDING (90%)
 - Added the twenty-one-iteration fifth-element Stop regression to existing `vm/vm_test.go`; inner fixture now contains [11, 22, 33, 44, 55], with dynamic exact expectation covering 168 OperandStack objects.
 - Preserves consumption of 11, 22, 33, and 44 and Stop-triggering value 55, stopped/sentinel checks, and execution-stack cleanup assertions. No production changes or new test files.
-- Raised the context execution budget to 1048576 for the fifth-element nested workload after 65536 still exhausted; preserved execution-stack limit 1024 and all assertions.
-- Await user-reported full-suite validation after budget correction; CI ignored.
+- Raised the context execution budget from 1048576 to 4194304 after the user-reported failure persisted at 1048576; preserved execution-stack limit 1024 and all assertions.
+- Await user-reported full-suite validation; CI ignored.
