@@ -9351,3 +9351,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 两个测试的操作数栈上限统一调整为 128，解释器执行栈容量统一为 256。保留原有测试程序、操作数预期和清理断言，不修改生产代码。
 - 静态检查确认两个测试的容量配置已更新。等待用户重新运行全量 Go 测试；本地未执行测试，CI 忽略。
 - Fix commit: `9cf83c5884d458752d2c3549013098ea6faf1ef0`。
+
+
+## Increment 2696 / 2697 — 第三轮失败反馈修正
+
+- Increment 2696：用户反馈仍然 `vm: stack overflow`。将该用例的 operand stack limit 从 128 提高至 512，execution stack capacity 保持 256，以覆盖两轮 repeat × 两个 forall 元素下持续累积的结果和执行期间临时操作数。
+- Increment 2697：用户反馈实际 operand depth 为 6、旧预期为 54。按测试的实际控制结构，`exit` 退出 forall 时会一并丢弃其上方待执行的 stopped 作用域；外围 repeat 仍继续两轮。因此最终应保留每轮的 forall 元素、过程副作用值和 repeat 后续哨兵，即 `[1, 9, 7, 1, 9, 7]`，深度 6。修正错误的 54 项预期，不改生产逻辑。
+- 两项测试已静态复核；本地未运行 Go 测试，等待用户全量测试反馈。CI 忽略。
+- Fix commit: `69fe39d1a821dac2276277ddb943634ac97866be`。
