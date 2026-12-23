@@ -9710,6 +9710,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] 保留操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复断言。
 - [x] 用户反馈 Increment 2746 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。
 - [x] 静态矩阵审查确认已有 3–9 次外层 continuation 覆盖，缺少第 10 次边界；已扩展既有第三元素 stop 测试至 10 次，并保留全部状态清理断言。
-- [ ] 等待用户反馈本次代码变更后的全量 Go 测试；忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。
 - 测试提交：`e89243114c9572f6657ddc0bfebb1c1aab9ca394`。
-- 状态：回归扩展完成，运行验证待反馈；完成度约 90%。
+- 状态：完成；完成度 100%。
+
+
+## Increment 2748 — 六层嵌套 Array forall 十次 continuation 停止位置矩阵补齐
+- [x] 审查确认十次外层 continuation 只有第三元素 stop 直接覆盖，第一、第二、第四元素 stop 尚停留在九次。
+- [x] 扩展既有第一、第二、第四元素 stop 测试至十次外层迭代，补充第十个外层值及八项操作数序列。
+- [x] 修正第三元素用例的函数名，并统一四个用例的 TenOuterIterations 命名。
+- [x] 保留完整操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复断言；未新增测试文件或 fixture。
+- [ ] 等待用户反馈本次变更后的全量 Go 测试；忽略 CI。
+- 测试提交：`eb0e66c2594c2ffffae6e17ef8739af79cd9c3b7`。
+- 状态：回归矩阵扩展完成，运行验证待反馈；完成度约 90%。
