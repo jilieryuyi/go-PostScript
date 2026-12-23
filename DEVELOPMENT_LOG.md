@@ -11253,3 +11253,11 @@
 - 保持内层 fixture [11, 22, 33, 44]；验证 11、22、33 已消费、触发 Stop 的 44 保留；断言九轮 OperandStack 完整结果组、九个 stopped=true、九个 sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack 恢复 nil。
 - 复用既有 `vm/vm_test.go`，OperandStack 容量 128，九个 outerSource 元素显式指定 `object.Object{...}`；无生产代码修改、无新增测试文件。本轮不运行测试，等待用户本地全量验收；CI 忽略。
 - Increment 2943 完成度：80%（测试已添加，运行验证待用户反馈）。
+
+
+## 2026-12-23 — Increment 2943 scope reconciliation; Increment 2944 implemented
+- 对照 main 分支实际 `vm/vm_test.go` 检查时发现，计划中的 Increment 2943 九轮第四元素测试并未出现在当前文件；仓库已经具备覆盖四种 Stop 位置的十轮外层迭代测试。因此将较窄的九轮目标标记为由更广的既有十轮覆盖取代，避免重复增加测试。
+- 新增 Increment 2944：`TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesElevenOuterIterations`，从既有十轮首元素 Stop 用例扩展至十一轮，新增外层值 1111。
+- 保持六层嵌套 Array Forall、内层 fixture [11, 22, 33, 44]、首元素 11 触发 Stop；逐项断言十一组 OperandStack 结果、stopped 结果、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack nil。
+- 仅修改既有 `vm/vm_test.go`，未改生产代码、未新增测试文件。尚未运行本地测试，等待用户全量测试反馈；CI 忽略。
+- Increment 2944 完成度：80%（测试及计划/状态/日志已提交，运行验收待反馈）。
