@@ -6802,3 +6802,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: implementation/static review complete; runtime validation pending (about 80%).
 
 - Follow-up build/vet repair: corrected the `Fatalf` argument order in the new deep-for regression (commit `9353baf22951139e94278a40a8af192b625481a6`). Awaiting user rerun; no test execution claimed.
+
+- Follow-up: the repeated vet report still shows the pre-fix argument list (`index, got, peekErr, expected`). Verified current `main` contains the corrected list (`index, depth, got, peekErr, expected`) from commit `9353baf22951139e94278a40a8af192b625481a6`; no additional source edit is needed. The reported test run was against a checkout that does not include this fix. Sync local `main` to the latest commit before rerunning. Increment 2708 remains pending runtime validation.
