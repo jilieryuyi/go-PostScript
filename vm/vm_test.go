@@ -62625,3 +62625,103 @@ func TestDictionaryIntrospectionPreservesUnreadableAccess(t *testing.T) {
 		})
 	}
 }
+
+func TestExecuteNestedExecutableArrayOperatorPanicUnwindsLoopScopeAndAllowsReuse(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := registry.Register("increment-2795-loop-panic", func(*ExecutionContext) error {
+		panic("increment 2795 deliberate loop callback panic")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(16, 4, 96)
+	if err != nil {
+		t.Fatal(err)
+	}
+	callerStack, err := NewExecutionStack(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sentinel := object.Object{Kind: object.IntegerKind, Value: int64(27957)}
+	if err := callerStack.Push(sentinel); err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = callerStack
+	interpreter, err := NewInterpreter(context, registry, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entryDictionaries := append([]*object.Dictionary(nil), context.DictionaryStack.values...)
+
+	nested := object.Object{
+		Kind:       object.ArrayKind,
+		Executable: true,
+		Value: object.ArrayFrom([]object.Object{
+			{Kind: object.OperatorKind, Value: "increment-2795-loop-panic"},
+			{Kind: object.IntegerKind, Value: int64(27959)}, // Must not run after the panic.
+		}),
+	}
+	loopBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(0)},
+		{Kind: object.NameKind, Value: "dict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(27958)}, // Completed body prefix before the nested panic.
+		nested,
+		{Kind: object.IntegerKind, Value: int64(27960)}, // Must not run after the panic.
+	}}
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{
+		loopBody,
+		{Kind: object.NameKind, Value: "loop", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(27961)}, // Must not run after the loop body panics.
+	}})
+	if err == nil || !strings.Contains(err.Error(), "increment 2795 deliberate loop callback panic") {
+		t.Fatalf("nested executable-array loop callback panic = %v, want contextual callback-panic error", err)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand depth after nested loop panic = %d, want completed body prefix only", got)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(27958) {
+		t.Fatalf("completed loop-body operand after panic = %#v, %v; want 27958", got, peekErr)
+	}
+	if !reflect.DeepEqual(context.DictionaryStack.values, entryDictionaries) {
+		t.Fatalf("dictionary stack after nested loop panic = %#v, want entry scopes %#v", context.DictionaryStack.values, entryDictionaries)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after nested loop panic = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained loop marker or nested array after panic: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != callerStack {
+		t.Fatal("nested loop panic did not restore caller execution stack")
+	}
+	if got := callerStack.Len(); got != 1 {
+		t.Fatalf("caller execution stack depth = %d, want 1", got)
+	}
+	if got := callerStack.values[0]; got.Kind != sentinel.Kind || got.Value != sentinel.Value {
+		t.Fatalf("caller execution stack sentinel = %#v, want %#v", got, sentinel)
+	}
+	if context.executionGuard.isActive() {
+		t.Fatal("execution guard remained active after nested loop panic")
+	}
+
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(27962)},
+	}}); err != nil {
+		t.Fatalf("interpreter reuse after nested loop panic: %v", err)
+	}
+	if got, peekErr := context.OperandStack.Peek(0); peekErr != nil || got.Kind != object.IntegerKind || got.Value != int64(27962) {
+		t.Fatalf("interpreter reuse result = %#v, %v; want 27962", got, peekErr)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand depth after interpreter reuse = %d, want 2", got)
+	}
+	if context.ExecutionStack != callerStack || interpreter.ExecutionStack.Len() != 0 || context.executionGuard.isActive() {
+		t.Fatal("interpreter reuse left execution stack attachment, pending work, or guard active")
+	}
+}
+
