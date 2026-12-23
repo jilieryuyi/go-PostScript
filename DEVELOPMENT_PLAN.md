@@ -15010,6 +15010,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterDictionaryForallContinuation`，验证内层字节 A 已正常迭代、字节 B 触发 Stop，stopped 捕获后外层字典继续处理下一 entry。
 - [x] 精确断言两轮外层 key/value、内层残留字节 A/B、stopped true、后续语句，以及 OperandStack、ExecutionStack/backing slots/context stack 清理。
 - [x] 不新增测试文件；不修改生产代码；忽略 CI。
-- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- [x] 用户确认本轮全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
 - 测试提交：`f9415cd21c1f2297507188d3b7e931164342f4a3`。
+- 完成度：100%。
+
+
+## Increment 2830 — stop inside nested string Forall preserves outer array Forall
+
+- [x] 用户确认 Increment 2829（内层 String Forall 的 Stop 保留外层 Dictionary Forall continuation）全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
+- [x] 补充 Array/String 迭代器交叉组合：外层 Array Forall 遍历两个整数元素，每轮执行内层 String Forall。
+- [x] 内层字符串 `AB` 的字节 A 正常执行，字节 B 触发 Stop；`stopped` 捕获后外层 Array Forall 必须继续处理第二个数组元素。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterArrayForallContinuation`，精确断言两个外层元素、内层 A/B 字节、stopped true 和后续语句。
+- [x] 检查 OperandStack 内容、ExecutionStack 为空、backing slots 清零及 context execution stack 恢复。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 测试提交：`37f0ef92267ee753de223c6f8753ab50c78ef8e8`。
 - 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
