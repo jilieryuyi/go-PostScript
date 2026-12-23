@@ -60346,14 +60346,15 @@ func TestReadOnlyDictionaryAccessAllowsBeginAndForall(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		dictionaryDepthBefore := context.DictionaryStack.Len()
 		if err := interpreter.Execute(&object.Program{Objects: []object.Object{
 			{Kind: object.DictionaryKind, Value: dictionary},
 			{Kind: object.NameKind, Value: "begin", Executable: true},
 		}}); err != nil {
 			t.Fatalf("begin with read-only dictionary: %v", err)
 		}
-		if got := context.DictionaryStack.Len(); got != 4 {
-			t.Fatalf("dictionary stack depth after read-only begin = %d, want 4", got)
+		if got := context.DictionaryStack.Len(); got != dictionaryDepthBefore+1 {
+			t.Fatalf("dictionary stack depth after read-only begin = %d, want %d", got, dictionaryDepthBefore+1)
 		}
 		if got := context.OperandStack.Len(); got != 0 {
 			t.Fatalf("operand depth after read-only begin = %d, want 0", got)
