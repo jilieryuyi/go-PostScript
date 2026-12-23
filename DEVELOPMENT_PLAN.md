@@ -15091,3 +15091,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
 - 测试提交：`6870d609be2bcd93fc59811deef9b643fb81d2db`。
 - 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
+
+## Increment 2836 — stop inside nested String Forall preserves outer Dictionary Forall
+
+- [x] 用户确认 Increment 2835（内层 Dictionary Forall 的 Stop 保留外层 String Forall continuation）新增回归后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；标记为 100%，不重复执行。
+- [x] 补充反向 String/Dictionary 嵌套：外层 Dictionary Forall 遍历两个 entry，每轮执行内层 String Forall。
+- [x] 内层字符串 `XY` 的第二个字节 `Y` 触发 Stop；stopped 捕获后外层 Dictionary Forall 必须继续处理下一个 entry。
+- [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedStringForallPreservesOuterDictionaryForallContinuation`，精确断言两轮外层 key/value、内层字节、stopped true 和后续语句。
+- [x] 检查 OperandStack 内容、ExecutionStack 为空、backing slots 清零及 context execution stack 恢复。
+- [x] 不新增测试文件；不修改生产代码；忽略 CI。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行。
+- 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
