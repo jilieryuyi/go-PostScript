@@ -15211,10 +15211,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 测试提交：`7841c480d4f37e48cf93f66bc82a25fe5530c211`。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
 
-## Increment 2841 — test correction
+## Increment 2841 — test correction (round 2)
 
-- [x] 修复 `TestStopInsideNestedStringForallPreservesOuterLoopContinuation` 的测试栈清理：`stopped` 恢复过程入口的 operand stack 深度后只压入布尔结果，因此只弹出该布尔值，保留外层 Loop 计数器。
-- [x] 移除错误的四次 `pop`，避免计数器被误删后 `add` 栈下溢。
-- [x] 全文件测试函数名静态扫描无重复；仅修改现有 `vm/vm_test.go`。
-- [ ] 等待用户重新反馈全量 Go 测试；本轮不自行运行，CI 忽略。
-- 修复提交：`17bc61f54714853bf055b8cfeb1a605a0912f047`。
+- [x] 根据用户再次反馈的 `add` 栈下溢，复核 `operatorStop`、`operatorStopped` 与 Forall 迭代栈语义。
+- [x] 确认 `stop` 不会将 operand stack 回滚到 `stopped` 入口深度：中断时当前 Forall 字节仍保留，随后额外压入 `true`。
+- [x] 将清理调整为两次 `pop`：移除 stopped 布尔结果与当前 Forall 字节，保留外层 Loop 计数器供 `add` 使用。
+- [x] 仅修改既有 `vm/vm_test.go`，没有新增测试文件或生产代码；全文件测试函数名保持唯一。
+- [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行运行，CI 忽略。
+- 修复提交：待用户测试反馈后归档。
