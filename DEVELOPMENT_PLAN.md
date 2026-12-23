@@ -16552,5 +16552,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Increase test operand capacity to 256 so all 136 expected results fit without capacity interference.
 - [x] Preserve the original sixteen-iteration fourth-element regression test alongside the new seventeen-iteration case.
 - [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
+- [x] User-reported local full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
+- Completion: VERIFIED / 100%.
+
+
+### Increment 2967 — Six-level nested Array Forall / first-element Stop across eighteen outer iterations
+- [x] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesEighteenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the seventeen-iteration first-element Stop scenario to eighteen outer values (101 through 1818).
+- [x] Preserve inner fixture [11, 22, 33, 44]; verify Stop-triggering value 11 is retained and later inner values are not consumed.
+- [x] Assert all eighteen exact eight-object OperandStack result groups (144 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
