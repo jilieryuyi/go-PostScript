@@ -16012,3 +16012,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
 - [ ] Await local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
 - Completion: 80% (regression added and statically reviewed; runtime validation pending).
+
+
+### Increment 2910 — Six-level nested Array Forall / outer For continuation, first-element Stop
+- [x] Add first-element Stop regression at six nested Array Forall levels inside an outer For loop.
+- [x] Verify Stop on the first inner element skips the remaining inner elements and resumes the next For iteration.
+- [x] Assert exact OperandStack order for both For iterations, stopped result, sentinel 101, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
+- [ ] Await user-reported local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
+- Completion: 80% (regression added and statically reviewed; runtime validation pending).
