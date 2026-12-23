@@ -11461,3 +11461,6 @@
 
 
 2026-12-23 — Increment 2973 verified at 100% from user-reported full-suite Go test success (no rerun; CI ignored). Increment 2974 added the nineteen-outer-iteration, fourth-element Stop regression to existing vm/vm_test.go; validation pending (80%). No production changes or new test files.
+
+
+2026-12-23 — Increment 2975 added: six-level nested Array Forall first-element Stop regression extended to twenty outer iterations (160 exact expected OperandStack objects), in existing vm/vm_test.go only. Execution cleanup assertions retained. Validation pending (80%); no production changes/new test files; CI ignored. Increment 2974 remains pending user validation.
