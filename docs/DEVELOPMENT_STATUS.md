@@ -9720,6 +9720,16 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] 扩展既有第一、第二、第四元素 stop 测试至十次外层迭代，补充第十个外层值及八项操作数序列。
 - [x] 修正第三元素用例的函数名，并统一四个用例的 TenOuterIterations 命名。
 - [x] 保留完整操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复断言；未新增测试文件或 fixture。
-- [ ] 等待用户反馈本次变更后的全量 Go 测试；忽略 CI。
+- [x] 用户反馈本次变更后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。
 - 测试提交：`eb0e66c2594c2ffffae6e17ef8739af79cd9c3b7`。
-- 状态：回归矩阵扩展完成，运行验证待反馈；完成度约 90%。
+- 状态：完成；完成度 100%。
+
+
+## Increment 2749 — 空 Array / Procedure forall 在执行栈满载时的空迭代语义
+- [x] 对照空 Dictionary forall 既有测试，确认空 Array 与空 Procedure 缺少“执行栈已满仍可成功消费操作数”的覆盖。
+- [x] 新增表驱动子测试，分别覆盖空 Array、空 Procedure；执行栈预置唯一 pending sentinel 并达到容量上限。
+- [x] 断言 forall 成功、操作数栈清空、pending sentinel 保留且没有额外 continuation。
+- [x] 仅修改既有 `vm/vm_test.go`，不新增测试文件或 fixture；无生产代码改动。
+- [ ] 等待用户反馈本次全量 Go 测试；忽略 CI。
+- 测试提交：`434bdfd9a83871e2136213ea3144f3d271fd7fab`。
+- 状态：回归用例完成，运行验证待反馈；完成度约 90%。
