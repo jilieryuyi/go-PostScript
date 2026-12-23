@@ -15266,8 +15266,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 - [x] 在现有 vm/vm_test.go 增加 TestStopOnFirstElementInsideNestedArrayForallPreservesOuterRepeatContinuation。
 - [x] 覆盖内层 Array Forall 首个元素立即触发 Stop（不经过任何正常迭代清理分支），stopped 捕获后外层 Repeat 仍完成第二轮。
-- [x] 精确断言每轮中断时残留的首元素、stopped true、后续标记值及 OperandStack/ExecutionStack/backing slots/context stack 清理。
+- [x] 精确断言每轮中断时仅残留首元素（Stop 在第二元素入栈前触发）、stopped true、后续标记值及 OperandStack/ExecutionStack/backing slots/context stack 清理。
 - [x] 全文件测试函数名静态扫描无重复；复用现有 vm/vm_test.go，无生产代码修改、无新增测试文件；忽略 CI。
 - [ ] 等待用户反馈全量 go test ./... -count=1 -v -timeout 300s；本轮不自行运行。
 - 测试提交：d0198564509a0f406f40fc25739fcc704ded995b。
 - 完成度：测试实现与静态检查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2845 — first-element Stop stack expectation correction
+
+- [x] 根据用户反馈 operand depth 实际为 6、预期为 8，核对 Stop 的中断点与 Array Forall 元素入栈时序。
+- [x] 确认首元素立即触发 Stop 时，第二个数组元素尚未入栈；每轮只留下首元素、stopped 的 true 与后续标记值，因此两轮正确 OperandStack 深度为 6，而非沿用第二元素触发场景的深度 8。
+- [x] 将测试期望修正为两组 `[1, true, 92]`；未修改生产代码，未新增测试文件。
+- [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；CI 忽略。
+- 修正提交：`9f863545947ccc02b8cb69ce96e68dbfdb9309c0`。
