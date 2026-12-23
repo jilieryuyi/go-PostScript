@@ -9848,3 +9848,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 随后在既有 `vm/vm_forall_stop_regression_test.go` 追加 Increment 3390：第 466 个内层元素 Stop（5126），保留此前全部 465 个源元素并在 5115 后追加 5126。
 - 保持六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 无新增测试文件、fixture 或生产代码修改；静态核验完成。3390 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量测试反馈；不运行测试、不参考 CI。
+
+
+## 2026-12-24 — Increment 3390 verified; Increment 3391 implemented
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过，将 Increment 3390（5126）更新为 VERIFIED / 100%；不重复执行测试，忽略 CI。
+- 随后在既有 `vm/vm_forall_stop_regression_test.go` 追加 Increment 3391：第 467 个内层元素 Stop（5137），保留此前全部 466 个源元素并在 5126 后追加 5137。
+- 保持六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 无新增测试文件、fixture 或生产代码修改；静态核验完成。3391 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量测试反馈；不运行测试、不参考 CI。
