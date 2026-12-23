@@ -15748,3 +15748,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep coverage in the existing VM test file; no new test file or production-code change.
 - [ ] Await user-provided full-suite result; do not rerun preemptively. Ignore CI.
 - Status: implementation committed; validation pending (80%).
+
+
+## Increment 2890 follow-up — Correct five-level Loop Stop cleanup
+- [x] Corrected the five-level nested Array Forall / outer Loop regression: five interrupted Forall scopes leave five current elements, and `stopped` contributes the sixth value; pop all six before updating the Loop counter.
+- [x] Updated the explanatory comment to match the actual five nested scopes.
+- [ ] Await user-provided full-suite validation; no test rerun performed here. CI ignored.
