@@ -9584,3 +9584,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 
 
 2026-12-23 — Increment 3108 实施：在现有 vm/vm_forall_stop_regression_test.go 追加第 130 个内层 Array forall 元素 Stop（1430）回归，保留前 129 个元素（11..1419）、六层嵌套和外围 21 次迭代。沿用完整 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。无生产代码修改、无新增测试源文件。静态核对确认 1419 与 1430 均存在且 1430 为触发值。等待本地 Go 测试反馈；CI 忽略。完成度：80%。
+
+2026-12-23 — Increment 3108 验证完成：用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，第 130 个元素 Stop（1430）回归通过；未重复执行测试，CI 忽略。
+
+2026-12-23 — Increment 3109 实施：在现有 vm/vm_forall_stop_regression_test.go 追加第 131 个内层 Array forall 元素 Stop（1441）回归，保留前 130 个元素（11..1430）、六层嵌套和外围 21 次迭代。沿用完整 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。无生产代码修改、无新增测试源文件。静态核对确认 1430 与 1441 均存在且 1441 为触发值。等待本地 Go 测试反馈；CI 忽略。完成度：80%。
