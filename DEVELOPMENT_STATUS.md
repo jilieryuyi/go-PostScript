@@ -10150,3 +10150,8 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 3372 — IMPLEMENTED / VALIDATION PENDING / 90%
 - 六层嵌套 Array Forall 第 448 个内层元素（4928）触发 Stop，沿用 21 次外围迭代及完整栈状态、stopped/sentinel 和执行资源清理断言。
 - 复用 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、fixture 或生产代码修改；静态核验完成，等待用户测试反馈，CI 忽略。
+
+## Increment 3372 — 构建错误修复
+- 已删除第 447 项测试前 3,592 字符的不完整重复前缀，保留完整 447/448 项测试。
+- 静态确认两项函数声明各一处、顺序正确，且不再存在缩进嵌套的测试函数声明。
+- 状态仍为 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户重新运行全量 Go 测试。
