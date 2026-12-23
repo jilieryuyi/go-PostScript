@@ -8,7 +8,7 @@ Existing coverage tests Forall and Stopped nested-array error/budget behavior se
 
 ## Implementation
 - Add the regression to the existing `vm/vm_test.go`; do not create a new test file.
-- Execute a one-element source array with `forall`; its procedure invokes `stopped` around a large executable array.
+- Execute a one-element source array with `forall`; its procedure discards the current Forall iteration value, then invokes `stopped` around a large executable array.
 - Exhaust a finite execution budget during that array expansion.
 - Assert exact budget accounting, ordered partial array results, cleanup of both scopes and execution backing slots, caller stack/sentinel restoration, guard release, and interpreter reuse after budget extension.
 
@@ -22,7 +22,8 @@ Existing coverage tests Forall and Stopped nested-array error/budget behavior se
 - [x] Confirm Increment 2806 full-suite pass feedback without rerunning.
 - [x] Audit existing Forall, Stopped, and nested-array budget tests.
 - [x] Add `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsForallStoppedScopesAndAllowsReuse` to `vm/vm_test.go`.
-- [x] Statically review fixture nesting, budget boundary, partial-array ordering, scope cleanup, and reuse assertions.
+- [x] Statically review fixture nesting, including explicit `pop` of the Forall iteration operand before nested control execution, budget boundary, partial-array ordering, scope cleanup, and reuse assertions.
+- [x] Correct the paired Forall+Loop fixture to discard its iteration operand before checking nested-array results at operand-stack index zero.
 - [ ] Await user full-suite validation.
 
 ## Status
