@@ -20893,3 +20893,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户全量 Go 测试反馈；不重复执行已反馈通过的测试，忽略 CI。
 - **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。**
 - Plan: docs/plans/2026-12-24-vm-six-level-nested-array-forall-486th-stop-increment-3413.md.
+
+
+## Increment 3414 — 六层嵌套 Array Forall 第 487 个元素 Stop
+- [x] 根据用户反馈，Increment 3413 全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；Increment 3413 验证完成。
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 复用第 486 个用例，新增第 487 个内层元素 Stop（5357），保留此前全部 486 个源元素并追加 5357。
+- [x] 沿用六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- [x] 复用现有测试文件；无新增测试文件、fixture 或生产代码修改。
+- [ ] 等待用户全量 Go 测试反馈；不重复执行已反馈通过的测试，忽略 CI。
+- **状态：IMPLEMENTED / STATIC CHECK PENDING USER TEST / 90%。**
+- Plan: docs/plans/2026-12-24-vm-six-level-nested-array-forall-487th-stop-increment-3414.md.
