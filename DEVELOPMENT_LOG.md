@@ -10593,3 +10593,12 @@
 - 将两轮 OperandStack 期望修正为 `[1, true, 92, 1, true, 92]`；外层 Repeat 的两轮 continuation 仍由两组 `true` 和 `92` 断言覆盖。
 - 仅修改既有 `vm/vm_test.go` 及计划/日志，无生产代码修改、无新增测试文件；不自行运行测试，等待用户全量测试反馈；CI 忽略。
 - 测试修正提交：`9f863545947ccc02b8cb69ce96e68dbfdb9309c0`。
+
+
+## 2026-12-23 — Increment 2846 implemented
+- Increment 2845 的首元素 Stop 栈深度修正已提交，但尚未收到修正后的全量测试结果，继续保持待验收状态。
+- 新增 Increment 2846：补充 Array Forall 第一个元素立即触发 Stop、外层 For 仍继续下一轮的组合测试 `TestStopOnFirstElementInsideNestedArrayForallPreservesOuterForContinuation`，与既有第二元素触发 Stop 用例形成互补。
+- 每轮断言外层 For 计数、当前首元素、`stopped` 的 true、标记值 93，并验证 OperandStack 精确内容及 ExecutionStack/backing slots/context stack 清理。
+- 仅修改既有 `vm/vm_test.go`，无生产代码修改、无新增测试文件；全文件 Test 函数名静态扫描无重复。本轮不自行运行测试，等待用户全量测试反馈；CI 忽略。
+- 测试提交：`a4ae7125d61b2d03629020d50db329002b9c8813`。
+- 开发计划提交：`72bf61b25abf646f8be992daa460c51a7f8a2d7b`。
