@@ -20,8 +20,8 @@ The suite separately covers nested executable-array budget exhaustion and deep s
 ## Checklist
 - [x] Confirm Increment 2798 full-suite test feedback; mark it verified without rerunning.
 - [x] Identify missing composition of nested-array budget exhaustion and deep stopped-scope cleanup.
-- [ ] Add depth 3/6/12 budget-exhaustion regression to existing `vm/vm_test.go`.
-- [ ] Review budget accounting and cleanup/reuse assertions.
+- [x] Add `TestExecuteNestedExecutableArrayBudgetExhaustionUnwindsDeepStoppedScopesAndAllowsReuse` to existing `vm/vm_test.go`, with depth 3/6/12 subtests.
+- [x] Review ErrExecutionLimit, exact steps/remaining-budget accounting, retained contiguous nested-array prefix, dictionary rollback, execution stack/backing-slot cleanup, caller stack/sentinel restoration, guard release, and Interpreter reuse after budget extension.
 - [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`.
 
 ## Validation
@@ -29,4 +29,4 @@ The suite separately covers nested executable-array budget exhaustion and deep s
 - Increment 2799 runtime validation is pending.
 
 ## Status
-Planned; implementation pending.
+Regression committed and statically reviewed; runtime validation pending (about 90%).
