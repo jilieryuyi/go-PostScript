@@ -67369,6 +67369,103 @@ func TestStopOnFirstElementInsideTripleNestedArrayForallPreservesOutermostArrayF
 	}
 }
 
+func TestStopOnFirstElementInsideTripleNestedArrayForallPreservesOuterStringForallContinuation(t *testing.T) {
+	context, err := NewExecutionContext(64, 4, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	stopOnFirstElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "dup", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(11)},
+		{Kind: object.NameKind, Value: "eq", Executable: true},
+		{Kind: object.ProcedureKind, Children: []object.Object{
+			{Kind: object.NameKind, Value: "stop", Executable: true},
+		}},
+		{Kind: object.NameKind, Value: "if", Executable: true},
+	}}
+	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(11)},
+			{Kind: object.IntegerKind, Value: int64(22)},
+		})},
+		stopOnFirstElement,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}
+	middleBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{innerForall}}
+	middleBody.Children = append(middleBody.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
+	middleForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(31)},
+			{Kind: object.IntegerKind, Value: int64(32)},
+		})},
+		middleBody,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}
+	outerArrayBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{middleForall}}
+	outerArrayBody.Children = append(outerArrayBody.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
+	outerArrayForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
+			{Kind: object.IntegerKind, Value: int64(41)},
+			{Kind: object.IntegerKind, Value: int64(42)},
+		})},
+		outerArrayBody,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}
+	stringBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		outerArrayForall,
+		{Kind: object.NameKind, Value: "exec", Executable: true},
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(98)},
+	}}
+	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.StringKind, Value: object.StringFromText("XY")},
+		stringBody,
+		{Kind: object.NameKind, Value: "forall", Executable: true},
+	}}); err != nil {
+		t.Fatalf("triple nested Array Forall first-element stop preserving outer String Forall: %v", err)
+	}
+
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64('X')},
+		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.IntegerKind, Value: int64(31)},
+		{Kind: object.IntegerKind, Value: int64(11)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(98)},
+		{Kind: object.IntegerKind, Value: int64('Y')},
+		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.IntegerKind, Value: int64(31)},
+		{Kind: object.IntegerKind, Value: int64(11)},
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(98)},
+	}
+	if got := context.OperandStack.Len(); got != len(want) {
+		t.Fatalf("operand depth after triple nested Array Forall stop in String Forall = %d, want %d", got, len(want))
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.At(index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d after triple nested Array Forall stop in String Forall = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after triple nested Array Forall stop in String Forall = %d, want 0", got)
+	}
+	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
+		if !reflect.DeepEqual(value, object.Object{}) {
+			t.Fatalf("execution backing slot %d retained triple nested Array Forall stop marker: %#v", index, value)
+		}
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after triple nested Array Forall stop in String Forall = %p, want nil", context.ExecutionStack)
+	}
+}
+
 func TestStopOnFirstElementInsideFourLevelNestedArrayForallPreservesOutermostContinuation(t *testing.T) {
 	context, err := NewExecutionContext(64, 4, 512)
 	if err != nil {
