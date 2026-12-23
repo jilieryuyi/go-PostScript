@@ -8949,3 +8949,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 保留前 182 个元素、六层嵌套、21 轮外围迭代及全部栈/资源清理不变量。
 - [x] 无生产代码改动、无新增测试文件；静态核对数组长度 183、末尾触发值 2013、前一元素 2002、预期栈终值及清理断言。
 - [ ] 等待用户全量 Go 测试反馈；CI 忽略。
+
+
+## Increment 3161 — VERIFIED / 100%
+- [x] 第 183 个内层 Array Forall 元素 Stop（2013）回归通过。
+- [x] 用户报告全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行，CI 忽略。
+
+## Increment 3162 — IMPLEMENTED / VALIDATION PENDING / 80%
+- [x] 第 184 个内层 Array Forall 元素 Stop（2024）回归已加入 `vm/vm_forall_stop_regression_test.go`。
+- [x] 保留前 183 个元素、六层嵌套、21 轮外围迭代及全部栈/资源清理不变量。
+- [x] 无生产代码改动、无新增测试文件；静态核对数组长度 184、末尾触发值 2024、前一元素 2013、预期栈终值及清理断言。
+- [ ] 等待用户全量 Go 测试反馈；CI 忽略。
