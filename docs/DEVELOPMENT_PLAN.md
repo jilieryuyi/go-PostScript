@@ -9114,3 +9114,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] 等待用户全量 Go 测试反馈；CI 忽略。
 - Status: regression authored; runtime verification pending.
 - Plan: `docs/plans/2026-12-23-vm-stop-unwinds-repeat-loop-through-twelve-stopped-increment-2701.md`.
+
+## Increment 2702 — stop 从 forall 穿越 repeat/loop 与十二层 stopped，保留外层 loop
+
+- [x] 在现有 `vm/vm_test.go` 增加 `TestStopInsideForallRepeatAndLoopAcrossTwelveStoppedScopesPreservesOuterLoop`。
+- [x] 将 forall 放入 repeat，repeat 放入内层 loop，再将三者放入十二层 stopped；stop 从 forall 过程体内部触发。
+- [x] 断言 forall 首个迭代值及 stop 前副作用保留，forall 后续迭代、内层 loop 和 repeat 后续均被丢弃。
+- [x] 断言最内层 stopped 返回 true，外层十一层返回 false 并保留哨兵，外层 loop 继续并由 exit 终止。
+- [x] 检查完整操作数顺序、执行栈归零、backing slots 清零及 context 执行栈引用恢复。
+- [x] 复用现有 `vm/vm_test.go`，无新增测试文件、fixture 或生产代码。
+- [ ] 等待用户全量 Go 测试反馈；Increment 2701 同样仍待验证；CI 忽略。
+- Status: regression authored; runtime verification pending.
+- Plan: `docs/plans/2026-12-23-vm-stop-forall-repeat-loop-through-twelve-stopped-increment-2702.md`.
