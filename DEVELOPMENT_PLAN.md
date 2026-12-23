@@ -15965,14 +15965,23 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify Stop skips remaining inner elements, resumes the outer Array Forall continuation, and continues the next String Forall character.
 - [x] Assert exact OperandStack order across both String characters and both outer Array elements, stopped result, sentinels, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
-- [ ] Await local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
-- Completion: 80% (regression added and statically reviewed; runtime validation pending).
+- [x] User-reported full local Go test suite passed; VERIFIED / 100%. CI ignored.
+- Completion: 100% (user-reported local runtime validation passed).
 
 
 ### Increment 2905 — Six-level nested Array Forall / outer Repeat continuation, second-element Stop
 - [x] Add second-element Stop regression at six nested Array Forall levels inside a two-iteration Repeat.
 - [x] Verify each Repeat iteration resumes after Stop and reaches the stopped result and sentinel 100.
 - [x] Assert exact OperandStack order for both Repeat iterations, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
+- [x] User-reported full local Go test suite passed; VERIFIED / 100%. CI ignored.
+- Completion: 100% (user-reported local runtime validation passed).
+
+
+### Increment 2906 — Six-level nested Array Forall / outer For continuation, second-element Stop
+- [x] Add second-element Stop regression at six nested Array Forall levels inside an outer For loop.
+- [x] Verify both For iterations resume after Stop and reach the stopped result and sentinel 101.
+- [x] Assert exact OperandStack order for both For iterations, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Keep test in existing `vm/vm_test.go`; no production-code change or new test file.
 - [ ] Await local `go test ./... -count=1 -v -timeout 300s` result; ignore CI.
 - Completion: 80% (regression added and statically reviewed; runtime validation pending).
