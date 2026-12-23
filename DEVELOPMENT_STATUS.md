@@ -7552,11 +7552,20 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: 100%.
 
 
-## Increment 2931 — IMPLEMENTED / VALIDATION PENDING
+## Increment 2931 — VERIFIED / 100%
 - [x] Added `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesSixOuterIterations` to existing `vm/vm_test.go`.
 - [x] Covers Stop on the fourth/final inner element 44 and six outer Array Forall iterations (101, 202, 303, 404, 505, 606).
 - [x] Retains fixture [11, 22, 33, 44]; expected stack verifies 11, 22, and 33 are consumed and 44 is retained for each outer iteration.
 - [x] Asserts six stopped results, six sentinels 97, exact OperandStack sequence, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] No production changes and no new test files; source-level consistency checks passed; CI ignored.
+- [x] Await user-provided full-suite validation; do not rerun preemptively.
+- Completion: 100%.
+
+
+## Increment 2932 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSevenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers Stop on the first inner element 11 and seven outer Array Forall iterations (101, 202, 303, 404, 505, 606, 707).
+- [x] Retains fixture [11, 22, 33, 44]; asserts seven complete OperandStack result groups, seven stopped results, seven sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] No production changes and no new test files; source-level consistency checks passed; CI ignored.
 - [ ] Await user-provided full-suite validation; do not rerun preemptively.
 - Completion: implementation and static review complete; runtime validation pending (80%).
