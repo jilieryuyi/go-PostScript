@@ -19,9 +19,9 @@
 - [x] Added ReadWrite, ReadOnly, ExecuteOnly, and NoAccess executable-array cases.
 - [x] Added ReadWrite, ReadOnly, ExecuteOnly, and NoAccess executable-string cases.
 - [x] Reused `vm/vm_test.go`; no production changes and no new test file.
-- [ ] Await user feedback for `go test ./... -count=1 -v -timeout 300s`.
+- [x] User confirmed `go test ./... -count=1 -v -timeout 300s` passed; validation accepted without rerunning.
 - Test commit: `841371c2fe4929e1b0c3e5f0c7ae2ea3048241f6`.
-- Completion: test implementation and static review complete; runtime validation pending (about 90%).
+- Completion: 100%.
 
 ## Constraints
 
