@@ -7455,3 +7455,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-provided full-suite validation; do not rerun preemptively.
 - Completion: implementation and static review complete; runtime validation pending (80%).
+
+
+## Increment 2920 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesThreeOuterIterations` to existing `vm/vm_test.go`.
+- [x] Covers Stop on innermost final element 44 and verifies all three outer Array Forall iterations (source values 101, 202, 303).
+- [x] Asserts exact OperandStack sequence for all three iterations, stopped result, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] No production changes and no new test files; CI ignored.
+- [ ] Await user-provided full-suite validation; do not rerun preemptively.
+- Completion: implementation and static review complete; runtime validation pending (80%).
