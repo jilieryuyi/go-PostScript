@@ -16313,10 +16313,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ### Increment 2943 — Six-level nested Array Forall / fourth-element Stop across nine outer iterations
-- [ ] Add `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesNineOuterIterations` to existing `vm/vm_test.go`.
-- [ ] Verify Stop on the fourth/final inner element 44 unwinds six nested Array Forall scopes and all nine outer iterations resume (101, 202, 303, 404, 505, 606, 707, 808, 909).
-- [ ] Keep inner fixture exactly [11, 22, 33, 44]; verify 11, 22, and 33 are consumed and Stop-triggering value 44 is retained; assert exact OperandStack order, nine stopped results, nine sentinels 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
-- [ ] Use OperandStack capacity 128 and explicit `object.Object{...}` elements in the nine-item outer source.
-- [ ] Keep test-only unless a real implementation defect is demonstrated; do not add a test file.
+- [x] Review existing coverage before adding a duplicate nine-iteration case.
+- [x] Confirm the repository already contains broader ten-outer-iteration coverage for all four Stop positions (first, second, third, and fourth elements) in the same six-level nested Array Forall scenario.
+- [x] Supersede the narrower nine-iteration target with the existing ten-iteration regression coverage; retain all tests in `vm/vm_test.go` without adding files.
+- Completion: SUPERSEDED BY BROADER COVERAGE / 100%.
+
+### Increment 2944 — Six-level nested Array Forall / first-element Stop across eleven outer iterations
+- [x] Add `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesElevenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the ten-iteration first-element Stop scenario to eleven outer values (101, 202, 303, 404, 505, 606, 707, 808, 909, 1010, 1111).
+- [x] Preserve inner fixture [11, 22, 33, 44]; verify Stop on 11 retains the triggering value and prevents consumption of later inner values.
+- [x] Assert all eleven exact OperandStack result groups, stopped results, sentinel 97 values, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
-- Completion: implementation pending validation (80%).
+- Completion: IMPLEMENTED / VALIDATION PENDING (80%).
