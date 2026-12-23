@@ -12884,6 +12884,6 @@
 
 ## 2026-12-24 — Increment 3315 verification and Increment 3316 implementation
 - Increment 3315（第 391 个内层 Array Forall 元素 Stop，4301）仍为 IMPLEMENTED / VALIDATION PENDING / 90%；当前没有该增量完成后的用户全量测试反馈，不将先前测试结果误用于本增量，CI 忽略。
-- Increment 3316 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 392 个内层元素 Stop（4312），保留前 391 个源元素、六层嵌套及 21 轮外围迭代。
+- Increment 3316 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 392 个内层元素 Stop（4312），保留既有源数组内容并追加目标值，保持六层嵌套及 21 轮外围迭代。
 - 沿用 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言；静态核验新用例以前一项 4301 为前缀，仅追加 4312，测试名称使用 392nd 序数。
 - 无新增测试文件、fixture 或生产代码修改。Increment 3316 当前 IMPLEMENTED / VALIDATION PENDING / 90%，等待用户全量测试反馈；不重复执行测试，CI 忽略。
