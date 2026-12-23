@@ -9985,3 +9985,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 沿用六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 无新增测试文件、fixture 或生产代码修改。静态核验 403 个顶层测试函数声明无重复；新增测试唯一，内层数组尾部为 5258、5269，Stop 比较目标与预期栈值均为 5269。
 - 代码提交：`f93f27747a7f7a9439307ceb3c44c08467869232`。本轮未执行 Go 测试；Increment 3406：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。忽略 CI。
+
+
+## 2026-12-24 — Increment 3407 implemented
+- 在既有 `vm/vm_forall_stop_regression_test.go` 追加 Increment 3407：六层嵌套 Array Forall 第 480 个内层元素 Stop（5280），从第 479 个用例扩展，保留此前 471 个源元素并在 5269 后追加 5280。
+- 沿用六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
+- 无新增测试文件、fixture 或生产代码修改。静态核验 404 个顶层测试函数声明无重复；新增测试唯一，内层数组尾部为 5269、5280，Stop 比较目标与预期栈值均为 5280。
+- 测试代码提交：`06e1b48db6f9340f9a3896e486c0e0781ceb5b3d`。本轮未执行 Go 测试；Increment 3406、3407 均保持 VALIDATION PENDING。忽略 CI。
