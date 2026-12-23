@@ -15228,6 +15228,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在既有 stopOnSecondByte 回调的 if stop 之后增加一次 pop，只清理正常完成的迭代字节；Stop 分支会中断执行，不会运行该 pop。
 - [x] 保留 stopped 后两次 pop：分别清理 Stop 留下的第二字节与 stopped 布尔值，使外层 Loop 计数器成为 add 的操作数。
 - [x] 仅修改现有 vm/vm_test.go，无新增测试文件、无生产代码修改；忽略 CI。
-- [ ] 等待用户重新反馈全量 go test ./... -count=1 -v -timeout 300s；本轮不自行运行。
-- 测试修正提交：3c84a6db4a1c04c9bd24b2dae97c01621ca71d08。
-- 完成度：栈生命周期修正与静态审查完成，运行验证待反馈（约 95%）。
+- [x] 用户确认全量 go test ./... -count=1 -v -timeout 300s 全部通过；Increment 2841 验收完成。
+- [x] 测试修正提交：3c84a6db4a1c04c9bd24b2dae97c01621ca71d08。
+- 完成度：100%。
+
+
+## Increment 2842 — VERIFIED / 100%
+
+- [x] 用户确认全量 go test ./... -count=1 -v -timeout 300s 全部通过；Increment 2842 Array Forall 内层 Stop 保留外层 Repeat continuation 回归验收。
+- [x] 不重复运行测试；CI 忽略。
+- 测试提交：7841c480d4f37e48cf93f66bc82a25fe5530c211。
+- 完成度：100%。
