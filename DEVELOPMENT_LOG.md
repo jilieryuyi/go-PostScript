@@ -11516,3 +11516,8 @@
 
 
 2026-12-23 — User reported Increment 2983 still exhausted the execution budget at 1048576 (TestStopOnFifthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations, vm_test.go:83643). Increased only this test's context execution budget to 4194304; retained interpreter execution-stack limit 1024, all assertions, and the existing vm/vm_test.go location. No production changes or new test files. Awaiting user-reported full-suite validation; no tests rerun; CI ignored.
+
+
+2026-12-23 — User reported `go test ./... -count=1 -v -timeout 300s` fully passed after Increment 2983's context execution budget increase to 4194304. Marked Increment 2983 VERIFIED / 100%; no rerun performed, CI ignored.
+
+2026-12-23 — Increment 2984 implemented: added the six-level nested Array Forall sixth-element Stop regression across twenty-one outer iterations (101 through 2121) to existing vm/vm_test.go. The inner fixture is [11, 22, 33, 44, 55, 66], verifies prior values are consumed and 66 retained, and checks all 168 expected OperandStack objects plus execution-stack cleanup. Starts with context work budget 4194304 and interpreter stack limit 1024. No production changes or new test files. Validation pending (80%); no tests rerun; CI ignored.
