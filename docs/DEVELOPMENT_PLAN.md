@@ -9441,3 +9441,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 仅修改既有 vm/vm_test.go；无新测试文件、fixture 或生产代码改动。
 - [ ] 等待用户反馈全量 Go 测试；忽略 CI。
 - 完成度：约 90%（实现和静态审查完成，运行验证待反馈）。
+
+## Increment 2842 — 嵌套 Procedure forall stop 保留外层 Repeat
+
+- [x] 审查嵌套 forall 与控制流组合矩阵，确认 Procedure 内层 forall + Repeat 外层缺少直接覆盖。
+- [x] 在既有 `vm/vm_test.go` 增加 `TestStopInsideNestedProcedureForallPreservesOuterRepeatContinuation`，内层 Procedure forall 在第二个元素触发 stop。
+- [x] 验证 stopped 捕获后外层 Repeat 完成第二轮，操作数顺序完整。
+- [x] 验证执行栈归零、全部 backing slots 清零及 context 执行栈引用恢复。
+- [x] 仅修改既有 vm/vm_test.go；无新测试文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈全量 Go 测试；忽略 CI。
+- 完成度：约 90%（实现和静态审查完成，运行验证待反馈）。
