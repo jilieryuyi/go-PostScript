@@ -8811,3 +8811,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Reuse `vm/vm_forall_stop_regression_test.go`; no new test file or production code change.
 - [ ] Await user test feedback; CI ignored.
 - Plan: `docs/plans/2026-12-23-vm-nested-forall-stop-157th-element-increment-3135.md`.
+
+
+## Increment 3135 — IMPLEMENTED / VALIDATION PENDING / 80%
+- [x] 第 157 个内层 Array forall 元素（1727）Stop 回归已加入 `vm/vm_forall_stop_regression_test.go`。
+- [x] 保留前 156 个元素、六层嵌套、21 轮外围迭代及全部栈/清理不变量。
+- [x] 无生产代码改动、无新增测试文件；静态核对数组恰含 157 个元素，末尾为 1694、1705、1716、1727。
+- [ ] 等待用户全量 Go 测试反馈；CI 忽略。
+- Plan: `docs/plans/2026-12-23-vm-nested-forall-stop-157th-element-increment-3135.md`.
