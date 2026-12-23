@@ -7830,3 +7830,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] No production changes and no new test files; CI ignored.
 - [ ] Await user-reported full-suite `go test ./... -count=1 -v -timeout 300s`; do not rerun preemptively.
 - Completion: 80%.
+
+
+### Increment 2963 regression repair — IMPLEMENTED / VALIDATION PENDING
+- [x] Restored `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesSixteenOuterIterations`, which had been overwritten when the seventeen-iteration test was introduced; restored 128-object expectation and operand capacity 128.
+- [x] Corrected the final three expected groups in the seventeen-iteration test to preserve source order 1515, 1616, 1717 (136 objects; operand capacity 256).
+- [x] Confirmed both test declarations and their expected object counts/order by fetching the updated main-branch file.
+- [x] No production code changes; CI ignored.
+- [ ] Await user-reported local full-suite validation; do not mark Increment 2963 verified yet.
