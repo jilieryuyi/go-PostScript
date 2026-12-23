@@ -11269,3 +11269,10 @@
 - 保持内层 fixture [11, 22, 33, 44]；验证 11 已消费、Stop 触发值 22 保留；断言十一轮完整 OperandStack 结果组、stopped=true、sentinel 97、ExecutionStack 清理、backing slots 清零及 context execution stack nil。
 - 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。本轮不重复运行 Go 测试，等待用户全量测试反馈；CI 忽略。
 - Increment 2945 完成度：80%（测试及文档已提交，运行验收待反馈）。
+
+
+## 2026-12-23 — Fix Increment 2944 expected OperandStack order
+- 用户报告全量测试中 `TestStopOnFirstElementInsideSixLevelNestedArrayForallPreservesElevenOuterIterations` 在 operand 74 失败：实际值为 31，期望值错误地为 1111。
+- 根因是测试期望序列在第十轮（1010）结果组尚未完整结束时就插入了第十一轮（1111），导致后续元素错位；这是测试期望数据错误，不是已证实的 VM 生产代码问题。
+- 修正 `vm/vm_test.go` 中 want 尾部顺序：先完整列出 1010 轮的八个结果，再列出 1111 轮的八个结果；总计十一组、88 个对象。
+- 不修改生产代码，不新增测试文件。未运行测试，等待用户重新反馈全量测试结果；CI 忽略。
