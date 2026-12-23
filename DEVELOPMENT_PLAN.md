@@ -18952,3 +18952,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 ### Increment 3213 构建错误修复记录
 - [x] 修复第 234 个元素 Stop 回归测试的内层 Array Forall 数组尾部：为 `2574` 元素添加尾随逗号，并在下一行正确关闭 `[]object.Object`、`ArrayFrom` 与 ArrayKind 字面量。
 - [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不运行测试；CI 结果忽略。
+
+
+### Increment 3213 构建修复（数组构造重构）
+- [x] 将 234 个元素的内层数组从深层嵌套的 `object.Object` 复合字面量改为 `[]int64` 源值、循环转换为 `[]object.Object`，再构造 Forall；完整保留原有 234 个数值及其顺序（包括中间的特殊值）。
+- [x] 将内层 Forall 的短结构压为单行，避免超长复合字面量尾部逗号/闭合符号再次产生构建错误。
+- [ ] 等待用户重新反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮未运行测试；CI 结果忽略。
