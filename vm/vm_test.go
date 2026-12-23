@@ -57705,8 +57705,17 @@ func TestExitInsideForallAcrossTwelveStoppedScopesPreservesOuterRepeat(t *testin
 		{Kind: object.NameKind, Value: "exit", Executable: true},
 		{Kind: object.IntegerKind, Value: int64(99)}, // Discarded by forall's exit.
 	}}
-	forallInvocation := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	// Store the procedure as a value so load places it on the operand
+	// stack; embedding ProcedureKind directly would execute it before forall.
+	if err := context.UserDictionary.Put(
+		object.Object{Kind: object.NameKind, Value: "forallBody"},
 		forallBody,
+	); err != nil {
+		t.Fatal(err)
+	}
+	forallInvocation := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "forallBody"},
+		{Kind: object.NameKind, Value: "load", Executable: true},
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 	stoppedBody1 := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
