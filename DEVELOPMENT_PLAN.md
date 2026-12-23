@@ -13897,3 +13897,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户重新反馈全量 Go 测试结果；不自行重复执行。CI 忽略。
 - 修复提交：`f6c36f7df5d0da85f119c22c27037df742a00c76`。
 - 完成度：配置修复已提交，运行验证待反馈（约 90%）。
+
+
+## Increment 2714 — repeat/loop 中 stop 的深层 stopped 覆盖扩展
+
+- [x] 将固定 12 层测试 `TestStopInsideRepeatAndLoopAcrossTwelveStoppedScopesPreservesOuterLoop` 重构为表驱动测试 `TestStopInsideRepeatAndLoopAcrossDeeperStoppedScopesPreservesOuterLoop`。
+- [x] 深度矩阵扩展为 13/16/32/64/128，验证 stop 在 repeat 与内层 loop 中触发后由最内层 stopped 捕获，外围 stopped 逐层返回 false，外围 loop 继续执行并正常 exit。
+- [x] 保留副作用、被丢弃的后续工作、操作数栈完整顺序、执行栈清空、backing slots 清零及 context 执行栈引用释放断言。
+- [x] 复用现有 `vm/vm_test.go`，无新增测试文件、无生产代码改动；执行栈容量设置为 65536，以覆盖最深嵌套。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已执行的测试，CI 忽略。
+- 测试提交：`14e9a968b12307631ea17a8abcc7edae9f86c93b`。
+- 完成度：代码与计划已提交，运行验证待反馈（约 85%）。
