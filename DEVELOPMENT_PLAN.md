@@ -16684,8 +16684,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Preserve the corrected context work budget 4096 and interpreter execution-stack limit 1024.
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [x] Source audit: one `want :=` declaration and 160 explicit expected objects.
-- [ ] Await user-reported local full-suite `go test ./... -count=1 -v -timeout 300s` validation; do not rerun preemptively. Ignore CI.
-- Completion: IMPLEMENTED / VALIDATION PENDING (80%).
+- [x] User reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
+- Completion: VERIFIED / 100%.
 
 
 ### Increment 2979 — Six-level nested Array Forall / first-element Stop across twenty-one outer iterations
@@ -16714,6 +16714,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add `TestStopOnThirdElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations` to existing `vm/vm_test.go`.
 - [x] Extend the twenty-iteration third-element Stop scenario to twenty-one outer values (101 through 2121).
 - [x] Preserve inner fixture [11, 22, 33, 44]; verify 11 and 22 are consumed and Stop-triggering value 33 is retained.
+- [x] Assert all twenty-one exact eight-object OperandStack result groups (168 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
+- [x] Source audit: expected groups generated from all twenty-one outer values; one `want :=` declaration.
+- [ ] Await user-reported local full-suite `go test ./... -count=1 -v -timeout 300s` validation; do not rerun preemptively. Ignore CI.
+- Completion: IMPLEMENTED / VALIDATION PENDING (80%).
+
+
+### Increment 2982 — Six-level nested Array Forall / fourth-element Stop across twenty-one outer iterations
+- [x] Add `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the fourth-element Stop regression to twenty-one outer values (101 through 2121).
+- [x] Preserve inner fixture [11, 22, 33, 44]; verify 11, 22, and 33 are consumed and Stop-triggering value 44 is retained.
 - [x] Assert all twenty-one exact eight-object OperandStack result groups (168 objects), stopped results, sentinel 97, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Reuse `vm/vm_test.go`; no production-code changes and no new test file.
 - [x] Source audit: expected groups generated from all twenty-one outer values; one `want :=` declaration.
