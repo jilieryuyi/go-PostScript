@@ -26953,6 +26953,55 @@ func TestPushProcedureScopeSnapshotsMarkerMetadata(t *testing.T) {
 	}
 }
 
+func TestPushProcedureScopeSnapshotsForallValues(t *testing.T) {
+	stack, err := NewExecutionStack(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(6061)},
+	}}
+	values := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(11)},
+		{Kind: object.IntegerKind, Value: int64(22)},
+	}
+	marker := &executionMarker{
+		kind: markerForall, procedure: procedure, values: values, index: 1, width: 1,
+	}
+	if err := stack.pushProcedureScope(marker); err != nil {
+		t.Fatalf("pushProcedureScope: %v", err)
+	}
+
+	// The queued marker must own the snapshot backing array, not merely its
+	// slice header. Mutating caller storage after scheduling must be isolated.
+	values[0] = object.Object{Kind: object.IntegerKind, Value: int64(99)}
+	values[1] = object.Object{Kind: object.IntegerKind, Value: int64(100)}
+
+	body, err := stack.Pop()
+	if err != nil || body.Kind != object.IntegerKind || body.Value != int64(6061) {
+		t.Fatalf("scheduled procedure body = %#v, %v; want integer 6061", body, err)
+	}
+	queued, err := stack.Pop()
+	if err != nil {
+		t.Fatalf("pop scheduled marker: %v", err)
+	}
+	queuedMarker, ok := queued.Value.(*executionMarker)
+	if queued.Kind != object.InvalidKind || !ok || queuedMarker == nil {
+		t.Fatalf("queued marker = %#v; want a valid execution marker", queued)
+	}
+	if len(queuedMarker.values) != 2 ||
+		queuedMarker.values[0].Value != int64(11) ||
+		queuedMarker.values[1].Value != int64(22) {
+		t.Fatalf("queued forall snapshot = %#v; want original values [11 22]", queuedMarker.values)
+	}
+	if &queuedMarker.values[0] == &values[0] {
+		t.Fatal("queued forall snapshot shares caller-owned backing storage")
+	}
+	if got := stack.Len(); got != 0 {
+		t.Fatalf("execution stack depth after pop = %d, want 0", got)
+	}
+}
+
 func TestPanickingOperatorClearsPendingWorkAndAllowsInterpreterReuse(t *testing.T) {
 	registry, err := NewStandardOperatorRegistryWithError()
 	if err != nil {
