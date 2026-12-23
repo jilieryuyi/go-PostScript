@@ -12429,3 +12429,10 @@
 - Increment 3218 在 `vm/vm_forall_stop_regression_test.go` 追加六层嵌套 Array Forall 第 240 个内层元素 Stop（2640）回归，保留 21 轮外围迭代及全部栈与资源清理断言。
 - 复用既有 VM 测试文件，无新增测试文件、无生产代码修改；静态核验通过。
 - Increment 3218 当前 IMPLEMENTED / VALIDATION PENDING / 80%，等待用户全量 Go 测试反馈；不重复运行测试，忽略 CI 结果。
+
+## 2026-12-24 — Cumulative Array Forall index correction and Increment 3219
+- 用户反馈修正前全量 Go 测试通过；未重复执行测试，CI 结果忽略。
+- 静态审查发现 Increment 3217/3218 的累计源数组遗漏了 2607，导致测试名称所示第 239/240 个元素与实际索引不符。已在既有测试文件中修正两项数组：第 239 项序列尾部为 2607/2618/2629，第 240 项序列尾部为 2607/2618/2629/2640。
+- 因测试输入已变更，3217 和 3218 的验证状态重置为 IMPLEMENTED / VALIDATION PENDING / 80%，需要重新运行全量测试确认修正版本。
+- Increment 3219 新增第 241 个内层元素 Stop（2651）回归；累计数组包含 241 个元素，尾部为 2607/2618/2629/2640/2651。
+- 继续复用 `vm/vm_forall_stop_regression_test.go`，无新增测试文件、无生产代码修改；本轮未运行 Go 测试，忽略 CI 结果。
