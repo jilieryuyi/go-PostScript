@@ -14873,6 +14873,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ## Increment 2817 — nested dictionary Forall stop preserves outer Forall continuation
+- [x] 根据全量测试反馈修复 fixture：将内层字典 Forall 放入独立 Procedure，并让外层 `stopped` 包围该 Procedure；确保执行 `stop` 时确实存在活动的 stopped scope。
 - [x] 用户确认 Increment 2816（字典 Forall 中 Stop 穿越 16 层 Stopped 并保留外层 Loop）新增回归后的全量 Go 测试全部通过；标记为 100%，不重复执行。
 - [x] 继续审查不同 Forall 迭代类型的嵌套关系，识别深层字典 Forall Stop 与外层 Loop 已覆盖，但尚未直接验证内层字典 Forall 被 Stop 中断后，外层数组 Forall continuation 仍能继续下一项。
 - [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedDictionaryForallPreservesOuterForallContinuation`，验证内层字典 Forall 只保留当前 key/value pair 和副作用，Stopped 返回 true，外层 Forall 继续处理后续数组元素。
@@ -14882,6 +14883,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 完成度：测试实现及静态审查完成，运行验证待反馈（约 90%）。
 
 ## Increment 2818 — nested dictionary Forall stop preserves outer dictionary Forall continuation
+- [x] 同步修复相同的 stopped 边界错误：外层 `stopped` 现在包围内层字典 Forall Procedure，避免 `stop is not inside stopped`。
 - [x] 延续 Increment 2817 的嵌套 Forall stop 审查，补充外层迭代器同样为字典 Forall 的反向组合；不将 Increment 2817 的运行验证状态提前标记为完成。
 - [x] 在现有 `vm/vm_test.go` 新增 `TestStopInsideNestedDictionaryForallPreservesOuterDictionaryForallContinuation`，覆盖内层字典 Forall 触发 Stop 后，Stopped 正确返回 true，外层字典 Forall 仍继续处理下一组 key/value。
 - [x] 断言两次外层字典迭代的 key/value 顺序、内层只保留首个 key/value pair、Stop 后续代码被丢弃，以及 execution stack/backing slots 清理。
