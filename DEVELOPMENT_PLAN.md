@@ -13723,3 +13723,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Correct the fixture to exactly twelve stopped scopes: replace the extra `stopped` in `outerStoppedBody` with `exec` so `stoppedBody11` is invoked without creating a thirteenth stopped scope.
 - Assert both repeat iterations preserve the forall current value and pre-exit side effect, then twelve `false`/sentinel pairs, then the repeat continuation value. Expected total operand depth: 54.
 - Await user full-suite feedback; no local test execution; CI ignored.
+
+
+#### Increment 2697 follow-up — assert outer stopped result after its body
+
+- Execution order: the eleven inner stopped scopes complete first, each producing `false` then its sentinel (21..31). The outerStoppedBody then resumes and pushes 32. Only after that body returns does the twelfth, outermost stopped operator push its `false`; repeatBody then pushes 7.
+- Expected per repeat iteration: `1, 9, (false,21)..(false,31), 32, false, 7`; total depth remains 54 across two iterations.
+- Await user full-suite feedback; no local test execution; CI ignored.
