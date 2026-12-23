@@ -77449,3 +77449,49 @@ func TestForallEmptyCompositesConsumeOperandsWithFullExecutionStack(t *testing.T
 		})
 	}
 }
+
+
+func TestForallRejectsMalformedStringWithoutConsumingOperandsOrPendingWork(t *testing.T) {
+	context, err := NewExecutionContext(2, 2, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stack, err := NewExecutionStack(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = stack
+	pending := object.Object{Kind: object.IntegerKind, Value: int64(8631)}
+	if err := stack.Push(pending); err != nil {
+		t.Fatal(err)
+	}
+	malformed := object.Object{Kind: object.StringKind, Value: nil}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(8632)},
+	}}
+	for _, operand := range []object.Object{malformed, procedure} {
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if err := operatorForall(context); err == nil || !strings.Contains(err.Error(), "forall has malformed string payload") {
+		t.Fatalf("operatorForall malformed string error = %v; want malformed-payload error", err)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("malformed-string forall consumed operands: stack length = %d, want 2", got)
+	}
+	if got, err := context.OperandStack.Peek(0); err != nil || got.Kind != object.ProcedureKind {
+		t.Fatalf("procedure after malformed-string rejection = %#v, %v", got, err)
+	}
+	if got, err := context.OperandStack.Peek(1); err != nil || got.Kind != object.StringKind || got.Value != nil {
+		t.Fatalf("malformed string after rejection = %#v, %v", got, err)
+	}
+	if got := stack.Len(); got != 1 {
+		t.Fatalf("pending execution stack length after malformed-string rejection = %d, want 1", got)
+	}
+	got, err := stack.Pop()
+	if err != nil || got.Kind != pending.Kind || got.Value != pending.Value {
+		t.Fatalf("pending execution item after malformed-string rejection = %#v, %v; want %#v", got, err, pending)
+	}
+}
