@@ -6800,3 +6800,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Await user feedback for the new regression; no local test execution. CI ignored.
 - Test commit: `c5978d9628c1abb40064a2b015ee5283a867d0c8`.
 - Completion: implementation/static review complete; runtime validation pending (about 80%).
+
+- Follow-up build/vet repair: corrected the `Fatalf` argument order in the new deep-for regression (commit `9353baf22951139e94278a40a8af192b625481a6`). Awaiting user rerun; no test execution claimed.
