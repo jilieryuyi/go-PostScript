@@ -16351,5 +16351,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Preserve inner fixture [11, 22, 33, 44]; verify 11 and 22 are consumed and Stop-triggering value 33 is retained.
 - [x] Assert all eleven exact OperandStack result groups (88 objects), stopped results, sentinel 97 values, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
 - [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
+- [x] User-reported full-suite `go test ./... -count=1 -v -timeout 300s` passed; no rerun performed. Ignore CI.
+- Completion: VERIFIED / 100%.
+
+
+### Increment 2947 — Six-level nested Array Forall / fourth-element Stop across eleven outer iterations
+- [x] Add `TestStopOnFourthElementInsideSixLevelNestedArrayForallPreservesElevenOuterIterations` to existing `vm/vm_test.go`.
+- [x] Extend the ten-iteration fourth-element Stop scenario to eleven outer values (101, 202, 303, 404, 505, 606, 707, 808, 909, 1010, 1111).
+- [x] Preserve inner fixture [11, 22, 33, 44]; verify 11, 22, and 33 are consumed and Stop-triggering value 44 is retained.
+- [x] Assert all eleven exact OperandStack result groups (88 objects), stopped results, sentinel 97 values, ExecutionStack cleanup, cleared backing slots, and nil context execution stack.
+- [x] Reuse `vm/vm_test.go`; no new test file and no production-code changes.
 - [ ] Await user-reported local full-suite validation; do not rerun preemptively. Ignore CI.
 - Completion: IMPLEMENTED / VALIDATION PENDING (80%).
