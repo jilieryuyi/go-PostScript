@@ -14352,3 +14352,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划：`docs/plans/2026-12-23-monotonic-access-restriction-matrix-increment-2773.md`。
 - 测试提交：`c43bbb741e6b591ce6345d311d4a327e89148d92`。
 - 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
+
+## Increment 2774 — 普通数组视图的访问限制保持局部性
+- [x] 审计普通 Array.Slice 使用独立访问状态，与 Procedure identity-backed view 的共享状态语义区分。
+- [x] 新增 VM 层 readonly、executeonly、noaccess 表驱动测试。
+- [x] 验证目标视图权限变化不会传播到父数组或兄弟视图。
+- [x] 验证操作数保留原视图引用，并检查视图与父数组的 rcheck/wcheck 结果。
+- [x] 复用 `vm/vm_test.go`，无生产代码修改、无新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行用户已运行的测试，忽略 CI。
+- 计划：`docs/plans/2026-12-23-ordinary-array-view-access-locality-increment-2774.md`。
+- 测试提交：`63c833827d9c268d235f9369b1584ffdb3a74fcf`。
+- 完成度：测试实现与静态审查完成，运行验证待反馈（约 90%）。
