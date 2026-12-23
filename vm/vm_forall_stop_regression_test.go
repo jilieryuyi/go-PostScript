@@ -44645,7 +44645,7 @@ func TestStopOnTwoHundredEightySecondElementInsideSixLevelNestedArrayForallPrese
 	for i, value := range innerSourceValues {
 		innerValues[i] = object.Object{Kind: object.IntegerKind, Value: value}
 	}
-	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.ArrayKind, Value: object.ArrayFrom(innerValues)}, stopOnTwoHundredEightyFirstElement, {Kind: object.NameKind, Value: "forall", Executable: true}}}
+	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.ArrayKind, Value: object.ArrayFrom(innerValues)}, stopOnTwoHundredEightySecondElement, {Kind: object.NameKind, Value: "forall", Executable: true}}}
 	wrapForall := func(sourceValues []int64, nested object.Object) object.Object {
 		body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
 		body.Children = append(body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
@@ -44760,7 +44760,7 @@ func TestStopOnTwoHundredEightyThirdElementInsideSixLevelNestedArrayForallPreser
 	for i, value := range innerSourceValues {
 		innerValues[i] = object.Object{Kind: object.IntegerKind, Value: value}
 	}
-	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.ArrayKind, Value: object.ArrayFrom(innerValues)}, stopOnTwoHundredEightyFirstElement, {Kind: object.NameKind, Value: "forall", Executable: true}}}
+	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.ArrayKind, Value: object.ArrayFrom(innerValues)}, stopOnTwoHundredEightyThirdElement, {Kind: object.NameKind, Value: "forall", Executable: true}}}
 	wrapForall := func(sourceValues []int64, nested object.Object) object.Object {
 		body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
 		body.Children = append(body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
