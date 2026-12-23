@@ -60320,3 +60320,95 @@ func TestBeginRejectsUnreadableDictionaryWithoutConsumingOperand(t *testing.T) {
 		})
 	}
 }
+
+
+func TestReadOnlyDictionaryAccessAllowsBeginAndForall(t *testing.T) {
+	t.Run("begin", func(t *testing.T) {
+		dictionary, err := object.NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.Put(
+			object.Object{Kind: object.LiteralNameKind, Value: "key"},
+			object.Object{Kind: object.IntegerKind, Value: int64(1)},
+		); err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(8, 2, 40)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.DictionaryKind, Value: dictionary},
+			{Kind: object.NameKind, Value: "begin", Executable: true},
+		}}); err != nil {
+			t.Fatalf("begin with read-only dictionary: %v", err)
+		}
+		if got := context.DictionaryStack.Len(); got != 4 {
+			t.Fatalf("dictionary stack depth after read-only begin = %d, want 4", got)
+		}
+		if got := context.OperandStack.Len(); got != 0 {
+			t.Fatalf("operand depth after read-only begin = %d, want 0", got)
+		}
+		if got := dictionary.Access(); got != object.ReadOnly {
+			t.Fatalf("dictionary access after begin = %d, want ReadOnly", got)
+		}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.NameKind, Value: "end", Executable: true},
+		}}); err != nil {
+			t.Fatalf("end after read-only begin: %v", err)
+		}
+	})
+
+	t.Run("forall", func(t *testing.T) {
+		dictionary, err := object.NewDictionary(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.Put(
+			object.Object{Kind: object.LiteralNameKind, Value: "key"},
+			object.Object{Kind: object.IntegerKind, Value: int64(7)},
+		); err != nil {
+			t.Fatal(err)
+		}
+		if err := dictionary.SetAccess(object.ReadOnly); err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(8, 4, 40)
+		if err != nil {
+			t.Fatal(err)
+		}
+		interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := interpreter.Execute(&object.Program{Objects: []object.Object{
+			{Kind: object.DictionaryKind, Value: dictionary},
+			{Kind: object.ProcedureKind},
+			{Kind: object.NameKind, Value: "forall", Executable: true},
+		}}); err != nil {
+			t.Fatalf("forall with read-only dictionary: %v", err)
+		}
+		if got := context.OperandStack.Len(); got != 2 {
+			t.Fatalf("operand depth after read-only forall = %d, want key/value pair (2)", got)
+		}
+		key, err := context.OperandStack.At(0)
+		if err != nil || key.Kind != object.LiteralNameKind || key.Value != "key" {
+			t.Fatalf("key after read-only forall = %#v, %v", key, err)
+		}
+		value, err := context.OperandStack.At(1)
+		if err != nil || value.Kind != object.IntegerKind || value.Value != int64(7) {
+			t.Fatalf("value after read-only forall = %#v, %v", value, err)
+		}
+		if got := dictionary.Access(); got != object.ReadOnly {
+			t.Fatalf("dictionary access after forall = %d, want ReadOnly", got)
+		}
+	})
+}
