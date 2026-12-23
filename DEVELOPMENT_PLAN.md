@@ -19710,3 +19710,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行，不参考 CI。
 - 测试提交：`452bb868730869acaa6c20cef0e02c1a959a68c3`。
 - 完成度：约 80%（实现和静态结构检查完成，运行验证待反馈）。
+
+
+## Increment 3273 — 六层嵌套 Array forall 第 332 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 332 个内层元素 Stop（3652）回归，保留前 331 个源元素。
+- [x] 继续校验外围 21 次迭代、完整操作数序列、执行栈归零、backing slots 清零及 context 引用恢复。
+- [x] 复用同一 VM 测试文件；无新增测试文件、fixture 或生产代码改动。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；未重复执行，CI 忽略。
+- 测试提交：`d864d925c6090392b7019f2b31dc6bafaead8dd0`。
+- 完成度：100%。
+
+## Increment 3274 — 六层嵌套 Array forall 第 333 个元素 Stop
+- [x] 在既有 `vm/vm_forall_stop_regression_test.go` 追加第 333 个内层元素 Stop（3663）回归，保留前 332 个源元素。
+- [x] 继续校验外围 21 次迭代、完整操作数序列、执行栈归零、backing slots 清零及 context 引用恢复。
+- [x] 复用同一 VM 测试文件；无新增测试文件、fixture 或生产代码改动。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复执行，不参考 CI。
+- 测试提交：`d864d925c6090392b7019f2b31dc6bafaead8dd0`。
+- 完成度：约 80%（实现和静态结构检查完成，运行验证待反馈）。
