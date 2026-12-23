@@ -7071,3 +7071,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 等待修复后的全量 Go 测试反馈。
 - 修复提交：`c6e32276198ffce942e210fa38ae39cfb8b3b061`。
 - 完成度：修复和静态审查完成，运行验证待反馈（约 90%）。
+
+
+## Increment 2807 — VALIDATION PENDING (second assertion correction)
+- [x] 修正 Forall+Loop 与 Forall+Stopped 的 operand stack 预期：索引 0 保留当前迭代元素 1，嵌套数组结果从索引 1 开始。
+- [x] 保留原有执行预算、continuation/backing slot 清理、caller execution stack、guard 和复用断言。
+- [ ] 等待修复后的全量 Go 测试反馈；未自行运行。
+- 修复提交：`b19b780200984ea8bc9cd0bff287f426cc9d6d70`。
