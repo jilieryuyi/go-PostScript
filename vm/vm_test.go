@@ -19985,7 +19985,7 @@ func TestPutAndGetRestrictedAccessModesPreserveOperands(t *testing.T) {
 		{name: "no-access", access: object.NoAccess},
 	} {
 		t.Run(mode.name, func(t *testing.T) {
-			for _, kind := range []string{"array", "string", "dictionary"} {
+			for _, kind := range []string{"array", "string", "dictionary", "procedure"} {
 				t.Run(kind+" put", func(t *testing.T) {
 					var container object.Object
 					switch kind {
@@ -32493,6 +32493,12 @@ func TestExecutableAndAccessCheckOperators(t *testing.T) {
 							t.Fatal(err)
 						}
 						value = object.Object{Kind: object.DictionaryKind, Value: dict}
+					case "procedure":
+						identity := &object.Identity{}
+						if err := identity.SetAccess(access); err != nil {
+							t.Fatal(err)
+						}
+						value = object.Object{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
 					}
 					want := access == object.ReadWrite
 					if operator == "rcheck" {
