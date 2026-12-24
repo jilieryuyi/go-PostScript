@@ -338,3 +338,10 @@ Implementation/test references below are verified against the current main-branc
 ## Increment 3539 fixture correction
 - User-reported failures at high-nibble bytes 0x3c and 0x7e were caused by composite-token dispatch precedence (`<<` dictionary opener and `<~` ASCII85 opener), not hexadecimal-string decoder defects.
 - The test now asserts those dispatch outcomes explicitly. No production change. Increment 3539 validation remains pending a fresh user full-suite pass.
+
+
+## ASCII85 requirement evidence update — Increments 3539–3541
+- HEX lexical evidence: Increment 3539 is user-validated for every byte value in both high- and low-nibble positions (512 cases), including scanner dispatch precedence for << and <~.
+- ASCII85 payload alphabet evidence: Increment 3540 is user-validated for all 256 possible payload bytes, including all six PostScript whitespace bytes, ordinary digits, z tuple-boundary shorthand, invalid bytes, exact decoded bytes, token spans and following-token continuity.
+- ASCII85 tuple arithmetic evidence: Increment 3541 adds all 85 digit values in each of five tuple positions (425 cases), exact big-endian uint32 decoding, and the leading-digit overflow boundary. This increment awaits user local full-suite validation.
+- These tests strengthen ASCII-08/ASCII-09 lexical evidence only. They do not close external corpus requirements or the final PLRM conformance review.
