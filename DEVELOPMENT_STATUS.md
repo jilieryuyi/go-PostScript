@@ -5,12 +5,19 @@
 - Documentation state is committed directly to `main`; see the repository commit history for the current HEAD.
 - Overall language-package statement coverage: **not currently measured**; 100% is not claimed.
 
+## Latest user-reported validation — 2026-12-25
+- User reports `go test ./... -json -timeout=300s` passed.
+- Accept this as the ordinary Go test suite and registered fuzz seed-corpus checkpoint only.
+- This does not establish 100% statement coverage and does not count as execution of any 30-second mutation-driven Tier-1 fuzz campaign.
+- CI results are ignored.
+- A local Go-enabled checkout is not available in this execution environment (GitHub DNS resolution failed during clone); therefore no independent local command execution or measured coverage result is claimed.
+
 ## Increment 3677 — fuzz corpus preservation guard
 - [x] Runner permits newly generated untracked corpus files only under `lexer/testdata/fuzz/` and `parser/testdata/fuzz/`.
 - [x] Runner continues rejecting tracked/staged changes and branch/HEAD changes.
 - [x] Newly discovered corpus paths are printed and preserved; no cleanup/reset is performed.
 - [x] Restored the complete historical `docs/POSTSCRIPT_FUZZING_PLAN.md` content from the parent revision after detecting that the latest commit had truncated the campaign procedure; retained the Increment 3677 update.
-- [x] User reports `go test ./... -json -timeout=300s` passed on the current development iteration and on seven subsequent continuations; ordinary suite and registered fuzz seed corpus accepted.
+- [x] User reports `go test ./... -json -timeout=300s` passed on current `main` and subsequent continuations; ordinary suite and registered fuzz seed corpus accepted, including latest report dated 2026-12-25.
 - [x] Run `sh -n` syntax validation against fetched `fuzz-tier1.sh` and `coverage.sh`; both passed.
 - [ ] Execute all six 30-second mutation campaigns on one exact `main` revision.
 - [ ] Run `./coverage.sh` and use measured function/source-block diagnostics for targeted tests.
