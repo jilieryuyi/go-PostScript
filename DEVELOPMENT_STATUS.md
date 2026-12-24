@@ -2,8 +2,7 @@
 
 ## Current repository
 - Branch: `main`
-- Latest verified `main` HEAD: `e8019fb5b6b8d7ccd80bb23b2dc1c29fcb855858`
-- This update includes the restored fuzzing procedure, prioritized coverage plan, and appended development log.
+- Documentation state is committed directly to `main`; see the repository commit history for the current HEAD.
 - Overall language-package statement coverage: **not currently measured**; 100% is not claimed.
 
 ## Increment 3677 — fuzz corpus preservation guard
