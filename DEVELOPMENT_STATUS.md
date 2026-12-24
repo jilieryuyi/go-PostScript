@@ -228,3 +228,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Four package statement-coverage reports remain outstanding; 100.0% is not yet independently established.
 - [ ] Six Tier-1 fuzz campaigns remain to be executed.
 - **Progress: 3/6 (50%).** User-reported test pass only; CI ignored.
+
+## Increment 3697 — user-reported full-suite regression checkpoint
+- [x] Confirmed `main` HEAD before this documentation update: `2005a46acf258080c5c5dce310602e5ce5f6cd7d`.
+- [x] User reports `go test ./... -json -timeout=300s` passed all tests.
+- [x] Recorded as user-reported ordinary-suite regression evidence only.
+- [ ] Measure lexer/object/parser/vm statement coverage with real coverprofiles and record uncovered source ranges.
+- [ ] Close measured coverage gaps using the existing consolidated package test files; verify 100.0% independently per package.
+- [ ] Execute all six Tier-1 mutation campaigns on one immutable main revision.
+- **Progress: 3/6 (50%).** User-reported test pass recorded; no coverage percentage or fuzz success is claimed. CI ignored.
+- Execution note: this session can inspect and update GitHub text files but has no executable repository checkout or remote Go-command runner, so it cannot independently run the requested command or coverage/fuzz scripts.
