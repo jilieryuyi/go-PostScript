@@ -664,7 +664,7 @@ Lexer/Parser conformance is now the highest active priority. New VM operator wor
 
 ## Increment 3496 — stable PLRM requirement inventory
 
-The stable-ID traceability inventory is maintained in [POSTSCRIPT_PARSING_REQUIREMENTS.md](POSTSCRIPT_PARSING_REQUIREMENTS.md). It contains 65 in-scope audit rows (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 4, corpus 4, reference vectors 2, robustness 1) across ASCII lexical rules, structural Parser rules, standard Binary Token forms, BOS records, mixed-stream/API behavior, corpus, and robustness. The detailed historical audit tables above remain the source for full implementation and regression-test references.
+The stable-ID traceability inventory is maintained in [POSTSCRIPT_PARSING_REQUIREMENTS.md](POSTSCRIPT_PARSING_REQUIREMENTS.md). It contains 66 in-scope audit rows (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 5, corpus 4, reference vectors 2, robustness 1) across ASCII lexical rules, structural Parser rules, standard Binary Token forms, BOS records, mixed-stream/API behavior, corpus, and robustness. The detailed historical audit tables above remain the source for full implementation and regression-test references.
 
 Inventory completion is not a conformance percentage. Native external BOS corpus and broader real-world mixed-encoding corpus remain open; no language parsing 100% claim is made.
 
@@ -672,3 +672,6 @@ Inventory completion is not a conformance percentage. Native external BOS corpus
 ### Increment 3566 — PostScript name `#` semantics correction
 
 PLRM Third Edition §3.2.2 (printed p. 27) defines regular characters as all characters other than whitespace and delimiters; §3.2.2 (printed pp. 31–32) describes names as sequences of regular characters and does not define PDF-style `#xx` byte decoding. Therefore `#` remains ordinary PostScript name data, except where a complete token is recognized as radix-number syntax (`base#digits`). Earlier checklist/table wording that called `#xx` a PostScript name escape was incorrect and is corrected above. No lexer production change is required.
+
+
+File-form `token` scanner parity: `vm/operator.go` no longer performs a PDF-style `#xx` decode after scanning. `TestTokenOperatorFileFormConsumesAndPreservesPLRMDelimiters` now asserts literal and executable names preserve the raw `#xx` spelling. Increment 3566 commits c96168849c518aa0a82bc7e7d0d24606b790c7f6 and fcc85bbdeb0d8022cd2207c75712fec902bcc8be; local validation pending.
