@@ -722,3 +722,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add only measured-gap cases to the existing seven test files; preserve consolidated module test organization.
 - [ ] After all four package gates pass at exactly 100.0%, run all six campaigns in `./fuzz-tier1.sh` on one clean, pinned main revision.
 - **Status: USER-REPORTED FULL-SUITE PASS / COVERAGE AND FUZZ STILL AWAIT LOCAL EXECUTION EVIDENCE.** No production/test changes. CI ignored.
+
+
+## Increment 3745 — coverage gate static validation and execution-path retry (2026-12-25)
+- [x] Reconciled starting `main` HEAD: `da0d79332f3cf39593e56703f29a05e55cb4d817`.
+- [x] Audited the current recursive source tree: four production language packages remain `lexer`, `object`, `parser`, and `vm`; tests remain consolidated in the existing package test files (VM retains two focused regression files).
+- [x] Re-read the current four-package `coverage.sh` and validated its shell syntax with local `sh -n`.
+- [x] Confirmed the coverage gate runs uncached full-suite tests and independently measures exact 100.0% statement coverage for each of the four packages.
+- [x] Retried GitHub remote access from the local runtime; DNS resolution for `github.com` still fails, so an executable checkout cannot be obtained in this turn.
+- [ ] Execute `./coverage.sh` on an exact-main Go checkout and record actual percentages and uncovered source blocks.
+- [ ] Add only profile-driven tests to existing module test files; do not create additional test files.
+- [ ] After all four package gates reach exactly 100.0%, execute all six Tier-1 fuzz campaigns on one clean pinned main revision.
+- **Status: SOURCE-SCOPE AUDIT AND COVERAGE-SCRIPT SYNTAX VALIDATED / TEST EXECUTION AND MEASURED COVERAGE BLOCKED BY CHECKOUT DNS.** No production/test edits. CI ignored.
