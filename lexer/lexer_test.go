@@ -12820,7 +12820,8 @@ func TestLexerLineEndingPositionInvariants(t *testing.T) {
 			{name: "CRLF", source: "(a\r\nb) 7", value: "a\nb", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
 			{name: "escaped CRLF continuation", source: "(a\\r\nb) 7", value: "ab", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 4}},
 			{name: "escaped LF continuation", source: "(a\\nb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
-			{name: "escaped CR continuation", source: "(a\\rb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
+			{name: "escaped CR line continuation", source: "(a\\\rb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 5}},
+			{name: "escaped r letter produces CR data", source: "(a\\rb) 7", value: "a\rb", stringEnd: Position{Offset: 6, Line: 1, Column: 7}, numberStart: Position{Offset: 7, Line: 1, Column: 8}},
 			{name: "escaped CR then independent CR", source: "(a\\r\rb) 7", value: "a\r\nb", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 5}},
 		}
 		for _, tt := range tests {
