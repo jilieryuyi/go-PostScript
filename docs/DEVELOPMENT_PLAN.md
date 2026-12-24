@@ -10503,3 +10503,18 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Await user-reported local full-suite validation; do not rerun tests and ignore CI.
 - **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 85%.**
 - Plan: `docs/plans/2026-12-24-ascii85-non-adjacent-digit-pair-increment-3544.md`.
+
+
+## User validation acceptance — Increment 3544
+- [x] User reported latest-main `go test ./... -count=1 -v -timeout 300s` passed completely after the syntax correction.
+- [x] Accept the consolidated ASCII85 digit-pair matrix: all ten position pairs × 85 × 85 = 72,250 combinations.
+- [x] No test rerun; CI ignored.
+
+## Increment 3545 — ASCII85 whitespace at every tuple-digit boundary
+- [x] Add a deterministic matrix placing each of the six PostScript whitespace bytes immediately before and after each of the five digits in a complete tuple (60 cases).
+- [x] Verify decoded payload, original token spelling/span/cursor and following integer continuity.
+- [x] Reuse `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user local full-suite validation; do not rerun tests and ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 85%.**
+- Code commit: `526bb2f63bb580bfc61f753354831c5ff803896c`.
+- Scope is whitespace placement at every digit boundary; it does not claim all possible whitespace strings or full ASCII85 conformance.
