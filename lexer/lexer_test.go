@@ -16460,6 +16460,58 @@ func TestLexBinaryObjectSequenceIntegerValueByteLanesExhaustive(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceRealValueByteLanesExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+		native    bool
+	}{
+		{"big-ieee", 128, false, false},
+		{"little-ieee", 129, true, false},
+		{"big-native", 130, false, true},
+		{"little-native", 131, true, true},
+	}
+	patterns := []uint32{0, 1, 0x3f800000, 0x7f7fffff, 0x7f800000, 0xff800000, 0x7fc00000, 0x80000000, 0xffffffff}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			check := func(raw uint32) {
+				t.Helper()
+				record := bosObject(2, 0, raw, encoding.little)
+				if encoding.native {
+					binary.NativeEndian.PutUint32(record[4:8], raw)
+				}
+				lexer := New(bosNormal(encoding.tokenType, 1, record, encoding.little))
+				token, err := lexer.Next()
+				if err != nil {
+					t.Fatalf("real value bits 0x%08x rejected: %v", raw, err)
+				}
+				sequence, ok := token.Value.(*BinaryObjectSequenceData)
+				if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 {
+					t.Fatalf("real value bits 0x%08x token = %#v", raw, token)
+				}
+				got, ok := sequence.Objects[0].Value.(float64)
+				if !ok {
+					t.Fatalf("real value bits 0x%08x decoded as %T, want float64", raw, sequence.Objects[0].Value)
+				}
+				want := float64(math.Float32frombits(raw))
+				if math.Float64bits(got) != math.Float64bits(want) {
+					t.Fatalf("real value bits 0x%08x decoded as %016x, want %016x", raw, math.Float64bits(got), math.Float64bits(want))
+				}
+			}
+			for lane := 0; lane < 4; lane++ {
+				for value := 0; value <= 0xff; value++ {
+					check(uint32(value) << (8 * lane))
+				}
+			}
+			for _, raw := range patterns {
+				check(raw)
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceCharacterDataOffsetByteLanesExhaustive(t *testing.T) {
 	encodings := []struct {
 		name      string
