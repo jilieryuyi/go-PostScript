@@ -15151,3 +15151,12 @@ The initial inventory note overstated the object package production-file count. 
 - User reported that `go test ./... -json -timeout=300s` completed with all tests passing.
 - Logged as user-reported regression evidence; this execution environment did not independently run the command. No independent test result or coverage percentage is claimed.
 - CI results ignored. Primary remaining work remains measured 100.0% statement coverage for lexer/object/parser/vm, then six Tier-1 fuzz campaigns.
+
+
+## 2026-12-25 — Increment 3712: latest-main coverage continuation
+- Revalidated the target branch and latest observed HEAD: `main` at `46eee2a043df80d882f37479280f23863b62dd27`.
+- Re-read `coverage.sh`: acceptance requires independent 100.0% statement coverage for lexer, object, parser, and vm after the full suite.
+- Confirmed existing test layout remains lexer 1, object 2, parser 1, vm 3 test files; no extra files were created.
+- GitHub API access allowed repository/document inspection, but the execution shell has no repository checkout and Git transport cannot resolve `github.com`; no Go test, coverage, or fuzz command could be run here.
+- The user's previously reported full-suite pass remains user-reported regression evidence only; it is not treated as independent verification or proof of 100% coverage.
+- No production/test source changes. CI results ignored.
