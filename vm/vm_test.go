@@ -88741,7 +88741,7 @@ func TestExplicitOperatorRangeErrorsAreClassified(t *testing.T) {
 	}{
 		{name: "copy", run: operatorCopy, args: []object.Object{{Kind: object.IntegerKind, Value: int64(-1)}}},
 		{name: "index", run: operatorIndex, args: []object.Object{{Kind: object.IntegerKind, Value: int64(-1)}}},
-		{name: "roll", run: operatorRoll, args: []object.Object{{Kind: object.IntegerKind, Value: int64(0)}, {Kind: object.IntegerKind, Value: int64(-1)}}},
+		{name: "roll", run: operatorRoll, args: []object.Object{{Kind: object.IntegerKind, Value: int64(-1)}, {Kind: object.IntegerKind, Value: int64(0)}}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
