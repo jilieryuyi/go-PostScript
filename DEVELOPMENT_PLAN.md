@@ -346,3 +346,16 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add evidence-driven cases only to existing module test files; repeat until all four language packages reach 100.0% statement coverage.
 - [ ] Execute all six Tier-1 mutation fuzz campaigns on one clean immutable revision.
 - **Progress: 4/7 (57%).** Regression checkpoint recorded; measured coverage closure and fuzz remain pending. No source/test code changed and no coverage percentage is inferred from the suite pass.
+
+
+## Increment 3709 — current-main coverage continuation and execution recheck
+- [x] Confirmed the latest inspected `main` HEAD before this increment: `3627540a018c6621db1ab9ebbbbd3473c0479ad4` (commit: docs: log coverage gate reinspection).
+- [x] Re-read the current `coverage.sh`: uncached full suite plus independent 100.0% statement-coverage gates for `./lexer`, `./object`, `./parser`, and `./vm`; uncovered function/source-block diagnostics are emitted on failure.
+- [x] Re-read `fuzz-tier1.sh`: six named campaigns are preflighted and run sequentially for 30 seconds each on one clean, immutable `main` revision; generated lexer/parser fuzz corpus files are preserved.
+- [x] Reconfirmed the compact test layout and existing test files; no new test files are warranted.
+- [x] Attempted a fresh shallow clone of the repository for local execution; it failed before checkout because this runtime cannot resolve `github.com` (DNS failure).
+- [ ] Obtain an executable checkout of the exact current `main` revision and run `./coverage.sh`; record measured package percentages and uncovered source blocks.
+- [ ] Add only measured-gap tests to the existing module test files, then repeat the gate until lexer/object/parser/vm each reach exactly 100.0% statement coverage.
+- [ ] Execute and record all six Tier-1 mutation fuzz campaigns against one immutable revision, preserving generated corpus.
+- **Progress: 5/8 (62.5%). Status: GATE/TEST-LAYOUT AUDIT COMPLETE; COVERAGE-DRIVEN TESTING AND FUZZ EXECUTION BLOCKED ON AN EXECUTABLE CHECKOUT.**
+- No source or test code changed; no Go test, coverage, or fuzz success is claimed by this runtime. The prior user-reported full-suite pass remains user-reported regression evidence only. CI results ignored.
