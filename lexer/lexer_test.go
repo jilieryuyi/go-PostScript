@@ -1429,15 +1429,21 @@ func TestLexBinaryIntegerPayloadDomainsExhaustive(t *testing.T) {
 				}
 				source = append(source, ' ', '7')
 
-				tokens, err := New(source).All()
+				lex := New(source)
+				first, err := lex.Next()
 				if err != nil {
-					t.Fatalf("raw payload 0x%0*x: All() error = %v", tt.size*2, raw, err)
+					t.Fatalf("raw payload 0x%0*x: binary Next() error = %v", tt.size*2, raw, err)
 				}
-				if len(tokens) != 3 {
-					t.Fatalf("raw payload 0x%0*x: got %d tokens, want binary integer, trailing ASCII integer, and EOF", tt.size*2, raw, len(tokens))
+				second, err := lex.Next()
+				if err != nil {
+					t.Fatalf("raw payload 0x%0*x: trailing ASCII Next() error = %v", tt.size*2, raw, err)
 				}
-				if tokens[2].Kind != EOF {
-					t.Fatalf("raw payload 0x%0*x: final token = %s, want EOF", tt.size*2, raw, tokens[2].Kind)
+				third, err := lex.Next()
+				if err != nil {
+					t.Fatalf("raw payload 0x%0*x: EOF Next() error = %v", tt.size*2, raw, err)
+				}
+				if third.Kind != EOF {
+					t.Fatalf("raw payload 0x%0*x: final token = %s, want EOF", tt.size*2, raw, third.Kind)
 				}
 				want := int64(int8(byte(raw)))
 				if tt.size == 2 {
@@ -1480,25 +1486,31 @@ func TestLexBinaryInt32DeterministicPayloadSamples(t *testing.T) {
 				} else {
 					binary.LittleEndian.PutUint32(source[1:5], state)
 				}
-				tokens, err := New(source).All()
+				lex := New(source)
+				first, err := lex.Next()
 				if err != nil {
-					t.Fatalf("sample %d payload %#08x: All() error = %v", i, state, err)
+					t.Fatalf("sample %d payload %#08x: binary Next() error = %v", i, state, err)
+				}
+				second, err := lex.Next()
+				if err != nil {
+					t.Fatalf("sample %d payload %#08x: trailing ASCII Next() error = %v", i, state, err)
+				}
+				third, err := lex.Next()
+				if err != nil {
+					t.Fatalf("sample %d payload %#08x: EOF Next() error = %v", i, state, err)
+				}
+				if third.Kind != EOF {
+					t.Fatalf("sample %d payload %#08x: final token = %s, want EOF", i, state, third.Kind)
 				}
 				want := int64(int32(state))
-				if len(tokens) != 3 {
-					t.Fatalf("sample %d payload %#08x: got %d tokens, want binary integer, trailing ASCII integer, and EOF", i, state, len(tokens))
+				if first.Kind != Integer || first.Value != want {
+					t.Fatalf("sample %d payload %#08x: token = (%s, %#v), want (Integer, %d)", i, state, first.Kind, first.Value, want)
 				}
-				if tokens[2].Kind != EOF {
-					t.Fatalf("sample %d payload %#08x: final token = %s, want EOF", i, state, tokens[2].Kind)
+				if first.End.Offset != 5 {
+					t.Fatalf("sample %d payload %#08x: end offset = %d, want 5", i, state, first.End.Offset)
 				}
-				if tokens[0].Kind != Integer || tokens[0].Value != want {
-					t.Fatalf("sample %d payload %#08x: token = (%s, %#v), want (Integer, %d)", i, state, tokens[0].Kind, tokens[0].Value, want)
-				}
-				if tokens[0].End.Offset != 5 {
-					t.Fatalf("sample %d payload %#08x: end offset = %d, want 5", i, state, tokens[0].End.Offset)
-				}
-				if tokens[1].Kind != Integer || tokens[1].Value != int64(9) {
-					t.Fatalf("sample %d payload %#08x: following token = (%s, %#v), want (Integer, 9)", i, state, tokens[1].Kind, tokens[1].Value)
+				if second.Kind != Integer || second.Value != int64(9) {
+					t.Fatalf("sample %d payload %#08x: following token = (%s, %#v), want (Integer, 9)", i, state, second.Kind, second.Value)
 				}
 			}
 		})
