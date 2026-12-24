@@ -88724,3 +88724,52 @@ func TestRuntimeErrorUsesInnermostProcedureObjectAndHandlesMissingSourceSpan(t *
 		t.Fatalf("manual object reported a fabricated source location: %v", manualErr)
 	}
 }
+
+
+func TestPostScriptErrorNameClassifiesStableSentinels(t *testing.T) {
+	tests := []struct {
+		name string
+		err  error
+		want string
+	}{
+		{name: "undefined", err: ErrUndefinedName, want: "undefined"},
+		{name: "stackunderflow", err: ErrStackUnderflow, want: "stackunderflow"},
+		{name: "stackoverflow", err: ErrStackOverflow, want: "stackoverflow"},
+		{name: "typecheck", err: fmt.Errorf("operator rejected operand: %w", ErrTypeCheck), want: "typecheck"},
+		{name: "rangecheck", err: fmt.Errorf("index outside range: %w", ErrRangeCheck), want: "rangecheck"},
+		{name: "invalidaccess", err: fmt.Errorf("object is not writable: %w", ErrInvalidAccess), want: "invalidaccess"},
+		{name: "invalidexit", err: ErrInvalidExit, want: "invalidexit"},
+		{name: "dictfull", err: ErrDictFull, want: "dictfull"},
+		{name: "runtime error wrapper", err: &RuntimeError{
+			Object: object.Object{Kind: object.NameKind, Value: "missing"},
+			Err:    ErrUndefinedName,
+		}, want: "undefined"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, ok := PostScriptErrorName(test.err)
+			if !ok || got != test.want {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want %q, true", test.err, got, ok, test.want)
+			}
+		})
+	}
+}
+
+func TestPostScriptErrorNameDoesNotGuessFromErrorTextOrHostFailures(t *testing.T) {
+	tests := []struct {
+		name string
+		err  error
+	}{
+		{name: "execution budget", err: ErrExecutionLimit},
+		{name: "text mentions typecheck", err: errors.New("vm: typecheck: invalid operand")},
+		{name: "unknown callback error", err: errors.New("custom operator failed")},
+		{name: "nil error", err: nil},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got, ok := PostScriptErrorName(test.err); ok || got != "" {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want empty, false", test.err, got, ok)
+			}
+		})
+	}
+}
