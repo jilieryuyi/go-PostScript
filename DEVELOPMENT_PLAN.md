@@ -701,3 +701,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured gaps without creating redundant test files; keep same-module tests consolidated.
 - [ ] Run the six Tier-1 fuzz campaigns only after all four package coverage gates reach exactly 100.0%.
 - **Status: USER-REPORTED FULL TEST SUITE PASS / COVERAGE AND FUZZ NOT EXECUTED OR VERIFIED / EXECUTABLE CHECKOUT BLOCKED.** No production/test changes. CI ignored.
+
+
+## Increment 3743 — user-reported full-suite regression checkpoint (2026-12-25)
+- [x] Reconciled the current `main` HEAD: `97a9cd4d1315894b0c04267635497304afbd448b` (commit message: docs(log): record increment 3742 checkpoint).
+- [x] Recorded the user's report that `go test ./... -json -timeout=300s` completed with all tests passing on the current checkpoint.
+- [x] Reconfirmed the coverage acceptance gate from `coverage.sh`: exact 100.0% statement coverage is required independently for `./lexer`, `./object`, `./parser`, and `./vm`, in addition to the full suite.
+- [x] Reconfirmed the six Tier-1 fuzz targets and the requirement to run them sequentially on one clean, immutable `main` revision after coverage closure.
+- [ ] Obtain an executable checkout of this exact `main` revision and run `./coverage.sh`; capture each package's measured percentage and uncovered source blocks.
+- [ ] Close only profile-identified gaps in the existing seven test files; do not add redundant test files or speculative cases.
+- [ ] Once all four packages report exactly 100.0%, run `./fuzz-tier1.sh` and retain the six local campaign outputs.
+- **Status: USER-REPORTED FULL TEST SUITE PASS / COVERAGE AND FUZZ EXECUTION STILL UNVERIFIED.** No source or test changes. CI ignored.
