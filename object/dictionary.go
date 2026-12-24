@@ -39,7 +39,7 @@ func (d *Dictionary) Len() int {
 	return len(d.entries)
 }
 
-// Capacity returns the dictionary's maximum number of entries.
+// Access returns the dictionary's current access mode.
 func (d *Dictionary) Access() Access {
 	if d == nil {
 		return NoAccess
@@ -62,6 +62,7 @@ func (d *Dictionary) SetAccess(access Access) error {
 	return nil
 }
 
+// Capacity returns the dictionary's maximum number of entries.
 func (d *Dictionary) Capacity() int {
 	if d == nil {
 		return 0
