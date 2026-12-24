@@ -14241,3 +14241,11 @@
 - Strengthened the existing consolidated lexer test to assert the expected positioned `LexError` diagnostic, and to retain acceptance of the zero-byte multi-object case.
 - No new test file. Commits: `f6e8cfce2b498a02af48cc346c1fe183007f0f21`, `7ecdc0a6eb1732bb3a54a144989e2ede9fc00583`.
 - Local validation pending; CI ignored.
+
+## 2026-12-24 — Increment 3589 BOS root reserved-byte fuzz invariant
+
+- Accepted the user's latest `go test ./... -count=1 -v -timeout 300s` pass as validation of Increment 3588; no duplicate run.
+- Extended `FuzzDecodeBinaryObjectSequenceBounds` in the existing `lexer/lexer_test.go` with one two-record malformed multi-object-root seed for each BOS token type 128–131.
+- Added an explicit fuzz invariant: if a multi-object root's first record has a nonzero second byte, decoding must return the specific unused-Tag diagnostic. This strengthens the fuzz target beyond its prior generic successful-decode graph checks.
+- Commit: `e60aefbd4de8732a3d931a9b541dc9e30100647e`.
+- Await local full-suite validation. The six-target, 30-second-per-target Tier-1 campaign remains outstanding; ordinary test passes run seeds only. CI ignored.
