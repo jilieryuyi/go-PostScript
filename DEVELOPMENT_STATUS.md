@@ -11801,7 +11801,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Each case asserts the expected conversion diagnostic and nil partial Program.
 - No production changes and no new test file; committed directly to main.
 - Plan: docs/plans/2026-12-24-object-bos-array-reference-metadata-increment-3625.md.
-- Await user-reported full-suite validation; CI ignored.
+- User reports go test ./... -json -timeout=300s passed completely on current main; CI ignored.
 
 
 ## Increment 3623–3624 validation feedback
@@ -11817,10 +11817,20 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Verified malformed BOS BinaryArrayReference offset, length, and child-count mismatch rejection tests.
 - CI ignored.
 
-## Increment 3626 — IMPLEMENTED / VALIDATION PENDING (90%)
+## Increment 3626 — VERIFIED / 100%
 
 - Added TestConvertMaximumDepthBoundary to existing object/object_test.go.
 - Confirms depth maxConversionDepth succeeds and maxConversionDepth+1 fails with the depth diagnostic and nil Program.
 - No production change and no new test file.
 - Plan: docs/plans/2026-12-24-object-conversion-depth-boundary-increment-3626.md.
+- User reports go test ./... -json -timeout=300s passed completely on current main; CI ignored.
+
+
+## Increment 3627 — IMPLEMENTED / VALIDATION PENDING (90%)
+
+- Added TestConvertBOSArraySelfReferenceUsesRegisteredIdentity to existing object/object_test.go.
+- Exercises the cycle-closing leaf path where a BOS array reference resolves to its already registered placeholder, even though the leaf has no children.
+- Asserts the child points to the exact same runtime Array identity as the parent value.
+- No production change and no new test file.
+- Plan: docs/plans/2026-12-24-object-bos-array-self-reference-identity-increment-3627.md.
 - Await user-reported full-suite validation; CI ignored.
