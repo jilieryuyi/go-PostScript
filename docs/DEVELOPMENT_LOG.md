@@ -9992,3 +9992,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 沿用六层嵌套、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 无新增测试文件、fixture 或生产代码修改。静态核验 404 个顶层测试函数声明无重复；新增测试唯一，内层数组尾部为 5269、5280，Stop 比较目标与预期栈值均为 5280。
 - 测试代码提交：`06e1b48db6f9340f9a3896e486c0e0781ceb5b3d`。本轮未执行 Go 测试；Increment 3406、3407 均保持 VALIDATION PENDING。忽略 CI。
+
+
+## 2026-12-24 — Increment 3513 implemented
+- Added `TestLexBinaryObjectSequenceNameLengthDomainExhaustive` to the existing Lexer test file. It enumerates the complete 16-bit field for BOS token types 128–131.
+- The test distinguishes signed name lengths 1–32767, the -1 system-name-table sentinel (preserving an unsigned 32-bit index), reserved zero, and all other negative values.
+- Code commit: `b8a6383753a154ab4a5c1626890794029651b756`; plan commit: `4ea2395b6786d374984a5a5fd4d8563d3417b322`.
+- Runtime validation has not been run here; await user local full-suite feedback. CI results are ignored.
