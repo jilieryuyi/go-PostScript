@@ -334,3 +334,7 @@ Implementation/test references below are verified against the current main-branc
 - Added `TestLexASCII85PayloadByteDomainExhaustive`: sweeps all 256 payload byte values.
 - Checks six PostScript whitespace bytes, all ordinary digits ! through u in a bounded tuple, z shorthand at a tuple boundary, and rejection of every other byte. Also checks decoded bytes, raw token text, token span/cursor, following integer and EOF.
 - Test remains in `lexer/lexer_test.go`; no production change. Await user full-suite validation; this does not alone establish complete ASCII85 conformance.
+
+## Increment 3539 fixture correction
+- User-reported failures at high-nibble bytes 0x3c and 0x7e were caused by composite-token dispatch precedence (`<<` dictionary opener and `<~` ASCII85 opener), not hexadecimal-string decoder defects.
+- The test now asserts those dispatch outcomes explicitly. No production change. Increment 3539 validation remains pending a fresh user full-suite pass.
