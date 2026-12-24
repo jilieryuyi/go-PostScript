@@ -447,3 +447,9 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - The proposed exhaustive escape-follower, octal-width, and line-continuation tests were found to duplicate existing consolidated Lexer evidence.
 - Existing tests already cover the full 256-byte follower domain, all 512 three-digit octal values, 1–4 digit boundaries including 0xff, and LF/CR/CRLF continuation positions.
 - Temporary duplicate tests were removed; no lasting code/test change. Increment 3560 is closed as a traceability audit, not a new coverage increment. CI ignored.
+
+
+## 2026-12-24 — Increment 3561 Ghostscript cross-implementation BOS vectors
+- Added two independently generated 74-byte normal-header BOS reference vectors from Ghostscript 10.05.1, covering format-1 big-endian and format-2 little-endian.
+- The existing Parser test now checks a mixed object graph (integer, literal name, string, nested boolean array and null), tag/count/size metadata, and AST materialization.
+- This is cross-implementation evidence only. Native external BOS-containing PS/EPS corpus requirement CORPUS-03 remains open; no overall 100% claim is made. Local Go validation is pending and CI is ignored.
