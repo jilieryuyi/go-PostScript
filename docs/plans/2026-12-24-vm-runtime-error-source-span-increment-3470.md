@@ -31,4 +31,14 @@
 - [ ] 测试集中在 vm/vm_test.go。
 - [ ] 用户反馈本轮全量 Go 测试通过。
 
-**状态：PLANNED / 0%（本轮开始实施）。**
+## 实施记录
+
+- [x] 新增 `vm.RuntimeError`，包含触发错误的 `object.Object` 与底层 `Err`。
+- [x] 实现 `Error()`、`Unwrap()`，保留 `errors.Is/errors.As`。
+- [x] 有效源码位置输出 line/column 和 byte offset 区间；无位置对象不生成虚假位置。
+- [x] Execute 执行循环的错误关联当前对象；嵌套 Execute 保留最内层 RuntimeError。
+- [x] 在既有 `vm/vm_test.go` 增加 undefined name、operator failure、budget exhaustion、嵌套 procedure、无源码位置对象测试。
+- [x] 静态复核本轮改动与既有 Execute cleanup / named return 错误传播路径。
+- [ ] 用户反馈本轮全量 Go 测试通过。
+
+**状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 85%，等待运行验证）。**
