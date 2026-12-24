@@ -3343,11 +3343,15 @@ func TestParseUnterminatedCompositePositionsAfterNestedContent(t *testing.T) {
 func TestParseRejectsInvalidHomogeneousNumberArrayElements(t *testing.T) {
 	tests := []struct {
 		name  string
-		value any
+		value       any
+		wantMessage string
 	}{
 		{name: "string", value: "12"},
 		{name: "nil", value: nil},
 		{name: "unsigned integer", value: uint64(12)},
+		{name: "NaN", value: math.NaN(), wantMessage: "invalid homogeneous number array element: non-finite real"},
+		{name: "positive infinity", value: math.Inf(1), wantMessage: "invalid homogeneous number array element: non-finite real"},
+		{name: "negative infinity", value: math.Inf(-1), wantMessage: "invalid homogeneous number array element: non-finite real"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -3360,8 +3364,12 @@ func TestParseRejectsInvalidHomogeneousNumberArrayElements(t *testing.T) {
 			if !ok {
 				t.Fatalf("error = %#v, want *SyntaxError", err)
 			}
-			if syntaxErr.Message != "invalid homogeneous number array element" {
-				t.Fatalf("message = %q", syntaxErr.Message)
+			wantMessage := tt.wantMessage
+			if wantMessage == "" {
+				wantMessage = "invalid homogeneous number array element"
+			}
+			if syntaxErr.Message != wantMessage {
+				t.Fatalf("message = %q, want %q", syntaxErr.Message, wantMessage)
 			}
 		})
 	}
@@ -50551,18 +50559,13 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 }
 
 
-func TestParseHomogeneousNumberArrayPreservesSpecialRealValues(t *testing.T) {
-	values := []any{
-		float64(math.NaN()),
-		float64(math.Inf(1)),
-		float64(math.Inf(-1)),
-		math.Copysign(0, -1),
-		float64(0),
-	}
+func TestParseHomogeneousNumberArrayPreservesSignedZeroValues(t *testing.T) {
+	values := []any{math.Copysign(0, -1), float64(0)}
 	position := lexer.Position{Offset: 17, Line: 3, Column: 5}
+	end := lexer.Position{Offset: 37, Line: 3, Column: 25}
 	program, err := New([]lexer.Token{
-		{Kind: lexer.HomogeneousNumberArray, Value: values, Start: position, End: lexer.Position{Offset: 37, Line: 3, Column: 25}},
-		{Kind: lexer.EOF, Start: lexer.Position{Offset: 37, Line: 3, Column: 25}, End: lexer.Position{Offset: 37, Line: 3, Column: 25}},
+		{Kind: lexer.HomogeneousNumberArray, Value: values, Start: position, End: end},
+		{Kind: lexer.EOF, Start: end, End: end},
 	}).Parse()
 	if err != nil {
 		t.Fatalf("Parse() error = %v", err)
@@ -50574,28 +50577,20 @@ func TestParseHomogeneousNumberArrayPreservesSpecialRealValues(t *testing.T) {
 	if array.Kind != ArrayNode || array.Executable || len(array.Children) != len(values) {
 		t.Fatalf("homogeneous array node = %#v", array)
 	}
-	got := array.Children
-	if !math.IsNaN(got[0].Token.Value.(float64)) {
-		t.Errorf("NaN element = %#v, want NaN", got[0].Token.Value)
-	}
-	if !math.IsInf(got[1].Token.Value.(float64), 1) {
-		t.Errorf("positive infinity element = %#v", got[1].Token.Value)
-	}
-	if !math.IsInf(got[2].Token.Value.(float64), -1) {
-		t.Errorf("negative infinity element = %#v", got[2].Token.Value)
-	}
-	if zero := got[3].Token.Value.(float64); zero != 0 || !math.Signbit(zero) {
-		t.Errorf("negative zero element = %#v, want negative zero", zero)
-	}
-	if zero := got[4].Token.Value.(float64); zero != 0 || math.Signbit(zero) {
-		t.Errorf("positive zero element = %#v, want positive zero", zero)
-	}
-	for i, node := range got {
+	for i, node := range array.Children {
 		if node.Kind != AtomNode || node.Token.Kind != lexer.Real {
 			t.Errorf("element %d node = %#v, want real atom", i, node)
 		}
-		if node.Token.Start != position || node.Token.End != (lexer.Position{Offset: 37, Line: 3, Column: 25}) {
+		if node.Token.Start != position || node.Token.End != end {
 			t.Errorf("element %d source span = %+v..%+v, want parent array span", i, node.Token.Start, node.Token.End)
+		}
+		zero, ok := node.Token.Value.(float64)
+		if !ok || zero != 0 {
+			t.Errorf("element %d value = %#v, want float64 zero", i, node.Token.Value)
+			continue
+		}
+		if got := math.Signbit(zero); got != (i == 0) {
+			t.Errorf("element %d signbit = %v, want %v", i, got, i == 0)
 		}
 	}
 }
