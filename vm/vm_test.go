@@ -32947,7 +32947,7 @@ func TestTokenFileInvalidBinaryPayloadStopsAtFrameBoundary(t *testing.T) {
 	}{
 		{name: "invalid boolean", token: []byte{141, 2}},
 		{name: "invalid fixed point representation", token: []byte{137, 48}},
-		{name: "invalid homogeneous array representation", token: []byte{149, 2, 0, 0}},
+		{name: "invalid homogeneous array representation", token: []byte{149, 50, 0, 0}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
