@@ -330,3 +330,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run and record all six Tier-1 mutation campaigns on one immutable main revision.
 - **Progress: 3/6 (50%).** Static audit complete; actual coverage and mutation fuzz remain pending. No production/test changes or coverage percentages claimed. CI ignored.
 - **Execution note:** no repository checkout is mounted in this runtime; GitHub API access is text-only and cannot execute Go commands. Prior user-reported full-suite success is not relabeled as an independent run.
+
+
+
+## Increment 3707 — executable-checkout recovery attempt
+- [x] Revalidated current `main` HEAD: `4b4de2e6ebac089731bb845acd0a1c91949e5d6b`.
+- [x] Searched connected tools for a repository shell or command runner; none is exposed.
+- [x] Attempted to retrieve a main-branch archive for local execution; the retrieval endpoint was inaccessible.
+- [ ] Obtain a runnable checkout and execute `./coverage.sh` against this exact revision; record per-package totals and uncovered blocks.
+- [ ] Add targeted tests only to existing package test files until all four language packages reach 100.0% statement coverage.
+- [ ] Execute the six Tier-1 mutation campaigns on one immutable main revision.
+- **Progress: 3/6 (50%).** Environment recovery investigated; source/test runtime work still blocked. No test or coverage result claimed. CI ignored.
