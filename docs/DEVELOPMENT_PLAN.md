@@ -10642,3 +10642,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Validate shell syntax and exercise the parser against representative coverprofile records.
 - [ ] Run `./coverage.sh` on a Go-enabled runner and inspect real Lexer / Parser results.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** User-reported full Go suite pass is recorded separately; it does not validate this AWK diagnostic or coverage.
+
+
+### Execution checkpoint — 2026-12-25 (after increment 3708)
+- [x] Reconfirm repository default branch and current `main` HEAD: `d27076fb4efb29bfae9fe09c0a117faaf1738c38`.
+- [x] Preserve the user's report that `go test ./... -json -timeout=300s` passed; treat it as user-reported full-suite validation only.
+- [x] Inspect the existing `coverage.sh`: it independently gates Lexer, Object, Parser, and VM at 100.0% statement coverage and prints function/source-range diagnostics on failure.
+- [ ] Obtain a working executable checkout. A fresh shallow clone was attempted in this environment but failed because `github.com` DNS resolution is unavailable.
+- [ ] Run `sh -n coverage.sh` and `./coverage.sh` on a Go-enabled checkout; use actual uncovered blocks to drive the next consolidated module tests.
+- [ ] Do not claim any package's 100.0% coverage until the independent package coverprofiles prove it.
+- **Status: EXECUTION BLOCKED / COVERAGE UNMEASURED.** No source/test changes or Go commands were executed in this checkpoint. CI results ignored.
