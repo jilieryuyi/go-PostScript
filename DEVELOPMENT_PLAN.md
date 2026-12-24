@@ -642,3 +642,16 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run the six configured Tier-1 lexer/parser fuzz campaigns after the four-package coverage gate passes.
 - **Status: VM SOURCE/TEST INVENTORY COMPLETE / COVERAGE PROFILE PENDING.**
 - No production/test source changes. Local Go execution remains blocked by absent checkout and GitHub DNS resolution failure. CI ignored.
+
+
+## Increment 3738 — coverage evidence availability audit (2026-12-25)
+- [x] Reconciled the current main baseline: dbe8ccc2ccd9198fe818bee2f4e3bce95bd945df.
+- [x] Inspected the complete recursive Git tree (2,910 tracked blobs; truncated=false) for checked-in coverprofiles/reports and alternate Go workspace/vendor execution assets.
+- [x] Confirmed no tracked *.cover, *.out, *.prof, or coverage report is available as independent evidence. The tracked coverage gate remains coverage.sh; it requires exact 100.0% for lexer/object/parser/vm.
+- [x] Reconfirmed that the latest user-provided go test ./... -json -timeout=300s pass is a normal-suite checkpoint only, not a coverage result.
+- [x] Kept CI/workflow outcomes out of the assessment, as requested.
+- [ ] Obtain an executable checkout of this exact main revision and run ./coverage.sh; capture each package's real percentage and uncovered blocks.
+- [ ] Add only profile-driven tests to the existing package test files; preserve the current seven-file test layout.
+- [ ] After all four packages reach 100.0%, run the six configured Tier-1 fuzz campaigns and retain their local output.
+- **Status: COVERAGE GATE AND TEST ORGANIZATION CONFIRMED / NO TRACKED COVERAGE EVIDENCE / EXECUTION BLOCKED.**
+- No source/test changes in this increment. The current environment still has no repository checkout and prior GitHub clone attempts failed on DNS resolution. Do not claim independent Go test, coverage, or fuzz execution. CI ignored.
