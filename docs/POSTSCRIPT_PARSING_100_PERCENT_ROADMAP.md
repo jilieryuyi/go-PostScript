@@ -606,3 +606,10 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Assertions cover five top-level roots, the nested BOS object graph, exact BOS source bytes/span, and correct scanning of trailing ASCII objects.
 - This strengthens MIX-01/P5 integration evidence but does not satisfy CORPUS-03: the vectors are independently generated reference vectors, not external PS/EPS documents. No qualifying external BOS-containing document was found in the targeted search; retain the explicit limitation.
 - Existing `parser/parser_test.go` reused; no production changes or new test files. Validation pending user-reported full-suite result. CI ignored.
+
+
+## 2026-12-25 — Increment 3658 CORPUS-03 evidence re-audit
+
+- Increment 3656 (48 Lexer name/delimiter cases) and Increment 3657 (Ghostscript BOS vectors embedded in ASCII/BOS/ASCII streams) are VERIFIED based on the user's latest full-suite pass reports.
+- Repeated targeted web/GitHub search for external BOS-containing PS/EPS documents and structured-output generator references. Found normative PLRM material and implementation/generator code, but no qualifying original document bytes with provenance and redistributable rights.
+- Preserve the evidence boundary: 2 external documents, 1 reconstructed external sample, 2 independent reference vectors, 0 native external BOS documents. CORPUS-03 remains open and is not replaced by synthetic fixtures.
