@@ -10641,3 +10641,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 新增 `TestRuntimeErrorWithoutSourceSpanPreservesUnderlyingErrorText`。
 - 提交：`4ce4d71`（修复）、`3eaa231`（回归测试）、`e480104`（计划记录）。
 - 状态：已修复并静态检查，等待用户重新运行全量 Go 测试；未声称测试通过。
+
+
+## RuntimeError / execution-integrity 回归二次修复（2026-12-24）
+- 用户再次反馈 16 个 integrity tests 仍出现 `vm: runtime error: vm: operator ...`，说明仅调整无 source span 的 Error 文本不足以建立强隔离契约。
+- 根因处理升级：为宿主/VM invariant failures 引入内部 `executionIntegrityError` 类型；`withRuntimeObject` 明确不将该类型包装为 `RuntimeError`。
+- operator callback 后的 random-state、context identity、execution guard、context stack、dictionary stack、interpreter configuration、execution budget integrity failures 均使用该类型，同时保留原始 Error 文本与 Unwrap。
+- 新增 `TestExecutionIntegrityErrorsAreNotWrappedAsRuntimeErrors`，验证错误字符串、errors.As 类型和不出现 RuntimeError。
+- 提交：`0877501`（隔离 integrity errors）、`b53b3f1`（回归测试）、`e9a1788`（测试构造修正）。
+- 仍需用户将 main 最新提交同步到本地后重新执行全量 Go 测试；本轮未运行 Go 测试。
