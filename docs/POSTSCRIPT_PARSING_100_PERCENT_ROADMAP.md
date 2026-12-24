@@ -371,3 +371,9 @@
 - Increment 3541 VERIFIED after user-reported full-suite pass: 425 cases cover all 85 digit values at each of five complete-tuple positions and the uint32 leading-digit boundary.
 - Increment 3542 adds 765 cases for all digit values at every present position in 2-, 3-, and 4-digit final tuples, including padded-value overflow and exact partial output length. Await user local full-suite validation.
 - Overall LanguageLevel 3 parsing conformance remains open pending remaining lexical and parser requirements, external corpus evidence, and final normative review. CI ignored.
+
+
+## 2026-12-24 — ASCII85 partial-tuple and adjacent-digit arithmetic
+- Increment 3542 VERIFIED after user-reported full-suite pass: 765 cases cover every legal digit at every present position of 2-, 3-, and 4-digit final tuples, with trailing-`u` padding, overflow and exact output-length assertions.
+- Increment 3543 adds 28,900 adjacent-digit pair combinations over all four adjacent positions of complete tuples, checking combined base-85 arithmetic, uint32 overflow, exact decoded bytes and stream boundaries. Await user local full-suite validation.
+- Overall LanguageLevel 3 parsing conformance remains open pending remaining lexical/parser requirements, external corpus evidence and final normative review. CI ignored.
