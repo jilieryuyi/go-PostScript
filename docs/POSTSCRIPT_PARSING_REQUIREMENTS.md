@@ -351,3 +351,9 @@ Implementation/test references below are verified against the current main-branc
 - Added exhaustive position/value coverage for final tuples containing 2, 3, or 4 encoded digits: every present position × all 85 legal digit values, 765 cases.
 - Expected tuple arithmetic pads absent trailing digits with 84 (`u`), checks the padded uint32 range, and verifies that exactly `n-1` leading bytes are emitted for an n-digit final tuple.
 - Also checks token source text/span/cursor and following-token continuity. This is new test evidence only; local full-suite validation is pending. It does not alone close all ASCII85 or PLRM conformance requirements.
+
+
+## ASCII85 multi-digit arithmetic evidence — Increment 3543
+- Added exhaustive two-digit interactions at every adjacent position in a complete five-digit tuple: 4 × 85 × 85 = 28,900 cases.
+- The test computes the full tuple value independently in uint64, checks the uint32 limit, verifies exact big-endian output for valid tuples, and checks lexical cursor/token boundaries and following-token continuity.
+- This supplements the single-digit complete/partial tuple sweeps; local full-suite validation is pending. It does not alone close all ASCII85 or PLRM requirements.
