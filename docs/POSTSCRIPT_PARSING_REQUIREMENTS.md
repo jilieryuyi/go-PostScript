@@ -59,6 +59,7 @@ Implementation/test references below are verified against the current main-branc
 | BT-08 | Type 149 homogeneous number array: representations, count and payload bounds | `scanBinary; parser AST materialization` | `TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive`, `TestLexHomogeneousNumberArrayRepresentationBoundaries`, `TestParseSourceHomogeneousNumberArraysPreserveValuesAndSpans` | tested |
 | BT-09 | Reserved 147/148 and unassigned 150–159 rejection | `scanBinary default/reserved handling` | `TestLexReservedAndUnassignedBinaryTokenErrors`, `TestParseSourceRejectsMalformedStandaloneBinaryPrimitivesAcrossContexts` | tested; 147/148 are excluded extensions, invalid unassigned values remain rejected |
 | BT-10 | Binary introducer boundaries, opaque payload isolation and ASCII-to-binary transition | `lexer.Next, scanWord, scanName, scanBinary` | `TestLexEveryBinaryIntroducerTerminatesAllNameForms`, `TestLexBinaryTokenIntroducersRemainDataInStringsAndComments`, `TestParseSourceMixedASCIIAndBinaryPrograms` | tested; broader real-world mixed corpus remains open |
+| BT-11 | Type 149 representation selector assigned ranges (0–49, 128–177) and rejection of every unassigned byte | `scanBinary` | `TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive`, `TestLexHomogeneousNumberArrayRejectsEveryUnassignedRepresentation` | implemented/tested; all 156 unassigned selector bytes covered with Next/All diagnostic and cursor parity; awaiting user local validation |
 
 ## D. Binary Object Sequence — PLRM §3.14.2 and number formats §3.14.4
 
@@ -105,7 +106,7 @@ Implementation/test references below are verified against the current main-branc
 - Stable traceability IDs are now assigned across ASCII, Parser, Binary Token, BOS, mixed-stream/API, corpus and cross-implementation reference-vector requirements.
 - Existing source/test evidence was reconciled with the detailed matrix; no confirmed missing ASCII lexical production, structural Parser rule, standard Binary Token form, or BOS record rule was found that justifies speculative production/test changes in Increment 3496.
 - The principal parser-language evidence gaps remain **native external BOS corpus** and **broader real-world mixed-encoding corpus**. A machine-readable corpus manifest is now present; its integrity test awaits local full-suite feedback.
-- The matrix has **54 in-scope traceability rows** in sections A–E; this is an audit index count, not a claimed conformance percentage. Rows may be decomposed further if PLRM table-level re-review discovers a distinct untracked constraint.
+- The matrix has **55 in-scope traceability rows** in sections A–E; this is an audit index count, not a claimed conformance percentage. Rows may be decomposed further if PLRM table-level re-review discovers a distinct untracked constraint.
 - No language parsing percentage is claimed. Conformance promotion requires final PLRM cross-check, evidence closure, and P8 acceptance.
 - No test files were added. Continue placing Lexer cases in `lexer/lexer_test.go` and Parser cases in `parser/parser_test.go`.
 
