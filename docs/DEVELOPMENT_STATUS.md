@@ -10846,3 +10846,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Completion: implementation and static review 100%; overall increment 85%.
 - Code commit: `a921d2a0a59cef0ba2ea4058eb1eca8ca9b1118b`.
 - Plan: `docs/plans/2026-12-24-bos-reserved-value-field-byte-lanes-increment-3523.md`.
+
+
+## Validation acceptance — Increment 3522
+- [x] User-reported local full-suite command passed.
+- [x] Increment 3522 (BOS reserved Length field domains) accepted.
+- [x] No rerun; CI ignored.
