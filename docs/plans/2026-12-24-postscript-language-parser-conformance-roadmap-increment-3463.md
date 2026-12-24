@@ -117,3 +117,12 @@
 - Increment 3467 status remains IMPLEMENTED / VALIDATION PENDING because the user's latest full-test pass preceded this new fixture/test.
 - Detailed inventory: docs/plans/2026-12-24-real-postscript-eps-bos-corpus-increment-3467.md.
 - Next: Increment 3468 searches for a redistributable, byte-verifiable real BOS source; if none is found, move to Parser→Object→VM semantic integration using real PS/EPS corpus inputs.
+
+
+## 2026-12-24 — Increment 3467 验证与 Increment 3468 进展
+- Increment 3467 新增的 183-byte public-domain EPS fixture 与 Parser corpus regression 已由用户后续全量 go test ./... -count=1 -v -timeout 300s 反馈全部通过，标记 VERIFIED。
+- Increment 3468 继续追查真实 BOS 样例：PLRM §3.14.2 与 Ghostscript scanner/encoder 可作为规范/独立实现证据，但未发现可直接复现且来源/许可/原始字节均可核验的外部 BOS 文档；真实 BOS 数量仍为 0。
+- Increment 3468 新增 object/object_test.go 的真实 EPS Parser→Object 转换测试，以及 vm/vm_test.go 的 ASCII true/false/null Parser→Object→systemdict→VM 端到端测试。
+- 新增归档：docs/plans/2026-12-24-bos-discovery-and-parser-object-vm-boundary-increment-3468.md。
+- Increment 3468 的新增测试尚未包含在用户最新全量测试反馈中，状态 VALIDATION PENDING。
+- 下一步：Increment 3469，等待验证后继续 Object/VM 跨层契约矩阵；保持真实 BOS research gap 单独跟踪。
