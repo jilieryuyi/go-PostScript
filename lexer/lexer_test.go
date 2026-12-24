@@ -17588,3 +17588,67 @@ func TestLexASCII85AdjacentDigitPairDomainExhaustive(t *testing.T) {
 		}
 	}
 }
+
+
+// TestLexASCII85NonAdjacentDigitPairDomainExhaustive completes the
+// two-digit interaction matrix for every non-adjacent pair of positions in
+// a complete five-digit tuple. Adjacent pairs are covered separately.
+func TestLexASCII85NonAdjacentDigitPairDomainExhaustive(t *testing.T) {
+	for firstPosition := 0; firstPosition < 5; firstPosition++ {
+		for secondPosition := firstPosition + 2; secondPosition < 5; secondPosition++ {
+			for firstDigit := 0; firstDigit < 85; firstDigit++ {
+				for secondDigit := 0; secondDigit < 85; secondDigit++ {
+					encoded := []byte("!!!!!")
+					encoded[firstPosition] = byte('!' + firstDigit)
+					encoded[secondPosition] = byte('!' + secondDigit)
+
+					var tuple uint64
+					for _, digit := range encoded {
+						tuple = tuple*85 + uint64(digit-'!')
+					}
+					source := append([]byte("<~"), encoded...)
+					source = append(source, []byte("~> 11")...)
+					lexer := New(source)
+					token, err := lexer.Next()
+					if tuple > 0xffffffff {
+						var lexErr *LexError
+						if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "32-bit range") {
+							t.Errorf("positions %d,%d digits %d,%d tuple %q error = %v, want uint32 overflow",
+								firstPosition, secondPosition, firstDigit, secondDigit, encoded, err)
+						}
+						if lexer.off != len(source)-2 {
+							t.Errorf("positions %d,%d digits %d,%d overflow cursor = %d, want %d",
+								firstPosition, secondPosition, firstDigit, secondDigit, lexer.off, len(source)-2)
+						}
+						continue
+					}
+					if err != nil {
+						t.Errorf("positions %d,%d digits %d,%d tuple %q: %v",
+							firstPosition, secondPosition, firstDigit, secondDigit, encoded, err)
+						continue
+					}
+
+					var want [4]byte
+					binary.BigEndian.PutUint32(want[:], uint32(tuple))
+					got, ok := token.Value.(string)
+					if token.Kind != String || !ok || !bytes.Equal([]byte(got), want[:]) {
+						t.Errorf("positions %d,%d digits %d,%d tuple %q = %#v, want bytes % x",
+							firstPosition, secondPosition, firstDigit, secondDigit, encoded, token, want)
+						continue
+					}
+					if token.Text != string(source[:len(source)-2]) ||
+						token.Start.Offset != 0 || token.End.Offset != len(source)-2 ||
+						lexer.off != len(source)-2 {
+						t.Errorf("positions %d,%d digits %d,%d token boundary/text mismatch: token=%#v cursor=%d",
+							firstPosition, secondPosition, firstDigit, secondDigit, token, lexer.off)
+					}
+					tail, tailErr := lexer.Next()
+					if tailErr != nil || tail.Kind != Integer || tail.Value != int64(11) {
+						t.Errorf("positions %d,%d digits %d,%d following token = %#v / %v, want integer 11",
+							firstPosition, secondPosition, firstDigit, secondDigit, tail, tailErr)
+					}
+				}
+			}
+		}
+	}
+}
