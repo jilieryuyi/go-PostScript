@@ -13923,7 +13923,7 @@
 
 ## 2026-12-24 — Increment 3535 Homogeneous Number Array Value byte lanes
 - 在现有 `lexer/lexer_test.go` 新增 `TestLexHomogeneousNumberArrayValueByteLanesExhaustive`，不改生产代码、不新增测试文件。
-- 覆盖全部 68 个 32 位 selector（0–31、48–49、128–159、176–177），每个 4 个字节通道分别穷举 0–255；覆盖全部 32 个 16 位 selector（32–47、160–175），每个 2 个字节通道分别穷举 0–255。
+- 覆盖全部 100 个已分配 selector：68 个 32 位 selector（0–31、48–49、128–159、176–177），每个 4 个字节通道分别穷举 0–255；32 个 16 位 selector（32–47、160–175），每个 2 个字节通道分别穷举 0–255。
 - 总计 86,016 个 Value 字节测试组合；验证 signed fixed-point、scale、IEEE float32、native float32，以及解码值的 Go 类型。
 - 测试提交：`a27a9227c72174537e9aff683c39f5693b9d71ed`；计划提交：`13a9cb68b77511c88262665ca2f3a416340cc300`（覆盖计数修正：`1bfb35e93e11bd85d858a193f1b4c019030d98d6`）。
 - 静态审查完成；未运行 Go 测试，等待用户本地全量测试反馈；CI 忽略。
