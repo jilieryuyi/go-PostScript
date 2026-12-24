@@ -22545,3 +22545,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **状态：66 项分母、ID 唯一性、具名测试引用声明和状态口径已核对。零 conformant 是有意保守状态，不代表没有实现；代表尚未完成最终 PLRM 条款级闭环。**
 - Remaining blockers: native external BOS-bearing document (BOS-10/CORPUS-03); reproducible sustained fuzz campaign (ROBUST-01); broader original-byte mixed Binary Token corpus (CORPUS-02 quality); sampled 32-bit payload caveats; final clause-by-clause PLRM closure across all 66 IDs.
 - Next: Increment 3576 prioritize provenance-/license-aware search for native external BOS-bearing PS/EPS documents and define/run reproducible Lexer/Parser/BOS fuzz campaigns. If no qualifying document is found, preserve the evidence gap; do not synthesize a false closure.
+
+## Increment 3576 — native BOS corpus search and fuzz campaign definition
+
+- [x] 对公开 GitHub 中 `.ps` 的 `setobjectformat`/`writeobject`、`.eps` 的 `setobjectformat`、`binary object sequence`、`printobject` 组合进行第二轮定向搜索。
+- [x] 识别命中项为 Ghostscript `gs_btokn.ps` 实现、`pcl/pxl/pxasm.ps` 运行时生成器、语法高亮/操作符列表或复制的支持文件；没有符合要求的独立 BOS 文档原始字节与可再分发许可。
+- [x] 更新 `testdata/postscript/README.md` 搜索记录和非合格候选说明；BOS-10/CORPUS-03 继续 open-evidence，native external BOS 文件计数仍为 0。
+- [x] 新增 `docs/POSTSCRIPT_FUZZING_PLAN.md`：Go 1.22、六个 Lexer/Parser fuzz target、每个 30 秒、串行执行，总 fuzz 时间 180 秒，并规定 revision/runtime/corpus/failure 记录。
+- [x] 更新 ROBUST-01 需求行：campaign 已定义但未执行；普通 go test seed 执行不等于持续 fuzz。
+- [x] 归档 `docs/plans/2026-12-24-bos-corpus-search-and-fuzz-plan-increment-3576.md`。
+- [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
+- **状态：第二轮 BOS 外部文档搜索未找到合格文件；ROBUST fuzz campaign 方案已就绪但尚未执行。未修改生产代码/测试源文件。整体语言解析 100% 尚未达成。**
+- Next: obtain local results for the six documented fuzz commands; fix any finding and add deterministic regression. Continue provenance-/license-qualified BOS document search or inspect a user-supplied candidate. Do not close open evidence without qualifying bytes.
