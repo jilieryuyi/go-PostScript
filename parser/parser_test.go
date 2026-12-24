@@ -2562,15 +2562,19 @@ func TestParseBinaryObjectSequencePreservesTagMetadata(t *testing.T) {
 				t.Fatalf("Ghostscript BOS vector rejected by Parser: %v", err)
 			}
 			if len(parsed.Nodes) != 1 || parsed.Nodes[0].Kind != ArrayNode ||
-				!parsed.Nodes[0].Executable || len(parsed.Nodes[0].Children) != 5 {
-				t.Fatalf("Ghostscript BOS root = %#v, want executable array with five children", parsed.Nodes)
+				!parsed.Nodes[0].Executable || len(parsed.Nodes[0].Children) != 1 {
+				t.Fatalf("Ghostscript BOS root = %#v, want executable array with one top-level object", parsed.Nodes)
 			}
 			sequence, ok := parsed.Nodes[0].Token.Value.(*lexer.BinaryObjectSequenceData)
 			if !ok || sequence.TokenType != reference.tokenType || sequence.Tag != 7 ||
-				sequence.TopLevelCount != 5 || sequence.TotalSize != 74 || len(sequence.Objects) != 7 {
+				sequence.TopLevelCount != 1 || sequence.TotalSize != 74 || len(sequence.Objects) != 8 {
 				t.Fatalf("Ghostscript BOS metadata = %#v", parsed.Nodes[0].Token.Value)
 			}
-			children := parsed.Nodes[0].Children
+			array := parsed.Nodes[0].Children[0]
+			if array.Kind != ArrayNode || len(array.Children) != 5 {
+				t.Fatalf("Ghostscript referenced array = %#v, want five values", array)
+			}
+			children := array.Children
 			if children[0].Token.Kind != lexer.Integer || children[0].Token.Value != int64(42) {
 				t.Errorf("integer child = %#v, want 42", children[0])
 			}
