@@ -17559,9 +17559,9 @@ func TestLexASCII85DigitPairDomainExhaustive(t *testing.T) {
 							t.Errorf("positions %d,%d digits %d,%d tuple %q error = %v, want uint32 overflow",
 								firstPosition, secondPosition, firstDigit, secondDigit, encoded, err)
 						}
-						if lexer.off != len(source)-2 {
+						if lexer.off != len(source)-3 {
 							t.Errorf("positions %d,%d overflow cursor = %d, want %d",
-								firstPosition, secondPosition, lexer.off, len(source)-2)
+								firstPosition, secondPosition, lexer.off, len(source)-3)
 						}
 						continue
 					}
@@ -17578,9 +17578,9 @@ func TestLexASCII85DigitPairDomainExhaustive(t *testing.T) {
 							firstPosition, secondPosition, firstDigit, secondDigit, encoded, token, want)
 						continue
 					}
-					if token.Text != string(source[:len(source)-2]) ||
-						token.Start.Offset != 0 || token.End.Offset != len(source)-2 ||
-						lexer.off != len(source)-2 {
+					if token.Text != string(source[:len(source)-3]) ||
+						token.Start.Offset != 0 || token.End.Offset != len(source)-3 ||
+						lexer.off != len(source)-3 {
 						t.Errorf("positions %d,%d token boundary mismatch: %#v cursor=%d",
 							firstPosition, secondPosition, token, lexer.off)
 					}
