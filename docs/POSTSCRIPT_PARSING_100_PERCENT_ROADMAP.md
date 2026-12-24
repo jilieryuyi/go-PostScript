@@ -499,3 +499,13 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - This is an object/VM composite-value identity gap, not a lexical syntax parsing gap. BOS-05 still covers byte values and bounds; do not change the 66-row parser denominator.
 - Next verification: construct two non-empty BOS string objects referencing the same exact data range, determine observable alias semantics against PLRM, then preserve reference metadata and test mutation visibility if required.
 - No production/test source changes; no VM conformance claim.
+
+
+## 2026-12-24 — Increment 3584 BOS shared name-string reference semantics
+
+- PLRM Third Edition §3.14.2 permits multiple name objects to reference the same string value and explicitly recommends this because names are unique by definition.
+- Added `TestInterpreterPreservesSharedBOSNameStringReference` to the existing `vm/vm_test.go`. Two literal BOS name records reference the exact same non-empty character-data range; the test exercises Lexer → Parser → `object.Convert` → Interpreter and confirms the resulting names compare equal with `eq`.
+- This is name-value uniqueness, not mutable PostScript String aliasing. The referenced character bytes are immutable name spelling; the test does not require two Type-5 String objects to share mutable runtime storage.
+- No production change and no new test file. Local validation is pending user feedback; CI is ignored.
+- BOS-05 remains assertion-audited for byte offsets/ranges. This increment does not close native external BOS corpus evidence (BOS-10/CORPUS-03), sustained fuzz campaign (ROBUST-01), or final clause-level conformance for all 66 requirements.
+- **Status: IMPLEMENTED / VALIDATION PENDING (90%).** Next: await the user's local full-suite result; then continue the finite PLRM gap audit, prioritizing any remaining true syntax/grammar omissions over runtime-only semantics.
