@@ -280,3 +280,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute the six Tier-1 fuzz campaigns on one clean immutable main revision.
 - **Progress: 2/5 (40%).** Exact command retried but tests still did not start; no successful test result is claimed. CI ignored.
 - No production/test source changes; no new test files.
+
+
+## Increment 3703 — main-head reconciliation and language-coverage execution blocker
+- [x] Revalidated the requested target branch; repository default branch is `main`, starting HEAD `f01cfc0cce716e25e606ba16b7c0303a0d071344`.
+- [x] Re-read the current coverage gate: independent statement profiles for `./lexer`, `./object`, `./parser`, and `./vm`, each required to equal 100.0%.
+- [x] Reconfirmed the compact test layout: lexer 1, object 2, parser 1, vm 3 existing test files; no new test files are warranted.
+- [x] Reconciled the latest user-reported `go test ./... -json -timeout=300s` pass as a regression checkpoint only; it is not a measured coverage result.
+- [x] Reconfirmed the execution limitation: the available shell has no repository checkout (working directory `/`), and direct GitHub transport cannot resolve `github.com`; GitHub API text access cannot run Go commands.
+- [ ] Obtain an executable checkout of this exact `main` revision and run `./coverage.sh`; record the four measured percentages and uncovered source ranges.
+- [ ] Add only evidence-driven cases to existing package test files until all four packages reach exactly 100.0% statement coverage.
+- [ ] Run the six Tier-1 mutation fuzz campaigns on one clean, immutable `main` revision and preserve any discovered corpus.
+- **Progress: 5/8 (62.5%).** Branch/gate/layout reconciliation complete; actual coverage and mutation fuzz remain unexecuted. No source/test changes or invented coverage percentages. CI ignored.
