@@ -22896,3 +22896,24 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Add regression coverage only for a demonstrated language-visible gap, in the existing Lexer/VM test file for that module; avoid new test files for adjacent cases.
 - [ ] Keep CORPUS-03 open (no qualifying native external BOS-bearing PS/EPS corpus evidence yet) and ROBUST-01 open until all six same-revision Tier-1 mutation campaigns have recorded results.
 - **Status: Increment 3605 VERIFIED / 100%; Increment 3606 PLANNED / 15%.** User-reported full-suite pass accepted; CI ignored.
+
+
+
+## Increment 3606 — PLRM scanner/token-source boundary audit
+
+- [x] Compare core Lexer whitespace/comment skipping with VM file-token and string-token prefix handling.
+- [x] Verify the six PostScript whitespace bytes (NUL, HT, LF, FF, CR, space) are consistently recognized.
+- [x] Verify comment termination at LF, CR/CRLF and FF across core Lexer and file/string token paths.
+- [x] Compare Binary Token introducer classification against ordinary high-byte name bytes.
+- [x] Identify and record the concrete mismatch: string-token `hasBinaryTokenPrefix` treated every byte >= 0x80 as binary, while the Lexer recognizes only 0x80–0x9F as Binary Token introducers. Bytes 0xA0–0xFF are ordinary regular bytes and must not suppress atomic-token whitespace consumption.
+- [x] Implement the narrow range correction and add a regression in existing `vm/vm_test.go` (Increment 3607).
+- [ ] Await user local targeted/full-suite validation of Increment 3607; CI ignored.
+- **Status: AUDIT COMPLETE / 100%; corrective implementation delegated to Increment 3607.**
+
+## Increment 3607 — high-byte regular-name token boundary
+
+- [x] Restrict string-form token binary-prefix detection to 0x80–0x9F, matching the Lexer and Binary Token grammar.
+- [x] Add `TestTokenStringHighRegularByteConsumesWhitespaceTerminator` in existing `vm/vm_test.go`, using 0xA0 followed by a whitespace separator and trailing text.
+- [ ] Validate focused VM test and full Go suite on this exact revision; user result pending. CI ignored.
+- [ ] Extend scanner audit only where another concrete Lexer/file/string behavior mismatch is evidenced.
+- **Status: IMPLEMENTED / VALIDATION PENDING (80%).**
