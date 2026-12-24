@@ -11809,3 +11809,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - User reports `go test ./... -json -timeout=300s` passed completely on the current main revision.
 - Marked Increment 3623 (atomic token-to-object conversion matrix) and Increment 3624 (composite parser-node token conversion matrix) VERIFIED / 100%.
 - This clean full-suite result validates both increments; CI results ignored.
+
+
+## Increment 3625 — VERIFIED / 100%
+
+- User reports go test ./... -json -timeout=300s passed completely on current main.
+- Verified malformed BOS BinaryArrayReference offset, length, and child-count mismatch rejection tests.
+- CI ignored.
+
+## Increment 3626 — IMPLEMENTED / VALIDATION PENDING (90%)
+
+- Added TestConvertMaximumDepthBoundary to existing object/object_test.go.
+- Confirms depth maxConversionDepth succeeds and maxConversionDepth+1 fails with the depth diagnostic and nil Program.
+- No production change and no new test file.
+- Plan: docs/plans/2026-12-24-object-conversion-depth-boundary-increment-3626.md.
+- Await user-reported full-suite validation; CI ignored.
