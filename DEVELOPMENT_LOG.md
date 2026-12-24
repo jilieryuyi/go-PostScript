@@ -14877,3 +14877,12 @@
 - Confirmed Go `go1.23.2 linux/amd64` is installed, but no source checkout is mounted and the container cannot resolve `github.com`. Therefore no Go tests, coverage profiles, or mutation campaigns were executed in this increment.
 - Increment 3681 progress: 3/5 (60%); preflight is complete, while obtaining an executable checkout, measuring coverage, and running the six campaigns remain pending. No numeric coverage or test pass is invented; CI ignored.
 - No source/test files changed and no new test files were created. Next action: run `./coverage.sh` against an executable checkout of the exact main revision, then target the largest measured uncovered blocks in existing test files.
+
+
+## 2026-12-25 — Increment 3682 full-suite checkpoint and coverage continuation
+- Reconfirmed main HEAD before this documentation update: `c0ca850172fdece0f5c2c56ecda23bf95667ae9a`.
+- Rechecked existing test organization for lexer, object, parser, and vm. Existing package test files are present; no redundant test files were added.
+- User reports `go test ./... -json -timeout=300s` completed successfully with all tests passing. Recorded as a user-reported regression checkpoint; this runtime did not independently execute the command.
+- Coverage remains unmeasured in this runtime. The repository's `coverage.sh` is still the authoritative local gate for independent 100.0% statement coverage in lexer, object, parser, and vm.
+- The Go runtime is installed (`go1.23.2 linux/amd64`), but no repository checkout is mounted and `github.com` DNS resolution is unavailable. GitHub access here supports source/API reads and writes, not running repository Go commands.
+- Increment 3682 progress: 3/6 (50%). Remaining: obtain executable checkout, measure all four coverage totals and uncovered blocks, add targeted tests to existing files, re-run coverage, and execute six Tier-1 mutation campaigns. CI ignored; no coverage percentage inferred.
