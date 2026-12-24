@@ -17,7 +17,7 @@ Add independent implementation evidence for Binary Object Sequence parsing witho
 - Two exact 74-byte outputs.
 - Format 1: token type 0x80, big-endian header/records.
 - Format 2: token type 0x81, little-endian header/records.
-- Tag 7; five top-level objects: integer 42, literal name foo, string bar, subsidiary array [true false], and null.
+- Tag 7; one top-level array containing five values: integer 42, literal name foo, string bar, subsidiary array [true false], and null.
 - Both vectors are embedded in existing parser/parser_test.go test TestParseBinaryObjectSequencePreservesTagMetadata.
 
 ## Scope boundaries
