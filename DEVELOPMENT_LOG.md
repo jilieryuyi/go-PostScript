@@ -14398,14 +14398,14 @@
 - Found a remaining Lexer/file-token parity defect while completing Increment 3610: `isCompositeOrStringStart` classified every byte >= 0x80 as a composite/binary start. Under PLRM §3.2, only 0x80–0x9F are Binary Token introducers; 0xA0–0xFF are regular name bytes.
 - As a result, file-form `token` returned a high-byte name without consuming its terminating whitespace, unlike the core Lexer and string-form `token`.
 - Narrowed the classification to 0x80–0x9F and added a 96-value regression matrix in existing `vm/vm_test.go`. Each case verifies the exact one-byte name and reads the underlying file to prove the separating whitespace was consumed.
-- No new test file. Local test validation pending user report; CI ignored.
+- No new test file. User subsequently reported the full suite passing; see the Increment 3611 verification entry below. CI ignored.
 - Increment 3610's string-form prefix matrix remains covered; this increment closes the corresponding file-form classification gap.
 
 
 ### Increment 3611 implementation refinement
 - Follow-up control-flow tracing caught a second half of the same classification gate: the caller also required `first < 0x80` when setting `atomic`. Removed that redundant ASCII-only restriction; the shared predicate now exclusively decides whether a byte begins a composite/string/binary object.
 - This is necessary for 0xA0–0xFF to enter the atomic-name delimiter path; the predicate-only edit by itself would not have fixed terminator consumption.
-- Corrective source commit: `3552f8825abc42bcdc32fcc4c5bd027895bfdd88`. Validation remains pending.
+- Corrective source commit: `3552f8825abc42bcdc32fcc4c5bd027895bfdd88`. Validation is recorded in the Increment 3611 verification entry below.
 
 
 ## 2026-12-24 — Increment 3611 verification
