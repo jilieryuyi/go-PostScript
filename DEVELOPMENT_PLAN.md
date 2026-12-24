@@ -22266,3 +22266,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - Next: broaden LanguageLevel 3 grammar inventory audit beyond numeric forms, prioritizing remaining lexical grammar constructs not yet represented by conformance tests.
+
+
+## Increment 3558 — Exhaustive top-level byte dispatch
+- [x] Audit the LanguageLevel 3 lexical scanner's first-byte dispatch against the full byte domain.
+- [x] Add a single table-driven test covering all 256 possible first bytes: PostScript whitespace, every delimiter class, ordinary one-byte names (including high bytes), binary-token introducers, and malformed standalone string/hex/closing delimiters.
+- [x] Assert token kind/value or positioned lexical error for each byte; binary introducers are tested without payload to exercise truncation handling.
+- [x] Reuse `lexer/lexer_test.go`; no production changes and no new test file.
+- [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- Next: audit multi-byte delimiter prefixes (`<<`, `>>`, `<~`, `//`) and ambiguous-prefix truncation/recovery behavior, comparing exact token spans and following-token continuity.
