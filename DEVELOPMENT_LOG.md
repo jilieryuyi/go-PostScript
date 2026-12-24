@@ -13492,3 +13492,10 @@
 - 五组原数组逐项核验，归一化主体一致；保留原测试入口、21 次外围迭代和完整栈/执行资源断言。
 - vm/vm_test.go 从 3,718,332 bytes 缩减至 3,685,801 bytes（减少 0.87%）。未新增文件。
 - 静态检查完成；未运行 Go 测试，等待反馈。CI 忽略。
+
+
+## 2026-12-24 — Increment 3463：记录语言解析与语义兼容性推进规划
+- 新增 `docs/plans/2026-12-24-postscript-language-parser-conformance-roadmap-increment-3463.md`。
+- 规划覆盖可信基线、Lexer §3.2、Parser 语法/AST、BOS §3.14、真实 PS/EPS/BOS 样例、Parser→Object→VM 语义交界及最终验证报告。
+- 明确规范特性矩阵、Go statement coverage、真实样例通过率分别报告；不将语句覆盖率等同于语言兼容率。
+- 本增量仅记录规划，未修改生产代码或测试代码；下一步为 Increment 3464 Lexer 规范矩阵基线审计。
