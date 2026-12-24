@@ -14065,3 +14065,11 @@
 - Checked the PLRM third-edition number rules: radix numbers are unsigned magnitudes converted to integer objects with the same two's-complement representation, and values beyond the implementation integer limit produce a limitcheck. This supports the existing uint64-to-int64 bit-pattern behavior for the repository's 64-bit integer implementation. Sources: Adobe PLRM, Chapter 3 Numbers (https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf), and the corresponding radix description.
 - Added `TestLexRadixLeadingZeroPaddingPreservesUint64Boundaries` in the existing `lexer/lexer_test.go`: all 35 bases, values 0/1/2^63/MaxUint64/MaxUint64+1, 0/1/17/64 leading zeroes, and lower-/upper-case spellings. Checks syntax, conversion, overflow diagnostics, and exact spans.
 - Test commit: `3084d83ee46aa276ec3586bf6e4fc1d34c4d6ac3`. No production changes or new test files. Await local full-suite validation; CI ignored.
+
+
+## 2026-12-24 — Increment 3553 verified; Increment 3554 zero-padded radix prefix fix
+- User reported latest-main `go test ./... -count=1 -v -timeout 300s` passed. Marked Increment 3553 VERIFIED; no duplicate execution and CI ignored.
+- Found a concrete implementation defect: `strconv.Atoi` was used to parse radix base prefixes in both `parseNumber` and `numericSyntax`. A syntactically valid base such as a very long zero-padded `000...002` could fail solely because the prefix exceeded machine integer width.
+- Added `parseRadixBase`, a bounded decimal parser accepting arbitrarily many leading zeroes while rejecting prefixes outside 2..36 or malformed prefixes. Reused it in both syntax recognition and conversion.
+- Added `TestParseRadixBaseLeadingZeroPrefixes`, `TestParseRadixBaseRejectsInvalidAndOutOfRangePrefixes`, and `TestZeroPaddedRadixPrefixStillReportsValueOverflow` in existing `lexer/lexer_test.go`. Covers prefix widths through 1024 zeroes and distinguishes invalid base syntax/name fallback from valid-base numeric-value overflow.
+- Production commit: `202db6eb9c08831aec8046b7163735642664eecb`; test commit: `84af3a7de76eaa98f66c61d081f583adba073562`. No new test file. Await user local full-suite validation; CI ignored.
