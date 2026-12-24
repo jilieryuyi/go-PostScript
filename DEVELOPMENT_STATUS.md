@@ -12223,3 +12223,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Recorded the next increment in `docs/plans/2026-12-25-coverage-evidence-gate-increment-3670.md`.
 - [ ] Actual `./coverage.sh` output is still required; no coverage percentages are inferred from full-suite success or CI.
 - **Increment 3670: BLOCKED ON COVERAGE MEASUREMENT / 80%.** CI ignored.
+
+
+## Increment 3671 — all language package coverage gate
+- [x] Accepted the user's latest `go test ./... -json -timeout=300s` pass as the current ordinary-suite checkpoint; no redundant rerun.
+- [x] Expanded `coverage.sh` from Lexer and Parser to all four implementation packages: `./lexer`, `./object`, `./parser`, and `./vm`.
+- [x] Preserved uncached test execution, the exact 100.0% threshold, per-function diagnostics, and uncovered source-block reporting.
+- [x] Kept tests consolidated in existing package test files; no new test file added.
+- [x] Added plan: `docs/plans/2026-12-25-all-language-packages-coverage-increment-3671.md`.
+- [ ] Validate `sh -n coverage.sh` and run `./coverage.sh` on a Go-enabled checkout.
+- [ ] Use measured uncovered ranges to add focused tests in existing package test files.
+- **Status: FOUR-PACKAGE COVERAGE GATE IMPLEMENTED / MEASUREMENTS PENDING / 70%.** User-reported full-suite pass is not coverage evidence. CI ignored.
