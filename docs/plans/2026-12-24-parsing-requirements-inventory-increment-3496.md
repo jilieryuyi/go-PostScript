@@ -26,4 +26,11 @@
 - 用户反馈最新 main 全量 go test ./... -count=1 -v -timeout 300s 通过后，若本增量只改文档则记录测试反馈；不重复执行，CI 忽略。
 
 ## 状态
-PLANNED / AUDIT IN PROGRESS。
+COMPLETED / STATIC AUDIT PASSED / 100%（仅限规范项清单与证据追溯范围）。
+
+## 完成记录（2026-12-24）
+- 新增 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md`，建立 52 条稳定 ID 的适用范围追溯清单，覆盖 ASCII、Parser、Binary Token、BOS、混合编码/API、语料和稳健性。
+- 交叉核对现有 `docs/SYNTAX_SUPPORT.md` 审计表、Lexer/Parser 实现和集中式测试文件；未发现可据此直接断言缺失的标准语法产生式，因此本增量不制造重复测试或生产代码改动。
+- 明确区分 tested 与 conformant；不发布未经最终规范差异审计支持的语言解析百分比。
+- 未关闭项：原生外部 BOS 语料、更多真实混合编码文件、语料清单/报告自动化及 P8 最终规范差异封口。
+- 下一增量：3497，开展 BOS 语料来源与许可审计。
