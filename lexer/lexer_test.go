@@ -18750,3 +18750,113 @@ func TestLexAmbiguousDelimiterPrefixTruncationAndRecovery(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexLiteralStringEscapeByteDomainExhaustive checks every possible byte
+// immediately following a backslash in a parenthesized PostScript string.
+func TestLexLiteralStringEscapeByteDomainExhaustive(t *testing.T) {
+	for value := 0; value < 256; value++ {
+		escaped := byte(value)
+		source := []byte{'(', '\\', escaped, ')'}
+		if escaped == ')' {
+			// The escaped close parenthesis is data; this second one closes
+			// the enclosing literal string.
+			source = append(source, ')')
+		}
+
+		tokens, err := New(source).All()
+		if err != nil {
+			t.Fatalf("escaped byte 0x%02x, source %q: %v", escaped, source, err)
+		}
+		if len(tokens) != 2 || tokens[0].Kind != String || tokens[1].Kind != EOF {
+			t.Fatalf("escaped byte 0x%02x: tokens = %#v, want String and EOF", escaped, tokens)
+		}
+
+		var want []byte
+		switch escaped {
+		case 'n':
+			want = []byte{'\n'}
+		case 'r':
+			want = []byte{'\r'}
+		case 't':
+			want = []byte{'\t'}
+		case 'b':
+			want = []byte{'\b'}
+		case 'f':
+			want = []byte{'\f'}
+		case '\n', '\r':
+			// A physical line ending immediately after backslash is a
+			// continuation and contributes no string byte.
+		case '(', ')', '\\':
+			want = []byte{escaped}
+		default:
+			if escaped >= '0' && escaped <= '7' {
+				want = []byte{escaped - '0'}
+			} else {
+				// Unrecognized escapes discard the backslash and retain
+				// the following byte verbatim.
+				want = []byte{escaped}
+			}
+		}
+		if got := []byte(tokens[0].Value.(string)); !bytes.Equal(got, want) {
+			t.Errorf("escaped byte 0x%02x decoded to % x, want % x", escaped, got, want)
+		}
+		if got, wantEnd := tokens[0].End.Offset, len(source); got != wantEnd {
+			t.Errorf("escaped byte 0x%02x token end = %d, want %d", escaped, got, wantEnd)
+		}
+		if got, wantText := tokens[0].Text, string(source); got != wantText {
+			t.Errorf("escaped byte 0x%02x token text = %q, want %q", escaped, got, wantText)
+		}
+	}
+}
+
+func TestLexLiteralStringOctalEscapeLengthAndContinuationPositions(t *testing.T) {
+	for _, tt := range []struct {
+		name   string
+		source string
+		want   string
+	}{
+		{name: "one octal digit", source: `(\1)`, want: ""},
+		{name: "two octal digits", source: `(\12)`, want: "
+"},
+		{name: "three octal digits", source: `(\123)`, want: "S"},
+		{name: "fourth digit is ordinary data", source: `(\1234)`, want: "S4"},
+		{name: "three digit value truncates to byte", source: `(\777)`, want: "ÿ"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("All(%q): %v", tt.source, err)
+			}
+			if got := tokens[0].Value; got != tt.want {
+				t.Errorf("decoded value = %q, want %q", got, tt.want)
+			}
+		})
+	}
+
+	for _, tt := range []struct {
+		name string
+		eol  string
+	}{
+		{name: "LF", eol: "
+"},
+		{name: "CR", eol: ""},
+		{name: "CRLF", eol: "
+"},
+	} {
+		t.Run("continuation/"+tt.name, func(t *testing.T) {
+			source := []byte("(left\" + tt.eol + "right) 7")
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("All(%q): %v", source, err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != String || tokens[0].Value != "leftright" ||
+				tokens[1].Kind != Integer || tokens[1].Value != int64(7) || tokens[2].Kind != EOF {
+				t.Fatalf("tokens = %#v, want String(leftright), Integer(7), EOF", tokens)
+			}
+			if got, want := tokens[1].Start.Line, 2; got != want {
+				t.Errorf("following integer line = %d, want %d", got, want)
+			}
+		})
+	}
+}
