@@ -14330,3 +14330,12 @@
 - Updated `vm/operator.go` to stop comment scanning at FF.
 - Added `TestTokenStringBinaryTokenAfterFormFeedCommentPreservesDelimiter` in the existing `vm/vm_test.go`. It checks binary int32 value 42 and verifies the closing delimiter remains at the start of the string remainder.
 - No new test file. The user's full-suite pass report predates this change; request targeted and full-suite validation for this revision. CI ignored.
+
+
+## 2026-12-24 — Increment 3606: accept latest-main full-suite validation
+
+- User reports `go test ./... -json -timeout=300s` passed completely; accepted without duplicate execution.
+- Confirmed remote `main` HEAD is `0dfad9e422ae1bb1f3e826573d275acd4593eac5`, whose latest commit records the Form Feed token scanner fix.
+- This validates Increment 3605's CR/LF/FF comment-boundary parity correction and its regression test in the existing `vm/vm_test.go`; Increment 3605 is now VERIFIED / 100%.
+- No CI results were inspected or considered. No production/test changes in this validation-only increment.
+- Next work returns to the primary language-coverage objective: finish clause-level PLRM scanner and token-source audit, distinguishing syntax from runtime configuration. CORPUS-03 and ROBUST-01 remain separate open acceptance gates.
