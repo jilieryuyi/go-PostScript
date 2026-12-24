@@ -22836,3 +22836,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Admit qualifying externally authored real-world PS/EPS fixtures with provenance, redistribution rights, byte hashes and parser assertions; do not count synthetic or generator-produced BOS vectors as native corpus.
 - [ ] Run and record all six Tier-1 mutation fuzz campaigns on one exact revision before closing ROBUST-01.
 - Acceptance: do not claim 100% language parsing from 59/59 mappings alone; require normative difference audit and corpus acceptance. Keep VM execution semantics outside the syntax denominator.
+
+
+## Increment 3602 — PLRM ASCII syntax audit checkpoint
+
+- [x] Cross-check ASCII-01…ASCII-12 mappings against PLRM Third Edition §3.2.2, pp. 27–31.
+- [x] Confirm six whitespace bytes, CRLF normalization, comment terminators/separation, ten delimiters, regular-byte names, integer/real/radix forms, literal-string escapes/octal overflow, hex odd-nibble padding, ASCII85 syntax, and `/`/`//` name forms.
+- [ ] Continue final normative audit through PLRM §§3.3, 3.12.2 and 3.14; retain separate real-world corpus and mutation-fuzz gates.
+- Acceptance remains 100% only after whole-PLRM differences and corpus evidence are resolved; VM runtime semantics remain a separate track.
