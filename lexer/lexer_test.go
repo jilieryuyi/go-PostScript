@@ -15921,3 +15921,72 @@ func TestLexBinaryObjectSequenceImmediatelyEvaluatedNameLengthDomainBoundaries(t
 		}
 	}
 }
+
+
+func TestLexBinaryObjectSequenceImmediatelyEvaluatedNameLengthDomainExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for field := 0; field <= 0xffff; field++ {
+				length := int16(uint16(field))
+				valueOffset := uint32(8)
+				if length == -1 {
+					// Type 6's -1 sentinel is always an immediately evaluated
+					// system name, independent of the executable attribute.
+					valueOffset = 0xfedcba98
+				}
+				record := bosObject(6, uint16(field), valueOffset, encoding.little)
+				payload := append([]byte(nil), record...)
+				if length > 0 {
+					payload = append(payload, bytes.Repeat([]byte{'n'}, int(length))...)
+				}
+				token, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
+				if length == -1 {
+					if err != nil {
+						t.Fatalf("system-name sentinel field 0x%04x rejected: %v", field, err)
+					}
+					sequence, ok := token.Value.(*BinaryObjectSequenceData)
+					if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 {
+						t.Fatalf("system-name sentinel field 0x%04x token = %#v", field, token)
+					}
+					name, ok := sequence.Objects[0].Value.(EncodedSystemName)
+					if !ok || name.Index != valueOffset || name.Literal {
+						t.Fatalf("system-name sentinel field 0x%04x = %#v, want non-literal index %#x", field, sequence.Objects[0].Value, valueOffset)
+					}
+					continue
+				}
+				if length > 0 {
+					if err != nil {
+						t.Fatalf("positive immediately-evaluated name length %d rejected: %v", length, err)
+					}
+					sequence, ok := token.Value.(*BinaryObjectSequenceData)
+					if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 {
+						t.Fatalf("positive name length %d token = %#v", length, token)
+					}
+					got, ok := sequence.Objects[0].Value.(string)
+					if !ok || len(got) != int(length) || got[0] != 'n' || got[len(got)-1] != 'n' {
+						t.Fatalf("positive name length %d decoded value = %#v (%T)", length, sequence.Objects[0].Value, sequence.Objects[0].Value)
+					}
+					continue
+				}
+				want := fmt.Sprintf("reserved negative name length %d", length)
+				if length == 0 {
+					want = "reserved name length 0"
+				}
+				if err == nil || !strings.Contains(err.Error(), want) {
+					t.Fatalf("reserved immediately-evaluated name length field 0x%04x error = %v, want %q", field, err, want)
+				}
+			}
+		})
+	}
+}
