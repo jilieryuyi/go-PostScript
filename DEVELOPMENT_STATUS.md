@@ -11176,3 +11176,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Uses an independent uint64 base-85 oracle to verify exact decoded big-endian bytes or uint32 overflow; checks overflow cursor, valid token text/span/cursor and following integer continuity.
 - No production change and no new test file. Await user local full-suite feedback; CI ignored.
 - Plan: `docs/plans/2026-12-24-ascii85-adjacent-digit-pair-domain-increment-3543.md`.
+
+
+## Increment 3543 — STATUS UPDATE
+- ASCII85 adjacent-digit pair exhaustive matrix: implemented in existing `lexer/lexer_test.go`; 28,900 combinations; validation pending.
+- Literal-string fixture correction is committed on main: backslash+`n`/`r` are data escapes; backslash+physical LF/CR/CRLF are line continuations.
+- The previous failing fixture used `\r` (letter r) where a physical CR byte was intended. Both affected consolidated lexer test groups now express the intended source bytes.
+- Await user local full-suite feedback. CI ignored. Do not mark VERIFIED until the local test result is reported.
