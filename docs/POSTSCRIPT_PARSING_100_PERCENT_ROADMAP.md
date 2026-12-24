@@ -323,3 +323,10 @@
 ## 2026-12-24 — User validation accepted for BOS Increment 3525
 - User reported the full local Go test command passed.
 - Increment 3525 (BOS character-data offset byte lanes) marked locally validated. No rerun; CI ignored.
+
+
+## Increment 3525 fixture correction
+- Corrected the test fixture to use three complete object records before character data at payload offset 24.
+- Assertions distinguish record-region overlap, the valid offset, and sequence bounds failures. No production code changes.
+- Await user local full-suite validation; no tests run. CI ignored.
+- Fix commit: `d04c928930838fee05d081c34c67b8b299da95e4`.
