@@ -34,3 +34,11 @@
 - [ ] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 通过。
 
 **状态：AUDIT IN PROGRESS / IMPLEMENTATION PENDING / 35%。**
+
+
+## 最新进展
+- [x] 用户确认 stop/errordict 状态同步及再分派回归的全量测试通过。
+- [x] 八个标准 errordict handler 已从空过程改为执行标准 `stop` 的过程。
+- [x] 初始化测试验证每个 handler 的 executable stop 内容；新增默认 handler + 外层 stopped 的集成回归测试，仍集中于 `vm/vm_test.go`。
+- [ ] 等待默认 handler 新增代码的全量测试反馈。
+- **当前状态：DEFAULT HANDLERS IMPLEMENTED / VALIDATION PENDING。**
