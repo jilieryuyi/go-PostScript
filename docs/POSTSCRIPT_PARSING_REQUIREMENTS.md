@@ -86,8 +86,8 @@ Implementation/test references below are verified against the current main-branc
 | CORPUS-01 | Public-domain real ASCII PS/EPS corpus, provenance and parser assertions | `testdata/postscript/doretree.ps`, `testdata/postscript/test-simple.eps`; corpus README and parser tests | tested for available ASCII corpus |
 | CORPUS-02 | Native external mixed ASCII/Binary Token document corpus | `lcd_binary.ps` (52-byte native mixed ASCII + type-146 binary-token sample; provenance recorded in corpus docs) | tested sample exists; broader independent corpus still desirable |
 | CORPUS-03 | Native external BOS-containing LanguageLevel 2/3 document | No qualifying external sample identified; synthetic fixtures are not counted | open-evidence; Increment 3497 source/provenance search and fallback strategy |
-| CORPUS-04 | Reproducible corpus manifest with source, license, hash and expected parse assertions | Existing corpus README and fixtures | partial; consolidate into machine-checkable manifest/report in later increment |
-| REFVEC-01 | Cross-implementation BOS reference vector, including header, top-level tag, executable object attribute, integer value and exact byte consumption | `parser/parser_test.go:TestParseBinaryObjectSequencePreservesTagMetadata`; independent PSCatLabs/pscat `tests/binobj.rs:bytes_for_a_known_object` at commit `cea3fdc0f357480aefc929c267d68c99aa380f58` | implemented / validation pending; reference vector only, not a real-world corpus file |
+| CORPUS-04 | Reproducible corpus manifest with source, license, hash and expected parse assertions | `testdata/postscript/manifest.json`; `parser/parser_test.go:TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs` | implemented; local full-suite validation pending |
+| REFVEC-01 | Cross-implementation BOS reference vector, including header, top-level tag, executable object attribute, integer value and exact byte consumption | `parser/parser_test.go:TestParseBinaryObjectSequencePreservesTagMetadata`; independent PSCatLabs/pscat `tests/binobj.rs:bytes_for_a_known_object` at commit `cea3fdc0f357480aefc929c267d68c99aa380f58` | tested; user-reported full-suite validation pending for new manifest integrity test; reference vector only, not a real-world corpus file |
 | ROBUST-01 | Bounded nesting/materialization, deterministic malformed-input failure and fuzz robustness | Parser depth/preflight, BOS expansion budget, existing fuzz targets | tested baseline; final corpus/fuzz closure remains in P7 |
 
 ## F. Explicit exclusions
@@ -103,14 +103,14 @@ Implementation/test references below are verified against the current main-branc
 
 - Stable traceability IDs are now assigned across ASCII, Parser, Binary Token, BOS, mixed-stream/API, corpus and cross-implementation reference-vector requirements.
 - Existing source/test evidence was reconciled with the detailed matrix; no confirmed missing ASCII lexical production, structural Parser rule, standard Binary Token form, or BOS record rule was found that justifies speculative production/test changes in Increment 3496.
-- The two principal parser-language evidence gaps remain **native external BOS corpus** and **broader real-world mixed-encoding corpus**. Corpus provenance/manifest automation also remains incomplete.
+- The principal parser-language evidence gaps remain **native external BOS corpus** and **broader real-world mixed-encoding corpus**. A machine-readable corpus manifest is now present; its integrity test awaits local full-suite feedback.
 - The matrix has **53 in-scope traceability rows** in sections A–E; this is an audit index count, not a claimed conformance percentage. Rows may be decomposed further if PLRM table-level re-review discovers a distinct untracked constraint.
 - No language parsing percentage is claimed. Conformance promotion requires final PLRM cross-check, evidence closure, and P8 acceptance.
 - No test files were added. Continue placing Lexer cases in `lexer/lexer_test.go` and Parser cases in `parser/parser_test.go`.
 
 ## H. Next increment
 
-**Increment 3497 — Native BOS corpus discovery and reproducible fallback.**
+**Increment 3498 — Reproducible parser corpus manifest and evidence alignment.**
 
 1. Search for a redistributable, externally authored PS/EPS document containing native BOS tokens (128–131); verify provenance and bytes rather than inferring from a filename.
 2. If none can be obtained, use a published PLRM/independent implementation fixture only when its source and license permit redistribution; record it as a specification-derived fixture, not a real-world corpus document.
