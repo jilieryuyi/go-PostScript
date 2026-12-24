@@ -10984,3 +10984,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Validates all 9 assigned object types and rejection of all 119 unassigned codes.
 - [ ] Await user full-suite feedback; no Go tests run locally for this increment.
 - **IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.** Code commit `bb937e4ad2fefc0c8cedef1550ee14ced42d47de`.
+## Increment 3510 — BOS object-type byte-domain conformance
+- [x] Exhaustive Lexer regression added: all 128 type codes × two executable states × four encodings.
+- [x] Assigned types 0–6, 9 and 10 accepted; 119 undefined codes rejected.
+- [ ] Await user full-suite feedback; validation pending.
+- Code commit: `bb937e4ad2fefc0c8cedef1550ee14ced42d47de`.
+
+## Increment 3511 — BOS real-object scale-field domain
+- [x] Exhaustive Lexer regression covers all 65,536 16-bit scale values for each of four BOS encodings.
+- [x] Scale 0 IEEE binary32; 1–31 fixed-point; 32–65,535 rejected.
+- [ ] Await user full-suite feedback; validation pending.
+- Test commits: `b006b02d5c6535a39ef227d141529ec25daa4661`, `4c5bdf26a7a11719e235f095529ab1ed43d973cf`.
+- Matrix commit: `c86a41dddd3fa32a4d954c99155cb610e858e385`.
