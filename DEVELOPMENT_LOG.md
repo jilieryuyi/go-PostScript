@@ -14233,3 +14233,11 @@
 - Commits: `f8d5fca60457d8fb6901907f53297a7811f28720`, `199d5ed7710e57d7dc6de5bd5050c14f2936b01b`, `33bd8af9eda85e8a8c53decc3a32172f23dd5973`.
 - Increment 3586's unconditional first-record Tag interpretation is explicitly superseded as incorrect.
 - Await user local test feedback; no test execution or CI claim is made here. CI ignored.
+
+## 2026-12-24 — Increment 3588 BOS multi-object root reserved-byte preflight
+
+- Responded to four failures in `TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject` across BOS token types 128–131.
+- Added an explicit preflight in `decodeBinaryObjectSequence` requiring record 0's second byte to be zero whenever `topCount != 1`, before object-record boundary discovery. The existing per-record validation remains as defense in depth; the single-object Tag exception is preserved.
+- Strengthened the existing consolidated lexer test to assert the expected positioned `LexError` diagnostic, and to retain acceptance of the zero-byte multi-object case.
+- No new test file. Commits: `f6e8cfce2b498a02af48cc346c1fe183007f0f21`, `7ecdc0a6eb1732bb3a54a144989e2ede9fc00583`.
+- Local validation pending; CI ignored.
