@@ -34915,3 +34915,45 @@ func TestConvertRejectsEveryMismatchedCompositeTokenKind(t *testing.T) {
 		})
 	}
 }
+
+
+func TestConvertRejectsMalformedBOSArrayReferenceMetadata(t *testing.T) {
+	tests := []struct {
+		name      string
+		reference lexer.BinaryArrayReference
+		children  int
+		wantError string
+	}{
+		{name: "negative-offset", reference: lexer.BinaryArrayReference{Offset: -1, Length: 1}, children: 1, wantError: "binary array reference has inconsistent range metadata"},
+		{name: "negative-length", reference: lexer.BinaryArrayReference{Offset: 0, Length: -1}, children: 0, wantError: "binary array reference has inconsistent range metadata"},
+		{name: "length-does-not-match-child-count", reference: lexer.BinaryArrayReference{Offset: 4, Length: 2}, children: 1, wantError: "binary array reference has inconsistent range metadata"},
+	}
+	sequence := &lexer.BinaryObjectSequenceData{TokenType: 128}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			children := make([]parser.Node, tt.children)
+			for i := range children {
+				children[i] = parser.Node{
+					Kind:  parser.AtomNode,
+					Token: lexer.Token{Kind: lexer.Integer, Value: int64(i + 1)},
+				}
+			}
+			root := parser.Node{
+				Kind: parser.ArrayNode,
+				Token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence},
+				Children: []parser.Node{{
+					Kind: parser.ArrayNode,
+					Token: lexer.Token{Kind: lexer.ArrayStart, Value: tt.reference},
+					Children: children,
+				}},
+			}
+			program, err := Convert(&parser.Program{Nodes: []parser.Node{root}})
+			if err == nil || !strings.Contains(err.Error(), tt.wantError) {
+				t.Fatalf("Convert(malformed BOS array reference) error = %v, want substring %q", err, tt.wantError)
+			}
+			if program != nil {
+				t.Fatalf("Convert(malformed BOS array reference) program = %#v, want nil", program)
+			}
+		})
+	}
+}
