@@ -20,7 +20,7 @@
 - [x] 分类器映射准确且不依赖错误文本。
 - [x] RuntimeError 包装后的 sentinel 仍能分类。
 - [x] ErrExecutionLimit 与任意未知错误明确不分类。
-- [ ] 用户反馈本轮全量 Go 测试通过。
+- [x] 用户反馈本轮全量 Go 测试通过。
 
 ## 实施记录
 
@@ -31,4 +31,4 @@
 - [x] 在既有 vm/vm_test.go 集中增加表驱动测试；未新增测试文件。
 - [ ] 用户反馈本轮全量 Go 测试通过。
 
-**状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 85%）。**
+**状态：VERIFIED / 100%。**
