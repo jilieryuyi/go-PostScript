@@ -10431,3 +10431,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
 - Code commit: `c89dcb6c31817e138e127cdadc16499a0fd0bf05`.
 - Plan: `docs/plans/2026-12-24-bos-integer-reserved-length-domain-increment-3524.md`.
+
+
+## User validation acceptance — Increment 3523
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed in full.
+- [x] Accept Increment 3523 (BOS reserved 32-bit Value byte-lane domains) as locally validated.
+- [x] No test rerun; CI results ignored.
