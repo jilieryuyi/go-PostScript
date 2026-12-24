@@ -21555,3 +21555,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户反馈本轮全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行。
 - **状态：VERIFIED / 100%（errordict 数据结构与初始化范围）。**
 - 下一步：Increment 3476，新增 opt-in handler dispatch 状态机，并验证自定义 handler、同一执行预算/guard、错误防递归和未分类 host error 排除。
+
+
+## Increment 3475 — 测试反馈与修复记录
+- [x] 用户反馈全量测试仅 `TestExecuteWithOptionsRecoversUndefinedNameOperandBoundary` 失败，失败点为 RuntimeError 断言收到 nil。
+- [x] 定位为测试局部变量复用：执行错误变量 `err` 被后续 `OperandStack.At` 返回的 nil 覆盖，导致最后的 `errors.As` 检查了栈读取错误而非 Execute 错误。
+- [x] 将执行结果固定保存为 `executeErr`，将栈读取错误改名为 `stackErr`；执行错误分类、operand 恢复和 RuntimeError 断言分别检查正确变量。
+- [ ] 修复后的全量 Go 测试等待用户反馈；未重复执行。
+- **状态：TEST FIX COMMITTED / VALIDATION PENDING。**

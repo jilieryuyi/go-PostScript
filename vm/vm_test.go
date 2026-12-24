@@ -88824,27 +88824,27 @@ func TestExecuteWithOptionsRecoversUndefinedNameOperandBoundary(t *testing.T) {
 	failing := object.Object{Kind: object.NameKind, Value: "missing-language-name", Executable: true}
 	program := &object.Program{Objects: []object.Object{prior, failing}}
 
-	err = interpreter.ExecuteWithOptions(program, ExecuteOptions{RecoverLanguageOperands: true})
-	if err == nil {
+	executeErr := interpreter.ExecuteWithOptions(program, ExecuteOptions{RecoverLanguageOperands: true})
+	if executeErr == nil {
 		t.Fatal("ExecuteWithOptions error = nil, want undefined-name error")
 	}
-	if name, ok := PostScriptErrorName(err); !ok || name != "undefined" {
-		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want undefined, true", err, name, ok)
+	if name, ok := PostScriptErrorName(executeErr); !ok || name != "undefined" {
+		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want undefined, true", executeErr, name, ok)
 	}
 	if context.OperandStack.Len() != 2 {
 		t.Fatalf("operand stack depth = %d, want 2", context.OperandStack.Len())
 	}
-	gotPrior, err := context.OperandStack.At(0)
-	if err != nil || gotPrior.Kind != prior.Kind || gotPrior.Value != prior.Value {
-		t.Fatalf("recovered prior operand = %#v, %v; want %#v", gotPrior, err, prior)
+	gotPrior, stackErr := context.OperandStack.At(0)
+	if stackErr != nil || gotPrior.Kind != prior.Kind || gotPrior.Value != prior.Value {
+		t.Fatalf("recovered prior operand = %#v, %v; want %#v", gotPrior, stackErr, prior)
 	}
-	gotFailing, err := context.OperandStack.At(1)
-	if err != nil || gotFailing.Kind != failing.Kind || gotFailing.Value != failing.Value || !gotFailing.Executable {
-		t.Fatalf("recovered failing object = %#v, %v; want %#v", gotFailing, err, failing)
+	gotFailing, stackErr := context.OperandStack.At(1)
+	if stackErr != nil || gotFailing.Kind != failing.Kind || gotFailing.Value != failing.Value || !gotFailing.Executable {
+		t.Fatalf("recovered failing object = %#v, %v; want %#v", gotFailing, stackErr, failing)
 	}
 	var runtimeErr *RuntimeError
-	if !errors.As(err, &runtimeErr) || runtimeErr.Object.Kind != object.NameKind {
-		t.Fatalf("error %T = %v; want RuntimeError for failing executable name", err, err)
+	if !errors.As(executeErr, &runtimeErr) || runtimeErr.Object.Kind != object.NameKind {
+		t.Fatalf("error %T = %v; want RuntimeError for failing executable name", executeErr, executeErr)
 	}
 }
 
