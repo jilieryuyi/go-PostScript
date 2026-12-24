@@ -122,3 +122,7 @@
 - Increment 3509 audits the PLRM §3.14.6 top-level tag byte domain: all 256 values for all four BOS token encodings in Lexer; Parser boundary tags 0, 249, 250, 251 and 255.
 - Native external BOS document count remains zero. Independent vectors are not reclassified as external documents. P5/P6 remain open pending qualifying real-world mixed-encoding/BOS corpus evidence.
 - Active increment: 3509 — BOS top-level tag byte-domain conformance; do not claim overall 100% parsing coverage.
+## 2026-12-24 — BOS byte-domain progress
+- Increment 3508 verified after user full-suite pass: two independent inline byte-exact BOS vectors (types 0x80 and 0x81); still zero native external BOS documents.
+- Increment 3509 verified after user full-suite pass: all 256 top-level tag byte values across token types 128–131 in Lexer and category boundary checks in Parser.
+- Increment 3510 active: exhaustive low-seven-bit object type domain, both executable states and all four BOS encodings.
