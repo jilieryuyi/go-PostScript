@@ -34,15 +34,18 @@ printf 'branch: %s\n' "$branch"
 printf 'go: %s\n' "$(go version)"
 printf 'GOOS/GOARCH: %s/%s\n' "$(go env GOOS)" "$(go env GOARCH)"
 printf 'campaigns: 6; fuzztime: 30s each; parallel: 1; order: sequential\n'
+printf 'campaign_start_utc: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 run_campaign() {
     package=$1
     target=$2
     started=$(date +%s)
     printf '\n== %s / %s ==\n' "$package" "$target"
+    printf 'started_utc: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     go test "./$package" -run='^$' -fuzz="^$target$" -fuzztime=30s -parallel=1
     finished=$(date +%s)
     printf 'elapsed_seconds: %s\n' "$((finished - started))"
+    printf 'finished_utc: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     current_revision=$(git rev-parse HEAD)
     if [ "$current_revision" != "$revision" ]; then
         printf 'ERROR: HEAD changed during campaign sequence (%s -> %s).\n' "$revision" "$current_revision" >&2
@@ -59,3 +62,4 @@ run_campaign parser FuzzParseSourcePublicAPIParity
 
 printf '\n%s\n' 'All six Tier-1 mutation fuzz campaigns completed successfully.'
 printf 'tested_commit: %s\n' "$revision"
+printf 'campaign_finished_utc: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
