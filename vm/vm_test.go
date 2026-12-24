@@ -89145,7 +89145,7 @@ func TestExecuteWithOptionsErrordictHandlerWrapsExecutionLoopFailures(t *testing
 	if !errors.Is(executeErr, ErrUndefinedName) {
 		t.Fatalf("handler execution error %v does not preserve original undefined error", executeErr)
 	}
-	if !strings.Contains(executeErr.Error(), "malformed executable name payload") {
-		t.Fatalf("handler execution error = %v, want malformed executable name failure", executeErr)
+	if !strings.Contains(executeErr.Error(), "executable name has malformed payload int64") {
+		t.Fatalf("handler execution error = %v, want malformed executable name payload int64", executeErr)
 	}
 }
