@@ -22785,3 +22785,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Obtain a local run from the exact latest commit and its diagnostic fingerprint before changing the decoder again; do not duplicate guards or weaken the invariant.
 - [ ] Continue P6 corpus evidence work independently; native external BOS document count remains zero until a qualifying byte-exact file and redistribution rights are verified.
 - **Status: remote code/test consistency verified; user's local execution revision remains unverified. No Go tests were run here. CI ignored.**
+
+
+## Increment 3596 — BOS tag semantics across extended headers
+
+- [x] Add a consolidated Lexer regression for all four BOS token encodings using extended (8-byte) headers.
+- [x] Assert that a single top-level object preserves a nonzero tag byte in its first record.
+- [x] Assert that a multi-object top-level sequence rejects the same nonzero first-record byte as unused, for all four byte-order/real-format variants.
+- [x] Link the new test to BOS-08 and BOS-12 in the requirements traceability matrix.
+- [ ] Await user-local focused and full-suite validation; no Go tests were run in this environment.
+- **Status: extended-header tag behavior now has direct cross-encoding regression evidence; local validation pending. CI ignored.**
