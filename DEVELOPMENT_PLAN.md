@@ -22982,8 +22982,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Compare file-form `token` with Lexer handling for unsupported/unassigned Binary Token type bytes.
 - [x] Return immediately for no-payload error types 147, 148 and 150–159, preserving following stream data.
 - [x] Add 12 regression cases to existing `vm/vm_test.go`; verify the file remains open and the next byte is untouched.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` for this revision.
-- Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.
+- [x] Accept user-reported `go test ./... -json -timeout=300s` full pass for this revision.
+- Status: VERIFIED / 100%. CI ignored.
 - Plan archive: `docs/plans/2026-12-24-file-token-reserved-binary-type-boundary-increment-3612.md`.
 
 
