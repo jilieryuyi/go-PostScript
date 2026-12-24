@@ -22308,3 +22308,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Removed the temporary duplicate test additions; no test or production code change remains from this audit.
 - **Final status: VERIFIED BY STATIC TRACEABILITY / NO REDUNDANT TESTS ADDED.** Local test result remains governed by the user's prior latest-main full-suite feedback; CI ignored.
 - Next: proceed to the next uncovered PLRM lexical requirement rather than expanding already-complete string escape tests.
+
+
+## Increment 3561 — Ghostscript BOS mixed-object reference vectors
+- [x] Generate independent BOS output with Ghostscript 10.05.1 using the Level 2 writeobject operator.
+- [x] Capture byte-exact 74-byte normal-header vectors for format 1 (big-endian IEEE) and format 2 (little-endian IEEE).
+- [x] Extend the existing Parser BOS reference test to verify integer, literal name, string, nested boolean array, null, tag, count, total size and AST shape.
+- [x] Record generator/version/upstream writer implementation and distinguish reference vectors from real-world corpus documents.
+- [x] Reuse parser/parser_test.go and the existing corpus README; no new test file or fixture file.
+- [ ] Await user-reported local go test ./... -count=1 -v -timeout 300s; CI ignored.
+- **Status: IMPLEMENTED / REFERENCE BYTES GENERATED AND REVIEWED / LOCAL VALIDATION PENDING.**
+- Important: CORPUS-03 remains open; these generated vectors do not count as native external BOS documents.
+- Next: continue the open corpus search or select the next uncovered PLRM syntax requirement; do not relabel generated vectors as corpus evidence.
+- Plan archive: docs/plans/2026-12-24-ghostscript-bos-reference-vectors-increment-3561.md.
