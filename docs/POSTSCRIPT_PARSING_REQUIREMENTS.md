@@ -1,0 +1,117 @@
+# PostScript LanguageLevel 3 Parsing Requirements Inventory
+
+> Increment 3496 audit artifact. Scope: Adobe *PostScript Language Reference*, Third Edition (PLRM), ASCII syntax, structural parsing, standard Binary Token Encoding, Binary Object Sequence Encoding, and mixed scanning. This inventory is a traceability index over the detailed evidence in [SYNTAX_SUPPORT.md](SYNTAX_SUPPORT.md), not a claim that the entire parser is already 100% conformant.
+
+## Status vocabulary
+
+- **implemented**: implementation location identified.
+- **tested**: named regression evidence exists in the consolidated module test suite and has been exercised in user-reported local full-suite runs where applicable.
+- **conformant**: reserved for final PLRM-by-PLRM closure after all applicable evidence, real-corpus gaps, and differences are resolved. No row is promoted merely because code or a test exists.
+- **open-evidence**: implementation/tests exist, but corpus breadth or final normative cross-check remains outstanding.
+- **excluded**: explicitly outside the PLRM Third Edition LanguageLevel 3 syntax denominator.
+
+Implementation/test references below are verified against the current main-branch syntax matrix and source. Test files remain consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`.
+
+## A. ASCII lexical conventions — PLRM §3.2.2
+
+| ID | Normative requirement / boundary | Implementation | Existing regression evidence | State / remaining action |
+|---|---|---|---|---|
+| ASCII-01 | Six scanner whitespace bytes; CR/LF/CRLF position accounting | `lexer/lexer.go:isWhite, advance` | `TestLexAllWhitespaceAndCommentLineEndings`, `TestLexCRLFPositionAndOffsets`, `TestAdvanceOpaquePreservesCRLFAcrossSegments` | tested; retain in final matrix |
+| ASCII-02 | Delimiters versus regular characters; high-bit name bytes | `isDelimiterOrSpace, scanWord, scanName` | `TestLexHashDoesNotEscapeNameDelimiters`, `TestLexNamesPreserveNonASCIIBytesAndBytePositions` | tested; retain |
+| ASCII-03 | Comment termination at CR/LF/CRLF/FF and token separation | `skipSpaceAndComments` | `TestLexFormFeedTerminatesComment`, `TestLexCommentSeparatesAdjacentTokens`, `TestLexCROnlyCommentAndPosition` | tested; retain |
+| ASCII-04 | Signed decimal integer and real grammar, exponent forms, numeric lookalikes | `parseNumber, numericSyntax, realSyntax` | `TestLexPLRMNumberGrammarConformance`, `TestLexPLRMNumericLookalikesRemainNames`, `TestPostScriptRealExponentGrammarMatrix` | tested; implementation-range policy remains documented |
+| ASCII-05 | Radix integer base 2..36, unsigned digit syntax and digit validity | `parseNumber, radixDigits` | `TestLexEveryRadixDigitBoundary`, `TestLexEveryLegalRadixDigitValue` | tested; retain |
+| ASCII-06 | Integer overflow / 64-bit two's-complement interpretation policy | `parseNumber` | `TestLexNumericValuesOutsideImplementationRange` | tested; document as implementation policy, not a grammar extension |
+| ASCII-07 | Parenthesized strings, nesting, escapes, octal escapes, line continuation | `scanString` | `TestLexEveryStringEscape`, `TestLexStringOctalEscapesExhaustive`, `TestLexStringLineContinuationPreservesSourcePositions` | tested; retain |
+| ASCII-08 | Hex strings, whitespace, odd nibble, malformed byte and EOF | `scanHexString` | `TestLexHexStringsAcceptEveryPostScriptWhitespaceByte`, `TestLexHexErrorPositionAfterCRLF`, `TestLexHexStrings` | tested; retain |
+| ASCII-09 | ASCII85 strings, alphabet, zero shorthand, partial tuples and whitespace | `scanASCII85, validateASCII85` | `TestLexASCII85AcceptsEveryPostScriptWhitespaceByte`, `TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples`, `TestLexASCII85PartialTupleBoundaries` | tested; retain |
+| ASCII-10 | Executable/literal/immediately-evaluated names, empty name, #xx escapes | `scanWord, scanName` | `TestLexEmptyAndImmediatelyEvaluatedNames`, `TestLexEveryDelimiterTerminatesLiteralName`, `TestLexNameHashSequencesAreNotByteEscapes` | tested; retain |
+| ASCII-11 | Array/procedure/dictionary delimiters and illegal delimiter errors | `lexer.Next; parser composite assembly` | `TestLexStrings`, `TestParseRepresentativePostScriptSourcePrograms`, `TestParseUnexpectedClosingDelimiters` | tested; structural pairing tracked in Parser rows |
+| ASCII-12 | Token source spelling, byte offsets, line/column and EOF behavior | `lexer.Token, lexer position tracking` | `TestLexCRLFPositionAndOffsets`, `TestParseCompositeTokenSpansAcrossCRLF` | tested; retain |
+
+## B. Structural Parser — PLRM §§3.2.2, 3.3.2, 3.12.2
+
+| ID | Normative requirement / boundary | Implementation | Existing regression evidence | State / remaining action |
+|---|---|---|---|---|
+| PARSE-01 | Empty/trivia-only and ordered top-level object sequence | `parser.ParseSource, Parser.parse` | `TestParseSourceEmptyAndTriviaOnly`, `TestParseSourceTopLevelTriviaPreservesRootSpans` | tested |
+| PARSE-02 | Atomic objects: integer, real, boolean, null, mark, names and strings | `parseObject` | `TestParseSourceEndToEnd`, `TestParsePreservesEmptyAndImmediatelyEvaluatedNameValues` | tested |
+| PARSE-03 | Literal array: ordered children, empty array and nested values | `parseComposite` | `TestParseTopLevelAndComposites`, `TestParseEmptyNestedCompositeStructures` | tested |
+| PARSE-04 | Procedure: executable attribute, ordered children, empty/nested body | `parseComposite` | `TestParseASCIICompositeExecutableAttributes`, `TestParseCompositeExecutableAttributesAreLocal` | tested |
+| PARSE-05 | Dictionary delimiters preserve operand sequence and nesting | `parseDictionary` | `TestParseDictionaryOperandOrderAndNesting`, `TestParseDictionaryPreservesOperandSequence` | tested |
+| PARSE-06 | Dictionary key type / even operand count deferred to execution semantics | `parseDictionary` | `TestParserDictionaryPreservesStructuralOperands` | tested; intentionally not a Parser rejection |
+| PARSE-07 | Executable/literal/immediately-evaluated attributes preserved without execution-time lookup | `parseObject; resolver integration` | `TestParseSourceWithSystemNameResolverPreservesNameAttributes`, `TestParseSourceWithSystemNameResolverPreservesUnresolvedBOSNames` | tested |
+| PARSE-08 | Mismatched, crossed, unmatched and unterminated composites; deterministic diagnostics | `parseComposite, parseDictionary, parseObject` | `TestParseMismatchedAndUnterminatedDelimiters`, `TestParseCompositeMismatchedClosersReportExactPosition`, `TestParseCrossedMixedCompositeClosersReportExactTokenAndRollback` | tested |
+| PARSE-09 | Exact source spans across nested composites and mixed newline trivia | `validateTokenSourceSpan, parseComposite` | `TestParseCompositeTokensPreserveExactSourceSpans`, `TestCompositeDiagnosticsTrackMixedNewlineSourcePositions` | tested |
+| PARSE-10 | Configurable depth, rollback and failure atomicity | `Parser.maxDepth; Parse preflight` | `TestParseCompositeKindsHonorExactDepthBoundaries`, `TestNestedCompositeFailureRollsBackEveryEnclosingCursor` | tested; safety limit documented |
+| PARSE-11 | BOS/homogeneous arrays compose correctly with enclosing ASCII structures | `parseObject; BOS materializer` | `TestParseSourceBOSInsideNestedDictionaryArrayProcedure`, `TestParseHomogeneousArrayHonorsEnclosingCompositeDepth` | tested |
+
+## C. Standard Binary Token Encoding — PLRM §3.14.1, Tables 3.25–3.26
+
+| ID | Normative requirement / boundary | Implementation | Existing regression evidence | State / remaining action |
+|---|---|---|---|---|
+| BT-01 | Types 132/133 signed 32-bit integer, both byte orders | `lexer/binary.go:scanBinary` | `TestLexBinaryIntegerSignedBoundaries`, `TestLexBinaryIntegerTruncatedPayloadCursor` | tested |
+| BT-02 | Types 134/135 signed 16-bit and 136 signed 8-bit integers | `scanBinary` | `TestLexBinaryTokenPrimitives`, `TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload` | tested |
+| BT-03 | Type 137 fixed-point selectors, scale and endian variants | `scanBinary` | `TestLexFixedPointRepresentationCodesExhaustive`, `TestLexBinaryFixedPointRepresentationBoundaries` | tested |
+| BT-04 | Types 138/139 IEEE binary32 and 140 native real | `scanBinary` | `TestLexStandaloneBinaryRealIEEE754Boundaries`, `TestLexStandaloneBinaryRealTruncatedPayloadCursor` | tested |
+| BT-05 | Type 141 boolean payload domain | `scanBinary` | `TestLexBinaryTokenPrimitives`, `TestParseBinaryBooleanAndHomogeneousArray` | tested |
+| BT-06 | Types 142–144 length-prefixed opaque strings and exact payload consumption | `scanBinary, advanceOpaque` | `TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload`, `TestLexBinaryPayloadPreservesExactOffsetsAndLineEndings` | tested |
+| BT-07 | Types 145/146 literal/executable system-name index and resolver behavior | `SystemNameResolver, PLRMSystemNameTable` | `TestLexBinaryTokensResolvePLRMSystemNames`, `TestPLRMSystemNameTableExhaustiveAssignedRanges`, `TestParseBinaryEncodedSystemNameUsesLiteralAttribute` | tested; unresolved references remain explicit when no resolver is supplied |
+| BT-08 | Type 149 homogeneous number array: representations, count and payload bounds | `scanBinary; parser AST materialization` | `TestLexHomogeneousNumberArrayAssignedRepresentationsExhaustive`, `TestLexHomogeneousNumberArrayRepresentationBoundaries`, `TestParseSourceHomogeneousNumberArraysPreserveValuesAndSpans` | tested |
+| BT-09 | Reserved 147/148 and unassigned 150–159 rejection | `scanBinary default/reserved handling` | `TestLexReservedAndUnassignedBinaryTokenErrors`, `TestParseSourceRejectsMalformedStandaloneBinaryPrimitivesAcrossContexts` | tested; 147/148 are excluded extensions, invalid unassigned values remain rejected |
+| BT-10 | Binary introducer boundaries, opaque payload isolation and ASCII-to-binary transition | `lexer.Next, scanWord, scanName, scanBinary` | `TestLexEveryBinaryIntroducerTerminatesAllNameForms`, `TestLexBinaryTokenIntroducersRemainDataInStringsAndComments`, `TestParseSourceMixedASCIIAndBinaryPrograms` | tested; broader real-world mixed corpus remains open |
+
+## D. Binary Object Sequence — PLRM §3.14.2 and number formats §3.14.4
+
+| ID | Normative requirement / boundary | Implementation | Existing regression evidence | State / remaining action |
+|---|---|---|---|---|
+| BOS-01 | Four token variants select byte order and IEEE/native real | `scanBinaryObjectSequence, decodeBinaryObjectSequence` | `TestLexBinaryObjectSequenceNormalHeaderAndNestedArray`, `TestLexBinaryObjectSequenceRealAcrossAllByteOrderVariants` | tested |
+| BOS-02 | Normal/extended headers, declared length and top-level count | `scanBinaryObjectSequence` | `TestLexBinaryObjectSequenceExtendedHeader`, `TestLexBinaryObjectSequenceHeaderLengthAndCursorBoundaries`, `TestLexBinaryObjectSequenceTruncatedHeaderBoundaries` | tested |
+| BOS-03 | Eight-byte record layout, supported object types and executable attributes | `decodeBinaryObjectSequence` | `TestLexBinaryObjectSequenceValidMixedObjectTypes`, `TestLexBinaryObjectSequenceExecutableBitAcrossSupportedObjectTypes`, `TestLexBinaryObjectSequenceRejectsEveryUndefinedObjectTypeCode` | tested |
+| BOS-04 | Signed numeric values, real encodings and fixed-point scale | `decodeBinaryObjectSequence` | `TestLexBinaryObjectSequenceNativeRealUsesHostFormat`, `TestLexBinaryObjectSequenceFixedPointSignedBoundaries` | tested |
+| BOS-05 | String/name data-area offsets, exact-end, overlap and shared payload rules | `binaryPayloadRangeFits; decodeBinaryObjectSequence` | `TestLexBinaryObjectSequenceStringAndNameOffsets`, `TestLexBinaryObjectSequenceSharedAndOverlappingCharacterData`, `TestLexBinaryObjectSequenceCrossTypeSharedPayload` | tested |
+| BOS-06 | Array reference alignment, ranges, shared/cyclic graphs and recursion | `BinaryArrayReference; parser graph materialization` | `TestLexBinaryObjectSequenceArrayReferenceGraph`, `TestParseBinaryObjectSequenceSupportsSharedAndMutualArrayReferences`, `TestParseBinaryObjectSequenceRecursiveArrayReference` | tested |
+| BOS-07 | Zero-length array/string value field ignored; non-empty ranges validated | `decodeBinaryObjectSequence` | `TestLexBinaryObjectSequenceZeroLengthCompositeIgnoresValueField` and adjacent zero-length boundary cases in `lexer/lexer_test.go` | tested; exact named subtest inventory retained in detailed matrix |
+| BOS-08 | Top-level tag preservation and subsidiary unused tag validation | `decodeBinaryObjectSequence` | `TestLexBinaryObjectSequencePreservesTopLevelTag`, `TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte` | tested |
+| BOS-09 | Truncation, malformed records, cursor atomicity and following-token continuity | `scanBinaryObjectSequence, advanceOpaque` | `TestLexBinaryObjectSequenceTruncatedPayloadRecoveryAcrossEncodings`, `TestLexBinaryObjectSequenceMalformedRecordRecoveryAcrossEncodings`, `TestParseObjectBinaryPayloadSuccessConsumesExactlyOneToken` | tested |
+| BOS-10 | BOS combined with ASCII and other binary encodings in one stream | `lexer.Next; parser.ParseSource` | `TestParseSourceMixedASCIIAndBinaryPrograms`, `TestParseSourceBOSSharedArrayReferencesAcrossByteOrders`, `TestParseSourceBOSCyclicReferencesAcrossByteOrders` | open-evidence: synthetic fixtures pass; native external BOS corpus is still absent |
+
+## E. Cross-encoding, API and corpus requirements
+
+| ID | Requirement | Implementation / evidence | State / remaining action |
+|---|---|---|---|
+| MIX-01 | ASCII, Binary Token and BOS dispatch within a continuous byte stream | `lexer.Next, scanBinary, scanBinaryObjectSequence`; mixed-stream lexer/parser tests | tested on controlled fixtures; broaden native real-world samples |
+| MIX-02 | Opaque binary payload must not be rescanned as ASCII or another binary token | `advanceOpaque`; payload-isolation and source-position tests | tested |
+| MIX-03 | System-name resolver replacement, unresolved fallback and callback failure behavior | `SystemNameResolver, ParseSourceWithSystemNameResolver`; resolver tests in existing lexer/parser suites | tested; resolver remains optional by API contract |
+| MIX-04 | Public ParseSource parity, lexical-error identity and no partial Program on failure | `parser.ParseSource`; public API parity tests and fuzz seeds in `parser/parser_test.go` | tested |
+| CORPUS-01 | Public-domain real ASCII PS/EPS corpus, provenance and parser assertions | `testdata/postscript/doretree.ps`, `testdata/postscript/test-simple.eps`; corpus README and parser tests | tested for available ASCII corpus |
+| CORPUS-02 | Native external mixed ASCII/Binary Token document corpus | `lcd_binary.ps` (52-byte native mixed ASCII + type-146 binary-token sample; provenance recorded in corpus docs) | tested sample exists; broader independent corpus still desirable |
+| CORPUS-03 | Native external BOS-containing LanguageLevel 2/3 document | No qualifying external sample identified; synthetic fixtures are not counted | open-evidence; Increment 3497 source/provenance search and fallback strategy |
+| CORPUS-04 | Reproducible corpus manifest with source, license, hash and expected parse assertions | Existing corpus README and fixtures | partial; consolidate into machine-checkable manifest/report in later increment |
+| ROBUST-01 | Bounded nesting/materialization, deterministic malformed-input failure and fuzz robustness | Parser depth/preflight, BOS expansion budget, existing fuzz targets | tested baseline; final corpus/fuzz closure remains in P7 |
+
+## F. Explicit exclusions
+
+| ID | Excluded item | Reason | Handling |
+|---|---|---|---|
+| EX-01 | Binary token types 147/148 | Display PostScript extensions, not standard PLRM Third Edition LanguageLevel 3 tokens | Explicitly rejected; excluded from standard LL3 denominator |
+| EX-02 | DSC metadata such as %%BoundingBox / %%LanguageLevel | Document Structuring Conventions metadata is carried in comments, not language token/structural grammar | Preserved as comments; no DSC parser requirement in this denominator |
+| EX-03 | Third-party private BOS object extensions (e.g. non-PLRM object types) | Not defined by the normative PLRM object-record grammar | Reject unless separately scoped as an extension |
+| EX-04 | Operator execution, VM stack effects, graphics, fonts, filters and rendering | Runtime semantics and device compatibility, not lexical/structural parsing | Tracked in separate implementation/conformance plans |
+
+## G. Audit result and next work
+
+- Stable traceability IDs are now assigned across ASCII, Parser, Binary Token, BOS, mixed-stream/API and corpus requirements.
+- Existing source/test evidence was reconciled with the detailed matrix; no confirmed missing ASCII lexical production, structural Parser rule, standard Binary Token form, or BOS record rule was found that justifies speculative production/test changes in Increment 3496.
+- The two principal parser-language evidence gaps remain **native external BOS corpus** and **broader real-world mixed-encoding corpus**. Corpus provenance/manifest automation also remains incomplete.
+- The matrix has **58 in-scope traceability rows** in sections A–E; this is an audit index count, not a claimed conformance percentage. Rows may be decomposed further if PLRM table-level re-review discovers a distinct untracked constraint.
+- No language parsing percentage is claimed. Conformance promotion requires final PLRM cross-check, evidence closure, and P8 acceptance.
+- No test files were added. Continue placing Lexer cases in `lexer/lexer_test.go` and Parser cases in `parser/parser_test.go`.
+
+## H. Next increment
+
+**Increment 3497 — Native BOS corpus discovery and reproducible fallback.**
+
+1. Search for a redistributable, externally authored PS/EPS document containing native BOS tokens (128–131); verify provenance and bytes rather than inferring from a filename.
+2. If none can be obtained, use a published PLRM/independent implementation fixture only when its source and license permit redistribution; record it as a specification-derived fixture, not a real-world corpus document.
+3. Extend the existing corpus manifest with hashes, source/license and expected parser outcome.
+4. Do not fabricate a “real external BOS” success. Keep the count at zero until a qualifying file is actually verified.
