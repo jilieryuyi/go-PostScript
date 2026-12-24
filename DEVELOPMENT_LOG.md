@@ -15260,3 +15260,13 @@ The initial inventory note overstated the object package production-file count. 
 - This session still has no executable repository checkout or remote Go command runner; prior environment evidence records GitHub DNS failure. GitHub text/Git-object APIs cannot run Go tests, coverage, or fuzz campaigns.
 - Next gate: obtain a runnable checkout of the exact main revision, run `go test ./... -json -timeout=300s` and `./coverage.sh`, then add only profile-driven tests in existing files until all four packages reach 100.0%; run six Tier-1 campaigns after coverage closure.
 - No production/test source changes or new test files. No local test, coverage, or fuzz success claimed. CI ignored.
+
+
+## 2026-12-25 — Increment 3725: coverage gate contract and execution blocker revalidated
+- Reconciled `main` HEAD before this documentation increment: `94fe98765555049166617ed02660d25d08d15ecc`.
+- Inspected the complete `coverage.sh`. Its authoritative coverage sequence is `go test -count=1 ./...`, followed by independent `-coverprofile` runs for `./lexer`, `./object`, `./parser`, and `./vm`; each total must equal exactly `100.0%`.
+- Confirmed the script emits under-covered function rows and source-block locations when a package misses the threshold. Future test changes must be based on those diagnostics, not speculative code paths.
+- Distinguished the user's requested `go test ./... -json -timeout=300s` regression command from the coverage gate: a successful ordinary suite is not evidence of 100% statement coverage.
+- Rechecked the available GitHub app actions for a non-CI command runner. Only repository and Git object operations are exposed; no shell/Codespaces/remote Go execution action is available. CI results and workflow artifacts were not consulted.
+- No executable checkout is available in this runtime; no Go command was executed in this increment. No coverage percentage, test pass, or fuzz result is claimed.
+- No production/test source changes and no new test files. CI ignored.
