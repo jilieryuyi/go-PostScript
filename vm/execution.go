@@ -10,6 +10,32 @@ import (
 
 var ErrUndefinedName = errors.New("vm: undefined name")
 
+// PostScriptErrorName reports the standard PostScript error name associated
+// with a classified VM language error. Unknown and host/resource errors are
+// deliberately not inferred from their text.
+func PostScriptErrorName(err error) (string, bool) {
+	switch {
+	case errors.Is(err, ErrUndefinedName):
+		return "undefined", true
+	case errors.Is(err, ErrStackUnderflow):
+		return "stackunderflow", true
+	case errors.Is(err, ErrStackOverflow):
+		return "stackoverflow", true
+	case errors.Is(err, ErrTypeCheck):
+		return "typecheck", true
+	case errors.Is(err, ErrRangeCheck):
+		return "rangecheck", true
+	case errors.Is(err, ErrInvalidAccess):
+		return "invalidaccess", true
+	case errors.Is(err, ErrInvalidExit):
+		return "invalidexit", true
+	case errors.Is(err, ErrDictFull):
+		return "dictfull", true
+	default:
+		return "", false
+	}
+}
+
 // RuntimeError associates an execution failure with the PostScript object that
 // was being evaluated. Err remains unwrap-compatible with errors.Is/errors.As.
 type RuntimeError struct {
