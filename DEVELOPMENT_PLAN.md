@@ -22806,3 +22806,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Obtain the local `git rev-parse HEAD` and `git status --short`, synchronize to the current main commit, then rerun the focused fuzz seed corpus and the user's normal local test command. If the current diagnostic still fails, capture the exact current-source failure before editing.
 - [ ] Continue the separate P6 task to obtain a byte-exact external LanguageLevel 2/3 PostScript file that natively mixes ASCII and binary encoding; do not count constructed fixtures as an external sample.
 - **Status: remote source/test consistency verified; local checkout revision remains unverified. No Go tests executed in this increment. CI ignored.**
+
+
+## Increment 3598 — BOS fuzz regression verified; Tier-1 campaign next
+
+- User reports `go test ./... -json -timeout=300s` passed on current `main`; accept this as full-suite validation and do not rerun it.
+- The pass includes the BOS multi-object-root reserved-byte regression and the four BOS token-type fuzz seeds (128–131), resolving the previous locally reported seed failures for this tested revision.
+- Preserve the distinction between ordinary test execution (including fuzz seeds) and mutation-driven fuzzing: ROBUST-01 remains open until all six documented Tier-1 campaigns complete with recorded results on one exact revision.
+- Next increment: perform the six bounded campaigns sequentially, record revision/toolchain/platform/execution counts and any new corpus findings; then resume clause-level closure of the 66-row parsing requirements inventory.
+- CI results ignored. No claim that mutation fuzz campaigns have run in this increment.
