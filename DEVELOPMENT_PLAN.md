@@ -22086,3 +22086,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; no Go tests run here; CI ignored.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
 - Plan: `docs/plans/2026-12-24-standalone-binary-numeric-value-lanes-increment-3536.md`.
+
+
+## User validation — Increments 3539–3540
+- [x] User reports latest-main go test ./... -count=1 -v -timeout 300s passed completely; no duplicate test execution.
+- [x] Increment 3539 VERIFIED / 100% for its defined scope after the composite-delimiter precedence fixture correction.
+- [x] Increment 3540 VERIFIED / 100% for its defined scope; all 256 ASCII85 payload byte values pass.
+- [ ] Increment 3541 ASCII85 five-digit tuple positional-domain matrix awaits user full-suite feedback.
+- Plan: docs/plans/2026-12-24-ascii85-tuple-digit-position-domain-increment-3541.md.
