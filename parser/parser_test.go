@@ -45411,8 +45411,8 @@ func TestParseNestedCompositeAtomKindsPreserveExecutionAndSourceSpans(t *testing
 	}{
 		{0, lexer.Integer, "12", int64(12), false},
 		{1, lexer.Real, "1.5", float64(1.5), false},
-		{2, lexer.Boolean, "true", true, false},
-		{3, lexer.Boolean, "false", false, false},
+		{2, lexer.Name, "true", "true", true},
+		{3, lexer.Name, "false", "false", true},
 		{4, lexer.Name, "null", "null", true},
 		{5, lexer.Name, "mark", "mark", true},
 		{6, lexer.Name, "exec", "exec", true},
@@ -47486,8 +47486,8 @@ func TestParseSourceBooleanAndNullLikeAtomsAcrossCompositeContexts(t *testing.T)
 		executable bool
 	}
 	values := []atomCase{
-		{name: "ascii-true", raw: []byte("true"), text: "true", kind: lexer.Boolean, value: true},
-		{name: "ascii-false", raw: []byte("false"), text: "false", kind: lexer.Boolean, value: false},
+		{name: "ascii-true-name", raw: []byte("true"), text: "true", kind: lexer.Name, value: "true", executable: true},
+		{name: "ascii-false-name", raw: []byte("false"), text: "false", kind: lexer.Name, value: "false", executable: true},
 		{name: "true-suffix-name", raw: []byte("truex"), text: "truex", kind: lexer.Name, value: "truex", executable: true},
 		{name: "false-suffix-name", raw: []byte("falsehood"), text: "falsehood", kind: lexer.Name, value: "falsehood", executable: true},
 		{name: "literal-true-name", raw: []byte("/true"), text: "/true", kind: lexer.LiteralName, value: "true"},
