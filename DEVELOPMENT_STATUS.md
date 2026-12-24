@@ -7974,7 +7974,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Preserves consumption of 11, 22, 33, 44, 55, 66, 77, 88, and 99 and Stop-triggering value 110, stopped/sentinel checks, and execution-stack cleanup assertions.
 - Reuses the existing test file; no production-code changes or new test files.
 - Starts with context execution budget 4194304 and interpreter execution-stack limit 1024.
-- Await user-reported full-suite validation; CI ignored.
+- User reports go test ./... -json -timeout=300s passed completely on current main; CI ignored.
 
 ## Increments 2989–2995 — VERIFIED / 100%
 - Added the eleventh- through seventeenth-element Stop regressions for six-level nested Array Forall across twenty-one outer iterations in existing `vm/vm_test.go`.
@@ -11794,7 +11794,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completion: 100%.
 
 
-## Increment 3625 — IMPLEMENTED / VALIDATION PENDING (90%)
+## Increment 3625 — VERIFIED / 100%
 
 - Added TestConvertRejectsMalformedBOSArrayReferenceMetadata to existing object/object_test.go.
 - Covers negative reference offset, negative reference length, and a declared length inconsistent with parser child count.
