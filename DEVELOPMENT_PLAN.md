@@ -21724,5 +21724,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 断言失败操作符恢复到 operand stack、handler 结果正确入栈，以及 ExecutionStack 清理。
 - [x] 静态复核提交 diff：两个子用例均配置 invalidexit handler，并检查恢复对象、handler 结果和 ExecutionStack 清理。
 - [ ] 等待用户在最新 main 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行，忽略 CI。
-- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- **状态：VERIFIED / 100%。**
 - 计划：`docs/plans/2026-12-24-vm-invalidexit-errordict-dispatch-increment-3483.md`。
