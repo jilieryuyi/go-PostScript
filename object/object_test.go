@@ -35134,3 +35134,60 @@ func TestConvertBOSArrayIdentityIncludesOwningSequence(t *testing.T) {
 		}
 	}
 }
+
+
+func TestArrayViewAccessModesAndBackingStorage(t *testing.T) {
+	tests := []struct {
+		name       string
+		access     Access
+		readable   bool
+		writable   bool
+		executable bool
+	}{
+		{name: "read-write", access: ReadWrite, readable: true, writable: true, executable: true},
+		{name: "read-only", access: ReadOnly, readable: true, executable: true},
+		{name: "execute-only", access: ExecuteOnly, executable: true},
+		{name: "no-access", access: NoAccess},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			storage := []Object{{Kind: IntegerKind, Value: int64(7)}}
+			view, err := ArrayView(storage, tt.access)
+			if err != nil {
+				t.Fatalf("ArrayView(%v): %v", tt.access, err)
+			}
+			if view.Access() != tt.access {
+				t.Fatalf("view Access() = %v, want %v", view.Access(), tt.access)
+			}
+
+			storage[0] = integerKey(8)
+			got, getErr := view.Get(0)
+			if (getErr == nil) != tt.readable {
+				t.Fatalf("Get error = %v, readable = %v; want readable %v", getErr, getErr == nil, tt.readable)
+			}
+			if tt.readable && got.Value != int64(8) {
+				t.Fatalf("Get after caller storage mutation = %#v, want 8", got)
+			}
+
+			putErr := view.Put(0, integerKey(9))
+			if (putErr == nil) != tt.writable {
+				t.Fatalf("Put error = %v, writable = %v; want writable %v", putErr, putErr == nil, tt.writable)
+			}
+			if tt.writable && storage[0].Value != int64(9) {
+				t.Fatalf("caller storage after view Put = %#v, want 9", storage[0])
+			}
+
+			values, valuesErr := view.ExecutableValues()
+			if (valuesErr == nil) != tt.executable {
+				t.Fatalf("ExecutableValues error = %v, executable = %v; want %v", valuesErr, valuesErr == nil, tt.executable)
+			}
+			if tt.executable && (len(values) != 1 || values[0].Value != storage[0].Value) {
+				t.Fatalf("ExecutableValues = %#v, want current backing value %#v", values, storage[0])
+			}
+		})
+	}
+
+	if view, err := ArrayView(nil, Access(255)); err == nil || view != nil {
+		t.Fatalf("ArrayView with invalid access = (%#v, %v), want nil and error", view, err)
+	}
+}
