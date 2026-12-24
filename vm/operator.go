@@ -2994,6 +2994,9 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 			if parseErr == nil && found {
 				return tokenObject, true, nil
 			}
+			if parseErr != nil && isCompleteFileBinaryTokenFrame(buffer) {
+				return object.Object{}, false, parseErr
+			}
 		}
 	}
 }
@@ -3002,6 +3005,68 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
  // The first introducer byte is already present in prefix. A complete malformed
  // sequence is an ordinary token error: it must not read into the following
  // token or turn the error into EOF by draining the rest of the stream.
+
+func isCompleteFileBinaryTokenFrame(buffer []byte) bool {
+	if len(buffer) == 0 {
+		return false
+	}
+	typ := buffer[0]
+	if typ < 132 || typ > 159 {
+		return false
+	}
+	if typ == 147 || typ == 148 || typ >= 150 {
+		return true
+	}
+	fixed := 0
+	switch typ {
+	case 132, 133, 138, 139, 140:
+		fixed = 5
+	case 134, 135:
+		fixed = 3
+	case 136, 141, 145, 146:
+		fixed = 2
+	case 142:
+		if len(buffer) < 2 { return false }
+		return len(buffer) >= 2+int(buffer[1])
+	case 143, 144:
+		if len(buffer) < 3 { return false }
+		n := int(buffer[1])<<8 | int(buffer[2])
+		if typ == 144 { n = int(buffer[2])<<8 | int(buffer[1]) }
+		return len(buffer) >= 3+n
+	case 137:
+		if len(buffer) < 2 { return false }
+		r := buffer[1]
+		switch {
+		case r <= 31, r >= 128 && r <= 159:
+			fixed = 2 + 4
+		case r >= 32 && r <= 47, r >= 160 && r <= 175:
+			fixed = 2 + 2
+		default:
+			return true
+		}
+	case 149:
+		if len(buffer) < 4 { return false }
+		r := buffer[1]
+		size := 0
+		switch {
+		case r <= 31, r >= 128 && r <= 159:
+			size = 4
+		case r >= 32 && r <= 47, r >= 160 && r <= 175:
+			size = 2
+		case r == 48 || r == 49 || r == 176 || r == 177:
+			size = 4
+		default:
+			return true
+		}
+		count := int(buffer[2])<<8 | int(buffer[3])
+		if r >= 128 { count = int(buffer[3])<<8 | int(buffer[2]) }
+		return len(buffer) >= 4+count*size
+	default:
+		return false
+	}
+	return len(buffer) >= fixed
+}
+
 func scanFileBinaryObjectSequence(file *object.File, prefix []byte) (object.Object, bool, error) {
 	if file == nil || len(prefix) != 1 || prefix[0] < 128 || prefix[0] > 131 {
 		return object.Object{}, false, fmt.Errorf("vm: token: invalid binary object sequence prefix")
