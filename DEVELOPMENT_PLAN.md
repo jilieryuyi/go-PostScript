@@ -21947,3 +21947,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user full-suite feedback for this increment; no local Go test was run.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
 - Plan: docs/plans/2026-12-24-bos-cross-implementation-byte-order-vectors-increment-3508.md.
+
+## Increment 3509 — BOS top-level tag byte-domain conformance
+- [x] PLRM §3.14.2/§3.14.6 tag placement and 0–249 general / 250–255 reserved categories traced.
+- [x] Expand existing Lexer tag test to all 256 values across token types 128–131 (1,024 combinations).
+- [x] Extend Parser metadata regression across tags 0, 249, 250, 251, 255 and all four encodings (20 combinations).
+- [ ] Await user full-suite feedback; no local Go test was run.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Plan: docs/plans/2026-12-24-bos-top-level-tag-domain-increment-3509.md.
