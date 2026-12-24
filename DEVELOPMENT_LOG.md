@@ -14985,3 +14985,10 @@
 - Re-read root `coverage.sh`. It performs an uncached full-suite run, then independently measures ./lexer, ./object, ./parser, and ./vm using separate coverprofiles; each package must equal 100.0% statement coverage. Failure output includes incomplete functions and uncovered source ranges.
 - This audit confirms the next acceptance step precisely, but does not execute Go or establish coverage. Current runtime still has no executable repository checkout; source retrieval via GitHub API is text-only.
 - No source/test edits; no fabricated coverage numbers. CI results ignored.
+
+
+## 2026-12-25 — Increment 3693 regression and test inventory
+- User reported `go test ./... -json -timeout=300s`: all tests passed.
+- Re-read current-main existing tests and counted declared test/fuzz/benchmark functions: lexer/lexer_test.go 409; object/object_test.go 431; object/dictionary_test.go 16; parser/parser_test.go 739; vm/vm_test.go 1,240. The VM count is explicitly for the main test file, not a total across VM regression files.
+- Confirmed related cases remain consolidated in existing package test files. No test or production source edits in this increment.
+- Coverage is still unmeasured: function counts do not prove statement coverage. The next meaningful step remains running `coverage.sh` in a Go-capable checkout and adding tests against its exact uncovered ranges. CI results ignored.
