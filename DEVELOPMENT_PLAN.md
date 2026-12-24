@@ -21524,3 +21524,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 下一步：等待本轮全量测试反馈；验证后推进 Increment 3474 errordict handler dispatch。
 
 - [x] 补充 operator callback 返回 ErrTypeCheck 且先修改 operand stack 的回归测试；验证恢复到对象入口快照并压入失败 operator。
+
+
+## Increment 3473 — VERIFIED / 100%
+- [x] 用户已反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行。
+- [x] opt-in language operand recovery 的 undefined name、未知 host error 排除及 operator 修改栈后恢复测试通过。
+- [x] 保持 `Execute` 默认宿主错误契约；测试集中在既有 `vm/vm_test.go`。
+- **状态：VERIFIED / 100%。**
+- Plan: `docs/plans/2026-12-24-vm-opt-in-language-operand-recovery-increment-3473.md`。
+
+## Increment 3474 — PostScript 标准 errordict 与 handler dispatch 设计
+- [x] 审计 `ExecutionContext.InitializeDictionaries`、`PostScriptErrorName`、`ExecuteWithOptions` 和 execution stack 主循环。
+- [x] 确认当前 systemdict 尚未创建标准 `errordict`，错误分类已具备 8 个稳定 sentinel 名称。
+- [x] 设计 errordict 为 systemdict 中的普通 Dictionary 对象，错误名键映射到 Procedure；保留正常字典查找/覆盖语义。
+- [x] 明确 handler dispatch 采用 opt-in，且必须在同一 Execute guard、budget 与 execution stack 中执行；禁止公开 Execute 递归重入。
+- [x] 明确 handler-error 防递归、错误链保留和 stopped scope 后续集成边界。
+- [x] 归档 `docs/plans/2026-12-24-vm-errordict-handler-dispatch-design-increment-3474.md`。
+- [ ] 实际 errordict 字典与 handler dispatch 尚未实现；拆分至 Increment 3475–3477。
+- **状态：DESIGN COMPLETE / 100%（设计范围）；IMPLEMENTATION NOT STARTED。**
+- 下一步：Increment 3475，初始化标准 errordict 及默认 handler procedures，并在既有 `vm/vm_test.go` 增加集中回归测试。
