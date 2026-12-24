@@ -66,3 +66,8 @@ This is a command/declaration consistency check only. It does not constitute exe
 ## Lexer bulk/incremental parity — Increment 3590
 
 The `FuzzLexerArbitraryByteInputDoesNotPanic` target now runs each arbitrary byte input through both `Lexer.All()` and repeated `Lexer.Next()` calls. It requires structurally identical first `*LexError` values on malformed input, or identical complete token sequences including EOF on valid input. The existing byte-length and iteration bounds remain. This is a seed-level invariant exercised by ordinary tests; the six Tier-1 mutation campaigns are still required for ROBUST-01 closure.
+
+
+## Binary Token truncation error-origin invariant — Increment 3592
+
+The existing `FuzzLexerBinaryTokenTruncationAndBounds` now checks all 32 introducer values and every prefix of the bounded payload. Whenever scanning fails, the returned `LexError.Position` must equal the introducer origin (offset 0, line 1, column 1); merely being in-range is insufficient. Successful tokens must consume at least the introducer, and retain exact consumed-source text and cursor agreement. This is a deterministic fuzz invariant; the mutation campaign still requires a separate recorded 30-second run.
