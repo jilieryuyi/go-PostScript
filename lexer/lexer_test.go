@@ -1403,6 +1403,57 @@ func TestLexBinaryTokenPrimitives(t *testing.T) {
 
 // TestLexBinaryIntegerSignedBoundaries verifies signed interpretation at the
 // exact minimum and maximum of every binary integer width and byte order.
+func TestLexBinaryIntegerPayloadDomainsExhaustive(t *testing.T) {
+	tests := []struct {
+		name string
+		typ  byte
+		size int
+	}{
+		{name: "int8", typ: 136, size: 1},
+		{name: "int16-big-endian", typ: 134, size: 2},
+		{name: "int16-little-endian", typ: 135, size: 2},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			limit := 1 << (8 * tt.size)
+			for raw := 0; raw < limit; raw++ {
+				source := make([]byte, 0, 1+tt.size+2)
+				source = append(source, tt.typ)
+				switch {
+				case tt.size == 1:
+					source = append(source, byte(raw))
+				case tt.typ == 134:
+					source = append(source, byte(raw>>8), byte(raw))
+				default:
+					source = append(source, byte(raw), byte(raw>>8))
+				}
+				source = append(source, ' ', '7')
+
+				tokens, err := New(source).All()
+				if err != nil {
+					t.Fatalf("raw payload 0x%0*x: All() error = %v", tt.size*2, raw, err)
+				}
+				if len(tokens) != 2 {
+					t.Fatalf("raw payload 0x%0*x: got %d tokens, want binary integer and trailing ASCII integer", tt.size*2, raw, len(tokens))
+				}
+				want := int64(int8(byte(raw)))
+				if tt.size == 2 {
+					want = int64(int16(uint16(raw)))
+				}
+				if tokens[0].Kind != Integer || tokens[0].Value != want {
+					t.Fatalf("raw payload 0x%0*x: token = (%s, %#v), want (Integer, %d)", tt.size*2, raw, tokens[0].Kind, tokens[0].Value, want)
+				}
+				if tokens[0].End.Offset != 1+tt.size {
+					t.Fatalf("raw payload 0x%0*x: binary token end = %d, want %d", tt.size*2, raw, tokens[0].End.Offset, 1+tt.size)
+				}
+				if tokens[1].Kind != Integer || tokens[1].Value != int64(7) {
+					t.Fatalf("raw payload 0x%0*x: following token = (%s, %#v), want (Integer, 7)", tt.size*2, raw, tokens[1].Kind, tokens[1].Value)
+				}
+			}
+		})
+	}
+}
+
 func TestLexBinaryIntegerSignedBoundaries(t *testing.T) {
 	tests := []struct {
 		name   string
