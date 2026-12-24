@@ -21307,7 +21307,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将最长 510 项源数组提取为单一共享 fixture；为各测试保留最多 10 个显式索引覆盖值，逐项静态重建并验证 284 组原始输入完全一致（总覆盖项 299）。
 - [x] 提取公共执行与断言 helper，保留 284 个原测试函数名称及独立测试入口；另有 158 个不属于该重复结构的测试原样保留。
 - [x] 保留每个用例的 target、sourceCount、全部原始源数组值、21 次外围迭代及原有栈/执行资源断言；不删减覆盖。
-- [x] 不新增测试文件、不修改生产代码；主回归文件由 3,923,019 bytes 缩减至 2,032,882 bytes（减少 48.18%）。
+- [x] 不新增测试文件、不修改生产代码；主回归文件由 3,923,019 bytes 缩减至 2,000,111 bytes（减少 49.02%）。
 - [ ] 等待 Go 测试反馈；当前环境未运行 Go 测试，静态重建不等于运行时验证；忽略 CI。
 - **状态：IMPLEMENTED / STATIC FIXTURE RECONSTRUCTION PASSED / VALIDATION PENDING / 90%。**
 - Plan: docs/plans/2026-12-24-vm-main-forall-stop-fixture-consolidation-increment-3459.md.
