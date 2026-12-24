@@ -541,3 +541,10 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Strengthened the existing multi-object-root test across token types 128–131 to assert the specific positioned `LexError` and the valid zero-byte case.
 - Commits: `f6e8cfce2b498a02af48cc346c1fe183007f0f21`, `7ecdc0a6eb1732bb3a54a144989e2ede9fc00583`.
 - Validation pending user local test feedback; CI ignored.
+
+## 2026-12-24 — Increment 3589 ROBUST-01 BOS root invariant seed
+
+- User-reported latest-main full-suite pass accepted for Increment 3588; no duplicate execution.
+- Added four malformed multi-object-root seeds (BOS token types 128–131) to `FuzzDecodeBinaryObjectSequenceBounds`, plus an explicit assertion that a nonzero first-record second byte produces the unused-Tag rejection.
+- This improves deterministic fuzz seed coverage of the Increment 3588 regression but does not close ROBUST-01: all six bounded mutation campaigns still need recorded local execution results.
+- Commit: `e60aefbd4de8732a3d931a9b541dc9e30100647e`. Await local full-suite validation; CI ignored.
