@@ -90791,3 +90791,52 @@ func TestScanOneTokenAllMixedCompositeNestingOrders(t *testing.T) {
 	}
 }
 
+
+// TestScanOneTokenDeepMixedCompositeNesting exercises the scanner's explicit
+// delimiter stack across increasing nesting depths and repeated delimiter
+// kinds. The trailing bytes must remain outside the single scanned object.
+func TestScanOneTokenDeepMixedCompositeNesting(t *testing.T) {
+	types := []struct {
+		open, close byte
+		openKind, closeKind lexer.Kind
+	}{
+		{'[', ']', lexer.ArrayStart, lexer.ArrayEnd},
+		{'{', '}', lexer.ProcedureStart, lexer.ProcedureEnd},
+		{'<', '>', lexer.DictionaryStart, lexer.DictionaryEnd},
+	}
+	for _, depth := range []int{1, 2, 3, 8, 32, 128, 512} {
+		t.Run(fmt.Sprintf("depth_%d", depth), func(t *testing.T) {
+			source := make([]byte, 0, 2*depth+4)
+			want := make([]lexer.Kind, 0, 2*depth)
+			for i := 0; i < depth; i++ {
+				typ := types[i%len(types)]
+				source = append(source, typ.open)
+				want = append(want, typ.openKind)
+			}
+			for i := depth - 1; i >= 0; i-- {
+				typ := types[i%len(types)]
+				source = append(source, typ.close)
+				want = append(want, typ.closeKind)
+			}
+			boundary := len(source)
+			source = append(source, 't', 'a', 'i', 'l')
+
+			tokens, found, err := scanOneToken(source)
+			if err != nil || !found {
+				t.Fatalf("scanOneToken(depth %d) = found %v, err %v", depth, found, err)
+			}
+			if len(tokens) != len(want)+1 {
+				t.Fatalf("token count = %d; want %d tokens plus EOF", len(tokens), len(want))
+			}
+			for i, kind := range want {
+				if tokens[i].Kind != kind {
+					t.Errorf("token %d kind = %v; want %v", i, tokens[i].Kind, kind)
+				}
+			}
+			if eof := tokens[len(tokens)-1]; eof.Kind != lexer.EOF || eof.Start != boundary || eof.End != boundary {
+				t.Errorf("synthetic EOF = %#v; want zero-width EOF at byte %d", eof, boundary)
+			}
+		})
+	}
+}
+
