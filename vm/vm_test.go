@@ -89074,6 +89074,79 @@ func TestExecuteWithOptionsDefaultErrordictHandlerStopsEnclosingStopped(t *testi
 	}
 }
 
+// TestExecuteWithOptionsDefaultErrordictHandlerRequiresStopped verifies that
+// the default stop handler preserves the original language error when no
+// stopped scope can catch its control transfer.
+func TestExecuteWithOptionsDefaultErrordictHandlerRequiresStopped(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 96)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	failing := object.Object{Kind: object.NameKind, Value: "missing-increment-3477-no-stopped", Executable: true}
+	executeErr := interpreter.ExecuteWithOptions(&object.Program{Objects: []object.Object{failing}}, ExecuteOptions{DispatchErrorHandlers: true})
+	if executeErr == nil {
+		t.Fatal("ExecuteWithOptions error = nil, want default stop handler failure outside stopped")
+	}
+	if !errors.Is(executeErr, ErrUndefinedName) {
+		t.Fatalf("default handler error %v does not preserve original undefined error", executeErr)
+	}
+	if !strings.Contains(executeErr.Error(), "stop is not inside stopped") {
+		t.Fatalf("default handler error = %v, want stop outside stopped diagnostic", executeErr)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("default handler failure left %d execution entries", interpreter.ExecutionStack.Len())
+	}
+}
+
+// TestExecuteWithOptionsDefaultErrordictHandlerUsesNearestStopped verifies
+// that a default stop handler unwinds only the innermost stopped scope.
+func TestExecuteWithOptionsDefaultErrordictHandlerUsesNearestStopped(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 96)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	failing := object.Object{Kind: object.NameKind, Value: "missing-increment-3477-nested-stopped", Executable: true}
+	inner := object.Object{Kind: object.ProcedureKind, Children: []object.Object{failing}}
+	outer := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		inner,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+		{Kind: object.IntegerKind, Value: int64(3477)},
+	}}
+	program := &object.Program{Objects: []object.Object{
+		outer,
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+	}}
+	if err := interpreter.ExecuteWithOptions(program, ExecuteOptions{DispatchErrorHandlers: true}); err != nil {
+		t.Fatalf("ExecuteWithOptions with nested stopped scopes: %v", err)
+	}
+	if context.OperandStack.Len() != 4 {
+		t.Fatalf("operand depth = %d, want recovered name, inner true, continuation value, outer false", context.OperandStack.Len())
+	}
+	want := []object.Object{
+		failing,
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.IntegerKind, Value: int64(3477)},
+		{Kind: object.BooleanKind, Value: false},
+	}
+	for index, expected := range want {
+		got, peekErr := context.OperandStack.At(index)
+		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d = %#v, %v; want %#v", index, got, peekErr, expected)
+		}
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("nested default handler left %d execution entries", interpreter.ExecutionStack.Len())
+	}
+}
+
 // TestExecuteWithOptionsDispatchesErrordictHandler verifies opt-in dispatch,
 // operand recovery, and same-transaction execution of a user handler.
 func TestExecuteWithOptionsDispatchesErrordictHandler(t *testing.T) {
