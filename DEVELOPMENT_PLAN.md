@@ -21673,6 +21673,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复运行用户已确认通过的测试，忽略 CI。
 - [x] 静态复核确认 13 个明确标记点全部使用分类包装；项目声明 Go 1.22，支持多错误 unwrap。
 - [x] 新增 copy/index/roll 实际操作符调用测试，验证其错误可由 PostScriptErrorName 分类。
+- [x] 修复 roll 测试误用合法参数 `0 -1` 的问题；按 `n j` 顺序改为 `-1 0`，确保实际触发 rangecheck；未改生产逻辑。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。**
 - 归档：`docs/plans/2026-12-24-vm-operator-language-error-classification-increment-3478.md`。
 
