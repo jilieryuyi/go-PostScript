@@ -88975,8 +88975,8 @@ func TestInitializeDictionariesInstallsStandardErrorDictionary(t *testing.T) {
 		if err != nil || !found {
 			t.Fatalf("errordict /%s lookup = %#v, found=%v, err=%v", name, handler, found, err)
 		}
-		if handler.Kind != object.ProcedureKind || handler.Children == nil {
-			t.Errorf("errordict /%s handler = %#v, want initialized procedure", name, handler)
+		if handler.Kind != object.ProcedureKind || len(handler.Children) != 1 || handler.Children[0].Kind != object.NameKind || handler.Children[0].Value != "stop" || !handler.Children[0].Executable {
+			t.Errorf("errordict /%s handler = %#v, want procedure containing executable stop", name, handler)
 		}
 	}
 	for _, entry := range errordict.Entries() {
@@ -89037,6 +89037,42 @@ func TestInitializeDictionariesAccountsForErrorDictionaryCapacityAndRollback(t *
 	}
 }
 
+
+// TestExecuteWithOptionsDefaultErrordictHandlerStopsEnclosingStopped verifies
+// that the standard error procedures use the ordinary execution-stack stop
+// operator and are caught by an enclosing stopped scope.
+func TestExecuteWithOptionsDefaultErrordictHandlerStopsEnclosingStopped(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 96)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	failing := object.Object{Kind: object.NameKind, Value: "missing-increment-3477-default-handler", Executable: true}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.ProcedureKind, Children: []object.Object{failing}},
+		{Kind: object.NameKind, Value: "stopped", Executable: true},
+	}}
+	if err := interpreter.ExecuteWithOptions(program, ExecuteOptions{DispatchErrorHandlers: true}); err != nil {
+		t.Fatalf("ExecuteWithOptions with default errordict handler: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand depth = %d, want recovered failing name and stopped result", context.OperandStack.Len())
+	}
+	gotFailing, err := context.OperandStack.At(0)
+	if err != nil || gotFailing.Kind != failing.Kind || gotFailing.Value != failing.Value {
+		t.Fatalf("recovered failing object = %#v, %v; want %#v", gotFailing, err, failing)
+	}
+	stopped, err := context.OperandStack.At(1)
+	if err != nil || stopped.Kind != object.BooleanKind || stopped.Value != true {
+		t.Fatalf("stopped result = %#v, %v; want true", stopped, err)
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("default handler left %d execution entries", interpreter.ExecutionStack.Len())
+	}
+}
 
 // TestExecuteWithOptionsDispatchesErrordictHandler verifies opt-in dispatch,
 // operand recovery, and same-transaction execution of a user handler.
