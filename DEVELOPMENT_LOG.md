@@ -13693,3 +13693,5 @@
 - Classified `neg` and `abs` minimum-int64 overflow as PostScript `rangecheck` without changing diagnostics.
 - Added two regression cases to existing `vm/vm_test.go`, checking `errors.Is`, `PostScriptErrorName`, exact message, and operand preservation.
 - No tests executed in this turn; await user feedback for `go test ./... -count=1 -v -timeout 300s`. Ignore CI results.
+
+- 修复用户反馈的 go vet 错误：`vm/vm_test.go` operand index 断言的 `%d` 缺少对应 `index` 实参；提交 `94aab42`。等待最新 main 全量测试反馈。
