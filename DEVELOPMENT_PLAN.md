@@ -22557,3 +22557,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
 - **状态：第二轮 BOS 外部文档搜索未找到合格文件；ROBUST fuzz campaign 方案已就绪但尚未执行。未修改生产代码/测试源文件。整体语言解析 100% 尚未达成。**
 - Next: obtain local results for the six documented fuzz commands; fix any finding and add deterministic regression. Continue provenance-/license-qualified BOS document search or inspect a user-supplied candidate. Do not close open evidence without qualifying bytes.
+
+## Increment 3577 — fuzz target declaration and roadmap consistency audit
+
+- [x] 核对 `docs/POSTSCRIPT_FUZZING_PLAN.md` 六个 Tier-1 fuzz target 与当前 main 测试函数声明；Lexer 三个、Parser 三个全部存在，package/name 均匹配。
+- [x] 明确该步骤仅验证 fuzz 命令目标存在，不代表执行 mutation campaign；ROBUST-01 仍待六个本地 campaign 实际运行及结果记录。
+- [x] 更新 `docs/POSTSCRIPT_FUZZING_PLAN.md`，记录目标声明核对结果。
+- [x] 更新 `docs/POSTSCRIPT_PARSING_100_PERCENT_ROADMAP.md` 当前 P0–P8 状态及四项剩余验收门槛。
+- [x] 修正 `docs/SYNTAX_SUPPORT.md` 中 Increment 3566 过时的 `local validation pending`，改为用户后续全量测试反馈已接受，同时明确不等于 PLRM 最终 conformant。
+- [x] 归档 `docs/plans/2026-12-24-fuzz-target-roadmap-reconciliation-increment-3577.md`。
+- [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
+- **状态：六个 fuzz 命令引用均有效；campaign 未执行。文档状态冲突已清理。无生产代码或测试源修改。整体 LanguageLevel 3 解析 100% 尚未达成。**
+- Next: Increment 3578，按有限 PLRM 章节逐项做 field-by-field normative difference audit，先从 §3.14.1 / Tables 3.25–3.26 开始；只在发现明确缺口时新增测试。同时继续等待六个 fuzz campaign 结果及原生 BOS 外部语料证据。
