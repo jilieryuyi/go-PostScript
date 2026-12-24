@@ -397,3 +397,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute and record all six Tier-1 fuzz campaigns on one clean, immutable `main` revision.
 - **Progress: 5/8 (62.5%). Status: MAIN/PLAN/GATE/TEST-LAYOUT RECONCILED; RUNTIME COVERAGE CLOSURE AND FUZZ EXECUTION BLOCKED BY MISSING EXECUTABLE CHECKOUT.**
 - No production or test source changes; no new test files. No local Go test, coverage, or fuzz result is claimed. CI results ignored.
+
+
+## Increment 3713 — exact test-command retry and current-main checkpoint
+- [x] Revalidated `main` after Increment 3712 documentation commits; current HEAD is `25b10233fc5fdad828fe35ce40c6821a1e4c89a4`.
+- [x] Retried the exact requested command in the execution shell: `go test ./... -json -timeout=300s`. It exited before package discovery with `pattern ./...: directory prefix / does not contain main module or its selected dependencies`; the shell working directory is `/` and contains no Go module checkout.
+- [x] Confirmed the seven existing package test files remain `lexer/lexer_test.go`, `object/dictionary_test.go`, `object/object_test.go`, `parser/parser_test.go`, and the three existing VM test files. No test-file proliferation.
+- [ ] Obtain a runnable checkout of this exact `main` revision; execute the full suite and `./coverage.sh`, recording real results and per-package coverage.
+- [ ] Add measured-gap tests only to the existing package test files until lexer/object/parser/vm each reach exactly 100.0% statement coverage.
+- [ ] Execute all six Tier-1 fuzz campaigns on one clean immutable revision.
+- **Progress: 3/6 (50%). Status: CURRENT HEAD AND TEST LAYOUT RECONCILED; REQUESTED COMMAND ATTEMPTED BUT CANNOT START WITHOUT CHECKOUT.**
+- No production/test source changes. No coverage or fuzz result is claimed. CI results ignored.
