@@ -22755,3 +22755,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep the change in existing `lexer/lexer_test.go`; no new test file and no production behavior change.
 - [ ] Await user local focused/full-suite validation; the six sustained Tier-1 mutation campaigns remain separate and pending. Ignore CI.
 - **Status: fuzz invariant added; local validation pending.**
+
+
+## Increment 3593 — Reconcile multi-object BOS reserved-byte fuzz failures
+
+- [x] Map the reported `FuzzDecodeBinaryObjectSequenceBounds/seed#7..#10` assertion to the multi-object first-record reserved-byte invariant.
+- [x] Verify the current `main` implementation rejects `topCount != 1 && payload[1] != 0` before record-boundary discovery; production fix is committed as `26699ee84e25a5c589f9a765306eaea545d74cf5`.
+- [x] Verify the current fuzz target still contains four deterministic seeds covering BOS token types 128–131 and the expected rejection.
+- [ ] User to synchronize the local checkout to the current `main` tip (which includes the production fix) and rerun the package/full test suite; reported local run is not accepted as passing.
+- [ ] If the failure persists on the synchronized tip, capture `git rev-parse HEAD`, `git status --short`, and the exact local `decodeBinaryObjectSequence` implementation before making a further code change.
+- **Status: remote source/test pair is consistent; local failure remains unresolved pending commit synchronization and retest. CI ignored.**
