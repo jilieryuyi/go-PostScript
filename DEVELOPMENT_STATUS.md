@@ -12192,3 +12192,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Shell syntax validation and actual Lexer / Parser coverage report pending Go-enabled execution.
 - [ ] Six Tier-1 mutation fuzz runs pending.
 - **Status: GATE UPDATED / COVERAGE NUMBERS UNVERIFIED / 90%.** CI ignored.
+
+
+## Increment 3667 — fuzz execution reproducibility
+- [x] Added `fuzz-tier1.sh` for sequential 30-second Tier-1 campaigns with `-parallel=1` and uncached execution.
+- [x] Script requires clean `main`, prints commit, Go version and platform, records elapsed seconds, and guards against HEAD changes.
+- [ ] Actual six-campaign output and Lexer / Parser coverage report remain pending Go-enabled execution.
+- **Status: RUNNER ADDED / ROBUST-01 OPEN / 90%.** CI ignored.
