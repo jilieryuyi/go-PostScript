@@ -10744,3 +10744,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - The reported 16 failures were all positive-length boundary cases; invalid test data pointed outside the sequence. No production decoder change.
 - Fix commit: `903d14d500e4124eab707c5bf40db22a2a63be7d`.
 - Validation pending user local full-suite feedback.
+
+
+## Increment 3516 — IMPLEMENTED / VALIDATION PENDING
+- Added exhaustive BOS raw record-type byte test for 0x00–0xff across all four encodings (1,024 combinations).
+- Checks seven-bit type decoding, Executable high-bit preservation, valid object values, and undefined object type rejection.
+- Added to existing `lexer/lexer_test.go`; no production code changes and no new test file.
+- Code commit: `e923cd4f8a8211c33ba12fafbccefd0a5f367cb9`.
+- Increment 3514 remains pending fresh local validation after its fixture correction; Increment 3515 also awaits full-suite validation.
