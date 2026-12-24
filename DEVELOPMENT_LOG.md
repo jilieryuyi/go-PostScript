@@ -14143,3 +14143,12 @@
 - Recorded Ghostscript version and upstream writeobject implementation provenance in testdata/postscript/README.md; added REFVEC-02 in docs/POSTSCRIPT_PARSING_REQUIREMENTS.md.
 - No new test file or fixture file. Go tests were not executed here; await user's local full-suite result. CI ignored.
 - CORPUS-03 remains open: generated reference vectors are not counted as native external BOS documents.
+
+
+## 2026-12-24 — Increment 3562 top-level digit dispatch test correction
+- User-reported full-suite failure isolated to ten subtests for ASCII digits in TestLexTopLevelByteDispatchExhaustive.
+- Inspected lexer.Next and scanWord: decimal digits enter parseNumber and correctly produce Integer tokens; they are not executable Name tokens.
+- Updated the exhaustive test's switch with an explicit '0'–'9' branch asserting Integer, int64(b-'0'), and exact one-byte Text.
+- Production code unchanged; existing lexer/lexer_test.go reused; no new files.
+- Commit: cc501cc06aac1b2bc1f118a45d249089922bf1ad.
+- Await user local go test ./... -count=1 -v -timeout 300s. CI ignored.
