@@ -14283,3 +14283,12 @@
 - Moved the missing native BOS document concern out of BOS-10 implementation status and retained it solely under CORPUS-03.
 - Clarified standard Binary Token support versus out-of-scope DPS extension types 147/148.
 - ROBUST-01 still needs six recorded mutation fuzz campaigns; CORPUS-03 still needs an independently authored native BOS-bearing document.
+
+
+## 2026-12-24 — Increment 3601: full-suite pass and coverage denominator correction
+
+- Accepted the user's latest `go test ./... -json -timeout=300s` pass without rerunning.
+- Reconciled the inventory to 66 traceability rows: 59 core parsing rows (ASCII 12, Parser 11, Binary Token 13, BOS 18, Mixed/API 5), plus 4 corpus, 2 reference-vector and 1 robustness rows.
+- Clarified that 59/59 implementation/test mappings are not by themselves a 100% conformance claim. The final PLRM production-by-production difference audit and real-world PS/EPS corpus acceptance remain open.
+- Native external BOS document count remains zero; do not relabel synthetic or cross-implementation vectors as native corpus.
+- Six Tier-1 mutation fuzz runs remain pending as separate ROBUST-01 gate; ordinary tests execute seeds only. CI ignored.
