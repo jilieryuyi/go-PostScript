@@ -399,3 +399,8 @@
 - Increment 3545 adds 60 deterministic ASCII85 whitespace-placement cases: six PostScript whitespace bytes before and after each of five tuple digits. It checks decoded bytes, token spelling/span/cursor and following-token continuity.
 - Reuses `lexer/lexer_test.go`; no production change or new test file. Await user validation; ignore CI.
 - This is a bounded placement matrix, not exhaustive over arbitrary whitespace sequences or all ASCII85 tuples. Overall LanguageLevel 3 conformance remains open.
+
+
+## Increment 3545 static correction
+- Corrected the Go rune-literal escape spelling in the six-byte PostScript whitespace table after source review.
+- Correction commit: `b8543bc08de95414acda38878f68d21b5d94a7b4`. User local full-suite validation remains pending.
