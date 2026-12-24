@@ -308,3 +308,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add evidence-driven tests to existing package test files until each package reaches exactly 100.0% statement coverage.
 - [ ] Run all six Tier-1 mutation fuzz campaigns on one clean immutable `main` revision.
 - **Progress: 1/4 (25%).** User-reported suite checkpoint recorded; coverage and fuzz remain unmeasured/unexecuted. No source/test changes; no CI results used.
+
+
+## Increment 3705 — regression checkpoint and remaining acceptance work
+- [x] Recorded the latest user-reported `go test ./... -json -timeout=300s` all-pass result as a regression checkpoint only.
+- [x] Confirmed that ordinary suite success is distinct from the 100.0% per-package statement-coverage gate.
+- [ ] Run `./coverage.sh` in an executable checkout of this exact main revision and capture the four actual coverage totals and uncovered ranges.
+- [ ] Add targeted cases to the existing test files only, then repeat the coverage gate until all four packages reach 100.0%.
+- [ ] Execute all six Tier-1 mutation fuzz campaigns on a clean immutable main revision.
+- **Progress: 2/5 (40%).** Checkpoint and acceptance scope recorded; coverage and fuzz remain pending. No production/test source changes; no CI results used.
+- **Execution note:** the available shell is not a checkout (working directory `/`); the exact `go test` invocation cannot discover a Go module here. The user's reported pass is retained as reported, not relabeled as an independent run.
