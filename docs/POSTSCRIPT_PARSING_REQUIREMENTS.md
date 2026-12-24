@@ -280,3 +280,9 @@ Implementation/test references below are verified against the current main-branc
 - BOS-05: offset-byte-lane test now expects the structural overlap diagnostic for offsets 0–7, matching parser validation order. Increment 3531 implementation committed; local full-suite validation pending.
 
 - BOS-04 additional evidence: fixed-point signed 32-bit Value byte lanes are now tested for all 256 byte values in every lane at scales 1, 16 and 31 across four encodings, plus signed-boundary patterns. Increment 3532 committed; local validation pending.
+
+## BOS-06 additional evidence — Increment 3533
+- Added exhaustive BOS Array Length-field regression evidence: all 65,536 unsigned 16-bit values across token encodings 128–131.
+- Zero-length arrays disregard the Value/offset field; length 1 is accepted at the exact record-region boundary; lengths 2–65,535 are rejected as out-of-range.
+- Error position and cursor rollback are checked for invalid ranges.
+- Implementation/test evidence committed in `cb4a6a6eeaf3b843214f503a8c57aed1006dea6c`; local full-suite validation pending. CI ignored.
