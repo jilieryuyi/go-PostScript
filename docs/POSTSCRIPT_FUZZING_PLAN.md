@@ -106,3 +106,6 @@ Re-fetched the current `lexer/lexer_test.go` and `parser/parser_test.go` and con
 - `FuzzParseSourcePublicAPIParity`
 
 The declarations remain in the existing consolidated module test files. No new test file was added. This re-audit verifies command/declaration consistency only; no mutation campaign was executed. ROBUST-01 remains open pending six actual sequential 30-second runs on one exact revision.
+
+## User full-suite checkpoint — current main after Increment 3663
+The user reports `go test ./... -json -timeout=300s` passed. Accept this as validation of the ordinary suite and registered fuzz seed corpora on the tested revision. This does not count as any of the six mutation-driven 30-second Tier-1 campaigns above. Keep all six campaign records pending until actual sequential runs record commit, Go version, platform, elapsed time, execution counts and corpus findings. CI results are ignored.
