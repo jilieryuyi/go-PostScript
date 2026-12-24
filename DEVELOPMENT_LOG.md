@@ -13659,3 +13659,13 @@
 - vm/vm_test.go 新增 TestRuntimeErrorWithoutSourceSpanPreservesUnderlyingErrorText。
 - 相关提交：`4ce4d71`、`3eaa231`、`e480104`。
 - 当前仅完成代码修复与静态检查；等待用户重新运行全量 Go 测试，不能将原失败反馈视为通过。
+
+
+## 2026-12-24 — RuntimeError / execution-integrity 回归二次修复
+- 用户反馈之前的错误文本兼容修复后仍观察到相同 16 个失败，代表性错误仍显示 `vm: runtime error: vm: operator replaced...`。
+- 为避免依赖 source span 是否有效或 RuntimeError.Error 的格式分支，新增内部 `executionIntegrityError`，明确标记 VM 宿主完整性违规。
+- `withRuntimeObject` 对该类型直接返回，不关联 PostScript source object；保留原始错误文本及 errors.As/errors.Is 链。
+- 将 operator callback 后检测到的 random state、context identity、guard、context stack、dictionary stack、interpreter config、execution budget integrity failures 改为该类型。
+- 在 vm/vm_test.go 新增测试，确保完整性错误不会变成 RuntimeError，即使调用 withRuntimeObject。
+- 提交：`0877501`、`b53b3f1`、`e9a1788`。
+- 当前等待用户同步最新 main 后重新运行全量 Go 测试；未声称通过。
