@@ -71,3 +71,8 @@ The `FuzzLexerArbitraryByteInputDoesNotPanic` target now runs each arbitrary byt
 ## Binary Token truncation error-origin invariant — Increment 3592
 
 The existing `FuzzLexerBinaryTokenTruncationAndBounds` now checks all 32 introducer values and every prefix of the bounded payload. Whenever scanning fails, the returned `LexError.Position` must equal the introducer origin (offset 0, line 1, column 1); merely being in-range is insufficient. Successful tokens must consume at least the introducer, and retain exact consumed-source text and cursor agreement. This is a deterministic fuzz invariant; the mutation campaign still requires a separate recorded 30-second run.
+
+
+## Latest-source diagnostic fingerprint — Increment 3595
+
+The current `main` version of `FuzzDecodeBinaryObjectSequenceBounds` reports failures using the diagnostic prefix `multi-object root reserved-byte invariant:` and includes `type`, `topCount`, `headerSize`, `payloadLen`, `firstReservedByte`, `sequence`, and `error`. A run that still reports the older text `multi-object root with nonzero first-record reserved byte:` is not executing the Increment 3594 test source. Before any further decoder edits, capture the local HEAD and verify the checked-out test file contains the new diagnostic and direct regression `TestDecodeBinaryObjectSequenceRejectsMultiObjectFirstRecordReservedByte`.
