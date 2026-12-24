@@ -15122,3 +15122,10 @@ The initial inventory note overstated the object package production-file count. 
 - Recorded as user-reported evidence only; this environment still cannot clone the repository due github.com DNS failure, so no independent local Go execution is claimed.
 - This does not establish 100% statement coverage and does not replace the six Tier-1 fuzz campaigns.
 - No production or test source changes in this checkpoint. CI results ignored.
+
+
+## 2026-12-25 — Repeat user-reported Go regression pass
+- User again reports `go test ./... -json -timeout=300s` with all tests passing.
+- Re-inspected `coverage.sh`: uncached full-suite run followed by independent 100.0% statement-coverage gates for Lexer, Object, Parser, and VM, with uncovered-function/source-range diagnostics.
+- No local Go command was executed in this runtime; prior GitHub DNS failure still prevents obtaining an executable checkout. No coverage or fuzz success is claimed.
+- Next: run coverage gate and six Tier-1 mutation campaigns when execution access is available; add tests only for measured uncovered blocks and keep them in existing module test files. CI ignored.
