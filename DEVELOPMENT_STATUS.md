@@ -124,3 +124,12 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Execute all six mutation campaigns against the same revision.
 - **Progress: 2/5 (40%). Status: STATIC CONTRACT AUDIT COMPLETE; EXECUTION BLOCKED.**
 - No independent Go tests, coverage, fuzz, or CI results are claimed. CI ignored.
+
+
+## Increment 3686 — user-reported full-suite regression checkpoint
+- [x] User reports `go test ./... -json -timeout=300s` completed with all tests passing; recorded as user-reported regression evidence.
+- [ ] Run `./coverage.sh` on an executable checkout and record lexer/object/parser/vm totals plus uncovered blocks.
+- [ ] Close measured gaps in existing test files and verify 100.0% statement coverage per package.
+- [ ] Run all six Tier-1 mutation campaigns on one immutable main revision.
+- **Progress: 1/4 (25%). Status: SUITE PASS REPORTED; COVERAGE AND MUTATION NOT MEASURED.**
+- This runtime did not independently execute the Go command; no coverage or fuzz result is claimed. CI ignored.
