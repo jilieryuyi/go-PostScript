@@ -14257,3 +14257,11 @@
 - Retained the existing input-size and iteration bounds; no production change and no new test file.
 - Commit: `72d66e30040d80a4c11f32b13cea385ee8763afa`.
 - Await local full-suite validation. This seed-level invariant does not replace the six bounded mutation campaigns. CI ignored.
+
+
+## 2026-12-24 — Increment 3597 BOS fuzz failure source-version reconciliation
+
+- Retrieved the user's exact retained failure details from the latest development conversation: eight failures in `go test ./... -json -timeout=300s`; the visible BOS cases are FuzzDecodeBinaryObjectSequenceBounds seeds #7–#9 at `lexer_test.go:14720`, all reporting the old assertion text `multi-object root with nonzero first-record reserved byte: error = <nil>, want unused-tag rejection`.
+- Re-read the current `main` decoder and fuzz target. The decoder already rejects a nonzero first-record reserved byte for multi-object roots before record-boundary discovery; the fuzz diagnostic has changed to `multi-object root reserved-byte invariant:` and includes the seed fingerprint fields.
+- The reported run is not demonstrably executing the current test source. No production code changed; duplicate guards and relaxed validation were deliberately avoided.
+- Next: obtain local `git rev-parse HEAD` and `git status --short`, synchronize to the current main tip, and rerun the local tests. No tests were executed in this environment. CI ignored.

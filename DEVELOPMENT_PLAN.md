@@ -22795,3 +22795,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Link the new test to BOS-08 and BOS-12 in the requirements traceability matrix.
 - [ ] Await user-local focused and full-suite validation; no Go tests were run in this environment.
 - **Status: extended-header tag behavior now has direct cross-encoding regression evidence; local validation pending. CI ignored.**
+
+
+## Increment 3597 — Reconcile the reported BOS fuzz failure with the current main revision
+
+- [x] Retrieve the exact user-reported failure: eight failures in `go test ./... -json -timeout=300s`; the retained examples are `FuzzDecodeBinaryObjectSequenceBounds/seed#7..#9` at `lexer_test.go:14720`, reporting the older diagnostic `multi-object root with nonzero first-record reserved byte: error = <nil>, want unused-tag rejection`.
+- [x] Re-inspect current `main` at `12740689b1a7dcd7d9fd441cecfa61a9674d4b42`: `decodeBinaryObjectSequence` contains the multi-object first-record reserved-byte preflight, and the current fuzz assertion uses the newer diagnostic prefix `multi-object root reserved-byte invariant:` with the detailed seed fingerprint.
+- [x] Confirm the failure text does not match the current committed test source; it therefore cannot be used as evidence that the current decoder guard failed.
+- [x] Keep production code unchanged; do not add duplicate guards or weaken the reserved-byte rule.
+- [ ] Obtain the local `git rev-parse HEAD` and `git status --short`, synchronize to the current main commit, then rerun the focused fuzz seed corpus and the user's normal local test command. If the current diagnostic still fails, capture the exact current-source failure before editing.
+- [ ] Continue the separate P6 task to obtain a byte-exact external LanguageLevel 2/3 PostScript file that natively mixes ASCII and binary encoding; do not count constructed fixtures as an external sample.
+- **Status: remote source/test consistency verified; local checkout revision remains unverified. No Go tests executed in this increment. CI ignored.**
