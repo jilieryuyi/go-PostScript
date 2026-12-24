@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"os"
 	"reflect"
 	"strconv"
 	"strings"
@@ -34673,5 +34674,49 @@ func TestReadWriteFileSharedFlushPartialDiscardThenDrainDataAndErrorPreservesPus
 		t.Fatalf("final state: flushes=%d Buffered=%d Discard=%d readHistory=%q readable=%q eof=%v pendingErr=%v pushback=%v canUnread=%v closed=%v; want no duplicate consumption and stable EOF",
 			stream.flushes, stream.bufferedCalls, stream.discardCalls, stream.readBytes, stream.readable,
 			file.eof, file.pendingErr, file.hasPending, file.canUnread, file.IsClosed())
+	}
+}
+
+
+func TestConvertPublicDomainSimpleEPSCorpus(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
+	if err != nil {
+		t.Fatalf("read public-domain EPS corpus: %v", err)
+	}
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatalf("parse test-simple.eps: %v", err)
+	}
+	program, err := Convert(parsed)
+	if err != nil {
+		t.Fatalf("convert test-simple.eps: %v", err)
+	}
+	if program == nil || len(program.Objects) != 9 {
+		got := 0
+		if program != nil {
+			got = len(program.Objects)
+		}
+		t.Fatalf("converted EPS objects = %d, want 9", got)
+	}
+
+	wantNames := []string{"gsave", "moveto", "lineto", "stroke", "grestore"}
+	var gotNames []string
+	for index, value := range program.Objects {
+		if value.Kind != NameKind {
+			t.Errorf("EPS object %d kind = %s, want name", index, value.Kind)
+			continue
+		}
+		if !value.Executable {
+			t.Errorf("EPS operator %q is not executable", value.Value)
+		}
+		gotNames = append(gotNames, value.Value.(string))
+		if value.Start.Offset < 0 || value.End.Offset < value.Start.Offset ||
+			value.End.Offset > len(source) ||
+			string(source[value.Start.Offset:value.End.Offset]) == "" {
+			t.Errorf("EPS object %q has invalid source span [%d,%d)", value.Value, value.Start.Offset, value.End.Offset)
+		}
+	}
+	if !reflect.DeepEqual(gotNames, wantNames) {
+		t.Fatalf("converted EPS executable names = %v, want %v", gotNames, wantNames)
 	}
 }
