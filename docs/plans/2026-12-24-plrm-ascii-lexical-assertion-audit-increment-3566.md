@@ -34,6 +34,20 @@ Complete an assertion-level audit of ASCII-01 through ASCII-12 in `docs/POSTSCRI
 - Work directly on `main`; ignore CI results.
 - Preserve consolidated module test files.
 
+## Findings and implementation update
+
+- PLRM Third Edition §3.2.2 (printed p. 27 and pp. 31–32) treats `#` as an ordinary regular name character; PostScript does not define PDF-style `#xx` decoding.
+- Lexer behavior was already correct. The file-form `token` path had a VM-only `decodeFileTokenName` post-processing step that violated scanner parity.
+- Removed that transformation in `vm/operator.go`; amended the existing VM test table to assert literal `/A#20B` and executable `A#20B` both preserve the exact name bytes.
+- Added stable requirement MIX-05. Matrix now has 66 rows; current 117 unique named test references all resolve to declarations in the consolidated Lexer/Parser/VM test files.
+- Production commit: `c96168849c518aa0a82bc7e7d0d24606b790c7f6`. Test commit: `fcc85bbdeb0d8022cd2207c75712fec902bcc8be`.
+
+## Remaining work
+
+- [ ] User local full-suite validation for the code/test commits above.
+- [ ] Continue assertion-level audit of ASCII-01 through ASCII-12 beyond name handling.
+- [ ] Identify any further cross-entry-point lexical divergence without conflating PDF and PostScript syntax.
+
 ## Status
 
-IN PROGRESS — begin with assertion audit of ASCII-01 through ASCII-12.
+IMPLEMENTED / VALIDATION PENDING — await user local full-suite feedback; CI ignored.
