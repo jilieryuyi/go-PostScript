@@ -14023,3 +14023,10 @@
 - Continued PLRM §3.2 radix integer audit with boundary values across every supported base: uint64 max−1 and uint64 max with leading zeroes.
 - Added `TestLexRadixUint64BoundaryWithLeadingZeroes` to existing `lexer/lexer_test.go`; checks parse values, token metadata and following-token continuity for 70 cases. No production code changes or new test file.
 - Test commit: `a9ffdda34f1a02c3fc98e553a18874a143058404`. Await local full-suite validation; CI ignored.
+
+
+## 2026-12-24 — Increment 3547 verification and Increment 3548 radix delimiter audit
+- User reported the latest-main local full `go test ./... -count=1 -v -timeout 300s` suite passed. Marked Increment 3547 verified within its 70-case radix uint64 boundary scope; no duplicate execution and no CI evidence used.
+- Continued PLRM §3.2 token-boundary audit with radix integer adjacency to whitespace, line endings, comments, structural delimiters, strings, literal names and ordinary adjacent name bytes.
+- Added `TestLexRadixNumberDelimiterAdjacency` to existing `lexer/lexer_test.go`. No production changes or new test file.
+- Test commits: `de09ce0ff5aacc03f7f5f7f4e682f29616cef2d4` and expectation correction `973ad4961d26e69806685f78228369a59c0fc77e`. Await local full-suite validation; CI ignored.
