@@ -2,7 +2,10 @@ package parser
 
 import (
 	"bytes"
+	"crypto/sha1"
 	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -50261,5 +50264,96 @@ func TestParseSourcePublicDomainSimpleEPSCorpus(t *testing.T) {
 	}
 	if !reflect.DeepEqual(gotNames, wantNames) {
 		t.Fatalf("EPS executable names = %v, want %v", gotNames, wantNames)
+	}
+}
+
+
+// TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs keeps the
+// checked-in corpus manifest synchronized with the exact fixture bytes. Inline
+// reference vectors are validated separately and never counted as documents.
+func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) {
+	manifestBytes, err := os.ReadFile("../testdata/postscript/manifest.json")
+	if err != nil {
+		t.Fatalf("read PostScript corpus manifest: %v", err)
+	}
+	var manifest struct {
+		SchemaVersion int `json:"schema_version"`
+		HashAlgorithm string `json:"hash_algorithm"`
+		Entries []struct {
+			Path       *string `json:"path"`
+			Kind       string  `json:"kind"`
+			Bytes      int     `json:"bytes"`
+			GitBlobSHA string  `json:"git_blob_sha1"`
+			BytesHex   string  `json:"bytes_hex"`
+		} `json:"entries"`
+		Counts struct {
+			ExternalDocuments       int `json:"external_documents"`
+			ReconstructedSamples    int `json:"reconstructed_external_samples"`
+			ReferenceVectors        int `json:"independent_reference_vectors"`
+			NativeExternalBOSFiles  int `json:"native_external_bos_documents"`
+		} `json:"counts"`
+	}
+	if err := json.Unmarshal(manifestBytes, &manifest); err != nil {
+		t.Fatalf("decode PostScript corpus manifest: %v", err)
+	}
+	if manifest.SchemaVersion != 1 || manifest.HashAlgorithm != "git-blob-sha1" {
+		t.Fatalf("manifest schema/hash algorithm = %d/%q, want 1/git-blob-sha1",
+			manifest.SchemaVersion, manifest.HashAlgorithm)
+	}
+
+	var externalDocuments, reconstructedSamples, referenceVectors int
+	for i, entry := range manifest.Entries {
+		switch entry.Kind {
+		case "external-document":
+			externalDocuments++
+		case "external-document-reconstructed-from-published-hexdump":
+			reconstructedSamples++
+		case "independent-reference-vector-not-document":
+			referenceVectors++
+		default:
+			t.Fatalf("manifest entry %d has unknown kind %q", i, entry.Kind)
+		}
+
+		if entry.Kind == "independent-reference-vector-not-document" {
+			if entry.Path != nil || entry.GitBlobSHA != "" {
+				t.Errorf("reference vector entry %d must be inline, not a fixture path/blob: %#v", i, entry)
+			}
+			vector, err := hex.DecodeString(strings.ReplaceAll(entry.BytesHex, " ", ""))
+			if err != nil {
+				t.Fatalf("decode reference vector %d: %v", i, err)
+			}
+			if len(vector) != entry.Bytes {
+				t.Errorf("reference vector %d length = %d, manifest says %d", i, len(vector), entry.Bytes)
+			}
+			continue
+		}
+
+		if entry.Path == nil || *entry.Path == "" || entry.GitBlobSHA == "" {
+			t.Fatalf("document entry %d is missing path/blob identity: %#v", i, entry)
+		}
+		data, err := os.ReadFile("../" + *entry.Path)
+		if err != nil {
+			t.Fatalf("read corpus fixture %q: %v", *entry.Path, err)
+		}
+		if len(data) != entry.Bytes {
+			t.Errorf("%s size = %d, manifest says %d", *entry.Path, len(data), entry.Bytes)
+		}
+		header := []byte(fmt.Sprintf("blob %d\x00", len(data)))
+		hashed := sha1.Sum(append(header, data...))
+		gotBlobSHA := hex.EncodeToString(hashed[:])
+		if gotBlobSHA != entry.GitBlobSHA {
+			t.Errorf("%s Git blob SHA-1 = %s, manifest says %s", *entry.Path, gotBlobSHA, entry.GitBlobSHA)
+		}
+	}
+	if externalDocuments != manifest.Counts.ExternalDocuments ||
+		reconstructedSamples != manifest.Counts.ReconstructedSamples ||
+		referenceVectors != manifest.Counts.ReferenceVectors ||
+		manifest.Counts.NativeExternalBOSFiles != 0 {
+		t.Errorf("manifest counts disagree: entries external=%d reconstructed=%d references=%d; counts=%#v",
+			externalDocuments, reconstructedSamples, referenceVectors, manifest.Counts)
+	}
+	if externalDocuments != 2 || reconstructedSamples != 1 || referenceVectors != 1 {
+		t.Errorf("corpus inventory = external %d, reconstructed %d, references %d; want 2/1/1",
+			externalDocuments, reconstructedSamples, referenceVectors)
 	}
 }
