@@ -442,3 +442,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured gaps in existing module test files until all four packages reach 100.0% statement coverage.
 - [ ] Execute all six Tier-1 mutation fuzz campaigns on one immutable `main` revision.
 - **Progress: 5/8 (62.5%).** Coverage measurement and runtime fuzzing remain pending; no coverage percentage or test execution success is inferred. CI ignored.
+
+
+## Increment 3718 — latest-main artifact audit
+- [x] Latest inspected `main` HEAD: `4cea683dc6996516c30feaa41f0fbb1f3844c2c9`.
+- [x] Complete recursive tree contains 2,920 tracked entries; no committed coverprofile or generated package coverage report is present.
+- [x] Re-read the current coverage gate: uncached full suite plus exact 100.0% statement coverage for lexer/object/parser/vm, with uncovered function/source-block diagnostics.
+- [x] Re-read the six-target Tier-1 fuzz runner and confirmed its clean-tree, immutable-HEAD, sequential execution, and corpus-preservation checks.
+- [x] Retried shallow clone; DNS resolution for `github.com` failed before checkout. Go 1.23.2 exists, but there is no module checkout to execute.
+- [ ] Obtain runnable checkout; execute the full suite and `./coverage.sh`; record all four measured totals and uncovered blocks.
+- [ ] Close measured gaps in existing module test files only; achieve 100.0% for all four implementation packages.
+- [ ] Execute six Tier-1 fuzz campaigns on one immutable `main` revision.
+- **Progress: 6/9 (66.7%).** Static audit complete; measured coverage and runtime fuzz remain blocked. No coverage percentage or test success is inferred. CI ignored.
