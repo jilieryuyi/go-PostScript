@@ -10737,3 +10737,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - index 非整数索引及 roll 非整数 j/n 操作数现分类为 ErrTypeCheck，保留原诊断文本。
 - 既有 vm/vm_test.go 增加 index 与 roll 三个错误位置用例，验证错误名、错误链、诊断文本及 operand stack 原子性。
 - malformed integer payload 仍保持原宿主错误行为；本轮未运行 Go 测试，等待用户最新 main 全量反馈，CI 忽略。
+
+
+## Increment 3494 — VERIFIED / 100%
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行。
+- index 的非整数索引和 roll 的非整数 j/n 参数均分类为 typecheck；三种错误位置及 operand stack 原子性回归通过。
+
+## Increment 3495 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%
+- not 对非 boolean/integer 类型操作数、bitshift 对非整数值/移位量操作数现分类为 ErrTypeCheck，保留既有诊断文本。
+- 既有 vm/vm_test.go 增加 not 与 bitshift 三个类型错误回归，检查错误链、错误名称、诊断文本及 operand stack 原子性。
+- malformed payload 路径维持原有宿主错误语义；本轮未运行 Go 测试，等待用户反馈，CI 忽略。
