@@ -10368,3 +10368,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] User reported `go test ./... -count=1 -v -timeout 300s` passed in full.
 - [x] Accept Increments 3517, 3518, and 3519 as locally validated.
 - [x] No test rerun performed; CI results ignored.
+
+
+## Increment 3521 — BOS object-record type/executable byte domain
+- [x] Exhaust all 256 first record-byte values across four BOS encodings (1,024 combinations).
+- [x] Verify supported object types, undefined type rejection, and decoded executable flag.
+- [x] Assert lexical error position and cursor rollback for undefined types.
+- [x] Reuse `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user local full-suite validation; no Go tests run. Ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
+- Code commit: `dd327576a532342ee3d390a802d11cd4c21d2b09`.
+- Plan: `docs/plans/2026-12-24-bos-record-type-byte-domain-increment-3521.md`.
