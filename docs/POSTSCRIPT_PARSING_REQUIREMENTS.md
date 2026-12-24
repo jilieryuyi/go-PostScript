@@ -90,8 +90,8 @@ Implementation/test references below are verified against the current main-branc
 | CORPUS-01 | Public-domain real ASCII PS/EPS corpus, provenance and parser assertions | `testdata/postscript/doretree.ps`, `testdata/postscript/test-simple.eps`; corpus README and parser tests | tested for available ASCII corpus |
 | CORPUS-02 | Native external mixed ASCII/Binary Token document corpus | `lcd_binary.ps` (52-byte native mixed ASCII + type-146 binary-token sample; provenance recorded in corpus docs) | tested sample exists; broader independent corpus still desirable |
 | CORPUS-03 | Native external BOS-containing LanguageLevel 2/3 document | No qualifying external sample identified; synthetic fixtures are not counted | open-evidence; Increment 3497 source/provenance search and fallback strategy |
-| CORPUS-04 | Reproducible corpus manifest with source, license, hash and expected parse assertions | `testdata/postscript/manifest.json`; `parser/parser_test.go:TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs` | implemented; source/rights/test/assertion metadata, fixture path confinement and duplicate paths now checked; local full-suite validation pending |
-| REFVEC-01 | Cross-implementation BOS reference vector, including header, top-level tag, non-executable integer object, integer value and exact byte consumption | `parser/parser_test.go:TestParseBinaryObjectSequencePreservesTagMetadata`; independent PSCatLabs/pscat `tests/binobj.rs:bytes_for_a_known_object` at commit `cea3fdc0f357480aefc929c267d68c99aa380f58` | tested; user-reported full-suite validation pending for new manifest integrity test; reference vector only, not a real-world corpus file |
+| CORPUS-04 | Reproducible corpus manifest with source, license, hash and expected parse assertions | `testdata/postscript/manifest.json`; `parser/parser_test.go:TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs` | verified; source/rights/test/assertion metadata, fixture path confinement and duplicate paths checked; latest user full-suite feedback passed |
+| REFVEC-01 | Cross-implementation BOS reference vectors for big-endian and little-endian normal headers, top-level tag, non-executable integer object, integer value and exact byte consumption | `parser/parser_test.go:TestParseBinaryObjectSequencePreservesTagMetadata`; independent PSCatLabs/pscat `tests/binobj.rs:bytes_for_a_known_object` at commit `cea3fdc0f357480aefc929c267d68c99aa380f58` | two byte-exact inline vectors (types 0x80 and 0x81); vectors are not real-world corpus files |
 | ROBUST-01 | Bounded nesting/materialization, deterministic malformed-input failure and fuzz robustness | Parser depth/preflight, BOS expansion budget, existing fuzz targets | tested baseline; final corpus/fuzz closure remains in P7 |
 
 ## F. Explicit exclusions
@@ -126,3 +126,9 @@ Implementation/test references below are verified against the current main-branc
 - The existing manifest integrity regression now rejects missing source/rights metadata, missing parser-test or expected-assertion entries, non-parser test references, fixture paths outside `testdata/postscript/`, traversal/backslash paths, and duplicate fixture paths.
 - Existing byte-length, Git blob SHA-1, inline reference vector and category-count checks remain in place.
 - Code commit: `341341b65845a17b88f069d178322a3c0c8b311a`. Full-suite validation pending user feedback.
+
+## Increment 3508 evidence update
+- Added an independent little-endian normal-header BOS vector emitted by PSCatLabs/pscat format 2, complementing the existing big-endian format 1 vector.
+- Both vectors assert token type, tag, top-level count, total size, integer object type/attributes/value through Lexer and Parser.
+- The manifest now records two inline reference vectors; native external BOS document count remains zero.
+- Code commits: 6a9c08e45d8c582c49c55493f2c67ed5205afdfd, 24750d74159d947be4ed06b1314ed01dc245a170, 978685f574af4f098f9303e08b698b237a12b727. Increment 3508 awaits user test feedback.
