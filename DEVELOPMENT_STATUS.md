@@ -656,3 +656,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured gaps in the existing seven test files only; require 100.0% for every core package.
 - [ ] Run six Tier-1 fuzz campaigns after coverage closure.
 - **Progress: test checkpoint accepted; measured coverage and fuzz remain pending because no executable checkout/runner is available.** No source/test changes. CI ignored.
+
+
+## Increment 3741 — fresh checkout retry
+- [x] Starting main HEAD: 1f7030363d851cf69d9b1c6490a77c4a9baef46a.
+- [x] User reports go test ./... -json -timeout=300s passed all tests; this remains user-reported feedback.
+- [x] Searched local workspace/temp paths for an existing repository checkout; none found.
+- [x] Retried shallow clone from GitHub; DNS resolution failed before checkout. Go 1.23.2 is installed, but no source checkout exists to run the command.
+- [ ] Run coverage.sh on exact main; capture independent percentages and zero-count blocks for lexer/object/parser/vm.
+- [ ] Close measured gaps in the existing seven test files only, then run six Tier-1 fuzz campaigns.
+- **Progress: normal test pass reported by user; coverage/fuzz remain unverified due to checkout network failure.** No source/test changes. CI ignored.
