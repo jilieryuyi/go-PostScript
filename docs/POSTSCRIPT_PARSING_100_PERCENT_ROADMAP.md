@@ -509,3 +509,11 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - No production change and no new test file. Local validation is pending user feedback; CI is ignored.
 - BOS-05 remains assertion-audited for byte offsets/ranges. This increment does not close native external BOS corpus evidence (BOS-10/CORPUS-03), sustained fuzz campaign (ROBUST-01), or final clause-level conformance for all 66 requirements.
 - **Status: IMPLEMENTED / VALIDATION PENDING (90%).** Next: await the user's local full-suite result; then continue the finite PLRM gap audit, prioritizing any remaining true syntax/grammar omissions over runtime-only semantics.
+
+
+## 2026-12-24 — Increment 3585 BOS executable attribute matrix fixture
+
+- PLRM Third Edition §3.14: the first byte of each BOS object stores literal/executable in its high-order bit; the second byte is unused and must be zero. The structured-output Tag exception is limited to the single-object top-level representation.
+- Hardened existing `lexer/lexer_test.go::TestLexBOSObjectExecutableAttributeMatrix`: executable state is written to `record[0]`; `record[1]` is explicitly zeroed and asserted before serialization.
+- The production decoder continues rejecting non-zero unused Tag bytes. No new test file or production behavior change.
+- **FIX APPLIED / LOCAL VALIDATION PENDING.** Await user-reported full-suite result. CI ignored.
