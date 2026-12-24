@@ -23257,3 +23257,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
 - Plan archive: docs/plans/2026-12-24-vm-deep-composite-mismatch-eof-increment-3646.md.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+## Validation note — composite dictionary delimiter correction
+- Code review found that the mixed-composite scanner regression cases must encode PostScript dictionaries with the two-byte delimiters `<<` and `>>`; single `<` and `>` are hex-string / invalid-close syntax, not dictionary delimiters.
+- Corrected the existing Increment 3644 and 3645 scanner cases and the Increment 3646 mismatch/EOF cases in `vm/vm_test.go` to use `<<` / `>>`.
+- The corrected tests are now awaiting user-reported full-suite validation on the current main revision. Historical CI results remain ignored.
