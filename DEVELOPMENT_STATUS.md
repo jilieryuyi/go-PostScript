@@ -40,3 +40,12 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Obtain a Go-enabled checkout and run `./coverage.sh`; record measured totals and uncovered blocks for lexer, object, parser, and vm.
 - **Progress: 2/4 (50%).**
 - No code or test changes are claimed in this increment. The environment still cannot provide a local Go execution/coverage measurement; 100% coverage is not claimed. CI ignored.
+
+## Increment 3680 — full-suite checkpoint
+- [x] User reports `go test ./... -json -timeout=300s` passed on current `main` (2026-12-25).
+- [x] Counted as ordinary tests and registered fuzz seed-corpus validation only.
+- [ ] Obtain an executable Go checkout and run `./coverage.sh`; record measured statement coverage and uncovered source blocks for lexer, object, parser, vm.
+- [ ] Add targeted cases to existing package test files, avoiding unnecessary new files.
+- [ ] Execute all six Tier-1 mutation campaigns on one immutable revision and record results.
+- **Progress: 2/5 (40%).**
+- This environment's GitHub connector can inspect/update repository text but cannot execute the repository's Go commands; no local test, coverage, or fuzz execution is claimed. The reported pass does not establish 100% coverage. CI ignored.
