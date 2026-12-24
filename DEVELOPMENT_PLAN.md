@@ -23087,8 +23087,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Replace the contradictory NaN/Inf acceptance expectation with explicit rejection cases.
 - [x] Preserve regression coverage for positive and negative zero, Real atom kinds, and source-span propagation.
 - [x] Reuse parser/parser_test.go; no production change or new test file.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` on this revision.
-- **Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.**
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on the current main revision.
+- **Status: VERIFIED / 100%. CI ignored.**
 
 
 ## Increment 3622 — Opaque-payload CRLF fixture correction
@@ -23096,5 +23096,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Correct the expected location to line 3, column 1 because the trailing LF is distinct from the CRLF inside the opaque payload.
 - [x] Preserve coverage for CRLF split across the payload boundary.
 - [x] Reuse lexer/lexer_test.go; no production change or new test file.
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on the current main revision.
+- **Status: VERIFIED / 100%. CI ignored.**
+
+
+## Increment 3623 — Atomic token-to-object conversion matrix
+- [x] Add table-driven coverage for every supported atomic lexer token kind.
+- [x] Cover malformed payload types and structurally invalid atom tokens.
+- [x] Assert object kind, payload, executable attribute, and failure atomicity.
+- [x] Reuse object/object_test.go; no production change or new test file.
 - [ ] Await user-reported `go test ./... -json -timeout=300s`.
 - **Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.**
