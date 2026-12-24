@@ -10951,3 +10951,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - User-reported failure was an incorrect test expectation, not a lexer defect: ASCII85 token ended at offset 9 before the trailing separator, while the assertion expected `len(source)-2` (offset 10).
 - Updated normal-token Text/End.Offset/Cursor and overflow cursor expectation to `len(source)-3`.
 - Full 72,250 pairwise combinations retained. Fix commit: `b6981ca034d0324c5c40377ca57b62d6ae0c77a9`.
+
+
+## Latest user-reported test failures — corrections committed, validation pending
+- Literal String escaped-CR fixture now distinguishes escaped CR data from a following independent CR line ending.
+- ASCII85 pairwise and whitespace tests derive expected token end from the `~>` terminator rather than a magic length subtraction.
+- ASCII85 five-character tuple `87cUR` now correctly expects `Hell` (four decoded bytes), not `Hello`.
+- Commits: `b76e03bd`, `a1500690`. No test execution claimed; await user validation.
