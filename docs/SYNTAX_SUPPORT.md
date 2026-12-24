@@ -807,3 +807,30 @@ Normative source: Adobe, *PostScript Language Reference*, Third Edition, §3.14.
 - Preserve this as an explicit VM roadmap item. A future VM implementation must snapshot the active allocation mode before BOS composite materialization and apply it consistently to the root array, subsidiary arrays and strings.
 - No production code or test source changes in this increment; no unsupported claim that local/global VM semantics pass.
 
+
+## Increment 3582 — PLRM §3.14.2 shared object-graph identity audit
+
+Normative source: Adobe, *PostScript Language Reference*, Third Edition, §3.14.2 (pp. 166–167): string/array records carry offsets into shared BOS data regions; multiple references to the same composite value and recursive arrays are permitted; multiple name objects referring to the same string value are explicitly encouraged.
+
+### Array identity and cycles
+
+- Lexer preserves array reference descriptors as `(offset, length)` rather than recursively copying the graph.
+- Parser expands reachable records with a path-local cycle detector; cycle-closing edges remain array nodes and are subject to the same depth limit.
+- `object.Convert` keys its BOS array identity cache by `(sequence pointer, offset, length)`, publishes an empty `*object.Array` before converting children, and closes recursive references onto that placeholder.
+- Per-object executable attributes remain on each `object.Object`; shared array value identity is carried by the shared `*object.Array` payload.
+- Existing evidence includes `TestParseBinaryObjectSequenceSupportsSharedAndMutualArrayReferences`, `TestParseBinaryObjectSequenceRecursiveArrayReference`, `TestParseBOSArrayReferenceGraphsEndToEnd`, `TestInterpreterPreservesBOSSharedArrayIdentity`, `TestInterpreterPreservesBOSRecursiveAndSharedArrayMutation`, and `TestConvertScopesBOSArrayIdentityCacheToOwningSequence`.
+
+### String character-data identity boundary
+
+- `decodeBinaryObjectSequence` currently resolves type-5 string offsets immediately to Go `string` contents (`obj.Value = string(payload[offset:offset+length])`). The `BinaryObject` payload does not retain the original string offset/length reference as identity metadata.
+- Parser atom nodes retain the string contents; `object.Convert` produces `StringKind` objects with Go string payloads. The conversion context has a BOS array identity cache, but no corresponding string-reference identity cache.
+- `normalizeRuntimeObject` turns each Go string payload into a fresh `object.String`. Therefore two distinct BOS string records that refer to the same non-empty character-data range will currently become separate runtime string backing objects.
+- PLRM §3.14.2 permits multiple references to the same composite value and explicitly encourages multiple name objects to refer to the same string value. The current representation therefore does not demonstrate preservation of shared BOS string backing identity.
+
+### Classification and next action
+
+- This does not invalidate lexical decoding of each string's bytes, offset, length or bounds; those remain covered by BOS-05 tests.
+- It is a Parser/Object/VM composite-value identity question, not a grammar/token-recognition gap. Do not alter the 66-row syntax denominator or claim the VM semantics are conformant.
+- Track as an explicit object-model gap. Before changing representation, add a minimal two-string same-offset BOS fixture and establish the observable alias behavior expected by the PLRM; then preserve reference metadata through Lexer → Parser → object conversion and test `put` mutation visibility.
+- No production code or test source changed in this audit.
+
