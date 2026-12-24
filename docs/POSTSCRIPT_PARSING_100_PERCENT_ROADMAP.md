@@ -145,7 +145,7 @@
 - Root cause was test-only uint16 total-size wrap in `bosNormal` for lengths 65,524–65,535 (the header + 8-byte record + character data exceeds the normal-header limit); the production decoder's “sequence length is smaller than its header” rejection was correct for the malformed fixture.
 - No production parser behavior changed. The exhaustive matrix still covers all 65,536 string lengths across BOS token types 128–131.
 - Code commit: `6f325765dda7f1662db1bb00096fd5d212217e58`; increment-plan update: `2ceeff4976bdecf116847eefb7416a52633ee9fd`.
-- Increment 3512 remains implemented / fixture corrected / local full-suite validation pending. Do not mark complete until user reports the local full suite result.
+- Increment 3512 is VERIFIED after the user reported the latest main full suite passed; the corrected extended-header fixture is included in that validation.
 - Overall language parsing coverage is not yet 100%; native external BOS documents remain unverified (count 0), and P5–P8 evidence closure remains open.
 
 
