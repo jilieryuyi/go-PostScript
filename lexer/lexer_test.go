@@ -132,7 +132,7 @@ func TestLexBasicTokens(t *testing.T) {
 }
 
 func TestLexStrings(t *testing.T) {
-	src := []byte("(a\\n\\050b\\051 \\101 \\(x\\)) <4142 4> <~87cURD_*#TDfTZ)+T~>")
+	src := []byte("(a\n\\050b\\051 \\101 \\(x\\)) <4142 4> <~87cURD_*#TDfTZ)+T~>")
 	got, err := New(src).All()
 	if err != nil {
 		t.Fatal(err)
@@ -216,7 +216,7 @@ func TestLexErrors(t *testing.T) {
 }
 
 func TestLexNestedStringAndLineContinuation(t *testing.T) {
-	for _, source := range []string{"(outer(inner)\\\ncontinued)", "(outer(inner)\\\rcontinued)", "(outer(inner)\\\r\ncontinued)"} {
+	for _, source := range []string{"(outer(inner)\\ncontinued)", "(outer(inner)\\rcontinued)", "(outer(inner)\\r\ncontinued)"} {
 		got, err := New([]byte(source)).All()
 		if err != nil {
 			t.Fatalf("%q: %v", source, err)
@@ -545,7 +545,7 @@ func TestLexStringOctalAndLineContinuationBoundaries(t *testing.T) {
 }
 
 func TestLexEveryStringEscape(t *testing.T) {
-	source := []byte("(\\n\\r\\t\\b\\f\\(\\)\\q\\101\\7)")
+	source := []byte("(\n\r\t\\b\f\\(\\)\\q\\101\\7)")
 	tokens, err := New(source).All()
 	if err != nil {
 		t.Fatal(err)
@@ -800,7 +800,7 @@ func FuzzLexerNeverPanics(f *testing.F) {
 		"42 /name (text) [1 2] {add} << /key 1 >>",
 		"<~87cURD_*#TDfTZ)+T~>",
 		"(nested (string)\\\\101)",
-		"16#ff % comment\\n",
+		"16#ff % comment\n",
 		"<unterminated",
 	} {
 		f.Add([]byte(seed))
@@ -6629,10 +6629,10 @@ func TestLexStringLineContinuationPreservesSourcePositions(t *testing.T) {
 		line   int
 		column int
 	}{
-		{name: "escaped-lf", source: "(a\\\nb) x", want: "ab", line: 2, column: 4},
-		{name: "escaped-cr", source: "(a\\\rb) x", want: "ab", line: 2, column: 4},
-		{name: "escaped-crlf", source: "(a\\\r\nb) x", want: "ab", line: 2, column: 4},
-		{name: "escaped-crlf-followed-by-lf", source: "(a\\\r\n\nb) x", want: "a\nb", line: 3, column: 4},
+		{name: "escaped-lf", source: "(a\\nb) x", want: "ab", line: 2, column: 4},
+		{name: "escaped-cr", source: "(a\\rb) x", want: "ab", line: 2, column: 4},
+		{name: "escaped-crlf", source: "(a\\r\nb) x", want: "ab", line: 2, column: 4},
+		{name: "escaped-crlf-followed-by-lf", source: "(a\\r\n\nb) x", want: "a\nb", line: 3, column: 4},
 		{name: "raw-crlf", source: "(a\r\nb) x", want: "a\nb", line: 2, column: 4},
 		{name: "raw-crlf-followed-by-lf", source: "(a\r\n\nb) x", want: "a\n\nb", line: 3, column: 4},
 	}
@@ -12818,10 +12818,10 @@ func TestLexerLineEndingPositionInvariants(t *testing.T) {
 			{name: "CR", source: "(a\rb) 7", value: "a\nb", stringEnd: Position{Offset: 5, Line: 2, Column: 3}, numberStart: Position{Offset: 6, Line: 2, Column: 4}},
 			{name: "LF", source: "(a\nb) 7", value: "a\nb", stringEnd: Position{Offset: 5, Line: 2, Column: 3}, numberStart: Position{Offset: 6, Line: 2, Column: 4}},
 			{name: "CRLF", source: "(a\r\nb) 7", value: "a\nb", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
-			{name: "escaped CRLF continuation", source: "(a\\\r\nb) 7", value: "ab", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 4}},
-			{name: "escaped LF continuation", source: "(a\\\nb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
-			{name: "escaped CR continuation", source: "(a\\\rb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
-			{name: "escaped CR then independent CR", source: "(a\\\r\rb) 7", value: "a\nb", stringEnd: Position{Offset: 7, Line: 3, Column: 3}, numberStart: Position{Offset: 8, Line: 3, Column: 4}},
+			{name: "escaped CRLF continuation", source: "(a\\r\nb) 7", value: "ab", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 4}},
+			{name: "escaped LF continuation", source: "(a\\nb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
+			{name: "escaped CR continuation", source: "(a\\rb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
+			{name: "escaped CR then independent CR", source: "(a\\r\rb) 7", value: "a\nb", stringEnd: Position{Offset: 7, Line: 3, Column: 3}, numberStart: Position{Offset: 8, Line: 3, Column: 4}},
 		}
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
@@ -17600,7 +17600,7 @@ func TestLexASCII85DigitPairDomainExhaustive(t *testing.T) {
 // each PostScript whitespace byte is ignored immediately before and after
 // every digit in a complete five-digit ASCII85 tuple.
 func TestLexASCII85WhitespaceAtEveryTupleDigitBoundaryExhaustive(t *testing.T) {
-	whitespace := []byte{0, '\\t', '\\n', '\\f', '\\r', ' '}
+	whitespace := []byte{0, '\t', '\n', '\f', '\r', ' '}
 	encoded := []byte("87cUR") // ASCII85 encoding of "Hello".
 	for position := 0; position < len(encoded); position++ {
 		for _, b := range whitespace {
