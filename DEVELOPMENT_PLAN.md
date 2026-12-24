@@ -23525,3 +23525,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Validate `sh -n coverage.sh` and execute the gate in a Go-enabled checkout; actual Lexer / Parser percentages remain unknown.
 - [ ] Execute and record all six Tier-1 mutation fuzz campaigns; ordinary suite success does not close them.
 - **Status: UNCACHED COVERAGE GATE IMPLEMENTED / SHELL AND PACKAGE MEASUREMENTS PENDING / 90%.** CI ignored.
+
+
+## Increment 3667 — reproducible Tier-1 fuzz runner
+- [x] Added `fuzz-tier1.sh` to execute all six existing Tier-1 targets sequentially with 30-second mutation windows and one worker.
+- [x] Runner enforces clean `main`, prints revision/toolchain/platform metadata, times each campaign, and checks revision stability.
+- [ ] Validate shell syntax and execute all six campaigns on a Go-enabled clean checkout; preserve execution/corpus output.
+- [ ] Continue to obtain real Lexer and Parser coverage diagnostics from `./coverage.sh`.
+- **Status: FUZZ RUNNER IMPLEMENTED / CAMPAIGNS AND COVERAGE NOT YET EXECUTED / 90%.** CI ignored.
