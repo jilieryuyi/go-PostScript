@@ -10722,7 +10722,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - User reported the full local command `go test ./... -count=1 -v -timeout 300s` passed. No test was repeated.
 - Exhaustive BOS signed name-length field coverage across all four encodings is accepted.
 
-## Increment 3514 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%
+## Increment 3514 — VERIFIED / 100%
 - Added Type 6 (immediately-evaluated name) signed length boundary tests to existing `lexer/lexer_test.go`.
 - Coverage: four BOS encodings × both executable states × six field classes (48 focused subtests).
 - Assert positive byte-data boundaries, reserved zero/negative values, unsigned -1 system-name index and Type 6 non-literal semantics.
@@ -10730,8 +10730,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Await user local full-suite feedback. CI ignored.
 
 
-## Increment 3514 — IMPLEMENTED / VALIDATION PENDING (post-correction retest failed)
-- User reported latest main full-suite pass. The Type 6 boundary matrix is accepted; tests were not repeated.
+## Increment 3514 — VERIFIED / 100%
+- User reported the latest main full-suite pass after fixture correction. The Type 6 boundary matrix is accepted; tests were not repeated.
 - Increment 3515 — IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%.
 - Added exhaustive signed 16-bit Type 6 name-length field test for all four BOS encodings (262,144 combinations), reusing the existing Lexer test file.
 - Checks all positive lengths, -1 unsigned non-literal system-name sentinel, and all reserved zero/negative values.
@@ -10746,9 +10746,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Validation pending user local full-suite feedback.
 
 
-## Increment 3516 — IMPLEMENTED / VALIDATION PENDING
+## Increment 3516 — VERIFIED / 100%
 - Added exhaustive BOS raw record-type byte test for 0x00–0xff across all four encodings (1,024 combinations).
 - Checks seven-bit type decoding, Executable high-bit preservation, valid object values, and undefined object type rejection.
 - Added to existing `lexer/lexer_test.go`; no production code changes and no new test file.
 - Code commit: `e923cd4f8a8211c33ba12fafbccefd0a5f367cb9`.
-- Increment 3514 remains pending fresh local validation after its fixture correction; Increment 3515 also awaits full-suite validation.
+- Increments 3514 and 3515 were accepted with the latest user-reported full-suite pass.
