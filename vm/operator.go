@@ -4920,7 +4920,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 	}
 	if err := target.PutRange(0, decoded); err != nil {
 		if target.Access() != object.ReadWrite {
-			return postScriptLanguageError(ErrInvalidAccess, "vm: readhexstring: invalidaccess: %v", err)
+			return postScriptLanguageErrorWithCause(ErrInvalidAccess, err, "vm: readhexstring: invalidaccess: %v", err)
 		}
 		return err
 	}
@@ -5113,7 +5113,7 @@ func operatorReadString(c *ExecutionContext) error {
 	}
 	if err := target.PutRange(0, data); err != nil {
 		if target.Access() != object.ReadWrite {
-			return postScriptLanguageError(ErrInvalidAccess, "vm: readstring: invalidaccess: %v", err)
+			return postScriptLanguageErrorWithCause(ErrInvalidAccess, err, "vm: readstring: invalidaccess: %v", err)
 		}
 		return err
 	}
@@ -5211,7 +5211,7 @@ func operatorReadLine(c *ExecutionContext) error {
 	}
 	if err := target.PutRange(0, line); err != nil {
 		if target.Access() != object.ReadWrite {
-			return postScriptLanguageError(ErrInvalidAccess, "vm: readline: invalidaccess: %v", err)
+			return postScriptLanguageErrorWithCause(ErrInvalidAccess, err, "vm: readline: invalidaccess: %v", err)
 		}
 		return err
 	}
