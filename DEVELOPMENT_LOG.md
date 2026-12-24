@@ -15160,3 +15160,10 @@ The initial inventory note overstated the object package production-file count. 
 - GitHub API access allowed repository/document inspection, but the execution shell has no repository checkout and Git transport cannot resolve `github.com`; no Go test, coverage, or fuzz command could be run here.
 - The user's previously reported full-suite pass remains user-reported regression evidence only; it is not treated as independent verification or proof of 100% coverage.
 - No production/test source changes. CI results ignored.
+
+
+## 2026-12-25 — Increment 3713: exact Go test command retry
+- Revalidated current `main` checkpoint before this log update: `25b10233fc5fdad828fe35ce40c6821a1e4c89a4`.
+- Retried `go test ./... -json -timeout=300s` in the execution shell. It failed before package discovery because the shell starts at `/` and no repository/module checkout is mounted: `pattern ./...: directory prefix / does not contain main module or its selected dependencies`.
+- Reconfirmed the package test layout is seven existing files across lexer/object/parser/vm; no extra test files were created.
+- No source/test changes, no test pass or coverage percentage claimed. A runnable checkout remains necessary for coverage-driven test additions and the six Tier-1 fuzz campaigns. CI results ignored.
