@@ -10524,3 +10524,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Corrected expected ASCII85 token end/cursor from `len(source)-2` to `len(source)-3`, excluding the whitespace separator after `~>`.
 - [ ] Await user local full-suite validation; no tests rerun.
 - Fix commit: `b6981ca034d0324c5c40377ca57b62d6ae0c77a9`.
+
+
+## Lexer test-oracle correction follow-up
+- [x] Corrected escaped-CR literal-string expected decoded bytes and physical line/column positions.
+- [x] Replaced ASCII85 token boundary arithmetic with end-marker-derived offsets and improved diagnostics.
+- [x] Corrected the five-digit `87cUR` expected payload from `Hello` to `Hell`.
+- [ ] Await user local full-suite validation; no tests rerun.
+- Commits: `b76e03bd`, `a1500690`.
