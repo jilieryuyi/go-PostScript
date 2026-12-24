@@ -22966,3 +22966,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported `go test ./... -json -timeout=300s` result for this source revision.
 - Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.
 - Plan archive: `docs/plans/2026-12-24-file-token-high-byte-name-boundary-increment-3611.md`.
+
+
+### Increment 3611 implementation refinement
+- [x] Remove the additional ASCII-only `first < 0x80` gate from atomic-token classification; the shared start-byte predicate is now authoritative.
