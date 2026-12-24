@@ -6629,10 +6629,10 @@ func TestLexStringLineContinuationPreservesSourcePositions(t *testing.T) {
 		line   int
 		column int
 	}{
-		{name: "escaped-lf", source: "(a\\nb) x", want: "ab", line: 2, column: 4},
-		{name: "escaped-cr", source: "(a\\rb) x", want: "ab", line: 2, column: 4},
-		{name: "escaped-crlf", source: "(a\\r\nb) x", want: "ab", line: 2, column: 4},
-		{name: "escaped-crlf-followed-by-lf", source: "(a\\r\n\nb) x", want: "a\nb", line: 3, column: 4},
+		{name: "escaped-n produces LF data", source: "(a\\nb) x", want: "a\nb", line: 1, column: 8},
+		{name: "escaped-r produces CR data", source: "(a\\rb) x", want: "a\rb", line: 1, column: 8},
+		{name: "escaped-crlf continuation", source: "(a\\\r\nb) x", want: "ab", line: 2, column: 4},
+		{name: "escaped-crlf-followed-by-lf", source: "(a\\\r\n\nb) x", want: "a\nb", line: 3, column: 4},
 		{name: "raw-crlf", source: "(a\r\nb) x", want: "a\nb", line: 2, column: 4},
 		{name: "raw-crlf-followed-by-lf", source: "(a\r\n\nb) x", want: "a\n\nb", line: 3, column: 4},
 	}
@@ -12818,8 +12818,8 @@ func TestLexerLineEndingPositionInvariants(t *testing.T) {
 			{name: "CR", source: "(a\rb) 7", value: "a\nb", stringEnd: Position{Offset: 5, Line: 2, Column: 3}, numberStart: Position{Offset: 6, Line: 2, Column: 4}},
 			{name: "LF", source: "(a\nb) 7", value: "a\nb", stringEnd: Position{Offset: 5, Line: 2, Column: 3}, numberStart: Position{Offset: 6, Line: 2, Column: 4}},
 			{name: "CRLF", source: "(a\r\nb) 7", value: "a\nb", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
-			{name: "escaped CRLF continuation", source: "(a\\r\nb) 7", value: "ab", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 4}},
-			{name: "escaped LF continuation", source: "(a\\nb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
+			{name: "escaped CRLF continuation", source: "(a\\\r\nb) 7", value: "ab", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 4}},
+			{name: "escaped LF continuation", source: "(a\\\nb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
 			{name: "escaped CR line continuation", source: "(a\\\rb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
 			{name: "escaped r letter produces CR data", source: "(a\\rb) 7", value: "a\rb", stringEnd: Position{Offset: 6, Line: 1, Column: 7}, numberStart: Position{Offset: 7, Line: 1, Column: 8}},
 			{name: "escaped CR then independent CR", source: "(a\\r\rb) 7", value: "a\r\nb", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 4}},
