@@ -22357,3 +22357,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Record negative search evidence and acceptance criteria in `testdata/postscript/README.md` and the Increment 3563 plan.
 - [ ] Continue with archival/public interpreter test suites and inspect candidate bytes and licenses.
 - **Status: IN PROGRESS / NO QUALIFYING CORPUS CANDIDATE FOUND.**
+
+
+### Increment 3563 — search-pass closure
+- [x] User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- [x] Complete the initial provenance-aware public search pass across GitHub code/source, interpreter documentation, Ghostscript, and PLRM binary-encoding references.
+- [x] Record the negative result: no admissible native BOS PS/EPS document with verifiable bytes, provenance, and redistribution license was found.
+- [x] Preserve CORPUS-03/BOS-10 as explicit OPEN external-evidence blockers; absence from this search is not proof of nonexistence.
+- **Status: SEARCH PASS COMPLETED / EVIDENCE GAP OPEN.**
+
+## Increment 3564 — PLRM §3.14.2 BOS semantic-boundary audit
+- [ ] Reconcile the PLRM distinction between direct-file BOS immediate execution, BOS inside deferred procedure bodies, and BOS returned as data by `token` against parser/object/VM behavior.
+- [ ] Audit existing tests before adding anything: parser root executable attributes, VM top-level immediate execution, procedure deferral until `exec`, and `token` file-operator materialization without execution.
+- [ ] Verify object types 0–10, literal/executable attributes, system-name substitution, top-level tag semantics, and subsidiary-object tag constraints against existing Lexer/Parser tests.
+- [ ] Add only a demonstrably missing semantic regression to the existing `vm/vm_test.go` or `parser/parser_test.go`; no redundant test names or files.
+- [ ] Update requirement traceability and record any interpreter-vs-parser responsibility boundary.
+- **Status: IN PROGRESS / STATIC AUDIT.**
+- Plan: `docs/plans/2026-12-24-plrm-bos-semantic-boundary-increment-3564.md`.
