@@ -10161,3 +10161,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 状态：实现及静态审查完成，验证待反馈，85%。
 - 提交：`3bf38b53ef9a38532e1cc69c7625c4ebffe730ad`。
 - 计划：`docs/plans/2026-12-24-bos-character-data-offset-byte-lanes-increment-3525.md`。
+
+
+## 2026-12-24 — User validation accepted for Increment 3524
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过，验收 Increment 3524（BOS Integer 保留 Length 字段 16 位全域覆盖）。
+- 未重复执行测试；忽略 CI 结果。
