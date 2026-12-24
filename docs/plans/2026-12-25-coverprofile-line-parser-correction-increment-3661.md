@@ -13,3 +13,8 @@ Use the character class `[.]` to split the start and end coordinates on a litera
 
 ## Status
 IMPLEMENTED / VALIDATION PENDING / 90%.
+
+## Follow-up validation — Increment 3663
+- Current `coverage.sh` shell syntax passed `sh -n`.
+- The corrected AWK parser was exercised against representative Go coverprofile records; it emitted exact file and line ranges for zero-count records and omitted covered records.
+- Actual Lexer / Parser coverage totals remain pending a run of `./coverage.sh` on the repository; this parser check does not establish 100% coverage.
