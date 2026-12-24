@@ -11955,3 +11955,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Updated all relevant scanner EOF boundary assertions to compare `.Offset` with the expected byte boundary.
 - Corrected a string delimiter append to use byte-slice expansion.
 - Fix committed in existing `vm/vm_test.go`; awaiting a fresh full-suite result. CI ignored.
+
+
+## Latest compile fix — IMPLEMENTED / VALIDATION PENDING (98%)
+- Fixed the remaining truncated-composite generator expression `append(source, types[stack[i]].open)` to `append(source, types[stack[i]].open...)`.
+- Re-audited all three composite scanner test functions: EOF boundary assertions compare `.Offset` values.
+- Commit: `fb834e007e58f2bad0a13da98bddba217d0f80d9`.
+- Await a fresh full-suite result for this exact main revision. CI ignored.
