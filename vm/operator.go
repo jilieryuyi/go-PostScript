@@ -2956,6 +2956,13 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 			if atomic {
 				continue
 			}
+			// These binary-token type bytes are rejected by the Lexer
+			// immediately, without a payload. Do not keep reading the file
+			// after that definitive error or consume the following token.
+			if first == 147 || first == 148 || first >= 150 && first <= 159 {
+				_, _, _, parseErr := parseOneTokenSource(buffer)
+				return object.Object{}, false, parseErr
+			}
 			tokenObject, _, found, parseErr := parseOneTokenSource(buffer)
 			if parseErr == nil && found {
 				return tokenObject, true, nil
