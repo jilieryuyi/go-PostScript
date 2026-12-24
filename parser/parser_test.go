@@ -50355,7 +50355,7 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 			t.Fatalf("document entry %d is missing path/blob identity: %#v", i, entry)
 		}
 		path := *entry.Path
-		if !strings.HasPrefix(path, "testdata/postscript/") || strings.Contains(path, "..") || strings.Contains(path, "\\\\") {
+		if !strings.HasPrefix(path, "testdata/postscript/") || strings.Contains(path, "..") || strings.Contains(path, "\\") {
 			t.Fatalf("document entry %d has unsafe or out-of-corpus path %q", i, path)
 		}
 		if seenPaths[path] {
