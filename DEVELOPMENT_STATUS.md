@@ -11605,3 +11605,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - No confirmed §3.14 binary grammar mismatch; no source or test changes were warranted.
 - Additional interpreter/runtime items recorded separately: active dictionary-stack substitution for //name/BOS Type 6, setobjectformat scanner enable/disable mode, BOS implicit execution and VM allocation mode. These do not represent missing LL3 binary field/grammar rules.
 - Scoped §3.14 representation audit complete. Whole-PLRM audit, CORPUS-03 (zero qualifying native external BOS PS/EPS documents) and ROBUST-01 (six Tier-1 mutation campaigns) remain open. Next: audit scanner modes and remaining syntax sections; preserve separation of parser syntax from interpreter runtime behavior.
+
+
+## Increment 3605 — scanner comment-boundary fix
+
+- Found a mismatch: string-form `token` helper `hasBinaryTokenPrefix` skipped comments to CR/LF but not FF, while PLRM and the core Lexer/file-token path treat FF as a comment terminator.
+- Fixed `vm/operator.go` to include FF in the comment termination condition.
+- Added `TestTokenStringBinaryTokenAfterFormFeedCommentPreservesDelimiter` to existing `vm/vm_test.go`, covering a binary int32 after an FF comment and preservation of the following `]` in the remainder.
+- No new test file. The user's all-pass report was received before this code change; Increment 3605 validation is pending. CI ignored.
