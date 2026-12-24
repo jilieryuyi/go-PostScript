@@ -12004,3 +12004,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Covers LF, CR, CRLF, Form Feed, and consecutive mixed terminators.
 - No production changes or additional test files.
 - **Validation pending fresh full-suite result; CI ignored.**
+
+
+### Increment 3650 — Lexer hardening follow-up
+- Updated comment skipping to consume the terminating line break explicitly, including CRLF as one transition.
+- Added lexer regression coverage for `] } >> [ { <<` inside comments terminated by LF, CR, CRLF, and Form Feed; verifies the following integer is the first token.
+- Existing VM composite-scanner test remains in `vm/vm_test.go`; lexer test is in existing `lexer/lexer_test.go`.
+- No additional test files. Validation pending fresh full-suite result; CI ignored.
