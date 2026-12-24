@@ -23315,3 +23315,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
 - Plan archive: `docs/plans/2026-12-24-vm-consecutive-comment-terminators-increment-3650.md`.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+### Increment 3650 validation correction
+- [x] Correct the LF/CR/CRLF/Form Feed comment fixtures so each comment is followed by an actual PostScript string object before the integer.
+- [x] Correct the consecutive mixed-terminator fixture similarly; preserve delimiter-looking bytes inside all comments.
+- [x] Keep the shared token-kind and EOF-boundary assertions meaningful across every table row.
+- [x] Reuse `vm/vm_test.go`; no additional test file and no production code changes.
+- [ ] Await fresh user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- **Increment 3650 remains IMPLEMENTED / VALIDATION PENDING / 90% until full-suite success is reported.**
