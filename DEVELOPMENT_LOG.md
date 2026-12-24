@@ -13801,3 +13801,10 @@
 - Increment 3498 新增 `testdata/postscript/manifest.json`，记录 doretree.ps、lcd_binary.ps、test-simple.eps 的 Git blob SHA-1、长度、来源、许可、Parser 测试名及断言；另将 BOS 12-byte reference vector 作为 inline-only 条目，不计入文件文档数量。
 - 在既有 `parser/parser_test.go` 增加 `TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs`，使用标准库校验 manifest 与 fixture 字节身份和分类计数，无新测试文件、无新依赖。
 - Increment 3498 当前 70%，等待本次新测试的本地全量 Go 测试反馈；CI 忽略。
+
+
+## 2026-12-24 — 修复 BOS reference-vector 测试预期
+- 用户反馈 `TestParseBinaryObjectSequencePreservesTagMetadata` 失败，实际对象为 `lexer.BinaryObject{Type:0x1, Executable:false, Length:0x0, Value:42}`。
+- 审查 `lexer/binary.go`：BOS 对象类型字节 bit 7 表示 executable；`0x01` bit 7 为 0。整数对象长度字段必须为 0，值 42 正确。因此解析器输出正确，回归测试预期错误。
+- 已在既有 parser 测试中将预期修正为 `Type=1, Executable=false, Length=0, Value=42`；同步 manifest/README/需求追溯。无生产代码改动、无新增测试文件。
+- Increment 3498 进度更新为 80%，等待修复后的用户本地全量测试反馈；不重复运行，CI 忽略。
