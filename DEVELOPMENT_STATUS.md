@@ -10960,3 +10960,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Increment 3507 manifest provenance/path-integrity checks: VERIFIED / 100%.
 - [x] Increment 3495 not/bitshift typecheck classification: VERIFIED / 100%.
 - [x] Active parsing task: Increment 3508 cross-implementation BOS byte-order vectors; validation pending.
+
+## Increment 3508 — Cross-implementation BOS byte-order vectors
+- [x] Add independently published little-endian format-2 integer/tag vector beside the existing big-endian format-1 vector.
+- [x] Verify Lexer and Parser token type, tag, object count, total size, object type/attributes and integer value.
+- [x] Add the second inline reference vector to manifest; independent reference count is 2, external BOS document count remains 0.
+- [ ] Await user full-suite feedback; no local Go test was run.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+
+## Increment 3509 — BOS top-level tag byte-domain conformance
+- [x] Exhaust all 256 tag byte values across BOS token types 128–131 in the existing Lexer test.
+- [x] Verify Parser preservation at general/reserved category boundaries across all four encodings.
+- [ ] Await user full-suite feedback; no local Go test was run.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
