@@ -14073,3 +14073,10 @@
 - Added `parseRadixBase`, a bounded decimal parser accepting arbitrarily many leading zeroes while rejecting prefixes outside 2..36 or malformed prefixes. Reused it in both syntax recognition and conversion.
 - Added `TestParseRadixBaseLeadingZeroPrefixes`, `TestParseRadixBaseRejectsInvalidAndOutOfRangePrefixes`, and `TestZeroPaddedRadixPrefixStillReportsValueOverflow` in existing `lexer/lexer_test.go`. Covers prefix widths through 1024 zeroes and distinguishes invalid base syntax/name fallback from valid-base numeric-value overflow.
 - Production commit: `202db6eb9c08831aec8046b7163735642664eecb`; initial test commit: `84af3a7de76eaa98f66c61d081f583adba073562`; test-boundary cleanup: `a8b0ceb379e5c2c9d913475c87ade81e41e16cb5`. No new test file. Await user local full-suite validation; CI ignored.
+
+
+## 2026-12-24 — Increment 3554 verified; Increment 3555 scanner-boundary coverage
+- User reported latest-main `go test ./... -count=1 -v -timeout 300s` passed. Marked Increment 3554 VERIFIED; no duplicate test run and CI ignored.
+- Increment 3555 audited the existing scanner's word termination behavior and added boundary tests for radix integers followed by all relevant ASCII whitespace forms, comments ending in LF/CR/CRLF/form feed, composite delimiters, literal names, and a binary int8 token.
+- Added malformed radix-like contiguous suffix cases to assert that the lexer preserves the complete word as an executable Name instead of splitting it into a numeric token.
+- Test commits: `220cf8dd0b4fa2ef6ac78ff5fbd78fc35e6892c5`, `31247fb5ed1d0dfc8b7180d645e4776c8e1da861`. Existing `lexer/lexer_test.go` reused; no production changes or new test files. Await user local full-suite feedback; CI ignored.
