@@ -10872,3 +10872,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 需求矩阵新增 BT-13；无生产代码修改、无新测试文件。
 - [ ] 等待用户本地全量测试反馈。
 - Plan: `docs/plans/2026-12-24-binary-boolean-domain-increment-3502.md`。
+
+
+## Increment 3502 — COMPLETED / 100%
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；type 141 的 256 个 payload 值全域测试通过。
+- BT-13 已标记 verified；BT-11 的历史验收状态也已同步修正为 verified。
+- 该 100% 仅表示 type 141 Boolean payload 域审计，不代表整体语言解析符合率。
+
+## Increment 3503 — IN PROGRESS / 80%
+- [x] 对照 PLRM §3.14.1 核对 type 142/143/144 长度字段：8-bit unsigned、16-bit big-endian、16-bit little-endian。
+- [x] 新增 `TestLexBinaryStringLengthDomainsAndPayloadBoundaries` 到既有 `lexer/lexer_test.go`。
+- [x] type 142 穷举全部 256 个长度；type 143/144 覆盖 0、1、255、256、32767、32768、65534、65535。
+- [x] 验证精确载荷消费、后续 token 连续性及长字符串短载荷时 cursor 不消费载荷。
+- [x] BT-06 规范矩阵已补充该测试证据；无生产代码修改、无新测试文件。
+- [ ] 等待用户本地全量测试反馈。
+- Plan: `docs/plans/2026-12-24-binary-string-length-increment-3503.md`。
