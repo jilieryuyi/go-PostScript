@@ -22666,3 +22666,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 复用现有 lexer 测试文件，不新增文件。
 - **状态：FIX APPLIED / LOCAL VALIDATION PENDING。** 当前 GitHub main 的原 fixture 已使用第一字节高位表达 executable，未见第二字节被赋值；本次将 reserved-byte 零值变为显式不变量。等待用户本地重跑确认。
 - CI 结果忽略。
+
+
+## Increment 3586 — BOS tag belongs to first top-level object
+
+- [x] 修复 BOS decoder 将 Tag 错误限制为 `topCount == 1` 的条件。
+- [x] 第一条对象记录（`i == 0`）的第二字节始终作为整个序列 Tag；后续 subsidiary/object records 的第二字节仍必须为 0。
+- [x] 保留既有 `TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive`：四种 BOS 编码对 0x00–0xff 全字节域验证首记录 Tag，且穷举验证后续记录非零 Tag 被拒绝。
+- [x] 保留 Executable 属性矩阵测试；不改变第一字节高位语义。
+- **状态：FIX APPLIED / LOCAL VALIDATION PENDING。** 等待用户本地全量测试反馈；CI 忽略。
