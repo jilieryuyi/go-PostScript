@@ -10512,3 +10512,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 已修复重复 helper 声明及 13 处旧签名调用；第 34–60 个六层嵌套 Forall/Stop 测试统一使用五参数 helper。
 - 保留 27 个原测试入口及全部资源清理断言；静态核验 helper 唯一且调用签名一致。
 - 未运行 Go 测试，等待用户重新提供全量测试结果；CI 忽略。
+
+
+## Increment 3464 follow-up — object ASCII true 转换预期修正
+- **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。**
+- 修正 object/object_test.go 中 TestConvertPreservesObjectKindsAndAttributes：ASCII `true` 现在按 lexer.Name 转换为 NameKind，并断言值为 "true"、Executable 为 true。
+- object.atomKind 的 BooleanKind 映射仅处理 lexer.Boolean（二进制 Boolean token 路径仍有效）；生产代码无需修改。
+- 已再次核验 main 分支 vm/vm_test.go 的重复 helper 已不存在，当前只有一个 helper 定义；此前编译错误为旧版本诊断。
+- 等待用户本地全量 Go 测试反馈；CI 忽略。
