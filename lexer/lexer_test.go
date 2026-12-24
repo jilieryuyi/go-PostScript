@@ -2537,6 +2537,47 @@ func TestLexBinaryObjectSequenceObjectTypeAndExecutableByteDomainExhaustive(t *t
 	}
 }
 
+func TestLexBinaryObjectSequenceNormalHeaderTopLevelCountByteDomainExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for count := 1; count <= 0xff; count++ {
+				payload := make([]byte, count*8)
+				for i := 0; i < count; i++ {
+					copy(payload[i*8:], bosObject(1, 0, uint32(i), encoding.little))
+				}
+				source := bosNormal(encoding.tokenType, byte(count), payload, encoding.little)
+				tokens, err := New(source).All()
+				if err != nil {
+					t.Fatalf("normal-header top-level count %d rejected: %v", count, err)
+				}
+				if len(tokens) != 1 || tokens[0].Kind != BinaryObjectSequence {
+					t.Fatalf("top-level count %d tokens = %#v, want one BOS token", count, tokens)
+				}
+				sequence, ok := tokens[0].Value.(*BinaryObjectSequenceData)
+				if !ok || sequence.TopLevelCount != count || len(sequence.Objects) != count {
+					t.Fatalf("top-level count %d metadata = %#v, want %d objects", count, tokens[0].Value, count)
+				}
+				for i, object := range sequence.Objects {
+					if object.Type != 1 || object.Value != int64(i) {
+						t.Fatalf("top-level count %d object %d = %#v, want integer %d", count, i, object, i)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceRejectsExtendedHeaderErrors(t *testing.T) {
 	for _, source := range [][]byte{
 		{128, 0, 0, 1, 0, 0},
