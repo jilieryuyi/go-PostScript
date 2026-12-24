@@ -10677,3 +10677,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Regression cases appended to existing `vm/vm_test.go`; no new test file.
 - Static review completed; awaiting user-reported full Go test result. CI is ignored.
 - State: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%.
+
+- Increment 3489 后续验收修复：补齐 `vm/vm_test.go` 中 Fatalf 的 index 格式参数（提交 `94aab42`），解决 go vet 构建阻断；等待用户重跑全量测试。
