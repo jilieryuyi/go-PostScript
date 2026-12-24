@@ -10811,3 +10811,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Completion: implementation and static review 100%; overall increment 85%.
 - Code commit: `dd327576a532342ee3d390a802d11cd4c21d2b09`.
 - Plan: `docs/plans/2026-12-24-bos-record-type-byte-domain-increment-3521.md`.
+
+
+## Validation acceptance — Increment 3520
+- [x] User-reported local full-suite command `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Increment 3520 (BOS record tag-byte domain) accepted.
+- [x] No rerun; CI ignored.
