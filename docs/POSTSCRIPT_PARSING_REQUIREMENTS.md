@@ -74,6 +74,7 @@ Implementation/test references below are verified against the current main-branc
 | BOS-08 | Top-level tag preservation and subsidiary unused tag validation | `decodeBinaryObjectSequence` | `TestLexBinaryObjectSequencePreservesTopLevelTag`, `TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte` | tested |
 | BOS-09 | Truncation, malformed records, cursor atomicity and following-token continuity | `scanBinaryObjectSequence, advanceOpaque` | `TestLexBinaryObjectSequenceTruncatedPayloadRecoveryAcrossEncodings`, `TestLexBinaryObjectSequenceMalformedRecordRecoveryAcrossEncodings`, `TestParseObjectBinaryPayloadSuccessConsumesExactlyOneToken` | tested |
 | BOS-10 | BOS combined with ASCII and other binary encodings in one stream | `lexer.Next; parser.ParseSource` | `TestParseSourceMixedASCIIAndBinaryPrograms`, `TestParseSourceBOSSharedArrayReferencesAcrossByteOrders`, `TestParseSourceBOSCyclicReferencesAcrossByteOrders` | open-evidence: synthetic fixtures pass; native external BOS corpus is still absent |
+| BOS-11 | PLRM Table 3.27 unused-field zero rules and top-level tag exception: null/mark fields zero, integer/boolean/real/name constraints, subsidiary tag byte zero; top-level tag is retained for printobject/writeobject | `decodeBinaryObjectSequence` | `TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte`, table-driven invalid-unused-field cases in `lexer/lexer_test.go` (around lines 5091 and 10390); `TestParseBinaryObjectSequencePreservesTagMetadata` | tested; PLRM §3.14.2 clarifies that only the first object carries the sequence tag; preserve this exception, do not reject it as an unused byte |
 
 ## E. Cross-encoding, API and corpus requirements
 
@@ -104,7 +105,7 @@ Implementation/test references below are verified against the current main-branc
 - Stable traceability IDs are now assigned across ASCII, Parser, Binary Token, BOS, mixed-stream/API, corpus and cross-implementation reference-vector requirements.
 - Existing source/test evidence was reconciled with the detailed matrix; no confirmed missing ASCII lexical production, structural Parser rule, standard Binary Token form, or BOS record rule was found that justifies speculative production/test changes in Increment 3496.
 - The principal parser-language evidence gaps remain **native external BOS corpus** and **broader real-world mixed-encoding corpus**. A machine-readable corpus manifest is now present; its integrity test awaits local full-suite feedback.
-- The matrix has **53 in-scope traceability rows** in sections A–E; this is an audit index count, not a claimed conformance percentage. Rows may be decomposed further if PLRM table-level re-review discovers a distinct untracked constraint.
+- The matrix has **54 in-scope traceability rows** in sections A–E; this is an audit index count, not a claimed conformance percentage. Rows may be decomposed further if PLRM table-level re-review discovers a distinct untracked constraint.
 - No language parsing percentage is claimed. Conformance promotion requires final PLRM cross-check, evidence closure, and P8 acceptance.
 - No test files were added. Continue placing Lexer cases in `lexer/lexer_test.go` and Parser cases in `parser/parser_test.go`.
 
