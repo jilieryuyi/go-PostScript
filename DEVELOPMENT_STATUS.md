@@ -10668,3 +10668,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 本轮未运行 Go 测试，等待用户全量反馈。
 - 计划：docs/plans/2026-12-24-vm-opt-in-language-operand-recovery-increment-3473.md。
 - 下一步：全量测试通过后推进 Increment 3474：standard errordict 与 handler dispatch。
+
+- 补充 operator typecheck recovery 用例：operator 故意弹出原 operand 并压入替代值后返回 ErrTypeCheck，验证恢复到对象入口快照并压入失败 operator。
