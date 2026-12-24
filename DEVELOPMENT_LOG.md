@@ -13669,3 +13669,19 @@
 - 在 vm/vm_test.go 新增测试，确保完整性错误不会变成 RuntimeError，即使调用 withRuntimeObject。
 - 提交：`0877501`、`b53b3f1`、`e9a1788`。
 - 当前等待用户同步最新 main 后重新运行全量 Go 测试；未声称通过。
+
+
+## 2026-12-24 — Increment 3472 验证完成
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行。
+- Increment 3472 sentinel catalog 与 PostScriptErrorName 分类器标记 VERIFIED / 100%。
+- 同一全量测试反馈验证 RuntimeError / execution-integrity 二次修复及其回归测试通过；此前 16 个 integrity 错误文本失败得到整体验证。
+- 相关修复提交：`0877501`、`b53b3f1`、`e9a1788`。
+
+## 2026-12-24 — Increment 3473 opt-in operand recovery
+- 新增 `ExecuteOptions{RecoverLanguageOperands bool}` 和 `Interpreter.ExecuteWithOptions`；既有 `Execute` 委托给零值 options，不改变默认 Go API 行为。
+- 对执行循环中的每个对象捕获 operand stack 浅快照；当返回错误可通过 PostScriptErrorName 稳定分类时，恢复该对象开始前的 stack 并压入失败对象。
+- 资源/宿主/integrity/未知 callback errors 不触发 recovery；RuntimeError 仍携带失败对象并保留 errors.Is/errors.As。
+- 新增测试集中于 vm/vm_test.go：undefined executable name 的 operand recovery、未知 host callback error 排除。
+- 新增计划：docs/plans/2026-12-24-vm-opt-in-language-operand-recovery-increment-3473.md。
+- 本轮未运行 Go 测试；等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈。
+- Increment 3473：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。
