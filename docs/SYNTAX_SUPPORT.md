@@ -750,3 +750,35 @@ Changed the condition to `i == 0 && topCount == 1`; every other record second by
 
 One genuine BOS conformance defect was found and fixed: multi-element top-level roots no longer receive an invalid tag exception. This does not close BOS-10 external corpus evidence or overall LanguageLevel 3 conformance.
 
+
+## Increment 3580 — PLRM §3.14.2 immediate versus deferred BOS execution audit
+
+Normative source: Adobe, *PostScript Language Reference*, Third Edition, §3.14.2 (p. 163), with the general direct/indirect executable-array rule in §3.5.3–§3.5.5 (pp. 48–51).
+
+### Normative distinction
+
+- A BOS is represented as one executable array token.
+- When encountered in a directly executed file, the interpreter performs an implicit `exec` rather than pushing the array as data.
+- This immediate treatment does not apply when scanning occurs in an already deferred context, including a BOS nested in ASCII `{ ... }` or consumed by `token`.
+- Once the enclosing procedure is invoked, its BOS element is encountered in normal procedure execution and the executable array semantics apply at that point.
+- The scanner must finish the entire BOS before the interpreter executes any of its elements; VM allocation mode at scan time applies to the whole composite graph.
+
+### Existing implementation and evidence
+
+| Context | Existing path | Existing evidence | Audit result |
+|---|---|---|---|
+| BOS at top-level source | Parser creates an executable array node; object conversion preserves it; `Interpreter.Execute` expands the executable array directly. | `TestInterpreterExecutesBOSAtTopLevelAndDefersInsideProcedure` (top-level subtest). | Immediate execution represented. |
+| BOS nested in ASCII procedure | Parser retains BOS as a child of the procedure; object conversion keeps the child executable array; the enclosing procedure itself remains a literal operand until invoked. | `TestInterpreterExecutesBOSAtTopLevelAndDefersInsideProcedure` (procedure subtest). | Execution deferred until procedure invocation; no special parser rewrite needed. |
+| BOS consumed by file `token` | `operatorFileToken` scans and returns the BOS object plus true; it does not submit the returned object for execution. | `TestTokenFileOperatorBOSByteOrdersAndExtendedHeader`. | BOS returned as data, as required for token context. |
+| BOS embedded in mixed source | Lexer/Parser retain one-token BOS boundaries and continue with following ASCII tokens. | `TestParseSourceMixedASCIIAndBinaryPrograms`, `TestParseObjectBinaryPayloadSuccessConsumesExactlyOneToken`. | Lexical/token boundary covered; external corpus remains open. |
+
+### False-positive investigation
+
+A static review initially suggested that BOS nested in a procedure might be executed too early. The existing end-to-end test disproves that concern: the top-level procedure object is pushed as data; its BOS child is not scheduled until the procedure is explicitly invoked. The existing VM dispatch path therefore already expresses the required deferral boundary. An exploratory metadata change was reverted in full; no parser/object/VM source change remains from this audit.
+
+### Result and limits
+
+- No production defect was demonstrated; no production code or test source change retained.
+- BOS-10 remains `open-evidence` because synthetic mixed-stream and execution-context tests do not replace a qualifying independently authored native BOS PS/EPS document with original bytes and redistributable rights.
+- This is an execution-context audit of the BOS token path, not proof of full VM conformance, complete `token` operator conformance, or overall LanguageLevel 3 closure.
+
