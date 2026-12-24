@@ -13649,3 +13649,13 @@
 - 本轮未运行 Go 测试；等待用户全量 go test ./... -count=1 -v -timeout 300s 反馈。
 - Increment 3472：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 85%）。
 - 计划：docs/plans/2026-12-24-vm-language-error-sentinels-increment-3472.md。
+
+
+## 2026-12-24 — 修复 RuntimeError 错误文本兼容性回归
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 出现 16 个失败，典型用例为 TestExecuteRestoresReplacedContextStackIdentities 与 TestExecuteRejectsOperatorRandomStateMutation。
+- 定位根因：RuntimeError 对没有源码 span 的合成/手工对象添加通用前缀，导致原本精确匹配的 context-stack integrity/random-state integrity 错误字符串发生变化。
+- 修复 vm/execution.go：有效源码 span 仍输出行列和 byte offset；无有效 span 时直接返回底层错误原文，不增加 RuntimeError 前缀。
+- 保留 RuntimeError wrapper 及 errors.As/errors.Is 链接。
+- vm/vm_test.go 新增 TestRuntimeErrorWithoutSourceSpanPreservesUnderlyingErrorText。
+- 相关提交：`4ce4d71`、`3eaa231`、`e480104`。
+- 当前仅完成代码修复与静态检查；等待用户重新运行全量 Go 测试，不能将原失败反馈视为通过。
