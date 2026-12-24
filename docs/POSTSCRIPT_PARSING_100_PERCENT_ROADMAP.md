@@ -517,3 +517,11 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Hardened existing `lexer/lexer_test.go::TestLexBOSObjectExecutableAttributeMatrix`: executable state is written to `record[0]`; `record[1]` is explicitly zeroed and asserted before serialization.
 - The production decoder continues rejecting non-zero unused Tag bytes. No new test file or production behavior change.
 - **FIX APPLIED / LOCAL VALIDATION PENDING.** Await user-reported full-suite result. CI ignored.
+
+
+## 2026-12-24 — Increment 3586 BOS top-level Tag byte-domain correction
+
+- PLRM Third Edition §3.14: the Tag is carried in the second byte of the top-level object; only subsequent subsidiary records have a zero second byte. The structured-output operators commonly produce a one-element top-level array, but the tag location must not be inferred from top-level count.
+- Corrected `lexer/binary.go::decodeBinaryObjectSequence`: record index 0 supplies `BinaryObjectSequenceData.Tag` regardless of `topCount`; every later record retains strict zero-byte validation.
+- Existing exhaustive `TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive` covers all 256 Tag byte values for all four BOS encodings and separately checks subsidiary-record rejection.
+- **FIX APPLIED / LOCAL VALIDATION PENDING.** Await user-reported local full-suite result. CI ignored.
