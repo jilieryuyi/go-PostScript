@@ -12256,3 +12256,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Validate shell syntax and execute all six fuzz campaigns on a Go-enabled clean checkout.
 - [ ] Run `./coverage.sh` to obtain actual coverage percentages and uncovered source ranges.
 - **Status: RUNNER INTEGRITY GUARD IMPLEMENTED / EXECUTION EVIDENCE PENDING / 80%.** No shell, fuzz, or coverage execution is claimed here. CI ignored.
+
+
+## Increment 3674 — Tier-1 fuzz target preflight
+- [x] Accepted the user's latest `go test ./... -json -timeout=300s` pass as the current ordinary-suite checkpoint.
+- [x] Updated `fuzz-tier1.sh` to discover all six exact fuzz target names with `go test -list` before launching any campaign.
+- [x] A missing or misplaced target now stops the runner before consuming any campaign time.
+- [x] Preserved branch/clean-tree checks, revision pinning, sequential one-worker campaigns, and post-campaign integrity checks.
+- [x] Added plan: `docs/plans/2026-12-25-tier1-fuzz-target-preflight-increment-3674.md`.
+- [ ] Validate shell syntax and execute the six fuzz campaigns on a clean Go-enabled checkout.
+- [ ] Run `./coverage.sh` to measure actual coverage and report uncovered source ranges.
+- **Status: TARGET PREFLIGHT IMPLEMENTED / EXECUTION EVIDENCE PENDING / 85%.** No shell, fuzz, or coverage execution is claimed. CI ignored.
