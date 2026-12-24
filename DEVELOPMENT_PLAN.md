@@ -22633,3 +22633,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 无生产代码或测试源码变更；用户全量测试反馈已接受，不重复执行，忽略 CI。
 - **状态：BOS array identity/cycles 有实现与测试支持；shared string backing identity 尚未保留/证明，列为独立 object/VM gap，等待最小 same-offset fixture 确认规范可观察语义。**
 - Next: Increment 3583，构造两个 type-5 string records 指向同一非空 character-data range 的 fixture，贯通 Lexer → Parser → object conversion → VM，确认 `put` 可观察 alias 行为后再决定是否实现共享引用元数据。
+
+## Increment 3583 — BOS executable-attribute matrix fixture correction
+
+- [x] 分析用户报告的 1,024 个失败：全部定位到 `TestLexBOSObjectExecutableAttributeMatrix` 首条记录第二字节非零。
+- [x] 确认根因是多对象 top-level BOS 测试 fixture 沿用了旧 tag 假设；Increment 3579 已按 PLRM 限定 tag 只适用于单对象 top-level sequence，多对象首记录第二字节必须为零。
+- [x] 修复 `lexer/lexer_test.go`：删除 `record[1] = 0xfa`，将 `seq.Tag` 期望改为零；单对象 tag 覆盖保留在专用测试中。
+- [x] 未修改生产校验逻辑，避免放宽正确的规范约束。
+- [x] 更新 `docs/SYNTAX_SUPPORT.md` 并归档 `docs/plans/2026-12-24-bos-attribute-matrix-fixture-fix-increment-3583.md`。
+- **验证状态：本次修复尚未收到修复后的本地测试结果；用户提供的 1,024 failures 是修复前基线。等待用户本地全量测试结果，不将其标记为通过。**
+- **状态：测试 fixture 根因已修复并提交；生产 BOS tag 校验保持不变。**
+- Next: Increment 3584，继续同一 character-data offset 的 BOS string references fixture，确认 Lexer → Parser → object conversion → VM 的共享字符串身份和可观察 alias 语义。
