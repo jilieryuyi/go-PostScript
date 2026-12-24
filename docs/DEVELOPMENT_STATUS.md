@@ -10880,3 +10880,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Completion: implementation and static review 100%; overall increment 85%.
 - Code commit: `3bf38b53ef9a38532e1cc69c7625c4ebffe730ad`.
 - Plan: `docs/plans/2026-12-24-bos-character-data-offset-byte-lanes-increment-3525.md`.
+
+
+## Validation acceptance — Increment 3524
+- [x] User-reported local full-suite command passed.
+- [x] Increment 3524 (BOS Integer reserved Length field domain) accepted.
+- [x] No rerun; CI ignored.
