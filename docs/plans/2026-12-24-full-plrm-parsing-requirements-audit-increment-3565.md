@@ -37,6 +37,13 @@ Establish a finite, auditable definition of 100% PostScript language parsing cov
 - User-reported local full-suite feedback is the validation authority; do not rerun a suite already reported passing.
 - Ignore CI results.
 
+## Increment 3565 audit update
+
+- [x] Recount stable requirement IDs: 65 in-scope rows (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 4, corpus 4, reference vectors 2, robustness 1); corrected the former 62-row statement.
+- [x] Compared all 115 unique named test references with current Lexer/Parser/VM test declarations; zero missing declarations.
+- [x] Reconciled stale validation-pending notes from the latest user-reported full-suite pass; no duplicate test run.
+- [ ] Continue assertion-level review; a declared test function is not by itself proof that each linked normative clause is asserted.
+
 ## Status
 
-IN PROGRESS — requirement inventory and scope reconciliation.
+IN PROGRESS — inventory arithmetic and test-symbol integrity verified; assertion-level normative review remains.
