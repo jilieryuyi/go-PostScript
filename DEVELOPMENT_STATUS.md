@@ -11045,3 +11045,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Validation: pending user local full-suite result; no Go tests run here.
 - Priority: BOS numeric language parsing coverage; no overall language coverage percentage claimed.
 - CI: ignored.
+
+## Increment 3533 — BOS array Length-field domain
+- Implementation: complete; exhaustive test covers 4 encodings × 65,536 Length values (262,144 combinations).
+- Semantics: zero-length offset ignored; length 1 exact-boundary valid; lengths 2–65,535 rejected as out-of-range.
+- Validation: pending user local full-suite result; no Go tests run here.
+- CI: ignored.
+- Plan: `docs/plans/2026-12-24-bos-array-length-domain-increment-3533.md`.
