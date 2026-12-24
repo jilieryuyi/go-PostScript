@@ -10,6 +10,31 @@ import (
 
 var ErrUndefinedName = errors.New("vm: undefined name")
 
+type classifiedLanguageError struct {
+	message string
+	cause   error
+}
+
+func (e *classifiedLanguageError) Error() string {
+	if e == nil {
+		return "vm: PostScript language error"
+	}
+	return e.message
+}
+
+func (e *classifiedLanguageError) Unwrap() error {
+	if e == nil {
+		return nil
+	}
+	return e.cause
+}
+
+// postScriptLanguageError preserves an operator's established diagnostic text
+// while making its standard PostScript error category discoverable via errors.Is.
+func postScriptLanguageError(cause error, format string, args ...any) error {
+	return &classifiedLanguageError{message: fmt.Sprintf(format, args...), cause: cause}
+}
+
 // PostScriptErrorName reports the standard PostScript error name associated
 // with a classified VM language error. Unknown and host/resource errors are
 // deliberately not inferred from their text.
