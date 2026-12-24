@@ -14354,3 +14354,16 @@
 - Changed `vm/operator.go` binary-prefix detection to the exact 0x80–0x9F Binary Token range.
 - Added `TestTokenStringHighRegularByteConsumesWhitespaceTerminator` to existing `vm/vm_test.go`; it verifies a leading 0xA0 name byte consumes its whitespace terminator and leaves the following text as the remainder.
 - No new test file. Targeted/full-suite validation pending user feedback; no test command was run here. CI ignored.
+
+
+## 2026-12-24 — Increment 3607 verification
+
+- User reports `go test ./... -json -timeout=300s` passed completely on the high-byte regular-name fix revision; accepted without duplicate execution.
+- Marked Increment 3607 VERIFIED / 100%. CI ignored.
+
+## 2026-12-24 — Increment 3608 exhaustive high-byte domain
+
+- Expanded the existing string-token high-byte regression to cover all 96 bytes from 0xA0 through 0xFF using subtests.
+- Each case asserts the exact one-byte name value, true result, and that the following whitespace terminator is consumed so the remainder is `tail`.
+- Test remains in existing `vm/vm_test.go`; no new file.
+- Validation pending user-reported test results. CI ignored.
