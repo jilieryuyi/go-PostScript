@@ -4437,7 +4437,7 @@ func binaryNumericMathOperator(c *ExecutionContext, operator string) error {
 	}
 	if (leftObject.Kind != object.IntegerKind && leftObject.Kind != object.RealKind) ||
 		(rightObject.Kind != object.IntegerKind && rightObject.Kind != object.RealKind) {
-		return fmt.Errorf("vm: %s requires two numeric operands", operator)
+		return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: %s requires two numeric operands", operator))
 	}
 	left, leftOK := numeric(leftObject)
 	right, rightOK := numeric(rightObject)
