@@ -10437,3 +10437,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] User reported `go test ./... -count=1 -v -timeout 300s` passed in full.
 - [x] Accept Increment 3523 (BOS reserved 32-bit Value byte-lane domains) as locally validated.
 - [x] No test rerun; CI results ignored.
+
+
+## Increment 3525 — BOS character-data offset byte lanes
+- [x] Add exhaustive byte-lane coverage for 32-bit offsets in String (5), Name (3), and immediately evaluated Name (6).
+- [x] Cover all 256 byte values in each of four offset lanes, across four BOS encodings.
+- [x] Add lower-bound, exact-valid-offset, adjacent-boundary, high-bit, and max-uint32 patterns.
+- [x] Verify error category, BOS-start position, and cursor rollback for invalid offsets.
+- [x] Reuse `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user local full-suite validation; no Go tests run. Ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
+- Code commit: `3bf38b53ef9a38532e1cc69c7625c4ebffe730ad`.
+- Plan: `docs/plans/2026-12-24-bos-character-data-offset-byte-lanes-increment-3525.md`.
