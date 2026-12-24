@@ -22039,3 +22039,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Tests remain grouped in `lexer/lexer_test.go`; no production change or new test file.
 - Plan: `docs/plans/2026-12-24-bos-fixed-point-value-byte-lanes-increment-3532.md`.
 - CI ignored.
+
+## Increment 3533 — BOS array Length-field domain
+- [x] Exhaust all 65,536 unsigned 16-bit Length values for each BOS encoding 128–131.
+- [x] Verify zero length disregards the offset, length 1 reaches the exact record boundary, and lengths 2–65,535 exceed the referenced record region.
+- [x] Assert LexError position and cursor rollback for out-of-range references.
+- [ ] Await user local full-suite validation; no Go tests run, CI ignored.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Plan: `docs/plans/2026-12-24-bos-array-length-domain-increment-3533.md`.
