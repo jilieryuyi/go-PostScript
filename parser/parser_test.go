@@ -50185,3 +50185,50 @@ func TestParseSourceNativeMixedBinaryTokenCorpus(t *testing.T) {
 		t.Fatalf("binary system names = %v, want %v", gotBinaryNames, wantBinaryNames)
 	}
 }
+
+// TestParseSourcePublicDomainSimpleEPSCorpus parses an upstream EPSF-3.0
+// sample whose source explicitly places the file in the public domain.
+func TestParseSourcePublicDomainSimpleEPSCorpus(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
+	if err != nil {
+		t.Fatalf("read public-domain EPS corpus: %v", err)
+	}
+	if len(source) != 183 {
+		t.Fatalf("test-simple.eps size = %d, want 183 bytes", len(source))
+	}
+
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource(test-simple.eps) error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 9 {
+		got := 0
+		if program != nil {
+			got = len(program.Nodes)
+		}
+		t.Fatalf("ParseSource(test-simple.eps) roots = %d, want 9", got)
+	}
+
+	wantNames := []string{"gsave", "moveto", "lineto", "stroke", "grestore"}
+	var gotNames []string
+	for _, node := range program.Nodes {
+		if node.Kind != AtomNode {
+			t.Errorf("EPS root = %#v, want atom", node)
+			continue
+		}
+		if node.Token.Kind == lexer.Name {
+			if !node.Executable {
+				t.Errorf("EPS operator %q is not executable", node.Token.Value)
+			}
+			gotNames = append(gotNames, node.Token.Value.(string))
+		}
+		start, end := node.Token.Start.Offset, node.Token.End.Offset
+		if start < 0 || end < start || end > len(source) ||
+			string(source[start:end]) != node.Token.Text {
+			t.Errorf("EPS token %q has invalid source span [%d,%d)", node.Token.Text, start, end)
+		}
+	}
+	if !reflect.DeepEqual(gotNames, wantNames) {
+		t.Fatalf("EPS executable names = %v, want %v", gotNames, wantNames)
+	}
+}
