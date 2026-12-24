@@ -13634,3 +13634,18 @@
 - 拆分后续实施：3472 稳定 sentinel；3473 opt-in operand recovery；3474 errordict handler；3475 stop/stopped 集成。
 - 新增 docs/plans/2026-12-24-postscript-language-error-dispatch-design-increment-3471.md；本增量仅设计，不改生产代码/测试。
 - Increment 3471：DESIGN COMPLETE / 100%（设计范围）；后续实现未开始。
+
+
+## 2026-12-24 — Increment 3471 设计完成
+- 完成 PostScript PLRM §3.11 语言级错误分派设计：保留 Execute 默认宿主 API 行为，未来通过 opt-in 入口启用对象级 operand recovery 与 errordict。
+- 归档错误初始化顺序、错误名分类规则、handler 预算/递归保护、stop/stopped 集成及 3472–3475 分阶段计划。
+- 设计文档：docs/plans/2026-12-24-postscript-language-error-dispatch-design-increment-3471.md。
+
+## 2026-12-24 — Increment 3472：稳定语言错误 sentinel 与分类器
+- 在 vm/vm.go 新增 ErrTypeCheck、ErrRangeCheck、ErrInvalidAccess、ErrInvalidExit、ErrDictFull。
+- 在 vm/execution.go 新增 PostScriptErrorName(error) (string, bool)，使用 errors.Is 分类；映射 undefined、stackunderflow、stackoverflow、typecheck、rangecheck、invalidaccess、invalidexit、dictfull。
+- RuntimeError 包装的底层 sentinel 可正常分类；ErrExecutionLimit、仅文本包含 typecheck 的普通 error、未知 callback error、nil 不分类。
+- 在现有 vm/vm_test.go 增加表驱动分类与排除用例；未新增测试文件。
+- 本轮未运行 Go 测试；等待用户全量 go test ./... -count=1 -v -timeout 300s 反馈。
+- Increment 3472：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 85%）。
+- 计划：docs/plans/2026-12-24-vm-language-error-sentinels-increment-3472.md。
