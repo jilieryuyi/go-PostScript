@@ -16512,6 +16512,28 @@ func TestLexBinaryObjectSequenceRealValueByteLanesExhaustive(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceNativeCharacterDataOffsetAtFirstDataByte(t *testing.T) {
+	// Native BOS byte order follows the host. Exercise the first legal
+	// character-data byte explicitly, independent of the exhaustive lanes.
+	nativeLittle := binary.NativeEndian.Uint16([]byte{1, 0}) == 1
+	tokenType := byte(130)
+	if nativeLittle {
+		tokenType = 131
+	}
+	record := bosObject(5, 1, 8, nativeLittle)
+	binary.NativeEndian.PutUint32(record[4:8], 8)
+	payload := append(record, 'x')
+	token, err := New(bosNormal(tokenType, 1, payload, nativeLittle)).Next()
+	if err != nil {
+		t.Fatalf("native string offset 8 rejected: %v", err)
+	}
+	sequence, ok := token.Value.(*BinaryObjectSequenceData)
+	if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 ||
+		sequence.Objects[0].Value != "x" {
+		t.Fatalf("native offset 8 decoded token = %#v, want one string object \"x\"", token)
+	}
+}
+
 func TestLexBinaryObjectSequenceCharacterDataOffsetByteLanesExhaustive(t *testing.T) {
 	encodings := []struct {
 		name      string
