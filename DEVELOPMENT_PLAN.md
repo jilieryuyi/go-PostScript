@@ -22608,3 +22608,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户确认 Increment 3579 BOS tag 修复后的全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复运行，忽略 CI。
 - **状态：BOS immediate/deferred execution context 审计完成；未发现需生产修复的新缺口。BOS-10 外部原生语料、ROBUST-01 持续 fuzz campaign 仍开放。整体 LanguageLevel 3 解析 100% 尚未达成。**
 - Next: Increment 3581，审计 §3.14.2 scanner-before-execution ordering 与 VM allocation-mode snapshot（local/global VM）；确认当前 object/VM 层是否建模分配模式，区分语言语法覆盖和未实现的 VM 子系统。
+
+## Increment 3581 — PLRM §3.14.2 scanner ordering and VM allocation-mode boundary
+
+- [x] 对照 PLRM §3.14.2 核对 BOS 必须完整扫描后再执行的顺序约束。
+- [x] 核对 Lexer 完整消费 header/object table/character-data 后才返回单个 BOS token；Parser 在返回 BOS node 前物化可达对象图；Interpreter 在 parse/object conversion 后才 dispatch。
+- [x] 检查 `vm/vm.go`、`vm/execution.go`、`object/object.go` 以及仓库代码搜索 `AllocationMode`、`LocalVM`、`GlobalVM`、`local VM`、`global VM`、`allocation mode`。
+- [x] 确认当前 VM/object 接口没有 local/global VM allocation mode 或 BOS scan-time allocation-mode snapshot；记录为 full VM memory-management gap，不计入 parser syntax denominator。
+- [x] 更新 `docs/SYNTAX_SUPPORT.md` 和 `docs/POSTSCRIPT_PARSING_100_PERCENT_ROADMAP.md`，明确 parser syntax 与完整 interpreter/VM conformance 的范围分离。
+- [x] 归档 `docs/plans/2026-12-24-bos-scanner-allocation-boundary-audit-increment-3581.md`。
+- [x] 无生产代码或测试源码变更；用户全量测试反馈已接受，不重复执行，忽略 CI。
+- **状态：BOS scanner-before-execution 顺序有现有实现/测试证据；local/global VM allocation mode 未建模，作为 VM roadmap gap 单独追踪，不作为语言语法解析缺口。**
+- Next: Increment 3582，审计 §3.14.2 object-reference/object-graph 在 Parser/object 边界的 shared composite identity、cycles、literal/executable attributes 和 alias preservation。
