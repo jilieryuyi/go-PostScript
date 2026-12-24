@@ -90706,3 +90706,31 @@ func TestPostScriptTokenDelimiterByteDomain(t *testing.T) {
 		}
 	}
 }
+
+// TestCompositeTokenKindClassificationByteDomain exhaustively checks the
+// lexer-kind mappings used by the one-object token scanner. Every uint8 kind
+// must either map to its matching composite closer or remain non-composite.
+func TestCompositeTokenKindClassificationByteDomain(t *testing.T) {
+	for value := 0; value <= 0xff; value++ {
+		kind := lexer.Kind(value)
+		wantClosing, wantComposite := lexer.Kind(0), false
+		switch kind {
+		case lexer.ArrayStart:
+			wantClosing, wantComposite = lexer.ArrayEnd, true
+		case lexer.ProcedureStart:
+			wantClosing, wantComposite = lexer.ProcedureEnd, true
+		case lexer.DictionaryStart:
+			wantClosing, wantComposite = lexer.DictionaryEnd, true
+		}
+		gotClosing, gotComposite := compositeClosingToken(kind)
+		if gotClosing != wantClosing || gotComposite != wantComposite {
+			t.Errorf("compositeClosingToken(%d) = (%d, %v), want (%d, %v)",
+				value, gotClosing, gotComposite, wantClosing, wantComposite)
+		}
+
+		wantIsClosing := kind == lexer.ArrayEnd || kind == lexer.ProcedureEnd || kind == lexer.DictionaryEnd
+		if got := isCompositeClosingToken(kind); got != wantIsClosing {
+			t.Errorf("isCompositeClosingToken(%d) = %v, want %v", value, got, wantIsClosing)
+		}
+	}
+}
