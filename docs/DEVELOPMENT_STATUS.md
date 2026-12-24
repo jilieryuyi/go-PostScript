@@ -10920,3 +10920,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Completion: implementation and static review 100%; overall increment 85%.
 - Code commit: `3e050cf8e18539f15c92119833b9aa9fd2c77e09`.
 - Plan: `docs/plans/2026-12-24-bos-integer-value-byte-lanes-increment-3527.md`.
+
+
+ 
+## Increment 3544 — IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING
+- [x] Add all six non-adjacent position pairs to the complete ASCII85 tuple pairwise matrix.
+- [x] Sweep all 85 × 85 digit combinations per pair (43,350 combinations).
+- [x] Independently check uint64 base-85 arithmetic, uint32 overflow, exact big-endian bytes, token boundaries and following-token continuity.
+- [x] Reuse `lexer/lexer_test.go`; no new test file and no production change.
+- [ ] Await user local full-suite validation; do not rerun tests and ignore CI.
+- Completion: implementation 100%; overall increment 85% pending user validation.
+- Plan: `docs/plans/2026-12-24-ascii85-non-adjacent-digit-pair-increment-3544.md`.
