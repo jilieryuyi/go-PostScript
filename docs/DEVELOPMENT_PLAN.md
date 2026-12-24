@@ -10538,3 +10538,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Separate escaped letter-r (CR data) from backslash followed by a physical CR line continuation.
 - [x] Retain the escaped-CR-data followed by independent raw-CR case.
 - [ ] Await local full-suite validation of commit `afe2c969`.
+
+
+## ASCII85 terminator and source-column correction
+- [x] Use the closing `~>` occurrence, not the first substring that may overlap the opening `<~` marker and a legal payload digit.
+- [x] Correct post-CR whitespace/integer column expectations to column 4.
+- [ ] Await user full-suite validation of `50b918af`.
