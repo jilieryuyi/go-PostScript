@@ -10976,3 +10976,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - ASCII85 pairwise and whitespace fixtures now derive expected token ends from their known trailing suffixes, avoiding delimiter substring ambiguity entirely.
 - Literal String trailing integer expectations on current main are column 4. The reported column-5 expectations and `wantEnd=3` do not match current main source and indicate a stale checkout or test binary.
 - Code commit: `4a99737a11fb23102851b3511626d8d5b0fa4524`; validation pending.
+
+## Latest Literal String test correction
+- Current main uses physical backslash + line-ending bytes for continuation fixtures. Backslash + `n` / `r` are tested separately as decoded data (`\n` / `\r`), not continuations.
+- The reported failures show the previous fixture spelling (for example `(a\\r\nb)`), not the current continuation spelling `(a\\\r\nb)`. Please synchronize to commit `e32401c0ad17d25316e119888e571250295fbfe8` before rerunning.
+- No production lexer change was made; validation remains pending.
