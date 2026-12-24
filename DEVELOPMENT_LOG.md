@@ -15006,3 +15006,7 @@
 - Inspected the current main Git tree and inventoried production Go files: lexer (3), object (5), parser (1), vm (3), 12 total. Existing test files are grouped as lexer (1), object (2), parser (1), vm (3), 7 total.
 - Reconfirmed coverage.sh creates separate profiles for ./lexer, ./object, ./parser, and ./vm, with 100.0% statement coverage required for each.
 - No source or test code changed. No runtime coverage/fuzz result claimed; CI ignored.
+
+
+### Increment 3695 inventory correction
+The initial inventory note overstated the object package production-file count. The verified tree contains **11** production Go files total: lexer 3, object 4, parser 1, vm 3. The seven test files remain lexer 1, object 2, parser 1, vm 3. This correction supersedes the erroneous “object 5 / 12 total” figures above.
