@@ -21991,3 +21991,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user full-suite feedback; no Go test command was run for 3512.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
 - Plan: `docs/plans/2026-12-24-bos-string-length-domain-increment-3512.md`.
+
+## Increment 3511 follow-up — native-real expectation correction
+- User-reported failure isolated to the exhaustive test's scale-zero expected value for `big-native`; production decoder was not changed.
+- Test now computes native-real scale-zero expected bits with `binary.NativeEndian.Uint32(record[4:8])` for token types 130 and 131.
+- Fix commit: `f1d0dafc9319b245a830cc94480e5e0d7ae5cc07`.
+- Await fresh full-suite feedback; do not treat earlier passing run as validation of this correction.
