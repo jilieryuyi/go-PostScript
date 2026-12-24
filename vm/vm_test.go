@@ -90686,3 +90686,23 @@ func TestHomogeneousArrayFrameClassifierRejectsEveryTruncatedValidPrefix(t *test
 	}
 }
 
+// TestPostScriptTokenDelimiterByteDomain verifies delimiter classification
+// for every possible input byte, including whitespace and Binary Token
+// introducers. Bytes outside the PostScript delimiter domain must remain
+// available as ordinary name/string data.
+func TestPostScriptTokenDelimiterByteDomain(t *testing.T) {
+	for value := 0; value <= 0xff; value++ {
+		b := byte(value)
+		want := false
+		switch b {
+		case 0x00, 0x09, 0x0a, 0x0c, 0x0d, 0x20,
+			'(', ')', '<', '>', '[', ']', '{', '}', '/', '%':
+			want = true
+		default:
+			want = b >= 0x80 && b <= 0x9f
+		}
+		if got := isPostScriptTokenDelimiter(b); got != want {
+			t.Errorf("isPostScriptTokenDelimiter(0x%02x) = %v, want %v", b, got, want)
+		}
+	}
+}
