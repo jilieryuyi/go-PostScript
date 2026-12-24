@@ -14314,6 +14314,29 @@ func TestCompositeSliceAccessSnapshotIndependence(t *testing.T) {
 	})
 }
 
+// TestAccessCanRestrictExhaustiveMatrix verifies every permission transition,
+// including invalid access values, independently of the composite wrappers.
+func TestAccessCanRestrictExhaustiveMatrix(t *testing.T) {
+	modes := []Access{ReadWrite, ReadOnly, ExecuteOnly, NoAccess, Access(255)}
+	for _, current := range modes {
+		for _, next := range modes {
+			t.Run(fmt.Sprintf("%d-to-%d", current, next), func(t *testing.T) {
+				allowsRead := func(access Access) bool { return access == ReadWrite || access == ReadOnly }
+				allowsWrite := func(access Access) bool { return access == ReadWrite }
+				allowsExecute := func(access Access) bool {
+					return access == ReadWrite || access == ReadOnly || access == ExecuteOnly
+				}
+				want := (!allowsRead(next) || allowsRead(current)) &&
+					(!allowsWrite(next) || allowsWrite(current)) &&
+					(!allowsExecute(next) || allowsExecute(current))
+				if got := accessCanRestrict(current, next); got != want {
+					t.Fatalf("accessCanRestrict(%d, %d) = %v, want %v", current, next, got, want)
+				}
+			})
+		}
+	}
+}
+
 // TestCompositeAccessModePermissionMatrix verifies the PostScript r/w/x
 // permission matrix for arrays and strings, including monotonic restrictions.
 func TestCompositeAccessModePermissionMatrix(t *testing.T) {
