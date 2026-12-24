@@ -207,3 +207,13 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Actual four-package 100.0% coverage gate remains unmeasured.
 - [ ] Actual six-target fuzz campaigns remain unexecuted.
 - **Progress: 3/6 (50%).** Static review is not runtime fuzz evidence. CI ignored.
+
+
+## Increment 3695 — coverage scope inventory
+- [x] User-reported `go test ./... -json -timeout=300s` pass recorded.
+- [x] Current production source inventory: lexer 3 files, object 5, parser 1, vm 3 (12 total).
+- [x] Test source layout: lexer 1, object 2, parser 1, vm 3 (7 total); tests remain grouped by module.
+- [x] Coverage gate scope confirmed: four independent package profiles.
+- [ ] Actual statement coverage percentages and uncovered source ranges still required.
+- [ ] Actual Tier-1 fuzz execution still required.
+- **Progress: 3/6 (50%).** Static inventory only; CI ignored.
