@@ -88878,3 +88878,48 @@ func TestExecuteWithOptionsDoesNotRecoverHostErrors(t *testing.T) {
 		t.Fatalf("host-error prior operand = %#v, %v; want %#v", got, err, prior)
 	}
 }
+
+
+func TestExecuteWithOptionsRecoversOperatorLanguageErrorAtomically(t *testing.T) {
+	context, err := NewExecutionContext(8, 8, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-3473-typecheck", func(active *ExecutionContext) error {
+		if _, err := active.OperandStack.Pop(); err != nil {
+			return err
+		}
+		if err := active.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(999)}); err != nil {
+			return err
+		}
+		return ErrTypeCheck
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prior := object.Object{Kind: object.IntegerKind, Value: int64(75)}
+	failing := object.Object{Kind: object.OperatorKind, Value: "increment-3473-typecheck"}
+	err = interpreter.ExecuteWithOptions(&object.Program{Objects: []object.Object{prior, failing}},
+		ExecuteOptions{RecoverLanguageOperands: true})
+	if err == nil {
+		t.Fatal("ExecuteWithOptions error = nil, want typecheck")
+	}
+	if name, ok := PostScriptErrorName(err); !ok || name != "typecheck" {
+		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want typecheck, true", err, name, ok)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack depth = %d, want 2", context.OperandStack.Len())
+	}
+	gotPrior, err := context.OperandStack.At(0)
+	if err != nil || gotPrior.Kind != prior.Kind || gotPrior.Value != prior.Value {
+		t.Fatalf("recovered operator input = %#v, %v; want %#v", gotPrior, err, prior)
+	}
+	gotFailing, err := context.OperandStack.At(1)
+	if err != nil || gotFailing.Kind != failing.Kind || gotFailing.Value != failing.Value {
+		t.Fatalf("recovered failing operator = %#v, %v; want %#v", gotFailing, err, failing)
+	}
+}
