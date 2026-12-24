@@ -14575,3 +14575,11 @@
 - No production changes or new test files; committed directly to main.
 - Await user-reported full `go test ./... -json -timeout=300s`; CI ignored.
 - Status: IMPLEMENTED / VALIDATION PENDING / 90%.
+
+
+## 2026-12-24 — Increment 3625: malformed BOS array-reference conversion metadata
+
+- Added table-driven rejection tests for negative offsets, negative lengths, and reference-length/child-count mismatches.
+- Asserted the range-metadata diagnostic and failure atomicity (nil Program).
+- Reused object/object_test.go; no production changes and no new test file.
+- Status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
