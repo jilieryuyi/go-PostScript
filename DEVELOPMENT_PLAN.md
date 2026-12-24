@@ -310,3 +310,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Obtain a runnable checkout of this main revision; run `./coverage.sh`, then add measured-gap tests to existing package test files.
 - [ ] Run the six Tier-1 mutation fuzz campaigns on one clean, immutable main revision.
 - **Progress: 2/5 (40%).** Reported regression checkpoint and gate reconciliation recorded; coverage/fuzz remain unmeasured/unexecuted. No source/test files changed; CI ignored.
+
+
+
+## Increment 3706 — current-main coverage continuation audit
+- [x] Revalidated the active target branch and current starting HEAD: `6f1db0d3c55860fdebeb5f5e977bc64f165ecf1b`.
+- [x] Re-read the checked-in `coverage.sh`: it runs the uncached full suite, then independently gates `./lexer`, `./object`, `./parser`, and `./vm` at exactly 100.0% statement coverage and prints uncovered source blocks on failure.
+- [x] Reconfirmed the existing test layout remains consolidated (lexer 1, object 2, parser 1, vm 3 test files); no extra test files are warranted.
+- [ ] Obtain an executable checkout of this exact main revision and run `./coverage.sh`; record all four measured percentages and uncovered ranges.
+- [ ] Add only coverage-profile-driven cases to existing package test files and repeat the gate until all four packages reach 100.0%.
+- [ ] Execute all six Tier-1 mutation campaigns on one clean, immutable main revision and preserve discovered corpus inputs.
+- **Progress: 3/6 (50%). Status: SOURCE/PLAN/GATE AUDIT COMPLETE; COVERAGE-DRIVEN TEST WORK AND MUTATION FUZZ REMAIN BLOCKED ON A RUNNABLE CHECKOUT.**
+- Execution boundary: this runtime has no repository checkout; the GitHub connector can inspect and update text files but cannot execute Go commands or materialize an executable checkout. No local test, coverage, or fuzz result is claimed. The latest previously user-reported full-suite pass remains a regression checkpoint only. CI ignored.
