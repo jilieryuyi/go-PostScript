@@ -3054,7 +3054,9 @@ func isCompleteFileBinaryTokenFrame(buffer []byte) bool {
 			return true
 		}
 	case 149:
-		if len(buffer) < 4 {
+		// An unsupported representation is definitive as soon as its byte
+		// arrives; the count and payload cannot make it valid.
+		if len(buffer) < 2 {
 			return false
 		}
 		r := buffer[1]
@@ -3068,6 +3070,9 @@ func isCompleteFileBinaryTokenFrame(buffer []byte) bool {
 			size = 4
 		default:
 			return true
+		}
+		if len(buffer) < 4 {
+			return false
 		}
 		count := int(buffer[2])<<8 | int(buffer[3])
 		if r >= 128 {
