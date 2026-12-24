@@ -17726,3 +17726,51 @@ func TestLexDecimalRealGrammarBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexRadixDigitDomainExhaustive checks every alphanumeric digit against
+// every supported radix, including the first digit outside each radix.
+func TestLexRadixDigitDomainExhaustive(t *testing.T) {
+	const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	for base := 2; base <= 36; base++ {
+		for digit, spelling := range alphabet {
+			source := fmt.Sprintf("%d#%c", base, spelling)
+			t.Run(source, func(t *testing.T) {
+				tokens, err := New([]byte(source + " 19")).All()
+				if err != nil {
+					t.Fatalf("All() error = %v", err)
+				}
+				if digit < base {
+					if len(tokens) != 3 || tokens[0].Kind != Integer || tokens[0].Value != int64(digit) {
+						t.Fatalf("radix token = %#v, want Integer(%d)", tokens[0], digit)
+					}
+				} else {
+					if len(tokens) != 3 || tokens[0].Kind != Name || tokens[0].Value != source {
+						t.Fatalf("out-of-radix spelling token = %#v, want Name(%q)", tokens[0], source)
+					}
+				}
+				if tokens[0].Text != source || tokens[0].Start.Offset != 0 ||
+					tokens[0].End.Offset != len(source) {
+					t.Errorf("token text/span = %q [%d,%d), want %q [0,%d)",
+						tokens[0].Text, tokens[0].Start.Offset, tokens[0].End.Offset, source, len(source))
+				}
+				if tokens[1].Kind != Integer || tokens[1].Value != int64(19) || tokens[2].Kind != EOF {
+					t.Errorf("following tokens = %#v, want integer 19 and EOF", tokens[1:])
+				}
+			})
+		}
+	}
+
+	// Radix bases outside the PLRM range are not radix-number tokens.
+	for _, base := range []string{"0", "1", "37", "999999999999999999999999999999999999"} {
+		source := base + "#0"
+		tokens, err := New([]byte(source)).All()
+		if err != nil {
+			t.Errorf("%q: All() error = %v, want executable name", source, err)
+			continue
+		}
+		if tokens[0].Kind != Name || tokens[0].Value != source {
+			t.Errorf("%q token = %#v, want Name(%q)", source, tokens[0], source)
+		}
+	}
+}
