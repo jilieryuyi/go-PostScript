@@ -139,3 +139,11 @@
 ## BOS real native-endian test correction
 - Fixed Increment 3511 scale-zero test expectation for native-real encodings 130/131 to use host-native byte interpretation, matching the decoder and native-real regression.
 - Fix commit `f1d0dafc9319b245a830cc94480e5e0d7ae5cc07`; fresh full-suite validation pending.
+
+## 2026-12-24 — Increment 3512 BOS string-length fixture correction
+- Fixed the exhaustive 16-bit string-length test fixture in `lexer/lexer_test.go`: it now uses the normal 4-byte BOS header through total sequence size 65,535 and the extended 8-byte header above that boundary.
+- Root cause was test-only uint16 total-size wrap in `bosNormal` for lengths 65,524–65,535 (the header + 8-byte record + character data exceeds the normal-header limit); the production decoder's “sequence length is smaller than its header” rejection was correct for the malformed fixture.
+- No production parser behavior changed. The exhaustive matrix still covers all 65,536 string lengths across BOS token types 128–131.
+- Code commit: `6f325765dda7f1662db1bb00096fd5d212217e58`; increment-plan update: `2ceeff4976bdecf116847eefb7416a52633ee9fd`.
+- Increment 3512 remains implemented / fixture corrected / local full-suite validation pending. Do not mark complete until user reports the local full suite result.
+- Overall language parsing coverage is not yet 100%; native external BOS documents remain unverified (count 0), and P5–P8 evidence closure remains open.
