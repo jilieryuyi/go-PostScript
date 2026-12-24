@@ -14795,3 +14795,18 @@
 - Added Increment 3653 to cover empty and nested empty PostScript dictionaries.
 - The test verifies literal DictionaryNode semantics, zero-operand empty dictionaries, nested operand ordering, literal-name key value, and source-position ordering.
 - Reused `parser/parser_test.go`; no production code changes or new test files. Increment 3653 awaits user-reported full-suite validation; CI ignored.
+
+## 2026-12-25 — Increment 3677 documentation recovery and coverage priority
+- Audited current `main` and confirmed the Tier-1 fuzz runner preserves Go-generated untracked corpus files while still rejecting tracked/staged changes and branch/HEAD changes.
+- Detected that the latest update had truncated the historical `docs/POSTSCRIPT_FUZZING_PLAN.md`; restored its complete prior content and retained the Increment 3677 runner-guard record.
+- Updated `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md` to make measured 100% statement coverage for lexer, object, parser, and vm the top priority.
+- Current Increment 3677 progress: 4/6 checklist items (67%); shell syntax check, six mutation campaigns, and measured coverage remain pending.
+- User-reported `go test ./... -json -timeout=300s` is accepted only as the ordinary-suite/seed-corpus checkpoint. It does not prove 100% coverage or complete the mutation campaigns.
+- No local shell/test/coverage run is claimed. A shallow Git clone was attempted but the execution environment could not resolve github.com; CI ignored.
+
+## 2026-12-25 — Increment 3678 queued: measured language-package coverage
+- Next work item is to execute `./coverage.sh` on a Go-enabled checkout of the exact current `main` revision and capture coverage for lexer, object, parser, and vm.
+- Use the actual uncovered functions/source blocks to choose the next focused regression; keep tests in existing module test files.
+- Increment 3678 progress: 0/4 (0%); no coverage baseline is currently available, so no numeric package coverage is claimed.
+- CI results are excluded.
+
