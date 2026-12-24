@@ -14693,3 +14693,10 @@
 - Asserts exact opener/closer sequence and synthetic EOF byte boundary before trailing input.
 - Reused `vm/vm_test.go`; no production change and no new test file. Plan: docs/plans/2026-12-24-vm-deep-mixed-composite-nesting-increment-3645.md.
 - Increment 3645 is IMPLEMENTED / VALIDATION PENDING / 90%; CI ignored.
+
+
+## 2026-12-24 — Increment 3646: deep composite mismatch and truncated EOF matrix
+- Added a table-driven regression in existing `vm/vm_test.go`; no new test file or production code change.
+- Covered a mismatched closer at each of 512 nesting levels in a mixed Array/Procedure/Dictionary composite.
+- Covered truncated composites at depths 1, 2, 3, 8, 32, 128, and 512, asserting the EOF token is zero-width at the exact input boundary.
+- Increment 3646 is IMPLEMENTED / VALIDATION PENDING / 90%; await user-reported `go test ./... -json -timeout=300s`. CI ignored.
