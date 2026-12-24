@@ -18979,3 +18979,37 @@ func TestLexCommentTerminatorsHideCompositeDelimiters(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryIntegerAfterCommentTerminators(t *testing.T) {
+	binary42 := []byte{132, 0, 0, 0, 42}
+	for _, tc := range []struct {
+		name       string
+		terminator string
+		wantLine   int
+		wantColumn int
+	}{
+		{name: "LF", terminator: "\n", wantLine: 2, wantColumn: 1},
+		{name: "CR", terminator: "\r", wantLine: 2, wantColumn: 1},
+		{name: "CRLF", terminator: "\r\n", wantLine: 2, wantColumn: 1},
+		{name: "FormFeed", terminator: "\f", wantLine: 1, wantColumn: 12},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			prefix := []byte("% ignored" + tc.terminator)
+			source := append(append([]byte(nil), prefix...), binary42...)
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("scan binary integer after %s comment: %v", tc.name, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Integer || tokens[0].Value != int64(42) || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want binary Integer(42), EOF", tokens)
+			}
+			if got, want := tokens[0].Start, (Position{Offset: len(prefix), Line: tc.wantLine, Column: tc.wantColumn}); got != want {
+				t.Errorf("binary token start = %+v, want %+v", got, want)
+			}
+			if got, want := tokens[0].End, (Position{Offset: len(source), Line: tc.wantLine, Column: tc.wantColumn + 5}); got != want {
+				t.Errorf("binary token end = %+v, want %+v", got, want)
+			}
+		})
+	}
+}
