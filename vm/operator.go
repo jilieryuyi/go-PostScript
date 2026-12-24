@@ -3101,7 +3101,7 @@ func parseOneTokenSource(source []byte) (object.Object, int, bool, error) {
 }
 
 func isCompositeOrStringStart(value byte) bool {
-	return value == '(' || value == '[' || value == '{' || value == '<' || value >= 0x80
+	return value == '(' || value == '[' || value == '{' || value == '<' || (value >= 0x80 && value <= 0x9f)
 }
 
 func hasBinaryTokenPrefix(source []byte) bool {
