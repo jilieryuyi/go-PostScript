@@ -23068,3 +23068,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - No production code or new test file.
 - Plan: docs/plans/2026-12-24-homogeneous-array-payload-line-positions-increment-3619.md.
 - Status: IMPLEMENTED / 90%; validation pending. CI ignored.
+
+
+## Increment 3619 validation feedback
+- User reports `go test ./... -json -timeout=300s` passed completely after Increment 3619.
+- Increment 3619 is VERIFIED / 100%. CI results ignored.
+
+## Increment 3620 — Parser special homogeneous real values
+- Added TestParseHomogeneousNumberArrayPreservesSpecialRealValues to existing parser/parser_test.go.
+- Covers NaN, positive/negative infinity, negative zero and positive zero during AST materialization; checks Real atom kinds and source-span propagation.
+- No production code or new test file.
+- Plan: docs/plans/2026-12-24-parser-special-homogeneous-real-values-increment-3620.md.
+- Status: IMPLEMENTED / 90%; validation pending. CI ignored.
