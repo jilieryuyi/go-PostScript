@@ -903,3 +903,12 @@ PLRM Third Edition §3.14 states that `printobject` and `writeobject` produce a 
 - Confirmed current test mappings cover the specified distinctions, including one-to-three-digit octal escapes with high-order overflow ignored, escaped newline continuation, odd hexadecimal nibble zero-padding, and PostScript `#` name-byte behavior (not PDF escaping).
 - No missing lexical production was found; no speculative code change or duplicate test added. This is a scoped §3.2.2 desk-audit result, not final whole-language conformance.
 - Next audit: PLRM §§3.3 and 3.12.2 object attributes/name binding boundary, then binary §3.14 recheck.
+
+
+## Increment 3603 — PLRM object attributes and immediately evaluated names
+
+- ASCII name syntax is represented distinctly: executable names, literal names (/name) and immediately evaluated names (//name) have separate token kinds. Parser preserves the //name marker as a non-executable atom; it does not invent a dictionary lookup without an execution environment.
+- Procedure syntax {...} is executable; bracket arrays and dictionaries are literal. Object conversion preserves these attributes. BOS ordinary Name type 3 preserves its literal/executable flag; BOS Type 6 remains an immediately evaluated-name marker and ignores the record executable bit.
+- Name equality/canonical dictionary-key behavior is based on exact case-sensitive name bytes; literal/executable attributes do not create different name identities. Go pointer interning is not required for this semantic contract.
+- Scope limitation (not a parser syntax gap): PLRM §3.12.2 requires //name and BOS Type 6 to be looked up in the active dictionary stack and replaced by the associated value at scan time, without executing that value. Current Lexer/Parser preserves the marker because it has no dictionary-stack context; file-form token currently returns the marker as ImmediateNameKind. Track the environment-dependent substitution as a separate VM/interpreter integration item, not as a missing grammar production or a reason to change the 59-row core parser denominator.
+- No source/test change was justified in this desk audit. Next: continue the §3.14 binary encoding difference audit.
