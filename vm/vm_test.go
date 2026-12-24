@@ -90884,7 +90884,7 @@ func TestScanOneTokenDeepCompositeMismatchAndEOFBoundaries(t *testing.T) {
 			stack := make([]int, truncatedDepth)
 			for i := 0; i < truncatedDepth; i++ {
 				stack[i] = i % len(types)
-				source = append(source, types[stack[i]].open)
+				source = append(source, types[stack[i]].open...)
 			}
 			for i := truncatedDepth - 1; i >= 1; i-- {
 				source = append(source, types[stack[i]].close...)
