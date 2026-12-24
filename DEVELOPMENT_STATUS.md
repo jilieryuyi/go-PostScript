@@ -11131,3 +11131,22 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Corrected the existing exhaustive test to assert the actual composite-token dispatch behavior for both cases. This is a test-only correction; no production lexer behavior changed.
 - Increment 3539 validation is reopened and awaits a fresh user local full-suite pass. Increment 3540 also remains validation pending.
 - CI ignored.
+
+
+## Increment 3539 — VERIFIED / 100%
+- User-reported latest-main full go test ./... -count=1 -v -timeout 300s passed after the high-nibble composite-dispatch fixture correction.
+- Scope: 512 high-/low-nibble byte cases, whitespace, hex decoding, invalid-byte diagnostics, composite delimiter precedence, closing delimiter behavior, and cursor/token boundaries.
+- Test remains in lexer/lexer_test.go; no production change or new test file. CI ignored.
+
+## Increment 3540 — VERIFIED / 100%
+- User-reported latest-main full go test ./... -count=1 -v -timeout 300s passed.
+- Scope: all 256 ASCII85 payload byte values, six PostScript whitespace bytes, digit alphabet, tuple-boundary z shorthand, invalid-byte rejection, decoded payload, token boundaries, following integer, and EOF.
+- Test remains in lexer/lexer_test.go; no production change or new test file. CI ignored.
+
+## Increment 3541 — IMPLEMENTED / VALIDATION PENDING
+- Added TestLexASCII85TupleDigitPositionDomainExhaustive to the existing Lexer test file.
+- Covers 425 cases: 85 digit values in each of five complete-tuple positions.
+- Verifies exact big-endian uint32 decoding for valid one-nonzero-digit tuples; leading digits 83 and 84 are rejected as uint32 overflow, while 82 is the highest valid leading digit.
+- Checks source spelling, token span/cursor, following integer continuity, and overflow cursor boundary.
+- No production change and no new test file. Await user local full-suite feedback; CI ignored.
+- Plan: docs/plans/2026-12-24-ascii85-tuple-digit-position-domain-increment-3541.md.
