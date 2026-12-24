@@ -193,3 +193,13 @@ CI results remain explicitly excluded.
 - [ ] Execute `coverage.sh` and record the four package-specific statement coverage results.
 - [ ] Execute `fuzz-tier1.sh` on a clean, fixed main revision and retain any discovered corpus.
 - **Progress: 3/6 (50%).** Static target consistency is verified; no fuzz campaign or coverage measurement is claimed. CI results ignored.
+
+
+## Increment 3695 — production source and coverage-scope inventory
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed (user-reported only).
+- [x] Enumerate production Go source files in the four coverage-gated packages from the current main tree: lexer (3), object (5), parser (1), vm (3), 12 total.
+- [x] Confirm the checked-in tests remain colocated in package directories: lexer (1 test file), object (2), parser (1), vm (3), 7 total.
+- [x] Reconfirm `coverage.sh` gates only the four packages and generates an independent profile for each.
+- [ ] Obtain real `coverage.sh` output and target uncovered production blocks; static file inventory does not establish coverage percentage.
+- [ ] Run the six Tier-1 fuzz campaigns on a clean fixed main revision.
+- **Progress: 3/6 (50%).** No production/test source changed in this audit; no coverage or fuzz runtime result claimed. CI ignored.
