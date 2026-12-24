@@ -10958,3 +10958,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - ASCII85 pairwise and whitespace tests derive expected token end from the `~>` terminator rather than a magic length subtraction.
 - ASCII85 five-character tuple `87cUR` now correctly expects `Hell` (four decoded bytes), not `Hello`.
 - Commits: `b76e03bd`, `a1500690`. No test execution claimed; await user validation.
+
+
+## Latest lexer fixture refinement — validation pending
+- Added distinct coverage for literal CR data (`\\r`) and actual backslash + raw CR continuation; retained independent raw CR coverage.
+- Current `main` ASCII85 whitespace expectation is `Hell`. A failure saying expected `Hello` is from a stale test revision, not the current file.
+- Commit: `afe2c969cb9e779b74e02f2f266fcdceb96ff1f8`. Await local full-suite validation.
