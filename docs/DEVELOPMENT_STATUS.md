@@ -10635,3 +10635,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Go 的 `-timeout 300s` 不会覆盖执行器自身的 150 秒硬时限。
 - 未删减测试、未降低 21 次外围迭代、未修改生产代码；Increment 3448 仍为 VALIDATION PENDING / 90%。
 - 后续验证应在无 150 秒限制的终端执行完整命令，或按包/测试组拆分后汇总。CI 忽略。
+
+
+## Increment 3449 — IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%
+- 新增第 522 个内层元素 Stop（5742）回归测试，保留此前 521 个源元素（末尾包含 5731）并追加 5742。
+- 继续六层嵌套 Array Forall、21 次外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
+- 复用 `vm/vm_forall_stop_regression_continuation_test.go`；无新增测试文件、fixture 或生产代码修改。
+- 等待用户本地 Go 测试反馈；CI 结果忽略。
