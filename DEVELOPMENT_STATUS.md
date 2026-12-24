@@ -10681,3 +10681,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Increment 3489 后续验收修复：补齐 `vm/vm_test.go` 中 Fatalf 的 index 格式参数（提交 `94aab42`），解决 go vet 构建阻断；等待用户重跑全量测试。
 - vet 反馈复现后进一步简化 `vm/vm_test.go` operand 失败诊断，移除 `%d` 和索引参数，保证格式串与实参一一对应；提交 `0c2e2ae`，待重新验收。
 - 定点修复报告行 `vm/vm_test.go:89836`：之前相同格式串在文件中出现多次，首次替换命中了另一处；本次已替换剩余目标行并复核该行不再含 `%d`。代码提交 `438c7b0`。
+
+## Increment 3488 — VERIFIED / 100%
+- 用户反馈最新 main 全量 Go 测试全部通过；无需重复执行。
+- 一元数值运算非数值输入均分类为 typecheck，错误文本与 operand stack 保持行为通过验收。
+
+## Increment 3489 — VERIFIED / 100%
+- 用户反馈修复 vet 格式错误后的最新 main 全量 Go 测试全部通过；无需重复执行。
+- neg/abs 的 int64 最小值溢出分类为 rangecheck，回归覆盖通过验收。
+- vet 行号 89836 的诊断格式最终修复提交：438c7b0。
+
+## Increment 3490 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%
+- add/sub/mul/div 非数值操作数与 idiv/mod 非整数操作数现分类为 ErrTypeCheck。
+- 既有 vm/vm_test.go 增加左右操作数位置的回归覆盖，检查错误名、原诊断文本和栈原子性。
+- 本轮未运行 Go 测试，等待用户最新 main 全量测试反馈；CI 忽略。
+- 代码提交：f8b2191、c6adc21。
