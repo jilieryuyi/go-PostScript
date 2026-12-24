@@ -14300,3 +14300,13 @@
 - Verified the six scanner whitespace bytes; CRLF-as-one-newline; comment termination at newline/form-feed and separator semantics; all ten delimiters; regular-character name rules; signed decimal, real and radix number forms; literal string escape/continuation/octal rules; hex odd-nibble padding; ASCII85 framing; and literal/immediately-evaluated names.
 - Existing tests already provide assertion-level evidence for these clauses. No code change or duplicate test was justified.
 - Scoped ASCII desk audit complete; whole-PLRM audit, real-world PS/EPS corpus acceptance and six mutation fuzz runs remain open. User's latest full-suite pass accepted without rerun; CI ignored.
+
+
+## 2026-12-24 — Increment 3603: PLRM §§3.3 / 3.12.2 object and name audit
+
+- Accepted the user's go test ./... -json -timeout=300s all-pass report as the current full-suite checkpoint; no duplicate test run. CI ignored.
+- Audited literal/executable attributes, names, procedures, arrays and dictionaries against PLRM §3.3.2; audited Name uniqueness and attribute-independent equality against §3.3.8; cross-checked immediate-name behavior in §3.12.2.
+- Verified current Lexer/Parser/Object representation keeps executable names, literal names and immediately evaluated names distinct. Procedures remain executable; bracket arrays and dictionaries remain literal. BOS Type 3 preserves its executable attribute; BOS Type 6 remains an immediate-name marker and ignores the encoded executable bit.
+- Confirmed name equality/dictionary-key canonicalization is exact and case-sensitive while ignoring literal/executable attributes. This is semantic uniqueness; Go pointer interning is not required.
+- Identified and recorded a separate interpreter gap: active-dictionary-stack lookup and value substitution for ASCII //name and BOS Type 6 must happen at scan time, without executing the substituted value, even inside deferred procedures. Current parser has no dictionary context and preserves the marker; file-form token also returns the marker. This is not a missing lexical/structural parse rule and does not alter the 59-row core parser denominator.
+- No production or test changes; no redundant test file. Scoped representation audit complete. Next increment continues PLRM §3.14 Binary Token/BOS field and representation audit. CORPUS-03 and ROBUST-01 remain open.
