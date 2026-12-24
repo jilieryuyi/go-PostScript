@@ -10945,3 +10945,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Await user local full-suite validation; no rerun. CI ignored.
 - Completion: implementation 100%; overall increment 85%.
 - Initial test commit: `526bb2f63bb580bfc61f753354831c5ff803896c`; rune-literal correction: `b8543bc08de95414acda38878f68d21b5d94a7b4`.
+
+
+## Increment 3544 follow-up — FIX IMPLEMENTED / VALIDATION PENDING
+- User-reported failure was an incorrect test expectation, not a lexer defect: ASCII85 token ended at offset 9 before the trailing separator, while the assertion expected `len(source)-2` (offset 10).
+- Updated normal-token Text/End.Offset/Cursor and overflow cursor expectation to `len(source)-3`.
+- Full 72,250 pairwise combinations retained. Fix commit: `b6981ca034d0324c5c40377ca57b62d6ae0c77a9`.
