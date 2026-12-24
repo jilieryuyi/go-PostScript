@@ -14079,4 +14079,4 @@
 - User reported latest-main `go test ./... -count=1 -v -timeout 300s` passed. Marked Increment 3554 VERIFIED; no duplicate test run and CI ignored.
 - Increment 3555 audited the existing scanner's word termination behavior and added boundary tests for radix integers followed by all relevant ASCII whitespace forms, comments ending in LF/CR/CRLF/form feed, composite delimiters, literal names, and a binary int8 token.
 - Added malformed radix-like contiguous suffix cases to assert that the lexer preserves the complete word as an executable Name instead of splitting it into a numeric token.
-- Test commits: `220cf8dd0b4fa2ef6ac78ff5fbd78fc35e6892c5`, `31247fb5ed1d0dfc8b7180d645e4776c8e1da861`. Existing `lexer/lexer_test.go` reused; no production changes or new test files. Await user local full-suite feedback; CI ignored.
+- Test commits: `220cf8dd0b4fa2ef6ac78ff5fbd78fc35e6892c5`, `31247fb5ed1d0dfc8b7180d645e4776c8e1da861`, `7d84785e22ca37e9d05370e681450f88e54a3e48` (valid-radix suffix classification correction). Existing `lexer/lexer_test.go` reused; no production changes or new test files. Await user local full-suite feedback; CI ignored.
