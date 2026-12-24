@@ -16,3 +16,9 @@
 - CI 结果一律忽略，不作为验证依据。
 
 **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。**
+
+
+## Validation feedback — external timeout
+- `go test ./... -count=1 -v -timeout 300s` 在外部执行环境的 2m30s 硬时限处被终止；给出的截断日志未显示断言失败或编译错误。
+- 此限制独立于 Go 的 `-timeout 300s` 参数；不能据此判定 Increment 3448 功能失败，也不能标记为通过。
+- 未修改或跳过回归场景；保持 VALIDATION PENDING / 90%。请在不受该执行时限限制的终端重跑全量测试，或拆分测试组执行。
