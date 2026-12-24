@@ -62,3 +62,7 @@ This is a command/declaration consistency check only. It does not constitute exe
 ## BOS root reserved-byte invariant — Increment 3589
 
 `FuzzDecodeBinaryObjectSequenceBounds` now includes a two-record multi-object-root malformed seed for each BOS token type 128, 129, 130 and 131. In each seed, record 0's second byte is nonzero. For valid BOS token types and a top-level count that fits the supplied record area, the target explicitly requires the decoder to return the `object 0 has non-zero unused tag byte` diagnostic. This supplements the existing single-object tag and subsidiary-record seeds. The mutation campaign remains pending; these seeds execute during ordinary `go test`, but do not substitute for the six Tier-1 fuzz runs.
+
+## Lexer bulk/incremental parity — Increment 3590
+
+The `FuzzLexerArbitraryByteInputDoesNotPanic` target now runs each arbitrary byte input through both `Lexer.All()` and repeated `Lexer.Next()` calls. It requires structurally identical first `*LexError` values on malformed input, or identical complete token sequences including EOF on valid input. The existing byte-length and iteration bounds remain. This is a seed-level invariant exercised by ordinary tests; the six Tier-1 mutation campaigns are still required for ROBUST-01 closure.
