@@ -245,3 +245,16 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute all six Tier-1 mutation campaigns on one clean, immutable `main` revision; preserve generated corpus files.
 - **Progress: 4/7 (57%). Status: MAIN AND EXECUTION BLOCKER REVALIDATED; COVERAGE-DRIVEN TESTING AND MUTATION CAMPAIGNS BLOCKED ON A RUNNABLE CHECKOUT.**
 - No production or test source was changed; no coverage percentage or independent Go test/fuzz result is claimed. CI ignored.
+
+
+## Increment 3700 — coverage gate and local runtime recheck
+- [x] Confirmed the active repository default branch remains `main`; current HEAD at the start of this increment: `10ffff0efea5652f75e834090070213e27f7f3db`.
+- [x] Re-read the current `coverage.sh`: it runs the uncached full suite, then generates separate coverprofiles for `./lexer`, `./object`, `./parser`, and `./vm`; each package must report exactly 100.0% statement coverage. Failure output identifies incomplete functions and uncovered source ranges.
+- [x] Re-read the current `fuzz-tier1.sh`: it requires a clean `main` checkout, preflights all six named targets, and runs sequential 30-second campaigns with one worker while checking revision stability.
+- [x] Rechecked the execution container: Go 1.23.2 is installed, but `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main` fails because DNS cannot resolve `github.com`. GitHub connector access is limited to API/text operations; it cannot materialize a runnable checkout or invoke Go commands.
+- [x] Confirmed the current source tree's four target package layout remains compact: 11 production Go files and 7 existing test files; no test-file proliferation is needed.
+- [ ] Run `./coverage.sh` against this exact `main` revision and record actual per-package percentages/uncovered blocks.
+- [ ] Add tests only for measured uncovered statements in existing module test files; repeat until lexer, object, parser, and vm each reach 100.0%.
+- [ ] Run all six Tier-1 mutation campaigns on one clean, immutable `main` revision and preserve generated corpus files.
+- **Progress: 5/8 (62.5%). Status: ACCEPTANCE GATES AND PACKAGE LAYOUT RECONFIRMED; EXECUTION STILL BLOCKED ON A RUNNABLE CHECKOUT.**
+- No production/test code changed. No local Go test, coverage, or fuzz result is claimed. CI results ignored.
