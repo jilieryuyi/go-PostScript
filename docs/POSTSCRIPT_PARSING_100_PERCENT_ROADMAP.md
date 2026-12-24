@@ -87,3 +87,13 @@
 - 每个规范项必须记录 PLRM 引用、实现位置、测试名、状态和证据。
 - 代码/文档修改前读取最新 main；提交后复核文件内容与提交 SHA。
 - 不因追求数字而降低规范要求；unsupported/excluded 不混入标准 LL3 语法分母。
+
+
+## 2026-12-24 — Increment 3496 audit closure and current execution state
+
+- Increment 3496 is complete for its defined inventory/audit scope: `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` assigns stable IDs to 52 in-scope traceability rows across ASCII lexical conventions, structural Parser, standard Binary Token, BOS, mixed-stream/API, corpus, and robustness requirements.
+- Existing implementation locations and consolidated regression test names were reconciled against `lexer/lexer.go`, `lexer/binary.go`, `parser/parser.go`, `lexer/lexer_test.go`, and `parser/parser_test.go`. No confirmed missing standard ASCII production, structural Parser rule, Binary Token form, or BOS record rule was found that justifies speculative code changes in 3496.
+- This is completion of the traceability inventory, **not** a 100% conformance declaration. The inventory deliberately distinguishes tested evidence from conformant status.
+- Confirmed open evidence gaps: (1) no qualifying native external BOS-containing PS/EPS document; (2) broader independently authored real-world mixed ASCII/Binary Token/BOS documents; (3) corpus manifest/report automation; (4) final normative difference closure.
+- P0 scope/measurement baseline: complete for the defined target and exclusions. P1–P4 have substantial implementation and test evidence, but final conformant promotion remains pending P8 cross-check. P5–P7 remain open on corpus/robustness evidence. P8 is not started.
+- Next active increment: **3497 — native BOS corpus discovery and reproducible fallback**. Keep parser-language conformance above VM operator work until P8 acceptance.
