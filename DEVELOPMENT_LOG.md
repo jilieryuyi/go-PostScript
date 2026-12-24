@@ -14116,3 +14116,13 @@
 - Added `TestLexMultiByteDelimiterPrefixMatrix` for adjacent delimiters, empty and zero-tuple ASCII85 strings, `//name`, empty `//`, and `///name`; asserts exact token values/text/spans and EOF positions.
 - Added `TestLexAmbiguousDelimiterPrefixTruncationAndRecovery` for single/triple angle-bracket prefixes and greater-than runs, ensuring a valid first delimiter token is retained before a later malformed prefix error.
 - No production defect established; no production changes or new test files. Test commits: `4941d98caf446e0f96806fb6fef68b5cb7a5d753`, `dd3b03ff1db5c9e02345d02d1075f89f588070c1`. Await local full-suite feedback; CI ignored.
+
+
+## 2026-12-24 — Increment 3560 literal-string escape audit
+- Audited the existing scanString implementation against the complete one-byte escape follower domain and the PLRM escape categories.
+- Added a 256-case byte-domain matrix to lexer/lexer_test.go, checking decoded data/continuation behavior, exact token text and end offset, and EOF.
+- Added octal escape width/value checks (1–3 digits, fourth digit remains data, \777 decodes to byte 0xff) and physical LF/CR/CRLF continuation line-position checks.
+- No production discrepancy was demonstrated; no production change and no new test file.
+- Test commit: 00a27bed088d47c8aab6d619a8646693cb468ca4; initial test-fixture correction commit: 60529985d3b400a59092c8ed1b83cb636161ec85 (superseded by the correction).
+- Await user local go test ./... -count=1 -v -timeout 300s feedback. CI ignored.
+- Plan: docs/plans/2026-12-24-literal-string-escape-byte-domain-increment-3560.md.
