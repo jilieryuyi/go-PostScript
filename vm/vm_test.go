@@ -32879,6 +32879,36 @@ func TestTokenStringBinaryTokenAfterFormFeedCommentPreservesDelimiter(t *testing
 	}
 }
 
+// TestTokenFileHighRegularByteConsumesWhitespaceTerminator keeps file-form
+// token aligned with the Lexer: bytes 0xA0-0xFF are regular name bytes, not
+// composite/binary starts, so the terminating whitespace belongs to token.
+func TestTokenFileHighRegularByteConsumesWhitespaceTerminator(t *testing.T) {
+	for high := 0xa0; high <= 0xff; high++ {
+		t.Run(fmt.Sprintf("byte_%02x", high), func(t *testing.T) {
+			source := []byte{byte(high), ' ', 't', 'a', 'i', 'l'}
+			file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, found, err := scanFileToken(file)
+			if err != nil || !found {
+				t.Fatalf("scanFileToken() = %#v, %v, %v; want one name", got, found, err)
+			}
+			if got.Kind != object.NameKind || got.Value != string([]byte{byte(high)}) {
+				t.Fatalf("token = %#v; want one-byte executable name 0x%02x", got, high)
+			}
+			remainder := make([]byte, 4)
+			n, readErr := file.Read(remainder)
+			if readErr != nil && readErr != io.EOF {
+				t.Fatalf("read remainder: %v", readErr)
+			}
+			if n != len("tail") || string(remainder[:n]) != "tail" {
+				t.Fatalf("file remainder = %q (%d bytes); want %q; terminator was not consumed", remainder[:n], n, "tail")
+			}
+		})
+	}
+}
+
 func TestTokenFileCommentTerminatesAtFormFeed(t *testing.T) {
 	file, err := object.NewFile(strings.NewReader("% comment\f42 tail"), nil, nil, object.FileReadOnly)
 	if err != nil {
