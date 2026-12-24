@@ -10305,3 +10305,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Assert positive character-data lengths, -1 unsigned non-literal system-name index, and rejection of zero and all other negative values.
 - [ ] Await user-reported local full-suite validation; do not use CI results.
 - **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%.**
+
+
+### Increment 3514 regression correction
+- Fixed the positive-length Type 6 boundary fixture: positive character data now uses offset 8 (the start of the appended data); only the -1 system-name sentinel uses index 0xfedcba98.
+- Root cause was test-fixture metadata, not decoder behavior. The invalid offset caused all 16 positive-length combinations (four encodings × two executable states × two positive boundaries) to fail before exercising the intended length behavior.
+- Correction commit: `903d14d500e4124eab707c5bf40db22a2a63be7d`.
+- Await a fresh user local full-suite pass before considering the corrected fixture revalidated.
