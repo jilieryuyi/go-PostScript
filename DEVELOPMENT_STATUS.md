@@ -11406,3 +11406,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - The reported byte-38 and byte-39 Name expectations are absent from current main: current TestLexTopLevelByteDispatchExhaustive explicitly handles all ASCII digits as Integer. Ensure local checkout includes commit cc501cc06aac1b2bc1f118a45d249089922bf1ad.
 - Follow-up commit: b3d59fccf31f95e2bc7010d65c8b97a225bc83b8.
 - Full local validation pending; CI ignored.
+
+
+## Increment 3562 — VERIFIED
+- User-reported `go test ./... -count=1 -v -timeout 300s` passed on synchronized latest `main`; no duplicate execution.
+- Verified decimal-digit first-byte oracle, `>>>` delimiter truncation case, and Ghostscript 10.05.1 big-/little-endian mixed-object BOS reference tests.
+- No production Lexer/Parser change was required by these fixes; CI ignored.
+- Code commits: `cc501cc06aac1b2bc1f118a45d249089922bf1ad`, `b3d59fccf31f95e2bc7010d65c8b97a225bc83b8`.
+
+## Increment 3563 — IN PROGRESS
+- Native external BOS corpus acquisition audit opened.
+- Initial GitHub search found only implementation/highlighting references, not a qualifying external PS/EPS document with native BOS bytes and verifiable redistribution rights.
+- CORPUS-03 and BOS-10 remain open; generated Ghostscript vectors remain reference vectors, not corpus evidence.
+- Next: broaden provenance-aware search; if unsuccessful, document the evidence gap and resume PLRM requirement closure.
