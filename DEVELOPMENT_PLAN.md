@@ -68,3 +68,14 @@ CI results remain explicitly excluded.
 - [ ] Execute and record the six Tier-1 mutation campaigns on one immutable main revision.
 - **Progress: 3/6 (50%). Status: REGRESSION CHECKPOINT RECORDED; MEASURED COVERAGE AND MUTATION CAMPAIGNS STILL PENDING.**
 - Environment constraint unchanged: Go `go1.23.2 linux/amd64` is installed, but this runtime has no repository checkout and cannot resolve `github.com`; GitHub connector supports source text/API operations but no local Go command execution. No numeric coverage is inferred and no CI result is used.
+
+
+## Increment 3683 — main tree audit and regression checkpoint
+- [x] Reconfirm current `main` HEAD before this increment: `ebde4df0cf25b19d3bf38a24487517983b6724e4`.
+- [x] Inspect the recursive repository tree and verify the existing core-package test-file layout: `lexer/lexer_test.go`; `object/object_test.go` and `object/dictionary_test.go`; `parser/parser_test.go`; `vm/vm_test.go` plus two existing forall/stop regression test files.
+- [x] Record the user's repeated report that `go test ./... -json -timeout=300s` passes. Treat it as user-reported regression evidence, not a local execution result or coverage measurement.
+- [ ] Obtain a local executable checkout of this main revision and run `./coverage.sh` to measure all four package totals and identify exact uncovered blocks.
+- [ ] Add only evidence-driven tests to the existing module test files (or the already-established VM regression grouping where appropriate), then re-run the 100% coverage gate.
+- [ ] Run all six Tier-1 mutation campaigns against the same immutable revision.
+- **Progress: 3/6 (50%).** Tree audit confirms tests are already consolidated into a small number of large module files; avoid creating further files without a concrete organizational need.
+- **Blocker:** Go `go1.23.2 linux/amd64` is available, but no checkout is mounted and GitHub DNS is unavailable in this runtime. GitHub API access cannot execute local Go commands. Coverage remains unmeasured; no source/test code changed in this increment. CI ignored.
