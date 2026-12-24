@@ -22126,3 +22126,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user's local `go test ./... -count=1 -v -timeout 300s` result. No CI evidence used; do not mark VERIFIED yet.
 - **Status: TEST FIXES COMMITTED / LOCAL VALIDATION PENDING.**
 - Next: once validated, resume the LanguageLevel 3 lexical conformance audit; investigate production code only if an independent spec-based case reproduces a defect.
+
+
+## Increment 3545 — Decimal real-number grammar boundary audit
+- [x] Add table-driven coverage for valid PostScript decimal-real forms: leading/trailing decimal point, optional sign, exponent case/sign, and exponent combined with either decimal-point form.
+- [x] Add malformed near-miss spellings that must remain executable names rather than being misclassified as numeric tokens.
+- [x] Verify token kind/value, exact source text/span, following-token continuity, and EOF.
+- [x] Keep tests in the existing `lexer/lexer_test.go`; no production change and no new test file.
+- [ ] Await user local `go test ./... -count=1 -v -timeout 300s` result; no Go tests run here and CI is ignored.
+- **Status: IMPLEMENTED / STATIC REVIEW PENDING USER TEST / VALIDATION PENDING.**
+- Next: continue PLRM §3.2 numeric-token audit, especially radix-number spelling and boundary behavior; change production code only for a confirmed spec discrepancy.
