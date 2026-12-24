@@ -37,3 +37,7 @@ IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。
 ## 提交
 
 - 测试：`3b2c38973ff2be51eba5e5c6de8e8c6c7aab1811`
+
+
+## Follow-up correction
+The exhaustive stream uses `Lexer.All()`, whose contract includes the terminal EOF token. The expected sequence is therefore three tokens (binary integer, trailing ASCII integer, EOF), not two. The regression assertions were corrected to check all three explicitly; the exhaustive payload domain and numeric assertions are unchanged. User-reported failure prompted this fix; rerun validation is pending.
