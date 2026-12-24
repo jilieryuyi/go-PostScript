@@ -21333,3 +21333,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待 Go 测试反馈；本轮只完成静态等价核验，未声称运行时通过；忽略 CI。
 - **状态：IMPLEMENTED / STATIC SOURCE ARRAY RECONSTRUCTION PASSED / VALIDATION PENDING / 90%。**
 - Plan: docs/plans/2026-12-24-vm-test-six-level-forall-stop-ordinal-helper-increment-3461.md.
+
+
+## Increment 3462 — 收敛第 61–65 个目标的六层嵌套 Forall/Stop 测试
+- [x] 合并 5 个目标（61–65）的重复测试主体，保留全部原测试入口。
+- [x] 提取共享 helper，参数化 Stop 比较目标、源数组长度和序数诊断文本；按 11、22、… 构造源数组。
+- [x] 逐项核验五组原始数组长度为 61–65 且所有元素完全符合 11 的连续倍数序列；归一化主体一致。
+- [x] 保留 21 次外围迭代、所有 operand stack 断言、ExecutionStack/backing slot 清理和 context 引用断言。
+- [x] vm/vm_test.go 从 3,718,332 bytes 缩减至 3,685,801 bytes（减少 0.87%）；测试函数数 1182 不变。
+- [ ] 等待 Go 测试反馈；未运行测试，不宣称通过；忽略 CI。
+- **状态：IMPLEMENTED / STATIC SOURCE ARRAY & BODY EQUIVALENCE PASSED / VALIDATION PENDING / 90%。**
+- Plan: docs/plans/2026-12-24-vm-test-six-level-forall-stop-continuation-increment-3462.md.
