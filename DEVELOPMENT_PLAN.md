@@ -45,3 +45,15 @@ CI is explicitly excluded from all acceptance and progress calculations.
 - [ ] Add focused tests to existing package test files, selected from measured uncovered blocks; re-run coverage.
 - [ ] Complete and record all six Tier-1 mutation campaigns on one exact revision.
 - **Progress: 2/5 (40%). Status: FULL SUITE PASS REPORTED; COVERAGE BASELINE AND MUTATION CAMPAIGNS PENDING.**
+
+
+## Increment 3681 — coverage-gate execution preflight
+- [x] Reconfirm the current repository baseline on `main`: latest inspected source HEAD before this documentation-only increment is `7cd187a67cb39ef139ca2c2bc0b96fd04767feae`.
+- [x] Inspect the exact `coverage.sh` gate: it runs the full Go suite and then measures statement coverage independently for `./lexer`, `./object`, `./parser`, and `./vm`, requiring 100.0% for each; on failure it prints functions and uncovered source blocks.
+- [x] Reconfirm that the Tier-1 fuzz runner requires a clean `main` checkout and executes six sequential 30-second mutation campaigns; ordinary tests do not substitute for those campaigns.
+- [ ] Obtain an executable checkout of the exact main revision and run `./coverage.sh`; use the resulting measured uncovered blocks to choose the next test-only increment in existing package test files.
+- [ ] Run and record all six Tier-1 mutation campaigns on one immutable main revision, preserving all generated fuzz corpus files.
+- **Progress: 3/5 (60%). Status: PREFLIGHT COMPLETE; MEASURED COVERAGE AND MUTATION CAMPAIGNS BLOCKED ON AN EXECUTABLE SOURCE CHECKOUT.**
+- Environment evidence: Go `go1.23.2 linux/amd64` is installed, but no repository checkout is mounted and `github.com` DNS resolution is unavailable. GitHub source access is currently text/API-only, so this session cannot honestly execute Go tests, coverage, or mutation fuzzing. No numeric coverage is inferred and no speculative test/source changes are made.
+
+CI results remain explicitly excluded.
