@@ -10327,3 +10327,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Verify decoded top-level count, object count, and every integer object value.
 - [ ] Await user-reported local full-suite validation; do not use CI results.
 - **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%.**
+
+
+## Validation acceptance — Increment 3517
+- User reported `go test ./... -count=1 -v -timeout 300s` passed after Increment 3517 was committed. No test was repeated.
+- Increment 3517 is VERIFIED / 100%.
