@@ -89930,3 +89930,63 @@ func TestUnaryIntegerOverflowIsRangeCheck(t *testing.T) {
 		})
 	}
 }
+
+
+// TestBinaryArithmeticOperatorsClassifyNonNumericOperands verifies arithmetic
+// operators report PostScript typecheck and preserve both failing operands.
+func TestBinaryArithmeticOperatorsClassifyNonNumericOperands(t *testing.T) {
+	tests := []struct {
+		name       string
+		operator   string
+		left       object.Object
+		right      object.Object
+		wantDetail string
+	}{
+		{name: "add-left-string", operator: "add", left: object.Object{Kind: object.StringKind, Value: "x"}, right: object.Object{Kind: object.IntegerKind, Value: int64(1)}, wantDetail: "vm: numeric operator requires integer or real operands"},
+		{name: "add-right-boolean", operator: "add", left: object.Object{Kind: object.IntegerKind, Value: int64(1)}, right: object.Object{Kind: object.BooleanKind, Value: true}, wantDetail: "vm: numeric operator requires integer or real operands"},
+		{name: "sub-left-array", operator: "sub", left: object.Object{Kind: object.ArrayKind}, right: object.Object{Kind: object.IntegerKind, Value: int64(1)}, wantDetail: "vm: numeric operator requires integer or real operands"},
+		{name: "sub-right-name", operator: "sub", left: object.Object{Kind: object.IntegerKind, Value: int64(1)}, right: object.Object{Kind: object.LiteralNameKind, Value: "x"}, wantDetail: "vm: numeric operator requires integer or real operands"},
+		{name: "mul-left-dictionary", operator: "mul", left: object.Object{Kind: object.DictionaryKind}, right: object.Object{Kind: object.IntegerKind, Value: int64(1)}, wantDetail: "vm: numeric operator requires integer or real operands"},
+		{name: "mul-right-string", operator: "mul", left: object.Object{Kind: object.IntegerKind, Value: int64(1)}, right: object.Object{Kind: object.StringKind, Value: "x"}, wantDetail: "vm: numeric operator requires integer or real operands"},
+		{name: "div-left-string", operator: "div", left: object.Object{Kind: object.StringKind, Value: "x"}, right: object.Object{Kind: object.IntegerKind, Value: int64(1)}, wantDetail: "vm: numeric operator requires integer or real operands"},
+		{name: "div-right-string", operator: "div", left: object.Object{Kind: object.IntegerKind, Value: int64(1)}, right: object.Object{Kind: object.StringKind, Value: "x"}, wantDetail: "vm: div requires integer or real operands"},
+		{name: "idiv-left-real", operator: "idiv", left: object.Object{Kind: object.RealKind, Value: float64(1)}, right: object.Object{Kind: object.IntegerKind, Value: int64(1)}, wantDetail: "vm: idiv requires two integers"},
+		{name: "idiv-right-real", operator: "idiv", left: object.Object{Kind: object.IntegerKind, Value: int64(1)}, right: object.Object{Kind: object.RealKind, Value: float64(1)}, wantDetail: "vm: idiv requires two integers"},
+		{name: "mod-left-real", operator: "mod", left: object.Object{Kind: object.RealKind, Value: float64(1)}, right: object.Object{Kind: object.IntegerKind, Value: int64(1)}, wantDetail: "vm: mod requires two integers"},
+		{name: "mod-right-real", operator: "mod", left: object.Object{Kind: object.IntegerKind, Value: int64(1)}, right: object.Object{Kind: object.RealKind, Value: float64(1)}, wantDetail: "vm: mod requires two integers"},
+	}
+	registry := NewStandardOperatorRegistry()
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.left); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.right); err != nil {
+				t.Fatal(err)
+			}
+			executeErr := registry.Execute(test.operator, context)
+			if executeErr == nil || executeErr.Error() != test.wantDetail {
+				t.Fatalf("%s error = %v, want %q", test.operator, executeErr, test.wantDetail)
+			}
+			if !errors.Is(executeErr, ErrTypeCheck) {
+				t.Fatalf("%s error %v does not wrap ErrTypeCheck", test.operator, executeErr)
+			}
+			if got, ok := PostScriptErrorName(executeErr); !ok || got != "typecheck" {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want typecheck, true", executeErr, got, ok)
+			}
+			if got := context.OperandStack.Len(); got != 2 {
+				t.Fatalf("%s failure operand depth = %d, want 2", test.operator, got)
+			}
+			for index, want := range []object.Object{test.left, test.right} {
+				got, err := context.OperandStack.At(index)
+				if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("%s failure operand = %#v, %v; want %#v", test.operator, got, err, want)
+				}
+			}
+		})
+	}
+}
