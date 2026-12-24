@@ -135,3 +135,7 @@
 - Increment 3511 verified after user full-suite pass: full 16-bit real scale field across all four BOS encodings.
 - Increment 3512 active pending validation: full 16-bit string character-data length field across all four BOS encodings.
 - Native external BOS document count remains zero; synthetic exhaustive field tests do not substitute for external corpus evidence.
+
+## BOS real native-endian test correction
+- Fixed Increment 3511 scale-zero test expectation for native-real encodings 130/131 to use host-native byte interpretation, matching the decoder and native-real regression.
+- Fix commit `f1d0dafc9319b245a830cc94480e5e0d7ae5cc07`; fresh full-suite validation pending.
