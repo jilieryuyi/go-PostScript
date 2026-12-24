@@ -40,7 +40,7 @@ run_campaign() {
     target=$2
     started=$(date +%s)
     printf '\n== %s / %s ==\n' "$package" "$target"
-    go test -count=1 "./$package" -run='^$' -fuzz="^$target$" -fuzztime=30s -parallel=1
+    go test "./$package" -run='^$' -fuzz="^$target$" -fuzztime=30s -parallel=1
     finished=$(date +%s)
     printf 'elapsed_seconds: %s\n' "$((finished - started))"
     current_revision=$(git rev-parse HEAD)
