@@ -14948,3 +14948,11 @@
 - Current main before this documentation update: `6d4da18dbd92c303760349b46944af07c2d077bd`.
 - No speculative source/test edits were made because no coverage profile or uncovered source blocks can be generated here. Next technical work remains measured coverage, focused tests in existing package files, and six Tier-1 fuzz campaigns in an executable checkout.
 - No independent test/coverage/fuzz result claimed. CI ignored.
+
+
+## 2026-12-25 — Increment 3688 consolidated test inventory
+- User reports the full `go test ./... -json -timeout=300s` suite passes; retained as a user-reported checkpoint.
+- Static declaration inventory of the established test files: lexer 409 declarations including 22 fuzz targets; object 447 declarations across two files; parser 738 including 94 fuzz targets; vm 1,689 across three files.
+- The current test layout is already consolidated by module, matching the preference to avoid file proliferation. No files were added or split.
+- Static counts are not coverage measurements. The next meaningful action remains running `./coverage.sh` on a runnable checkout, then adding focused tests only for measured uncovered blocks and running the six Tier-1 campaigns.
+- No independent Go test/coverage/fuzz execution is claimed; no source changes. CI ignored.
