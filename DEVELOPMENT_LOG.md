@@ -15330,3 +15330,12 @@ The initial inventory note overstated the object package production-file count. 
 - Updated `DEVELOPMENT_STATUS.md` with this source-tree evidence and the outstanding runtime acceptance gates.
 - No Go tests, shell validation, coverage profiles, or fuzz campaigns ran: GitHub file/tree access is read/write only and does not provide an executable checkout or non-CI Go runner in this session. No coverage percentage is claimed; CI ignored.
 - No production or test source changes. Next step remains a runnable exact-main checkout, then full-suite plus independent four-package coverage, profile-driven tests in the existing seven files, and finally six Tier-1 fuzz campaigns.
+
+
+## 2026-12-25 — Increment 3732: full-suite regression checkpoint and coverage gate continuation
+- User supplied the latest test feedback: `go test ./... -json -timeout=300s` — all tests passed. Recorded as user-reported evidence, not as a command executed by this assistant runtime.
+- Re-inspected `coverage.sh`: it reruns the full suite and enforces exactly 100.0% statement coverage independently for lexer, object, parser, and vm, printing uncovered functions/source ranges on failure.
+- Re-inspected `fuzz-tier1.sh`: six sequential 30-second campaigns are guarded by main-branch, clean-working-tree, and immutable-HEAD checks. Fuzz remains sequenced after coverage closure.
+- Retried `git clone --depth 1 --branch main`; it failed before transferring objects because this container could not resolve `github.com`. Therefore no local Go test, coverage profile, or fuzz campaign was executed in this increment.
+- Updated the root development plan and status with the user-reported full-suite pass and the remaining measurable acceptance gates.
+- No production/test source changes; existing seven test files remain the intended location for any future profile-driven additions. CI/workflow results ignored.
