@@ -90312,3 +90312,43 @@ func TestInterpreterPreservesSharedBOSNameStringReference(t *testing.T) {
 		t.Fatalf("eq result = %#v, %v; want true for names sharing one BOS string reference", got, err)
 	}
 }
+
+
+// TestTokenStringHighRegularByteConsumesWhitespaceTerminator ensures bytes
+// outside the Binary Token introducer range remain ordinary name bytes.
+// The string-form token operator must therefore consume the separating
+// whitespace after this atomic name, just as the core Lexer classifies it.
+func TestTokenStringHighRegularByteConsumesWhitespaceTerminator(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := []byte{0xa0, ' ', 't', 'a', 'i', 'l'}
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(source)}); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("token: %v", err)
+	}
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("token stack = %#v; want remainder, name, true", context.OperandStack.values)
+	}
+	remainder, err := context.OperandStack.values[0].Value.(*object.String).Text()
+	if err != nil || remainder != "tail" {
+		t.Fatalf("remainder = %q, err=%v; want %q", remainder, err, "tail")
+	}
+	token, flag := context.OperandStack.values[1], context.OperandStack.values[2]
+	if token.Kind != object.NameKind || token.Value != string([]byte{0xa0}) ||
+		flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("token result = %#v / %#v; want high-byte name / true", token, flag)
+	}
+}
