@@ -11509,3 +11509,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Strengthened `TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject` to require the expected `LexError` message for the invalid multi-object root byte across token types 128–131, and to verify the zero-byte case remains accepted.
 - Commits: source `f6e8cfce2b498a02af48cc346c1fe183007f0f21`; test `7ecdc0a6eb1732bb3a54a144989e2ede9fc00583`.
 - Await user local focused/full-suite validation. CI ignored.
+
+## Validation acceptance — Increment 3588
+
+- User reports `go test ./... -count=1 -v -timeout 300s` passed on latest main. Increment 3588 is VERIFIED; no duplicate test execution.
+- The same pass validates the preceding Increment 3587 Tag-scope correction and the earlier latest-main changes included in that revision.
+
+## Increment 3589 — FUZZ REGRESSION ADDED / LOCAL VALIDATION PENDING
+
+- Added four `FuzzDecodeBinaryObjectSequenceBounds` seeds, one per BOS token type 128–131, for a two-object top-level root whose first record has a nonzero reserved second byte.
+- Added a target invariant requiring the exact `object 0 has non-zero unused tag byte` diagnostic for that malformed shape.
+- Commit: `e60aefbd4de8732a3d931a9b541dc9e30100647e`.
+- Await user local full-suite feedback. Six Tier-1 mutation campaigns remain unrun and are still required to close ROBUST-01. CI ignored.
