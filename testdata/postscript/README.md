@@ -69,3 +69,15 @@ The Ghostscript 10.05.1 vectors documented above are generated cross-implementat
 ### Increment 3563 search-pass closure
 
 The initial provenance-aware public search pass is complete. It covered GitHub code/source searches, public PostScript interpreter/documentation references, Ghostscript sources/docs, and PLRM binary-encoding material. It did not locate a qualifying native BOS-bearing PS/EPS document with inspectable original bytes and a verifiable redistribution license. This is a search result, not proof that no such document exists. CORPUS-03/BOS-10 therefore remain open; resume the search if a candidate archive or user-supplied source becomes available.
+
+## Native BOS corpus search follow-up — Increment 3576
+
+A second targeted public GitHub code-search pass queried `setobjectformat`/`writeobject` in `.ps` files, `setobjectformat` in `.eps` files, and `binary object sequence` references. The search returned implementation and generator sources, but no independently authored native BOS-bearing PS/EPS document with original bytes and redistributable rights.
+
+Reviewed non-qualifying examples:
+
+- [Ghostscript `Resource/Init/gs_btokn.ps`](https://github.com/ArtifexSoftware/ghostpdl/blob/08c174469786167ef285beaf72906a4a3b38abf8/Resource/Init/gs_btokn.ps) implements `writeobject`/`printobject`; it is interpreter support code, not a sample document.
+- [Ghostscript `pcl/pxl/pxasm.ps`](https://github.com/ArtifexSoftware/ghostpdl/blob/08c174469786167ef285beaf72906a4a3b38abf8/pcl/pxl/pxasm.ps) invokes `setobjectformat` and `writeobject` to generate binary output at runtime; the checked-in source is a generator, not a native BOS-containing document.
+- Other search results were operator lists, syntax-highlighting definitions, or copied Ghostscript support files; these do not qualify as independent document corpus.
+
+This follow-up did not identify a qualifying fixture. It does not prove that no such document exists. `CORPUS-03` and `BOS-10` remain open; native external BOS document count remains zero. Do not copy interpreter implementation code or generate a new vector and relabel it as external corpus.
