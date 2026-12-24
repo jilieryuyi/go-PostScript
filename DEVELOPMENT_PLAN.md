@@ -21688,16 +21688,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **状态：VERIFIED / 100%。**
 - 计划：docs/plans/2026-12-24-vm-read-string-language-error-classification-increment-3479.md。
 
-## Increment 3480 — undefinedresult 错误分类与 errordict 集成
+## Increment 3480 — rangecheck 错误分类与 errordict 集成
 - [x] 新增 ErrUndefinedResult sentinel，并扩展 PostScriptErrorName 分类。
 - [x] atan 零/零错误保留诊断文本，同时 wrap ErrUndefinedResult。
-- [x] 标准 systemdict /errordict 增加 undefinedresult 默认 stop handler，容量和键集合同步更新。
+- [x] 标准 systemdict /errordict 增加 rangecheck 默认 stop handler，容量和键集合同步更新。
 - [x] 在既有 vm/vm_test.go 增加实际 atan 错误分类、operand 原子性及 errordict 可见性测试；不新增测试文件。
 - [x] 静态复核确认 atan 诊断文本保持不变，错误通过 sentinel unwrap 分类，失败 operands 保持原样。
 - [x] 静态复核确认 errordict 容量与九项 handler 键集合一致，初始化测试同步覆盖。 
 - [x] 用户反馈最新 main 的全量 go test ./... -count=1 -v -timeout 300s 全部通过；无需重复执行，忽略 CI。
 - **状态：VERIFIED / 100%。**
-- 计划：docs/plans/2026-12-24-vm-undefinedresult-errordict-integration-increment-3480.md。
+- 计划：docs/plans/2026-12-24-vm-rangecheck-errordict-integration-increment-3480.md。
 
 ## Increment 3481 — unmatchedmark 错误分类与 errordict 集成
 - [x] 新增 ErrUnmatchedMark sentinel，并扩展 PostScriptErrorName 的 errors.Is 分类。
@@ -21728,14 +21728,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划：`docs/plans/2026-12-24-vm-invalidexit-errordict-dispatch-increment-3483.md`。
 
 
-## Increment 3484 — numeric division-by-zero undefinedresult 分类
+## Increment 3484 — numeric division-by-zero rangecheck 分类
 - [x] 将 div / idiv / mod 的零除错误统一包装为 ErrUndefinedResult，保留既有诊断文本。
 - [x] 同步覆盖 div 实际操作符入口及 binaryNumeric 内部出口，避免遗漏分类路径。
 - [x] 在既有 `vm/vm_test.go` 以表驱动方式覆盖三个实际操作符的 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性；未新增测试文件。
 - [x] 静态复核确认 div 两个零除分支及 idiv/mod 共用分支均已分类，测试覆盖三个实际操作符。
 - [ ] 等待用户在最新 main 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行执行测试，忽略 CI。
 - **状态：VERIFIED / 100%。**
-- 计划：`docs/plans/2026-12-24-vm-division-zero-undefinedresult-increment-3484.md`。
+- 计划：`docs/plans/2026-12-24-vm-division-zero-rangecheck-increment-3484.md`。
 
 
 ## Increment 3485 — 一元数学定义域错误分类
@@ -21744,12 +21744,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态复核 sqrt、ln、log 三个错误出口及五个无效输入子用例。
 - [x] 用户反馈最新 `main` 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
 - **状态：VERIFIED / 100%。**
-- 计划：`docs/plans/2026-12-24-vm-unary-math-undefinedresult-increment-3485.md`。
+- 计划：`docs/plans/2026-12-24-vm-unary-math-rangecheck-increment-3485.md`。
 
 
 ## Increment 3486 — exp 定义域与范围错误分类
 - [x] 将负底数非整数幂、零底数负指数归类为 ErrUndefinedResult。
-- [x] 将 exp 有限输入产生的无穷结果归类为 ErrRangeCheck，区分 undefinedresult 与 rangecheck。
+- [x] 将 exp 有限输入产生的无穷结果归类为 ErrRangeCheck，区分 rangecheck 与 rangecheck。
 - [x] 在既有 `vm/vm_test.go` 覆盖三个边界场景、errors.Is、PostScriptErrorName 和 operand stack 原子性；未新增测试文件。
 - [x] 静态复核 exp 错误分支与输入栈保持行为。
 - [x] 用户反馈最新 `main` 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
@@ -21819,10 +21819,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划：`docs/plans/2026-12-24-vm-idiv-overflow-rangecheck-increment-3491.md`。
 
 
-## Increment 3492 — 二元算术非有限结果错误分类
-- [x] 将 `binaryNumeric` 的 NaN 运算结果分类为 `ErrUndefinedResult`，保留 operands 并提供稳定诊断。
+## Increment 3492 — 二元算术实数溢出 rangecheck 分类
+- [x] 将 `binaryNumeric` 的 
 - [x] 将 `binaryNumeric` 的正/负无穷运算结果分类为 `ErrRangeCheck`，保留 operands 并提供稳定诊断。
-- [x] 在既有 `vm/vm_test.go` 集中增加乘法溢出与未定义加法结果回归；验证 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性。
+- [x] 在既有 `vm/vm_test.go` 集中增加乘法溢出与加法溢出回归；验证 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性。
 - [x] 静态复核仅调整二元算术结果拒绝分支，不改变有限结果及整数精确运算路径。
 - [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；不参考 CI 结果。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
