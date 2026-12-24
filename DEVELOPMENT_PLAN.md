@@ -23157,6 +23157,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add a regression test for references with the same offset and distinct lengths.
 - [x] Assert all distinct references receive distinct runtime Array identities and retain their own contents.
 - [x] Reuse object/object_test.go; no production change and no new test file.
-- [ ] Await user-reported full go test ./... -json -timeout=300s result for this main revision; ignore CI.
+- [x] User reports go test ./... -json -timeout=300s passed completely on current main.
 - Plan archive: docs/plans/2026-12-24-object-bos-array-identity-key-dimensions-increment-3628.md.
+- **Status: VERIFIED / 100%. CI ignored.**
+
+
+## Increment 3629 — BOS array identity owning-sequence dimension
+
+- [x] Add a regression test with two distinct BOS sequence objects containing array references with identical offsets and lengths.
+- [x] Assert that identical reference coordinates in different owning sequences produce distinct runtime Array identities.
+- [x] Assert each converted array retains the contents from its own sequence.
+- [x] Reuse object/object_test.go; no production change and no new test file.
+- [ ] Await user-reported full go test ./... -json -timeout=300s result for this main revision; ignore CI.
+- Plan archive: docs/plans/2026-12-24-object-bos-array-identity-owning-sequence-increment-3629.md.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
