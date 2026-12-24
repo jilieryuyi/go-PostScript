@@ -10473,3 +10473,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] User reported `go test ./... -count=1 -v -timeout 300s` passed in full.
 - [x] Accept Increment 3525 (BOS character-data offset byte lanes) as locally validated.
 - [x] No test rerun; CI results ignored.
+
+
+## Increment 3525 fixture correction
+- [x] Fixed invalid BOS character-data test layout: three complete object records precede the character-data region at payload offset 24.
+- [x] Distinguish record-region overlap for offsets below 24 from sequence bounds errors above 24; offset 24 is the valid one-byte payload reference.
+- [ ] Await user local full-suite validation of the correction. No tests run; CI ignored.
+- Fix commit: `d04c928930838fee05d081c34c67b8b299da95e4`.
