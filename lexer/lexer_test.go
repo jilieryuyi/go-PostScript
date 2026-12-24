@@ -13125,9 +13125,10 @@ func TestLexBOSObjectExecutableAttributeMatrix(t *testing.T) {
 					if executable {
 						record[0] |= 0x80
 					}
-					if len(expected) == 0 {
-						record[1] = 0xfa // The first record's tag is independent of attribute bits.
-					}
+					// This matrix has multiple top-level objects, so the
+					// second byte of every record is unused and must remain zero.
+					// The single-object structured-output tag case is covered by
+					// TestLexBinaryObjectSequencePreservesTopLevelTag.
 					payload = append(payload, record...)
 					expected = append(expected, expectedObject{
 						kind: objectType, executable: executable, value: want,
@@ -13150,8 +13151,8 @@ func TestLexBOSObjectExecutableAttributeMatrix(t *testing.T) {
 			if seq.TopLevelCount != len(expected) || len(seq.Objects) != len(expected) {
 				t.Fatalf("BOS counts = top-level %d, records %d; want %d", seq.TopLevelCount, len(seq.Objects), len(expected))
 			}
-			if seq.Tag != 0xfa {
-				t.Fatalf("BOS tag = %#x, want 0xfa", seq.Tag)
+			if seq.Tag != 0 {
+				t.Fatalf("BOS tag = %#x, want zero for a multi-object root", seq.Tag)
 			}
 			for i, want := range expected {
 				got := seq.Objects[i]
