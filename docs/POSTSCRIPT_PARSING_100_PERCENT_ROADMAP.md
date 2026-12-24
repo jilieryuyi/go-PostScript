@@ -344,3 +344,8 @@
 - Increment 3537 verified after user-reported full-suite pass: 768 cases across Binary String token types 142/143/144.
 - Increment 3538 extends lexical evidence to the ASCII parenthesized literal-string byte domain (256 byte values), including delimiter/escape behavior and source-position accounting.
 - Overall LanguageLevel 3 conformance remains open; broader parser semantics, external corpus and final normative closure remain required. CI ignored.
+
+## 2026-12-24 — Literal-string byte domain verified; hexadecimal-string audit started
+- Increment 3538 verified after user-reported full-suite pass: all 256 byte values exercised in parenthesized literal strings, including escaping and line-ending normalization.
+- Increment 3539 adds exhaustive high-/low-nibble byte-domain evidence (512 cases) for ASCII hexadecimal strings.
+- This is incremental lexer evidence only; complete LanguageLevel 3 parsing conformance remains open pending remaining syntax, parser behavior, external corpus and final normative-difference review. CI ignored.
