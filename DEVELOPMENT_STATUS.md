@@ -10835,3 +10835,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 发现现有 type 149 测试只抽查少量保留 representation 值（50、127、178、255）；本增量补齐全部未分配 selector 值 50–127、178–255 的负向矩阵，集中放在既有 `lexer/lexer_test.go`。
 - 不修改生产解析器；等待用户对本轮新增测试的本地全量验证反馈。忽略 CI。
 - 计划：`docs/plans/2026-12-24-binary-token-selector-audit-increment-3500.md`。
+
+## Increment 3500 — IN PROGRESS / 80%
+- [x] 核对 type 149 representation selector 规范合法区间：0–49、128–177。
+- [x] 既有 exhaustive 正向测试覆盖全部 100 个合法 selector。
+- [x] 在现有 `lexer/lexer_test.go` 新增 `TestLexHomogeneousNumberArrayRejectsEveryUnassignedRepresentation`，覆盖全部 156 个未分配字节 50–127、178–255。
+- [x] 每个值均检查 `Next()` / `All()` 错误一致性、无 token 返回及 cursor 边界。
+- [x] 需求矩阵新增 BT-11；无生产代码改动、无新测试文件。
+- [ ] 等待用户本地全量测试反馈。
+- Plan: `docs/plans/2026-12-24-binary-token-selector-audit-increment-3500.md`。
