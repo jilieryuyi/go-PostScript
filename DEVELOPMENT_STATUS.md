@@ -11577,3 +11577,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Latest full-suite pass supersedes historical local-validation-pending notes for the tested revision; historical log entries remain for chronology.
 - Remaining 100% language-parsing acceptance gates: final PLRM production-by-production difference audit and qualifying real-world PS/EPS corpus; native external BOS-bearing document count remains zero.
 - ROBUST-01 remains open until all six mutation fuzz campaigns have actual same-revision result records. CI ignored.
+
+
+## Increment 3602 — ASCII §3.2.2 audit
+
+- Completed a source-to-requirement desk audit of ASCII-01…ASCII-12 against PLRM Third Edition §3.2.2, pp. 27–31. Verified the six whitespace bytes, CRLF newline rule, comment terminators and separator behavior, ten delimiters, regular characters, numeric forms, string escapes/continuations/octal overflow, hexadecimal padding, ASCII85 framing, and `/`/`//` name rules.
+- Existing assertions map to the checked clauses; no missing lexical production or justified code change was identified. No tests were added.
+- This closes the scoped ASCII desk audit only. The full PLRM audit, native external corpus, and six mutation-fuzz runs remain open. Latest user-reported full suite pass remains accepted; no rerun. CI ignored.
