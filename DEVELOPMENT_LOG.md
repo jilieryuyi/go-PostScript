@@ -14474,3 +14474,16 @@
 - Reused `vm/vm_test.go`; no production change and no new test file.
 - Plan: `docs/plans/2026-12-24-vm-invalid-homogeneous-array-header-boundary-increment-3616.md`.
 - CI results intentionally ignored.
+
+
+## Increment 3616 validation feedback
+- User reports go test ./... -json -timeout=300s passed completely on the Increment 3616 revision.
+- Increment 3616 is VERIFIED / 100%. CI results ignored.
+
+## Increment 3617 — Homogeneous-array frame classifier / Lexer parity
+- Added an all-256 representation-byte parity test in existing vm/vm_test.go.
+- Supported representations must be classified complete only at the exact payload boundary and accepted by parseOneTokenSource with the full frame consumed.
+- Unsupported representations must be classified complete at the two-byte invalid-header boundary and rejected by parseOneTokenSource.
+- No production code changed; no new test file.
+- Plan: docs/plans/2026-12-24-homogeneous-array-frame-lexer-parity-increment-3617.md.
+- Status: IMPLEMENTED / 90%; awaiting user-run local validation. CI ignored.
