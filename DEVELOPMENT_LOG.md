@@ -14030,3 +14030,9 @@
 - Continued PLRM §3.2 token-boundary audit with radix integer adjacency to whitespace, line endings, comments, structural delimiters, strings, literal names and ordinary adjacent name bytes.
 - Added `TestLexRadixNumberDelimiterAdjacency` to existing `lexer/lexer_test.go`. No production changes or new test file.
 - Test commits: `de09ce0ff5aacc03f7f5f7f4e682f29616cef2d4` and expectation correction `973ad4961d26e69806685f78228369a59c0fc77e`. Await local full-suite validation; CI ignored.
+
+
+## 2026-12-24 — Increment 3548 verification and Increment 3549 radix overflow classification
+- User reported latest-main `go test ./... -count=1 -v -timeout 300s` passed. Marked Increment 3548 verified within its delimiter/adjacency scope; no duplicate test execution and no CI evidence used.
+- Added `TestLexRadixOverflowClassificationAllBases` in the existing `lexer/lexer_test.go`: all 35 bases test the first value above uint64 max, syntax/value-range distinction, public lexer range errors, and malformed `@`-suffixed name classification.
+- No production changes and no new test file. Test commits: `6f0c22dd13ae68545f7c6639c1e8d31a98e83bcd`, `e6c599f1e414c0bc1df0fadf75aa05fa23b78312`. Await local full-suite validation; CI ignored.
