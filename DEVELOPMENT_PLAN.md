@@ -22175,3 +22175,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local `go test ./... -count=1 -v -timeout 300s` result; no Go tests run here and CI is ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - Next: audit decimal integer overflow and real fallback precision/range classification, then cross-check shared numeric scanner behavior.
+
+
+## Increment 3550 — Decimal integer to binary64 overflow midpoint
+- [x] Derive the exact binary64 overflow midpoint using integer arithmetic: (2^{1024} - 2^{970}); do not use a rounded floating-point fixture as the oracle.
+- [x] Cover positive and negative largest-finite values, the integer immediately below the midpoint, the exact midpoint, and the integer immediately above it.
+- [x] Verify syntax classification, promotion to Real with exact expected IEEE-754 bits below the threshold, and positioned numeric-range errors at/above the threshold.
+- [x] Keep regression coverage in existing `lexer/lexer_test.go`; no production code change or new test file.
+- [ ] Await user local `go test ./... -count=1 -v -timeout 300s` feedback; do not duplicate execution and ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Next: cross-check decimal integer promotion and radix unsigned-bit-pattern conversion for consistent token classification and boundary semantics.
