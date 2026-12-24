@@ -17268,7 +17268,7 @@ func TestLexHexStringNibbleByteDomainExhaustive(t *testing.T) {
 					want := string([]byte(nil))
 					wantEnd := 2
 					if slot == "low-nibble" {
-						want = "\\xa0"
+						want = string([]byte{0xa0})
 						wantEnd = 3
 					}
 					if err != nil || token.Kind != String || token.Value != want || token.End.Offset != wantEnd || lexer.off != wantEnd {
