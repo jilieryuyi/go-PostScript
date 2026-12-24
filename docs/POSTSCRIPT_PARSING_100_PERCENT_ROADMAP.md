@@ -105,3 +105,13 @@
 - Added one independent PSCatLabs/pscat BOS reference vector to the existing Parser test, pinned to upstream commit `cea3fdc0f357480aefc929c267d68c99aa380f58`. This improves cross-implementation evidence but is not a real document corpus sample.
 - The new Parser test has not yet received a user-reported local full-suite result. Do not reuse earlier test feedback for this new change.
 - Increment 3497 is 67% complete for source audit/reference-vector integration; local validation and final corpus status update remain pending.
+
+
+## 2026-12-24 — Increment 3497 completed; Increment 3498 active
+
+- Increment 3497 completed at 100% after the user reported the full local Go test suite passed, including the independent BOS reference-vector regression.
+- The independent BOS vector remains a reference vector, not an external document. Verified native external BOS document count remains 0.
+- Increment 3498 added `testdata/postscript/manifest.json`, recording fixture paths, byte lengths, Git blob SHA-1, provenance, rights, parser tests and expected assertions; reference vector is categorized separately.
+- Added `TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs` to existing `parser/parser_test.go`. It checks fixture presence, byte lengths, Git blob identities, inline vector length and category counts using only Go standard library packages.
+- Increment 3498 progress: 70%; new manifest integrity test awaits user-reported local full-suite validation. Next after validation: continue PLRM normative difference audit, prioritizing any uncovered language production or binary encoding.
+- Active increment: **3498 — Reproducible parser corpus manifest and evidence alignment**.
