@@ -13533,3 +13533,20 @@
 - 复核 object/object_test.go 当前 main 已在前一提交更新为 NameKind + Executable=true；本轮用户日志中的 object want boolean 与当前 main 文件不一致，判断为本地未同步旧版本，不修改生产转换逻辑。
 - 复核 vm/vm_test.go 当前 main 仅有一个共享 helper 定义。
 - 未运行测试，仍为 VALIDATION PENDING；请同步 main 后重跑，CI 忽略。
+
+
+## 2026-12-24 — Increment 3464 验证完成
+- 用户反馈最新 main 全量 go test ./... -count=1 -v -timeout 300s 全部通过；不重复运行。
+- Increment 3464 Lexer PLRM §3.2 审计及 VM helper、Object ASCII true、CRLF overflow suffix token 三项 follow-up 统一标记 VERIFIED。
+- 不以测试通过推断完整 PostScript 语言兼容率。
+
+## 2026-12-24 — Increment 3465 Parser Chapter 3 语法与 AST 契约审计
+- 静态审计 parser/parser.go 与 parser/parser_test.go；测试文件包含 639 个 Test 函数、94 个 Fuzz 函数，共 733 个顶层入口。
+- 建立 Parser 语法/AST 矩阵，逐项映射 atom/token 属性、Array/Procedure/Dictionary、嵌套/闭合、EOF、深度限制、源码跨度、失败回滚、token snapshot、并发缓存和 BOS 专项边界。
+- 明确 Dictionary AST 保留 operand 序列；偶数 operand、key 类型和运行期构造语义不在结构 Parser 阶段强制校验。
+- 明确 Parse 为完整 token stream API，要求末尾 EOF；不提供 Reader/chunk streaming。BOS 规范编码与引用图留待 Increment 3466。
+- 未发现可证实的 Parser 生产代码语法缺陷；不修改 parser/parser.go，不新增测试文件，避免重复测试。
+- 新增 docs/plans/2026-12-24-parser-chapter3-ast-contract-audit-increment-3465.md。
+- 用户已反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；未重复执行。
+- Increment 3465 状态：VERIFIED / STATIC AUDIT COMPLETE / 100%（仅 Parser 语法/AST 审计范围）。
+- 下一项 Increment 3466：按 PLRM §3.14 审计 BOS framing、对象编码、属性位、引用图和边界。
