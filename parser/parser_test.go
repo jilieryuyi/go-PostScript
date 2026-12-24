@@ -2592,6 +2592,39 @@ func TestParseBinaryObjectSequencePreservesTagMetadata(t *testing.T) {
 			if children[4].Token.Kind != lexer.Null {
 				t.Errorf("null child = %#v, want Null", children[4])
 			}
+
+			// Reuse the independent Ghostscript byte vector in a continuous
+			// ASCII/BOS/ASCII stream. This verifies that a real cross-implementation
+			// payload remains opaque and that following ASCII objects resume at
+			// the exact byte boundary for both byte orders.
+			prefix := []byte("prefix 17 ")
+			suffix := []byte(" /tail 23")
+			mixedSource := append(append(append([]byte(nil), prefix...), reference.source...), suffix...)
+			mixedProgram, err := ParseSource(mixedSource)
+			if err != nil {
+				t.Fatalf("mixed ASCII/Ghostscript BOS/ASCII stream rejected: %v", err)
+			}
+			if len(mixedProgram.Nodes) != 5 {
+				t.Fatalf("mixed stream roots = %d, want 5: %#v", len(mixedProgram.Nodes), mixedProgram.Nodes)
+			}
+			if mixedProgram.Nodes[0].Token.Kind != lexer.Name || mixedProgram.Nodes[0].Token.Value != "prefix" ||
+				mixedProgram.Nodes[1].Token.Kind != lexer.Integer || mixedProgram.Nodes[1].Token.Value != int64(17) {
+				t.Fatalf("mixed stream prefix roots = %#v, want Name(prefix), Integer(17)", mixedProgram.Nodes[:2])
+			}
+			mixedBOS := mixedProgram.Nodes[2].Token
+			if mixedProgram.Nodes[2].Kind != ArrayNode || mixedBOS.Kind != lexer.BinaryObjectSequence ||
+				mixedBOS.Start.Offset != len(prefix) || mixedBOS.End.Offset != len(prefix)+len(reference.source) ||
+				mixedBOS.Text != string(reference.source) {
+				t.Fatalf("mixed stream BOS token = %#v, want exact opaque span [%d,%d)",
+					mixedBOS, len(prefix), len(prefix)+len(reference.source))
+			}
+			if mixedProgram.Nodes[3].Token.Kind != lexer.LiteralName || mixedProgram.Nodes[3].Token.Value != "tail" ||
+				mixedProgram.Nodes[4].Token.Kind != lexer.Integer || mixedProgram.Nodes[4].Token.Value != int64(23) {
+				t.Fatalf("mixed stream suffix roots = %#v, want LiteralName(tail), Integer(23)", mixedProgram.Nodes[3:])
+			}
+			if mixedProgram.Nodes[3].Token.Start.Offset != len(prefix)+len(reference.source)+1 {
+				t.Errorf("suffix name starts at %d, want %d", mixedProgram.Nodes[3].Token.Start.Offset, len(prefix)+len(reference.source)+1)
+			}
 		})
 	}
 
