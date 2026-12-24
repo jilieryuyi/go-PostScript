@@ -421,3 +421,9 @@
 - Test fixtures now distinguish a backslash-r escape (CR data) from a backslash followed by an actual CR source newline (line continuation). The independent raw-CR-after-escaped-r case remains covered.
 - ASCII85 whitespace expected payload is `Hell` on current `main`; reported `Hello` expectation implies stale local source.
 - Commit `afe2c969`; await user validation.
+
+
+## ASCII85 terminator boundary correction
+- Exhaustive token-span tests now locate the closing marker using the last `~>` occurrence, because the opening `<~` plus a first payload digit `>` can otherwise look like `~>`.
+- Literal String post-line-ending integer column assertions corrected to column 4.
+- Commit `50b918af`; await user local validation.
