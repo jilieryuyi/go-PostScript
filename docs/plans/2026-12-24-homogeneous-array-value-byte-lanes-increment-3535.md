@@ -7,7 +7,7 @@ Complete byte-lane coverage for every assigned numeric representation of binary 
 
 ## Scope
 - Add `TestLexHomogeneousNumberArrayValueByteLanesExhaustive` to the existing `lexer/lexer_test.go`.
-- Cover all assigned selectors: 0–49 and 128–177 (68 representations).
+- Cover all 100 assigned selectors: 68 32-bit representations and 32 16-bit representations across ranges 0–49 and 128–177.
 - For each representation, exercise every byte lane with all 256 byte values.
 - Cover signed 32-bit and 16-bit fixed-point interpretation, all scales, big/little endian payloads, IEEE float32, and host-native float32 selectors.
 - Assert decoded Go value type and exact numeric value.
