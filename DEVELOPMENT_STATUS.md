@@ -11294,3 +11294,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Tests cover valid bases 2, 3, 8, 10, 16, 35, 36 with 0/1/17/64/1024 leading zeroes; invalid prefixes; malformed-name fallback; and true value overflow.
 - Production commit: `202db6eb9c08831aec8046b7163735642664eecb`; initial test commit: `84af3a7de76eaa98f66c61d081f583adba073562`; test-boundary cleanup: `a8b0ceb379e5c2c9d913475c87ade81e41e16cb5`. Reused `lexer/lexer_test.go`; no new test file.
 - Await user local full-suite feedback; CI ignored.
+
+
+## Increment 3554 — VERIFIED / 100%
+- User-reported latest-main `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- Scope: overflow-safe radix base-prefix parsing, including 1024 leading zeroes; invalid/out-of-range base rejection; malformed-name fallback; and valid-base numeric overflow classification.
+- Production commit: `202db6eb9c08831aec8046b7163735642664eecb`; test commits: `84af3a7de76eaa98f66c61d081f583adba073562`, `a8b0ceb379e5c2c9d913475c87ade81e41e16cb5`.
+
+## Increment 3555 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexRadixNumberScannerBoundaryMatrix`: verifies radix-number token boundaries around ASCII whitespace, CR/LF/CRLF/form feed, comments, composite delimiters, literal names, and an adjacent binary int8 token.
+- Added `TestLexRadixCandidateMustEndBeforeNameBytes`: verifies contiguous suffix bytes keep the whole malformed candidate as one executable Name.
+- Tests are in existing `lexer/lexer_test.go`; no production changes or new test files.
+- Test commits: `220cf8dd0b4fa2ef6ac78ff5fbd78fc35e6892c5`, `31247fb5ed1d0dfc8b7180d645e4776c8e1da861`.
+- Await user local full-suite feedback; CI ignored.
