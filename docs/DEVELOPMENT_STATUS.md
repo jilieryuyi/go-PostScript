@@ -10716,3 +10716,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Added exhaustive BOS signed name-length field coverage for all four token encodings in the existing `lexer/lexer_test.go`.
 - Covered all 65,536 raw values per encoding: positive character-data lengths, the -1 system-name sentinel with unsigned index, and every reserved zero/negative value.
 - No production code or additional test file. Await user local full-suite feedback; CI ignored.
+
+
+## Increment 3513 — VERIFIED / 100%
+- User reported the full local command `go test ./... -count=1 -v -timeout 300s` passed. No test was repeated.
+- Exhaustive BOS signed name-length field coverage across all four encodings is accepted.
+
+## Increment 3514 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%
+- Added Type 6 (immediately-evaluated name) signed length boundary tests to existing `lexer/lexer_test.go`.
+- Coverage: four BOS encodings × both executable states × six field classes (48 focused subtests).
+- Assert positive byte-data boundaries, reserved zero/negative values, unsigned -1 system-name index and Type 6 non-literal semantics.
+- Code commit: `023fc947a9decf6056d3193f501b9544b7a9ea9c`; plan commit: `f4bcbfe6f185dd42e58cf6829d49186b595ee5ac`.
+- Await user local full-suite feedback. CI ignored.
