@@ -598,3 +598,17 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run the six Tier-1 fuzz campaigns on one clean immutable `main` revision after coverage closure.
 - **Status: OBJECT FILE-STREAM TEST INVENTORY REVIEWED / FULL SUITE PASS USER-REPORTED / MEASURED COVERAGE AND FUZZ PENDING.**
 - No production/test source changes. This runtime still has no runnable checkout or non-CI Go command runner; GitHub DNS clone failure persists. No independent test or coverage result claimed. CI ignored.
+
+
+## Increment 3735 — parser test-surface inventory (2026-12-25)
+- [x] Reconciled latest `main` HEAD after Increment 3734: `388a8f9549827d3c9a6eba26b0d979ec92489e62`.
+- [x] Audited `parser/parser.go` (1,389 lines; 40 function declarations) against the existing consolidated `parser/parser_test.go` (50,706 lines).
+- [x] Inventory found 738 test/fuzz declarations in that one parser test file: 644 `Test*` declarations and 94 `Fuzz*` targets.
+- [x] Confirmed broad existing test groupings include source API parity (118 declarations), binary object sequence/materialization (341), composite/dictionary/depth behavior (189), snapshot/aliasing (80), and resolver behavior (86). These categories overlap and are inventory labels, not additive coverage percentages.
+- [x] Kept parser tests consolidated in the existing parser test file; no new files or speculative parser changes.
+- [x] Recorded user-reported `go test ./... -json -timeout=300s` all-pass feedback without claiming independent execution.
+- [ ] Run the four-package coverage gate on an executable exact-main checkout; this static inventory cannot identify uncovered statements.
+- [ ] Add only profile-driven missing cases to the existing package test files until each core package is exactly 100.0%.
+- [ ] Run six Tier-1 fuzz campaigns after coverage closure.
+- **Status: PARSER TEST-SURFACE INVENTORY COMPLETE / COVERAGE PROFILE AND FUZZ EXECUTION PENDING.**
+- No production/test source changes. Local Go execution remains blocked by lack of a checkout and GitHub DNS resolution failure. CI ignored.
