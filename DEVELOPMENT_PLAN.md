@@ -23463,3 +23463,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Execute shell syntax validation and `./coverage.sh` on a Go-enabled runner.
 - [ ] User confirmation of the full suite and independent Lexer/Parser coverage gates.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** The user's reported `go test ./... -json -timeout=300s` pass validates the Go suite only; it does not execute the modified coverage gate or establish 100.0% coverage.
+
+### Increment 3660 — source-range coverage diagnostics
+- [x] Extend the existing coverage failure report with exact uncovered profile block ranges (`file:startLine-endLine`) parsed from zero-count coverprofile records.
+- [x] Retain function-level diagnostics and the independent Lexer / Parser 100.0% gates.
+- [ ] Validate profile parsing with representative Go coverprofile data and run `sh -n coverage.sh`.
+- [ ] Run `./coverage.sh` on a Go-enabled runner and review actual Lexer / Parser uncovered ranges.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** User-reported `go test ./... -json -timeout=300s` pass predates this shell-only change and does not validate coverage.
