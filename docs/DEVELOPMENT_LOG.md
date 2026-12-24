@@ -10066,3 +10066,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Updated the assertion to validate both tokens. No production code change.
 - Fix commit: `e1321b6bcb6d77fe7fbe5ca295f4cbb6a0b88fe8`.
 - The full-suite run was not successful; both the corrected 3517 test and Increment 3518 await fresh user validation. CI ignored.
+
+
+## 2026-12-24 — Increment 3519 BOS normal-header total-size domain
+- 在既有 `lexer/lexer_test.go` 新增普通 BOS 头部 16 位总长度字段穷举测试，覆盖 0–65535 全部值及四种 token 编码，共 262,144 组合。
+- 唯一有效 fixture 为总长度 12（4 字节头 + 1 个 8 字节整数对象）；0–3 验证小于头长度，4–11 验证对象数量越界，13–65535 验证声明长度超过输入。
+- 对所有非法值验证 BOS 起始位置的 `LexError` 和 cursor 保持在 payload 起点；合法值验证 BOS 后 EOF。
+- 未修改生产代码，未新增测试文件。静态复核完成；本轮未运行本地 Go 测试，等待用户全量测试反馈。CI 结果忽略。
+- 提交：`62852174f9f1b2744034ff35f03c2a04ab7a109d`、`8cea822b7934b0952e3e25f9597bdc5b8018cb2f`。
+- 完成度 85%（实现/静态审查完成，运行验证待反馈）。
+- 计划：`docs/plans/2026-12-24-bos-normal-header-size-field-domain-increment-3519.md`。
