@@ -10544,3 +10544,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Use the closing `~>` occurrence, not the first substring that may overlap the opening `<~` marker and a legal payload digit.
 - [x] Correct post-CR whitespace/integer column expectations to column 4.
 - [ ] Await user full-suite validation of `50b918af`.
+
+## ASCII85 fixture-layout boundary oracle
+- [x] Derive the expected token end from the known trailing suffix (` 11` / ` 23`) rather than searching for `~>`; this cannot confuse the opening marker with payload bytes.
+- [x] Keep both affected Literal String integer start columns at column 4 after the separator space.
+- [ ] Await local full-suite verification of `4a99737a11fb23102851b3511626d8d5b0fa4524`.
