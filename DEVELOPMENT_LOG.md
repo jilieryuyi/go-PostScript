@@ -14706,3 +14706,10 @@
 - Code review found that the mixed-composite scanner regression cases must encode PostScript dictionaries with the two-byte delimiters `<<` and `>>`; single `<` and `>` are hex-string / invalid-close syntax, not dictionary delimiters.
 - Corrected the existing Increment 3644 and 3645 scanner cases and the Increment 3646 mismatch/EOF cases in `vm/vm_test.go` to use `<<` / `>>`.
 - The corrected tests are now awaiting user-reported full-suite validation on the current main revision. Historical CI results remain ignored.
+
+
+## 2026-12-24 — Increment 3646 compile failure and correction
+- User reported package compilation failed because `lexer.Position` was compared directly with `int` in mixed-composite EOF tests.
+- Fixed assertions to use `eof.Start.Offset` / `eof.End.Offset`; also corrected the remaining string delimiter append expression.
+- Commit: 0bef5120284195ff640f21abc6d7b8d813f1487f.
+- Await user-reported `go test ./... -json -timeout=300s`; CI results ignored.
