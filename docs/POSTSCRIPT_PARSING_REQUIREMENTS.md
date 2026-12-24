@@ -173,3 +173,11 @@ Implementation/test references below are verified against the current main-branc
 - Exhaustively exercises all 16-bit count values 0–65535 for token types 128–131.
 - Count 1 is checked as a valid one-record sequence; zero is rejected as reserved; 2–65535 are rejected when only one top-level record is present.
 - 262,144 combinations; validation pending user local full-suite feedback.
+
+
+## Increment 3519 — BOS normal-header declared-size field domain
+- Exhaustively covers all 65,536 unsigned 16-bit total-size values for token types 128–131.
+- Confirms the normal-header total includes the 4-byte header: size 12 is the valid one-record fixture; 0–3 are smaller than the header; 4–11 cannot contain the declared top-level record; 13–65535 exceed the available input.
+- Asserts lexical error position and cursor rollback for invalid values. 262,144 encoding/value combinations.
+- Test commits: `62852174f9f1b2744034ff35f03c2a04ab7a109d`, `8cea822b7934b0952e3e25f9597bdc5b8018cb2f`.
+- Await user local full-suite validation; no local Go tests run. CI ignored.
