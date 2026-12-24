@@ -88789,3 +88789,24 @@ func TestRuntimeErrorWithoutSourceSpanPreservesUnderlyingErrorText(t *testing.T)
 		t.Fatalf("errors.Is(%v, cause) = false", runtimeErr)
 	}
 }
+
+
+func TestExecutionIntegrityErrorsAreNotWrappedAsRuntimeErrors(t *testing.T) {
+	cause := newExecutionIntegrityError("vm: operator replaced an execution context stack")
+	wrapped := withRuntimeObject(object.Object{
+		Kind: object.OperatorKind,
+		Value: "synthetic-integrity-check",
+		Start: object.Position{Offset: 12, Line: 3, Column: 4},
+	}, cause)
+	if got, want := wrapped.Error(), "vm: operator replaced an execution context stack"; got != want {
+		t.Fatalf("integrity error text = %q, want %q", got, want)
+	}
+	var runtimeErr *RuntimeError
+	if errors.As(wrapped, &runtimeErr) {
+		t.Fatalf("integrity error unexpectedly wrapped as RuntimeError: %#v", runtimeErr)
+	}
+	var integrityErr *executionIntegrityError
+	if !errors.As(wrapped, &integrityErr) {
+		t.Fatalf("error %T = %v; want *executionIntegrityError", wrapped, wrapped)
+	}
+}
