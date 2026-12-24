@@ -11163,3 +11163,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Computes the five-digit padded tuple with missing digits set to 84 (`u`), checks partial-tuple uint32 overflow, exact emitted `n-1` bytes, token text/span/cursor, and following integer continuity.
 - No production change and no new test file. Await user local full-suite feedback; CI ignored.
 - Plan: `docs/plans/2026-12-24-ascii85-partial-tuple-digit-position-domain-increment-3542.md`.
+
+
+## Increment 3542 — VERIFIED / 100%
+- User-reported latest-main full `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- Scope: 765 cases across 2-, 3-, and 4-digit final tuples, all present positions and all 85 digit values; verifies trailing-`u` padding, uint32 overflow, exact `n-1` output bytes, token source/span/cursor and following-token continuity.
+- Test remains in `lexer/lexer_test.go`; no production change or new test file. CI ignored.
+
+## Increment 3543 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexASCII85AdjacentDigitPairDomainExhaustive` to the existing Lexer test file.
+- Covers every pair of 85 legal digit values in each of four adjacent positions in a complete five-digit tuple: 4 × 85 × 85 = 28,900 cases.
+- Uses an independent uint64 base-85 oracle to verify exact decoded big-endian bytes or uint32 overflow; checks overflow cursor, valid token text/span/cursor and following integer continuity.
+- No production change and no new test file. Await user local full-suite feedback; CI ignored.
+- Plan: `docs/plans/2026-12-24-ascii85-adjacent-digit-pair-domain-increment-3543.md`.
