@@ -22256,3 +22256,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep `e2` out of malformed radix-suffix expectations and add positive tests for upper/lowercase hexadecimal E digits.
 - [ ] Await user local full-suite validation.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
+
+
+## Increment 3557 — Decimal conversion boundary parity
+- [x] Audit existing decimal integer promotion and direct decimal-real conversion coverage, including int64 edges, binary64 rounding, finite maximum, subnormal values, underflow, and overflow.
+- [x] Add direct decimal-real conversion cases immediately below, exactly at, and above the binary64 overflow midpoint, for both signs.
+- [x] Verify syntax classification, direct conversion result/bit pattern, Lexer Real token and exact source span, following-token preservation, and positioned range errors.
+- [x] Reuse `lexer/lexer_test.go`; no production change and no new test file.
+- [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- Next: broaden LanguageLevel 3 grammar inventory audit beyond numeric forms, prioritizing remaining lexical grammar constructs not yet represented by conformance tests.
