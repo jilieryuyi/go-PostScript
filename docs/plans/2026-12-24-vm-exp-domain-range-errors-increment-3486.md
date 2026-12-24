@@ -15,7 +15,7 @@
 - [x] 保留可诊断的上下文错误文本，区分 domain error 与 range error。
 - [x] 在既有 `vm/vm_test.go` 增加表驱动测试，覆盖负底数小数指数、零底数负指数和指数溢出；验证 `errors.Is`、`PostScriptErrorName` 和 operand stack 原子性。
 - [x] 静态复核 `binaryNumericMathOperator` 的 exp 分支和结果校验，确认输入在错误返回前不被消费。
-- [ ] 等待用户在最新 main 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行执行测试，忽略 CI。
+- [x] 用户反馈最新 main 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
 
 ## 验收标准
 
@@ -25,4 +25,4 @@
 4. 错误时两个输入 operand 保持不变。
 5. 用户反馈全量 Go 测试通过后标记 VERIFIED / 100%。
 
-**状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+**状态：VERIFIED / 100%。**
