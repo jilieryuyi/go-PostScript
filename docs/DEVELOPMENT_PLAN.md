@@ -10318,5 +10318,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Add exhaustive raw record-type byte coverage (0x00–0xff) for all four BOS token encodings in existing `lexer/lexer_test.go`.
 - [x] Verify the low seven-bit object type domain, high-bit Executable attribute, all defined object types, and all undefined type-code rejections.
 - [x] Verify type-specific sentinel/empty-field semantics for name, immediately-evaluated name, string, and array records.
+- [x] User reported the latest main full suite passed; no repeat execution.
+- **Status: VERIFIED / 100%.**
+
+
+## Increment 3517 — Exhaustive BOS normal-header top-level count byte domain
+- [x] Add coverage for every valid normal-header top-level count 1–255 across BOS token encodings 128–131.
+- [x] Verify decoded top-level count, object count, and every integer object value.
 - [ ] Await user-reported local full-suite validation; do not use CI results.
 - **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%.**
