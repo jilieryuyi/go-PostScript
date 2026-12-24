@@ -1,10 +1,30 @@
+# Development Plan
 
+## Overall priority
+1. Reach 100% statement coverage for the language packages: lexer, object, parser, and vm. Use measured uncovered source blocks; do not infer coverage from ordinary test success.
+2. Expand PostScript language/specification behavior and regression coverage.
+3. Keep robustness/fuzz campaigns reproducible and preserve every discovered corpus input.
+4. Ignore all CI results. Only local test output or explicit user-reported test results count.
+
+## Working constraints
+- Work directly on `main`.
+- Keep tests for the same module together in existing test files; avoid unnecessary test-file proliferation.
+- Update this plan and `DEVELOPMENT_STATUS.md` incrementally. Record completion and progress per increment.
 
 ## Increment 3677 — preserve fuzz corpus discoveries
 - [x] Fix the Tier-1 runner so newly generated Go fuzz corpus files do not prematurely abort the remaining campaigns.
 - [x] Continue rejecting tracked/staged file changes and any branch or HEAD change.
 - [x] Allow and print only untracked files under `lexer/testdata/fuzz/` and `parser/testdata/fuzz/`; preserve them for regression use.
+- [x] Restore the full historical Tier-1 fuzz procedure after detecting that the latest documentation update had truncated it.
 - [ ] Validate shell syntax and execute all six campaigns on one exact `main` revision.
 - [ ] Run `./coverage.sh` and use actual uncovered ranges to drive focused tests in existing package test files.
-- Plan archive: `docs/plans/2026-12-25-fuzz-corpus-preservation-increment-3677.md`.
-- **Status: FUZZ CORPUS GUARD CORRECTED / CAMPAIGN AND COVERAGE EXECUTION PENDING.** CI ignored.
+- **Progress: 4/6 checklist items complete (67%). Status: RUNNER GUARD FIXED; FUZZ CAMPAIGN AND COVERAGE EXECUTION PENDING.**
+
+## Increment 3678 — measured language-package coverage
+- [ ] Execute `./coverage.sh` on a Go-enabled checkout of the current `main` revision and capture the exact revision and four package totals.
+- [ ] Prioritize the package with the largest uncovered statement/source-block set; work from measured uncovered ranges, not guesses.
+- [ ] Add focused regression cases to the existing module test file(s), without creating redundant test files.
+- [ ] Re-run focused tests and the coverage script; record per-package progress and retain the 100.0% gate.
+- **Progress: 0/4 (0%). Status: QUEUED; coverage baseline has not been measured in this environment.**
+
+CI is explicitly excluded from all acceptance and progress calculations.
