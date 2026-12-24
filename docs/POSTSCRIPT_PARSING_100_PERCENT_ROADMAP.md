@@ -330,3 +330,12 @@
 - Assertions distinguish record-region overlap, the valid offset, and sequence bounds failures. No production code changes.
 - Await user local full-suite validation; no tests run. CI ignored.
 - Fix commit: `d04c928930838fee05d081c34c67b8b299da95e4`.
+
+
+## 2026-12-24 — Increment 3527 BOS Integer Value byte lanes
+- Added byte-lane exhaustive 32-bit Integer Value tests across all four BOS encodings.
+- Verifies signed int32 interpretation and int64 sign extension for all samples, including signed boundaries and asymmetric patterns.
+- Reuses the existing lexer test file; no production changes or new test file.
+- Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%. No Go tests run; await user feedback. CI ignored.
+- Code commit: `3e050cf8e18539f15c92119833b9aa9fd2c77e09`.
+- Plan: `docs/plans/2026-12-24-bos-integer-value-byte-lanes-increment-3527.md`.
