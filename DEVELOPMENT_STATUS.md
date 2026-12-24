@@ -287,3 +287,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Measure and close coverage gaps until lexer, object, parser, and vm each reach 100.0% statement coverage.
 - [ ] Run six Tier-1 fuzz campaigns on a clean immutable main revision.
 - **Progress: 2/5 (40%).** Retry blocked before test discovery; no pass claim. CI ignored; no source/test changes.
+
+
+## Increment 3703 — main-head reconciliation and execution blocker
+- [x] Confirmed active branch `main`; starting HEAD: `f01cfc0cce716e25e606ba16b7c0303a0d071344`.
+- [x] Confirmed the 100.0% statement-coverage gates remain independent for lexer, object, parser, and vm.
+- [x] Confirmed existing test files remain grouped by module (1 lexer, 2 object, 1 parser, 3 vm); no additional test files created.
+- [x] Carried forward the latest user-reported `go test ./... -json -timeout=300s` success as user-reported ordinary-suite evidence only.
+- [ ] Run `./coverage.sh` on this exact revision and capture actual per-package percentages/uncovered blocks.
+- [ ] Close measured gaps in existing test files and verify 100.0% for all four packages.
+- [ ] Execute all six Tier-1 mutation campaigns on one immutable main revision.
+- **Progress: 4/7 (57%).** Documentation and acceptance-scope reconciliation complete; runtime coverage/fuzz remain pending because no runnable checkout is available. No source/test code changed; CI ignored.
+- Environment note: the current shell is not a repository checkout; GitHub DNS/transport is unavailable, and the GitHub text connector cannot execute Go commands. The prior user-reported suite pass is not reclassified as independently verified.
