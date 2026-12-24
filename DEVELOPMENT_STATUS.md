@@ -180,3 +180,12 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Reach 100.0% statement coverage in all four packages using tests in existing files.
 - [ ] Run six Tier-1 fuzz campaigns against one immutable main revision.
 - **Progress: 3/6 (50%).** Full-suite regression is user-reported passing; coverage/fuzz are not measured. CI ignored.
+
+
+## Increment 3692 — coverage gate audit
+- [x] User reports `go test ./... -json -timeout=300s` passed completely.
+- [x] Audited current `coverage.sh`: full test suite plus independent statement-coverage profiles for lexer, object, parser, and vm; each must report exactly 100.0%.
+- [ ] Execute the gate and record actual per-package percentages/uncovered ranges.
+- [ ] Close measured gaps in existing test files and repeat until all four packages meet 100.0%.
+- [ ] Execute six Tier-1 fuzz targets on a fixed main revision.
+- **Progress: 3/6 (50%).** Test pass is user-reported; no coverage percentages or independent execution claimed. CI ignored.
