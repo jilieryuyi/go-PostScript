@@ -10516,5 +10516,5 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Reuse `lexer/lexer_test.go`; no production change or new test file.
 - [ ] Await user local full-suite validation; do not rerun tests and ignore CI.
 - **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 85%.**
-- Code commit: `526bb2f63bb580bfc61f753354831c5ff803896c`.
+- Initial test commit: `526bb2f63bb580bfc61f753354831c5ff803896c`; rune-literal correction: `b8543bc08de95414acda38878f68d21b5d94a7b4`.
 - Scope is whitespace placement at every digit boundary; it does not claim all possible whitespace strings or full ASCII85 conformance.
