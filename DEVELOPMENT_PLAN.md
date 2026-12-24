@@ -22162,6 +22162,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify following token classification and that invalid closing delimiters report their normal lexical errors only after the radix token is returned.
 - [x] Verify adjacent non-delimiter bytes (including #) remain part of the same executable name when the complete spelling is not a valid radix number.
 - [x] Add focused cases to existing `lexer/lexer_test.go`; no production change and no new test file.
+- [x] User-reported local `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- **Status: VERIFIED / 100% WITHIN THE 17-DELIMITER-CASE AND ADJACENCY SCOPE.**
+- Next: audit numeric spelling versus implementation-range classification for radix integers across all supported bases.
+
+
+## Increment 3549 — Radix overflow versus malformed-name classification
+- [x] For every supported base 2–36, generate the first radix value above uint64 max and assert numericSyntax accepts its spelling while parseNumber rejects its value range.
+- [x] Verify the public lexer reports a numeric-range error for syntactically valid overflow.
+- [x] Append an always-invalid digit sentinel and verify malformed candidates remain complete executable names rather than numeric-range errors.
+- [x] Keep coverage in existing `lexer/lexer_test.go`; no production change and no new test file.
 - [ ] Await user local `go test ./... -count=1 -v -timeout 300s` result; no Go tests run here and CI is ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
-- Next: audit radix candidate classification at every delimiter boundary and compare numericSyntax/parseNumber behavior with public lexer recovery.
+- Next: audit decimal integer overflow and real fallback precision/range classification, then cross-check shared numeric scanner behavior.
