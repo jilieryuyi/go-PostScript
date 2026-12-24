@@ -21522,3 +21522,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 计划：`docs/plans/2026-12-24-vm-opt-in-language-operand-recovery-increment-3473.md`。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。**
 - 下一步：等待本轮全量测试反馈；验证后推进 Increment 3474 errordict handler dispatch。
+
+- [x] 补充 operator callback 返回 ErrTypeCheck 且先修改 operand stack 的回归测试；验证恢复到对象入口快照并压入失败 operator。
