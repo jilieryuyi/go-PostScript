@@ -15214,3 +15214,10 @@ The initial inventory note overstated the object package production-file count. 
 - Retried shallow clone from the execution container. Git failed before checkout with `Could not resolve host: github.com`; the chained `go test ./... -json -timeout=300s` did not execute.
 - Coverage percentages remain unmeasured. The next code changes must be driven by actual `./coverage.sh` output; no speculative tests or production edits were made.
 - Six Tier-1 mutation fuzz campaigns remain pending. No CI results used.
+
+
+## Increment 3720 — alternate source-archive retrieval probe
+- Rechecked the execution constraint after Increment 3719: Go 1.23.2 is present, but the runtime still has no checked-out repository/module directory.
+- Probed the GitHub repository tarball API for the exact latest-main commit. The available repository-fetch integration rejected that archive endpoint as outside its allowed public repository/search endpoints; it did not provide archive bytes or a local checkout.
+- This is an acquisition-path failure only, not a test result. No GitHub Actions/CI output was consulted.
+- No source/test changes were made. Coverage remains unmeasured; the four-package 100.0% gate and six Tier-1 fuzz campaigns remain pending until a runnable checkout is available.
