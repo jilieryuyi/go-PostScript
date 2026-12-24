@@ -18067,3 +18067,68 @@ func TestLexDecimalAndRadixIntegerCommonRangeParity(t *testing.T) {
 		})
 	}
 }
+
+
+// Increment 3552: decimal integers promote to binary64 above MaxInt64,
+// while radix integers preserve the uint64 bit pattern as an int64 value.
+func TestLexDecimalRadixSignedBoundaryDivergenceAllBases(t *testing.T) {
+	values := []uint64{
+		uint64(math.MaxInt64),
+		uint64(math.MaxInt64) + 1,
+		uint64(math.MaxInt64) + 2,
+		math.MaxUint64 - 1,
+		math.MaxUint64,
+	}
+	for base := 2; base <= 36; base++ {
+		for _, value := range values {
+			decimal := fmt.Sprintf("%d", value)
+			radix := fmt.Sprintf("%d#%s", base, new(big.Int).SetUint64(value).Text(base))
+			source := decimal + " " + radix
+			t.Run(fmt.Sprintf("base-%d/value-%d", base, value), func(t *testing.T) {
+				lexer := New([]byte(source))
+				decimalToken, err := lexer.Next()
+				if err != nil {
+					t.Fatalf("decimal token: %v", err)
+				}
+				radixToken, err := lexer.Next()
+				if err != nil {
+					t.Fatalf("radix token: %v", err)
+				}
+				eof, err := lexer.Next()
+				if err != nil {
+					t.Fatalf("EOF: %v", err)
+				}
+
+				wantDecimalKind := Integer
+				var wantDecimalValue any = int64(value)
+				if value > math.MaxInt64 {
+					wantDecimalKind = Real
+					wantDecimalValue = float64(value)
+				}
+				if decimalToken.Kind != wantDecimalKind || decimalToken.Value != wantDecimalValue {
+					t.Errorf("decimal token = (%s, %#v), want (%s, %#v)",
+						decimalToken.Kind, decimalToken.Value, wantDecimalKind, wantDecimalValue)
+				}
+				if decimalToken.Text != decimal || decimalToken.Start.Offset != 0 ||
+					decimalToken.End.Offset != len(decimal) {
+					t.Errorf("decimal token source metadata = %#v, want text %q at [0,%d)",
+						decimalToken, decimal, len(decimal))
+				}
+
+				wantRadixValue := int64(value)
+				if radixToken.Kind != Integer || radixToken.Value != wantRadixValue {
+					t.Errorf("radix token = (%s, %#v), want (Integer, %d)",
+						radixToken.Kind, radixToken.Value, wantRadixValue)
+				}
+				if radixToken.Text != radix || radixToken.Start.Offset != len(decimal)+1 ||
+					radixToken.End.Offset != len(source) {
+					t.Errorf("radix token source metadata = %#v, want text %q at [%d,%d)",
+						radixToken, radix, len(decimal)+1, len(source))
+				}
+				if eof.Kind != EOF || eof.Start.Offset != len(source) || eof.End.Offset != len(source) {
+					t.Errorf("EOF = %#v, want stable end offset %d", eof, len(source))
+				}
+			})
+		}
+	}
+}
