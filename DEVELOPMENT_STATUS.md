@@ -10618,3 +10618,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 已拆分 3472 sentinel、3473 operand recovery、3474 errordict、3475 stop/stopped。
 - 设计文档：docs/plans/2026-12-24-postscript-language-error-dispatch-design-increment-3471.md。
 - 下一步 Increment 3472：建立稳定 language error sentinel 与映射测试；不改 Execute 默认行为。
+
+
+## Increment 3471 — DESIGN COMPLETE / 100%（设计范围）
+- PLRM §3.11 语言错误分派设计完成；现有 Execute 默认 Go API 语义保持不变，未来通过 opt-in 入口引入语言级 operand recovery/errordict。
+- 已定义对象级 operand snapshot/restore/失败对象压栈/handler dispatch；稳定 sentinel 分类；handler 使用同一预算并防递归；stop/stopped 最近 marker 规则。
+- 文档：docs/plans/2026-12-24-postscript-language-error-dispatch-design-increment-3471.md。
+
+## Increment 3472 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING
+- 新增稳定 sentinel：ErrTypeCheck、ErrRangeCheck、ErrInvalidAccess、ErrInvalidExit、ErrDictFull。
+- 新增 PostScriptErrorName(error) (string, bool)，仅基于 errors.Is 映射标准 PostScript 错误名。
+- 已覆盖 RuntimeError 包装、宿主 ErrExecutionLimit、错误文本伪装和未知 callback error 的分类边界。
+- 测试追加至 vm/vm_test.go；未新增测试文件。
+- 等待用户全量 go test ./... -count=1 -v -timeout 300s 反馈。
+- 计划：docs/plans/2026-12-24-vm-language-error-sentinels-increment-3472.md。
