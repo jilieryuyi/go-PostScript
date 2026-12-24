@@ -2720,6 +2720,107 @@ func TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceRecordTypeByteDomainExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for rawType := 0; rawType <= 0xff; rawType++ {
+				t.Run(fmt.Sprintf("record-type-%02x", rawType), func(t *testing.T) {
+					typeCode := byte(rawType) & 0x7f
+					executable := byte(rawType)&0x80 != 0
+					var length uint16
+					var value uint32
+					valid := true
+					wantError := ""
+
+					switch typeCode {
+					case 0: // null
+						wantError = "non-zero unused null fields"
+					case 1: // integer
+					case 2: // IEEE/native real
+					case 3, 6: // system name
+						length = 0xffff
+						value = 0xffffffff
+					case 4: // boolean
+						value = uint32(rawType & 1)
+						wantError = "invalid boolean fields"
+					case 5: // empty string; value field is ignored
+						value = 0xffffffff
+					case 9: // empty array; value field is ignored
+						length = 0
+						value = 0xffffffff
+					case 10: // mark
+						wantError = "non-zero unused mark fields"
+					default:
+						valid = false
+						wantError = fmt.Sprintf("undefined type code %d", typeCode)
+					}
+
+					if typeCode == 0 || typeCode == 10 {
+						value = 0
+					}
+					if typeCode == 4 && value > 1 {
+						valid = false
+					}
+					if typeCode != 0 && typeCode != 1 && typeCode != 2 &&
+						typeCode != 3 && typeCode != 4 && typeCode != 5 &&
+						typeCode != 6 && typeCode != 9 && typeCode != 10 {
+						valid = false
+					}
+
+					record := bosObject(byte(rawType), length, value, encoding.little)
+					source := bosNormal(encoding.tokenType, 1, record, encoding.little)
+					lexer := New(source)
+					token, err := lexer.Next()
+					if !valid {
+						var lexErr *LexError
+						if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, wantError) {
+							t.Fatalf("record type byte 0x%02x error = %v, want %q", rawType, err, wantError)
+						}
+						if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) || lexer.off != 4 {
+							t.Fatalf("record type byte 0x%02x error position/cursor = %+v/%d", rawType, lexErr.Position, lexer.off)
+						}
+						return
+					}
+					if err != nil {
+						t.Fatalf("record type byte 0x%02x rejected: %v", rawType, err)
+					}
+					sequence, ok := token.Value.(*BinaryObjectSequenceData)
+					if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 {
+						t.Fatalf("record type byte 0x%02x token = %#v", rawType, token)
+					}
+					object := sequence.Objects[0]
+					if object.Type != typeCode || object.Executable != executable {
+						t.Fatalf("record type byte 0x%02x decoded type/executable = %d/%t", rawType, object.Type, object.Executable)
+					}
+					if typeCode == 1 && object.Value != int64(0) {
+						t.Fatalf("integer type byte 0x%02x value = %#v", rawType, object.Value)
+					}
+					if typeCode == 4 && object.Value != (value == 1) {
+						t.Fatalf("boolean type byte 0x%02x value = %#v", rawType, object.Value)
+					}
+					if typeCode == 5 && object.Value != "" {
+						t.Fatalf("empty string type byte 0x%02x value = %#v", rawType, object.Value)
+					}
+					if typeCode == 9 && object.Value != (BinaryArrayReference{}) {
+						t.Fatalf("empty array type byte 0x%02x value = %#v", rawType, object.Value)
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceExtendedHeaderTopLevelCountFieldDomainExhaustive(t *testing.T) {
 	encodings := []struct {
 		name      string
