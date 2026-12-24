@@ -15850,3 +15850,74 @@ func TestLexBinaryObjectSequenceNameLengthDomainExhaustive(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexBinaryObjectSequenceImmediatelyEvaluatedNameLengthDomainBoundaries(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+	fields := []struct {
+		name   string
+		length uint16
+		want   string
+		index  bool
+		err    string
+	}{
+		{name: "zero-reserved", length: 0, err: "reserved name length 0"},
+		{name: "minimum-positive", length: 1, want: "n"},
+		{name: "maximum-positive", length: 0x7fff, want: strings.Repeat("n", 0x7fff)},
+		{name: "minimum-negative-reserved", length: 0x8000, err: "reserved negative name length -32768"},
+		{name: "minus-two-reserved", length: 0xfffe, err: "reserved negative name length -2"},
+		{name: "minus-one-system-index", length: 0xffff, index: true},
+	}
+
+	for _, encoding := range encodings {
+		for _, executable := range []bool{false, true} {
+			for _, field := range fields {
+				t.Run(fmt.Sprintf("%s/executable-%t/%s", encoding.name, executable, field.name), func(t *testing.T) {
+					record := bosObject(6, field.length, 0xfedcba98, encoding.little)
+					if executable {
+						record[0] |= 0x80
+					}
+					payload := append([]byte(nil), record...)
+					if field.length > 0 && !field.index {
+						payload = append(payload, []byte(field.want)...)
+					}
+					token, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).Next()
+					if field.err != "" {
+						if err == nil || !strings.Contains(err.Error(), field.err) {
+							t.Fatalf("length field 0x%04x error = %v, want %q", field.length, err, field.err)
+						}
+						return
+					}
+					if err != nil {
+						t.Fatalf("length field 0x%04x rejected: %v", field.length, err)
+					}
+					sequence, ok := token.Value.(*BinaryObjectSequenceData)
+					if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 {
+						t.Fatalf("decoded token = %#v, want one-object BOS", token)
+					}
+					object := sequence.Objects[0]
+					if object.Type != 6 || object.Executable != executable {
+						t.Errorf("object metadata = type %d executable %t, want type 6 executable %t", object.Type, object.Executable, executable)
+					}
+					if field.index {
+						name, ok := object.Value.(EncodedSystemName)
+						if !ok || name.Index != 0xfedcba98 || name.Literal {
+							t.Errorf("system name = %#v, want non-literal index 0xfedcba98", object.Value)
+						}
+					} else if object.Value != field.want {
+						t.Errorf("decoded name length %d = %#v, want %d bytes", field.length, object.Value, len(field.want))
+					}
+				})
+			}
+		}
+	}
+}
