@@ -15339,3 +15339,12 @@ The initial inventory note overstated the object package production-file count. 
 - Retried `git clone --depth 1 --branch main`; it failed before transferring objects because this container could not resolve `github.com`. Therefore no local Go test, coverage profile, or fuzz campaign was executed in this increment.
 - Updated the root development plan and status with the user-reported full-suite pass and the remaining measurable acceptance gates.
 - No production/test source changes; existing seven test files remain the intended location for any future profile-driven additions. CI/workflow results ignored.
+
+
+## 2026-12-25 — Increment 3733: latest-main full-suite feedback
+- Reconciled the repository's current branch as `main`; starting HEAD was `c78d7680adf05717ba8c5f2abd896e2843629cad`.
+- User reported that `go test ./... -json -timeout=300s` passed all tests. This is explicitly recorded as user-provided test feedback, not as a locally executed command.
+- Reaffirmed the primary acceptance gate: `coverage.sh` must independently measure exactly 100.0% statement coverage in lexer, object, parser, and vm. The ordinary test pass does not provide a coverage percentage.
+- Kept the established seven package test files and made no speculative source/test edits.
+- This runtime still has no executable repository checkout; prior clone attempts failed because GitHub DNS could not resolve. GitHub API text access does not execute Go commands. No independent Go test, coverage profile, or fuzz campaign ran in this increment.
+- Next: obtain a runnable exact-main checkout, execute `./coverage.sh`, add measured-gap tests only to existing module test files, and then run six Tier-1 fuzz campaigns. CI/workflow results ignored.
