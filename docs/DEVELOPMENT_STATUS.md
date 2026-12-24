@@ -10981,3 +10981,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Current main uses physical backslash + line-ending bytes for continuation fixtures. Backslash + `n` / `r` are tested separately as decoded data (`\n` / `\r`), not continuations.
 - The reported failures show the previous fixture spelling (for example `(a\\r\nb)`), not the current continuation spelling `(a\\\r\nb)`. Please synchronize to commit `e32401c0ad17d25316e119888e571250295fbfe8` before rerunning.
 - No production lexer change was made; validation remains pending.
+
+
+## Increment 3584 — IMPLEMENTED / VALIDATION PENDING
+
+- Scope: BOS multiple Name objects referencing one exact string-data range, per PLRM Third Edition §3.14.2.
+- Added `TestInterpreterPreservesSharedBOSNameStringReference` to existing `vm/vm_test.go`; tests two literal Name records sharing offset 16/length 4 and verifies Lexer → Parser → object.Convert → VM `eq` result is true.
+- Semantic distinction: Name uniqueness/value equality is not mutable String object aliasing. No production change; no new test file.
+- Validation: awaiting user-reported local full-suite result. CI ignored.
+- Remaining language-level gates unchanged: native external BOS document evidence, sustained six-target fuzz campaign, and final clause-by-clause conformance closure across 66 stable requirement IDs.
+- **Status: IMPLEMENTED / VALIDATION PENDING (90%).**
