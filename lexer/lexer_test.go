@@ -5833,7 +5833,12 @@ func TestLexBinaryObjectSequenceStringLengthDomainExhaustive(t *testing.T) {
 	for _, encoding := range encodings {
 		t.Run(encoding.name, func(t *testing.T) {
 			for length := 0; length <= 0xffff; length++ {
-				record := bosObject(5, uint16(length), 0xffffffff, encoding.little)
+				valueOffset := uint32(8)
+				if length == 0 {
+					// Empty strings explicitly disregard the value field.
+					valueOffset = 0xffffffff
+				}
+				record := bosObject(5, uint16(length), valueOffset, encoding.little)
 				payload := append([]byte(nil), record...)
 				if length > 0 {
 					payload = append(payload, bytes.Repeat([]byte{'s'}, length)...)
