@@ -23,6 +23,7 @@ var (
 	ErrInvalidExit   = errors.New("vm: invalidexit")
 	ErrDictFull      = errors.New("vm: dictfull")
 	ErrUndefinedResult = errors.New("vm: undefinedresult")
+	ErrUnmatchedMark   = errors.New("vm: unmatchedmark")
 )
 
 // OperandStack stores operands in bottom-to-top order.
