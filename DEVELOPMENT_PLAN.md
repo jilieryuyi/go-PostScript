@@ -21775,3 +21775,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行执行测试，忽略 CI。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
 - 计划：`docs/plans/2026-12-24-vm-unary-math-typecheck-increment-3488.md`。
+
+
+## Increment 3489 — 一元整数取负/绝对值溢出 rangecheck 分类
+- [x] 将 neg 的 int64 最小值溢出错误包装为 ErrRangeCheck，保留原诊断文本。
+- [x] 将 abs 的 int64 最小值溢出错误包装为 ErrRangeCheck，保留原诊断文本。
+- [x] 在既有 vm/vm_test.go 集中增加 neg/abs 两个边界回归，验证 errors.Is、PostScriptErrorName、诊断文本和 operand stack 原子性；不新增测试文件。
+- [x] 静态复核仅调整两个整数溢出错误出口，不改变数值计算或成功路径。
+- [ ] 等待用户在最新 main 上反馈全量 go test ./... -count=1 -v -timeout 300s；本轮不自行执行测试，忽略 CI。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- 计划：docs/plans/2026-12-24-vm-unary-integer-overflow-rangecheck-increment-3489.md。
