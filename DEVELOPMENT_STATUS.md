@@ -10909,7 +10909,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - literal/executable 属性及后续 token 连续性均纳入回归；无生产代码改动、无新增测试文件。
 - 计划：`docs/plans/2026-12-24-binary-system-name-index-increment-3504.md`。
 
-## Increment 3505 — IN PROGRESS / 90%
+## Increment 3505 — COMPLETED / 100%
 - [x] 对照 PLRM §3.14.1 核对 type 134/135 signed 16-bit 和 type 136 signed 8-bit payload 语义。
 - [x] 在既有 `lexer/lexer_test.go` 新增 `TestLexBinaryIntegerPayloadDomainsExhaustive`。
 - [x] 穷举 type 136 全部 256 个 payload byte；type 134/135 各全部 65,536 个 payload word。
@@ -10917,3 +10917,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 更新 BT-02 规范矩阵；无生产代码修改、无新增测试文件、无新增依赖。
 - [ ] 等待用户最新 main 全量测试反馈；不重复执行已反馈通过的测试，忽略 CI。
 - Plan: `docs/plans/2026-12-24-binary-integer-payload-domain-increment-3505.md`。
+
+
+## Increment 3506 — IN PROGRESS / 90%
+- [x] 对照 PLRM §3.14.1 核对 type 132/133 signed 32-bit 两种端序语义。
+- [x] 在既有 `lexer/lexer_test.go` 增加 `TestLexBinaryInt32DeterministicPayloadSamples`。
+- [x] 每种端序固定种子采样 65,536 个 32-bit payload；验证 signed int32 数值、结束偏移和后续 ASCII token。
+- [x] 保留 signed min/max 精确边界测试；明确样本并非完整 2^32 域穷举。
+- [x] BT-01 矩阵更新；BT-06/BT-07 历史待验证标记按用户全量测试反馈同步修正。
+- [x] 无生产代码改动、无新增测试文件、无新增依赖。
+- [ ] 等待用户最新 main 全量测试反馈；不重复执行已反馈通过的测试，忽略 CI。
+- Plan: `docs/plans/2026-12-24-binary-int32-sampling-increment-3506.md`。
