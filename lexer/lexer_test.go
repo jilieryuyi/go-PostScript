@@ -17420,3 +17420,58 @@ func TestLexASCII85PayloadByteDomainExhaustive(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexASCII85TupleDigitPositionDomainExhaustive exercises every legal
+// ASCII85 digit in each of the five positions of a complete 32-bit tuple.
+// The leading digit values 83 and 84 overflow uint32; all other combinations
+// in this one-nonzero-digit matrix decode to an exact big-endian uint32.
+func TestLexASCII85TupleDigitPositionDomainExhaustive(t *testing.T) {
+	for position := 0; position < 5; position++ {
+		for digit := 0; digit < 85; digit++ {
+			position, digit := position, digit
+			t.Run(fmt.Sprintf("position-%d/digit-%02d", position, digit), func(t *testing.T) {
+				encoded := []byte("!!!!!")
+				encoded[position] = byte('!' + digit)
+				source := append([]byte("<~"), encoded...)
+				source = append(source, []byte("~> 9")...)
+				lexer := New(source)
+				token, err := lexer.Next()
+					overflow := position == 0 && digit >= 83
+					if overflow {
+						var lexErr *LexError
+						if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "32-bit range") {
+							t.Fatalf("encoded tuple %q error = %v, want 32-bit overflow LexError", encoded, err)
+						}
+					if lexer.off != len(source)-4 {
+							t.Errorf("cursor after overflow = %d, want %d", lexer.off, len(source)-4)
+						}
+					return
+					}
+				if err != nil {
+					t.Fatalf("encoded tuple %q: %v", encoded, err)
+				}
+				value := uint32(digit)
+				for i := 0; i < position; i++ {
+					value *= 85
+				}
+				var want [4]byte
+				binary.BigEndian.PutUint32(want[:], value)
+				got, ok := token.Value.(string)
+					if token.Kind != String || !ok || !bytes.Equal([]byte(got), want[:]) {
+						t.Fatalf("encoded tuple %q = %#v, want bytes % x", encoded, token, want)
+					}
+				if token.Text != string(source[:len(source)-2]) ||
+					token.Start.Offset != 0 || token.End.Offset != len(source)-2 ||
+						lexer.off != len(source)-2 {
+						t.Errorf("token boundary/text mismatch: token=%#v cursor=%d", token, lexer.off)
+					}
+				tail, tailErr := lexer.Next()
+					if tailErr != nil || tail.Kind != Integer || tail.Value != int64(9) {
+						t.Errorf("following token = %#v / %v, want integer 9", tail, tailErr)
+					}
+				})
+			}
+		}
+	}
+}
