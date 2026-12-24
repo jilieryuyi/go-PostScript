@@ -533,3 +533,11 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - The exhaustive Tag-domain fixture now uses a one-object top-level array; the subsidiary-byte sweep uses an actual subsidiary record, and the multi-object-root reserved-byte test remains.
 - Corrective commits: `f8d5fca60457d8fb6901907f53297a7811f28720`, `199d5ed7710e57d7dc6de5bd5050c14f2936b01b`, `33bd8af9eda85e8a8c53decc3a32172f23dd5973`.
 - **Validation pending:** await user local focused/full-suite results. This does not close BOS-10/CORPUS-03, ROBUST-01, or the 66-ID PLRM closure.
+
+## 2026-12-24 — Increment 3588 BOS multi-object root reserved-byte validation
+
+- Added an explicit early invariant check for the first record's second byte whenever the BOS top-level object count is not one. This enforces the unused-byte rule before the decoder computes the object-record boundary.
+- Kept the Tag exception limited to the single-object structured-output form; subsidiary records remain strictly zero in the second byte.
+- Strengthened the existing multi-object-root test across token types 128–131 to assert the specific positioned `LexError` and the valid zero-byte case.
+- Commits: `f6e8cfce2b498a02af48cc346c1fe183007f0f21`, `7ecdc0a6eb1732bb3a54a144989e2ede9fc00583`.
+- Validation pending user local test feedback; CI ignored.
