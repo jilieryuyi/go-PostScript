@@ -21282,3 +21282,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。**
 - Plan: docs/plans/2026-12-24-vm-six-level-nested-array-forall-521st-stop-increment-3448.md.
 
+
+
+## Increment 3448 — validation environment timeout
+- 最新反馈：`go test ./... -count=1 -v -timeout 300s` 被外部执行环境在 2m30s 终止；日志片段只有 lexer 测试通过记录，未提供失败断言、panic、编译错误或 Go 自身 timeout 证据。
+- `-timeout 300s` 仅设置 Go 测试进程超时，不能延长外部命令执行器的 150 秒限制。
+- 不应通过删除/跳过回归用例或降低 21 次外围迭代来伪造通过；Increment 3448 保持 90% / VALIDATION PENDING。
+- 建议在不受 150 秒限制的本地终端重跑完整命令；若必须使用受限执行器，应按包/测试组拆分执行并汇总结果。
