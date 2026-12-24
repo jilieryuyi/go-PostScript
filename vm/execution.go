@@ -473,9 +473,10 @@ func (i *Interpreter) Execute(program *object.Program) error {
 }
 
 // ExecuteWithOptions executes a program with explicitly selected recovery
-// behavior. With RecoverLanguageOperands enabled, classified language errors
-// restore the operand stack to the current object's shallow entry snapshot and
-// push the failing object once. Error-handler dispatch is provided separately.
+// and language error behavior. RecoverLanguageOperands restores the operand
+// stack to the current object's shallow entry snapshot and pushes the failing
+// object once. DispatchErrorHandlers additionally invokes a matching errordict
+// procedure in the same execution transaction and implies operand recovery.
 func (i *Interpreter) ExecuteWithOptions(program *object.Program, options ExecuteOptions) (executeErr error) {
 	if i == nil {
 		return fmt.Errorf("vm: incomplete interpreter")
