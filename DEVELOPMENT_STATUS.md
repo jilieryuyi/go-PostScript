@@ -682,3 +682,11 @@ The initial inventory note overstated the object package production-file count. 
 - The exact-100.0% statement-coverage gate remains defined for lexer, object, parser, and vm; no current coverprofile or measured package percentage is available.
 - Six Tier-1 lexer/parser fuzz campaigns remain unexecuted in this environment.
 - No production/test edits or new test files. Next: run `coverage.sh` on an executable checkout of this exact revision, fix only measured uncovered statements in existing tests, then run `fuzz-tier1.sh` after all four coverage gates pass. CI ignored.
+
+
+## Increment 3744 — repeated regression checkpoint
+- Baseline: `main` / `8eb45d3a20605809ed38bc2c674bd379b2137cfd`.
+- User reports `go test ./... -json -timeout=300s` passed all tests. This remains user-reported evidence; no independent Go execution is claimed.
+- Lexer/Object/Parser/VM statement coverage remains unmeasured in this workflow; the acceptance threshold remains exactly 100.0% per package.
+- Six Tier-1 fuzz campaigns remain pending execution after coverage closure.
+- No production/test edits and no new test files. Next: run `coverage.sh` on an executable exact-main checkout, close measured gaps in existing tests, then run `fuzz-tier1.sh`. CI ignored.
