@@ -60,6 +60,8 @@ func PostScriptErrorName(err error) (string, bool) {
 		return "invalidexit", true
 	case errors.Is(err, ErrDictFull):
 		return "dictfull", true
+	case errors.Is(err, ErrUndefinedResult):
+		return "undefinedresult", true
 	default:
 		return "", false
 	}
