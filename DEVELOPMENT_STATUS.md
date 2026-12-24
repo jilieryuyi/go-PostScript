@@ -454,3 +454,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured gaps in existing module test files only; achieve 100.0% for all four implementation packages.
 - [ ] Execute six Tier-1 fuzz campaigns on one immutable `main` revision.
 - **Progress: 6/9 (66.7%).** Static audit complete; measured coverage and runtime fuzz remain blocked. No coverage percentage or test success is inferred. CI ignored.
+
+
+## Increment 3719 — latest-main test-layout verification and execution retry
+- [x] Current inspected `main` HEAD: `d2ea2101ce335025e491f35408943b4395415b47`.
+- [x] Complete recursive tree verified (2,920 entries, not truncated); current module test files remain seven: lexer 1, object 2, parser 1, vm 3.
+- [x] Confirmed test consolidation requirement can be met without adding files.
+- [x] Retried shallow clone from execution container; Git failed before checkout because `github.com` DNS could not resolve. Chained Go test command therefore did not run.
+- [ ] Obtain exact-main runnable checkout; run full suite and `./coverage.sh`; record measured per-package coverage and uncovered source blocks.
+- [ ] Close only measured coverage gaps in existing module test files; achieve 100.0% in all four implementation packages.
+- [ ] Run six Tier-1 fuzz campaigns on one clean immutable main revision.
+- **Progress: 4/7 (57.1%) for this retry increment.** No coverage percentage or test success inferred. CI ignored.
