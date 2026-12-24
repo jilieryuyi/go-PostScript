@@ -22746,3 +22746,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse `lexer/binary.go` and `lexer/lexer_test.go`; no new test files.
 - [ ] Await user's local targeted and full-suite validation; do not run or use CI results.
 - **Status: corrective source/test update committed; local validation pending.** Increment 3586's unconditional Tag behavior is explicitly superseded by Increment 3587 and this correction.
+
+
+## Increment 3592 — Binary Token truncation diagnostic-origin invariant
+
+- [x] Strengthen existing `FuzzLexerBinaryTokenTruncationAndBounds` for every introducer byte 128–159 and every payload prefix: any scanner error must be positioned exactly at the binary token's starting byte (offset 0, line 1, column 1), not merely somewhere inside the source.
+- [x] Require every successful binary token to consume at least its introducer, while preserving existing end/cursor/source-text bounds checks.
+- [x] Keep the change in existing `lexer/lexer_test.go`; no new test file and no production behavior change.
+- [ ] Await user local focused/full-suite validation; the six sustained Tier-1 mutation campaigns remain separate and pending. Ignore CI.
+- **Status: fuzz invariant added; local validation pending.**
