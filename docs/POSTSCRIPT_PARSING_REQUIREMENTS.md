@@ -286,3 +286,12 @@ Implementation/test references below are verified against the current main-branc
 - Zero-length arrays disregard the Value/offset field; length 1 is accepted at the exact record-region boundary; lengths 2–65,535 are rejected as out-of-range.
 - Error position and cursor rollback are checked for invalid ranges.
 - Implementation/test evidence committed in `cb4a6a6eeaf3b843214f503a8c57aed1006dea6c`; local full-suite validation pending. CI ignored.
+
+## BOS-02 additional evidence — Increment 3534
+- Added exhaustive 32-bit extended-header total-size byte-lane coverage: all 256 values in each of four lanes, across BOS token encodings 128–131, plus boundary/high-bit patterns.
+- Verifies size below the 8-byte header, exact-header size with no room for the declared top-level object, and size exceeding available input; checks lexical error position and cursor.
+- Test commit: `a3cf4a995b5dd344e9fe4d0b7aee5d36e1301da6`; local full-suite validation pending. CI ignored.
+
+## User validation acceptance — Increments 3528–3533
+- User-reported latest-main `go test ./... -count=1 -v -timeout 300s` passed completely; Increments 3528–3533 accepted.
+- No test rerun; CI ignored.
