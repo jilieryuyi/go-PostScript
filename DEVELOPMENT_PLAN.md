@@ -21448,3 +21448,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本轮新增 Object/VM 测试尚未收到全量测试反馈；之前的全量通过发生在新增测试前，不能作为本轮验证。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING。**
 - 下一步：Increment 3469，等待本轮测试反馈后继续跨层契约矩阵；真实 BOS 样例作为独立 research gap 保留。
+
+
+## Increment 3469 — VM PostScript 错误恢复契约审计
+- [x] 对照 PLRM §§3.4、3.5、3.11，审计当前执行对象错误边界、operand stack 恢复、errordict 与 stopped/stop。
+- [x] 核对 Object.Start/End 已由 Parser token 传递，但 Execute 普通运行期错误未统一携带源码 span。
+- [x] 核对当前 Execute 将语言/operator 错误作为 Go error 传播；当前 markerStopped 不会自动捕获普通 Go error。
+- [x] 对照既有测试，确认现有契约有意保留先前 literal operands 与失败 operator 输入；不在本审计增量中破坏既有行为。
+- [x] 新增归档 docs/plans/2026-12-24-vm-postscript-error-recovery-contract-audit-increment-3469.md。
+- [ ] Increment 3468 的 Object/VM 新增测试仍待用户全量 Go 测试反馈。
+- **状态：STATIC AUDIT COMPLETE / 100%（限定审计范围）；IMPLEMENTATION NOT STARTED。**
+- 下一步：Increment 3470，为 VM 运行期错误建立结构化当前对象上下文与源码 span；测试放在现有 vm/vm_test.go。
