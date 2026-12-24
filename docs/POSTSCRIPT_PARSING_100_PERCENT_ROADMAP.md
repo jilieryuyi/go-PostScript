@@ -96,7 +96,7 @@
 - This is completion of the traceability inventory, **not** a 100% conformance declaration. The inventory deliberately distinguishes tested evidence from conformant status.
 - Confirmed open evidence gaps: (1) no qualifying native external BOS-containing PS/EPS document; (2) broader independently authored real-world mixed ASCII/Binary Token/BOS documents; (3) corpus manifest/report automation; (4) final normative difference closure.
 - P0 scope/measurement baseline: complete for the defined target and exclusions. P1–P4 have substantial implementation and test evidence, but final conformant promotion remains pending P8 cross-check. P5–P7 remain open on corpus/robustness evidence. P8 is not started.
-- Next active increment: **3497 — native BOS corpus discovery and reproducible fallback**. Keep parser-language conformance above VM operator work until P8 acceptance.
+- Next active increment: **3509 — BOS top-level tag byte-domain conformance**, while continuing native external BOS corpus discovery. Keep parser-language conformance above VM operator work until P8 acceptance.
 
 
 ## 2026-12-24 — Increment 3497 progress
@@ -115,3 +115,10 @@
 - Added `TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs` to existing `parser/parser_test.go`. It checks fixture presence, byte lengths, Git blob identities, inline vector length and category counts using only Go standard library packages.
 - Increment 3498 progress: 70%; new manifest integrity test awaits user-reported local full-suite validation. Next after validation: continue PLRM normative difference audit, prioritizing any uncovered language production or binary encoding.
 - Active increment: **3498 — Reproducible parser corpus manifest and evidence alignment**.
+
+## 2026-12-24 — Current parsing increments after user validation
+- Latest user feedback: full `go test ./... -count=1 -v -timeout 300s` passed; increments 3505–3507 are accepted, and prior pending 3495 is accepted.
+- Increment 3508 adds the independent PSCatLabs/pscat little-endian BOS format-2 reference vector; two inline vectors are now tracked (big-endian type 128 and little-endian type 129). Its tests await the next user full-suite feedback.
+- Increment 3509 audits the PLRM §3.14.6 top-level tag byte domain: all 256 values for all four BOS token encodings in Lexer; Parser boundary tags 0, 249, 250, 251 and 255.
+- Native external BOS document count remains zero. Independent vectors are not reclassified as external documents. P5/P6 remain open pending qualifying real-world mixed-encoding/BOS corpus evidence.
+- Active increment: 3509 — BOS top-level tag byte-domain conformance; do not claim overall 100% parsing coverage.
