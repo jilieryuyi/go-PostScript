@@ -23246,3 +23246,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
 - Plan archive: docs/plans/2026-12-24-vm-deep-mixed-composite-nesting-increment-3645.md.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+## Increment 3646 — VM deep composite mismatch and truncated EOF matrix
+- [x] Exercise mismatched composite closing delimiters at every nesting level of a 512-level mixed Array/Procedure/Dictionary input.
+- [x] Verify the scanner rejects each mismatched closer instead of accepting a partially balanced composite.
+- [x] Cover truncated mixed composites at depths 1, 2, 3, 8, 32, 128, and 512.
+- [x] Verify truncated input retains a zero-width EOF token at the exact source boundary.
+- [x] Reuse `vm/vm_test.go`; no new test file and no production change.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
+- Plan archive: docs/plans/2026-12-24-vm-deep-composite-mismatch-eof-increment-3646.md.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
