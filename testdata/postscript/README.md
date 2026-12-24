@@ -65,3 +65,7 @@ The reference record begins with `0x01`, so its executable flag (the high bit) i
 ## Native BOS corpus gap — Increment 3563
 
 The Ghostscript 10.05.1 vectors documented above are generated cross-implementation reference vectors, not native external PS/EPS corpus documents. Searches of public GitHub sources, official Ghostscript documentation/source, and PLRM binary-encoding references have not yet identified a redistributable independently authored PS/EPS document containing native BOS token types 128–131. Keep CORPUS-03 open until actual document bytes, immutable provenance, license, hash, and parser assertions are recorded. The PLRM notes that binary encodings are intended for machine-generated programs and that ASCII is preferred for archiving; this provides context for the search difficulty, not a substitute for corpus evidence.
+
+### Increment 3563 search-pass closure
+
+The initial provenance-aware public search pass is complete. It covered GitHub code/source searches, public PostScript interpreter/documentation references, Ghostscript sources/docs, and PLRM binary-encoding material. It did not locate a qualifying native BOS-bearing PS/EPS document with inspectable original bytes and a verifiable redistribution license. This is a search result, not proof that no such document exists. CORPUS-03/BOS-10 therefore remain open; resume the search if a candidate archive or user-supplied source becomes available.
