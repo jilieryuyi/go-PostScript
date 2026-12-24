@@ -525,3 +525,11 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Corrected `lexer/binary.go::decodeBinaryObjectSequence`: record index 0 supplies `BinaryObjectSequenceData.Tag` regardless of `topCount`; every later record retains strict zero-byte validation.
 - Existing exhaustive `TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive` covers all 256 Tag byte values for all four BOS encodings and separately checks subsidiary-record rejection.
 - **FIX APPLIED / LOCAL VALIDATION PENDING.** Await user-reported local full-suite result. CI ignored.
+
+## 2026-12-24 — Increment 3587 corrective BOS Tag-scope interpretation
+
+- Reconciled BOS Tag handling with PLRM Third Edition §3.14 / §3.14.2: `printobject` and `writeobject` produce a top-level array containing one object; the Tag occupies that object's otherwise-unused second byte. For general multi-object top-level arrays and subsidiary records, the second byte remains unused and must be zero.
+- Superseded Increment 3586's interpretation that any first record may carry a Tag. The decoder again applies the Tag exception only when `i == 0 && topCount == 1`.
+- The exhaustive Tag-domain fixture now uses a one-object top-level array; the subsidiary-byte sweep uses an actual subsidiary record, and the multi-object-root reserved-byte test remains.
+- Corrective commits: `f8d5fca60457d8fb6901907f53297a7811f28720`, `199d5ed7710e57d7dc6de5bd5050c14f2936b01b`, `33bd8af9eda85e8a8c53decc3a32172f23dd5973`.
+- **Validation pending:** await user local focused/full-suite results. This does not close BOS-10/CORPUS-03, ROBUST-01, or the 66-ID PLRM closure.
