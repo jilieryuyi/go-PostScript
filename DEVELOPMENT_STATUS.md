@@ -375,3 +375,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured gaps in existing test files until every target package is 100.0%.
 - [ ] Execute six Tier-1 fuzz campaigns on one clean immutable main revision.
 - **Progress: 4/7 (57.1%).** Static inventory and gate review complete; runtime coverage/test/fuzz remain unexecuted. CI ignored.
+
+
+## Increment 3711 — full-suite regression checkpoint
+- [x] User reports `go test ./... -json -timeout=300s`: all tests passed.
+- [x] Recorded as user-reported regression evidence only; not independently executed in this session.
+- [x] CI results ignored.
+- [ ] Independently run the full suite and `./coverage.sh` on an executable main checkout; capture exact package coverage totals.
+- [ ] Close lexer/object/parser/vm coverage gaps to exactly 100.0%, keeping tests in existing module files.
+- [ ] Run all six Tier-1 mutation fuzz campaigns on one immutable revision.
+- **Progress: 1/4 (25%).** Regression report logged; language coverage and fuzz are not yet verified. No coverage percentage inferred.
