@@ -14,7 +14,7 @@
 - [x] 在既有 `vm/vm_test.go` 增加四个场景：atan 左侧字符串、atan 右侧布尔值、exp 左侧名称、exp 右侧数组。
 - [x] 验证 `errors.Is`、`PostScriptErrorName` 和错误时两个 operand 均保持不变。
 - [x] 静态复核生产改动仅覆盖操作数类型拒绝分支；数值定义域/范围分类保持原样。
-- [ ] 等待用户在最新 main 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行执行测试，忽略 CI。
+- [x] 用户反馈最新 main 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
 
 ## 验收标准
 
@@ -23,4 +23,4 @@
 3. 诊断文本保持兼容，失败时不消费任何操作数。
 4. 用户反馈全量 Go 测试通过后标记 VERIFIED / 100%。
 
-**状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+**状态：VERIFIED / 100%。**
