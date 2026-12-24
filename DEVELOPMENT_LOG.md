@@ -15359,3 +15359,13 @@ The initial inventory note overstated the object package production-file count. 
 - Static inventory is not statement-coverage evidence. No coverprofile was available, so no claim is made that object or any other package has reached 100.0%.
 - No production/test source modifications. No local Go tests or fuzz campaigns ran because this runtime lacks an executable checkout and cannot resolve GitHub for cloning. CI/workflow results ignored.
 - Next action remains to obtain a runnable exact-main checkout, run the coverage gate, then close only measured gaps in the existing seven test files before Tier-1 fuzzing.
+
+
+## 2026-12-25 — Increment 3735: parser test-surface inventory
+- Audited the current `main` revision `388a8f9549827d3c9a6eba26b0d979ec92489e62`.
+- Inspected `parser/parser.go` (1,389 lines, 40 function declarations) and `parser/parser_test.go` (50,706 lines).
+- Counted 738 test/fuzz declarations in the existing parser test file: 644 test functions and 94 fuzz targets. Static name-based groupings show broad existing attention to source API parity, binary object sequence expansion, composite/dictionary/depth rules, token snapshot and overlapping-slice identity, and resolver behavior. Group counts overlap and are not coverage metrics.
+- Kept parser tests consolidated; no new test files and no production/test source modifications.
+- User again reported `go test ./... -json -timeout=300s` passed. This is user-provided feedback, not an independently run test command in this environment.
+- No coverage profile is available; do not infer 100% from test counts. Next priority is executing `coverage.sh` on a runnable checkout and filling only measured uncovered statements in the existing module tests, then running Tier-1 fuzz.
+- Local execution remains blocked by absent checkout and GitHub DNS resolution failure. CI results ignored.
