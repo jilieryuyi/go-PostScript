@@ -21803,3 +21803,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户反馈最新 main 的全量 go test ./... -count=1 -v -timeout 300s 全部通过；无需重复执行。
 - [x] Increment 3488、3489 标记 VERIFIED / 100%。
 - [x] 已修复 vet 报告的 vm/vm_test.go:89836 格式串错误，最终提交 438c7b0；CI 忽略。
+
+
+### Increment 3490 验收
+- [x] 用户反馈最新 main 的全量 `go test ./... -count=1 -v -timeout 300s` 已全部通过；无需重复执行。
+- [x] Increment 3490 标记 VERIFIED / 100%。此前 3488、3489 的状态以本次已验收补记及 DEVELOPMENT_STATUS.md 为准。
+
+## Increment 3491 — idiv 整数商溢出 rangecheck 分类
+- [x] 将 `idiv` 的 `math.MinInt64 / -1` 溢出错误包装为 `ErrRangeCheck`，保留原诊断文本。
+- [x] 在既有 `vm/vm_test.go` 增加回归测试，验证 errors.Is、PostScriptErrorName、诊断文本和两个 operand 均保留。
+- [x] 静态复核仅调整溢出错误分类，不改变正常整数除法和零除路径。
+- [ ] 等待用户在最新 main 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮未执行测试，忽略 CI。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- 计划：`docs/plans/2026-12-24-vm-idiv-overflow-rangecheck-increment-3491.md`。
