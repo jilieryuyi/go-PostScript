@@ -30,3 +30,10 @@
 - **Progress: 0/4 (0%). Status: QUEUED; coverage baseline has not been measured in this environment.**
 
 CI is explicitly excluded from all acceptance and progress calculations.
+
+## Increment 3679 — user-reported full-suite checkpoint
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed on current `main` (2026-12-25).
+- [x] Keep the ordinary-suite checkpoint separate from measured statement coverage and mutation-driven fuzz execution.
+- [ ] Execute the six Tier-1 mutation campaigns on one exact `main` revision.
+- [ ] Measure lexer/object/parser/vm coverage and drive the next test increment from actual uncovered source blocks.
+- **Progress: 2/4 (50%). Status: USER-REPORTED FULL SUITE PASS; COVERAGE AND MUTATION FUZZ STILL PENDING.**
