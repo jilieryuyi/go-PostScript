@@ -4348,7 +4348,7 @@ func unaryNumericOperator(c *ExecutionContext, operator string) error {
 		}
 	}
 	if value.Kind != object.IntegerKind && value.Kind != object.RealKind {
-		return fmt.Errorf("vm: %s requires an integer or real operand", operator)
+		return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: %s requires an integer or real operand", operator))
 	}
 	n, ok := numeric(value)
 	if !ok || math.IsNaN(n) || math.IsInf(n, 0) {
