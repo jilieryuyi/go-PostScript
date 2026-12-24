@@ -23584,3 +23584,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Obtain actual four-package statement coverage from `./coverage.sh`.
 - Plan archive: `docs/plans/2026-12-25-fuzz-working-tree-integrity-increment-3673.md`.
 - **Status: RUNNER INTEGRITY GUARD IMPLEMENTED / EXECUTION EVIDENCE PENDING / 80%.** CI ignored.
+
+
+## Increment 3674 — Tier-1 fuzz target preflight
+- [x] Add a `go test -list` preflight for each of the six Tier-1 fuzz targets.
+- [x] Verify exact target discovery in the expected package before starting any fuzz campaign; fail early on a missing target.
+- [x] Preserve clean-main, fixed-revision, sequential 30-second campaigns, and post-campaign integrity checks.
+- [ ] Validate shell syntax and execute the six campaigns on a clean Go-enabled checkout.
+- [ ] Obtain actual four-package coverage output from `./coverage.sh`.
+- Plan archive: `docs/plans/2026-12-25-tier1-fuzz-target-preflight-increment-3674.md`.
+- **Status: TARGET PREFLIGHT IMPLEMENTED / EXECUTION EVIDENCE PENDING / 85%.** CI ignored.
