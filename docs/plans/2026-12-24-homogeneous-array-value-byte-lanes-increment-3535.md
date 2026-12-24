@@ -14,9 +14,9 @@ Complete byte-lane coverage for every assigned numeric representation of binary 
 - No production change and no new test file.
 
 ## Coverage
-- 32-bit representations: 34 × 4 × 256 = 34,816 cases.
+- 32-bit representations: 68 × 4 × 256 = 69,632 cases.
 - 16-bit representations: 32 × 2 × 256 = 16,384 cases.
-- Total: 51,200 value-byte cases.
+- Total: 86,016 value-byte cases.
 - The selector count is 68; fixed-point and real representations are checked against their own scale and byte-order semantics.
 
 ## Acceptance
