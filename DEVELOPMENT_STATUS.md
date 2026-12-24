@@ -11478,3 +11478,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Await user-reported local full-suite validation; CI ignored.
 - **Progress: 90% (implementation/documentation complete; validation pending).**
 - Overall parsing 100% remains open: BOS-10/CORPUS-03, ROBUST-01 sustained fuzz campaign, and final 66-ID clause-level PLRM closure.
+
+
+## Increment 3585 — FIX APPLIED / LOCAL VALIDATION PENDING
+
+- `lexer/lexer_test.go` executable attribute matrix now explicitly zeroes and asserts the second byte of each multi-object BOS record.
+- Correct encoding: executable attribute is `record[0]` high bit; `record[1]` is reserved and must remain zero for this multi-object sequence. Single-object structured-output Tag behavior remains separately tested.
+- Production decoder validation remains strict; no malformed reserved byte is accepted.
+- No new test file. Await local full-suite result; CI ignored.
