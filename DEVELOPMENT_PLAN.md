@@ -22815,3 +22815,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Preserve the distinction between ordinary test execution (including fuzz seeds) and mutation-driven fuzzing: ROBUST-01 remains open until all six documented Tier-1 campaigns complete with recorded results on one exact revision.
 - Next increment: perform the six bounded campaigns sequentially, record revision/toolchain/platform/execution counts and any new corpus findings; then resume clause-level closure of the 66-row parsing requirements inventory.
 - CI results ignored. No claim that mutation fuzz campaigns have run in this increment.
+
+
+## Increment 3600 — 59-row core parser coverage reconciliation
+
+- [x] Recounted the core language parsing inventory: ASCII 12, Parser 11, Binary Token 13, BOS 18, Mixed/API 5 (59 total).
+- [x] Audited every row for implementation and assertion-level test references; no missing core syntax/encoding implementation row was found.
+- [x] Reclassified BOS-10 as implementation/test-covered; its missing native external BOS file is tracked only under CORPUS-03.
+- [x] Corrected syntax support statuses for standard Binary Token types 132–146/149 and mixed-stream scanner.
+- [ ] Execute the six Tier-1 mutation fuzz targets sequentially (ROBUST-01); normal seed execution is not mutation fuzz.
+- [ ] Keep CORPUS-03 open until a qualifying native external BOS-bearing PS/EPS file with provenance, rights, hash and parser assertions is admitted.
+- Acceptance boundary: all 59 core parser requirement rows have implementation/test mappings; external corpus and fuzz robustness remain separate quality gates.
