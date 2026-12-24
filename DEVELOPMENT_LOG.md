@@ -14108,3 +14108,11 @@
 - Added `TestLexTopLevelByteDispatchExhaustive`: each byte is tested as the first source byte, with expected behavior for all six PostScript whitespace bytes, opening/closing delimiters, slash names, comments, regular name bytes (including high bytes outside the binary-introducer range), and every binary-token introducer in truncated form.
 - Corrected the matrix to treat `]` and `}` as valid closing tokens and to omit payload bytes for truncated binary forms. No production defect or production change; no new test file.
 - Test commits: `e3b012d111becde5f079cadbf41d5f42ba95e76e`, `e7098cf7a8c4c61193b50959c9adaa77d9fb8508`. Await local full-suite validation; CI ignored.
+
+
+## 2026-12-24 — Increment 3558 verified; Increment 3559 delimiter-prefix audit
+- Marked Increment 3558 VERIFIED from the user's full-suite pass; no test rerun.
+- Audited `Next` dispatch precedence for dictionary open/close (`<<`, `>>`), ASCII85 (`<~`), hex strings (`<`), and literal/immediately-evaluated names (`/`, `//`).
+- Added `TestLexMultiByteDelimiterPrefixMatrix` for adjacent delimiters, empty and zero-tuple ASCII85 strings, `//name`, empty `//`, and `///name`; asserts exact token values/text/spans and EOF positions.
+- Added `TestLexAmbiguousDelimiterPrefixTruncationAndRecovery` for single/triple angle-bracket prefixes and greater-than runs, ensuring a valid first delimiter token is retained before a later malformed prefix error.
+- No production defect established; no production changes or new test files. Test commits: `4941d98caf446e0f96806fb6fef68b5cb7a5d753`, `dd3b03ff1db5c9e02345d02d1075f89f588070c1`. Await local full-suite feedback; CI ignored.
