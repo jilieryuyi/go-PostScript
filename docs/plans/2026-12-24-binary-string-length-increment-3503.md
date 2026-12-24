@@ -31,4 +31,4 @@
 
 ## 状态
 
-IN PROGRESS / 80% — exhaustive/boundary 测试与规范追踪已提交，等待用户本地全量测试验证。
+COMPLETED / 100% — Binary String types 142–144 的长度边界与载荷消费测试通过用户本地全量 Go 测试验证。
