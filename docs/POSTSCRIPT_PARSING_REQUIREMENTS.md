@@ -482,3 +482,13 @@ Result: PLRM §3.14.2 semantic-context coverage is VERIFIED by static test-to-re
 - This pass supersedes historical per-row local-validation-pending notes for the source revision tested by the user. Keep historical notes as chronology; do not treat them as current blockers.
 - The 100% language parsing claim remains withheld until the final PLRM production-by-production difference audit and real-world PS/EPS corpus acceptance are complete. Native external BOS-bearing document count remains zero; synthetic fixtures and cross-implementation vectors are not reclassified as native corpus.
 - ROBUST-01 remains open until six actual Tier-1 mutation fuzz result records are supplied for one exact revision. A full `go test` pass runs fuzz seeds but does not prove mutation campaign completion.
+
+
+## Increment 3602 — PLRM §3.2.2 ASCII production-by-production recheck
+
+- Rechecked the ASCII lexical requirements against PLRM Third Edition §3.2.2, pp. 27–31 (scanner model, Table 3.1, delimiters/regular characters, comments, numbers, literal/hex/ASCII85 strings and names).
+- Confirmed the six whitespace bytes exactly match Table 3.1; CRLF is one newline; comments stop at CR, LF, CRLF or FF and act as one separator; all ten delimiters terminate preceding entities and are not part of them.
+- Rechecked numeric forms: signed decimal integer; real with decimal point and/or E/e exponent; radix base 2–36 with unsigned digits and two's-complement bit interpretation. Existing ASCII-04/05/06 tests cover grammar, digit boundaries and implementation range separately.
+- Rechecked literal-string escape table, unknown-escape backslash elision, CR/LF/CRLF continuation, raw newline normalization, 1–3 octal digits with high-order overflow ignored; hex strings ignore the six whitespace bytes and pad an odd final nibble with zero; ASCII85 is the Level 2+ `<~...~>` form. Existing ASCII-07/08/09 assertions cover these boundaries.
+- Rechecked name rule: zero or more regular characters after `/` or `//`; `#` is not a PostScript escape; numeric-looking invalid words remain names. Existing ASCII-02/10 evidence maps these rules.
+- Result: no confirmed §3.2.2 production mismatch or missing distinct lexical rule found; no speculative production changes or duplicate test cases added. This closes only the ASCII-section desk audit, not the final whole-PLRM audit or external-corpus gate. Next: §3.3/§3.12 parsing-versus-object attribute boundary and §3.14 binary encoding cross-check.
