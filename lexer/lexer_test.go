@@ -17821,3 +17821,75 @@ func TestLexRadixUint64BoundaryWithLeadingZeroes(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexRadixNumberDelimiterAdjacency verifies that a radix integer ends only
+// at PostScript token separators, while adjacent ordinary name bytes remain
+// part of the same word. It also checks the next token after each separator.
+func TestLexRadixNumberDelimiterAdjacency(t *testing.T) {
+	tests := []struct {
+		name      string
+		suffix    string
+		nextKind  Kind
+		nextValue any
+		wantErr   string
+	}{
+		{name: "space", suffix: " 23", nextKind: Integer, nextValue: int64(23)},
+		{name: "tab", suffix: "\t23", nextKind: Integer, nextValue: int64(23)},
+		{name: "lf", suffix: "\n23", nextKind: Integer, nextValue: int64(23)},
+		{name: "cr", suffix: "\r23", nextKind: Integer, nextValue: int64(23)},
+		{name: "crlf", suffix: "\r\n23", nextKind: Integer, nextValue: int64(23)},
+		{name: "comment", suffix: "% comment\n23", nextKind: Integer, nextValue: int64(23)},
+		{name: "literal-string", suffix: "(x)", nextKind: String, nextValue: "x"},
+		{name: "array-start", suffix: "[", nextKind: ArrayStart},
+		{name: "array-end", suffix: "]", nextKind: ArrayEnd},
+		{name: "procedure-start", suffix: "{", nextKind: ProcedureStart},
+		{name: "procedure-end", suffix: "}", nextKind: ProcedureEnd},
+		{name: "literal-name", suffix: "/next", nextKind: LiteralName, nextValue: "next"},
+		{name: "empty-hex-string", suffix: "<>", nextKind: HexString, nextValue: ""},
+		{name: "dictionary-start", suffix: "<<", nextKind: DictionaryStart},
+		{name: "unexpected-close-paren", suffix: ")", wantErr: "unexpected ')'"},
+		{name: "unexpected-single-greater-than", suffix: ">", wantErr: "unexpected '>'"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := "16#FF" + tt.suffix
+			lexer := New([]byte(source))
+			first, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("first Next() error = %v", err)
+			}
+			if first.Kind != Integer || first.Value != int64(255) ||
+				first.Text != "16#FF" || first.Start.Offset != 0 || first.End.Offset != len("16#FF") {
+				t.Fatalf("radix token = %#v, want Integer(255) spanning [0,5)", first)
+			}
+			next, err := lexer.Next()
+			if tt.wantErr != "" {
+				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
+					t.Fatalf("second Next() error = %v, want %q", err, tt.wantErr)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("second Next() error = %v", err)
+			}
+			if next.Kind != tt.nextKind || (tt.nextValue != nil && next.Value != tt.nextValue) {
+				t.Fatalf("second token = (%s, %#v), want (%s, %#v)", next.Kind, next.Value, tt.nextKind, tt.nextValue)
+			}
+		})
+	}
+
+	// A hash or an otherwise adjacent byte is ordinary word content, not a
+	// separator that can terminate a valid radix number mid-word.
+	for _, source := range []string{"16#FF#tail", "16#FFtail", "16#FF_"} {
+		t.Run("adjacent-name/"+source, func(t *testing.T) {
+			tokens, err := New([]byte(source)).All()
+			if err != nil {
+				t.Fatalf("All() error = %v", err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Value != source || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want complete executable Name(%q) and EOF", tokens, source)
+			}
+		})
+	}
+}
