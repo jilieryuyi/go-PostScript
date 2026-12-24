@@ -14138,7 +14138,7 @@
 ## 2026-12-24 — Increment 3561 Ghostscript BOS reference vectors
 - Confirmed Ghostscript 10.05.1 is available in the working environment and generated two normal-header BOS byte streams using its Level 2 writeobject operator.
 - Source program: 1 setobjectformat; /out (...) (w) file def; out [42 /foo (bar) [true false] null] 7 writeobject; out closefile. Repeated with setobjectformat 2.
-- Both outputs are 74 bytes. Format 1 starts 80 01 00 4a; format 2 starts 81 01 4a 00. Each encodes five top-level objects, a subsidiary two-boolean array, and trailing name/string bytes.
+- Both outputs are 74 bytes. Format 1 starts 80 01 00 4a; format 2 starts 81 01 4a 00. Each encodes one top-level array containing five values, a subsidiary two-boolean array, and trailing name/string bytes.
 - Added both byte-exact vectors to existing parser/parser_test.go test TestParseBinaryObjectSequencePreservesTagMetadata and assertions for the full parsed AST.
 - Recorded Ghostscript version and upstream writeobject implementation provenance in testdata/postscript/README.md; added REFVEC-02 in docs/POSTSCRIPT_PARSING_REQUIREMENTS.md.
 - No new test file or fixture file. Go tests were not executed here; await user's local full-suite result. CI ignored.
