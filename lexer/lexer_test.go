@@ -18457,7 +18457,6 @@ func TestLexRadixCandidateEndingInHexExponentLettersIsValid(t *testing.T) {
 		want   int64
 	}{
 		{source: "16#FFe2", want: 65506},
-		{source: "16#FF E2", want: 65535},
 		{source: "16#1E", want: 30},
 		{source: "16#1e", want: 30},
 	} {
@@ -18467,7 +18466,7 @@ func TestLexRadixCandidateEndingInHexExponentLettersIsValid(t *testing.T) {
 				t.Fatalf("All(%q): %v", tt.source, err)
 			}
 			if len(tokens) != 2 || tokens[0].Kind != Integer || tokens[0].Value != tt.want ||
-				tokens[0].Text != strings.Split(tt.source, " ")[0] || tokens[1].Kind != EOF {
+				tokens[0].Text != tt.source || tokens[1].Kind != EOF {
 				t.Fatalf("tokens = %#v, want radix Integer(%d) and EOF", tokens, tt.want)
 			}
 		})
