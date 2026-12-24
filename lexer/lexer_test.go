@@ -16346,6 +16346,77 @@ func TestLexBinaryObjectSequenceReservedValueFieldByteLanesExhaustive(t *testing
 	}
 }
 
+func TestLexBinaryObjectSequenceCharacterDataOffsetByteLanesExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+	objectTypes := []struct {
+		name string
+		code byte
+	}{
+		{"string", 5},
+		{"name", 3},
+		{"immediately-evaluated-name", 6},
+	}
+	patterns := []uint32{0, 1, 7, 8, 9, 0x00000108, 0x01000008, 0x7fffffff, 0x80000000, 0xffffffff}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, objectType := range objectTypes {
+				t.Run(objectType.name, func(t *testing.T) {
+					check := func(offset uint32) {
+						t.Helper()
+						record := bosObject(objectType.code, 1, offset, encoding.little)
+						payload := append(record, 'x')
+						lexer := New(bosNormal(encoding.tokenType, 1, payload, encoding.little))
+						token, err := lexer.Next()
+						if offset == 8 {
+							if err != nil {
+								t.Fatalf("valid offset 0x%08x rejected: %v", offset, err)
+							}
+							sequence, ok := token.Value.(*BinaryObjectSequenceData)
+							if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 ||
+								sequence.Objects[0].Value != "x" {
+								t.Fatalf("valid offset 0x%08x decoded token = %#v", offset, token)
+							}
+							return
+						}
+						var lexErr *LexError
+						if !errors.As(err, &lexErr) {
+							t.Fatalf("offset 0x%08x error = %T %v, want *LexError", offset, err, err)
+						}
+						want := "string offset is outside sequence bounds"
+						if objectType.code != 5 {
+							want = "name offset is outside sequence bounds"
+						}
+						if !strings.Contains(lexErr.Message, want) {
+							t.Fatalf("offset 0x%08x error = %q, want %q", offset, lexErr.Message, want)
+						}
+						if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) || lexer.off != 4 {
+							t.Fatalf("offset 0x%08x error position/cursor = %+v/%d", offset, lexErr.Position, lexer.off)
+						}
+					}
+					for lane := 0; lane < 4; lane++ {
+						for value := 0; value <= 0xff; value++ {
+							check(uint32(value) << (8 * lane))
+						}
+					}
+					for _, offset := range patterns {
+						check(offset)
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceNameLengthDomainExhaustive(t *testing.T) {
 	encodings := []struct {
 		name      string
