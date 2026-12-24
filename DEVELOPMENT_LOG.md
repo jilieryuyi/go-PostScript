@@ -14265,3 +14265,12 @@
 - Re-read the current `main` decoder and fuzz target. The decoder already rejects a nonzero first-record reserved byte for multi-object roots before record-boundary discovery; the fuzz diagnostic has changed to `multi-object root reserved-byte invariant:` and includes the seed fingerprint fields.
 - The reported run is not demonstrably executing the current test source. No production code changed; duplicate guards and relaxed validation were deliberately avoided.
 - Next: obtain local `git rev-parse HEAD` and `git status --short`, synchronize to the current main tip, and rerun the local tests. No tests were executed in this environment. CI ignored.
+
+
+## 2026-12-24 — Increment 3598 full-suite validation and next gate
+
+- User reports `go test ./... -json -timeout=300s` passed completely on current `main`; accepted without rerunning.
+- This validates the current BOS multi-object-root reserved-byte preflight, direct regression coverage and four BOS token-type fuzz seeds for the reported revision.
+- The prior BOS seed failure is resolved for this tested revision. No production workaround or relaxed decoder validation was introduced.
+- Ordinary tests execute fuzz seeds but do not perform mutation fuzzing. ROBUST-01 remains open pending the six sequential 30-second Tier-1 campaigns documented in `docs/POSTSCRIPT_FUZZING_PLAN.md`.
+- CI ignored; no claim that the mutation campaigns ran.
