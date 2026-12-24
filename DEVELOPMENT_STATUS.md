@@ -11436,3 +11436,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Opened PLRM §3.14.2 semantic-boundary audit: direct-file immediate execution vs deferred procedure contents vs `token` operator data result.
 - Static inventory found existing coverage in `TestInterpreterExecutesBOSAtTopLevelAndDefersInsideProcedure`, `TestTokenFileOperatorBinaryObjectSequenceBoundaries`, and extensive Lexer/Parser BOS type/attribute/tag/reference tests.
 - Next: reconcile those tests with PLRM requirements and identify only genuine omissions. No code change or new test has been justified yet.
+
+
+## Increment 3564 — VERIFIED (static requirement audit)
+- Reconciled PLRM §3.14.2/§3.14.3 semantics against existing Lexer, Parser, object conversion, and VM tests.
+- Direct-file BOS execution, procedure-body deferral, and `token`-operator data return are covered end-to-end.
+- All four BOS encodings have executable-attribute coverage; top-level tag values 0–255 and subsidiary tag rejection are covered.
+- System-name and immediate-name semantics have dedicated parser/lexer coverage.
+- No test or production change was justified. Latest user-reported full suite passed; no duplicate run.
+- BOS-10/CORPUS-03 remain open only for external native BOS corpus evidence.
+
+## Increment 3565 — IN PROGRESS
+- Full PLRM parsing-requirements matrix closure audit opened.
+- Goal: distinguish genuine parsing requirements from runtime/device semantics and produce a finite, evidence-backed remaining-gap list for P7/P8.
