@@ -14916,3 +14916,12 @@
 - Recorded as user-reported only; no independent execution or coverage claim is made.
 - Retried direct Git checkout from this runtime; DNS resolution for github.com failed. Consequently, do not claim a local test run, coverage result, or mutation-fuzz result. CI ignored.
 - No speculative source/test changes made. Next actionable step is to run `./coverage.sh` in an environment with the main checkout and use its uncovered-block report to add tests in the existing package test files.
+
+
+## 2026-12-25 — Increment 3684 main/coverage execution revalidation
+- Reconfirmed repository default branch `main`; inspected source HEAD before this documentation increment: `7643abb578671fcd6b883b40db75c2b624a2c30b`.
+- Reconciled DEVELOPMENT_PLAN.md and DEVELOPMENT_STATUS.md: Increment 3683 remains open; no measured lexer/object/parser/vm coverage totals are available, so 100% is not claimed.
+- Rechecked runtime: Go 1.23.2 is installed, but there is no mounted checkout; direct GitHub fetch via git fails because DNS cannot resolve github.com. GitHub connector can inspect and edit repository files but cannot execute Go commands.
+- Audited current lexer source/test material and retained the existing consolidated test-file layout. Without a coverage profile, no source/test changes were made speculatively.
+- Updated DEVELOPMENT_PLAN.md and DEVELOPMENT_STATUS.md with Increment 3684 (4/7, 57%); remaining work is executable checkout, measured coverage, evidence-driven tests, and six Tier-1 mutation campaigns.
+- No independent Go test, coverage, or fuzz execution is claimed. CI results ignored.
