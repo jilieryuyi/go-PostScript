@@ -26,3 +26,9 @@ The core Lexer recognizes only bytes 0x80–0x9F as Binary Token introducers. By
 - Implementation and regression: complete.
 - Validation: PASS (user-reported).
 - Overall: 100%.
+
+
+## Validation update
+
+- User reports `go test ./... -json -timeout=300s` passed on the Increment 3607 implementation revision. Increment 3607 is VERIFIED / 100%.
+- Increment 3608 extends the same regression to all bytes 0xA0–0xFF in the existing `vm/vm_test.go`; validation for this expanded matrix is pending.
