@@ -21432,3 +21432,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 新增 EPS fixture 和测试提交后尚未收到对应全量 Go 测试反馈；等待用户验证。
 - **状态：IMPLEMENTED / STATIC PROVENANCE CHECK PASSED / VALIDATION PENDING。**
 - 下一步：Increment 3468 寻找可复现且权利清晰的真实 BOS 文件；若无结果，记录缺口并推进真实 PS/EPS 的 Parser→Object→VM 语义交界验证。
+
+
+## Increment 3467 — 最终验证
+- [x] 用户反馈新增 EPS fixture 和 Parser 测试后的全量 go test ./... -count=1 -v -timeout 300s 全部通过；不重复执行。
+- **状态：VERIFIED / 100%（真实 PS/EPS corpus parser 验证范围）。**
+
+## Increment 3468 — BOS 外部样例发现与跨层交界验证
+- [x] 按 PLRM §3.14.2 和 Ghostscript scanner/encoder 实现追查真实 BOS 样例；本轮未找到原始字节、来源、许可均可核验的可再分发外部文件。
+- [x] 真实外部 BOS 样例计数保持 0；明确区分 BOS synthetic fixtures、binary token 样例、派生 PS 和真实 BOS 文件。
+- [x] 在 object/object_test.go 增加 TestConvertPublicDomainSimpleEPSCorpus，验证真实 EPS 9 个对象类型、executable 属性和原始字节 span。
+- [x] 在 vm/vm_test.go 增加 TestInterpreterExecutesParsedBooleanAndNullNamesEndToEnd，验证 Parser→Object→systemdict→VM 的 true/false/null、literal /true 与 19 23 add。
+- [x] 新增归档 docs/plans/2026-12-24-bos-discovery-and-parser-object-vm-boundary-increment-3468.md。
+- [x] 未修改生产代码；测试放在已有 object/vm 测试文件。
+- [ ] 本轮新增 Object/VM 测试尚未收到全量测试反馈；之前的全量通过发生在新增测试前，不能作为本轮验证。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING。**
+- 下一步：Increment 3469，等待本轮测试反馈后继续跨层契约矩阵；真实 BOS 样例作为独立 research gap 保留。
