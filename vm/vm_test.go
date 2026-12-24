@@ -89244,6 +89244,9 @@ func TestExecuteWithOptionsErrordictHandlerFailureDoesNotRecurse(t *testing.T) {
 	if executeErr == nil { t.Fatal("ExecuteWithOptions error = nil, want handler failure") }
 	if !errors.Is(executeErr, ErrUndefinedName) { t.Fatalf("handler failure %v does not preserve original undefined error", executeErr) }
 	if !errors.Is(executeErr, handlerFailure) { t.Fatalf("handler failure %v does not preserve handler error", executeErr) }
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("handler failure left %d execution entries", interpreter.ExecutionStack.Len())
+	}
 }
 
 // TestExecuteWithOptionsErrordictHandlerUsesSameExecutionGuard verifies that a
