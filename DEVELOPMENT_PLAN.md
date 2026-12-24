@@ -16,9 +16,10 @@
 - [x] Continue rejecting tracked/staged file changes and any branch or HEAD change.
 - [x] Allow and print only untracked files under `lexer/testdata/fuzz/` and `parser/testdata/fuzz/`; preserve them for regression use.
 - [x] Restore the full historical Tier-1 fuzz procedure after detecting that the latest documentation update had truncated it.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the current development iteration; accept as ordinary-suite and registered fuzz-seed validation only.
 - [ ] Validate shell syntax and execute all six campaigns on one exact `main` revision.
 - [ ] Run `./coverage.sh` and use actual uncovered ranges to drive focused tests in existing package test files.
-- **Progress: 4/6 checklist items complete (67%). Status: RUNNER GUARD FIXED; FUZZ CAMPAIGN AND COVERAGE EXECUTION PENDING.**
+- **Progress: 5/7 checklist items complete (71%). Status: ORDINARY SUITE PASS REPORTED; MUTATION FUZZ AND MEASURED COVERAGE PENDING.**
 
 ## Increment 3678 — measured language-package coverage
 - [ ] Execute `./coverage.sh` on a Go-enabled checkout of the current `main` revision and capture the exact revision and four package totals.
