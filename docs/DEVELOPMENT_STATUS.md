@@ -10834,3 +10834,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] User-reported local full-suite command passed.
 - [x] Increment 3521 (BOS record type/executable byte domain) accepted.
 - [x] No rerun; CI ignored.
+
+
+## Increment 3523 — IMPLEMENTED / VALIDATION PENDING
+- [x] Exhaust all 256 values independently in each byte lane of the 32-bit Value field for Null, Boolean, and Mark across four encodings.
+- [x] Add multi-byte and high-bit patterns.
+- [x] Validate allowed values, error categories, error positions, and cursor rollback.
+- [x] Existing lexer test file reused; no production changes or new test file.
+- [ ] Await user local full-suite validation; no Go tests run. CI ignored.
+- Coverage method is byte-lane exhaustive, not a 2^32 Cartesian sweep.
+- Completion: implementation and static review 100%; overall increment 85%.
+- Code commit: `a921d2a0a59cef0ba2ea4058eb1eca8ca9b1118b`.
+- Plan: `docs/plans/2026-12-24-bos-reserved-value-field-byte-lanes-increment-3523.md`.
