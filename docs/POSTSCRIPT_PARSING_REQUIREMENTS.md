@@ -559,3 +559,14 @@ A focused scanner-mode review found a consistency defect in the VM string-form `
 - No new test file. The user's current full-suite all-pass report predates this change; targeted and full-suite validation of this increment is pending user execution. CI ignored.
 
 This is a VM string-token scanner-boundary consistency fix, not a new lexical production. Continue auditing the remaining PLRM scanner configuration and source/file/string token paths.
+
+
+
+## Increment 3606 — scanner boundary difference record
+
+- **Scope:** PLRM Third Edition §3.2.2 regular characters and §3.14.1 Binary Token introducers, as observed through VM string-form `token` integration.
+- **Normative distinction:** bytes 0x80–0x9F are Binary Token introducers; bytes outside that assigned introducer range are not to be treated as Binary Tokens merely because their high bit is set. The Lexer already applies the narrow 0x80–0x9F range and scans 0xA0–0xFF as ordinary regular-name bytes.
+- **Finding:** VM `hasBinaryTokenPrefix` previously returned true for any first non-whitespace/non-comment byte >= 0x80. Consequently a name beginning with 0xA0–0xFF was incorrectly treated as binary for the string-token delimiter-consumption policy.
+- **Correction:** Increment 3607 narrows the check to 0x80–0x9F and adds an existing-file regression test for 0xA0 followed by whitespace.
+- **Classification:** scanner/token API integration mismatch; not a new lexical production. Core 59-row syntax denominator unchanged.
+- **Validation:** pending user local test result for Increment 3607. CI ignored.
