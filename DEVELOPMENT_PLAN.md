@@ -21893,3 +21893,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户最新 main 全量测试反馈。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
 - 计划：`docs/plans/2026-12-24-binary-integer-payload-domain-increment-3505.md`。
+
+
+## Increment 3505 — Binary Token 8-bit / 16-bit integer payload-domain audit
+- [x] type 136 的 256 个 payload 值、type 134/135 各 65,536 个 payload 值穷举通过。
+- [x] 用户反馈最新 main 全量 Go 测试全部通过；无需重复执行，忽略 CI。
+- **状态：VERIFIED / 100%。**
+
+## Increment 3506 — Binary Token signed 32-bit payload sampling
+- [x] 在既有 `lexer/lexer_test.go` 添加 type 132/133 两种端序的确定性 payload 抽样测试。
+- [x] 每种端序 65,536 个样本，验证 signed 数值、token end offset 与后续 token 连续性。
+- [x] 明确区分抽样证据与完整 2^32 域穷举；BT-01 已更新。
+- [ ] 等待用户最新 main 全量测试反馈。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- 计划：`docs/plans/2026-12-24-binary-int32-sampling-increment-3506.md`。
