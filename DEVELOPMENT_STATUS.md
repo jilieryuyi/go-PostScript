@@ -11870,3 +11870,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - No production change and no new test file.
 - Plan: docs/plans/2026-12-24-object-array-view-access-modes-increment-3631.md.
 - Await user-reported full-suite validation; CI ignored.
+
+
+## Increment 3631–3640 validation feedback
+- User reports `go test ./... -json -timeout=300s` passed completely on the current main revision.
+- Increment 3631 (ArrayView access modes/backing storage) and Increment 3640 (exhaustive `accessCanRestrict` transition matrix) are recorded VERIFIED / 100% based on this result.
+- Increment 3640 covers all 25 transitions across ReadWrite, ReadOnly, ExecuteOnly, NoAccess, and an out-of-range Access value, independently validating read/write/execute permission monotonicity.
+- CI results are ignored. No additional test files were introduced; tests remain grouped in `object/object_test.go`.
