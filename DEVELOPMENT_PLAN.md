@@ -21610,3 +21610,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 仅调整既有 `vm/vm_test.go` 测试断言，没有新增文件或改变生产代码。
 - [ ] 等待用户反馈重新执行全量 Go 测试；不重复执行用户刚提供的失败命令，忽略 CI 结果。
 - **状态：FIX COMMITTED / VALIDATION PENDING。**
+
+
+### Increment 3477 实现进展（stop / errordict 状态同步）
+- [x] 定位 `stop` 的真实实现：`vm/operator.go` 中 `operatorStop` 通过 `removeNearestMarker(markerStopped)` 执行非局部展开。
+- [x] 确认风险：当被移除的执行栈片段包含 `markerErrorHandler` 时，`execution.go` 中局部状态 `handlingError` / `originalLanguageError` 原先只能在 handler marker 正常完成时清理，stop 会绕过该路径。
+- [x] 在 operator callback 成功返回后检测 stop 是否已移除活动 handler marker；若已移除，立即清除 handler 状态，避免后续语言错误被误判为 handler 内错误。
+- [ ] 增加 stopped 内外、handler marker 被 stop 跨越及后续错误可再次 dispatch 的回归测试，集中追加至 `vm/vm_test.go`。
+- [ ] 完成八个标准 errordict 默认 handler 的语义设计与实现；不得用空过程或不受控的宿主回调伪装默认错误处理。
+- [ ] 等待用户反馈全量 Go 测试；不运行/参考 CI。
+- **当前状态：STOP HANDLER-STATE FIX COMMITTED / TESTS AND DEFAULT HANDLERS PENDING。**
