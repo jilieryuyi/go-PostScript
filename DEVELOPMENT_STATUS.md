@@ -352,3 +352,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured gaps in existing package test files until each reaches 100.0% statement coverage.
 - [ ] Run all six Tier-1 mutation campaigns on one immutable revision.
 - **Progress: 3/6 (50%).** User-reported regression checkpoint recorded; coverage and fuzz are still pending. No coverage claim inferred.
+
+
+## Increment 3709 — coverage continuation recheck
+- [x] Current inspected `main` starting HEAD: `3627540a018c6621db1ab9ebbbbd3473c0479ad4`.
+- [x] Revalidated independent 100.0% coverage gates for lexer/object/parser/vm and the six sequential Tier-1 fuzz campaigns.
+- [x] Confirmed tests remain consolidated in the existing module files; no new test files.
+- [x] Attempted fresh shallow clone; blocked before checkout by `github.com` DNS resolution failure.
+- [ ] Run `./coverage.sh` on an executable checkout; record exact package totals and uncovered blocks.
+- [ ] Add evidence-driven cases only to existing package test files until all four packages are exactly 100.0%.
+- [ ] Run all six Tier-1 fuzz campaigns on one clean immutable `main` revision.
+- **Progress: 4/7 (57%).** Static gate/layout audit complete; actual coverage and fuzz remain pending. No independent Go test/coverage/fuzz result claimed. CI ignored.
