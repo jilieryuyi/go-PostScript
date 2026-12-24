@@ -10557,3 +10557,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## 下一项：Increment 3467 — 真实 PS/EPS/BOS 样例集
 - 建立公开来源、许可、文件类别、预期解析行为与复现步骤清单。
 - 区分真实文件样例与人工构造边界 fixture；不得将后者计入真实样例通过率。
+
+
+## Increment 3467 — IMPLEMENTED / STATIC PROVENANCE CHECK PASSED / VALIDATION PENDING
+- 既有 corpus：DoreTree 公有领域真实 PS；lcd_binary.ps 为 52-byte 原生混合 ASCII + 0x92 binary-token PS（hexdump 重建，CC BY-SA attribution）；另有 DoreTree 运行时派生 mixed-token 测试和人工 BOS byte fixtures。
+- 新增 testdata/postscript/test-simple.eps（183 bytes），来自固定 Tex Live source commit 41c7068aea2af2c2684fe08c6d48722a94589e91；文件自带 public-domain 声明，上游 blob SHA 10a06d16543b3f94677b838947a99554b391cb0e。
+- 新增 TestParseSourcePublicDomainSimpleEPSCorpus 到 parser/parser_test.go；验证 public ParseSource、9 个 AST 根、可执行操作符和源字节 span；未新增测试文件或生产代码。
+- 更新 testdata/postscript/README.md 与审计文档 docs/plans/2026-12-24-real-postscript-eps-bos-corpus-increment-3467.md。
+- 真实外部 BOS 样例目前为 0；binary tokens 与 BOS 明确区分，人工构造 BOS fixtures 不计入真实样例通过率。
+- 本轮新 EPS 变更尚未收到测试反馈，不能标记 VERIFIED。等待用户全量 go test ./... -count=1 -v -timeout 300s。
