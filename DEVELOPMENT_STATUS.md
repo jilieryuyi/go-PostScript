@@ -530,3 +530,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured uncovered statements in existing package test files only.
 - [ ] Run all six Tier-1 fuzz campaigns after coverage closure.
 - **Progress: 4/7 (57.1%).** No Go tests, coverage profile, or fuzz run executed; no coverage percentage claimed. CI ignored.
+
+
+## Increment 3729 — current-main execution boundary revalidation
+- [x] Latest inspected main commit: `0491d4149153a742fca5c2f07f2f3a1c7ad51c6c`.
+- [x] Confirmed the 100.0% statement-coverage objective for lexer/object/parser/vm and retained the existing seven test files.
+- [x] Go 1.23.2 is installed, but the runtime has no repository checkout/module root.
+- [x] Retried `git ls-remote`; failed with `Could not resolve host: github.com` before any repository objects were transferred.
+- [ ] Obtain runnable exact-main checkout; execute the requested full-suite command and `./coverage.sh`.
+- [ ] Add profile-driven tests only to existing module test files until each of the four packages is 100.0%.
+- [ ] Run six Tier-1 mutation campaigns on one immutable main revision.
+- **Progress: 4/7 (57.1%).** No source/test changes; no independent Go test, coverage, or fuzz result. User-reported test pass remains a separate regression checkpoint. CI ignored.
