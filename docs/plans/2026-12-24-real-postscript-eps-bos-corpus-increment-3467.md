@@ -90,9 +90,9 @@ go test ./... -count=1 -v -timeout 300s
 - [x] 在既有 Parser 测试文件添加 public ParseSource 回归。
 - [x] 更新 corpus provenance README。
 - [x] 确认真实 BOS 与 binary token 是不同格式；当前真实 BOS 样例数为 0。
-- [ ] 等待用户针对本轮新增 EPS fixture 和 Parser test 的全量 Go 测试反馈。
-- **状态：IMPLEMENTED / STATIC PROVENANCE CHECK PASSED / VALIDATION PENDING。**
+- [x] 用户反馈新增 EPS fixture 和 Parser test 之后的全量 go test ./... -count=1 -v -timeout 300s 已全部通过；未重复执行。
+- **状态：VERIFIED / 100%（仅本次真实 PS/EPS corpus parser 验证范围）。**
 
-## 下一步
+## 后续结果
 
-Increment 3468：研究并寻找可复现、字节级可验证、权利清晰的真实 BOS 文件；优先查找能由已知 PostScript Level 2/3 工具实际生成且有公开样例源文件的资产。若无法找到，记录 discovery gap，并继续从真实 PS/EPS corpus 的 parser/object/VM 交界语义测试推进；禁止将人工构造 BOS fixture 计为真实文件。
+Increment 3468 已继续追查真实 BOS 来源，并新增 EPS Parser→Object 与 ASCII Parser→Object→VM 交界测试。真实外部 BOS 文件仍为 0；详情见 docs/plans/2026-12-24-bos-discovery-and-parser-object-vm-boundary-increment-3468.md。
