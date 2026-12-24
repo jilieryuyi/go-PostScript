@@ -2464,8 +2464,10 @@ func TestParseBinaryObjectSequencePreservesTagMetadata(t *testing.T) {
 	object := referenceSequence.Objects[0]
 	// The reference record starts with type byte 0x01: the executable bit is clear.
 	// Its length field is zero for an integer object; the payload value is 42.
-	if object.Type != 1 || object.Executable || object.Length != 0 || object.Value != int64(42) {
-		t.Fatalf("independent BOS reference object = %#v", object)
+	value, valueIsInt64 := object.Value.(int64)
+	if object.Type != 1 || object.Executable || object.Length != 0 || !valueIsInt64 || value != 42 {
+		t.Fatalf("independent BOS reference object = %#v (value type %T, int64=%v, type=%d, executable=%v, length=%d)",
+			object, object.Value, valueIsInt64, object.Type, object.Executable, object.Length)
 	}
 }
 
