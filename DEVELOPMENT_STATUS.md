@@ -163,3 +163,12 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Close measured gaps in existing test files and reach 100.0% per package.
 - [ ] Run all six Tier-1 mutation campaigns on one immutable revision.
 - **Progress: 4/7 (57%).** Acceptance gates are understood; actual execution remains blocked because this session has no executable checkout or Go command runner. No source/test changes or numeric coverage claims. CI ignored.
+
+
+## Increment 3690 — core source/test inventory
+- [x] Retrieved current-main lexer, object, parser, and vm implementation/test source via GitHub API.
+- [x] Confirmed test-file grouping remains compact (1 lexer, 2 object, 1 parser, 3 vm test files); no files added.
+- [ ] Execute `./coverage.sh` in a runnable checkout and record per-package percentages/uncovered blocks.
+- [ ] Close measured coverage gaps in existing test files until each package reaches 100.0%.
+- [ ] Execute six Tier-1 mutation campaigns on one immutable main revision.
+- **Progress: 3/6 (50%).** Source text is inspectable, but this session cannot materialize an executable repository or invoke Go commands. Coverage and fuzz remain unmeasured; CI ignored.
