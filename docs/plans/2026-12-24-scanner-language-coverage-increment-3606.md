@@ -28,3 +28,12 @@ Accept the latest user-reported full-suite pass for the preceding Form Feed comm
 
 - Increment 3605: VERIFIED / 100%.
 - Increment 3606: PLANNED / 15%; validation and plan synchronization complete, next conformance audit pending.
+
+
+
+## Audit outcome and closure
+
+- [x] Compared Lexer, file-token and string-token handling of six whitespace bytes and CR/LF/CRLF/FF comments.
+- [x] Found the high-byte classification mismatch: VM string token used >= 0x80, whereas Binary Token introducers are 0x80–0x9F.
+- [x] Created corrective Increment 3607, restricted the check and added the regression in existing `vm/vm_test.go`.
+- **Status: AUDIT COMPLETE / 100%.** The implementation and its validation are tracked separately in Increment 3607.
