@@ -15312,3 +15312,12 @@ The initial inventory note overstated the object package production-file count. 
 - No Go tests actually ran. No coverage profile or percentage was produced, and no Tier-1 mutation campaign ran. No production/test source changes or new test files.
 - The next actionable step remains obtaining an executable checkout of an exact main revision, running the requested full-suite command and `./coverage.sh`, then adding only profile-driven tests to existing module test files. Run six Tier-1 campaigns after coverage closure.
 - CI/workflow results ignored.
+
+
+## 2026-12-25 — Increment 3730: coverage-first plan refresh
+- Updated `docs/DEVELOPMENT_PLAN.md` on `main` with an explicit next-step gate for the four independent 100.0% language-package coverage targets.
+- Reconfirmed `coverage.sh` already runs the full suite and separately measures `lexer`, `object`, `parser`, and `vm`; no package percentage is available without executing it.
+- Retained the seven existing package test files (lexer 1, object 2, parser 1, vm 3); future gap-driven tests must be added to those files rather than proliferating test files.
+- This environment exposes GitHub read/write operations but no executable repository checkout or Go shell. Earlier clone attempts failed because `github.com` could not be resolved. No Go command, coverage profile, or fuzz campaign ran in this increment.
+- No production or test source changes. Next action: obtain a runnable checkout of the exact main revision, run `go test ./... -json -timeout=300s` and `./coverage.sh`, then close only measured zero-count blocks before the six Tier-1 fuzz campaigns.
+- User-reported full-suite success remains recorded separately; it is not evidence of 100.0% coverage. CI/workflow results ignored.
