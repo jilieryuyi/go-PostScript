@@ -11305,5 +11305,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Added `TestLexRadixNumberScannerBoundaryMatrix`: verifies radix-number token boundaries around ASCII whitespace, CR/LF/CRLF/form feed, comments, composite delimiters, literal names, and an adjacent binary int8 token.
 - Added `TestLexRadixCandidateMustEndBeforeNameBytes`: verifies contiguous suffix bytes keep the whole malformed candidate as one executable Name.
 - Tests are in existing `lexer/lexer_test.go`; no production changes or new test files.
-- Test commits: `220cf8dd0b4fa2ef6ac78ff5fbd78fc35e6892c5`, `31247fb5ed1d0dfc8b7180d645e4776c8e1da861`.
+- Test commits: `220cf8dd0b4fa2ef6ac78ff5fbd78fc35e6892c5`, `31247fb5ed1d0dfc8b7180d645e4776c8e1da861`, `7d84785e22ca37e9d05370e681450f88e54a3e48` (valid-radix suffix classification correction).
 - Await user local full-suite feedback; CI ignored.
