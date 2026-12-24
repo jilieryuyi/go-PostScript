@@ -10782,3 +10782,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 更新 `testdata/postscript/README.md` 区分 reference vector 与真实 corpus。
 - 新增 Parser 回归尚未收到用户本地全量测试反馈，之前通过结果早于该改动，不复用旧结果。CI 忽略。
 - 计划：`docs/plans/2026-12-24-native-bos-corpus-increment-3497.md`。
+
+
+## Increment 3497 — COMPLETED / 100%
+- 用户反馈 main 最新代码全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；BOS 独立参考向量回归通过。
+- PSCatLabs/pscat 独立参考向量固定上游 commit 和许可；真实外部 BOS 文档仍为 0。
+- 不新增测试文件；完成来源/参考向量分类及文档记录。
+- 计划：`docs/plans/2026-12-24-native-bos-corpus-increment-3497.md`。
+
+## Increment 3498 — IN PROGRESS / 70%
+- 新增 `testdata/postscript/manifest.json`，记录三份文件型样本及一个内联 BOS reference vector 的精确字节长度、Git blob SHA-1、来源、许可、类别、测试名和断言。
+- 样本分类：真实外部文档 2；公开 hexdump 重建样本 1；独立参考向量 1；真实外部 BOS 文档 0。
+- 在现有 `parser/parser_test.go` 增加 `TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs`，使用 Go 标准库校验 JSON、路径、长度、Git blob SHA-1、内联向量和分类计数；没有新增测试文件或依赖。
+- 本轮新增 manifest 测试尚未收到用户本地全量测试反馈；等待反馈，不重复执行。CI 忽略。
+- 计划：`docs/plans/2026-12-24-parser-corpus-manifest-increment-3498.md`。
