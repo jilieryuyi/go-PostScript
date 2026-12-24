@@ -13687,3 +13687,9 @@
 - Increment 3473：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。
 
 - 补充 operator language error 原子恢复测试：模拟 callback 先修改 operand stack 再返回 ErrTypeCheck，确认恢复快照、保留原 operand 并压入失败 operator。
+
+
+## 2026-12-24 — Increment 3489
+- Classified `neg` and `abs` minimum-int64 overflow as PostScript `rangecheck` without changing diagnostics.
+- Added two regression cases to existing `vm/vm_test.go`, checking `errors.Is`, `PostScriptErrorName`, exact message, and operand preservation.
+- No tests executed in this turn; await user feedback for `go test ./... -count=1 -v -timeout 300s`. Ignore CI results.
