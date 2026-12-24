@@ -88957,6 +88957,10 @@ func TestInitializeDictionariesInstallsStandardErrorDictionary(t *testing.T) {
 		t.Fatalf("errordict capacity = %d, want 8", got)
 	}
 	wantNames := []string{"undefined", "stackunderflow", "stackoverflow", "typecheck", "rangecheck", "invalidaccess", "invalidexit", "dictfull"}
+	allowedNames := make(map[string]struct{}, len(wantNames))
+	for _, name := range wantNames {
+		allowedNames[name] = struct{}{}
+	}
 	for _, name := range wantNames {
 		handler, found, err := errordict.Get(object.Object{Kind: object.LiteralNameKind, Value: name})
 		if err != nil || !found {
@@ -88971,7 +88975,7 @@ func TestInitializeDictionariesInstallsStandardErrorDictionary(t *testing.T) {
 		if !ok {
 			t.Fatalf("errordict key payload = %T, want string", entry.Key.Value)
 		}
-		if !slices.Contains(wantNames, name) {
+		if _, allowed := allowedNames[name]; !allowed {
 			t.Errorf("unexpected errordict key /%s", name)
 		}
 	}
