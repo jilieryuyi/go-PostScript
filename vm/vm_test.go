@@ -90784,7 +90784,7 @@ func TestScanOneTokenAllMixedCompositeNestingOrders(t *testing.T) {
 					t.Errorf("token %d kind = %v; want %v", i, tokens[i].Kind, kind)
 				}
 			}
-			if eof := tokens[len(tokens)-1]; eof.Kind != lexer.EOF || eof.Start != boundary || eof.End != boundary {
+			if eof := tokens[len(tokens)-1]; eof.Kind != lexer.EOF || eof.Start.Offset != boundary || eof.End.Offset != boundary {
 				t.Errorf("synthetic EOF = %#v; want zero-width EOF at composite boundary %d", eof, boundary)
 			}
 		})
@@ -90815,7 +90815,7 @@ func TestScanOneTokenDeepMixedCompositeNesting(t *testing.T) {
 			}
 			for i := depth - 1; i >= 0; i-- {
 				typ := types[i%len(types)]
-				source = append(source, typ.close)
+				source = append(source, typ.close...)
 				want = append(want, typ.closeKind)
 			}
 			boundary := len(source)
@@ -90833,7 +90833,7 @@ func TestScanOneTokenDeepMixedCompositeNesting(t *testing.T) {
 					t.Errorf("token %d kind = %v; want %v", i, tokens[i].Kind, kind)
 				}
 			}
-			if eof := tokens[len(tokens)-1]; eof.Kind != lexer.EOF || eof.Start != boundary || eof.End != boundary {
+			if eof := tokens[len(tokens)-1]; eof.Kind != lexer.EOF || eof.Start.Offset != boundary || eof.End.Offset != boundary {
 				t.Errorf("synthetic EOF = %#v; want zero-width EOF at byte %d", eof, boundary)
 			}
 		})
@@ -90897,7 +90897,7 @@ func TestScanOneTokenDeepCompositeMismatchAndEOFBoundaries(t *testing.T) {
 			if len(tokens) == 0 {
 				t.Fatal("scanOneToken returned no tokens for a non-empty truncated composite")
 			}
-			if eof := tokens[len(tokens)-1]; eof.Kind != lexer.EOF || eof.Start != len(source) || eof.End != len(source) {
+			if eof := tokens[len(tokens)-1]; eof.Kind != lexer.EOF || eof.Start.Offset != len(source) || eof.End.Offset != len(source) {
 				t.Errorf("truncated composite EOF = %#v; want zero-width EOF at byte %d", eof, len(source))
 			}
 		})
