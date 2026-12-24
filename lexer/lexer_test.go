@@ -16444,15 +16444,17 @@ func TestLexBinaryObjectSequenceCharacterDataOffsetByteLanesExhaustive(t *testin
 					check := func(offset uint32) {
 						t.Helper()
 						record := bosObject(objectType.code, 1, offset, encoding.little)
-						payload := append(record, 'x')
+						payload := append(record, bosObject(1, 0, 0, encoding.little)...)
+						payload = append(payload, bosObject(1, 0, 0, encoding.little)...)
+						payload = append(payload, 'x')
 						lexer := New(bosNormal(encoding.tokenType, 1, payload, encoding.little))
 						token, err := lexer.Next()
-						if offset == 8 {
+						if offset == 24 {
 							if err != nil {
 								t.Fatalf("valid offset 0x%08x rejected: %v", offset, err)
 							}
 							sequence, ok := token.Value.(*BinaryObjectSequenceData)
-							if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 ||
+							if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 3 ||
 								sequence.Objects[0].Value != "x" {
 								t.Fatalf("valid offset 0x%08x decoded token = %#v", offset, token)
 							}
@@ -16465,6 +16467,9 @@ func TestLexBinaryObjectSequenceCharacterDataOffsetByteLanesExhaustive(t *testin
 						want := "string offset is outside sequence bounds"
 						if objectType.code != 5 {
 							want = "name offset is outside sequence bounds"
+						}
+						if offset < 24 {
+							want = "object-record region overlaps string or name data"
 						}
 						if !strings.Contains(lexErr.Message, want) {
 							t.Fatalf("offset 0x%08x error = %q, want %q", offset, lexErr.Message, want)
