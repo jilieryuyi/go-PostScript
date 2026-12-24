@@ -11568,3 +11568,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - BOS-10 is now classified as implementation/test-covered; native external BOS corpus absence is tracked only under CORPUS-03.
 - Standard Binary Token support is 132–146 and 149; DPS extensions 147/148 are explicitly out of scope.
 - ROBUST-01 mutation fuzz campaign and CORPUS-03 native BOS corpus remain open. Neither is a missing syntax implementation row.
+
+
+## Increment 3601 — FULL-SUITE PASS / PARSING CLOSURE GATES RECONCILED
+
+- User reports `go test ./... -json -timeout=300s` passed completely on latest main; accepted without rerun.
+- Correct denominator is 66 traceability rows: 59 core parser rows (ASCII 12, Parser 11, Binary Token 13, BOS 18, Mixed/API 5), plus 4 corpus, 2 reference-vector and 1 robustness rows.
+- Latest full-suite pass supersedes historical local-validation-pending notes for the tested revision; historical log entries remain for chronology.
+- Remaining 100% language-parsing acceptance gates: final PLRM production-by-production difference audit and qualifying real-world PS/EPS corpus; native external BOS-bearing document count remains zero.
+- ROBUST-01 remains open until all six mutation fuzz campaigns have actual same-revision result records. CI ignored.
