@@ -23358,3 +23358,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
 
 - This validation update supersedes all earlier `VALIDATION PENDING` entries for Increments 3648, 3649, and 3650 above; their current status is VERIFIED / 100%.
+
+
+## Validation update — 2026-12-25
+- [x] Increment 3651: user reports `go test ./... -json -timeout=300s` passed completely; mark VERIFIED / 100%.
+- CI results remain excluded from validation decisions.
+
+## Increment 3652 — mixed ASCII composite nesting depth boundary
+- [x] Add an exact-depth acceptance/rejection test for nested Array → Procedure → Dictionary → Array structures.
+- [x] Assert the one-below-limit failure points to the innermost opening delimiter.
+- [x] Assert exact-limit parsing preserves AST node kinds, executable Procedure semantics, dictionary operands, and nested integer value.
+- [x] Reuse `parser/parser_test.go`; no new test file and no production-code change.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- Plan archive: `docs/plans/2026-12-25-parser-mixed-composite-depth-increment-3652.md`.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- The validation update supersedes the earlier pending status for Increment 3651; its current status is VERIFIED / 100%.
