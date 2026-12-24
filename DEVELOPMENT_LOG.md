@@ -13905,3 +13905,14 @@
 - 对四种 BOS 编码分别穷举全部 65,536 个 16-bit Length 值：0 验证忽略 offset 并产生空引用；1 验证恰好引用唯一 subsidiary record；2–65,535 验证越过 record region 时返回 LexError，并检查错误位置与 cursor rollback。
 - 测试提交：`cb4a6a6eeaf3b843214f503a8c57aed1006dea6c`；增量计划提交：`ba35353550b88c3bc16ebf53e16c6d547777b104`。
 - 静态审查完成；未运行 Go 测试，等待用户本地全量测试反馈；忽略 CI。
+
+## 2026-12-24 — User validation acceptance for Increments 3528–3533
+- User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed completely.
+- Marked Increments 3528, 3529, 3530, 3531, 3532 and 3533 as locally validated; no duplicate test execution.
+- CI results are ignored.
+
+## 2026-12-24 — Increment 3534 BOS extended-header sequence-size byte lanes
+- 在 `lexer/lexer_test.go` 新增 `TestLexBinaryObjectSequenceExtendedHeaderSizeByteLanesExhaustive`，覆盖 4 种编码 × 4 个 size 字节通道 × 每通道 256 个值，并补充边界/高位模式。
+- 验证 size 0–7 小于扩展头、size 8 无法容纳声明的 top-level record、size 大于当前输入时超出输入边界；同时检查 LexError 起始位置和 header 后 cursor。
+- 测试提交：`a3cf4a995b5dd344e9fe4d0b7aee5d36e1301da6`；计划提交：`28402be51d86d4895c55c916087ec0e0e6cc3163`。
+- 静态审查完成；未运行 Go 测试，等待用户本地全量测试反馈；CI 忽略。
