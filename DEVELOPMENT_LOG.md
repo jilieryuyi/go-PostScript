@@ -14172,3 +14172,10 @@
 - Extended the initial GitHub search to official Ghostscript documentation/source and PLRM Third Edition §3.14. Ghostscript sources confirm BOS writer/scanner support, but no qualifying native-BOS document was located.
 - PLRM describes binary encodings as intended for machine-generated programs and ASCII as preferred for archiving. This contextualizes the scarcity of native BOS corpus samples but does not waive CORPUS-03.
 - Recorded the negative search evidence and strict acceptance criteria in the Increment 3563 plan and testdata/postscript/README.md. No fixture was added; CORPUS-03/BOS-10 remain open.
+
+
+## 2026-12-24 — Increment 3563 search pass closed; Increment 3564 opened
+- User reports latest-main full `go test ./... -count=1 -v -timeout 300s` passed; accepted without rerunning.
+- Completed the initial provenance-aware BOS corpus search pass across GitHub source/code, public interpreter documentation, Ghostscript, and PLRM references. No qualifying native BOS PS/EPS document with verifiable original bytes and redistribution license was found. This is not proof of nonexistence.
+- CORPUS-03/BOS-10 remain explicitly open; generated Ghostscript reference vectors are not native corpus documents.
+- Opened Increment 3564 to audit PLRM §3.14.2 execution boundaries. Existing tests already cover direct-file BOS execution, deferral inside procedures, and BOS data returned by the `token` file operator; also found extensive BOS object type, attribute, tag, resolver, and reference-graph tests. No redundant test or production change added before completing the audit.
