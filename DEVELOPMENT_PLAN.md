@@ -22143,6 +22143,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Assert in-range digits parse to the expected integer and out-of-range digits remain executable names.
 - [x] Cover invalid radix bases below/above the PLRM range, including a decimal base too large for machine integer conversion.
 - [x] Verify exact token text/span and following-token/EOF continuity in the existing `lexer/lexer_test.go`; no production change or new test file.
+- [x] User-reported local `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- **Status: VERIFIED / 100% WITHIN THE 1,260-CASE RADIX DIGIT-DOMAIN SCOPE.**
+- Next: audit radix multi-digit values, overflow classification and decimal/radix token boundary interactions against PLRM §3.2.
+
+
+## Increment 3547 — Radix uint64 boundary and leading-zero audit
+- [x] For every supported base 2–36, cover the uint64 maximum minus one and the exact uint64 maximum with leading zeroes.
+- [x] Verify two's-complement int64 interpretation, lexer token kind/value, exact source span and following-token/EOF continuity.
+- [x] Add cases to existing `lexer/lexer_test.go`; no production change and no new test file.
 - [ ] Await user local `go test ./... -count=1 -v -timeout 300s` result; no Go tests run here and CI is ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
-- Next: audit radix multi-digit values, overflow classification and decimal/radix token boundary interactions against PLRM §3.2.
+- Next: continue PLRM §3.2 lexical boundary audit, focusing on radix separator adjacency and token termination around PostScript delimiters/whitespace.
