@@ -18011,3 +18011,59 @@ func TestLexDecimalIntegerFloat64OverflowMidpoint(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexDecimalAndRadixIntegerCommonRangeParity checks that decimal and
+// radix spellings produce identical integer values throughout the shared
+// non-negative int64 domain, including binary64 precision boundaries.
+func TestLexDecimalAndRadixIntegerCommonRangeParity(t *testing.T) {
+	values := []*big.Int{
+		big.NewInt(0),
+		big.NewInt(1),
+		new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 53), big.NewInt(1)),
+		new(big.Int).Lsh(big.NewInt(1), 53),
+		new(big.Int).Add(new(big.Int).Lsh(big.NewInt(1), 53), big.NewInt(1)),
+		new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 63), big.NewInt(2)),
+		new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 63), big.NewInt(1)),
+	}
+
+	for base := 2; base <= 36; base++ {
+		base := base
+		t.Run(fmt.Sprintf("base-%02d", base), func(t *testing.T) {
+			for _, value := range values {
+				decimal := value.String()
+				radix := fmt.Sprintf("%d#%s", base, value.Text(base))
+				t.Run(decimal, func(t *testing.T) {
+					decimalValue, decimalOK := parseNumber(decimal)
+					radixValue, radixOK := parseNumber(radix)
+					if !decimalOK || !radixOK {
+						t.Fatalf("parseNumber(decimal=%q)=(%#v,%v), radix=%q=(%#v,%v); want both valid",
+							decimal, decimalValue, decimalOK, radix, radixValue, radixOK)
+					}
+					if decimalValue != radixValue {
+						t.Fatalf("decimal %q = (%#v, %T), radix %q = (%#v, %T); want equal integer values",
+							decimal, decimalValue, decimalValue, radix, radixValue, radixValue)
+					}
+					if _, ok := decimalValue.(int64); !ok {
+						t.Fatalf("decimal %q produced %T, want int64 within common representable range", decimal, decimalValue)
+					}
+
+					tokens, err := New([]byte(decimal + " " + radix)).All()
+					if err != nil {
+						t.Fatalf("lex decimal/radix pair: %v", err)
+					}
+					if len(tokens) != 3 ||
+						tokens[0].Kind != Integer || tokens[1].Kind != Integer ||
+						tokens[0].Value != decimalValue || tokens[1].Value != radixValue ||
+						tokens[0].Text != decimal || tokens[1].Text != radix ||
+						tokens[0].Start.Offset != 0 || tokens[0].End.Offset != len(decimal) ||
+						tokens[1].Start.Offset != len(decimal)+1 ||
+						tokens[1].End.Offset != len(decimal)+1+len(radix) ||
+						tokens[2].Kind != EOF {
+						t.Fatalf("tokens = %#v; want matching Integer tokens with exact spans and EOF", tokens)
+					}
+				})
+			}
+		})
+	}
+}
