@@ -42,3 +42,12 @@
 - [x] 初始化测试验证每个 handler 的 executable stop 内容；新增默认 handler + 外层 stopped 的集成回归测试，仍集中于 `vm/vm_test.go`。
 - [ ] 等待默认 handler 新增代码的全量测试反馈。
 - **当前状态：DEFAULT HANDLERS IMPLEMENTED / VALIDATION PENDING。**
+
+
+## 默认 handler 控制流边界补充
+- [x] 用户确认上一轮默认 handler 集成测试全量通过。
+- [x] 增加无 stopped 作用域时的默认 handler 失败测试，验证原始语言错误仍在错误链中且执行栈清空。
+- [x] 增加嵌套 stopped 测试，验证 stop 仅展开最近 stopped marker，外层 procedure 能继续并正常完成。
+- [x] 测试继续集中于 `vm/vm_test.go`。
+- [ ] 等待本轮全量 Go 测试反馈。
+- **当前状态：DEFAULT STOP BOUNDARIES IMPLEMENTED / VALIDATION PENDING。**
