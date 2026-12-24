@@ -548,3 +548,10 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Added four malformed multi-object-root seeds (BOS token types 128–131) to `FuzzDecodeBinaryObjectSequenceBounds`, plus an explicit assertion that a nonzero first-record second byte produces the unused-Tag rejection.
 - This improves deterministic fuzz seed coverage of the Increment 3588 regression but does not close ROBUST-01: all six bounded mutation campaigns still need recorded local execution results.
 - Commits: initial seed/invariant `e60aefbd4de8732a3d931a9b541dc9e30100647e`; precondition refinement `6fd58567119a970d64ba301812448e73b3d2de7f`. The assertion is scoped to valid BOS token types and a top-level count that fits the supplied record area. Await local full-suite validation; CI ignored.
+
+## 2026-12-24 — Increment 3590 Lexer public API parity fuzz invariant
+
+- User-reported latest-main full-suite pass accepted for Increment 3589; no duplicate execution.
+- Extended `FuzzLexerArbitraryByteInputDoesNotPanic` to compare the bulk `All()` API with incremental `Next()` calls across arbitrary bytes: matching first `LexError` or identical full token stream through EOF is required.
+- This increases ROBUST-01's invariant coverage but does not close the six-target mutation-campaign requirement.
+- Commit: `72d66e30040d80a4c11f32b13cea385ee8763afa`. Await local full-suite validation; CI ignored.
