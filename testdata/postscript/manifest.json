@@ -60,7 +60,7 @@
       ]
     },
     {
-      "path": "<escape> </escape>",
+      "path": null,
       "kind": "independent-reference-vector-not-document",
       "format": "BOS normal header, one executable integer object",
       "bytes": 12,
