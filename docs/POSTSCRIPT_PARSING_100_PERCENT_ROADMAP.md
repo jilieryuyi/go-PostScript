@@ -453,3 +453,9 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Added two independently generated 74-byte normal-header BOS reference vectors from Ghostscript 10.05.1, covering format-1 big-endian and format-2 little-endian.
 - The existing Parser test now checks a mixed object graph (integer, literal name, string, nested boolean array and null), tag/count/size metadata, and AST materialization.
 - This is cross-implementation evidence only. Native external BOS-containing PS/EPS corpus requirement CORPUS-03 remains open; no overall 100% claim is made. Local Go validation is pending and CI is ignored.
+
+
+## 2026-12-24 — Increment 3562 decimal digit dispatch correction
+- Corrected the exhaustive first-byte dispatch test oracle for ASCII 0–9: these are valid one-digit decimal Integer tokens, not executable Names.
+- No production behavior changed; the remaining 246-byte dispatch assertions are unchanged.
+- Await user local full-suite validation; CI results are ignored.
