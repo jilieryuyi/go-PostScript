@@ -11191,3 +11191,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Corrected raw-CR normalization expectation in `TestLexEveryStringEscape` (CR normalizes to LF in literal strings).
 - No production code change; no new test file.
 - Latest main test result is pending user report. CI ignored.
+
+
+## Increment 3545 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexDecimalRealGrammarBoundaries` to existing `lexer/lexer_test.go`.
+- Covers 16 accepted decimal-real spellings and 18 malformed near-misses; checks numeric/name classification, decoded values, source spans, following integer and EOF.
+- No production code changes and no new test file.
+- Await user local full-suite feedback. CI ignored.
