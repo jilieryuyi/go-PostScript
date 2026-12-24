@@ -4463,8 +4463,11 @@ func binaryNumericMathOperator(c *ExecutionContext, operator string) error {
 	default:
 		return fmt.Errorf("vm: unsupported binary numeric operator %q", operator)
 	}
-	if math.IsNaN(result) || math.IsInf(result, 0) {
-		return fmt.Errorf("vm: %s domain or range error", operator)
+	if math.IsNaN(result) {
+		return postScriptLanguageError(ErrUndefinedResult, fmt.Sprintf("vm: %s domain error", operator))
+	}
+	if math.IsInf(result, 0) {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s range error", operator))
 	}
 	if _, err := c.OperandStack.Pop(); err != nil {
 		return err
