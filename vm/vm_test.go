@@ -89367,3 +89367,52 @@ func TestExecuteWithOptionsErrordictHandlerWrapsExecutionLoopFailures(t *testing
 		t.Fatalf("handler execution error = %v, want malformed executable name payload int64", executeErr)
 	}
 }
+
+
+func TestReadStringOperatorsClassifyExplicitLanguageErrors(t *testing.T) {
+	tests := []struct {
+		name     string
+		input    string
+		length   int
+		operator func(*ExecutionContext) error
+		want     string
+		readOnly bool
+	}{
+		{name: "readhexstring invalidaccess", input: "41", length: 1, operator: operatorReadHexString, want: "invalidaccess", readOnly: true},
+		{name: "readstring invalidaccess", input: "A", length: 1, operator: operatorReadString, want: "invalidaccess", readOnly: true},
+		{name: "readline invalidaccess", input: "A\\n", length: 1, operator: operatorReadLine, want: "invalidaccess", readOnly: true},
+		{name: "readstring zero length rangecheck", input: "A", length: 0, operator: operatorReadString, want: "rangecheck"},
+		{name: "readline full before terminator rangecheck", input: "A", length: 1, operator: operatorReadLine, want: "rangecheck"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 100)
+			if err != nil {
+				t.Fatal(err)
+			}
+			file, err := object.NewFile(strings.NewReader(test.input), nil, nil, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			destination := object.NewString(make([]byte, test.length))
+			if test.readOnly {
+				if err := destination.SetAccess(object.ReadOnly); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: destination}); err != nil {
+				t.Fatal(err)
+			}
+			executeErr := test.operator(context)
+			if executeErr == nil {
+				t.Fatal("operator error = nil, want classified language error")
+			}
+			if got, ok := PostScriptErrorName(executeErr); !ok || got != test.want {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want %q, true", executeErr, got, ok, test.want)
+			}
+		})
+	}
+}
