@@ -406,3 +406,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured language coverage gaps in existing tests until all four packages reach 100.0%.
 - [ ] Run six Tier-1 fuzz campaigns.
 - **Progress: 3/6 (50%).** Command attempt is documented, but no test or coverage result is claimed. CI ignored.
+
+
+## Increment 3714 — four-package coverage gate audit
+- [x] Inspected current `coverage.sh`: uncached full suite followed by independent `./lexer`, `./object`, `./parser`, `./vm` coverage profiles; exact threshold is 100.0% each.
+- [x] Confirmed diagnostic output provides below-100% functions and uncovered source ranges; future tests must be driven by that report.
+- [x] Reconfirmed existing seven test files are adequate; do not add more files for organization alone.
+- [ ] Obtain executable checkout; run exact user-requested full-suite command and `./coverage.sh`.
+- [ ] Add evidence-driven tests in existing files until all four packages reach 100.0%; then run six Tier-1 fuzz campaigns.
+- **Progress: 4/7 (57.1%).** Static gate audit complete; runtime evidence unavailable because this environment has no module checkout. No coverage percentage claimed. CI ignored.
