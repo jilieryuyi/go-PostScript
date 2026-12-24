@@ -13848,3 +13848,11 @@
 - 启动 Increment 3502：type 141 binary boolean payload。新增测试穷举 0–255 全部 256 个字节，验证仅 0=false、1=true，其余全部拒绝，并检查 Next()/All() 语义及 cursor 行为。
 - 测试提交 `9119ce056ccadbf68f667102af636606ee213d7c`，EOF 断言修正提交 `1a1bcef0076f9a45aec587b28ad53f61cf069138`，需求追踪提交 `42171ab760ceffc702708526d2a28a9f1c33a41c`，计划提交 `04fc87bc0e60c2f723bcb7816e5758d8b2284977`。
 - 本轮没有修改生产代码、没有新增测试文件。Increment 3502 状态 80%，等待用户本地全量测试反馈；不重跑测试、不参考 CI。
+
+
+## 2026-12-24 — Increment 3502 验收与 Increment 3503 启动
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 3502 type 141 Boolean payload 全域审计结项，256 个 byte 值均有正向或负向测试证据。
+- BT-13 标记 verified；同步将此前已由用户全量测试确认的 BT-11 状态修正为 verified。
+- 启动 Increment 3503：Binary String type 142–144 长度域审计。type 142 穷举全部 256 个长度；type 143/144 覆盖 8 个 16-bit 关键边界，验证大小端、原始载荷、精确 cursor、后续 token 连续性和短载荷拒绝行为。
+- 测试提交 `302f568febaa55c6e5c1560d3ec0e9d0a5b82862`，BT-06 更新提交 `8333f8a4f9f0e7dbf3dcdbcdb2a5147835c3a33c`，计划提交 `bb4a49411bc719eb5f1836de6c503c690f9b75cc`。
+- 本轮没有修改生产代码、没有新增测试文件。Increment 3503 状态 80%，等待用户本地全量测试反馈；不重跑测试、不参考 CI。
