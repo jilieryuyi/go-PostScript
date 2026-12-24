@@ -64,6 +64,11 @@ run_campaign() {
     finished=$(date +%s)
     printf 'elapsed_seconds: %s\n' "$((finished - started))"
     printf 'finished_utc: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+    current_branch=$(git branch --show-current)
+    if [ "$current_branch" != "main" ]; then
+        printf 'ERROR: branch changed during campaign sequence (main -> %s).\n' "$current_branch" >&2
+        exit 1
+    fi
     current_revision=$(git rev-parse HEAD)
     if [ "$current_revision" != "$revision" ]; then
         printf 'ERROR: HEAD changed during campaign sequence (%s -> %s).\n' "$revision" "$current_revision" >&2
