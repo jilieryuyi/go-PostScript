@@ -16592,7 +16592,11 @@ func TestLexBinaryObjectSequenceCharacterDataOffsetByteLanesExhaustive(t *testin
 							want = "name offset is outside sequence bounds"
 						}
 						if offset < 8 {
-							want = "top-level object count exceeds object-record region"
+							// The top-level record exists, but its character-data
+							// pointer lands inside the object-record area. The
+							// parser reports the overlap before any record-count
+							// boundary diagnostic.
+							want = "object-record region overlaps string or name data"
 						}
 						if !strings.Contains(lexErr.Message, want) {
 							t.Fatalf("offset 0x%08x error = %q, want %q", offset, lexErr.Message, want)
