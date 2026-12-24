@@ -255,3 +255,8 @@ Implementation/test references below are verified against the current main-branc
 - Await user local full-suite validation. No Go tests run; CI ignored.
 - Code commit: `caf7b8619324a38deb180354fcb3d197e96673bd`.
 - Plan: `docs/plans/2026-12-24-bos-array-offset-byte-lanes-increment-3526.md`.
+
+
+## User validation acceptance — Increment 3525
+- User-reported full local Go test suite passed; Increment 3525 accepted.
+- No rerun; CI ignored.
