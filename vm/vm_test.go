@@ -38362,8 +38362,12 @@ func TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic(t *testing.T) {
 		{name: "invalid hex digit after whitespace", source: "<a g>"},
 		{name: "dangling string escape", source: "(unfinished\\"},
 		{name: "array closed by parenthesis", source: "[1)"},
+		{name: "array closed by procedure delimiter", source: "[1}"},
+		{name: "array closed by dictionary delimiter", source: "[1 >>"},
 		{name: "procedure closed by bracket", source: "{1]"},
+		{name: "procedure closed by dictionary delimiter", source: "{1 >>"},
 		{name: "dictionary closed by bracket", source: "<< /a 1 ]"},
+		{name: "dictionary closed by procedure delimiter", source: "<< /a 1 }"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			context, err := NewExecutionContext(4, 2, 32)
