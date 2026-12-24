@@ -14520,3 +14520,13 @@
 - No production code or new test file.
 - Plan: docs/plans/2026-12-24-parser-special-homogeneous-real-values-increment-3620.md.
 - Status: IMPLEMENTED / 90%; validation pending. CI ignored.
+
+
+## 2026-12-24 — Increment 3621: homogeneous-number-array finite-real contract
+
+- Reconciled Parser's homogeneous-number-array tests with the existing validation rule that rejects non-finite real values. The previous Increment 3620 regression incorrectly expected NaN and infinities to materialize successfully.
+- Replaced that test with signed-zero preservation coverage and added NaN, positive infinity, and negative infinity to the existing malformed-element table, asserting the specific non-finite-real error.
+- Changes remain in parser/parser_test.go; no production change and no new test file.
+- Source/test commit: 85222a0d354159554aacc990a522524a404f63d1.
+- Validation for Increment 3621 is pending a fresh user-reported full-suite run; CI ignored.
+- Plan: docs/plans/2026-12-24-parser-homogeneous-finite-real-validation-increment-3621.md.
