@@ -5539,7 +5539,12 @@ func TestLexStringOctalEscapeConsumesAtMostThreeDigits(t *testing.T) {
 		{source: "(\\12X)", want: string([]byte{10, 'X'})},
 		{source: "(\\123X)", want: string([]byte{83, 'X'})},
 		{source: "(\\1234)", want: string([]byte{83, '4'})},
+		{source: "(\\128)", want: string([]byte{10, '8'})},
+		{source: "(\\378)", want: string([]byte{31, '8'})},
+		{source: "(\\008)", want: string([]byte{0, '8'})},
 		{source: "(\\777)", want: string([]byte{255})},
+		{source: "(\\7779)", want: string([]byte{255, '9'})},
+		{source: "(\\400)", want: string([]byte{0})},
 	}
 	for _, tt := range tests {
 		t.Run(tt.source, func(t *testing.T) {
