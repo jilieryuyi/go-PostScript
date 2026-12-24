@@ -10116,3 +10116,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 状态：实现及静态审查完成，验证待反馈，85%。
 - 提交：`287f40b6bd041e50b6bdb1eff4dc54173159f5f2`。
 - 计划：`docs/plans/2026-12-24-bos-reserved-length-field-domain-increment-3522.md`。
+
+
+## 2026-12-24 — User validation accepted for Increment 3521
+- 用户反馈全量 Go 测试通过，验收 Increment 3521（BOS 对象类型/Executable 字节域）。
+- 未重复执行测试；忽略 CI 结果。
