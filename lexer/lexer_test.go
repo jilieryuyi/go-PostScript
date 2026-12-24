@@ -16211,6 +16211,67 @@ func TestLexBOSAllRecoveryAcrossMultipleMalformedSequences(t *testing.T) {
 }
 
 
+func TestLexBinaryObjectSequenceReservedLengthFieldDomainsExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+	objectTypes := []struct {
+		name string
+		code byte
+	}{
+		{"null", 0},
+		{"boolean", 4},
+		{"mark", 10},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, objectType := range objectTypes {
+				t.Run(objectType.name, func(t *testing.T) {
+					for length := 0; length <= 0xffff; length++ {
+						record := bosObject(objectType.code, uint16(length), 0, encoding.little)
+						lexer := New(bosNormal(encoding.tokenType, 1, record, encoding.little))
+						token, err := lexer.Next()
+						if length == 0 {
+							if err != nil {
+								t.Fatalf("zero %s length rejected: %v", objectType.name, err)
+							}
+							sequence, ok := token.Value.(*BinaryObjectSequenceData)
+							if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 ||
+								sequence.Objects[0].Type != objectType.code || sequence.Objects[0].Length != 0 {
+								t.Fatalf("zero %s length token = %#v", objectType.name, token)
+							}
+							continue
+						}
+
+						var lexErr *LexError
+						if !errors.As(err, &lexErr) {
+							t.Fatalf("%s length 0x%04x error = %T %v, want *LexError", objectType.name, length, err, err)
+						}
+						want := "non-zero unused"
+						if objectType.code == 4 {
+							want = "invalid boolean fields"
+						}
+						if !strings.Contains(lexErr.Message, want) {
+							t.Fatalf("%s length 0x%04x error = %q, want substring %q", objectType.name, length, lexErr.Message, want)
+						}
+						if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) || lexer.off != 4 {
+							t.Fatalf("%s length 0x%04x error position/cursor = %+v/%d", objectType.name, length, lexErr.Position, lexer.off)
+						}
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceNameLengthDomainExhaustive(t *testing.T) {
 	encodings := []struct {
 		name      string
