@@ -27,4 +27,4 @@ Complete byte-lane coverage for every assigned numeric representation of binary 
 ## Progress
 - [x] Exhaustive test added to existing lexer test file.
 - [x] Committed on `main`.
-- [ ] Await user local full-suite validation.
+- [x] User reports full `go test ./... -count=1 -v -timeout 300s` passed; Increment 3535 accepted without rerunning tests.
