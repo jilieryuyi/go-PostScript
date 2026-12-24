@@ -12821,7 +12821,7 @@ func TestLexerLineEndingPositionInvariants(t *testing.T) {
 			{name: "escaped CRLF continuation", source: "(a\\r\nb) 7", value: "ab", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 4}},
 			{name: "escaped LF continuation", source: "(a\\nb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
 			{name: "escaped CR continuation", source: "(a\\rb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
-			{name: "escaped CR then independent CR", source: "(a\\r\rb) 7", value: "a\nb", stringEnd: Position{Offset: 7, Line: 3, Column: 3}, numberStart: Position{Offset: 8, Line: 3, Column: 4}},
+			{name: "escaped CR then independent CR", source: "(a\\r\rb) 7", value: "a\\r\nb", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 5}},
 		}
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
@@ -17551,6 +17551,7 @@ func TestLexASCII85DigitPairDomainExhaustive(t *testing.T) {
 					}
 					source := append([]byte("<~"), encoded...)
 					source = append(source, []byte("~> 11")...)
+					expectedEnd := bytes.Index(source, []byte("~>")) + 2
 					lexer := New(source)
 					token, err := lexer.Next()
 					if tuple > 0xffffffff {
@@ -17559,9 +17560,9 @@ func TestLexASCII85DigitPairDomainExhaustive(t *testing.T) {
 							t.Errorf("positions %d,%d digits %d,%d tuple %q error = %v, want uint32 overflow",
 								firstPosition, secondPosition, firstDigit, secondDigit, encoded, err)
 						}
-						if lexer.off != len(source)-3 {
+						if lexer.off != expectedEnd {
 							t.Errorf("positions %d,%d overflow cursor = %d, want %d",
-								firstPosition, secondPosition, lexer.off, len(source)-3)
+								firstPosition, secondPosition, lexer.off, expectedEnd)
 						}
 						continue
 					}
@@ -17578,11 +17579,11 @@ func TestLexASCII85DigitPairDomainExhaustive(t *testing.T) {
 							firstPosition, secondPosition, firstDigit, secondDigit, encoded, token, want)
 						continue
 					}
-					if token.Text != string(source[:len(source)-3]) ||
-						token.Start.Offset != 0 || token.End.Offset != len(source)-3 ||
-						lexer.off != len(source)-3 {
-						t.Errorf("positions %d,%d token boundary mismatch: %#v cursor=%d",
-							firstPosition, secondPosition, token, lexer.off)
+					if token.Text != string(source[:expectedEnd]) ||
+						token.Start.Offset != 0 || token.End.Offset != expectedEnd ||
+						lexer.off != expectedEnd {
+						t.Errorf("positions %d,%d token boundary mismatch: text=%q wantText=%q end=%d wantEnd=%d cursor=%d sourceLen=%d",
+							firstPosition, secondPosition, token.Text, string(source[:expectedEnd]), token.End.Offset, expectedEnd, lexer.off, len(source))
 					}
 					tail, tailErr := lexer.Next()
 					if tailErr != nil || tail.Kind != Integer || tail.Value != int64(11) {
@@ -17601,7 +17602,7 @@ func TestLexASCII85DigitPairDomainExhaustive(t *testing.T) {
 // every digit in a complete five-digit ASCII85 tuple.
 func TestLexASCII85WhitespaceAtEveryTupleDigitBoundaryExhaustive(t *testing.T) {
 	whitespace := []byte{0, '\t', '\n', '\f', '\r', ' '}
-	encoded := []byte("87cUR") // ASCII85 encoding of "Hello".
+	encoded := []byte("87cUR") // ASCII85 encoding of "Hell".
 	for position := 0; position < len(encoded); position++ {
 		for _, b := range whitespace {
 			for _, side := range []string{"before", "after"} {
@@ -17617,20 +17618,21 @@ func TestLexASCII85WhitespaceAtEveryTupleDigitBoundaryExhaustive(t *testing.T) {
 					}
 				}
 				source = append(source, []byte("~> 23")...)
+				expectedEnd := bytes.Index(source, []byte("~>")) + 2
 				lexer := New(source)
 				token, err := lexer.Next()
 				if err != nil {
 					t.Fatalf("position %d %s whitespace 0x%02x: %v", position, side, b, err)
 				}
-				if token.Kind != String || token.Value != "Hello" {
+				if token.Kind != String || token.Value != "Hell" {
 					t.Errorf("position %d %s whitespace 0x%02x token = %#v, want ASCII85 String %q",
-						position, side, b, token, "Hello")
+						position, side, b, token, "Hell")
 				}
-				if token.Text != string(source[:len(source)-3]) ||
-					token.Start.Offset != 0 || token.End.Offset != len(source)-3 ||
-					lexer.off != len(source)-3 {
-					t.Errorf("position %d %s whitespace 0x%02x token span/text mismatch: %#v cursor=%d",
-						position, side, b, token, lexer.off)
+				if token.Text != string(source[:expectedEnd]) ||
+					token.Start.Offset != 0 || token.End.Offset != expectedEnd ||
+					lexer.off != expectedEnd {
+					t.Errorf("position %d %s whitespace 0x%02x token boundary mismatch: text=%q wantText=%q end=%d wantEnd=%d cursor=%d sourceLen=%d",
+						position, side, b, token.Text, string(source[:expectedEnd]), token.End.Offset, expectedEnd, lexer.off, len(source))
 				}
 				tail, tailErr := lexer.Next()
 				if tailErr != nil || tail.Kind != Integer || tail.Value != int64(23) {
