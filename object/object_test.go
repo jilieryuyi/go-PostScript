@@ -14492,6 +14492,12 @@ func TestFileObjectAccessAndLifecycle(t *testing.T) {
 	if n, err := file.WriteDiscardingUnread(nil); n != 0 || err == nil || !strings.Contains(err.Error(), "file is closed") {
 		t.Fatalf("zero-length WriteDiscardingUnread after Close = %d, %v; want closed-file error", n, err)
 	}
+	if available, err := file.BytesAvailable(); available != -1 || err == nil || !strings.Contains(err.Error(), "file is closed") {
+		t.Fatalf("BytesAvailable() after Close = %d, %v; want -1 and closed-file error", available, err)
+	}
+	if err := file.UnreadByte(); err == nil || !strings.Contains(err.Error(), "file is closed") {
+		t.Fatalf("UnreadByte() after Close = %v; want closed-file error", err)
+	}
 	if err := file.Close(); err != nil {
 		t.Fatalf("second Close() = %v; want nil for an already closed file", err)
 	}
