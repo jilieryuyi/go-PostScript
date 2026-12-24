@@ -10900,6 +10900,71 @@ func TestLexBinaryObjectSequenceArrayOffsetByteLanesExhaustive(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceArrayLengthDomainExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for field := 0; field <= 0xffff; field++ {
+				length := uint16(field)
+				offset := uint32(8)
+				if length == 0 {
+					// An empty array disregards its Value/offset field.
+					offset = 0xffffffff
+				}
+				payload := bosObject(9, length, offset, encoding.little)
+				payload = append(payload, bosObject(1, 0, 7, encoding.little)...)
+				lexer := New(bosNormal(encoding.tokenType, 1, payload, encoding.little))
+				token, err := lexer.Next()
+
+				switch length {
+				case 0:
+					if err != nil {
+						t.Fatalf("zero array length rejected: %v", err)
+					}
+					sequence, ok := token.Value.(*BinaryObjectSequenceData)
+					if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 2 {
+						t.Fatalf("zero-length array token = %#v", token)
+					}
+					ref, ok := sequence.Objects[0].Value.(BinaryArrayReference)
+					if !ok || ref != (BinaryArrayReference{}) {
+						t.Fatalf("zero-length array reference = %#v, want empty descriptor", sequence.Objects[0].Value)
+					}
+				case 1:
+					if err != nil {
+						t.Fatalf("array length 1 rejected: %v", err)
+					}
+					sequence, ok := token.Value.(*BinaryObjectSequenceData)
+					if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 2 {
+						t.Fatalf("one-record array token = %#v", token)
+					}
+					ref, ok := sequence.Objects[0].Value.(BinaryArrayReference)
+					if !ok || ref != (BinaryArrayReference{Offset: 1, Length: 1}) {
+						t.Fatalf("one-record array reference = %#v", sequence.Objects[0].Value)
+					}
+				default:
+					var lexErr *LexError
+					if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "array range is outside sequence bounds") {
+						t.Fatalf("array length %d error = %T %v, want out-of-bounds LexError", length, err, err)
+					}
+					if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) || lexer.off != 4 {
+						t.Fatalf("array length %d error position/cursor = %+v/%d", length, lexErr.Position, lexer.off)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceArrayReferenceValidationBoundaries(t *testing.T) {
 	for _, encoding := range []struct {
 		name      string
