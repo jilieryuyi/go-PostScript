@@ -193,3 +193,9 @@
 - Increments 3514, 3515 and 3516 verified after the user reported the latest main full suite passed.
 - Increment 3517 covers all nonzero normal-header top-level count bytes (1–255) across four encodings; validation pending.
 - External native BOS corpus remains unverified; overall LanguageLevel 3 parsing conformance is not yet 100%.
+
+
+## 2026-12-24 — BOS domain acceptance update
+- Increments 3514, 3515 and 3516 are verified after the latest user-reported full-suite pass.
+- Increment 3517 adds exhaustive nonzero normal-header top-level count coverage across all four BOS encodings; validation pending.
+- This does not close the native external BOS corpus gap or P5–P8 evidence requirements; overall LanguageLevel 3 parsing conformance is not yet 100%.
