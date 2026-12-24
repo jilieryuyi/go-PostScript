@@ -10455,3 +10455,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] User reported `go test ./... -count=1 -v -timeout 300s` passed in full.
 - [x] Accept Increment 3524 (BOS Integer reserved Length field domain) as locally validated.
 - [x] No test rerun; CI results ignored.
+
+
+## Increment 3526 — BOS Array offset byte lanes
+- [x] Add exhaustive byte-lane coverage for non-empty Array (type 9) 32-bit offsets.
+- [x] Cover all 256 byte values in each of four offset lanes across four BOS encodings.
+- [x] Distinguish unaligned-offset errors from aligned-but-out-of-range references; retain offset-zero valid self-reference.
+- [x] Verify LexError type, BOS-start position, and cursor rollback.
+- [x] Reuse `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user local full-suite validation; no Go tests run. Ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
+- Code commit: `caf7b8619324a38deb180354fcb3d197e96673bd`.
+- Plan: `docs/plans/2026-12-24-bos-array-offset-byte-lanes-increment-3526.md`.
