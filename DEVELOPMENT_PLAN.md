@@ -22249,3 +22249,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - Next: audit decimal integer promotion and real conversion boundaries, including signed range edges, subnormal/underflow and overflow classification parity.
+
+
+## Radix suffix follow-up
+- [x] Confirm `16#FFe2` is valid hexadecimal radix syntax, not a malformed decimal exponent.
+- [x] Keep `e2` out of malformed radix-suffix expectations and add positive tests for upper/lowercase hexadecimal E digits.
+- [ ] Await user local full-suite validation.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
