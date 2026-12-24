@@ -56,7 +56,7 @@ Do not infer the same rights for other Ghostscript examples. The broader Ghostsc
 
 ## Machine-readable manifest
 
-The fixture and reference-vector inventory is also maintained in [manifest.json](manifest.json). Each file-backed entry records its Git blob SHA-1, byte length, source, rights, parser test and expected assertions. The inline BOS reference vector has no fixture path and is deliberately excluded from document counts. The existing Parser test suite verifies manifest byte identities and category totals.
+The fixture and reference-vector inventory is also maintained in [manifest.json](manifest.json). Each file-backed entry records its Git blob SHA-1, byte length, source, rights, parser test and expected assertions. The inline BOS reference vectors have no fixture path and are deliberately excluded from document counts. The existing Parser test suite verifies manifest byte identities and category totals.
 
 
 The reference record begins with `0x01`, so its executable flag (the high bit) is clear. Its integer-object length field is `0`; the integer payload is `42`. The regression expectation follows these encoded bytes rather than interpreting the tag byte as object length.
