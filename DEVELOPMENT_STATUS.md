@@ -10,7 +10,7 @@
 - [x] Runner continues rejecting tracked/staged changes and branch/HEAD changes.
 - [x] Newly discovered corpus paths are printed and preserved; no cleanup/reset is performed.
 - [x] Restored the complete historical `docs/POSTSCRIPT_FUZZING_PLAN.md` content from the parent revision after detecting that the latest commit had truncated the campaign procedure; retained the Increment 3677 update.
-- [x] User reports `go test ./... -json -timeout=300s` passed on the current development iteration and on four subsequent continuations; ordinary suite and registered fuzz seed corpus accepted.
+- [x] User reports `go test ./... -json -timeout=300s` passed on the current development iteration and on five subsequent continuations; ordinary suite and registered fuzz seed corpus accepted.
 - [x] Run `sh -n` syntax validation against fetched `fuzz-tier1.sh` and `coverage.sh`; both passed.
 - [ ] Execute all six 30-second mutation campaigns on one exact `main` revision.
 - [ ] Run `./coverage.sh` and use measured function/source-block diagnostics for targeted tests.
