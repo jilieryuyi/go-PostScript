@@ -14457,3 +14457,11 @@
 - Root cause: the fixture used representation byte 2, which is valid according to Lexer scanBinary (32-bit big-endian fixed-point, scale 2); the test incorrectly expected an error.
 - Changed the fixture to representation byte 50, which is genuinely invalid. Production code is unchanged.
 - Increment 3614 remains IMPLEMENTED / VALIDATION PENDING until a fresh full-suite pass is reported. CI ignored.
+
+
+## 2026-12-24 — Increment 3615: early invalid homogeneous-array header classification
+
+- The repeated user-reported failure persisted even though the main-branch fixture was already changed to representation byte 50. Rechecked lexer.scanBinary: type 149 reads its three-byte header and rejects representations outside the supported ranges.
+- Tightened isCompleteFileBinaryTokenFrame so an unsupported type-149 representation is classified as definitively invalid as soon as the representation byte is available. This avoids waiting for count/payload bytes after an error that cannot be repaired by them.
+- Strengthened the existing invalid-payload table to call parseOneTokenSource directly and assert that every fixture is rejected by Lexer before testing scanFileToken; added early-header boundary cases for unsupported representation bytes 50, 127, 178 and 255.
+- Reused vm/vm_test.go; no new test file. Increment 3614 remains pending validation; Increment 3615 is implemented and awaits user-reported full-suite validation. CI ignored.
