@@ -17452,7 +17452,7 @@ func TestLexASCII85TupleDigitPositionDomainExhaustive(t *testing.T) {
 					t.Fatalf("encoded tuple %q: %v", encoded, err)
 				}
 				value := uint32(digit)
-				for i := 0; i < position; i++ {
+				for i := position; i < 4; i++ {
 					value *= 85
 				}
 				var want [4]byte
