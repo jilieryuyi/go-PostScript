@@ -3337,6 +3337,36 @@ func TestLexBinaryObjectSequencePreservesTopLevelTag(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject(t *testing.T) {
+	for _, encoding := range []struct {
+		tokenType byte
+		little    bool
+	}{{128, false}, {129, true}, {130, false}, {131, true}} {
+		t.Run(fmt.Sprintf("token-%d", encoding.tokenType), func(t *testing.T) {
+			first := bosObject(1, 0, 42, encoding.little)
+			second := bosObject(1, 0, 43, encoding.little)
+			payload := append(first, second...)
+
+			// A multi-object top-level array has no printobject/writeobject
+			// tag slot: its first record's second byte is an unused field.
+			payload[1] = 1
+			if _, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All(); err == nil {
+				t.Fatal("nonzero unused byte on a multi-object top-level array must be rejected")
+			}
+
+			payload[1] = 0
+			tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
+			if err != nil {
+				t.Fatalf("zero unused byte on multi-object top-level array: %v", err)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
+			if seq.Tag != 0 || seq.TopLevelCount != 2 || len(seq.Objects) != 2 {
+				t.Fatalf("multi-object sequence metadata = %#v", seq)
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte(t *testing.T) {
 	for _, encoding := range []struct {
 		tokenType byte
