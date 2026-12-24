@@ -563,3 +563,13 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Increment 3605 is VERIFIED / 100%. The regression remains in existing `vm/vm_test.go`; no additional test file was introduced.
 - Continue remaining PLRM scanner/source/string/file tokenization audit as the next language-conformance task. Keep scanner configuration and interpreter runtime behavior distinct from grammar coverage.
 - CORPUS-03 (qualifying native external BOS corpus) and ROBUST-01 (six bounded Tier-1 mutation campaigns) remain open. CI ignored.
+
+
+
+## 2026-12-24 — Increment 3606/3607 high-byte token boundary
+
+- Scanner parity audit confirmed whitespace and CR/LF/CRLF/FF comment boundaries across Lexer and VM token paths.
+- Found and corrected the VM string-token classification mismatch for high regular bytes: only 0x80–0x9F are Binary Token introducers; 0xA0–0xFF must remain ordinary regular bytes.
+- Regression is grouped in existing `vm/vm_test.go`; no test file proliferation.
+- Increment 3606 audit complete / 100%. Increment 3607 implementation complete, validation pending / 80%.
+- Do not claim final 100% language conformance until remaining PLRM difference audit, qualifying external corpus, and ROBUST-01 evidence gates are closed. CI ignored.
