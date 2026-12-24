@@ -2561,8 +2561,8 @@ func TestLexBinaryObjectSequenceNormalHeaderTopLevelCountByteDomainExhaustive(t 
 				if err != nil {
 					t.Fatalf("normal-header top-level count %d rejected: %v", count, err)
 				}
-				if len(tokens) != 1 || tokens[0].Kind != BinaryObjectSequence {
-					t.Fatalf("top-level count %d tokens = %#v, want one BOS token", count, tokens)
+				if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+					t.Fatalf("top-level count %d tokens = %#v, want BOS token followed by EOF", count, tokens)
 				}
 				sequence, ok := tokens[0].Value.(*BinaryObjectSequenceData)
 				if !ok || sequence.TopLevelCount != count || len(sequence.Objects) != count {
