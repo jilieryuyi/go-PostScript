@@ -266,3 +266,11 @@ Implementation/test references below are verified against the current main-branc
 - Fixed record-region/character-data layout in the offset byte-lane test fixture; no production parser changes.
 - Await user local full-suite validation. No tests run; CI ignored.
 - Fix commit: `d04c928930838fee05d081c34c67b8b299da95e4`.
+
+
+## Increment 3527 — BOS Integer Value byte lanes
+- Tests every byte value in each of the four 32-bit Integer Value byte lanes across all four BOS encodings.
+- Verifies signed int32 interpretation and int64 sign extension, including boundary patterns.
+- Await user local full-suite validation. No Go tests run; CI ignored.
+- Code commit: `3e050cf8e18539f15c92119833b9aa9fd2c77e09`.
+- Plan: `docs/plans/2026-12-24-bos-integer-value-byte-lanes-increment-3527.md`.
