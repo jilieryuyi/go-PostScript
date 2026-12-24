@@ -13953,3 +13953,10 @@
 - User-reported full suite passed; Increment 3539 accepted / VERIFIED for its defined 512-case hexadecimal-string nibble byte-domain scope. No duplicate test execution.
 - Increment 3540 adds a 256-case ASCII85 payload byte-domain sweep in the existing Lexer test file. It distinguishes scanner whitespace, ordinary digits, zero shorthand and invalid bytes, and checks decoded output, raw token text, source span/cursor, following-token continuity and EOF.
 - No production change and no new test file. Increment 3540 awaits user local full-suite feedback; CI ignored.
+
+## 2026-12-24 — Hexadecimal nibble fixture correction
+- User reported failures for high-nibble bytes 0x3c ('<') and 0x7e ('~') in Increment 3539.
+- Root cause: these bytes combine with the initial '<' to form higher-priority composite delimiters `<<` (DictionaryStart) and `<~` (ASCII85 introducer), so they are not consumed as hexadecimal payload bytes.
+- Updated `TestLexHexStringNibbleByteDomainExhaustive` to assert DictionaryStart dispatch for 0x3c and the unterminated ASCII85 diagnostic for 0x7e. No production code change.
+- Also corrected Increment 3540's expected decoded byte lengths for 8-digit whitespace-compacted data and 5-digit ordinary ASCII85 tuples during static review.
+- Await fresh user local full-suite validation for both increments; no test rerun here. CI ignored.
