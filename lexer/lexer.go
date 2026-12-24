@@ -501,7 +501,13 @@ func (l *Lexer) skipSpaceAndComments() {
 		}
 		if l.peek() == '%' {
 			// PostScript comments end at CR, LF, CRLF, or Form Feed.
+			// Consume the terminator as part of the comment transition so
+			// CRLF is handled atomically and cannot expose comment contents
+			// as executable tokens on the next scan.
 			for !l.eof() && l.peek() != '\n' && l.peek() != '\r' && l.peek() != '\f' {
+				l.advance()
+			}
+			if !l.eof() {
 				l.advance()
 			}
 			continue
