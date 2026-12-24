@@ -10819,3 +10819,19 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] 完成 PLRM §3.2、§3.14.1、§3.14.3、§3.14.4 的逐表审计。
 - [ ] 等待 Increment 3498 增强诊断测试反馈，当前不假定通过。
 - Plan: docs/plans/2026-12-24-plrm-bos-field-audit-increment-3499.md。
+
+## Increment 3498 — COMPLETED / 100%
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；manifest integrity test、修正后的 BOS reference-vector 断言及增强动态类型诊断均通过。未重复执行测试。
+- manifest 固定三份文件型样本和一个 inline-only reference vector 的字节长度、Git blob SHA-1、来源、许可和断言；真实外部 BOS 文档仍为 0。
+- 无生产解析器改动、无新增测试文件、无新增依赖。计划：`docs/plans/2026-12-24-parser-corpus-manifest-increment-3498.md`。
+
+## Increment 3499 — COMPLETED / 100%
+- 完成 PLRM §3.14.2 / Table 3.27 BOS 对象记录字段级审计，明确顶层 tag 与 subsidiary unused byte 的区别。
+- 现有实现和负向回归测试证据已写入 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` 的 BOS-11；用户本地全量 Go 测试反馈通过。
+- 该 100% 仅表示 BOS 字段审计增量完成，不代表整体语言解析符合率。计划：`docs/plans/2026-12-24-plrm-bos-field-audit-increment-3499.md`。
+
+## Increment 3500 — IN PROGRESS / 50%
+- P0：PLRM §3.14.1 / Table 3.25–3.26 与 §3.14.4 homogeneous number array representation selector 边界审计。
+- 发现现有 type 149 测试只抽查少量保留 representation 值（50、127、178、255）；本增量补齐全部未分配 selector 值 50–127、178–255 的负向矩阵，集中放在既有 `lexer/lexer_test.go`。
+- 不修改生产解析器；等待用户对本轮新增测试的本地全量验证反馈。忽略 CI。
+- 计划：`docs/plans/2026-12-24-binary-token-selector-audit-increment-3500.md`。
