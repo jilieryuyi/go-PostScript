@@ -189,3 +189,12 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Close measured gaps in existing test files and repeat until all four packages meet 100.0%.
 - [ ] Execute six Tier-1 fuzz targets on a fixed main revision.
 - **Progress: 3/6 (50%).** Test pass is user-reported; no coverage percentages or independent execution claimed. CI ignored.
+
+
+## Increment 3693 — regression and test inventory
+- [x] User reports `go test ./... -json -timeout=300s` passed completely.
+- [x] Current-main test function inventory: lexer 409; object 447 across two existing files; parser 739; vm main test file 1,240 (additional VM regression files remain part of the suite).
+- [x] Existing test organization retained; no new test files created.
+- [ ] Coverage profiles and uncovered statement ranges still required for each of lexer/object/parser/vm.
+- [ ] All four package coverage gates at 100.0%; six Tier-1 fuzz targets executed.
+- **Progress: 3/6 (50%).** The test-function inventory must not be interpreted as coverage percentage. Full-suite pass is user-reported only. CI ignored.
