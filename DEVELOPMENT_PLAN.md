@@ -22644,3 +22644,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **验证状态：本次修复尚未收到修复后的本地测试结果；用户提供的 1,024 failures 是修复前基线。等待用户本地全量测试结果，不将其标记为通过。**
 - **状态：测试 fixture 根因已修复并提交；生产 BOS tag 校验保持不变。**
 - Next: Increment 3584，继续同一 character-data offset 的 BOS string references fixture，确认 Lexer → Parser → object conversion → VM 的共享字符串身份和可观察 alias 语义。
+
+
+## Increment 3584 — BOS shared Name string-reference semantics
+
+- [x] 对照 PLRM Third Edition §3.14.2，确认多个 Name 对象引用同一字符串值是允许且受到鼓励的（Name 对象按名称唯一）。
+- [x] 新增 `TestInterpreterPreservesSharedBOSNameStringReference` 至既有 `vm/vm_test.go`：两个 literal BOS Name 记录引用相同非空字符数据范围（offset 16、length 4、内容 `name`），完整经过 Lexer → Parser → `object.Convert` → VM，后续 `eq` 结果必须为 true。
+- [x] 明确这属于 Name 值唯一性，不等于可变 Type-5 String 对象共享底层存储；不据此引入字符串 alias cache。
+- [x] 更新 100% parsing roadmap、syntax support、requirements、development status，并归档 Increment 3584 计划。
+- [x] 无生产代码变更、无新增测试文件；继续复用 `vm/vm_test.go`。
+- **状态：IMPLEMENTED / VALIDATION PENDING（90%）；等待用户本地全量测试反馈，忽略 CI。**
+- **整体 LanguageLevel 3 解析 100% 尚未达成。** BOS-10/CORPUS-03 原生外部语料、ROBUST-01 六个持续 fuzz campaign、66 项 PLRM 条款最终闭环仍是开放门槛。
+- Next: 用户反馈本地验证后，继续按 PLRM 规范差异审计；优先真实语法/解析缺口，运行时语义单独追踪。
