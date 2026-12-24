@@ -14406,3 +14406,17 @@
 - Follow-up control-flow tracing caught a second half of the same classification gate: the caller also required `first < 0x80` when setting `atomic`. Removed that redundant ASCII-only restriction; the shared predicate now exclusively decides whether a byte begins a composite/string/binary object.
 - This is necessary for 0xA0–0xFF to enter the atomic-name delimiter path; the predicate-only edit by itself would not have fixed terminator consumption.
 - Corrective source commit: `3552f8825abc42bcdc32fcc4c5bd027895bfdd88`. Validation remains pending.
+
+
+## 2026-12-24 — Increment 3611 verification
+
+- User reports `go test ./... -json -timeout=300s` passed completely after the file-token 0xA0–0xFF high-byte regular-name correction and 96-case regression matrix.
+- Marked Increment 3611 VERIFIED / 100%; no duplicate test run. CI ignored.
+
+
+## 2026-12-24 — Increment 3612: immediate file-token rejection for reserved binary types
+
+- Audited file-form `token` against Lexer `scanBinary` error boundaries. Display PostScript encoded user-name types 147/148 and unassigned binary type bytes 150–159 are rejected immediately by the Lexer and have no payload.
+- Found file-form `scanFileToken` retried parsing after those definitive errors, reading subsequent stream bytes until EOF and potentially closing/draining the file. Added an explicit immediate-error path for only these known no-payload type bytes.
+- Added a 12-case regression matrix in existing `vm/vm_test.go`; each case asserts an error, confirms the file remains open, and verifies the following sentinel byte remains unread.
+- No new test file. Validation pending user report; CI ignored.
