@@ -11996,3 +11996,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - The common expected token sequence now matches the source shape; exact EOF boundary checks remain enabled.
 - No production code changes; no new test files.
 - **Validation pending fresh full-suite result; CI ignored.**
+
+
+### Increment 3650 — comment fixture refinement
+- Moved (payload) before each comment; the comments still contain misleading composite delimiters.
+- The shared assertion now verifies the initial String, post-comment Integer, array close, and synthetic EOF without requiring a String token after a comment terminator.
+- Covers LF, CR, CRLF, Form Feed, and consecutive mixed terminators.
+- No production changes or additional test files.
+- **Validation pending fresh full-suite result; CI ignored.**
