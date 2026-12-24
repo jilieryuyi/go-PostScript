@@ -65,11 +65,9 @@ PLRM §3.2.2 规定：不能解释为数字的 regular-character token 应作为
 - [x] 静态确认 Lexer 不再对 ASCII true / false 做 Boolean 特例分支。
 - [x] 静态确认 Lexer 测试仍有 319 个顶层 Test 函数，原测试入口已改为规范语义断言。
 - [x] 静态确认 Parser 的 ASCII true/false 预期改为可执行 Name，二进制 Boolean 测试仍保留。
-- [ ] 尚未运行 go test ./lexer -count=1。
-- [ ] 尚未运行 Parser 定向测试。
-- [ ] 尚未运行 go test ./... -count=1 -v -timeout 300s。
-- **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。**
+- [x] 用户反馈最新 main 的全量 go test ./... -count=1 -v -timeout 300s 全部通过；未重复执行。
+- **状态：VERIFIED / 100%（Lexer §3.2 审计范围）。**
 
-## 下一步
+## 后续
 
-Increment 3465：Parser Chapter 3 语法与 AST 矩阵审计；在推进之前，先接收并记录本增量的 Lexer/Parser 定向及全量 Go 测试反馈。
+Increment 3465 已完成 Parser Chapter 3 语法与 AST 契约审计，归档于 docs/plans/2026-12-24-parser-chapter3-ast-contract-audit-increment-3465.md。下一项为 Increment 3466：BOS PLRM §3.14 专项审计。
