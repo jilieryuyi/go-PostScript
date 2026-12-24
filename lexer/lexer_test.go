@@ -17549,41 +17549,40 @@ func TestLexASCII85AdjacentDigitPairDomainExhaustive(t *testing.T) {
 				var tuple uint64
 				for _, digit := range encoded {
 					tuple = tuple*85 + uint64(digit-'!')
-					}
+				}
 				source := append([]byte("<~"), encoded...)
 				source = append(source, []byte("~> 9")...)
 				lexer := New(source)
 				token, err := lexer.Next()
-					if tuple > 0xffffffff {
-						var lexErr *LexError
-						if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "32-bit range") {
-							t.Errorf("position %d digits %d,%d tuple %q error = %v, want uint32 overflow", position, first, second, encoded, err)
-						}
-						if lexer.off != len(source)-2 {
-							t.Errorf("position %d digits %d,%d overflow cursor = %d, want %d", position, first, second, lexer.off, len(source)-2)
-						}
-						continue
+				if tuple > 0xffffffff {
+					var lexErr *LexError
+					if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "32-bit range") {
+						t.Errorf("position %d digits %d,%d tuple %q error = %v, want uint32 overflow", position, first, second, encoded, err)
 					}
-					if err != nil {
-						t.Errorf("position %d digits %d,%d tuple %q: %v", position, first, second, encoded, err)
-						continue
+					if lexer.off != len(source)-2 {
+						t.Errorf("position %d digits %d,%d overflow cursor = %d, want %d", position, first, second, lexer.off, len(source)-2)
 					}
-					var want [4]byte
-					binary.BigEndian.PutUint32(want[:], uint32(tuple))
-					got, ok := token.Value.(string)
-					if token.Kind != String || !ok || !bytes.Equal([]byte(got), want[:]) {
-						t.Errorf("position %d digits %d,%d tuple %q = %#v, want bytes % x", position, first, second, encoded, token, want)
-						continue
-					}
-					if token.Text != string(source[:len(source)-2]) ||
-						token.Start.Offset != 0 || token.End.Offset != len(source)-2 ||
-						lexer.off != len(source)-2 {
-						t.Errorf("position %d digits %d,%d token boundary/text mismatch: token=%#v cursor=%d", position, first, second, token, lexer.off)
-					}
-					tail, tailErr := lexer.Next()
-					if tailErr != nil || tail.Kind != Integer || tail.Value != int64(9) {
-						t.Errorf("position %d digits %d,%d following token = %#v / %v, want integer 9", position, first, second, tail, tailErr)
-					}
+					continue
+				}
+				if err != nil {
+					t.Errorf("position %d digits %d,%d tuple %q: %v", position, first, second, encoded, err)
+					continue
+				}
+				var want [4]byte
+				binary.BigEndian.PutUint32(want[:], uint32(tuple))
+				got, ok := token.Value.(string)
+				if token.Kind != String || !ok || !bytes.Equal([]byte(got), want[:]) {
+					t.Errorf("position %d digits %d,%d tuple %q = %#v, want bytes % x", position, first, second, encoded, token, want)
+					continue
+				}
+				if token.Text != string(source[:len(source)-2]) ||
+					token.Start.Offset != 0 || token.End.Offset != len(source)-2 ||
+					lexer.off != len(source)-2 {
+					t.Errorf("position %d digits %d,%d token boundary/text mismatch: token=%#v cursor=%d", position, first, second, encoded, lexer.off)
+				}
+				tail, tailErr := lexer.Next()
+				if tailErr != nil || tail.Kind != Integer || tail.Value != int64(9) {
+					t.Errorf("position %d digits %d,%d following token = %#v / %v, want integer 9", position, first, second, tail, tailErr)
 				}
 			}
 		}
