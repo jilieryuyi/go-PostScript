@@ -14671,6 +14671,15 @@ func FuzzDecodeBinaryObjectSequenceBounds(f *testing.F) {
 	f.Add(byte(131), byte(1), byte(1), []byte{9, 0, 0, 1, 0, 0, 0, 0})
 	f.Add(byte(128), byte(1), byte(0), []byte{5, 0, 0, 1, 0, 0, 0, 0})
 	f.Add(byte(128), byte(2), byte(0), []byte{0, 0, 0, 0, 0, 0, 0})
+	// A multi-object root has no Tag slot: the first record's second byte
+	// must be zero for all four BOS token encodings.
+	for _, typ := range []byte{128, 129, 130, 131} {
+		payload := []byte{
+			1, 1, 0, 0, 0, 0, 0, 0,
+			1, 0, 0, 0, 0, 0, 0, 1,
+		}
+		f.Add(typ, byte(2), byte(0), payload)
+	}
 	f.Add(byte(132), byte(1), byte(0), []byte{0, 0, 0, 0, 0, 0, 0, 0})
 
 	f.Fuzz(func(t *testing.T, typ, topCount, headerKind byte, payload []byte) {
@@ -14690,6 +14699,12 @@ func FuzzDecodeBinaryObjectSequenceBounds(f *testing.F) {
 			little,
 			nil,
 		)
+		if topCount > 1 && len(payload) >= 16 && payload[1] != 0 {
+			if err == nil || !strings.Contains(err.Error(), "object 0 has non-zero unused tag byte") {
+				t.Fatalf("multi-object root with nonzero first-record reserved byte: error = %v, want unused-tag rejection", err)
+			}
+			return
+		}
 		if err != nil {
 			return
 		}
