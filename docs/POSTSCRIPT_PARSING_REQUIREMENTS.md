@@ -181,3 +181,12 @@ Implementation/test references below are verified against the current main-branc
 - Asserts lexical error position and cursor rollback for invalid values. 262,144 encoding/value combinations.
 - Test commits: `62852174f9f1b2744034ff35f03c2a04ab7a109d`, `8cea822b7934b0952e3e25f9597bdc5b8018cb2f`.
 - Await user local full-suite validation; no local Go tests run. CI ignored.
+
+
+
+## Increment 3520 — BOS object-record tag-byte domain
+- Exhaustively tests all 256 possible first-record tag bytes for each of the four BOS encodings; all values are preserved as the sequence tag.
+- Exhaustively tests all 256 subsidiary-record unused-byte values; only zero is valid.
+- Includes positioned lexical-error and cursor rollback assertions. Total 2,048 cases.
+- Await user local full-suite validation. No Go tests run in this increment; CI ignored.
+- Code commit: `01382c4d247c175675317eef5119b8ef95079303`.
