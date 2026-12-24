@@ -11244,3 +11244,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Constructs the exact binary64 overflow midpoint with `math/big`; checks positive/negative largest-finite values, one-integer-below midpoint rounding, midpoint ties, and one-integer-above overflow.
 - Verifies syntactically valid decimal integers promote to correctly rounded Real values or return positioned public Lexer range errors; successful values also preserve token spans and following-token continuity.
 - No production code change and no new test file. Await user local full-suite validation; CI ignored.
+
+
+## Increment 3550 — VERIFIED / 100%
+- User-reported latest-main full `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- Scope: exact binary64 integer-to-real overflow midpoint, both signs, largest finite value, immediately adjacent integer values, exact IEEE-754 bits and positioned public Lexer range errors.
+- Test is in existing `lexer/lexer_test.go`; no production changes or new test files. CI ignored.
+
+## Increment 3551 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexDecimalAndRadixIntegerCommonRangeParity` to existing `lexer/lexer_test.go`.
+- Cross-checks decimal and radix spellings for seven representative values from zero through `math.MaxInt64), including (2^{53}-1), (2^{53}), and (2^{53}+1), across all 35 supported radices (245 pairs).
+- Verifies identical int64 values, public Integer token kinds, exact source text/spans, and EOF. Scope is deliberately limited to the common non-negative int64 domain; it does not assume decimal signed syntax and unsigned radix bit-pattern conversion are interchangeable above that boundary.
+- No production change or new test file. Await user local full-suite validation; CI ignored.
