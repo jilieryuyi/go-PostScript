@@ -15463,3 +15463,11 @@ The initial inventory note overstated the object package production-file count. 
 - Confirmed the script enforces uncached suite execution plus separate exact-100.0% statement coverage checks for all four packages.
 - Attempted to access the GitHub remote from the execution container; `git ls-remote` failed because `github.com` could not be resolved. No source checkout was created, so no Go test, package coverage, or fuzz result is claimed.
 - No production/test changes. CI ignored. Next action remains obtaining a runnable exact-main checkout and driving tests from actual uncovered-block reports.
+
+
+## 2026-12-25 — Increment 3746: repeatable coverage-gate validation
+- Current main baseline at start: `70bf2d2caed5c9152566739a49d4ab82811d5da7`.
+- Re-read the committed four-package `coverage.sh` and ran `sh -n` against its exact content in the local shell environment; syntax validation passed.
+- Confirmed the local execution filesystem has no repository checkout. Although Go 1.23.2 is installed, no project Go test, coverage, or fuzz command can run without source files.
+- No coverage percentages or fuzz outcomes are claimed. No production/test files changed; CI ignored.
+- Next action: secure a runnable checkout of this pinned main revision, run the coverage gate, fix only measured uncovered statements in the existing seven test files, and run Tier-1 fuzz only after all four packages reach 100.0%.
