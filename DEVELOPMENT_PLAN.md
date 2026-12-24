@@ -22005,3 +22005,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; no Go tests run, CI ignored.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
 - Plan: `docs/plans/2026-12-24-bos-character-data-offset-byte-lanes-correction-increment-3528.md`.
+
+
+## Increment 3529 — BOS real Value byte-lane coverage
+- [x] Add exhaustive 256-value coverage for each of four 32-bit Value byte lanes across BOS encodings 128–131.
+- [x] Cover standard IEEE and host-native real byte interpretation, including finite values, signed zero, infinities and NaN patterns.
+- [x] Keep the test adjacent to BOS Integer Value coverage in `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user local full-suite validation; no Go tests run, CI ignored.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
+- Plan: `docs/plans/2026-12-24-bos-real-value-byte-lanes-increment-3529.md`.
