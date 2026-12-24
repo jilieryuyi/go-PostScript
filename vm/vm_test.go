@@ -89062,6 +89062,61 @@ func TestExecuteWithOptionsDispatchesErrordictHandler(t *testing.T) {
 	if err != nil || gotResult.Kind != object.IntegerKind || gotResult.Value != int64(3476) { t.Fatalf("handler result = %#v, %v; want 3476", gotResult, err) }
 }
 
+// TestExecuteWithOptionsErrordictStopUnwindsHandlerAndAllowsRedispatch verifies
+// that stop can unwind an errordict handler through an enclosing stopped scope
+// without leaving the per-execution handler guard set for the next error.
+func TestExecuteWithOptionsErrordictStopUnwindsHandlerAndAllowsRedispatch(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 96)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 48)
+	if err != nil {
+		t.Fatal(err)
+	}
+	errordictObject, found, err := context.SystemDictionary.Get(object.Object{Kind: object.LiteralNameKind, Value: "errordict"})
+	if err != nil || !found {
+		t.Fatalf("lookup errordict: found=%v err=%v", found, err)
+	}
+	errordict := errordictObject.Value.(*object.Dictionary)
+	handler := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: "stop", Executable: true},
+	}}
+	if err := errordict.Put(object.Object{Kind: object.LiteralNameKind, Value: "undefined"}, handler); err != nil {
+		t.Fatal(err)
+	}
+	stoppedFailure := func(name string) []object.Object {
+		return []object.Object{
+			{Kind: object.ProcedureKind, Children: []object.Object{
+				{Kind: object.NameKind, Value: name, Executable: true},
+			}},
+			{Kind: object.NameKind, Value: "stopped", Executable: true},
+		}
+	}
+	objects := append(stoppedFailure("missing-increment-3477-stop-first"),
+		stoppedFailure("missing-increment-3477-stop-second")...)
+	if err := interpreter.ExecuteWithOptions(&object.Program{Objects: objects}, ExecuteOptions{DispatchErrorHandlers: true}); err != nil {
+		t.Fatalf("ExecuteWithOptions with stop-unwinding handlers: %v", err)
+	}
+	if context.OperandStack.Len() != 4 {
+		t.Fatalf("operand depth = %d, want two recovered names and two stopped results", context.OperandStack.Len())
+	}
+	wantNames := []string{"missing-increment-3477-stop-first", "missing-increment-3477-stop-second"}
+	for index, wantName := range wantNames {
+		name, peekErr := context.OperandStack.At(index * 2)
+		if peekErr != nil || name.Kind != object.NameKind || name.Value != wantName {
+			t.Fatalf("recovered operand %d = %#v, %v; want executable name %q", index, name, peekErr, wantName)
+		}
+		stopped, peekErr := context.OperandStack.At(index*2 + 1)
+		if peekErr != nil || stopped.Kind != object.BooleanKind || stopped.Value != true {
+			t.Fatalf("stopped result %d = %#v, %v; want true", index, stopped, peekErr)
+		}
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("stop-unwound handlers left %d execution entries", interpreter.ExecutionStack.Len())
+	}
+}
+
 // TestExecuteWithOptionsErrordictHandlerFailureDoesNotRecurse verifies that a
 // failing handler is not dispatched recursively and that both errors survive.
 func TestExecuteWithOptionsErrordictHandlerFailureDoesNotRecurse(t *testing.T) {
