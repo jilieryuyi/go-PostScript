@@ -18908,3 +18908,47 @@ func TestLexAmbiguousDelimiterPrefixTruncationAndRecovery(t *testing.T) {
 
 
 
+
+ 
+func TestLexHomogeneousNumberArrayPayloadLineEndings(t *testing.T) {
+	tests := []struct {
+		name       string
+		payload    []byte
+		wantLine   int
+		wantColumn int
+	}{
+		{
+			name:       "crlf-inside-opaque-payload",
+			payload:    []byte{'\r', '\n', 0, 0},
+			wantLine:   2,
+			wantColumn: 3,
+		},
+		{
+			name:       "crlf-split-at-payload-boundary",
+			payload:    []byte{1, 2, 3, '\r'},
+			wantLine:   2,
+			wantColumn: 1,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte{149, 0, 0, 1}
+			source = append(source, tt.payload...)
+			source = append(source, '\n', 'x')
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != HomogeneousNumberArray {
+				t.Fatalf("tokens = %#v", tokens)
+			}
+			next := tokens[1]
+			if next.Kind != Name || next.Value != "x" {
+				t.Fatalf("following token = %#v, want name x", next)
+			}
+			if next.Start.Line != tt.wantLine || next.Start.Column != tt.wantColumn {
+				t.Fatalf("following token starts at %+v, want line %d column %d", next.Start, tt.wantLine, tt.wantColumn)
+			}
+		})
+	}
+}
