@@ -15,6 +15,8 @@
 - [x] 将 `undefinedresult` 加入标准 systemdict `/errordict`，默认 handler 继续使用标准 `stop` procedure。
 - [x] 更新既有 errordict 初始化测试，验证容量、键集合和 handler 类型。
 - [x] 在既有 `vm/vm_test.go` 增加实际 atan 调用回归，验证错误分类、operand 原子性及 errordict 可见性；不新增测试文件。
+- [x] 静态复核确认 atan 诊断文本与原实现完全一致；分类通过 sentinel unwrap 暴露，失败 operands 不被消费。
+- [x] 静态复核确认 errordict 容量、初始化键集合与初始化回归测试均同步扩展为 9 项。
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；忽略 CI 结果，不重复执行用户已反馈通过的测试。
 
 ## 文件范围
@@ -25,7 +27,7 @@
 - `vm/vm_test.go`
 - `DEVELOPMENT_PLAN.md`
 
-**状态：IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING（约 90%）。**
+**状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 95%）。**
 
 ## 验收标准
 
