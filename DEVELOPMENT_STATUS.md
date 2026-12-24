@@ -11845,10 +11845,19 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - User reports go test ./... -json -timeout=300s passed completely on current main; CI ignored.
 
 
-## Increment 3629 — IMPLEMENTED / VALIDATION PENDING (90%)
+## Increment 3629 — VERIFIED / 100%
 
 - Added TestConvertBOSArrayIdentityIncludesOwningSequence to existing object/object_test.go.
 - Verifies equal offsets and lengths in distinct BOS sequence objects yield distinct runtime Array identities with independent values.
 - No production change and no new test file.
 - Plan: docs/plans/2026-12-24-object-bos-array-identity-owning-sequence-increment-3629.md.
+- User reports go test ./... -json -timeout=300s passed completely on current main; CI ignored.
+
+
+## Increment 3630 — IMPLEMENTED / VALIDATION PENDING (90%)
+
+- Added TestArraySliceSharesElementsAndCapsCapacity to existing object/dictionary_test.go.
+- Verifies slice writes alias parent storage while the slice's clipped capacity prevents append from overwriting the parent's trailing element or changing its length.
+- No production change and no new test file.
+- Plan: docs/plans/2026-12-24-object-array-slice-capacity-isolation-increment-3630.md.
 - Await user-reported full-suite validation; CI ignored.
