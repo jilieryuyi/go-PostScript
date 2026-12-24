@@ -23008,3 +23008,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported `go test ./... -json -timeout=300s` for this revision.
 - Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.
 - Plan archive: `docs/plans/2026-12-24-exhaustive-file-binary-token-frame-lengths-increment-3614.md`.
+
+
+### Increment 3614 validation feedback — regression fixture correction
+
+- User-reported full-suite run exposed one failure in the earlier invalid homogeneous-array regression: representation byte 2 is valid (32-bit big-endian fixed-point with scale 2), so the test fixture did not encode an invalid token.
+- Corrected the fixture to representation byte 50, which is outside all supported representation ranges and is rejected by Lexer.
+- No production-code behavior change. Await a fresh user-reported full-suite run before marking Increment 3614 verified.
