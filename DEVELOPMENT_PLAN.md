@@ -678,3 +678,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add only tests justified by the measured blocks to the existing seven package test files; do not create extra test files.
 - [ ] After all four packages reach exactly 100.0%, run ./fuzz-tier1.sh on the same clean main revision and retain campaign output.
 - **Status: COVERAGE/FUZZ COMMANDS VERIFIED; EXECUTION ENVIRONMENT STILL UNAVAILABLE.** No code or test changes are justified without measured coverage output. CI ignored.
+
+
+## Increment 3741 — fresh checkout retry and regression checkpoint (2026-12-25)
+- [x] Reconciled the starting main HEAD: 1f7030363d851cf69d9b1c6490a77c4a9baef46a.
+- [x] Recorded the latest user report that go test ./... -json -timeout=300s passed all tests; it is user-reported and does not substitute for the dedicated coverage gate.
+- [x] Checked the local runtime for an existing go-PostScript checkout; none was present.
+- [x] Retried a fresh shallow clone of main from GitHub. It failed before checkout with "Could not resolve host: github.com"; no source files were available locally to execute.
+- [x] Confirmed the repository declares Go 1.22 and the runtime has Go 1.23.2, but a compiler version alone cannot run package tests without the source checkout.
+- [ ] Obtain an executable checkout of the exact main revision and run coverage.sh; record actual lexer/object/parser/vm percentages and uncovered blocks.
+- [ ] Add measured-gap tests only to the existing seven package test files, preserving module-level test consolidation.
+- [ ] After all four packages pass at exactly 100.0%, run all six Tier-1 fuzz campaigns using fuzz-tier1.sh.
+- **Status: USER-REPORTED FULL SUITE PASS / CHECKOUT NETWORK BLOCKER REPRODUCED / COVERAGE AND FUZZ NOT MEASURED.** No production/test code changed. CI ignored.
