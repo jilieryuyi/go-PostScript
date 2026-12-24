@@ -18447,3 +18447,29 @@ func TestLexDecimalGrammarMalformedCrossProductRemainsName(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexRadixCandidateEndingInHexExponentLettersIsValid verifies that e/E
+// are ordinary radix digits in base 16, not decimal exponent markers.
+func TestLexRadixCandidateEndingInHexExponentLettersIsValid(t *testing.T) {
+	for _, tt := range []struct {
+		source string
+		want   int64
+	}{
+		{source: "16#FFe2", want: 65506},
+		{source: "16#FF E2", want: 65535},
+		{source: "16#1E", want: 30},
+		{source: "16#1e", want: 30},
+	} {
+		t.Run(tt.source, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("All(%q): %v", tt.source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Integer || tokens[0].Value != tt.want ||
+				tokens[0].Text != strings.Split(tt.source, " ")[0] || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want radix Integer(%d) and EOF", tokens, tt.want)
+			}
+		})
+	}
+}
