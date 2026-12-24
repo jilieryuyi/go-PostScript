@@ -18992,7 +18992,7 @@ func TestLexBinaryIntegerAfterCommentTerminators(t *testing.T) {
 		{name: "LF", terminator: "\n", wantLine: 2, wantColumn: 1},
 		{name: "CR", terminator: "\r", wantLine: 2, wantColumn: 1},
 		{name: "CRLF", terminator: "\r\n", wantLine: 2, wantColumn: 1},
-		{name: "FormFeed", terminator: "\f", wantLine: 1, wantColumn: 12},
+		{name: "FormFeed", terminator: "\f", wantLine: 1, wantColumn: 11},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			prefix := []byte("% ignored" + tc.terminator)
