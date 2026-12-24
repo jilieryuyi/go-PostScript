@@ -50,5 +50,5 @@
 - [ ] Wait for user-reported local full Go test result after this new Parser regression; earlier passing feedback predates this change.
 - [ ] Continue search only if a concrete source can establish original bytes, author/source and redistribution rights; do not overstate external BOS corpus.
 
-**Current progress: 75% (source audit + reference-vector integration implemented; local test validation pending).**
+**Current progress: 67% (source audit + reference-vector integration implemented; local test validation pending).**
 **Real external BOS documents: 0. Reference vectors: 1.**
