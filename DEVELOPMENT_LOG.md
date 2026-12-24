@@ -14016,3 +14016,10 @@
 - Continued PLRM §3.2 numeric-token audit with exhaustive radix digit classification: every base 2 through 36 crossed with every digit value 0 through 35, plus invalid base boundaries.
 - Added `TestLexRadixDigitDomainExhaustive` to the existing `lexer/lexer_test.go`; validates valid radix integer values, out-of-base spellings as names, token source spans and following-token continuity.
 - Test commit: `72371a4d8f42bad92f9dc2014c85a4d585dbcad7`. No production changes and no new test file. Await local full-suite validation; CI ignored.
+
+
+## 2026-12-24 — Increment 3546 verification and Increment 3547 radix value boundaries
+- User reported the full local `go test ./... -count=1 -v -timeout 300s` suite passed. Marked Increment 3546 verified within its documented radix digit-domain scope; no duplicate execution and no CI evidence used.
+- Continued PLRM §3.2 radix integer audit with boundary values across every supported base: uint64 max−1 and uint64 max with leading zeroes.
+- Added `TestLexRadixUint64BoundaryWithLeadingZeroes` to existing `lexer/lexer_test.go`; checks parse values, token metadata and following-token continuity for 70 cases. No production code changes or new test file.
+- Test commit: `a9ffdda34f1a02c3fc98e553a18874a143058404`. Await local full-suite validation; CI ignored.
