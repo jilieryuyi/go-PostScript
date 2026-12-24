@@ -15096,3 +15096,13 @@ The initial inventory note overstated the object package production-file count. 
 - CI results remain explicitly excluded.
 - The primary next step remains obtaining an executable checkout of current `main`, running the coverage gate, and adding targeted tests to existing module test files based on actual uncovered blocks.
 - No production/test source changes; no coverage percentages claimed.
+
+
+
+## 2026-12-25 — Coverage execution checkpoint after increment 3708
+- Reconfirmed the starting `main` HEAD as `d27076fb4efb29bfae9fe09c0a117faaf1738c38`; this checkpoint's documentation commits are recorded separately by GitHub.
+- Inspected `coverage.sh`: it runs the repository suite and independent 100.0% statement-coverage checks for Lexer, Object, Parser, and VM, with function and zero-count source-range diagnostics.
+- Attempted a fresh shallow clone for local execution; it failed because this execution environment cannot resolve `github.com`.
+- No Go tests, shell syntax check, coverprofile generation, fuzzing, or vet command ran. No production or test source was changed.
+- The user's reported full-suite pass remains accepted as user-reported evidence only; it does not establish package coverage.
+- Next step: obtain an executable checkout, run `sh -n coverage.sh` and `./coverage.sh`, then target measured uncovered blocks while keeping same-module tests together. CI results ignored; no coverage percentage claimed.
