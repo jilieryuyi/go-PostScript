@@ -427,3 +427,7 @@
 - Exhaustive token-span tests now locate the closing marker using the last `~>` occurrence, because the opening `<~` plus a first payload digit `>` can otherwise look like `~>`.
 - Literal String post-line-ending integer column assertions corrected to column 4.
 - Commit `50b918af`; await user local validation.
+
+
+## ASCII85 boundary oracle hardening
+Expected token ends in exhaustive fixtures are now derived from their fixed trailing integer suffixes rather than delimiter searches. This removes ambiguity from payload bytes that resemble marker fragments. Commit `4a99737a`; local verification pending.
