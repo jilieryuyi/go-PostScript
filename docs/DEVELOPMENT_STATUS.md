@@ -11042,3 +11042,21 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
 - Plan: `docs/plans/2026-12-25-mixed-ascii-ghostscript-bos-increment-3657.md`.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+## Increment 3656 — VERIFIED / 100%
+- [x] User reported `go test ./... -json -timeout=300s` passed completely.
+- [x] All 48 Lexer name/delimiter combinations validated in existing `lexer/lexer_test.go`.
+- [x] CI ignored.
+
+## Increment 3657 — VERIFIED / 100%
+- [x] User reported `go test ./... -json -timeout=300s` passed completely.
+- [x] Ghostscript 10.05.1 big-/little-endian 74-byte BOS vectors validated between ASCII prefix/suffix using public `ParseSource`.
+- [x] MIX-01 traceability updated; CORPUS-03 explicitly remains open.
+- [x] Existing `parser/parser_test.go` reused; no production changes or new test files. CI ignored.
+
+## Increment 3658 — CORPUS-03 evidence re-audit
+- [x] Repeated targeted web/GitHub search for public PS/EPS documents containing native BOS and for `writeobject`, `printobject`, and `setobjectformat` references.
+- [x] Reviewed PLRM Third Edition BOS and structured-output definitions; distinguished generator implementation from document evidence.
+- [x] No qualifying redistributable external BOS document found; do not inflate corpus counts with generated vectors or implementation code.
+- [ ] Await discovery of a qualifying original document with bytes, provenance and redistributable rights.
+- **Status: OPEN / BLOCKED ON EXTERNAL EVIDENCE / 90%.**
