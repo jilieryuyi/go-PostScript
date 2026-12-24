@@ -795,7 +795,7 @@ func operatorDiv(c *ExecutionContext) error {
 		return fmt.Errorf("vm: div requires integer or real operands")
 	}
 	if r == 0 {
-		return fmt.Errorf("vm: division by zero")
+		return postScriptLanguageError(ErrUndefinedResult, "vm: division by zero")
 	}
 	return binaryNumeric(c, "div", false)
 }
