@@ -21997,3 +21997,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Test now computes native-real scale-zero expected bits with `binary.NativeEndian.Uint32(record[4:8])` for token types 130 and 131.
 - Fix commit: `f1d0dafc9319b245a830cc94480e5e0d7ae5cc07`.
 - Await fresh full-suite feedback; do not treat earlier passing run as validation of this correction.
+
+## Increment 3528 — BOS character-data offset byte-lane fixture correction
+- [x] Correct the exhaustive offset test: valid offsets 8–24 derive object-record count from floor(offset/8), rather than requiring all three fixture records.
+- [x] Distinguish offsets 0–7 (no complete top-level record) from offsets beyond the payload (out-of-bounds character data).
+- [x] Preserve four BOS encodings, three character-data object types, all four byte lanes, and boundary patterns; no production changes or new test file.
+- [ ] Await user local full-suite validation; no Go tests run, CI ignored.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
+- Plan: `docs/plans/2026-12-24-bos-character-data-offset-byte-lanes-correction-increment-3528.md`.
