@@ -50415,8 +50415,8 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 		t.Errorf("manifest counts disagree: entries external=%d reconstructed=%d references=%d; counts=%#v",
 			externalDocuments, reconstructedSamples, referenceVectors, manifest.Counts)
 	}
-	if externalDocuments != 2 || reconstructedSamples != 1 || referenceVectors != 1 {
-		t.Errorf("corpus inventory = external %d, reconstructed %d, references %d; want 2/1/1",
+	if externalDocuments != 2 || reconstructedSamples != 1 || referenceVectors != 2 {
+		t.Errorf("corpus inventory = external %d, reconstructed %d, references %d; want 2/1/2",
 			externalDocuments, reconstructedSamples, referenceVectors)
 	}
 }
