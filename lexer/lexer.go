@@ -521,11 +521,11 @@ func hexValue(b byte) byte {
 func parseNumber(s string) (any, bool) {
 	if strings.Contains(s, "#") {
 		parts := strings.Split(s, "#")
-		if len(parts) != 2 || !decimalDigits(parts[0]) || parts[1] == "" {
+		if len(parts) != 2 || parts[1] == "" {
 			return nil, false
 		}
-		base, err := strconv.Atoi(parts[0])
-		if err != nil || base < 2 || base > 36 {
+		base, ok := parseRadixBase(parts[0])
+		if !ok {
 			return nil, false
 		}
 		if !radixDigits(parts[1], base) {
@@ -565,16 +565,34 @@ func parseNumber(s string) (any, bool) {
 	return real, true
 }
 
+// parseRadixBase parses a decimal radix prefix without overflowing on
+// arbitrarily many leading zeroes. Only values in the PostScript range 2..36
+// are accepted.
+func parseRadixBase(s string) (int, bool) {
+	if !decimalDigits(s) {
+		return 0, false
+	}
+	base := 0
+	for i := 0; i < len(s); i++ {
+		digit := int(s[i] - '0')
+		if base > 3 || (base == 3 && digit > 6) {
+			return 0, false
+		}
+		base = base*10 + digit
+	}
+	return base, base >= 2 && base <= 36
+}
+
 // numericSyntax reports whether a token has PostScript numeric spelling,
 // independent of whether its value fits the implementation's numeric range.
 func numericSyntax(s string) bool {
 	if strings.Contains(s, "#") {
 		parts := strings.Split(s, "#")
-		if len(parts) != 2 || !decimalDigits(parts[0]) {
+		if len(parts) != 2 {
 			return false
 		}
-		base, err := strconv.Atoi(parts[0])
-		return err == nil && base >= 2 && base <= 36 && radixDigits(parts[1], base)
+		base, ok := parseRadixBase(parts[0])
+		return ok && radixDigits(parts[1], base)
 	}
 	if strings.ContainsAny(s, ".eE") {
 		return realSyntax(s)
