@@ -11653,3 +11653,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Reused existing `vm/vm_test.go`; no test file added.
 - Validation pending user report for this new revision. CI ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING (80%).**
+
+
+## Increment 3608 — verified
+
+- User reports `go test ./... -json -timeout=300s` passed completely after expanding the regular high-byte test to all 96 bytes 0xA0–0xFF. Accepted without rerunning.
+- Increment 3608 VERIFIED / 100%.
+
+## Increment 3609 — string-token delimiter matrix
+
+- Extended `TestTokenOperatorScansOnePostScriptObject` in existing `vm/vm_test.go` to cover consumption of closing `)` and `>`, plus preservation of opening `<`, `[`, `{`, `/` and comment `%` delimiters.
+- No new test file. Validation pending user report for this revision. CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING (80%).**
