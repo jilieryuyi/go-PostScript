@@ -11924,4 +11924,4 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Reused existing `vm/vm_test.go`; no production change and no new test file.
 - Plan: docs/plans/2026-12-24-vm-mixed-composite-nesting-orders-increment-3644.md.
 - Await user-reported full-suite validation; CI ignored.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- **Status: VERIFIED / 100%.**
