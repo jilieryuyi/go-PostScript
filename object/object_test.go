@@ -31934,6 +31934,16 @@ func TestFileNilReceiverPublicAPISafety(t *testing.T) {
 	file.MarkEOFOrigin("readline")
 	file.MarkReadLineErrorRecovery()
 
+	if n, err := file.Read(nil); n != 0 || err == nil {
+		t.Fatalf("nil Read(empty) = %d, %v; want 0 and error", n, err)
+	}
+	if n, err := file.Write(nil); n != 0 || err == nil {
+		t.Fatalf("nil Write(empty) = %d, %v; want 0 and error", n, err)
+	}
+	if n, err := file.WriteDiscardingUnread(nil); n != 0 || err == nil {
+		t.Fatalf("nil WriteDiscardingUnread(empty) = %d, %v; want 0 and error", n, err)
+	}
+
 	var one [1]byte
 	if n, err := file.Read(one[:]); n != 0 || err == nil {
 		t.Fatalf("nil Read = %d, %v; want 0 and error", n, err)
