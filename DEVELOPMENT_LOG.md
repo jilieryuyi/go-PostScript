@@ -14321,3 +14321,12 @@
 - Rechecked structured-output tag semantics: only the one-element top-level object carries the tag byte; subsidiary and other unused bytes remain zero. Tag 250 error reporting and 250–255 application reservations are not treated as syntax-parser validity rules.
 - No confirmed binary representation mismatch; no production code or tests changed. Recorded runtime-only boundaries (setobjectformat, BOS immediate execution/allocation mode, dynamic immediate-name dictionary lookup) separately from parser syntax.
 - Scoped §3.14 representation desk audit complete; CORPUS-03 and ROBUST-01 remain open. Next increment continues the remaining scanner-mode and whole-PLRM syntax audit.
+
+
+## 2026-12-24 — Increment 3605: Form Feed comment boundary in string token
+
+- Continued PLRM scanner-boundary review and compared the core Lexer, file-form `token`, and string-form `token` binary-prefix detection.
+- Found that `hasBinaryTokenPrefix` skipped a comment until CR/LF but did not stop at Form Feed. This diverged from PostScript comment termination and could cause a binary token after FF to be treated as ASCII for delimiter-consumption purposes.
+- Updated `vm/operator.go` to stop comment scanning at FF.
+- Added `TestTokenStringBinaryTokenAfterFormFeedCommentPreservesDelimiter` in the existing `vm/vm_test.go`. It checks binary int32 value 42 and verifies the closing delimiter remains at the start of the string remainder.
+- No new test file. The user's full-suite pass report predates this change; request targeted and full-suite validation for this revision. CI ignored.
