@@ -10452,3 +10452,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 沿用 21 次外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
 - 复用 `vm/vm_forall_stop_regression_test.go`，不新增测试文件或 fixture，不修改生产代码；静态检查通过，测试声明总数 430。
 - 等待用户全量 Go 测试反馈；CI 结果忽略。
+
+
+## Increment 3458 — IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%
+- 合并 VM Forall/Stop continuation 测试中第 519–525 个目标的重复数组 fixture：单一 517 项源数组，7 个原有测试函数保留独立名称与独立执行。
+- 各测试分别传入目标值 5709、5720、5731、5742、5753、5764、5775，以及源数组前缀长度 511–517。
+- 公共 helper 保留原执行结构与全部栈/资源清理断言；未新增测试文件、未修改生产代码。
+- 文件由 57,406 bytes 缩减至 9,786 bytes；静态检查完成，Go 运行时验证待用户反馈。CI 忽略。
