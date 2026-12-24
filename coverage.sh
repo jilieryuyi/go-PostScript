@@ -1,5 +1,5 @@
 #!/bin/sh
-# Run the complete test suite and enforce independent Lexer / Parser coverage.
+# Run the complete test suite and enforce independent coverage for all language packages.
 # Coverage profiles are temporary and are removed on exit.
 
 set -eu
@@ -42,6 +42,8 @@ check_package() {
 }
 
 check_package ./lexer "$tmp_dir/lexer.cover"
+check_package ./object "$tmp_dir/object.cover"
 check_package ./parser "$tmp_dir/parser.cover"
+check_package ./vm "$tmp_dir/vm.cover"
 
-printf '\n%s\n' 'All tests passed; Lexer and Parser statement coverage are both 100.0%.'
+printf '\n%s\n' 'All tests passed; Lexer, Object, Parser, and VM statement coverage are all 100.0%.'
