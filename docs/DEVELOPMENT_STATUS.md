@@ -10737,3 +10737,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Checks all positive lengths, -1 unsigned non-literal system-name sentinel, and all reserved zero/negative values.
 - Code commit: `3dcae1470a602ce68cd6d38b6a32f01925bab8ac`; plan commit: `3ddb5e4542f362c62b40ff5b9f02be1608cf0abc`.
 - Await user local full-suite validation; CI ignored.
+
+
+### Regression correction — Increment 3514
+- Fixed Type 6 boundary test fixture offsets: positive names point to payload offset 8; -1 sentinel retains unsigned index 0xfedcba98.
+- The reported 16 failures were all positive-length boundary cases; invalid test data pointed outside the sequence. No production decoder change.
+- Fix commit: `903d14d500e4124eab707c5bf40db22a2a63be7d`.
+- Validation pending user local full-suite feedback.
