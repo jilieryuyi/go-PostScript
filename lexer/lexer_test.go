@@ -18952,3 +18952,30 @@ func TestLexHomogeneousNumberArrayPayloadLineEndings(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexCommentTerminatorsHideCompositeDelimiters(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		terminator string
+	}{
+		{name: "LF", terminator: "\n"},
+		{name: "CR", terminator: "\r"},
+		{name: "CRLF", terminator: "\r\n"},
+		{name: "FormFeed", terminator: "\f"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := []byte("% ] } >> [ { << " + tc.terminator + "42")
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("lex comment terminated by %s: %v", tc.name, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Integer || tokens[0].Value != int64(42) || tokens[1].Kind != EOF {
+				t.Fatalf("tokens after %s comment = %#v, want Integer(42), EOF", tc.name, tokens)
+			}
+			if got, want := tokens[0].Start.Offset, len(source)-2; got != want {
+				t.Errorf("integer starts at byte %d, want %d", got, want)
+			}
+		})
+	}
+}
