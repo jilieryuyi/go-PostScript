@@ -655,3 +655,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] After all four packages reach 100.0%, run the six configured Tier-1 fuzz campaigns and retain their local output.
 - **Status: COVERAGE GATE AND TEST ORGANIZATION CONFIRMED / NO TRACKED COVERAGE EVIDENCE / EXECUTION BLOCKED.**
 - No source/test changes in this increment. The current environment still has no repository checkout and prior GitHub clone attempts failed on DNS resolution. Do not claim independent Go test, coverage, or fuzz execution. CI ignored.
+
+
+## Increment 3739 — exact-main execution retry and next-step gate (2026-12-25)
+- [x] Reconciled main HEAD at the start of this increment: bca9cf33db77c68eb72b729f529c49d9c8e88b8d.
+- [x] Re-read coverage.sh and fuzz-tier1.sh from main. The coverage gate already checks all four language packages at exactly 100.0%; the fuzz runner preflights and runs the six declared Lexer/Parser targets sequentially with main/HEAD/worktree guards.
+- [x] Recorded the user's latest report that go test ./... -json -timeout=300s passes all tests.
+- [x] Retried a shallow clone of main to obtain an executable checkout; it failed before checkout because github.com DNS could not be resolved.
+- [ ] Obtain a runnable checkout of the exact main HEAD and execute coverage.sh; capture all four real percentages and uncovered source blocks.
+- [ ] Add only tests justified by those source blocks to the existing package test files.
+- [ ] Once all four packages pass exact 100.0%, execute fuzz-tier1.sh and retain the six campaign outputs.
+- **Status: GATES AUDITED / USER-REPORTED FULL SUITE PASS / RUNTIME COVERAGE BLOCKED BY CHECKOUT NETWORK.** No production or test code changed; CI ignored.
