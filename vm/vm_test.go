@@ -32940,6 +32940,33 @@ func TestTokenFileReservedBinaryTypesFailWithoutConsumingFollowingInput(t *testi
 	}
 }
 
+func TestTokenFileInvalidBinaryPayloadStopsAtFrameBoundary(t *testing.T) {
+	cases := []struct {
+		name string
+		token []byte
+	}{
+		{name: "invalid boolean", token: []byte{141, 2}},
+		{name: "invalid fixed point representation", token: []byte{137, 48}},
+		{name: "invalid homogeneous array representation", token: []byte{149, 2, 0, 0}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := append(append([]byte(nil), tc.token...), 'x', ' ')
+			file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
+			if err != nil { t.Fatal(err) }
+			if _, found, scanErr := scanFileToken(file); scanErr == nil || found {
+				t.Fatalf("scanFileToken() = found %v, err %v; want invalid binary payload error", found, scanErr)
+			}
+			if file.IsClosed() { t.Fatal("file closed after a complete invalid binary token") }
+			var next [1]byte
+			n, readErr := file.Read(next[:])
+			if readErr != nil || n != 1 || next[0] != 'x' {
+				t.Fatalf("next byte = %q, n=%d, err=%v; want untouched 'x'", next[:n], n, readErr)
+			}
+		})
+	}
+}
+
 func TestTokenFileCommentTerminatesAtFormFeed(t *testing.T) {
 	file, err := object.NewFile(strings.NewReader("% comment\f42 tail"), nil, nil, object.FileReadOnly)
 	if err != nil {
