@@ -11355,3 +11355,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Reused `lexer/lexer_test.go`; no production changes or new test files.
 - Test commits: `e3b012d111becde5f079cadbf41d5f42ba95e76e`, `e7098cf7a8c4c61193b50959c9adaa77d9fb8508`.
 - Await user local full-suite feedback; CI ignored.
+
+
+## Increment 3558 — VERIFIED / 100%
+- User-reported latest-main `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- Added exhaustive 0..255 top-level first-byte dispatch coverage.
+- Test commits: `e3b012d111becde5f079cadbf41d5f42ba95e76e`, `e7098cf7a8c4c61193b50959c9adaa77d9fb8508`.
+
+## Increment 3559 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexMultiByteDelimiterPrefixMatrix` for `<<`, `>>`, `<~`, `//`, empty ASCII85, ASCII85 zero tuple, and triple-slash splitting.
+- Added `TestLexAmbiguousDelimiterPrefixTruncationAndRecovery` for `<`, `<~`, `>`, `<<<`, and `>>>>`.
+- Assertions cover token kind/value, exact source text, byte spans, EOF positions, and error classification after any valid prefix token.
+- Reused `lexer/lexer_test.go`; no production changes or new test files.
+- Test commits: `4941d98caf446e0f96806fb6fef68b5cb7a5d753`, `dd3b03ff1db5c9e02345d02d1075f89f588070c1`.
+- Await user local full-suite feedback; CI ignored.
