@@ -81094,7 +81094,9 @@ func TestStopOnFiveHundredAndFourteenthElementInsideSixLevelNestedArrayForallPre
 			{Kind: object.NameKind, Value: "stop", Executable: true},
 		}},
 		{Kind: object.NameKind, Value: "if", Executable: true},
-		{Kind: object.NameKind, Value: "pop", Executable: true},innerSourceValues := []int64{
+		{Kind: object.NameKind, Value: "pop", Executable: true},
+	}}
+	innerSourceValues := []int64{
 		11, 22, 33, 44, 55, 66, 77, 88, 99, 110, 121, 132, 143, 154, 165, 176,
 		187, 198, 209, 220, 231, 242, 253, 266, 275, 286, 297, 308, 319, 330, 341, 352,
 		363, 374, 385, 396, 407, 418, 429, 440, 451, 462, 473, 484, 495, 506, 517, 528,
