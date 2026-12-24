@@ -516,3 +516,33 @@ This is a real interpreter/scanner-context semantic limitation, but it is not a 
 - No syntax/AST/object-conversion defect was established in the audited §3.3 representation rules; no production code or redundant tests were added.
 - The §3.12.2 environment-dependent immediate-binding behavior is explicitly recorded as a separate VM/interpreter gap.
 - This closes only the scoped object-attribute/name-representation desk audit. Continue with the PLRM §3.14 production-by-production binary encoding cross-check, while keeping CORPUS-03 and ROBUST-01 open.
+
+
+## Increment 3604 — PLRM §3.14 binary-token/BOS representation audit
+
+Normative cross-check: PLRM Third Edition §3.14.1 Tables 3.25–3.26 and Figure 3.2 (pp. 158–162), §§3.14.2–3.14.4 (pp. 163–170), and §3.14.6 structured-output tag rules (pp. 173–174).
+
+### Binary Token findings
+
+- Types 132–136: signed 32/16/8-bit integer payloads and big-/little-endian selection match Table 3.25. Existing tests cover all 16-bit and 8-bit payloads, signed endpoints and deterministic broad 32-bit samples; the full 32-bit integer domain is not claimed exhaustive.
+- Type 137: selector ranges are exactly 0–31 (32-bit BE fixed point), 32–47 (16-bit BE), 128–159 (32-bit LE), and 160–175 (16-bit LE). Scale is respectively r, r−32, r−128, or r−160; two's-complement payload and scale-zero integer result match §3.14.1. All 256 selector bytes are classified by existing tests.
+- Types 138–140: IEEE binary32 BE/LE and host-native binary32 match Table 3.25; existing vectors cover signed zero, infinities, NaN, subnormal/normal transitions and finite extrema.
+- Type 141 accepts only 0/1; types 142–144 use unsigned 8-/16-bit lengths and opaque literal payload bytes; types 145/146 use one-byte literal/executable system-name indices. Existing tests cover complete boolean and 8-bit string-byte domains, string length boundaries/truncation, and all system-name index bytes.
+- Types 147/148 remain Display PostScript extensions and are explicitly excluded; 150–159 are unassigned and rejected. This matches the PLRM Third Edition LanguageLevel 3 boundary.
+- Type 149: representation selector ranges 0–49 and 128–177 match Table 3.26, including BE/LE fixed-point, IEEE real and native real variants; element count is unsigned 16-bit with byte order selected by r<128 vs r>=128; payload width is 2 or 4 bytes per element. Scanner result is a literal array, and scale-zero representations 0, 32, 128 and 160 produce integers. Existing tests classify all 256 selector values and cover count byte order, representative payloads, truncation and Parser materialization.
+
+### Binary Object Sequence findings
+
+- Header parsing matches the 4-byte normal header and 8-byte extended header: normal top-level count is one byte; zero selects extended form, where the count is 16-bit and total sequence size is 32-bit. The declared total includes the header. Token types 128–131 select BE/LE and IEEE/native real combinations as specified.
+- Object records are 8 bytes; high bit of byte 0 is the executable attribute and low 7 bits are the type. Byte 1 is unused and zero except for the structured-output tag on a one-element top-level sequence. The tag is metadata; §3.14.6 reserves 250–255 (250 currently defined for error reporting), but parser preservation is intentionally distinct from implementing structured-output error handling.
+- Table 3.27 object types and field rules were rechecked: Null (0), Integer (1), Real (2), Name (3), Boolean (4), String (5), Immediately Evaluated Name (6), Array (9), Mark (10); undefined codes and nonzero unused fields are rejected. BOS real length 0 selects IEEE/native binary32; 1–31 selects signed 32-bit fixed point; larger values are invalid.
+- Name lengths are signed 16-bit: positive values address character data, -1 selects an unsigned 32-bit system-name index, and zero/other negative values are reserved. String length is unsigned 16-bit; empty string/array values disregard their offset. Array offsets are 8-byte aligned and references must stay within the object-record region ending at the earliest referenced character-data offset.
+- The object-record area is parsed as a flat graph, preserving shared/cyclic array references and shared/overlapping name/string character-data ranges. These are permitted by §3.14.2; they are not recursively copied by the Lexer.
+- Appendix F name-table implementation has assigned entries 0–225 and 256–480, with 226–255 absent; binary tokens 145/146 are limited to one-byte indices, while BOS system-name references use the full unsigned 32-bit index field and caller-provided resolvers may supply an interpreter-specific table. Existing exhaustive table/index tests cover the published ranges and missing indices.
+
+### Conformance boundary / remaining gaps
+
+- No mismatch was found in the audited Binary Token selector tables, number representation mapping, BOS envelope/record fields, or system-name index representation; no speculative production-code change or duplicate test was added.
+- The dynamic dictionary-stack substitution for BOS Type 6 and ASCII //name remains the separate §3.12.2 interpreter integration gap recorded in Increment 3603. Direct BOS execution-vs-deferral and VM allocation-mode behavior are also runtime semantics, not structural decoding rules.
+- setobjectformat can disable binary-encoding interpretation in a running interpreter; the current stateless Lexer API always recognizes LL2/LL3 binary introducers. This is a runtime scanner-configuration integration item, not a missing binary grammar production in the LL3 parser scope.
+- This closes only the scoped §3.14.1–§3.14.4 representation desk audit and the §3.14.6 tag-field rule review. Native external BOS corpus (CORPUS-03) and six mutation fuzz campaigns (ROBUST-01) remain open.
