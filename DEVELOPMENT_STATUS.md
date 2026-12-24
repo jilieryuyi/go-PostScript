@@ -12177,3 +12177,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Actual independent Lexer / Parser 100.0% coverage remains unmeasured until `./coverage.sh` is run on a Go-enabled checkout.
 - [ ] Six Tier-1 30-second mutation fuzz campaigns remain pending; the full-suite pass is not a mutation-fuzz result.
 - **Status: GO TEST SUITE RECONFIRMED / COVERAGE AND MUTATION FUZZ PENDING / 90%.**
+
+## Increment 3665 — full-suite checkpoint
+- [x] User reports `go test ./... -json -timeout=300s` passed; no duplicate execution.
+- [x] Coverage gate source re-audited: requires independent Lexer and Parser totals of exactly 100.0%.
+- [ ] Actual package coverage figures and uncovered blocks: pending a real `./coverage.sh` run; no estimates.
+- [ ] Six Tier-1 mutation fuzz runs: pending.
+- **Status: FULL SUITE PASS (USER-REPORTED) / 100% PACKAGE COVERAGE NOT YET VERIFIED / 90%.** CI ignored.
