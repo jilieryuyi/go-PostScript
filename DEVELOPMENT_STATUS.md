@@ -11320,3 +11320,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Reused existing `lexer/lexer_test.go`; no production changes or new test files.
 - Test commit: `3f2d20ee7e2ec30a50b23916d7d63b25dca75289`.
 - Await user local full-suite feedback; CI ignored.
+
+
+## Radix suffix regression follow-up — IMPLEMENTED / VALIDATION PENDING
+- Investigated the reported `TestLexRadixCandidateMustEndBeforeNameBytes/suffix-"e2"` failure. The reported expectation is invalid: `16#FFe2` is a valid base-16 integer because E and 2 are legal hexadecimal digits; its value is 65506.
+- Confirmed the current `main` version of the malformed-suffix table already excludes `e2`; added an explicit positive regression test for `16#FFe2`, `16#1E`, and `16#1e`.
+- No production code change. Existing malformed suffix cases remain Name fallbacks.
+- Test commits: `3f3feb3c4109562e9e6f22eeae891f98996f5767`, `bad50e049345c94c6146be72c48968ff85cbfbe5`.
+- Await user local full-suite validation; CI ignored.
