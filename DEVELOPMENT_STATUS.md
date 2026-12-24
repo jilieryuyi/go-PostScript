@@ -10527,3 +10527,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - lexer/lexer_test.go 中 CRLF numeric-overflow recovery 用例不再把 ASCII `true` 当作 Boolean token；期望改为 Name + string "true"，并更正用例名。偏移、行列和游标断言保持不变。
 - 已核对 object/object_test.go 当前 main 已期待 NameKind，并检查 true 的 executable 属性；用户报出的 want boolean 是旧版测试代码。VM helper 当前 main 也只有一个定义。
 - 等待用户同步最新 main 后重新运行全量测试；CI 忽略。
+
+
+## Increment 3464 — VERIFIED / 100%
+- 用户反馈最新 main 全量 go test ./... -count=1 -v -timeout 300s 全部通过；Lexer §3.2 审计及 follow-up 完成验证。
+
+## Increment 3465 — VERIFIED / STATIC AUDIT COMPLETE / 100%（限定范围）
+- 已完成 Parser Chapter 3 语法与 AST 契约矩阵，归档于 docs/plans/2026-12-24-parser-chapter3-ast-contract-audit-increment-3465.md。
+- 静态核对 parser/parser.go 和 parser/parser_test.go：639 个 Test、94 个 Fuzz 入口；覆盖原子映射、执行属性、数组/过程/字典结构、嵌套/闭合、EOF、深度、源码位置、回滚、snapshot 与并发缓存。
+- 未发现有证据支持的 Parser 生产代码缺陷；本增量不修改 Parser 生产代码，不新增测试文件。
+- 用户已反馈全量 Go 测试通过；不重复执行。此状态仅代表本次 Parser 语法/AST 审计，不代表整体 PostScript 兼容率 100%。
+
+## 下一项：Increment 3466 — BOS PLRM §3.14 专项审计
+- 审计 framing/header、对象类型、数值/名称/字符串记录、属性位、数组引用与循环、长度/偏移及截断边界。
+- 沿用现有 Lexer/Parser 测试文件和现有证据；先核对规范矩阵，再按明确缺口做最小修复。
