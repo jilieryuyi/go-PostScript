@@ -562,3 +562,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run `./coverage.sh` on a runnable checkout; record actual coverage totals and zero-count source blocks.
 - [ ] Close all four coverage gaps using only the existing seven test files; then run six Tier-1 fuzz campaigns.
 - **Progress: regression checkpoint accepted from user feedback; 100% coverage and fuzz acceptance remain unverified.** CI results ignored.
+
+
+## Increment 3733 — latest-main regression checkpoint
+- [x] Starting branch/HEAD reconciled: `main` / `c78d7680adf05717ba8c5f2abd896e2843629cad`.
+- [x] User reports `go test ./... -json -timeout=300s` passed all tests; recorded as user-reported, not locally reproduced.
+- [x] Coverage acceptance remains exactly 100.0% independently for lexer/object/parser/vm; ordinary suite success is not coverage evidence.
+- [x] Existing seven package test files retained; no unnecessary test files added.
+- [ ] Execute `./coverage.sh` on a runnable checkout of this exact main revision and capture all four package totals/uncovered blocks.
+- [ ] Close measured gaps in the existing package test files and verify 100.0% in all four packages.
+- [ ] Execute six Tier-1 fuzz campaigns after coverage closure.
+- **Progress: regression checkpoint recorded; coverage measurement, gap closure, and mutation fuzz remain pending.** No source/test code changed. CI ignored.
