@@ -21253,3 +21253,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **状态：VERIFIED / ALL GO TESTS PASSED / 100%。**
 - Plan: docs/plans/2026-12-24-vm-six-level-nested-array-forall-518th-stop-increment-3445.md.
 
+## Increment 3446 — 六层嵌套 Array Forall 第 519 个元素 Stop
+- [x] 新增第 519 个内层元素 Stop（5709），测试函数为 `TestStopOnFiveHundredAndNineteenthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations`。
+- [x] 保留此前全部 518 个源元素，末尾保留 5698 并追加 5709；Stop 条件及 operand stack 预期均使用 5709。
+- [x] 沿用六层嵌套、21 次外围迭代，以及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 引用释放断言。
+- [x] 因原回归测试文件约 3.9 MB，GitHub 更新接口持续连接失败，本次将新增用例放入同一 vm 包的延续测试文件 `vm/vm_forall_stop_regression_continuation_test.go`，避免覆盖或拆分原文件。
+- [ ] 等待用户全量 `go test ./... -count=1 -v -timeout 300s` 测试反馈；忽略 CI 结果。
+- **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。**
+- Plan: docs/plans/2026-12-24-vm-six-level-nested-array-forall-519th-stop-increment-3446.md.
+
