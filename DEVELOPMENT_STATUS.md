@@ -11533,3 +11533,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Existing bounded iteration remains in place; no new test file.
 - Commit: `72d66e30040d80a4c11f32b13cea385ee8763afa`.
 - Await user local full-suite validation. Six 30-second mutation campaigns remain outstanding; CI ignored.
+
+
+## Increment 3597 — BOS fuzz failure source-version reconciliation / LOCAL CHECKOUT UNVERIFIED
+
+- User-reported command: `go test ./... -json -timeout=300s`; eight failures, with the retained BOS examples at `FuzzDecodeBinaryObjectSequenceBounds/seed#7..#9` and source line 14720.
+- The reported assertion text is the pre-Increment-3594 message: `multi-object root with nonzero first-record reserved byte`. Current `main` has the preflight rejection and the newer `multi-object root reserved-byte invariant:` diagnostic fingerprint.
+- Do not modify the decoder based on this stale-source failure report. The user's local HEAD has not been supplied, and no current-revision test result is available.
+- Next required evidence: local HEAD + clean/dirty status, then rerun on current main. CI ignored.
+- **Progress: 90% (remote source/test audit complete; local reproduction and verification pending).**
