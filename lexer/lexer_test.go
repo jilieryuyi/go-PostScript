@@ -17471,7 +17471,6 @@ func TestLexASCII85TupleDigitPositionDomainExhaustive(t *testing.T) {
 					t.Errorf("following token = %#v / %v, want integer 9", tail, tailErr)
 				}
 			})
-			}
 		}
 	}
 }
