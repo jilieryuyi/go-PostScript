@@ -10951,4 +10951,4 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Added fixture path confinement, traversal/backslash rejection, and duplicate path detection.
 - [x] Preserved existing fixture byte length and Git blob identity verification.
 - [ ] Awaiting user full-suite feedback; not run locally.
-- **IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING**; code commit `fe4f17c2be9b23913023c5e4e3db6c28a383beda`.
+- **IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING**; code commit `341341b65845a17b88f069d178322a3c0c8b311a`.
