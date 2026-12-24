@@ -23594,3 +23594,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Obtain actual four-package coverage output from `./coverage.sh`.
 - Plan archive: `docs/plans/2026-12-25-tier1-fuzz-target-preflight-increment-3674.md`.
 - **Status: TARGET PREFLIGHT IMPLEMENTED / EXECUTION EVIDENCE PENDING / 85%.** CI ignored.
+
+
+## Increment 3675 — fuzz campaign branch continuity guard
+- [x] Add a post-campaign check that the checkout remains on `main`.
+- [x] Keep the pinned HEAD SHA and clean-working-tree checks; abort before later campaigns if any invariant changes.
+- [x] Preserve six-target discovery preflight and sequential one-worker campaigns.
+- [ ] Validate shell syntax and execute all six campaigns on a clean Go-enabled checkout.
+- [ ] Obtain actual four-package coverage measurements from `./coverage.sh`.
+- Plan archive: `docs/plans/2026-12-25-fuzz-branch-continuity-increment-3675.md`.
+- **Status: BRANCH CONTINUITY GUARD IMPLEMENTED / EXECUTION EVIDENCE PENDING / 88%.** CI ignored.
