@@ -89787,3 +89787,55 @@ func TestExpClassifiesDomainAndRangeErrors(t *testing.T) {
 		})
 	}
 }
+
+
+// TestBinaryMathOperatorsClassifyNonNumericOperands verifies atan and exp
+// report PostScript typecheck without consuming either operand.
+func TestBinaryMathOperatorsClassifyNonNumericOperands(t *testing.T) {
+	tests := []struct {
+		name     string
+		operator string
+		left     object.Object
+		right    object.Object
+	}{
+		{name: "atan-left-string", operator: "atan", left: object.Object{Kind: object.StringKind, Value: "not-a-number"}, right: object.Object{Kind: object.IntegerKind, Value: int64(2)}},
+		{name: "atan-right-boolean", operator: "atan", left: object.Object{Kind: object.IntegerKind, Value: int64(2)}, right: object.Object{Kind: object.BooleanKind, Value: true}},
+		{name: "exp-left-name", operator: "exp", left: object.Object{Kind: object.LiteralNameKind, Value: "base"}, right: object.Object{Kind: object.IntegerKind, Value: int64(2)}},
+		{name: "exp-right-array", operator: "exp", left: object.Object{Kind: object.IntegerKind, Value: int64(2)}, right: object.Object{Kind: object.ArrayKind}},
+	}
+	registry := NewStandardOperatorRegistry()
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.left); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.right); err != nil {
+				t.Fatal(err)
+			}
+			executeErr := registry.Execute(test.operator, context)
+			wantDetail := "vm: " + test.operator + " requires two numeric operands"
+			if executeErr == nil || executeErr.Error() != wantDetail {
+				t.Fatalf("%s error = %v, want %q", test.operator, executeErr, wantDetail)
+			}
+			if !errors.Is(executeErr, ErrTypeCheck) {
+				t.Fatalf("%s error %v does not wrap ErrTypeCheck", test.operator, executeErr)
+			}
+			if got, ok := PostScriptErrorName(executeErr); !ok || got != "typecheck" {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want typecheck, true", executeErr, got, ok)
+			}
+			if got := context.OperandStack.Len(); got != 2 {
+				t.Fatalf("%s failure operand depth = %d, want 2", test.operator, got)
+			}
+			for index, want := range []object.Object{test.left, test.right} {
+				got, err := context.OperandStack.At(index)
+				if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("%s failure operand %d = %#v, %v; want %#v", test.operator, got, err, want)
+				}
+			}
+		})
+	}
+}
