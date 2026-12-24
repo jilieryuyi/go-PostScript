@@ -385,3 +385,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close lexer/object/parser/vm coverage gaps to exactly 100.0%, keeping tests in existing module files.
 - [ ] Run all six Tier-1 mutation fuzz campaigns on one immutable revision.
 - **Progress: 1/4 (25%).** Regression report logged; language coverage and fuzz are not yet verified. No coverage percentage inferred.
+
+
+## Increment 3712 — latest-main coverage continuation
+- [x] Current `main` HEAD inspected: `46eee2a043df80d882f37479280f23863b62dd27`.
+- [x] Coverage acceptance remains 100.0% statement coverage independently for lexer, object, parser, and vm.
+- [x] Existing tests remain grouped in 1/2/1/3 files across lexer/object/parser/vm; no new test files added.
+- [x] Execution boundary reconfirmed: no executable repository checkout or Go command runner is available in this session; GitHub text API access is not a substitute for running tests.
+- [ ] Run full Go suite and per-package coverage gate on this exact main revision; record measured totals and uncovered blocks.
+- [ ] Close measured gaps in existing test files only; verify all four packages at 100.0%.
+- [ ] Run all six Tier-1 fuzz campaigns on one immutable main revision.
+- **Progress: 5/8 (62.5%).** Audit and plan reconciliation complete; runtime verification remains blocked. No coverage/fuzz success inferred. CI ignored.
