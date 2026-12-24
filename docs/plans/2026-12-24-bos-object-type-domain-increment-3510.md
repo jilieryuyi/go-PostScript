@@ -16,11 +16,11 @@ Exhaust the seven-bit BOS object-type code space and both executable-attribute s
 
 ## Validation
 - Static review confirms 9 assigned type codes are accepted and 119 unassigned codes are rejected in both executable states and all four BOS encodings.
-- Full Go test validation is pending user feedback; no Go test command was run here.
+- User reports the latest-main full `go test ./... -count=1 -v -timeout 300s` passed; no duplicate test run was performed.
 - This closes the object-type code-field domain only; object-specific field constraints and real-world external BOS corpus remain separate requirements.
 
 ## Code commit
 - `bb937e4ad2fefc0c8cedef1550ee14ced42d47de`
 
 ## Status
-IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.
+VERIFIED / 100% for the BOS object-type byte-domain scope.
