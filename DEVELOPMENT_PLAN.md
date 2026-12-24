@@ -21785,3 +21785,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户在最新 main 上反馈全量 go test ./... -count=1 -v -timeout 300s；本轮不自行执行测试，忽略 CI。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
 - 计划：docs/plans/2026-12-24-vm-unary-integer-overflow-rangecheck-increment-3489.md。
+
+- [x] 修复最新全量测试反馈的 vet 格式错误：operand stack 回归测试 Fatalf 补齐 `index` 参数；提交 `94aab42`。
