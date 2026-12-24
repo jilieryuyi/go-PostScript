@@ -10420,3 +10420,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] User reported `go test ./... -count=1 -v -timeout 300s` passed in full.
 - [x] Accept Increment 3522 (BOS reserved Null/Boolean/Mark Length field domains) as locally validated.
 - [x] No test rerun; CI results ignored.
+
+
+## Increment 3524 — BOS Integer reserved Length field domain
+- [x] Extend the existing exhaustive reserved-Length test to include Integer (type 1).
+- [x] Cover Null, Integer, Boolean, and Mark; all 65,536 Length values × four BOS encodings = 1,048,576 combinations.
+- [x] Verify zero acceptance, non-zero rejection, LexError category, BOS-start position, and cursor rollback.
+- [x] Reuse `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user local full-suite validation; no Go tests run. Ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
+- Code commit: `c89dcb6c31817e138e127cdadc16499a0fd0bf05`.
+- Plan: `docs/plans/2026-12-24-bos-integer-reserved-length-domain-increment-3524.md`.
