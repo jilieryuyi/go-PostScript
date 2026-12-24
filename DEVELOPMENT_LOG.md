@@ -14080,3 +14080,10 @@
 - Increment 3555 audited the existing scanner's word termination behavior and added boundary tests for radix integers followed by all relevant ASCII whitespace forms, comments ending in LF/CR/CRLF/form feed, composite delimiters, literal names, and a binary int8 token.
 - Added malformed radix-like contiguous suffix cases to assert that the lexer preserves the complete word as an executable Name instead of splitting it into a numeric token.
 - Test commits: `220cf8dd0b4fa2ef6ac78ff5fbd78fc35e6892c5`, `31247fb5ed1d0dfc8b7180d645e4776c8e1da861`, `7d84785e22ca37e9d05370e681450f88e54a3e48` (valid-radix suffix classification correction). Existing `lexer/lexer_test.go` reused; no production changes or new test files. Await user local full-suite feedback; CI ignored.
+
+
+## 2026-12-24 — Increment 3555 verified; Increment 3556 decimal grammar cross-product
+- User reported latest-main `go test ./... -count=1 -v -timeout 300s` passed. Marked Increment 3555 VERIFIED; no duplicate execution and CI ignored.
+- Audited decimal `numericSyntax`, `realSyntax`, and `parseNumber`; existing implementation already separates integer and real forms and rejects malformed exponent/fraction forms. No production mismatch was established, so this increment adds systematic regression coverage rather than speculative production changes.
+- Added valid grammar cross-product and malformed-name fallback tests in existing `lexer/lexer_test.go`. Coverage spans optional signs, integer and leading-zero forms, fractional forms, exponent case/sign/zero padding, malformed exponents, duplicate punctuation, and repeated/mixed signs. Assertions cross-check helper classification, conversion type, public token kind, source spans, and following-token preservation.
+- Test commit: `3f2d20ee7e2ec30a50b23916d7d63b25dca75289`. No production changes or new test files. Await user local full-suite feedback; CI ignored.
