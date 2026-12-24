@@ -17247,3 +17247,68 @@ func TestLexLiteralStringByteDomainExhaustive(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexHexStringNibbleByteDomainExhaustive(t *testing.T) {
+	for _, slot := range []string{"high-nibble", "low-nibble"} {
+		for value := 0; value <= 0xff; value++ {
+			candidate := byte(value)
+			source := []byte{'<', 'A', '>'}
+			if slot == "high-nibble" {
+				source[1] = candidate
+				source = []byte{'<', candidate, 'A', '>'}
+			} else {
+				source = []byte{'<', 'A', candidate, '>'}
+			}
+
+			t.Run(fmt.Sprintf("%s/byte-%02x", slot, value), func(t *testing.T) {
+				var digits []byte
+				for _, b := range source[1 : len(source)-1] {
+					if isWhite(b) {
+						continue
+					}
+					if !isHex(b) {
+						_, err := New(source).Next()
+						var lexErr *LexError
+						if !errors.As(err, &lexErr) {
+							t.Fatalf("source % x: Next() error = %v, want invalid-hex LexError", source, err)
+						}
+						if lexErr.Message != "invalid byte in hexadecimal string" {
+							t.Errorf("error message = %q, want invalid hexadecimal byte", lexErr.Message)
+						}
+						return
+					}
+					digits = append(digits, b)
+				}
+				if len(digits)%2 == 1 {
+					digits = append(digits, '0')
+				}
+				want := make([]byte, len(digits)/2)
+				for i := range want {
+					want[i] = hexValue(digits[i*2])<<4 | hexValue(digits[i*2+1])
+				}
+
+				lexer := New(source)
+				token, err := lexer.Next()
+				if err != nil {
+					t.Fatalf("source % x: Next() error = %v", source, err)
+				}
+				got, ok := token.Value.(string)
+				if token.Kind != String || !ok || !bytes.Equal([]byte(got), want) {
+					t.Fatalf("source % x: token = %#v, want decoded bytes % x", source, token, want)
+				}
+				if !bytes.Equal([]byte(token.Text), source) {
+					t.Errorf("raw token text = % x, want % x", []byte(token.Text), source)
+				}
+				if token.Start.Offset != 0 || token.End.Offset != len(source) || lexer.off != len(source) {
+					t.Errorf("token span/cursor = %d..%d/%d, want 0..%d/%d",
+						token.Start.Offset, token.End.Offset, lexer.off, len(source), len(source))
+				}
+				eof, err := lexer.Next()
+				if err != nil || eof.Kind != EOF || eof.Start.Offset != len(source) || eof.End.Offset != len(source) {
+					t.Errorf("EOF = %#v / %v, want stable offset %d", eof, err, len(source))
+				}
+			})
+		}
+	}
+}
