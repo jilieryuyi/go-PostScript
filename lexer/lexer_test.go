@@ -17894,3 +17894,46 @@ func TestLexRadixNumberDelimiterAdjacency(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexRadixOverflowClassificationAllBases distinguishes syntactically valid
+// radix integers that exceed the uint64 implementation range from malformed
+// radix-like executable names, for every supported base.
+func TestLexRadixOverflowClassificationAllBases(t *testing.T) {
+	maxUint64 := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 64), big.NewInt(1))
+	overflow := new(big.Int).Add(new(big.Int).Set(maxUint64), big.NewInt(1))
+
+	for base := 2; base <= 36; base++ {
+		base := base
+		t.Run(fmt.Sprintf("base-%02d", base), func(t *testing.T) {
+			validOverflow := fmt.Sprintf("%d#%s", base, overflow.Text(base))
+			if !numericSyntax(validOverflow) {
+				t.Fatalf("numericSyntax(%q) = false, want syntactically valid", validOverflow)
+			}
+			if value, ok := parseNumber(validOverflow); ok {
+				t.Fatalf("parseNumber(%q) = (%#v, true), want range failure", validOverflow, value)
+			}
+			if _, err := New([]byte(validOverflow)).Next(); err == nil ||
+				!strings.Contains(err.Error(), "numeric value exceeds implementation range") {
+				t.Fatalf("lexing overflow %q error = %v, want numeric range error", validOverflow, err)
+			}
+
+			// A syntactically malformed digit sequence is a name, not a
+			// numeric-range error, even when its magnitude is enormous.
+			malformed := validOverflow + "G"
+			if numericSyntax(malformed) {
+				t.Fatalf("numericSyntax(%q) = true, want false", malformed)
+			}
+			if value, ok := parseNumber(malformed); ok {
+				t.Fatalf("parseNumber(%q) = (%#v, true), want non-number", malformed, value)
+			}
+			tokens, err := New([]byte(malformed)).All()
+			if err != nil {
+				t.Fatalf("lexing malformed candidate %q: %v", malformed, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Value != malformed || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want complete executable Name(%q) and EOF", tokens, malformed)
+			}
+		})
+	}
+}
