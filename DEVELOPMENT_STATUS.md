@@ -11371,11 +11371,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Await user local full-suite feedback; CI ignored.
 
 
-## Increment 3560 — IMPLEMENTED / VALIDATION PENDING
-- Added TestLexLiteralStringEscapeByteDomainExhaustive in the existing lexer/lexer_test.go: all 256 possible bytes immediately following a backslash, including special escapes, octal-leading bytes, line continuations, delimiters, high bytes, and unknown escapes.
-- Added TestLexLiteralStringOctalEscapeLengthAndContinuationPositions: one/two/three-digit octal decoding, fourth-digit boundary, 0xff truncation boundary, and LF/CR/CRLF continuation source-line tracking.
-- Static review found no production defect; no production code changed and no new test file.
-- Await user local full-suite feedback. CI ignored.
+## Increment 3560 — AUDIT CLOSED / NO CODE CHANGE
+- Existing Lexer tests already cover the complete 256-byte escape-follower domain, all three-digit octal values, 1–4 digit boundaries including 0xff, and LF/CR/CRLF continuation/source-position behavior.
+- Temporary duplicate test additions were removed. No lasting source/test change and no new test file.
 - Plan: docs/plans/2026-12-24-literal-string-escape-byte-domain-increment-3560.md.
 
 
