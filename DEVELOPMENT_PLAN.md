@@ -22683,8 +22683,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Correct `TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive`: enumerate all 256 Tag values on a one-element top-level sequence; use an actual array reference plus subsidiary integer record for subsidiary-byte rejection.
 - [x] Preserve the multi-element top-level rejection/zero-acceptance test in `TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject`.
 - [x] Reuse `lexer/lexer_test.go`; no new test file.
-- [ ] Await user local focused and full-suite validation. Do not treat the previous 1020 failures as evidence of the corrected version passing.
-- **Status: CORRECTIVE FIX COMMITTED / LOCAL VALIDATION PENDING.** Increment 3586's unconditional first-record Tag interpretation is superseded as non-conforming.
+- [ ] User-reported latest-main full-suite pass accepted after the correction; no duplicate run.
+- **Status: CORRECTIVE FIX VERIFIED BY USER-REPORTED FULL-SUITE PASS.** Increment 3586's unconditional first-record Tag interpretation is superseded as non-conforming.
 - **Normative basis:** PLRM §3.14 states that the tag is specified by `printobject`/`writeobject`, whose top-level array contains one object; §3.14.2 describes the generic BOS object-record second byte as unused and zero. Only the single-object structured-output form has the Tag exception.
 - Next: after local validation, continue the clause-level PLRM audit; retain BOS-10/CORPUS-03 and ROBUST-01 as open gates.
 
@@ -22694,8 +22694,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Preserve the single-object structured-output Tag exception and subsidiary-record zero-byte validation.
 - [x] Strengthen `TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject` across all four BOS token types to assert the positioned unused-Tag LexError, then verify zero is accepted.
 - [x] Reuse `lexer/lexer_test.go`; no new test file.
-- [ ] Await user local focused and full-suite validation. The reported four failures are not considered resolved until a post-commit run passes.
-- **Status: FIX COMMITTED / LOCAL VALIDATION PENDING.** CI ignored.
+- [ ] User-reported latest-main full-suite pass accepted after this commit; the reported four failures are resolved in the validated revision.
+- **Status: FIX VERIFIED BY USER-REPORTED FULL-SUITE PASS.** CI ignored.
 
 ## Validation acceptance — Increment 3588
 
@@ -22707,9 +22707,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add one malformed multi-object-root BOS seed for each token type 128–131 to `FuzzDecodeBinaryObjectSequenceBounds`.
 - [x] Assert that a multi-object root with a nonzero first-record second byte fails with the expected unused-Tag diagnostic, rather than merely accepting any error.
 - [x] Keep the test in `lexer/lexer_test.go`; no new test file.
-- [ ] Await user local full-suite validation of this seed/invariant update.
+- [ ] User-reported latest-main full-suite pass accepted; the four BOS fuzz seeds and invariant are VERIFIED.
 - [ ] Run and record all six 30-second Tier-1 fuzz campaigns from `docs/POSTSCRIPT_FUZZING_PLAN.md`; ordinary `go test` is not a substitute.
-- **Status: FUZZ REGRESSION ADDED / LOCAL VALIDATION PENDING.** CI ignored.
+- **Status: FUZZ REGRESSION VERIFIED BY USER-REPORTED FULL-SUITE PASS.** CI ignored.
 - Next: proceed with the six-target ROBUST-01 campaign and continue provenance-aware BOS corpus search; do not mark CORPUS-03 closed without qualifying external bytes and rights.
 
 ## Validation acceptance — Increment 3589
