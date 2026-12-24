@@ -21907,3 +21907,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户最新 main 全量测试反馈。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
 - 计划：`docs/plans/2026-12-24-binary-int32-sampling-increment-3506.md`。
+
+
+## Increment 3505 — follow-up regression correction
+- [x] 修复 exhaustive Binary Integer tests 对 `Lexer.All()` 返回长度的错误假设：All() 包含 EOF，期望 token 序列应为 binary integer + trailing ASCII integer + EOF。
+- [x] 在 3505 exhaustive 和 3506 deterministic sample 测试中显式断言 EOF，保留 payload、数值、offset 和连续性检查。
+- [ ] 等待用户最新 main 全量测试反馈。
+- 修复提交：`c059928058b574313adf4ed919b56f781e15e9bc`。
