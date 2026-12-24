@@ -11,14 +11,14 @@ tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/go-postscript-coverage.XXXXXX")
 trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
 
 printf '%s\n' '== Full repository test suite =='
-go test ./...
+go test -count=1 ./...
 
 check_package() {
     package=$1
     profile=$2
 
     printf '\n== Coverage: %s ==\n' "$package"
-    go test -coverprofile="$profile" "$package"
+    go test -count=1 -coverprofile="$profile" "$package"
 
     coverage_output=$(go tool cover -func="$profile")
     report=$(printf '%s\n' "$coverage_output" | awk '/^total:/ { print; found = 1 } END { if (!found) exit 1 }')
