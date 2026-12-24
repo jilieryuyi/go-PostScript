@@ -10263,3 +10263,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Replaced delimiter searching with fixture-layout arithmetic: pairwise source ends immediately before the fixed ` 11` suffix; whitespace source ends before ` 23`. This avoids any collision between opening marker bytes and legal payload bytes.
 - Current main's two Literal String trailing integer expectations are column 4, matching actual lexer positions and the separator space.
 - Commit: `4a99737a11fb23102851b3511626d8d5b0fa4524`. Tests not run here; awaiting user's local full-suite result.
+
+## Literal String continuation fixture correction
+- The latest reported failures were caused by fixtures conflating escaped letters with physical line continuations. In PostScript, `\\n` and `\\r` produce LF and CR data; only a backslash immediately followed by physical LF/CR/CRLF continues the source line.
+- Updated `TestLexStringLineContinuationPreservesSourcePositions` and `TestLexerLineEndingPositionInvariants` accordingly, including CRLF continuation followed by an independent LF.
+- Code commit: `e32401c0ad17d25316e119888e571250295fbfe8`. Tests not run here; awaiting local full-suite verification.
