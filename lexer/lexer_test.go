@@ -2784,7 +2784,8 @@ func TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive(t *testing.T) {
 						}
 						sequence, ok := token.Value.(*BinaryObjectSequenceData)
 						if token.Kind != BinaryObjectSequence || !ok || sequence.Tag != 0 ||
-							len(sequence.Objects) != 2 || sequence.Objects[0].Value != int64(17) ||
+							len(sequence.Objects) != 2 ||
+							sequence.Objects[0].Value != (BinaryArrayReference{Offset: 1, Length: 1}) ||
 							sequence.Objects[1].Value != int64(23) {
 							t.Fatalf("zero subsidiary tag decoded token = %#v", token)
 						}
