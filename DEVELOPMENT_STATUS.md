@@ -10810,3 +10810,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 用户再次报告 TestParseBinaryObjectSequencePreservesTagMetadata 在 BOS reference object 断言处失败，显示字段仍为 Type=1, Executable=false, Length=0, Value=42。
 - 已将 Value 改为显式 int64 类型断言，并增强错误输出（动态类型、断言结果及所有对象字段）；提交 57a2ad514717bbcfd703f2f2575696c55490b7d0。
 - 根因尚待诊断版测试输出确认；不改动生产 BOS 解码器。
+
+
+## Increment 3499 — IN PROGRESS / 60%
+- [x] 对照 PLRM Third Edition §3.14.2 / Table 3.27 审计 BOS object-record 字段约束。
+- [x] 核验顶层对象第二字节为 printobject/writeobject tag、子对象第二字节必须为零；生产实现与既有测试一致。
+- [x] 在语言解析需求矩阵增加 BOS-11；提交 deb21d7441ac1c770127b07a6d7faaa1b76652d2。
+- [ ] 完成 PLRM §3.2、§3.14.1、§3.14.3、§3.14.4 的逐表审计。
+- [ ] 等待 Increment 3498 增强诊断测试反馈，当前不假定通过。
+- Plan: docs/plans/2026-12-24-plrm-bos-field-audit-increment-3499.md。
