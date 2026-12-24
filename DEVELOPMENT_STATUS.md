@@ -11384,3 +11384,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Existing evidence already covers all 256 escape followers (TestLexStringEscapesEveryFollowingByte), all 512 three-digit octal values, 1–4 digit boundaries including 0xff (TestLexStringOctalEscapesExhaustive and TestLexStringOctalEscapeConsumesAtMostThreeDigits), and LF/CR/CRLF continuation/source positions (TestLexStringLineContinuationPreservesSourcePositions).
 - Removed the temporary duplicate tests; no lasting test-file or production-code change. No new file.
 - Status: static traceability complete; no redundant test additions. CI ignored.
+
+
+## Increment 3561 — IMPLEMENTED / LOCAL VALIDATION PENDING
+- Extended existing parser/parser_test.go test TestParseBinaryObjectSequencePreservesTagMetadata with two Ghostscript 10.05.1-generated 74-byte BOS vectors: format 1 big-endian and format 2 little-endian.
+- Each vector covers five top-level values: integer 42, literal name foo, string bar, a subsidiary [true false] array, and null; assertions include tag 7, token type, top-level count, total size and AST shape.
+- Generated with Ghostscript writeobject; upstream writer implementation pinned at ArtifexSoftware/ghostpdl commit 08c174469786167ef285beaf72906a4a3b38abf8.
+- README and requirements inventory updated. No new test file or binary fixture.
+- This is independent cross-implementation evidence, not a native external PS/EPS corpus document. CORPUS-03 remains open.
+- Await user local full-suite feedback. CI ignored.
