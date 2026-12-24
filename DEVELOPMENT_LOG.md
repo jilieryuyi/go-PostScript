@@ -15409,3 +15409,13 @@ The initial inventory note overstated the object package production-file count. 
 - Retried shallow clone of main to enable local coverage execution. Clone failed before checkout because github.com DNS could not be resolved. Therefore no coverage or fuzz command was run.
 - No production/test source edits and no test files added. CI ignored.
 - Next action remains to execute coverage.sh on exact main, add only profile-driven cases to existing test files, and run fuzz-tier1.sh after the four coverage gates pass.
+
+
+## 2026-12-25 — Increment 3740: execution-path capability check
+- Reconciled main HEAD as f752f48243e239c376c7bcdf51c9c5d70ed7066c.
+- Re-read coverage.sh and confirmed its exact acceptance criteria: uncached full-suite tests, then independent coverage profiles for lexer/object/parser/vm, each requiring exactly 100.0% statement coverage. The script reports below-100% functions and zero-count source blocks.
+- Re-read fuzz-tier1.sh and confirmed its clean-main/immutable-HEAD checks, six target preflights, and sequential Tier-1 fuzz campaigns.
+- Checked the available GitHub integration actions for an alternate execution route. The integration exposes repository and file operations but no remote shell, Codespace command execution, or arbitrary Go runner. A local shallow clone remains unavailable because this runtime cannot resolve github.com.
+- User reports go test ./... -json -timeout=300s passed all tests. This remains user-reported feedback, not an independently executed result and not a coverage measurement.
+- No production or test edits were made: without a real coverprofile, speculative test additions would not be evidence-driven. Existing seven test files remain consolidated; no files added. CI ignored.
+- Next: run ./coverage.sh on an executable checkout of this exact main revision, use its uncovered source blocks to add only necessary cases to existing tests, then run ./fuzz-tier1.sh once all four packages are exactly 100.0%.
