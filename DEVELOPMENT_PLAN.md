@@ -21663,3 +21663,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 默认 errordict handler、stop 非局部展开状态同步、错误再分派、原始错误链保留及 execution-stack 清理均完成验收。
 - [x] 未重复执行用户已确认通过的全量测试；未将 CI 结果作为验收依据。
 - **状态：VERIFIED / 100%。**
+
+
+## Increment 3478 — 操作符显式 PostScript 错误分类一致性
+- [x] 审计 `vm/operator.go` 中显式标注 `rangecheck` / `invalidaccess` 的 13 个错误出口，确认它们此前仅在诊断文本中包含错误名，未被 `PostScriptErrorName` 识别。
+- [x] 新增内部分类错误包装，保留既有 Error() 诊断文本，同时通过多错误 unwrap 暴露标准 sentinel；对已有底层错误的 invalidaccess 路径同时保留 sentinel 与原始 cause。
+- [x] 将 copy/index/roll/readhexstring/readstring/readline 中上述明确错误出口迁移到 ErrRangeCheck / ErrInvalidAccess。
+- [x] 在既有 `vm/vm_test.go` 增加诊断文本不变且分类器可识别的回归测试；无新增测试文件。
+- [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复运行用户已确认通过的测试，忽略 CI。
+- **状态：IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING（约 85%）。**
+- 归档：`docs/plans/2026-12-24-vm-operator-language-error-classification-increment-3478.md`。
