@@ -10,6 +10,45 @@ import (
 
 var ErrUndefinedName = errors.New("vm: undefined name")
 
+// RuntimeError associates an execution failure with the PostScript object that
+// was being evaluated. Err remains unwrap-compatible with errors.Is/errors.As.
+type RuntimeError struct {
+	Object object.Object
+	Err    error
+}
+
+func (e *RuntimeError) Error() string {
+	if e == nil {
+		return "vm: <nil runtime error>"
+	}
+	if e.Object.Start.Line > 0 && e.Object.Start.Column > 0 {
+		return fmt.Sprintf("vm: runtime error at %d:%d (bytes %d:%d): %v",
+			e.Object.Start.Line, e.Object.Start.Column, e.Object.Start.Offset, e.Object.End.Offset, e.Err)
+	}
+	return fmt.Sprintf("vm: runtime error: %v", e.Err)
+}
+
+// Unwrap exposes the original execution error for standard Go error matching.
+func (e *RuntimeError) Unwrap() error {
+	if e == nil {
+		return nil
+	}
+	return e.Err
+}
+
+func withRuntimeObject(value object.Object, err error) error {
+	if err == nil {
+		return nil
+	}
+	var existing *RuntimeError
+	if errors.As(err, &existing) {
+		// A nested Execute has a more precise failing object than its caller's
+		// operator boundary. Preserve that innermost source association.
+		return err
+	}
+	return &RuntimeError{Object: value, Err: err}
+}
+
 // ExecutionStack is a bounded LIFO stack of objects awaiting execution.
 type ExecutionStack struct {
 	values []object.Object
@@ -850,7 +889,15 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	if err := pushExecutionObjects(executionStack, program.Objects); err != nil {
 		return err
 	}
+	var currentObject object.Object
+	hasCurrentObject := false
+	defer func() {
+		if executeErr != nil && hasCurrentObject && currentObject.Kind != object.InvalidKind {
+			executeErr = withRuntimeObject(currentObject, executeErr)
+		}
+	}()
 	for executionStack.Len() > 0 {
+		hasCurrentObject = false
 		if context.OperandStack != operandStack || context.DictionaryStack != dictionaryStack || context.ExecutionStack != executionStack {
 			return fmt.Errorf("vm: operator replaced an execution context stack")
 		}
@@ -858,6 +905,8 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		if err != nil {
 			return err
 		}
+		currentObject = current
+		hasCurrentObject = true
 		if current.Kind == object.InvalidKind {
 			if marker, ok := current.Value.(*executionMarker); ok {
 				if err := validateExecutionMarker(marker); err != nil {
@@ -969,6 +1018,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		// of an operator callback. Retain them if a later callback panics.
 		operandValuesAtRecovery = append(operandValuesAtRecovery[:0:0], operandStack.values...)
 	}
+	hasCurrentObject = false
 	if permanentDictionaryViolation {
 		return fmt.Errorf("vm: operator modified permanent dictionary stack metadata")
 	}
