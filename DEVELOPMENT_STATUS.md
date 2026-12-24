@@ -10486,3 +10486,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - vm/vm_test.go 第 61–65 个目标的 5 个六层嵌套 Array Forall/Stop 测试提取共享 helper；保留原测试函数名和入口。
 - 五组源数组逐项确认与 11 的连续倍数序列一致，长度 61–65；保留所有原断言和 21 次外围迭代。
 - 测试函数数不变，文件缩减 0.87%；未运行 Go 测试，等待反馈。CI 忽略。
+
+
+## Increment 3463 — PostScript 语言解析与语义兼容性路线图
+- **状态：PLAN RECORDED / IMPLEMENTATION NOT STARTED。**
+- 已建立 `docs/plans/2026-12-24-postscript-language-parser-conformance-roadmap-increment-3463.md`。
+- 后续依序审计 Lexer §3.2、Parser 语法/AST、BOS §3.14、真实 PS/EPS/BOS 样例及 Parser→Object→VM 语义交界。
+- 规范条款完成率、Go statement coverage、真实样例通过率分开统计；不以语句覆盖率推断语言规范兼容率。
+- 遵循 main 分支增量推进、复用现有测试文件、同步维护三份开发文档、忽略 CI、未收到测试反馈不标记 VERIFIED 的既定约束。
+- 下一步：Increment 3464，建立 Lexer §3.2 规范特性矩阵，不先改生产代码。
