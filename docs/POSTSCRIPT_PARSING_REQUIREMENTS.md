@@ -274,3 +274,5 @@ Implementation/test references below are verified against the current main-branc
 - Await user local full-suite validation. No Go tests run; CI ignored.
 - Code commit: `3e050cf8e18539f15c92119833b9aa9fd2c77e09`.
 - Plan: `docs/plans/2026-12-24-bos-integer-value-byte-lanes-increment-3527.md`.
+
+- BOS-05 additional regression evidence: `TestLexBinaryObjectSequenceNativeCharacterDataOffsetAtFirstDataByte` explicitly checks the first legal native-endian string-data offset (8). Implementation committed in Increment 3530; local full-suite validation pending.
