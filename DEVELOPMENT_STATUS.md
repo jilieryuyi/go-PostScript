@@ -32,3 +32,11 @@
 - **Progress: 0/4 (0%). Status: QUEUED; no measured coverage baseline is available from the GitHub source connector.**
 
 CI results are excluded from all status and acceptance decisions.
+
+## Increment 3679 — full-suite checkpoint
+- [x] User reports `go test ./... -json -timeout=300s` passed on current `main` (2026-12-25).
+- [x] Recorded as ordinary test-suite and registered fuzz-seed validation only.
+- [ ] Execute six mutation-driven Tier-1 campaigns (30 seconds each) on one exact revision.
+- [ ] Obtain a Go-enabled checkout and run `./coverage.sh`; record measured totals and uncovered blocks for lexer, object, parser, and vm.
+- **Progress: 2/4 (50%).**
+- No code or test changes are claimed in this increment. The environment still cannot provide a local Go execution/coverage measurement; 100% coverage is not claimed. CI ignored.
