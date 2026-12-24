@@ -34788,3 +34788,130 @@ func TestConvertAtomicTokenKindPayloadMatrix(t *testing.T) {
 		})
 	}
 }
+
+
+func TestConvertCompositeNodeTokenKindMatrix(t *testing.T) {
+	tests := []struct {
+		name     string
+		node     parser.Node
+		wantKind Kind
+	}{
+		{
+			name: "array",
+			node: parser.Node{
+				Kind: parser.ArrayNode,
+				Token: lexer.Token{Kind: lexer.ArrayStart},
+				Children: []parser.Node{
+					{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.Integer, Value: int64(11)}},
+				},
+			},
+			wantKind: ArrayKind,
+		},
+		{
+			name: "binary-object-sequence-array",
+			node: parser.Node{
+				Kind: parser.ArrayNode,
+				Token: lexer.Token{Kind: lexer.BinaryObjectSequence},
+				Children: []parser.Node{
+					{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.Boolean, Value: true}},
+				},
+			},
+			wantKind: ArrayKind,
+		},
+		{
+			name: "homogeneous-number-array",
+			node: parser.Node{
+				Kind: parser.ArrayNode,
+				Token: lexer.Token{Kind: lexer.HomogeneousNumberArray},
+				Children: []parser.Node{
+					{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.Real, Value: float64(2.5)}},
+				},
+			},
+			wantKind: ArrayKind,
+		},
+		{
+			name: "procedure",
+			node: parser.Node{
+				Kind: parser.ProcedureNode,
+				Token: lexer.Token{Kind: lexer.ProcedureStart},
+				Children: []parser.Node{
+					{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.Name, Value: "add"}, Executable: true},
+				},
+			},
+			wantKind: ProcedureKind,
+		},
+		{
+			name: "dictionary",
+			node: parser.Node{
+				Kind: parser.DictionaryNode,
+				Token: lexer.Token{Kind: lexer.DictionaryStart},
+				Children: []parser.Node{
+					{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.LiteralName, Value: "key"}},
+					{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.Integer, Value: int64(7)}},
+				},
+			},
+			wantKind: DictionaryKind,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tt.node.Token.Start = lexer.Position{Offset: 3, Line: 2, Column: 4}
+			tt.node.Token.End = lexer.Position{Offset: 9, Line: 2, Column: 10}
+			program, err := Convert(&parser.Program{Nodes: []parser.Node{tt.node}})
+			if err != nil {
+				t.Fatalf("Convert() error = %v", err)
+			}
+			if program == nil || len(program.Objects) != 1 {
+				t.Fatalf("Convert() program = %#v, want one composite object", program)
+			}
+			got := program.Objects[0]
+			if got.Kind != tt.wantKind || len(got.Children) != len(tt.node.Children) {
+				t.Fatalf("converted composite = %#v, want kind %s with %d children", got, tt.wantKind, len(tt.node.Children))
+			}
+			if got.Start != tt.node.Token.Start || got.End != tt.node.Token.End {
+				t.Errorf("source span = [%#v,%#v], want [%#v,%#v]", got.Start, got.End, tt.node.Token.Start, tt.node.Token.End)
+			}
+			if tt.node.Kind == parser.ProcedureNode && got.Identity == nil {
+				t.Error("converted procedure has nil identity")
+			}
+			if tt.node.Kind != parser.ProcedureNode && got.Identity != nil {
+				t.Errorf("non-procedure composite unexpectedly has identity: %#v", got.Identity)
+			}
+		})
+	}
+}
+
+func TestConvertRejectsEveryMismatchedCompositeTokenKind(t *testing.T) {
+	tests := []struct {
+		name string
+		node parser.Node
+		want string
+	}{
+		{
+			name: "array-node-with-string-token",
+			node: parser.Node{Kind: parser.ArrayNode, Token: lexer.Token{Kind: lexer.String, Value: "[]"}},
+			want: "array node has incompatible token kind",
+		},
+		{
+			name: "procedure-node-with-array-token",
+			node: parser.Node{Kind: parser.ProcedureNode, Token: lexer.Token{Kind: lexer.ArrayStart}},
+			want: "procedure node has incompatible token kind",
+		},
+		{
+			name: "dictionary-node-with-procedure-token",
+			node: parser.Node{Kind: parser.DictionaryNode, Token: lexer.Token{Kind: lexer.ProcedureStart}},
+			want: "dictionary node has incompatible token kind",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			program, err := Convert(&parser.Program{Nodes: []parser.Node{tt.node}})
+			if err == nil || !strings.Contains(err.Error(), tt.want) {
+				t.Fatalf("Convert() error = %v, want substring %q", err, tt.want)
+			}
+			if program != nil {
+				t.Fatalf("Convert() program = %#v on invalid composite", program)
+			}
+		})
+	}
+}
