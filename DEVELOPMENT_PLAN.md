@@ -21742,6 +21742,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将 sqrt 负数及 ln/log 非正数定义域错误归类为 ErrUndefinedResult，保留既有诊断文本。
 - [x] 在既有 `vm/vm_test.go` 增加表驱动回归测试，覆盖 errors.Is、PostScriptErrorName 和 operand stack 原子性；未新增测试文件。
 - [x] 静态复核 sqrt、ln、log 三个错误出口及五个无效输入子用例。
-- [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行执行测试，忽略 CI。
-- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- [x] 用户反馈最新 `main` 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
+- **状态：VERIFIED / 100%。**
 - 计划：`docs/plans/2026-12-24-vm-unary-math-undefinedresult-increment-3485.md`。
