@@ -10863,3 +10863,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Completion: implementation and static review 100%; overall increment 85%.
 - Code commit: `c89dcb6c31817e138e127cdadc16499a0fd0bf05`.
 - Plan: `docs/plans/2026-12-24-bos-integer-reserved-length-domain-increment-3524.md`.
+
+
+## Validation acceptance — Increment 3523
+- [x] User-reported local full-suite command passed.
+- [x] Increment 3523 (BOS reserved Value field byte-lane domains) accepted.
+- [x] No rerun; CI ignored.
