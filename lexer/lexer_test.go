@@ -2649,6 +2649,77 @@ func TestLexBinaryObjectSequenceNormalHeaderDeclaredSizeFieldDomainExhaustive(t 
 	}
 }
 
+func TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for tag := 0; tag <= 0xff; tag++ {
+				t.Run(fmt.Sprintf("top-level-tag-%02x", tag), func(t *testing.T) {
+					payload := append(
+						bosObject(1, 0, 17, encoding.little),
+						bosObject(1, 0, 23, encoding.little)...,
+					)
+					payload[1] = byte(tag)
+					tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
+					if err != nil {
+						t.Fatalf("top-level tag 0x%02x rejected: %v", tag, err)
+					}
+					if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+						t.Fatalf("top-level tag 0x%02x tokens = %#v, want BOS followed by EOF", tag, tokens)
+					}
+					sequence, ok := tokens[0].Value.(*BinaryObjectSequenceData)
+					if !ok || sequence.Tag != byte(tag) || sequence.TopLevelCount != 2 || len(sequence.Objects) != 2 ||
+						sequence.Objects[0].Value != int64(17) || sequence.Objects[1].Value != int64(23) {
+						t.Fatalf("top-level tag 0x%02x sequence = %#v, want tag preserved and two integer records", tag, tokens[0].Value)
+					}
+				})
+
+				t.Run(fmt.Sprintf("subsidiary-tag-%02x", tag), func(t *testing.T) {
+					payload := append(
+						bosObject(1, 0, 17, encoding.little),
+						bosObject(1, 0, 23, encoding.little)...,
+					)
+					payload[9] = byte(tag)
+					lexer := New(bosNormal(encoding.tokenType, 2, payload, encoding.little))
+					token, err := lexer.Next()
+					if tag == 0 {
+						if err != nil {
+							t.Fatalf("zero subsidiary tag rejected: %v", err)
+						}
+						sequence, ok := token.Value.(*BinaryObjectSequenceData)
+						if token.Kind != BinaryObjectSequence || !ok || sequence.Tag != 0 ||
+							len(sequence.Objects) != 2 || sequence.Objects[0].Value != int64(17) ||
+							sequence.Objects[1].Value != int64(23) {
+							t.Fatalf("zero subsidiary tag decoded token = %#v", token)
+						}
+						return
+					}
+					var lexErr *LexError
+					if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "object 1 has non-zero unused tag byte") {
+						t.Fatalf("subsidiary tag 0x%02x error = %v, want unused-tag LexError", tag, err)
+					}
+					if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+						t.Errorf("subsidiary tag 0x%02x error position = %+v, want BOS start", tag, lexErr.Position)
+					}
+					if lexer.off != 4 {
+						t.Errorf("subsidiary tag 0x%02x cursor = %d, want payload start 4", tag, lexer.off)
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceExtendedHeaderTopLevelCountFieldDomainExhaustive(t *testing.T) {
 	encodings := []struct {
 		name      string
