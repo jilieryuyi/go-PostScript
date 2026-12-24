@@ -14956,3 +14956,11 @@
 - The current test layout is already consolidated by module, matching the preference to avoid file proliferation. No files were added or split.
 - Static counts are not coverage measurements. The next meaningful action remains running `./coverage.sh` on a runnable checkout, then adding focused tests only for measured uncovered blocks and running the six Tier-1 campaigns.
 - No independent Go test/coverage/fuzz execution is claimed; no source changes. CI ignored.
+
+
+## 2026-12-25 — Increment 3689 coverage/fuzz gate re-audit
+- Re-read current-main `coverage.sh`: it runs the full Go suite and requires independent 100.0% statement coverage for lexer, object, parser, and vm, printing uncovered functions/source ranges on failure.
+- Re-read current-main `fuzz-tier1.sh`: six sequential 30-second campaigns, one worker, fixed main/HEAD checks, and preservation of generated lexer/parser corpus files.
+- Reaffirmed the existing module test-file grouping; no new test files or source changes were made.
+- Reconfirmed this session's GitHub integration can edit/read text files but does not provide an executable source checkout or shell/Go command runner. Therefore coverage and mutation campaigns cannot be run here.
+- Increment 3689 progress: 4/7 (57%). Coverage percentages remain unmeasured; no independent test or fuzz result is claimed. CI ignored.
