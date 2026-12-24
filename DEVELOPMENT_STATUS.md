@@ -10505,3 +10505,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 本轮未运行 Go 测试；等待 Lexer/Parser 定向测试和全量 `go test ./... -count=1 -v -timeout 300s` 用户反馈。不得将静态核验视为运行时通过。
 - 已记录 API 限制：当前 Lexer 接收完整 []byte，Next 仅为 token 级增量扫描；Reader/chunk streaming 能力需后续评估。Display PostScript encoded user-name binary token 147/148 明确不支持，后续单独决策。
 - 下一步：测试反馈确认后进入 Increment 3465 Parser 语法与 AST 矩阵审计。
+
+
+## Increment 3464 follow-up — vm_test.go duplicate helper build fix
+- **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。**
+- 已修复重复 helper 声明及 13 处旧签名调用；第 34–60 个六层嵌套 Forall/Stop 测试统一使用五参数 helper。
+- 保留 27 个原测试入口及全部资源清理断言；静态核验 helper 唯一且调用签名一致。
+- 未运行 Go 测试，等待用户重新提供全量测试结果；CI 忽略。
