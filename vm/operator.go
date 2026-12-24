@@ -4446,7 +4446,7 @@ func binaryNumericMathOperator(c *ExecutionContext, operator string) error {
 		return fmt.Errorf("vm: %s requires finite numeric operands", operator)
 	}
 	if operator == "atan" && left == 0 && right == 0 {
-		return fmt.Errorf("vm: atan undefined result for zero numerator and denominator")
+		return fmt.Errorf("vm: atan undefined result for zero numerator and denominator: %w", ErrUndefinedResult)
 	}
 
 	var result float64
