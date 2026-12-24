@@ -699,3 +699,11 @@ The initial inventory note overstated the object package production-file count. 
 - The script's actual Go test and coverage commands were not run because no repository checkout is present; a fresh GitHub remote lookup failed at DNS resolution.
 - Four package percentages remain unmeasured; no 100.0% claim is made. Six Tier-1 fuzz campaigns remain pending.
 - No production/test edits or new test files. Next: obtain exact-main checkout, run `coverage.sh`, close measured gaps in existing tests, then run `fuzz-tier1.sh`. CI ignored.
+
+
+## Increment 3746 — repeatable coverage-gate validation
+- Baseline: `main` / `70bf2d2caed5c9152566739a49d4ab82811d5da7`.
+- Re-read the committed `coverage.sh` and validated its exact content with local `sh -n`: passed.
+- Confirmed the execution filesystem still has no `go-PostScript` checkout. Go 1.23.2 is available, but project tests and coverage cannot run without the repository source.
+- Lexer/Object/Parser/VM coverage remains unmeasured; no 100% claim is made. Six Tier-1 fuzz campaigns remain unexecuted.
+- No production/test edits or new test files. Next: obtain pinned exact-main checkout, run coverage gate, close only measured gaps in existing tests, then fuzz. CI ignored.
