@@ -13983,3 +13983,11 @@
 - Increment 3543 adds 28,900 adjacent-digit pair cases across all four adjacent positions in a complete five-digit tuple. The oracle calculates the full base-85 value in uint64 and checks decoded bytes or uint32 overflow, cursor boundaries and following-token continuity.
 - Tests remain consolidated in `lexer/lexer_test.go`; no production changes or new test files. Increment 3543 awaits user local full-suite validation. CI ignored.
 - Overall LanguageLevel 3 conformance remains open; these lexical subdomains do not establish global 100% conformance.
+
+
+## 2026-12-24 — Increment 3543 string-fixture correction and validation handoff
+- Reviewed latest main after the literal-string position failures.
+- Root cause was fixture spelling, not a demonstrated scanner defect: `\r` in a Go string denotes backslash followed by letter r, whereas a physical CR continuation requires a literal CR byte after the backslash (for example `\\\r\n` in the Go source spelling).
+- Corrected both consolidated lexer test groups to separately assert escaped letter n/r data, physical LF/CR/CRLF continuations, and CRLF followed by an independent LF.
+- Changes are already present on main in commit `e32401c0ad17d25316e119888e571250295fbfe8`; the subsequent docs commit clarifies the distinction.
+- No production-code change and no new test file. Latest local full-suite validation remains pending; CI ignored.
