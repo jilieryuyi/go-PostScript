@@ -666,3 +666,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add only tests justified by those source blocks to the existing package test files.
 - [ ] Once all four packages pass exact 100.0%, execute fuzz-tier1.sh and retain the six campaign outputs.
 - **Status: GATES AUDITED / USER-REPORTED FULL SUITE PASS / RUNTIME COVERAGE BLOCKED BY CHECKOUT NETWORK.** No production or test code changed; CI ignored.
+
+
+## Increment 3740 — execution-path capability check (2026-12-25)
+- [x] Reconciled the exact main baseline: f752f48243e239c376c7bcdf51c9c5d70ed7066c.
+- [x] Re-read the authoritative coverage.sh: it runs go test -count=1 ./..., then independently measures ./lexer, ./object, ./parser, and ./vm; each package must report exactly 100.0%. On failure it prints below-100% functions and zero-count source blocks.
+- [x] Re-read fuzz-tier1.sh: it requires a clean local Git checkout on branch main, pins one HEAD for all six Tier-1 campaigns, and checks target discovery before fuzzing.
+- [x] Checked the available GitHub integration capabilities for an executable checkout/remote Go command runner. The available repository operations provide GitHub API/file access, not a shell, Codespace, or arbitrary Go execution facility.
+- [x] Recorded the user's report that go test ./... -json -timeout=300s passed all tests; this is a user-reported regression checkpoint only.
+- [ ] Run ./coverage.sh on an executable checkout of the exact current main revision; record each package percentage and uncovered source block.
+- [ ] Add only tests justified by the measured blocks to the existing seven package test files; do not create extra test files.
+- [ ] After all four packages reach exactly 100.0%, run ./fuzz-tier1.sh on the same clean main revision and retain campaign output.
+- **Status: COVERAGE/FUZZ COMMANDS VERIFIED; EXECUTION ENVIRONMENT STILL UNAVAILABLE.** No code or test changes are justified without measured coverage output. CI ignored.
