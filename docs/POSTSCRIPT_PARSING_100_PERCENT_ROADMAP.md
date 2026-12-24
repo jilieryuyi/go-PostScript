@@ -318,3 +318,8 @@
 - Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%. No Go tests run; await user feedback. CI ignored.
 - Code commit: `caf7b8619324a38deb180354fcb3d197e96673bd`.
 - Plan: `docs/plans/2026-12-24-bos-array-offset-byte-lanes-increment-3526.md`.
+
+
+## 2026-12-24 — User validation accepted for BOS Increment 3525
+- User reported the full local Go test command passed.
+- Increment 3525 (BOS character-data offset byte lanes) marked locally validated. No rerun; CI ignored.
