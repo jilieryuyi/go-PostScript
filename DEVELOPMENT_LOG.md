@@ -15197,3 +15197,12 @@ The initial inventory note overstated the object package production-file count. 
 - Reconfirmed the existing compact test-file layout: lexer 1, object 2, parser 1, vm 3. Continue using these files; no new test files added.
 - GitHub repository/file APIs are available, but this execution runtime has no repository checkout or Go module root, GitHub DNS resolution remains unavailable, and no remote Go command runner is exposed. Therefore no Go test, coverprofile, or fuzz campaign was executed in this increment.
 - No production/test source changes. Coverage-driven tests and six Tier-1 mutation campaigns remain open. CI results ignored.
+
+
+## 2026-12-25 — Increment 3718: latest-main artifact audit and checkout retry
+- Reconciled `main` at `4cea683dc6996516c30feaa41f0fbb1f3844c2c9`; repository remains unarchived and writable.
+- Retrieved the complete recursive Git tree (2,920 tracked entries) and searched tracked paths for coverage artifacts. No committed `*.cover`, coverprofile, or generated package coverage report exists; actual measurement must come from `coverage.sh` in a runnable checkout.
+- Re-read `coverage.sh`: it runs the uncached full suite and independently enforces exactly 100.0% statement coverage for lexer, object, parser, and vm, printing under-covered functions and uncovered source blocks.
+- Re-read `fuzz-tier1.sh`: six named targets are preflighted, then run sequentially for 30 seconds each on one clean immutable `main` revision; generated fuzz corpus is preserved.
+- Retried shallow clone from the shell. It failed before checkout because `github.com` DNS resolution is unavailable. Go 1.23.2 is installed, but the runtime has no repository checkout or module root.
+- No production/test changes. No Go test, coverage, or fuzz command was executed. CI results ignored; no coverage percentage inferred.
