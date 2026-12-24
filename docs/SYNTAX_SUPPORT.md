@@ -782,3 +782,28 @@ A static review initially suggested that BOS nested in a procedure might be exec
 - BOS-10 remains `open-evidence` because synthetic mixed-stream and execution-context tests do not replace a qualifying independently authored native BOS PS/EPS document with original bytes and redistributable rights.
 - This is an execution-context audit of the BOS token path, not proof of full VM conformance, complete `token` operator conformance, or overall LanguageLevel 3 closure.
 
+
+## Increment 3581 — PLRM §3.14.2 scanner ordering and VM allocation-mode boundary
+
+Normative source: Adobe, *PostScript Language Reference*, Third Edition, §3.14.2 (p. 163): the scanner completes the entire BOS before execution, and the VM allocation mode in effect at scan time determines the allocation space of the BOS array and all composite objects in its graph.
+
+### Scanner-before-execution
+
+- `Lexer.scanBinaryObjectSequence` consumes the complete header, object table and character-data payload before returning one `BinaryObjectSequence` token.
+- Parser materializes the complete reachable object graph before returning the BOS node.
+- Interpreter dispatch occurs after parse/conversion; existing `TestInterpreterExecutesBOSAtTopLevelAndDefersInsideProcedure` and BOS truncation/atomicity tests support the ordering boundary.
+- This is a parser/scanner property and is represented by the current single-token boundary; no production change was needed.
+
+### VM allocation mode
+
+- Inspected `vm/vm.go`, `vm/execution.go`, and `object/object.go` for execution-context state and composite object conversion.
+- Repository-wide GitHub code searches for `AllocationMode`, `LocalVM`, `GlobalVM`, `local VM`, `global VM`, and `allocation mode` returned no matches.
+- Current `ExecutionContext` models operand/dictionary/execution stacks, execution budget, and runtime state, but no local/global VM allocation mode or allocation-mode snapshot is represented in the reviewed VM/object interfaces.
+- Consequently, the PLRM local/global allocation-mode-at-scan-time rule is not demonstrated by the current implementation. This is a VM memory-management capability gap, not a lexical grammar or parser syntax gap.
+
+### Scope decision
+
+- Do not add a new parser requirement ID or lower the language syntax coverage result solely because VM memory allocation modes are not implemented; keep parser conformance and full interpreter/VM conformance as separate acceptance tracks.
+- Preserve this as an explicit VM roadmap item. A future VM implementation must snapshot the active allocation mode before BOS composite materialization and apply it consistently to the root array, subsidiary arrays and strings.
+- No production code or test source changes in this increment; no unsupported claim that local/global VM semantics pass.
+
