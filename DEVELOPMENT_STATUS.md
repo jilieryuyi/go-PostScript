@@ -11745,3 +11745,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - No production code change and no new test file.
 - Plan: docs/plans/2026-12-24-parser-homogeneous-finite-real-validation-increment-3621.md.
 - Status: IMPLEMENTED / 90%; awaiting fresh local Go test feedback. CI ignored.
+
+
+## Increment 3622 — Opaque-payload CRLF fixture correction
+- Corrected the Increment 3619 lexer test expectation after the reported full-suite failure.
+- The fixture contains a complete CRLF inside the opaque payload, followed by a separate LF outside it. These are two line endings, so the following name correctly starts at line 3, column 1.
+- Renamed the case to explicitly indicate the trailing LF. Kept the payload-boundary split CRLF case unchanged.
+- No production code change and no new test file.
+- Plan: docs/plans/2026-12-24-lexer-opaque-payload-crlf-position-increment-3622.md.
+- Status: IMPLEMENTED / 90%; awaiting fresh full-suite validation. CI ignored.
+
+## Increment 3621 validation
+- The latest full-suite run failed in the older lexer opaque-payload line-position fixture, not in the new Parser finite-real cases.
+- Increment 3621 remains awaiting a clean full-suite result; it is not marked verified based on this failed run.
