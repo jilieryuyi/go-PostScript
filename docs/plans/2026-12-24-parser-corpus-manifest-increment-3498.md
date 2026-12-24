@@ -36,3 +36,13 @@
 ## 状态
 
 IN PROGRESS / 70% — manifest 与 Git blob identity 一致性测试已加入现有 parser/parser_test.go；等待用户本地全量测试反馈。
+
+
+## 修复记录 — BOS reference vector 断言纠正（2026-12-24）
+
+- [x] 根据失败输出 `BinaryObject{Type:0x1, Executable:false, Length:0x0, Value:42}` 对照 `lexer/binary.go` 的 PLRM 记录解码规则。
+- [x] 确认参考向量记录首字节为 `0x01`，最高位未置位，因此 `Executable=false`；长度字段为 `0x0000`，整数值为 `42`。解析器输出符合编码，不需要修改生产代码。
+- [x] 修正既有 `parser/parser_test.go` 断言、机器可读 manifest 和 corpus README；同步需求清单。
+- [ ] 等待用户重新反馈本次修复后的本地全量 Go 测试结果。
+
+**当前状态：IN PROGRESS / 80% — 失败根因已定位并修复测试预期；待用户验证。**
