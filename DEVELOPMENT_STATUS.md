@@ -341,3 +341,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add targeted tests only to existing package test files until all four language packages reach 100.0% statement coverage.
 - [ ] Execute the six Tier-1 mutation campaigns on one immutable main revision.
 - **Progress: 3/6 (50%).** Environment recovery investigated; source/test runtime work still blocked. No test or coverage result claimed. CI ignored.
+
+
+
+## Increment 3708 — user-reported full-suite regression pass
+- [x] Recorded user report: `go test ./... -json -timeout=300s` — all tests passed.
+- [x] Kept this as a full-suite regression checkpoint only; package statement coverage remains unmeasured.
+- [x] CI results remain ignored.
+- [ ] Run the exact repository coverage gate on an executable checkout of current `main`; record lexer/object/parser/vm totals and uncovered blocks.
+- [ ] Close measured gaps in existing package test files until each reaches 100.0% statement coverage.
+- [ ] Run all six Tier-1 mutation campaigns on one immutable revision.
+- **Progress: 3/6 (50%).** User-reported regression checkpoint recorded; coverage and fuzz are still pending. No coverage claim inferred.
