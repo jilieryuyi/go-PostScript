@@ -2431,6 +2431,37 @@ func TestParseBinaryObjectSequencePreservesTagMetadata(t *testing.T) {
 	if !ok || seq.Tag != 250 {
 		t.Fatalf("Parser lost BOS tag metadata: %#v", program.Nodes[0].Token.Value)
 	}
+
+	// Independent reference vector emitted by PSCatLabs/pscat's
+	// bytes_for_a_known_object test (commit cea3fdc0f357480aefc929c267d68c99aa380f58):
+	// 1 setobjectformat 42 7 printobject.
+	// Keep this short cross-implementation vector beside the existing BOS tests;
+	// it is not counted as a real-world external BOS document.
+	reference := []byte{0x80, 1, 0, 12, 1, 7, 0, 0, 0, 0, 0, 42}
+	referenceTokens, err := lexer.New(reference).All()
+	if err != nil {
+		t.Fatalf("independent BOS reference vector rejected by Lexer: %v", err)
+	}
+	referenceProgram, err := New(referenceTokens).Parse()
+	if err != nil {
+		t.Fatalf("independent BOS reference vector rejected by Parser: %v", err)
+	}
+	if len(referenceProgram.Nodes) != 1 {
+		t.Fatalf("independent BOS reference root count = %d, want 1", len(referenceProgram.Nodes))
+	}
+	referenceSequence, ok := referenceProgram.Nodes[0].Token.Value.(*lexer.BinaryObjectSequenceData)
+	if !ok {
+		t.Fatalf("independent BOS reference value type = %T", referenceProgram.Nodes[0].Token.Value)
+	}
+	if referenceSequence.TokenType != 0x80 || referenceSequence.Tag != 7 ||
+		referenceSequence.TopLevelCount != 1 || referenceSequence.TotalSize != len(reference) ||
+		len(referenceSequence.Objects) != 1 {
+		t.Fatalf("independent BOS reference metadata = %#v", referenceSequence)
+	}
+	object := referenceSequence.Objects[0]
+	if object.Type != 1 || !object.Executable || object.Length != 7 || object.Value != int64(42) {
+		t.Fatalf("independent BOS reference object = %#v", object)
+	}
 }
 
 func TestParseBinaryObjectSequenceEmptyArrayReference(t *testing.T) {
