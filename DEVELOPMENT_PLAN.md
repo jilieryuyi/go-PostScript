@@ -21459,3 +21459,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Increment 3468 的 Object/VM 新增测试仍待用户全量 Go 测试反馈。
 - **状态：STATIC AUDIT COMPLETE / 100%（限定审计范围）；IMPLEMENTATION NOT STARTED。**
 - 下一步：Increment 3470，为 VM 运行期错误建立结构化当前对象上下文与源码 span；测试放在现有 vm/vm_test.go。
+
+
+## Increment 3470 — VM RuntimeError 与源码位置
+- [x] 新增 vm.RuntimeError，携带实际失败的 object.Object 与底层 Err。
+- [x] 实现 Error/Unwrap，保留 errors.Is/errors.As 兼容。
+- [x] 有效 lexer.Position 输出行、列及字节范围；手工构造的零位置对象不伪造定位。
+- [x] Execute 执行循环失败时关联当前对象；嵌套 Execute 保留最内层 RuntimeError。
+- [x] 在既有 vm/vm_test.go 集中新增 undefined name、operator failure、execution budget、嵌套 procedure、无位置对象测试。
+- [x] 静态检查 RuntimeError 与现有 Execute cleanup/named return 交互。
+- [ ] 本轮新增测试尚未收到用户全量 Go 测试反馈。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 85%）。**
+- 下一步：用户反馈 go test ./... -count=1 -v -timeout 300s 后标记验证状态；随后 Increment 3471 设计 PLRM §3.11 operand recovery / errordict 的兼容协议。
