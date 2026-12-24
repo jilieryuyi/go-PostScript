@@ -89619,3 +89619,69 @@ func TestExecuteWithOptionsDispatchesInvalidExitErrordictHandler(t *testing.T) {
 		})
 	}
 }
+
+
+// TestDivisionOperatorsClassifyZeroDivisors verifies PostScript undefinedresult
+// classification and operand preservation for div, idiv, and mod.
+func TestDivisionOperatorsClassifyZeroDivisors(t *testing.T) {
+	tests := []struct {
+		name       string
+		operator   string
+		left       object.Object
+		right      object.Object
+		wantError  string
+	}{
+		{
+			name: "div", operator: "div",
+			left: object.Object{Kind: object.IntegerKind, Value: int64(7)},
+			right: object.Object{Kind: object.IntegerKind, Value: int64(0)},
+			wantError: "vm: division by zero",
+		},
+		{
+			name: "idiv", operator: "idiv",
+			left: object.Object{Kind: object.IntegerKind, Value: int64(7)},
+			right: object.Object{Kind: object.IntegerKind, Value: int64(0)},
+			wantError: "vm: idiv division by zero",
+		},
+		{
+			name: "mod", operator: "mod",
+			left: object.Object{Kind: object.IntegerKind, Value: int64(7)},
+			right: object.Object{Kind: object.IntegerKind, Value: int64(0)},
+			wantError: "vm: mod division by zero",
+		},
+	}
+	registry := NewStandardOperatorRegistry()
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.left); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.right); err != nil {
+				t.Fatal(err)
+			}
+			executeErr := registry.Execute(test.operator, context)
+			if executeErr == nil || executeErr.Error() != test.wantError {
+				t.Fatalf("%s error = %v, want %q", test.operator, executeErr, test.wantError)
+			}
+			if !errors.Is(executeErr, ErrUndefinedResult) {
+				t.Fatalf("%s error %v does not wrap ErrUndefinedResult", test.operator, executeErr)
+			}
+			if got, ok := PostScriptErrorName(executeErr); !ok || got != "undefinedresult" {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want undefinedresult, true", executeErr, got, ok)
+			}
+			if got := context.OperandStack.Len(); got != 2 {
+				t.Fatalf("%s failure operand depth = %d, want 2", test.operator, got)
+			}
+			for index, want := range []object.Object{test.left, test.right} {
+				got, err := context.OperandStack.At(index)
+				if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("%s failure operand %d = %#v, %v; want %#v", test.operator, index, got, err, want)
+				}
+			}
+		})
+	}
+}
