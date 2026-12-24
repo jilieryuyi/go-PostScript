@@ -1433,8 +1433,11 @@ func TestLexBinaryIntegerPayloadDomainsExhaustive(t *testing.T) {
 				if err != nil {
 					t.Fatalf("raw payload 0x%0*x: All() error = %v", tt.size*2, raw, err)
 				}
-				if len(tokens) != 2 {
-					t.Fatalf("raw payload 0x%0*x: got %d tokens, want binary integer and trailing ASCII integer", tt.size*2, raw, len(tokens))
+				if len(tokens) != 3 {
+					t.Fatalf("raw payload 0x%0*x: got %d tokens, want binary integer, trailing ASCII integer, and EOF", tt.size*2, raw, len(tokens))
+				}
+				if tokens[2].Kind != EOF {
+					t.Fatalf("raw payload 0x%0*x: final token = %s, want EOF", tt.size*2, raw, tokens[2].Kind)
 				}
 				want := int64(int8(byte(raw)))
 				if tt.size == 2 {
@@ -1482,8 +1485,11 @@ func TestLexBinaryInt32DeterministicPayloadSamples(t *testing.T) {
 					t.Fatalf("sample %d payload %#08x: All() error = %v", i, state, err)
 				}
 				want := int64(int32(state))
-				if len(tokens) != 2 {
-					t.Fatalf("sample %d payload %#08x: got %d tokens, want 2", i, state, len(tokens))
+				if len(tokens) != 3 {
+					t.Fatalf("sample %d payload %#08x: got %d tokens, want binary integer, trailing ASCII integer, and EOF", i, state, len(tokens))
+				}
+				if tokens[2].Kind != EOF {
+					t.Fatalf("sample %d payload %#08x: final token = %s, want EOF", i, state, tokens[2].Kind)
 				}
 				if tokens[0].Kind != Integer || tokens[0].Value != want {
 					t.Fatalf("sample %d payload %#08x: token = (%s, %#v), want (Integer, %d)", i, state, tokens[0].Kind, tokens[0].Value, want)
