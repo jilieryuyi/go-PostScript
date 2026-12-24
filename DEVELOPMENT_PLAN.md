@@ -334,3 +334,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add measured-gap cases to existing package test files only; verify lexer/object/parser/vm at 100.0% each.
 - [ ] Run all six Tier-1 mutation campaigns on one clean immutable main revision.
 - **Progress: 4/7 (57%).** Checkout-recovery investigation advanced, but no executable source tree is available; runtime coverage/test/fuzz work remains pending. No source/test edits or coverage claims. CI ignored.
+
+
+
+## Increment 3708 — user-reported full-suite regression pass
+- [x] Recorded the user's latest execution report: `go test ./... -json -timeout=300s` — all tests passed.
+- [x] Classified this strictly as user-reported full-suite regression evidence; it does not establish the four independent package statement-coverage percentages.
+- [x] Kept CI results excluded from acceptance and progress accounting.
+- [x] Reconfirmed the primary language-coverage target remains lexer, object, parser, and vm at exactly 100.0% each.
+- [ ] Obtain an executable checkout of the current `main` revision and run the repository coverage gate to identify exact uncovered blocks.
+- [ ] Add evidence-driven cases only to existing module test files; repeat until all four language packages reach 100.0% statement coverage.
+- [ ] Execute all six Tier-1 mutation fuzz campaigns on one clean immutable revision.
+- **Progress: 4/7 (57%).** Regression checkpoint recorded; measured coverage closure and fuzz remain pending. No source/test code changed and no coverage percentage is inferred from the suite pass.
