@@ -295,3 +295,13 @@ Implementation/test references below are verified against the current main-branc
 ## User validation acceptance — Increments 3528–3533
 - User-reported latest-main `go test ./... -count=1 -v -timeout 300s` passed completely; Increments 3528–3533 accepted.
 - No test rerun; CI ignored.
+
+## Binary homogeneous numeric array additional evidence — Increment 3535
+- Added exhaustive Value-byte-lane checks for all assigned type-149 representation selectors (0–49 and 128–177).
+- 68 32-bit selectors × 4 lanes × 256 byte values and 32 16-bit selectors × 2 lanes × 256 byte values: 86,016 combinations.
+- Verifies signed fixed-point values/scales, endian interpretation, IEEE float32, native float32, and decoded Go value types.
+- Test commit: `a27a9227c72174537e9aff683c39f5693b9d71ed`; local full-suite validation pending. CI ignored.
+
+## User validation acceptance — Increment 3534
+- User-reported full `go test ./... -count=1 -v -timeout 300s` passed completely; Increment 3534 accepted.
+- No test rerun; CI ignored.
