@@ -11391,3 +11391,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - README and requirements inventory updated. No new test file or binary fixture.
 - This is independent cross-implementation evidence, not a native external PS/EPS corpus document. CORPUS-03 remains open.
 - Await user local full-suite feedback. CI ignored.
+
+
+## Increment 3562 — FIX COMMITTED / LOCAL VALIDATION PENDING
+- Fixed TestLexTopLevelByteDispatchExhaustive: ASCII bytes 0x30–0x39 now explicitly expect Integer tokens with values 0–9 and exact one-byte source text.
+- Root cause was an incorrect test oracle: the default branch expected every non-delimiter byte to be Name, overlooking decimal integer recognition in scanWord.
+- No production lexer behavior changed. Reused lexer/lexer_test.go; no new test file.
+- Commit: cc501cc06aac1b2bc1f118a45d249089922bf1ad.
+- Await user-reported local full-suite result. CI ignored.
