@@ -349,3 +349,8 @@
 - Increment 3538 verified after user-reported full-suite pass: all 256 byte values exercised in parenthesized literal strings, including escaping and line-ending normalization.
 - Increment 3539 adds exhaustive high-/low-nibble byte-domain evidence (512 cases) for ASCII hexadecimal strings.
 - This is incremental lexer evidence only; complete LanguageLevel 3 parsing conformance remains open pending remaining syntax, parser behavior, external corpus and final normative-difference review. CI ignored.
+
+## 2026-12-24 — Hexadecimal-string byte domain verified; ASCII85 audit started
+- Increment 3539 verified after user-reported full-suite pass: all byte values in both high- and low-nibble positions (512 cases), with whitespace, decoding, invalid-byte and closing-delimiter behavior.
+- Increment 3540 adds exhaustive ASCII85 payload byte evidence for all 256 source byte values, including PostScript whitespace, digit alphabet, zero shorthand and invalid-byte rejection.
+- These are scoped lexical evidence increments only; overall LanguageLevel 3 conformance remains open pending complete lexical/parser review, external corpus and final normative closure. CI ignored.
