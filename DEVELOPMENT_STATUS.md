@@ -11467,3 +11467,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Added MIX-05 to the stable requirements inventory. Current inventory: 66 rows (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 5, corpus 4, reference vectors 2, robustness 1); 117 unique named test references currently resolve to declarations.
 - Commits: `c96168849c518aa0a82bc7e7d0d24606b790c7f6`, `fcc85bbdeb0d8022cd2207c75712fec902bcc8be`.
 - **Validation pending:** latest user-reported full-suite pass predates this code/test change; request fresh local full-suite feedback. CI ignored.
+
+
+## Increment 3584 — IMPLEMENTED / VALIDATION PENDING
+
+- Added `TestInterpreterPreservesSharedBOSNameStringReference` to existing `vm/vm_test.go`.
+- Two literal BOS Name records reference the same non-empty data range (offset 16, length 4, `name`); the full Lexer → Parser → object conversion → VM path followed by `eq` must return true.
+- PLRM §3.14.2 encourages shared Name string references because names are unique by definition. This is Name value uniqueness, not mutable Type-5 String aliasing.
+- No production code change and no new test file.
+- Await user-reported local full-suite validation; CI ignored.
+- **Progress: 90% (implementation/documentation complete; validation pending).**
+- Overall parsing 100% remains open: BOS-10/CORPUS-03, ROBUST-01 sustained fuzz campaign, and final 66-ID clause-level PLRM closure.
