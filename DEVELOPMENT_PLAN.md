@@ -23297,3 +23297,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse the existing string/comment delimiter-isolation table and exact token/EOF assertions in `vm/vm_test.go`.
 - [ ] Await user-reported `go test ./... -json -timeout=300s` for this revision; CI ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+## Increment 3649 — composite scanner comment terminator matrix
+- [x] Extend the existing delimiter-isolation table with CR, CRLF, and Form Feed comment terminators (LF already covered).
+- [x] Keep delimiter-looking bytes inside each comment and verify following array contents remain tokenized correctly with an exact synthetic EOF boundary.
+- [x] Reuse `vm/vm_test.go`; no new test file and no production change.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` for this revision; CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
