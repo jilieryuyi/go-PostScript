@@ -21868,3 +21868,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 当前明确未关闭项：原生外部 BOS 文件语料、真实混合编码文件广度、历史矩阵状态统一、最终规范差异清单、可复现语料/覆盖报告。
 - Lexer/Parser 主线优先级高于 VM 操作符增量；Increment 3495 保留待反馈，不再向 VM 扩展新任务，直到解析 P8 验收或用户明确调整优先级。
 - 不给出未经逐项核验的解析覆盖百分比；仅所有适用项均有规范、正反边界测试和通过证据后才能标记 100%。
+
+
+## Increment 3496 — PLRM 解析规范项可追溯清单基线
+- [ ] 按 PLRM §3.2、§3.14.1、§3.14.2 建立稳定编号的规范项清单。
+- [ ] 为每项关联实现位置、现有测试名和证据状态，明确适用分母。
+- [ ] 分别核对 ASCII、Parser、Binary Token、BOS、混合编码与真实语料。
+- [ ] 将未关闭项拆成可执行任务，不虚报解析覆盖百分比。
+- **状态：PLANNED / AUDIT IN PROGRESS。**
+- 计划：docs/plans/2026-12-24-parsing-requirements-inventory-increment-3496.md。
