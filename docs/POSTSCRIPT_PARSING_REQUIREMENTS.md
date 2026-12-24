@@ -49,8 +49,8 @@ Implementation/test references below are verified against the current main-branc
 
 | ID | Normative requirement / boundary | Implementation | Existing regression evidence | State / remaining action |
 |---|---|---|---|---|
-| BT-01 | Types 132/133 signed 32-bit integer, both byte orders | `lexer/binary.go:scanBinary` | `TestLexBinaryIntegerSignedBoundaries`, `TestLexBinaryIntegerTruncatedPayloadCursor` | tested |
-| BT-02 | Types 134/135 signed 16-bit and 136 signed 8-bit integers | `scanBinary` | `TestLexBinaryTokenPrimitives`, `TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload` | tested |
+| BT-01 | Types 132/133 signed 32-bit integer, both byte orders | `lexer/binary.go:scanBinary` | `TestLexBinaryIntegerSignedBoundaries`, `TestLexBinaryIntegerTruncatedPayloadCursor` | boundary-tested for full signed endpoints; retain broader randomized/property validation as optional robustness work |
+| BT-02 | Types 134/135 signed 16-bit and 136 signed 8-bit integers | `scanBinary` | `TestLexBinaryTokenPrimitives`, `TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload`, `TestLexBinaryIntegerPayloadDomainsExhaustive` | verified; all 65,536 raw 16-bit payloads for each byte order and all 256 8-bit payloads decode to signed values and preserve following-token continuity |
 | BT-03 | Type 137 fixed-point selectors, scale and endian variants | `scanBinary` | `TestLexFixedPointRepresentationCodesExhaustive`, `TestLexBinaryFixedPointRepresentationBoundaries` | tested |
 | BT-04 | Types 138/139 IEEE binary32 and 140 native real | `scanBinary` | `TestLexStandaloneBinaryRealIEEE754Boundaries`, `TestLexStandaloneBinaryRealTruncatedPayloadCursor` | tested |
 | BT-05 | Type 141 boolean payload domain | `scanBinary` | `TestLexBinaryTokenPrimitives`, `TestParseBinaryBooleanAndHomogeneousArray` | tested |
