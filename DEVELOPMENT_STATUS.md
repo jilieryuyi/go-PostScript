@@ -11268,3 +11268,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Confirms decimal Integer→Real promotion versus radix uint64→int64 bit-pattern conversion, including token text/spans and EOF.
 - No production code change and no new test file. Test commit: `41fca66547e263e1879651edd978528b77e110ca`.
 - Await user local full-suite feedback; CI ignored.
+
+
+## Increment 3552 — VERIFIED / 100%
+- User-reported latest-main `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- Scope: five unsigned magnitudes around the signed and unsigned 64-bit boundaries across all 35 radices (175 pairs), verifying decimal Integer→Real promotion versus radix uint64 bit-pattern interpretation, exact token spelling/spans, and EOF.
+- Test commit: `41fca66547e263e1879651edd978528b77e110ca`. No production changes or new test files.
+
+## Increment 3553 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexRadixLeadingZeroPaddingPreservesUint64Boundaries` to existing `lexer/lexer_test.go`.
+- Across 35 bases, tests 5 values (0, 1, 2^63, MaxUint64, MaxUint64+1), 4 padding widths (0, 1, 17, 64), and lower-/upper-case digits.
+- Verifies numeric syntax, parsed int64 bit patterns, overflow classification, public Lexer diagnostics, and exact source spans.
+- No production change and no new test file. Test commit: `3084d83ee46aa276ec3586bf6e4fc1d34c4d6ac3`.
+- Await user local full-suite feedback; CI ignored.
