@@ -167,3 +167,9 @@ Implementation/test references below are verified against the current main-branc
 - Normal BOS header count values 1–255 are now exercised for all four token encodings, with the complete top-level record list and values asserted.
 - Code commit: `ea042edf5a6d9b5ecd0b1e0c281b664a922b907d`.
 - Validation pending user local full-suite feedback.
+
+
+## Increment 3518 — BOS extended-header top-level count field domain
+- Exhaustively exercises all 16-bit count values 0–65535 for token types 128–131.
+- Count 1 is checked as a valid one-record sequence; zero is rejected as reserved; 2–65535 are rejected when only one top-level record is present.
+- 262,144 combinations; validation pending user local full-suite feedback.
