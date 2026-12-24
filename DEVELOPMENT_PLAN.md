@@ -22711,3 +22711,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Run and record all six 30-second Tier-1 fuzz campaigns from `docs/POSTSCRIPT_FUZZING_PLAN.md`; ordinary `go test` is not a substitute.
 - **Status: FUZZ REGRESSION ADDED / LOCAL VALIDATION PENDING.** CI ignored.
 - Next: proceed with the six-target ROBUST-01 campaign and continue provenance-aware BOS corpus search; do not mark CORPUS-03 closed without qualifying external bytes and rights.
+
+## Validation acceptance — Increment 3589
+
+- User reports `go test ./... -count=1 -v -timeout 300s` passed on latest main. Increment 3589's four BOS fuzz seeds and invariant are VERIFIED; no duplicate test execution.
+
+## Increment 3590 — Arbitrary-byte Lexer API parity fuzz invariant
+
+- [x] Extend `FuzzLexerArbitraryByteInputDoesNotPanic` to compare `All()` with repeated `Next()` for arbitrary byte inputs.
+- [x] Require both APIs to report structurally identical first `LexError` values, or identical complete token streams through EOF.
+- [x] Preserve bounded iteration and the existing consolidated `lexer/lexer_test.go`; no new test file.
+- [ ] Await user local full-suite validation.
+- [ ] Execute and record all six Tier-1 fuzz campaigns; a full-suite pass runs seeds only.
+- **Status: FUZZ INVARIANT ADDED / LOCAL VALIDATION PENDING.** CI ignored.
+- Next: use the same six-campaign results to close ROBUST-01 incrementally; continue BOS-10/CORPUS-03 provenance-qualified corpus work.
