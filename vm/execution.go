@@ -36,6 +36,31 @@ func PostScriptErrorName(err error) (string, bool) {
 	}
 }
 
+// executionIntegrityError marks host/VM invariant violations that must keep
+// their historical Error text and must never be reinterpreted as language
+// execution failures tied to a PostScript source object.
+type executionIntegrityError struct {
+	err error
+}
+
+func (e *executionIntegrityError) Error() string {
+	if e == nil || e.err == nil {
+		return "vm: execution integrity violation"
+	}
+	return e.err.Error()
+}
+
+func (e *executionIntegrityError) Unwrap() error {
+	if e == nil {
+		return nil
+	}
+	return e.err
+}
+
+func newExecutionIntegrityError(message string) error {
+	return &executionIntegrityError{err: errors.New(message)}
+}
+
 // RuntimeError associates an execution failure with the PostScript object that
 // was being evaluated. Err remains unwrap-compatible with errors.Is/errors.As.
 type RuntimeError struct {
@@ -73,6 +98,10 @@ func (e *RuntimeError) Unwrap() error {
 func withRuntimeObject(value object.Object, err error) error {
 	if err == nil {
 		return nil
+	}
+	var integrityErr *executionIntegrityError
+	if errors.As(err, &integrityErr) {
+		return err
 	}
 	var existing *RuntimeError
 	if errors.As(err, &existing) {
@@ -892,31 +921,31 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 			return fmt.Errorf("vm: operator %s: %w", name, callbackErr)
 		}
 		if randomStateChanged && name != "rand" && name != "srand" {
-			return fmt.Errorf("vm: operator modified random state")
+			return newExecutionIntegrityError("vm: operator modified random state")
 		}
 		if identityChanged {
-			return fmt.Errorf("vm: operator replaced execution context identity")
+			return newExecutionIntegrityError("vm: operator replaced execution context identity")
 		}
 		if guardChanged {
-			return fmt.Errorf("vm: operator modified execution context guard")
+			return newExecutionIntegrityError("vm: operator modified execution context guard")
 		}
 		// A replaced stack identity is the primary integrity violation. The
 		// permanent-dictionary checks below may also fail as a consequence of
 		// inspecting the replacement, so report identity corruption first.
 		if contextStackChanged {
-			return fmt.Errorf("vm: operator replaced an execution context stack")
+			return newExecutionIntegrityError("vm: operator replaced an execution context stack")
 		}
 		if dictionaryStackErr != nil {
-			return fmt.Errorf("vm: operator modified dictionary stack: %w", dictionaryStackErr)
+			return &executionIntegrityError{err: fmt.Errorf("vm: operator modified dictionary stack: %w", dictionaryStackErr)}
 		}
 		if dictionaryEntriesChanged {
-			return fmt.Errorf("vm: operator modified dictionary stack entries")
+			return newExecutionIntegrityError("vm: operator modified dictionary stack entries")
 		}
 		if interpreterConfigurationChanged {
-			return fmt.Errorf("vm: operator modified interpreter configuration")
+			return newExecutionIntegrityError("vm: operator modified interpreter configuration")
 		}
 		if integrityChanged {
-			return fmt.Errorf("vm: operator modified execution budget state")
+			return newExecutionIntegrityError("vm: operator modified execution budget state")
 		}
 		return nil
 	}
