@@ -11779,10 +11779,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Asserts converted kind/value/executable metadata and that invalid input returns no partial Program.
 - No production code change and no new test file.
 - Plan: docs/plans/2026-12-24-object-atomic-token-conversion-matrix-increment-3623.md.
-- Status: IMPLEMENTED / 90%; awaiting user-run full-suite validation. CI ignored.
+- User reports full-suite pass on current main; VERIFIED / 100%. CI ignored.
 
 
-## Increment 3624 — IMPLEMENTED / VALIDATION PENDING (90%)
+## Increment 3624 — VERIFIED / 100%
 
 - Added `TestConvertCompositeNodeTokenKindMatrix` to the existing `object/object_test.go`.
 - Covers valid ArrayStart, BinaryObjectSequence, HomogeneousNumberArray, ProcedureStart, and DictionaryStart node/token pairs.
@@ -11790,8 +11790,8 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Added negative matrix cases for mismatched Array, Procedure, and Dictionary token kinds; each asserts an error and nil partial Program.
 - No production code change and no new test file. Directly committed to `main`.
 - Plan: `docs/plans/2026-12-24-object-composite-token-conversion-matrix-increment-3624.md`.
-- Await user feedback for `go test ./... -json -timeout=300s`; CI ignored.
-- Completion: 90%.
+- User reports `go test ./... -json -timeout=300s` passed completely on current main. CI ignored.
+- Completion: 100%.
 
 
 ## Increment 3625 — IMPLEMENTED / VALIDATION PENDING (90%)
