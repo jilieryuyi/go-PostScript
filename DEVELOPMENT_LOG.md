@@ -13948,3 +13948,8 @@
 - User-reported latest-main full suite passed; Increment 3538 accepted / VERIFIED for its defined 256-byte literal-string lexical scope. No duplicate test execution.
 - Increment 3539 adds a 512-case exhaustive high-/low-nibble byte sweep for ASCII hexadecimal strings in the existing Lexer test file. It distinguishes whitespace, valid hex digits, invalid bytes and the closing delimiter, and checks decoded bytes, token text and cursor/EOF boundaries.
 - No production change and no new test file. Increment 3539 awaits user local full-suite feedback; CI ignored.
+
+## 2026-12-24 — Increment 3539 verified; Increment 3540 added
+- User-reported full suite passed; Increment 3539 accepted / VERIFIED for its defined 512-case hexadecimal-string nibble byte-domain scope. No duplicate test execution.
+- Increment 3540 adds a 256-case ASCII85 payload byte-domain sweep in the existing Lexer test file. It distinguishes scanner whitespace, ordinary digits, zero shorthand and invalid bytes, and checks decoded output, raw token text, source span/cursor, following-token continuity and EOF.
+- No production change and no new test file. Increment 3540 awaits user local full-suite feedback; CI ignored.
