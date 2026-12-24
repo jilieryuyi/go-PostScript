@@ -573,3 +573,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured gaps in the existing package test files and verify 100.0% in all four packages.
 - [ ] Execute six Tier-1 fuzz campaigns after coverage closure.
 - **Progress: regression checkpoint recorded; coverage measurement, gap closure, and mutation fuzz remain pending.** No source/test code changed. CI ignored.
+
+
+## Increment 3734 — object file-stream audit
+- [x] Current `main` baseline: `f8d62ccc2fca5dbad2d2400153ec9584bd1642d5`; recursive tree audit completed without truncation.
+- [x] Confirmed the 11 core production Go files and seven established package test files remain unchanged in count.
+- [x] Static audit of `object/file.go` and `object/object_test.go`: 201 file/stream-related test declarations already reside in the existing object test file, covering major lifecycle, I/O error, pushback, deferred EOF, shared-endpoint, flush, and concurrency scenarios.
+- [x] User reports `go test ./... -json -timeout=300s` passes; this remains user-reported, not independently executed here.
+- [ ] Obtain executable checkout and measure lexer/object/parser/vm statement coverage; static test counts are not coverage evidence.
+- [ ] Add only measured-gap tests to existing files and reach 100.0% in every core package.
+- [ ] Run six Tier-1 fuzz campaigns after coverage closure.
+- **Status: static object stream audit complete; 100% coverage and fuzz remain unverified.** No source/test edits; CI ignored.
