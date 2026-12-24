@@ -11792,3 +11792,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Plan: `docs/plans/2026-12-24-object-composite-token-conversion-matrix-increment-3624.md`.
 - Await user feedback for `go test ./... -json -timeout=300s`; CI ignored.
 - Completion: 90%.
+
+
+## Increment 3625 — IMPLEMENTED / VALIDATION PENDING (90%)
+
+- Added TestConvertRejectsMalformedBOSArrayReferenceMetadata to existing object/object_test.go.
+- Covers negative reference offset, negative reference length, and a declared length inconsistent with parser child count.
+- Each case asserts the expected conversion diagnostic and nil partial Program.
+- No production changes and no new test file; committed directly to main.
+- Plan: docs/plans/2026-12-24-object-bos-array-reference-metadata-increment-3625.md.
+- Await user-reported full-suite validation; CI ignored.
