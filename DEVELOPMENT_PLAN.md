@@ -22876,3 +22876,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Keep runtime setobjectformat binary-encoding enable/disable behavior separate from the stateless LL3 Lexer grammar.
 - [ ] Keep CORPUS-03 open (zero qualifying native external BOS-bearing PS/EPS documents) and ROBUST-01 open (six 30-second Tier-1 mutation campaigns not recorded).
 - Validation: user reports go test ./... -json -timeout=300s passed on current main; accepted without rerun. CI ignored.
+
+
+## Increment 3605 — scanner comment-boundary parity
+
+- [x] Compare PostScript comment termination in core Lexer, file-form `token`, and string-form `token` binary-prefix detection.
+- [x] Fix the missing FF terminator in `hasBinaryTokenPrefix`, keeping CR/LF/FF behavior consistent.
+- [x] Add regression coverage in existing `vm/vm_test.go` for a binary integer after an FF comment and preservation of the following closing delimiter.
+- [ ] Await user validation of Increment 3605 targeted/full Go tests; latest all-pass report predates this change. CI ignored.
+- [ ] Continue whole-PLRM scanner configuration audit, separating scanner modes from syntax productions and VM execution semantics.
