@@ -85,3 +85,11 @@ The user reports `go test ./... -json -timeout=300s` passed on current `main`. T
 ## Next execution — Increment 3599
 
 Run the six Tier-1 fuzz commands above sequentially on one exact main revision. Record the exact commit, Go version, GOOS/GOARCH, elapsed time, executions/sec, total executions and corpus findings for each target. Keep ROBUST-01 open until all six results are clean on that same revision and every discovered failure has a deterministic regression. CI is not an acceptance signal.
+
+
+## Full-suite checkpoint — Increment 3601
+
+The user reports `go test ./... -json -timeout=300s` passed on latest `main`. Accept this as validation of all ordinary tests, registered fuzz seeds, and manifest-integrity checks on the tested revision. Do not rerun the command solely for confirmation.
+
+The six mutation-driven Tier-1 campaigns remain separate. Their 30-second runs must be executed sequentially on one exact revision and recorded with commit, Go version, platform, elapsed time, executions and corpus discoveries. ROBUST-01 remains open until all six records are clean and every finding has deterministic regression coverage.
+
