@@ -22392,3 +22392,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Produce a finite remaining-gap list and acceptance criteria for P7/P8; do not claim 100% until every in-scope row is closed.
 - **Status: IN PROGRESS / MATRIX AUDIT.**
 - Plan: `docs/plans/2026-12-24-full-plrm-parsing-requirements-audit-increment-3565.md`.
+
+
+### Increment 3565 — matrix integrity audit update
+- [x] Recount stable IDs in sections A–E: ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 4, corpus 4, reference vectors 2, robustness 1; total 65. Corrected stale 62-row statement in the requirements inventory and roadmap/support docs.
+- [x] Checked 115 unique explicitly named test references against current Lexer, Parser and VM test files; zero missing declarations.
+- [x] Reconciled stale local-validation-pending notes using the latest user-reported full-suite pass; no duplicate test run.
+- [ ] Complete assertion-level review; symbol existence alone is not conformance evidence.
+- **Status: IN PROGRESS / INVENTORY INTEGRITY VERIFIED.**
+
+## Increment 3566 — PLRM §3.2 ASCII lexical assertion audit
+- [ ] For ASCII-01 through ASCII-12, trace each normative clause to the exact lexer production/rule and test assertion.
+- [ ] Verify grammar-vs-range policy for numeric forms, string/hex/ASCII85 termination, name escaping, delimiters and source-position rules.
+- [ ] Identify only missing assertions; reuse lexer/lexer_test.go and avoid duplicate tests.
+- [ ] Update the stable requirement rows with precise PLRM references, implementation mapping, and assertion-level evidence; keep any implementation-policy deviations explicit.
+- [ ] Record a finite remaining-gap list before moving to Parser/Binary Token/BOS sections.
+- **Status: IN PROGRESS.**
+- Plan: `docs/plans/2026-12-24-plrm-ascii-lexical-assertion-audit-increment-3566.md`.
