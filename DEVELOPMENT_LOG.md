@@ -14274,3 +14274,12 @@
 - The prior BOS seed failure is resolved for this tested revision. No production workaround or relaxed decoder validation was introduced.
 - Ordinary tests execute fuzz seeds but do not perform mutation fuzzing. ROBUST-01 remains open pending the six sequential 30-second Tier-1 campaigns documented in `docs/POSTSCRIPT_FUZZING_PLAN.md`.
 - CI ignored; no claim that the mutation campaigns ran.
+
+
+## 2026-12-24 — Increment 3600: core parsing coverage reconciliation
+
+- Recounted 59 core parsing requirements (ASCII 12, Parser 11, Binary Token 13, BOS 18, Mixed/API 5) and audited implementation/test references.
+- No missing core syntax or encoding implementation row was found. The latest full-suite pass was user-reported and not rerun.
+- Moved the missing native BOS document concern out of BOS-10 implementation status and retained it solely under CORPUS-03.
+- Clarified standard Binary Token support versus out-of-scope DPS extension types 147/148.
+- ROBUST-01 still needs six recorded mutation fuzz campaigns; CORPUS-03 still needs an independently authored native BOS-bearing document.
