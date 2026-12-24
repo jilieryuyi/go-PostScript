@@ -14434,3 +14434,18 @@
 - Added frame-completeness classification for Binary Token types 132–146 and 149, including fixed-size, length-prefixed, fixed-point and homogeneous-array frames. Once a complete frame parses with an error, return it immediately without consuming the next token.
 - Added regression cases for invalid Boolean payload (141), invalid fixed-point representation (137), and invalid homogeneous-array representation (149), asserting the following sentinel byte remains unread and the file stays open.
 - Reused `vm/vm_test.go`; no new test file. Validation pending user report. CI ignored.
+
+
+## 2026-12-24 — Increment 3613 verification
+
+- User reports `go test ./... -json -timeout=300s` passed completely after complete-invalid-Binary-Token frame handling and the focused invalid Boolean/fixed-point/homogeneous-array regressions.
+- Marked Increment 3613 VERIFIED / 100%; no duplicate test run. CI ignored.
+
+
+## 2026-12-24 — Increment 3614: exhaustive Binary Token frame-length boundaries
+
+- Cross-checked file-token frame-completeness classification against Lexer `scanBinary`: fixed-width types 132–141, one-byte and two-byte length strings 142–144, fixed-point type 137, system-name types 145/146, and homogeneous arrays type 149.
+- Reformatted the classifier for reviewability and added exhaustive tests for all 256 fixed-point and homogeneous-array representation bytes, including little-/big-endian count interpretation.
+- Added all 256 one-byte string length cases and a 258-byte payload check for both big-endian type 143 and little-endian type 144.
+- Fixed-width frame boundaries are checked one byte before and exactly at completion. All tests remain in existing `vm/vm_test.go`.
+- Validation pending user report. CI ignored.
