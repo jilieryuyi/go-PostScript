@@ -225,3 +225,11 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Reach exactly 100.0% statement coverage in each of the four language packages.
 - [ ] Execute and record all six Tier-1 mutation fuzz campaigns on one clean, immutable `main` revision.
 - **Progress: 3/6 (50%).** Regression checkpoint recorded; coverage and mutation-fuzz execution remain open. CI results ignored.
+
+## Increment 3698 — user-reported full-suite regression checkpoint
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed all tests.
+- [x] Preserve the distinction between the full-suite regression result and per-package statement-coverage acceptance.
+- [ ] Obtain executable access to the repository and run `./coverage.sh` to capture independent lexer/object/parser/vm coverprofiles.
+- [ ] Add tests for measured uncovered blocks in the existing package test files until each package reaches exactly 100.0% statement coverage.
+- [ ] Run all six Tier-1 mutation fuzz campaigns sequentially on one clean, immutable `main` revision.
+- **Progress: 3/6 (50%).** This increment records the user-reported test pass only; no independent coverage or fuzz result is claimed. CI results ignored.
