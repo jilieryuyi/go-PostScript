@@ -2458,6 +2458,85 @@ func TestLexBinaryObjectSequenceRemainingObjectTypes(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceObjectTypeAndExecutableByteDomainExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+	const systemNameIndex = uint32(0xfedcba98)
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for rawType := 0; rawType <= 0xff; rawType++ {
+				code := byte(rawType) & 0x7f
+				executable := byte(rawType)&0x80 != 0
+				length := uint16(0)
+				value := uint32(0)
+				switch code {
+				case 3, 6:
+					length = 0xffff // system-name-table sentinel
+					value = systemNameIndex
+				case 5, 9:
+					// Empty strings and arrays disregard the value field.
+					value = ^uint32(0)
+				}
+				record := bosObject(code, length, value, encoding.little)
+				record[0] = byte(rawType)
+				token, err := New(bosNormal(encoding.tokenType, 1, record, encoding.little)).Next()
+
+				valid := code == 0 || code == 1 || code == 2 || code == 3 ||
+					code == 4 || code == 5 || code == 6 || code == 9 || code == 10
+				if !valid {
+					if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("undefined type code %d", code)) {
+						t.Fatalf("record type byte 0x%02x error = %v, want undefined type code %d", rawType, err, code)
+					}
+					continue
+				}
+				if err != nil {
+					t.Fatalf("valid record type byte 0x%02x rejected: %v", rawType, err)
+				}
+				sequence, ok := token.Value.(*BinaryObjectSequenceData)
+				if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 {
+					t.Fatalf("record type byte 0x%02x token = %#v, want one-object BOS", rawType, token)
+				}
+				object := sequence.Objects[0]
+				if object.Type != code || object.Executable != executable {
+					t.Fatalf("record type byte 0x%02x metadata = type %d executable %t", rawType, object.Type, object.Executable)
+				}
+
+				var want any
+				switch code {
+				case 0, 10:
+					want = nil
+				case 1:
+					want = int64(0)
+				case 2:
+					want = float64(0)
+				case 3:
+					want = EncodedSystemName{Index: systemNameIndex, Literal: !executable}
+				case 4:
+					want = false
+				case 5:
+					want = ""
+				case 6:
+					want = EncodedSystemName{Index: systemNameIndex, Literal: false}
+				case 9:
+					want = BinaryArrayReference{}
+				}
+				if object.Value != want {
+					t.Errorf("record type byte 0x%02x value = %#v, want %#v", rawType, object.Value, want)
+				}
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceRejectsExtendedHeaderErrors(t *testing.T) {
 	for _, source := range [][]byte{
 		{128, 0, 0, 1, 0, 0},
