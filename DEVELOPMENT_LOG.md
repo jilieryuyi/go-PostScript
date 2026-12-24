@@ -14590,3 +14590,11 @@
 - User reports `go test ./... -json -timeout=300s` passed completely on current main.
 - Marked Increment 3623 and Increment 3624 VERIFIED / 100% in the development plan and status.
 - CI ignored.
+
+
+## 2026-12-24 — Increment 3625 verified; Increment 3626 added
+
+- User reports go test ./... -json -timeout=300s passed completely on current main; Increment 3625 marked VERIFIED / 100%.
+- Added object conversion depth boundary tests at maxConversionDepth and maxConversionDepth+1 in existing object/object_test.go.
+- No production code changes and no new test files.
+- Increment 3626 status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
