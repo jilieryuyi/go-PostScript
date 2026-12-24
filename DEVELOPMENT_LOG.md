@@ -13876,3 +13876,11 @@
 - Added exhaustive BOS real-object Value byte-lane coverage across all four encodings.
 - Kept tests consolidated in `lexer/lexer_test.go`; native-real fixture bytes use host-native order.
 - No Go tests executed here; awaiting user local full-suite feedback. CI ignored.
+
+
+## 2026-12-24 — Increment 3530
+- Added `TestLexBinaryObjectSequenceNativeCharacterDataOffsetAtFirstDataByte` in the existing lexer test file.
+- The test chooses the host-native BOS variant, writes the offset with `binary.NativeEndian`, and asserts offset 8 decodes one string object with value `"x"`.
+- This isolates the reported `little-native/string` boundary from the larger byte-lane matrix.
+- Commit: `81edd5cbe31b869b3d5c0bf86edaa7c3bd1bfd20`.
+- Validation: static review only; local full-suite result pending. CI ignored.
