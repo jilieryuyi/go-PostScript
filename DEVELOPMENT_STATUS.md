@@ -396,3 +396,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured gaps in existing test files only; verify all four packages at 100.0%.
 - [ ] Run all six Tier-1 fuzz campaigns on one immutable main revision.
 - **Progress: 5/8 (62.5%).** Audit and plan reconciliation complete; runtime verification remains blocked. No coverage/fuzz success inferred. CI ignored.
+
+
+## Increment 3713 — exact full-suite command retry
+- [x] Current `main` checkpoint before this update: `25b10233fc5fdad828fe35ce40c6821a1e4c89a4`.
+- [x] Ran `go test ./... -json -timeout=300s` from the available shell; it exited before tests started because the shell is at `/` and there is no module checkout (`pattern ./...: directory prefix / does not contain main module or its selected dependencies`).
+- [x] Verified the existing package test-file grouping remains seven files total; no new test files.
+- [ ] Obtain an executable checkout and independently run the full suite and `./coverage.sh`; report exact coverage totals.
+- [ ] Close measured language coverage gaps in existing tests until all four packages reach 100.0%.
+- [ ] Run six Tier-1 fuzz campaigns.
+- **Progress: 3/6 (50%).** Command attempt is documented, but no test or coverage result is claimed. CI ignored.
