@@ -5559,6 +5559,58 @@ func TestLexStringOctalEscapeConsumesAtMostThreeDigits(t *testing.T) {
 	}
 }
 
+// TestLexStringOctalEscapePrefixSuffixCrossProduct verifies greedy octal
+// escape consumption for every one-, two-, and three-digit prefix followed
+// by each decimal digit. Only the first three octal digits belong to the
+// escape; a non-octal digit, or any digit after a complete three-digit escape,
+// remains ordinary string data.
+func TestLexStringOctalEscapePrefixSuffixCrossProduct(t *testing.T) {
+	for width := 1; width <= 3; width++ {
+		limit := 1
+		for i := 0; i < width; i++ {
+			limit *= 8
+		}
+		for value := 0; value < limit; value++ {
+			prefix := fmt.Sprintf("%0*o", width, value)
+			for suffix := byte('0'); suffix <= '9'; suffix++ {
+				digits := prefix
+				consumed := len(prefix)
+				if consumed < 3 && suffix >= '0' && suffix <= '7' {
+					digits += string(suffix)
+					consumed++
+				}
+				octalValue, err := strconv.ParseUint(digits, 8, 64)
+				if err != nil {
+					t.Fatalf("parse generated octal digits %q: %v", digits, err)
+				}
+
+				source := []byte{'(', '\\'}
+				source = append(source, prefix...)
+				source = append(source, suffix, ')')
+				want := []byte{byte(octalValue)}
+				if consumed == len(prefix) {
+					want = append(want, suffix)
+				}
+
+				tokens, err := New(source).All()
+				if err != nil {
+					t.Fatalf("source %q: All() error = %v", source, err)
+				}
+				if len(tokens) != 2 || tokens[0].Kind != String || tokens[1].Kind != EOF {
+					t.Fatalf("source %q: tokens = %#v, want String and EOF", source, tokens)
+				}
+				if got := []byte(tokens[0].Value.(string)); !bytes.Equal(got, want) {
+					t.Fatalf("source %q: decoded bytes = % x, want % x (consumed %d octal digits)",
+						source, got, want, consumed)
+				}
+				if tokens[0].Text != string(source) {
+					t.Fatalf("source %q: token text = %q, want exact source spelling", source, tokens[0].Text)
+				}
+			}
+		}
+	}
+}
+
 // TestDecodeASCII85TokenPreservesDecoderErrors covers the defensive decoder
 // error path independently of scanASCII85, whose prevalidation rejects malformed data.
 func TestDecodeASCII85TokenPreservesDecoderErrors(t *testing.T) {
