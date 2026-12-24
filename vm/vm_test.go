@@ -90744,12 +90744,12 @@ func TestCompositeTokenKindClassificationByteDomain(t *testing.T) {
 // stack, independent of the order in which the three composite types appear.
 func TestScanOneTokenAllMixedCompositeNestingOrders(t *testing.T) {
 	types := []struct {
-		open, close byte
+		open, close string
 		openKind, closeKind lexer.Kind
 	}{
-		{'[', ']', lexer.ArrayStart, lexer.ArrayEnd},
-		{'{', '}', lexer.ProcedureStart, lexer.ProcedureEnd},
-		{'<', '>', lexer.DictionaryStart, lexer.DictionaryEnd},
+		{"[", "]", lexer.ArrayStart, lexer.ArrayEnd},
+		{"{", "}", lexer.ProcedureStart, lexer.ProcedureEnd},
+		{"<<", ">>", lexer.DictionaryStart, lexer.DictionaryEnd},
 	}
 	permutations := [][]int{
 		{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
@@ -90762,11 +90762,11 @@ func TestScanOneTokenAllMixedCompositeNestingOrders(t *testing.T) {
 		for _, index := range order {
 			typ := types[index]
 			name = append(name, '0'+byte(index))
-			source = append(source, typ.open)
+			source = append(source, typ.open...)
 			want = append(want, typ.openKind)
 		}
 		for i := len(order) - 1; i >= 0; i-- {
-			source = append(source, types[order[i]].close)
+			source = append(source, types[order[i]].close...)
 			want = append(want, types[order[i]].closeKind)
 		}
 		boundary := len(source)
@@ -90797,12 +90797,12 @@ func TestScanOneTokenAllMixedCompositeNestingOrders(t *testing.T) {
 // kinds. The trailing bytes must remain outside the single scanned object.
 func TestScanOneTokenDeepMixedCompositeNesting(t *testing.T) {
 	types := []struct {
-		open, close byte
+		open, close string
 		openKind, closeKind lexer.Kind
 	}{
-		{'[', ']', lexer.ArrayStart, lexer.ArrayEnd},
-		{'{', '}', lexer.ProcedureStart, lexer.ProcedureEnd},
-		{'<', '>', lexer.DictionaryStart, lexer.DictionaryEnd},
+		{"[", "]", lexer.ArrayStart, lexer.ArrayEnd},
+		{"{", "}", lexer.ProcedureStart, lexer.ProcedureEnd},
+		{"<<", ">>", lexer.DictionaryStart, lexer.DictionaryEnd},
 	}
 	for _, depth := range []int{1, 2, 3, 8, 32, 128, 512} {
 		t.Run(fmt.Sprintf("depth_%d", depth), func(t *testing.T) {
@@ -90810,7 +90810,7 @@ func TestScanOneTokenDeepMixedCompositeNesting(t *testing.T) {
 			want := make([]lexer.Kind, 0, 2*depth)
 			for i := 0; i < depth; i++ {
 				typ := types[i%len(types)]
-				source = append(source, typ.open)
+				source = append(source, typ.open...)
 				want = append(want, typ.openKind)
 			}
 			for i := depth - 1; i >= 0; i-- {
@@ -90847,11 +90847,11 @@ func TestScanOneTokenDeepMixedCompositeNesting(t *testing.T) {
 // the exact EOF boundary when a deeply nested object is truncated.
 func TestScanOneTokenDeepCompositeMismatchAndEOFBoundaries(t *testing.T) {
 	types := []struct {
-		open, close byte
+		open, close string
 	}{
-		{'[', ']'},
-		{'{', '}'},
-		{'<', '>'},
+		{"[", "]"},
+		{"{", "}"},
+		{"<<", ">>"},
 	}
 
 	const depth = 512
@@ -90861,14 +90861,14 @@ func TestScanOneTokenDeepCompositeMismatchAndEOFBoundaries(t *testing.T) {
 			stack := make([]int, depth)
 			for i := 0; i < depth; i++ {
 				stack[i] = i % len(types)
-				source = append(source, types[stack[i]].open)
+				source = append(source, types[stack[i]].open...)
 			}
 			for i := depth - 1; i >= 0; i-- {
 				kind := stack[i]
 				if i == mismatchAt {
 					kind = (kind + 1) % len(types)
 				}
-				source = append(source, types[kind].close)
+				source = append(source, types[kind].close...)
 			}
 
 			_, found, err := scanOneToken(source)
@@ -90887,7 +90887,7 @@ func TestScanOneTokenDeepCompositeMismatchAndEOFBoundaries(t *testing.T) {
 				source = append(source, types[stack[i]].open)
 			}
 			for i := truncatedDepth - 1; i >= 1; i-- {
-				source = append(source, types[stack[i]].close)
+				source = append(source, types[stack[i]].close...)
 			}
 
 			tokens, found, err := scanOneToken(source)
