@@ -10764,3 +10764,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 ## Increment 3517 — VERIFIED / 100%
 - User reported the full local test command `go test ./... -count=1 -v -timeout 300s` passed. No repeat execution.
 - The normal-header top-level count domain (1–255) across all four BOS encodings is accepted.
+
+
+## Regression correction — Increment 3517
+- Fixed an incorrect test expectation: `Lexer.All()` returns the BOS token followed by EOF, not a single token.
+- The reported failures were in the test assertion; the BOS decoding and count metadata were already correct.
+- Fix commit: `e1321b6bcb6d77fe7fbe5ca295f4cbb6a0b88fe8`.
+- Await user local full-suite validation. Increment 3518 remains pending validation.
