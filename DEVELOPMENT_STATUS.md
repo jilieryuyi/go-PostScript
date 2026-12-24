@@ -11744,7 +11744,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Extended the existing invalid homogeneous-array element table and kept all coverage in parser/parser_test.go.
 - No production code change and no new test file.
 - Plan: docs/plans/2026-12-24-parser-homogeneous-finite-real-validation-increment-3621.md.
-- Status: IMPLEMENTED / 90%; awaiting fresh local Go test feedback. CI ignored.
+- Status: VERIFIED / 100% based on user-reported full-suite pass. CI ignored.
 
 
 ## Increment 3622 — Opaque-payload CRLF fixture correction
@@ -11753,7 +11753,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Renamed the case to explicitly indicate the trailing LF. Kept the payload-boundary split CRLF case unchanged.
 - No production code change and no new test file.
 - Plan: docs/plans/2026-12-24-lexer-opaque-payload-crlf-position-increment-3622.md.
-- Status: IMPLEMENTED / 90%; awaiting fresh full-suite validation. CI ignored.
+- Status: VERIFIED / 100% based on user-reported full-suite pass. CI ignored.
 
 ## Increment 3621 validation
 - The latest full-suite run failed in the older lexer opaque-payload line-position fixture, not in the new Parser finite-real cases.
@@ -11765,3 +11765,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Verified current main file contents directly; these exact reported assertions are no longer present at HEAD 1f2be3ab59c1796e29d4952ca483b399197cf81c.
 - Therefore the supplied failure output appears to come from a checkout before the latest commits, and does not identify a remaining failure in the current main revision. No additional source change is justified from this stale output.
 - Increment 3621 and 3622 remain awaiting a fresh test result against the current main HEAD. CI ignored.
+
+
+## Increment 3621–3622 validation feedback
+- User reports `go test ./... -json -timeout=300s` passed completely after synchronizing the current main revision.
+- Increment 3621 (homogeneous-number-array finite-real validation) and Increment 3622 (opaque-payload CRLF fixture correction) are both VERIFIED / 100%.
+- This full-suite pass supersedes the earlier stale failure report; CI ignored.
+
+## Increment 3623 — Atomic token-to-object conversion matrix
+- Added TestConvertAtomicTokenKindPayloadMatrix to existing object/object_test.go.
+- Covers all supported atomic lexer token conversions: null, integer, real, boolean, string, executable/literal/immediately-evaluated names, encoded system names, and mark.
+- Adds malformed-payload rejection cases for every payload-bearing atomic kind, illegal null/mark payloads, and a structural token presented as an atom.
+- Asserts converted kind/value/executable metadata and that invalid input returns no partial Program.
+- No production code change and no new test file.
+- Plan: docs/plans/2026-12-24-object-atomic-token-conversion-matrix-increment-3623.md.
+- Status: IMPLEMENTED / 90%; awaiting user-run full-suite validation. CI ignored.
