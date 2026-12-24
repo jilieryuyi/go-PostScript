@@ -430,3 +430,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run all six Tier-1 fuzz campaigns on a clean immutable `main` revision and record outcomes; ignore CI results.
 - **Progress: 5/7 (71.4%). Status: BOTH SHELL ENTRYPOINTS PASS SYNTAX VALIDATION; RUNTIME COVERAGE/FUZZ EXECUTION STILL BLOCKED.**
 - No production or test source changes; no new test files; no coverage/fuzz success claimed.
+
+
+## Increment 3716 — retry executable checkout
+- [x] Reconfirmed current `main` HEAD before this attempt: `1b6ab427009dbb11479343bc62cedb127073bbf1`.
+- [x] Retried a shallow clone of `main` into `/tmp/go-PostScript`; Git failed before transfer because this execution environment could not resolve `github.com` (`Could not resolve host`).
+- [x] Rechecked the available GitHub integration capabilities: repository/file/Git-object operations are available, but no remote shell, Codespaces terminal, or command-execution operation is exposed. GitHub Actions results remain explicitly out of scope and are not used as a substitute.
+- [ ] Obtain a working executable checkout; run `go test ./... -json -timeout=300s` and `./coverage.sh` locally.
+- [ ] Add tests only from measured uncovered-block reports in existing test files; achieve exactly 100.0% for lexer/object/parser/vm.
+- [ ] Run six Tier-1 fuzz campaigns on one clean immutable `main` revision.
+- **Progress remains 5/7 (71.4%); no implementation or runtime-validation milestone is claimed.**
+- No source/test changes; no new test files; no CI evidence used.
