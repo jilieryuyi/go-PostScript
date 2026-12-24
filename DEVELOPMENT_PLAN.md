@@ -734,3 +734,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add only profile-driven tests to existing module test files; do not create additional test files.
 - [ ] After all four package gates reach exactly 100.0%, execute all six Tier-1 fuzz campaigns on one clean pinned main revision.
 - **Status: SOURCE-SCOPE AUDIT AND COVERAGE-SCRIPT SYNTAX VALIDATED / TEST EXECUTION AND MEASURED COVERAGE BLOCKED BY CHECKOUT DNS.** No production/test edits. CI ignored.
+
+
+## Increment 3746 — repeatable coverage-gate validation (2026-12-25)
+- [x] Reconciled current `main` baseline: `70bf2d2caed5c9152566739a49d4ab82811d5da7`.
+- [x] Re-read the committed `coverage.sh` from this exact branch revision.
+- [x] Reconstructed the exact script in the local shell-validation environment and ran `sh -n`: passed.
+- [x] Checked the execution filesystem for a repository checkout: none exists; Go 1.23.2 is installed but cannot execute project packages without source.
+- [ ] Obtain a runnable checkout of the pinned `main` revision and run the script's full suite plus four independent coverage profiles.
+- [ ] Use actual uncovered-block diagnostics to add targeted cases to the existing seven test files only.
+- [ ] Once all four packages measure exactly 100.0%, run the six sequential Tier-1 fuzz campaigns on the same clean revision.
+- **Status: COVERAGE SCRIPT SYNTAX PASS / GO EXECUTION BLOCKED BY MISSING CHECKOUT / COVERAGE AND FUZZ UNMEASURED.** No production/test edits. CI ignored.
