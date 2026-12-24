@@ -14650,3 +14650,10 @@
 - Marked Increment 3631 and Increment 3640 VERIFIED / 100%; CI ignored.
 - Increment 3640's exhaustive access restriction matrix exercises all 25 mode transitions and validates read, write, and execute permission monotonicity.
 - Existing object module test file reused; no new test file.
+
+
+## 2026-12-24 — Increment 3641: PostScript token delimiter byte domain
+- Audited the string-form token delimiter predicate after the high-byte and Binary Token prefix boundary increments.
+- Added an exhaustive 256-byte test for whitespace, punctuation delimiters, Binary Token introducers (0x80–0x9f), and non-delimiter bytes.
+- Reused vm/vm_test.go; no production code change and no new test file.
+- Await user-reported full-suite validation; CI ignored.
