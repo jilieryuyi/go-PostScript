@@ -10607,14 +10607,24 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行测试，CI 结果忽略。
 
 
-## Increment 3446 — IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%
+## Increment 3446 — VERIFIED / ALL GO TESTS PASSED / 100%
 - 新增第 519 个内层元素 Stop（5709），保留此前 518 个源元素并追加 5709。
 - 因原测试文件约 3.9 MB，GitHub 更新接口无法提交完整文件，本次新增同包延续文件 `vm/vm_forall_stop_regression_continuation_test.go`。
 - 继续六层嵌套 Array Forall、21 次外围迭代及完整栈/资源清理断言。
 - 等待用户全量 Go 测试反馈；CI 忽略。
 
-## Increment 3447 — IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%
+## Increment 3447 — VERIFIED / ALL GO TESTS PASSED / 100%
 - 新增第 520 个内层元素 Stop（5720）回归测试，保留此前 519 个源元素并追加 5720。
+- 继续六层嵌套 Array Forall、21 次外围迭代及完整栈/资源清理断言。
+- 复用 `vm/vm_forall_stop_regression_continuation_test.go`；新增函数唯一；无生产代码修改。
+- 等待用户全量 Go 测试反馈；CI 忽略。
+
+## Increment 3446–3447 verification
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 3446、3447 更新为 VERIFIED / 100%。
+- 无需重复执行测试；CI 结果忽略。
+
+## Increment 3448 — IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%
+- 新增第 521 个内层元素 Stop（5731）回归测试，保留此前 520 个源元素并追加 5731。
 - 继续六层嵌套 Array Forall、21 次外围迭代及完整栈/资源清理断言。
 - 复用 `vm/vm_forall_stop_regression_continuation_test.go`；新增函数唯一；无生产代码修改。
 - 等待用户全量 Go 测试反馈；CI 忽略。
