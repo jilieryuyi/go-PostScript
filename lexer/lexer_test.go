@@ -17335,3 +17335,72 @@ func TestLexHexStringNibbleByteDomainExhaustive(t *testing.T) {
 		}
 	}
 }
+
+
+func TestLexASCII85PayloadByteDomainExhaustive(t *testing.T) {
+	for value := 0; value <= 0xff; value++ {
+		candidate := byte(value)
+		var payload, want []byte
+		valid := true
+		switch {
+		case isWhite(candidate):
+			// Whitespace is ignored anywhere in the encoded data.
+			payload = append([]byte("!!!!"), candidate)
+			payload = append(payload, []byte("!!!!")...)
+			want = []byte{0, 0, 0, 0, 0, 0, 0}
+		case candidate == 'z':
+			// Zero shorthand is valid only at a tuple boundary.
+			payload = []byte("z!!!!")
+			want = []byte{0, 0, 0, 0, 0, 0, 0}
+		case candidate >= '!' && candidate <= 'u':
+			// Put the candidate in the least-significant base-85 digit so
+			// every alphabet value remains within the unsigned 32-bit range.
+			payload = append([]byte("!!!!"), candidate)
+			want = []byte{0, 0, 0, 0, candidate - '!'}
+		default:
+			payload = append([]byte{candidate}, []byte("!!!!")...)
+			valid = false
+		}
+		source := append([]byte("<~"), payload...)
+		source = append(source, []byte("~> 7")...)
+
+		t.Run(fmt.Sprintf("byte-%02x", value), func(t *testing.T) {
+			lexer := New(source)
+			token, err := lexer.Next()
+			if !valid {
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) {
+					t.Fatalf("source % x: Next() error = %v, want invalid ASCII85 LexError", source, err)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("error position = %+v, want opening delimiter", lexErr.Position)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("source % x: Next() error = %v", source, err)
+			}
+			got, ok := token.Value.(string)
+			if token.Kind != String || !ok || !bytes.Equal([]byte(got), want) {
+				t.Fatalf("source % x: token = %#v, want decoded bytes % x", source, token, want)
+			}
+			if !bytes.Equal([]byte(token.Text), source[:len(source)-2-2]) {
+				// Token text ends at the ASCII85 closing delimiter; trailing
+				// whitespace and the following integer belong to later input.
+				t.Errorf("raw token text = % x, want % x", []byte(token.Text), source[:len(source)-4])
+			}
+			if token.Start.Offset != 0 || token.End.Offset != len(source)-4 || lexer.off != len(source)-4 {
+				t.Errorf("token span/cursor = %d..%d/%d, want 0..%d",
+					token.Start.Offset, token.End.Offset, lexer.off, len(source)-4)
+			}
+			tail, tailErr := lexer.Next()
+			if tailErr != nil || tail.Kind != Integer || tail.Value != int64(7) {
+				t.Errorf("following token = %#v / %v, want integer 7", tail, tailErr)
+			}
+			eof, eofErr := lexer.Next()
+			if eofErr != nil || eof.Kind != EOF || eof.Start.Offset != len(source) {
+				t.Errorf("EOF = %#v / %v, want offset %d", eof, eofErr, len(source))
+			}
+		})
+	}
+}
