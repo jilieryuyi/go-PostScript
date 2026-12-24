@@ -10649,3 +10649,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 继续六层嵌套 Array Forall、21 次外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
 - 复用 `vm/vm_forall_stop_regression_continuation_test.go`；无新增测试文件、fixture 或生产代码修改。
 - 等待用户本地 Go 测试反馈；CI 结果忽略。
+
+
+## Increment 3451 — IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%
+- 新增第 524 个内层元素 Stop（5764）回归测试，保留此前 523 个源元素（末尾包含 5753）并追加 5764。
+- 继续六层嵌套 Array Forall、21 次外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
+- 复用 `vm/vm_forall_stop_regression_continuation_test.go`；无新增测试文件、fixture 或生产代码修改。
+- 等待用户本地 Go 测试反馈；CI 结果忽略。
