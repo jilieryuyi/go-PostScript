@@ -10910,3 +10910,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Updated expected error classification for record-region overlap versus sequence bounds.
 - [ ] Await user local full-suite validation; no test rerun. CI ignored.
 - Fix commit: `d04c928930838fee05d081c34c67b8b299da95e4`.
+
+
+## Increment 3527 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added byte-lane exhaustive 32-bit Integer Value field tests across four BOS encodings.
+- [x] Verifies sign extension to int64 from int32 for every sample, including signed boundaries.
+- [x] Existing lexer test file reused; no production changes or new test file.
+- [ ] Await user local full-suite validation; no rerun. CI ignored.
+- Completion: implementation and static review 100%; overall increment 85%.
+- Code commit: `3e050cf8e18539f15c92119833b9aa9fd2c77e09`.
+- Plan: `docs/plans/2026-12-24-bos-integer-value-byte-lanes-increment-3527.md`.
