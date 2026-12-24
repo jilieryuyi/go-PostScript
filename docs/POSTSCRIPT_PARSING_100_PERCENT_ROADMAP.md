@@ -441,3 +441,9 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - The audit found no confirmed production defect; changes are consolidated in the existing Lexer test file.
 - Increment 3560 awaits user-reported local full-suite validation. CI is ignored.
 - This closes only the bounded escape-follower domain; nested-string combinations, normative production reconciliation, parser closure, and independent real-world mixed-encoding/BOS corpus evidence remain open. No overall 100% parsing-conformance claim is made.
+
+
+## 2026-12-24 — Increment 3560 literal-string audit reconciled
+- The proposed exhaustive escape-follower, octal-width, and line-continuation tests were found to duplicate existing consolidated Lexer evidence.
+- Existing tests already cover the full 256-byte follower domain, all 512 three-digit octal values, 1–4 digit boundaries including 0xff, and LF/CR/CRLF continuation positions.
+- Temporary duplicate tests were removed; no lasting code/test change. Increment 3560 is closed as a traceability audit, not a new coverage increment. CI ignored.
