@@ -748,7 +748,7 @@ Changed the condition to `i == 0 && topCount == 1`; every other record second by
 
 ### Conclusion
 
-One genuine BOS conformance defect was found and fixed: multi-element top-level roots no longer receive an invalid tag exception. This does not close BOS-10 external corpus evidence or overall LanguageLevel 3 conformance.
+The earlier conclusion in this audit was superseded by the Increment 3587 normative recheck: the Tag exception applies only to the single-object top-level array emitted by `printobject`/`writeobject`. A multi-element top-level root must keep the first record's second byte zero. The decoder and exhaustive fixtures were corrected accordingly; local validation remains pending.
 
 
 ## Increment 3580 — PLRM §3.14.2 immediate versus deferred BOS execution audit
@@ -866,3 +866,14 @@ Increment 3584: continue the planned same-offset BOS string-reference fixture an
 ## BOS shared name-string reference semantics — Increment 3584
 
 PLRM Third Edition §3.14.2 explicitly encourages multiple Name objects to reference the same string value because names are unique by definition. Added `TestInterpreterPreservesSharedBOSNameStringReference` in the existing `vm/vm_test.go`: two literal BOS Name records use the exact same character-data offset and length, then pass through `parser.ParseSource`, `object.Convert`, and VM execution; the trailing `eq` must produce true. This validates preserved name spelling/uniqueness across the pipeline. It is not a claim that Type-5 mutable String objects alias one another, and it does not establish the separate VM allocation-mode behavior. No production change or new test file. Local test validation pending; CI ignored.
+
+## Increment 3587 — BOS Tag scope correction
+
+PLRM Third Edition §3.14 states that `printobject` and `writeobject` produce a top-level array containing one object and that its Tag is stored in that object's otherwise-unused second byte. The generic BOS record description in §3.14.2 requires the second byte to be zero. Therefore:
+
+- `topCount == 1`: record 0 may carry the sequence Tag; all subsidiary records must have second byte zero.
+- `topCount > 1`: every top-level record and subsidiary record must have second byte zero.
+- `TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive` now sweeps all Tag values only for `topCount == 1`; its subsidiary-byte sweep uses a real array reference to a subsidiary integer.
+- `TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject` continues to verify rejection of nonzero first-record bytes for multi-object roots.
+- Increment 3586's unconditional record-0 Tag interpretation was incorrect and is superseded. Corrective source/test commits are recorded in `DEVELOPMENT_STATUS.md`.
+- Validation pending user local test results; CI ignored.
