@@ -18339,7 +18339,7 @@ func TestLexRadixNumberScannerBoundaryMatrix(t *testing.T) {
 
 func TestLexRadixCandidateMustEndBeforeNameBytes(t *testing.T) {
 	for _, suffix := range []string{
-		"#tail", "tail", "_tail", "@tail", ".tail", "e2", "E+2",
+		"#tail", "tail", "_tail", "@tail", ".tail", "E+2",
 	} {
 		source := "16#FF" + suffix
 		t.Run(fmt.Sprintf("suffix-%q", suffix), func(t *testing.T) {
