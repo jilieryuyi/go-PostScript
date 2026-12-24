@@ -23201,7 +23201,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Verify PostScript whitespace and ASCII delimiter punctuation.
 - [x] Verify Binary Token introducers 0x80–0x9f are delimiters while other high bytes remain ordinary data.
 - [x] Reuse `vm/vm_test.go`; no new test file and no production change.
-- [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on current main; CI ignored.
 - Plan archive: docs/plans/2026-12-24-vm-token-delimiter-byte-domain-increment-3641.md.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
 
@@ -23212,7 +23212,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Assert every non-opener maps to no composite closer.
 - [x] Exhaustively assert the closing predicate accepts only ArrayEnd, ProcedureEnd, and DictionaryEnd.
 - [x] Reuse `vm/vm_test.go`; no production change and no new test file.
-- [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on current main; CI ignored.
 - Plan archive: docs/plans/2026-12-24-vm-composite-token-kind-matrix-increment-3642.md.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
 
@@ -23223,6 +23223,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Cover Dictionary opened / Array closed and Dictionary opened / Procedure closed.
 - [x] Preserve atomicity checks for the original file operand and exactly-once close behavior.
 - [x] Reuse `vm/vm_test.go`; no production change and no new test file.
-- [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on current main; CI ignored.
 - Plan archive: docs/plans/2026-12-24-vm-composite-mismatch-pair-matrix-increment-3643.md.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
