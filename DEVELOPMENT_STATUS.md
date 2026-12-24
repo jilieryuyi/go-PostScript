@@ -12140,3 +12140,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] User reported `go test ./... -json -timeout=300s` passed after this increment.
 - [ ] Shell syntax/profile parser validation and `./coverage.sh` remain pending.
 - **Status: IMPLEMENTED / GO TESTS VERIFIED / COVERAGE VALIDATION PENDING / 90%.** CI ignored.
+
+## Increment 3661 — coverprofile line-range parser correction
+- [x] AWK now splits source coordinates on literal dots, preventing wildcard-regex misparsing of line/column fields.
+- [x] Coverage thresholds and diagnostic selection are unchanged.
+- [ ] Shell syntax, representative profile parsing, and actual package coverage remain to be validated.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** CI ignored.
