@@ -14748,3 +14748,12 @@
 - Reused `vm/vm_test.go`; no production code change and no new test file.
 - Full-suite validation has not yet been reported for this revision. CI results are ignored.
 - Increment 3650 status: IMPLEMENTED / VALIDATION PENDING / 90%.
+
+
+## 2026-12-24 — Increment 3650 validation failure fixed
+- User-reported failure: comment subtest returned 4 tokens while the shared assertion expected 5.
+- Root cause: comment fixtures terminated directly into integer `1`, omitting the String token present in the common expected sequence.
+- Updated LF, CR, CRLF, Form Feed, and consecutive mixed-terminator fixtures to include `(payload)` after the comments.
+- Retained delimiter-looking bytes inside comments and exact synthetic EOF checks.
+- Reused `vm/vm_test.go`; no production changes or extra test files.
+- Await fresh user-reported full-suite validation. CI results ignored.
