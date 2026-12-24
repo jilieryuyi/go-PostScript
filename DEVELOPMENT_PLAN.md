@@ -22442,3 +22442,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户确认最新 main 的 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行，忽略 CI。
 - **状态：ASCII-01～03 静态断言审计完成；本增量无已证实缺口。总体语言解析 100% 目标尚未达成。**
 - Next: finish ASCII-06/08/09/11/12 residual audit; then continue Parser/Binary Token/BOS assertion-to-PLRM reconciliation.
+
+## Increment 3569 — Hex, ASCII85 and token-span assertion audit
+
+- [x] 审计 ASCII-08：十六进制字符串六种空白、大小写 hex、奇数 nibble 补零、非法字节位置和 EOF。
+- [x] 审计 ASCII-09：ASCII85 字符域、z 简写位置、32 位 tuple 上限、部分 tuple、六种空白和错误定位。
+- [x] 审计 ASCII-12：原始 token 文本、字节 offset、CRLF 行列、opaque payload 和复合对象跨度。
+- [x] 更新 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` ASCII-08/09/12 追溯行；归档 `docs/plans/2026-12-24-plrm-hex-ascii85-token-span-audit-increment-3569.md`。
+- [x] 复用既有 `lexer/lexer_test.go` / `parser/parser_test.go`，未新增测试文件或重复测试。
+- [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
+- **状态：本增量范围内静态断言审计完成；未发现需要新增实现或测试的缺口。总体语言解析 100% 目标尚未达成。**
+- Next: audit ASCII-06 numeric range policy and ASCII-11 structural delimiter pairing, then continue Parser/Binary Token/BOS normative reconciliation.
