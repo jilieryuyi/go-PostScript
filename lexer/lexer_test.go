@@ -17937,3 +17937,76 @@ func TestLexRadixOverflowClassificationAllBases(t *testing.T) {
 		})
 	}
 }
+
+
+// TestLexDecimalIntegerFloat64OverflowMidpoint verifies decimal integer
+// promotion at the exact IEEE-754 binary64 overflow threshold. Values below
+// the midpoint round to the largest finite float; the midpoint and values
+// above it overflow to infinity and must be reported as numeric range errors.
+func TestLexDecimalIntegerFloat64OverflowMidpoint(t *testing.T) {
+	one := big.NewInt(1)
+	maxSignificand := new(big.Int).Sub(new(big.Int).Lsh(new(big.Int).Set(one), 53), one)
+	maxFinite := new(big.Int).Lsh(maxSignificand, 971)
+	overflowMidpoint := new(big.Int).Sub(
+		new(big.Int).Lsh(new(big.Int).Set(one), 1024),
+		new(big.Int).Lsh(new(big.Int).Set(one), 970),
+	)
+	belowMidpoint := new(big.Int).Sub(new(big.Int).Set(overflowMidpoint), one)
+	aboveMidpoint := new(big.Int).Add(new(big.Int).Set(overflowMidpoint), one)
+
+	tests := []struct {
+		name       string
+		source     string
+		wantBits   uint64
+		wantRange  bool
+	}{
+		{name: "positive-largest-finite", source: maxFinite.String(), wantBits: 0x7fefffffffffffff},
+		{name: "negative-largest-finite", source: "-" + maxFinite.String(), wantBits: 0xffefffffffffffff},
+		{name: "positive-one-below-overflow-midpoint", source: belowMidpoint.String(), wantBits: 0x7fefffffffffffff},
+		{name: "negative-one-below-overflow-midpoint", source: "-" + belowMidpoint.String(), wantBits: 0xffefffffffffffff},
+		{name: "positive-overflow-midpoint", source: overflowMidpoint.String(), wantRange: true},
+		{name: "negative-overflow-midpoint", source: "-" + overflowMidpoint.String(), wantRange: true},
+		{name: "positive-one-above-overflow-midpoint", source: aboveMidpoint.String(), wantRange: true},
+		{name: "negative-one-above-overflow-midpoint", source: "-" + aboveMidpoint.String(), wantRange: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if !numericSyntax(tt.source) {
+				t.Fatalf("numericSyntax(%q) = false, want valid decimal integer syntax", tt.source)
+			}
+			value, ok := parseNumber(tt.source)
+			if tt.wantRange {
+				if ok {
+					t.Fatalf("parseNumber(%q) = (%#v, true), want float64 range failure", tt.source, value)
+				}
+				_, err := New([]byte(tt.source)).Next()
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) {
+					t.Fatalf("Next() error = %T (%v), want positioned numeric range error", err, err)
+				}
+				if lexErr.Message != "numeric value exceeds implementation range" ||
+					lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Fatalf("LexError = %+v, want numeric range error at token start", lexErr)
+				}
+				return
+			}
+			real, isReal := value.(float64)
+			if !ok || !isReal || math.Float64bits(real) != tt.wantBits {
+				t.Fatalf("parseNumber(%q) = (%#v, %v), bits=%#016x; want float64 bits %#016x",
+					tt.source, value, ok, math.Float64bits(real), tt.wantBits)
+			}
+			tokens, err := New([]byte(tt.source + " 5")).All()
+			if err != nil {
+				t.Fatalf("All() for %q: %v", tt.source, err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != Real ||
+				math.Float64bits(tokens[0].Value.(float64)) != tt.wantBits ||
+				tokens[0].Text != tt.source || tokens[0].Start.Offset != 0 ||
+				tokens[0].End.Offset != len(tt.source) ||
+				tokens[1].Kind != Integer || tokens[1].Value != int64(5) ||
+				tokens[2].Kind != EOF {
+				t.Fatalf("tokens = %#v, want correctly rounded Real, following Integer(5), EOF", tokens)
+			}
+		})
+	}
+}
