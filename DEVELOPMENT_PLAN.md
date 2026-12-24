@@ -23333,3 +23333,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse vm/vm_test.go; no production code changes and no new test files.
 - [ ] Await fresh user-reported go test ./... -json -timeout=300s; CI ignored.
 - **Status remains IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+### Increment 3650 — Lexer comment transition hardening
+- [x] Consume each comment terminator in the comment-skipping transition; CRLF is advanced atomically.
+- [x] Add lexer-level regression coverage proving delimiter-looking comment contents do not become structural tokens for LF, CR, CRLF, or Form Feed.
+- [x] Retain VM composite scanner coverage and existing module test-file aggregation.
+- [ ] Await fresh user-reported full-suite validation; CI ignored.
+- **Increment 3650 remains VALIDATION PENDING until full-suite success is reported.**
