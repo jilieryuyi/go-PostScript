@@ -13927,3 +13927,14 @@
 - 总计 86,016 个 Value 字节测试组合；验证 signed fixed-point、scale、IEEE float32、native float32，以及解码值的 Go 类型。
 - 测试提交：`a27a9227c72174537e9aff683c39f5693b9d71ed`；计划提交：`13a9cb68b77511c88262665ca2f3a416340cc300`（覆盖计数修正：`1bfb35e93e11bd85d858a193f1b4c019030d98d6`）。
 - 静态审查完成；未运行 Go 测试，等待用户本地全量测试反馈；CI 忽略。
+
+## 2026-12-24 — User validation acceptance for Increment 3535
+- User reports `go test ./... -count=1 -v -timeout 300s` passed completely.
+- Increment 3535 homogeneous numeric-array Value byte-lane coverage accepted; no test rerun. CI ignored.
+
+## 2026-12-24 — Increment 3536 Standalone binary numeric Value byte lanes
+- 在既有 `lexer/lexer_test.go` 新增 `TestLexStandaloneBinaryNumericValueByteLanesExhaustive`，不改生产解析器、不新增测试文件。
+- 覆盖独立二进制 int32 token 132/133 与 real32 token 138/139/140；每种编码四个 Value 字节通道分别穷举 0–255，总计 5,120 组。
+- 验证 int32 符号扩展、float32 到 float64 的精确位模式、token end/cursor、payload 不被重新词法化、后续 ASCII token 连续性及 EOF。
+- 测试提交：`c8c4133de146caa2cc8e8eeca897f54f66de0b94`（初始测试提交 `9c4d21a92ae6e568d81bcb3aba965e97dbe20917`）；计划提交：`9736aee94bcf44faa39f782336e5b561bf465eaa`。
+- 静态审查完成；未运行 Go 测试，等待用户本地全量测试反馈；CI 忽略。
