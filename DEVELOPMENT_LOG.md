@@ -15137,3 +15137,11 @@ The initial inventory note overstated the object package production-file count. 
 - Confirmed the compact existing package test layout; no additional test files are warranted.
 - Retried a shallow GitHub clone from this runtime; it failed before checkout because github.com DNS resolution is unavailable.
 - No source/test code changed. No local Go test, coverage, or fuzz result is claimed; measured coverage remains unknown. User-reported full-suite success remains separate evidence. CI results ignored.
+
+
+## 2026-12-25 — Increment 3710: latest-main inventory
+- Rechecked public repository metadata and latest observed main HEAD: 2513b565e6180de6313bc0248fd28a91d97d7bc3.
+- Re-read go.mod and coverage.sh. The project declares Go 1.22 with no third-party module requirements; the coverage gate independently requires 100.0% statements for lexer, object, parser, and vm.
+- Re-inventoried package tests: lexer 1 file, object 2, parser 1, vm 3. No test files were added.
+- Reattempted git ls-remote from the execution shell. Go 1.23.2 is installed, but github.com DNS resolution still fails, preventing checkout and all local Go execution.
+- No source/test code changed; coverage totals remain unmeasured and fuzz campaigns unexecuted. User-reported full-suite pass remains user-reported only. CI ignored.
