@@ -10728,3 +10728,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Assert positive byte-data boundaries, reserved zero/negative values, unsigned -1 system-name index and Type 6 non-literal semantics.
 - Code commit: `023fc947a9decf6056d3193f501b9544b7a9ea9c`; plan commit: `f4bcbfe6f185dd42e58cf6829d49186b595ee5ac`.
 - Await user local full-suite feedback. CI ignored.
+
+
+## Increment 3514 — VERIFIED / 100%
+- User reported latest main full-suite pass. The Type 6 boundary matrix is accepted; tests were not repeated.
+- Increment 3515 — IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%.
+- Added exhaustive signed 16-bit Type 6 name-length field test for all four BOS encodings (262,144 combinations), reusing the existing Lexer test file.
+- Checks all positive lengths, -1 unsigned non-literal system-name sentinel, and all reserved zero/negative values.
+- Code commit: `3dcae1470a602ce68cd6d38b6a32f01925bab8ac`; plan commit: `3ddb5e4542f362c62b40ff5b9f02be1608cf0abc`.
+- Await user local full-suite validation; CI ignored.
