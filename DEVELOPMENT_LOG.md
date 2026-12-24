@@ -14625,3 +14625,12 @@
 - Verifies that same offset/length coordinates under distinct BOS sequence owners do not alias and retain independent values.
 - No production code changes and no new test files.
 - Increment 3629 status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
+
+
+## 2026-12-24 — Increment 3629 verified; Increment 3630 added
+
+- User reports go test ./... -json -timeout=300s passed completely on current main; Increment 3629 marked VERIFIED / 100%.
+- Added TestArraySliceSharesElementsAndCapsCapacity to existing object/dictionary_test.go.
+- Confirms Array slice writes remain aliased to parent storage while the full-slice expression clips capacity and prevents append from corrupting elements beyond the view.
+- No production code changes and no new test files.
+- Increment 3630 status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
