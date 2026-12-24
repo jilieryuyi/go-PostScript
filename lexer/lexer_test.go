@@ -2735,6 +2735,30 @@ func TestLexBinaryObjectSequenceNormalHeaderDeclaredSizeFieldDomainExhaustive(t 
 	}
 }
 
+func TestDecodeBinaryObjectSequenceRejectsMultiObjectFirstRecordReservedByte(t *testing.T) {
+	for _, encoding := range []struct {
+		name   string
+		typ    byte
+		little bool
+	}{
+		{name: "big-ieee", typ: 128},
+		{name: "little-ieee", typ: 129, little: true},
+		{name: "big-native", typ: 130},
+		{name: "little-native", typ: 131, little: true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			payload := []byte{
+				1, 1, 0, 0, 0, 0, 0, 0,
+				1, 0, 0, 0, 0, 0, 0, 1,
+			}
+			sequence, err := decodeBinaryObjectSequence(encoding.typ, 2, len(payload)+4, payload, encoding.little, nil)
+			if err == nil || !strings.Contains(err.Error(), "object 0 has non-zero unused tag byte") {
+				t.Fatalf("decode result = (%#v, %v), want first-record reserved-byte rejection", sequence, err)
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive(t *testing.T) {
 	encodings := []struct {
 		name      string
