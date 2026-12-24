@@ -10188,3 +10188,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 将夹具调整为三个完整对象记录，字符数据放在 payload offset 24；offset<24 断言记录区重叠，offset=24 成功，offset>24 断言序列范围越界。
 - 未改生产代码，未运行测试，等待用户本地全量验证；忽略 CI。
 - 修复提交：`d04c928930838fee05d081c34c67b8b299da95e4`。
+
+
+## 2026-12-24 — Increment 3527 BOS Integer Value 字节通道
+- 新增 Integer（type 1）32 位 Value 字段字节通道穷举测试：四种 BOS 编码下，每个字节通道穷举 0–255。
+- 验证所有样本均按有符号 int32 解释并提升为 int64，补充 INT32_MIN/MAX、负数边界、UINT32_MAX 和非对称字节模式。
+- 复用 `lexer/lexer_test.go`，无生产代码变更、无新测试文件。本轮未运行 Go 测试，等待用户本地全量测试反馈；忽略 CI。
+- 状态：实现及静态审查完成，验证待反馈，85%。
+- 提交：`3e050cf8e18539f15c92119833b9aa9fd2c77e09`。
+- 计划：`docs/plans/2026-12-24-bos-integer-value-byte-lanes-increment-3527.md`。
