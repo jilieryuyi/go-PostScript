@@ -89562,3 +89562,60 @@ func TestExitOutsideLoopClassifiesInvalidExit(t *testing.T) {
 		t.Fatalf("invalid exit mutated stacks: operand=%d execution=%d", context.OperandStack.Len(), execution.Len())
 	}
 }
+
+
+// TestExecuteWithOptionsDispatchesInvalidExitErrordictHandler verifies that
+// exit and stop scope violations are classified and dispatched through
+// systemdict /errordict without leaking execution frames.
+func TestExecuteWithOptionsDispatchesInvalidExitErrordictHandler(t *testing.T) {
+	tests := []struct {
+		name      string
+		operator  string
+		wantValue int64
+	}{
+		{name: "exit outside loop", operator: "exit", wantValue: 3483},
+		{name: "stop outside stopped", operator: "stop", wantValue: 3484},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(16, 8, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			errordictObject, found, err := context.SystemDictionary.Get(object.Object{Kind: object.LiteralNameKind, Value: "errordict"})
+			if err != nil || !found || errordictObject.Kind != object.DictionaryKind {
+				t.Fatalf("systemdict /errordict = %#v, found=%v, err=%v", errordictObject, found, err)
+			}
+			errordict := errordictObject.Value.(*object.Dictionary)
+			handler := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+				{Kind: object.IntegerKind, Value: test.wantValue},
+			}}
+			if err := errordict.Put(object.Object{Kind: object.LiteralNameKind, Value: "invalidexit"}, handler); err != nil {
+				t.Fatal(err)
+			}
+
+			failing := object.Object{Kind: object.NameKind, Value: test.operator, Executable: true}
+			if err := interpreter.ExecuteWithOptions(&object.Program{Objects: []object.Object{failing}}, ExecuteOptions{DispatchErrorHandlers: true}); err != nil {
+				t.Fatalf("ExecuteWithOptions(%s) = %v", test.operator, err)
+			}
+			if got := context.OperandStack.Len(); got != 2 {
+				t.Fatalf("operand depth = %d, want recovered operator name and handler result", got)
+			}
+			recovered, err := context.OperandStack.At(0)
+			if err != nil || recovered.Kind != object.NameKind || recovered.Value != test.operator || !recovered.Executable {
+				t.Fatalf("recovered failing object = %#v, %v; want executable name %q", recovered, err, test.operator)
+			}
+			result, err := context.OperandStack.At(1)
+			if err != nil || result.Kind != object.IntegerKind || result.Value != test.wantValue {
+				t.Fatalf("invalidexit handler result = %#v, %v; want %d", result, err, test.wantValue)
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("invalidexit handler left %d execution entries", got)
+			}
+		})
+	}
+}
