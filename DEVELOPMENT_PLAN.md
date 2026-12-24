@@ -21726,3 +21726,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户在最新 main 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行，忽略 CI。
 - **状态：VERIFIED / 100%。**
 - 计划：`docs/plans/2026-12-24-vm-invalidexit-errordict-dispatch-increment-3483.md`。
+
+
+## Increment 3484 — numeric division-by-zero undefinedresult 分类
+- [x] 将 div / idiv / mod 的零除错误统一包装为 ErrUndefinedResult，保留既有诊断文本。
+- [x] 同步覆盖 div 实际操作符入口及 binaryNumeric 内部出口，避免遗漏分类路径。
+- [x] 在既有 `vm/vm_test.go` 以表驱动方式覆盖三个实际操作符的 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性；未新增测试文件。
+- [x] 静态复核确认 div 两个零除分支及 idiv/mod 共用分支均已分类，测试覆盖三个实际操作符。
+- [ ] 等待用户在最新 main 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行执行测试，忽略 CI。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- 计划：`docs/plans/2026-12-24-vm-division-zero-undefinedresult-increment-3484.md`。
