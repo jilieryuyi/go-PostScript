@@ -9999,3 +9999,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - The test distinguishes signed name lengths 1–32767, the -1 system-name-table sentinel (preserving an unsigned 32-bit index), reserved zero, and all other negative values.
 - Code commit: `b8a6383753a154ab4a5c1626890794029651b756`; plan commit: `4ea2395b6786d374984a5a5fd4d8563d3417b322`.
 - Runtime validation has not been run here; await user local full-suite feedback. CI results are ignored.
+
+
+## 2026-12-24 — Increment 3513 verified; Increment 3514 implemented
+- User reported `go test ./... -count=1 -v -timeout 300s` passed; Increment 3513 is now VERIFIED / 100%. Tests were not repeated.
+- Increment 3514 adds focused BOS Type 6 immediately-evaluated name length boundaries to the existing Lexer test file.
+- It covers four BOS encodings, executable attribute clear/set, and six signed length classes: 0, 1, 32767, -32768, -2, and -1.
+- Asserts Type 6 non-literal system-name behavior and preservation of unsigned index 0xfedcba98.
+- Code commit: `023fc947a9decf6056d3193f501b9544b7a9ea9c`; plan commit: `f4bcbfe6f185dd42e58cf6829d49186b595ee5ac`.
+- Increment 3514 awaits user local full-suite validation. CI results ignored.
