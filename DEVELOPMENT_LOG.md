@@ -15419,3 +15419,12 @@ The initial inventory note overstated the object package production-file count. 
 - User reports go test ./... -json -timeout=300s passed all tests. This remains user-reported feedback, not an independently executed result and not a coverage measurement.
 - No production or test edits were made: without a real coverprofile, speculative test additions would not be evidence-driven. Existing seven test files remain consolidated; no files added. CI ignored.
 - Next: run ./coverage.sh on an executable checkout of this exact main revision, use its uncovered source blocks to add only necessary cases to existing tests, then run ./fuzz-tier1.sh once all four packages are exactly 100.0%.
+
+
+## 2026-12-25 — Increment 3741: fresh checkout retry and regression checkpoint
+- Reconciled main HEAD as 1f7030363d851cf69d9b1c6490a77c4a9baef46a.
+- Recorded the user's latest report that go test ./... -json -timeout=300s passed all tests. This is a user-reported checkpoint, not a locally reproduced result and not coverage evidence.
+- Checked the runtime for an existing go-PostScript checkout; none was available.
+- Retried git clone --depth 1 --branch main https://github.com/jilieryuyi/go-PostScript.git. It failed before checkout because github.com could not be resolved by DNS. Go 1.23.2 is installed, but the source tree is unavailable, so no repository Go command or coverage profile could be produced.
+- No production/test changes and no test files added. Do not infer coverage from test pass feedback or static inventory. CI ignored.
+- Next: obtain a runnable exact-main checkout, execute coverage.sh, close only profile-identified gaps in the existing seven test files, then run fuzz-tier1.sh after all four package gates report exactly 100.0%.
