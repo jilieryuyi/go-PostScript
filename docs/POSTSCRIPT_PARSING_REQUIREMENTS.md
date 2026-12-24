@@ -161,3 +161,9 @@ Implementation/test references below are verified against the current main-branc
 - Exhaustively tests every nonzero normal-header top-level count byte (1–255) for token types 128–131.
 - Checks count metadata, complete top-level record decoding, and integer values.
 - Validation pending user local full-suite feedback.
+
+
+## Increment 3517 — BOS normal-header top-level count domain
+- Normal BOS header count values 1–255 are now exercised for all four token encodings, with the complete top-level record list and values asserted.
+- Code commit: `ea042edf5a6d9b5ecd0b1e0c281b664a922b907d`.
+- Validation pending user local full-suite feedback.
