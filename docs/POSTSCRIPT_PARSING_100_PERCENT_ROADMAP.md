@@ -264,3 +264,13 @@
 ## 2026-12-24 — User validation accepted for BOS Increment 3521
 - User reported the full local Go test command passed.
 - Increment 3521 (BOS record type/executable byte domain) marked locally validated. No rerun; CI ignored.
+
+
+## 2026-12-24 — Increment 3523 BOS reserved Value field byte lanes
+- Added byte-lane exhaustive coverage for the 32-bit Value fields of Null, Boolean, and Mark records across four BOS encodings, plus multi-byte/high-bit patterns.
+- Verifies allowed values, lexical error categories, positions, and cursor rollback.
+- This is byte-lane exhaustive coverage, not a full 2^32 Cartesian sweep.
+- Reuses the existing lexer test file; no production changes or new test file.
+- Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%. No Go tests run; await user feedback. CI ignored.
+- Code commit: `a921d2a0a59cef0ba2ea4058eb1eca8ca9b1118b`.
+- Plan: `docs/plans/2026-12-24-bos-reserved-value-field-byte-lanes-increment-3523.md`.
