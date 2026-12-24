@@ -431,3 +431,6 @@
 
 ## ASCII85 boundary oracle hardening
 Expected token ends in exhaustive fixtures are now derived from their fixed trailing integer suffixes rather than delimiter searches. This removes ambiguity from payload bytes that resemble marker fragments. Commit `4a99737a`; local verification pending.
+
+## Literal String continuation distinction
+Continuation fixtures now place a physical line-ending byte immediately after the backslash. Escaped letters `n` and `r` remain data escapes and are tested separately. This is a test-fixture correction; production lexer behavior was not changed. Commit `e32401c0`; validation pending.
