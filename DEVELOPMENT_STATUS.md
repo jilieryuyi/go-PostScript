@@ -11091,3 +11091,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Plan: `docs/plans/2026-12-24-standalone-binary-numeric-value-lanes-increment-3536.md`.
 - CI: ignored.
 \n\n## Increment 3536 — VERIFIED / 100%\n- User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed completely; no duplicate execution.\n- Standalone Binary Token types 132/133 and 138/139/140: 5,120 Value-byte-lane combinations across all four byte lanes and byte values, with signed integer/float semantics, opaque payload isolation, token end/cursor, trailing ASCII token and EOF assertions.\n- No production change, no new test file; CI ignored.\n\n## Increment 3537 — IN PROGRESS / 20%\n- Started PLRM §3.14.1 Tables 3.25–3.26 field-level closure audit for standard Binary Tokens.\n- Next: reconcile each assigned token's header/selector/length/payload, truncation, cursor recovery and stream-continuity evidence; add only demonstrably missing cases to existing `lexer/lexer_test.go`.\n- Plan: `docs/plans/2026-12-24-plrm-binary-token-final-field-audit-increment-3537.md`.\n- CI ignored; overall LanguageLevel 3 parsing conformance is not yet 100%.\n\n## Increment 3537 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%\n- Added `TestLexBinaryStringPayloadByteDomainExhaustive` to existing `lexer/lexer_test.go`; no new test file and no production-code change.\n- Exhausts all 256 payload byte values for standard Binary String token types 142 (8-bit length), 143 (big-endian 16-bit length), and 144 (little-endian 16-bit length): 768 cases.\n- Checks exact raw-byte preservation, token span/cursor, following ASCII integer continuity, and EOF.\n- Await user local `go test ./... -count=1 -v -timeout 300s` feedback; do not rerun here. CI ignored.\n- Plan: `docs/plans/2026-12-24-plrm-binary-token-final-field-audit-increment-3537.md`.\n
+## User validation — Increment 3537
+- [x] User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- [x] Increment 3537 VERIFIED / 100% for its defined scope: all 256 opaque payload byte values across standard Binary String types 142/143/144 (768 cases), exact payload preservation, span/cursor, following-token continuity and EOF.
+- CI ignored.
+
+## Increment 3538 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%
+- Added `TestLexLiteralStringByteDomainExhaustive` to existing `lexer/lexer_test.go`; all 256 byte values are tested.
+- Delimiters and escape introducers are encoded as required; CR/LF normalization, raw token text, decoded bytes, source span and EOF are asserted.
+- No production change and no new test file.
+- Await user local full-suite feedback; CI ignored.
+- Plan: `docs/plans/2026-12-24-ascii-literal-string-byte-domain-increment-3538.md`.
