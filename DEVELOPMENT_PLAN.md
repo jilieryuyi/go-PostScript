@@ -22844,3 +22844,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Confirm six whitespace bytes, CRLF normalization, comment terminators/separation, ten delimiters, regular-byte names, integer/real/radix forms, literal-string escapes/octal overflow, hex odd-nibble padding, ASCII85 syntax, and `/`/`//` name forms.
 - [ ] Continue final normative audit through PLRM §§3.3, 3.12.2 and 3.14; retain separate real-world corpus and mutation-fuzz gates.
 - Acceptance remains 100% only after whole-PLRM differences and corpus evidence are resolved; VM runtime semantics remain a separate track.
+
+
+## Increment 3603 — PLRM §§3.3 / 3.12.2 name and object-attribute audit
+
+- [x] Reconcile literal/executable attributes for scalar objects, names, procedures, bracket arrays and dictionaries against PLRM §3.3.2.
+- [x] Verify name value identity is case-sensitive and independent of literal/executable attributes; distinguish semantic equality from implementation-specific pointer interning.
+- [x] Verify ASCII //name and BOS Type 6 are preserved as distinct, non-executable immediate-name markers in Lexer/Parser/Object representations, including BOS executable-bit independence.
+- [x] Identify the environment-dependent requirement from PLRM §3.12.2: scanner-time dictionary-stack lookup and value substitution (without execution), including inside deferred procedures.
+- [x] Classify the missing dynamic dictionary-context substitution in the current VM/file-token integration as a separate interpreter semantic gap, not a lexical/structural parser gap. Do not change the 59-row core parsing denominator.
+- [x] No demonstrated syntax/AST representation defect; no speculative source change or duplicate test added.
+- [ ] Continue PLRM §3.14 production-by-production audit for Binary Token/BOS fields, reserved values, number representations and scanner boundaries.
+- [ ] Keep CORPUS-03 open until a qualifying native external BOS-bearing PS/EPS file is admitted; current qualifying count remains zero.
+- [ ] Keep ROBUST-01 open until all six 30-second Tier-1 mutation fuzz campaigns have same-revision result records.
+- [ ] Track future VM work separately: scanner-time //name and BOS Type 6 lookup/substitution against active dictionary stack, including token, undefined lookup and procedure-context timing.
+- Validation: user reports go test ./... -json -timeout=300s passed on current main; accepted without rerun. CI ignored.
