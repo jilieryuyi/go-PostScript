@@ -130,3 +130,8 @@
 - Increment 3510 active pending validation: exhaust all BOS low-seven-bit object type codes and executable flag combinations.
 - Increment 3511 active pending validation: exhaust the full 16-bit BOS real length/scale field across four encodings; scale 0 IEEE, 1–31 fixed-point, remaining values rejected.
 - Keep external native BOS document count at zero until a qualifying independently authored document is verified.
+## 2026-12-24 — BOS numeric and character length field domains
+- Increment 3510 verified after user full-suite pass: object type code domain and executable attribute matrix.
+- Increment 3511 verified after user full-suite pass: full 16-bit real scale field across all four BOS encodings.
+- Increment 3512 active pending validation: full 16-bit string character-data length field across all four BOS encodings.
+- Native external BOS document count remains zero; synthetic exhaustive field tests do not substitute for external corpus evidence.
