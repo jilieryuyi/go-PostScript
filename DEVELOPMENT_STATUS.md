@@ -12031,3 +12031,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Covers a binary Integer token immediately after LF, CR, CRLF, and Form Feed comments; checks value and exact start/end source positions.
 - No production changes or new test files. Await user-reported full-suite result; CI ignored.
 - Plan: `docs/plans/2026-12-25-lexer-binary-token-after-comment-increment-3651.md`.
+
+
+## Increment 3651 — VERIFIED / 100%
+- Added `TestLexBinaryIntegerAfterCommentTerminators` in existing `lexer/lexer_test.go`.
+- Covers binary Integer tokens immediately following LF, CR, CRLF, and Form Feed comments, including exact token positions.
+- User reports `go test ./... -json -timeout=300s` passed completely; CI ignored.
+
+## Increment 3652 — IMPLEMENTED / VALIDATION PENDING (90%)
+- Added `TestParseMixedCompositeNestingDepthBoundary` in existing `parser/parser_test.go`.
+- Covers Array → Procedure → Dictionary → Array nesting: rejects depth 3 at the innermost opener and accepts exact depth 4.
+- Checks AST structure, executable Procedure attribute, dictionary key/value operands, and integer payload.
+- No production changes or new test files. Await user-reported full-suite result; CI ignored.
+- Plan: `docs/plans/2026-12-25-parser-mixed-composite-depth-increment-3652.md`.
