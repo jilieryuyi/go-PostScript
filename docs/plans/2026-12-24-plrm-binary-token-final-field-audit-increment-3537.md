@@ -20,4 +20,12 @@ Continue the LanguageLevel 3 lexical/parser conformance effort after the standal
 
 ## Constraints
 Work directly on `main`. Keep Lexer tests consolidated in `lexer/lexer_test.go`, Parser tests in `parser/parser_test.go`. Do not add unnecessary files. Ignore all CI results.
-\n## Implementation update\n- [x] Audited the current Binary Token decoder and consolidated test inventory for the relevant primitive/string token families.\n- [x] Identified a concrete BT-06 evidence gap: all possible opaque payload byte values were not enumerated for all three string-length encodings.\n- [x] Added `TestLexBinaryStringPayloadByteDomainExhaustive` in `lexer/lexer_test.go`: 768 cases across types 142/143/144.\n- [x] Asserted exact byte preservation, token span/cursor, trailing ASCII integer continuity and EOF.\n- [x] No production change and no new test file.\n- [ ] Await user local full-suite validation.\n- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**\n
+
+## Implementation update
+- [x] Audited the current Binary Token decoder and consolidated test inventory for the relevant primitive/string token families.
+- [x] Identified a concrete BT-06 evidence gap: all possible opaque payload byte values were not enumerated for all three string-length encodings.
+- [x] Added `TestLexBinaryStringPayloadByteDomainExhaustive` in `lexer/lexer_test.go`: 768 cases across types 142/143/144.
+- [x] Asserted exact byte preservation, token span/cursor, trailing ASCII integer continuity and EOF.
+- [x] No production change and no new test file.
+- [x] User reported latest-main full suite passed on 2026-12-24; no duplicate execution.
+- **Status: VERIFIED / 100% for this increment's defined scope.**
