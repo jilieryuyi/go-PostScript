@@ -18722,7 +18722,7 @@ func TestLexAmbiguousDelimiterPrefixTruncationAndRecovery(t *testing.T) {
 		{name: "single-less-than", source: "<<", firstKind: DictionaryStart, firstText: "<<", firstEnd: 2, secondErr: ""},
 		{name: "single-greater-than", source: ">", secondErr: "unexpected '>'"},
 		{name: "triple-less-than", source: "<<<", firstKind: DictionaryStart, firstText: "<<", firstEnd: 2, secondErr: "unterminated hexadecimal string"},
-		{name: "triple-greater-than", source: ">>>>", firstKind: DictionaryEnd, firstText: ">>", firstEnd: 2, secondErr: "unexpected '>'"},
+		{name: "triple-greater-than", source: ">>>", firstKind: DictionaryEnd, firstText: ">>", firstEnd: 2, secondErr: "unexpected '>'"},
 		{name: "ascii85-opener-only", source: "<~", secondErr: "unterminated ASCII85 string"},
 		{name: "hex-opener-only", source: "<", secondErr: "unterminated hexadecimal string"},
 	}
