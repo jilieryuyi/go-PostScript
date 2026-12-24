@@ -35030,3 +35030,58 @@ func TestConvertBOSArraySelfReferenceUsesRegisteredIdentity(t *testing.T) {
 		t.Fatalf("self-reference value = %#v, want same array identity %p", backEdge.Value, array)
 	}
 }
+
+
+func TestConvertBOSArrayIdentityIncludesOffsetAndLength(t *testing.T) {
+	sequence := &lexer.BinaryObjectSequenceData{TokenType: 128}
+	makeReference := func(offset, length int, values ...int64) parser.Node {
+		children := make([]parser.Node, len(values))
+		for i, value := range values {
+			children[i] = parser.Node{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.Integer, Value: value}}
+		}
+		return parser.Node{
+			Kind: parser.ArrayNode,
+			Token: lexer.Token{Kind: lexer.ArrayStart, Value: lexer.BinaryArrayReference{Offset: offset, Length: length}},
+			Children: children,
+		}
+	}
+	root := parser.Node{
+		Kind: parser.ArrayNode,
+		Token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		Children: []parser.Node{
+			makeReference(0, 1, 10),
+			makeReference(1, 1, 20),
+			makeReference(0, 2, 30, 31),
+		},
+	}
+
+	program, err := Convert(&parser.Program{Nodes: []parser.Node{root}})
+	if err != nil {
+		t.Fatalf("Convert(distinct BOS array references): %v", err)
+	}
+	if program == nil || len(program.Objects) != 1 || len(program.Objects[0].Children) != 3 {
+		t.Fatalf("converted BOS program = %#v, want one root with three arrays", program)
+	}
+	arrays := make([]*Array, 3)
+	for i, child := range program.Objects[0].Children {
+		array, ok := child.Value.(*Array)
+		if !ok || array == nil {
+			t.Fatalf("BOS child %d value = %#v, want *Array", i, child.Value)
+		}
+		arrays[i] = array
+	}
+	if arrays[0] == arrays[1] || arrays[0] == arrays[2] || arrays[1] == arrays[2] {
+		t.Fatal("distinct BOS array offsets or lengths unexpectedly shared runtime identity")
+	}
+	for i, want := range [][]int64{{10}, {20}, {30, 31}} {
+		if arrays[i].Len() != len(want) {
+			t.Fatalf("BOS array %d length = %d, want %d", i, arrays[i].Len(), len(want))
+		}
+		for j, value := range want {
+			got, err := arrays[i].Get(j)
+			if err != nil || got.Value != value {
+				t.Fatalf("BOS array %d element %d = %#v, %v; want %d", i, j, got, err, value)
+			}
+		}
+	}
+}
