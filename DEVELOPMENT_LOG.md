@@ -14868,3 +14868,12 @@
 - User reports `go test ./... -json -timeout=300s` passed with all tests passing; recorded as another regression checkpoint. The status now reflects seven subsequent continuation reports after the original iteration.
 - No independent Go execution environment is available in this session; therefore no local test, coverage, or mutation-fuzz run is claimed. Repository checkout / Go runner remains the blocker. CI remains excluded.
 - Increment 3677 remains 6/8 (75%); Increment 3678 remains 0/4 (0%). No speculative source or test changes made.
+
+
+## 2026-12-25 — Increment 3681 coverage-gate preflight
+- Rechecked the latest main source baseline: `7cd187a67cb39ef139ca2c2bc0b96fd04767feae` (before this documentation-only update).
+- Inspected the exact `coverage.sh`: it runs `go test -count=1 ./...`, then measures `./lexer`, `./object`, `./parser`, and `./vm` separately and enforces 100.0% statement coverage, printing uncovered function/source-block diagnostics.
+- Inspected `fuzz-tier1.sh`: six sequential 30-second mutation campaigns on a clean, unchanged `main` revision, preserving newly generated corpus files.
+- Confirmed Go `go1.23.2 linux/amd64` is installed, but no source checkout is mounted and the container cannot resolve `github.com`. Therefore no Go tests, coverage profiles, or mutation campaigns were executed in this increment.
+- Increment 3681 progress: 3/5 (60%); preflight is complete, while obtaining an executable checkout, measuring coverage, and running the six campaigns remain pending. No numeric coverage or test pass is invented; CI ignored.
+- No source/test files changed and no new test files were created. Next action: run `./coverage.sh` against an executable checkout of the exact main revision, then target the largest measured uncovered blocks in existing test files.
