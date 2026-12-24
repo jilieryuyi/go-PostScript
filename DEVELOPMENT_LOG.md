@@ -14465,3 +14465,12 @@
 - Tightened isCompleteFileBinaryTokenFrame so an unsupported type-149 representation is classified as definitively invalid as soon as the representation byte is available. This avoids waiting for count/payload bytes after an error that cannot be repaired by them.
 - Strengthened the existing invalid-payload table to call parseOneTokenSource directly and assert that every fixture is rejected by Lexer before testing scanFileToken; added early-header boundary cases for unsupported representation bytes 50, 127, 178 and 255.
 - Reused vm/vm_test.go; no new test file. Increment 3614 remains pending validation; Increment 3615 is implemented and awaits user-reported full-suite validation. CI ignored.
+
+
+## Increment 3616 — Invalid homogeneous-array header boundary regression
+- Status: IMPLEMENTED / 90%; awaiting local validation feedback.
+- Fixed the regression expectation: an unsupported type-149 representation is rejected after its representation byte, so the two count bytes remain unread.
+- Retained the complete fixture for direct `parseOneTokenSource` rejection and asserted the exact unread suffix from file-form `token`.
+- Reused `vm/vm_test.go`; no production change and no new test file.
+- Plan: `docs/plans/2026-12-24-vm-invalid-homogeneous-array-header-boundary-increment-3616.md`.
+- CI results intentionally ignored.
