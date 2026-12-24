@@ -13455,3 +13455,11 @@
 - 保留目标值、源数组前缀长度、21 次外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
 - 文件大小从 57,406 bytes 降至 9,786 bytes（减少约 82.96%）。没有增加测试文件或修改生产代码。
 - 当前仅完成静态结构核验，未在本轮执行 Go 测试；等待用户反馈后更新验证状态。CI 结果忽略。
+
+
+## 2026-12-24 — Increment 3459 main VM Forall/Stop fixture consolidation
+- 对主 VM 回归文件 442 个测试函数进行结构分析；其中 284 个测试使用同一执行/断言主体，仅源数组有前缀长度、目标值和少量历史数据差异。
+- 以最长 510 项源数组为共享 fixture，每个测试使用 sourceCount 和稀疏索引覆盖值构造输入。静态重建 284 组原始数组逐项完全一致；覆盖值共 299 项，单个用例最多 10 项。
+- 提取 runSixLevelNestedArrayForallMainStopRegression 公共 helper，保留所有 284 个原始测试函数名和独立执行入口；其余 158 个测试未修改。
+- 原文件 3,923,019 bytes，修改后 2,032,882 bytes，缩减 48.18%。原有 21 次外围迭代和全部栈/执行资源断言保留。
+- 未运行 Go 测试；静态输入重建通过，运行时验证等待用户反馈。CI 结果忽略。
