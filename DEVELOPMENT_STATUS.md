@@ -11388,7 +11388,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 
 ## Increment 3561 — IMPLEMENTED / LOCAL VALIDATION PENDING
 - Extended existing parser/parser_test.go test TestParseBinaryObjectSequencePreservesTagMetadata with two Ghostscript 10.05.1-generated 74-byte BOS vectors: format 1 big-endian and format 2 little-endian.
-- Each vector covers five top-level values: integer 42, literal name foo, string bar, a subsidiary [true false] array, and null; assertions include tag 7, token type, top-level count, total size and AST shape.
+- Each vector encodes one top-level array containing five values: integer 42, literal name foo, string bar, a subsidiary [true false] array, and null; assertions include tag 7, token type, top-level count, total size and AST shape.
 - Generated with Ghostscript writeobject; upstream writer implementation pinned at ArtifexSoftware/ghostpdl commit 08c174469786167ef285beaf72906a4a3b38abf8.
 - README and requirements inventory updated. No new test file or binary fixture.
 - This is independent cross-implementation evidence, not a native external PS/EPS corpus document. CORPUS-03 remains open.
