@@ -11502,3 +11502,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Commits: decoder `f8d5fca60457d8fb6901907f53297a7811f28720`; test fixture `199d5ed7710e57d7dc6de5bd5050c14f2936b01b`; subsidiary assertion `33bd8af9eda85e8a8c53decc3a32172f23dd5973`.
 - Increment 3586's unconditional first-record Tag interpretation is superseded; it was a mistaken normative interpretation and must not be treated as conforming.
 - Await user local focused/full-suite validation. CI ignored.
+
+## Increment 3588 — FIX COMMITTED / LOCAL VALIDATION PENDING
+
+- Added a decoder preflight in `lexer/binary.go`: multi-object top-level sequences (`topCount != 1`) reject a nonzero first-record second byte before record-area boundary discovery. Single-object structured-output Tag handling remains unchanged.
+- Strengthened `TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject` to require the expected `LexError` message for the invalid multi-object root byte across token types 128–131, and to verify the zero-byte case remains accepted.
+- Commits: source `f6e8cfce2b498a02af48cc346c1fe183007f0f21`; test `7ecdc0a6eb1732bb3a54a144989e2ede9fc00583`.
+- Await user local focused/full-suite validation. CI ignored.
