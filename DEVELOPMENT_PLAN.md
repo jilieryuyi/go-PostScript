@@ -22725,3 +22725,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Execute and record all six Tier-1 fuzz campaigns; a full-suite pass runs seeds only.
 - **Status: FUZZ INVARIANT ADDED / LOCAL VALIDATION PENDING.** CI ignored.
 - Next: use the same six-campaign results to close ROBUST-01 incrementally; continue BOS-10/CORPUS-03 provenance-qualified corpus work.
+
+
+## Increment 3586 — BOS 首记录 Tag 与多顶层对象属性边界
+
+- [x] 修复 BOS 解码：Tag 固定取自对象记录区首记录的第二字节，不再错误地仅在 TopLevelCount == 1 时读取。
+- [x] 移除对多顶层对象 BOS 首记录 Tag 字节的错误零值限制；后续对象记录的保留 Tag 字节仍必须为零。
+- [x] 扩展既有 `TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive`：四种 BOS 编码下穷举首记录 Tag 的 0x00–0xff，并使用两个顶层对象验证 Tag 保留；继续穷举第二记录保留字节并拒绝非零值。
+- [x] 测试仍集中在既有 `lexer/lexer_test.go`，未新增测试文件。
+- [ ] 用户本地执行专项 BOS Tag 测试及 `go test ./... -count=1 -v -timeout 300s`；CI 结果全部忽略。
+- 状态：源码与回归测试已提交 main；等待用户本地测试反馈，不将 CI 状态作为验收依据。
