@@ -22917,3 +22917,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Validate focused VM test and full Go suite on this exact revision; user result pending. CI ignored.
 - [ ] Extend scanner audit only where another concrete Lexer/file/string behavior mismatch is evidenced.
 - **Status: IMPLEMENTED / VALIDATION PENDING (80%).**
+
+
+## Increment 3607 — high-byte regular-name token boundary
+
+- [x] Narrow string-form token Binary Token prefix detection to 0x80–0x9F.
+- [x] Add high-byte regular-name whitespace-terminator regression in existing `vm/vm_test.go`.
+- [x] Accept user-reported `go test ./... -json -timeout=300s` full pass on this revision; no duplicate run.
+- [x] Continue coverage strengthening in Increment 3608.
+- **Status: VERIFIED / 100%. CI ignored.**
+
+## Increment 3608 — exhaustive high-byte regular-name domain
+
+- [x] Expand the existing high-byte token regression from representative 0xA0 to every byte 0xA0–0xFF.
+- [x] Keep all cases in the existing `vm/vm_test.go`; no new test file.
+- [ ] Await user-reported focused/full-suite validation for this expanded matrix.
+- [ ] Continue PLRM token-source audit for any further evidenced mismatch.
+- **Status: IMPLEMENTED / VALIDATION PENDING (80%).**
