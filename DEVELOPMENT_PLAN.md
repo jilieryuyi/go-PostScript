@@ -22496,3 +22496,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
 - **状态：BT-01..BT-13 断言级审计完成；未发现已证实的实现缺陷。32-bit/IEEE/fixed-point 全域数值穷举及真实混合编码语料不是当前测试声称的覆盖范围。总体语言解析 100% 目标尚未达成。**
 - Next: audit BOS-01..18 against PLRM §3.14.2–§3.14.3; keep external native-document corpus evidence separate.
+
+## Increment 3573 — BOS-01..BOS-18 assertion audit
+
+- [x] 审计 BOS-01/02：四种 token encoding、normal/extended header、header/count/total-size 边界、截断和 cursor 行为。
+- [x] 审计 BOS-03/13：四种 encoding × 两种 executable bit × 全部 128 个低 7 位 object type code；九种 assigned type 与全部 undefined type 拒绝。
+- [x] 审计 BOS-04/05：整数/real byte-lane、IEEE/native real、signed 边界，以及 string/name/IE-name character-data offset、exact-end、overlap/shared payload。
+- [x] 审计 BOS-06/07：8-byte array reference alignment/range、shared/mutual/cyclic graph；empty string/array 忽略 value field。
+- [x] 审计 BOS-08/12：四种 encoding 的 256 tag 值保留，subsidiary tag byte 必须为零。
+- [x] 审计 BOS-09：四种 encoding 的 truncated/malformed recovery、失败 cursor atomicity 和后续 token continuity。
+- [x] 审计 BOS-10：合成 ASCII/Binary transition、string/comment payload、nested composites 和 VM execution-context tests；原生外部 BOS-bearing PS/EPS 语料仍缺失，维持 open-evidence。
+- [x] 审计 BOS-11/14/15/16/17/18：Table 3.27 unused fields；四种 encoding 下全 65,536 scale、string length、name length、IE-name length 域穷举。
+- [x] 更新 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` BOS-01..18；归档 `docs/plans/2026-12-24-bos-assertion-audit-increment-3573.md`。
+- [x] 复用 Lexer/Parser/VM 现有测试文件；无生产代码变更、无新增测试文件。
+- [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
+- **状态：BOS-01..09、BOS-11..18 断言级审计完成；BOS-10 仅因缺少原生外部 BOS 文档语料而保持 open-evidence。总体语言解析 100% 目标尚未达成。**
+- Next: audit MIX/API, CORPUS, REFVEC and ROBUST requirements, then reconcile the full parsing denominator and finite remaining evidence gaps.
