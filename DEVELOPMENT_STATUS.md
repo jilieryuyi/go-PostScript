@@ -11892,7 +11892,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Reused existing `vm/vm_test.go`; no production change and no new test file.
 - Plan: docs/plans/2026-12-24-vm-composite-token-kind-matrix-increment-3642.md.
 - Await user-reported full-suite validation; CI ignored.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- **Status: VERIFIED / 100%.**
 
 
 ## Increment 3642 — VM composite token kind classification matrix
@@ -11901,7 +11901,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Reused existing `vm/vm_test.go`; no production change and no new test file.
 - Plan: docs/plans/2026-12-24-vm-composite-token-kind-matrix-increment-3642.md.
 - Await user-reported full-suite validation; CI ignored.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- **Status: VERIFIED / 100%.**
 
 ## Increment 3643 — VM composite mismatched-closing delimiter matrix
 - Extended `TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic` to cover all six mismatched opener/closer pairs across Array, Procedure, and Dictionary delimiters.
@@ -11909,4 +11909,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Reused existing `vm/vm_test.go`; no production change and no new test file.
 - Plan: docs/plans/2026-12-24-vm-composite-mismatch-pair-matrix-increment-3643.md.
 - Await user-reported full-suite validation; CI ignored.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- **Status: VERIFIED / 100%.**
+
+
+## Increment 3642–3643 validation feedback
+- User reports `go test ./... -json -timeout=300s` passed completely on current main.
+- Increment 3642 (all 256 lexer.Kind composite opener/closer classification values) and Increment 3643 (all six mismatched composite delimiter pairs with file/operand atomicity checks) are marked VERIFIED / 100%.
+- CI results are ignored.
