@@ -14214,3 +14214,12 @@
 - Kept decoder rejection of non-zero reserved bytes; no production-code relaxation and no new test file.
 - Commit: `60548ea2261d055061a3dc84c363befdb298001d`.
 - Await local test validation. CI ignored.
+
+
+## 2026-12-24 — Increment 3586 BOS first top-level object Tag placement
+
+- Fixed `decodeBinaryObjectSequence` in `lexer/binary.go`: the first object record carries the sequence Tag even when the top-level array contains multiple objects. The previous `i == 0 && topCount == 1` condition incorrectly rejected valid non-zero Tags for multi-element top-level arrays.
+- Subsequent object records remain subsidiary/untagged for this encoding and continue to reject non-zero second bytes.
+- Existing exhaustive regression `TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive` exercises 0x00–0xff for all four BOS token encodings, plus subsidiary-tag rejection.
+- Commit: `075f2a9f2e3ef225fe45911c4003ac9691296c8d`.
+- Await local test result; CI ignored.
