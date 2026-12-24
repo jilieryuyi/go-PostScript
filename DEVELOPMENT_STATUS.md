@@ -11964,7 +11964,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Await a fresh full-suite result for this exact main revision. CI ignored.
 
 
-## Increment 3647 — IMPLEMENTED / VALIDATION PENDING (90%)
+## Increment 3647 — VERIFIED / 100%
 - Added `TestScanOneTokenIgnoresCompositeDelimitersInsideStringsAndComments` to existing `vm/vm_test.go`.
 - Covers literal strings, hex strings, comments, and combined string/comment content containing misleading composite delimiters; checks exact tokens and EOF boundary.
-- No production code change and no new test file. Await user-reported full-suite result; CI ignored.
+- No production code change and no new test file. User reports `go test ./... -json -timeout=300s` passed completely; CI ignored.
+
+
+## Increment 3648 — IMPLEMENTED / VALIDATION PENDING (90%)
+- Extended `TestScanOneTokenIgnoresCompositeDelimitersInsideStringsAndComments` with escaped literal delimiters and an ASCII85 string payload containing delimiter-like punctuation.
+- Reuses the existing table and token/EOF boundary assertions; no new test file or production code change.
+- Await user-reported full-suite result; CI ignored.
