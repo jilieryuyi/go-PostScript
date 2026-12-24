@@ -456,3 +456,11 @@ Result: PLRM §3.14.2 semantic-context coverage is VERIFIED by static test-to-re
 - Added MIX-05 to track file-form token lexical parity. This is scanner/parser integration evidence; VM stack effects remain outside the parsing denominator.
 - Production commit: c96168849c518aa0a82bc7e7d0d24606b790c7f6. Test commit: fcc85bbdeb0d8022cd2207c75712fec902bcc8be.
 - User local full-suite validation is pending for these two commits; the earlier reported pass predates this change.
+
+
+## Increment 3584 — BOS shared Name references
+
+- PLRM Third Edition §3.14.2: multiple Name objects may reference the same string value; this is encouraged because names are unique by definition.
+- Added `vm.TestInterpreterPreservesSharedBOSNameStringReference`: two literal BOS Name records share one exact non-empty character-data offset/length; the complete Lexer → Parser → object conversion → VM path followed by `eq` must yield true.
+- This evidence concerns Name value uniqueness. It does not assert mutable Type-5 String aliasing or close any remaining BOS external-corpus / fuzz-campaign gate.
+- Local validation pending user feedback; CI ignored.
