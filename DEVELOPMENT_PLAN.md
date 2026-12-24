@@ -22512,3 +22512,23 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
 - **状态：BOS-01..09、BOS-11..18 断言级审计完成；BOS-10 仅因缺少原生外部 BOS 文档语料而保持 open-evidence。总体语言解析 100% 目标尚未达成。**
 - Next: audit MIX/API, CORPUS, REFVEC and ROBUST requirements, then reconcile the full parsing denominator and finite remaining evidence gaps.
+
+## Increment 3574 — MIX/API, CORPUS, REFVEC and ROBUST audit
+
+- [x] MIX-01：审计 ASCII/Binary Token/BOS 连续流、嵌套 composite、相邻 token 与后续 ASCII roots。
+- [x] MIX-02：审计 opaque payload 隔离、所有 Binary Token 字符串 payload byte、BOS 字符数据、CRLF segmentation、span 和 following-token continuity。
+- [x] MIX-03：审计默认/nil/custom resolver、hit/miss、callback error/panic、重复索引、source-order、byte-order parity、preflight side-effect prevention 和输入快照隔离。
+- [x] MIX-04：审计 ParseSource parity、nil-resolver parity、LexError identity/position、SyntaxError、EOF 和失败时不发布部分 Program。
+- [x] MIX-05：确认 VM file-form token 的 `#xx` 名称字节与 Lexer 一致；用户最新 main 全量测试反馈接受为验证，不重复执行。
+- [x] CORPUS-01：核对两份 public-domain 文档（doretree.ps 137290 bytes；test-simple.eps 183 bytes）的来源、权利、Git blob hash 和 parser assertions。
+- [x] CORPUS-02：核对 52-byte lcd_binary.ps 的公开完整 hexdump 重建、归属与许可；明确原始下载未独立取得。
+- [x] CORPUS-03：确认 native external BOS-bearing PS/EPS 仍为 0，保持 open-evidence；合成样本和 reference vectors 不计入文档语料。
+- [x] CORPUS-04：审计 manifest bytes/hash/category/path/assertion 校验。
+- [x] REFVEC-01/02：核对 PSCatLabs/pscat 与 Ghostscript 10.05.1 两组独立生成、双字节序 BOS reference vectors；不计入 native document corpus。
+- [x] ROBUST-01：核对 malformed input、bounds、rollback、atomicity、depth/expansion budget、resolver panic 及 Lexer/Parser fuzz targets。
+- [x] 明确普通 `go test` 执行 fuzz seed corpus，不等于持续 fuzz campaign；最终 fuzz campaign 仍待定义与执行。
+- [x] 复核需求分母：ASCII 12 + Parser 11 + BT 13 + BOS 18 + MIX/API 5 + CORPUS 4 + REFVEC 2 + ROBUST 1 = **66 项**。
+- [x] 更新需求矩阵并归档 `docs/plans/2026-12-24-mixed-api-corpus-robustness-audit-increment-3574.md`。
+- [x] 无生产代码变更、无新增测试文件；用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过，不重复执行，忽略 CI。
+- **状态：MIX-01..05、CORPUS-01/02/04、REFVEC-01/02 在已声明证据范围内完成；CORPUS-03/BOS-10 仍开放；ROBUST-01 有基线但最终 fuzz campaign 未关闭。整体 LanguageLevel 3 解析 100% 尚未达成。**
+- Next: Increment 3575 full 66-row denominator, test-reference and status-consistency reconciliation; produce finite open-gap checklist and closure criteria.
