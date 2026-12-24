@@ -627,3 +627,18 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run all six Tier-1 fuzz campaigns on one clean immutable `main` revision after coverage closure.
 - **Status: LEXER TEST-SURFACE AND COVERAGE-GATE AUDIT COMPLETE / ACTUAL COVERAGE AND FUZZ EXECUTION PENDING.**
 - No production/test source changes. Local Go execution remains blocked by absent checkout and GitHub DNS resolution failure. CI ignored.
+
+
+## Increment 3737 — VM production/test inventory (2026-12-25)
+- [x] Reconciled `main` after Increment 3736: `116dead289be64aa57b3311b79919bb08bd5698e`.
+- [x] Audited all three VM production files: `vm/vm.go` (408 lines), `vm/execution.go` (1,280 lines), and `vm/operator.go` (5,314 lines), totaling 7,002 source lines and 241 function declarations.
+- [x] Audited all three existing VM test files: `vm/vm_test.go` (1,240 test declarations), `vm/vm_forall_stop_regression_test.go` (442), and `vm/vm_forall_stop_regression_continuation_test.go` (7), totaling 1,689 test declarations.
+- [x] Inventory confirms extensive existing test groups for execution scheduling/budgets, operand and dictionary/execution stacks, control-flow operators (for/forall/loop/exit/stop/stopped), operator semantics, file/string token operators, access checks, and error boundaries.
+- [x] Confirmed no VM fuzz target is currently declared. The repository's Tier-1 fuzz script targets lexer and parser only; do not expand fuzz scope before coverage evidence.
+- [x] Keep VM regression tests consolidated in the existing three files; no new files or speculative changes.
+- [x] Recorded user-reported `go test ./... -json -timeout=300s` all-pass feedback without claiming independent execution.
+- [ ] Run `coverage.sh` on an executable exact-main checkout; use package profile and uncovered source blocks to identify actual VM gaps.
+- [ ] Add only profile-driven cases to the existing VM test files until VM and the other three core packages each reach exact 100.0%.
+- [ ] Run the six configured Tier-1 lexer/parser fuzz campaigns after the four-package coverage gate passes.
+- **Status: VM SOURCE/TEST INVENTORY COMPLETE / COVERAGE PROFILE PENDING.**
+- No production/test source changes. Local Go execution remains blocked by absent checkout and GitHub DNS resolution failure. CI ignored.
