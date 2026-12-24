@@ -13697,3 +13697,15 @@
 - 修复用户反馈的 go vet 错误：`vm/vm_test.go` operand index 断言的 `%d` 缺少对应 `index` 实参；提交 `94aab42`。等待最新 main 全量测试反馈。
 - 用户再次反馈相同 vet 格式错误。复核 main 后将 operand 失败诊断改为不输出索引，消除 `%d` 参数错位可能；提交 `0c2e2ae`，等待全量测试反馈。
 - 定点修复报告行 `vm/vm_test.go:89836`：之前相同格式串在文件中出现多次，首次替换命中了另一处；本次已替换剩余目标行并复核该行不再含 `%d`。代码提交 `438c7b0`。
+
+## 2026-12-24 — Increment 3488–3489 验收
+- 用户反馈最新 main 的全量 go test ./... -count=1 -v -timeout 300s 全部通过；不重复执行。
+- Increment 3488 一元数值非数值操作数 typecheck 与 Increment 3489 neg/abs 整数溢出 rangecheck 均标记 VERIFIED / 100%。
+- vet 指出的 vm/vm_test.go:89836 格式问题最终在准确行位修复，提交 438c7b0。
+
+## 2026-12-24 — Increment 3490 基础算术 typecheck
+- add / sub / mul / div 的非数值操作数错误现在包装 ErrTypeCheck；idiv / mod 的非整数操作数同样分类。
+- 保留所有原有错误诊断文本，失败时不消费 operand stack。
+- 在既有 vm/vm_test.go 增加左右操作数位置回归场景；未新增测试文件。
+- 提交：f8b2191（实现）、c6adc21（测试）。
+- 本轮未运行测试，等待用户反馈最新 main 全量 Go 测试；CI 忽略。
