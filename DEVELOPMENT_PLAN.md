@@ -22963,8 +22963,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Compare file-form token's first-byte classification with PLRM §3.2 and Lexer/string-token behavior.
 - [x] Correctly distinguish Binary Token introducers 0x80–0x9F from regular high-byte name characters 0xA0–0xFF.
 - [x] Add exhaustive 96-byte regression coverage to existing `vm/vm_test.go`, including direct verification of the underlying stream remainder.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` result for this source revision.
-- Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.
+- [x] User-reported `go test ./... -json -timeout=300s` full pass accepted for this exact revision.
+- Status: VERIFIED / 100%. CI ignored.
 - Plan archive: `docs/plans/2026-12-24-file-token-high-byte-name-boundary-increment-3611.md`.
 
 
