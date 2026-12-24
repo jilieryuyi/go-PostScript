@@ -41,3 +41,7 @@ IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。
 
 ## Follow-up correction
 The exhaustive stream uses `Lexer.All()`, whose contract includes the terminal EOF token. The expected sequence is therefore three tokens (binary integer, trailing ASCII integer, EOF), not two. The regression assertions were corrected to check all three explicitly; the exhaustive payload domain and numeric assertions are unchanged. User-reported failure prompted this fix; rerun validation is pending.
+
+
+## Follow-up: explicit token-stream validation
+The test now calls `Lexer.Next()` three times and validates binary integer, trailing ASCII integer and EOF directly, instead of asserting aggregate `Lexer.All()` length. Numeric, offset, and payload coverage remain intact. Latest main test validation is pending. Commit: `e43c63d7fe7da4e5e6e1c8d18ba9e18ecdba7350`.
