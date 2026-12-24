@@ -10852,3 +10852,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] User-reported local full-suite command passed.
 - [x] Increment 3522 (BOS reserved Length field domains) accepted.
 - [x] No rerun; CI ignored.
+
+
+## Increment 3524 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added Integer to the exhaustive BOS reserved Length-field domain test.
+- [x] 1,048,576 combinations across four object types, four encodings, and the full 16-bit field domain.
+- [x] Validates accepted/rejected values, error category, error position, and cursor rollback.
+- [x] Existing lexer test file reused; no production changes or new test file.
+- [ ] Await user local full-suite validation; no rerun. CI ignored.
+- Completion: implementation and static review 100%; overall increment 85%.
+- Code commit: `c89dcb6c31817e138e127cdadc16499a0fd0bf05`.
+- Plan: `docs/plans/2026-12-24-bos-integer-reserved-length-domain-increment-3524.md`.
