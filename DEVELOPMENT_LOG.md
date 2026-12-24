@@ -15270,3 +15270,13 @@ The initial inventory note overstated the object package production-file count. 
 - Rechecked the available GitHub app actions for a non-CI command runner. Only repository and Git object operations are exposed; no shell/Codespaces/remote Go execution action is available. CI results and workflow artifacts were not consulted.
 - No executable checkout is available in this runtime; no Go command was executed in this increment. No coverage percentage, test pass, or fuzz result is claimed.
 - No production/test source changes and no new test files. CI ignored.
+
+
+## 2026-12-25 — Increment 3726: source inventory and static symbol audit
+- Reconciled current `main` HEAD at start: `7dbd3f665d13aa7dc19be8e4319cc97db826889a`.
+- Used GitHub Contents API directory listings to inventory the language package implementation files: lexer has `binary.go`, `lexer.go`, `system_names.go`; object has `composite.go`, `dictionary.go`, `file.go`, `object.go`; parser has `parser.go`; VM has `execution.go`, `operator.go`, `vm.go`.
+- Re-fetched all seven current package test files. Existing consolidation remains lexer 1, object 2, parser 1, VM 3. Approximate sizes: lexer test 715 KB; object tests 1.44 MB combined; parser test 2.00 MB; VM tests 5.79 MB combined. Avoid adding test files or gratuitously splitting same-module tests.
+- Ran a simple static exported-symbol name scan. All exported symbol names from lexer/object/parser and all VM exported names other than the generic `Unwrap` method occur in the current test source. This is only a source-reference heuristic, not proof of execution or coverage. VM uses `errors.Is` and `errors.As` extensively, which exercise unwrap traversal indirectly; nil receiver / all branch coverage still requires an actual profile.
+- Inspected the actual bodies of all six configured Tier-1 fuzz targets in the existing lexer/parser tests; confirmed bounded inputs and parity/bounds/cyclic-BOS properties are present. No target names or test files needed to be added.
+- No executable repository checkout is present in the container, and the available GitHub integration has no non-CI shell/Go command runner. Therefore no local Go test, coverage profile, or fuzz campaign ran. No coverage percentage or test success is claimed; CI ignored.
+- No production/test source modifications; no new test files.
