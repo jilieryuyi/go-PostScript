@@ -221,3 +221,13 @@
 - Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%. No local Go tests run; await user feedback. Ignore CI.
 - Commits: `62852174f9f1b2744034ff35f03c2a04ab7a109d`, `8cea822b7934b0952e3e25f9597bdc5b8018cb2f`.
 - Plan: `docs/plans/2026-12-24-bos-normal-header-size-field-domain-increment-3519.md`.
+
+
+
+## 2026-12-24 — Increment 3520 BOS record tag-byte domain
+- Added exhaustive coverage of all 256 first-record tag bytes across all four BOS encodings and asserted tag preservation.
+- Added exhaustive coverage of all 256 subsidiary-record unused bytes; zero is accepted and 1–255 rejected, with error position and cursor rollback assertions.
+- 2,048 encoding/field-position combinations. Reused the existing lexer test file; no production change or new test file.
+- Status: IMPLEMENTED / VALIDATION PENDING / 80%. No Go tests run; await user feedback. CI ignored.
+- Commit: `01382c4d247c175675317eef5119b8ef95079303`.
+- Plan: `docs/plans/2026-12-24-bos-record-tag-byte-domain-increment-3520.md`.
