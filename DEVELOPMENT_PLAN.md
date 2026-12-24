@@ -23509,3 +23509,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep all six Tier-1 mutation campaigns open; ordinary tests only exercise their seed corpora.
 - [ ] Next implementation-driving evidence: execute `./coverage.sh` on the exact main revision and use its uncovered function/source-block report to add focused cases in existing test files.
 - **Status: FULL GO TEST SUITE RECONFIRMED BY USER / COVERAGE MEASUREMENT PENDING / 90%.** CI ignored.
+
+## Increment 3665 — full-suite checkpoint and coverage-evidence gate
+- [x] User reports `go test ./... -json -timeout=300s` passed again; accepted as the latest test-suite checkpoint without redundant execution.
+- [x] Re-audited the current `coverage.sh` acceptance path: it first runs the repository suite, then measures `./lexer` and `./parser` independently and requires each total to be exactly `100.0%`.
+- [ ] Obtain actual `./coverage.sh` output from a Go-enabled checkout. Source/test identifier inspection is not a substitute for Go statement coverage and must not be used to infer percentages.
+- [ ] After receiving uncovered function and source-block diagnostics, add focused regression cases in the existing `lexer/lexer_test.go` and `parser/parser_test.go`; run focused package tests and the coverage gate.
+- [ ] Run the six Tier-1 mutation fuzz campaigns and record actual run metadata separately from seed-corpus execution.
+- **Status: FULL TEST SUITE RECONFIRMED BY USER / COVERAGE GATE DEFINED BUT NOT EXECUTED / 90%.** CI ignored.
