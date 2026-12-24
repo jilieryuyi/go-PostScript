@@ -592,3 +592,9 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 
 - Added exhaustive byte-domain classification and whitespace/comment-prefix tests for string-form token's Binary Token prefix probe.
 - Validation pending; existing VM test file reused.
+
+## 2026-12-25 — Lexer name boundary coverage (Increment 3655/3656)
+
+- Increment 3655's 5,840 octal escape prefix/suffix combinations were validated by the user's report that `go test ./... -json -timeout=300s` passed completely.
+- Increment 3656 adds 48 name-scanner boundary cases across all 16 PostScript whitespace/delimiter bytes and all three name forms. Validation is pending.
+- Tests remain grouped in the existing `lexer/lexer_test.go`; no production change or new test file. CI ignored.
