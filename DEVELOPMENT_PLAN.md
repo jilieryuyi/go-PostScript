@@ -21388,3 +21388,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 同时核对当前 main 的 object/object_test.go：TestConvertPreservesObjectKindsAndAttributes 已在提交 433cf5e 将对象 2 期望改为 NameKind，并断言 Value="true"、Executable=true；用户本次 object 报错仍显示旧的 want boolean 测试版本，未对正确的生产语义做回退。
 - 当前 main 的 vm/vm_test.go 也只有一个目标 helper 定义。建议本地同步最新 main 后重跑，避免旧工作树测试源继续报历史错误。
 - 本次未运行 Go 测试；状态 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。
+
+
+## Increment 3464 — 最终验证结果
+- [x] 用户反馈最新 main 的全量 go test ./... -count=1 -v -timeout 300s 已全部通过；不重复执行。
+- [x] Lexer §3.2 审计及其 follow-up（VM helper、Object ASCII true 预期、CRLF 溢出恢复预期）统一更新为 VERIFIED。
+- **状态：VERIFIED / 100%。**
+
+## Increment 3465 — Parser Chapter 3 语法与 AST 契约审计
+- [x] 静态审计 parser/parser.go 与 parser/parser_test.go，建立语法/AST 证据矩阵。
+- [x] 核对原子 token、Name 属性、Array/Procedure/Dictionary 结构、嵌套闭合、EOF、深度、源码位置、错误回滚、token snapshot 和 Parse 并发缓存。
+- [x] 统计既有 parser 测试入口：639 个 Test 函数、94 个 Fuzz 函数；仅作测试规模基线，不当作规范覆盖率或 statement coverage。
+- [x] 未发现需要生产代码修复的已证实 Parser 语法偏差；不增加重复测试，不修改 Parser 生产代码。
+- [x] 新增审计归档：docs/plans/2026-12-24-parser-chapter3-ast-contract-audit-increment-3465.md。
+- [x] 用户本轮已反馈全量 Go 测试通过；未重复执行。
+- **状态：VERIFIED / STATIC AUDIT COMPLETE / 100%（仅 Parser 语法/AST 审计范围）。**
+- 下一步：Increment 3466，按 PLRM §3.14 审计 BOS framing、对象编码、属性位、引用图及边界。
