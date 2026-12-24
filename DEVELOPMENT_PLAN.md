@@ -22319,3 +22319,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Important: CORPUS-03 remains open; these generated vectors do not count as native external BOS documents.
 - Next: continue the open corpus search or select the next uncovered PLRM syntax requirement; do not relabel generated vectors as corpus evidence.
 - Plan archive: docs/plans/2026-12-24-ghostscript-bos-reference-vectors-increment-3561.md.
+
+
+## Increment 3562 — Correct top-level decimal-digit dispatch expectations
+- [x] Reproduce and classify the ten failures in TestLexTopLevelByteDispatchExhaustive (bytes 0x30–0x39).
+- [x] Compare the test expectation with scanWord/parseNumber semantics: single decimal digits are Integer tokens, not executable Names.
+- [x] Correct the exhaustive byte-domain test to assert Integer kind, int64 value 0–9, and exact one-byte source text.
+- [x] Preserve all remaining byte-domain cases and reuse lexer/lexer_test.go; no production change or new test file.
+- [ ] Await user-reported local go test ./... -count=1 -v -timeout 300s.
+- **Status: FIX COMMITTED / LOCAL VALIDATION PENDING.**
+- CI results are ignored.
+- Next: use the user's local full-suite result to close this increment, then continue the next uncovered LanguageLevel 3 lexical requirement.
