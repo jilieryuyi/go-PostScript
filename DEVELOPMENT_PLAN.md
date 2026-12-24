@@ -420,3 +420,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run and record all six Tier-1 fuzz campaigns after coverage closure, on one immutable revision.
 - **Progress: 4/7 (57.1%). Status: COVERAGE ACCEPTANCE AND DIAGNOSTIC WORKFLOW AUDITED; EXECUTION/MEASUREMENT STILL BLOCKED BY ABSENT CHECKOUT.**
 - No source/test changes; no new test files; no coverage or fuzz success claimed. CI results ignored.
+
+
+## Increment 3715 — validate coverage and fuzz shell entrypoints
+- [x] Retrieved the current `coverage.sh` and `fuzz-tier1.sh` contents from `main` and ran POSIX shell syntax validation (`sh -n`) against both scripts in the available shell environment; both passed.
+- [x] Confirmed this was syntax-only validation: scripts were not executed, no repository checkout was available, and no Go tests, coverage profiles, or fuzz campaigns ran.
+- [ ] Obtain a runnable checkout of current `main`; execute `go test ./... -json -timeout=300s`, then `./coverage.sh` and preserve exact per-package output.
+- [ ] Add tests only for measured uncovered blocks, within existing package test files, until all four implementation packages report exactly 100.0% statement coverage.
+- [ ] Run all six Tier-1 fuzz campaigns on a clean immutable `main` revision and record outcomes; ignore CI results.
+- **Progress: 5/7 (71.4%). Status: BOTH SHELL ENTRYPOINTS PASS SYNTAX VALIDATION; RUNTIME COVERAGE/FUZZ EXECUTION STILL BLOCKED.**
+- No production or test source changes; no new test files; no coverage/fuzz success claimed.
