@@ -380,3 +380,8 @@ Implementation/test references below are verified against the current main-branc
 
 
 - Static review correction for Increment 3545: Go rune literals now correctly encode TAB, LF, FF and CR (single escape character); correction commit `b8543bc08de95414acda38878f68d21b5d94a7b4`. Validation remains pending.
+
+
+### Increment 3544 boundary-oracle correction
+- The test source appends `~> 11`; the ASCII85 token ends at `~>` and excludes the separator space. Expected token text/end/cursor therefore use `len(source)-3`.
+- Corrected test assertions; no production behavior change. Await user local validation. Commit: `b6981ca034d0324c5c40377ca57b62d6ae0c77a9`.
