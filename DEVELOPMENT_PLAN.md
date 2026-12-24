@@ -79,3 +79,15 @@ CI results remain explicitly excluded.
 - [ ] Run all six Tier-1 mutation campaigns against the same immutable revision.
 - **Progress: 3/6 (50%).** Tree audit confirms tests are already consolidated into a small number of large module files; avoid creating further files without a concrete organizational need.
 - **Blocker:** Go `go1.23.2 linux/amd64` is available, but no checkout is mounted and GitHub DNS is unavailable in this runtime. GitHub API access cannot execute local Go commands. Coverage remains unmeasured; no source/test code changed in this increment. CI ignored.
+
+
+## Increment 3684 — main revision and coverage-execution revalidation
+- [x] Confirm the repository default branch is `main` and record the inspected HEAD: `7643abb578671fcd6b883b40db75c2b624a2c30b`.
+- [x] Reconcile the active plan/status: Increment 3683 remains open, and lexer/object/parser/vm 100% statement coverage is still an unmeasured target rather than a claimed result.
+- [x] Recheck the execution environment: Go `go1.23.2 linux/amd64` is installed, but no repository checkout is mounted and `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main` fails because this runtime cannot resolve `github.com`.
+- [x] Inspect current source and confirm tests remain consolidated in the existing module test files; no evidence-based uncovered source ranges can be selected without a coverage profile.
+- [ ] Obtain an executable checkout of this exact `main` revision and run `./coverage.sh`; capture per-package totals and uncovered source blocks.
+- [ ] Add focused tests only to existing package test files, selected from measured uncovered blocks, and repeat the 100% gate.
+- [ ] Execute and record the six Tier-1 mutation campaigns on one immutable revision, preserving generated fuzz corpus files.
+- **Progress: 4/7 (57%). Status: MAIN/PLAN/ENVIRONMENT REVALIDATED; COVERAGE-DRIVEN TESTING AND MUTATION CAMPAIGNS BLOCKED ON EXECUTABLE CHECKOUT.**
+- No production or test source was changed; no numeric coverage or independent Go test result is claimed. CI ignored.
