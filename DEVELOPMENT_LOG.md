@@ -13785,3 +13785,11 @@
 - 仍有明确缺口：原生外部 BOS 文件 0 个；更广泛真实混合编码语料；manifest/report 自动化；最终 PLRM 差异封口。
 - 无新增测试文件，无生产代码修改；本轮未运行 Go 测试。用户近期反馈全量测试通过；忽略 CI。
 - 下一步 Increment 3497：BOS 语料来源/许可检索，并建立可追溯的规范派生 fallback（不得冒称真实外部文件）。
+
+
+## 2026-12-24 — Increment 3497：BOS 独立参考向量
+- 公开来源审计未找到具备可核验原始字节、来源和再分发许可的真实 BOS 文档；真实外部 BOS 数量仍为 0。
+- PSCatLabs/pscat 的独立实现测试 `tests/binobj.rs`（commit `cea3fdc0f357480aefc929c267d68c99aa380f58`）提供 known-object 12-byte BOS 输出向量。其 Cargo.toml 标明代码 MIT OR Apache-2.0。
+- 将该向量的解析断言追加到既有 `parser/parser_test.go:TestParseBinaryObjectSequencePreservesTagMetadata`，验证 token type、top-level tag、count、total size、object type、executable bit、length 和整数值。
+- 更新 corpus README、规范需求清单和 Increment 3497 计划；未新增测试文件，未改生产代码。
+- 状态：IMPLEMENTED / STATIC REVIEW PENDING USER TEST / 67%。等待用户最新 main 全量 Go 测试反馈；不复用本次改动前的测试结果，CI 忽略。
