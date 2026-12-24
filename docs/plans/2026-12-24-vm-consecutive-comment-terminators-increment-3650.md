@@ -18,3 +18,10 @@ Verify consecutive PostScript comments with different legal line terminators do 
 - Status: IMPLEMENTED / VALIDATION PENDING / 90%.
 - Await user-reported `go test ./... -json -timeout=300s`.
 - GitHub Actions / CI results are intentionally ignored.
+
+
+## Follow-up correction
+- The first fixture correction still failed in CR, CRLF, and Form Feed cases.
+- Moved (payload) before the comments to isolate comment skipping from post-comment String recognition.
+- Retained the delimiter-looking comment contents, following integer, array close, and synthetic EOF boundary assertions.
+- Full-suite validation remains pending; CI results are ignored.
