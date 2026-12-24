@@ -3017,6 +3017,7 @@ func isCompleteFileBinaryTokenFrame(buffer []byte) bool {
 	if typ == 147 || typ == 148 || typ >= 150 {
 		return true
 	}
+
 	fixed := 0
 	switch typ {
 	case 132, 133, 138, 139, 140:
@@ -3026,15 +3027,23 @@ func isCompleteFileBinaryTokenFrame(buffer []byte) bool {
 	case 136, 141, 145, 146:
 		fixed = 2
 	case 142:
-		if len(buffer) < 2 { return false }
+		if len(buffer) < 2 {
+			return false
+		}
 		return len(buffer) >= 2+int(buffer[1])
 	case 143, 144:
-		if len(buffer) < 3 { return false }
+		if len(buffer) < 3 {
+			return false
+		}
 		n := int(buffer[1])<<8 | int(buffer[2])
-		if typ == 144 { n = int(buffer[2])<<8 | int(buffer[1]) }
+		if typ == 144 {
+			n = int(buffer[2])<<8 | int(buffer[1])
+		}
 		return len(buffer) >= 3+n
 	case 137:
-		if len(buffer) < 2 { return false }
+		if len(buffer) < 2 {
+			return false
+		}
 		r := buffer[1]
 		switch {
 		case r <= 31, r >= 128 && r <= 159:
@@ -3045,7 +3054,9 @@ func isCompleteFileBinaryTokenFrame(buffer []byte) bool {
 			return true
 		}
 	case 149:
-		if len(buffer) < 4 { return false }
+		if len(buffer) < 4 {
+			return false
+		}
 		r := buffer[1]
 		size := 0
 		switch {
@@ -3059,7 +3070,9 @@ func isCompleteFileBinaryTokenFrame(buffer []byte) bool {
 			return true
 		}
 		count := int(buffer[2])<<8 | int(buffer[3])
-		if r >= 128 { count = int(buffer[3])<<8 | int(buffer[2]) }
+		if r >= 128 {
+			count = int(buffer[3])<<8 | int(buffer[2])
+		}
 		return len(buffer) >= 4+count*size
 	default:
 		return false
