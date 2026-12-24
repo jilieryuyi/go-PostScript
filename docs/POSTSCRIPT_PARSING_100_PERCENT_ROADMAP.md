@@ -409,3 +409,9 @@
 ## ASCII85 pairwise boundary assertion correction
 - Fixed the Increment 3544 test oracle: token Text and End.Offset must stop immediately after `~>`, before the following separator whitespace. Expected offset is `len(source)-3`, not `len(source)-2`.
 - This is test-only; no lexer implementation change. Commit: `b6981ca034d0324c5c40377ca57b62d6ae0c77a9`. Await user validation.
+
+
+## Lexer test-oracle corrections
+- User feedback exposed incorrect test expectations, not evidence of a production lexer regression: escaped `\\r` is data, the next raw CR is a physical line ending; `87cUR` decodes exactly four bytes (`Hell`).
+- ASCII85 token boundary assertions now derive the expected end from the actual `~>` marker and emit detailed mismatch diagnostics.
+- Fix commits: `b76e03bd`, `a1500690`. Await user local validation; no tests rerun.
