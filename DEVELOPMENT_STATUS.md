@@ -12044,3 +12044,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Checks AST structure, executable Procedure attribute, dictionary key/value operands, and integer payload.
 - No production changes or new test files. Await user-reported full-suite result; CI ignored.
 - Plan: `docs/plans/2026-12-25-parser-mixed-composite-depth-increment-3652.md`.
+
+
+## Increment 3652 — VERIFIED / 100%
+- Added `TestParseMixedCompositeNestingDepthBoundary` in existing `parser/parser_test.go`.
+- Verifies Array → Procedure → Dictionary → Array nesting fails at depth 3 at the innermost opener and succeeds at exact depth 4.
+- Checks AST node kinds, executable Procedure semantics, dictionary operands, and nested integer value.
+- User reports `go test ./... -json -timeout=300s` passed completely; CI ignored.
+
+## Increment 3653 — IMPLEMENTED / VALIDATION PENDING (90%)
+- Added `TestParseEmptyAndNestedEmptyDictionaries` in existing `parser/parser_test.go`.
+- Verifies empty and nested empty `<< >>` objects remain literal dictionaries with correct operand counts and source ordering.
+- No production changes or new test files. Await user-reported full-suite result; CI ignored.
+- Plan: `docs/plans/2026-12-25-parser-empty-dictionaries-increment-3653.md`.
