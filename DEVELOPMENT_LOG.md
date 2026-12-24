@@ -13709,3 +13709,14 @@
 - 在既有 vm/vm_test.go 增加左右操作数位置回归场景；未新增测试文件。
 - 提交：f8b2191（实现）、c6adc21（测试）。
 - 本轮未运行测试，等待用户反馈最新 main 全量 Go 测试；CI 忽略。
+
+
+## 2026-12-24 — Increment 3490 验收
+- 用户反馈最新 main 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。
+- Increment 3490 基础二元算术操作数 typecheck 分类标记 VERIFIED / 100%。
+
+## 2026-12-24 — Increment 3491 idiv 溢出分类
+- `idiv` 的 `math.MinInt64 / -1` 不可表示商现在归类为 `ErrRangeCheck`，保留 `vm: idiv integer overflow` 诊断。
+- 在既有 `vm/vm_test.go` 增加回归测试，验证 `rangecheck` 名称、错误链和两个整数 operand 的保留。
+- 提交：`96e8834`（实现）、`e22c0aa`（测试）。
+- 本轮未运行测试，等待用户最新 main 全量 Go 测试反馈；CI 忽略。
