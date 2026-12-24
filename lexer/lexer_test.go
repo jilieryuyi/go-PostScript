@@ -16227,6 +16227,7 @@ func TestLexBinaryObjectSequenceReservedLengthFieldDomainsExhaustive(t *testing.
 		code byte
 	}{
 		{"null", 0},
+		{"integer", 1},
 		{"boolean", 4},
 		{"mark", 10},
 	}
