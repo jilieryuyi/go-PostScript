@@ -22696,3 +22696,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse `lexer/lexer_test.go`; no new test file.
 - [ ] Await user local focused and full-suite validation. The reported four failures are not considered resolved until a post-commit run passes.
 - **Status: FIX COMMITTED / LOCAL VALIDATION PENDING.** CI ignored.
+
+## Increment 3589 — BOS multi-object root invariant in fuzz corpus
+
+- [x] Accept the user's latest full-suite pass as validation for Increment 3588; do not rerun tests.
+- [x] Add one malformed multi-object-root BOS seed for each token type 128–131 to `FuzzDecodeBinaryObjectSequenceBounds`.
+- [x] Assert that a multi-object root with a nonzero first-record second byte fails with the expected unused-Tag diagnostic, rather than merely accepting any error.
+- [x] Keep the test in `lexer/lexer_test.go`; no new test file.
+- [ ] Await user local full-suite validation of this seed/invariant update.
+- [ ] Run and record all six 30-second Tier-1 fuzz campaigns from `docs/POSTSCRIPT_FUZZING_PLAN.md`; ordinary `go test` is not a substitute.
+- **Status: FUZZ REGRESSION ADDED / LOCAL VALIDATION PENDING.** CI ignored.
+- Next: proceed with the six-target ROBUST-01 campaign and continue provenance-aware BOS corpus search; do not mark CORPUS-03 closed without qualifying external bytes and rights.
