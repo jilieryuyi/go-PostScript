@@ -11980,3 +11980,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Added CR, CRLF, and Form Feed comment-termination cases to `TestScanOneTokenIgnoresCompositeDelimitersInsideStringsAndComments`.
 - Each case embeds misleading composite delimiters in the comment and reuses exact token sequence/EOF boundary assertions.
 - No production code change or new test file; await user-reported full-suite result. CI ignored.
+
+
+## Increment 3650 — IMPLEMENTED / VALIDATION PENDING (90%)
+- Extended `TestScanOneTokenIgnoresCompositeDelimitersInsideStringsAndComments` in existing `vm/vm_test.go`.
+- Added consecutive CR, LF, and Form Feed terminated comments, each containing misleading composite delimiter spellings.
+- Retains exact token-kind and synthetic EOF boundary assertions; no production change and no new test file.
+- Plan: `docs/plans/2026-12-24-vm-consecutive-comment-terminators-increment-3650.md`.
+- Await user-reported full-suite validation; CI ignored.
