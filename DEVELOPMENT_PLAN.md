@@ -22945,3 +22945,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported focused/full-suite validation for this revision.
 - [ ] Audit 0x80–0x9F Binary Token introducer handling at string-token boundaries.
 - **Status: IMPLEMENTED / VALIDATION PENDING (80%). CI ignored.**
+
+
+## Increment 3610 — Binary Token prefix byte-domain matrix
+
+- [x] Accept user-reported full-suite pass for Increment 3609; mark delimiter matrix VERIFIED / 100%.
+- [x] Add exhaustive 0x00–0xFF tests for `hasBinaryTokenPrefix`, asserting true only for 0x80–0x9F.
+- [x] Add whitespace/comment-prefix cases, including Form Feed comment termination and ordinary high-byte follow-up.
+- [x] Keep coverage in existing `vm/vm_test.go`; no new test file.
+- [ ] Await user-reported focused/full-suite validation for this revision.
+- [ ] Continue with actual string-form binary-token payload and boundary cases.
+- **Status: IMPLEMENTED / VALIDATION PENDING (80%). CI ignored.**
