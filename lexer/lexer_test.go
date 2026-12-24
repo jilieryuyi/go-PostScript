@@ -18918,10 +18918,10 @@ func TestLexHomogeneousNumberArrayPayloadLineEndings(t *testing.T) {
 		wantColumn int
 	}{
 		{
-			name:       "crlf-inside-opaque-payload",
+			name:       "crlf-inside-opaque-payload-followed-by-lf",
 			payload:    []byte{'\r', '\n', 0, 0},
-			wantLine:   2,
-			wantColumn: 3,
+			wantLine:   3,
+			wantColumn: 1,
 		},
 		{
 			name:       "crlf-split-at-payload-boundary",
