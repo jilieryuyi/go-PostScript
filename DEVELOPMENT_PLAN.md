@@ -22133,6 +22133,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add malformed near-miss spellings that must remain executable names rather than being misclassified as numeric tokens.
 - [x] Verify token kind/value, exact source text/span, following-token continuity, and EOF.
 - [x] Keep tests in the existing `lexer/lexer_test.go`; no production change and no new test file.
-- [ ] Await user local `go test ./... -count=1 -v -timeout 300s` result; no Go tests run here and CI is ignored.
-- **Status: IMPLEMENTED / STATIC REVIEW PENDING USER TEST / VALIDATION PENDING.**
+- [x] User-reported local `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- **Status: VERIFIED / 100% WITHIN THE 34-CASE DECIMAL-REAL GRAMMAR BOUNDARY SCOPE.**
 - Next: continue PLRM §3.2 numeric-token audit, especially radix-number spelling and boundary behavior; change production code only for a confirmed spec discrepancy.
+
+
+## Increment 3546 — Radix-number digit-domain audit
+- [x] Add exhaustive cross-product coverage for every supported radix (2–36) and every alphanumeric digit value (0–35): 1,260 combinations.
+- [x] Assert in-range digits parse to the expected integer and out-of-range digits remain executable names.
+- [x] Cover invalid radix bases below/above the PLRM range, including a decimal base too large for machine integer conversion.
+- [x] Verify exact token text/span and following-token/EOF continuity in the existing `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user local `go test ./... -count=1 -v -timeout 300s` result; no Go tests run here and CI is ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- Next: audit radix multi-digit values, overflow classification and decimal/radix token boundary interactions against PLRM §3.2.
