@@ -278,3 +278,5 @@ Implementation/test references below are verified against the current main-branc
 - BOS-05 additional regression evidence: `TestLexBinaryObjectSequenceNativeCharacterDataOffsetAtFirstDataByte` explicitly checks the first legal native-endian string-data offset (8). Implementation committed in Increment 3530; local full-suite validation pending.
 
 - BOS-05: offset-byte-lane test now expects the structural overlap diagnostic for offsets 0–7, matching parser validation order. Increment 3531 implementation committed; local full-suite validation pending.
+
+- BOS-04 additional evidence: fixed-point signed 32-bit Value byte lanes are now tested for all 256 byte values in every lane at scales 1, 16 and 31 across four encodings, plus signed-boundary patterns. Increment 3532 committed; local validation pending.
