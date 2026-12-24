@@ -47,7 +47,7 @@
 
 ## 当前实现记录
 
-- Lexer 首版已提交：支持空白/注释、整数/实数/基数数值、名称及 #xx 名称转义、括号字符串、十六进制字符串、ASCII85 字符串、数组/过程/字典定界符和源位置。
+- Lexer 首版已提交：支持空白/注释、整数/实数/基数数值、名称（`#` 是普通名称字符，不存在 PDF 式 `#xx` 解码）、括号字符串、十六进制字符串、ASCII85 字符串、数组/过程/字典定界符和源位置。
 - Parser 首版已提交：支持顶层对象序列、数组、过程、字典嵌套及结构错误检测。
 - 历史基线说明：上述功能最初仅标记为 implemented，测试尚未在当时的执行环境运行。后续 CI 已执行 Lexer/Parser 测试与覆盖率门禁；当前证据和待验收项以本文末尾的日期化验证快照为准。
 
@@ -72,7 +72,7 @@
 - [x] % 行注释及 LF/CR/CRLF 行结束；注释作为 token 间空白分隔。
 - [x] 十进制整数、正负号、实数、小数点前后省略数字、指数形式及整数超出 int64 后转实数。
 - [x] 2–36 进制 radix integer、无符号数字约束、数字越界和 64-bit two's-complement 位模式。
-- [x] Executable name、literal name（包括空名称 /）、immediately evaluated name（//name）、#xx 名称转义和畸形名称。
+- [x] Executable name、literal name（包括空名称 /）、immediately evaluated name（//name）、`#` 普通字符语义及畸形名称。
 - [x] 嵌套括号字符串、标准转义、未知转义、八进制转义、行续接和行结束归一化。
 - [x] 十六进制字符串：空字符串、空白、奇数 nibble、非法字符的精确错误位置和未终止输入。
 - [x] ASCII85 字符串：标准数据、z 零组、空白、2–4 字符尾组、非法单字符尾组、非法 z 位置和未终止输入。
@@ -337,7 +337,7 @@ PLRM 第三版 §3.14.1 表 3.26 将表示码 177 映射为 49（32-bit Native R
 |---|---|---|
 | 空白与注释 | `isWhite`、`skipSpaceAndComments`、`advance` | `TestLexAllWhitespaceAndCommentLineEndings`、`TestLexFormFeedTerminatesComment`、`TestLexCROnlyCommentAndPosition`、`TestLexCommentSeparatesAdjacentTokens` |
 | 十进制与 radix 数值 | `scanWord`、`parseNumber`、`numericSyntax`、`realSyntax`、`radixDigits` | `TestLexPLRMNumberGrammarConformance`、`TestLexNumericRangeAndRadixBoundaries`、`TestLexEveryRadixDigitBoundary`、`TestLexEveryLegalRadixDigitValue`、`TestLexDecimalExponentOverflowAndMalformedClassification` |
-| 名称与转义字节 | `scanWord`、`scanName`、`decodeName` | `TestLexNameEscapes`、`TestLexEmptyAndImmediatelyEvaluatedNames`、`TestLexNameEscapesDecodeEveryByteValue`、`TestLexNameEscapesCanEncodeDelimiterBytes`、`TestLexNameDelimiterBoundaries` |
+| 名称与 `#` 普通字符语义 | `scanWord`、`scanName` | `TestLexEmptyAndImmediatelyEvaluatedNames`、`TestLexHashIsOrdinaryPostScriptNameCharacter`、`TestLexNameHashSequencesAreNotByteEscapes`、`TestLexMalformedHashSequencesRemainNameData`、`TestLexEveryDelimiterTerminatesLiteralName` |
 | 嵌套字符串与转义 | `scanString`、`advance` | `TestLexNestedStringAndLineContinuation`、`TestLexEveryStringEscape`、`TestLexStringOctalEscapesExhaustive`、`TestLexStringLineContinuationPreservesSourcePositions`、`TestLexTruncatedOctalStringEscapesReachStableEOF` |
 | 十六进制字符串 | `scanHexString` | `TestLexHexStrings`、`TestLexHexStringsAcceptEveryPostScriptWhitespaceByte`、`TestLexHexErrorPointsAtInvalidByte`、`TestLexHexErrorPositionAfterCRLF` |
 | ASCII85 字符串 | `scanASCII85`、`validateASCII85`、`decodeASCII85Token` | `TestLexASCII85PartialTupleBoundaries`、`TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples`、`TestLexASCII85AcceptsEveryPostScriptWhitespaceByte`、`TestLexASCII85TerminatorAndEOFBoundaries` |
@@ -667,3 +667,8 @@ Lexer/Parser conformance is now the highest active priority. New VM operator wor
 The stable-ID traceability inventory is maintained in [POSTSCRIPT_PARSING_REQUIREMENTS.md](POSTSCRIPT_PARSING_REQUIREMENTS.md). It contains 65 in-scope audit rows (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 4, corpus 4, reference vectors 2, robustness 1) across ASCII lexical rules, structural Parser rules, standard Binary Token forms, BOS records, mixed-stream/API behavior, corpus, and robustness. The detailed historical audit tables above remain the source for full implementation and regression-test references.
 
 Inventory completion is not a conformance percentage. Native external BOS corpus and broader real-world mixed-encoding corpus remain open; no language parsing 100% claim is made.
+
+
+### Increment 3566 — PostScript name `#` semantics correction
+
+PLRM Third Edition §3.2.2 (printed p. 27) defines regular characters as all characters other than whitespace and delimiters; §3.2.2 (printed pp. 31–32) describes names as sequences of regular characters and does not define PDF-style `#xx` byte decoding. Therefore `#` remains ordinary PostScript name data, except where a complete token is recognized as radix-number syntax (`base#digits`). Earlier checklist/table wording that called `#xx` a PostScript name escape was incorrect and is corrected above. No lexer production change is required.
