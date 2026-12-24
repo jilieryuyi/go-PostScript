@@ -541,3 +541,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add profile-driven tests only to existing module test files until each of the four packages is 100.0%.
 - [ ] Run six Tier-1 mutation campaigns on one immutable main revision.
 - **Progress: 4/7 (57.1%).** No source/test changes; no independent Go test, coverage, or fuzz result. User-reported test pass remains a separate regression checkpoint. CI ignored.
+
+
+## Increment 3731 — immutable-main tree and test-layout audit
+- [x] Audited the complete recursive Git tree at main commit `9628066dfb9f454d2b040680d66fea5c3373bda0`; GitHub reported `truncated=false`.
+- [x] Confirmed the four language packages currently contain 11 production Go files and exactly seven test files: lexer 1, object 2, parser 1, vm 3.
+- [x] Confirmed both `coverage.sh` and `fuzz-tier1.sh` are present in the audited tree.
+- [x] Kept the seven-file test layout unchanged; no redundant tests or files added.
+- [ ] Obtain a runnable checkout and produce real `go test` output plus four independent coverprofiles. GitHub tree/file APIs do not execute Go code, and this session has no non-CI shell/Go runner.
+- [ ] Use zero-count coverage blocks to drive test additions in the existing seven files; reach exactly 100.0% in each package.
+- [ ] Run six Tier-1 fuzz campaigns after coverage closure.
+- **Progress: source-tree/test-layout audit complete; runtime validation and coverage-gap closure blocked.** No coverage percentages or test results inferred from static Git tree inspection. CI ignored.
