@@ -14992,3 +14992,10 @@
 - Re-read current-main existing tests and counted declared test/fuzz/benchmark functions: lexer/lexer_test.go 409; object/object_test.go 431; object/dictionary_test.go 16; parser/parser_test.go 739; vm/vm_test.go 1,240. The VM count is explicitly for the main test file, not a total across VM regression files.
 - Confirmed related cases remain consolidated in existing package test files. No test or production source edits in this increment.
 - Coverage is still unmeasured: function counts do not prove statement coverage. The next meaningful step remains running `coverage.sh` in a Go-capable checkout and adding tests against its exact uncovered ranges. CI results ignored.
+
+
+## 2026-12-25 — Increment 3694 Tier-1 fuzz target consistency audit
+- User reported `go test ./... -json -timeout=300s`: all tests passed.
+- Re-read current `fuzz-tier1.sh`, `lexer/lexer_test.go`, and `parser/parser_test.go`. All six script target names are present as fuzz function declarations: three lexer targets and three parser targets.
+- Reviewed script execution controls: all targets are discovered before campaigns; campaigns run sequentially for 30s each with `-parallel=1`; branch and HEAD are checked after each campaign. This is a static script audit, not evidence that fuzzing ran.
+- No production or test source modifications. Coverage remains unmeasured; fuzz campaigns remain unexecuted. CI results ignored.
