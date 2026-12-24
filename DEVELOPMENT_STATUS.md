@@ -363,3 +363,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add evidence-driven cases only to existing package test files until all four packages are exactly 100.0%.
 - [ ] Run all six Tier-1 fuzz campaigns on one clean immutable `main` revision.
 - **Progress: 4/7 (57%).** Static gate/layout audit complete; actual coverage and fuzz remain pending. No independent Go test/coverage/fuzz result claimed. CI ignored.
+
+
+## Increment 3710 — latest-main tree and test-layout audit
+- [x] Latest observed `main` HEAD: `2513b565e6180de6313bc0248fd28a91d97d7bc3`.
+- [x] Confirmed `go.mod` targets Go 1.22 and declares no third-party dependencies.
+- [x] Revalidated `coverage.sh`: independent exact 100.0% statement-coverage gates for lexer/object/parser/vm.
+- [x] Re-inventoried existing tests: lexer 1 file, object 2, parser 1, vm 3; no new test files created.
+- [x] Confirmed local execution remains blocked: Go 1.23.2 exists, but `git ls-remote` fails because this runtime cannot resolve `github.com`.
+- [ ] Run coverage gate on an executable checkout and record all four measured totals/uncovered blocks.
+- [ ] Close measured gaps in existing test files until every target package is 100.0%.
+- [ ] Execute six Tier-1 fuzz campaigns on one clean immutable main revision.
+- **Progress: 4/7 (57.1%).** Static inventory and gate review complete; runtime coverage/test/fuzz remain unexecuted. CI ignored.
