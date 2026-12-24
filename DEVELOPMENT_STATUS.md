@@ -11037,3 +11037,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Validation: pending local full-suite feedback; no Go tests run here.
 - Language coverage: continue prioritizing BOS parsing boundaries; no overall percentage claimed.
 - CI: ignored.
+
+
+## Increment 3532 status
+- Implementation: complete; exhaustive fixed-point Value byte-lane test committed.
+- Coverage matrix: 12,288 lane-byte cases (4 encodings × 3 scales × 4 lanes × 256 byte values), plus 96 additional raw patterns.
+- Validation: pending user local full-suite result; no Go tests run here.
+- Priority: BOS numeric language parsing coverage; no overall language coverage percentage claimed.
+- CI: ignored.
