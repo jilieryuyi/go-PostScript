@@ -21789,3 +21789,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 修复最新全量测试反馈的 vet 格式错误：operand stack 回归测试 Fatalf 补齐 `index` 参数；提交 `94aab42`。
 - [x] 二次收敛 operand 失败诊断：移除该断言中的索引格式占位符，避免旧诊断参数错位；提交 `0c2e2ae`。
 - 定点修复报告行 `vm/vm_test.go:89836`：之前相同格式串在文件中出现多次，首次替换命中了另一处；本次已替换剩余目标行并复核该行不再含 `%d`。代码提交 `438c7b0`。
+
+## Increment 3490 — 基础二元算术操作数 typecheck 分类
+- [x] 将 add/sub/mul/div 的非数值操作数错误归类为 ErrTypeCheck，保留既有诊断文本。
+- [x] 将 idiv/mod 的非整数操作数错误归类为 ErrTypeCheck，保留既有诊断文本。
+- [x] 在既有 vm/vm_test.go 集中增加左右操作数位置回归场景，验证 errors.Is、PostScriptErrorName、诊断文本和 operand stack 原子性；未新增测试文件。
+- [x] 静态复核所有算术操作数类型拒绝出口均已分类，除错误包装外不改变成功路径。
+- [ ] 等待用户在最新 main 上反馈全量 go test ./... -count=1 -v -timeout 300s；本轮未执行测试，忽略 CI。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- 计划：docs/plans/2026-12-24-vm-basic-arithmetic-typecheck-increment-3490.md。
+
+### Increment 3488–3489 验收补记
+- [x] 用户反馈最新 main 的全量 go test ./... -count=1 -v -timeout 300s 全部通过；无需重复执行。
+- [x] Increment 3488、3489 标记 VERIFIED / 100%。
+- [x] 已修复 vet 报告的 vm/vm_test.go:89836 格式串错误，最终提交 438c7b0；CI 忽略。
