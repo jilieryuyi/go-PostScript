@@ -10743,7 +10743,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行。
 - index 的非整数索引和 roll 的非整数 j/n 参数均分类为 typecheck；三种错误位置及 operand stack 原子性回归通过。
 
-## Increment 3495 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%
+## Increment 3495 — VERIFIED / 100% (user full-suite feedback 2026-12-24)
 - not 对非 boolean/integer 类型操作数、bitshift 对非整数值/移位量操作数现分类为 ErrTypeCheck，保留既有诊断文本。
 - 既有 vm/vm_test.go 增加 not 与 bitshift 三个类型错误回归，检查错误链、错误名称、诊断文本及 operand stack 原子性。
 - malformed payload 路径维持原有宿主错误语义；本轮未运行 Go 测试，等待用户反馈，CI 忽略。
@@ -10919,14 +10919,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Plan: `docs/plans/2026-12-24-binary-integer-payload-domain-increment-3505.md`。
 
 
-## Increment 3506 — IN PROGRESS / 90%
+## Increment 3506 — VERIFIED / 100% (user full-suite feedback 2026-12-24)
 - [x] 对照 PLRM §3.14.1 核对 type 132/133 signed 32-bit 两种端序语义。
 - [x] 在既有 `lexer/lexer_test.go` 增加 `TestLexBinaryInt32DeterministicPayloadSamples`。
 - [x] 每种端序固定种子采样 65,536 个 32-bit payload；验证 signed int32 数值、结束偏移和后续 ASCII token。
 - [x] 保留 signed min/max 精确边界测试；明确样本并非完整 2^32 域穷举。
 - [x] BT-01 矩阵更新；BT-06/BT-07 历史待验证标记按用户全量测试反馈同步修正。
 - [x] 无生产代码改动、无新增测试文件、无新增依赖。
-- [ ] 等待用户最新 main 全量测试反馈；不重复执行已反馈通过的测试，忽略 CI。
+- [x] 用户反馈最新 main 全量 Go 测试通过；无需重复执行，忽略 CI。
 - Plan: `docs/plans/2026-12-24-binary-int32-sampling-increment-3506.md`。
 
 
@@ -10950,5 +10950,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Added provenance/rights/test/assertion metadata checks to the existing manifest regression.
 - [x] Added fixture path confinement, traversal/backslash rejection, and duplicate path detection.
 - [x] Preserved existing fixture byte length and Git blob identity verification.
-- [ ] Awaiting user full-suite feedback; not run locally.
-- **IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING**; code commit `341341b65845a17b88f069d178322a3c0c8b311a`.
+- [x] User reports latest-main full Go suite passed; no duplicate run.
+- **VERIFIED / 100%** for manifest provenance/path-integrity scope; code commit `341341b65845a17b88f069d178322a3c0c8b311a`.
+
+## Latest user validation — 2026-12-24
+- [x] Latest-main full go test ./... -count=1 -v -timeout 300s reported fully passing by user; no duplicate run.
+- [x] Increment 3505, including successive-Next EOF correction: VERIFIED / 100%.
+- [x] Increment 3506, including successive-Next EOF correction: VERIFIED / 100%; 32-bit evidence remains deterministic sampling, not full-domain enumeration.
+- [x] Increment 3507 manifest provenance/path-integrity checks: VERIFIED / 100%.
+- [x] Increment 3495 not/bitshift typecheck classification: VERIFIED / 100%.
+- [x] Active parsing task: Increment 3508 cross-implementation BOS byte-order vectors; validation pending.
