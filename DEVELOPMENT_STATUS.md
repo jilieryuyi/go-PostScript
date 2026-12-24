@@ -11521,3 +11521,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Added a target invariant requiring the exact `object 0 has non-zero unused tag byte` diagnostic for that malformed shape.
 - Commits: initial seed/invariant `e60aefbd4de8732a3d931a9b541dc9e30100647e`; precondition refinement `6fd58567119a970d64ba301812448e73b3d2de7f`. The assertion is scoped to valid BOS token types and a top-level count that fits the supplied record area.
 - Await user local full-suite feedback. Six Tier-1 mutation campaigns remain unrun and are still required to close ROBUST-01. CI ignored.
+
+## Validation acceptance — Increment 3589
+
+- User reports `go test ./... -count=1 -v -timeout 300s` passed on latest main. Increment 3589's four BOS fuzz seeds and invariant are VERIFIED; no duplicate test execution.
+
+## Increment 3590 — FUZZ INVARIANT ADDED / LOCAL VALIDATION PENDING
+
+- `FuzzLexerArbitraryByteInputDoesNotPanic` now compares bulk `All()` and incremental `Next()` behavior for arbitrary bytes.
+- On malformed input, both APIs must return structurally identical first `*LexError` values. On valid input, they must return identical complete token slices through EOF.
+- Existing bounded iteration remains in place; no new test file.
+- Commit: `72d66e30040d80a4c11f32b13cea385ee8763afa`.
+- Await user local full-suite validation. Six 30-second mutation campaigns remain outstanding; CI ignored.
