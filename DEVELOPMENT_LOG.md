@@ -15250,3 +15250,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute the six configured 30-second fuzz campaigns in a non-CI checkout and record actual outcomes.
 - [ ] Obtain runtime coverage profiles for lexer/object/parser/vm, then add focused tests in existing module test files until each package reaches 100.0% statement coverage.
 - **Progress: 4/6 (66.7%) for this increment.** Static source/script reconciliation complete; no production/test changes and no runtime fuzz/test/coverage results. CI ignored.
+
+
+## 2026-12-25 — Increment 3724: latest-main coverage/fuzz readiness reconciliation
+- Reconciled latest inspected main commit: `31e5ad0e61948d2e1029cfa62b6e4035226a2d57`.
+- Re-read `coverage.sh`: uncached full suite followed by independent exact 100.0% statement-coverage gates for lexer, object, parser, and vm; failure output identifies uncovered functions and source blocks.
+- Re-read `fuzz-tier1.sh`: six exact fuzz targets, each run sequentially for 30 seconds with parallelism 1 on one clean immutable main revision; expected generated corpus is preserved.
+- Reconciled Increment 3723's static audit: all six configured target functions are present in the existing lexer/parser test files; the compact seven-file module test layout remains appropriate.
+- This session still has no executable repository checkout or remote Go command runner; prior environment evidence records GitHub DNS failure. GitHub text/Git-object APIs cannot run Go tests, coverage, or fuzz campaigns.
+- Next gate: obtain a runnable checkout of the exact main revision, run `go test ./... -json -timeout=300s` and `./coverage.sh`, then add only profile-driven tests in existing files until all four packages reach 100.0%; run six Tier-1 campaigns after coverage closure.
+- No production/test source changes or new test files. No local test, coverage, or fuzz success claimed. CI ignored.
