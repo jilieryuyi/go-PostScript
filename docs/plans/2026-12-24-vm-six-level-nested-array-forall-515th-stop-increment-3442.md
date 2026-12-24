@@ -1,0 +1,20 @@
+# Increment 3442 — 六层嵌套 Array Forall 第 515 个元素 Stop
+
+## 目标
+扩展现有 VM Forall Stop 回归序列，覆盖第 515 个内层元素触发 Stop 时的嵌套停止传播和资源清理。
+
+## 实施
+- 在 `vm/vm_forall_stop_regression_test.go` 复用第 514 个元素测试结构，新增第 515 个元素 Stop 值 5665。
+- 保留此前全部源数组元素，末尾保留 5654 并追加 5665；Stop 触发条件和 operand stack 预期均使用 5665。
+- 维持六层嵌套 Array Forall、21 次外围迭代及 OperandStack、stopped/sentinel、ExecutionStack、backing slots 和 context 引用释放断言。
+- 同步修复第 513、514 个测试源数组字面量末尾多余的右花括号。
+- 不新增测试文件或 fixture，不修改生产代码。
+
+## 验证与状态
+- [x] 静态核验新增测试函数唯一，源数组末尾保留 5654 并追加 5665。
+- [x] 测试文件顶层测试函数声明数由 438 增至 439。
+- [x] 修复第 513、514 个测试的复合字面量边界。
+- [ ] 等待用户反馈本地全量 Go 测试结果。
+- CI 结果一律忽略，不作为验证依据。
+
+**状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。**
