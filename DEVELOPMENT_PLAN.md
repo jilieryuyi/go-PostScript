@@ -21322,3 +21322,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待 Go 测试反馈；当前只完成静态等价核验，未声称运行时通过；忽略 CI。
 - **状态：IMPLEMENTED / STATIC STRUCTURE CHECK PASSED / VALIDATION PENDING / 90%。**
 - Plan: docs/plans/2026-12-24-vm-test-six-level-forall-stop-ordinal-helper-increment-3460.md.
+
+
+## Increment 3461 — 收敛第 47–60 个目标的六层嵌套 Forall/Stop 测试
+- [x] 确认 14 个测试的差异仅为 Stop 目标、源数组长度（47–60）、序数消息，以及第 50–54 个用例末尾的历史顺序覆盖。
+- [x] 提取共享 helper，以 target、sourceCount、sourceTail、ordinal 参数表达差异；默认数组按 11 的连续倍数构建，并对历史尾部顺序差异逐项覆盖。
+- [x] 逐项核验 14 组原始源数组与 helper 重建逻辑完全一致；14 个参数化主体逐字节一致。
+- [x] 保留 21 次外围迭代、所有原有栈内容和执行资源清理断言，以及 14 个测试名称。
+- [x] vm/vm_test.go 从 3,811,433 bytes 缩减至 3,718,172 bytes（减少 2.45%）；测试函数数 1182 不变。
+- [ ] 等待 Go 测试反馈；本轮只完成静态等价核验，未声称运行时通过；忽略 CI。
+- **状态：IMPLEMENTED / STATIC SOURCE ARRAY RECONSTRUCTION PASSED / VALIDATION PENDING / 90%。**
+- Plan: docs/plans/2026-12-24-vm-test-six-level-forall-stop-ordinal-helper-increment-3461.md.

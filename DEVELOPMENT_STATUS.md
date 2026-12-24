@@ -10473,3 +10473,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - helper 只参数化目标值和序数文本；13 个原主体经归一化后逐字节一致，三处目标值使用位置逐项一致。
 - 保留所有外围迭代与栈/执行资源清理断言；文件缩减 1.86%，测试函数数不变。
 - 未运行 Go 测试，等待用户反馈；CI 忽略。
+
+
+## Increment 3461 — IMPLEMENTED / STATIC SOURCE ARRAY RECONSTRUCTION PASSED / VALIDATION PENDING / 90%
+- vm/vm_test.go 第 47–60 个目标的 14 个六层嵌套 Forall/Stop 测试改用共享 helper；保留全部原测试入口。
+- helper 参数为 target、sourceCount、sourceTail、ordinal；逐项重建 14 组原始数组，含第 50–54 个用例的末尾顺序差异。
+- 所有外围迭代和栈/执行资源断言保留；测试函数数不变，文件缩减 2.45%。
+- 未运行 Go 测试，等待用户反馈；CI 忽略。
