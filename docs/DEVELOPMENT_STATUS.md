@@ -10759,3 +10759,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Increment 3514's corrected fixture is accepted; the prior repeated-failure status is superseded.
 - Increments 3514, 3515 and 3516 are VERIFIED / 100%. No tests were repeated by the assistant.
 - Increment 3517 is active and awaits user local full-suite validation.
+
+
+## Increment 3517 — VERIFIED / 100%
+- User reported the full local test command `go test ./... -count=1 -v -timeout 300s` passed. No repeat execution.
+- The normal-header top-level count domain (1–255) across all four BOS encodings is accepted.
