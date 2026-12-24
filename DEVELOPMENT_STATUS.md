@@ -11879,9 +11879,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - CI results are ignored. No additional test files were introduced; tests remain grouped in `object/object_test.go`.
 
 
-## Increment 3641 — PostScript token delimiter byte-domain coverage
-- Added exhaustive 0x00–0xff classification coverage for `isPostScriptTokenDelimiter`, asserting PostScript whitespace, ASCII delimiters, Binary Token introducers, and ordinary bytes.
+## Increment 3641 — VERIFIED / 100%
+- User reports `go test ./... -json -timeout=300s` passed completely on current main.
+- Exhaustive 0x00–0xff classification coverage for `isPostScriptTokenDelimiter` verifies PostScript whitespace, ASCII delimiters, Binary Token introducers, and ordinary bytes.
 - Reused existing `vm/vm_test.go`; no production change and no new test file.
-- Plan: docs/plans/2026-12-24-vm-token-delimiter-byte-domain-increment-3641.md.
-- Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- Plan: docs/plans/2026-12-24-vm-token-delimiter-byte-domain-increment-3641.md. CI ignored.
+
+
+## Increment 3642 — VM composite token kind classification matrix
+- Added exhaustive coverage for all 256 uint8-backed `lexer.Kind` values used by `compositeClosingToken` and `isCompositeClosingToken`.
+- Verifies exact Array, Procedure, and Dictionary opener/closer pairs and rejects all other kinds.
+- Reused existing `vm/vm_test.go`; no production change and no new test file.
+- Plan: docs/plans/2026-12-24-vm-composite-token-kind-matrix-increment-3642.md.
+- Await user-reported full-suite validation; CI ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
