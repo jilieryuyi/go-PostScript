@@ -23454,3 +23454,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] No qualifying public/redistributable external BOS-containing PS/EPS bytes located. Keep CORPUS-03 open; do not substitute synthetic vectors.
 - [ ] Continue searching for an original document with verifiable bytes, provenance and rights.
 - **Status: OPEN / BLOCKED ON EXTERNAL EVIDENCE / 90%.**
+
+### Increment 3659 — coverage-gate diagnostics
+- [x] Preserve the existing independent Lexer and Parser 100.0% statement-coverage gates.
+- [x] Capture the full `go tool cover -func` report once per package.
+- [x] When a package misses 100.0%, print each function below 100.0% to stderr before failing, so the next coverage increment can target concrete functions rather than guess.
+- [x] Keep successful output concise (package total only).
+- [ ] Execute shell syntax validation and `./coverage.sh` on a Go-enabled runner.
+- [ ] User confirmation of the full suite and independent Lexer/Parser coverage gates.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** The user's reported `go test ./... -json -timeout=300s` pass validates the Go suite only; it does not execute the modified coverage gate or establish 100.0% coverage.
