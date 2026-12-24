@@ -315,3 +315,4 @@ Implementation/test references below are verified against the current main-branc
 ## User validation acceptance — Increment 3535
 - User-reported full `go test ./... -count=1 -v -timeout 300s` passed completely; Increment 3535 accepted.
 - No test rerun; CI ignored.
+\n\n## Increment 3536 verification\n- User-reported latest-main full Go test suite passed. Standalone Binary Token types 132/133 and 138/139/140 now have 5,120 Value-byte-lane combinations across all byte lanes and byte values, with signed integer/float semantics, opaque payload isolation, cursor/end offsets and following-token continuity.\n- This is additional tested evidence for BT-01 and BT-04; it does not convert either row to final PLRM-conformant status or close the sampled 32-bit integer domain caveat.\n
