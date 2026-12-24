@@ -22014,3 +22014,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; no Go tests run, CI ignored.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
 - Plan: `docs/plans/2026-12-24-bos-real-value-byte-lanes-increment-3529.md`.
+
+
+## Increment 3530 — Native BOS first character-data byte regression
+- Status: implemented; local validation pending.
+- Added an explicit native-endian regression for a string whose character-data offset is exactly 8, the first legal byte after one object record.
+- Kept the test in `lexer/lexer_test.go`; no test-file proliferation and no production change.
+- Full local test result: pending user execution. CI ignored.
+- Plan: `docs/plans/2026-12-24-bos-native-first-data-byte-increment-3530.md`.
