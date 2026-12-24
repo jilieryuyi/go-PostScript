@@ -13821,3 +13821,9 @@
 - 确认顶层对象第二字节是 printobject/writeobject 的 sequence tag；只有 subsidiary object 的第二字节必须为 0。当前解码器和既有回归测试符合该规则。
 - 在 docs/POSTSCRIPT_PARSING_REQUIREMENTS.md 新增 BOS-11；提交 deb21d7441ac1c770127b07a6d7faaa1b76652d2；计划提交 a1aac9e8463cd8d138adb55643b930e435f3442c。
 - 继续逐表审计其他语言编码章节；Increment 3498 的增强诊断仍等待用户本地测试结果。
+
+## 2026-12-24 — Increment 3498 / 3499 验收及 Increment 3500 启动
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。Increment 3498 manifest integrity 与 BOS reference-vector 增强诊断测试通过，标记 COMPLETED / 100%。
+- Increment 3499 的 PLRM §3.14.2 / Table 3.27 BOS 字段审计和证据追溯完成，标记 COMPLETED / 100%。此百分比仅代表增量范围。
+- 启动 Increment 3500：审计 PLRM §3.14.1 / §3.14.4 type 149 representation selector；现有保留值测试仅覆盖少数边界，下一步补齐所有未分配 selector 值的负向矩阵，不改生产解析器，不新增测试文件。
+- 解析符合率不虚报；仍需真实混合编码语料、原生 BOS 文档及 PLRM 全章节最终差异封口。
