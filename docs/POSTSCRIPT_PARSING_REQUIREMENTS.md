@@ -242,3 +242,8 @@ Implementation/test references below are verified against the current main-branc
 - Verifies valid exact offset, invalid range rejection, error position, and cursor rollback.
 - Await user local full-suite validation. No Go tests run; CI ignored.
 - Code commit: `3bf38b53ef9a38532e1cc69c7625c4ebffe730ad`.
+
+
+## User validation acceptance — Increment 3524
+- User-reported full local Go test suite passed; Increment 3524 accepted.
+- No rerun; CI ignored.
