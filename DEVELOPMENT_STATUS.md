@@ -10973,3 +10973,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Verify Parser preservation at general/reserved category boundaries across all four encodings.
 - [ ] Await user full-suite feedback; no local Go test was run.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+## User validation — 2026-12-24
+- [x] Latest-main full `go test ./... -count=1 -v -timeout 300s` reported passed by user; no duplicate execution.
+- [x] Increment 3508: cross-implementation BOS vectors (big-endian type 128 and little-endian type 129) verified.
+- [x] Increment 3509: exhaustive 0–255 top-level tag domain across BOS token types 128–131 and Parser semantic boundary checks verified.
+- [x] Native external BOS document count remains zero.
+
+## Increment 3510 — BOS object-type byte-domain conformance
+- [x] Added exhaustive test across all 128 low-seven-bit object type codes, executable false/true, and four BOS encodings.
+- [x] Validates all 9 assigned object types and rejection of all 119 unassigned codes.
+- [ ] Await user full-suite feedback; no Go tests run locally for this increment.
+- **IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.** Code commit `bb937e4ad2fefc0c8cedef1550ee14ced42d47de`.
