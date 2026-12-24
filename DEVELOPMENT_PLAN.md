@@ -21847,5 +21847,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在既有 `vm/vm_test.go` 覆盖 index 与 roll 的错误操作数位置，验证 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性。
 - [x] 保持 malformed integer payload 的原有宿主错误路径不变，避免扩大 `integerOperand` 的全局行为影响。
 - [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；忽略 CI。
-- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- [x] 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
+- **状态：VERIFIED / 100%。**
 - 计划：`docs/plans/2026-12-24-vm-index-roll-typecheck-increment-3494.md`。
+
+
+## Increment 3495 — not/bitshift 非法操作数 typecheck 分类
+- [x] `not` 对非 boolean/integer 类型操作数返回 ErrTypeCheck，保留诊断文本。
+- [x] `bitshift` 对非整数的值或移位量返回 ErrTypeCheck，保留诊断文本。
+- [x] 在既有 `vm/vm_test.go` 覆盖 not、bitshift 两个参数位置，验证错误链、PostScriptErrorName、诊断文本和 operand stack 原子性。
+- [x] malformed Boolean/Integer payload 路径保持原有宿主错误语义。
+- [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；忽略 CI。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- 计划：`docs/plans/2026-12-24-vm-not-bitshift-typecheck-increment-3495.md`。
