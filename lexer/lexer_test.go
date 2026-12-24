@@ -18752,6 +18752,7 @@ func TestLexAmbiguousDelimiterPrefixTruncationAndRecovery(t *testing.T) {
 }
 
 
+
 // TestLexLiteralStringEscapeByteDomainExhaustive checks every possible byte
 // immediately following a backslash in a parenthesized PostScript string.
 func TestLexLiteralStringEscapeByteDomainExhaustive(t *testing.T) {
@@ -18785,8 +18786,8 @@ func TestLexLiteralStringEscapeByteDomainExhaustive(t *testing.T) {
 		case 'f':
 			want = []byte{'\f'}
 		case '\n', '\r':
-			// A physical line ending immediately after backslash is a
-			// continuation and contributes no string byte.
+			// Physical line endings immediately after backslash are
+			// continuations and contribute no string byte.
 		case '(', ')', '\\':
 			want = []byte{escaped}
 		default:
@@ -18816,12 +18817,11 @@ func TestLexLiteralStringOctalEscapeLengthAndContinuationPositions(t *testing.T)
 		source string
 		want   string
 	}{
-		{name: "one octal digit", source: `(\1)`, want: ""},
-		{name: "two octal digits", source: `(\12)`, want: "
-"},
-		{name: "three octal digits", source: `(\123)`, want: "S"},
-		{name: "fourth digit is ordinary data", source: `(\1234)`, want: "S4"},
-		{name: "three digit value truncates to byte", source: `(\777)`, want: "ÿ"},
+		{name: "one octal digit", source: "(\\1)", want: string([]byte{1})},
+		{name: "two octal digits", source: "(\\12)", want: string([]byte{'\n'})},
+		{name: "three octal digits", source: "(\\123)", want: "S"},
+		{name: "fourth digit is ordinary data", source: "(\\1234)", want: "S4"},
+		{name: "three digit value truncates to byte", source: "(\\777)", want: string([]byte{255})},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			tokens, err := New([]byte(tt.source)).All()
@@ -18838,14 +18838,12 @@ func TestLexLiteralStringOctalEscapeLengthAndContinuationPositions(t *testing.T)
 		name string
 		eol  string
 	}{
-		{name: "LF", eol: "
-"},
-		{name: "CR", eol: ""},
-		{name: "CRLF", eol: "
-"},
+		{name: "LF", eol: "\n"},
+		{name: "CR", eol: "\r"},
+		{name: "CRLF", eol: "\r\n"},
 	} {
 		t.Run("continuation/"+tt.name, func(t *testing.T) {
-			source := []byte("(left\" + tt.eol + "right) 7")
+			source := []byte("(left\\" + tt.eol + "right) 7")
 			tokens, err := New(source).All()
 			if err != nil {
 				t.Fatalf("All(%q): %v", source, err)
