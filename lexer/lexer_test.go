@@ -17151,3 +17151,49 @@ func TestLexBinaryObjectSequenceImmediatelyEvaluatedNameLengthDomainExhaustive(t
 		})
 	}
 }
+
+
+func TestLexBinaryStringPayloadByteDomainExhaustive(t *testing.T) {
+	for _, typ := range []byte{142, 143, 144} {
+		for value := 0; value <= 255; value++ {
+			payload := []byte{byte(value)}
+			source := []byte{typ}
+			switch typ {
+			case 142:
+				source = append(source, 1)
+			case 143:
+				source = append(source, 0, 1)
+			case 144:
+				source = append(source, 1, 0)
+			}
+			source = append(source, payload...)
+			source = append(source, '4')
+
+			l := New(source)
+			token, err := l.Next()
+			if err != nil {
+				t.Fatalf("type %d payload byte 0x%02x: Next() error = %v", typ, value, err)
+			}
+			got, ok := token.Value.(string)
+			if token.Kind != String || !ok || !bytes.Equal([]byte(got), payload) {
+				t.Fatalf("type %d payload byte 0x%02x: token = %#v, want exact one-byte string", typ, value, token)
+			}
+			if token.Start.Offset != 0 || token.End.Offset != len(source)-1 || l.off != len(source)-1 {
+				t.Fatalf("type %d payload byte 0x%02x: span=%d..%d cursor=%d, want 0..%d",
+					typ, value, token.Start.Offset, token.End.Offset, l.off, len(source)-1)
+			}
+
+			tail, err := l.Next()
+			if err != nil || tail.Kind != Integer || tail.Value != int64(4) ||
+				tail.Start.Offset != len(source)-1 || tail.End.Offset != len(source) {
+				t.Fatalf("type %d payload byte 0x%02x: following token=%#v error=%v, want integer 4 at %d..%d",
+					typ, value, tail, err, len(source)-1, len(source))
+			}
+			eof, err := l.Next()
+			if err != nil || eof.Kind != EOF || eof.Start.Offset != len(source) {
+				t.Fatalf("type %d payload byte 0x%02x: EOF=%#v error=%v, want offset %d",
+					typ, value, eof, err, len(source))
+			}
+		}
+	}
+}
