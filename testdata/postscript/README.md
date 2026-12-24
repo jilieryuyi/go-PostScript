@@ -50,7 +50,7 @@ Do not infer the same rights for other Ghostscript examples. The broader Ghostsc
   out closefile
   Run once with setobjectformat 1 and once with setobjectformat 2.
 - Both independently emitted vectors are 74 bytes and are embedded in the existing parser/parser_test.go test TestParseBinaryObjectSequencePreservesTagMetadata.
-- The regression checks header/byte order, tag 7, five top-level objects, total size, integer 42, literal name foo, string bar, nested boolean array [true false], and null.
+- The regression checks header/byte order, tag 7, one top-level array containing five values, total size, integer 42, literal name foo, string bar, nested boolean array [true false], and null.
 - These are cross-implementation reference vectors, **not** real-world external PS/EPS documents. The verified native external BOS corpus count remains 0.
 
 
