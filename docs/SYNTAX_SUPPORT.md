@@ -651,3 +651,12 @@ Normative baseline: Adobe *PostScript Language Reference*, Third Edition, §3.2.
 - CI run `50682407384` completed successfully with all 17 steps: gofmt, full tests, 100.0% Lexer/Parser statement-coverage gates, Race, all three Fuzz targets, Vet, and coverage/diagnostics uploads.
 - The public-domain Dore Tree source and its mixed ASCII/binary variant both pass public `ParseSource`; the mixed test confirms two binary type-136 operands preserve the original AST and source positions.
 - A natively authored external Level 2/3 mixed-encoding PS/EPS corpus remains an open follow-up; the controlled Dore Tree variant does not claim to replace it.
+
+
+## 2026-12-24 — Language Parsing 100% master roadmap
+
+The authoritative strategic plan is `docs/POSTSCRIPT_PARSING_100_PERCENT_ROADMAP.md`. The target is PLRM Third Edition / PostScript LanguageLevel 3 syntax, including ASCII, standard Binary Token Encoding, Binary Object Sequence Encoding, and mixed streams. Display PostScript token types 147/148 and DSC metadata are explicitly outside the standard language syntax denominator.
+
+The current matrix supports a substantial implementation and audit baseline (PLRM ASCII lexical audit Increment 1523, Binary Token audit 1524, Parser structure audit 1526, BOS audits 1377/1525). This is not yet a verified 100% language syntax claim. The known open items are native external BOS corpus, broader real-world mixed-encoding files, reconciliation of historical matrix statuses, final normative difference audit, and reproducible corpus/coverage reporting. Do not publish a numeric syntax percentage until the full normative item denominator has been reconciled.
+
+Lexer/Parser conformance is now the highest active priority. New VM operator work is paused after Increment 3495 pending validation; continue parsing milestones P0–P8 first.
