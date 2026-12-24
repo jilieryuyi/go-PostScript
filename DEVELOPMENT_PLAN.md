@@ -121,3 +121,14 @@ CI results remain explicitly excluded.
 - [ ] Execute six Tier-1 mutation fuzz campaigns against one immutable revision.
 - **Progress: 3/6 (50%). Status: USER-REPORTED TEST PASS AND EXECUTION-CAPABILITY AUDIT COMPLETE; COVERAGE/FUZZ STILL BLOCKED.**
 - No source/test changes made: without an executable checkout or measured uncovered blocks, speculative test additions would not be evidence-driven. No independent Go test, coverage, or fuzz result claimed. CI ignored.
+
+
+## Increment 3688 — consolidated test inventory and regression checkpoint
+- [x] Record the user's latest report that `go test ./... -json -timeout=300s` passes all tests.
+- [x] Inventory existing test declarations without adding files: lexer has 409 test/fuzz declarations in one file (22 fuzz targets); object has 431 + 16 declarations across its two established files; parser has 738 declarations in one file (94 fuzz targets); vm has 1,689 declarations across its three established files.
+- [x] Confirmed the current suite already follows the requested compact per-module organization; do not split or proliferate test files.
+- [ ] Obtain a runnable checkout and execute `./coverage.sh` to measure lexer/object/parser/vm statement coverage and exact uncovered blocks.
+- [ ] Add tests only for measured uncovered blocks in the existing test files; verify 100.0% in all four packages.
+- [ ] Execute all six Tier-1 mutation fuzz campaigns against one immutable revision.
+- **Progress: 3/6 (50%). Status: TEST INVENTORY COMPLETE; USER-REPORTED SUITE PASS; COVERAGE/FUZZ STILL UNMEASURED.**
+- Inventory is static source inspection, not test execution or coverage evidence. Current main before this docs update: `0d7a814a5f842c057c7b34143d1c5519d91b4d8c`. Runtime still lacks checkout/command execution. CI ignored.
