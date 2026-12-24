@@ -22735,3 +22735,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 测试仍集中在既有 `lexer/lexer_test.go`，未新增测试文件。
 - [ ] 用户本地执行专项 BOS Tag 测试及 `go test ./... -count=1 -v -timeout 300s`；CI 结果全部忽略。
 - 状态：源码与回归测试已提交 main；等待用户本地测试反馈，不将 CI 状态作为验收依据。
+
+
+## Increment 3591 — Revert BOS Tag scope regression from Increment 3586
+
+- [x] Reconcile `main` source against the normative correction already recorded in Increment 3587/3588 and `docs/SYNTAX_SUPPORT.md`.
+- [x] Restore the Tag exception to `i == 0 && topCount == 1`; for multi-object roots the first record's second byte is unused and must be zero.
+- [x] Restore the exhaustive 0x00–0xff Tag-domain test to a single-object top-level sequence; keep the separate multi-object and subsidiary-record rejection tests.
+- [x] Reinstate the early multi-object-root preflight check so invalid first-record reserved bytes are rejected before record-boundary discovery.
+- [x] Reuse `lexer/binary.go` and `lexer/lexer_test.go`; no new test files.
+- [ ] Await user's local targeted and full-suite validation; do not run or use CI results.
+- **Status: corrective source/test update committed; local validation pending.** Increment 3586's unconditional Tag behavior is explicitly superseded by Increment 3587 and this correction.
