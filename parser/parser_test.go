@@ -2508,8 +2508,8 @@ func TestParseBinaryObjectSequencePreservesTagMetadata(t *testing.T) {
 	//   /out (filename) (w) file def
 	//   out [42 /foo (bar) [true false] null] 7 writeobject
 	//   out closefile
-	// The two 74-byte outputs cover integer, literal name, string, a
-	// subsidiary boolean array, null, tag metadata, and both byte orders.
+	// The two 74-byte outputs cover one top-level array containing an
+	// integer, literal name, string, subsidiary boolean array, and null.
 	ghostscriptReferences := []struct {
 		name      string
 		tokenType byte
