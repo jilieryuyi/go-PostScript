@@ -23056,3 +23056,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - No production code or new test file.
 - Plan: docs/plans/2026-12-24-homogeneous-array-truncated-prefix-increment-3618.md.
 - Status: IMPLEMENTED / 90%; awaiting local Go test validation. CI ignored.
+
+
+## Increment 3618 validation feedback
+- User reports `go test ./... -json -timeout=300s` passed completely after Increment 3618.
+- Increment 3618 is VERIFIED / 100%. CI results ignored.
+
+## Increment 3619 — Homogeneous-array opaque payload line positions
+- Added TestLexHomogeneousNumberArrayPayloadLineEndings to existing lexer/lexer_test.go.
+- Verifies CRLF inside an opaque four-byte payload and CRLF split exactly across the payload boundary; checks following name-token line/column positions.
+- No production code or new test file.
+- Plan: docs/plans/2026-12-24-homogeneous-array-payload-line-positions-increment-3619.md.
+- Status: IMPLEMENTED / 90%; validation pending. CI ignored.
