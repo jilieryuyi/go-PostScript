@@ -32,13 +32,16 @@ func TestConvertPreservesObjectKindsAndAttributes(t *testing.T) {
 		t.Fatalf("objects = %d, want 9", len(program.Objects))
 	}
 	want := []Kind{
-		IntegerKind, RealKind, BooleanKind, LiteralNameKind, NameKind,
+		IntegerKind, RealKind, NameKind, LiteralNameKind, NameKind,
 		StringKind, ArrayKind, ProcedureKind, DictionaryKind,
 	}
 	for i, kind := range want {
 		if got := program.Objects[i].Kind; got != kind {
 			t.Errorf("object %d kind = %s, want %s", i, got, kind)
 		}
+	}
+	if program.Objects[2].Value != "true" || !program.Objects[2].Executable {
+		t.Errorf("ASCII true must remain an executable name: %#v", program.Objects[2])
 	}
 	if !program.Objects[4].Executable || program.Objects[3].Executable {
 		t.Errorf("name execution attributes lost: literal=%v executable=%v", program.Objects[3].Executable, program.Objects[4].Executable)
