@@ -23015,3 +23015,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - User-reported full-suite run exposed one failure in the earlier invalid homogeneous-array regression: representation byte 2 is valid (32-bit big-endian fixed-point with scale 2), so the test fixture did not encode an invalid token.
 - Corrected the fixture to representation byte 50, which is outside all supported representation ranges and is rejected by Lexer.
 - No production-code behavior change. Await a fresh user-reported full-suite run before marking Increment 3614 verified.
+
+
+## Increment 3615 — Early rejection of invalid homogeneous-array headers
+
+- [x] Re-examine the repeated invalid homogeneous-array regression against the current main source and Lexer validation order.
+- [x] Classify an unsupported type-149 representation as a definitive invalid frame immediately after the representation byte, without waiting for the count bytes.
+- [x] Add a direct parseOneTokenSource assertion to each invalid-payload fixture so the fixture itself must be rejected by Lexer before exercising file-stream behavior.
+- [x] Add focused early-header boundary cases for representative unsupported representation bytes in the existing vm/vm_test.go.
+- [ ] Await user-reported go test ./... -json -timeout=300s on the latest main revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.**
