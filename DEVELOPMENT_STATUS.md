@@ -584,3 +584,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add only measured-gap tests to existing files and reach 100.0% in every core package.
 - [ ] Run six Tier-1 fuzz campaigns after coverage closure.
 - **Status: static object stream audit complete; 100% coverage and fuzz remain unverified.** No source/test edits; CI ignored.
+
+
+## Increment 3735 — parser test-surface audit
+- [x] Baseline: `main` HEAD `388a8f9549827d3c9a6eba26b0d979ec92489e62`.
+- [x] Parser source/test inventory: 40 production function declarations in 1,389 source lines; existing `parser/parser_test.go` has 644 test declarations and 94 fuzz targets (738 total declarations).
+- [x] Existing coverage-oriented test groupings include source API parity, BOS materialization, composite/dictionary/depth handling, snapshot/alias preservation, and system-name resolver behavior.
+- [x] Preserve one consolidated parser test file; no extra test file created.
+- [x] User reports full-suite command `go test ./... -json -timeout=300s` passed; report is recorded as user-provided feedback.
+- [ ] Obtain executable exact-main checkout and measure each package with `coverage.sh`; test declaration counts do not prove statement coverage.
+- [ ] Close measured gaps in the existing seven test files and verify 100.0% independently for lexer/object/parser/vm.
+- [ ] Execute six Tier-1 fuzz campaigns after coverage closure.
+- **Status: parser inventory complete; actual coverage and fuzz remain unverified.** No source/test edits. CI ignored.
