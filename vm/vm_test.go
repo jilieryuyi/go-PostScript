@@ -90232,3 +90232,45 @@ func TestNotAndBitshiftRejectWrongOperandTypesAsTypeCheck(t *testing.T) {
 		})
 	}
 }
+
+
+// TestInterpreterPreservesSharedBOSNameStringReference verifies the PLRM
+// recommendation that multiple name objects may reference the same string
+// value. Names are immutable/interned by spelling at the language level, so
+// shared storage must preserve equal name values through the complete pipeline;
+// it does not imply mutable PostScript string aliasing.
+func TestInterpreterPreservesSharedBOSNameStringReference(t *testing.T) {
+	source := []byte{
+		128, 2, 0, 24, // normal BOS header: two objects, 24 bytes total
+		3, 0, 0, 4, 0, 0, 0, 16, // literal name "name" at character-data offset 16
+		3, 0, 0, 4, 0, 0, 0, 16, // second name references the exact same bytes
+		'n', 'a', 'm', 'e',
+		' ', 'e', 'q',
+	}
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource(shared BOS names) error = %v", err)
+	}
+	converted, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("object.Convert(shared BOS names) error = %v", err)
+	}
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatalf("NewExecutionContext() error = %v", err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatalf("NewInterpreter() error = %v", err)
+	}
+	if err := interpreter.Execute(converted); err != nil {
+		t.Fatalf("Execute(shared BOS names followed by eq) error = %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack depth = %d, want 1", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Pop()
+	if err != nil || got.Kind != object.BooleanKind || got.Value != true {
+		t.Fatalf("eq result = %#v, %v; want true for names sharing one BOS string reference", got, err)
+	}
+}
