@@ -12146,3 +12146,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Coverage thresholds and diagnostic selection are unchanged.
 - [ ] Shell syntax, representative profile parsing, and actual package coverage remain to be validated.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** CI ignored.
+
+
+## Increment 3662 — Tier-1 fuzz target manifest re-audit
+- Re-fetched current `lexer/lexer_test.go` and `parser/parser_test.go`; all six exact Tier-1 target names in `docs/POSTSCRIPT_FUZZING_PLAN.md` are still declared.
+- Existing test files remain consolidated; no new test file and no production-code change.
+- Plan: `docs/plans/2026-12-25-fuzz-target-manifest-reaudit-increment-3662.md`.
+- No mutation fuzz campaign was run; ordinary full-suite feedback is not a substitute.
+- **Status: TARGET MANIFEST VERIFIED / FUZZ EXECUTION PENDING / 70%.** CI ignored.
