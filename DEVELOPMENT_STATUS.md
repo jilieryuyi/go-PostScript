@@ -11542,3 +11542,20 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Do not modify the decoder based on this stale-source failure report. The user's local HEAD has not been supplied, and no current-revision test result is available.
 - Next required evidence: local HEAD + clean/dirty status, then rerun on current main. CI ignored.
 - **Progress: 90% (remote source/test audit complete; local reproduction and verification pending).**
+
+
+## Increment 3598 — VERIFIED BY USER-REPORTED FULL-SUITE PASS
+
+- User reports `go test ./... -json -timeout=300s` passed completely on current `main`.
+- Accept as validation of the latest BOS multi-object-root reserved-byte invariant and the four BOS token-type fuzz seeds; no duplicate test execution.
+- The prior failure report is resolved for this tested revision; do not retain the old stale-source diagnosis as an outstanding blocker.
+- Ordinary `go test` seed execution does not close ROBUST-01. Six Tier-1 mutation campaigns remain outstanding and must be recorded on one exact revision.
+- CI ignored.
+
+## Increment 3599 — TIER-1 MUTATION FUZZ CAMPAIGN
+
+- Execute the six commands in `docs/POSTSCRIPT_FUZZING_PLAN.md` sequentially, each with its documented 30-second budget and `-parallel=1`.
+- Record exact HEAD, Go version, GOOS/GOARCH, start/end time, executions/sec, total executions, and corpus discoveries for every target.
+- Convert every crash, hang, timeout or invariant failure into a deterministic regression in the existing Lexer/Parser test file before continuing.
+- Do not close ROBUST-01 unless all six targets complete cleanly on the same revision and all findings have regression coverage.
+- Parsing-language 100% remains the primary goal; after this bounded robustness gate, resume the 66-row PLRM clause-level audit and distinguish syntax coverage from VM/runtime semantics.
