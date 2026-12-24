@@ -21708,3 +21708,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户反馈最新 main 的全量 go test ./... -count=1 -v -timeout 300s 全部通过；无需重复执行，忽略 CI。
 - **状态：VERIFIED / 100%。**
 - 计划：docs/plans/2026-12-24-vm-unmatchedmark-errordict-integration-increment-3481.md。
+
+## Increment 3482 — invalidexit 控制转移错误分类
+- [x] 将 exit 不在循环内的错误包装为 ErrInvalidExit，保留原诊断文本。
+- [x] 将 stop 不在 stopped 内的两个错误出口包装为 ErrInvalidExit，保留原诊断文本。
+- [x] 在既有 vm/vm_test.go 覆盖 exit/stop 的 invalidexit 分类、诊断文本及栈不变性。
+- [ ] 等待用户在最新 main 上反馈全量 go test ./... -count=1 -v -timeout 300s；本轮未执行测试，忽略 CI。
+- **状态：IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING。**
+- 计划：docs/plans/2026-12-24-vm-invalidexit-control-transfer-classification-increment-3482.md。
