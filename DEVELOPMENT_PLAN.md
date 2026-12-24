@@ -22185,3 +22185,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local `go test ./... -count=1 -v -timeout 300s` feedback; do not duplicate execution and ignore CI.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
 - Next: cross-check decimal integer promotion and radix unsigned-bit-pattern conversion for consistent token classification and boundary semantics.
+
+
+## Increment 3551 — Decimal/radix integer common-domain parity
+- [x] Select representative non-negative integer values across zero, the binary64 exact-integer boundary, and the signed int64 upper boundary.
+- [x] For every radix 2–36, compare decimal and radix spellings and require identical int64 parse results.
+- [x] Verify public token kinds, source text/spans, and EOF for each pair (245 cross-notation pairs).
+- [x] Keep coverage in existing `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user local `go test ./... -count=1 -v -timeout 300s` feedback; do not duplicate execution and ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Next: audit the signed-int64 boundary where decimal integers promote to Real but radix integers use unsigned 64-bit bit-pattern conversion; verify the behavior against the intended PostScript implementation contract before changing production code.
