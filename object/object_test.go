@@ -19,6 +19,38 @@ import (
 	"github.com/jilieryuyi/go-PostScript/parser"
 )
 
+func TestKindStringCoversAllRepresentations(t *testing.T) {
+	tests := []struct {
+		kind Kind
+		want string
+	}{
+		{kind: InvalidKind, want: "invalid"},
+		{kind: NullKind, want: "null"},
+		{kind: IntegerKind, want: "integer"},
+		{kind: RealKind, want: "real"},
+		{kind: BooleanKind, want: "boolean"},
+		{kind: StringKind, want: "string"},
+		{kind: NameKind, want: "name"},
+		{kind: LiteralNameKind, want: "literal-name"},
+		{kind: ImmediateNameKind, want: "immediately-evaluated-name"},
+		{kind: EncodedNameKind, want: "encoded-name"},
+		{kind: MarkKind, want: "mark"},
+		{kind: ArrayKind, want: "array"},
+		{kind: ProcedureKind, want: "procedure"},
+		{kind: DictionaryKind, want: "dictionary"},
+		{kind: OperatorKind, want: "operator"},
+		{kind: FileKind, want: "file"},
+		{kind: Kind(255), want: "invalid"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.want, func(t *testing.T) {
+			if got := tt.kind.String(); got != tt.want {
+				t.Fatalf("Kind(%d).String() = %q, want %q", tt.kind, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestConvertPreservesObjectKindsAndAttributes(t *testing.T) {
 	source := []byte("42 3.5 true /literal executable (text) [1 /item] { add } << /key 7 >>")
 	parsed, err := parser.ParseSource(source)
