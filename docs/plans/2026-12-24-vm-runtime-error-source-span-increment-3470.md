@@ -42,3 +42,11 @@
 - [x] 用户反馈本轮全量 Go 测试通过。
 
 **状态：VERIFIED / 100%。用户反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；未重复执行。**
+
+
+## 后续兼容性修复（2026-12-24）
+- [x] 修复无有效源码 span 的 RuntimeError.Error() 文本兼容性：直接返回底层错误原文，不再额外添加 `vm: runtime error:` 前缀。
+- [x] 保留 `*RuntimeError` 包装，使 `errors.As` 仍可提取 RuntimeError，`errors.Is` 仍可匹配底层 cause。
+- [x] 新增 `TestRuntimeErrorWithoutSourceSpanPreservesUnderlyingErrorText`，覆盖 context-stack integrity error 的原文、errors.As 与 errors.Is。
+- 该修复针对用户报告的 16 个既有测试失败：有源码 span 的 RuntimeError 仍显示位置；无 span 的手工/合成对象不改变历史错误字符串。
+- 本修复已提交，等待用户重新反馈全量 Go 测试；不把代码提交等同于测试通过。
