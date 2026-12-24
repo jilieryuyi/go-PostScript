@@ -4381,17 +4381,17 @@ func unaryNumericOperator(c *ExecutionContext, operator string) error {
 		result = math.Trunc(n)
 	case "sqrt":
 		if n < 0 {
-			return fmt.Errorf("vm: sqrt domain error")
+			return postScriptLanguageError(ErrUndefinedResult, "vm: sqrt domain error")
 		}
 		result = math.Sqrt(n)
 	case "ln":
 		if n <= 0 {
-			return fmt.Errorf("vm: ln domain error")
+			return postScriptLanguageError(ErrUndefinedResult, "vm: ln domain error")
 		}
 		result = math.Log(n)
 	case "log":
 		if n <= 0 {
-			return fmt.Errorf("vm: log domain error")
+			return postScriptLanguageError(ErrUndefinedResult, "vm: log domain error")
 		}
 		result = math.Log10(n)
 	case "sin":
