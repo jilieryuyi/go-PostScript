@@ -276,3 +276,5 @@ Implementation/test references below are verified against the current main-branc
 - Plan: `docs/plans/2026-12-24-bos-integer-value-byte-lanes-increment-3527.md`.
 
 - BOS-05 additional regression evidence: `TestLexBinaryObjectSequenceNativeCharacterDataOffsetAtFirstDataByte` explicitly checks the first legal native-endian string-data offset (8). Implementation committed in Increment 3530; local full-suite validation pending.
+
+- BOS-05: offset-byte-lane test now expects the structural overlap diagnostic for offsets 0–7, matching parser validation order. Increment 3531 implementation committed; local full-suite validation pending.
