@@ -14673,3 +14673,9 @@
 - Reuses the existing atomicity assertions: error, original file operand preserved, and file closed exactly once.
 - No production code change and no new test file. Plan: docs/plans/2026-12-24-vm-composite-mismatch-pair-matrix-increment-3643.md.
 - Increment 3643 is IMPLEMENTED / VALIDATION PENDING / 90%; CI ignored.
+
+
+## 2026-12-24 — Increment 3642–3643 verified
+- User reports `go test ./... -json -timeout=300s` passed completely on current main.
+- Marked Increment 3642 (exhaustive lexer.Kind composite classification) and Increment 3643 (all six mismatched composite delimiter pairs and atomicity) VERIFIED / 100%.
+- CI results ignored.
