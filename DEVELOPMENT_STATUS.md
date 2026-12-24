@@ -475,3 +475,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Reach measured 100.0% statement coverage independently for lexer/object/parser/vm using focused additions to existing test files only.
 - [ ] Run six Tier-1 fuzz campaigns after coverage closure; ignore CI results.
 - **Progress: 4/7 (57.1%) for this increment.** No source/test changes; no Go test, coverage, or fuzz execution success claimed.
+
+
+## Increment 3724 — latest-main coverage/fuzz readiness reconciliation
+- [x] Latest inspected `main` commit: `31e5ad0e61948d2e1029cfa62b6e4035226a2d57`.
+- [x] Re-read `coverage.sh`; exact acceptance remains 100.0% statement coverage independently for lexer, object, parser, and vm, with uncovered-block diagnostics.
+- [x] Re-read `fuzz-tier1.sh`; six configured targets are present in the existing lexer/parser test files and the runner preserves generated corpus on a clean immutable revision.
+- [x] Existing package test layout remains seven files total (lexer 1, object 2, parser 1, vm 3); no new test files added.
+- [ ] Obtain runnable checkout of this exact main revision; execute the full Go suite and `./coverage.sh`, recording all four measured totals and uncovered blocks.
+- [ ] Add measured-gap tests only to existing package test files until all four packages report exactly 100.0% statement coverage.
+- [ ] Execute and record all six Tier-1 mutation campaigns after coverage closure.
+- **Progress: 4/7 (57.1%).** Static readiness reconciliation complete; runtime test/coverage/fuzz execution remains blocked by no executable checkout and unavailable GitHub DNS. No coverage percentage is claimed. CI ignored.
