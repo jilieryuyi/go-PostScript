@@ -10579,3 +10579,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 新测试均放在已有测试文件；未修改生产代码。
 - 归档 docs/plans/2026-12-24-bos-discovery-and-parser-object-vm-boundary-increment-3468.md。
 - 用户最新全量测试反馈发生在这两个测试新增之前；等待重新反馈，不标记 VERIFIED。
+
+
+## Increment 3469 — STATIC AUDIT COMPLETE / 100%（限定范围）
+- 已对照 PLRM §§3.4、3.5、3.11 审计 VM 错误恢复、stopped/stop 与执行对象语义。
+- 已确认 Object.Start/End 从 Parser token 保留，但 VM 运行期错误没有统一关联当前 Object 源码位置。
+- 已确认普通语言/operator error 作为 Go error 直接传播；当前 stopped marker 只处理显式 stop 跳转和正常完成，不等同于 errordict 默认错误处理。
+- 已确认当前实现与测试有意保留已完成 literal operands 及失败 operator 输入；本增量不改写该既有 API 行为。
+- 详细审计：docs/plans/2026-12-24-vm-postscript-error-recovery-contract-audit-increment-3469.md。
+- 未修改生产代码、未新增测试文件；本增量为静态审计，完成度 100%（仅审计范围）。
+- Increment 3468 的 Object/VM 新增测试仍需用户反馈全量 go test ./... -count=1 -v -timeout 300s；不使用早于变更的测试结果。
+- 下一项 Increment 3470：结构化 VM runtime error 与当前 Object 源码 span；复用 vm/vm_test.go。
