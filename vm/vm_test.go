@@ -88773,3 +88773,19 @@ func TestPostScriptErrorNameDoesNotGuessFromErrorTextOrHostFailures(t *testing.T
 		})
 	}
 }
+
+
+func TestRuntimeErrorWithoutSourceSpanPreservesUnderlyingErrorText(t *testing.T) {
+	cause := errors.New("vm: operator replaced an execution context stack")
+	runtimeErr := withRuntimeObject(object.Object{Kind: object.OperatorKind, Value: "custom"}, cause)
+	if got := runtimeErr.Error(); got != cause.Error() {
+		t.Fatalf("RuntimeError without source span text = %q, want legacy text %q", got, cause.Error())
+	}
+	var located *RuntimeError
+	if !errors.As(runtimeErr, &located) {
+		t.Fatalf("error %T = %v; want *RuntimeError", runtimeErr, runtimeErr)
+	}
+	if !errors.Is(runtimeErr, cause) {
+		t.Fatalf("errors.Is(%v, cause) = false", runtimeErr)
+	}
+}
