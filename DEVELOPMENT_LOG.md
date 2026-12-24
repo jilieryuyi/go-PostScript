@@ -13884,3 +13884,10 @@
 - This isolates the reported `little-native/string` boundary from the larger byte-lane matrix.
 - Commit: `81edd5cbe31b869b3d5c0bf86edaa7c3bd1bfd20`.
 - Validation: static review only; local full-suite result pending. CI ignored.
+
+
+## 2026-12-24 — Increment 3531
+- User-reported failure showed actual error `object-record region overlaps string or name data` for offset 0, while the test expected `top-level object count exceeds object-record region`.
+- Updated the `offset < 8` expected message in `TestLexBinaryObjectSequenceCharacterDataOffsetByteLanesExhaustive` to the overlap diagnostic, with an explanatory comment about validation order.
+- Test commit: `bc94a340d271648e11d33630006209691cedb21b`.
+- Static review: aligned with the supplied failure output. Full local test suite remains pending; CI ignored.
