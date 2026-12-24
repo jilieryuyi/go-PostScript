@@ -35,6 +35,7 @@
 - [x] 执行循环逐对象记录浅快照；defer 仅在稳定语言错误分类成功时恢复快照并压入失败对象。
 - [x] 新增 undefined executable name 恢复测试，验证先前 literal operand 保留、失败对象入栈及 RuntimeError。
 - [x] 新增未知 host callback error 排除测试。
+- [x] 新增 operator 返回 ErrTypeCheck 且中途修改 operand stack 的恢复测试，验证原 operands 与失败 operator 恢复。
 - [x] 代码与错误路径静态审查；本轮未运行 Go 测试。
 - [ ] 用户反馈全量 Go 测试通过。
 
