@@ -217,3 +217,7 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Actual statement coverage percentages and uncovered source ranges still required.
 - [ ] Actual Tier-1 fuzz execution still required.
 - **Progress: 3/6 (50%).** Static inventory only; CI ignored.
+
+
+### Increment 3695 inventory correction
+The initial inventory note overstated the object package production-file count. The verified tree contains **11** production Go files total: lexer 3, object 4, parser 1, vm 3. The seven test files remain lexer 1, object 2, parser 1, vm 3. This correction supersedes the erroneous “object 5 / 12 total” figures above.
