@@ -88175,191 +88175,56 @@ func TestStopOnThirtyThirdElementInsideSixLevelNestedArrayForallPreservesTwentyO
 	}
 }
 
-func runSixLevelNestedArrayForallTwentyOneStopRegression(t *testing.T, target int64, ordinal string) {
-	context, err := NewExecutionContext(256, 4, 4194304)
-	if err != nil {
-		t.Fatal(err)
-	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1024)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	stopOnTargetElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "dup", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(target)},
-		{Kind: object.NameKind, Value: "eq", Executable: true},
-		{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.NameKind, Value: "stop", Executable: true},
-		}},
-		{Kind: object.NameKind, Value: "if", Executable: true},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
-	}}
-	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
-			{Kind: object.IntegerKind, Value: int64(11)},
-			{Kind: object.IntegerKind, Value: int64(22)},
-			{Kind: object.IntegerKind, Value: int64(33)},
-			{Kind: object.IntegerKind, Value: int64(44)},
-			{Kind: object.IntegerKind, Value: int64(55)},
-			{Kind: object.IntegerKind, Value: int64(66)},
-			{Kind: object.IntegerKind, Value: int64(77)},
-			{Kind: object.IntegerKind, Value: int64(88)},
-			{Kind: object.IntegerKind, Value: int64(99)},
-			{Kind: object.IntegerKind, Value: int64(110)},
-			{Kind: object.IntegerKind, Value: int64(121)},
-			{Kind: object.IntegerKind, Value: int64(132)},
-			{Kind: object.IntegerKind, Value: int64(143)},
-			{Kind: object.IntegerKind, Value: int64(154)},
-			{Kind: object.IntegerKind, Value: int64(165)},
-			{Kind: object.IntegerKind, Value: int64(176)},
-			{Kind: object.IntegerKind, Value: int64(187)},
-			{Kind: object.IntegerKind, Value: int64(198)},
-			{Kind: object.IntegerKind, Value: int64(209)},
-			{Kind: object.IntegerKind, Value: int64(220)},
-			{Kind: object.IntegerKind, Value: int64(231)},
-			{Kind: object.IntegerKind, Value: int64(242)},
-			{Kind: object.IntegerKind, Value: int64(253)},
-			{Kind: object.IntegerKind, Value: int64(264)},
-			{Kind: object.IntegerKind, Value: int64(275)},
-			{Kind: object.IntegerKind, Value: int64(286)},
-			{Kind: object.IntegerKind, Value: int64(297)},
-			{Kind: object.IntegerKind, Value: int64(308)},
-			{Kind: object.IntegerKind, Value: int64(319)},
-			{Kind: object.IntegerKind, Value: int64(330)},
-			{Kind: object.IntegerKind, Value: int64(341)},
-			{Kind: object.IntegerKind, Value: int64(352)},
-			{Kind: object.IntegerKind, Value: int64(363)},
-			{Kind: object.IntegerKind, Value: int64(target)},
-		})},
-		stopOnTargetElement,
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-	}}
-
-	wrapForall := func(sourceValues []int64, nested object.Object) object.Object {
-		body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
-		body.Children = append(body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
-		values := make([]object.Object, len(sourceValues))
-		for i, value := range sourceValues {
-			values[i] = object.Object{Kind: object.IntegerKind, Value: value}
-		}
-		return object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.ArrayKind, Value: object.ArrayFrom(values)},
-			body,
-			{Kind: object.NameKind, Value: "forall", Executable: true},
-		}}
-	}
-
-	level4Forall := wrapForall([]int64{51, 52}, innerForall)
-	level3Forall := wrapForall([]int64{41, 42}, level4Forall)
-	level2Forall := wrapForall([]int64{31, 32}, level3Forall)
-	level1Forall := wrapForall([]int64{61, 62}, level2Forall)
-	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		level1Forall,
-		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(97)},
-	}}
-	outerValues := make([]object.Object, 21)
-	for i := range outerValues {
-		outerValues[i] = object.Object{Kind: object.IntegerKind, Value: int64((i + 1) * 101)}
-	}
-	outerSource := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(outerValues)}
-	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
-		outerSource,
-		outerBody,
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-	}}); err != nil {
-		t.Fatalf(strings.Replace("six-level nested Array Forall ORDINAL-element stop preserving twenty-one outer iterations: %v", "ORDINAL", ordinal, 1), err)
-	}
-
-	want := make([]object.Object, 0, 21*8)
-	for i := range outerValues {
-		want = append(want,
-			object.Object{Kind: object.IntegerKind, Value: int64((i + 1) * 101)},
-			object.Object{Kind: object.IntegerKind, Value: int64(61)},
-			object.Object{Kind: object.IntegerKind, Value: int64(31)},
-			object.Object{Kind: object.IntegerKind, Value: int64(41)},
-			object.Object{Kind: object.IntegerKind, Value: int64(51)},
-			object.Object{Kind: object.IntegerKind, Value: int64(target)},
-			object.Object{Kind: object.BooleanKind, Value: true},
-			object.Object{Kind: object.IntegerKind, Value: int64(97)},
-		)
-	}
-	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf(strings.Replace("operand depth after six-level nested Array Forall ORDINAL-element stop across twenty-one outer iterations = %d, want %d", "ORDINAL", ordinal, 1), got, len(want))
-	}
-	for index, expected := range want {
-		got, peekErr := context.OperandStack.At(index)
-		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf(strings.Replace("operand %d after six-level nested Array Forall ORDINAL-element stop across twenty-one outer iterations = %#v, %v; want %#v", "ORDINAL", ordinal, 1), index, got, peekErr, expected)
-		}
-	}
-	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf(strings.Replace("execution stack after six-level nested Array Forall ORDINAL-element stop across twenty-one outer iterations = %d, want 0", "ORDINAL", ordinal, 1), got)
-	}
-	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
-		if !reflect.DeepEqual(value, object.Object{}) {
-			t.Fatalf("execution backing slot %d retained six-level nested Array Forall stop marker: %#v", index, value)
-		}
-	}
-	if context.ExecutionStack != nil {
-		t.Fatalf("context execution stack after six-level nested Array Forall stop = %p, want nil", context.ExecutionStack)
-	}
-}
-
-
-
-
 func TestStopOnThirtyFourthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 374, "thirty-fourth")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 374, 34, nil, "thirty-fourth")
 }
 
 func TestStopOnThirtyFifthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 385, "thirty-fifth")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 385, 35, nil, "thirty-fifth")
 }
 
 func TestStopOnThirtySixthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 396, "thirty-sixth")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 396, 36, nil, "thirty-sixth")
 }
 
 func TestStopOnThirtySeventhElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 407, "thirty-seventh")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 407, 37, nil, "thirty-seventh")
 }
 
 func TestStopOnThirtyEighthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 418, "thirty-eighth")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 418, 38, nil, "thirty-eighth")
 }
 
 func TestStopOnThirtyNinthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 429, "thirty-ninth")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 429, 39, nil, "thirty-ninth")
 }
 
 func TestStopOnFortiethElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 440, "fortieth")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 440, 40, nil, "fortieth")
 }
 
 func TestStopOnFortyFirstElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 451, "forty-first")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 451, 41, nil, "forty-first")
 }
 
 func TestStopOnFortySecondElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 462, "forty-second")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 462, 42, nil, "forty-second")
 }
 
 func TestStopOnFortyThirdElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 473, "forty-third")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 473, 43, nil, "forty-third")
 }
 
 func TestStopOnFortyFourthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 484, "forty-fourth")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 484, 44, nil, "forty-fourth")
 }
 
 func TestStopOnFortyFifthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 495, "forty-fifth")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 495, 45, nil, "forty-fifth")
 }
 
 func TestStopOnFortySixthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 506, "forty-sixth")
+	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 506, 46, nil, "forty-sixth")
 }
 
 func runSixLevelNestedArrayForallTwentyOneStopRegression(t *testing.T, target int64, sourceCount int, sourceTail []int64, ordinal string) {
