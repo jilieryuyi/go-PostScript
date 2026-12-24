@@ -468,3 +468,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute all six Tier-1 mutation fuzz campaigns on one clean immutable revision and preserve discovered corpus.
 - **Progress: 6/9 (66.7%). Status: LATEST-MAIN/GATE/FUZZ/ARTIFACT AUDIT COMPLETE; MEASURED COVERAGE, TEST GAP CLOSURE, AND FUZZ EXECUTION BLOCKED BY CHECKOUT DNS.**
 - No source or test code changed; no Go test, coverage, or fuzz success is claimed. No CI results used.
+
+
+## Increment 3719 — latest-main test-layout verification and execution retry
+- [x] Re-read the current `main` ref after the Increment 3718 documentation commits: HEAD is `d2ea2101ce335025e491f35408943b4395415b47`.
+- [x] Re-read the complete recursive Git tree (2,920 entries; not truncated) and enumerated the current module test files: `lexer/lexer_test.go`; `object/dictionary_test.go`, `object/object_test.go`; `parser/parser_test.go`; `vm/vm_forall_stop_regression_continuation_test.go`, `vm/vm_forall_stop_regression_test.go`, `vm/vm_test.go`.
+- [x] Confirmed the existing seven-file test layout is unchanged; keep future tests grouped there and avoid creating additional test files.
+- [x] Retried `git clone --depth 1 --branch main https://github.com/jilieryuyi/go-PostScript.git /tmp/go-PostScript` from the execution container; it failed before checkout with `Could not resolve host: github.com`. Consequently the chained Go test command did not execute.
+- [ ] Obtain a runnable checkout of the exact current `main` revision; run `go test ./... -json -timeout=300s` and `./coverage.sh`; capture actual totals and uncovered blocks for lexer/object/parser/vm.
+- [ ] Add profile-driven tests only to the existing seven module test files until each package reaches exactly 100.0% statement coverage.
+- [ ] Run all six Tier-1 mutation fuzz campaigns sequentially on one clean immutable `main` revision; preserve generated corpus.
+- **Progress: 4/7 (57.1%) for this retry increment. Status: MAIN REF AND TEST LAYOUT VERIFIED; LOCAL CHECKOUT/TEST/COVERAGE/FUZZ EXECUTION BLOCKED BY DNS.**
+- No source or test changes; no Go test, coverage, or fuzz success claimed. CI results ignored.
