@@ -260,3 +260,9 @@ Implementation/test references below are verified against the current main-branc
 ## User validation acceptance — Increment 3525
 - User-reported full local Go test suite passed; Increment 3525 accepted.
 - No rerun; CI ignored.
+
+
+## Increment 3525 fixture correction
+- Fixed record-region/character-data layout in the offset byte-lane test fixture; no production parser changes.
+- Await user local full-suite validation. No tests run; CI ignored.
+- Fix commit: `d04c928930838fee05d081c34c67b8b299da95e4`.
