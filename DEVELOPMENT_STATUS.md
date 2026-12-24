@@ -12154,3 +12154,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Plan: `docs/plans/2026-12-25-fuzz-target-manifest-reaudit-increment-3662.md`.
 - No mutation fuzz campaign was run; ordinary full-suite feedback is not a substitute.
 - **Status: TARGET MANIFEST VERIFIED / FUZZ EXECUTION PENDING / 70%.** CI ignored.
+
+## Increment 3663 — coverage gate shell and diagnostic parser validation
+- [x] Reconstructed current `coverage.sh` and passed `sh -n` syntax validation.
+- [x] Exercised the exact AWK source-range parser with representative covered/uncovered Go coverprofile records; uncovered line ranges were emitted correctly and covered blocks omitted.
+- [x] User reported `go test ./... -json -timeout=300s` passed; accepted without rerunning.
+- [ ] Run `./coverage.sh` against the actual repository packages and inspect Lexer / Parser totals and any uncovered ranges.
+- Plan: `docs/plans/2026-12-25-coverage-gate-shell-validation-increment-3663.md`.
+- **Status: SHELL SYNTAX VERIFIED / DIAGNOSTIC PARSER VERIFIED / PACKAGE COVERAGE PENDING / 85%.** CI ignored.
