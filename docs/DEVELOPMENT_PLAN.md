@@ -10340,3 +10340,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Updated the assertion to require BOS followed by EOF, matching the existing extended-header exhaustive test and the established `All()` contract.
 - Fix commit: `e1321b6bcb6d77fe7fbe5ca295f4cbb6a0b88fe8`.
 - Revalidation pending user local full-suite feedback; Increment 3518 remains validation-pending.
+
+
+## Increment 3519 — BOS normal-header declared-size field domain
+- [x] Add exhaustive coverage for every unsigned 16-bit normal-header total-size value, 0–65535, across token types 128–131 (262,144 combinations).
+- [x] Verify the single valid 12-byte sequence, undersized-header values 0–3, record-count bounds 4–11, and input-length rejection 13–65535.
+- [x] Assert BOS-start LexError positions and payload-start cursor preservation for invalid values.
+- [ ] Await user local full-suite validation; no local Go tests were run. Ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
+- Commits: `62852174f9f1b2744034ff35f03c2a04ab7a109d`, `8cea822b7934b0952e3e25f9597bdc5b8018cb2f`.
+- Plan: `docs/plans/2026-12-24-bos-normal-header-size-field-domain-increment-3519.md`.
