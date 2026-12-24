@@ -88,3 +88,11 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Execute six Tier-1 mutation campaigns on one fixed revision.
 - **Progress: 3/6 (50%). Coverage is not yet measured; 100% is not claimed.**
 - Environment limitation persists: no local checkout and GitHub DNS unavailable; connector can inspect/edit source but cannot run Go. CI ignored.
+
+
+### Regression checkpoint — 2026-12-25 (user-reported, repeated)
+- Command: `go test ./... -json -timeout=300s`
+- User reports: all tests passed.
+- Treat this as a user-reported full-suite regression checkpoint only; it is not an independent execution record and does not establish statement coverage.
+- The 100% coverage target remains open for lexer, object, parser, and vm until `./coverage.sh` is run and its measured per-package results are recorded.
+- Local execution was re-attempted: `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main` still fails because this runtime cannot resolve `github.com`. No executable checkout is available; CI remains excluded.
