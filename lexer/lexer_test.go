@@ -3353,6 +3353,11 @@ func TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject(t *testing.T) {
 			payload[1] = 1
 			if _, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All(); err == nil {
 				t.Fatal("nonzero unused byte on a multi-object top-level array must be rejected")
+			} else {
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, "object 0 has non-zero unused tag byte") {
+					t.Fatalf("multi-object root reserved-byte error = %v, want positioned unused-tag LexError", err)
+				}
 			}
 
 			payload[1] = 0
