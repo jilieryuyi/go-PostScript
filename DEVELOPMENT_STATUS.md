@@ -11836,10 +11836,19 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - User reports go test ./... -json -timeout=300s passed completely on current main; CI ignored.
 
 
-## Increment 3628 — IMPLEMENTED / VALIDATION PENDING (90%)
+## Increment 3628 — VERIFIED / 100%
 
 - Added TestConvertBOSArrayIdentityIncludesOffsetAndLength to existing object/object_test.go.
 - Verifies same-sequence references with distinct offsets or lengths do not alias the same runtime Array, and that each array retains its own values.
 - No production change and no new test file.
 - Plan: docs/plans/2026-12-24-object-bos-array-identity-key-dimensions-increment-3628.md.
+- User reports go test ./... -json -timeout=300s passed completely on current main; CI ignored.
+
+
+## Increment 3629 — IMPLEMENTED / VALIDATION PENDING (90%)
+
+- Added TestConvertBOSArrayIdentityIncludesOwningSequence to existing object/object_test.go.
+- Verifies equal offsets and lengths in distinct BOS sequence objects yield distinct runtime Array identities with independent values.
+- No production change and no new test file.
+- Plan: docs/plans/2026-12-24-object-bos-array-identity-owning-sequence-increment-3629.md.
 - Await user-reported full-suite validation; CI ignored.
