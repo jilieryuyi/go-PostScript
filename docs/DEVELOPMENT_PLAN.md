@@ -10491,3 +10491,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
 - Code commit: `3e050cf8e18539f15c92119833b9aa9fd2c77e09`.
 - Plan: `docs/plans/2026-12-24-bos-integer-value-byte-lanes-increment-3527.md`.
+
+ 
+
+### Increment 3544 — ASCII85 non-adjacent digit-pair interaction matrix
+
+- [x] Add all six non-adjacent position pairs to the complete five-digit ASCII85 tuple interaction matrix.
+- [x] Sweep all 85 × 85 digit combinations per pair (43,350 combinations).
+- [x] Independently verify uint64 base-85 arithmetic, uint32 overflow, exact big-endian decoded bytes, token boundaries and following-token continuity.
+- [x] Reuse `lexer/lexer_test.go`; no new test file or production-code change.
+- [ ] Await user-reported local full-suite validation; do not rerun tests and ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 85%.**
+- Plan: `docs/plans/2026-12-24-ascii85-non-adjacent-digit-pair-increment-3544.md`.
