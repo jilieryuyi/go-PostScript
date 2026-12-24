@@ -10518,3 +10518,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 85%.**
 - Initial test commit: `526bb2f63bb580bfc61f753354831c5ff803896c`; rune-literal correction: `b8543bc08de95414acda38878f68d21b5d94a7b4`.
 - Scope is whitespace placement at every digit boundary; it does not claim all possible whitespace strings or full ASCII85 conformance.
+
+
+## Increment 3544 follow-up — token boundary assertion fix
+- [x] Corrected expected ASCII85 token end/cursor from `len(source)-2` to `len(source)-3`, excluding the whitespace separator after `~>`.
+- [ ] Await user local full-suite validation; no tests rerun.
+- Fix commit: `b6981ca034d0324c5c40377ca57b62d6ae0c77a9`.
