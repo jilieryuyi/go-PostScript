@@ -11802,3 +11802,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - No production changes and no new test file; committed directly to main.
 - Plan: docs/plans/2026-12-24-object-bos-array-reference-metadata-increment-3625.md.
 - Await user-reported full-suite validation; CI ignored.
+
+
+## Increment 3623–3624 validation feedback
+
+- User reports `go test ./... -json -timeout=300s` passed completely on the current main revision.
+- Marked Increment 3623 (atomic token-to-object conversion matrix) and Increment 3624 (composite parser-node token conversion matrix) VERIFIED / 100%.
+- This clean full-suite result validates both increments; CI results ignored.
