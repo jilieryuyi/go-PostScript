@@ -34992,3 +34992,41 @@ func TestConvertMaximumDepthBoundary(t *testing.T) {
 		}
 	})
 }
+
+
+func TestConvertBOSArraySelfReferenceUsesRegisteredIdentity(t *testing.T) {
+	sequence := &lexer.BinaryObjectSequenceData{TokenType: 128}
+	reference := lexer.BinaryArrayReference{Offset: 7, Length: 1}
+	root := parser.Node{
+		Kind: parser.ArrayNode,
+		Token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence},
+		Children: []parser.Node{{
+			Kind: parser.ArrayNode,
+			Token: lexer.Token{Kind: lexer.ArrayStart, Value: reference},
+			Children: []parser.Node{{
+				Kind: parser.ArrayNode,
+				Token: lexer.Token{Kind: lexer.ArrayStart, Value: reference},
+			}},
+		}},
+	}
+
+	program, err := Convert(&parser.Program{Nodes: []parser.Node{root}})
+	if err != nil {
+		t.Fatalf("Convert(self-referential BOS array): %v", err)
+	}
+	if program == nil || len(program.Objects) != 1 || len(program.Objects[0].Children) != 1 {
+		t.Fatalf("converted BOS program = %#v, want one root with one array", program)
+	}
+	array, ok := program.Objects[0].Children[0].Value.(*Array)
+	if !ok || array == nil {
+		t.Fatalf("converted BOS array value = %#v, want *Array", program.Objects[0].Children[0].Value)
+	}
+	backEdge, err := array.Get(0)
+	if err != nil {
+		t.Fatalf("read self-reference: %v", err)
+	}
+	backArray, ok := backEdge.Value.(*Array)
+	if !ok || backArray != array {
+		t.Fatalf("self-reference value = %#v, want same array identity %p", backEdge.Value, array)
+	}
+}
