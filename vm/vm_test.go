@@ -32834,6 +32834,44 @@ func TestTokenOperatorScansOnePostScriptObject(t *testing.T) {
 	}
 }
 
+func TestTokenStringBinaryTokenAfterFormFeedCommentPreservesDelimiter(t *testing.T) {
+	registry, err := NewStandardOperatorRegistryWithError()
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 2, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A binary token following a Form Feed-terminated comment must remain
+	// opaque to the ASCII token-delimiter consumption rule. The closing
+	// delimiter is the first byte of the remainder, not part of the token.
+	source := append([]byte("% comment\\f"), 132, 0, 0, 0, 42, ']', 't', 'a', 'i', 'l')
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(source)}); err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "token", Executable: true}}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("token: %v", err)
+	}
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("token stack = %#v; want remainder, integer, true", context.OperandStack.values)
+	}
+	remainder := context.OperandStack.values[0]
+	gotRemainder, err := remainder.Value.(*object.String).Text()
+	if err != nil || gotRemainder != "]tail" {
+		t.Fatalf("remainder = %q, err=%v; want %q", gotRemainder, err, "]tail")
+	}
+	token, flag := context.OperandStack.values[1], context.OperandStack.values[2]
+	if token.Kind != object.IntegerKind || token.Value != int64(42) || flag.Kind != object.BooleanKind || flag.Value != true {
+		t.Fatalf("token result = %#v / %#v; want integer 42 / true", token, flag)
+	}
+}
+
 func TestTokenFileCommentTerminatesAtFormFeed(t *testing.T) {
 	file, err := object.NewFile(strings.NewReader("% comment\f42 tail"), nil, nil, object.FileReadOnly)
 	if err != nil {
