@@ -89733,3 +89733,57 @@ func TestUnaryMathDomainErrorsAreUndefinedResult(t *testing.T) {
 		})
 	}
 }
+
+
+// TestExpClassifiesDomainAndRangeErrors verifies exp's invalid mathematical
+// results are distinguished as undefinedresult and rangecheck.
+func TestExpClassifiesDomainAndRangeErrors(t *testing.T) {
+	tests := []struct {
+		name       string
+		base       float64
+		exponent   float64
+		wantName   string
+		wantError  error
+		wantDetail string
+	}{
+		{name: "negative-base-fractional-exponent", base: -2, exponent: 0.5, wantName: "undefinedresult", wantError: ErrUndefinedResult, wantDetail: "vm: exp domain error"},
+		{name: "zero-negative-exponent", base: 0, exponent: -1, wantName: "rangecheck", wantError: ErrRangeCheck, wantDetail: "vm: exp range error"},
+		{name: "overflow", base: 10, exponent: 1000, wantName: "rangecheck", wantError: ErrRangeCheck, wantDetail: "vm: exp range error"},
+	}
+	registry := NewStandardOperatorRegistry()
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			left := object.Object{Kind: object.RealKind, Value: test.base}
+			right := object.Object{Kind: object.RealKind, Value: test.exponent}
+			if err := context.OperandStack.Push(left); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(right); err != nil {
+				t.Fatal(err)
+			}
+			executeErr := registry.Execute("exp", context)
+			if executeErr == nil || executeErr.Error() != test.wantDetail {
+				t.Fatalf("exp error = %v, want %q", executeErr, test.wantDetail)
+			}
+			if !errors.Is(executeErr, test.wantError) {
+				t.Fatalf("exp error %v does not wrap %v", executeErr, test.wantError)
+			}
+			if got, ok := PostScriptErrorName(executeErr); !ok || got != test.wantName {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want %s, true", executeErr, got, ok, test.wantName)
+			}
+			if got := context.OperandStack.Len(); got != 2 {
+				t.Fatalf("exp failure operand depth = %d, want 2", got)
+			}
+			for index, want := range []object.Object{left, right} {
+				got, err := context.OperandStack.At(index)
+				if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("exp failure operand %d = %#v, %v; want %#v", index, got, err, want)
+				}
+			}
+		})
+	}
+}
