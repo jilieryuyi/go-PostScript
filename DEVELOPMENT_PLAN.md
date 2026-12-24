@@ -503,3 +503,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run and record all six Tier-1 mutation campaigns on one clean immutable revision after coverage closure.
 - **Progress: 4/7 (57.1%). Status: latest source/scripts/target inventory reconciled; runtime test, coverage measurement, gap closure, and mutation campaigns remain blocked by the absence of an executable checkout and unavailable GitHub DNS.**
 - No production/test source changes or new test files in this increment. No coverage percentage or local test/fuzz result is claimed. CI ignored.
+
+
+## Increment 3725 — coverage gate execution contract and blocker revalidation
+- [x] Reconciled `main` HEAD at start of increment: `94fe98765555049166617ed02660d25d08d15ecc`.
+- [x] Inspected the full current `coverage.sh` rather than relying on prior summaries. It runs `go test -count=1 ./...`, then separate `go test -count=1 -coverprofile=...` invocations for `./lexer`, `./object`, `./parser`, and `./vm`; each must report exactly `100.0%` total statement coverage.
+- [x] Verified failure diagnostics report under-covered functions and uncovered source-block ranges, which are the required evidence for deciding the next test additions.
+- [x] Clarified validation sequence: run the user's requested JSON full-suite command as a regression checkpoint, then run `./coverage.sh` for authoritative per-package coverage. Do not treat the JSON test pass alone as coverage evidence.
+- [x] Rechecked the available GitHub integration surface: repository/file/Git-object operations are available, but no non-CI shell, Codespaces terminal, or arbitrary Go command runner is exposed. CI/workflow results remain explicitly excluded.
+- [ ] Obtain a runnable checkout of the exact `main` revision; execute both validation commands and retain exact four-package coverage totals and uncovered blocks.
+- [ ] Add measured-gap tests only within the existing seven package test files; achieve 100.0% independently for all four language packages.
+- [ ] Run six Tier-1 mutation campaigns on one clean immutable revision after coverage closure.
+- **Progress: 5/8 (62.5%). Status: gate contract and execution limitation revalidated; no runtime test/coverage/fuzz evidence available.** No source/test changes or new test files. CI ignored.
