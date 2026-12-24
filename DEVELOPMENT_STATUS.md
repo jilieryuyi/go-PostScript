@@ -10944,3 +10944,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Avoid dependence on aggregate slice length and make any failure identify the precise token transition.
 - [ ] Await user test feedback on latest main. No Go test command was run in this environment.
 - Commit: `e43c63d7fe7da4e5e6e1c8d18ba9e18ecdba7350`.
+
+
+## Increment 3507 — corpus manifest integrity
+- [x] Added provenance/rights/test/assertion metadata checks to the existing manifest regression.
+- [x] Added fixture path confinement, traversal/backslash rejection, and duplicate path detection.
+- [x] Preserved existing fixture byte length and Git blob identity verification.
+- [ ] Awaiting user full-suite feedback; not run locally.
+- **IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING**; code commit `fe4f17c2be9b23913023c5e4e3db6c28a383beda`.
