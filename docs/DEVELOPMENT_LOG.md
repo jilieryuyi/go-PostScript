@@ -10251,3 +10251,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Kept the independent-CR case: escaped `\\r` contributes CR data, then the following raw CR contributes LF-normalized string data and advances the source line once.
 - The ASCII85 whitespace test on current `main` already expects `Hell`; the user's reported expectation `Hello` indicates the test run used a revision predating that correction. Ensure the local checkout includes current `main` before interpreting that failure as current.
 - Code commit: `afe2c969cb9e779b74e02f2f266fcdceb96ff1f8`. No tests executed here; await user local full-suite validation.
+
+## Follow-up correction from latest local test report
+- Fixed ASCII85 expected terminator discovery: `bytes.Index(source, "~>")` can match the opening marker's tilde followed by a legal first payload digit `>`. Both exhaustive tests now use `bytes.LastIndex` so expected boundaries refer to the actual closing `~>`.
+- Corrected post-string integer columns: after the physical CR line ending, the closing parenthesis leaves column 3; the separating space advances to column 4, where the following integer begins. Expected columns are now 4 (not 5) for both affected cases.
+- Current `main` contains a true backslash + raw CR continuation fixture named `escaped CR line continuation`, and a separate `escaped r letter produces CR data` fixture. A failure still naming `escaped_CR_continuation` with source `(a\\\\rb)` is from an outdated checkout/test binary.
+- Commit: `50b918af37998a4f0fca9ceee11b00c9d4204d62`. No tests executed; await local validation.
