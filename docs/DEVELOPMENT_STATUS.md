@@ -11060,3 +11060,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] No qualifying redistributable external BOS document found; do not inflate corpus counts with generated vectors or implementation code.
 - [ ] Await discovery of a qualifying original document with bytes, provenance and redistributable rights.
 - **Status: OPEN / BLOCKED ON EXTERNAL EVIDENCE / 90%.**
+
+## Increment 3659 — coverage-gate diagnostics
+- [x] Updated `coverage.sh` to retain the full function report and list every function below 100.0% when a package gate fails.
+- [x] Existing independent Lexer / Parser 100.0% thresholds remain unchanged.
+- [ ] Shell syntax check and `./coverage.sh`: not run in this environment.
+- [ ] User-reported `go test ./... -json -timeout=300s` passes, but is not evidence of the two coverage gates.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** CI ignored.
