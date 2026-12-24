@@ -22073,3 +22073,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; no Go tests run here; CI ignored.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
 - Plan: `docs/plans/2026-12-24-homogeneous-array-value-byte-lanes-increment-3535.md`.
+
+## User validation — Increment 3535
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed completely after Increment 3535.
+- [x] Increment 3535 homogeneous numeric array Value byte-lane coverage accepted as locally validated; no test rerun.
+- [x] CI results remain ignored.
+
+## Increment 3536 — Standalone binary numeric Value byte lanes
+- [x] Cover token 132/133 signed int32 payloads and token 138/139/140 IEEE/native float32 payloads.
+- [x] Exercise every byte value (0–255) in each of four Value lanes: 5 encodings × 4 lanes × 256 = 5,120 cases.
+- [x] Assert decoded values/types, token end and cursor, opaque payload handling, following token continuity, and EOF.
+- [ ] Await user local full-suite validation; no Go tests run here; CI ignored.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Plan: `docs/plans/2026-12-24-standalone-binary-numeric-value-lanes-increment-3536.md`.
