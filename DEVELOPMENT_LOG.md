@@ -14000,3 +14000,12 @@
 - Confirmed `TestLexEveryStringEscape` begins with raw LF, raw CR, and raw TAB; literal-string raw CR is normalized to LF, so corrected expected decoded bytes accordingly.
 - Changes committed on main in `a0f3e64077347109305f4bbb118cef75179cdb66`.
 - No production code modified, no additional test file, and no CI result used. Await user local full-suite validation.
+
+
+## 2026-12-24 — Increment 3545 decimal-real grammar boundary audit
+- Continued the PLRM lexical grammar audit after the literal-string fixture correction.
+- Added a focused table-driven test for valid decimal-real spellings (leading/trailing decimal point, sign and exponent variants) and malformed near-misses that should remain executable names.
+- The test also checks exact token spelling/span and that the next integer and EOF remain correctly positioned.
+- Changes are in the existing `lexer/lexer_test.go`; no production code or new test file.
+- Committed the test on main as `cb147b17eb2c92c071e84b59f40f9ea77317522d`.
+- No Go test command was run here; await the user's local full-suite result. CI ignored.
