@@ -17262,6 +17262,22 @@ func TestLexHexStringNibbleByteDomainExhaustive(t *testing.T) {
 			}
 
 			t.Run(fmt.Sprintf("%s/byte-%02x", slot, value), func(t *testing.T) {
+				if slot == "high-nibble" && candidate == '<' {
+					lexer := New(source)
+					token, err := lexer.Next()
+					if err != nil || token.Kind != DictionaryStart || token.End.Offset != 2 || lexer.off != 2 {
+						t.Fatalf("source % x: token = %#v / %v, want DictionaryStart ending at offset 2", source, token, err)
+					}
+					return
+				}
+				if slot == "high-nibble" && candidate == '~' {
+					_, err := New(source).Next()
+					var lexErr *LexError
+					if !errors.As(err, &lexErr) || lexErr.Message != "unterminated ASCII85 string" {
+						t.Fatalf("source % x: Next() error = %v, want unterminated ASCII85 LexError", source, err)
+					}
+					return
+				}
 				if candidate == '>' {
 					lexer := New(source)
 					token, err := lexer.Next()
@@ -17347,7 +17363,7 @@ func TestLexASCII85PayloadByteDomainExhaustive(t *testing.T) {
 			// Whitespace is ignored anywhere in the encoded data.
 			payload = append([]byte("!!!!"), candidate)
 			payload = append(payload, []byte("!!!!")...)
-			want = []byte{0, 0, 0, 0, 0, 0, 0}
+			want = []byte{0, 0, 0, 0, 0, 0}
 		case candidate == 'z':
 			// Zero shorthand is valid only at a tuple boundary.
 			payload = []byte("z!!!!")
@@ -17356,7 +17372,7 @@ func TestLexASCII85PayloadByteDomainExhaustive(t *testing.T) {
 			// Put the candidate in the least-significant base-85 digit so
 			// every alphabet value remains within the unsigned 32-bit range.
 			payload = append([]byte("!!!!"), candidate)
-			want = []byte{0, 0, 0, 0, candidate - '!'}
+			want = []byte{0, 0, 0, candidate - '!'}
 		default:
 			payload = append([]byte{candidate}, []byte("!!!!")...)
 			valid = false
