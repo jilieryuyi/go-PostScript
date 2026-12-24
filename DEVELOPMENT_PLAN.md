@@ -21860,3 +21860,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；忽略 CI。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
 - 计划：`docs/plans/2026-12-24-vm-not-bitshift-typecheck-increment-3495.md`。
+
+
+## 语言解析 100% 大阶段路线图（2026-12-24 冻结）
+- 以 PLRM Third Edition / PostScript LanguageLevel 3 为解析目标；语法规范项覆盖与 Go 语句覆盖率分开统计。
+- 总路线图、范围排除、阶段 P0–P8、当前差距和 Increment 3496–3501 执行顺序见 `docs/POSTSCRIPT_PARSING_100_PERCENT_ROADMAP.md`。
+- 当前明确未关闭项：原生外部 BOS 文件语料、真实混合编码文件广度、历史矩阵状态统一、最终规范差异清单、可复现语料/覆盖报告。
+- Lexer/Parser 主线优先级高于 VM 操作符增量；Increment 3495 保留待反馈，不再向 VM 扩展新任务，直到解析 P8 验收或用户明确调整优先级。
+- 不给出未经逐项核验的解析覆盖百分比；仅所有适用项均有规范、正反边界测试和通过证据后才能标记 100%。
