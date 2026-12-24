@@ -10385,3 +10385,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] User reported `go test ./... -count=1 -v -timeout 300s` passed in full.
 - [x] Accept Increment 3520 (BOS record tag-byte domain) as locally validated.
 - [x] No test rerun; CI results ignored.
+
+
+## Increment 3522 — BOS reserved object Length field domains
+- [x] Exhaust Length 0–65535 for Null, Boolean, and Mark records across four BOS encodings (786,432 combinations).
+- [x] Verify zero-only validity and expected rejection categories for non-zero values.
+- [x] Assert error position and cursor rollback for rejected values.
+- [x] Reuse `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user local full-suite validation; no Go tests run. Ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
+- Code commit: `287f40b6bd041e50b6bdb1eff4dc54173159f5f2`.
+- Plan: `docs/plans/2026-12-24-bos-reserved-length-field-domain-increment-3522.md`.
