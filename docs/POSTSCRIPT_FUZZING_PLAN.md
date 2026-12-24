@@ -58,3 +58,7 @@ All six Tier-1 fuzz target names below were checked against current `main` decla
 | `parser` | `FuzzParseSourcePublicAPIParity` | `parser/parser_test.go` |
 
 This is a command/declaration consistency check only. It does not constitute execution of the mutation campaign; the status at the top remains pending until all six commands have actual local result records.
+
+## BOS root reserved-byte invariant — Increment 3589
+
+`FuzzDecodeBinaryObjectSequenceBounds` now includes a two-record multi-object-root malformed seed for each BOS token type 128, 129, 130 and 131. In each seed, record 0's second byte is nonzero. The target explicitly requires the decoder to return the `object 0 has non-zero unused tag byte` diagnostic. This supplements the existing single-object tag and subsidiary-record seeds. The mutation campaign remains pending; these seeds execute during ordinary `go test`, but do not substitute for the six Tier-1 fuzz runs.
