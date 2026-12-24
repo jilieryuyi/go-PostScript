@@ -459,3 +459,9 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Corrected the exhaustive first-byte dispatch test oracle for ASCII 0–9: these are valid one-digit decimal Integer tokens, not executable Names.
 - No production behavior changed; the remaining 246-byte dispatch assertions are unchanged.
 - Await user local full-suite validation; CI results are ignored.
+
+
+## 2026-12-24 — Increment 3562 verified; Increment 3563 active
+- Increment 3562 is VERIFIED from the user's reported latest-main full-suite pass; no test rerun. The 256-byte first-byte dispatch test correctly classifies ASCII digits as Integer, the delimiter truncation fixture uses `>>>`, and the Ghostscript mixed-object BOS vectors are included in the validated suite.
+- Increment 3563 prioritizes the remaining native external BOS corpus evidence gap (CORPUS-03/BOS-10). Initial GitHub source search did not identify a qualifying document; implementation references and generated reference vectors do not satisfy this requirement.
+- No overall 100% LanguageLevel 3 parsing-conformance claim is made. Final PLRM reconciliation, real-world mixed-encoding/BOS corpus evidence, Parser semantic closure and P8 acceptance remain required.
