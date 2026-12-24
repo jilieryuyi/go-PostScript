@@ -391,3 +391,9 @@ Implementation/test references below are verified against the current main-branc
 - In a literal string, escaped `\\r` appends a CR data byte; a subsequent independent raw CR advances the physical source line. The fixture now expects decoded bytes CR+LF and source end line 2, column 3.
 - The five-digit ASCII85 tuple `87cUR` decodes to four bytes `Hell`. Token end is the byte immediately after the `~>` marker; trailing separator whitespace belongs to the next lexical scan.
 - These are test-expectation corrections, not production changes. Await user local validation.
+
+
+### Literal string escape distinction
+- Backslash followed by letter `r` is the named CR escape and contributes a CR byte to the string value.
+- Backslash followed by an actual CR line-ending byte is a line continuation: it contributes no byte to the value but advances the source line.
+- The lexer tests now exercise both cases separately, plus an independent CR after escaped CR data. This clarifies test oracles without changing production behavior.
