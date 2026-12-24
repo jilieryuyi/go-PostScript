@@ -539,3 +539,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use actual coverprofiles and uncovered source ranges to add focused tests only in the existing seven package test files until all four packages report exactly 100.0% statement coverage.
 - [ ] Run all six Tier-1 fuzz campaigns sequentially on a clean immutable revision after coverage closure.
 - **Progress: 4/7 (57.1%).** Latest-main and acceptance-contract reconciliation complete; executable tests, measured coverage, targeted gap closure, and fuzz execution remain blocked. No source/test code changed and no coverage or runtime result is claimed. CI ignored.
+
+
+## Increment 3728 — executable checkout retry
+- [x] Reconciled starting `main` SHA: `11d11fe48f7d1f82389a6d6d26d3071848562a1a`.
+- [x] Confirmed GitHub repository metadata reports default branch `main`, not archived, and push permission available.
+- [x] Retried a shallow clone in the execution container; it failed at DNS resolution for `github.com` before any source was downloaded.
+- [x] Re-read Tier-1 fuzz runner; confirmed clean-main/immutable-HEAD guards, six target checks, sequential campaigns, and corpus preservation.
+- [ ] Obtain a reachable executable checkout of current `main`; run `go test ./... -json -timeout=300s` and `./coverage.sh` on the same immutable SHA.
+- [ ] Use measured coverage profiles to add only focused cases in the existing seven test files until lexer/object/parser/vm each report 100.0% statement coverage.
+- [ ] Run the six Tier-1 fuzz campaigns sequentially after coverage closure.
+- **Progress: 4/7 (57.1%).** Repository permissions and scripts are reconciled, but source checkout remains blocked by container DNS; runtime tests, coverage measurement, gap closure, and fuzzing are pending. No source/test changes and no coverage percentage claimed. CI ignored.
