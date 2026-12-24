@@ -26,6 +26,7 @@
 - [x] 项目 go.mod 声明 Go 1.22，多错误 unwrap 与当前工具链兼容。
 - [x] copy/index/roll 实际操作符回归测试验证 rangecheck sentinel 分类。
 - [x] 修正 roll 回归测试参数顺序：`roll` 栈参数为 `n j`，原 `0 -1` 是合法输入；改为 `-1 0`，确保覆盖负数 n 的 rangecheck。生产代码无需修改。
+- [x] 将 roll 用例改为显式 n/j 字段，构造 n=1 且无可滚动数据项的输入，并在执行前断言 Peek(1)=n、Peek(0)=j，避免参数顺序歧义。
 - [ ] 用户全量 Go 测试反馈待完成。
 
 **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。**
