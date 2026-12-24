@@ -10402,3 +10402,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] User reported `go test ./... -count=1 -v -timeout 300s` passed in full.
 - [x] Accept Increment 3521 (BOS record type/executable byte domain) as locally validated.
 - [x] No test rerun; CI results ignored.
+
+
+## Increment 3523 — BOS reserved 32-bit Value field byte lanes
+- [x] Test all 256 byte values independently in all four Value-field lanes for Null, Boolean, and Mark across four BOS encodings.
+- [x] Add multi-byte patterns (0x00000101, 0x01000001, 0x80000000, 0x80000001, 0xffffffff).
+- [x] Verify only zero is valid for Null/Mark and only 0/1 for Boolean.
+- [x] Assert error category, position, and cursor rollback for rejected values.
+- [x] Reuse `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user local full-suite validation; no Go tests run. Ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
+- Code commit: `a921d2a0a59cef0ba2ea4058eb1eca8ca9b1118b`.
+- Plan: `docs/plans/2026-12-24-bos-reserved-value-field-byte-lanes-increment-3523.md`.
