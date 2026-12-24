@@ -29,4 +29,4 @@
 
 ## 状态
 
-IN PROGRESS / 80% — exhaustive 测试与规范追踪已提交，等待用户本地全量测试验证。
+COMPLETED / 100% — type 141 的 256 个 payload 值全域测试通过用户本地全量 Go 测试验证。
