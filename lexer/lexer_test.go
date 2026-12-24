@@ -17594,3 +17594,50 @@ func TestLexASCII85DigitPairDomainExhaustive(t *testing.T) {
 		}
 	}
 }
+
+
+// TestLexASCII85WhitespaceAtEveryTupleDigitBoundaryExhaustive verifies that
+// each PostScript whitespace byte is ignored immediately before and after
+// every digit in a complete five-digit ASCII85 tuple.
+func TestLexASCII85WhitespaceAtEveryTupleDigitBoundaryExhaustive(t *testing.T) {
+	whitespace := []byte{0, '\\t', '\\n', '\\f', '\\r', ' '}
+	encoded := []byte("87cUR") // ASCII85 encoding of "Hello".
+	for position := 0; position < len(encoded); position++ {
+		for _, b := range whitespace {
+			for _, side := range []string{"before", "after"} {
+				source := make([]byte, 0, len(encoded)+8)
+				source = append(source, '<', '~')
+				for i, digit := range encoded {
+					if i == position && side == "before" {
+						source = append(source, b)
+					}
+					source = append(source, digit)
+					if i == position && side == "after" {
+						source = append(source, b)
+					}
+				}
+				source = append(source, []byte("~> 23")...)
+				lexer := New(source)
+				token, err := lexer.Next()
+				if err != nil {
+					t.Fatalf("position %d %s whitespace 0x%02x: %v", position, side, b, err)
+				}
+				if token.Kind != String || token.Value != "Hello" {
+					t.Errorf("position %d %s whitespace 0x%02x token = %#v, want ASCII85 String %q",
+						position, side, b, token, "Hello")
+				}
+				if token.Text != string(source[:len(source)-3]) ||
+					token.Start.Offset != 0 || token.End.Offset != len(source)-3 ||
+					lexer.off != len(source)-3 {
+					t.Errorf("position %d %s whitespace 0x%02x token span/text mismatch: %#v cursor=%d",
+						position, side, b, token, lexer.off)
+				}
+				tail, tailErr := lexer.Next()
+				if tailErr != nil || tail.Kind != Integer || tail.Value != int64(23) {
+					t.Errorf("position %d %s whitespace 0x%02x following token = %#v / %v, want integer 23",
+						position, side, b, tail, tailErr)
+				}
+			}
+		}
+	}
+}
