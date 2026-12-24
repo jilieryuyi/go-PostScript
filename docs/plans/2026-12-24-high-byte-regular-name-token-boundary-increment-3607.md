@@ -12,17 +12,17 @@ The core Lexer recognizes only bytes 0x80–0x9F as Binary Token introducers. By
 
 - [x] Narrow `hasBinaryTokenPrefix` to 0x80–0x9F.
 - [x] Add `TestTokenStringHighRegularByteConsumesWhitespaceTerminator` to existing `vm/vm_test.go`.
-- [ ] Await user-reported focused and full-suite validation on this revision.
-- [ ] Continue the PLRM difference audit only where concrete evidence warrants changes.
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on this revision; accepted without rerunning.
+- [x] Close validation and hand off to the next PLRM scanner-boundary audit increment.
 
 ## Validation
 
-- No tests executed in this increment by the assistant.
-- Prior full-suite pass applies to an earlier revision and is not evidence for this change.
+- Full suite: PASS (user-reported for current `main`; not rerun).
+- The reported pass validates the high-byte regular-name correction and regression.
 - CI ignored.
 
 ## Progress
 
 - Implementation and regression: complete.
-- Validation: pending.
-- Overall: 80%.
+- Validation: PASS (user-reported).
+- Overall: 100%.
