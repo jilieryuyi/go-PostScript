@@ -10053,3 +10053,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Increments 3514, 3515 and 3516 are VERIFIED / 100%; no tests were repeated.
 - Increment 3517 implemented: exhaustive normal-header top-level count values 1–255 across four encodings. Code commit `ea042edf5a6d9b5ecd0b1e0c281b664a922b907d`; awaiting user validation.
 - CI results ignored.
+
+
+## 2026-12-24 — Increment 3517 accepted; Increment 3518 implemented
+- User reported the latest local full-suite command passed; Increment 3517 is VERIFIED / 100%. No tests were repeated.
+- Increment 3518 adds exhaustive extended-header 16-bit top-level count field coverage (0–65535) for all four BOS encodings, 262,144 combinations. It verifies zero-count rejection, the valid one-record count, and rejection of all positive counts that exceed the one-record sequence.
+- Code commit: `4eff4b0bd3164a7ef6c7873bc0b359e92b74c9c2`. Validation pending user feedback; CI ignored.
