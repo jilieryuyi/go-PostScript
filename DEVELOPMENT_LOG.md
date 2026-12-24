@@ -13991,3 +13991,12 @@
 - Corrected both consolidated lexer test groups to separately assert escaped letter n/r data, physical LF/CR/CRLF continuations, and CRLF followed by an independent LF.
 - Changes are already present on main in commit `e32401c0ad17d25316e119888e571250295fbfe8`; the subsequent docs commit clarifies the distinction.
 - No production-code change and no new test file. Latest local full-suite validation remains pending; CI ignored.
+
+
+## 2026-12-24 — Increment 3544 literal-string test correction
+- User reported two failures: `TestLexNestedStringAndLineContinuation` and `TestLexEveryStringEscape`.
+- Confirmed the nested-string test still expected backslash + letter `n`/`r` to behave as physical line continuation. In PostScript these are distinct: `\n` and `\r` produce LF/CR data; backslash + actual LF/CR/CRLF continues the line.
+- Replaced the ambiguous loop with explicit cases for both data escapes and all three physical line-ending continuation forms.
+- Confirmed `TestLexEveryStringEscape` begins with raw LF, raw CR, and raw TAB; literal-string raw CR is normalized to LF, so corrected expected decoded bytes accordingly.
+- Changes committed on main in `a0f3e64077347109305f4bbb118cef75179cdb66`.
+- No production code modified, no additional test file, and no CI result used. Await user local full-suite validation.
