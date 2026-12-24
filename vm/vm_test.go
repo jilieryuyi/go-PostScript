@@ -89036,3 +89036,90 @@ func TestInitializeDictionariesAccountsForErrorDictionaryCapacityAndRollback(t *
 		t.Fatal("successful retry did not install both permanent dictionaries")
 	}
 }
+
+
+// TestExecuteWithOptionsDispatchesErrordictHandler verifies opt-in dispatch,
+// operand recovery, and same-transaction execution of a user handler.
+func TestExecuteWithOptionsDispatchesErrordictHandler(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 64)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+	errordictObject, found, err := context.SystemDictionary.Get(object.Object{Kind: object.LiteralNameKind, Value: "errordict"})
+	if err != nil || !found { t.Fatalf("lookup errordict: found=%v err=%v", found, err) }
+	errordict := errordictObject.Value.(*object.Dictionary)
+	failing := object.Object{Kind: object.NameKind, Value: "missing-increment-3476", Executable: true}
+	handler := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(3476)}}}
+	if err := errordict.Put(object.Object{Kind: object.LiteralNameKind, Value: "undefined"}, handler); err != nil { t.Fatal(err) }
+	prior := object.Object{Kind: object.IntegerKind, Value: int64(73)}
+	if err := interpreter.ExecuteWithOptions(&object.Program{Objects: []object.Object{prior, failing}}, ExecuteOptions{DispatchErrorHandlers: true}); err != nil {
+		t.Fatalf("ExecuteWithOptions dispatch: %v", err)
+	}
+	if context.OperandStack.Len() != 3 { t.Fatalf("operand depth = %d, want 3", context.OperandStack.Len()) }
+	gotFailing, err := context.OperandStack.At(1)
+	if err != nil || gotFailing.Kind != failing.Kind || gotFailing.Value != failing.Value { t.Fatalf("recovered failing object = %#v, %v; want %#v", gotFailing, err, failing) }
+	gotResult, err := context.OperandStack.At(2)
+	if err != nil || gotResult.Kind != object.IntegerKind || gotResult.Value != int64(3476) { t.Fatalf("handler result = %#v, %v; want 3476", gotResult, err) }
+}
+
+// TestExecuteWithOptionsErrordictHandlerFailureDoesNotRecurse verifies that a
+// failing handler is not dispatched recursively and that both errors survive.
+func TestExecuteWithOptionsErrordictHandlerFailureDoesNotRecurse(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 64)
+	if err != nil { t.Fatal(err) }
+	registry := NewStandardOperatorRegistry()
+	handlerFailure := errors.New("increment-3476 handler host failure")
+	if err := registry.Register("increment-3476-handler-failure", func(*ExecutionContext) error { return handlerFailure }); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, registry, 32)
+	if err != nil { t.Fatal(err) }
+	errordictObject, _, _ := context.SystemDictionary.Get(object.Object{Kind: object.LiteralNameKind, Value: "errordict"})
+	errordict := errordictObject.Value.(*object.Dictionary)
+	handler := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.OperatorKind, Value: "increment-3476-handler-failure"}}}
+	if err := errordict.Put(object.Object{Kind: object.LiteralNameKind, Value: "undefined"}, handler); err != nil { t.Fatal(err) }
+	executeErr := interpreter.ExecuteWithOptions(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "missing-increment-3476-handler", Executable: true}}}, ExecuteOptions{DispatchErrorHandlers: true})
+	if executeErr == nil { t.Fatal("ExecuteWithOptions error = nil, want handler failure") }
+	if !errors.Is(executeErr, ErrUndefinedName) { t.Fatalf("handler failure %v does not preserve original undefined error", executeErr) }
+	if !errors.Is(executeErr, handlerFailure) { t.Fatalf("handler failure %v does not preserve handler error", executeErr) }
+}
+
+// TestExecuteWithOptionsErrordictHandlerUsesSameExecutionGuard verifies that a
+// handler runs inside the caller's existing Execute admission and budget.
+func TestExecuteWithOptionsErrordictHandlerUsesSameExecutionGuard(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 64)
+	if err != nil { t.Fatal(err) }
+	registry := NewStandardOperatorRegistry()
+	var interpreter *Interpreter
+	if err := registry.Register("increment-3476-handler-guard", func(active *ExecutionContext) error {
+		nestedErr := interpreter.Execute(&object.Program{})
+		if nestedErr == nil || nestedErr.Error() != "vm: execution already in progress" {
+			return fmt.Errorf("nested Execute error = %v, want active execution guard rejection", nestedErr)
+		}
+		return active.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(3477)})
+	}); err != nil { t.Fatal(err) }
+	interpreter, err = NewInterpreter(context, registry, 32)
+	if err != nil { t.Fatal(err) }
+	errordictObject, _, _ := context.SystemDictionary.Get(object.Object{Kind: object.LiteralNameKind, Value: "errordict"})
+	errordict := errordictObject.Value.(*object.Dictionary)
+	handler := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.OperatorKind, Value: "increment-3476-handler-guard"}}}
+	if err := errordict.Put(object.Object{Kind: object.LiteralNameKind, Value: "undefined"}, handler); err != nil { t.Fatal(err) }
+	if err := interpreter.ExecuteWithOptions(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "missing-increment-3476-guard", Executable: true}}}, ExecuteOptions{DispatchErrorHandlers: true}); err != nil {
+		t.Fatalf("ExecuteWithOptions dispatch: %v", err)
+	}
+	if context.steps < 2 { t.Fatalf("execution steps = %d, want original and handler work charged to same budget", context.steps) }
+}
+
+// TestExecuteDoesNotDispatchErrordictByDefault preserves the default Execute
+// contract even when a mutable errordict handler is installed.
+func TestExecuteDoesNotDispatchErrordictByDefault(t *testing.T) {
+	context, err := NewExecutionContext(8, 8, 32)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil { t.Fatal(err) }
+	errordictObject, _, _ := context.SystemDictionary.Get(object.Object{Kind: object.LiteralNameKind, Value: "errordict"})
+	errordict := errordictObject.Value.(*object.Dictionary)
+	handler := object.Object{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(3476)}}}
+	if err := errordict.Put(object.Object{Kind: object.LiteralNameKind, Value: "undefined"}, handler); err != nil { t.Fatal(err) }
+	err = interpreter.Execute(&object.Program{Objects: []object.Object{{Kind: object.NameKind, Value: "missing-increment-3476-default", Executable: true}}})
+	if err == nil || !errors.Is(err, ErrUndefinedName) { t.Fatalf("Execute error = %v, want undefined language error", err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("default Execute operand depth = %d, want 0", context.OperandStack.Len()) }
+}
