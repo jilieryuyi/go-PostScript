@@ -10362,3 +10362,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - **Status: IMPLEMENTED / STATIC REVIEW PENDING USER TEST / 80%.**
 - Code commit: `01382c4d247c175675317eef5119b8ef95079303`.
 - Plan: `docs/plans/2026-12-24-bos-record-tag-byte-domain-increment-3520.md`.
+
+
+## User validation acceptance — Increments 3517–3519
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed in full.
+- [x] Accept Increments 3517, 3518, and 3519 as locally validated.
+- [x] No test rerun performed; CI results ignored.
