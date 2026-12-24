@@ -11962,3 +11962,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Re-audited all three composite scanner test functions: EOF boundary assertions compare `.Offset` values.
 - Commit: `fb834e007e58f2bad0a13da98bddba217d0f80d9`.
 - Await a fresh full-suite result for this exact main revision. CI ignored.
+
+
+## Increment 3647 — IMPLEMENTED / VALIDATION PENDING (90%)
+- Added `TestScanOneTokenIgnoresCompositeDelimitersInsideStringsAndComments` to existing `vm/vm_test.go`.
+- Covers literal strings, hex strings, comments, and combined string/comment content containing misleading composite delimiters; checks exact tokens and EOF boundary.
+- No production code change and no new test file. Await user-reported full-suite result; CI ignored.
