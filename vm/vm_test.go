@@ -90082,3 +90082,52 @@ func TestBinaryNumericOverflowIsRangeCheck(t *testing.T) {
 		})
 	}
 }
+
+
+// TestUnaryAndBinaryMathRejectNonFiniteRealOperandsAsRangeCheck verifies
+// that NaN and infinities supplied as real operands are classified as
+// PostScript rangecheck without consuming the operand stack.
+func TestUnaryAndBinaryMathRejectNonFiniteRealOperandsAsRangeCheck(t *testing.T) {
+	tests := []struct {
+		name     string
+		operator string
+		operands []float64
+		wantText string
+	}{
+		{name: "sqrt positive infinity", operator: "sqrt", operands: []float64{math.Inf(1)}, wantText: "vm: sqrt requires a finite numeric operand"},
+		{name: "atan NaN numerator", operator: "atan", operands: []float64{math.NaN(), 1}, wantText: "vm: atan requires finite numeric operands"},
+		{name: "exp negative infinity exponent", operator: "exp", operands: []float64{2, math.Inf(-1)}, wantText: "vm: exp requires finite numeric operands"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, operand := range test.operands {
+				if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: operand}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			executeErr := NewStandardOperatorRegistry().Execute(test.operator, context)
+			if executeErr == nil || executeErr.Error() != test.wantText {
+				t.Fatalf("%s error = %v, want %q", test.operator, executeErr, test.wantText)
+			}
+			if !errors.Is(executeErr, ErrRangeCheck) {
+				t.Fatalf("%s error %v does not wrap ErrRangeCheck", test.operator, executeErr)
+			}
+			if got, ok := PostScriptErrorName(executeErr); !ok || got != "rangecheck" {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want rangecheck, true", executeErr, got, ok)
+			}
+			if got := context.OperandStack.Len(); got != len(test.operands) {
+				t.Fatalf("%s failure operand depth = %d, want %d", test.operator, got, len(test.operands))
+			}
+			for index, want := range test.operands {
+				got, err := context.OperandStack.At(index)
+				if err != nil || got.Kind != object.RealKind || got.Value != want {
+					t.Fatalf("%s failure operand = %#v, %v; want real %v", test.operator, got, err, want)
+				}
+			}
+		})
+	}
+}
