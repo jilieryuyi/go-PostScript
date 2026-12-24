@@ -13793,3 +13793,11 @@
 - 将该向量的解析断言追加到既有 `parser/parser_test.go:TestParseBinaryObjectSequencePreservesTagMetadata`，验证 token type、top-level tag、count、total size、object type、executable bit、length 和整数值。
 - 更新 corpus README、规范需求清单和 Increment 3497 计划；未新增测试文件，未改生产代码。
 - 状态：IMPLEMENTED / STATIC REVIEW PENDING USER TEST / 67%。等待用户最新 main 全量 Go 测试反馈；不复用本次改动前的测试结果，CI 忽略。
+
+
+## 2026-12-24 — Increment 3497 完成 / Increment 3498 启动
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过，确认 Increment 3497 的独立 BOS reference-vector Parser 回归通过。
+- Increment 3497 标记 COMPLETED / 100%；真实外部 BOS 文档仍为 0。
+- Increment 3498 新增 `testdata/postscript/manifest.json`，记录 doretree.ps、lcd_binary.ps、test-simple.eps 的 Git blob SHA-1、长度、来源、许可、Parser 测试名及断言；另将 BOS 12-byte reference vector 作为 inline-only 条目，不计入文件文档数量。
+- 在既有 `parser/parser_test.go` 增加 `TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs`，使用标准库校验 manifest 与 fixture 字节身份和分类计数，无新测试文件、无新依赖。
+- Increment 3498 当前 70%，等待本次新测试的本地全量 Go 测试反馈；CI 忽略。
