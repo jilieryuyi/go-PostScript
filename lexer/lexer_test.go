@@ -1483,7 +1483,6 @@ func TestLexStandaloneBinaryNumericValueByteLanesExhaustive(t *testing.T) {
 				for value := 0; value <= 0xff; value++ {
 					var payload [4]byte
 					payload[lane] = byte(value)
-					tt.order.PutUint32(payload[:], tt.order.Uint32(payload[:]))
 					source := []byte{tt.token}
 					source = append(source, payload[:]...)
 					source = append(source, ' ', '7')
