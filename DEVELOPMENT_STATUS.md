@@ -11217,13 +11217,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 3547 — VERIFIED / 100%
 - User reported the latest-main full test suite passed, including all 70 radix uint64 boundary/padding cases. No duplicate test execution; CI ignored.
 
-## Increment 3547 — IMPLEMENTED / VALIDATION PENDING
-- Added `TestLexRadixUint64BoundaryWithLeadingZeroes` to existing `lexer/lexer_test.go`.
-- For all 35 supported bases, checks uint64 max−1 and uint64 max with leading zeroes; verifies signed bit-pattern result, token kind/value/span and following integer/EOF.
-- No production code changes and no new test file. Await local full-suite feedback; CI ignored.
 
+
+## Increment 3548 — VERIFIED / 100%
+- User reported the latest-main full suite passed, including 17 delimiter cases and adjacent-name checks. No duplicate execution; CI ignored.
 
 ## Increment 3548 — IMPLEMENTED / VALIDATION PENDING
 - Added `TestLexRadixNumberDelimiterAdjacency` to existing `lexer/lexer_test.go`.
 - Covers whitespace/line endings, comments, structural delimiters, strings, literal names, dictionary delimiters, malformed closing delimiters, and non-delimiter adjacency.
 - No production changes and no new test file. Await local full-suite feedback; CI ignored.
+
+
+## Increment 3549 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexRadixOverflowClassificationAllBases` to existing `lexer/lexer_test.go`.
+- All 35 bases check the first value above uint64 max: valid numeric syntax but unrepresentable value must produce a range error; appending `@` must instead remain an executable name.
+- No production code changes and no new test file. Await local full-suite feedback; CI ignored.
