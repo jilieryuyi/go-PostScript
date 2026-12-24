@@ -21714,5 +21714,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将 stop 不在 stopped 内的两个错误出口包装为 ErrInvalidExit，保留原诊断文本。
 - [x] 在既有 vm/vm_test.go 覆盖 exit/stop 的 invalidexit 分类、诊断文本及栈不变性。
 - [ ] 等待用户在最新 main 上反馈全量 go test ./... -count=1 -v -timeout 300s；本轮未执行测试，忽略 CI。
-- **状态：IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING。**
+- [x] 静态复核确认 exit/stop 两个语言错误出口均包装 ErrInvalidExit，回归测试覆盖分类、诊断文本与栈不变性。\n- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING。**
 - 计划：docs/plans/2026-12-24-vm-invalidexit-control-transfer-classification-increment-3482.md。
