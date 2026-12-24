@@ -402,3 +402,7 @@ Implementation/test references below are verified against the current main-branc
 ### ASCII85 delimiter boundary in tests
 - The opening marker `<~` must not be mistaken for a closing `~>` when the first legal payload digit is `>`. Test-oracle terminator discovery therefore starts from the actual closing occurrence (last `~>` in the constructed fixture).
 - Source columns count the separator space after a CR line ending; the following integer begins at column 4 in the two affected fixtures.
+
+
+### Deterministic token-span assertions
+For generated ASCII85 fixtures with known trailing suffixes, derive the expected token end from the suffix boundary rather than searching for a delimiter byte sequence that could overlap payload bytes. Current Literal String post-CR trailing integer starts at column 4 after the intervening separator space.
