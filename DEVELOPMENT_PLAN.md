@@ -515,3 +515,16 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add measured-gap tests only within the existing seven package test files; achieve 100.0% independently for all four language packages.
 - [ ] Run six Tier-1 mutation campaigns on one clean immutable revision after coverage closure.
 - **Progress: 5/8 (62.5%). Status: gate contract and execution limitation revalidated; no runtime test/coverage/fuzz evidence available.** No source/test changes or new test files. CI ignored.
+
+
+## Increment 3726 — language package source/test inventory and static symbol audit
+- [x] Re-read the current four package directory listings from the GitHub Contents API on `main`; confirmed implementation source inventory: lexer (3 files), object (4), parser (1), VM (3), plus the existing consolidated tests.
+- [x] Reconfirmed the seven-file test layout: lexer 1, object 2, parser 1, VM 3. No test files added.
+- [x] Performed a static exported-symbol reference scan across all current package implementation files and the existing package test files. All exported API names in lexer/object/parser and all exported API names in VM except the generic method name `Unwrap` occur in the tests by name. `Unwrap` is used implicitly by standard `errors.Is`/`errors.As` traversal, so a textual-name scan cannot determine its statement coverage.
+- [x] Inspected the six Tier-1 fuzz function bodies in the existing lexer/parser test files, not merely their names. The inspected targets include bounded arbitrary-byte/token inputs, incremental-vs-bulk lexer parity, binary-token boundary validation, binary-object-sequence decoding, shared/cyclic BOS roots, and public ParseSource parity.
+- [x] Confirmed current test files are already substantial (lexer ~715 KB, object tests ~1.44 MB combined, parser ~2.00 MB, VM tests ~5.79 MB); maintain the existing file grouping and avoid new test files.
+- [ ] Obtain an executable checkout of the exact `main` revision and run `go test ./... -json -timeout=300s` followed by `./coverage.sh`; record exact per-package totals and uncovered source blocks.
+- [ ] Use measured profiles—not textual symbol scans—to identify any remaining branches and add only targeted tests in the existing seven files until lexer/object/parser/vm each report exactly 100.0%.
+- [ ] Execute the six 30-second Tier-1 fuzz campaigns on one clean immutable revision after coverage closure.
+- **Progress: 5/8 (62.5%).** Static source inventory and target-body audit complete; runtime suite, actual coverage measurement, targeted gap closure, and fuzz execution remain blocked because this environment has no repository checkout and exposes no non-CI command runner. CI ignored.
+- No source/test code changed; no new test files. No runtime test/coverage/fuzz result or coverage percentage is claimed.
