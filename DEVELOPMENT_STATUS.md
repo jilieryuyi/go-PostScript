@@ -10887,3 +10887,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] BT-06 规范矩阵已补充该测试证据；无生产代码修改、无新测试文件。
 - [ ] 等待用户本地全量测试反馈。
 - Plan: `docs/plans/2026-12-24-binary-string-length-increment-3503.md`。
+
+
+## Increment 3503 — COMPLETED / 100%
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；type 142 全部 256 种长度值、type 143/144 关键 16-bit 长度边界均通过。
+- BT-06 已纳入长度域、大小端和载荷截断证据；该完成度仅针对 Binary String 长度审计，不代表整体解析覆盖率。
+
+## Increment 3504 — IN PROGRESS / 80%
+- [x] 对照 PLRM §3.14.1 / Appendix F 核对 type 145/146 单字节索引域：0–255；标准表分配 0–225，226–255 未分配。
+- [x] 新增 `TestLexBinarySystemNameIndexByteDomainExhaustive`，对 type 145/146 各自穷举256个索引。
+- [x] 验证无 resolver 时所有索引保留为 `EncodedSystemName`；有 PLRM resolver 时已分配索引解析、未分配索引拒绝。
+- [x] 验证 literal/executable 名称属性和后续 token 连续性；BT-07 规范矩阵已更新。
+- [x] 无生产代码修改、无新测试文件、无新增依赖。
+- [ ] 等待用户本地全量测试反馈。
+- Plan: `docs/plans/2026-12-24-binary-system-name-index-increment-3504.md`。
