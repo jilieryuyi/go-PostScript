@@ -753,7 +753,7 @@ func binaryNumeric(context *ExecutionContext, operation string, integerResult bo
 	l, lok := numeric(left)
 	r, rok := numeric(right)
 	if !lok || !rok {
-		return fmt.Errorf("vm: numeric operator requires integer or real operands")
+		return postScriptLanguageError(ErrTypeCheck, "vm: numeric operator requires integer or real operands")
 	}
 	var result float64
 	switch operation {
@@ -792,7 +792,7 @@ func operatorDiv(c *ExecutionContext) error {
 	}
 	r, ok := numeric(right)
 	if !ok {
-		return fmt.Errorf("vm: div requires integer or real operands")
+		return postScriptLanguageError(ErrTypeCheck, "vm: div requires integer or real operands")
 	}
 	if r == 0 {
 		return postScriptLanguageError(ErrUndefinedResult, "vm: division by zero")
@@ -4552,7 +4552,7 @@ func integerDivisionOperator(c *ExecutionContext, operator string) error {
 		return err
 	}
 	if leftObject.Kind != object.IntegerKind || rightObject.Kind != object.IntegerKind {
-		return fmt.Errorf("vm: %s requires two integers", operator)
+		return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: %s requires two integers", operator))
 	}
 	left, err := integerOperand(leftObject, operator)
 	if err != nil {
