@@ -10794,3 +10794,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Completion: implementation 100%; increment 80% pending execution.
 - Code commit: `01382c4d247c175675317eef5119b8ef95079303`.
 - Plan: `docs/plans/2026-12-24-bos-record-tag-byte-domain-increment-3520.md`.
+
+
+## Validation acceptance — Increments 3517–3519
+- [x] User-reported local command `go test ./... -count=1 -v -timeout 300s` passed.
+- [x] Increments 3517 (normal-header count domain), 3518 (extended-header count domain), and 3519 (normal-header total-size domain) accepted.
+- [x] No rerun; CI ignored.
