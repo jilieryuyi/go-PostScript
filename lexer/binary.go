@@ -463,6 +463,11 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 	if topCount <= 0 {
 		return nil, fmt.Errorf("top-level object count must be non-zero")
 	}
+	// Validate the first record's reserved byte before any header/record
+	// boundary processing. A Tag is legal only for a single top-level object.
+	if topCount > 1 && len(payload) >= 2 && payload[1] != 0 {
+		return nil, fmt.Errorf("object 0 has non-zero unused tag byte")
+	}
 	if totalSize < len(payload) {
 		return nil, fmt.Errorf("sequence length is smaller than payload")
 	}
@@ -491,12 +496,6 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 	}
 	if topCount > len(payload)/8 {
 		return nil, fmt.Errorf("top-level object count exceeds sequence bounds")
-	}
-	// The structured-output Tag exists only for a one-object top-level array.
-	// Reject a nonzero first-record reserved byte before discovering the
-	// object-record boundary, which may otherwise be affected by string offsets.
-	if topCount != 1 && payload[1] != 0 {
-		return nil, fmt.Errorf("object 0 has non-zero unused tag byte")
 	}
 	// The object-record area is contiguous and ends at the earliest string or
 	// name payload offset. When there are no strings, it extends to token end.
