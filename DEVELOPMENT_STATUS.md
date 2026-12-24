@@ -11198,3 +11198,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Covers 16 accepted decimal-real spellings and 18 malformed near-misses; checks numeric/name classification, decoded values, source spans, following integer and EOF.
 - No production code changes and no new test file.
 - Await user local full-suite feedback. CI ignored.
+
+
+## Increment 3543 — VERIFIED / 100%
+- User reported the latest-main full `go test ./... -count=1 -v -timeout 300s` passed; this validates the 28,900 adjacent-digit-pair matrix and consolidated literal-string fixtures. No duplicate test run; CI ignored.
+
+## Increment 3544 — VERIFIED / 100%
+- User reported the latest-main full test suite passed, including the literal-string escape and raw-CR normalization corrections. No duplicate test run; CI ignored.
+
+## Increment 3545 — VERIFIED / 100%
+- User reported the latest-main full test suite passed, including all 34 decimal-real grammar boundary cases. No duplicate test run; CI ignored.
+
+## Increment 3546 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexRadixDigitDomainExhaustive` to existing `lexer/lexer_test.go`.
+- Covers all 35 supported bases × 36 alphanumeric digit values (1,260 combinations), plus out-of-range bases; checks numeric/name classification, value, source span, following token and EOF.
+- No production changes or new test file. Await user local full-suite feedback; CI ignored.
