@@ -89478,11 +89478,12 @@ func TestAtanUndefinedResultIsClassifiedAndInstalledInErrordict(t *testing.T) {
 
 func TestMarkOperatorsClassifyUnmatchedMark(t *testing.T) {
 	tests := []struct {
-		name string
-		run  func(*ExecutionContext) error
+		name      string
+		run       func(*ExecutionContext) error
+		wantError string
 	}{
-		{name: "cleartomark", run: operatorClearToMark},
-		{name: "counttomark", run: operatorCountToMark},
+		{name: "cleartomark", run: operatorClearToMark, wantError: "vm: cleartomark has no matching mark"},
+		{name: "counttomark", run: operatorCountToMark, wantError: "vm: counttomark has no matching mark"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -89496,6 +89497,9 @@ func TestMarkOperatorsClassifyUnmatchedMark(t *testing.T) {
 			}
 			if !errors.Is(executeErr, ErrUnmatchedMark) {
 				t.Fatalf("operator error %v does not wrap ErrUnmatchedMark", executeErr)
+			}
+			if executeErr.Error() != test.wantError {
+				t.Fatalf("operator diagnostic = %q, want %q", executeErr.Error(), test.wantError)
 			}
 			if got, ok := PostScriptErrorName(executeErr); !ok || got != "unmatchedmark" {
 				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want unmatchedmark, true", executeErr, got, ok)
