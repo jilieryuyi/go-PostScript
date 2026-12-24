@@ -13516,3 +13516,12 @@
 - 保留第 34–60 个 27 个测试入口、每个用例目标值和序数、21 次外围迭代及所有 OperandStack/ExecutionStack/backing slot/context 清理断言。
 - 静态核验：共享 helper 仅剩一个定义，27 处调用均匹配统一签名；删除旧 helper 6,383 bytes；未新增测试文件。
 - 本轮没有运行 Go 测试，状态仍为 VALIDATION PENDING，等待用户重跑；CI 结果忽略。
+
+
+## 2026-12-24 — Increment 3464 follow-up：修复 object 转换测试的 ASCII true 预期
+- 用户反馈 object.TestConvertPreservesObjectKindsAndAttributes 报 object 2 kind = name, want boolean。
+- 该失败是测试预期未随 Lexer PLRM §3.2.2 修正同步更新：ASCII `true` 是 executable Name，标准系统字典负责将名称解析为 Boolean 值；不能在扫描/对象转换阶段伪装成 Boolean token。
+- object/object.go 的 atomKind 已正确将 lexer.Name 转为 NameKind、lexer.Boolean 转为 BooleanKind，故不改生产逻辑。
+- 更新 object/object_test.go 的 kind 期望为 NameKind，并增加 ASCII true 的 Value 和 Executable 属性断言；未新增文件。
+- 复核当前 main 的 vm/vm_test.go：共享 helper 只有一个定义（第 88230 行），先前重复声明和三/五参数不匹配诊断来自旧版本输出。
+- 未运行 Go 测试；状态 VALIDATION PENDING，等待用户重跑；CI 忽略。
