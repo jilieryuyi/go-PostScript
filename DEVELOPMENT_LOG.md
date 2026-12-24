@@ -13525,3 +13525,11 @@
 - 更新 object/object_test.go 的 kind 期望为 NameKind，并增加 ASCII true 的 Value 和 Executable 属性断言；未新增文件。
 - 复核当前 main 的 vm/vm_test.go：共享 helper 只有一个定义（第 88230 行），先前重复声明和三/五参数不匹配诊断来自旧版本输出。
 - 未运行 Go 测试；状态 VALIDATION PENDING，等待用户重跑；CI 忽略。
+
+
+## 2026-12-24 — Increment 3464 follow-up：修复 overflow recovery 对 true 的旧 token 预期
+- 用户反馈 lexer 的 CRLF 溢出恢复测试仍期待 Boolean，实际扫描结果为 Name("true")。
+- 更新 lexer/lexer_test.go：测试名从 crlf-overflow-before-boolean 改为 crlf-overflow-before-executable-name，恢复 token 期望改为 Name、值 "true"；保留原始文本、源码 span、CRLF 位置、overflow cursor 与后续 EOF 检查。
+- 复核 object/object_test.go 当前 main 已在前一提交更新为 NameKind + Executable=true；本轮用户日志中的 object want boolean 与当前 main 文件不一致，判断为本地未同步旧版本，不修改生产转换逻辑。
+- 复核 vm/vm_test.go 当前 main 仅有一个共享 helper 定义。
+- 未运行测试，仍为 VALIDATION PENDING；请同步 main 后重跑，CI 忽略。
