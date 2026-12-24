@@ -216,3 +216,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add evidence-driven tests only in the existing module test files until each package reports exactly 100.0%.
 - [ ] Execute the six Tier-1 fuzz campaigns on one clean, immutable main revision.
 - **Progress: 3/6 (50%).** No coverage or fuzz runtime evidence was available in this increment; no CI results used.
+
+## Increment 3697 — user-reported full-suite regression checkpoint
+- [x] Confirm the active target remains the repository `main` branch; inspected HEAD before this documentation update: `2005a46acf258080c5c5dce310602e5ce5f6cd7d`.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` completed with all tests passing.
+- [x] Keep this result classified as user-reported ordinary-suite regression evidence; do not treat it as an independently executed command, statement-coverage measurement, or mutation-fuzz campaign.
+- [ ] Obtain an executable checkout and measure statement coverage independently for lexer, object, parser, and vm; use uncovered source blocks to drive tests in the existing module test files.
+- [ ] Reach exactly 100.0% statement coverage in each of the four language packages.
+- [ ] Execute and record all six Tier-1 mutation fuzz campaigns on one clean, immutable `main` revision.
+- **Progress: 3/6 (50%).** Regression checkpoint recorded; coverage and mutation-fuzz execution remain open. CI results ignored.
