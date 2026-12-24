@@ -23025,3 +23025,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add focused early-header boundary cases for representative unsupported representation bytes in the existing vm/vm_test.go.
 - [ ] Await user-reported go test ./... -json -timeout=300s on the latest main revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.**
+
+
+## Increment 3616 — Invalid homogeneous-array header boundary regression
+- Status: IMPLEMENTED / 90%; awaiting local validation feedback.
+- Fixed the regression expectation: an unsupported type-149 representation is rejected after its representation byte, so the two count bytes remain unread.
+- Retained the complete fixture for direct `parseOneTokenSource` rejection and asserted the exact unread suffix from file-form `token`.
+- Reused `vm/vm_test.go`; no production change and no new test file.
+- Plan: `docs/plans/2026-12-24-vm-invalid-homogeneous-array-header-boundary-increment-3616.md`.
+- CI results intentionally ignored.
