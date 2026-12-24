@@ -11419,3 +11419,8 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Initial GitHub search found only implementation/highlighting references, not a qualifying external PS/EPS document with native BOS bytes and verifiable redistribution rights.
 - CORPUS-03 and BOS-10 remain open; generated Ghostscript vectors remain reference vectors, not corpus evidence.
 - Next: broaden provenance-aware search; if unsuccessful, document the evidence gap and resume PLRM requirement closure.
+
+
+### Increment 3563 search update
+- Extended the search to official Ghostscript source/docs and PLRM Third Edition §3.14. Found BOS writer/scanner implementation references but no independently authored, redistributable native-BOS PS/EPS document.
+- PLRM's machine-generation/archival guidance explains the likely scarcity; it does not satisfy CORPUS-03. Search remains open; no corpus fixture added.
