@@ -11369,3 +11369,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Reused `lexer/lexer_test.go`; no production changes or new test files.
 - Test commits: `4941d98caf446e0f96806fb6fef68b5cb7a5d753`, `dd3b03ff1db5c9e02345d02d1075f89f588070c1`.
 - Await user local full-suite feedback; CI ignored.
+
+
+## Increment 3560 — IMPLEMENTED / VALIDATION PENDING
+- Added TestLexLiteralStringEscapeByteDomainExhaustive in the existing lexer/lexer_test.go: all 256 possible bytes immediately following a backslash, including special escapes, octal-leading bytes, line continuations, delimiters, high bytes, and unknown escapes.
+- Added TestLexLiteralStringOctalEscapeLengthAndContinuationPositions: one/two/three-digit octal decoding, fourth-digit boundary, 0xff truncation boundary, and LF/CR/CRLF continuation source-line tracking.
+- Static review found no production defect; no production code changed and no new test file.
+- Await user local full-suite feedback. CI ignored.
+- Plan: docs/plans/2026-12-24-literal-string-escape-byte-domain-increment-3560.md.
