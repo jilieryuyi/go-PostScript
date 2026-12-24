@@ -10714,6 +10714,6 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 代码提交：`96e8834`、`e22c0aa`。
 
 ## Increment 3492 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%
-- binaryNumeric 的 NaN 结果分类为 undefinedresult，无穷结果分类为 rangecheck；诊断文本分别为 `vm: numeric result is undefined` 与 `vm: numeric result out of range`。
-- 既有 `vm/vm_test.go` 增加两种边界回归，验证错误链、分类名称、诊断和两个 operand 均保留；未新增测试文件。
+- binaryNumeric 的实数运算无穷结果分类为 rangecheck，诊断文本为 `vm: numeric result out of range`；NaN/Inf 操作数仍由 numeric() 的有限输入检查拒绝。
+- 既有 `vm/vm_test.go` 增加 add/sub/mul/div 四种实数溢出回归，验证错误链、分类名称、诊断和两个 operand 均保留；未新增测试文件。
 - 本轮完成静态审查，等待用户最新 main 全量 Go 测试反馈；CI 忽略。
