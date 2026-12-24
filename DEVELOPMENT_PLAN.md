@@ -23271,3 +23271,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep all fixes in the existing `vm/vm_test.go`; no new test file.
 - [ ] Await user-reported `go test ./... -json -timeout=300s` after this compile fix; CI ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 95%.**
+
+
+## Increment 3646 follow-up — truncated delimiter byte-slice compile fix
+- [x] Fix the final `append([]byte, string)` compile error in the truncated composite input generator by expanding the delimiter string as bytes.
+- [x] Re-audit all three composite scanner regressions for `lexer.Position.Offset` comparisons; no direct `Position`-to-`int` comparisons remain in these functions.
+- [ ] Await fresh user-reported `go test ./... -json -timeout=300s` for the latest main commit; CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 98%.**
