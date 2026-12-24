@@ -14634,3 +14634,12 @@
 - Confirms Array slice writes remain aliased to parent storage while the full-slice expression clips capacity and prevents append from corrupting elements beyond the view.
 - No production code changes and no new test files.
 - Increment 3630 status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
+
+
+## 2026-12-24 — Increment 3630 verified; Increment 3631 added
+
+- User reports go test ./... -json -timeout=300s passed completely on current main; Increment 3630 marked VERIFIED / 100%.
+- Added TestArrayViewAccessModesAndBackingStorage to existing object/object_test.go.
+- Covers ReadWrite, ReadOnly, ExecuteOnly, and NoAccess constructor modes, permission checks, shared caller-owned storage, and invalid access rejection.
+- No production code changes and no new test files.
+- Increment 3631 status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
