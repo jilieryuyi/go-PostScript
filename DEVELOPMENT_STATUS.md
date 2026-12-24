@@ -508,3 +508,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close only measured gaps in the existing seven test files; reach 100.0% statement coverage independently in lexer/object/parser/VM.
 - [ ] Run all six Tier-1 fuzz campaigns on one clean immutable revision.
 - **Progress: 5/8 (62.5%).** Static inventory complete; runtime tests, measured coverage, gap closure, and fuzz campaigns remain blocked by the lack of an executable checkout/non-CI Go runner. No coverage percentage or runtime success claimed. CI ignored.
+
+
+## Increment 3727 — latest-main continuation checkpoint
+- [x] Reconciled starting `main` SHA: `87746e44217f118436c054db2e37ffb6b12f5716`.
+- [x] Confirmed the coverage acceptance criteria remain 100.0% statement coverage independently in lexer, object, parser, and vm.
+- [x] Reconciled development plan and log; preserved the existing seven-file module test layout.
+- [x] Confirmed no non-CI Go command runner or executable checkout is available in this session.
+- [ ] Execute the requested full Go test command and `./coverage.sh` on one runnable, immutable main revision.
+- [ ] Close only measured uncovered statement ranges using tests in existing package test files; verify 100.0% in all four packages.
+- [ ] Execute and record all six Tier-1 fuzz campaigns after coverage closure.
+- **Progress: 4/7 (57.1%).** Documentation and acceptance-gate reconciliation complete. Runtime tests, real coverage profiles, test-gap closure, and fuzzing remain pending due to the execution boundary. No source/test changes or coverage percentage claimed. CI ignored.
