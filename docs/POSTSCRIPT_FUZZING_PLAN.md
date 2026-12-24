@@ -109,3 +109,5 @@ The declarations remain in the existing consolidated module test files. No new t
 
 ## User full-suite checkpoint — current main after Increment 3663
 The user reports `go test ./... -json -timeout=300s` passed. Accept this as validation of the ordinary suite and registered fuzz seed corpora on the tested revision. This does not count as any of the six mutation-driven 30-second Tier-1 campaigns above. Keep all six campaign records pending until actual sequential runs record commit, Go version, platform, elapsed time, execution counts and corpus findings. CI results are ignored.
+## Full-suite checkpoint — Increment 3665
+The user again reports `go test ./... -json -timeout=300s` passed. This is accepted as the ordinary suite/seed-corpus checkpoint only. It is not evidence that mutation fuzzing has run and does not close any of the six Tier-1 campaign records. CI results remain excluded.
