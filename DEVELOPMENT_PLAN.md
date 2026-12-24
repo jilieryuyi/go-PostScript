@@ -408,3 +408,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute all six Tier-1 fuzz campaigns on one clean immutable revision.
 - **Progress: 3/6 (50%). Status: CURRENT HEAD AND TEST LAYOUT RECONCILED; REQUESTED COMMAND ATTEMPTED BUT CANNOT START WITHOUT CHECKOUT.**
 - No production/test source changes. No coverage or fuzz result is claimed. CI results ignored.
+
+
+## Increment 3714 — coverage gate and source-scope audit
+- [x] Re-read the current `coverage.sh` from `main`: it first runs the uncached full suite, then independently runs `go test -coverprofile` and `go tool cover -func` for `./lexer`, `./object`, `./parser`, and `./vm`; each must report exactly `100.0%`.
+- [x] Confirmed failure diagnostics include functions below 100% and uncovered source-block ranges, which are the required evidence for the next test additions.
+- [x] Re-read the prior scope audit: these four packages are the implementation-package coverage target; the existing seven test files are sufficient organizationally.
+- [x] Confirmed the last exact Go test attempt cannot discover packages because no repository checkout/module is present in the execution environment. Do not substitute CI results or infer coverage.
+- [ ] Acquire an executable checkout of current `main`; run the user's exact `go test ./... -json -timeout=300s` and the repository's `./coverage.sh`.
+- [ ] Use only actual uncovered-block output to add focused tests in existing package test files; rerun the package gates until all four report 100.0%.
+- [ ] Run and record all six Tier-1 fuzz campaigns after coverage closure, on one immutable revision.
+- **Progress: 4/7 (57.1%). Status: COVERAGE ACCEPTANCE AND DIAGNOSTIC WORKFLOW AUDITED; EXECUTION/MEASUREMENT STILL BLOCKED BY ABSENT CHECKOUT.**
+- No source/test changes; no new test files; no coverage or fuzz success claimed. CI results ignored.
