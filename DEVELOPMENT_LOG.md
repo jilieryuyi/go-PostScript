@@ -14449,3 +14449,11 @@
 - Added all 256 one-byte string length cases and a 258-byte payload check for both big-endian type 143 and little-endian type 144.
 - Fixed-width frame boundaries are checked one byte before and exactly at completion. All tests remain in existing `vm/vm_test.go`.
 - Validation pending user report. CI ignored.
+
+
+## 2026-12-24 — Increment 3614 validation feedback and fixture correction
+
+- User-reported full-suite run identified one failing test: TestTokenFileInvalidBinaryPayloadStopsAtFrameBoundary/invalid_homogeneous_array_representation.
+- Root cause: the fixture used representation byte 2, which is valid according to Lexer scanBinary (32-bit big-endian fixed-point, scale 2); the test incorrectly expected an error.
+- Changed the fixture to representation byte 50, which is genuinely invalid. Production code is unchanged.
+- Increment 3614 remains IMPLEMENTED / VALIDATION PENDING until a fresh full-suite pass is reported. CI ignored.
