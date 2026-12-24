@@ -10662,3 +10662,10 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Local executable checkout remains blocked: `git clone --depth 1 https://github.com/jilieryuyi/go-PostScript.git` failed with DNS resolution error for `github.com`.
 - [ ] Consequently, `sh -n`, `./coverage.sh`, six fuzz campaigns, and local `go test` were not run. Do not infer execution results from GitHub Actions; CI ignored.
 - **Status: SOURCE/MANIFEST AUDIT COMPLETE; RUNTIME COVERAGE AND FUZZ EVIDENCE BLOCKED.** No package coverage percentage claimed; no production/test source changes.
+
+
+### User-reported regression checkpoint — 2026-12-25
+- [x] User reports executing `go test ./... -json -timeout=300s` with all tests passing.
+- [x] Record this as a user-reported full-suite pass; it is not independently executed or verified in this assistant runtime.
+- [ ] Still run `sh -n coverage.sh`, `./coverage.sh`, and all six Tier-1 fuzz campaigns on an executable checkout.
+- **Status: FULL-SUITE PASS (USER-REPORTED) / COVERAGE UNMEASURED / FUZZ NOT RUN.** CI ignored.
