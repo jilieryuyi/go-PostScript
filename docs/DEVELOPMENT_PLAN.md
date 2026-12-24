@@ -10296,8 +10296,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 
 
 ## Increment 3514 — BOS immediately-evaluated name length boundaries
-- [x] User reported latest main full suite passed; no repeat execution.
-- **Status: VERIFIED / 100%.**
+- [ ] The post-correction retest repeated the same 16 positive-length failures; validation is not accepted until the test runs against the corrected main commit.
+- **Status: IMPLEMENTED / REGRESSION REPRODUCTION PENDING / VALIDATION PENDING / 80%.**
 
 ## Increment 3515 — Exhaustive BOS immediately-evaluated name length domain
 - [x] Add exhaustive signed 16-bit Type 6 name-length coverage to existing `lexer/lexer_test.go`.
