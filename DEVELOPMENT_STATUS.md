@@ -2,8 +2,8 @@
 
 ## Current repository
 - Branch: `main`
-- HEAD before this documentation update: `62187737036bb1107b30a514790601ca9a247e5d`
-- Latest documentation repair commit: `37e0c6e2113e6a55dbb5e4d373faa1e557a4965c`
+- Latest verified `main` HEAD: `e8019fb5b6b8d7ccd80bb23b2dc1c29fcb855858`
+- This update includes the restored fuzzing procedure, prioritized coverage plan, and appended development log.
 - Overall language-package statement coverage: **not currently measured**; 100% is not claimed.
 
 ## Increment 3677 — fuzz corpus preservation guard
