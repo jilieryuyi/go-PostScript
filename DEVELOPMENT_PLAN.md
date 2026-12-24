@@ -21836,5 +21836,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在既有 `vm/vm_test.go` 集中覆盖 sqrt、atan、exp 的 NaN/Inf 操作数，验证 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性。
 - [x] 保留 malformed numeric payload 的原有宿主错误行为，不将其误分类为语言 rangecheck。
 - [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；不参考 CI 结果。
-- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- [x] 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
+- **状态：VERIFIED / 100%。**
 - 计划：`docs/plans/2026-12-24-vm-math-nonfinite-operands-rangecheck-increment-3493.md`。
+
+
+## Increment 3494 — index/roll 非整数操作数 typecheck 分类
+- [x] 将 `index` 的非整数索引操作数分类为 `ErrTypeCheck`，保留诊断文本。
+- [x] 将 `roll` 的两个非整数操作数分类为 `ErrTypeCheck`，保留诊断文本。
+- [x] 在既有 `vm/vm_test.go` 覆盖 index 与 roll 的错误操作数位置，验证 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性。
+- [x] 保持 malformed integer payload 的原有宿主错误路径不变，避免扩大 `integerOperand` 的全局行为影响。
+- [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；忽略 CI。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- 计划：`docs/plans/2026-12-24-vm-index-roll-typecheck-increment-3494.md`。
