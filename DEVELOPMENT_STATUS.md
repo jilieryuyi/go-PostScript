@@ -49,3 +49,13 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Execute all six Tier-1 mutation campaigns on one immutable revision and record results.
 - **Progress: 2/5 (40%).**
 - This environment's GitHub connector can inspect/update repository text but cannot execute the repository's Go commands; no local test, coverage, or fuzz execution is claimed. The reported pass does not establish 100% coverage. CI ignored.
+
+
+## Increment 3681 — coverage-gate execution preflight
+- [x] Reconfirmed current inspected main source HEAD before documentation updates: `7cd187a67cb39ef139ca2c2bc0b96fd04767feae`.
+- [x] Audited `coverage.sh`: full suite plus independent 100.0% statement-coverage gates for lexer, object, parser, and vm; uncovered functions/source blocks are printed on failure.
+- [x] Audited `fuzz-tier1.sh`: six sequential 30-second campaigns, clean main checkout, same HEAD throughout, and preservation of generated fuzz corpus files.
+- [ ] Obtain a Go-enabled checkout of the exact revision, execute `./coverage.sh`, and record all four totals plus uncovered blocks.
+- [ ] Execute and record all six Tier-1 mutation campaigns on one immutable revision.
+- **Progress: 3/5 (60%). Status: PREFLIGHT COMPLETE; COVERAGE AND FUZZ EXECUTION PENDING.**
+- Runtime check: Go `go1.23.2 linux/amd64` is installed, but there is no repository checkout in the container and `github.com` DNS resolution is unavailable. No independent Go test, coverage, or mutation-fuzz execution is claimed. No coverage percentage is claimed; CI ignored.
