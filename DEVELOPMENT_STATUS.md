@@ -11877,3 +11877,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Increment 3631 (ArrayView access modes/backing storage) and Increment 3640 (exhaustive `accessCanRestrict` transition matrix) are recorded VERIFIED / 100% based on this result.
 - Increment 3640 covers all 25 transitions across ReadWrite, ReadOnly, ExecuteOnly, NoAccess, and an out-of-range Access value, independently validating read/write/execute permission monotonicity.
 - CI results are ignored. No additional test files were introduced; tests remain grouped in `object/object_test.go`.
+
+
+## Increment 3641 — PostScript token delimiter byte-domain coverage
+- Added exhaustive 0x00–0xff classification coverage for `isPostScriptTokenDelimiter`, asserting PostScript whitespace, ASCII delimiters, Binary Token introducers, and ordinary bytes.
+- Reused existing `vm/vm_test.go`; no production change and no new test file.
+- Plan: docs/plans/2026-12-24-vm-token-delimiter-byte-domain-increment-3641.md.
+- Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
