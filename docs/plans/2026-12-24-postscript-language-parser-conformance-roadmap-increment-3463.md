@@ -99,3 +99,11 @@
 - Binary Boolean token 保持 Boolean，不改变 BOS 解码行为。
 - 当前仅静态核验，Go 测试待反馈；Increment 3464 状态为 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。
 - 下一步仍按计划：收到本增量测试反馈后进入 Increment 3465 Parser 语法与 AST 矩阵审计。
+
+
+## 2026-12-24 — 路线图执行进展更新
+- Increment 3464：Lexer PLRM §3.2 审计已完成并由用户全量 Go 测试反馈验证；ASCII true/false 作为 executable Name，Binary Boolean 保持 Boolean。
+- Increment 3465：Parser Chapter 3 语法/AST 契约矩阵已完成；未发现需要生产代码修复的已证实语法缺陷。归档：docs/plans/2026-12-24-parser-chapter3-ast-contract-audit-increment-3465.md。
+- Increment 3466：BOS PLRM §3.14 编码静态审计已完成；记录 147/148 unsupported、native-real ABI 互操作边界和资源预算限制。归档：docs/plans/2026-12-24-bos-plrm314-conformance-audit-increment-3466.md。
+- 上述阶段均依据用户反馈的 go test ./... -count=1 -v -timeout 300s 全量通过记录，不重复运行测试；CI 忽略。
+- 下一步：Increment 3467 建立真实 PS/EPS/BOS 样例集和可复现验证流程，严格区分真实样例与人工构造边界 fixture。
