@@ -22117,3 +22117,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported local full-suite result for the latest main source. Do not use CI results and do not claim validation yet.
 - **Status: IMPLEMENTED / FIXTURE CORRECTION COMMITTED / LOCAL VALIDATION PENDING.**
 - Next: after local validation, continue PLRM §3.2/§3.14 closure audit; prioritize any reproducible language-conformance defect over further synthetic test-volume growth.
+
+
+## Increment 3544 — Literal-string escape semantics regression repair
+- [x] Corrected `TestLexNestedStringAndLineContinuation`: escaped letters `n`/`r` are data escapes; only backslash followed by physical LF, CR, or CRLF is a line continuation.
+- [x] Added explicit table cases for all five spellings in the existing lexer test file; no new test file.
+- [x] Corrected `TestLexEveryStringEscape` expectation: a raw CR inside a PostScript literal string normalizes to LF, so the decoded prefix is LF, LF, TAB rather than LF, CR, TAB.
+- [ ] Await user's local `go test ./... -count=1 -v -timeout 300s` result. No CI evidence used; do not mark VERIFIED yet.
+- **Status: TEST FIXES COMMITTED / LOCAL VALIDATION PENDING.**
+- Next: once validated, resume the LanguageLevel 3 lexical conformance audit; investigate production code only if an independent spec-based case reproduces a defect.
