@@ -18354,3 +18354,96 @@ func TestLexRadixCandidateMustEndBeforeNameBytes(t *testing.T) {
 		})
 	}
 }
+
+
+// Increment 3556: exercise the decimal integer/real grammar as a cross-product
+// of optional signs, mantissa shapes, and exponent spellings.
+func TestLexDecimalGrammarCrossProduct(t *testing.T) {
+	signs := []string{"", "+", "-"}
+	mantissas := []struct {
+		text string
+		real bool
+	}{
+		{text: "0"}, {text: "00"}, {text: "1"}, {text: "01"},
+		{text: ".0", real: true}, {text: "0.", real: true},
+		{text: "0.0", real: true}, {text: "1.", real: true},
+		{text: ".1", real: true}, {text: "1.0", real: true},
+	}
+	exponents := []struct {
+		text string
+		real bool
+	}{
+		{text: ""}, {text: "e0", real: true}, {text: "E00", real: true},
+		{text: "e+1", real: true}, {text: "E-01", real: true},
+	}
+	for _, sign := range signs {
+		for _, mantissa := range mantissas {
+			for _, exponent := range exponents {
+				source := sign + mantissa.text + exponent.text
+				wantKind := Integer
+				if mantissa.real || exponent.real {
+					wantKind = Real
+				}
+				t.Run(fmt.Sprintf("%q", source), func(t *testing.T) {
+					if !numericSyntax(source) {
+						t.Fatalf("numericSyntax(%q) = false, want true", source)
+					}
+					value, ok := parseNumber(source)
+					if !ok {
+						t.Fatalf("parseNumber(%q) failed", source)
+					}
+					switch wantKind {
+					case Integer:
+						if _, ok := value.(int64); !ok {
+							t.Fatalf("parseNumber(%q) = %#v (%T), want int64", source, value, value)
+						}
+					case Real:
+						if _, ok := value.(float64); !ok {
+							t.Fatalf("parseNumber(%q) = %#v (%T), want float64", source, value, value)
+						}
+					}
+					tokens, err := New([]byte(source + " 7")).All()
+					if err != nil {
+						t.Fatalf("All(%q): %v", source, err)
+					}
+					if len(tokens) != 3 || tokens[0].Kind != wantKind ||
+						tokens[0].Text != source || tokens[0].Start.Offset != 0 ||
+						tokens[0].End.Offset != len(source) {
+						t.Fatalf("tokens = %#v, want %s token preserving %q and its exact span", tokens, wantKind, source)
+					}
+					if tokens[1].Kind != Integer || tokens[1].Value != int64(7) || tokens[2].Kind != EOF {
+						t.Fatalf("following tokens = %#v, want Integer(7), EOF", tokens[1:])
+					}
+				})
+			}
+		}
+	}
+}
+
+func TestLexDecimalGrammarMalformedCrossProductRemainsName(t *testing.T) {
+	for _, source := range []string{
+		"", "+", "-", ".", "+.", "-.", "e0", "E+1", ".e1", "1e", "1E+",
+		"1E-", "1e++1", "1e--1", "1e+-1", "1e-+1", "1..", "..1",
+		"1.0.0", "1e1.0", "1.0e1e2", "++1", "--1", "+-1", "-+1",
+	} {
+		if source == "" {
+			continue // Empty input is EOF, not a word.
+		}
+		t.Run(fmt.Sprintf("%q", source), func(t *testing.T) {
+			if numericSyntax(source) {
+				t.Fatalf("numericSyntax(%q) = true, want false", source)
+			}
+			if _, ok := parseNumber(source); ok {
+				t.Fatalf("parseNumber(%q) succeeded, want malformed spelling", source)
+			}
+			tokens, err := New([]byte(source)).All()
+			if err != nil {
+				t.Fatalf("All(%q): %v", source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Value != source ||
+				tokens[0].Text != source || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want complete executable Name(%q), EOF", tokens, source)
+			}
+		})
+	}
+}
