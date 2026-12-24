@@ -60,3 +60,8 @@ The fixture and reference-vector inventory is also maintained in [manifest.json]
 
 
 The reference record begins with `0x01`, so its executable flag (the high bit) is clear. Its integer-object length field is `0`; the integer payload is `42`. The regression expectation follows these encoded bytes rather than interpreting the tag byte as object length.
+
+
+## Native BOS corpus gap — Increment 3563
+
+The Ghostscript 10.05.1 vectors documented above are generated cross-implementation reference vectors, not native external PS/EPS corpus documents. Searches of public GitHub sources, official Ghostscript documentation/source, and PLRM binary-encoding references have not yet identified a redistributable independently authored PS/EPS document containing native BOS token types 128–131. Keep CORPUS-03 open until actual document bytes, immutable provenance, license, hash, and parser assertions are recorded. The PLRM notes that binary encodings are intended for machine-generated programs and that ASCII is preferred for archiving; this provides context for the search difficulty, not a substitute for corpus evidence.
