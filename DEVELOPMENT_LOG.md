@@ -14713,3 +14713,10 @@
 - Fixed assertions to use `eof.Start.Offset` / `eof.End.Offset`; also corrected the remaining string delimiter append expression.
 - Commit: 0bef5120284195ff640f21abc6d7b8d813f1487f.
 - Await user-reported `go test ./... -json -timeout=300s`; CI results ignored.
+
+
+## 2026-12-24 — Follow-up compile fix for truncated composite delimiters
+- User-reported compilation output still included a string-to-byte append error in the truncated composite generator.
+- Fixed the remaining opening-delimiter append to expand the string into bytes; rechecked Position offset assertions in all three scanner regression functions.
+- Commit: `fb834e007e58f2bad0a13da98bddba217d0f80d9`.
+- Full-suite validation remains pending user feedback; CI ignored.
