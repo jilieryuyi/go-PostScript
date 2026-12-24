@@ -23080,3 +23080,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - No production code or new test file.
 - Plan: docs/plans/2026-12-24-parser-special-homogeneous-real-values-increment-3620.md.
 - Status: IMPLEMENTED / 90%; validation pending. CI ignored.
+
+
+## Increment 3621 — Homogeneous-number-array finite-real validation
+- [x] Reconcile the homogeneous-array parser validator with the real-object finite-value invariant.
+- [x] Replace the contradictory NaN/Inf acceptance expectation with explicit rejection cases.
+- [x] Preserve regression coverage for positive and negative zero, Real atom kinds, and source-span propagation.
+- [x] Reuse parser/parser_test.go; no production change or new test file.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` on this revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.**
