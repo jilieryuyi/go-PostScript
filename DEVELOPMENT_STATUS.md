@@ -10757,3 +10757,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - No numeric language parsing percentage is claimed until normative checklist items are reconciled and evidenced.
 - Master plan: docs/POSTSCRIPT_PARSING_100_PERCENT_ROADMAP.md.
 - Next active increment: 3496 — build a traceable normative parsing inventory and reconcile the actual open-item denominator.
+
+
+## Increment 3496 — PLRM 解析规范项清单基线 / AUDIT IN PROGRESS
+- 正在将现有 SYNTAX_SUPPORT 矩阵转为稳定 ID 的规范项清单，追溯 PLRM §3.2、§3.14.1、§3.14.2、实现位置、测试名和证据状态。
+- 本增量先确定适用分母与真实 open gaps，不宣称未经证实的语言解析百分比。
+- 计划：docs/plans/2026-12-24-parsing-requirements-inventory-increment-3496.md。
