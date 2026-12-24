@@ -550,3 +550,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use measured coverage profiles to add only focused cases in the existing seven test files until lexer/object/parser/vm each report 100.0% statement coverage.
 - [ ] Run the six Tier-1 fuzz campaigns sequentially after coverage closure.
 - **Progress: 4/7 (57.1%).** Repository permissions and scripts are reconciled, but source checkout remains blocked by container DNS; runtime tests, coverage measurement, gap closure, and fuzzing are pending. No source/test changes and no coverage percentage claimed. CI ignored.
+
+
+## Increment 3729 — current-main execution boundary revalidation
+- [x] Reconciled the latest inspected main commit: `0491d4149153a742fca5c2f07f2f3a1c7ad51c6c` (latest commit search result; documentation-only).
+- [x] Re-read the active plan, status, and coverage gate. The primary target remains exactly 100.0% statement coverage independently for lexer, object, parser, and vm.
+- [x] Reconfirmed the seven-file consolidated test layout; no additional test files are warranted.
+- [x] Rechecked the execution environment: Go `go1.23.2 linux/amd64` is installed, but the shell starts at `/` with no repository checkout or Go module root.
+- [x] Retried `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main`; it failed before object transfer because this runtime cannot resolve `github.com`.
+- [ ] Obtain an executable checkout of an exact `main` SHA; run `go test ./... -json -timeout=300s` and `./coverage.sh` locally.
+- [ ] Use measured uncovered source blocks to add tests only to the existing module test files until all four packages report 100.0%.
+- [ ] Execute all six Tier-1 mutation fuzz campaigns on one immutable revision after coverage closure.
+- **Progress: 5/8 (62.5%).** Environment and acceptance contract revalidated; actual coverage, test-gap closure, and fuzz execution remain blocked by unavailable checkout/network. No source/test changes, no local test pass or coverage percentage claimed. CI ignored.
