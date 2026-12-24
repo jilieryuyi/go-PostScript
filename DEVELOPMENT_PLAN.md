@@ -23486,3 +23486,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Execute all six 30-second mutation campaigns sequentially on one exact revision and record environment, duration, execution counts, and findings.
 - Plan archive: `docs/plans/2026-12-25-fuzz-target-manifest-reaudit-increment-3662.md`.
 - **Status: TARGET MANIFEST VERIFIED / FUZZ EXECUTION PENDING / 70%.**
+
+### Increment 3663 — coverage gate shell and diagnostic parser validation
+- [x] Reconstruct the current `coverage.sh` and pass `sh -n`.
+- [x] Exercise AWK source-range parsing using representative Go coverprofile lines; confirm correct file and line extraction and zero-count filtering.
+- [x] Accept the user's latest full-suite pass without rerunning it.
+- [ ] Execute `./coverage.sh` on the actual repository to establish independent Lexer and Parser statement coverage and drive any remaining uncovered branches.
+- Plan archive: `docs/plans/2026-12-25-coverage-gate-shell-validation-increment-3663.md`.
+- **Status: SHELL SYNTAX VERIFIED / DIAGNOSTIC PARSER VERIFIED / PACKAGE COVERAGE PENDING / 85%.** CI ignored.
