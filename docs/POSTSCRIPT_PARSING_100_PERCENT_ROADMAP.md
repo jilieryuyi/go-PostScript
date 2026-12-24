@@ -97,3 +97,11 @@
 - Confirmed open evidence gaps: (1) no qualifying native external BOS-containing PS/EPS document; (2) broader independently authored real-world mixed ASCII/Binary Token/BOS documents; (3) corpus manifest/report automation; (4) final normative difference closure.
 - P0 scope/measurement baseline: complete for the defined target and exclusions. P1–P4 have substantial implementation and test evidence, but final conformant promotion remains pending P8 cross-check. P5–P7 remain open on corpus/robustness evidence. P8 is not started.
 - Next active increment: **3497 — native BOS corpus discovery and reproducible fallback**. Keep parser-language conformance above VM operator work until P8 acceptance.
+
+
+## 2026-12-24 — Increment 3497 progress
+
+- Source discovery did not find a qualifying real-world external BOS PS/EPS document; real external BOS count remains 0.
+- Added one independent PSCatLabs/pscat BOS reference vector to the existing Parser test, pinned to upstream commit `cea3fdc0f357480aefc929c267d68c99aa380f58`. This improves cross-implementation evidence but is not a real document corpus sample.
+- The new Parser test has not yet received a user-reported local full-suite result. Do not reuse earlier test feedback for this new change.
+- Increment 3497 is 75% complete for source audit/reference-vector integration; local validation and final corpus status update remain pending.
