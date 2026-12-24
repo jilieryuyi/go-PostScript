@@ -12,7 +12,7 @@ var ErrUndefinedName = errors.New("vm: undefined name")
 
 type classifiedLanguageError struct {
 	message string
-	cause   error
+	causes  []error
 }
 
 func (e *classifiedLanguageError) Error() string {
@@ -26,13 +26,17 @@ func (e *classifiedLanguageError) Unwrap() error {
 	if e == nil {
 		return nil
 	}
-	return e.cause
+	return errors.Join(e.causes...)
 }
 
 // postScriptLanguageError preserves an operator's established diagnostic text
 // while making its standard PostScript error category discoverable via errors.Is.
 func postScriptLanguageError(cause error, format string, args ...any) error {
-	return &classifiedLanguageError{message: fmt.Sprintf(format, args...), cause: cause}
+	return &classifiedLanguageError{message: fmt.Sprintf(format, args...), causes: []error{cause}}
+}
+
+func postScriptLanguageErrorWithCause(cause, underlying error, format string, args ...any) error {
+	return &classifiedLanguageError{message: fmt.Sprintf(format, args...), causes: []error{cause, underlying}}
 }
 
 // PostScriptErrorName reports the standard PostScript error name associated
