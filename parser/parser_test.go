@@ -3342,7 +3342,7 @@ func TestParseUnterminatedCompositePositionsAfterNestedContent(t *testing.T) {
 
 func TestParseRejectsInvalidHomogeneousNumberArrayElements(t *testing.T) {
 	tests := []struct {
-		name  string
+		name        string
 		value       any
 		wantMessage string
 	}{
