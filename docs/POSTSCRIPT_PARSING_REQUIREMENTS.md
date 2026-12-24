@@ -416,3 +416,17 @@ A backslash followed by `n` or `r` decodes to LF or CR data. A backslash immedia
 - User-reported latest-main full-suite pass now validates the two Ghostscript 10.05.1 74-byte mixed-object reference vectors (format 1 big-endian and format 2 little-endian) in `TestParseBinaryObjectSequencePreservesTagMetadata`; no duplicate test run.
 - REFVEC-02 is verified for its stated cross-implementation reference-vector scope. It does not close BOS-10 or CORPUS-03: no native external BOS-containing PS/EPS document has yet been admitted to the corpus.
 - Increment 3563 continues a provenance- and license-aware search. Do not count syntax-highlighting/operator references, implementation code, or generated vectors as native document corpus evidence.
+
+## Increment 3564 — PLRM §3.14.2 BOS semantic-boundary audit
+
+Static traceability review against PLRM Third Edition §3.14.2 and related §3.14.3 semantics:
+
+- Direct-file BOS immediate execution and procedure-body deferral are covered end-to-end by `vm.TestInterpreterExecutesBOSAtTopLevelAndDefersInsideProcedure`.
+- BOS consumed by the `token` file operator is returned as an array object plus the token-success boolean, without executing its contents; stream continuation is covered by `vm.TestTokenFileOperatorBinaryObjectSequenceBoundaries` and `vm.TestTokenFileOperatorBOSByteOrdersAndExtendedHeader`.
+- Lexer object type/executable attribute cross-product coverage exists in `TestLexBinaryObjectSequenceExecutableBitAcrossSupportedObjectTypes` and `TestLexBOSObjectExecutableAttributeMatrix`, across token types 128–131.
+- Top-level tag byte domain 0–255 is covered across all four BOS encodings by `TestLexBinaryObjectSequencePreservesTopLevelTag`; nonzero subsidiary tag bytes are rejected across all four encodings by `TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte`.
+- Parser materialization and name semantics are covered by `TestParseBinaryObjectSequencePreservesExecutableAttributes`, `TestParseBOSArrayExecutableAttributesRemainLocal`, `TestParseSourceBOSDefinedTypesPreserveExecutableAttributeSemantics`, `TestParseBOSResolverMissPreservesEncodedNameSemantics`, and `TestParseBOSResolvedEncodedNamePreservesLiteralFlag`.
+- Responsibility boundary: Lexer/Parser decode and preserve the BOS object graph and attributes; object conversion preserves array identity; VM chooses execution behavior according to whether the object is directly in the executing stream, deferred in a procedure, or returned as data by `token`. Parsing must not eagerly execute BOS contents.
+- No missing assertion was identified in this audit; no redundant tests or production changes were added.
+
+Result: PLRM §3.14.2 semantic-context coverage is VERIFIED by static test-to-requirement traceability. This does not close BOS-10/CORPUS-03, which remain open solely for missing native external BOS-bearing PS/EPS corpus evidence.
