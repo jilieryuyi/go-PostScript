@@ -14823,3 +14823,11 @@
 - Increment 3677 progress: 6/8 (75%). Runner guard, restored procedure, ordinary-suite checkpoint, and shell syntax validation are complete. Six mutation campaigns and measured package coverage remain pending.
 - Increment 3678 remains 0/4 (0%): no measured lexer/object/parser/vm coverage totals are available. No coverage value is inferred from a passing full suite.
 - The scripts were syntax-checked from temporary local copies; the six mutation campaigns and coverage script were not executed. CI ignored.
+
+## 2026-12-25 — repeated full-suite pass checkpoint
+- User again reports `go test ./... -json -timeout=300s` completed with all tests passing.
+- Recorded this as a repeated ordinary-suite and registered fuzz-seed checkpoint; no redundant execution is claimed.
+- Reconfirmed repository HEAD before this documentation update: `dc010bf503de1b21bec4baadbd00891657f94d9b`.
+- Inspected the package source/test inventory through GitHub: existing module test files are already consolidated and extensive. Without a Go-enabled checkout and actual coverprofiles, adding speculative tests would not be coverage-driven.
+- Increment 3677 remains 6/8 (75%); six mutation campaigns and measured coverage remain pending. Increment 3678 remains 0/4 (0%).
+- No CI results used.
