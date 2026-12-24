@@ -91,3 +91,11 @@
 - 最近用户反馈：全量 `go test ./... -count=1 -v -timeout 300s` 曾全部通过；之后出现过执行环境 150 秒超时反馈，需区分外部执行器超时与 Go 测试失败。
 - 目前不能仅凭 Lexer/Parser 语句覆盖率或历史总结给出精确的语言规范兼容百分比。
 - 下一步：执行 Increment 3464 的 Lexer 规范矩阵基线核对，不先改生产代码。
+
+
+## Increment 3464 — Lexer §3.2 审计进展
+- 已完成 Lexer §3.2 静态特性矩阵，归档于 `docs/plans/2026-12-24-lexer-plrm32-conformance-audit-increment-3464.md`。
+- 审计发现 ASCII `true` / `false` 被错误扫描为 Boolean token；已修复为 executable Name，并同步更新 Lexer/Parser 现有测试。
+- Binary Boolean token 保持 Boolean，不改变 BOS 解码行为。
+- 当前仅静态核验，Go 测试待反馈；Increment 3464 状态为 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。
+- 下一步仍按计划：收到本增量测试反馈后进入 Increment 3465 Parser 语法与 AST 矩阵审计。
