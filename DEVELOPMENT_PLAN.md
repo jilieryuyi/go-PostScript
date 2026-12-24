@@ -22349,3 +22349,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **Status: IN PROGRESS / SEARCH AUDIT.**
 - CI ignored; user local test feedback remains the validation source.
 - Plan: `docs/plans/2026-12-24-native-bos-corpus-acquisition-increment-3563.md`.
+
+
+### Increment 3563 search update
+- [x] Search public GitHub code for PostScript BOS writer/operator references and binary-sequence signatures; results were implementation/highlighting sources, not native external documents.
+- [x] Inspect official Ghostscript documentation/source references and PLRM Third Edition §3.14. The PLRM describes binary encodings as machine-generated and ASCII as preferred for archiving; this contextualizes rarity but does not close CORPUS-03.
+- [x] Record negative search evidence and acceptance criteria in `testdata/postscript/README.md` and the Increment 3563 plan.
+- [ ] Continue with archival/public interpreter test suites and inspect candidate bytes and licenses.
+- **Status: IN PROGRESS / NO QUALIFYING CORPUS CANDIDATE FOUND.**
