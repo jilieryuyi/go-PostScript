@@ -13762,3 +13762,11 @@
 - 在既有 vm/vm_test.go 增加 not、bitshift 三个错误位置回归，检查 errors.Is、PostScriptErrorName、精确诊断文本与 operand stack 原子性；不新增测试文件。
 - malformed payload 仍保持原宿主错误语义；本轮静态复核完成，未运行 Go 测试，等待用户最新 main 全量反馈；CI 忽略。
 - 状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。
+
+
+## 2026-12-24 — 语言解析 100% 大阶段规划冻结
+- 明确以 Adobe PLRM Third Edition / PostScript LanguageLevel 3 为 Lexer/Parser 解析目标，区分规范语法项覆盖与 Go 语句覆盖率。
+- 新增 docs/POSTSCRIPT_PARSING_100_PERCENT_ROADMAP.md，定义 P0–P8 阶段、纳入/排除范围、验收标准、当前缺口和增量执行顺序。
+- 当前明确差距包括原生外部 BOS 语料、真实混合编码文件广度、历史矩阵状态统一、最终规范差异审计及可复现语料报告。
+- 将 Lexer/Parser 解析符合性设为最高开发优先级；Increment 3495 保留待用户反馈，不再新增 VM 操作符工作，直到解析 P8 验收或用户明确调整。
+- 不虚构解析覆盖百分比；以规范项逐条具备规范依据、正反测试和通过证据作为 100% 标准。
