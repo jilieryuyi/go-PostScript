@@ -22152,6 +22152,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] For every supported base 2–36, cover the uint64 maximum minus one and the exact uint64 maximum with leading zeroes.
 - [x] Verify two's-complement int64 interpretation, lexer token kind/value, exact source span and following-token/EOF continuity.
 - [x] Add cases to existing `lexer/lexer_test.go`; no production change and no new test file.
+- [x] User-reported local `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- **Status: VERIFIED / 100% WITHIN THE 70-CASE RADIX UINT64 BOUNDARY SCOPE.**
+- Next: continue PLRM §3.2 lexical boundary audit, focusing on radix separator adjacency and token termination around PostScript delimiters/whitespace.
+
+
+## Increment 3548 — Radix-number delimiter adjacency audit
+- [x] Verify a valid radix integer terminates at each PostScript whitespace byte/line ending and at representative structural delimiters, literal-name prefixes, strings, and comments.
+- [x] Verify following token classification and that invalid closing delimiters report their normal lexical errors only after the radix token is returned.
+- [x] Verify adjacent non-delimiter bytes (including #) remain part of the same executable name when the complete spelling is not a valid radix number.
+- [x] Add focused cases to existing `lexer/lexer_test.go`; no production change and no new test file.
 - [ ] Await user local `go test ./... -count=1 -v -timeout 300s` result; no Go tests run here and CI is ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
-- Next: continue PLRM §3.2 lexical boundary audit, focusing on radix separator adjacency and token termination around PostScript delimiters/whitespace.
+- Next: audit radix candidate classification at every delimiter boundary and compare numericSyntax/parseNumber behavior with public lexer recovery.
