@@ -347,12 +347,12 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 	names := operators.Names()
 	// errordict is a standard systemdict entry. Its procedures are ordinary
 	// executable stop procedures; opt-in dispatch runs them on the execution stack.
-	const errorNames = 9
+	const errorNames = 10
 	errordict, err := object.NewDictionary(errorNames)
 	if err != nil {
 		return err
 	}
-	for _, name := range []string{"undefined", "stackunderflow", "stackoverflow", "typecheck", "rangecheck", "invalidaccess", "invalidexit", "dictfull", "undefinedresult"} {
+	for _, name := range []string{"undefined", "stackunderflow", "stackoverflow", "typecheck", "rangecheck", "invalidaccess", "invalidexit", "dictfull", "undefinedresult", "unmatchedmark"} {
 		key := object.Object{Kind: object.LiteralNameKind, Value: name}
 		handler := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{{Kind: object.NameKind, Value: "stop", Executable: true}}}
 		if err := errordict.Put(key, handler); err != nil {
