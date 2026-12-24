@@ -11328,3 +11328,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - No production code change. Existing malformed suffix cases remain Name fallbacks.
 - Test commits: `3f3feb3c4109562e9e6f22eeae891f98996f5767`, `bad50e049345c94c6146be72c48968ff85cbfbe5`.
 - Await user local full-suite validation; CI ignored.
+
+
+## Radix hexadecimal suffix follow-up — VERIFIED
+- User-reported latest-main full test suite passed.
+- Corrected the reported expectation: `16#FFe2` is valid hexadecimal radix syntax (65506); explicit positive tests cover uppercase/lowercase E digits.
+- Test commits: `3f3feb3c4109562e9e6f22eeae891f98996f5767`, `bad50e049345c94c6146be72c48968ff85cbfbe5`.
+
+## Increment 3557 — IMPLEMENTED / VALIDATION PENDING
+- Audited existing numeric conversion tests: decimal integer signed limits and promotion, binary64 tie rounding, maximum finite/overflow midpoint, normal/subnormal boundaries, underflow signed zero, and decimal-real overflow were already extensively covered.
+- Added `TestLexDecimalRealFloat64OverflowMidpoint` to exercise the direct decimal-real `ParseFloat` path at one integer below, exactly at, and one integer above the binary64 overflow midpoint, for both signs.
+- Assertions cover syntax classification, conversion bits or range failure, Lexer Real token/span, following-token preservation, and token-start error position.
+- Reused existing `lexer/lexer_test.go`; no production changes or new test files.
+- Test commit: `52a10f7e417976708567c732f408dcfe6d6a4200`.
+- Await user local full-suite feedback; CI ignored.
