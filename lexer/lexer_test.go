@@ -17846,8 +17846,9 @@ func TestLexRadixNumberDelimiterAdjacency(t *testing.T) {
 		{name: "procedure-start", suffix: "{", nextKind: ProcedureStart},
 		{name: "procedure-end", suffix: "}", nextKind: ProcedureEnd},
 		{name: "literal-name", suffix: "/next", nextKind: LiteralName, nextValue: "next"},
-		{name: "empty-hex-string", suffix: "<>", nextKind: HexString, nextValue: ""},
+		{name: "empty-hex-string", suffix: "<>", nextKind: String, nextValue: ""},
 		{name: "dictionary-start", suffix: "<<", nextKind: DictionaryStart},
+		{name: "dictionary-end", suffix: ">>", nextKind: DictionaryEnd},
 		{name: "unexpected-close-paren", suffix: ")", wantErr: "unexpected ')'"},
 		{name: "unexpected-single-greater-than", suffix: ">", wantErr: "unexpected '>'"},
 	}
