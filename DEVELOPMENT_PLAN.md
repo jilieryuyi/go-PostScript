@@ -91,3 +91,13 @@ CI results remain explicitly excluded.
 - [ ] Execute and record the six Tier-1 mutation campaigns on one immutable revision, preserving generated fuzz corpus files.
 - **Progress: 4/7 (57%). Status: MAIN/PLAN/ENVIRONMENT REVALIDATED; COVERAGE-DRIVEN TESTING AND MUTATION CAMPAIGNS BLOCKED ON EXECUTABLE CHECKOUT.**
 - No production or test source was changed; no numeric coverage or independent Go test result is claimed. CI ignored.
+
+
+## Increment 3685 — coverage and mutation runner contract audit
+- [x] Re-read the current `coverage.sh` from `main`: it runs `go test -count=1 ./...`, then creates independent coverprofiles for `./lexer`, `./object`, `./parser`, and `./vm`, and requires exactly `100.0%` statement coverage in each package.
+- [x] Re-read `fuzz-tier1.sh`: it preflights all six named fuzz targets before execution, pins branch/HEAD, runs each campaign sequentially for 30 seconds with `-parallel=1`, and permits only generated lexer/parser fuzz corpus files as untracked outputs.
+- [ ] Run the coverage gate and capture all four measured package totals plus uncovered source ranges on an executable checkout of the current `main` revision.
+- [ ] Add only measured-gap tests to the existing package test files; re-run the 100% gate.
+- [ ] Run all six Tier-1 mutation campaigns on the same immutable revision and preserve their generated corpus.
+- **Progress: 2/5 (40%). Status: RUNNER CONTRACT AUDITED; EXECUTION STILL BLOCKED BY ABSENT CHECKOUT / GITHUB DNS.**
+- This increment makes no claim of test, coverage, fuzz, or CI success. No source/test code changed. CI ignored.
