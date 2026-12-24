@@ -14548,3 +14548,20 @@
 - Current main already replaces the Parser case with signed-zero preservation plus explicit NaN/Inf rejection, and changes the Lexer expectation to line 3, column 1 for an internal CRLF followed by a separate trailing LF.
 - Confirmed current source contents at HEAD `1f2be3ab59c1796e29d4952ca483b399197cf81c`; the reported assertions do not exist in that revision.
 - No code change made from stale failure evidence. Await a fresh full-suite run on the current main checkout.
+
+
+## 2026-12-24 — Increment 3621–3622 validation feedback
+
+- User reports `go test ./... -json -timeout=300s` passed completely after synchronizing current main.
+- Marked Increment 3621 and Increment 3622 VERIFIED / 100%; this clean run supersedes the earlier stale failure output.
+- CI ignored.
+
+## 2026-12-24 — Increment 3623: atomic token-to-object conversion matrix
+
+- Added TestConvertAtomicTokenKindPayloadMatrix to object/object_test.go.
+- The table covers all supported atomic token kinds, including immediately evaluated names and encoded system names, plus malformed payload types, invalid null/mark payloads, and structural-token rejection.
+- Verifies object kind/value/executable metadata and that invalid input does not return a partial Program.
+- No production change or new test file.
+- Test commit: 0dea89d17025cd9ed13afc43ce13ba65988ed999.
+- Plan: docs/plans/2026-12-24-object-atomic-token-conversion-matrix-increment-3623.md.
+- Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
