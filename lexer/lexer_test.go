@@ -5803,7 +5803,11 @@ func TestLexBinaryObjectSequenceFixedPointScaleDomainExhaustive(t *testing.T) {
 						t.Fatalf("scale %d sequence = %#v", scale, token.Value)
 					}
 					want := float64(math.Float32frombits(0x40000000))
-					if scale > 0 {
+					if scale == 0 && (encoding.tokenType == 130 || encoding.tokenType == 131) {
+						// Native-real BOS variants interpret the four real bytes
+						// in host byte order, independently of integer field order.
+						want = float64(math.Float32frombits(binary.NativeEndian.Uint32(record[4:8])))
+					} else if scale > 0 {
 						want = math.Ldexp(float64(int32(0x40000000)), -scale)
 					}
 					got, ok := sequence.Objects[0].Value.(float64)
