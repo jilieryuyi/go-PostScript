@@ -22826,3 +22826,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Execute the six Tier-1 mutation fuzz targets sequentially (ROBUST-01); normal seed execution is not mutation fuzz.
 - [ ] Keep CORPUS-03 open until a qualifying native external BOS-bearing PS/EPS file with provenance, rights, hash and parser assertions is admitted.
 - Acceptance boundary: all 59 core parser requirement rows have implementation/test mappings; external corpus and fuzz robustness remain separate quality gates.
+
+
+## Increment 3601 — latest full-suite pass and conformance closure
+
+- [x] Accept user's `go test ./... -json -timeout=300s` pass on latest main; do not rerun.
+- [x] Reconcile denominator: 66 traceability rows = 59 core parsing rows + 4 corpus + 2 independent reference-vector + 1 robustness row. Core family breakdown: ASCII 12, Parser 11, Binary Token 13, BOS 18, Mixed/API 5.
+- [ ] Complete final PLRM production-by-production difference audit; record each production/constraint and implementation/test evidence, and add a new stable ID only for a genuinely missing distinct rule.
+- [ ] Admit qualifying externally authored real-world PS/EPS fixtures with provenance, redistribution rights, byte hashes and parser assertions; do not count synthetic or generator-produced BOS vectors as native corpus.
+- [ ] Run and record all six Tier-1 mutation fuzz campaigns on one exact revision before closing ROBUST-01.
+- Acceptance: do not claim 100% language parsing from 59/59 mappings alone; require normative difference audit and corpus acceptance. Keep VM execution semantics outside the syntax denominator.
