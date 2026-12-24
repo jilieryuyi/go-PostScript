@@ -14310,3 +14310,14 @@
 - Confirmed name equality/dictionary-key canonicalization is exact and case-sensitive while ignoring literal/executable attributes. This is semantic uniqueness; Go pointer interning is not required.
 - Identified and recorded a separate interpreter gap: active-dictionary-stack lookup and value substitution for ASCII //name and BOS Type 6 must happen at scan time, without executing the substituted value, even inside deferred procedures. Current parser has no dictionary context and preserves the marker; file-form token also returns the marker. This is not a missing lexical/structural parse rule and does not alter the 59-row core parser denominator.
 - No production or test changes; no redundant test file. Scoped representation audit complete. Next increment continues PLRM §3.14 Binary Token/BOS field and representation audit. CORPUS-03 and ROBUST-01 remain open.
+
+
+## 2026-12-24 — Increment 3604: PLRM §3.14 Binary Token and BOS audit
+
+- Accepted the user's latest go test ./... -json -timeout=300s all-pass report; no duplicate run. CI ignored.
+- Cross-checked Binary Token types 132–149 against PLRM Third Edition §3.14.1 Tables 3.25–3.26 and Figure 3.2. Verified signed integer forms, type-137 selector/scale/width/endian partitions, IEEE/native reals, boolean values, opaque string lengths, encoded system-name indices, type-149 selector partitions/count byte order/element widths/literal-array semantics, and reserved/unassigned type handling.
+- Cross-checked BOS normal and extended headers, total-size semantics, four number-representation variants, 8-byte object records, executable/type bits, unused fields, all assigned object types, signed name-length sentinel, unsigned 32-bit system-name index, string and array offsets, empty-value rules, aligned array references, earliest character-data boundary and shared/cyclic graph references.
+- Reconciled Appendix F table implementation: assigned standard entries 0–225 and 256–480, with 226–255 absent; Binary Token references use an 8-bit index, BOS references use a 32-bit index. Existing table and resolver tests cover the published table.
+- Rechecked structured-output tag semantics: only the one-element top-level object carries the tag byte; subsidiary and other unused bytes remain zero. Tag 250 error reporting and 250–255 application reservations are not treated as syntax-parser validity rules.
+- No confirmed binary representation mismatch; no production code or tests changed. Recorded runtime-only boundaries (setobjectformat, BOS immediate execution/allocation mode, dynamic immediate-name dictionary lookup) separately from parser syntax.
+- Scoped §3.14 representation desk audit complete; CORPUS-03 and ROBUST-01 remain open. Next increment continues the remaining scanner-mode and whole-PLRM syntax audit.
