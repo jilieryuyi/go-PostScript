@@ -492,3 +492,27 @@ Result: PLRM §3.14.2 semantic-context coverage is VERIFIED by static test-to-re
 - Rechecked literal-string escape table, unknown-escape backslash elision, CR/LF/CRLF continuation, raw newline normalization, 1–3 octal digits with high-order overflow ignored; hex strings ignore the six whitespace bytes and pad an odd final nibble with zero; ASCII85 is the Level 2+ `<~...~>` form. Existing ASCII-07/08/09 assertions cover these boundaries.
 - Rechecked name rule: zero or more regular characters after `/` or `//`; `#` is not a PostScript escape; numeric-looking invalid words remain names. Existing ASCII-02/10 evidence maps these rules.
 - Result: no confirmed §3.2.2 production mismatch or missing distinct lexical rule found; no speculative production changes or duplicate test cases added. This closes only the ASCII-section desk audit, not the final whole-PLRM audit or external-corpus gate. Next: §3.3/§3.12 parsing-versus-object attribute boundary and §3.14 binary encoding cross-check.
+
+
+## Increment 3603 — PLRM §§3.3 and 3.12.2 object/name boundary audit
+
+Normative scope: PLRM Third Edition §3.3.2 “Attributes of Objects”, §3.3.8 “Name Objects”, and §3.12.2 “Immediately Evaluated Names” (the latter is cross-referenced by §3.14.2 for BOS Type 6).
+
+### Parser/object representation findings
+
+- Ordinary executable names and slash-prefixed literal names remain distinct token kinds and values. Parser sets the AST executable attribute only for lexer.Name; integer, real, string and other ordinary literal tokens remain non-executable. Existing parser name/attribute matrices and TestParsePreservesEmptyAndImmediatelyEvaluatedNameValues cover the ASCII forms, including empty / and //.
+- {...} remains an executable ProcedureNode; [...] and <<...>> remain literal composites. object.Convert preserves the AST executable attribute and maps lexer.Name, lexer.LiteralName and lexer.ImmediatelyEvaluatedName to distinct object kinds.
+- Name identity is value-based and case-sensitive: object.dictionaryName canonicalizes String/Name/LiteralName/ImmediateName keys to the same literal-name key, and equalObjects compares exact name bytes without considering literal/executable attributes. Existing dictionary/object equality tests cover literal/immediate aliases. This is semantic name equality; no pointer-interning requirement is imposed on the Go representation.
+- BOS ordinary Name (type 3) preserves its encoded literal/executable bit. BOS immediately evaluated Name (type 6) is kept as a distinct ImmediatelyEvaluatedName / ImmediateNameKind and remains non-executable regardless of the record executable bit. Existing Lexer/Parser cross-product tests cover both attribute states and nested BOS contexts.
+
+### Important scope boundary: immediate lookup is not parser grammar
+
+PLRM §3.12.2 defines //name as a scanner-time dictionary-stack lookup and substitution, not as an executable-name operation. The replacement value is substituted without executing it, including inside a deferred procedure. BOS Type 6 has the corresponding lookup behavior. The current Lexer/Parser API has no dictionary-stack context: it preserves the immediate-name marker, and the Parser's optional SystemNameResolver resolves encoded BOS system-name indices only; it is not a dynamic dictionary lookup. The VM file-form token path also currently returns an ImmediateNameKind marker from scanFileToken rather than performing scanner-time lookup.
+
+This is a real interpreter/scanner-context semantic limitation, but it is not a missing lexical production or structural parse rule. Do not add it to the 59-row core parsing denominator or claim the parser can perform environment-dependent binding. Track it separately for a future VM/source-execution integration: resolve //name and ordinary-name BOS Type 6 against the active dictionary stack at scan time, substitute the value without executing it, preserve procedure deferral, and report undefined lookup at the scan boundary. Add end-to-end tests for literal values, operator values, procedure values, redefinition timing, nested procedures, BOS Type 6 and file token before implementing that behavior.
+
+### Result
+
+- No syntax/AST/object-conversion defect was established in the audited §3.3 representation rules; no production code or redundant tests were added.
+- The §3.12.2 environment-dependent immediate-binding behavior is explicitly recorded as a separate VM/interpreter gap.
+- This closes only the scoped object-attribute/name-representation desk audit. Continue with the PLRM §3.14 production-by-production binary encoding cross-check, while keeping CORPUS-03 and ROBUST-01 open.
