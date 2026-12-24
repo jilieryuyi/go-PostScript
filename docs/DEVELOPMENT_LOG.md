@@ -10107,3 +10107,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过。
 - 据此验收 Increment 3520（BOS 记录 Tag 字节域穷举）。
 - 未重复执行测试；忽略 CI 结果。
+
+
+## 2026-12-24 — Increment 3522 BOS reserved Length field domains
+- 新增 Null、Boolean、Mark 三类 BOS 对象的 Length 字段穷举测试，覆盖 0–65535 全部 16 位取值及四种编码，共 786,432 组合。
+- 验证 Length=0 合法、所有非零值拒绝，并检查错误类别、错误位置和 cursor 回滚。
+- 复用 `lexer/lexer_test.go`，无生产代码变更、无新测试文件。本轮未运行 Go 测试，等待用户本地全量测试反馈；忽略 CI。
+- 状态：实现及静态审查完成，验证待反馈，85%。
+- 提交：`287f40b6bd041e50b6bdb1eff4dc54173159f5f2`。
+- 计划：`docs/plans/2026-12-24-bos-reserved-length-field-domain-increment-3522.md`。
