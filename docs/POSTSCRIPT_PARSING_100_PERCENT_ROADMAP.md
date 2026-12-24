@@ -385,3 +385,10 @@
 - Increment 3544 adds the complementary six non-adjacent position pairs (43,350 combinations) to complete pairwise coverage across all ten position pairs in a five-digit tuple.
 - Reuse `lexer/lexer_test.go`; no production change or new test file. Await user validation for Increment 3544; ignore CI.
 - ASCII85 pairwise coverage remains sampled by pairwise position interactions, not exhaustive over all 85^5 tuples. Overall LanguageLevel 3 conformance remains open.
+
+
+## 2026-12-24 — Increment 3544 pairwise test syntax correction
+- User-reported build failure identified a Go parser error at the appended ASCII85 pairwise test boundary.
+- Consolidated adjacent and non-adjacent digit-pair coverage into one test function spanning all ten position pairs (72,250 combinations); no coverage removed and no production changes.
+- Fix commit: `b23bb5fc0c96fa7439cff6b98e84a18f16cd937f`.
+- Await user local full-suite validation. No tests rerun; CI ignored.
