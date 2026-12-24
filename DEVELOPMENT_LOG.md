@@ -15189,3 +15189,11 @@ The initial inventory note overstated the object package production-file count. 
 - Clone failed before downloading objects: `Could not resolve host: github.com`.
 - Rechecked available GitHub tools: GitHub API file and Git-object operations exist, but no remote shell/Codespaces terminal/command execution is available. CI remains excluded as requested.
 - No source/test changes and no new test files. No Go tests, coverage profiles, or fuzz campaigns were run. Progress remains 5/7; no coverage percentage is asserted.
+
+
+## 2026-12-25 — Increment 3717: current-main reconciliation
+- Reconfirmed repository target is `main`; latest inspected HEAD is `3321fdcc89d7ba1a727c80d8b2161465cc26ee8d`.
+- Re-read the current development plan and status. Acceptance remains exactly 100.0% statement coverage for lexer, object, parser, and vm, measured independently; no actual coverage totals are currently available.
+- Reconfirmed the existing compact test-file layout: lexer 1, object 2, parser 1, vm 3. Continue using these files; no new test files added.
+- GitHub repository/file APIs are available, but this execution runtime has no repository checkout or Go module root, GitHub DNS resolution remains unavailable, and no remote Go command runner is exposed. Therefore no Go test, coverprofile, or fuzz campaign was executed in this increment.
+- No production/test source changes. Coverage-driven tests and six Tier-1 mutation campaigns remain open. CI results ignored.
