@@ -147,3 +147,10 @@
 - Code commit: `6f325765dda7f1662db1bb00096fd5d212217e58`; increment-plan update: `2ceeff4976bdecf116847eefb7416a52633ee9fd`.
 - Increment 3512 remains implemented / fixture corrected / local full-suite validation pending. Do not mark complete until user reports the local full suite result.
 - Overall language parsing coverage is not yet 100%; native external BOS documents remain unverified (count 0), and P5–P8 evidence closure remains open.
+
+
+## 2026-12-24 — Increment 3513 BOS name-length domain
+- Increment 3513 adds exhaustive signed 16-bit BOS name-length field tests for all four BOS encodings in the existing Lexer test file.
+- Valid domains: positive character-data lengths 1–32767 and sentinel -1; invalid domains: 0 and -32768…-2.
+- Status: IMPLEMENTED / VALIDATION PENDING / 90%. Await user local full-suite feedback; ignore CI.
+- Native external BOS-containing document count remains zero. Synthetic exhaustive field tests do not close the P5/P6 external corpus gap.
