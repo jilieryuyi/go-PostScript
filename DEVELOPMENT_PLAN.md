@@ -21736,3 +21736,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户在最新 main 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行执行测试，忽略 CI。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
 - 计划：`docs/plans/2026-12-24-vm-division-zero-undefinedresult-increment-3484.md`。
+
+
+## Increment 3485 — 一元数学定义域错误分类
+- [x] 将 sqrt 负数及 ln/log 非正数定义域错误归类为 ErrUndefinedResult，保留既有诊断文本。
+- [x] 在既有 `vm/vm_test.go` 增加表驱动回归测试，覆盖 errors.Is、PostScriptErrorName 和 operand stack 原子性；未新增测试文件。
+- [x] 静态复核 sqrt、ln、log 三个错误出口及五个无效输入子用例。
+- [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行执行测试，忽略 CI。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- 计划：`docs/plans/2026-12-24-vm-unary-math-undefinedresult-increment-3485.md`。
