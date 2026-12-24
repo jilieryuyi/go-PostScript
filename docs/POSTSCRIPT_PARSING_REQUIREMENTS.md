@@ -155,3 +155,9 @@ Implementation/test references below are verified against the current main-branc
 - Covers system-name sentinel handling for types 3 and 6 and empty-value semantics for types 5 and 9.
 - Code commit: `e923cd4f8a8211c33ba12fafbccefd0a5f367cb9`.
 - Validation pending user local full-suite feedback.
+
+
+## Increment 3517 — BOS normal-header top-level count domain
+- Exhaustively tests every nonzero normal-header top-level count byte (1–255) for token types 128–131.
+- Checks count metadata, complete top-level record decoding, and integer values.
+- Validation pending user local full-suite feedback.
