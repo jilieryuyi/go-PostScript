@@ -4548,6 +4548,39 @@ func TestLexASCII85ErrorsPointToOpeningDelimiter(t *testing.T) {
 	}
 }
 
+func TestLexFixedPointRejectsEveryUnassignedRepresentation(t *testing.T) {
+	// PLRM Table 3.12 assigns fixed-point selectors 0–47 and 128–175.
+	// All remaining selector bytes are reserved and must be rejected.
+	for rep := 0; rep <= 255; rep++ {
+		if rep <= 47 || (rep >= 128 && rep <= 175) {
+			continue
+		}
+		source := []byte{137, byte(rep), 'x'}
+
+		nextLexer := New(source)
+		_, nextErr := nextLexer.Next()
+		var nextLexErr *LexError
+		if !errors.As(nextErr, &nextLexErr) ||
+			!strings.Contains(nextLexErr.Message, fmt.Sprintf("invalid fixed-point representation %d", rep)) {
+			t.Fatalf("representation %d Next() error = %v, want invalid representation LexError", rep, nextErr)
+		}
+		if nextLexer.off != 2 {
+			t.Errorf("representation %d Next() offset = %d, want 2 after selector", rep, nextLexer.off)
+		}
+
+		allLexer := New(source)
+		allTokens, allErr := allLexer.All()
+		var allLexErr *LexError
+		if allTokens != nil || !errors.As(allErr, &allLexErr) ||
+			allLexErr.Message != nextLexErr.Message || allLexErr.Position != nextLexErr.Position {
+			t.Errorf("representation %d All() = %#v / %v, want nil and same LexError as Next()", rep, allTokens, allErr)
+		}
+		if allLexer.off != nextLexer.off {
+			t.Errorf("representation %d All() offset = %d, Next() offset = %d", rep, allLexer.off, nextLexer.off)
+		}
+	}
+}
+
 func TestLexFixedPointRepresentationCodesExhaustive(t *testing.T) {
 	tests := make([]struct {
 		code  byte
