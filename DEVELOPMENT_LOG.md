@@ -14925,3 +14925,11 @@
 - Audited current lexer source/test material and retained the existing consolidated test-file layout. Without a coverage profile, no source/test changes were made speculatively.
 - Updated DEVELOPMENT_PLAN.md and DEVELOPMENT_STATUS.md with Increment 3684 (4/7, 57%); remaining work is executable checkout, measured coverage, evidence-driven tests, and six Tier-1 mutation campaigns.
 - No independent Go test, coverage, or fuzz execution is claimed. CI results ignored.
+
+
+## 2026-12-25 — Increment 3685 coverage/fuzz runner contract audit
+- Re-read the exact current-main `coverage.sh`: it runs the repository test suite, then measures lexer, object, parser, and vm separately and rejects any package below 100.0% statement coverage, printing uncovered functions and source ranges.
+- Re-read the exact current-main `fuzz-tier1.sh`: it preflights all six targets, fixes branch and HEAD, runs six sequential 30-second campaigns with one worker, and preserves only expected generated lexer/parser corpus files.
+- This establishes the acceptance contract but supplies no measured coverage data. No local checkout is mounted and GitHub DNS remains unavailable, so neither script was executed. No source/test changes or speculative tests were made.
+- Updated DEVELOPMENT_PLAN.md and DEVELOPMENT_STATUS.md with Increment 3685 (2/5, 40%). Remaining tasks: run coverage, close measured gaps in existing tests, run all six mutation campaigns.
+- No independent test/fuzz/coverage result claimed. CI ignored.
