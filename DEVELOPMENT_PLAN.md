@@ -22101,3 +22101,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Increment 3541 VERIFIED / 100% for its defined 425-case complete-tuple digit-position scope.
 - [ ] Increment 3542 partial-tuple digit-position matrix awaits user local full-suite feedback.
 - Plan: `docs/plans/2026-12-24-ascii85-partial-tuple-digit-position-domain-increment-3542.md`.
+
+
+## User validation — Increment 3542
+- [x] User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed completely; no duplicate execution.
+- [x] Increment 3542 VERIFIED / 100% for its defined 765-case partial-tuple digit-position scope.
+- [ ] Increment 3543 adjacent-digit pair matrix (28,900 cases) awaits user local full-suite feedback.
+- Plan: `docs/plans/2026-12-24-ascii85-adjacent-digit-pair-domain-increment-3543.md`.
