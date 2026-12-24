@@ -586,3 +586,9 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 
 - Expanded string-form `token` boundary coverage for consumed closing delimiters and preserved opening/name/comment delimiters.
 - Tests remain in the existing VM test file. Awaiting validation before closure.
+
+
+## Increment 3610 — Binary Token prefix domain
+
+- Added exhaustive byte-domain classification and whitespace/comment-prefix tests for string-form token's Binary Token prefix probe.
+- Validation pending; existing VM test file reused.
