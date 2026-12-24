@@ -3362,6 +3362,54 @@ func TestLexBinaryObjectSequencePreservesTopLevelTag(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceExtendedHeaderTagSemantics(t *testing.T) {
+	for _, encoding := range []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{name: "big-ieee", tokenType: 128},
+		{name: "little-ieee", tokenType: 129, little: true},
+		{name: "big-native", tokenType: 130},
+		{name: "little-native", tokenType: 131, little: true},
+	} {
+		t.Run(encoding.name, func(t *testing.T) {
+			makeHeader := func(count uint16, total uint32, payload []byte) []byte {
+				header := []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
+				if encoding.little {
+					binary.LittleEndian.PutUint16(header[2:4], count)
+					binary.LittleEndian.PutUint32(header[4:8], total)
+				} else {
+					binary.BigEndian.PutUint16(header[2:4], count)
+					binary.BigEndian.PutUint32(header[4:8], total)
+				}
+				return append(header, payload...)
+			}
+
+			single := bosObject(1, 0, 42, encoding.little)
+			single[1] = 0xa5
+			tokens, err := New(makeHeader(1, 16, single)).All()
+			if err != nil {
+				t.Fatalf("single-root extended header with tag: %v", err)
+			}
+			seq := tokens[0].Value.(*BinaryObjectSequenceData)
+			if seq.Tag != 0xa5 || seq.TopLevelCount != 1 || seq.Objects[0].Value != int64(42) {
+				t.Fatalf("single-root extended metadata = %#v", seq)
+			}
+
+			multiple := append(
+				bosObject(1, 0, 42, encoding.little),
+				bosObject(1, 0, 43, encoding.little)...,
+			)
+			multiple[1] = 0xa5
+			if _, err := New(makeHeader(2, 24, multiple)).All(); err == nil ||
+				!strings.Contains(err.Error(), "object 0 has non-zero unused tag byte") {
+				t.Fatalf("multi-root extended header error = %v, want reserved-byte rejection", err)
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject(t *testing.T) {
 	for _, encoding := range []struct {
 		tokenType byte
