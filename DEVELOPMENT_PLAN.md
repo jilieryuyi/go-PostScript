@@ -175,3 +175,12 @@ CI results remain explicitly excluded.
 - [ ] Add tests only for measured uncovered statements in the existing package test files; rerun the full suite and coverage gate.
 - [ ] Run the six Tier-1 fuzz targets against one immutable main revision.
 - **Progress: 3/6 (50%). Full-suite regression is user-reported passing; statement coverage and fuzz remain unmeasured.**
+
+
+## Increment 3693 — regression checkpoint and existing-suite inventory
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed; this is not an independently executed result.
+- [x] Re-inventory existing test functions from current `main` test sources: lexer/lexer_test.go 409; object/object_test.go 431 and object/dictionary_test.go 16; parser/parser_test.go 739; vm/vm_test.go 1,240.
+- [x] Keep the existing consolidated test-file layout; do not create additional files merely to split related cases.
+- [ ] Obtain executable coverage profiles for lexer, object, parser, and vm; use uncovered statement ranges (not test-function counts) to select the next test additions.
+- [ ] Reach 100.0% statement coverage independently in all four packages, then run the six Tier-1 fuzz targets.
+- **Progress remains 3/6 (50%).** Function inventory is not coverage evidence; actual coverage remains unmeasured. CI results ignored.
