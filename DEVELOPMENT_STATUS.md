@@ -12170,3 +12170,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Run the six Tier-1 30-second mutation fuzz campaigns sequentially on one exact revision.
 - Local checkout attempt was blocked because this execution environment cannot resolve `github.com`; no coverage percentages are inferred.
 - **Status: FULL GO TEST SUITE VERIFIED BY USER / PACKAGE COVERAGE PENDING / 90%.** CI ignored.
+
+## Increment 3664 — repeated full-suite validation checkpoint
+- [x] User reports `go test ./... -json -timeout=300s` passed again.
+- [x] No redundant test command was run here; CI remains ignored.
+- [ ] Actual independent Lexer / Parser 100.0% coverage remains unmeasured until `./coverage.sh` is run on a Go-enabled checkout.
+- [ ] Six Tier-1 30-second mutation fuzz campaigns remain pending; the full-suite pass is not a mutation-fuzz result.
+- **Status: GO TEST SUITE RECONFIRMED / COVERAGE AND MUTATION FUZZ PENDING / 90%.**
