@@ -609,3 +609,16 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Obtain runnable exact-main checkout, execute `coverage.sh`, and use its profile to close gaps to 100.0% per package.
 - [ ] Execute six Tier-1 fuzz campaigns after coverage closure.
 - **Status: lexer inventory and gate audit complete; coverage/fuzz execution unverified.** CI ignored.
+
+
+## Increment 3737 — VM source/test audit
+- [x] Baseline: `main` HEAD `116dead289be64aa57b3311b79919bb08bd5698e`.
+- [x] Audited all VM production files: 7,002 lines across `vm.go`, `execution.go`, and `operator.go`; 241 function declarations.
+- [x] Audited existing VM test files: 1,689 test declarations across three files (1,240 + 442 + 7); no VM fuzz targets.
+- [x] Confirmed broad test coverage intent across stacks, execution/budget, control-flow, operator semantics, file/string token handling, access controls, and error paths.
+- [x] Preserve current three-file VM test organization; no new files and no source/test modifications.
+- [x] User reports `go test ./... -json -timeout=300s` passed; recorded as user-provided feedback.
+- [ ] Obtain runnable exact-main checkout and run `coverage.sh`; actual VM statement coverage remains unknown.
+- [ ] Close measured uncovered statements in existing package tests; require lexer/object/parser/vm each exactly 100.0%.
+- [ ] Execute six configured Tier-1 lexer/parser fuzz campaigns after coverage closure.
+- **Status: VM inventory complete; actual coverage and fuzz execution unverified.** CI ignored.
