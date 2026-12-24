@@ -22205,3 +22205,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; do not rerun the already-reported command and ignore CI.
 - **Status: IMPLEMENTED / STATIC REVIEW PENDING USER VALIDATION.**
 - Next: compare these representation rules with the documented PostScript integer implementation limits and existing public parser/VM object contract; change production behavior only if a concrete contract mismatch is established.
+
+
+## Increment 3553 — Radix leading-zero padding and uint64 range invariance
+- [x] Across all 35 bases, test zero, one, the 2^63 bit boundary, MaxUint64, and MaxUint64+1.
+- [x] Repeat each magnitude with 0, 1, 17, and 64 leading zeroes; exercise lower- and upper-case digit spellings.
+- [x] Assert leading zeroes never alter numeric syntax, decoded two's-complement int64 values, or uint64 overflow classification.
+- [x] Verify public Lexer success/error behavior, positioned range diagnostics, and exact token source spans; retain coverage in existing `lexer/lexer_test.go`.
+- [x] No production change: this is a representation-invariance and range-regression audit.
+- [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- Next: audit radix base-prefix parsing boundaries (including arbitrarily zero-padded base fields) and malformed-vs-out-of-range classification.
