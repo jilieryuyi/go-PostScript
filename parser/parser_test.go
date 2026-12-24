@@ -50286,9 +50286,13 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 		Entries []struct {
 			Path       *string `json:"path"`
 			Kind       string  `json:"kind"`
-			Bytes      int     `json:"bytes"`
-			GitBlobSHA string  `json:"git_blob_sha1"`
-			BytesHex   string  `json:"bytes_hex"`
+			Bytes      int      `json:"bytes"`
+			GitBlobSHA string   `json:"git_blob_sha1"`
+			BytesHex   string   `json:"bytes_hex"`
+			Source     string   `json:"source"`
+			Rights     string   `json:"rights"`
+			ParseTests []string `json:"parse_tests"`
+			Assertions []string `json:"assertions"`
 		} `json:"entries"`
 		Counts struct {
 			ExternalDocuments       int `json:"external_documents"`
@@ -50305,8 +50309,23 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 			manifest.SchemaVersion, manifest.HashAlgorithm)
 	}
 
+	if len(manifest.Entries) == 0 {
+		t.Fatal("manifest has no corpus entries")
+	}
 	var externalDocuments, reconstructedSamples, referenceVectors int
+	seenPaths := make(map[string]bool)
 	for i, entry := range manifest.Entries {
+		if strings.TrimSpace(entry.Source) == "" || strings.TrimSpace(entry.Rights) == "" {
+			t.Errorf("manifest entry %d is missing source or rights metadata", i)
+		}
+		if len(entry.ParseTests) == 0 || len(entry.Assertions) == 0 {
+			t.Errorf("manifest entry %d must declare parser tests and expected assertions", i)
+		}
+		for _, testName := range entry.ParseTests {
+			if !strings.HasPrefix(testName, "parser.Test") {
+				t.Errorf("manifest entry %d has non-parser test reference %q", i, testName)
+			}
+		}
 		switch entry.Kind {
 		case "external-document":
 			externalDocuments++
@@ -50335,7 +50354,15 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 		if entry.Path == nil || *entry.Path == "" || entry.GitBlobSHA == "" {
 			t.Fatalf("document entry %d is missing path/blob identity: %#v", i, entry)
 		}
-		data, err := os.ReadFile("../" + *entry.Path)
+		path := *entry.Path
+		if !strings.HasPrefix(path, "testdata/postscript/") || strings.Contains(path, "..") || strings.Contains(path, "\\\\") {
+			t.Fatalf("document entry %d has unsafe or out-of-corpus path %q", i, path)
+		}
+		if seenPaths[path] {
+			t.Fatalf("manifest repeats fixture path %q", path)
+		}
+		seenPaths[path] = true
+		data, err := os.ReadFile("../" + path)
 		if err != nil {
 			t.Fatalf("read corpus fixture %q: %v", *entry.Path, err)
 		}
