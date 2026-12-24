@@ -21372,3 +21372,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 静态检查：helper 定义唯一；27 个调用均符合统一签名；本次仅修改既有 vm/vm_test.go，无新增测试文件。
 - 本次未运行 Go 测试；等待用户重新反馈全量测试结果，不能据静态检查标记 VERIFIED。忽略 CI。
 - **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。**
+
+
+## Increment 3464 follow-up — object 转换测试对齐 ASCII true 词法语义
+- 用户报告 TestConvertPreservesObjectKindsAndAttributes 仍期待 ASCII `true` 转换为 BooleanKind，与 Increment 3464 按 PLRM §3.2.2 修正后的 scanner 契约冲突。
+- 确认 object.atomKind 将 lexer.Name 转换为 NameKind、lexer.Boolean 转换为 BooleanKind，生产转换逻辑无需改动；ASCII `true` 应作为 executable Name 进入对象层，Boolean 对象仍由 binary Boolean token 等路径提供。
+- 更新既有 object/object_test.go：对象序列第 3 项期望由 BooleanKind 改为 NameKind，并增加 Value == "true" 且 Executable == true 的断言。未新增测试文件。
+- 同轮复核上一轮 VM 重复 helper 报错：当前 main 的 vm/vm_test.go 只有一个 helper 定义（第 88230 行），五参数调用一致；用户贴出的 VM 编译诊断对应修复前版本/旧构建输出，不代表当前 main 状态。
+- 本次修改尚未运行测试；等待用户重新执行全量测试。状态仍为 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。
