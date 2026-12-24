@@ -256,3 +256,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured gaps in the existing module test files until each package reports 100.0% statement coverage.
 - [ ] Run all six Tier-1 mutation campaigns on one immutable main revision.
 - **Progress: 3/6 (50%).** Main/status synchronization and blocker revalidation complete; measured coverage and mutation execution remain pending. No source/test changes or numeric coverage claims. CI ignored.
+
+
+## Increment 3700 — coverage gate and local runtime recheck
+- [x] Confirmed active branch is `main`; starting HEAD: `10ffff0efea5652f75e834090070213e27f7f3db`.
+- [x] Rechecked `coverage.sh`: independent statement coverage for lexer/object/parser/vm, each required to be exactly 100.0%; uncovered function/source-block details are printed on failure.
+- [x] Rechecked `fuzz-tier1.sh`: clean main tree, six target preflight checks, six sequential 30-second campaigns, and fixed-HEAD checks.
+- [x] Confirmed Go 1.23.2 is installed, but direct Git checkout remains unavailable because the runtime cannot resolve `github.com`; GitHub API operations do not execute repository commands.
+- [ ] Obtain runnable checkout and measure all four coverage profiles.
+- [ ] Close measured gaps in the existing test files; verify each target package at 100.0%.
+- [ ] Execute six Tier-1 mutation campaigns on one immutable main revision.
+- **Progress: 4/7 (57%).** Gate and layout audit complete; executable coverage/fuzz work remains blocked. No source/test edits or coverage claims. CI ignored.
