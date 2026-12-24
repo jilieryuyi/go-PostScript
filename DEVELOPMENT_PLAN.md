@@ -745,3 +745,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use actual uncovered-block diagnostics to add targeted cases to the existing seven test files only.
 - [ ] Once all four packages measure exactly 100.0%, run the six sequential Tier-1 fuzz campaigns on the same clean revision.
 - **Status: COVERAGE SCRIPT SYNTAX PASS / GO EXECUTION BLOCKED BY MISSING CHECKOUT / COVERAGE AND FUZZ UNMEASURED.** No production/test edits. CI ignored.
+## Increment 3747 — current-main reconciliation and coverage execution gate (2026-12-25)
+- [x] Reconciled the live `main` HEAD as `13b13b7314f7f3bbc8387a3bb9203fce7e1708ce` (latest commit message: `docs: record increment 3746 coverage validation`).
+- [x] Confirmed the repository remains writable and the default branch is `main`.
+- [x] Re-read the current plan, status, development log, and authoritative `coverage.sh`; the acceptance gate remains exact 100.0% statement coverage independently for `./lexer`, `./object`, `./parser`, and `./vm`.
+- [x] Preserved the existing seven-file package test layout; no redundant test files were introduced.
+- [x] Kept CI/workflow results excluded from all decisions.
+- [ ] Obtain an executable checkout or authorized Go execution environment for this exact `main` HEAD; run `go test ./... -json -timeout=300s` and `./coverage.sh`, retaining the actual local output.
+- [ ] Use the four measured coverage profiles to close only real uncovered statements in the existing package test files; repeat until each package is exactly 100.0%.
+- [ ] After coverage closure, execute the six sequential Tier-1 fuzz campaigns on the same clean, pinned `main` revision.
+- **Status: LIVE MAIN AND COVERAGE GATE RECONCILED / EXECUTION ENVIRONMENT BLOCKED.** The available GitHub integration supports repository/file operations but exposes no remote shell or Go runner; the local runtime has no checkout and previous GitHub clone attempts failed at DNS resolution. No coverage percentage or independent Go test result is claimed. No production/test edits in this increment. CI ignored.
+
+
