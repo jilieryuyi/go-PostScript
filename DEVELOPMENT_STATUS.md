@@ -10566,3 +10566,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 更新 testdata/postscript/README.md 与审计文档 docs/plans/2026-12-24-real-postscript-eps-bos-corpus-increment-3467.md。
 - 真实外部 BOS 样例目前为 0；binary tokens 与 BOS 明确区分，人工构造 BOS fixtures 不计入真实样例通过率。
 - 本轮新 EPS 变更尚未收到测试反馈，不能标记 VERIFIED。等待用户全量 go test ./... -count=1 -v -timeout 300s。
+
+
+## Increment 3467 — VERIFIED / 100%（限定范围）
+- 用户反馈新增 EPS fixture 与 Parser corpus 测试后的全量 go test ./... -count=1 -v -timeout 300s 全部通过。
+- 真实 PS/EPS 样例库存和来源已归档；真实外部 BOS 样例仍为 0，不将 synthetic fixture 混入。
+
+## Increment 3468 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING
+- PLRM §3.14.2 与 Ghostscript scanner/encoder 交叉研究未得到可验证、可再分发的真实 BOS 外部文件；真实 BOS 数量保持 0。
+- object/object_test.go 新增 TestConvertPublicDomainSimpleEPSCorpus：真实 EPS → Parser → Object，检查 9 个对象类型、可执行属性和源字节 span。
+- vm/vm_test.go 新增 TestInterpreterExecutesParsedBooleanAndNullNamesEndToEnd：Parser → Object → systemdict → VM，检查 true/false/null 常量、literal /true 和 19 23 add 结果 42。
+- 新测试均放在已有测试文件；未修改生产代码。
+- 归档 docs/plans/2026-12-24-bos-discovery-and-parser-object-vm-boundary-increment-3468.md。
+- 用户最新全量测试反馈发生在这两个测试新增之前；等待重新反馈，不标记 VERIFIED。
