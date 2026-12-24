@@ -88733,6 +88733,35 @@ func TestRuntimeErrorUsesInnermostProcedureObjectAndHandlesMissingSourceSpan(t *
 }
 
 
+func TestExplicitOperatorRangeErrorsAreClassified(t *testing.T) {
+	tests := []struct {
+		name string
+		run  func(*ExecutionContext) error
+		args []object.Object
+	}{
+		{name: "copy", run: operatorCopy, args: []object.Object{{Kind: object.IntegerKind, Value: int64(-1)}}},
+		{name: "index", run: operatorIndex, args: []object.Object{{Kind: object.IntegerKind, Value: int64(-1)}}},
+		{name: "roll", run: operatorRoll, args: []object.Object{{Kind: object.IntegerKind, Value: int64(0)}, {Kind: object.IntegerKind, Value: int64(-1)}}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 8, 100)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, arg := range test.args {
+				if err := context.OperandStack.Push(arg); err != nil {
+					t.Fatal(err)
+				}
+			}
+			executeErr := test.run(context)
+			if got, ok := PostScriptErrorName(executeErr); !ok || got != "rangecheck" {
+				t.Fatalf("operator error %v classified as %q, %v; want rangecheck, true", executeErr, got, ok)
+			}
+		})
+	}
+}
+
 func TestPostScriptLanguageErrorPreservesDiagnosticAndClassification(t *testing.T) {
 	tests := []struct {
 		name string
