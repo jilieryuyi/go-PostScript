@@ -22970,3 +22970,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ### Increment 3611 implementation refinement
 - [x] Remove the additional ASCII-only `first < 0x80` gate from atomic-token classification; the shared start-byte predicate is now authoritative.
+
+
+### Increment 3611 verification
+- [x] Accept user-reported `go test ./... -json -timeout=300s` full pass for the exact source/test changes; mark VERIFIED / 100%.
+
+
+## Increment 3612 — File-token reserved binary-type error boundary
+
+- [x] Accept user-reported full-suite pass for Increment 3611; mark it VERIFIED / 100%.
+- [x] Compare file-form `token` with Lexer handling for unsupported/unassigned Binary Token type bytes.
+- [x] Return immediately for no-payload error types 147, 148 and 150–159, preserving following stream data.
+- [x] Add 12 regression cases to existing `vm/vm_test.go`; verify the file remains open and the next byte is untouched.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` for this revision.
+- Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.
+- Plan archive: `docs/plans/2026-12-24-file-token-reserved-binary-type-boundary-increment-3612.md`.
