@@ -660,3 +660,10 @@ The authoritative strategic plan is `docs/POSTSCRIPT_PARSING_100_PERCENT_ROADMAP
 The current matrix supports a substantial implementation and audit baseline (PLRM ASCII lexical audit Increment 1523, Binary Token audit 1524, Parser structure audit 1526, BOS audits 1377/1525). This is not yet a verified 100% language syntax claim. The known open items are native external BOS corpus, broader real-world mixed-encoding files, reconciliation of historical matrix statuses, final normative difference audit, and reproducible corpus/coverage reporting. Do not publish a numeric syntax percentage until the full normative item denominator has been reconciled.
 
 Lexer/Parser conformance is now the highest active priority. New VM operator work is paused after Increment 3495 pending validation; continue parsing milestones P0–P8 first.
+
+
+## Increment 3496 — stable PLRM requirement inventory
+
+The stable-ID traceability inventory is maintained in [POSTSCRIPT_PARSING_REQUIREMENTS.md](POSTSCRIPT_PARSING_REQUIREMENTS.md). It contains 52 in-scope audit rows across ASCII lexical rules, structural Parser rules, standard Binary Token forms, BOS records, mixed-stream/API behavior, corpus, and robustness. The detailed historical audit tables above remain the source for full implementation and regression-test references.
+
+Inventory completion is not a conformance percentage. Native external BOS corpus and broader real-world mixed-encoding corpus remain open; no language parsing 100% claim is made.
