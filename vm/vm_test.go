@@ -90738,3 +90738,55 @@ func TestCompositeTokenKindClassificationByteDomain(t *testing.T) {
 		}
 	}
 }
+
+// TestScanOneTokenAllMixedCompositeNestingOrders verifies that the one-object
+// scanner tracks heterogeneous composite delimiters as a properly nested
+// stack, independent of the order in which the three composite types appear.
+func TestScanOneTokenAllMixedCompositeNestingOrders(t *testing.T) {
+	types := []struct {
+		open, close byte
+		openKind, closeKind lexer.Kind
+	}{
+		{'[', ']', lexer.ArrayStart, lexer.ArrayEnd},
+		{'{', '}', lexer.ProcedureStart, lexer.ProcedureEnd},
+		{'<', '>', lexer.DictionaryStart, lexer.DictionaryEnd},
+	}
+	permutations := [][]int{
+		{0, 1, 2}, {0, 2, 1}, {1, 0, 2},
+		{1, 2, 0}, {2, 0, 1}, {2, 1, 0},
+	}
+	for _, order := range permutations {
+		name := make([]byte, 0, 3)
+		source := make([]byte, 0, 10)
+		want := make([]lexer.Kind, 0, 7)
+		for _, index := range order {
+			typ := types[index]
+			name = append(name, '0'+byte(index))
+			source = append(source, typ.open)
+			want = append(want, typ.openKind)
+		}
+		for i := len(order) - 1; i >= 0; i-- {
+			source = append(source, types[order[i]].close)
+			want = append(want, types[order[i]].closeKind)
+		}
+		source = append(source, 't', 'a', 'i', 'l')
+		t.Run(string(name), func(t *testing.T) {
+			tokens, found, err := scanOneToken(source)
+			if err != nil || !found {
+				t.Fatalf("scanOneToken(%q) = found %v, err %v; want one composite", source, found, err)
+			}
+			if len(tokens) != len(want)+1 {
+				t.Fatalf("token count = %d; want %d tokens plus EOF", len(tokens), len(want))
+			}
+			for i, kind := range want {
+				if tokens[i].Kind != kind {
+					t.Errorf("token %d kind = %v; want %v", i, tokens[i].Kind, kind)
+				}
+			}
+			if eof := tokens[len(tokens)-1]; eof.Kind != lexer.EOF || eof.Start != len(want) || eof.End != len(want) {
+				t.Errorf("synthetic EOF = %#v; want zero-width EOF at composite boundary %d", eof, len(want))
+			}
+		})
+	}
+}
+
