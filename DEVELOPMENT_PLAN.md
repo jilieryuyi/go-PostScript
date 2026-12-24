@@ -21681,6 +21681,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 覆盖 readhexstring / readstring / readline 只读目标的 invalidaccess。
 - [x] 覆盖 readstring 零长度目标与 readline 行终止符前填满目标缓冲区的 rangecheck。
 - [x] 仅增加测试，不修改生产代码；保留 Increment 3478 的显式错误分类实现。
-- [ ] 等待用户反馈全量 go test ./... -count=1 -v -timeout 300s；忽略 CI 运行结果。
-- **状态：TESTS IMPLEMENTED / VALIDATION PENDING（约 85%）。**
+- [x] 用户反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；无需重复执行，忽略 CI 运行结果。
+- [x] 五个实际读取操作符错误场景验收通过；测试集中维护于既有 vm/vm_test.go。
+- **状态：VERIFIED / 100%。**
 - 计划：docs/plans/2026-12-24-vm-read-string-language-error-classification-increment-3479.md。
