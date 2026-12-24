@@ -10225,3 +10225,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 复用 `lexer/lexer_test.go`，不改生产代码、不新增测试文件。
 - 状态：实现完成，等待用户本地全量测试反馈；未运行 Go 测试，忽略 CI。
 - 提交：`526bb2f63bb580bfc61f753354831c5ff803896c`。
+
+
+### Increment 3545 静态修正
+- 静态复核发现空白字节表的 Go rune literal 反斜杠转义层级多了一层；已改为合法的 `'\\t'`、`'\\n'`、`'\\f'`、`'\\r'` Go rune literal。
+- 修正提交：`b8543bc08de95414acda38878f68d21b5d94a7b4`。仍等待用户本地全量测试，不声称测试已运行。
