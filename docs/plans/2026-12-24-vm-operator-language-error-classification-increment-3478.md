@@ -27,6 +27,6 @@
 - [x] copy/index/roll 实际操作符回归测试验证 rangecheck sentinel 分类。
 - [x] 修正 roll 回归测试参数顺序：`roll` 栈参数为 `n j`，原 `0 -1` 是合法输入；改为 `-1 0`，确保覆盖负数 n 的 rangecheck。生产代码无需修改。
 - [x] 将 roll 用例改为显式 n/j 字段，构造 n=1 且无可滚动数据项的输入，并在执行前断言 Peek(1)=n、Peek(0)=j，避免参数顺序歧义。
-- [ ] 用户全量 Go 测试反馈待完成。
+- [x] 用户反馈最新 main 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
 
-**状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。**
+**状态：VERIFIED / 100%。**
