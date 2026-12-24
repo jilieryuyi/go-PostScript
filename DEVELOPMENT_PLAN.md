@@ -22060,3 +22060,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; no Go tests run here; CI ignored.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
 - Plan: `docs/plans/2026-12-24-bos-extended-size-byte-lanes-increment-3534.md`.
+
+## User validation — Increment 3534
+- [x] User reports `go test ./... -count=1 -v -timeout 300s` passed completely after Increment 3534.
+- [x] Increment 3534 extended-header size byte-lane coverage accepted as locally validated; no test rerun.
+- [x] CI results remain ignored.
+
+## Increment 3535 — Homogeneous Number Array Value byte lanes
+- [x] Cover all 68 assigned 32-bit selectors (0–31, 48–49, 128–159, 176–177), every lane × all 256 byte values.
+- [x] Cover all 32 assigned 16-bit selectors (32–47, 160–175), every lane × all 256 byte values.
+- [x] Assert signed fixed-point interpretation, scale, IEEE float32 and native float32 decoding, including concrete Go value types.
+- [ ] Await user local full-suite validation; no Go tests run here; CI ignored.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Plan: `docs/plans/2026-12-24-homogeneous-array-value-byte-lanes-increment-3535.md`.
