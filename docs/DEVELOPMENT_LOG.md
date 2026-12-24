@@ -10181,3 +10181,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## 2026-12-24 — User validation accepted for Increment 3525
 - 用户反馈全量 Go 测试通过，验收 Increment 3525（BOS String/Name/immediately evaluated Name 32 位偏移字节通道覆盖）。
 - 未重复执行测试；忽略 CI 结果。
+
+
+## 2026-12-24 — 修复 Increment 3525 字符数据偏移测试夹具
+- 用户报告 12 个失败均来自测试夹具布局不符合 BOS 对象记录区/字符数据区边界要求，并非生产解析器缺陷。
+- 将夹具调整为三个完整对象记录，字符数据放在 payload offset 24；offset<24 断言记录区重叠，offset=24 成功，offset>24 断言序列范围越界。
+- 未改生产代码，未运行测试，等待用户本地全量验证；忽略 CI。
+- 修复提交：`d04c928930838fee05d081c34c67b8b299da95e4`。
