@@ -10730,7 +10730,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Await user local full-suite feedback. CI ignored.
 
 
-## Increment 3514 — VERIFIED / 100%
+## Increment 3514 — IMPLEMENTED / VALIDATION PENDING (post-correction retest failed)
 - User reported latest main full-suite pass. The Type 6 boundary matrix is accepted; tests were not repeated.
 - Increment 3515 — IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%.
 - Added exhaustive signed 16-bit Type 6 name-length field test for all four BOS encodings (262,144 combinations), reusing the existing Lexer test file.
