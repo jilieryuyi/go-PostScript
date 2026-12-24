@@ -2987,6 +2987,77 @@ func TestLexBinaryBooleanAcceptsOnlyAssignedPayloadBytes(t *testing.T) {
 	}
 }
 
+func TestLexBinaryStringLengthDomainsAndPayloadBoundaries(t *testing.T) {
+	// Type 142 carries an unsigned one-byte length: exercise every possible value.
+	for length := 0; length <= 255; length++ {
+		payload := make([]byte, length)
+		for i := range payload {
+			payload[i] = byte(i)
+		}
+		source := append([]byte{142, byte(length)}, payload...)
+		source = append(source, '7')
+		l := New(source)
+		token, err := l.Next()
+		if err != nil {
+			t.Fatalf("type 142 length %d: Next() error = %v", length, err)
+		}
+		if token.Kind != String || token.Value != string(payload) || token.End.Offset != length+2 || l.off != length+2 {
+			t.Fatalf("type 142 length %d: token=%#v cursor=%d", length, token, l.off)
+		}
+		tail, err := l.Next()
+		if err != nil || tail.Kind != Integer || tail.Value != int64(7) {
+			t.Fatalf("type 142 length %d: following token=%#v error=%v, want integer 7", length, tail, err)
+		}
+	}
+
+	// Types 143/144 carry unsigned 16-bit lengths. Include zero, byte-boundary,
+	// signed-boundary, and maximum lengths for both endian encodings.
+	lengths := []int{0, 1, 255, 256, 32767, 32768, 65534, 65535}
+	for _, typ := range []byte{143, 144} {
+		for _, length := range lengths {
+			payload := make([]byte, length)
+			for i := range payload {
+				payload[i] = byte(i*31 + 17)
+			}
+			header := make([]byte, 2)
+			if typ == 143 {
+				binary.BigEndian.PutUint16(header, uint16(length))
+			} else {
+				binary.LittleEndian.PutUint16(header, uint16(length))
+			}
+			source := append([]byte{typ}, header...)
+			source = append(source, payload...)
+			source = append(source, '7')
+			l := New(source)
+			token, err := l.Next()
+			if err != nil {
+				t.Fatalf("type %d length %d: Next() error = %v", typ, length, err)
+			}
+			if token.Kind != String || token.Value != string(payload) || token.End.Offset != length+3 || l.off != length+3 {
+				t.Fatalf("type %d length %d: token end=%d cursor=%d value length=%d", typ, length, token.End.Offset, l.off, len(token.Value.(string)))
+			}
+			tail, err := l.Next()
+			if err != nil || tail.Kind != Integer || tail.Value != int64(7) {
+				t.Fatalf("type %d length %d: following token=%#v error=%v, want integer 7", typ, length, tail, err)
+			}
+
+			// A one-byte-short body must fail without consuming any body bytes.
+			if length > 0 {
+				truncated := source[:len(source)-2]
+				truncatedLexer := New(truncated)
+				_, truncErr := truncatedLexer.Next()
+				var lexErr *LexError
+				if !errors.As(truncErr, &lexErr) || !strings.Contains(lexErr.Message, "truncated binary token") {
+					t.Errorf("type %d length %d truncated payload: error=%v, want truncated LexError", typ, length, truncErr)
+				}
+				if truncatedLexer.off != 3 {
+					t.Errorf("type %d length %d truncated cursor=%d, want after 3-byte header", typ, length, truncatedLexer.off)
+				}
+			}
+		}
+	}
+}
+
 func TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload(t *testing.T) {
 	tests := []struct {
 		name   string
