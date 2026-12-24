@@ -570,3 +570,10 @@ This is a VM string-token scanner-boundary consistency fix, not a new lexical pr
 - **Correction:** Increment 3607 narrows the check to 0x80–0x9F and adds an existing-file regression test for 0xA0 followed by whitespace.
 - **Classification:** scanner/token API integration mismatch; not a new lexical production. Core 59-row syntax denominator unchanged.
 - **Validation:** pending user local test result for Increment 3607. CI ignored.
+
+
+## Increment 3608 — high-byte regular-name domain matrix
+
+- The single 0xA0 regression is expanded into exhaustive coverage of every byte 0xA0–0xFF. Each byte is checked as an ordinary one-byte name followed by whitespace and trailing text; string-form `token` must return that exact name and leave only the trailing text in the remainder.
+- The matrix is in the existing VM test file. This is a VM token integration boundary check and does not add lexical productions to the core 59-row syntax denominator.
+- Validation pending user test result. CI ignored.
