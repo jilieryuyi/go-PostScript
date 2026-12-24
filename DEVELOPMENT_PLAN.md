@@ -21471,3 +21471,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本轮新增测试尚未收到用户全量 Go 测试反馈。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 85%）。**
 - 下一步：用户反馈 go test ./... -count=1 -v -timeout 300s 后标记验证状态；随后 Increment 3471 设计 PLRM §3.11 operand recovery / errordict 的兼容协议。
+
+
+## Increment 3470 — VERIFIED / 100%
+- 用户反馈本轮全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行。
+- RuntimeError/source span、errors.Is/errors.As、undefined name/operator/budget/nested procedure/no-span tests 全部验收。
+- 测试集中于既有 vm/vm_test.go，没有新增测试文件。
+
+## Increment 3471 — PostScript 语言级错误分派与 operand recovery 设计
+- [x] 审计当前 Execute 的 Go error 与 operand-stack 兼容契约。
+- [x] 审计 RuntimeError、Dictionary Get/Put、errordict 缺失状态及 stop/stopped 控制流。
+- [x] 决策保留 Execute 默认行为，未来通过 opt-in 语言执行入口引入 PLRM §3.11 错误恢复。
+- [x] 定义当前执行对象 operand snapshot → restore → 压入失败对象 → errordict handler dispatch 顺序。
+- [x] 定义稳定 sentinel 分类、资源错误排除、handler recursion guard 和预算继承。
+- [x] 拆分 Increment 3472–3475 实施路线。
+- [x] 归档 docs/plans/2026-12-24-postscript-language-error-dispatch-design-increment-3471.md。
+- **状态：DESIGN COMPLETE / 100%（设计范围）；实现未开始。**
+- 下一步：Increment 3472，审计并建立稳定 PostScript language error sentinel 与错误名分类器；复用既有 VM/operator 测试文件。
