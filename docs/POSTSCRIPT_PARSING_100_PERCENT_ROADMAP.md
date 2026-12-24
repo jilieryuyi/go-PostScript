@@ -580,3 +580,9 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Increment 3607 fix was validated by the user's report that `go test ./... -json -timeout=300s` passed completely.
 - Increment 3608 extends the regression to all 96 ordinary high bytes 0xA0–0xFF. It verifies exact name preservation and whitespace-terminator consumption.
 - No new test file. Increment 3608 validation pending. CI ignored.
+
+
+## Increment 3609 — token API delimiter parity
+
+- Expanded string-form `token` boundary coverage for consumed closing delimiters and preserved opening/name/comment delimiters.
+- Tests remain in the existing VM test file. Awaiting validation before closure.
