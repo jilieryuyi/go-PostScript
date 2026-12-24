@@ -22532,3 +22532,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 无生产代码变更、无新增测试文件；用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过，不重复执行，忽略 CI。
 - **状态：MIX-01..05、CORPUS-01/02/04、REFVEC-01/02 在已声明证据范围内完成；CORPUS-03/BOS-10 仍开放；ROBUST-01 有基线但最终 fuzz campaign 未关闭。整体 LanguageLevel 3 解析 100% 尚未达成。**
 - Next: Increment 3575 full 66-row denominator, test-reference and status-consistency reconciliation; produce finite open-gap checklist and closure criteria.
+
+## Increment 3575 — 66-row denominator and traceability reconciliation
+
+- [x] 重新统计需求矩阵稳定 ID：ASCII 12、Parser 11、BT 13、BOS 18、MIX/API 5、CORPUS 4、REFVEC 2、ROBUST 1，共 **66 项唯一 ID**，无重复。
+- [x] 对矩阵逐行提取具名 Test/Fuzz 引用：144 个唯一函数名、189 次引用；全部在 `lexer/lexer_test.go`、`parser/parser_test.go`、`vm/vm_test.go` 中找到声明，缺失 0。
+- [x] 记录三份合并测试文件共声明 2,359 个 Test/Fuzz 函数；该数字是库存统计，不代表覆盖率。
+- [x] 将 ASCII-07 与 ASCII-10 从过时的 `tested; retain` 更新为 assertion-audited，分别记录字符串 escape/byte-domain 与 PLRM `#` 普通名称字符证据。
+- [x] 当前状态分布：58 assertion-audited、4 verified、1 implemented-and-audited、1 baseline-audited、2 open-evidence、0 conformant。
+- [x] 归档 `docs/plans/2026-12-24-requirements-denominator-reconciliation-increment-3575.md`，记录每个剩余缺口的关闭标准。
+- [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
+- **状态：66 项分母、ID 唯一性、具名测试引用声明和状态口径已核对。零 conformant 是有意保守状态，不代表没有实现；代表尚未完成最终 PLRM 条款级闭环。**
+- Remaining blockers: native external BOS-bearing document (BOS-10/CORPUS-03); reproducible sustained fuzz campaign (ROBUST-01); broader original-byte mixed Binary Token corpus (CORPUS-02 quality); sampled 32-bit payload caveats; final clause-by-clause PLRM closure across all 66 IDs.
+- Next: Increment 3576 prioritize provenance-/license-aware search for native external BOS-bearing PS/EPS documents and define/run reproducible Lexer/Parser/BOS fuzz campaigns. If no qualifying document is found, preserve the evidence gap; do not synthesize a false closure.
