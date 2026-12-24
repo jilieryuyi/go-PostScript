@@ -22238,3 +22238,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - Next: continue exhaustive numeric grammar and scanner-state coverage, prioritizing any discovered language-conformance mismatch.
+
+
+## Increment 3556 — Decimal integer/real grammar cross-product
+- [x] Audit existing `numericSyntax`, `realSyntax`, and `parseNumber` classification; no production mismatch found in this increment.
+- [x] Add a generated valid grammar cross-product over optional signs, integer/leading-zero/fractional mantissas, and lowercase/uppercase exponents with sign and zero-padding variants.
+- [x] Assert agreement between syntax recognition, conversion type (Integer vs Real), public Lexer token kind, exact source spelling/span, and following-token preservation.
+- [x] Add malformed grammar representatives for missing mantissa/exponent digits, duplicate decimal points/exponents, repeated/mixed signs, and malformed exponent signs; assert whole-word Name fallback.
+- [x] Reuse `lexer/lexer_test.go`; no production changes and no new test file.
+- [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- Next: audit decimal integer promotion and real conversion boundaries, including signed range edges, subnormal/underflow and overflow classification parity.
