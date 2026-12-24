@@ -385,3 +385,9 @@ Implementation/test references below are verified against the current main-branc
 ### Increment 3544 boundary-oracle correction
 - The test source appends `~> 11`; the ASCII85 token ends at `~>` and excludes the separator space. Expected token text/end/cursor therefore use `len(source)-3`.
 - Corrected test assertions; no production behavior change. Await user local validation. Commit: `b6981ca034d0324c5c40377ca57b62d6ae0c77a9`.
+
+
+### Lexer test oracle clarifications
+- In a literal string, escaped `\\r` appends a CR data byte; a subsequent independent raw CR advances the physical source line. The fixture now expects decoded bytes CR+LF and source end line 2, column 3.
+- The five-digit ASCII85 tuple `87cUR` decodes to four bytes `Hell`. Token end is the byte immediately after the `~>` marker; trailing separator whitespace belongs to the next lexical scan.
+- These are test-expectation corrections, not production changes. Await user local validation.
