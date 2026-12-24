@@ -10166,3 +10166,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## 2026-12-24 — User validation accepted for Increment 3524
 - 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过，验收 Increment 3524（BOS Integer 保留 Length 字段 16 位全域覆盖）。
 - 未重复执行测试；忽略 CI 结果。
+
+
+## 2026-12-24 — Increment 3526 BOS Array 引用偏移字节通道
+- 新增非空 Array（type 9）32 位 offset 字节通道穷举测试：四种 BOS 编码下，四个字节通道分别穷举 0–255，并补充对齐边界、高位及最大值附近模式。
+- 验证 offset=0 的合法自引用；非零未对齐偏移报告对齐错误；非零对齐偏移继续通过对齐检查并报告引用范围越界。
+- 检查 LexError 类型、BOS 起始位置及 cursor 回滚。明确这是 byte-lane exhaustive，不是 2^32 全组合穷举。
+- 复用 `lexer/lexer_test.go`，无生产代码变更、无新测试文件。本轮未运行 Go 测试，等待用户本地全量测试反馈；忽略 CI。
+- 状态：实现及静态审查完成，验证待反馈，85%。
+- 提交：`caf7b8619324a38deb180354fcb3d197e96673bd`。
+- 计划：`docs/plans/2026-12-24-bos-array-offset-byte-lanes-increment-3526.md`。
