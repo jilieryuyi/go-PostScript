@@ -10532,3 +10532,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Corrected the five-digit `87cUR` expected payload from `Hello` to `Hell`.
 - [ ] Await user local full-suite validation; no tests rerun.
 - Commits: `b76e03bd`, `a1500690`.
+
+
+## Literal-string line-ending fixture refinement
+- [x] Separate escaped letter-r (CR data) from backslash followed by a physical CR line continuation.
+- [x] Retain the escaped-CR-data followed by independent raw-CR case.
+- [ ] Await local full-suite validation of commit `afe2c969`.
