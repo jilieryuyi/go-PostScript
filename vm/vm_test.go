@@ -90840,3 +90840,66 @@ func TestScanOneTokenDeepMixedCompositeNesting(t *testing.T) {
 	}
 }
 
+
+
+// TestScanOneTokenDeepCompositeMismatchAndEOFBoundaries verifies that the
+// scanner rejects a mismatched closer at every nesting level and preserves
+// the exact EOF boundary when a deeply nested object is truncated.
+func TestScanOneTokenDeepCompositeMismatchAndEOFBoundaries(t *testing.T) {
+	types := []struct {
+		open, close byte
+	}{
+		{'[', ']'},
+		{'{', '}'},
+		{'<', '>'},
+	}
+
+	const depth = 512
+	for mismatchAt := 0; mismatchAt < depth; mismatchAt++ {
+		t.Run(fmt.Sprintf("mismatch_at_%d", mismatchAt), func(t *testing.T) {
+			source := make([]byte, 0, 2*depth)
+			stack := make([]int, depth)
+			for i := 0; i < depth; i++ {
+				stack[i] = i % len(types)
+				source = append(source, types[stack[i]].open)
+			}
+			for i := depth - 1; i >= 0; i-- {
+				kind := stack[i]
+				if i == mismatchAt {
+					kind = (kind + 1) % len(types)
+				}
+				source = append(source, types[kind].close)
+			}
+
+			_, found, err := scanOneToken(source)
+			if err == nil || found {
+				t.Fatalf("scanOneToken with mismatched closer at nesting level %d = found %v, err %v; want mismatch error", mismatchAt, found, err)
+			}
+		})
+	}
+
+	for _, truncatedDepth := range []int{1, 2, 3, 8, 32, 128, depth} {
+		t.Run(fmt.Sprintf("truncated_depth_%d", truncatedDepth), func(t *testing.T) {
+			source := make([]byte, 0, 2*truncatedDepth)
+			stack := make([]int, truncatedDepth)
+			for i := 0; i < truncatedDepth; i++ {
+				stack[i] = i % len(types)
+				source = append(source, types[stack[i]].open)
+			}
+			for i := truncatedDepth - 1; i >= 1; i-- {
+				source = append(source, types[stack[i]].close)
+			}
+
+			tokens, found, err := scanOneToken(source)
+			if err != nil || !found {
+				t.Fatalf("scanOneToken with %d unclosed composite level(s) = found %v, err %v", truncatedDepth, found, err)
+			}
+			if len(tokens) == 0 {
+				t.Fatal("scanOneToken returned no tokens for a non-empty truncated composite")
+			}
+			if eof := tokens[len(tokens)-1]; eof.Kind != lexer.EOF || eof.Start != len(source) || eof.End != len(source) {
+				t.Errorf("truncated composite EOF = %#v; want zero-width EOF at byte %d", eof, len(source))
+			}
+		})
+	}
+}
