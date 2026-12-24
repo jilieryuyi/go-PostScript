@@ -14292,3 +14292,11 @@
 - Clarified that 59/59 implementation/test mappings are not by themselves a 100% conformance claim. The final PLRM production-by-production difference audit and real-world PS/EPS corpus acceptance remain open.
 - Native external BOS document count remains zero; do not relabel synthetic or cross-implementation vectors as native corpus.
 - Six Tier-1 mutation fuzz runs remain pending as separate ROBUST-01 gate; ordinary tests execute seeds only. CI ignored.
+
+
+## 2026-12-24 — Increment 3602: PLRM §3.2.2 ASCII audit
+
+- Cross-checked ASCII-01…ASCII-12 against PLRM Third Edition §3.2.2, pp. 27–31.
+- Verified the six scanner whitespace bytes; CRLF-as-one-newline; comment termination at newline/form-feed and separator semantics; all ten delimiters; regular-character name rules; signed decimal, real and radix number forms; literal string escape/continuation/octal rules; hex odd-nibble padding; ASCII85 framing; and literal/immediately-evaluated names.
+- Existing tests already provide assertion-level evidence for these clauses. No code change or duplicate test was justified.
+- Scoped ASCII desk audit complete; whole-PLRM audit, real-world PS/EPS corpus acceptance and six mutation fuzz runs remain open. User's latest full-suite pass accepted without rerun; CI ignored.
