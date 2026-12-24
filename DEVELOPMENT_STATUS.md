@@ -552,3 +552,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use zero-count coverage blocks to drive test additions in the existing seven files; reach exactly 100.0% in each package.
 - [ ] Run six Tier-1 fuzz campaigns after coverage closure.
 - **Progress: source-tree/test-layout audit complete; runtime validation and coverage-gap closure blocked.** No coverage percentages or test results inferred from static Git tree inspection. CI ignored.
+
+
+## Increment 3732 — full-suite regression checkpoint and coverage gate continuation
+- [x] Recorded user-provided result: `go test ./... -json -timeout=300s` — all tests passed. This is explicitly user-reported, not a locally reproduced result.
+- [x] Audited `coverage.sh`: full-suite regression plus separate coverage profiles for lexer/object/parser/vm; each must report exactly 100.0%.
+- [x] Audited `fuzz-tier1.sh`: six sequential 30-second fuzz targets, with clean-tree, branch, and immutable-HEAD guards.
+- [x] Retried shallow clone of current `main`; DNS resolution for `github.com` failed before transfer, so this runtime still cannot execute Go commands against the repository.
+- [ ] Run `./coverage.sh` on a runnable checkout; record actual coverage totals and zero-count source blocks.
+- [ ] Close all four coverage gaps using only the existing seven test files; then run six Tier-1 fuzz campaigns.
+- **Progress: regression checkpoint accepted from user feedback; 100% coverage and fuzz acceptance remain unverified.** CI results ignored.
