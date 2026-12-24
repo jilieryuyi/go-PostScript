@@ -21620,3 +21620,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 完成八个标准 errordict 默认 handler 的语义设计与实现；不得用空过程或不受控的宿主回调伪装默认错误处理。
 - [ ] 等待用户反馈全量 Go 测试；不运行/参考 CI。
 - **当前状态：STOP HANDLER-STATE FIX COMMITTED / TESTS AND DEFAULT HANDLERS PENDING。**
+
+
+### Increment 3477 回归测试补充与重复失败反馈核对
+- [x] 再次核对用户反馈的 `TestExecuteWithOptionsErrordictHandlerWrapsExecutionLoopFailures`：当前 `main` 已包含提交 `ddb9fd1`，断言文本为 `executable name has malformed payload int64`，且文件中已不存在旧文案 `malformed executable name failure`。本次反馈中的失败输出对应旧版测试源码；不重复改写已正确的断言。
+- [x] 新增 `TestExecuteWithOptionsErrordictStopUnwindsHandlerAndAllowsRedispatch` 至既有 `vm/vm_test.go`：通过两次独立的 `stopped` 错误处理验证 handler 内的 `stop` 可以跨越 `markerErrorHandler`，并且后续错误仍可再次分派。
+- [x] 覆盖 recovered name、两个 `stopped=true` 结果及执行栈最终清空。
+- [ ] 等待用户在最新 `main` HEAD 上反馈全量 Go 测试结果；本轮未运行测试。
+- **状态：STOP/ERRORDICT REDISPATCH REGRESSION ADDED / VALIDATION PENDING。**
