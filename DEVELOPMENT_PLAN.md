@@ -23469,4 +23469,4 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Retain function-level diagnostics and the independent Lexer / Parser 100.0% gates.
 - [ ] Validate profile parsing with representative Go coverprofile data and run `sh -n coverage.sh`.
 - [ ] Run `./coverage.sh` on a Go-enabled runner and review actual Lexer / Parser uncovered ranges.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** User-reported `go test ./... -json -timeout=300s` pass predates this shell-only change and does not validate coverage.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** User-reported `go test ./... -json -timeout=300s` pass received after the change; this validates the Go suite, not shell syntax or coverage.
