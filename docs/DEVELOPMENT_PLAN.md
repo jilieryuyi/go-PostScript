@@ -10350,3 +10350,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
 - Commits: `62852174f9f1b2744034ff35f03c2a04ab7a109d`, `8cea822b7934b0952e3e25f9597bdc5b8018cb2f`.
 - Plan: `docs/plans/2026-12-24-bos-normal-header-size-field-domain-increment-3519.md`.
+
+
+
+## Increment 3520 — BOS object-record tag-byte domain
+- [x] Cover all 256 first-record tag-byte values across four BOS encodings; assert the tag is preserved.
+- [x] Cover all 256 subsidiary-record unused-byte values across four encodings; zero accepted and nonzero values rejected.
+- [x] Assert positioned errors and payload-boundary cursor rollback for rejected subsidiary bytes.
+- [x] Reuse `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user local full-suite validation; no Go tests run in this increment. Ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PENDING USER TEST / 80%.**
+- Code commit: `01382c4d247c175675317eef5119b8ef95079303`.
+- Plan: `docs/plans/2026-12-24-bos-record-tag-byte-domain-increment-3520.md`.
