@@ -10703,3 +10703,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 静态统计三个 VM 测试文件：`vm/vm_test.go` 3,883,799 bytes / 92,850 行 / 1,182 个测试函数；`vm/vm_forall_stop_regression_test.go` 3,923,019 bytes / 82,381 行 / 442 个测试函数；`vm/vm_forall_stop_regression_continuation_test.go` 57,406 bytes / 1,877 行 / 7 个测试函数。
 - 合计约 7.86 MB、177,108 行、1,631 个测试函数。六层嵌套 Array Forall/Stop 用例分布在上述文件中，包含 143 个 vm_test.go 用例、442 个主回归用例和 7 个 continuation 用例。
 - 这些体量是值得测量的潜在耗时因素，不足以单独证明外部 150 秒超时原因。当前未执行 Go 测试或性能计时；不删测试、不减少覆盖、不改生产代码。建议先无 `-v` 对比并在无限制终端按包/测试计时。CI 结果忽略。
+
+
+## Increment 3458 — Forall 超时成本归因 / STATIC COST ATTRIBUTION PASSED / RUNTIME PROFILING REQUIRED / 90%
+- 进一步核查 442 个主 Forall Stop 回归测试和 7 个 continuation 测试：每例均使用 execution stack capacity 1024，并扫描完整 backing capacity 检查槽位清理；合计 449 次、约 459,776 个槽位检查。vm_test.go 另有 357 处 capacity 扫描。
+- 追踪构造函数后确认 `NewExecutionContext` 第三个参数 4,194,304 是执行预算，不是内存分配或执行栈容量；`NewInterpreter(..., 1024)` 才设置 ExecutionStack 容量。因此此前不能把 4MB 参数误判为每个测试分配 4MB。
+- 当前没有证据支持删减 backing-slot 清理断言或修改执行预算；日志没有 Go timeout stack trace 或失败测试名。外部 150 秒中断不等于测试失败。
+- 下一步需要无 `-v` 全量计时及 `./vm -json` 测试级耗时数据；当前未运行测试、未改生产逻辑或测试覆盖。CI 结果忽略。
