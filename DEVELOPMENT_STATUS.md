@@ -11012,3 +11012,8 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Corrected the exhaustive test expectation for token types 130/131 using `binary.NativeEndian.Uint32(record[4:8])`; production decoder unchanged.
 - [ ] Await fresh full-suite feedback after commit `f1d0dafc9319b245a830cc94480e5e0d7ae5cc07`.
 - **Status: FIX COMMITTED / VALIDATION PENDING.**
+
+## Increment 3528 — BOS character-data offset byte-lane fixture correction
+- **Status:** IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.
+- **Scope:** Existing `lexer/lexer_test.go` test only; no production code and no new test file.
+- **Next:** Await user local `go test ./... -count=1 -v -timeout 300s` feedback. CI results are ignored.
