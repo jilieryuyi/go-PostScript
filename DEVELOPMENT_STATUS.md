@@ -12083,3 +12083,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
 - Plan: `docs/plans/2026-12-25-lexer-octal-prefix-suffix-cross-product-increment-3655.md`.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+## Increment 3655 — VERIFIED / 100%
+- [x] User reported `go test ./... -json -timeout=300s` passed completely.
+- [x] 5,840 octal prefix/suffix combinations validated by the user's full-suite run.
+- [x] Existing `lexer/lexer_test.go` reused; CI ignored.
+
+## Increment 3656 — Lexer name delimiter boundary matrix
+- [x] Added `TestLexNameScannerStopsAtEveryPostScriptDelimiter` to existing `lexer/lexer_test.go`.
+- [x] Covers 16 whitespace/delimiter bytes across executable, literal, and immediately evaluated names (48 cases).
+- [x] Asserts kind/value, raw spelling, exact span, scanner offset, and boundary non-consumption.
+- [x] No production changes or new test files.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- Plan: `docs/plans/2026-12-25-lexer-name-delimiter-matrix-increment-3656.md`.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
