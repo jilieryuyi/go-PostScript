@@ -277,3 +277,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Measure/close lexer, object, parser, vm coverage to exactly 100.0% each.
 - [ ] Execute six Tier-1 fuzz campaigns on one immutable clean main revision.
 - **Progress: 2/5 (40%).** The requested command was attempted but did not execute tests; no test-pass claim. CI ignored; no source/test files changed.
+
+
+## Increment 3702 — repeated exact test invocation
+- [x] Confirmed starting `main` HEAD: `325f3f465ca11a48193fe9fadcd87a955b765a88`.
+- [x] Retried exact command `go test ./... -json -timeout=300s`; current shell directory is `/`, no module exists there, and Go exits 1 before tests: `pattern ./...: directory prefix / does not contain main module or its selected dependencies`.
+- [x] Reconfirmed no runnable checkout path: direct Git DNS fails, and GitHub API connector supports text/API only, not binary archive download or command execution.
+- [ ] Obtain checkout and run the exact command from repository root; record actual JSON test outcome.
+- [ ] Measure and close coverage gaps until lexer, object, parser, and vm each reach 100.0% statement coverage.
+- [ ] Run six Tier-1 fuzz campaigns on a clean immutable main revision.
+- **Progress: 2/5 (40%).** Retry blocked before test discovery; no pass claim. CI ignored; no source/test changes.
