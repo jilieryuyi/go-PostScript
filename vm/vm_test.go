@@ -32909,6 +32909,37 @@ func TestTokenFileHighRegularByteConsumesWhitespaceTerminator(t *testing.T) {
 	}
 }
 
+// TestTokenFileReservedBinaryTypesFailWithoutConsumingFollowingInput
+// keeps file-form token aligned with the Lexer for binary types that are
+// rejected immediately and have no payload.
+func TestTokenFileReservedBinaryTypesFailWithoutConsumingFollowingInput(t *testing.T) {
+	for _, typeCode := range append([]byte{147, 148}, func() []byte {
+		values := make([]byte, 10)
+		for i := range values {
+			values[i] = byte(150 + i)
+		}
+		return values
+	}()...) {
+		t.Run(fmt.Sprintf("type_%d", typeCode), func(t *testing.T) {
+			file, err := object.NewFile(bytes.NewReader([]byte{typeCode, 'x', ' '}), nil, nil, object.FileReadOnly)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, found, scanErr := scanFileToken(file); scanErr == nil || found {
+				t.Fatalf("scanFileToken() = found %v, err %v; want immediate binary-type error", found, scanErr)
+			}
+			if file.IsClosed() {
+				t.Fatal("file was closed after a non-EOF binary-type error")
+			}
+			var next [1]byte
+			n, readErr := file.Read(next[:])
+			if readErr != nil || n != 1 || next[0] != 'x' {
+				t.Fatalf("next byte after binary-type error = %q, n=%d, err=%v; want untouched 'x'", next[:n], n, readErr)
+			}
+		})
+	}
+}
+
 func TestTokenFileCommentTerminatesAtFormFeed(t *testing.T) {
 	file, err := object.NewFile(strings.NewReader("% comment\f42 tail"), nil, nil, object.FileReadOnly)
 	if err != nil {
