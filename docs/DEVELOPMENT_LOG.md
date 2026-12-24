@@ -10230,3 +10230,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ### Increment 3545 静态修正
 - 静态复核发现空白字节表的 Go rune literal 反斜杠转义层级多了一层；已改为合法的 `'\\t'`、`'\\n'`、`'\\f'`、`'\\r'` Go rune literal。
 - 修正提交：`b8543bc08de95414acda38878f68d21b5d94a7b4`。仍等待用户本地全量测试，不声称测试已运行。
+
+## 2026-12-24 — 修复 ASCII85 双位置矩阵 Token 边界断言
+- 用户反馈 `TestLexASCII85DigitPairDomainExhaustive` 失败，样例 Token 的 Text 为 `<~!!!!!~>`、End.Offset/Cursor 均为 9；测试却把 `len(source)-2`（包含结束符后的分隔空格）误当作 token 结束位置。
+- 已将完整 tuple 正常与溢出分支的 cursor 期望，以及 Token.Text/End.Offset 期望统一改为 `len(source)-3`，即 ASCII85 结束符 `~>` 后的分隔空格之前。
+- 仅修正测试断言，不改变 lexer 行为，不减少 72,250 组位置对组合；修复提交 `b6981ca034d0324c5c40377ca57b62d6ae0c77a9`。
+- 尚未运行测试，等待用户再次反馈；忽略 CI。
