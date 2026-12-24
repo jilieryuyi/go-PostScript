@@ -294,3 +294,13 @@
 ## 2026-12-24 — User validation accepted for BOS Increment 3523
 - User reported the full local Go test command passed.
 - Increment 3523 (BOS reserved Value field byte-lane domains) marked locally validated. No rerun; CI ignored.
+
+
+## 2026-12-24 — Increment 3525 BOS character-data offset byte lanes
+- Added byte-lane exhaustive 32-bit offset tests for String, Name, and immediately evaluated Name records across four BOS encodings.
+- Tests every byte value in each offset lane, with boundary, high-bit, and maximum-value patterns.
+- Verifies the exact valid offset, out-of-range rejection, error category, error position, and cursor rollback.
+- Reuses the existing lexer test file; no production changes or new test file.
+- Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%. No Go tests run; await user feedback. CI ignored.
+- Code commit: `3bf38b53ef9a38532e1cc69c7625c4ebffe730ad`.
+- Plan: `docs/plans/2026-12-24-bos-character-data-offset-byte-lanes-increment-3525.md`.
