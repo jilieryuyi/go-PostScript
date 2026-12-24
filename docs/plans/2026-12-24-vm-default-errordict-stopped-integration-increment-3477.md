@@ -51,3 +51,11 @@
 - [x] 测试继续集中于 `vm/vm_test.go`。
 - [ ] 等待本轮全量 Go 测试反馈。
 - **当前状态：DEFAULT STOP BOUNDARIES IMPLEMENTED / VALIDATION PENDING。**
+
+
+## 静态审查与失败清理补强
+- [x] 复核错误分派门槛、operand recovery、handler marker 生命周期及 `stop` 最近 stopped marker 展开行为。
+- [x] 复核 `removeNearestMarker` 会在截断 execution stack 前清空被移除的 backing slots。
+- [x] 扩展既有 handler failure regression，明确断言失败后 execution stack 无残留条目。
+- [ ] 本轮新增断言及此前无 stopped / nested stopped 边界测试仍待用户全量 Go 测试反馈。
+- **当前状态：STATIC AUDIT COMPLETE / VALIDATION PENDING。**
