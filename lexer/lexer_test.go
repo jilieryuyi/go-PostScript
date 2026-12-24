@@ -216,14 +216,28 @@ func TestLexErrors(t *testing.T) {
 }
 
 func TestLexNestedStringAndLineContinuation(t *testing.T) {
-	for _, source := range []string{"(outer(inner)\\ncontinued)", "(outer(inner)\\rcontinued)", "(outer(inner)\\r\ncontinued)"} {
-		got, err := New([]byte(source)).All()
-		if err != nil {
-			t.Fatalf("%q: %v", source, err)
-		}
-		if got[0].Value != "outer(inner)continued" {
-			t.Errorf("%q decoded as %q", source, got[0].Value)
-		}
+	// Backslash followed by the letters n/r is a data escape. A physical
+	// newline immediately after a backslash is a line continuation.
+	for _, tt := range []struct {
+		name   string
+		source string
+		want   string
+	}{
+		{name: "escaped n is data", source: "(outer(inner)\\ncontinued)", want: "outer(inner)\ncontinued"},
+		{name: "escaped r is data", source: "(outer(inner)\\rcontinued)", want: "outer(inner)\rcontinued"},
+		{name: "escaped LF continuation", source: "(outer(inner)\\\ncontinued)", want: "outer(inner)continued"},
+		{name: "escaped CR continuation", source: "(outer(inner)\\\rcontinued)", want: "outer(inner)continued"},
+		{name: "escaped CRLF continuation", source: "(outer(inner)\\\r\ncontinued)", want: "outer(inner)continued"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("%q: %v", tt.source, err)
+			}
+			if got[0].Value != tt.want {
+				t.Errorf("%q decoded as %q, want %q", tt.source, got[0].Value, tt.want)
+			}
+		})
 	}
 
 	// Escaped parentheses are data, not nesting delimiters; unescaped nested
@@ -550,7 +564,7 @@ func TestLexEveryStringEscape(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, want := tokens[0].Value, "\n\r\t\b\f()qA\x07"; got != want {
+	if got, want := tokens[0].Value, "\n\n\t\b\f()qA\x07"; got != want {
 		t.Fatalf("decoded string = %q, want %q", got, want)
 	}
 }
