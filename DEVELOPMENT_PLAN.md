@@ -22594,3 +22594,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **验证状态：生产修复和回归测试已提交，但尚未收到修复后的本地测试结果；用户此前的全量测试通过属于修复前基线，不得据此标记本修复已验证。**
 - **状态：发现并修复 1 个 BOS tag 规范缺陷；BOS-10/CORPUS-03 外部原生语料和 ROBUST-01 持续 fuzz campaign 仍开放。整体 LanguageLevel 3 解析 100% 尚未达成。**
 - Next: Increment 3580，审计 §3.14.2 BOS 语义后果：立即执行与 deferred contexts（`token`、procedure/composite nesting）、Parser 表示和错误对象行为；区分词法解析覆盖与 VM 运行时语义。
+
+## Increment 3580 — PLRM §3.14.2 immediate versus deferred BOS execution audit
+
+- [x] 对照 PLRM Third Edition §3.14.2 与 §3.5.3–§3.5.5，明确 BOS 直接文件执行时 implicit exec、procedure/token 等 deferred context 不在扫描时立即执行，以及 scanner 必须先完整扫描 BOS 再执行。
+- [x] 审计顶层 BOS：现有 Parser executable array -> object conversion -> Interpreter direct dispatch 路径；`TestInterpreterExecutesBOSAtTopLevelAndDefersInsideProcedure` 顶层子测试覆盖。
+- [x] 审计 ASCII procedure 中 BOS：procedure 本身先作为 operand，BOS 子对象仅在 procedure 被调用后才进入执行栈；同一端到端测试的 procedure 子测试覆盖。
+- [x] 审计文件 `token`：`operatorFileToken` 将 BOS 作为对象和 true 返回，不自动执行；`TestTokenFileOperatorBOSByteOrdersAndExtendedHeader` 覆盖返回对象与后续输入连续性。
+- [x] 将以上上下文证据补充至 BOS-10；由于 native external BOS 文件仍为 0，BOS-10 继续 open-evidence。
+- [x] 更新 `docs/SYNTAX_SUPPORT.md`，记录规范差异、现有路径、测试和 false-positive 调查结果。
+- [x] 归档 `docs/plans/2026-12-24-bos-immediate-deferred-execution-audit-increment-3580.md`。
+- [x] 对静态审查中提出的潜在早执行问题进行验证：现有端到端测试证明无缺陷。试探性元数据改动已完整撤销；无生产源码或测试源码变更保留。
+- [x] 用户确认 Increment 3579 BOS tag 修复后的全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复运行，忽略 CI。
+- **状态：BOS immediate/deferred execution context 审计完成；未发现需生产修复的新缺口。BOS-10 外部原生语料、ROBUST-01 持续 fuzz campaign 仍开放。整体 LanguageLevel 3 解析 100% 尚未达成。**
+- Next: Increment 3581，审计 §3.14.2 scanner-before-execution ordering 与 VM allocation-mode snapshot（local/global VM）；确认当前 object/VM 层是否建模分配模式，区分语言语法覆盖和未实现的 VM 子系统。
