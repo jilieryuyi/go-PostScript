@@ -377,3 +377,11 @@
 - Increment 3542 VERIFIED after user-reported full-suite pass: 765 cases cover every legal digit at every present position of 2-, 3-, and 4-digit final tuples, with trailing-`u` padding, overflow and exact output-length assertions.
 - Increment 3543 adds 28,900 adjacent-digit pair combinations over all four adjacent positions of complete tuples, checking combined base-85 arithmetic, uint32 overflow, exact decoded bytes and stream boundaries. Await user local full-suite validation.
 - Overall LanguageLevel 3 parsing conformance remains open pending remaining lexical/parser requirements, external corpus evidence and final normative review. CI ignored.
+
+
+ 
+## 2026-12-24 — Increment 3543 accepted; Increment 3544 active
+- User reported the latest-main `go test ./... -count=1 -v -timeout 300s` passed; accept Increment 3543 (28,900 adjacent ASCII85 digit-pair combinations) without rerunning tests.
+- Increment 3544 adds the complementary six non-adjacent position pairs (43,350 combinations) to complete pairwise coverage across all ten position pairs in a five-digit tuple.
+- Reuse `lexer/lexer_test.go`; no production change or new test file. Await user validation for Increment 3544; ignore CI.
+- ASCII85 pairwise coverage remains sampled by pairwise position interactions, not exhaustive over all 85^5 tuples. Overall LanguageLevel 3 conformance remains open.
