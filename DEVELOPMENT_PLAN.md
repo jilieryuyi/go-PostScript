@@ -21980,3 +21980,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user full-suite feedback; no local Go tests were run.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
 - Plan: `docs/plans/2026-12-24-bos-real-scale-domain-increment-3511.md`.
+## Latest user validation — BOS increments 3510–3511
+- [x] User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed in full; do not rerun.
+- [x] Increment 3510: all 128 object type codes × both executable states × four BOS encodings; VERIFIED / 100% for this field-domain scope.
+- [x] Increment 3511: all 65,536 real scale values × four BOS encodings; VERIFIED / 100% for this field-domain scope.
+
+## Increment 3512 — BOS string character-data length domain
+- [x] Add exhaustive 16-bit string length coverage for all four BOS encodings (262,144 cases).
+- [x] Check zero-length ignored offset and exact non-empty payload endpoints through 65,535 bytes.
+- [ ] Await user full-suite feedback; no Go test command was run for 3512.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Plan: `docs/plans/2026-12-24-bos-string-length-domain-increment-3512.md`.
