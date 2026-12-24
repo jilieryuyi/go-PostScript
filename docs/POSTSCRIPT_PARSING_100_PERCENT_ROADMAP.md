@@ -154,3 +154,10 @@
 - Valid domains: positive character-data lengths 1–32767 and sentinel -1; invalid domains: 0 and -32768…-2.
 - Status: IMPLEMENTED / VALIDATION PENDING / 90%. Await user local full-suite feedback; ignore CI.
 - Native external BOS-containing document count remains zero. Synthetic exhaustive field tests do not close the P5/P6 external corpus gap.
+
+
+## 2026-12-24 — BOS name-length coverage progress
+- Increment 3513 verified after user-reported local full-suite pass.
+- Increment 3514 adds Type 6 immediately-evaluated name boundary coverage for all four BOS encodings and both executable attribute states.
+- Native external BOS-containing document count remains zero. Synthetic field-domain tests do not close the P5/P6 external corpus gap.
+- Active increment: 3514. Do not claim overall LanguageLevel 3 parsing coverage is 100%.
