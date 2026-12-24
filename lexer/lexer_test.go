@@ -2756,15 +2756,15 @@ func TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive(t *testing.T) {
 						bosObject(1, 0, 23, encoding.little)...,
 					)
 					payload[1] = byte(tag)
-					tokens, err := New(bosNormal(encoding.tokenType, 2, payload, encoding.little)).All()
+					tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
 					if err != nil {
-						t.Fatalf("top-level tag 0x%02x rejected: %v", tag, err)
+						t.Fatalf("single-object top-level tag 0x%02x rejected: %v", tag, err)
 					}
 					if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
-						t.Fatalf("top-level tag 0x%02x tokens = %#v, want BOS followed by EOF", tag, tokens)
+						t.Fatalf("single-object top-level tag 0x%02x tokens = %#v, want BOS followed by EOF", tag, tokens)
 					}
 					sequence, ok := tokens[0].Value.(*BinaryObjectSequenceData)
-					if !ok || sequence.Tag != byte(tag) || sequence.TopLevelCount != 2 || len(sequence.Objects) != 2 ||
+					if !ok || sequence.Tag != byte(tag) || sequence.TopLevelCount != 1 || len(sequence.Objects) != 2 ||
 						sequence.Objects[0].Value != int64(17) || sequence.Objects[1].Value != int64(23) {
 						t.Fatalf("top-level tag 0x%02x sequence = %#v, want tag preserved and two integer records", tag, tokens[0].Value)
 					}
@@ -2772,11 +2772,11 @@ func TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive(t *testing.T) {
 
 				t.Run(fmt.Sprintf("subsidiary-tag-%02x", tag), func(t *testing.T) {
 					payload := append(
-						bosObject(1, 0, 17, encoding.little),
+						bosObject(9, 1, 8, encoding.little),
 						bosObject(1, 0, 23, encoding.little)...,
 					)
 					payload[9] = byte(tag)
-					lexer := New(bosNormal(encoding.tokenType, 2, payload, encoding.little))
+					lexer := New(bosNormal(encoding.tokenType, 1, payload, encoding.little))
 					token, err := lexer.Next()
 					if tag == 0 {
 						if err != nil {
