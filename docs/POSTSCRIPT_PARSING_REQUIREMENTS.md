@@ -371,3 +371,9 @@ Implementation/test references below are verified against the current main-branc
 - One test function covers all ten pairs of digit positions in a complete five-digit tuple: 72,250 combinations.
 - Checks independent uint64 base-85 arithmetic, uint32 overflow, exact decoded bytes, token boundaries/cursor and following-token continuity.
 - User-reported parser error was addressed by consolidating the formerly separate adjacent/non-adjacent test functions. User validation remains pending.
+
+
+## ASCII85 whitespace placement evidence — Increment 3545
+- Added 60 cases placing each of the six PostScript whitespace bytes immediately before and after each of the five digits in a complete tuple.
+- Uses the known tuple `87cUR` (decoding to `Hello`) and checks decoded value, original token text, source span/cursor and following integer token.
+- User local full-suite validation is pending. This evidence supplements the existing whitespace-byte and ASCII85 round-trip fuzz tests; it does not claim arbitrary whitespace-sequence exhaustion or final PLRM conformance.
