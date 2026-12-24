@@ -14788,3 +14788,10 @@
 - The test rejects one level below the required depth at the innermost opening delimiter and accepts the exact limit.
 - It verifies AST structure, executable Procedure semantics, dictionary operands, and integer value.
 - Reused `parser/parser_test.go`; no production code changes or new test files. Increment 3652 awaits user-reported full-suite validation; CI ignored.
+
+
+## 2026-12-25 — Increment 3652 verified; Increment 3653 added
+- User reports `go test ./... -json -timeout=300s` passed completely; marked Increment 3652 VERIFIED / 100%. CI ignored.
+- Added Increment 3653 to cover empty and nested empty PostScript dictionaries.
+- The test verifies literal DictionaryNode semantics, zero-operand empty dictionaries, nested operand ordering, literal-name key value, and source-position ordering.
+- Reused `parser/parser_test.go`; no production code changes or new test files. Increment 3653 awaits user-reported full-suite validation; CI ignored.
