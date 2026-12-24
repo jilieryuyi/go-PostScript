@@ -10710,3 +10710,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 追踪构造函数后确认 `NewExecutionContext` 第三个参数 4,194,304 是执行预算，不是内存分配或执行栈容量；`NewInterpreter(..., 1024)` 才设置 ExecutionStack 容量。因此此前不能把 4MB 参数误判为每个测试分配 4MB。
 - 当前没有证据支持删减 backing-slot 清理断言或修改执行预算；日志没有 Go timeout stack trace 或失败测试名。外部 150 秒中断不等于测试失败。
 - 下一步需要无 `-v` 全量计时及 `./vm -json` 测试级耗时数据；当前未运行测试、未改生产逻辑或测试覆盖。CI 结果忽略。
+
+
+## Increment 3513 — IMPLEMENTED / VALIDATION PENDING / 90%
+- Added exhaustive BOS signed name-length field coverage for all four token encodings in the existing `lexer/lexer_test.go`.
+- Covered all 65,536 raw values per encoding: positive character-data lengths, the -1 system-name sentinel with unsigned index, and every reserved zero/negative value.
+- No production code or additional test file. Await user local full-suite feedback; CI ignored.
