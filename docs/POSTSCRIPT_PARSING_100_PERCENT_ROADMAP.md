@@ -404,3 +404,8 @@
 ## Increment 3545 static correction
 - Corrected the Go rune-literal escape spelling in the six-byte PostScript whitespace table after source review.
 - Correction commit: `b8543bc08de95414acda38878f68d21b5d94a7b4`. User local full-suite validation remains pending.
+
+
+## ASCII85 pairwise boundary assertion correction
+- Fixed the Increment 3544 test oracle: token Text and End.Offset must stop immediately after `~>`, before the following separator whitespace. Expected offset is `len(source)-3`, not `len(source)-2`.
+- This is test-only; no lexer implementation change. Commit: `b6981ca034d0324c5c40377ca57b62d6ae0c77a9`. Await user validation.
