@@ -10858,3 +10858,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 需求矩阵新增 BT-12；无生产代码修改、无新测试文件。
 - [ ] 等待用户本地全量测试反馈。
 - Plan: `docs/plans/2026-12-24-fixed-point-selector-audit-increment-3501.md`。
+
+
+## Increment 3501 — COMPLETED / 100%
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；type 137 的 96 个合法 selector 与 160 个未分配 selector 全域测试通过。
+- BT-12 已标记 verified；未修改生产代码、未新增测试文件。
+- 该 100% 仅表示 type 137 selector 域审计，不代表整体语言解析符合率。
+
+## Increment 3502 — IN PROGRESS / 80%
+- [x] 对照 PLRM §3.14.1 核对 type 141 binary boolean payload：仅 0/1 有效。
+- [x] 在既有 `lexer/lexer_test.go` 新增 `TestLexBinaryBooleanAcceptsOnlyAssignedPayloadBytes`，穷举全部 256 个 payload byte。
+- [x] 对有效值验证 Boolean 语义、token/cursor 终点及后续 ASCII token 连续性；对无效值验证 Next()/All() 错误、位置与 cursor 一致性。
+- [x] 需求矩阵新增 BT-13；无生产代码修改、无新测试文件。
+- [ ] 等待用户本地全量测试反馈。
+- Plan: `docs/plans/2026-12-24-binary-boolean-domain-increment-3502.md`。
