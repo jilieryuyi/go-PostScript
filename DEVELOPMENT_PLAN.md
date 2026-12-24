@@ -23604,3 +23604,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Obtain actual four-package coverage measurements from `./coverage.sh`.
 - Plan archive: `docs/plans/2026-12-25-fuzz-branch-continuity-increment-3675.md`.
 - **Status: BRANCH CONTINUITY GUARD IMPLEMENTED / EXECUTION EVIDENCE PENDING / 88%.** CI ignored.
+
+
+## Increment 3676 — dictionary accessor documentation correction
+- [x] Corrected the GoDoc above `Dictionary.Access` to describe access mode.
+- [x] Added the maximum-entry-count description above `Dictionary.Capacity`.
+- [ ] Validate with `go test ./...` and `go vet ./object`.
+- [ ] Measure actual four-package coverage with `./coverage.sh`; execute Tier-1 fuzz campaigns.
+- Plan archive: `docs/plans/2026-12-25-dictionary-accessor-doc-increment-3676.md`.
+- **Status: API DOCUMENTATION CORRECTED / TEST AND COVERAGE EVIDENCE PENDING.** CI ignored.
