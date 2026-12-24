@@ -89440,6 +89440,9 @@ func TestAtanUndefinedResultIsClassifiedAndInstalledInErrordict(t *testing.T) {
 	if !errors.Is(executeErr, ErrUndefinedResult) {
 		t.Fatalf("atan error %v does not wrap ErrUndefinedResult", executeErr)
 	}
+	if got, want := executeErr.Error(), "vm: atan undefined result for zero numerator and denominator"; got != want {
+		t.Fatalf("atan diagnostic = %q, want %q", got, want)
+	}
 	if got, ok := PostScriptErrorName(executeErr); !ok || got != "undefinedresult" {
 		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want undefinedresult, true", executeErr, got, ok)
 	}
