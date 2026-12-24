@@ -21578,7 +21578,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 对已分类语言错误按当前 dictionary stack 查找普通 `errordict`，先恢复失败对象 operand boundary 并压入失败对象，再将 handler procedure 放入同一 execution stack。
 - [x] 通过专用 execution marker 管理 handler 生命周期；handler 执行期间禁止递归分派，handler 成功返回后恢复正常分派状态。
 - [x] handler 与原始语言错误通过多错误 unwrap 关联；未知 host errors 不触发分派。
+- [x] 静态审查补齐 handler 执行循环中非 operator 错误出口的统一双错误封装，并增加畸形 executable name 回归测试。
 - [x] 测试集中追加至既有 `vm/vm_test.go`：自定义 undefined handler、handler 错误防递归及双错误可发现、同一执行 guard/budget、默认 Execute 不分派。
 - [ ] 用户全量 Go 测试反馈待验证。
-- **状态：IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING。**
+- **状态：IMPLEMENTED / STATIC REVIEW UPDATED / VALIDATION PENDING。**
 - 下一步：按测试反馈修正后，再推进 Increment 3477 的默认 handler 与 stopped 集成。

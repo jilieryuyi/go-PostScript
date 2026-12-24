@@ -1049,6 +1049,16 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 		return err
 	}
 	defer func() {
+		if executeErr != nil && handlingError {
+			var alreadyWrapped *errorHandlerFailure
+			if !errors.As(executeErr, &alreadyWrapped) {
+				executeErr = &errorHandlerFailure{
+					original: originalLanguageError,
+					handler:  withRuntimeObject(currentObject, executeErr),
+				}
+			}
+			handlingError = false
+		}
 		if executeErr == nil || !hasCurrentObject || currentObject.Kind == object.InvalidKind {
 			return
 		}
