@@ -10541,3 +10541,19 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## 下一项：Increment 3466 — BOS PLRM §3.14 专项审计
 - 审计 framing/header、对象类型、数值/名称/字符串记录、属性位、数组引用与循环、长度/偏移及截断边界。
 - 沿用现有 Lexer/Parser 测试文件和现有证据；先核对规范矩阵，再按明确缺口做最小修复。
+
+
+## Increment 3465 — VERIFIED / STATIC AUDIT COMPLETE / 100%（限定范围）
+- Parser Chapter 3 语法/AST 契约矩阵已归档；639 个 Test 与 94 个 Fuzz 入口映射到原子、复合结构、错误位置、深度与 AST 属性证据。
+- 未发现可证实的 Parser 生产代码缺陷；不修改生产代码、不新增测试文件。
+- 用户反馈全量 Go 测试通过；本状态仅代表 Parser 语法/AST 审计。
+
+## Increment 3466 — VERIFIED / STATIC AUDIT COMPLETE / 100%（限定范围）
+- BOS PLRM §3.14 静态矩阵已归档于 docs/plans/2026-12-24-bos-plrm314-conformance-audit-increment-3466.md。
+- lexer/lexer_test.go 中相关证据规模为 177 个 Test + 14 个 Fuzz；核对 header、record、tag/attribute、object types、character data、array references、system names、number representations 和 truncation/recovery。
+- 已披露 147/148 unsupported、native-real ABI 互操作边界、Parser materialization/depth 实现限制；未宣称所有 PLRM 扩展均兼容。
+- 未修改生产代码或测试代码；用户已反馈全量测试通过，不重复执行。
+
+## 下一项：Increment 3467 — 真实 PS/EPS/BOS 样例集
+- 建立公开来源、许可、文件类别、预期解析行为与复现步骤清单。
+- 区分真实文件样例与人工构造边界 fixture；不得将后者计入真实样例通过率。
