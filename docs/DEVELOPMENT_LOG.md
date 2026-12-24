@@ -10046,3 +10046,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Increment 3514's corrected Type 6 boundary fixture is now accepted.
 - Increment 3517 adds all normal-header BOS top-level count values 1–255 across four encodings (1,020 cases).
 - Code commit: `ea042edf5a6d9b5ecd0b1e0c281b664a922b907d`. Validation pending user feedback; CI ignored.
+
+
+## 2026-12-24 — User validation accepted for Increments 3514–3516
+- User reported the full local command `go test ./... -count=1 -v -timeout 300s` passed. This supersedes the earlier pending validation note for Increment 3514's fixture correction.
+- Increments 3514, 3515 and 3516 are VERIFIED / 100%; no tests were repeated.
+- Increment 3517 implemented: exhaustive normal-header top-level count values 1–255 across four encodings. Code commit `ea042edf5a6d9b5ecd0b1e0c281b664a922b907d`; awaiting user validation.
+- CI results ignored.
