@@ -13841,3 +13841,10 @@
 - 启动 Increment 3501：type 137 fixed-point selector。新增负向 exhaustive 测试覆盖全部 160 个未分配值；合法 96 个值已有正向 exhaustive 测试。
 - 新测试提交 `a6c51e59142cab8240999b80401878eded6b47ec`，追踪项提交 `ffa84826abd6cd240b62a49a0cd55e41c95790aa`，计划提交 `fdde56d1e90076e7d62d6f23e5b1e569c16f77bd`。
 - 本轮没有修改生产代码、没有新增测试文件。Increment 3501 状态 80%，等待用户本地全量测试验证。
+
+
+## 2026-12-24 — Increment 3501 验收与 Increment 3502 启动
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 3501 type 137 fixed-point selector 审计结项。96 个合法 selector 与 160 个未分配 selector 均有 exhaustive 正反向测试。
+- 启动 Increment 3502：type 141 binary boolean payload。新增测试穷举 0–255 全部 256 个字节，验证仅 0=false、1=true，其余全部拒绝，并检查 Next()/All() 语义及 cursor 行为。
+- 测试提交 `9119ce056ccadbf68f667102af636606ee213d7c`，EOF 断言修正提交 `1a1bcef0076f9a45aec587b28ad53f61cf069138`，需求追踪提交 `42171ab760ceffc702708526d2a28a9f1c33a41c`，计划提交 `04fc87bc0e60c2f723bcb7816e5758d8b2284977`。
+- 本轮没有修改生产代码、没有新增测试文件。Increment 3502 状态 80%，等待用户本地全量测试反馈；不重跑测试、不参考 CI。
