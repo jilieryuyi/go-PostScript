@@ -4,5 +4,6 @@
 - [x] Cover nil Array SetAccess() and assert it returns an error.
 - [x] Cover nil Array PutRange() and assert it returns an error.
 - [x] Keep the regression in object/object_test.go alongside the existing Array nil-receiver tests; no new test file.
-- [ ] Await user-reported go test ./... -json -timeout=300s result for this main revision; ignore all CI results.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- [x] User-reported validation: `go test ./... -json -timeout=300s` — all tests passed.
+- **Status: COMPLETE / 100%.**
+- CI results are intentionally ignored.
