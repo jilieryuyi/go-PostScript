@@ -230,3 +230,8 @@ Implementation/test references below are verified against the current main-branc
 - Verifies accepted/rejected values, lexical error position, and cursor rollback.
 - Await user local full-suite validation. No Go tests run; CI ignored.
 - Code commit: `c89dcb6c31817e138e127cdadc16499a0fd0bf05`.
+
+
+## User validation acceptance — Increment 3523
+- User-reported full local Go test suite passed; Increment 3523 accepted.
+- No rerun; CI ignored.
