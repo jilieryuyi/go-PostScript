@@ -666,3 +666,11 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run coverage.sh on exact main; capture independent percentages and zero-count blocks for lexer/object/parser/vm.
 - [ ] Close measured gaps in the existing seven test files only, then run six Tier-1 fuzz campaigns.
 - **Progress: normal test pass reported by user; coverage/fuzz remain unverified due to checkout network failure.** No source/test changes. CI ignored.
+
+
+## Increment 3742 — regression checkpoint and evidence-first execution gate
+- Current main baseline reconciled: `80505083e7d0ad72cc76ced2c6089f7de951b8aa`.
+- User reports `go test ./... -json -timeout=300s` passes all tests. Recorded strictly as user-reported feedback; no independent execution is claimed.
+- No runnable checkout is present in the local runtime. The previous shallow clone failed on GitHub DNS, and available GitHub API tools do not provide remote shell/Go execution. Avoided repeating the same failed network operation.
+- Four-package statement coverage remains **unmeasured**; no 100.0% claim is made. Six Tier-1 fuzz campaigns remain **not executed**.
+- No production/test edits or new test files. Next action is to obtain an executable exact-main checkout, run `coverage.sh`, close only measured gaps in existing tests, and then run `fuzz-tier1.sh`. CI ignored.
