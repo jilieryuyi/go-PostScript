@@ -15115,3 +15115,10 @@ The initial inventory note overstated the object package production-file count. 
 - Rechecked all six Tier-1 fuzz target declarations against the existing fuzz manifest; all six names are present in the expected packages.
 - Retried executable checkout with `git clone --depth 1`; it failed because this environment cannot resolve `github.com`. Therefore no Go test, shell syntax validation, coverage profile, or fuzz campaign ran.
 - No production/test code changed and no coverage percentage claimed. Next work remains runtime validation on an executable checkout, then test only measured uncovered blocks. CI results ignored.
+
+
+## 2026-12-25 — User-reported full-suite regression pass
+- User reports that `go test ./... -json -timeout=300s` completed with all tests passing.
+- Recorded as user-reported evidence only; this environment still cannot clone the repository due github.com DNS failure, so no independent local Go execution is claimed.
+- This does not establish 100% statement coverage and does not replace the six Tier-1 fuzz campaigns.
+- No production or test source changes in this checkpoint. CI results ignored.
