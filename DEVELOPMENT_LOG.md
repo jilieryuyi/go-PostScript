@@ -15390,3 +15390,13 @@ The initial inventory note overstated the object package production-file count. 
 - User reports `go test ./... -json -timeout=300s` passed; recorded as user-provided feedback only.
 - Actual VM statement coverage remains unverified. The next meaningful action is to run the repository's four-package `coverage.sh` against an executable exact-main checkout, then fill only profile-identified gaps. The six configured lexer/parser Tier-1 fuzz campaigns follow successful coverage closure.
 - Local execution remains blocked by no checkout and GitHub DNS resolution failure. CI ignored.
+
+
+## 2026-12-25 — Increment 3738: coverage evidence availability audit
+- Reconciled current main HEAD as dbe8ccc2ccd9198fe818bee2f4e3bce95bd945df.
+- Inspected the complete recursive Git tree (2,910 blobs, truncated=false) for tracked coverage outputs and executable workspace assets. No tracked *.cover, *.out, *.prof, or coverage report was present.
+- Reconfirmed coverage.sh is the intended authoritative local gate: uncached full-suite tests plus separate exact-100.0% statement coverage checks for Lexer, Object, Parser, and VM, with per-function and uncovered-source-block diagnostics.
+- User reports go test ./... -json -timeout=300s passed all tests; recorded as user-reported only. No independent Go execution or coverage measurement is claimed.
+- CI/workflow state and results were not used.
+- No production/test code changed and no test files added. A runnable exact-main checkout is still unavailable in this runtime; prior clone attempts failed because GitHub DNS could not be resolved.
+- Next: obtain a runnable checkout, run ./coverage.sh, and add only profile-driven tests to the existing seven package test files. Run six Tier-1 fuzz campaigns after coverage closure.
