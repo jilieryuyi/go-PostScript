@@ -13943,3 +13943,8 @@
 - User-reported full suite passed; Increment 3537 is VERIFIED / 100% for its defined scope. No duplicate test execution.
 - Increment 3538 adds 256-case byte-domain coverage for ASCII parenthesized literal strings in the existing Lexer test file. It checks delimiter escaping, backslash escaping, CR/LF normalization, decoded bytes, raw source text, token positions and EOF.
 - No production change and no new test file. Validation for Increment 3538 is pending user feedback; CI ignored.
+
+## 2026-12-24 — Increment 3538 verified; Increment 3539 added
+- User-reported latest-main full suite passed; Increment 3538 accepted / VERIFIED for its defined 256-byte literal-string lexical scope. No duplicate test execution.
+- Increment 3539 adds a 512-case exhaustive high-/low-nibble byte sweep for ASCII hexadecimal strings in the existing Lexer test file. It distinguishes whitespace, valid hex digits, invalid bytes and the closing delimiter, and checks decoded bytes, token text and cursor/EOF boundaries.
+- No production change and no new test file. Increment 3539 awaits user local full-suite feedback; CI ignored.
