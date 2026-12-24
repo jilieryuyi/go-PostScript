@@ -11030,3 +11030,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Validation: pending local `go test ./... -count=1 -v -timeout 300s` feedback.
 - Language-coverage priority: continue BOS-04/BOS-05 byte-level parsing evidence; no coverage percentage is claimed.
 - CI: ignored.
+
+
+## Increment 3531 status
+- Implementation: complete; test expectation now matches the reported parser diagnostic for offsets inside the record region.
+- Validation: pending local full-suite feedback; no Go tests run here.
+- Language coverage: continue prioritizing BOS parsing boundaries; no overall percentage claimed.
+- CI: ignored.
