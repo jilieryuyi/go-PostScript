@@ -90344,7 +90344,7 @@ func TestHasBinaryTokenPrefixSkipsWhitespaceAndComments(t *testing.T) {
 		want bool
 	}{
 		{name: "spaces before binary token", src: []byte{' ', '\t', 0x80}, want: true},
-		{name: "form feed comment before binary token", src: []byte("%comment\f\n", 0x9f), want: true},
+		{name: "form feed comment before binary token", src: append([]byte("%comment\f\n"), 0x9f), want: true},
 		{name: "line comment before regular high byte", src: []byte("%comment\r", 0xa0), want: false},
 		{name: "only whitespace and comments", src: []byte(" %comment\n\t"), want: false},
 	} {
