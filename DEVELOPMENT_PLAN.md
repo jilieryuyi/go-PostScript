@@ -101,3 +101,12 @@ CI results remain explicitly excluded.
 - [ ] Run all six Tier-1 mutation campaigns on the same immutable revision and preserve their generated corpus.
 - **Progress: 2/5 (40%). Status: RUNNER CONTRACT AUDITED; EXECUTION STILL BLOCKED BY ABSENT CHECKOUT / GITHUB DNS.**
 - This increment makes no claim of test, coverage, fuzz, or CI success. No source/test code changed. CI ignored.
+
+
+## Increment 3686 — user-reported full-suite regression checkpoint
+- [x] Record the reported command `go test ./... -json -timeout=300s` and the user's result: all tests passed.
+- [ ] Obtain an executable checkout of current `main` and run `./coverage.sh` to capture per-package statement coverage and exact uncovered blocks for lexer/object/parser/vm.
+- [ ] Add tests for measured gaps in the existing package test files and verify 100.0% per package; retain the compact test-file layout.
+- [ ] Run and record all six Tier-1 mutation fuzz campaigns on one immutable main revision.
+- **Progress: 1/4 (25%). Status: USER-REPORTED FULL-SUITE REGRESSION PASS; COVERAGE AND MUTATION EXECUTION PENDING.**
+- The reported `go test` result is not represented as independently executed by this runtime. Go 1.23.2 is available, but no repository checkout is mounted and GitHub DNS is unavailable; GitHub connector operations cannot execute Go commands. No coverage percentage is inferred. CI ignored.
