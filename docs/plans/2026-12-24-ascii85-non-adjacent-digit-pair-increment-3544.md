@@ -4,15 +4,15 @@
 Complete the pairwise interaction coverage for the five digits of a complete ASCII85 tuple without duplicating the adjacent-position matrix from Increment 3543.
 
 ## Scope
-- Exercise every pair of non-adjacent positions in a five-digit tuple.
+- Exercise all ten pairs of positions in a five-digit tuple in one consolidated test function.
 - Sweep all 85 legal digit values at both selected positions.
 - Independently calculate the complete base-85 value in uint64.
 - Verify exact big-endian uint32 output for valid tuples and the 32-bit overflow LexError for invalid tuples.
 - Verify token source/span/cursor and continuity to a following integer token.
 
 ## Coverage
-- Six non-adjacent position pairs × 85 × 85 values = 43,350 combinations.
-- Adjacent pairs remain covered by Increment 3543; single-position and partial-tuple domains remain covered by Increments 3541–3542.
+- All ten position pairs × 85 × 85 values = 72,250 combinations; this subsumes the former adjacent and non-adjacent test functions.
+- All position-pair interactions are consolidated in this increment; single-position and partial-tuple domains remain covered by Increments 3541–3542.
 - Reuse `lexer/lexer_test.go`; no new test file and no production-code change.
 
 ## Acceptance
@@ -22,4 +22,10 @@ Complete the pairwise interaction coverage for the five digits of a complete ASC
 - This increment closes only the non-adjacent pairwise ASCII85 lexical evidence gap; it does not claim exhaustive 85^5 tuple coverage or overall LanguageLevel 3 conformance.
 
 ## Status
-IMPLEMENTED / STATIC REVIEW PENDING / USER VALIDATION PENDING / 85%.
+IMPLEMENTED / BUILD-SYNTAX FIX COMMITTED / USER VALIDATION PENDING / 90%.
+
+
+## Build-error correction
+- User reported Go parser error `lexer/lexer_test.go:17591:1: expected declaration, found '}'`.
+- Replaced the two separately appended adjacent/non-adjacent test functions with one consolidated `TestLexASCII85DigitPairDomainExhaustive` function. It covers all ten position pairs (72,250 combinations), keeping the same arithmetic, overflow, byte output, span/cursor and stream-continuity assertions.
+- This removes the appended function boundary and its independent brace scope. Await user local full-suite validation; no test execution claimed.
