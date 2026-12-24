@@ -22993,6 +22993,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Derive complete-frame boundaries for fixed-size, length-prefixed, fixed-point and homogeneous-array Binary Tokens.
 - [x] Return a definitive parse error once a complete invalid frame is buffered; preserve following stream bytes.
 - [x] Add regression coverage in existing `vm/vm_test.go` for invalid Boolean, fixed-point and homogeneous-array payload/header values.
+- [x] Accept user-reported `go test ./... -json -timeout=300s` full pass for this revision.
+- Status: VERIFIED / 100%. CI ignored.
+- Plan archive: `docs/plans/2026-12-24-file-token-invalid-binary-frame-boundary-increment-3613.md`.
+
+
+## Increment 3614 — Exhaustive Binary Token frame-length boundaries
+
+- [x] Accept user-reported full-suite pass for Increment 3613; mark it VERIFIED / 100%.
+- [x] Cross-check frame-length rules against Lexer decoding for fixed-width, byte/word-length strings, fixed-point and homogeneous-array tokens.
+- [x] Add exhaustive 0–255 fixed-point and homogeneous-array representation tests, including endian-sensitive counts.
+- [x] Add all 256 byte-length string cases and 16-bit string length byte-order boundary coverage.
+- [x] Keep all regression tests in existing `vm/vm_test.go`; no new test file.
 - [ ] Await user-reported `go test ./... -json -timeout=300s` for this revision.
 - Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.
-- Plan archive: `docs/plans/2026-12-24-file-token-invalid-binary-frame-boundary-increment-3613.md`.
+- Plan archive: `docs/plans/2026-12-24-exhaustive-file-binary-token-frame-lengths-increment-3614.md`.
