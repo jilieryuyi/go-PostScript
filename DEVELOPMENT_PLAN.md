@@ -384,3 +384,16 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add evidence-driven tests only to existing package test files until lexer/object/parser/vm each reach exactly 100.0% statement coverage.
 - [ ] Execute and record all six Tier-1 mutation fuzz campaigns on one clean immutable revision.
 - **Progress: 1/5 (20%). Status: USER-REPORTED REGRESSION CHECKPOINT RECORDED; COVERAGE AND FUZZ ACCEPTANCE REMAIN OPEN.**
+
+
+## Increment 3712 — latest-main reconciliation and coverage execution boundary
+- [x] Revalidated the repository metadata: the requested default branch is `main`; latest observed HEAD is `46eee2a043df80d882f37479280f23863b62dd27` (2026-12-24 22:06:23 UTC).
+- [x] Re-read the checked-in coverage gate: the full suite is followed by independent statement-coverage checks requiring exactly 100.0% for `./lexer`, `./object`, `./parser`, and `./vm`.
+- [x] Reconfirmed the test-file constraint: the existing package test layout remains compact (lexer 1, object 2, parser 1, vm 3 files); keep future tests in these files and do not create additional test files without a concrete need.
+- [x] Reconciled the latest recorded user-reported full-suite pass as regression evidence only; it is not an independently measured coverage result.
+- [x] Rechecked execution capability: the available shell has no checkout of the repository, and GitHub transport cannot resolve `github.com`; GitHub API access can read/write text but cannot run Go commands or provide an executable checkout.
+- [ ] Obtain an executable checkout of this exact `main` HEAD and run `go test ./... -json -timeout=300s` plus `./coverage.sh`; record actual results and all four package percentages.
+- [ ] Add only coverage-profile-driven tests to existing module test files until lexer/object/parser/vm each reach exactly 100.0% statement coverage.
+- [ ] Execute and record all six Tier-1 fuzz campaigns on one clean, immutable `main` revision.
+- **Progress: 5/8 (62.5%). Status: MAIN/PLAN/GATE/TEST-LAYOUT RECONCILED; RUNTIME COVERAGE CLOSURE AND FUZZ EXECUTION BLOCKED BY MISSING EXECUTABLE CHECKOUT.**
+- No production or test source changes; no new test files. No local Go test, coverage, or fuzz result is claimed. CI results ignored.
