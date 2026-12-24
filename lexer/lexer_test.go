@@ -18132,3 +18132,71 @@ func TestLexDecimalRadixSignedBoundaryDivergenceAllBases(t *testing.T) {
 		}
 	}
 }
+
+
+// Increment 3553: leading zeroes must not change radix value or its range.
+func TestLexRadixLeadingZeroPaddingPreservesUint64Boundaries(t *testing.T) {
+	values := []struct {
+		name  string
+		value *big.Int
+		ok    bool
+	}{
+		{name: "zero", value: big.NewInt(0), ok: true},
+		{name: "one", value: big.NewInt(1), ok: true},
+		{name: "signed-boundary-bit", value: new(big.Int).Lsh(big.NewInt(1), 63), ok: true},
+		{name: "uint64-maximum", value: new(big.Int).SetUint64(math.MaxUint64), ok: true},
+		{name: "uint64-overflow", value: new(big.Int).Add(new(big.Int).SetUint64(math.MaxUint64), big.NewInt(1)), ok: false},
+	}
+	paddingWidths := []int{0, 1, 17, 64}
+	for base := 2; base <= 36; base++ {
+		for _, valueCase := range values {
+			digits := valueCase.value.Text(base)
+			for _, width := range paddingWidths {
+				padding := strings.Repeat("0", width)
+				for _, spelling := range []string{digits, strings.ToUpper(digits)} {
+					payload := padding + spelling
+					source := fmt.Sprintf("%d#%s", base, payload)
+					name := fmt.Sprintf("base-%d/%s/zeroes-%d/upper-%t",
+						base, valueCase.name, width, spelling == strings.ToUpper(digits))
+					t.Run(name, func(t *testing.T) {
+						if !numericSyntax(source) {
+							t.Fatalf("numericSyntax(%q) = false, want true", source)
+						}
+						got, ok := parseNumber(source)
+						if ok != valueCase.ok {
+							t.Fatalf("parseNumber(%q) = (%#v, %v), want success %v",
+								source, got, ok, valueCase.ok)
+						}
+						if valueCase.ok && got != int64(valueCase.value.Uint64()) {
+							t.Fatalf("parseNumber(%q) = %#v, want int64(%d)",
+								source, got, int64(valueCase.value.Uint64()))
+						}
+
+						token, err := New([]byte(source)).Next()
+						if !valueCase.ok {
+							lexErr, isLexError := err.(*LexError)
+							if !isLexError || lexErr.Message != "numeric value exceeds implementation range" {
+								t.Fatalf("Next() = (%#v, %v), want positioned numeric range error", token, err)
+							}
+							if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+								t.Errorf("range error position = %+v, want token start", lexErr.Position)
+							}
+							return
+						}
+						if err != nil {
+							t.Fatalf("Next(): %v", err)
+						}
+						if token.Kind != Integer || token.Value != int64(valueCase.value.Uint64()) {
+							t.Errorf("token = (%s, %#v), want Integer(%d)",
+								token.Kind, token.Value, int64(valueCase.value.Uint64()))
+						}
+						if token.Text != source || token.Start.Offset != 0 || token.End.Offset != len(source) {
+							t.Errorf("token source metadata = %#v, want exact source span [0,%d)",
+								token, len(source))
+						}
+					})
+				}
+			}
+		}
+	}
+}
