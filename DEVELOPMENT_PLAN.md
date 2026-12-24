@@ -491,3 +491,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use the four measured coverage profiles and uncovered source-block ranges to add focused tests only to the existing seven module test files; independently reach exactly 100.0% statement coverage in lexer/object/parser/vm.
 - [ ] After coverage closure, run all six Tier-1 fuzz targets sequentially on one clean immutable revision and record results/corpus.
 - **Progress: 4/7 (57.1%) for this increment.** Repository state and execution boundary reconciled; no executable checkout, test run, measured coverage, or fuzz result is available. CI results remain ignored.
+
+
+## Increment 3724 — latest-main coverage/fuzz readiness reconciliation
+- [x] Reconciled latest inspected main commit: `31e5ad0e61948d2e1029cfa62b6e4035226a2d57` (documentation-only commit following the recorded 3723 source/target reconciliation).
+- [x] Re-read the authoritative `coverage.sh`: it runs the uncached full suite, then independently requires exactly 100.0% statement coverage for `./lexer`, `./object`, `./parser`, and `./vm`; uncovered functions and source spans are printed for targeted follow-up.
+- [x] Re-read `fuzz-tier1.sh` and reconfirmed its six targets, 30-second sequential campaigns, immutable clean-main requirement, and preservation of generated lexer/parser corpus files.
+- [x] Reconciled the 3723 static audit: all six configured fuzz target names exist in the existing lexer/parser test files; no new test files are needed.
+- [ ] Obtain an executable checkout of this exact `main` revision and run `go test ./... -json -timeout=300s` plus `./coverage.sh`; record four exact coverage totals and uncovered blocks.
+- [ ] Add only measured-gap cases to the existing seven package test files; reach exactly 100.0% statement coverage independently in all four language packages.
+- [ ] Run and record all six Tier-1 mutation campaigns on one clean immutable revision after coverage closure.
+- **Progress: 4/7 (57.1%). Status: latest source/scripts/target inventory reconciled; runtime test, coverage measurement, gap closure, and mutation campaigns remain blocked by the absence of an executable checkout and unavailable GitHub DNS.**
+- No production/test source changes or new test files in this increment. No coverage percentage or local test/fuzz result is claimed. CI ignored.
