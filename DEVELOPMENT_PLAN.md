@@ -22464,3 +22464,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
 - **状态：ASCII-01～12 lexical audit 范围全部完成静态断言审查；未发现已证实的词法/结构缺口。总体 LanguageLevel 3 解析 100% 仍未达成。**
 - Next: structural Parser matrix PARSE-01..11 normative assertion audit; then Binary Token and BOS requirements.
+
+## Increment 3571 — Structural Parser PARSE-01..11 assertion audit
+
+- [x] 审计 PARSE-01：空输入/trivia、顶层顺序、注释/空白跨度和失败原子性。
+- [x] 审计 PARSE-02：原子对象 kind/value/执行属性，包括 binary boolean、null、mark、encoded system name 和畸形 payload。
+- [x] 审计 PARSE-03/04：数组/过程嵌套、空结构、局部 executable 属性和 child 顺序。
+- [x] 审计 PARSE-05/06：字典 literal 属性、operand 顺序；奇数 operand、非 name key 等保留给执行期语义。
+- [x] 审计 PARSE-07：名称属性及可选 resolver 行为；未解析 BOS encoded names 保留为数据，不执行。
+- [x] 审计 PARSE-08/09：六种错配闭合符、crossed nesting、EOF/多余 closer 诊断、精确 token span 和 mixed newline 位置。
+- [x] 审计 PARSE-10/11：深度预算、失败回滚，以及 BOS/homogeneous array 与 ASCII composite 的组合、共享/循环引用。
+- [x] 更新 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` PARSE-01..11；归档 `docs/plans/2026-12-24-structural-parser-assertion-audit-increment-3571.md`。
+- [x] 复用 `parser/parser_test.go`，无生产代码变更、无新增测试文件。
+- [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
+- **状态：PARSE-01..11 静态断言审计完成；未发现已证实的结构解析缺口。BOS-10 外部原生语料证据仍开放。总体语言解析 100% 目标尚未达成。**
+- Next: audit Binary Token requirements BT-01..BT-13 against PLRM §3.14.1 Tables 3.25–3.26, then BOS-01..18.
