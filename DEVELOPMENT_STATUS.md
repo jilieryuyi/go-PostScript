@@ -674,3 +674,11 @@ The initial inventory note overstated the object package production-file count. 
 - No runnable checkout is present in the local runtime. The previous shallow clone failed on GitHub DNS, and available GitHub API tools do not provide remote shell/Go execution. Avoided repeating the same failed network operation.
 - Four-package statement coverage remains **unmeasured**; no 100.0% claim is made. Six Tier-1 fuzz campaigns remain **not executed**.
 - No production/test edits or new test files. Next action is to obtain an executable exact-main checkout, run `coverage.sh`, close only measured gaps in existing tests, and then run `fuzz-tier1.sh`. CI ignored.
+
+
+## Increment 3743 — full-suite checkpoint
+- Baseline: `main` / `97a9cd4d1315894b0c04267635497304afbd448b`.
+- User reports `go test ./... -json -timeout=300s` passed all tests. This is recorded as user-reported validation, not an independently reproduced execution in this environment.
+- The exact-100.0% statement-coverage gate remains defined for lexer, object, parser, and vm; no current coverprofile or measured package percentage is available.
+- Six Tier-1 lexer/parser fuzz campaigns remain unexecuted in this environment.
+- No production/test edits or new test files. Next: run `coverage.sh` on an executable checkout of this exact revision, fix only measured uncovered statements in existing tests, then run `fuzz-tier1.sh` after all four coverage gates pass. CI ignored.
