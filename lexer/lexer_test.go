@@ -5802,7 +5802,7 @@ func TestLexBinaryObjectSequenceFixedPointScaleDomainExhaustive(t *testing.T) {
 					if !ok || len(sequence.Objects) != 1 {
 						t.Fatalf("scale %d sequence = %#v", scale, token.Value)
 					}
-					want := float64(1)
+					want := float64(math.Float32frombits(0x40000000))
 					if scale > 0 {
 						want = math.Ldexp(float64(int32(0x40000000)), -scale)
 					}
