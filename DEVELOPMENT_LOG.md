@@ -13508,3 +13508,11 @@
 - 更新 Lexer 现有测试及 Parser 端到端复合对象测试；二进制 Boolean token 仍保持 Boolean。
 - 未新增测试文件，未修改 VM 生产代码；本轮未运行 Go 测试，等待用户定向及全量测试反馈。
 - 状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING；下一步为 Increment 3465 Parser 语法与 AST 审计。
+
+
+## 2026-12-24 — Increment 3464 follow-up：修复 VM 测试 helper 重复声明
+- 用户反馈全量 Go 测试在构建阶段失败：vm/vm_test.go 中 runSixLevelNestedArrayForallTwentyOneStopRegression 重复声明，且部分调用仍传三参数。
+- 删除旧的三参数 helper，将第 34–46 个测试调用改为统一五参数形式（target、sourceCount、sourceTail、ordinal）；sourceCount 为对应序号 34–46，sourceTail 为 nil。
+- 保留第 34–60 个 27 个测试入口、每个用例目标值和序数、21 次外围迭代及所有 OperandStack/ExecutionStack/backing slot/context 清理断言。
+- 静态核验：共享 helper 仅剩一个定义，27 处调用均匹配统一签名；删除旧 helper 6,383 bytes；未新增测试文件。
+- 本轮没有运行 Go 测试，状态仍为 VALIDATION PENDING，等待用户重跑；CI 结果忽略。
