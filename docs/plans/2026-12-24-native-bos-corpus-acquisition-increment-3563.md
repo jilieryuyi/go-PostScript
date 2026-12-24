@@ -24,8 +24,15 @@ A candidate is admissible only when all of the following are established:
 - Results surfaced PostScript operator lists, syntax-highlighting definitions, and interpreter implementation code; none was an independently authored BOS-containing PS/EPS document with verifiable redistribution rights.
 - The Ghostscript 10.05.1 74-byte vectors accepted in Increment 3562 remain cross-implementation reference vectors only. They are not promoted to real-world corpus fixtures.
 
+## Additional search evidence
+
+- The PLRM Third Edition §3.14 describes binary encodings as intended for machine-generated programs and distinguishes ASCII as preferred for archiving; this explains why native BOS-bearing archival documents may be uncommon, but does not waive the corpus requirement. Reference: https://printtechnologies.org/standards/files/postsciptlrm.pdf (Chapter 3, §3.14).
+- Official Ghostscript documentation lists `gs_btokn.ps` as support for binary tokens, and Ghostscript source contains the `writeobject`/`setobjectformat` implementation. These are implementation evidence, not independent document corpus evidence: https://ghostscript.readthedocs.io/en/gs10.08.1/Psfiles.html and https://github.com/ArtifexSoftware/ghostpdl/blob/08c174469786167ef285beaf72906a4a3b38abf8/psi/zbseq.c.
+- Public searches also surfaced PLRM mirrors and binary-format descriptions, not candidate `.ps`/`.eps` bytes that meet the provenance and license criteria.
+
 ## Remaining tasks
 
+- [x] Expand search to official Ghostscript source/docs and the PLRM Third Edition binary-encoding discussion; no qualifying document found. Ghostscript results identify the BOS writer/scanner implementation and operator support, not a distributable native-BOS corpus sample.
 - [ ] Expand search to public PostScript interpreter test suites and document archives.
 - [ ] Inspect candidate file bytes, not just filenames or text-search hits.
 - [ ] Verify provenance and license before copying any candidate into testdata.
