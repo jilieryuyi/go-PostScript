@@ -14420,3 +14420,17 @@
 - Found file-form `scanFileToken` retried parsing after those definitive errors, reading subsequent stream bytes until EOF and potentially closing/draining the file. Added an explicit immediate-error path for only these known no-payload type bytes.
 - Added a 12-case regression matrix in existing `vm/vm_test.go`; each case asserts an error, confirms the file remains open, and verifies the following sentinel byte remains unread.
 - No new test file. Validation pending user report; CI ignored.
+
+
+## 2026-12-24 — Increment 3612 verification
+
+- User reports `go test ./... -json -timeout=300s` passed completely after the reserved Binary Token type boundary fix and 12-case regression matrix.
+- Marked Increment 3612 VERIFIED / 100%; no duplicate test run. CI ignored.
+
+
+## 2026-12-24 — Increment 3613: complete invalid Binary Token frame boundaries
+
+- Found that file-form `token` treated every Binary Token parse error as potentially incomplete and continued reading, even after a complete frame had already established an invalid payload/representation.
+- Added frame-completeness classification for Binary Token types 132–146 and 149, including fixed-size, length-prefixed, fixed-point and homogeneous-array frames. Once a complete frame parses with an error, return it immediately without consuming the next token.
+- Added regression cases for invalid Boolean payload (141), invalid fixed-point representation (137), and invalid homogeneous-array representation (149), asserting the following sentinel byte remains unread and the file stays open.
+- Reused `vm/vm_test.go`; no new test file. Validation pending user report. CI ignored.
