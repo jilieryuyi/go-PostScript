@@ -52,3 +52,15 @@
 
 **Current progress: 67% (source audit + reference-vector integration implemented; local test validation pending).**
 **Real external BOS documents: 0. Reference vectors: 1.**
+
+
+## 完成记录（2026-12-24）
+
+- [x] 用户反馈 main 最新代码 `go test ./... -count=1 -v -timeout 300s` 全部通过；本增量新增 BOS 参考向量 Parser 回归已通过。
+- [x] 独立参考向量来源、上游 commit、12 字节值和 MIT OR Apache-2.0 上游代码许可已固定。
+- [x] 真实外部 BOS 文档数量维持 0；未将参考向量冒充真实语料。
+- [x] 更新语料 README、需求清单和路线图。
+- [x] 继续推进到 Increment 3498：建立机器可读 corpus manifest 与文件身份一致性测试。
+
+**状态：COMPLETED / 100%。**
+**真实外部 BOS 文档：0；独立 BOS 参考向量：1。**
