@@ -690,3 +690,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add measured-gap tests only to the existing seven package test files, preserving module-level test consolidation.
 - [ ] After all four packages pass at exactly 100.0%, run all six Tier-1 fuzz campaigns using fuzz-tier1.sh.
 - **Status: USER-REPORTED FULL SUITE PASS / CHECKOUT NETWORK BLOCKER REPRODUCED / COVERAGE AND FUZZ NOT MEASURED.** No production/test code changed. CI ignored.
+
+
+## Increment 3742 — regression checkpoint and evidence-first execution gate (2026-12-25)
+- [x] Reconciled the current main baseline: 80505083e7d0ad72cc76ced2c6089f7de951b8aa.
+- [x] Recorded the user's latest report that `go test ./... -json -timeout=300s` passes all tests. This is user-reported feedback only; it is not represented as an independently executed result or as coverage evidence.
+- [x] Reconfirmed the remaining priority order: obtain an executable checkout of this exact main revision; run `coverage.sh`; add only profile-driven cases to the existing seven test files; require lexer/object/parser/vm each at exactly 100.0%; then run the six Tier-1 fuzz campaigns.
+- [x] Avoided another identical clone attempt after the immediately preceding DNS failure; the available GitHub integration has repository/file API access but no remote shell or Go runner, and the local runtime has no checkout.
+- [ ] Obtain a runnable exact-main checkout or an authorized local execution path, then capture actual package coverage percentages and uncovered source blocks.
+- [ ] Close measured gaps without creating redundant test files; keep same-module tests consolidated.
+- [ ] Run the six Tier-1 fuzz campaigns only after all four package coverage gates reach exactly 100.0%.
+- **Status: USER-REPORTED FULL TEST SUITE PASS / COVERAGE AND FUZZ NOT EXECUTED OR VERIFIED / EXECUTABLE CHECKOUT BLOCKED.** No production/test changes. CI ignored.
