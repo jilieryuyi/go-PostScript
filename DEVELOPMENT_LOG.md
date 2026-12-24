@@ -14816,3 +14816,10 @@
 - Increment 3677 progress updated to 5/7 (71%): runner guard and ordinary-suite checkpoint complete; shell syntax/mutation campaigns and measured coverage remain pending.
 - Increment 3678 remains 0/4 (0%) until a Go-enabled checkout produces actual lexer/object/parser/vm coverage totals and uncovered source blocks. No coverage percentage is inferred from passing tests.
 - No CI results used.
+
+## 2026-12-25 — Increment 3677 shell syntax validation and latest full-suite checkpoint
+- User reports `go test ./... -json -timeout=300s` passed with all tests passing; accepted as ordinary-suite and registered fuzz-seed validation.
+- Retrieved the exact current `fuzz-tier1.sh` and `coverage.sh` source from `main` and ran `sh -n` against both; both syntax checks passed.
+- Increment 3677 progress: 6/8 (75%). Runner guard, restored procedure, ordinary-suite checkpoint, and shell syntax validation are complete. Six mutation campaigns and measured package coverage remain pending.
+- Increment 3678 remains 0/4 (0%): no measured lexer/object/parser/vm coverage totals are available. No coverage value is inferred from a passing full suite.
+- The scripts were syntax-checked from temporary local copies; the six mutation campaigns and coverage script were not executed. CI ignored.
