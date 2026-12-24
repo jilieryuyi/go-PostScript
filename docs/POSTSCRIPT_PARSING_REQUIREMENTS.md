@@ -305,3 +305,13 @@ Implementation/test references below are verified against the current main-branc
 ## User validation acceptance — Increment 3534
 - User-reported full `go test ./... -count=1 -v -timeout 300s` passed completely; Increment 3534 accepted.
 - No test rerun; CI ignored.
+
+## Standalone binary numeric token additional evidence — Increment 3536
+- Added exhaustive payload Value-byte-lane coverage for token 132/133 signed int32 and token 138/139/140 IEEE/native float32.
+- Every one of four byte lanes is tested with all 256 byte values for each encoding: 5,120 combinations.
+- Verifies decoded signed integer / float32 bit semantics, payload opacity, token cursor/end, following ASCII token and EOF.
+- Test commit: `c8c4133de146caa2cc8e8eeca897f54f66de0b94`; local full-suite validation pending. CI ignored.
+
+## User validation acceptance — Increment 3535
+- User-reported full `go test ./... -count=1 -v -timeout 300s` passed completely; Increment 3535 accepted.
+- No test rerun; CI ignored.
