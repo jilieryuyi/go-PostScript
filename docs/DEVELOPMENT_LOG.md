@@ -10257,3 +10257,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Corrected post-string integer columns: after the physical CR line ending, the closing parenthesis leaves column 3; the separating space advances to column 4, where the following integer begins. Expected columns are now 4 (not 5) for both affected cases.
 - Current `main` contains a true backslash + raw CR continuation fixture named `escaped CR line continuation`, and a separate `escaped r letter produces CR data` fixture. A failure still naming `escaped_CR_continuation` with source `(a\\\\rb)` is from an outdated checkout/test binary.
 - Commit: `50b918af37998a4f0fca9ceee11b00c9d4204d62`. No tests executed; await local validation.
+
+
+## Follow-up: deterministic ASCII85 test boundaries
+- Replaced delimiter searching with fixture-layout arithmetic: pairwise source ends immediately before the fixed ` 11` suffix; whitespace source ends before ` 23`. This avoids any collision between opening marker bytes and legal payload bytes.
+- Current main's two Literal String trailing integer expectations are column 4, matching actual lexer positions and the separator space.
+- Commit: `4a99737a11fb23102851b3511626d8d5b0fa4524`. Tests not run here; awaiting user's local full-suite result.
