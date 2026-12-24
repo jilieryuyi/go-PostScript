@@ -13463,3 +13463,11 @@
 - 提取 runSixLevelNestedArrayForallMainStopRegression 公共 helper，保留所有 284 个原始测试函数名和独立执行入口；其余 158 个测试未修改。
 - 原文件 3,923,019 bytes，修改后 2,000,111 bytes，缩减 49.02%。原有 21 次外围迭代和全部栈/执行资源断言保留。
 - 未运行 Go 测试；静态输入重建通过，运行时验证等待用户反馈。CI 结果忽略。
+
+
+## 2026-12-24 — Increment 3460 vm_test.go ordinal helper consolidation
+- 将 vm_test.go 中 13 个 21 次外围迭代、六层嵌套 Forall/Stop 第 34–46 个目标测试提取为一个公共 helper。
+- 仅参数化 target 与 ordinal；逐个检查 64 个原始数值 token 中的三个目标值位置，以及序数错误消息。13 个变换后主体完全一致。
+- 13 个原测试函数名与独立入口全部保留；测试函数总数不变。所有栈和执行资源断言保留。
+- vm_test.go 从 3,883,799 bytes 缩减至 3,811,433 bytes（减少 1.86%）。未新增文件。
+- 静态结构等价核验通过；未运行 Go 测试，等待用户反馈。CI 忽略。
