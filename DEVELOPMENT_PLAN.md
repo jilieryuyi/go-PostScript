@@ -21722,7 +21722,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 审查既有 errordict handler dispatch 测试模式，复用 `vm/vm_test.go`，无新增测试文件。
 - [x] 表驱动覆盖 loop 外 `exit` 与 stopped 外 `stop`，通过 `systemdict /errordict` 的 `invalidexit` handler 验证实际分派。
 - [x] 断言失败操作符恢复到 operand stack、handler 结果正确入栈，以及 ExecutionStack 清理。
-- [ ] 静态复核最新 main 上测试逻辑与断言。
+- [x] 静态复核提交 diff：两个子用例均配置 invalidexit handler，并检查恢复对象、handler 结果和 ExecutionStack 清理。
 - [ ] 等待用户在最新 main 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行，忽略 CI。
-- **状态：IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%。**
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
 - 计划：`docs/plans/2026-12-24-vm-invalidexit-errordict-dispatch-increment-3483.md`。
