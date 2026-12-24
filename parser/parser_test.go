@@ -50639,3 +50639,34 @@ func TestParseMixedCompositeNestingDepthBoundary(t *testing.T) {
 		t.Errorf("innermost array starts at %d, want %d", got, want)
 	}
 }
+
+
+func TestParseEmptyAndNestedEmptyDictionaries(t *testing.T) {
+	program := parseSource(t, "<< >> << /empty << >> >>")
+	if program == nil || len(program.Nodes) != 2 {
+		t.Fatalf("program = %#v, want two top-level dictionaries", program)
+	}
+
+	empty := program.Nodes[0]
+	if empty.Kind != DictionaryNode || empty.Executable || len(empty.Children) != 0 {
+		t.Fatalf("empty dictionary = %#v, want literal dictionary with no operands", empty)
+	}
+	if empty.Token.Kind != lexer.DictionaryStart {
+		t.Errorf("empty dictionary opener kind = %v, want DictionaryStart", empty.Token.Kind)
+	}
+
+	outer := program.Nodes[1]
+	if outer.Kind != DictionaryNode || outer.Executable || len(outer.Children) != 2 {
+		t.Fatalf("outer dictionary = %#v, want literal dictionary with key and value", outer)
+	}
+	key, value := outer.Children[0], outer.Children[1]
+	if key.Token.Kind != lexer.LiteralName || key.Token.Value != "empty" {
+		t.Errorf("nested dictionary key = %#v, want literal name empty", key.Token)
+	}
+	if value.Kind != DictionaryNode || value.Executable || len(value.Children) != 0 {
+		t.Fatalf("nested empty dictionary = %#v, want literal dictionary with no operands", value)
+	}
+	if value.Token.Start.Offset <= outer.Token.Start.Offset {
+		t.Errorf("nested empty dictionary offset = %d, must follow outer opener at %d", value.Token.Start.Offset, outer.Token.Start.Offset)
+	}
+}
