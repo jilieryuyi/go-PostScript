@@ -410,3 +410,9 @@ For generated ASCII85 fixtures with known trailing suffixes, derive the expected
 
 ### Literal String escape versus continuation
 A backslash followed by `n` or `r` decodes to LF or CR data. A backslash immediately followed by a physical LF, CR, or CRLF is a line continuation and contributes no decoded byte. Tests must preserve this distinction in source bytes and expected positions.
+
+
+## Increment 3561–3562 BOS reference validation
+- User-reported latest-main full-suite pass now validates the two Ghostscript 10.05.1 74-byte mixed-object reference vectors (format 1 big-endian and format 2 little-endian) in `TestParseBinaryObjectSequencePreservesTagMetadata`; no duplicate test run.
+- REFVEC-02 is verified for its stated cross-implementation reference-vector scope. It does not close BOS-10 or CORPUS-03: no native external BOS-containing PS/EPS document has yet been admitted to the corpus.
+- Increment 3563 continues a provenance- and license-aware search. Do not count syntax-highlighting/operator references, implementation code, or generated vectors as native document corpus evidence.
