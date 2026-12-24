@@ -10008,3 +10008,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Asserts Type 6 non-literal system-name behavior and preservation of unsigned index 0xfedcba98.
 - Code commit: `023fc947a9decf6056d3193f501b9544b7a9ea9c`; plan commit: `f4bcbfe6f185dd42e58cf6829d49186b595ee5ac`.
 - Increment 3514 awaits user local full-suite validation. CI results ignored.
+
+
+## 2026-12-24 — Increment 3514 verified; Increment 3515 implemented
+- User reported `go test ./... -count=1 -v -timeout 300s` passed. Increment 3514 is VERIFIED / 100%; no test was repeated.
+- Increment 3515 adds exhaustive signed 16-bit BOS Type 6 immediately-evaluated name length coverage across token types 128–131.
+- Covers all 65,536 field values per encoding (262,144 combinations), including positive data lengths, -1 non-literal system-name index, zero and all other negative reserved values.
+- Added to existing `lexer/lexer_test.go`; no production changes and no new test file.
+- Code commit: `3dcae1470a602ce68cd6d38b6a32f01925bab8ac`; plan commit: `3ddb5e4542f362c62b40ff5b9f02be1608cf0abc`.
+- Increment 3515 awaits user local full-suite feedback. CI results ignored.
