@@ -10752,3 +10752,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Added to existing `lexer/lexer_test.go`; no production code changes and no new test file.
 - Code commit: `e923cd4f8a8211c33ba12fafbccefd0a5f367cb9`.
 - Increments 3514 and 3515 were accepted with the latest user-reported full-suite pass.
+
+
+## Validation acceptance — Increments 3514–3516
+- User reported `go test ./... -count=1 -v -timeout 300s` passed against the latest main state.
+- Increment 3514's corrected fixture is accepted; the prior repeated-failure status is superseded.
+- Increments 3514, 3515 and 3516 are VERIFIED / 100%. No tests were repeated by the assistant.
+- Increment 3517 is active and awaits user local full-suite validation.
