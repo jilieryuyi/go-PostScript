@@ -21820,7 +21820,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ## Increment 3492 — 二元算术实数溢出 rangecheck 分类
-- [x] 将 `binaryNumeric` 的 
+- [x] 将 `binaryNumeric` 的正/负无穷运算结果分类为 `ErrRangeCheck`，保留 operands 并提供稳定诊断。
 - [x] 将 `binaryNumeric` 的正/负无穷运算结果分类为 `ErrRangeCheck`，保留 operands 并提供稳定诊断。
 - [x] 在既有 `vm/vm_test.go` 集中增加乘法溢出与加法溢出回归；验证 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性。
 - [x] 静态复核仅调整二元算术结果拒绝分支，不改变有限结果及整数精确运算路径。
