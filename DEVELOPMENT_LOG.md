@@ -13479,3 +13479,8 @@
 - 14 组原始数组逐项核验，14 个参数化主体逐字节一致；保留原测试入口、21 次外围迭代及全部栈/资源清理断言。
 - vm/vm_test.go 从 3,811,433 bytes 缩减至 3,718,172 bytes（减少 2.45%）。未新增文件。
 - 静态检查完成；本轮未运行 Go 测试，等待用户反馈。CI 忽略。
+
+
+## Increment 3461 follow-up — diagnostic ordinal substitution
+- 修正共享 helper 中四处诊断消息：将 ORDINAL 占位文本通过 strings.Replace 使用对应测试传入的 ordinal 参数展开，确保失败时诊断与原用例序数一致。
+- 仅修复诊断文本动态参数化，不改变测试输入、执行路径或断言。
