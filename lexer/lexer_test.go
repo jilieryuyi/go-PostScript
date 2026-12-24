@@ -1449,14 +1449,14 @@ func TestLexBinaryIntegerPayloadDomainsExhaustive(t *testing.T) {
 				if tt.size == 2 {
 					want = int64(int16(uint16(raw)))
 				}
-				if tokens[0].Kind != Integer || tokens[0].Value != want {
-					t.Fatalf("raw payload 0x%0*x: token = (%s, %#v), want (Integer, %d)", tt.size*2, raw, tokens[0].Kind, tokens[0].Value, want)
+				if first.Kind != Integer || first.Value != want {
+					t.Fatalf("raw payload 0x%0*x: token = (%s, %#v), want (Integer, %d)", tt.size*2, raw, first.Kind, first.Value, want)
 				}
-				if tokens[0].End.Offset != 1+tt.size {
-					t.Fatalf("raw payload 0x%0*x: binary token end = %d, want %d", tt.size*2, raw, tokens[0].End.Offset, 1+tt.size)
+				if first.End.Offset != 1+tt.size {
+					t.Fatalf("raw payload 0x%0*x: binary token end = %d, want %d", tt.size*2, raw, first.End.Offset, 1+tt.size)
 				}
-				if tokens[1].Kind != Integer || tokens[1].Value != int64(7) {
-					t.Fatalf("raw payload 0x%0*x: following token = (%s, %#v), want (Integer, 7)", tt.size*2, raw, tokens[1].Kind, tokens[1].Value)
+				if second.Kind != Integer || second.Value != int64(7) {
+					t.Fatalf("raw payload 0x%0*x: following token = (%s, %#v), want (Integer, 7)", tt.size*2, raw, second.Kind, second.Value)
 				}
 			}
 		})
