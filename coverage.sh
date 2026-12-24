@@ -29,6 +29,14 @@ check_package() {
         printf 'ERROR: %s statement coverage is %s; required 100.0%%\n' "$package" "$percentage" >&2
         printf '%s\n' 'Functions below 100.0%:' >&2
         printf '%s\n' "$coverage_output" | awk '$1 != "total:" && $3 != "100.0%" { print }' >&2
+        printf '%s\n' 'Uncovered source blocks (file:start-end):' >&2
+        awk 'NR > 1 && $NF == 0 {
+            split($1, location, ":")
+            split(location[2], span, ",")
+            split(span[1], first, ".")
+            split(span[2], last, ".")
+            printf "%s:%s-%s\n", location[1], first[1], last[1]
+        }' "$profile" >&2
         return 1
     fi
 }
