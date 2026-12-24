@@ -5,5 +5,6 @@
 - [x] Cover nil File Write(nil), ensuring the nil receiver is rejected even for an empty buffer.
 - [x] Cover nil File WriteDiscardingUnread(nil), ensuring the nil receiver is rejected even for an empty buffer.
 - [x] Keep all assertions in TestFileNilReceiverPublicAPISafety in object/object_test.go; no new test file.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` result; ignore all CI results.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- [x] User-reported validation: `go test ./... -json -timeout=300s` — all tests passed.
+- **Status: COMPLETE / 100%.**
+- CI results are intentionally ignored.
