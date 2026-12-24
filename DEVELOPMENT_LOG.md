@@ -14780,3 +14780,11 @@
 - Increment 3651 adds a table-driven regression for binary Integer tokens immediately following comments terminated by LF, CR, CRLF, and Form Feed.
 - The new test asserts decoded value, token kind, byte offset, and line/column start/end positions.
 - Reused `lexer/lexer_test.go`; no new test file and no production code change. Increment 3651 awaits a fresh user-reported full-suite result.
+
+
+## 2026-12-25 — Increment 3651 verified; Increment 3652 added
+- User reports `go test ./... -json -timeout=300s` passed completely; marked Increment 3651 VERIFIED / 100%. CI ignored.
+- Added Increment 3652 to cover an exact nesting-depth boundary across mixed PostScript ASCII composites: Array, Procedure, Dictionary, and nested Array.
+- The test rejects one level below the required depth at the innermost opening delimiter and accepts the exact limit.
+- It verifies AST structure, executable Procedure semantics, dictionary operands, and integer value.
+- Reused `parser/parser_test.go`; no production code changes or new test files. Increment 3652 awaits user-reported full-suite validation; CI ignored.
