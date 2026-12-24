@@ -10800,3 +10800,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] User-reported local command `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Increments 3517 (normal-header count domain), 3518 (extended-header count domain), and 3519 (normal-header total-size domain) accepted.
 - [x] No rerun; CI ignored.
+
+
+## Increment 3521 — IMPLEMENTED / VALIDATION PENDING
+- [x] Exhaust all 256 record type/executable byte values across four BOS encodings (1,024 combinations).
+- [x] Verify supported type codes and executable flag; reject undefined codes.
+- [x] Verify positioned lexical errors and cursor rollback for invalid codes.
+- [x] Existing lexer test file reused; no production code changes or new test file.
+- [ ] Await user local full-suite validation; no Go tests run. CI ignored.
+- Completion: implementation and static review 100%; overall increment 85%.
+- Code commit: `dd327576a532342ee3d390a802d11cd4c21d2b09`.
+- Plan: `docs/plans/2026-12-24-bos-record-type-byte-domain-increment-3521.md`.
