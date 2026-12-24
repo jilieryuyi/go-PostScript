@@ -713,3 +713,40 @@ Normative source: Adobe, *PostScript Language Reference*, Third Edition, §3.14 
 
 The current implementation branches correspond to the normative Table 3.25 / Table 3.26 field definitions for standard Binary Tokens. This is an assertion-level audit result for §3.14.1, not final LanguageLevel 3 conformance closure: mixed external corpus, sustained fuzz execution and final cross-section PLRM reconciliation remain open.
 
+
+## Increment 3579 — PLRM §3.14.2 / Table 3.27 BOS record and tag-scope audit
+
+Normative source: Adobe, *PostScript Language Reference*, Third Edition, §3.14.2 (printed pp. 163–167), Figure 3.3 (p. 164), Table 3.27 (p. 166), and structured-output description for `printobject` / `writeobject` (pp. 173–174).
+
+| Normative field | Requirement | Implementation / result |
+|---|---|---|
+| Header | Normal header supports up to 255 top-level objects and 65,535 total bytes; extended form is used beyond those limits. | Existing header parser and BOS-02 tests cover normal/extended boundaries, all four token variants and cursor behavior. |
+| Record size / layout | Each object is 8 bytes: type/attribute, second byte, 16-bit length, 32-bit value; numeric fields follow sequence byte order. | Decoder uses exact 8-byte records and selected endian helpers. |
+| Type / attribute | High bit is executable attribute; low 7 bits are object type. | All 128 low-seven-bit type codes × both executable states × four encodings are covered; nine assigned codes accepted, unassigned codes rejected. |
+| Second byte | Normally unused and required to be zero. | Subsidiary records already reject nonzero values. Audit found the first record was unconditionally treated as a tag, even when the top-level array contained multiple objects. |
+| Structured-output tag | `printobject` / `writeobject` emit a top-level array with exactly one element; its second byte carries the sequence tag. Only that top-level object receives a tag; subsidiary objects' second bytes remain zero. | Corrected decoder: retain first-record byte as `Tag` only when `topCount == 1`; otherwise require zero. Added four-encoding regression for multi-object roots. |
+| Null / mark | Length and value are unused and must be zero. | Existing validation rejects nonzero fields. |
+| Integer | Length unused/zero; value is signed 32-bit. | Existing signed interpretation and unused-length checks retained. |
+| Real | Length 0 selects floating point; nonzero scale selects fixed point. | Existing implementation accepts 0–31 and rejects 32–65535; signed fixed-point value decoded with sequence byte order. |
+| Name / immediately evaluated name | Signed 16-bit length: positive means character-data length/offset; 0 reserved; −1 system-name index; other negative values reserved. | Existing complete signed 16-bit domain tests and resolver behavior retained. |
+| Boolean | Length unused/zero; value exactly 0 or 1. | Existing validation rejects invalid length/value combinations. |
+| String | Unsigned 16-bit element count; value is character-data offset; zero count disregards offset. | Existing range checks and zero-length exception retained. |
+| Array | Unsigned 16-bit element count; value is 8-byte-aligned object-record offset; zero count disregards offset. | Existing alignment, range, shared/cyclic reference and zero-length tests retained. |
+
+### Defect found and corrected
+
+`decodeBinaryObjectSequence` previously preserved `record[1]` as a tag whenever `i == 0`, regardless of the declared top-level object count. PLRM's structured-output rule is narrower: `printobject` and `writeobject` produce a top-level array containing one object, and only that object carries the tag. In a multi-object top-level array, the first record's second byte is an ordinary unused field and must be zero.
+
+Changed the condition to `i == 0 && topCount == 1`; every other record second byte, including the first record of a multi-object root, must be zero. Added `TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject` to the existing consolidated `lexer/lexer_test.go`, covering nonzero rejection and zero acceptance across all four BOS token variants. Existing 256-value tag preservation tests remain valid for the one-element structured-output form.
+
+### Evidence and limits
+
+- PLRM page 165 establishes the general second-byte zero rule.
+- PLRM page 173 explicitly limits the structured-output tag to the one top-level object written by `printobject` / `writeobject`, and requires subsidiary second bytes to remain zero.
+- Table 3.27 field constraints are mapped to existing exhaustive/boundary tests in the BOS-01..18 matrix.
+- The user-reported latest-main full `go test ./... -count=1 -v -timeout 300s` pass was received before this change. The new regression has not yet been executed locally; do not mark this fix validated until the user reports a post-change test result.
+
+### Conclusion
+
+One genuine BOS conformance defect was found and fixed: multi-element top-level roots no longer receive an invalid tag exception. This does not close BOS-10 external corpus evidence or overall LanguageLevel 3 conformance.
+
