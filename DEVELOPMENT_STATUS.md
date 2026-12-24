@@ -11377,3 +11377,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Static review found no production defect; no production code changed and no new test file.
 - Await user local full-suite feedback. CI ignored.
 - Plan: docs/plans/2026-12-24-literal-string-escape-byte-domain-increment-3560.md.
+
+
+## Increment 3560 — AUDIT CLOSED / NO CODE CHANGE
+- Cross-checked the proposed literal-string escape audit against existing tests in lexer/lexer_test.go.
+- Existing evidence already covers all 256 escape followers (TestLexStringEscapesEveryFollowingByte), all 512 three-digit octal values, 1–4 digit boundaries including 0xff (TestLexStringOctalEscapesExhaustive and TestLexStringOctalEscapeConsumesAtMostThreeDigits), and LF/CR/CRLF continuation/source positions (TestLexStringLineContinuationPreservesSourcePositions).
+- Removed the temporary duplicate tests; no lasting test-file or production-code change. No new file.
+- Status: static traceability complete; no redundant test additions. CI ignored.
