@@ -22,10 +22,15 @@ Complete the pairwise interaction coverage for the five digits of a complete ASC
 - This increment closes only the non-adjacent pairwise ASCII85 lexical evidence gap; it does not claim exhaustive 85^5 tuple coverage or overall LanguageLevel 3 conformance.
 
 ## Status
-IMPLEMENTED / BUILD-SYNTAX FIX COMMITTED / USER VALIDATION PENDING / 90%.
+VERIFIED after user-reported latest-main full-suite pass following syntax correction.
 
 
 ## Build-error correction
 - User reported Go parser error `lexer/lexer_test.go:17591:1: expected declaration, found '}'`.
 - Replaced the two separately appended adjacent/non-adjacent test functions with one consolidated `TestLexASCII85DigitPairDomainExhaustive` function. It covers all ten position pairs (72,250 combinations), keeping the same arithmetic, overflow, byte output, span/cursor and stream-continuity assertions.
 - This removes the appended function boundary and its independent brace scope. Await user local full-suite validation; no test execution claimed.
+
+
+## User validation acceptance
+- [x] User reported latest-main `go test ./... -count=1 -v -timeout 300s` passed after the syntax correction.
+- [x] Increment 3544 accepted as locally validated; no test rerun. CI ignored.
