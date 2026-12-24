@@ -88571,3 +88571,156 @@ func TestInterpreterExecutesParsedBooleanAndNullNamesEndToEnd(t *testing.T) {
 		}
 	}
 }
+
+
+func TestRuntimeErrorsPreserveCurrentObjectSourceAndErrorChain(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		budget     uint64
+		wantText   string
+		wantOffset int
+		wantLine   int
+		wantColumn int
+		wantIs     error
+	}{
+		{
+			name:       "undefined executable name",
+			source:     "7\nmissing",
+			budget:     20,
+			wantText:   "missing",
+			wantOffset: 2,
+			wantLine:   2,
+			wantColumn: 1,
+			wantIs:     ErrUndefinedName,
+		},
+		{
+			name:       "operator failure",
+			source:     "8 0 div",
+			budget:     20,
+			wantText:   "div",
+			wantOffset: 4,
+			wantLine:   1,
+			wantColumn: 5,
+		},
+		{
+			name:       "execution budget exhaustion",
+			source:     "1\n2",
+			budget:     1,
+			wantText:   "2",
+			wantOffset: 2,
+			wantLine:   2,
+			wantColumn: 1,
+			wantIs:     ErrExecutionLimit,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil {
+				t.Fatalf("ParseSource: %v", err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatalf("object.Convert: %v", err)
+			}
+			context, err := NewExecutionContext(8, 4, test.budget)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			err = interpreter.Execute(program)
+			if err == nil {
+				t.Fatal("Execute succeeded; want runtime error")
+			}
+			var runtimeErr *RuntimeError
+			if !errors.As(err, &runtimeErr) {
+				t.Fatalf("error %T = %v; want *RuntimeError", err, err)
+			}
+			if runtimeErr.Object.Start.Offset != test.wantOffset ||
+				runtimeErr.Object.Start.Line != test.wantLine ||
+				runtimeErr.Object.Start.Column != test.wantColumn {
+				t.Fatalf("runtime error source start = %#v; want offset=%d line=%d column=%d",
+					runtimeErr.Object.Start, test.wantOffset, test.wantLine, test.wantColumn)
+			}
+			if runtimeErr.Object.End.Offset-runtimeErr.Object.Start.Offset != len(test.wantText) {
+				t.Fatalf("runtime error source span = %#v..%#v; want text %q",
+					runtimeErr.Object.Start, runtimeErr.Object.End, test.wantText)
+			}
+			if runtimeErr.Err == nil {
+				t.Fatal("RuntimeError.Err is nil")
+			}
+			if test.wantIs != nil && !errors.Is(err, test.wantIs) {
+				t.Fatalf("errors.Is(%v, %v) = false", err, test.wantIs)
+			}
+			if !strings.Contains(err.Error(), "runtime error at ") {
+				t.Fatalf("runtime error text lacks source location: %v", err)
+			}
+		})
+	}
+}
+
+func TestRuntimeErrorUsesInnermostProcedureObjectAndHandlesMissingSourceSpan(t *testing.T) {
+	source := "{ 1\nmissing } exec"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 4, 30)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("nested procedure error = %v; want ErrUndefinedName", err)
+	}
+	var runtimeErr *RuntimeError
+	if !errors.As(err, &runtimeErr) {
+		t.Fatalf("nested error %T = %v; want *RuntimeError", err, err)
+	}
+	wantOffset := strings.Index(source, "missing")
+	if runtimeErr.Object.Start.Offset != wantOffset || runtimeErr.Object.Start.Line != 2 {
+		t.Fatalf("nested error object starts at %#v; want offset %d on line 2",
+			runtimeErr.Object.Start, wantOffset)
+	}
+	if runtimeErr.Object.Value != "missing" {
+		t.Fatalf("nested error object value = %#v; want missing", runtimeErr.Object.Value)
+	}
+
+	manualContext, err := NewExecutionContext(4, 2, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manualInterpreter, err := NewInterpreter(manualContext, NewStandardOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	manualErr := manualInterpreter.Execute(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "manual_missing", Executable: true},
+	}})
+	if !errors.Is(manualErr, ErrUndefinedName) {
+		t.Fatalf("manual object error = %v; want ErrUndefinedName", manualErr)
+	}
+	if !errors.As(manualErr, &runtimeErr) {
+		t.Fatalf("manual error %T = %v; want *RuntimeError", manualErr, manualErr)
+	}
+	if runtimeErr.Object.Value != "manual_missing" {
+		t.Fatalf("manual runtime object = %#v; want manual_missing", runtimeErr.Object)
+	}
+	if strings.Contains(manualErr.Error(), "at 0:0") {
+		t.Fatalf("manual object reported a fabricated source location: %v", manualErr)
+	}
+}
