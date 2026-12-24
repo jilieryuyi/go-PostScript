@@ -13122,13 +13122,17 @@ func TestLexBOSObjectExecutableAttributeMatrix(t *testing.T) {
 					}
 
 					record := bosObject(objectType, length, raw, encoding.little)
+					// The executable attribute is the high bit of the first
+					// byte. The second byte is reserved for the single-object
+					// structured-output tag and MUST be zero in this multi-object
+					// top-level array (PLRM 3rd ed., §3.14).
 					if executable {
 						record[0] |= 0x80
 					}
-					// This matrix has multiple top-level objects, so the
-					// second byte of every record is unused and must remain zero.
-					// The single-object structured-output tag case is covered by
-					// TestLexBinaryObjectSequencePreservesTopLevelTag.
+					record[1] = 0
+					if record[1] != 0 {
+						t.Fatalf("object %d reserved tag byte = %#x, want zero", len(expected), record[1])
+					}
 					payload = append(payload, record...)
 					expected = append(expected, expectedObject{
 						kind: objectType, executable: executable, value: want,
