@@ -21638,3 +21638,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 新增 `TestExecuteWithOptionsDefaultErrordictHandlerStopsEnclosingStopped`，验证默认 handler 在 opt-in dispatch 下使用标准 `stop`，由外围 `stopped` 捕获，并保留失败对象和清空执行栈。
 - [ ] 等待用户对本轮默认 handler 变更的全量 Go 测试反馈。
 - **状态：STOP/REDISPATCH VERIFIED; DEFAULT STOP HANDLERS IMPLEMENTED / VALIDATION PENDING（约 85%）。**
+
+
+### Increment 3477 默认 handler 边界测试
+- [x] 用户反馈上一轮默认 stop handler 变更的全量 Go 测试通过；不重复执行。
+- [x] 新增 `TestExecuteWithOptionsDefaultErrordictHandlerRequiresStopped`：无外围 `stopped` 时默认 handler 的 `stop` 失败，原始 `ErrUndefinedName` 仍可通过 `errors.Is` 发现，且执行栈清空。
+- [x] 新增 `TestExecuteWithOptionsDefaultErrordictHandlerUsesNearestStopped`：嵌套 stopped 中默认 handler 只展开最近作用域；内层结果为 true，外层继续执行并正常返回 false。
+- [x] 两项测试均追加至既有 `vm/vm_test.go`，无新增测试文件。
+- [ ] 等待本轮新增边界测试的全量 Go 测试反馈。
+- **状态：DEFAULT HANDLER STOP BOUNDARIES IMPLEMENTED / VALIDATION PENDING（约 92%）。**
