@@ -4265,7 +4265,7 @@ func operatorNot(c *ExecutionContext) error {
 		}
 		result = object.Object{Kind: object.IntegerKind, Value: ^integer}
 	default:
-		return fmt.Errorf("vm: not requires a boolean or integer")
+		return postScriptLanguageError(ErrTypeCheck, "vm: not requires a boolean or integer")
 	}
 	_, _ = c.OperandStack.Pop()
 	return c.OperandStack.Push(result)
@@ -4288,7 +4288,7 @@ func operatorBitshift(c *ExecutionContext) error {
 		return err
 	}
 	if shiftObject.Kind != object.IntegerKind || valueObject.Kind != object.IntegerKind {
-		return fmt.Errorf("vm: bitshift requires two integers")
+		return postScriptLanguageError(ErrTypeCheck, "vm: bitshift requires two integers")
 	}
 	shift, shiftOK := shiftObject.Value.(int64)
 	value, valueOK := valueObject.Value.(int64)
