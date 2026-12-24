@@ -62,6 +62,8 @@ func PostScriptErrorName(err error) (string, bool) {
 		return "dictfull", true
 	case errors.Is(err, ErrUndefinedResult):
 		return "undefinedresult", true
+	case errors.Is(err, ErrUnmatchedMark):
+		return "unmatchedmark", true
 	default:
 		return "", false
 	}
