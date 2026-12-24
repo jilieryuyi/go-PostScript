@@ -2963,7 +2963,7 @@ func TestLexBinaryBooleanAcceptsOnlyAssignedPayloadBytes(t *testing.T) {
 				t.Errorf("payload %d cursor/token end = %d/%d, want 2", value, nextLexer.off, token.End.Offset)
 			}
 			allTokens, allErr := New(source).All()
-			if allErr != nil || len(allTokens) != 2 || allTokens[0].Kind != Boolean || allTokens[0].Value != want || allTokens[1].Kind != Name || allTokens[1].Value != "x" {
+			if allErr != nil || len(allTokens) != 3 || allTokens[0].Kind != Boolean || allTokens[0].Value != want || allTokens[1].Kind != Name || allTokens[1].Value != "x" || allTokens[2].Kind != EOF {
 				t.Errorf("payload %d All() = %#v / %v, want boolean and following name", value, allTokens, allErr)
 			}
 			continue
