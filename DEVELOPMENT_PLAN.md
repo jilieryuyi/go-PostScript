@@ -22374,3 +22374,21 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Update requirement traceability and record any interpreter-vs-parser responsibility boundary.
 - **Status: IN PROGRESS / STATIC AUDIT.**
 - Plan: `docs/plans/2026-12-24-plrm-bos-semantic-boundary-increment-3564.md`.
+
+
+### Increment 3564 — VERIFIED
+- [x] Static audit reconciled PLRM §3.14.2/§3.14.3 immediate/deferred execution contexts with existing VM tests.
+- [x] Verified `token` operator returns BOS as data with success flag and preserves stream continuation.
+- [x] Verified four-encoding executable-attribute matrix, all 256 top-level tag values, subsidiary tag rejection, parser materialization, and system-name semantics.
+- [x] No coverage gap found; no duplicate tests or production changes added.
+- [x] User reports latest-main full Go suite passed; no duplicate execution. CI ignored.
+- **Status: VERIFIED (static requirement-to-test audit).**
+
+## Increment 3565 — Full PLRM parsing-requirements matrix closure audit
+- [ ] Reconcile every row in `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` with PLRM chapter/section/table and concrete implementation/test evidence.
+- [ ] Separate lexical/structural parsing requirements from execution, VM, device, graphics, font, and rendering semantics; exclude out-of-scope runtime behavior from the parser 100% denominator with explicit rationale.
+- [ ] Identify rows marked tested but lacking a direct assertion, stale test names, or untracked PLRM requirements.
+- [ ] Reconcile LanguageLevel 1/2/3 feature boundaries and reserved/implementation-defined encodings.
+- [ ] Produce a finite remaining-gap list and acceptance criteria for P7/P8; do not claim 100% until every in-scope row is closed.
+- **Status: IN PROGRESS / MATRIX AUDIT.**
+- Plan: `docs/plans/2026-12-24-full-plrm-parsing-requirements-audit-increment-3565.md`.
