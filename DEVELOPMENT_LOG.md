@@ -14093,3 +14093,10 @@
 - Investigated the reported failure for suffix `e2` in `TestLexRadixCandidateMustEndBeforeNameBytes`. In base 16, E/e represents digit 14 and 2 is also valid; therefore `16#FFe2` is a valid radix integer (65506), not an executable Name. The failure is an invalid test expectation, not a lexer defect.
 - Latest `main` already excludes `e2` from the malformed suffix list. Added a positive regression test to lock in valid hexadecimal E/e digits and corrected the test to keep each source a single token.
 - Test commits: `3f3feb3c4109562e9e6f22eeae891f98996f5767`, `bad50e049345c94c6146be72c48968ff85cbfbe5`. No production changes or new files. Await local full-suite validation; CI ignored.
+
+
+## 2026-12-24 — Increment 3557 decimal-real overflow midpoint audit
+- Audited existing conversion coverage. Decimal integer signed boundaries, promotion to binary64, ties-to-even around 2^63, maximum finite float, integer promotion overflow midpoint, normal/subnormal boundaries, signed underflow zero, and malformed/overflow classification were already covered. No production defect was established.
+- Added `TestLexDecimalRealFloat64OverflowMidpoint` to ensure the direct decimal-real conversion path is checked independently of decimal-integer promotion. Cases cover both signs at one integer below, exactly at, and one integer above the finite-to-infinity rounding midpoint.
+- Verified in test assertions the numeric grammar classification, conversion success/failure and exact IEEE-754 bits, Lexer token kind/source span, following token preservation, and positioned range diagnostics.
+- Test commit: `52a10f7e417976708567c732f408dcfe6d6a4200`. Reused `lexer/lexer_test.go`; no production changes or new test files. Await local full-suite feedback; CI ignored.
