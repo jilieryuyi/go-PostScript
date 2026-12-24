@@ -10276,8 +10276,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Cover all four BOS token encodings and all 65,536 raw field values per encoding (262,144 cases).
 - [x] Assert positive lengths 1–32767 decode exact character-data ranges; -1 preserves the unsigned 32-bit system-name index; zero and -32768…-2 are rejected.
 - [x] No production code or new test file.
-- [ ] Await user-reported local full-suite validation; do not use CI results.
-- **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%.**
+- [x] User reported the latest main full suite passed; no repeat execution.
+- **Status: VERIFIED / 100%.**
 
 
 ## Increment 3513 — BOS name-length field domain
