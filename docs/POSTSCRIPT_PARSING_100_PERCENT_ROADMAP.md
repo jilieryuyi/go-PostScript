@@ -434,3 +434,10 @@ Expected token ends in exhaustive fixtures are now derived from their fixed trai
 
 ## Literal String continuation distinction
 Continuation fixtures now place a physical line-ending byte immediately after the backslash. Escaped letters `n` and `r` remain data escapes and are tested separately. This is a test-fixture correction; production lexer behavior was not changed. Commit `e32401c0`; validation pending.
+
+
+## 2026-12-24 — Increment 3560 literal-string escape byte-domain audit
+- Added exhaustive evidence for all 256 byte values immediately following a backslash in a parenthesized literal string, plus octal escape width/value and LF/CR/CRLF continuation-position boundaries.
+- The audit found no confirmed production defect; changes are consolidated in the existing Lexer test file.
+- Increment 3560 awaits user-reported local full-suite validation. CI is ignored.
+- This closes only the bounded escape-follower domain; nested-string combinations, normative production reconciliation, parser closure, and independent real-world mixed-encoding/BOS corpus evidence remain open. No overall 100% parsing-conformance claim is made.
