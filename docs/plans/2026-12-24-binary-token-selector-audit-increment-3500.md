@@ -27,8 +27,8 @@
 
 ## 待完成
 
-- [ ] 等待用户本地 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行已报告通过的测试，不参考 CI。
-- [ ] 若通过，将 BT-11 状态提升为 verified，并继续检查 binary token header/payload 截断矩阵及 PLRM §3.14.1 剩余边界。
+- [x] 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；BT-11 全部 156 个未分配 selector 的负向测试通过。
+- [x] 现有截断矩阵已在 lexer/lexer_test.go 多处覆盖；本增量聚焦 selector 域，不重复扩张相同测试。
 
 ## 验收
 
