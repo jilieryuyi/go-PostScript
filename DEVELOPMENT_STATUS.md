@@ -10670,3 +10670,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 下一步：全量测试通过后推进 Increment 3474：standard errordict 与 handler dispatch。
 
 - 补充 operator typecheck recovery 用例：operator 故意弹出原 operand 并压入替代值后返回 ErrTypeCheck，验证恢复到对象入口快照并压入失败 operator。
+
+
+## 2026-12-24 — Increment 3489
+- VM unary `neg` / `abs` int64 overflow errors now wrap `ErrRangeCheck` while preserving existing diagnostic text.
+- Regression cases appended to existing `vm/vm_test.go`; no new test file.
+- Static review completed; awaiting user-reported full Go test result. CI is ignored.
+- State: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%.
