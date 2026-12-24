@@ -34699,21 +34699,31 @@ func TestConvertPublicDomainSimpleEPSCorpus(t *testing.T) {
 		t.Fatalf("converted EPS objects = %d, want 9", got)
 	}
 
+	wantKinds := []Kind{
+		NameKind, IntegerKind, IntegerKind, NameKind, IntegerKind,
+		IntegerKind, NameKind, NameKind, NameKind,
+	}
+	wantLexemes := []string{"gsave", "0", "0", "moveto", "100", "100", "lineto", "stroke", "grestore"}
 	wantNames := []string{"gsave", "moveto", "lineto", "stroke", "grestore"}
 	var gotNames []string
 	for index, value := range program.Objects {
-		if value.Kind != NameKind {
-			t.Errorf("EPS object %d kind = %s, want name", index, value.Kind)
-			continue
+		if value.Kind != wantKinds[index] {
+			t.Errorf("EPS object %d kind = %s, want %s", index, value.Kind, wantKinds[index])
 		}
-		if !value.Executable {
-			t.Errorf("EPS operator %q is not executable", value.Value)
-		}
-		gotNames = append(gotNames, value.Value.(string))
-		if value.Start.Offset < 0 || value.End.Offset < value.Start.Offset ||
+		if value.Start.Offset < 0 || value.End.Offset <= value.Start.Offset ||
 			value.End.Offset > len(source) ||
-			string(source[value.Start.Offset:value.End.Offset]) == "" {
-			t.Errorf("EPS object %q has invalid source span [%d,%d)", value.Value, value.Start.Offset, value.End.Offset)
+			string(source[value.Start.Offset:value.End.Offset]) != wantLexemes[index] {
+			t.Errorf("EPS object %d source span [%d,%d) = %q, want %q",
+				index, value.Start.Offset, value.End.Offset,
+				source[max(0, value.Start.Offset):min(len(source), max(0, value.End.Offset))], wantLexemes[index])
+		}
+		if value.Kind == NameKind {
+			if !value.Executable {
+				t.Errorf("EPS operator %q is not executable", value.Value)
+			}
+			gotNames = append(gotNames, value.Value.(string))
+		} else if value.Executable {
+			t.Errorf("EPS numeric object %d unexpectedly executable", index)
 		}
 	}
 	if !reflect.DeepEqual(gotNames, wantNames) {
