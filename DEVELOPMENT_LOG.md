@@ -14657,3 +14657,11 @@
 - Added an exhaustive 256-byte test for whitespace, punctuation delimiters, Binary Token introducers (0x80–0x9f), and non-delimiter bytes.
 - Reused vm/vm_test.go; no production code change and no new test file.
 - Await user-reported full-suite validation; CI ignored.
+
+
+## 2026-12-24 — Increment 3641 verified; Increment 3642 added
+- User reports `go test ./... -json -timeout=300s` passed completely; marked Increment 3641 VERIFIED / 100%.
+- Added Increment 3642: exhaustive classification of all 256 `lexer.Kind` byte values for VM composite opener/closer helpers.
+- Verifies the three exact opener/closer pairs and the closing-token predicate's complete accepted domain.
+- Reused `vm/vm_test.go`; no new test file or production code change.
+- Increment 3642 is IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
