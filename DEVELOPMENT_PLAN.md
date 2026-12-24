@@ -23439,3 +23439,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
 - Plan: `docs/plans/2026-12-25-mixed-ascii-ghostscript-bos-increment-3657.md`.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+## Increment 3656 — VERIFIED / 100%
+- [x] User-reported full-suite test pass; 48 Lexer delimiter/name boundary cases retained.
+
+## Increment 3657 — VERIFIED / 100%
+- [x] User-reported full-suite test pass; both Ghostscript endian reference vectors parse in ASCII/BOS/ASCII streams.
+- [x] Reference vectors remain separate from native external document corpus.
+
+## Increment 3658 — CORPUS-03 evidence re-audit
+- [x] Targeted web and GitHub search repeated for native BOS documents and structured-output generators.
+- [x] PLRM confirms BOS is a single token and identifies printobject/writeobject as producers; Ghostscript source is a generator implementation, not a qualifying document.
+- [x] Manifest remains accurate: 2 external documents, 1 reconstructed external sample, 2 independent reference vectors, 0 native external BOS documents.
+- [ ] No qualifying public/redistributable external BOS-containing PS/EPS bytes located. Keep CORPUS-03 open; do not substitute synthetic vectors.
+- [ ] Continue searching for an original document with verifiable bytes, provenance and rights.
+- **Status: OPEN / BLOCKED ON EXTERNAL EVIDENCE / 90%.**
