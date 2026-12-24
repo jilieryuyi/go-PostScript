@@ -23341,3 +23341,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Retain VM composite scanner coverage and existing module test-file aggregation.
 - [ ] Await fresh user-reported full-suite validation; CI ignored.
 - **Increment 3650 remains VALIDATION PENDING until full-suite success is reported.**
+
+
+## Validation update — 2026-12-25
+- [x] Increment 3648: user reports `go test ./... -json -timeout=300s` passed; mark VERIFIED / 100%.
+- [x] Increment 3649: same cumulative full-suite result; mark VERIFIED / 100%.
+- [x] Increment 3650: same cumulative full-suite result, including Lexer comment hardening; mark VERIFIED / 100%.
+- CI results remain excluded from validation decisions.
+
+## Increment 3651 — binary object immediately after PostScript comments
+- [x] Add a table-driven Lexer regression test for binary Integer tokens immediately following comments terminated by LF, CR, CRLF, and Form Feed.
+- [x] Assert decoded integer value, token kind, exact byte offset, line/column start, and end position.
+- [x] Reuse `lexer/lexer_test.go`; no new test file and no production-code change.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` for this increment; CI ignored.
+- Plan archive: `docs/plans/2026-12-25-lexer-binary-token-after-comment-increment-3651.md`.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
