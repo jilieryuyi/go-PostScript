@@ -612,3 +612,18 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run six Tier-1 fuzz campaigns after coverage closure.
 - **Status: PARSER TEST-SURFACE INVENTORY COMPLETE / COVERAGE PROFILE AND FUZZ EXECUTION PENDING.**
 - No production/test source changes. Local Go execution remains blocked by lack of a checkout and GitHub DNS resolution failure. CI ignored.
+
+
+## Increment 3736 — lexer test-surface inventory (2026-12-25)
+- [x] Reconciled latest `main` after Increment 3735: `383a73f82161e326e50681c60b45654a43e92dc7`.
+- [x] Audited `lexer/lexer.go` (772 lines; 39 production function declarations) against the existing consolidated `lexer/lexer_test.go` (19,116 lines).
+- [x] Inventory found 409 test/fuzz declarations: 387 `Test*` and 22 `Fuzz*`.
+- [x] Confirmed focused edge-case tests for numeric overflow/classification, string escapes, ASCII85/hex boundaries, all-byte classifiers, binary token truncation and recovery, BOS metadata/reference boundaries, source positions, and resolver failures.
+- [x] Confirmed all six Tier-1 fuzz targets required by `fuzz-tier1.sh` are present in the lexer/parser test suites; presence is not evidence that campaigns ran.
+- [x] Inspected `coverage.sh`: it runs the full suite and separately enforces exact `100.0%` statement coverage for `./lexer`, `./object`, `./parser`, and `./vm`, reporting below-100% functions and uncovered source blocks.
+- [x] Kept lexer tests in the existing test file; no new files or speculative source changes.
+- [x] Recorded user-reported `go test ./... -json -timeout=300s` all-pass feedback without claiming independent execution.
+- [ ] Run `coverage.sh` on an executable exact-main checkout and close only measured gaps.
+- [ ] Run all six Tier-1 fuzz campaigns on one clean immutable `main` revision after coverage closure.
+- **Status: LEXER TEST-SURFACE AND COVERAGE-GATE AUDIT COMPLETE / ACTUAL COVERAGE AND FUZZ EXECUTION PENDING.**
+- No production/test source changes. Local Go execution remains blocked by absent checkout and GitHub DNS resolution failure. CI ignored.
