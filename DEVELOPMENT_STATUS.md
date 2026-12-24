@@ -11209,7 +11209,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 3545 — VERIFIED / 100%
 - User reported the latest-main full test suite passed, including all 34 decimal-real grammar boundary cases. No duplicate test run; CI ignored.
 
+## Increment 3546 — VERIFIED / 100%
+- User reported the latest-main full test suite passed, including the 1,260 radix base/digit combinations and invalid base boundaries. No duplicate test execution; CI ignored.
+
 ## Increment 3546 — IMPLEMENTED / VALIDATION PENDING
 - Added `TestLexRadixDigitDomainExhaustive` to existing `lexer/lexer_test.go`.
 - Covers all 35 supported bases × 36 alphanumeric digit values (1,260 combinations), plus out-of-range bases; checks numeric/name classification, value, source span, following token and EOF.
 - No production changes or new test file. Await user local full-suite feedback; CI ignored.
+
+
+## Increment 3547 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexRadixUint64BoundaryWithLeadingZeroes` to existing `lexer/lexer_test.go`.
+- For all 35 supported bases, checks uint64 max−1 and uint64 max with leading zeroes; verifies signed bit-pattern result, token kind/value/span and following integer/EOF.
+- No production code changes and no new test file. Await local full-suite feedback; CI ignored.
