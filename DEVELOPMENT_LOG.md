@@ -13856,3 +13856,10 @@
 - 启动 Increment 3503：Binary String type 142–144 长度域审计。type 142 穷举全部 256 个长度；type 143/144 覆盖 8 个 16-bit 关键边界，验证大小端、原始载荷、精确 cursor、后续 token 连续性和短载荷拒绝行为。
 - 测试提交 `302f568febaa55c6e5c1560d3ec0e9d0a5b82862`，BT-06 更新提交 `8333f8a4f9f0e7dbf3dcdbcdb2a5147835c3a33c`，计划提交 `bb4a49411bc719eb5f1836de6c503c690f9b75cc`。
 - 本轮没有修改生产代码、没有新增测试文件。Increment 3503 状态 80%，等待用户本地全量测试反馈；不重跑测试、不参考 CI。
+
+
+## 2026-12-24 — Increment 3503 验收与 Increment 3504 启动
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 3503 Binary String types 142–144 长度审计结项。
+- 启动 Increment 3504：type 145/146 encoded system-name 单字节索引域全覆盖。每种 token 各测试 0–255；无 resolver 时保留索引，有 PLRM resolver 时验证 0–225 接受、226–255 拒绝，并检查 literal/executable 属性和流连续性。
+- 测试提交 `758bd7c4e9e5690fbb0eaf6ebf37c516a349a62f`；BT-07 矩阵与计划已同步。
+- 本轮无生产代码修改、无新增测试文件。Increment 3504 状态 80%，等待用户本地全量测试反馈；不重跑测试、不参考 CI。
