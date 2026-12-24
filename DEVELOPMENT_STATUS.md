@@ -634,3 +634,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close only measured gaps in the existing seven test files; no extra test files.
 - [ ] Execute the six Tier-1 fuzz campaigns after the four-package 100.0% gate passes.
 - **Progress: evidence-source audit complete; actual coverage and fuzz remain unverified.** No production/test code changed. Local execution remains blocked by unavailable checkout/GitHub DNS. CI ignored.
+
+
+## Increment 3739 — exact-main execution retry
+- [x] Reconciled baseline main HEAD: bca9cf33db77c68eb72b729f529c49d9c8e88b8d.
+- [x] Re-read current coverage.sh and fuzz-tier1.sh; confirmed four-package exact-100.0% gate and six-target guarded fuzz sequence remain in place.
+- [x] User reports go test ./... -json -timeout=300s passed all tests; this is recorded as user-provided feedback, not independent execution.
+- [x] Retried shallow main clone; GitHub hostname resolution failed, so no local checkout was created and no Go command could be run here.
+- [ ] Run coverage.sh against exact main and record actual package percentages/source blocks.
+- [ ] Fill measured gaps in existing tests only; then run the six Tier-1 fuzz campaigns.
+- **Progress: no coverage/fuzz evidence yet; runtime work blocked by unavailable checkout.** No source/test changes. CI ignored.
