@@ -562,3 +562,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use measured uncovered source blocks to add tests only to the existing module test files until all four packages report 100.0%.
 - [ ] Execute all six Tier-1 mutation fuzz campaigns on one immutable revision after coverage closure.
 - **Progress: 5/8 (62.5%).** Environment and acceptance contract revalidated; actual coverage, test-gap closure, and fuzz execution remain blocked by unavailable checkout/network. No source/test changes, no local test pass or coverage percentage claimed. CI ignored.
+
+
+## Increment 3732 — full-suite regression checkpoint and coverage gate continuation (2026-12-25)
+- [x] Recorded the user's latest execution feedback: `go test ./... -json -timeout=300s` — all tests passed (user-reported; not independently reproduced in this runtime).
+- [x] Re-read `coverage.sh`: it independently reruns the full suite and measures statement coverage for `./lexer`, `./object`, `./parser`, and `./vm`, requiring exactly `100.0%` for each.
+- [x] Re-read `fuzz-tier1.sh`: six sequential 30-second campaigns are guarded to run on a clean, immutable `main` revision; keep them after coverage closure.
+- [x] Retried obtaining a shallow executable checkout of `main`; clone failed before transfer because this container could not resolve `github.com`.
+- [ ] Obtain an executable checkout of the exact current `main` SHA and run `./coverage.sh`; capture the four package percentages and uncovered source ranges.
+- [ ] Add only profile-driven coverage tests to the existing seven package test files; do not proliferate test files. Reach 100.0% independently for lexer/object/parser/vm.
+- [ ] Run all six Tier-1 fuzz campaigns after coverage reaches 100.0% in all four packages.
+- **Status: FULL SUITE PASS (USER-REPORTED) / COVERAGE UNMEASURED / FUZZ NOT RUN.** This runtime did not execute Go tests; CI/workflow results ignored.
