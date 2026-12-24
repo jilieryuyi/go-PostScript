@@ -78,6 +78,7 @@ Implementation/test references below are verified against the current main-branc
 | BOS-09 | Truncation, malformed records, cursor atomicity and following-token continuity | `scanBinaryObjectSequence, advanceOpaque` | `TestLexBinaryObjectSequenceTruncatedPayloadRecoveryAcrossEncodings`, `TestLexBinaryObjectSequenceMalformedRecordRecoveryAcrossEncodings`, `TestParseObjectBinaryPayloadSuccessConsumesExactlyOneToken` | tested |
 | BOS-10 | BOS combined with ASCII and other binary encodings in one stream | `lexer.Next; parser.ParseSource` | `TestParseSourceMixedASCIIAndBinaryPrograms`, `TestParseSourceBOSSharedArrayReferencesAcrossByteOrders`, `TestParseSourceBOSCyclicReferencesAcrossByteOrders` | open-evidence: synthetic fixtures pass; native external BOS corpus is still absent |
 | BOS-11 | PLRM Table 3.27 unused-field zero rules and top-level tag exception: null/mark fields zero, integer/boolean/real/name constraints, subsidiary tag byte zero; top-level tag is retained for printobject/writeobject | `decodeBinaryObjectSequence` | `TestLexBinaryObjectSequenceRejectsNonzeroSubsidiaryTagByte`, table-driven invalid-unused-field cases in `lexer/lexer_test.go` (around lines 5091 and 10390); `TestParseBinaryObjectSequencePreservesTagMetadata` | tested; PLRM §3.14.2 clarifies that only the first object carries the sequence tag; preserve this exception, do not reject it as an unused byte |
+| BOS-12 | Top-level tag is an unsigned 8-bit metadata domain: 0–249 general-use, 250–255 reserved; preserve all byte values while keeping subsidiary unused bytes zero | `scanBinaryObjectSequence; BinaryObjectSequenceData.Tag` | `TestLexBinaryObjectSequencePreservesTopLevelTag`, `TestParseBinaryObjectSequencePreservesTagMetadata` | exhaustive 0–255 Lexer coverage for all four token encodings; Parser boundary coverage for 0, 249, 250, 251, 255; latest increment validation pending |
 
 ## E. Cross-encoding, API and corpus requirements
 
@@ -108,7 +109,7 @@ Implementation/test references below are verified against the current main-branc
 - Stable traceability IDs are now assigned across ASCII, Parser, Binary Token, BOS, mixed-stream/API, corpus and cross-implementation reference-vector requirements.
 - Existing source/test evidence was reconciled with the detailed matrix; no confirmed missing ASCII lexical production, structural Parser rule, standard Binary Token form, or BOS record rule was found that justifies speculative production/test changes in Increment 3496.
 - The principal parser-language evidence gaps remain **native external BOS corpus** and **broader real-world mixed-encoding corpus**. A machine-readable corpus manifest is now present; its integrity test awaits local full-suite feedback.
-- The matrix has **58 in-scope traceability rows** in sections A–E; this is an audit index count, not a claimed conformance percentage. Rows may be decomposed further if PLRM table-level re-review discovers a distinct untracked constraint.
+- The matrix has **59 in-scope traceability rows** in sections A–E; this is an audit index count, not a claimed conformance percentage. Rows may be decomposed further if PLRM table-level re-review discovers a distinct untracked constraint.
 - No language parsing percentage is claimed. Conformance promotion requires final PLRM cross-check, evidence closure, and P8 acceptance.
 - No test files were added. Continue placing Lexer cases in `lexer/lexer_test.go` and Parser cases in `parser/parser_test.go`.
 
@@ -132,3 +133,9 @@ Implementation/test references below are verified against the current main-branc
 - Both vectors assert token type, tag, top-level count, total size, integer object type/attributes/value through Lexer and Parser.
 - The manifest now records two inline reference vectors; native external BOS document count remains zero.
 - Code commits: 6a9c08e45d8c582c49c55493f2c67ed5205afdfd, 24750d74159d947be4ed06b1314ed01dc245a170, 978685f574af4f098f9303e08b698b237a12b727. Increment 3508 awaits user test feedback.
+
+## Increment 3509 evidence update
+- PLRM §3.14.6 explicitly divides the BOS tag byte into general-use 0–249 and reserved 250–255; §3.14.2 locates it in the first top-level object's second byte.
+- Lexer now exhaustively tests all 256 tag values for each of BOS token types 128–131; Parser tests the category boundaries across all four encodings.
+- This verifies tag preservation as parser metadata only; it does not implement or claim error-report handling for tag 250.
+- Increment 3509 full-suite validation is pending user feedback.
