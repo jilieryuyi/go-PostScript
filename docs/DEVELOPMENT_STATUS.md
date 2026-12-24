@@ -11003,3 +11003,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - No production changes or new test files.
 - Plan: `docs/plans/2026-12-25-lexer-octal-escape-digit-boundaries-increment-3654.md`.
 - Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+
+## Increment 3654 — VERIFIED / 100%
+- [x] User reported `go test ./... -json -timeout=300s` passed completely.
+- [x] Octal escape boundary cases retained in existing `lexer/lexer_test.go`.
+- [x] No production changes or new test files; CI ignored.
+
+## Increment 3655 — Lexer literal-string octal prefix/suffix cross-product
+- [x] Added `TestLexStringOctalEscapePrefixSuffixCrossProduct` to existing `lexer/lexer_test.go`.
+- [x] Covers 584 one-/two-/three-digit octal prefixes × decimal suffix digits 0–9 (5,840 combinations).
+- [x] Independently checks greedy consumption, decoded byte, exact source spelling, and String/EOF token shape.
+- [x] No production changes and no new test files.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- Plan: `docs/plans/2026-12-25-lexer-octal-prefix-suffix-cross-product-increment-3655.md`.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
