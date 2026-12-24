@@ -10278,3 +10278,18 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] No production code or new test file.
 - [ ] Await user-reported local full-suite validation; do not use CI results.
 - **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%.**
+
+
+## Increment 3513 — BOS name-length field domain
+- [x] Add exhaustive 16-bit signed name-length field coverage to existing `lexer/lexer_test.go`.
+- [x] Cover all four BOS token encodings and all 65,536 raw values per encoding (262,144 cases).
+- [x] Assert positive lengths 1–32767, -1 unsigned system-name index, and rejection of zero and -32768…-2.
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed; no repeat execution.
+- **Status: VERIFIED / 100%.**
+
+## Increment 3514 — BOS immediately-evaluated name length boundaries
+- [x] Add focused boundary coverage for BOS object type 6 in the existing `lexer/lexer_test.go`.
+- [x] Cover four encodings, executable attribute clear/set, and fields 0, 1, 32767, -32768, -2, and -1 (48 subtests).
+- [x] Assert payload lengths, reserved-field diagnostics, unsigned system-name index, and non-literal Type 6 semantics.
+- [ ] Await user-reported local full-suite validation; do not use CI results.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%.**
