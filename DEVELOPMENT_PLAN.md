@@ -22765,3 +22765,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] User to synchronize the local checkout to the current `main` tip (which includes the production fix) and rerun the package/full test suite; reported local run is not accepted as passing.
 - [ ] If the failure persists on the synchronized tip, capture `git rev-parse HEAD`, `git status --short`, and the exact local `decodeBinaryObjectSequence` implementation before making a further code change.
 - **Status: remote source/test pair is consistent; local failure remains unresolved pending commit synchronization and retest. CI ignored.**
+
+
+## Increment 3594 — Make BOS reserved-byte validation an entry invariant
+
+- [x] Move multi-root first-record reserved-byte validation immediately after token-type and positive-root-count checks, before header-size and record-boundary processing.
+- [x] Add direct decoder regression tests for all four BOS token encodings (big/little endian, IEEE/native real) using a two-root payload whose first-record reserved byte is nonzero.
+- [x] Expand the fuzz failure diagnostic to include the seed arguments and first reserved byte (pending test file update).
+- [ ] Await user-local focused and full-suite results; no Go tests were run in this environment.
+- **Status: code and deterministic regression tests committed to main; local verification pending. CI ignored.**
