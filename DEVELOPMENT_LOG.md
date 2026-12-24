@@ -14886,3 +14886,10 @@
 - Coverage remains unmeasured in this runtime. The repository's `coverage.sh` is still the authoritative local gate for independent 100.0% statement coverage in lexer, object, parser, and vm.
 - The Go runtime is installed (`go1.23.2 linux/amd64`), but no repository checkout is mounted and `github.com` DNS resolution is unavailable. GitHub access here supports source/API reads and writes, not running repository Go commands.
 - Increment 3682 progress: 3/6 (50%). Remaining: obtain executable checkout, measure all four coverage totals and uncovered blocks, add targeted tests to existing files, re-run coverage, and execute six Tier-1 mutation campaigns. CI ignored; no coverage percentage inferred.
+
+
+## 2026-12-25 — User-reported full-suite regression pass
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing.
+- Recorded as a user-reported regression result; not represented as an independently executed command in this runtime.
+- No source or test code was changed in this checkpoint. Coverage is still not measured, so the 100% goal remains open for lexer, object, parser, and vm.
+- Execution blocker persists: Go is installed, but no checkout is available locally and outbound DNS for github.com is unavailable. GitHub connector cannot execute Go commands or provide a binary repository archive. CI ignored.
