@@ -353,7 +353,7 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 	}
 	for _, name := range []string{"undefined", "stackunderflow", "stackoverflow", "typecheck", "rangecheck", "invalidaccess", "invalidexit", "dictfull"} {
 		key := object.Object{Kind: object.LiteralNameKind, Value: name}
-		handler := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{}}
+		handler := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{{Kind: object.NameKind, Value: "stop", Executable: true}}}
 		if err := errordict.Put(key, handler); err != nil {
 			return fmt.Errorf("vm: initialize errordict handler %q: %w", name, err)
 		}
