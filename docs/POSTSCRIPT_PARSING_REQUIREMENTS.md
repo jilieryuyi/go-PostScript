@@ -406,3 +406,6 @@ Implementation/test references below are verified against the current main-branc
 
 ### Deterministic token-span assertions
 For generated ASCII85 fixtures with known trailing suffixes, derive the expected token end from the suffix boundary rather than searching for a delimiter byte sequence that could overlap payload bytes. Current Literal String post-CR trailing integer starts at column 4 after the intervening separator space.
+
+### Literal String escape versus continuation
+A backslash followed by `n` or `r` decodes to LF or CR data. A backslash immediately followed by a physical LF, CR, or CRLF is a line continuation and contributes no decoded byte. Tests must preserve this distinction in source bytes and expected positions.
