@@ -104,4 +104,4 @@
 - Source discovery did not find a qualifying real-world external BOS PS/EPS document; real external BOS count remains 0.
 - Added one independent PSCatLabs/pscat BOS reference vector to the existing Parser test, pinned to upstream commit `cea3fdc0f357480aefc929c267d68c99aa380f58`. This improves cross-implementation evidence but is not a real document corpus sample.
 - The new Parser test has not yet received a user-reported local full-suite result. Do not reuse earlier test feedback for this new change.
-- Increment 3497 is 75% complete for source audit/reference-vector integration; local validation and final corpus status update remain pending.
+- Increment 3497 is 67% complete for source audit/reference-vector integration; local validation and final corpus status update remain pending.
