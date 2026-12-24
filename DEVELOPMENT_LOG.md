@@ -14223,3 +14223,13 @@
 - Existing exhaustive regression `TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive` exercises 0x00–0xff for all four BOS token encodings, plus subsidiary-tag rejection.
 - Commit: `075f2a9f2e3ef225fe45911c4003ac9691296c8d`.
 - Await local test result; CI ignored.
+
+## 2026-12-24 — Increment 3587 corrective BOS Tag-scope fix
+
+- Rechecked PLRM Third Edition §3.14 and §3.14.2 after the Increment 3586 failure report. The Tag exception is specific to the one-object top-level array produced by `printobject`/`writeobject`; generic BOS records use a zero second byte.
+- Corrected `lexer/binary.go` to accept a nonzero Tag only for record 0 when `topCount == 1`; all other record second bytes remain strictly zero.
+- Reworked the existing `TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive` fixtures: the 256-byte Tag sweep now uses a one-element top-level sequence; subsidiary-byte sweep uses a top-level array reference to a subsidiary integer record. The existing multi-object top-level rejection test remains.
+- Reused `lexer/lexer_test.go`; no new test file.
+- Commits: `f8d5fca60457d8fb6901907f53297a7811f28720`, `199d5ed7710e57d7dc6de5bd5050c14f2936b01b`, `33bd8af9eda85e8a8c53decc3a32172f23dd5973`.
+- Increment 3586's unconditional first-record Tag interpretation is explicitly superseded as incorrect.
+- Await user local test feedback; no test execution or CI claim is made here. CI ignored.
