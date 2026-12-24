@@ -23281,10 +23281,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ## Increment 3647 — VM scanner lexical delimiter isolation
+- [x] User reports `go test ./... -json -timeout=300s` passed completely; mark verified.
 - [x] Verify literal-string contents containing `]`, `}`, `>>`, `[`, `{`, and `<<` do not alter composite nesting.
 - [x] Verify hex-string payload bytes representing composite delimiters are treated as string data.
 - [x] Verify comment contents containing all composite delimiter spellings are ignored by nesting tracking, including when combined with a literal string.
 - [x] Assert exact token kinds and synthetic EOF boundary before trailing input.
 - [x] Reuse `vm/vm_test.go`; no new test file and no production change.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` for the latest main revision; CI ignored.
+- [x] User reports full-suite test success for this increment; CI ignored.
+- **Status: VERIFIED / 100%.**
+
+
+## Increment 3648 — VM scanner escaped and ASCII85 string delimiter isolation
+- [x] Add escaped literal-string coverage for escaped parentheses and delimiter-looking brackets, braces, and angle brackets.
+- [x] Add ASCII85 string coverage whose encoded payload contains delimiter-looking punctuation.
+- [x] Reuse the existing string/comment delimiter-isolation table and exact token/EOF assertions in `vm/vm_test.go`.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` for this revision; CI ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
