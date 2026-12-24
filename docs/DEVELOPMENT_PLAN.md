@@ -10634,4 +10634,4 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Retain function-level diagnostics and the independent Lexer / Parser 100.0% gates.
 - [ ] Validate profile parsing with representative Go coverprofile data and run `sh -n coverage.sh`.
 - [ ] Run `./coverage.sh` on a Go-enabled runner and review actual Lexer / Parser uncovered ranges.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** User-reported `go test ./... -json -timeout=300s` pass predates this shell-only change and does not validate coverage.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** User-reported `go test ./... -json -timeout=300s` pass received after the change; this validates the Go suite, not shell syntax or coverage.
