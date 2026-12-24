@@ -21716,3 +21716,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待用户在最新 main 上反馈全量 go test ./... -count=1 -v -timeout 300s；本轮未执行测试，忽略 CI。
 - [x] 静态复核确认 exit/stop 两个语言错误出口均包装 ErrInvalidExit，回归测试覆盖分类、诊断文本与栈不变性。\n- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING。**
 - 计划：docs/plans/2026-12-24-vm-invalidexit-control-transfer-classification-increment-3482.md。
+
+
+## Increment 3483 — invalidexit errordict dispatch 集成回归
+- [x] 审查既有 errordict handler dispatch 测试模式，复用 `vm/vm_test.go`，无新增测试文件。
+- [x] 表驱动覆盖 loop 外 `exit` 与 stopped 外 `stop`，通过 `systemdict /errordict` 的 `invalidexit` handler 验证实际分派。
+- [x] 断言失败操作符恢复到 operand stack、handler 结果正确入栈，以及 ExecutionStack 清理。
+- [ ] 静态复核最新 main 上测试逻辑与断言。
+- [ ] 等待用户在最新 main 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；不自行重复执行，忽略 CI。
+- **状态：IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%。**
+- 计划：`docs/plans/2026-12-24-vm-invalidexit-errordict-dispatch-increment-3483.md`。
