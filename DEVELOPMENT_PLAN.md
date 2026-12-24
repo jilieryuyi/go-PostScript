@@ -23574,3 +23574,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Execute all six Tier-1 mutation campaigns and record real results.
 - Plan archive: `docs/plans/2026-12-25-implementation-coverage-scope-audit-increment-3672.md`.
 - **Status: SCOPE AUDIT COMPLETE / COVERAGE AND MUTATION EXECUTION PENDING / 75%.** CI ignored.
+
+
+## Increment 3673 — fuzz campaign working-tree integrity guard
+- [x] Re-audit all six Tier-1 fuzz targets against existing Lexer and Parser fuzz declarations.
+- [x] Add a post-campaign clean-working-tree guard to `fuzz-tier1.sh`, in addition to the existing HEAD-stability check.
+- [x] Abort immediately if any campaign modifies tracked or untracked checkout state.
+- [ ] Validate shell syntax and execute all six campaigns on a clean `main` checkout.
+- [ ] Obtain actual four-package statement coverage from `./coverage.sh`.
+- Plan archive: `docs/plans/2026-12-25-fuzz-working-tree-integrity-increment-3673.md`.
+- **Status: RUNNER INTEGRITY GUARD IMPLEMENTED / EXECUTION EVIDENCE PENDING / 80%.** CI ignored.
