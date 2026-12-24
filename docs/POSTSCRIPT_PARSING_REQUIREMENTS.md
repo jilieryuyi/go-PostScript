@@ -345,3 +345,9 @@ Implementation/test references below are verified against the current main-branc
 - ASCII85 payload alphabet evidence: Increment 3540 is user-validated for all 256 possible payload bytes, including all six PostScript whitespace bytes, ordinary digits, z tuple-boundary shorthand, invalid bytes, exact decoded bytes, token spans and following-token continuity.
 - ASCII85 tuple arithmetic evidence: Increment 3541 adds all 85 digit values in each of five tuple positions (425 cases), exact big-endian uint32 decoding, and the leading-digit overflow boundary. This increment awaits user local full-suite validation.
 - These tests strengthen ASCII-08/ASCII-09 lexical evidence only. They do not close external corpus requirements or the final PLRM conformance review.
+
+
+## ASCII85 partial-tuple arithmetic evidence — Increment 3542
+- Added exhaustive position/value coverage for final tuples containing 2, 3, or 4 encoded digits: every present position × all 85 legal digit values, 765 cases.
+- Expected tuple arithmetic pads absent trailing digits with 84 (`u`), checks the padded uint32 range, and verifies that exactly `n-1` leading bytes are emitted for an n-digit final tuple.
+- Also checks token source text/span/cursor and following-token continuity. This is new test evidence only; local full-suite validation is pending. It does not alone close all ASCII85 or PLRM conformance requirements.
