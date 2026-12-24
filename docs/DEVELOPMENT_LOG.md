@@ -10076,3 +10076,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 提交：`62852174f9f1b2744034ff35f03c2a04ab7a109d`、`8cea822b7934b0952e3e25f9597bdc5b8018cb2f`。
 - 完成度 85%（实现/静态审查完成，运行验证待反馈）。
 - 计划：`docs/plans/2026-12-24-bos-normal-header-size-field-domain-increment-3519.md`。
+
+
+
+## 2026-12-24 — Increment 3520 BOS record tag-byte domain
+- 新增 BOS 记录第二字节穷举矩阵：首记录该字节作为序列 Tag，覆盖全部 0–255 并验证保留；后续记录该字节为未使用字段，仅 0 合法，1–255 均拒绝。
+- 覆盖四种 BOS 编码，共 2,048 个编码/字段位置组合；验证错误位置及 payload 起点 cursor 回滚。
+- 复用 `lexer/lexer_test.go`，未修改生产代码、未增加测试文件。本轮未运行 Go 测试，等待用户本地全量测试反馈；忽略 CI。
+- 状态：实现完成，验证待反馈，80%。
+- 提交：`01382c4d247c175675317eef5119b8ef95079303`。
+- 计划：`docs/plans/2026-12-24-bos-record-tag-byte-domain-increment-3520.md`。
