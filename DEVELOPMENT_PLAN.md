@@ -21363,3 +21363,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待 Lexer、Parser 定向及全量 Go 测试反馈；本增量未运行测试，不标记 VERIFIED。
 - **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。**
 - 下一步：测试反馈确认后推进 Increment 3465（Parser 语法与 AST 审计）。
+
+
+## Increment 3464 follow-up — 修复 vm_test.go 重复 helper 构建错误
+- 根据用户反馈，定位到 vm/vm_test.go 中 runSixLevelNestedArrayForallTwentyOneStopRegression 被重复声明：旧三参数 helper 与新五参数 helper 并存，导致重复声明及第 47–60 个调用签名不匹配。
+- 删除旧 helper（6,383 bytes），将第 34–46 个既有测试调用迁移到统一五参数 helper，sourceCount 分别为 34–46，sourceTail 为 nil；原有目标值与序数诊断保持不变。
+- 保留第 34–60 个全部 27 个独立测试入口、目标值、数组长度/尾部覆盖及 OperandStack、ExecutionStack/backing slots、context 清理断言；未删除测试或降低迭代规模。
+- 静态检查：helper 定义唯一；27 个调用均符合统一签名；本次仅修改既有 vm/vm_test.go，无新增测试文件。
+- 本次未运行 Go 测试；等待用户重新反馈全量测试结果，不能据静态检查标记 VERIFIED。忽略 CI。
+- **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。**
