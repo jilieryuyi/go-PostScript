@@ -11826,11 +11826,20 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - User reports go test ./... -json -timeout=300s passed completely on current main; CI ignored.
 
 
-## Increment 3627 — IMPLEMENTED / VALIDATION PENDING (90%)
+## Increment 3627 — VERIFIED / 100%
 
 - Added TestConvertBOSArraySelfReferenceUsesRegisteredIdentity to existing object/object_test.go.
 - Exercises the cycle-closing leaf path where a BOS array reference resolves to its already registered placeholder, even though the leaf has no children.
 - Asserts the child points to the exact same runtime Array identity as the parent value.
 - No production change and no new test file.
 - Plan: docs/plans/2026-12-24-object-bos-array-self-reference-identity-increment-3627.md.
+- User reports go test ./... -json -timeout=300s passed completely on current main; CI ignored.
+
+
+## Increment 3628 — IMPLEMENTED / VALIDATION PENDING (90%)
+
+- Added TestConvertBOSArrayIdentityIncludesOffsetAndLength to existing object/object_test.go.
+- Verifies same-sequence references with distinct offsets or lengths do not alias the same runtime Array, and that each array retains its own values.
+- No production change and no new test file.
+- Plan: docs/plans/2026-12-24-object-bos-array-identity-key-dimensions-increment-3628.md.
 - Await user-reported full-suite validation; CI ignored.
