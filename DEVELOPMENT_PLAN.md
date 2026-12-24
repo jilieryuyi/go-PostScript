@@ -21755,3 +21755,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户反馈最新 `main` 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
 - **状态：VERIFIED / 100%。**
 - 计划：`docs/plans/2026-12-24-vm-exp-domain-range-errors-increment-3486.md`。
+
+
+## Increment 3487 — atan/exp 非数值操作数 typecheck 分类
+- [x] 将共用二元数学运算的非数值操作数错误归类为 `ErrTypeCheck`。
+- [x] 在既有 `vm/vm_test.go` 覆盖 atan/exp 左右操作数的四种非数值场景。
+- [x] 验证 PostScript 错误名称、原诊断文本和 operand stack 原子性；未新增测试文件。
+- [x] 静态复核改动范围，未改变数学定义域/范围错误分支。
+- [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行执行测试，忽略 CI。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- 计划：`docs/plans/2026-12-24-vm-binary-math-typecheck-increment-3487.md`。
