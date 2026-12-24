@@ -22656,3 +22656,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **状态：IMPLEMENTED / VALIDATION PENDING（90%）；等待用户本地全量测试反馈，忽略 CI。**
 - **整体 LanguageLevel 3 解析 100% 尚未达成。** BOS-10/CORPUS-03 原生外部语料、ROBUST-01 六个持续 fuzz campaign、66 项 PLRM 条款最终闭环仍是开放门槛。
 - Next: 用户反馈本地验证后，继续按 PLRM 规范差异审计；优先真实语法/解析缺口，运行时语义单独追踪。
+
+
+## Increment 3585 — BOS executable attribute matrix reserved-byte fixture
+
+- [x] 对照 PLRM 第三版 §3.14：对象记录第 1 字节最高位表示 literal/executable；第 2 字节为保留/Tag 字节，多对象序列中必须为 0。
+- [x] 加固既有 `lexer/lexer_test.go::TestLexBOSObjectExecutableAttributeMatrix`：Executable 只设置 `record[0] |= 0x80`，明确将 `record[1]` 置零并在追加前断言。
+- [x] 不放宽生产解码器对非法非零保留字节的校验；保留单对象 structured-output Tag 语义和非法 subsidiary Tag 回归测试。
+- [x] 复用现有 lexer 测试文件，不新增文件。
+- **状态：FIX APPLIED / LOCAL VALIDATION PENDING。** 当前 GitHub main 的原 fixture 已使用第一字节高位表达 executable，未见第二字节被赋值；本次将 reserved-byte 零值变为显式不变量。等待用户本地重跑确认。
+- CI 结果忽略。
