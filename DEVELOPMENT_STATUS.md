@@ -12214,3 +12214,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Runner now records UTC timestamps at overall and per-target boundaries, alongside elapsed time and environment metadata.
 - [ ] Actual mutation-fuzz and statement-coverage evidence remains pending.
 - **Status: RUNNER METADATA UPDATED / ROBUST-01 OPEN.** CI ignored.
+
+
+## 2026-12-25 — Increment 3670 coverage evidence gate
+- [x] User reports `go test ./... -json -timeout=300s` passed; accepted as the current full-suite checkpoint.
+- [x] Reconfirmed `coverage.sh` independently gates Lexer and Parser at exactly 100.0% statement coverage and emits uncovered function/source ranges on failure.
+- [x] Confirmed consolidated test placement: `lexer/lexer_test.go` and `parser/parser_test.go`; no new test file added.
+- [x] Recorded the next increment in `docs/plans/2026-12-25-coverage-evidence-gate-increment-3670.md`.
+- [ ] Actual `./coverage.sh` output is still required; no coverage percentages are inferred from full-suite success or CI.
+- **Increment 3670: BLOCKED ON COVERAGE MEASUREMENT / 80%.** CI ignored.
