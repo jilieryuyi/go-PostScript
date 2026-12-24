@@ -83,6 +83,8 @@ Implementation/test references below are verified against the current main-branc
 | BOS-14 | BOS real object length/scale field: 0 selects IEEE binary32 (standard variants) or host-native binary32 (native variants); 1–31 selects signed 32-bit fixed-point scale; 32–65535 are invalid | `decodeBinaryObjectSequence` | `TestLexBinaryObjectSequenceFixedPointScaleDomainExhaustive`, `TestLexBinaryObjectSequenceFixedPointSignedBoundaries` | all 65,536 scale-field values tested for each of four BOS encodings; valid 0–31 accepted with correct IEEE/fixed-point value, 32–65535 rejected; latest increment validation pending |
 | BOS-15 | BOS string character-data length is an unsigned 16-bit count; zero-length strings disregard the offset, non-empty strings require an in-bounds byte range | `decodeBinaryObjectSequence; binaryPayloadRangeFits` | `TestLexBinaryObjectSequenceStringLengthDomainExhaustive`, `TestLexBinaryObjectSequenceEmptyStringAndArrayIgnoreValueField` | all 65,536 lengths tested for each of four BOS encodings; empty string accepts ignored offset, lengths 1–65,535 decode exact payload boundaries; latest increment validation pending |
 
+| BOS-16 | BOS name length field is signed 16-bit: 1–32767 references character data, -1 selects an unsigned 32-bit system-name index, 0 and -32768…-2 are reserved | `decodeBinaryObjectSequence` | `TestLexBinaryObjectSequenceNameLengthDomainExhaustive`, `TestLexBinaryObjectSequenceSystemNameIndex` | exhaustive all 65,536 raw field values for all four token encodings; new increment validation pending |
+
 ## E. Cross-encoding, API and corpus requirements
 
 | ID | Requirement | Implementation / evidence | State / remaining action |
