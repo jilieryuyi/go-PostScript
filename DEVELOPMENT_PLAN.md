@@ -454,3 +454,17 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute all six Tier-1 mutation fuzz campaigns sequentially on one clean immutable revision; preserve generated corpus.
 - **Progress: 5/8 (62.5%). Status: MAIN/PLAN/GATE/TEST-LAYOUT RECONCILED; COVERAGE-DRIVEN TESTING AND FUZZ EXECUTION STILL BLOCKED BY ABSENT EXECUTABLE CHECKOUT.**
 - No production/test source changes; no Go test, coverage, or fuzz result is claimed in this increment. User-reported full-suite success remains user-reported regression evidence only. CI results ignored.
+
+
+## Increment 3718 — latest-main artifact audit and checkout retry
+- [x] Reconciled latest `main` after Increment 3717 documentation commits: HEAD is `4cea683dc6996516c30feaa41f0fbb1f3844c2c9`.
+- [x] Reconfirmed repository is unarchived and writable; recursive Git tree is complete (2,920 tracked entries).
+- [x] Audited tracked paths for coverage artifacts: no committed `*.cover`, coverprofile, or generated package coverage report is available. Existing coverage gate remains the authoritative local measurement path.
+- [x] Re-read current `coverage.sh`: uncached full suite followed by independent exact 100.0% statement-coverage checks for lexer/object/parser/vm, with function and source-block diagnostics.
+- [x] Re-read current `fuzz-tier1.sh`: six preflighted targets, run sequentially for 30 seconds each on a clean immutable `main` revision; only expected lexer/parser fuzz corpus files may remain untracked.
+- [x] Retried a shallow clone of current `main` from the execution shell; it failed before checkout because `github.com` DNS resolution is unavailable. Go 1.23.2 is installed, but no repository module directory exists.
+- [ ] Obtain an executable checkout of this exact revision and run `go test ./... -json -timeout=300s` and `./coverage.sh`; record measured percentages and uncovered blocks for all four packages.
+- [ ] Add only profile-driven tests to existing package test files until each package reports exactly 100.0% statement coverage.
+- [ ] Execute all six Tier-1 mutation fuzz campaigns on one clean immutable revision and preserve discovered corpus.
+- **Progress: 6/9 (66.7%). Status: LATEST-MAIN/GATE/FUZZ/ARTIFACT AUDIT COMPLETE; MEASURED COVERAGE, TEST GAP CLOSURE, AND FUZZ EXECUTION BLOCKED BY CHECKOUT DNS.**
+- No source or test code changed; no Go test, coverage, or fuzz success is claimed. No CI results used.
