@@ -14036,3 +14036,10 @@
 - User reported latest-main `go test ./... -count=1 -v -timeout 300s` passed. Marked Increment 3548 verified within its delimiter/adjacency scope; no duplicate test execution and no CI evidence used.
 - Added `TestLexRadixOverflowClassificationAllBases` in the existing `lexer/lexer_test.go`: all 35 bases test the first value above uint64 max, syntax/value-range distinction, public lexer range errors, and malformed `@`-suffixed name classification.
 - No production changes and no new test file. Test commits: `6f0c22dd13ae68545f7c6639c1e8d31a98e83bcd`, `e6c599f1e414c0bc1df0fadf75aa05fa23b78312`. Await local full-suite validation; CI ignored.
+
+
+## 2026-12-24 — Increment 3549 verified; Increment 3550 decimal integer overflow midpoint
+- User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed; accepted Increment 3549 as VERIFIED within its all-35-radix overflow-versus-malformed-name classification scope. No duplicate test execution; CI ignored.
+- Added `TestLexDecimalIntegerFloat64OverflowMidpoint` to the existing `lexer/lexer_test.go`. It derives the exact binary64 overflow midpoint (2^{1024}-2^{970}) using `math/big`, then checks both signs at the largest finite integer, one integer below the midpoint, the exact midpoint, and one integer above.
+- The test asserts decimal syntax remains valid, below-threshold values promote to Real with exact IEEE-754 bit patterns, and midpoint/above values produce the public positioned numeric-range error. Successful lexical cases also check token spans and following-token continuity.
+- No production code change and no new test file. Source test commit: `bf65c15ce7472caba79fb9848d87ee7573126265`; assertion hardening commit recorded separately. Await user local full-suite feedback; CI ignored.
