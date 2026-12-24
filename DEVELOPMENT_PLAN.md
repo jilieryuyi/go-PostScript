@@ -22934,3 +22934,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported focused/full-suite validation for this expanded matrix.
 - [ ] Continue PLRM token-source audit for any further evidenced mismatch.
 - **Status: IMPLEMENTED / VALIDATION PENDING (80%).**
+
+
+## Increment 3609 — string-token ASCII delimiter boundary matrix
+
+- [x] Accept user-reported full-suite pass for Increment 3608; mark exhaustive 0xA0–0xFF coverage VERIFIED / 100%.
+- [x] Extend the existing string-form `token` table with closing ) and > consumption cases.
+- [x] Add preservation cases for opening <, [, {, / and % delimiters.
+- [x] Keep related tests in existing `vm/vm_test.go`; no new test file.
+- [ ] Await user-reported focused/full-suite validation for this revision.
+- [ ] Audit 0x80–0x9F Binary Token introducer handling at string-token boundaries.
+- **Status: IMPLEMENTED / VALIDATION PENDING (80%). CI ignored.**
