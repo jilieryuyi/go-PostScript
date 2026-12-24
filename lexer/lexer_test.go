@@ -16512,6 +16512,53 @@ func TestLexBinaryObjectSequenceRealValueByteLanesExhaustive(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceFixedPointValueByteLanesExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+	scales := []uint16{1, 16, 31}
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, scale := range scales {
+				t.Run(fmt.Sprintf("scale-%d", scale), func(t *testing.T) {
+					check := func(raw uint32) {
+						t.Helper()
+						record := bosObject(2, scale, raw, encoding.little)
+						token, err := New(bosNormal(encoding.tokenType, 1, record, encoding.little)).Next()
+						if err != nil {
+							t.Fatalf("fixed-point scale %d raw value 0x%08x rejected: %v", scale, raw, err)
+						}
+						sequence, ok := token.Value.(*BinaryObjectSequenceData)
+						if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 {
+							t.Fatalf("fixed-point scale %d raw value 0x%08x token = %#v", scale, raw, token)
+						}
+						got, ok := sequence.Objects[0].Value.(float64)
+						want := math.Ldexp(float64(int32(raw)), -int(scale))
+						if !ok || got != want {
+							t.Fatalf("fixed-point scale %d raw value 0x%08x decoded = %#v (%T), want %.17g", scale, raw, sequence.Objects[0].Value, sequence.Objects[0].Value, want)
+						}
+					}
+					for lane := 0; lane < 4; lane++ {
+						for value := 0; value <= 0xff; value++ {
+							check(uint32(value) << (8 * lane))
+						}
+					}
+					for _, raw := range []uint32{0, 1, 0x7fffffff, 0x80000000, 0xfffffffe, 0xffffffff, 0x01020304, 0x80000001} {
+						check(raw)
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceNativeCharacterDataOffsetAtFirstDataByte(t *testing.T) {
 	// Native BOS byte order follows the host. Exercise the first legal
 	// character-data byte explicitly, independent of the exhaustive lanes.
