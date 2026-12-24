@@ -22195,3 +22195,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local `go test ./... -count=1 -v -timeout 300s` feedback; do not duplicate execution and ignore CI.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
 - Next: audit the signed-int64 boundary where decimal integers promote to Real but radix integers use unsigned 64-bit bit-pattern conversion; verify the behavior against the intended PostScript implementation contract before changing production code.
+
+
+## Increment 3552 — Decimal/radix signed-int64 boundary divergence
+- [x] Cross-check the same unsigned magnitudes at MaxInt64, MaxInt64+1, MaxInt64+2, MaxUint64−1, and MaxUint64 in decimal and every radix 2–36 (175 pairs).
+- [x] Assert decimal classification is Integer through MaxInt64 and Real above it, while radix values preserve the uint64 bit pattern as int64.
+- [x] Verify decoded values, exact source spelling/spans, token order, and EOF; keep tests in existing `lexer/lexer_test.go`.
+- [x] No production change: this increment records the existing, intentional representation boundary rather than imposing false decimal/radix equivalence.
+- [ ] Await user local full-suite validation; do not rerun the already-reported command and ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PENDING USER VALIDATION.**
+- Next: compare these representation rules with the documented PostScript integer implementation limits and existing public parser/VM object contract; change production behavior only if a concrete contract mismatch is established.
