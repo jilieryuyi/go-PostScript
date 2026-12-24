@@ -14247,5 +14247,5 @@
 - Accepted the user's latest `go test ./... -count=1 -v -timeout 300s` pass as validation of Increment 3588; no duplicate run.
 - Extended `FuzzDecodeBinaryObjectSequenceBounds` in the existing `lexer/lexer_test.go` with one two-record malformed multi-object-root seed for each BOS token type 128–131.
 - Added an explicit fuzz invariant: if a multi-object root's first record has a nonzero second byte, decoding must return the specific unused-Tag diagnostic. This strengthens the fuzz target beyond its prior generic successful-decode graph checks.
-- Commit: `e60aefbd4de8732a3d931a9b541dc9e30100647e`; fuzz assertion is scoped to valid BOS token types and a top-level count that fits the supplied record area, refined guard `6fd58567119a970d64ba301812448e73b3d2de7f`.
+- Commits: initial seed/invariant `e60aefbd4de8732a3d931a9b541dc9e30100647e`; precondition refinement `6fd58567119a970d64ba301812448e73b3d2de7f`. The assertion is scoped to valid BOS token types and a top-level count that fits the supplied record area.
 - Await local full-suite validation. The six-target, 30-second-per-target Tier-1 campaign remains outstanding; ordinary test passes run seeds only. CI ignored.
