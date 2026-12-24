@@ -190,3 +190,11 @@ Implementation/test references below are verified against the current main-branc
 - Includes positioned lexical-error and cursor rollback assertions. Total 2,048 cases.
 - Await user local full-suite validation. No Go tests run in this increment; CI ignored.
 - Code commit: `01382c4d247c175675317eef5119b8ef95079303`.
+
+
+## Increment 3521 — BOS object-record type/executable byte domain
+- Exhaustively tests all 256 possible record first bytes across four BOS encodings.
+- Verifies supported type codes, executable flag, and rejection of undefined codes.
+- Asserts error position and cursor rollback. Total 1,024 encoding/byte combinations.
+- Await user local full-suite validation. No Go tests run; CI ignored.
+- Code commit: `dd327576a532342ee3d390a802d11cd4c21d2b09`.
