@@ -10844,3 +10844,17 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 需求矩阵新增 BT-11；无生产代码改动、无新测试文件。
 - [ ] 等待用户本地全量测试反馈。
 - Plan: `docs/plans/2026-12-24-binary-token-selector-audit-increment-3500.md`。
+
+
+## Increment 3500 — COMPLETED / 100%
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；type 149 的 100 个合法 selector 与 156 个未分配 selector 均有 exhaustive 正反向测试证据。
+- `Next()` / `All()` 对未分配 selector 的错误、位置和 cursor 一致性已验证。
+- 该 100% 仅代表 type 149 selector 域审计，不代表整体语言解析符合率。
+
+## Increment 3501 — IN PROGRESS / 80%
+- [x] 对照 PLRM §3.14.1 / Table 3.12 核对 type 137 fixed-point selector 合法范围 0–47、128–175。
+- [x] 既有 exhaustive 正向测试覆盖全部 96 个合法 selector。
+- [x] 新增 `TestLexFixedPointRejectsEveryUnassignedRepresentation`，覆盖全部 160 个未分配 selector（48–127、176–255），检查 Next()/All() 错误、位置及 cursor 一致性。
+- [x] 需求矩阵新增 BT-12；无生产代码修改、无新测试文件。
+- [ ] 等待用户本地全量测试反馈。
+- Plan: `docs/plans/2026-12-24-fixed-point-selector-audit-increment-3501.md`。
