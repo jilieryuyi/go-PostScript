@@ -12820,9 +12820,9 @@ func TestLexerLineEndingPositionInvariants(t *testing.T) {
 			{name: "CRLF", source: "(a\r\nb) 7", value: "a\nb", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
 			{name: "escaped CRLF continuation", source: "(a\\r\nb) 7", value: "ab", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 4}},
 			{name: "escaped LF continuation", source: "(a\\nb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
-			{name: "escaped CR line continuation", source: "(a\\\rb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 5}},
+			{name: "escaped CR line continuation", source: "(a\\\rb) 7", value: "ab", stringEnd: Position{Offset: 6, Line: 2, Column: 3}, numberStart: Position{Offset: 7, Line: 2, Column: 4}},
 			{name: "escaped r letter produces CR data", source: "(a\\rb) 7", value: "a\rb", stringEnd: Position{Offset: 6, Line: 1, Column: 7}, numberStart: Position{Offset: 7, Line: 1, Column: 8}},
-			{name: "escaped CR then independent CR", source: "(a\\r\rb) 7", value: "a\r\nb", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 5}},
+			{name: "escaped CR then independent CR", source: "(a\\r\rb) 7", value: "a\r\nb", stringEnd: Position{Offset: 7, Line: 2, Column: 3}, numberStart: Position{Offset: 8, Line: 2, Column: 4}},
 		}
 		for _, tt := range tests {
 			t.Run(tt.name, func(t *testing.T) {
@@ -17552,7 +17552,7 @@ func TestLexASCII85DigitPairDomainExhaustive(t *testing.T) {
 					}
 					source := append([]byte("<~"), encoded...)
 					source = append(source, []byte("~> 11")...)
-					expectedEnd := bytes.Index(source, []byte("~>")) + 2
+					expectedEnd := bytes.LastIndex(source, []byte("~>")) + 2
 					lexer := New(source)
 					token, err := lexer.Next()
 					if tuple > 0xffffffff {
@@ -17619,7 +17619,7 @@ func TestLexASCII85WhitespaceAtEveryTupleDigitBoundaryExhaustive(t *testing.T) {
 					}
 				}
 				source = append(source, []byte("~> 23")...)
-				expectedEnd := bytes.Index(source, []byte("~>")) + 2
+				expectedEnd := bytes.LastIndex(source, []byte("~>")) + 2
 				lexer := New(source)
 				token, err := lexer.Next()
 				if err != nil {
