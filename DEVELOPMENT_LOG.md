@@ -14740,3 +14740,11 @@
 - Delimiter-looking content remains inside each comment; assertions verify the following array tokens and EOF byte boundary.
 - Reused `vm/vm_test.go`; no production change or new test file.
 - Increment 3649 is IMPLEMENTED / VALIDATION PENDING / 90%; await user-reported `go test ./... -json -timeout=300s`. CI ignored.
+
+
+## 2026-12-24 — Increment 3650 added
+- Extended the existing VM composite scanner lexical-isolation table with consecutive comments using CR, LF, and Form Feed terminators.
+- Each comment contains misleading composite delimiters; the test checks the resulting token sequence and exact synthetic EOF boundary.
+- Reused `vm/vm_test.go`; no production code change and no new test file.
+- Full-suite validation has not yet been reported for this revision. CI results are ignored.
+- Increment 3650 status: IMPLEMENTED / VALIDATION PENDING / 90%.
