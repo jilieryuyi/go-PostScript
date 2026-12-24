@@ -13593,3 +13593,15 @@
 - 新增 docs/plans/2026-12-24-bos-discovery-and-parser-object-vm-boundary-increment-3468.md。
 - 未改生产代码，未新增测试文件。VM probe 为独立合成 ASCII source，不计入真实外部样例。
 - 用户最新全量测试反馈早于本轮新增 Object/VM 测试；本轮状态 IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING，等待用户验证。
+
+
+## 2026-12-24 — Increment 3469：VM PostScript 错误恢复契约审计
+- 对照 Adobe PLRM Third Edition §§3.4、3.5、3.11，审计 VM 执行栈、operand stack、stopped/stop 和错误传播。
+- 确认 Object.Start/End 由 Object.Convert 从 Parser token 保留，但 VM 的 ErrUndefinedName、operator error、budget error 等没有统一携带当前执行对象的源码 span。
+- 确认 Execute 普通错误直接作为 Go error 返回；markerStopped 处理正常结束时 false 与显式 stop 时 true，不会自动把普通 Go error 转成 stopped=true。现有测试也验证 stopped body 中 undefined name 仍传播 ErrUndefinedName。
+- PLRM §3.11.1 的完整错误初始化（恢复到当前执行对象开始时的 operand stack、压入失败对象、查找并执行 errordict handler）尚未形成统一 VM 协议。
+- 核对现有 operator 错误原子性与已完成 literal operand 保留测试；本轮不贸然改变既有 Go API 语义。
+- 新增 docs/plans/2026-12-24-vm-postscript-error-recovery-contract-audit-increment-3469.md；未改生产代码，未新增测试文件。
+- Increment 3469：STATIC AUDIT COMPLETE / 100%（限定审计范围）；后续实施尚未开始。
+- Increment 3468 新增 Object/VM 测试仍待用户全量 Go 测试反馈；不将此前测试结果用于验收。
+- 下一步 Increment 3470：设计结构化 VM runtime error，贯通当前执行对象的 Start/End，测试集中在现有 vm/vm_test.go。
