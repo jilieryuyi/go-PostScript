@@ -21831,10 +21831,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 
 ## Increment 3493 — 一元/二元数学操作数非有限实数 rangecheck 分类
-- [ ] 将 unaryNumericOperator 遇到 NaN/Inf 实数操作数时包装 ErrRangeCheck，保留既有诊断文本。
-- [ ] 将 binaryNumericMathOperator 遇到 NaN/Inf 实数操作数时包装 ErrRangeCheck，保留既有诊断文本。
-- [ ] 在既有 `vm/vm_test.go` 集中覆盖 sqrt、atan、exp 的 NaN/Inf 操作数，验证 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性。
-- [ ] 保留 malformed numeric payload 的原有宿主错误行为，不将其误分类为语言 rangecheck。
+- [x] 将 unaryNumericOperator 遇到 NaN/Inf 实数操作数时包装 ErrRangeCheck，保留既有诊断文本。
+- [x] 将 binaryNumericMathOperator 遇到 NaN/Inf 实数操作数时包装 ErrRangeCheck，保留既有诊断文本。
+- [x] 在既有 `vm/vm_test.go` 集中覆盖 sqrt、atan、exp 的 NaN/Inf 操作数，验证 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性。
+- [x] 保留 malformed numeric payload 的原有宿主错误行为，不将其误分类为语言 rangecheck。
 - [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；不参考 CI 结果。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
 - 计划：`docs/plans/2026-12-24-vm-math-nonfinite-operands-rangecheck-increment-3493.md`。
