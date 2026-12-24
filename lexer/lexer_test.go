@@ -18620,3 +18620,133 @@ func TestLexTopLevelByteDispatchExhaustive(t *testing.T) {
 		})
 	}
 }
+
+
+// Increment 3559: ambiguous multi-byte delimiter prefixes must be consumed
+// atomically, without swallowing adjacent tokens or shifting byte positions.
+func TestLexMultiByteDelimiterPrefixMatrix(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		kinds  []TokenKind
+		values []any
+		texts  []string
+		ends   []int
+	}{
+		{
+			name: "dictionary-open-close-adjacent",
+			source: "<<x>>",
+			kinds: []TokenKind{DictionaryStart, Name, DictionaryEnd, EOF},
+			values: []any{nil, "x", nil, nil},
+			texts: []string{"<<", "x", ">>", ""},
+			ends: []int{2, 3, 5, 5},
+		},
+		{
+			name: "ascii85-empty-adjacent-name",
+			source: "<~~>tail",
+			kinds: []TokenKind{String, Name, EOF},
+			values: []any{"", "tail", nil},
+			texts: []string{"<~~>", "tail", ""},
+			ends: []int{4, 8, 8},
+		},
+		{
+			name: "ascii85-zero-tuple-adjacent-name",
+			source: "<~z~>x",
+			kinds: []TokenKind{String, Name, EOF},
+			values: []any{"\x00\x00\x00\x00", "x", nil},
+			texts: []string{"<~z~>", "x", ""},
+			ends: []int{5, 6, 6},
+		},
+		{
+			name: "immediately-evaluated-name",
+			source: "//name",
+			kinds: []TokenKind{ImmediatelyEvaluatedName, EOF},
+			values: []any{"name", nil},
+			texts: []string{"//name", ""},
+			ends: []int{6, 6},
+		},
+		{
+			name: "empty-immediately-evaluated-name",
+			source: "//",
+			kinds: []TokenKind{ImmediatelyEvaluatedName, EOF},
+			values: []any{"", nil},
+			texts: []string{"//", ""},
+			ends: []int{2, 2},
+		},
+		{
+			name: "triple-slash-splits-after-empty-prefix",
+			source: "///name",
+			kinds: []TokenKind{ImmediatelyEvaluatedName, LiteralName, EOF},
+			values: []any{"", "name", nil},
+			texts: []string{"//", "/name", ""},
+			ends: []int{2, 7, 7},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source)).All()
+			if err != nil {
+				t.Fatalf("All(%q): %v", tt.source, err)
+			}
+			if len(tokens) != len(tt.kinds) {
+				t.Fatalf("got %d tokens (%#v), want %d", len(tokens), tokens, len(tt.kinds))
+			}
+			start := 0
+			for i, token := range tokens {
+				if token.Kind != tt.kinds[i] || token.Value != tt.values[i] ||
+					token.Text != tt.texts[i] || token.Start.Offset != start ||
+					token.End.Offset != tt.ends[i] {
+					t.Fatalf("token[%d] = %#v, want kind=%v value=%#v text=%q span=[%d,%d)",
+						i, token, tt.kinds[i], tt.values[i], tt.texts[i], start, tt.ends[i])
+				}
+				start = tt.ends[i]
+			}
+		})
+	}
+}
+
+func TestLexAmbiguousDelimiterPrefixTruncationAndRecovery(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		firstKind  TokenKind
+		firstText  string
+		firstEnd   int
+		secondErr  string
+	}{
+		{name: "single-less-than", source: "<<", firstKind: DictionaryStart, firstText: "<<", firstEnd: 2, secondErr: ""},
+		{name: "single-greater-than", source: ">", secondErr: "unexpected '>'"},
+		{name: "triple-less-than", source: "<<<", firstKind: DictionaryStart, firstText: "<<", firstEnd: 2, secondErr: "unterminated hexadecimal string"},
+		{name: "triple-greater-than", source: ">>>>", firstKind: DictionaryEnd, firstText: ">>", firstEnd: 2, secondErr: "unexpected '>'"},
+		{name: "ascii85-opener-only", source: "<~", secondErr: "unterminated ASCII85 string"},
+		{name: "hex-opener-only", source: "<", secondErr: "unterminated hexadecimal string"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			lexer := New([]byte(tt.source))
+			if tt.firstText != "" {
+				first, err := lexer.Next()
+				if err != nil || first.Kind != tt.firstKind || first.Text != tt.firstText ||
+					first.Start.Offset != 0 || first.End.Offset != tt.firstEnd {
+					t.Fatalf("first Next() = (%#v, %v), want %v %q span [0,%d)",
+						first, err, tt.firstKind, tt.firstText, tt.firstEnd)
+				}
+			}
+			if tt.secondErr == "" {
+				if tt.firstText == "" {
+					t.Fatal("test requires either a first token or an expected error")
+				}
+				eof, err := lexer.Next()
+				if err != nil || eof.Kind != EOF || eof.Start.Offset != len(tt.source) {
+					t.Fatalf("final Next() = (%#v, %v), want EOF at %d", eof, err, len(tt.source))
+				}
+				return
+			}
+			_, err := lexer.Next()
+			var lexErr *LexError
+			if !errors.As(err, &lexErr) || lexErr.Message != tt.secondErr {
+				t.Fatalf("Next() error = %#v, want %q", err, tt.secondErr)
+			}
+		})
+	}
+}
