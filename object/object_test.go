@@ -35211,3 +35211,26 @@ func TestArrayNilReceiverRejectsPutRangeSetAccessAndExecution(t *testing.T) {
 		t.Fatal("nil Array ExecutableValues() succeeded, want error")
 	}
 }
+
+
+// TestStringNilReceiverRejectsRemainingOperations covers the remaining
+// public String operations that must reject a nil receiver safely.
+func TestStringNilReceiverRejectsRemainingOperations(t *testing.T) {
+	var value *String
+
+	if value.CanExecute() {
+		t.Fatal("nil String CanExecute() = true, want false")
+	}
+	if err := value.PutRange(0, nil); err == nil {
+		t.Fatal("nil String PutRange(0, nil) succeeded, want error")
+	}
+	if _, err := value.Slice(0, 0); err == nil {
+		t.Fatal("nil String Slice(0, 0) succeeded, want error")
+	}
+	if _, err := value.ExecutableBytes(); err == nil {
+		t.Fatal("nil String ExecutableBytes() succeeded, want error")
+	}
+	if _, err := value.Text(); err == nil {
+		t.Fatal("nil String Text() succeeded, want error")
+	}
+}
