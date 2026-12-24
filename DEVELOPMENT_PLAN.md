@@ -22216,3 +22216,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - Next: audit radix base-prefix parsing boundaries (including arbitrarily zero-padded base fields) and malformed-vs-out-of-range classification.
+
+
+## Increment 3554 — Zero-padded radix base-prefix parsing
+- [x] Reproduce the valid-base regression: `strconv.Atoi` rejects sufficiently long zero-padded decimal prefixes even when their numeric value is 2..36.
+- [x] Add bounded, overflow-safe `parseRadixBase`; accept arbitrary leading zeroes while rejecting empty, signed, non-decimal, zero, one, and >36 prefixes.
+- [x] Use the shared helper in both `parseNumber` and `numericSyntax` so value conversion and syntax/range classification cannot disagree.
+- [x] Add tests in existing `lexer/lexer_test.go` for 0/1/17/64/1024 leading zeroes, invalid prefixes, malformed-name fallback, and value overflow with a valid padded base.
+- [x] No new test file; production fix is limited to radix prefix conversion.
+- [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- Next: audit scanner token boundaries and radix candidates adjacent to delimiters, comments, binary-token introducers, and name bytes.
