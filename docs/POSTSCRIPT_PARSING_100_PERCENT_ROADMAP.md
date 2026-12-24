@@ -465,3 +465,19 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Increment 3562 is VERIFIED from the user's reported latest-main full-suite pass; no test rerun. The 256-byte first-byte dispatch test correctly classifies ASCII digits as Integer, the delimiter truncation fixture uses `>>>`, and the Ghostscript mixed-object BOS vectors are included in the validated suite.
 - Increment 3563 prioritizes the remaining native external BOS corpus evidence gap (CORPUS-03/BOS-10). Initial GitHub source search did not identify a qualifying document; implementation references and generated reference vectors do not satisfy this requirement.
 - No overall 100% LanguageLevel 3 parsing-conformance claim is made. Final PLRM reconciliation, real-world mixed-encoding/BOS corpus evidence, Parser semantic closure and P8 acceptance remain required.
+
+## 2026-12-24 — Increment 3577 current state
+
+- Increment 3576 completed a second targeted public-source search for native BOS-bearing PS/EPS documents; no qualifying independently authored, redistributable document with original bytes was found. Native external BOS document count remains 0; BOS-10/CORPUS-03 remain open-evidence.
+- The six Tier-1 fuzz command target names in `docs/POSTSCRIPT_FUZZING_PLAN.md` were checked against declarations in `lexer/lexer_test.go` and `parser/parser_test.go`; all six exist. This verifies command spelling only, not campaign execution.
+- Increment 3577 records the exact declaration audit and reconciles the historical syntax-support note for Increment 3566 with the subsequent user-reported full-suite pass.
+- Current accepted test signal: user reports `go test ./... -count=1 -v -timeout 300s` passed on latest main. Do not rerun solely for this documentation increment; CI remains ignored.
+- P0 scope/measurement baseline and the 66-row traceability inventory are established. P1–P4 have substantial assertion-level evidence but no final `conformant` promotions. P5/P6 remain open on native BOS and broader mixed-source corpus. P7 has deterministic tests and fuzz seeds; sustained fuzz campaign has not run. P8 final normative closure/report is not complete.
+- Do not publish a numeric language syntax percentage or claim 100%. Keep implementation/test status separate from normative conformance.
+
+### Remaining gates
+
+1. Run and record all six 30-second fuzz commands in `docs/POSTSCRIPT_FUZZING_PLAN.md` on one exact main revision; add regressions for every finding.
+2. Admit a provenance-/license-qualified native BOS-bearing PS/EPS document with original bytes, hash and parser assertions, or preserve BOS-10/CORPUS-03 as explicit open-evidence.
+3. Broaden independently sourced original-byte mixed ASCII/Binary Token/BOS document coverage; current LCD fixture is reconstructed from a published hexdump.
+4. Complete clause-by-clause PLRM mapping, positive/negative tests, diagnostics and implementation-choice review for all 66 stable IDs; promote rows only when all roadmap criteria are met.
