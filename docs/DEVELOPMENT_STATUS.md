@@ -10628,3 +10628,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 继续六层嵌套 Array Forall、21 次外围迭代及完整栈/资源清理断言。
 - 复用 `vm/vm_forall_stop_regression_continuation_test.go`；新增函数唯一；无生产代码修改。
 - 等待用户全量 Go 测试反馈；CI 忽略。
+
+
+## Increment 3448 — external test-runner timeout
+- 用户反馈全量 Go 测试命令被外部执行环境在 2m30s 强制终止；截断日志没有显示测试断言失败、panic 或编译错误。
+- Go 的 `-timeout 300s` 不会覆盖执行器自身的 150 秒硬时限。
+- 未删减测试、未降低 21 次外围迭代、未修改生产代码；Increment 3448 仍为 VALIDATION PENDING / 90%。
+- 后续验证应在无 150 秒限制的终端执行完整命令，或按包/测试组拆分后汇总。CI 忽略。
