@@ -22409,3 +22409,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Record a finite remaining-gap list before moving to Parser/Binary Token/BOS sections.
 - **Status: IN PROGRESS.**
 - Plan: `docs/plans/2026-12-24-plrm-ascii-lexical-assertion-audit-increment-3566.md`.
+
+
+### Increment 3566 — PLRM §3.2 ASCII lexical audit update
+- [x] Reconciled ASCII-10 with PLRM §3.2.2: `#` is a regular PostScript name character; PDF-style `#xx` decoding is not part of PostScript name syntax. Corrected the requirements matrix and syntax-support documentation.
+- [x] Found and fixed VM file-form `token` divergence: removed `decodeFileTokenName`, which incorrectly decoded `#xx` only in the file path while Lexer preserved the bytes.
+- [x] Updated existing `TestTokenOperatorFileFormConsumesAndPreservesPLRMDelimiters` with literal and executable name cases asserting `A#20B` remains unchanged.
+- [x] Added MIX-05 to the requirements inventory for file-form token lexical parity; in-scope matrix now has 66 rows (MIX/API 5).
+- [ ] Await user local full-suite validation for production commit `c96168849c518aa0a82bc7e7d0d24606b790c7f6` and test commit `fcc85bbdeb0d8022cd2207c75712fec902bcc8be`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- No new test file; reused `vm/vm_test.go`. CI ignored.
