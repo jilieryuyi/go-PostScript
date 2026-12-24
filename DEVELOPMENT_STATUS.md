@@ -267,3 +267,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured gaps in the existing test files; verify each target package at 100.0%.
 - [ ] Execute six Tier-1 mutation campaigns on one immutable main revision.
 - **Progress: 4/7 (57%).** Gate and layout audit complete; executable coverage/fuzz work remains blocked. No source/test edits or coverage claims. CI ignored.
+
+
+## Increment 3701 — requested full-suite test command attempt
+- [x] Confirmed starting `main` HEAD: `3ff540f17a43750b23c2b7e2a2600804f41720bf`.
+- [x] Attempted `go test ./... -json -timeout=300s` exactly; it failed before package discovery because current working directory is `/` and no Go module is present: `pattern ./...: directory prefix / does not contain main module or its selected dependencies`.
+- [x] Confirmed obtaining checkout is still blocked: `git ls-remote` cannot resolve `github.com`.
+- [ ] Re-run from repository root and record the full JSON test outcome.
+- [ ] Measure/close lexer, object, parser, vm coverage to exactly 100.0% each.
+- [ ] Execute six Tier-1 fuzz campaigns on one immutable clean main revision.
+- **Progress: 2/5 (40%).** The requested command was attempted but did not execute tests; no test-pass claim. CI ignored; no source/test files changed.
