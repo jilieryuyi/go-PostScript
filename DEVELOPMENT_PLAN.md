@@ -528,3 +528,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute the six 30-second Tier-1 fuzz campaigns on one clean immutable revision after coverage closure.
 - **Progress: 5/8 (62.5%).** Static source inventory and target-body audit complete; runtime suite, actual coverage measurement, targeted gap closure, and fuzz execution remain blocked because this environment has no repository checkout and exposes no non-CI command runner. CI ignored.
 - No source/test code changed; no new test files. No runtime test/coverage/fuzz result or coverage percentage is claimed.
+
+
+## Increment 3727 — latest-main continuation checkpoint
+- [x] Reconciled the starting `main` revision: `87746e44217f118436c054db2e37ffb6b12f5716`; the immediately preceding commit was documentation-only.
+- [x] Revalidated the authoritative coverage gate: full suite plus independent 100.0% statement coverage for `./lexer`, `./object`, `./parser`, and `./vm`.
+- [x] Reconciled the plan/status/log records through Increment 3726 and preserved the existing seven package test files.
+- [x] Rechecked execution capabilities; no non-CI Go command runner or runnable checkout is available. CI/workflow results remain excluded.
+- [ ] Obtain a runnable checkout of current `main`; run `go test ./... -json -timeout=300s` and `./coverage.sh` on the same immutable revision.
+- [ ] Use actual coverprofiles and uncovered source ranges to add focused tests only in the existing seven package test files until all four packages report exactly 100.0% statement coverage.
+- [ ] Run all six Tier-1 fuzz campaigns sequentially on a clean immutable revision after coverage closure.
+- **Progress: 4/7 (57.1%).** Latest-main and acceptance-contract reconciliation complete; executable tests, measured coverage, targeted gap closure, and fuzz execution remain blocked. No source/test code changed and no coverage or runtime result is claimed. CI ignored.
