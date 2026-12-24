@@ -13870,3 +13870,9 @@
 - Test remains consolidated in `lexer/lexer_test.go`; no production change and no extra test file.
 - No Go tests executed here; awaiting user local full-suite feedback. CI ignored.
 - Commit sequence: test and plan changes recorded on `main`.
+
+
+## 2026-12-24 — Increment 3529
+- Added exhaustive BOS real-object Value byte-lane coverage across all four encodings.
+- Kept tests consolidated in `lexer/lexer_test.go`; native-real fixture bytes use host-native order.
+- No Go tests executed here; awaiting user local full-suite feedback. CI ignored.
