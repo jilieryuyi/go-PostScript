@@ -13891,3 +13891,11 @@
 - Updated the `offset < 8` expected message in `TestLexBinaryObjectSequenceCharacterDataOffsetByteLanesExhaustive` to the overlap diagnostic, with an explanatory comment about validation order.
 - Test commit: `bc94a340d271648e11d33630006209691cedb21b`.
 - Static review: aligned with the supplied failure output. Full local test suite remains pending; CI ignored.
+
+
+## 2026-12-24 — Increment 3532
+- Added `TestLexBinaryObjectSequenceFixedPointValueByteLanesExhaustive`.
+- Coverage: 4 BOS encodings × 3 valid fixed-point scales (1, 16, 31) × 4 Value byte lanes × 256 byte values, plus eight signed-boundary/mixed-byte patterns per scale.
+- Expected result is `math.Ldexp(float64(int32(raw)), -scale)`; this explicitly checks signed interpretation and scale application.
+- Test commit: `ae6812017814ffe2cc23650a1aaf41217414fe37`.
+- Validation: static review only; user local full-suite feedback pending. CI ignored.
