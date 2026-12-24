@@ -11393,7 +11393,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Await user local full-suite feedback. CI ignored.
 
 
-## Increment 3562 — FIX COMMITTED / LOCAL VALIDATION PENDING
+## Increment 3562 — FIX VERIFIED BY USER-REPORTED FULL-SUITE PASS
 - Fixed TestLexTopLevelByteDispatchExhaustive: ASCII bytes 0x30–0x39 now explicitly expect Integer tokens with values 0–9 and exact one-byte source text.
 - Root cause was an incorrect test oracle: the default branch expected every non-delimiter byte to be Name, overlooking decimal integer recognition in scanWord.
 - No production lexer behavior changed. Reused lexer/lexer_test.go; no new test file.
@@ -11494,28 +11494,28 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - All later records still require a zero unused byte; existing exhaustive tag-byte-domain tests cover all 256 values across four BOS encodings and subsidiary-record rejection.
 - Await local full-suite validation. CI ignored.
 
-## Increment 3587 — CORRECTIVE FIX COMMITTED / LOCAL VALIDATION PENDING
+## Increment 3587 — CORRECTIVE FIX VERIFIED BY USER-REPORTED FULL-SUITE PASS
 
 - `lexer/binary.go`: restored the normative guard `i == 0 && topCount == 1` for the structured-output Tag byte. Nonzero second bytes are rejected for multi-object top-level sequences and all subsidiary records.
 - `lexer/lexer_test.go`: Tag byte-domain test now covers 0x00–0xff across all four BOS encodings with `topCount == 1`; subsidiary-byte domain uses a top-level array referencing a subsidiary integer record. Existing multi-top-level zero/nonzero test remains.
 - Normative basis: Adobe PLRM Third Edition §3.14 and §3.14.2; Tag belongs to the single object encoded by `printobject`/`writeobject`, while generic object-record second bytes are unused and zero.
 - Commits: decoder `f8d5fca60457d8fb6901907f53297a7811f28720`; test fixture `199d5ed7710e57d7dc6de5bd5050c14f2936b01b`; subsidiary assertion `33bd8af9eda85e8a8c53decc3a32172f23dd5973`.
 - Increment 3586's unconditional first-record Tag interpretation is superseded; it was a mistaken normative interpretation and must not be treated as conforming.
-- Await user local focused/full-suite validation. CI ignored.
+- User-reported latest-main full-suite pass accepted. CI ignored.
 
-## Increment 3588 — FIX COMMITTED / LOCAL VALIDATION PENDING
+## Increment 3588 — FIX VERIFIED BY USER-REPORTED FULL-SUITE PASS
 
 - Added a decoder preflight in `lexer/binary.go`: multi-object top-level sequences (`topCount != 1`) reject a nonzero first-record second byte before record-area boundary discovery. Single-object structured-output Tag handling remains unchanged.
 - Strengthened `TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject` to require the expected `LexError` message for the invalid multi-object root byte across token types 128–131, and to verify the zero-byte case remains accepted.
 - Commits: source `f6e8cfce2b498a02af48cc346c1fe183007f0f21`; test `7ecdc0a6eb1732bb3a54a144989e2ede9fc00583`.
-- Await user local focused/full-suite validation. CI ignored.
+- User-reported latest-main full-suite pass accepted. CI ignored.
 
 ## Validation acceptance — Increment 3588
 
 - User reports `go test ./... -count=1 -v -timeout 300s` passed on latest main. Increment 3588 is VERIFIED; no duplicate test execution.
 - The same pass validates the preceding Increment 3587 Tag-scope correction and the earlier latest-main changes included in that revision.
 
-## Increment 3589 — FUZZ REGRESSION ADDED / LOCAL VALIDATION PENDING
+## Increment 3589 — FUZZ REGRESSION VERIFIED BY USER-REPORTED FULL-SUITE PASS
 
 - Added four `FuzzDecodeBinaryObjectSequenceBounds` seeds, one per BOS token type 128–131, for a two-object top-level root whose first record has a nonzero reserved second byte.
 - Added a target invariant requiring the exact `object 0 has non-zero unused tag byte` diagnostic for that malformed shape.
