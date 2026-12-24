@@ -373,3 +373,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run all six Tier-1 mutation campaigns on one clean immutable main revision and preserve discovered corpus.
 - **Progress: 6/9 (66.7%). Status: REPOSITORY/TEST-LAYOUT/GATE AUDIT COMPLETE; COVERAGE MEASUREMENT, TEST GAP CLOSURE, AND FUZZ EXECUTION STILL BLOCKED BY CHECKOUT NETWORK ACCESS.**
 - No production or test code changed. No test, coverage, or fuzz result is claimed. Prior user-reported suite pass remains user-reported only. CI results ignored.
+
+
+## Increment 3711 — full-suite regression checkpoint (user-reported)
+- [x] Recorded the user's report that `go test ./... -json -timeout=300s` completed with all tests passing.
+- [x] Classified this as a user-reported full-suite regression pass; this session did not independently execute the command and does not claim an independently verified result.
+- [x] Kept CI results excluded from all progress and acceptance accounting.
+- [x] Reconfirmed the preceding documented main checkpoint: `825151312809177b7ae1e704ff1c12b2850c3ba0`.
+- [ ] Obtain an executable checkout of main and independently run the full-suite command plus `./coverage.sh`; record exact results and per-package statement coverage.
+- [ ] Add evidence-driven tests only to existing package test files until lexer/object/parser/vm each reach exactly 100.0% statement coverage.
+- [ ] Execute and record all six Tier-1 mutation fuzz campaigns on one clean immutable revision.
+- **Progress: 1/5 (20%). Status: USER-REPORTED REGRESSION CHECKPOINT RECORDED; COVERAGE AND FUZZ ACCEPTANCE REMAIN OPEN.**
