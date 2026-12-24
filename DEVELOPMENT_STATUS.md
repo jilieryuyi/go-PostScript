@@ -10727,3 +10727,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - unaryNumericOperator 与 binaryNumericMathOperator 的 NaN/Inf 实数操作数分类为 ErrRangeCheck；保留既有错误文本。
 - 既有 vm/vm_test.go 增加 sqrt、atan、exp 三种非有限实数操作数回归，验证错误链、错误名、诊断及 operand stack 原子性。
 - malformed numeric payload 仍保留原有宿主错误行为；本轮等待实现提交后静态检查及用户测试反馈，CI 忽略。
+
+
+## Increment 3493 — VERIFIED / 100%
+- 用户反馈最新 main 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行。
+- unaryNumericOperator 与 binaryNumericMathOperator 的 NaN/Inf RealKind 操作数均分类为 rangecheck；错误链、诊断文本和 operand 保留回归通过。
+
+## Increment 3494 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%
+- index 非整数索引及 roll 非整数 j/n 操作数现分类为 ErrTypeCheck，保留原诊断文本。
+- 既有 vm/vm_test.go 增加 index 与 roll 三个错误位置用例，验证错误名、错误链、诊断文本及 operand stack 原子性。
+- malformed integer payload 仍保持原宿主错误行为；本轮未运行 Go 测试，等待用户最新 main 全量反馈，CI 忽略。
