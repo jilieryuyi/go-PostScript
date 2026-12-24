@@ -205,3 +205,8 @@ Implementation/test references below are verified against the current main-branc
 - Zero is accepted; non-zero values are rejected with position and rollback assertions.
 - Await user local full-suite validation. No Go tests run; CI ignored.
 - Code commit: `287f40b6bd041e50b6bdb1eff4dc54173159f5f2`.
+
+
+## User validation acceptance — Increment 3521
+- User-reported full local Go test suite passed; Increment 3521 accepted.
+- No rerun; CI ignored.
