@@ -3352,6 +3352,62 @@ func TestDecodeBinaryObjectSequenceRejectsTopLevelCountBeyondPayload(t *testing.
 	}
 }
 
+func TestLexBinaryObjectSequenceObjectTypeByteDomainExhaustive(t *testing.T) {
+	validTypes := map[byte]bool{0: true, 1: true, 2: true, 3: true, 4: true, 5: true, 6: true, 9: true, 10: true}
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for code := 0; code < 128; code++ {
+				for _, executable := range []bool{false, true} {
+					t.Run(fmt.Sprintf("type-%d/executable-%t", code, executable), func(t *testing.T) {
+						length := uint16(0)
+						if code == 3 || code == 6 {
+							// A -1 length denotes a system-name index rather than
+							// a character-data reference.
+							length = 0xffff
+						}
+						record := bosObject(byte(code), length, 0, encoding.little)
+						if executable {
+							record[0] |= 0x80
+						}
+						source := bosNormal(encoding.tokenType, 1, record, encoding.little)
+						token, err := New(source).Next()
+						if validTypes[byte(code)] {
+							if err != nil {
+								t.Fatalf("assigned object type %d (executable=%t) rejected: %v", code, executable, err)
+							}
+							if token.Kind != BinaryObjectSequence {
+								t.Fatalf("assigned object type %d returned token kind %s", code, token.Kind)
+							}
+							sequence, ok := token.Value.(*BinaryObjectSequenceData)
+							if !ok || len(sequence.Objects) != 1 {
+								t.Fatalf("assigned object type %d produced sequence %#v", code, token.Value)
+							}
+							object := sequence.Objects[0]
+							if object.Type != byte(code) || object.Executable != executable {
+								t.Fatalf("object metadata = type %d executable %t, want type %d executable %t",
+									object.Type, object.Executable, code, executable)
+							}
+						} else if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("undefined type code %d", code)) {
+							t.Fatalf("unassigned object type %d (executable=%t): error = %v", code, executable, err)
+						}
+					})
+				}
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceRejectsEveryUndefinedObjectTypeCode(t *testing.T) {
 	for code := byte(7); code < 128; code++ {
 		if code == 9 || code == 10 {
