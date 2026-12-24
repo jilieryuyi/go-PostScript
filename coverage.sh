@@ -20,12 +20,15 @@ check_package() {
     printf '\n== Coverage: %s ==\n' "$package"
     go test -coverprofile="$profile" "$package"
 
-    report=$(go tool cover -func="$profile" | awk '/^total:/ { print; found = 1 } END { if (!found) exit 1 }')
+    coverage_output=$(go tool cover -func="$profile")
+    report=$(printf '%s\n' "$coverage_output" | awk '/^total:/ { print; found = 1 } END { if (!found) exit 1 }')
     printf '%s\n' "$report"
 
     percentage=$(printf '%s\n' "$report" | awk '{ print $3 }')
     if [ "$percentage" != "100.0%" ]; then
         printf 'ERROR: %s statement coverage is %s; required 100.0%%\n' "$package" "$percentage" >&2
+        printf '%s\n' 'Functions below 100.0%:' >&2
+        printf '%s\n' "$coverage_output" | awk '$1 != "total:" && $3 != "100.0%" { print }' >&2
         return 1
     fi
 }
