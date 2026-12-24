@@ -14999,3 +14999,10 @@
 - Re-read current `fuzz-tier1.sh`, `lexer/lexer_test.go`, and `parser/parser_test.go`. All six script target names are present as fuzz function declarations: three lexer targets and three parser targets.
 - Reviewed script execution controls: all targets are discovered before campaigns; campaigns run sequentially for 30s each with `-parallel=1`; branch and HEAD are checked after each campaign. This is a static script audit, not evidence that fuzzing ran.
 - No production or test source modifications. Coverage remains unmeasured; fuzz campaigns remain unexecuted. CI results ignored.
+
+
+## 2026-12-25 — Increment 3695 production source and coverage-scope inventory
+- User reported `go test ./... -json -timeout=300s`: all tests passed.
+- Inspected the current main Git tree and inventoried production Go files: lexer (3), object (5), parser (1), vm (3), 12 total. Existing test files are grouped as lexer (1), object (2), parser (1), vm (3), 7 total.
+- Reconfirmed coverage.sh creates separate profiles for ./lexer, ./object, ./parser, and ./vm, with 100.0% statement coverage required for each.
+- No source or test code changed. No runtime coverage/fuzz result claimed; CI ignored.
