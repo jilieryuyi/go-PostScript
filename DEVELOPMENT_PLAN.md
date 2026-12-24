@@ -21311,3 +21311,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待 Go 测试反馈；当前环境未运行 Go 测试，静态重建不等于运行时验证；忽略 CI。
 - **状态：IMPLEMENTED / STATIC FIXTURE RECONSTRUCTION PASSED / VALIDATION PENDING / 90%。**
 - Plan: docs/plans/2026-12-24-vm-main-forall-stop-fixture-consolidation-increment-3459.md.
+
+
+## Increment 3460 — 收敛 vm_test.go 中 13 个同构的六层嵌套 Stop 用例
+- [x] 审计 21 次外围迭代组中第 34–46 个目标的 13 个测试；确认除目标整数、序数错误消息外，执行与全部断言主体完全相同。
+- [x] 提取单一 helper，以 target 与 ordinal 两个参数表达用例差异；保留 13 个原始测试函数名及独立入口。
+- [x] 通过逐字节结构归一化确认 13 个 helper 主体完全一致；确认三个目标值位置（Stop 比较、源数组对应项、最终 operand 断言）在每个用例中相等。
+- [x] 保留 21 次外围迭代、原有数组/程序构造、OperandStack 全量断言、ExecutionStack/backing slot 清理及 context 引用断言。
+- [x] vm/vm_test.go 从 3,883,799 bytes 缩减至 3,811,433 bytes（减少 1.86%）；测试函数总数 1182 不变；未新增文件。
+- [ ] 等待 Go 测试反馈；当前只完成静态等价核验，未声称运行时通过；忽略 CI。
+- **状态：IMPLEMENTED / STATIC STRUCTURE CHECK PASSED / VALIDATION PENDING / 90%。**
+- Plan: docs/plans/2026-12-24-vm-test-six-level-forall-stop-ordinal-helper-increment-3460.md.
