@@ -22479,3 +22479,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
 - **状态：PARSE-01..11 静态断言审计完成；未发现已证实的结构解析缺口。BOS-10 外部原生语料证据仍开放。总体语言解析 100% 目标尚未达成。**
 - Next: audit Binary Token requirements BT-01..BT-13 against PLRM §3.14.1 Tables 3.25–3.26, then BOS-01..18.
+
+## Increment 3572 — Standard Binary Token BT-01..BT-13 assertion audit
+
+- [x] 对照 PLRM §3.14.1 Tables 3.25–3.26 审计 BT-01..BT-13，并检查 `lexer/binary.go` 与 Lexer/Parser 断言。
+- [x] BT-01/02：记录 32-bit 两种字节序为端点 + 每种 65,536 个确定性样本；16-bit 两种字节序及 8-bit payload 域完整穷举。
+- [x] BT-03/12：核对 type 137 全部 96 个合法 selector 与 160 个非法 selector；数值 payload 使用边界向量，不冒称全域穷举。
+- [x] BT-04：核对 BE/LE/native IEEE-754 特殊值和边界向量、截断；明确完整 2^32 bit-pattern 未穷举。
+- [x] BT-05/13：穷举 boolean 256 字节 payload，仅 0/1 有效。
+- [x] BT-06：核对 type 142 全长度域、143/144 长度边界、三类字符串全部 256 payload byte、opaque span/CRLF/截断。
+- [x] BT-07：穷举 145/146 两种 token 的 256 索引值及 Appendix F 赋值/未赋值区间。
+- [x] BT-08/11：核对 type 149 全部 100 合法及 156 非法 representation selector、count/payload 边界和 Parser AST；数值 payload 不宣称全域穷举。
+- [x] BT-09/10：核对 147/148 扩展拒绝、150..159 全部未分配类型、128..159 在名称/字符串/注释中的引入符边界；真实混合编码语料仍开放。
+- [x] 更新 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` BT-01..13 证据范围；归档 `docs/plans/2026-12-24-standard-binary-token-assertion-audit-increment-3572.md`。
+- [x] 复用现有 Lexer/Parser 测试文件；无生产代码变更、无新增测试文件。
+- [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
+- **状态：BT-01..BT-13 断言级审计完成；未发现已证实的实现缺陷。32-bit/IEEE/fixed-point 全域数值穷举及真实混合编码语料不是当前测试声称的覆盖范围。总体语言解析 100% 目标尚未达成。**
+- Next: audit BOS-01..18 against PLRM §3.14.2–§3.14.3; keep external native-document corpus evidence separate.
