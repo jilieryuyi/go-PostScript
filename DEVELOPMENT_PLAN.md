@@ -23263,3 +23263,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Code review found that the mixed-composite scanner regression cases must encode PostScript dictionaries with the two-byte delimiters `<<` and `>>`; single `<` and `>` are hex-string / invalid-close syntax, not dictionary delimiters.
 - Corrected the existing Increment 3644 and 3645 scanner cases and the Increment 3646 mismatch/EOF cases in `vm/vm_test.go` to use `<<` / `>>`.
 - The corrected tests are now awaiting user-reported full-suite validation on the current main revision. Historical CI results remain ignored.
+
+
+## Increment 3646 follow-up — compile-time Position comparison correction
+- [x] Correct synthetic EOF assertions to compare `lexer.Position.Offset` against byte offsets rather than comparing the Position struct directly to an integer.
+- [x] Correct the remaining string delimiter append to expand the delimiter bytes.
+- [x] Keep all fixes in the existing `vm/vm_test.go`; no new test file.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` after this compile fix; CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 95%.**
