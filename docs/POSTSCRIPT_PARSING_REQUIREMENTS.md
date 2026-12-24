@@ -222,3 +222,11 @@ Implementation/test references below are verified against the current main-branc
 ## User validation acceptance — Increment 3522
 - User-reported full local Go test suite passed; Increment 3522 accepted.
 - No rerun; CI ignored.
+
+
+## Increment 3524 — BOS Integer reserved Length field
+- Adds Integer to exhaustive reserved Length-field testing alongside Null, Boolean, and Mark.
+- Full 16-bit Length domain × four object types × four BOS encodings (1,048,576 combinations).
+- Verifies accepted/rejected values, lexical error position, and cursor rollback.
+- Await user local full-suite validation. No Go tests run; CI ignored.
+- Code commit: `c89dcb6c31817e138e127cdadc16499a0fd0bf05`.
