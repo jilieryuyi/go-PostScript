@@ -895,3 +895,11 @@ PLRM Third Edition §3.14 states that `printobject` and `writeobject` produce a 
 - This latest pass supersedes stale historical 'local validation pending' notes for the revision tested. Keep historical chronology but rely on the latest validation checkpoint.
 - The remaining blockers to a defensible 100% language-parsing claim are the final PLRM production-by-production difference audit and qualifying real-world PS/EPS corpus evidence. Native external BOS documents remain zero.
 - ROBUST-01 still requires six actual mutation fuzz runs; ordinary full-suite success only covers registered seeds.
+
+
+## Increment 3602 — PLRM §3.2.2 ASCII syntax audit
+
+- Rechecked the existing ASCII lexical matrix against PLRM Third Edition §3.2.2, pp. 27–31: Table 3.1 whitespace, CR/LF/CRLF, comments, ten delimiters, regular characters, decimal/radix numbers, literal/hex/ASCII85 strings, and literal/immediately-evaluated names.
+- Confirmed current test mappings cover the specified distinctions, including one-to-three-digit octal escapes with high-order overflow ignored, escaped newline continuation, odd hexadecimal nibble zero-padding, and PostScript `#` name-byte behavior (not PDF escaping).
+- No missing lexical production was found; no speculative code change or duplicate test added. This is a scoped §3.2.2 desk-audit result, not final whole-language conformance.
+- Next audit: PLRM §§3.3 and 3.12.2 object attributes/name binding boundary, then binary §3.14 recheck.
