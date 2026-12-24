@@ -21674,6 +21674,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 静态复核确认 13 个明确标记点全部使用分类包装；项目声明 Go 1.22，支持多错误 unwrap。
 - [x] 新增 copy/index/roll 实际操作符调用测试，验证其错误可由 PostScriptErrorName 分类。
 - [x] 修复 roll 测试误用合法参数 `0 -1` 的问题；按 `n j` 顺序改为 `-1 0`，确保实际触发 rangecheck；未改生产逻辑。
+- [x] 进一步消除参数顺序歧义：roll 用例改用显式 n/j 字段，设置 n=1、j=0 且无可滚动数据项，调用前断言栈顶布局；等待重新验收。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。**
 - 归档：`docs/plans/2026-12-24-vm-operator-language-error-classification-increment-3478.md`。
 
