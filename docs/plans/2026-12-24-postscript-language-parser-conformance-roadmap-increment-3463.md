@@ -107,3 +107,13 @@
 - Increment 3466：BOS PLRM §3.14 编码静态审计已完成；记录 147/148 unsupported、native-real ABI 互操作边界和资源预算限制。归档：docs/plans/2026-12-24-bos-plrm314-conformance-audit-increment-3466.md。
 - 上述阶段均依据用户反馈的 go test ./... -count=1 -v -timeout 300s 全量通过记录，不重复运行测试；CI 忽略。
 - 下一步：Increment 3467 建立真实 PS/EPS/BOS 样例集和可复现验证流程，严格区分真实样例与人工构造边界 fixture。
+
+
+## 2026-12-24 — Increment 3467 corpus progress
+- Existing testdata/postscript inventory confirmed: DoreTree public-domain PS; lcd_binary.ps native mixed ASCII/binary-token sample with attribution and hexdump reconstruction limitation; controlled mixed-token derivative and synthetic BOS fixtures remain separately categorized.
+- Added public-domain EPSF-3.0 sample testdata/postscript/test-simple.eps (183 bytes) from pinned texlive/texlive-source commit 41c7068aea2af2c2684fe08c6d48722a94589e91; upstream blob SHA 10a06d16543b3f94677b838947a99554b391cb0e.
+- Added TestParseSourcePublicDomainSimpleEPSCorpus to existing parser/parser_test.go and updated corpus provenance README.
+- No real external BOS sample has been verified; count remains zero. Binary tokens are not BOS.
+- Increment 3467 status remains IMPLEMENTED / VALIDATION PENDING because the user's latest full-test pass preceded this new fixture/test.
+- Detailed inventory: docs/plans/2026-12-24-real-postscript-eps-bos-corpus-increment-3467.md.
+- Next: Increment 3468 searches for a redistributable, byte-verifiable real BOS source; if none is found, move to Parser→Object→VM semantic integration using real PS/EPS corpus inputs.
