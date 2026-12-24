@@ -10136,3 +10136,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## 2026-12-24 — User validation accepted for Increment 3522
 - 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过，验收 Increment 3522（BOS Null/Boolean/Mark 保留 Length 字段域）。
 - 未重复执行测试；忽略 CI 结果。
+
+
+## 2026-12-24 — Increment 3524 BOS Integer reserved Length field
+- 在现有保留 Length 字段穷举测试中补入 Integer（type 1），与 Null、Boolean、Mark 一起覆盖完整 16 位域。
+- 四种 BOS 编码 × 四种对象 × 65,536 个 Length 值，共 1,048,576 组合。
+- 验证零值接受、非零值拒绝、LexError 类别、错误位置及 cursor 回滚。
+- 复用 `lexer/lexer_test.go`，无生产代码变更、无新测试文件。本轮未运行 Go 测试，等待用户本地全量测试反馈；忽略 CI。
+- 状态：实现及静态审查完成，验证待反馈，85%。
+- 提交：`c89dcb6c31817e138e127cdadc16499a0fd0bf05`。
+- 计划：`docs/plans/2026-12-24-bos-integer-reserved-length-domain-increment-3524.md`。
