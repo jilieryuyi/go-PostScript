@@ -207,3 +207,12 @@ CI results remain explicitly excluded.
 
 ### Increment 3695 inventory correction
 The initial inventory note overstated the object package production-file count. The verified tree contains **11** production Go files total: lexer 3, object 4, parser 1, vm 3. The seven test files remain lexer 1, object 2, parser 1, vm 3. This correction supersedes the erroneous “object 5 / 12 total” figures above.
+
+
+## Increment 3696 — user-reported regression checkpoint
+- [x] Record the user's report that go test ./... -json -timeout=300s passed all tests.
+- [x] Keep this as user-reported regression evidence only; it does not establish per-package statement coverage.
+- [ ] Obtain four real coverprofiles (lexer/object/parser/vm) and identify uncovered statement ranges.
+- [ ] Add evidence-driven tests only in the existing module test files until each package reports exactly 100.0%.
+- [ ] Execute the six Tier-1 fuzz campaigns on one clean, immutable main revision.
+- **Progress: 3/6 (50%).** No coverage or fuzz runtime evidence was available in this increment; no CI results used.
