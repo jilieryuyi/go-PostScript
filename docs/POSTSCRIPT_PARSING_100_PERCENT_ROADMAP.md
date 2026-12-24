@@ -339,3 +339,4 @@
 - Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%. No Go tests run; await user feedback. CI ignored.
 - Code commit: `3e050cf8e18539f15c92119833b9aa9fd2c77e09`.
 - Plan: `docs/plans/2026-12-24-bos-integer-value-byte-lanes-increment-3527.md`.
+\n\n## 2026-12-24 — Increment 3536 verified; Increment 3537 active\n- Increment 3536 verified after user-reported latest-main full Go test pass; scope is standalone numeric Binary Token Value-byte-lane coverage (5,120 combinations), not full language conformance.\n- Increment 3537 is the active PLRM §3.14.1 Tables 3.25–3.26 field-level closure audit. Avoid duplicate matrices; add only evidence-backed missing cases in the existing Lexer test file.\n- The P5/P6 real-world corpus gaps and P7/P8 final robustness/normative closure remain open; no overall 100% claim.\n- Plan: `docs/plans/2026-12-24-plrm-binary-token-final-field-audit-increment-3537.md`.\n
