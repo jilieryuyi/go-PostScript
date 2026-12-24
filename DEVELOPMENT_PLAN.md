@@ -21380,3 +21380,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - 更新既有 object/object_test.go：对象序列第 3 项期望由 BooleanKind 改为 NameKind，并增加 Value == "true" 且 Executable == true 的断言。未新增测试文件。
 - 同轮复核上一轮 VM 重复 helper 报错：当前 main 的 vm/vm_test.go 只有一个 helper 定义（第 88230 行），五参数调用一致；用户贴出的 VM 编译诊断对应修复前版本/旧构建输出，不代表当前 main 状态。
 - 本次修改尚未运行测试；等待用户重新执行全量测试。状态仍为 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。
+
+
+## Increment 3464 follow-up — 数值溢出恢复用例对齐 true 名称 token
+- 用户反馈 TestLexAllDecimalExponentOverflowPreservesFollowingTokens/crlf-overflow-before-boolean 仍将恢复后的 ASCII `true` 期望为 Boolean。
+- 按 Lexer §3.2.2，ASCII `true` 是 executable Name；将用例名改为 crlf-overflow-before-executable-name，wantSuffixKind 改为 Name，wantSuffixValue 改为 "true"。文本和源码 span 不变，专门保留 CRLF、溢出后游标位置及后续 token 恢复断言。
+- 同时核对当前 main 的 object/object_test.go：TestConvertPreservesObjectKindsAndAttributes 已在提交 433cf5e 将对象 2 期望改为 NameKind，并断言 Value="true"、Executable=true；用户本次 object 报错仍显示旧的 want boolean 测试版本，未对正确的生产语义做回退。
+- 当前 main 的 vm/vm_test.go 也只有一个目标 helper 定义。建议本地同步最新 main 后重跑，避免旧工作树测试源继续报历史错误。
+- 本次未运行 Go 测试；状态 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。
