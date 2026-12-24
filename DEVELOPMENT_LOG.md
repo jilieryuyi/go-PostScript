@@ -14205,3 +14205,12 @@
 - This tests Name value equality, not mutable Type-5 String backing-storage aliasing. No production code or new test file.
 - Validation pending user local full-suite result. CI ignored.
 - Increment 3584 plan: `docs/plans/2026-12-24-bos-shared-name-reference-increment-3584.md`.
+
+
+## 2026-12-24 — Increment 3585 BOS executable attribute matrix reserved-byte fixture
+
+- PLRM Third Edition §3.14 specifies that the first byte carries the literal/executable bit in its high-order bit and the second object byte is unused and must be zero. The structured-output Tag exception is separately exercised for a single top-level object.
+- Hardened existing `TestLexBOSObjectExecutableAttributeMatrix` in `lexer/lexer_test.go`: executable state is set only in `record[0]`; `record[1]` is explicitly set to zero and asserted before appending.
+- Kept decoder rejection of non-zero reserved bytes; no production-code relaxation and no new test file.
+- Commit: `60548ea2261d055061a3dc84c363befdb298001d`.
+- Await local test validation. CI ignored.
