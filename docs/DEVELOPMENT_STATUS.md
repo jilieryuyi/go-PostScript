@@ -11097,3 +11097,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Six Tier-1 fuzz target names rechecked against current source declarations; all are present.
 - [ ] Actual shell validation, four-package coverage gate, and six fuzz campaigns remain unexecuted because the local clone cannot resolve github.com.
 - **Coverage: UNMEASURED. Fuzz campaigns: NOT RUN.** User-reported full-suite success is separate evidence. CI ignored.
+
+
+### Regression checkpoint — 2026-12-25
+- [x] User reports `go test ./... -json -timeout=300s`: all tests passed.
+- Evidence classification: user-reported full-suite result; no local execution claim.
+- Coverage remains unmeasured for Lexer/Object/Parser/VM. Six Tier-1 mutation fuzz campaigns remain unexecuted. CI ignored.
