@@ -2469,6 +2469,38 @@ func TestParseBinaryObjectSequencePreservesTagMetadata(t *testing.T) {
 		t.Fatalf("independent BOS reference object = %#v (value type %T, int64=%v, type=%d, executable=%v, length=%d)",
 			object, object.Value, valueIsInt64, object.Type, object.Executable, object.Length)
 	}
+
+	// PSCatLabs/pscat emits this corresponding format-2 little-endian vector:
+	// 2 setobjectformat 42 7 printobject. It independently exercises the
+	// little-endian header, record length and signed integer value fields.
+	littleEndianReference := []byte{0x81, 1, 12, 0, 1, 7, 0, 0, 42, 0, 0, 0}
+	littleTokens, err := lexer.New(littleEndianReference).All()
+	if err != nil {
+		t.Fatalf("independent little-endian BOS reference vector rejected by Lexer: %v", err)
+	}
+	littleProgram, err := New(littleTokens).Parse()
+	if err != nil {
+		t.Fatalf("independent little-endian BOS reference vector rejected by Parser: %v", err)
+	}
+	if len(littleProgram.Nodes) != 1 {
+		t.Fatalf("little-endian BOS reference root count = %d, want 1", len(littleProgram.Nodes))
+	}
+	littleSequence, ok := littleProgram.Nodes[0].Token.Value.(*lexer.BinaryObjectSequenceData)
+	if !ok {
+		t.Fatalf("little-endian BOS reference value type = %T", littleProgram.Nodes[0].Token.Value)
+	}
+	if littleSequence.TokenType != 0x81 || littleSequence.Tag != 7 ||
+		littleSequence.TopLevelCount != 1 || littleSequence.TotalSize != len(littleEndianReference) ||
+		len(littleSequence.Objects) != 1 {
+		t.Fatalf("little-endian BOS reference metadata = %#v", littleSequence)
+	}
+	littleObject := littleSequence.Objects[0]
+	littleValue, littleValueIsInt64 := littleObject.Value.(int64)
+	if littleObject.Type != 1 || littleObject.Executable || littleObject.Length != 0 ||
+		!littleValueIsInt64 || littleValue != 42 {
+		t.Fatalf("little-endian BOS reference object = %#v (value type %T, int64=%v, type=%d, executable=%v, length=%d)",
+			littleObject, littleObject.Value, littleValueIsInt64, littleObject.Type, littleObject.Executable, littleObject.Length)
+	}
 }
 
 func TestParseBinaryObjectSequenceEmptyArrayReference(t *testing.T) {
