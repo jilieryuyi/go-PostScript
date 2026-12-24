@@ -39,3 +39,16 @@
 - 独立实现向量有固定上游 commit、生成程序、期望 bytes、许可来源和本项目解析断言。
 - 测试追加到现有 Lexer/Parser 测试文件。
 - 不宣称 100% 解析覆盖率；本增量仅关闭可复现的互操作参考证据。
+
+
+## 2026-12-24 progress update
+
+- [x] Source search across PLRM, Ghostscript, PSCatLabs/pscat and stet completed; no qualifying redistributable real-world BOS document found.
+- [x] Fixed independent PSCatLabs/pscat source to commit `cea3fdc0f357480aefc929c267d68c99aa380f58`; verified `bytes_for_a_known_object` expected vector and Cargo.toml code license (MIT OR Apache-2.0).
+- [x] Added the 12-byte reference vector to the existing `parser/parser_test.go` test `TestParseBinaryObjectSequencePreservesTagMetadata`; no new test file and no copied third-party test code.
+- [x] Documented source, pin, vector and category distinction in `testdata/postscript/README.md`.
+- [ ] Wait for user-reported local full Go test result after this new Parser regression; earlier passing feedback predates this change.
+- [ ] Continue search only if a concrete source can establish original bytes, author/source and redistribution rights; do not overstate external BOS corpus.
+
+**Current progress: 75% (source audit + reference-vector integration implemented; local test validation pending).**
+**Real external BOS documents: 0. Reference vectors: 1.**
