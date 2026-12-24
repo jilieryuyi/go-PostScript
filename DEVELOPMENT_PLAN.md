@@ -21704,6 +21704,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将 cleartomark / counttomark 缺少 mark 的错误出口包装为 unmatchedmark，保留原诊断文本。
 - [x] 将 unmatchedmark 加入 systemdict /errordict，容量、长度和精确键集合扩展为 10 项。
 - [x] 在既有 vm/vm_test.go 覆盖两个实际操作符错误分类、operand stack 原子性及 errordict handler 可见性；未新增测试文件。
+- [x] 静态复核确认两个错误诊断文本保持原样，errordict 的容量/长度/键集合均为 10 项并包含 unmatchedmark。
 - [ ] 等待用户在最新 main 上反馈全量 go test ./... -count=1 -v -timeout 300s；本轮未执行测试，忽略 CI。
 - **状态：IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING。**
 - 计划：docs/plans/2026-12-24-vm-unmatchedmark-errordict-integration-increment-3481.md。
