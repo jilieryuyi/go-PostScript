@@ -12715,15 +12715,31 @@ func FuzzLexerArbitraryByteInputDoesNotPanic(f *testing.F) {
 			t.Skip()
 		}
 
-		// Lexical errors are expected for arbitrary byte sequences; only
-		// unexpected panics violate this fuzz target's invariant.
-		_, _ = New(source).All()
-
+		// Lexical errors are expected for arbitrary byte sequences. The
+		// bulk API and incremental API must nevertheless agree on the first
+		// error, or produce exactly the same complete token stream.
+		allTokens, allErr := New(source).All()
 		lexer := New(source)
+		incrementalTokens := make([]Token, 0, len(allTokens))
 		maxTokens := len(source) + 2
 		for i := 0; i < maxTokens; i++ {
 			token, err := lexer.Next()
-			if err != nil || token.Kind == EOF {
+			if err != nil {
+				allLexErr, allOK := allErr.(*LexError)
+				nextLexErr, nextOK := err.(*LexError)
+				if !allOK || !nextOK || !reflect.DeepEqual(allLexErr, nextLexErr) {
+					t.Fatalf("All() error = %#v, Next() error = %#v; want identical first LexError", allErr, err)
+				}
+				return
+			}
+			incrementalTokens = append(incrementalTokens, token)
+			if token.Kind == EOF {
+				if allErr != nil {
+					t.Fatalf("All() error = %v, incremental Next() reached EOF", allErr)
+				}
+				if !reflect.DeepEqual(allTokens, incrementalTokens) {
+					t.Fatalf("All() tokens = %#v, incremental Next() tokens = %#v", allTokens, incrementalTokens)
+				}
 				return
 			}
 		}
