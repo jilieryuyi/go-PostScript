@@ -392,3 +392,10 @@
 - Consolidated adjacent and non-adjacent digit-pair coverage into one test function spanning all ten position pairs (72,250 combinations); no coverage removed and no production changes.
 - Fix commit: `b23bb5fc0c96fa7439cff6b98e84a18f16cd937f`.
 - Await user local full-suite validation. No tests rerun; CI ignored.
+
+
+## 2026-12-24 — Increment 3544 verified; Increment 3545 active
+- Increment 3544 VERIFIED after the user-reported latest-main full-suite pass following its syntax correction: all ten complete-tuple digit-position pairs, 72,250 combinations.
+- Increment 3545 adds 60 deterministic ASCII85 whitespace-placement cases: six PostScript whitespace bytes before and after each of five tuple digits. It checks decoded bytes, token spelling/span/cursor and following-token continuity.
+- Reuses `lexer/lexer_test.go`; no production change or new test file. Await user validation; ignore CI.
+- This is a bounded placement matrix, not exhaustive over arbitrary whitespace sequences or all ASCII85 tuples. Overall LanguageLevel 3 conformance remains open.
