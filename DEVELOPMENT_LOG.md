@@ -14087,3 +14087,9 @@
 - Audited decimal `numericSyntax`, `realSyntax`, and `parseNumber`; existing implementation already separates integer and real forms and rejects malformed exponent/fraction forms. No production mismatch was established, so this increment adds systematic regression coverage rather than speculative production changes.
 - Added valid grammar cross-product and malformed-name fallback tests in existing `lexer/lexer_test.go`. Coverage spans optional signs, integer and leading-zero forms, fractional forms, exponent case/sign/zero padding, malformed exponents, duplicate punctuation, and repeated/mixed signs. Assertions cross-check helper classification, conversion type, public token kind, source spans, and following-token preservation.
 - Test commit: `3f2d20ee7e2ec30a50b23916d7d63b25dca75289`. No production changes or new test files. Await user local full-suite feedback; CI ignored.
+
+
+## 2026-12-24 — Radix hexadecimal suffix expectation correction
+- Investigated the reported failure for suffix `e2` in `TestLexRadixCandidateMustEndBeforeNameBytes`. In base 16, E/e represents digit 14 and 2 is also valid; therefore `16#FFe2` is a valid radix integer (65506), not an executable Name. The failure is an invalid test expectation, not a lexer defect.
+- Latest `main` already excludes `e2` from the malformed suffix list. Added a positive regression test to lock in valid hexadecimal E/e digits and corrected the test to keep each source a single token.
+- Test commits: `3f3feb3c4109562e9e6f22eeae891f98996f5767`, `bad50e049345c94c6146be72c48968ff85cbfbe5`. No production changes or new files. Await local full-suite validation; CI ignored.
