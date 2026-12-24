@@ -10039,3 +10039,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - A subsequent user-reported full-suite run repeated the same 16 Type 6 positive-length boundary failures after the fixture correction was committed.
 - The earlier VERIFIED label is withdrawn pending confirmation that the local checkout includes commit `903d14d500e4124eab707c5bf40db22a2a63be7d`; the current main fixture has offset 8 for positive lengths and the unsigned sentinel only for -1.
 - Increment 3514 status: IMPLEMENTED / VALIDATION PENDING. CI ignored.
+
+
+## 2026-12-24 — Increments 3514–3516 verified; Increment 3517 implemented
+- User reported `go test ./... -count=1 -v -timeout 300s` passed. Increments 3514, 3515 and 3516 are VERIFIED / 100%; no tests were repeated.
+- Increment 3514's corrected Type 6 boundary fixture is now accepted.
+- Increment 3517 adds all normal-header BOS top-level count values 1–255 across four encodings (1,020 cases).
+- Code commit: `ea042edf5a6d9b5ecd0b1e0c281b664a922b907d`. Validation pending user feedback; CI ignored.
