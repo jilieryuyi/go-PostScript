@@ -28,6 +28,24 @@ if [ -n "$(git status --porcelain)" ]; then
 fi
 
 revision=$(git rev-parse HEAD)
+
+check_target() {
+    package=$1
+    target=$2
+    listing=$(go test "./$package" -list "^$target$")
+    if ! printf '%s\n' "$listing" | grep -F -x "$target" >/dev/null; then
+        printf 'ERROR: fuzz target %s was not discovered in package %s.\n' "$target" "$package" >&2
+        exit 1
+    fi
+}
+
+# Discover every target before spending time on any mutation campaign.
+check_target lexer FuzzLexerArbitraryByteInputDoesNotPanic
+check_target lexer FuzzLexerBinaryTokenTruncationAndBounds
+check_target lexer FuzzDecodeBinaryObjectSequenceBounds
+check_target parser FuzzParserArbitraryTokenStreams
+check_target parser FuzzParserSharedCyclicBOSRootsAcrossTokens
+check_target parser FuzzParseSourcePublicAPIParity
 printf '%s\n' '== Tier-1 mutation fuzz campaign metadata =='
 printf 'commit: %s\n' "$revision"
 printf 'branch: %s\n' "$branch"
