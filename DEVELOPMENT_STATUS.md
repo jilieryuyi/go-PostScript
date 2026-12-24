@@ -12199,3 +12199,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Script requires clean `main`, prints commit, Go version and platform, records elapsed seconds, and guards against HEAD changes.
 - [ ] Actual six-campaign output and Lexer / Parser coverage report remain pending Go-enabled execution.
 - **Status: RUNNER ADDED / ROBUST-01 OPEN / 90%.** CI ignored.
+
+
+## Increment 3668 — Tier-1 runner/documentation consistency
+- [x] User reports `go test ./... -json -timeout=300s` passed on current main; accepted as ordinary-suite and registered fuzz-seed validation without rerunning.
+- [x] Corrected the Tier-1 plan: Go fuzz mode does not accept `-count=1`; the runner uses the supported `-fuzztime=30s -parallel=1` flags.
+- [x] Updated README project-status wording to remove hosted-CI claims as acceptance evidence and distinguish the defined coverage gate from actual measured percentages.
+- [x] Static review of current Lexer numeric/string scanners found no sufficiently evidenced semantic defect to justify speculative code changes.
+- [ ] Actual `./coverage.sh` output and six mutation campaign results remain outstanding; no 100% Lexer/Parser coverage or ROBUST-01 closure is claimed.
+- **Status: USER-REPORTED FULL SUITE PASS / ACCEPTANCE DOCUMENTATION ALIGNED / COVERAGE AND MUTATION FUZZ EVIDENCE PENDING.** CI ignored.
