@@ -675,3 +675,41 @@ PLRM Third Edition §3.2.2 (printed p. 27) defines regular characters as all cha
 
 
 File-form `token` scanner parity: `vm/operator.go` no longer performs a PDF-style `#xx` decode after scanning. `TestTokenOperatorFileFormConsumesAndPreservesPLRMDelimiters` asserts literal and executable names preserve the raw `#xx` spelling. Increment 3566 commits c96168849c518aa0a82bc7e7d0d24606b790c7f6 and fcc85bbdeb0d8022cd2207c75712fec902bcc8be; accepted after subsequent user-reported latest-main `go test ./... -count=1 -v -timeout 300s` pass. This acceptance is test validation, not by itself final PLRM conformance.
+
+
+## Increment 3578 — PLRM §3.14.1 Table 3.25 / Table 3.26 field-by-field audit
+
+Normative source: Adobe, *PostScript Language Reference*, Third Edition, §3.14 (pp. 156–163), §3.14.1 and Table 3.25 (pp. 158–160), Figure 3.2 and Table 3.26 (pp. 161–162), plus §3.14.3/Appendix F for encoded system names and §3.14.4 for numeric representations.
+
+| PLRM field / token | Implementation correspondence | Audit result |
+|---|---|---|
+| Scanner dispatch 128–131 | `scanBinary` delegates to `scanBinaryObjectSequence` | Correctly routes to BOS decoder; BOS is separately inventoried. |
+| 132/133, 4-byte signed integer, high/low byte first | `binary.BigEndian` / `binary.LittleEndian`, cast through `int32` | Signed two's-complement interpretation and byte order match Table 3.25. |
+| 134/135, 2-byte signed integer; 136, 1-byte signed integer | `int16` / `int8` conversion | Width and signed interpretation match Table 3.25. |
+| 137, fixed-point selector | Selector ranges 0–31, 32–47, 128–159, 160–175 | Width, scale and byte-order mapping match Table 3.25; scale 0 produces Integer, nonzero scale produces Real. All remaining selector values reject. |
+| 138/139/140, IEEE big-endian / IEEE little-endian / native real | `Float32frombits` after declared endian or `NativeEndian` read | Correctly separates standard IEEE byte order from host-native real. |
+| 141, boolean byte | Accepts only 0 and 1 | Assigned values map false/true; all other byte values reject. |
+| 142/143/144, short/long BE/LE strings | Unsigned 8-/16-bit lengths and exact opaque payload reads | Length widths and byte order match Table 3.25; payload is literal data and is not rescanned as tokens. |
+| 145/146, literal/executable system-name index | Optional resolver; unresolved encoded-name representation retained without resolver | Literal/executable distinction and 0–255 index domain match Table 3.25; table mapping is tracked under §3.14.3 / Appendix F. |
+| 147/148, Display PostScript reserved extension | Explicit unsupported-token error | Not silently accepted as standard LanguageLevel 3 syntax. |
+| 149, homogeneous number array header | Three bytes after token type: representation selector + unsigned 16-bit count | Total four-byte header and count byte order match Figure 3.2 / Table 3.26. |
+| 149 selector 0–31 / 32–47 | 32-/16-bit fixed point, high-order byte first | Correct width and scale mapping. |
+| 149 selector 48 / 49 | IEEE standard real / native real | Correctly distinguishes IEEE and native formats. |
+| 149 selector 128–177 | Same as selector minus 128 with low-order byte first, except native real uses host-native format | Correctly handles low-order-first integer/fixed/IEEE forms and native-real selectors 177. |
+| 149 array values and AST | Literal `HomogeneousNumberArray` token materialized as literal array elements | Scale-zero fixed-point selectors produce integer elements; other selectors produce real elements, matching Table 3.26. |
+| 150–159 | Default unassigned-type rejection | Every unassigned type rejects as required by Table 3.25. |
+
+### Evidence boundaries
+
+- Selector domains for type 137 and type 149 are exhaustively tested across all 256 selector bytes.
+- Type 141's full 256-byte boolean payload domain is exhaustively tested.
+- Type 142 string length and all 256 possible payload byte values are exhaustively tested; types 143/144 exercise 16-bit length boundaries and opaque payload behavior.
+- Type 134/135 raw 16-bit payload domains and type 136 raw 8-bit payload domain are exhaustive.
+- Type 132/133 32-bit numeric payloads use signed endpoints and 65,536 deterministic samples per byte order, not all 2^32 values.
+- IEEE binary32 payloads use selected representation boundaries/special values, not all 2^32 bit patterns.
+- No production defect or additional test gap was demonstrated in this field-by-field pass. Existing tests are retained; no duplicate tests were added.
+
+### Conclusion
+
+The current implementation branches correspond to the normative Table 3.25 / Table 3.26 field definitions for standard Binary Tokens. This is an assertion-level audit result for §3.14.1, not final LanguageLevel 3 conformance closure: mixed external corpus, sustained fuzz execution and final cross-section PLRM reconciliation remain open.
+
