@@ -357,3 +357,11 @@ Implementation/test references below are verified against the current main-branc
 - Added exhaustive two-digit interactions at every adjacent position in a complete five-digit tuple: 4 × 85 × 85 = 28,900 cases.
 - The test computes the full tuple value independently in uint64, checks the uint32 limit, verifies exact big-endian output for valid tuples, and checks lexical cursor/token boundaries and following-token continuity.
 - This supplements the single-digit complete/partial tuple sweeps; local full-suite validation is pending. It does not alone close all ASCII85 or PLRM requirements.
+
+
+ 
+## ASCII85 pairwise tuple evidence — Increment 3544
+- Completes the five-position two-digit interaction matrix by covering all six non-adjacent position pairs, 43,350 combinations.
+- Checks independently computed uint64 base-85 values, uint32 overflow, exact decoded bytes, token boundaries and following-token continuity.
+- Reuses `lexer/lexer_test.go`; no production changes or new test file.
+- User full-suite validation is pending. This evidence does not claim exhaustive 85^5 tuple coverage or final PLRM conformance.
