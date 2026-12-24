@@ -90325,6 +90325,37 @@ func TestInterpreterPreservesSharedBOSNameStringReference(t *testing.T) {
 // outside the Binary Token introducer range remain ordinary name bytes.
 // The string-form token operator must therefore consume the separating
 // whitespace after this atomic name, just as the core Lexer classifies it.
+func TestHasBinaryTokenPrefixByteDomain(t *testing.T) {
+	for value := 0; value <= 0xff; value++ {
+		t.Run(fmt.Sprintf("byte_%02x", value), func(t *testing.T) {
+			got := hasBinaryTokenPrefix([]byte{byte(value)})
+			want := value >= 0x80 && value <= 0x9f
+			if got != want {
+				t.Fatalf("hasBinaryTokenPrefix(%02x) = %v; want %v", value, got, want)
+			}
+		})
+	}
+}
+
+func TestHasBinaryTokenPrefixSkipsWhitespaceAndComments(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		src  []byte
+		want bool
+	}{
+		{name: "spaces before binary token", src: []byte{' ', '\t', 0x80}, want: true},
+		{name: "form feed comment before binary token", src: []byte("%comment\f\n", 0x9f), want: true},
+		{name: "line comment before regular high byte", src: []byte("%comment\r", 0xa0), want: false},
+		{name: "only whitespace and comments", src: []byte(" %comment\n\t"), want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := hasBinaryTokenPrefix(tc.src); got != tc.want {
+				t.Fatalf("hasBinaryTokenPrefix(%q) = %v; want %v", tc.src, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestTokenStringHighRegularByteConsumesWhitespaceTerminator(t *testing.T) {
 	for high := 0xa0; high <= 0xff; high++ {
 		t.Run(fmt.Sprintf("byte_%02x", high), func(t *testing.T) {
