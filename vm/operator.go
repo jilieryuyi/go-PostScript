@@ -2834,7 +2834,6 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 			tokenObject.Kind = object.LiteralNameKind
 			tokenObject.Executable = false
 		}
-		tokenObject = decodeFileTokenName(tokenObject)
 	}
 	base := stack.Len() - 1
 	if !found {
@@ -2849,34 +2848,6 @@ func operatorFileToken(c *ExecutionContext, value object.Object) error {
 // scanFileToken reads one complete object from a file. Atomic tokens
 // consume one whitespace terminator and the closing delimiters ), >, ];
 // opening delimiters remain unread for the next token.
-
-// decodeFileTokenName applies PostScript's #xx byte escapes to names returned
-// by the streaming file-token operator. The lexer retains source spelling for
-// source-oriented APIs; this conversion is specific to runtime name values.
-func decodeFileTokenName(value object.Object) object.Object {
-	switch value.Kind {
-	case object.NameKind, object.LiteralNameKind, object.ImmediateNameKind:
-		name, ok := value.Value.(string)
-		if !ok || !strings.Contains(name, "#") {
-			return value
-		}
-		decoded := make([]byte, 0, len(name))
-		for i := 0; i < len(name); i++ {
-			if name[i] == '#' && i+2 < len(name) {
-				high, highOK := hexNibble(name[i+1])
-				low, lowOK := hexNibble(name[i+2])
-				if highOK && lowOK {
-					decoded = append(decoded, high<<4|low)
-					i += 2
-					continue
-				}
-			}
-			decoded = append(decoded, name[i])
-		}
-		value.Value = string(decoded)
-	}
-	return value
-}
 
 func scanFileToken(file *object.File) (object.Object, bool, error) {
 	if file == nil {
