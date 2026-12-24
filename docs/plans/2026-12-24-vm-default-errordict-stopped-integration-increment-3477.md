@@ -29,11 +29,11 @@
 
 - [x] Increment 3476 全量 Go 测试由用户反馈通过。
 - [x] 已定位 markerErrorHandler 正常完成路径与 stop 非局部展开之间的状态清理风险。
-- [ ] 默认 handler 实现完成且可由用户覆盖。
-- [ ] stop/stopped 与 handler 的嵌套、错误和清理回归通过。
-- [ ] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 通过。
+- [x] 默认 handler 实现完成且可由用户通过普通字典写入覆盖。
+- [x] stop/stopped 与 handler 的嵌套、错误和清理回归通过。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。
 
-**状态：AUDIT IN PROGRESS / IMPLEMENTATION PENDING / 35%。**
+**状态：VERIFIED / 100%。**
 
 
 ## 最新进展
@@ -59,3 +59,9 @@
 - [x] 扩展既有 handler failure regression，明确断言失败后 execution stack 无残留条目。
 - [ ] 本轮新增断言及此前无 stopped / nested stopped 边界测试仍待用户全量 Go 测试反馈。
 - **当前状态：STATIC AUDIT COMPLETE / VALIDATION PENDING。**
+
+
+## 最终验收
+- [x] 用户确认最新 main 上全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，覆盖默认 handler 的 stopped 内外、嵌套 stopped 及 handler 失败清理回归。
+- [x] Increment 3477 的实现、静态审查与用户测试验收完成。
+- **状态：VERIFIED / 100%。**
