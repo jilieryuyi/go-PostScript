@@ -22859,3 +22859,20 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Keep ROBUST-01 open until all six 30-second Tier-1 mutation fuzz campaigns have same-revision result records.
 - [ ] Track future VM work separately: scanner-time //name and BOS Type 6 lookup/substitution against active dictionary stack, including token, undefined lookup and procedure-context timing.
 - Validation: user reports go test ./... -json -timeout=300s passed on current main; accepted without rerun. CI ignored.
+
+
+## Increment 3604 — PLRM §3.14 Binary Token and BOS audit
+
+- [x] Cross-check Binary Token types 132–149 against PLRM §3.14.1 Table 3.25 and Table 3.26.
+- [x] Verify type-137 selector partitions 0–47 / 128–175, fixed-point width, byte order, scale and signed payload semantics.
+- [x] Verify type-149 selector partitions 0–49 / 128–177, 16-bit element count byte order, per-element width, IEEE/native real forms, literal-array result and scale-zero integer forms.
+- [x] Reconcile BOS normal/extended headers, total-length semantics, token-type number representations, 8-byte records and all Table 3.27 object field rules.
+- [x] Reconcile BOS signed name-length sentinel, unsigned system-name index, string lengths/offsets, empty-value behavior, array alignment/bounds, shared character-data storage and shared/cyclic array graph references.
+- [x] Reconcile Appendix F assigned system-name ranges and Binary Token (8-bit) versus BOS (32-bit) index widths.
+- [x] Verify structured-output tag is metadata on a one-element root only; reserved tag values remain application-level behavior, not parser rejection rules.
+- [x] No confirmed §3.14 representation mismatch; no speculative code or duplicate tests added.
+- [ ] Continue remaining whole-PLRM scan/scanner-mode requirements and record each as syntax, scanner configuration, or VM execution semantics.
+- [ ] Keep dynamic dictionary-stack lookup for ASCII //name and BOS Type 6 on the separate interpreter integration roadmap.
+- [ ] Keep runtime setobjectformat binary-encoding enable/disable behavior separate from the stateless LL3 Lexer grammar.
+- [ ] Keep CORPUS-03 open (zero qualifying native external BOS-bearing PS/EPS documents) and ROBUST-01 open (six 30-second Tier-1 mutation campaigns not recorded).
+- Validation: user reports go test ./... -json -timeout=300s passed on current main; accepted without rerun. CI ignored.
