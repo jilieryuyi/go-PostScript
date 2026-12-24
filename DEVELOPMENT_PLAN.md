@@ -144,3 +144,14 @@ CI results remain explicitly excluded.
 - [ ] Execute all six Tier-1 mutation campaigns on the same immutable `main` revision and preserve discovered corpus files.
 - **Progress: 4/7 (57%). Status: COVERAGE/FUZZ ACCEPTANCE CONTRACTS AND TEST LAYOUT RECONFIRMED; EXECUTION BLOCKED BY ABSENT RUNNABLE CHECKOUT.**
 - No source or test code changed. No coverage percentage, independent test result, or fuzz success is claimed. CI results ignored.
+
+
+## Increment 3690 — core source/test inventory and execution readiness
+- [x] Fetch and inspect the current-main implementation and established test files for lexer, object, parser, and vm through the repository API.
+- [x] Confirm the compact layout remains intact: lexer (one test file), object (two established test files), parser (one test file), vm (three established test files). No new test files are warranted.
+- [x] Confirm the implementation sources are present and readable through the API, but API text retrieval does not create a runnable Go module in the execution container.
+- [ ] Obtain an executable checkout of current `main`; run `./coverage.sh` and record exact package percentages and uncovered source blocks.
+- [ ] Add targeted cases only for measured uncovered statements in the existing package test files; repeat until all four packages are exactly 100.0%.
+- [ ] Run six Tier-1 mutation campaigns against the same immutable `main` revision.
+- **Progress: 3/6 (50%). Status: SOURCE/TEST INVENTORY VERIFIED; MEASURED COVERAGE AND FUZZ STILL BLOCKED ON EXECUTABLE CHECKOUT.**
+- No source/test changes or unmeasured coverage claims. No CI results used.
