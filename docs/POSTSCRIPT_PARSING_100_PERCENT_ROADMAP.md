@@ -627,3 +627,9 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - When a Lexer or Parser package misses 100.0%, `coverage.sh` now reports zero-count coverprofile blocks as `file:startLine-endLine`, alongside the per-function summary. This should make uncovered code directly actionable.
 - The package gates remain independent and unchanged. No coverage result is inferred from `go test ./...` alone.
 - Shell/profile validation and a Go-enabled `./coverage.sh` run remain pending.
+
+
+## 2026-12-25 — Increment 3661 coverprofile parser correction
+
+- Fixed the source-coordinate splitter in `coverage.sh`: AWK now uses `[.]` for the literal separator between line and column, not the wildcard regex `.`.
+- No coverage result is inferred; shell/profile and Go-enabled coverage validation remain pending.
