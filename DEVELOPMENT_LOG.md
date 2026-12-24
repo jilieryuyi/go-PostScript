@@ -14158,3 +14158,11 @@
 - Corrected the triple-greater-than input from four greater-than bytes to three. Four greater-than bytes form two valid adjacent >> tokens; three bytes form a valid >> followed by a standalone > lexical error.
 - Current main already contains the ASCII digit Integer expectation from cc501cc06aac1b2bc1f118a45d249089922bf1ad; reported byte-38/39 Name failures indicate the tested local source did not include that change.
 - Test commit: b3d59fccf31f95e2bc7010d65c8b97a225bc83b8. Await local full-suite result. CI ignored.
+
+
+## 2026-12-24 — Increment 3562 verified; Increment 3563 opened
+- User reported `go test ./... -count=1 -v -timeout 300s` passed after synchronizing `main`; accepted without rerunning.
+- This validates corrected top-level decimal digit expectations, the `>>>` delimiter truncation/recovery test, and both Ghostscript 10.05.1 BOS reference vectors in the complete suite.
+- No production Lexer/Parser changes were needed for Increment 3562. CI ignored.
+- Opened Increment 3563 to acquire a native external BOS-containing PS/EPS document for CORPUS-03. Initial GitHub searches for `setobjectformat writeobject`, BOS/PostScript fixtures and byte signatures returned implementation/highlighting sources, not a qualifying document with verified provenance and license.
+- BOS-10/CORPUS-03 remain open. Ghostscript-generated 74-byte vectors are cross-implementation references only, not real-world corpus evidence.
