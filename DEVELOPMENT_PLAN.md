@@ -23502,3 +23502,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Execute all six Tier-1 mutation fuzz campaigns separately; seed execution is not mutation fuzzing.
 - A local checkout attempt could not resolve `github.com`; do not fabricate coverage numbers or treat CI as evidence.
 - **Status: GO TEST SUITE VERIFIED / COVERAGE AND MUTATION FUZZ PENDING / 90%.** CI ignored.
+
+## Increment 3664 — repeated full-suite validation checkpoint
+- [x] User reports `go test ./... -json -timeout=300s` passed again; accept the report without rerunning the command.
+- [x] Keep the coverage acceptance criterion unchanged: actual `./coverage.sh` output is still required to claim Lexer and Parser each reach 100.0%.
+- [x] Keep all six Tier-1 mutation campaigns open; ordinary tests only exercise their seed corpora.
+- [ ] Next implementation-driving evidence: execute `./coverage.sh` on the exact main revision and use its uncovered function/source-block report to add focused cases in existing test files.
+- **Status: FULL GO TEST SUITE RECONFIRMED BY USER / COVERAGE MEASUREMENT PENDING / 90%.** CI ignored.
