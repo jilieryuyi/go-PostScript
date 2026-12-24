@@ -23105,8 +23105,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Cover malformed payload types and structurally invalid atom tokens.
 - [x] Assert object kind, payload, executable attribute, and failure atomicity.
 - [x] Reuse object/object_test.go; no production change or new test file.
-- [ ] Await user-reported `go test ./... -json -timeout=300s`.
-- **Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.**
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on current main.
+- **Status: VERIFIED / 100%. CI ignored.**
 
 
 ## Increment 3624 — Composite parser-node token conversion matrix
@@ -23115,9 +23115,9 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Assert composite object kinds, child counts, source spans, and procedure identity semantics.
 - [x] Add negative cases for every composite node kind paired with an incompatible token kind; assert conversion fails without returning a partial Program.
 - [x] Keep all tests in the existing object module test file; no production changes and no new test file.
-- [ ] Await user-reported full `go test ./... -json -timeout=300s` result; mark VERIFIED only after a clean run against current main. Ignore CI.
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on current main.
 - Plan archive: `docs/plans/2026-12-24-object-composite-token-conversion-matrix-increment-3624.md`.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- **Status: VERIFIED / 100%. CI ignored.**
 
 
 ## Increment 3625 — Malformed BOS array-reference conversion metadata
