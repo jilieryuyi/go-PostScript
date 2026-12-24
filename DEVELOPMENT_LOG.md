@@ -14685,4 +14685,4 @@
 - Added six permutation cases covering every nesting order of Array, Procedure, and Dictionary in the one-object scanner.
 - Asserts exact token order and zero-width synthetic EOF at the matching composite boundary, before trailing bytes.
 - Reused `vm/vm_test.go`; no production change and no new test file. Plan: docs/plans/2026-12-24-vm-mixed-composite-nesting-orders-increment-3644.md.
-- Increment 3644 is IMPLEMENTED / VALIDATION PENDING / 90%; CI ignored.
+- User reports the full Go test suite passed; Increment 3644 is VERIFIED / 100%. CI ignored.
