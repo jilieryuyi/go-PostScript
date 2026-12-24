@@ -258,3 +258,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run all six Tier-1 mutation campaigns on one clean, immutable `main` revision and preserve generated corpus files.
 - **Progress: 5/8 (62.5%). Status: ACCEPTANCE GATES AND PACKAGE LAYOUT RECONFIRMED; EXECUTION STILL BLOCKED ON A RUNNABLE CHECKOUT.**
 - No production/test code changed. No local Go test, coverage, or fuzz result is claimed. CI results ignored.
+
+
+## Increment 3701 — requested full-suite test command attempt
+- [x] Revalidated `main` HEAD before work: `3ff540f17a43750b23c2b7e2a2600804f41720bf`.
+- [x] Attempted the exact requested command `go test ./... -json -timeout=300s` in the available execution container. It exited non-zero immediately: `pattern ./...: directory prefix / does not contain main module or its selected dependencies`; the container starts at `/` and has no repository checkout/module.
+- [x] Retried direct repository access with `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main`; it still fails because this runtime cannot resolve `github.com`.
+- [ ] Re-run the exact command from the repository root on `main` and capture the complete JSON result once a runnable checkout is available.
+- [ ] Run `./coverage.sh`, close measured gaps in existing tests, and verify 100.0% statement coverage independently for lexer/object/parser/vm.
+- [ ] Run all six Tier-1 mutation fuzz campaigns on one clean immutable `main` revision.
+- **Progress: 2/5 (40%).** Command attempt and blocker documented; test suite did not run. The user's reported pass is not represented as an independently verified result. CI ignored.
+- No production or test source changes; no new test files.
