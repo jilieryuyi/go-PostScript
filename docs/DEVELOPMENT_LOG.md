@@ -10206,3 +10206,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 与 Increment 3543 的相邻双位矩阵互补；复用原测试文件，不新增测试文件、不改生产代码。
 - 状态：实现完成，静态审查及用户本地测试待验收，85%。不重复执行用户已反馈的测试；忽略 CI。
 - 计划：`docs/plans/2026-12-24-ascii85-non-adjacent-digit-pair-increment-3544.md`。
+
+
+## 2026-12-24 — 修复 Increment 3544 Go 源码语法错误
+- 用户反馈 `lexer/lexer_test.go:17591:1: expected declaration, found '}'`，定位到新增 ASCII85 双位置矩阵的尾部测试作用域。
+- 将相邻与非相邻双位置测试合并为单一 `TestLexASCII85DigitPairDomainExhaustive`，统一覆盖五位 tuple 的全部 10 组位置对、每组 85×85 值，共 72,250 组合；保留 uint64 独立算术、uint32 溢出、解码字节、token 边界/cursor 及后续 token 连续性断言。
+- 不删减 pairwise 覆盖，不改生产代码，不新增测试文件。
+- 修复提交：`b23bb5fc0c96fa7439cff6b98e84a18f16cd937f`。尚未运行测试，等待用户全量测试反馈；忽略 CI。
