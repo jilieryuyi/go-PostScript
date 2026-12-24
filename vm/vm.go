@@ -17,11 +17,11 @@ var (
 
 	// PostScript language-level error sentinels. Operators should wrap these
 	// with contextual details so callers can classify them with errors.Is.
-	ErrTypeCheck     = errors.New("vm: typecheck")
-	ErrRangeCheck    = errors.New("vm: rangecheck")
-	ErrInvalidAccess = errors.New("vm: invalidaccess")
-	ErrInvalidExit   = errors.New("vm: invalidexit")
-	ErrDictFull      = errors.New("vm: dictfull")
+	ErrTypeCheck       = errors.New("vm: typecheck")
+	ErrRangeCheck      = errors.New("vm: rangecheck")
+	ErrInvalidAccess   = errors.New("vm: invalidaccess")
+	ErrInvalidExit     = errors.New("vm: invalidexit")
+	ErrDictFull        = errors.New("vm: dictfull")
 	ErrUndefinedResult = errors.New("vm: undefinedresult")
 	ErrUnmatchedMark   = errors.New("vm: unmatchedmark")
 )
