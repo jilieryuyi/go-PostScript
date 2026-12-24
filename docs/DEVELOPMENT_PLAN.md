@@ -10293,3 +10293,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Assert payload lengths, reserved-field diagnostics, unsigned system-name index, and non-literal Type 6 semantics.
 - [ ] Await user-reported local full-suite validation; do not use CI results.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%.**
+
+
+## Increment 3514 — BOS immediately-evaluated name length boundaries
+- [x] User reported latest main full suite passed; no repeat execution.
+- **Status: VERIFIED / 100%.**
+
+## Increment 3515 — Exhaustive BOS immediately-evaluated name length domain
+- [x] Add exhaustive signed 16-bit Type 6 name-length coverage to existing `lexer/lexer_test.go`.
+- [x] Enumerate all 65,536 field values for BOS token types 128–131 (262,144 combinations).
+- [x] Assert positive character-data lengths, -1 unsigned non-literal system-name index, and rejection of zero and all other negative values.
+- [ ] Await user-reported local full-suite validation; do not use CI results.
+- **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%.**
