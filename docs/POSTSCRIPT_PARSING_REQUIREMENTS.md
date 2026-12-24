@@ -247,3 +247,11 @@ Implementation/test references below are verified against the current main-branc
 ## User validation acceptance — Increment 3524
 - User-reported full local Go test suite passed; Increment 3524 accepted.
 - No rerun; CI ignored.
+
+
+## Increment 3526 — BOS Array offset byte lanes
+- Tests every byte value in each 32-bit offset byte lane for non-empty Array references across all four BOS encodings.
+- Checks alignment error precedence, aligned out-of-range rejection, valid zero-offset self-reference, error position, and cursor rollback.
+- Await user local full-suite validation. No Go tests run; CI ignored.
+- Code commit: `caf7b8619324a38deb180354fcb3d197e96673bd`.
+- Plan: `docs/plans/2026-12-24-bos-array-offset-byte-lanes-increment-3526.md`.
