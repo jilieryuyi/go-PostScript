@@ -15290,3 +15290,13 @@ The initial inventory note overstated the object package production-file count. 
 - No runnable checkout or measured coverprofile is available in this session. Therefore no Go tests, coverage command, or fuzz campaign was executed; no coverage percentage or runtime pass is claimed.
 - No production/test source change and no new test file. The next actionable step remains obtaining a runnable checkout, then using the four real uncovered-block reports to add focused cases only to the existing package test files.
 - CI ignored.
+
+
+## 2026-12-25 — Increment 3728: execution-path retry
+- Reconciled current `main` before this increment: `11d11fe48f7d1f82389a6d6d26d3071848562a1a`.
+- Confirmed repository metadata: default branch is `main`, repository is not archived, and the connected GitHub identity has push permission.
+- Re-attempted a shallow clone of `https://github.com/jilieryuyi/go-PostScript.git` into the execution container. The attempt failed before transfer because the container could not resolve `github.com` (DNS resolution failure).
+- Re-read `fuzz-tier1.sh`: it correctly requires a clean `main` checkout, pins all six campaigns to one immutable HEAD, checks target discovery before running, and preserves only lexer/parser fuzz corpus outputs. Do not execute it without that checkout.
+- Re-read the current plan/status and retained the seven existing package test files; no extra test files created.
+- No Go test, coverage profile, or fuzz campaign ran. No runtime pass or coverage percentage is claimed. CI/workflow results remain ignored.
+- No production or test source changes. The exact next prerequisite is a reachable GitHub clone/DNS path or a provided checkout; once available, run the full JSON test command and `./coverage.sh` on the same main SHA, then add tests only for measured uncovered blocks.
