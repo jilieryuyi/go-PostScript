@@ -11183,3 +11183,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Literal-string fixture correction is committed on main: backslash+`n`/`r` are data escapes; backslash+physical LF/CR/CRLF are line continuations.
 - The previous failing fixture used `\r` (letter r) where a physical CR byte was intended. Both affected consolidated lexer test groups now express the intended source bytes.
 - Await user local full-suite feedback. CI ignored. Do not mark VERIFIED until the local test result is reported.
+
+
+## Increment 3544 — STATUS UPDATE
+- Fixed stale literal-string tests in existing `lexer/lexer_test.go`.
+- Distinguishes backslash-letter `n`/`r` data escapes from physical LF/CR/CRLF line continuations.
+- Corrected raw-CR normalization expectation in `TestLexEveryStringEscape` (CR normalizes to LF in literal strings).
+- No production code change; no new test file.
+- Latest main test result is pending user report. CI ignored.
