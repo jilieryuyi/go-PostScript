@@ -16,10 +16,19 @@
 - 测试追加到现有 vm/vm_test.go。
 
 ## 验收
-- [ ] 新 sentinel 可通过 errors.Is 匹配。
-- [ ] 分类器映射准确且不依赖错误文本。
-- [ ] RuntimeError 包装后的 sentinel 仍能分类。
-- [ ] ErrExecutionLimit 与任意未知错误明确不分类。
-- [ ] 用户反馈全量 Go 测试通过。
+- [x] 新 sentinel 可通过 errors.Is 匹配。
+- [x] 分类器映射准确且不依赖错误文本。
+- [x] RuntimeError 包装后的 sentinel 仍能分类。
+- [x] ErrExecutionLimit 与任意未知错误明确不分类。
+- [ ] 用户反馈本轮全量 Go 测试通过。
 
-**状态：PLANNED / 0%。**
+## 实施记录
+
+- [x] 在 vm/vm.go 增加 ErrTypeCheck、ErrRangeCheck、ErrInvalidAccess、ErrInvalidExit、ErrDictFull。
+- [x] 在 vm/execution.go 增加 PostScriptErrorName(error) (string, bool)，使用 errors.Is 分类。
+- [x] 映射 undefined、stackunderflow、stackoverflow、typecheck、rangecheck、invalidaccess、invalidexit、dictfull。
+- [x] RuntimeError 包装错误可穿透分类；ErrExecutionLimit、文本相似错误、未知 callback error、nil 明确不分类。
+- [x] 在既有 vm/vm_test.go 集中增加表驱动测试；未新增测试文件。
+- [ ] 用户反馈本轮全量 Go 测试通过。
+
+**状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 85%）。**
