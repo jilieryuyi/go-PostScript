@@ -14643,3 +14643,10 @@
 - Covers ReadWrite, ReadOnly, ExecuteOnly, and NoAccess constructor modes, permission checks, shared caller-owned storage, and invalid access rejection.
 - No production code changes and no new test files.
 - Increment 3631 status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
+
+
+## 2026-12-24 — Increment 3631–3640 validation feedback
+- User reports `go test ./... -json -timeout=300s` passed completely on current main.
+- Marked Increment 3631 and Increment 3640 VERIFIED / 100%; CI ignored.
+- Increment 3640's exhaustive access restriction matrix exercises all 25 mode transitions and validates read, write, and execute permission monotonicity.
+- Existing object module test file reused; no new test file.
