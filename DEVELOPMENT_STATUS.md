@@ -11017,3 +11017,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - **Status:** IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.
 - **Scope:** Existing `lexer/lexer_test.go` test only; no production code and no new test file.
 - **Next:** Await user local `go test ./... -count=1 -v -timeout 300s` feedback. CI results are ignored.
+
+
+## Increment 3529 — BOS real Value byte-lane coverage
+- **Status:** IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.
+- **Scope:** Existing `lexer/lexer_test.go` only; no production code and no new test file.
+- **Next:** Await user local `go test ./... -count=1 -v -timeout 300s` feedback. CI results are ignored.
