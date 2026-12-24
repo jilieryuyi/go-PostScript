@@ -10679,3 +10679,4 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - State: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%.
 
 - Increment 3489 后续验收修复：补齐 `vm/vm_test.go` 中 Fatalf 的 index 格式参数（提交 `94aab42`），解决 go vet 构建阻断；等待用户重跑全量测试。
+- vet 反馈复现后进一步简化 `vm/vm_test.go` operand 失败诊断，移除 `%d` 和索引参数，保证格式串与实参一一对应；提交 `0c2e2ae`，待重新验收。
