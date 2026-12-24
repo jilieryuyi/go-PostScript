@@ -14152,3 +14152,9 @@
 - Production code unchanged; existing lexer/lexer_test.go reused; no new files.
 - Commit: cc501cc06aac1b2bc1f118a45d249089922bf1ad.
 - Await user local go test ./... -count=1 -v -timeout 300s. CI ignored.
+
+
+### Increment 3562 follow-up — delimiter test oracle
+- Corrected the triple-greater-than input from four greater-than bytes to three. Four greater-than bytes form two valid adjacent >> tokens; three bytes form a valid >> followed by a standalone > lexical error.
+- Current main already contains the ASCII digit Integer expectation from cc501cc06aac1b2bc1f118a45d249089922bf1ad; reported byte-38/39 Name failures indicate the tested local source did not include that change.
+- Test commit: b3d59fccf31f95e2bc7010d65c8b97a225bc83b8. Await local full-suite result. CI ignored.
