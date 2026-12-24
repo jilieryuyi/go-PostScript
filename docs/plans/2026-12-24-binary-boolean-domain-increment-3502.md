@@ -16,10 +16,10 @@
 - [x] 对 2–255 验证 Next()/All() 的错误类别、消息、位置和 cursor 一致性。
 - [x] 需求矩阵新增 BT-13；无生产代码修改、无新增测试文件、无新增依赖。
 
-## 待完成
+## 验收结果
 
-- [ ] 等待用户本地 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行用户已报告通过的测试，不参考 CI。
-- [ ] 通过后将 BT-13 标记 verified，继续检查 binary string length encoding 与所有边界长度组合。
+- [x] 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；type 141 全部 256 个 payload 值的正反向断言通过。
+- [x] BT-13 已标记 verified；无生产代码修改、无新增测试文件。
 
 ## 验收标准
 
