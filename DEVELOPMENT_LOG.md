@@ -14616,3 +14616,12 @@
 - Covers distinct BOS array reference offsets and lengths within one owning sequence, asserting distinct runtime identities and independent contents.
 - No production changes and no new test files.
 - Increment 3628 status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
+
+
+## 2026-12-24 — Increment 3628 verified; Increment 3629 added
+
+- User reports go test ./... -json -timeout=300s passed completely on current main; Increment 3628 marked VERIFIED / 100%.
+- Added TestConvertBOSArrayIdentityIncludesOwningSequence to existing object/object_test.go.
+- Verifies that same offset/length coordinates under distinct BOS sequence owners do not alias and retain independent values.
+- No production code changes and no new test files.
+- Increment 3629 status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
