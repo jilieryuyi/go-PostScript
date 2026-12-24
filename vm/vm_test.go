@@ -32850,7 +32850,7 @@ func TestTokenStringBinaryTokenAfterFormFeedCommentPreservesDelimiter(t *testing
 	// A binary token following a Form Feed-terminated comment must remain
 	// opaque to the ASCII token-delimiter consumption rule. The closing
 	// delimiter is the first byte of the remainder, not part of the token.
-	source := append([]byte("% comment\\f"), 132, 0, 0, 0, 42, ']', 't', 'a', 'i', 'l')
+	source := append([]byte("% comment\f"), 132, 0, 0, 0, 42, ']', 't', 'a', 'i', 'l')
 	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString(source)}); err != nil {
 		t.Fatal(err)
 	}
