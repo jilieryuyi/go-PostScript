@@ -765,7 +765,7 @@ func binaryNumeric(context *ExecutionContext, operation string, integerResult bo
 		result = l * r
 	case "div":
 		if r == 0 {
-			return fmt.Errorf("vm: division by zero")
+			return postScriptLanguageError(ErrUndefinedResult, "vm: division by zero")
 		}
 		result = l / r
 	default:
@@ -4557,7 +4557,7 @@ func integerDivisionOperator(c *ExecutionContext, operator string) error {
 		return err
 	}
 	if right == 0 {
-		return fmt.Errorf("vm: %s division by zero", operator)
+		return postScriptLanguageError(ErrUndefinedResult, fmt.Sprintf("vm: %s division by zero", operator))
 	}
 	var result int64
 	if operator == "idiv" {
