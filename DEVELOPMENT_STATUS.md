@@ -11424,3 +11424,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ### Increment 3563 search update
 - Extended the search to official Ghostscript source/docs and PLRM Third Edition §3.14. Found BOS writer/scanner implementation references but no independently authored, redistributable native-BOS PS/EPS document.
 - PLRM's machine-generation/archival guidance explains the likely scarcity; it does not satisfy CORPUS-03. Search remains open; no corpus fixture added.
+
+
+## Increment 3563 — SEARCH PASS COMPLETED / EVIDENCE GAP OPEN
+- User reports latest-main full `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- Completed the initial provenance-aware search across GitHub source/code, public PostScript interpreter documentation, Ghostscript and PLRM binary-encoding references.
+- No admissible native BOS-bearing external PS/EPS document with inspectable bytes and verifiable redistribution license was found. This is not proof none exists.
+- CORPUS-03/BOS-10 remain open; generated Ghostscript reference vectors are not corpus evidence.
+
+## Increment 3564 — IN PROGRESS
+- Opened PLRM §3.14.2 semantic-boundary audit: direct-file immediate execution vs deferred procedure contents vs `token` operator data result.
+- Static inventory found existing coverage in `TestInterpreterExecutesBOSAtTopLevelAndDefersInsideProcedure`, `TestTokenFileOperatorBinaryObjectSequenceBoundaries`, and extensive Lexer/Parser BOS type/attribute/tag/reference tests.
+- Next: reconcile those tests with PLRM requirements and identify only genuine omissions. No code change or new test has been justified yet.
