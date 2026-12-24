@@ -206,3 +206,9 @@
 - Increment 3518 covers every 16-bit extended-header top-level count field value for all four BOS encodings. The generated sequence contains one record: count 1 must decode; count 0 and counts 2–65535 must produce the corresponding lexical error.
 - This exhaustively validates field interpretation and count-vs-record bounds; it does not claim to materialize valid sequences for every count value.
 - Code commit: `4eff4b0bd3164a7ef6c7873bc0b359e92b74c9c2`. Validation pending.
+
+
+## 2026-12-24 — BOS count-domain regression correction
+- Corrected Increment 3517's test expectation to include the EOF token returned by `All()`. The failure was test-only, not a decoder defect.
+- Fix commit: `e1321b6bcb6d77fe7fbe5ca295f4cbb6a0b88fe8`.
+- Increment 3517 and Increment 3518 require fresh user local full-suite validation; no overall 100% conformance claim.
