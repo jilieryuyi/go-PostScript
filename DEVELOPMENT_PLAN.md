@@ -23194,3 +23194,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported full go test ./... -json -timeout=300s result for this main revision; ignore CI.
 - Plan archive: docs/plans/2026-12-24-object-array-view-access-modes-increment-3631.md.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+## Increment 3641 — PostScript token delimiter byte domain
+- [x] Add exhaustive coverage for all byte values accepted/rejected by `isPostScriptTokenDelimiter`.
+- [x] Verify PostScript whitespace and ASCII delimiter punctuation.
+- [x] Verify Binary Token introducers 0x80–0x9f are delimiters while other high bytes remain ordinary data.
+- [x] Reuse `vm/vm_test.go`; no new test file and no production change.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
+- Plan archive: docs/plans/2026-12-24-vm-token-delimiter-byte-domain-increment-3641.md.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
