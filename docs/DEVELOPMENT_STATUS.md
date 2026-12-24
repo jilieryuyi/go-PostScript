@@ -11103,3 +11103,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] User reports `go test ./... -json -timeout=300s`: all tests passed.
 - Evidence classification: user-reported full-suite result; no local execution claim.
 - Coverage remains unmeasured for Lexer/Object/Parser/VM. Six Tier-1 mutation fuzz campaigns remain unexecuted. CI ignored.
+
+
+### Regression checkpoint — 2026-12-25 (repeat user report)
+- [x] User reports `go test ./... -json -timeout=300s`: all tests passed.
+- [x] Current `coverage.sh` rechecked; four implementation packages each have an independent 100.0% statement-coverage gate.
+- [ ] Coverage script and six Tier-1 fuzz campaigns still require actual execution; current runtime cannot clone the repository due GitHub DNS failure.
+- **Coverage: UNMEASURED.** Full-suite result is user-reported, not independently rerun. CI ignored.
