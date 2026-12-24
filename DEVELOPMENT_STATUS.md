@@ -10520,3 +10520,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - object.atomKind 的 BooleanKind 映射仅处理 lexer.Boolean（二进制 Boolean token 路径仍有效）；生产代码无需修改。
 - 已再次核验 main 分支 vm/vm_test.go 的重复 helper 已不存在，当前只有一个 helper 定义；此前编译错误为旧版本诊断。
 - 等待用户本地全量 Go 测试反馈；CI 忽略。
+
+
+## Increment 3464 follow-up — overflow recovery true-name expectation
+- **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。**
+- lexer/lexer_test.go 中 CRLF numeric-overflow recovery 用例不再把 ASCII `true` 当作 Boolean token；期望改为 Name + string "true"，并更正用例名。偏移、行列和游标断言保持不变。
+- 已核对 object/object_test.go 当前 main 已期待 NameKind，并检查 true 的 executable 属性；用户报出的 want boolean 是旧版测试代码。VM helper 当前 main 也只有一个定义。
+- 等待用户同步最新 main 后重新运行全量测试；CI 忽略。
