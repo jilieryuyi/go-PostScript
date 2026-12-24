@@ -11733,3 +11733,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - No production code or new test file.
 - Plan: docs/plans/2026-12-24-parser-special-homogeneous-real-values-increment-3620.md.
 - Status: IMPLEMENTED / 90%; validation pending. CI ignored.
+
+
+## Increment 3620 validation feedback
+- User reports `go test ./... -json -timeout=300s` passed completely for the Increment 3620 revision.
+- Increment 3620 is recorded VERIFIED / 100% based on user feedback. CI ignored.
+
+## Increment 3621 — Homogeneous-number-array finite-real validation
+- Corrected the prior special-value test to match the parser's existing finite-real contract: NaN and positive/negative infinity are rejected; positive and negative zero remain valid and retain their sign bits.
+- Extended the existing invalid homogeneous-array element table and kept all coverage in parser/parser_test.go.
+- No production code change and no new test file.
+- Plan: docs/plans/2026-12-24-parser-homogeneous-finite-real-validation-increment-3621.md.
+- Status: IMPLEMENTED / 90%; awaiting fresh local Go test feedback. CI ignored.
