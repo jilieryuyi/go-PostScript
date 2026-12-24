@@ -15436,3 +15436,12 @@ The initial inventory note overstated the object package production-file count. 
 - Reaffirmed the evidence-first sequence: execute `coverage.sh` on exact main; use real uncovered blocks to guide additions to the existing seven test files; require 100.0% for lexer, object, parser, and vm; then execute the six Tier-1 fuzz campaigns.
 - Did not repeat the same shallow-clone request after the preceding GitHub DNS failure. No local checkout and no remote Go execution facility are available through the connected GitHub tools.
 - No production/test changes and no added test files. Coverage and fuzz remain unverified. CI ignored.
+
+
+## 2026-12-25 — Increment 3743: full-suite regression checkpoint
+- Reconciled `main` at `97a9cd4d1315894b0c04267635497304afbd448b`.
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing. This is user-reported evidence; no independent Go execution is claimed.
+- Re-read `coverage.sh`: it runs the full suite and independently requires exactly 100.0% statement coverage for lexer, object, parser, and vm, with uncovered-function/source-block diagnostics.
+- Re-read `fuzz-tier1.sh`: six lexer/parser targets are preflighted and run sequentially against one clean, pinned `main` revision; discovered corpus files are preserved.
+- No executable exact-main checkout or remote Go command runner is available through the connected GitHub operations, so package coverage and fuzz campaigns remain unmeasured here.
+- No production/test changes and no test files added. Next action is an exact-revision local `./coverage.sh` run, profile-driven closure in existing tests, then Tier-1 fuzzing. CI ignored.
