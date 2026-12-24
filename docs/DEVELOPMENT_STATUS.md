@@ -10886,3 +10886,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] User-reported local full-suite command passed.
 - [x] Increment 3524 (BOS Integer reserved Length field domain) accepted.
 - [x] No rerun; CI ignored.
+
+
+## Increment 3526 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added byte-lane exhaustive 32-bit offset checks for non-empty BOS Array references across four encodings.
+- [x] Every byte value in each of four lanes; additional alignment, high-bit, and maximum-value patterns.
+- [x] Checks offset-zero valid self-reference, alignment error precedence, aligned out-of-range error, position, and cursor rollback.
+- [x] Existing lexer test file reused; no production changes or new test file.
+- [ ] Await user local full-suite validation; no rerun. CI ignored.
+- Completion: implementation and static review 100%; overall increment 85%.
+- Code commit: `caf7b8619324a38deb180354fcb3d197e96673bd`.
+- Plan: `docs/plans/2026-12-24-bos-array-offset-byte-lanes-increment-3526.md`.
