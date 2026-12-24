@@ -22299,3 +22299,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / LOCAL VALIDATION PENDING.**
 - Next: continue the PLRM §3.2 lexical inventory with escaped delimiter/unknown escape sequence interactions and string nesting/source-position boundary reconciliation; only patch production code for a reproducible normative mismatch.
 - Plan archive: docs/plans/2026-12-24-literal-string-escape-byte-domain-increment-3560.md.
+
+
+### Increment 3560 audit correction
+- [x] Cross-checked the proposed byte-domain/octal/continuation cases against the existing consolidated Lexer tests.
+- [x] Confirmed existing TestLexStringEscapesEveryFollowingByte already covers all 256 followers, including delimiter bytes, unknown escapes, octal-leading bytes, and LF/CR continuation.
+- [x] Confirmed TestLexStringOctalEscapesExhaustive covers all 512 three-digit octal values, TestLexStringOctalEscapeConsumesAtMostThreeDigits covers 1–4 digit boundaries and 0xff, and TestLexStringLineContinuationPreservesSourcePositions covers LF/CR/CRLF and CRLF-followed-by-LF.
+- [x] Removed the temporary duplicate test additions; no test or production code change remains from this audit.
+- **Final status: VERIFIED BY STATIC TRACEABILITY / NO REDUNDANT TESTS ADDED.** Local test result remains governed by the user's prior latest-main full-suite feedback; CI ignored.
+- Next: proceed to the next uncovered PLRM lexical requirement rather than expanding already-complete string escape tests.
