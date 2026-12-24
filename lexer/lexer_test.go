@@ -17999,8 +17999,9 @@ func TestLexDecimalIntegerFloat64OverflowMidpoint(t *testing.T) {
 			if err != nil {
 				t.Fatalf("All() for %q: %v", tt.source, err)
 			}
-			if len(tokens) != 3 || tokens[0].Kind != Real ||
-				math.Float64bits(tokens[0].Value.(float64)) != tt.wantBits ||
+			got, isReal := tokens[0].Value.(float64)
+			if len(tokens) != 3 || tokens[0].Kind != Real || !isReal ||
+				math.Float64bits(got) != tt.wantBits ||
 				tokens[0].Text != tt.source || tokens[0].Start.Offset != 0 ||
 				tokens[0].End.Offset != len(tt.source) ||
 				tokens[1].Kind != Integer || tokens[1].Value != int64(5) ||
