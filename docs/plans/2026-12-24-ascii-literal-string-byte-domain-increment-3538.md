@@ -13,7 +13,7 @@ Extend language-level lexical conformance beyond Binary Tokens by auditing the P
 ## Acceptance
 - [ ] All 256 byte values have explicit expected decoded semantics.
 - [ ] Token raw text and source positions are verified.
-- [ ] Existing local full-suite test feedback is recorded; no duplicate execution.
+- [x] User-reported latest-main full-suite test passed; no duplicate execution.
 - [ ] No CI results are used.
 - [ ] Overall LanguageLevel 3 conformance remains open pending remaining syntax, parser, corpus and normative audits.
 
@@ -25,5 +25,5 @@ Work directly on `main`; consolidate Lexer tests in `lexer/lexer_test.go`; avoid
 - [x] Encoded literal delimiters and backslash according to PostScript string syntax.
 - [x] Asserted CR/LF normalization, decoded payload, raw token text, source span and EOF.
 - [x] No production change and no new test file.
-- [ ] Await user local full-suite validation.
-- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
+- [x] User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- **Status: VERIFIED / 100% for this increment's defined scope.**
