@@ -10996,3 +10996,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Await user full-suite feedback; validation pending.
 - Test commits: `b006b02d5c6535a39ef227d141529ec25daa4661`, `4c5bdf26a7a11719e235f095529ab1ed43d973cf`.
 - Matrix commit: `c86a41dddd3fa32a4d954c99155cb610e858e385`.
+## User validation — BOS increments 3510–3511
+- [x] Latest-main full `go test ./... -count=1 -v -timeout 300s` reported passed by user; no duplicate execution.
+- [x] Increment 3510: BOS object type byte domain VERIFIED / 100% for 1,024 combinations.
+- [x] Increment 3511: BOS real scale field VERIFIED / 100% for 262,144 combinations.
+
+## Increment 3512 — BOS string character-data length domain
+- [x] Added exhaustive test for all 65,536 unsigned 16-bit string lengths across four BOS encodings.
+- [x] Zero-length string disregards offset; non-empty lengths verify exact decoded bytes up to 65,535.
+- [ ] Await user full-suite feedback; no local Go tests run for this increment.
+- **IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.** Test commits `c3e284c46fe8f16e445d3dd052704fc487352994`, `8df1611328fffd30aab2f7837f0c8e98931259f9`.
