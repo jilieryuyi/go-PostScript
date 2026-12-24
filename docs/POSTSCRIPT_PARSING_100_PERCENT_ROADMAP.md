@@ -309,3 +309,12 @@
 ## 2026-12-24 — User validation accepted for BOS Increment 3524
 - User reported the full local Go test command passed.
 - Increment 3524 (BOS Integer reserved Length field domain) marked locally validated. No rerun; CI ignored.
+
+
+## 2026-12-24 — Increment 3526 BOS Array offset byte lanes
+- Added byte-lane exhaustive 32-bit offset tests for non-empty Array references across all four BOS encodings.
+- Distinguishes unaligned offsets from aligned but out-of-range references, and verifies the valid zero-offset self-reference.
+- Checks LexError type, error position, and cursor rollback. Reuses the existing lexer test file; no production changes or new test file.
+- Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%. No Go tests run; await user feedback. CI ignored.
+- Code commit: `caf7b8619324a38deb180354fcb3d197e96673bd`.
+- Plan: `docs/plans/2026-12-24-bos-array-offset-byte-lanes-increment-3526.md`.
