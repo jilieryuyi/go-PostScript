@@ -11125,3 +11125,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Checks decoded payload, raw token text, source span/cursor, following integer and EOF.
 - No production change and no new test file. Await user local full-suite feedback; CI ignored.
 - Plan: `docs/plans/2026-12-24-ascii85-payload-byte-domain-increment-3540.md`.
+
+## Increment 3539 validation correction
+- A subsequent user-reported full-suite run exposed two high-nibble test-fixture assumptions: byte 0x3c starts the composite dictionary delimiter `<<`, and byte 0x7e starts the ASCII85 introducer `<~`; neither reaches hexadecimal-nibble validation.
+- Corrected the existing exhaustive test to assert the actual composite-token dispatch behavior for both cases. This is a test-only correction; no production lexer behavior changed.
+- Increment 3539 validation is reopened and awaits a fresh user local full-suite pass. Increment 3540 also remains validation pending.
+- CI ignored.
