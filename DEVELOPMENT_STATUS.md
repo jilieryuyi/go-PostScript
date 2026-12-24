@@ -12277,3 +12277,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Validate shell syntax and execute all six Tier-1 campaigns on a clean Go-enabled checkout.
 - [ ] Run `./coverage.sh` and record measured coverage and uncovered source ranges.
 - **Status: BRANCH CONTINUITY GUARD IMPLEMENTED / EXECUTION EVIDENCE PENDING / 88%.** No runtime shell, fuzz, or coverage execution is claimed. CI ignored.
+
+
+## Increment 3676 — dictionary accessor documentation correction
+- [x] Accepted user-reported `go test ./... -json -timeout=300s` success as the current full-suite checkpoint.
+- [x] Static source review found and corrected the mismatched GoDoc on `Dictionary.Access` and `Dictionary.Capacity`.
+- [ ] Run `go test ./...` and `go vet ./object` on a Go-enabled checkout.
+- [ ] Run `./coverage.sh` and use measured uncovered source ranges for targeted tests.
+- [ ] Execute all six Tier-1 fuzz campaigns.
+- **Status: API DOCUMENTATION CORRECTED / TEST AND COVERAGE EVIDENCE PENDING.** No local command execution is claimed. CI ignored.
