@@ -10928,3 +10928,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 无生产代码改动、无新增测试文件、无新增依赖。
 - [ ] 等待用户最新 main 全量测试反馈；不重复执行已反馈通过的测试，忽略 CI。
 - Plan: `docs/plans/2026-12-24-binary-int32-sampling-increment-3506.md`。
+
+
+## Increment 3505 follow-up — EOF assertion correction
+- [x] 修正 `TestLexBinaryIntegerPayloadDomainsExhaustive`：`Lexer.All()` 返回序列包含显式 EOF，因此完整流应为 binary integer、trailing ASCII integer、EOF 三个 token。
+- [x] 保留所有 131,328 个 payload 的原有穷举和数值/offset/连续性断言，并显式断言 EOF。
+- [x] 同步修正 Increment 3506 int32 样本测试的 All() token 数量断言。
+- [ ] 等待用户重新反馈最新 main 全量测试结果；本轮未执行 Go 测试。
+- 修复提交：`c059928058b574313adf4ed919b56f781e15e9bc`。
