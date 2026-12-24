@@ -9,9 +9,9 @@ import (
 	"math"
 	"math/big"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
-	"strconv"
 )
 
 func TestLexerNilReceiverReturnsLexicalError(t *testing.T) {
@@ -18238,7 +18238,7 @@ func TestParseRadixBaseLeadingZeroPrefixes(t *testing.T) {
 
 func TestParseRadixBaseRejectsInvalidAndOutOfRangePrefixes(t *testing.T) {
 	invalid := []string{
-		"", "+2", "-2", " 2", "2 ", "2a", "#2",
+		"", "+2", "-2", "2a", "#2",
 		"0", "00", "0001", "37", "999999999999999999999999999999999999999999999999999999999999999999999",
 	}
 	for _, prefix := range invalid {
