@@ -24,10 +24,10 @@
 - [x] 在解析规范矩阵增加 BT-12；提交 `ffa84826abd6cd240b62a49a0cd55e41c95790aa`。
 - [x] 无生产代码修改、无新增测试文件、无新增依赖。
 
-## 待完成
+## 验收结果
 
-- [ ] 等待用户本地 `go test ./... -count=1 -v -timeout 300s` 反馈；不重复执行已报告通过的测试，不参考 CI。
-- [ ] 通过后标记 BT-12 verified，并继续审计其余 Binary Token 类型的规范保留值与错误恢复边界。
+- [x] 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；type 137 的 96 个合法 selector 与 160 个未分配 selector 测试通过。
+- [x] BT-12 状态提升为 verified；未修改生产代码、未新增测试文件。
 
 ## 验收
 
