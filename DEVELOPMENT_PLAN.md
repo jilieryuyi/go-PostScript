@@ -23552,3 +23552,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Add focused tests only for measured uncovered source blocks, in existing module test files.
 - [ ] Revalidate package coverage and the full Go test suite; ignore CI outcomes.
 - **Status: BLOCKED ON COVERAGE MEASUREMENT / 80%.** Full-suite success does not establish statement coverage; do not infer percentages or guess tests.
+
+
+## Increment 3671 — all language package coverage gate
+- [x] Expand the independent statement-coverage acceptance gate to all implementation packages: Lexer, Object, Parser, and VM.
+- [x] Retain uncached package test runs, the exact 100.0% threshold, function-level diagnostics, and uncovered source-block ranges.
+- [x] Preserve existing consolidated package test files; no new test file added.
+- [ ] Validate shell syntax and obtain actual four-package coverage output on a Go-enabled checkout.
+- [ ] Add focused tests for measured uncovered statements in existing test files and rerun the full suite.
+- Plan archive: `docs/plans/2026-12-25-all-language-packages-coverage-increment-3671.md`.
+- **Status: GATE EXPANDED / COVERAGE MEASUREMENT PENDING / 70%.** User-reported full-suite success is accepted; it does not establish package coverage. CI ignored.
