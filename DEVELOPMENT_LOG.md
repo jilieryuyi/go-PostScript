@@ -14249,3 +14249,11 @@
 - Added an explicit fuzz invariant: if a multi-object root's first record has a nonzero second byte, decoding must return the specific unused-Tag diagnostic. This strengthens the fuzz target beyond its prior generic successful-decode graph checks.
 - Commits: initial seed/invariant `e60aefbd4de8732a3d931a9b541dc9e30100647e`; precondition refinement `6fd58567119a970d64ba301812448e73b3d2de7f`. The assertion is scoped to valid BOS token types and a top-level count that fits the supplied record area.
 - Await local full-suite validation. The six-target, 30-second-per-target Tier-1 campaign remains outstanding; ordinary test passes run seeds only. CI ignored.
+
+## 2026-12-24 — Increment 3590 arbitrary-byte Lexer API parity fuzzing
+
+- Accepted the user's latest `go test ./... -count=1 -v -timeout 300s` pass as validation of Increment 3589; no duplicate test run.
+- Strengthened `FuzzLexerArbitraryByteInputDoesNotPanic` in `lexer/lexer_test.go`: arbitrary input now checks that `All()` and repeated `Next()` agree on the first structured `LexError`, or produce exactly equal complete token streams including EOF.
+- Retained the existing input-size and iteration bounds; no production change and no new test file.
+- Commit: `72d66e30040d80a4c11f32b13cea385ee8763afa`.
+- Await local full-suite validation. This seed-level invariant does not replace the six bounded mutation campaigns. CI ignored.
