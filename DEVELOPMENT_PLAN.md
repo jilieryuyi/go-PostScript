@@ -21930,4 +21930,4 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported full Go test result on latest main; no test command was run for this increment.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
 - Plan: `docs/plans/2026-12-24-parser-corpus-manifest-integrity-increment-3507.md`.
-- Code commit: `fe4f17c2be9b23913023c5e4e3db6c28a383beda`.
+- Code commit: `341341b65845a17b88f069d178322a3c0c8b311a`.
