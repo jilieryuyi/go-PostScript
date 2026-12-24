@@ -13827,3 +13827,10 @@
 - Increment 3499 的 PLRM §3.14.2 / Table 3.27 BOS 字段审计和证据追溯完成，标记 COMPLETED / 100%。此百分比仅代表增量范围。
 - 启动 Increment 3500：审计 PLRM §3.14.1 / §3.14.4 type 149 representation selector；现有保留值测试仅覆盖少数边界，下一步补齐所有未分配 selector 值的负向矩阵，不改生产解析器，不新增测试文件。
 - 解析符合率不虚报；仍需真实混合编码语料、原生 BOS 文档及 PLRM 全章节最终差异封口。
+
+## 2026-12-24 — Increment 3500：Binary Token selector 全域负向审计
+- 对照 PLRM §3.14.1 / §3.14.4 核验 type 149 homogeneous number array selector：0–49、128–177 为已分配区间，50–127、178–255 未分配。
+- 现有正向 exhaustive 测试已覆盖全部 100 个合法 selector；在既有 lexer/lexer_test.go 新增负向 exhaustive 测试覆盖全部 156 个未分配 selector。
+- 对每个未分配值检查 Next()/All() 的 LexError、错误一致性、无 token 结果及 cursor 停留在 selector/count header 后；未修改生产代码、未新增测试文件。
+- 需求矩阵新增 BT-11（提交 4b638a16f61221fc9866393c3b992946f0fc5025）；计划提交 ae630641f0a5f4767ee51ae7578380e9918d6617。
+- 状态 80%，等待用户本地全量 Go 测试反馈；不重复执行，不参考 CI。
