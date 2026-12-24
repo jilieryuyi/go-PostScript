@@ -22416,8 +22416,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Found and fixed VM file-form `token` divergence: removed `decodeFileTokenName`, which incorrectly decoded `#xx` only in the file path while Lexer preserved the bytes.
 - [x] Updated existing `TestTokenOperatorFileFormConsumesAndPreservesPLRMDelimiters` with literal and executable name cases asserting `A#20B` remains unchanged.
 - [x] Added MIX-05 to the requirements inventory for file-form token lexical parity; in-scope matrix now has 66 rows (MIX/API 5).
-- [ ] Await user local full-suite validation for production commit `c96168849c518aa0a82bc7e7d0d24606b790c7f6` and test commit `fcc85bbdeb0d8022cd2207c75712fec902bcc8be`.
-- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- [x] User reported latest-main `go test ./... -count=1 -v -timeout 300s` passed, validating the production and test commits; accepted without rerunning.
+- **Status: IMPLEMENTED / LOCALLY VALIDATED.**
 - No new test file; reused `vm/vm_test.go`. CI ignored.
 
 
@@ -22429,5 +22429,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 区分 PostScript 词法语法与 int64/float64 实现范围策略；不将 NaN、Inf、Go 十六进制浮点和下划线数字纳入语言语法。
 - [x] 更新 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` ASCII-04/05 追溯行；详细记录见 `docs/plans/2026-12-24-plrm-numeric-grammar-assertion-audit-increment-3567.md`。
 - [x] 复用 `lexer/lexer_test.go` 现有测试；未新增测试文件、未修改生产代码、未重复添加测试。
-- [ ] 等待最新 main 本地全量 Go 测试反馈；CI 结果忽略。
-- **状态：静态断言审计完成；本增量范围内未发现缺失语法断言。总体语言解析 100% 目标尚未达成。**
+- [x] User reported latest-main `go test ./... -count=1 -v -timeout 300s` passed; accepted without rerunning. CI ignored.
+- **状态：静态断言审计完成且最新 main 全量测试通过；本增量范围内未发现缺失语法断言。总体语言解析 100% 目标尚未达成。**
+
+## Increment 3568 — PLRM §3.2.2 whitespace, delimiters and comments assertion audit
+
+- [x] 审计 ASCII-01：六种 PostScript 空白字节、非空白邻接反例、CR/LF/CRLF 行列位置，以及 opaque binary 分段跨 CRLF 的位置连续性。
+- [x] 审计 ASCII-02：十个定界符对 executable/literal/immediately-evaluated names 的终止行为；核对高位字节保留、空名称和 256 字节顶层分派矩阵。
+- [x] 审计 ASCII-03：CR、LF、CRLF、FF 四种注释终止方式、相邻 token 分隔、CR-only 注释和 EOF 注释。
+- [x] 更新 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` ASCII-01～03 证据追溯；详细归档见 `docs/plans/2026-12-24-plrm-whitespace-delimiter-comment-audit-increment-3568.md`。
+- [x] 复用 `lexer/lexer_test.go` 现有断言；未新增测试文件、未修改生产代码。
+- [x] 用户确认最新 main 的 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行，忽略 CI。
+- **状态：ASCII-01～03 静态断言审计完成；本增量无已证实缺口。总体语言解析 100% 目标尚未达成。**
+- Next: finish ASCII-06/08/09/11/12 residual audit; then continue Parser/Binary Token/BOS assertion-to-PLRM reconciliation.
