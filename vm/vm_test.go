@@ -90603,3 +90603,51 @@ func TestTokenStringHighRegularByteConsumesWhitespaceTerminator(t *testing.T) {
 		})
 	}
 }
+
+func TestHomogeneousArrayFrameClassificationMatchesLexer(t *testing.T) {
+	for representation := 0; representation <= 255; representation++ {
+		t.Run(fmt.Sprintf("representation_%02x", representation), func(t *testing.T) {
+			size := 0
+			switch {
+			case representation <= 31, representation >= 128 && representation <= 159:
+				size = 4
+			case representation >= 32 && representation <= 47, representation >= 160 && representation <= 175:
+				size = 2
+			case representation == 48 || representation == 49 || representation == 176 || representation == 177:
+				size = 4
+			}
+
+			var frame []byte
+			if size == 0 {
+				// Unsupported representation is definitive before count bytes.
+				frame = []byte{149, byte(representation)}
+			} else {
+				const count = 2
+				frame = make([]byte, 4+count*size)
+				frame[0], frame[1] = 149, byte(representation)
+				if representation >= 128 {
+					frame[2], frame[3] = count, 0
+				} else {
+					frame[2], frame[3] = 0, count
+				}
+			}
+
+			if !isCompleteFileBinaryTokenFrame(frame) {
+				t.Fatalf("frame classifier rejected definitive frame boundary: %v", frame)
+			}
+			_, end, found, parseErr := parseOneTokenSource(frame)
+			if size == 0 {
+				if parseErr == nil || found || end != 0 {
+					t.Fatalf("invalid representation parse = found %v, end %d, err %v; want definitive rejection", found, end, parseErr)
+				}
+				return
+			}
+			if parseErr != nil || !found {
+				t.Fatalf("valid representation parse = found %v, end %d, err %v; want accepted frame", found, end, parseErr)
+			}
+			if end != len(frame) {
+				t.Fatalf("valid representation consumed %d bytes, want complete frame length %d", end, len(frame))
+			}
+		})
+	}
+}
