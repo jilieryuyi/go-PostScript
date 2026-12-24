@@ -21671,5 +21671,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将 copy/index/roll/readhexstring/readstring/readline 中上述明确错误出口迁移到 ErrRangeCheck / ErrInvalidAccess。
 - [x] 在既有 `vm/vm_test.go` 增加诊断文本不变且分类器可识别的回归测试；无新增测试文件。
 - [ ] 等待用户反馈全量 `go test ./... -count=1 -v -timeout 300s`；不重复运行用户已确认通过的测试，忽略 CI。
-- **状态：IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING（约 85%）。**
+- [x] 静态复核确认 13 个明确标记点全部使用分类包装；项目声明 Go 1.22，支持多错误 unwrap。
+- [x] 新增 copy/index/roll 实际操作符调用测试，验证其错误可由 PostScriptErrorName 分类。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。**
 - 归档：`docs/plans/2026-12-24-vm-operator-language-error-classification-increment-3478.md`。
