@@ -51,6 +51,11 @@ run_campaign() {
         printf 'ERROR: HEAD changed during campaign sequence (%s -> %s).\n' "$revision" "$current_revision" >&2
         exit 1
     fi
+    if [ -n "$(git status --porcelain)" ]; then
+        printf '%s\n' 'ERROR: working tree changed during fuzz campaign; refusing to run later targets on a modified checkout.' >&2
+        git status --short >&2
+        exit 1
+    fi
 }
 
 run_campaign lexer FuzzLexerArbitraryByteInputDoesNotPanic
