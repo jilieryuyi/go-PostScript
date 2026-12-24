@@ -14166,3 +14166,9 @@
 - No production Lexer/Parser changes were needed for Increment 3562. CI ignored.
 - Opened Increment 3563 to acquire a native external BOS-containing PS/EPS document for CORPUS-03. Initial GitHub searches for `setobjectformat writeobject`, BOS/PostScript fixtures and byte signatures returned implementation/highlighting sources, not a qualifying document with verified provenance and license.
 - BOS-10/CORPUS-03 remain open. Ghostscript-generated 74-byte vectors are cross-implementation references only, not real-world corpus evidence.
+
+
+## 2026-12-24 — Increment 3563 expanded corpus search
+- Extended the initial GitHub search to official Ghostscript documentation/source and PLRM Third Edition §3.14. Ghostscript sources confirm BOS writer/scanner support, but no qualifying native-BOS document was located.
+- PLRM describes binary encodings as intended for machine-generated programs and ASCII as preferred for archiving. This contextualizes the scarcity of native BOS corpus samples but does not waive CORPUS-03.
+- Recorded the negative search evidence and strict acceptance criteria in the Increment 3563 plan and testdata/postscript/README.md. No fixture was added; CORPUS-03/BOS-10 remain open.
