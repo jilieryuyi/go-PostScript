@@ -14665,3 +14665,11 @@
 - Verifies the three exact opener/closer pairs and the closing-token predicate's complete accepted domain.
 - Reused `vm/vm_test.go`; no new test file or production code change.
 - Increment 3642 is IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
+
+
+## 2026-12-24 — Increment 3643: composite mismatched-closing delimiter matrix
+- Extended the existing token-file incomplete-composite table with the missing Array/Dictionary, Procedure/Dictionary, and Dictionary/Procedure mismatched closing cases.
+- Together with existing cases, all six cross-type composite opener/closer mismatches are exercised.
+- Reuses the existing atomicity assertions: error, original file operand preserved, and file closed exactly once.
+- No production code change and no new test file. Plan: docs/plans/2026-12-24-vm-composite-mismatch-pair-matrix-increment-3643.md.
+- Increment 3643 is IMPLEMENTED / VALIDATION PENDING / 90%; CI ignored.
