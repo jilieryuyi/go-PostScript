@@ -90183,3 +90183,51 @@ func TestIndexAndRollRejectNonIntegerOperandsAsTypeCheck(t *testing.T) {
 		})
 	}
 }
+
+
+// TestNotAndBitshiftRejectWrongOperandTypesAsTypeCheck verifies language
+// typecheck classification and operand preservation for bitwise operators.
+func TestNotAndBitshiftRejectWrongOperandTypesAsTypeCheck(t *testing.T) {
+	tests := []struct {
+		name     string
+		operator string
+		values   []object.Object
+		wantText string
+	}{
+		{name: "not real", operator: "not", values: []object.Object{{Kind: object.RealKind, Value: float64(1)}}, wantText: "vm: not requires a boolean or integer"},
+		{name: "bitshift real value", operator: "bitshift", values: []object.Object{{Kind: object.RealKind, Value: float64(3)}, {Kind: object.IntegerKind, Value: int64(1)}}, wantText: "vm: bitshift requires two integers"},
+		{name: "bitshift real count", operator: "bitshift", values: []object.Object{{Kind: object.IntegerKind, Value: int64(3)}, {Kind: object.RealKind, Value: float64(1)}}, wantText: "vm: bitshift requires two integers"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, value := range test.values {
+				if err := context.OperandStack.Push(value); err != nil {
+					t.Fatal(err)
+				}
+			}
+			executeErr := NewStandardOperatorRegistry().Execute(test.operator, context)
+			if executeErr == nil || executeErr.Error() != test.wantText {
+				t.Fatalf("%s error = %v, want %q", test.operator, executeErr, test.wantText)
+			}
+			if !errors.Is(executeErr, ErrTypeCheck) {
+				t.Fatalf("%s error %v does not wrap ErrTypeCheck", test.operator, executeErr)
+			}
+			if got, ok := PostScriptErrorName(executeErr); !ok || got != "typecheck" {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want typecheck, true", executeErr, got, ok)
+			}
+			if got := context.OperandStack.Len(); got != len(test.values) {
+				t.Fatalf("%s failure operand depth = %d, want %d", test.operator, got, len(test.values))
+			}
+			for index, want := range test.values {
+				got, err := context.OperandStack.At(index)
+				if err != nil || got.Kind != want.Kind || got.Value != want.Value {
+					t.Fatalf("%s failure operand = %#v, %v; want %#v", test.operator, got, err, want)
+				}
+			}
+		})
+	}
+}
