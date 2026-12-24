@@ -23126,6 +23126,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Cover negative offsets, negative lengths, and reference lengths that disagree with parser child counts.
 - [x] Assert conversion fails with the metadata diagnostic and returns no partial Program.
 - [x] Reuse the existing Object module test file; no production changes and no new test file.
-- [ ] Await user-reported go test ./... -json -timeout=300s result for the current main revision. Ignore CI.
+- [x] User reports go test ./... -json -timeout=300s passed completely on current main.
 - Plan archive: docs/plans/2026-12-24-object-bos-array-reference-metadata-increment-3625.md.
+- **Status: VERIFIED / 100%. CI ignored.**
+
+
+## Increment 3626 — Object conversion depth boundary
+
+- [x] Add an exact-boundary test proving a nested composite at maxConversionDepth is accepted.
+- [x] Add an adjacent over-boundary test proving maxConversionDepth + 1 is rejected with the depth diagnostic and nil Program.
+- [x] Keep coverage in the existing object/object_test.go; no new test file and no production change.
+- [ ] Await user-reported full go test ./... -json -timeout=300s result for this main revision; ignore CI.
+- Plan archive: docs/plans/2026-12-24-object-conversion-depth-boundary-increment-3626.md.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
