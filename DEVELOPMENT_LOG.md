@@ -14720,3 +14720,10 @@
 - Fixed the remaining opening-delimiter append to expand the string into bytes; rechecked Position offset assertions in all three scanner regression functions.
 - Commit: `fb834e007e58f2bad0a13da98bddba217d0f80d9`.
 - Full-suite validation remains pending user feedback; CI ignored.
+
+
+## 2026-12-24 — Increment 3647: scanner lexical delimiter isolation
+- Added table-driven scanner coverage proving composite-looking bytes inside literal strings, hex strings, and comments do not affect composite balancing.
+- Combined literal-string/comment case checks interaction between lexical regions; all cases assert token sequence and synthetic EOF offset before trailing source.
+- Reused `vm/vm_test.go`; no production change or new test file.
+- Increment 3647 is IMPLEMENTED / VALIDATION PENDING / 90%; await user-reported `go test ./... -json -timeout=300s`. CI ignored.
