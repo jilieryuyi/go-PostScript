@@ -10332,3 +10332,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 ## Validation acceptance — Increment 3517
 - User reported `go test ./... -count=1 -v -timeout 300s` passed after Increment 3517 was committed. No test was repeated.
 - Increment 3517 is VERIFIED / 100%.
+
+
+## Regression correction — Increment 3517 BOS token stream expectation
+- User reported four failures in `TestLexBinaryObjectSequenceNormalHeaderTopLevelCountByteDomainExhaustive`.
+- The lexer correctly returns two tokens from `All()`: the BOS token followed by EOF. The test incorrectly expected only one token.
+- Updated the assertion to require BOS followed by EOF, matching the existing extended-header exhaustive test and the established `All()` contract.
+- Fix commit: `e1321b6bcb6d77fe7fbe5ca295f4cbb6a0b88fe8`.
+- Revalidation pending user local full-suite feedback; Increment 3518 remains validation-pending.
