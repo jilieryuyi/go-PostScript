@@ -199,3 +199,10 @@
 - Increments 3514, 3515 and 3516 are verified after the latest user-reported full-suite pass.
 - Increment 3517 adds exhaustive nonzero normal-header top-level count coverage across all four BOS encodings; validation pending.
 - This does not close the native external BOS corpus gap or P5–P8 evidence requirements; overall LanguageLevel 3 parsing conformance is not yet 100%.
+
+
+## 2026-12-24 — BOS extended-header count field coverage
+- Increment 3517 was accepted after user-reported full-suite pass.
+- Increment 3518 covers every 16-bit extended-header top-level count field value for all four BOS encodings. The generated sequence contains one record: count 1 must decode; count 0 and counts 2–65535 must produce the corresponding lexical error.
+- This exhaustively validates field interpretation and count-vs-record bounds; it does not claim to materialize valid sequences for every count value.
+- Code commit: `4eff4b0bd3164a7ef6c7873bc0b359e92b74c9c2`. Validation pending.
