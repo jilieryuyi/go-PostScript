@@ -10747,3 +10747,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - not 对非 boolean/integer 类型操作数、bitshift 对非整数值/移位量操作数现分类为 ErrTypeCheck，保留既有诊断文本。
 - 既有 vm/vm_test.go 增加 not 与 bitshift 三个类型错误回归，检查错误链、错误名称、诊断文本及 operand stack 原子性。
 - malformed payload 路径维持原有宿主错误语义；本轮未运行 Go 测试，等待用户反馈，CI 忽略。
+
+
+# Language Parsing 100% — Strategic Status (2026-12-24)
+- Target: PLRM Third Edition / PostScript LanguageLevel 3 syntax and encodings.
+- Priority: Lexer/Parser language conformance is the highest active development priority; pause new VM operator expansion until parsing milestone P8 or explicit user reprioritization.
+- Existing evidence: ASCII lexical audit (1523), Binary Token audit (1524), Parser structure audit (1526), BOS audit (1377/1525); lexer/parser statement coverage has had 100% CI gate evidence, separate from language conformance.
+- Open gaps: native external BOS corpus; broader real-world mixed ASCII/Binary Token/BOS samples; reconcile historical syntax matrix statuses; final PLRM difference audit; reproducible corpus/coverage report.
+- No numeric language parsing percentage is claimed until normative checklist items are reconciled and evidenced.
+- Master plan: docs/POSTSCRIPT_PARSING_100_PERCENT_ROADMAP.md.
+- Next active increment: 3496 — build a traceable normative parsing inventory and reconcile the actual open-item denominator.
