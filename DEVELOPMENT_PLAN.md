@@ -21967,3 +21967,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user full-suite feedback; no local Go test was run.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
 - Plan: `docs/plans/2026-12-24-bos-object-type-domain-increment-3510.md`.
+## Increment 3510 — BOS object-type byte-domain conformance
+- [x] User reports full Go suite passed before this increment; this does not validate 3510.
+- [x] Add exhaustive 128 low-seven-bit object type codes × 2 executable states × 4 BOS encodings; 9 assigned types accepted and 119 unassigned types rejected.
+- [ ] Await user full-suite feedback for 3510; no local Go tests were run.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Code commit: `bb937e4ad2fefc0c8cedef1550ee14ced42d47de`.
+
+## Increment 3511 — BOS real-object scale-field domain
+- [x] Exhaust all 65,536 scale field values for each BOS encoding 128–131 (262,144 cases).
+- [x] Verify scale 0 IEEE binary32, scales 1–31 fixed-point, reject 32–65,535.
+- [ ] Await user full-suite feedback; no local Go tests were run.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Plan: `docs/plans/2026-12-24-bos-real-scale-domain-increment-3511.md`.
