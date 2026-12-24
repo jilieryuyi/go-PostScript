@@ -2750,18 +2750,23 @@ func TestLexBinaryObjectSequencePreservesTopLevelTag(t *testing.T) {
 		little    bool
 	}{{128, false}, {129, true}, {130, false}, {131, true}} {
 		t.Run(fmt.Sprintf("token-%d", encoding.tokenType), func(t *testing.T) {
-			payload := bosObject(1, 0, 42, encoding.little)
-			payload[1] = 250 // Reserved error-reporting tag is valid on the top-level object.
-			tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
-			if err != nil {
-				t.Fatal(err)
-			}
-			seq := tokens[0].Value.(*BinaryObjectSequenceData)
-			if seq.Tag != 250 {
-				t.Fatalf("sequence tag = %d, want 250", seq.Tag)
-			}
-			if seq.Objects[0].Value != int64(42) {
-				t.Fatalf("top-level object changed: %#v", seq.Objects[0])
+			for tag := 0; tag <= 255; tag++ {
+				payload := bosObject(1, 0, 42, encoding.little)
+				payload[1] = byte(tag)
+				tokens, err := New(bosNormal(encoding.tokenType, 1, payload, encoding.little)).All()
+				if err != nil {
+					t.Fatalf("tag %d: decode BOS: %v", tag, err)
+				}
+				if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+					t.Fatalf("tag %d: tokens = %#v, want BOS and EOF", tag, tokens)
+				}
+				seq := tokens[0].Value.(*BinaryObjectSequenceData)
+				if seq.Tag != byte(tag) {
+					t.Fatalf("sequence tag = %d, want %d", seq.Tag, tag)
+				}
+				if seq.Objects[0].Value != int64(42) {
+					t.Fatalf("tag %d changed top-level object: %#v", tag, seq.Objects[0])
+				}
 			}
 		})
 	}
