@@ -365,3 +365,9 @@
 - Increment 3540: VERIFIED after the user's full-suite pass, covering all 256 ASCII85 payload byte values and the corresponding decoding, rejection, token-boundary and stream-continuity behavior.
 - Increment 3541: added a 425-case five-position ASCII85 tuple digit matrix, including exact uint32 decoding and leading-digit overflow boundary; awaiting user full-suite validation.
 - Remaining roadmap work still includes full PLRM production-by-production reconciliation, Parser semantic closure, independently authored real PS/EPS and native BOS corpus evidence, and final normative-difference review. No overall 100% conformance claim is made.
+
+
+## 2026-12-24 — ASCII85 complete- and partial-tuple digit-domain audits
+- Increment 3541 VERIFIED after user-reported full-suite pass: 425 cases cover all 85 digit values at each of five complete-tuple positions and the uint32 leading-digit boundary.
+- Increment 3542 adds 765 cases for all digit values at every present position in 2-, 3-, and 4-digit final tuples, including padded-value overflow and exact partial output length. Await user local full-suite validation.
+- Overall LanguageLevel 3 parsing conformance remains open pending remaining lexical and parser requirements, external corpus evidence, and final normative review. CI ignored.
