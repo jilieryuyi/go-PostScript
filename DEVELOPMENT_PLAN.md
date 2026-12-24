@@ -585,3 +585,16 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run all six Tier-1 mutation fuzz campaigns on one clean immutable `main` revision after coverage closure.
 - **Status: USER-REPORTED FULL-SUITE PASS / FOUR-PACKAGE COVERAGE UNMEASURED / TIER-1 FUZZ NOT RUN.**
 - Execution boundary: this runtime has Go installed but no repository checkout; prior clone attempts failed at GitHub DNS resolution. GitHub text/API access cannot execute Go commands. No independent test, coverage, or fuzz result is claimed. CI ignored.
+
+
+## Increment 3734 — object file-stream test consolidation audit (2026-12-25)
+- [x] Reconciled the post-Increment-3733 `main` HEAD: `f8d62ccc2fca5dbad2d2400153ec9584bd1642d5`.
+- [x] Re-inspected the current recursive Git tree (complete, not truncated): four core packages still contain the same 11 production Go files and seven established test files.
+- [x] Audited `object/file.go` (922 lines) against the existing `object/object_test.go`: found 201 file/stream-related test declarations in that established module test file, including access/lifecycle, EOF and deferred errors, pushback, partial/invalid I/O counts, shared read-write endpoints, flush retries, and concurrency serialization.
+- [x] Kept all object file-stream cases in the existing object test file; no new test file was created.
+- [x] Recorded the user's latest `go test ./... -json -timeout=300s` all-pass feedback as user-reported only.
+- [ ] Run the real four-package coverage gate on an executable checkout; static test inventory cannot establish which statements or branches ran.
+- [ ] Use measured uncovered source ranges to add only necessary cases to the existing seven package test files; reach exactly 100.0% in each language package.
+- [ ] Run the six Tier-1 fuzz campaigns on one clean immutable `main` revision after coverage closure.
+- **Status: OBJECT FILE-STREAM TEST INVENTORY REVIEWED / FULL SUITE PASS USER-REPORTED / MEASURED COVERAGE AND FUZZ PENDING.**
+- No production/test source changes. This runtime still has no runnable checkout or non-CI Go command runner; GitHub DNS clone failure persists. No independent test or coverage result claimed. CI ignored.
