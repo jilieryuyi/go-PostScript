@@ -664,6 +664,6 @@ Lexer/Parser conformance is now the highest active priority. New VM operator wor
 
 ## Increment 3496 — stable PLRM requirement inventory
 
-The stable-ID traceability inventory is maintained in [POSTSCRIPT_PARSING_REQUIREMENTS.md](POSTSCRIPT_PARSING_REQUIREMENTS.md). It contains 52 in-scope audit rows across ASCII lexical rules, structural Parser rules, standard Binary Token forms, BOS records, mixed-stream/API behavior, corpus, and robustness. The detailed historical audit tables above remain the source for full implementation and regression-test references.
+The stable-ID traceability inventory is maintained in [POSTSCRIPT_PARSING_REQUIREMENTS.md](POSTSCRIPT_PARSING_REQUIREMENTS.md). It contains 65 in-scope audit rows (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 4, corpus 4, reference vectors 2, robustness 1) across ASCII lexical rules, structural Parser rules, standard Binary Token forms, BOS records, mixed-stream/API behavior, corpus, and robustness. The detailed historical audit tables above remain the source for full implementation and regression-test references.
 
 Inventory completion is not a conformance percentage. Native external BOS corpus and broader real-world mixed-encoding corpus remain open; no language parsing 100% claim is made.
