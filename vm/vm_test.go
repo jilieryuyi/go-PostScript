@@ -32967,6 +32967,108 @@ func TestTokenFileInvalidBinaryPayloadStopsAtFrameBoundary(t *testing.T) {
 	}
 }
 
+func TestCompleteFileBinaryTokenFrameLengthBoundaries(t *testing.T) {
+	t.Run("fixed width types", func(t *testing.T) {
+		cases := []struct {
+			typ  byte
+			size int
+		}{
+			{132, 5}, {133, 5}, {134, 3}, {135, 3}, {136, 2},
+			{138, 5}, {139, 5}, {140, 5}, {141, 2}, {145, 2}, {146, 2},
+		}
+		for _, tc := range cases {
+			frame := make([]byte, tc.size)
+			frame[0] = tc.typ
+			if isCompleteFileBinaryTokenFrame(frame[:len(frame)-1]) {
+				t.Errorf("type %d classified complete one byte before its frame end", tc.typ)
+			}
+			if !isCompleteFileBinaryTokenFrame(frame) {
+				t.Errorf("type %d not classified complete at frame end", tc.typ)
+			}
+		}
+	})
+
+	t.Run("byte length string", func(t *testing.T) {
+		for n := 0; n <= 255; n++ {
+			frame := make([]byte, 2+n)
+			frame[0], frame[1] = 142, byte(n)
+			if len(frame) > 2 && isCompleteFileBinaryTokenFrame(frame[:len(frame)-1]) {
+				t.Errorf("type 142 length %d classified complete before payload end", n)
+			}
+			if !isCompleteFileBinaryTokenFrame(frame) {
+				t.Errorf("type 142 length %d not complete at frame end", n)
+			}
+		}
+	})
+
+	t.Run("word length strings and byte order", func(t *testing.T) {
+		for _, typ := range []byte{143, 144} {
+			const payloadSize = 258
+			frame := make([]byte, 3+payloadSize)
+			frame[0] = typ
+			if typ == 143 {
+				frame[1], frame[2] = 1, 2
+			} else {
+				frame[1], frame[2] = 2, 1
+			}
+			if isCompleteFileBinaryTokenFrame(frame[:len(frame)-1]) {
+				t.Errorf("type %d classified complete before payload end", typ)
+			}
+			if !isCompleteFileBinaryTokenFrame(frame) {
+				t.Errorf("type %d did not honor its length-field byte order", typ)
+			}
+		}
+	})
+
+	t.Run("fixed point representations", func(t *testing.T) {
+		for representation := 0; representation <= 255; representation++ {
+			frameSize := 2
+			switch {
+			case representation <= 31, representation >= 128 && representation <= 159:
+				frameSize += 4
+			case representation >= 32 && representation <= 47, representation >= 160 && representation <= 175:
+				frameSize += 2
+			}
+			frame := make([]byte, frameSize)
+			frame[0], frame[1] = 137, byte(representation)
+			if frameSize > 2 && isCompleteFileBinaryTokenFrame(frame[:frameSize-1]) {
+				t.Errorf("representation %d classified complete before payload end", representation)
+			}
+			if !isCompleteFileBinaryTokenFrame(frame) {
+				t.Errorf("representation %d not complete at its valid or invalid header boundary", representation)
+			}
+		}
+	})
+
+	t.Run("homogeneous array representations and count byte order", func(t *testing.T) {
+		for representation := 0; representation <= 255; representation++ {
+			size := 0
+			switch {
+			case representation <= 31, representation >= 128 && representation <= 159:
+				size = 4
+			case representation >= 32 && representation <= 47, representation >= 160 && representation <= 175:
+				size = 2
+			case representation == 48 || representation == 49 || representation == 176 || representation == 177:
+				size = 4
+			}
+			count := 2
+			frame := make([]byte, 4+count*size)
+			frame[0], frame[1] = 149, byte(representation)
+			if representation >= 128 {
+				frame[2], frame[3] = byte(count), 0
+			} else {
+				frame[2], frame[3] = 0, byte(count)
+			}
+			if size > 0 && isCompleteFileBinaryTokenFrame(frame[:len(frame)-1]) {
+				t.Errorf("representation %d classified complete before array payload end", representation)
+			}
+			if !isCompleteFileBinaryTokenFrame(frame) {
+				t.Errorf("representation %d not complete at its valid or invalid frame boundary", representation)
+			}
+		}
+	})
+}
+
 func TestTokenFileCommentTerminatesAtFormFeed(t *testing.T) {
 	file, err := object.NewFile(strings.NewReader("% comment\f42 tail"), nil, nil, object.FileReadOnly)
 	if err != nil {
