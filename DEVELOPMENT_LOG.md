@@ -14400,3 +14400,9 @@
 - Narrowed the classification to 0x80–0x9F and added a 96-value regression matrix in existing `vm/vm_test.go`. Each case verifies the exact one-byte name and reads the underlying file to prove the separating whitespace was consumed.
 - No new test file. Local test validation pending user report; CI ignored.
 - Increment 3610's string-form prefix matrix remains covered; this increment closes the corresponding file-form classification gap.
+
+
+### Increment 3611 implementation refinement
+- Follow-up control-flow tracing caught a second half of the same classification gate: the caller also required `first < 0x80` when setting `atomic`. Removed that redundant ASCII-only restriction; the shared predicate now exclusively decides whether a byte begins a composite/string/binary object.
+- This is necessary for 0xA0–0xFF to enter the atomic-name delimiter path; the predicate-only edit by itself would not have fixed terminator consumption.
+- Corrective source commit: `3552f8825abc42bcdc32fcc4c5bd027895bfdd88`. Validation remains pending.
