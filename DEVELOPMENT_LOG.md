@@ -13863,3 +13863,10 @@
 - 启动 Increment 3504：type 145/146 encoded system-name 单字节索引域全覆盖。每种 token 各测试 0–255；无 resolver 时保留索引，有 PLRM resolver 时验证 0–225 接受、226–255 拒绝，并检查 literal/executable 属性和流连续性。
 - 测试提交 `758bd7c4e9e5690fbb0eaf6ebf37c516a349a62f`；BT-07 矩阵与计划已同步。
 - 本轮无生产代码修改、无新增测试文件。Increment 3504 状态 80%，等待用户本地全量测试反馈；不重跑测试、不参考 CI。
+
+
+## 2026-12-24 — Increment 3528
+- Corrected the BOS character-data offset byte-lane regression's expected object-record count to follow the encoded offset.
+- Test remains consolidated in `lexer/lexer_test.go`; no production change and no extra test file.
+- No Go tests executed here; awaiting user local full-suite feedback. CI ignored.
+- Commit sequence: test and plan changes recorded on `main`.
