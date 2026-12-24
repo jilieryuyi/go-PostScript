@@ -5773,6 +5773,51 @@ func TestLexBinaryObjectSequenceNameExecutionAttributes(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceFixedPointScaleDomainExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for scale := 0; scale <= 0xffff; scale++ {
+				record := bosObject(2, uint16(scale), 0x40000000, encoding.little)
+				source := bosNormal(encoding.tokenType, 1, record, encoding.little)
+				token, err := New(source).Next()
+				if scale <= 31 {
+					if err != nil {
+						t.Fatalf("assigned fixed-point scale %d rejected: %v", scale, err)
+					}
+					if token.Kind != BinaryObjectSequence {
+						t.Fatalf("scale %d token kind = %s, want BinaryObjectSequence", scale, token.Kind)
+					}
+					sequence, ok := token.Value.(*BinaryObjectSequenceData)
+					if !ok || len(sequence.Objects) != 1 {
+						t.Fatalf("scale %d sequence = %#v", scale, token.Value)
+					}
+					want := float64(1)
+					if scale > 0 {
+						want = math.Ldexp(float64(int32(0x40000000)), -scale)
+					}
+					got, ok := sequence.Objects[0].Value.(float64)
+					if !ok || got != want {
+						t.Fatalf("scale %d value = %#v (%T), want %.17g", scale, sequence.Objects[0].Value, sequence.Objects[0].Value, want)
+					}
+				} else if err == nil || !strings.Contains(err.Error(), fmt.Sprintf("invalid 32-bit fixed-point scale %d", scale)) {
+					t.Fatalf("unassigned fixed-point scale %d error = %v", scale, err)
+				}
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceFixedPointSignedBoundaries(t *testing.T) {
 	for _, tt := range []struct {
 		name  string
