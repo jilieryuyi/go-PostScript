@@ -10,17 +10,17 @@
 - [x] Extend `TestTokenOperatorScansOnePostScriptObject` with closing `)` and `>` consumption cases.
 - [x] Add preservation cases for opening `<`, `[`, `{`, `/` and `%` delimiters.
 - [x] Keep cases in existing `vm/vm_test.go`; no new test file.
-- [ ] Await user-reported focused/full-suite validation for this revision.
-- [ ] Continue the boundary audit for Binary Token introducers 0x80–0x9F.
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on this revision; accepted without rerunning.
+- [x] Close this delimiter matrix and continue with the Binary Token introducer boundary audit.
 
 ## Validation
 
 - Increment 3608 full suite: PASS per user report.
-- Increment 3609: pending; no tests run by assistant.
+- Increment 3609: full suite PASS per user report; not rerun.
 - CI ignored.
 
 ## Progress
 
 - Test expansion: complete.
-- Validation: pending.
-- Overall: 80%.
+- Validation: PASS (user-reported).
+- Overall: 100%.
