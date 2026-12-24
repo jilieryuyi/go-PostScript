@@ -2601,9 +2601,9 @@ func TestLexBinaryObjectSequenceNormalHeaderDeclaredSizeFieldDomainExhaustive(t 
 					binary.BigEndian.PutUint16(source[2:4], uint16(declaredSize))
 				}
 
-				token, err := New(source).Next()
-				switch {
-				case declaredSize == len(source):
+				lexer := New(source)
+				token, err := lexer.Next()
+				if declaredSize == len(source) {
 					if err != nil {
 						t.Fatalf("declared size %d rejected: %v", declaredSize, err)
 					}
@@ -2618,17 +2618,7 @@ func TestLexBinaryObjectSequenceNormalHeaderDeclaredSizeFieldDomainExhaustive(t 
 						token.End != (Position{Offset: declaredSize, Line: 1, Column: declaredSize + 1}) {
 						t.Fatalf("declared size %d token span = %+v..%+v", declaredSize, token.Start, token.End)
 					}
-					eof, eofErr := New(source).Next()
-					if eofErr != nil || eof.Kind != BinaryObjectSequence {
-						// The independent lexer above is intentionally checked only
-						// for the BOS token; EOF is checked on the same cursor below.
-						t.Fatalf("unexpected independent first token = %#v, error = %v", eof, eofErr)
-					}
-					lexer := New(source)
-					if _, firstErr := lexer.Next(); firstErr != nil {
-						t.Fatalf("declared size %d first Next(): %v", declaredSize, firstErr)
-					}
-					eof, eofErr = lexer.Next()
+					eof, eofErr := lexer.Next()
 					if eofErr != nil || eof.Kind != EOF || eof.Start.Offset != declaredSize {
 						t.Fatalf("declared size %d EOF = %#v, error = %v", declaredSize, eof, eofErr)
 					}
@@ -2651,8 +2641,8 @@ func TestLexBinaryObjectSequenceNormalHeaderDeclaredSizeFieldDomainExhaustive(t 
 				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
 					t.Errorf("declared size field 0x%04x error position = %+v, want BOS start", declaredSize, lexErr.Position)
 				}
-				if lexerOffset := len(source[:4]); lexerOffset != 4 {
-					t.Fatalf("fixture header boundary = %d, want 4", lexerOffset)
+				if lexer.off != 4 {
+					t.Errorf("declared size field 0x%04x cursor = %d, want 4 at payload start", declaredSize, lexer.off)
 				}
 			}
 		})
