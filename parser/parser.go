@@ -30,7 +30,10 @@ type Node struct {
 	// objects whose representation carries it (notably binary arrays/strings).
 	// Procedure syntax is executable; ordinary bracket arrays are literal.
 	Executable bool
-	Children   []Node
+	// DeferredExecution marks a BOS encountered while scanning a procedure.
+	// PLRM §3.14.2 suppresses BOS immediate execution in deferred contexts.
+	DeferredExecution bool
+	Children          []Node
 }
 
 // Program is the ordered sequence of top-level PostScript objects.
@@ -81,11 +84,12 @@ func (e *SyntaxError) Error() string {
 
 // Parser consumes a complete token stream, including its EOF token.
 type Parser struct {
-	tokens   []lexer.Token
-	pos      int
-	depth    int
-	maxDepth int
-	resolver lexer.SystemNameResolver
+	tokens         []lexer.Token
+	pos            int
+	depth          int
+	procedureDepth int
+	maxDepth       int
+	resolver       lexer.SystemNameResolver
 	once     sync.Once
 	result   *Program
 	err      error
@@ -639,7 +643,12 @@ func (p *Parser) parseObject() (Node, error) {
 				return Node{}, err
 			}
 		}
-		node := Node{Kind: ArrayNode, Token: tok, Executable: true}
+		node := Node{
+			Kind:              ArrayNode,
+			Token:             tok,
+			Executable:        true,
+			DeferredExecution: p.procedureDepth > 0,
+		}
 		path := make(map[int]bool)
 		materializedNodes := 0
 		for i := 0; i < seq.TopLevelCount; i++ {
@@ -744,6 +753,10 @@ func (p *Parser) parseComposite(kind NodeKind, closing lexer.Kind) (node Node, e
 	startPos := p.pos
 	p.depth++
 	defer func() { p.depth-- }()
+	if kind == ProcedureNode {
+		p.procedureDepth++
+		defer func() { p.procedureDepth-- }()
+	}
 	defer func() {
 		if err != nil {
 			p.pos = startPos
