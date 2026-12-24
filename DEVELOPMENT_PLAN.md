@@ -22774,3 +22774,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Expand the fuzz failure diagnostic to include the seed arguments and first reserved byte (pending test file update).
 - [ ] Await user-local focused and full-suite results; no Go tests were run in this environment.
 - **Status: code and deterministic regression tests committed to main; local verification pending. CI ignored.**
+
+
+## Increment 3595 — Establish a source-version fingerprint for the BOS fuzz regression
+
+- [x] Re-read the latest `main` implementation and confirm the multi-root reserved-byte guard is at decoder entry, before header and record-boundary processing.
+- [x] Re-read the latest `main` fuzz target and confirm its failure message includes `type`, `topCount`, `headerSize`, `payloadLen`, `firstReservedByte`, and the decoder result.
+- [x] Confirm the latest `main` includes the direct four-encoding decoder regression test from Increment 3594.
+- [x] Compare the user's repeated failure text with the latest test diagnostic: the reported text is the pre-3594 assertion string, so the supplied run does not demonstrate execution of the latest test source.
+- [ ] Obtain a local run from the exact latest commit and its diagnostic fingerprint before changing the decoder again; do not duplicate guards or weaken the invariant.
+- [ ] Continue P6 corpus evidence work independently; native external BOS document count remains zero until a qualifying byte-exact file and redistribution rights are verified.
+- **Status: remote code/test consistency verified; user's local execution revision remains unverified. No Go tests were run here. CI ignored.**
