@@ -90651,3 +90651,38 @@ func TestHomogeneousArrayFrameClassificationMatchesLexer(t *testing.T) {
 		})
 	}
 }
+
+func TestHomogeneousArrayFrameClassifierRejectsEveryTruncatedValidPrefix(t *testing.T) {
+	for representation := 0; representation <= 255; representation++ {
+		size := 0
+		switch {
+		case representation <= 31, representation >= 128 && representation <= 159:
+			size = 4
+		case representation >= 32 && representation <= 47, representation >= 160 && representation <= 175:
+			size = 2
+		case representation == 48 || representation == 49 || representation == 176 || representation == 177:
+			size = 4
+		default:
+			continue
+		}
+
+		const count = 2
+		frame := make([]byte, 4+count*size)
+		frame[0], frame[1] = 149, byte(representation)
+		if representation >= 128 {
+			frame[2], frame[3] = count, 0
+		} else {
+			frame[2], frame[3] = 0, count
+		}
+
+		for prefixLength := 0; prefixLength < len(frame); prefixLength++ {
+			if isCompleteFileBinaryTokenFrame(frame[:prefixLength]) {
+				t.Errorf("representation %d: prefix length %d/%d classified complete", representation, prefixLength, len(frame))
+			}
+		}
+		if !isCompleteFileBinaryTokenFrame(frame) {
+			t.Errorf("representation %d: complete frame was not recognized", representation)
+		}
+	}
+}
+
