@@ -59,3 +59,14 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Execute and record all six Tier-1 mutation campaigns on one immutable revision.
 - **Progress: 3/5 (60%). Status: PREFLIGHT COMPLETE; COVERAGE AND FUZZ EXECUTION PENDING.**
 - Runtime check: Go `go1.23.2 linux/amd64` is installed, but there is no repository checkout in the container and `github.com` DNS resolution is unavailable. No independent Go test, coverage, or mutation-fuzz execution is claimed. No coverage percentage is claimed; CI ignored.
+
+
+## Increment 3682 — full-suite regression checkpoint and coverage continuation
+- [x] Reconfirmed current `main` HEAD: `c0ca850172fdece0f5c2c56ecda23bf95667ae9a`.
+- [x] Rechecked package layout: lexer, object, parser, and vm already have established package test files; avoid creating additional redundant files.
+- [x] User reports `go test ./... -json -timeout=300s` passed with all tests passing (2026-12-25); recorded as a user-reported regression checkpoint only.
+- [ ] Run `./coverage.sh` against an executable checkout of this exact revision and record measured lexer/object/parser/vm statement coverage plus uncovered blocks.
+- [ ] Add measured-gap regression tests to existing package test files and re-run coverage.
+- [ ] Run all six Tier-1 mutation campaigns on the same immutable revision.
+- **Progress: 3/6 (50%). Status: SUITE PASS REPORTED; COVERAGE BASELINE AND MUTATION FUZZ NOT YET MEASURED.**
+- Execution limitation: Go `go1.23.2 linux/amd64` is installed, but no repository checkout is mounted and outbound GitHub DNS is unavailable. No local test, coverage, or fuzz execution is claimed. CI ignored.
