@@ -5847,7 +5847,24 @@ func TestLexBinaryObjectSequenceStringLengthDomainExhaustive(t *testing.T) {
 				if length > 0 {
 					payload = append(payload, bytes.Repeat([]byte{'s'}, length)...)
 				}
-				source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
+				var source []byte
+				totalSize := 4 + len(payload)
+				if totalSize <= 0xffff {
+					source = bosNormal(encoding.tokenType, 1, payload, encoding.little)
+				} else {
+					// The normal header stores total sequence size in 16 bits.
+					// Switch to the 8-byte extended header once the complete
+					// sequence no longer fits, rather than allowing uint16 wrap.
+					source = []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 0}
+					if encoding.little {
+						binary.LittleEndian.PutUint16(source[2:4], 1)
+						binary.LittleEndian.PutUint32(source[4:8], uint32(8+len(payload)))
+					} else {
+						binary.BigEndian.PutUint16(source[2:4], 1)
+						binary.BigEndian.PutUint32(source[4:8], uint32(8+len(payload)))
+					}
+					source = append(source, payload...)
+				}
 				token, err := New(source).Next()
 				if err != nil {
 					t.Fatalf("string length %d rejected: %v", length, err)
