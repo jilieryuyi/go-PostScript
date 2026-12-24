@@ -10796,3 +10796,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 在现有 `parser/parser_test.go` 增加 `TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs`，使用 Go 标准库校验 JSON、路径、长度、Git blob SHA-1、内联向量和分类计数；没有新增测试文件或依赖。
 - 本轮新增 manifest 测试尚未收到用户本地全量测试反馈；等待反馈，不重复执行。CI 忽略。
 - 计划：`docs/plans/2026-12-24-parser-corpus-manifest-increment-3498.md`。
+
+
+## Increment 3498 — BOS reference-vector regression fix / IN PROGRESS 80%
+- 用户报告 `TestParseBinaryObjectSequencePreservesTagMetadata` 失败，实际值为 `Type=1, Executable=false, Length=0, Value=42`。
+- 对照 `lexer/binary.go` 的 `decodeBinaryObjectSequence`：对象首字节 `0x01` 的最高位未置位，故 executable=false；整数类型的长度字段为 0，值字段为 42。解析器符合当前编码，错误在测试预期。
+- 已修正现有 `parser/parser_test.go` 断言、`testdata/postscript/manifest.json`、语料 README 与需求清单；没有改动生产解析器或新增测试文件。
+- 等待用户重新反馈修复后的全量 Go 测试。CI 忽略。
+- 计划：`docs/plans/2026-12-24-parser-corpus-manifest-increment-3498.md`。
