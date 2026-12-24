@@ -13619,3 +13619,18 @@
 - 静态检查完成；本轮尚未运行测试，等待用户全量 go test ./... -count=1 -v -timeout 300s 反馈。
 - Increment 3470 状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 85%）。
 - 计划：docs/plans/2026-12-24-vm-runtime-error-source-span-increment-3470.md。
+
+
+## 2026-12-24 — Increment 3470 验证完成
+- 用户反馈新增 RuntimeError/source span 测试后的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过。
+- Increment 3470 更新为 VERIFIED / 100%；未重复执行测试。
+
+## 2026-12-24 — Increment 3471：PostScript 语言级错误分派设计
+- 审计 Execute 当前 Go error 传播、operand stack 非事务性行为、operator 失败原子性、RuntimeError/source span、Dictionary 访问接口及 stop/stopped marker。
+- 形成兼容决策：现有 Execute(program) error 保持默认行为；PLRM §3.11 operand recovery/errordict 通过显式 opt-in 语言执行入口逐步引入，避免破坏已测试宿主 API。
+- 定义对象级 operand snapshot → restore → 压入失败对象 → errordict handler dispatch 协议；procedure 子对象分别形成错误边界。
+- 错误分类只使用稳定 sentinel，不以 Go error 字符串猜测错误名；execution budget、panic、context corruption 等宿主/安全错误不默认交由可覆盖 handler 处理。
+- 定义 errordict 可修改、handler 使用同一 execution budget、handler failure 防无限递归、stop/stopped 最近 marker 语义。
+- 拆分后续实施：3472 稳定 sentinel；3473 opt-in operand recovery；3474 errordict handler；3475 stop/stopped 集成。
+- 新增 docs/plans/2026-12-24-postscript-language-error-dispatch-design-increment-3471.md；本增量仅设计，不改生产代码/测试。
+- Increment 3471：DESIGN COMPLETE / 100%（设计范围）；后续实现未开始。
