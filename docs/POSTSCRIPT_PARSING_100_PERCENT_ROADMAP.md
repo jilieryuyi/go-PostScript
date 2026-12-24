@@ -126,3 +126,7 @@
 - Increment 3508 verified after user full-suite pass: two independent inline byte-exact BOS vectors (types 0x80 and 0x81); still zero native external BOS documents.
 - Increment 3509 verified after user full-suite pass: all 256 top-level tag byte values across token types 128–131 in Lexer and category boundary checks in Parser.
 - Increment 3510 active: exhaustive low-seven-bit object type domain, both executable states and all four BOS encodings.
+## 2026-12-24 — BOS type and real-scale domain audits
+- Increment 3510 active pending validation: exhaust all BOS low-seven-bit object type codes and executable flag combinations.
+- Increment 3511 active pending validation: exhaust the full 16-bit BOS real length/scale field across four encodings; scale 0 IEEE, 1–31 fixed-point, remaining values rejected.
+- Keep external native BOS document count at zero until a qualifying independently authored document is verified.
