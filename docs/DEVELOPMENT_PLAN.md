@@ -10594,3 +10594,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
 - Plan: `docs/plans/2026-12-25-lexer-name-delimiter-matrix-increment-3656.md`.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+## Increment 3657 — Cross-implementation BOS in mixed ASCII streams
+- [x] Reuse the independent Ghostscript 10.05.1 74-byte big-/little-endian BOS vectors in the existing Parser test.
+- [x] Place each vector between ASCII prefix and suffix objects; verify five roots, nested values, exact opaque source span/text, and suffix resumption.
+- [x] Update MIX-01 traceability; explicitly keep CORPUS-03 open because reference vectors are not real-world documents.
+- [x] Reuse `parser/parser_test.go`; no production changes or new test files.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- Plan: `docs/plans/2026-12-25-mixed-ascii-ghostscript-bos-increment-3657.md`.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
