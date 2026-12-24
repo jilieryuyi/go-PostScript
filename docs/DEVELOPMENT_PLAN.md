@@ -10549,3 +10549,8 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Derive the expected token end from the known trailing suffix (` 11` / ` 23`) rather than searching for `~>`; this cannot confuse the opening marker with payload bytes.
 - [x] Keep both affected Literal String integer start columns at column 4 after the separator space.
 - [ ] Await local full-suite verification of `4a99737a11fb23102851b3511626d8d5b0fa4524`.
+
+## Literal String escape semantics
+- [x] Distinguish backslash followed by the letter `n` or `r` (decoded LF/CR data) from backslash followed directly by a physical LF, CR, or CRLF (line continuation, omitted from decoded data).
+- [x] Correct the source fixtures in both line-continuation test groups; preserve source spelling and verify following-token line/column expectations.
+- [ ] Await user full-suite validation of `e32401c0ad17d25316e119888e571250295fbfe8`.
