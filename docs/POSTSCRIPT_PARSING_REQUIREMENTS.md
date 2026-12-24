@@ -584,3 +584,10 @@ This is a VM string-token scanner-boundary consistency fix, not a new lexical pr
 - Added regression cases for string-form `token` consuming closing `)` and `>` terminators while preserving opening `<`, `[`, `{`, `/` and `%` delimiters for the next token.
 - This expands integration coverage of the existing token API delimiter policy; it does not add lexical productions or change the core syntax denominator.
 - Validation pending user report. CI ignored.
+
+
+## Increment 3610 — Binary Token prefix classification
+
+- Added a full 256-byte-domain regression for VM string-token binary-prefix detection, requiring exactly the 0x80–0x9F introducer interval.
+- Added leading whitespace/comment skip cases, including Form Feed comment termination and a subsequent ordinary high-byte name.
+- This tests the VM token API integration boundary; it does not add grammar productions or change the 59-row syntax denominator. Validation pending user report. CI ignored.
