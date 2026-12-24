@@ -10236,3 +10236,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 已将完整 tuple 正常与溢出分支的 cursor 期望，以及 Token.Text/End.Offset 期望统一改为 `len(source)-3`，即 ASCII85 结束符 `~>` 后的分隔空格之前。
 - 仅修正测试断言，不改变 lexer 行为，不减少 72,250 组位置对组合；修复提交 `b6981ca034d0324c5c40377ca57b62d6ae0c77a9`。
 - 尚未运行测试，等待用户再次反馈；忽略 CI。
+
+## 2026-12-24 — 修正三个 Lexer 测试预期
+- 用户反馈 12 个失败用例，涉及 Literal String 的 escaped CR、ASCII85 双位置矩阵及 ASCII85 空白位置矩阵。
+- Literal String: `\\r` 是字符串内容转义，输出 CR 字节但不推进物理行；紧随其后的独立 CR 才推进一行。因此预期值为 CR+LF，字符串结束位置为 offset 7 / line 2 / column 3，后续整数起点为 offset 8 / line 2 / column 5。仅修正 fixture 预期，不改扫描器。
+- ASCII85 pairwise: token 边界改为从源中定位 `~>` 并加 2，明确 token 包含结束符但不包含后续 separator；错误信息增加 source length、expected/actual text、end 和 cursor，便于诊断。
+- ASCII85 whitespace: `87cUR` 是五位完整 tuple，解码值为 `Hell`，修正原先错误的 `Hello` 预期；边界同样按 `~>` 位置计算。
+- 提交：pairwise/whitespace 修正 `b76e03bd524d7202dd7ed2cd9aa2f4e2f52c728c`；Literal String fixture 修正 `a1500690aa653404681367debfd16a8789b38746`。
+- 未运行测试；等待用户本地全量验证，忽略 CI。
