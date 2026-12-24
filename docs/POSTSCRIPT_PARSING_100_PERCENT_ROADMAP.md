@@ -415,3 +415,9 @@
 - User feedback exposed incorrect test expectations, not evidence of a production lexer regression: escaped `\\r` is data, the next raw CR is a physical line ending; `87cUR` decodes exactly four bytes (`Hell`).
 - ASCII85 token boundary assertions now derive the expected end from the actual `~>` marker and emit detailed mismatch diagnostics.
 - Fix commits: `b76e03bd`, `a1500690`. Await user local validation; no tests rerun.
+
+
+## Literal-string newline oracle refinement
+- Test fixtures now distinguish a backslash-r escape (CR data) from a backslash followed by an actual CR source newline (line continuation). The independent raw-CR-after-escaped-r case remains covered.
+- ASCII85 whitespace expected payload is `Hell` on current `main`; reported `Hello` expectation implies stale local source.
+- Commit `afe2c969`; await user validation.
