@@ -490,3 +490,12 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Current VM/object interfaces do not model local/global VM allocation state or scan-time allocation-mode snapshot. This is a VM memory-management gap, not a syntax/grammar parsing gap; keep it outside the parser coverage denominator and track separately for full interpreter conformance.
 - Future VM implementation must snapshot allocation mode before BOS materialization and apply it to the root, subsidiary arrays and strings.
 - No production/test source changes; do not claim allocation-mode conformance.
+
+## 2026-12-24 — Increment 3582 BOS shared string identity gap
+
+- PLRM §3.14.2 permits multiple references to the same composite value and explicitly encourages multiple name objects to share the same string value.
+- Array reference identity and cycles are preserved through Lexer descriptors, Parser cycle-aware expansion, and `object.Convert` cache keyed by sequence/offset/length; existing Parser/object/VM tests cover shared arrays and cycles.
+- Type-5 BOS string records currently become Go string contents without retaining original offset/length identity. `object.Convert` has no string-reference cache; `normalizeRuntimeObject` creates a fresh `object.String` per payload.
+- This is an object/VM composite-value identity gap, not a lexical syntax parsing gap. BOS-05 still covers byte values and bounds; do not change the 66-row parser denominator.
+- Next verification: construct two non-empty BOS string objects referencing the same exact data range, determine observable alias semantics against PLRM, then preserve reference metadata and test mutation visibility if required.
+- No production/test source changes; no VM conformance claim.
