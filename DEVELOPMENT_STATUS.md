@@ -12057,3 +12057,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Verifies empty and nested empty `<< >>` objects remain literal dictionaries with correct operand counts and source ordering.
 - No production changes or new test files. Await user-reported full-suite result; CI ignored.
 - Plan: `docs/plans/2026-12-25-parser-empty-dictionaries-increment-3653.md`.
+
+
+## Increment 3653 — VERIFIED / 100%
+- User-reported cumulative `go test ./... -json -timeout=300s` success accepted for the empty/nested empty dictionary regression in existing `parser/parser_test.go`.
+- No production changes or new test files. CI ignored.
+
+## Increment 3654 — IMPLEMENTED / VALIDATION PENDING (90%)
+- Extended the existing `TestLexStringOctalEscapeConsumesAtMostThreeDigits` table in `lexer/lexer_test.go`.
+- Added octal escapes followed by non-octal digits 8/9, the three-digit 777 overflow-to-byte boundary, and 400 modulo-256 behavior; verifies the scanner consumes no more than three octal digits.
+- Reused the existing Lexer test file; no production change and no new test file.
+- Plan: `docs/plans/2026-12-25-lexer-octal-escape-digit-boundaries-increment-3654.md`.
+- Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
