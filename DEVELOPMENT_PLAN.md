@@ -184,3 +184,12 @@ CI results remain explicitly excluded.
 - [ ] Obtain executable coverage profiles for lexer, object, parser, and vm; use uncovered statement ranges (not test-function counts) to select the next test additions.
 - [ ] Reach 100.0% statement coverage independently in all four packages, then run the six Tier-1 fuzz targets.
 - **Progress remains 3/6 (50%).** Function inventory is not coverage evidence; actual coverage remains unmeasured. CI results ignored.
+
+
+## Increment 3694 — Tier-1 fuzz target consistency audit
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passed; user-reported only.
+- [x] Compare all six target names in `fuzz-tier1.sh` against current declarations in `lexer/lexer_test.go` and `parser/parser_test.go`; all six names resolve to existing fuzz functions.
+- [x] Confirm the script preflights all targets before campaigns, runs them sequentially for 30 seconds each with parallelism 1, and checks branch/HEAD stability between campaigns.
+- [ ] Execute `coverage.sh` and record the four package-specific statement coverage results.
+- [ ] Execute `fuzz-tier1.sh` on a clean, fixed main revision and retain any discovered corpus.
+- **Progress: 3/6 (50%).** Static target consistency is verified; no fuzz campaign or coverage measurement is claimed. CI results ignored.
