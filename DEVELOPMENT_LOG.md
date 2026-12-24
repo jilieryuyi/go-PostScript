@@ -15240,3 +15240,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Drive test additions from measured uncovered blocks, keep them in the existing seven test files, and reach 100.0% statement coverage independently in lexer/object/parser/vm.
 - [ ] Run the six Tier-1 fuzz campaigns after coverage closure and record exact results.
 - **Progress: 3/6 (50.0%) for this increment.** Repository bootstrap audit complete; no source/test changes or runtime test/coverage/fuzz results. CI ignored.
+
+
+## Increment 3723 — Tier-1 fuzz target/source reconciliation
+- [x] Reconciled current `main` HEAD: `2d75896e424b60828534cb142a1f06c5f7849084`; recursive tree remains complete (2,920 paths, not truncated).
+- [x] Re-read the current `lexer/lexer_test.go`, `parser/parser_test.go`, and `fuzz-tier1.sh` from the same branch revision.
+- [x] Confirmed all six configured Tier-1 fuzz target functions are present with exact names in the existing test files: `FuzzLexerArbitraryByteInputDoesNotPanic`, `FuzzLexerBinaryTokenTruncationAndBounds`, `FuzzDecodeBinaryObjectSequenceBounds`, `FuzzParserArbitraryTokenStreams`, `FuzzParserSharedCyclicBOSRootsAcrossTokens`, and `FuzzParseSourcePublicAPIParity`.
+- [x] Confirmed the targets remain consolidated in the existing lexer/parser test files; no new test files are warranted for target discovery.
+- [ ] Execute the six configured 30-second fuzz campaigns in a non-CI checkout and record actual outcomes.
+- [ ] Obtain runtime coverage profiles for lexer/object/parser/vm, then add focused tests in existing module test files until each package reaches 100.0% statement coverage.
+- **Progress: 4/6 (66.7%) for this increment.** Static source/script reconciliation complete; no production/test changes and no runtime fuzz/test/coverage results. CI ignored.
