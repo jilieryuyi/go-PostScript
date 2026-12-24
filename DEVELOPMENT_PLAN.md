@@ -22289,15 +22289,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Next: audit PostScript string escape grammar as a complete byte/sequence matrix, especially octal escape length, escaped delimiters, unknown escapes, CR/LF continuation, and EOF boundaries.
 
 
-## Increment 3560 — Literal-string escape byte-domain and octal audit
-- [x] Audit PLRM literal-string escape handling: named escapes, escaped delimiters/backslash, octal escapes of one to three digits, unknown escapes, and physical LF/CR/CRLF continuation.
-- [x] Add an exhaustive 256-value matrix for the byte immediately following a backslash; assert decoded bytes, token source text/span, and EOF continuity.
-- [x] Add octal-width/value cases, including the three-digit 0xff boundary and proof that a fourth octal digit remains ordinary string data.
-- [x] Add continuation-position cases for LF, CR, and CRLF.
-- [x] Reuse lexer/lexer_test.go; no new test file and no production change (no normative defect established by this audit).
-- [ ] Await user-reported local go test ./... -count=1 -v -timeout 300s; do not rerun it here and ignore CI.
-- **Status: IMPLEMENTED / STATIC REVIEW PASSED / LOCAL VALIDATION PENDING.**
-- Next: continue the PLRM §3.2 lexical inventory with escaped delimiter/unknown escape sequence interactions and string nesting/source-position boundary reconciliation; only patch production code for a reproducible normative mismatch.
+## Increment 3560 — Literal-string escape traceability audit
+- [x] Audit PLRM literal-string escape handling against the existing Lexer implementation and tests.
+- [x] Confirm all 256 escape followers are already covered by TestLexStringEscapesEveryFollowingByte.
+- [x] Confirm all 512 three-digit octal values and the 1–4 digit / 0xff boundaries are covered by TestLexStringOctalEscapesExhaustive and TestLexStringOctalEscapeConsumesAtMostThreeDigits.
+- [x] Confirm LF/CR/CRLF continuation, CRLF followed by another LF, and following-token positions are covered by TestLexStringLineContinuationPreservesSourcePositions.
+- [x] Remove temporary duplicate test additions; no lasting source/test change and no new file.
+- **Status: CLOSED / EXISTING COVERAGE SUFFICIENT / NO REDUNDANT TESTS.**
 - Plan archive: docs/plans/2026-12-24-literal-string-escape-byte-domain-increment-3560.md.
 
 
