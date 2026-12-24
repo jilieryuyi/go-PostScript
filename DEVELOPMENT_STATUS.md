@@ -10773,3 +10773,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 未新增测试文件；未运行测试。本轮仅修改文档，沿用用户近期反馈的全量 Go 测试通过结果；CI 结果忽略。
 - 计划：`docs/plans/2026-12-24-parsing-requirements-inventory-increment-3496.md`。
 - 下一活动项：Increment 3497 — BOS 语料发现与可复现替代方案。
+
+
+## Increment 3497 — IN PROGRESS / 75%
+- 已检索 PLRM、Ghostscript、PSCatLabs/pscat 与 stet 的公开资料；未找到具备原始文件字节、来源和可再分发许可的真实 BOS 文档，真实外部 BOS 数量保持 0。
+- 找到 PSCatLabs/pscat 独立实现测试 `tests/binobj.rs` 的 known-object BOS byte vector，固定上游 commit `cea3fdc0f357480aefc929c267d68c99aa380f58`；其 Cargo.toml 声明代码 MIT OR Apache-2.0。
+- 在既有 `parser/parser_test.go` 的 `TestParseBinaryObjectSequencePreservesTagMetadata` 中增加 12-byte reference-vector 解析断言，覆盖 token type、tag、count、total size、executable attribute、object length 和 integer value；未新增测试文件、未改生产代码。
+- 更新 `testdata/postscript/README.md` 区分 reference vector 与真实 corpus。
+- 新增 Parser 回归尚未收到用户本地全量测试反馈，之前通过结果早于该改动，不复用旧结果。CI 忽略。
+- 计划：`docs/plans/2026-12-24-native-bos-corpus-increment-3497.md`。
