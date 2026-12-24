@@ -10656,3 +10656,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 继续六层嵌套 Array Forall、21 次外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
 - 复用 `vm/vm_forall_stop_regression_continuation_test.go`；无新增测试文件、fixture 或生产代码修改。
 - 等待用户本地 Go 测试反馈；CI 结果忽略。
+
+
+## Latest full-suite test feedback — external 150-second timeout
+- 用户再次反馈执行 `go test ./... -count=1 -v -timeout 300s` 时，被外部执行环境以超过 2m30s 为由终止。
+- 可见日志中的 Lexer 测试均为 PASS；输出在 Lexer 测试段落截断，未提供具体失败断言、panic、编译错误或完整失败测试名称。
+- 该结果属于执行器硬时限，不等同于 Go 测试超时或代码回归；`-timeout 300s` 无法覆盖外部 150 秒限制。
+- 因缺少可复现的失败用例，本次不改生产代码、不删减测试、不降低覆盖，也不将相关增量标记为 VERIFIED。
+- 后续验证建议在不受 150 秒限制的本地终端执行完整命令；如环境仍受限，可按包拆分执行并汇总结果。CI 结果忽略。
+- Increment 3448–3451 继续保持 VALIDATION PENDING；本次不重复新增同类 Stop 测试，以免在验证受阻时继续扩大测试负担。
