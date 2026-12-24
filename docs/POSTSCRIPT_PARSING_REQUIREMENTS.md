@@ -397,3 +397,8 @@ Implementation/test references below are verified against the current main-branc
 - Backslash followed by letter `r` is the named CR escape and contributes a CR byte to the string value.
 - Backslash followed by an actual CR line-ending byte is a line continuation: it contributes no byte to the value but advances the source line.
 - The lexer tests now exercise both cases separately, plus an independent CR after escaped CR data. This clarifies test oracles without changing production behavior.
+
+
+### ASCII85 delimiter boundary in tests
+- The opening marker `<~` must not be mistaken for a closing `~>` when the first legal payload digit is `>`. Test-oracle terminator discovery therefore starts from the actual closing occurrence (last `~>` in the constructed fixture).
+- Source columns count the separator space after a CR line ending; the following integer begins at column 4 in the two affected fixtures.
