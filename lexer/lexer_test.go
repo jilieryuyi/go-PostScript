@@ -16272,6 +16272,79 @@ func TestLexBinaryObjectSequenceReservedLengthFieldDomainsExhaustive(t *testing.
 	}
 }
 
+func TestLexBinaryObjectSequenceReservedValueFieldByteLanesExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+	objectTypes := []struct {
+		name string
+		code byte
+	}{
+		{"null", 0},
+		{"boolean", 4},
+		{"mark", 10},
+	}
+	patterns := []uint32{0x00000101, 0x01000001, 0x80000000, 0x80000001, 0xffffffff}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for _, objectType := range objectTypes {
+				t.Run(objectType.name, func(t *testing.T) {
+					check := func(rawValue uint32) {
+						t.Helper()
+						record := bosObject(objectType.code, 0, rawValue, encoding.little)
+						lexer := New(bosNormal(encoding.tokenType, 1, record, encoding.little))
+						token, err := lexer.Next()
+						valid := objectType.code == 4 && rawValue <= 1 || rawValue == 0
+						if valid {
+							if err != nil {
+								t.Fatalf("value field 0x%08x rejected: %v", rawValue, err)
+							}
+							sequence, ok := token.Value.(*BinaryObjectSequenceData)
+							if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 {
+								t.Fatalf("value field 0x%08x token = %#v", rawValue, token)
+							}
+							if objectType.code == 4 && sequence.Objects[0].Value != (rawValue == 1) {
+								t.Fatalf("boolean value field 0x%08x decoded as %#v", rawValue, sequence.Objects[0].Value)
+							}
+							return
+						}
+						var lexErr *LexError
+						if !errors.As(err, &lexErr) {
+							t.Fatalf("value field 0x%08x error = %T %v, want *LexError", rawValue, err, err)
+						}
+						want := "non-zero unused"
+						if objectType.code == 4 {
+							want = "invalid boolean fields"
+						}
+						if !strings.Contains(lexErr.Message, want) {
+							t.Fatalf("value field 0x%08x error = %q, want %q", rawValue, lexErr.Message, want)
+						}
+						if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) || lexer.off != 4 {
+							t.Fatalf("value field 0x%08x error position/cursor = %+v/%d", rawValue, lexErr.Position, lexer.off)
+						}
+					}
+					for lane := 0; lane < 4; lane++ {
+						for value := 0; value <= 0xff; value++ {
+							check(uint32(value) << (8 * lane))
+						}
+					}
+					for _, value := range patterns {
+						check(value)
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceNameLengthDomainExhaustive(t *testing.T) {
 	encodings := []struct {
 		name      string
