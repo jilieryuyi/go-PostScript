@@ -175,3 +175,10 @@
 - Positive-length names now point to offset 8; -1 sentinel tests preserve the unsigned system-name index.
 - Fix commit: `903d14d500e4124eab707c5bf40db22a2a63be7d`.
 - Revalidation pending user local full-suite feedback.
+
+
+## 2026-12-24 — Increment 3516 BOS record type/attribute domain
+- Added exhaustive record type byte coverage (0x00–0xff) for token types 128–131, checking valid types, undefined types, and Executable bit semantics.
+- 1,024 combinations in existing Lexer test file; no production changes.
+- Code commit: `e923cd4f8a8211c33ba12fafbccefd0a5f367cb9`.
+- Validation pending. Overall LanguageLevel 3 parsing conformance remains unaccepted; external corpus and P5–P8 evidence gaps remain open.
