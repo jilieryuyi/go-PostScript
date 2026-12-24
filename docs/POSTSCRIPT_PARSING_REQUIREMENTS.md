@@ -210,3 +210,10 @@ Implementation/test references below are verified against the current main-branc
 ## User validation acceptance — Increment 3521
 - User-reported full local Go test suite passed; Increment 3521 accepted.
 - No rerun; CI ignored.
+
+
+## Increment 3523 — BOS reserved Value field byte lanes
+- Tests every byte value in each of the four 32-bit Value-field lanes for Null, Boolean, and Mark, across all four BOS encodings, with additional multi-byte patterns.
+- Validates accepted values, error positions, and rollback; does not claim exhaustive coverage of all 2^32 combinations.
+- Await user local full-suite validation. No Go tests run; CI ignored.
+- Code commit: `a921d2a0a59cef0ba2ea4058eb1eca8ca9b1118b`.
