@@ -644,3 +644,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run coverage.sh against exact main and record actual package percentages/source blocks.
 - [ ] Fill measured gaps in existing tests only; then run the six Tier-1 fuzz campaigns.
 - **Progress: no coverage/fuzz evidence yet; runtime work blocked by unavailable checkout.** No source/test changes. CI ignored.
+
+
+## Increment 3740 — execution-path capability check
+- [x] Baseline reconciled: main / f752f48243e239c376c7bcdf51c9c5d70ed7066c.
+- [x] Revalidated the coverage gate: full suite plus separate exact-100.0% statement coverage for lexer, object, parser, and vm; failure diagnostics include uncovered source blocks.
+- [x] Revalidated the fuzz gate: clean main, immutable HEAD, six preflighted Tier-1 campaigns.
+- [x] Checked available GitHub integration actions: repository/file API operations are available, but no remote shell, Codespace creation/command execution, or Go runner is exposed. Local shallow clone remains blocked by GitHub DNS resolution.
+- [x] User reports go test ./... -json -timeout=300s passed; recorded as user-reported, not independently reproduced.
+- [ ] Execute ./coverage.sh on exact current main and record four package percentages/uncovered blocks.
+- [ ] Close measured gaps in the existing seven test files only; require 100.0% for every core package.
+- [ ] Run six Tier-1 fuzz campaigns after coverage closure.
+- **Progress: test checkpoint accepted; measured coverage and fuzz remain pending because no executable checkout/runner is available.** No source/test changes. CI ignored.
