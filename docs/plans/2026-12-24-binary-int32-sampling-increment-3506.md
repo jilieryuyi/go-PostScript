@@ -37,3 +37,7 @@ IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。
 ## 提交
 
 - 测试：`1d36be3069f9020479d14c7d5f75e1810ec86406`
+
+
+## Follow-up correction
+The deterministic sample test also uses `Lexer.All()`; its expected token count was corrected from two to three, with an explicit terminal EOF assertion. Numeric, offset and trailing-token checks remain unchanged. Rerun validation is pending.
