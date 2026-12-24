@@ -12184,3 +12184,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Actual package coverage figures and uncovered blocks: pending a real `./coverage.sh` run; no estimates.
 - [ ] Six Tier-1 mutation fuzz runs: pending.
 - **Status: FULL SUITE PASS (USER-REPORTED) / 100% PACKAGE COVERAGE NOT YET VERIFIED / 90%.** CI ignored.
+
+
+## Increment 3666 — uncached coverage gate
+- [x] User reports full `go test ./... -json -timeout=300s` pass.
+- [x] `coverage.sh` now forces fresh execution with `-count=1` for repository tests and both package coverage runs.
+- [ ] Shell syntax validation and actual Lexer / Parser coverage report pending Go-enabled execution.
+- [ ] Six Tier-1 mutation fuzz runs pending.
+- **Status: GATE UPDATED / COVERAGE NUMBERS UNVERIFIED / 90%.** CI ignored.
