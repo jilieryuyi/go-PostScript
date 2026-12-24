@@ -168,3 +168,10 @@
 - Increment 3515 exhaustively enumerates Type 6 signed 16-bit name-length fields for all four BOS encodings.
 - Native external BOS-containing document count remains zero. Synthetic exhaustive tests do not close the P5/P6 external corpus gap.
 - Active increment: 3515. Overall LanguageLevel 3 parsing coverage is not yet 100%.
+
+
+## 2026-12-24 — Type 6 boundary fixture correction
+- Corrected positive Type 6 name offsets in the Increment 3514 tests; the 16 reported failures originated in invalid fixture offsets, not the BOS decoder.
+- Positive-length names now point to offset 8; -1 sentinel tests preserve the unsigned system-name index.
+- Fix commit: `903d14d500e4124eab707c5bf40db22a2a63be7d`.
+- Revalidation pending user local full-suite feedback.
