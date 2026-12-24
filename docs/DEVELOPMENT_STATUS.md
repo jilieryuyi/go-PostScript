@@ -11080,3 +11080,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Coverage thresholds and diagnostic selection are unchanged.
 - [ ] Shell syntax, representative profile parsing, and actual package coverage remain to be validated.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** CI ignored.
+
+
+## Execution checkpoint — 2026-12-25 (after increment 3708)
+- [x] Confirmed `main` HEAD at the start of this checkpoint: `d27076fb4efb29bfae9fe09c0a117faaf1738c38`.
+- [x] User-reported `go test ./... -json -timeout=300s` pass retained as full-suite evidence only.
+- [x] Confirmed `coverage.sh` defines independent 100.0% statement-coverage gates for Lexer, Object, Parser, and VM.
+- [ ] Executable checkout unavailable: `git clone --depth 1` failed because the environment could not resolve `github.com`.
+- [ ] `sh -n coverage.sh`, local Go tests, and independent coverprofile generation were not run.
+- **Overall language-package coverage: UNMEASURED; 100% NOT CLAIMED.** Next action is to run the existing coverage gate on a working checkout and add only evidence-driven tests to existing module test files. CI ignored.
