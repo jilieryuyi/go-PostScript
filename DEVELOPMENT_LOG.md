@@ -14043,3 +14043,10 @@
 - Added `TestLexDecimalIntegerFloat64OverflowMidpoint` to the existing `lexer/lexer_test.go`. It derives the exact binary64 overflow midpoint (2^{1024}-2^{970}) using `math/big`, then checks both signs at the largest finite integer, one integer below the midpoint, the exact midpoint, and one integer above.
 - The test asserts decimal syntax remains valid, below-threshold values promote to Real with exact IEEE-754 bit patterns, and midpoint/above values produce the public positioned numeric-range error. Successful lexical cases also check token spans and following-token continuity.
 - No production code change and no new test file. Source test commit: `bf65c15ce7472caba79fb9848d87ee7573126265`; assertion hardening commit recorded separately. Await user local full-suite feedback; CI ignored.
+
+
+## 2026-12-24 — Increment 3550 verified; Increment 3551 decimal/radix parity
+- User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed; accepted Increment 3550 as VERIFIED within its exact binary64 integer-promotion overflow-midpoint scope. No duplicate execution; CI ignored.
+- Added `TestLexDecimalAndRadixIntegerCommonRangeParity` to existing `lexer/lexer_test.go`. It compares decimal and radix spellings for seven representative values from zero through MaxInt64, including (2^{53}-1), (2^{53}), and (2^{53}+1), across all 35 supported bases (245 pairs).
+- The test verifies identical int64 values, Integer token kinds, exact source text/spans and EOF. It intentionally confines parity assertions to the common non-negative int64 domain rather than presuming identical semantics for the out-of-domain unsigned radix bit-pattern extension.
+- Test commit: `fa98f06b25bca88629116d6271949dde38f101c1`. No production code or new test file. Await user local full-suite feedback; CI ignored.
