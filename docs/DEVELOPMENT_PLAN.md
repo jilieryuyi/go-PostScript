@@ -10568,3 +10568,16 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
 - Plan: `docs/plans/2026-12-25-lexer-octal-escape-digit-boundaries-increment-3654.md`.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+## Increment 3654 — VERIFIED / 100%
+- [x] User-reported `go test ./... -json -timeout=300s` passed completely.
+- [x] Octal escape boundary regression stays grouped in existing `lexer/lexer_test.go`; no new test file.
+- [x] CI ignored.
+
+## Increment 3655 — Literal-string octal prefix/suffix cross-product
+- [x] Enumerate every one-, two-, and three-digit octal prefix and suffix digits 0–9 (5,840 combinations).
+- [x] Verify greedy max-three-digit consumption, decoded byte, exact token source spelling, and EOF.
+- [x] Reuse `lexer/lexer_test.go`; no new test file or production change.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- Plan archive: `docs/plans/2026-12-25-lexer-octal-prefix-suffix-cross-product-increment-3655.md`.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
