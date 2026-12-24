@@ -23517,3 +23517,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] After receiving uncovered function and source-block diagnostics, add focused regression cases in the existing `lexer/lexer_test.go` and `parser/parser_test.go`; run focused package tests and the coverage gate.
 - [ ] Run the six Tier-1 mutation fuzz campaigns and record actual run metadata separately from seed-corpus execution.
 - **Status: FULL TEST SUITE RECONFIRMED BY USER / COVERAGE GATE DEFINED BUT NOT EXECUTED / 90%.** CI ignored.
+
+
+## Increment 3666 — uncached coverage-gate execution
+- [x] User reports `go test ./... -json -timeout=300s` passed; accepted without rerunning.
+- [x] Updated `coverage.sh` to use `-count=1` for the full-suite and each independent Lexer / Parser coverage run, preventing Go's test-result cache from satisfying the gate without a fresh execution.
+- [ ] Validate `sh -n coverage.sh` and execute the gate in a Go-enabled checkout; actual Lexer / Parser percentages remain unknown.
+- [ ] Execute and record all six Tier-1 mutation fuzz campaigns; ordinary suite success does not close them.
+- **Status: UNCACHED COVERAGE GATE IMPLEMENTED / SHELL AND PACKAGE MEASUREMENTS PENDING / 90%.** CI ignored.
