@@ -13776,3 +13776,12 @@
 - 依据已冻结的 P0–P8 路线图启动首个解析优先增量。
 - 目标是将 PLRM §3.2、§3.14.1、§3.14.2 的规范要求、实现位置、测试名与证据状态统一成稳定编号清单，核实真实适用分母和 open gaps。
 - 暂不添加重复代码/测试；审计发现明确缺口后再拆分最小实现增量。
+
+
+## 2026-12-24 — Increment 3496 完成：PLRM 解析规范项追溯清单
+- 新增 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md`，建立 52 条稳定 ID 的规范项追溯索引，覆盖 ASCII lexical、结构 Parser、标准 Binary Token、BOS、混合编码/API、语料和稳健性。
+- 对照 `docs/SYNTAX_SUPPORT.md`、Lexer/Parser 当前实现和既有集中式测试名称完成静态证据核对；未发现需要在本增量添加重复测试或生产代码的明确缺失语法规则。
+- 52 条是 audit index 行数，不是 conformance 百分比；未把 implemented/tested 升级为 conformant。
+- 仍有明确缺口：原生外部 BOS 文件 0 个；更广泛真实混合编码语料；manifest/report 自动化；最终 PLRM 差异封口。
+- 无新增测试文件，无生产代码修改；本轮未运行 Go 测试。用户近期反馈全量测试通过；忽略 CI。
+- 下一步 Increment 3497：BOS 语料来源/许可检索，并建立可追溯的规范派生 fallback（不得冒称真实外部文件）。
