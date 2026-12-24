@@ -21814,5 +21814,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在既有 `vm/vm_test.go` 增加回归测试，验证 errors.Is、PostScriptErrorName、诊断文本和两个 operand 均保留。
 - [x] 静态复核仅调整溢出错误分类，不改变正常整数除法和零除路径。
 - [ ] 等待用户在最新 main 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮未执行测试，忽略 CI。
-- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- [x] 用户反馈最新 main 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
+- **状态：VERIFIED / 100%。**
 - 计划：`docs/plans/2026-12-24-vm-idiv-overflow-rangecheck-increment-3491.md`。
+
+
+## Increment 3492 — 二元算术非有限结果错误分类
+- [x] 将 `binaryNumeric` 的 NaN 运算结果分类为 `ErrUndefinedResult`，保留 operands 并提供稳定诊断。
+- [x] 将 `binaryNumeric` 的正/负无穷运算结果分类为 `ErrRangeCheck`，保留 operands 并提供稳定诊断。
+- [x] 在既有 `vm/vm_test.go` 集中增加乘法溢出与未定义加法结果回归；验证 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性。
+- [x] 静态复核仅调整二元算术结果拒绝分支，不改变有限结果及整数精确运算路径。
+- [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；不参考 CI 结果。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- 计划：`docs/plans/2026-12-24-vm-binary-arithmetic-nonfinite-result-classification-increment-3492.md`。
