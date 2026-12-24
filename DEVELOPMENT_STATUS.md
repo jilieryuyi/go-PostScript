@@ -11256,3 +11256,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Cross-checks decimal and radix spellings for seven representative values from zero through `math.MaxInt64`, including `2^53-1`, `2^53`, and `2^53+1`, across all 35 supported radices (245 pairs).
 - Verifies identical int64 values, public Integer token kinds, exact source text/spans, and EOF. Scope is deliberately limited to the common non-negative int64 domain; it does not assume decimal signed syntax and unsigned radix bit-pattern conversion are interchangeable above that boundary.
 - No production change or new test file. Await user local full-suite validation; CI ignored.
+
+
+## Increment 3551 — VERIFIED / 100%
+- User-reported latest-main `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- Scope: seven representative common-domain values across all 35 radices (245 pairs), with matching int64 values, Integer token kinds, source spelling/spans, and EOF. CI ignored.
+
+## Increment 3552 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexDecimalRadixSignedBoundaryDivergenceAllBases` to existing `lexer/lexer_test.go`.
+- Covers MaxInt64, MaxInt64+1, MaxInt64+2, MaxUint64−1, and MaxUint64 in decimal and every radix 2–36 (175 pairs).
+- Confirms decimal Integer→Real promotion versus radix uint64→int64 bit-pattern conversion, including token text/spans and EOF.
+- No production code change and no new test file. Test commit: `41fca66547e263e1879651edd978528b77e110ca`.
+- Await user local full-suite feedback; CI ignored.
