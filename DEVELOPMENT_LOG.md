@@ -14765,3 +14765,10 @@
 - Delimiter-looking bytes remain inside each comment; the following integer and closing Array still exercise comment termination and composite-depth tracking.
 - Retained exact synthetic EOF boundary checks and the existing vm/vm_test.go aggregation.
 - No production code changes and no new test files. Await fresh user-reported full-suite validation; CI ignored.
+
+
+## 2026-12-25 — Increment 3650 Lexer hardening
+- User reported five failures in the VM composite scanner comment cases, especially CRLF, Form Feed, and mixed terminators.
+- Hardened `skipSpaceAndComments` to consume comment terminators as part of the comment transition, allowing CRLF to be advanced atomically.
+- Added focused lexer regression coverage for misleading composite delimiters inside LF/CR/CRLF/Form Feed comments and verified-by-assertion continuation to integer 42.
+- No new test files; reused lexer/lexer_test.go and vm/vm_test.go. Await user-reported full-suite validation; CI ignored.
