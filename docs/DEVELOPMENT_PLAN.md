@@ -10554,3 +10554,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Distinguish backslash followed by the letter `n` or `r` (decoded LF/CR data) from backslash followed directly by a physical LF, CR, or CRLF (line continuation, omitted from decoded data).
 - [x] Correct the source fixtures in both line-continuation test groups; preserve source spelling and verify following-token line/column expectations.
 - [ ] Await user full-suite validation of `e32401c0ad17d25316e119888e571250295fbfe8`.
+
+
+## Increment 3653 — VERIFIED / 100%
+- [x] User-reported cumulative `go test ./... -json -timeout=300s` success accepted.
+- [x] Empty/nested empty dictionary regression remains in existing `parser/parser_test.go`; no new test file.
+- [x] CI ignored.
+
+## Increment 3654 — Lexer literal-string octal escape digit boundaries
+- [x] Added 8/9 non-octal suffixes and asserted they remain string data after no more than three octal digits.
+- [x] Added 7779 and 400 byte conversion boundaries.
+- [x] Reused existing `lexer/lexer_test.go`; no new test file or production change.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- Plan: `docs/plans/2026-12-25-lexer-octal-escape-digit-boundaries-increment-3654.md`.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
