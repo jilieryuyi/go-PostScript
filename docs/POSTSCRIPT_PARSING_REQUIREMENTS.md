@@ -120,7 +120,7 @@ Implementation/test references below are verified against the current main-branc
 - Stable traceability IDs are now assigned across ASCII, Parser, Binary Token, BOS, mixed-stream/API, corpus and cross-implementation reference-vector requirements.
 - Existing source/test evidence was reconciled with the detailed matrix; no confirmed missing ASCII lexical production, structural Parser rule, standard Binary Token form, or BOS record rule was found that justifies speculative production/test changes in Increment 3496.
 - The principal parser-language evidence gaps remain **native external BOS corpus** and **broader real-world mixed-encoding corpus**. A machine-readable corpus manifest is now present; its integrity test awaits local full-suite feedback.
-- The matrix has **66 in-scope traceability rows** in sections A–E (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 5, corpus 4, reference vectors 2, robustness 1); this is an audit index count, not a claimed conformance percentage. Rows may be decomposed further if PLRM table-level re-review discovers a distinct untracked constraint.
+- The matrix has **66 in-scope traceability rows** across sections A–E (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 5, corpus 4, reference vectors 2, robustness 1); this is an audit index count, not a claimed conformance percentage. Rows may be decomposed further if PLRM table-level re-review discovers a distinct untracked constraint.
 - No language parsing percentage is claimed. Conformance promotion requires final PLRM cross-check, evidence closure, and P8 acceptance.
 - No test files were added. Continue placing Lexer cases in `lexer/lexer_test.go` and Parser cases in `parser/parser_test.go`.
 
@@ -435,7 +435,7 @@ Result: PLRM §3.14.2 semantic-context coverage is VERIFIED by static test-to-re
 
 ## Increment 3565 — matrix integrity and test-reference audit
 
-- Recounted stable requirement IDs in sections A–E: ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 4, corpus 4, reference vectors 2, robustness 1; **65 in-scope rows total**. The former 62-row statement was stale and is corrected.
+- Recounted stable requirement IDs in sections A–E: ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 5, corpus 4, reference vectors 2, robustness 1; **66 in-scope rows total**. The former 62-row statement was stale and is corrected.
 - Compared every explicitly named test function in the 65 rows against current lexer/lexer_test.go, parser/parser_test.go, and vm/vm_test.go: **115 unique named test references, zero missing declarations**.
 - Accepted stale per-row “awaiting local validation” notes for BT-07, BOS-04/05, BOS-12–18 and REFVEC-02 based on the user's latest-main full-suite pass; no rerun.
 - This is a symbol-existence and validation-state consistency check, not proof that all 115 tests assert every clause in their associated row. Assertion-level PLRM reconciliation remains in progress.
@@ -473,3 +473,12 @@ Result: PLRM §3.14.2 semantic-context coverage is VERIFIED by static test-to-re
 - Corrected BOS-10: existing mixed-stream and BOS composition tests establish implementation behavior; external native BOS file scarcity belongs solely to CORPUS-03. This avoids counting one external-corpus limitation twice as both a syntax implementation gap and a corpus gap.
 - Standard Binary Token types 132–146 and 149 are implemented; 147/148 remain explicitly out-of-scope Display PostScript extensions.
 - Coverage claim: all 59 in-scope core parser requirements have implementation/test mappings. Do not claim exhaustive enumeration of every wide numeric payload value. CORPUS-03 and ROBUST-01 remain independently open.
+
+
+## Increment 3601 — latest full-suite acceptance and inventory reconciliation
+
+- User reports `go test ./... -json -timeout=300s` passed on latest `main`; accept this as full-suite validation, including registered fuzz seeds and corpus-manifest integrity tests. No duplicate run.
+- Recounted stable IDs across sections A–E: 66 total = core parsing 59 (ASCII 12, Parser 11, Binary Token 13, BOS 18, Mixed/API 5) + corpus 4 + reference vectors 2 + robustness 1. The 59 core rows are the implementation/test mapping inventory; 66 is the complete traceability index. Neither count alone is a conformance percentage.
+- This pass supersedes historical per-row local-validation-pending notes for the source revision tested by the user. Keep historical notes as chronology; do not treat them as current blockers.
+- The 100% language parsing claim remains withheld until the final PLRM production-by-production difference audit and real-world PS/EPS corpus acceptance are complete. Native external BOS-bearing document count remains zero; synthetic fixtures and cross-implementation vectors are not reclassified as native corpus.
+- ROBUST-01 remains open until six actual Tier-1 mutation fuzz result records are supplied for one exact revision. A full `go test` pass runs fuzz seeds but does not prove mutation campaign completion.
