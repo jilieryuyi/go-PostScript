@@ -22330,3 +22330,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **Status: FIX COMMITTED / LOCAL VALIDATION PENDING.**
 - CI results are ignored.
 - Next: use the user's local full-suite result to close this increment, then continue the next uncovered LanguageLevel 3 lexical requirement.
+
+
+### Increment 3562 follow-up — greater-than prefix correction
+- [x] Correct the truncation case from four greater-than bytes to three: four bytes are two adjacent valid DictionaryEnd tokens, while three bytes are DictionaryEnd followed by a standalone greater-than error.
+- [x] Keep the existing recovery assertion and reuse lexer/lexer_test.go.
+- [ ] Confirm the local checkout includes commit cc501cc06aac1b2bc1f118a45d249089922bf1ad for decimal digit expectations, then rerun the full suite.
+- **Status: FOLLOW-UP FIX COMMITTED / LOCAL VALIDATION PENDING.**
