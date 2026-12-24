@@ -11891,7 +11891,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Verifies exact Array, Procedure, and Dictionary opener/closer pairs and rejects all other kinds.
 - Reused existing `vm/vm_test.go`; no production change and no new test file.
 - Plan: docs/plans/2026-12-24-vm-composite-token-kind-matrix-increment-3642.md.
-- Await user-reported full-suite validation; CI ignored.
+- User reports `go test ./... -json -timeout=300s` passed completely on current main; CI ignored.
 - **Status: VERIFIED / 100%.**
 
 
@@ -11908,7 +11908,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Each malformed case asserts error propagation, preservation of the original file operand, and exactly-once close behavior.
 - Reused existing `vm/vm_test.go`; no production change and no new test file.
 - Plan: docs/plans/2026-12-24-vm-composite-mismatch-pair-matrix-increment-3643.md.
-- Await user-reported full-suite validation; CI ignored.
+- User reports `go test ./... -json -timeout=300s` passed completely on current main; CI ignored.
 - **Status: VERIFIED / 100%.**
 
 
