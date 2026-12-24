@@ -28,3 +28,7 @@ IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%.
 - Corrected the Increment 3514 test fixture so positive Type 6 name lengths reference payload offset 8; the -1 system-name sentinel alone carries index 0xfedcba98.
 - Reported failures were test-fixture errors, not production decoder failures. Fix commit: `903d14d500e4124eab707c5bf40db22a2a63be7d`.
 - Await fresh local full-suite validation.
+
+
+## Validation status correction
+- The post-correction user retest repeated the same 16 failures. Keep Increment 3514 validation pending until the local test is confirmed to use commit `903d14d500e4124eab707c5bf40db22a2a63be7d` or a new root cause is established.
