@@ -11493,3 +11493,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - `lexer/binary.go`: BOS decoder now reads the second byte of record 0 as the sequence Tag regardless of top-level element count.
 - All later records still require a zero unused byte; existing exhaustive tag-byte-domain tests cover all 256 values across four BOS encodings and subsidiary-record rejection.
 - Await local full-suite validation. CI ignored.
+
+## Increment 3587 — CORRECTIVE FIX COMMITTED / LOCAL VALIDATION PENDING
+
+- `lexer/binary.go`: restored the normative guard `i == 0 && topCount == 1` for the structured-output Tag byte. Nonzero second bytes are rejected for multi-object top-level sequences and all subsidiary records.
+- `lexer/lexer_test.go`: Tag byte-domain test now covers 0x00–0xff across all four BOS encodings with `topCount == 1`; subsidiary-byte domain uses a top-level array referencing a subsidiary integer record. Existing multi-top-level zero/nonzero test remains.
+- Normative basis: Adobe PLRM Third Edition §3.14 and §3.14.2; Tag belongs to the single object encoded by `printobject`/`writeobject`, while generic object-record second bytes are unused and zero.
+- Commits: decoder `f8d5fca60457d8fb6901907f53297a7811f28720`; test fixture `199d5ed7710e57d7dc6de5bd5050c14f2936b01b`; subsidiary assertion `33bd8af9eda85e8a8c53decc3a32172f23dd5973`.
+- Increment 3586's unconditional first-record Tag interpretation is superseded; it was a mistaken normative interpretation and must not be treated as conforming.
+- Await user local focused/full-suite validation. CI ignored.
