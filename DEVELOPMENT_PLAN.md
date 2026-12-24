@@ -23047,3 +23047,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - No production code changed; no new test file.
 - Plan: docs/plans/2026-12-24-homogeneous-array-frame-lexer-parity-increment-3617.md.
 - Status: IMPLEMENTED / 90%; awaiting user-run local validation. CI ignored.
+
+
+## Increment 3618 — Exhaustive homogeneous-array truncated-prefix boundaries
+- Added TestHomogeneousArrayFrameClassifierRejectsEveryTruncatedValidPrefix to existing vm/vm_test.go.
+- For every supported representation, checks every prefix from empty through one byte short of the complete two-element frame; no truncated prefix may be classified complete.
+- Covers both count-byte orders and all payload truncation offsets.
+- No production code or new test file.
+- Plan: docs/plans/2026-12-24-homogeneous-array-truncated-prefix-increment-3618.md.
+- Status: IMPLEMENTED / 90%; awaiting local Go test validation. CI ignored.
