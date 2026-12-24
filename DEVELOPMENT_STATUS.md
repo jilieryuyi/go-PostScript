@@ -133,3 +133,13 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Run all six Tier-1 mutation campaigns on one immutable main revision.
 - **Progress: 1/4 (25%). Status: SUITE PASS REPORTED; COVERAGE AND MUTATION NOT MEASURED.**
 - This runtime did not independently execute the Go command; no coverage or fuzz result is claimed. CI ignored.
+
+
+## Increment 3687 — execution-path audit and regression checkpoint
+- [x] User reports `go test ./... -json -timeout=300s` passed all tests; retained as user-reported regression evidence.
+- [x] Rechecked available GitHub connector operations: they support repository text/API operations but not binary repository downloads or shell/Go command execution. No executable checkout can be created through the currently available connector actions.
+- [ ] Run `./coverage.sh` on the exact current-main revision in an executable environment and record lexer/object/parser/vm totals and uncovered blocks.
+- [ ] Close measured gaps in existing package test files and verify 100.0% statement coverage per package.
+- [ ] Execute all six Tier-1 mutation campaigns on one immutable revision.
+- **Progress: 2/5 (40%). Status: EXECUTION LIMITATION RECONFIRMED; COVERAGE AND FUZZ NOT MEASURED.**
+- No source/test changes made and no independent Go test/coverage/fuzz result claimed. CI ignored.
