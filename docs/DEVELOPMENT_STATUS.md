@@ -10924,10 +10924,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
  
 ## Increment 3544 — IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING
-- [x] Add all six non-adjacent position pairs to the complete ASCII85 tuple pairwise matrix.
-- [x] Sweep all 85 × 85 digit combinations per pair (43,350 combinations).
+- [x] Consolidate all ten position pairs into one ASCII85 tuple pairwise test function (72,250 combinations).
+- [x] Sweep all 85 × 85 digit combinations for each of ten position pairs (72,250 combinations).
 - [x] Independently check uint64 base-85 arithmetic, uint32 overflow, exact big-endian bytes, token boundaries and following-token continuity.
 - [x] Reuse `lexer/lexer_test.go`; no new test file and no production change.
 - [ ] Await user local full-suite validation; do not rerun tests and ignore CI.
-- Completion: implementation 100%; overall increment 85% pending user validation.
+- Completion: implementation 100%; overall increment 90% pending user validation after build-syntax correction.
 - Plan: `docs/plans/2026-12-24-ascii85-non-adjacent-digit-pair-increment-3544.md`.
