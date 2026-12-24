@@ -17262,6 +17262,23 @@ func TestLexHexStringNibbleByteDomainExhaustive(t *testing.T) {
 			}
 
 			t.Run(fmt.Sprintf("%s/byte-%02x", slot, value), func(t *testing.T) {
+				if candidate == '>' {
+					lexer := New(source)
+					token, err := lexer.Next()
+					want := string([]byte(nil))
+					wantEnd := 2
+					if slot == "low-nibble" {
+						want = "\\xa0"
+						wantEnd = 3
+					}
+					if err != nil || token.Kind != String || token.Value != want || token.End.Offset != wantEnd || lexer.off != wantEnd {
+						t.Fatalf("source % x: delimiter token = %#v / %v, want string % x ending at %d", source, token, err, []byte(want), wantEnd)
+					}
+					if _, err := lexer.Next(); err == nil {
+						t.Errorf("source % x: trailing delimiter unexpectedly accepted", source)
+					}
+					return
+				}
 				var digits []byte
 				for _, b := range source[1 : len(source)-1] {
 					if isWhite(b) {
