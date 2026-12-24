@@ -17,7 +17,7 @@ Make the reproducible PostScript corpus manifest enforce its provenance, rights,
 - This validates manifest integrity, not the semantic correctness of every prose assertion or corpus completeness.
 
 ## Commit
-- Code: `fe4f17c2be9b23913023c5e4e3db6c28a383beda`
+- Code: `341341b65845a17b88f069d178322a3c0c8b311a`
 
 ## Status
 IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.
