@@ -10936,3 +10936,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 同步修正 Increment 3506 int32 样本测试的 All() token 数量断言。
 - [ ] 等待用户重新反馈最新 main 全量测试结果；本轮未执行 Go 测试。
 - 修复提交：`c059928058b574313adf4ed919b56f781e15e9bc`。
+
+
+## Binary integer test follow-up — successive Next() validation
+- [x] Replaced `Lexer.All()` length assertions with three explicit `Next()` calls in exhaustive type 136/134/135 tests and deterministic type 132/133 samples.
+- [x] Validate first binary integer, second ASCII integer, and third EOF directly; retain signed-value and exact end-offset assertions.
+- [x] Avoid dependence on aggregate slice length and make any failure identify the precise token transition.
+- [ ] Await user test feedback on latest main. No Go test command was run in this environment.
+- Commit: `e43c63d7fe7da4e5e6e1c8d18ba9e18ecdba7350`.
