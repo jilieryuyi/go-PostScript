@@ -23,3 +23,8 @@ Close the BOS name-length boundary evidence gap for object type 6 (immediately-e
 
 ## Status
 IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%.
+
+## Regression correction
+- Corrected the Increment 3514 test fixture so positive Type 6 name lengths reference payload offset 8; the -1 system-name sentinel alone carries index 0xfedcba98.
+- Reported failures were test-fixture errors, not production decoder failures. Fix commit: `903d14d500e4124eab707c5bf40db22a2a63be7d`.
+- Await fresh local full-suite validation.
