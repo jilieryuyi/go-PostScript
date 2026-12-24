@@ -13976,3 +13976,10 @@
 - Increment 3542 adds 765 cases for every legal digit at every present position in 2-, 3-, and 4-digit final tuples. The oracle pads missing positions with ASCII85 digit 84, checks uint32 overflow, exact `n-1` output bytes, source span/cursor and following-token continuity.
 - Tests remain consolidated in `lexer/lexer_test.go`; no production changes or new test files. Increment 3542 awaits user local full-suite validation. CI ignored.
 - Overall LanguageLevel 3 conformance remains open; these lexical subdomains do not establish global 100% conformance.
+
+
+## 2026-12-24 — Increment 3542 verified; Increment 3543 started
+- User reports latest-main full `go test ./... -count=1 -v -timeout 300s` passed; Increment 3542 accepted as VERIFIED for its 765-case partial ASCII85 tuple digit-position scope. No duplicate execution.
+- Increment 3543 adds 28,900 adjacent-digit pair cases across all four adjacent positions in a complete five-digit tuple. The oracle calculates the full base-85 value in uint64 and checks decoded bytes or uint32 overflow, cursor boundaries and following-token continuity.
+- Tests remain consolidated in `lexer/lexer_test.go`; no production changes or new test files. Increment 3543 awaits user local full-suite validation. CI ignored.
+- Overall LanguageLevel 3 conformance remains open; these lexical subdomains do not establish global 100% conformance.
