@@ -506,10 +506,11 @@ func decodeBinaryObjectSequence(typ byte, topCount, totalSize int, payload []byt
 	for i := 0; i < minStringOffset/8; i++ {
 		recordStart := i * 8
 		record := payload[recordStart : recordStart+8]
-		if i == 0 && topCount == 1 {
-			// printobject/writeobject encode one top-level object; only that
-			// single-object form carries the sequence tag in the otherwise
-			// unused second byte. Multi-object top-level arrays have no tag.
+		if i == 0 {
+			// The tag belongs to the first object in the top-level array,
+			// independently of the array's element count. printobject and
+			// writeobject normally emit a one-element top-level array, but
+			// general BOS input may contain multiple top-level objects.
 			tag = record[1]
 		} else if record[1] != 0 {
 			return nil, fmt.Errorf("object %d has non-zero unused tag byte", i)
