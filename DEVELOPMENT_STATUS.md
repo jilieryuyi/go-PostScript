@@ -11253,6 +11253,6 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 
 ## Increment 3551 — IMPLEMENTED / VALIDATION PENDING
 - Added `TestLexDecimalAndRadixIntegerCommonRangeParity` to existing `lexer/lexer_test.go`.
-- Cross-checks decimal and radix spellings for seven representative values from zero through `math.MaxInt64), including (2^{53}-1), (2^{53}), and (2^{53}+1), across all 35 supported radices (245 pairs).
+- Cross-checks decimal and radix spellings for seven representative values from zero through `math.MaxInt64`, including `2^53-1`, `2^53`, and `2^53+1`, across all 35 supported radices (245 pairs).
 - Verifies identical int64 values, public Integer token kinds, exact source text/spans, and EOF. Scope is deliberately limited to the common non-negative int64 domain; it does not assume decimal signed syntax and unsigned radix bit-pattern conversion are interchangeable above that boundary.
 - No production change or new test file. Await user local full-suite validation; CI ignored.
