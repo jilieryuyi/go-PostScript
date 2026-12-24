@@ -16,7 +16,7 @@ Exhaust the 16-bit length/scale field for BOS real objects across all four BOS t
 
 ## Validation
 - Static review confirms exhaustive loop bounds and correct expected-value calculation for IEEE scale 0 versus fixed-point scales 1–31.
-- Full Go suite validation is pending user feedback; no Go test command was run here.
+- User reports the latest-main full `go test ./... -count=1 -v -timeout 300s` passed; no duplicate test run was performed.
 - This increment closes only the BOS real-object scale-field domain; it does not establish overall LanguageLevel 3 parsing conformance.
 
 ## Commits
@@ -25,4 +25,4 @@ Exhaust the 16-bit length/scale field for BOS real objects across all four BOS t
 - Matrix: `c86a41dddd3fa32a4d954c99155cb610e858e385`
 
 ## Status
-IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.
+VERIFIED / 100% for the BOS real-object scale-field domain.
