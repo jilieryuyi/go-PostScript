@@ -89990,3 +89990,41 @@ func TestBinaryArithmeticOperatorsClassifyNonNumericOperands(t *testing.T) {
 		})
 	}
 }
+
+
+// TestIDivIntegerOverflowIsRangeCheck verifies the unrepresentable quotient
+// is classified as rangecheck without consuming either integer operand.
+func TestIDivIntegerOverflowIsRangeCheck(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, operand := range []object.Object{
+		{Kind: object.IntegerKind, Value: int64(math.MinInt64)},
+		{Kind: object.IntegerKind, Value: int64(-1)},
+	} {
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+	}
+	executeErr := NewStandardOperatorRegistry().Execute("idiv", context)
+	const wantDetail = "vm: idiv integer overflow"
+	if executeErr == nil || executeErr.Error() != wantDetail {
+		t.Fatalf("idiv error = %v, want %q", executeErr, wantDetail)
+	}
+	if !errors.Is(executeErr, ErrRangeCheck) {
+		t.Fatalf("idiv error %v does not wrap ErrRangeCheck", executeErr)
+	}
+	if got, ok := PostScriptErrorName(executeErr); !ok || got != "rangecheck" {
+		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want rangecheck, true", executeErr, got, ok)
+	}
+	if got := context.OperandStack.Len(); got != 2 {
+		t.Fatalf("idiv failure operand depth = %d, want 2", got)
+	}
+	for index, want := range []int64{math.MinInt64, -1} {
+		got, err := context.OperandStack.At(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("idiv failure operand = %#v, %v; want integer %d", got, err, want)
+		}
+	}
+}
