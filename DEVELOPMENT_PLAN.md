@@ -22885,3 +22885,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add regression coverage in existing `vm/vm_test.go` for a binary integer after an FF comment and preservation of the following closing delimiter.
 - [ ] Await user validation of Increment 3605 targeted/full Go tests; latest all-pass report predates this change. CI ignored.
 - [ ] Continue whole-PLRM scanner configuration audit, separating scanner modes from syntax productions and VM execution semantics.
+
+
+## Increment 3606 — validate scanner-boundary parity and resume language closure
+
+- [x] Accept the user's report that `go test ./... -json -timeout=300s` passed on current `main`; this validates Increment 3605, including the FF comment-boundary regression. Do not rerun the full suite.
+- [x] Confirm current `main` is at `0dfad9e422ae1bb1f3e826573d275acd4593eac5`; its commit message records the Form Feed token-scanner fix.
+- [x] Close Increment 3605 validation; no CI results consulted or used.
+- [ ] Continue the highest-priority language-conformance track with a clause-by-clause audit of the remaining PLRM scanner/source/string/file tokenization rules; classify each item as syntax, scanner configuration, or interpreter runtime behavior.
+- [ ] Add regression coverage only for a demonstrated language-visible gap, in the existing Lexer/VM test file for that module; avoid new test files for adjacent cases.
+- [ ] Keep CORPUS-03 open (no qualifying native external BOS-bearing PS/EPS corpus evidence yet) and ROBUST-01 open until all six same-revision Tier-1 mutation campaigns have recorded results.
+- **Status: Increment 3605 VERIFIED / 100%; Increment 3606 PLANNED / 15%.** User-reported full-suite pass accepted; CI ignored.
