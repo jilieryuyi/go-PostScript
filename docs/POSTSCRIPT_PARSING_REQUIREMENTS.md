@@ -577,3 +577,10 @@ This is a VM string-token scanner-boundary consistency fix, not a new lexical pr
 - The single 0xA0 regression is expanded into exhaustive coverage of every byte 0xA0–0xFF. Each byte is checked as an ordinary one-byte name followed by whitespace and trailing text; string-form `token` must return that exact name and leave only the trailing text in the remainder.
 - The matrix is in the existing VM test file. This is a VM token integration boundary check and does not add lexical productions to the core 59-row syntax denominator.
 - Validation pending user test result. CI ignored.
+
+
+## Increment 3609 — string-form token delimiter boundary cases
+
+- Added regression cases for string-form `token` consuming closing `)` and `>` terminators while preserving opening `<`, `[`, `{`, `/` and `%` delimiters for the next token.
+- This expands integration coverage of the existing token API delimiter policy; it does not add lexical productions or change the core syntax denominator.
+- Validation pending user report. CI ignored.
