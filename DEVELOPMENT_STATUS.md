@@ -12011,3 +12011,23 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Added lexer regression coverage for `] } >> [ { <<` inside comments terminated by LF, CR, CRLF, and Form Feed; verifies the following integer is the first token.
 - Existing VM composite-scanner test remains in `vm/vm_test.go`; lexer test is in existing `lexer/lexer_test.go`.
 - No additional test files. Validation pending fresh full-suite result; CI ignored.
+
+
+## Increment 3648 — VERIFIED / 100%
+- Escaped literal delimiters and ASCII85 payload delimiter-isolation coverage in existing `vm/vm_test.go`.
+- User reports the cumulative full suite `go test ./... -json -timeout=300s` passed; CI ignored.
+
+## Increment 3649 — VERIFIED / 100%
+- CR, CRLF, and Form Feed comment terminator coverage in the VM composite scanner.
+- User reports the cumulative full suite passed; CI ignored.
+
+## Increment 3650 — VERIFIED / 100%
+- Consecutive comment terminator coverage and Lexer comment-terminator hardening.
+- Added Lexer-level delimiter-isolation regression coverage in existing `lexer/lexer_test.go`.
+- User reports `go test ./... -json -timeout=300s` passed for the cumulative changes; CI ignored.
+
+## Increment 3651 — IMPLEMENTED / VALIDATION PENDING (90%)
+- Added `TestLexBinaryIntegerAfterCommentTerminators` to existing `lexer/lexer_test.go`.
+- Covers a binary Integer token immediately after LF, CR, CRLF, and Form Feed comments; checks value and exact start/end source positions.
+- No production changes or new test files. Await user-reported full-suite result; CI ignored.
+- Plan: `docs/plans/2026-12-25-lexer-binary-token-after-comment-increment-3651.md`.
