@@ -89123,3 +89123,29 @@ func TestExecuteDoesNotDispatchErrordictByDefault(t *testing.T) {
 	if err == nil || !errors.Is(err, ErrUndefinedName) { t.Fatalf("Execute error = %v, want undefined language error", err) }
 	if context.OperandStack.Len() != 0 { t.Fatalf("default Execute operand depth = %d, want 0", context.OperandStack.Len()) }
 }
+
+
+// TestExecuteWithOptionsErrordictHandlerWrapsExecutionLoopFailures verifies
+// that non-operator failures inside a handler retain the original language error.
+func TestExecuteWithOptionsErrordictHandlerWrapsExecutionLoopFailures(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 64)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+	errordictObject, _, _ := context.SystemDictionary.Get(object.Object{Kind: object.LiteralNameKind, Value: "errordict"})
+	errordict := errordictObject.Value.(*object.Dictionary)
+	handler := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.NameKind, Value: int64(3476), Executable: true},
+	}}
+	if err := errordict.Put(object.Object{Kind: object.LiteralNameKind, Value: "undefined"}, handler); err != nil { t.Fatal(err) }
+	executeErr := interpreter.ExecuteWithOptions(&object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "missing-increment-3476-malformed-handler", Executable: true},
+	}}, ExecuteOptions{DispatchErrorHandlers: true})
+	if executeErr == nil { t.Fatal("ExecuteWithOptions error = nil, want malformed handler failure") }
+	if !errors.Is(executeErr, ErrUndefinedName) {
+		t.Fatalf("handler execution error %v does not preserve original undefined error", executeErr)
+	}
+	if !strings.Contains(executeErr.Error(), "malformed executable name payload") {
+		t.Fatalf("handler execution error = %v, want malformed executable name failure", executeErr)
+	}
+}
