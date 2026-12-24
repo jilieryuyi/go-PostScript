@@ -11925,3 +11925,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Plan: docs/plans/2026-12-24-vm-mixed-composite-nesting-orders-increment-3644.md.
 - Await user-reported full-suite validation; CI ignored.
 - **Status: VERIFIED / 100%.**
+
+
+## Increment 3645 — VM deep mixed composite nesting boundaries
+- Added scanner tests at nesting depths 1, 2, 3, 8, 32, 128, and 512 using Array, Procedure, and Dictionary delimiters, including repeated and alternating kinds.
+- Verifies exact token order and a zero-width synthetic EOF at the matching composite boundary, before trailing bytes.
+- Reused existing `vm/vm_test.go`; no production change and no new test file.
+- Plan: docs/plans/2026-12-24-vm-deep-mixed-composite-nesting-increment-3645.md.
+- Await user-reported full-suite validation; CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
