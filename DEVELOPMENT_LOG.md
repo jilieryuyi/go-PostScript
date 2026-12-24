@@ -13605,3 +13605,17 @@
 - Increment 3469：STATIC AUDIT COMPLETE / 100%（限定审计范围）；后续实施尚未开始。
 - Increment 3468 新增 Object/VM 测试仍待用户全量 Go 测试反馈；不将此前测试结果用于验收。
 - 下一步 Increment 3470：设计结构化 VM runtime error，贯通当前执行对象的 Start/End，测试集中在现有 vm/vm_test.go。
+
+
+## 2026-12-24 — Increment 3468 验证完成
+- 用户反馈包含新增 Object 与 VM 跨层测试后的 go test ./... -count=1 -v -timeout 300s 全部通过；Increment 3468 更新为 VERIFIED / 100%（限定范围），未重复执行。
+
+## 2026-12-24 — Increment 3470：VM RuntimeError 与源码位置
+- 在 vm/execution.go 新增 RuntimeError{Object, Err}，Error() 对有效 lexer.Position 显示行列和字节区间，Unwrap() 保留 errors.Is/errors.As。
+- Execute 执行循环记录当前对象；返回错误时关联该对象。嵌套 Execute 已有 RuntimeError 时保留更内层的精确对象位置。
+- 无源码位置的手工 Object 仍提供 RuntimeError.Object，但错误文本不伪造 0:0。
+- 在既有 vm/vm_test.go 集中追加 undefined name、operator failure、execution budget、嵌套 procedure 和无位置对象测试；没有新增测试文件。
+- 未修改 PLRM §3.11 operand recovery、errordict 或 stopped/stop 语义。
+- 静态检查完成；本轮尚未运行测试，等待用户全量 go test ./... -count=1 -v -timeout 300s 反馈。
+- Increment 3470 状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 85%）。
+- 计划：docs/plans/2026-12-24-vm-runtime-error-source-span-increment-3470.md。
