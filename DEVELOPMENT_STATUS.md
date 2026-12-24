@@ -12208,3 +12208,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Static review of current Lexer numeric/string scanners found no sufficiently evidenced semantic defect to justify speculative code changes.
 - [ ] Actual `./coverage.sh` output and six mutation campaign results remain outstanding; no 100% Lexer/Parser coverage or ROBUST-01 closure is claimed.
 - **Status: USER-REPORTED FULL SUITE PASS / ACCEPTANCE DOCUMENTATION ALIGNED / COVERAGE AND MUTATION FUZZ EVIDENCE PENDING.** CI ignored.
+
+
+## Increment 3669 — campaign timestamp completeness
+- [x] Runner now records UTC timestamps at overall and per-target boundaries, alongside elapsed time and environment metadata.
+- [ ] Actual mutation-fuzz and statement-coverage evidence remains pending.
+- **Status: RUNNER METADATA UPDATED / ROBUST-01 OPEN.** CI ignored.
