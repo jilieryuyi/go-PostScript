@@ -423,3 +423,11 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run the exact full-suite command and four-package `./coverage.sh` on a runnable current-main checkout; use actual uncovered-block diagnostics to guide tests.
 - [ ] Reach exactly 100.0% measured statement coverage for lexer/object/parser/vm; then run six Tier-1 fuzz campaigns.
 - **Progress: 5/7 (71.4%).** No source/test changes; no new test files. CI ignored.
+
+
+## Increment 3716 — executable checkout retry
+- [x] Retried shallow clone of current `main` into `/tmp/go-PostScript`; it failed before transfer because `github.com` DNS resolution is unavailable in this execution environment.
+- [x] Confirmed available GitHub integration exposes repository/file/Git-object operations but no remote shell, Codespaces terminal, or command runner. CI is not used as a substitute.
+- [ ] Obtain runnable checkout; execute exact full-suite command and `./coverage.sh`; use actual uncovered-block output to drive tests.
+- [ ] Reach 100.0% measured statement coverage for lexer/object/parser/vm; then run six Tier-1 fuzz campaigns.
+- **Progress remains 5/7 (71.4%).** No source/test changes, no new test files, and no runtime results claimed.
