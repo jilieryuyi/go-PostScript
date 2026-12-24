@@ -187,3 +187,9 @@
 ## 2026-12-24 — Validation status correction
 - Increment 3514's post-correction retest repeated the same 16 failures. Its previous VERIFIED label is withdrawn until a test run is confirmed against main including fixture correction `903d14d500e4124eab707c5bf40db22a2a63be7d`.
 - Increment 3514 remains validation-pending; do not count it as accepted evidence yet.
+
+
+## 2026-12-24 — BOS validation and count-domain progress
+- Increments 3514, 3515 and 3516 verified after the user reported the latest main full suite passed.
+- Increment 3517 covers all nonzero normal-header top-level count bytes (1–255) across four encodings; validation pending.
+- External native BOS corpus remains unverified; overall LanguageLevel 3 parsing conformance is not yet 100%.
