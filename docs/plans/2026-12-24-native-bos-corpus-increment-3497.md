@@ -47,10 +47,10 @@
 - [x] Fixed independent PSCatLabs/pscat source to commit `cea3fdc0f357480aefc929c267d68c99aa380f58`; verified `bytes_for_a_known_object` expected vector and Cargo.toml code license (MIT OR Apache-2.0).
 - [x] Added the 12-byte reference vector to the existing `parser/parser_test.go` test `TestParseBinaryObjectSequencePreservesTagMetadata`; no new test file and no copied third-party test code.
 - [x] Documented source, pin, vector and category distinction in `testdata/postscript/README.md`.
-- [ ] Wait for user-reported local full Go test result after this new Parser regression; earlier passing feedback predates this change.
-- [ ] Continue search only if a concrete source can establish original bytes, author/source and redistribution rights; do not overstate external BOS corpus.
+- [x] User reported the latest main full Go test suite passed after this Parser regression.
+- [x] Source search closed for this increment; no qualifying native external BOS document was found, and the count remains 0.
 
-**Current progress: 67% (source audit + reference-vector integration implemented; local test validation pending).**
+**Final progress: 100% — source audit, independent reference vector, documentation and user-reported test validation complete.**
 **Real external BOS documents: 0. Reference vectors: 1.**
 
 
