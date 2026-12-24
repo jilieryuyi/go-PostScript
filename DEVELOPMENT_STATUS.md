@@ -12246,3 +12246,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Run `./coverage.sh` to obtain real coverage percentages and uncovered source ranges.
 - [ ] Run `./fuzz-tier1.sh` and record all six mutation campaigns.
 - **Status: SCOPE AUDIT COMPLETE / EXECUTION EVIDENCE PENDING / 75%.** No coverage or fuzz percentages are inferred from test-suite success. CI ignored.
+
+
+## Increment 3673 — fuzz campaign working-tree integrity guard
+- [x] Accepted user-reported `go test ./... -json -timeout=300s` success as the latest ordinary-suite checkpoint.
+- [x] Verified all six configured Tier-1 fuzz target names are declared in the existing Lexer and Parser test files.
+- [x] Updated `fuzz-tier1.sh` to check clean working-tree state after each campaign as well as HEAD stability; it aborts before later campaigns if the checkout changes.
+- [x] Added plan: `docs/plans/2026-12-25-fuzz-working-tree-integrity-increment-3673.md`.
+- [ ] Validate shell syntax and execute all six fuzz campaigns on a Go-enabled clean checkout.
+- [ ] Run `./coverage.sh` to obtain actual coverage percentages and uncovered source ranges.
+- **Status: RUNNER INTEGRITY GUARD IMPLEMENTED / EXECUTION EVIDENCE PENDING / 80%.** No shell, fuzz, or coverage execution is claimed here. CI ignored.
