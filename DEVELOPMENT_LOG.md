@@ -13727,7 +13727,7 @@
 - Increment 3491（idiv 的 int64 最小值除以 -1 溢出归类为 rangecheck）标记 VERIFIED / 100%；未重复执行测试。
 
 ## 2026-12-24 — Increment 3492 二元算术非有限结果分类
-- binaryNumeric 的 NaN 结果现在包装 `ErrUndefinedResult`，无穷结果包装 `ErrRangeCheck`；分别提供明确诊断文本。
-- 在既有 `vm/vm_test.go` 集中增加乘法溢出和未定义加法结果测试，检查 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性；未新增测试文件。
+- binaryNumeric 的实数运算产生正/负无穷时包装 `ErrRangeCheck`，诊断文本为 `vm: numeric result out of range`；NaN/Inf 输入仍由现有 finite numeric validation 拒绝。
+- 在既有 `vm/vm_test.go` 集中增加 add/sub/mul/div 四种实数溢出测试，检查 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性；未新增测试文件。
 - 生产代码与测试静态检查完成，本轮未执行 Go 测试；等待用户最新 main 全量测试反馈，忽略 CI。
 - 状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。
