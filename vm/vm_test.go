@@ -9882,6 +9882,12 @@ func TestStopOutsideStoppedScopeTakesPrecedenceOverOperandOverflow(t *testing.T)
 	if err == nil || err.Error() != "vm: stop is not inside stopped" {
 		t.Fatalf("stop without stopped scope error = %v, want scope error", err)
 	}
+	if !errors.Is(err, ErrInvalidExit) {
+		t.Fatalf("stop without stopped scope error %v does not wrap ErrInvalidExit", err)
+	}
+	if got, ok := PostScriptErrorName(err); !ok || got != "invalidexit" {
+		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want invalidexit, true", err, got, ok)
+	}
 	if got := context.OperandStack.Len(); got != 1 {
 		t.Fatalf("operand depth after invalid stop = %d, want 1", got)
 	}
@@ -89527,5 +89533,32 @@ func TestUnmatchedMarkIsInstalledInErrordict(t *testing.T) {
 	handler, found, err := errordict.Get(object.Object{Kind: object.LiteralNameKind, Value: "unmatchedmark"})
 	if err != nil || !found || handler.Kind != object.ProcedureKind {
 		t.Fatalf("errordict /unmatchedmark = %#v, found=%v, err=%v; want procedure", handler, found, err)
+	}
+}
+
+
+func TestExitOutsideLoopClassifiesInvalidExit(t *testing.T) {
+	context, err := NewExecutionContext(4, 4, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	execution, err := NewExecutionStack(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.ExecutionStack = execution
+
+	executeErr := operatorExit(context)
+	if executeErr == nil || executeErr.Error() != "vm: exit is not inside a loop" {
+		t.Fatalf("exit outside loop error = %v, want invalid-exit diagnostic", executeErr)
+	}
+	if !errors.Is(executeErr, ErrInvalidExit) {
+		t.Fatalf("exit outside loop error %v does not wrap ErrInvalidExit", executeErr)
+	}
+	if got, ok := PostScriptErrorName(executeErr); !ok || got != "invalidexit" {
+		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want invalidexit, true", executeErr, got, ok)
+	}
+	if context.OperandStack.Len() != 0 || execution.Len() != 0 {
+		t.Fatalf("invalid exit mutated stacks: operand=%d execution=%d", context.OperandStack.Len(), execution.Len())
 	}
 }
