@@ -279,3 +279,13 @@
 ## 2026-12-24 — User validation accepted for BOS Increment 3522
 - User reported the full local Go test command passed.
 - Increment 3522 (BOS reserved Length field domains) marked locally validated. No rerun; CI ignored.
+
+
+## 2026-12-24 — Increment 3524 BOS Integer reserved Length field
+- Extended the existing exhaustive reserved Length-field test to include Integer records.
+- Covers the full 16-bit field across Null, Integer, Boolean, and Mark in all four BOS encodings (1,048,576 combinations).
+- Checks zero acceptance, non-zero rejection, lexical error category, error position, and cursor rollback.
+- Reuses the existing lexer test file; no production changes or new test file.
+- Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%. No Go tests run; await user feedback. CI ignored.
+- Code commit: `c89dcb6c31817e138e127cdadc16499a0fd0bf05`.
+- Plan: `docs/plans/2026-12-24-bos-integer-reserved-length-domain-increment-3524.md`.
