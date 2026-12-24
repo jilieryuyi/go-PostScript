@@ -11067,3 +11067,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Shell syntax check and `./coverage.sh`: not run in this environment.
 - [ ] User-reported `go test ./... -json -timeout=300s` passes, but is not evidence of the two coverage gates.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** CI ignored.
+
+## Increment 3660 — source-range coverage diagnostics
+- [x] Coverage failures now list zero-count coverprofile source ranges in addition to functions below 100.0%.
+- [x] Lexer and Parser package thresholds remain independent and unchanged.
+- [ ] Shell syntax and profile-format validation not run in this environment.
+- [ ] `./coverage.sh` and actual package coverage results pending.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** CI ignored.
