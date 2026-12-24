@@ -912,3 +912,15 @@ PLRM Third Edition §3.14 states that `printobject` and `writeobject` produce a 
 - Name equality/canonical dictionary-key behavior is based on exact case-sensitive name bytes; literal/executable attributes do not create different name identities. Go pointer interning is not required for this semantic contract.
 - Scope limitation (not a parser syntax gap): PLRM §3.12.2 requires //name and BOS Type 6 to be looked up in the active dictionary stack and replaced by the associated value at scan time, without executing that value. Current Lexer/Parser preserves the marker because it has no dictionary-stack context; file-form token currently returns the marker as ImmediateNameKind. Track the environment-dependent substitution as a separate VM/interpreter integration item, not as a missing grammar production or a reason to change the 59-row core parser denominator.
 - No source/test change was justified in this desk audit. Next: continue the §3.14 binary encoding difference audit.
+
+
+## Increment 3604 — PLRM §3.14 binary representation audit
+
+- Rechecked Binary Token types 132–149 against PLRM Third Edition §3.14.1 Tables 3.25–3.26 and Figure 3.2. The type-137 and type-149 selector partitions, endian/real-format combinations, fixed-point scale mapping, signed payload interpretation, string length framing, boolean domain, encoded-name indices, and unassigned/reserved token handling match the normative tables.
+- Type 149 uses unsigned 16-bit element count with byte order determined by the selector; its literal-array materialization and scale-zero integer selectors (0, 32, 128, 160) are covered. Existing selector tests classify all 256 possible selector bytes for types 137 and 149.
+- Rechecked BOS normal/extended headers, total-length framing, token-type representation variants, 8-byte records, Table 3.27 fields, name/string offsets, array alignment/ranges, signed name-length sentinel, shared character storage and graph references against §§3.14.2–3.14.4.
+- Rechecked Appendix F system-name table boundaries: 0–225 and 256–480 assigned, 226–255 absent; Binary Token indices are one byte, BOS indices are unsigned 32-bit. Existing table and resolver tests cover published entries and missing indices.
+- Structured-output Tag exception is confined to a one-element top-level sequence; only the first record carries it, subsidiary records have zero unused byte. Values 250–255 are reserved at the application protocol level; parsing preserves tag metadata without claiming error-report handling.
+- No binary syntax/field mismatch was established; no source change or duplicate test was justified.
+- Separate integration items remain: active-dictionary lookup for //name/BOS Type 6, runtime setobjectformat scanner enable/disable mode, and BOS implicit execution/allocation mode. They are not missing structural grammar productions.
+- This is a scoped §3.14 desk audit, not final 100% conformance. CORPUS-03 and ROBUST-01 remain open.
