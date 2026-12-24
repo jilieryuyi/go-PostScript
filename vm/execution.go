@@ -51,7 +51,15 @@ func (e *RuntimeError) Error() string {
 		return fmt.Sprintf("vm: runtime error at %d:%d (bytes %d:%d): %v",
 			e.Object.Start.Line, e.Object.Start.Column, e.Object.Start.Offset, e.Object.End.Offset, e.Err)
 	}
-	return fmt.Sprintf("vm: runtime error: %v", e.Err)
+	// Objects created manually (or by synthetic callers) have no reliable
+	// source span. Preserve the underlying error text in that case so adding
+	// RuntimeError does not break callers that compare established integrity
+	// and operator error messages. The wrapper remains discoverable via
+	// errors.As and the cause remains discoverable via errors.Is.
+	if e.Err == nil {
+		return "vm: runtime error"
+	}
+	return e.Err.Error()
 }
 
 // Unwrap exposes the original execution error for standard Go error matching.
