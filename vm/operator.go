@@ -3111,7 +3111,9 @@ func hasBinaryTokenPrefix(source []byte) bool {
 			continue
 		}
 		if source[i] == '%' {
-			for i < len(source) && source[i] != '\n' && source[i] != '\r' {
+			// Form Feed terminates PostScript comments just like CR and LF.
+			// Keep this prefix probe consistent with Lexer and scanFileToken.
+			for i < len(source) && source[i] != '\n' && source[i] != '\r' && source[i] != '\f' {
 				i++
 			}
 			continue
