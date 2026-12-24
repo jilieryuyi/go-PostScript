@@ -203,3 +203,7 @@ CI results remain explicitly excluded.
 - [ ] Obtain real `coverage.sh` output and target uncovered production blocks; static file inventory does not establish coverage percentage.
 - [ ] Run the six Tier-1 fuzz campaigns on a clean fixed main revision.
 - **Progress: 3/6 (50%).** No production/test source changed in this audit; no coverage or fuzz runtime result claimed. CI ignored.
+
+
+### Increment 3695 inventory correction
+The initial inventory note overstated the object package production-file count. The verified tree contains **11** production Go files total: lexer 3, object 4, parser 1, vm 3. The seven test files remain lexer 1, object 2, parser 1, vm 3. This correction supersedes the erroneous “object 5 / 12 total” figures above.
