@@ -17384,14 +17384,14 @@ func TestLexASCII85PayloadByteDomainExhaustive(t *testing.T) {
 			if token.Kind != String || !ok || !bytes.Equal([]byte(got), want) {
 				t.Fatalf("source % x: token = %#v, want decoded bytes % x", source, token, want)
 			}
-			if !bytes.Equal([]byte(token.Text), source[:len(source)-2-2]) {
+			if !bytes.Equal([]byte(token.Text), source[:len(source)-2]) {
 				// Token text ends at the ASCII85 closing delimiter; trailing
 				// whitespace and the following integer belong to later input.
-				t.Errorf("raw token text = % x, want % x", []byte(token.Text), source[:len(source)-4])
+				t.Errorf("raw token text = % x, want % x", []byte(token.Text), source[:len(source)-2])
 			}
-			if token.Start.Offset != 0 || token.End.Offset != len(source)-4 || lexer.off != len(source)-4 {
+			if token.Start.Offset != 0 || token.End.Offset != len(source)-2 || lexer.off != len(source)-2 {
 				t.Errorf("token span/cursor = %d..%d/%d, want 0..%d",
-					token.Start.Offset, token.End.Offset, lexer.off, len(source)-4)
+					token.Start.Offset, token.End.Offset, lexer.off, len(source)-2)
 			}
 			tail, tailErr := lexer.Next()
 			if tailErr != nil || tail.Kind != Integer || tail.Value != int64(7) {
