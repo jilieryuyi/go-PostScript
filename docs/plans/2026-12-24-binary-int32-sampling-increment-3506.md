@@ -41,3 +41,7 @@ IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。
 
 ## Follow-up correction
 The deterministic sample test also uses `Lexer.All()`; its expected token count was corrected from two to three, with an explicit terminal EOF assertion. Numeric, offset and trailing-token checks remain unchanged. Rerun validation is pending.
+
+
+## Follow-up: explicit token-stream validation
+The test now calls `Lexer.Next()` three times and validates binary integer, trailing ASCII integer and EOF directly, instead of asserting aggregate `Lexer.All()` length. Numeric, offset, and payload coverage remain intact. Latest main test validation is pending. Commit: `e43c63d7fe7da4e5e6e1c8d18ba9e18ecdba7350`.
