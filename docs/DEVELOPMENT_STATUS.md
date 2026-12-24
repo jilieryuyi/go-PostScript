@@ -10971,3 +10971,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Literal String continuation and independent-CR trailing integer starts now expect column 4.
 - Current main has distinct raw-CR continuation and escaped-letter-r data cases. Reported old case name/source indicates stale local code.
 - Commit: `50b918af37998a4f0fca9ceee11b00c9d4204d62`.
+
+## Latest validation status
+- ASCII85 pairwise and whitespace fixtures now derive expected token ends from their known trailing suffixes, avoiding delimiter substring ambiguity entirely.
+- Literal String trailing integer expectations on current main are column 4. The reported column-5 expectations and `wantEnd=3` do not match current main source and indicate a stale checkout or test binary.
+- Code commit: `4a99737a11fb23102851b3511626d8d5b0fa4524`; validation pending.
