@@ -21877,3 +21877,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 将未关闭项拆成可执行任务，不虚报解析覆盖百分比。
 - **状态：PLANNED / AUDIT IN PROGRESS。**
 - 计划：docs/plans/2026-12-24-parsing-requirements-inventory-increment-3496.md。
+
+
+## Increment 3504 — Binary Token system-name index-domain audit
+- [x] 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
+- [x] type 145/146 的单字节索引域、resolver 分配边界及 literal/executable 属性回归通过。
+- **状态：VERIFIED / 100%。**
+- 计划：`docs/plans/2026-12-24-binary-system-name-index-increment-3504.md`。
+
+## Increment 3505 — Binary Token 8-bit / 16-bit integer payload-domain audit
+- [x] 在 `lexer/lexer_test.go` 增加 `TestLexBinaryIntegerPayloadDomainsExhaustive`。
+- [x] 穷举 type 136 的 256 个 payload 值，以及 type 134/135 各 65,536 个 payload 值。
+- [x] 检查 signed 数值解释、token 消费边界和后续 ASCII token 连续性。
+- [x] 更新 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` BT-02 证据。
+- [ ] 等待用户最新 main 全量测试反馈。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- 计划：`docs/plans/2026-12-24-binary-integer-payload-domain-increment-3505.md`。
