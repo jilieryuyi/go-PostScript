@@ -88513,3 +88513,61 @@ func TestStopOnSixtyFifthElementInsideSixLevelNestedArrayForallPreservesTwentyOn
 	runSixLevelNestedArrayForallTwentyOneStopContinuationRegression(t, 715, 65, "sixty-fifth")
 }
 
+
+
+func TestInterpreterExecutesParsedBooleanAndNullNamesEndToEnd(t *testing.T) {
+	source := []byte("true false null /true 19 23 add")
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatalf("parse PostScript source: %v", err)
+	}
+	converted, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("convert parsed PostScript source: %v", err)
+	}
+	if len(converted.Objects) != 7 {
+		t.Fatalf("converted objects = %d, want 7", len(converted.Objects))
+	}
+	for index, name := range []string{"true", "false", "null"} {
+		if converted.Objects[index].Kind != object.NameKind ||
+			converted.Objects[index].Value != name ||
+			!converted.Objects[index].Executable {
+			t.Errorf("converted executable constant name %d = %#v", index, converted.Objects[index])
+		}
+	}
+	if converted.Objects[3].Kind != object.LiteralNameKind ||
+		converted.Objects[3].Value != "true" || converted.Objects[3].Executable {
+		t.Fatalf("literal /true = %#v, want unresolved literal name", converted.Objects[3])
+	}
+
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(converted); err != nil {
+		t.Fatalf("execute converted PostScript source: %v", err)
+	}
+	if context.OperandStack.Len() != 5 {
+		t.Fatalf("operand stack length = %d, want 5", context.OperandStack.Len())
+	}
+	want := []object.Object{
+		{Kind: object.BooleanKind, Value: true},
+		{Kind: object.BooleanKind, Value: false},
+		{Kind: object.NullKind},
+		{Kind: object.LiteralNameKind, Value: "true"},
+		{Kind: object.IntegerKind, Value: int64(42)},
+	}
+	for index, expected := range want {
+		got, err := context.OperandStack.At(index)
+		if err != nil {
+			t.Fatalf("operand %d: %v", index, err)
+		}
+		if got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Errorf("operand %d = %#v, want %#v", index, got, expected)
+		}
+	}
+}
