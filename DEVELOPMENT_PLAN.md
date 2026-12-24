@@ -269,3 +269,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run all six Tier-1 mutation fuzz campaigns on one clean immutable `main` revision.
 - **Progress: 2/5 (40%).** Command attempt and blocker documented; test suite did not run. The user's reported pass is not represented as an independently verified result. CI ignored.
 - No production or test source changes; no new test files.
+
+
+## Increment 3702 — repeated exact test invocation
+- [x] Revalidated the current `main` HEAD before work: `325f3f465ca11a48193fe9fadcd87a955b765a88`.
+- [x] Re-executed the exact requested command from the available shell: `go test ./... -json -timeout=300s`. The shell reports working directory `/`; Go exits 1 before discovering packages with `pattern ./...: directory prefix / does not contain main module or its selected dependencies`.
+- [x] Confirmed the GitHub repository connector supports UTF-8 API/source operations but rejects binary archive downloads and provides no command-execution or Codespaces terminal action; direct Git transport remains unavailable due to DNS resolution failure for `github.com`.
+- [ ] Obtain a runnable checkout of `main`, then execute the exact test command from the repository root and capture its JSON output.
+- [ ] Execute `./coverage.sh`; add evidence-based tests in existing module test files until lexer/object/parser/vm each report exactly 100.0% statement coverage.
+- [ ] Execute the six Tier-1 fuzz campaigns on one clean immutable main revision.
+- **Progress: 2/5 (40%).** Exact command retried but tests still did not start; no successful test result is claimed. CI ignored.
+- No production/test source changes; no new test files.
