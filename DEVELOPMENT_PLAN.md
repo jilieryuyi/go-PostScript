@@ -22620,3 +22620,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 无生产代码或测试源码变更；用户全量测试反馈已接受，不重复执行，忽略 CI。
 - **状态：BOS scanner-before-execution 顺序有现有实现/测试证据；local/global VM allocation mode 未建模，作为 VM roadmap gap 单独追踪，不作为语言语法解析缺口。**
 - Next: Increment 3582，审计 §3.14.2 object-reference/object-graph 在 Parser/object 边界的 shared composite identity、cycles、literal/executable attributes 和 alias preservation。
+
+## Increment 3582 — PLRM §3.14.2 shared object-graph identity audit
+
+- [x] 对照 PLRM §3.14.2 pp. 166–167 审计共享复合 value、recursive/self-referential arrays 及多个 name 对象共享 string value 的规范许可。
+- [x] 核对 Lexer array references 保留 offset/length descriptor；Parser 使用 path-local cycle detection 并对 cycle-closing edges 继续执行 depth limit。
+- [x] 核对 `object.Convert` 使用 `(BOS sequence pointer, offset, length)` 缓存 `*object.Array`，先发布 placeholder 再递归转换；各 Object 自身 executable attribute 独立保留。
+- [x] 核对 type-5 string 当前只保留 Go string contents，不保留原始 offset/length identity；object conversion 无 string-reference cache，`normalizeRuntimeObject` 为每个 payload 创建独立 `object.String`。
+- [x] 将 shared string backing identity 记录为 Parser/Object/VM 语义边界；BOS-05 字节值和 bounds 测试不受影响，不改变 66 项语法分母。
+- [x] 更新 `docs/SYNTAX_SUPPORT.md` 与 `docs/POSTSCRIPT_PARSING_100_PERCENT_ROADMAP.md`。
+- [x] 归档 `docs/plans/2026-12-24-bos-shared-object-graph-identity-audit-increment-3582.md`。
+- [x] 无生产代码或测试源码变更；用户全量测试反馈已接受，不重复执行，忽略 CI。
+- **状态：BOS array identity/cycles 有实现与测试支持；shared string backing identity 尚未保留/证明，列为独立 object/VM gap，等待最小 same-offset fixture 确认规范可观察语义。**
+- Next: Increment 3583，构造两个 type-5 string records 指向同一非空 character-data range 的 fixture，贯通 Lexer → Parser → object conversion → VM，确认 `put` 可观察 alias 行为后再决定是否实现共享引用元数据。
