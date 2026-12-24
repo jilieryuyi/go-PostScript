@@ -267,6 +267,9 @@ func TestDictionaryCapacityAndNilReceiver(t *testing.T) {
 	if nilDictionary.Access() != NoAccess {
 		t.Fatalf("nil dictionary Access = %v, want NoAccess", nilDictionary.Access())
 	}
+	if err := nilDictionary.SetAccess(ReadOnly); err == nil {
+		t.Fatal("nil dictionary SetAccess(ReadOnly) succeeded, want error")
+	}
 	if nilDictionary.Len() != 0 || nilDictionary.Capacity() != 0 || nilDictionary.Entries() != nil {
 		t.Fatal("nil dictionary accessors returned unexpected values")
 	}
