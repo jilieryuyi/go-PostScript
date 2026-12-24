@@ -1,11 +1,26 @@
+# Development Status
 
+## Current repository
+- Branch: `main`
+- HEAD before this documentation update: `62187737036bb1107b30a514790601ca9a247e5d`
+- Latest documentation repair commit: `37e0c6e2113e6a55dbb5e4d373faa1e557a4965c`
+- Overall language-package statement coverage: **not currently measured**; 100% is not claimed.
 
 ## Increment 3677 — fuzz corpus preservation guard
-- [x] Accepted the user's latest `go test ./... -json -timeout=300s` pass as the ordinary-suite checkpoint; no redundant run performed.
-- [x] Found that the post-campaign clean-tree guard rejected Go-generated untracked fuzz corpus files, preventing later targets from running after an interesting input was discovered.
-- [x] Updated `fuzz-tier1.sh` to retain branch and pinned-HEAD checks, reject tracked/staged changes, and allow only new corpus files beneath `lexer/testdata/fuzz/` or `parser/testdata/fuzz/`.
-- [x] The runner prints discovered corpus paths and preserves them; no cleanup/reset is performed.
-- [x] Added plan: `docs/plans/2026-12-25-fuzz-corpus-preservation-increment-3677.md`.
-- [ ] Run `sh -n fuzz-tier1.sh` and execute all six 30-second mutation campaigns on a Go-enabled clean `main` checkout.
+- [x] Runner permits newly generated untracked corpus files only under `lexer/testdata/fuzz/` and `parser/testdata/fuzz/`.
+- [x] Runner continues rejecting tracked/staged changes and branch/HEAD changes.
+- [x] Newly discovered corpus paths are printed and preserved; no cleanup/reset is performed.
+- [x] Restored the complete historical `docs/POSTSCRIPT_FUZZING_PLAN.md` content from the parent revision after detecting that the latest commit had truncated the campaign procedure; retained the Increment 3677 update.
+- [ ] Run `sh -n fuzz-tier1.sh` and execute all six 30-second mutation campaigns on one exact `main` revision.
 - [ ] Run `./coverage.sh` and use measured function/source-block diagnostics for targeted tests.
-- **Status: RUNNER GUARD FIXED / USER-REPORTED FULL SUITE PASS / FUZZ AND COVERAGE EXECUTION PENDING.** No local shell, fuzz, or coverage execution is claimed. CI ignored.
+- **Progress: 4/6 (67%). Status: RUNNER GUARD FIXED / FUZZ AND COVERAGE EXECUTION PENDING.**
+- The user previously reported `go test ./... -json -timeout=300s` passed. This is accepted only as the ordinary-suite/seed-corpus checkpoint; it does not close mutation fuzzing or establish 100% coverage. No local shell/fuzz/coverage execution is claimed. CI ignored.
+
+## Increment 3678 — measured language-package coverage
+- [ ] Capture current `main` SHA and execute `./coverage.sh` on a Go-enabled checkout.
+- [ ] Record total statement coverage for lexer, object, parser, and vm plus each uncovered function/source block.
+- [ ] Add tests in existing module test files, prioritizing the largest measured coverage gap.
+- [ ] Re-run focused tests and coverage; update numeric progress.
+- **Progress: 0/4 (0%). Status: QUEUED; no measured coverage baseline is available from the GitHub source connector.**
+
+CI results are excluded from all status and acceptance decisions.
