@@ -598,3 +598,11 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Increment 3655's 5,840 octal escape prefix/suffix combinations were validated by the user's report that `go test ./... -json -timeout=300s` passed completely.
 - Increment 3656 adds 48 name-scanner boundary cases across all 16 PostScript whitespace/delimiter bytes and all three name forms. Validation is pending.
 - Tests remain grouped in the existing `lexer/lexer_test.go`; no production change or new test file. CI ignored.
+
+
+## 2026-12-25 — Increment 3657 mixed-stream evidence
+
+- Extended the existing Parser cross-implementation test to parse Ghostscript 10.05.1's 74-byte big- and little-endian BOS reference vectors between ASCII prefix and suffix objects.
+- Assertions cover five top-level roots, the nested BOS object graph, exact BOS source bytes/span, and correct scanning of trailing ASCII objects.
+- This strengthens MIX-01/P5 integration evidence but does not satisfy CORPUS-03: the vectors are independently generated reference vectors, not external PS/EPS documents. No qualifying external BOS-containing document was found in the targeted search; retain the explicit limitation.
+- Existing `parser/parser_test.go` reused; no production changes or new test files. Validation pending user-reported full-suite result. CI ignored.
