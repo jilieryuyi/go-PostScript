@@ -11052,3 +11052,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Validation: pending user local full-suite result; no Go tests run here.
 - CI: ignored.
 - Plan: `docs/plans/2026-12-24-bos-array-length-domain-increment-3533.md`.
+
+## User validation — Increments 3528–3533
+- User-reported latest-main full `go test ./... -count=1 -v -timeout 300s` passed.
+- Increments 3528–3533: VERIFIED / ACCEPTED; no duplicate test execution.
+- CI: ignored.
+
+## Increment 3534 — BOS extended-header sequence-size byte lanes
+- Implementation: complete; test covers all byte values in all four 32-bit size lanes for four encodings, plus explicit boundary/high-bit patterns.
+- Assertions: header-underflow, exact-header/no-record, input-size overflow, error position and cursor.
+- Validation: pending user local full-suite result; no Go tests run here.
+- Plan: `docs/plans/2026-12-24-bos-extended-size-byte-lanes-increment-3534.md`.
+- CI: ignored.
