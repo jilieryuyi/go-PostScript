@@ -22697,6 +22697,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local focused and full-suite validation. The reported four failures are not considered resolved until a post-commit run passes.
 - **Status: FIX COMMITTED / LOCAL VALIDATION PENDING.** CI ignored.
 
+## Validation acceptance — Increment 3588
+
+- User reports the latest-main full suite passed. Increment 3588 and preceding Increment 3587 are VERIFIED; no duplicate test run.
+
 ## Increment 3589 — BOS multi-object root invariant in fuzz corpus
 
 - [x] Accept the user's latest full-suite pass as validation for Increment 3588; do not rerun tests.
