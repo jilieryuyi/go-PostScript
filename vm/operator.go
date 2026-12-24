@@ -2576,6 +2576,9 @@ func operatorIndex(c *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
+	if top.Kind != object.IntegerKind {
+		return postScriptLanguageError(ErrTypeCheck, "vm: index requires an integer")
+	}
 	n, err := integerOperand(top, "index")
 	if err != nil {
 		return err
@@ -2599,6 +2602,9 @@ func operatorRoll(c *ExecutionContext) error {
 	nValue, err := c.OperandStack.Peek(1)
 	if err != nil {
 		return err
+	}
+	if jValue.Kind != object.IntegerKind || nValue.Kind != object.IntegerKind {
+		return postScriptLanguageError(ErrTypeCheck, "vm: roll requires integer operands")
 	}
 	j, err := integerOperand(jValue, "roll")
 	if err != nil {
