@@ -23,13 +23,13 @@
 
 ## 验收
 - [x] Increment 3468 新增 Object/VM 测试收到用户全量 Go 测试通过反馈。
-- [ ] RuntimeError 暴露当前 Object 与底层错误。
-- [ ] 错误字符串仅在位置有效时输出行列/字节范围。
-- [ ] errors.Is/errors.As 穿透包装。
-- [ ] undefined name、operator error、budget exhaustion 与嵌套 procedure 均关联实际失败对象。
-- [ ] 零值源码位置不产生虚假行列。
-- [ ] 测试集中在 vm/vm_test.go。
-- [ ] 用户反馈本轮全量 Go 测试通过。
+- [x] RuntimeError 暴露当前 Object 与底层错误。
+- [x] 错误字符串仅在位置有效时输出行列/字节范围。
+- [x] errors.Is/errors.As 穿透包装。
+- [x] undefined name、operator error、budget exhaustion 与嵌套 procedure 均关联实际失败对象。
+- [x] 零值源码位置不产生虚假行列。
+- [x] 测试集中在 vm/vm_test.go。
+- [x] 用户反馈本轮全量 Go 测试通过。
 
 ## 实施记录
 
@@ -39,6 +39,6 @@
 - [x] Execute 执行循环的错误关联当前对象；嵌套 Execute 保留最内层 RuntimeError。
 - [x] 在既有 `vm/vm_test.go` 增加 undefined name、operator failure、budget exhaustion、嵌套 procedure、无源码位置对象测试。
 - [x] 静态复核本轮改动与既有 Execute cleanup / named return 错误传播路径。
-- [ ] 用户反馈本轮全量 Go 测试通过。
+- [x] 用户反馈本轮全量 Go 测试通过。
 
-**状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 85%，等待运行验证）。**
+**状态：VERIFIED / 100%。用户反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；未重复执行。**
