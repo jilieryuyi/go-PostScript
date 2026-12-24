@@ -21563,3 +21563,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将执行结果固定保存为 `executeErr`，将栈读取错误改名为 `stackErr`；执行错误分类、operand 恢复和 RuntimeError 断言分别检查正确变量。
 - [ ] 修复后的全量 Go 测试等待用户反馈；未重复执行。
 - **状态：TEST FIX COMMITTED / VALIDATION PENDING。**
+
+
+## Increment 3475 — systemdict 快照回归修正
+- [x] 用户反馈 systemdict 精确快照测试仍按旧契约只计入 registry names + 3 个字面常量；标准 `/errordict` 增加了第 4 个绑定，实际长度 114（110 + 3 + 1）。
+- [x] 更新断言为 registry names + 3 个字面常量 + `/errordict`，并显式验证该绑定为 DictionaryKind。
+- [x] 将 undefined executable name 测试的 RuntimeError/errors.As 断言前移到 operand stack 检查之前，避免错误检查变量混淆；当前 main 已使用独立的 `executeErr` 与 `stackErr`。
+- [ ] 修复后全量 Go 测试等待用户反馈；未重复执行。
+- **状态：TEST REGRESSION FIX COMMITTED / VALIDATION PENDING。**

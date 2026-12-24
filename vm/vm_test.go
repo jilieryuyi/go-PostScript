@@ -12682,8 +12682,15 @@ func TestOperatorRegistryZeroValueAndSystemDictionarySnapshotConsistency(t *test
 		}
 
 		names := registry.Names()
-		if got := context.SystemDictionary.Len(); got != len(names)+3 {
-			t.Fatalf("systemdict length = %d, registry names = %d plus three literal constants", got, len(names))
+		// systemdict contains the registry snapshot, three literal constants,
+		// and the standard /errordict binding.
+		if got := context.SystemDictionary.Len(); got != len(names)+4 {
+			t.Fatalf("systemdict length = %d, registry names = %d plus three literal constants and errordict", got, len(names))
+		}
+		errordictKey := object.Object{Kind: object.LiteralNameKind, Value: "errordict"}
+		errordictValue, found, err := context.SystemDictionary.Get(errordictKey)
+		if err != nil || !found || errordictValue.Kind != object.DictionaryKind {
+			t.Fatalf("systemdict /errordict = %#v, found=%v, err=%v; want dictionary binding", errordictValue, found, err)
 		}
 		for _, name := range names {
 			key := object.Object{Kind: object.LiteralNameKind, Value: name}
@@ -88831,6 +88838,12 @@ func TestExecuteWithOptionsRecoversUndefinedNameOperandBoundary(t *testing.T) {
 	if name, ok := PostScriptErrorName(executeErr); !ok || name != "undefined" {
 		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want undefined, true", executeErr, name, ok)
 	}
+	// Assert source association before any stack reads can introduce their
+	// own errors, keeping the execution error distinct from inspection errors.
+	var runtimeErr *RuntimeError
+	if !errors.As(executeErr, &runtimeErr) || runtimeErr.Object.Kind != object.NameKind {
+		t.Fatalf("execution error %T = %v; want RuntimeError for failing executable name", executeErr, executeErr)
+	}
 	if context.OperandStack.Len() != 2 {
 		t.Fatalf("operand stack depth = %d, want 2", context.OperandStack.Len())
 	}
@@ -88841,10 +88854,6 @@ func TestExecuteWithOptionsRecoversUndefinedNameOperandBoundary(t *testing.T) {
 	gotFailing, stackErr := context.OperandStack.At(1)
 	if stackErr != nil || gotFailing.Kind != failing.Kind || gotFailing.Value != failing.Value || !gotFailing.Executable {
 		t.Fatalf("recovered failing object = %#v, %v; want %#v", gotFailing, stackErr, failing)
-	}
-	var runtimeErr *RuntimeError
-	if !errors.As(executeErr, &runtimeErr) || runtimeErr.Object.Kind != object.NameKind {
-		t.Fatalf("error %T = %v; want RuntimeError for failing executable name", executeErr, executeErr)
 	}
 }
 
