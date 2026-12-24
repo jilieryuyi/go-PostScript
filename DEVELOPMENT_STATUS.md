@@ -486,3 +486,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add measured-gap tests only to existing package test files until all four packages report exactly 100.0% statement coverage.
 - [ ] Execute and record all six Tier-1 mutation campaigns after coverage closure.
 - **Progress: 4/7 (57.1%).** Static readiness reconciliation complete; runtime test/coverage/fuzz execution remains blocked by no executable checkout and unavailable GitHub DNS. No coverage percentage is claimed. CI ignored.
+
+
+## Increment 3725 — coverage gate contract and execution blocker revalidated
+- [x] Reconciled current inspected `main` HEAD: `94fe98765555049166617ed02660d25d08d15ecc`.
+- [x] Verified the current `coverage.sh` runs an uncached repository suite and then four independent package coverage profiles; every total must be exactly `100.0%`.
+- [x] Confirmed the gate prints uncovered functions and source ranges for evidence-driven test additions.
+- [x] Clarified that `go test ./... -json -timeout=300s` is a regression checkpoint, while `./coverage.sh` is the authoritative four-package coverage acceptance gate.
+- [ ] Obtain a runnable checkout and execute both commands on the same immutable `main` revision; record actual package coverage and uncovered ranges.
+- [ ] Close measured gaps using only the existing seven package test files; reach 100.0% independently in lexer/object/parser/vm.
+- [ ] Execute all six Tier-1 mutation campaigns after coverage closure.
+- **Progress: 5/8 (62.5%).** Script and acceptance contract audited; actual tests, coverage measurement, and fuzzing remain unexecuted because this runtime has no checkout or non-CI Go command runner. CI ignored.
