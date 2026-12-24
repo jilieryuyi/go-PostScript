@@ -21921,3 +21921,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Keep exhaustive payload coverage and all value/offset checks.
 - [ ] Await user validation on latest main.
 - Commit: `e43c63d7fe7da4e5e6e1c8d18ba9e18ecdba7350`.
+
+
+## Increment 3507 — Parser corpus manifest provenance and path integrity
+- [x] Extend the existing corpus manifest test to require source, rights, parser-test references, and expected assertions for every entry.
+- [x] Validate parser test reference namespace, constrain fixture paths to `testdata/postscript/`, reject traversal/backslash paths and duplicate fixture paths.
+- [x] Preserve byte length, Git blob SHA-1, inline vector, and category count checks; keep tests consolidated in `parser/parser_test.go`.
+- [ ] Await user-reported full Go test result on latest main; no test command was run for this increment.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Plan: `docs/plans/2026-12-24-parser-corpus-manifest-integrity-increment-3507.md`.
+- Code commit: `fe4f17c2be9b23913023c5e4e3db6c28a383beda`.
