@@ -14540,3 +14540,11 @@
 - Test commit: 96f0b6c7dc2d731a41830f3bd82726a12bf66b4b.
 - No production code change or new test file. Full-suite validation pending; CI ignored.
 - Plan: docs/plans/2026-12-24-lexer-opaque-payload-crlf-position-increment-3622.md.
+
+
+## 2026-12-24 — Reconcile stale failure output against current main
+
+- The newly supplied failure output names the superseded Parser test `TestParseHomogeneousNumberArrayPreservesSpecialRealValues` and the superseded Lexer case expecting line 2, column 3.
+- Current main already replaces the Parser case with signed-zero preservation plus explicit NaN/Inf rejection, and changes the Lexer expectation to line 3, column 1 for an internal CRLF followed by a separate trailing LF.
+- Confirmed current source contents at HEAD `1f2be3ab59c1796e29d4952ca483b399197cf81c`; the reported assertions do not exist in that revision.
+- No code change made from stale failure evidence. Await a fresh full-suite run on the current main checkout.
