@@ -143,3 +143,13 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Execute all six Tier-1 mutation campaigns on one immutable revision.
 - **Progress: 2/5 (40%). Status: EXECUTION LIMITATION RECONFIRMED; COVERAGE AND FUZZ NOT MEASURED.**
 - No source/test changes made and no independent Go test/coverage/fuzz result claimed. CI ignored.
+
+
+## Increment 3688 — consolidated test inventory
+- [x] User reports `go test ./... -json -timeout=300s` passed all tests; user-reported only.
+- [x] Static inventory of current module test files: lexer 409 declarations (22 fuzz), object 447 across two existing files, parser 738 (94 fuzz), vm 1,689 across three existing files.
+- [x] Confirmed test files are already grouped by module; preserve this layout and avoid creating more files.
+- [ ] Measure per-package statement coverage with `./coverage.sh` on an executable checkout and capture uncovered source blocks.
+- [ ] Fill measured gaps in existing tests and verify 100.0% for lexer/object/parser/vm.
+- [ ] Run six Tier-1 mutation campaigns on one immutable revision.
+- **Progress: 3/6 (50%).** Static inventory does not imply coverage or test execution. No source changes; no independent Go test/coverage/fuzz claim. CI ignored.
