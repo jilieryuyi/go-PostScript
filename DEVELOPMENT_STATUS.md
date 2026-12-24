@@ -10696,3 +10696,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 既有 vm/vm_test.go 增加左右操作数位置的回归覆盖，检查错误名、原诊断文本和栈原子性。
 - 本轮未运行 Go 测试，等待用户最新 main 全量测试反馈；CI 忽略。
 - 代码提交：f8b2191、c6adc21。
+
+
+## Increment 3490 — VERIFIED / 100%
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行。
+- add/sub/mul/div 非数值操作数及 idiv/mod 非整数操作数均通过 typecheck 分类验收。
+
+## Increment 3491 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%
+- idiv 的 int64 最小值除以 -1 溢出现在包装 ErrRangeCheck，保留诊断文本。
+- 既有 vm/vm_test.go 增加测试，验证错误名、errors.Is、原始 operand 和栈原子性。
+- 本轮未运行测试，等待用户最新 main 全量测试反馈；CI 忽略。
+- 代码提交：96e8834、e22c0aa。
