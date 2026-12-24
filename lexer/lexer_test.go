@@ -1463,6 +1463,78 @@ func TestLexBinaryIntegerPayloadDomainsExhaustive(t *testing.T) {
 	}
 }
 
+func TestLexStandaloneBinaryNumericValueByteLanesExhaustive(t *testing.T) {
+	tests := []struct {
+		name  string
+		token byte
+		order binary.ByteOrder
+		real  bool
+	}{
+		{name: "int32-big-endian", token: 132, order: binary.BigEndian},
+		{name: "int32-little-endian", token: 133, order: binary.LittleEndian},
+		{name: "real32-big-endian", token: 138, order: binary.BigEndian, real: true},
+		{name: "real32-little-endian", token: 139, order: binary.LittleEndian, real: true},
+		{name: "real32-native-endian", token: 140, order: binary.NativeEndian, real: true},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			for lane := 0; lane < 4; lane++ {
+				for value := 0; value <= 0xff; value++ {
+					var payload [4]byte
+					payload[lane] = byte(value)
+					tt.order.PutUint32(payload[:], tt.order.Uint32(payload[:]))
+					source := []byte{tt.token}
+					source = append(source, payload[:]...)
+					source = append(source, ' ', '7')
+
+					lexer := New(source)
+					token, err := lexer.Next()
+					if err != nil {
+						t.Fatalf("lane %d value 0x%02x: Next() error = %v", lane, value, err)
+					}
+					if token.End.Offset != 5 || lexer.off != 5 {
+						t.Fatalf("lane %d value 0x%02x token end/cursor = %d/%d, want 5",
+							lane, value, token.End.Offset, lexer.off)
+					}
+					raw := tt.order.Uint32(payload[:])
+					if tt.real {
+						if token.Kind != Real {
+							t.Fatalf("lane %d value 0x%02x kind = %s, want Real", lane, value, token.Kind)
+						}
+						got, ok := token.Value.(float64)
+						want := float64(math.Float32frombits(raw))
+						if !ok || math.Float64bits(got) != math.Float64bits(want) {
+							t.Fatalf("lane %d value 0x%02x = %#v (%T), want float32 bits 0x%08x => %.17g",
+								lane, value, token.Value, token.Value, raw, want)
+						}
+					} else {
+						if token.Kind != Integer {
+							t.Fatalf("lane %d value 0x%02x kind = %s, want Integer", lane, value, token.Kind)
+						}
+						want := int64(int32(raw))
+						if got, ok := token.Value.(int64); !ok || got != want {
+							t.Fatalf("lane %d value 0x%02x = %#v (%T), want int64(%d)",
+								lane, value, token.Value, token.Value, want)
+						}
+					}
+
+					following, err := lexer.Next()
+					if err != nil || following.Kind != Integer || following.Value != int64(7) ||
+						following.Start.Offset != 6 {
+						t.Fatalf("lane %d value 0x%02x following token = %#v / %v, want integer 7 at offset 6",
+							lane, value, following, err)
+					}
+					eof, err := lexer.Next()
+					if err != nil || eof.Kind != EOF {
+						t.Fatalf("lane %d value 0x%02x final token = %#v / %v, want EOF", lane, value, eof, err)
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestLexBinaryInt32DeterministicPayloadSamples(t *testing.T) {
 	encodings := []struct {
 		name string
