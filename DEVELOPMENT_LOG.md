@@ -13550,3 +13550,21 @@
 - 用户已反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；未重复执行。
 - Increment 3465 状态：VERIFIED / STATIC AUDIT COMPLETE / 100%（仅 Parser 语法/AST 审计范围）。
 - 下一项 Increment 3466：按 PLRM §3.14 审计 BOS framing、对象编码、属性位、引用图和边界。
+
+
+## 2026-12-24 — Increment 3465 Parser Chapter 3 语法与 AST 审计完成
+- 建立 Parser 语法/AST 矩阵，核对 atom 映射、Name 属性、Array/Procedure/Dictionary、嵌套/闭合、EOF、深度、源码位置、错误回滚、token snapshot 与并发缓存。
+- parser/parser_test.go 当前有 639 个 Test 与 94 个 Fuzz 入口；仅记录测试规模，不作为语言规范覆盖率。
+- 未发现可证实的 Parser 生产代码缺陷；未修改生产代码、未新增测试文件。
+- 用户反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；未重复执行。
+- 归档 docs/plans/2026-12-24-parser-chapter3-ast-contract-audit-increment-3465.md，状态 VERIFIED（限定审计范围）。
+
+## 2026-12-24 — Increment 3466 BOS PLRM §3.14 静态审计完成
+- 审计 lexer/binary.go、lexer/lexer.go、parser/parser.go 与相关现有测试；映射 177 个 BOS/Binary Test 和 14 个相关 Fuzz 入口。
+- 核对四种 BOS token type、normal/extended header、8-byte records、tag/unused fields、attribute/type bits、Null/Integer/Real/Boolean/Name/ImmediatelyEvaluatedName/String/Array/Mark、字符数据 offset/length、array references、system-name indices、byte order、截断与错误恢复。
+- 未发现静态证据足以支持的单点生产代码修复；未修改生产代码和测试代码。
+- 明确记录 Display PostScript binary token 147/148 unsupported、native-real 跨不同 ABI 互操作未证明、Parser 的深度/物化预算限制，以及 BOS 引用图的 AST 表示边界。
+- 新增 docs/plans/2026-12-24-bos-plrm314-conformance-audit-increment-3466.md。
+- 用户已反馈全量 go test ./... -count=1 -v -timeout 300s 全部通过；本轮不重复执行。
+- Increment 3466 状态 VERIFIED / STATIC AUDIT COMPLETE / 100%（仅本次 BOS 静态审计范围）。
+- 下一项 Increment 3467：建立真实 PS/EPS/BOS 样例集，区分真实文件与人工构造 fixture。
