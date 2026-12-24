@@ -17658,3 +17658,71 @@ func TestLexASCII85WhitespaceAtEveryTupleDigitBoundaryExhaustive(t *testing.T) {
 		}
 	}
 }
+
+
+// TestLexDecimalRealGrammarBoundaries covers the accepted decimal-real grammar
+// and malformed near-misses that must remain executable names.
+func TestLexDecimalRealGrammarBoundaries(t *testing.T) {
+	valid := []struct {
+		source string
+		want   float64
+	}{
+		{".5", 0.5},
+		{"-.5", -0.5},
+		{"+.5", 0.5},
+		{"0.", 0},
+		{"2.", 2},
+		{"+2.", 2},
+		{"-2.", -2},
+		{"0.25", 0.25},
+		{"1e2", 100},
+		{"1E2", 100},
+		{"1e+2", 100},
+		{"1e-2", 0.01},
+		{"-1.25E-2", -0.0125},
+		{"+.5e+1", 5},
+		{"1.e2", 100},
+		{".1E2", 10},
+	}
+	for _, tt := range valid {
+		t.Run("valid/"+tt.source, func(t *testing.T) {
+			tokens, err := New([]byte(tt.source + " 7")).All()
+			if err != nil {
+				t.Fatalf("All() error = %v", err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != Real || tokens[0].Value != tt.want {
+				t.Fatalf("numeric token = %#v, want Real(%v)", tokens[0], tt.want)
+			}
+			if tokens[0].Text != tt.source || tokens[0].Start.Offset != 0 ||
+				tokens[0].End.Offset != len(tt.source) {
+				t.Errorf("numeric token boundaries = text %q span [%d,%d), want %q span [0,%d)",
+					tokens[0].Text, tokens[0].Start.Offset, tokens[0].End.Offset, tt.source, len(tt.source))
+			}
+			if tokens[1].Kind != Integer || tokens[1].Value != int64(7) || tokens[2].Kind != EOF {
+				t.Errorf("following tokens = %#v, want integer 7 and EOF", tokens[1:])
+			}
+		})
+	}
+
+	// These spellings resemble numbers but do not satisfy the PostScript
+	// decimal-real grammar, so they are names rather than numeric errors.
+	invalid := []string{
+		".", "+.", "-.", "e1", ".e1", "1e", "1e+", "1e-",
+		"1e++2", "1e--2", "1..0", "1.2.3", "1e2.0",
+		"+e1", "-e1", "NaN", "Inf", "0x1p2",
+	}
+	for _, source := range invalid {
+		t.Run("name/"+source, func(t *testing.T) {
+			tokens, err := New([]byte(source + " 7")).All()
+			if err != nil {
+				t.Fatalf("All() error = %v; malformed numeric spelling should be a name", err)
+			}
+			if len(tokens) != 3 || tokens[0].Kind != Name || tokens[0].Value != source {
+				t.Fatalf("first token = %#v, want executable Name(%q)", tokens[0], source)
+			}
+			if tokens[1].Kind != Integer || tokens[1].Value != int64(7) || tokens[2].Kind != EOF {
+				t.Errorf("following tokens = %#v, want integer 7 and EOF", tokens[1:])
+			}
+		})
+	}
+}
