@@ -22,6 +22,7 @@ var (
 	ErrInvalidAccess = errors.New("vm: invalidaccess")
 	ErrInvalidExit   = errors.New("vm: invalidexit")
 	ErrDictFull      = errors.New("vm: dictfull")
+	ErrUndefinedResult = errors.New("vm: undefinedresult")
 )
 
 // OperandStack stores operands in bottom-to-top order.
@@ -346,12 +347,12 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 	// errordict is a standard systemdict entry. Its initial procedures are
 	// deliberately inert placeholders: opt-in dispatch and the default
 	// handleerror/stop behavior are introduced by subsequent VM increments.
-	const errorNames = 8
+	const errorNames = 9
 	errordict, err := object.NewDictionary(errorNames)
 	if err != nil {
 		return err
 	}
-	for _, name := range []string{"undefined", "stackunderflow", "stackoverflow", "typecheck", "rangecheck", "invalidaccess", "invalidexit", "dictfull"} {
+	for _, name := range []string{"undefined", "stackunderflow", "stackoverflow", "typecheck", "rangecheck", "invalidaccess", "invalidexit", "dictfull", "undefinedresult"} {
 		key := object.Object{Kind: object.LiteralNameKind, Value: name}
 		handler := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{{Kind: object.NameKind, Value: "stop", Executable: true}}}
 		if err := errordict.Put(key, handler); err != nil {
