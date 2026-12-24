@@ -10101,3 +10101,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 状态：实现及静态审查完成，验证待反馈，85%。
 - 提交：`dd327576a532342ee3d390a802d11cd4c21d2b09`。
 - 计划：`docs/plans/2026-12-24-bos-record-type-byte-domain-increment-3521.md`。
+
+
+## 2026-12-24 — User validation accepted for Increment 3520
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过。
+- 据此验收 Increment 3520（BOS 记录 Tag 字节域穷举）。
+- 未重复执行测试；忽略 CI 结果。
