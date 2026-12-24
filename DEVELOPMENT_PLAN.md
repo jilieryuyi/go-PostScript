@@ -21504,3 +21504,21 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 本轮新增测试等待用户全量 Go 测试反馈。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 85%）。**
 - 下一步：收到测试反馈后完成 3472；再推进 3473 opt-in language execution 与对象级 operand recovery。
+
+
+## Increment 3472 — VERIFIED / 100%
+- [x] 新增 ErrTypeCheck、ErrRangeCheck、ErrInvalidAccess、ErrInvalidExit、ErrDictFull 稳定 sentinel。
+- [x] 新增 PostScriptErrorName(error)，基于 errors.Is 映射八种标准 PostScript 错误名；拒绝根据错误文本猜测。
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行。
+- [x] 同一全量测试反馈也验证了 RuntimeError / execution-integrity 二次回归修复；16 个历史失败用例已由用户确认整体测试通过。
+- 计划：`docs/plans/2026-12-24-vm-language-error-sentinels-increment-3472.md`。
+
+## Increment 3473 — opt-in language execution 与对象级 operand recovery
+- [x] 新增 `ExecuteOptions{RecoverLanguageOperands bool}` 与 `Interpreter.ExecuteWithOptions`；`Execute` 委托给零值 options，默认行为保持不变。
+- [x] 对每个执行对象捕获 operand stack 浅快照；稳定语言错误分类成功时恢复快照并压入失败对象。
+- [x] 保留 RuntimeError Object/span 与 errors.Is/errors.As；host callback errors 不触发恢复。
+- [x] 在既有 `vm/vm_test.go` 增加 undefined executable name recovery 与未知 host error 排除测试。
+- [ ] 用户反馈本轮全量 `go test ./... -count=1 -v -timeout 300s` 通过。
+- 计划：`docs/plans/2026-12-24-vm-opt-in-language-operand-recovery-increment-3473.md`。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。**
+- 下一步：等待本轮全量测试反馈；验证后推进 Increment 3474 errordict handler dispatch。
