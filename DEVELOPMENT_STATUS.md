@@ -11594,3 +11594,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Separate VM/interpreter gap identified: PLRM requires //name and BOS Type 6 to perform active-dictionary-stack lookup and substitute the value at scan time, without executing it. Current parser preserves the marker because it has no dictionary context; file-form token also returns the marker. This is environment-dependent execution/scanner integration, not a missing syntax production; it is excluded from the 59-row core parser denominator and must be tracked on the VM roadmap.
 - No production source or test changes were justified in this increment. Scoped §§3.3/3.12.2 representation audit complete; whole-PLRM audit remains open.
 - Next: PLRM §3.14 Binary Token/BOS production-by-production cross-check. CORPUS-03 remains open (zero qualifying native external BOS-bearing documents); ROBUST-01 remains open (six Tier-1 mutation campaigns not yet recorded).
+
+
+## Increment 3604 — PLRM §3.14 Binary Token/BOS audit
+
+- User reports go test ./... -json -timeout=300s passed completely; accepted as the latest full-suite checkpoint without rerunning. CI ignored.
+- Cross-checked Binary Token types 132–149 against PLRM §3.14.1 Tables 3.25–3.26 and Figure 3.2: type-137/type-149 selector ranges, fixed-point widths/scales, signed payloads, byte order, IEEE/native real formats, boolean/string/name encodings, homogeneous-array count and materialization all match the source.
+- Cross-checked BOS normal/extended headers, total-size fields, token-type representation, 8-byte object records, Table 3.27 types/fields, name/string offset and length rules, array alignment/bounds, shared storage and graph references. Rechecked Appendix F name table ranges and index widths.
+- Reconfirmed structured-output tag is carried only by a one-element top-level object; parser preserves tag metadata but does not claim the separate structured-output error-report protocol.
+- No confirmed §3.14 binary grammar mismatch; no source or test changes were warranted.
+- Additional interpreter/runtime items recorded separately: active dictionary-stack substitution for //name/BOS Type 6, setobjectformat scanner enable/disable mode, BOS implicit execution and VM allocation mode. These do not represent missing LL3 binary field/grammar rules.
+- Scoped §3.14 representation audit complete. Whole-PLRM audit, CORPUS-03 (zero qualifying native external BOS PS/EPS documents) and ROBUST-01 (six Tier-1 mutation campaigns) remain open. Next: audit scanner modes and remaining syntax sections; preserve separation of parser syntax from interpreter runtime behavior.
