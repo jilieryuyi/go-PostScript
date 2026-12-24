@@ -21628,3 +21628,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 覆盖 recovered name、两个 `stopped=true` 结果及执行栈最终清空。
 - [ ] 等待用户在最新 `main` HEAD 上反馈全量 Go 测试结果；本轮未运行测试。
 - **状态：STOP/ERRORDICT REDISPATCH REGRESSION ADDED / VALIDATION PENDING。**
+
+
+### Increment 3477 验收与默认 handler 实现进展
+- [x] 用户反馈最新 stop/errordict 再分派回归所在版本的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。
+- [x] stop 穿越 `markerErrorHandler` 后清理状态，以及后续错误重新分派测试已验收。
+- [x] 将八种标准 errordict 初始空过程改为单一可执行 `stop` 名称的标准过程；handler 仍通过 execution stack 执行，不直接调用宿主逻辑。
+- [x] 更新初始化断言，确保八个默认过程都包含 executable `stop`。
+- [x] 新增 `TestExecuteWithOptionsDefaultErrordictHandlerStopsEnclosingStopped`，验证默认 handler 在 opt-in dispatch 下使用标准 `stop`，由外围 `stopped` 捕获，并保留失败对象和清空执行栈。
+- [ ] 等待用户对本轮默认 handler 变更的全量 Go 测试反馈。
+- **状态：STOP/REDISPATCH VERIFIED; DEFAULT STOP HANDLERS IMPLEMENTED / VALIDATION PENDING（约 85%）。**
