@@ -11893,3 +11893,20 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Plan: docs/plans/2026-12-24-vm-composite-token-kind-matrix-increment-3642.md.
 - Await user-reported full-suite validation; CI ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+## Increment 3642 — VM composite token kind classification matrix
+- Added exhaustive coverage for all 256 uint8-backed `lexer.Kind` values used by `compositeClosingToken` and `isCompositeClosingToken`.
+- Verifies exact Array, Procedure, and Dictionary opener/closer pairs and rejects all other kinds.
+- Reused existing `vm/vm_test.go`; no production change and no new test file.
+- Plan: docs/plans/2026-12-24-vm-composite-token-kind-matrix-increment-3642.md.
+- Await user-reported full-suite validation; CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+## Increment 3643 — VM composite mismatched-closing delimiter matrix
+- Extended `TestTokenFileOperatorIncompleteCompositeErrorsAreAtomic` to cover all six mismatched opener/closer pairs across Array, Procedure, and Dictionary delimiters.
+- Each malformed case asserts error propagation, preservation of the original file operand, and exactly-once close behavior.
+- Reused existing `vm/vm_test.go`; no production change and no new test file.
+- Plan: docs/plans/2026-12-24-vm-composite-mismatch-pair-matrix-increment-3643.md.
+- Await user-reported full-suite validation; CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
