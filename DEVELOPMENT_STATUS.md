@@ -11948,3 +11948,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Composite delimiter correction — revalidation pending
 - Corrected mixed composite scanner tests for Increments 3644–3646 to represent Dictionary delimiters with `<<` and `>>` (not single `<` / `>`).
 - Revalidation of the corrected current-main revision is pending user feedback; do not treat prior validation of the pre-correction test text as validation of this revision. CI ignored.
+
+
+## Increment 3646 compile-failure correction — IMPLEMENTED / VALIDATION PENDING (95%)
+- User-reported failure was a compile-time type mismatch: `lexer.Token.Start` and `End` are `lexer.Position`, not `int`.
+- Updated all relevant scanner EOF boundary assertions to compare `.Offset` with the expected byte boundary.
+- Corrected a string delimiter append to use byte-slice expansion.
+- Fix committed in existing `vm/vm_test.go`; awaiting a fresh full-suite result. CI ignored.
