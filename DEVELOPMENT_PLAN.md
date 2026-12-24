@@ -359,3 +359,17 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute and record all six Tier-1 mutation fuzz campaigns against one immutable revision, preserving generated corpus.
 - **Progress: 5/8 (62.5%). Status: GATE/TEST-LAYOUT AUDIT COMPLETE; COVERAGE-DRIVEN TESTING AND FUZZ EXECUTION BLOCKED ON AN EXECUTABLE CHECKOUT.**
 - No source or test code changed; no Go test, coverage, or fuzz success is claimed by this runtime. The prior user-reported full-suite pass remains user-reported regression evidence only. CI results ignored.
+
+
+## Increment 3710 — main tree inventory and coverage-gate revalidation
+- [x] Reconfirmed current target is the public, unarchived repository's `main` branch; latest observed HEAD: `2513b565e6180de6313bc0248fd28a91d97d7bc3`.
+- [x] Re-read `go.mod`: module has no third-party dependencies declared; language version is Go 1.22.
+- [x] Re-read `coverage.sh`: runs the uncached full suite, then measures each target package independently and requires exactly 100.0% statement coverage for lexer/object/parser/vm; reports incomplete functions and uncovered source spans.
+- [x] Re-inventoried current package test layout through the GitHub contents API: lexer 1 test file, object 2, parser 1, vm 3. Existing test files remain consolidated; no new test files needed.
+- [x] Reconfirmed production/test source paths and current file sizes; no evidence-based test additions can be selected without actual coverage profiles.
+- [x] Retried local checkout with `git ls-remote`; Go 1.23.2 is installed, but the shell cannot resolve `github.com`, so the repository cannot be cloned and Go commands cannot run against it.
+- [ ] Obtain an executable checkout of this exact main revision and run `./coverage.sh`; record measured coverage and uncovered blocks for all four packages.
+- [ ] Add tests only for measured uncovered branches in the existing package test files; reach exactly 100.0% for all four packages.
+- [ ] Run all six Tier-1 mutation campaigns on one clean immutable main revision and preserve discovered corpus.
+- **Progress: 6/9 (66.7%). Status: REPOSITORY/TEST-LAYOUT/GATE AUDIT COMPLETE; COVERAGE MEASUREMENT, TEST GAP CLOSURE, AND FUZZ EXECUTION STILL BLOCKED BY CHECKOUT NETWORK ACCESS.**
+- No production or test code changed. No test, coverage, or fuzz result is claimed. Prior user-reported suite pass remains user-reported only. CI results ignored.
