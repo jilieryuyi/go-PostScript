@@ -11399,3 +11399,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - No production lexer behavior changed. Reused lexer/lexer_test.go; no new test file.
 - Commit: cc501cc06aac1b2bc1f118a45d249089922bf1ad.
 - Await user-reported local full-suite result. CI ignored.
+
+
+### Increment 3562 follow-up
+- Corrected triple-greater-than: source >>>> was incorrectly expected to error after its first token, but it lexes as two valid DictionaryEnd tokens. Changed source to >>>, which leaves one standalone > after the first >> and correctly exercises the error path.
+- The reported byte-38 and byte-39 Name expectations are absent from current main: current TestLexTopLevelByteDispatchExhaustive explicitly handles all ASCII digits as Integer. Ensure local checkout includes commit cc501cc06aac1b2bc1f118a45d249089922bf1ad.
+- Follow-up commit: b3d59fccf31f95e2bc7010d65c8b97a225bc83b8.
+- Full local validation pending; CI ignored.
