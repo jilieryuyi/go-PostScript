@@ -14686,3 +14686,10 @@
 - Asserts exact token order and zero-width synthetic EOF at the matching composite boundary, before trailing bytes.
 - Reused `vm/vm_test.go`; no production change and no new test file. Plan: docs/plans/2026-12-24-vm-mixed-composite-nesting-orders-increment-3644.md.
 - User reports the full Go test suite passed; Increment 3644 is VERIFIED / 100%. CI ignored.
+
+
+## 2026-12-24 — Increment 3645: deep mixed composite nesting boundaries
+- Added depth matrix 1/2/3/8/32/128/512 for nested Array, Procedure, and Dictionary delimiters, with repeated and mixed nesting.
+- Asserts exact opener/closer sequence and synthetic EOF byte boundary before trailing input.
+- Reused `vm/vm_test.go`; no production change and no new test file. Plan: docs/plans/2026-12-24-vm-deep-mixed-composite-nesting-increment-3645.md.
+- Increment 3645 is IMPLEMENTED / VALIDATION PENDING / 90%; CI ignored.
