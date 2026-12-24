@@ -2948,6 +2948,45 @@ func TestLexReservedAndUnassignedBinaryTokenErrors(t *testing.T) {
 	}
 }
 
+func TestLexBinaryBooleanAcceptsOnlyAssignedPayloadBytes(t *testing.T) {
+	// PLRM binary boolean payloads are exactly 0 (false) or 1 (true).
+	for value := 0; value <= 255; value++ {
+		source := []byte{141, byte(value), 'x'}
+		nextLexer := New(source)
+		token, nextErr := nextLexer.Next()
+		if value <= 1 {
+			want := value == 1
+			if nextErr != nil || token.Kind != Boolean || token.Value != want {
+				t.Fatalf("payload %d Next() = %#v / %v, want Boolean(%t)", value, token, nextErr, want)
+			}
+			if nextLexer.off != 2 || token.End.Offset != 2 {
+				t.Errorf("payload %d cursor/token end = %d/%d, want 2", value, nextLexer.off, token.End.Offset)
+			}
+			allTokens, allErr := New(source).All()
+			if allErr != nil || len(allTokens) != 2 || allTokens[0].Kind != Boolean || allTokens[0].Value != want || allTokens[1].Kind != Name || allTokens[1].Value != "x" {
+				t.Errorf("payload %d All() = %#v / %v, want boolean and following name", value, allTokens, allErr)
+			}
+			continue
+		}
+		var nextLexErr *LexError
+		if !errors.As(nextErr, &nextLexErr) || nextLexErr.Message != fmt.Sprintf("invalid binary boolean value %d", value) {
+			t.Fatalf("payload %d Next() error = %v, want invalid boolean LexError", value, nextErr)
+		}
+		if nextLexer.off != 2 {
+			t.Errorf("payload %d Next() offset = %d, want 2", value, nextLexer.off)
+		}
+		allLexer := New(source)
+		allTokens, allErr := allLexer.All()
+		var allLexErr *LexError
+		if allTokens != nil || !errors.As(allErr, &allLexErr) || allLexErr.Message != nextLexErr.Message || allLexErr.Position != nextLexErr.Position {
+			t.Errorf("payload %d All() = %#v / %v, want nil and same LexError", value, allTokens, allErr)
+		}
+		if allLexer.off != nextLexer.off {
+			t.Errorf("payload %d All() offset = %d, Next() offset = %d", value, allLexer.off, nextLexer.off)
+		}
+	}
+}
+
 func TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload(t *testing.T) {
 	tests := []struct {
 		name   string
