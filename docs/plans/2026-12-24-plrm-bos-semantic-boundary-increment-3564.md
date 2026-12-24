@@ -26,11 +26,11 @@ Audit the division of responsibility among Lexer, Parser, object conversion, and
 
 ## Work plan
 
-- [ ] Complete a requirement-by-requirement assertion audit of the listed tests against PLRM §3.14.2 and related §3.14.3 semantics.
-- [ ] Check that tag association is tested as sequence-level metadata and that subsidiary tag bytes are rejected for all relevant record classes.
-- [ ] Check whether direct-file vs procedure vs `token` distinctions are tested for both representative valid values and non-executable side effects.
-- [ ] Add a test only if the audit identifies a concrete missing assertion; append to the existing module test file.
-- [ ] Update `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` with the final evidence and responsibility boundary.
+- [x] Complete the assertion audit against PLRM §3.14.2 and related §3.14.3 semantics; existing tests cover each identified semantic boundary.
+- [x] Verify sequence-level top-level tag domain 0–255 across all four encodings and subsidiary tag rejection across all four encodings.
+- [x] Verify direct-file execution, procedure deferral, and `token` data-return behavior with existing end-to-end VM tests.
+- [x] No concrete gap found; intentionally added no redundant test or production change.
+- [x] Updated `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` with traceability and the Lexer/Parser/object/VM responsibility boundary.
 
 ## Non-goals / evidence gates
 
@@ -45,4 +45,4 @@ Audit the division of responsibility among Lexer, Parser, object conversion, and
 
 ## Status
 
-IN PROGRESS — static inventory completed; detailed assertion audit remains.
+VERIFIED — static test-to-PLRM traceability complete; existing test suite passed per latest user report. BOS-10/CORPUS-03 remain open for external corpus evidence.
