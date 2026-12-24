@@ -11988,3 +11988,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Retains exact token-kind and synthetic EOF boundary assertions; no production change and no new test file.
 - Plan: `docs/plans/2026-12-24-vm-consecutive-comment-terminators-increment-3650.md`.
 - Await user-reported full-suite validation; CI ignored.
+
+
+### Increment 3650 — test fixture correction
+- Fixed comment-only fixtures that previously omitted the string token required by the shared assertion.
+- LF, CR, CRLF, Form Feed, and consecutive mixed-terminator cases now all include `(payload)` after comment termination.
+- The common expected token sequence now matches the source shape; exact EOF boundary checks remain enabled.
+- No production code changes; no new test files.
+- **Validation pending fresh full-suite result; CI ignored.**
