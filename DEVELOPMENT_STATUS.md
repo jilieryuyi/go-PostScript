@@ -10763,3 +10763,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 正在将现有 SYNTAX_SUPPORT 矩阵转为稳定 ID 的规范项清单，追溯 PLRM §3.2、§3.14.1、§3.14.2、实现位置、测试名和证据状态。
 - 本增量先确定适用分母与真实 open gaps，不宣称未经证实的语言解析百分比。
 - 计划：docs/plans/2026-12-24-parsing-requirements-inventory-increment-3496.md。
+
+
+## Increment 3496 — COMPLETED / 100%（仅限清单审计范围）
+- 新增 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md`：52 条稳定 ID 的 PLRM 解析规范追溯项，覆盖 ASCII、结构 Parser、Binary Token、BOS、混合流/API、语料和稳健性。
+- 核对详细矩阵与当前 Lexer/Parser 实现及集中式测试名称；没有确认到需要在本增量重复新增代码或测试的标准语法缺口。
+- 52 条是追溯清单行数，不是语言解析符合率；不发布虚构百分比。implemented/tested/conformant 状态严格区分。
+- 已确认仍开放：原生外部 BOS 样本（当前 0）、更广泛真实混合编码语料、语料 manifest/report 自动化、最终 PLRM 差异审计。
+- 未新增测试文件；未运行测试。本轮仅修改文档，沿用用户近期反馈的全量 Go 测试通过结果；CI 结果忽略。
+- 计划：`docs/plans/2026-12-24-parsing-requirements-inventory-increment-3496.md`。
+- 下一活动项：Increment 3497 — BOS 语料发现与可复现替代方案。
