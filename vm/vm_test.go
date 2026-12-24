@@ -89747,7 +89747,7 @@ func TestExpClassifiesDomainAndRangeErrors(t *testing.T) {
 		wantDetail string
 	}{
 		{name: "negative-base-fractional-exponent", base: -2, exponent: 0.5, wantName: "undefinedresult", wantError: ErrUndefinedResult, wantDetail: "vm: exp domain error"},
-		{name: "zero-negative-exponent", base: 0, exponent: -1, wantName: "rangecheck", wantError: ErrRangeCheck, wantDetail: "vm: exp range error"},
+		{name: "zero-negative-exponent", base: 0, exponent: -1, wantName: "undefinedresult", wantError: ErrUndefinedResult, wantDetail: "vm: exp domain error"},
 		{name: "overflow", base: 10, exponent: 1000, wantName: "rangecheck", wantError: ErrRangeCheck, wantDetail: "vm: exp range error"},
 	}
 	registry := NewStandardOperatorRegistry()
