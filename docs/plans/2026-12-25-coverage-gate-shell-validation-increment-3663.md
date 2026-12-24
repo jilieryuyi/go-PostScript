@@ -19,3 +19,12 @@ Validate the existing `coverage.sh` shell syntax and the Increment 3660/3661 cov
 
 ## Status
 **SHELL SYNTAX VERIFIED / DIAGNOSTIC PARSER VERIFIED / PACKAGE COVERAGE PENDING / 85%.**
+
+## Latest user validation checkpoint
+- User reports `go test ./... -json -timeout=300s` passed on the current main revision; accepted without rerunning.
+- This validates the Go test suite and registered fuzz seed corpus for the tested revision, but does not execute `coverage.sh` or prove Lexer / Parser 100.0% statement coverage.
+- Attempted to obtain a local checkout for the actual coverage run, but this execution environment cannot resolve `github.com`; no package coverage figures were fabricated.
+- Next required action remains `./coverage.sh` in a Go-enabled checkout of this exact main revision. CI results remain ignored.
+
+## Updated status
+**GO TEST SUITE VERIFIED BY USER / SHELL + PROFILE PARSER VERIFIED / ACTUAL PACKAGE COVERAGE PENDING / 90%.**
