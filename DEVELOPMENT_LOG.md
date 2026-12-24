@@ -15300,3 +15300,15 @@ The initial inventory note overstated the object package production-file count. 
 - Re-read the current plan/status and retained the seven existing package test files; no extra test files created.
 - No Go test, coverage profile, or fuzz campaign ran. No runtime pass or coverage percentage is claimed. CI/workflow results remain ignored.
 - No production or test source changes. The exact next prerequisite is a reachable GitHub clone/DNS path or a provided checkout; once available, run the full JSON test command and `./coverage.sh` on the same main SHA, then add tests only for measured uncovered blocks.
+
+
+## 2026-12-25 — Increment 3729: current-main execution boundary revalidation
+- Reconciled the latest inspected main commit before this documentation increment: `0491d4149153a742fca5c2f07f2f3a1c7ad51c6c`; subsequent changes in this increment are documentation-only.
+- Re-read the active development plan/status and coverage gate. The primary target remains exactly 100.0% statement coverage independently for lexer, object, parser, and vm.
+- Reconfirmed the existing compact test layout: seven test files total (lexer 1, object 2, parser 1, vm 3). No new test files are warranted.
+- Verified Go `go1.23.2 linux/amd64` is installed, but the execution shell starts at `/` and contains no repository checkout or Go module root.
+- Retried `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main`; it failed before object transfer with `Could not resolve host: github.com`.
+- Attempted the exact requested command `go test ./... -json -timeout=300s`; it failed before package discovery: `pattern ./...: directory prefix / does not contain main module or its selected dependencies`.
+- No Go tests actually ran. No coverage profile or percentage was produced, and no Tier-1 mutation campaign ran. No production/test source changes or new test files.
+- The next actionable step remains obtaining an executable checkout of an exact main revision, running the requested full-suite command and `./coverage.sh`, then adding only profile-driven tests to existing module test files. Run six Tier-1 campaigns after coverage closure.
+- CI/workflow results ignored.
