@@ -5818,6 +5818,50 @@ func TestLexBinaryObjectSequenceFixedPointScaleDomainExhaustive(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceStringLengthDomainExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for length := 0; length <= 0xffff; length++ {
+				record := bosObject(5, uint16(length), 0xffffffff, encoding.little)
+				payload := append([]byte(nil), record...)
+				if length > 0 {
+					payload = append(payload, bytes.Repeat([]byte{'s'}, length)...)
+				}
+				source := bosNormal(encoding.tokenType, 1, payload, encoding.little)
+				token, err := New(source).Next()
+				if err != nil {
+					t.Fatalf("string length %d rejected: %v", length, err)
+				}
+				if token.Kind != BinaryObjectSequence {
+					t.Fatalf("string length %d token kind = %s, want BinaryObjectSequence", length, token.Kind)
+				}
+				sequence, ok := token.Value.(*BinaryObjectSequenceData)
+				if !ok || len(sequence.Objects) != 1 {
+					t.Fatalf("string length %d sequence = %#v", length, token.Value)
+				}
+				got, ok := sequence.Objects[0].Value.(string)
+				if !ok || len(got) != length {
+					t.Fatalf("string length %d decoded value length = %d (%T), want %d", length, len(got), sequence.Objects[0].Value, length)
+				}
+				if length > 0 && (got[0] != 's' || got[len(got)-1] != 's') {
+					t.Fatalf("string length %d payload endpoints = %q, want 's'", length, got)
+				}
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceFixedPointSignedBoundaries(t *testing.T) {
 	for _, tt := range []struct {
 		name  string
