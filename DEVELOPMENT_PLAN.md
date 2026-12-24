@@ -21927,7 +21927,23 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Extend the existing corpus manifest test to require source, rights, parser-test references, and expected assertions for every entry.
 - [x] Validate parser test reference namespace, constrain fixture paths to `testdata/postscript/`, reject traversal/backslash paths and duplicate fixture paths.
 - [x] Preserve byte length, Git blob SHA-1, inline vector, and category count checks; keep tests consolidated in `parser/parser_test.go`.
-- [ ] Await user-reported full Go test result on latest main; no test command was run for this increment.
-- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- [x] User reports latest-main full Go suite passed; no duplicate test run.
+- **Status: VERIFIED / 100% for this manifest-integrity increment.**
 - Plan: `docs/plans/2026-12-24-parser-corpus-manifest-integrity-increment-3507.md`.
 - Code commit: `341341b65845a17b88f069d178322a3c0c8b311a`.
+
+## Latest user validation — 2026-12-24
+- [x] User reports latest-main go test ./... -count=1 -v -timeout 300s passed in full. Do not rerun.
+- [x] Increment 3505 and its EOF/Next follow-up: VERIFIED / 100%.
+- [x] Increment 3506 and its EOF/Next follow-up: VERIFIED / 100% (sampling remains explicitly non-exhaustive over 2^32).
+- [x] Increment 3507: VERIFIED / 100% for manifest provenance/path-integrity scope.
+- [x] Previously pending Increment 3495: VERIFIED / 100%; parsing remains the priority.
+- [x] Next parser-language increment: 3508 — cross-implementation BOS byte-order reference vectors.
+
+## Increment 3508 — Cross-implementation BOS byte-order reference vectors
+- [x] Add PSCatLabs/pscat independently published format-2 little-endian integer/tag vector beside the existing format-1 big-endian vector.
+- [x] Verify Lexer and Parser metadata, top-level tag, object attributes, signed integer value and exact sequence size.
+- [x] Add inline vector to the reproducible manifest and update independent reference-vector count to 2.
+- [ ] Await user full-suite feedback for this increment; no local Go test was run.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Plan: docs/plans/2026-12-24-bos-cross-implementation-byte-order-vectors-increment-3508.md.
