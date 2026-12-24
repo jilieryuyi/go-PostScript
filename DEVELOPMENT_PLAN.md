@@ -21583,3 +21583,22 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 用户全量 Go 测试反馈待验证。
 - **状态：IMPLEMENTED / STATIC REVIEW UPDATED / VALIDATION PENDING。**
 - 下一步：按测试反馈修正后，再推进 Increment 3477 的默认 handler 与 stopped 集成。
+
+
+## Increment 3476 — VERIFIED / 100%
+- [x] 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；不重复执行。
+- [x] opt-in errordict dispatch、operand recovery、同一 Execute guard/budget、handler 错误防递归及原始/handler 双错误保留均验收。
+- [x] handler 执行循环非 operator 错误出口的错误链回归已纳入。
+- [x] 测试集中于既有 `vm/vm_test.go`；无新增测试文件。
+- **状态：VERIFIED / 100%。**
+
+## Increment 3477 — 默认 errordict handler 与 stopped/stop 集成
+- [x] 用户反馈 Increment 3476 对应全量 Go 测试通过；验证状态已关闭。
+- [x] 审计当前执行状态机：`markerErrorHandler` 正常完成时清除 `handlingError`，而 `stop` 对外层 `stopped` marker 的非局部展开必须同步终止 handler 状态，避免后续错误被误判为 handler 内错误。
+- [x] 明确保持 `Execute` 默认宿主错误契约；默认 PostScript handler 行为仅在 `DispatchErrorHandlers` opt-in 下生效。
+- [ ] 为八种标准错误安装可覆盖的默认 handler procedure；默认处理通过标准 `stop` 语义结束，不引入绕过 execution stack 的直接调用。
+- [ ] 修复 stop 穿越 `markerErrorHandler` 时的状态清理，并覆盖 stopped 内/外、嵌套 stopped、handler 自身失败和 marker/backing-slot 清理。
+- [ ] 将回归测试集中追加至既有 `vm/vm_test.go`；不新增测试文件。
+- [ ] 完成静态审查并等待用户全量 Go 测试反馈；不重复执行用户已反馈通过的测试，忽略 CI 结果。
+- **状态：AUDIT IN PROGRESS / IMPLEMENTATION PENDING / 35%。**
+- Plan: `docs/plans/2026-12-24-vm-default-errordict-stopped-integration-increment-3477.md`.
