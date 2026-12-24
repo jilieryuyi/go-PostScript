@@ -33,11 +33,11 @@ A candidate is admissible only when all of the following are established:
 ## Remaining tasks
 
 - [x] Expand search to official Ghostscript source/docs and the PLRM Third Edition binary-encoding discussion; no qualifying document found. Ghostscript results identify the BOS writer/scanner implementation and operator support, not a distributable native-BOS corpus sample.
-- [ ] Expand search to public PostScript interpreter test suites and document archives.
+- [x] Expand search to public PostScript interpreter test suites and document archives via indexed source/document searches; results yielded specifications and implementation fixtures, but no native BOS-bearing PS/EPS document with independently verifiable bytes and redistribution license.
 - [ ] Inspect candidate file bytes, not just filenames or text-search hits.
 - [ ] Verify provenance and license before copying any candidate into testdata.
 - [ ] If accepted, add the fixture and manifest entry, then extend existing Parser corpus tests in parser/parser_test.go.
-- [ ] If no candidate qualifies, record the search scope and keep CORPUS-03/BOS-10 explicitly open; continue with a separate PLRM requirement audit.
+- [x] Record the completed search scope and keep CORPUS-03/BOS-10 explicitly open as an external-evidence blocker; move to the separate PLRM requirement audit.
 
 ## Constraints
 
@@ -48,4 +48,4 @@ A candidate is admissible only when all of the following are established:
 
 ## Status
 
-IN PROGRESS — initial GitHub search completed; no qualifying document identified.
+SEARCH PASS COMPLETED — no qualifying document identified; CORPUS-03/BOS-10 remain OPEN pending an externally supplied or discoverable admissible sample.
