@@ -87,6 +87,8 @@ Implementation/test references below are verified against the current main-branc
 
 | BOS-17 | Immediately-evaluated name (object type 6) uses the signed 16-bit name length domain; system-name index remains non-literal for both executable attribute states | `decodeBinaryObjectSequence` | `TestLexBinaryObjectSequenceImmediatelyEvaluatedNameLengthDomainBoundaries`, `TestLexBOSImmediatelyEvaluatedSystemNameIgnoresAttribute` | four encodings × both executable states × 0, 1, 32767, -32768, -2, -1; local full-suite validation pending |
 
+| BOS-18 | Immediately-evaluated name (object type 6) full signed 16-bit name-length domain: positive lengths, -1 system-name sentinel and reserved zero/negative values | `decodeBinaryObjectSequence` | `TestLexBinaryObjectSequenceImmediatelyEvaluatedNameLengthDomainExhaustive` | all 65,536 field values × four BOS encodings; local full-suite validation pending |
+
 ## E. Cross-encoding, API and corpus requirements
 
 | ID | Requirement | Implementation / evidence | State / remaining action |
