@@ -2501,6 +2501,42 @@ func TestParseBinaryObjectSequencePreservesTagMetadata(t *testing.T) {
 		t.Fatalf("little-endian BOS reference object = %#v (value type %T, int64=%v, type=%d, executable=%v, length=%d)",
 			littleObject, littleObject.Value, littleValueIsInt64, littleObject.Type, littleObject.Executable, littleObject.Length)
 	}
+
+	// PLRM §3.14.6 reserves tag values 250–255 for special sequences while
+	// retaining 0–249 for general use. Parsing preserves the complete byte
+	// domain as metadata; it does not reinterpret the tag as object data.
+	for _, encoding := range []struct {
+		name   string
+		typ    byte
+		little bool
+	}{
+		{name: "big-ieee", typ: 128},
+		{name: "little-ieee", typ: 129, little: true},
+		{name: "big-native", typ: 130},
+		{name: "little-native", typ: 131, little: true},
+	} {
+		for _, tag := range []byte{0, 249, 250, 251, 255} {
+			record := bosParserObject(1, 0, 99, encoding.little)
+			record[1] = tag
+			header := []byte{encoding.typ, 1, 0, 12}
+			if encoding.little {
+				header = []byte{encoding.typ, 1, 12, 0}
+			}
+			source := append(header, record...)
+			tagTokens, err := lexer.New(source).All()
+			if err != nil {
+				t.Fatalf("%s tag %d: Lexer rejected BOS: %v", encoding.name, tag, err)
+			}
+			tagProgram, err := New(tagTokens).Parse()
+			if err != nil {
+				t.Fatalf("%s tag %d: Parser rejected BOS: %v", encoding.name, tag, err)
+			}
+			gotSequence, ok := tagProgram.Nodes[0].Token.Value.(*lexer.BinaryObjectSequenceData)
+			if !ok || gotSequence.Tag != tag {
+				t.Fatalf("%s tag %d: parsed sequence metadata = %#v", encoding.name, tag, tagProgram.Nodes[0].Token.Value)
+			}
+		}
+	}
 }
 
 func TestParseBinaryObjectSequenceEmptyArrayReference(t *testing.T) {
