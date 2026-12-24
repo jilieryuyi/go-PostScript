@@ -12097,3 +12097,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
 - Plan: `docs/plans/2026-12-25-lexer-name-delimiter-matrix-increment-3656.md`.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+## Increment 3657 — Cross-implementation BOS in mixed ASCII streams
+- [x] Extended `TestParseBinaryObjectSequencePreservesTagMetadata` in existing `parser/parser_test.go`.
+- [x] Both independent Ghostscript 10.05.1 74-byte endian variants are now parsed between ASCII prefix/suffix objects.
+- [x] Verifies five top-level roots, nested graph, exact BOS source span/text, and correct suffix resumption.
+- [x] MIX-01 traceability updated; CORPUS-03 remains open (no external BOS document claimed).
+- [x] No production changes or new test files.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- Plan: `docs/plans/2026-12-25-mixed-ascii-ghostscript-bos-increment-3657.md`.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
