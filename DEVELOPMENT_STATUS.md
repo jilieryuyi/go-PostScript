@@ -103,3 +103,14 @@ CI results are excluded from all status and acceptance decisions.
 - User reports: all tests passed.
 - This is a user-reported regression checkpoint only; this runtime did not independently execute the command. It does not establish 100% statement coverage.
 - Re-attempted direct checkout with `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main`; it failed with `Could not resolve host: github.com`. No local source checkout is available, so measured coverage and targeted tests remain blocked. CI ignored.
+
+
+## Increment 3684 — main revision and coverage-execution revalidation
+- [x] Current inspected `main` HEAD: `7643abb578671fcd6b883b40db75c2b624a2c30b` (before this documentation-only update).
+- [x] Reconciled active plan: Increment 3683 remains open; coverage for lexer/object/parser/vm is not measured and 100% is not claimed.
+- [x] Go runtime is available (`go1.23.2 linux/amd64`), but no repository checkout is mounted. Direct `git ls-remote` fails with `Could not resolve host: github.com`.
+- [x] Existing module test files remain consolidated; no speculative tests or production changes were made without coverage diagnostics.
+- [ ] Obtain an executable checkout and run `./coverage.sh`; record all four package totals and uncovered blocks.
+- [ ] Close measured gaps with tests in existing package test files and verify 100.0% per package.
+- [ ] Execute all six Tier-1 mutation campaigns on one fixed revision and preserve generated corpus files.
+- **Progress: 4/7 (57%). Status: REVALIDATION COMPLETE; COVERAGE AND MUTATION EXECUTION BLOCKED.** CI ignored.
