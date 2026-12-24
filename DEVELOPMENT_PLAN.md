@@ -22047,3 +22047,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; no Go tests run, CI ignored.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
 - Plan: `docs/plans/2026-12-24-bos-array-length-domain-increment-3533.md`.
+
+## User validation — Increments 3528–3533
+- [x] User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed completely; do not rerun.
+- [x] Increments 3528–3533 are accepted as locally validated, including BOS character-data offsets, real/fixed-point Value lanes, native first-data-byte regression, offset diagnostic correction, and exhaustive Array Length domain.
+- [x] Keep CI results ignored; this acceptance is based on the user's local full-suite result.
+- [ ] Increment 3534 extended-header size byte lanes awaits its own validation.
+
+## Increment 3534 — BOS extended-header sequence-size byte lanes
+- [x] Exhaust every byte value in each 32-bit extended-header size lane across token encodings 128–131, plus boundary/high-bit patterns.
+- [x] Assert diagnostics for size below header, exact-header size with missing top-level record, and size beyond available input; verify error position and cursor.
+- [ ] Await user local full-suite validation; no Go tests run here; CI ignored.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Plan: `docs/plans/2026-12-24-bos-extended-size-byte-lanes-increment-3534.md`.
