@@ -13737,6 +13737,6 @@
 - 用户反馈最新 main 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 3492（二元 add/sub/mul/div 实数溢出 rangecheck）标记 VERIFIED / 100%，未重复执行。
 
 ## 2026-12-24 — Increment 3493 一元/二元数学非有限操作数分类
-- 本轮拟将 unaryNumericOperator 与 binaryNumericMathOperator 的 NaN/Inf 实数操作数归类为 ErrRangeCheck，并保留诊断文本。
-- 拟在既有 vm/vm_test.go 增加 sqrt、atan、exp 回归，检查错误链、错误名、诊断文本和 operand 保留；不新增测试文件。
-- 等待实现提交及静态检查后再确认本增量状态；CI 忽略。
+- unaryNumericOperator 与 binaryNumericMathOperator 的 NaN/Inf 实数操作数现归类为 ErrRangeCheck，并保留诊断文本。
+- 在既有 vm/vm_test.go 增加 sqrt、atan、exp 回归，检查错误链、错误名、诊断文本和 operand 保留；不新增测试文件。
+- 静态复核确认仅改变 NaN/Inf RealKind 操作数错误分类；malformed payload 路径保持原样。全量 Go 测试待用户反馈；CI 忽略。
