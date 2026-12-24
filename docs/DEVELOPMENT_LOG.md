@@ -10121,3 +10121,13 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 ## 2026-12-24 — User validation accepted for Increment 3521
 - 用户反馈全量 Go 测试通过，验收 Increment 3521（BOS 对象类型/Executable 字节域）。
 - 未重复执行测试；忽略 CI 结果。
+
+
+## 2026-12-24 — Increment 3523 BOS reserved Value field byte lanes
+- 新增 Null、Boolean、Mark 的 32 位 Value 字段逐字节通道穷举测试：每个字节通道覆盖 0–255，四种 BOS 编码；另加入多字节组合及高位模式。
+- 验证 Null/Mark 仅零值合法，Boolean 仅 0/1 合法，并检查错误类别、位置和 cursor 回滚。
+- 明确这是 byte-lane exhaustive，而非 2^32 全组合穷举。
+- 复用 `lexer/lexer_test.go`，无生产代码变更、无新测试文件。本轮未运行 Go 测试，等待用户本地全量测试反馈；忽略 CI。
+- 状态：实现及静态审查完成，验证待反馈，85%。
+- 提交：`a921d2a0a59cef0ba2ea4058eb1eca8ca9b1118b`。
+- 计划：`docs/plans/2026-12-24-bos-reserved-value-field-byte-lanes-increment-3523.md`。
