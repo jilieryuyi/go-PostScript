@@ -14179,3 +14179,12 @@
 - Completed the initial provenance-aware BOS corpus search pass across GitHub source/code, public interpreter documentation, Ghostscript, and PLRM references. No qualifying native BOS PS/EPS document with verifiable original bytes and redistribution license was found. This is not proof of nonexistence.
 - CORPUS-03/BOS-10 remain explicitly open; generated Ghostscript reference vectors are not native corpus documents.
 - Opened Increment 3564 to audit PLRM §3.14.2 execution boundaries. Existing tests already cover direct-file BOS execution, deferral inside procedures, and BOS data returned by the `token` file operator; also found extensive BOS object type, attribute, tag, resolver, and reference-graph tests. No redundant test or production change added before completing the audit.
+
+
+## 2026-12-24 — Increment 3565 matrix integrity update
+- User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed; accepted without rerunning.
+- Recounted stable IDs in sections A–E: ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 4, corpus 4, reference vectors 2, robustness 1; total 65. Corrected the stale 62-row count in the requirements inventory, roadmap, and syntax support doc.
+- Checked all 115 unique explicitly named test references against current lexer/lexer_test.go, parser/parser_test.go, and vm/vm_test.go; zero missing declarations.
+- Reconciled stale per-row local-validation-pending notes from the latest user-reported pass. No duplicate tests and no code changes.
+- Important limitation: declaration existence and passing suite do not alone establish assertion-level PLRM conformance. Increment 3565 remains in progress for the detailed clause audit.
+- Next: Increment 3566 — PLRM §3.2 ASCII lexical assertion audit.
