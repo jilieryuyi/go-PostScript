@@ -17197,3 +17197,53 @@ func TestLexBinaryStringPayloadByteDomainExhaustive(t *testing.T) {
 		}
 	}
 }
+
+
+func TestLexLiteralStringByteDomainExhaustive(t *testing.T) {
+	for value := 0; value <= 0xff; value++ {
+		b := byte(value)
+		source := []byte{'('}
+		want := []byte{b}
+		switch b {
+		case '(':
+			source = append(source, '\\', '(')
+		case ')':
+			source = append(source, '\\', ')')
+		case '\\':
+			source = append(source, '\\', '\\')
+		case '\r', '\n':
+			// Unescaped PostScript string line endings normalize to LF.
+			want[0] = '\n'
+			source = append(source, b)
+		default:
+			source = append(source, b)
+		}
+		source = append(source, ')')
+
+		t.Run(fmt.Sprintf("byte-%02x", value), func(t *testing.T) {
+			tokens, err := New(source).All()
+			if err != nil {
+				t.Fatalf("source % x: All() error = %v", source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != String ||
+				!bytes.Equal([]byte(tokens[0].Value.(string)), want) {
+				t.Fatalf("source % x: tokens = %#v, want decoded byte % x", source, tokens, want)
+			}
+			if !bytes.Equal([]byte(tokens[0].Text), source) {
+				t.Errorf("raw token text = % x, want % x", []byte(tokens[0].Text), source)
+			}
+			wantEnd := Position{Offset: len(source), Line: 1, Column: len(source) + 1}
+			if b == '\r' || b == '\n' {
+				wantEnd = Position{Offset: len(source), Line: 2, Column: 2}
+			}
+			if tokens[0].Start != (Position{Offset: 0, Line: 1, Column: 1}) ||
+				tokens[0].End != wantEnd {
+				t.Errorf("token span = %+v..%+v, want start 0:1:1 and end %+v",
+					tokens[0].Start, tokens[0].End, wantEnd)
+			}
+			if tokens[1].Kind != EOF || tokens[1].Start != wantEnd || tokens[1].End != wantEnd {
+				t.Errorf("EOF token = %#v, want stable position %+v", tokens[1], wantEnd)
+			}
+		})
+	}
+}
