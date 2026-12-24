@@ -343,6 +343,21 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 		return fmt.Errorf("vm: dictionary stack limit %d cannot hold systemdict and userdict", c.DictionaryStack.limit)
 	}
 	names := operators.Names()
+	// errordict is a standard systemdict entry. Its initial procedures are
+	// deliberately inert placeholders: opt-in dispatch and the default
+	// handleerror/stop behavior are introduced by subsequent VM increments.
+	const errorNames = 8
+	errordict, err := object.NewDictionary(errorNames)
+	if err != nil {
+		return err
+	}
+	for _, name := range []string{"undefined", "stackunderflow", "stackoverflow", "typecheck", "rangecheck", "invalidaccess", "invalidexit", "dictfull"} {
+		key := object.Object{Kind: object.LiteralNameKind, Value: name}
+		handler := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{}}
+		if err := errordict.Put(key, handler); err != nil {
+			return fmt.Errorf("vm: initialize errordict handler %q: %w", name, err)
+		}
+	}
 	// PostScript's boolean and null literals are predefined values in systemdict,
 	// not executable operators. Keep them in the same lookup namespace so they
 	// can be shadowed and inspected like other built-in names.
@@ -354,7 +369,7 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 		{name: "false", value: object.Object{Kind: object.BooleanKind, Value: false}},
 		{name: "null", value: object.Object{Kind: object.NullKind}},
 	}
-	system, err := object.NewDictionary(len(names) + len(constants))
+	system, err := object.NewDictionary(len(names) + len(constants) + 1)
 	if err != nil {
 		return err
 	}
@@ -374,6 +389,9 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 		if err := system.Put(key, constant.value); err != nil {
 			return err
 		}
+	}
+	if err := system.Put(object.Object{Kind: object.LiteralNameKind, Value: "errordict"}, object.Object{Kind: object.DictionaryKind, Value: errordict}); err != nil {
+		return fmt.Errorf("vm: install errordict in systemdict: %w", err)
 	}
 	if err := c.DictionaryStack.Push(system); err != nil {
 		return err

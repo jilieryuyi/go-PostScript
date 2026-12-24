@@ -21543,3 +21543,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 实际 errordict 字典与 handler dispatch 尚未实现；拆分至 Increment 3475–3477。
 - **状态：DESIGN COMPLETE / 100%（设计范围）；IMPLEMENTATION NOT STARTED。**
 - 下一步：Increment 3475，初始化标准 errordict 及默认 handler procedures，并在既有 `vm/vm_test.go` 增加集中回归测试。
+
+
+## Increment 3475 — systemdict 标准 errordict 初始化
+- [x] 在 `systemdict` 中安装普通 `DictionaryKind` 的 `errordict` 对象，不引入私有错误处理映射。
+- [x] 建立八种已分类 PostScript 语言错误名：undefined、stackunderflow、stackoverflow、typecheck、rangecheck、invalidaccess、invalidexit、dictfull。
+- [x] 每个错误名映射到独立、可读写的 Procedure 对象；字典容量固定为 8，键集合与分类器严格一致。
+- [x] 扩展 systemdict 容量计算，确保额外 errordict 绑定不会改变标准操作符及 true/false/null 安装。
+- [x] 在既有 `vm/vm_test.go` 集中增加可见性、键集合、值类型、覆盖能力、精确容量及初始化失败重试测试；未新增测试文件。
+- [x] 初始 handler procedure 保持空过程占位；其实际错误分派和默认 handleerror/stop 语义明确留给 Increment 3476–3477，不伪称本增量已实现。
+- [x] 用户反馈本轮全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行。
+- **状态：VERIFIED / 100%（errordict 数据结构与初始化范围）。**
+- 下一步：Increment 3476，新增 opt-in handler dispatch 状态机，并验证自定义 handler、同一执行预算/guard、错误防递归和未分类 host error 排除。
