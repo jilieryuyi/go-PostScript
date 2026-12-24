@@ -10782,3 +10782,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Completion: implementation and static review 100%; overall increment 85%.
 - Commits: `62852174f9f1b2744034ff35f03c2a04ab7a109d`, `8cea822b7934b0952e3e25f9597bdc5b8018cb2f`.
 - Plan: `docs/plans/2026-12-24-bos-normal-header-size-field-domain-increment-3519.md`.
+
+
+
+## Increment 3520 — IMPLEMENTED / VALIDATION PENDING
+- [x] Exhaustive BOS record tag-byte matrix for first and subsidiary records across four encodings (2,048 cases).
+- [x] Assert first-record tag preservation and subsidiary-byte zero-only rule.
+- [x] Assert lexical error position and cursor rollback.
+- [x] No production change; existing lexer test file reused.
+- [ ] Await user local full-suite validation; no Go tests run. CI ignored.
+- Completion: implementation 100%; increment 80% pending execution.
+- Code commit: `01382c4d247c175675317eef5119b8ef95079303`.
+- Plan: `docs/plans/2026-12-24-bos-record-tag-byte-domain-increment-3520.md`.
