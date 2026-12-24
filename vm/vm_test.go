@@ -89010,13 +89010,13 @@ func TestInitializeDictionariesInstallsStandardErrorDictionary(t *testing.T) {
 	if !ok || errordict == nil {
 		t.Fatalf("systemdict /errordict payload = %T, want *object.Dictionary", errordictObject.Value)
 	}
-	if got := errordict.Len(); got != 8 {
-		t.Fatalf("errordict length = %d, want 8", got)
+	if got := errordict.Len(); got != 9 {
+		t.Fatalf("errordict length = %d, want 9", got)
 	}
-	if got := errordict.Capacity(); got != 8 {
-		t.Fatalf("errordict capacity = %d, want 8", got)
+	if got := errordict.Capacity(); got != 9 {
+		t.Fatalf("errordict capacity = %d, want 9", got)
 	}
-	wantNames := []string{"undefined", "stackunderflow", "stackoverflow", "typecheck", "rangecheck", "invalidaccess", "invalidexit", "dictfull"}
+	wantNames := []string{"undefined", "stackunderflow", "stackoverflow", "typecheck", "rangecheck", "invalidaccess", "invalidexit", "dictfull", "undefinedresult"}
 	allowedNames := make(map[string]struct{}, len(wantNames))
 	for _, name := range wantNames {
 		allowedNames[name] = struct{}{}
@@ -89414,5 +89414,45 @@ func TestReadStringOperatorsClassifyExplicitLanguageErrors(t *testing.T) {
 				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want %q, true", executeErr, got, ok, test.want)
 			}
 		})
+	}
+}
+
+
+func TestAtanUndefinedResultIsClassifiedAndInstalledInErrordict(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewStandardOperatorRegistry()
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.RealKind, Value: math.Copysign(0, -1)}); err != nil {
+		t.Fatal(err)
+	}
+	executeErr := registry.Execute("atan", context)
+	if executeErr == nil {
+		t.Fatal("atan 0 -0 error = nil, want undefinedresult")
+	}
+	if !errors.Is(executeErr, ErrUndefinedResult) {
+		t.Fatalf("atan error %v does not wrap ErrUndefinedResult", executeErr)
+	}
+	if got, ok := PostScriptErrorName(executeErr); !ok || got != "undefinedresult" {
+		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want undefinedresult, true", executeErr, got, ok)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("atan failure operand depth = %d, want 2", context.OperandStack.Len())
+	}
+	errordictObject, found, err := context.SystemDictionary.Get(object.Object{Kind: object.LiteralNameKind, Value: "errordict"})
+	if err != nil || !found || errordictObject.Kind != object.DictionaryKind {
+		t.Fatalf("systemdict /errordict = %#v, found=%v, err=%v", errordictObject, found, err)
+	}
+	errordict := errordictObject.Value.(*object.Dictionary)
+	handler, found, err := errordict.Get(object.Object{Kind: object.LiteralNameKind, Value: "undefinedresult"})
+	if err != nil || !found || handler.Kind != object.ProcedureKind {
+		t.Fatalf("errordict /undefinedresult = %#v, found=%v, err=%v; want procedure", handler, found, err)
 	}
 }
