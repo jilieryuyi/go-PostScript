@@ -25,7 +25,7 @@ Implementation/test references below are verified against the current main-branc
 | ASCII-07 | Parenthesized strings, nesting, escapes, octal escapes, line continuation | `scanString` | `TestLexEveryStringEscape`, `TestLexStringOctalEscapesExhaustive`, `TestLexStringLineContinuationPreservesSourcePositions` | tested; retain |
 | ASCII-08 | Hex strings, whitespace, odd nibble, malformed byte and EOF | `scanHexString` | `TestLexHexStringsAcceptEveryPostScriptWhitespaceByte`, `TestLexHexErrorPositionAfterCRLF`, `TestLexHexStrings` | tested; retain |
 | ASCII-09 | ASCII85 strings, alphabet, zero shorthand, partial tuples and whitespace | `scanASCII85, validateASCII85` | `TestLexASCII85AcceptsEveryPostScriptWhitespaceByte`, `TestLexASCII85RejectsOutOfRangeDigitsAndOverflowingTuples`, `TestLexASCII85PartialTupleBoundaries` | tested; retain |
-| ASCII-10 | Executable/literal/immediately-evaluated names, empty name, #xx escapes | `scanWord, scanName` | `TestLexEmptyAndImmediatelyEvaluatedNames`, `TestLexEveryDelimiterTerminatesLiteralName`, `TestLexNameHashSequencesAreNotByteEscapes` | tested; retain |
+| ASCII-10 | Executable/literal/immediately-evaluated names, empty name, regular-character and literal `#` semantics | `scanWord, scanName` | `TestLexEmptyAndImmediatelyEvaluatedNames`, `TestLexEveryDelimiterTerminatesLiteralName`, `TestLexNameHashSequencesAreNotByteEscapes`, `TestLexMalformedHashSequencesRemainNameData`, `TestLexHashIsOrdinaryPostScriptNameCharacter` | tested; retain |
 | ASCII-11 | Array/procedure/dictionary delimiters and illegal delimiter errors | `lexer.Next; parser composite assembly` | `TestLexStrings`, `TestParseRepresentativePostScriptSourcePrograms`, `TestParseUnexpectedClosingDelimiters` | tested; structural pairing tracked in Parser rows |
 | ASCII-12 | Token source spelling, byte offsets, line/column and EOF behavior | `lexer.Token, lexer position tracking` | `TestLexCRLFPositionAndOffsets`, `TestParseCompositeTokenSpansAcrossCRLF` | tested; retain |
 
@@ -439,3 +439,10 @@ Result: PLRM §3.14.2 semantic-context coverage is VERIFIED by static test-to-re
 - Accepted stale per-row “awaiting local validation” notes for BT-07, BOS-04/05, BOS-12–18 and REFVEC-02 based on the user's latest-main full-suite pass; no rerun.
 - This is a symbol-existence and validation-state consistency check, not proof that all 115 tests assert every clause in their associated row. Assertion-level PLRM reconciliation remains in progress.
 - CORPUS-03 and BOS-10 remain open; external-evidence requirements are not satisfied by synthetic tests or cross-implementation vectors.
+
+
+### Increment 3566 — ASCII-10 normative correction
+
+- PLRM Third Edition §3.2.2 defines regular characters as all bytes other than whitespace and delimiters; `#` is not a PostScript name escape introducer. The `#xx` decoding convention belongs to PDF name syntax and must not be imported into PostScript.
+- `#` is an ordinary name character. Radix-number notation uses `base#digits` only when the complete token satisfies PostScript numeric grammar; otherwise the spelling remains an ordinary executable/literal name as appropriate.
+- Corrected ASCII-10's requirement and regression mapping. The current scanner's verbatim name handling is consistent with the PostScript grammar; no production fix is indicated.
