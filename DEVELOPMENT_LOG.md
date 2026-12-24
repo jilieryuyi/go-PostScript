@@ -14126,3 +14126,10 @@
 - Test commit: 00a27bed088d47c8aab6d619a8646693cb468ca4; initial test-fixture correction commit: 60529985d3b400a59092c8ed1b83cb636161ec85 (superseded by the correction).
 - Await user local go test ./... -count=1 -v -timeout 300s feedback. CI ignored.
 - Plan: docs/plans/2026-12-24-literal-string-escape-byte-domain-increment-3560.md.
+
+
+## 2026-12-24 — Increment 3560 audit correction and closure
+- A second-pass comparison against docs/SYNTAX_SUPPORT.md and the existing lexer/lexer_test.go showed the proposed 256-byte escape matrix, octal width/value cases, and LF/CR/CRLF continuation-position cases were already comprehensively covered.
+- Specifically, existing tests include TestLexStringEscapesEveryFollowingByte (all 256 followers), TestLexStringOctalEscapesExhaustive (all 512 three-digit octal values), TestLexStringOctalEscapeConsumesAtMostThreeDigits (1–4 digit and 0xff boundary), and TestLexStringLineContinuationPreservesSourcePositions (LF/CR/CRLF plus repeated newline boundary).
+- Removed the temporary duplicate test additions in commit 0325a3803489030e79d62a27ffc402fc457d9e19. No lasting source/test change; no new file.
+- Increment 3560 closes as a traceability audit with no redundant code. CI ignored.
