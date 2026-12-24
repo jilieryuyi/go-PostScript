@@ -13752,3 +13752,13 @@
 - 仅在 operator 入口进行类型分类，malformed integer payload 与 integerOperand 其他调用者行为不变。
 - 本轮未运行 Go 测试，等待用户最新 main 全量反馈；CI 忽略。
 - 状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。
+
+
+## 2026-12-24 — Increment 3494 验收
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 3494（index/roll 非整数操作数 typecheck）标记 VERIFIED / 100%，未重复执行。
+
+## 2026-12-24 — Increment 3495 not/bitshift typecheck 分类
+- not 对非 boolean/integer 类型操作数、bitshift 对非整数值或移位量返回 ErrTypeCheck，保留原有诊断文本。
+- 在既有 vm/vm_test.go 增加 not、bitshift 三个错误位置回归，检查 errors.Is、PostScriptErrorName、精确诊断文本与 operand stack 原子性；不新增测试文件。
+- malformed payload 仍保持原宿主错误语义；本轮静态复核完成，未运行 Go 测试，等待用户最新 main 全量反馈；CI 忽略。
+- 状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。
