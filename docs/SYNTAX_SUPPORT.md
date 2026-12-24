@@ -886,3 +886,12 @@ PLRM Third Edition §3.14 states that `printobject` and `writeobject` produce a 
 - BOS-10 混合 ASCII/Binary Token/BOS 连续流已有合成回归覆盖；外部原生 BOS 文件缺口只保留在 CORPUS-03，不再重复计作实现缺口。
 - 标准 Binary Token 类型 132–146、149 已实现；147/148 为范围外 Display PostScript 扩展。
 - 此结论不代表穷举所有 32 位数值载荷，也不代表外部语料或变异 fuzz 门禁完成。CORPUS-03 与 ROBUST-01 独立保持开放。
+
+
+## Increment 3601 — latest-main validation and denominator reconciliation
+
+- User-reported `go test ./... -json -timeout=300s` passed completely; accepted as the current full-suite checkpoint, without rerunning.
+- The stable requirement inventory contains 66 traceability rows: 59 core parser rows (ASCII 12, Parser 11, Binary Token 13, BOS 18, Mixed/API 5), plus corpus 4, reference vectors 2 and robustness 1. These are separate counts, not a syntax coverage percentage.
+- This latest pass supersedes stale historical 'local validation pending' notes for the revision tested. Keep historical chronology but rely on the latest validation checkpoint.
+- The remaining blockers to a defensible 100% language-parsing claim are the final PLRM production-by-production difference audit and qualifying real-world PS/EPS corpus evidence. Native external BOS documents remain zero.
+- ROBUST-01 still requires six actual mutation fuzz runs; ordinary full-suite success only covers registered seeds.
