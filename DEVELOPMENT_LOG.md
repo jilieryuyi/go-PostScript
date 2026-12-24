@@ -13579,3 +13579,17 @@
 - 明确真实 BOS 外部文件目前为 0；不把 binary token、BOS synthetic fixture 或 derived sample 混为一类。
 - 用户本轮全量 Go 测试反馈早于本轮 EPS 新增，故不作为新变更验证。状态 IMPLEMENTED / STATIC PROVENANCE CHECK PASSED / VALIDATION PENDING；等待用户测试。
 - 下一步 Increment 3468：继续寻找可复现、权利清晰的真实 BOS 样例；若未找到，转入真实 PS/EPS Parser→Object→VM 交界语义测试。
+
+
+## 2026-12-24 — Increment 3467 corpus 验证完成
+- 用户反馈新增 test-simple.eps 与 TestParseSourcePublicDomainSimpleEPSCorpus 后的全量 go test ./... -count=1 -v -timeout 300s 全部通过。
+- Increment 3467 更新为 VERIFIED（仅真实 PS/EPS parser corpus 范围）。
+- 真实外部 BOS 样例仍为 0；synthetic BOS fixtures、binary token 文件和派生样例独立统计。
+
+## 2026-12-24 — Increment 3468 BOS discovery 与 Parser→Object→VM 交界测试
+- 参考 PLRM §3.14.2 和 Ghostscript 的 scan_bos/encode_binary_token 实现继续寻找真实 BOS 文件；本轮未找到原始字节、来源与许可均可核验的外部样例，不虚报 corpus。
+- object/object_test.go 新增 TestConvertPublicDomainSimpleEPSCorpus：对 183-byte public-domain EPS 执行 ParseSource 与 Convert，验证 9 个对象的 kind、executable 属性和原始 source span。
+- vm/vm_test.go 新增 TestInterpreterExecutesParsedBooleanAndNullNamesEndToEnd：验证 ASCII true/false/null 在 Lexer/Parser 中保留 executable Name，经 Object 转换和 systemdict 查找得到 Boolean/Null；/true 保持 literal name；19 23 add 得到 42。
+- 新增 docs/plans/2026-12-24-bos-discovery-and-parser-object-vm-boundary-increment-3468.md。
+- 未改生产代码，未新增测试文件。VM probe 为独立合成 ASCII source，不计入真实外部样例。
+- 用户最新全量测试反馈早于本轮新增 Object/VM 测试；本轮状态 IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING，等待用户验证。
