@@ -11,9 +11,10 @@
 - [x] Newly discovered corpus paths are printed and preserved; no cleanup/reset is performed.
 - [x] Restored the complete historical `docs/POSTSCRIPT_FUZZING_PLAN.md` content from the parent revision after detecting that the latest commit had truncated the campaign procedure; retained the Increment 3677 update.
 - [x] User reports `go test ./... -json -timeout=300s` passed on the current development iteration; ordinary suite and registered fuzz seed corpus accepted.
-- [ ] Run `sh -n fuzz-tier1.sh` and execute all six 30-second mutation campaigns on one exact `main` revision.
+- [x] Run `sh -n` syntax validation against fetched `fuzz-tier1.sh` and `coverage.sh`; both passed.
+- [ ] Execute all six 30-second mutation campaigns on one exact `main` revision.
 - [ ] Run `./coverage.sh` and use measured function/source-block diagnostics for targeted tests.
-- **Progress: 5/7 (71%). Status: ORDINARY SUITE PASS REPORTED / MUTATION FUZZ AND MEASURED COVERAGE PENDING.**
+- **Progress: 6/8 (75%). Status: ORDINARY SUITE PASS REPORTED / SCRIPT SYNTAX VALID / MUTATION FUZZ AND MEASURED COVERAGE PENDING.**
 - The reported full-suite pass does not establish 100% statement coverage and does not close any of the six mutation campaigns. No local coverage/fuzz execution is claimed. CI ignored.
 
 ## Increment 3678 — measured language-package coverage
