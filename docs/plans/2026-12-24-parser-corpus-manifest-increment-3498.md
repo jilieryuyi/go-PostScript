@@ -56,3 +56,12 @@ IN PROGRESS / 70% — manifest 与 Git blob identity 一致性测试已加入现
 - [ ] 等待用户提供该诊断版本的本地测试结果，根据新增 value type 信息定位真实差异。
 
 状态：IN PROGRESS / 85% — 诊断性断言已提交，根因尚未最终确认。
+
+## 最终验收（2026-12-24）
+
+- [x] 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；manifest integrity test 与修正后的独立 BOS reference-vector 断言均通过。
+- [x] 显式 int64 动态类型诊断断言通过；第二次失败原因已随全量通过确认，无需进一步修改生产解析器。
+- [x] manifest、fixture 字节长度、Git blob SHA-1、样本分类及内联 reference vector 校验均纳入本地全量测试。
+- [x] 未新增测试文件、未增加依赖；真实外部 BOS 文档数仍为 0。
+
+**最终状态：COMPLETED / 100%（仅限本增量 corpus manifest 与 BOS reference-vector 验收，不代表整体语言解析符合率）。**
