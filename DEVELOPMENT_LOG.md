@@ -13960,3 +13960,12 @@
 - Updated `TestLexHexStringNibbleByteDomainExhaustive` to assert DictionaryStart dispatch for 0x3c and the unterminated ASCII85 diagnostic for 0x7e. No production code change.
 - Also corrected Increment 3540's expected decoded byte lengths for 8-digit whitespace-compacted data and 5-digit ordinary ASCII85 tuples during static review.
 - Await fresh user local full-suite validation for both increments; no test rerun here. CI ignored.
+
+
+## 2026-12-24 — Increments 3539–3540 verified; Increment 3541 started
+- User reports latest-main go test ./... -count=1 -v -timeout 300s passed completely; no duplicate execution.
+- Increment 3539 is accepted as VERIFIED for its 512-case hexadecimal high-/low-nibble byte-domain scope, including the corrected << and <~ composite-dispatch precedence cases.
+- Increment 3540 is accepted as VERIFIED for its 256-byte ASCII85 payload-domain scope, including whitespace, ordinary digits, z, invalid bytes, token spans and stream continuity.
+- Increment 3541 adds a 425-case matrix for all 85 ASCII85 digits in each of the five positions of a complete tuple. It checks exact uint32 decoding and the leading-digit overflow boundary (82 valid; 83–84 invalid).
+- Tests remain consolidated in lexer/lexer_test.go; no production changes or new test files. Increment 3541 awaits user local full-suite validation. CI ignored.
+- Overall LanguageLevel 3 parsing conformance remains open; these scoped lexical tests do not establish global 100% conformance.
