@@ -14009,3 +14009,10 @@
 - Changes are in the existing `lexer/lexer_test.go`; no production code or new test file.
 - Committed the test on main as `cb147b17eb2c92c071e84b59f40f9ea77317522d`.
 - No Go test command was run here; await the user's local full-suite result. CI ignored.
+
+
+## 2026-12-24 — Increment 3545 verification and Increment 3546 radix audit
+- User reported the full local `go test ./... -count=1 -v -timeout 300s` suite passed. Marked Increments 3543, 3544 and 3545 verified within their documented scopes; no duplicate test execution and no CI evidence used.
+- Continued PLRM §3.2 numeric-token audit with exhaustive radix digit classification: every base 2 through 36 crossed with every digit value 0 through 35, plus invalid base boundaries.
+- Added `TestLexRadixDigitDomainExhaustive` to the existing `lexer/lexer_test.go`; validates valid radix integer values, out-of-base spellings as names, token source spans and following-token continuity.
+- Test commit: `72371a4d8f42bad92f9dc2014c85a4d585dbcad7`. No production changes and no new test file. Await local full-suite validation; CI ignored.
