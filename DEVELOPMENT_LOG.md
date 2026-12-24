@@ -14196,3 +14196,12 @@
 - Removed the VM-only transformation and amended the existing VM test table to cover both literal `/A#20B` and executable `A#20B`, preserving the exact name spelling.
 - Added MIX-05; stable inventory now has 66 rows. Production commit c96168849c518aa0a82bc7e7d0d24606b790c7f6; test commit fcc85bbdeb0d8022cd2207c75712fec902bcc8be.
 - User's latest full-suite pass predates this change. Await fresh local validation; do not claim this increment verified. CI ignored.
+
+
+## 2026-12-24 — Increment 3584 BOS shared Name string-reference semantics
+
+- PLRM Third Edition §3.14.2 says multiple Name objects may reference the same string value and encourages this because names are unique by definition.
+- Added `TestInterpreterPreservesSharedBOSNameStringReference` in existing `vm/vm_test.go`. Two literal Type-3 BOS Name records point to the same offset 16 / length 4 bytes (`name`), then execute through Lexer, Parser, `object.Convert`, and VM; trailing `eq` must return true.
+- This tests Name value equality, not mutable Type-5 String backing-storage aliasing. No production code or new test file.
+- Validation pending user local full-suite result. CI ignored.
+- Increment 3584 plan: `docs/plans/2026-12-24-bos-shared-name-reference-increment-3584.md`.
