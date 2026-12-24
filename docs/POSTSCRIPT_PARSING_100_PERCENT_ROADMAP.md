@@ -304,3 +304,8 @@
 - Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%. No Go tests run; await user feedback. CI ignored.
 - Code commit: `3bf38b53ef9a38532e1cc69c7625c4ebffe730ad`.
 - Plan: `docs/plans/2026-12-24-bos-character-data-offset-byte-lanes-increment-3525.md`.
+
+
+## 2026-12-24 — User validation accepted for BOS Increment 3524
+- User reported the full local Go test command passed.
+- Increment 3524 (BOS Integer reserved Length field domain) marked locally validated. No rerun; CI ignored.
