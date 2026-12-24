@@ -33,8 +33,8 @@ check_package() {
         awk 'NR > 1 && $NF == 0 {
             split($1, location, ":")
             split(location[2], span, ",")
-            split(span[1], first, ".")
-            split(span[2], last, ".")
+            split(span[1], first, "[.]")
+            split(span[2], last, "[.]")
             printf "%s:%s-%s\n", location[1], first[1], last[1]
         }' "$profile" >&2
         return 1
