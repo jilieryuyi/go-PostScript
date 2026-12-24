@@ -274,3 +274,8 @@
 - Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%. No Go tests run; await user feedback. CI ignored.
 - Code commit: `a921d2a0a59cef0ba2ea4058eb1eca8ca9b1118b`.
 - Plan: `docs/plans/2026-12-24-bos-reserved-value-field-byte-lanes-increment-3523.md`.
+
+
+## 2026-12-24 — User validation accepted for BOS Increment 3522
+- User reported the full local Go test command passed.
+- Increment 3522 (BOS reserved Length field domains) marked locally validated. No rerun; CI ignored.
