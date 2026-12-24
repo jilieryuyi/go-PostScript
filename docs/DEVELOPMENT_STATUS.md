@@ -10964,3 +10964,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Added distinct coverage for literal CR data (`\\r`) and actual backslash + raw CR continuation; retained independent raw CR coverage.
 - Current `main` ASCII85 whitespace expectation is `Hell`. A failure saying expected `Hello` is from a stale test revision, not the current file.
 - Commit: `afe2c969cb9e779b74e02f2f266fcdceb96ff1f8`. Await local full-suite validation.
+
+
+## Latest test-oracle correction — validation pending
+- ASCII85 expected end now uses `bytes.LastIndex`, avoiding a false match between opening `<~` and a legal first digit `>`.
+- Literal String continuation and independent-CR trailing integer starts now expect column 4.
+- Current main has distinct raw-CR continuation and escaped-letter-r data cases. Reported old case name/source indicates stale local code.
+- Commit: `50b918af37998a4f0fca9ceee11b00c9d4204d62`.
