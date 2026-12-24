@@ -11064,3 +11064,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Validation: pending user local full-suite result; no Go tests run here.
 - Plan: `docs/plans/2026-12-24-bos-extended-size-byte-lanes-increment-3534.md`.
 - CI: ignored.
+
+## User validation — Increment 3534
+- User-reported full `go test ./... -count=1 -v -timeout 300s` passed.
+- Increment 3534: VERIFIED / ACCEPTED; no duplicate test execution.
+- CI: ignored.
+
+## Increment 3535 — Homogeneous Number Array Value byte lanes
+- Implementation: complete; existing lexer test file only, no production changes.
+- Coverage: all 68 assigned 32-bit selectors × 4 byte lanes × 256 values, plus all 32 assigned 16-bit selectors × 2 lanes × 256 values = 86,016 cases.
+- Semantics: signed fixed-point decoding and scaling, big/little-endian payloads, IEEE float32 and native float32.
+- Validation: pending user local full-suite result; no Go tests run here.
+- Plan: `docs/plans/2026-12-24-homogeneous-array-value-byte-lanes-increment-3535.md`.
+- CI: ignored.
