@@ -10771,3 +10771,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - The reported failures were in the test assertion; the BOS decoding and count metadata were already correct.
 - Fix commit: `e1321b6bcb6d77fe7fbe5ca295f4cbb6a0b88fe8`.
 - Await user local full-suite validation. Increment 3518 remains pending validation.
+
+
+## Increment 3519 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING
+- [x] Exhaustively test normal BOS total-size field values 0–65535 for all four token encodings (262,144 combinations).
+- [x] Verify all four rejection classes and the only valid 12-byte fixture.
+- [x] Assert invalid inputs leave the cursor at offset 4; valid input reaches EOF at offset 12.
+- [x] Reused `lexer/lexer_test.go`; no production change and no new test file.
+- [ ] Await user local full-suite validation; no local Go tests run. CI ignored.
+- Completion: implementation and static review 100%; overall increment 85%.
+- Commits: `62852174f9f1b2744034ff35f03c2a04ab7a109d`, `8cea822b7934b0952e3e25f9597bdc5b8018cb2f`.
+- Plan: `docs/plans/2026-12-24-bos-normal-header-size-field-domain-increment-3519.md`.
