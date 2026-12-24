@@ -34729,3 +34729,62 @@ func TestConvertPublicDomainSimpleEPSCorpus(t *testing.T) {
 		t.Fatalf("converted EPS executable names = %v, want %v", gotNames, wantNames)
 	}
 }
+
+
+func TestConvertAtomicTokenKindPayloadMatrix(t *testing.T) {
+	tests := []struct {
+		name      string
+		token     lexer.Token
+		wantKind  Kind
+		wantValue any
+		wantError string
+	}{
+		{name: "null", token: lexer.Token{Kind: lexer.Null}, wantKind: NullKind},
+		{name: "integer", token: lexer.Token{Kind: lexer.Integer, Value: int64(-17)}, wantKind: IntegerKind, wantValue: int64(-17)},
+		{name: "real", token: lexer.Token{Kind: lexer.Real, Value: float64(3.25)}, wantKind: RealKind, wantValue: float64(3.25)},
+		{name: "boolean", token: lexer.Token{Kind: lexer.Boolean, Value: true}, wantKind: BooleanKind, wantValue: true},
+		{name: "string", token: lexer.Token{Kind: lexer.String, Value: "bytes"}, wantKind: StringKind, wantValue: "bytes"},
+		{name: "executable-name", token: lexer.Token{Kind: lexer.Name, Value: "showpage"}, wantKind: NameKind, wantValue: "showpage"},
+		{name: "literal-name", token: lexer.Token{Kind: lexer.LiteralName, Value: "operand"}, wantKind: LiteralNameKind, wantValue: "operand"},
+		{name: "immediately-evaluated-name", token: lexer.Token{Kind: lexer.ImmediatelyEvaluatedName, Value: "FontMatrix"}, wantKind: ImmediateNameKind, wantValue: "FontMatrix"},
+		{name: "encoded-name", token: lexer.Token{Kind: lexer.EncodedName, Value: lexer.EncodedSystemName{Index: 37, Literal: true}}, wantKind: EncodedNameKind, wantValue: lexer.EncodedSystemName{Index: 37, Literal: true}},
+		{name: "mark", token: lexer.Token{Kind: lexer.Mark}, wantKind: MarkKind},
+		{name: "null-with-payload", token: lexer.Token{Kind: lexer.Null, Value: false}, wantError: "null token has payload"},
+		{name: "integer-wrong-payload", token: lexer.Token{Kind: lexer.Integer, Value: int(17)}, wantError: "integer token has payload"},
+		{name: "real-wrong-payload", token: lexer.Token{Kind: lexer.Real, Value: "3.25"}, wantError: "real token has payload"},
+		{name: "boolean-wrong-payload", token: lexer.Token{Kind: lexer.Boolean, Value: int64(1)}, wantError: "boolean token has payload"},
+		{name: "string-wrong-payload", token: lexer.Token{Kind: lexer.String, Value: []byte("bytes")}, wantError: "string token has payload"},
+		{name: "executable-name-wrong-payload", token: lexer.Token{Kind: lexer.Name, Value: 1}, wantError: "name token has payload"},
+		{name: "literal-name-wrong-payload", token: lexer.Token{Kind: lexer.LiteralName, Value: 1}, wantError: "literal-name token has payload"},
+		{name: "immediately-evaluated-name-wrong-payload", token: lexer.Token{Kind: lexer.ImmediatelyEvaluatedName, Value: 1}, wantError: "immediately-evaluated-name token has payload"},
+		{name: "encoded-name-wrong-payload", token: lexer.Token{Kind: lexer.EncodedName, Value: uint32(37)}, wantError: "encoded-name token has payload"},
+		{name: "mark-with-payload", token: lexer.Token{Kind: lexer.Mark, Value: true}, wantError: "mark token has payload"},
+		{name: "structural-token", token: lexer.Token{Kind: lexer.ArrayStart}, wantError: "cannot represent an atomic object"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			program, err := Convert(&parser.Program{Nodes: []parser.Node{
+				{Kind: parser.AtomNode, Token: tt.token, Executable: true},
+			}})
+			if tt.wantError != "" {
+				if err == nil || !strings.Contains(err.Error(), tt.wantError) {
+					t.Fatalf("Convert() error = %v, want substring %q", err, tt.wantError)
+				}
+				if program != nil {
+					t.Fatalf("Convert() program = %#v on invalid atom", program)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("Convert() error = %v", err)
+			}
+			if program == nil || len(program.Objects) != 1 {
+				t.Fatalf("Convert() program = %#v, want one object", program)
+			}
+			got := program.Objects[0]
+			if got.Kind != tt.wantKind || !reflect.DeepEqual(got.Value, tt.wantValue) || !got.Executable {
+				t.Fatalf("converted object = %#v, want kind %s, value %#v, executable", got, tt.wantKind, tt.wantValue)
+			}
+		})
+	}
+}
