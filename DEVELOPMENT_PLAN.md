@@ -23373,3 +23373,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Plan archive: `docs/plans/2026-12-25-parser-mixed-composite-depth-increment-3652.md`.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
 - The validation update supersedes the earlier pending status for Increment 3651; its current status is VERIFIED / 100%.
+
+
+## Validation update — 2026-12-25
+- [x] Increment 3652: user reports `go test ./... -json -timeout=300s` passed completely; mark VERIFIED / 100%.
+- CI results remain excluded from validation decisions.
+
+## Increment 3653 — empty and nested empty dictionary syntax
+- [x] Verify an empty `<< >>` parses as a literal DictionaryNode with zero operands.
+- [x] Verify a nested empty dictionary remains a literal value in its enclosing dictionary operand sequence.
+- [x] Assert key kind/value, nesting order, and source-position ordering.
+- [x] Reuse `parser/parser_test.go`; no new test file and no production-code change.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- Plan archive: `docs/plans/2026-12-25-parser-empty-dictionaries-increment-3653.md`.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- The validation update supersedes the earlier pending status for Increment 3652; its current status is VERIFIED / 100%.
