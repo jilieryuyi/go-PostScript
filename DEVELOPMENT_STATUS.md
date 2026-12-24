@@ -11281,3 +11281,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Verifies numeric syntax, parsed int64 bit patterns, overflow classification, public Lexer diagnostics, and exact source spans.
 - No production change and no new test file. Test commit: `3084d83ee46aa276ec3586bf6e4fc1d34c4d6ac3`.
 - Await user local full-suite feedback; CI ignored.
+
+
+## Increment 3553 — VERIFIED / 100%
+- User-reported latest-main `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- Scope: 35 bases × 5 values × 4 padding widths × lower-/upper-case spellings; validates leading-zero digit padding, uint64 range, conversion, public lexer diagnostics, and exact source spans.
+- Test commit: `3084d83ee46aa276ec3586bf6e4fc1d34c4d6ac3`. No production changes or new test files.
+
+## Increment 3554 — IMPLEMENTED / VALIDATION PENDING
+- Fixed valid radix prefixes with arbitrarily many leading zeroes: `strconv.Atoi` previously rejected them on intermediate integer overflow.
+- Added bounded `parseRadixBase` and reused it in `parseNumber` and `numericSyntax`, preventing classification/conversion drift.
+- Tests cover valid bases 2, 3, 8, 10, 16, 35, 36 with 0/1/17/64/1024 leading zeroes; invalid prefixes; malformed-name fallback; and true value overflow.
+- Production commit: `202db6eb9c08831aec8046b7163735642664eecb`; test commit: `84af3a7de76eaa98f66c61d081f583adba073562`. Reused `lexer/lexer_test.go`; no new test file.
+- Await user local full-suite feedback; CI ignored.
