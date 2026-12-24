@@ -5,5 +5,5 @@
 - [x] Verify `scanOneToken` returns exactly the requested composite and emits the expected opener/closer sequence.
 - [x] Verify the synthetic EOF is zero-width at the end of the composite, before trailing input.
 - [x] Reuse `vm/vm_test.go`; no production change and no new test file.
-- [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI results.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on current main; CI ignored.
+- **Status: VERIFIED / 100%.**
