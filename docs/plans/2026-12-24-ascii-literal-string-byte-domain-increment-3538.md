@@ -19,3 +19,11 @@ Extend language-level lexical conformance beyond Binary Tokens by auditing the P
 
 ## Constraints
 Work directly on `main`; consolidate Lexer tests in `lexer/lexer_test.go`; avoid redundant tests and files.
+
+## Implementation update
+- [x] Added exhaustive 0x00–0xff byte-value coverage in existing `lexer/lexer_test.go`.
+- [x] Encoded literal delimiters and backslash according to PostScript string syntax.
+- [x] Asserted CR/LF normalization, decoded payload, raw token text, source span and EOF.
+- [x] No production change and no new test file.
+- [ ] Await user local full-suite validation.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
