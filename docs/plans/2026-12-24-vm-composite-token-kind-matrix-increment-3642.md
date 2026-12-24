@@ -5,6 +5,6 @@
 - [x] Assert exact Array/Procedure/Dictionary opener-to-closer mappings and reject every other kind.
 - [x] Assert the closing-token predicate recognizes only the three matching closing kinds.
 - [x] Reuse `vm/vm_test.go`; no production change and no new test file.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` result; ignore CI results.
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on current main; CI ignored.
 - [x] User reports `go test ./... -json -timeout=300s` passed completely on current main.
 - **Status: VERIFIED / 100%. CI ignored.**
