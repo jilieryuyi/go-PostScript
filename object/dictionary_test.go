@@ -1209,3 +1209,32 @@ func TestDictionaryEntriesDistinguishesEmptyReadableFromUnreadable(t *testing.T)
 		}
 	}
 }
+
+
+func TestArraySliceSharesElementsAndCapsCapacity(t *testing.T) {
+	array := ArrayFrom([]Object{integerKey(1), integerKey(2), integerKey(3), integerKey(4)})
+	view, err := array.Slice(1, 3)
+	if err != nil {
+		t.Fatalf("Slice(1, 3): %v", err)
+	}
+	if view.Len() != 2 {
+		t.Fatalf("slice length = %d, want 2", view.Len())
+	}
+	if cap(view.values) != view.Len() {
+		t.Fatalf("slice capacity = %d, want clipped capacity %d", cap(view.values), view.Len())
+	}
+	if err := view.Put(0, integerKey(20)); err != nil {
+		t.Fatalf("mutate slice view: %v", err)
+	}
+	if got, err := array.Get(1); err != nil || got.Value != int64(20) {
+		t.Fatalf("parent element after view mutation = (%#v, %v), want 20", got, err)
+	}
+
+	view.values = append(view.values, integerKey(99))
+	if array.Len() != 4 {
+		t.Fatalf("parent length after appending to view = %d, want 4", array.Len())
+	}
+	if got, err := array.Get(3); err != nil || got.Value != int64(4) {
+		t.Fatalf("parent trailing element after append to view = (%#v, %v), want 4", got, err)
+	}
+}
