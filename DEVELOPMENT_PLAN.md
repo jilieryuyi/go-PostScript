@@ -110,3 +110,14 @@ CI results remain explicitly excluded.
 - [ ] Run and record all six Tier-1 mutation fuzz campaigns on one immutable main revision.
 - **Progress: 1/4 (25%). Status: USER-REPORTED FULL-SUITE REGRESSION PASS; COVERAGE AND MUTATION EXECUTION PENDING.**
 - The reported `go test` result is not represented as independently executed by this runtime. Go 1.23.2 is available, but no repository checkout is mounted and GitHub DNS is unavailable; GitHub connector operations cannot execute Go commands. No coverage percentage is inferred. CI ignored.
+
+
+## Increment 3687 — execution-path audit and regression checkpoint
+- [x] Record the user's latest report: `go test ./... -json -timeout=300s` passed all tests.
+- [x] Revalidate the GitHub connector's execution capabilities: repository fetch supports UTF-8 text/API responses only; binary downloads are unsupported, and no shell/terminal/remote command execution action is available. It cannot provide an executable checkout or run Go commands.
+- [x] Confirm the current main revision before this documentation update: `6d4da18dbd92c303760349b46944af07c2d077bd`.
+- [ ] Run `./coverage.sh` against this exact main revision in an environment with an executable checkout; record per-package coverage and uncovered source ranges.
+- [ ] Add evidence-driven tests to existing module test files and reach 100.0% statement coverage in lexer/object/parser/vm.
+- [ ] Execute six Tier-1 mutation fuzz campaigns against one immutable revision.
+- **Progress: 3/6 (50%). Status: USER-REPORTED TEST PASS AND EXECUTION-CAPABILITY AUDIT COMPLETE; COVERAGE/FUZZ STILL BLOCKED.**
+- No source/test changes made: without an executable checkout or measured uncovered blocks, speculative test additions would not be evidence-driven. No independent Go test, coverage, or fuzz result claimed. CI ignored.
