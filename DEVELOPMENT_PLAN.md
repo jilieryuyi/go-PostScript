@@ -21752,6 +21752,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将 exp 有限输入产生的无穷结果归类为 ErrRangeCheck，区分 undefinedresult 与 rangecheck。
 - [x] 在既有 `vm/vm_test.go` 覆盖三个边界场景、errors.Is、PostScriptErrorName 和 operand stack 原子性；未新增测试文件。
 - [x] 静态复核 exp 错误分支与输入栈保持行为。
-- [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮不自行执行测试，忽略 CI。
-- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- [x] 用户反馈最新 `main` 的全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
+- **状态：VERIFIED / 100%。**
 - 计划：`docs/plans/2026-12-24-vm-exp-domain-range-errors-increment-3486.md`。
