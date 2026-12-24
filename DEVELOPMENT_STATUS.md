@@ -11006,3 +11006,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] Zero-length string disregards offset; non-empty lengths verify exact decoded bytes up to 65,535.
 - [ ] Await user full-suite feedback; no local Go tests run for this increment.
 - **IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.** Test commits `c3e284c46fe8f16e445d3dd052704fc487352994`, `8df1611328fffd30aab2f7837f0c8e98931259f9`.
+
+## Test failure correction — Increment 3511
+- [x] Diagnosed user-reported `big-native` scale-zero assertion: the expected value used fixed IEEE bits while native-real variants decode the four real bytes using host-native byte order.
+- [x] Corrected the exhaustive test expectation for token types 130/131 using `binary.NativeEndian.Uint32(record[4:8])`; production decoder unchanged.
+- [ ] Await fresh full-suite feedback after commit `f1d0dafc9319b245a830cc94480e5e0d7ae5cc07`.
+- **Status: FIX COMMITTED / VALIDATION PENDING.**
