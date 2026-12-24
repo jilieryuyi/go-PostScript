@@ -14757,3 +14757,11 @@
 - Retained delimiter-looking bytes inside comments and exact synthetic EOF checks.
 - Reused `vm/vm_test.go`; no production changes or extra test files.
 - Await fresh user-reported full-suite validation. CI results ignored.
+
+
+## 2026-12-24 — Increment 3650 comment fixture refinement
+- The previous fixture revision still failed for CR, CRLF, and Form Feed cases (four failures reported overall).
+- Reworked the source layout so (payload) is tokenized before the comment, rather than after it.
+- Delimiter-looking bytes remain inside each comment; the following integer and closing Array still exercise comment termination and composite-depth tracking.
+- Retained exact synthetic EOF boundary checks and the existing vm/vm_test.go aggregation.
+- No production code changes and no new test files. Await fresh user-reported full-suite validation; CI ignored.
