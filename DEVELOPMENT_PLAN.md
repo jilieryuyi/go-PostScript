@@ -23388,3 +23388,18 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Plan archive: `docs/plans/2026-12-25-parser-empty-dictionaries-increment-3653.md`.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
 - The validation update supersedes the earlier pending status for Increment 3652; its current status is VERIFIED / 100%.
+
+
+## Increment 3653 — VERIFIED / 100%
+- [x] User-reported cumulative `go test ./... -json -timeout=300s` success accepted for empty and nested empty dictionary parsing.
+- [x] Regression remains grouped in `parser/parser_test.go`; no new test file.
+- [x] CI results ignored.
+
+## Increment 3654 — Lexer literal-string octal escape digit boundaries
+- [x] Extend the existing octal escape test table with non-octal suffixes 8 and 9.
+- [x] Verify only up to three octal digits are consumed and suffix bytes remain string data.
+- [x] Cover the 777 and 400 byte-conversion boundaries.
+- [x] Reuse `lexer/lexer_test.go`; no new test file or production change.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
+- Plan archive: `docs/plans/2026-12-25-lexer-octal-escape-digit-boundaries-increment-3654.md`.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
