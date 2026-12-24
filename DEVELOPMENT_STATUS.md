@@ -11464,6 +11464,6 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - PLRM §3.2.2 correction: `#` is an ordinary PostScript name character; `#xx` is not a PostScript name escape (PDF-specific syntax must not leak into this parser).
 - Fixed VM file-form `token` path by removing `decodeFileTokenName`, restoring parity with Lexer/ParseSource.
 - Updated existing VM regression table: literal `/A#20B` and executable `A#20B` both preserve the exact `#20` bytes in the resulting name.
-- Added MIX-05 to the stable requirements inventory. Current inventory: 66 rows (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 5, corpus 4, reference vectors 2, robustness 1).
+- Added MIX-05 to the stable requirements inventory. Current inventory: 66 rows (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 5, corpus 4, reference vectors 2, robustness 1); 117 unique named test references currently resolve to declarations.
 - Commits: `c96168849c518aa0a82bc7e7d0d24606b790c7f6`, `fcc85bbdeb0d8022cd2207c75712fec902bcc8be`.
 - **Validation pending:** latest user-reported full-suite pass predates this code/test change; request fresh local full-suite feedback. CI ignored.
