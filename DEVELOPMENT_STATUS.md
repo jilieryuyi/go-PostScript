@@ -11758,3 +11758,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 3621 validation
 - The latest full-suite run failed in the older lexer opaque-payload line-position fixture, not in the new Parser finite-real cases.
 - Increment 3621 remains awaiting a clean full-suite result; it is not marked verified based on this failed run.
+
+
+## Latest test feedback reconciliation (Increment 3622)
+- The reported failures reference superseded test bodies: Parser reports TestParseHomogeneousNumberArrayPreservesSpecialRealValues, but current main contains TestParseHomogeneousNumberArrayPreservesSignedZeroValues instead; Lexer reports the old case name and old line-2/column-3 expectation, while current main expects line 3, column 1 for the payload-internal CRLF followed by a separate LF.
+- Verified current main file contents directly; these exact reported assertions are no longer present at HEAD 1f2be3ab59c1796e29d4952ca483b399197cf81c.
+- Therefore the supplied failure output appears to come from a checkout before the latest commits, and does not identify a remaining failure in the current main revision. No additional source change is justified from this stale output.
+- Increment 3621 and 3622 remain awaiting a fresh test result against the current main HEAD. CI ignored.
