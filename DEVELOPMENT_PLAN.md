@@ -21352,3 +21352,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 明确不以 Go statement coverage 代替语言规范兼容率；未有证据不得猜测性修改或宣称 100%。
 - [x] 保留 main 分支增量推进、测试集中既有文件、维护三份开发文档、忽略 CI、依据用户测试反馈更新验证状态的既定约束。
 - **状态：PLAN RECORDED / IMPLEMENTATION NOT STARTED。** 下一项 Increment 3464：建立 Lexer §3.2 规范特性矩阵与实现/测试证据映射。
+
+
+## Increment 3464 — Lexer PLRM §3.2 规范符合性审计
+- [x] 静态审计 lexer/lexer.go、lexer/binary.go 和 lexer/lexer_test.go；确认 Lexer 测试文件有 319 个顶层 Test 函数（不等同于规范覆盖率或语句覆盖率）。
+- [x] 建立 PLRM §3.2 特性矩阵，覆盖扫描/EOF、空白、注释、分隔符、数字、名称、字符串、Hex、ASCII85、复合 token、ASCII/Binary 交界。
+- [x] 修复 ASCII `true` / `false` 被扫描为 Boolean token 的规范偏差；改为 executable Name。
+- [x] 更新 lexer/lexer_test.go 与 parser/parser_test.go 中对应 ASCII 词法及端到端预期；Binary Boolean token 仍保持 Boolean。
+- [x] 新增审计归档：`docs/plans/2026-12-24-lexer-plrm32-conformance-audit-increment-3464.md`。
+- [ ] 等待 Lexer、Parser 定向及全量 Go 测试反馈；本增量未运行测试，不标记 VERIFIED。
+- **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。**
+- 下一步：测试反馈确认后推进 Increment 3465（Parser 语法与 AST 审计）。
