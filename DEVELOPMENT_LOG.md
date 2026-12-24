@@ -14133,3 +14133,13 @@
 - Specifically, existing tests include TestLexStringEscapesEveryFollowingByte (all 256 followers), TestLexStringOctalEscapesExhaustive (all 512 three-digit octal values), TestLexStringOctalEscapeConsumesAtMostThreeDigits (1–4 digit and 0xff boundary), and TestLexStringLineContinuationPreservesSourcePositions (LF/CR/CRLF plus repeated newline boundary).
 - Removed the temporary duplicate test additions in commit 0325a3803489030e79d62a27ffc402fc457d9e19. No lasting source/test change; no new file.
 - Increment 3560 closes as a traceability audit with no redundant code. CI ignored.
+
+
+## 2026-12-24 — Increment 3561 Ghostscript BOS reference vectors
+- Confirmed Ghostscript 10.05.1 is available in the working environment and generated two normal-header BOS byte streams using its Level 2 writeobject operator.
+- Source program: 1 setobjectformat; /out (...) (w) file def; out [42 /foo (bar) [true false] null] 7 writeobject; out closefile. Repeated with setobjectformat 2.
+- Both outputs are 74 bytes. Format 1 starts 80 01 00 4a; format 2 starts 81 01 4a 00. Each encodes five top-level objects, a subsidiary two-boolean array, and trailing name/string bytes.
+- Added both byte-exact vectors to existing parser/parser_test.go test TestParseBinaryObjectSequencePreservesTagMetadata and assertions for the full parsed AST.
+- Recorded Ghostscript version and upstream writeobject implementation provenance in testdata/postscript/README.md; added REFVEC-02 in docs/POSTSCRIPT_PARSING_REQUIREMENTS.md.
+- No new test file or fixture file. Go tests were not executed here; await user's local full-suite result. CI ignored.
+- CORPUS-03 remains open: generated reference vectors are not counted as native external BOS documents.
