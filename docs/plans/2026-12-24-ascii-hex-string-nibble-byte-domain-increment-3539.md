@@ -22,3 +22,8 @@ Work directly on `main`; consolidate Lexer tests; ignore GitHub CI.
 ## Verification
 - User reports `go test ./... -count=1 -v -timeout 300s` passed completely; Increment 3539 is VERIFIED / 100% for its defined 512-case nibble byte-domain scope.
 - No duplicate test execution; CI ignored.
+
+## Follow-up correction
+- A subsequent full-suite run exposed that high-nibble candidates 0x3c and 0x7e form composite delimiters `<<` and `<~` with the opening '<'. The lexer correctly dispatches these before hexadecimal-string scanning.
+- The exhaustive test now asserts DictionaryStart for `<<` and the ASCII85 unterminated diagnostic for `<~`. No production change.
+- Reopened validation: await a fresh user-reported full-suite pass before marking this increment verified.
