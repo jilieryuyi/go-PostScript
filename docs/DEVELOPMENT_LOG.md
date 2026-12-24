@@ -9998,7 +9998,7 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added `TestLexBinaryObjectSequenceNameLengthDomainExhaustive` to the existing Lexer test file. It enumerates the complete 16-bit field for BOS token types 128–131.
 - The test distinguishes signed name lengths 1–32767, the -1 system-name-table sentinel (preserving an unsigned 32-bit index), reserved zero, and all other negative values.
 - Code commit: `b8a6383753a154ab4a5c1626890794029651b756`; plan commit: `4ea2395b6786d374984a5a5fd4d8563d3417b322`.
-- Runtime validation has not been run here; await user local full-suite feedback. CI results are ignored.
+- User reported the latest main full suite passed; Increment 3513 is VERIFIED / 100%. No tests were repeated. CI results are ignored.
 
 
 ## 2026-12-24 — Increment 3513 verified; Increment 3514 implemented
