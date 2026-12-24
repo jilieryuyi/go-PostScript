@@ -22022,3 +22022,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Kept the test in `lexer/lexer_test.go`; no test-file proliferation and no production change.
 - Full local test result: pending user execution. CI ignored.
 - Plan: `docs/plans/2026-12-24-bos-native-first-data-byte-increment-3530.md`.
+
+
+## Increment 3531 — BOS character-data offsets inside record area
+- Status: implemented; local validation pending.
+- Corrected the exhaustive offset test's expected diagnostic for offsets 0–7: the parser reports object-record/string-or-name-data overlap, not top-level-count overflow.
+- Kept the full offset/encoding/object-type matrix; no production change or new test file.
+- Plan: `docs/plans/2026-12-24-bos-character-data-overlap-diagnostic-increment-3531.md`.
+- CI ignored.
