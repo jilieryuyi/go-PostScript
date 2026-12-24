@@ -23494,3 +23494,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Execute `./coverage.sh` on the actual repository to establish independent Lexer and Parser statement coverage and drive any remaining uncovered branches.
 - Plan archive: `docs/plans/2026-12-25-coverage-gate-shell-validation-increment-3663.md`.
 - **Status: SHELL SYNTAX VERIFIED / DIAGNOSTIC PARSER VERIFIED / PACKAGE COVERAGE PENDING / 85%.** CI ignored.
+
+## Latest validation checkpoint — Increment 3663
+- [x] User-reported `go test ./... -json -timeout=300s` pass accepted for current main; no redundant rerun.
+- [x] Registered fuzz seeds are exercised by the ordinary test suite.
+- [ ] Execute `./coverage.sh` locally on a Go-enabled checkout; actual Lexer and Parser statement coverage remains unknown.
+- [ ] Execute all six Tier-1 mutation fuzz campaigns separately; seed execution is not mutation fuzzing.
+- A local checkout attempt could not resolve `github.com`; do not fabricate coverage numbers or treat CI as evidence.
+- **Status: GO TEST SUITE VERIFIED / COVERAGE AND MUTATION FUZZ PENDING / 90%.** CI ignored.
