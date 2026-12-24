@@ -22582,3 +22582,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 无生产代码或测试源文件变更；无重复测试。用户已确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；忽略 CI。
 - **状态：Binary Token §3.14.1 Table 3.25 / Table 3.26 字段级断言审计完成，未发现需生产修复的新缺口；不代表整个 LL3 解析 conformant。**
 - Next: Increment 3579，审计 PLRM §3.14.2 / Table 3.27 BOS header/object-record fields，特别区分首记录 tag、后续 unused tag byte、unused fields 和 object-type-specific constraints。
+
+## Increment 3579 — PLRM §3.14.2 / Table 3.27 BOS record and tag-scope audit
+
+- [x] 对照 Adobe PLRM Third Edition §3.14.2、Figure 3.3、Table 3.27 及 pp. 173–174 `printobject` / `writeobject` structured-output tag 规则。
+- [x] 核对 normal/extended header、8-byte record、type/executable bit、null/integer/real/name/boolean/string/array/mark 的 length/value 字段与已有 BOS-01..18 断言。
+- [x] 发现并修复 tag 范围缺陷：旧逻辑对任意 top-levelCount 的首记录都豁免第二字节；PLRM 仅允许 `printobject` / `writeobject` 的单对象 top-level array 携带 tag。现在仅 `i == 0 && topCount == 1` 时保存 Tag，其他记录第二字节必须为零。
+- [x] 在现有 `lexer/lexer_test.go` 增加 `TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject`，覆盖四种 BOS encoding 的多对象 root 非零拒绝和零值接受。
+- [x] 更新 BOS-08/BOS-11/BOS-12 需求行及 `docs/SYNTAX_SUPPORT.md`，明确 tag 仅属于单对象 structured-output sequence。
+- [x] 归档 `docs/plans/2026-12-24-bos-record-tag-scope-audit-increment-3579.md`。
+- **验证状态：生产修复和回归测试已提交，但尚未收到修复后的本地测试结果；用户此前的全量测试通过属于修复前基线，不得据此标记本修复已验证。**
+- **状态：发现并修复 1 个 BOS tag 规范缺陷；BOS-10/CORPUS-03 外部原生语料和 ROBUST-01 持续 fuzz campaign 仍开放。整体 LanguageLevel 3 解析 100% 尚未达成。**
+- Next: Increment 3580，审计 §3.14.2 BOS 语义后果：立即执行与 deferred contexts（`token`、procedure/composite nesting）、Parser 表示和错误对象行为；区分词法解析覆盖与 VM 运行时语义。
