@@ -14971,3 +14971,10 @@
 - Confirmed compact test layout: lexer/lexer_test.go; object/object_test.go and dictionary_test.go; parser/parser_test.go; vm/vm_test.go and its two established regression test files. No additional files created.
 - API source retrieval provides text only; it does not produce an executable module checkout in this runtime. The Go command/coverage/fuzz gates therefore remain unexecutable here.
 - Increment 3690 progress: 3/6 (50%). No source/test changes, no coverage percentage or independent test/fuzz result claimed. CI ignored.
+
+
+## 2026-12-25 — Increment 3691 regression checkpoint
+- User reported: `go test ./... -json -timeout=300s` — all tests passed.
+- Classified this strictly as a user-reported regression checkpoint; no claim of independent execution and no inference about statement coverage.
+- Coverage target remains 100.0% for each of lexer, object, parser, and vm. Tier-1 fuzz remains pending on a fixed main revision.
+- No production/test source edits this increment; no coverage percentages invented. CI results ignored.
