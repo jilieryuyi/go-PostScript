@@ -620,3 +620,10 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - The coverage gate now prints the per-function `go tool cover -func` rows below 100.0% when either Lexer or Parser misses its threshold. This gives subsequent coverage work actionable function-level targets.
 - Successful runs still report only the package total. The two independent 100.0% thresholds are unchanged.
 - Validation is pending: the user's reported full Go test pass does not imply that `coverage.sh` or coverprofiles were run. Do not mark statement coverage 100.0% without both package reports.
+
+
+## 2026-12-25 — Increment 3660 source-range coverage diagnostics
+
+- When a Lexer or Parser package misses 100.0%, `coverage.sh` now reports zero-count coverprofile blocks as `file:startLine-endLine`, alongside the per-function summary. This should make uncovered code directly actionable.
+- The package gates remain independent and unchanged. No coverage result is inferred from `go test ./...` alone.
+- Shell/profile validation and a Go-enabled `./coverage.sh` run remain pending.
