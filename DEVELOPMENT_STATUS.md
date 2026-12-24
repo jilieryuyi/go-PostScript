@@ -12234,3 +12234,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Validate `sh -n coverage.sh` and run `./coverage.sh` on a Go-enabled checkout.
 - [ ] Use measured uncovered ranges to add focused tests in existing package test files.
 - **Status: FOUR-PACKAGE COVERAGE GATE IMPLEMENTED / MEASUREMENTS PENDING / 70%.** User-reported full-suite pass is not coverage evidence. CI ignored.
+
+
+## Increment 3672 — implementation-package coverage scope audit
+- [x] User reports `go test ./... -json -timeout=300s` passed; accepted as the current full-suite checkpoint without redundant execution.
+- [x] Audited the recursive `main` source tree: all production Go source belongs to Lexer, Object, Parser, and VM.
+- [x] Confirmed all four packages have consolidated test files; no new test file was added.
+- [x] Confirmed `coverage.sh` includes all four packages and requires exactly 100.0% statement coverage independently.
+- [x] Added scope-audit plan: `docs/plans/2026-12-25-implementation-coverage-scope-audit-increment-3672.md`.
+- [ ] Validate `coverage.sh` and `fuzz-tier1.sh` shell syntax on a checkout.
+- [ ] Run `./coverage.sh` to obtain real coverage percentages and uncovered source ranges.
+- [ ] Run `./fuzz-tier1.sh` and record all six mutation campaigns.
+- **Status: SCOPE AUDIT COMPLETE / EXECUTION EVIDENCE PENDING / 75%.** No coverage or fuzz percentages are inferred from test-suite success. CI ignored.
