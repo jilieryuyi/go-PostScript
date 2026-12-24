@@ -26,3 +26,8 @@ Exhaust the 16-bit length/scale field for BOS real objects across all four BOS t
 
 ## Status
 VERIFIED / 100% for the BOS real-object scale-field domain.
+## Follow-up — native-real scale-zero expectation correction
+- User reported the full suite failure in `TestLexBinaryObjectSequenceFixedPointScaleDomainExhaustive/big-native`: the test incorrectly expected IEEE bits `0x40000000` to be interpreted in big-endian order for a native-real record.
+- Corrected the scale-zero expected value for token types 130/131 to derive from `binary.NativeEndian.Uint32(record[4:8])`, matching the decoder's native-real semantics and the existing `TestLexBinaryObjectSequenceNativeRealUsesHostFormat` contract.
+- Fixed in commit `f1d0dafc9319b245a830cc94480e5e0d7ae5cc07`.
+- Await a fresh user full-suite result; Increment 3511 follow-up validation is pending.
