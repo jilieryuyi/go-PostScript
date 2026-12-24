@@ -10603,3 +10603,18 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - vm/vm_test.go 追加错误定位与错误链测试；未新增测试文件。
 - 未执行测试；等待用户全量 go test ./... -count=1 -v -timeout 300s 反馈。
 - 计划：docs/plans/2026-12-24-vm-runtime-error-source-span-increment-3470.md。
+
+
+## Increment 3470 — VERIFIED / 100%
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过；未重复执行。
+- RuntimeError、当前 Object/source span、errors.Is/errors.As、undefined name/operator/budget/nested procedure/无 span 用例验收。
+- 测试仅追加到 vm/vm_test.go。
+
+## Increment 3471 — DESIGN COMPLETE / 100%（设计范围）
+- 已定义宿主 Execute 与 PostScript 语言错误处理的兼容边界：保留现有 Execute 默认行为，语言级恢复通过 opt-in 入口引入。
+- 已明确对象级 operand snapshot、恢复、失败对象压栈、errordict dispatch 的协议。
+- 已明确稳定 sentinel 分类，禁止通过 Go error 文本猜测 PostScript error name；execution budget、panic、context corruption 等安全/宿主错误不默认进入 errordict。
+- 已明确 errordict 可被用户修改、handler 共享执行预算、handler failure 防递归，以及 stop/stopped 集成要求。
+- 已拆分 3472 sentinel、3473 operand recovery、3474 errordict、3475 stop/stopped。
+- 设计文档：docs/plans/2026-12-24-postscript-language-error-dispatch-design-increment-3471.md。
+- 下一步 Increment 3472：建立稳定 language error sentinel 与映射测试；不改 Execute 默认行为。
