@@ -771,8 +771,11 @@ func binaryNumeric(context *ExecutionContext, operation string, integerResult bo
 	default:
 		return fmt.Errorf("vm: unsupported numeric operation %q", operation)
 	}
-	if math.IsInf(result, 0) || math.IsNaN(result) {
-		return fmt.Errorf("vm: numeric result is not finite")
+	if math.IsNaN(result) {
+		return postScriptLanguageError(ErrUndefinedResult, "vm: numeric result is undefined")
+	}
+	if math.IsInf(result, 0) {
+		return postScriptLanguageError(ErrRangeCheck, "vm: numeric result out of range")
 	}
 	_, _ = context.OperandStack.Pop()
 	_, _ = context.OperandStack.Pop()
