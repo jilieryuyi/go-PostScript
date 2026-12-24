@@ -32951,6 +32951,9 @@ func TestTokenFileInvalidBinaryPayloadStopsAtFrameBoundary(t *testing.T) {
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			if _, _, found, parseErr := parseOneTokenSource(tc.token); parseErr == nil || found {
+				t.Fatalf("parseOneTokenSource() = found %v, err %v; fixture must be rejected by Lexer", found, parseErr)
+			}
 			source := append(append([]byte(nil), tc.token...), 'x', ' ')
 			file, err := object.NewFile(bytes.NewReader(source), nil, nil, object.FileReadOnly)
 			if err != nil { t.Fatal(err) }
@@ -33036,6 +33039,15 @@ func TestCompleteFileBinaryTokenFrameLengthBoundaries(t *testing.T) {
 			}
 			if !isCompleteFileBinaryTokenFrame(frame) {
 				t.Errorf("representation %d not complete at its valid or invalid header boundary", representation)
+			}
+		}
+	})
+
+	t.Run("invalid homogeneous representation is definitive at header byte", func(t *testing.T) {
+		for _, representation := range []byte{50, 127, 178, 255} {
+			frame := []byte{149, representation}
+			if !isCompleteFileBinaryTokenFrame(frame) {
+				t.Errorf("invalid representation %d was not recognized as a complete invalid header", representation)
 			}
 		}
 	})
