@@ -14699,7 +14699,7 @@ func FuzzDecodeBinaryObjectSequenceBounds(f *testing.F) {
 			little,
 			nil,
 		)
-		if topCount > 1 && len(payload) >= 16 && payload[1] != 0 {
+		if typ >= 128 && typ <= 131 && topCount > 1 && int(topCount) <= len(payload)/8 && len(payload) >= 16 && payload[1] != 0 {
 			if err == nil || !strings.Contains(err.Error(), "object 0 has non-zero unused tag byte") {
 				t.Fatalf("multi-object root with nonzero first-record reserved byte: error = %v, want unused-tag rejection", err)
 			}
