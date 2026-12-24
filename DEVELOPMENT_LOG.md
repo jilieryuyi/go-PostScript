@@ -14700,3 +14700,9 @@
 - Covered a mismatched closer at each of 512 nesting levels in a mixed Array/Procedure/Dictionary composite.
 - Covered truncated composites at depths 1, 2, 3, 8, 32, 128, and 512, asserting the EOF token is zero-width at the exact input boundary.
 - Increment 3646 is IMPLEMENTED / VALIDATION PENDING / 90%; await user-reported `go test ./... -json -timeout=300s`. CI ignored.
+
+
+## Validation note — composite dictionary delimiter correction
+- Code review found that the mixed-composite scanner regression cases must encode PostScript dictionaries with the two-byte delimiters `<<` and `>>`; single `<` and `>` are hex-string / invalid-close syntax, not dictionary delimiters.
+- Corrected the existing Increment 3644 and 3645 scanner cases and the Increment 3646 mismatch/EOF cases in `vm/vm_test.go` to use `<<` / `>>`.
+- The corrected tests are now awaiting user-reported full-suite validation on the current main revision. Historical CI results remain ignored.
