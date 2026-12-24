@@ -6,4 +6,5 @@
 - [x] Assert each malformed input returns an error, preserves the original file operand, and closes the file exactly once.
 - [x] Reuse `vm/vm_test.go`; no new test file and no production change.
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI results.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on current main.
+- **Status: VERIFIED / 100%. CI ignored.**
