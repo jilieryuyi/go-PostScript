@@ -14058,3 +14058,10 @@
 - Cross-checks five unsigned magnitudes (MaxInt64, MaxInt64+1, MaxInt64+2, MaxUint64−1, MaxUint64) in decimal and all 35 radix bases (175 pairs). It asserts decimal Integer/Real promotion and radix int64 bit-pattern interpretation, plus exact token source spans and EOF.
 - This is a characterization test, not a production behavior change: no shared-value equivalence is asserted outside the common int64 domain.
 - Test commit: `41fca66547e263e1879651edd978528b77e110ca`. No new test file. Await user local full-suite validation; CI ignored.
+
+
+## 2026-12-24 — Increment 3552 verified; Increment 3553 radix zero-padding invariance
+- User reported latest-main `go test ./... -count=1 -v -timeout 300s` passed. Marked Increment 3552 VERIFIED; no duplicate execution and CI ignored.
+- Checked the PLRM third-edition number rules: radix numbers are unsigned magnitudes converted to integer objects with the same two's-complement representation, and values beyond the implementation integer limit produce a limitcheck. This supports the existing uint64-to-int64 bit-pattern behavior for the repository's 64-bit integer implementation. Sources: Adobe PLRM, Chapter 3 Numbers (https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf), and the corresponding radix description.
+- Added `TestLexRadixLeadingZeroPaddingPreservesUint64Boundaries` in the existing `lexer/lexer_test.go`: all 35 bases, values 0/1/2^63/MaxUint64/MaxUint64+1, 0/1/17/64 leading zeroes, and lower-/upper-case spellings. Checks syntax, conversion, overflow diagnostics, and exact spans.
+- Test commit: `3084d83ee46aa276ec3586bf6e4fc1d34c4d6ac3`. No production changes or new test files. Await local full-suite validation; CI ignored.
