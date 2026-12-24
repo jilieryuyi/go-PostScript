@@ -11943,3 +11943,8 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - No production code change and no new test file.
 - Plan: docs/plans/2026-12-24-vm-deep-composite-mismatch-eof-increment-3646.md.
 - Await user-reported full-suite validation; CI ignored.
+
+
+## Composite delimiter correction — revalidation pending
+- Corrected mixed composite scanner tests for Increments 3644–3646 to represent Dictionary delimiters with `<<` and `>>` (not single `<` / `>`).
+- Revalidation of the corrected current-main revision is pending user feedback; do not treat prior validation of the pre-correction test text as validation of this revision. CI ignored.
