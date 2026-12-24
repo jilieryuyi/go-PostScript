@@ -2943,7 +2943,7 @@ func scanFileToken(file *object.File) (object.Object, bool, error) {
 				continue
 			}
 			first = value
-			atomic = !isCompositeOrStringStart(first) && first < 0x80
+			atomic = !isCompositeOrStringStart(first)
 			buffer = append(buffer, value)
 			if first >= 128 && first <= 131 {
 				// Binary object sequences carry their own total byte length.
