@@ -34,3 +34,10 @@ VERIFIED after user-reported latest-main full-suite pass following syntax correc
 ## User validation acceptance
 - [x] User reported latest-main `go test ./... -count=1 -v -timeout 300s` passed after the syntax correction.
 - [x] Increment 3544 accepted as locally validated; no test rerun. CI ignored.
+
+
+## Follow-up correction from user test feedback
+- Failure showed a correct token ending at offset 9 (`<~!!!!!~>`) while the test expected offset 10, which included the trailing separator space before integer `11`.
+- Corrected the expected token text, end offset and cursor to `len(source)-3`; overflow cursor expectation aligned to the same end position.
+- All 72,250 combinations remain intact. Test-only fix commit: `b6981ca034d0324c5c40377ca57b62d6ae0c77a9`.
+- Await user local full-suite validation; no test rerun.
