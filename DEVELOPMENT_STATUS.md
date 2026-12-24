@@ -11665,3 +11665,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Extended `TestTokenOperatorScansOnePostScriptObject` in existing `vm/vm_test.go` to cover consumption of closing `)` and `>`, plus preservation of opening `<`, `[`, `{`, `/` and comment `%` delimiters.
 - No new test file. Validation pending user report for this revision. CI ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING (80%).**
+
+
+## Increment 3609 — verified
+
+- User reports `go test ./... -json -timeout=300s` passed completely for the string-token ASCII delimiter matrix. Accepted without rerunning.
+- Increment 3609 VERIFIED / 100%.
+
+## Increment 3610 — Binary Token prefix byte-domain matrix
+
+- Added `TestHasBinaryTokenPrefixByteDomain`, checking all 256 possible first bytes and requiring true only for the Binary Token introducer range.
+- Added whitespace/comment skipping cases, including Form Feed termination and ordinary high-byte names.
+- Tests remain in existing `vm/vm_test.go`; no new file. Validation pending user report. CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING (80%).**
