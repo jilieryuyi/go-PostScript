@@ -236,3 +236,12 @@
 ## 2026-12-24 — User validation accepted for BOS increments 3517–3519
 - User reported the complete local `go test ./... -count=1 -v -timeout 300s` command passed.
 - Marked Increments 3517, 3518, and 3519 locally validated. No rerun; CI ignored.
+
+
+## 2026-12-24 — Increment 3521 BOS record type/executable byte domain
+- Added exhaustive coverage for all 256 object-record first-byte values (7-bit type code plus executable flag) across all four BOS encodings, 1,024 combinations.
+- Validates supported object types, executable-bit decoding, undefined-type rejection, error position, and cursor rollback.
+- Reuses the existing lexer test file; no production change or new test file.
+- Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%. No Go tests run; await user feedback. CI ignored.
+- Code commit: `dd327576a532342ee3d390a802d11cd4c21d2b09`.
+- Plan: `docs/plans/2026-12-24-bos-record-type-byte-domain-increment-3521.md`.
