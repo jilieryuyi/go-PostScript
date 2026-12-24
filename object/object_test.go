@@ -34957,3 +34957,38 @@ func TestConvertRejectsMalformedBOSArrayReferenceMetadata(t *testing.T) {
 		})
 	}
 }
+
+
+func TestConvertMaximumDepthBoundary(t *testing.T) {
+	makeNestedArray := func(depth int) parser.Node {
+		node := parser.Node{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.Integer, Value: int64(1)}}
+		for i := 0; i < depth; i++ {
+			node = parser.Node{
+				Kind: parser.ArrayNode,
+				Token: lexer.Token{Kind: lexer.ArrayStart},
+				Children: []parser.Node{node},
+			}
+		}
+		return node
+	}
+
+	t.Run("maximum-depth-is-accepted", func(t *testing.T) {
+		program, err := Convert(&parser.Program{Nodes: []parser.Node{makeNestedArray(maxConversionDepth)}})
+		if err != nil {
+			t.Fatalf("Convert(depth %d): %v", maxConversionDepth, err)
+		}
+		if program == nil || len(program.Objects) != 1 {
+			t.Fatalf("Convert(depth %d) = %#v, want one object", maxConversionDepth, program)
+		}
+	})
+
+	t.Run("one-level-over-maximum-is-rejected", func(t *testing.T) {
+		program, err := Convert(&parser.Program{Nodes: []parser.Node{makeNestedArray(maxConversionDepth + 1)}})
+		if err == nil || !strings.Contains(err.Error(), "maximum object conversion depth") {
+			t.Fatalf("Convert(depth %d) error = %v, want maximum-depth error", maxConversionDepth+1, err)
+		}
+		if program != nil {
+			t.Fatalf("Convert(depth %d) = %#v, want nil program", maxConversionDepth+1, program)
+		}
+	})
+}
