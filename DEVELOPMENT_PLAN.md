@@ -21647,3 +21647,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 两项测试均追加至既有 `vm/vm_test.go`，无新增测试文件。
 - [ ] 等待本轮新增边界测试的全量 Go 测试反馈。
 - **状态：DEFAULT HANDLER STOP BOUNDARIES IMPLEMENTED / VALIDATION PENDING（约 92%）。**
+
+
+### Increment 3477 静态审查与 handler 失败清理补强
+- [x] 用户反馈默认 handler 基础集成测试全量通过；本轮尚未收到 3477 边界测试的全量反馈，不将前一轮通过结果外推。
+- [x] 静态复核 `dispatchLanguageError`：仅对已分类语言错误、启用 opt-in 且 handler 为 Procedure 时分派；operand 恢复后将 handler marker 推入同一 execution stack。
+- [x] 静态复核 `operatorStop`：仅展开最近 `markerStopped`；`removeNearestMarker` 清空被移除的 backing slots。
+- [x] 在既有 `TestExecuteWithOptionsErrordictHandlerFailureDoesNotRecurse` 增加断言：handler 失败后 execution stack 长度为零。
+- [ ] 等待 3477 边界测试及本轮清理断言的全量 Go 测试反馈。
+- **状态：IMPLEMENTATION / STATIC AUDIT COMPLETE; VALIDATION PENDING（约 95%）。**
