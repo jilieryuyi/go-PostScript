@@ -23226,3 +23226,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] User reports `go test ./... -json -timeout=300s` passed completely on current main; CI ignored.
 - Plan archive: docs/plans/2026-12-24-vm-composite-mismatch-pair-matrix-increment-3643.md.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+## Increment 3644 — VM mixed composite nesting order matrix
+- [x] Cover all six permutations of Array, Procedure, and Dictionary nesting.
+- [x] Verify matching close order and exact token sequence.
+- [x] Verify synthetic EOF stops at the composite boundary and preserves trailing input.
+- [x] Reuse `vm/vm_test.go`; no production change and no new test file.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
+- Plan archive: docs/plans/2026-12-24-vm-mixed-composite-nesting-orders-increment-3644.md.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
