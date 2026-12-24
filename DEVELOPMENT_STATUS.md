@@ -11113,3 +11113,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Verifies PostScript whitespace handling, hexadecimal decoding, invalid-byte diagnostics, closing-delimiter syntax, raw token text, span/cursor and EOF where applicable.
 - No production change and no new test file. Await user local full-suite feedback; CI ignored.
 - Plan: `docs/plans/2026-12-24-ascii-hex-string-nibble-byte-domain-increment-3539.md`.
+
+## User validation — Increment 3539
+- User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed completely; no duplicate execution.
+- Increment 3539 VERIFIED / 100% for its defined scope: 512 high-/low-nibble byte cases, whitespace, valid/invalid bytes, closing delimiter behavior and cursor/token boundaries.
+- CI ignored.
+
+## Increment 3540 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%
+- Added `TestLexASCII85PayloadByteDomainExhaustive` to existing `lexer/lexer_test.go`; sweeps all 256 possible payload bytes.
+- Verifies six PostScript whitespace bytes are ignored, digits ! through u decode, z shorthand works at tuple boundary, and all other bytes are rejected.
+- Checks decoded payload, raw token text, source span/cursor, following integer and EOF.
+- No production change and no new test file. Await user local full-suite feedback; CI ignored.
+- Plan: `docs/plans/2026-12-24-ascii85-payload-byte-domain-increment-3540.md`.
