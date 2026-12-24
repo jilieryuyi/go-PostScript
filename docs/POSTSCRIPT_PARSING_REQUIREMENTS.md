@@ -326,3 +326,11 @@ Implementation/test references below are verified against the current main-branc
 ## Hexadecimal-string lexical evidence — Increment 3539
 - Added `TestLexHexStringNibbleByteDomainExhaustive`: all 256 possible byte values are exercised in both high- and low-nibble positions (512 cases).
 - Checks whitespace skipping, valid hexadecimal digit decoding, invalid-byte errors, early closing-delimiter behavior, raw token text and cursor/EOF boundaries. Full-suite validation pending user feedback; do not treat this increment alone as final HEX-string conformance.
+
+## Hexadecimal-string lexical evidence — Increment 3539 verification
+- User-reported latest-main full Go test suite passed. `TestLexHexStringNibbleByteDomainExhaustive` is accepted for its defined 512-case scope: every byte value in high- and low-nibble positions, whitespace, hex decoding, invalid-byte diagnostics, closing delimiter and cursor/EOF boundaries. No duplicate test execution.
+
+## ASCII85 lexical evidence — Increment 3540
+- Added `TestLexASCII85PayloadByteDomainExhaustive`: sweeps all 256 payload byte values.
+- Checks six PostScript whitespace bytes, all ordinary digits ! through u in a bounded tuple, z shorthand at a tuple boundary, and rejection of every other byte. Also checks decoded bytes, raw token text, token span/cursor, following integer and EOF.
+- Test remains in `lexer/lexer_test.go`; no production change. Await user full-suite validation; this does not alone establish complete ASCII85 conformance.
