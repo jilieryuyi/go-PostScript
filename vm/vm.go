@@ -344,9 +344,8 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 		return fmt.Errorf("vm: dictionary stack limit %d cannot hold systemdict and userdict", c.DictionaryStack.limit)
 	}
 	names := operators.Names()
-	// errordict is a standard systemdict entry. Its initial procedures are
-	// deliberately inert placeholders: opt-in dispatch and the default
-	// handleerror/stop behavior are introduced by subsequent VM increments.
+	// errordict is a standard systemdict entry. Its procedures are ordinary
+	// executable stop procedures; opt-in dispatch runs them on the execution stack.
 	const errorNames = 9
 	errordict, err := object.NewDictionary(errorNames)
 	if err != nil {
