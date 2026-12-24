@@ -23562,3 +23562,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Add focused tests for measured uncovered statements in existing test files and rerun the full suite.
 - Plan archive: `docs/plans/2026-12-25-all-language-packages-coverage-increment-3671.md`.
 - **Status: GATE EXPANDED / COVERAGE MEASUREMENT PENDING / 70%.** User-reported full-suite success is accepted; it does not establish package coverage. CI ignored.
+
+
+## Increment 3672 — implementation-package coverage scope audit
+- [x] Audit the recursive source tree and confirm all four production Go packages: Lexer, Object, Parser, and VM.
+- [x] Confirm all four packages have consolidated tests; VM's two focused regression files remain alongside its main test file.
+- [x] Confirm `coverage.sh` independently gates all four packages at exactly 100.0% statement coverage.
+- [x] Accept the user's latest `go test ./... -json -timeout=300s` pass as the current full-suite checkpoint.
+- [ ] Validate both shell runners with `sh -n` on a checkout.
+- [ ] Obtain actual four-package coverage measurements from `./coverage.sh`.
+- [ ] Execute all six Tier-1 mutation campaigns and record real results.
+- Plan archive: `docs/plans/2026-12-25-implementation-coverage-scope-audit-increment-3672.md`.
+- **Status: SCOPE AUDIT COMPLETE / COVERAGE AND MUTATION EXECUTION PENDING / 75%.** CI ignored.
