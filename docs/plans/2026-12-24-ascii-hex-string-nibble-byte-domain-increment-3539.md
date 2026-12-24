@@ -13,8 +13,12 @@ Close a focused lexical evidence gap for PLRM hexadecimal strings by exercising 
 ## Acceptance
 - [ ] 512 high/low nibble byte cases covered.
 - [ ] Closing delimiter handled as syntax.
-- [ ] User-reported local full-suite validation recorded; no duplicate test execution.
+- [x] User-reported latest-main full-suite validation passed; no duplicate test execution.
 - [ ] Overall LanguageLevel 3 conformance remains open pending broader syntax, parser, corpus and normative audits.
 
 ## Constraints
 Work directly on `main`; consolidate Lexer tests; ignore GitHub CI.
+
+## Verification
+- User reports `go test ./... -count=1 -v -timeout 300s` passed completely; Increment 3539 is VERIFIED / 100% for its defined 512-case nibble byte-domain scope.
+- No duplicate test execution; CI ignored.
