@@ -4330,13 +4330,13 @@ func unaryNumericOperator(c *ExecutionContext, operator string) error {
 		switch operator {
 		case "neg":
 			if n == math.MinInt64 {
-				return fmt.Errorf("vm: neg integer overflow")
+				return postScriptLanguageError(ErrRangeCheck, "vm: neg integer overflow")
 			}
 			_, _ = c.OperandStack.Pop()
 			return c.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: -n})
 		case "abs":
 			if n == math.MinInt64 {
-				return fmt.Errorf("vm: abs integer overflow")
+				return postScriptLanguageError(ErrRangeCheck, "vm: abs integer overflow")
 			}
 			if n < 0 {
 				n = -n
