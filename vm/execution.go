@@ -22,11 +22,11 @@ func (e *classifiedLanguageError) Error() string {
 	return e.message
 }
 
-func (e *classifiedLanguageError) Unwrap() error {
+func (e *classifiedLanguageError) Unwrap() []error {
 	if e == nil {
 		return nil
 	}
-	return errors.Join(e.causes...)
+	return e.causes
 }
 
 // postScriptLanguageError preserves an operator's established diagnostic text
