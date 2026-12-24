@@ -11584,3 +11584,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Completed a source-to-requirement desk audit of ASCII-01…ASCII-12 against PLRM Third Edition §3.2.2, pp. 27–31. Verified the six whitespace bytes, CRLF newline rule, comment terminators and separator behavior, ten delimiters, regular characters, numeric forms, string escapes/continuations/octal overflow, hexadecimal padding, ASCII85 framing, and `/`/`//` name rules.
 - Existing assertions map to the checked clauses; no missing lexical production or justified code change was identified. No tests were added.
 - This closes the scoped ASCII desk audit only. The full PLRM audit, native external corpus, and six mutation-fuzz runs remain open. Latest user-reported full suite pass remains accepted; no rerun. CI ignored.
+
+
+## Increment 3603 — PLRM §§3.3 / 3.12.2 audit
+
+- User reports go test ./... -json -timeout=300s passed completely on current main; accepted as the latest full-suite checkpoint without rerunning. CI ignored.
+- Audited object literal/executable attributes, ASCII name forms, procedure/array/dictionary attributes, BOS Type 3 and Type 6 attributes, and name identity against PLRM Third Edition §§3.3.2, 3.3.8 and 3.12.2.
+- Current Lexer/Parser/Object pipeline correctly preserves executable Name, literal Name and immediately evaluated Name as distinct representations; BOS Type 6 remains non-executable regardless of its record attribute. Name equality and dictionary key canonicalization use exact case-sensitive bytes and ignore literal/executable attributes.
+- Separate VM/interpreter gap identified: PLRM requires //name and BOS Type 6 to perform active-dictionary-stack lookup and substitute the value at scan time, without executing it. Current parser preserves the marker because it has no dictionary context; file-form token also returns the marker. This is environment-dependent execution/scanner integration, not a missing syntax production; it is excluded from the 59-row core parser denominator and must be tracked on the VM roadmap.
+- No production source or test changes were justified in this increment. Scoped §§3.3/3.12.2 representation audit complete; whole-PLRM audit remains open.
+- Next: PLRM §3.14 Binary Token/BOS production-by-production cross-check. CORPUS-03 remains open (zero qualifying native external BOS-bearing documents); ROBUST-01 remains open (six Tier-1 mutation campaigns not yet recorded).
