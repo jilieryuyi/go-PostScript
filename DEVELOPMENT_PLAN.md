@@ -23533,3 +23533,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Validate shell syntax and execute all six campaigns on a Go-enabled clean checkout; preserve execution/corpus output.
 - [ ] Continue to obtain real Lexer and Parser coverage diagnostics from `./coverage.sh`.
 - **Status: FUZZ RUNNER IMPLEMENTED / CAMPAIGNS AND COVERAGE NOT YET EXECUTED / 90%.** CI ignored.
+
+
+## Increment 3669 — Fuzz campaign timestamp evidence
+- [x] Extended `fuzz-tier1.sh` with UTC start/end timestamps for the complete campaign and each target.
+- [x] Retained exact revision/toolchain/platform metadata, per-target elapsed seconds, sequential execution, and HEAD-stability guard.
+- [ ] Execute shell syntax validation, six mutation campaigns, and `./coverage.sh` in a Go-enabled clean `main` checkout.
+- **Status: REPRODUCIBILITY METADATA IMPROVED / CAMPAIGNS AND COVERAGE NOT YET EXECUTED.** CI ignored.
