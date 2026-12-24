@@ -16,6 +16,8 @@
 - [x] 将 `unmatchedmark` 安装到 systemdict 的普通 `errordict`，默认 handler 沿用标准 executable `stop` procedure。
 - [x] 更新 errordict 初始化测试，覆盖 10 项容量、长度和精确键集合。
 - [x] 在既有 `vm/vm_test.go` 增加两个实际操作符错误分类测试及 errordict 可见性测试；没有新增测试文件。
+- [x] 回归测试同时检查两个操作符原有诊断文本不变，且失败时 operand stack 保持原样。
+- [x] 静态复核 sentinel、分类映射、两个操作符错误出口、errordict 十项键集与初始化断言一致。
 - [ ] 等待用户在最新 main 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；本轮未执行测试，忽略 CI。
 
 ## 验收标准
@@ -26,4 +28,4 @@
 4. systemdict `/errordict` 包含 Procedure 类型的 `/unmatchedmark` handler。
 5. 用户反馈全量 Go 测试通过后标记 VERIFIED / 100%。
 
-**状态：IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING。**
+**状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING。**
