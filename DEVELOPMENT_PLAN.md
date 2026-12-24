@@ -21404,3 +21404,19 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户本轮已反馈全量 Go 测试通过；未重复执行。
 - **状态：VERIFIED / STATIC AUDIT COMPLETE / 100%（仅 Parser 语法/AST 审计范围）。**
 - 下一步：Increment 3466，按 PLRM §3.14 审计 BOS framing、对象编码、属性位、引用图及边界。
+
+
+## Increment 3465 — 最终状态
+- [x] 用户已反馈全量 Go 测试通过；Parser Chapter 3 语法与 AST 审计完成。
+- **状态：VERIFIED / STATIC AUDIT COMPLETE / 100%（仅 Parser 语法/AST 范围）。**
+- Plan: docs/plans/2026-12-24-parser-chapter3-ast-contract-audit-increment-3465.md。
+
+## Increment 3466 — BOS PLRM §3.14 编码符合性审计
+- [x] 静态审计 lexer/binary.go、lexer/lexer.go、parser/parser.go 及现有 Lexer/Parser 测试。
+- [x] 建立 normal/extended header、8-byte record、tag/attribute、对象类型、字符串/名称字符数据、array reference、system name、byte order/real format、截断与恢复矩阵。
+- [x] 映射 177 个 BOS/Binary Test 与 14 个相关 Fuzz 入口；仅作为测试规模和证据索引，不代表规范覆盖率。
+- [x] 记录已知边界：Display PostScript binary token 147/148 不支持；native-real 跨非 IEEE ABI 互操作尚未证明；Parser 深度和 materialization budget 属实现资源限制。
+- [x] 新增归档：docs/plans/2026-12-24-bos-plrm314-conformance-audit-increment-3466.md。
+- [x] 用户已反馈全量 Go 测试通过；未重复执行，且本增量未改代码。
+- **状态：VERIFIED / STATIC AUDIT COMPLETE / 100%（仅 BOS 静态编码审计范围）。**
+- 下一步：Increment 3467，建立真实 PS/EPS/BOS 样例集及可复现验证流程。
