@@ -23146,6 +23146,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Add a regression test for a BOS array whose sole child is a cycle-closing reference to itself.
 - [x] Assert the cycle-closing leaf resolves to the exact registered runtime Array identity.
 - [x] Reuse object/object_test.go; no production changes and no new test file.
-- [ ] Await user-reported full go test ./... -json -timeout=300s result for this main revision; ignore CI.
+- [x] User reports go test ./... -json -timeout=300s passed completely on current main.
 - Plan archive: docs/plans/2026-12-24-object-bos-array-self-reference-identity-increment-3627.md.
+- **Status: VERIFIED / 100%. CI ignored.**
+
+
+## Increment 3628 — BOS array identity cache key dimensions
+
+- [x] Add a regression test for two references in one BOS sequence with distinct offsets and equal lengths.
+- [x] Add a regression test for references with the same offset and distinct lengths.
+- [x] Assert all distinct references receive distinct runtime Array identities and retain their own contents.
+- [x] Reuse object/object_test.go; no production change and no new test file.
+- [ ] Await user-reported full go test ./... -json -timeout=300s result for this main revision; ignore CI.
+- Plan archive: docs/plans/2026-12-24-object-bos-array-identity-key-dimensions-increment-3628.md.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
