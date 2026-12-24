@@ -13899,3 +13899,9 @@
 - Expected result is `math.Ldexp(float64(int32(raw)), -scale)`; this explicitly checks signed interpretation and scale application.
 - Test commit: `ae6812017814ffe2cc23650a1aaf41217414fe37`.
 - Validation: static review only; user local full-suite feedback pending. CI ignored.
+
+## 2026-12-24 — Increment 3533 BOS array Length-field domain
+- 在既有 `lexer/lexer_test.go` 的 BOS array-reference 测试附近新增 `TestLexBinaryObjectSequenceArrayLengthDomainExhaustive`，未新增测试文件、未修改生产代码。
+- 对四种 BOS 编码分别穷举全部 65,536 个 16-bit Length 值：0 验证忽略 offset 并产生空引用；1 验证恰好引用唯一 subsidiary record；2–65,535 验证越过 record region 时返回 LexError，并检查错误位置与 cursor rollback。
+- 测试提交：`cb4a6a6eeaf3b843214f503a8c57aed1006dea6c`；增量计划提交：`ba35353550b88c3bc16ebf53e16c6d547777b104`。
+- 静态审查完成；未运行 Go 测试，等待用户本地全量测试反馈；忽略 CI。
