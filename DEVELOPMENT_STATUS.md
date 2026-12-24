@@ -11623,3 +11623,20 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Next: continue PLRM scanner/source/string/file tokenization audit, prioritizing demonstrated language-conformance gaps. Keep VM/runtime configuration separate from the parser syntax denominator.
 - CORPUS-03 and ROBUST-01 remain open. CI ignored.
 - **Increment 3605: VERIFIED / 100%. Increment 3606: PLANNED / 15%.**
+
+
+
+## Increment 3606 — scanner/token-source audit complete
+
+- Compared core Lexer and VM file/string token paths for PostScript whitespace, comment boundaries, binary introducers and atomic token terminators.
+- Confirmed the six whitespace bytes and CR/LF/CRLF/FF comment handling align.
+- Found a real mismatch: string-token `hasBinaryTokenPrefix` classified all bytes >= 0x80 as binary, while only 0x80–0x9F are Binary Token introducers. This incorrectly prevented ordinary high-byte names (0xA0–0xFF) from consuming a following whitespace terminator.
+- Recorded correction in Increment 3607; audit checkpoint complete.
+- **Increment 3606: AUDIT COMPLETE / 100%.**
+
+## Increment 3607 — high-byte regular-name boundary fix
+
+- Updated `vm/operator.go` so `hasBinaryTokenPrefix` recognizes only 0x80–0x9F.
+- Added `TestTokenStringHighRegularByteConsumesWhitespaceTerminator` to existing `vm/vm_test.go`; no new test file.
+- Validation: pending user-reported focused/full-suite results for this exact revision. Do not infer a pass from the previous checkpoint. CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING (80%).**
