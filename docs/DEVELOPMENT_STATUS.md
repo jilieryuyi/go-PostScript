@@ -10817,3 +10817,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] User-reported local full-suite command `go test ./... -count=1 -v -timeout 300s` passed.
 - [x] Increment 3520 (BOS record tag-byte domain) accepted.
 - [x] No rerun; CI ignored.
+
+
+## Increment 3522 — IMPLEMENTED / VALIDATION PENDING
+- [x] Exhaust all 65,536 Length values for Null, Boolean, and Mark across four BOS encodings (786,432 combinations).
+- [x] Verify zero-only Length validity and expected lexical error categories.
+- [x] Assert error position and cursor rollback.
+- [x] Existing lexer test file reused; no production changes or new test file.
+- [ ] Await user local full-suite validation; no Go tests run. CI ignored.
+- Completion: implementation and static review 100%; overall increment 85%.
+- Code commit: `287f40b6bd041e50b6bdb1eff4dc54173159f5f2`.
+- Plan: `docs/plans/2026-12-24-bos-reserved-length-field-domain-increment-3522.md`.
