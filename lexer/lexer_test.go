@@ -14651,6 +14651,11 @@ func FuzzLexerBinaryTokenTruncationAndBounds(f *testing.F) {
 						t.Fatalf("introducer 0x%02x prefix %d: invalid error position %+v",
 							introducer, prefixLength, lexErr.Position)
 					}
+					wantErrorPosition := (Position{Offset: 0, Line: 1, Column: 1})
+					if lexErr.Position != wantErrorPosition {
+						t.Fatalf("introducer 0x%02x prefix %d: error position %+v, want binary-token origin %+v",
+							introducer, prefixLength, lexErr.Position, wantErrorPosition)
+					}
 					continue
 				}
 
@@ -14658,7 +14663,7 @@ func FuzzLexerBinaryTokenTruncationAndBounds(f *testing.F) {
 					t.Fatalf("introducer 0x%02x prefix %d: token start %+v, want source origin",
 						introducer, prefixLength, token.Start)
 				}
-				if token.End.Offset < token.Start.Offset || token.End.Offset != lexer.off ||
+				if token.End.Offset <= token.Start.Offset || token.End.Offset != lexer.off ||
 					token.End.Offset > len(source) {
 					t.Fatalf("introducer 0x%02x prefix %d: invalid token span [%+v,%+v), lexer offset %d",
 						introducer, prefixLength, token.Start, token.End, lexer.off)
