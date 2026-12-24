@@ -18536,3 +18536,76 @@ func TestLexDecimalRealFloat64OverflowMidpoint(t *testing.T) {
 		})
 	}
 }
+
+
+// Increment 3558: exhaustively classify every possible first source byte.
+// This closes the top-level scanner dispatch inventory independently of the
+// deeper payload/escape-domain tests.
+func TestLexTopLevelByteDispatchExhaustive(t *testing.T) {
+	for value := 0; value <= 255; value++ {
+		b := byte(value)
+		t.Run(fmt.Sprintf("byte-%02X", value), func(t *testing.T) {
+			source := []byte{b, ' '}
+			lexer := New(source)
+			token, err := lexer.Next()
+
+			if isWhite(b) {
+				if err != nil || token.Kind != EOF {
+					t.Fatalf("Next() = (%#v, %v), want EOF for PostScript whitespace 0x%02X", token, err, b)
+				}
+				return
+			}
+
+			if isBinaryTokenIntroducer(b) {
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) {
+					t.Fatalf("Next() = (%#v, %v), want positioned truncation error for binary introducer 0x%02X", token, err, b)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Fatalf("binary introducer error position = %+v, want token start", lexErr.Position)
+				}
+				return
+			}
+
+			switch b {
+			case '(':
+				if err == nil {
+					t.Fatalf("Next() = %#v, want unterminated string error", token)
+				}
+				return
+			case ')', '>', ']', '}':
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) {
+					t.Fatalf("Next() = (%#v, %v), want unexpected closing delimiter error", token, err)
+				}
+				return
+			case '<':
+				if err == nil {
+					t.Fatalf("Next() = %#v, want unterminated hexadecimal string error", token)
+				}
+				return
+			case '[':
+				if err != nil || token.Kind != ArrayStart {
+					t.Fatalf("Next() = (%#v, %v), want ArrayStart", token, err)
+				}
+			case '{':
+				if err != nil || token.Kind != ProcedureStart {
+					t.Fatalf("Next() = (%#v, %v), want ProcedureStart", token, err)
+				}
+			case '/':
+				if err != nil || token.Kind != LiteralName || token.Value != "" {
+					t.Fatalf("Next() = (%#v, %v), want empty LiteralName", token, err)
+				}
+			case '%':
+				if err != nil || token.Kind != EOF {
+					t.Fatalf("Next() = (%#v, %v), want comment-to-EOF", token, err)
+				}
+			default:
+				if err != nil || token.Kind != Name || token.Value != string([]byte{b}) ||
+					token.Text != string([]byte{b}) {
+					t.Fatalf("Next() = (%#v, %v), want one-byte executable Name", token, err)
+				}
+			}
+		})
+	}
+}
