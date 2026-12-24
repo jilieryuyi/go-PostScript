@@ -21825,5 +21825,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在既有 `vm/vm_test.go` 集中增加乘法溢出与加法溢出回归；验证 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性。
 - [x] 静态复核仅调整二元算术结果拒绝分支，不改变有限结果及整数精确运算路径。
 - [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；不参考 CI 结果。
-- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- [x] 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
+- **状态：VERIFIED / 100%。**
 - 计划：`docs/plans/2026-12-24-vm-binary-arithmetic-nonfinite-result-classification-increment-3492.md`。
+
+
+## Increment 3493 — 一元/二元数学操作数非有限实数 rangecheck 分类
+- [ ] 将 unaryNumericOperator 遇到 NaN/Inf 实数操作数时包装 ErrRangeCheck，保留既有诊断文本。
+- [ ] 将 binaryNumericMathOperator 遇到 NaN/Inf 实数操作数时包装 ErrRangeCheck，保留既有诊断文本。
+- [ ] 在既有 `vm/vm_test.go` 集中覆盖 sqrt、atan、exp 的 NaN/Inf 操作数，验证 errors.Is、PostScriptErrorName、诊断文本及 operand stack 原子性。
+- [ ] 保留 malformed numeric payload 的原有宿主错误行为，不将其误分类为语言 rangecheck。
+- [ ] 等待用户在最新 `main` 上反馈全量 `go test ./... -count=1 -v -timeout 300s`；不参考 CI 结果。
+- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。**
+- 计划：`docs/plans/2026-12-24-vm-math-nonfinite-operands-rangecheck-increment-3493.md`。
