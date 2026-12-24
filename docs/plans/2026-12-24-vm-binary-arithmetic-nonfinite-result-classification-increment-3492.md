@@ -1,10 +1,10 @@
 # Increment 3492 — 二元算术实数溢出 rangecheck 分类
 
 ## 目标
-使 add/sub/mul/div 共用的 `binaryNumeric` 对非有限计算结果提供稳定的 PostScript 语言错误分类，同时保持 operand stack 的失败原子性。
+使 add/sub/mul/div 共用的 `binaryNumeric` 对有限实数运算溢出提供稳定的 PostScript `rangecheck` 分类，同时保持 operand stack 的失败原子性。
 
 ## 实施范围
-- - 实数算术产生的正负无穷结果使用 `ErrRangeCheck`，PostScript 错误名为 `rangecheck`。
+- 实数算术产生的正负无穷结果使用 `ErrRangeCheck`，PostScript 错误名为 `rangecheck`。
 - 保留原有成功路径、整数精确运算与有限实数计算行为。
 - 回归测试集中追加至既有 `vm/vm_test.go`，不创建新测试文件。
 
