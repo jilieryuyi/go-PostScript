@@ -2502,6 +2502,95 @@ func TestParseBinaryObjectSequencePreservesTagMetadata(t *testing.T) {
 			littleObject, littleObject.Value, littleValueIsInt64, littleObject.Type, littleObject.Executable, littleObject.Length)
 	}
 
+	// Ghostscript 10.05.1 independently emitted these full object-graph
+	// vectors with:
+	//   1 (or 2) setobjectformat
+	//   /out (filename) (w) file def
+	//   out [42 /foo (bar) [true false] null] 7 writeobject
+	//   out closefile
+	// The two 74-byte outputs cover integer, literal name, string, a
+	// subsidiary boolean array, null, tag metadata, and both byte orders.
+	ghostscriptReferences := []struct {
+		name      string
+		tokenType byte
+		source    []byte
+	}{
+		{
+			name:      "Ghostscript big-endian",
+			tokenType: 0x80,
+			source: []byte{
+				0x80, 0x01, 0x00, 0x4a,
+				0x09, 0x07, 0x00, 0x05, 0x00, 0x00, 0x00, 0x08,
+				0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x2a,
+				0x03, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x40,
+				0x05, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x43,
+				0x09, 0x00, 0x00, 0x02, 0x00, 0x00, 0x00, 0x30,
+				0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+				0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01,
+				0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+				'f', 'o', 'o', 'b', 'a', 'r',
+			},
+		},
+		{
+			name:      "Ghostscript little-endian",
+			tokenType: 0x81,
+			source: []byte{
+				0x81, 0x01, 0x4a, 0x00,
+				0x09, 0x07, 0x05, 0x00, 0x08, 0x00, 0x00, 0x00,
+				0x01, 0x00, 0x00, 0x00, 0x2a, 0x00, 0x00, 0x00,
+				0x03, 0x00, 0x03, 0x00, 0x40, 0x00, 0x00, 0x00,
+				0x05, 0x00, 0x03, 0x00, 0x43, 0x00, 0x00, 0x00,
+				0x09, 0x00, 0x02, 0x00, 0x30, 0x00, 0x00, 0x00,
+				0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+				0x04, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00,
+				0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+				'f', 'o', 'o', 'b', 'a', 'r',
+			},
+		},
+	}
+	for _, reference := range ghostscriptReferences {
+		t.Run(reference.name, func(t *testing.T) {
+			if len(reference.source) != 74 {
+				t.Fatalf("reference vector size = %d, want 74", len(reference.source))
+			}
+			tokens, err := lexer.New(reference.source).All()
+			if err != nil {
+				t.Fatalf("Ghostscript BOS vector rejected by Lexer: %v", err)
+			}
+			parsed, err := New(tokens).Parse()
+			if err != nil {
+				t.Fatalf("Ghostscript BOS vector rejected by Parser: %v", err)
+			}
+			if len(parsed.Nodes) != 1 || parsed.Nodes[0].Kind != ArrayNode ||
+				!parsed.Nodes[0].Executable || len(parsed.Nodes[0].Children) != 5 {
+				t.Fatalf("Ghostscript BOS root = %#v, want executable array with five children", parsed.Nodes)
+			}
+			sequence, ok := parsed.Nodes[0].Token.Value.(*lexer.BinaryObjectSequenceData)
+			if !ok || sequence.TokenType != reference.tokenType || sequence.Tag != 7 ||
+				sequence.TopLevelCount != 5 || sequence.TotalSize != 74 || len(sequence.Objects) != 7 {
+				t.Fatalf("Ghostscript BOS metadata = %#v", parsed.Nodes[0].Token.Value)
+			}
+			children := parsed.Nodes[0].Children
+			if children[0].Token.Kind != lexer.Integer || children[0].Token.Value != int64(42) {
+				t.Errorf("integer child = %#v, want 42", children[0])
+			}
+			if children[1].Token.Kind != lexer.LiteralName || children[1].Token.Value != "foo" {
+				t.Errorf("name child = %#v, want literal name foo", children[1])
+			}
+			if children[2].Token.Kind != lexer.String || children[2].Token.Value != "bar" {
+				t.Errorf("string child = %#v, want bar", children[2])
+			}
+			if children[3].Kind != ArrayNode || len(children[3].Children) != 2 ||
+				children[3].Children[0].Token.Kind != lexer.Boolean || children[3].Children[0].Token.Value != true ||
+				children[3].Children[1].Token.Kind != lexer.Boolean || children[3].Children[1].Token.Value != false {
+				t.Errorf("subsidiary boolean array = %#v, want [true false]", children[3])
+			}
+			if children[4].Token.Kind != lexer.Null {
+				t.Errorf("null child = %#v, want Null", children[4])
+			}
+		})
+	}
+
 	// PLRM §3.14.6 reserves tag values 250–255 for special sequences while
 	// retaining 0–249 for general use. Parsing preserves the complete byte
 	// domain as metadata; it does not reinterpret the tag as object data.
