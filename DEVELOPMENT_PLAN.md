@@ -21914,3 +21914,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在 3505 exhaustive 和 3506 deterministic sample 测试中显式断言 EOF，保留 payload、数值、offset 和连续性检查。
 - [ ] 等待用户最新 main 全量测试反馈。
 - 修复提交：`c059928058b574313adf4ed919b56f781e15e9bc`。
+
+
+## Binary integer test follow-up
+- [x] Replace `All()` aggregate token-count checks with explicit successive `Next()` assertions for binary integer, trailing ASCII integer and EOF in increments 3505/3506.
+- [x] Keep exhaustive payload coverage and all value/offset checks.
+- [ ] Await user validation on latest main.
+- Commit: `e43c63d7fe7da4e5e6e1c8d18ba9e18ecdba7350`.
