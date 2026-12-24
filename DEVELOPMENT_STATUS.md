@@ -172,3 +172,11 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Close measured coverage gaps in existing test files until each package reaches 100.0%.
 - [ ] Execute six Tier-1 mutation campaigns on one immutable main revision.
 - **Progress: 3/6 (50%).** Source text is inspectable, but this session cannot materialize an executable repository or invoke Go commands. Coverage and fuzz remain unmeasured; CI ignored.
+
+
+## Increment 3691 — regression checkpoint
+- [x] User reports `go test ./... -json -timeout=300s`: all tests passed (not independently verified here).
+- [ ] Run `./coverage.sh` in an executable checkout and record exact lexer/object/parser/vm coverage percentages.
+- [ ] Reach 100.0% statement coverage in all four packages using tests in existing files.
+- [ ] Run six Tier-1 fuzz campaigns against one immutable main revision.
+- **Progress: 3/6 (50%).** Full-suite regression is user-reported passing; coverage/fuzz are not measured. CI ignored.
