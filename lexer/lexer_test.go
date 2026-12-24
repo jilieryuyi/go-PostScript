@@ -3058,6 +3058,56 @@ func TestLexBinaryStringLengthDomainsAndPayloadBoundaries(t *testing.T) {
 	}
 }
 
+func TestLexBinarySystemNameIndexByteDomainExhaustive(t *testing.T) {
+	for _, typ := range []byte{145, 146} {
+		literal := typ == 145
+		for index := 0; index <= 255; index++ {
+			source := []byte{typ, byte(index), 'x'}
+			l := New(source)
+			token, err := l.Next()
+			if err != nil {
+				t.Fatalf("type %d index %d without resolver: Next() error = %v", typ, index, err)
+			}
+			ref, ok := token.Value.(EncodedSystemName)
+			if !ok || token.Kind != EncodedName || ref.Index != uint32(index) || ref.Literal != literal {
+				t.Fatalf("type %d index %d unresolved token = %#v, want EncodedSystemName literal=%t", typ, index, token, literal)
+			}
+			if token.End.Offset != 2 || l.off != 2 {
+				t.Errorf("type %d index %d unresolved end/cursor = %d/%d, want 2", typ, index, token.End.Offset, l.off)
+			}
+			tail, err := l.Next()
+			if err != nil || tail.Kind != Name || tail.Value != "x" {
+				t.Errorf("type %d index %d following token = %#v / %v, want Name(x)", typ, index, tail, err)
+			}
+			all, err := New(source).All()
+			if err != nil || len(all) != 3 || all[0].Kind != EncodedName || all[1].Kind != Name || all[2].Kind != EOF {
+				t.Errorf("type %d index %d All() = %#v / %v, want encoded name, name, EOF", typ, index, all, err)
+			}
+
+			resolved, resolveErr := NewWithSystemNameResolver([]byte{typ, byte(index)}, PLRMSystemNameTable{}).All()
+			assigned := index <= 225
+			if assigned {
+				if resolveErr != nil || len(resolved) != 2 || resolved[0].Value == "" {
+					t.Errorf("type %d assigned index %d resolved = %#v / %v", typ, index, resolved, resolveErr)
+				} else {
+					wantKind := Name
+					if literal {
+						wantKind = LiteralName
+					}
+					if resolved[0].Kind != wantKind {
+						t.Errorf("type %d index %d resolved kind = %v, want %v", typ, index, resolved[0].Kind, wantKind)
+					}
+				}
+			} else {
+				var lexErr *LexError
+				if !errors.As(resolveErr, &lexErr) || lexErr.Message != fmt.Sprintf("undefined system name index %d", index) {
+					t.Errorf("type %d unassigned index %d error = %v, want undefined-index LexError", typ, index, resolveErr)
+				}
+			}
+		}
+	}
+}
+
 func TestLexBinaryPrimitiveTokensRejectEveryTruncatedHeaderAndPayload(t *testing.T) {
 	tests := []struct {
 		name   string
