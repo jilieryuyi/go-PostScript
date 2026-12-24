@@ -318,3 +318,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute all six Tier-1 mutation fuzz campaigns on a clean immutable main revision.
 - **Progress: 2/5 (40%).** Checkpoint and acceptance scope recorded; coverage and fuzz remain pending. No production/test source changes; no CI results used.
 - **Execution note:** the available shell is not a checkout (working directory `/`); the exact `go test` invocation cannot discover a Go module here. The user's reported pass is retained as reported, not relabeled as an independent run.
+
+
+
+## Increment 3706 — current-main coverage continuation audit
+- [x] Confirmed `main` HEAD: `6f1db0d3c55860fdebeb5f5e977bc64f165ecf1b`.
+- [x] Revalidated the exact coverage gate: lexer, object, parser, and vm each require 100.0% statement coverage from independent profiles.
+- [x] Confirmed tests remain grouped in the existing package files (1 lexer, 2 object, 1 parser, 3 vm); no new test files added.
+- [ ] Run `./coverage.sh` on an executable checkout of this exact revision and record measured package totals/uncovered blocks.
+- [ ] Close measured gaps only in existing module test files until all four packages reach 100.0%.
+- [ ] Run and record all six Tier-1 mutation campaigns on one immutable main revision.
+- **Progress: 3/6 (50%).** Static audit complete; actual coverage and mutation fuzz remain pending. No production/test changes or coverage percentages claimed. CI ignored.
+- **Execution note:** no repository checkout is mounted in this runtime; GitHub API access is text-only and cannot execute Go commands. Prior user-reported full-suite success is not relabeled as an independent run.
