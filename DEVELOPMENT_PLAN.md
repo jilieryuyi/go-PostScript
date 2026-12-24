@@ -155,3 +155,13 @@ CI results remain explicitly excluded.
 - [ ] Run six Tier-1 mutation campaigns against the same immutable `main` revision.
 - **Progress: 3/6 (50%). Status: SOURCE/TEST INVENTORY VERIFIED; MEASURED COVERAGE AND FUZZ STILL BLOCKED ON EXECUTABLE CHECKOUT.**
 - No source/test changes or unmeasured coverage claims. No CI results used.
+
+
+## Increment 3691 — user-reported full-suite regression checkpoint
+- [x] Record the user's report that `go test ./... -json -timeout=300s` completed with all tests passing (user-reported; not independently executed in this session).
+- [x] Keep the full-suite pass as a regression checkpoint; it does not substitute for per-package statement coverage.
+- [x] Reconfirm the coverage objective remains exact 100.0% statement coverage for lexer, object, parser, and vm via `coverage.sh`.
+- [ ] Obtain executable checkout and capture the four measured coverage reports, including uncovered source ranges.
+- [ ] Add only measured missing-branch/statement tests to existing package test files, then repeat the full suite.
+- [ ] Run the six Tier-1 fuzz campaigns on one immutable main revision.
+- **Progress: 3/6 (50%). Regression checkpoint reported passing; coverage and fuzz remain unmeasured.**
