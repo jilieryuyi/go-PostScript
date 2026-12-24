@@ -13695,3 +13695,4 @@
 - No tests executed in this turn; await user feedback for `go test ./... -count=1 -v -timeout 300s`. Ignore CI results.
 
 - 修复用户反馈的 go vet 错误：`vm/vm_test.go` operand index 断言的 `%d` 缺少对应 `index` 实参；提交 `94aab42`。等待最新 main 全量测试反馈。
+- 用户再次反馈相同 vet 格式错误。复核 main 后将 operand 失败诊断改为不输出索引，消除 `%d` 参数错位可能；提交 `0c2e2ae`，等待全量测试反馈。
