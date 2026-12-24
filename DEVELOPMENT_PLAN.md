@@ -21602,3 +21602,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 完成静态审查并等待用户全量 Go 测试反馈；不重复执行用户已反馈通过的测试，忽略 CI 结果。
 - **状态：AUDIT IN PROGRESS / IMPLEMENTATION PENDING / 35%。**
 - Plan: `docs/plans/2026-12-24-vm-default-errordict-stopped-integration-increment-3477.md`.
+
+
+### Increment 3476 验收后修正
+- [x] 根据用户反馈修正 `TestExecuteWithOptionsErrordictHandlerWrapsExecutionLoopFailures` 的诊断文案断言：执行器实际错误为 `executable name has malformed payload int64`，测试此前错误断言为旧文案 `malformed executable name payload`。
+- [x] 保留 `errors.Is(executeErr, ErrUndefinedName)` 检查，继续验证 handler 失败不会丢失原始语言错误。
+- [x] 仅调整既有 `vm/vm_test.go` 测试断言，没有新增文件或改变生产代码。
+- [ ] 等待用户反馈重新执行全量 Go 测试；不重复执行用户刚提供的失败命令，忽略 CI 结果。
+- **状态：FIX COMMITTED / VALIDATION PENDING。**
