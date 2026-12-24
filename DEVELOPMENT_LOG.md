@@ -14598,3 +14598,12 @@
 - Added object conversion depth boundary tests at maxConversionDepth and maxConversionDepth+1 in existing object/object_test.go.
 - No production code changes and no new test files.
 - Increment 3626 status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
+
+
+## 2026-12-24 — Increment 3626 verified; Increment 3627 added
+
+- User reports go test ./... -json -timeout=300s passed completely on current main; Increment 3626 marked VERIFIED / 100%.
+- Added TestConvertBOSArraySelfReferenceUsesRegisteredIdentity to existing object/object_test.go.
+- Covers the BOS cycle-closing leaf that must reuse the previously registered runtime Array placeholder, preserving self-reference identity.
+- No production code changes and no new test files.
+- Increment 3627 status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
