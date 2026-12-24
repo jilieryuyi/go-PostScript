@@ -10901,3 +10901,19 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [x] 无生产代码修改、无新测试文件、无新增依赖。
 - [ ] 等待用户本地全量测试反馈。
 - Plan: `docs/plans/2026-12-24-binary-system-name-index-increment-3504.md`。
+
+
+## Increment 3504 — COMPLETED / 100%
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行，忽略 CI。
+- BT-07 的 type 145/146 各 256 个索引输入均已覆盖；无 resolver 保留编码引用，PLRM resolver 接受 0–225 并拒绝 226–255。
+- literal/executable 属性及后续 token 连续性均纳入回归；无生产代码改动、无新增测试文件。
+- 计划：`docs/plans/2026-12-24-binary-system-name-index-increment-3504.md`。
+
+## Increment 3505 — IN PROGRESS / 90%
+- [x] 对照 PLRM §3.14.1 核对 type 134/135 signed 16-bit 和 type 136 signed 8-bit payload 语义。
+- [x] 在既有 `lexer/lexer_test.go` 新增 `TestLexBinaryIntegerPayloadDomainsExhaustive`。
+- [x] 穷举 type 136 全部 256 个 payload byte；type 134/135 各全部 65,536 个 payload word。
+- [x] 验证有符号 int64 值、token 结束偏移和后续 ASCII token 连续性。
+- [x] 更新 BT-02 规范矩阵；无生产代码修改、无新增测试文件、无新增依赖。
+- [ ] 等待用户最新 main 全量测试反馈；不重复执行已反馈通过的测试，忽略 CI。
+- Plan: `docs/plans/2026-12-24-binary-integer-payload-domain-increment-3505.md`。
