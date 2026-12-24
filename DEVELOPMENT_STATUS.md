@@ -707,3 +707,12 @@ The initial inventory note overstated the object package production-file count. 
 - Confirmed the execution filesystem still has no `go-PostScript` checkout. Go 1.23.2 is available, but project tests and coverage cannot run without the repository source.
 - Lexer/Object/Parser/VM coverage remains unmeasured; no 100% claim is made. Six Tier-1 fuzz campaigns remain unexecuted.
 - No production/test edits or new test files. Next: obtain pinned exact-main checkout, run coverage gate, close only measured gaps in existing tests, then fuzz. CI ignored.
+## Increment 3747 — current-main reconciliation
+- Live baseline: `main` / `13b13b7314f7f3bbc8387a3bb9203fce7e1708ce`.
+- Repository write access and `main` default branch confirmed.
+- Coverage acceptance remains exact 100.0% statement coverage for each of Lexer, Object, Parser, and VM; current real percentages remain unmeasured.
+- The existing seven package test files remain the target locations for any evidence-driven additions. No extra test files were created.
+- No executable checkout or remote Go runner is available through the current tools. Local GitHub clone access has previously failed at DNS resolution. Therefore no independent Go test, coverage, or fuzz execution is claimed.
+- Next: obtain exact-main execution access, run the full test command and `coverage.sh`, fix measured gaps in existing tests, then run all six Tier-1 fuzz campaigns after coverage closure. CI ignored.
+
+
