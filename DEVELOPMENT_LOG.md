@@ -14339,3 +14339,18 @@
 - This validates Increment 3605's CR/LF/FF comment-boundary parity correction and its regression test in the existing `vm/vm_test.go`; Increment 3605 is now VERIFIED / 100%.
 - No CI results were inspected or considered. No production/test changes in this validation-only increment.
 - Next work returns to the primary language-coverage objective: finish clause-level PLRM scanner and token-source audit, distinguishing syntax from runtime configuration. CORPUS-03 and ROBUST-01 remain separate open acceptance gates.
+
+
+
+## 2026-12-24 — Increment 3606: scanner/token-source parity audit
+
+- Compared Lexer whitespace/comment handling with VM file-form and string-form token boundaries.
+- Verified shared recognition of NUL, HT, LF, FF, CR and space, plus CR/LF/CRLF/FF comment termination.
+- Found one language-visible mismatch: `hasBinaryTokenPrefix` used >= 0x80, but the Lexer and Binary Token grammar reserve only 0x80–0x9F as introducers. High regular bytes 0xA0–0xFF are ordinary name bytes; classifying them as binary suppressed consumption of an atomic token's whitespace terminator in string-form token.
+- Audit complete. Corrective code and regression are tracked as Increment 3607.
+
+## 2026-12-24 — Increment 3607: high-byte regular-name boundary
+
+- Changed `vm/operator.go` binary-prefix detection to the exact 0x80–0x9F Binary Token range.
+- Added `TestTokenStringHighRegularByteConsumesWhitespaceTerminator` to existing `vm/vm_test.go`; it verifies a leading 0xA0 name byte consumes its whitespace terminator and leaves the following text as the remainder.
+- No new test file. Targeted/full-suite validation pending user feedback; no test command was run here. CI ignored.
