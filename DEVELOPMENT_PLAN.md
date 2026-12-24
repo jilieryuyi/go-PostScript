@@ -16,7 +16,7 @@
 - [x] Continue rejecting tracked/staged file changes and any branch or HEAD change.
 - [x] Allow and print only untracked files under `lexer/testdata/fuzz/` and `parser/testdata/fuzz/`; preserve them for regression use.
 - [x] Restore the full historical Tier-1 fuzz procedure after detecting that the latest documentation update had truncated it.
-- [x] User reports `go test ./... -json -timeout=300s` passed on the current development iteration and on two subsequent continuations; accept only as ordinary-suite and registered fuzz-seed validation.
+- [x] User-reported `go test ./... -json -timeout=300s` passes are accepted only as ordinary-suite and registered fuzz-seed validation; latest confirmation received 2026-12-25.
 - [x] Validate `fuzz-tier1.sh` and `coverage.sh` shell syntax (`sh -n`) against the exact scripts fetched from `main`.
 - [ ] Execute all six mutation campaigns on one exact `main` revision.
 - [ ] Run `./coverage.sh` and use actual uncovered ranges to drive focused tests in existing package test files.
