@@ -1926,7 +1926,7 @@ func operatorExit(c *ExecutionContext) error {
 		return err
 	}
 	if _, removed := stack.removeNearestMarker(markerLoop, markerRepeat, markerFor, markerForall); !removed {
-		return fmt.Errorf("vm: exit is not inside a loop")
+		return postScriptLanguageError(ErrInvalidExit, "vm: exit is not inside a loop")
 	}
 	return nil
 }
@@ -1944,7 +1944,7 @@ func operatorStop(c *ExecutionContext) error {
 	// stopped scope, stop is an invalid control transfer regardless of whether
 	// the operand stack could accept its normal boolean result.
 	if !stack.hasMarker(markerStopped) {
-		return fmt.Errorf("vm: stop is not inside stopped")
+		return postScriptLanguageError(ErrInvalidExit, "vm: stop is not inside stopped")
 	}
 	if c.OperandStack.Len() >= c.OperandStack.Limit() {
 		return ErrStackOverflow
