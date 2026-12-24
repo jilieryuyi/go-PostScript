@@ -44,3 +44,17 @@ Record for every target:
 ## Scope
 
 This tier targets arbitrary byte scanning, Binary Token/BOS framing and bounds, arbitrary parser token streams, cyclic BOS graph expansion, and public ParseSource parity. It is a bounded first campaign, not proof that all possible inputs are safe; longer-duration and corpus-guided campaigns may still be required.
+## Target declaration audit — Increment 3577
+
+All six Tier-1 fuzz target names below were checked against current `main` declarations in the consolidated test files; each exact name exists in the stated package:
+
+| Package | Fuzz target | Declaration |
+|---|---|---|
+| `lexer` | `FuzzLexerArbitraryByteInputDoesNotPanic` | `lexer/lexer_test.go` |
+| `lexer` | `FuzzLexerBinaryTokenTruncationAndBounds` | `lexer/lexer_test.go` |
+| `lexer` | `FuzzDecodeBinaryObjectSequenceBounds` | `lexer/lexer_test.go` |
+| `parser` | `FuzzParserArbitraryTokenStreams` | `parser/parser_test.go` |
+| `parser` | `FuzzParserSharedCyclicBOSRootsAcrossTokens` | `parser/parser_test.go` |
+| `parser` | `FuzzParseSourcePublicAPIParity` | `parser/parser_test.go` |
+
+This is a command/declaration consistency check only. It does not constitute execution of the mutation campaign; the status at the top remains pending until all six commands have actual local result records.
