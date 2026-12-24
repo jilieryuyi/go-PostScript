@@ -78,10 +78,6 @@ type Object struct {
 	Kind       Kind
 	Value      any
 	Executable bool
-	// BinaryObjectSequence identifies an executable array originating from a BOS token.
-	BinaryObjectSequence bool
-	// DeferredExecution suppresses BOS's implicit exec when it was scanned inside a procedure.
-	DeferredExecution bool
 	// Identity is a stable token for composite objects whose representation is
 	// otherwise an inline child slice (notably procedures, including empty ones).
 	// Copying an Object preserves this token.
@@ -153,8 +149,6 @@ func convertNode(node parser.Node, depth int, context *conversionContext, sequen
 	result := Object{
 		Executable: node.Executable,
 		Start:      node.Token.Start,
-		BinaryObjectSequence: node.Token.Kind == lexer.BinaryObjectSequence,
-		DeferredExecution:    node.Token.Kind == lexer.BinaryObjectSequence && node.DeferredExecution,
 		End:        node.Token.End,
 	}
 	if node.Kind == parser.ProcedureNode {
