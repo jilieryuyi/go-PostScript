@@ -23089,3 +23089,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse parser/parser_test.go; no production change or new test file.
 - [ ] Await user-reported `go test ./... -json -timeout=300s` on this revision.
 - **Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.**
+
+
+## Increment 3622 — Opaque-payload CRLF fixture correction
+- [x] Diagnose the reported line/column mismatch from the exact byte sequence.
+- [x] Correct the expected location to line 3, column 1 because the trailing LF is distinct from the CRLF inside the opaque payload.
+- [x] Preserve coverage for CRLF split across the payload boundary.
+- [x] Reuse lexer/lexer_test.go; no production change or new test file.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.**
