@@ -11640,3 +11640,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Added `TestTokenStringHighRegularByteConsumesWhitespaceTerminator` to existing `vm/vm_test.go`; no new test file.
 - Validation: pending user-reported focused/full-suite results for this exact revision. Do not infer a pass from the previous checkpoint. CI ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING (80%).**
+
+
+## Increment 3607 — verified
+
+- User reports `go test ./... -json -timeout=300s` passed completely on the high-byte regular-name fix revision. Accepted without rerun.
+- Increment 3607 is VERIFIED / 100%.
+
+## Increment 3608 — exhaustive high-byte domain
+
+- Expanded `TestTokenStringHighRegularByteConsumesWhitespaceTerminator` into subtests for every byte 0xA0–0xFF (96 cases), asserting parsed name bytes, true result, and remainder exactly `tail` after consuming the whitespace terminator.
+- Reused existing `vm/vm_test.go`; no test file added.
+- Validation pending user report for this new revision. CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING (80%).**
