@@ -233,3 +233,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add tests for measured uncovered blocks in the existing package test files until each package reaches exactly 100.0% statement coverage.
 - [ ] Run all six Tier-1 mutation fuzz campaigns sequentially on one clean, immutable `main` revision.
 - **Progress: 3/6 (50%).** This increment records the user-reported test pass only; no independent coverage or fuzz result is claimed. CI results ignored.
+
+
+## Increment 3699 — main revision and executable-test capability revalidation
+- [x] Confirmed repository default branch is `main` and inspected its current HEAD: `b3fc0deb963c722860df7f1355138ed18ba4b546`.
+- [x] Reconciled the plan/status history: the status file already records increments 3697–3698; this plan file's detailed increment list had stopped at 3696. This entry restores the shared sequence without rewriting historical records.
+- [x] Re-tested direct Git access from the execution container with `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main`; it fails because this runtime cannot resolve `github.com`.
+- [x] Confirmed GitHub API text operations remain available, but they do not provide a runnable checkout or execute Go commands. No CI data was consulted.
+- [ ] Obtain an executable checkout of this exact `main` revision and run `./coverage.sh`; record measured lexer/object/parser/vm percentages and uncovered source blocks.
+- [ ] Add evidence-driven tests only to existing module test files and reach exactly 100.0% statement coverage in all four language packages.
+- [ ] Execute all six Tier-1 mutation campaigns on one clean, immutable `main` revision; preserve generated corpus files.
+- **Progress: 4/7 (57%). Status: MAIN AND EXECUTION BLOCKER REVALIDATED; COVERAGE-DRIVEN TESTING AND MUTATION CAMPAIGNS BLOCKED ON A RUNNABLE CHECKOUT.**
+- No production or test source was changed; no coverage percentage or independent Go test/fuzz result is claimed. CI ignored.
