@@ -23278,3 +23278,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Re-audit all three composite scanner regressions for `lexer.Position.Offset` comparisons; no direct `Position`-to-`int` comparisons remain in these functions.
 - [ ] Await fresh user-reported `go test ./... -json -timeout=300s` for the latest main commit; CI ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 98%.**
+
+
+## Increment 3647 — VM scanner lexical delimiter isolation
+- [x] Verify literal-string contents containing `]`, `}`, `>>`, `[`, `{`, and `<<` do not alter composite nesting.
+- [x] Verify hex-string payload bytes representing composite delimiters are treated as string data.
+- [x] Verify comment contents containing all composite delimiter spellings are ignored by nesting tracking, including when combined with a literal string.
+- [x] Assert exact token kinds and synthetic EOF boundary before trailing input.
+- [x] Reuse `vm/vm_test.go`; no new test file and no production change.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` for the latest main revision; CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
