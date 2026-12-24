@@ -14379,3 +14379,15 @@
 - Expanded the existing `TestTokenOperatorScansOnePostScriptObject` table with closing parenthesis and angle-bracket consumption cases, and opening angle bracket, array, procedure, literal-name and comment delimiter preservation cases.
 - Kept coverage in `vm/vm_test.go`; no new test file.
 - Validation pending user-reported test results. CI ignored.
+
+
+## 2026-12-24 — Increment 3609 string-token delimiter matrix verified
+
+- User reports `go test ./... -json -timeout=300s` passed completely for the ASCII delimiter boundary cases. Accepted without duplicate execution.
+- Increment 3609 VERIFIED / 100%. CI ignored.
+
+## 2026-12-24 — Increment 3610 Binary Token prefix byte-domain matrix
+
+- Added exhaustive first-byte classification checks over 0x00–0xFF for `hasBinaryTokenPrefix`; only 0x80–0x9F should classify as Binary Token introducers.
+- Added prefix skipping cases for whitespace and comments, including Form Feed, and verified that an ordinary high byte after a comment is not binary.
+- Existing `vm/vm_test.go` reused. Validation pending user report. CI ignored.
