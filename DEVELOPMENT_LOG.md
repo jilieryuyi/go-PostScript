@@ -15206,3 +15206,11 @@ The initial inventory note overstated the object package production-file count. 
 - Re-read `fuzz-tier1.sh`: six named targets are preflighted, then run sequentially for 30 seconds each on one clean immutable `main` revision; generated fuzz corpus is preserved.
 - Retried shallow clone from the shell. It failed before checkout because `github.com` DNS resolution is unavailable. Go 1.23.2 is installed, but the runtime has no repository checkout or module root.
 - No production/test changes. No Go test, coverage, or fuzz command was executed. CI results ignored; no coverage percentage inferred.
+
+
+## 2026-12-25 — Increment 3719: latest-main test-layout verification and execution retry
+- Re-read current `main`: `d2ea2101ce335025e491f35408943b4395415b47`.
+- Re-read the complete recursive Git tree (2,920 entries, not truncated) and verified the seven existing test files across Lexer/Object/Parser/VM. No new test files are needed; future tests remain grouped in those files.
+- Retried shallow clone from the execution container. Git failed before checkout with `Could not resolve host: github.com`; the chained `go test ./... -json -timeout=300s` did not execute.
+- Coverage percentages remain unmeasured. The next code changes must be driven by actual `./coverage.sh` output; no speculative tests or production edits were made.
+- Six Tier-1 mutation fuzz campaigns remain pending. No CI results used.
