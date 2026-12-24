@@ -97,6 +97,7 @@ Implementation/test references below are verified against the current main-branc
 | MIX-02 | Opaque binary payload must not be rescanned as ASCII or another binary token | `advanceOpaque`; payload-isolation and source-position tests | tested |
 | MIX-03 | System-name resolver replacement, unresolved fallback and callback failure behavior | `SystemNameResolver, ParseSourceWithSystemNameResolver`; resolver tests in existing lexer/parser suites | tested; resolver remains optional by API contract |
 | MIX-04 | Public ParseSource parity, lexical-error identity and no partial Program on failure | `parser.ParseSource`; public API parity tests and fuzz seeds in `parser/parser_test.go` | tested |
+| MIX-05 | File-form `token` scanner preserves the same PostScript name bytes as Lexer/ParseSource; `#xx` is not decoded as a PDF name escape | `vm/operator.go:operatorFileToken, scanFileToken`; `vm/vm_test.go:TestTokenOperatorFileFormConsumesAndPreservesPLRMDelimiters` | fix committed in Increment 3566; user local full-suite validation pending |
 | CORPUS-01 | Public-domain real ASCII PS/EPS corpus, provenance and parser assertions | `testdata/postscript/doretree.ps`, `testdata/postscript/test-simple.eps`; corpus README and parser tests | tested for available ASCII corpus |
 | CORPUS-02 | Native external mixed ASCII/Binary Token document corpus | `lcd_binary.ps` (52-byte native mixed ASCII + type-146 binary-token sample; provenance recorded in corpus docs) | tested sample exists; broader independent corpus still desirable |
 | CORPUS-03 | Native external BOS-containing LanguageLevel 2/3 document | No qualifying external sample identified; synthetic fixtures are not counted | open-evidence; Increment 3563 completed provenance-aware search pass; no qualifying sample found |
@@ -119,7 +120,7 @@ Implementation/test references below are verified against the current main-branc
 - Stable traceability IDs are now assigned across ASCII, Parser, Binary Token, BOS, mixed-stream/API, corpus and cross-implementation reference-vector requirements.
 - Existing source/test evidence was reconciled with the detailed matrix; no confirmed missing ASCII lexical production, structural Parser rule, standard Binary Token form, or BOS record rule was found that justifies speculative production/test changes in Increment 3496.
 - The principal parser-language evidence gaps remain **native external BOS corpus** and **broader real-world mixed-encoding corpus**. A machine-readable corpus manifest is now present; its integrity test awaits local full-suite feedback.
-- The matrix has **65 in-scope traceability rows** in sections A–E (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 4, corpus 4, reference vectors 2, robustness 1); this is an audit index count, not a claimed conformance percentage. Rows may be decomposed further if PLRM table-level re-review discovers a distinct untracked constraint.
+- The matrix has **65 in-scope traceability rows** in sections A–E (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 5, corpus 4, reference vectors 2, robustness 1); this is an audit index count, not a claimed conformance percentage. Rows may be decomposed further if PLRM table-level re-review discovers a distinct untracked constraint.
 - No language parsing percentage is claimed. Conformance promotion requires final PLRM cross-check, evidence closure, and P8 acceptance.
 - No test files were added. Continue placing Lexer cases in `lexer/lexer_test.go` and Parser cases in `parser/parser_test.go`.
 
@@ -446,3 +447,12 @@ Result: PLRM §3.14.2 semantic-context coverage is VERIFIED by static test-to-re
 - PLRM Third Edition §3.2.2 defines regular characters as all bytes other than whitespace and delimiters; `#` is not a PostScript name escape introducer. The `#xx` decoding convention belongs to PDF name syntax and must not be imported into PostScript.
 - `#` is an ordinary name character. Radix-number notation uses `base#digits` only when the complete token satisfies PostScript numeric grammar; otherwise the spelling remains an ordinary executable/literal name as appropriate.
 - Corrected ASCII-10's requirement and regression mapping. The current scanner's verbatim name handling is consistent with the PostScript grammar; no production fix is indicated.
+
+
+### Increment 3566 — file-token name parity correction (validation pending)
+
+- Removed the VM-only `decodeFileTokenName` transformation. PostScript file-form `token` now preserves `#xx` as ordinary name bytes, matching Lexer and PLRM §3.2.2; no PDF-style decoding is applied.
+- Updated the existing `TestTokenOperatorFileFormConsumesAndPreservesPLRMDelimiters` table to assert literal `/A#20B` yields `A#20B` and executable `A#20B` yields `A#20B`.
+- Added MIX-05 to track file-form token lexical parity. This is scanner/parser integration evidence; VM stack effects remain outside the parsing denominator.
+- Production commit: c96168849c518aa0a82bc7e7d0d24606b790c7f6. Test commit: fcc85bbdeb0d8022cd2207c75712fec902bcc8be.
+- User local full-suite validation is pending for these two commits; the earlier reported pass predates this change.
