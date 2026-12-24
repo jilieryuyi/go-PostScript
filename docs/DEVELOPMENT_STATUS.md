@@ -10991,3 +10991,15 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Validation: awaiting user-reported local full-suite result. CI ignored.
 - Remaining language-level gates unchanged: native external BOS document evidence, sustained six-target fuzz campaign, and final clause-by-clause conformance closure across 66 stable requirement IDs.
 - **Status: IMPLEMENTED / VALIDATION PENDING (90%).**
+
+
+## Increment 3653 — VERIFIED / 100%
+- User-reported cumulative `go test ./... -json -timeout=300s` success accepted for the empty/nested empty dictionary regression in existing `parser/parser_test.go`.
+- No production changes or new test files. CI ignored.
+
+## Increment 3654 — IMPLEMENTED / VALIDATION PENDING (90%)
+- Extended `TestLexStringOctalEscapeConsumesAtMostThreeDigits` in existing `lexer/lexer_test.go`.
+- Added non-octal suffix cases (8/9), 7779 consumption boundary, and 400 byte-conversion boundary.
+- No production changes or new test files.
+- Plan: `docs/plans/2026-12-25-lexer-octal-escape-digit-boundaries-increment-3654.md`.
+- Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
