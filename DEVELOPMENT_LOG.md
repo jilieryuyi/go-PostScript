@@ -14100,3 +14100,11 @@
 - Added `TestLexDecimalRealFloat64OverflowMidpoint` to ensure the direct decimal-real conversion path is checked independently of decimal-integer promotion. Cases cover both signs at one integer below, exactly at, and one integer above the finite-to-infinity rounding midpoint.
 - Verified in test assertions the numeric grammar classification, conversion success/failure and exact IEEE-754 bits, Lexer token kind/source span, following token preservation, and positioned range diagnostics.
 - Test commit: `52a10f7e417976708567c732f408dcfe6d6a4200`. Reused `lexer/lexer_test.go`; no production changes or new test files. Await local full-suite feedback; CI ignored.
+
+
+## 2026-12-24 — Increment 3557 verified; Increment 3558 byte-dispatch audit
+- Marked Increment 3557 VERIFIED from the user's latest-main full-suite pass; no test rerun.
+- Audited the top-level Lexer dispatch. Existing focused tests covered many byte classes, but there was no single exhaustive first-byte matrix across the complete 0..255 domain.
+- Added `TestLexTopLevelByteDispatchExhaustive`: each byte is tested as the first source byte, with expected behavior for all six PostScript whitespace bytes, opening/closing delimiters, slash names, comments, regular name bytes (including high bytes outside the binary-introducer range), and every binary-token introducer in truncated form.
+- Corrected the matrix to treat `]` and `}` as valid closing tokens and to omit payload bytes for truncated binary forms. No production defect or production change; no new test file.
+- Test commits: `e3b012d111becde5f079cadbf41d5f42ba95e76e`, `e7098cf7a8c4c61193b50959c9adaa77d9fb8508`. Await local full-suite validation; CI ignored.
