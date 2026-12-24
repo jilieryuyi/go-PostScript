@@ -10467,3 +10467,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
 - Code commit: `caf7b8619324a38deb180354fcb3d197e96673bd`.
 - Plan: `docs/plans/2026-12-24-bos-array-offset-byte-lanes-increment-3526.md`.
+
+
+## User validation acceptance — Increment 3525
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed in full.
+- [x] Accept Increment 3525 (BOS character-data offset byte lanes) as locally validated.
+- [x] No test rerun; CI results ignored.
