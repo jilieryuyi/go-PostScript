@@ -2820,6 +2820,39 @@ func TestLexHomogeneousNumberArrayRejectsReservedRepresentations(t *testing.T) {
 	}
 }
 
+func TestLexHomogeneousNumberArrayRejectsEveryUnassignedRepresentation(t *testing.T) {
+	// PLRM Table 3.13 assigns 0–49 and 128–177. Every other selector
+	// byte must fail, including gaps between the assigned ranges.
+	for rep := 0; rep <= 255; rep++ {
+		if (rep <= 49) || (rep >= 128 && rep <= 177) {
+			continue
+		}
+		source := []byte{149, byte(rep), 0, 0}
+
+		nextLexer := New(source)
+		_, nextErr := nextLexer.Next()
+		var nextLexErr *LexError
+		if !errors.As(nextErr, &nextLexErr) ||
+			!strings.Contains(nextLexErr.Message, fmt.Sprintf("invalid homogeneous-array representation %d", rep)) {
+			t.Fatalf("representation %d Next() error = %v, want invalid representation LexError", rep, nextErr)
+		}
+		if nextLexer.off != 4 {
+			t.Errorf("representation %d Next() offset = %d, want 4 after selector/count header", rep, nextLexer.off)
+		}
+
+		allLexer := New(source)
+		allTokens, allErr := allLexer.All()
+		var allLexErr *LexError
+		if allTokens != nil || !errors.As(allErr, &allLexErr) ||
+			allLexErr.Message != nextLexErr.Message || allLexErr.Position != nextLexErr.Position {
+			t.Errorf("representation %d All() = %#v / %v, want nil and same LexError as Next()", rep, allTokens, allErr)
+		}
+		if allLexer.off != nextLexer.off {
+			t.Errorf("representation %d All() offset = %d, Next() offset = %d", rep, allLexer.off, nextLexer.off)
+		}
+	}
+}
+
 func TestLexHomogeneousNumberArrayZeroLengthAndTrailingToken(t *testing.T) {
 	source := []byte{149, 0, 0, 0, '7'}
 	tokens, err := New(source).All()
