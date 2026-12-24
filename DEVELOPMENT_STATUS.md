@@ -11678,3 +11678,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Added whitespace/comment skipping cases, including Form Feed termination and ordinary high-byte names.
 - Tests remain in existing `vm/vm_test.go`; no new file. Validation pending user report. CI ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING (80%).**
+
+
+## Increment 3616 — Invalid homogeneous-array header boundary regression
+- Status: IMPLEMENTED / 90%; awaiting local validation feedback.
+- Fixed the regression expectation: an unsupported type-149 representation is rejected after its representation byte, so the two count bytes remain unread.
+- Retained the complete fixture for direct `parseOneTokenSource` rejection and asserted the exact unread suffix from file-form `token`.
+- Reused `vm/vm_test.go`; no production change and no new test file.
+- Plan: `docs/plans/2026-12-24-vm-invalid-homogeneous-array-header-boundary-increment-3616.md`.
+- CI results intentionally ignored.
