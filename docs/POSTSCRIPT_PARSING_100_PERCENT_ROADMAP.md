@@ -182,3 +182,8 @@
 - 1,024 combinations in existing Lexer test file; no production changes.
 - Code commit: `e923cd4f8a8211c33ba12fafbccefd0a5f367cb9`.
 - Validation pending. Overall LanguageLevel 3 parsing conformance remains unaccepted; external corpus and P5–P8 evidence gaps remain open.
+
+
+## 2026-12-24 — Validation status correction
+- Increment 3514's post-correction retest repeated the same 16 failures. Its previous VERIFIED label is withdrawn until a test run is confirmed against main including fixture correction `903d14d500e4124eab707c5bf40db22a2a63be7d`.
+- Increment 3514 remains validation-pending; do not count it as accepted evidence yet.
