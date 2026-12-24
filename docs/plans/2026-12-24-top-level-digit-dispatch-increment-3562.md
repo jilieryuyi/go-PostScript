@@ -12,6 +12,12 @@ The test's default branch assumed every non-delimiter, non-whitespace byte was a
 - Do not change production code; behavior was already correct.
 - Keep the test in lexer/lexer_test.go; no new test file.
 
+
+## Follow-up: greater-than prefix case
+- The initial four-byte greater-than input represented two adjacent valid >> tokens, so expecting an error on the second call was incorrect.
+- Changed the input to three greater-than bytes, preserving the intended check: first token >>, then standalone > error.
+- The reported digit failures still show the old Name oracle; current main already contains the explicit digit-as-Integer branch. Verify local checkout includes commit cc501cc06aac1b2bc1f118a45d249089922bf1ad.
+
 ## Acceptance
 - [x] Failure domain classified.
 - [x] Lexer implementation semantics inspected.
@@ -24,4 +30,4 @@ The test's default branch assumed every non-delimiter, non-whitespace byte was a
 ## Status
 FIX COMMITTED / LOCAL VALIDATION PENDING.
 
-Commit: cc501cc06aac1b2bc1f118a45d249089922bf1ad.
+Commits: cc501cc06aac1b2bc1f118a45d249089922bf1ad; b3d59fccf31f95e2bc7010d65c8b97a225bc83b8.
