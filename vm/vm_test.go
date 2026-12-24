@@ -90124,8 +90124,12 @@ func TestUnaryAndBinaryMathRejectNonFiniteRealOperandsAsRangeCheck(t *testing.T)
 			}
 			for index, want := range test.operands {
 				got, err := context.OperandStack.At(index)
-				if err != nil || got.Kind != object.RealKind || got.Value != want {
+				if err != nil || got.Kind != object.RealKind {
 					t.Fatalf("%s failure operand = %#v, %v; want real %v", test.operator, got, err, want)
+				}
+				gotValue, ok := got.Value.(float64)
+				if !ok || (math.IsNaN(want) && !math.IsNaN(gotValue)) || (!math.IsNaN(want) && gotValue != want) {
+					t.Fatalf("%s failure operand = %#v; want real %v", test.operator, got, want)
 				}
 			}
 		})
