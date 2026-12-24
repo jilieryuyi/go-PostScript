@@ -90946,6 +90946,9 @@ func TestScanOneTokenIgnoresCompositeDelimitersInsideStringsAndComments(t *testi
 			source: "[ % ] } >> [ { <<\f 1 ] trailing",
 		},
 		{
+			name:   "consecutive_comments_with_mixed_terminators",
+			source: "[ % ] } >> [ { <<\\r% } ] << [ \\n% >> } { [ \\f 1 ] trailing",
+		{
 			name:   "string_and_comment",
 			source: "[ (>> << ] } {) % ] } >> [ { <<\n 1 ] trailing",
 		},
