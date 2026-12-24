@@ -19,4 +19,4 @@ Strengthen PLRM ASCII85 whitespace evidence with a deterministic positional matr
 ## Status
 IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 85%.
 
-Code commit: `526bb2f63bb580bfc61f753354831c5ff803896c`.
+Initial test commit: `526bb2f63bb580bfc61f753354831c5ff803896c`.\nRune-literal correction commit: `b8543bc08de95414acda38878f68d21b5d94a7b4`.
