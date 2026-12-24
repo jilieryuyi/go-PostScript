@@ -10464,5 +10464,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 3459 — IMPLEMENTED / STATIC FIXTURE RECONSTRUCTION PASSED / VALIDATION PENDING / 90%
 - 主 VM Forall/Stop 回归文件中 284 个重复测试提取公共 helper；284 个原有测试名称和独立入口保留，另 158 个其他测试未改动。
 - 提取 510 项共享源数组，299 个稀疏索引覆盖值完整重建所有 284 组原始数组，静态逐项核验全部一致。
-- 主回归文件由 3,923,019 bytes 缩减至 2,032,882 bytes，减少 48.18%。未新增文件、未修改生产代码。
+- 主回归文件由 3,923,019 bytes 缩减至 2,000,111 bytes，减少 49.02%。未新增文件、未修改生产代码。
 - 尚未运行 Go 测试；等待用户反馈。CI 忽略。
