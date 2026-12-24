@@ -76,3 +76,12 @@ The existing `FuzzLexerBinaryTokenTruncationAndBounds` now checks all 32 introdu
 ## Latest-source diagnostic fingerprint — Increment 3595
 
 The current `main` version of `FuzzDecodeBinaryObjectSequenceBounds` reports failures using the diagnostic prefix `multi-object root reserved-byte invariant:` and includes `type`, `topCount`, `headerSize`, `payloadLen`, `firstReservedByte`, `sequence`, and `error`. A run that still reports the older text `multi-object root with nonzero first-record reserved byte:` is not executing the Increment 3594 test source. Before any further decoder edits, capture the local HEAD and verify the checked-out test file contains the new diagnostic and direct regression `TestDecodeBinaryObjectSequenceRejectsMultiObjectFirstRecordReservedByte`.
+
+
+## Full-suite checkpoint — Increment 3598
+
+The user reports `go test ./... -json -timeout=300s` passed on current `main`. This confirms the ordinary test suite and all registered fuzz seeds, including the four BOS reserved-byte cases. It is not evidence that the mutation-driven Tier-1 campaigns have run.
+
+## Next execution — Increment 3599
+
+Run the six Tier-1 fuzz commands above sequentially on one exact main revision. Record the exact commit, Go version, GOOS/GOARCH, elapsed time, executions/sec, total executions and corpus findings for each target. Keep ROBUST-01 open until all six results are clean on that same revision and every discovered failure has a deterministic regression. CI is not an acceptance signal.
