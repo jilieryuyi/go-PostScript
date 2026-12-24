@@ -322,3 +322,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute all six Tier-1 mutation campaigns on one clean, immutable main revision and preserve discovered corpus inputs.
 - **Progress: 3/6 (50%). Status: SOURCE/PLAN/GATE AUDIT COMPLETE; COVERAGE-DRIVEN TEST WORK AND MUTATION FUZZ REMAIN BLOCKED ON A RUNNABLE CHECKOUT.**
 - Execution boundary: this runtime has no repository checkout; the GitHub connector can inspect and update text files but cannot execute Go commands or materialize an executable checkout. No local test, coverage, or fuzz result is claimed. The latest previously user-reported full-suite pass remains a regression checkpoint only. CI ignored.
+
+
+
+## Increment 3707 — executable-checkout recovery attempt
+- [x] Revalidated that `main` remains at `4b4de2e6ebac089731bb845acd0a1c91949e5d6b` after Increment 3706.
+- [x] Rechecked repository metadata and the current coverage acceptance contract; the four independent package gates remain unchanged.
+- [x] Searched the available connected tools for a repository shell/command runner; none is available.
+- [x] Attempted to retrieve the main-branch source archive for local execution; the archive endpoint was inaccessible in the available retrieval path.
+- [ ] Obtain the source checkout through an execution-capable environment; run `./coverage.sh` and record the exact four package totals and uncovered blocks.
+- [ ] Add measured-gap cases to existing package test files only; verify lexer/object/parser/vm at 100.0% each.
+- [ ] Run all six Tier-1 mutation campaigns on one clean immutable main revision.
+- **Progress: 4/7 (57%).** Checkout-recovery investigation advanced, but no executable source tree is available; runtime coverage/test/fuzz work remains pending. No source/test edits or coverage claims. CI ignored.
