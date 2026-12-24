@@ -90922,6 +90922,14 @@ func TestScanOneTokenIgnoresCompositeDelimitersInsideStringsAndComments(t *testi
 			source: "[ <5D7D3E3E5B7B3C3C> 1 ] trailing",
 		},
 		{
+			name:   "escaped_literal_delimiters",
+			source: "[ (escaped \\) \\] \\} \\> \\[ \\{ \\<) 1 ] trailing",
+		},
+		{
+			name:   "ascii85_string_delimiters",
+			source: "[ <~>p+P<5!C)n+F>4n49~> 1 ] trailing",
+		},
+		{
 			name:   "comment",
 			source: "[ % ] } >> [ { <<\n 1 ] trailing",
 		},
