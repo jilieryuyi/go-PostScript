@@ -14391,3 +14391,12 @@
 - Added exhaustive first-byte classification checks over 0x00–0xFF for `hasBinaryTokenPrefix`; only 0x80–0x9F should classify as Binary Token introducers.
 - Added prefix skipping cases for whitespace and comments, including Form Feed, and verified that an ordinary high byte after a comment is not binary.
 - Existing `vm/vm_test.go` reused. Validation pending user report. CI ignored.
+
+
+## 2026-12-24 — Increment 3611: file-token high-byte name boundary
+
+- Found a remaining Lexer/file-token parity defect while completing Increment 3610: `isCompositeOrStringStart` classified every byte >= 0x80 as a composite/binary start. Under PLRM §3.2, only 0x80–0x9F are Binary Token introducers; 0xA0–0xFF are regular name bytes.
+- As a result, file-form `token` returned a high-byte name without consuming its terminating whitespace, unlike the core Lexer and string-form `token`.
+- Narrowed the classification to 0x80–0x9F and added a 96-value regression matrix in existing `vm/vm_test.go`. Each case verifies the exact one-byte name and reads the underlying file to prove the separating whitespace was consumed.
+- No new test file. Local test validation pending user report; CI ignored.
+- Increment 3610's string-form prefix matrix remains covered; this increment closes the corresponding file-form classification gap.
