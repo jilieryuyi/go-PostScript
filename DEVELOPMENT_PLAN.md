@@ -57,3 +57,14 @@ CI is explicitly excluded from all acceptance and progress calculations.
 - Environment evidence: Go `go1.23.2 linux/amd64` is installed, but no repository checkout is mounted and `github.com` DNS resolution is unavailable. GitHub source access is currently text/API-only, so this session cannot honestly execute Go tests, coverage, or mutation fuzzing. No numeric coverage is inferred and no speculative test/source changes are made.
 
 CI results remain explicitly excluded.
+
+
+## Increment 3682 — full-suite regression checkpoint and coverage continuation
+- [x] Reconfirm current `main` HEAD: `c0ca850172fdece0f5c2c56ecda23bf95667ae9a`.
+- [x] Reconfirm the existing consolidated package test layout for lexer, object, parser, and vm; do not add redundant test files.
+- [x] Record the user's report that `go test ./... -json -timeout=300s` completed with all tests passing (2026-12-25). This is a user-reported regression result, not an independently executed result in this runtime.
+- [ ] Obtain an executable checkout of this exact main revision and run `./coverage.sh`; capture measured coverage totals and uncovered source blocks for all four language packages.
+- [ ] Add focused tests only to existing package test files, driven by measured uncovered blocks, then re-run the coverage gate.
+- [ ] Execute and record the six Tier-1 mutation campaigns on one immutable main revision.
+- **Progress: 3/6 (50%). Status: REGRESSION CHECKPOINT RECORDED; MEASURED COVERAGE AND MUTATION CAMPAIGNS STILL PENDING.**
+- Environment constraint unchanged: Go `go1.23.2 linux/amd64` is installed, but this runtime has no repository checkout and cannot resolve `github.com`; GitHub connector supports source text/API operations but no local Go command execution. No numeric coverage is inferred and no CI result is used.
