@@ -14733,3 +14733,10 @@
 - User reports `go test ./... -json -timeout=300s` passed completely; marked Increment 3647 VERIFIED / 100%.
 - Extended the scanner lexical-isolation table with escaped literal-string delimiter cases and an ASCII85 string containing delimiter-like punctuation.
 - Increment 3648 is IMPLEMENTED / VALIDATION PENDING / 90%; awaiting user-reported full-suite validation. CI ignored.
+
+
+## 2026-12-24 — Increment 3649: comment terminator matrix in composite scanner
+- Extended the existing scanner delimiter-isolation table to cover PostScript comment termination by CR, CRLF, and Form Feed; LF was already covered.
+- Delimiter-looking content remains inside each comment; assertions verify the following array tokens and EOF byte boundary.
+- Reused `vm/vm_test.go`; no production change or new test file.
+- Increment 3649 is IMPLEMENTED / VALIDATION PENDING / 90%; await user-reported `go test ./... -json -timeout=300s`. CI ignored.
