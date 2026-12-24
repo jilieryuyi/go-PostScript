@@ -23236,3 +23236,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] User reports `go test ./... -json -timeout=300s` passed completely on current main; CI ignored.
 - Plan archive: docs/plans/2026-12-24-vm-mixed-composite-nesting-orders-increment-3644.md.
 - **Status: VERIFIED / 100%.**
+
+
+## Increment 3645 — VM deep mixed composite nesting boundaries
+- [x] Cover nesting depths 1, 2, 3, 8, 32, 128, and 512 across Array, Procedure, and Dictionary.
+- [x] Verify repeated and alternating delimiter kinds, exact token sequence, and boundary EOF.
+- [x] Verify trailing input remains outside the scanned object.
+- [x] Reuse `vm/vm_test.go`; no production change and no new test file.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
+- Plan archive: docs/plans/2026-12-24-vm-deep-mixed-composite-nesting-increment-3645.md.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
