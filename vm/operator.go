@@ -4459,6 +4459,9 @@ func binaryNumericMathOperator(c *ExecutionContext, operator string) error {
 			result += 360
 		}
 	case "exp":
+		if left == 0 && right < 0 {
+			return postScriptLanguageError(ErrUndefinedResult, "vm: exp domain error")
+		}
 		result = math.Pow(left, right)
 	default:
 		return fmt.Errorf("vm: unsupported binary numeric operator %q", operator)
