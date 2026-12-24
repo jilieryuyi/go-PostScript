@@ -10092,3 +10092,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 用户反馈 `go test ./... -count=1 -v -timeout 300s` 已全部通过。
 - 据此验收 Increment 3517 普通头部对象数量域、3518 扩展头部对象数量域、3519 普通头部总长度域。
 - 未重复执行测试；CI 结果忽略。
+
+
+## 2026-12-24 — Increment 3521 BOS record type/executable byte domain
+- 新增 BOS 对象记录首字节穷举测试，覆盖全部 256 个值（7 位类型码 + Executable 位）及四种 BOS 编码，共 1,024 组合。
+- 验证支持的对象类型、Executable 属性解码、未定义类型拒绝，以及错误位置和 cursor 回滚。
+- 复用 `lexer/lexer_test.go`，无生产代码变更、无新测试文件。本轮未运行 Go 测试，等待用户本地全量测试反馈；忽略 CI。
+- 状态：实现及静态审查完成，验证待反馈，85%。
+- 提交：`dd327576a532342ee3d390a802d11cd4c21d2b09`。
+- 计划：`docs/plans/2026-12-24-bos-record-type-byte-domain-increment-3521.md`。
