@@ -11916,3 +11916,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - User reports `go test ./... -json -timeout=300s` passed completely on current main.
 - Increment 3642 (all 256 lexer.Kind composite opener/closer classification values) and Increment 3643 (all six mismatched composite delimiter pairs with file/operand atomicity checks) are marked VERIFIED / 100%.
 - CI results are ignored.
+
+
+## Increment 3644 — VM mixed composite nesting order matrix
+- Added exhaustive permutation coverage for all six nesting orders of Array, Procedure, and Dictionary in `scanOneToken`.
+- Verifies expected opener/closer token order and that synthetic EOF is positioned exactly at the composite boundary, leaving trailing input outside the scanned object.
+- Reused existing `vm/vm_test.go`; no production change and no new test file.
+- Plan: docs/plans/2026-12-24-vm-mixed-composite-nesting-orders-increment-3644.md.
+- Await user-reported full-suite validation; CI ignored.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
