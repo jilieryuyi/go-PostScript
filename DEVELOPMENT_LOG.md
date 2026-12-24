@@ -13814,3 +13814,10 @@
 - 用户再次报告相同 BOS 对象断言失败；输出可见字段仍为 type 1、non-executable、length 0、value 42。
 - main 上前次比较条件与可见字段相符，因此将 Value 改为显式 int64 类型断言，并扩充错误输出以显示动态类型及各字段；提交 57a2ad514717bbcfd703f2f2575696c55490b7d0。
 - 等待用户本地重新执行后的增强诊断输出；不重跑，不参考 CI。
+
+
+## 2026-12-24 — Increment 3499 PLRM BOS 字段审计
+- 对照 PLRM Third Edition §3.14.2 / Table 3.27 复核 BOS 记录字段规则。
+- 确认顶层对象第二字节是 printobject/writeobject 的 sequence tag；只有 subsidiary object 的第二字节必须为 0。当前解码器和既有回归测试符合该规则。
+- 在 docs/POSTSCRIPT_PARSING_REQUIREMENTS.md 新增 BOS-11；提交 deb21d7441ac1c770127b07a6d7faaa1b76652d2；计划提交 a1aac9e8463cd8d138adb55643b930e435f3442c。
+- 继续逐表审计其他语言编码章节；Increment 3498 的增强诊断仍等待用户本地测试结果。
