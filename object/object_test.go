@@ -29521,6 +29521,14 @@ func TestArrayViewForIdentitySharesAccessStateAcrossAliases(t *testing.T) {
 }
 
 func TestArrayViewForIdentityNilAndStandaloneViewsKeepIndependentAccess(t *testing.T) {
+	var nilIdentity *Identity
+	if nilIdentity.Access() != NoAccess {
+		t.Fatalf("nil Identity Access() = %v, want NoAccess", nilIdentity.Access())
+	}
+	if err := nilIdentity.SetAccess(ReadOnly); err == nil {
+		t.Fatal("nil Identity SetAccess(ReadOnly) succeeded, want error")
+	}
+
 	values := []Object{{Kind: IntegerKind, Value: int64(1)}}
 	first, err := ArrayViewForIdentity(values, nil)
 	if err != nil {
