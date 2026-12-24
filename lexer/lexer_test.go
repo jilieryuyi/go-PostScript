@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"strconv"
 )
 
 func TestLexerNilReceiverReturnsLexicalError(t *testing.T) {
@@ -18198,5 +18199,88 @@ func TestLexRadixLeadingZeroPaddingPreservesUint64Boundaries(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+
+// Increment 3554: radix base prefixes may contain arbitrary leading zeroes
+// without changing the base or overflowing an intermediate machine integer.
+func TestParseRadixBaseLeadingZeroPrefixes(t *testing.T) {
+	for _, base := range []int{2, 3, 8, 10, 16, 35, 36} {
+		for _, width := range []int{0, 1, 17, 64, 1024} {
+			prefix := strings.Repeat("0", width) + strconv.Itoa(base)
+			source := prefix + "#1"
+			t.Run(fmt.Sprintf("base-%d/zeroes-%d", base, width), func(t *testing.T) {
+				gotBase, ok := parseRadixBase(prefix)
+				if !ok || gotBase != base {
+					t.Fatalf("parseRadixBase(%q) = (%d, %v), want (%d, true)", prefix, gotBase, ok, base)
+				}
+				if !numericSyntax(source) {
+					t.Fatalf("numericSyntax(%q) = false, want true", source)
+				}
+				got, ok := parseNumber(source)
+				if !ok || got != int64(1) {
+					t.Fatalf("parseNumber(%q) = (%#v, %v), want (int64(1), true)", source, got, ok)
+				}
+				tokens, err := New([]byte(source)).All()
+				if err != nil {
+					t.Fatalf("All(%q): %v", source, err)
+				}
+				if len(tokens) != 2 || tokens[0].Kind != Integer || tokens[0].Value != int64(1) ||
+					tokens[0].Text != source || tokens[0].Start.Offset != 0 ||
+					tokens[0].End.Offset != len(source) || tokens[1].Kind != EOF {
+					t.Fatalf("tokens = %#v, want exact Integer(1) token and EOF", tokens)
+				}
+			})
+		}
+	}
+}
+
+func TestParseRadixBaseRejectsInvalidAndOutOfRangePrefixes(t *testing.T) {
+	invalid := []string{
+		"", "+2", "-2", " 2", "2 ", "2a", "#2",
+		"0", "00", "0001", "37", "999999999999999999999999999999999999999999999999999999999999999999999",
+	}
+	for _, prefix := range invalid {
+		t.Run(fmt.Sprintf("prefix-%q", prefix), func(t *testing.T) {
+			if base, ok := parseRadixBase(prefix); ok {
+				t.Fatalf("parseRadixBase(%q) = (%d, true), want rejection", prefix, base)
+			}
+			source := prefix + "#1"
+			if numericSyntax(source) {
+				t.Fatalf("numericSyntax(%q) = true, want false", source)
+			}
+			if value, ok := parseNumber(source); ok {
+				t.Fatalf("parseNumber(%q) = (%#v, true), want rejection", source, value)
+			}
+			tokens, err := New([]byte(source)).All()
+			if err != nil {
+				t.Fatalf("malformed radix-like name %q: %v", source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Value != source ||
+				tokens[0].Text != source || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want complete executable Name(%q) and EOF", tokens, source)
+			}
+		})
+	}
+}
+
+func TestZeroPaddedRadixPrefixStillReportsValueOverflow(t *testing.T) {
+	prefix := strings.Repeat("0", 1024) + "2"
+	source := prefix + "#" + strings.Repeat("1", 65)
+	if !numericSyntax(source) {
+		t.Fatalf("numericSyntax(%q...) = false, want valid radix syntax", source[:32])
+	}
+	if value, ok := parseNumber(source); ok {
+		t.Fatalf("parseNumber() = (%#v, true), want uint64 range failure", value)
+	}
+	_, err := New([]byte(source)).Next()
+	var lexErr *LexError
+	if !errors.As(err, &lexErr) {
+		t.Fatalf("Next() error = %T (%v), want numeric range LexError", err, err)
+	}
+	if lexErr.Message != "numeric value exceeds implementation range" ||
+		lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+		t.Fatalf("LexError = %+v, want numeric range error at token start", lexErr)
 	}
 }
