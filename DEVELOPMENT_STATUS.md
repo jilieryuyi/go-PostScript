@@ -11974,3 +11974,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Extended `TestScanOneTokenIgnoresCompositeDelimitersInsideStringsAndComments` with escaped literal delimiters and an ASCII85 string payload containing delimiter-like punctuation.
 - Reuses the existing table and token/EOF boundary assertions; no new test file or production code change.
 - Await user-reported full-suite result; CI ignored.
+
+
+## Increment 3649 — IMPLEMENTED / VALIDATION PENDING (90%)
+- Added CR, CRLF, and Form Feed comment-termination cases to `TestScanOneTokenIgnoresCompositeDelimitersInsideStringsAndComments`.
+- Each case embeds misleading composite delimiters in the comment and reuses exact token sequence/EOF boundary assertions.
+- No production code change or new test file; await user-reported full-suite result. CI ignored.
