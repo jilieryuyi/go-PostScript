@@ -13499,3 +13499,12 @@
 - 规划覆盖可信基线、Lexer §3.2、Parser 语法/AST、BOS §3.14、真实 PS/EPS/BOS 样例、Parser→Object→VM 语义交界及最终验证报告。
 - 明确规范特性矩阵、Go statement coverage、真实样例通过率分别报告；不将语句覆盖率等同于语言兼容率。
 - 本增量仅记录规划，未修改生产代码或测试代码；下一步为 Increment 3464 Lexer 规范矩阵基线审计。
+
+
+## 2026-12-24 — Increment 3464：Lexer PLRM §3.2 规范符合性审计
+- 静态审计 lexer/lexer.go、lexer/binary.go 与 lexer/lexer_test.go；确认 Lexer 测试文件包含 319 个顶层测试入口。
+- 建立 PLRM §3.2 词法特性矩阵，归档至 `docs/plans/2026-12-24-lexer-plrm32-conformance-audit-increment-3464.md`。
+- 发现 ASCII `true` / `false` 被 scanWord 直接识别为 Boolean token，与 PLRM 名称查找语义不符；已修复为 executable Name。
+- 更新 Lexer 现有测试及 Parser 端到端复合对象测试；二进制 Boolean token 仍保持 Boolean。
+- 未新增测试文件，未修改 VM 生产代码；本轮未运行 Go 测试，等待用户定向及全量测试反馈。
+- 状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING；下一步为 Increment 3465 Parser 语法与 AST 审计。
