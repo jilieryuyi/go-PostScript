@@ -17552,7 +17552,7 @@ func TestLexASCII85DigitPairDomainExhaustive(t *testing.T) {
 					}
 					source := append([]byte("<~"), encoded...)
 					source = append(source, []byte("~> 11")...)
-					expectedEnd := bytes.LastIndex(source, []byte("~>")) + 2
+					expectedEnd := len(source) - len(" 11")
 					lexer := New(source)
 					token, err := lexer.Next()
 					if tuple > 0xffffffff {
@@ -17619,7 +17619,7 @@ func TestLexASCII85WhitespaceAtEveryTupleDigitBoundaryExhaustive(t *testing.T) {
 					}
 				}
 				source = append(source, []byte("~> 23")...)
-				expectedEnd := bytes.LastIndex(source, []byte("~>")) + 2
+				expectedEnd := len(source) - len(" 23")
 				lexer := New(source)
 				token, err := lexer.Next()
 				if err != nil {
