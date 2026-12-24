@@ -165,3 +165,13 @@ CI results remain explicitly excluded.
 - [ ] Add only measured missing-branch/statement tests to existing package test files, then repeat the full suite.
 - [ ] Run the six Tier-1 fuzz campaigns on one immutable main revision.
 - **Progress: 3/6 (50%). Regression checkpoint reported passing; coverage and fuzz remain unmeasured.**
+
+
+## Increment 3692 — full-suite regression checkpoint and coverage-gate audit
+- [x] Record user-reported `go test ./... -json -timeout=300s` success; this is user-provided execution evidence, not independently reproduced here.
+- [x] Re-read current `coverage.sh`: it runs `go test -count=1 ./...`, then independently runs coverprofiles for ./lexer, ./object, ./parser, and ./vm.
+- [x] Confirm acceptance is exactly `100.0%` statement coverage per package; on failure the script emits functions below 100% and uncovered source ranges.
+- [ ] Run the coverage gate in an executable checkout and record all four measured percentages.
+- [ ] Add tests only for measured uncovered statements in the existing package test files; rerun the full suite and coverage gate.
+- [ ] Run the six Tier-1 fuzz targets against one immutable main revision.
+- **Progress: 3/6 (50%). Full-suite regression is user-reported passing; statement coverage and fuzz remain unmeasured.**
