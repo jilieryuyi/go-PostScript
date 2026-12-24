@@ -11519,5 +11519,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 
 - Added four `FuzzDecodeBinaryObjectSequenceBounds` seeds, one per BOS token type 128–131, for a two-object top-level root whose first record has a nonzero reserved second byte.
 - Added a target invariant requiring the exact `object 0 has non-zero unused tag byte` diagnostic for that malformed shape.
-- Commit: `e60aefbd4de8732a3d931a9b541dc9e30100647e`; fuzz assertion is scoped to valid BOS token types and a top-level count that fits the supplied record area, refined guard `6fd58567119a970d64ba301812448e73b3d2de7f`.
+- Commits: initial seed/invariant `e60aefbd4de8732a3d931a9b541dc9e30100647e`; precondition refinement `6fd58567119a970d64ba301812448e73b3d2de7f`. The assertion is scoped to valid BOS token types and a top-level count that fits the supplied record area.
 - Await user local full-suite feedback. Six Tier-1 mutation campaigns remain unrun and are still required to close ROBUST-01. CI ignored.
