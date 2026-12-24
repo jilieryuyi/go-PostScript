@@ -21420,3 +21420,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户已反馈全量 Go 测试通过；未重复执行，且本增量未改代码。
 - **状态：VERIFIED / STATIC AUDIT COMPLETE / 100%（仅 BOS 静态编码审计范围）。**
 - 下一步：Increment 3467，建立真实 PS/EPS/BOS 样例集及可复现验证流程。
+
+
+## Increment 3467 — 真实 PS / EPS / BOS 样例集
+- [x] 盘点既有 corpus：真实公有领域 DoreTree PS、52-byte 原生混合 ASCII/binary-token PS（hexdump 重建并保留 CC BY-SA attribution）、DoreTree 派生 mixed-token 变体、人工构造 BOS fixtures。
+- [x] 新增固定上游版本的真实公有领域 EPS：testdata/postscript/test-simple.eps（183 bytes，Tex Live source commit 41c7068aea2af2c2684fe08c6d48722a94589e91，上游 blob SHA 10a06d16543b3f94677b838947a99554b391cb0e）。
+- [x] 新增 parser/parser_test.go 中 TestParseSourcePublicDomainSimpleEPSCorpus；只新增既有测试文件内的回归，不新增测试文件、不改生产代码。
+- [x] 更新 testdata/postscript/README.md 记录来源、作者、许可与字节身份。
+- [x] 新增归档 docs/plans/2026-12-24-real-postscript-eps-bos-corpus-increment-3467.md，明确真实样例与 synthetic fixtures 分开统计。
+- [ ] 真实外部 BOS 文件尚未找到；当前计数为 0，不将 synthetic BOS tests 冒充真实样例。
+- [ ] 新增 EPS fixture 和测试提交后尚未收到对应全量 Go 测试反馈；等待用户验证。
+- **状态：IMPLEMENTED / STATIC PROVENANCE CHECK PASSED / VALIDATION PENDING。**
+- 下一步：Increment 3468 寻找可复现且权利清晰的真实 BOS 文件；若无结果，记录缺口并推进真实 PS/EPS 的 Parser→Object→VM 语义交界验证。
