@@ -10213,3 +10213,15 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 将相邻与非相邻双位置测试合并为单一 `TestLexASCII85DigitPairDomainExhaustive`，统一覆盖五位 tuple 的全部 10 组位置对、每组 85×85 值，共 72,250 组合；保留 uint64 独立算术、uint32 溢出、解码字节、token 边界/cursor 及后续 token 连续性断言。
 - 不删减 pairwise 覆盖，不改生产代码，不新增测试文件。
 - 修复提交：`b23bb5fc0c96fa7439cff6b98e84a18f16cd937f`。尚未运行测试，等待用户全量测试反馈；忽略 CI。
+
+
+## 2026-12-24 — Increment 3544 验收
+- 用户反馈修复后的最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过，验收 ASCII85 完整五位 tuple 全部 10 组双位置组合（72,250 cases）。
+- 未重复执行测试；忽略 CI。
+
+## 2026-12-24 — Increment 3545 ASCII85 数字边界空白位置矩阵
+- 新增 60 个确定性用例：六种 PostScript whitespace × 五个 ASCII85 tuple 数字位置 × 数字前/数字后。
+- 使用 `87cUR` 验证解码结果为 `Hello`，并检查原始 token 文本、span/cursor 及后续整数 token 连续性。
+- 复用 `lexer/lexer_test.go`，不改生产代码、不新增测试文件。
+- 状态：实现完成，等待用户本地全量测试反馈；未运行 Go 测试，忽略 CI。
+- 提交：`526bb2f63bb580bfc61f753354831c5ff803896c`。
