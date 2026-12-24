@@ -10724,6 +10724,6 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - add/sub/mul/div 有限实数运算产生无穷结果时分类为 rangecheck；四种操作符的诊断、错误链与 operand 保留回归通过。
 
 ## Increment 3493 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%
-- unaryNumericOperator 与 binaryNumericMathOperator 的 NaN/Inf 实数操作数计划分类为 ErrRangeCheck；保留既有错误文本。
-- 既有 vm/vm_test.go 计划增加 sqrt、atan、exp 三种非有限实数操作数回归，验证错误链、错误名、诊断及 operand stack 原子性。
+- unaryNumericOperator 与 binaryNumericMathOperator 的 NaN/Inf 实数操作数分类为 ErrRangeCheck；保留既有错误文本。
+- 既有 vm/vm_test.go 增加 sqrt、atan、exp 三种非有限实数操作数回归，验证错误链、错误名、诊断及 operand stack 原子性。
 - malformed numeric payload 仍保留原有宿主错误行为；本轮等待实现提交后静态检查及用户测试反馈，CI 忽略。
