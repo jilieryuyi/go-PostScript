@@ -231,3 +231,8 @@
 - Status: IMPLEMENTED / VALIDATION PENDING / 80%. No Go tests run; await user feedback. CI ignored.
 - Commit: `01382c4d247c175675317eef5119b8ef95079303`.
 - Plan: `docs/plans/2026-12-24-bos-record-tag-byte-domain-increment-3520.md`.
+
+
+## 2026-12-24 — User validation accepted for BOS increments 3517–3519
+- User reported the complete local `go test ./... -count=1 -v -timeout 300s` command passed.
+- Marked Increments 3517, 3518, and 3519 locally validated. No rerun; CI ignored.
