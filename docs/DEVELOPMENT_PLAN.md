@@ -10312,3 +10312,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - Root cause was test-fixture metadata, not decoder behavior. The invalid offset caused all 16 positive-length combinations (four encodings × two executable states × two positive boundaries) to fail before exercising the intended length behavior.
 - Correction commit: `903d14d500e4124eab707c5bf40db22a2a63be7d`.
 - Await a fresh user local full-suite pass before considering the corrected fixture revalidated.
+
+
+## Increment 3516 — Exhaustive BOS object type/attribute byte domain
+- [x] Add exhaustive raw record-type byte coverage (0x00–0xff) for all four BOS token encodings in existing `lexer/lexer_test.go`.
+- [x] Verify the low seven-bit object type domain, high-bit Executable attribute, all defined object types, and all undefined type-code rejections.
+- [x] Verify type-specific sentinel/empty-field semantics for name, immediately-evaluated name, string, and array records.
+- [ ] Await user-reported local full-suite validation; do not use CI results.
+- **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%.**
