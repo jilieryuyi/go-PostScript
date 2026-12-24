@@ -13808,3 +13808,9 @@
 - 审查 `lexer/binary.go`：BOS 对象类型字节 bit 7 表示 executable；`0x01` bit 7 为 0。整数对象长度字段必须为 0，值 42 正确。因此解析器输出正确，回归测试预期错误。
 - 已在既有 parser 测试中将预期修正为 `Type=1, Executable=false, Length=0, Value=42`；同步 manifest/README/需求追溯。无生产代码改动、无新增测试文件。
 - Increment 3498 进度更新为 80%，等待修复后的用户本地全量测试反馈；不重复运行，CI 忽略。
+
+
+## 2026-12-24 — 第二次 BOS 参考向量失败诊断
+- 用户再次报告相同 BOS 对象断言失败；输出可见字段仍为 type 1、non-executable、length 0、value 42。
+- main 上前次比较条件与可见字段相符，因此将 Value 改为显式 int64 类型断言，并扩充错误输出以显示动态类型及各字段；提交 57a2ad514717bbcfd703f2f2575696c55490b7d0。
+- 等待用户本地重新执行后的增强诊断输出；不重跑，不参考 CI。
