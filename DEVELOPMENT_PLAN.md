@@ -22068,7 +22068,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 ## Increment 3535 — Homogeneous Number Array Value byte lanes
 - [x] Cover all 68 assigned 32-bit selectors (0–31, 48–49, 128–159, 176–177), every lane × all 256 byte values.
-- [x] Cover all 32 assigned 16-bit selectors (32–47, 160–175), every lane × all 256 byte values.
+- [x] Cover all 32 assigned 16-bit selectors (32–47, 160–175), every lane × all 256 byte values. Total: 100 assigned selectors.
 - [x] Assert signed fixed-point interpretation, scale, IEEE float32 and native float32 decoding, including concrete Go value types.
 - [ ] Await user local full-suite validation; no Go tests run here; CI ignored.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
