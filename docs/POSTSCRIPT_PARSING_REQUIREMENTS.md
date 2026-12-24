@@ -235,3 +235,10 @@ Implementation/test references below are verified against the current main-branc
 ## User validation acceptance — Increment 3523
 - User-reported full local Go test suite passed; Increment 3523 accepted.
 - No rerun; CI ignored.
+
+
+## Increment 3525 — BOS character-data offset byte lanes
+- Tests every byte value in each of the four 32-bit offset lanes for String, Name, and immediately evaluated Name across all four BOS encodings, plus boundary/high-bit patterns.
+- Verifies valid exact offset, invalid range rejection, error position, and cursor rollback.
+- Await user local full-suite validation. No Go tests run; CI ignored.
+- Code commit: `3bf38b53ef9a38532e1cc69c7625c4ebffe730ad`.
