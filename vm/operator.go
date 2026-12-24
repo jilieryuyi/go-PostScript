@@ -4352,6 +4352,11 @@ func unaryNumericOperator(c *ExecutionContext, operator string) error {
 	}
 	n, ok := numeric(value)
 	if !ok || math.IsNaN(n) || math.IsInf(n, 0) {
+		if value.Kind == object.RealKind {
+			if realValue, valid := value.Value.(float64); valid && (math.IsNaN(realValue) || math.IsInf(realValue, 0)) {
+				return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s requires a finite numeric operand", operator))
+			}
+		}
 		return fmt.Errorf("vm: %s requires a finite numeric operand", operator)
 	}
 	var result float64
@@ -4443,6 +4448,13 @@ func binaryNumericMathOperator(c *ExecutionContext, operator string) error {
 	right, rightOK := numeric(rightObject)
 	if !leftOK || !rightOK || math.IsNaN(left) || math.IsNaN(right) ||
 		math.IsInf(left, 0) || math.IsInf(right, 0) {
+		for _, operand := range []object.Object{leftObject, rightObject} {
+			if operand.Kind == object.RealKind {
+				if realValue, valid := operand.Value.(float64); valid && (math.IsNaN(realValue) || math.IsInf(realValue, 0)) {
+					return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s requires finite numeric operands", operator))
+				}
+			}
+		}
 		return fmt.Errorf("vm: %s requires finite numeric operands", operator)
 	}
 	if operator == "atan" && left == 0 && right == 0 {
