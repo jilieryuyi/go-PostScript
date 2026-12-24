@@ -161,3 +161,10 @@
 - Increment 3514 adds Type 6 immediately-evaluated name boundary coverage for all four BOS encodings and both executable attribute states.
 - Native external BOS-containing document count remains zero. Synthetic field-domain tests do not close the P5/P6 external corpus gap.
 - Active increment: 3514. Do not claim overall LanguageLevel 3 parsing coverage is 100%.
+
+
+## 2026-12-24 — BOS immediately-evaluated name coverage
+- Increment 3514 verified after user-reported latest main full-suite pass.
+- Increment 3515 exhaustively enumerates Type 6 signed 16-bit name-length fields for all four BOS encodings.
+- Native external BOS-containing document count remains zero. Synthetic exhaustive tests do not close the P5/P6 external corpus gap.
+- Active increment: 3515. Overall LanguageLevel 3 parsing coverage is not yet 100%.
