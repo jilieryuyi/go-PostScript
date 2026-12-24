@@ -96,3 +96,10 @@ CI results are excluded from all status and acceptance decisions.
 - Treat this as a user-reported full-suite regression checkpoint only; it is not an independent execution record and does not establish statement coverage.
 - The 100% coverage target remains open for lexer, object, parser, and vm until `./coverage.sh` is run and its measured per-package results are recorded.
 - Local execution was re-attempted: `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main` still fails because this runtime cannot resolve `github.com`. No executable checkout is available; CI remains excluded.
+
+
+### Regression checkpoint — 2026-12-25 (user-reported)
+- Command: `go test ./... -json -timeout=300s`
+- User reports: all tests passed.
+- This is a user-reported regression checkpoint only; this runtime did not independently execute the command. It does not establish 100% statement coverage.
+- Re-attempted direct checkout with `git ls-remote https://github.com/jilieryuyi/go-PostScript.git refs/heads/main`; it failed with `Could not resolve host: github.com`. No local source checkout is available, so measured coverage and targeted tests remain blocked. CI ignored.
