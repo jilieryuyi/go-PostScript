@@ -4,5 +4,6 @@
 - [x] Add table-driven coverage for every declared Kind, including InvalidKind.
 - [x] Exercise an out-of-range Kind value to cover the default fallback branch.
 - [x] Keep the test in the existing object/object_test.go; no new test file.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` result; ignore all CI results.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- [x] User-reported validation: `go test ./... -json -timeout=300s` — all tests passed.
+- **Status: COMPLETE / 100%.**
+- CI results are intentionally ignored.
