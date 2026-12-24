@@ -10495,3 +10495,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 规范条款完成率、Go statement coverage、真实样例通过率分开统计；不以语句覆盖率推断语言规范兼容率。
 - 遵循 main 分支增量推进、复用现有测试文件、同步维护三份开发文档、忽略 CI、未收到测试反馈不标记 VERIFIED 的既定约束。
 - 下一步：Increment 3464，建立 Lexer §3.2 规范特性矩阵，不先改生产代码。
+
+
+## Increment 3464 — Lexer PLRM §3.2 规范符合性审计
+- **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING。**
+- 已建立规范矩阵归档：`docs/plans/2026-12-24-lexer-plrm32-conformance-audit-increment-3464.md`。
+- 静态审计范围：lexer/lexer.go、lexer/binary.go、lexer/lexer_test.go；Lexer 测试文件包含 319 个顶层 Test 函数。
+- 已修复 ASCII `true` / `false` 词法类别：从 Boolean token 改为 executable Name；更新 Lexer 与 Parser 测试预期；Binary Boolean token 路径保持不变。
+- 本轮未运行 Go 测试；等待 Lexer/Parser 定向测试和全量 `go test ./... -count=1 -v -timeout 300s` 用户反馈。不得将静态核验视为运行时通过。
+- 已记录 API 限制：当前 Lexer 接收完整 []byte，Next 仅为 token 级增量扫描；Reader/chunk streaming 能力需后续评估。Display PostScript encoded user-name binary token 147/148 明确不支持，后续单独决策。
+- 下一步：测试反馈确认后进入 Increment 3465 Parser 语法与 AST 矩阵审计。
