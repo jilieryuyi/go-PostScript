@@ -11449,3 +11449,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 ## Increment 3565 — IN PROGRESS
 - Full PLRM parsing-requirements matrix closure audit opened.
 - Goal: distinguish genuine parsing requirements from runtime/device semantics and produce a finite, evidence-backed remaining-gap list for P7/P8.
+
+
+## Increment 3565 — IN PROGRESS / INVENTORY INTEGRITY VERIFIED
+- Corrected stable PLRM requirement inventory from the stale documented count of 62 to 65 in-scope rows: ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 4, corpus 4, reference vectors 2, robustness 1.
+- Cross-checked 115 unique named test references against current Lexer, Parser and VM test files; zero missing test declarations.
+- Updated stale local-validation-pending notes based on latest user-reported full-suite pass. No tests rerun.
+- This validates matrix bookkeeping and symbol existence only; assertion-level conformance review remains open.
+- CORPUS-03/BOS-10 remain open for native external BOS evidence.
+- Next: Increment 3566, assertion-level PLRM §3.2 ASCII lexical audit.
