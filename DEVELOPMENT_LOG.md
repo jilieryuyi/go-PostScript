@@ -14679,3 +14679,10 @@
 - User reports `go test ./... -json -timeout=300s` passed completely on current main.
 - Marked Increment 3642 (exhaustive lexer.Kind composite classification) and Increment 3643 (all six mismatched composite delimiter pairs and atomicity) VERIFIED / 100%.
 - CI results ignored.
+
+
+## 2026-12-24 — Increment 3644: mixed composite nesting order matrix
+- Added six permutation cases covering every nesting order of Array, Procedure, and Dictionary in the one-object scanner.
+- Asserts exact token order and zero-width synthetic EOF at the matching composite boundary, before trailing bytes.
+- Reused `vm/vm_test.go`; no production change and no new test file. Plan: docs/plans/2026-12-24-vm-mixed-composite-nesting-orders-increment-3644.md.
+- Increment 3644 is IMPLEMENTED / VALIDATION PENDING / 90%; CI ignored.
