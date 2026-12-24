@@ -198,3 +198,12 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Coverage profiles and uncovered statement ranges still required for each of lexer/object/parser/vm.
 - [ ] All four package coverage gates at 100.0%; six Tier-1 fuzz targets executed.
 - **Progress: 3/6 (50%).** The test-function inventory must not be interpreted as coverage percentage. Full-suite pass is user-reported only. CI ignored.
+
+
+## Increment 3694 — fuzz target consistency
+- [x] User-reported full test suite pass: `go test ./... -json -timeout=300s`.
+- [x] All six Tier-1 fuzz target names referenced by `fuzz-tier1.sh` exist in current lexer/parser test sources.
+- [x] Script safeguards reviewed: target preflight, sequential 30s campaigns, parallel=1, and main/HEAD stability checks.
+- [ ] Actual four-package 100.0% coverage gate remains unmeasured.
+- [ ] Actual six-target fuzz campaigns remain unexecuted.
+- **Progress: 3/6 (50%).** Static review is not runtime fuzz evidence. CI ignored.
