@@ -573,3 +573,10 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Regression is grouped in existing `vm/vm_test.go`; no test file proliferation.
 - Increment 3606 audit complete / 100%. Increment 3607 implementation complete, validation pending / 80%.
 - Do not claim final 100% language conformance until remaining PLRM difference audit, qualifying external corpus, and ROBUST-01 evidence gates are closed. CI ignored.
+
+
+## 2026-12-24 — Increment 3607/3608 token high-byte coverage
+
+- Increment 3607 fix was validated by the user's report that `go test ./... -json -timeout=300s` passed completely.
+- Increment 3608 extends the regression to all 96 ordinary high bytes 0xA0–0xFF. It verifies exact name preservation and whitespace-terminator consumption.
+- No new test file. Increment 3608 validation pending. CI ignored.
