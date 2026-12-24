@@ -88923,3 +88923,103 @@ func TestExecuteWithOptionsRecoversOperatorLanguageErrorAtomically(t *testing.T)
 		t.Fatalf("recovered failing operator = %#v, %v; want %#v", gotFailing, err, failing)
 	}
 }
+
+
+// TestInitializeDictionariesInstallsStandardErrorDictionary verifies that the
+// standard error-name table is represented by ordinary dictionary/procedure
+// objects, visible through systemdict and mutable through the public object API.
+func TestInitializeDictionariesInstallsStandardErrorDictionary(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(NewStandardOperatorRegistry()); err != nil {
+		t.Fatalf("InitializeDictionaries: %v", err)
+	}
+
+	errordictObject, found, err := context.SystemDictionary.Get(object.Object{
+		Kind: object.LiteralNameKind, Value: "errordict",
+	})
+	if err != nil || !found {
+		t.Fatalf("systemdict /errordict lookup = %#v, found=%v, err=%v", errordictObject, found, err)
+	}
+	if errordictObject.Kind != object.DictionaryKind {
+		t.Fatalf("systemdict /errordict kind = %s, want dictionary", errordictObject.Kind)
+	}
+	errordict, ok := errordictObject.Value.(*object.Dictionary)
+	if !ok || errordict == nil {
+		t.Fatalf("systemdict /errordict payload = %T, want *object.Dictionary", errordictObject.Value)
+	}
+	if got := errordict.Len(); got != 8 {
+		t.Fatalf("errordict length = %d, want 8", got)
+	}
+	if got := errordict.Capacity(); got != 8 {
+		t.Fatalf("errordict capacity = %d, want 8", got)
+	}
+	wantNames := []string{"undefined", "stackunderflow", "stackoverflow", "typecheck", "rangecheck", "invalidaccess", "invalidexit", "dictfull"}
+	for _, name := range wantNames {
+		handler, found, err := errordict.Get(object.Object{Kind: object.LiteralNameKind, Value: name})
+		if err != nil || !found {
+			t.Fatalf("errordict /%s lookup = %#v, found=%v, err=%v", name, handler, found, err)
+		}
+		if handler.Kind != object.ProcedureKind || handler.Children == nil {
+			t.Errorf("errordict /%s handler = %#v, want initialized procedure", name, handler)
+		}
+	}
+	for _, entry := range errordict.Entries() {
+		name, ok := entry.Key.Value.(string)
+		if !ok {
+			t.Fatalf("errordict key payload = %T, want string", entry.Key.Value)
+		}
+		if !slices.Contains(wantNames, name) {
+			t.Errorf("unexpected errordict key /%s", name)
+		}
+	}
+	// The entry is a normal systemdict binding: callers can replace the
+	// dictionary or individual procedures without a private VM side channel.
+	replacement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+		{Kind: object.IntegerKind, Value: int64(3475)},
+	}}
+	if err := errordict.Put(object.Object{Kind: object.LiteralNameKind, Value: "undefined"}, replacement); err != nil {
+		t.Fatalf("replace /undefined handler: %v", err)
+	}
+	got, found, err := errordict.Get(object.Object{Kind: object.LiteralNameKind, Value: "undefined"})
+	if err != nil || !found || got.Kind != object.ProcedureKind || len(got.Children) != 1 || got.Children[0].Value != int64(3475) {
+		t.Fatalf("replaced /undefined handler = %#v, found=%v, err=%v", got, found, err)
+	}
+}
+
+// TestInitializeDictionariesAccountsForErrorDictionaryCapacityAndRollback
+// verifies that adding errordict does not weaken bounded dictionary-stack
+// admission or leave partial permanent state after a failed initialization.
+func TestInitializeDictionariesAccountsForErrorDictionaryCapacityAndRollback(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	context, err := NewExecutionContext(8, 2, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatalf("InitializeDictionaries with exact permanent depth: %v", err)
+	}
+	if context.SystemDictionary.Len() != len(registry.Names())+4 {
+		t.Fatalf("systemdict length = %d, want operators + three constants + errordict (%d)", context.SystemDictionary.Len(), len(registry.Names())+4)
+	}
+
+	failed, err := NewExecutionContext(8, 1, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := failed.InitializeDictionaries(registry); err == nil {
+		t.Fatal("InitializeDictionaries succeeded with insufficient dictionary-stack capacity")
+	}
+	if failed.SystemDictionary != nil || failed.UserDictionary != nil || failed.userDictionaryIdentity != nil || failed.DictionaryStack.Len() != 0 {
+		t.Fatal("failed initialization retained partial permanent dictionary state")
+	}
+	failed.DictionaryStack.limit = 2
+	if err := failed.InitializeDictionaries(registry); err != nil {
+		t.Fatalf("InitializeDictionaries retry: %v", err)
+	}
+	if failed.SystemDictionary == nil || failed.UserDictionary == nil || failed.DictionaryStack.Len() != 2 {
+		t.Fatal("successful retry did not install both permanent dictionaries")
+	}
+}

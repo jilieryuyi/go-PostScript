@@ -29,7 +29,7 @@
 
 ## 后续拆分
 
-- Increment 3475：在 systemdict 初始化标准 errordict 字典及已分类错误名的默认 handler procedure；在既有 `vm/vm_test.go` 验证字典可见性、键集合、类型、可覆盖性及初始化失败原子性。
+- Increment 3475（已完成）：在 systemdict 初始化普通 errordict 字典及八种已分类错误名；每个键映射到可覆盖的空 Procedure 占位。实际 handler dispatch 与默认 handleerror/stop 语义留给后续增量。
 - Increment 3476：在执行主循环中加入 opt-in handler dispatch 状态机；验证同一 guard/budget、operand recovery 顺序、用户自定义 handler、未知错误排除及 handler-error 防递归。
 - Increment 3477：将标准默认 handler 与 `stop` / `stopped` scope 集成，验证 handler stop 不泄漏 marker/dictionary scope，并保留原始错误语义。
 - 所有 VM 测试继续集中在 `vm/vm_test.go`；不为单个测试新增文件。
@@ -42,6 +42,7 @@
 - [x] 明确 handler 错误防递归及预算/执行栈/source object 继承约束。
 - [x] 拆分后续实现与 stopped 集成任务。
 - [x] 用户已反馈 Increment 3473 对应全量 Go 测试通过；无需重复执行。
-- [ ] Increment 3475–3477 的实现与测试尚未开始。
+- [x] Increment 3475 已实现并由用户反馈全量 Go 测试通过；systemdict/errordict 可见性、八个键、Procedure 类型、覆盖及失败初始化重试已集中回归。
+- [ ] Increment 3476–3477 的 handler dispatch 与默认错误处理行为尚未实现。
 
-**状态：DESIGN COMPLETE / 100%（仅 Increment 3474 设计审计范围）；errordict 实现未开始。**
+**状态：DESIGN COMPLETE / 100%；Increment 3475 data model IMPLEMENTED / VERIFIED；handler dispatch 待 Increment 3476–3477。**
