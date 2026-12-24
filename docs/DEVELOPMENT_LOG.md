@@ -10197,3 +10197,12 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 状态：实现及静态审查完成，验证待反馈，85%。
 - 提交：`3e050cf8e18539f15c92119833b9aa9fd2c77e09`。
 - 计划：`docs/plans/2026-12-24-bos-integer-value-byte-lanes-increment-3527.md`。
+
+
+ 
+## 2026-12-24 — Increment 3544 ASCII85 non-adjacent digit-pair matrix
+- 在现有 `lexer/lexer_test.go` 补齐 ASCII85 五位完整 tuple 的非相邻双位交互矩阵；覆盖位置对 (0,2)、(0,3)、(0,4)、(1,3)、(1,4)、(2,4)，每对穷举 85×85 个合法数字，共 43,350 组合。
+- 使用独立 uint64 base-85 算术计算期望值，验证 uint32 溢出错误、有效值的精确大端字节、token 原文/跨度/cursor，以及后续整数 token 连续性。
+- 与 Increment 3543 的相邻双位矩阵互补；复用原测试文件，不新增测试文件、不改生产代码。
+- 状态：实现完成，静态审查及用户本地测试待验收，85%。不重复执行用户已反馈的测试；忽略 CI。
+- 计划：`docs/plans/2026-12-24-ascii85-non-adjacent-digit-pair-increment-3544.md`。
