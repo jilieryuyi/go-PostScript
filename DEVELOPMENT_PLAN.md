@@ -22030,3 +22030,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - Kept the full offset/encoding/object-type matrix; no production change or new test file.
 - Plan: `docs/plans/2026-12-24-bos-character-data-overlap-diagnostic-increment-3531.md`.
 - CI ignored.
+
+
+## Increment 3532 — BOS fixed-point Value byte lanes
+- Status: implemented; local validation pending.
+- Added exhaustive byte-lane checks for signed 32-bit fixed-point values at scales 1, 16 and 31 across all four BOS encodings.
+- Covers all 256 values in each Value byte lane, plus signed-boundary and mixed-byte patterns.
+- Tests remain grouped in `lexer/lexer_test.go`; no production change or new test file.
+- Plan: `docs/plans/2026-12-24-bos-fixed-point-value-byte-lanes-increment-3532.md`.
+- CI ignored.
