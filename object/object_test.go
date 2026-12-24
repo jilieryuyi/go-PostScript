@@ -35191,3 +35191,23 @@ func TestArrayViewAccessModesAndBackingStorage(t *testing.T) {
 		t.Fatalf("ArrayView with invalid access = (%#v, %v), want nil and error", view, err)
 	}
 }
+
+
+// TestArrayNilReceiverRejectsAllMutatingAndExecutionOperations keeps nil
+// Array behavior consistent across the complete public method surface.
+func TestArrayNilReceiverRejectsPutRangeSetAccessAndExecution(t *testing.T) {
+	var array *Array
+
+	if array.CanExecute() {
+		t.Fatal("nil Array CanExecute() = true, want false")
+	}
+	if err := array.SetAccess(ReadOnly); err == nil {
+		t.Fatal("nil Array SetAccess(ReadOnly) succeeded, want error")
+	}
+	if err := array.PutRange(0, nil); err == nil {
+		t.Fatal("nil Array PutRange(0, nil) succeeded, want error")
+	}
+	if _, err := array.ExecutableValues(); err == nil {
+		t.Fatal("nil Array ExecutableValues() succeeded, want error")
+	}
+}
