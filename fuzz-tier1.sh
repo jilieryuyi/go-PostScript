@@ -74,10 +74,26 @@ run_campaign() {
         printf 'ERROR: HEAD changed during campaign sequence (%s -> %s).\n' "$revision" "$current_revision" >&2
         exit 1
     fi
-    if [ -n "$(git status --porcelain)" ]; then
-        printf '%s\n' 'ERROR: working tree changed during fuzz campaign; refusing to run later targets on a modified checkout.' >&2
+    if ! git diff --quiet || ! git diff --cached --quiet; then
+        printf '%s\n' 'ERROR: tracked files changed during fuzz campaign; refusing to run later targets.' >&2
         git status --short >&2
         exit 1
+    fi
+    untracked=$(git ls-files --others --exclude-standard)
+    for path in $untracked; do
+        case "$path" in
+            lexer/testdata/fuzz/*|parser/testdata/fuzz/*)
+                ;;
+            *)
+                printf 'ERROR: unexpected untracked file created during fuzz campaign: %s\n' "$path" >&2
+                git status --short >&2
+                exit 1
+                ;;
+        esac
+    done
+    if [ -n "$untracked" ]; then
+        printf '%s\n' 'Preserved newly discovered fuzz corpus:'
+        printf '%s\n' "$untracked"
     fi
 }
 
@@ -89,5 +105,10 @@ run_campaign parser FuzzParserSharedCyclicBOSRootsAcrossTokens
 run_campaign parser FuzzParseSourcePublicAPIParity
 
 printf '\n%s\n' 'All six Tier-1 mutation fuzz campaigns completed successfully.'
+untracked=$(git ls-files --others --exclude-standard)
+if [ -n "$untracked" ]; then
+    printf '%s\n' 'Preserved fuzz corpus files:'
+    printf '%s\n' "$untracked"
+fi
 printf 'tested_commit: %s\n' "$revision"
 printf 'campaign_finished_utc: %s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
