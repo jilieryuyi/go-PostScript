@@ -10590,3 +10590,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 未修改生产代码、未新增测试文件；本增量为静态审计，完成度 100%（仅审计范围）。
 - Increment 3468 的 Object/VM 新增测试仍需用户反馈全量 go test ./... -count=1 -v -timeout 300s；不使用早于变更的测试结果。
 - 下一项 Increment 3470：结构化 VM runtime error 与当前 Object 源码 span；复用 vm/vm_test.go。
+
+
+## Increment 3468 — VERIFIED / 100%（限定范围）
+- 用户反馈包含 EPS Object 转换与 Parser→Object→VM boolean/null/name/add 端到端用例的全量 go test ./... -count=1 -v -timeout 300s 全部通过。
+- 真实外部 BOS 样例仍为 0；不将 synthetic BOS fixture 计入真实样例。
+
+## Increment 3470 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING
+- 新增 vm.RuntimeError，暴露当前失败 object.Object 与底层 Err；Error/Unwrap 维持 errors.Is/errors.As。
+- Execute 执行循环错误关联当前对象源码 span；嵌套执行保留更精确的内层 RuntimeError。
+- 有效位置打印行列与 byte offset；无位置手工 Object 不产生虚假行列。
+- vm/vm_test.go 追加错误定位与错误链测试；未新增测试文件。
+- 未执行测试；等待用户全量 go test ./... -count=1 -v -timeout 300s 反馈。
+- 计划：docs/plans/2026-12-24-vm-runtime-error-source-span-increment-3470.md。
