@@ -11342,3 +11342,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Reused existing `lexer/lexer_test.go`; no production changes or new test files.
 - Test commit: `52a10f7e417976708567c732f408dcfe6d6a4200`.
 - Await user local full-suite feedback; CI ignored.
+
+
+## Increment 3557 — VERIFIED / 100%
+- User-reported latest-main `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- Scope: direct decimal-real conversion at one integer below, exactly at, and one integer above the binary64 overflow midpoint, for both signs; verifies conversion bits, token/source span, following-token preservation, and positioned range errors.
+- Test commit: `52a10f7e417976708567c732f408dcfe6d6a4200`.
+
+## Increment 3558 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexTopLevelByteDispatchExhaustive`, a 256-case first-byte classification matrix for whitespace, delimiters, ordinary names, high bytes, binary-token introducers, and malformed standalone constructs.
+- Assertions cover expected token kinds/values or positioned lexical errors; truncated binary introducers are exercised without payload.
+- Reused `lexer/lexer_test.go`; no production changes or new test files.
+- Test commits: `e3b012d111becde5f079cadbf41d5f42ba95e76e`, `e7098cf7a8c4c61193b50959c9adaa77d9fb8508`.
+- Await user local full-suite feedback; CI ignored.
