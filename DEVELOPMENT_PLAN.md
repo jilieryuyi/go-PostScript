@@ -23540,3 +23540,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Retained exact revision/toolchain/platform metadata, per-target elapsed seconds, sequential execution, and HEAD-stability guard.
 - [ ] Execute shell syntax validation, six mutation campaigns, and `./coverage.sh` in a Go-enabled clean `main` checkout.
 - **Status: REPRODUCIBILITY METADATA IMPROVED / CAMPAIGNS AND COVERAGE NOT YET EXECUTED.** CI ignored.
+
+
+## Increment 3670 — Lexer / Parser 100% coverage evidence gate
+- [x] Accepted user-reported `go test ./... -json -timeout=300s` success as the current full-suite checkpoint.
+- [x] Reconfirmed `coverage.sh` runs uncached full-suite tests and independently gates `./lexer` and `./parser` at exactly 100.0% statement coverage.
+- [x] Reconfirmed the gate prints uncovered functions and source ranges when a package misses 100.0%.
+- [x] Kept test organization consolidated in `lexer/lexer_test.go` and `parser/parser_test.go`; no new test file added.
+- [x] Added the increment plan at `docs/plans/2026-12-25-coverage-evidence-gate-increment-3670.md` and recorded status in `DEVELOPMENT_STATUS.md`.
+- [ ] Obtain actual `./coverage.sh` output on the exact current `main` revision.
+- [ ] Add focused tests only for measured uncovered source blocks, in existing module test files.
+- [ ] Revalidate package coverage and the full Go test suite; ignore CI outcomes.
+- **Status: BLOCKED ON COVERAGE MEASUREMENT / 80%.** Full-suite success does not establish statement coverage; do not infer percentages or guess tests.
