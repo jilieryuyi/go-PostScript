@@ -90769,6 +90769,7 @@ func TestScanOneTokenAllMixedCompositeNestingOrders(t *testing.T) {
 			source = append(source, types[order[i]].close)
 			want = append(want, types[order[i]].closeKind)
 		}
+		boundary := len(source)
 		source = append(source, 't', 'a', 'i', 'l')
 		t.Run(string(name), func(t *testing.T) {
 			tokens, found, err := scanOneToken(source)
@@ -90783,8 +90784,8 @@ func TestScanOneTokenAllMixedCompositeNestingOrders(t *testing.T) {
 					t.Errorf("token %d kind = %v; want %v", i, tokens[i].Kind, kind)
 				}
 			}
-			if eof := tokens[len(tokens)-1]; eof.Kind != lexer.EOF || eof.Start != len(want) || eof.End != len(want) {
-				t.Errorf("synthetic EOF = %#v; want zero-width EOF at composite boundary %d", eof, len(want))
+			if eof := tokens[len(tokens)-1]; eof.Kind != lexer.EOF || eof.Start != boundary || eof.End != boundary {
+				t.Errorf("synthetic EOF = %#v; want zero-width EOF at composite boundary %d", eof, boundary)
 			}
 		})
 	}
