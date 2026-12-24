@@ -22276,3 +22276,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - Next: audit multi-byte delimiter prefixes (`<<`, `>>`, `<~`, `//`) and ambiguous-prefix truncation/recovery behavior, comparing exact token spans and following-token continuity.
+
+
+## Increment 3559 — Multi-byte delimiter prefix and truncation matrix
+- [x] Audit scanner precedence for `<<`, `>>`, `<~`, `/`, and `//` against adjacent and ambiguous prefixes.
+- [x] Add valid adjacency cases for dictionary delimiters, empty/nonempty ASCII85 strings, immediately evaluated names, and triple-slash splitting.
+- [x] Assert token kinds, decoded values, exact source text, byte spans, and EOF positions.
+- [x] Add truncation/recovery cases for `<`, `<~`, `>`, `<<<`, and `>>>>`, checking first-token preservation and error classification.
+- [x] Reuse `lexer/lexer_test.go`; no production changes and no new test file.
+- [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- Next: audit PostScript string escape grammar as a complete byte/sequence matrix, especially octal escape length, escaped delimiters, unknown escapes, CR/LF continuation, and EOF boundaries.
