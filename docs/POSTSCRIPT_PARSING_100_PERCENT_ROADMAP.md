@@ -481,3 +481,12 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 2. Admit a provenance-/license-qualified native BOS-bearing PS/EPS document with original bytes, hash and parser assertions, or preserve BOS-10/CORPUS-03 as explicit open-evidence.
 3. Broaden independently sourced original-byte mixed ASCII/Binary Token/BOS document coverage; current LCD fixture is reconstructed from a published hexdump.
 4. Complete clause-by-clause PLRM mapping, positive/negative tests, diagnostics and implementation-choice review for all 66 stable IDs; promote rows only when all roadmap criteria are met.
+
+## 2026-12-24 — Increment 3581 VM allocation boundary
+
+- PLRM §3.14.2 requires BOS scanning to complete before execution and says local/global VM allocation mode at scan time applies to the entire composite graph.
+- Existing Lexer/Parser pipeline consumes the complete BOS token and materializes its reachable graph before Interpreter dispatch; current single-token/truncation tests support scanner-before-execution ordering.
+- Reviewed `vm/vm.go`, `vm/execution.go`, `object/object.go`; repository code searches for `AllocationMode`, `LocalVM`, `GlobalVM`, `local VM`, `global VM`, and `allocation mode` returned no matches.
+- Current VM/object interfaces do not model local/global VM allocation state or scan-time allocation-mode snapshot. This is a VM memory-management gap, not a syntax/grammar parsing gap; keep it outside the parser coverage denominator and track separately for full interpreter conformance.
+- Future VM implementation must snapshot allocation mode before BOS materialization and apply it to the root, subsidiary arrays and strings.
+- No production/test source changes; do not claim allocation-mode conformance.
