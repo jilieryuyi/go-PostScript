@@ -198,3 +198,10 @@ Implementation/test references below are verified against the current main-branc
 - Asserts error position and cursor rollback. Total 1,024 encoding/byte combinations.
 - Await user local full-suite validation. No Go tests run; CI ignored.
 - Code commit: `dd327576a532342ee3d390a802d11cd4c21d2b09`.
+
+
+## Increment 3522 — BOS reserved object Length fields
+- Exhaustively covers the full 16-bit Length domain for Null, Boolean, and Mark records across four encodings (786,432 combinations).
+- Zero is accepted; non-zero values are rejected with position and rollback assertions.
+- Await user local full-suite validation. No Go tests run; CI ignored.
+- Code commit: `287f40b6bd041e50b6bdb1eff4dc54173159f5f2`.
