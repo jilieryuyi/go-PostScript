@@ -88809,3 +88809,72 @@ func TestExecutionIntegrityErrorsAreNotWrappedAsRuntimeErrors(t *testing.T) {
 		t.Fatalf("error %T = %v; want *executionIntegrityError", wrapped, wrapped)
 	}
 }
+
+
+func TestExecuteWithOptionsRecoversUndefinedNameOperandBoundary(t *testing.T) {
+	context, err := NewExecutionContext(8, 8, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewOperatorRegistry(), 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prior := object.Object{Kind: object.IntegerKind, Value: int64(73)}
+	failing := object.Object{Kind: object.NameKind, Value: "missing-language-name", Executable: true}
+	program := &object.Program{Objects: []object.Object{prior, failing}}
+
+	err = interpreter.ExecuteWithOptions(program, ExecuteOptions{RecoverLanguageOperands: true})
+	if err == nil {
+		t.Fatal("ExecuteWithOptions error = nil, want undefined-name error")
+	}
+	if name, ok := PostScriptErrorName(err); !ok || name != "undefined" {
+		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want undefined, true", err, name, ok)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack depth = %d, want 2", context.OperandStack.Len())
+	}
+	gotPrior, err := context.OperandStack.At(0)
+	if err != nil || gotPrior.Kind != prior.Kind || gotPrior.Value != prior.Value {
+		t.Fatalf("recovered prior operand = %#v, %v; want %#v", gotPrior, err, prior)
+	}
+	gotFailing, err := context.OperandStack.At(1)
+	if err != nil || gotFailing.Kind != failing.Kind || gotFailing.Value != failing.Value || !gotFailing.Executable {
+		t.Fatalf("recovered failing object = %#v, %v; want %#v", gotFailing, err, failing)
+	}
+	var runtimeErr *RuntimeError
+	if !errors.As(err, &runtimeErr) || runtimeErr.Object.Kind != object.NameKind {
+		t.Fatalf("error %T = %v; want RuntimeError for failing executable name", err, err)
+	}
+}
+
+func TestExecuteWithOptionsDoesNotRecoverHostErrors(t *testing.T) {
+	context, err := NewExecutionContext(8, 8, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	registry := NewOperatorRegistry()
+	if err := registry.Register("increment-3473-host-error", func(*ExecutionContext) error {
+		return errors.New("custom host failure")
+	}); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, registry, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	prior := object.Object{Kind: object.IntegerKind, Value: int64(74)}
+	failing := object.Object{Kind: object.OperatorKind, Value: "increment-3473-host-error"}
+	err = interpreter.ExecuteWithOptions(&object.Program{Objects: []object.Object{prior, failing}},
+		ExecuteOptions{RecoverLanguageOperands: true})
+	if err == nil || err.Error() != "vm: operator increment-3473-host-error: custom host failure" {
+		t.Fatalf("host error = %v, want original operator error", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("host-error operand stack depth = %d, want 1", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.At(0)
+	if err != nil || got.Kind != prior.Kind || got.Value != prior.Value {
+		t.Fatalf("host-error prior operand = %#v, %v; want %#v", got, err, prior)
+	}
+}
