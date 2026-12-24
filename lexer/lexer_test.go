@@ -5861,17 +5861,17 @@ func TestLexUnexpectedClosingDelimiterRecovery(t *testing.T) {
 	}
 }
 
-func TestLexBooleanLiterals(t *testing.T) {
+func TestLexBooleanWordsRemainExecutableNames(t *testing.T) {
 	tokens, err := New([]byte("true false truex falsehood /true")).All()
 	if err != nil {
-		t.Fatalf("Lex boolean literals: %v", err)
+		t.Fatalf("Lex boolean names: %v", err)
 	}
 	want := []struct {
 		kind  Kind
 		value any
 	}{
-		{Boolean, true},
-		{Boolean, false},
+		{Name, "true"},
+		{Name, "false"},
 		{Name, "truex"},
 		{Name, "falsehood"},
 		{LiteralName, "true"},
