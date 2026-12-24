@@ -3118,7 +3118,7 @@ func hasBinaryTokenPrefix(source []byte) bool {
 			}
 			continue
 		}
-		return source[i] >= 0x80
+		return source[i] >= 0x80 && source[i] <= 0x9f
 	}
 	return false
 }
