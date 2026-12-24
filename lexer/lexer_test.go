@@ -10830,6 +10830,76 @@ func TestLexBinaryObjectSequenceRecursiveOverlappingArrayReferences(t *testing.T
 	}
 }
 
+func TestLexBinaryObjectSequenceArrayOffsetByteLanesExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+	patterns := []uint32{
+		0, 1, 7, 8, 9,
+		0x00000100, 0x00000108,
+		0x01000000, 0x01000008,
+		0x7ffffff8, 0x80000000, 0xfffffff8, 0xffffffff,
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			check := func(offset uint32) {
+				t.Helper()
+				record := bosObject(9, 1, offset, encoding.little)
+				lexer := New(bosNormal(encoding.tokenType, 1, record, encoding.little))
+				token, err := lexer.Next()
+				if offset == 0 {
+					if err != nil {
+						t.Fatalf("zero array offset rejected: %v", err)
+					}
+					sequence, ok := token.Value.(*BinaryObjectSequenceData)
+					if token.Kind != BinaryObjectSequence || !ok || len(sequence.Objects) != 1 {
+						t.Fatalf("zero offset token = %#v", token)
+					}
+					ref, ok := sequence.Objects[0].Value.(BinaryArrayReference)
+					if !ok || ref != (BinaryArrayReference{Offset: 0, Length: 1}) {
+						t.Fatalf("zero offset reference = %#v", sequence.Objects[0].Value)
+					}
+					return
+				}
+
+				var want string
+				if offset%8 != 0 {
+					want = "array offset is not 8-byte aligned"
+				} else {
+					want = "array range is outside sequence bounds"
+				}
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) {
+					t.Fatalf("offset 0x%08x error = %T %v, want *LexError", offset, err, err)
+				}
+				if !strings.Contains(lexErr.Message, want) {
+					t.Fatalf("offset 0x%08x error = %q, want %q", offset, lexErr.Message, want)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) || lexer.off != 4 {
+					t.Fatalf("offset 0x%08x error position/cursor = %+v/%d", offset, lexErr.Position, lexer.off)
+				}
+			}
+
+			for lane := 0; lane < 4; lane++ {
+				for value := 0; value <= 0xff; value++ {
+					check(uint32(value) << (8 * lane))
+				}
+			}
+			for _, offset := range patterns {
+				check(offset)
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceArrayReferenceValidationBoundaries(t *testing.T) {
 	for _, encoding := range []struct {
 		name      string
