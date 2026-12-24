@@ -1,0 +1,89 @@
+# PostScript Language Parsing 100% — 大阶段目标与执行路线图
+
+- 目标版本：Adobe PostScript Language Reference, Third Edition（PLRM）定义的 PostScript LanguageLevel 3 语言前端。
+- 当前目标：**语言解析覆盖率 100%**，优先级高于 VM 操作符语义、图形渲染、字体和输出设备扩展。
+- 本文只定义 Lexer / Parser / 编码解码 / 语法诊断的覆盖；不把 Go 语句覆盖率、操作符注册率或程序执行成功率冒充语言解析覆盖率。
+- 基线依据：`docs/SYNTAX_SUPPORT.md`、PLRM §3.2、§3.14.1、§3.14.2、Increment 1523–1526 审计记录及现有 Lexer/Parser 测试。
+
+## 1. 100% 的严格定义
+
+语言解析覆盖率按**规范要求项**统计，而不是按代码行或 token 数量统计。一个适用规范项只有同时满足以下条件，才可记为 conformant：
+
+1. 有明确的 PLRM 章节/表格/产生式依据，或明确标注为实现约束。
+2. 有合法输入测试，断言 Token/AST 的类型、值、属性、顺序及源位置。
+3. 有非法、截断、越界或边界输入测试，断言稳定错误类别/位置和失败原子性。
+4. 与 ASCII、Binary Token、BOS 及混合编码上下文的交互行为符合规范。
+5. 测试已实际通过，并在矩阵中关联测试名、实现位置和证据。
+6. 不存在未解释的规范差异；若规范允许实现选择，必须记录所选策略。
+
+最终验收要求：所有适用规范项均为 conformant；所有不纳入范围的扩展均明确列出理由；Lexer 与 Parser Go 语句覆盖率仍保持 100.0% 门禁，但仅作为独立质量指标。
+
+## 2. 范围与排除项
+
+### 纳入范围
+- ASCII lexical conventions：空白、注释、十进制/基数数值、名称及转义、字符串、定界符、token 边界、EOF 与源位置。
+- 结构语法：顶层对象序列、原子对象、数组、过程、字典操作数结构、嵌套、对象执行/字面属性及语法错误。
+- Binary Token Encoding：PLRM §3.14.1 标准 token 类型 132–146、149，数值表示、名称引用、字符串和 homogeneous number array。
+- Binary Object Sequence Encoding：PLRM §3.14.2 token 类型 128–131，normal/extended header、字节序、对象记录、引用、数据区、native real 和完整边界验证。
+- ASCII / Binary Token / BOS 混合输入流：扫描切换、负载隔离、token 边界、源位置和 resolver 行为。
+- 解析 API、系统名称 resolver、深度限制、错误恢复/失败原子性、真实文件及 fuzz 稳健性。
+
+### 明确排除
+- Display PostScript 专有 Binary Token 147/148：不是 PLRM 第三版标准 PostScript LanguageLevel 3 语法；保持明确 unsupported，不计入标准目标分母。
+- DSC 注释元数据（如 %%BoundingBox、%%LanguageLevel）：作为注释/文档约定处理，不属于 PostScript 语言 token/结构语法。
+- 操作符执行语义、栈效果、字典查找执行、图形状态、字体和图像渲染：不属于 Lexer/Parser 覆盖率；后续单独验收。
+- 第三方解释器私有编码扩展（例如非 PLRM BOS 对象类型）：不纳入标准语法，除非另立扩展规范与兼容目标。
+
+## 3. 大阶段路线图
+
+| 阶段 | 目标 | 当前基线 | 退出标准 |
+|---|---|---|---|
+| P0 范围与度量冻结 | 冻结 PLRM LL3 范围、分母、状态定义和证据规则 | 本路线图建立 | 矩阵每项可追溯；排除项有理由 |
+| P1 ASCII 词法完整性 | 完成 §3.2 每项 lexical production/convention | Increment 1376、1523 已审计；清单主体已测试 | 规范映射、正反边界测试、源位置全部 conformant |
+| P2 结构 Parser 完整性 | 完成原子对象、复合结构、嵌套和语法诊断 | Increment 1526 已审计；现有 Parser 清单主体已覆盖 | AST 属性/Token span/错误边界完整且 conformant |
+| P3 Binary Token 完整性 | 完成 §3.14.1 标准 token 132–146、149 | Increment 1524 已审计；主体实现和测试已存在 | 全类型/表示/属性/截断/后续 token 矩阵全部 conformant |
+| P4 BOS 完整性 | 完成 §3.14.2 四种 BOS 编码和全部标准对象记录 | Increment 1377、1525 已审计；实现及边界测试已大量覆盖 | header、记录、引用、共享数据区、循环/深度、端序全部 conformant |
+| P5 混合编码与解析集成 | 验证 ASCII/Binary Token/BOS 连续交织和 resolver | 受控混合样例及 native mixed binary-token 样例已有；BOS 原生外部样本仍缺 | 多种真实来源文件通过，源码跨度和 AST 一致性通过 |
+| P6 真实语料与差分验证 | 建立可追溯 PS/EPS/LL2/LL3 corpus；逐文件解析 | 公有领域 ASCII/EPS 与原生 mixed-token 样例已有 | 至少覆盖 LL1 ASCII、LL2/3 binary token、BOS、混合编码；来源/许可/哈希/预期结果记录完整 |
+| P7 稳健性与回归封口 | Fuzz、截断扫描、深度/资源上限、确定性错误、跨 API 一致性 | 现有 bounded fuzz 与测试基础已存在 | 固定 fuzz corpus、回归、无 panic/死循环/越界；所有边界有规范映射 |
+| P8 100% 解析验收 | 冻结矩阵并生成可复核报告 | 尚未验收 | 适用项 100% conformant；Lexer/Parser Go 覆盖率 100%；语料、fuzz、完整测试通过；差异清零或正式豁免 |
+
+阶段不是简单重做顺序。已存在可靠证据的项保持已完成；后续只处理未完成或证据不足的缺口，不重复添加测试。
+
+## 4. 当前差距（基于 main 上的现有矩阵）
+
+### 已有实现/证据基础
+- ASCII 词法 §3.2 及结构 Parser：有逐项追溯审计（Increment 1523、1526）和集中式测试。
+- Binary Token §3.14.1：有追溯审计（Increment 1524），标准 token 132–146、149 已纳入实现/测试；147/148 明确排除。
+- BOS §3.14.2：有追溯审计（Increment 1377、1525），normal/extended header、四种 token 编码、对象记录、数组/字符串/名称引用和边界校验已有测试。
+- Lexer / Parser Go 语句覆盖率 100% 曾有 CI 门禁证据；这不替代规范符合性验收。
+- 公开领域 ASCII/EPS 语料、受控混合编码样例和原生 mixed ASCII/binary-token 样例已有 Parser 集成测试。
+
+### 尚未关闭的明确缺口
+1. **原生外部 BOS 文件语料缺失**：矩阵仍明确标记未取得原生包含 BOS 的外部真实 LanguageLevel 2/3 文件。需要查找来源、许可和字节级样本；若无法获得，应以公开规范样例/独立生成的可追溯样本补足，并将“真实外部 BOS 文件”列为限制而不是伪称完成。
+2. **混合编码真实文件广度不足**：当前有受控 ASCII 派生混合样例及原生 mixed binary-token 样例；仍需验证真实文件中 BOS 与 ASCII/Binary Token 的相邻/交错场景。
+3. **矩阵状态需要最终统一**：历史文档包含不同时间的状态快照；必须逐项核对实现、测试名称和最新实际测试证据，将 implemented/tested 与 conformant 区分。
+4. **最终规范差异清单未封口**：需对照 PLRM 表格/字段约束重新做全量差异审计，确认没有仅有实现但缺少可证明测试的要求项。
+5. **语料与验收报告自动化不足**：需要固定样本清单、来源/许可/哈希、解析结果断言，以及可重复的解析覆盖报告。
+
+当前不对语言解析覆盖率给出虚构百分比。现阶段可确认的是实现广度和若干 Go 代码覆盖率门禁；规范项最终百分比须在逐项证据清点后计算。
+
+## 5. 后续增量执行顺序
+
+- Increment 3495（VM not/bitshift typecheck）保留为已实现待用户测试反馈的非解析工作；不再扩展新的 VM 操作符任务，除非解析主线阶段性封口或用户明确要求。
+- Increment 3496：建立解析 100% 规范项的机器可追溯基线，逐项提取 SYNTAX_SUPPORT 矩阵中的状态、规范章节、测试和未完成项；确认当前真正分母与所有 open gaps。
+- Increment 3497：专攻原生外部 BOS / LL2/LL3 语料的来源审计与接入。
+- Increment 3498：专攻混合 ASCII/Binary Token/BOS 真实样本及连续流集成矩阵。
+- Increment 3499：按审计结果补齐证据不足的 ASCII/Parser/Binary Token/BOS 规范项（一次只修一个明确缺口）。
+- Increment 3500：解析 fuzz corpus、边界/资源限制和失败稳定性封口。
+- Increment 3501：最终矩阵重审与 100% 报告；未满足项不得标记 100%，需继续拆分增量。
+- 之后继续以解析缺口为最高优先级，直到 P8 通过；再恢复 VM 语义等其他主线。
+
+## 6. 每个增量的执行纪律
+
+- 直接在 main 工作，不创建分支；忽略 CI 结论（遵循当前项目工作约束），以用户反馈的本地全量测试结果作为增量验收信号。
+- 用户已反馈最新 main 全量测试通过时，不重复执行测试。
+- Lexer 测试集中在 `lexer/lexer_test.go`，Parser 测试集中在 `parser/parser_test.go`；跨模块集成测试尽量沿用现有测试组织，不制造大量测试文件。
+- 每个规范项必须记录 PLRM 引用、实现位置、测试名、状态和证据。
+- 代码/文档修改前读取最新 main；提交后复核文件内容与提交 SHA。
+- 不因追求数字而降低规范要求；unsupported/excluded 不混入标准 LL3 语法分母。
