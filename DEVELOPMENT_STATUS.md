@@ -10650,3 +10650,21 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 新增 `TestExecutionIntegrityErrorsAreNotWrappedAsRuntimeErrors`，验证错误字符串、errors.As 类型和不出现 RuntimeError。
 - 提交：`0877501`（隔离 integrity errors）、`b53b3f1`（回归测试）、`e9a1788`（测试构造修正）。
 - 仍需用户将 main 最新提交同步到本地后重新执行全量 Go 测试；本轮未运行 Go 测试。
+
+
+## Increment 3472 — VERIFIED / 100%
+- 用户反馈全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；无需重复执行。
+- sentinel catalog、PostScriptErrorName 分类器及排除未知/资源错误的测试全部验收。
+- 同一测试结果也验证 RuntimeError / execution-integrity 二次修复：此前 16 个 integrity 错误文本失败用例现随全量测试通过。
+- 计划：docs/plans/2026-12-24-vm-language-error-sentinels-increment-3472.md。
+
+## Increment 3473 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING
+- 新增 ExecuteOptions 与 Interpreter.ExecuteWithOptions；RecoverLanguageOperands 显式开启对象级 operand recovery。
+- Interpreter.Execute 通过零值 options 保留既有宿主 API 默认行为。
+- 每个执行对象开始前记录 operand stack 浅快照；仅 PostScriptErrorName 可分类的语言错误会恢复快照并压入失败对象。
+- ErrExecutionLimit、execution integrity、panic、未知 host callback error 不触发 recovery。
+- RuntimeError 仍保留失败对象和 errors.Is/errors.As；复合对象 payload 不深拷贝。
+- vm/vm_test.go 新增 undefined name recovery 与未知 host error 排除用例；没有新增测试文件。
+- 本轮未运行 Go 测试，等待用户全量反馈。
+- 计划：docs/plans/2026-12-24-vm-opt-in-language-operand-recovery-increment-3473.md。
+- 下一步：全量测试通过后推进 Increment 3474：standard errordict 与 handler dispatch。
