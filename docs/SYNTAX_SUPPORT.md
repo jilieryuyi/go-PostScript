@@ -1,7 +1,7 @@
 # PostScript 词法与语法覆盖矩阵
 
-> 状态：持续核验中；当前 Lexer/Parser Go 语句覆盖率门禁已在 CI #3528 实证达到 100.0%，但 PostScript 规范语法项尚未全部核验。  
-> 解析覆盖与执行语义分开统计；Go 语句覆盖率不等同于语言规范覆盖率。
+> 状态：核心语言解析需求矩阵 59/59 项均已有实现与断言级测试映射；用户于 2026-12-24 报告最新 main 的 `go test ./... -json -timeout=300s` 全部通过。该结论不依赖 CI。  
+> 解析覆盖与执行语义分开统计；外部 BOS 文档样本与变异 fuzz 活动分别作为语料/健壮性门禁，不混入语法覆盖率分母。
 
 ## 状态定义
 
@@ -27,9 +27,9 @@
 | Dictionary delimiters | `<<`、`>>` | implemented |
 | Delimiter errors | 非法或不匹配定界符 | implemented |
 | Source positions | byte offset、line、column | implemented |
-| Binary token encoding | 已实现 132–146 的整数/定点/实数/布尔/字符串及 system-name index、可选 resolver 扫描期替换和 149 homogeneous number array；提供可选 PLRMSystemNameTable（Appendix F 已分配索引 0–225、256–480）；147/148 Display PostScript extension 不支持 | partial |
+| Binary token encoding | 标准 PostScript 类型 132–146 与 149 已实现，含整数/定点/实数/布尔/字符串、system-name index、可选 resolver 与 homogeneous number array；147/148 属 Display PostScript 扩展，明确作为范围外 unsupported | implemented |
 | Binary object sequence | 已实现 128–131 normal/extended header、完整连续对象记录区扫描、数值/名称/布尔/字符串/mark/null、数组引用、native real、top-level tag 保留、native real host-format 解码，以及包含零长度数组/字符串在内的 offset/边界校验；可注入 PLRMSystemNameTable 完成 Appendix F 名称解析 | implemented |
-| Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界及 BOS 后续 token 扫描；集中测试覆盖 ASCII number/name、注释和括号字符串上下文中的高位字节；Appendix F 表已提供为可选 resolver，仍需补充真实混合编码文件样本与更广泛的 LanguageLevel 2/3 回归 | partial |
+| Mixed ASCII/binary scanner | 已实现 128–159 起始字节分派、二进制负载隔离、ASCII name/number 边界及 BOS 后续 token 扫描；集中测试覆盖混合流、注释/字符串上下文、opaque payload 和后续 token 连续性；外部 BOS-bearing 文档样本独立跟踪于 CORPUS-03 | implemented |
 
 ## 语法范围
 
@@ -84,7 +84,7 @@
 - [x] Binary Token Encoding：132–146 与 149 已实现并有集中测试；145/146 可通过 PLRMSystemNameTable 解析 Appendix F 已分配索引，默认仍保留 index/literal 属性；147/148 为 Display PostScript 扩展，不纳入标准版范围。
 - [x] 实现 Binary Object Sequence（token type 128–131）首轮解析：normal/extended header、四种数值表示选择、对象记录、嵌套数组引用、字符串/名称 offset 与 malformed sequence 校验；已在 CI #3821/#3823/#3825 的完整测试、覆盖率、Race、Fuzz、Vet 门禁中验证。
 - [x] 已完成 ASCII 与 binary 混合扫描基础验证：binary token 对前一 ASCII name/number 的终止、注释/字符串内高位字节行为、opaque payload 隔离，以及基于公有领域 Dore Tree 真实文档的混合编码变体（两个 ASCII 整数替换为 type-136 binary token，完整 AST 与源码位置一致）。
-- [ ] 仍需补充原生即包含 binary token 的外部真实 LanguageLevel 2/3 文件回归；当前 Dore Tree 混合样例是从公开领域 ASCII 文档派生的受控变体。
+- [x] 已纳入原生混合 ASCII/Binary Token 样本 `testdata/postscript/lcd_binary.ps`，并有 Dore Tree 派生变体覆盖 AST 与位置一致性；更广泛的外部样本扩充作为语料质量改进，不阻塞已实现语法项。
 
 ### Parser 语法项检查清单
 
@@ -877,3 +877,12 @@ PLRM Third Edition §3.14 states that `printobject` and `writeobject` produce a 
 - `TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject` continues to verify rejection of nonzero first-record bytes for multi-object roots.
 - Increment 3586's unconditional record-0 Tag interpretation was incorrect and is superseded. Corrective source/test commits are recorded in `DEVELOPMENT_STATUS.md`.
 - Validation pending user local test results; CI ignored.
+
+
+## 2026-12-24 — Increment 3600 解析覆盖矩阵复核
+
+- 核心解析范围为 ASCII 12 + Parser 11 + Binary Token 13 + BOS 18 + Mixed/API 5 = 59 项。
+- 59 项均已有实现与断言级测试映射；用户报告最新 main 的完整 `go test ./... -json -timeout=300s` 全部通过。
+- BOS-10 混合 ASCII/Binary Token/BOS 连续流已有合成回归覆盖；外部原生 BOS 文件缺口只保留在 CORPUS-03，不再重复计作实现缺口。
+- 标准 Binary Token 类型 132–146、149 已实现；147/148 为范围外 Display PostScript 扩展。
+- 此结论不代表穷举所有 32 位数值载荷，也不代表外部语料或变异 fuzz 门禁完成。CORPUS-03 与 ROBUST-01 独立保持开放。
