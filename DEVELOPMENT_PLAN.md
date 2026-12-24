@@ -22453,3 +22453,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
 - **状态：本增量范围内静态断言审计完成；未发现需要新增实现或测试的缺口。总体语言解析 100% 目标尚未达成。**
 - Next: audit ASCII-06 numeric range policy and ASCII-11 structural delimiter pairing, then continue Parser/Binary Token/BOS normative reconciliation.
+
+## Increment 3570 — Numeric range policy and structural delimiter assertion audit
+
+- [x] 审计 ASCII-06：区分 PostScript 数字词法语法与 int64/uint64/float64 实现表示范围；核对 int64 边界、radix 二补码映射、十进制转 real、radix/float 溢出及非法 lookalike 名称回退。
+- [x] 审计 ASCII-11：核对数组、过程、字典三类结构 token；六种异类 opener/closer 组合、额外顶层闭合符、EOF 未闭合、错误位置、回滚和深度恢复。
+- [x] 确认字典键类型及 operand 偶数性属于执行语义，Parser 只保留结构 operand 顺序，不提前拒绝。
+- [x] 更新 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` ASCII-06/11 追溯行；归档 `docs/plans/2026-12-24-plrm-numeric-range-structural-delimiter-audit-increment-3570.md`。
+- [x] 复用既有 Lexer/Parser 测试，无生产代码变更、无新增测试文件。
+- [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
+- **状态：ASCII-01～12 lexical audit 范围全部完成静态断言审查；未发现已证实的词法/结构缺口。总体 LanguageLevel 3 解析 100% 仍未达成。**
+- Next: structural Parser matrix PARSE-01..11 normative assertion audit; then Binary Token and BOS requirements.
