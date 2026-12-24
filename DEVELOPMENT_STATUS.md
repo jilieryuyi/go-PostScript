@@ -299,3 +299,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute all six Tier-1 mutation campaigns on one immutable main revision.
 - **Progress: 4/7 (57%).** Documentation and acceptance-scope reconciliation complete; runtime coverage/fuzz remain pending because no runnable checkout is available. No source/test code changed; CI ignored.
 - Environment note: the current shell is not a repository checkout; GitHub DNS/transport is unavailable, and the GitHub text connector cannot execute Go commands. The prior user-reported suite pass is not reclassified as independently verified.
+
+
+## Increment 3704 — user-reported full-suite regression checkpoint
+- [x] Recorded the user's report that `go test ./... -json -timeout=300s` completed with all tests passing.
+- [x] Kept this evidence scoped to the full-suite regression checkpoint; it does not establish per-package statement coverage.
+- [ ] Obtain a runnable checkout of this exact `main` revision and run `./coverage.sh`; record measured percentages and uncovered blocks for lexer/object/parser/vm.
+- [ ] Add evidence-driven tests to existing package test files until each package reaches exactly 100.0% statement coverage.
+- [ ] Run all six Tier-1 mutation fuzz campaigns on one clean immutable `main` revision.
+- **Progress: 1/4 (25%).** User-reported suite checkpoint recorded; coverage and fuzz remain unmeasured/unexecuted. No source/test changes; no CI results used.

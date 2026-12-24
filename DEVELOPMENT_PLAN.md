@@ -292,3 +292,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add only evidence-driven cases to existing package test files until all four packages reach exactly 100.0% statement coverage.
 - [ ] Run the six Tier-1 mutation fuzz campaigns on one clean, immutable `main` revision and preserve any discovered corpus.
 - **Progress: 5/8 (62.5%).** Branch/gate/layout reconciliation complete; actual coverage and mutation fuzz remain unexecuted. No source/test changes or invented coverage percentages. CI ignored.
+
+
+## Increment 3704 — user-reported full-suite regression checkpoint
+- [x] Recorded the user's report that `go test ./... -json -timeout=300s` completed with all tests passing.
+- [x] Kept this evidence scoped to the full-suite regression checkpoint; it does not establish per-package statement coverage.
+- [ ] Obtain a runnable checkout of this exact `main` revision and run `./coverage.sh`; record measured percentages and uncovered blocks for lexer/object/parser/vm.
+- [ ] Add evidence-driven tests to existing package test files until each package reaches exactly 100.0% statement coverage.
+- [ ] Run all six Tier-1 mutation fuzz campaigns on one clean immutable `main` revision.
+- **Progress: 1/4 (25%).** User-reported suite checkpoint recorded; coverage and fuzz remain unmeasured/unexecuted. No source/test changes; no CI results used.
