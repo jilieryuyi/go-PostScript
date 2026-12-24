@@ -319,3 +319,10 @@ Implementation/test references below are verified against the current main-branc
 ## Literal string lexical evidence — Increment 3538
 - Added `TestLexLiteralStringByteDomainExhaustive`: all 256 byte values are represented in a parenthesized PostScript literal string, with required escaping for parentheses and backslash and normalization of unescaped CR/LF to LF.
 - Checks decoded bytes, original token text, source span and EOF. Test remains in `lexer/lexer_test.go`; no production change. Full-suite validation pending user feedback.
+
+## Literal-string lexical evidence — Increment 3538 verification
+- User-reported latest-main full Go test suite passed. `TestLexLiteralStringByteDomainExhaustive` is accepted for its defined scope: all 256 byte values, required escaping, CR/LF normalization, decoded bytes, raw source text, token positions and EOF. No duplicate test execution.
+
+## Hexadecimal-string lexical evidence — Increment 3539
+- Added `TestLexHexStringNibbleByteDomainExhaustive`: all 256 possible byte values are exercised in both high- and low-nibble positions (512 cases).
+- Checks whitespace skipping, valid hexadecimal digit decoding, invalid-byte errors, early closing-delimiter behavior, raw token text and cursor/EOF boundaries. Full-suite validation pending user feedback; do not treat this increment alone as final HEX-string conformance.
