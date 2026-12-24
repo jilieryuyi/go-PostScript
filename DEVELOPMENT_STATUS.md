@@ -10756,7 +10756,7 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Open gaps: native external BOS corpus; broader real-world mixed ASCII/Binary Token/BOS samples; reconcile historical syntax matrix statuses; final PLRM difference audit; reproducible corpus/coverage report.
 - No numeric language parsing percentage is claimed until normative checklist items are reconciled and evidenced.
 - Master plan: docs/POSTSCRIPT_PARSING_100_PERCENT_ROADMAP.md.
-- Next active increment: 3496 — build a traceable normative parsing inventory and reconcile the actual open-item denominator.
+- Next active increment: 3497 — native BOS corpus discovery and reproducible fallback.
 
 
 ## Increment 3496 — PLRM 解析规范项清单基线 / AUDIT IN PROGRESS
