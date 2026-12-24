@@ -23477,3 +23477,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Validate shell syntax and exercise the parser against representative coverprofile records.
 - [ ] Run `./coverage.sh` on a Go-enabled runner and inspect real Lexer / Parser results.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** User-reported full Go suite pass is recorded separately; it does not validate this AWK diagnostic or coverage.
+
+
+## Increment 3662 — Tier-1 fuzz target manifest re-audit
+- [x] Re-fetch current Lexer and Parser test sources from `main`.
+- [x] Verify all six Tier-1 fuzz command names match exact current declarations.
+- [x] Keep fuzz targets in the existing consolidated module test files; add no test file.
+- [ ] Execute all six 30-second mutation campaigns sequentially on one exact revision and record environment, duration, execution counts, and findings.
+- Plan archive: `docs/plans/2026-12-25-fuzz-target-manifest-reaudit-increment-3662.md`.
+- **Status: TARGET MANIFEST VERIFIED / FUZZ EXECUTION PENDING / 70%.**
