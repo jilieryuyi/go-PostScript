@@ -22,6 +22,9 @@
 - [x] 新增 `postScriptLanguageError` 与 `postScriptLanguageErrorWithCause` 构造函数。
 - [x] 迁移 13 个显式 rangecheck / invalidaccess 错误出口。
 - [x] 增加诊断文本稳定性及 PostScriptErrorName 分类回归测试。
-- [ ] 静态复核与用户全量 Go 测试反馈待完成。
+- [x] 静态复核确认 13 个显式错误出口均已迁移，诊断文本保持原样。
+- [x] 项目 go.mod 声明 Go 1.22，多错误 unwrap 与当前工具链兼容。
+- [x] copy/index/roll 实际操作符回归测试验证 rangecheck sentinel 分类。
+- [ ] 用户全量 Go 测试反馈待完成。
 
-**状态：IMPLEMENTED / VALIDATION PENDING（约 85%）。**
+**状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。**
