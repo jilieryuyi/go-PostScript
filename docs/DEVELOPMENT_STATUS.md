@@ -10903,3 +10903,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] User-reported local full-suite command passed.
 - [x] Increment 3525 (BOS character-data offset byte lanes) accepted.
 - [x] No rerun; CI ignored.
+
+
+## Increment 3525 fixture correction — validation pending
+- [x] Rebuilt fixture with three complete object records and character data at offset 24.
+- [x] Updated expected error classification for record-region overlap versus sequence bounds.
+- [ ] Await user local full-suite validation; no test rerun. CI ignored.
+- Fix commit: `d04c928930838fee05d081c34c67b8b299da95e4`.
