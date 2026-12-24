@@ -21675,3 +21675,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 新增 copy/index/roll 实际操作符调用测试，验证其错误可由 PostScriptErrorName 分类。
 - **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。**
 - 归档：`docs/plans/2026-12-24-vm-operator-language-error-classification-increment-3478.md`。
+
+## Increment 3479 — read-string 操作符错误分类回归补强
+- [x] 在既有 vm/vm_test.go 集中增加实际操作符错误分类回归，不新增测试文件。
+- [x] 覆盖 readhexstring / readstring / readline 只读目标的 invalidaccess。
+- [x] 覆盖 readstring 零长度目标与 readline 行终止符前填满目标缓冲区的 rangecheck。
+- [x] 仅增加测试，不修改生产代码；保留 Increment 3478 的显式错误分类实现。
+- [ ] 等待用户反馈全量 go test ./... -count=1 -v -timeout 300s；忽略 CI 运行结果。
+- **状态：TESTS IMPLEMENTED / VALIDATION PENDING（约 85%）。**
+- 计划：docs/plans/2026-12-24-vm-read-string-language-error-classification-increment-3479.md。
