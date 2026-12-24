@@ -15348,3 +15348,14 @@ The initial inventory note overstated the object package production-file count. 
 - Kept the established seven package test files and made no speculative source/test edits.
 - This runtime still has no executable repository checkout; prior clone attempts failed because GitHub DNS could not resolve. GitHub API text access does not execute Go commands. No independent Go test, coverage profile, or fuzz campaign ran in this increment.
 - Next: obtain a runnable exact-main checkout, execute `./coverage.sh`, add measured-gap tests only to existing module test files, and then run six Tier-1 fuzz campaigns. CI/workflow results ignored.
+
+
+## 2026-12-25 — Increment 3734: object file-stream test-layout audit
+- Reconciled current `main` HEAD as `f8d62ccc2fca5dbad2d2400153ec9584bd1642d5`.
+- Inspected the complete recursive Git tree; it was not truncated. The four core packages retain 11 production Go files and seven test files (lexer 1, object 2, parser 1, VM 3).
+- Reviewed `object/file.go` and its existing test grouping. The 922-line file's behaviors are exercised by 201 file/stream-related test declarations in `object/object_test.go`, spanning file access and lifecycle, deferred read errors/EOF, pushback, invalid and partial host I/O counts, shared read-write endpoints, flush retry behavior, and concurrent serialization.
+- Kept these related tests together in the existing object test file; no additional files were created.
+- User again reported `go test ./... -json -timeout=300s` passed all tests; this is user-reported feedback, not independently reproduced by this runtime.
+- Static inventory is not statement-coverage evidence. No coverprofile was available, so no claim is made that object or any other package has reached 100.0%.
+- No production/test source modifications. No local Go tests or fuzz campaigns ran because this runtime lacks an executable checkout and cannot resolve GitHub for cloning. CI/workflow results ignored.
+- Next action remains to obtain a runnable exact-main checkout, run the coverage gate, then close only measured gaps in the existing seven test files before Tier-1 fuzzing.
