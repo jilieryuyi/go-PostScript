@@ -2284,6 +2284,49 @@ func TestLexNameDelimiterBoundaries(t *testing.T) {
 	}
 }
 
+// TestLexNameScannerStopsAtEveryPostScriptDelimiter verifies all name
+// prefixes stop before every delimiter and whitespace byte, without consuming
+// the boundary byte or changing the name's source span.
+func TestLexNameScannerStopsAtEveryPostScriptDelimiter(t *testing.T) {
+	prefixes := []struct {
+		name string
+		text string
+		kind Kind
+	}{
+		{name: "executable", text: "", kind: Name},
+		{name: "literal", text: "/", kind: LiteralName},
+		{name: "immediately-evaluated", text: "//", kind: ImmediatelyEvaluatedName},
+	}
+	boundaries := []byte{0, '\t', '\n', '\f', '\r', ' ', '(', ')', '<', '>', '[', ']', '{', '}', '/', '%'}
+	for _, prefix := range prefixes {
+		for _, boundary := range boundaries {
+			source := append([]byte(prefix.text+"ab"), boundary)
+			t.Run(fmt.Sprintf("%s/boundary-%02x", prefix.name, boundary), func(t *testing.T) {
+				lexer := New(source)
+				token, err := lexer.Next()
+				if err != nil {
+					t.Fatalf("Next() for % x: %v", source, err)
+				}
+				wantText := prefix.text + "ab"
+				if token.Kind != prefix.kind || token.Value != "ab" {
+					t.Fatalf("token = %#v, want %s with value ab", token, prefix.kind)
+				}
+				if token.Text != wantText {
+					t.Errorf("token text = %q, want %q", token.Text, wantText)
+				}
+				wantEnd := len(wantText)
+				if token.Start.Offset != 0 || token.End.Offset != wantEnd || lexer.off != wantEnd {
+					t.Errorf("token span/lexer offset = %+v..%+v / %d, want offsets 0..%d",
+						token.Start, token.End, lexer.off, wantEnd)
+				}
+				if got, want := lexer.peek(), boundary; got != want {
+					t.Errorf("boundary after name = 0x%02x, want unconsumed 0x%02x", got, want)
+				}
+			})
+		}
+	}
+}
+
 func TestLexCROnlyCommentAndPosition(t *testing.T) {
 	tokens, err := New([]byte("% comment\r42\r% second\r7")).All()
 	if err != nil {
