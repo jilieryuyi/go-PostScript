@@ -15882,7 +15882,11 @@ func TestLexBinaryObjectSequenceImmediatelyEvaluatedNameLengthDomainBoundaries(t
 		for _, executable := range []bool{false, true} {
 			for _, field := range fields {
 				t.Run(fmt.Sprintf("%s/executable-%t/%s", encoding.name, executable, field.name), func(t *testing.T) {
-					record := bosObject(6, field.length, 0xfedcba98, encoding.little)
+					valueOffset := uint32(8)
+					if field.index {
+						valueOffset = 0xfedcba98
+					}
+					record := bosObject(6, field.length, valueOffset, encoding.little)
 					if executable {
 						record[0] |= 0x80
 					}
