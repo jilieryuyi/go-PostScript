@@ -10804,3 +10804,9 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 已修正现有 `parser/parser_test.go` 断言、`testdata/postscript/manifest.json`、语料 README 与需求清单；没有改动生产解析器或新增测试文件。
 - 等待用户重新反馈修复后的全量 Go 测试。CI 忽略。
 - 计划：`docs/plans/2026-12-24-parser-corpus-manifest-increment-3498.md`。
+
+
+## Increment 3498 — 第二次 BOS 回归诊断
+- 用户再次报告 TestParseBinaryObjectSequencePreservesTagMetadata 在 BOS reference object 断言处失败，显示字段仍为 Type=1, Executable=false, Length=0, Value=42。
+- 已将 Value 改为显式 int64 类型断言，并增强错误输出（动态类型、断言结果及所有对象字段）；提交 57a2ad514717bbcfd703f2f2575696c55490b7d0。
+- 根因尚待诊断版测试输出确认；不改动生产 BOS 解码器。
