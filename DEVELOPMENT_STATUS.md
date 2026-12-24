@@ -11307,3 +11307,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Tests are in existing `lexer/lexer_test.go`; no production changes or new test files.
 - Test commits: `220cf8dd0b4fa2ef6ac78ff5fbd78fc35e6892c5`, `31247fb5ed1d0dfc8b7180d645e4776c8e1da861`, `7d84785e22ca37e9d05370e681450f88e54a3e48` (valid-radix suffix classification correction).
 - Await user local full-suite feedback; CI ignored.
+
+
+## Increment 3555 — VERIFIED / 100%
+- User-reported latest-main `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- Scope: Radix-number scanner boundaries across whitespace, CR/LF/CRLF/form feed, comments, delimiters, literal names, adjacent binary int8, and malformed contiguous suffixes.
+- Test commits: `220cf8dd0b4fa2ef6ac78ff5fbd78fc35e6892c5`, `31247fb5ed1d0dfc8b7180d645e4776c8e1da861`, `7d84785e22ca37e9d05370e681450f88e54a3e48`.
+
+## Increment 3556 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexDecimalGrammarCrossProduct`: valid decimal integer/real forms across optional signs, leading-zero integer mantissas, fractional mantissas, exponent case/sign/zero-padding variants; asserts syntax/conversion/token-kind agreement and exact spans.
+- Added `TestLexDecimalGrammarMalformedCrossProductRemainsName`: malformed decimal/exponent spellings remain complete executable Names.
+- Reused existing `lexer/lexer_test.go`; no production changes or new test files.
+- Test commit: `3f2d20ee7e2ec30a50b23916d7d63b25dca75289`.
+- Await user local full-suite feedback; CI ignored.
