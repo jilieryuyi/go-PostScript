@@ -18546,6 +18546,9 @@ func TestLexTopLevelByteDispatchExhaustive(t *testing.T) {
 		b := byte(value)
 		t.Run(fmt.Sprintf("byte-%02X", value), func(t *testing.T) {
 			source := []byte{b, ' '}
+			if isBinaryTokenIntroducer(b) {
+				source = []byte{b} // no payload: every binary form must reject truncation
+			}
 			lexer := New(source)
 			token, err := lexer.Next()
 
@@ -18573,12 +18576,20 @@ func TestLexTopLevelByteDispatchExhaustive(t *testing.T) {
 					t.Fatalf("Next() = %#v, want unterminated string error", token)
 				}
 				return
-			case ')', '>', ']', '}':
+			case ')', '>':
 				var lexErr *LexError
 				if !errors.As(err, &lexErr) {
 					t.Fatalf("Next() = (%#v, %v), want unexpected closing delimiter error", token, err)
 				}
 				return
+			case ']':
+				if err != nil || token.Kind != ArrayEnd {
+					t.Fatalf("Next() = (%#v, %v), want ArrayEnd", token, err)
+				}
+			case '}':
+				if err != nil || token.Kind != ProcedureEnd {
+					t.Fatalf("Next() = (%#v, %v), want ProcedureEnd", token, err)
+				}
 			case '<':
 				if err == nil {
 					t.Fatalf("Next() = %#v, want unterminated hexadecimal string error", token)
