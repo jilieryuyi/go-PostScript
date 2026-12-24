@@ -14607,3 +14607,12 @@
 - Covers the BOS cycle-closing leaf that must reuse the previously registered runtime Array placeholder, preserving self-reference identity.
 - No production code changes and no new test files.
 - Increment 3627 status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
+
+
+## 2026-12-24 — Increment 3627 verified; Increment 3628 added
+
+- User reports go test ./... -json -timeout=300s passed completely on current main; Increment 3627 marked VERIFIED / 100%.
+- Added TestConvertBOSArrayIdentityIncludesOffsetAndLength to existing object/object_test.go.
+- Covers distinct BOS array reference offsets and lengths within one owning sequence, asserting distinct runtime identities and independent contents.
+- No production changes and no new test files.
+- Increment 3628 status: IMPLEMENTED / VALIDATION PENDING / 90%. CI ignored.
