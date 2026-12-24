@@ -14530,3 +14530,13 @@
 - Source/test commit: 85222a0d354159554aacc990a522524a404f63d1.
 - Validation for Increment 3621 is pending a fresh user-reported full-suite run; CI ignored.
 - Plan: docs/plans/2026-12-24-parser-homogeneous-finite-real-validation-increment-3621.md.
+
+
+## 2026-12-24 — Increment 3622: opaque-payload CRLF line-position fixture correction
+
+- Fixed the sole reported full-suite failure in TestLexHomogeneousNumberArrayPayloadLineEndings.
+- The test payload includes CRLF entirely within the four-byte opaque payload, then a separate LF after the payload. The next name therefore starts at line 3, column 1; the old line-2/column-3 expectation omitted the separate LF line break.
+- Renamed the case to `crlf-inside-opaque-payload-followed-by-lf`; retained the boundary-split CRLF case.
+- Test commit: 96f0b6c7dc2d731a41830f3bd82726a12bf66b4b.
+- No production code change or new test file. Full-suite validation pending; CI ignored.
+- Plan: docs/plans/2026-12-24-lexer-opaque-payload-crlf-position-increment-3622.md.
