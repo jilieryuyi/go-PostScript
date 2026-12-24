@@ -13834,3 +13834,10 @@
 - 对每个未分配值检查 Next()/All() 的 LexError、错误一致性、无 token 结果及 cursor 停留在 selector/count header 后；未修改生产代码、未新增测试文件。
 - 需求矩阵新增 BT-11（提交 4b638a16f61221fc9866393c3b992946f0fc5025）；计划提交 ae630641f0a5f4767ee51ae7578380e9918d6617。
 - 状态 80%，等待用户本地全量 Go 测试反馈；不重复执行，不参考 CI。
+
+
+## 2026-12-24 — Increment 3500 验收与 Increment 3501 启动
+- 用户反馈全量 Go 测试通过；Increment 3500 type 149 selector 审计结项。合法 100 值和未分配 156 值均有 exhaustive 正反向测试。
+- 启动 Increment 3501：type 137 fixed-point selector。新增负向 exhaustive 测试覆盖全部 160 个未分配值；合法 96 个值已有正向 exhaustive 测试。
+- 新测试提交 `a6c51e59142cab8240999b80401878eded6b47ec`，追踪项提交 `ffa84826abd6cd240b62a49a0cd55e41c95790aa`，计划提交 `fdde56d1e90076e7d62d6f23e5b1e569c16f77bd`。
+- 本轮没有修改生产代码、没有新增测试文件。Increment 3501 状态 80%，等待用户本地全量测试验证。
