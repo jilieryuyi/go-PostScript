@@ -23324,3 +23324,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse `vm/vm_test.go`; no additional test file and no production code changes.
 - [ ] Await fresh user-reported `go test ./... -json -timeout=300s`; CI ignored.
 - **Increment 3650 remains IMPLEMENTED / VALIDATION PENDING / 90% until full-suite success is reported.**
+
+
+### Increment 3650 follow-up — isolate comment scanning
+- [x] Move the valid payload string before each comment so string-token recognition is not coupled to comment termination.
+- [x] Keep delimiter-looking bytes inside LF, CR, CRLF, Form Feed, and consecutive mixed-terminator comments.
+- [x] Keep the following integer, composite close, and exact synthetic EOF assertions.
+- [x] Reuse vm/vm_test.go; no production code changes and no new test files.
+- [ ] Await fresh user-reported go test ./... -json -timeout=300s; CI ignored.
+- **Status remains IMPLEMENTED / VALIDATION PENDING / 90%.**
