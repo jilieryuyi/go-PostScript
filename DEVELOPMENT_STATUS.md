@@ -11150,3 +11150,16 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Checks source spelling, token span/cursor, following integer continuity, and overflow cursor boundary.
 - No production change and no new test file. Await user local full-suite feedback; CI ignored.
 - Plan: docs/plans/2026-12-24-ascii85-tuple-digit-position-domain-increment-3541.md.
+
+
+## Increment 3541 — VERIFIED / 100%
+- User-reported latest-main full `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- Scope: all 85 ASCII85 digit values in each of five complete-tuple positions (425 cases), exact big-endian uint32 decoding, leading-digit overflow boundary, token source/span/cursor and following-token continuity.
+- Test remains in `lexer/lexer_test.go`; no production change or new test file. CI ignored.
+
+## Increment 3542 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexASCII85PartialTupleDigitPositionDomainExhaustive` to the existing Lexer test file.
+- Covers 2-, 3-, and 4-digit final tuples, every present digit position and all 85 legal digit values (765 cases).
+- Computes the five-digit padded tuple with missing digits set to 84 (`u`), checks partial-tuple uint32 overflow, exact emitted `n-1` bytes, token text/span/cursor, and following integer continuity.
+- No production change and no new test file. Await user local full-suite feedback; CI ignored.
+- Plan: `docs/plans/2026-12-24-ascii85-partial-tuple-digit-position-domain-increment-3542.md`.
