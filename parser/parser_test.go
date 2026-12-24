@@ -50594,3 +50594,48 @@ func TestParseHomogeneousNumberArrayPreservesSignedZeroValues(t *testing.T) {
 		}
 	}
 }
+
+
+func TestParseMixedCompositeNestingDepthBoundary(t *testing.T) {
+	source := []byte("[{<< /key [42] >>}]")
+
+	program, err := ParseSourceWithMaxDepth(source, 3)
+	syntaxErr, ok := err.(*SyntaxError)
+	if program != nil || !ok || syntaxErr.Message != "maximum composite nesting depth exceeded" {
+		t.Fatalf("depth 3 parse = (%#v, %v), want composite nesting-depth error", program, err)
+	}
+	if syntaxErr.Position.Offset != 10 {
+		t.Errorf("depth error offset = %d, want inner array opener at offset 10", syntaxErr.Position.Offset)
+	}
+
+	program, err = ParseSourceWithMaxDepth(source, 4)
+	if err != nil {
+		t.Fatalf("depth 4 should accept the exact mixed-composite boundary: %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("program = %#v, want one outer array", program)
+	}
+	outer := program.Nodes[0]
+	if outer.Kind != ArrayNode || len(outer.Children) != 1 {
+		t.Fatalf("outer node = %#v, want one procedure child", outer)
+	}
+	procedure := outer.Children[0]
+	if procedure.Kind != ProcedureNode || !procedure.Executable || len(procedure.Children) != 1 {
+		t.Fatalf("procedure node = %#v, want executable procedure with one dictionary", procedure)
+	}
+	dictionary := procedure.Children[0]
+	if dictionary.Kind != DictionaryNode || len(dictionary.Children) != 2 {
+		t.Fatalf("dictionary node = %#v, want key and nested array operands", dictionary)
+	}
+	if dictionary.Children[0].Token.Kind != lexer.LiteralName || dictionary.Children[0].Token.Value != "key" {
+		t.Errorf("dictionary key = %#v, want literal name key", dictionary.Children[0].Token)
+	}
+	inner := dictionary.Children[1]
+	if inner.Kind != ArrayNode || len(inner.Children) != 1 ||
+		inner.Children[0].Token.Kind != lexer.Integer || inner.Children[0].Token.Value != int64(42) {
+		t.Fatalf("innermost array = %#v, want [42]", inner)
+	}
+	if got, want := inner.Token.Start.Offset, 10; got != want {
+		t.Errorf("innermost array starts at %d, want %d", got, want)
+	}
+}
