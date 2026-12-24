@@ -10025,3 +10025,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Corrected fixture to use offset 8 for positive payloads and reserve `0xfedcba98` for the -1 system-name sentinel.
 - No production code changed. Fix commit: `903d14d500e4124eab707c5bf40db22a2a63be7d`.
 - Await fresh user local full-suite validation; CI ignored.
+
+
+## 2026-12-24 — Increment 3516: BOS record type byte domain
+- Added exhaustive 0x00–0xff record type/attribute byte coverage across four BOS encodings (1,024 combinations).
+- Validates the seven-bit type code and high-bit Executable attribute together, including valid object type values and rejection of unassigned type codes.
+- Reuses existing Lexer test file; no production code changes or extra test files.
+- Code commit: `e923cd4f8a8211c33ba12fafbccefd0a5f367cb9`.
+- Validation pending user local full-suite feedback; CI ignored.
