@@ -10244,3 +10244,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - ASCII85 whitespace: `87cUR` 是五位完整 tuple，解码值为 `Hell`，修正原先错误的 `Hello` 预期；边界同样按 `~>` 位置计算。
 - 提交：pairwise/whitespace 修正 `b76e03bd524d7202dd7ed2cd9aa2f4e2f52c728c`；Literal String fixture 修正 `a1500690aa653404681367debfd16a8789b38746`。
 - 未运行测试；等待用户本地全量验证，忽略 CI。
+
+## Follow-up: distinguish literal CR escape from physical CR continuation
+- The fixture previously named `escaped CR continuation` used source `(a\\\\rb)`: backslash followed by the ordinary letter `r`. PostScript therefore emits a CR data byte; it is not a line continuation. Renamed it to `escaped r letter produces CR data` and corrected the expected value/line positions.
+- Added the actual backslash + raw CR continuation source `(a\\\\\\rb)`, which removes the line ending from the string value while advancing the physical source line.
+- Kept the independent-CR case: escaped `\\r` contributes CR data, then the following raw CR contributes LF-normalized string data and advances the source line once.
+- The ASCII85 whitespace test on current `main` already expects `Hell`; the user's reported expectation `Hello` indicates the test run used a revision predating that correction. Ensure the local checkout includes current `main` before interpreting that failure as current.
+- Code commit: `afe2c969cb9e779b74e02f2f266fcdceb96ff1f8`. No tests executed here; await user local full-suite validation.
