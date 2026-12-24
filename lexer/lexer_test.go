@@ -17920,7 +17920,7 @@ func TestLexRadixOverflowClassificationAllBases(t *testing.T) {
 
 			// A syntactically malformed digit sequence is a name, not a
 			// numeric-range error, even when its magnitude is enormous.
-			malformed := validOverflow + "G"
+			malformed := validOverflow + "@"
 			if numericSyntax(malformed) {
 				t.Fatalf("numericSyntax(%q) = true, want false", malformed)
 			}
