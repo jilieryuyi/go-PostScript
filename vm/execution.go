@@ -432,7 +432,26 @@ func NewInterpreter(context *ExecutionContext, operators *OperatorRegistry, exec
 // invoked procedures/executable arrays are scheduled in source order. Control
 // markers implement bounded loops and stopped scopes; file and graphics
 // operators are intentionally outside this VM increment.
-func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
+// ExecuteOptions controls opt-in PostScript language execution behavior.
+type ExecuteOptions struct {
+	// RecoverLanguageOperands restores the operand stack to the start of the
+	// failing PostScript object and pushes that object when its error has a
+	// stable PostScript language classification. Host/integrity/resource
+	// failures are never recovered.
+	RecoverLanguageOperands bool
+}
+
+// Execute preserves the host-facing Go error contract. Language-level operand
+// recovery is available only through ExecuteWithOptions.
+func (i *Interpreter) Execute(program *object.Program) error {
+	return i.ExecuteWithOptions(program, ExecuteOptions{})
+}
+
+// ExecuteWithOptions executes a program with explicitly selected recovery
+// behavior. With RecoverLanguageOperands enabled, classified language errors
+// restore the operand stack to the current object's shallow entry snapshot and
+// push the failing object once. Error-handler dispatch is provided separately.
+func (i *Interpreter) ExecuteWithOptions(program *object.Program, options ExecuteOptions) (executeErr error) {
 	if i == nil {
 		return fmt.Errorf("vm: incomplete interpreter")
 	}
@@ -954,10 +973,31 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 	}
 	var currentObject object.Object
 	hasCurrentObject := false
+	var operandValuesAtObjectStart []object.Object
 	defer func() {
-		if executeErr != nil && hasCurrentObject && currentObject.Kind != object.InvalidKind {
-			executeErr = withRuntimeObject(currentObject, executeErr)
+		if executeErr == nil || !hasCurrentObject || currentObject.Kind == object.InvalidKind {
+			return
 		}
+		executeErr = withRuntimeObject(currentObject, executeErr)
+		if !options.RecoverLanguageOperands {
+			return
+		}
+		if _, classified := PostScriptErrorName(executeErr); !classified {
+			return
+		}
+		// Restore only the current object's operand boundary. Composite object
+		// payloads remain shallow/shared, matching the object model contract.
+		for index := range operandStack.values {
+			operandStack.values[index] = object.Object{}
+		}
+		operandStack.values = append(operandStack.values[:0], operandValuesAtObjectStart...)
+		if len(operandStack.values) >= operandStack.limit {
+			// Preserve the classified cause while reporting that the required
+			// diagnostic object itself could not fit on the bounded stack.
+			executeErr = fmt.Errorf("%w (operand recovery could not push failing object: %w)", executeErr, ErrStackOverflow)
+			return
+		}
+		operandStack.values = append(operandStack.values, currentObject)
 	}()
 	for executionStack.Len() > 0 {
 		hasCurrentObject = false
@@ -970,6 +1010,7 @@ func (i *Interpreter) Execute(program *object.Program) (executeErr error) {
 		}
 		currentObject = current
 		hasCurrentObject = true
+		operandValuesAtObjectStart = append(operandValuesAtObjectStart[:0], operandStack.values...)
 		if current.Kind == object.InvalidKind {
 			if marker, ok := current.Value.(*executionMarker); ok {
 				if err := validateExecutionMarker(marker); err != nil {
