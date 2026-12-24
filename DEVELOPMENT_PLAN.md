@@ -23215,3 +23215,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
 - Plan archive: docs/plans/2026-12-24-vm-composite-token-kind-matrix-increment-3642.md.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+## Increment 3643 — VM composite mismatched-closing delimiter matrix
+- [x] Cover Array opened / Procedure closed and Array opened / Dictionary closed.
+- [x] Cover Procedure opened / Array closed and Procedure opened / Dictionary closed.
+- [x] Cover Dictionary opened / Array closed and Dictionary opened / Procedure closed.
+- [x] Preserve atomicity checks for the original file operand and exactly-once close behavior.
+- [x] Reuse `vm/vm_test.go`; no production change and no new test file.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
+- Plan archive: docs/plans/2026-12-24-vm-composite-mismatch-pair-matrix-increment-3643.md.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
