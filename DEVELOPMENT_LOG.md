@@ -15445,3 +15445,12 @@ The initial inventory note overstated the object package production-file count. 
 - Re-read `fuzz-tier1.sh`: six lexer/parser targets are preflighted and run sequentially against one clean, pinned `main` revision; discovered corpus files are preserved.
 - No executable exact-main checkout or remote Go command runner is available through the connected GitHub operations, so package coverage and fuzz campaigns remain unmeasured here.
 - No production/test changes and no test files added. Next action is an exact-revision local `./coverage.sh` run, profile-driven closure in existing tests, then Tier-1 fuzzing. CI ignored.
+
+
+## 2026-12-25 — Increment 3744: repeated full-suite checkpoint
+- Reconciled starting `main` HEAD: `8eb45d3a20605809ed38bc2c674bd379b2137cfd`.
+- User reports `go test ./... -json -timeout=300s` passed all tests; this is not an independently reproduced result in this environment.
+- Reaffirmed the four-package exact-100.0% statement-coverage gate in `coverage.sh`. A normal test pass is not coverage evidence.
+- Reaffirmed the six sequential Tier-1 fuzz campaigns in `fuzz-tier1.sh`, to be run only after coverage closure on a clean pinned `main` revision.
+- No production/test changes or test files added. The available GitHub integration permits source/document operations but not arbitrary Go command execution, and no runnable local checkout is available in this turn.
+- Next action: execute `coverage.sh` on exact main, use measured uncovered blocks to add tests in existing files, then run Tier-1 fuzz. CI ignored.
