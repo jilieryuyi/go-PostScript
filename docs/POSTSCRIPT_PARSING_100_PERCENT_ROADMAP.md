@@ -613,3 +613,10 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Increment 3656 (48 Lexer name/delimiter cases) and Increment 3657 (Ghostscript BOS vectors embedded in ASCII/BOS/ASCII streams) are VERIFIED based on the user's latest full-suite pass reports.
 - Repeated targeted web/GitHub search for external BOS-containing PS/EPS documents and structured-output generator references. Found normative PLRM material and implementation/generator code, but no qualifying original document bytes with provenance and redistributable rights.
 - Preserve the evidence boundary: 2 external documents, 1 reconstructed external sample, 2 independent reference vectors, 0 native external BOS documents. CORPUS-03 remains open and is not replaced by synthetic fixtures.
+
+
+## 2026-12-25 — Increment 3659 coverage diagnostics
+
+- The coverage gate now prints the per-function `go tool cover -func` rows below 100.0% when either Lexer or Parser misses its threshold. This gives subsequent coverage work actionable function-level targets.
+- Successful runs still report only the package total. The two independent 100.0% thresholds are unchanged.
+- Validation is pending: the user's reported full Go test pass does not imply that `coverage.sh` or coverprofiles were run. Do not mark statement coverage 100.0% without both package reports.
