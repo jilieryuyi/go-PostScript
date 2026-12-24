@@ -22326,8 +22326,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Compare the test expectation with scanWord/parseNumber semantics: single decimal digits are Integer tokens, not executable Names.
 - [x] Correct the exhaustive byte-domain test to assert Integer kind, int64 value 0–9, and exact one-byte source text.
 - [x] Preserve all remaining byte-domain cases and reuse lexer/lexer_test.go; no production change or new test file.
-- [ ] Await user-reported local go test ./... -count=1 -v -timeout 300s.
-- **Status: FIX COMMITTED / LOCAL VALIDATION PENDING.**
+- [x] User reported the latest-main full suite passed; accept without rerunning.
+- **Status: VERIFIED.**
 - CI results are ignored.
 - Next: use the user's local full-suite result to close this increment, then continue the next uncovered LanguageLevel 3 lexical requirement.
 
@@ -22335,5 +22335,17 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 ### Increment 3562 follow-up — greater-than prefix correction
 - [x] Correct the truncation case from four greater-than bytes to three: four bytes are two adjacent valid DictionaryEnd tokens, while three bytes are DictionaryEnd followed by a standalone greater-than error.
 - [x] Keep the existing recovery assertion and reuse lexer/lexer_test.go.
-- [ ] Confirm the local checkout includes commit cc501cc06aac1b2bc1f118a45d249089922bf1ad for decimal digit expectations, then rerun the full suite.
-- **Status: FOLLOW-UP FIX COMMITTED / LOCAL VALIDATION PENDING.**
+- [x] User subsequently reported the latest-main full suite passed, validating digit dispatch, corrected `>>>` case, and prior BOS vector tests together.
+- **Status: VERIFIED.**
+
+
+## Increment 3563 — Native external BOS corpus acquisition audit
+- [ ] Search independently authored, redistributable PostScript/EPS corpora for documents containing native BOS token types 128–131; do not count generated vectors or source-code mentions as documents.
+- [ ] For every candidate, inspect actual bytes, BOS framing, provenance, license, and reproducible source location before accepting it.
+- [x] Initial GitHub code-search pass for `setobjectformat writeobject`, BOS/PostScript fixtures, and BOS byte signatures found implementation/highlighting references but no qualifying native BOS document.
+- [ ] Expand the search to public PostScript test suites, archival document collections, and independent interpreter fixtures; record negative results and licensing constraints.
+- [ ] If no qualifying corpus is discoverable, retain CORPUS-03 as an explicit evidence gap and proceed with a separate PLRM requirement audit rather than fabricating a fixture.
+- Reuse existing `testdata/postscript/README.md`, manifest and parser tests if a lawful, provenance-complete candidate is found; avoid new test files unless the module needs a distinct test family.
+- **Status: IN PROGRESS / SEARCH AUDIT.**
+- CI ignored; user local test feedback remains the validation source.
+- Plan: `docs/plans/2026-12-24-native-bos-corpus-acquisition-increment-3563.md`.
