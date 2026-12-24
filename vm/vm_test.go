@@ -90903,3 +90903,58 @@ func TestScanOneTokenDeepCompositeMismatchAndEOFBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+// TestScanOneTokenIgnoresCompositeDelimitersInsideStringsAndComments verifies
+// that delimiter-looking bytes inside lexical strings and comments do not
+// affect the scanner's composite nesting stack.
+func TestScanOneTokenIgnoresCompositeDelimitersInsideStringsAndComments(t *testing.T) {
+	cases := []struct {
+		name   string
+		source string
+	}{
+		{
+			name:   "literal_string",
+			source: "[ (] } >> [ { <<) 1 ] trailing",
+		},
+		{
+			name:   "hex_string",
+			source: "[ <5D7D3E3E5B7B3C3C> 1 ] trailing",
+		},
+		{
+			name:   "comment",
+			source: "[ % ] } >> [ { <<\n 1 ] trailing",
+		},
+		{
+			name:   "string_and_comment",
+			source: "[ (>> << ] } {) % ] } >> [ { <<\n 1 ] trailing",
+		},
+	}
+	wantKinds := []lexer.Kind{
+		lexer.ArrayStart,
+		lexer.String,
+		lexer.Integer,
+		lexer.ArrayEnd,
+		lexer.EOF,
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			tokens, found, err := scanOneToken([]byte(tc.source))
+			if err != nil || !found {
+				t.Fatalf("scanOneToken(%q) = found %v, err %v; want one array", tc.source, found, err)
+			}
+			if len(tokens) != len(wantKinds) {
+				t.Fatalf("token count = %d; want %d", len(tokens), len(wantKinds))
+			}
+			for i, want := range wantKinds {
+				if tokens[i].Kind != want {
+					t.Errorf("token %d kind = %v; want %v", i, tokens[i].Kind, want)
+				}
+			}
+			boundary := strings.Index(tc.source, " trailing")
+			if eof := tokens[len(tokens)-1]; eof.Start.Offset != boundary || eof.End.Offset != boundary {
+				t.Errorf("synthetic EOF = %#v; want zero-width EOF at byte %d", eof, boundary)
+			}
+		})
+	}
+}
