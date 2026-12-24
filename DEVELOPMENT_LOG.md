@@ -15379,3 +15379,14 @@ The initial inventory note overstated the object package production-file count. 
 - Read `fuzz-tier1.sh`: six required lexer/parser fuzz target names are present in the test suites, but their presence does not mean they were executed.
 - No new test files or source edits; tests remain consolidated. User reports `go test ./... -json -timeout=300s` passed, recorded as user-provided feedback only.
 - Actual package coverage and fuzz campaigns remain unverified because this environment has no executable repository checkout and cannot resolve GitHub for cloning. Next action is to obtain runnable exact-main access, run the coverage gate, and fix measured gaps before fuzzing. CI ignored.
+
+
+## 2026-12-25 — Increment 3737: VM source/test inventory
+- Audited current `main` revision `116dead289be64aa57b3311b79919bb08bd5698e`.
+- Inspected all VM production sources: `vm/vm.go` (408 lines), `vm/execution.go` (1,280), and `vm/operator.go` (5,314), totaling 7,002 lines and 241 function declarations.
+- Inspected all three existing VM test files. They contain 1,689 test declarations: 1,240 in `vm/vm_test.go`, 442 in `vm/vm_forall_stop_regression_test.go`, and 7 in `vm/vm_forall_stop_regression_continuation_test.go`. No VM fuzz target declarations were found.
+- Static test-name inventory shows broad test groups for execution scheduling/budgets, stack operations, loop/forall/stop continuations, operator semantics, file/string token operators, access checks, and error boundaries. These are inventory observations, not coverage percentages.
+- Preserved the three-file VM test organization; no extra files and no production/test source modifications.
+- User reports `go test ./... -json -timeout=300s` passed; recorded as user-provided feedback only.
+- Actual VM statement coverage remains unverified. The next meaningful action is to run the repository's four-package `coverage.sh` against an executable exact-main checkout, then fill only profile-identified gaps. The six configured lexer/parser Tier-1 fuzz campaigns follow successful coverage closure.
+- Local execution remains blocked by no checkout and GitHub DNS resolution failure. CI ignored.
