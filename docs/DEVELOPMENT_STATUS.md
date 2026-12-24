@@ -10931,3 +10931,17 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [ ] Await user local full-suite validation; do not rerun tests and ignore CI.
 - Completion: implementation 100%; overall increment 90% pending user validation after build-syntax correction.
 - Plan: `docs/plans/2026-12-24-ascii85-non-adjacent-digit-pair-increment-3544.md`.
+
+
+## Validation acceptance — Increment 3544
+- [x] User-reported latest-main full Go test suite passed after the build-syntax correction.
+- [x] Accept all ten ASCII85 digit-position pairs (72,250 combinations) as locally validated.
+- [x] No test rerun; CI ignored.
+
+## Increment 3545 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added 60 deterministic cases: six PostScript whitespace bytes × five ASCII85 digit positions × before/after placement.
+- [x] Verifies decoded "Hello", token text/span/cursor, and following integer 23.
+- [x] Existing Lexer test file reused; no production changes or new test file.
+- [ ] Await user local full-suite validation; no rerun. CI ignored.
+- Completion: implementation 100%; overall increment 85%.
+- Code commit: `526bb2f63bb580bfc61f753354831c5ff803896c`.
