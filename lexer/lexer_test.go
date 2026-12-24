@@ -2821,6 +2821,63 @@ func TestLexBinaryObjectSequenceRecordTypeByteDomainExhaustive(t *testing.T) {
 	}
 }
 
+func TestLexBinaryObjectSequenceExtendedHeaderSizeByteLanesExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			check := func(size uint32) {
+				t.Helper()
+				source := []byte{encoding.tokenType, 0, 0, 1, 0, 0, 0, 0}
+				if encoding.little {
+					binary.LittleEndian.PutUint32(source[4:8], size)
+				} else {
+					binary.BigEndian.PutUint32(source[4:8], size)
+				}
+				lexer := New(source)
+				_, err := lexer.Next()
+
+				want := "extended sequence length exceeds input size"
+				if size < 8 {
+					want = "sequence length is smaller than its header"
+				} else if size == 8 {
+					want = "top-level object count exceeds sequence bounds"
+				}
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, want) {
+					t.Fatalf("extended size 0x%08x error = %T %v, want %q", size, err, err, want)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) || lexer.off != 8 {
+					t.Fatalf("extended size 0x%08x error position/cursor = %+v/%d", size, lexErr.Position, lexer.off)
+				}
+			}
+
+			for lane := 0; lane < 4; lane++ {
+				for value := 0; value <= 0xff; value++ {
+					check(uint32(value) << (8 * lane))
+				}
+			}
+			for _, size := range []uint32{
+				0, 1, 7, 8, 9, 15, 16,
+				0x00000100, 0x00000108,
+				0x01000000, 0x01000008,
+				0x7fffffff, 0x80000000, 0xfffffffe, 0xffffffff,
+			} {
+				check(size)
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceExtendedHeaderTopLevelCountFieldDomainExhaustive(t *testing.T) {
 	encodings := []struct {
 		name      string
