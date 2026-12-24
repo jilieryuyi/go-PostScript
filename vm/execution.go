@@ -993,6 +993,15 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 			context.userDictionaryIdentity = userDictionaryIdentity
 		}
 
+		// stop performs a non-local execution-stack unwind. If that unwind
+		// crossed the active errordict marker, the handler will never reach its
+		// normal marker completion case below; release the per-execution guard
+		// here so later language errors can be dispatched independently.
+		if callbackErr == nil && name == "stop" && handlingError && !executionStack.hasMarker(markerErrorHandler) {
+			handlingError = false
+			originalLanguageError = nil
+		}
+
 		if callbackErr != nil {
 			// A failed dictionary write must not leave a temporary scope opened
 			// earlier in this Execute call installed on the caller's dictionary
