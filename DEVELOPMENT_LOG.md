@@ -14367,3 +14367,15 @@
 - Each case asserts the exact one-byte name value, true result, and that the following whitespace terminator is consumed so the remainder is `tail`.
 - Test remains in existing `vm/vm_test.go`; no new file.
 - Validation pending user-reported test results. CI ignored.
+
+
+## 2026-12-24 — Increment 3608 exhaustive high-byte matrix verified
+
+- User reports `go test ./... -json -timeout=300s` passed completely for the 0xA0–0xFF string-token regular-name matrix. Accepted without duplicate execution.
+- Increment 3608 VERIFIED / 100%; CI ignored.
+
+## 2026-12-24 — Increment 3609 string-token delimiter matrix
+
+- Expanded the existing `TestTokenOperatorScansOnePostScriptObject` table with closing parenthesis and angle-bracket consumption cases, and opening angle bracket, array, procedure, literal-name and comment delimiter preservation cases.
+- Kept coverage in `vm/vm_test.go`; no new test file.
+- Validation pending user-reported test results. CI ignored.
