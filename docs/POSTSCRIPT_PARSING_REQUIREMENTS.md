@@ -125,4 +125,4 @@ Implementation/test references below are verified against the current main-branc
 ## Increment 3507 evidence update
 - The existing manifest integrity regression now rejects missing source/rights metadata, missing parser-test or expected-assertion entries, non-parser test references, fixture paths outside `testdata/postscript/`, traversal/backslash paths, and duplicate fixture paths.
 - Existing byte-length, Git blob SHA-1, inline reference vector and category-count checks remain in place.
-- Code commit: `fe4f17c2be9b23913023c5e4e3db6c28a383beda`. Full-suite validation pending user feedback.
+- Code commit: `341341b65845a17b88f069d178322a3c0c8b311a`. Full-suite validation pending user feedback.
