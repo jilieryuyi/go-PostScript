@@ -4,5 +4,5 @@
 - [x] Add a regression test for references with the same offset and distinct lengths.
 - [x] Assert all distinct references receive distinct runtime Array identities and retain their own contents.
 - [x] Reuse object/object_test.go; no production change and no new test file.
-- [ ] Await user-reported full go test ./... -json -timeout=300s result for this main revision; ignore CI.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- [x] User reports go test ./... -json -timeout=300s passed completely on current main; CI ignored.
+- **Status: VERIFIED / 100%.**
