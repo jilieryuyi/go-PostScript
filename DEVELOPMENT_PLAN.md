@@ -480,3 +480,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run all six Tier-1 mutation fuzz campaigns sequentially on one clean immutable `main` revision; preserve generated corpus.
 - **Progress: 4/7 (57.1%) for this retry increment. Status: MAIN REF AND TEST LAYOUT VERIFIED; LOCAL CHECKOUT/TEST/COVERAGE/FUZZ EXECUTION BLOCKED BY DNS.**
 - No source or test changes; no Go test, coverage, or fuzz success claimed. CI results ignored.
+
+
+## Increment 3721 — execution capability boundary and next actionable gate
+- [x] Reconciled plan/status against latest `main` HEAD before this documentation update: `d9ba01a921206e7c143983f927d63d0288aa1629`.
+- [x] Confirmed repository API read/write access and default branch `main`; rechecked available GitHub tools for terminal, shell, Codespaces, and arbitrary command execution. No such execution action is exposed.
+- [x] The prior local probe recorded absent checkout/module root and GitHub DNS failure. Do not repeat source-download probes without a changed network/runtime capability.
+- [x] Recorded the latest execution-boundary recheck in `DEVELOPMENT_LOG.md` (Increment 3721).
+- [ ] Restore a runnable checkout through a genuinely available local/network execution path; then run `go test ./... -json -timeout=300s` and `./coverage.sh` on the same exact `main` revision.
+- [ ] Use the four measured coverage profiles and uncovered source-block ranges to add focused tests only to the existing seven module test files; independently reach exactly 100.0% statement coverage in lexer/object/parser/vm.
+- [ ] After coverage closure, run all six Tier-1 fuzz targets sequentially on one clean immutable revision and record results/corpus.
+- **Progress: 4/7 (57.1%) for this increment.** Repository state and execution boundary reconciled; no executable checkout, test run, measured coverage, or fuzz result is available. CI results remain ignored.
