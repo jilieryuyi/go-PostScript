@@ -10677,3 +10677,15 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Execute `sh -n coverage.sh` and `./coverage.sh` on an executable checkout; no coverage percentage is inferred from the user's ordinary test-suite report.
 - [ ] Execute all six Tier-1 mutation fuzz campaigns.
 - **Status: FULL SUITE PASS (USER-REPORTED) / COVERAGE UNMEASURED / FUZZ NOT RUN.** GitHub CI ignored.
+
+
+### Increment 3730 — language-coverage execution prerequisite and next-step gate (2026-12-25)
+- [x] Reconfirm the active branch is `main` and inspect the current coverage gate and development history.
+- [x] Preserve the priority order: independently establish 100.0% statement coverage for `lexer`, `object`, `parser`, and `vm` before spending effort on later feature expansion or the six Tier-1 fuzz campaigns.
+- [x] Confirm `coverage.sh` is already configured to run the full suite and produce separate coverprofiles for all four packages, with function and uncovered source-range diagnostics.
+- [x] Preserve the compact test layout: seven existing test files (lexer 1, object 2, parser 1, vm 3). Add any future coverage regressions to those module files; do not create redundant test files.
+- [x] Inspect the latest recorded execution checkpoint: the environment has GitHub repository read/write operations but no runnable repository worktree or shell/Go command execution action. Earlier clone attempts failed on DNS resolution for `github.com`.
+- [ ] Obtain an executable checkout of the exact `main` revision and run `go test ./... -json -timeout=300s` plus `./coverage.sh` locally; retain the resulting four coverprofiles.
+- [ ] Add only tests justified by zero-count coverprofile blocks, grouped into the existing module test files; make production changes only when a real semantic defect is exposed.
+- [ ] Repeat the four independent coverage gates until every package reports exactly 100.0%; then run the six Tier-1 fuzz campaigns against one immutable revision.
+- **Status: PLAN UPDATED / EXECUTION BLOCKED / COVERAGE UNMEASURED.** No production or test source changes in this increment. The user's earlier full-suite pass remains user-reported evidence only and does not establish the four coverage targets. CI/workflow results are ignored.
