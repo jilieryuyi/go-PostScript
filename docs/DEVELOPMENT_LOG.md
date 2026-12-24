@@ -10033,3 +10033,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Reuses existing Lexer test file; no production code changes or extra test files.
 - Code commit: `e923cd4f8a8211c33ba12fafbccefd0a5f367cb9`.
 - Validation pending user local full-suite feedback; CI ignored.
+
+
+## 2026-12-24 — Increment 3514 validation status correction
+- A subsequent user-reported full-suite run repeated the same 16 Type 6 positive-length boundary failures after the fixture correction was committed.
+- The earlier VERIFIED label is withdrawn pending confirmation that the local checkout includes commit `903d14d500e4124eab707c5bf40db22a2a63be7d`; the current main fixture has offset 8 for positive lengths and the unsigned sentinel only for -1.
+- Increment 3514 status: IMPLEMENTED / VALIDATION PENDING. CI ignored.
