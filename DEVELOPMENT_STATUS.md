@@ -11232,3 +11232,15 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Added `TestLexRadixOverflowClassificationAllBases` to existing `lexer/lexer_test.go`.
 - All 35 bases check the first value above uint64 max: valid numeric syntax but unrepresentable value must produce a range error; appending `@` must instead remain an executable name.
 - No production code changes and no new test file. Await local full-suite feedback; CI ignored.
+
+
+## Increment 3549 — VERIFIED / 100%
+- User-reported latest-main full `go test ./... -count=1 -v -timeout 300s` passed; no duplicate execution.
+- Scope: all 35 radix bases distinguish the first uint64 overflow value from malformed radix-like names; verifies numeric syntax, parse-range classification, public Lexer diagnostics, and complete Name recovery.
+- Test remains in `lexer/lexer_test.go`; no production change or new test file. CI ignored.
+
+## Increment 3550 — IMPLEMENTED / VALIDATION PENDING
+- Added `TestLexDecimalIntegerFloat64OverflowMidpoint` to existing `lexer/lexer_test.go`.
+- Constructs the exact binary64 overflow midpoint with `math/big`; checks positive/negative largest-finite values, one-integer-below midpoint rounding, midpoint ties, and one-integer-above overflow.
+- Verifies syntactically valid decimal integers promote to correctly rounded Real values or return positioned public Lexer range errors; successful values also preserve token spans and following-token continuity.
+- No production code change and no new test file. Await user local full-suite validation; CI ignored.
