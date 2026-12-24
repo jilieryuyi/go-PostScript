@@ -11292,5 +11292,5 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Fixed valid radix prefixes with arbitrarily many leading zeroes: `strconv.Atoi` previously rejected them on intermediate integer overflow.
 - Added bounded `parseRadixBase` and reused it in `parseNumber` and `numericSyntax`, preventing classification/conversion drift.
 - Tests cover valid bases 2, 3, 8, 10, 16, 35, 36 with 0/1/17/64/1024 leading zeroes; invalid prefixes; malformed-name fallback; and true value overflow.
-- Production commit: `202db6eb9c08831aec8046b7163735642664eecb`; test commit: `84af3a7de76eaa98f66c61d081f583adba073562`. Reused `lexer/lexer_test.go`; no new test file.
+- Production commit: `202db6eb9c08831aec8046b7163735642664eecb`; initial test commit: `84af3a7de76eaa98f66c61d081f583adba073562`; test-boundary cleanup: `a8b0ceb379e5c2c9d913475c87ade81e41e16cb5`. Reused `lexer/lexer_test.go`; no new test file.
 - Await user local full-suite feedback; CI ignored.
