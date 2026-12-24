@@ -15400,3 +15400,12 @@ The initial inventory note overstated the object package production-file count. 
 - CI/workflow state and results were not used.
 - No production/test code changed and no test files added. A runnable exact-main checkout is still unavailable in this runtime; prior clone attempts failed because GitHub DNS could not be resolved.
 - Next: obtain a runnable checkout, run ./coverage.sh, and add only profile-driven tests to the existing seven package test files. Run six Tier-1 fuzz campaigns after coverage closure.
+
+
+## 2026-12-25 — Increment 3739: exact-main execution retry
+- Reconciled main HEAD as bca9cf33db77c68eb72b729f529c49d9c8e88b8d.
+- Re-read coverage.sh and fuzz-tier1.sh from main: four packages are subject to exact 100.0% statement coverage, and six Tier-1 fuzz targets are guarded by branch, pinned-HEAD, and tracked-worktree checks.
+- User reports go test ./... -json -timeout=300s passed all tests. This is user-reported evidence only; no independent test result is claimed.
+- Retried shallow clone of main to enable local coverage execution. Clone failed before checkout because github.com DNS could not be resolved. Therefore no coverage or fuzz command was run.
+- No production/test source edits and no test files added. CI ignored.
+- Next action remains to execute coverage.sh on exact main, add only profile-driven cases to existing test files, and run fuzz-tier1.sh after the four coverage gates pass.
