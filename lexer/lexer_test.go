@@ -18284,3 +18284,73 @@ func TestZeroPaddedRadixPrefixStillReportsValueOverflow(t *testing.T) {
 		t.Fatalf("LexError = %+v, want numeric range error at token start", lexErr)
 	}
 }
+
+
+// Increment 3555: numeric words must stop exactly at PostScript token
+// boundaries, while comment bodies remain opaque and binary introducers are
+// scanned as a separate token immediately after the number.
+func TestLexRadixNumberScannerBoundaryMatrix(t *testing.T) {
+	tests := []struct {
+		name      string
+		suffix    []byte
+		nextKind  Kind
+		nextValue any
+	}{
+		{name: "space", suffix: []byte(" 7"), nextKind: Integer, nextValue: int64(7)},
+		{name: "tab", suffix: []byte("\\t7"), nextKind: Integer, nextValue: int64(7)},
+		{name: "lf", suffix: []byte("\\n7"), nextKind: Integer, nextValue: int64(7)},
+		{name: "cr", suffix: []byte("\\r7"), nextKind: Integer, nextValue: int64(7)},
+		{name: "crlf", suffix: []byte("\\r\\n7"), nextKind: Integer, nextValue: int64(7)},
+		{name: "form-feed", suffix: []byte("\\f7"), nextKind: Integer, nextValue: int64(7)},
+		{name: "comment-lf", suffix: []byte("% comment\\n7"), nextKind: Integer, nextValue: int64(7)},
+		{name: "comment-cr", suffix: []byte("% comment\\r7"), nextKind: Integer, nextValue: int64(7)},
+		{name: "comment-crlf", suffix: []byte("% comment\\r\\n7"), nextKind: Integer, nextValue: int64(7)},
+		{name: "comment-form-feed", suffix: []byte("% comment\\f7"), nextKind: Integer, nextValue: int64(7)},
+		{name: "array", suffix: []byte("[7]"), nextKind: ArrayStart},
+		{name: "procedure", suffix: []byte("{7}"), nextKind: ProcedureStart},
+		{name: "literal-name", suffix: []byte("/next"), nextKind: LiteralName, nextValue: "next"},
+		{name: "binary-int8", suffix: []byte{136, 0x2a}, nextKind: Integer, nextValue: int64(42)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := append([]byte("2#10"), tt.suffix...)
+			lexer := New(source)
+			first, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("first Next(): %v", err)
+			}
+			if first.Kind != Integer || first.Value != int64(2) || first.Text != "2#10" ||
+				first.Start.Offset != 0 || first.End.Offset != 4 {
+				t.Fatalf("first token = %#v, want Integer(2) spanning [0,4)", first)
+			}
+			next, err := lexer.Next()
+			if err != nil {
+				t.Fatalf("second Next(): %v", err)
+			}
+			if next.Kind != tt.nextKind || (tt.nextValue != nil && next.Value != tt.nextValue) {
+				t.Fatalf("second token = (%s, %#v), want (%s, %#v)", next.Kind, next.Value, tt.nextKind, tt.nextValue)
+			}
+			if next.Start.Offset < first.End.Offset {
+				t.Fatalf("next token starts at %d before radix token end %d", next.Start.Offset, first.End.Offset)
+			}
+		})
+	}
+}
+
+func TestLexRadixCandidateMustEndBeforeNameBytes(t *testing.T) {
+	for _, suffix := range []string{
+		"#tail", "tail", "_tail", "@tail", ".tail", "e2", "E+2",
+	} {
+		source := "16#FF" + suffix
+		t.Run(fmt.Sprintf("suffix-%q", suffix), func(t *testing.T) {
+			tokens, err := New([]byte(source)).All()
+			if err != nil {
+				t.Fatalf("All(%q): %v", source, err)
+			}
+			if len(tokens) != 2 || tokens[0].Kind != Name || tokens[0].Value != source ||
+				tokens[0].Text != source || tokens[1].Kind != EOF {
+				t.Fatalf("tokens = %#v, want one complete executable Name(%q) and EOF", tokens, source)
+			}
+		})
+	}
+}
