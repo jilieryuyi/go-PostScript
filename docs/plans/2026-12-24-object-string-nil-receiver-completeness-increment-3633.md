@@ -6,5 +6,6 @@
 - [x] Cover nil String ExecutableBytes() and assert an error.
 - [x] Cover nil String Text() and assert an error.
 - [x] Keep the regression in object/object_test.go beside existing String nil-receiver coverage; no new test file.
-- [ ] Await user-reported `go test ./... -json -timeout=300s` result; ignore all CI results.
-- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+- [x] User-reported validation: `go test ./... -json -timeout=300s` — all tests passed.
+- **Status: COMPLETE / 100%.**
+- CI results are intentionally ignored.
