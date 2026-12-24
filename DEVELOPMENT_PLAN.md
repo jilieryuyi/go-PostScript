@@ -22108,3 +22108,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Increment 3542 VERIFIED / 100% for its defined 765-case partial-tuple digit-position scope.
 - [ ] Increment 3543 adjacent-digit pair matrix (28,900 cases) awaits user local full-suite feedback.
 - Plan: `docs/plans/2026-12-24-ascii85-adjacent-digit-pair-domain-increment-3543.md`.
+
+
+## Increment 3543 — ASCII85 adjacent-digit pair matrix: validation follow-up
+- [x] The 28,900-case adjacent-digit pair matrix is present in the existing `lexer/lexer_test.go`; no new test file.
+- [x] Corrected the neighboring literal-string continuation fixtures in the same test file: distinguish backslash + letter `n`/`r` (decoded LF/CR data) from backslash + physical LF/CR/CRLF (line continuation).
+- [x] Corrected both `TestLexStringLineContinuationPreservesSourcePositions` and the literal-string subsection of `TestLexerLineEndingPositionInvariants`; the prior fixture accidentally encoded letter `r` followed by CRLF/LF rather than a physical CRLF continuation.
+- [ ] Await user-reported local full-suite result for the latest main source. Do not use CI results and do not claim validation yet.
+- **Status: IMPLEMENTED / FIXTURE CORRECTION COMMITTED / LOCAL VALIDATION PENDING.**
+- Next: after local validation, continue PLRM §3.2/§3.14 closure audit; prioritize any reproducible language-conformance defect over further synthetic test-volume growth.
