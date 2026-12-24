@@ -11559,3 +11559,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Convert every crash, hang, timeout or invariant failure into a deterministic regression in the existing Lexer/Parser test file before continuing.
 - Do not close ROBUST-01 unless all six targets complete cleanly on the same revision and all findings have regression coverage.
 - Parsing-language 100% remains the primary goal; after this bounded robustness gate, resume the 66-row PLRM clause-level audit and distinguish syntax coverage from VM/runtime semantics.
+
+
+## Increment 3600 — CORE PARSER REQUIREMENTS AUDIT
+
+- Reconciled the core parsing denominator to 59 stable requirements: ASCII 12, Parser 11, Binary Token 13, BOS 18, Mixed/API 5.
+- All 59 rows have implementation and assertion-level regression references. The user's 2026-12-24 report confirms the full test suite passed on latest main.
+- BOS-10 is now classified as implementation/test-covered; native external BOS corpus absence is tracked only under CORPUS-03.
+- Standard Binary Token support is 132–146 and 149; DPS extensions 147/148 are explicitly out of scope.
+- ROBUST-01 mutation fuzz campaign and CORPUS-03 native BOS corpus remain open. Neither is a missing syntax implementation row.
