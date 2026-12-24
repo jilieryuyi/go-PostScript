@@ -14772,3 +14772,11 @@
 - Hardened `skipSpaceAndComments` to consume comment terminators as part of the comment transition, allowing CRLF to be advanced atomically.
 - Added focused lexer regression coverage for misleading composite delimiters inside LF/CR/CRLF/Form Feed comments and verified-by-assertion continuation to integer 42.
 - No new test files; reused lexer/lexer_test.go and vm/vm_test.go. Await user-reported full-suite validation; CI ignored.
+
+
+## 2026-12-25 — Increments 3648–3650 verified; Increment 3651 added
+- User reports `go test ./... -json -timeout=300s` passed completely after the Lexer comment-terminator hardening.
+- Marked the cumulative increments 3648, 3649, and 3650 VERIFIED / 100%; CI results ignored.
+- Increment 3651 adds a table-driven regression for binary Integer tokens immediately following comments terminated by LF, CR, CRLF, and Form Feed.
+- The new test asserts decoded value, token kind, byte offset, and line/column start/end positions.
+- Reused `lexer/lexer_test.go`; no new test file and no production code change. Increment 3651 awaits a fresh user-reported full-suite result.
