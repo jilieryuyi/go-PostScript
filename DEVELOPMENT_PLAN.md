@@ -21788,3 +21788,4 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 
 - [x] 修复最新全量测试反馈的 vet 格式错误：operand stack 回归测试 Fatalf 补齐 `index` 参数；提交 `94aab42`。
 - [x] 二次收敛 operand 失败诊断：移除该断言中的索引格式占位符，避免旧诊断参数错位；提交 `0c2e2ae`。
+- 定点修复报告行 `vm/vm_test.go:89836`：之前相同格式串在文件中出现多次，首次替换命中了另一处；本次已替换剩余目标行并复核该行不再含 `%d`。代码提交 `438c7b0`。
