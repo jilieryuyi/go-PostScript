@@ -546,3 +546,16 @@ Normative cross-check: PLRM Third Edition §3.14.1 Tables 3.25–3.26 and Figure
 - The dynamic dictionary-stack substitution for BOS Type 6 and ASCII //name remains the separate §3.12.2 interpreter integration gap recorded in Increment 3603. Direct BOS execution-vs-deferral and VM allocation-mode behavior are also runtime semantics, not structural decoding rules.
 - setobjectformat can disable binary-encoding interpretation in a running interpreter; the current stateless Lexer API always recognizes LL2/LL3 binary introducers. This is a runtime scanner-configuration integration item, not a missing binary grammar production in the LL3 parser scope.
 - This closes only the scoped §3.14.1–§3.14.4 representation desk audit and the §3.14.6 tag-field rule review. Native external BOS corpus (CORPUS-03) and six mutation fuzz campaigns (ROBUST-01) remain open.
+
+
+## Increment 3605 — Form Feed comment boundary in string-token binary prefix detection
+
+### Finding and correction
+
+A focused scanner-mode review found a consistency defect in the VM string-form `token` helper `hasBinaryTokenPrefix`: its leading-comment skipper recognized CR and LF as comment terminators but omitted Form Feed (FF). The core Lexer and file-form `token` already treat FF as a PostScript comment terminator. Consequently, a binary token immediately following an FF-terminated comment could be misclassified as an ASCII token by the string-form `token` remainder logic; if the first byte after the binary payload was a closing delimiter, that delimiter could be consumed even though the binary token's payload is opaque.
+
+- Updated `vm/operator.go` so the prefix probe terminates comments on CR, LF, or FF, matching the scanner rules.
+- Added `TestTokenStringBinaryTokenAfterFormFeedCommentPreservesDelimiter` to the existing `vm/vm_test.go`; the fixture uses an actual FF comment terminator, a binary int32 token, and a following `]` delimiter. It asserts the parsed integer and that the remainder still begins with `]tail`.
+- No new test file. The user's current full-suite all-pass report predates this change; targeted and full-suite validation of this increment is pending user execution. CI ignored.
+
+This is a VM string-token scanner-boundary consistency fix, not a new lexical production. Continue auditing the remaining PLRM scanner configuration and source/file/string token paths.
