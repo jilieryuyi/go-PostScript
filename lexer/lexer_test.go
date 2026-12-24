@@ -1454,6 +1454,51 @@ func TestLexBinaryIntegerPayloadDomainsExhaustive(t *testing.T) {
 	}
 }
 
+func TestLexBinaryInt32DeterministicPayloadSamples(t *testing.T) {
+	encodings := []struct {
+		name string
+		typ  byte
+	}{
+		{name: "big-endian", typ: 132},
+		{name: "little-endian", typ: 133},
+	}
+	// A full 32-bit domain has 2^32 values and is not practical to enumerate
+	// in the regular test suite. This fixed-seed full-period LCG samples 65,536
+	// distinct payloads per byte order reproducibly, in addition to exact
+	// signed-endpoint tests.
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			state := uint32(0x6d2b79f5)
+			for i := 0; i < 1<<16; i++ {
+				state = state*1664525 + 1013904223
+				source := []byte{encoding.typ, 0, 0, 0, 0, ' ', '9'}
+				if encoding.typ == 132 {
+					binary.BigEndian.PutUint32(source[1:5], state)
+				} else {
+					binary.LittleEndian.PutUint32(source[1:5], state)
+				}
+				tokens, err := New(source).All()
+				if err != nil {
+					t.Fatalf("sample %d payload %#08x: All() error = %v", i, state, err)
+				}
+				want := int64(int32(state))
+				if len(tokens) != 2 {
+					t.Fatalf("sample %d payload %#08x: got %d tokens, want 2", i, state, len(tokens))
+				}
+				if tokens[0].Kind != Integer || tokens[0].Value != want {
+					t.Fatalf("sample %d payload %#08x: token = (%s, %#v), want (Integer, %d)", i, state, tokens[0].Kind, tokens[0].Value, want)
+				}
+				if tokens[0].End.Offset != 5 {
+					t.Fatalf("sample %d payload %#08x: end offset = %d, want 5", i, state, tokens[0].End.Offset)
+				}
+				if tokens[1].Kind != Integer || tokens[1].Value != int64(9) {
+					t.Fatalf("sample %d payload %#08x: following token = (%s, %#v), want (Integer, 9)", i, state, tokens[1].Kind, tokens[1].Value)
+				}
+			}
+		})
+	}
+}
+
 func TestLexBinaryIntegerSignedBoundaries(t *testing.T) {
 	tests := []struct {
 		name   string
