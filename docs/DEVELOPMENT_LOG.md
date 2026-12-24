@@ -10131,3 +10131,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 状态：实现及静态审查完成，验证待反馈，85%。
 - 提交：`a921d2a0a59cef0ba2ea4058eb1eca8ca9b1118b`。
 - 计划：`docs/plans/2026-12-24-bos-reserved-value-field-byte-lanes-increment-3523.md`。
+
+
+## 2026-12-24 — User validation accepted for Increment 3522
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过，验收 Increment 3522（BOS Null/Boolean/Mark 保留 Length 字段域）。
+- 未重复执行测试；忽略 CI 结果。
