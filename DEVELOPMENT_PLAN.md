@@ -21675,7 +21675,7 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 新增 copy/index/roll 实际操作符调用测试，验证其错误可由 PostScriptErrorName 分类。
 - [x] 修复 roll 测试误用合法参数 `0 -1` 的问题；按 `n j` 顺序改为 `-1 0`，确保实际触发 rangecheck；未改生产逻辑。
 - [x] 进一步消除参数顺序歧义：roll 用例改用显式 n/j 字段，设置 n=1、j=0 且无可滚动数据项，调用前断言栈顶布局；等待重新验收。
-- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。**
+- **状态：VERIFIED / 100%。**
 - 归档：`docs/plans/2026-12-24-vm-operator-language-error-classification-increment-3478.md`。
 
 ## Increment 3479 — read-string 操作符错误分类回归补强
@@ -21695,8 +21695,8 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 在既有 vm/vm_test.go 增加实际 atan 错误分类、operand 原子性及 errordict 可见性测试；不新增测试文件。
 - [x] 静态复核确认 atan 诊断文本保持不变，错误通过 sentinel unwrap 分类，失败 operands 保持原样。
 - [x] 静态复核确认 errordict 容量与九项 handler 键集合一致，初始化测试同步覆盖。 
-- [ ] 等待用户反馈全量 go test ./... -count=1 -v -timeout 300s；忽略 CI 结果。
-- **状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 95%）。**
+- [x] 用户反馈最新 main 的全量 go test ./... -count=1 -v -timeout 300s 全部通过；无需重复执行，忽略 CI。
+- **状态：VERIFIED / 100%。**
 - 计划：docs/plans/2026-12-24-vm-undefinedresult-errordict-integration-increment-3480.md。
 
 ## Increment 3481 — unmatchedmark 错误分类与 errordict 集成
@@ -21705,6 +21705,6 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将 unmatchedmark 加入 systemdict /errordict，容量、长度和精确键集合扩展为 10 项。
 - [x] 在既有 vm/vm_test.go 覆盖两个实际操作符错误分类、operand stack 原子性及 errordict handler 可见性；未新增测试文件。
 - [x] 静态复核确认两个错误诊断文本保持原样，errordict 的容量/长度/键集合均为 10 项并包含 unmatchedmark。
-- [ ] 等待用户在最新 main 上反馈全量 go test ./... -count=1 -v -timeout 300s；本轮未执行测试，忽略 CI。
-- **状态：IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING。**
+- [x] 用户反馈最新 main 的全量 go test ./... -count=1 -v -timeout 300s 全部通过；无需重复执行，忽略 CI。
+- **状态：VERIFIED / 100%。**
 - 计划：docs/plans/2026-12-24-vm-unmatchedmark-errordict-integration-increment-3481.md。
