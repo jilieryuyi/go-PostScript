@@ -23356,3 +23356,5 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported `go test ./... -json -timeout=300s` for this increment; CI ignored.
 - Plan archive: `docs/plans/2026-12-25-lexer-binary-token-after-comment-increment-3651.md`.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+- This validation update supersedes all earlier `VALIDATION PENDING` entries for Increments 3648, 3649, and 3650 above; their current status is VERIFIED / 100%.
