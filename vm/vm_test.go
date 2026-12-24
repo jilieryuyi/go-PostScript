@@ -88737,11 +88737,12 @@ func TestExplicitOperatorRangeErrorsAreClassified(t *testing.T) {
 	tests := []struct {
 		name string
 		run  func(*ExecutionContext) error
-		args []object.Object
+		n    int64
+		j    int64
 	}{
-		{name: "copy", run: operatorCopy, args: []object.Object{{Kind: object.IntegerKind, Value: int64(-1)}}},
-		{name: "index", run: operatorIndex, args: []object.Object{{Kind: object.IntegerKind, Value: int64(-1)}}},
-		{name: "roll", run: operatorRoll, args: []object.Object{{Kind: object.IntegerKind, Value: int64(-1)}, {Kind: object.IntegerKind, Value: int64(0)}}},
+		{name: "copy", run: operatorCopy, n: -1},
+		{name: "index", run: operatorIndex, n: -1},
+		{name: "roll", run: operatorRoll, n: 1, j: 0},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -88749,8 +88750,22 @@ func TestExplicitOperatorRangeErrorsAreClassified(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, arg := range test.args {
-				if err := context.OperandStack.Push(arg); err != nil {
+			if test.name == "roll" {
+				// roll reads j from the top and n immediately below it.
+				// Push n first and j second, matching PostScript "n j roll".
+				if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: test.n}); err != nil {
+					t.Fatal(err)
+				}
+				if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: test.j}); err != nil {
+					t.Fatal(err)
+				}
+				gotN, _ := context.OperandStack.Peek(1)
+				gotJ, _ := context.OperandStack.Peek(0)
+				if gotN.Value != test.n || gotJ.Value != test.j {
+					t.Fatalf("roll stack layout n=%v j=%v, want n=%d j=%d", gotN.Value, gotJ.Value, test.n, test.j)
+				}
+			} else {
+				if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: test.n}); err != nil {
 					t.Fatal(err)
 				}
 			}
