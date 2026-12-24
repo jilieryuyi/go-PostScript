@@ -555,3 +555,11 @@ Continuation fixtures now place a physical line-ending byte immediately after th
 - Extended `FuzzLexerArbitraryByteInputDoesNotPanic` to compare the bulk `All()` API with incremental `Next()` calls across arbitrary bytes: matching first `LexError` or identical full token stream through EOF is required.
 - This increases ROBUST-01's invariant coverage but does not close the six-target mutation-campaign requirement.
 - Commit: `72d66e30040d80a4c11f32b13cea385ee8763afa`. Await local full-suite validation; CI ignored.
+
+
+## 2026-12-24 — Increment 3606 validation checkpoint
+
+- User reports `go test ./... -json -timeout=300s` passed on current `main`; accept this as verification of Increment 3605's FF comment-boundary regression without rerunning.
+- Increment 3605 is VERIFIED / 100%. The regression remains in existing `vm/vm_test.go`; no additional test file was introduced.
+- Continue remaining PLRM scanner/source/string/file tokenization audit as the next language-conformance task. Keep scanner configuration and interpreter runtime behavior distinct from grammar coverage.
+- CORPUS-03 (qualifying native external BOS corpus) and ROBUST-01 (six bounded Tier-1 mutation campaigns) remain open. CI ignored.
