@@ -23416,3 +23416,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
 - Plan archive: `docs/plans/2026-12-25-lexer-octal-prefix-suffix-cross-product-increment-3655.md`.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+## Increment 3655 — VERIFIED / 100%
+- [x] User-reported `go test ./... -json -timeout=300s` passed completely.
+- [x] Full one-/two-/three-digit octal prefix × decimal suffix matrix (5,840 cases) validated.
+- [x] CI ignored.
+
+## Increment 3656 — Name scanner delimiter boundary matrix
+- [x] Test all 16 PostScript whitespace/delimiter bytes after executable, literal, and immediately evaluated names (48 cases).
+- [x] Assert source spelling/span and prove scanner leaves each boundary byte untouched.
+- [x] Reuse `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- Plan: `docs/plans/2026-12-25-lexer-name-delimiter-matrix-increment-3656.md`.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
