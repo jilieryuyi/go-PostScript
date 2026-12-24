@@ -11486,3 +11486,10 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Correct encoding: executable attribute is `record[0]` high bit; `record[1]` is reserved and must remain zero for this multi-object sequence. Single-object structured-output Tag behavior remains separately tested.
 - Production decoder validation remains strict; no malformed reserved byte is accepted.
 - No new test file. Await local full-suite result; CI ignored.
+
+
+## Increment 3586 — FIX APPLIED / LOCAL VALIDATION PENDING
+
+- `lexer/binary.go`: BOS decoder now reads the second byte of record 0 as the sequence Tag regardless of top-level element count.
+- All later records still require a zero unused byte; existing exhaustive tag-byte-domain tests cover all 256 values across four BOS encodings and subsidiary-record rejection.
+- Await local full-suite validation. CI ignored.
