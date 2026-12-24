@@ -13969,3 +13969,10 @@
 - Increment 3541 adds a 425-case matrix for all 85 ASCII85 digits in each of the five positions of a complete tuple. It checks exact uint32 decoding and the leading-digit overflow boundary (82 valid; 83–84 invalid).
 - Tests remain consolidated in lexer/lexer_test.go; no production changes or new test files. Increment 3541 awaits user local full-suite validation. CI ignored.
 - Overall LanguageLevel 3 parsing conformance remains open; these scoped lexical tests do not establish global 100% conformance.
+
+
+## 2026-12-24 — Increment 3541 verified; Increment 3542 started
+- User reports latest-main full `go test ./... -count=1 -v -timeout 300s` passed; Increment 3541 accepted as VERIFIED for its 425-case complete ASCII85 tuple digit-position matrix. No duplicate test execution.
+- Increment 3542 adds 765 cases for every legal digit at every present position in 2-, 3-, and 4-digit final tuples. The oracle pads missing positions with ASCII85 digit 84, checks uint32 overflow, exact `n-1` output bytes, source span/cursor and following-token continuity.
+- Tests remain consolidated in `lexer/lexer_test.go`; no production changes or new test files. Increment 3542 awaits user local full-suite validation. CI ignored.
+- Overall LanguageLevel 3 conformance remains open; these lexical subdomains do not establish global 100% conformance.
