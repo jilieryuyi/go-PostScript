@@ -11934,3 +11934,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Plan: docs/plans/2026-12-24-vm-deep-mixed-composite-nesting-increment-3645.md.
 - Await user-reported full-suite validation; CI ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+## Increment 3646 — IMPLEMENTED / VALIDATION PENDING (90%)
+- Added `TestScanOneTokenDeepCompositeMismatchAndEOFBoundaries` to existing `vm/vm_test.go`.
+- Exercises 512 distinct nesting positions for mismatched closers across Array, Procedure, and Dictionary, plus truncated composites at seven depths through 512.
+- Asserts mismatches return an error and truncated input produces EOF at the exact source boundary.
+- No production code change and no new test file.
+- Plan: docs/plans/2026-12-24-vm-deep-composite-mismatch-eof-increment-3646.md.
+- Await user-reported full-suite validation; CI ignored.
