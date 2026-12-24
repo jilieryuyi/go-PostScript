@@ -114,3 +114,13 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Close measured gaps with tests in existing package test files and verify 100.0% per package.
 - [ ] Execute all six Tier-1 mutation campaigns on one fixed revision and preserve generated corpus files.
 - **Progress: 4/7 (57%). Status: REVALIDATION COMPLETE; COVERAGE AND MUTATION EXECUTION BLOCKED.** CI ignored.
+
+
+## Increment 3685 — coverage and mutation runner contract audit
+- [x] Audited current `coverage.sh`: full test suite plus independent coverprofiles for lexer/object/parser/vm; each package must report exactly 100.0% statement coverage.
+- [x] Audited current `fuzz-tier1.sh`: six target preflight checks, one clean immutable main revision, sequential 30-second campaigns, and preservation of generated fuzz corpus files.
+- [ ] Execute coverage on a local checkout; record package totals and uncovered source blocks.
+- [ ] Close measured gaps in existing package test files and verify 100.0% per package.
+- [ ] Execute all six mutation campaigns against the same revision.
+- **Progress: 2/5 (40%). Status: STATIC CONTRACT AUDIT COMPLETE; EXECUTION BLOCKED.**
+- No independent Go tests, coverage, fuzz, or CI results are claimed. CI ignored.
