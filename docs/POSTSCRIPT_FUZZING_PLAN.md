@@ -1,0 +1,46 @@
+# Reproducible PostScript Lexer / Parser fuzz campaign
+
+Status: procedure defined; campaign execution and result recording pending.
+
+## Environment and reproducibility
+
+- Module declares Go 1.22 (`go.mod`).
+- Run from repository root on the exact `main` commit under test.
+- Record `git rev-parse HEAD`, `go version`, `go env GOOS GOARCH`, and UTC start/end times.
+- Use `-parallel=1` and a fixed 30-second fuzz budget per target to make resource use and campaign scope explicit. Go's fuzz engine is mutation-driven; the exact generated cases are not deterministic across Go versions or runs, so record the Go version and preserve any minimized corpus files.
+- Run each command separately and sequentially. A successful ordinary `go test ./...` runs fuzz seed corpora but does not substitute for these campaigns.
+
+## Tier-1 campaign
+
+Each command has a 30-second budget; total target fuzz time is 180 seconds, excluding compilation and startup.
+
+```sh
+go test ./lexer -run='^$' -fuzz='^FuzzLexerArbitraryByteInputDoesNotPanic$' -fuzztime=30s -parallel=1
+go test ./lexer -run='^$' -fuzz='^FuzzLexerBinaryTokenTruncationAndBounds$' -fuzztime=30s -parallel=1
+go test ./lexer -run='^$' -fuzz='^FuzzDecodeBinaryObjectSequenceBounds$' -fuzztime=30s -parallel=1
+go test ./parser -run='^$' -fuzz='^FuzzParserArbitraryTokenStreams$' -fuzztime=30s -parallel=1
+go test ./parser -run='^$' -fuzz='^FuzzParserSharedCyclicBOSRootsAcrossTokens$' -fuzztime=30s -parallel=1
+go test ./parser -run='^$' -fuzz='^FuzzParseSourcePublicAPIParity$' -fuzztime=30s -parallel=1
+```
+
+## Required result record
+
+Record for every target:
+
+- exact commit SHA, Go version, GOOS/GOARCH;
+- command line and actual elapsed duration;
+- executions/sec and total executions reported by `go test`;
+- whether the seed corpus and mutation campaign completed without crash, hang, timeout or invariant failure;
+- every new minimized corpus file path and its semantic category;
+- every crash/timeout as a regression test before marking the target clean.
+
+## Failure handling
+
+- Do not discard or overwrite minimized corpus files under `testdata/fuzz/`.
+- Reproduce each finding with the exact failing input and add a focused deterministic regression in the existing module test file (`lexer/lexer_test.go` or `parser/parser_test.go`).
+- Fix the root cause, rerun the focused regression and the affected fuzz target, then request the user's normal full-suite validation.
+- Never report `ROBUST-01` as closed from a unit-test pass alone. Close it only after all six campaigns have recorded clean outcomes on the same revision and all findings have regression coverage.
+
+## Scope
+
+This tier targets arbitrary byte scanning, Binary Token/BOS framing and bounds, arbitrary parser token streams, cyclic BOS graph expansion, and public ParseSource parity. It is a bounded first campaign, not proof that all possible inputs are safe; longer-duration and corpus-guided campaigns may still be required.
