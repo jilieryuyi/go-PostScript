@@ -10269,3 +10269,12 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] 静态检查当前文件 396 个顶层函数声明均唯一；新增测试声明唯一，源数组末尾为 5159、5170、5181、5192，Stop 比较目标及预期栈值均为 5192。
 - [ ] 等待用户同步最新 main 后执行全量 `go test ./... -count=1 -v -timeout 300s`；不自行运行测试，不参考 CI。
 - **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。**
+
+
+## Increment 3513 — BOS name-length field domain
+- [x] Add an exhaustive 16-bit name-length field test to the existing `lexer/lexer_test.go`.
+- [x] Cover all four BOS token encodings and all 65,536 raw field values per encoding (262,144 cases).
+- [x] Assert positive lengths 1–32767 decode exact character-data ranges; -1 preserves the unsigned 32-bit system-name index; zero and -32768…-2 are rejected.
+- [x] No production code or new test file.
+- [ ] Await user-reported local full-suite validation; do not use CI results.
+- **Status: IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 90%.**
