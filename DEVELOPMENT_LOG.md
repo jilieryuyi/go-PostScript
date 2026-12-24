@@ -14050,3 +14050,11 @@
 - Added `TestLexDecimalAndRadixIntegerCommonRangeParity` to existing `lexer/lexer_test.go`. It compares decimal and radix spellings for seven representative values from zero through MaxInt64, including (2^{53}-1), (2^{53}), and (2^{53}+1), across all 35 supported bases (245 pairs).
 - The test verifies identical int64 values, Integer token kinds, exact source text/spans and EOF. It intentionally confines parity assertions to the common non-negative int64 domain rather than presuming identical semantics for the out-of-domain unsigned radix bit-pattern extension.
 - Test commit: `fa98f06b25bca88629116d6271949dde38f101c1`. No production code or new test file. Await user local full-suite feedback; CI ignored.
+
+
+## 2026-12-24 — Increment 3551 verified; Increment 3552 signed-boundary cross-notation audit
+- User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed. Marked Increment 3551 VERIFIED within its 245-pair common-domain parity scope; no duplicate execution and CI ignored.
+- Added `TestLexDecimalRadixSignedBoundaryDivergenceAllBases` to the existing `lexer/lexer_test.go`.
+- Cross-checks five unsigned magnitudes (MaxInt64, MaxInt64+1, MaxInt64+2, MaxUint64−1, MaxUint64) in decimal and all 35 radix bases (175 pairs). It asserts decimal Integer/Real promotion and radix int64 bit-pattern interpretation, plus exact token source spans and EOF.
+- This is a characterization test, not a production behavior change: no shared-value equivalence is asserted outside the common int64 domain.
+- Test commit: `41fca66547e263e1879651edd978528b77e110ca`. No new test file. Await user local full-suite validation; CI ignored.
