@@ -22227,3 +22227,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - Next: audit scanner token boundaries and radix candidates adjacent to delimiters, comments, binary-token introducers, and name bytes.
+
+
+## Increment 3555 — Radix scanner token-boundary matrix
+- [x] Audit the existing scanner path: words terminate on PostScript whitespace/delimiters and binary-token introducers; comments are skipped by the normal scanner loop.
+- [x] Add a radix-number boundary matrix for space, tab, LF, CR, CRLF, form feed, comments ending with each supported line ending, composite delimiters, literal names, and an adjacent binary int8 token.
+- [x] Assert the radix token's exact spelling and byte span and the following token's kind/value.
+- [x] Add malformed radix-looking word suffixes to ensure an otherwise contiguous word remains one executable Name rather than splitting into a number.
+- [x] Reuse `lexer/lexer_test.go`; no production change and no new test file.
+- [ ] Await user local full-suite validation; do not duplicate execution and ignore CI.
+- **Status: IMPLEMENTED / VALIDATION PENDING.**
+- Next: continue exhaustive numeric grammar and scanner-state coverage, prioritizing any discovered language-conformance mismatch.
