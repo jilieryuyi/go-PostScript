@@ -22419,3 +22419,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user local full-suite validation for production commit `c96168849c518aa0a82bc7e7d0d24606b790c7f6` and test commit `fcc85bbdeb0d8022cd2207c75712fec902bcc8be`.
 - **Status: IMPLEMENTED / VALIDATION PENDING.**
 - No new test file; reused `vm/vm_test.go`. CI ignored.
+
+
+## Increment 3567 — PLRM §3.2.2 numeric grammar assertion audit
+
+- [x] 审计 ASCII-04：十进制整数、实数、可选符号、小数点两侧数字规则及指数标记/符号/数字要求；验证语法检查先于 Go ParseFloat 转换。
+- [x] 核对 216 组有效指数形式及畸形数字 lookalike 的名称回退断言。
+- [x] 审计 ASCII-05：基数 2..36、无符号数字、大小写字母数字值及每个基数的首个非法数字边界。
+- [x] 区分 PostScript 词法语法与 int64/float64 实现范围策略；不将 NaN、Inf、Go 十六进制浮点和下划线数字纳入语言语法。
+- [x] 更新 `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` ASCII-04/05 追溯行；详细记录见 `docs/plans/2026-12-24-plrm-numeric-grammar-assertion-audit-increment-3567.md`。
+- [x] 复用 `lexer/lexer_test.go` 现有测试；未新增测试文件、未修改生产代码、未重复添加测试。
+- [ ] 等待最新 main 本地全量 Go 测试反馈；CI 结果忽略。
+- **状态：静态断言审计完成；本增量范围内未发现缺失语法断言。总体语言解析 100% 目标尚未达成。**
