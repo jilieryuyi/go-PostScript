@@ -21571,3 +21571,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 将 undefined executable name 测试的 RuntimeError/errors.As 断言前移到 operand stack 检查之前，避免错误检查变量混淆；当前 main 已使用独立的 `executeErr` 与 `stackErr`。
 - [ ] 修复后全量 Go 测试等待用户反馈；未重复执行。
 - **状态：TEST REGRESSION FIX COMMITTED / VALIDATION PENDING。**
+
+
+## Increment 3476 — opt-in errordict handler dispatch
+- [x] 新增 `ExecuteOptions.DispatchErrorHandlers`；仅显式启用时才分派，默认 `Execute` 行为保持不变。
+- [x] 对已分类语言错误按当前 dictionary stack 查找普通 `errordict`，先恢复失败对象 operand boundary 并压入失败对象，再将 handler procedure 放入同一 execution stack。
+- [x] 通过专用 execution marker 管理 handler 生命周期；handler 执行期间禁止递归分派，handler 成功返回后恢复正常分派状态。
+- [x] handler 与原始语言错误通过多错误 unwrap 关联；未知 host errors 不触发分派。
+- [x] 测试集中追加至既有 `vm/vm_test.go`：自定义 undefined handler、handler 错误防递归及双错误可发现、同一执行 guard/budget、默认 Execute 不分派。
+- [ ] 用户全量 Go 测试反馈待验证。
+- **状态：IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING。**
+- 下一步：按测试反馈修正后，再推进 Increment 3477 的默认 handler 与 stopped 集成。

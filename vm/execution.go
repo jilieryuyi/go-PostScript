@@ -61,6 +61,27 @@ func newExecutionIntegrityError(message string) error {
 	return &executionIntegrityError{err: errors.New(message)}
 }
 
+// errorHandlerFailure preserves both the original language error and the
+// error raised while executing its errordict procedure.
+type errorHandlerFailure struct {
+	original error
+	handler  error
+}
+
+func (e *errorHandlerFailure) Error() string {
+	if e == nil {
+		return "vm: errordict handler failed"
+	}
+	return fmt.Sprintf("vm: errordict handler failed after %v: %v", e.original, e.handler)
+}
+
+func (e *errorHandlerFailure) Unwrap() []error {
+	if e == nil {
+		return nil
+	}
+	return []error{e.original, e.handler}
+}
+
 // RuntimeError associates an execution failure with the PostScript object that
 // was being evaluated. Err remains unwrap-compatible with errors.Is/errors.As.
 type RuntimeError struct {
@@ -166,6 +187,7 @@ const (
 	markerStopped
 	markerFor
 	markerForall
+	markerErrorHandler
 )
 
 type executionMarker struct {
@@ -195,7 +217,7 @@ func validateExecutionMarker(marker *executionMarker) error {
 		if marker.remaining <= 0 {
 			return fmt.Errorf("vm: repeat marker has invalid remaining count %d", marker.remaining)
 		}
-	case markerLoop, markerStopped:
+	case markerLoop, markerStopped, markerErrorHandler:
 	case markerFor:
 		if _, err := compareNumericOperands(marker.current, marker.limit); err != nil {
 			return fmt.Errorf("vm: invalid for marker current/limit: %w", err)
@@ -439,6 +461,9 @@ type ExecuteOptions struct {
 	// stable PostScript language classification. Host/integrity/resource
 	// failures are never recovered.
 	RecoverLanguageOperands bool
+	// DispatchErrorHandlers opts into errordict dispatch for classified
+	// PostScript language errors. It implies operand-boundary recovery.
+	DispatchErrorHandlers bool
 }
 
 // Execute preserves the host-facing Go error contract. Language-level operand
@@ -689,7 +714,8 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 					executionStack.hasMarker(markerLoop) ||
 					executionStack.hasMarker(markerFor) ||
 					executionStack.hasMarker(markerForall) ||
-					executionStack.hasMarker(markerStopped)
+					executionStack.hasMarker(markerStopped) ||
+					executionStack.hasMarker(markerErrorHandler)
 				if !nestedRecoverableScopes || controlScopeActive {
 					dictionaryRollbackOnError = true
 				}
@@ -707,6 +733,47 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 	}()
 
 	context.ExecutionStack = executionStack
+	var currentObject object.Object
+	hasCurrentObject := false
+	var operandValuesAtObjectStart []object.Object
+	handlingError := false
+	var originalLanguageError error
+	dispatchLanguageError := func(languageErr error) (bool, error) {
+		if !options.DispatchErrorHandlers || handlingError {
+			return false, languageErr
+		}
+		errorName, classified := PostScriptErrorName(languageErr)
+		if !classified {
+			return false, languageErr
+		}
+		errordictObject, found, lookupErr := dictionaryStack.Lookup(object.Object{Kind: object.LiteralNameKind, Value: "errordict"})
+		if lookupErr != nil || !found || errordictObject.Kind != object.DictionaryKind {
+			return false, languageErr
+		}
+		errordict, ok := errordictObject.Value.(*object.Dictionary)
+		if !ok || errordict == nil {
+			return false, languageErr
+		}
+		handler, found, handlerErr := errordict.Get(object.Object{Kind: object.LiteralNameKind, Value: errorName})
+		if handlerErr != nil || !found || handler.Kind != object.ProcedureKind {
+			return false, languageErr
+		}
+		wrappedOriginal := withRuntimeObject(currentObject, languageErr)
+		for index := range operandStack.values {
+			operandStack.values[index] = object.Object{}
+		}
+		operandStack.values = append(operandStack.values[:0], operandValuesAtObjectStart...)
+		if len(operandStack.values) >= operandStack.limit {
+			return false, fmt.Errorf("%w (errordict recovery could not push failing object: %w)", wrappedOriginal, ErrStackOverflow)
+		}
+		operandStack.values = append(operandStack.values, currentObject)
+		if err := executionStack.pushProcedureScope(&executionMarker{kind: markerErrorHandler, procedure: handler}); err != nil {
+			return false, &errorHandlerFailure{original: wrappedOriginal, handler: err}
+		}
+		handlingError = true
+		originalLanguageError = wrappedOriginal
+		return true, nil
+	}
 	executeOperator := func(name string) error {
 		stepsBefore := context.steps
 		randomStateBefore := context.randomState
@@ -937,7 +1004,16 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 				// scope was introduced by an earlier begin in this same program.
 				dictionaryRollbackOnError = true
 			}
-			return fmt.Errorf("vm: operator %s: %w", name, callbackErr)
+			operatorErr := fmt.Errorf("vm: operator %s: %w", name, callbackErr)
+			if handled, dispatchErr := dispatchLanguageError(operatorErr); handled {
+				return nil
+			} else if dispatchErr != operatorErr {
+				return dispatchErr
+			}
+			if handlingError {
+				return &errorHandlerFailure{original: originalLanguageError, handler: withRuntimeObject(currentObject, operatorErr)}
+			}
+			return operatorErr
 		}
 		if randomStateChanged && name != "rand" && name != "srand" {
 			return newExecutionIntegrityError("vm: operator modified random state")
@@ -971,9 +1047,6 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 	if err := pushExecutionObjects(executionStack, program.Objects); err != nil {
 		return err
 	}
-	var currentObject object.Object
-	hasCurrentObject := false
-	var operandValuesAtObjectStart []object.Object
 	defer func() {
 		if executeErr == nil || !hasCurrentObject || currentObject.Kind == object.InvalidKind {
 			return
@@ -1043,6 +1116,9 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 					if err := context.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: false}); err != nil {
 						return err
 					}
+				case markerErrorHandler:
+					handlingError = false
+					originalLanguageError = nil
 				default:
 					return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
 				}
@@ -1096,7 +1172,16 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 				}
 				continue
 			}
-			return fmt.Errorf("%w: %s", ErrUndefinedName, name)
+			undefinedErr := fmt.Errorf("%w: %s", ErrUndefinedName, name)
+			if handled, dispatchErr := dispatchLanguageError(undefinedErr); handled {
+				continue
+			} else if dispatchErr != undefinedErr {
+				return dispatchErr
+			}
+			if handlingError {
+				return &errorHandlerFailure{original: originalLanguageError, handler: withRuntimeObject(currentObject, undefinedErr)}
+			}
+			return undefinedErr
 		}
 		if err := context.Tick(); err != nil {
 			return err
