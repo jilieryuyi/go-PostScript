@@ -212,3 +212,12 @@
 - Corrected Increment 3517's test expectation to include the EOF token returned by `All()`. The failure was test-only, not a decoder defect.
 - Fix commit: `e1321b6bcb6d77fe7fbe5ca295f4cbb6a0b88fe8`.
 - Increment 3517 and Increment 3518 require fresh user local full-suite validation; no overall 100% conformance claim.
+
+
+## 2026-12-24 — Increment 3519 BOS normal-header total-size domain
+- Added exhaustive tests for every 16-bit normal-header total-size value across all four BOS encodings (262,144 combinations).
+- Valid size 12 is checked with one integer object and EOF; all other field values are checked against the relevant header-size, top-level-count, or input-boundary rule.
+- Invalid-value cursor recovery is asserted at the payload start. No production change and no new test file.
+- Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%. No local Go tests run; await user feedback. Ignore CI.
+- Commits: `62852174f9f1b2744034ff35f03c2a04ab7a109d`, `8cea822b7934b0952e3e25f9597bdc5b8018cb2f`.
+- Plan: `docs/plans/2026-12-24-bos-normal-header-size-field-domain-increment-3519.md`.
