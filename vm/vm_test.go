@@ -88527,7 +88527,7 @@ func TestStopOnSixtiethElementInsideSixLevelNestedArrayForallPreservesTwentyOneO
 	runSixLevelNestedArrayForallTwentyOneStopRegression(t, 660, 60, nil, "sixtieth")
 }
 
-func TestStopOnSixtyFirstElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
+func runSixLevelNestedArrayForallTwentyOneStopContinuationRegression(t *testing.T, target int64, sourceCount int, ordinal string) {
 	context, err := NewExecutionContext(256, 4, 4194304)
 	if err != nil {
 		t.Fatal(err)
@@ -88537,9 +88537,9 @@ func TestStopOnSixtyFirstElementInsideSixLevelNestedArrayForallPreservesTwentyOn
 		t.Fatal(err)
 	}
 
-	stopOnSixtyFirstElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
+	stopOnTargetElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
 		{Kind: object.NameKind, Value: "dup", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(671)},
+		{Kind: object.IntegerKind, Value: int64(target)},
 		{Kind: object.NameKind, Value: "eq", Executable: true},
 		{Kind: object.ProcedureKind, Children: []object.Object{
 			{Kind: object.NameKind, Value: "stop", Executable: true},
@@ -88547,71 +88547,13 @@ func TestStopOnSixtyFirstElementInsideSixLevelNestedArrayForallPreservesTwentyOn
 		{Kind: object.NameKind, Value: "if", Executable: true},
 		{Kind: object.NameKind, Value: "pop", Executable: true},
 	}}
+	forallSourceValues := make([]object.Object, sourceCount)
+	for index := range forallSourceValues {
+		forallSourceValues[index] = object.Object{Kind: object.IntegerKind, Value: int64((index + 1) * 11)}
+	}
 	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
-			{Kind: object.IntegerKind, Value: int64(11)},
-			{Kind: object.IntegerKind, Value: int64(22)},
-			{Kind: object.IntegerKind, Value: int64(33)},
-			{Kind: object.IntegerKind, Value: int64(44)},
-			{Kind: object.IntegerKind, Value: int64(55)},
-			{Kind: object.IntegerKind, Value: int64(66)},
-			{Kind: object.IntegerKind, Value: int64(77)},
-			{Kind: object.IntegerKind, Value: int64(88)},
-			{Kind: object.IntegerKind, Value: int64(99)},
-			{Kind: object.IntegerKind, Value: int64(110)},
-			{Kind: object.IntegerKind, Value: int64(121)},
-			{Kind: object.IntegerKind, Value: int64(132)},
-			{Kind: object.IntegerKind, Value: int64(143)},
-			{Kind: object.IntegerKind, Value: int64(154)},
-			{Kind: object.IntegerKind, Value: int64(165)},
-			{Kind: object.IntegerKind, Value: int64(176)},
-			{Kind: object.IntegerKind, Value: int64(187)},
-			{Kind: object.IntegerKind, Value: int64(198)},
-			{Kind: object.IntegerKind, Value: int64(209)},
-			{Kind: object.IntegerKind, Value: int64(220)},
-			{Kind: object.IntegerKind, Value: int64(231)},
-			{Kind: object.IntegerKind, Value: int64(242)},
-			{Kind: object.IntegerKind, Value: int64(253)},
-			{Kind: object.IntegerKind, Value: int64(264)},
-			{Kind: object.IntegerKind, Value: int64(275)},
-			{Kind: object.IntegerKind, Value: int64(286)},
-			{Kind: object.IntegerKind, Value: int64(297)},
-			{Kind: object.IntegerKind, Value: int64(308)},
-			{Kind: object.IntegerKind, Value: int64(319)},
-			{Kind: object.IntegerKind, Value: int64(330)},
-			{Kind: object.IntegerKind, Value: int64(341)},
-			{Kind: object.IntegerKind, Value: int64(352)},
-			{Kind: object.IntegerKind, Value: int64(363)},
-			{Kind: object.IntegerKind, Value: int64(374)},
-			{Kind: object.IntegerKind, Value: int64(385)},
-			{Kind: object.IntegerKind, Value: int64(396)},
-			{Kind: object.IntegerKind, Value: int64(407)},
-			{Kind: object.IntegerKind, Value: int64(418)},
-			{Kind: object.IntegerKind, Value: int64(429)},
-			{Kind: object.IntegerKind, Value: int64(440)},
-			{Kind: object.IntegerKind, Value: int64(451)},
-			{Kind: object.IntegerKind, Value: int64(462)},
-			{Kind: object.IntegerKind, Value: int64(473)},
-			{Kind: object.IntegerKind, Value: int64(484)},
-			{Kind: object.IntegerKind, Value: int64(495)},
-			{Kind: object.IntegerKind, Value: int64(506)},
-			{Kind: object.IntegerKind, Value: int64(517)},
-			{Kind: object.IntegerKind, Value: int64(528)},
-			{Kind: object.IntegerKind, Value: int64(539)},
-			{Kind: object.IntegerKind, Value: int64(550)},
-			{Kind: object.IntegerKind, Value: int64(561)},
-			{Kind: object.IntegerKind, Value: int64(572)},
-			{Kind: object.IntegerKind, Value: int64(583)},
-			{Kind: object.IntegerKind, Value: int64(594)},
-			{Kind: object.IntegerKind, Value: int64(605)},
-			{Kind: object.IntegerKind, Value: int64(616)},
-			{Kind: object.IntegerKind, Value: int64(627)},
-			{Kind: object.IntegerKind, Value: int64(638)},
-			{Kind: object.IntegerKind, Value: int64(649)},
-			{Kind: object.IntegerKind, Value: int64(660)},
-			{Kind: object.IntegerKind, Value: int64(671)},
-		})},
-		stopOnSixtyFirstElement,
+		{Kind: object.ArrayKind, Value: object.ArrayFrom(forallSourceValues)},
+		stopOnTargetElement,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}
 
@@ -88648,7 +88590,7 @@ func TestStopOnSixtyFirstElementInsideSixLevelNestedArrayForallPreservesTwentyOn
 		outerBody,
 		{Kind: object.NameKind, Value: "forall", Executable: true},
 	}}); err != nil {
-		t.Fatalf("six-level nested Array Forall sixty-first-element stop preserving twenty-one outer iterations: %v", err)
+		t.Fatalf(strings.Replace("six-level nested Array Forall ORDINAL-element stop preserving twenty-one outer iterations: %v", "ORDINAL", ordinal, 1), err)
 	}
 
 	want := make([]object.Object, 0, 21*8)
@@ -88659,22 +88601,22 @@ func TestStopOnSixtyFirstElementInsideSixLevelNestedArrayForallPreservesTwentyOn
 			object.Object{Kind: object.IntegerKind, Value: int64(31)},
 			object.Object{Kind: object.IntegerKind, Value: int64(41)},
 			object.Object{Kind: object.IntegerKind, Value: int64(51)},
-			object.Object{Kind: object.IntegerKind, Value: int64(671)},
+			object.Object{Kind: object.IntegerKind, Value: int64(target)},
 			object.Object{Kind: object.BooleanKind, Value: true},
 			object.Object{Kind: object.IntegerKind, Value: int64(97)},
 		)
 	}
 	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after six-level nested Array Forall sixty-first-element stop across twenty-one outer iterations = %d, want %d", got, len(want))
+		t.Fatalf(strings.Replace("operand depth after six-level nested Array Forall ORDINAL-element stop across twenty-one outer iterations = %d, want %d", "ORDINAL", ordinal, 1), got, len(want))
 	}
 	for index, expected := range want {
 		got, peekErr := context.OperandStack.At(index)
 		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after six-level nested Array Forall sixty-first-element stop across twenty-one outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
+			t.Fatalf(strings.Replace("operand %d after six-level nested Array Forall ORDINAL-element stop across twenty-one outer iterations = %#v, %v; want %#v", "ORDINAL", ordinal, 1), index, got, peekErr, expected)
 		}
 	}
 	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after six-level nested Array Forall sixty-first-element stop across twenty-one outer iterations = %d, want 0", got)
+		t.Fatalf(strings.Replace("execution stack after six-level nested Array Forall ORDINAL-element stop across twenty-one outer iterations = %d, want 0", "ORDINAL", ordinal, 1), got)
 	}
 	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
 		if !reflect.DeepEqual(value, object.Object{}) {
@@ -88686,652 +88628,23 @@ func TestStopOnSixtyFirstElementInsideSixLevelNestedArrayForallPreservesTwentyOn
 	}
 }
 
+func TestStopOnSixtyFirstElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
+	runSixLevelNestedArrayForallTwentyOneStopContinuationRegression(t, 671, 61, "sixty-first")
+}
 
 func TestStopOnSixtySecondElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(256, 4, 4194304)
-	if err != nil {
-		t.Fatal(err)
-	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1024)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	stopOnSixtySecondElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "dup", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(682)},
-		{Kind: object.NameKind, Value: "eq", Executable: true},
-		{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.NameKind, Value: "stop", Executable: true},
-		}},
-		{Kind: object.NameKind, Value: "if", Executable: true},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
-	}}
-	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
-			{Kind: object.IntegerKind, Value: int64(11)},
-			{Kind: object.IntegerKind, Value: int64(22)},
-			{Kind: object.IntegerKind, Value: int64(33)},
-			{Kind: object.IntegerKind, Value: int64(44)},
-			{Kind: object.IntegerKind, Value: int64(55)},
-			{Kind: object.IntegerKind, Value: int64(66)},
-			{Kind: object.IntegerKind, Value: int64(77)},
-			{Kind: object.IntegerKind, Value: int64(88)},
-			{Kind: object.IntegerKind, Value: int64(99)},
-			{Kind: object.IntegerKind, Value: int64(110)},
-			{Kind: object.IntegerKind, Value: int64(121)},
-			{Kind: object.IntegerKind, Value: int64(132)},
-			{Kind: object.IntegerKind, Value: int64(143)},
-			{Kind: object.IntegerKind, Value: int64(154)},
-			{Kind: object.IntegerKind, Value: int64(165)},
-			{Kind: object.IntegerKind, Value: int64(176)},
-			{Kind: object.IntegerKind, Value: int64(187)},
-			{Kind: object.IntegerKind, Value: int64(198)},
-			{Kind: object.IntegerKind, Value: int64(209)},
-			{Kind: object.IntegerKind, Value: int64(220)},
-			{Kind: object.IntegerKind, Value: int64(231)},
-			{Kind: object.IntegerKind, Value: int64(242)},
-			{Kind: object.IntegerKind, Value: int64(253)},
-			{Kind: object.IntegerKind, Value: int64(264)},
-			{Kind: object.IntegerKind, Value: int64(275)},
-			{Kind: object.IntegerKind, Value: int64(286)},
-			{Kind: object.IntegerKind, Value: int64(297)},
-			{Kind: object.IntegerKind, Value: int64(308)},
-			{Kind: object.IntegerKind, Value: int64(319)},
-			{Kind: object.IntegerKind, Value: int64(330)},
-			{Kind: object.IntegerKind, Value: int64(341)},
-			{Kind: object.IntegerKind, Value: int64(352)},
-			{Kind: object.IntegerKind, Value: int64(363)},
-			{Kind: object.IntegerKind, Value: int64(374)},
-			{Kind: object.IntegerKind, Value: int64(385)},
-			{Kind: object.IntegerKind, Value: int64(396)},
-			{Kind: object.IntegerKind, Value: int64(407)},
-			{Kind: object.IntegerKind, Value: int64(418)},
-			{Kind: object.IntegerKind, Value: int64(429)},
-			{Kind: object.IntegerKind, Value: int64(440)},
-			{Kind: object.IntegerKind, Value: int64(451)},
-			{Kind: object.IntegerKind, Value: int64(462)},
-			{Kind: object.IntegerKind, Value: int64(473)},
-			{Kind: object.IntegerKind, Value: int64(484)},
-			{Kind: object.IntegerKind, Value: int64(495)},
-			{Kind: object.IntegerKind, Value: int64(506)},
-			{Kind: object.IntegerKind, Value: int64(517)},
-			{Kind: object.IntegerKind, Value: int64(528)},
-			{Kind: object.IntegerKind, Value: int64(539)},
-			{Kind: object.IntegerKind, Value: int64(550)},
-			{Kind: object.IntegerKind, Value: int64(561)},
-			{Kind: object.IntegerKind, Value: int64(572)},
-			{Kind: object.IntegerKind, Value: int64(583)},
-			{Kind: object.IntegerKind, Value: int64(594)},
-			{Kind: object.IntegerKind, Value: int64(605)},
-			{Kind: object.IntegerKind, Value: int64(616)},
-			{Kind: object.IntegerKind, Value: int64(627)},
-			{Kind: object.IntegerKind, Value: int64(638)},
-			{Kind: object.IntegerKind, Value: int64(649)},
-			{Kind: object.IntegerKind, Value: int64(660)},
-			{Kind: object.IntegerKind, Value: int64(671)},
-			{Kind: object.IntegerKind, Value: int64(682)},
-		})},
-		stopOnSixtySecondElement,
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-	}}
-
-	wrapForall := func(sourceValues []int64, nested object.Object) object.Object {
-		body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
-		body.Children = append(body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
-		values := make([]object.Object, len(sourceValues))
-		for i, value := range sourceValues {
-			values[i] = object.Object{Kind: object.IntegerKind, Value: value}
-		}
-		return object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.ArrayKind, Value: object.ArrayFrom(values)},
-			body,
-			{Kind: object.NameKind, Value: "forall", Executable: true},
-		}}
-	}
-
-	level4Forall := wrapForall([]int64{51, 52}, innerForall)
-	level3Forall := wrapForall([]int64{41, 42}, level4Forall)
-	level2Forall := wrapForall([]int64{31, 32}, level3Forall)
-	level1Forall := wrapForall([]int64{61, 62}, level2Forall)
-	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		level1Forall,
-		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(97)},
-	}}
-	outerValues := make([]object.Object, 21)
-	for i := range outerValues {
-		outerValues[i] = object.Object{Kind: object.IntegerKind, Value: int64((i + 1) * 101)}
-	}
-	outerSource := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(outerValues)}
-	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
-		outerSource,
-		outerBody,
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-	}}); err != nil {
-		t.Fatalf("six-level nested Array Forall sixty-second-element stop preserving twenty-one outer iterations: %v", err)
-	}
-
-	want := make([]object.Object, 0, 21*8)
-	for i := range outerValues {
-		want = append(want,
-			object.Object{Kind: object.IntegerKind, Value: int64((i + 1) * 101)},
-			object.Object{Kind: object.IntegerKind, Value: int64(61)},
-			object.Object{Kind: object.IntegerKind, Value: int64(31)},
-			object.Object{Kind: object.IntegerKind, Value: int64(41)},
-			object.Object{Kind: object.IntegerKind, Value: int64(51)},
-			object.Object{Kind: object.IntegerKind, Value: int64(682)},
-			object.Object{Kind: object.BooleanKind, Value: true},
-			object.Object{Kind: object.IntegerKind, Value: int64(97)},
-		)
-	}
-	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after six-level nested Array Forall sixty-second-element stop across twenty-one outer iterations = %d, want %d", got, len(want))
-	}
-	for index, expected := range want {
-		got, peekErr := context.OperandStack.At(index)
-		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after six-level nested Array Forall sixty-second-element stop across twenty-one outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
-		}
-	}
-	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after six-level nested Array Forall sixty-second-element stop across twenty-one outer iterations = %d, want 0", got)
-	}
-	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
-		if !reflect.DeepEqual(value, object.Object{}) {
-			t.Fatalf("execution backing slot %d retained six-level nested Array Forall stop marker: %#v", index, value)
-		}
-	}
-	if context.ExecutionStack != nil {
-		t.Fatalf("context execution stack after six-level nested Array Forall stop = %p, want nil", context.ExecutionStack)
-	}
+	runSixLevelNestedArrayForallTwentyOneStopContinuationRegression(t, 682, 62, "sixty-second")
 }
-
 
 func TestStopOnSixtyThirdElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(256, 4, 4194304)
-	if err != nil {
-		t.Fatal(err)
-	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1024)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	stopOnSixtyThirdElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "dup", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(693)},
-		{Kind: object.NameKind, Value: "eq", Executable: true},
-		{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.NameKind, Value: "stop", Executable: true},
-		}},
-		{Kind: object.NameKind, Value: "if", Executable: true},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
-	}}
-	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
-			{Kind: object.IntegerKind, Value: int64(11)},
-			{Kind: object.IntegerKind, Value: int64(22)},
-			{Kind: object.IntegerKind, Value: int64(33)},
-			{Kind: object.IntegerKind, Value: int64(44)},
-			{Kind: object.IntegerKind, Value: int64(55)},
-			{Kind: object.IntegerKind, Value: int64(66)},
-			{Kind: object.IntegerKind, Value: int64(77)},
-			{Kind: object.IntegerKind, Value: int64(88)},
-			{Kind: object.IntegerKind, Value: int64(99)},
-			{Kind: object.IntegerKind, Value: int64(110)},
-			{Kind: object.IntegerKind, Value: int64(121)},
-			{Kind: object.IntegerKind, Value: int64(132)},
-			{Kind: object.IntegerKind, Value: int64(143)},
-			{Kind: object.IntegerKind, Value: int64(154)},
-			{Kind: object.IntegerKind, Value: int64(165)},
-			{Kind: object.IntegerKind, Value: int64(176)},
-			{Kind: object.IntegerKind, Value: int64(187)},
-			{Kind: object.IntegerKind, Value: int64(198)},
-			{Kind: object.IntegerKind, Value: int64(209)},
-			{Kind: object.IntegerKind, Value: int64(220)},
-			{Kind: object.IntegerKind, Value: int64(231)},
-			{Kind: object.IntegerKind, Value: int64(242)},
-			{Kind: object.IntegerKind, Value: int64(253)},
-			{Kind: object.IntegerKind, Value: int64(264)},
-			{Kind: object.IntegerKind, Value: int64(275)},
-			{Kind: object.IntegerKind, Value: int64(286)},
-			{Kind: object.IntegerKind, Value: int64(297)},
-			{Kind: object.IntegerKind, Value: int64(308)},
-			{Kind: object.IntegerKind, Value: int64(319)},
-			{Kind: object.IntegerKind, Value: int64(330)},
-			{Kind: object.IntegerKind, Value: int64(341)},
-			{Kind: object.IntegerKind, Value: int64(352)},
-			{Kind: object.IntegerKind, Value: int64(363)},
-			{Kind: object.IntegerKind, Value: int64(374)},
-			{Kind: object.IntegerKind, Value: int64(385)},
-			{Kind: object.IntegerKind, Value: int64(396)},
-			{Kind: object.IntegerKind, Value: int64(407)},
-			{Kind: object.IntegerKind, Value: int64(418)},
-			{Kind: object.IntegerKind, Value: int64(429)},
-			{Kind: object.IntegerKind, Value: int64(440)},
-			{Kind: object.IntegerKind, Value: int64(451)},
-			{Kind: object.IntegerKind, Value: int64(462)},
-			{Kind: object.IntegerKind, Value: int64(473)},
-			{Kind: object.IntegerKind, Value: int64(484)},
-			{Kind: object.IntegerKind, Value: int64(495)},
-			{Kind: object.IntegerKind, Value: int64(506)},
-			{Kind: object.IntegerKind, Value: int64(517)},
-			{Kind: object.IntegerKind, Value: int64(528)},
-			{Kind: object.IntegerKind, Value: int64(539)},
-			{Kind: object.IntegerKind, Value: int64(550)},
-			{Kind: object.IntegerKind, Value: int64(561)},
-			{Kind: object.IntegerKind, Value: int64(572)},
-			{Kind: object.IntegerKind, Value: int64(583)},
-			{Kind: object.IntegerKind, Value: int64(594)},
-			{Kind: object.IntegerKind, Value: int64(605)},
-			{Kind: object.IntegerKind, Value: int64(616)},
-			{Kind: object.IntegerKind, Value: int64(627)},
-			{Kind: object.IntegerKind, Value: int64(638)},
-			{Kind: object.IntegerKind, Value: int64(649)},
-			{Kind: object.IntegerKind, Value: int64(660)},
-			{Kind: object.IntegerKind, Value: int64(671)},
-			{Kind: object.IntegerKind, Value: int64(682)},
-			{Kind: object.IntegerKind, Value: int64(693)},
-		})},
-		stopOnSixtyThirdElement,
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-	}}
-
-	wrapForall := func(sourceValues []int64, nested object.Object) object.Object {
-		body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
-		body.Children = append(body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
-		values := make([]object.Object, len(sourceValues))
-		for i, value := range sourceValues {
-			values[i] = object.Object{Kind: object.IntegerKind, Value: value}
-		}
-		return object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.ArrayKind, Value: object.ArrayFrom(values)},
-			body,
-			{Kind: object.NameKind, Value: "forall", Executable: true},
-		}}
-	}
-
-	level4Forall := wrapForall([]int64{51, 52}, innerForall)
-	level3Forall := wrapForall([]int64{41, 42}, level4Forall)
-	level2Forall := wrapForall([]int64{31, 32}, level3Forall)
-	level1Forall := wrapForall([]int64{61, 62}, level2Forall)
-	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		level1Forall,
-		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(97)},
-	}}
-	outerValues := make([]object.Object, 21)
-	for i := range outerValues {
-		outerValues[i] = object.Object{Kind: object.IntegerKind, Value: int64((i + 1) * 101)}
-	}
-	outerSource := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(outerValues)}
-	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
-		outerSource,
-		outerBody,
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-	}}); err != nil {
-		t.Fatalf("six-level nested Array Forall sixty-third-element stop preserving twenty-one outer iterations: %v", err)
-	}
-
-	want := make([]object.Object, 0, 21*8)
-	for i := range outerValues {
-		want = append(want,
-			object.Object{Kind: object.IntegerKind, Value: int64((i + 1) * 101)},
-			object.Object{Kind: object.IntegerKind, Value: int64(61)},
-			object.Object{Kind: object.IntegerKind, Value: int64(31)},
-			object.Object{Kind: object.IntegerKind, Value: int64(41)},
-			object.Object{Kind: object.IntegerKind, Value: int64(51)},
-			object.Object{Kind: object.IntegerKind, Value: int64(693)},
-			object.Object{Kind: object.BooleanKind, Value: true},
-			object.Object{Kind: object.IntegerKind, Value: int64(97)},
-		)
-	}
-	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after six-level nested Array Forall sixty-third-element stop across twenty-one outer iterations = %d, want %d", got, len(want))
-	}
-	for index, expected := range want {
-		got, peekErr := context.OperandStack.At(index)
-		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after six-level nested Array Forall sixty-third-element stop across twenty-one outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
-		}
-	}
-	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after six-level nested Array Forall sixty-third-element stop across twenty-one outer iterations = %d, want 0", got)
-	}
-	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
-		if !reflect.DeepEqual(value, object.Object{}) {
-			t.Fatalf("execution backing slot %d retained six-level nested Array Forall stop marker: %#v", index, value)
-		}
-	}
-	if context.ExecutionStack != nil {
-		t.Fatalf("context execution stack after six-level nested Array Forall stop = %p, want nil", context.ExecutionStack)
-	}
+	runSixLevelNestedArrayForallTwentyOneStopContinuationRegression(t, 693, 63, "sixty-third")
 }
-
 
 func TestStopOnSixtyFourthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(256, 4, 4194304)
-	if err != nil {
-		t.Fatal(err)
-	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1024)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	stopOnSixtyFourthElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "dup", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(704)},
-		{Kind: object.NameKind, Value: "eq", Executable: true},
-		{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.NameKind, Value: "stop", Executable: true},
-		}},
-		{Kind: object.NameKind, Value: "if", Executable: true},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
-	}}
-	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
-			{Kind: object.IntegerKind, Value: int64(11)},
-			{Kind: object.IntegerKind, Value: int64(22)},
-			{Kind: object.IntegerKind, Value: int64(33)},
-			{Kind: object.IntegerKind, Value: int64(44)},
-			{Kind: object.IntegerKind, Value: int64(55)},
-			{Kind: object.IntegerKind, Value: int64(66)},
-			{Kind: object.IntegerKind, Value: int64(77)},
-			{Kind: object.IntegerKind, Value: int64(88)},
-			{Kind: object.IntegerKind, Value: int64(99)},
-			{Kind: object.IntegerKind, Value: int64(110)},
-			{Kind: object.IntegerKind, Value: int64(121)},
-			{Kind: object.IntegerKind, Value: int64(132)},
-			{Kind: object.IntegerKind, Value: int64(143)},
-			{Kind: object.IntegerKind, Value: int64(154)},
-			{Kind: object.IntegerKind, Value: int64(165)},
-			{Kind: object.IntegerKind, Value: int64(176)},
-			{Kind: object.IntegerKind, Value: int64(187)},
-			{Kind: object.IntegerKind, Value: int64(198)},
-			{Kind: object.IntegerKind, Value: int64(209)},
-			{Kind: object.IntegerKind, Value: int64(220)},
-			{Kind: object.IntegerKind, Value: int64(231)},
-			{Kind: object.IntegerKind, Value: int64(242)},
-			{Kind: object.IntegerKind, Value: int64(253)},
-			{Kind: object.IntegerKind, Value: int64(264)},
-			{Kind: object.IntegerKind, Value: int64(275)},
-			{Kind: object.IntegerKind, Value: int64(286)},
-			{Kind: object.IntegerKind, Value: int64(297)},
-			{Kind: object.IntegerKind, Value: int64(308)},
-			{Kind: object.IntegerKind, Value: int64(319)},
-			{Kind: object.IntegerKind, Value: int64(330)},
-			{Kind: object.IntegerKind, Value: int64(341)},
-			{Kind: object.IntegerKind, Value: int64(352)},
-			{Kind: object.IntegerKind, Value: int64(363)},
-			{Kind: object.IntegerKind, Value: int64(374)},
-			{Kind: object.IntegerKind, Value: int64(385)},
-			{Kind: object.IntegerKind, Value: int64(396)},
-			{Kind: object.IntegerKind, Value: int64(407)},
-			{Kind: object.IntegerKind, Value: int64(418)},
-			{Kind: object.IntegerKind, Value: int64(429)},
-			{Kind: object.IntegerKind, Value: int64(440)},
-			{Kind: object.IntegerKind, Value: int64(451)},
-			{Kind: object.IntegerKind, Value: int64(462)},
-			{Kind: object.IntegerKind, Value: int64(473)},
-			{Kind: object.IntegerKind, Value: int64(484)},
-			{Kind: object.IntegerKind, Value: int64(495)},
-			{Kind: object.IntegerKind, Value: int64(506)},
-			{Kind: object.IntegerKind, Value: int64(517)},
-			{Kind: object.IntegerKind, Value: int64(528)},
-			{Kind: object.IntegerKind, Value: int64(539)},
-			{Kind: object.IntegerKind, Value: int64(550)},
-			{Kind: object.IntegerKind, Value: int64(561)},
-			{Kind: object.IntegerKind, Value: int64(572)},
-			{Kind: object.IntegerKind, Value: int64(583)},
-			{Kind: object.IntegerKind, Value: int64(594)},
-			{Kind: object.IntegerKind, Value: int64(605)},
-			{Kind: object.IntegerKind, Value: int64(616)},
-			{Kind: object.IntegerKind, Value: int64(627)},
-			{Kind: object.IntegerKind, Value: int64(638)},
-			{Kind: object.IntegerKind, Value: int64(649)},
-			{Kind: object.IntegerKind, Value: int64(660)},
-			{Kind: object.IntegerKind, Value: int64(671)},
-			{Kind: object.IntegerKind, Value: int64(682)},
-			{Kind: object.IntegerKind, Value: int64(693)},
-			{Kind: object.IntegerKind, Value: int64(704)},
-		})},
-		stopOnSixtyFourthElement,
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-	}}
-
-	wrapForall := func(sourceValues []int64, nested object.Object) object.Object {
-		body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
-		body.Children = append(body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
-		values := make([]object.Object, len(sourceValues))
-		for i, value := range sourceValues {
-			values[i] = object.Object{Kind: object.IntegerKind, Value: value}
-		}
-		return object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.ArrayKind, Value: object.ArrayFrom(values)},
-			body,
-			{Kind: object.NameKind, Value: "forall", Executable: true},
-		}}
-	}
-
-	level4Forall := wrapForall([]int64{51, 52}, innerForall)
-	level3Forall := wrapForall([]int64{41, 42}, level4Forall)
-	level2Forall := wrapForall([]int64{31, 32}, level3Forall)
-	level1Forall := wrapForall([]int64{61, 62}, level2Forall)
-	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		level1Forall,
-		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(97)},
-	}}
-	outerValues := make([]object.Object, 21)
-	for i := range outerValues {
-		outerValues[i] = object.Object{Kind: object.IntegerKind, Value: int64((i + 1) * 101)}
-	}
-	outerSource := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(outerValues)}
-	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
-		outerSource,
-		outerBody,
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-	}}); err != nil {
-		t.Fatalf("six-level nested Array Forall sixty-fourth-element stop preserving twenty-one outer iterations: %v", err)
-	}
-
-	want := make([]object.Object, 0, 21*8)
-	for i := range outerValues {
-		want = append(want,
-			object.Object{Kind: object.IntegerKind, Value: int64((i + 1) * 101)},
-			object.Object{Kind: object.IntegerKind, Value: int64(61)},
-			object.Object{Kind: object.IntegerKind, Value: int64(31)},
-			object.Object{Kind: object.IntegerKind, Value: int64(41)},
-			object.Object{Kind: object.IntegerKind, Value: int64(51)},
-			object.Object{Kind: object.IntegerKind, Value: int64(704)},
-			object.Object{Kind: object.BooleanKind, Value: true},
-			object.Object{Kind: object.IntegerKind, Value: int64(97)},
-		)
-	}
-	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after six-level nested Array Forall sixty-fourth-element stop across twenty-one outer iterations = %d, want %d", got, len(want))
-	}
-	for index, expected := range want {
-		got, peekErr := context.OperandStack.At(index)
-		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after six-level nested Array Forall sixty-fourth-element stop across twenty-one outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
-		}
-	}
-	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after six-level nested Array Forall sixty-fourth-element stop across twenty-one outer iterations = %d, want 0", got)
-	}
-	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
-		if !reflect.DeepEqual(value, object.Object{}) {
-			t.Fatalf("execution backing slot %d retained six-level nested Array Forall stop marker: %#v", index, value)
-		}
-	}
-	if context.ExecutionStack != nil {
-		t.Fatalf("context execution stack after six-level nested Array Forall stop = %p, want nil", context.ExecutionStack)
-	}
+	runSixLevelNestedArrayForallTwentyOneStopContinuationRegression(t, 704, 64, "sixty-fourth")
 }
-
 
 func TestStopOnSixtyFifthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(t *testing.T) {
-	context, err := NewExecutionContext(256, 4, 4194304)
-	if err != nil {
-		t.Fatal(err)
-	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 1024)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	stopOnSixtyFifthElement := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.NameKind, Value: "dup", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(715)},
-		{Kind: object.NameKind, Value: "eq", Executable: true},
-		{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.NameKind, Value: "stop", Executable: true},
-		}},
-		{Kind: object.NameKind, Value: "if", Executable: true},
-		{Kind: object.NameKind, Value: "pop", Executable: true},
-	}}
-	innerForall := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		{Kind: object.ArrayKind, Value: object.ArrayFrom([]object.Object{
-			{Kind: object.IntegerKind, Value: int64(11)},
-			{Kind: object.IntegerKind, Value: int64(22)},
-			{Kind: object.IntegerKind, Value: int64(33)},
-			{Kind: object.IntegerKind, Value: int64(44)},
-			{Kind: object.IntegerKind, Value: int64(55)},
-			{Kind: object.IntegerKind, Value: int64(66)},
-			{Kind: object.IntegerKind, Value: int64(77)},
-			{Kind: object.IntegerKind, Value: int64(88)},
-			{Kind: object.IntegerKind, Value: int64(99)},
-			{Kind: object.IntegerKind, Value: int64(110)},
-			{Kind: object.IntegerKind, Value: int64(121)},
-			{Kind: object.IntegerKind, Value: int64(132)},
-			{Kind: object.IntegerKind, Value: int64(143)},
-			{Kind: object.IntegerKind, Value: int64(154)},
-			{Kind: object.IntegerKind, Value: int64(165)},
-			{Kind: object.IntegerKind, Value: int64(176)},
-			{Kind: object.IntegerKind, Value: int64(187)},
-			{Kind: object.IntegerKind, Value: int64(198)},
-			{Kind: object.IntegerKind, Value: int64(209)},
-			{Kind: object.IntegerKind, Value: int64(220)},
-			{Kind: object.IntegerKind, Value: int64(231)},
-			{Kind: object.IntegerKind, Value: int64(242)},
-			{Kind: object.IntegerKind, Value: int64(253)},
-			{Kind: object.IntegerKind, Value: int64(264)},
-			{Kind: object.IntegerKind, Value: int64(275)},
-			{Kind: object.IntegerKind, Value: int64(286)},
-			{Kind: object.IntegerKind, Value: int64(297)},
-			{Kind: object.IntegerKind, Value: int64(308)},
-			{Kind: object.IntegerKind, Value: int64(319)},
-			{Kind: object.IntegerKind, Value: int64(330)},
-			{Kind: object.IntegerKind, Value: int64(341)},
-			{Kind: object.IntegerKind, Value: int64(352)},
-			{Kind: object.IntegerKind, Value: int64(363)},
-			{Kind: object.IntegerKind, Value: int64(374)},
-			{Kind: object.IntegerKind, Value: int64(385)},
-			{Kind: object.IntegerKind, Value: int64(396)},
-			{Kind: object.IntegerKind, Value: int64(407)},
-			{Kind: object.IntegerKind, Value: int64(418)},
-			{Kind: object.IntegerKind, Value: int64(429)},
-			{Kind: object.IntegerKind, Value: int64(440)},
-			{Kind: object.IntegerKind, Value: int64(451)},
-			{Kind: object.IntegerKind, Value: int64(462)},
-			{Kind: object.IntegerKind, Value: int64(473)},
-			{Kind: object.IntegerKind, Value: int64(484)},
-			{Kind: object.IntegerKind, Value: int64(495)},
-			{Kind: object.IntegerKind, Value: int64(506)},
-			{Kind: object.IntegerKind, Value: int64(517)},
-			{Kind: object.IntegerKind, Value: int64(528)},
-			{Kind: object.IntegerKind, Value: int64(539)},
-			{Kind: object.IntegerKind, Value: int64(550)},
-			{Kind: object.IntegerKind, Value: int64(561)},
-			{Kind: object.IntegerKind, Value: int64(572)},
-			{Kind: object.IntegerKind, Value: int64(583)},
-			{Kind: object.IntegerKind, Value: int64(594)},
-			{Kind: object.IntegerKind, Value: int64(605)},
-			{Kind: object.IntegerKind, Value: int64(616)},
-			{Kind: object.IntegerKind, Value: int64(627)},
-			{Kind: object.IntegerKind, Value: int64(638)},
-			{Kind: object.IntegerKind, Value: int64(649)},
-			{Kind: object.IntegerKind, Value: int64(660)},
-			{Kind: object.IntegerKind, Value: int64(671)},
-			{Kind: object.IntegerKind, Value: int64(682)},
-			{Kind: object.IntegerKind, Value: int64(693)},
-			{Kind: object.IntegerKind, Value: int64(704)},
-			{Kind: object.IntegerKind, Value: int64(715)},
-		})},
-		stopOnSixtyFifthElement,
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-	}}
-
-	wrapForall := func(sourceValues []int64, nested object.Object) object.Object {
-		body := object.Object{Kind: object.ProcedureKind, Children: []object.Object{nested}}
-		body.Children = append(body.Children, object.Object{Kind: object.NameKind, Value: "exec", Executable: true})
-		values := make([]object.Object, len(sourceValues))
-		for i, value := range sourceValues {
-			values[i] = object.Object{Kind: object.IntegerKind, Value: value}
-		}
-		return object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-			{Kind: object.ArrayKind, Value: object.ArrayFrom(values)},
-			body,
-			{Kind: object.NameKind, Value: "forall", Executable: true},
-		}}
-	}
-
-	level4Forall := wrapForall([]int64{51, 52}, innerForall)
-	level3Forall := wrapForall([]int64{41, 42}, level4Forall)
-	level2Forall := wrapForall([]int64{31, 32}, level3Forall)
-	level1Forall := wrapForall([]int64{61, 62}, level2Forall)
-	outerBody := object.Object{Kind: object.ProcedureKind, Children: []object.Object{
-		level1Forall,
-		{Kind: object.NameKind, Value: "stopped", Executable: true},
-		{Kind: object.IntegerKind, Value: int64(97)},
-	}}
-	outerValues := make([]object.Object, 21)
-	for i := range outerValues {
-		outerValues[i] = object.Object{Kind: object.IntegerKind, Value: int64((i + 1) * 101)}
-	}
-	outerSource := object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(outerValues)}
-	if err := interpreter.Execute(&object.Program{Objects: []object.Object{
-		outerSource,
-		outerBody,
-		{Kind: object.NameKind, Value: "forall", Executable: true},
-	}}); err != nil {
-		t.Fatalf("six-level nested Array Forall sixty-fifth-element stop preserving twenty-one outer iterations: %v", err)
-	}
-
-	want := make([]object.Object, 0, 21*8)
-	for i := range outerValues {
-		want = append(want,
-			object.Object{Kind: object.IntegerKind, Value: int64((i + 1) * 101)},
-			object.Object{Kind: object.IntegerKind, Value: int64(61)},
-			object.Object{Kind: object.IntegerKind, Value: int64(31)},
-			object.Object{Kind: object.IntegerKind, Value: int64(41)},
-			object.Object{Kind: object.IntegerKind, Value: int64(51)},
-			object.Object{Kind: object.IntegerKind, Value: int64(715)},
-			object.Object{Kind: object.BooleanKind, Value: true},
-			object.Object{Kind: object.IntegerKind, Value: int64(97)},
-		)
-	}
-	if got := context.OperandStack.Len(); got != len(want) {
-		t.Fatalf("operand depth after six-level nested Array Forall sixty-fifth-element stop across twenty-one outer iterations = %d, want %d", got, len(want))
-	}
-	for index, expected := range want {
-		got, peekErr := context.OperandStack.At(index)
-		if peekErr != nil || got.Kind != expected.Kind || got.Value != expected.Value {
-			t.Fatalf("operand %d after six-level nested Array Forall sixty-fifth-element stop across twenty-one outer iterations = %#v, %v; want %#v", index, got, peekErr, expected)
-		}
-	}
-	if got := interpreter.ExecutionStack.Len(); got != 0 {
-		t.Fatalf("execution stack after six-level nested Array Forall sixty-fifth-element stop across twenty-one outer iterations = %d, want 0", got)
-	}
-	for index, value := range interpreter.ExecutionStack.values[:cap(interpreter.ExecutionStack.values)] {
-		if !reflect.DeepEqual(value, object.Object{}) {
-			t.Fatalf("execution backing slot %d retained six-level nested Array Forall stop marker: %#v", index, value)
-		}
-	}
-	if context.ExecutionStack != nil {
-		t.Fatalf("context execution stack after six-level nested Array Forall stop = %p, want nil", context.ExecutionStack)
-	}
+	runSixLevelNestedArrayForallTwentyOneStopContinuationRegression(t, 715, 65, "sixty-fifth")
 }
+

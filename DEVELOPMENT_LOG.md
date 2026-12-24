@@ -13484,3 +13484,11 @@
 ## Increment 3461 follow-up — diagnostic ordinal substitution
 - 修正共享 helper 中四处诊断消息：将 ORDINAL 占位文本通过 strings.Replace 使用对应测试传入的 ordinal 参数展开，确保失败时诊断与原用例序数一致。
 - 仅修复诊断文本动态参数化，不改变测试输入、执行路径或断言。
+
+
+## 2026-12-24 — Increment 3462 vm_test.go continuation stop helper consolidation
+- 合并第 61–65 个目标的五个六层嵌套 Array Forall/Stop 测试。
+- helper 参数化目标值、源数组长度及序数诊断；按 11 的连续倍数序列重建源数组。
+- 五组原数组逐项核验，归一化主体一致；保留原测试入口、21 次外围迭代和完整栈/执行资源断言。
+- vm/vm_test.go 从 3,718,332 bytes 缩减至 3,685,801 bytes（减少 0.87%）。未新增文件。
+- 静态检查完成；未运行 Go 测试，等待反馈。CI 忽略。
