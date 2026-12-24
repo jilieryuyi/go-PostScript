@@ -10176,3 +10176,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 状态：实现及静态审查完成，验证待反馈，85%。
 - 提交：`caf7b8619324a38deb180354fcb3d197e96673bd`。
 - 计划：`docs/plans/2026-12-24-bos-array-offset-byte-lanes-increment-3526.md`。
+
+
+## 2026-12-24 — User validation accepted for Increment 3525
+- 用户反馈全量 Go 测试通过，验收 Increment 3525（BOS String/Name/immediately evaluated Name 32 位偏移字节通道覆盖）。
+- 未重复执行测试；忽略 CI 结果。
