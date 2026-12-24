@@ -21955,3 +21955,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user full-suite feedback; no local Go test was run.
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
 - Plan: docs/plans/2026-12-24-bos-top-level-tag-domain-increment-3509.md.
+## Latest user validation — BOS increments 3508–3509
+- [x] User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed in full; do not rerun.
+- [x] Increment 3508 cross-implementation BOS byte-order reference vectors: VERIFIED / 100% for the two-vector evidence scope.
+- [x] Increment 3509 top-level tag domain: VERIFIED / 100% for 256 tag values × four token encodings and Parser boundary checks.
+- [x] External native BOS document count remains 0; independent vectors are not counted as documents.
+
+## Increment 3510 — BOS object-type byte-domain conformance
+- [x] Exhaust all 128 low-seven-bit object type codes, both executable states, and four BOS encodings (1,024 combinations).
+- [x] Accept assigned types 0–6, 9, 10; reject all 119 undefined types.
+- [ ] Await user full-suite feedback; no local Go test was run.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.**
+- Plan: `docs/plans/2026-12-24-bos-object-type-domain-increment-3510.md`.
