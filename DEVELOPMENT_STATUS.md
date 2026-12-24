@@ -519,3 +519,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close only measured uncovered statement ranges using tests in existing package test files; verify 100.0% in all four packages.
 - [ ] Execute and record all six Tier-1 fuzz campaigns after coverage closure.
 - **Progress: 4/7 (57.1%).** Documentation and acceptance-gate reconciliation complete. Runtime tests, real coverage profiles, test-gap closure, and fuzzing remain pending due to the execution boundary. No source/test changes or coverage percentage claimed. CI ignored.
+
+
+## Increment 3728 — executable checkout retry
+- [x] Reconciled starting `main`: `11d11fe48f7d1f82389a6d6d26d3071848562a1a`.
+- [x] Confirmed GitHub repository is writable through the connected integration and uses `main` as its default branch.
+- [x] Retried shallow clone; container DNS could not resolve `github.com`, so no runnable checkout was produced.
+- [x] Audited Tier-1 fuzz runner guards and confirmed six configured campaigns remain unchanged.
+- [ ] Run full Go suite and four-package 100.0% coverage gate on a runnable exact-main checkout.
+- [ ] Close measured uncovered statements in existing package test files only.
+- [ ] Run all six Tier-1 fuzz campaigns after coverage closure.
+- **Progress: 4/7 (57.1%).** No Go tests, coverage profile, or fuzz run executed; no coverage percentage claimed. CI ignored.
