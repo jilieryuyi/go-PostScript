@@ -88733,6 +88733,28 @@ func TestRuntimeErrorUsesInnermostProcedureObjectAndHandlesMissingSourceSpan(t *
 }
 
 
+func TestPostScriptLanguageErrorPreservesDiagnosticAndClassification(t *testing.T) {
+	tests := []struct {
+		name string
+		err  error
+		want string
+		text string
+	}{
+		{name: "copy rangecheck", err: postScriptLanguageError(ErrRangeCheck, "vm: copy: rangecheck: count -1 exceeds available operands"), want: "rangecheck", text: "vm: copy: rangecheck: count -1 exceeds available operands"},
+		{name: "readstring invalidaccess", err: postScriptLanguageError(ErrInvalidAccess, "vm: readstring: invalidaccess: string is not writable"), want: "invalidaccess", text: "vm: readstring: invalidaccess: string is not writable"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := test.err.Error(); got != test.text {
+				t.Fatalf("error text = %q, want %q", got, test.text)
+			}
+			if got, ok := PostScriptErrorName(test.err); !ok || got != test.want {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want %q, true", test.err, got, ok, test.want)
+			}
+		})
+	}
+}
+
 func TestPostScriptErrorNameClassifiesStableSentinels(t *testing.T) {
 	tests := []struct {
 		name string
