@@ -10017,3 +10017,11 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Added to existing `lexer/lexer_test.go`; no production changes and no new test file.
 - Code commit: `3dcae1470a602ce68cd6d38b6a32f01925bab8ac`; plan commit: `3ddb5e4542f362c62b40ff5b9f02be1608cf0abc`.
 - Increment 3515 awaits user local full-suite feedback. CI results ignored.
+
+
+## 2026-12-24 — BOS Type 6 boundary fixture correction
+- User reported 16 failures in Increment 3514 positive-length Type 6 boundary subtests.
+- Root cause: the fixture wrote system-name index `0xfedcba98` into the value/offset field for every case, including positive character-data lengths. The decoder correctly rejected this out-of-bounds offset.
+- Corrected fixture to use offset 8 for positive payloads and reserve `0xfedcba98` for the -1 system-name sentinel.
+- No production code changed. Fix commit: `903d14d500e4124eab707c5bf40db22a2a63be7d`.
+- Await fresh user local full-suite validation; CI ignored.
