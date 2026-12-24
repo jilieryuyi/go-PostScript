@@ -89685,3 +89685,51 @@ func TestDivisionOperatorsClassifyZeroDivisors(t *testing.T) {
 		})
 	}
 }
+
+
+// TestUnaryMathDomainErrorsAreUndefinedResult verifies that sqrt, ln, and log
+// report PostScript undefinedresult while preserving their input operand.
+func TestUnaryMathDomainErrorsAreUndefinedResult(t *testing.T) {
+	tests := []struct {
+		name      string
+		operator  string
+		operand   int64
+		wantError string
+	}{
+		{name: "sqrt-negative", operator: "sqrt", operand: -1, wantError: "vm: sqrt domain error"},
+		{name: "ln-zero", operator: "ln", operand: 0, wantError: "vm: ln domain error"},
+		{name: "ln-negative", operator: "ln", operand: -1, wantError: "vm: ln domain error"},
+		{name: "log-zero", operator: "log", operand: 0, wantError: "vm: log domain error"},
+		{name: "log-negative", operator: "log", operand: -1, wantError: "vm: log domain error"},
+	}
+	registry := NewStandardOperatorRegistry()
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			original := object.Object{Kind: object.IntegerKind, Value: test.operand}
+			if err := context.OperandStack.Push(original); err != nil {
+				t.Fatal(err)
+			}
+			executeErr := registry.Execute(test.operator, context)
+			if executeErr == nil || executeErr.Error() != test.wantError {
+				t.Fatalf("%s error = %v, want %q", test.operator, executeErr, test.wantError)
+			}
+			if !errors.Is(executeErr, ErrUndefinedResult) {
+				t.Fatalf("%s error %v does not wrap ErrUndefinedResult", test.operator, executeErr)
+			}
+			if got, ok := PostScriptErrorName(executeErr); !ok || got != "undefinedresult" {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want undefinedresult, true", executeErr, got, ok)
+			}
+			if got := context.OperandStack.Len(); got != 1 {
+				t.Fatalf("%s failure operand depth = %d, want 1", test.operator, got)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != original.Kind || got.Value != original.Value {
+				t.Fatalf("%s failure operand = %#v, %v; want %#v", test.operator, got, err, original)
+			}
+		})
+	}
+}
