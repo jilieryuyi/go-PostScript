@@ -89886,3 +89886,47 @@ func TestUnaryMathOperatorsClassifyNonNumericOperands(t *testing.T) {
 		})
 	}
 }
+
+
+// TestUnaryIntegerOverflowIsRangeCheck verifies neg/abs overflow is a
+// classified PostScript rangecheck and leaves the failing operand untouched.
+func TestUnaryIntegerOverflowIsRangeCheck(t *testing.T) {
+	tests := []struct {
+		name     string
+		operator string
+		operand  object.Object
+	}{
+		{name: "neg-min-int64", operator: "neg", operand: object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}},
+		{name: "abs-min-int64", operator: "abs", operand: object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}},
+	}
+	registry := NewStandardOperatorRegistry()
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.operand); err != nil {
+				t.Fatal(err)
+			}
+			executeErr := registry.Execute(test.operator, context)
+			wantDetail := "vm: " + test.operator + " integer overflow"
+			if executeErr == nil || executeErr.Error() != wantDetail {
+				t.Fatalf("%s error = %v, want %q", test.operator, executeErr, wantDetail)
+			}
+			if !errors.Is(executeErr, ErrRangeCheck) {
+				t.Fatalf("%s error %v does not wrap ErrRangeCheck", test.operator, executeErr)
+			}
+			if got, ok := PostScriptErrorName(executeErr); !ok || got != "rangecheck" {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want rangecheck, true", executeErr, got, ok)
+			}
+			if got := context.OperandStack.Len(); got != 1 {
+				t.Fatalf("%s failure operand depth = %d, want 1", test.operator, got)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != test.operand.Kind || got.Value != test.operand.Value {
+				t.Fatalf("%s failure operand = %#v, %v; want %#v", test.operator, got, err, test.operand)
+			}
+		})
+	}
+}
