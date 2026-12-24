@@ -690,3 +690,12 @@ The initial inventory note overstated the object package production-file count. 
 - Lexer/Object/Parser/VM statement coverage remains unmeasured in this workflow; the acceptance threshold remains exactly 100.0% per package.
 - Six Tier-1 fuzz campaigns remain pending execution after coverage closure.
 - No production/test edits and no new test files. Next: run `coverage.sh` on an executable exact-main checkout, close measured gaps in existing tests, then run `fuzz-tier1.sh`. CI ignored.
+
+
+## Increment 3745 — static gate validation
+- Baseline: `main` / `da0d79332f3cf39593e56703f29a05e55cb4d817`.
+- Confirmed the four production language packages and existing consolidated test layout from the recursive repository tree.
+- Local `sh -n` passed for the current `coverage.sh` content.
+- The script's actual Go test and coverage commands were not run because no repository checkout is present; a fresh GitHub remote lookup failed at DNS resolution.
+- Four package percentages remain unmeasured; no 100.0% claim is made. Six Tier-1 fuzz campaigns remain pending.
+- No production/test edits or new test files. Next: obtain exact-main checkout, run `coverage.sh`, close measured gaps in existing tests, then run `fuzz-tier1.sh`. CI ignored.
