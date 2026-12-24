@@ -89839,3 +89839,50 @@ func TestBinaryMathOperatorsClassifyNonNumericOperands(t *testing.T) {
 		})
 	}
 }
+
+
+// TestUnaryMathOperatorsClassifyNonNumericOperands verifies unary numeric
+// operators report PostScript typecheck without consuming their operand.
+func TestUnaryMathOperatorsClassifyNonNumericOperands(t *testing.T) {
+	tests := []struct {
+		name     string
+		operator string
+		operand  object.Object
+	}{
+		{name: "abs-string", operator: "abs", operand: object.Object{Kind: object.StringKind, Value: "x"}},
+		{name: "sqrt-boolean", operator: "sqrt", operand: object.Object{Kind: object.BooleanKind, Value: true}},
+		{name: "ln-name", operator: "ln", operand: object.Object{Kind: object.LiteralNameKind, Value: "value"}},
+		{name: "sin-array", operator: "sin", operand: object.Object{Kind: object.ArrayKind}},
+		{name: "cos-dictionary", operator: "cos", operand: object.Object{Kind: object.DictionaryKind}},
+	}
+	registry := NewStandardOperatorRegistry()
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(test.operand); err != nil {
+				t.Fatal(err)
+			}
+			executeErr := registry.Execute(test.operator, context)
+			wantDetail := "vm: " + test.operator + " requires an integer or real operand"
+			if executeErr == nil || executeErr.Error() != wantDetail {
+				t.Fatalf("%s error = %v, want %q", test.operator, executeErr, wantDetail)
+			}
+			if !errors.Is(executeErr, ErrTypeCheck) {
+				t.Fatalf("%s error %v does not wrap ErrTypeCheck", test.operator, executeErr)
+			}
+			if got, ok := PostScriptErrorName(executeErr); !ok || got != "typecheck" {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want typecheck, true", executeErr, got, ok)
+			}
+			if got := context.OperandStack.Len(); got != 1 {
+				t.Fatalf("%s failure operand depth = %d, want 1", test.operator, got)
+			}
+			got, err := context.OperandStack.Peek(0)
+			if err != nil || got.Kind != test.operand.Kind || got.Value != test.operand.Value {
+				t.Fatalf("%s failure operand = %#v, %v; want %#v", test.operator, got, err, test.operand)
+			}
+		})
+	}
+}
