@@ -14188,3 +14188,11 @@
 - Reconciled stale per-row local-validation-pending notes from the latest user-reported pass. No duplicate tests and no code changes.
 - Important limitation: declaration existence and passing suite do not alone establish assertion-level PLRM conformance. Increment 3565 remains in progress for the detailed clause audit.
 - Next: Increment 3566 — PLRM §3.2 ASCII lexical assertion audit.
+
+
+## 2026-12-24 — Increment 3566: PostScript file-token name parity fix
+- PLRM Third Edition §3.2.2 confirms `#` is a regular character and PostScript does not define PDF-style `#xx` name decoding. The Lexer already preserved these bytes.
+- Assertion-level audit found `vm.operatorFileToken` applied an extra `decodeFileTokenName` transformation, so file-form `token` returned a different name from Lexer/ParseSource for `/A#20B`.
+- Removed the VM-only transformation and amended the existing VM test table to cover both literal `/A#20B` and executable `A#20B`, preserving the exact name spelling.
+- Added MIX-05; stable inventory now has 66 rows. Production commit c96168849c518aa0a82bc7e7d0d24606b790c7f6; test commit fcc85bbdeb0d8022cd2207c75712fec902bcc8be.
+- User's latest full-suite pass predates this change. Await fresh local validation; do not claim this increment verified. CI ignored.
