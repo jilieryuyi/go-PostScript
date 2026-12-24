@@ -13447,3 +13447,11 @@
 - 沿用六层嵌套结构、21 次外围迭代，以及 OperandStack 顺序/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零和 context 引用释放断言。
 - 静态核验新增测试声明唯一，Stop 目标与预期值均为 5566，源数组尾部顺序为 5555、5566；测试函数声明总数 430。
 - 无新增测试文件、fixture 或生产代码修改。Increment 3433 当前 IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%，等待用户全量 Go 测试反馈；CI 忽略。
+
+
+## 2026-12-24 — Increment 3458 continuation regression fixture consolidation
+- 检查 vm/vm_forall_stop_regression_continuation_test.go 中 7 个延续用例。静态解析确认源数组长度从 511 逐项增加至 517，且每个后续数组严格以前一数组为前缀，只追加本次 Stop 目标值。
+- 将重复执行逻辑提取到 runSixLevelNestedArrayForallContinuationStopRegression，将 517 项源数组收敛为单一 package 级 fixture；7 个原有测试函数名称和独立执行入口均保留。
+- 保留目标值、源数组前缀长度、21 次外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
+- 文件大小从 57,406 bytes 降至 9,786 bytes（减少约 82.96%）。没有增加测试文件或修改生产代码。
+- 当前仅完成静态结构核验，未在本轮执行 Go 测试；等待用户反馈后更新验证状态。CI 结果忽略。

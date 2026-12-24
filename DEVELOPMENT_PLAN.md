@@ -21289,3 +21289,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - `-timeout 300s` 仅设置 Go 测试进程超时，不能延长外部命令执行器的 150 秒限制。
 - 不应通过删除/跳过回归用例或降低 21 次外围迭代来伪造通过；Increment 3448 保持 90% / VALIDATION PENDING。
 - 建议在不受 150 秒限制的本地终端重跑完整命令；若必须使用受限执行器，应按包/测试组拆分执行并汇总结果。
+
+
+## Increment 3458 — 合并六层嵌套 Forall/Stop 延续回归测试的重复 fixture
+- [x] 审计 vm/vm_forall_stop_regression_continuation_test.go 中第 519–525 个元素 Stop 的 7 个测试；确认每个后续用例的 innerSourceValues 都严格以前一个用例数组为前缀，仅追加一个目标元素。
+- [x] 在原测试文件内提取唯一的 517 项共享源数组和公共执行/断言 helper；保留 7 个原有顶层测试函数名称，分别传入 Stop 目标值与对应前缀长度（511–517）。
+- [x] 保留每个用例独立执行、21 次外围迭代、OperandStack 内容/长度、stopped/sentinel、ExecutionStack 清理、backing slots 清零及 context 引用释放断言。
+- [x] 不新增测试文件、不修改生产代码；延续测试文件从 57,406 bytes 缩减至 9,786 bytes（减少约 82.96%）。
+- [x] 静态核验 7 个原有测试函数仍存在且名称不变；共享源数组长度为 517，目标值依次为 5709、5720、5731、5742、5753、5764、5775，对应前缀长度 511–517。
+- [ ] 等待用户 Go 测试反馈；当前执行环境未运行 Go 测试，不将静态检查标记为运行时通过；忽略 CI 结果。
+- **状态：IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%。**
+- Plan: docs/plans/2026-12-24-vm-forall-stop-continuation-fixture-consolidation-increment-3458.md.
