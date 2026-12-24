@@ -10059,3 +10059,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - User reported the latest local full-suite command passed; Increment 3517 is VERIFIED / 100%. No tests were repeated.
 - Increment 3518 adds exhaustive extended-header 16-bit top-level count field coverage (0–65535) for all four BOS encodings, 262,144 combinations. It verifies zero-count rejection, the valid one-record count, and rejection of all positive counts that exceed the one-record sequence.
 - Code commit: `4eff4b0bd3164a7ef6c7873bc0b359e92b74c9c2`. Validation pending user feedback; CI ignored.
+
+
+## 2026-12-24 — Fixed BOS normal-header count test expectation
+- User reported four failures in the normal-header count-domain exhaustive test. Inspection showed the test incorrectly expected one token from `All()`; the lexer correctly emits BOS followed by EOF.
+- Updated the assertion to validate both tokens. No production code change.
+- Fix commit: `e1321b6bcb6d77fe7fbe5ca295f4cbb6a0b88fe8`.
+- The full-suite run was not successful; both the corrected 3517 test and Increment 3518 await fresh user validation. CI ignored.
