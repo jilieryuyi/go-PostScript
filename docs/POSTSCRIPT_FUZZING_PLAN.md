@@ -114,3 +114,7 @@ The user again reports `go test ./... -json -timeout=300s` passed. This is accep
 
 ## Reproducible Tier-1 runner — Increment 3667
 A repository-root script `./fuzz-tier1.sh` now runs the six listed Tier-1 targets sequentially, each with `-fuzztime=30s -parallel=1` (Go fuzz mode does not accept `-count=1`). It requires a clean `main` working tree, prints the exact commit, Go version and GOOS/GOARCH, reports per-target elapsed seconds, and verifies HEAD remains unchanged between campaigns. The Go fuzz output supplies executions/sec, total executions and new interesting corpus entries. The script stops on the first failing campaign; therefore a successful script completion is the six-campaign clean-run signal. This runner has been added but has not been executed in this environment. Record its output verbatim against the printed commit before closing ROBUST-01.
+
+
+## Increment 3669 — UTC campaign timestamps
+The Tier-1 runner now prints UTC start/end timestamps for the overall campaign and each individual target, in addition to the exact revision, Go version, platform, and elapsed seconds. This aligns the executable runner with the campaign record requirements above. No mutation campaign was executed as part of this source-only update.
