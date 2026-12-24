@@ -23305,3 +23305,13 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] Reuse `vm/vm_test.go`; no new test file and no production change.
 - [ ] Await user-reported `go test ./... -json -timeout=300s` for this revision; CI ignored.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+## Increment 3650 — VM scanner consecutive comment terminator transitions
+- [x] Extend the existing composite delimiter-isolation table with consecutive comments terminated by CR, LF, and Form Feed.
+- [x] Place misleading Array, Procedure, and Dictionary delimiters in each comment and verify they do not alter nesting.
+- [x] Verify the following integer, closing Array token, and zero-width synthetic EOF boundary remain exact.
+- [x] Reuse `vm/vm_test.go`; no new test file and no production change.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+- Plan archive: `docs/plans/2026-12-24-vm-consecutive-comment-terminators-increment-3650.md`.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
