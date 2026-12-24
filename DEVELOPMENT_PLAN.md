@@ -22569,3 +22569,16 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 用户确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；不重复执行，忽略 CI。
 - **状态：六个 fuzz 命令引用均有效；campaign 未执行。文档状态冲突已清理。无生产代码或测试源修改。整体 LanguageLevel 3 解析 100% 尚未达成。**
 - Next: Increment 3578，按有限 PLRM 章节逐项做 field-by-field normative difference audit，先从 §3.14.1 / Tables 3.25–3.26 开始；只在发现明确缺口时新增测试。同时继续等待六个 fuzz campaign 结果及原生 BOS 外部语料证据。
+
+## Increment 3578 — PLRM §3.14.1 Table 3.25 / Table 3.26 field-by-field audit
+
+- [x] 以 Adobe PLRM Third Edition §3.14.1 Table 3.25、Figure 3.2 / Table 3.26、§3.14.3 / Appendix F、§3.14.4 为规范基线，逐字段核对 Binary Token 132–149。
+- [x] 核对 132–136 signed integer width/endian、137 fixed-point selector/scale/two's-complement、138–140 IEEE/native real、141 boolean、142–144 opaque string length、145/146 system names、147/148 reserved、150–159 unassigned。
+- [x] 核对 149 四字节 header、unsigned 16-bit count、count byte order、selector 0–49/128–177、native-real handling、literal array materialization 与 scale-zero integer semantics。
+- [x] 明确证据分辨率：selector / bool / 8-/16-bit domains 有穷举；32-bit integer 为 signed endpoints + 每种 byte order 65,536 deterministic samples；IEEE-754 为 selected special/boundary vectors，不声称全域穷举。
+- [x] 更新需求矩阵 BT-01..BT-13，补充精确 PLRM 章节/表格引用。
+- [x] 更新 `docs/SYNTAX_SUPPORT.md`，加入 Table 3.25 / Table 3.26 field-by-field 审计表。
+- [x] 归档 `docs/plans/2026-12-24-binary-token-normative-field-audit-increment-3578.md`。
+- [x] 无生产代码或测试源文件变更；无重复测试。用户已确认最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 通过；忽略 CI。
+- **状态：Binary Token §3.14.1 Table 3.25 / Table 3.26 字段级断言审计完成，未发现需生产修复的新缺口；不代表整个 LL3 解析 conformant。**
+- Next: Increment 3579，审计 PLRM §3.14.2 / Table 3.27 BOS header/object-record fields，特别区分首记录 tag、后续 unused tag byte、unused fields 和 object-type-specific constraints。
