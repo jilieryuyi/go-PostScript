@@ -23470,3 +23470,10 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Validate profile parsing with representative Go coverprofile data and run `sh -n coverage.sh`.
 - [ ] Run `./coverage.sh` on a Go-enabled runner and review actual Lexer / Parser uncovered ranges.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** User-reported `go test ./... -json -timeout=300s` pass received after the change; this validates the Go suite, not shell syntax or coverage.
+
+### Increment 3661 — coverprofile line-range parser correction
+- [x] Correct AWK splitting of coverprofile line/column coordinates to use a literal-dot character class (`[.]`), rather than the wildcard regular expression `.`.
+- [x] Preserve function-level diagnostics, zero-count block filtering, and independent Lexer / Parser 100.0% gates.
+- [ ] Validate shell syntax and exercise the parser against representative coverprofile records.
+- [ ] Run `./coverage.sh` on a Go-enabled runner and inspect real Lexer / Parser results.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** User-reported full Go suite pass is recorded separately; it does not validate this AWK diagnostic or coverage.
