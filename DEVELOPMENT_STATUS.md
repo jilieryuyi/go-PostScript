@@ -12162,3 +12162,11 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - [ ] Run `./coverage.sh` against the actual repository packages and inspect Lexer / Parser totals and any uncovered ranges.
 - Plan: `docs/plans/2026-12-25-coverage-gate-shell-validation-increment-3663.md`.
 - **Status: SHELL SYNTAX VERIFIED / DIAGNOSTIC PARSER VERIFIED / PACKAGE COVERAGE PENDING / 85%.** CI ignored.
+
+## Latest validation checkpoint — Increment 3663
+- [x] User reports `go test ./... -json -timeout=300s` passed on current main; accepted without rerunning.
+- [x] This covers ordinary tests and registered fuzz seeds, but does not replace mutation-driven fuzz campaigns or package coverage measurement.
+- [ ] Run `./coverage.sh` on a Go-enabled checkout of this exact revision; Lexer and Parser 100.0% remain unverified.
+- [ ] Run the six Tier-1 30-second mutation fuzz campaigns sequentially on one exact revision.
+- Local checkout attempt was blocked because this execution environment cannot resolve `github.com`; no coverage percentages are inferred.
+- **Status: FULL GO TEST SUITE VERIFIED BY USER / PACKAGE COVERAGE PENDING / 90%.** CI ignored.
