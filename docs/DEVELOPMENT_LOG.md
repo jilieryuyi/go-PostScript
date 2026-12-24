@@ -10146,3 +10146,8 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 状态：实现及静态审查完成，验证待反馈，85%。
 - 提交：`c89dcb6c31817e138e127cdadc16499a0fd0bf05`。
 - 计划：`docs/plans/2026-12-24-bos-integer-reserved-length-domain-increment-3524.md`。
+
+
+## 2026-12-24 — User validation accepted for Increment 3523
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 全部通过，验收 Increment 3523（BOS Null/Boolean/Mark 32 位保留 Value 字段字节通道覆盖）。
+- 未重复执行测试；忽略 CI 结果。
