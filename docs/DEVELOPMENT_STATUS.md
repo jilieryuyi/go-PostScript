@@ -10944,4 +10944,4 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Existing Lexer test file reused; no production changes or new test file.
 - [ ] Await user local full-suite validation; no rerun. CI ignored.
 - Completion: implementation 100%; overall increment 85%.
-- Code commit: `526bb2f63bb580bfc61f753354831c5ff803896c`.
+- Initial test commit: `526bb2f63bb580bfc61f753354831c5ff803896c`; rune-literal correction: `b8543bc08de95414acda38878f68d21b5d94a7b4`.
