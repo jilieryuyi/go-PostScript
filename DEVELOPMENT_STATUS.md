@@ -497,3 +497,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured gaps using only the existing seven package test files; reach 100.0% independently in lexer/object/parser/vm.
 - [ ] Execute all six Tier-1 mutation campaigns after coverage closure.
 - **Progress: 5/8 (62.5%).** Script and acceptance contract audited; actual tests, coverage measurement, and fuzzing remain unexecuted because this runtime has no checkout or non-CI Go command runner. CI ignored.
+
+
+## Increment 3726 — source inventory and static symbol audit
+- [x] Reconciled current `main` HEAD: `7dbd3f665d13aa7dc19be8e4319cc97db826889a`.
+- [x] Inventoried current implementation sources in lexer/object/parser/VM via GitHub directory listings.
+- [x] Reconfirmed the seven existing package test files and kept the compact test layout unchanged.
+- [x] Audited exported symbol-name references and inspected all six Tier-1 fuzz target bodies. This is static evidence only; it does not substitute for statement coverage or fuzz execution.
+- [ ] Obtain an executable exact-main checkout; run `go test ./... -json -timeout=300s` and `./coverage.sh`; record four measured coverage totals and uncovered source blocks.
+- [ ] Close only measured gaps in the existing seven test files; reach 100.0% statement coverage independently in lexer/object/parser/VM.
+- [ ] Run all six Tier-1 fuzz campaigns on one clean immutable revision.
+- **Progress: 5/8 (62.5%).** Static inventory complete; runtime tests, measured coverage, gap closure, and fuzz campaigns remain blocked by the lack of an executable checkout/non-CI Go runner. No coverage percentage or runtime success claimed. CI ignored.
