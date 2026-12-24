@@ -70,3 +70,10 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Run all six Tier-1 mutation campaigns on the same immutable revision.
 - **Progress: 3/6 (50%). Status: SUITE PASS REPORTED; COVERAGE BASELINE AND MUTATION FUZZ NOT YET MEASURED.**
 - Execution limitation: Go `go1.23.2 linux/amd64` is installed, but no repository checkout is mounted and outbound GitHub DNS is unavailable. No local test, coverage, or fuzz execution is claimed. CI ignored.
+ 
+
+### Regression checkpoint — 2026-12-25 (user-reported)
+- Command: `go test ./... -json -timeout=300s`
+- Result reported by user: all tests passed.
+- This confirms the reported package test-suite result only; it does not establish 100% statement coverage for lexer, object, parser, or vm.
+- Independent execution and coverage measurement remain blocked in this runtime because the repository checkout is unavailable and GitHub DNS resolution fails. CI results remain excluded.
