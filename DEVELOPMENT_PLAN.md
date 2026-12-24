@@ -441,3 +441,16 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run six Tier-1 fuzz campaigns on one clean immutable `main` revision.
 - **Progress remains 5/7 (71.4%); no implementation or runtime-validation milestone is claimed.**
 - No source/test changes; no new test files; no CI evidence used.
+
+
+## Increment 3717 — current-main reconciliation and coverage execution boundary
+- [x] Reconfirmed repository metadata and write access; target remains the public, unarchived `main` branch.
+- [x] Captured current inspected source baseline: `3321fdcc89d7ba1a727c80d8b2161465cc26ee8d`.
+- [x] Reconciled the existing plan: exact 100.0% statement coverage remains required independently for `lexer`, `object`, `parser`, and `vm`; no measured percentages are available from this session.
+- [x] Reconfirmed compact test layout from the recursive tree: lexer 1, object 2, parser 1, vm 3 existing test files. Continue adding tests to these files; do not create redundant files.
+- [x] Reconfirmed the previous execution blocker: the available runtime has no repository checkout/module root, GitHub DNS resolution has failed, and the GitHub integration exposes repository APIs but no Go command runner. GitHub Actions/CI are not used.
+- [ ] Obtain an executable checkout of this exact `main` revision and run `go test ./... -json -timeout=300s` and `./coverage.sh`; record measured package totals and uncovered source blocks.
+- [ ] Add only profile-driven tests to existing module test files until all four packages report exactly 100.0% statement coverage.
+- [ ] Execute all six Tier-1 mutation fuzz campaigns sequentially on one clean immutable revision; preserve generated corpus.
+- **Progress: 5/8 (62.5%). Status: MAIN/PLAN/GATE/TEST-LAYOUT RECONCILED; COVERAGE-DRIVEN TESTING AND FUZZ EXECUTION STILL BLOCKED BY ABSENT EXECUTABLE CHECKOUT.**
+- No production/test source changes; no Go test, coverage, or fuzz result is claimed in this increment. User-reported full-suite success remains user-reported regression evidence only. CI results ignored.
