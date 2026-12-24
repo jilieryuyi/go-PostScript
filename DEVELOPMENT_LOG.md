@@ -15369,3 +15369,13 @@ The initial inventory note overstated the object package production-file count. 
 - User again reported `go test ./... -json -timeout=300s` passed. This is user-provided feedback, not an independently run test command in this environment.
 - No coverage profile is available; do not infer 100% from test counts. Next priority is executing `coverage.sh` on a runnable checkout and filling only measured uncovered statements in the existing module tests, then running Tier-1 fuzz.
 - Local execution remains blocked by absent checkout and GitHub DNS resolution failure. CI results ignored.
+
+
+## 2026-12-25 — Increment 3736: lexer test-surface and gate audit
+- Audited current `main` revision `383a73f82161e326e50681c60b45654a43e92dc7`.
+- Inspected `lexer/lexer.go` (772 lines, 39 function declarations) and `lexer/lexer_test.go` (19,116 lines).
+- Counted 409 test/fuzz declarations in the existing lexer test file: 387 test functions and 22 fuzz targets. The test names indicate focused edge cases for numeric classification/overflow, string escapes, ASCII85/hex, byte classifiers, binary token truncation and recovery, BOS metadata/references, positions, and resolver errors. This static inventory is not a statement coverage measurement.
+- Read `coverage.sh`: it runs the full Go suite, then separately measures lexer/object/parser/vm and fails unless each package is exactly 100.0%; failure output includes uncovered functions and source blocks.
+- Read `fuzz-tier1.sh`: six required lexer/parser fuzz target names are present in the test suites, but their presence does not mean they were executed.
+- No new test files or source edits; tests remain consolidated. User reports `go test ./... -json -timeout=300s` passed, recorded as user-provided feedback only.
+- Actual package coverage and fuzz campaigns remain unverified because this environment has no executable repository checkout and cannot resolve GitHub for cloning. Next action is to obtain runnable exact-main access, run the coverage gate, and fix measured gaps before fuzzing. CI ignored.
