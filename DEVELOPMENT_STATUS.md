@@ -11102,3 +11102,14 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - No production change and no new test file.
 - Await user local full-suite feedback; CI ignored.
 - Plan: `docs/plans/2026-12-24-ascii-literal-string-byte-domain-increment-3538.md`.
+
+## User validation — Increment 3538
+- User reports latest-main `go test ./... -count=1 -v -timeout 300s` passed completely; no duplicate execution.
+- Increment 3538 VERIFIED / 100% for its defined scope: 256 literal-string byte values, delimiter/backslash escaping, CR/LF normalization, decoded bytes, raw token text, source span and EOF.
+- CI ignored.
+
+## Increment 3539 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%
+- Added `TestLexHexStringNibbleByteDomainExhaustive` to existing `lexer/lexer_test.go`; 512 cases sweep every byte value in both high- and low-nibble positions.
+- Verifies PostScript whitespace handling, hexadecimal decoding, invalid-byte diagnostics, closing-delimiter syntax, raw token text, span/cursor and EOF where applicable.
+- No production change and no new test file. Await user local full-suite feedback; CI ignored.
+- Plan: `docs/plans/2026-12-24-ascii-hex-string-nibble-byte-domain-increment-3539.md`.
