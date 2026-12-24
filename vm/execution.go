@@ -1240,6 +1240,14 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 			return err
 		}
 		if current.Kind == object.ArrayKind && current.Executable {
+			if current.BinaryObjectSequence && current.DeferredExecution {
+				// A BOS inside a deferred procedure is an ordinary executable
+				// array object at this point; it is not implicitly exec'd.
+				if err := context.OperandStack.Push(normalizeRuntimeObject(current)); err != nil {
+					return err
+				}
+				continue
+			}
 			if err := scheduleObject(executionStack, current); err != nil {
 				// Expansion is atomic: if access validation or capacity checks
 				// reject the array, retain the object on the operand stack so
