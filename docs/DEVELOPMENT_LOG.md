@@ -10086,3 +10086,9 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - 状态：实现完成，验证待反馈，80%。
 - 提交：`01382c4d247c175675317eef5119b8ef95079303`。
 - 计划：`docs/plans/2026-12-24-bos-record-tag-byte-domain-increment-3520.md`。
+
+
+## 2026-12-24 — User full-suite validation accepted (Increments 3517–3519)
+- 用户反馈 `go test ./... -count=1 -v -timeout 300s` 已全部通过。
+- 据此验收 Increment 3517 普通头部对象数量域、3518 扩展头部对象数量域、3519 普通头部总长度域。
+- 未重复执行测试；CI 结果忽略。
