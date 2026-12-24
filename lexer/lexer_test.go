@@ -2578,6 +2578,87 @@ func TestLexBinaryObjectSequenceNormalHeaderTopLevelCountByteDomainExhaustive(t 
 	}
 }
 
+func TestLexBinaryObjectSequenceNormalHeaderDeclaredSizeFieldDomainExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for declaredSize := 0; declaredSize <= 0xffff; declaredSize++ {
+				record := bosObject(1, 0, 42, encoding.little)
+				source := bosNormal(encoding.tokenType, 1, record, encoding.little)
+				if encoding.little {
+					binary.LittleEndian.PutUint16(source[2:4], uint16(declaredSize))
+				} else {
+					binary.BigEndian.PutUint16(source[2:4], uint16(declaredSize))
+				}
+
+				token, err := New(source).Next()
+				switch {
+				case declaredSize == len(source):
+					if err != nil {
+						t.Fatalf("declared size %d rejected: %v", declaredSize, err)
+					}
+					sequence, ok := token.Value.(*BinaryObjectSequenceData)
+					if token.Kind != BinaryObjectSequence || !ok ||
+						sequence.HeaderSize != 4 || sequence.TotalSize != declaredSize ||
+						sequence.TopLevelCount != 1 || len(sequence.Objects) != 1 ||
+						sequence.Objects[0].Type != 1 || sequence.Objects[0].Value != int64(42) {
+						t.Fatalf("declared size %d decoded token = %#v, want one integer object 42", declaredSize, token)
+					}
+					if token.Start != (Position{Offset: 0, Line: 1, Column: 1}) ||
+						token.End != (Position{Offset: declaredSize, Line: 1, Column: declaredSize + 1}) {
+						t.Fatalf("declared size %d token span = %+v..%+v", declaredSize, token.Start, token.End)
+					}
+					eof, eofErr := New(source).Next()
+					if eofErr != nil || eof.Kind != BinaryObjectSequence {
+						// The independent lexer above is intentionally checked only
+						// for the BOS token; EOF is checked on the same cursor below.
+						t.Fatalf("unexpected independent first token = %#v, error = %v", eof, eofErr)
+					}
+					lexer := New(source)
+					if _, firstErr := lexer.Next(); firstErr != nil {
+						t.Fatalf("declared size %d first Next(): %v", declaredSize, firstErr)
+					}
+					eof, eofErr = lexer.Next()
+					if eofErr != nil || eof.Kind != EOF || eof.Start.Offset != declaredSize {
+						t.Fatalf("declared size %d EOF = %#v, error = %v", declaredSize, eof, eofErr)
+					}
+					continue
+				}
+
+				want := ""
+				switch {
+				case declaredSize < 4:
+					want = "sequence length is smaller than its header"
+				case declaredSize < len(source):
+					want = "top-level object count exceeds sequence bounds"
+				default:
+					want = "extended sequence length exceeds input size"
+				}
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) || !strings.Contains(lexErr.Message, want) {
+					t.Fatalf("declared size field 0x%04x error = %v, want %q", declaredSize, err, want)
+				}
+				if lexErr.Position != (Position{Offset: 0, Line: 1, Column: 1}) {
+					t.Errorf("declared size field 0x%04x error position = %+v, want BOS start", declaredSize, lexErr.Position)
+				}
+				if lexerOffset := len(source[:4]); lexerOffset != 4 {
+					t.Fatalf("fixture header boundary = %d, want 4", lexerOffset)
+				}
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceExtendedHeaderTopLevelCountFieldDomainExhaustive(t *testing.T) {
 	encodings := []struct {
 		name      string
