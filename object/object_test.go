@@ -34713,9 +34713,8 @@ func TestConvertPublicDomainSimpleEPSCorpus(t *testing.T) {
 		if value.Start.Offset < 0 || value.End.Offset <= value.Start.Offset ||
 			value.End.Offset > len(source) ||
 			string(source[value.Start.Offset:value.End.Offset]) != wantLexemes[index] {
-			t.Errorf("EPS object %d source span [%d,%d) = %q, want %q",
-				index, value.Start.Offset, value.End.Offset,
-				source[max(0, value.Start.Offset):min(len(source), max(0, value.End.Offset))], wantLexemes[index])
+			t.Errorf("EPS object %d source span [%d,%d) does not match %q",
+				index, value.Start.Offset, value.End.Offset, wantLexemes[index])
 		}
 		if value.Kind == NameKind {
 			if !value.Executable {
