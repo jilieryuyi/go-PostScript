@@ -21344,3 +21344,11 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] 等待 Go 测试反馈；未运行测试，不宣称通过；忽略 CI。
 - **状态：IMPLEMENTED / STATIC SOURCE ARRAY & BODY EQUIVALENCE PASSED / VALIDATION PENDING / 90%。**
 - Plan: docs/plans/2026-12-24-vm-test-six-level-forall-stop-continuation-increment-3462.md.
+
+
+## Increment 3463 — PostScript 语言解析与语义兼容性路线图
+- [x] 建立分阶段规划归档：`docs/plans/2026-12-24-postscript-language-parser-conformance-roadmap-increment-3463.md`。
+- [x] 明确阶段：可信基线与规范矩阵、Lexer §3.2、Parser 语法/AST、BOS §3.14、真实 PS/EPS/BOS 样例、Parser→Object→VM 语义交界、最终验证与双指标报告。
+- [x] 明确不以 Go statement coverage 代替语言规范兼容率；未有证据不得猜测性修改或宣称 100%。
+- [x] 保留 main 分支增量推进、测试集中既有文件、维护三份开发文档、忽略 CI、依据用户测试反馈更新验证状态的既定约束。
+- **状态：PLAN RECORDED / IMPLEMENTATION NOT STARTED。** 下一项 Increment 3464：建立 Lexer §3.2 规范特性矩阵与实现/测试证据映射。
