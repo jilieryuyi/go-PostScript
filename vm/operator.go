@@ -2653,7 +2653,7 @@ func operatorClearToMark(c *ExecutionContext) error {
 	}
 	index := nearestMarkIndex(c.OperandStack)
 	if index < 0 {
-		return fmt.Errorf("vm: cleartomark has no matching mark")
+		return postScriptLanguageError(ErrUnmatchedMark, "vm: cleartomark has no matching mark")
 	}
 	for i := index; i < len(c.OperandStack.values); i++ {
 		c.OperandStack.values[i] = object.Object{}
@@ -2668,7 +2668,7 @@ func operatorCountToMark(c *ExecutionContext) error {
 	}
 	index := nearestMarkIndex(c.OperandStack)
 	if index < 0 {
-		return fmt.Errorf("vm: counttomark has no matching mark")
+		return postScriptLanguageError(ErrUnmatchedMark, "vm: counttomark has no matching mark")
 	}
 	if c.OperandStack.Len() >= c.OperandStack.Limit() {
 		return ErrStackOverflow
