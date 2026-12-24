@@ -91,7 +91,7 @@
 
 ## 2026-12-24 — Increment 3496 audit closure and current execution state
 
-- Increment 3496 is complete for its defined inventory/audit scope: `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` assigns stable IDs to 52 in-scope traceability rows across ASCII lexical conventions, structural Parser, standard Binary Token, BOS, mixed-stream/API, corpus, and robustness requirements.
+- Increment 3496 is complete for its defined inventory/audit scope: `docs/POSTSCRIPT_PARSING_REQUIREMENTS.md` assigns stable IDs to 65 in-scope traceability rows (ASCII 12, Parser 11, Binary Token 13, BOS 18, mixed/API 4, corpus 4, reference vectors 2, robustness 1) across ASCII lexical conventions, structural Parser, standard Binary Token, BOS, mixed-stream/API, corpus, and robustness requirements.
 - Existing implementation locations and consolidated regression test names were reconciled against `lexer/lexer.go`, `lexer/binary.go`, `parser/parser.go`, `lexer/lexer_test.go`, and `parser/parser_test.go`. No confirmed missing standard ASCII production, structural Parser rule, Binary Token form, or BOS record rule was found that justifies speculative code changes in 3496.
 - This is completion of the traceability inventory, **not** a 100% conformance declaration. The inventory deliberately distinguishes tested evidence from conformant status.
 - Confirmed open evidence gaps: (1) no qualifying native external BOS-containing PS/EPS document; (2) broader independently authored real-world mixed ASCII/Binary Token/BOS documents; (3) corpus manifest/report automation; (4) final normative difference closure.
