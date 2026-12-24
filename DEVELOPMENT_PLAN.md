@@ -22675,3 +22675,15 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [x] 保留既有 `TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive`：四种 BOS 编码对 0x00–0xff 全字节域验证首记录 Tag，且穷举验证后续记录非零 Tag 被拒绝。
 - [x] 保留 Executable 属性矩阵测试；不改变第一字节高位语义。
 - **状态：FIX APPLIED / LOCAL VALIDATION PENDING。** 等待用户本地全量测试反馈；CI 忽略。
+
+## Increment 3587 — Correct BOS Tag scope against PLRM §3.14
+
+- [x] Re-open the 3586 change after re-reading PLRM Third Edition §3.14 and §3.14.2.
+- [x] Correct the decoder: only record 0 when `topCount == 1` may carry the structured-output Tag; all other record second bytes must be zero.
+- [x] Correct `TestLexBinaryObjectSequenceRecordTagByteDomainExhaustive`: enumerate all 256 Tag values on a one-element top-level sequence; use an actual array reference plus subsidiary integer record for subsidiary-byte rejection.
+- [x] Preserve the multi-element top-level rejection/zero-acceptance test in `TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject`.
+- [x] Reuse `lexer/lexer_test.go`; no new test file.
+- [ ] Await user local focused and full-suite validation. Do not treat the previous 1020 failures as evidence of the corrected version passing.
+- **Status: CORRECTIVE FIX COMMITTED / LOCAL VALIDATION PENDING.** Increment 3586's unconditional first-record Tag interpretation is superseded as non-conforming.
+- **Normative basis:** PLRM §3.14 states that the tag is specified by `printobject`/`writeobject`, whose top-level array contains one object; §3.14.2 describes the generic BOS object-record second byte as unused and zero. Only the single-object structured-output form has the Tag exception.
+- Next: after local validation, continue the clause-level PLRM audit; retain BOS-10/CORPUS-03 and ROBUST-01 as open gates.
