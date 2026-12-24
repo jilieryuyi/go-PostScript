@@ -2578,6 +2578,65 @@ func TestLexBinaryObjectSequenceNormalHeaderTopLevelCountByteDomainExhaustive(t 
 	}
 }
 
+func TestLexBinaryObjectSequenceExtendedHeaderTopLevelCountFieldDomainExhaustive(t *testing.T) {
+	encodings := []struct {
+		name      string
+		tokenType byte
+		little    bool
+	}{
+		{"big-ieee", 128, false},
+		{"little-ieee", 129, true},
+		{"big-native", 130, false},
+		{"little-native", 131, true},
+	}
+
+	for _, encoding := range encodings {
+		t.Run(encoding.name, func(t *testing.T) {
+			for count := 0; count <= 0xffff; count++ {
+				source := []byte{encoding.tokenType, 0, 0, 0, 0, 0, 0, 16}
+				if encoding.little {
+					binary.LittleEndian.PutUint16(source[2:4], uint16(count))
+					binary.LittleEndian.PutUint32(source[4:8], 16)
+				} else {
+					binary.BigEndian.PutUint16(source[2:4], uint16(count))
+					binary.BigEndian.PutUint32(source[4:8], 16)
+				}
+				source = append(source, bosObject(1, 0, 42, encoding.little)...)
+
+				tokens, err := New(source).All()
+				if count == 1 {
+					if err != nil {
+						t.Fatalf("valid extended count 1 rejected: %v", err)
+					}
+					if len(tokens) != 2 || tokens[0].Kind != BinaryObjectSequence || tokens[1].Kind != EOF {
+						t.Fatalf("count 1 tokens = %#v, want BOS and EOF", tokens)
+					}
+					sequence, ok := tokens[0].Value.(*BinaryObjectSequenceData)
+					if !ok || sequence.TopLevelCount != 1 || len(sequence.Objects) != 1 || sequence.Objects[0].Value != int64(42) {
+						t.Fatalf("count 1 sequence = %#v, want one integer object 42", tokens[0].Value)
+					}
+					continue
+				}
+
+				if err == nil {
+					t.Fatalf("extended count field 0x%04x accepted with only one top-level record", count)
+				}
+				var lexErr *LexError
+				if !errors.As(err, &lexErr) {
+					t.Fatalf("count field 0x%04x error = %T, want *LexError: %v", count, err, err)
+				}
+				want := "top-level object count must be non-zero"
+				if count != 0 {
+					want = "top-level object count exceeds sequence bounds"
+				}
+				if !strings.Contains(lexErr.Message, want) {
+					t.Fatalf("count field 0x%04x error = %q, want %q", count, lexErr.Message, want)
+				}
+			}
+		})
+	}
+}
+
 func TestLexBinaryObjectSequenceRejectsExtendedHeaderErrors(t *testing.T) {
 	for _, source := range [][]byte{
 		{128, 0, 0, 1, 0, 0},
