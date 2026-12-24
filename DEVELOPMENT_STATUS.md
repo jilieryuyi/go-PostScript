@@ -11613,3 +11613,13 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - Fixed `vm/operator.go` to include FF in the comment termination condition.
 - Added `TestTokenStringBinaryTokenAfterFormFeedCommentPreservesDelimiter` to existing `vm/vm_test.go`, covering a binary int32 after an FF comment and preservation of the following `]` in the remainder.
 - No new test file. The user's all-pass report was received before this code change; Increment 3605 validation is pending. CI ignored.
+
+
+## Increment 3606 — latest-main validation checkpoint
+
+- User reports `go test ./... -json -timeout=300s` passed completely. Accepted as validation of the current `main` revision without rerunning.
+- Current remote `main` HEAD: `0dfad9e422ae1bb1f3e826573d275acd4593eac5` (commit: `docs: record form feed token scanner fix`).
+- Increment 3605's FF comment terminator fix and regression in existing `vm/vm_test.go` are now considered verified by this full-suite result.
+- Next: continue PLRM scanner/source/string/file tokenization audit, prioritizing demonstrated language-conformance gaps. Keep VM/runtime configuration separate from the parser syntax denominator.
+- CORPUS-03 and ROBUST-01 remain open. CI ignored.
+- **Increment 3605: VERIFIED / 100%. Increment 3606: PLANNED / 15%.**
