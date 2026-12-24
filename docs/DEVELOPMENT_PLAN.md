@@ -10480,3 +10480,14 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Distinguish record-region overlap for offsets below 24 from sequence bounds errors above 24; offset 24 is the valid one-byte payload reference.
 - [ ] Await user local full-suite validation of the correction. No tests run; CI ignored.
 - Fix commit: `d04c928930838fee05d081c34c67b8b299da95e4`.
+
+
+## Increment 3527 — BOS Integer Value byte lanes
+- [x] Add exhaustive 32-bit raw Value byte-lane coverage for Integer (type 1), Length=0.
+- [x] Four BOS encodings; all 256 values in each of four byte lanes.
+- [x] Verify signed int32 interpretation, including INT32_MIN/MAX, negative boundaries, UINT32_MAX, and asymmetric byte patterns.
+- [x] Reuse `lexer/lexer_test.go`; no production change or new test file.
+- [ ] Await user local full-suite validation; no Go tests run. Ignore CI.
+- **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
+- Code commit: `3e050cf8e18539f15c92119833b9aa9fd2c77e09`.
+- Plan: `docs/plans/2026-12-24-bos-integer-value-byte-lanes-increment-3527.md`.
