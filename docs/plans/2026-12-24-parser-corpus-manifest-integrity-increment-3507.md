@@ -20,4 +20,4 @@ Make the reproducible PostScript corpus manifest enforce its provenance, rights,
 - Code: `341341b65845a17b88f069d178322a3c0c8b311a`
 
 ## Status
-IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING.
+VERIFIED / 100% for this manifest-integrity scope.
