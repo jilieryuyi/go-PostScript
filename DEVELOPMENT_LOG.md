@@ -14933,3 +14933,10 @@
 - This establishes the acceptance contract but supplies no measured coverage data. No local checkout is mounted and GitHub DNS remains unavailable, so neither script was executed. No source/test changes or speculative tests were made.
 - Updated DEVELOPMENT_PLAN.md and DEVELOPMENT_STATUS.md with Increment 3685 (2/5, 40%). Remaining tasks: run coverage, close measured gaps in existing tests, run all six mutation campaigns.
 - No independent test/fuzz/coverage result claimed. CI ignored.
+
+
+## 2026-12-25 — Increment 3686 user-reported full-suite regression checkpoint
+- User reports command `go test ./... -json -timeout=300s` completed successfully with all tests passing.
+- Recorded this as user-reported regression evidence only; it is not an independent execution record and does not establish statement coverage.
+- Remaining priority is unchanged: run `./coverage.sh` against an executable current-main checkout, use uncovered source blocks to add tests in existing package test files, then run six Tier-1 mutation campaigns.
+- Runtime limitation persists: Go 1.23.2 is installed, but no checkout is mounted and github.com DNS is unavailable. GitHub API text operations cannot execute Go commands. No numeric coverage or fuzz success is claimed. CI ignored.
