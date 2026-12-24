@@ -3418,6 +3418,93 @@ func TestLexHomogeneousNumberArrayRejectsReservedRepresentations(t *testing.T) {
 	}
 }
 
+func TestLexHomogeneousNumberArrayValueByteLanesExhaustive(t *testing.T) {
+	type representation struct {
+		code   byte
+		size   int
+		scale  int
+		real   bool
+		order  binary.ByteOrder
+	}
+	representations := make([]representation, 0, 68)
+	for code := 0; code <= 31; code++ {
+		representations = append(representations, representation{code: byte(code), size: 4, scale: code, order: binary.BigEndian})
+	}
+	for code := 32; code <= 47; code++ {
+		representations = append(representations, representation{code: byte(code), size: 2, scale: code - 32, order: binary.BigEndian})
+	}
+	representations = append(representations,
+		representation{code: 48, size: 4, real: true, order: binary.BigEndian},
+		representation{code: 49, size: 4, real: true, order: binary.NativeEndian},
+	)
+	for code := 128; code <= 159; code++ {
+		representations = append(representations, representation{code: byte(code), size: 4, scale: code - 128, order: binary.LittleEndian})
+	}
+	for code := 160; code <= 175; code++ {
+		representations = append(representations, representation{code: byte(code), size: 2, scale: code - 160, order: binary.LittleEndian})
+	}
+	representations = append(representations,
+		representation{code: 176, size: 4, real: true, order: binary.LittleEndian},
+		representation{code: 177, size: 4, real: true, order: binary.NativeEndian},
+	)
+
+	for _, representation := range representations {
+		t.Run(fmt.Sprintf("representation-%d", representation.code), func(t *testing.T) {
+			for lane := 0; lane < representation.size; lane++ {
+				for value := 0; value <= 0xff; value++ {
+					payload := make([]byte, representation.size)
+					payload[lane] = byte(value)
+					source := []byte{149, representation.code, 0, 1}
+					if representation.code >= 128 {
+						source[2], source[3] = 1, 0
+					}
+					source = append(source, payload...)
+
+					lexer := New(source)
+					token, err := lexer.Next()
+					if err != nil {
+						t.Fatalf("lane %d value 0x%02x: %v", lane, value, err)
+					}
+					if token.Kind != HomogeneousNumberArray {
+						t.Fatalf("lane %d value 0x%02x token kind = %v", lane, value, token.Kind)
+					}
+					values, ok := token.Value.([]any)
+					if !ok || len(values) != 1 {
+						t.Fatalf("lane %d value 0x%02x token value = %#v", lane, value, token.Value)
+					}
+
+					if representation.real {
+						bits := representation.order.Uint32(payload)
+						want := float64(math.Float32frombits(bits))
+						if got, ok := values[0].(float64); !ok || got != want {
+							t.Fatalf("lane %d value 0x%02x = %#v, want float64(%g) from bits 0x%08x",
+								lane, value, values[0], want, bits)
+						}
+						continue
+					}
+
+					var raw int64
+					if representation.size == 4 {
+						raw = int64(int32(representation.order.Uint32(payload)))
+					} else {
+						raw = int64(int16(representation.order.Uint16(payload)))
+					}
+					if representation.scale == 0 {
+						if got, ok := values[0].(int64); !ok || got != raw {
+							t.Fatalf("lane %d value 0x%02x = %#v, want int64(%d)", lane, value, values[0], raw)
+						}
+					} else {
+						want := math.Ldexp(float64(raw), -representation.scale)
+						if got, ok := values[0].(float64); !ok || got != want {
+							t.Fatalf("lane %d value 0x%02x = %#v, want float64(%g)", lane, value, values[0], want)
+						}
+					}
+				}
+			}
+		})
+	}
+}
+
 func TestLexHomogeneousNumberArrayRejectsEveryUnassignedRepresentation(t *testing.T) {
 	// PLRM Table 3.13 assigns 0–49 and 128–177. Every other selector
 	// byte must fail, including gaps between the assigned ranges.
