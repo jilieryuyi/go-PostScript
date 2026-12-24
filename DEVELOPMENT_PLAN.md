@@ -22687,3 +22687,12 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - **Status: CORRECTIVE FIX COMMITTED / LOCAL VALIDATION PENDING.** Increment 3586's unconditional first-record Tag interpretation is superseded as non-conforming.
 - **Normative basis:** PLRM §3.14 states that the tag is specified by `printobject`/`writeobject`, whose top-level array contains one object; §3.14.2 describes the generic BOS object-record second byte as unused and zero. Only the single-object structured-output form has the Tag exception.
 - Next: after local validation, continue the clause-level PLRM audit; retain BOS-10/CORPUS-03 and ROBUST-01 as open gates.
+
+## Increment 3588 — BOS multi-object root reserved-byte preflight
+
+- [x] Add an explicit preflight check in `decodeBinaryObjectSequence`: when `topCount != 1`, the first record's second byte must be zero before record-area boundary discovery.
+- [x] Preserve the single-object structured-output Tag exception and subsidiary-record zero-byte validation.
+- [x] Strengthen `TestLexBinaryObjectSequenceTagOnlyForSingleTopLevelObject` across all four BOS token types to assert the positioned unused-Tag LexError, then verify zero is accepted.
+- [x] Reuse `lexer/lexer_test.go`; no new test file.
+- [ ] Await user local focused and full-suite validation. The reported four failures are not considered resolved until a post-commit run passes.
+- **Status: FIX COMMITTED / LOCAL VALIDATION PENDING.** CI ignored.
