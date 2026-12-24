@@ -10449,3 +10449,9 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - **Status: IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 85%.**
 - Code commit: `3bf38b53ef9a38532e1cc69c7625c4ebffe730ad`.
 - Plan: `docs/plans/2026-12-24-bos-character-data-offset-byte-lanes-increment-3525.md`.
+
+
+## User validation acceptance — Increment 3524
+- [x] User reported `go test ./... -count=1 -v -timeout 300s` passed in full.
+- [x] Accept Increment 3524 (BOS Integer reserved Length field domain) as locally validated.
+- [x] No test rerun; CI results ignored.
