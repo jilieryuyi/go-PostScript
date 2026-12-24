@@ -18,12 +18,12 @@
 
 ## 后续执行
 
-- [ ] 检查 manifest 路径和字段是否完整，文档引用与测试函数名一致。
-- [ ] 在现有 parser 测试文件加入 manifest 的最小一致性检查（不创建新测试文件）：所有 manifest 文件都存在、字节长度和 Git blob identity 可复核；如在 Go 测试中实现 Git blob SHA-1 计算，应只用于 corpus fixture integrity。
-- [ ] 若一致性检查需要维护成本过高，则先提供独立可执行校验脚本并评估是否适合项目；不为 manifest 盲目引入新依赖。
-- [ ] 将规范清单中的 corpus 条目、路线图、开发状态和日志同步到同一数据口径。
+- [x] 检查 manifest 路径和字段；将 reference vector 的 path 明确设为 null，并与现有测试函数核对。
+- [x] 在现有 `parser/parser_test.go` 加入 `TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs`：验证 manifest JSON、fixture 存在性、字节长度、Git blob SHA-1、内联向量长度及分类计数；未新增测试文件。
+- [x] 使用 Go 标准库 `crypto/sha1`、`encoding/hex`、`encoding/json` 实现校验，无新增依赖。
+- [x] 开始同步规范清单、corpus README、路线图、开发状态和日志；余下文档更新在本轮完成。
 - [ ] 对照 PLRM 的语言语法项重新核对是否有未进入 53 条索引的独立规范约束；发现即增量拆分，不以行数充当覆盖率。
-- [ ] 等待新增代码的用户本地全量 Go 测试反馈；不重复执行已明确反馈通过的结果，忽略 CI。
+- [ ] 等待用户对本次 manifest 一致性测试的本地全量 Go 测试反馈；不重复执行，忽略 CI。
 
 ## 验收
 
@@ -35,4 +35,4 @@
 
 ## 状态
 
-IN PROGRESS / 30% — manifest 已新增并完成静态元数据核对；测试一致性校验及全量验证待完成。
+IN PROGRESS / 70% — manifest 与 Git blob identity 一致性测试已加入现有 parser/parser_test.go；等待用户本地全量测试反馈。
