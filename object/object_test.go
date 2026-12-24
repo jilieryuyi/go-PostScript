@@ -35085,3 +35085,52 @@ func TestConvertBOSArrayIdentityIncludesOffsetAndLength(t *testing.T) {
 		}
 	}
 }
+
+
+func TestConvertBOSArrayIdentityIncludesOwningSequence(t *testing.T) {
+	sequenceA := &lexer.BinaryObjectSequenceData{TokenType: 128}
+	sequenceB := &lexer.BinaryObjectSequenceData{TokenType: 128}
+	makeSequence := func(sequence *lexer.BinaryObjectSequenceData, value int64) parser.Node {
+		return parser.Node{
+			Kind: parser.ArrayNode,
+			Token: lexer.Token{Kind: lexer.BinaryObjectSequence, Value: sequence},
+			Children: []parser.Node{{
+				Kind: parser.ArrayNode,
+				Token: lexer.Token{Kind: lexer.ArrayStart, Value: lexer.BinaryArrayReference{Offset: 3, Length: 1}},
+				Children: []parser.Node{{Kind: parser.AtomNode, Token: lexer.Token{Kind: lexer.Integer, Value: value}}},
+			}},
+		}
+	}
+	root := parser.Node{Kind: parser.ArrayNode, Token: lexer.Token{Kind: lexer.ArrayStart}, Children: []parser.Node{
+		makeSequence(sequenceA, 41),
+		makeSequence(sequenceB, 42),
+	}}
+
+	program, err := Convert(&parser.Program{Nodes: []parser.Node{root}})
+	if err != nil {
+		t.Fatalf("Convert(arrays from distinct BOS sequences): %v", err)
+	}
+	if program == nil || len(program.Objects) != 1 || len(program.Objects[0].Children) != 2 {
+		t.Fatalf("converted program = %#v, want one outer array with two sequences", program)
+	}
+	arrays := make([]*Array, 2)
+	for i, sequenceNode := range program.Objects[0].Children {
+		if len(sequenceNode.Children) != 1 {
+			t.Fatalf("sequence node %d has %d children, want 1", i, len(sequenceNode.Children))
+		}
+		array, ok := sequenceNode.Children[0].Value.(*Array)
+		if !ok || array == nil {
+			t.Fatalf("sequence node %d array value = %#v, want *Array", i, sequenceNode.Children[0].Value)
+		}
+		arrays[i] = array
+	}
+	if arrays[0] == arrays[1] {
+		t.Fatal("equal offsets and lengths in distinct BOS sequences unexpectedly shared runtime identity")
+	}
+	for i, want := range []int64{41, 42} {
+		got, err := arrays[i].Get(0)
+		if err != nil || got.Value != want {
+			t.Fatalf("sequence %d array value = %#v, %v; want %d", i, got, err, want)
+		}
+	}
+}
