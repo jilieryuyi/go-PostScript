@@ -15321,3 +15321,12 @@ The initial inventory note overstated the object package production-file count. 
 - This environment exposes GitHub read/write operations but no executable repository checkout or Go shell. Earlier clone attempts failed because `github.com` could not be resolved. No Go command, coverage profile, or fuzz campaign ran in this increment.
 - No production or test source changes. Next action: obtain a runnable checkout of the exact main revision, run `go test ./... -json -timeout=300s` and `./coverage.sh`, then close only measured zero-count blocks before the six Tier-1 fuzz campaigns.
 - User-reported full-suite success remains recorded separately; it is not evidence of 100.0% coverage. CI/workflow results ignored.
+
+
+## 2026-12-25 — Increment 3731: immutable-main tree and test-layout audit
+- Audited the complete recursive Git tree at `9628066dfb9f454d2b040680d66fea5c3373bda0`; GitHub returned `truncated=false`.
+- Confirmed 11 production Go files across lexer/object/parser/vm and exactly seven existing test files (lexer 1, object 2, parser 1, vm 3). The compact test layout is unchanged.
+- Confirmed `coverage.sh` and `fuzz-tier1.sh` both exist in the audited tree.
+- Updated `DEVELOPMENT_STATUS.md` with this source-tree evidence and the outstanding runtime acceptance gates.
+- No Go tests, shell validation, coverage profiles, or fuzz campaigns ran: GitHub file/tree access is read/write only and does not provide an executable checkout or non-CI Go runner in this session. No coverage percentage is claimed; CI ignored.
+- No production or test source changes. Next step remains a runnable exact-main checkout, then full-suite plus independent four-package coverage, profile-driven tests in the existing seven files, and finally six Tier-1 fuzz campaigns.
