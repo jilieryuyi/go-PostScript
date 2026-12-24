@@ -712,3 +712,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close only profile-identified gaps in the existing seven test files; do not add redundant test files or speculative cases.
 - [ ] Once all four packages report exactly 100.0%, run `./fuzz-tier1.sh` and retain the six local campaign outputs.
 - **Status: USER-REPORTED FULL TEST SUITE PASS / COVERAGE AND FUZZ EXECUTION STILL UNVERIFIED.** No source or test changes. CI ignored.
+
+
+## Increment 3744 — repeated full-suite regression checkpoint (2026-12-25)
+- [x] Reconciled the starting `main` HEAD: `8eb45d3a20605809ed38bc2c674bd379b2137cfd`.
+- [x] Recorded the user's latest report that `go test ./... -json -timeout=300s` passed all tests.
+- [x] Reconfirmed that the repository's dedicated `coverage.sh` acceptance gate requires exact 100.0% statement coverage independently for Lexer, Object, Parser, and VM; ordinary suite success alone does not establish those percentages.
+- [ ] Run `./coverage.sh` against an executable checkout of the current main revision and retain the four package reports plus uncovered source blocks.
+- [ ] Add only measured-gap cases to the existing seven test files; preserve consolidated module test organization.
+- [ ] After all four package gates pass at exactly 100.0%, run all six campaigns in `./fuzz-tier1.sh` on one clean, pinned main revision.
+- **Status: USER-REPORTED FULL-SUITE PASS / COVERAGE AND FUZZ STILL AWAIT LOCAL EXECUTION EVIDENCE.** No production/test changes. CI ignored.
