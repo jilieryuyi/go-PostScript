@@ -93,3 +93,16 @@ The user reports `go test ./... -json -timeout=300s` passed on latest `main`. Ac
 
 The six mutation-driven Tier-1 campaigns remain separate. Their 30-second runs must be executed sequentially on one exact revision and recorded with commit, Go version, platform, elapsed time, executions and corpus discoveries. ROBUST-01 remains open until all six records are clean and every finding has deterministic regression coverage.
 
+
+
+## Current-main target manifest re-audit — Increment 3662
+
+Re-fetched the current `lexer/lexer_test.go` and `parser/parser_test.go` and confirmed that all six Tier-1 command target names declared above still exist exactly:
+- `FuzzLexerArbitraryByteInputDoesNotPanic`
+- `FuzzLexerBinaryTokenTruncationAndBounds`
+- `FuzzDecodeBinaryObjectSequenceBounds`
+- `FuzzParserArbitraryTokenStreams`
+- `FuzzParserSharedCyclicBOSRootsAcrossTokens`
+- `FuzzParseSourcePublicAPIParity`
+
+The declarations remain in the existing consolidated module test files. No new test file was added. This re-audit verifies command/declaration consistency only; no mutation campaign was executed. ROBUST-01 remains open pending six actual sequential 30-second runs on one exact revision.
