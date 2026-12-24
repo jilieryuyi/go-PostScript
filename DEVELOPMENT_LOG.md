@@ -14565,3 +14565,13 @@
 - Test commit: 0dea89d17025cd9ed13afc43ce13ba65988ed999.
 - Plan: docs/plans/2026-12-24-object-atomic-token-conversion-matrix-increment-3623.md.
 - Await user-reported `go test ./... -json -timeout=300s`; CI ignored.
+
+
+## 2026-12-24 — Increment 3624: composite parser-node token conversion matrix
+
+- Added valid composite conversion coverage for ArrayStart, BinaryObjectSequence, HomogeneousNumberArray, ProcedureStart, and DictionaryStart in the existing `object/object_test.go`.
+- Added mismatch rejection coverage for all three composite node kinds, including the no-partial-Program guarantee.
+- Asserted composite kinds, child counts, source spans, and procedure identity semantics.
+- No production changes or new test files; committed directly to main.
+- Await user-reported full `go test ./... -json -timeout=300s`; CI ignored.
+- Status: IMPLEMENTED / VALIDATION PENDING / 90%.
