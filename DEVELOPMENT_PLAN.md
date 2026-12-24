@@ -132,3 +132,15 @@ CI results remain explicitly excluded.
 - [ ] Execute all six Tier-1 mutation fuzz campaigns against one immutable revision.
 - **Progress: 3/6 (50%). Status: TEST INVENTORY COMPLETE; USER-REPORTED SUITE PASS; COVERAGE/FUZZ STILL UNMEASURED.**
 - Inventory is static source inspection, not test execution or coverage evidence. Current main before this docs update: `0d7a814a5f842c057c7b34143d1c5519d91b4d8c`. Runtime still lacks checkout/command execution. CI ignored.
+
+
+## Increment 3689 — coverage/fuzz gate re-audit and execution blocker confirmation
+- [x] Re-read the current `coverage.sh` on `main`: it runs `go test -count=1 ./...`, then independently measures statement coverage for `./lexer`, `./object`, `./parser`, and `./vm`; each must be exactly 100.0%, with uncovered functions and source ranges printed on failure.
+- [x] Re-read the current `fuzz-tier1.sh`: it runs six named campaigns sequentially for 30 seconds each with one worker, verifies the branch and HEAD remain fixed, and preserves only generated lexer/parser fuzz corpus files.
+- [x] Preserve the established compact test layout: do not create additional test files merely to house isolated cases.
+- [x] Reconfirm the available GitHub integration exposes text/API file operations but no executable checkout download, shell, or Go command runner in this session. The Go runtime alone is insufficient to run repository commands without source.
+- [ ] Obtain an executable checkout of current `main` and run `./coverage.sh`; record exact per-package percentages and uncovered blocks.
+- [ ] Add evidence-driven tests to existing package test files, then repeat the coverage gate until all four packages report 100.0%.
+- [ ] Execute all six Tier-1 mutation campaigns on the same immutable `main` revision and preserve discovered corpus files.
+- **Progress: 4/7 (57%). Status: COVERAGE/FUZZ ACCEPTANCE CONTRACTS AND TEST LAYOUT RECONFIRMED; EXECUTION BLOCKED BY ABSENT RUNNABLE CHECKOUT.**
+- No source or test code changed. No coverage percentage, independent test result, or fuzz success is claimed. CI results ignored.
