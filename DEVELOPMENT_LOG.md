@@ -14810,3 +14810,9 @@
 - Increment 3678 progress: 0/4 (0%); no coverage baseline is currently available, so no numeric package coverage is claimed.
 - CI results are excluded.
 
+## 2026-12-25 — Increment 3678 ordinary-suite checkpoint
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing.
+- Accepted this as the current ordinary-suite and registered fuzz seed-corpus checkpoint; no redundant full-suite run requested.
+- Increment 3677 progress updated to 5/7 (71%): runner guard and ordinary-suite checkpoint complete; shell syntax/mutation campaigns and measured coverage remain pending.
+- Increment 3678 remains 0/4 (0%) until a Go-enabled checkout produces actual lexer/object/parser/vm coverage totals and uncovered source blocks. No coverage percentage is inferred from passing tests.
+- No CI results used.
