@@ -18611,6 +18611,11 @@ func TestLexTopLevelByteDispatchExhaustive(t *testing.T) {
 				if err != nil || token.Kind != EOF {
 					t.Fatalf("Next() = (%#v, %v), want comment-to-EOF", token, err)
 				}
+			case '0', '1', '2', '3', '4', '5', '6', '7', '8', '9':
+				want := int64(b - '0')
+				if err != nil || token.Kind != Integer || token.Value != want || token.Text != string([]byte{b}) {
+					t.Fatalf("Next() = (%#v, %v), want one-byte decimal Integer %d", token, err, want)
+				}
 			default:
 				if err != nil || token.Kind != Name || token.Value != string([]byte{b}) ||
 					token.Text != string([]byte{b}) {
