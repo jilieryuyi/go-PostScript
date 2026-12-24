@@ -89679,7 +89679,7 @@ func TestDivisionOperatorsClassifyZeroDivisors(t *testing.T) {
 			for index, want := range []object.Object{test.left, test.right} {
 				got, err := context.OperandStack.At(index)
 				if err != nil || got.Kind != want.Kind || got.Value != want.Value {
-					t.Fatalf("%s failure operand %d = %#v, %v; want %#v", test.operator, index, got, err, want)
+					t.Fatalf("%s failure operand = %#v, %v; want %#v", test.operator, got, err, want)
 				}
 			}
 		})
