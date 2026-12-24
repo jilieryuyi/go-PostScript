@@ -13685,3 +13685,5 @@
 - 新增计划：docs/plans/2026-12-24-vm-opt-in-language-operand-recovery-increment-3473.md。
 - 本轮未运行 Go 测试；等待用户全量 `go test ./... -count=1 -v -timeout 300s` 反馈。
 - Increment 3473：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING（约 90%）。
+
+- 补充 operator language error 原子恢复测试：模拟 callback 先修改 operand stack 再返回 ErrTypeCheck，确认恢复快照、保留原 operand 并压入失败 operator。
