@@ -924,3 +924,10 @@ PLRM Third Edition §3.14 states that `printobject` and `writeobject` produce a 
 - No binary syntax/field mismatch was established; no source change or duplicate test was justified.
 - Separate integration items remain: active-dictionary lookup for //name/BOS Type 6, runtime setobjectformat scanner enable/disable mode, and BOS implicit execution/allocation mode. They are not missing structural grammar productions.
 - This is a scoped §3.14 desk audit, not final 100% conformance. CORPUS-03 and ROBUST-01 remain open.
+
+
+## Increment 3605 — Scanner comment-boundary consistency
+
+- Corrected the VM string-form `token` binary-prefix probe to stop comments at Form Feed as well as CR/LF, matching the core Lexer and file-form token scanner.
+- Added one regression to existing `vm/vm_test.go`: binary int32 immediately after an FF-terminated comment must leave a following closing delimiter in the returned remainder.
+- This is scanner integration behavior, not a new grammar production. Validation is pending user local test results; CI ignored.
