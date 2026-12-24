@@ -622,3 +622,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured uncovered statements in existing package tests; require lexer/object/parser/vm each exactly 100.0%.
 - [ ] Execute six configured Tier-1 lexer/parser fuzz campaigns after coverage closure.
 - **Status: VM inventory complete; actual coverage and fuzz execution unverified.** CI ignored.
+
+
+## Increment 3738 — coverage evidence availability audit
+- [x] Current main HEAD reconciled: dbe8ccc2ccd9198fe818bee2f4e3bce95bd945df.
+- [x] Complete tracked-tree audit: 2,910 blobs, not truncated; no checked-in coverprofile or coverage report found.
+- [x] Confirmed coverage.sh remains the authoritative local gate for exact 100.0% statement coverage in ./lexer, ./object, ./parser, and ./vm.
+- [x] Recorded user-reported go test ./... -json -timeout=300s all-pass feedback. It does not establish coverage.
+- [x] CI/workflow results ignored.
+- [ ] Run ./coverage.sh on an executable exact-main checkout and record actual package totals/uncovered blocks.
+- [ ] Close only measured gaps in the existing seven test files; no extra test files.
+- [ ] Execute the six Tier-1 fuzz campaigns after the four-package 100.0% gate passes.
+- **Progress: evidence-source audit complete; actual coverage and fuzz remain unverified.** No production/test code changed. Local execution remains blocked by unavailable checkout/GitHub DNS. CI ignored.
