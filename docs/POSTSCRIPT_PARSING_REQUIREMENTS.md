@@ -377,3 +377,6 @@ Implementation/test references below are verified against the current main-branc
 - Added 60 cases placing each of the six PostScript whitespace bytes immediately before and after each of the five digits in a complete tuple.
 - Uses the known tuple `87cUR` (decoding to `Hello`) and checks decoded value, original token text, source span/cursor and following integer token.
 - User local full-suite validation is pending. This evidence supplements the existing whitespace-byte and ASCII85 round-trip fuzz tests; it does not claim arbitrary whitespace-sequence exhaustion or final PLRM conformance.
+
+
+- Static review correction for Increment 3545: Go rune literals now correctly encode TAB, LF, FF and CR (single escape character); correction commit `b8543bc08de95414acda38878f68d21b5d94a7b4`. Validation remains pending.
