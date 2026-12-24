@@ -13740,3 +13740,15 @@
 - unaryNumericOperator 与 binaryNumericMathOperator 的 NaN/Inf 实数操作数现归类为 ErrRangeCheck，并保留诊断文本。
 - 在既有 vm/vm_test.go 增加 sqrt、atan、exp 回归，检查错误链、错误名、诊断文本和 operand 保留；不新增测试文件。
 - 静态复核确认仅改变 NaN/Inf RealKind 操作数错误分类；malformed payload 路径保持原样。全量 Go 测试待用户反馈；CI 忽略。
+
+
+## 2026-12-24 — Increment 3493 验收
+- 用户反馈最新 main 全量 `go test ./... -count=1 -v -timeout 300s` 全部通过；Increment 3493 标记 VERIFIED / 100%，未重复执行。
+- sqrt、atan、exp 的 NaN/Inf RealKind 操作数错误分类及 operand 保留回归通过。
+
+## 2026-12-24 — Increment 3494 index/roll typecheck 分类
+- index 非整数索引操作数、roll 的非整数 j/n 操作数现在包装 ErrTypeCheck，保持原诊断文本。
+- 在既有 vm/vm_test.go 增加 index/roll 三个类型错误回归，验证错误链、错误名称、诊断文本和 operand stack 原子性；不新增测试文件。
+- 仅在 operator 入口进行类型分类，malformed integer payload 与 integerOperand 其他调用者行为不变。
+- 本轮未运行 Go 测试，等待用户最新 main 全量反馈；CI 忽略。
+- 状态：IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%。
