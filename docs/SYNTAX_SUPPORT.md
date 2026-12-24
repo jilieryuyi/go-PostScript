@@ -861,3 +861,8 @@ The test matrix builds a multi-object top-level BOS containing all assigned obje
 ### Next
 
 Increment 3584: continue the planned same-offset BOS string-reference fixture and verify shared string identity semantics through Lexer → Parser → object conversion → VM, keeping parser syntax coverage separate from runtime aliasing semantics.
+
+
+## BOS shared name-string reference semantics — Increment 3584
+
+PLRM Third Edition §3.14.2 explicitly encourages multiple Name objects to reference the same string value because names are unique by definition. Added `TestInterpreterPreservesSharedBOSNameStringReference` in the existing `vm/vm_test.go`: two literal BOS Name records use the exact same character-data offset and length, then pass through `parser.ParseSource`, `object.Convert`, and VM execution; the trailing `eq` must produce true. This validates preserved name spelling/uniqueness across the pipeline. It is not a claim that Type-5 mutable String objects alias one another, and it does not establish the separate VM allocation-mode behavior. No production change or new test file. Local test validation pending; CI ignored.
