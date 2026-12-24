@@ -10632,3 +10632,12 @@ BOS token 的外层类型确实为 ArrayKind，但解释器将其物化为 runti
 - 测试追加至 vm/vm_test.go；未新增测试文件。
 - 等待用户全量 go test ./... -count=1 -v -timeout 300s 反馈。
 - 计划：docs/plans/2026-12-24-vm-language-error-sentinels-increment-3472.md。
+
+
+## RuntimeError 错误文本兼容性回归修复（2026-12-24）
+- 用户反馈全量测试出现 16 个失败，代表性失败为 context-stack replacement 与 random-state integrity 错误的精确字符串断言。
+- 根因：Increment 3470 的 RuntimeError 对没有源码位置的对象也添加了 `vm: runtime error:` 前缀，改变既有 Go error 文本契约。
+- 修复：`RuntimeError.Error()` 在有效源码 span 存在时继续输出带位置的诊断；无有效 span 时返回底层错误原文。RuntimeError 包装、errors.As 与 errors.Is 能力保持。
+- 新增 `TestRuntimeErrorWithoutSourceSpanPreservesUnderlyingErrorText`。
+- 提交：`4ce4d71`（修复）、`3eaa231`（回归测试）、`e480104`（计划记录）。
+- 状态：已修复并静态检查，等待用户重新运行全量 Go 测试；未声称测试通过。
