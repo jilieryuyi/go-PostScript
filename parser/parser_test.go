@@ -50549,3 +50549,53 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 			externalDocuments, reconstructedSamples, referenceVectors)
 	}
 }
+
+
+func TestParseHomogeneousNumberArrayPreservesSpecialRealValues(t *testing.T) {
+	values := []any{
+		float64(math.NaN()),
+		float64(math.Inf(1)),
+		float64(math.Inf(-1)),
+		math.Copysign(0, -1),
+		float64(0),
+	}
+	position := lexer.Position{Offset: 17, Line: 3, Column: 5}
+	program, err := New([]lexer.Token{
+		{Kind: lexer.HomogeneousNumberArray, Value: values, Start: position, End: lexer.Position{Offset: 37, Line: 3, Column: 25}},
+		{Kind: lexer.EOF, Start: lexer.Position{Offset: 37, Line: 3, Column: 25}, End: lexer.Position{Offset: 37, Line: 3, Column: 25}},
+	}).Parse()
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	if program == nil || len(program.Nodes) != 1 {
+		t.Fatalf("Program = %#v, want one homogeneous array", program)
+	}
+	array := program.Nodes[0]
+	if array.Kind != ArrayNode || array.Executable || len(array.Children) != len(values) {
+		t.Fatalf("homogeneous array node = %#v", array)
+	}
+	got := array.Children
+	if !math.IsNaN(got[0].Token.Value.(float64)) {
+		t.Errorf("NaN element = %#v, want NaN", got[0].Token.Value)
+	}
+	if !math.IsInf(got[1].Token.Value.(float64), 1) {
+		t.Errorf("positive infinity element = %#v", got[1].Token.Value)
+	}
+	if !math.IsInf(got[2].Token.Value.(float64), -1) {
+		t.Errorf("negative infinity element = %#v", got[2].Token.Value)
+	}
+	if zero := got[3].Token.Value.(float64); zero != 0 || !math.Signbit(zero) {
+		t.Errorf("negative zero element = %#v, want negative zero", zero)
+	}
+	if zero := got[4].Token.Value.(float64); zero != 0 || math.Signbit(zero) {
+		t.Errorf("positive zero element = %#v, want positive zero", zero)
+	}
+	for i, node := range got {
+		if node.Kind != AtomNode || node.Token.Kind != lexer.Real {
+			t.Errorf("element %d node = %#v, want real atom", i, node)
+		}
+		if node.Token.Start != position || node.Token.End != (lexer.Position{Offset: 37, Line: 3, Column: 25}) {
+			t.Errorf("element %d source span = %+v..%+v, want parent array span", i, node.Token.Start, node.Token.End)
+		}
+	}
+}
