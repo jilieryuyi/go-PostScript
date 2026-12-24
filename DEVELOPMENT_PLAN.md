@@ -22985,3 +22985,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported `go test ./... -json -timeout=300s` for this revision.
 - Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.
 - Plan archive: `docs/plans/2026-12-24-file-token-reserved-binary-type-boundary-increment-3612.md`.
+
+
+## Increment 3613 — Complete invalid Binary Token frame boundaries
+
+- [x] Accept user-reported full-suite pass for Increment 3612; mark it VERIFIED / 100%.
+- [x] Derive complete-frame boundaries for fixed-size, length-prefixed, fixed-point and homogeneous-array Binary Tokens.
+- [x] Return a definitive parse error once a complete invalid frame is buffered; preserve following stream bytes.
+- [x] Add regression coverage in existing `vm/vm_test.go` for invalid Boolean, fixed-point and homogeneous-array payload/header values.
+- [ ] Await user-reported `go test ./... -json -timeout=300s` for this revision.
+- Status: IMPLEMENTED / VALIDATION PENDING. CI ignored.
+- Plan archive: `docs/plans/2026-12-24-file-token-invalid-binary-frame-boundary-increment-3613.md`.
