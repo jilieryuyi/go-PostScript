@@ -4568,7 +4568,7 @@ func integerDivisionOperator(c *ExecutionContext, operator string) error {
 	var result int64
 	if operator == "idiv" {
 		if left == math.MinInt64 && right == -1 {
-			return fmt.Errorf("vm: idiv integer overflow")
+			return postScriptLanguageError(ErrRangeCheck, "vm: idiv integer overflow")
 		}
 		result = left / right
 	} else {
