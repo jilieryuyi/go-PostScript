@@ -18628,7 +18628,7 @@ func TestLexMultiByteDelimiterPrefixMatrix(t *testing.T) {
 	tests := []struct {
 		name   string
 		source string
-		kinds  []TokenKind
+		kinds  []Kind
 		values []any
 		texts  []string
 		ends   []int
@@ -18636,7 +18636,7 @@ func TestLexMultiByteDelimiterPrefixMatrix(t *testing.T) {
 		{
 			name: "dictionary-open-close-adjacent",
 			source: "<<x>>",
-			kinds: []TokenKind{DictionaryStart, Name, DictionaryEnd, EOF},
+			kinds: []Kind{DictionaryStart, Name, DictionaryEnd, EOF},
 			values: []any{nil, "x", nil, nil},
 			texts: []string{"<<", "x", ">>", ""},
 			ends: []int{2, 3, 5, 5},
@@ -18644,7 +18644,7 @@ func TestLexMultiByteDelimiterPrefixMatrix(t *testing.T) {
 		{
 			name: "ascii85-empty-adjacent-name",
 			source: "<~~>tail",
-			kinds: []TokenKind{String, Name, EOF},
+			kinds: []Kind{String, Name, EOF},
 			values: []any{"", "tail", nil},
 			texts: []string{"<~~>", "tail", ""},
 			ends: []int{4, 8, 8},
@@ -18652,7 +18652,7 @@ func TestLexMultiByteDelimiterPrefixMatrix(t *testing.T) {
 		{
 			name: "ascii85-zero-tuple-adjacent-name",
 			source: "<~z~>x",
-			kinds: []TokenKind{String, Name, EOF},
+			kinds: []Kind{String, Name, EOF},
 			values: []any{"\x00\x00\x00\x00", "x", nil},
 			texts: []string{"<~z~>", "x", ""},
 			ends: []int{5, 6, 6},
@@ -18660,7 +18660,7 @@ func TestLexMultiByteDelimiterPrefixMatrix(t *testing.T) {
 		{
 			name: "immediately-evaluated-name",
 			source: "//name",
-			kinds: []TokenKind{ImmediatelyEvaluatedName, EOF},
+			kinds: []Kind{ImmediatelyEvaluatedName, EOF},
 			values: []any{"name", nil},
 			texts: []string{"//name", ""},
 			ends: []int{6, 6},
@@ -18668,7 +18668,7 @@ func TestLexMultiByteDelimiterPrefixMatrix(t *testing.T) {
 		{
 			name: "empty-immediately-evaluated-name",
 			source: "//",
-			kinds: []TokenKind{ImmediatelyEvaluatedName, EOF},
+			kinds: []Kind{ImmediatelyEvaluatedName, EOF},
 			values: []any{"", nil},
 			texts: []string{"//", ""},
 			ends: []int{2, 2},
@@ -18676,7 +18676,7 @@ func TestLexMultiByteDelimiterPrefixMatrix(t *testing.T) {
 		{
 			name: "triple-slash-splits-after-empty-prefix",
 			source: "///name",
-			kinds: []TokenKind{ImmediatelyEvaluatedName, LiteralName, EOF},
+			kinds: []Kind{ImmediatelyEvaluatedName, LiteralName, EOF},
 			values: []any{"", "name", nil},
 			texts: []string{"//", "/name", ""},
 			ends: []int{2, 7, 7},
@@ -18709,7 +18709,7 @@ func TestLexAmbiguousDelimiterPrefixTruncationAndRecovery(t *testing.T) {
 	tests := []struct {
 		name       string
 		source     string
-		firstKind  TokenKind
+		firstKind  Kind
 		firstText  string
 		firstEnd   int
 		secondErr  string
