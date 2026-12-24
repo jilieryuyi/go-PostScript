@@ -77,3 +77,14 @@ CI results are excluded from all status and acceptance decisions.
 - Result reported by user: all tests passed.
 - This confirms the reported package test-suite result only; it does not establish 100% statement coverage for lexer, object, parser, or vm.
 - Independent execution and coverage measurement remain blocked in this runtime because the repository checkout is unavailable and GitHub DNS resolution fails. CI results remain excluded.
+
+
+## Increment 3683 — main tree audit and regression checkpoint
+- [x] Reconfirmed main HEAD: `ebde4df0cf25b19d3bf38a24487517983b6724e4`.
+- [x] Audited the recursive tree. Existing test files: lexer (1), object (2), parser (1), vm (3, including two existing forall/stop regression files). Keep future tests with their module's established test suite; do not proliferate files.
+- [x] User again reports `go test ./... -json -timeout=300s` passes. This is recorded as user-reported suite evidence only.
+- [ ] Independently run `./coverage.sh` on an executable checkout and capture measured coverage/uncovered blocks for lexer, object, parser, and vm.
+- [ ] Close measured gaps using focused tests in existing files and verify 100.0% per package.
+- [ ] Execute six Tier-1 mutation campaigns on one fixed revision.
+- **Progress: 3/6 (50%). Coverage is not yet measured; 100% is not claimed.**
+- Environment limitation persists: no local checkout and GitHub DNS unavailable; connector can inspect/edit source but cannot run Go. CI ignored.
