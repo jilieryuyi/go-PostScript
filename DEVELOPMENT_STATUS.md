@@ -596,3 +596,16 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close measured gaps in the existing seven test files and verify 100.0% independently for lexer/object/parser/vm.
 - [ ] Execute six Tier-1 fuzz campaigns after coverage closure.
 - **Status: parser inventory complete; actual coverage and fuzz remain unverified.** No source/test edits. CI ignored.
+
+
+## Increment 3736 — lexer test-surface audit
+- [x] Baseline: `main` HEAD `383a73f82161e326e50681c60b45654a43e92dc7`.
+- [x] Lexer inventory: 39 production function declarations in 772 source lines; existing `lexer/lexer_test.go` has 387 test declarations and 22 fuzz targets (409 total).
+- [x] Audited edge-case groups covering numeric grammar/overflow, encoded strings and ASCII85, byte classification, binary token truncation/recovery, BOS fields/references, positions, and resolver errors.
+- [x] Verified `coverage.sh` independently measures four core packages and requires exact 100.0% statement coverage; it also reports uncovered functions and source blocks.
+- [x] Verified the six Tier-1 fuzz target names are present in the configured lexer/parser suites; no campaign execution is claimed.
+- [x] Preserve the consolidated lexer test file; no new files and no production/test source modifications.
+- [x] User reports `go test ./... -json -timeout=300s` passed; recorded as user-provided feedback.
+- [ ] Obtain runnable exact-main checkout, execute `coverage.sh`, and use its profile to close gaps to 100.0% per package.
+- [ ] Execute six Tier-1 fuzz campaigns after coverage closure.
+- **Status: lexer inventory and gate audit complete; coverage/fuzz execution unverified.** CI ignored.
