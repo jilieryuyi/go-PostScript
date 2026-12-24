@@ -23204,3 +23204,14 @@ The archived plans for increments 1906–1925 are implemented (including the pro
 - [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
 - Plan archive: docs/plans/2026-12-24-vm-token-delimiter-byte-domain-increment-3641.md.
 - **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
+
+
+## Increment 3642 — VM composite token kind classification matrix
+- [x] Exhaustively cover all 256 uint8-backed `lexer.Kind` values for the composite opener mapping.
+- [x] Assert ArrayStart→ArrayEnd, ProcedureStart→ProcedureEnd, and DictionaryStart→DictionaryEnd.
+- [x] Assert every non-opener maps to no composite closer.
+- [x] Exhaustively assert the closing predicate accepts only ArrayEnd, ProcedureEnd, and DictionaryEnd.
+- [x] Reuse `vm/vm_test.go`; no production change and no new test file.
+- [ ] Await user-reported `go test ./... -json -timeout=300s`; ignore CI.
+- Plan archive: docs/plans/2026-12-24-vm-composite-token-kind-matrix-increment-3642.md.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.**
