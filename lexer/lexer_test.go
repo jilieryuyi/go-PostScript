@@ -17774,3 +17774,50 @@ func TestLexRadixDigitDomainExhaustive(t *testing.T) {
 		}
 	}
 }
+
+
+// TestLexRadixUint64BoundaryWithLeadingZeroes checks the value immediately
+// below the unsigned 64-bit ceiling and confirms leading zeroes do not change
+// the interpretation of the maximum representable radix integer.
+func TestLexRadixUint64BoundaryWithLeadingZeroes(t *testing.T) {
+	maxUint64 := new(big.Int).Sub(new(big.Int).Lsh(big.NewInt(1), 64), big.NewInt(1))
+	belowMax := new(big.Int).Sub(new(big.Int).Set(maxUint64), big.NewInt(1))
+
+	for base := 2; base <= 36; base++ {
+		base := base
+		t.Run(fmt.Sprintf("base-%02d", base), func(t *testing.T) {
+			cases := []struct {
+				name  string
+				digits string
+				want  int64
+			}{
+				{name: "one-below-uint64-max", digits: belowMax.Text(base), want: -2},
+				{name: "uint64-max-with-leading-zeroes", digits: "000" + maxUint64.Text(base), want: -1},
+			}
+			for _, tt := range cases {
+				t.Run(tt.name, func(t *testing.T) {
+					source := fmt.Sprintf("%d#%s", base, tt.digits)
+					value, ok := parseNumber(source)
+					if !ok || value != tt.want {
+						t.Fatalf("parseNumber(%q) = (%#v, %v), want int64(%d)", source, value, ok, tt.want)
+					}
+					tokens, err := New([]byte(source + " 23")).All()
+					if err != nil {
+						t.Fatalf("All() error = %v", err)
+					}
+					if len(tokens) != 3 || tokens[0].Kind != Integer || tokens[0].Value != tt.want {
+						t.Fatalf("radix token = %#v, want Integer(%d)", tokens[0], tt.want)
+					}
+					if tokens[0].Text != source || tokens[0].Start.Offset != 0 ||
+						tokens[0].End.Offset != len(source) {
+						t.Errorf("token text/span = %q [%d,%d), want %q [0,%d)",
+							tokens[0].Text, tokens[0].Start.Offset, tokens[0].End.Offset, source, len(source))
+					}
+					if tokens[1].Kind != Integer || tokens[1].Value != int64(23) || tokens[2].Kind != EOF {
+						t.Errorf("following tokens = %#v, want integer 23 and EOF", tokens[1:])
+					}
+				})
+			}
+		})
+	}
+}
