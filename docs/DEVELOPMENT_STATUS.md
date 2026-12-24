@@ -10680,7 +10680,14 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 静态检查确认四处替换完成；等待用户本地测试反馈。此前外部执行器 150 秒硬时限问题仍待在不受限环境中验证。CI 结果忽略。
 
 
-## Increment 3454 — IMPLEMENTED / STATIC REVIEW PENDING / VALIDATION PENDING / 85%
+## Increment 3454 — IMPLEMENTED / STATIC REVIEW PASSED / VALIDATION PENDING / 90%
 - 审计第 519–525 个内层元素 Stop 延续测试，发现第 519–524 个测试的失败诊断仍残留第 517 个元素序号。
 - 已分别修正六个测试函数各四处诊断文本，共 24 处；不改测试触发条件、数据、断言或生产代码。
 - 复用 `vm/vm_forall_stop_regression_continuation_test.go`，等待静态复核与用户本地测试反馈。CI 结果忽略。
+
+
+## Increment 3455 — TEST-RUNNER TIMEOUT TRIAGE / VALIDATION PENDING
+- 用户再次反馈 `go test ./... -count=1 -v -timeout 300s` 被外部执行器在 2m30s 强制终止；可见 Lexer 测试均 PASS，日志截断处无具体失败断言、panic 或编译错误。
+- 该反馈仅证明外部 150 秒执行时限被触发，不能归因为 Go 测试超时或程序缺陷；不据此修改生产代码或降低覆盖。
+- 复核 `vm/vm_forall_stop_regression_continuation_test.go`：7 个延续测试（第 519–525 个元素）均各有 4 处正确诊断文本，目标值依次为 5709、5720、5731、5742、5753、5764、5775；残留的第 517 个元素诊断文本为 0 处。
+- 文件当前 57,406 bytes / 1,877 行；本轮未新增测试，也未改变运行时测试负载。静态复核完成，Go 测试等待用户在不受 150 秒限制的环境中验证；CI 结果忽略。
