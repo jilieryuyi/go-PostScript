@@ -10669,3 +10669,11 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [x] Record this as a user-reported full-suite pass; it is not independently executed or verified in this assistant runtime.
 - [ ] Still run `sh -n coverage.sh`, `./coverage.sh`, and all six Tier-1 fuzz campaigns on an executable checkout.
 - **Status: FULL-SUITE PASS (USER-REPORTED) / COVERAGE UNMEASURED / FUZZ NOT RUN.** CI ignored.
+
+
+### Regression checkpoint — 2026-12-25 (user report)
+- [x] User again reports `go test ./... -json -timeout=300s` completed with all tests passing.
+- [x] Re-inspected current `coverage.sh`: it runs the uncached repository suite and independently enforces 100.0% statement coverage for `./lexer`, `./object`, `./parser`, and `./vm`, with function and uncovered-source-range diagnostics on failure.
+- [ ] Execute `sh -n coverage.sh` and `./coverage.sh` on an executable checkout; no coverage percentage is inferred from the user's ordinary test-suite report.
+- [ ] Execute all six Tier-1 mutation fuzz campaigns.
+- **Status: FULL SUITE PASS (USER-REPORTED) / COVERAGE UNMEASURED / FUZZ NOT RUN.** GitHub CI ignored.
