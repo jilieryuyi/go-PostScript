@@ -10672,3 +10672,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 继续六层嵌套 Array Forall、21 次外围迭代及 OperandStack、stopped/sentinel、ExecutionStack/backing slots/context 清理断言。
 - 复用 `vm/vm_forall_stop_regression_continuation_test.go`；无新增测试文件、fixture 或生产代码修改。
 - 全量测试此前因外部执行器 150 秒硬时限中断；本增量等待用户本地验证反馈。CI 结果忽略。
+
+
+## Increment 3453 — IMPLEMENTED / STATIC CHECK PASSED / VALIDATION PENDING / 90%
+- 修正第 525 个内层元素 Stop 测试的四处失败诊断文本：将残留的“第 517 个元素”更正为“第 525 个元素”。
+- 仅修改诊断字符串；不改数组、触发条件、断言、循环次数或生产代码，不新增测试用例。
+- 静态检查确认四处替换完成；等待用户本地测试反馈。此前外部执行器 150 秒硬时限问题仍待在不受限环境中验证。CI 结果忽略。
