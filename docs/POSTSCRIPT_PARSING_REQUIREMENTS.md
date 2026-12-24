@@ -365,3 +365,9 @@ Implementation/test references below are verified against the current main-branc
 - Checks independently computed uint64 base-85 values, uint32 overflow, exact decoded bytes, token boundaries and following-token continuity.
 - Reuses `lexer/lexer_test.go`; no production changes or new test file.
 - User full-suite validation is pending. This evidence does not claim exhaustive 85^5 tuple coverage or final PLRM conformance.
+
+
+## ASCII85 pairwise tuple evidence — Increment 3544 (consolidated)
+- One test function covers all ten pairs of digit positions in a complete five-digit tuple: 72,250 combinations.
+- Checks independent uint64 base-85 arithmetic, uint32 overflow, exact decoded bytes, token boundaries/cursor and following-token continuity.
+- User-reported parser error was addressed by consolidating the formerly separate adjacent/non-adjacent test functions. User validation remains pending.
