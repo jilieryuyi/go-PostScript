@@ -148,3 +148,10 @@ Implementation/test references below are verified against the current main-branc
 - Lexer now exhaustively tests all 256 tag values for each of BOS token types 128–131; Parser tests the category boundaries across all four encodings.
 - This verifies tag preservation as parser metadata only; it does not implement or claim error-report handling for tag 250.
 - Increment 3509 full-suite validation is pending user feedback.
+
+## Increment 3516 — BOS object type/attribute byte domain
+- Added exhaustive raw record type byte coverage for 0x00–0xff across all four BOS encodings.
+- Valid codes are 0, 1, 2, 3, 4, 5, 6, 9 and 10; all other low-seven-bit values must be rejected. The high bit is independently checked as the Executable attribute.
+- Covers system-name sentinel handling for types 3 and 6 and empty-value semantics for types 5 and 9.
+- Code commit: `e923cd4f8a8211c33ba12fafbccefd0a5f367cb9`.
+- Validation pending user local full-suite feedback.
