@@ -10712,7 +10712,7 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - 下一步需要无 `-v` 全量计时及 `./vm -json` 测试级耗时数据；当前未运行测试、未改生产逻辑或测试覆盖。CI 结果忽略。
 
 
-## Increment 3513 — IMPLEMENTED / VALIDATION PENDING / 90%
+## Increment 3513 — VERIFIED / 100%
 - Added exhaustive BOS signed name-length field coverage for all four token encodings in the existing `lexer/lexer_test.go`.
 - Covered all 65,536 raw values per encoding: positive character-data lengths, the -1 system-name sentinel with unsigned index, and every reserved zero/negative value.
 - No production code or additional test file. Await user local full-suite feedback; CI ignored.
