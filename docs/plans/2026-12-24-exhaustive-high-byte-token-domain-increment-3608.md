@@ -13,17 +13,17 @@ Increment 3607 fixed a mismatch between the Binary Token introducer range (0x80â
 - [x] Expand `TestTokenStringHighRegularByteConsumesWhitespaceTerminator` into subtests for every byte 0xA0â€“0xFF.
 - [x] For each byte, assert exact one-byte name preservation, a true token result, and remainder `tail` after consuming the whitespace terminator.
 - [x] Keep tests in existing `vm/vm_test.go`; no new file.
-- [ ] Await user-reported focused/full-suite validation for this revision.
-- [ ] Continue the PLRM scanner/token-source audit for demonstrated gaps.
+- [x] User reports `go test ./... -json -timeout=300s` passed completely on this revision; accepted without rerunning.
+- [x] Close this exhaustive high-byte matrix and continue with token delimiter parity audit.
 
 ## Validation
 
 - Increment 3607: full suite PASS per user report.
-- Increment 3608: pending; no tests run by assistant.
+- Increment 3608: full suite PASS per user report; not rerun.
 - CI ignored.
 
 ## Progress
 
 - Implementation/test expansion: complete.
-- Validation: pending.
-- Overall: 80%.
+- Validation: PASS (user-reported).
+- Overall: 100%.
