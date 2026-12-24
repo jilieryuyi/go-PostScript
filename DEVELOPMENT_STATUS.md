@@ -153,3 +153,13 @@ CI results are excluded from all status and acceptance decisions.
 - [ ] Fill measured gaps in existing tests and verify 100.0% for lexer/object/parser/vm.
 - [ ] Run six Tier-1 mutation campaigns on one immutable revision.
 - **Progress: 3/6 (50%).** Static inventory does not imply coverage or test execution. No source changes; no independent Go test/coverage/fuzz claim. CI ignored.
+
+
+## Increment 3689 — coverage/fuzz gate re-audit
+- [x] Re-audited `coverage.sh`: full test suite plus independent 100.0% statement-coverage requirements for lexer/object/parser/vm.
+- [x] Re-audited `fuzz-tier1.sh`: six sequential 30-second campaigns with fixed branch/HEAD checks and corpus preservation.
+- [x] Confirmed existing module test files should remain consolidated; no new files added.
+- [ ] Run coverage on an executable current-main checkout; record measured totals and uncovered blocks.
+- [ ] Close measured gaps in existing test files and reach 100.0% per package.
+- [ ] Run all six Tier-1 mutation campaigns on one immutable revision.
+- **Progress: 4/7 (57%).** Acceptance gates are understood; actual execution remains blocked because this session has no executable checkout or Go command runner. No source/test changes or numeric coverage claims. CI ignored.
