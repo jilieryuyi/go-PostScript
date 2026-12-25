@@ -1151,37 +1151,142 @@ func TestGraphicsShowOperatorErrorsAreAtomic(t *testing.T) {
 }
 
 
-func TestImageOperatorRendersGrayscaleAndPreservesStackOnError(t *testing.T){
- surface,_:=raster.NewSurface(2,2);state,_:=graphics.NewState(surface);context,_:=NewExecutionContext(16,8,100);_ = context.AttachGraphicsState(state)
- interpreter,_:=NewInterpreter(context,NewStandardOperatorRegistry(),32)
- parsed,err:=parser.ParseSource([]byte("2 2 8 [1 0 0 1 0 0] <00ff80ff> image"));if err!=nil{t.Fatal(err)}
- program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)};if err:=interpreter.Execute(program);err!=nil{t.Fatal(err)}
- if context.OperandStack.Len()!=0{t.Fatalf("stack depth=%d",context.OperandStack.Len())}
- if got:=surface.RGBA().RGBAAt(0,0);got.R!=0||got.A!=255{t.Fatalf("pixel=%+v",got)}
- bad,_:=NewExecutionContext(16,8,100);_ = bad.AttachGraphicsState(state);badProgram,err:=parser.ParseSource([]byte("2 2 8 [1 0 0 1 0 0] <00> image"));if err!=nil{t.Fatal(err)}
- converted,err:=object.Convert(badProgram);if err!=nil{t.Fatal(err)}
- if err:=NewInterpreter(bad,NewStandardOperatorRegistry(),32).Execute(converted);!errors.Is(err,ErrRangeCheck){t.Fatalf("error=%v",err)}
- if bad.OperandStack.Len()!=5{t.Fatalf("failed image consumed operands; depth=%d",bad.OperandStack.Len())}
+func TestImageOperatorRendersGrayscaleAndPreservesStackOnError(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	parsed, err := parser.ParseSource([]byte("2 2 8 [1 0 0 1 0 0] <00ff80ff> image"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("stack depth = %d", context.OperandStack.Len())
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got.R != 0 || got.A != 255 {
+		t.Fatalf("pixel = %+v", got)
+	}
+
+	bad, err := NewExecutionContext(16, 8, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := bad.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	badInterpreter, err := NewInterpreter(bad, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	badProgram, err := parser.ParseSource([]byte("2 2 8 [1 0 0 1 0 0] <00> image"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	converted, err := object.Convert(badProgram)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := badInterpreter.Execute(converted); !errors.Is(err, ErrRangeCheck) {
+		t.Fatalf("error = %v; want ErrRangeCheck", err)
+	}
+	if bad.OperandStack.Len() != 5 {
+		t.Fatalf("failed image consumed operands; depth = %d", bad.OperandStack.Len())
+	}
 }
 
+func TestColorImageOperatorRendersRGBAndRejectsUnsupportedModesAtomically(t *testing.T) {
+	surface, err := raster.NewSurface(3, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	program, err := parser.ParseSource([]byte("3 1 8 [1 0 0 1 0 0] <ff000000ff000000ff> false 3 colorimage"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	converted, err := object.Convert(program)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(converted); err != nil {
+		t.Fatal(err)
+	}
+	want := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}, {B: 255, A: 255}}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Fatalf("pixel %d = %+v; want %+v", x, got, expected)
+		}
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("stack depth = %d", context.OperandStack.Len())
+	}
 
-func TestColorImageOperatorRendersRGBAndRejectsUnsupportedModesAtomically(t *testing.T){
- surface,_:=raster.NewSurface(3,1);state,_:=graphics.NewState(surface);context,_:=NewExecutionContext(16,8,100);_ = context.AttachGraphicsState(state)
- program,err:=parser.ParseSource([]byte("3 1 8 [1 0 0 1 0 0] <ff000000ff000000ff> false 3 colorimage"));if err!=nil{t.Fatal(err)}
- converted,err:=object.Convert(program);if err!=nil{t.Fatal(err)}
- if err:=NewInterpreter(context,NewStandardOperatorRegistry(),32).Execute(converted);err!=nil{t.Fatal(err)}
- want:=[]color.RGBA{{R:255,A:255},{G:255,A:255},{B:255,A:255}}
- for x,expected:=range want{if got:=surface.RGBA().RGBAAt(x,0);got!=expected{t.Fatalf("pixel %d=%+v want %+v",x,got,expected)}}
- if context.OperandStack.Len()!=0{t.Fatalf("stack depth=%d",context.OperandStack.Len())}
- for _,source:=range []string{
-  "1 1 8 [1 0 0 1 0 0] <000000> true 3 colorimage",
-  "1 1 8 [1 0 0 1 0 0] <000000> false 4 colorimage",
-  "1 1 8 [1 0 0 1 0 0] <00> false 3 colorimage",
- }{
-  bad,_:=NewExecutionContext(16,8,100);_ = bad.AttachGraphicsState(state)
-  parsed,err:=parser.ParseSource([]byte(source));if err!=nil{t.Fatal(err)}
-  p,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
-  if err:=NewInterpreter(bad,NewStandardOperatorRegistry(),32).Execute(p);err==nil{t.Fatalf("expected error for %q",source)}
-  if bad.OperandStack.Len()!=7{t.Fatalf("failed colorimage consumed operands for %q: %d",source,bad.OperandStack.Len())}
- }
+	for _, source := range []string{
+		"1 1 8 [1 0 0 1 0 0] <000000> true 3 colorimage",
+		"1 1 8 [1 0 0 1 0 0] <000000> false 4 colorimage",
+		"1 1 8 [1 0 0 1 0 0] <00> false 3 colorimage",
+	} {
+		bad, err := NewExecutionContext(16, 8, 100)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := bad.AttachGraphicsState(state); err != nil {
+			t.Fatal(err)
+		}
+		parsed, err := parser.ParseSource([]byte(source))
+		if err != nil {
+			t.Fatal(err)
+		}
+		p, err := object.Convert(parsed)
+		if err != nil {
+			t.Fatal(err)
+		}
+		badInterpreter, err := NewInterpreter(bad, NewStandardOperatorRegistry(), 32)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := badInterpreter.Execute(p); err == nil {
+			t.Fatalf("expected error for %q", source)
+		}
+		if bad.OperandStack.Len() != 7 {
+			t.Fatalf("failed colorimage consumed operands for %q: %d", source, bad.OperandStack.Len())
+		}
+	}
 }
