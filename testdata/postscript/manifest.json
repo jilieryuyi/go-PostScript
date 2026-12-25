@@ -106,7 +106,9 @@
       "git_blob_sha1": "bf17e5d0a491322ee775147d0170b8140cfefea0",
       "source": "Original project-authored fixture introduced in Increment 4145.",
       "rights": "Original project test fixture; no external source copied.",
-      "parse_tests": [],
+      "parse_tests": [
+        "parser.TestParseRepositoryAuthoredMultiPagePSFixture"
+      ],
       "render_tests": [
         "render.TestRenderMultiPagePSAcrossBackends"
       ],

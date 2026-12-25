@@ -88,3 +88,6 @@ Reviewed non-qualifying examples:
 - Other search results were operator lists, syntax-highlighting definitions, or copied Ghostscript support files; these do not qualify as independent document corpus.
 
 This follow-up did not identify a qualifying fixture. It does not prove that no such document exists. `CORPUS-03` and `BOS-10` remain open; native external BOS document count remains zero. Do not copy interpreter implementation code or generate a new vector and relabel it as external corpus.
+
+
+Repository-authored integration fixtures are tracked separately in manifest.json; they declare parser and render regression references and are not counted as external documents.

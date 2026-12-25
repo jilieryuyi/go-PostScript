@@ -50495,12 +50495,14 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 			Rights     string   `json:"rights"`
 			ParseTests []string `json:"parse_tests"`
 			Assertions []string `json:"assertions"`
+			RenderTests []string `json:"render_tests"`
 		} `json:"entries"`
 		Counts struct {
 			ExternalDocuments       int `json:"external_documents"`
 			ReconstructedSamples    int `json:"reconstructed_external_samples"`
 			ReferenceVectors        int `json:"independent_reference_vectors"`
 			NativeExternalBOSFiles  int `json:"native_external_bos_documents"`
+			RepositoryAuthoredFixtures int `json:"repository_authored_integration_fixtures"`
 		} `json:"counts"`
 	}
 	if err := json.Unmarshal(manifestBytes, &manifest); err != nil {
@@ -50514,7 +50516,7 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 	if len(manifest.Entries) == 0 {
 		t.Fatal("manifest has no corpus entries")
 	}
-	var externalDocuments, reconstructedSamples, referenceVectors int
+	var externalDocuments, reconstructedSamples, referenceVectors, repositoryAuthoredFixtures int
 	seenPaths := make(map[string]bool)
 	for i, entry := range manifest.Entries {
 		if strings.TrimSpace(entry.Source) == "" || strings.TrimSpace(entry.Rights) == "" {
@@ -50528,6 +50530,11 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 				t.Errorf("manifest entry %d has non-parser test reference %q", i, testName)
 			}
 		}
+		for _, testName := range entry.RenderTests {
+			if !strings.HasPrefix(testName, "render.Test") {
+				t.Errorf("manifest entry %d has non-render test reference %q", i, testName)
+			}
+		}
 		switch entry.Kind {
 		case "external-document":
 			externalDocuments++
@@ -50535,6 +50542,11 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 			reconstructedSamples++
 		case "independent-reference-vector-not-document":
 			referenceVectors++
+		case "repository-authored-integration-fixture":
+			repositoryAuthoredFixtures++
+			if len(entry.RenderTests) == 0 {
+				t.Errorf("repository-authored fixture %d must declare render tests", i)
+			}
 		default:
 			t.Fatalf("manifest entry %d has unknown kind %q", i, entry.Kind)
 		}
@@ -50581,13 +50593,14 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 	if externalDocuments != manifest.Counts.ExternalDocuments ||
 		reconstructedSamples != manifest.Counts.ReconstructedSamples ||
 		referenceVectors != manifest.Counts.ReferenceVectors ||
+		repositoryAuthoredFixtures != manifest.Counts.RepositoryAuthoredFixtures ||
 		manifest.Counts.NativeExternalBOSFiles != 0 {
-		t.Errorf("manifest counts disagree: entries external=%d reconstructed=%d references=%d; counts=%#v",
-			externalDocuments, reconstructedSamples, referenceVectors, manifest.Counts)
+		t.Errorf("manifest counts disagree: entries external=%d reconstructed=%d references=%d repository-authored=%d; counts=%#v",
+			externalDocuments, reconstructedSamples, referenceVectors, repositoryAuthoredFixtures, manifest.Counts)
 	}
-	if externalDocuments != 2 || reconstructedSamples != 1 || referenceVectors != 2 {
-		t.Errorf("corpus inventory = external %d, reconstructed %d, references %d; want 2/1/2",
-			externalDocuments, reconstructedSamples, referenceVectors)
+	if externalDocuments != 2 || reconstructedSamples != 1 || referenceVectors != 2 || repositoryAuthoredFixtures != 1 {
+		t.Errorf("corpus inventory = external %d, reconstructed %d, references %d, repository-authored %d; want 2/1/2/1",
+			externalDocuments, reconstructedSamples, referenceVectors, repositoryAuthoredFixtures)
 	}
 }
 
@@ -50701,5 +50714,32 @@ func TestParseEmptyAndNestedEmptyDictionaries(t *testing.T) {
 	}
 	if value.Token.Start.Offset <= outer.Token.Start.Offset {
 		t.Errorf("nested empty dictionary offset = %d, must follow outer opener at %d", value.Token.Start.Offset, outer.Token.Start.Offset)
+	}
+}
+
+
+// TestParseRepositoryAuthoredMultiPagePSFixture verifies the project's
+// compact multi-page integration fixture remains valid parser input.
+func TestParseRepositoryAuthoredMultiPagePSFixture(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/multipage.ps")
+	if err != nil {
+		t.Fatalf("read repository-authored multi-page fixture: %v", err)
+	}
+	program, err := ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource(multipage.ps): %v", err)
+	}
+	if program == nil {
+		t.Fatal("ParseSource(multipage.ps) returned a nil program")
+	}
+	var showpages int
+	for _, node := range program.Nodes {
+		if node.Kind == AtomNode && node.Token.Kind == lexer.Name &&
+			node.Token.Value == "showpage" && node.Executable {
+			showpages++
+		}
+	}
+	if showpages != 2 {
+		t.Fatalf("multipage.ps executable showpage operators = %d, want 2", showpages)
 	}
 }
