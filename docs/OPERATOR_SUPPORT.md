@@ -668,13 +668,13 @@ These operators consume only caller-authorized object.File values and writable P
 
 | Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
-| curveto | 1 | Graphics / Paths | implemented (flattened) | Accepts six finite numeric operands, requires a current point, transforms the cubic control/end points through the CTM, preserves a native cubic segment, and adaptively flattens points for raster painting; operand stack remains unchanged on failure. | Exact-HEAD validation; independent SVG/PDF parser and renderer checks. |
+| curveto | 1 | Graphics / Paths | implemented (native + flattened) | Accepts six finite numeric operands, requires a current point, transforms the cubic control/end points through the CTM, preserves a native cubic segment, and adaptively flattens points for raster painting; operand stack remains unchanged on failure. | Exact-HEAD validation; independent SVG/PDF parser and renderer checks. |
 
 ## Increment 3855 — adaptive `curveto` geometry
 
 | Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
-| curveto | 1 | Graphics / Paths | implemented (adaptive flattening) | Uses recursive De Casteljau subdivision with 0.25 device-pixel flatness tolerance and a depth-12 safety cap; rejects non-finite subdivision calculations. | Full exact-HEAD validation and independent SVG/PDF parser and renderer checks. |
+| curveto | 1 | Graphics / Paths | implemented (native + adaptive flattening) | Uses recursive De Casteljau subdivision with 0.25 device-pixel flatness tolerance and a depth-12 safety cap; rejects non-finite subdivision calculations. | Full exact-HEAD validation and independent SVG/PDF parser and renderer checks. |
 
 
 ## Increment 3856 — native cubic vector serialization
