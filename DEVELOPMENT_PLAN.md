@@ -2807,3 +2807,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Text advance remains based only on the FontMatrix linear components; translation does not alter the text cursor's advance. The translated origin is recorded in `TextOperation`, keeping raster and vector backends aligned.
 - Added a regression checking translated glyph origin, zero translation in the stored linear matrix, and unchanged text advance.
 - Validation is pending: run `gofmt -w graphics/state.go graphics/state_test.go`, `go test ./graphics -run 'TestShow' -count=1`, and `go test ./... -json -timeout=300s` on this exact main revision. No pass is claimed yet.
+
+ 
+## Increment 3944 — correct widthshow test stack construction (2026-12-25)
+
+- Re-investigated the repeated `TestGraphicsWidthShowOperatorPreservesOperandsOnInvalidCharacterCode` failure against `vm.OperandStack` itself. `Push` appends to the backing slice and `Peek(0)` reads the last element; therefore test setup must push PostScript operands from left to right (`wx`, `wy`, `char`, `string`), not string-first.
+- Corrected all three direct-stack widthshow fixtures (invalid character range, wrong character type, malformed integer payload) to push `wx`, `wy`, character, then string. The string is now actually at the top and `operatorWidthShow` reaches the intended validation branch.
+- Production operator semantics were already correct; the previous fixture revisions reversed the stack in the wrong direction. This increment supersedes those earlier incorrect fixture-order notes.
+- No tests have been executed in this editing environment. Validate this revision with `gofmt -w vm/graphics_operator_test.go`, `go test ./vm -run 'TestGraphicsWidthShowOperator' -count=1`, and `go test ./... -json -timeout=300s`.
