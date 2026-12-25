@@ -1195,3 +1195,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Obtain runnable checkout/profile evidence and execute `coverage.sh`; use actual zero-count blocks to finish Lexer/Object/Parser/VM at exactly 100.0%.
 - [ ] After coverage closure, execute `fuzz-tier1.sh` on one clean immutable `main` revision and record its output.
 - **Progress: fuzz preflight names/guardrails statically verified; no fuzz campaign was executed. Coverage remains unmeasured. No source/test changes. CI ignored.**
+
+
+## Increment 3789 — full-suite regression checkpoint (2026-12-25)
+- [x] Reconciled `main` at start: `9c235d8b1472fa470ecf6eef2b99222c68523249`.
+- [x] Recorded the user's report that `go test ./... -json -timeout=300s` passed all tests. This is user-reported regression evidence, not an independently reproduced run in this runtime.
+- [x] Kept the four independent statement-coverage acceptance gates unchanged: Lexer, Object, Parser, and VM must each measure exactly `100.0%`.
+- [ ] Obtain runnable checkout or four package profiles; run the coverage gate and add only measured-gap tests to existing test files.
+- [ ] After all four coverage gates pass, run and record all six Tier-1 fuzz campaigns.
+- **Progress: full-suite PASS (user-reported); package coverage and fuzz remain unmeasured. No speculative source/test changes. CI ignored.**
