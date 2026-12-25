@@ -11276,3 +11276,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w render/pdf.go`, focused PDF validation tests, and `go test ./... -json -timeout=300s`.
 - **Validation:** compile fix committed; tests have not been run in this environment. The reported failure was a package-level compile error, with zero test cases executed.
 - **Commit:** `3b14b9fd3363ec42a4255cb5d92beaa5599bc065`.
+
+
+### Increment 4115 — validate PDF resource categories in their owning dictionary (2026-12-26)
+- [x] Investigate the user-reported 120 render-package failures in PDF vector-page serialization.
+- [x] Identify the scope regression: `countPDFDictionaryKeys(pageBody, ...)` counts only keys in the page dictionary's top level, but `/Font`, `/ExtGState`, and `/XObject` are keys of the nested `/Resources` dictionary.
+- [x] Remove the three incorrect top-level resource-category count checks. The existing `parseResourceDictionary` path extracts `/Resources`, counts each category at its actual dictionary scope, and validates the resource entries and object references.
+- [ ] Run focused vector-page font/alpha/resource serialization tests and `go test ./... -json -timeout=300s`.
+- **Validation:** code change committed; tests have not been run in this environment. The reported 120 failures are user-reported; the three retained examples all failed at the same page-dictionary validation gate.
+- **Commit:** `b6199626a1456f4b6e212bcd6d9512ac3ac995f4`.
+- **Next:** run the focused regression tests and full suite; if green, continue adversarial PDF resource-reference validation without broadening unrelated validation logic.
