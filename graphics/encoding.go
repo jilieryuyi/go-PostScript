@@ -75,32 +75,7 @@ func StandardEncodingCode(glyphName string) (byte, bool) {
 // GlyphNameUnicode maps a PostScript glyph name to its Unicode text equivalent.
 // It deliberately returns false for names without a defined mapping; callers
 // must not silently reinterpret an unknown glyph name as its source byte.
-func GlyphNameUnicode(name string) (rune, bool) {
-	// Adobe glyph names may carry a stylistic suffix (for example,
-	// A.swash). The suffix identifies a glyph variant, not different text.
-	if suffix := strings.IndexByte(name, '.'); suffix >= 0 {
-		name = name[:suffix]
-	}
-	if len(name) == 1 {
-		return rune(name[0]), true
-	}
-	// Support the Adobe uniXXXX and uXXXXX naming conventions for glyphs
-	// whose Unicode scalar is not listed in the compact built-in AGL table.
-	if strings.HasPrefix(name, "uni") && len(name) == 7 {
-		value, err := strconv.ParseUint(name[3:], 16, 16)
-		if err == nil {
-			r := rune(value)
-			if utf8.ValidRune(r) {
-				return r, true
-			}
-		}
-	}
-	if strings.HasPrefix(name, "u") && len(name) >= 5 && len(name) <= 7 {
-		value, err := strconv.ParseUint(name[1:], 16, 32)
-		if err == nil && value <= utf8.MaxRune && utf8.ValidRune(rune(value)) {
-			return rune(value), true
-		}
-	}
+// unicodeByGlyphName is the compact Adobe glyph-name mapping used for text extraction.
 var unicodeByGlyphName = map[string]rune{
 		"space": ' ', "exclam": '!', "quotedbl": '"', "numbersign": '#',
 		"dollar": '$', "percent": '%', "ampersand": '&', "quoteright": '\u2019',
@@ -173,6 +148,34 @@ var unicodeByGlyphName = map[string]rune{
 		"tau": '\u03c4', "upsilon": '\u03c5', "phi": '\u03c6', "chi": '\u03c7',
 		"psi": '\u03c8', "omega": '\u03c9',
 	}
+
+func GlyphNameUnicode(name string) (rune, bool) {
+	// Adobe glyph names may carry a stylistic suffix (for example,
+	// A.swash). The suffix identifies a glyph variant, not different text.
+	if suffix := strings.IndexByte(name, '.'); suffix >= 0 {
+		name = name[:suffix]
+	}
+	if len(name) == 1 {
+		return rune(name[0]), true
+	}
+	// Support the Adobe uniXXXX and uXXXXX naming conventions for glyphs
+	// whose Unicode scalar is not listed in the compact built-in AGL table.
+	if strings.HasPrefix(name, "uni") && len(name) == 7 {
+		value, err := strconv.ParseUint(name[3:], 16, 16)
+		if err == nil {
+			r := rune(value)
+			if utf8.ValidRune(r) {
+				return r, true
+			}
+		}
+	}
+	if strings.HasPrefix(name, "u") && len(name) >= 5 && len(name) <= 7 {
+		value, err := strconv.ParseUint(name[1:], 16, 32)
+		if err == nil && value <= utf8.MaxRune && utf8.ValidRune(rune(value)) {
+			return rune(value), true
+		}
+	}
+
 	r, ok := unicodeByGlyphName[name]
 	return r, ok
 }
