@@ -1710,6 +1710,24 @@ func (s *State) RectFill(x, y, width, height float64) error {
 	return s.Fill()
 }
 
+// RectStroke replaces the current path with a rectangle and strokes its
+// outline using the active line width, cap, join, dash, color, and clipping state.
+func (s *State) RectStroke(x, y, width, height float64) error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if !finite(x, y, width, height) || !finite(x+width, y+height) {
+		return ErrInvalidNumber
+	}
+	s.NewPath()
+	if err := s.MoveTo(x, y); err != nil { return err }
+	if err := s.LineTo(x+width, y); err != nil { return err }
+	if err := s.LineTo(x+width, y+height); err != nil { return err }
+	if err := s.LineTo(x, y+height); err != nil { return err }
+	if err := s.ClosePath(); err != nil { return err }
+	return s.Stroke()
+}
+
 // Fill paints closed contours using PostScript's nonzero winding rule.
 func (s *State) Fill() error { return s.fill(ClipNonZero) }
 
