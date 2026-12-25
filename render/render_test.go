@@ -2477,6 +2477,46 @@ func TestPDFToUnicodeMapsSuffixedAndAlgorithmicGlyphNames(t *testing.T) {
 	}
 }
 
+func TestPDFToUnicodeMapsExtendedAdobeGlyphNames(t *testing.T) {
+	var encoding [256]string
+	encoding[0x41] = "Eacute"
+	encoding[0x42] = "Euro"
+	encoding[0x43] = "alpha"
+	operation := graphics.TextOperation{
+		FontName:    "Helvetica",
+		Text:        "ABC",
+		Encoding:    encoding,
+		EncodingSet: true,
+		Color:       color.RGBA{A: 255},
+		Matrix:      graphics.Identity(),
+	}
+	content, fonts, images, err := pdfContentOrderedWithImages(
+		[]paintEvent{{text: &operation}}, 10, 10, 10, 10,
+	)
+	if err != nil {
+		t.Fatalf("PDF text with extended Adobe glyph names: %v", err)
+	}
+	var font pdfFontResource
+	for _, resource := range fonts {
+		font = resource
+	}
+	want := map[byte]rune{0x41: '\u00c9', 0x42: '\u20ac', 0x43: '\u03b1'}
+	if len(font.ToUnicodeMap) != len(want) {
+		t.Fatalf("ToUnicode mappings = %v; want %v", font.ToUnicodeMap, want)
+	}
+	for code, value := range want {
+		if font.ToUnicodeMap[code] != value {
+			t.Errorf("ToUnicode mapping[%02X] = %U; want %U", code, font.ToUnicodeMap[code], value)
+		}
+	}
+	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
+	for _, fragment := range []string{"<41> <00C9>", "<42> <20AC>", "<43> <03B1>"} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF ToUnicode output missing %q: %s", fragment, pdf)
+		}
+	}
+}
+
 func TestPDFFontResourceKeySeparatesBaseFontsAndEncodingVectors(t *testing.T) {
 	var first, second, third [256]string
 	first[0] = "A:B"
