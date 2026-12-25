@@ -131,7 +131,7 @@ func TestVMNumericBooleanBitwiseAndRandomOperatorBranches(t *testing.T) {
 			value object.Object
 			fail  error
 		}{
-			{op: "neg", value: object.Object{Kind: object.IntegerKind, Value: math.MinInt64}, fail: ErrRangeCheck},
+			{op: "neg", value: object.Object{Kind: object.IntegerKind, Value: int64(math.MinInt64)}, fail: ErrRangeCheck},
 			{op: "abs", value: object.Object{Kind: object.IntegerKind, Value: math.MinInt64}, fail: ErrRangeCheck},
 			{op: "sqrt", value: object.Object{Kind: object.RealKind, Value: -1.0}, fail: ErrUndefinedResult},
 			{op: "ln", value: object.Object{Kind: object.RealKind, Value: 0.0}, fail: ErrUndefinedResult},
