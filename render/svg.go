@@ -42,21 +42,21 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
                 rule := "nonzero"
                 if clip.Rule == graphics.ClipEvenOdd { rule = "evenodd" }
                 id := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex)
-                output.WriteString("<defs>\\n")
+                output.WriteString("<defs>\n")
                 if clipIndex == 0 {
-                    fmt.Fprintf(&output, "<clipPath id=\\\"%s\\\" clipPathUnits=\\\"userSpaceOnUse\\\"><path d=\\\"%s\\\" clip-rule=\\\"%s\\\"/></clipPath>\\n", id, clipData, rule)
+                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, rule)
                 } else {
                     previous := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex-1)
-                    fmt.Fprintf(&output, "<clipPath id=\\\"%s\\\" clipPathUnits=\\\"userSpaceOnUse\\\"><path d=\\\"%s\\\" clip-rule=\\\"%s\\\" clip-path=\\\"url(#%s)\\\"/></clipPath>\\n", id, clipData, rule, previous)
+                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
                 }
-                output.WriteString("</defs>\\n")
+                output.WriteString("</defs>\n")
                 clipID = id
             }
             clipAttribute := ""
-            if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\\\"url(#%s)\\\"", clipID) }
+            if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID) }
             matrix := operation.Matrix
             payload := base64.StdEncoding.EncodeToString(encoded.Bytes())
-            fmt.Fprintf(&output, "<image x=\\\"0\\\" y=\\\"0\\\" width=\\\"%d\\\" height=\\\"%d\\\" preserveAspectRatio=\\\"none\\\" transform=\\\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\\\" href=\\\"data:image/png;base64,%s\\\"%s/>\\n",
+            fmt.Fprintf(&output, "<image x=\"0\" y=\"0\" width=\"%d\" height=\"%d\" preserveAspectRatio=\"none\" transform=\"matrix(%.9f %.9f %.9f %.9f %.9f %.9f)\" href=\"data:image/png;base64,%s\"%s/>\n",
                 operation.Pixels.Bounds().Dx(), operation.Pixels.Bounds().Dy(),
                 matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY, payload, clipAttribute)
             continue
