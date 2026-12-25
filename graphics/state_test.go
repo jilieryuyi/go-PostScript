@@ -1302,3 +1302,31 @@ func TestWidthShowRejectsInvalidRunBeforePainting(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if position != (Point{X: 1, Y: 1}) { t.Fatalf("failed WidthShow advanced position to %+v", position) }
 }
+
+
+// FontMatrix translation moves painted glyphs but must not change the
+// text cursor's advance. The translated origin is shared by all backends.
+func TestShowAppliesFontMatrixTranslationToGlyphOrigin(t *testing.T) {
+    surface, err := raster.NewSurface(64, 32)
+    if err != nil { t.Fatal(err) }
+    state, err := NewState(surface)
+    if err != nil { t.Fatal(err) }
+    font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01, TX: 2, TY: 3})
+    if err != nil { t.Fatal(err) }
+    if err := state.SetFont(font); err != nil { t.Fatal(err) }
+    if err := state.MoveTo(5, 6); err != nil { t.Fatal(err) }
+    if err := state.Show([]byte("A")); err != nil { t.Fatal(err) }
+    operations := state.TextOperations()
+    if len(operations) != 1 { t.Fatalf("text operation count = %d; want 1", len(operations)) }
+    if operations[0].Origin != (Point{X: 7, Y: 9}) {
+        t.Fatalf("glyph origin = %+v; want (7,9)", operations[0].Origin)
+    }
+    if operations[0].Matrix.TX != 0 || operations[0].Matrix.TY != 0 {
+        t.Fatalf("glyph linear matrix retained translation: %+v", operations[0].Matrix)
+    }
+    position, err := state.TextPosition()
+    if err != nil { t.Fatal(err) }
+    if math.Abs(position.X-11.67) > 1e-9 || math.Abs(position.Y-6) > 1e-9 {
+        t.Fatalf("text position = %+v; want (11.67,6), excluding FontMatrix translation", position)
+    }
+}
