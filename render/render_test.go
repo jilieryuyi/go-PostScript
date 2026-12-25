@@ -1500,3 +1500,18 @@ func TestRenderVectorBackendsPreserveWidthShowGlyphOrigins(t *testing.T) {
 	}
 }
 
+
+func TestRenderPDFSubstitutesCommonPostScriptFontAliases(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/ArialMT 10 selectfont 10 20 moveto (AV) show\n%%EOF\n")
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderPDF with ArialMT: %v", err)
+	}
+	pdf := output.String()
+	if !strings.Contains(pdf, "/BaseFont /Helvetica /Encoding /WinAnsiEncoding") {
+		t.Fatalf("PDF did not substitute ArialMT with Helvetica base font: %s", pdf)
+	}
+	if !strings.Contains(pdf, "<4156> Tj") {
+		t.Fatalf("PDF text bytes missing: %s", pdf)
+	}
+}
