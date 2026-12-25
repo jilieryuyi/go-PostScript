@@ -15673,3 +15673,11 @@ The initial inventory note overstated the object package production-file count. 
 - Retrieved `go.mod` (Go 1.22), `vm/operator.go` (171,920 bytes), `vm/execution.go` (47,029 bytes), `vm/vm.go` (12,700 bytes), plus current plan/status documents directly from GitHub.
 - Corrected the previous blocker wording: source inspection does not require a user-provided ZIP. A runnable Go checkout/remote shell is still required to execute tests, regenerate coverage, and safely validate Go edits.
 - Existing profile baseline is retained, not assumed to be fresh for current source until revision alignment is confirmed. No Go source/test edits or test claims in this increment; CI ignored.
+
+## 2026-12-25 — Increment 3803: first VM context coverage-test batch
+- Re-read live `main` source and the consolidated VM tests; retained the existing `vm/vm_test.go` organization.
+- Added two focused tests covering nil and malformed execution-context defensive paths, including dictionary metadata validation and initialization preconditions.
+- Committed the test-only change as `01ae905b206824c88ab6ce8015bc86e76b4cdc1b`.
+- No Go test or coverage command was executed in this runtime. The user can run `go test ./... -json -timeout=300s` and `go test ./vm -coverprofile=vm.cover`; the resulting output will guide the next batch.
+- Historical committed coverage profiles are not assumed to match this source revision. CI ignored.
+
