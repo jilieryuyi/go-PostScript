@@ -10843,3 +10843,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused `TestPDFDifferences*` tests and `go test ./... -json -timeout=300s`.
 - **Validation:** test committed to `main`; no executable Go workspace is available in this session, so runtime validation remains pending.
 - **Status: TEST COVERAGE COMMITTED / RUNTIME VALIDATION PENDING.**
+
+
+### Increment 3992 — preserve explicit `.notdef` Encoding overrides in PDF Differences
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes; this validates the previously committed Increments 3990–3991 as user-reported full-suite evidence.
+- [x] Add focused coverage for a custom Encoding that replaces StandardEncoding byte `0x41` with an empty glyph name; PDF Differences must emit `/Differences [ 65 /.notdef ]` rather than silently inheriting `/A`.
+- [ ] Run `go test ./render -run 'TestPDFDifferences' -count=1` and the full `go test ./... -json -timeout=300s` after this increment.
+- **Validation:** the user-reported full-suite pass predates this new regression test; the new test is committed but not yet runtime-verified in this environment.
+- **Status: TEST COVERAGE COMMITTED / TARGETED VALIDATION PENDING.**
