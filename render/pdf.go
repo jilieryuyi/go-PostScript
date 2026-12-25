@@ -908,14 +908,6 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		output.WriteString(content)
 		output.WriteString("endstream\nendobj\n")
 	}
-	writeStreamObject := func(number int, dictionary string, stream []byte) {
-		offsets[number] = output.Len()
-		fmt.Fprintf(&output, "%d 0 obj\n", number)
-		output.WriteString(dictionary)
-		output.WriteString("\nstream\n")
-		output.Write(stream)
-		output.WriteString("\nendstream\nendobj\n")
-	}
 	// Compress directly into the final PDF buffer. A fixed-width /Length field
 	// lets us patch the compressed byte count after zlib closes, avoiding a
 	// second full-page compressed buffer and its subsequent copy into output.
