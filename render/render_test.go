@@ -2700,10 +2700,11 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
 		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /ExtGState << /GS128 6 0 R >> /XObject << /Im1 7 0 R >> >> >>",
 		"<< /Length 0 >>\nstream\n\nendstream",
-		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
+		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 9 0 R >>",
 		"<< /Type /ExtGState /ca 1 /CA 1 >>",
 		"<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /SMask 8 0 R >>\nstream\n\nendstream",
 		"<< /Type /XObject /Subtype /Image /ColorSpace /DeviceGray >>\nstream\n\nendstream",
+		"<< /Length 0 >>\nstream\n\nendstream",
 	}
 	offsets := make([]int, len(objects)+1)
 	for index, body := range objects {
@@ -2711,7 +2712,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		offsets[number] = output.Len()
 		fmt.Fprintf(&output, "%d 0 obj\n%s\nendobj\n", number, body)
 	}
-	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", object: 5}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
+	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", object: 5, toUnicodeObject: 9}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, output.Len()); err != nil {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
@@ -2726,6 +2727,10 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	badMaskReference := bytes.Replace(output.Bytes(), []byte("/SMask 8 0 R"), []byte("/SMask 7 0 R"), 1)
 	if err := validatePDFResourceObjectTypes(badMaskReference, offsets, resources, len(badMaskReference)); err == nil {
 		t.Fatal("image soft-mask reference pointing to its RGB image object was accepted")
+	}
+	badUnicodeReference := bytes.Replace(output.Bytes(), []byte("/ToUnicode 9 0 R"), []byte("/ToUnicode 4 0 R"), 1)
+	if err := validatePDFResourceObjectTypes(badUnicodeReference, offsets, resources, len(badUnicodeReference)); err == nil {
+		t.Fatal("font ToUnicode reference pointing to a page content stream was accepted")
 	}
 }
 func TestValidatePDFObjectReferences(t *testing.T) {
