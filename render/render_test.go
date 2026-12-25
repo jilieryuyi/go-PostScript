@@ -14,6 +14,7 @@ import (
 	"image/png"
 	"io"
 	"math"
+	"os"
 	"strings"
 	"sync"
 	"testing"
@@ -8619,5 +8620,67 @@ func TestRenderVectorBackendsPreserveRectStroke(t *testing.T) {
 	}
 	if !hasPDFTokenSequence("1.000000", "0.000000", "0.000000", "RG") || !hasPDFToken("S") {
 		t.Fatalf("PDF did not preserve red rectstroke color and stroke paint: %s", pdf)
+	}
+}
+
+
+// TestRenderRepositoryEPSFixtureAcrossBackends exercises a provenance-tracked
+// real EPS file through each currently supported output backend.
+func TestRenderRepositoryEPSFixtureAcrossBackends(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
+	if err != nil {
+		t.Fatalf("read repository EPS fixture: %v", err)
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG repository EPS fixture: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG output: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
+		t.Fatalf("PNG dimensions = %v; want 100x100 from EPS BoundingBox", got)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 85, nil, Options{}); err != nil {
+		t.Fatalf("RenderJPEG repository EPS fixture: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG output: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
+		t.Fatalf("JPEG dimensions = %v; want 100x100 from EPS BoundingBox", got)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG repository EPS fixture: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, "<svg ") || !strings.Contains(svg, "<path ") ||
+		!strings.Contains(svg, "stroke=") {
+		t.Fatalf("SVG output is missing the EPS vector stroke: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF repository EPS fixture: %v", err)
+	}
+	pdf := pdfOutput.String()
+	pdfTokens := strings.Fields(pdf)
+	hasStrokeOperator := false
+	for _, token := range pdfTokens {
+		if token == "S" {
+			hasStrokeOperator = true
+			break
+		}
+	}
+	if !strings.HasPrefix(pdf, "%PDF-") || !strings.Contains(pdf, "/Type /Page ") ||
+		!hasStrokeOperator {
+		t.Fatalf("PDF output is missing a page or vector stroke operator: %s", pdf)
 	}
 }
