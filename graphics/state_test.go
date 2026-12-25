@@ -682,3 +682,17 @@ func TestDashRasterizationUsesInverseShearMetric(t *testing.T) {
 	// user-space length. Its first on-run therefore extends beyond x=5.
 	if got:=surface.RGBA().RGBAAt(5,5).A;got==0{t.Fatal("sheared user-space on interval ended too early")}
 }
+
+func TestDashRasterizationHandlesSmallUniformCTMScale(t *testing.T) {
+	surface,err:=raster.NewSurface(14,9);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	if err:=state.SetCTM(Matrix{A:1e-8,D:1e-8});err!=nil{t.Fatal(err)}
+	if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
+	if err:=state.SetDash([]float64{2e8,2e8},0);err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(1e8,4e8);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(1e9,4e8);err!=nil{t.Fatal(err)}
+	if err:=state.Stroke();err!=nil{t.Fatal(err)}
+	if got:=surface.RGBA().RGBAAt(1,4).A;got==0{t.Fatal("first scaled user-space dash was not painted")}
+	if got:=surface.RGBA().RGBAAt(3,4).A;got!=0{t.Fatalf("small but well-conditioned CTM was treated as singular: alpha=%d",got)}
+	if got:=surface.RGBA().RGBAAt(5,4).A;got==0{t.Fatal("second scaled user-space dash did not resume")}
+}
