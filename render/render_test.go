@@ -4357,6 +4357,29 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("page with an incorrect /Parent reference was accepted")
 	}
 
+	// A valid two-page document must preserve the page-tree order and count.
+	multiPageOutput := bytes.NewBuffer(append([]byte(nil), output.Bytes()...))
+	multiPageOffsets := make([]int, 12)
+	copy(multiPageOffsets, offsets)
+	multiPageOutput.WriteString("10 0 obj\\n<< /Type /Page /Parent 2 0 R /Contents 11 0 R /Resources << >> >>\\nendobj\\n")
+	multiPageOffsets[10] = bytes.Index(multiPageOutput.Bytes(), []byte("10 0 obj\\n"))
+	multiPageOutput.WriteString("11 0 obj\\n<< /Length 1 >>\\nstream\\nx\\nendstream\\nendobj\\n")
+	multiPageOffsets[11] = bytes.Index(multiPageOutput.Bytes(), []byte("11 0 obj\\n"))
+	multiPageBytes := bytes.Replace(multiPageOutput.Bytes(), []byte("/Kids [3 0 R] /Count 1"), []byte("/Kids [3 0 R 10 0 R] /Count 2"), 1)
+	if bytes.Equal(multiPageBytes, multiPageOutput.Bytes()) {
+		t.Fatal("two-page page-tree mutation did not apply")
+	}
+	multiPageDelta := len(multiPageBytes) - multiPageOutput.Len()
+	for number := 3; number < len(multiPageOffsets); number++ {
+		if multiPageOffsets[number] > 0 {
+			multiPageOffsets[number] += multiPageDelta
+		}
+	}
+	multiPageResources := append(append([]pdfVectorPageResources(nil), resources...), pdfVectorPageResources{pageObject: 10, contentObject: 11})
+	if err := validatePDFResourceObjectTypes(multiPageBytes, multiPageOffsets, multiPageResources, len(multiPageBytes)); err != nil {
+		t.Fatalf("valid two-page page tree rejected: %v", err)
+	}
+
 	mutateObject := func(objectNumber int, oldValue, newValue string) ([]byte, []int) {
 		t.Helper()
 		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
