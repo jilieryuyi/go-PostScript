@@ -949,6 +949,50 @@ func TestDashPathPreservesSubPicometerNativeDashIntervals(t *testing.T) {
 	}
 }
 
+func TestDashPathCarriesTinyDashPhaseAcrossNativeCubicSegments(t *testing.T) {
+	const firstLength = 2.525e-11
+	const secondLength = 2.475e-11
+	mid := Point{X: firstLength}
+	end := Point{X: firstLength + secondLength}
+	path := []Subpath{{
+		Points: []Point{{}, mid, end},
+		Segments: []PathSegment{
+			{
+				Command: PathSegmentCubic,
+				Control1: Point{X: firstLength / 3},
+				Control2: Point{X: 2 * firstLength / 3},
+				End: mid,
+			},
+			{
+				Command: PathSegmentCubic,
+				Control1: Point{X: firstLength + secondLength/3},
+				Control2: Point{X: firstLength + 2*secondLength/3},
+				End: end,
+			},
+		},
+	}}
+	runs := DashPath(path, []float64{5e-13, 5e-13}, 0, Identity())
+	if len(runs) != 50 {
+		t.Fatalf("tiny dash phase across adjacent cubics produced %d runs; want 50", len(runs))
+	}
+	// The segment boundary falls halfway through an on interval. That dash
+	// must remain one run containing native pieces from both source cubics.
+	foundCrossSegmentRun := false
+	for i, run := range runs {
+		if len(run.Segments) > 1 {
+			foundCrossSegmentRun = true
+			for j, segment := range run.Segments {
+				if segment.Command != PathSegmentCubic {
+					t.Fatalf("run %d segment %d lost native cubic geometry: %+v", i, j, segment)
+				}
+			}
+		}
+	}
+	if !foundCrossSegmentRun {
+		t.Fatal("no dash run remained continuous across the adjacent cubic boundary")
+	}
+}
+
 func TestDashPathPreservesSubPicometerNativeSegments(t *testing.T) {
 	const length = 5e-13
 	start := Point{}
