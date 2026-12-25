@@ -1,3 +1,9 @@
+## Increment 4183 — close SVG nested-resource and PDF transform regressions
+- Correct the SVG image-resource regression parser to inspect images nested inside the page-local `<g>` transform, rather than only direct SVG-root children. Keep the one-image-per-page and decoded-pixel isolation assertions.
+- Retain PDF's canonical matrix-number formatter and add a direct regression for positive and signed zero plus six-decimal nonzero formatting. Re-run the end-to-end nonuniform-scale PDF test; if it still fails on the latest main, capture the actual generated content matrix before changing geometry arithmetic.
+- After these vector regressions are green, resume per-page raster surface sizing and CTM lifecycle design.
+- Validation: pending user-run gofmt, focused SVG/PDF tests, and full `go test ./... -json -timeout=300s`.
+
 ## Increment 4182 — apply page-local geometry to SVG multi-page output
 ### Regression follow-up
 
