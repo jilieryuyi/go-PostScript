@@ -588,3 +588,13 @@
 - In the image-mask fixture, the explicit image matrix has a negative Y scale and composes with the page's negative Y scale. The resulting fixture orientation matches the embedded resource's pixel coordinates, so the assertion now compares the same (x,y) coordinates in embedded SVG PNG and final PNG raster.
 - No production code changed. The renderer continues to preserve source pixels and emit the image-to-device matrix.
 - **Validation:** not run in this editing environment. Run gofmt, the focused grayscale and mask tests, then the complete Go suite. Do not treat the changes as validated until the user reports the results.
+
+
+## Increment 3937 — PostScript `ashow` character spacing (2026-12-25)
+
+- Added `graphics.State.AShow` to apply an additional user-space displacement between adjacent glyphs while preserving the normal AFM advance and the current text-position state.
+- Each glyph is captured as an ordered text operation at its actual device-space origin. This keeps the same placement across raster, SVG, and PDF backends without relying on backend-specific letter-spacing interpretation.
+- Added VM `ashow` registration with numeric displacement and string validation. Operands are consumed only after the graphics state accepts the complete run.
+- Added grouped graphics and VM tests for two-axis spacing, exact second-glyph origin, final text position, unsupported-byte atomicity, and operand preservation on type errors.
+- **Validation:** source and tests committed through GitHub. This environment cannot execute gofmt or Go tests; run the focused graphics/VM/render tests and full suite on the exact main revision. No passing result is claimed.
+- **Known limitation:** raster glyph shapes remain approximate 5x7 substitutes; `widthshow`, `kshow`, vertical writing, and full PostScript string encoding behavior remain open.
