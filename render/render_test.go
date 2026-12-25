@@ -1583,3 +1583,39 @@ func TestPDFToUnicodeCMapHandlesEmptyMappings(t *testing.T) {
 		t.Fatalf("empty ToUnicode CMap must not declare an empty bfchar section: %s", cmap)
 	}
 }
+
+
+func TestPDFDifferencesSeparatesNoncontiguousEncodingChanges(t *testing.T) {
+	var encoding [256]string
+	for code := 0; code < 256; code++ {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	encoding[65] = "quoteright"
+	encoding[67] = "bullet"
+	got := pdfDifferences(encoding)
+	if got != "[ 65 /quoteright 67 /bullet ]" {
+		t.Fatalf("pdfDifferences() = %q, want separated runs", got)
+	}
+}
+
+func TestPDFDifferencesEscapesPDFNameDelimiters(t *testing.T) {
+	var encoding [256]string
+	for code := 0; code < 256; code++ {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	encoding[65] = "A/B"
+	if got := pdfDifferences(encoding); got != "[ 65 /A#2FB ]" {
+		t.Fatalf("pdfDifferences() = %q, want escaped glyph name", got)
+	}
+}
+
+func TestPDFToUnicodeCMapSplitsLargeMappingsIntoHundredEntryBlocks(t *testing.T) {
+	mapping := make(map[byte]rune, 256)
+	for code := 0; code < 256; code++ {
+		mapping[byte(code)] = rune(code)
+	}
+	cmap := string(pdfToUnicodeCMap(mapping))
+	if !strings.Contains(cmap, "100 beginbfchar") || !strings.Contains(cmap, "56 beginbfchar") {
+		t.Fatalf("ToUnicode CMap did not split 256 mappings into 100-entry blocks: %s", cmap)
+	}
+}
