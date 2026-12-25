@@ -101,7 +101,7 @@ func GlyphNameUnicode(name string) (rune, bool) {
 			return rune(value), true
 		}
 	}
-	unicodeByGlyphName := map[string]rune{
+var unicodeByGlyphName = map[string]rune{
 		"space": ' ', "exclam": '!', "quotedbl": '"', "numbersign": '#',
 		"dollar": '$', "percent": '%', "ampersand": '&', "quoteright": '\u2019',
 		"parenleft": '(', "parenright": ')', "asterisk": '*', "plus": '+',
@@ -134,6 +134,44 @@ func GlyphNameUnicode(name string) (rune, bool) {
 		"tilde": '\u02dc', "grave": '\u0060', "ring": '\u02da',
 		"ogonek": '\u02db', "caron": '\u02c7', "hungarumlaut": '\u02dd',
 		"breve": '\u02d8', "dotaccent": '\u02d9',
+		"Euro": '\u20ac', "trademark": '\u2122', "servicemark": '\u2120',
+		"minus": '\u2212', "multiply": '\u00d7', "divide": '\u00f7',
+		"notequal": '\u2260', "lessequal": '\u2264', "greaterequal": '\u2265',
+		"infinity": '\u221e', "partialdiff": '\u2202', "summation": '\u2211',
+		"product": '\u220f', "radical": '\u221a', "integral": '\u222b',
+		"approxequal": '\u2248', "Delta": '\u2206', "Omega": '\u2126',
+		"Aacute": '\u00c1', "aacute": '\u00e1', "Abreve": '\u0102', "abreve": '\u0103',
+		"Acircumflex": '\u00c2', "acircumflex": '\u00e2', "Adieresis": '\u00c4', "adieresis": '\u00e4',
+		"Agrave": '\u00c0', "agrave": '\u00e0', "Aring": '\u00c5', "aring": '\u00e5',
+		"Atilde": '\u00c3', "atilde": '\u00e3', "Cacute": '\u0106', "cacute": '\u0107',
+		"Ccaron": '\u010c', "ccaron": '\u010d', "Ccedilla": '\u00c7', "ccedilla": '\u00e7',
+		"Dcaron": '\u010e', "dcaron": '\u010f', "Eacute": '\u00c9', "eacute": '\u00e9',
+		"Ecaron": '\u011a', "ecaron": '\u011b', "Ecircumflex": '\u00ca', "ecircumflex": '\u00ea',
+		"Edieresis": '\u00cb', "edieresis": '\u00eb', "Egrave": '\u00c8', "egrave": '\u00e8',
+		"Emacron": '\u0112', "emacron": '\u0113', "Gbreve": '\u011e', "gbreve": '\u011f',
+		"Iacute": '\u00cd', "iacute": '\u00ed', "Icircumflex": '\u00ce', "icircumflex": '\u00ee',
+		"Idieresis": '\u00cf', "idieresis": '\u00ef', "Igrave": '\u00cc', "igrave": '\u00ec',
+		"Lacute": '\u0139', "lacute": '\u013a', "Lcaron": '\u013d', "lcaron": '\u013e',
+		"Nacute": '\u0143', "nacute": '\u0144', "Ncaron": '\u0147', "ncaron": '\u0148',
+		"Ntilde": '\u00d1', "ntilde": '\u00f1', "Oacute": '\u00d3', "oacute": '\u00f3',
+		"Ocircumflex": '\u00d4', "ocircumflex": '\u00f4', "Odieresis": '\u00d6', "odieresis": '\u00f6',
+		"Ograve": '\u00d2', "ograve": '\u00f2", "Otilde": '\u00d5', "otilde": '\u00f5',
+		"Racute": '\u0154', "racute": '\u0155', "Rcaron": '\u0158', "rcaron": '\u0159',
+		"Sacute": '\u015a', "sacute": '\u015b', "Scaron": '\u0160', "scaron": '\u0161',
+		"Tcaron": '\u0164', "tcaron": '\u0165', "Uacute": '\u00da', "uacute": '\u00fa',
+		"Ucircumflex": '\u00db', "ucircumflex": '\u00fb', "Udieresis": '\u00dc', "udieresis": '\u00fc',
+		"Ugrave": '\u00d9', "ugrave": '\u00f9', "Uhungarumlaut": '\u0170', "uhungarumlaut": '\u0171',
+		"Yacute": '\u00dd', "yacute": '\u00fd', "Ydieresis": '\u0178', "ydieresis": '\u00ff',
+		"Zacute": '\u0179', "zacute": '\u017a', "Zcaron": '\u017d', "zcaron": '\u017e',
+		"Alpha": '\u0391', "Beta": '\u0392', "Gamma": '\u0393', "Theta": '\u0398',
+		"Lambda": '\u039b', "Xi": '\u039e', "Pi": '\u03a0', "Sigma": '\u03a3',
+		"Upsilon": '\u03a5', "Phi": '\u03a6', "Psi": '\u03a8',
+		"alpha": '\u03b1', "beta": '\u03b2', "gamma": '\u03b3', "delta": '\u03b4',
+		"epsilon": '\u03b5', "zeta": '\u03b6', "eta": '\u03b7', "theta": '\u03b8',
+		"iota": '\u03b9', "kappa": '\u03ba', "lambda": '\u03bb', "nu": '\u03bd',
+		"xi": '\u03be', "pi": '\u03c0', "rho": '\u03c1', "sigma": '\u03c3',
+		"tau": '\u03c4', "upsilon": '\u03c5', "phi": '\u03c6', "chi": '\u03c7',
+		"psi": '\u03c8', "omega": '\u03c9',
 	}
 	r, ok := unicodeByGlyphName[name]
 	return r, ok
