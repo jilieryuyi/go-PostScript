@@ -66,6 +66,7 @@ type Subpath struct {
 // PaintOperation is an immutable vector snapshot of a completed path paint.
 type PaintOperation struct {
 	Path []Subpath
+	ClipPaths [][]Subpath
 	Stroke bool
 	Fill bool
 	StrokeColor color.RGBA
@@ -80,6 +81,7 @@ type savedGraphicsState struct {
 	strokeColor color.RGBA
 	fillColor color.RGBA
 	lineWidth float64
+	clipPaths [][]Subpath
 }
 
 // State owns the current path, transform, paint colors, and target surface.
@@ -93,6 +95,7 @@ type State struct {
 	fillColor color.RGBA
 	lineWidth float64
 	stack []savedGraphicsState
+	clipPaths [][]Subpath
 	operations []PaintOperation
 }
 
@@ -168,6 +171,7 @@ func (s *State) Save() error {
 		strokeColor: s.strokeColor,
 		fillColor: s.fillColor,
 		lineWidth: s.lineWidth,
+		clipPaths: cloneClipPaths(s.clipPaths),
 	})
 	return nil
 }
@@ -189,6 +193,7 @@ func (s *State) Restore() error {
 	s.strokeColor = saved.strokeColor
 	s.fillColor = saved.fillColor
 	s.lineWidth = saved.lineWidth
+	s.clipPaths = cloneClipPaths(saved.clipPaths)
 	return nil
 }
 
@@ -299,6 +304,7 @@ func (s *State) Operations() []PaintOperation {
 	for i, operation := range s.operations {
 		out[i] = operation
 		out[i].Path = cloneSubpaths(operation.Path)
+		out[i].ClipPaths = cloneClipPaths(operation.ClipPaths)
 	}
 	return out
 }
@@ -311,11 +317,58 @@ func cloneSubpaths(path []Subpath) []Subpath {
 	return out
 }
 
+func cloneClipPaths(paths [][]Subpath) [][]Subpath {
+	out := make([][]Subpath, len(paths))
+	for i, path := range paths {
+		out[i] = cloneSubpaths(path)
+	}
+	return out
+}
+
+// Clip intersects the current clipping region with the current path using
+// PostScript's default nonzero winding rule. The current path is preserved.
+func (s *State) Clip() error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	s.clipPaths = append(s.clipPaths, cloneSubpaths(s.path))
+	return nil
+}
+
+func (s *State) clipContains(x, y float64) bool {
+	for _, path := range s.clipPaths {
+		if !pointInPath(path, x, y) {
+			return false
+		}
+	}
+	return true
+}
+
+func pointInPath(path []Subpath, x, y float64) bool {
+	winding := 0
+	for _, subpath := range path {
+		if len(subpath.Points) < 3 {
+			continue
+		}
+		for i, a := range subpath.Points {
+			b := subpath.Points[(i+1)%len(subpath.Points)]
+			if a.Y <= y && b.Y > y {
+				cross := (b.X-a.X)*(y-a.Y) - (x-a.X)*(b.Y-a.Y)
+				if cross > 0 { winding++ }
+			} else if b.Y <= y && a.Y > y {
+				cross := (b.X-a.X)*(y-a.Y) - (x-a.X)*(b.Y-a.Y)
+				if cross < 0 { winding-- }
+			}
+		}
+	}
+	return winding != 0
+}
+
 // Stroke paints each path segment, records its vector representation, and clears the path.
 func (s *State) Stroke() error {
 	if s==nil||s.surface==nil||s.surface.RGBA()==nil{return ErrNilSurface}
 	img:=s.surface.RGBA()
-	if len(s.path) > 0 { s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth}) }
+	if len(s.path) > 0 { s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth}) }
 	for _,sub:=range s.path {
 		for i:=1;i<len(sub.Points);i++ { s.drawSegment(img.Bounds(),sub.Points[i-1],sub.Points[i]) }
 		if sub.Closed&&len(sub.Points)>1 { s.drawSegment(img.Bounds(),sub.Points[len(sub.Points)-1],sub.Points[0]) }
@@ -329,7 +382,7 @@ func (s *State) drawSegment(bounds image.Rectangle,a,b Point) {
 	dx:=absInt(x1-x0); sx:=-1; if x0<x1{sx=1}; dy:=-absInt(y1-y0); sy:=-1; if y0<y1{sy=1}; err:=dx+dy
 	radius:=int(math.Ceil(s.lineWidth/2))-1; if radius<0{radius=0}
 	for {
-		for oy:=-radius;oy<=radius;oy++ { for ox:=-radius;ox<=radius;ox++ { if ox*ox+oy*oy<=radius*radius+radius { x,y:=x0+ox,y0+oy; if image.Pt(x,y).In(bounds){img:=s.surface.RGBA();img.SetRGBA(x,y,s.strokeColor)} } } }
+		for oy:=-radius;oy<=radius;oy++ { for ox:=-radius;ox<=radius;ox++ { if ox*ox+oy*oy<=radius*radius+radius { x,y:=x0+ox,y0+oy; if image.Pt(x,y).In(bounds) && s.clipContains(float64(x)+0.5,float64(y)+0.5){img:=s.surface.RGBA();img.SetRGBA(x,y,s.strokeColor)} } } }
 		if x0==x1&&y0==y1{break}; e2:=2*err; if e2>=dy{err+=dy;x0+=sx}; if e2<=dx{err+=dx;y0+=sy}
 	}
 }
@@ -365,7 +418,7 @@ func (s *State) Fill() error {
 	}
 	if len(s.path) > 0 {
 		s.operations = append(s.operations, PaintOperation{
-			Path: cloneSubpaths(s.path), Fill: true, StrokeColor: s.strokeColor,
+			Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Fill: true, StrokeColor: s.strokeColor,
 			FillColor: s.fillColor, LineWidth: s.lineWidth,
 		})
 	}
@@ -422,7 +475,9 @@ func (s *State) Fill() error {
 					right = bounds.Max.X - 1
 				}
 				for x := left; x <= right; x++ {
-					s.surface.RGBA().SetRGBA(x, y, s.fillColor)
+					if s.clipContains(float64(x)+0.5, scan) {
+						s.surface.RGBA().SetRGBA(x, y, s.fillColor)
+					}
 				}
 			}
 			i = next
