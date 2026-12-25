@@ -1,3 +1,9 @@
+## Increment 3968 — end-to-end supplementary glyph PDF mapping (2026-12-26)
+
+- Added a PostScript-to-PDF regression that assigns `uniD83DDE00` and `eacute` to a custom Helvetica Encoding.
+- The test checks PDF Differences, UTF-16 surrogate-pair output in ToUnicode, mapping accumulation across separate text runs, and reuse of one font resource.
+- User reports the complete Go suite passed before this increment; this new regression has not yet been executed.
+
 ## Increment 3967 — supplementary glyph-name backend regression (2026-12-26)
 
 - Added a render-layer regression proving `uniD83DDE00` flows through SVG text decoding as 😀 and PDF ToUnicode CMap serialization as `<D83DDE00>`.
