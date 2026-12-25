@@ -2,14 +2,13 @@ package render
 
 import (
 	"bytes"
+	"fmt"
 	"image"
 	"image/color"
 	"image/png"
-	"fmt"
 	"strings"
 	"testing"
 )
-
 func TestRenderEPSFilledRectangle(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 10 20 30 40\nnewpath 15 25 moveto 25 25 lineto 25 35 lineto 15 35 lineto closepath 1 0 0 setrgbcolor fill\n%%EOF\n")
 	surface,info,err:=Render(source,Options{})
