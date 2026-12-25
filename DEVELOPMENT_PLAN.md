@@ -4122,7 +4122,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Exercises the same three-page PostScript document through `RenderPages`, `RenderPNGPages`, and `RenderJPEGPages`: the first two pages are explicitly delivered with `showpage`, while the third contains visible output but has no trailing `showpage`.
 - Verifies all three public raster conversion paths return exactly three pages and preserve page order/content (exact center-pixel checks for RGBA/PNG; dominant-channel checks for JPEG).
 - This closes an important conversion boundary: the last visible page must not be silently dropped merely because the producer omits a final `showpage`.
-- Test commit: 7d391405e117fbd6c5cef9c9610e0578441294c4.
+- Test commit: 349c4df1ba72b0a3515bbe99dddaa96d43482f56 (follow-up correction uses the Surface RGBA image accessor for pixel inspection).
 - The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This GitHub editing environment cannot execute Go or gofmt; the new test remains unverified here.
 - Next: continue multi-page output consistency by exercising equivalent final-page delivery through SVG and PDF, then investigate any production-level page-state or document-boundary defects exposed by those end-to-end cases.
 
