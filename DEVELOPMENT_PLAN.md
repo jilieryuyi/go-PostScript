@@ -1,3 +1,10 @@
+## Increment 3987 — guard miter-limit standard-dictionary registration
+
+- Trace the reported `undefined name: setmiterlimit` through the actual render setup: `RenderPages` uses `NewStandardOperatorRegistry`, whose checked constructor invokes `registerGraphicsOperators`; that registration table already contains the operator.
+- Add a focused VM regression that verifies the standard registry contains `setmiterlimit`, that interpreter initialization publishes it as an operator in `systemdict`, and that execution through ordinary executable-name lookup updates the attached graphics state.
+- The existing RenderPages regression exercises the same standard-registry path. If the new VM test passes while the reported render test still fails, compare the local checkout's `vm/graphics_operator.go` and `vm/operator.go` against this commit; the failure then points to a mixed/stale local source tree rather than an absent registration in current `main`.
+- Go tests have not been executed from the GitHub editing environment; validation remains pending.
+
 ## Increment 3986 — implement PostScript setmiterlimit
 
 - Add a graphics-state miter limit with the PostScript default of 10, positive finite validation, gsave/grestore persistence, and capture in each stroke paint operation.
