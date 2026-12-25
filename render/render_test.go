@@ -543,10 +543,11 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
   if !bytes.Contains(pdfBytes,[]byte(fragment)){t.Fatalf("PDF missing %q: %s",fragment,pdfBytes)}
  }
  imageMarker:=bytes.Index(pdfBytes,[]byte("/Subtype /Image"))
- streamMarker:=bytes.Index(pdfBytes[imageMarker:],[]byte("stream\\n"))
- if imageMarker<0||streamMarker<0{t.Fatalf("PDF image stream missing: %s",pdfBytes)}
- streamStart:=imageMarker+streamMarker+len("stream\\n")
- streamEndRelative:=bytes.Index(pdfBytes[streamStart:],[]byte("\\nendstream"))
+ if imageMarker<0{t.Fatalf("PDF image object missing: %s",pdfBytes)}
+ streamMarker:=bytes.Index(pdfBytes[imageMarker:],[]byte("stream\n"))
+ if streamMarker<0{t.Fatalf("PDF image stream missing: %s",pdfBytes)}
+ streamStart:=imageMarker+streamMarker+len("stream\n")
+ streamEndRelative:=bytes.Index(pdfBytes[streamStart:],[]byte("\nendstream"))
  if streamEndRelative<0{t.Fatalf("PDF image stream terminator missing")}
  reader,err:=zlib.NewReader(bytes.NewReader(pdfBytes[streamStart:streamStart+streamEndRelative]));if err!=nil{t.Fatalf("open PDF image zlib stream: %v",err)}
  decodedRGB,err:=io.ReadAll(reader);closeErr:=reader.Close();if err!=nil{t.Fatalf("decode PDF image stream: %v",err)};if closeErr!=nil{t.Fatalf("close PDF image stream: %v",closeErr)}
