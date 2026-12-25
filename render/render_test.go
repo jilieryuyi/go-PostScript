@@ -4454,3 +4454,44 @@ func TestRenderVectorBackendsMapLigatureGlyphNamesToUnicodeSequences(t *testing.
 		t.Errorf("expected one font resource for both ligature glyphs; found %d", got)
 	}
 }
+
+func TestRenderPDFKeepsLigatureToUnicodeSequencesPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /f_f_i put pop
+12 scalefont setfont
+5 45 moveto (A) show
+showpage
+/Helvetica findfont dup /Encoding get dup 65 /f_f_l put pop
+12 scalefont setfont
+5 15 moveto (A) show
+showpage
+`)
+
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with page-local ligature encodings: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+
+	pdf := output.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /f_f_i ]",
+		"/Differences [ 65 /f_f_l ]",
+		"<41> <006600660069>",
+		"<41> <00660066006C>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing page-specific ligature mapping %q", expected)
+		}
+	}
+	if got := strings.Count(pdf, "/Type /Font"); got != 2 {
+		t.Errorf("PDF font resource count = %d; want two page-local font resources", got)
+	}
+	if got := strings.Count(pdf, "/ToUnicode "); got != 2 {
+		t.Errorf("PDF ToUnicode reference count = %d; want two page-local CMaps", got)
+	}
+}
