@@ -696,3 +696,17 @@ func TestDashRasterizationHandlesSmallUniformCTMScale(t *testing.T) {
 	if got:=surface.RGBA().RGBAAt(3,4).A;got!=0{t.Fatalf("small but well-conditioned CTM was treated as singular: alpha=%d",got)}
 	if got:=surface.RGBA().RGBAAt(5,4).A;got==0{t.Fatal("second scaled user-space dash did not resume")}
 }
+
+func TestDashPathRejectsInvalidPatternsAndPhase(t *testing.T) {
+	path:=[]Subpath{{Points:[]Point{{X:0,Y:0},{X:10,Y:0}}}}
+	for _,tc:=range []struct{name string; pattern []float64; phase float64}{
+		{name:"negative",pattern:[]float64{2,-1},phase:0},
+		{name:"nan",pattern:[]float64{2,1},phase:math.NaN()},
+		{name:"infinite",pattern:[]float64{2,math.Inf(1)},phase:0},
+		{name:"all_zero",pattern:[]float64{0,0},phase:0},
+	}{
+		t.Run(tc.name,func(t *testing.T){
+			if got:=DashPath(path,tc.pattern,tc.phase,Identity());len(got)!=0{t.Fatalf("invalid dash input produced %d runs",len(got))}
+		})
+	}
+}
