@@ -16109,3 +16109,10 @@ The initial inventory note overstated the object package production-file count. 
 - Applied the metric mapping consistently to Font.StringWidth and graphics text painting. Unknown Unicode glyphs continue to use '?' metrics; unmapped glyph names remain unsupported.
 - Strengthened the existing graphics-state regression with supplementary Unicode plus Aacute, expecting a total 1223-unit advance (13.23 user units at 0.01 scale).
 - Validation of this increment is pending; the user's full-suite pass predates these changes. Repository integration did not expose a local Go test runner.
+
+## 2026-12-26 — Increment 3974: Core 14 accented metric matrix
+- User reported the complete Go suite passed after Increment 3973, validating the previous accented-glyph production change.
+- Added a table-driven regression to graphics/state_test.go. Every entry in latinAccentMetricCodes is checked against its base ASCII glyph across all twelve Core 14 font faces.
+- The test verifies that the metric lookup is consistently applied to Courier, Helvetica, and Times variants without changing raster fallback behavior or adding a test file.
+- Test commit: 658231194b5ea79020935861f7f767a84625ff66.
+- Validation of this new test is pending; the user's full-suite pass predates this test addition and the repository integration does not provide local Go execution.
