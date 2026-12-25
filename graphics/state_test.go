@@ -1509,3 +1509,44 @@ func TestFontScalePreservesCustomEncoding(t *testing.T) {
 		t.Fatalf("source font Encoding[A] changed: %q, %v", name, ok)
 	}
 }
+
+// TestShowUsesUnicodeFallbackForCustomGlyphNames protects the boundary between
+// document text semantics and the deliberately ASCII-only bitmap rasterizer.
+// Unicode-mappable glyphs retain their original encoding for vector backends,
+// while raster output uses the documented '?' placeholder and AFM advance.
+func TestShowUsesUnicodeFallbackForCustomGlyphNames(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		glyph string
+	}{
+		{name: "accented BMP glyph", glyph: "Aacute"},
+		{name: "supplementary Unicode glyph", glyph: "uniD83DDE00"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(32, 24)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			font, err := NewFont("Helvetica", Matrix{A: 0.01, D: -0.01})
+			if err != nil { t.Fatal(err) }
+			encoding := font.Encoding
+			encoding['A'] = test.glyph
+			font = font.WithEncoding(encoding)
+			if err := state.SetFont(font); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(2, 18); err != nil { t.Fatal(err) }
+			width, err := font.StringWidth([]byte("A"))
+			if err != nil { t.Fatalf("StringWidth(%q): %v", test.glyph, err) }
+			if math.Abs(width.X-5.56) > 1e-9 || width.Y != 0 {
+				t.Fatalf("fallback width = %+v; want Helvetica '?' advance (5.56, 0)", width)
+			}
+			if err := state.Show([]byte("A")); err != nil { t.Fatalf("Show(%q): %v", test.glyph, err) }
+			operations := state.TextOperations()
+			if len(operations) != 1 || operations[0].Text != "A" || !operations[0].EncodingSet || operations[0].Encoding['A'] != test.glyph {
+				t.Fatalf("text operation did not preserve original glyph mapping: %+v", operations)
+			}
+			painted := false
+			for _, value := range surface.RGBA().Pix { if value != 0 { painted = true; break } }
+			if !painted { t.Fatal("Unicode fallback did not paint the raster placeholder") }
+		})
+	}
+}
