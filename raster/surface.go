@@ -1,0 +1,111 @@
+// Package raster provides bounded raster surfaces and image encoders for
+// PostScript rendering backends.
+package raster
+
+import (
+	"errors"
+	"fmt"
+	"image"
+	"image/color"
+	"image/draw"
+	"image/jpeg"
+	"image/png"
+	"io"
+)
+
+const DefaultMaxPixels int64 = 64 * 1024 * 1024
+
+var (
+	ErrInvalidDimensions = errors.New("raster: width and height must be positive")
+	ErrImageTooLarge = errors.New("raster: image exceeds configured pixel limit")
+	ErrInvalidJPEGQuality = errors.New("raster: JPEG quality must be between 1 and 100")
+)
+
+// Surface owns a zero-origin, 8-bit RGBA raster image.
+type Surface struct {
+	image *image.RGBA
+}
+
+// NewSurface allocates a transparent surface, rejecting dimensions that exceed
+// DefaultMaxPixels before allocating memory.
+func NewSurface(width, height int) (*Surface, error) {
+	return NewSurfaceWithLimit(width, height, DefaultMaxPixels)
+}
+
+// NewSurfaceWithLimit allocates a transparent surface with an explicit pixel
+// budget. A non-positive budget is rejected.
+func NewSurfaceWithLimit(width, height int, maxPixels int64) (*Surface, error) {
+	if width <= 0 || height <= 0 || maxPixels <= 0 {
+		return nil, ErrInvalidDimensions
+	}
+	pixels := int64(width) * int64(height)
+	if pixels/int64(width) != int64(height) || pixels > maxPixels {
+		return nil, ErrImageTooLarge
+	}
+	return &Surface{image: image.NewRGBA(image.Rect(0, 0, width, height))}, nil
+}
+
+// Bounds returns the surface bounds. A nil receiver returns an empty rectangle.
+func (s *Surface) Bounds() image.Rectangle {
+	if s == nil || s.image == nil {
+		return image.Rectangle{}
+	}
+	return s.image.Bounds()
+}
+
+// RGBA exposes the backing image for standard-library drawing operations.
+// The returned image is owned by the surface and must not be used concurrently
+// with mutation or encoding without external synchronization.
+func (s *Surface) RGBA() *image.RGBA {
+	if s == nil {
+		return nil
+	}
+	return s.image
+}
+
+// Fill replaces every pixel with c.
+func (s *Surface) Fill(c color.Color) {
+	if s == nil || s.image == nil || c == nil {
+		return
+	}
+	draw.Draw(s.image, s.image.Bounds(), image.NewUniform(c), image.Point{}, draw.Src)
+}
+
+// EncodePNG writes the surface as PNG, preserving its alpha channel.
+func (s *Surface) EncodePNG(w io.Writer) error {
+	if s == nil || s.image == nil {
+		return errors.New("raster: nil surface")
+	}
+	if w == nil {
+		return errors.New("raster: nil PNG writer")
+	}
+	if err := png.Encode(w, s.image); err != nil {
+		return fmt.Errorf("raster: encode PNG: %w", err)
+	}
+	return nil
+}
+
+// EncodeJPEG writes an opaque JPEG. Transparent pixels are composited over
+// background; nil selects white. Quality must be in [1, 100].
+func (s *Surface) EncodeJPEG(w io.Writer, quality int, background color.Color) error {
+	if s == nil || s.image == nil {
+		return errors.New("raster: nil surface")
+	}
+	if w == nil {
+		return errors.New("raster: nil JPEG writer")
+	}
+	if quality < 1 || quality > 100 {
+		return ErrInvalidJPEGQuality
+	}
+	if background == nil {
+		background = color.White
+	}
+	bounds := s.image.Bounds()
+	opaque := image.NewRGBA(bounds)
+	draw.Draw(opaque, bounds, image.NewUniform(background), image.Point{}, draw.Src)
+	draw.Draw(opaque, bounds, s.image, bounds.Min, draw.Over)
+	if err := jpeg.Encode(w, opaque, &jpeg.Options{Quality: quality}); err != nil {
+		return fmt.Errorf("raster: encode JPEG: %w", err)
+	}
+	return nil
+}
