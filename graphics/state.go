@@ -83,6 +83,7 @@ type PaintOperation struct {
 	ClipPaths []ClipRegion
 	Stroke bool
 	Fill bool
+	FillRule ClipRule
 	StrokeColor color.RGBA
 	FillColor color.RGBA
 	LineWidth float64
@@ -428,15 +429,20 @@ func (s *State) RectFill(x, y, width, height float64) error {
 	return s.Fill()
 }
 
-// Fill paints all closed contours, records the vector representation, and clears the path.
-func (s *State) Fill() error {
+// Fill paints closed contours using PostScript's nonzero winding rule.
+func (s *State) Fill() error { return s.fill(ClipNonZero) }
+
+// FillEvenOdd paints closed contours using PostScript's even-odd rule.
+func (s *State) FillEvenOdd() error { return s.fill(ClipEvenOdd) }
+
+func (s *State) fill(rule ClipRule) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
 	if len(s.path) > 0 {
 		s.operations = append(s.operations, PaintOperation{
-			Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Fill: true, StrokeColor: s.strokeColor,
-			FillColor: s.fillColor, LineWidth: s.lineWidth,
+			Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Fill: true,
+			FillRule: rule, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth,
 		})
 	}
 
@@ -474,14 +480,24 @@ func (s *State) Fill() error {
 		sort.Slice(crossings, func(i, j int) bool { return crossings[i].x < crossings[j].x })
 
 		winding := 0
+		inside := false
 		for i := 0; i < len(crossings); {
 			crossingX := crossings[i].x
 			next := i
+			crossingCount := 0
 			for next < len(crossings) && crossings[next].x == crossingX {
 				winding += crossings[next].winding
+				crossingCount++
 				next++
 			}
-			if winding != 0 && next < len(crossings) {
+			if rule == ClipEvenOdd {
+				if crossingCount%2 != 0 {
+					inside = !inside
+				}
+			} else {
+				inside = winding != 0
+			}
+			if inside && next < len(crossings) {
 				nextX := crossings[next].x
 				left := int(math.Ceil(crossingX - 0.5))
 				right := int(math.Ceil(nextX-0.5)) - 1
