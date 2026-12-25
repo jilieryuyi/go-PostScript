@@ -2,7 +2,7 @@
 
 **A Go-based PS/EPS rendering and conversion engine.**
 
-go-PostScript focuses on parsing and rendering practical PostScript (PS) and Encapsulated PostScript (EPS) documents, then converting them to **JPEG, PNG, SVG, and PDF**. The project targets a standards-grounded PostScript interpreter and PS/EPS rendering/conversion engine, with explicit coverage goals for LanguageLevel 1, 2, and 3 and output support for JPEG, PNG, SVG, and PDF.
+go-PostScript focuses on parsing and rendering practical PostScript (PS) and Encapsulated PostScript (EPS) documents, then converting them to **JPEG, PNG, SVG, and PDF**. The project targets a practical PostScript rendering/conversion engine: it implements the language subset required by supported PS/EPS workloads and provides output support for JPEG, PNG, SVG, and PDF.
 
 > **Project status:** Active implementation; not yet production-ready. The immediate product priority is a usable PS/EPS-to-PNG/JPEG/PDF/SVG conversion pipeline. Implement only the PostScript language and graphics features required by practical document workloads; complete LanguageLevel 1/2/3 conformance is not a release prerequisite. Tests are written alongside features; 100% Go statement coverage is a long-term quality objective, never a gate that may block conversion work. Validation is tracked through reproducible local commands and user-reported results; hosted CI status is not used as an acceptance signal.
 
