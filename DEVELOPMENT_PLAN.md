@@ -2974,3 +2974,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added a test helper that extracts each FlateDecode image stream using its declared `/Length`, then opens it with Go's zlib reader.
 - Extended the raster-page PDF alpha test to verify decoded RGB pixel bytes for both pages and the decoded grayscale alpha bytes for the single soft mask. This checks actual stream integrity and pixel preservation, not merely dictionary counts.
 - **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the preceding revision. This increment has not yet been independently validated; GitHub Actions is triggered for the new commit.
+
+
+## Increment 3968 — native vector content across multiple PDF pages
+
+- Added `graphics.State.ResetPaintOperations` to clear completed path, text, and image snapshots at page-delivery boundaries while preserving graphics state and the global paint sequence.
+- Reworked `RenderPDF` to capture ordered paint events on each `showpage`, reset the page's event buffer and raster surface, and serialize each page independently. A trailing undelivered page is retained when it has visible pixels or recorded paint events.
+- Added a multi-page PDF writer with page-local font/image resource dictionaries, unique indirect object allocation, alpha soft masks, compressed image streams, and a complete xref table. Multi-page vector-only documents now retain native path operators instead of embedding full-page raster images.
+- Updated the multi-page integration test to verify distinct page colors and that vector-only pages contain no image XObjects.
+- **Validation:** user reports the previous revision passed `go test ./... -json -timeout=300s`. This larger implementation change is not yet independently validated; CI is required before claiming it passes.
