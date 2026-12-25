@@ -1,3 +1,13 @@
+## Increment 3979 — StandardEncoding symbols and punctuation metrics (2026-12-26)
+
+- User reported `go test ./... -json -timeout=300s` fully passing after Increment 3978; recorded as user-reported validation for HEAD `989253e347e15768992f4c834c06db488c9f8e1e`.
+- Added `core14StandardEncodingMetricAdvances` for 37 additional Unicode-mapped StandardEncoding symbols, punctuation marks, and diacritics, with exact values from all twelve Adobe Core 14 AFM files.
+- Integrated the new per-face table into `glyphNameAdvance` after the existing ligature and extended-Roman tables and before generic metric fallback.
+- Added `TestCore14StandardEncodingGlyphMetricsMatchAFM` and `TestShowUsesCore14StandardEncodingAFMAdvance`, covering 444 face/glyph combinations in each test (37 glyphs × 12 faces).
+- Existing raster fallback behavior is retained for glyphs without dedicated bitmap artwork.
+- Commits: `3a09fedfce114e1107134e2552727ba4923b325b` (metrics), `d734e332427638ea91ddcb588d35bd4933cfe82a` (tests).
+- **Validation pending:** user-reported passing tests predate this increment. The repository integration does not provide local Go test execution; run focused graphics tests and the full suite on this HEAD.
+
 ## Increment 3978 — extended Roman Core 14 AFM metrics (2026-12-26)
 
 - Added `core14ExtendedRomanMetricAdvances` in `graphics/font.go` for nine Adobe StandardEncoding extended Roman glyph names across all twelve Core 14 faces: AE, OE, ae, oe, Oslash, Lslash, germandbls, oslash, and lslash.
