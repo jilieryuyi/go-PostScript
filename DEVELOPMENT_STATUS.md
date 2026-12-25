@@ -370,3 +370,11 @@
 - Corrected the PDF transform assertion. The emitted PDF has a page device-to-page CTM followed by an image-pixel-to-device CTM; the final transform is their composition. The previous test incorrectly searched for the already-composed matrix as one standalone `cm` operand. The revised assertion checks both emitted matrices.
 - **Validation:** user reported grayscale top-left mismatch and PDF matrix assertion failure. Test assertions were updated; gofmt and focused/full Go tests have not been run in this environment.
 - **Important follow-up:** independently compare image scanline orientation with a reference interpreter and validate PDF placement in a standards-compliant reader; do not treat the updated assertions as proof of cross-renderer conformance.
+
+
+## Increment 3913 — numeric PDF transform verification (2026-12-25)
+
+- Replaced exact PDF matrix text matching with parsing of emitted `cm` lines into six numeric operands and tolerance-based checks. This handles harmless formatting differences such as signed zero and decimal formatting while preserving strict expected geometry for both the page matrix and image matrix.
+- Kept the clip-before-image-paint assertion separate so failures identify ordering versus transform errors.
+- The user's reported diagnostic still contains the older failure wording, while the current `main` test had already been updated to a newer assertion/message. This suggests the tested checkout may not contain the latest test revision; verify `git pull --ff-only origin main` before rerunning.
+- **Validation:** no Go execution in this GitHub-connected session. Focused and full tests remain pending.
