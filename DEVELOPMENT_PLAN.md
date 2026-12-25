@@ -2282,3 +2282,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add a regression test for adding a custom entry after `scalefont`; retain the existing pre-scale custom-entry preservation test.
 - [ ] Run gofmt, focused VM tests, and the full test suite on this revision.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** This addresses the reported `TestScaleFontPreservesCustomDictionaryEntries` failure and the adjacent post-scalefont extension case.
+
+
+## Increment 3892 — initial PostScript stringwidth metrics
+
+- [x] Add an explicit 8-bit fixed-advance metric implementation for the four standard Courier faces (600 glyph-space units per byte).
+- [x] Transform horizontal advances through the selected FontMatrix, including vertical component B for rotated/sheared font matrices.
+- [x] Register the PostScript `stringwidth` operator; validate string access, selected font, and metric availability before consuming the operand.
+- [x] Add graphics and interpreter tests for scaled Courier widths, empty strings, Courier variants, unsupported font metrics, and operand-stack preservation on errors.
+- [ ] Run gofmt, focused graphics/VM tests, and the full test suite on this exact main revision.
+- **Status: IMPLEMENTED FOR COURIER / OTHER STANDARD FONT METRICS PENDING / RUNTIME VALIDATION PENDING.**
