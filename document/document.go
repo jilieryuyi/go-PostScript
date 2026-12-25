@@ -1,0 +1,207 @@
+// Package document detects PostScript document containers and reads DSC metadata.
+package document
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/binary"
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"strconv"
+	"strings"
+)
+
+type Format uint8
+
+const (
+	FormatUnknown Format = iota
+	FormatPostScript
+	FormatEPS
+)
+
+func (f Format) String() string {
+	switch f {
+	case FormatPostScript:
+		return "PostScript"
+	case FormatEPS:
+		return "EPS"
+	default:
+		return "unknown"
+	}
+}
+
+var (
+	ErrUnknownFormat = errors.New("document: unknown input format")
+	ErrInvalidEPSHeader = errors.New("document: invalid DOS EPS header")
+	ErrInvalidDSC = errors.New("document: invalid DSC metadata")
+)
+
+const (
+	dosEPSMagic = uint32(0xC6D3D0C5)
+	dosEPSHeaderSize = 30
+	maxDSCLine = 1024 * 1024
+)
+
+// Box is a page rectangle in PostScript points, with an origin at the
+// lower-left corner. Coordinates are not rounded to integer points.
+type Box struct {
+	LLX float64
+	LLY float64
+	URX float64
+	URY float64
+}
+
+func (b Box) Width() float64  { return b.URX - b.LLX }
+func (b Box) Height() float64 { return b.URY - b.LLY }
+
+// Info contains the input classification and the DSC fields needed to set up
+// a page before interpreting its PostScript program.
+type Info struct {
+	Format Format
+	BoundingBox *Box
+	HiResBoundingBox *Box
+	Pages int
+	PageOrder string
+	Title string
+	Creator string
+	LanguageLevel int
+	PSOffset uint32
+	PSLength uint32
+}
+
+// Detect classifies an ASCII PostScript or EPS source, or a DOS EPS container.
+// It does not validate the complete document.
+func Detect(data []byte) Format {
+	if len(data) >= 4 && binary.LittleEndian.Uint32(data[:4]) == dosEPSMagic {
+		return FormatEPS
+	}
+	if !bytes.HasPrefix(data, []byte("%!PS")) {
+		return FormatUnknown
+	}
+	firstLine := data
+	if i := bytes.IndexByte(firstLine, '\n'); i >= 0 {
+		firstLine = firstLine[:i]
+	}
+	if bytes.Contains(firstLine, []byte("EPSF-")) {
+		return FormatEPS
+	}
+	return FormatPostScript
+}
+
+// Parse reads DSC metadata without executing the PostScript program. For DOS
+// EPS input, DSC parsing is restricted to the embedded PostScript section.
+func Parse(data []byte) (Info, error) {
+	var info Info
+	info.Format = Detect(data)
+	source := data
+	if info.Format == FormatUnknown {
+		return info, ErrUnknownFormat
+	}
+	if len(data) >= 4 && binary.LittleEndian.Uint32(data[:4]) == dosEPSMagic {
+		if len(data) < dosEPSHeaderSize {
+			return info, ErrInvalidEPSHeader
+		}
+		offset := binary.LittleEndian.Uint32(data[4:8])
+		length := binary.LittleEndian.Uint32(data[8:12])
+		end := uint64(offset) + uint64(length)
+		if offset < dosEPSHeaderSize || length == 0 || end > uint64(len(data)) {
+			return info, ErrInvalidEPSHeader
+		}
+		info.PSOffset, info.PSLength = offset, length
+		source = data[int(offset):int(end)]
+		if !bytes.HasPrefix(source, []byte("%!PS")) {
+			return info, ErrInvalidEPSHeader
+		}
+	}
+	info.Pages = 0
+	if err := parseDSC(source, &info); err != nil {
+		return info, err
+	}
+	return info, nil
+}
+
+// PageBounds returns the most precise available document bounds.
+func (i Info) PageBounds() (Box, bool) {
+	if i.HiResBoundingBox != nil {
+		return *i.HiResBoundingBox, true
+	}
+	if i.BoundingBox != nil {
+		return *i.BoundingBox, true
+	}
+	return Box{}, false
+}
+
+func parseDSC(source []byte, info *Info) error {
+	scanner := bufio.NewScanner(bytes.NewReader(source))
+	scanner.Buffer(make([]byte, 4096), maxDSCLine)
+	for scanner.Scan() {
+		line := strings.TrimSuffix(scanner.Text(), "\r")
+		if !strings.HasPrefix(line, "%%") {
+			continue
+		}
+		key, value, ok := strings.Cut(line[2:], ":")
+		if !ok {
+			continue
+		}
+		value = strings.TrimSpace(value)
+		switch key {
+		case "BoundingBox":
+			box, present, err := parseBox(value, false)
+			if err != nil { return fmt.Errorf("%w: BoundingBox: %v", ErrInvalidDSC, err) }
+			if present && info.BoundingBox == nil { info.BoundingBox = &box }
+		case "HiResBoundingBox":
+			box, present, err := parseBox(value, true)
+			if err != nil { return fmt.Errorf("%w: HiResBoundingBox: %v", ErrInvalidDSC, err) }
+			if present && info.HiResBoundingBox == nil { info.HiResBoundingBox = &box }
+		case "Pages":
+			if value != "(atend)" {
+				fields := strings.Fields(value)
+				if len(fields) == 0 { return fmt.Errorf("%w: Pages: missing count", ErrInvalidDSC) }
+				n, err := strconv.Atoi(fields[0])
+				if err != nil || n < 0 { return fmt.Errorf("%w: Pages: invalid count %q", ErrInvalidDSC, value) }
+				if info.Pages == 0 { info.Pages = n }
+			}
+		case "PageOrder":
+			if info.PageOrder == "" { info.PageOrder = value }
+		case "Title":
+			if info.Title == "" { info.Title = value }
+		case "Creator":
+			if info.Creator == "" { info.Creator = value }
+		case "LanguageLevel":
+			if info.LanguageLevel == 0 {
+				n, err := strconv.Atoi(value)
+				if err != nil || n < 1 || n > 3 { return fmt.Errorf("%w: LanguageLevel: invalid value %q", ErrInvalidDSC, value) }
+				info.LanguageLevel = n
+			}
+		}
+	}
+	if err := scanner.Err(); err != nil {
+		if errors.Is(err, bufio.ErrTooLong) { return fmt.Errorf("%w: DSC line exceeds %d bytes", ErrInvalidDSC, maxDSCLine) }
+		if !errors.Is(err, io.EOF) { return err }
+	}
+	return nil
+}
+
+func parseBox(value string, highResolution bool) (Box, bool, error) {
+	if value == "(atend)" { return Box{}, false, nil }
+	fields := strings.Fields(value)
+	if len(fields) != 4 { return Box{}, false, fmt.Errorf("expected four coordinates, got %q", value) }
+	coords := [4]float64{}
+	for i, field := range fields {
+		n, err := strconv.ParseFloat(field, 64)
+		if err != nil || math.IsNaN(n) || math.IsInf(n, 0) {
+			return Box{}, false, fmt.Errorf("invalid coordinate %q", field)
+		}
+		if !highResolution && n != math.Trunc(n) {
+			return Box{}, false, fmt.Errorf("integer BoundingBox coordinate required, got %q", field)
+		}
+		coords[i] = n
+	}
+	box := Box{LLX: coords[0], LLY: coords[1], URX: coords[2], URY: coords[3]}
+	if box.URX < box.LLX || box.URY < box.LLY {
+		return Box{}, false, fmt.Errorf("inverted rectangle %q", value)
+	}
+	return box, true, nil
+}
