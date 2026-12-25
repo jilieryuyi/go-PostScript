@@ -182,6 +182,45 @@ func TestParseDSCIgnoresBeginDataPayload(t *testing.T) {
 	}
 }
 
+func TestParseDSCLineEndings(t *testing.T) {
+	for _, ending := range []struct {
+		name string
+		value string
+	}{
+		{"LF", "\n"},
+		{"CR", "\r"},
+		{"CRLF", "\r\n"},
+	} {
+		t.Run(ending.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0" + ending.value +
+				"%%BoundingBox: 0 0 100 80" + ending.value +
+				"%%BeginData: 2 ASCII Lines" + ending.value +
+				"%%BoundingBox: 900 900 999 999" + ending.value +
+				"%%LanguageLevel: 99" + ending.value +
+				"%%Title: after data" + ending.value)
+			info, err := Parse(source)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got, ok := info.PageBounds(); !ok || got != (Box{0, 0, 100, 80}) {
+				t.Fatalf("PageBounds() = %+v, %v; data payload must be skipped", got, ok)
+			}
+			if info.Title != "after data" {
+				t.Fatalf("Title = %q, want metadata after data", info.Title)
+			}
+		})
+	}
+}
+
+func TestParseDSCRejectsIncompleteBeginDataLineCount(t *testing.T) {
+	for _, payload := range []string{"", "one", "one\r"} {
+		source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BeginData: 2 ASCII Lines\n" + payload)
+		if _, err := Parse(source); !errors.Is(err, ErrInvalidDSC) {
+			t.Errorf("Parse with payload %q error = %v, want ErrInvalidDSC", payload, err)
+		}
+	}
+}
+
 func TestParseDSCRejectsInvalidBeginDataDeclaration(t *testing.T) {
 	tests := []string{"", "-1 Binary Bytes", "nope ASCII Lines", "999 Binary Bytes", "1 Unknown Bytes", "1 ASCII Lines extra", "1 ASCII Binary Bytes", "1 Bytes Lines", "1 Hexadecimal Hex"}
 	for _, declaration := range tests {
