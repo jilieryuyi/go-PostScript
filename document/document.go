@@ -60,12 +60,6 @@ type Box struct {
 func (b Box) Width() float64  { return b.URX - b.LLX }
 func (b Box) Height() float64 { return b.URY - b.LLY }
 
-// RasterSize is an output image size in pixels.
-type RasterSize struct {
-	Width  int
-	Height int
-}
-
 // Info contains the input classification and the DSC fields needed to set up
 // a page before interpreting its PostScript program.
 type Info struct {
