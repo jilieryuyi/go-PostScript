@@ -154,6 +154,30 @@ func Core14BaseFont(name string) (string, bool) {
 		"Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique",
 		"Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic":
 		return name, true
+	case "NimbusSans-Regular":
+		return "Helvetica", true
+	case "NimbusSans-Bold":
+		return "Helvetica-Bold", true
+	case "NimbusSans-Italic":
+		return "Helvetica-Oblique", true
+	case "NimbusSans-BoldItalic":
+		return "Helvetica-BoldOblique", true
+	case "NimbusRoman-Regular":
+		return "Times-Roman", true
+	case "NimbusRoman-Bold":
+		return "Times-Bold", true
+	case "NimbusRoman-Italic":
+		return "Times-Italic", true
+	case "NimbusRoman-BoldItalic":
+		return "Times-BoldItalic", true
+	case "NimbusMonoPS-Regular":
+		return "Courier", true
+	case "NimbusMonoPS-Bold":
+		return "Courier-Bold", true
+	case "NimbusMonoPS-Italic":
+		return "Courier-Oblique", true
+	case "NimbusMonoPS-BoldItalic":
+		return "Courier-BoldOblique", true
 	case "Arial", "ArialMT":
 		return "Helvetica", true
 	case "Arial-Bold", "Arial-BoldMT":
