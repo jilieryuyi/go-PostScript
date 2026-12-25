@@ -8,7 +8,7 @@ PostScript dash lengths and phase are expressed in user-space units. The path mo
 
 ## Implementation
 
-- During raster dash splitting, invert the linear part of the active CTM at stroke time.
+- During raster dash splitting, invert the scale-normalized linear part of the active CTM at stroke time; the relative determinant test distinguishes ill-conditioned transforms from small but well-conditioned uniform scales.
 - Map each device-space segment vector through that inverse to obtain its user-space traversal length.
 - Consume the dash pattern and phase in user-space distance.
 - Interpolate each dash boundary along the original device-space segment using the corresponding user-distance fraction, preserving the device-space path geometry.
@@ -19,6 +19,7 @@ PostScript dash lengths and phase are expressed in user-space units. The path mo
 Added to `graphics/state_test.go`:
 - `TestDashRasterizationUsesUserSpaceUnderNonUniformCTM`
 - `TestDashRasterizationUsesInverseShearMetric`
+- `TestDashRasterizationHandlesSmallUniformCTMScale`
 
 ## Known limitations
 
