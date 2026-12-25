@@ -1,3 +1,11 @@
+## Increment 4140 — post-repair lexical integrity audit (2026-12-26)
+
+- **Status:** AUDITED — scanned the complete current `render/render_test.go` after Increment 4139.
+- **Evidence:** current blob `02d97ab852c6b9d1122eeb6319ea666311094ada`; 342,749 bytes. A Go-aware lexical scan found no unterminated interpreted/raw/rune literals, unterminated comments, mismatched delimiters, or unclosed `()[]{}`. The orphaned fixture continuation previously found in Increment 4139 is no longer present.
+- **CI:** run `51853008318` / job `160310035613` remains `queued`; no runner has started and no Go test result is available.
+- **Validation boundary:** lexical scan only, not a Go parser/compiler. Do not mark the package or suite passing until `go test` or CI completes.
+- **Next:** wait for an actual CI result or the user's local compiler diagnostic; if compilation succeeds, resume vector text-matrix behavior coverage.
+
 ## Increment 4139 — repair orphaned reflected FontMatrix fixture continuation (2026-12-26)
 
 - **Status:** IMPLEMENTED — restored the complete `source := []byte(...)` declaration in `TestRenderVectorBackendsComposeReflectedShearedFontMatrix`.
