@@ -109,7 +109,7 @@ type State struct {
 	fillColor color.RGBA
 	lineWidth float64
 	stack []savedGraphicsState
-	clipPaths [][]Subpath
+	clipPaths []ClipRegion
 	operations []PaintOperation
 }
 
