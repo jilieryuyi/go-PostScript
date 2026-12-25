@@ -513,7 +513,7 @@ func DashPath(path []Subpath, pattern []float64, phase float64, ctm Matrix) []Su
 func dashSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm Matrix) []Subpath {
 	if len(sub.Points) < 2 || len(dashArray) == 0 { return nil }
 	pattern := append([]float64(nil), dashArray...)
-	if len(pattern)%2 == 1 { pattern = append(pattern, s.dashArray...) }
+	if len(pattern)%2 == 1 { pattern = append(pattern, dashArray...) }
 	var total float64
 	for _, value := range pattern { total += value }
 	if total <= 0 || !finite(total) { return nil }
