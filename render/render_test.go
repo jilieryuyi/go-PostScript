@@ -440,6 +440,52 @@ func TestRenderPDFMultipageXrefOffsetsPointToObjects(t *testing.T) {
 	}
 }
 
+func decodePDFFlateImageStreams(t *testing.T, pdf []byte, colorSpace string) [][]byte {
+	t.Helper()
+	marker := []byte("/ColorSpace " + colorSpace)
+	var decoded [][]byte
+	for searchFrom := 0; ; {
+		relative := bytes.Index(pdf[searchFrom:], marker)
+		if relative < 0 {
+			break
+		}
+		dictAt := searchFrom + relative
+		streamMarker := []byte("stream\n")
+		streamRelative := bytes.Index(pdf[dictAt:], streamMarker)
+		if streamRelative < 0 {
+			t.Fatalf("%s image object has no stream", colorSpace)
+		}
+		streamAt := dictAt + streamRelative + len(streamMarker)
+		dictionary := string(pdf[dictAt:streamAt])
+		lengthAt := strings.Index(dictionary, "/Length ")
+		if lengthAt < 0 {
+			t.Fatalf("%s image object has no /Length", colorSpace)
+		}
+		var compressedLength int
+		if _, err := fmt.Sscanf(dictionary[lengthAt:], "/Length %d", &compressedLength); err != nil {
+			t.Fatalf("parse %s image stream length: %v", colorSpace, err)
+		}
+		if compressedLength < 0 || streamAt+compressedLength > len(pdf) {
+			t.Fatalf("%s image stream length %d exceeds PDF bounds", colorSpace, compressedLength)
+		}
+		reader, err := zlib.NewReader(bytes.NewReader(pdf[streamAt : streamAt+compressedLength]))
+		if err != nil {
+			t.Fatalf("open %s image FlateDecode stream: %v", colorSpace, err)
+		}
+		data, readErr := io.ReadAll(reader)
+		closeErr := reader.Close()
+		if readErr != nil {
+			t.Fatalf("decode %s image stream: %v", colorSpace, readErr)
+		}
+		if closeErr != nil {
+			t.Fatalf("close %s image stream: %v", colorSpace, closeErr)
+		}
+		decoded = append(decoded, data)
+		searchFrom = streamAt + compressedLength
+	}
+	return decoded
+}
+
 func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	first, err := raster.NewSurface(2, 2)
 	if err != nil {
@@ -470,6 +516,23 @@ func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	}
 	if got := strings.Count(string(pdf), "/ColorSpace /DeviceGray"); got != 1 {
 		t.Fatalf("soft-mask image objects = %d; want 1", got)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 {
+		t.Fatalf("decoded RGB image streams = %d; want 2", len(rgbStreams))
+	}
+	if got, want := rgbStreams[0], []byte{255, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}; !bytes.Equal(got, want) {
+		t.Fatalf("first RGB image pixels = %v; want %v", got, want)
+	}
+	if got, want := rgbStreams[1], []byte{0, 0, 255, 0, 0, 255, 0, 0, 255, 0, 0, 255}; !bytes.Equal(got, want) {
+		t.Fatalf("second RGB image pixels = %v; want %v", got, want)
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 1 {
+		t.Fatalf("decoded soft-mask streams = %d; want 1", len(maskStreams))
+	}
+	if got, want := maskStreams[0], []byte{128, 0, 0, 0}; !bytes.Equal(got, want) {
+		t.Fatalf("decoded alpha mask = %v; want %v", got, want)
 	}
 }
 
