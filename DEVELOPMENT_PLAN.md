@@ -5018,3 +5018,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: `125b24e4f4bd5c102fa1cf89b64b368a5cc40f37` (lexical delimiter fix) and `1e257849a0bd1ec0971948f17eb48bea5a1b27e1` (regression).
 - Validation: user's full-suite pass applies to Increment 4096. Increment 4097 source and test are committed but not executed here; run gofmt and the focused resource test, then the full suite.
 - Next: audit duplicate dictionary keys and strict parsing of integer indirect references, especially stream `/Length` and resource references.
+
+
+## PDF soft-mask resource validation follow-up
+
+- Tightened the PDF resource validator so every referenced soft-mask image must declare exactly one top-level /Type key and its value must be /XObject, matching the image XObject contract already enforced for ordinary image resources.
+- Added regressions rejecting both a duplicate top-level /Type key and an incorrect /Type value on a soft-mask object. The fixture continues to cover a valid soft-mask image.
+- This closes a validation asymmetry: the soft-mask path previously checked /Subtype /Image, color space, dimensions, bit depth, filter, and stream length, but did not validate the required XObject type or reject duplicate type keys.
+- Validation status: source and test changes are committed directly to main; this GitHub editing environment cannot execute gofmt, go test, or go vet. The latest user-reported full-suite pass is a pre-change baseline, not validation of this increment. Run gofmt -w render/pdf.go render/render_test.go, go test ./render -run TestValidatePDFResourceObjectTypes -count=1, then go test ./... -json -timeout=300s.
+- Next: continue auditing PDF resource references for type-specific invariants, prioritizing strict validation of soft-mask dimensions and image dictionary metadata without rejecting valid PDF serialization variants.
