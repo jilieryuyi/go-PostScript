@@ -6144,6 +6144,34 @@ func TestPDFGrayImageSoftMaskPreservesSingleChannelSamples(t *testing.T) {
 // own color space and samples.
 // TestValidatePDFImageResourcesRejectsUnknownColorSpace prevents invalid
 // internal color-space values from being silently serialized as DeviceRGB.
+// TestBuildPDFWithFontResourcesRejectsInvalidImageResources keeps the
+// single-page PDF serializer from bypassing the shared image validation rules.
+func TestBuildPDFWithFontResourcesRejectsInvalidImageResources(t *testing.T) {
+	valid := pdfImageResource{
+		Name: "Im1", Width: 1, Height: 1,
+		RGB: []byte{0x11, 0x22, 0x33},
+		ColorSpace: graphics.ImageColorSpaceRGB,
+	}
+	tests := []struct {
+		name    string
+		images  []pdfImageResource
+		content []byte
+	}{
+		{name: "unknown color space", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{1, 2, 3}}}, content: []byte("/Im1 Do")},
+		{name: "short RGB samples", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{1, 2}, ColorSpace: graphics.ImageColorSpaceRGB}}, content: []byte("/Im1 Do")},
+		{name: "unresolved image reference", images: []pdfImageResource{valid}, content: []byte("/Im2 Do")},
+		{name: "duplicate resource names", images: []pdfImageResource{valid, valid}, content: []byte("/Im1 Do")},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			pdf := buildPDFWithFontResources(test.content, 10, 10, nil, test.images)
+			if len(pdf) != 0 {
+				t.Fatalf("invalid image resources produced %d PDF bytes", len(pdf))
+			}
+		})
+	}
+}
+
 func TestValidatePDFImageResourcesRejectsUnknownColorSpace(t *testing.T) {
 	resource := pdfImageResource{
 		Name: "Im1", Width: 1, Height: 1,
