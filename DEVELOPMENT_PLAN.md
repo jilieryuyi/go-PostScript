@@ -2448,3 +2448,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused tests, and the full Go suite on this revision.
 - **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** Colorimage, procedure sources, imagemask, and SVG/PDF image serialization remain open.
 - **Next:** add colorimage and vector image serialization.
+
+
+## Increment 3906 — interleaved RGB `colorimage`
+
+- [x] Generalize raster image sampling to one-channel grayscale and three-channel RGB.
+- [x] Add `colorimage` for interleaved 8-bit RGB string sources using `multi=false` and `ncomp=3`.
+- [x] Validate operand kinds, dimensions, bit depth, component count, data length, and unsupported multi-source mode without consuming operands on failure.
+- [x] Add graphics, VM, and EPS-to-PNG/JPEG integration regressions.
+- [ ] Run gofmt, focused tests, and the full Go suite on this revision.
+- **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** Procedure-backed sources, multi-source mode, non-8-bit RGB, and SVG/PDF image serialization remain open.
+- **Next:** support procedure-backed image sources and begin vector image serialization.
