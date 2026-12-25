@@ -263,6 +263,11 @@ func RenderPNGPages(data []byte, options Options) ([][]byte, document.Info, erro
 // JPEG byte slice per page. A nil background selects opaque white for
 // transparent source pixels.
 func RenderJPEGPages(data []byte, quality int, background color.Color, options Options) ([][]byte, document.Info, error) {
+	// Reject invalid encoder settings before parsing or executing potentially
+	// expensive PostScript input.
+	if quality < 1 || quality > 100 {
+		return nil, document.Info{}, raster.ErrInvalidJPEGQuality
+	}
 	if background == nil {
 		background = color.White
 	}
