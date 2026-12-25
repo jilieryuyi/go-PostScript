@@ -769,7 +769,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	for _, page := range resources {
 		fontNames := make(map[string]struct{}, len(page.fonts))
 		for _, font := range page.fonts {
-			if font.name == "" || strings.ContainsAny(font.name, "()<>[]{}/%#") {
+			if !validPDFImageResourceName(font.name) {
 				return ErrInvalidOptions
 			}
 			if _, exists := fontNames[font.name]; exists {
