@@ -546,7 +546,7 @@ func parsePDFPageKidsArray(body []byte, start int) ([]int, error) {
 				continue
 			}
 			if body[index] == '%' {
-				for index < len(body) && body[index] != '\\r' && body[index] != '\\n' {
+				for index < len(body) && body[index] != '\r' && body[index] != '\n' {
 					index++
 				}
 				continue
