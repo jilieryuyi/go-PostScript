@@ -1144,3 +1144,12 @@ The initial inventory note overstated the object package production-file count. 
 - Lexer, Object, Parser, and VM exact `100.0%` statement coverage remains unverified; no current package profiles/totals are available.
 - No Go source/test changes or additional test files. Next: obtain four current profiles, close only measured gaps in existing tests, then run Tier-1 fuzz after all four coverage gates pass. CI ignored.
 - **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ PENDING.**
+
+
+## Increment 3795 — source inventory and regression checkpoint (2026-12-25)
+- Live `main` at start: `a96fbee842def6564fd194f0eed9f3ed2eb92199`.
+- User reports `go test ./... -json -timeout=300s` passed all tests; not independently reproduced in this runtime.
+- Re-inspected Lexer, Object, Parser, and VM core source inventory; recursive tree contains 2,920 entries and is not truncated. No tracked `.cover`, `.prof`, or `.out` coverage profiles are available.
+- Existing consolidated test-file layout retained; no Go source/test edits and no new test files.
+- Next: obtain current package profiles, target only measured uncovered statements in existing tests, and run Tier-1 fuzz only after all four packages reach exactly 100.0%. CI ignored.
+- **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ PENDING.**
