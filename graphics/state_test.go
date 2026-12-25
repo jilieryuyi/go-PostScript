@@ -902,6 +902,40 @@ func TestDashPathPreservesSubPicometerNativeDashIntervals(t *testing.T) {
 	}
 }
 
+func TestDashPathPreservesSubPicometerNativeSegments(t *testing.T) {
+	const length = 5e-13
+	start := Point{}
+	end := Point{X: length}
+	paths := []Subpath{
+		{
+			Points: []Point{start, end},
+			Segments: []PathSegment{{Command: PathSegmentLine, End: end}},
+		},
+		{
+			Points: []Point{start, end},
+			Segments: []PathSegment{{
+				Command: PathSegmentCubic,
+				Control1: Point{X: length / 3},
+				Control2: Point{X: 2 * length / 3},
+				End: end,
+			}},
+		},
+	}
+
+	for i, path := range paths {
+		runs := DashPath([]Subpath{path}, []float64{1e-9, 1e-9}, 0, Identity())
+		if len(runs) != 1 {
+			t.Fatalf("path %d produced %d runs; want one retained segment: %+v", i, len(runs), runs)
+		}
+		if len(runs[0].Segments) != 1 || runs[0].Segments[0].Command != path.Segments[0].Command {
+			t.Fatalf("path %d segment was not preserved: %+v", i, runs[0].Segments)
+		}
+		if runs[0].Points[0] != start || runs[0].Segments[0].End != end {
+			t.Fatalf("path %d endpoints = %+v..%+v; want %+v..%+v", i, runs[0].Points[0], runs[0].Segments[0].End, start, end)
+		}
+	}
+}
+
 func TestDashPathPreservesSubNanometerNativeCubic(t *testing.T) {
 	const length = 5e-11
 	start := Point{}
