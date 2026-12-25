@@ -2,7 +2,7 @@
 
 - Added an end-to-end SVG/PDF regression combining a non-orthogonal FontMatrix, non-uniform scale, nonzero FontMatrix translation, and a sheared/non-uniform user CTM.
 - The test parses all six serialized text-matrix components in each backend and checks the composed glyph basis and page-flipped origin.
-- Expected composition: CTM `[2 0.5 0.25 3 4 6]` multiplied by the scaled FontMatrix `[0.01 0.002 0.003 0.01 0.02 0.03]`; glyph origin is (29.047, 28.9) in vector page coordinates.
+- Expected composition: CTM `[2 0.5 0.25 3 4 6]` multiplied by the scaled FontMatrix `[0.01 0.002 0.003 0.01 0.02 0.03]`; glyph origin is (29.0475, 28.9) in vector page coordinates.
 - Test commit: `6f2598f5be763e1b3d462d662e6f404bb7631f5c`.
 - Validation: user reports the full suite passed on the prior main HEAD `eaddc46e601a95dddaf9028f19fad4e681bc3e7f`; this new test has not yet been run.
 - Next: verify the composed matrix test, then add coverage for negative scale/reflection and ensure glyph advance/origin semantics remain consistent across show/ashow.
