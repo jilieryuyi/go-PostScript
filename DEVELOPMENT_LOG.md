@@ -15883,3 +15883,9 @@ The initial inventory note overstated the object package production-file count. 
 - Reused renderWithState and Graphics State paint snapshots; emitted native PDF m/l/h/f*/S operators and RGB colors, mapping device pixels back to original PostScript page-point dimensions.
 - Added integration tests for PDF structure, vector path content, page MediaBox, and nil writer rejection.
 - Validation pending: the user's reported all-tests-passed result predates this increment. This GitHub-only editing session did not execute gofmt, go test, or an independent PDF reader.
+
+
+## 2026-12-25 — Increment 3851: PDF page transform and stroke scaling
+- Changed PDF content generation to emit a page CTM and retain path coordinates in device space. The CTM now scales paths and stroke widths consistently, including non-uniform output dimensions.
+- Added an end-to-end EPS/PDF regression test using explicit output width/height and a non-default stroke width.
+- Validation remains pending for this exact main HEAD; no local Go runtime or independent PDF renderer was available in this session.
