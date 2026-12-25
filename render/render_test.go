@@ -2702,7 +2702,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		"<< /Length 0 >>\nstream\n\nendstream",
 		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>",
 		"<< /Type /ExtGState /ca 1 /CA 1 >>",
-		"<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB >>\nstream\n\nendstream",
+		"<< /Type /XObject /Subtype /Image /ColorSpace /DeviceRGB /SMask 8 0 R >>\nstream\n\nendstream",
 		"<< /Type /XObject /Subtype /Image /ColorSpace /DeviceGray >>\nstream\n\nendstream",
 	}
 	offsets := make([]int, len(objects)+1)
@@ -2711,7 +2711,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		offsets[number] = output.Len()
 		fmt.Fprintf(&output, "%d 0 obj\n%s\nendobj\n", number, body)
 	}
-	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 5}}, alphas: []pdfAlphaReference{{object: 6}}, images: []pdfImageResource{{ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
+	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{name: "F1", object: 5}}, alphas: []pdfAlphaReference{{value: 128, object: 6}}, images: []pdfImageResource{{Name: "Im1", ObjectNumber: 7, SoftMaskObjectNumber: 8}}}}
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, output.Len()); err != nil {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
