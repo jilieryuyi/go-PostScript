@@ -1408,3 +1408,49 @@ func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	assertMatrix(matrices[0], [6]float64{1, 0, 0, -1, 0, 2}, "page")
 	assertMatrix(matrices[1], [6]float64{0, -2, -2, 0, 2, 2}, "image")
 }
+
+// Spaced text is recorded per glyph by the graphics state. Both vector
+// backends must serialize those origins rather than collapsing the run and
+// losing the PostScript character displacement.
+func TestRenderVectorBackendsPreserveAShowGlyphOrigins(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont 10 20 moveto 2 2 (AB) ashow\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Count(svg, "<text ") != 2 {
+		t.Fatalf("SVG text element count = %d; want one per glyph: %s", strings.Count(svg, "<text "), svg)
+	}
+	for _, fragment := range []string{
+		">A</text>",
+		">B</text>",
+		"matrix(0.010000 0.000000 -0.000000 0.010000 10.000000 80.000000)",
+		"matrix(0.010000 0.000000 -0.000000 0.010000 18.670000 78.000000)",
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG spaced text missing %q: %s", fragment, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Count(pdf, "BT\n/F1 1000 Tf") != 2 {
+		t.Fatalf("PDF text object count = %d; want one per glyph: %s", strings.Count(pdf, "BT\n/F1 1000 Tf"), pdf)
+	}
+	for _, fragment := range []string{
+		"<41> Tj",
+		"<42> Tj",
+		"10.000000 80.000000 Tm",
+		"18.670000 78.000000 Tm",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF spaced text missing %q: %s", fragment, pdf)
+		}
+	}
+}
+
