@@ -1,3 +1,11 @@
+## Increment 3954 — PDF .notdef text-byte handling (2026-12-25)
+
+- PDF text serialization now accepts bytes that resolve to .notdef in the active StandardEncoding or custom encoding. The bytes remain in the PDF text-show string, allowing the selected Type 1 font to apply its normal missing-glyph behavior.
+- Such bytes are excluded from the ToUnicode map; mapped glyph bytes retain their Unicode extraction mappings.
+- Empty ToUnicode maps no longer allocate/emit empty CMap streams.
+- Added a regression covering a NUL/.notdef byte followed by a mapped A, checking original byte preservation and the absence of an invented Unicode mapping.
+- The user-reported full-suite pass predates this increment. No Go test execution was available in this GitHub editing session; runtime validation is pending.
+
 ## Build fix — PDF font resource struct declaration (2026-12-25)
 
 - Fixed the compile error reported by the user: the BaseFont and Encoding fields in pdfFontResource had been joined on one line without a separator. Restored them as separate Go struct fields.
