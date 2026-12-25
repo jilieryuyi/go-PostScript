@@ -2289,7 +2289,7 @@ func TestRenderVectorBackendsPreserveTextAcrossNestedGraphicsStateRestore(t *tes
 /Helvetica findfont 10 scalefont setfont
 5 20 moveto
 gsave
-2 0 scale
+2 2 scale
 gsave
 [1 0.5 0.25 3 10 -4] setmatrix
 (A) show
