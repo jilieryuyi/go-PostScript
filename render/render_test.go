@@ -9671,19 +9671,19 @@ func TestBuildVectorPagesPDFKeepsDifferentSoftMasksSeparate(t *testing.T) {
 
 
 func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0\\n" +
-		"%%Pages: 2\\n" +
-		"%%BoundingBox: 0 0 130 100\\n" +
-		"%%EndComments\\n" +
-		"%%Page: 1 1\\n" +
-		"%%PageBoundingBox: 10 20 40 60\\n" +
-		"newpath 10 20 moveto 40 20 lineto stroke\\n" +
-		"showpage\\n" +
-		"%%Page: 2 2\\n" +
-		"%%PageBoundingBox: 50 10 130 30\\n" +
-		"newpath 50 10 moveto 130 10 lineto stroke\\n" +
-		"showpage\\n" +
-		"%%EOF\\n")
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 130 100\n" +
+		"%%EndComments\n" +
+		"%%Page: 1 1\n" +
+		"%%PageBoundingBox: 10 20 40 60\n" +
+		"newpath 10 20 moveto 40 20 lineto stroke\n" +
+		"showpage\n" +
+		"%%Page: 2 2\n" +
+		"%%PageBoundingBox: 50 10 130 30\n" +
+		"newpath 50 10 moveto 130 10 lineto stroke\n" +
+		"showpage\n" +
+		"%%EOF\n")
 	pages, info, err := RenderSVGPages(source, Options{})
 	if err != nil {
 		t.Fatalf("RenderSVGPages: %v", err)
