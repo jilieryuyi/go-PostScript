@@ -718,6 +718,27 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	countPDFDictionaryKeys := func(body []byte, key string) int {
 		count := 0
 		depth, arrayDepth := 0, 0
+		// extractPDFDictionary returns the contents between the enclosing
+		// delimiters. Treat such a fragment as the dictionary's top level,
+		// while ordinary indirect-object bodies begin with an explicit <<.
+		first := 0
+		for first < len(body) {
+			if body[first] == 0 || body[first] == '\t' || body[first] == '\n' ||
+				body[first] == '\f' || body[first] == '\r' || body[first] == ' ' {
+				first++
+				continue
+			}
+			if body[first] == '%' {
+				for first < len(body) && body[first] != '\n' && body[first] != '\r' {
+					first++
+				}
+				continue
+			}
+			break
+		}
+		if first+1 >= len(body) || body[first] != '<' || body[first+1] != '<' {
+			depth = 1
+		}
 		expectingKey := true
 		for index := 0; index < len(body); {
 			switch body[index] {
