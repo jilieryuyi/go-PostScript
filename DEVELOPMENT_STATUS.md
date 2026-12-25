@@ -1,3 +1,10 @@
+## Increment 4039 — explicit dimensions across multipage output backends (2026-12-26)
+
+- Added `TestMultiPageBackendsPreserveExplicitRasterDimensions` to exercise a three-page document with two `showpage` deliveries and a final undelivered page.
+- Covers `RenderPages`, `RenderPNGPages`, `RenderJPEGPages`, `RenderSVGPages`, and `RenderPDF` with explicit 16x8 raster dimensions.
+- Checks raster/PNG/JPEG dimensions, SVG dimensions and XML well-formedness, PDF page count, and preservation of the source 8x8 physical MediaBox.
+- Regression source and implementation were inspected on `main`; Go tests were not run because the container has Go 1.23.2 but no DNS/network access to clone the repository. Validation pending.
+
 ## Increment 4038 — curved cubic arc-distance inversion round trips (2026-12-26)
 
 - Added `TestCubicParameterAtLengthRoundTripsCurvedArcDistances` to validate the full arc-length/inverse-parameter pipeline on a genuinely curved cubic under a non-uniform, sheared CTM metric.
