@@ -1,3 +1,15 @@
+## 2026-12-26 — Increment 4100 verification
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4100; its status is now recorded as verified.
+
+## 2026-12-26 — Increment 4101: enforce page dictionary key cardinality
+
+- Added executable-token counting for page dictionaries, respecting literal strings and comments.
+- Require exactly one `/Contents` and `/Resources` key; `/Font`, `/ExtGState`, and `/XObject` must each appear exactly once when the corresponding declared resource list is non-empty and must be absent otherwise.
+- Added regressions for duplicate `/Contents` and `/Resources` keys.
+- Commits: `362bca18d19fd21711fafc890760c6791f38452c` (validator), `8db11a4605746d2838edb183393c07c160da414f` (tests).
+- Validation pending: gofmt, focused PDF resource tests, and `go test ./... -json -timeout=300s` on this exact revision.
+
 ## 2026-12-26 — Increment 4100: reject duplicate page resource names
 
 - Added validation that rejects duplicate font names, duplicate alpha-derived ExtGState names, and duplicate image names in each page's resource slices.
