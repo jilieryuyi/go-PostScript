@@ -3508,3 +3508,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This increment adds integration coverage without changing production behavior.
 - Validation: user-reported full-suite success applies to the state before this increment. Run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsPreserveFontMatrixTranslation -count=1, then go test ./... -json -timeout=300s. GitHub editing connection cannot run Go tests.
 - Next: continue testing practical font dictionary mutation and per-page Encoding snapshots across the vector and raster outputs.
+
+## Increment 3997 — verify SVG page-local custom font Encoding snapshots
+
+- The user reports `go test ./... -json -timeout=300s` passes after Increment 3996, including the translated FontMatrix integration fixture.
+- Add a two-page PostScript integration fixture that mutates the shared Helvetica Encoding from Aacute on the first page to Aring on the second page.
+- Assert RenderSVGPages returns two well-formed SVG documents, with Á retained on page one and Å on page two, and no cross-page glyph leakage.
+- This complements the existing PDF page-local Differences/ToUnicode integration test and checks the SVG TextOperation snapshot independently.
+- Validation: GitHub editing connection cannot run Go tests. Run gofmt -w render/render_test.go, go test ./render -run TestRenderSVGPagesKeepsCustomFontEncodingPageLocal -count=1, then go test ./... -json -timeout=300s.
+- Next: investigate shared font dictionary mutation semantics across findfont/copy/scalefont and verify raster and SVG outputs retain immutable page-local font state.
