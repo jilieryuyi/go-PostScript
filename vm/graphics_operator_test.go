@@ -839,6 +839,54 @@ func TestSetCMYKColorOperatorFromSource(t *testing.T) {
 	}
 }
 
+func TestSetCMYKColorRangeCheckPrecedesGraphicsStateLookup(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []object.Object{
+		{Kind: object.RealKind, Value: 0.0},
+		{Kind: object.RealKind, Value: 0.0},
+		{Kind: object.RealKind, Value: 0.0},
+		{Kind: object.RealKind, Value: 1.5},
+	} {
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	err = NewStandardOperatorRegistry().Execute("setcmykcolor", context)
+	if !errors.Is(err, ErrRangeCheck) {
+		t.Fatalf("setcmykcolor error = %v, want %v", err, ErrRangeCheck)
+	}
+	if got := context.OperandStack.Len(); got != 4 {
+		t.Fatalf("rangecheck consumed operands: depth = %d, want 4", got)
+	}
+}
+
+func TestSetCMYKColorValidOperandsRequireGraphicsState(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []object.Object{
+		{Kind: object.RealKind, Value: 0.0},
+		{Kind: object.RealKind, Value: 0.0},
+		{Kind: object.RealKind, Value: 0.0},
+		{Kind: object.RealKind, Value: 1.0},
+	} {
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	err = NewStandardOperatorRegistry().Execute("setcmykcolor", context)
+	if err == nil || errors.Is(err, ErrRangeCheck) || errors.Is(err, ErrTypeCheck) {
+		t.Fatalf("setcmykcolor error = %v, want missing graphics state error", err)
+	}
+	if got := context.OperandStack.Len(); got != 4 {
+		t.Fatalf("graphics-state error consumed operands: depth = %d, want 4", got)
+	}
+}
+
 func TestSetCMYKColorOperatorPreservesOperandsOnFailure(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
 	for _, test := range []struct {
