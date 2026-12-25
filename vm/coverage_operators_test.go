@@ -1266,6 +1266,9 @@ func TestInterpreterRestoresSystemDictionarySaveTokenAfterClearingDictionaryStac
 	if err != nil {
 		t.Fatal(err)
 	}
+	if available := context.SystemDictionary.Capacity() - context.SystemDictionary.Len(); available < 1024 {
+		t.Fatalf("systemdict has %d spare entries, want at least 1024 for persistent document prolog definitions", available)
+	}
 	program := &object.Program{Objects: []object.Object{
 		{Kind: object.NameKind, Value: "systemdict", Executable: true},
 		{Kind: object.NameKind, Value: "begin", Executable: true},
