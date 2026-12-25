@@ -2509,3 +2509,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt and go test ./render -count=1, then go test ./... -json -timeout=300s on this revision.
 - **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user reported the full suite passed on Increment 3909. Increment 3910 adds PDF resource/xref, clipping, and transform checks; those new tests have not yet been run.
 - **Next priority:** after validation, implement PostScript imagemask as a transparent image-mask paint, retaining its polarity, fill color, clip snapshot, and paint sequence across raster/SVG/PDF outputs.
+
+
+## Increment 3911 — repair image-rendering regression fixtures
+
+- [x] Investigate grayscale PNG top-left pixel regression: the second vector stroke in the fixture overlapped the image after it was painted, so the expected white sample was invalid for the intended image-pixel assertion.
+- [x] Move the two vector strokes outside the 2×2 EPS raster bounds while retaining vector/image/vector event order coverage in PDF.
+- [x] Make the RGB PDF image-stream test accept LF and CRLF stream delimiters and include the generated PDF in failure diagnostics.
+- [ ] Run gofmt and go test ./render -count=1, then go test ./... -json -timeout=300s on this revision.
+- **Status: TEST FIX COMMITTED / RUNTIME VALIDATION PENDING.** The supplied failures were addressed in test fixtures and stream parsing. No Go tests have been executed in this GitHub-connected session.
+- **Next priority:** once the corrected tests pass, implement imagemask with retained mask polarity and current fill color, then serialize transparent masks correctly to SVG and PDF.
