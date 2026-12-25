@@ -3740,3 +3740,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - No production change is made: current state-layer spacing implementation already delegates each byte through `Show`, and the regression targets the boundary between spacing, encoding snapshots, and backend serialization.
 - Validation status: the full suite was reported passing before this new regression was added. The new focused regression and full suite must be run after this commit; no post-change pass is claimed.
 - Next: run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderVectorBackendsPreserveLigaturesWithCharacterSpacing -count=1`, then `go test ./... -json -timeout=300s`. If green, continue auditing PDF text positioning under rotated/sheared FontMatrix and nonuniform CTM.
+
+## Increment 4013 — verify sheared and non-uniform text transforms
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed on the main revision containing Increment 4012.
+- Audited the PDF text writer: it emits the captured text-operation linear matrix directly into `Tm`, while the page scale is applied outside the text object. Existing coverage checked FontMatrix translation but did not explicitly assert simultaneous shear and non-uniform scale.
+- Add a cross-backend regression using a PostScript concatenated matrix `[2 0.5 0.25 3 4 6]` with a 10-point Helvetica font. Assert both SVG and PDF retain all four linear components (`0.02`, `0.005`, `0.0025`, `0.03`) and agree with one another.
+- No production change is made because the current matrix composition path already preserves all four components; this increment closes an explicit regression gap before changing coordinate math.
+- Validation status: full suite was reported passing before this new test. The new test and post-change full suite remain to be run; no post-change pass is claimed.
+- Next: run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderVectorBackendsComposeShearedNonUniformTextMatrix -count=1`, then `go test ./... -json -timeout=300s`. If green, inspect transformed text origins and baseline vectors for rotations and nested `gsave`/`grestore`.
