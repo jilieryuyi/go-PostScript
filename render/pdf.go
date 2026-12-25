@@ -441,7 +441,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			}
 		}
 		content, err := objectBody(page.contentObject)
-		if err != nil || !bytes.Contains(content, []byte("stream\n")) || !bytes.Contains(content, []byte("endstream")) {
+		if err != nil || validateStreamLength(content) != nil {
 			return ErrInvalidOptions
 		}
 		for _, font := range page.fonts {
@@ -454,7 +454,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 					return ErrInvalidOptions
 				}
 				cmap, err := objectBody(font.toUnicodeObject)
-				if err != nil || !bytes.Contains(cmap, []byte("stream\n")) || !bytes.Contains(cmap, []byte("endstream")) {
+				if err != nil || validateStreamLength(cmap) != nil {
 					return ErrInvalidOptions
 				}
 			}

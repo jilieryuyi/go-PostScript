@@ -4281,12 +4281,13 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		"<< /Type /Catalog /Pages 2 0 R >>",
 		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
 		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /ExtGState << /GS128 6 0 R >> /XObject << /Im1 7 0 R >> >> >>",
-		"<< /Length 0 >>\nstream\n\nendstream",
+		"<< /Length 7 >>\nstream\ncontent\nendstream",
+
 		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 9 0 R >>",
 		"<< /Type /ExtGState /ca 1 /CA 1 >>",
 		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length 14 /SMask 8 0 R >>\nstream\ncompressed-rgb\nendstream",
 		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length 0 >>\nstream\n\nendstream",
-		"<< /Length 0 >>\nstream\n\nendstream",
+		"<< /Length 4 >>\nstream\ncmap\nendstream",
 	}
 	offsets := make([]int, len(objects)+1)
 	for index, body := range objects {
@@ -4305,6 +4306,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	badFontReference := bytes.Replace(output.Bytes(), []byte("/F1 5 0 R"), []byte("/F1 6 0 R"), 1)
 	if err := validatePDFResourceObjectTypes(badFontReference, offsets, resources, len(badFontReference)); err == nil {
 		t.Fatal("page font resource pointing to a non-font object was accepted")
+	}
+	badContentStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 7 >>\\nstream\\ncontent\\nendstream"), []byte("/Length 6 >>\\nstream\\ncontent\\nendstream"), 1)
+	if err := validatePDFResourceObjectTypes(badContentStreamLength, offsets, resources, len(badContentStreamLength)); err == nil {
+		t.Fatal("page content stream with a mismatched /Length was accepted")
+	}
+	badToUnicodeStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 4 >>\\nstream\\ncmap\\nendstream"), []byte("/Length 3 >>\\nstream\\ncmap\\nendstream"), 1)
+	if err := validatePDFResourceObjectTypes(badToUnicodeStreamLength, offsets, resources, len(badToUnicodeStreamLength)); err == nil {
+		t.Fatal("ToUnicode CMap stream with a mismatched /Length was accepted")
 	}
 	badImageStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 14 /SMask"), []byte("/Length 13 /SMask"), 1)
 	if err := validatePDFResourceObjectTypes(badImageStreamLength, offsets, resources, len(badImageStreamLength)); err == nil {

@@ -1,3 +1,12 @@
+## Increment 4111 — validate page content and ToUnicode stream lengths
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4110.
+- Reused the exact serialized stream-length validator for each page's content stream and every referenced ToUnicode CMap stream, in addition to image and soft-mask streams.
+- Updated the focused resource-object fixture to carry non-empty, correctly sized content and CMap payloads.
+- Added malformed-length regressions for both page content and ToUnicode streams; existing image and soft-mask length regressions remain in place.
+- Validation: source, tests, and plan committed to `main`; GitHub editing tools cannot execute Go tests. The user's reported full-suite pass predates this increment. Run gofmt and `go test ./... -json -timeout=300s` on the updated checkout.
+- Next: audit all PDF stream-bearing objects across vector and raster serializers, then add final-output integration checks that parse object boundaries rather than relying on dictionary substring matches.
+
 ## Increment 4110 — cover multi-page RGB, Gray, and alpha image serialization
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4109.
