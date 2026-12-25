@@ -76,3 +76,20 @@ func TestRenderEPSShowPageKeepsCompletedRasterPage(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if got := surface.RGBA().RGBAAt(5, 5); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("pixel after showpage = %+v; want retained opaque red page", got) }
 }
+
+func TestRenderSVGPreservesVectorPaths(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+1 0 0 setrgbcolor newpath 1 1 moveto 9 1 lineto 9 9 lineto 1 9 lineto closepath fill
+0 0 1 setrgbcolor newpath 1 5 moveto 9 5 lineto stroke
+`)
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil { t.Fatal(err) }
+	for _, fragment := range []string{`<svg`, `<path`, `fill="#ff0000"`, `stroke="#0000ff"`, `viewBox="0 0 10 10"`} {
+		if !bytes.Contains(output.Bytes(), []byte(fragment)) { t.Errorf("SVG output missing %q: %s", fragment, output.String()) }
+	}
+	if bytes.Contains(output.Bytes(), []byte("data:image/")) { t.Fatal("SVG unexpectedly rasterized vector paths") }
+}
+func TestRenderSVGRejectsNilWriter(t *testing.T) {
+	if _, err := RenderSVG([]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n"), nil, Options{}); err == nil { t.Fatal("nil SVG writer accepted") }
+}

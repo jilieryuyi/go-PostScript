@@ -46,6 +46,16 @@ type Subpath struct {
 	Closed bool
 }
 
+// PaintOperation is an immutable vector snapshot of a completed path paint.
+type PaintOperation struct {
+	Path []Subpath
+	Stroke bool
+	Fill bool
+	StrokeColor color.RGBA
+	FillColor color.RGBA
+	LineWidth float64
+}
+
 // savedGraphicsState contains only the PostScript graphics-state parameters.
 // The current path is deliberately excluded: gsave/grestore do not save it.
 type savedGraphicsState struct {
@@ -66,6 +76,7 @@ type State struct {
 	fillColor color.RGBA
 	lineWidth float64
 	stack []savedGraphicsState
+	operations []PaintOperation
 }
 
 // NewState creates a graphics state bound to a raster surface.
@@ -200,10 +211,30 @@ func (s *State) Path() []Subpath {
 	if s==nil{return nil}; out:=make([]Subpath,len(s.path)); for i,p:=range s.path { out[i]=Subpath{Points:append([]Point(nil),p.Points...),Closed:p.Closed} }; return out
 }
 
-// Stroke paints each path segment using integer raster line stepping and clears the path.
+// Operations returns deep-copied vector paint operations in execution order.
+func (s *State) Operations() []PaintOperation {
+	if s == nil { return nil }
+	out := make([]PaintOperation, len(s.operations))
+	for i, operation := range s.operations {
+		out[i] = operation
+		out[i].Path = cloneSubpaths(operation.Path)
+	}
+	return out
+}
+
+func cloneSubpaths(path []Subpath) []Subpath {
+	out := make([]Subpath, len(path))
+	for i, subpath := range path {
+		out[i] = Subpath{Points: append([]Point(nil), subpath.Points...), Closed: subpath.Closed}
+	}
+	return out
+}
+
+// Stroke paints each path segment, records its vector representation, and clears the path.
 func (s *State) Stroke() error {
 	if s==nil||s.surface==nil||s.surface.RGBA()==nil{return ErrNilSurface}
 	img:=s.surface.RGBA()
+	if len(s.path) > 0 { s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth}) }
 	for _,sub:=range s.path {
 		for i:=1;i<len(sub.Points);i++ { s.drawSegment(img.Bounds(),sub.Points[i-1],sub.Points[i]) }
 		if sub.Closed&&len(sub.Points)>1 { s.drawSegment(img.Bounds(),sub.Points[len(sub.Points)-1],sub.Points[0]) }
@@ -246,9 +277,10 @@ func (s *State) RectFill(x, y, width, height float64) error {
 	return s.Fill()
 }
 
-// Fill paints all closed contours using the even-odd rule and clears the path.
+// Fill paints all closed contours, records the vector representation, and clears the path.
 func (s *State) Fill() error {
 	if s==nil||s.surface==nil||s.surface.RGBA()==nil{return ErrNilSurface}
+	if len(s.path) > 0 { s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), Fill: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth}) }
 	bounds:=s.surface.RGBA().Bounds(); edges:=make([][2]Point,0)
 	for _,sub:=range s.path { if len(sub.Points)<3{continue}; for i:=0;i<len(sub.Points);i++ { a,b:=sub.Points[i],sub.Points[(i+1)%len(sub.Points)]; if a.Y!=b.Y{edges=append(edges,[2]Point{a,b})} } }
 	for y:=bounds.Min.Y;y<bounds.Max.Y;y++ { scan:=float64(y)+0.5; xs:=make([]float64,0,len(edges)); for _,e:=range edges { a,b:=e[0],e[1]; if (a.Y<=scan&&b.Y>scan)||(b.Y<=scan&&a.Y>scan){x:=a.X+(scan-a.Y)*(b.X-a.X)/(b.Y-a.Y);xs=append(xs,x)} }; sort.Float64s(xs); for i:=0;i+1<len(xs);i+=2 { left:=int(math.Ceil(xs[i]-0.5));right:=int(math.Floor(xs[i+1]-0.5));if left<bounds.Min.X{left=bounds.Min.X};if right>=bounds.Max.X{right=bounds.Max.X-1};for x:=left;x<=right;x++{s.surface.RGBA().SetRGBA(x,y,s.fillColor)} } }

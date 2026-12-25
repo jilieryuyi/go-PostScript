@@ -1830,3 +1830,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt and `go test ./... -json -timeout=300s` on this exact main revision.
 - [ ] Follow-up: add page collection / multi-page output API; only then implement page separation and page-device reset semantics.
 - **Status: IMPLEMENTATION AND TESTS AUTHORED; VALIDATION PENDING.**
+
+
+## Increment 3849 — vector paint recording and first SVG backend
+- [x] Record immutable path paint snapshots (geometry, fill/stroke mode, colors, line width) in shared graphics state.
+- [x] Preserve raster rendering while exposing a defensive-copy operation stream to vector backends.
+- [x] Add SVG serialization for the currently implemented vector subset: moveto/lineto/closepath, fill, stroke.
+- [x] Add snapshot immutability and PS/EPS-to-SVG integration tests.
+- [ ] Run gofmt, focused tests, and the full Go suite on this exact revision.
+- [ ] Validate SVG using an independent parser/rasterizer and golden comparisons.
+- **Status: PARTIAL.** SVG paths are implemented in source but are not runtime-verified. Text, images, clipping, curves, and advanced paint remain unsupported.

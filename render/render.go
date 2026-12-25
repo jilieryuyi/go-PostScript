@@ -45,26 +45,31 @@ const (
 // The page's lower-left origin is translated to pixel (0,height), and the
 // PostScript y-up axis is inverted for the raster's top-down coordinate system.
 func Render(data []byte, options Options) (*raster.Surface, document.Info, error) {
+	surface, info, _, err := renderWithState(data, options)
+	return surface, info, err
+}
+
+func renderWithState(data []byte, options Options) (*raster.Surface, document.Info, *graphics.State, error) {
 	info, program, err := document.LoadProgram(data)
 	if err != nil {
-		return nil, info, err
+		return nil, info, nil, err
 	}
 
 	bounds, ok := info.PageBounds()
 	if !ok || !finite(bounds.LLX, bounds.LLY, bounds.URX, bounds.URY) ||
 		bounds.Width() <= 0 || bounds.Height() <= 0 {
-		return nil, info, ErrMissingPageBounds
+		return nil, info, nil, ErrMissingPageBounds
 	}
 	if !finite(options.DPI) || options.DPI < 0 ||
 		options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 ||
 		options.OperandStackLimit < 0 || options.DictionaryStackLimit < 0 ||
 		options.ExecutionStackLimit < 0 {
-		return nil, info, ErrInvalidOptions
+		return nil, info, nil, ErrInvalidOptions
 	}
 
 	size, err := info.RasterDimensions(options.DPI, options.Width, options.Height)
 	if err != nil {
-		return nil, info, err
+		return nil, info, nil, err
 	}
 
 	var surface *raster.Surface
@@ -74,12 +79,12 @@ func Render(data []byte, options Options) (*raster.Surface, document.Info, error
 		surface, err = raster.NewSurface(size.Width, size.Height)
 	}
 	if err != nil {
-		return nil, info, fmt.Errorf("render: allocate raster surface: %w", err)
+		return nil, info, nil, fmt.Errorf("render: allocate raster surface: %w", err)
 	}
 
 	state, err := graphics.NewState(surface)
 	if err != nil {
-		return nil, info, err
+		return nil, info, nil, err
 	}
 	scaleX := float64(size.Width) / bounds.Width()
 	scaleY := float64(size.Height) / bounds.Height()
@@ -90,7 +95,7 @@ func Render(data []byte, options Options) (*raster.Surface, document.Info, error
 		TY: bounds.URY * scaleY,
 	}
 	if err := state.SetCTM(matrix); err != nil {
-		return nil, info, err
+		return nil, info, nil, err
 	}
 
 	operandLimit := options.OperandStackLimit
@@ -112,19 +117,19 @@ func Render(data []byte, options Options) (*raster.Surface, document.Info, error
 
 	context, err := vm.NewExecutionContext(operandLimit, dictionaryLimit, budget)
 	if err != nil {
-		return nil, info, err
+		return nil, info, nil, err
 	}
 	if err := context.AttachGraphicsState(state); err != nil {
-		return nil, info, err
+		return nil, info, nil, err
 }
 	interpreter, err := vm.NewInterpreter(context, vm.NewStandardOperatorRegistry(), executionLimit)
 	if err != nil {
-		return nil, info, err
+		return nil, info, nil, err
 	}
 	if err := interpreter.Execute(program); err != nil {
-		return nil, info, fmt.Errorf("render: execute PostScript: %w", err)
+		return nil, info, nil, fmt.Errorf("render: execute PostScript: %w", err)
 	}
-	return surface, info, nil
+	return surface, info, state, nil
 }
 
 // RenderPNG renders a PS/EPS document and encodes its pixels as PNG.

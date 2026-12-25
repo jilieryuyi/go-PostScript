@@ -115,3 +115,22 @@ func TestGraphicsStateSaveRestoreExcludesCurrentPath(t *testing.T) {
 	if err := state.Fill(); err != nil { t.Fatal(err) }
 	if got := surface.RGBA().RGBAAt(8, 8); got != (color.RGBA{G: 255, A: 255}) { t.Fatalf("restored fill color = %+v; want opaque green", got) }
 }
+
+func TestPaintOperationsPreserveVectorPathSnapshots(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetFillRGB(1, 0, 0); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(2, 2); err != nil { t.Fatal(err) }
+	if err := state.LineTo(8, 2); err != nil { t.Fatal(err) }
+	if err := state.LineTo(8, 8); err != nil { t.Fatal(err) }
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Fill(); err != nil { t.Fatal(err) }
+	operations := state.Operations()
+	if len(operations) != 1 || !operations[0].Fill || operations[0].Stroke { t.Fatalf("paint operations = %#v", operations) }
+	if got := operations[0].FillColor; got != (color.RGBA{R:255, A:255}) { t.Fatalf("fill color = %+v", got) }
+	operations[0].Path[0].Points[0] = Point{99, 99}
+	if got := state.Operations()[0].Path[0].Points[0]; got != (Point{2, 2}) { t.Fatalf("snapshot was mutable: %+v", got) }
+	if len(state.Path()) != 0 { t.Fatal("fill did not consume current path") }
+}
