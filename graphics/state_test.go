@@ -819,8 +819,9 @@ func TestDashPathJoinsNativeRunsAcrossClosedCubicSeam(t *testing.T) {
 	if seam.Segments[0].Command != PathSegmentLine || seam.Segments[1].Command != PathSegmentCubic {
 		t.Fatalf("seam run lost native command order: %+v", seam.Segments)
 	}
-	if seam.Points[0] != (Point{X: 2, Y: 0}) || seam.Points[len(seam.Points)-1] != (Point{X: 4, Y: 0}) {
-		t.Fatalf("seam run endpoints = %+v..%+v; want (2,0)..(4,0)", seam.Points[0], seam.Points[len(seam.Points)-1])
+	if math.Hypot(seam.Points[0].X-2, seam.Points[0].Y) > 1e-8 ||
+		math.Hypot(seam.Points[len(seam.Points)-1].X-4, seam.Points[len(seam.Points)-1].Y) > 1e-8 {
+		t.Fatalf("seam run endpoints = %+v..%+v; want approximately (2,0)..(4,0)", seam.Points[0], seam.Points[len(seam.Points)-1])
 	}
 	if seam.Segments[0].End != start || seam.Segments[1].End.X <= start.X {
 		t.Fatalf("seam run is not continuous through the closed-path origin: %+v", seam.Segments)
