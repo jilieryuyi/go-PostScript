@@ -76,6 +76,30 @@ func TestRenderValidatesOptionsBeforeParsingInput(t *testing.T) {
 	}
 }
 
+func TestRenderPageAPIsValidateOptionsBeforeParsingInput(t *testing.T) {
+	malformed := []byte("not a PostScript document")
+	invalid := Options{Height: -1}
+	if _, _, err := RenderPages(malformed, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Errorf("RenderPages error = %v; want ErrInvalidOptions before parsing", err)
+	}
+	if _, _, err := RenderPNGPages(malformed, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Errorf("RenderPNGPages error = %v; want ErrInvalidOptions before parsing", err)
+	}
+	if _, _, err := RenderJPEGPages(malformed, 80, nil, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Errorf("RenderJPEGPages error = %v; want ErrInvalidOptions before parsing", err)
+	}
+	if _, _, err := RenderSVGPages(malformed, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Errorf("RenderSVGPages error = %v; want ErrInvalidOptions before parsing", err)
+	}
+}
+
+func TestRenderJPEGPagesQualityValidationPrecedesRenderOptions(t *testing.T) {
+	_, _, err := RenderJPEGPages([]byte("not a PostScript document"), 0, nil, Options{Width: -1})
+	if !errors.Is(err, raster.ErrInvalidJPEGQuality) {
+		t.Fatalf("RenderJPEGPages error = %v; want ErrInvalidJPEGQuality before option validation and parsing", err)
+	}
+}
+
 func TestRenderMapsPostScriptYAxisToRasterCoordinates(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 10 10
