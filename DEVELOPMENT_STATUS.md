@@ -921,3 +921,10 @@
 - The regression resolves each page's indirect image reference, proves the references point to distinct objects, verifies the soft mask is linked only from the transparent image and is DeviceGray, decodes the actual RGB/alpha Flate streams, and checks the ExtGState resource dictionary is page-local.
 - **Validation:** source/test committed; no local Go execution or gofmt/vet is available in this GitHub editing session. Exact-HEAD runtime validation remains pending.
 - **PDF scope:** this strengthens serializer-level multi-page resource validation; it does not claim external-reader interoperability or full per-page geometry support.
+
+
+## Increment 3971 — page-local PDF fonts and ToUnicode CMaps (2026-12-25)
+
+- Added `TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal`: two pages reuse `/F1` while carrying distinct BaseFonts and distinct ToUnicode CMap data.
+- The regression resolves Page → Font → ToUnicode indirect references, verifies Helvetica/Courier separation, checks each CMap stream's declared byte length and payload, and asserts that no font or CMap object is shared between pages.
+- **Validation:** the user confirmed `go test ./... -json -timeout=300s` passed on the previous HEAD (`49c98b5`). This new test was added afterward; the updated HEAD needs a fresh run before it can be called passing. No local Go execution, gofmt, or vet was available through the GitHub API editing environment.
