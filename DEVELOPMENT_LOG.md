@@ -16150,3 +16150,13 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: 2084d0c78568a2cee6ab0d2d54bbf8238dceee3f; 89bed660993dc78599a499f8e894e36fd0209da9.
 - Validation pending: CI run for the previous compile-fix source commit remains queued; no local Go test runner is available here.
 
+
+## 2026-12-26 — Increment 3979: StandardEncoding symbols and punctuation AFM metrics
+- Recorded the user's report that the complete Go test suite passed after Increment 3978 (HEAD 989253e).
+- Retrieved all twelve Adobe Core 14 AFM files and extracted exact widths for 37 additional Unicode-mapped StandardEncoding glyphs, including currency symbols, punctuation, typographic marks, and diacritics.
+- Added a per-face metrics table and connected it to the shared glyph-name advance path.
+- Added two table-driven tests covering 444 face/glyph combinations each: StringWidth and State.Show text positioning.
+- Retained raster fallback for glyphs without dedicated bitmap artwork.
+- Commits: 3a09fedfce114e1107134e2552727ba4923b325b; d734e332427638ea91ddcb588d35bd4933cfe82a.
+- Validation pending: the reported full-suite pass applies to the previous HEAD; current increment still requires focused and full Go tests.
+
