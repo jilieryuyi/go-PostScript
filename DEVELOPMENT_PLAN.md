@@ -1,3 +1,9 @@
+## Increment 3941 — PDF regression assertion and alpha fixture hardening
+
+- Updated the multi-page vector PDF test to assert the PDF fill operator token `f\\n` without requiring an unrelated leading space. The serializer correctly emits newline-delimited PDF operators after the path construction command.
+- Hardened the half-transparent red fixture by writing canonical premultiplied RGBA bytes `[128, 0, 0, 128]` directly and asserting that conversion back to NRGBA yields full red at alpha 128 before serialization.
+- No PDF production behavior was changed. Runtime validation remains pending; this GitHub API session cannot execute Go tests.
+
 ## Increment 3940 — PDF soft-mask RGB fixture validity
 
 - The failing regression constructed an invalid `image.RGBA` pixel with `SetRGBA(color.RGBA{R:255, A:128})`. The standard-library RGBA API requires premultiplied channels; this fixture violated that invariant and caused the RGB sample to round-trip as 253 rather than 255.
