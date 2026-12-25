@@ -870,7 +870,12 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 					continue
 				}
 				unicodeValue, ok := graphics.GlyphNameUnicode(name)
-				if !ok { return nil, nil, nil, fmt.Errorf("render: PDF has no Unicode mapping for glyph %q", name) }
+				// Glyph names outside the renderer's Unicode glyph list are still
+				// legal encoding names. Keep them in the font Differences array
+				// and text bytes, but leave them out of ToUnicode extraction data.
+				if !ok {
+					continue
+				}
 				used[value] = unicodeValue
 			}
 			resourceKey := pdfFontResourceKey(baseFont, encoding)
