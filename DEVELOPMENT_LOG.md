@@ -15975,3 +15975,9 @@ The initial inventory note overstated the object package production-file count. 
 - Corrected the multi-page PDF binary header marker bytes.
 - Added an integration test to parse the xref table and prove every active object offset points at the matching indirect object declaration.
 - The user-reported full-suite success predates this increment. CI for the current source revision is queued; no test pass is claimed yet.
+
+
+## 2026-12-25 — Increment 3965: PDF alpha-mask test correction
+- Fixed multipage PDF test counts by distinguishing DeviceRGB page images from DeviceGray soft masks. The raster page background is transparent, so both page snapshots in the integration fixture legitimately had masks.
+- Made the second alpha-test surface fully opaque to test one masked and one unmasked page; assert one DeviceGray mask and two DeviceRGB page images.
+- Corrected both user-reported failing tests; current CI result pending.
