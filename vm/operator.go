@@ -500,6 +500,9 @@ func newStandardOperatorRegistryWithError(registry *OperatorRegistry) (*Operator
 	if err := registry.Register("cvn", operatorCvn); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registerGraphicsOperators(registry); err != nil {
+		return nil, err
+	}
 	return registry, nil
 }
 
