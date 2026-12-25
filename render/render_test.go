@@ -2661,6 +2661,17 @@ func TestPDFDifferencesSeparatesNoncontiguousEncodingChanges(t *testing.T) {
 	}
 }
 
+func TestPDFDifferencesSerializesNotdefOverride(t *testing.T) {
+	var encoding [256]string
+	for code := 0; code < len(encoding); code++ {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	encoding[65] = ""
+	if got, want := pdfDifferences(encoding), "[ 65 /.notdef ]"; got != want {
+		t.Fatalf("pdfDifferences() = %q, want explicit .notdef override %q", got, want)
+	}
+}
+
 func TestPDFDifferencesEscapesPDFNameDelimiters(t *testing.T) {
 	var encoding [256]string
 	for code := 0; code < 256; code++ {
