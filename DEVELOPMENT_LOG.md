@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4117: preserve PDF font dictionary nesting
+
+- Diagnosed the 22 reported PDF regressions: both vector font serializers used `strings.TrimSuffix(..., " >>")` before appending `/ToUnicode`. When `/Encoding` was an inline dictionary, this removed its closing delimiter and placed `/ToUnicode` inside the Encoding dictionary. The strict resource validator correctly rejected the resulting font object because its top-level `/ToUnicode` key was missing.
+- Fixed both serializers to append the optional `/ToUnicode n 0 R` sibling key and then append a separate outer `>>`. The nested Encoding dictionary retains its own closing delimiter.
+- Added regressions for spaced ligatures, page-local ligature CMaps, and different per-page Encoding Differences; assertions verify `>> /ToUnicode` ordering for custom encodings.
+- Commits: `6f14372502407bed5cbf3653b7919ca7a8ff0c9b` (serializer), `c277ee4c02309b0ec48cd0bafb6b15520fb23cda` (regressions), `a0b22e4ae185e59457497b9ef14d1796effd7dc3` (nonstandard encoding fixture).
+- Validation: not run locally in this session. The supplied 22-failure report is the pre-fix baseline; rerun focused and full Go tests on the new HEAD before marking VERIFIED.
+
 ## 2026-12-26 — Increment 4116: reject duplicate top-level PDF font type keys
 
 - Corrected the font object validator after review showed the relaxed `>= 1` key-count condition accepted duplicate top-level `/Type` entries.
