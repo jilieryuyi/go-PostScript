@@ -7453,6 +7453,32 @@ func TestBuildVectorPagesPDFBindsSharedFontsToPageLocalTextResources(t *testing.
 	}
 }
 
+func TestBuildVectorPagesPDFRejectsInvalidFontSizeOperands(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+	}{
+		{name: "missing font size", content: "BT /F1 Tf ET"},
+		{name: "non-numeric font size", content: "BT /F1 large Tf ET"},
+		{name: "NaN font size", content: "BT /F1 NaN Tf ET"},
+		{name: "infinite font size", content: "BT /F1 Inf Tf ET"},
+		{name: "exponent notation is not a PDF number", content: "BT /F1 1e3 Tf ET"},
+		{name: "trailing numeric characters", content: "BT /F1 12pt Tf ET"},
+		{name: "font size overflows float range", content: "BT /F1 999999999999999999999999999999999999999999999999999999 Tf ET"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := buildVectorPagesPDF([]pdfVectorPage{{
+				content: []byte(test.content),
+				fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica"}},
+			}}, 100, 100)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("build PDF with font size operand %q: error = %v, want ErrInvalidOptions", test.content, err)
+			}
+		})
+	}
+}
+
 func TestBuildVectorPagesPDFRejectsUnboundTextFontResource(t *testing.T) {
 	_, err := buildVectorPagesPDF([]pdfVectorPage{{
 		content: []byte("BT /Fmissing 1000 Tf <0041> Tj ET\n"),
