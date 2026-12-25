@@ -48,6 +48,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"clip", operatorClip},
 		{"eoclip", operatorEOClip},
 		{"setrgbcolor", operatorSetRGBColor},
+		{"setcmykcolor", operatorSetCMYKColor},
 		{"setgray", operatorSetGray},
 		{"rectfill", operatorRectFill},
 		{"setlinewidth", operatorSetLineWidth},
@@ -509,6 +510,37 @@ func operatorSetRGBColor(context *ExecutionContext) error {
 	if err != nil { return err }
 	if err := state.SetRGB(red, green, blue); err != nil { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setrgbcolor: %v", err)) }
 	stack.values = stack.values[:stack.Len()-3]
+	return nil
+}
+
+// operatorSetCMYKColor converts four PostScript CMYK operands through the
+// graphics state so all existing raster and vector backends share the result.
+func operatorSetCMYKColor(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: setcmykcolor requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 4 {
+		return ErrStackUnderflow
+	}
+	objects := make([]psobject.Object, 4)
+	values := make([]float64, 4)
+	for i := range objects {
+		objects[i], _ = stack.Peek(3 - i)
+		var ok bool
+		values[i], ok = numeric(objects[i])
+		if !ok {
+			return postScriptLanguageError(ErrTypeCheck, "vm: setcmykcolor requires four finite numeric operands")
+		}
+	}
+	state, err := graphicsState(context, "setcmykcolor")
+	if err != nil {
+		return err
+	}
+	if err := state.SetCMYK(values[0], values[1], values[2], values[3]); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setcmykcolor: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-4]
 	return nil
 }
 
