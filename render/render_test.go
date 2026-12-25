@@ -882,6 +882,7 @@ newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath
 
 func TestRenderSVGPreservesNativeCubicCommands(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+		"newpath 10 10 moveto 20 80 80 80 90 10 curveto stroke\n")
 	var output bytes.Buffer
 	if _, err := RenderSVG(source, &output, Options{}); err != nil { t.Fatal(err) }
 	if !strings.Contains(output.String(), " C ") { t.Fatalf("SVG did not preserve cubic command: %s", output.String()) }
