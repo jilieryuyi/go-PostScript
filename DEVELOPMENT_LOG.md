@@ -16160,3 +16160,13 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: 3a09fedfce114e1107134e2552727ba4923b325b; d734e332427638ea91ddcb588d35bd4933cfe82a.
 - Validation pending: the reported full-suite pass applies to the previous HEAD; current increment still requires focused and full Go tests.
 
+
+## 2026-12-26 — Increment 3980: complete remaining StandardEncoding Unicode mappings
+- Recorded the user's report that the full Go suite passed after Increment 3979 (HEAD c06c47df).
+- Identified four Adobe StandardEncoding glyph names missing from the Unicode glyph-name table: fraction, quotesingle, guilsinglleft, and guilsinglright.
+- Added mappings to U+2044, U+0027, U+2039, and U+203A respectively.
+- Added their exact AFM advances for all twelve Core 14 faces and focused Unicode mapping regression coverage.
+- Existing table-driven AFM metric tests now also exercise these four glyphs for StringWidth and Show.
+- Commits: d0a5e8fd405a0341cc8940a6d23d1b6b2fa730dd; 8e647bc7d31a53f613d8e9e6d787d6d861fcda05; c86896750e501e8f1fc4824c0179c88bf59b4de4.
+- Validation pending: the reported passing test run applies to the previous HEAD; this increment still requires focused and full Go tests.
+
