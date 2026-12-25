@@ -1,3 +1,11 @@
+## Increment 4164 — repair DOS EPS section slicing and cover TIFF previews
+
+- Recompute the validated PostScript section end outside the per-section loop before slicing; this removes the out-of-scope `end` reference introduced by Increment 4163.
+- Extend the existing document extraction test to cover a valid independent TIFF preview, incomplete TIFF offset/length pairs, PostScript overlap, and out-of-file TIFF ranges.
+- Keep WMF and TIFF preview validation in the same shared section-range path.
+- Validation: source and regression changes committed to `main`; Go execution is not available in this GitHub editing session. Run `gofmt -w document/document.go document/document_test.go`, `go test ./document -count=1`, and `go test ./... -json -timeout=300s`.
+- Next: execute the focused and full suites, then validate DOS EPS checksum/reserved header fields using specification-backed fixtures.
+
 ## Increment 4163 — validate DOS EPS preview section ranges
 
 - DOS EPS extraction now validates PostScript, WMF preview, and TIFF preview offset/length pairs against the 30-byte header and file boundary.
