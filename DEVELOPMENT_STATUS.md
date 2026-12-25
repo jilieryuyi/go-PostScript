@@ -185,3 +185,14 @@
 - Added grouped graphics tests for "Hello", punctuation, empty strings, and unsupported encodings; updated the VM unsupported-font fixture.
 - **Validation:** user reports the full suite passed on the prior revision. This increment has not been run through gofmt or Go tests in the current environment.
 - **Next:** extend AFM coverage to the remaining Helvetica/Times faces and implement a shared text-run representation for actual output backends.
+
+
+## Increment 3896 — complete Helvetica/Times face metrics (2026-12-25)
+
+- Added Adobe Core 14 AFM printable-ASCII widths for Helvetica-Bold, Helvetica-Oblique, Helvetica-BoldOblique, Times-Bold, Times-Italic, and Times-BoldItalic.
+- All eight proportional Helvetica/Times faces now use independent per-glyph AFM tables. Courier remains fixed-width.
+- Control and extended bytes remain unsupported until encoding-specific mappings are implemented.
+- Added the AFM redistribution notice in `graphics/AFM-LICENSE.txt`, with source attribution; marked derived tables in `graphics/font.go`.
+- Added grouped regression coverage for all eight faces in the existing graphics test file.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed on the preceding revision. This increment has not yet been run locally.
+- **Next:** implement encoding-aware glyph lookup and then text-show operators with observable text output.
