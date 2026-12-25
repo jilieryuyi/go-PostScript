@@ -352,3 +352,11 @@
 - Fixed the RGB image-stream regression's delimiters to match the actual newline bytes emitted by the PDF writer.
 - **Validation:** user reports go test ./... -json -timeout=300s passed on Increment 3909. Increment 3910 source and tests were committed afterward; gofmt and focused/full tests remain pending.
 - **Next:** implement transparent imagemask paints with correct polarity and current fill color across the raster, SVG, and PDF backends.
+
+
+## Increment 3911 — repair image-rendering regression fixtures (2026-12-25)
+
+- Diagnosed the grayscale PNG assertion: the fixture drew a second horizontal stroke after the image, and that stroke covered the top raster row. The test intended to assert decoded image samples, not vector-over-image compositing. Moved both vector strokes outside the 2×2 page raster bounds; they remain in the document to retain PDF vector/image/vector paint-order coverage.
+- Updated the RGB PDF image-stream test to locate the stream token independently of its line-ending convention, accept LF or CRLF, and include the generated PDF in failure diagnostics if the stream marker or delimiter is absent.
+- **Validation:** the user reported two failures on Increment 3910. This increment adjusts the test fixture and parser; focused and full Go tests have not yet been run.
+- **Next:** validate the corrected suite, then implement imagemask with correct transparency/polarity across raster, SVG, and PDF.
