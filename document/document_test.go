@@ -87,6 +87,9 @@ func TestParseDSCPageBoundingBoxes(t *testing.T) {
 	if first.HiResBoundingBox == nil || *first.HiResBoundingBox != (Box{10.25, 20.5, 110.75, 70.125}) {
 		t.Fatalf("first page HiResBoundingBox = %+v", first.HiResBoundingBox)
 	}
+	if got, ok := first.Bounds(); !ok || got != (Box{10.25, 20.5, 110.75, 70.125}) {
+		t.Fatalf("first page Bounds() = %+v, %v; want high-resolution bounds", got, ok)
+	}
 	second := info.PageDetails[1]
 	if second.Label != "2" || second.Ordinal != 2 {
 		t.Fatalf("second page identity = %+v, want label 2, ordinal 2", second)
@@ -109,6 +112,27 @@ func TestParseDSCPageMetadataRejectsInvalidOrdinalAndBounds(t *testing.T) {
 	} {
 		if _, err := Parse([]byte(source)); !errors.Is(err, ErrInvalidDSC) {
 			t.Errorf("Parse(%q) error = %v, want ErrInvalidDSC", source, err)
+		}
+	}
+}
+
+
+func TestParseMultiPageFixturePageIdentity(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/multipage.ps")
+	if err != nil {
+		t.Fatalf("read multi-page fixture: %v", err)
+	}
+	info, err := Parse(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(info.PageDetails) != 2 {
+		t.Fatalf("parsed page details = %d, want 2", len(info.PageDetails))
+	}
+	for index, page := range info.PageDetails {
+		want := index + 1
+		if page.Ordinal != want || page.Label != strconv.Itoa(want) {
+			t.Errorf("page %d identity = label %q ordinal %d; want label %q ordinal %d", index+1, page.Label, page.Ordinal, strconv.Itoa(want), want)
 		}
 	}
 }
