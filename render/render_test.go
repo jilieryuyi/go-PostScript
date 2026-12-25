@@ -551,4 +551,9 @@ func TestRenderEPSColorImageToPNGAndJPEG(t *testing.T){
  if _,err:=RenderJPEG(source,&jpegOutput,100,color.Black,Options{});err!=nil{t.Fatalf("RenderJPEG: %v",err)}
  decodedJPEG,err:=jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()));if err!=nil{t.Fatal(err)}
  if decodedJPEG.Bounds().Dx()!=3||decodedJPEG.Bounds().Dy()!=1{t.Fatalf("JPEG bounds=%v",decodedJPEG.Bounds())}
+ var svgOutput bytes.Buffer
+ if _,err:=RenderSVG(source,&svgOutput,Options{});err!=nil{t.Fatalf("RenderSVG(colorimage): %v",err)}
+ if !strings.Contains(svgOutput.String(), "<image ") || !strings.Contains(svgOutput.String(), "data:image/png;base64,") {
+  t.Fatalf("RGB colorimage was not embedded in SVG: %s",svgOutput.String())
+ }
 }
