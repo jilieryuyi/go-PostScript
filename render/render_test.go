@@ -7463,6 +7463,9 @@ func TestBuildVectorPagesPDFBindsSharedFontsToPageLocalTextResources(t *testing.
 }
 
 func TestBuildVectorPagesPDFRejectsInvalidFontSizeOperands(t *testing.T) {
+	// This operand must exceed float64's finite range; a 54-digit integer is
+	// large but still representable and is not a valid overflow regression.
+	overflowingNumber := strings.Repeat("9", 400)
 	tests := []struct {
 		name    string
 		content string
@@ -7473,7 +7476,7 @@ func TestBuildVectorPagesPDFRejectsInvalidFontSizeOperands(t *testing.T) {
 		{name: "infinite font size", content: "BT /F1 Inf Tf ET"},
 		{name: "exponent notation is not a PDF number", content: "BT /F1 1e3 Tf ET"},
 		{name: "trailing numeric characters", content: "BT /F1 12pt Tf ET"},
-		{name: "font size overflows float range", content: "BT /F1 999999999999999999999999999999999999999999999999999999 Tf ET"},
+		{name: "font size overflows float64 range", content: "BT /F1 " + overflowingNumber + " Tf ET"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
