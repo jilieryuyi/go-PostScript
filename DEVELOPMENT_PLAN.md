@@ -1315,3 +1315,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Obtain Lexer/Object/Parser/VM coverprofiles and use zero-count source blocks to drive focused additions in the existing module test files.
 - [ ] Verify exactly 100.0% statement coverage in all four packages; then execute and record the six Tier-1 fuzz campaigns.
 - **Progress: full-suite checkpoint recorded as user-reported PASS; no new coverage evidence. Go execution unavailable here; CI ignored. No speculative source/test changes.**
+
+
+## Increment 3801 — full-suite checkpoint; coverage evidence unchanged (2026-12-25)
+- [x] User reports `go test ./... -json -timeout=300s` passed again; recorded as user-reported regression evidence.
+- [x] Reconciled live `main` at `0892f053c3215bbcd08fb20448571fe71e9e5641`; complete recursive tree contains 2,920 entries.
+- [x] Rechecked repository paths: no tracked `.cover`, `.prof`, or `.out` profiles exist.
+- [ ] Obtain four package profiles; use their uncovered-block diagnostics to guide tests in the existing package test files.
+- [ ] Verify 100.0% statement coverage independently for Lexer, Object, Parser, and VM; only then run six Tier-1 fuzz campaigns.
+- **Progress: regression checkpoint recorded; coverage measurement still blocked. No Go source/test changes or speculative tests. CI ignored.**
