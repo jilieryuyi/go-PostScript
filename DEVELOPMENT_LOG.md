@@ -15755,3 +15755,8 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3815: VM stream-string operators
 - Added boundary tests for readhexstring, readstring, and readline, including EOF and access behavior.
 - Kept tests in the existing VM test file. No Go test execution in this session; continue remaining scanner/file/control-flow domains before user validation. CI ignored.
+
+
+## 2026-12-25 — Increment 3816: VM scanner and BOS/token cases
+- Added grouped scanner/token/BOS boundary cases for empty/comment input, malformed tokens, binary frame classification, invalid/truncated BOS sequences, and file token stack/readability paths.
+- No new test files and no Go execution in this session. Continue remaining valid BOS and operator domains before user validation. CI ignored.
