@@ -827,3 +827,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run `./coverage.sh` and use measured uncovered blocks to bring lexer, object, parser, and vm individually to 100.0% statement coverage.
 - [ ] Execute all six Tier-1 mutation fuzz campaigns on one exact `main` revision.
 - **Progress: 1/4 (25%). Status: FULL SUITE PASS REPORTED BY USER; INDEPENDENT EXECUTION, MEASURED COVERAGE, AND MUTATION FUZZ PENDING.** CI ignored.
+
+
+## Increment 3754 — repeated user-reported full-suite pass (2026-12-25)
+
+- [x] User again explicitly reports that `go test ./... -json -timeout=300s` completed with all tests passing; recorded as a user-reported ordinary-suite checkpoint.
+- [ ] Independently execute the command against the exact current `main` checkout when an executable workspace is available.
+- [ ] Run `./coverage.sh`; measure each core package independently and close only actual uncovered statements in the existing seven test files until lexer/object/parser/vm each report exactly 100.0% statement coverage.
+- [ ] Run the six Tier-1 fuzz targets after coverage closure on one clean, pinned revision.
+- **Progress: 1/4 (25%). Status: USER-REPORTED FULL-SUITE PASS; independent execution, measured per-package coverage, and fuzz remain pending.** CI ignored.
