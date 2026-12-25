@@ -710,3 +710,13 @@
 - The substitution is intentionally explicit and limited: it does not load/embed Arial, Times New Roman, or Courier New font programs, does not provide their exact metrics, and does not add extended encodings or Symbol/ZapfDingbats metrics. All output formats remain PARTIAL.
 - User-reported validation checkpoint: `go test ./... -json -timeout=300s` passed on the main revision immediately before this increment. This increment has not been run through gofmt or Go tests in the GitHub editing environment; validate focused graphics/VM/render tests and then the full suite on the latest main HEAD. No current-HEAD test pass is claimed.
 - Next priority: improve real font program/encoding support or move to DSC page enumeration for multi-page PostScript; prioritize whichever can be driven by representative real-file fixtures.
+
+
+## Increment 3952 — URW Nimbus font-family substitutions (2026-12-25)
+
+- Added explicit mappings for NimbusSans-Regular/Bold/Italic/BoldItalic to the matching Helvetica Core 14 faces; NimbusRoman variants to Times Core 14 faces; and NimbusMonoPS variants to Courier Core 14 faces.
+- Registered the aliases in VM findfont/selectfont so common URW/Ghostscript-oriented PostScript files can resolve these metrically compatible font families.
+- Extended the grouped graphics metric-equivalence table across all 12 Nimbus aliases and added VM execution tests that select and render representative Nimbus Sans, Roman, and Mono PS fonts.
+- This is a Core 14-compatible metrics/base-font substitution. It does not load or embed URW font programs or add arbitrary glyph encodings. Raster glyphs remain the existing approximate 5x7 ASCII set; all output formats remain PARTIAL.
+- User reported `go test ./... -json -timeout=300s` passing on the preceding main revision. This increment has not yet been run through gofmt or Go tests in the GitHub editing environment; validate the updated HEAD locally. No current-HEAD test pass is claimed.
+- Next priority: implement an explicit font-encoding/glyph-name model with real metrics coverage rather than broadening approximate aliases.
