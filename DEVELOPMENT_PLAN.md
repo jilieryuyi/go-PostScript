@@ -3222,3 +3222,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This extends the existing PDF multi-page image-resource test: resource isolation and clipping isolation are now checked separately.
 - Production code unchanged; no behavior change was assumed without a failing regression.
 - **Validation:** pending execution of the focused test and full suite on this commit.
+
+
+## Increment 3992 — assert page-local PDF image transforms
+
+- The user reported `go test ./... -json -timeout=300s` passing after Increment 3991.
+- Strengthened the existing `TestRenderPDFKeepsImageClippingPageLocalAcrossShowPage`: the two pages now use different image matrices as well as different clip geometries.
+- The test asserts each PDF page content stream contains its own expected six-value image transformation matrix and excludes the other page's matrix. This detects accidental transform reuse or cross-page leakage in addition to clipping leakage.
+- No production code changed; this is targeted regression coverage of the existing image serialization path.
+- Commit: `9ddd98ffd5c4ad65003df95344243d19d7e04cf5`.
+- **Validation pending:** run gofmt, the focused PDF clipping/transform test, then `go test ./... -json -timeout=300s`.
