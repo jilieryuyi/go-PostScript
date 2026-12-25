@@ -1095,6 +1095,13 @@ func TestShowRejectsMissingPositionFontAndUnsupportedMetrics(t *testing.T) {
         t.Fatalf("Show unsupported encoding error = %v; want ErrUnsupportedFontMetrics", err)
     }
     if got := len(state.TextOperations()); got != 0 { t.Fatalf("failed Show recorded %d operations; want 0", got) }
+    var unknownEncoding [256]string
+    unknownEncoding['A'] = "notARealGlyph"
+    if err := state.SetFont(font.WithEncoding(unknownEncoding)); err != nil { t.Fatal(err) }
+    if err := state.Show([]byte("A")); !errors.Is(err, ErrUnsupportedFontMetrics) {
+        t.Fatalf("Show unknown glyph name error = %v; want ErrUnsupportedFontMetrics", err)
+    }
+    if got := len(state.TextOperations()); got != 0 { t.Fatalf("unknown glyph Show recorded %d operations; want 0", got) }
     position, err := state.TextPosition()
     if err != nil { t.Fatal(err) }
     if position != (Point{X:1, Y:1}) { t.Fatalf("failed Show advanced text position: %+v", position) }
