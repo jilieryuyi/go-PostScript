@@ -182,7 +182,7 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	// objects may be shared with other image references, and masks only with
 	// masks. All ordinary PDF objects retain strict unique allocation.
 	const (
-		pdfObjectExclusive byte = iota
+		pdfObjectExclusive byte = iota + 1
 		pdfObjectImage
 		pdfObjectSoftMask
 	)
