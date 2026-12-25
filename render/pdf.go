@@ -80,7 +80,11 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 		}
 		if err := pdfWritePath(&content, operation.Path); err != nil { return nil, err }
 		if operation.Fill {
-			content.WriteString("f\n")
+			if operation.FillRule == graphics.ClipEvenOdd {
+				content.WriteString("f*\n")
+			} else {
+				content.WriteString("f\n")
+			}
 		} else {
 			content.WriteString("S\n")
 		}
