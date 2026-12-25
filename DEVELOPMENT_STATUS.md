@@ -567,3 +567,14 @@
 - Updated `TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends`: PNG assertions continue to use top-down raster rows; PDF stream assertions now independently construct expected RGB bytes from the reversed raster rows (source/image-space order). The check still validates every RGB byte for 1-, 2-, and 4-bit planar input.
 - No production code changed: the observed PDF stream ordering matches the renderer's explicit image-space serialization and page transform.
 - **Validation:** no Go tests were run in this editing environment. Run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends -count=1`, and `go test ./... -json -timeout=300s`.
+
+
+
+## Increment 3935 — distinguish SVG source samples from page-raster coordinates (2026-12-25)
+
+- User-reported failures again isolated SVG embedded PNG assertions: image-mask polarity cases and a rotated asymmetric grayscale image.
+- Corrected the mask test to compare each embedded image-space pixel against the vertically corresponding final PNG raster pixel. This avoids duplicating mask-polarity logic in two coordinate systems and verifies both color and alpha.
+- Corrected the rotated asymmetric-image test to expect the original untransformed source samples in the embedded PNG (`10, 80; 160, 240`). The SVG affine transform rotates that resource on the page; the embedded resource itself is not pre-rotated.
+- This clarifies an important distinction: SVG's embedded image data remains source-space data, while PNG is the final page raster. For arbitrary affine transforms, source pixels must be checked against their transformed raster positions, not assumed to be the already-rotated raster order.
+- No production code changed.
+- **Validation:** not run in this editing environment. Run `gofmt -w render/render_test.go`, focused tests for `TestRenderEPSImageMaskPolarityAndTransparency` and `TestRenderEPSAsymmetricImageMatrixAcrossBackends`, then `go test ./... -json -timeout=300s`.
