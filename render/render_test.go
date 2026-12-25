@@ -374,8 +374,14 @@ func TestRenderPDFCreatesMultiplePageTreeEntriesForShowPage(t *testing.T) {
 	if got := strings.Count(pdf, "/Type /Page /Parent 2 0 R"); got != 2 {
 		t.Fatalf("PDF page objects = %d; want 2", got)
 	}
-	if strings.Count(pdf, "/Subtype /Image") != 2 {
-		t.Fatalf("PDF image XObjects = %d; want 2", strings.Count(pdf, "/Subtype /Image"))
+	if got := strings.Count(pdf, "/ColorSpace /DeviceRGB"); got != 2 {
+		t.Fatalf("PDF color image XObjects = %d; want 2", got)
+	}
+	if got := strings.Count(pdf, "/ColorSpace /DeviceGray"); got != 2 {
+		t.Fatalf("PDF soft-mask image XObjects = %d; want 2", got)
+	}
+	if got := strings.Count(pdf, "/SMask "); got != 2 {
+		t.Fatalf("PDF soft-mask references = %d; want 2", got)
 	}
 	if !strings.Contains(pdf, "startxref") || !strings.HasSuffix(strings.TrimSpace(pdf), "%%EOF") {
 		t.Fatal("multi-page PDF has incomplete cross-reference/trailer")
@@ -444,7 +450,11 @@ func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	second.RGBA().SetRGBA(0, 0, color.RGBA{B: 255, A: 255})
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			second.RGBA().SetRGBA(x, y, color.RGBA{B: 255, A: 255})
+		}
+	}
 	pdf, err := buildRasterPagesPDF([]*raster.Surface{first, second}, 2, 2)
 	if err != nil {
 		t.Fatal(err)
@@ -452,8 +462,11 @@ func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	if got := strings.Count(string(pdf), "/SMask "); got != 1 {
 		t.Fatalf("soft masks = %d; want 1", got)
 	}
-	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 3 {
-		t.Fatalf("image and mask objects = %d; want 3", got)
+	if got := strings.Count(string(pdf), "/ColorSpace /DeviceRGB"); got != 2 {
+		t.Fatalf("color image objects = %d; want 2", got)
+	}
+	if got := strings.Count(string(pdf), "/ColorSpace /DeviceGray"); got != 1 {
+		t.Fatalf("soft-mask image objects = %d; want 1", got)
 	}
 }
 
