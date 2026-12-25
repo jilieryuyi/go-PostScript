@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3868: hardened the nested clipping PDF regression test by using the function-local identifier `nestedClipOperators` (with `parseErr`) for its parsed content-stream operators. Remote source at the prior checkpoint already contained a local `operators` declaration; the user still reported an undefined identifier at corresponding local lines, indicating their tested checkout may not match the remote source. The new identifier makes the intended local scope unambiguous. Increment 3867's full-suite validation was subsequently reported passing by the user for HEAD 0087510e. Increment 3868 adds eofill and requires a fresh local run.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3869: hardened the nested clipping PDF regression test by using the function-local identifier `nestedClipOperators` (with `parseErr`) for its parsed content-stream operators. Remote source at the prior checkpoint already contained a local `operators` declaration; the user still reported an undefined identifier at corresponding local lines, indicating their tested checkout may not match the remote source. The new identifier makes the intended local scope unambiguous. Increment 3867's full-suite validation was subsequently reported passing by the user for HEAD 0087510e. Increment 3868 added eofill. Increment 3869 adds setlinecap; both require local runtime validation on the current checkout.
 
 ## Increment 3867 — end-to-end even-odd clipping regression
 
@@ -44,6 +44,17 @@ The product owner's latest directive makes practical PS/EPS rendering and conver
 - [ ] Run `gofmt`, focused graphics/VM/render tests, and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user reports the full test suite passed on the immediately preceding main revision (HEAD `0087510e`); that result predates this `eofill` change and is not claimed for the current revision.
 - **Format status:** `eofill` now has implementation paths in Raster/SVG/PDF; format support remains PARTIAL overall because text, images, advanced paint, and broader PS compatibility are not complete.
+
+## Increment 3869 — PostScript stroke line caps (`setlinecap`)
+
+- [x] Add graphics-state storage for PostScript line-cap values 0 (butt), 1 (round), and 2 (square), including `gsave`/`grestore` snapshots and immutable paint-operation capture.
+- [x] Replace point-brush stroke rasterization with bounded segment-distance rasterization that applies butt, round, and square endpoint semantics; clip segments before integer bounds conversion to keep extreme finite coordinates bounded.
+- [x] Register `setlinecap` with integer-only operand validation, range checks, and operand preservation on failure.
+- [x] Preserve cap style in SVG (`stroke-linecap`) and PDF (`J`).
+- [x] Add grouped graphics, VM, and end-to-end SVG/PDF tests for all three cap styles, invalid operands, save/restore, and raster endpoint behavior.
+- [ ] Run `gofmt`, focused graphics/VM/render tests, and `go test ./... -json -timeout=300s` against this exact main revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user reports the complete suite passed on the immediately preceding revision (HEAD `187e90e`); that result predates this increment and is not claimed for current HEAD.
+- **Known limitation:** line joins, dash patterns, and complete PostScript stroke edge semantics remain unimplemented; this increment only adds line-cap semantics.
 
 ## Historical record policy
 
