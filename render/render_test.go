@@ -2672,6 +2672,21 @@ func TestPDFDifferencesEscapesPDFNameDelimiters(t *testing.T) {
 	}
 }
 
+func TestPDFDifferencesEscapesAllPDFNameDelimiterBytes(t *testing.T) {
+	var encoding [256]string
+	for code := 0; code < len(encoding); code++ {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	encoding[65] = "A B#C(D)<E>[F]{G}/H%I"
+	if got, want := pdfDifferences(encoding), "[ 65 /A#20B#23C#28D#29#3CE#3E#5BF#5D{G}#2FH#25I ]"; got != want {
+		t.Fatalf("pdfDifferences() = %q, want escaped PDF name %q", got, want)
+	}
+	encoding[65] = "\\tAé"
+	if got, want := pdfDifferences(encoding), "[ 65 /#09A#C3#A9 ]"; got != want {
+		t.Fatalf("pdfDifferences() = %q, want byte-wise escaped PDF name %q", got, want)
+	}
+}
+
 func TestPDFToUnicodeCMapSplitsLargeMappingsIntoHundredEntryBlocks(t *testing.T) {
 	mapping := make(map[byte]rune, 256)
 	for code := 0; code < 256; code++ {
