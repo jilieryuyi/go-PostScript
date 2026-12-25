@@ -1152,7 +1152,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	parseResourceDictionary := func(pageBody []byte, category string) (map[string]int, error) {
 		resourceBody, scopeErr := extractPDFDictionary(pageBody, "Resources")
 		if scopeErr != nil {
-			return nil, scopeErr
+			return nil, fmt.Errorf("extract /Resources dictionary: %w", scopeErr)
 		}
 		pageBody = resourceBody
 		key := []byte("/" + category)
@@ -1161,11 +1161,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return map[string]int{}, nil
 		}
 		if keyCount != 1 {
-			return nil, ErrInvalidOptions
+			return nil, fmt.Errorf("resource category %s: expected one category key, found %d", category, keyCount)
 		}
 		keyIndex := findPDFToken(pageBody, key)
 		if keyIndex < 0 {
-			return nil, ErrInvalidOptions
+			return nil, fmt.Errorf("resource category %s: category key is not in PDF syntax position", category)
 		}
 		index := keyIndex + len(key)
 		// PDF permits all six whitespace bytes and comments between a
@@ -1186,7 +1186,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			break
 		}
 		if index+2 > len(pageBody) || !bytes.Equal(pageBody[index:index+2], []byte("<<")) {
-			return nil, ErrInvalidOptions
+			return nil, fmt.Errorf("resource category %s: expected dictionary value at byte %d", category, index)
 		}
 		start := index + 2
 		depth := 1
@@ -1274,7 +1274,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 							name, next := nextToken(position)
 							position = next
 							if len(name) < 2 || name[0] != '/' || !validPDFImageResourceName(name[1:]) {
-								return nil, ErrInvalidOptions
+								return nil, fmt.Errorf("resource category %s: invalid resource name %q", category, name)
 							}
 							objectToken, next := nextToken(position)
 							position = next
@@ -1283,14 +1283,14 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 							referenceToken, next := nextToken(position)
 							position = next
 							if objectToken == "" || generationToken != "0" || referenceToken != "R" {
-								return nil, ErrInvalidOptions
+								return nil, fmt.Errorf("resource category %s entry %s: expected indirect reference, got %q %q %q", category, name, objectToken, generationToken, referenceToken)
 							}
 							objectNumber, parseErr := strconv.Atoi(objectToken)
 							if parseErr != nil || objectNumber <= 0 {
-								return nil, ErrInvalidOptions
+								return nil, fmt.Errorf("resource category %s entry %s: invalid object number %q", category, name, objectToken)
 							}
 							if _, exists := entries[name[1:]]; exists {
-								return nil, ErrInvalidOptions
+								return nil, fmt.Errorf("resource category %s: duplicate resource name %s", category, name)
 							}
 							entries[name[1:]] = objectNumber
 						}
@@ -1380,8 +1380,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		validationStage = fmt.Sprintf("page %d Font resource dictionary validation", page.pageObject)
 		fontEntries, err := parseResourceDictionary(body, "Font")
-		if err != nil || len(fontEntries) != len(page.fonts) {
-			return ErrInvalidOptions
+		if err != nil {
+			return fmt.Errorf("parse page %d /Font resources: %w", page.pageObject, err)
+		}
+		if len(fontEntries) != len(page.fonts) {
+			return fmt.Errorf("page %d /Font resource count %d does not match expected %d: %w", page.pageObject, len(fontEntries), len(page.fonts), ErrInvalidOptions)
 		}
 		for _, font := range page.fonts {
 			if fontEntries[font.name] != font.object {
@@ -1390,8 +1393,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		validationStage = fmt.Sprintf("page %d ExtGState resource dictionary validation", page.pageObject)
 		alphaEntries, err := parseResourceDictionary(body, "ExtGState")
-		if err != nil && len(page.alphas) != 0 || len(alphaEntries) != len(page.alphas) {
-			return ErrInvalidOptions
+		if err != nil {
+			return fmt.Errorf("parse page %d /ExtGState resources: %w", page.pageObject, err)
+		}
+		if len(alphaEntries) != len(page.alphas) {
+			return fmt.Errorf("page %d /ExtGState resource count %d does not match expected %d: %w", page.pageObject, len(alphaEntries), len(page.alphas), ErrInvalidOptions)
 		}
 		for _, alpha := range page.alphas {
 			if alphaEntries[fmt.Sprintf("GS%03d", alpha.value)] != alpha.object {
@@ -1400,8 +1406,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		validationStage = fmt.Sprintf("page %d XObject resource dictionary validation", page.pageObject)
 		imageEntries, err := parseResourceDictionary(body, "XObject")
-		if err != nil && len(page.images) != 0 || len(imageEntries) != len(page.images) {
-			return ErrInvalidOptions
+		if err != nil {
+			return fmt.Errorf("parse page %d /XObject resources: %w", page.pageObject, err)
+		}
+		if len(imageEntries) != len(page.images) {
+			return fmt.Errorf("page %d /XObject resource count %d does not match expected %d: %w", page.pageObject, len(imageEntries), len(page.images), ErrInvalidOptions)
 		}
 		for _, image := range page.images {
 			if imageEntries[image.Name] != image.ObjectNumber {
