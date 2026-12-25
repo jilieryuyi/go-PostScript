@@ -1381,6 +1381,66 @@ func TestColorImageOperatorSupportsPackedRGBBitDepths(t *testing.T) {
 	}
 }
 
+func TestColorImageOperatorSupportsProcedureDataSource(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   color.RGBA
+	}{
+		{
+			name:   "single chunk",
+			source: "{ <804020> }",
+			want:   color.RGBA{R: 128, G: 64, B: 32, A: 255},
+		},
+		{
+			name:   "nested procedure",
+			source: "{ { <804020> } exec }",
+			want:   color.RGBA{R: 128, G: 64, B: 32, A: 255},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+			source := "1 1 8 [1 0 0 1 0 0] " + test.source + " false 3 colorimage"
+			program, err := parser.ParseSource([]byte(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			converted, err := object.Convert(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(converted); err != nil {
+				t.Fatal(err)
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != test.want {
+				t.Fatalf("pixel = %+v; want %+v", got, test.want)
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
+			}
+		})
+	}
+}
+
 func TestColorImageOperatorRendersRGBAndRejectsUnsupportedModesAtomically(t *testing.T) {
 	surface, err := raster.NewSurface(3, 1)
 	if err != nil {
