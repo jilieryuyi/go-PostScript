@@ -1217,45 +1217,80 @@ func TestImageOperatorRendersGrayscaleAndPreservesStackOnError(t *testing.T) {
 	}
 }
 
-func TestColorImageOperatorSupportsPackedOneBitRGB(t *testing.T) {
-	surface, err := raster.NewSurface(2, 1)
-	if err != nil {
-		t.Fatal(err)
+func TestColorImageOperatorSupportsPackedRGBBitDepths(t *testing.T) {
+	tests := []struct {
+		name   string
+		width  int
+		height int
+		bits   int
+		data   string
+		want   []color.RGBA
+	}{
+		{
+			name: "one-bit",
+			width: 2, height: 1, bits: 1, data: "88",
+			want: []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}},
+		},
+		{
+			name: "two-bit",
+			width: 2, height: 1, bits: 2, data: "c0c0",
+			want: []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}},
+		},
+		{
+			name: "four-bit",
+			width: 2, height: 1, bits: 4, data: "f000f0",
+			want: []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}},
+		},
+		{
+			name: "one-bit-scanline-padding",
+			width: 1, height: 2, bits: 1, data: "8040",
+			want: []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}},
+		},
 	}
-	state, err := graphics.NewState(surface)
-	if err != nil {
-		t.Fatal(err)
-	}
-	context, err := NewExecutionContext(16, 8, 100)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := context.AttachGraphicsState(state); err != nil {
-		t.Fatal(err)
-	}
-	program, err := parser.ParseSource([]byte("2 1 1 [1 0 0 1 0 0] <88> false 3 colorimage"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	converted, err := object.Convert(program)
-	if err != nil {
-		t.Fatal(err)
-	}
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := interpreter.Execute(converted); err != nil {
-		t.Fatal(err)
-	}
-	want := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}}
-	for x, expected := range want {
-		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
-			t.Fatalf("pixel %d = %+v; want %+v", x, got, expected)
-		}
-	}
-	if context.OperandStack.Len() != 0 {
-		t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(test.width, test.height)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+			source := fmt.Sprintf("%d %d %d [1 0 0 1 0 0] <%s> false 3 colorimage",
+				test.width, test.height, test.bits, test.data)
+			program, err := parser.ParseSource([]byte(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			converted, err := object.Convert(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(converted); err != nil {
+				t.Fatal(err)
+			}
+			for index, expected := range test.want {
+				x, y := index%test.width, index/test.width
+				if got := surface.RGBA().RGBAAt(x, y); got != expected {
+					t.Fatalf("pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+				}
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
+			}
+		})
 	}
 }
 
