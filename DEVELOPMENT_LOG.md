@@ -1,4 +1,8 @@
 
+## 2026-12-26 — Increment 3970 full-suite validation
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing after Increment 3969.
+- The new page-local font Differences and ToUnicode integration regression is therefore covered by the reported successful suite.
+
 ## 2026-12-26 — Increment 3969 page-local PDF font encoding integration
 - Added a real two-page PostScript-to-PDF test that changes the Helvetica Encoding for byte 0x41 from `Aacute` to `Aring` between pages.
 - Verifies each page gets an independent font object and ToUnicode stream and that mappings do not leak across pages.
