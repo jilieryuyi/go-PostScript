@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4118: make PDF font validation failures actionable
+
+- User rerun after Increment 4117 still reports 21 failures, including the same ligature, page-local ToUnicode, and differing Encoding tests. The generic `page N font object validation` wrapper concealed which predicate failed.
+- Updated the validator to return specific diagnostics for font object reading, top-level `/Type` count and type presence, `/ToUnicode` count/reference matching, and ToUnicode stream `/Length`/stream validation.
+- Commit: `05add3198b3192aa942309f2855ffc219ee69fef`.
+- No claim of functional resolution: tests have not been run here. The next rerun should expose the exact failing invariant; fix that condition rather than changing validation policy speculatively.
+
 ## 2026-12-26 — Increment 4117: preserve PDF font dictionary nesting
 
 - Diagnosed the 22 reported PDF regressions: both vector font serializers used `strings.TrimSuffix(..., " >>")` before appending `/ToUnicode`. When `/Encoding` was an inline dictionary, this removed its closing delimiter and placed `/ToUnicode` inside the Encoding dictionary. The strict resource validator correctly rejected the resulting font object because its top-level `/ToUnicode` key was missing.
