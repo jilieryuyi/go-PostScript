@@ -48,6 +48,16 @@ const (
 // Render parses and executes a PS/EPS document into a transparent RGBA surface.
 // The page's lower-left origin is translated to pixel (0,height), and the
 // PostScript y-up axis is inverted for the raster's top-down coordinate system.
+func validateRenderOptions(options Options) error {
+	if !finite(options.DPI) || options.DPI < 0 ||
+		options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 ||
+		options.OperandStackLimit < 0 || options.DictionaryStackLimit < 0 ||
+		options.ExecutionStackLimit < 0 {
+		return ErrInvalidOptions
+	}
+	return nil
+}
+
 func Render(data []byte, options Options) (*raster.Surface, document.Info, error) {
 	surface, info, _, err := renderWithState(data, options)
 	return surface, info, err
@@ -58,6 +68,12 @@ func renderWithState(data []byte, options Options) (*raster.Surface, document.In
 }
 
 func renderWithPageDelivery(data []byte, options Options, pageHandler func(*graphics.State) error) (*raster.Surface, document.Info, *graphics.State, error) {
+	// Validate caller-controlled limits before parsing potentially large or
+	// adversarial PostScript input. All single- and multi-page backends share
+	// this preflight through renderWithPageDelivery.
+	if err := validateRenderOptions(options); err != nil {
+		return nil, document.Info{}, nil, err
+	}
 	info, program, err := document.LoadProgram(data)
 	if err != nil {
 		return nil, info, nil, err
@@ -68,13 +84,6 @@ func renderWithPageDelivery(data []byte, options Options, pageHandler func(*grap
 		bounds.Width() <= 0 || bounds.Height() <= 0 {
 		return nil, info, nil, ErrMissingPageBounds
 	}
-	if !finite(options.DPI) || options.DPI < 0 ||
-		options.Width < 0 || options.Height < 0 || options.MaxPixels < 0 ||
-		options.OperandStackLimit < 0 || options.DictionaryStackLimit < 0 ||
-		options.ExecutionStackLimit < 0 {
-		return nil, info, nil, ErrInvalidOptions
-	}
-
 	size, err := info.RasterDimensions(options.DPI, options.Width, options.Height)
 	if err != nil {
 		return nil, info, nil, err
