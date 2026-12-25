@@ -329,6 +329,9 @@ func validateExecutionMarker(marker *executionMarker) error {
 		if marker.imageMask && (marker.imageBits != 1 || marker.imageChannels != 1) {
 			return fmt.Errorf("vm: malformed imagemask source continuation")
 		}
+		if marker.imageMulti && (marker.imageChannels != 3 || marker.imagePlaneBytes <= 0 || marker.imageSourceIndex < 0 || marker.imageSourceIndex > 2) {
+			return fmt.Errorf("vm: malformed planar colorimage continuation")
+		}
 	default:
 		return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
 	}
