@@ -899,3 +899,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Execute `./coverage.sh` on an executable checkout and obtain actual per-package coverprofiles; close all four language package gates at exactly 100.0% first.
 - [ ] Run `./fuzz-tier1.sh` only after coverage closure on a clean pinned `main` checkout; preserve any discovered corpus.
 - **Status: FUZZ TARGETS AND HARNESS STATICALLY VERIFIED; NO FUZZ CAMPAIGN OR COVERAGE RUN CLAIMED.** Available integration has no shell/Go command runner and local checkout remains blocked by DNS. CI ignored.
+
+
+## Increment 3761 — repeated user-reported full-suite pass (2026-12-25)
+- [x] User again confirms `go test ./... -json -timeout=300s` completed with all tests passing; retained as a user-reported regression checkpoint for the ongoing `main` work.
+- [x] Verified the local execution runtime has Go 1.23.2 and Git 2.47.3.
+- [ ] Independently rerun the requested command against the exact current `main` revision. Attempted `git ls-remote https://github.com/jilieryuyi/go-PostScript.git HEAD`; DNS resolution for `github.com` failed, so there is no local checkout and Go tests could not start.
+- [ ] Run `./coverage.sh` and use its real coverprofile diagnostics to bring `./lexer`, `./object`, `./parser`, and `./vm` individually to exactly 100.0% statement coverage.
+- [ ] After all four measured coverage gates pass, run `./fuzz-tier1.sh` on one clean, immutable `main` revision.
+- **Status: USER-REPORTED FULL-SUITE PASS; INDEPENDENT EXECUTION BLOCKED BY DNS; COVERAGE AND FUZZ EXECUTION PENDING.** No coverage/fuzz claim. CI ignored.
