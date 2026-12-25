@@ -1,3 +1,12 @@
+## Increment 3982 — PDF multi-scalar ToUnicode accumulation across text runs (2026-12-26)
+
+- Added TestRenderPDFAggregatesMultiScalarToUnicodeAcrossTextRuns in the existing render test file.
+- The EPS fixture maps byte 0x41 to uni00650301 (U+0065 U+0301) and byte 0x42 to uniD83DDE00 (U+1F600), then paints them in separate text operations.
+- Assertions require both exact UTF-16BE ToUnicode destinations, the custom Differences entries, a single shared Type 1 font resource, and one output page.
+- No production code changed; this increment locks the existing multi-scalar sequence aggregation behavior across the actual PS → VM → graphics text snapshot → PDF serializer path.
+- User reported go test ./... -json -timeout=300s passing before this new test was added. The new test and full suite on this commit are PENDING; the GitHub editing connection does not provide a Go test runner.
+- Next: run gofmt -w render/render_test.go, go test ./render -run '^TestRenderPDFAggregatesMultiScalarToUnicodeAcrossTextRuns$' -count=1, then go test ./... -json -timeout=300s.
+
 ## Increment 3981 — restore Unicode mappings and complete StandardEncoding coverage (2026-12-26)
 
 - Inspected HEAD `273dafd4172275de140a634019b392c7c8505687` and found the Unicode map's dollar entry truncated, with percent, ampersand, and quoteright absent from the damaged line. Repaired the map and added regression cases for all four.
