@@ -918,3 +918,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Do not infer coverage from test/function counts. Obtain per-package `go test -coverprofile`/ `coverage.sh` output and target exact uncovered source blocks; the current environment still has no repository checkout and GitHub DNS resolution is unavailable, so execution remains blocked.
 - [ ] Close measured 100.0% statement coverage for Lexer, Object, Parser, VM, then execute the pinned Tier-1 fuzz campaign.
 - **Status: STATIC INVENTORY COMPLETE; FULL SUITE USER-REPORTED PASS; MEASURED COVERAGE AND FUZZ RUNS PENDING.** CI ignored.
+
+
+## Increment 3763 — coverage/fuzz gate re-audit and regression checkpoint (2026-12-25)
+- [x] Pinned the audit to current `main` HEAD `d7dfdb923f82344594ad0bae7ca35329939793ca` and re-read `coverage.sh` and `fuzz-tier1.sh`.
+- [x] Confirmed `coverage.sh` runs the uncached full suite, then separately creates coverprofiles for `./lexer`, `./object`, `./parser`, and `./vm`; it requires each package total to be exactly `100.0%` and prints under-covered functions and uncovered source blocks on failure.
+- [x] Confirmed the Tier-1 harness checks `main`, a clean initial worktree, discovers all six targets before campaigns, runs each target for 30 seconds with `-parallel=1`, and guards branch/HEAD/tracked changes between campaigns while retaining fuzz corpus.
+- [x] User again reports `go test ./... -json -timeout=300s` completed with all tests passing; recorded as user-reported only.
+- [ ] Do not claim independently reproduced tests, coverage, or fuzz. The available GitHub connector provides source/document access but no Go command execution; the local runtime cannot resolve `github.com`, so no checkout is available to run the scripts.
+- [ ] Next priority remains obtaining actual per-package coverprofiles and closing uncovered blocks until all four language packages reach 100.0%, then run Tier-1 fuzz on that exact clean revision.
+- **Status: COVERAGE AND FUZZ GATES RE-AUDITED; USER-REPORTED FULL-SUITE PASS; EXECUTION/COVERAGE/FUZZ EVIDENCE PENDING.** CI ignored.
