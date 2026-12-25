@@ -673,8 +673,27 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 	if clip < 0 || paint <= clip {
 		t.Fatalf("PDF image clip must be emitted before its paint: %s", pdf)
 	}
-	if !strings.Contains(pdf, "1.000000 0 0 -1.000000 0 10.000000 cm") ||
-		!strings.Contains(pdf, "2.000000 -0.000000 -0.000000 2.000000 -3.000000 3.000000 cm") {
-		t.Fatalf("PDF page and image matrices do not preserve the composed PostScript image transform: %s", pdf)
+	var matrices [][6]float64
+	for _, line := range strings.Split(pdf, "\n") {
+		if !strings.HasSuffix(line, " cm") {
+			continue
+		}
+		var matrix [6]float64
+		if _, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm", &matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err == nil {
+			matrices = append(matrices, matrix)
+		}
 	}
+	if len(matrices) < 2 {
+		t.Fatalf("PDF contains %d transformation matrices; want page and image matrices: %s", len(matrices), pdf)
+	}
+	assertMatrix := func(got [6]float64, want [6]float64, description string) {
+		t.Helper()
+		for i := range want {
+			if math.Abs(got[i]-want[i]) > 1e-6 {
+				t.Fatalf("%s matrix = %v; want %v: %s", description, got, want, pdf)
+			}
+		}
+	}
+	assertMatrix(matrices[0], [6]float64{1, 0, 0, -1, 0, 10}, "page")
+	assertMatrix(matrices[1], [6]float64{2, 0, 0, 2, -3, 3}, "image")
 }
