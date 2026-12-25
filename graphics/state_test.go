@@ -51,3 +51,24 @@ func TestGraphicsStateNilAndClosePath(t *testing.T) {
 	if err:=state.ClosePath();!errors.Is(err,ErrNoCurrentPoint){t.Fatalf("ClosePath error = %v",err)}
 	if err:=state.SetCTM(Matrix{A:1,D:1,TX:math.NaN()});!errors.Is(err,ErrInvalidNumber){t.Fatalf("matrix error = %v",err)}
 }
+
+
+func TestGrayAndRectFill(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetGray(0.5); err != nil { t.Fatal(err) }
+	if err := state.RectFill(2, 3, 6, 5); err != nil { t.Fatal(err) }
+	got := surface.RGBA().RGBAAt(4, 5)
+	if got.R != 128 || got.G != 128 || got.B != 128 || got.A != 255 {
+		t.Fatalf("gray rectangle pixel = %+v; want opaque 128 gray", got)
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got.A != 0 {
+		t.Fatalf("outside rectangle pixel = %+v; want transparent", got)
+	}
+	if len(state.Path()) != 0 { t.Fatal("rectfill did not consume path") }
+	if err := state.SetGray(1.1); !errors.Is(err, ErrInvalidNumber) {
+		t.Fatalf("out-of-range gray error = %v", err)
+	}
+}
