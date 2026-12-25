@@ -475,7 +475,7 @@ func (s *State) ClosePath() error {
    sx,sy:=int(math.Floor(p.X)),int(math.Floor(p.Y))
    if sx<0||sx>=width||sy<0||sy>=height||!s.clipContains(float64(x)+0.5,float64(y)+0.5){continue}
    bitOffset:=int64(sx)*int64(bitsPerComponent);byteIndex:=int64(sy)*rowBytes+bitOffset/8
-   shift:=uint(8-bitsPerComponent-(bitOffset%8));sample:=int((data[byteIndex]>>shift)&byte(maxSample))
+   shift:=uint(8-bitsPerComponent-int(bitOffset%8));sample:=int((data[byteIndex]>>shift)&byte(maxSample))
    value:=uint8((sample*255+maxSample/2)/maxSample)
    s.surface.RGBA().SetRGBA(x,y,color.RGBA{R:value,G:value,B:value,A:255})
   }}
