@@ -14,6 +14,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 	}{
 		{"gsave", operatorGSave},
 		{"grestore", operatorGRestore},
+		{"showpage", operatorShowPage},
 		{"newpath", operatorNewPath},
 		{"moveto", operatorMoveTo},
 		{"lineto", operatorLineTo},
@@ -189,5 +190,13 @@ func operatorGRestore(context *ExecutionContext) error {
 		}
 		return err
 	}
+	return nil
+}
+
+
+// operatorShowPage is a page-delivery marker for the single-page raster
+// backend. The in-memory target is retained rather than erased, so Render can
+// return the completed page. Multi-page separation is handled by a future API.
+func operatorShowPage(_ *ExecutionContext) error {
 	return nil
 }
