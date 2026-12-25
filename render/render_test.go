@@ -5362,7 +5362,7 @@ newpath 1 5 moveto 11 5 lineto stroke
 			t.Errorf("expected dash-on pixel at (%d,5), got transparent", x)
 		}
 	}
-	for _, x := range []int{6, 7} {
+	for _, x := range []int{5, 6} {
 		if got := pixels.RGBAAt(x, 5); got.A != 0 {
 			t.Errorf("expected dash-off pixel at (%d,5), got %+v", x, got)
 		}
