@@ -5338,14 +5338,16 @@ showpage
 
 // showpage preserves stroke parameters as part of the graphics state. The
 // second page relies on the first page's width, round caps, and dash pattern.
+// The eight-unit gap is wider than the four-unit round-cap diameter, so the
+// dash-off assertions exercise a genuinely unpainted region.
 func TestRenderPagesPreservesStrokeStateAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 12 10
 4 setlinewidth
 1 setlinecap
-[2 2] 0 setdash
+[2 6] 0 setdash
 showpage
-newpath 1 5 moveto 9 5 lineto stroke
+newpath 1 5 moveto 11 5 lineto stroke
 `)
 	pages, info, err := RenderPages(source, Options{})
 	if err != nil {
@@ -5355,12 +5357,12 @@ newpath 1 5 moveto 9 5 lineto stroke
 		t.Fatalf("raster pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
 	}
 	pixels := pages[1].RGBA()
-	for _, x := range []int{1, 2, 5, 6} {
+	for _, x := range []int{1, 2, 9, 10} {
 		if got := pixels.RGBAAt(x, 5); got.A == 0 {
 			t.Errorf("expected dash-on pixel at (%d,5), got transparent", x)
 		}
 	}
-	for _, x := range []int{3, 4, 7, 8} {
+	for _, x := range []int{6, 7} {
 		if got := pixels.RGBAAt(x, 5); got.A != 0 {
 			t.Errorf("expected dash-off pixel at (%d,5), got %+v", x, got)
 		}
