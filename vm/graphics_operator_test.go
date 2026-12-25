@@ -1743,10 +1743,10 @@ func TestGraphicsWidthShowOperatorPreservesOperandsOnInvalidCharacterCode(t *tes
 	context, err := NewExecutionContext(8, 4, 100)
 	if err != nil { t.Fatal(err) }
 	for _, value := range []object.Object{
-		{Kind: object.StringKind, Value: object.StringFromText("A")},
-		{Kind: object.IntegerKind, Value: int64(256)},
-		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(256)},
+		{Kind: object.StringKind, Value: object.StringFromText("A")},
 	} {
 		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
 	}
@@ -1759,10 +1759,10 @@ func TestGraphicsWidthShowOperatorPreservesOperandsOnTypeError(t *testing.T) {
 	context, err := NewExecutionContext(8, 4, 100)
 	if err != nil { t.Fatal(err) }
 	for _, value := range []object.Object{
-		{Kind: object.StringKind, Value: object.StringFromText("A")},
-		{Kind: object.StringKind, Value: object.StringFromText("not-an-integer")},
-		{Kind: object.IntegerKind, Value: int64(1)},
 		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.StringKind, Value: object.StringFromText("not-an-integer")},
+		{Kind: object.StringKind, Value: object.StringFromText("A")},
 	} {
 		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
 	}
