@@ -585,10 +585,10 @@ func TestRenderEPSColorImageToPNGAndJPEG(t *testing.T){
  pdfBytes:=pdfOutput.Bytes()
  imageMarker:=bytes.Index(pdfBytes,[]byte("/Subtype /Image"))
  if imageMarker<0{t.Fatalf("RGB PDF image object missing")}
- streamMarker:=bytes.Index(pdfBytes[imageMarker:],[]byte("stream\\n"))
+ streamMarker:=bytes.Index(pdfBytes[imageMarker:],[]byte("stream\n"))
  if streamMarker<0{t.Fatalf("RGB PDF image stream missing")}
- streamStart:=imageMarker+streamMarker+len("stream\\n")
- streamEnd:=bytes.Index(pdfBytes[streamStart:],[]byte("\\nendstream"))
+ streamStart:=imageMarker+streamMarker+len("stream\n")
+ streamEnd:=bytes.Index(pdfBytes[streamStart:],[]byte("\nendstream"))
  if streamEnd<0{t.Fatalf("RGB PDF image stream terminator missing")}
  reader,err:=zlib.NewReader(bytes.NewReader(pdfBytes[streamStart:streamStart+streamEnd]));if err!=nil{t.Fatalf("open RGB PDF image stream: %v",err)}
  rgb,err:=io.ReadAll(reader);closeErr:=reader.Close();if err!=nil{t.Fatalf("decode RGB PDF image stream: %v",err)};if closeErr!=nil{t.Fatal(closeErr)}
