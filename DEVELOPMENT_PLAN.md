@@ -1736,7 +1736,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 
 - [x] Triage the user-reported package compile failure in document: the reported diagnostics match a stale/malformed Box/RasterSize declaration, while the current main snapshot was already showing repaired Box methods and a standalone RasterSize declaration.
 - [x] Make the type boundary explicit: move RasterSize into document/raster_size.go and remove its declaration from document/document.go.
-- [ ] User reruns go test ./... -json -timeout=300s against latest main and confirms the document package compile error is gone.
+- [x] User reported go test ./... -json -timeout=300s passed on main HEAD fb60f863c1d09e8616d048d7658a24aa4cafe573; this confirmed the prior document compile failure was resolved on that revision.
 - [ ] Inspect the VM's operator registration, execution context, object types, and parser program representation before defining a graphics-state integration API.
 - [ ] Implement and test the first graphics-state/path primitives in the existing architecture; then connect painting operations to raster.Surface.
 - **Status: SOURCE-LEVEL COMPILER FIX COMMITTED; USER REVALIDATION PENDING.** Do not mark the build green until the user reruns tests against the latest main HEAD.
@@ -1767,3 +1767,15 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Add page-bound-derived device transform (including PostScript y-up to raster y-down mapping), then build document.Render/Convert API and EPS-to-PNG end-to-end coverage.
 - **Status: CORE PATH/PAINT OPERATORS ARE WIRED INTO THE VM WHEN A GRAPHICS STATE IS ATTACHED. DOCUMENT-LEVEL PS/EPS RENDERING IS NOT YET IMPLEMENTED.**
 - **Validation note:** User reported the full suite passed on the preceding main revision fb60f863c1d09e8616d048d7658a24aa4cafe573; that result predates Increment 3841 and does not validate these new changes.
+
+
+## Increment 3842 — PS/EPS-to-raster rendering API
+
+- [x] Add render.Render to load document metadata/program, allocate a bounded raster surface, attach graphics state, and execute the VM.
+- [x] Derive a page-to-device matrix from BoundingBox/HiResBoundingBox, including non-zero lower-left origins and PostScript y-up to raster y-down inversion.
+- [x] Add RenderPNG and RenderJPEG convenience APIs with configurable JPEG quality/background.
+- [x] Add end-to-end EPS rectangle rendering tests, PNG pixel verification, JPEG signature verification, missing-bounds/options checks, and y-axis orientation coverage.
+- [ ] Run gofmt and go test ./render ./vm ./graphics ./raster, then go test ./... -json -timeout=300s on this increment.
+- [ ] Expand the supported EPS operator subset (e.g. setgray/rectfill, graphics save/restore, showpage) based on representative samples; add real-file corpus tests.
+- **Status: FIRST END-TO-END PS/EPS-TO-PNG/JPEG RENDERING PATH IMPLEMENTED FOR THE CURRENT PATH/PAINT OPERATOR SUBSET. NOT YET A GENERAL-PURPOSE OR PRODUCTION-READY CONVERTER.**
+- **Validation note:** User's all-tests-passed report applied to main HEAD fb60f863c1d09e8616d048d7658a24aa4cafe573, before VM bridge and render package commits. Increment 3841 and 3842 require fresh test execution.
