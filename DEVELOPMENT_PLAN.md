@@ -1,3 +1,11 @@
+## Increment 3946 — multi-page PDF alpha resource integration
+
+- User reports the full `go test ./... -json -timeout=300s` suite passed after Increment 3945.
+- Close a production integration gap: `RenderPDF` uses the multi-page `buildVectorPagesPDF` writer, so alpha graphics states must be registered in that writer rather than only in the legacy single-page builder.
+- Allocate alpha ExtGState objects per page, expose them in that page's resource dictionary, and serialize their opacity values.
+- Add a regression that builds a two-page vector PDF with different alpha values and verifies both page-local resource dictionaries and the corresponding ExtGState objects.
+- Runtime validation of this increment is pending.
+
 ## Increment 3945 — PDF vector/text alpha preservation
 
 - User reports the full `go test ./... -json -timeout=300s` suite passed after Increment 3944 (SVG vector alpha preservation).
