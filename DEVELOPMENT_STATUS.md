@@ -1,5 +1,18 @@
 # Development Status
 
+## Latest implementation increment — 3857 (2026-12-25)
+- Raster fill scan conversion previously paired sorted edge intersections, which implements even-odd filling and disagrees with PostScript's default nonzero winding rule.
+- Replaced parity pairing with signed upward/downward edge crossings and winding accumulation. Raster spans are painted only while the winding number is nonzero.
+- Added grouped graphics regression cases for nested contours with identical winding (the center remains filled) and opposite winding (the center is a hole).
+- SVG and PDF vector backends were corrected in Increment 3856 to use the same nonzero rule, so all three current output paths now agree for ordinary PostScript fill.
+- Production change commit: `8c09b9feb7bbc375f5479dff43459c00e14a330c`; regression test commit: `1d04c70e07a10d19a5acce4ca7c267402ca0d05e`; plan update commit: `c736147907231af41c1e77cd58daa0cb64c9c17e`.
+- Validation attempt: executed `go test ./... -json -timeout=300s`; it could not start because the runtime has no repository checkout (Go reported that `./...` is outside a main module). Go 1.23.2 is installed, but there is no `.git` directory or `go.mod` in the mounted working directory. No test pass is claimed.
+- `gofmt`, focused package tests, full-suite tests, and coverage remain pending on a Go-enabled checkout. CI is not used as an acceptance gate.
+- `eofill`/explicit even-odd painting is not implemented; the current graphics model now correctly implements the default `fill` winding rule.
+- Major remaining product gaps: text/fonts, images, clipping, advanced color/paint semantics, multi-page PS, and real-file visual regression corpus.
+- PNG/JPEG/SVG/PDF remain PARTIAL; 100% statement coverage remains a non-blocking long-term goal.
+
+
 ## Latest implementation increment — 3856 (2026-12-25)
 - Product priority is PS/EPS conversion, not full PostScript LanguageLevel conformance.
 - Current backend state: PNG PARTIAL, JPEG PARTIAL, SVG PARTIAL, PDF PARTIAL. The shared render path executes the currently supported graphics subset; SVG/PDF preserve native line and cubic path segments for the supported paint operations. PDF is single-page.
