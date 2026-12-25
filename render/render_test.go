@@ -428,6 +428,67 @@ showpage
 	}
 }
 
+func TestVectorBackendsPreserveStrokeStyleAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 20 12
+4 setlinewidth
+2 setlinecap
+2 setlinejoin
+newpath 2 8 moveto 8 8 lineto stroke
+showpage
+newpath 2 4 moveto 8 4 lineto stroke
+showpage
+`)
+
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages preserving stroke style: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	for index, page := range pages {
+		for _, fragment := range []string{
+			`stroke-width="4.000000"`,
+			`stroke-linecap="square"`,
+			`stroke-linejoin="bevel"`,
+		} {
+			if !bytes.Contains(page, []byte(fragment)) {
+				t.Errorf("SVG page %d omitted retained stroke style %q: %s", index+1, fragment, page)
+			}
+		}
+	}
+
+	var pdf bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdf, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF preserving stroke style: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("read PDF content operators: %v", err)
+	}
+	for _, operator := range []string{"w", "J", "j"} {
+		count := 0
+		for _, got := range operators {
+			if got == operator {
+				count++
+			}
+		}
+		if count != 2 {
+			t.Errorf("PDF operator %q count = %d; want one on each of two pages (operators: %v)", operator, count, operators)
+		}
+	}
+	for _, pair := range [][2]string{{"4.000000", "w"}, {"2", "J"}, {"2", "j"}} {
+		if !containsOperatorSequence(operators, pair[0], pair[1]) {
+			t.Errorf("PDF omitted retained stroke style sequence %q %q: %v", pair[0], pair[1], operators)
+		}
+	}
+}
+
 func TestRenderSVGPagesKeepsTextPageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 50
