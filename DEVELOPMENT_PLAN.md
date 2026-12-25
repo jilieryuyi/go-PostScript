@@ -1436,3 +1436,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue branch-specific valid/invalid operand cases for operator families; the nil-context matrix is only a common defensive-path layer and does not replace those tests.
 - **Progress: 2/3 checklist items complete (66.7%). Status: 109-BUILTIN NIL-CONTEXT MATRIX AUTHORED; OPERATOR SEMANTIC BRANCHES OPEN.**
 - Tests are authored but not executed in this session. User validation remains deferred until the planned operator-family cases are added. CI ignored.
+
+
+## Increment 3810 — VM pure-helper boundary matrix
+- [x] Add grouped tests for executable/string conversion helpers, CVS formatting/buffer writes, procedure access requirements, loop numeric helpers, array length, checked intervals, and object identity/equality.
+- [x] Add numeric-text parsing and exact numeric-comparison boundary cases, including malformed/non-finite inputs and decimal int64 overflow.
+- [ ] Add remaining high-level operator stack/type/range/access branches for dictionary, arrays, strings/token scanning, file I/O, math/random, and control-flow operators.
+- **Progress: 2/3 checklist items complete (66.7%). Status: PURE HELPER MATRIX AUTHORED; HIGH-LEVEL OPERATOR DOMAIN CASES OPEN.**
+- The tests are source-authored only; Go execution is deferred until the planned coverage batches are committed. CI ignored.
