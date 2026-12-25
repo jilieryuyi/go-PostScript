@@ -1,3 +1,12 @@
+## Increment 4123 — sheared-CTM regression matrix expectations (2026-12-26)
+
+- **Status:** IN_PROGRESS — expected output corrected; rerun pending.
+- **Root cause:** test expected pre-page-flip matrix terms. Actual SVG and PDF outputs correctly include the page-axis inversion.
+- **Change:** updated expected SVG transform and PDF Tm fragments to the actual serialized values. No production code changed.
+- **Commit:** `52c414b783d70cc9200b3bc2c876f48c3250b823`.
+- **Validation:** user-reported failure predates this correction; focused and full-suite reruns required.
+- **CMap note:** the same report prints `<64> <0057>` but says the assertion for that exact string failed. The tracked test source currently checks for `<64> <0057>`; verify with a clean focused run before further changes.
+
 ## Increment 4122 — CMap 101st-entry fixture expectation correction (2026-12-26)
 
 - **Status:** IN_PROGRESS — test assertion corrected; rerun pending.
