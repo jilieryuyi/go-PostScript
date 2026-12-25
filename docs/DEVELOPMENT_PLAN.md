@@ -11177,3 +11177,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** pending; Increment 4104 full-suite pass was user-reported.
 - **Next:** tighten array syntax and verify page reachability / orphan indirect objects.
 - **Commits:** `cbe049056ebf3b579fa212befcbf4af8623c4b82`, `9e6f510a77efe691e9e6a402e66b65114ef58c36`, `392b6bbe5569ab6e72987b35aabfcf45b868919a`.
+
+
+### Increment 4105 — page-tree validation regression follow-up
+- [ ] Resolve user-reported 21 full-suite failures from Increment 4105 before proceeding to object reachability work.
+- [x] Add diagnostic context to catalog, `/Kids`, `/Count`, and page-dictionary rejection paths.
+- **Validation:** BLOCKED by user-reported failures; do not treat the Increment 4105 tests as passing.
+- **Diagnostic commit:** `12130826a61156ef3cd406fd30465303a38339b8`.
