@@ -16049,3 +16049,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added per-page ExtGState allocation, resource dictionary entries, and opacity objects to the active multi-page writer.
 - Added a two-page regression proving each page gets its own alpha resources and correct opacity values.
 - Runtime validation is pending.
+
+## 2026-12-25 — Increment 3947: PDF alpha regression test compile fix
+- User supplied a compile-time failure: unknown field FontSize in graphics.TextOperation.
+- Verified the struct definition in graphics/state.go and removed the invalid test-only field.
+- Corrected paint-operator ordering assertions to search for newline-delimited operators rather than literal backslash sequences.
+- Commit a2e09ed; GitHub Actions Go CI was queued at the time of recording. Runtime validation pending.
