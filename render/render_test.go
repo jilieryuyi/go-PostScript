@@ -6005,7 +6005,9 @@ func TestPDFImageResourcesArePageLocal(t *testing.T) {
 		if len(fields) == 0 {
 			t.Fatalf("missing image object reference after /Im1 in PDF: %s", pdf)
 		}
-		imageObjectNumbers = append(imageObjectNumbers, fields[0])
+		if len(fields) >= 3 && fields[1] == "0" && fields[2] == "R" {
+			imageObjectNumbers = append(imageObjectNumbers, fields[0])
+		}
 		remaining = remaining[index+len("/Im1 "):]
 	}
 	if len(imageObjectNumbers) != 2 || imageObjectNumbers[0] == imageObjectNumbers[1] {
