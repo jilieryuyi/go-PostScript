@@ -212,6 +212,83 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	}
 	return nil
 }
+func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pdfVectorPageResources, xrefOffset int) error {
+	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) {
+		return ErrInvalidOptions
+	}
+	objectBody := func(number int) ([]byte, error) {
+		if number <= 0 || number >= len(offsets) {
+			return nil, ErrInvalidOptions
+		}
+		start := offsets[number]
+		end := xrefOffset
+		if number+1 < len(offsets) {
+			end = offsets[number+1]
+		}
+		if start < 0 || end <= start || end > xrefOffset {
+			return nil, ErrInvalidOptions
+		}
+		body := output[start:end]
+		headerEnd := bytes.IndexByte(body, '\n')
+		if headerEnd < 0 {
+			return nil, ErrInvalidOptions
+		}
+		body = body[headerEnd+1:]
+		if endObject := bytes.LastIndex(body, []byte("\nendobj\n")); endObject >= 0 {
+			body = body[:endObject]
+		}
+		return body, nil
+	}
+	catalog, err := objectBody(1)
+	if err != nil || !bytes.Contains(catalog, []byte("/Type /Catalog")) || !bytes.Contains(catalog, []byte("/Pages 2 0 R")) {
+		return ErrInvalidOptions
+	}
+	pageTree, err := objectBody(2)
+	if err != nil || !bytes.Contains(pageTree, []byte("/Type /Pages")) {
+		return ErrInvalidOptions
+	}
+	for _, page := range resources {
+		body, err := objectBody(page.pageObject)
+		if err != nil || !bytes.Contains(body, []byte("/Type /Page")) || !bytes.Contains(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
+			return ErrInvalidOptions
+		}
+		content, err := objectBody(page.contentObject)
+		if err != nil || !bytes.Contains(content, []byte("stream\n")) || !bytes.Contains(content, []byte("endstream")) {
+			return ErrInvalidOptions
+		}
+		for _, font := range page.fonts {
+			fontBody, err := objectBody(font.object)
+			if err != nil || !bytes.Contains(fontBody, []byte("/Type /Font")) {
+				return ErrInvalidOptions
+			}
+			if font.toUnicodeObject != 0 {
+				cmap, err := objectBody(font.toUnicodeObject)
+				if err != nil || !bytes.Contains(cmap, []byte("stream\n")) || !bytes.Contains(cmap, []byte("endstream")) {
+					return ErrInvalidOptions
+				}
+			}
+		}
+		for _, alpha := range page.alphas {
+			body, err := objectBody(alpha.object)
+			if err != nil || !bytes.Contains(body, []byte("/Type /ExtGState")) {
+				return ErrInvalidOptions
+			}
+		}
+		for _, image := range page.images {
+			body, err := objectBody(image.ObjectNumber)
+			if err != nil || !bytes.Contains(body, []byte("/Subtype /Image")) {
+				return ErrInvalidOptions
+			}
+			if image.SoftMaskObjectNumber != 0 {
+				mask, err := objectBody(image.SoftMaskObjectNumber)
+				if err != nil || !bytes.Contains(mask, []byte("/Subtype /Image")) || !bytes.Contains(mask, []byte("/DeviceGray")) {
+					return ErrInvalidOptions
+				}
+			}
+		}
+	}
+	return nil
+}
 func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) error {
 	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) {
 		return ErrInvalidOptions
@@ -462,6 +539,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	xrefOffset := output.Len()
 	if err := validatePDFObjectReferences(output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object reference: %w", err)
+	}
+	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, xrefOffset); err != nil {
+		return nil, fmt.Errorf("render: invalid PDF resource object type: %w", err)
 	}
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for number := 1; number <= objectCount; number++ {
