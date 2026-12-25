@@ -517,3 +517,38 @@ func TestStrokeLineCapsOnDegenerateSubpaths(t *testing.T) {
 		})
 	}
 }
+
+
+func TestStrokeLineJoinsRasterizeAndRecord(t *testing.T) {
+	for _,test:=range []struct{name string; join int; wantOuterMiterPixel bool}{
+		{name:"miter",join:0,wantOuterMiterPixel:true},
+		{name:"round",join:1,wantOuterMiterPixel:true},
+		{name:"bevel",join:2,wantOuterMiterPixel:false},
+	} {
+		t.Run(test.name,func(t *testing.T) {
+			surface,err:=raster.NewSurface(17,12);if err!=nil{t.Fatal(err)}
+			state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+			if err:=state.SetLineWidth(4);err!=nil{t.Fatal(err)}
+			if err:=state.SetLineJoin(test.join);err!=nil{t.Fatal(err)}
+			if err:=state.MoveTo(3,8);err!=nil{t.Fatal(err)}
+			if err:=state.LineTo(8,3);err!=nil{t.Fatal(err)}
+			if err:=state.LineTo(13,8);err!=nil{t.Fatal(err)}
+			if err:=state.Stroke();err!=nil{t.Fatal(err)}
+			got:=surface.RGBA().RGBAAt(8,1).A!=0
+			if got!=test.wantOuterMiterPixel{t.Fatalf("outer join pixel = %v; want %v",got,test.wantOuterMiterPixel)}
+			ops:=state.Operations()
+			if len(ops)!=1||ops[0].LineJoin!=test.join{t.Fatalf("paint operation line join = %+v; want %d",ops,test.join)}
+		})
+	}
+}
+
+func TestLineJoinGraphicsStateValidationAndRestore(t *testing.T) {
+	surface,err:=raster.NewSurface(2,2);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	if state.LineJoin()!=0{t.Fatalf("default join = %d; want miter",state.LineJoin())}
+	if err:=state.Save();err!=nil{t.Fatal(err)}
+	if err:=state.SetLineJoin(2);err!=nil{t.Fatal(err)}
+	if err:=state.Restore();err!=nil{t.Fatal(err)}
+	if state.LineJoin()!=0{t.Fatalf("restored join = %d; want miter",state.LineJoin())}
+	for _,join:=range []int{-1,3}{if err:=state.SetLineJoin(join);!errors.Is(err,ErrInvalidLineJoin){t.Fatalf("SetLineJoin(%d) error = %v",join,err)}}
+}
