@@ -544,3 +544,39 @@ func TestGraphicsIdentMatrixRejectsReadOnlyArrayAtomically(t *testing.T) {
 	got, err := array.Values(); if err != nil { t.Fatal(err) }
 	if value,ok:=numeric(got[0]); !ok || value!=9 { t.Fatalf("identmatrix modified read-only array: %+v",got) }
 }
+
+func TestGraphicsCurrentPointUsesCurrentUserSpace(t *testing.T) {
+	for _, test := range []struct{name, source string; wantX, wantY float64}{
+		{name:"identity CTM", source:"10 20 moveto currentpoint", wantX:10, wantY:20},
+		{name:"changed CTM", source:"10 20 moveto 2 4 scale currentpoint", wantX:5, wantY:5},
+		{name:"translated CTM", source:"10 20 moveto 3 4 translate currentpoint", wantX:7, wantY:16},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(32, 32); if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface); if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(16, 8, 100); if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32); if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source)); if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed); if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if context.OperandStack.Len()!=2 { t.Fatalf("stack depth=%d; want 2",context.OperandStack.Len()) }
+			xObject,_:=context.OperandStack.Peek(1); yObject,_:=context.OperandStack.Peek(0)
+			x,xOK:=numeric(xObject); y,yOK:=numeric(yObject)
+			if !xOK||!yOK||math.Abs(x-test.wantX)>1e-12||math.Abs(y-test.wantY)>1e-12 {
+				t.Fatalf("currentpoint=(%v,%v); want (%v,%v)",xObject.Value,yObject.Value,test.wantX,test.wantY)
+			}
+		})
+	}
+}
+
+func TestGraphicsCurrentPointWithoutPathReturnsNoCurrentPoint(t *testing.T) {
+	surface, err := raster.NewSurface(8,8); if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface); if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(8,4,20); if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	if err := NewStandardOperatorRegistry().Execute("currentpoint",context); !errors.Is(err,ErrNoCurrentPoint) {
+		t.Fatalf("currentpoint error=%v; want ErrNoCurrentPoint",err)
+	}
+	if context.OperandStack.Len()!=0 { t.Fatalf("currentpoint changed empty operand stack: %d",context.OperandStack.Len()) }
+}

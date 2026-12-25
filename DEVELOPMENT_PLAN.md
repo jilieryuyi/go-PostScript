@@ -2169,3 +2169,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add grouped source-level tests for all four operators and read-only destination rejection.
 - [ ] Run gofmt, focused VM/graphics/render tests, and the full suite on this exact main revision.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** User reports the full suite passed on Increment 3878; that result predates this increment.
+
+
+## Increment 3880 — currentpoint operator
+
+- [x] Expose the active subpath endpoint through a read-only graphics-state API.
+- [x] Register `currentpoint` and convert the stored device-space point back into current user coordinates using the inverse CTM.
+- [x] Preserve the operand stack on no-current-point and singular-CTM errors; add grouped source-level tests for identity and changed CTMs.
+- [ ] Run gofmt, focused VM/graphics/render tests, and the full suite against this exact main revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** User reports the full suite passed on Increment 3879; that result predates this increment.
