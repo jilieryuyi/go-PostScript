@@ -734,3 +734,37 @@ func TestFindFontRejectsUnknownAndNonNameOperands(t *testing.T) {
 		}
 	}
 }
+
+
+func TestScaleFontPreservesCustomDictionaryEntries(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := "/Helvetica findfont dup /UniqueTag 73 put 24 scalefont /UniqueTag get"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("scalefont custom-entry program left %d operands; want 1", context.OperandStack.Len())
+	}
+	value, err := context.OperandStack.Peek(0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if value.Kind != object.IntegerKind || value.Value != int64(73) {
+		t.Fatalf("custom font entry = %#v; want integer 73", value)
+	}
+}
