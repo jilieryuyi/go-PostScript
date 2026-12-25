@@ -11344,3 +11344,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused PDF regressions and full suite to capture the concrete mismatch before changing serialization behavior.
 - **Validation:** source committed; Go tests have not been executed in this environment.
 - **Commit:** `82869ec4601ac50e12d80a495069a8b5b3f0c31c`.
+
+
+### Increment 4122 — accept trailing whitespace in PDF resource dictionaries (2026-12-26)
+- [x] Root cause confirmed from the new diagnostic: the resource-entry tokenizer consumed trailing PDF whitespace before `>>`, returned an empty token, and the parser incorrectly treated that terminator condition as an invalid resource name.
+- [x] Stop resource-entry iteration when `nextToken` returns an empty token after consuming trailing whitespace/comments. Actual malformed non-empty names and incomplete references remain rejected.
+- [ ] Run the three focused PDF regressions and the complete test suite.
+- **Validation:** code committed; tests have not been executed in this environment.
+- **Commit:** `6be9c602ca5fdbff104288a66ed931868f155fcf`.
