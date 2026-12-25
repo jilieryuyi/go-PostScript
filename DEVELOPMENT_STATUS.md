@@ -342,3 +342,13 @@
 - Added grayscale and RGB integration tests that inspect resource dictionaries and decompress image streams to verify exact sample bytes. Added a mixed vector/image/vector order assertion and integer-overflow guard for image buffer allocation.
 - **Validation:** user reported the preceding Increment 3908 revision passed go test ./... -json -timeout=300s. Increment 3909 source and tests were committed after that run; this GitHub-connected session cannot execute Go or gofmt, so this revision still requires local validation.
 - **Next:** run gofmt and the focused/full Go test suites, inspect generated PDFs with a real PDF parser/viewer, then extend image masks/alpha and procedure-backed data sources.
+
+
+## Increment 3910 — PDF image resource integrity and clipping regressions (2026-12-25)
+
+- Added a combined-resource PDF test with both a standard Type 1 font and an image XObject, checking the page /Font and /XObject dictionaries and their object references.
+- The test parses startxref and the xref subsection, then verifies each in-use entry points to the corresponding indirect object. This exercises dynamic object numbering when both resource families coexist.
+- Added an EPS-to-PDF test that checks the saved clip path is emitted before /Im1 Do and that the image matrix includes the inverse PostScript image matrix and image pixel dimensions.
+- Fixed the RGB image-stream regression's delimiters to match the actual newline bytes emitted by the PDF writer.
+- **Validation:** user reports go test ./... -json -timeout=300s passed on Increment 3909. Increment 3910 source and tests were committed afterward; gofmt and focused/full tests remain pending.
+- **Next:** implement transparent imagemask paints with correct polarity and current fill color across the raster, SVG, and PDF backends.
