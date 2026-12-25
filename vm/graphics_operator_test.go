@@ -1518,6 +1518,12 @@ func TestColorImageOperatorSupportsPlanarMultiSources(t *testing.T) {
 			want: []color.RGBA{{R:255,A:255},{G:255,A:255}},
 		},
 		{
+			name: "nested repeated short procedure chunks",
+			source: "2 1 8 [1 0 0 1 0 0] { { <ff> } exec } { <00> } { <00> } true 3 colorimage",
+			width: 2, height: 1,
+			want: []color.RGBA{{R:255,A:255},{R:255,A:255}},
+		},
+		{
 			name: "mixed strings and procedures",
 			source: "2 1 8 [1 0 0 1 0 0] <ff00> { <ff00> } <0000> true 3 colorimage",
 			width: 2, height: 1,
@@ -1555,6 +1561,22 @@ func TestColorImageOperatorSupportsPlanarMultiSources(t *testing.T) {
 			if context.OperandStack.Len()!=0 { t.Fatalf("operand stack depth = %d; want 0",context.OperandStack.Len()) }
 		})
 	}
+	// A short planar string must fail without consuming any of the nine operands.
+	bad, err := NewExecutionContext(64, 16, 512)
+	if err != nil { t.Fatal(err) }
+	surface, err := raster.NewSurface(9, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := bad.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("9 1 8 [1 0 0 1 0 0] <ff> <0000000000> <0000000000> true 3 colorimage"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(bad, NewStandardOperatorRegistry(), 128)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err == nil { t.Fatal("expected short planar source error") }
+	if bad.OperandStack.Len() != 9 { t.Fatalf("failed planar colorimage consumed operands: %d", bad.OperandStack.Len()) }
 }
 
 func TestColorImageOperatorRendersRGBAndRejectsUnsupportedModesAtomically(t *testing.T) {
