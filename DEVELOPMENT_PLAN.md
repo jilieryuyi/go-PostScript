@@ -1,3 +1,12 @@
+## Increment 4105 — validate page-local PDF text font bindings
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4104.
+- Added `validatePDFFontReferences`, which checks every `Tf` font selection against the current page's font resource names. A shared indirect Font object does not allow one page to borrow another page's resource name.
+- Applied the same check to multi-page vector PDF generation and the single-page font-resource serializer, alongside existing image-reference validation.
+- Added an end-to-end multi-page regression: two pages select distinct local names (`F1` and `F2`) while both dictionaries resolve to one shared Type1 font and one ToUnicode stream. Added a negative regression for a text operator whose font name is not declared on its page.
+- Validation: source, tests, and plan committed; Go tests are not executable in this GitHub editing environment. The user's full-suite pass predates Increment 4105. Run gofmt, focused font-binding/font-sharing tests, `go test -race ./render`, and `go test ./... -json -timeout=300s`.
+- Next: extend page-local resource binding checks to ExtGState and XObject content operators, then validate that each referenced resource's serialized object remains consistent with its page resource dictionary.
+
 ## Increment 4104 — validate shared PDF font and ToUnicode stream semantics
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4103.
