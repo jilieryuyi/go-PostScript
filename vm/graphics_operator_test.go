@@ -1750,6 +1750,16 @@ func TestGraphicsWidthShowOperatorPreservesOperandsOnInvalidCharacterCode(t *tes
 	} {
 		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
 	}
+	top, err := context.OperandStack.Peek(0)
+	if err != nil { t.Fatal(err) }
+	if top.Kind != object.StringKind {
+		t.Fatalf("widthshow fixture top kind = %s; want string (stack must be pushed wx, wy, char, string)", top.Kind)
+	}
+	character, err := context.OperandStack.Peek(1)
+	if err != nil { t.Fatal(err) }
+	if character.Kind != object.IntegerKind || character.Value != int64(256) {
+		t.Fatalf("widthshow fixture character = %+v; want integer 256", character)
+	}
 	err = NewStandardOperatorRegistry().Execute("widthshow", context)
 	if !errors.Is(err, ErrRangeCheck) { t.Fatalf("widthshow range error = %v; want ErrRangeCheck", err) }
 	if context.OperandStack.Len() != 4 { t.Fatalf("widthshow range error left %d operands; want 4", context.OperandStack.Len()) }
