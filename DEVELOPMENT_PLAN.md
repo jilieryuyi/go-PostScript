@@ -1,3 +1,13 @@
+## Increment 4091 — validate the legacy single-page PDF object graph
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4090.
+- Brought the legacy `buildPDFWithFontResources` serializer in line with the page-oriented PDF writer's structural checks: validate that every allocated indirect object was written at its recorded offset, validate indirect references before emitting xref, validate catalog/page-tree/page/content/font/ToUnicode/ExtGState/image/soft-mask object types and page resource links, then validate the completed cross-reference table and `startxref` trailer.
+- Added early validation for legacy font resource names and BaseFont names. Unsafe empty names, PDF delimiters, and whitespace are rejected instead of being interpolated into PDF name syntax.
+- Added `TestBuildPDFWithFontResourcesRejectsUnsafeFontNames` for delimiter, whitespace, and empty resource-name cases. Existing legacy serializer tests exercise valid font, ToUnicode, alpha, image, and soft-mask object graphs through the new validators.
+- Validation: source, regression tests, and plan committed to `main` and re-read. The user's full-suite pass applies to Increment 4090 before these changes; this environment cannot run gofmt or Go tests. Run gofmt on the touched Go files, the focused legacy PDF tests, and `go test ./... -json -timeout=300s`.
+- Limitation: the legacy builder returns only `[]byte`, so validation or stream-serialization errors continue to surface as a nil result rather than a typed error. A future API-preserving internal error-returning builder can address this after all call sites are audited.
+- Next: audit legacy PDF call sites and determine whether the internal serializer can return typed errors without changing exported APIs; add failure-path coverage for compression and stream serialization.
+
 ## Increment 4090 — batch PDF image-resource digesting by scanline
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4089.
