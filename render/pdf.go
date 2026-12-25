@@ -387,21 +387,21 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if endRelative < 0 {
 			return ErrInvalidOptions
 		}
-		// The marker must follow exactly /Length payload bytes, optionally
-		// preceded by one stream-separator EOL (LF or CRLF).
+		// The serializer writes one EOL immediately before endstream as
+		// syntax, outside the stream payload. Remove exactly that delimiter
+		// before comparing /Length; accepting it as payload would let an
+			// empty stream with /Length 1 pass validation.
 		payloadEnd := streamStart + endRelative
-		if payloadEnd-streamStart == declared {
-			return nil
+		if payloadEnd > streamStart && body[payloadEnd-1] == '\n' {
+			payloadEnd--
+			if payloadEnd > streamStart && body[payloadEnd-1] == '\r' {
+				payloadEnd--
+			}
 		}
-		if payloadEnd-streamStart == declared+1 &&
-			body[payloadEnd-1] == '\n' {
-			return nil
+		if payloadEnd-streamStart != declared {
+			return ErrInvalidOptions
 		}
-		if payloadEnd-streamStart == declared+2 &&
-			body[payloadEnd-2] == '\r' && body[payloadEnd-1] == '\n' {
-			return nil
-		}
-		return ErrInvalidOptions
+		return nil
 	}
 	objectBody := func(number int) ([]byte, error) {
 		if number <= 0 || number >= len(offsets) {
