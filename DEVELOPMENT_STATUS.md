@@ -8,7 +8,7 @@
 
 - **Status:** IMPLEMENTED — parser and BeginData line counting now recognize LF, CR, and CRLF using shared line-boundary logic.
 - **Regression coverage:** LF/CR/CRLF payload skipping, metadata after payload, and truncated line-count declarations.
-- **Validation:** not run on Increment 4170. User reports the preceding tested revision passed `go test ./... -json -timeout=300s`; run gofmt, `go test ./document -count=1`, and the full suite for these changes.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed after Increment 4170 was committed. Increment 4171 tests are newer and not yet tested.
 - **Next:** validate BeginBinary/BeginData boundaries on mixed-ending EPS samples.
 
 ## Increment 4169 — reject ambiguous DSC BeginData qualifiers (2026-12-26)
