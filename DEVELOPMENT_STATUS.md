@@ -1,3 +1,9 @@
+## Increment 3970 — validate page-local PDF font encoding fix (2026-12-26)
+
+- User executed `go test ./... -json -timeout=300s` after Increment 3969 and reported that all tests passed.
+- This confirms the end-to-end two-page PostScript-to-PDF regression for distinct `Aacute` and `Aring` encodings passes with the full suite.
+- No production-code change was needed for this verification increment; continue with a new renderer behavior gap in the next increment.
+
 ## Increment 3969 — page-local PDF font encoding integration (2026-12-26)
 
 - Added a two-page RenderPDF regression that assigns `Aacute` to byte 0x41 on page one and `Aring` on page two.
