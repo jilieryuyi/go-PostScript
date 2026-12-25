@@ -434,7 +434,7 @@ func TestGraphicsMatrixArrayOperatorsRejectInvalidInputsAtomically(t *testing.T)
 	for _, test := range []struct{name, source string; want error}{
 		{name:"concat wrong type", source:"(bad) concat", want:ErrTypeCheck},
 		{name:"concat short array", source:"[1 0 0] concat", want:ErrRangeCheck},
-		{name:"concat nonnumeric", source:"[1 0 x 1 0 0] concat", want:ErrTypeCheck},
+		{name:"concat nonnumeric", source:"[1 0 (x) 1 0 0] concat", want:ErrTypeCheck},
 		{name:"setmatrix wrong type", source:"1 setmatrix", want:ErrTypeCheck},
 		{name:"setmatrix short array", source:"[1 0 0] setmatrix", want:ErrRangeCheck},
 		{name:"currentmatrix wrong type", source:"1 currentmatrix", want:ErrTypeCheck},
