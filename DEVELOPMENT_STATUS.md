@@ -1237,3 +1237,10 @@ The initial inventory note overstated the object package production-file count. 
 - Reviewed uploaded `debug.log`: 224,544 JSON event lines, with terminal pass events for lexer (49.426s), object (1.026s), parser (2.481s), and VM (77.773s); zero fail events.
 - This is evidence that all four packages passed in the uploaded run. It is not a coverage report and does not supersede the retained profile baseline (Lexer 100.00%, Object 97.35%, Parser 100.00%, VM 85.05%).
 - Next: regenerate coverage from the matching source revision and target the outstanding VM 597 / Object 24 statements. Source checkout/archive still required for implementation and fresh coverage measurement.
+
+## Increment 3802-C — GitHub source access confirmed (2026-12-25)
+- Live `main` HEAD verified: `25cfe75368874c6b2606f97f0eb764d6d0f52005`.
+- Retrieved repository metadata, the complete recursive tree, `go.mod`, `vm/operator.go`, `vm/execution.go`, `vm/vm.go`, and current plan/status content through the GitHub connection.
+- Source ZIP is not required for reading/reviewing repository source. The remaining limitation is execution: this session has no Go-enabled checkout or remote shell, so it cannot independently run `go test`, `coverage.sh`, or fuzz campaigns.
+- Existing committed profile baseline remains Lexer 100.00%, Object 97.35%, Parser 100.00%, VM 85.05%; profile/source revision alignment must be checked before treating old zero-count blocks as current.
+- No Go source/test changes made without executable verification. Continue VM-first; keep tests in existing consolidated files; ignore CI.
