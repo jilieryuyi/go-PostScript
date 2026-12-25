@@ -276,6 +276,7 @@ type ExecutionContext struct {
 	executionGuard         *executionGuard
 	identity               *executionContextIdentity
 	pagesDelivered         uint64
+	pageDeliveryHandler    func(*graphics.State) error
 }
 
 func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*ExecutionContext, error) {
@@ -302,6 +303,16 @@ func (c *ExecutionContext) AttachGraphicsState(state *graphics.State) error {
 	return nil
 }
 
+// SetPageDeliveryHandler installs an optional callback invoked synchronously
+// when showpage delivers the current graphics state. Passing nil disables it.
+func (c *ExecutionContext) SetPageDeliveryHandler(handler func(*graphics.State) error) error {
+	if c == nil {
+		return fmt.Errorf("vm: nil execution context")
+	}
+	c.pageDeliveryHandler = handler
+	return nil
+}
+
 // PagesDelivered reports how many page-delivery markers this execution has processed.
 func (c *ExecutionContext) PagesDelivered() uint64 {
 	if c == nil {
@@ -319,6 +330,11 @@ func (c *ExecutionContext) DeliverPage() error {
 	}
 	if c.pagesDelivered == ^uint64(0) {
 		return fmt.Errorf("vm: delivered page counter overflow")
+	}
+	if c.pageDeliveryHandler != nil {
+		if err := c.pageDeliveryHandler(c.GraphicsState); err != nil {
+			return fmt.Errorf("vm: deliver page: %w", err)
+		}
 	}
 	c.pagesDelivered++
 	return nil
