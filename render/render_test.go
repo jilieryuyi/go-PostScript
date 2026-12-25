@@ -703,6 +703,68 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 // TestRenderEPSAsymmetricImageMatrixAcrossBackends verifies that a rotated
 // image matrix is applied to raster pixels and retained by both vector backends.
 // Distinct samples make row/column swaps and accidental flips observable.
+func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
+	for _, polarity := range []bool{true, false} {
+		t.Run(fmt.Sprintf("polarity_%t", polarity), func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 2 2\n"+
+				"1 0 0 setrgbcolor 2 2 %t [1 0 0 -1 0 2] <8040> imagemask\n%%%%EOF\n", polarity))
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("RenderPNG: %v", err)
+			}
+			rasterImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil { t.Fatalf("decode PNG: %v", err) }
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 2; x++ {
+					painted := (x == y) == polarity
+					got := color.RGBAModel.Convert(rasterImage.At(x, y)).(color.RGBA)
+					if painted {
+						if got != (color.RGBA{R: 255, A: 255}) {
+							t.Errorf("PNG pixel (%d,%d) = %+v; want opaque red", x, y, got)
+						}
+					} else if got.A != 0 {
+						t.Errorf("PNG pixel (%d,%d) = %+v; want transparent", x, y, got)
+					}
+				}
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			var svgDocument struct {
+				Images []struct { Href string `xml:"href,attr"` } `xml:"image"`
+			}
+			if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+				t.Fatalf("decode SVG: %v", err)
+			}
+			if len(svgDocument.Images) != 1 { t.Fatalf("SVG image count = %d; want 1", len(svgDocument.Images)) }
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(svgDocument.Images[0].Href, prefix) {
+				t.Fatalf("SVG image href = %q; want embedded PNG", svgDocument.Images[0].Href)
+			}
+			embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, prefix))
+			if err != nil { t.Fatalf("decode embedded PNG: %v", err) }
+			embedded, err := png.Decode(bytes.NewReader(embeddedBytes))
+			if err != nil { t.Fatalf("decode embedded SVG PNG: %v", err) }
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 2; x++ {
+					painted := (x == y) == polarity
+					got := color.RGBAModel.Convert(embedded.At(x, y)).(color.RGBA)
+					if painted != (got.A == 255) {
+						t.Errorf("embedded SVG pixel (%d,%d) = %+v; painted=%t", x, y, got, painted)
+					}
+				}
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); !errors.Is(err, ErrUnsupportedImageOutput) {
+				t.Fatalf("RenderPDF error = %v; want %v for transparent image mask", err, ErrUnsupportedImageOutput)
+			}
+		})
+	}
+}
+
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
 		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
