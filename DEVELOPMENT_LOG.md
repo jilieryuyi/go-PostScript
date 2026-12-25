@@ -15853,3 +15853,11 @@ The initial inventory note overstated the object package production-file count. 
 - The user report indicated 11 failures but only three names/details were retained; remaining failures require a fresh complete run.
 - Go tests/gofmt were not run in this environment.
 - Commit: b8ee8218def19fe5e6b39290be4336e7bc6305cc.
+
+
+## 2026-12-25 — Increment 3835: explicit direct-operator execution stack setup
+- Made direct VM operator tests construct and install a bounded ExecutionStack directly, rather than relying on an Interpreter constructor as an indirect setup step.
+- Added an immediate test-helper assertion that the exact context receives the stack.
+- No production behavior changed; full Go validation is pending.
+- Repeated user diagnostics still show the previous missing-stack messages, so the next run must include the exact tested HEAD and focused test output.
+- Commits: 331273e6bc312f2089faccb6ff92333b256b02d0; 432677dad347dc3468d1e9b0000d1d63661575f3.
