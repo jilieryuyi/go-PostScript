@@ -828,11 +828,11 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	}
 	objectCount := nextObject - 1
 	if err := validatePDFRasterPages(pages, objectCount); err != nil {
-		return nil, fmt.Errorf("render: invalid raster PDF image resources: %w", err)
+		return nil, fmt.Errorf("render: invalid raster PDF image pdfPageResources: %w", err)
 	}
-	resources := make([]pdfVectorPageResources, len(pages))
+	pdfPageResources := make([]pdfVectorPageResources, len(pages))
 	for index, page := range pages {
-		resources[index] = pdfVectorPageResources{
+		pdfPageResources[index] = pdfVectorPageResources{
 			pageObject: page.pageObject,
 			contentObject: page.contentObject,
 			images: []pdfImageResource{{
@@ -912,11 +912,11 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		pages[index].alpha = nil
 		page.rgb = nil
 		page.alpha = nil
-		resources[index].images[0].RGB = nil
+		pdfPageResources[index].images[0].RGB = nil
 		if page.maskObject != 0 {
-			resources[index].images[0].Alpha = []byte{0}
+			pdfPageResources[index].images[0].Alpha = []byte{0}
 		} else {
-			resources[index].images[0].Alpha = nil
+			pdfPageResources[index].images[0].Alpha = nil
 		}
 	}
 	if err := validatePDFWrittenObjects(output.Bytes(), offsets); err != nil {
@@ -926,7 +926,7 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	if err := validatePDFObjectReferences(output.Bytes(), offsets, xrefOffset); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object reference: %w", err)
 	}
-	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, xrefOffset); err != nil {
+	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, pdfPageResources, xrefOffset); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF resource object type: %w", err)
 	}
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
