@@ -1515,3 +1515,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Review residual marker continuation, stop/unwind and loop overflow branches after fresh coverage.
 - **Progress: 5/6 checklist items complete (83.3%). Status: CONTROL-FLOW OPERATOR CASES AUTHORED; RESIDUAL CONTINUATIONS OPEN.**
 - Go tests remain unexecuted in this session; the user validation checkpoint is deferred until the remaining planned tests are committed. CI ignored.
+
+
+## Increment 3818 — VM array/length/stack operators
+- [x] Add `array` negative/malformed/valid size cases and operator-level `length` checks.
+- [x] Add `length` coverage for dictionary, string, and procedure metadata.
+- [x] Add `aload` success, stack overflow, and malformed-array cases.
+- [x] Add `astore` success, read-only destination, and operand-underflow cases.
+- [ ] Continue `copy/index/roll/mark`, remaining composite/string operators, and math/random/file branches.
+- **Progress: 4/5 checklist items complete (80%). Status: ARRAY/LENGTH/ALOAD/ASTORE CASES AUTHORED; OTHER STACK/COMPOSITE DOMAINS OPEN.**
+- No Go tests executed here; the user validation checkpoint remains deferred until the remaining cases are committed. CI ignored.

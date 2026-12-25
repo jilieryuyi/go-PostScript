@@ -92943,3 +92943,118 @@ func TestOperatorForallLoopExitStopAndStoppedBranches(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOperatorArrayLengthAloadAstoreBranches(t *testing.T) {
+	t.Run("array creation and length", func(t *testing.T) {
+		for _, value := range []object.Object{
+			{Kind: object.IntegerKind, Value: int64(-1)},
+			{Kind: object.RealKind, Value: 2.5},
+			{Kind: object.IntegerKind, Value: "bad"},
+		} {
+			context, _ := NewExecutionContext(4, 4, 20)
+			_ = context.OperandStack.Push(value)
+			if err := operatorArray(context); err == nil {
+				t.Errorf("array accepted size %#v", value)
+			}
+		}
+		context, _ := NewExecutionContext(4, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(3)})
+		if err := operatorArray(context); err != nil {
+			t.Fatal(err)
+		}
+		arrayValue, _ := context.OperandStack.Peek(0)
+		if got, err := arrayLength(arrayValue); err != nil || got != 3 {
+			t.Fatalf("array result length = %d, %v; want 3", got, err)
+		}
+		if err := operatorLength(context); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := context.OperandStack.Peek(0); got.Value != int64(3) {
+			t.Fatalf("length result = %#v; want 3", got)
+		}
+	})
+
+	t.Run("length supports dictionary string and procedure", func(t *testing.T) {
+		values := []object.Object{
+			{Kind: object.DictionaryKind, Value: func() *object.Dictionary {
+				d, _ := object.NewDictionary(2)
+				_ = d.Put(object.Object{Kind: object.LiteralNameKind, Value: "k"}, object.Object{Kind: object.IntegerKind, Value: int64(1)})
+				return d
+			}()},
+			{Kind: object.StringKind, Value: object.NewString([]byte("abc"))},
+			{Kind: object.ProcedureKind, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}},
+		}
+		for _, value := range values {
+			context, _ := NewExecutionContext(4, 4, 20)
+			_ = context.OperandStack.Push(value)
+			if err := operatorLength(context); err != nil {
+				t.Fatalf("length(%s): %v", value.Kind, err)
+			}
+			if got, _ := context.OperandStack.Peek(0); got.Kind != object.IntegerKind {
+				t.Fatalf("length(%s) result = %#v", value.Kind, got)
+			}
+		}
+	})
+
+	t.Run("aload success overflow and malformed", func(t *testing.T) {
+		array, _ := object.NewArray(2)
+		_ = array.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = array.Put(1, object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		context, _ := NewExecutionContext(8, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+		if err := operatorAload(context); err != nil {
+			t.Fatal(err)
+		}
+		if context.OperandStack.Len() != 3 {
+			t.Fatalf("aload operand count = %d; want 3", context.OperandStack.Len())
+		}
+		if got, _ := context.OperandStack.Peek(0); got.Kind != object.ArrayKind {
+			t.Fatalf("aload final operand = %#v; want original array", got)
+		}
+
+		overflowArray, _ := object.NewArray(2)
+		overflow, _ := NewExecutionContext(2, 4, 20)
+		_ = overflow.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: overflowArray})
+		if err := operatorAload(overflow); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("aload overflow = %v; want ErrStackOverflow", err)
+		}
+		malformed, _ := NewExecutionContext(4, 4, 20)
+		_ = malformed.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: "bad"})
+		if err := operatorAload(malformed); err == nil {
+			t.Fatal("aload accepted malformed array")
+		}
+	})
+
+	t.Run("astore success readonly and underflow", func(t *testing.T) {
+		array, _ := object.NewArray(2)
+		context, _ := NewExecutionContext(8, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(10)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(20)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+		if err := operatorAstore(context); err != nil {
+			t.Fatal(err)
+		}
+		first, _ := array.Get(0)
+		second, _ := array.Get(1)
+		if first.Value != int64(10) || second.Value != int64(20) {
+			t.Fatalf("astore values = %#v, %#v; want 10,20", first, second)
+		}
+
+		readOnly, _ := object.NewArray(1)
+		_ = readOnly.SetAccess(object.ReadOnly)
+		denied, _ := NewExecutionContext(4, 4, 20)
+		_ = denied.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = denied.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: readOnly})
+		if err := operatorAstore(denied); err == nil {
+			t.Fatal("astore accepted read-only array")
+		}
+
+		underflowArray, _ := object.NewArray(1)
+		underflow, _ := NewExecutionContext(4, 4, 20)
+		_ = underflow.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: underflowArray})
+		if err := operatorAstore(underflow); !errors.Is(err, ErrStackUnderflow) {
+			t.Fatalf("astore underflow = %v; want ErrStackUnderflow", err)
+		}
+	})
+}
