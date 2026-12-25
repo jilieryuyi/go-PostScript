@@ -1479,7 +1479,7 @@ The initial inventory note overstated the object package production-file count. 
 ## Increment 3833 — PS/EPS document-to-object loading API (2026-12-25)
 - Added `document.LoadProgram(data)`, which validates and extracts the PS/EPS source, parses it with the existing parser, and converts the syntax tree into the VM's `object.Program` representation.
 - Returns DSC `Info` and the converted program together, preserving BoundingBox/HiResBoundingBox and other metadata for future device setup.
-- Added tests for ASCII PostScript, DOS EPS embedded source, metadata propagation, object conversion, and malformed source syntax.
-- Commits: `f5f9a55984e70758b7522f277f04fda692d3dea2`, `cec0e5b996ebdeb0b5f5df332fc3e8ff6909b100`.
+- Added tests for ASCII PostScript, DOS EPS embedded source, metadata propagation, object conversion, and malformed source syntax. Corrected test fixtures to contain actual newline escapes and normalized imports.
+- Commits: `f5f9a55984e70758b7522f277f04fda692d3dea2`, `cec0e5b996ebdeb0b5f5df332fc3e8ff6909b100`, `2795bc51b487ab028fa1a651fbf07f37e336fc9e`, `75a865327ba8b3617a24e360cf16d0bf3d917c14`.
 - Go formatting and tests were not executed in this environment. Treat the code/tests as authored but unverified.
 - The pipeline now reaches a VM-ready object program; it does not yet execute it or render any output format.
