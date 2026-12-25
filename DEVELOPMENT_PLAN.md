@@ -1,3 +1,10 @@
+## Increment 4114 — make soft-mask stream-length regression test unambiguous
+
+- Replaced the empty soft-mask stream fixture with a four-byte payload (`mask`) and matching `/Length 4`.
+- Changed the negative test to mutate the declared length from 4 to 3, ensuring the declared boundary lands inside payload data rather than ambiguously consuming the optional separator EOL.
+- This preserves valid PDF behavior where a stream payload may end in a newline; `/Length` alone defines whether that newline belongs to payload.
+- Validation: test and plan changes committed to `main`; run `go test ./... -json -timeout=300s` on the updated checkout.
+
 ## Increment 4113 — separate raster soft-mask references from vector sample metadata
 
 - Fixed Raster PDF construction: its shared resource validator metadata previously used a one-byte placeholder alpha slice, which fails the Vector image-sample invariant for any image larger than one pixel.
