@@ -522,3 +522,11 @@
 - Added EPS-to-four-backend coverage for planar colorimage sources that return short strings over repeated procedure invocations, plus a mixed string/procedure source configuration.
 - PNG and SVG embedded image pixels are checked exactly; JPEG dimensions are decoded and checked; PDF DeviceRGB stream bytes are decompressed and compared exactly.
 - User-reported baseline before this increment: go test ./... -json -timeout=300s passed. Increment 3929 requires gofmt and focused/full Go test runs.
+
+
+## Increment 3930 — correct planar RGB raster row expectations (2026-12-25)
+
+- User reported three failures in the packed planar RGB multi-row PNG pixel assertions (1/2/4-bit).
+- Root cause: test expected arrays used source sample row order as top-down raster order. PostScript image-space Y increases upward, so the second source row is the first top-down raster row.
+- Corrected the expected pixel row order and one-bit/two-bit sample channel values after decoding the packed input bytes. Renderer implementation was intentionally left unchanged.
+- The user has not yet reported a test result for this correction. Run gofmt, the focused packed-depth test, then go test ./... -json -timeout=300s.
