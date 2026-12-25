@@ -877,15 +877,13 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 			images: []pdfImageResource{{
 				Name: fmt.Sprintf("Im%d", index+1),
 				Width: page.width, Height: page.height,
-				Alpha: func() []byte {
-					if page.maskObject != 0 {
-						return []byte{0}
-					}
-					return nil
-				}(),
+				Alpha: nil,
 				ObjectNumber: page.imageObject,
 				SoftMaskObjectNumber: page.maskObject,
 			}},
+		}
+		if page.maskObject != 0 {
+			pdfPageResources[index].images[0].Alpha = []byte{0}
 		}
 	}
 	var output bytes.Buffer
