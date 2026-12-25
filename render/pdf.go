@@ -895,6 +895,14 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		output.Write(body)
 		output.WriteString("\nendobj\n")
 	}
+	writeStreamObject := func(number int, dictionary string, stream []byte) {
+		offsets[number] = output.Len()
+		fmt.Fprintf(&output, "%d 0 obj\n", number)
+		output.WriteString(dictionary)
+		output.WriteString("\nstream\n")
+		output.Write(stream)
+		output.WriteString("\nendstream\nendobj\n")
+	}
 	writeObject(1, []byte("<< /Type /Catalog /Pages 2 0 R >>"))
 	var kids strings.Builder
 	kids.WriteString("[")
@@ -929,15 +937,12 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		if err := compressor.Close(); err != nil {
 			return nil, fmt.Errorf("render: finish PDF page image: %w", err)
 		}
-		var imageObject bytes.Buffer
 		maskEntry := ""
 		if page.maskObject != 0 {
 			maskEntry = fmt.Sprintf(" /SMask %d 0 R", page.maskObject)
 		}
-		fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>\nstream\n", page.width, page.height, compressed.Len(), maskEntry)
-		imageObject.Write(compressed.Bytes())
-		imageObject.WriteString("\nendstream")
-		writeObject(page.imageObject, imageObject.Bytes())
+		imageDictionary := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>", page.width, page.height, compressed.Len(), maskEntry)
+		writeStreamObject(page.imageObject, imageDictionary, compressed.Bytes())
 		if page.maskObject != 0 {
 			var alphaCompressed bytes.Buffer
 			alphaWriter := zlib.NewWriter(&alphaCompressed)
@@ -947,11 +952,8 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 			if err := alphaWriter.Close(); err != nil {
 				return nil, fmt.Errorf("render: finish PDF page alpha: %w", err)
 			}
-			var maskObject bytes.Buffer
-			fmt.Fprintf(&maskObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n", page.width, page.height, alphaCompressed.Len())
-			maskObject.Write(alphaCompressed.Bytes())
-			maskObject.WriteString("\nendstream")
-			writeObject(page.maskObject, maskObject.Bytes())
+			maskDictionary := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>", page.width, page.height, alphaCompressed.Len())
+			writeStreamObject(page.maskObject, maskDictionary, alphaCompressed.Bytes())
 		}
 		// No page or resource metadata retains these sample slices after this
 		// iteration; the next page is not converted until this one is written.
