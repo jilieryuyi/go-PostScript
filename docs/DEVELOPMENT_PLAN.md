@@ -11043,3 +11043,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** implementation and regression test are committed to `main`; execution remains pending in a Go-enabled environment.
 - **Next:** audit remaining content-stream resource discovery and operand handling for consistency with the shared tokenizer.
 - **Commits:** `79edbb06d30802f3cd20c70938c80c519645486d` (tokenizer integration), `6996942ad8c5f6b175c93ef37ca7fb53921bee64` (regression test).
+
+
+### Increment 4013 — correct the PDF font-size overflow regression boundary (2026-12-26)
+- [x] Record the reported failure in `TestBuildVectorPagesPDFRejectsInvalidFontSizeOperands/font_size_overflows_float_range`.
+- [x] Reproduce the numeric boundary from the fixture: its 54-digit integer is approximately `10^54`, far below the finite `float64` maximum (approximately `1.8×10^308`). The parser correctly accepts it; the test's claim that it overflows was incorrect.
+- [x] Replace the misleading fixture with a 400-digit integer, which genuinely exceeds the finite `float64` range and exercises the existing `strconv.ParseFloat` range-error rejection.
+- [x] Keep production validation unchanged; do not reject valid large finite PDF numbers merely to satisfy an incorrect test.
+- [ ] Run `gofmt -w render/render_test.go`, the focused invalid-font-size test, and `go test ./... -json -timeout=300s`.
+- **Validation:** corrected regression committed to `main`; Go tests have not been run in this GitHub-only editing session.
+- **Next:** after green tests, continue auditing content-stream resource discovery and operand semantics.
+- **Commit:** `2716b0d5395e3b62f223e726023487aa62e8aa11`.
