@@ -1598,3 +1598,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue ExecuteWithOptions runtime cleanup/recovery/error-handler transaction branches and re-evaluate residual coverage.
 - **Progress: 3/4 checklist items complete (75%). Status: ADMISSION/GUARD CASES AUTHORED; EXECUTION TRANSACTION RESIDUALS OPEN.**
 - Tests remain in grouped `vm/coverage_operators_test.go`. Go execution deferred. CI ignored.
+
+
+## Increment 3826 — VM type/equality/access/conversion operators
+- [x] Add PostScript type-name coverage for null, numeric, boolean, string, names, mark, array/procedure, dictionary, operator, and file.
+- [x] Add `eq`/`ne` numeric cross-kind and inequality cases.
+- [x] Add `readonly`/`executeonly`/`noaccess` cases for string, array, dictionary, procedure, and invalid scalar.
+- [x] Add `cvx`/`cvlit` name/procedure conversions.
+- [x] Add `cvi`/`cvr`/`cvn` valid numeric/string, malformed payload, overflow, non-finite, and unsupported-kind cases; exercise `stringOperand` nil/malformed branches.
+- [ ] Continue ExecuteWithOptions recovery/error-handler transaction branches and compare against a fresh coverage profile.
+- **Progress: 5/6 checklist items complete (83.3%). Status: TYPE/ACCESS/CONVERSION CASES AUTHORED; EXECUTION TRANSACTION RESIDUALS OPEN.**
+- All tests are grouped in `vm/coverage_operators_test.go`. Go execution deferred. CI ignored.

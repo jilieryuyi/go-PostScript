@@ -15807,3 +15807,8 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3825: ExecuteWithOptions admission
 - Added admission and guard lifecycle tests for incomplete/mutated interpreter and context state.
 - Preserved grouped VM coverage test file. No Go tests executed; runtime cleanup/recovery branches remain planned. CI ignored.
+
+
+## 2026-12-25 — Increment 3826: VM type/access/conversion operators
+- Added grouped tests for PostScript type names, eq/ne, readonly/executeonly/noaccess, cvx/cvlit, cvi/cvr/cvn, and malformed string operands.
+- Kept the existing grouped VM coverage file. Tests not executed in this session; ExecuteWithOptions transaction residuals remain. CI ignored.
