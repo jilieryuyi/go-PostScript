@@ -1,3 +1,10 @@
+## Increment 4040 — multi-page PDF support documentation (2026-12-26)
+
+- Updated the README conversion matrix: PDF is a multi-page PDF 1.4 output backend, not single-page-only.
+- Clarified the API shape: RenderSVGPages returns independent SVG documents; RenderPDF writes one PDF document containing the delivered pages.
+- Documented that PDF MediaBoxes preserve PostScript physical page bounds when raster output dimensions are overridden.
+- Validation baseline: user reports go test ./... -json -timeout=300s passed on main HEAD 0d2881ca1e0667cc37f3aea1274912244802b267 before this documentation-only increment.
+
 ## Increment 4039 — explicit dimensions across multipage output backends (2026-12-26)
 
 - Added `TestMultiPageBackendsPreserveExplicitRasterDimensions` to exercise a three-page document with two `showpage` deliveries and a final undelivered page.
