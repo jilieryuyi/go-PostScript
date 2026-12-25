@@ -11218,3 +11218,6 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused page-tree/resource tests, and `go test ./... -json -timeout=300s`.
 - **Validation:** implementation and tests are committed; execution is unavailable in this GitHub-only session. The user has not yet reported results for Increment 4107's two-page fixture correction.
 - **Commits:** fe33a9b3e091c87809667e6cc718796b87bcfcad (parser), 54eaa8dfbaae5b3e1557c603820b018392c1ad48 (regressions).
+- [x] Correct the parser's CR/LF rune escapes in the PDF comment skipper before validation.
+- **Follow-up commit:** `40a20c42127c12fc0a55c979e8414ad440bc17ef`.
+
