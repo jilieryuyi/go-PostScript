@@ -1350,14 +1350,21 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			imageNames[image.Name] = struct{}{}
 		}
 		body, err := objectBody(page.pageObject)
-		if err != nil || countPDFDictionaryKeys(body, "Type") != 1 ||
-			!containsPDFTokens(body, []byte("/Type /Page")) ||
-			countPDFDictionaryKeys(body, "Parent") != 1 ||
-			!containsPDFTokens(body, []byte("/Parent 2 0 R")) ||
-			countPDFDictionaryKeys(body, "Contents") != 1 ||
-			countPDFDictionaryKeys(body, "Resources") != 1 ||
-			!containsPDFTokens(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
-			return fmt.Errorf("invalid page dictionary for page object %d: %w", page.pageObject, ErrInvalidOptions)
+		if err != nil {
+			return fmt.Errorf("read page dictionary for page object %d: %w", page.pageObject, ErrInvalidOptions)
+		}
+		pageTypeKeys := countPDFDictionaryKeys(body, "Type")
+		pageTypeToken := containsPDFTokens(body, []byte("/Type /Page"))
+		pageParentKeys := countPDFDictionaryKeys(body, "Parent")
+		pageParentToken := containsPDFTokens(body, []byte("/Parent 2 0 R"))
+		pageContentsKeys := countPDFDictionaryKeys(body, "Contents")
+		pageResourcesKeys := countPDFDictionaryKeys(body, "Resources")
+		pageContentsToken := containsPDFTokens(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject)))
+		if pageTypeKeys != 1 || !pageTypeToken || pageParentKeys != 1 ||
+			!pageParentToken || pageContentsKeys != 1 || pageResourcesKeys != 1 || !pageContentsToken {
+			return fmt.Errorf("invalid page dictionary for page object %d (Type keys=%d token=%t, Parent keys=%d token=%t, Contents keys=%d token=%t, Resources keys=%d): %w",
+				page.pageObject, pageTypeKeys, pageTypeToken, pageParentKeys, pageParentToken,
+				pageContentsKeys, pageContentsToken, pageResourcesKeys, ErrInvalidOptions)
 		}
 		fontEntries, err := parseResourceDictionary(body, "Font")
 		if err != nil || len(fontEntries) != len(page.fonts) {
