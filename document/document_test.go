@@ -60,16 +60,16 @@ func TestParseRejectsInvalidInputs(t *testing.T) {
 
 
 func TestParseDSCPageBoundingBoxes(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0\\n" +
-		"%%Pages: 2\\n" +
-		"%%BoundingBox: 0 0 200 200\\n" +
-		"%%Page: (front cover) 1\\n" +
-		"%%PageBoundingBox: 10 20 110 70\\n" +
-		"%%PageHiResBoundingBox: 10.25 20.5 110.75 70.125\\n" +
-		"showpage\\n" +
-		"%%Page: 2 2\\n" +
-		"%%PageBoundingBox: 0 0 80 120\\n" +
-		"showpage\\n")
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 200 200\n" +
+		"%%Page: (front cover) 1\n" +
+		"%%PageBoundingBox: 10 20 110 70\n" +
+		"%%PageHiResBoundingBox: 10.25 20.5 110.75 70.125\n" +
+		"showpage\n" +
+		"%%Page: 2 2\n" +
+		"%%PageBoundingBox: 0 0 80 120\n" +
+		"showpage\n")
 	info, err := Parse(source)
 	if err != nil {
 		t.Fatal(err)
@@ -101,11 +101,11 @@ func TestParseDSCPageBoundingBoxes(t *testing.T) {
 
 func TestParseDSCPageMetadataRejectsInvalidOrdinalAndBounds(t *testing.T) {
 	for _, source := range []string{
-		"%!PS\\n%%Page: only-label\\n",
-		"%!PS\\n%%Page: page 0\\n",
-		"%!PS\\n%%Page: page nope\\n",
-		"%!PS\\n%%Page: page 1\\n%%PageBoundingBox: 0 0 NaN 10\\n",
-		"%!PS\\n%%Page: page 1\\n%%PageHiResBoundingBox: 0 0 10 +Inf\\n",
+		"%!PS\n%%Page: only-label\n",
+		"%!PS\n%%Page: page 0\n",
+		"%!PS\n%%Page: page nope\n",
+		"%!PS\n%%Page: page 1\n%%PageBoundingBox: 0 0 NaN 10\n",
+		"%!PS\n%%Page: page 1\n%%PageHiResBoundingBox: 0 0 10 +Inf\n",
 	} {
 		if _, err := Parse([]byte(source)); !errors.Is(err, ErrInvalidDSC) {
 			t.Errorf("Parse(%q) error = %v, want ErrInvalidDSC", source, err)
