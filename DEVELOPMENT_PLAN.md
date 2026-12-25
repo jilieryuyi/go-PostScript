@@ -4521,3 +4521,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: source re-fetch confirms both RGB and alpha streams use the direct writer and the existing stream/object/xref tests remain in place. The reported full-suite pass is the pre-change baseline; this environment cannot execute Go/gofmt, so rerun the full suite and the multi-page allocation benchmark before treating this optimization as validated.
 - Next: compare `BenchmarkBuildRasterPagesPDFMultiPage` allocation results against the previous baseline if available; then examine whether the compressed stream buffer can be replaced with a counting/temporary spool strategy, without sacrificing exact `/Length` or adding disk I/O to the normal path.
 
+## Increment 4087 — serialize raster PDF page content streams without staging buffers
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4086.
+- Removed the per-page content-stream staging `bytes.Buffer`: page content now writes its object header, exact byte `/Length`, stream delimiter, payload string, and closing markers directly into the final PDF output. Added a string-body object writer for page dictionaries to avoid converting those strings to temporary byte slices.
+- Added `TestBuildRasterPagesPDFContentStreamLengthMatchesPayload` to verify the declared content-stream byte length, exact payload, and stream/object terminators. Existing raster multi-page tests continue to cover page-local image references and xref offsets.
+- Commits: `275fd43` (direct page/content serialization) and `488c2b4` (content-stream length regression test).
+- Validation: user-reported full-suite pass is the pre-change baseline. The current environment cannot run gofmt or Go tests; run `gofmt -w render/pdf.go render/render_test.go`, the focused raster PDF tests, and `go test ./... -json -timeout=300s`.
+- Next: audit remaining page metadata/string construction allocations and use benchmark results to prioritize changes; avoid trading clear PDF serialization for fragile buffer pooling or altered stream semantics.
+
