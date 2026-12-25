@@ -1,3 +1,11 @@
+## Increment 4071 — repair grayscale regression fixture and reconcile stale assertion report
+
+- The supplied EPS failure still expected a DeviceRGB image, but current `main` already contains the corrected DeviceGray dictionary assertion and four-byte grayscale stream expectation in `TestRenderEPSGrayscaleImageToPNGAndSVG`. The reported output therefore corresponds to a checkout that does not include commit `1e03bb8`; verify the test checkout is updated to the current main HEAD before rerunning.
+- Fix `TestPDFGrayImageSoftMaskPreservesSingleChannelSamples` input construction: the prior test used `SetRGBA` with color channels greater than alpha, which violates `image.RGBA`'s premultiplied-alpha invariant. Construct the translucent gray pixel with `Set(color.NRGBA{...})` so it is premultiplied correctly by the image implementation and converts back to the intended unassociated sample.
+- Preserve the production DeviceGray extraction path; the reported second sample `0x31` came from malformed test input, not from PDF stream packing.
+- Validation: both corrections are committed. The supplied test output predates the current main assertion and the updated fixture has not been run in this editing environment. In a Go-enabled checkout, first pull current main, then run `go test ./render -run 'TestRenderEPSGrayscaleImageToPNGAndSVG|TestPDFGrayImageSoftMaskPreservesSingleChannelSamples' -count=1` and the full suite.
+- Next: audit all grayscale image test fixtures for invalid premultiplied RGBA values, then extend imagemask plus soft-mask interaction coverage.
+
 ## Increment 4070 — align grayscale EPS PDF regression with native DeviceGray output
 
 - Fix the stale expectation in `TestRenderEPSGrayscaleImageToPNGAndSVG`: its PostScript `image` operator supplies one-component grayscale samples, so the PDF contract is now `/DeviceGray`, not expanded `/DeviceRGB`.
