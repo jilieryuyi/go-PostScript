@@ -41,8 +41,12 @@ func (m Matrix) Multiply(n Matrix) Matrix {
 }
 
 // Subpath is an immutable snapshot of one path contour.
-type PathSegment struct {
-	// Command is 'L' for a line or 'C' for a cubic Bézier segment.
+const (
+	PathSegmentLine byte = 'L'
+	PathSegmentCubic byte = 'C'
+)
+
+// PathSegment stores one native vector path command.
 	Command byte
 	Control1 Point
 	Control2 Point
@@ -209,7 +213,7 @@ func (s *State) MoveTo(x,y float64) error {
 func (s *State) LineTo(x,y float64) error {
 	if s==nil{return ErrNilSurface}; if !finite(x,y){return ErrInvalidNumber}; if s.current<0||s.current>=len(s.path){return ErrNoCurrentPoint}
 	p:=s.ctm.Transform(Point{x,y}); if !finite(p.X,p.Y){return ErrInvalidNumber}
-	s.path[s.current].Points=append(s.path[s.current].Points,p); s.path[s.current].Segments=append(s.path[s.current].Segments,PathSegment{Command:'L',End:p}); return nil
+	s.path[s.current].Points=append(s.path[s.current].Points,p); s.path[s.current].Segments=append(s.path[s.current].Segments,PathSegment{Command:PathSegmentLine,End:p}); return nil
 }
 
 // CurveTo preserves the native cubic command and also adaptively flattens it
@@ -228,7 +232,7 @@ func (s *State) CurveTo(x1, y1, x2, y2, x3, y3 float64) error {
 		return err
 	}
 	s.path[s.current].Points = append(s.path[s.current].Points, points...)
-	s.path[s.current].Segments = append(s.path[s.current].Segments, PathSegment{Command: 'C', Control1: control1, Control2: control2, End: end})
+	s.path[s.current].Segments = append(s.path[s.current].Segments, PathSegment{Command: PathSegmentCubic, Control1: control1, Control2: control2, End: end})
 	return nil
 }
 
