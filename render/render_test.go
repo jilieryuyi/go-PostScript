@@ -2294,8 +2294,10 @@ gsave
 [1 0.5 0.25 3 10 -4] setmatrix
 (A) show
 grestore
+/Helvetica findfont 10 scalefont setfont
 (B) show
 grestore
+/Helvetica findfont 10 scalefont setfont
 (C) show
 %%EOF
 `)
