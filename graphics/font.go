@@ -228,8 +228,21 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 		if !ok {
 			return Point{}, ErrUnsupportedFontMetrics
 		}
-		glyphCode, ok := StandardEncodingCode(glyphName)
-		if !ok || glyphCode < 32 || glyphCode > 126 {
+		// Single-character glyph names (for example A-Z and a-z) are
+		// themselves their ASCII character codes. Resolve these directly
+		// before consulting StandardEncoding: custom Encoding vectors may
+		// legally map an arbitrary source byte to one of these glyph names.
+		var glyphCode byte
+		if len(glyphName) == 1 && glyphName[0] >= 32 && glyphName[0] <= 126 {
+			glyphCode = glyphName[0]
+		} else {
+			var ok bool
+			glyphCode, ok = StandardEncodingCode(glyphName)
+			if !ok {
+				return Point{}, ErrUnsupportedFontMetrics
+			}
+		}
+		if glyphCode < 32 || glyphCode > 126 {
 			return Point{}, ErrUnsupportedFontMetrics
 		}
 		advanceForGlyph := glyphAdvance(baseFont, glyphCode)
