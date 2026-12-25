@@ -2863,3 +2863,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added the Adobe StandardEncoding 256-slot glyph-name vector and reverse lookup APIs in `graphics`.
 - Tests cover the full printable ASCII range, representative extended glyph names and ligatures, reverse lookup, and `.notdef` slots.
 - This increment does not yet route encoded bytes through `show`, `stringwidth`, SVG, or PDF; it is a foundation for VM/font integration.
+
+
+## Increment 3954 — font Encoding vectors in VM text operations
+
+- Font values now carry a 256-entry glyph-name Encoding vector, defaulting to Adobe StandardEncoding. Explicit vectors can be supplied without conflating glyph names and Unicode.
+- `findfont`/`currentfont` dictionary snapshots serialize Encoding arrays; `setfont` validates and restores 256 name-or-null entries; `scalefont` retains the original Encoding through dictionary copying.
+- `show` and `stringwidth` resolve byte codes through glyph names before applying the available Core 14 ASCII metrics and 5x7 raster glyphs. Unsupported names/metrics fail explicitly.
+- SVG/PDF text serialization continues to preserve source bytes and does not yet write custom PDF Differences or ToUnicode mappings. Non-ASCII glyph metrics/outlines remain unsupported.
