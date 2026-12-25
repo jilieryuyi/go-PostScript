@@ -320,9 +320,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 					!bytes.Contains(mask, []byte("/Subtype /Image")) ||
 					!bytes.Contains(mask, []byte("/ColorSpace /DeviceGray")) ||
 					!bytes.Contains(mask, []byte("/BitsPerComponent 8")) ||
-					!bytes.Contains(mask, []byte(fmt.Sprintf("/Width %d", image.Width))) ||
-					!bytes.Contains(mask, []byte(fmt.Sprintf("/Height %d", image.Height))) ||
-					!bytes.Contains(mask, []byte("stream\\n")) ||
+					!bytes.Contains(mask, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height))) ||
+					!bytes.Contains(mask, []byte("stream\n")) ||
 					!bytes.Contains(mask, []byte("endstream")) {
 					return ErrInvalidOptions
 				}
