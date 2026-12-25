@@ -155,7 +155,7 @@ var unicodeByGlyphName = map[string]rune{
 		"Nacute": '\u0143', "nacute": '\u0144', "Ncaron": '\u0147', "ncaron": '\u0148',
 		"Ntilde": '\u00d1', "ntilde": '\u00f1', "Oacute": '\u00d3', "oacute": '\u00f3',
 		"Ocircumflex": '\u00d4', "ocircumflex": '\u00f4', "Odieresis": '\u00d6', "odieresis": '\u00f6',
-		"Ograve": '\u00d2', "ograve": '\u00f2", "Otilde": '\u00d5', "otilde": '\u00f5',
+		"Ograve": '\u00d2', "ograve": '\u00f2', "Otilde": '\u00d5', "otilde": '\u00f5',
 		"Racute": '\u0154', "racute": '\u0155', "Rcaron": '\u0158', "rcaron": '\u0159',
 		"Sacute": '\u015a', "sacute": '\u015b', "Scaron": '\u0160', "scaron": '\u0161',
 		"Tcaron": '\u0164', "tcaron": '\u0165', "Uacute": '\u00da', "uacute": '\u00fa',
