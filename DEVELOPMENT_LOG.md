@@ -15889,3 +15889,8 @@ The initial inventory note overstated the object package production-file count. 
 - Changed PDF content generation to emit a page CTM and retain path coordinates in device space. The CTM now scales paths and stroke widths consistently, including non-uniform output dimensions.
 - Added an end-to-end EPS/PDF regression test using explicit output width/height and a non-default stroke width.
 - Validation remains pending for this exact main HEAD; no local Go runtime or independent PDF renderer was available in this session.
+
+## 2026-12-25 — Increment 3852: SVG short-write handling
+- Replaced SVG's single io.WriteString call with a checked write loop. Partial writes continue; zero-progress and invalid write counts return io.ErrShortWrite; writer errors are propagated.
+- Added TestRenderSVGReportsShortWrites in the existing render/render_test.go; no new test file.
+- The user's full-suite pass is the baseline before this increment. This GitHub-only session did not run gofmt or go test on the changed revision.
