@@ -1475,3 +1475,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue remaining array/stack/string/token, control-flow, math/random, and file operator branches.
 - **Progress: 4/5 checklist items complete (80%). Status: DICTIONARY/ARRAY METADATA CASES AUTHORED; OTHER DOMAINS OPEN.**
 - Go test execution is deferred until the planned coverage-driven test authoring is complete. CI ignored.
+
+
+## Increment 3814 — VM file/token helper boundaries
+- [x] Add readable-file access and readable-string validation cases (nil, wrong kind, malformed payload, access denied, valid).
+- [x] Add writeFileBytes empty/nil/error/success cases.
+- [x] Add stream-byte nil/EOF/close-at-EOF/no-progress/success cases.
+- [x] Add token wrong operand, malformed string, no-token, valid token/remainder, and closed-file terminal-state cases.
+- [ ] Continue the remaining scanner/BOS, readstring/readhexstring/readline, and file operator branches.
+- **Progress: 4/5 checklist items complete (80%). Status: FILE/TOKEN HELPER CASES AUTHORED; SCANNER AND STREAM OPERATOR DOMAINS OPEN.**
+- No Go execution in this session; user validation remains deferred until the remaining planned tests are committed. CI ignored.

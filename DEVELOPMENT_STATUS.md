@@ -1331,3 +1331,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added `maxlength`, `known`, `undef`, `get`, and `put` malformed-container, access, lookup, and range cases.
 - Tests remain in `vm/vm_test.go`; no new files.
 - Array/stack/string/token, control-flow, math/random, and file operator branches remain to be authored. No Go test execution claimed. CI ignored.
+
+
+## Increment 3814 — VM file/token helper tests added
+- Added access/string helper cases, empty/nonempty file writes, stream EOF/close/no-progress behavior, and string/file token boundary cases.
+- Tests remain in `vm/vm_test.go`; no new files.
+- Scanner/BOS and readstring/readhexstring/readline/file operator branches remain open. Tests have not been executed here. CI ignored.
