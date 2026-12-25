@@ -15928,3 +15928,9 @@ The initial inventory note overstated the object package production-file count. 
 - Split the no-current-point assertion out of `TestCurveToAppendsFiniteBezierPoints` into `TestCurveToRequiresCurrentPoint`, which explicitly verifies the newly constructed state's current subpath index is -1 before calling `CurveTo`.
 - Kept the curve geometry test focused on valid curve construction, consecutive `curveto` semantics, and rejection of NaN coordinates. No production change was needed: `CurveTo` already returns `ErrNoCurrentPoint` when no current subpath exists.
 - Awaiting focused and full-suite execution on the updated HEAD.
+
+
+## 2026-12-25 — Increment 3958: PDF font resource key vet correction
+- Replaced the PDF font-resource key's `%q` formatting of a `[256]string` array with a deterministic key composed from the base-font name and the complete glyph-name encoding vector.
+- This addresses the format-verb/type mismatch in `render/pdf.go` and retains encoding-sensitive resource deduplication.
+- Source and tracking documents committed directly to `main`. This runtime has no repository checkout, so gofmt and Go tests were not executed; validation remains pending.
