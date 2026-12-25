@@ -1538,3 +1538,13 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: 8526229a1b3f387dddc632e44eed5ba408ff5ad3, 2740bcaea6bc3fab8fd1968d383f6f04fc58c709.
 - Validation: no local Go execution is available through this GitHub API session. User must rerun the full suite on latest main. Build status remains UNVERIFIED until that result is received.
 - Next: inspect VM operator registration/execution contracts and design the graphics-state bridge without changing unrelated language behavior.
+
+
+## Increment 3840 — graphics state and raster path primitives
+- Added graphics/state.go and graphics/state_test.go.
+- Implemented affine CTM, transformed moveTo/lineTo, closePath, RGB paint state, line width, clipped stroke, and even-odd fill (open contours are implicitly closed by fill).
+- Tests cover representative rendered pixels, transform composition, no-current-point errors, line-width/color validation, and path consumption.
+- Commits: e291835253ec3ece02b7b126d4f3c0f2d63d5fc2, bc5af05b2b48e9887ae713925d005a57422d978a, c189731be939040fecdb4ab09fc1cffafc5d17a6, 540970865647e6b73e77351d80be151ea8ce7c08.
+- Build/test status: UNVERIFIED. Container has Go 1.23.2, but git clone failed because github.com DNS cannot be resolved. No local gofmt or go test execution was possible.
+- Separate compile repair: RasterSize now resides in document/raster_size.go; document/document.go retains the complete Box.Width/Height methods. User must rerun tests against latest main to confirm the reported stale-source compiler failure is gone.
+- Next: wire graphics.State into ExecutionContext and register graphics operators, then run end-to-end EPS-to-PNG rendering tests in a Go-enabled environment.
