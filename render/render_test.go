@@ -237,6 +237,7 @@ func TestRenderSVGPagesKeepsImageResourcesPageLocalAcrossShowPage(t *testing.T) 
 2 2 8 [1 0 0 -1 0 2] <ff000080> image
 showpage
 2 2 8 [1 0 0 -1 0 2] <008080ff> image
+grestore
 showpage
 `)
 	pages, info, err := RenderSVGPages(source, Options{})
@@ -399,6 +400,7 @@ fill
 func TestVectorBackendsSerializeEvenOddClipping(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 12 12
+gsave
 newpath 1 1 moveto 11 1 lineto 11 11 lineto 1 11 lineto closepath 3 3 moveto 9 3 lineto 9 9 lineto 3 9 lineto closepath eoclip
 newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath fill
 `)
@@ -3155,11 +3157,13 @@ newpath
 eoclip
 newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath
 1 0 0 setrgbcolor fill
+grestore
 showpage
-initclip
+gsave
 newpath 2 2 moveto 10 2 lineto 10 10 lineto 2 10 lineto closepath clip
 newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath
 0 0 1 setrgbcolor fill
+grestore
 showpage
 `)
 	pages, info, err := RenderSVGPages(source, Options{})
@@ -3205,14 +3209,16 @@ showpage
 }
 
 
-// initclip starts an independent page clip; showpage itself preserves graphics state.
+// gsave/grestore isolates each page's clip; showpage alone preserves graphics state.
 func TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 4 4
+gsave
 newpath 0 0 moveto 1 0 lineto 1 2 lineto 0 2 lineto closepath clip
 2 2 8 [1 0 0 -1 0 2] <ff000080> image
+grestore
 showpage
-initclip
+gsave
 newpath 0 0 moveto 2 0 lineto 2 2 lineto 0 2 lineto closepath clip
 2 2 8 [1 0 0 -1 0 2] <008080ff> image
 showpage
