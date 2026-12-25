@@ -3,6 +3,7 @@ package vm
 import (
 	"errors"
 	"image/color"
+	"reflect"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
@@ -274,6 +275,39 @@ func TestGraphicsSetLineJoinOperator(t *testing.T) {
 			if err!=nil{t.Fatal(err)}
 			if state.LineJoin()!=test.want{t.Fatalf("line join = %d; want %d",state.LineJoin(),test.want)}
 			if context.OperandStack.Len()!=0{t.Fatalf("operand stack depth = %d; want 0",context.OperandStack.Len())}
+		})
+	}
+}
+
+func TestGraphicsSetDashOperator(t *testing.T) {
+	for _,test:=range []struct{name,source string;want []float64;phase float64;wantError error}{
+		{name:"dash array and phase",source:"[3 2] 1 setdash",want:[]float64{3,2},phase:1},
+		{name:"empty solid pattern",source:"[] -2 setdash",want:nil,phase:-2},
+		{name:"real dash values",source:"[1.5 2] 0.5 setdash",want:[]float64{1.5,2},phase:0.5},
+		{name:"wrong array type",source:"1 0 setdash",wantError:ErrTypeCheck},
+		{name:"wrong phase type",source:"[1 2] (x) setdash",wantError:ErrTypeCheck},
+		{name:"wrong dash element",source:"[1 (x)] 0 setdash",wantError:ErrTypeCheck},
+		{name:"negative dash length",source:"[1 -1] 0 setdash",wantError:ErrRangeCheck},
+		{name:"zero total",source:"[0 0] 0 setdash",wantError:ErrRangeCheck},
+	} {
+		t.Run(test.name,func(t *testing.T){
+			surface,err:=raster.NewSurface(8,8);if err!=nil{t.Fatal(err)}
+			state,err:=graphics.NewState(surface);if err!=nil{t.Fatal(err)}
+			context,err:=NewExecutionContext(16,8,100);if err!=nil{t.Fatal(err)}
+			if err:=context.AttachGraphicsState(state);err!=nil{t.Fatal(err)}
+			interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),32);if err!=nil{t.Fatal(err)}
+			parsed,err:=parser.ParseSource([]byte(test.source));if err!=nil{t.Fatal(err)}
+			program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
+			err=interpreter.Execute(program)
+			if test.wantError!=nil {
+				if !errors.Is(err,test.wantError){t.Fatalf("Execute error = %v; want %v",err,test.wantError)}
+				if context.OperandStack.Len()!=2{t.Fatalf("failed setdash consumed operands; stack depth=%d",context.OperandStack.Len())}
+				return
+			}
+			if err!=nil{t.Fatal(err)}
+			got,phase:=state.Dash()
+			if !reflect.DeepEqual(got,test.want)||phase!=test.phase{t.Fatalf("dash state = %v, %v; want %v, %v",got,phase,test.want,test.phase)}
+			if context.OperandStack.Len()!=0{t.Fatalf("operand stack depth=%d; want 0",context.OperandStack.Len())}
 		})
 	}
 }
