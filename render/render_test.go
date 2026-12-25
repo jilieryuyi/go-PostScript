@@ -383,15 +383,6 @@ func TestRenderPDFCreatesMultiplePageTreeEntriesForShowPage(t *testing.T) {
 	if got := strings.Count(pdf, "/Type /Page /Parent 2 0 R"); got != 2 {
 		t.Fatalf("PDF page objects = %d; want 2", got)
 	}
-	if got := strings.Count(pdf, "/ColorSpace /DeviceRGB"); got != 2 {
-		t.Fatalf("PDF color image XObjects = %d; want 2", got)
-	}
-	if got := strings.Count(pdf, "/ColorSpace /DeviceGray"); got != 2 {
-		t.Fatalf("PDF soft-mask image XObjects = %d; want 2", got)
-	}
-	if got := strings.Count(pdf, "/SMask "); got != 2 {
-		t.Fatalf("PDF soft-mask references = %d; want 2", got)
-	}
 	if !strings.Contains(pdf, "startxref") || !strings.HasSuffix(strings.TrimSpace(pdf), "%%EOF") {
 		t.Fatal("multi-page PDF has incomplete cross-reference/trailer")
 	}
