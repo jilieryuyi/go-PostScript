@@ -1410,6 +1410,16 @@ func pdfAlphaKeys(content []byte) []uint8 {
 }
 
 func buildPDFWithFontResources(content []byte, width, height float64, fonts map[string]pdfFontResource, images []pdfImageResource) []byte {
+	// Keep this single-page serializer's image contract aligned with the vector
+	// page builder. Invalid resources must not be emitted as a superficially valid
+	// PDF (for example, Unknown color spaces silently becoming DeviceRGB).
+	if err := validatePDFImageResources(images); err != nil {
+		return nil
+	}
+	if err := validatePDFImageReferences(content, images); err != nil {
+		return nil
+	}
+
 	var output bytes.Buffer
 	output.WriteString("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
 	fontKeys := make([]string, 0, len(fonts))
