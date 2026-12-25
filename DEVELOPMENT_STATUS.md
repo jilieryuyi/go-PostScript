@@ -839,3 +839,12 @@
 - Added test-side extraction of FlateDecode image streams using declared `/Length` and zlib decompression.
 - Asserted exact decoded RGB data for transparent and opaque raster pages, plus exact grayscale soft-mask alpha data. This catches truncated/corrupt streams and incorrect pixel/alpha serialization.
 - User reported full-suite success on the previous revision; current commit awaits CI.
+
+
+## Increment 3968 — multi-page native vector PDF (2026-12-25)
+
+- Added page-boundary reset for recorded path/text/image paint events without resetting graphics state or the monotonic operation sequence.
+- `RenderPDF` now captures ordered page-local events at `showpage`, clears the page event buffer, and writes native vector content per page. Trailing undelivered content is included when non-empty.
+- Added a multi-page PDF serializer that assigns unique page, content, font, Unicode CMap, image, and soft-mask objects; each page has its own resource dictionary and the document has a complete xref table.
+- Updated integration coverage to assert red and blue vector paints remain on their respective pages and no full-page raster image XObjects are emitted for vector-only input.
+- User-reported full-suite pass applies to the preceding revision; current implementation awaits CI.
