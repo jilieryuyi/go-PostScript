@@ -1,3 +1,14 @@
+## Increment 4137 — restore reflected ashow test fixture (2026-12-26)
+
+- **Status:** IMPLEMENTED — restored the complete PostScript fixture for `TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix`.
+- **Failure found during audit:** the fixture had a closed `[]byte(...)` expression followed by two orphaned string fragments. The first line also contained an unrelated older fixture body, while the remaining lines represented the intended FontMatrix/CTM ashow test.
+- **Correction:** restored the original complete three-part fixture from the pre-regression version: 100×100 BoundingBox, custom translated/sheared FontMatrix, reflected/sheared user CTM, and two-glyph `ashow` input.
+- **Evidence:** current `render/render_test.go` blob `0e940d3fcb77b1af24a0b85ee88f41e1cdd6bb14`; adjacent-line audit found no orphaned quoted string immediately following a closed expression, and no adjacent duplicate literal lines.
+- **Commit:** `fbb8a72e1545051201980cb5bb087434a6d6ab73`.
+- **CI:** Go CI run `51852759628` was queued when checked; result not yet available.
+- **Validation:** static source inspection only; local `go test` has not been run in this environment.
+- **Next:** inspect CI result when available and continue fixture/source integrity checks before resuming feature work.
+
 ## Increment 4136 — remove duplicate image fixture literals (2026-12-26)
 
 - **Status:** IMPLEMENTED — removed three orphaned duplicate string-literal fragments left behind during fixture restoration.
