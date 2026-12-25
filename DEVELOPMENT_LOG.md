@@ -11,7 +11,7 @@
 - User reports `go test ./... -json -timeout=300s` passes on HEAD `acfb5bae853f70d4da7c83b76ede77bb5840d126`; this verifies Increment 4119, including deterministic boundary mappings.
 - Added `TestPDFToUnicodeCMapSequencesChunkAtOneHundredAndSkipInvalidRunes`: verifies 101 valid mappings are emitted as 100 + 1 `beginbfchar` blocks, the final valid source code is retained, and an invalid UTF-16 surrogate scalar is excluded.
 - Commit: `d1fd60a39e18328f6436b48f11e6ea1b1fa6ded7`.
-- Validation: new regression not executed in this environment; user full-suite pass is for the parent HEAD, so Increment 4120 remains IN_PROGRESS pending focused and full-suite reruns.
+- Validation: user reports the full suite passed on HEAD `27e4edb0673e5f3ad62ac72a3bf2dacfe1991484`; Increment 4120 is VERIFIED.
 
 ## 2026-12-26 — Increment 4119: deterministic ToUnicode CMap boundary coverage
 
