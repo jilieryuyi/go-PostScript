@@ -1,3 +1,11 @@
+## Increment 4019 — nested graphics-state text serialization (2026-12-26)
+
+- Added `TestRenderVectorBackendsPreserveTextAcrossNestedGraphicsStateRestore` to the existing `render/render_test.go`.
+- The EPS fixture paints three separate text runs across nested `gsave` / `grestore` scopes, including a non-uniform scale and a sheared CTM.
+- The regression checks three SVG text nodes/matrices and three PDF text matrices, and verifies all three glyph runs survive serialization.
+- Production rendering code is unchanged; the graphics-state unit regression from Increment 4018 remains responsible for exact matrix/origin/cursor semantics.
+- Validation pending: run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveTextAcrossNestedGraphicsStateRestore$' -count=1`, and `go test ./... -json -timeout=300s`. The GitHub editing connection cannot execute Go commands; no test pass is claimed.
+
 ## Increment 3984 — repair encoding test syntax (2026-12-26)
 
 - User reported a package-test parse error at graphics/encoding_test.go:121 (expected declaration, found comma).
