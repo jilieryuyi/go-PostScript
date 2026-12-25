@@ -1,13 +1,13 @@
 # Development Plan
 
-## Overall priority (authoritative update 2026-12-25)
-1. **PostScript language specification coverage is the highest priority.** Build and maintain a complete feature inventory for LanguageLevel 1, 2, and 3 from Adobe's *PostScript Language Reference*, Third Edition (PLRM3). Implement missing language semantics before nonessential refactoring or conversion-only enhancements.
-2. Track four independent measures: (a) normative feature coverage, (b) operator coverage, (c) test-validation coverage, and (d) measured Go statement coverage. Never substitute one for another or claim 100% without feature-level evidence.
-3. Classify each feature as COMPLETED, PARTIAL, TODO, BLOCKED, or NOT_APPLICABLE; COMPLETED requires behaviorally conformant implementation and relevant tests. Registration/name presence alone is insufficient.
-4. Preserve explicit LanguageLevel distinctions: Level 1 is the baseline; Level 2 includes Level 1 plus its marked additions; Level 3 includes Levels 1 and 2 plus its marked additions. Do not misclassify later extensions as Level 1.
-5. Write tests alongside implementation. Keep related tests grouped in existing module test files and avoid unnecessary file proliferation.
-6. Maintain PS/EPS rendering and JPEG/PNG/SVG/PDF conversion as important product goals, but do not use them to exclude standardized PostScript features from the language-coverage denominator.
-7. Ignore CI results for planning and acceptance. Record user-reported test results distinctly from commands independently executed in a Go-enabled environment.
+## Overall priority (authoritative product update 2026-12-25)
+1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
+2. Implement the PostScript language subset demanded by supported real-world documents. Prioritize graphics state, paths, painting, transforms, clipping, color, text/fonts, and images over unrelated language features.
+3. Track the four output formats independently as TODO/PARTIAL/COMPLETED/BLOCKED. COMPLETED requires integration tests that validate file structure and rendered/document behavior, not merely a non-empty output file.
+4. Track input detection, DSC/EPS metadata, page geometry, execution, graphics semantics, and output fidelity separately. Keep EPS BoundingBox/HiResBoundingBox and multi-page PS page metadata explicit.
+5. Write tests alongside implementation. Keep related tests grouped by module; avoid unnecessary test-file proliferation.
+6. Treat 100% Go statement coverage as a continuous quality objective and later systematic optimization task, never as a feature-development gate. Track specification-feature coverage separately and implement only language features required by supported workloads.
+7. Ignore CI results for planning and acceptance. Distinguish user-reported validation from commands independently executed in a Go-enabled environment.
 
 ## Working constraints
 - Work directly on main; do not create feature branches.
@@ -23,8 +23,8 @@
 - coverage.sh and fresh Go coverprofiles: Go statement coverage only.
 
 
-## Active override — Increment 3828 (2026-12-25)
-The project owner's latest instruction supersedes the conversion-only scope in Increment 3827. Full LanguageLevel 1/2/3 feature coverage is restored as the top priority. Increment 3827 remains in the historical log but is not the active policy. See docs/POSTSCRIPT_LANGUAGE_COVERAGE.md for the normative inventory and docs/OPERATOR_SUPPORT.md for the operator-level ledger.
+## Active override — product conversion scope (2026-12-25)
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Increment 3828 and subsequent language-conformance-first entries are historical planning state and do not override this product priority. The normative language inventory remains useful as a reference, but complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3830: PS/EPS detection and DSC metadata parsing are present in the new `document` package; no rendering backend or output converter is complete.
 
 ## Historical record policy
 
@@ -1639,3 +1639,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue the highest-value PS/EPS conversion feature from the current main implementation state; select scope from the actual code and representative samples.
 - **Progress: 5/6 (83%). Status: PRODUCT/QUALITY POLICY UPDATED; CONVERSION IMPLEMENTATION NEXT.**
 - This increment changes planning policy only; it does not claim that any of the four output formats is complete or that coverage has been measured.
+
+## Increment 3830 — PS/EPS input detection and DSC metadata foundation (2026-12-25)
+
+- [x] Reprioritize the roadmap around end-to-end PS/EPS rendering/conversion; full LanguageLevel 1/2/3 coverage is not a prerequisite.
+- [x] Add the `document` package with ASCII PS/EPS detection and DOS EPS container detection.
+- [x] Parse DSC BoundingBox, HiResBoundingBox, Pages, PageOrder, Title, Creator, and LanguageLevel metadata; support `(atend)` values resolved from trailer comments.
+- [x] Validate DOS EPS PostScript section offsets/lengths and reject malformed geometry/metadata.
+- [x] Add grouped table-driven tests for format detection, metadata, high-resolution bounds, DOS EPS, and malformed inputs.
+- [ ] Run `gofmt`, `go test ./document`, and `go test ./... -json -timeout=300s` in a Go-enabled checkout; code and tests are committed but execution is not verified in this session.
+- [ ] Connect the parsed document information to the existing parser/VM execution entry point; establish page-size and device abstractions.
+- [ ] Implement the shared graphics model and PNG renderer, then JPEG, PDF, and SVG backends.
+- **Status: INPUT/DSC FOUNDATION IMPLEMENTED; RENDERING AND ALL FOUR OUTPUT CONVERTERS REMAIN TODO.**
+- **Commits:** `18eb8996143e6c4858c0555d68162d4eee2abf4c`, `8971bd36d09ca7fabef27f3281b8a74a158eaae0`, `69f659418e981d84c182b87705d111ccb1e6fe58`, `35e63ec3e845917b7eed9a3e5e80300f62c515d3`.
