@@ -1,3 +1,12 @@
+## Increment 4089 — remove staging buffers from the legacy single-page PDF writer
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4088.
+- Audited buildPDFWithFontResources, the remaining single-page PDF serializer. Replaced its temporary page-content and ToUnicode CMap object buffers with writePDFStreamObject, which writes each uncompressed stream directly into the final output and records its object offset.
+- Replaced temporary compressed image and DeviceGray soft-mask streams plus their enclosing image-object buffers with writeCompressedPDFStreamObject. RGB/Gray source samples, alpha samples, /SMask references, object numbering, exact FlateDecode /Length values, and xref offsets remain represented by the same shared serialization helpers used by the page-oriented PDF backends.
+- Added TestBuildPDFWithFontResourcesWritesStreamsDirectly. It checks exact content/CMap stream payloads and lengths, decodes the RGB image and Gray soft-mask Flate streams, and verifies the soft-mask reference and xref trailer.
+- Validation: production and regression changes committed to main and source re-read. The user's full-suite pass applies to Increment 4088 before these changes; this environment cannot run gofmt or Go tests. Run gofmt -w render/pdf.go render/render_test.go, the new legacy serializer test plus existing PDF image/ToUnicode tests, then go test ./... -json -timeout=300s.
+- Next: compare remaining PDF serializers and identify whether any stream path still stages complete objects or silently discards compression errors; preserve the legacy builder's nil-on-invalid-input contract while tightening error handling where its API permits.
+
 ## Increment 4088 — write vector PDF content and ToUnicode streams directly
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4087.
