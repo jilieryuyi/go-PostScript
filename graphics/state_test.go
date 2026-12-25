@@ -779,6 +779,17 @@ func TestDashMetricPreservesNearSingularShearedCTM(t *testing.T) {
 	}
 }
 
+func TestDashMetricFallsBackForExactlySingularCTM(t *testing.T) {
+	metric := newDashMetric(Matrix{A: 1, B: 2, C: 2, D: 4})
+	if metric.valid {
+		t.Fatal("exactly singular transform was marked invertible")
+	}
+	got := metric.vectorLength(3, 4)
+	if got != 5 {
+		t.Fatalf("singular-transform fallback length = %g, want device-space length 5", got)
+	}
+}
+
 func TestDashMetricPreservesHighlyAnisotropicInvertibleCTM(t *testing.T) {
 	metric := newDashMetric(Matrix{A: 1, D: 1e-16})
 	got := metric.lineLength(Point{}, Point{Y: 1e-16})
