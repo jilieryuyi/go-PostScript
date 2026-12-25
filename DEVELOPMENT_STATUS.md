@@ -1,3 +1,10 @@
+## Increment 3946 — multi-page PDF alpha resource integration (2026-12-25)
+
+- User reports the full Go suite passed after Increment 3945.
+- Fixed a production-path gap: the active multi-page PDF writer now allocates and serializes page-local ExtGState resources for every alpha value referenced by that page's content stream.
+- Added a two-page regression with distinct alpha values, checking each page's resource dictionary and the corresponding transparency objects.
+- This increment has not yet been run by Go; validation is **pending**.
+
 ## Increment 3945 — PDF vector/text alpha preservation (2026-12-25)
 
 - User reports the complete Go test suite passed after Increment 3944.
