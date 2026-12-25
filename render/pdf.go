@@ -690,20 +690,45 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return ErrInvalidOptions
 	}
-	objectBody := func(number int) ([]byte, error) {
-		if number <= 0 || number >= len(offsets) {
-			return nil, ErrInvalidOptions
-		}
+	type pdfObjectExtent struct {
+		number int
+		start  int
+		end    int
+	}
+	objectExtents := make([]pdfObjectExtent, 0, len(offsets)-1)
+	for number := 1; number < len(offsets); number++ {
 		start := offsets[number]
-		end := xrefOffset
-		if number+1 < len(offsets) {
-			end = offsets[number+1]
+		if start < 0 || start >= xrefOffset {
+			return ErrInvalidOptions
 		}
-		if start < 0 || end <= start || end > xrefOffset {
+		objectExtents = append(objectExtents, pdfObjectExtent{number: number, start: start})
+	}
+	// Xref entries are indexed by object number, not physical file order.
+	// Derive object boundaries from sorted offsets so validation also works
+	// when a legal PDF serializes indirect objects out of numeric order.
+	sort.Slice(objectExtents, func(i, j int) bool {
+		return objectExtents[i].start < objectExtents[j].start
+	})
+	objectExtentByNumber := make(map[int]pdfObjectExtent, len(objectExtents))
+	for index := range objectExtents {
+		extent := &objectExtents[index]
+		extent.end = xrefOffset
+		if index+1 < len(objectExtents) {
+			extent.end = objectExtents[index+1].start
+		}
+		if extent.end <= extent.start || extent.end > xrefOffset ||
+			(index > 0 && objectExtents[index-1].start == extent.start) {
+			return ErrInvalidOptions
+		}
+		objectExtentByNumber[extent.number] = *extent
+	}
+	objectBody := func(number int) ([]byte, error) {
+		extent, exists := objectExtentByNumber[number]
+		if !exists {
 			return nil, ErrInvalidOptions
 		}
-		body := output[start:end]
-		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		body := output[extent.start:extent.end]
+		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
 		if !bytes.HasPrefix(body, header) {
 			return nil, ErrInvalidOptions
 		}
@@ -711,8 +736,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		// Object boundaries come from the xref offsets. Strip only the
 		// actual object terminator at the end of this slice; searching for
 		// endobj inside a binary stream payload can truncate valid data.
-		if bytes.HasSuffix(body, []byte("\nendobj\n")) {
-			body = body[:len(body)-len("\nendobj\n")]
+		if bytes.HasSuffix(body, []byte("\\nendobj\\n")) {
+			body = body[:len(body)-len("\\nendobj\\n")]
 		} else {
 			return nil, ErrInvalidOptions
 		}
