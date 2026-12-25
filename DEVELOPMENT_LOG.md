@@ -15489,3 +15489,11 @@ The initial inventory note overstated the object package production-file count. 
 - Next: acquire exact-main source checkout and rerun from repository root; then measure coverage and add only profile-driven cases to the existing test files.
 
 
+
+
+## 2026-12-25 — Increment 3782: user-reported full-suite checkpoint
+- Reconciled live `main` at `956b3d5cee0742c70479909158bc0d955481ebcc` before recording this increment.
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing. This is user-provided evidence, not an independently reproduced execution result.
+- Reaffirmed the exact independent 100.0% statement-coverage gates for Lexer, Object, Parser, and VM. No four-profile output was supplied, so actual coverage remains unknown.
+- Preserved the compact seven-file test layout. No Go source/test changes or speculative coverage tests were made.
+- Next action: run `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` in a runnable checkout; use the four measured profiles to target existing test files, then fuzz only after coverage closure. CI ignored.
