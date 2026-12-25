@@ -11086,3 +11086,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** implementation and regression committed to `main`; execution is pending in a Go-enabled environment. The prior user-reported suite pass predates this increment.
 - **Next:** generalize exact dictionary key/value validation beyond stream `/Length`, including duplicate resource names and nested dictionaries.
 - **Commits:** `5bed363818d4da1c101f0607c47745b0c63191dc` (validation), `ccae92b964c1d9dd30c48a2d10761d58ebc9c418` (regressions), `e0d0995f767df35616fc737d497425c7f7856ff9` (source formatting).
+
+### Increment 4100 — reject duplicate page resource names (2026-12-26)
+- [x] Audit page resource slices used to serialize /Font, /ExtGState, and /XObject dictionaries.
+- [x] Reject duplicate font resource names, duplicate alpha-derived ExtGState names, and duplicate image resource names before validating references.
+- [x] Apply the PDF resource-name validity check consistently to font and image names.
+- [x] Add focused regressions for duplicate entries in all three resource categories.
+- [ ] Run gofmt, focused resource validation tests, and go test ./... -json -timeout=300s.
+- **Validation:** code and regression are committed; this increment has not yet been executed. Increment 4099's full-suite pass was reported by the user and recorded separately.
+- **Next:** validate page-level dictionary reference cardinality and cross-check resource dictionaries against the exact declared resource slices.
+- **Commits:** 5a5ffb6dc39b4929b292f24a70dd3a238f239237 (validator), 95c41de21847a30122923de4d0970f5edd53deae (tests), 528e76acf7468d14f0aa321be97d8497641f85a6 (font-name validation).
