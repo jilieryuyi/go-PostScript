@@ -125,7 +125,7 @@ func TestGraphicsSaveRestoreOperatorsFromSource(t *testing.T) {
 
 func TestGraphicsSaveRestoreOperatorsAreRegistered(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	for _, name := range []string{"gsave", "grestore", "newpath", "fill", "clip"} {
+	for _, name := range []string{"gsave", "grestore", "newpath", "fill", "clip", "eoclip"} {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
 }
@@ -139,6 +139,26 @@ func TestShowPageIsSinglePageDeliveryMarker(t *testing.T) {
 	if err := registry.Execute("showpage", context); err != nil { t.Fatalf("showpage: %v", err) }
 	if got := context.OperandStack.Len(); got != 1 { t.Fatalf("showpage operand stack depth = %d; want 1", got) }
 	if !registry.Has("showpage") { t.Fatal("standard registry missing showpage") }
+}
+
+func TestEOClipOperatorFromSourceUsesEvenOddRule(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(64, 32, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	source := []byte("newpath 1 1 moveto 11 1 lineto 11 11 lineto 1 11 lineto closepath 3 3 moveto 9 3 lineto 9 9 lineto 3 9 lineto closepath eoclip newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath fill")
+	parsed, err := parser.ParseSource(source)
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(2, 2).A; got != 255 { t.Fatalf("inside even-odd clip alpha = %d; want 255", got) }
+	if got := surface.RGBA().RGBAAt(5, 5).A; got != 0 { t.Fatalf("hole inside even-odd clip alpha = %d; want 0", got) }
 }
 
 func TestClipOperatorFromSourceRestrictsSubsequentPaint(t *testing.T) {
