@@ -10943,3 +10943,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w render/render_test.go`, `go test ./render -run TestValidatePDFObjectReferences -count=1`, and `go test ./... -json -timeout=300s`.
 - **Validation:** the user reported a repeated parser error at the fixture declaration after the earlier newline/brace edits. The test was therefore restructured rather than patched in place. The committed source was fetched again and its function boundaries verified; Go compilation and tests have not been executed in this session.
 - **Status: TEST STRUCTURE REFACTORED AND COMMITTED / RUNTIME VALIDATION PENDING.**
+
+
+### Increment 4004 — validate PDF object extents by physical write order (2026-12-26)
+- [x] Diagnose the broad PDF backend failures: `validatePDFWrittenObjects` incorrectly assumed offsets increase with object number, although the xref array is indexed by object number while serialization may emit objects in another order.
+- [x] Sort `{object number, byte offset}` pairs by physical offset before deriving each object's end boundary.
+- [x] Validate each physically ordered extent against the header for its associated object number and the required `endobj` terminator; duplicate offsets are rejected.
+- [x] Add a regression fixture in which object 2 is serialized before object 1, while the offsets remain indexed by object number.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run 'TestValidatePDFWrittenObjects|TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics|TestBuildVectorPagesPDFFontAllocationIsDeterministicAcrossMapOrder|TestBuildVectorPagesPDFReusesIdenticalAlphaStatesAcrossPages' -count=1`, and `go test ./... -json -timeout=300s`.
+- **Validation:** source and regression were committed to `main` and re-fetched. The reported failures are consistent with the fixed ordering assumption; this session cannot execute Go tests, so runtime confirmation remains pending.
+- **Status: ORDER-INDEPENDENT OBJECT EXTENT VALIDATION COMMITTED / TEST VALIDATION PENDING.**
