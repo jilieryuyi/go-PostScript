@@ -1866,3 +1866,9 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add a regression test using a deliberately short-writing io.Writer in the existing render test file.
 - [ ] Run gofmt, focused render tests, and the complete Go suite on this exact main HEAD.
 - **Status: IMPLEMENTED; VALIDATION PENDING.**
+
+## Increment 3853 — PDF writer short-write regression
+- [x] Reuse the existing short-writing test writer for PDF output coverage.
+- [x] Verify RenderPDF propagates io.ErrShortWrite from its io.Copy-based output path.
+- [ ] Run gofmt, focused render tests, and the complete Go suite on this exact main HEAD.
+- **Status: TEST ADDED; VALIDATION PENDING.**
