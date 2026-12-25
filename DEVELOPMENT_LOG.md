@@ -15520,3 +15520,11 @@ The initial inventory note overstated the object package production-file count. 
 - Kept the four independent exact-100.0% statement-coverage gates for Lexer, Object, Parser, and VM. No retained profiles or coverage totals were provided, so no coverage percentage is claimed.
 - Preserved the existing seven-file test organization. No production or test source was changed, and no additional test file was created.
 - Next: obtain an executable checkout or the four retained profiles, add only profile-driven tests to existing files, then run the six Tier-1 fuzz campaigns after coverage closure. CI ignored.
+
+
+## 2026-12-25 — Increment 3787: live tree and coverage-evidence audit
+- Reconciled starting `main` HEAD as `050cac27b16201b0d79f8345555d8fd8ab52afaf`.
+- Audited the complete recursive Git tree (2,920 entries; `truncated=false`). No generated `*.cover`, `*.out`, or `*.prof` profile is tracked; the tree contains only the coverage gate/scripts and historical coverage notes/plans, not current measured profiles.
+- Re-read the four-package coverage gate and recent scope/coverage plans. Acceptance remains independent exact 100.0% statement coverage for Lexer, Object, Parser, and VM; static test inventories and user-reported ordinary-suite passes are not coverage evidence.
+- Checked the local shell: `pwd=/`, Go `1.23.2 linux/amd64`, and no `go.mod` at the working directory. There is no executable project checkout in this runtime, so no Go test, coverage, or fuzz command was run.
+- No production/test changes and no new test files. Next: obtain runnable source or retained profiles, target only actual zero-count blocks in existing test files, then run the six Tier-1 campaigns after coverage closure. CI ignored.
