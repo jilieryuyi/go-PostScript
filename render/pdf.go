@@ -1512,25 +1512,37 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return ErrInvalidOptions
 			}
 			if image.SoftMaskObjectNumber != 0 {
-				if countPDFDictionaryKeys(body, "SMask") != 1 ||
-					!containsPDFTokens(body, []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))) {
-					return ErrInvalidOptions
+				softMaskKeys := countPDFDictionaryKeys(body, "SMask")
+				softMaskReference := []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))
+				softMaskReferencePresent := containsPDFTokens(body, softMaskReference)
+				if softMaskKeys != 1 || !softMaskReferencePresent {
+					return fmt.Errorf("image object %d has %d top-level /SMask keys (want 1), expected reference to object %d present=%t: %w",
+						image.ObjectNumber, softMaskKeys, image.SoftMaskObjectNumber, softMaskReferencePresent, ErrInvalidOptions)
 				}
 				mask, err := objectBody(image.SoftMaskObjectNumber)
-				if err != nil ||
-					countPDFDictionaryKeys(mask, "Type") != 1 ||
-					!containsPDFTokens(mask, []byte("/Type /XObject")) ||
-					countPDFDictionaryKeys(mask, "Subtype") != 1 ||
-					!containsPDFTokens(mask, []byte("/Subtype /Image")) ||
-					!containsPDFTokens(mask, []byte("/ColorSpace /DeviceGray")) ||
-					!containsPDFTokens(mask, []byte("/BitsPerComponent 8")) ||
-					!containsPDFTokens(mask, []byte("/Filter /FlateDecode")) ||
-					!containsPDFTokens(mask, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height))) ||
-					validateStreamLength(mask) != nil {
-					return ErrInvalidOptions
+				if err != nil {
+					return fmt.Errorf("read image object %d soft-mask object %d: %w",
+						image.ObjectNumber, image.SoftMaskObjectNumber, err)
+				}
+				maskTypeKeys := countPDFDictionaryKeys(mask, "Type")
+				maskTypeValid := containsPDFTokens(mask, []byte("/Type /XObject"))
+				maskSubtypeKeys := countPDFDictionaryKeys(mask, "Subtype")
+				maskSubtypeValid := containsPDFTokens(mask, []byte("/Subtype /Image"))
+				maskColorSpaceValid := containsPDFTokens(mask, []byte("/ColorSpace /DeviceGray"))
+				maskBitsValid := containsPDFTokens(mask, []byte("/BitsPerComponent 8"))
+				maskFilterValid := containsPDFTokens(mask, []byte("/Filter /FlateDecode"))
+				maskDimensionsValid := containsPDFTokens(mask, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height)))
+				maskStreamErr := validateStreamLength(mask)
+				if maskTypeKeys != 1 || !maskTypeValid || maskSubtypeKeys != 1 || !maskSubtypeValid ||
+					!maskColorSpaceValid || !maskBitsValid || !maskFilterValid || !maskDimensionsValid || maskStreamErr != nil {
+					return fmt.Errorf("image object %d soft-mask object %d is invalid (Type keys=%d valid=%t, Subtype keys=%d valid=%t, DeviceGray=%t, 8-bit=%t, FlateDecode=%t, dimensions=%t, stream error=%v): %w",
+						image.ObjectNumber, image.SoftMaskObjectNumber, maskTypeKeys, maskTypeValid,
+						maskSubtypeKeys, maskSubtypeValid, maskColorSpaceValid, maskBitsValid,
+						maskFilterValid, maskDimensionsValid, maskStreamErr, ErrInvalidOptions)
 				}
 			} else if len(image.Alpha) != 0 {
-				return ErrInvalidOptions
+				return fmt.Errorf("image object %d has %d alpha samples but no soft-mask object: %w",
+					image.ObjectNumber, len(image.Alpha), ErrInvalidOptions)
 			}
 		}
 	}
