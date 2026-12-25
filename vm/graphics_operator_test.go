@@ -877,3 +877,102 @@ func TestSetCMYKColorOperatorPreservesOperandsOnFailure(t *testing.T) {
 		t.Fatal("standard registry does not contain setcmykcolor")
 	}
 }
+
+
+func TestStringWidthCourierFromSource(t *testing.T) {
+	surface, err := raster.NewSurface(8, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := "/Courier findfont 24 scalefont setfont (ABCD) stringwidth"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("stringwidth left %d operands; want x and y", context.OperandStack.Len())
+	}
+	x, _ := context.OperandStack.Peek(1)
+	y, _ := context.OperandStack.Peek(0)
+	if x.Kind != object.RealKind || math.Abs(x.Value.(float64)-57.6) > 1e-12 {
+		t.Fatalf("stringwidth x = %#v, want 57.6", x)
+	}
+	if y.Kind != object.RealKind || math.Abs(y.Value.(float64)) > 1e-12 {
+		t.Fatalf("stringwidth y = %#v, want 0", y)
+	}
+}
+
+func TestStringWidthErrorsPreserveOperands(t *testing.T) {
+	tests := []struct {
+		name string
+		setup func(*testing.T, *ExecutionContext, *graphics.State)
+		want error
+	}{
+		{
+			name: "wrong operand type",
+			setup: func(t *testing.T, context *ExecutionContext, _ *graphics.State) {
+				if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil { t.Fatal(err) }
+			},
+			want: ErrTypeCheck,
+		},
+		{
+			name: "no selected font",
+			setup: func(t *testing.T, context *ExecutionContext, _ *graphics.State) {
+				if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.StringFromText("x")}); err != nil { t.Fatal(err) }
+			},
+			want: ErrInvalidFont,
+		},
+		{
+			name: "font metrics unavailable",
+			setup: func(t *testing.T, context *ExecutionContext, state *graphics.State) {
+				font, err := graphics.NewFont("Helvetica", graphics.Matrix{A: 0.001, D: 0.001})
+				if err != nil { t.Fatal(err) }
+				if err := state.SetFont(font); err != nil { t.Fatal(err) }
+				if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.StringFromText("x")}); err != nil { t.Fatal(err) }
+			},
+			want: ErrInvalidFont,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(4, 4)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(8, 4, 50)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			test.setup(t, context, state)
+			before := context.OperandStack.Len()
+			err = NewStandardOperatorRegistry().Execute("stringwidth", context)
+			if !errors.Is(err, test.want) {
+				t.Fatalf("stringwidth error = %v, want %v", err, test.want)
+			}
+			if context.OperandStack.Len() != before {
+				t.Fatalf("stringwidth failure changed operand stack length from %d to %d", before, context.OperandStack.Len())
+			}
+		})
+	}
+}
