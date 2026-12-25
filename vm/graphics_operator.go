@@ -22,6 +22,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"closepath", operatorClosePath},
 		{"stroke", operatorStroke},
 		{"fill", operatorFill},
+		{"clip", operatorClip},
 		{"setrgbcolor", operatorSetRGBColor},
 		{"setgray", operatorSetGray},
 		{"rectfill", operatorRectFill},
@@ -117,6 +118,12 @@ func operatorFill(context *ExecutionContext) error {
 	state, err := graphicsState(context, "fill")
 	if err != nil { return err }
 	return state.Fill()
+}
+
+func operatorClip(context *ExecutionContext) error {
+	state, err := graphicsState(context, "clip")
+	if err != nil { return err }
+	return state.Clip()
 }
 
 func operatorSetRGBColor(context *ExecutionContext) error {
