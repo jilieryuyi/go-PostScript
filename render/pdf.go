@@ -87,8 +87,14 @@ type pdfFontReference struct {
 	object int
 }
 
+type pdfAlphaReference struct {
+	value  uint8
+	object int
+}
+
 type pdfVectorPageResources struct {
 	fonts         []pdfFontReference
+	alphas        []pdfAlphaReference
 	images        []pdfImageResource
 	contentObject int
 	pageObject    int
@@ -118,6 +124,10 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			}
 			page.fonts[name] = font
 			resources[pageIndex].fonts = append(resources[pageIndex].fonts, pdfFontReference{name: name, object: fontObject})
+		}
+		for _, alpha := range pdfAlphaKeys(page.content) {
+			resources[pageIndex].alphas = append(resources[pageIndex].alphas, pdfAlphaReference{value: alpha, object: nextObject})
+			nextObject++
 		}
 		resources[pageIndex].images = append([]pdfImageResource(nil), page.images...)
 		for imageIndex := range resources[pageIndex].images {
@@ -157,6 +167,13 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			}
 			pageResources.WriteString(" >>")
 		}
+		if len(resources[index].alphas) > 0 {
+			pageResources.WriteString(" /ExtGState <<")
+			for _, alpha := range resources[index].alphas {
+				fmt.Fprintf(&pageResources, " /GS%03d %d 0 R", alpha.value, alpha.object)
+			}
+			pageResources.WriteString(" >>")
+		}
 		if len(resources[index].images) > 0 {
 			pageResources.WriteString(" /XObject <<")
 			for _, image := range resources[index].images {
@@ -191,6 +208,11 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				cmap.WriteString("\nendstream")
 				writeObject(font.ToUnicodeObjectNumber, cmap.Bytes())
 			}
+		}
+		for _, alpha := range resources[index].alphas {
+			value := float64(alpha.value) / 255
+			body := []byte(fmt.Sprintf("<< /Type /ExtGState /ca %.6f /CA %.6f >>", value, value))
+			writeObject(alpha.object, body)
 		}
 		for _, image := range resources[index].images {
 			var compressed bytes.Buffer
