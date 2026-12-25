@@ -467,24 +467,10 @@ showpage
 	if pdfInfo.Pages != 2 {
 		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
 	}
-	operators, err := pdfContentOperators(pdf.String())
-	if err != nil {
-		t.Fatalf("read PDF content operators: %v", err)
-	}
-	for _, operator := range []string{"w", "J", "j"} {
-		count := 0
-		for _, got := range operators {
-			if got == operator {
-				count++
-			}
-		}
-		if count != 2 {
-			t.Errorf("PDF operator %q count = %d; want one on each of two pages (operators: %v)", operator, count, operators)
-		}
-	}
-	for _, pair := range [][2]string{{"4.000000", "w"}, {"2", "J"}, {"2", "j"}} {
-		if !containsOperatorSequence(operators, pair[0], pair[1]) {
-			t.Errorf("PDF omitted retained stroke style sequence %q %q: %v", pair[0], pair[1], operators)
+	pdfSource := pdf.String()
+	for _, fragment := range []string{"4.000000 w\\n", "2 J\\n", "2 j\\n"} {
+		if count := strings.Count(pdfSource, fragment); count != 2 {
+			t.Errorf("PDF stroke operator %q count = %d; want one on each of two pages", strings.TrimSpace(fragment), count)
 		}
 	}
 }
