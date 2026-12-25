@@ -60,6 +60,12 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 		if operation.Stroke && (!finite(operation.LineWidth) || operation.LineWidth < 0) {
 			return nil, ErrInvalidOptions
 		}
+		if operation.Stroke {
+			if !finite(operation.DashPhase) { return nil, ErrInvalidOptions }
+			var dashTotal float64
+			for _, dashLength := range operation.DashArray { if !finite(dashLength) || dashLength < 0 { return nil, ErrInvalidOptions }; dashTotal += dashLength; if !finite(dashTotal) { return nil, ErrInvalidOptions } }
+			if len(operation.DashArray) > 0 && dashTotal == 0 { return nil, ErrInvalidOptions }
+		}
 		content.WriteString("q\n")
 		// Keep geometry in device pixels and apply one page-space transform.
 		// This also transforms stroke widths correctly when X/Y scales differ.
