@@ -257,6 +257,7 @@ const (
 	markerFor
 	markerForall
 	markerErrorHandler
+	markerImageSource
 )
 
 type executionMarker struct {
@@ -271,6 +272,13 @@ type executionMarker struct {
 	valuesOwned bool
 	index     int
 	width     int
+
+	imageWidth  int
+	imageHeight int
+	imageBits   int
+	imageMatrix object.Object
+	imageData   []byte
+	imageBytes  int
 }
 
 func markerObject(marker *executionMarker) object.Object {
@@ -304,6 +312,10 @@ func validateExecutionMarker(marker *executionMarker) error {
 		}
 		if len(marker.values)%marker.width != 0 || marker.index < 1 || marker.index > len(marker.values)/marker.width {
 			return fmt.Errorf("vm: forall marker has invalid snapshot index %d", marker.index)
+		}
+	case markerImageSource:
+		if marker.imageWidth <= 0 || marker.imageHeight <= 0 || marker.imageBits != 1 && marker.imageBits != 2 && marker.imageBits != 4 && marker.imageBits != 8 || marker.imageBytes <= 0 || len(marker.imageData) > marker.imageBytes {
+			return fmt.Errorf("vm: malformed image source continuation")
 		}
 	default:
 		return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
@@ -1208,6 +1220,10 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 				case markerErrorHandler:
 					handlingError = false
 					originalLanguageError = nil
+				case markerImageSource:
+					if err := resumeImageSource(context, executionStack, marker); err != nil {
+						return err
+					}
 				default:
 					return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
 				}
