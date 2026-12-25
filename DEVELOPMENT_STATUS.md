@@ -942,3 +942,10 @@
 - Added `TestRenderPDFKeepsTextEncodingAndToUnicodePageLocalAcrossShowPage` to `render/render_test.go`. The test executes a real two-page PostScript source: Helvetica maps byte 0x41 to `quoteright` on page one; Courier maps the same byte to `Aacute` on page two.
 - Verifies each page's resource dictionary points to its own font object, BaseFont and Differences are page-correct, ToUnicode streams independently map 0x41 to U+2019 and U+00C1, and both content streams retain their text-show operation.
 - **Validation:** user confirmed all tests passed on preceding HEAD `6b9e5b3`. This new integration regression is committed after that run and awaits exact-HEAD execution. No Go execution, gofmt, or vet is claimed from this GitHub editing environment.
+
+
+## Increment 3974 — multiple font encoding variants within one PDF page (2026-12-25)
+
+- Added `TestRenderPDFKeepsMultipleFontEncodingsDistinctWithinOnePage` to `render/render_test.go`. A real one-page PostScript program shows byte 0x41 twice, first using Helvetica `quoteright` and then Helvetica `Aacute` encoding.
+- Resolves the page's font resource dictionary and follows each font's indirect ToUnicode reference. Verifies distinct F1/F2 font objects, both Helvetica BaseFont dictionaries, the correct per-resource Differences arrays and Unicode mappings (U+2019 and U+00C1), and both text-show selections in the page content stream.
+- **Validation:** user confirmed all Go tests passed on preceding HEAD `328710f`. The new test was committed afterward and awaits a fresh full-suite run. No local Go execution, gofmt, or vet is claimed.
