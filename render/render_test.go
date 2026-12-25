@@ -3479,6 +3479,12 @@ func TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix(t *test
 		t.Errorf("SVG ashow first glyph origin or basis is incorrect: %s", svg)
 	}
 
+	// The second origin includes the transformed Helvetica A advance and the
+	// ashow displacement (1,2) under the reflected/sheared user CTM.
+	if !strings.Contains(svg, "matrix(-0.019500 -0.011000 0.003500 0.031500 10.461000 16.063000)") {
+		t.Errorf("SVG ashow second glyph origin is incorrect: %s", svg)
+	}
+
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
 		t.Fatalf("RenderPDF reflected FontMatrix ashow: %v", err)
@@ -3489,6 +3495,10 @@ func TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix(t *test
 	}
 	if !strings.Contains(pdf, "-0.019500 -0.011000 -0.003500 -0.031500 24.967500 29.900000 Tm") {
 		t.Errorf("PDF ashow first glyph origin or basis is incorrect: %s", pdf)
+	}
+
+	if !strings.Contains(pdf, "-0.019500 -0.011000 -0.003500 -0.031500 10.461000 16.063000 Tm") {
+		t.Errorf("PDF ashow second glyph origin is incorrect: %s", pdf)
 	}
 }
 
