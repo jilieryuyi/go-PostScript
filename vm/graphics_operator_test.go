@@ -220,3 +220,29 @@ func TestGraphicsCurveToOperatorRequiresCurrentPointAtomically(t *testing.T) {
 	if err := interpreter.Execute(program); !errors.Is(err, ErrNoCurrentPoint) { t.Fatalf("curveto without current point = %v; want nocurrentpoint", err) }
 	if got := context.OperandStack.Len(); got != 6 { t.Fatalf("failed curveto consumed %d operands; want 6 retained", 6-got) }
 }
+
+func TestGraphicsSetLineCapOperator(t *testing.T) {
+	for _,test:=range []struct{name,source string; want int; wantError error}{
+		{name:"butt",source:"0 setlinecap",want:0},{name:"round",source:"1 setlinecap",want:1},{name:"square",source:"2 setlinecap",want:2},
+		{name:"fraction",source:"1.5 setlinecap",wantError:ErrRangeCheck},{name:"out of range",source:"3 setlinecap",wantError:ErrRangeCheck},{name:"wrong type",source:"(round) setlinecap",wantError:ErrTypeCheck},
+	} {
+		t.Run(test.name,func(t *testing.T) {
+			surface,err:=raster.NewSurface(4,4); if err!=nil { t.Fatal(err) }
+			state,err:=graphics.NewState(surface); if err!=nil { t.Fatal(err) }
+			context,err:=NewExecutionContext(16,8,100); if err!=nil { t.Fatal(err) }
+			if err:=context.AttachGraphicsState(state); err!=nil { t.Fatal(err) }
+			interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),32); if err!=nil { t.Fatal(err) }
+			parsed,err:=parser.ParseSource([]byte(test.source)); if err!=nil { t.Fatal(err) }
+			program,err:=object.Convert(parsed); if err!=nil { t.Fatal(err) }
+			err=interpreter.Execute(program)
+			if test.wantError!=nil {
+				if !errors.Is(err,test.wantError) { t.Fatalf("Execute error = %v; want %v",err,test.wantError) }
+				if context.OperandStack.Len()!=1 { t.Fatalf("failed setlinecap consumed operand: %d",context.OperandStack.Len()) }
+				return
+			}
+			if err!=nil { t.Fatal(err) }
+			if state.LineCap()!=test.want { t.Fatalf("line cap = %d; want %d",state.LineCap(),test.want) }
+			if context.OperandStack.Len()!=0 { t.Fatalf("operand stack depth = %d; want 0",context.OperandStack.Len()) }
+		})
+	}
+}
