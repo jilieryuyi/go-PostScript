@@ -123,6 +123,15 @@ func fontDictionary(font graphics.Font) (*psobject.Dictionary, error) {
 	if err := dictionary.Put(nameKey, name); err != nil { return nil, err }
 	if err := dictionary.Put(matrixKey, fontMatrixObject(font.Matrix)); err != nil { return nil, err }
 	if err := dictionary.Put(typeKey, psobject.Object{Kind: psobject.IntegerKind, Value: int64(1)}); err != nil { return nil, err }
+	encoding := make([]psobject.Object, 256)
+	for i, glyphName := range font.Encoding {
+		if glyphName == "" {
+			encoding[i] = psobject.Object{Kind: psobject.NullKind}
+		} else {
+			encoding[i] = psobject.Object{Kind: psobject.NameKind, Value: glyphName}
+		}
+	}
+	if err := dictionary.Put(psobject.Object{Kind: psobject.LiteralNameKind, Value: "Encoding"}, psobject.Object{Kind: psobject.ArrayKind, Value: psobject.ArrayFrom(encoding)}); err != nil { return nil, err }
 	return dictionary, nil
 }
 
@@ -162,6 +171,28 @@ func fontFromDictionary(value psobject.Object) (graphics.Font, error) {
 	}
 	font, err := graphics.NewFont(name, graphics.Matrix{A:components[0], B:components[1], C:components[2], D:components[3], TX:components[4], TY:components[5]})
 	if err != nil { return graphics.Font{}, postScriptLanguageError(ErrRangeCheck, err.Error()) }
+	encodingValue, hasEncoding, err := dictionary.Get(psobject.Object{Kind: psobject.LiteralNameKind, Value: "Encoding"})
+	if err != nil { return graphics.Font{}, err }
+	if hasEncoding {
+		if encodingValue.Kind != psobject.ArrayKind { return graphics.Font{}, postScriptLanguageError(ErrTypeCheck, "font Encoding must be an array") }
+		encoding, ok := encodingValue.Value.(*psobject.Array)
+		if !ok || encoding == nil || encoding.Len() != 256 { return graphics.Font{}, postScriptLanguageError(ErrRangeCheck, "font Encoding must contain 256 entries") }
+		var names [256]string
+		for i := 0; i < 256; i++ {
+			item, err := encoding.Get(i)
+			if err != nil { return graphics.Font{}, err }
+			switch item.Kind {
+			case psobject.NullKind:
+			case psobject.NameKind, psobject.LiteralNameKind:
+				glyphName, ok := item.Value.(string)
+				if !ok || glyphName == "" { return graphics.Font{}, postScriptLanguageError(ErrTypeCheck, "font Encoding contains a malformed glyph name") }
+				names[i] = glyphName
+			default:
+				return graphics.Font{}, postScriptLanguageError(ErrTypeCheck, "font Encoding entries must be names or null")
+			}
+		}
+		font = font.WithEncoding(names)
+	}
 	return font, nil
 }
 
