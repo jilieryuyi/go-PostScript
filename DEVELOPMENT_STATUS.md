@@ -1,3 +1,12 @@
+## Increment 4037 — resolve very small relative cubic arc distances (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the preceding main revision, validating Increments 4034–4036, including the scale-relative cubic integration, anisotropic invertible CTM, near-singular shear, and exactly singular fallback regressions.
+- Inspection found `cubicParameterAtLength` used a fixed 40-step binary search over [0,1]. This limits parameter resolution to roughly 1e-12, so a valid arc distance such as 1e-14 of the total can be mapped to a parameter tens of times too large.
+- Increased the search budget to 64 iterations (the useful binary64 precision limit) and stop early when the midpoint can no longer advance either bound.
+- Added `TestCubicParameterAtLengthResolvesTinyRelativeDistances`, using a straight-line cubic whose arc length equals its parameter and checking a 1e-14 relative distance.
+- Production commit: `ff5f60e54fa393df486e8dfb98bdb0a246b9595d`; regression commit: `1c119d61a41d9499e47208c6172a910d93a6e605`.
+- Validation pending for Increment 4037. Run gofmt, the focused parameter-resolution test and cubic-scale test, then the full suite on latest main.
+
 ## Increment 4036 — near-singular shear and singular fallback coverage (2026-12-26)
 
 - Extended the CTM dash-metric investigation beyond diagonal anisotropic scaling.
@@ -5,7 +14,7 @@
 - Added `TestDashMetricFallsBackForExactlySingularCTM`: an exactly singular matrix remains invalid and retains the existing device-space length fallback.
 - No production change in this increment; it locks down both sides of the Increment 4035 determinant policy.
 - Test commits: `27beb0881fcbfa2fdfd010e8acf19065b64c36fd` and `86c890792b60de3aff9a11a316f37823e95ec2d9`.
-- Validation pending for Increments 4034–4036. Run gofmt, focused near-singular/singular/anisotropic and cubic-scale tests, then the full suite on latest main. No test execution is claimed here.
+- User reports `go test ./... -json -timeout=300s` passed on this revision, covering Increments 4034–4036.
 
 ## Increment 4035 — preserve highly anisotropic invertible CTMs for dash metrics (2026-12-26)
 
@@ -14,7 +23,7 @@
 - Changed validity detection to accept every finite, nonzero normalized determinant; truly singular matrices still use the existing fallback.
 - Added `TestDashMetricPreservesHighlyAnisotropicInvertibleCTM`, checking that a 1e-16 compressed device-space displacement maps back to one user-space unit.
 - Production commit: `16436622632cbb28ecf389e504828c01f2765422`; regression commit: `07e2a98dab36a658d85d1c1e6ec62e1fc57f8a5d`.
-- Validation pending for Increment 4035 and Increment 4034. Run gofmt, focused tests for anisotropic CTM and cubic scale invariance, then the full suite. The user's previous full-suite pass predates these changes.
+- User reports the full suite passed on the revision containing this change and Increment 4034.
 
 ## Increment 4034 — scale-relative cubic arc-length integration (2026-12-26)
 
@@ -23,7 +32,7 @@
 - Changed the convergence threshold to be relative to the estimated interval length, with the smallest positive float as a nonzero floor.
 - Added `TestDashMetricCubicLengthIsScaleInvariant`, comparing a curved cubic with a uniformly scaled copy at 1e-10 size.
 - Integration fix: `4476ac537a9aeca80938b1669f512aba688ca965`; regression: `88828716bb27118900340fa55dd6f8f4b99c6375`.
-- Validation pending for Increment 4034. Run gofmt, the scale-invariance test, Increment 4033's tiny-cubic test, and the full suite on latest main. The user's reported pass predates this change.
+- User reports the full suite passed on the revision containing this change.
 
 ## Increment 4033 — preserve tiny native cubic dash geometry (2026-12-26)
 
