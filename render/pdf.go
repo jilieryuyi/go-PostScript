@@ -17,6 +17,7 @@ func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, e
 	if writer == nil { return document.Info{}, fmt.Errorf("render: nil PDF writer") }
 	surface, info, state, err := renderWithState(data, options)
 	if err != nil { return info, err }
+	if state.HasImages() { return info, ErrUnsupportedImageOutput }
 	page, ok := info.PageBounds()
 	if !ok || page.Width() <= 0 || page.Height() <= 0 { return info, ErrMissingPageBounds }
 	pixelBounds := surface.Bounds()
