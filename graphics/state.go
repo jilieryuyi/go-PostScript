@@ -552,6 +552,11 @@ func (s *State) dashedSubpaths(sub Subpath) []Subpath {
 	flush()
 	// A dash crossing the close-path seam is one continuous run; join its
 	// pieces so the seam does not acquire artificial end caps.
+	if sub.Closed && len(runs)==1 && len(runs[0].Points)>2 &&
+		runs[0].Points[0]==sub.Points[0] && runs[0].Points[len(runs[0].Points)-1]==sub.Points[0] {
+		runs[0].Points=runs[0].Points[:len(runs[0].Points)-1]
+		runs[0].Closed=true
+	}
 	if sub.Closed && len(runs)>1 && len(runs[0].Points)>0 && len(runs[len(runs)-1].Points)>0 &&
 		runs[0].Points[0]==sub.Points[0] && runs[len(runs)-1].Points[len(runs[len(runs)-1].Points)-1]==sub.Points[0] {
 		last:=runs[len(runs)-1].Points
