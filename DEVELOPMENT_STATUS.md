@@ -4,7 +4,7 @@
 
 - Implemented PostScript `setlinejoin` values 0 (miter), 1 (round), and 2 (bevel) in graphics state.
 - Added save/restore persistence and paint-operation capture for line joins.
-- Added raster join geometry, including miter intersections and default miter-limit fallback to bevel.
+- Added raster join geometry, including miter intersections, default miter-limit fallback to bevel, and bounded offscreen coordinate handling.
 - Registered VM `setlinejoin` with integer-only type checks, range checks, and operand preservation on failure.
 - Added SVG `stroke-linejoin` and PDF `j` serialization.
 - Added tests in existing graphics, VM, and render test files.
