@@ -1,3 +1,11 @@
+## Increment 4120 — validate ToUnicode CMap block limits and invalid scalars
+
+- User confirms `go test ./... -json -timeout=300s` passes on HEAD `acfb5bae853f70d4da7c83b76ede77bb5840d126`; mark Increment 4119 VERIFIED.
+- Added a regression with 101 valid source-code mappings plus an invalid surrogate scalar. It requires CMap output to split into one 100-entry `beginbfchar` block and one 1-entry block, preserve the final valid mapping, and omit the invalid Unicode scalar.
+- This targets PDF CMap consumer limits and Unicode validity without changing serializer behavior.
+- Validation: the user's full-suite pass predates this new test. Run the focused CMap tests and full suite on the latest HEAD before marking Increment 4120 VERIFIED.
+- Next: audit PDF text event geometry and PostScript text spacing operators for consistency across SVG/PDF backends; retain per-glyph positioning and avoid flattening text runs where extraction semantics would be lost.
+
 ## Increment 4119 — deterministic ToUnicode CMap boundary coverage
 
 - User confirms `go test ./... -json -timeout=300s` passes on the diagnostic implementation at HEAD `9c47b6db926f7ce74c6ad95346015cb87e7b24b4`; mark Increment 4118 VERIFIED.
