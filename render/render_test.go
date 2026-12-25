@@ -166,6 +166,24 @@ newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath fill
 	if !containsString(operators, "W*") { t.Fatalf("PDF does not use W* for even-odd clipping: %s", pdf.String()) }
 }
 
+func TestVectorBackendsPreserveBezierClippingPaths(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 32 32
+newpath 2 8 moveto 2 2 10 2 10 8 curveto 10 10 lineto 2 10 lineto closepath clip
+newpath 0 0 moveto 32 0 lineto 32 32 lineto 0 32 lineto closepath fill
+`)
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil { t.Fatalf("RenderSVG(cubic clip): %v", err) }
+	if !strings.Contains(svg.String(), "<clipPath") || !strings.Contains(svg.String(), " C ") {
+		t.Fatalf("SVG did not preserve cubic clipping geometry: %s", svg.String())
+	}
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(cubic clip): %v", err) }
+	if !strings.Contains(pdf.String(), " c\n") || !strings.Contains(pdf.String(), "W\nn\n") {
+		t.Fatalf("PDF did not preserve cubic clipping geometry and nonzero clip operator: %s", pdf.String())
+	}
+}
+
 func TestVectorBackendsSerializeNestedClippingPaths(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 12 12
