@@ -17,7 +17,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"gsave", operatorGSave},
 		{"findfont", operatorFindFont},
 		{"scalefont", operatorScaleFont},
-		{"setfont", operatorSetFont,
+		{"setfont", operatorSetFont},
 		{"stringwidth", operatorStringWidth},
 		{"scale", operatorScale},
 		{"translate", operatorTranslate},
