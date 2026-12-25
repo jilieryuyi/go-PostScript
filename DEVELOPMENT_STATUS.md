@@ -1413,3 +1413,11 @@
 - Added explicit exact-value cases for zero–nine to TestGlyphNameUnicodeStandardEncodingPreviouslyMissing.
 - Test commit: bde027606edf70b6ea2a7e836a0cbea3461b8f25.
 - Go tests not executed here; awaiting user verification.
+
+## Increment 4007 — ligature Unicode extraction regression (2026-12-26)
+
+- Audited graphics glyph-name sequence handling and PDF ToUnicode CMap generation. Existing helper tests cover sequence parsing, supplementary scalars, invalid values, and CMap chunk boundaries.
+- Added an end-to-end RenderSVG/RenderPDF test for custom Encoding entries f_f_i and f_f_l.
+- The test asserts SVG text ffi/ffl, PDF Differences glyph names, UTF-16BE mappings <41> <006600660069> and <42> <00660066006C>, and reuse of one font resource.
+- Code commit: dd1cce80db603ce9c41dfe4d106d1a09f4de7294.
+- Tests not executed in this environment; awaiting user-run Go test output.
