@@ -4345,6 +4345,19 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("page dictionary with duplicate /Resources keys was accepted")
 	}
 
+	extraFontResource, extraFontResourceOffsets := mutatePageObject("/Font << /F1 5 0 R >>", "/Font << /F1 5 0 R /F2 5 0 R >>")
+	if err := validatePDFResourceObjectTypes(extraFontResource, extraFontResourceOffsets, resources, len(extraFontResource)); err == nil {
+		t.Fatal("page dictionary with an undeclared extra font resource was accepted")
+	}
+	wrongFontReference, wrongFontReferenceOffsets := mutatePageObject("/Font << /F1 5 0 R >>", "/Font << /F1 6 0 R >>")
+	if err := validatePDFResourceObjectTypes(wrongFontReference, wrongFontReferenceOffsets, resources, len(wrongFontReference)); err == nil {
+		t.Fatal("page dictionary with a font resource pointing to the wrong object was accepted")
+	}
+	extraImageResource, extraImageResourceOffsets := mutatePageObject("/XObject << /Im1 7 0 R >>", "/XObject << /Im1 7 0 R /Im2 7 0 R >>")
+	if err := validatePDFResourceObjectTypes(extraImageResource, extraImageResourceOffsets, resources, len(extraImageResource)); err == nil {
+		t.Fatal("page dictionary with an undeclared extra image resource was accepted")
+	}
+
 	duplicateFontNameResources := append([]pdfVectorPageResources(nil), resources...)
 	duplicateFontNameResources[0].fonts = append(append([]pdfFontReference(nil), resources[0].fonts...), resources[0].fonts[0])
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, duplicateFontNameResources, output.Len()); err == nil {
