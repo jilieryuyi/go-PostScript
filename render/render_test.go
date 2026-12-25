@@ -4323,6 +4323,36 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
 
+	mutateObject := func(objectNumber int, oldValue, newValue string) ([]byte, []int) {
+		t.Helper()
+		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
+		if bytes.Equal(mutated, output.Bytes()) {
+			t.Fatalf("object %d mutation %q did not apply", objectNumber, oldValue)
+		}
+		updatedOffsets := append([]int(nil), offsets...)
+		delta := len(mutated) - output.Len()
+		for number := objectNumber + 1; number < len(updatedOffsets); number++ {
+			updatedOffsets[number] += delta
+		}
+		return mutated, updatedOffsets
+	}
+	duplicateFontType, duplicateFontTypeOffsets := mutateObject(5, "/Type /Font", "/Type /Font /Type /Font")
+	if err := validatePDFResourceObjectTypes(duplicateFontType, duplicateFontTypeOffsets, resources, len(duplicateFontType)); err == nil {
+		t.Fatal("font object with duplicate /Type keys was accepted")
+	}
+	duplicateExtGStateType, duplicateExtGStateTypeOffsets := mutateObject(6, "/Type /ExtGState", "/Type /ExtGState /Type /Font")
+	if err := validatePDFResourceObjectTypes(duplicateExtGStateType, duplicateExtGStateTypeOffsets, resources, len(duplicateExtGStateType)); err == nil {
+		t.Fatal("ExtGState object with duplicate /Type keys was accepted")
+	}
+	duplicateImageSubtype, duplicateImageSubtypeOffsets := mutateObject(7, "/Subtype /Image", "/Subtype /Image /Subtype /Form")
+	if err := validatePDFResourceObjectTypes(duplicateImageSubtype, duplicateImageSubtypeOffsets, resources, len(duplicateImageSubtype)); err == nil {
+		t.Fatal("image object with duplicate /Subtype keys was accepted")
+	}
+	duplicateSoftMaskReference, duplicateSoftMaskReferenceOffsets := mutateObject(7, "/SMask 8 0 R", "/SMask 8 0 R /SMask 8 0 R")
+	if err := validatePDFResourceObjectTypes(duplicateSoftMaskReference, duplicateSoftMaskReferenceOffsets, resources, len(duplicateSoftMaskReference)); err == nil {
+		t.Fatal("image object with duplicate /SMask keys was accepted")
+	}
+
 	mutatePageObject := func(oldValue, newValue string) ([]byte, []int) {
 		t.Helper()
 		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
