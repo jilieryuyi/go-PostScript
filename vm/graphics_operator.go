@@ -21,6 +21,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"stringwidth", operatorStringWidth},
 		{"show", operatorShow},
 		{"image", operatorImage},
+		{"colorimage", operatorColorImage},
 		{"scale", operatorScale},
 		{"translate", operatorTranslate},
 		{"rotate", operatorRotate},
@@ -716,6 +717,32 @@ func operatorImage(context *ExecutionContext)error{
  err=state.DrawImage(int(w),int(h),int(bits),matrix,data)
  if err!=nil{switch{case errors.Is(err,graphics.ErrInvalidImageDimensions),errors.Is(err,graphics.ErrUnsupportedImageBits),errors.Is(err,graphics.ErrInvalidImageData),errors.Is(err,graphics.ErrInvalidImageMatrix):return postScriptLanguageError(ErrRangeCheck,err.Error());default:return err}}
  stack.values=stack.values[:stack.Len()-5];return nil
+}
+
+
+
+func operatorColorImage(context *ExecutionContext) error {
+ if context==nil||context.OperandStack==nil{return fmt.Errorf("vm: colorimage requires an operand stack")}
+ stack:=context.OperandStack;if stack.Len()<7{return ErrStackUnderflow}
+ wo,_:=stack.Peek(6);ho,_:=stack.Peek(5);bo,_:=stack.Peek(4);mo,_:=stack.Peek(3);so,_:=stack.Peek(2);multi,_:=stack.Peek(1);components,_:=stack.Peek(0)
+ if wo.Kind!=psobject.IntegerKind||ho.Kind!=psobject.IntegerKind||bo.Kind!=psobject.IntegerKind||components.Kind!=psobject.IntegerKind||multi.Kind!=psobject.BooleanKind {
+  return postScriptLanguageError(ErrTypeCheck,"colorimage requires integer dimensions, bit depth, component count, and a boolean multi flag")
+ }
+ w,wok:=wo.Value.(int64);h,hok:=ho.Value.(int64);bits,bok:=bo.Value.(int64);ncomp,nok:=components.Value.(int64);isMulti,mok:=multi.Value.(bool)
+ if !wok||!hok||!bok||!nok||!mok{return postScriptLanguageError(ErrTypeCheck,"malformed colorimage operands")}
+ if w<=0||h<=0||w>int64(^uint(0)>>1)||h>int64(^uint(0)>>1)||bits!=8||ncomp!=3 {
+  return postScriptLanguageError(ErrRangeCheck,"colorimage currently supports positive dimensions, 8-bit samples, and three components")
+ }
+ if isMulti{return postScriptLanguageError(ErrTypeCheck,"colorimage multi-source mode is not supported")}
+ matrix,_,err:=matrixFromArray(mo);if err!=nil{return err}
+ if so.Kind!=psobject.StringKind{return postScriptLanguageError(ErrTypeCheck,"colorimage currently requires an interleaved string data source")}
+ source,ok:=so.Value.(*psobject.String);if !ok||source==nil{return postScriptLanguageError(ErrTypeCheck,"malformed colorimage string")}
+ data,err:=source.Bytes();if err!=nil{return postScriptLanguageError(ErrInvalidAccess,err.Error())}
+ state,err:=graphicsState(context,"colorimage");if err!=nil{return err}
+ if err:=state.DrawColorImage(int(w),int(h),matrix,data);err!=nil{
+  switch{case errors.Is(err,graphics.ErrInvalidImageDimensions),errors.Is(err,graphics.ErrInvalidImageData),errors.Is(err,graphics.ErrInvalidImageMatrix):return postScriptLanguageError(ErrRangeCheck,err.Error());default:return err}
+ }
+ stack.values=stack.values[:stack.Len()-7];return nil
 }
 
 
