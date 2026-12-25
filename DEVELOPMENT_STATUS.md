@@ -1024,3 +1024,11 @@
 - The test parses each SVG, requires exactly one embedded PNG per page, decodes each data URI, and checks image dimensions and all four pixel values to detect resource leakage or page mixing.
 - Commits: `e74124695648f032d0752452af1e3fc7ce95a189` (test) and `af5972bfac7a00dc34ec2af9a3c900114d4ddcf3` (fixture correction).
 - User-reported full-suite pass was received before this increment; the new regression and subsequent full suite remain unverified until rerun.
+
+
+## Increment 3984 — multi-page SVG mixed-content isolation (2026-12-25)
+
+- Added `TestRenderSVGPagesKeepsMixedContentPageLocalAcrossShowPage`: both pages contain vector paint, text in different fonts, and an embedded grayscale image; the test checks page-local content and XML validity.
+- Corrected the preceding image isolation test's pixel expectations to match the DeviceGray samples encoded by the PostScript `image` operator.
+- Commits: `5223ede58459d4620665839920c9033c50b31e69` (initial regression and expected-value correction), `e25b45a8ddc703ad99570b5e60585e9188f43b3c` (Go raw-string literal syntax correction).
+- User reported `go test ./... -json -timeout=300s` passing before this increment; the new tests have not yet been executed.
