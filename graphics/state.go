@@ -468,9 +468,10 @@ func (s *State) ClosePath() error {
   bounds:=s.surface.RGBA().Bounds()
   left,right:=math.Max(float64(bounds.Min.X),math.Floor(minX)),math.Min(float64(bounds.Max.X-1),math.Ceil(maxX)-1)
   top,bottom:=math.Max(float64(bounds.Min.Y),math.Floor(minY)),math.Min(float64(bounds.Max.Y-1),math.Ceil(maxY)-1)
+  if left>right||top>bottom{s.imageCount++;return nil}
   maxSample:=(1<<uint(bitsPerComponent))-1
   for y:=int(top);y<=int(bottom);y++{for x:=int(left);x<=int(right);x++{
-   p:=deviceToImage.Transform(Point{X:float64(x)+0.5,Y:float64(y)+0.5});if !finite(p.X,p.Y){continue}
+   p:=deviceToImage.Transform(Point{X:float64(x)+0.5,Y:float64(y)+0.5});if !finite(p.X,p.Y)||p.X<0||p.X>=float64(width)||p.Y<0||p.Y>=float64(height){continue}
    sx,sy:=int(math.Floor(p.X)),int(math.Floor(p.Y))
    if sx<0||sx>=width||sy<0||sy>=height||!s.clipContains(float64(x)+0.5,float64(y)+0.5){continue}
    bitOffset:=int64(sx)*int64(bitsPerComponent);byteIndex:=int64(sy)*rowBytes+bitOffset/8
