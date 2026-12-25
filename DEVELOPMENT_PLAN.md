@@ -1,3 +1,11 @@
+## Increment 3959 — resolve Adobe glyph-name suffixes and Unicode conventions
+
+- Extend `GlyphNameUnicode` to resolve stylistic glyph suffixes such as `A.swash` through their base glyph name, rather than treating a known text glyph variant as unextractable.
+- Add algorithmic support for Adobe `uniXXXX` BMP names and `uXXXXX` supplementary-plane names, validating Unicode scalar values and rejecting malformed names and surrogate values.
+- Keep genuinely unknown names unmapped so PDF text bytes remain intact without inventing ToUnicode data.
+- Add graphics-level and PDF-level regressions for suffixed names, Greek Omega, a supplementary-plane emoji, and unknown names.
+- User reports `go test ./... -json -timeout=300s` passed on the preceding main revision. This increment has not been run with Go in this editing session; validation is pending.
+
 ## Increment 3958 — split PDF CMap entries on actual line endings
 
 - Correct the CMap regression parser to split on Go's newline escape, ensuring it inspects individual `beginbfchar` lines rather than a literal backslash-n sequence.
