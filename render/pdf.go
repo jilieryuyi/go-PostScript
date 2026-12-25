@@ -1436,8 +1436,10 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return fmt.Errorf("page %d /XObject resource count %d does not match expected %d: %w", page.pageObject, len(imageEntries), len(page.images), ErrInvalidOptions)
 		}
 		for _, image := range page.images {
-			if imageEntries[image.Name] != image.ObjectNumber {
-				return ErrInvalidOptions
+			actualObject, exists := imageEntries[image.Name]
+			if !exists || actualObject != image.ObjectNumber {
+				return fmt.Errorf("page %d /XObject entry /%s resolves to object %d (present=%t), expected object %d: %w",
+					page.pageObject, image.Name, actualObject, exists, image.ObjectNumber, ErrInvalidOptions)
 			}
 		}
 		validationStage = fmt.Sprintf("page %d content stream validation", page.pageObject)
