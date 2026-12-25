@@ -1905,3 +1905,59 @@ func TestPDFToUnicodeCMapSplitsLargeMappingsIntoHundredEntryBlocks(t *testing.T)
 		t.Fatalf("ToUnicode CMap did not split 256 mappings into 100-entry blocks: %s", cmap)
 	}
 }
+
+
+func TestPDFCombinedFillAndStrokeUsesIndependentColorsAndRules(t *testing.T) {
+	path := []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8}}, Closed: true}}
+	for _, test := range []struct {
+		name string
+		rule graphics.ClipRule
+		operator string
+	}{
+		{name: "nonzero", rule: graphics.ClipNonZero, operator: "B\n"},
+		{name: "even-odd", rule: graphics.ClipEvenOdd, operator: "B*\n"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			operation := graphics.PaintOperation{
+				Path: path, Fill: true, Stroke: true, FillRule: test.rule,
+				FillColor: color.RGBA{R: 255, A: 255},
+				StrokeColor: color.RGBA{B: 255, A: 255},
+				LineWidth: 2, LineCap: 1, LineJoin: 2,
+			}
+			content, _, _, err := pdfContentOrderedWithImages(
+				[]paintEvent{{paint: &operation}}, 10, 10, 10, 10,
+			)
+			if err != nil { t.Fatal(err) }
+			got := string(content)
+			for _, fragment := range []string{
+				"1.000000 0.000000 0.000000 rg",
+				"0.000000 0.000000 1.000000 RG",
+				"2.000000 w", "1 J", "2 j", test.operator,
+			} {
+				if !strings.Contains(got, fragment) {
+					t.Errorf("combined PDF paint content missing %q: %s", fragment, got)
+				}
+			}
+		})
+	}
+}
+
+func TestPDFCombinedFillAndDashedStrokePaintsBothPaths(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}}}},
+		Fill: true, Stroke: true, FillRule: graphics.ClipNonZero,
+		FillColor: color.RGBA{R: 255, A: 255},
+		StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 1, DashArray: []float64{2, 1}, StrokeCTM: graphics.Identity(),
+	}
+	content, _, _, err := pdfContentOrderedWithImages([]paintEvent{{paint: &operation}}, 10, 10, 10, 10)
+	if err != nil { t.Fatal(err) }
+	got := string(content)
+	fillIndex, strokeIndex := strings.Index(got, "f\n"), strings.Index(got, "S\n")
+	if fillIndex < 0 || strokeIndex <= fillIndex {
+		t.Fatalf("dashed combined paint must fill the original path before stroking dashed geometry: %s", got)
+	}
+	if strings.Contains(got, "B\n") {
+		t.Fatalf("dashed stroke must not use a combined PDF paint operator: %s", got)
+	}
+}
