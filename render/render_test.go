@@ -5673,6 +5673,8 @@ func TestPDFRasterPixelSamplesSupportsPaddedStrideAndNegativeBounds(t *testing.T
 	}
 	pixels.SetRGBA(-3, -2, color.RGBA{R: 11, G: 22, B: 33, A: 255})
 	pixels.SetRGBA(-3, -1, color.RGBA{R: 44, G: 55, B: 66, A: 128})
+	// Poison the inter-row padding: it must never leak into serialized samples.
+	copy(pixels.Pix[4:8], []byte{250, 251, 252, 253})
 
 	rgb, alpha, err := pdfRasterPixelSamples(pixels)
 	if err != nil {
