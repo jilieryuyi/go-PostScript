@@ -69,7 +69,30 @@ func TestGraphicsOperatorsStrokeAndValidateOperands(t *testing.T) {
 
 func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	for _, name := range []string{"newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setlinewidth"} {
+	for _, name := range []string{"newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","setlinewidth"} {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
+	}
+}
+
+
+func TestGraphicsSetGrayAndRectFillFromSource(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("0.5 setgray 2 3 6 5 rectfill"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("operand stack has %d values", context.OperandStack.Len()) }
+	got := surface.RGBA().RGBAAt(4, 5)
+	if got != (color.RGBA{R:128, G:128, B:128, A:255}) {
+		t.Fatalf("rectfill pixel = %+v; want opaque gray", got)
 	}
 }
