@@ -466,3 +466,34 @@ func TestFillEvenOddPreservesNestedSameDirectionHole(t *testing.T) {
 	operations := state.Operations()
 	if len(operations) != 1 || !operations[0].Fill || operations[0].FillRule != ClipEvenOdd { t.Fatalf("paint operation did not preserve even-odd fill rule: %+v", operations) }
 }
+
+func TestStrokeLineCapsRasterizeAndRecord(t *testing.T) {
+	for _, test := range []struct{name string; cap int; wantEndpoint bool}{
+		{name:"butt",cap:0,wantEndpoint:false}, {name:"round",cap:1,wantEndpoint:true}, {name:"square",cap:2,wantEndpoint:true},
+	} {
+		t.Run(test.name,func(t *testing.T) {
+			surface,err:=raster.NewSurface(12,10); if err!=nil { t.Fatal(err) }
+			state,err:=NewState(surface); if err!=nil { t.Fatal(err) }
+			if err:=state.SetLineWidth(4); err!=nil { t.Fatal(err) }
+			if err:=state.SetLineCap(test.cap); err!=nil { t.Fatal(err) }
+			if err:=state.MoveTo(3,5); err!=nil { t.Fatal(err) }
+			if err:=state.LineTo(8,5); err!=nil { t.Fatal(err) }
+			if err:=state.Stroke(); err!=nil { t.Fatal(err) }
+			got:=surface.RGBA().RGBAAt(2,5).A!=0
+			if got!=test.wantEndpoint { t.Fatalf("pixel before endpoint = %v; want %v",got,test.wantEndpoint) }
+			ops:=state.Operations()
+			if len(ops)!=1 || ops[0].LineCap!=test.cap { t.Fatalf("recorded line cap = %+v; want %d",ops,test.cap) }
+		})
+	}
+}
+
+func TestLineCapGraphicsStateValidationAndRestore(t *testing.T) {
+	surface,err:=raster.NewSurface(2,2); if err!=nil { t.Fatal(err) }
+	state,err:=NewState(surface); if err!=nil { t.Fatal(err) }
+	if state.LineCap()!=0 { t.Fatalf("default cap = %d; want butt",state.LineCap()) }
+	if err:=state.Save(); err!=nil { t.Fatal(err) }
+	if err:=state.SetLineCap(2); err!=nil { t.Fatal(err) }
+	if err:=state.Restore(); err!=nil { t.Fatal(err) }
+	if state.LineCap()!=0 { t.Fatalf("restored cap = %d; want 0",state.LineCap()) }
+	for _,cap:=range []int{-1,3} { if err:=state.SetLineCap(cap); !errors.Is(err,ErrInvalidLineCap) { t.Fatalf("SetLineCap(%d) error = %v",cap,err) } }
+}
