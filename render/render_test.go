@@ -4284,8 +4284,8 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		"<< /Length 0 >>\nstream\n\nendstream",
 		"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 9 0 R >>",
 		"<< /Type /ExtGState /ca 1 /CA 1 >>",
-		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /SMask 8 0 R >>\nstream\ncompressed-rgb\nendstream",
-		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 >>\nstream\n\nendstream",
+		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length 14 /SMask 8 0 R >>\nstream\ncompressed-rgb\nendstream",
+		"<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length 0 >>\nstream\n\nendstream",
 		"<< /Length 0 >>\nstream\n\nendstream",
 	}
 	offsets := make([]int, len(objects)+1)
@@ -4305,6 +4305,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	badFontReference := bytes.Replace(output.Bytes(), []byte("/F1 5 0 R"), []byte("/F1 6 0 R"), 1)
 	if err := validatePDFResourceObjectTypes(badFontReference, offsets, resources, len(badFontReference)); err == nil {
 		t.Fatal("page font resource pointing to a non-font object was accepted")
+	}
+	badImageStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 14 /SMask"), []byte("/Length 13 /SMask"), 1)
+	if err := validatePDFResourceObjectTypes(badImageStreamLength, offsets, resources, len(badImageStreamLength)); err == nil {
+		t.Fatal("image stream with a mismatched /Length was accepted")
+	}
+	badMaskStreamLength := bytes.Replace(output.Bytes(), []byte("/Length 0 >>\nstream\n\nendstream"), []byte("/Length 1 >>\nstream\n\nendstream"), 1)
+	if err := validatePDFResourceObjectTypes(badMaskStreamLength, offsets, resources, len(badMaskStreamLength)); err == nil {
+		t.Fatal("soft-mask stream with a mismatched /Length was accepted")
 	}
 	badImageDimensions := bytes.Replace(output.Bytes(), []byte("/Width 1 /Height 1 /ColorSpace /DeviceRGB"), []byte("/Width 2 /Height 1 /ColorSpace /DeviceRGB"), 1)
 	if err := validatePDFResourceObjectTypes(badImageDimensions, offsets, resources, len(badImageDimensions)); err == nil {

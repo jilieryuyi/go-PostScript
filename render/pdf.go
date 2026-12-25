@@ -365,6 +365,30 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) {
 		return ErrInvalidOptions
 	}
+	validateStreamLength := func(body []byte) error {
+		lengthMarker := []byte("/Length ")
+		lengthIndex := bytes.Index(body, lengthMarker)
+		streamMarker := []byte("\nstream\n")
+		streamIndex := bytes.Index(body, streamMarker)
+		endMarker := []byte("\nendstream")
+		endIndex := bytes.LastIndex(body, endMarker)
+		if lengthIndex < 0 || streamIndex < 0 || endIndex < streamIndex+len(streamMarker) {
+			return ErrInvalidOptions
+		}
+		lengthFields := strings.Fields(string(body[lengthIndex+len(lengthMarker):]))
+		if len(lengthFields) == 0 {
+			return ErrInvalidOptions
+		}
+		declared, err := strconv.Atoi(lengthFields[0])
+		if err != nil || declared < 0 {
+			return ErrInvalidOptions
+		}
+		actual := endIndex - (streamIndex + len(streamMarker))
+		if declared != actual {
+			return ErrInvalidOptions
+		}
+		return nil
+	}
 	objectBody := func(number int) ([]byte, error) {
 		if number <= 0 || number >= len(offsets) {
 			return nil, ErrInvalidOptions
@@ -454,8 +478,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				!bytes.Contains(body, []byte("/ColorSpace "+colorSpace)) ||
 				!bytes.Contains(body, []byte("/BitsPerComponent 8")) ||
 				!bytes.Contains(body, []byte("/Filter /FlateDecode")) ||
-				!bytes.Contains(body, []byte("stream\n")) ||
-				!bytes.Contains(body, []byte("endstream")) {
+				validateStreamLength(body) != nil {
 				return ErrInvalidOptions
 			}
 			if image.SoftMaskObjectNumber != 0 {
@@ -467,9 +490,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 					!bytes.Contains(mask, []byte("/Subtype /Image")) ||
 					!bytes.Contains(mask, []byte("/ColorSpace /DeviceGray")) ||
 					!bytes.Contains(mask, []byte("/BitsPerComponent 8")) ||
+					!bytes.Contains(mask, []byte("/Filter /FlateDecode")) ||
 					!bytes.Contains(mask, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height))) ||
-					!bytes.Contains(mask, []byte("stream\n")) ||
-					!bytes.Contains(mask, []byte("endstream")) {
+					validateStreamLength(mask) != nil {
 					return ErrInvalidOptions
 				}
 			} else if len(image.Alpha) != 0 {
