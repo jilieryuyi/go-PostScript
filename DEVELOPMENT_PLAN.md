@@ -4268,3 +4268,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: 07bbeea0f1c79134797ebd9760974e0204dd0454.
 - The user requested `go test ./... -json -timeout=300s` and reports all tests pass as the baseline. This session cannot run Go tests: the repository is not checked out locally and `git clone` fails because `github.com` DNS is unavailable. The new assertion is therefore not independently verified here; run gofmt, the focused test, and the full suite in a Go-enabled checkout.
 - Next: extend PDF raster validation from helper-level sample extraction to the public conversion path, asserting decoded PDF image samples preserve negative-origin, padded-stride pixel order and alpha semantics.
+
+
+## Increment 4060 — correct the padded RGBA regression fixture
+
+- Fixed `TestPDFRasterPixelSamplesSupportsPaddedStrideAndNegativeBounds` after the reported failure: the fixture used `SetRGBA` with partially transparent, non-premultiplied channel values. Go's `image.RGBA` stores premultiplied channels, so conversion back to NRGBA correctly produced larger RGB values (87, 109, 131) rather than the fixture's unpremultiplied expectations.
+- Replaced that pixel setup with `Set(..., color.NRGBA{...})`, allowing the image implementation to premultiply correctly while retaining the intended logical RGB values and alpha=128. The poisoned row-padding bytes remain in place, so the test still verifies that padding is excluded.
+- Test commit: a778ff584673ce5490c7038bf43ed29f7df4dc48.
+- Validation: not run in this environment; GitHub repository APIs are available, but there is no local Go checkout and external GitHub DNS/clone access was unavailable in the previous attempt. The reported failure is addressed at its fixture source; run the focused test and `go test ./... -json -timeout=300s` in a Go-enabled checkout to confirm.
+- Next: add public PDF conversion-level assertions for image XObject RGB and soft-mask alpha samples, building on the corrected premultiplied RGBA fixture.
