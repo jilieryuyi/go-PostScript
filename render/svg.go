@@ -13,7 +13,7 @@ import (
 // RenderSVG writes supported path paints as SVG vector paths. The current
 // backend preserves moveto/lineto/closepath, fill, and stroke operations; cubic curves
 // are currently flattened into line segments by the graphics path model;
-// text, images, clipping, curves, and advanced paint features remain unsupported.
+// text, images, clipping, and advanced paint features remain unsupported.
 func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, error) {
 	if writer == nil { return document.Info{}, fmt.Errorf("render: nil SVG writer") }
 	surface, info, state, err := renderWithState(data, options)
