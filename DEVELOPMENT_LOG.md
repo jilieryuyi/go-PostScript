@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 3982: PDF multi-scalar ToUnicode aggregation regression
+
+- Added an end-to-end EPS-to-PDF regression for two separately painted text runs sharing one custom Helvetica Encoding: uni00650301 (combining sequence U+0065 U+0301) and uniD83DDE00 (supplementary U+1F600).
+- The test verifies the Encoding Differences array, both complete UTF-16BE ToUnicode destinations, one shared PDF font resource, and the page count.
+- This exercises the production font-resource merge path rather than only the standalone CMap encoder. No production behavior change was made.
+- Commit: f2a00274f990e3ea23eac4445476dd0e9081d6ed.
+- Validation: the user reported the full suite passing on the parent revision; this new regression and the full suite on this commit have not been run in the GitHub editing environment.
+
 ## 2026-12-26 — Increment 3971: allow Unicode-mappable glyphs through raster text path
 
 - Reproduced the reported failure: Font.StringWidth rejected `uniD83DDE00` before RenderPDF could serialize the text operation.
