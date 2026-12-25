@@ -737,6 +737,6 @@
 - Added a 256-entry glyph-name Encoding vector to graphics.Font, with StandardEncoding as the default and an explicit WithEncoding value-copy API.
 - Font dictionaries now serialize Encoding arrays. `fontFromDictionary` validates exactly 256 name-or-null entries and restores them; `scalefont` preserves Encoding via its existing dictionary-copy semantics; `currentfont` returns the selected Encoding.
 - `show` and `stringwidth` resolve input bytes to glyph names before applying available Core 14 printable-ASCII metrics and raster glyph lookup. This supports custom remapping among glyphs with available ASCII metrics (for example, code A mapped to glyph B).
-- Added graphics and VM tests for metric/raster remapping and Encoding round trips through font dictionaries and scalefont.
+- Added graphics and VM tests for metric/raster remapping, Encoding round trips through font dictionaries and scalefont, malformed Encoding rejection, and preservation by the public Font.Scale API.
 - User reported `go test ./... -json -timeout=300s` passing on the immediately preceding main revision. This increment has not been run through gofmt or Go tests in the GitHub editing environment; no current-HEAD test pass is claimed.
 - SVG/PDF output still serializes original text bytes without custom Differences/ToUnicode; non-ASCII glyph metrics and outlines remain unsupported.
