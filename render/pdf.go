@@ -186,11 +186,20 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 		seen[number] = true
 		return nil
 	}
-	markShared := func(number int) error {
+	sharedKinds := make(map[int]bool)
+	markShared := func(number int, isSoftMask bool) error {
 		if number < 3 || number > objectCount {
 			return ErrInvalidOptions
 		}
+		if seen[number] {
+			kind, shared := sharedKinds[number]
+			if !shared || kind != isSoftMask {
+				return ErrInvalidOptions
+			}
+			return nil
+		}
 		seen[number] = true
+		sharedKinds[number] = isSoftMask
 		return nil
 	}
 	for _, page := range resources {
@@ -216,11 +225,11 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 			}
 		}
 		for _, image := range page.images {
-			if err := markShared(image.ObjectNumber); err != nil {
+			if err := markShared(image.ObjectNumber, false); err != nil {
 				return err
 			}
 			if image.SoftMaskObjectNumber != 0 {
-				if err := markShared(image.SoftMaskObjectNumber); err != nil {
+				if err := markShared(image.SoftMaskObjectNumber, true); err != nil {
 					return err
 				}
 			}
