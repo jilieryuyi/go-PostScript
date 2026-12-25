@@ -475,3 +475,12 @@
 - Added VM regressions for repeated short chunks, nested procedure execution, missing and non-string results, and execution-budget exhaustion.
 - **Validation:** the user reported the complete suite passing after Increment 3921. Increment 3923 runtime code and tests have not yet been executed; gofmt, focused tests, and the full suite remain pending.
 - **Known scope:** procedure-backed `imagemask` and `colorimage` remain unsupported; their string-source paths are unchanged.
+
+## Increment 3924 — procedure-backed RGB colorimage sources (2026-12-25)
+
+- Added channel-aware image-source continuation state and reused the existing interpreter-driven continuation lifecycle for RGB image sources.
+- colorimage now accepts a procedure data source in the supported interleaved false-3 mode. The expected byte count is computed from width × 3 channels × bits per component, rounded up per scanline, then multiplied by height.
+- Procedure results are accumulated from readable strings; short chunks re-schedule the procedure under the ordinary execution budget. Rendering dispatches to DrawColorImageBits only after all required bytes are collected.
+- Added VM tests for one-chunk RGB, repeated short chunks, and nested procedures. Existing packed string-source coverage is retained.
+- Known unsupported cases: multi-source colorimage (true 3) and procedure-backed imagemask.
+- Validation: GitHub source commits completed. Go formatting, focused tests, and the full suite have not been executed in this connected session; runtime validation is pending.
