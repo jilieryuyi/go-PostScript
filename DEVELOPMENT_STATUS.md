@@ -1066,3 +1066,11 @@
 - Production rendering code remains unchanged.
 - Commit: `68997bed5ba3872b6919ba76fc076930942e050f`.
 - **Validation pending:** run gofmt, focused multi-page SVG clipping tests, and `go test ./... -json -timeout=300s` on this revision.
+
+
+## Increment 3989 — balanced page-local clip scopes (2026-12-25)
+
+- Corrected the two fixtures within their respective function bodies after source verification caught unbalanced save/restore edits from Increment 3988.
+- Verified on main that each fixture has exactly two `gsave` and two `grestore` operators and contains no `initclip`.
+- Commit: `2573bc0532dc7bfbf045fbc48ed600f6dd0ef189`.
+- **Validation pending:** focused tests and full Go suite have not been executed in this environment.
