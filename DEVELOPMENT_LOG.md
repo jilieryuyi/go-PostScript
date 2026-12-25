@@ -4,7 +4,7 @@
 - Required the direct integer length emitted by this writer to be followed by a dictionary key or closing delimiter; malformed and indirect-reference-shaped values are rejected.
 - Added regressions for duplicate `/Length` entries and indirect `/Length` values. Existing coverage for fake `/Length` text inside literal strings remains intact.
 - Commits: `5bed363818d4da1c101f0607c47745b0c63191dc` (validator), `ccae92b964c1d9dd30c48a2d10761d58ebc9c418` (tests), `e0d0995f767df35616fc737d497425c7f7856ff9` (formatting).
-- Validation pending: run gofmt, focused PDF resource validation tests, and `go test ./... -json -timeout=300s` on the exact latest main revision. No pass is claimed for this increment.
+- Validation: user reports `go test ./... -json -timeout=300s` passed after this increment.
 
 ## 2026-12-26 — Increment 4098: validate PDF resources independent of object-number order
 
