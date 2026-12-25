@@ -731,6 +731,10 @@ func (s *State) Show(data []byte) error {
 	if !finite(matrix.A, matrix.B, matrix.C, matrix.D) {
 		return ErrInvalidNumber
 	}
+	fontName, supported := Core14BaseFont(s.font.Name)
+	if !supported {
+		return ErrUnsupportedFontMetrics
+	}
 
 	type textRun struct {
 		data    []byte
@@ -766,6 +770,9 @@ func (s *State) Show(data []byte) error {
 
 		glyphName, ok := s.font.GlyphName(code)
 		if !ok {
+			return ErrUnsupportedFontMetrics
+		}
+		if _, ok := rasterGlyphCode(glyphName); !ok || glyphNameAdvance(fontName, glyphName) <= 0 {
 			return ErrUnsupportedFontMetrics
 		}
 		sequence, hasUnicodeSequence := GlyphNameUnicodeSequence(glyphName)
