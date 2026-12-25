@@ -805,14 +805,14 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		!containsPDFTokens(catalog, []byte("/Type /Catalog")) ||
 		countPDFTokens(catalog, []byte("/Pages")) != 1 ||
 		!containsPDFTokens(catalog, []byte("/Pages 2 0 R")) {
-		return ErrInvalidOptions
+		return fmt.Errorf("invalid catalog dictionary: %w", ErrInvalidOptions)
 	}
 	pageTree, err := objectBody(2)
 	if err != nil || countPDFTokens(pageTree, []byte("/Type")) != 1 ||
 		!containsPDFTokens(pageTree, []byte("/Type /Pages")) ||
 		countPDFTokens(pageTree, []byte("/Kids")) != 1 ||
 		countPDFTokens(pageTree, []byte("/Count")) != 1 {
-		return ErrInvalidOptions
+		return fmt.Errorf("invalid page-tree dictionary keys: %w", ErrInvalidOptions)
 	}
 	// The page tree is authoritative: its /Kids array must enumerate every
 	// declared page exactly once and in the same order as the page resources.
@@ -827,22 +827,22 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		kidsStart++
 	}
 	if kidsStart >= len(pageTree) || pageTree[kidsStart] != '[' {
-		return ErrInvalidOptions
+		return fmt.Errorf("page-tree /Kids is not an array: %w", ErrInvalidOptions)
 	}
 	kidsEnd := bytes.IndexByte(pageTree[kidsStart+1:], ']')
 	if kidsEnd < 0 {
-		return ErrInvalidOptions
+		return fmt.Errorf("unterminated page-tree /Kids array: %w", ErrInvalidOptions)
 	}
 	kidsFields := strings.Fields(string(pageTree[kidsStart+1 : kidsStart+1+kidsEnd]))
 	if len(kidsFields) != len(resources)*3 {
-		return ErrInvalidOptions
+		return fmt.Errorf("page-tree /Kids has %d tokens for %d pages: %w", len(kidsFields), len(resources), ErrInvalidOptions)
 	}
 	seenPageObjects := make(map[int]struct{}, len(resources))
 	for index, page := range resources {
 		objectNumber, parseErr := strconv.Atoi(kidsFields[index*3])
 		if parseErr != nil || objectNumber != page.pageObject ||
 			kidsFields[index*3+1] != "0" || kidsFields[index*3+2] != "R" {
-			return ErrInvalidOptions
+			return fmt.Errorf("page-tree /Kids entry %d does not match page object %d: %w", index, page.pageObject, ErrInvalidOptions)
 		}
 		if _, exists := seenPageObjects[objectNumber]; exists {
 			return ErrInvalidOptions
@@ -864,7 +864,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	}
 	pageCount, parseErr := strconv.Atoi(string(pageTree[countStart:countEnd]))
 	if parseErr != nil || pageCount != len(resources) {
-		return ErrInvalidOptions
+		return fmt.Errorf("page-tree /Count %q does not match %d pages: %w", string(pageTree[countStart:countEnd]), len(resources), ErrInvalidOptions)
 	}
 	// Object numbers may be shared by pages only when they represent the
 	// same resource role (for example, a font reused on multiple pages).
@@ -1120,7 +1120,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			countPDFTokens(body, []byte("/ExtGState")) != boolPDFTokenCount(len(page.alphas) > 0) ||
 			countPDFTokens(body, []byte("/XObject")) != boolPDFTokenCount(len(page.images) > 0) ||
 			!containsPDFTokens(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
-			return ErrInvalidOptions
+			return fmt.Errorf("invalid page dictionary for page object %d: %w", page.pageObject, ErrInvalidOptions)
 		}
 		fontEntries, err := parseResourceDictionary(body, "Font")
 		if err != nil || len(fontEntries) != len(page.fonts) {
