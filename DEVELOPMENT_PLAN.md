@@ -1081,3 +1081,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Inspect the four actual coverage profiles and add focused cases to existing module test files for zero-count blocks only.
 - [ ] Close each independent Lexer/Object/Parser/VM statement-coverage gate at exactly 100.0%; defer fuzz until then.
 - **Progress: user-reported full-suite pass recorded; independent execution and all four coverage percentages remain unverified. CI ignored.**
+
+
+## Increment 3778 — collect all four package profiles in one diagnostic run (2026-12-25)
+- [x] Re-read the current coverage gate and identify an early-exit diagnostic gap: with `set -e`, the first package below 100.0% stopped the script before later package profiles were generated.
+- [x] Updated `coverage.sh` so each package test/profile/report is attempted independently; test or cover-tool errors mark that package as failed while allowing the remaining package checks to run.
+- [x] Preserve the final non-zero exit status if any package fails; the full-suite test gate remains fail-fast and all exact 100.0% gates remain required.
+- [ ] Run `sh -n coverage.sh` and `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` in a runnable checkout; inspect all four profiles.
+- [ ] Add tests to existing package test files for measured zero-count blocks and close Lexer/Object/Parser/VM at exactly 100.0%.
+- [ ] Run Tier-1 fuzz campaigns only after all four language packages meet the coverage gate.
+- **Status: all-package diagnostic collection implemented; shell/runtime validation and actual coverage percentages remain unverified. User-reported full-suite test pass recorded. CI ignored.**
