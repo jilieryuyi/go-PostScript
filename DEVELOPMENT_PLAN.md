@@ -1,5 +1,7 @@
 # Development Plan
 
+> Current implementation checkpoint: Increment 3901 source committed on `main`; latest repository HEAD after plan/status synchronization: `62f11fed8f6c8933d3c33c198cd60c8223a112d6`. Runtime validation of Increment 3901 is pending.
+
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
 2. Implement the PostScript language subset demanded by supported real-world documents. Prioritize graphics state, paths, painting, transforms, clipping, color, text/fonts, and images over unrelated language features.
