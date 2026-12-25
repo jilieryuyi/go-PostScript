@@ -989,3 +989,12 @@ The initial inventory note overstated the object package production-file count. 
 - This script change was committed directly to `main`; no Go tests or shell syntax check could be run because the current environment has no executable repository checkout / Go command runner. No test or production source files changed.
 - Next: validate the script in a runnable checkout, inspect actual zero-count profile blocks, add focused cases to the existing seven test files, and only then run the six Tier-1 fuzz campaigns. CI ignored.
 - **Status: PROFILE RETENTION IMPLEMENTED; COVERAGE / TEST / FUZZ EXECUTION STILL PENDING AND UNMEASURED.**
+
+
+## Increment 3777 — test-suite result recorded; coverage remains first priority (2026-12-25)
+- User reports `go test ./... -json -timeout=300s` passed all tests. Recorded as user-reported evidence; not claimed as a command executed by this environment.
+- Reconfirmed module declares Go 1.22 and test layout remains consolidated in seven existing files (Lexer 1, Object 2, Parser 1, VM 3).
+- Current execution environment has Go 1.23.2 but no repository checkout; `git clone --depth 1 --branch main https://github.com/jilieryuyi/go-PostScript.git` failed because `github.com` DNS could not resolve. GitHub file API can inspect/update text files but is not a Go command runner.
+- No independent test execution, shell syntax validation, coverage profile, or fuzz result is claimed. The next required evidence is a runnable checkout or the four retained `*.cover` profiles from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`.
+- Continue coverage-first: inspect actual zero-count blocks and add tests only to the existing seven files; require exactly 100.0% statement coverage separately for Lexer, Object, Parser, and VM before Tier-1 fuzz.
+- **Status: full suite PASS (user-reported); independently unverified. Coverage and fuzz not measured/run. CI ignored.**
