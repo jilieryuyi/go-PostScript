@@ -1672,7 +1672,7 @@ func (writer failingWriter) Write([]byte) (int, error) {
 }
 
 func TestRenderBackendsPropagateWriterErrors(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 1 1\\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
 	writeErr := errors.New("destination unavailable")
 	tests := []struct {
 		name string
@@ -1705,7 +1705,7 @@ func TestRenderBackendsPropagateWriterErrors(t *testing.T) {
 }
 
 func TestRenderRasterBackendsReportShortWrites(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 1 1\\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
 	if _, err := RenderPNG(source, shortWriteWriter{}, Options{}); !errors.Is(err, io.ErrShortWrite) {
 		t.Errorf("RenderPNG short-write error = %v; want io.ErrShortWrite", err)
 	}
