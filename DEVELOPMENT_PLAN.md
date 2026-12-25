@@ -2957,3 +2957,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added an integration test that parses the generated multi-page PDF `startxref`, locates the xref table, reads every in-use entry, and verifies that each byte offset points to the matching indirect object header.
 - **Validation:** user-reported `go test ./... -json -timeout=300s` success applies to the preceding revision. GitHub Actions for the current source commit is queued; no new pass is claimed until it completes.
 - **Next:** confirm CI, then add page-content/image stream decoding assertions and continue toward vector-preserving multi-page output.
+
+
+## Increment 3965 — correct multi-page PDF image assertions
+
+- Fixed the multi-page PDF test to distinguish RGB page image XObjects from grayscale soft-mask XObjects. Each page's transparent canvas correctly produces a soft mask, so counting all `/Subtype /Image` dictionaries as page images was incorrect.
+- Updated the alpha-mask unit test to make the second surface fully opaque before encoding. This now tests the intended one-transparent-page/one-opaque-page case and asserts two RGB images plus exactly one grayscale soft mask.
+- **Validation:** user supplied two failing assertions from `go test ./... -json -timeout=300s`; both causes were corrected in the tests. A new GitHub Actions run has been triggered and remains the authoritative validation for this commit.
