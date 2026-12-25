@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Increment 3828 and subsequent language-conformance-first entries are historical planning state and do not override this product priority. The normative language inventory remains useful as a reference, but complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3830: PS/EPS detection, validated PostScript source extraction, and DSC metadata parsing are present in the new `document` package; no rendering backend or output converter is complete.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3856: the `document` package detects PS/EPS, validates/extracts PostScript source, and parses DSC metadata; `render` executes the supported graphics subset and exposes PNG/JPEG raster encoders plus partial native-vector SVG and one-page PDF writers. All four output formats remain PARTIAL; text/fonts, images, clipping, broader paint semantics, and multi-page PS remain open.
 
 ## Historical record policy
 
@@ -1909,3 +1909,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add a dedicated `TestCurveToRequiresCurrentPoint` that asserts a newly constructed state starts with `current == -1` and rejects `curveto` before `moveto`.
 - [ ] Run focused graphics tests and full `go test ./... -json -timeout=300s` on this exact main HEAD.
 - **Status: TEST FIX COMMITTED; RUNTIME VALIDATION PENDING.**
+
+
+## Increment 3856 — vector fill-rule correctness and conversion status
+- [x] Reconfirm the current product priority and replace the obsolete Increment 3830 statement that claimed no rendering backend existed.
+- [x] Inspect the current shared render execution path and PNG/JPEG/SVG/PDF backend implementations.
+- [x] Correct SVG and PDF vector backends to use PostScript's default nonzero winding fill rule (fill-rule="nonzero" and PDF f) rather than even-odd filling.
+- [x] Add a consolidated render integration regression test using nested same-direction subpaths; assert SVG and PDF preserve nonzero winding semantics.
+- [x] Update the existing PDF structure test to expect the nonzero winding fill operator.
+- [ ] Run gofmt and go test ./... -json -timeout=300s on a Go-enabled checkout of this exact main revision.
+- **Format status:** PNG PARTIAL (raster path/paint subset); JPEG PARTIAL (same raster subset); SVG PARTIAL (native line/cubic vector paths and paint subset); PDF PARTIAL (single-page native line/cubic vector paths and paint subset). None is production-complete.
+- **Known gaps:** text/fonts, images, clipping, advanced color/paint semantics, complete fill/stroke combinations, multi-page PS, and broad real-document corpus validation.
+- **Validation limitation:** GitHub text/API access is available, but this session has no checked-out repository and cannot execute Go commands. No independent test pass is claimed; the user must run the requested full-suite command on the pushed revision.
+- **Progress: 5/6 implementation/documentation items complete; runtime validation pending.**
