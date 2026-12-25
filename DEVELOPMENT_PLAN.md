@@ -1,3 +1,11 @@
+## Increment 4135 — implement rectangle stroke for PS/EPS conversion
+
+- Added the Level 2 `rectstroke` graphics operator to the standard VM registry and implemented its four-number form using the active graphics-state stroke settings and clipping.
+- Added a device-independent `graphics.State.RectStroke` primitive that creates a closed rectangle and sends it through the existing stroke pipeline, preserving native path capture for SVG/PDF as well as raster painting.
+- Added VM regressions for source-level red rectangle outline rendering, transparent interior, operand consumption, typecheck behavior, and missing execution context.
+- Validation: implementation and test source have been committed; user must run the focused test and full suite. No test pass is claimed.
+- Scope: the four-number form is implemented; the optional matrix form of Level 2 `rectstroke` remains unsupported and is not claimed.
+
 ## Increment 4134 — correct the final mixed-widthshow glyph expectation
 
 - User's latest full-suite report confirms the raw EPS fixtures now parse and both SVG/PDF render; the sole remaining failure is the expected matrix for the third glyph in the mixed `ABA` sequence.
