@@ -1,3 +1,12 @@
+## Increment 4103 — validate semantic identity of shared PDF images and soft masks
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4102.
+- Strengthened PDF object-allocation validation so a reused image object must retain identical dimensions, color space, RGB/Gray samples, alpha samples, and soft-mask reference. Resource names remain page-local and are intentionally excluded from object identity.
+- A reused soft-mask object must retain identical dimensions and alpha samples, even when referenced by different base image objects. This closes a gap where allocation ownership previously checked only object type, not the serialized payload behind a shared number.
+- Added regressions rejecting conflicting shared image samples and conflicting soft-mask samples, while accepting identical shared image payloads and identical masks attached to different base images.
+- Validation: implementation/tests/docs committed; Go tests are not executable in this GitHub editing environment. The user's full-suite pass predates Increment 4103. Run gofmt, focused allocation/image-sharing tests, `go test -race ./render`, and `go test ./... -json -timeout=300s`.
+- Next: extend object-graph semantic validation to shared font/ToUnicode streams and verify generated multi-page PDFs preserve resource bindings end-to-end.
+
 ## Increment 4102 — reuse identical PDF transparency graphics states across pages
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4101.
