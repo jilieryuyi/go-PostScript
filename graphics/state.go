@@ -15,6 +15,7 @@ import (
 var ErrNoCurrentPoint = errors.New("graphics: no current point")
 var ErrInvalidNumber = errors.New("graphics: coordinates and widths must be finite")
 var ErrInvalidLineWidth = errors.New("graphics: line width must be positive")
+var ErrInvalidLineCap = errors.New("graphics: line cap must be 0, 1, or 2")
 var ErrNilSurface = errors.New("graphics: nil raster surface")
 var ErrGraphicsStateStackUnderflow = errors.New("graphics: graphics state stack underflow")
 // Point is a location in device space after the current transform is applied.
@@ -87,6 +88,7 @@ type PaintOperation struct {
 	StrokeColor color.RGBA
 	FillColor color.RGBA
 	LineWidth float64
+	LineCap int
 }
 
 // savedGraphicsState contains only the PostScript graphics-state parameters.
@@ -96,6 +98,7 @@ type savedGraphicsState struct {
 	strokeColor color.RGBA
 	fillColor color.RGBA
 	lineWidth float64
+	lineCap int
 	clipPaths []ClipRegion
 }
 
@@ -109,6 +112,7 @@ type State struct {
 	strokeColor color.RGBA
 	fillColor color.RGBA
 	lineWidth float64
+	lineCap int
 	stack []savedGraphicsState
 	clipPaths []ClipRegion
 	operations []PaintOperation
@@ -170,6 +174,20 @@ func (s *State) SetFillRGB(r,g,b float64) error {
 func rgb(r,g,b float64)(color.RGBA,error){if !finite(r,g,b)||r<0||r>1||g<0||g>1||b<0||b>1{return color.RGBA{},ErrInvalidNumber};return color.RGBA{R:uint8(math.Round(r*255)),G:uint8(math.Round(g*255)),B:uint8(math.Round(b*255)),A:255},nil}
 
 // SetLineWidth sets the stroke width in device pixels.
+// SetLineCap selects the PostScript cap style: 0 butt, 1 round, 2 square.
+func (s *State) SetLineCap(cap int) error {
+	if s == nil { return ErrNilSurface }
+	if cap < 0 || cap > 2 { return ErrInvalidLineCap }
+	s.lineCap = cap
+	return nil
+}
+
+// LineCap returns the current PostScript line cap style.
+func (s *State) LineCap() int {
+	if s == nil { return 0 }
+	return s.lineCap
+}
+
 func (s *State) SetLineWidth(width float64) error {
 	if s==nil{return ErrNilSurface}; if math.IsNaN(width)||math.IsInf(width,0){return ErrInvalidNumber}; if width<0{return ErrInvalidLineWidth}; s.lineWidth=width; return nil
 }
@@ -186,6 +204,7 @@ func (s *State) Save() error {
 		strokeColor: s.strokeColor,
 		fillColor: s.fillColor,
 		lineWidth: s.lineWidth,
+		lineCap: s.lineCap,
 		clipPaths: cloneClipPaths(s.clipPaths),
 	})
 	return nil
@@ -208,6 +227,7 @@ func (s *State) Restore() error {
 	s.strokeColor = saved.strokeColor
 	s.fillColor = saved.fillColor
 	s.lineWidth = saved.lineWidth
+	s.lineCap = saved.lineCap
 	s.clipPaths = cloneClipPaths(saved.clipPaths)
 	return nil
 }
@@ -384,24 +404,68 @@ func pointInPath(path []Subpath, x, y float64, rule ClipRule) bool {
 
 // Stroke paints each path segment, records its vector representation, and clears the path.
 func (s *State) Stroke() error {
-	if s==nil||s.surface==nil||s.surface.RGBA()==nil{return ErrNilSurface}
-	img:=s.surface.RGBA()
-	if len(s.path) > 0 { s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth}) }
-	for _,sub:=range s.path {
-		for i:=1;i<len(sub.Points);i++ { s.drawSegment(img.Bounds(),sub.Points[i-1],sub.Points[i]) }
-		if sub.Closed&&len(sub.Points)>1 { s.drawSegment(img.Bounds(),sub.Points[len(sub.Points)-1],sub.Points[0]) }
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
+	img := s.surface.RGBA()
+	if len(s.path) > 0 {
+		s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap})
 	}
-	s.NewPath(); return nil
+	for _, sub := range s.path {
+		for i := 1; i < len(sub.Points); i++ { s.drawSegment(img.Bounds(), sub.Points[i-1], sub.Points[i]) }
+		if sub.Closed && len(sub.Points) > 1 { s.drawSegment(img.Bounds(), sub.Points[len(sub.Points)-1], sub.Points[0]) }
+	}
+	s.NewPath()
+	return nil
 }
 
-func (s *State) drawSegment(bounds image.Rectangle,a,b Point) {
-	if !clipLine(&a,&b,float64(bounds.Min.X),float64(bounds.Min.Y),float64(bounds.Max.X-1),float64(bounds.Max.Y-1)){return}
-	x0,y0:=int(math.Round(a.X)),int(math.Round(a.Y)); x1,y1:=int(math.Round(b.X)),int(math.Round(b.Y))
-	dx:=absInt(x1-x0); sx:=-1; if x0<x1{sx=1}; dy:=-absInt(y1-y0); sy:=-1; if y0<y1{sy=1}; err:=dx+dy
-	radius:=int(math.Ceil(s.lineWidth/2))-1; if radius<0{radius=0}
-	for {
-		for oy:=-radius;oy<=radius;oy++ { for ox:=-radius;ox<=radius;ox++ { if ox*ox+oy*oy<=radius*radius+radius { x,y:=x0+ox,y0+oy; if image.Pt(x,y).In(bounds) && s.clipContains(float64(x)+0.5,float64(y)+0.5){img:=s.surface.RGBA();img.SetRGBA(x,y,s.strokeColor)} } } }
-		if x0==x1&&y0==y1{break}; e2:=2*err; if e2>=dy{err+=dy;x0+=sx}; if e2<=dx{err+=dx;y0+=sy}
+// drawSegment rasterizes a stroked segment using PostScript line-cap values:
+// 0 is butt, 1 is round, and 2 is square.
+func (s *State) drawSegment(bounds image.Rectangle, a, b Point) {
+	if !finite(a.X, a.Y, b.X, b.Y) { return }
+	dx, dy := b.X-a.X, b.Y-a.Y
+	lengthSquared := dx*dx + dy*dy
+	radius := s.lineWidth / 2
+	if radius == 0 { radius = 0.5 }
+	extension := 0.0
+	if s.lineCap != 0 { extension = radius }
+	left := int(math.Floor(math.Min(a.X, b.X) - extension - radius))
+	right := int(math.Ceil(math.Max(a.X, b.X) + extension + radius))
+	top := int(math.Floor(math.Min(a.Y, b.Y) - extension - radius))
+	bottom := int(math.Ceil(math.Max(a.Y, b.Y) + extension + radius))
+	if left < bounds.Min.X { left = bounds.Min.X }
+	if right >= bounds.Max.X { right = bounds.Max.X - 1 }
+	if top < bounds.Min.Y { top = bounds.Min.Y }
+	if bottom >= bounds.Max.Y { bottom = bounds.Max.Y - 1 }
+	for y := top; y <= bottom; y++ {
+		for x := left; x <= right; x++ {
+			px, py := float64(x)+0.5, float64(y)+0.5
+			var distanceSquared float64
+			if lengthSquared == 0 {
+				if s.lineCap == 0 { continue }
+				ox, oy := px-a.X, py-a.Y
+				if s.lineCap == 2 {
+					if math.Abs(ox) > radius || math.Abs(oy) > radius { continue }
+					distanceSquared = 0
+				} else { distanceSquared = ox*ox + oy*oy }
+			} else {
+				projection := ((px-a.X)*dx + (py-a.Y)*dy) / lengthSquared
+				switch s.lineCap {
+				case 0:
+					if projection < 0 || projection > 1 { continue }
+				case 2:
+					extensionRatio := radius / math.Sqrt(lengthSquared)
+					if projection < -extensionRatio || projection > 1+extensionRatio { continue }
+				case 1:
+					if projection < 0 { projection = 0 }
+					if projection > 1 { projection = 1 }
+				}
+				nx, ny := a.X+projection*dx, a.Y+projection*dy
+				ox, oy := px-nx, py-ny
+				distanceSquared = ox*ox + oy*oy
+			}
+			if distanceSquared <= radius*radius && image.Pt(x, y).In(bounds) && s.clipContains(px, py) {
+				s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
+			}
+		}
 	}
 }
 
