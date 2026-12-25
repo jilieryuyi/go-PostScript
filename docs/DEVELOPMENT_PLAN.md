@@ -10851,3 +10851,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `go test ./render -run 'TestPDFDifferences' -count=1` and the full `go test ./... -json -timeout=300s` after this increment.
 - **Validation:** the user-reported full-suite pass predates this new regression test; the new test is committed but not yet runtime-verified in this environment.
 - **Status: TEST COVERAGE COMMITTED / TARGETED VALIDATION PENDING.**
+
+
+### Increment 3993 — correct PDF name brace-escaping expectation
+- [x] Diagnose `TestPDFDifferencesEscapesAllPDFNameDelimiterBytes`: the serializer correctly escapes curly braces as PDF name delimiters (`{` → `#7B`, `}` → `#7D`); the test expectation incorrectly left them literal.
+- [x] Correct the expected serialized fragment to `...#5BF#5D#7BG#7D#2FH...`; production `pdfEscapeName` behavior is unchanged.
+- [ ] Re-run `go test ./render -run 'TestPDFDifferences' -count=1` and `go test ./... -json -timeout=300s`.
+- **Validation:** expectation correction committed; no runtime execution available in this session.
+- **Status: TEST EXPECTATION FIX COMMITTED / RUNTIME VALIDATION PENDING.**
