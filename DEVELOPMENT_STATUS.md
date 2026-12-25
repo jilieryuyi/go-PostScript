@@ -1,5 +1,18 @@
 # Development Status
 
+## Latest implementation increment — 3860 (2026-12-25)
+- Fixed the PDF nonzero-winding test: the old assertion searched for literal backslash-n text, while the backend correctly emits an `f` operator separated by actual newline bytes. The test now matches actual newline-delimited `f` and rejects newline-delimited `f*`.
+- SVG now serializes each paint operation's captured clipping paths as `clipPath` definitions in user space. Successive clip paths are chained through nested `clip-path` references, preserving intersection semantics and using the nonzero clip rule.
+- PDF now emits each captured clip path followed by `W n` inside the operation's `q`/`Q` scope, so successive clipping paths intersect and do not leak to later operations.
+- SVG/PDF path serialization was factored into helpers and preserves native line/cubic segments for clip geometry as well as paint geometry.
+- Added `TestVectorBackendsSerializeNestedClippingPaths` covering two successive clip operations in both vector backends.
+- Commits: PDF test correction `4f07167bf8d78169b0e30912686ade0f1773e2e7`; SVG clipping `37d0f93bba77e4fce88f20dfc114375ba338c8b4`; PDF clipping `d2aa11577f344e5eb6de90cf2b6c44ae5d6f5730`; vector clipping test `1ed299b36dbc5cc18beb0adecef2537df6e1f6c1`; test escape correction `22755bdae3950235802f502db351943f41da4620`.
+- The user's reported Bézier failure still comes from a stale local test file: the current `main` version checks the native SVG `C` command and PDF `c` command.
+- Runtime validation remains pending: no local Go checkout is available in this session, so gofmt, focused tests, and `go test ./... -json -timeout=300s` could not be executed. No passing result is claimed.
+- PNG/JPEG/SVG/PDF remain PARTIAL overall; text/fonts, images, even-odd clipping, advanced paint semantics, multi-page PS, and real-file visual regression remain open.
+- 100% Go statement coverage remains a non-blocking long-term goal.
+
+
 ## Latest implementation increment — 3859 (2026-12-25)
 - Added a nonzero-winding clipping region to `graphics.State`. `Clip()` intersects the current clip with the current path and preserves the current path, as required by PostScript `clip` semantics.
 - Raster fill and stroke painting now test pixel centers against every active clipping path. Empty clipping paths produce an empty clip region.
