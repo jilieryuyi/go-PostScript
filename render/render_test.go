@@ -2661,6 +2661,38 @@ func TestBuildVectorPagesPDFRegistersPageLocalAlphaGraphicsStates(t *testing.T) 
 }
 
 
+func TestValidatePDFCrossReference(t *testing.T) {
+	offsets := []int{0, 9, 29, 49}
+	var valid bytes.Buffer
+	fmt.Fprintf(&valid, "xref\n0 %d\n0000000000 65535 f \n", len(offsets))
+	for number := 1; number < len(offsets); number++ {
+		fmt.Fprintf(&valid, "%010d 00000 n \n", offsets[number])
+	}
+	xrefOffset := 128
+	fmt.Fprintf(&valid, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(offsets), xrefOffset)
+	output := append(make([]byte, xrefOffset), valid.Bytes()...)
+	tests := []struct {
+		name    string
+		output  []byte
+		offsets []int
+		xref    int
+		wantErr bool
+	}{
+		{name: "valid cross-reference", output: output, offsets: offsets, xref: xrefOffset},
+		{name: "wrong startxref offset", output: output, offsets: offsets, xref: xrefOffset - 1, wantErr: true},
+		{name: "wrong object offset entry", output: output, offsets: []int{0, 9, 30, 49}, xref: xrefOffset, wantErr: true},
+		{name: "truncated xref table", output: output[:len(output)-8], offsets: offsets, xref: xrefOffset, wantErr: true},
+		{name: "xref outside output", output: output, offsets: offsets, xref: len(output), wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFCrossReference(test.output, test.offsets, test.xref)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFCrossReference() error = %v, wantErr %v", err, test.wantErr)
+			}
+		})
+	}
+}
 func TestValidatePDFWrittenObjects(t *testing.T) {
 	valid := []byte("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	tests := []struct {
