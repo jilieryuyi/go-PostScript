@@ -1,3 +1,20 @@
+## Increment 4129 — reflected FontMatrix widthshow glyph origins
+
+- Added `TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix` for `widthshow` with a translated, non-orthogonal FontMatrix composed with a reflected/sheared user CTM.
+- The regression checks both SVG and PDF preserve A/B as separate glyphs and verifies the second glyph origin after the matching-character displacement (1,2) is transformed through the user CTM.
+- Expected first origin: (24.9675, 29.9); expected second origin: (10.461, 16.063). The second origin also incorporates Helvetica A's glyph advance.
+- Corrected the fixture to use actual Go newline escapes and verified the committed source text has single newline escapes.
+- Test commits: `80c1fcbc83db78dc4bb2f6019f10ce34b5dbc9a6` (initial test), `51d48fa1685f8b67259398f17ed7f01f7b95ea40` (fixture newline correction).
+- Validation: user reports `go test ./... -json -timeout=300s` passed on the preceding main revision, which includes Increment 4128. The new Increment 4129 regression has not yet been executed; rerun focused and full tests on current HEAD.
+- Next: validate the new regression, then expand reflected/sheared widthshow coverage to non-matching character codes and multi-byte glyph/encoding boundaries before resuming converter-level compatibility.
+
+## Increment 4128 — verify second glyph origin for reflected/sheared ashow
+
+- User confirms `go test ./... -json -timeout=300s` passes after the second-glyph SVG/PDF assertions were committed.
+- Mark this regression VERIFIED: it checks the second glyph origin as well as glyph presence and first-glyph matrix under the reflected/sheared translated FontMatrix fixture.
+- Test commit: `978b0603ab902c099bc4fee6edfefa82dfae6472`; plan commit: `589495b604ad81aecf135d704075d6087ac12b1c`.
+- Next: apply the same exact-origin verification to `widthshow` under a translated non-orthogonal FontMatrix and reflected/sheared CTM.
+
 ## Increment 4128 — verify second glyph origin for reflected/sheared ashow
 
 - Extended `TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix` to assert the second glyph's complete SVG and PDF text matrices, not merely the presence of glyph B.
