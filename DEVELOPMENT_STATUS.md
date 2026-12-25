@@ -765,4 +765,4 @@
 - ToUnicode destination strings now encode all valid Unicode scalar values as UTF-16BE, including supplementary-plane characters represented by surrogate pairs.
 - Invalid Unicode scalar values are excluded before the CMap `beginbfchar` count is emitted, keeping declared entry counts consistent with actual mappings.
 - Empty mappings no longer emit an empty `beginbfchar` section.
-- Added focused tests for BMP and supplementary mappings, invalid scalar filtering, and empty maps. The user reported the previous full test run passed; this increment has not been run through Go tests or gofmt in this environment.
+- Added focused tests for BMP and supplementary mappings, invalid scalar filtering, empty maps, noncontiguous Differences runs, PDF-name escaping, and 100-entry CMap block splitting. The user reported the previous full test run passed; this increment has not been run through Go tests or gofmt in this environment.
