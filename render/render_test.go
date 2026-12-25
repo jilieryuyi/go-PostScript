@@ -140,6 +140,22 @@ fill
 	}
 }
 
+func TestVectorBackendsSerializeEvenOddClipping(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 12 12
+newpath 1 1 moveto 11 1 lineto 11 11 lineto 1 11 lineto closepath 3 3 moveto 9 3 lineto 9 9 lineto 3 9 lineto closepath eoclip
+newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath fill
+`)
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil { t.Fatalf("RenderSVG(eoclip): %v", err) }
+	if !strings.Contains(svg.String(), `clip-rule="evenodd"`) { t.Fatalf("SVG does not preserve even-odd clip rule: %s", svg.String()) }
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(eoclip): %v", err) }
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil { t.Fatal(err) }
+	if !containsString(operators, "W*") { t.Fatalf("PDF does not use W* for even-odd clipping: %s", pdf.String()) }
+}
+
 func TestVectorBackendsSerializeNestedClippingPaths(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 12 12
