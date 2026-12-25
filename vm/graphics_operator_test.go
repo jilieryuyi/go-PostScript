@@ -2147,7 +2147,7 @@ func TestStandardEncodingIsAvailableAndIsolatedFromFontEncodingMutation(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	source := "/Helvetica findfont dup /Encoding get dup 65 /B put pop StandardEncoding length 65 StandardEncoding exch get"
+	source := "/Helvetica findfont /Encoding get dup 65 /B put pop StandardEncoding length 65 StandardEncoding exch get"
 	parsed, err := parser.ParseSource([]byte(source))
 	if err != nil {
 		t.Fatal(err)
