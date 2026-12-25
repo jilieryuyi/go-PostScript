@@ -767,6 +767,33 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		return ErrInvalidOptions
 	}
 	for _, page := range resources {
+		fontNames := make(map[string]struct{}, len(page.fonts))
+		for _, font := range page.fonts {
+			if font.name == "" || strings.ContainsAny(font.name, "()<>[]{}/%#") {
+				return ErrInvalidOptions
+			}
+			if _, exists := fontNames[font.name]; exists {
+				return ErrInvalidOptions
+			}
+			fontNames[font.name] = struct{}{}
+		}
+		alphaValues := make(map[uint8]struct{}, len(page.alphas))
+		for _, alpha := range page.alphas {
+			if _, exists := alphaValues[alpha.value]; exists {
+				return ErrInvalidOptions
+			}
+			alphaValues[alpha.value] = struct{}{}
+		}
+		imageNames := make(map[string]struct{}, len(page.images))
+		for _, image := range page.images {
+			if !validPDFImageResourceName(image.Name) {
+				return ErrInvalidOptions
+			}
+			if _, exists := imageNames[image.Name]; exists {
+				return ErrInvalidOptions
+			}
+			imageNames[image.Name] = struct{}{}
+		}
 		body, err := objectBody(page.pageObject)
 		if err != nil || !containsPDFTokens(body, []byte("/Type /Page")) || !containsPDFTokens(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
 			return ErrInvalidOptions
