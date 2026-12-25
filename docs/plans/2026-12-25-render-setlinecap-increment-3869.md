@@ -13,14 +13,14 @@ Implement the Level 1 PostScript `setlinecap` graphics-state parameter for the s
 ## Implementation
 
 - Persist line-cap state in `graphics.State`, `savedGraphicsState`, and `PaintOperation`.
-- Rasterize each segment using bounded distance-to-segment tests with the selected endpoint extension.
+- Rasterize each segment using bounded distance-to-segment tests with the selected endpoint extension; zero-length subpaths produce the corresponding round/square mark and remain invisible with butt caps.
 - Clip finite segments against a small expanded device rectangle before converting coordinates to integer bounds.
 - Register `setlinecap` in the VM. The operand must be an integer object in the range 0..2; invalid type/range errors leave the operand on the stack.
 - Serialize the selected cap with SVG `stroke-linecap` and PDF `J`.
 
 ## Tests
 
-- `graphics/state_test.go`: raster endpoint behavior for all three styles, operation snapshot, invalid values, and gsave/grestore.
+- `graphics/state_test.go`: raster endpoint behavior for all three styles, degenerate one-point subpaths, operation snapshot, invalid values, and gsave/grestore.
 - `vm/graphics_operator_test.go`: all styles, real-valued operands, out-of-range values, wrong types, and operand preservation.
 - `render/render_test.go`: SVG and PDF serialization integration.
 
