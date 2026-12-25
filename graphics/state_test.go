@@ -820,6 +820,31 @@ func TestDashPathNativeCubicZeroLengthGapsRemainContinuous(t *testing.T) {
 	}
 }
 
+func TestDashPathPreservesSubNanometerNativeCubic(t *testing.T) {
+	const length = 5e-11
+	start := Point{}
+	end := Point{X: length}
+	path := []Subpath{{
+		Points: []Point{start, end},
+		Segments: []PathSegment{{
+			Command: PathSegmentCubic,
+			Control1: Point{X: length / 3},
+			Control2: Point{X: 2 * length / 3},
+			End: end,
+		}},
+	}}
+	runs := DashPath(path, []float64{1e-9, 1e-9}, 0, Identity())
+	if len(runs) != 1 {
+		t.Fatalf("tiny nonzero cubic produced %d dash runs; want one: %+v", len(runs), runs)
+	}
+	if len(runs[0].Segments) != 1 || runs[0].Segments[0].Command != PathSegmentCubic {
+		t.Fatalf("tiny cubic geometry was not retained: %+v", runs[0])
+	}
+	if runs[0].Points[0] != start || runs[0].Segments[0].End != end {
+		t.Fatalf("tiny cubic endpoints = %+v..%+v; want %+v..%+v", runs[0].Points[0], runs[0].Segments[0].End, start, end)
+	}
+}
+
 func TestDashPathJoinsNativeRunsAcrossClosedCubicSeam(t *testing.T) {
 	start := Point{X: 0, Y: 0}
 	end := Point{X: 10, Y: 0}
