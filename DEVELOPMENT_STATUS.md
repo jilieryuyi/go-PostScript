@@ -236,7 +236,7 @@
 - Added an end-to-end EPS-to-SVG regression that places text between two paths and checks ordering, escaping, font family, fill, and transform.
 - **Validation:** user reports go test ./... -json -timeout=300s passed on the preceding main revision. Increment 3900 has not been executed or formatted in this environment; do not treat the previous test result as validation of this increment.
 - **Format status:** SVG supports native output for the currently bounded text subset; SVG remains PARTIAL because of unsupported encodings/font embedding and image/advanced paint gaps. PNG/JPEG do not yet paint text; PDF now emits the bounded printable-ASCII subset with standard Type 1 base-font resources.
-- **Next:** PDF native text with standard Type 1 base-font resources and ordered content operations.
+- **Next:** raster glyph painting for PNG/JPEG, with decoded-pixel tests.
 
 
 ## Increment 3901 — native PDF text serialization (2026-12-25)
