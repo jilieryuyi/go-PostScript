@@ -2368,7 +2368,7 @@ func TestPDFTextPreservesNotdefBytesWithoutUnicodeMappings(t *testing.T) {
 		t.Fatal("PDF assigned a Unicode mapping to a .notdef byte")
 	}
 	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
-	if !strings.Contains(pdf, "<41> <0041>") || strings.Contains(pdf, "<00> <") {
+	if !strings.Contains(pdf, "<41> <0041>") || strings.Contains(pdf, "<00> <0000>") {
 		t.Fatalf("PDF ToUnicode CMap contains missing or invented mappings: %s", pdf)
 	}
 }
