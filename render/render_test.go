@@ -4323,6 +4323,40 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
 
+	mutatePageTree := func(oldValue, newValue string) ([]byte, []int) {
+		t.Helper()
+		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
+		if bytes.Equal(mutated, output.Bytes()) {
+			t.Fatalf("page-tree mutation %q did not apply", oldValue)
+		}
+		updatedOffsets := append([]int(nil), offsets...)
+		delta := len(mutated) - output.Len()
+		for number := 3; number < len(updatedOffsets); number++ {
+			updatedOffsets[number] += delta
+		}
+		return mutated, updatedOffsets
+	}
+	badKids, badKidsOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [4 0 R]")
+	if err := validatePDFResourceObjectTypes(badKids, badKidsOffsets, resources, len(badKids)); err == nil {
+		t.Fatal("page tree referencing a non-page object was accepted")
+	}
+	duplicateKids, duplicateKidsOffsets := mutatePageTree("/Kids [3 0 R]", "/Kids [3 0 R 3 0 R]")
+	if err := validatePDFResourceObjectTypes(duplicateKids, duplicateKidsOffsets, resources, len(duplicateKids)); err == nil {
+		t.Fatal("page tree listing a page more than once was accepted")
+	}
+	badPageCount, badPageCountOffsets := mutatePageTree("/Count 1", "/Count 2")
+	if err := validatePDFResourceObjectTypes(badPageCount, badPageCountOffsets, resources, len(badPageCount)); err == nil {
+		t.Fatal("page tree with an incorrect /Count was accepted")
+	}
+	duplicatePageCount, duplicatePageCountOffsets := mutatePageTree("/Count 1", "/Count 1 /Count 1")
+	if err := validatePDFResourceObjectTypes(duplicatePageCount, duplicatePageCountOffsets, resources, len(duplicatePageCount)); err == nil {
+		t.Fatal("page tree with duplicate /Count keys was accepted")
+	}
+	badParent, badParentOffsets := mutatePageObject("/Parent 2 0 R", "/Parent 1 0 R")
+	if err := validatePDFResourceObjectTypes(badParent, badParentOffsets, resources, len(badParent)); err == nil {
+		t.Fatal("page with an incorrect /Parent reference was accepted")
+	}
+
 	mutateObject := func(objectNumber int, oldValue, newValue string) ([]byte, []int) {
 		t.Helper()
 		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
