@@ -1405,3 +1405,11 @@
 - The existing table-wide regression test now covers all defined StandardEncoding glyph slots, including these digits.
 - Code commit: 77cd0cd550630e569c53443a255324a1935ba237.
 - Go tests have not been executed in this environment; awaiting user test results.
+
+## Increment 4006 — explicit digit mapping regression coverage (2026-12-26)
+
+- Audited current main after the StandardEncoding failure: all ten mappings zero–nine are present.
+- Compared all defined StandardEncoding glyph names against the explicit mapping table and resolver behavior; remaining single-letter A–Z/a–z names are intentionally handled by the one-character fallback in GlyphNameUnicode.
+- Added explicit exact-value cases for zero–nine to TestGlyphNameUnicodeStandardEncodingPreviouslyMissing.
+- Test commit: bde027606edf70b6ea2a7e836a0cbea3461b8f25.
+- Go tests not executed here; awaiting user verification.
