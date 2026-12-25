@@ -145,31 +145,73 @@ func NewFont(name string, matrix Matrix) (Font, error) {
 	return Font{Name: name, Matrix: matrix}, nil
 }
 
+// Core14BaseFont resolves common PostScript font aliases to the closest
+// built-in PDF base font. The aliases are metric substitutions, not claims
+// that the source font program or its exact metrics are embedded.
+func Core14BaseFont(name string) (string, bool) {
+	switch name {
+	case "Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique",
+		"Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique",
+		"Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic":
+		return name, true
+	case "Arial", "ArialMT":
+		return "Helvetica", true
+	case "Arial-Bold", "Arial-BoldMT":
+		return "Helvetica-Bold", true
+	case "Arial-Italic", "Arial-ItalicMT":
+		return "Helvetica-Oblique", true
+	case "Arial-BoldItalic", "Arial-BoldItalicMT":
+		return "Helvetica-BoldOblique", true
+	case "TimesNewRoman", "TimesNewRomanPSMT":
+		return "Times-Roman", true
+	case "TimesNewRomanPS-BoldMT":
+		return "Times-Bold", true
+	case "TimesNewRomanPS-ItalicMT":
+		return "Times-Italic", true
+	case "TimesNewRomanPS-BoldItalicMT":
+		return "Times-BoldItalic", true
+	case "CourierNew", "CourierNewPSMT":
+		return "Courier", true
+	case "CourierNewPS-BoldMT":
+		return "Courier-Bold", true
+	case "CourierNewPS-ItalicMT":
+		return "Courier-Oblique", true
+	case "CourierNewPS-BoldItalicMT":
+		return "Courier-BoldOblique", true
+	default:
+		return "", false
+	}
+}
+
 // StringWidth returns the advance vector using Adobe Core 14 AFM metrics
-// for Courier, Helvetica, and Times printable ASCII. Unsupported encodings
-// and faces without a metric table are rejected rather than guessed.
+// for printable ASCII. Common Arial, Times New Roman, and Courier New names
+// use explicit Core 14 metric substitutions; other fonts/encodings are rejected.
 func (f Font) StringWidth(data []byte) (Point, error) {
 	if _, err := NewFont(f.Name, f.Matrix); err != nil {
 		return Point{}, err
 	}
+	baseFont, supported := Core14BaseFont(f.Name)
+	if !supported {
+		return Point{}, ErrUnsupportedFontMetrics
+	}
 	var advance float64
-	switch f.Name {
+	switch baseFont {
 	case "Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique":
 		for _, code := range data {
 			if code < 32 || code > 126 { return Point{}, ErrUnsupportedFontMetrics }
 		}
 		advance = float64(len(data)) * 600
-	case "Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique",
-		"Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic":
-		widths := standardASCIIWidths(f.Name)
+	default:
+		widths := standardASCIIWidths(baseFont)
+		if len(widths) != 95 {
+			return Point{}, ErrUnsupportedFontMetrics
+		}
 		for _, code := range data {
 			if code < 32 || code > 126 {
 				return Point{}, ErrUnsupportedFontMetrics
 			}
 			advance += float64(widths[int(code)-32])
 		}
-	default:
-		return Point{}, ErrUnsupportedFontMetrics
 	}
 	width := Point{X: f.Matrix.A * advance, Y: f.Matrix.B * advance}
 	if !finite(width.X, width.Y) {
@@ -263,8 +305,13 @@ var rasterGlyph5x7 = map[byte][7]byte{
 // glyphAdvance returns one glyph's printable-ASCII AFM advance in glyph units.
 func glyphAdvance(fontName string, code byte) float64 {
 	if code < 32 || code > 126 { return 0 }
-	if len(fontName) >= 7 && fontName[:7] == "Courier" { return 600 }
-	widths := standardASCIIWidths(fontName)
+	baseFont, ok := Core14BaseFont(fontName)
+	if !ok { return 0 }
+	switch baseFont {
+	case "Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique":
+		return 600
+	}
+	widths := standardASCIIWidths(baseFont)
 	if len(widths) == 95 { return float64(widths[int(code)-32]) }
 	return 0
 }
