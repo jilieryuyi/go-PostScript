@@ -3377,7 +3377,7 @@ func TestRenderVectorBackendsPreserveReflectedTextMatrixAxes(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\\n%%%%BoundingBox: 0 0 100 100\\n/Helvetica findfont 10 scalefont setfont %s 10 20 moveto (A) show\\n%%%%EOF\\n", tt.ctm))
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont %s 10 20 moveto (A) show\n%%%%EOF\n", tt.ctm))
 
 			var svgOutput bytes.Buffer
 			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
