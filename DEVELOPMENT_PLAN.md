@@ -1,3 +1,10 @@
+## Increment 4040 — document multi-page PDF output contract
+
+- The README conversion matrix still described PDF as single-page even though RenderPDF now collects showpage deliveries into a PDF page tree and retains a final undelivered page when it contains paint events or visible raster pixels.
+- Correct the public support matrix to describe multi-page PDF output and clarify the distinction between RenderSVGPages (one SVG document per page) and RenderPDF (one multi-page PDF document).
+- Document that explicit raster output dimensions do not redefine the PostScript physical page bounds used for PDF MediaBoxes.
+- This is a documentation correction based on the current implementation and the user's report that the full Go test suite passes on HEAD 0d2881ca.
+
 ## Increment 3988 — explicit dimensions across multipage output backends
 
 - Add one end-to-end regression covering three pages: two `showpage` deliveries and one final undelivered page.
