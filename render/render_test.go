@@ -2661,6 +2661,34 @@ func TestBuildVectorPagesPDFRegistersPageLocalAlphaGraphicsStates(t *testing.T) 
 }
 
 
+func TestBuildVectorPagesPDFRejectsUnresolvedImageReferences(t *testing.T) {
+	validImage := pdfImageResource{Name: "Im1", Width: 1, Height: 1, RGB: []byte{10, 20, 30}}
+	tests := []struct {
+		name    string
+		content []byte
+		images  []pdfImageResource
+	}{
+		{name: "missing image resource", content: []byte("q\n/Im2 Do\nQ\n"), images: []pdfImageResource{validImage}},
+		{name: "missing resource operand", content: []byte("q\nDo\nQ\n"), images: []pdfImageResource{validImage}},
+		{name: "unsafe image resource operand", content: []byte("q\n/Im/1 Do\nQ\n"), images: []pdfImageResource{validImage}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := buildVectorPagesPDF([]pdfVectorPage{{content: test.content, images: test.images}}, 10, 10)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("buildVectorPagesPDF error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
+
+func TestBuildVectorPagesPDFAcceptsResolvedImageReferences(t *testing.T) {
+	image := pdfImageResource{Name: "Im1", Width: 1, Height: 1, RGB: []byte{10, 20, 30}}
+	content := []byte("q\n/Im1 Do\nQ\n")
+	if _, err := buildVectorPagesPDF([]pdfVectorPage{{content: content, images: []pdfImageResource{image}}}, 10, 10); err != nil {
+		t.Fatalf("buildVectorPagesPDF returned error for a resolved image reference: %v", err)
+	}
+}
 func TestBuildVectorPagesPDFRejectsInvalidImageResources(t *testing.T) {
 	valid := pdfImageResource{Name: "Im1", Width: 2, Height: 1, RGB: []byte{255, 0, 0, 0, 255, 0}}
 	tests := []struct {
