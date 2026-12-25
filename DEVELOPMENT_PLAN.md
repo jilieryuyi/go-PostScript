@@ -1,10 +1,19 @@
+## Increment 4179 — parse page-local DSC geometry
+
+- Add an exported `document.Page` record with the DSC page label, ordinal, integer `%%PageBoundingBox`, and high-resolution `%%PageHiResBoundingBox`.
+- Populate `Info.PageDetails` while scanning `%%Page:` sections; parse page-local boxes with the same finite-coordinate and rectangle validation used for document bounds.
+- Add `Page.Bounds()`, preferring the high-resolution box and falling back to the integer page box.
+- Cover two pages with different sizes, non-zero origins, high-resolution precedence, malformed page ordinals/boxes, and the repository's actual multi-page PS fixture.
+- Validation: not run in the GitHub editing environment. Run `gofmt -w document/document.go document/document_test.go`, `go test ./document -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: thread page-local bounds into page-delivery and SVG/PDF page geometry without changing existing single-page APIs or assuming every page has its own box.
+
 ## Increment 4178 — verify per-page PDF content stream isolation
 
 - Strengthen the existing multi-page PS integration test rather than creating another test file.
 - Follow each PDF page object's `/Contents` reference and inspect its uncompressed stream; require the first page to contain only its red paint and the second page to contain only its blue paint.
 - This closes a gap in the former aggregate assertion, which only counted color operators across the entire PDF and could miss a broken page-to-content reference or cross-page paint leakage.
 - Validation: user reports `go test ./... -json -timeout=300s` passed on the preceding revision (Increment 4177). This new test change was committed through GitHub and has not yet been executed locally; run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderMultiPagePSAcrossBackends -count=1 -v`, then the full suite.
-- Next: extend multi-page output coverage to per-page DSC geometry and differing page extents; determine the appropriate document/render API before changing page sizing semantics.
+- Next: use the new page-local metadata in page-delivery and vector backends; preserve document-level fallback when page boxes are absent.
 
 ## Increment 4177 — stabilize non-square EPS raster stroke sampling
 
