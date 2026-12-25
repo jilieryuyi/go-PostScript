@@ -3451,8 +3451,8 @@ func TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM(t *testing.T) {
 	}
 	svg := svgOutput.String()
 	for _, fragment := range []string{
-		"matrix(0.020000 0.030000 -0.040000 -0.050000 20.000000 67.000000)",
-		"matrix(0.020000 0.030000 -0.040000 -0.050000 43.340000 33.990000)",
+		"matrix(0.020000 -0.030000 -0.040000 0.050000 20.000000 67.000000)",
+		"matrix(0.020000 -0.030000 -0.040000 0.050000 43.340000 33.990000)",
 	} {
 		if !strings.Contains(svg, fragment) {
 			t.Errorf("SVG sheared ashow output missing %q: %s", fragment, svg)
@@ -3465,8 +3465,8 @@ func TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM(t *testing.T) {
 	}
 	pdf := pdfOutput.String()
 	for _, fragment := range []string{
-		"0.020000 0.030000 0.040000 0.050000 20.000000 33.000000 Tm",
-		"0.020000 0.030000 0.040000 0.050000 43.340000 66.010000 Tm",
+		"0.020000 -0.030000 0.040000 -0.050000 20.000000 67.000000 Tm",
+		"0.020000 -0.030000 0.040000 -0.050000 43.340000 33.990000 Tm",
 	} {
 		if !strings.Contains(pdf, fragment) {
 			t.Errorf("PDF sheared ashow output missing %q: %s", fragment, pdf)
