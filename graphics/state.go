@@ -231,14 +231,20 @@ func flattenCubic(p0, p1, p2, p3 Point, depth int, output *[]Point) error {
 	}
 	dx, dy := p3.X-p0.X, p3.Y-p0.Y
 	length := math.Hypot(dx, dy)
-	if !finite(dx, dy, length) { return ErrInvalidNumber }
+	if !finite(dx, dy, length) {
+		return ErrInvalidNumber
+	}
 	distance := func(point Point) float64 {
-		if length == 0 { return math.Hypot(point.X-p0.X, point.Y-p0.Y) }
+		if length == 0 {
+			return math.Hypot(point.X-p0.X, point.Y-p0.Y)
+		}
 		return math.Abs(dy*(point.X-p0.X)-dx*(point.Y-p0.Y)) / length
 	}
 	distance1, distance2 := distance(p1), distance(p2)
-	if !finite(distance1, distance2) { return ErrInvalidNumber }
-	if depth >= maxDepth || (distance1 <= tolerance && distance2 <= tolerance) { maxDepth || (distance(p1) <= tolerance && distance(p2) <= tolerance) {
+	if !finite(distance1, distance2) {
+		return ErrInvalidNumber
+	}
+	if depth >= maxDepth || (distance1 <= tolerance && distance2 <= tolerance) {
 		*output = append(*output, p3)
 		return nil
 	}
