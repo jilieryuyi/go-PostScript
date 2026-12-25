@@ -3809,9 +3809,9 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM(t *
 // the first A advances with the displacement, B advances normally, and the
 // final A begins at the accumulated position.
 func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatrix(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 100 100\\n" +
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 		"/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont " +
-		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 65 (ABA) widthshow\\n%%EOF\\n")
+		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 65 (ABA) widthshow\n%%EOF\n")
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
@@ -3836,7 +3836,7 @@ func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatri
 		t.Fatalf("RenderPDF mixed reflected FontMatrix widthshow: %v", err)
 	}
 	pdf := pdfOutput.String()
-	if strings.Count(pdf, " Tm\\n") != 3 || strings.Count(pdf, "<41> Tj") != 2 || !strings.Contains(pdf, "<42> Tj") {
+	if strings.Count(pdf, " Tm\n") != 3 || strings.Count(pdf, "<41> Tj") != 2 || !strings.Contains(pdf, "<42> Tj") {
 		t.Fatalf("PDF did not preserve mixed widthshow glyph sequence: %s", pdf)
 	}
 	for _, matrix := range []string{
@@ -3893,9 +3893,9 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix(t *
 // A non-matching widthshow character must not add the requested
 // displacement, even when the font and user transforms are non-orthogonal.
 func TestRenderVectorBackendsWidthShowIgnoresNonMatchingCharacterWithReflectedFontMatrix(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 100 100\\n" +
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 		"/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont " +
-		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 67 (AB) widthshow\\n%%EOF\\n")
+		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 67 (AB) widthshow\n%%EOF\n")
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
@@ -3915,7 +3915,7 @@ func TestRenderVectorBackendsWidthShowIgnoresNonMatchingCharacterWithReflectedFo
 		t.Fatalf("RenderPDF non-matching widthshow: %v", err)
 	}
 	pdf := pdfOutput.String()
-	if strings.Count(pdf, " Tm\\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
+	if strings.Count(pdf, " Tm\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
 		t.Fatalf("PDF did not preserve both non-matching widthshow glyphs: %s", pdf)
 	}
 	wantPDF := "-0.019500 -0.011000 -0.003500 -0.031500 11.961000 22.563000 Tm"
