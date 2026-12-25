@@ -4321,7 +4321,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypeInLiteralString, offsets, resources, len(fontTypeInLiteralString)); err == nil {
 		t.Fatal("font type text inside a literal string was accepted as a dictionary token")
 	}
-	fontTypeInComment := bytes.Replace(output.Bytes(), []byte("<< /Type /Font /Subtype"), []byte("<< /Note % /Type /Font\\n /Type /Pages /Subtype"), 1)
+	fontTypeInComment := bytes.Replace(output.Bytes(), []byte("<< /Type /Font /Subtype"), []byte("<< /Note % /Type /Font\n /Type /Pages /Subtype"), 1)
 	if err := validatePDFResourceObjectTypes(fontTypeInComment, offsets, resources, len(fontTypeInComment)); err == nil {
 		t.Fatal("font type text inside a comment was accepted as a dictionary token")
 	}
