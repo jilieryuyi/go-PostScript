@@ -1,3 +1,13 @@
+## Increment 4092 — retain typed errors in the legacy PDF serializer
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4091.
+- Split the legacy single-page PDF implementation into `buildPDFWithFontResourcesErr`, which returns `([]byte, error)`, and the existing `buildPDFWithFontResources` compatibility wrapper, which retains its `[]byte` signature and nil-on-failure behavior.
+- The error-returning implementation now preserves the original errors from image validation, image-reference validation, stream writes, compression, object/reference/resource validation, and cross-reference validation instead of collapsing every failure to nil. Invalid font names continue to return `ErrInvalidOptions`.
+- Added `TestBuildPDFWithFontResourcesErrPreservesValidationErrors` covering unsafe font names, malformed image sample lengths, and unresolved image references. It also confirms that the compatibility wrapper continues returning nil for invalid input.
+- Validation: source and tests committed to `main`; user-reported full-suite pass applies to Increment 4091 before this change. This environment cannot execute gofmt or Go tests. Run gofmt, focused `TestBuildPDFWithFontResources` tests, and `go test ./... -json -timeout=300s`.
+- Limitation: existing callers intentionally retain the legacy nil-on-error API; the new typed-error helper is available to internal callers but no exported API signature was changed. Compression failures are propagated by the helper, but cannot be reliably fault-injected while the serializer writes to an in-memory `bytes.Buffer`; no artificial global writer hook was introduced.
+- Next: inspect the legacy PDF builder's mutable font-resource map handling and audit whether callers can safely share resources across concurrent renders; avoid changing public API behavior.
+
 ## Increment 4091 — validate the legacy single-page PDF object graph
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4090.
