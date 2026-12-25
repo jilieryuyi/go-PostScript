@@ -1008,7 +1008,7 @@ func TestShowRecordsImmutableTextRunAndAdvancesTextPosition(t *testing.T) {
     if err != nil { t.Fatal(err) }
     state, err := NewState(surface)
     if err != nil { t.Fatal(err) }
-    if err := state.SetCTM(Matrix{A:2, D:2}); err != nil { t.Fatal(err) }
+    if err := state.SetCTM(Matrix{A:2, D:2, TX:3, TY:5}); err != nil { t.Fatal(err) }
     font, err := NewFont("Helvetica", Matrix{A:0.01, D:0.01})
     if err != nil { t.Fatal(err) }
     if err := state.SetFont(font); err != nil { t.Fatal(err) }
@@ -1023,15 +1023,15 @@ func TestShowRecordsImmutableTextRunAndAdvancesTextPosition(t *testing.T) {
     if operation.Text != "A" || operation.FontName != "Helvetica" {
         t.Fatalf("recorded text operation = %+v; want original Helvetica A", operation)
     }
-    if operation.Origin != (Point{X:2, Y:4}) { t.Fatalf("text origin = %+v; want device point (2,4)", operation.Origin) }
+    if operation.Origin != (Point{X:5, Y:9}) { t.Fatalf("text origin = %+v; want device point (2,4)", operation.Origin) }
     if operation.Matrix.A != 0.02 || operation.Matrix.D != 0.02 {
         t.Fatalf("text matrix = %+v; want 0.02 diagonal", operation.Matrix)
     }
     if operation.Color != (color.RGBA{R:255, A:255}) { t.Fatalf("text color = %+v; want opaque red", operation.Color) }
     position, err := state.TextPosition()
     if err != nil { t.Fatal(err) }
-    if math.Abs(position.X-15.34) > 1e-9 || math.Abs(position.Y-4) > 1e-9 {
-        t.Fatalf("advanced text position = %+v; want (15.34,4)", position)
+    if math.Abs(position.X-18.34) > 1e-9 || math.Abs(position.Y-9) > 1e-9 {
+        t.Fatalf("advanced text position = %+v; want (18.34,9)", position)
     }
     operations[0].Text = "mutated"
     if got := state.TextOperations()[0].Text; got != "A" { t.Fatalf("mutating returned snapshot changed stored text: %q", got) }
@@ -1059,4 +1059,27 @@ func TestShowRejectsMissingPositionFontAndUnsupportedMetrics(t *testing.T) {
     position, err := state.TextPosition()
     if err != nil { t.Fatal(err) }
     if position != (Point{X:1, Y:1}) { t.Fatalf("failed Show advanced text position: %+v", position) }
+}
+
+func TestTextAndPathOperationsShareExecutionOrder(t *testing.T) {
+    surface, err := raster.NewSurface(16, 16)
+    if err != nil { t.Fatal(err) }
+    state, err := NewState(surface)
+    if err != nil { t.Fatal(err) }
+    if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+    if err := state.LineTo(5, 1); err != nil { t.Fatal(err) }
+    if err := state.Stroke(); err != nil { t.Fatal(err) }
+    font, err := NewFont("Courier", Matrix{A:0.01, D:0.01})
+    if err != nil { t.Fatal(err) }
+    if err := state.SetFont(font); err != nil { t.Fatal(err) }
+    if err := state.MoveTo(2, 2); err != nil { t.Fatal(err) }
+    if err := state.Show([]byte("A")); err != nil { t.Fatal(err) }
+    if err := state.MoveTo(1, 3); err != nil { t.Fatal(err) }
+    if err := state.LineTo(5, 3); err != nil { t.Fatal(err) }
+    if err := state.Stroke(); err != nil { t.Fatal(err) }
+    paints, texts := state.Operations(), state.TextOperations()
+    if len(paints) != 2 || len(texts) != 1 { t.Fatalf("paint/text counts = %d/%d; want 2/1", len(paints), len(texts)) }
+    if paints[0].Sequence != 0 || texts[0].Sequence != 1 || paints[1].Sequence != 2 {
+        t.Fatalf("display-list sequence = paint[%d,%d], text[%d]; want 0,2,1", paints[0].Sequence, paints[1].Sequence, texts[0].Sequence)
+    }
 }

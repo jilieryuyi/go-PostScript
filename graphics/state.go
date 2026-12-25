@@ -83,6 +83,7 @@ type ClipRegion struct {
 // TextOperation is an immutable text-show snapshot in device coordinates.
 // Matrix maps the selected font's glyph space into device space.
 type TextOperation struct {
+    Sequence uint64
     Text string
     FontName string
     Origin Point
@@ -93,6 +94,7 @@ type TextOperation struct {
 
 // PaintOperation is an immutable vector snapshot of a completed path paint.
 type PaintOperation struct {
+	Sequence uint64
 	Path []Subpath
 	ClipPaths []ClipRegion
 	Stroke bool
@@ -141,6 +143,7 @@ type State struct {
 	clipPaths []ClipRegion
 	operations []PaintOperation
 	textOperations []TextOperation
+	nextOperationSequence uint64
 	textPosition Point
 	hasTextPosition bool
 	font Font
@@ -450,6 +453,8 @@ func (s *State) Show(data []byte) error {
     advance, err := s.font.StringWidth(data)
     if err != nil { return err }
     matrix := s.ctm.Multiply(s.font.Matrix)
+    // Origin carries the text position separately; retain only the linear glyph transform.
+    matrix.TX, matrix.TY = 0, 0
     if !finite(matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY) { return ErrInvalidNumber }
     deviceAdvance := Point{
         X: s.ctm.A*advance.X + s.ctm.C*advance.Y,
@@ -458,10 +463,12 @@ func (s *State) Show(data []byte) error {
     next := Point{X:s.textPosition.X+deviceAdvance.X, Y:s.textPosition.Y+deviceAdvance.Y}
     if !finite(next.X, next.Y) { return ErrInvalidNumber }
     s.textOperations = append(s.textOperations, TextOperation{
+        Sequence:s.nextOperationSequence,
         Text:string(append([]byte(nil), data...)), FontName:s.font.Name,
         Origin:s.textPosition, Matrix:matrix, Color:s.fillColor,
         ClipPaths:cloneClipPaths(s.clipPaths),
     })
+    s.nextOperationSequence++
     s.textPosition = next
     return nil
 }
@@ -599,7 +606,8 @@ func (s *State) Stroke() error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
 	img := s.surface.RGBA()
 	if len(s.path) > 0 {
-		s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap, LineJoin: s.lineJoin, DashArray: append([]float64(nil), s.dashArray...), DashPhase: s.dashPhase, StrokeCTM: s.ctm})
+		s.operations = append(s.operations, PaintOperation{Sequence:s.nextOperationSequence, Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap, LineJoin: s.lineJoin, DashArray: append([]float64(nil), s.dashArray...), DashPhase: s.dashPhase, StrokeCTM: s.ctm})
+		s.nextOperationSequence++
 	}
 	for _, sub := range s.path {
 		if len(s.dashArray) == 0 {
@@ -1084,9 +1092,11 @@ func (s *State) fill(rule ClipRule) error {
 	}
 	if len(s.path) > 0 {
 		s.operations = append(s.operations, PaintOperation{
+			Sequence: s.nextOperationSequence,
 			Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Fill: true,
 			FillRule: rule, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth,
 		})
+		s.nextOperationSequence++
 	}
 
 	bounds := s.surface.RGBA().Bounds()
