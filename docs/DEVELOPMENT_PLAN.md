@@ -11317,3 +11317,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** diagnostic instrumentation committed; tests have not been executed in this environment.
 - **Commit:** `6a2233e7a2c3158c2a036597d0f9f2d33f24ec44`.
 - **Next:** request the updated focused-test output and fix the precise failing phase.
+
+
+### Increment 4119 — lock in PDF validator phase diagnostics (2026-12-26)
+- [x] Investigate the repeated report that still shows only the outer `invalid PDF resource object type` error after Increment 4118.
+- [x] Confirm `main` contains the named-return diagnostic wrapper; with this code, every non-nil validator result must include `PDF resource validation stage ...`.
+- [x] Add `TestValidatePDFResourceObjectTypesReportsValidationStage` to protect the diagnostic contract against regressions.
+- [ ] Run the focused diagnostic test and the three reported vector-PDF tests, then run the full suite.
+- **Validation:** source and regression committed; tests have not been executed in this environment.
+- **Important revision check:** output that still lacks `PDF resource validation stage` was not produced by the current `main` validator implementation. Before interpreting another run, confirm the checkout includes commit `6a2233e7a2c3158c2a036597d0f9f2d33f24ec44` or a later commit.
+- **Commits:** `605052a2b14ebfdfeb5fece0a6500b74bf402b4a` (diagnostic regression); validator diagnostic: `6a2233e7a2c3158c2a036597d0f9f2d33f24ec44`.
