@@ -1502,6 +1502,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				}
 				mask, err := objectBody(image.SoftMaskObjectNumber)
 				if err != nil ||
+					countPDFDictionaryKeys(mask, "Type") != 1 ||
+					!containsPDFTokens(mask, []byte("/Type /XObject")) ||
+					countPDFDictionaryKeys(mask, "Subtype") != 1 ||
 					!containsPDFTokens(mask, []byte("/Subtype /Image")) ||
 					!containsPDFTokens(mask, []byte("/ColorSpace /DeviceGray")) ||
 					!containsPDFTokens(mask, []byte("/BitsPerComponent 8")) ||
