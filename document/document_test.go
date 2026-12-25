@@ -137,6 +137,56 @@ func TestParseMultiPageFixturePageIdentity(t *testing.T) {
 	}
 }
 
+
+func TestPageBoundsAtAndRasterDimensionsAt(t *testing.T) {
+	documentBounds := Box{LLX: 0, LLY: 0, URX: 200, URY: 200}
+	pageOneBounds := Box{LLX: 10, LLY: 20, URX: 110, URY: 70}
+	pageOneHiRes := Box{LLX: 10.25, LLY: 20.5, URX: 110.75, URY: 70.125}
+	pageTwoBounds := Box{LLX: 0, LLY: 0, URX: 80, URY: 120}
+	info := Info{
+		BoundingBox: &documentBounds,
+		PageDetails: []Page{
+			{Ordinal: 1, BoundingBox: &pageOneBounds, HiResBoundingBox: &pageOneHiRes},
+			{Ordinal: 2, BoundingBox: &pageTwoBounds},
+			{Ordinal: 3},
+		},
+	}
+	for index, want := range []Box{pageOneHiRes, pageTwoBounds, documentBounds} {
+		got, ok := info.PageBoundsAt(index)
+		if !ok || got != want {
+			t.Errorf("PageBoundsAt(%d) = %+v, %v; want %+v, true", index, got, ok, want)
+		}
+	}
+	for _, index := range []int{-1, 3} {
+		if _, ok := info.PageBoundsAt(index); ok {
+			t.Errorf("PageBoundsAt(%d) unexpectedly succeeded", index)
+		}
+	}
+	if got, err := info.RasterDimensionsAt(0, 72, 0, 0); err != nil || got != (RasterSize{Width: 101, Height: 50}) {
+		t.Errorf("RasterDimensionsAt page 1 = %+v, %v; want 101x50", got, err)
+	}
+	if got, err := info.RasterDimensionsAt(1, 72, 0, 0); err != nil || got != (RasterSize{Width: 80, Height: 120}) {
+		t.Errorf("RasterDimensionsAt page 2 = %+v, %v; want 80x120", got, err)
+	}
+	if got, err := info.RasterDimensionsAt(1, 72, 40, 0); err != nil || got != (RasterSize{Width: 40, Height: 60}) {
+		t.Errorf("RasterDimensionsAt width-only = %+v, %v; want 40x60", got, err)
+	}
+	if got, err := info.RasterDimensionsAt(2, 72, 30, 20); err != nil || got != (RasterSize{Width: 30, Height: 20}) {
+		t.Errorf("RasterDimensionsAt explicit size = %+v, %v; want 30x20", got, err)
+	}
+}
+
+func TestPageBoundsAtFallsBackToDocumentBoundsWithoutPageDSC(t *testing.T) {
+	bounds := Box{LLX: 2, LLY: 3, URX: 42, URY: 33}
+	info := Info{BoundingBox: &bounds}
+	if got, ok := info.PageBoundsAt(0); !ok || got != bounds {
+		t.Fatalf("PageBoundsAt(0) = %+v, %v; want document bounds", got, ok)
+	}
+	if _, ok := info.PageBoundsAt(1); ok {
+		t.Fatal("PageBoundsAt(1) unexpectedly succeeded for single-page metadata")
+	}
+}
+
 func TestParseDOSBinaryEPS(t *testing.T) {
 	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 1 2 30 40\n")
 	data := makeDOSHeader(30, uint32(len(ps)), ps)
