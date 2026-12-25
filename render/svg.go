@@ -84,6 +84,8 @@ func svgPathData(subpaths []graphics.Subpath) (string, error) {
 	for _, subpath := range subpaths {
 		if len(subpath.Points) == 0 { continue }
 		if !finite(subpath.Points[0].X, subpath.Points[0].Y) { return "", ErrInvalidOptions }
+		// Keep explicit dash-run move boundaries distinct in generated path data.
+		if path.Len() > 0 { path.WriteByte(' ') }
 		fmt.Fprintf(&path, "M %.6f %.6f", subpath.Points[0].X, subpath.Points[0].Y)
 		if len(subpath.Segments) > 0 {
 			for _, segment := range subpath.Segments {
