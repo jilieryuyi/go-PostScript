@@ -863,7 +863,12 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 			used := make(map[byte]rune)
 			for _, value := range []byte(operation.Text) {
 				name := encoding[int(value)]
-				if name == "" { return nil, nil, nil, fmt.Errorf("render: PDF text contains .notdef at code %d", value) }
+				// A .notdef code is valid PostScript text input: the font simply
+				// paints no glyph for it. Keep the original byte in the PDF text
+				// string, but do not invent a Unicode mapping for extraction.
+				if name == "" {
+					continue
+				}
 				unicodeValue, ok := graphics.GlyphNameUnicode(name)
 				if !ok { return nil, nil, nil, fmt.Errorf("render: PDF has no Unicode mapping for glyph %q", name) }
 				used[value] = unicodeValue
@@ -950,7 +955,12 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 		}
 		content.WriteString("Q\n")
 	}
-	for name, resource := range fontResources { resource.ToUnicode = pdfToUnicodeCMap(resource.ToUnicodeMap); fontResources[name] = resource }
+	for name, resource := range fontResources {
+		if len(resource.ToUnicodeMap) > 0 {
+			resource.ToUnicode = pdfToUnicodeCMap(resource.ToUnicodeMap)
+		}
+		fontResources[name] = resource
+	}
 	return content.Bytes(), fontResources, imageResources, nil
 }
 
