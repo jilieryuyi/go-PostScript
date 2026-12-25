@@ -1434,26 +1434,38 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		validationStage = fmt.Sprintf("page %d font object validation", page.pageObject)
 		for _, font := range page.fonts {
 			fontBody, err := objectBody(font.object)
+			if err != nil {
+				return fmt.Errorf("read font object %d: %w", font.object, err)
+			}
 			// Count only keys at the font dictionary's own level. Nested
 			// dictionaries such as /Encoding may declare their own /Type,
 			// while duplicate top-level /Type keys remain malformed.
-			if err != nil ||
-				countPDFDictionaryKeys(fontBody, "Type") != 1 ||
-				!containsPDFTokens(fontBody, []byte("/Type /Font")) {
-				return fmt.Errorf("font object %d must contain exactly one top-level /Type /Font declaration: %w", font.object, ErrInvalidOptions)
+			fontTypeKeys := countPDFDictionaryKeys(fontBody, "Type")
+			fontTypeValid := containsPDFTokens(fontBody, []byte("/Type /Font"))
+			if fontTypeKeys != 1 || !fontTypeValid {
+				return fmt.Errorf("font object %d has %d top-level /Type keys (want 1), /Type /Font present=%t: %w",
+					font.object, fontTypeKeys, fontTypeValid, ErrInvalidOptions)
 			}
+			toUnicodeKeys := countPDFDictionaryKeys(fontBody, "ToUnicode")
 			if font.toUnicodeObject != 0 {
-				if countPDFDictionaryKeys(fontBody, "ToUnicode") != 1 ||
-					!containsPDFTokens(fontBody, []byte(fmt.Sprintf("/ToUnicode %d 0 R", font.toUnicodeObject))) {
-					return ErrInvalidOptions
+				expectedReference := []byte(fmt.Sprintf("/ToUnicode %d 0 R", font.toUnicodeObject))
+				if toUnicodeKeys != 1 || !containsPDFTokens(fontBody, expectedReference) {
+					return fmt.Errorf("font object %d has %d top-level /ToUnicode keys (want 1), expected reference present=%t: %w",
+						font.object, toUnicodeKeys, containsPDFTokens(fontBody, expectedReference), ErrInvalidOptions)
 				}
 				cmap, err := objectBody(font.toUnicodeObject)
-				if err != nil || countPDFDictionaryKeys(cmap, "Length") != 1 ||
-					!bytes.Contains(cmap, []byte("stream")) || validateStreamLength(cmap) != nil {
-					return ErrInvalidOptions
+				if err != nil {
+					return fmt.Errorf("read font object %d ToUnicode object %d: %w", font.object, font.toUnicodeObject, err)
 				}
-			} else if countPDFDictionaryKeys(fontBody, "ToUnicode") != 0 {
-				return ErrInvalidOptions
+				lengthKeys := countPDFDictionaryKeys(cmap, "Length")
+				streamPresent := bytes.Contains(cmap, []byte("stream"))
+				streamErr := validateStreamLength(cmap)
+				if lengthKeys != 1 || !streamPresent || streamErr != nil {
+					return fmt.Errorf("font object %d ToUnicode object %d has %d /Length keys (want 1), stream marker present=%t, stream validation error=%v: %w",
+						font.object, font.toUnicodeObject, lengthKeys, streamPresent, streamErr, ErrInvalidOptions)
+				}
+			} else if toUnicodeKeys != 0 {
+				return fmt.Errorf("font object %d has %d unexpected top-level /ToUnicode keys: %w", font.object, toUnicodeKeys, ErrInvalidOptions)
 			}
 		}
 		validationStage = fmt.Sprintf("page %d ExtGState object validation", page.pageObject)
