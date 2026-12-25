@@ -92726,15 +92726,22 @@ func TestOperatorFileTokenOperandAndStackBoundaries(t *testing.T) {
 
 func newInterpreterForOperatorCoverage(t *testing.T, context *ExecutionContext, executionLimit int) *Interpreter {
 	t.Helper()
-	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), executionLimit)
+	// These tests call operator callbacks directly, not Interpreter.Execute.
+	// Install the execution stack explicitly: direct operator scheduling only
+	// needs the same bounded stack that the interpreter would own.
+	stack, err := NewExecutionStack(executionLimit)
 	if err != nil {
 		t.Fatal(err)
 	}
-	// These tests invoke operator callbacks directly instead of entering
-	// Interpreter.Execute. Attach the interpreter-owned stack so control-flow
-	// operators exercise the same active-stack contract as normal execution.
-	context.ExecutionStack = interpreter.ExecutionStack
-	return interpreter
+	context.ExecutionStack = stack
+	if context.ExecutionStack == nil {
+		t.Fatal("operator test setup failed to install an execution stack")
+	}
+	return &Interpreter{
+		Context:       context,
+		Operators:     NewStandardOperatorRegistry(),
+		ExecutionStack: stack,
+	}
 }
 
 func TestOperatorIfIfElseRepeatAndForBranches(t *testing.T) {
