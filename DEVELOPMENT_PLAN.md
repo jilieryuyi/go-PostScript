@@ -1818,5 +1818,15 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add graphics-state snapshots for CTM, stroke/fill colors, and line width. The current path is intentionally excluded, matching PostScript gsave/grestore semantics.
 - [x] Register VM operators `gsave` and `grestore`; unmatched `grestore` maps to PostScript `stackunderflow`.
 - [x] Add graphics-state and VM source-execution tests for restored parameters, stack depth, current-path preservation, and unmatched restore.
+- [x] User reported `go test ./... -json -timeout=300s` passed after this increment.
+- **Status: IMPLEMENTED AND USER-VALIDATED.**
+
+
+## Increment 3847 — single-page showpage handling
+
+- [x] Register the standard PostScript `showpage` operator so common PS/EPS programs do not fail with an undefined operator.
+- [x] Define the current renderer policy explicitly: `showpage` is a page-delivery marker and retains the in-memory raster because the existing API returns one page image; it does not erase already-rendered pixels.
+- [x] Add VM registry/operand-stack behavior coverage and an EPS end-to-end fixture containing a real multiline DSC header and `showpage`.
 - [ ] Run gofmt and `go test ./... -json -timeout=300s` on this exact main revision.
-- **Status: IMPLEMENTATION AND REGRESSION TESTS AUTHORED; RUNTIME VALIDATION PENDING.**
+- [ ] Follow-up: add page collection / multi-page output API; only then implement page separation and page-device reset semantics.
+- **Status: IMPLEMENTATION AND TESTS AUTHORED; VALIDATION PENDING.**
