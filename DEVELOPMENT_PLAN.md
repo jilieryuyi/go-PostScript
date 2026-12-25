@@ -2529,3 +2529,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt and go test ./render -count=1, then go test ./... -json -timeout=300s.
 - **Status: TEST ASSERTIONS UPDATED / RUNTIME VALIDATION PENDING.** These changes respond to the two failures reported against Increment 3911; no Go test execution is available in this session.
 - **Next:** validate scanline orientation against a reference PostScript interpreter and inspect the generated PDF in an independent reader before extending imagemask.
+
+
+## Increment 3913 — numeric PDF transform verification
+
+- [x] Replace brittle formatted-string matching of PDF `cm` operands with numeric parsing and tolerance-based checks for the page and image matrices.
+- [x] Keep clipping-before-paint validation independent from matrix validation.
+- [ ] Verify the local checkout is updated to the latest `main`; run `gofmt -w render/render_test.go`, focused render tests, and the full JSON test suite.
+- **Status: ASSERTION HARDENED / VALIDATION PENDING.**
+- **Next:** if the focused test still fails, report the parsed matrices and fix the transform implementation rather than relaxing expected geometry.
