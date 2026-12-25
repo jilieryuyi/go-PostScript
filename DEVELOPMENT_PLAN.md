@@ -1730,3 +1730,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Connect the raster surface to PostScript graphics operators and document execution; add EPS-to-PNG end-to-end rendering tests.
 - **Status: RASTER STORAGE/ENCODERS IMPLEMENTED; PS/EPS RENDERING PIPELINE NOT YET CONNECTED.** PNG/JPEG are encoder primitives only, not completed document converters. SVG/PDF remain TODO.
 - **Commits:** a7be3de49949a2c91296d2470719a2810335035e, 46a4b3bdd1e442bfbbfc38828dc588cc0455445c, dbaf8a0ec3b37d6544d053b3a72c310614761685, 3ebf5fd9e9aaf489c594a1a328a3c60c22b3950e, 6d2bd7ad678aa2d93c666965da0984ac97db5fa5.
+
+
+## Increment 3839 — compiler regression repair and rendering foundation preflight (2026-12-25)
+
+- [x] Triage the user-reported package compile failure in document: the reported diagnostics match a stale/malformed Box/RasterSize declaration, while the current main snapshot was already showing repaired Box methods and a standalone RasterSize declaration.
+- [x] Make the type boundary explicit: move RasterSize into document/raster_size.go and remove its declaration from document/document.go.
+- [ ] User reruns go test ./... -json -timeout=300s against latest main and confirms the document package compile error is gone.
+- [ ] Inspect the VM's operator registration, execution context, object types, and parser program representation before defining a graphics-state integration API.
+- [ ] Implement and test the first graphics-state/path primitives in the existing architecture; then connect painting operations to raster.Surface.
+- **Status: SOURCE-LEVEL COMPILER FIX COMMITTED; USER REVALIDATION PENDING.** Do not mark the build green until the user reruns tests against the latest main HEAD.
