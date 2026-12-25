@@ -792,6 +792,41 @@ func TestDashPathRejectsInvalidPatternsAndPhase(t *testing.T) {
 	}
 }
 
+func TestDashPathJoinsNativeRunsAcrossClosedCubicSeam(t *testing.T) {
+	start := Point{X: 0, Y: 0}
+	end := Point{X: 10, Y: 0}
+	path := []Subpath{{
+		Points: []Point{start, end},
+		Segments: []PathSegment{{
+			Command: PathSegmentCubic,
+			Control1: Point{X: 10.0 / 3, Y: 0},
+			Control2: Point{X: 20.0 / 3, Y: 0},
+			End: end,
+		}},
+		Closed: true,
+	}}
+
+	// The degenerate straight cubic is 10 units long and the closing edge
+	// adds another 10. With phase 2, the on interval spans the path seam.
+	runs := DashPath(path, []float64{6, 4}, 2, Identity())
+	if len(runs) != 2 {
+		t.Fatalf("closed cubic produced %d dash runs; want 2 with seam runs joined: %+v", len(runs), runs)
+	}
+	seam := runs[0]
+	if len(seam.Segments) != 2 {
+		t.Fatalf("seam run has %d native segments; want closing line plus initial cubic: %+v", len(seam.Segments), seam.Segments)
+	}
+	if seam.Segments[0].Command != PathSegmentLine || seam.Segments[1].Command != PathSegmentCubic {
+		t.Fatalf("seam run lost native command order: %+v", seam.Segments)
+	}
+	if seam.Points[0] != (Point{X: 2, Y: 0}) || seam.Points[len(seam.Points)-1] != (Point{X: 4, Y: 0}) {
+		t.Fatalf("seam run endpoints = %+v..%+v; want (2,0)..(4,0)", seam.Points[0], seam.Points[len(seam.Points)-1])
+	}
+	if seam.Segments[0].End != start || seam.Segments[1].End.X <= start.X {
+		t.Fatalf("seam run is not continuous through the closed-path origin: %+v", seam.Segments)
+	}
+}
+
 func TestDashPathPreservesAndSplitsNativeBezierSegments(t *testing.T) {
 	surface,err:=raster.NewSurface(32,24);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
