@@ -1,6 +1,15 @@
+## Increment 4104 — validate PDF resource object dictionary semantics (2026-12-26)
+
+- **Status:** IN_PROGRESS — stricter object dictionary checks and regressions committed; runtime verification pending.
+- **Change:** require exactly one executable `/Type` key for font and ExtGState objects, exactly one `/Type` and `/Subtype` for image objects, and validate ToUnicode stream dictionary length/stream structure. Require exactly one `/ToUnicode` when declared and none when omitted; require exactly one `/SMask` when a soft mask is declared.
+- **Regression:** duplicate `/Type` on fonts and ExtGState, duplicate `/Subtype` on images, and duplicate `/SMask` references are rejected.
+- **Commits:** a620ff97250411918f1c1767368b219a3ec97ad3 (validator), af860c7120c029ee634c0ce336b3beb2c5b06627 (tests).
+- **Validation:** pending gofmt, focused PDF resource tests, and full `go test ./... -json -timeout=300s`. The user-reported pass applies to Increment 4103.
+- **Next:** verify page-tree `/Kids` and `/Parent` references against the exact page set, then check resource reachability and unused indirect objects.
+
 ## Increment 4103 — reject cross-role PDF object aliases (2026-12-26)
 
-- **Status:** IN_PROGRESS — role validation and regression committed; runtime verification pending.
+- **Status:** VERIFIED — user reports `go test ./... -json -timeout=300s` passed after this increment.
 - **Change:** maintain an object-number role registry across the document. Page/catalog/page-tree/content/font/ToUnicode/ExtGState/image/soft-mask objects cannot alias across incompatible roles; same-role resources may still be shared across pages.
 - **Regression:** added cases for font↔ExtGState, ToUnicode↔font, image↔font, soft-mask↔image, and content↔font collisions.
 - **Commits:** fd0b1009a8deafaa5b0a4db5a91a2083c87dec95 (role validation), 2868df4c0b8f96d561f33a3e98ea1264cb495fb7 (regressions).
