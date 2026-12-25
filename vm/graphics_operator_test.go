@@ -161,3 +161,21 @@ func TestGraphicsCurveToOperatorFromSource(t *testing.T) {
 	if got := len(state.Operations()); got != 1 { t.Fatalf("paint operations = %d; want 1", got) }
 	if got := len(state.Operations()[0].Path[0].Points); got != 25 { t.Fatalf("recorded curve points = %d; want 25", got) }
 }
+
+func TestGraphicsCurveToOperatorRequiresCurrentPointAtomically(t *testing.T) {
+	surface, err := raster.NewSurface(8, 8)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("1 2 3 4 5 6 curveto"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); !errors.Is(err, ErrNoCurrentPoint) { t.Fatalf("curveto without current point = %v; want nocurrentpoint", err) }
+	if got := context.OperandStack.Len(); got != 6 { t.Fatalf("failed curveto consumed %d operands; want 6 retained", 6-got) }
+}
