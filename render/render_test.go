@@ -222,7 +222,7 @@ showpage
 	readSVGTextMatrix := func(page []byte, glyph string) [6]float64 {
 		t.Helper()
 		document := string(page)
-		marker := "transform=\\"matrix("
+		marker := `transform="matrix(`
 		glyphIndex := strings.Index(document, ">"+glyph+"</text>")
 		if glyphIndex < 0 {
 			t.Fatalf("SVG page is missing glyph %q: %s", glyph, document)
@@ -232,7 +232,7 @@ showpage
 			t.Fatalf("SVG page has no text matrix for glyph %q: %s", glyph, document)
 		}
 		start += len(marker)
-		end := strings.Index(document[start:], ")\\"")
+		end := strings.Index(document[start:], `)"`)
 		if end < 0 {
 			t.Fatalf("SVG text matrix for glyph %q is unterminated: %s", glyph, document)
 		}
@@ -287,8 +287,8 @@ showpage
 	if !strings.Contains(pdfObject(6), "<42> Tj") {
 		t.Errorf("PDF second-page content lost glyph B: %s", pdfObject(6))
 	}
-	if !strings.Contains(pdfObject(5), "/BaseFont /Helvetica") {
-		t.Errorf("PDF second page lost the selected Helvetica resource: %s", pdfObject(5))
+	if got := strings.Count(string(pdf), "/BaseFont /Helvetica"); got != 2 {
+		t.Errorf("PDF Helvetica font dictionaries = %d; want one page-local resource per page", got)
 	}
 }
 
