@@ -226,3 +226,14 @@
 - **Validation:** user reports `go test ./... -json -timeout=300s` passed on the preceding main revision. Increment 3899 has not been executed: this environment cannot resolve github.com for a clone and the GitHub connector cannot run Go. No gofmt or test pass is claimed for this commit.
 - **Output status:** text runs are now captured, but PNG/JPEG/SVG/PDF backends still do not paint them. All four formats remain PARTIAL.
 - **Next:** SVG and PDF native text serialization; then raster glyph painting.
+
+
+## Increment 3900 — native SVG text serialization (2026-12-25)
+
+- SVG now merges path and text operations using their shared sequence number, preserving source paint order.
+- Printable-ASCII show runs serialize as native SVG text elements with font family, 1000-unit font sizing, composed device transform, baseline origin, fill color/opacity, and captured clipping paths.
+- XML text and font attributes are escaped. The glyph-local Y axis is reflected so PostScript y-up glyph space maps correctly to SVG's text coordinate convention.
+- Added an end-to-end EPS-to-SVG regression that places text between two paths and checks ordering, escaping, font family, fill, and transform.
+- **Validation:** user reports go test ./... -json -timeout=300s passed on the preceding main revision. Increment 3900 has not been executed or formatted in this environment; do not treat the previous test result as validation of this increment.
+- **Format status:** SVG supports native output for the currently bounded text subset; SVG remains PARTIAL because of unsupported encodings/font embedding and image/advanced paint gaps. PNG/JPEG/PDF do not yet paint text.
+- **Next:** PDF native text with standard Type 1 base-font resources and ordered content operations.

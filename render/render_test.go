@@ -429,3 +429,21 @@ func TestVectorDashRunsPreserveBezierCommands(t *testing.T) {
 	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
 	if !strings.Contains(pdf.String()," c\n"){t.Fatalf("PDF dashed curve was flattened to line segments: %s",pdf.String())}
 }
+
+
+func TestRenderSVGSerializesTextInPaintOrder(t *testing.T) {
+    source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\nnewpath 0 0 moveto 5 0 lineto stroke\n/Helvetica findfont 12 scalefont setfont 10 20 moveto (A&<) show\nnewpath 0 10 moveto 5 10 lineto stroke\n%%EOF\n")
+    var output bytes.Buffer
+    if _, err := RenderSVG(source, &output, Options{}); err != nil { t.Fatal(err) }
+    svg := output.String()
+    firstPath := strings.Index(svg, "<path")
+    textIndex := strings.Index(svg, "<text")
+    escapedText := strings.Index(svg, "A&amp;&lt;")
+    secondPath := strings.LastIndex(svg, "<path")
+    if firstPath < 0 || textIndex <= firstPath || secondPath <= textIndex || escapedText < textIndex {
+        t.Fatalf("SVG paint order or XML escaping is incorrect: %s", svg)
+    }
+    for _, expected := range []string{`font-family="Helvetica"`, `font-size="1000"`, `fill="#000000"`, `matrix(0.012000 0.000000 -0.000000 0.012000 10.000000 80.000000)`} {
+        if !strings.Contains(svg, expected) { t.Errorf("SVG text output missing %q: %s", expected, svg) }
+    }
+}
