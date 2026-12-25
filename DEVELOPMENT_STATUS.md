@@ -1,3 +1,12 @@
+## Increment 4033 — preserve tiny native cubic dash geometry (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the preceding main revision, including the Increment 4032 native-cubic zero-gap regression.
+- Code inspection found an absolute `1e-10` termination tolerance in `dashNativeSubpath`'s native-segment dash consumer. A valid cubic shorter than that threshold could be omitted entirely even when its segment length was above the caller's `1e-12` acceptance threshold.
+- Changed the consumer to process every positive remaining interval, stop only when floating-point addition cannot advance the current position, and avoid emitting zero-progress intervals.
+- Added `TestDashPathPreservesSubNanometerNativeCubic`, using a 5e-11-unit cubic under a much longer on interval. It asserts one retained native cubic and exact endpoints.
+- Production commit: `099376fb4899c6d9847418c94de0be5cc2696cb2`; regression commit: `653df3916aea019b90f06f40f67851d3fd81bac7`.
+- Validation pending for Increment 4033. Run gofmt, the focused tiny-cubic test, the Increment 4032 zero-gap test, and the full suite on latest main. The user's reported pass predates this production fix and regression.
+
 ## Increment 4032 — zero-length dash gaps on native cubic paths (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the preceding main revision, including the Increment 4030 odd-pattern/negative-phase render regression and Increment 4031 closed-cubic seam regression.
