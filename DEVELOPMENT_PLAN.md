@@ -3838,3 +3838,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The SVG assertions compare the two page text matrices: the linear basis must remain unchanged, while the second page's text origin must advance from the first page. The PDF assertions verify two independent page content streams retain A/B and page-local Helvetica resources.
 - This complements existing tests for page-local text/image resources: resource snapshots must not leak across pages, while the PostScript graphics state itself must continue across page delivery.
 - Validation: the user reports the full suite passed on the previous main revision. This newly added regression has not yet been run in a Go-enabled environment; run its focused test and the full suite before treating Increment 4023 as validated.
+
+
+## Increment 4024 — verify clipping-path continuity across showpage
+
+- Record the user's successful full-suite run on the preceding main revision.
+- Add `TestVectorBackendsPreserveClipAcrossShowPage` to exercise a clipping path established before `showpage` and consumed by a fill on the following page, without `gsave/grestore` or redefining the clip.
+- Verify SVG emits no paint/clip elements for the empty first page but retains and applies the clipping path to the second page. Verify PDF page 1 has no clipping operator while page 2's content stream contains the clip-path operators and fill.
+- This extends the cross-page state matrix beyond font, CTM, and text cursor to include the clipping path, while keeping page output and resources independently scoped.
+- Validation: the user-reported full-suite pass applies to the preceding revision. This new regression is committed but has not yet been run; run the focused test and full suite before treating Increment 4024 as verified.
