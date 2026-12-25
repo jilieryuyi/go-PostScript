@@ -4359,6 +4359,14 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
 			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
 		}, count: 8},
+		{name: "shared alpha object changes value", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, alphas: []pdfAlphaReference{{value: 128, object: 7}}},
+			{pageObject: 5, contentObject: 6, alphas: []pdfAlphaReference{{value: 64, object: 7}}},
+		}, count: 7, wantErr: true},
+		{name: "shared alpha object retains same value", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, alphas: []pdfAlphaReference{{value: 128, object: 7}}},
+			{pageObject: 5, contentObject: 6, alphas: []pdfAlphaReference{{value: 128, object: 7}}},
+		}, count: 7},
 		{name: "missing page object", resources: []pdfVectorPageResources{{contentObject: 3}}, count: 3, wantErr: true},
 	}
 	for _, test := range tests {
@@ -7136,6 +7144,32 @@ func TestBuildVectorPagesPDFFontAllocationIsDeterministicAcrossMapOrder(t *testi
 	}
 	if !bytes.Equal(first, second) {
 		t.Fatal("PDF output differs when equivalent font maps have different insertion order")
+	}
+}
+
+
+func TestBuildVectorPagesPDFReusesIdenticalAlphaStatesAcrossPages(t *testing.T) {
+	pages := []pdfVectorPage{
+		{content: []byte("/GS128 gs\n0 0 m\n1 1 l\nf\n")},
+		{content: []byte("/GS128 gs\n2 2 m\n3 3 l\nf\n")},
+		{content: []byte("/GS064 gs\n4 4 m\n5 5 l\nf\n")},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with shared alpha states: %v", err)
+	}
+	output := string(pdf)
+	if got := strings.Count(output, "/Type /ExtGState /ca 0.501961 /CA 0.501961"); got != 1 {
+		t.Fatalf("opaque alpha=128 graphics-state definitions = %d; want 1", got)
+	}
+	if got := strings.Count(output, "/Type /ExtGState /ca 0.250980 /CA 0.250980"); got != 1 {
+		t.Fatalf("alpha=64 graphics-state definitions = %d; want 1", got)
+	}
+	if got := strings.Count(output, "/GS128 "); got != 4 {
+		t.Fatalf("GS128 references = %d; want 4 (two page resources and two content uses)", got)
+	}
+	if got := strings.Count(output, "/GS064 "); got != 2 {
+		t.Fatalf("GS064 references = %d; want 2 (one page resource and one content use)", got)
 	}
 }
 
