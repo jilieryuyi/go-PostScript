@@ -1,3 +1,10 @@
+## Increment 3963 — early JPEG quality validation (2026-12-26)
+
+- `RenderJPEGPages` now rejects quality values outside [1, 100] before invoking `RenderPages`.
+- The public API returns `raster.ErrInvalidJPEGQuality` directly, preserving a stable `errors.Is` contract and avoiding unnecessary execution/allocation for invalid settings.
+- Added regression tests for quality 0 and 101 using malformed PS input to prove option validation happens first.
+- Local Go test execution is unavailable in this GitHub editing session; validation remains pending.
+
 ## Increment 3962 — multi-page PNG/JPEG conversion APIs (2026-12-26)
 
 - Added `RenderPNGPages` and `RenderJPEGPages`, each returning a byte slice per PostScript page and reusing the shared `RenderPages` execution/snapshot pipeline.
