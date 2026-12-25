@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
+	"github.com/jilieryuyi/go-PostScript/object"
 )
 
 func registerGraphicsOperators(registry *OperatorRegistry) error {
