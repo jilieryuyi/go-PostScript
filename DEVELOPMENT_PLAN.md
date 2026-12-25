@@ -1,3 +1,11 @@
+## Increment 4161 — honor DSC BeginBinary payload boundaries
+
+- Updated DSC metadata scanning to skip the exact byte count declared by `%%BeginBinary:`; binary payload lines that resemble DSC comments can no longer override page bounds or inject invalid metadata.
+- Preserved line-length protection and reject malformed, negative, or out-of-range binary lengths with `ErrInvalidDSC`.
+- Added regressions for fake BoundingBox/LanguageLevel comments inside binary data, metadata after the payload, and malformed byte counts.
+- Validation: user reported the complete Go suite passed on Increment 4160. This new increment has not been executed in the GitHub editing session; run gofmt, focused document tests, then the full suite.
+- Next: extend DSC data-section handling to `%%BeginData` (byte- and line-count forms), then continue DOS EPS preview-section validation.
+
 ## Increment 4160 — validate PDF path geometry rather than fill frequency
 
 - Fixed the Dore Tree PDF regression: PDF content streams are emitted uncompressed, but a single PDF fill operator can paint a compound path containing many subpaths. Requiring 100 fill operators incorrectly rejected valid vector output.

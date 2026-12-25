@@ -6,6 +6,7 @@ import (
 	"math"
 	"os"
 	"strings"
+	"strconv"
 	"testing"
 )
 
@@ -124,6 +125,34 @@ func TestRasterDimensionsRejectInvalidOptions(t *testing.T) {
 	}
 	if _, err := info.RasterDimensions(math.MaxFloat64, 0, 0); !errors.Is(err, ErrInvalidRasterOptions) {
 		t.Fatalf("overflow error = %v, want ErrInvalidRasterOptions", err)
+	}
+}
+
+func TestParseDSCIgnoresBeginBinaryPayload(t *testing.T) {
+	payload := []byte("%%BoundingBox: 900 900 999 999\n%%LanguageLevel: 99\n")
+	source := append([]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 80\n%%BeginBinary: "+strconv.Itoa(len(payload))+"\n"), payload...)
+	source = append(source, []byte("\n%%Title: after binary data\n")...)
+	info, err := Parse(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, ok := info.PageBounds(); !ok || got != (Box{0, 0, 100, 80}) {
+		t.Fatalf("PageBounds() = %+v, %v; binary payload must not override DSC bounds", got, ok)
+	}
+	if info.LanguageLevel != 0 {
+		t.Fatalf("LanguageLevel = %d; binary payload must not be parsed as DSC", info.LanguageLevel)
+	}
+	if info.Title != "after binary data" {
+		t.Fatalf("Title = %q, want metadata after binary payload", info.Title)
+	}
+}
+
+func TestParseDSCRejectsInvalidBeginBinaryLength(t *testing.T) {
+	for _, value := range []string{"-1", "not-a-number", "999"} {
+		source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BeginBinary: " + value + "\nabc")
+		if _, err := Parse(source); !errors.Is(err, ErrInvalidDSC) {
+			t.Errorf("Parse(BeginBinary %q) error = %v, want ErrInvalidDSC", value, err)
+		}
 	}
 }
 
