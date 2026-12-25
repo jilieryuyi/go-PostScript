@@ -33,10 +33,10 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 			id := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex)
 			output.WriteString("<defs>\n")
 			if clipIndex == 0 {
-				fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"nonzero\"/></clipPath>\n", id, clipData, rule)
+				fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, rule)
 			} else {
 				previous := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex-1)
-				fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"nonzero\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
+				fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
 			}
 			output.WriteString("</defs>\n")
 			clipID = id
