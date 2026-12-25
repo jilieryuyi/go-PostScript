@@ -3053,3 +3053,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Production PDF serialization is unchanged; the reported PDF already assigned `/Im1` to image object 6 while object 5 was a valid ExtGState.
 - **Validation:** source/test change committed to `main`; this GitHub editing session cannot execute Go commands. The user-reported full-suite failure is the pre-fix result; exact-HEAD runtime validation remains pending.
 - **Next:** user should rerun `go test ./... -json -timeout=300s`. After the regression passes, continue improving PDF stream/resource structural checks and real-file compatibility; do not treat fixed object numbering as a PDF requirement.
+
+
+## Increment 3970 — page-local PDF image and soft-mask references
+
+- Added a two-page vector-PDF serializer regression with one transparent image on page one and one opaque image on page two. Both pages intentionally use the local resource name `/Im1`, exercising name reuse without object-reference reuse.
+- The test resolves each Page object's `/Im1` reference, verifies that the image indirect objects differ, checks that only the transparent page image references a DeviceGray soft-mask object, and decodes both RGB streams plus the alpha stream to verify exact samples.
+- Also verifies the ExtGState dictionary is scoped to the first page only. This protects page-local resource dictionaries while object numbers are allocated globally across the PDF document.
+- **Validation:** regression committed to `main`; Go tests, gofmt, and vet cannot be executed through the GitHub API editing environment. No test pass is claimed for this HEAD.
+- **Next:** run the full Go suite on the exact HEAD, then extend PDF stream-length and page-resource checks to mixed text/vector/image pages and test output with an independent PDF reader when available.
