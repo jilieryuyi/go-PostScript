@@ -2148,3 +2148,98 @@ func TestBuildVectorPagesPDFRegistersPageLocalAlphaGraphicsStates(t *testing.T) 
 		t.Fatalf("expected page-local ExtGState dictionaries, got %d", strings.Count(string(pdf), "/ExtGState <<"))
 	}
 }
+
+
+func TestBuildVectorPagesPDFKeepsImageAndSoftMaskResourcesPageLocal(t *testing.T) {
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/GS128 gs\n/Im1 Do\n"),
+			images: []pdfImageResource{{
+				Name: "Im1", Width: 1, Height: 1,
+				RGB: []byte{255, 0, 0}, Alpha: []byte{128},
+			}},
+		},
+		{
+			content: []byte("/Im1 Do\n"),
+			images: []pdfImageResource{{
+				Name: "Im1", Width: 1, Height: 1,
+				RGB: []byte{0, 0, 255},
+			}},
+		},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+	imageReference := func(pageNumber int) int {
+		t.Helper()
+		body := objectBody(pageNumber)
+		const resource = "/XObject << /Im1 "
+		start := strings.Index(body, resource)
+		if start < 0 {
+			t.Fatalf("page object %d has no Im1 resource: %s", pageNumber, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(resource):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageNumber, err)
+		}
+		return number
+	}
+
+	firstImage := imageReference(3)
+	secondImage := imageReference(5)
+	if firstImage == secondImage {
+		t.Fatalf("both pages reference image object %d; want independent page-local XObjects", firstImage)
+	}
+	firstImageBody := objectBody(firstImage)
+	secondImageBody := objectBody(secondImage)
+	if !strings.Contains(firstImageBody, "/SMask ") {
+		t.Fatalf("transparent page image has no soft-mask reference: %s", firstImageBody)
+	}
+	if strings.Contains(secondImageBody, "/SMask ") {
+		t.Fatalf("opaque page image unexpectedly references a soft mask: %s", secondImageBody)
+	}
+	var maskObject int
+	if _, err := fmt.Sscanf(firstImageBody[strings.Index(firstImageBody, "/SMask "):], "/SMask %d 0 R", &maskObject); err != nil {
+		t.Fatalf("parse first page soft-mask reference: %v", err)
+	}
+	if !strings.Contains(objectBody(maskObject), "/ColorSpace /DeviceGray") {
+		t.Fatalf("first page soft-mask reference %d is not a grayscale image object", maskObject)
+	}
+
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 {
+		t.Fatalf("RGB image streams = %d; want 2", len(rgbStreams))
+	}
+	if !bytes.Equal(rgbStreams[0], []byte{255, 0, 0}) {
+		t.Fatalf("first page RGB data = %v; want red", rgbStreams[0])
+	}
+	if !bytes.Equal(rgbStreams[1], []byte{0, 0, 255}) {
+		t.Fatalf("second page RGB data = %v; want blue", rgbStreams[1])
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 1 || !bytes.Equal(maskStreams[0], []byte{128}) {
+		t.Fatalf("page-local soft-mask streams = %v; want one alpha sample [128]", maskStreams)
+	}
+	if got := strings.Count(objectBody(3), "/ExtGState <<"); got != 1 {
+		t.Fatalf("first page ExtGState dictionaries = %d; want 1", got)
+	}
+	if got := strings.Count(objectBody(5), "/ExtGState <<"); got != 0 {
+		t.Fatalf("second page unexpectedly has %d ExtGState dictionaries", got)
+	}
+}
