@@ -1,5 +1,11 @@
 package graphics
 
+import (
+	"strconv"
+	"strings"
+	"unicode/utf8"
+)
+
 // standardEncodingGlyphNames is the Adobe PostScript StandardEncoding vector.
 // Empty entries represent .notdef. Glyph names are kept separate from Unicode.
 var standardEncodingGlyphNames = [256]string{
