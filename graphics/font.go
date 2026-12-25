@@ -211,6 +211,22 @@ func Core14BaseFont(name string) (string, bool) {
 	}
 }
 
+// rasterGlyphCode resolves glyph names supported by the compact bitmap rasterizer.
+// Unicode-mappable glyphs outside its ASCII repertoire use '?' as a visual
+// placeholder while retaining their original names for vector/text extraction.
+func rasterGlyphCode(glyphName string) (byte, bool) {
+	if len(glyphName) == 1 && glyphName[0] >= 32 && glyphName[0] <= 126 {
+		return glyphName[0], true
+	}
+	if code, ok := StandardEncodingCode(glyphName); ok && code >= 32 && code <= 126 {
+		return code, true
+	}
+	if _, ok := GlyphNameUnicodeSequence(glyphName); ok {
+		return '?', true
+	}
+	return 0, false
+}
+
 // StringWidth returns the advance vector using Adobe Core 14 AFM metrics
 // for printable ASCII. Common Arial, Times New Roman, and Courier New names
 // use explicit Core 14 metric substitutions; other fonts/encodings are rejected.
@@ -228,22 +244,9 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 		if !ok {
 			return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to .notdef", ErrUnsupportedFontMetrics, f.Name, code)
 		}
-		// Single-character glyph names (for example A-Z and a-z) are
-		// themselves their ASCII character codes. Resolve these directly
-		// before consulting StandardEncoding: custom Encoding vectors may
-		// legally map an arbitrary source byte to one of these glyph names.
-		var glyphCode byte
-		if len(glyphName) == 1 && glyphName[0] >= 32 && glyphName[0] <= 126 {
-			glyphCode = glyphName[0]
-		} else {
-			var ok bool
-			glyphCode, ok = StandardEncodingCode(glyphName)
-			if !ok {
-				return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to unsupported glyph %q", ErrUnsupportedFontMetrics, f.Name, code, glyphName)
-			}
-		}
-		if glyphCode < 32 || glyphCode > 126 {
-			return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to non-ASCII glyph %q", ErrUnsupportedFontMetrics, f.Name, code, glyphName)
+		glyphCode, ok := rasterGlyphCode(glyphName)
+		if !ok {
+			return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to unsupported glyph %q", ErrUnsupportedFontMetrics, f.Name, code, glyphName)
 		}
 		advanceForGlyph := glyphAdvance(baseFont, glyphCode)
 		if advanceForGlyph <= 0 {
