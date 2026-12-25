@@ -10800,3 +10800,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt` and the focused renderer regression plus `go test ./... -json -timeout=300s` on an executable checkout.
 - **Validation:** test source committed to `main`; no Go runtime/worktree is available through the connected GitHub operations in this session. The user's preceding full-suite pass predates this newly added test and does not validate it.
 - **Status: TEST ADDED / RUNTIME VALIDATION PENDING.** This is a focused regression for the recently added multi-scalar ToUnicode serialization; no production behavior was changed.
+
+
+### Increment 3987 — end-to-end PDF multi-scalar glyph extraction
+- [x] Add a PS/EPS integration fixture that mutates Helvetica's Encoding to map byte 65 to Adobe glyph name `/f_f_i`.
+- [x] Exercise the full `RenderPDF` pipeline rather than only the PDF content/resource helper.
+- [x] Assert the PDF retains the custom Encoding Differences entry, a ToUnicode CMap mapping `<41>` to UTF-16 `0066 0066 0069`, and the original one-byte text-show operation.
+- [ ] Run `gofmt`, the focused integration test, and `go test ./... -json -timeout=300s` in an executable checkout.
+- **Validation:** regression test committed to `main`; no executable Go worktree is available through the connected GitHub operations. The user's earlier full-suite pass predates this test and does not validate it.
+- **Status: END-TO-END REGRESSION ADDED / RUNTIME VALIDATION PENDING.** Production code unchanged; this closes an integration-test gap between PostScript Encoding mutation, glyph-name Unicode resolution, and PDF ToUnicode serialization.
