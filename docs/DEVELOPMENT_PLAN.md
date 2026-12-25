@@ -11370,3 +11370,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** full-suite pass is user-reported; this session has no local Go execution result. No claim is made about independent execution or hosted CI.
 - **Commits:** `3ca99e393b90024b99fbd828dd27e9f7d4559b48` (XML token traversal), `54509a1cc3e6c77b3552b28ae6e4159f3e76087a` (fixture correction), `64c87910d52660433ba43e764cbbf8850bf98f5a` (record regression coverage).
 - **Next:** continue output-backend semantic validation with emphasis on PDF/SVG geometry and image-resource fidelity; use actual document-level assertions rather than file-header or substring-only checks.
+
+
+### Increment 4125 — report precise PDF image-resource reference mismatches (2026-12-26)
+- [x] Replace the final opaque `ErrInvalidOptions` in page-local `/XObject` validation with a diagnostic that identifies the page, image resource name, actual object number, whether the entry exists, and expected object number.
+- [x] Preserve strict validation and error wrapping; no malformed PDF is accepted and no resource checks are weakened.
+- [ ] Add a focused malformed-XObject regression and run the PDF resource tests plus `go test ./... -json -timeout=300s`.
+- **Validation:** source committed; this session did not execute Go tests. The previous full-suite pass remains user-reported and predates this diagnostic-only change.
+- **Commit:** `be7d73cade534727773652a77f500fd24fa1c33a`.
+- **Next:** add a regression that corrupts a generated page's XObject reference and asserts the diagnostic reports the exact resource mismatch; then continue PDF image soft-mask and vector geometry fidelity tests.
