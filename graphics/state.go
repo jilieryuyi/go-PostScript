@@ -539,10 +539,13 @@ func (s *State) drawJoin(bounds image.Rectangle, a, vertex, b Point) {
 }
 
 func (s *State) drawJoinDisk(bounds image.Rectangle, center Point, radius float64) {
-	left:=int(math.Max(float64(bounds.Min.X),math.Floor(center.X-radius)))
-	right:=int(math.Min(float64(bounds.Max.X-1),math.Ceil(center.X+radius)))
-	top:=int(math.Max(float64(bounds.Min.Y),math.Floor(center.Y-radius)))
-	bottom:=int(math.Min(float64(bounds.Max.Y-1),math.Ceil(center.Y+radius)))
+	minX,maxX:=center.X-radius,center.X+radius
+	minY,maxY:=center.Y-radius,center.Y+radius
+	if maxX<float64(bounds.Min.X)||minX>float64(bounds.Max.X-1)||maxY<float64(bounds.Min.Y)||minY>float64(bounds.Max.Y-1){return}
+	left:=int(math.Max(float64(bounds.Min.X),math.Floor(minX)))
+	right:=int(math.Min(float64(bounds.Max.X-1),math.Ceil(maxX)))
+	top:=int(math.Max(float64(bounds.Min.Y),math.Floor(minY)))
+	bottom:=int(math.Min(float64(bounds.Max.Y-1),math.Ceil(maxY)))
 	for y:=top;y<=bottom;y++ { for x:=left;x<=right;x++ {
 		px,py:=float64(x)+0.5,float64(y)+0.5
 		dx,dy:=px-center.X,py-center.Y
@@ -551,10 +554,13 @@ func (s *State) drawJoinDisk(bounds image.Rectangle, center Point, radius float6
 }
 
 func (s *State) fillJoinTriangle(bounds image.Rectangle,a,b,c Point) {
-	minX:=int(math.Max(float64(bounds.Min.X),math.Floor(math.Min(a.X,math.Min(b.X,c.X)))))
-	maxX:=int(math.Min(float64(bounds.Max.X-1),math.Ceil(math.Max(a.X,math.Max(b.X,c.X)))))
-	minY:=int(math.Max(float64(bounds.Min.Y),math.Floor(math.Min(a.Y,math.Min(b.Y,c.Y)))))
-	maxY:=int(math.Min(float64(bounds.Max.Y-1),math.Ceil(math.Max(a.Y,math.Max(b.Y,c.Y)))))
+	minXF,maxXF:=math.Min(a.X,math.Min(b.X,c.X)),math.Max(a.X,math.Max(b.X,c.X))
+	minYF,maxYF:=math.Min(a.Y,math.Min(b.Y,c.Y)),math.Max(a.Y,math.Max(b.Y,c.Y))
+	if maxXF<float64(bounds.Min.X)||minXF>float64(bounds.Max.X-1)||maxYF<float64(bounds.Min.Y)||minYF>float64(bounds.Max.Y-1){return}
+	minX:=int(math.Max(float64(bounds.Min.X),math.Floor(minXF)))
+	maxX:=int(math.Min(float64(bounds.Max.X-1),math.Ceil(maxXF)))
+	minY:=int(math.Max(float64(bounds.Min.Y),math.Floor(minYF)))
+	maxY:=int(math.Min(float64(bounds.Max.Y-1),math.Ceil(maxYF)))
 	orient:=func(p,q,r Point)float64{return (q.X-p.X)*(r.Y-p.Y)-(q.Y-p.Y)*(r.X-p.X)}
 	area:=orient(a,b,c);if math.Abs(area)<1e-12{return}
 	for y:=minY;y<=maxY;y++ {for x:=minX;x<=maxX;x++ {
