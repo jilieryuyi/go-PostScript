@@ -22,42 +22,205 @@ func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, e
 	if writer == nil {
 		return document.Info{}, fmt.Errorf("render: nil PDF writer")
 	}
-	pages, info, err := RenderPages(data, options)
+	pageBounds, info, ok := documentBounds(data)
+	if !ok {
+		return info, ErrMissingPageBounds
+	}
+	var pages []pdfVectorPage
+	surface, info, state, err := renderWithPageDelivery(data, options, func(state *graphics.State) error {
+		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
+			return fmt.Errorf("render: showpage has no graphics surface")
+		}
+		events := orderedPaintEvents(state)
+		pages = append(pages, pdfVectorPage{events: events})
+		state.ResetPaintOperations()
+		state.Surface().Fill(color.Transparent)
+		return nil
+	})
 	if err != nil {
 		return info, err
 	}
-	page, ok := info.PageBounds()
-	if !ok || page.Width() <= 0 || page.Height() <= 0 {
-		return info, ErrMissingPageBounds
+	if surface == nil || surface.RGBA() == nil || state == nil {
+		return info, ErrInvalidOptions
 	}
-	if len(pages) == 1 {
-		// Keep the established native-vector path for ordinary single-page files.
-		surface, _, state, renderErr := renderWithState(data, options)
-		if renderErr != nil {
-			return info, renderErr
-		}
-		pixelBounds := surface.Bounds()
-		if pixelBounds.Empty() {
-			return info, ErrInvalidOptions
-		}
-		content, fonts, images, contentErr := pdfContentOrderedWithImages(orderedPaintEvents(state), float64(pixelBounds.Dx()), float64(pixelBounds.Dy()), page.Width(), page.Height())
+	finalEvents := orderedPaintEvents(state)
+	if len(pages) == 0 || hasVisiblePixels(surface) || len(finalEvents) > 0 {
+		pages = append(pages, pdfVectorPage{events: finalEvents})
+	}
+	pixelBounds := surface.Bounds()
+	if pixelBounds.Empty() {
+		return info, ErrInvalidOptions
+	}
+	for index := range pages {
+		content, fonts, images, contentErr := pdfContentOrderedWithImages(
+			pages[index].events,
+			float64(pixelBounds.Dx()), float64(pixelBounds.Dy()),
+			pageBounds.Width(), pageBounds.Height(),
+		)
 		if contentErr != nil {
 			return info, contentErr
 		}
-		pdf := buildPDFWithFontResources(content, page.Width(), page.Height(), fonts, images)
-		if _, err := io.Copy(writer, bytes.NewReader(pdf)); err != nil {
-			return info, fmt.Errorf("render: write PDF: %w", err)
-		}
-		return info, nil
+		pages[index].content = content
+		pages[index].fonts = fonts
+		pages[index].images = images
 	}
-	pdf, err := buildRasterPagesPDF(pages, page.Width(), page.Height())
+	pdf, err := buildVectorPagesPDF(pages, pageBounds.Width(), pageBounds.Height())
 	if err != nil {
 		return info, err
 	}
 	if _, err := io.Copy(writer, bytes.NewReader(pdf)); err != nil {
 		return info, fmt.Errorf("render: write PDF: %w", err)
 	}
+	info.Pages = len(pages)
 	return info, nil
+}
+
+func documentBounds(data []byte) (document.PageBounds, document.Info, bool) {
+	info, _, err := document.LoadProgram(data)
+	if err != nil {
+		return document.PageBounds{}, info, false
+	}
+	bounds, ok := info.PageBounds()
+	if !ok || !finite(bounds.LLX, bounds.LLY, bounds.URX, bounds.URY) || bounds.Width() <= 0 || bounds.Height() <= 0 {
+		return document.PageBounds{}, info, false
+	}
+	return bounds, info, true
+}
+
+type pdfVectorPage struct {
+	events []paintEvent
+	content []byte
+	fonts map[string]pdfFontResource
+	images []pdfImageResource
+}
+
+func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, error) {
+	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 {
+		return nil, ErrInvalidOptions
+	}
+	type pageResources struct {
+		fonts []struct { name string; object int }
+		images []pdfImageResource
+		contentObject int
+		pageObject int
+	}
+	resources := make([]pageResources, len(pages))
+	nextObject := 3 + 2*len(pages)
+	for pageIndex, page := range pages {
+		resources[pageIndex].pageObject = 3 + 2*pageIndex
+		resources[pageIndex].contentObject = 4 + 2*pageIndex
+		fontNames := make([]string, 0, len(page.fonts))
+		for name := range page.fonts { fontNames = append(fontNames, name) }
+		sort.Strings(fontNames)
+		for _, name := range fontNames {
+			font := page.fonts[name]
+			fontObject := nextObject
+			nextObject++
+			if len(font.ToUnicode) > 0 {
+				font.ToUnicodeObjectNumber = nextObject
+				nextObject++
+			}
+			page.fonts[name] = font
+			resources[pageIndex].fonts = append(resources[pageIndex].fonts, struct { name string; object int }{name, fontObject})
+		}
+		resources[pageIndex].images = append([]pdfImageResource(nil), page.images...)
+		for imageIndex := range resources[pageIndex].images {
+			image := &resources[pageIndex].images[imageIndex]
+			image.ObjectNumber = nextObject
+			nextObject++
+			if len(image.Alpha) > 0 {
+				image.SoftMaskObjectNumber = nextObject
+				nextObject++
+			}
+		}
+	}
+	objectCount := nextObject - 1
+	var output bytes.Buffer
+	output.WriteString("%PDF-1.4\n%\\xe2\\xe3\\xcf\\xd3\n")
+	offsets := make([]int, objectCount+1)
+	writeObject := func(number int, body []byte) {
+		offsets[number] = output.Len()
+		fmt.Fprintf(&output, "%d 0 obj\n", number)
+		output.Write(body)
+		output.WriteString("\nendobj\n")
+	}
+	writeObject(1, []byte("<< /Type /Catalog /Pages 2 0 R >>"))
+	var kids strings.Builder
+	kids.WriteByte('[')
+	for _, resource := range resources { fmt.Fprintf(&kids, " %d 0 R", resource.pageObject) }
+	kids.WriteString(" ]")
+	writeObject(2, []byte(fmt.Sprintf("<< /Type /Pages /Kids %s /Count %d >>", kids.String(), len(pages))))
+	for index, page := range pages {
+		var pageResources strings.Builder
+		if len(resources[index].fonts) > 0 {
+			pageResources.WriteString(" /Font <<")
+			for _, font := range resources[index].fonts { fmt.Fprintf(&pageResources, " /%s %d 0 R", font.name, font.object) }
+			pageResources.WriteString(" >>")
+		}
+		if len(resources[index].images) > 0 {
+			pageResources.WriteString(" /XObject <<")
+			for _, image := range resources[index].images { fmt.Fprintf(&pageResources, " /%s %d 0 R", image.Name, image.ObjectNumber) }
+			pageResources.WriteString(" >>")
+		}
+		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources <<%s >> /Contents %d 0 R >>", width, height, pageResources.String(), resources[index].contentObject)
+		writeObject(resources[index].pageObject, []byte(pageObject))
+		var stream bytes.Buffer
+		fmt.Fprintf(&stream, "<< /Length %d >>\nstream\n", len(page.content))
+		stream.Write(page.content)
+		stream.WriteString("\nendstream")
+		writeObject(resources[index].contentObject, stream.Bytes())
+	}
+	for index, page := range pages {
+		for fontIndex, fontRef := range resources[index].fonts {
+			font := page.fonts[fontRef.name]
+			encoding := "/Encoding /StandardEncoding"
+			if font.EncodingSet {
+				encoding = fmt.Sprintf("/Encoding << /Type /Encoding /BaseEncoding /StandardEncoding /Differences %s >>", pdfDifferences(font.Encoding))
+			}
+			body := fmt.Sprintf("<< /Type /Font /Subtype /Type1 /BaseFont /%s %s", font.BaseFont, encoding)
+			if font.ToUnicodeObjectNumber != 0 {
+				body = strings.TrimSuffix(body, " >>") + fmt.Sprintf(" /ToUnicode %d 0 R >>", font.ToUnicodeObjectNumber)
+			}
+			writeObject(fontRef.object, []byte(body))
+			if font.ToUnicodeObjectNumber != 0 {
+				var cmap bytes.Buffer
+				fmt.Fprintf(&cmap, "<< /Length %d >>\nstream\n", len(font.ToUnicode))
+				cmap.Write(font.ToUnicode)
+				cmap.WriteString("\nendstream")
+				writeObject(font.ToUnicodeObjectNumber, cmap.Bytes())
+			}
+			_ = fontIndex
+		}
+		for _, image := range resources[index].images {
+			var compressed bytes.Buffer
+			compressor := zlib.NewWriter(&compressed)
+			if _, err := compressor.Write(image.RGB); err != nil { return nil, fmt.Errorf("render: compress PDF image: %w", err) }
+			if err := compressor.Close(); err != nil { return nil, fmt.Errorf("render: finish PDF image: %w", err) }
+			var imageObject bytes.Buffer
+			mask := ""
+			if image.SoftMaskObjectNumber != 0 { mask = fmt.Sprintf(" /SMask %d 0 R", image.SoftMaskObjectNumber) }
+			fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>\nstream\n", image.Width, image.Height, compressed.Len(), mask)
+			imageObject.Write(compressed.Bytes())
+			imageObject.WriteString("\nendstream")
+			writeObject(image.ObjectNumber, imageObject.Bytes())
+			if image.SoftMaskObjectNumber != 0 {
+				var alphaCompressed bytes.Buffer
+				alphaWriter := zlib.NewWriter(&alphaCompressed)
+				if _, err := alphaWriter.Write(image.Alpha); err != nil { return nil, fmt.Errorf("render: compress PDF alpha: %w", err) }
+				if err := alphaWriter.Close(); err != nil { return nil, fmt.Errorf("render: finish PDF alpha: %w", err) }
+				var maskObject bytes.Buffer
+				fmt.Fprintf(&maskObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n", image.Width, image.Height, alphaCompressed.Len())
+				maskObject.Write(alphaCompressed.Bytes())
+				maskObject.WriteString("\nendstream")
+				writeObject(image.SoftMaskObjectNumber, maskObject.Bytes())
+			}
+		}
+	}
+	xrefOffset := output.Len()
+	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
+	for number := 1; number <= objectCount; number++ { fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number]) }
+	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
+	return output.Bytes(), nil
 }
 
 type pdfRasterPage struct {
