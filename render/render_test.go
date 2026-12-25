@@ -8420,6 +8420,87 @@ func BenchmarkBuildRasterPagesPDFMultiPage(b *testing.B) {
 	}
 }
 
+func TestBuildVectorPagesPDFSharesFontImageAndSoftMaskAcrossPages(t *testing.T) {
+	cmap := []byte("begincmap\nendcmap")
+	makePage := func(fontName, imageName string) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte("q\nBT /" + fontName + " 12 Tf <0041> Tj ET\n/" + imageName + " Do\nQ\n"),
+			fonts: map[string]pdfFontResource{
+				fontName: {BaseFont: "Helvetica", ToUnicode: append([]byte(nil), cmap...)},
+			},
+			images: []pdfImageResource{{
+				Name: imageName, Width: 1, Height: 1,
+				RGB: []byte{200, 40, 20}, Alpha: []byte{128},
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		}
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		makePage("F1", "Im1"),
+		makePage("F2", "Im2"),
+	}, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with shared font, image, and soft mask: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	resourceObject := func(pageObject int, category, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/" + category + " << /" + name + " "
+		start := strings.Index(body, prefix)
+		if start < 0 {
+			t.Fatalf("page object %d has no %s resource %s: %s", pageObject, category, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d %s resource %s reference: %v", pageObject, category, name, err)
+		}
+		return number
+	}
+	font1, font2 := resourceObject(3, "Font", "F1"), resourceObject(5, "Font", "F2")
+	image1, image2 := resourceObject(3, "XObject", "Im1"), resourceObject(5, "XObject", "Im2")
+	if font1 != font2 {
+		t.Fatalf("identical page fonts reference objects %d and %d; want one shared font object", font1, font2)
+	}
+	if image1 != image2 {
+		t.Fatalf("identical page images reference objects %d and %d; want one shared image object", image1, image2)
+	}
+	if got := strings.Count(string(pdf), "/Type /Font"); got != 1 {
+		t.Fatalf("font object definitions = %d; want 1", got)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 2 {
+		t.Fatalf("image plus soft-mask XObject definitions = %d; want 2", got)
+	}
+	if got := strings.Count(string(pdf), "begincmap"); got != 1 {
+		t.Fatalf("ToUnicode CMap streams = %d; want 1", got)
+	}
+	imageBody := objectBody(image1)
+	var softMask int
+	if _, err := fmt.Sscanf(imageBody[strings.Index(imageBody, "/SMask "):], "/SMask %d 0 R", &softMask); err != nil || softMask <= 0 {
+		t.Fatalf("shared image has invalid soft-mask reference: %v; object: %s", err, imageBody)
+	}
+	if got := objectBody(softMask); !strings.Contains(got, "/ColorSpace /DeviceGray") {
+		t.Fatalf("shared soft mask object %d is not a DeviceGray image: %s", softMask, got)
+	}
+	if !strings.Contains(objectBody(4), "/F1 ") || !strings.Contains(objectBody(4), "/Im1 Do") ||
+		!strings.Contains(objectBody(6), "/F2 ") || !strings.Contains(objectBody(6), "/Im2 Do") {
+		t.Fatal("page content streams do not retain their page-local resource names")
+	}
+}
+
 func TestBuildVectorPagesPDFReusesIdenticalFontResourcesAcrossPages(t *testing.T) {
 	cmap := []byte("begincmap\nendcmap")
 	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
