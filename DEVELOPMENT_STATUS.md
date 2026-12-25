@@ -196,3 +196,11 @@
 - Added grouped regression coverage for all eight faces in the existing graphics test file.
 - **Validation:** user reports `go test ./... -json -timeout=300s` passed on the preceding revision. This increment has not yet been run locally.
 - **Next:** implement encoding-aware glyph lookup and then text-show operators with observable text output.
+
+
+## Increment 3897 — VM source-level AFM integration coverage (2026-12-25)
+
+- Added a source-driven integration test for all eight Helvetica/Times faces. Each case parses and executes `findfont`, `scalefont`, `setfont`, and `stringwidth`, then checks the exact AFM advance and zero vertical advance.
+- Kept the cases in the existing `vm/graphics_operator_test.go`; no new test file was created.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed on the preceding revision. The new integration test has not yet been executed in this environment.
+- **Next:** use the verified AFM metrics in an actual text-show/render pipeline; keep SVG, PDF, and raster output behavior explicit rather than treating width calculation as rendered text.
