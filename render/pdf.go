@@ -801,11 +801,69 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		return body, nil
 	}
 	catalog, err := objectBody(1)
-	if err != nil || !containsPDFTokens(catalog, []byte("/Type /Catalog")) || !containsPDFTokens(catalog, []byte("/Pages 2 0 R")) {
+	if err != nil || countPDFTokens(catalog, []byte("/Type")) != 1 ||
+		!containsPDFTokens(catalog, []byte("/Type /Catalog")) ||
+		countPDFTokens(catalog, []byte("/Pages")) != 1 ||
+		!containsPDFTokens(catalog, []byte("/Pages 2 0 R")) {
 		return ErrInvalidOptions
 	}
 	pageTree, err := objectBody(2)
-	if err != nil || !containsPDFTokens(pageTree, []byte("/Type /Pages")) {
+	if err != nil || countPDFTokens(pageTree, []byte("/Type")) != 1 ||
+		!containsPDFTokens(pageTree, []byte("/Type /Pages")) ||
+		countPDFTokens(pageTree, []byte("/Kids")) != 1 ||
+		countPDFTokens(pageTree, []byte("/Count")) != 1 {
+		return ErrInvalidOptions
+	}
+	// The page tree is authoritative: its /Kids array must enumerate every
+	// declared page exactly once and in the same order as the page resources.
+	kidsIndex := findPDFToken(pageTree, []byte("/Kids"))
+	if kidsIndex < 0 {
+		return ErrInvalidOptions
+	}
+	kidsStart := kidsIndex + len("/Kids")
+	for kidsStart < len(pageTree) && isPDFDelimiter(pageTree[kidsStart]) &&
+		(pageTree[kidsStart] == ' ' || pageTree[kidsStart] == '\\t' ||
+			pageTree[kidsStart] == '\\r' || pageTree[kidsStart] == '\\n') {
+		kidsStart++
+	}
+	if kidsStart >= len(pageTree) || pageTree[kidsStart] != '[' {
+		return ErrInvalidOptions
+	}
+	kidsEnd := bytes.IndexByte(pageTree[kidsStart+1:], ']')
+	if kidsEnd < 0 {
+		return ErrInvalidOptions
+	}
+	kidsFields := strings.Fields(string(pageTree[kidsStart+1 : kidsStart+1+kidsEnd]))
+	if len(kidsFields) != len(resources)*3 {
+		return ErrInvalidOptions
+	}
+	seenPageObjects := make(map[int]struct{}, len(resources))
+	for index, page := range resources {
+		objectNumber, parseErr := strconv.Atoi(kidsFields[index*3])
+		if parseErr != nil || objectNumber != page.pageObject ||
+			kidsFields[index*3+1] != "0" || kidsFields[index*3+2] != "R" {
+			return ErrInvalidOptions
+		}
+		if _, exists := seenPageObjects[objectNumber]; exists {
+			return ErrInvalidOptions
+		}
+		seenPageObjects[objectNumber] = struct{}{}
+	}
+	countIndex := findPDFToken(pageTree, []byte("/Count"))
+	if countIndex < 0 {
+		return ErrInvalidOptions
+	}
+	countStart := countIndex + len("/Count")
+	for countStart < len(pageTree) && (pageTree[countStart] == ' ' || pageTree[countStart] == '\\t' ||
+		pageTree[countStart] == '\\r' || pageTree[countStart] == '\\n') {
+		countStart++
+	}
+	countEnd := countStart
+	for countEnd < len(pageTree) && pageTree[countEnd] >= '0' && pageTree[countEnd] <= '9' {
+		countEnd++
+	}
+	pageCount, parseErr := strconv.Atoi(string(pageTree[countStart:countEnd]))
+	if parseErr != nil || pageCount != len(resources) {
 		return ErrInvalidOptions
 	}
 	// Object numbers may be shared by pages only when they represent the
@@ -1052,7 +1110,10 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			imageNames[image.Name] = struct{}{}
 		}
 		body, err := objectBody(page.pageObject)
-		if err != nil || !containsPDFTokens(body, []byte("/Type /Page")) ||
+		if err != nil || countPDFTokens(body, []byte("/Type")) != 1 ||
+			!containsPDFTokens(body, []byte("/Type /Page")) ||
+			countPDFTokens(body, []byte("/Parent")) != 1 ||
+			!containsPDFTokens(body, []byte("/Parent 2 0 R")) ||
 			countPDFTokens(body, []byte("/Contents")) != 1 ||
 			countPDFTokens(body, []byte("/Resources")) != 1 ||
 			countPDFTokens(body, []byte("/Font")) != boolPDFTokenCount(len(page.fonts) > 0) ||
