@@ -5611,3 +5611,33 @@ func TestPDFImagePixelsDigestMatchesSerializedSamples(t *testing.T) {
 		t.Fatalf("streamed pixel digest = %x; serialized sample digest = %x", got, want)
 	}
 }
+
+
+func TestPDFRasterPixelSamplesAllocatesAlphaOnlyWhenNeeded(t *testing.T) {
+	opaque := image.NewRGBA(image.Rect(3, 4, 5, 6))
+	opaque.SetRGBA(3, 4, color.RGBA{R: 10, G: 20, B: 30, A: 255})
+	opaque.SetRGBA(4, 4, color.RGBA{R: 40, G: 50, B: 60, A: 255})
+	opaque.SetRGBA(3, 5, color.RGBA{R: 70, G: 80, B: 90, A: 255})
+	opaque.SetRGBA(4, 5, color.RGBA{R: 100, G: 110, B: 120, A: 255})
+	rgb, alpha, err := pdfRasterPixelSamples(opaque)
+	if err != nil {
+		t.Fatalf("encode opaque raster samples: %v", err)
+	}
+	if alpha != nil {
+		t.Fatalf("opaque raster allocated alpha samples: %v", alpha)
+	}
+	if got, want := rgb, []byte{10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120}; !bytes.Equal(got, want) {
+		t.Fatalf("opaque RGB samples = %v; want %v", got, want)
+	}
+
+	transparent := image.NewRGBA(image.Rect(2, 2, 4, 3))
+	transparent.SetRGBA(2, 2, color.RGBA{R: 255, A: 255})
+	transparent.SetRGBA(3, 2, color.RGBA{B: 255, A: 128})
+	_, alpha, err = pdfRasterPixelSamples(transparent)
+	if err != nil {
+		t.Fatalf("encode transparent raster samples: %v", err)
+	}
+	if got, want := alpha, []byte{255, 128}; !bytes.Equal(got, want) {
+		t.Fatalf("transparent alpha samples = %v; want %v", got, want)
+	}
+}
