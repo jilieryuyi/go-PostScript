@@ -2938,3 +2938,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Scope:** snapshots currently share the document's single DSC page bounds and are raster-only. Blank trailing content after a final `showpage` is not inferred as an additional page. Multi-page SVG/PDF output, per-page geometry, and page selection remain open.
 - **Validation:** GitHub Actions Go CI was queued for source HEAD `62374bf08cd2ba922cc025bb135c4882146f55e6`; no result is available at this checkpoint. The user-reported local full-suite pass predates this increment.
 - **Next:** verify CI/gofmt, then add multipage PDF page-tree integration using the same delivered-page boundaries and tests for independent page content streams.
+
+
+## Increment 3963 — multi-page PDF serialization
+
+- Updated `RenderPDF` to use VM `showpage` page snapshots. Single-page output retains the existing native vector/text/image serializer; documents producing multiple pages now emit one PDF Page object and one page content stream per captured raster page.
+- Added a raster-page PDF serializer with independent image XObjects per page, per-page MediaBox/Resources/Contents references, a correct Pages Kids/Count tree, xref offsets, and alpha soft masks where needed.
+- `RenderPages` now reports the actual rendered page count in `document.Info.Pages`, rather than leaving an absent/stale DSC count in the returned metadata.
+- Added regression tests for two-page page-tree entries, distinct page image resources, valid trailer markers, alpha soft masks, and returned page metadata.
+- **Scope:** multi-page PDF pages are currently raster snapshots; the single-page native vector path remains intact. A single DSC bounding box is shared by all pages. Per-page DSC geometry, vector-preserving multi-page PDF, and page selection remain open.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passing before this increment. GitHub Actions for this revision has been triggered; its completion must be checked before claiming the new changes pass.
+- **Next:** verify the CI result and add PDF structural/xref checks for multipage output, then move on to multi-page PNG/JPEG file output and per-page geometry.
