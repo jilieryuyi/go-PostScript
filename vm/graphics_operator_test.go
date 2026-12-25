@@ -1,0 +1,75 @@
+package vm
+
+import (
+	"errors"
+	"image/color"
+	"testing"
+
+	"github.com/jilieryuyi/go-PostScript/graphics"
+	"github.com/jilieryuyi/go-PostScript/object"
+	"github.com/jilieryuyi/go-PostScript/parser"
+	"github.com/jilieryuyi/go-PostScript/raster"
+)
+
+func TestGraphicsOperatorsRenderFilledRectangle(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("newpath 2 2 moveto 9 2 lineto 9 9 lineto 2 9 lineto closepath 1 0 0 setrgbcolor fill"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("operand stack has %d values", context.OperandStack.Len()) }
+	if got := surface.RGBA().RGBAAt(5, 5); got != (color.RGBA{R:255,A:255}) {
+		t.Fatalf("filled pixel = %+v; want opaque red", got)
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got.A != 0 {
+		t.Fatalf("outside pixel = %+v; want transparent", got)
+	}
+}
+
+func TestGraphicsOperatorsStrokeAndValidateOperands(t *testing.T) {
+	surface, err := raster.NewSurface(10, 10)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	registry := NewStandardOperatorRegistry()
+	for _, value := range []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	} { if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) } }
+	if err := registry.Execute("moveto", context); err != nil { t.Fatal(err) }
+	for _, value := range []object.Object{
+		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	} { if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) } }
+	if err := registry.Execute("lineto", context); err != nil { t.Fatal(err) }
+	if err := registry.Execute("stroke", context); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(4, 2); got.A != 255 { t.Fatalf("stroke pixel = %+v; want opaque", got) }
+
+	bad, _ := NewExecutionContext(8, 4, 50)
+	_ = bad.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString([]byte("x"))})
+	_ = bad.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+	if err := registry.Execute("moveto", bad); !errors.Is(err, ErrTypeCheck) {
+		t.Fatalf("moveto type error = %v; want typecheck", err)
+	}
+	if bad.OperandStack.Len() != 2 { t.Fatalf("failed moveto consumed operands: %d", bad.OperandStack.Len()) }
+	if err := registry.Execute("newpath", bad); err == nil { t.Fatal("newpath succeeded without graphics state") }
+}
+
+func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, name := range []string{"newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setlinewidth"} {
+		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
+	}
+}
