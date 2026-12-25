@@ -3,7 +3,7 @@
 - Inspected the shared native-curve dash splitter and identified the closed-path seam as a boundary requiring direct coverage.
 - Added `TestDashPathJoinsNativeRunsAcrossClosedCubicSeam` in `graphics/state_test.go`. The constructed closed cubic has a dash phase that leaves the start and end inside an on interval; the test checks that the two seam portions become one run, with the closing line followed by the initial cubic.
 - No production code change was made: the test targets the existing seam-join behavior in `dashNativeSubpath`.
-- Test commit: `75fa3c4c3e282abd262bb974b97e8a0b6d802d6f`.
+- Test commits: `75fa3c4c3e282abd262bb974b97e8a0b6d802d6f` (initial regression) and `a95aa9f81fd74ccb3e28887dfb2a03f2929d3097` (floating-point endpoint tolerance).
 - Validation pending. The user's reported full-suite pass was before this regression was added; this environment has not executed Go tests. Run gofmt, the focused graphics test, the earlier Increment 4030 render test, and the full suite.
 
 ## Increment 4030 — odd dash patterns and negative phase on cubic paths (2026-12-26)
