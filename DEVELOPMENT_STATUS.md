@@ -3,7 +3,7 @@
 ## Latest implementation increment — 3872 (2026-12-25)
 
 - Updated raster dash traversal to measure segment distance in the user space active when Stroke is executed. Each device-space path vector is mapped through a scale-normalized inverse linear CTM for dash progression, while generated dash endpoints remain in device space. The normalized determinant test preserves well-conditioned small uniform scales.
-- Added regression tests for nonuniform x scaling and a sheared CTM in the existing `graphics/state_test.go`.
+- Added regression tests for nonuniform x scaling, a sheared CTM, and a small but well-conditioned uniform CTM scale in the existing `graphics/state_test.go`.
 - Preserved existing behavior for odd dash arrays, phase wrapping/restart per subpath, zero-length entries/gaps, and closed-path seam handling.
 - Known limitation: singular or near-singular CTMs fall back to device-space dash lengths. SVG/PDF still serialize raw dash values against device-space path geometry; transform-aware vector dash output remains open.
 - Validation pending for Increment 3872. The user reported `go test ./... -json -timeout=300s` passed on HEAD `bfca522e` immediately before this increment; do not extend that result to the new commits.
