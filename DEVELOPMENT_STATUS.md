@@ -1510,3 +1510,13 @@ The initial inventory note overstated the object package production-file count. 
 - User's latest full-suite report contained only two failures; both identified issues were test fixture setup/typing errors.
 - Commits: `9db8e41e11271332b5b57e4b0872d4d3384c47cc`, `3edafdcae2636bcf616416aac91a31e518a0facd`.
 - Go tests and gofmt were not run in this environment.
+
+
+## Increment 3837 — raster geometry foundation
+- Added document.RasterSize and Info.RasterDimensions for point-to-pixel sizing using DSC BoundingBox/HiResBoundingBox.
+- Default resolution is 72 DPI; explicit DPI, exact output dimensions, and aspect-ratio-preserving single-dimension overrides are supported.
+- Invalid options, missing required bounds, degenerate page rectangles, non-finite values, and integer overflow return a stable sentinel error.
+- Added table-driven tests in the existing document/document_test.go; no new test file.
+- Source/test commits: 9f9f21f37c1d5f34fd6571fb404604b38e3a4b75, adc6a14e4c05a9acd1f8e7fca04bc1922992f295, 0963f2bf9761ebb6b65d1a1c88427e4cad519388, eae7b45818b4c8442d78bc03a177e33cf693fb5d.
+- **Validation:** user-reported go test ./... -json -timeout=300s passed before this increment. This session cannot execute Go commands, so the new tests and gofmt remain pending on the updated main revision.
+- **Output status remains:** PNG TODO; JPEG TODO; PDF TODO; SVG TODO. This helper is geometry infrastructure, not a renderer or converter.
