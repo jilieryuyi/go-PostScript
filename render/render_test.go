@@ -7903,3 +7903,17 @@ func TestBuildVectorPagesPDFReusesIdenticalAlphaStatesAcrossPages(t *testing.T) 
 	}
 }
 
+
+
+// TestValidatePDFResourceObjectTypesReportsValidationStage keeps the
+// diagnostic wrapper observable: callers must be able to distinguish the
+// validator's rejection phase from the outer PDF serialization error.
+func TestValidatePDFResourceObjectTypesReportsValidationStage(t *testing.T) {
+	err := validatePDFResourceObjectTypes(nil, nil, nil, 0)
+	if err == nil {
+		t.Fatal("expected invalid PDF object table to be rejected")
+	}
+	if !strings.Contains(err.Error(), `PDF resource validation stage "initial PDF object table validation"`) {
+		t.Fatalf("validation error lacks its stage context: %v", err)
+	}
+}
