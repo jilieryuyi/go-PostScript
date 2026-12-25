@@ -1,3 +1,11 @@
+## Increment 4043 — avoid repeated PDF image sample allocations (2026-12-26)
+
+- PDF image deduplication now fingerprints source RGBA pixels before allocating output RGB/alpha buffers.
+- Only the first occurrence of a unique page-local image payload allocates and serializes full-size samples; repeated paints reuse the resource without those buffers.
+- RGB and alpha streams are hashed independently, then combined with fixed-width dimensions and alpha-presence metadata.
+- Added TestPDFImagePixelsDigestMatchesSerializedSamples, covering transparent pixels and non-zero image bounds.
+- User-reported full-suite baseline on parent HEAD f1321a434c478ddcdcb2743ba3508c7c770b3929 passed; this increment remains unverified until gofmt and tests run.
+
 ## Increment 4042 — unambiguous PDF image fingerprints (2026-12-26)
 
 - Extracted PDF image fingerprinting into pdfImageResourceDigest.
