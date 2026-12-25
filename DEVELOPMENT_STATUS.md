@@ -1343,3 +1343,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added readhexstring empty/odd-nibble/invalid-access cases; readstring zero-length/partial-EOF cases; readline CRLF/bare-CR/full-buffer/closed-file cases.
 - Tests are grouped in `vm/vm_test.go`; no new test file.
 - Scanner/BOS, general read/write/close/flush, and remaining control-flow/math/random paths remain open. No Go execution claimed. CI ignored.
+
+
+## Increment 3816 — VM scanner/BOS/token tests added
+- Added scanner nil/closed/empty/comment/token/EOF/malformed cases, parseOneTokenSource boundaries, binary-frame classification, BOS invalid/truncated cases, and operatorFileToken operand/stack/success cases.
+- Tests remain grouped in `vm/vm_test.go`.
+- Valid BOS decoding and remaining file/control-flow/math/random operator branches remain open. No Go execution claimed. CI ignored.

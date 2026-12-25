@@ -92587,3 +92587,138 @@ func TestReadStringHexStringAndReadLineOperatorBoundaries(t *testing.T) {
 		}
 	})
 }
+
+
+func TestFileTokenScannerEOFCommentAndMalformedBoundaries(t *testing.T) {
+	if _, _, err := scanFileToken(nil); err == nil {
+		t.Fatal("scanFileToken accepted nil file")
+	}
+	closed, _ := object.NewFile(bytes.NewReader(nil), nil, nil, object.FileReadOnly)
+	_ = closed.Close()
+	if _, _, err := scanFileToken(closed); err == nil {
+		t.Fatal("scanFileToken accepted closed file")
+	}
+
+	for _, tc := range []struct {
+		name string
+		data string
+		want bool
+	}{
+		{name: "empty", data: "", want: false},
+		{name: "whitespace", data: " \t\r\n", want: false},
+		{name: "comment", data: "% comment only\n", want: false},
+		{name: "token trailing whitespace", data: "42 ", want: true},
+		{name: "token terminated by EOF", data: "42", want: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			file, _ := object.NewFile(bytes.NewReader([]byte(tc.data)), nil, nil, object.FileReadOnly)
+			value, found, err := scanFileToken(file)
+			if err != nil || found != tc.want {
+				t.Fatalf("scanFileToken(%q) = %#v, %v, %v; want found=%v", tc.data, value, found, err, tc.want)
+			}
+			if found && value.Kind != object.IntegerKind {
+				t.Fatalf("scanFileToken(%q) kind = %s; want integer", tc.data, value.Kind)
+			}
+		})
+	}
+
+	incomplete, _ := object.NewFile(bytes.NewReader([]byte("{ 1")), nil, nil, object.FileReadOnly)
+	if _, _, err := scanFileToken(incomplete); err == nil {
+		t.Fatal("scanFileToken accepted incomplete procedure at EOF")
+	}
+	invalidBinary, _ := object.NewFile(bytes.NewReader([]byte{147, 'x'}), nil, nil, object.FileReadOnly)
+	if _, _, err := scanFileToken(invalidBinary); err == nil {
+		t.Fatal("scanFileToken accepted unsupported binary token prefix")
+	}
+}
+
+func TestParseOneTokenSourceAndBinaryFrameClassification(t *testing.T) {
+	if _, _, found, err := parseOneTokenSource([]byte(" \t\n")); err != nil || found {
+		t.Fatalf("parseOneTokenSource whitespace = found %v, err %v; want false, nil", found, err)
+	}
+	value, end, found, err := parseOneTokenSource([]byte("123 "))
+	if err != nil || !found || value.Kind != object.IntegerKind || value.Value != int64(123) || end <= 0 {
+		t.Fatalf("parseOneTokenSource integer = %#v, %d, %v, %v", value, end, found, err)
+	}
+	if _, _, _, err := parseOneTokenSource([]byte("{")); err == nil {
+		t.Fatal("parseOneTokenSource accepted incomplete procedure")
+	}
+	for _, tc := range []struct {
+		name string
+		data []byte
+		want bool
+	}{
+		{name: "empty", data: nil, want: false},
+		{name: "not binary", data: []byte{'x'}, want: false},
+		{name: "unsupported fixed token", data: []byte{147}, want: true},
+		{name: "short variable token", data: []byte{142}, want: false},
+		{name: "complete variable token", data: []byte{142, 1, 'x'}, want: true},
+		{name: "short fixed token", data: []byte{132, 1}, want: false},
+		{name: "complete fixed token", data: []byte{132, 1, 2, 3, 4}, want: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := isCompleteFileBinaryTokenFrame(tc.data); got != tc.want {
+				t.Fatalf("isCompleteFileBinaryTokenFrame(%v) = %v; want %v", tc.data, got, tc.want)
+			}
+		})
+	}
+	if _, _, err := scanFileBinaryObjectSequence(nil, []byte{128}); err == nil {
+		t.Fatal("binary sequence scanner accepted nil file")
+	}
+	if _, _, err := scanFileBinaryObjectSequence(&object.File{}, []byte{'x'}); err == nil {
+		t.Fatal("binary sequence scanner accepted invalid prefix")
+	}
+	truncated, _ := object.NewFile(bytes.NewReader([]byte{0, 0, 0}), nil, nil, object.FileReadOnly)
+	if _, _, err := scanFileBinaryObjectSequence(truncated, []byte{128}); err == nil {
+		t.Fatal("binary sequence scanner accepted truncated header")
+	}
+}
+
+func TestOperatorFileTokenOperandAndStackBoundaries(t *testing.T) {
+	t.Run("unreadable file", func(t *testing.T) {
+		file, _ := object.NewFile(nil, &bytes.Buffer{}, nil, object.FileWriteOnly)
+		context, _ := NewExecutionContext(4, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		if err := operatorFileToken(context, object.Object{Kind: object.FileKind, Value: file}); err == nil {
+			t.Fatal("operatorFileToken accepted write-only file")
+		}
+	})
+	t.Run("operand is not a file", func(t *testing.T) {
+		context, _ := NewExecutionContext(4, 4, 20)
+		if err := operatorFileToken(context, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err == nil {
+			t.Fatal("operatorFileToken accepted non-file operand")
+		}
+	})
+	t.Run("stack overflow before reading", func(t *testing.T) {
+		file, _ := object.NewFile(bytes.NewBufferString("123 "), nil, nil, object.FileReadOnly)
+		context, _ := NewExecutionContext(1, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		if err := operatorFileToken(context, object.Object{Kind: object.FileKind, Value: file}); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("operatorFileToken full stack = %v; want ErrStackOverflow", err)
+		}
+	})
+	t.Run("empty file returns false", func(t *testing.T) {
+		file, _ := object.NewFile(bytes.NewReader(nil), nil, nil, object.FileReadOnly)
+		context, _ := NewExecutionContext(4, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		if err := operatorFileToken(context, object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := context.OperandStack.Peek(0); got.Kind != object.BooleanKind || got.Value != false {
+			t.Fatalf("empty file token result = %#v; want false", got)
+		}
+	})
+	t.Run("valid file token", func(t *testing.T) {
+		file, _ := object.NewFile(bytes.NewBufferString("123 "), nil, nil, object.FileReadOnly)
+		context, _ := NewExecutionContext(4, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		if err := operatorFileToken(context, object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+		flag, _ := context.OperandStack.Peek(0)
+		token, _ := context.OperandStack.Peek(1)
+		if flag.Kind != object.BooleanKind || flag.Value != true || token.Kind != object.IntegerKind || token.Value != int64(123) {
+			t.Fatalf("file token result = %#v / %#v", token, flag)
+		}
+	})
+}

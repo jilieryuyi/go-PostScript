@@ -1494,3 +1494,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue scanner/BOS token state, general read/write/close/flush operators, and remaining control-flow/math/random branches.
 - **Progress: 3/4 checklist items complete (75%). Status: STREAM-STRING OPERATORS AUTHORED; SCANNER/GENERAL FILE/CONTROL FLOW OPEN.**
 - Go tests remain unexecuted in this session; user validation is deferred until all planned batches are committed. CI ignored.
+
+
+## Increment 3816 — VM scanner/BOS/file-token tests
+- [x] Add `scanFileToken` nil/closed/empty/whitespace/comment/trailing-delimiter/EOF-terminated/incomplete-composite/unsupported-binary cases.
+- [x] Add `parseOneTokenSource` whitespace/success/incomplete-token cases and `isCompleteFileBinaryTokenFrame` fixed/variable/unsupported frame classifications.
+- [x] Add `scanFileBinaryObjectSequence` nil/invalid-prefix/truncated-header cases.
+- [x] Add `operatorFileToken` unreadable/non-file/stack-overflow/empty/success cases.
+- [ ] Continue BOS valid-frame decoding, file read/write/flush/close operators, and control-flow/math/random branches.
+- **Progress: 4/5 checklist items complete (80%). Status: SCANNER/TOKEN ERROR PATHS AUTHORED; VALID BOS AND REMAINING DOMAINS OPEN.**
+- No Go tests executed here. User validation remains deferred until the remaining test batches are committed. CI ignored.
