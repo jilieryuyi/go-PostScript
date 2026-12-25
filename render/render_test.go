@@ -9075,9 +9075,23 @@ func TestRenderRepositoryEPSFixturePreservesAspectRatioForSingleDimension(t *tes
 			if got := decoded.Bounds().Size(); got != (image.Point{X: tt.wantWidth, Y: tt.wantHeight}) {
 				t.Fatalf("PNG dimensions with %s = %v; want %dx%d", tt.name, got, tt.wantWidth, tt.wantHeight)
 			}
-			stroke := color.RGBAModel.Convert(decoded.At(tt.wantWidth/2, tt.wantHeight/2)).(color.RGBA)
-			if stroke.A == 0 || stroke.R > 32 || stroke.G > 32 || stroke.B > 32 {
-				t.Fatalf("center diagonal sample with %s = %+v; want opaque black stroke", tt.name, stroke)
+			// The diagonal crosses the geometric center, which can fall on a
+			// pixel boundary after non-uniform scaling. Inspect the immediate
+			// neighborhood so this regression checks rendered geometry rather
+			// than depending on one particular pixel-center convention.
+			centerX, centerY := tt.wantWidth/2, tt.wantHeight/2
+			foundStroke := false
+			for y := centerY - 1; y <= centerY+1 && !foundStroke; y++ {
+				for x := centerX - 1; x <= centerX+1; x++ {
+					stroke := color.RGBAModel.Convert(decoded.At(x, y)).(color.RGBA)
+					if stroke.A != 0 && stroke.R <= 32 && stroke.G <= 32 && stroke.B <= 32 {
+						foundStroke = true
+						break
+					}
+				}
+			}
+			if !foundStroke {
+				t.Fatalf("no opaque black diagonal stroke near center with %s", tt.name)
 			}
 		})
 	}
