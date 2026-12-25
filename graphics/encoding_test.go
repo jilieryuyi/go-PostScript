@@ -91,9 +91,9 @@ func TestGlyphNameUnicode(t *testing.T) {
 func TestGlyphNameUnicodeSupportsSuffixAndUnicodeConventions(t *testing.T) {
 	cases := map[string]rune{
 		"A.swash": 'A',
-		"quoteright.alt": '\\u2019',
-		"uni03A9": '\\u03A9',
-		"u1F600": '\\U0001F600',
+		"quoteright.alt": '\u2019',
+		"uni03A9": '\u03A9',
+		"u1F600": '\U0001F600',
 	}
 	for name, want := range cases {
 		got, ok := GlyphNameUnicode(name)
