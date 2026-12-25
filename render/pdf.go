@@ -44,6 +44,9 @@ type pdfImageResource struct {
 	Width int
 	Height int
 	RGB []byte
+	Alpha []byte
+	ObjectNumber int
+	SoftMaskObjectNumber int
 }
 
 func pdfContentOrdered(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]string, error) {
@@ -74,17 +77,22 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
                 return nil, nil, nil, ErrInvalidOptions
             }
             rgb := make([]byte, int(width64*height64*3))
-            offset := 0
+            alpha := make([]byte, int(width64*height64))
+            hasTransparency := false
+            offset, alphaOffset := 0, 0
             for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
                 for x := bounds.Min.X; x < bounds.Max.X; x++ {
                     pixel := operation.Pixels.RGBAAt(x, y)
-                    if pixel.A != 255 { return nil, nil, nil, ErrUnsupportedImageOutput }
                     rgb[offset], rgb[offset+1], rgb[offset+2] = pixel.R, pixel.G, pixel.B
+                    alpha[alphaOffset] = pixel.A
+                    if pixel.A != 255 { hasTransparency = true }
                     offset += 3
+                    alphaOffset++
                 }
             }
+            if !hasTransparency { alpha = nil }
             name := fmt.Sprintf("Im%d", len(imageResources)+1)
-            imageResources = append(imageResources, pdfImageResource{Name:name, Width:bounds.Dx(), Height:bounds.Dy(), RGB:rgb})
+            imageResources = append(imageResources, pdfImageResource{Name:name, Width:bounds.Dx(), Height:bounds.Dy(), RGB:rgb, Alpha:alpha})
             content.WriteString("q\n")
             fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
             for _, clipPath := range operation.ClipPaths {
@@ -234,7 +242,16 @@ func buildPDFWithResources(content []byte, width, height float64, fonts map[stri
 	fontKeys := make([]string, 0, len(fonts))
 	for key := range fonts { fontKeys = append(fontKeys, key) }
 	sort.Strings(fontKeys)
-	objectCount := 4 + len(fontKeys) + len(images)
+	nextObjectNumber := 5 + len(fontKeys)
+	for index := range images {
+		images[index].ObjectNumber = nextObjectNumber
+		nextObjectNumber++
+		if len(images[index].Alpha) > 0 {
+			images[index].SoftMaskObjectNumber = nextObjectNumber
+			nextObjectNumber++
+		}
+	}
+	objectCount := nextObjectNumber - 1
 	offsets := make([]int, objectCount+1)
 	writeObject := func(number int, body []byte) {
 		offsets[number] = output.Len()
@@ -252,7 +269,7 @@ func buildPDFWithResources(content []byte, width, height float64, fonts map[stri
 	}
     if len(images) > 0 {
         resources.WriteString(" /XObject <<")
-        for index, image := range images { fmt.Fprintf(&resources, " /%s %d 0 R", image.Name, 5+len(fontKeys)+index) }
+        for _, image := range images { fmt.Fprintf(&resources, " /%s %d 0 R", image.Name, image.ObjectNumber) }
         resources.WriteString(" >>")
     }
 	page := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources <<%s >> /Contents 4 0 R >>", width, height, resources.String())
@@ -266,17 +283,34 @@ func buildPDFWithResources(content []byte, width, height float64, fonts map[stri
 		fontObject := fmt.Sprintf("<< /Type /Font /Subtype /Type1 /BaseFont /%s /Encoding /WinAnsiEncoding >>", fonts[key])
 		writeObject(5+index, []byte(fontObject))
 	}
-    for index, image := range images {
+    for _, image := range images {
         var compressed bytes.Buffer
         compressor := zlib.NewWriter(&compressed)
         _, _ = compressor.Write(image.RGB)
         _ = compressor.Close()
         stream := compressed.Bytes()
         var imageObject bytes.Buffer
-        fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n", image.Width, image.Height, len(stream))
+        softMaskEntry := ""
+        if image.SoftMaskObjectNumber != 0 {
+            softMaskEntry = fmt.Sprintf(" /SMask %d 0 R", image.SoftMaskObjectNumber)
+        }
+        fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>\nstream\n", image.Width, image.Height, len(stream), softMaskEntry)
         imageObject.Write(stream)
         imageObject.WriteString("\nendstream")
-        writeObject(5+len(fontKeys)+index, imageObject.Bytes())
+        writeObject(image.ObjectNumber, imageObject.Bytes())
+
+        if image.SoftMaskObjectNumber != 0 {
+            var alphaCompressed bytes.Buffer
+            alphaCompressor := zlib.NewWriter(&alphaCompressed)
+            _, _ = alphaCompressor.Write(image.Alpha)
+            _ = alphaCompressor.Close()
+            alphaStream := alphaCompressed.Bytes()
+            var maskObject bytes.Buffer
+            fmt.Fprintf(&maskObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n", image.Width, image.Height, len(alphaStream))
+            maskObject.Write(alphaStream)
+            maskObject.WriteString("\nendstream")
+            writeObject(image.SoftMaskObjectNumber, maskObject.Bytes())
+        }
     }
 	xrefOffset := output.Len()
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
