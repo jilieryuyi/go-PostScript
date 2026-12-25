@@ -149,9 +149,17 @@ func renderSVGDocument(events []paintEvent, width, height int) ([]byte, error) {
 			if err := xml.EscapeText(escapedText, []byte(decodedText)); err != nil {
 				return nil, err
 			}
+			fontFamily, fontWeight, fontStyle := svgFontStyle(operation.FontName)
 			escapedFont := new(strings.Builder)
-			if err := xml.EscapeText(escapedFont, []byte(operation.FontName)); err != nil {
+			if err := xml.EscapeText(escapedFont, []byte(fontFamily)); err != nil {
 				return nil, err
+			}
+			fontAttributes := ""
+			if fontWeight != "" {
+				fontAttributes += fmt.Sprintf(" font-weight=\"%s\"", fontWeight)
+			}
+			if fontStyle != "" {
+				fontAttributes += fmt.Sprintf(" font-style=\"%s\"", fontStyle)
 			}
 			clipAttribute := ""
 			if clipID != "" {
@@ -160,8 +168,8 @@ func renderSVGDocument(events []paintEvent, width, height int) ([]byte, error) {
 			// PostScript glyph space is y-up; SVG text glyph space is y-down.
 			// Reflect the local glyph Y axis while retaining the device-space origin.
 			textColor, textOpacity := svgPaintColor(operation.Color)
-			fmt.Fprintf(&output, "<text x=\"0\" y=\"0\" font-family=\"%s\" font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%.6f %.6f %.6f %.6f %.6f %.6f)\"%s>%s</text>\n",
-				escapedFont.String(), textColor, textOpacity,
+			fmt.Fprintf(&output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%.6f %.6f %.6f %.6f %.6f %.6f)\"%s>%s</text>\n",
+				escapedFont.String(), fontAttributes, textColor, textOpacity,
 				operation.Matrix.A, operation.Matrix.B, -operation.Matrix.C, -operation.Matrix.D,
 				operation.Origin.X, operation.Origin.Y, clipAttribute, escapedText.String())
 			continue
@@ -303,6 +311,23 @@ func writeSVG(writer io.Writer, data []byte) error {
 
 
 
+
+
+ // svgFontStyle maps PostScript Core 14 face names to SVG's family and style
+ // attributes. Non-Core-14 fonts retain their original family name.
+ func svgFontStyle(fontName string) (family, weight, style string) {
+ 	baseFont, ok := graphics.Core14BaseFont(fontName)
+ 	if !ok { return fontName, "", "" }
+ 	switch {
+ 	case strings.HasPrefix(baseFont, "Courier"): family = "Courier"
+ 	case strings.HasPrefix(baseFont, "Helvetica"): family = "Helvetica"
+ 	case strings.HasPrefix(baseFont, "Times"): family = "Times"
+ 	default: return fontName, "", ""
+ 	}
+ 	if strings.Contains(baseFont, "Bold") { weight = "bold" }
+ 	if strings.Contains(baseFont, "Oblique") { style = "oblique" } else if strings.Contains(baseFont, "Italic") { style = "italic" }
+ 	return family, weight, style
+ }
 
 // svgTextFromEncoding converts the original PostScript character codes through
 // the recorded glyph-name vector before writing Unicode text into SVG.
