@@ -764,6 +764,14 @@ func TestDashRasterizationUsesInverseShearMetric(t *testing.T) {
 	if got:=surface.RGBA().RGBAAt(5,5).A;got==0{t.Fatal("sheared user-space on interval ended too early")}
 }
 
+func TestDashMetricPreservesHighlyAnisotropicInvertibleCTM(t *testing.T) {
+	metric := newDashMetric(Matrix{A: 1, D: 1e-16})
+	got := metric.lineLength(Point{}, Point{Y: 1e-16})
+	if math.Abs(got-1) > 1e-12 {
+		t.Fatalf("inverse metric lost a valid highly anisotropic CTM: got user-space length %g, want 1", got)
+	}
+}
+
 func TestDashRasterizationHandlesSmallUniformCTMScale(t *testing.T) {
 	surface,err:=raster.NewSurface(14,9);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
