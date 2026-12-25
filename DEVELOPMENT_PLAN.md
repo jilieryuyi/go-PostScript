@@ -5234,3 +5234,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added an EPS-to-raster integration regression that checks the transformed rectangle edge and verifies that a subsequent paint operation uses the original CTM.
 - Validation: changes are committed on `main`; this GitHub editing session has no Go execution environment. Run `gofmt -w vm/graphics_operator.go render/render_test.go`, `go test ./render -run TestRenderEPSRectStrokeWithMatrix -count=1`, then `go test ./... -json -timeout=300s`. No test pass is claimed.
 - Next: verify the new matrix form and add operand/error-path coverage (wrong matrix length/type, non-finite matrix values, and stack preservation), then prioritize practical PS/EPS compatibility beyond isolated operator additions.
+
+
+## Increment 4139 — make rectstroke PDF regression assertions token-based
+
+- Investigated the reported failure in `TestRenderVectorBackendsPreserveRectStroke`. The emitted PDF contains the red stroke-color operator (`RG`), rectangle path construction, and stroke-paint operator (`S`); the regression was checking raw whitespace/newline substrings rather than PDF content-stream tokens.
+- Replaced fragile substring checks with whitespace-token checks. The test now verifies the exact red DeviceRGB stroke operands followed by `RG`, plus the path and `S` operators, independent of LF/CRLF serialization and indentation.
+- No PDF rendering implementation was changed because the supplied output already contains the expected color and stroke operations.
+- Validation: source and plan updates are committed to `main`; no Go runtime is available in this editing session, so this test has not been executed here. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveRectStroke$' -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: after the focused regression passes, continue with real PS/EPS fixture compatibility rather than expanding isolated operator-only assertions.
