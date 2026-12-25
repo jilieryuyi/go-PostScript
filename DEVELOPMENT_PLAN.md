@@ -4258,3 +4258,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This editing environment cannot execute Go or gofmt; the new test remains unverified here.
 - Next: add cross-backend checks that page dimensions and page counts remain consistent when explicit raster sizing is combined with multi-page SVG/PDF output, and investigate any intentional differences in their sizing contracts.
 
+
+
+## Increment 4059 — prove PDF raster extraction ignores RGBA row padding
+
+- Strengthen the existing `TestPDFRasterPixelSamplesSupportsPaddedStrideAndNegativeBounds` regression in `render/render_test.go` by filling the inter-row padding bytes with conspicuous non-pixel values before extracting PDF RGB/alpha samples.
+- Keep the existing negative-origin and padded-stride coverage; the expected serialized RGB and alpha arrays must contain only logical pixels, never the poisoned padding bytes.
+- This is a focused regression hardening of the PDF raster conversion boundary; no production change is required because the current row-wise pixel traversal already reads logical coordinates.
+- Test commit: 07bbeea0f1c79134797ebd9760974e0204dd0454.
+- The user requested `go test ./... -json -timeout=300s` and reports all tests pass as the baseline. This session cannot run Go tests: the repository is not checked out locally and `git clone` fails because `github.com` DNS is unavailable. The new assertion is therefore not independently verified here; run gofmt, the focused test, and the full suite in a Go-enabled checkout.
+- Next: extend PDF raster validation from helper-level sample extraction to the public conversion path, asserting decoded PDF image samples preserve negative-origin, padded-stride pixel order and alpha semantics.
