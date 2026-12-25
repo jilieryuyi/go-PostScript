@@ -400,7 +400,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		// only when the declared payload itself supplies the required EOL.
 		if declared > 0 && len(remainder) >= len("endstream") &&
 			bytes.HasPrefix(remainder, []byte("endstream")) &&
-			(payloadEnd > streamStart && (body[payloadEnd-1] == '\n' || body[payloadEnd-1] == '\r')) {
+			(payloadEnd > streamStart && (body[payloadEnd-1] == '\n' || body[payloadEnd-1] == '\r')) &&
+			body[streamStart] != '\n' && body[streamStart] != '\r' {
 			return nil
 		}
 		return ErrInvalidOptions
