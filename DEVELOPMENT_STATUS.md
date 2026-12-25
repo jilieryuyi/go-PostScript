@@ -1,3 +1,12 @@
+## Increment 4035 — preserve highly anisotropic invertible CTMs for dash metrics (2026-12-26)
+
+- Continued inspection of the inverse-CTM metric used for user-space dash lengths. The normalized determinant was rejected whenever its magnitude was at most 1e-15, even when it was finite and nonzero.
+- This incorrectly classified valid, highly anisotropic transforms (for example, diagonal scale 1 by 1e-16) as singular and fell back to device-space lengths, changing dash spacing.
+- Changed validity detection to accept every finite, nonzero normalized determinant; truly singular matrices still use the existing fallback.
+- Added `TestDashMetricPreservesHighlyAnisotropicInvertibleCTM`, checking that a 1e-16 compressed device-space displacement maps back to one user-space unit.
+- Production commit: `16436622632cbb28ecf389e504828c01f2765422`; regression commit: `07e2a98dab36a658d85d1c1e6ec62e1fc57f8a5d`.
+- Validation pending for Increment 4035 and Increment 4034. Run gofmt, focused tests for anisotropic CTM and cubic scale invariance, then the full suite. The user's previous full-suite pass predates these changes.
+
 ## Increment 4034 — scale-relative cubic arc-length integration (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the preceding main revision, including Increment 4033's tiny native cubic regression.
