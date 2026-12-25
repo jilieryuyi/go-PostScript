@@ -5,7 +5,7 @@
 - Product priority: practical PS/EPS rendering and conversion to PNG, JPEG, PDF, and SVG; complete LanguageLevel 1/2/3 conformance is not a prerequisite.
 - Existing implementation packages confirmed in the current tree: lexer, parser, object, and vm. There is no graphics, renderer, devices, runtime, or converter package yet.
 - Go statement coverage: **not measured in this session**; 100% is a long-term quality target, not a feature gate.
-- New `document` package: PS/EPS format detection and DSC metadata parsing implemented; validation is pending a Go-enabled execution.
+- New `document` package: PS/EPS format detection, validated DOS EPS source extraction, DSC metadata parsing, and a real EPS fixture test are authored; validation is pending a Go-enabled execution.
 - Output support status: PNG TODO; JPEG TODO; PDF TODO; SVG TODO. No output format is claimed as supported.
 - Active quality rule: add focused tests alongside features, group tests by module, and report user-run test results separately from independently executed commands. CI ignored.
 
@@ -15,12 +15,10 @@
 - Fix committed to `main`: `3da6ea8eb5c73123acaa08958afefe0269955b75`.
 - Awaiting a fresh user-run full-suite result. This repair is not represented as a verified passing build.
 
-## Latest user-reported validation — 2026-12-25
-- User reports `go test ./... -json -timeout=300s` passed.
-- Accept this as the ordinary Go test suite and registered fuzz seed-corpus checkpoint only.
-- This does not establish 100% statement coverage and does not count as execution of any 30-second mutation-driven Tier-1 fuzz campaign.
-- CI results are ignored.
-- A local Go-enabled checkout is not available in this execution environment (GitHub DNS resolution failed during clone); therefore no independent local command execution or measured coverage result is claimed.
+## Validation environment
+- GitHub repository operations are available, but this session has no checked-out Go workspace for independent `gofmt`, `go test`, `go vet`, or coverage execution.
+- User-reported results are recorded against the exact failure or pass reported; a previous pass does not supersede a later compile failure until the repaired revision is retested.
+- CI is ignored as an acceptance gate.
 
 ## Increment 3677 — fuzz corpus preservation guard
 - [x] Runner permits newly generated untracked corpus files only under `lexer/testdata/fuzz/` and `parser/testdata/fuzz/`.
@@ -1453,10 +1451,10 @@ The initial inventory note overstated the object package production-file count. 
 
 
 ## Increment 3830 — PS/EPS input detection and DSC metadata foundation (2026-12-25)
-- Added `document` package APIs: `Detect`, `Parse`, `Info`, `Box`, and `PageBounds`.
+- Added `document` package APIs: `Detect`, `ExtractPostScript`, `Parse`, `Info`, `Box`, and `PageBounds`.
 - Supports ASCII PostScript/EPS and DOS EPS wrapper detection; validates embedded PostScript section bounds.
 - Parses DSC BoundingBox/HiResBoundingBox, trailer `(atend)` values, Pages, PageOrder, Title, Creator, and LanguageLevel.
-- Added grouped tests for classification, metadata, box selection/dimensions, binary EPS, and malformed input.
+- Added grouped tests for classification, metadata, box selection/dimensions, binary EPS, malformed input, source extraction, and the checked-in public-domain EPS fixture.
 - **Status:** code and tests committed; not yet run in a Go-enabled environment. Do not claim compile/test success.
 - **Conversion formats:** PNG TODO; JPEG TODO; PDF TODO; SVG TODO. No renderer or converter exists in the current package tree.
 - **Next:** validate the document package and connect document metadata to execution/page setup, then implement the shared graphics model and PNG raster backend.
@@ -1468,3 +1466,11 @@ The initial inventory note overstated the object package production-file count. 
 - Changed both test comparisons to `uint32(randomStateMask)`. No production code changed.
 - Commit: `3da6ea8eb5c73123acaa08958afefe0269955b75`.
 - Tests not run in this environment. Awaiting the user's rerun of `go test ./... -json -timeout=300s`.
+
+
+## Increment 3832 — source extraction and real EPS corpus validation cases (2026-12-25)
+- Added `document.ExtractPostScript` to return the ASCII PS/EPS source or the validated embedded PostScript section of a DOS EPS file.
+- Refactored `document.Parse` to use the same validated extraction path, avoiding separate bounds logic.
+- Added tests for ASCII/DOS EPS extraction, malformed/unknown inputs, and the checked-in `testdata/postscript/test-simple.eps` fixture including its 100 × 100 point BoundingBox and title.
+- Commits: `dae829f7d090bb2493385fc55dba981bc27ec90b`, `f5b89d1fa8864729bab2908b269ef3924f547dd0`.
+- No Go commands were executed; tests remain authored but unverified.
