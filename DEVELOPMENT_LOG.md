@@ -15989,3 +15989,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added zlib-based decoding of generated PDF image streams using each stream's declared length.
 - Verified exact RGB pixels on both raster pages and the grayscale alpha bytes in the soft mask, beyond checking PDF object dictionaries.
 - User-reported full test pass applies to the previous revision; new revision CI pending.
+
+
+## 2026-12-25 — Increment 3968: multi-page vector PDF serialization
+- Added a graphics-state API to clear completed paint-event snapshots at page delivery while preserving the current graphics state and global operation sequence.
+- Reworked PDF rendering to capture per-page ordered vector events at `showpage`, reset page event history, and serialize multi-page output as native vector content rather than raster page snapshots.
+- Added page-local PDF font/image resource dictionaries, unique object IDs, ToUnicode CMaps, image alpha soft masks, compressed image data, and xref generation.
+- Added regression assertions for per-page color isolation and absence of raster XObjects in vector-only multipage PDFs.
+- User reports all tests passed on the previous revision; this increment awaits independent CI validation.
