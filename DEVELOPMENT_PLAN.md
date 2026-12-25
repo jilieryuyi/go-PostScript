@@ -1,3 +1,12 @@
+## Increment 4128 — verify second glyph origin for reflected/sheared ashow
+
+- Extended `TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix` to assert the second glyph's complete SVG and PDF text matrices, not merely the presence of glyph B.
+- Expected second origin is (10.461, 16.063): the first origin plus Helvetica A's 667-unit advance transformed by the composed reflected/sheared text basis, plus the PostScript `ashow` displacement (1,2) transformed by the user CTM and page Y-axis conversion.
+- Preserved checks for both glyphs, first-glyph basis/origin, and two independent PDF text matrices.
+- Test commit: `978b0603ab902c099bc4fee6edfefa82dfae6472`.
+- Validation: GitHub source inspection only; no Go execution environment is available in this session. Focused and full test runs remain pending.
+- Next: run the focused reflected FontMatrix ashow test and full suite. If verified, continue with `widthshow`/character-spacing cases under reflected CTMs and then return to converter-level compatibility work.
+
 ## Increment 4127 — repair reflected-text EPS fixture line endings
 
 - Fixed the source fixture in `TestRenderVectorBackendsPreserveReflectedTextMatrixAxes`: its Go string contained double-escaped `\\n` sequences, so the runtime input contained literal backslash+n text instead of DSC line breaks.
