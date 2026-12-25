@@ -2273,3 +2273,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused graphics/VM/render tests, and `go test ./... -json -timeout=300s` on this exact main revision.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user reports the full suite passed on the preceding HEAD; that result predates this increment.
 - **Conversion impact:** CMYK-authored PS/EPS documents now use the common graphics-state color path, so Raster, SVG, and PDF share the same converted paint color. Full ICC/color-management and alternate color spaces remain out of scope.
+
+
+## Increment 3891 — extensible font dictionaries
+
+- [x] Increase the built-in `findfont` dictionary capacity so PostScript programs can attach document-defined font properties with `put`.
+- [x] Preserve spare dictionary capacity when `scalefont` clones a font dictionary; the scaled result remains extensible instead of shrinking capacity to its current entry count.
+- [x] Add a regression test for adding a custom entry after `scalefont`; retain the existing pre-scale custom-entry preservation test.
+- [ ] Run gofmt, focused VM tests, and the full test suite on this revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** This addresses the reported `TestScaleFontPreservesCustomDictionaryEntries` failure and the adjacent post-scalefont extension case.
