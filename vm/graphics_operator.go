@@ -842,7 +842,11 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 		return scheduleImageSource(stack, marker)
 	}
 	matrix := graphics.Matrix{A: marker.imageMatrix[0], B: marker.imageMatrix[1], C: marker.imageMatrix[2], D: marker.imageMatrix[3], TX: marker.imageMatrix[4], TY: marker.imageMatrix[5]}
-	state, err := graphicsState(context, "image")
+	operationName := "image"
+	if marker.imageChannels == 3 {
+		operationName = "colorimage"
+	}
+	state, err := graphicsState(context, operationName)
 	if err != nil {
 		return err
 	}
