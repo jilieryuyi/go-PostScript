@@ -3517,3 +3517,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This complements the existing PDF page-local Differences/ToUnicode integration test and checks the SVG TextOperation snapshot independently.
 - Validation: GitHub editing connection cannot run Go tests. Run gofmt -w render/render_test.go, go test ./render -run TestRenderSVGPagesKeepsCustomFontEncodingPageLocal -count=1, then go test ./... -json -timeout=300s.
 - Next: investigate shared font dictionary mutation semantics across findfont/copy/scalefont and verify raster and SVG outputs retain immutable page-local font state.
+
+## Increment 3998 — correct SVG FontMatrix orientation assertion
+
+- The user reports the full suite fails only in TestRenderVectorBackendsPreserveFontMatrixTranslation.
+- The rendered SVG correctly contains `matrix(0.010000 0.000000 -0.000000 0.010000 10.020000 79.970000)`; the test incorrectly expected a negative D coefficient.
+- Correct the SVG expectation to the actual SVG text coordinate convention. SVG text glyphs use the normal upright text orientation, while the page coordinate conversion is already reflected in the captured operation origin and matrix; applying an additional negative local Y scale in the expectation was incorrect.
+- Keep the translated origin assertion and the independent PDF Tm assertion unchanged.
+- Validation: this is a test-only expectation correction based on the exact user-provided failure output. Run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsPreserveFontMatrixTranslation -count=1, go test ./render -run TestRenderSVGPagesKeepsCustomFontEncodingPageLocal -count=1, then go test ./... -json -timeout=300s.
+- Next: validate both new vector regression tests and continue checking font dictionary cloning/Encoding isolation.
