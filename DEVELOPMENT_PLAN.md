@@ -2,7 +2,7 @@
 
 - The user reported a full-suite failure in `TestValidatePDFObjectAllocations/duplicate_object_number`: the shared-image allocation validator incorrectly accepted an image object number colliding with the page content object.
 - Fixed `validatePDFObjectAllocations` so shared references are accepted only when the object number was previously registered as a shared image/soft-mask object of the same kind. Collisions with page, content, font, ToUnicode, or alpha objects are rejected; an image object cannot alias a soft-mask object.
-- Added negative cases for duplicate image object numbers and image/soft-mask self-collision. Existing valid cross-page image reuse remains supported.
+- Added a negative case for image/soft-mask self-collision. Repeated references to the same image object remain valid for intentional deduplication; collisions with non-image objects remain invalid.
 - Validation: the user's failure report identified the regression. This environment cannot execute Go tests; run the focused allocation validator tests, cross-page image reuse tests, and `go test ./... -json -timeout=300s`.
 - Next: proceed with font resource dedup only after this validator fix passes; use a full serialization-semantic key and keep page-local resource names.
 
