@@ -1,3 +1,11 @@
+## Increment 3954 — preserve PDF text bytes for .notdef glyphs
+
+- Treat a byte whose active PostScript font encoding resolves to .notdef as valid text input rather than aborting PDF serialization.
+- Preserve the original byte in the PDF text string so the Type 1 font applies its normal missing-glyph behavior; omit only that byte's ToUnicode mapping instead of inventing a Unicode character.
+- Avoid emitting an empty ToUnicode CMap stream when a text resource has no extractable Unicode mappings.
+- Add a regression containing both a .notdef byte and a mapped printable character; assert byte preservation and that only the printable character appears in ToUnicode.
+- User reports the complete test suite passed on the previous main revision. This increment has not been executed by Go in this editing session; validation is pending.
+
 ## Increment 3953 — validate PDF resource dictionary targets
 
 - Strengthen the active multi-page PDF structural validator so every page-local Font, ExtGState, and XObject dictionary entry points to the exact object allocated for that resource, not merely to some existing object number.
