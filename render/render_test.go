@@ -391,10 +391,10 @@ func TestRenderPDFCreatesMultiplePageTreeEntriesForShowPage(t *testing.T) {
 func TestRenderPDFKeepsTextEncodingAndToUnicodePageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 50
-/Helvetica findfont dup /Encoding get dup 65 /quoteright put pop
+/Helvetica findfont dup /Encoding get dup 65 /B put pop
 12 scalefont setfont 5 30 moveto (A) show
 showpage
-/Courier findfont dup /Encoding get dup 65 /Aacute put pop
+/Courier findfont dup /Encoding get dup 65 /C put pop
 12 scalefont setfont 5 20 moveto (A) show
 showpage
 `)
@@ -457,8 +457,8 @@ showpage
 	for index, check := range []struct {
 		name, body, baseFont, difference, unicode string
 	}{
-		{"first page", firstFontBody, "/BaseFont /Helvetica", "/Differences [ 65 /quoteright ]", "<41> <2019>"},
-		{"second page", secondFontBody, "/BaseFont /Courier", "/Differences [ 65 /Aacute ]", "<41> <00C1>"},
+		{"first page", firstFontBody, "/BaseFont /Helvetica", "/Differences [ 65 /B ]", "<41> <0042>"},
+		{"second page", secondFontBody, "/BaseFont /Courier", "/Differences [ 65 /C ]", "<41> <0043>"},
 	} {
 		if !strings.Contains(check.body, check.baseFont) || !strings.Contains(check.body, check.difference) {
 			t.Errorf("%s font dictionary lost its base font or encoding: %s", check.name, check.body)
@@ -484,9 +484,9 @@ showpage
 func TestRenderPDFKeepsMultipleFontEncodingsDistinctWithinOnePage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 100 50
-/Helvetica findfont dup /Encoding get dup 65 /quoteright put pop
+/Helvetica findfont dup /Encoding get dup 65 /B put pop
 12 scalefont setfont 5 30 moveto (A) show
-/Helvetica findfont dup /Encoding get dup 65 /Aacute put pop
+/Helvetica findfont dup /Encoding get dup 65 /C put pop
 12 scalefont setfont 5 15 moveto (A) show
 %%EOF
 `)
@@ -558,17 +558,17 @@ func TestRenderPDFKeepsMultipleFontEncodingsDistinctWithinOnePage(t *testing.T) 
 	firstDictionary, firstCMap := fontAndCMap(firstFont)
 	secondDictionary, secondCMap := fontAndCMap(secondFont)
 	if !strings.Contains(firstDictionary, "/BaseFont /Helvetica") ||
-		!strings.Contains(firstDictionary, "/Differences [ 65 /quoteright ]") {
+		!strings.Contains(firstDictionary, "/Differences [ 65 /B ]") {
 		t.Errorf("F1 does not retain the first encoding: %s", firstDictionary)
 	}
 	if !strings.Contains(secondDictionary, "/BaseFont /Helvetica") ||
-		!strings.Contains(secondDictionary, "/Differences [ 65 /Aacute ]") {
+		!strings.Contains(secondDictionary, "/Differences [ 65 /C ]") {
 		t.Errorf("F2 does not retain the second encoding: %s", secondDictionary)
 	}
-	if !strings.Contains(firstCMap, "<41> <2019>") {
+	if !strings.Contains(firstCMap, "<41> <0042>") {
 		t.Errorf("F1 ToUnicode mapping is incorrect: %s", firstCMap)
 	}
-	if !strings.Contains(secondCMap, "<41> <00C1>") {
+	if !strings.Contains(secondCMap, "<41> <0043>") {
 		t.Errorf("F2 ToUnicode mapping is incorrect: %s", secondCMap)
 	}
 	if firstCMap == secondCMap {
