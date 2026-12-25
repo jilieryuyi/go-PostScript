@@ -202,6 +202,10 @@ func (s *State) SetFont(font Font) error {
 	if s == nil { return ErrNilSurface }
 	validated, err := NewFont(font.Name, font.Matrix)
 	if err != nil { return err }
+	if font.EncodingSet {
+		validated.Encoding = font.Encoding
+		validated.EncodingSet = true
+	}
 	s.font = validated
 	return nil
 }
@@ -730,8 +734,14 @@ func (s *State) Show(data []byte) error {
 func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint color.RGBA) error {
 	width := 0.0
 	advances := make([]float64, len(data))
+	glyphCodes := make([]byte, len(data))
 	for i, code := range data {
-		advance := glyphAdvance(s.font.Name, code)
+		glyphName, ok := s.font.GlyphName(code)
+		if !ok { return ErrUnsupportedFontMetrics }
+		glyphCode, ok := StandardEncodingCode(glyphName)
+		if !ok || glyphCode < 32 || glyphCode > 126 { return ErrUnsupportedFontMetrics }
+		glyphCodes[i] = glyphCode
+		advance := glyphAdvance(s.font.Name, glyphCode)
 		if advance <= 0 { return ErrUnsupportedFontMetrics }
 		advances[i] = advance
 		width += advance
@@ -777,7 +787,7 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 			}
 			column, row := int(localX/advances[character]*5), 6-int(glyphY/1000*7)
 			if column < 0 || column >= 5 || row < 0 || row >= 7 { continue }
-			glyph, ok := rasterGlyph5x7[data[character]]
+			glyph, ok := rasterGlyph5x7[glyphCodes[character]]
 			if !ok { glyph = rasterGlyph5x7['?'] }
 			mask := byte(1 << uint(4-column))
 			ink := glyph[row]&mask != 0
