@@ -567,6 +567,74 @@ func TestRenderPDFCreatesMultiplePageTreeEntriesForShowPage(t *testing.T) {
 	}
 }
 
+func TestRenderPDFKeepsImageResourcesPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 2 2
+2 2 8 [1 0 0 -1 0 2] { <ff000000> } { <0000ff00> } { <000000ff> } true 3 colorimage
+showpage
+2 2 8 [1 0 0 -1 0 2] { <00ff0000> } { <ff000000> } { <0000ffff> } true 3 colorimage
+showpage
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with multi-page color images: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+	imageReference := func(pageObject int) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		start := strings.Index(body, "/XObject <<")
+		if start < 0 {
+			t.Fatalf("page object %d has no XObject resources: %s", pageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/XObject << /Im1 %d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		return number
+	}
+	firstImage, secondImage := imageReference(3), imageReference(5)
+	if firstImage == secondImage {
+		t.Fatalf("both pages reference image object %d; want independent XObjects", firstImage)
+	}
+	firstBody, secondBody := objectBody(firstImage), objectBody(secondImage)
+	if !strings.Contains(firstBody, "/ColorSpace /DeviceRGB") ||
+		!strings.Contains(secondBody, "/ColorSpace /DeviceRGB") {
+		t.Fatalf("page image objects are not DeviceRGB: first=%s second=%s", firstBody, secondBody)
+	}
+	streams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(streams) != 2 {
+		t.Fatalf("PDF RGB image streams = %d; want 2", len(streams))
+	}
+	if !bytes.Equal(streams[0], []byte{255, 0, 0, 0, 0, 255, 0, 0, 0, 0, 255, 0}) {
+		t.Fatalf("first page RGB samples = %v; want red/blue/blue/green", streams[0])
+	}
+	if !bytes.Equal(streams[1], []byte{0, 255, 0, 255, 0, 0, 0, 0, 255, 255, 255, 0}) {
+		t.Fatalf("second page RGB samples = %v; want green/red/blue/yellow", streams[1])
+	}
+	if !strings.Contains(objectBody(4), "/Im1 Do") || !strings.Contains(objectBody(6), "/Im1 Do") {
+		t.Fatal("both page content streams must draw their own image resource")
+	}
+}
+
 func TestRenderPDFKeepsTextEncodingAndToUnicodePageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 50
