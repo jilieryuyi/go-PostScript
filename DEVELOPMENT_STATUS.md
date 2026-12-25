@@ -310,3 +310,12 @@
 - Added graphics and VM pixel assertions plus EPS-to-PNG/JPEG integration coverage.
 - **Validation:** user reported `go test ./... -json -timeout=300s` passed on the preceding Increment 3905 revision. This increment has not yet been gofmt'd or run through Go tests.
 - **Limitations:** no procedure data source, planar/multi-source RGB, other component counts, or SVG/PDF image serialization.
+
+
+## Increment 3907 — image operator test constructor API repair (2026-12-25)
+
+- Repaired the grayscale image regression and RGB colorimage regression to respect the current NewInterpreter signature, which returns (*Interpreter, error).
+- The tests now fail immediately and clearly if interpreter construction fails, rather than attempting a method call on a multi-value expression or silently discarding constructor errors.
+- Preserved the pixel-output, operand-stack success, and failure-atomicity assertions for both image operators.
+- **Validation:** GitHub source edits only. This environment cannot run Go or gofmt. The supplied compile error is addressed in source, but focused tests and go test ./... -json -timeout=300s remain unverified on this commit.
+- **Next:** run gofmt and the full local test suite; after validation, continue SVG/PDF image serialization while retaining explicit unsupported-feature behavior.
