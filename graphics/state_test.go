@@ -790,6 +790,25 @@ func TestDashMetricFallsBackForExactlySingularCTM(t *testing.T) {
 	}
 }
 
+func TestDashMetricAvoidsIntermediateOverflowAndUnderflow(t *testing.T) {
+	t.Run("large vector cancellation", func(t *testing.T) {
+		metric := newDashMetric(Matrix{A: 1, B: 1, C: -1, D: 1})
+		got := metric.vectorLength(math.MaxFloat64, math.MaxFloat64)
+		if !metric.valid || math.IsInf(got, 0) || math.Abs(got/math.MaxFloat64-1) > 1e-15 {
+			t.Fatalf("inverse metric overflowed an intermediate: got %g, want MaxFloat64", got)
+		}
+	})
+
+	t.Run("subnormal matrix scale", func(t *testing.T) {
+		const scale = 1e-308
+		metric := newDashMetric(Matrix{A: scale, B: scale, C: -scale, D: scale})
+		got := metric.vectorLength(scale, scale)
+		if !metric.valid || math.Abs(got-1) > 1e-14 {
+			t.Fatalf("inverse metric lost a representable result at subnormal scale: got %g, want 1", got)
+		}
+	})
+}
+
 func TestDashMetricPreservesHighlyAnisotropicInvertibleCTM(t *testing.T) {
 	metric := newDashMetric(Matrix{A: 1, D: 1e-16})
 	got := metric.lineLength(Point{}, Point{Y: 1e-16})
