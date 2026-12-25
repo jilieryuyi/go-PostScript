@@ -715,6 +715,78 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		return false
 	}
+	countPDFDictionaryKeys := func(body []byte, key string) int {
+		count := 0
+		depth, arrayDepth := 0, 0
+		for index := 0; index < len(body); {
+			switch body[index] {
+			case '%':
+				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
+					index++
+				}
+			case '(':
+				nesting := 1
+				index++
+				for index < len(body) && nesting > 0 {
+					switch body[index] {
+					case '\\':
+						index++
+						if index < len(body) && body[index] == '\r' && index+1 < len(body) && body[index+1] == '\n' {
+							index++
+						}
+					case '(':
+						nesting++
+					case ')':
+						nesting--
+					}
+					index++
+				}
+			case '<':
+				if index+1 < len(body) && body[index+1] == '<' {
+					depth++
+					index += 2
+				} else {
+					index++
+					for index < len(body) && body[index] != '>' {
+						index++
+					}
+					if index < len(body) {
+						index++
+					}
+				}
+			case '>':
+				if index+1 < len(body) && body[index+1] == '>' {
+					depth--
+					index += 2
+					if depth <= 0 {
+						return count
+					}
+				} else {
+					index++
+				}
+			case '[':
+				arrayDepth++
+				index++
+			case ']':
+				if arrayDepth > 0 {
+					arrayDepth--
+				}
+				index++
+			case '/':
+				start := index + 1
+				index++
+				for index < len(body) && !isPDFDelimiter(body[index]) {
+					index++
+				}
+				if depth == 1 && arrayDepth == 0 && string(body[start:index]) == key {
+					count++
+				}
+			default:
+				index++
+			}
+		}
+		return count
+	}
 	countPDFTokens := func(body, expected []byte) int {
 		count := 0
 		for searchFrom := 0; searchFrom <= len(body)-len(expected); {
@@ -884,17 +956,17 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		return body, nil
 	}
 	catalog, err := objectBody(1)
-	if err != nil || countPDFTokens(catalog, []byte("/Type")) != 1 ||
+	if err != nil || countPDFDictionaryKeys(catalog, "Type") != 1 ||
 		!containsPDFTokens(catalog, []byte("/Type /Catalog")) ||
-		countPDFTokens(catalog, []byte("/Pages")) != 1 ||
+		countPDFDictionaryKeys(catalog, "Pages") != 1 ||
 		!containsPDFTokens(catalog, []byte("/Pages 2 0 R")) {
 		return fmt.Errorf("invalid catalog dictionary: %w", ErrInvalidOptions)
 	}
 	pageTree, err := objectBody(2)
-	if err != nil || countPDFTokens(pageTree, []byte("/Type")) != 1 ||
+	if err != nil || countPDFDictionaryKeys(pageTree, "Type") != 1 ||
 		!containsPDFTokens(pageTree, []byte("/Type /Pages")) ||
-		countPDFTokens(pageTree, []byte("/Kids")) != 1 ||
-		countPDFTokens(pageTree, []byte("/Count")) != 1 {
+		countPDFDictionaryKeys(pageTree, "Kids") != 1 ||
+		countPDFDictionaryKeys(pageTree, "Count") != 1 {
 		return fmt.Errorf("invalid page-tree dictionary keys: %w", ErrInvalidOptions)
 	}
 	// The page tree is authoritative: its /Kids array must enumerate every
@@ -966,7 +1038,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	}
 	extractPDFDictionary := func(parent []byte, key string) ([]byte, error) {
 		marker := []byte("/" + key)
-		keyCount := countPDFTokens(parent, marker)
+		keyCount := countPDFDictionaryKeys(parent, key)
 		if keyCount != 1 {
 			return nil, ErrInvalidOptions
 		}
@@ -1042,7 +1114,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		pageBody = resourceBody
 		key := []byte("/" + category)
-		keyCount := countPDFTokens(pageBody, key)
+		keyCount := countPDFDictionaryKeys(pageBody, category)
 		if keyCount == 0 {
 			return map[string]int{}, nil
 		}
@@ -1232,15 +1304,15 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			imageNames[image.Name] = struct{}{}
 		}
 		body, err := objectBody(page.pageObject)
-		if err != nil || countPDFTokens(body, []byte("/Type")) != 1 ||
+		if err != nil || countPDFDictionaryKeys(body, "Type") != 1 ||
 			!containsPDFTokens(body, []byte("/Type /Page")) ||
-			countPDFTokens(body, []byte("/Parent")) != 1 ||
+			countPDFDictionaryKeys(body, "Parent") != 1 ||
 			!containsPDFTokens(body, []byte("/Parent 2 0 R")) ||
-			countPDFTokens(body, []byte("/Contents")) != 1 ||
-			countPDFTokens(body, []byte("/Resources")) != 1 ||
-			countPDFTokens(body, []byte("/Font")) != boolPDFTokenCount(len(page.fonts) > 0) ||
-			countPDFTokens(body, []byte("/ExtGState")) != boolPDFTokenCount(len(page.alphas) > 0) ||
-			countPDFTokens(body, []byte("/XObject")) != boolPDFTokenCount(len(page.images) > 0) ||
+			countPDFDictionaryKeys(body, "Contents") != 1 ||
+			countPDFDictionaryKeys(body, "Resources") != 1 ||
+			countPDFDictionaryKeys(body, "Font") != boolPDFTokenCount(len(page.fonts) > 0) ||
+			countPDFDictionaryKeys(body, "ExtGState") != boolPDFTokenCount(len(page.alphas) > 0) ||
+			countPDFDictionaryKeys(body, "XObject") != boolPDFTokenCount(len(page.images) > 0) ||
 			!containsPDFTokens(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
 			return fmt.Errorf("invalid page dictionary for page object %d: %w", page.pageObject, ErrInvalidOptions)
 		}
@@ -1285,22 +1357,22 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return fmt.Errorf("font object %d has an invalid or duplicate top-level /Type /Font entry: %w", font.object, ErrInvalidOptions)
 			}
 			if font.toUnicodeObject != 0 {
-				if countPDFTokens(fontBody, []byte("/ToUnicode")) != 1 ||
+				if countPDFDictionaryKeys(fontBody, "ToUnicode") != 1 ||
 					!containsPDFTokens(fontBody, []byte(fmt.Sprintf("/ToUnicode %d 0 R", font.toUnicodeObject))) {
 					return ErrInvalidOptions
 				}
 				cmap, err := objectBody(font.toUnicodeObject)
-				if err != nil || countPDFTokens(cmap, []byte("/Length")) != 1 ||
+				if err != nil || countPDFDictionaryKeys(cmap, "Length") != 1 ||
 					!bytes.Contains(cmap, []byte("stream")) || validateStreamLength(cmap) != nil {
 					return ErrInvalidOptions
 				}
-			} else if countPDFTokens(fontBody, []byte("/ToUnicode")) != 0 {
+			} else if countPDFDictionaryKeys(fontBody, "ToUnicode") != 0 {
 				return ErrInvalidOptions
 			}
 		}
 		for _, alpha := range page.alphas {
 			body, err := objectBody(alpha.object)
-			if err != nil || countPDFTokens(body, []byte("/Type")) != 1 ||
+			if err != nil || countPDFDictionaryKeys(body, "Type") != 1 ||
 				!containsPDFTokens(body, []byte("/Type /ExtGState")) {
 				return ErrInvalidOptions
 			}
@@ -1312,8 +1384,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				colorSpace = "/DeviceGray"
 			}
 			if err != nil ||
-				countPDFTokens(body, []byte("/Type")) != 1 ||
-				countPDFTokens(body, []byte("/Subtype")) != 1 ||
+				countPDFDictionaryKeys(body, "Type") != 1 ||
+				countPDFDictionaryKeys(body, "Subtype") != 1 ||
 				!containsPDFTokens(body, []byte("/Type /XObject")) ||
 				!containsPDFTokens(body, []byte("/Subtype /Image")) ||
 				!containsPDFTokens(body, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height))) ||
@@ -1324,7 +1396,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return ErrInvalidOptions
 			}
 			if image.SoftMaskObjectNumber != 0 {
-				if countPDFTokens(body, []byte("/SMask")) != 1 ||
+				if countPDFDictionaryKeys(body, "SMask") != 1 ||
 					!containsPDFTokens(body, []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))) {
 					return ErrInvalidOptions
 				}
