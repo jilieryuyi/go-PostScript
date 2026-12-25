@@ -82,7 +82,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
             offset, alphaOffset := 0, 0
             for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
                 for x := bounds.Min.X; x < bounds.Max.X; x++ {
-                    pixel := operation.Pixels.RGBAAt(x, y)
+                    pixel := color.NRGBAModel.Convert(operation.Pixels.At(x, y)).(color.NRGBA)
                     rgb[offset], rgb[offset+1], rgb[offset+2] = pixel.R, pixel.G, pixel.B
                     alpha[alphaOffset] = pixel.A
                     if pixel.A != 255 { hasTransparency = true }
