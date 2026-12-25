@@ -1254,3 +1254,11 @@ The initial inventory note overstated the object package production-file count. 
 - **Next:** use the actual current VM profile to select the next batch; then continue VM operator/execution paths before Object.
 - **Status:** test-only batch committed; local test/coverage verification pending. CI ignored.
 
+## Increment 3804 — Cygwin/Windows coverage path correction (2026-12-25)
+- **User-reported regression result:** `go test ./...` passed: lexer 52.408s, object 1.009s, parser 2.406s, VM 80.064s. The full-suite phase inside `coverage.sh` also passed: lexer 58.670s, object 0.938s, parser 2.178s, VM 82.466s.
+- **Coverage failure diagnosis:** the script placed temporary profiles under `${TMPDIR:-/tmp}`; in the reported Cygwin/Windows environment, the resulting absolute path was passed to native Windows Go tooling and the expected `.cover` files could not be opened.
+- **Fix:** changed the default temporary profile directory to repository-relative `.go-postscript-coverage.XXXXXX`, keeping Go profile paths relative to the repository working directory.
+- **Commit:** `81958f4d6f192cfa423fc1c6e2400406f365f4de` (`fix: keep coverage profiles on relative paths`).
+- **Coverage status:** no percentages were produced by the failed run. Awaiting rerun of `./coverage.sh` on the corrected script; do not infer coverage from passing tests.
+- **Next:** use fresh Lexer/Object/Parser/VM percentages and uncovered-block diagnostics to select the next test additions. CI ignored.
+
