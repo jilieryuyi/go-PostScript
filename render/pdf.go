@@ -41,9 +41,9 @@ func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, e
 	if surface == nil || surface.RGBA() == nil || state == nil {
 		return info, ErrInvalidOptions
 	}
-	pageBounds, ok := info.PageBounds()
-	if !ok || !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
-		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+	documentBounds, ok := info.PageBounds()
+	if !ok || !finite(documentBounds.LLX, documentBounds.LLY, documentBounds.URX, documentBounds.URY) ||
+		documentBounds.Width() <= 0 || documentBounds.Height() <= 0 {
 		return info, ErrMissingPageBounds
 	}
 	finalEvents := orderedPaintEvents(state)
@@ -55,10 +55,20 @@ func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, e
 		return info, ErrInvalidOptions
 	}
 	for index := range pages {
-		content, fonts, images, contentErr := pdfContentOrderedWithImages(
+		pageBounds := documentBounds
+		if index < len(info.PageDetails) {
+			if selected, exists := info.PageBoundsAt(index); exists {
+				pageBounds = selected
+			}
+		}
+		if !finite(pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+			pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
+			return info, ErrMissingPageBounds
+		}
+		content, fonts, images, contentErr := pdfContentOrderedWithImagesForPage(
 			pages[index].events,
 			float64(pixelBounds.Dx()), float64(pixelBounds.Dy()),
-			pageBounds.Width(), pageBounds.Height(),
+			documentBounds, pageBounds,
 		)
 		if contentErr != nil {
 			return info, contentErr
@@ -66,8 +76,10 @@ func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, e
 		pages[index].content = content
 		pages[index].fonts = fonts
 		pages[index].images = images
+		pages[index].width = pageBounds.Width()
+		pages[index].height = pageBounds.Height()
 	}
-	pdf, err := buildVectorPagesPDF(pages, pageBounds.Width(), pageBounds.Height())
+	pdf, err := buildVectorPagesPDF(pages, documentBounds.Width(), documentBounds.Height())
 	if err != nil {
 		return info, err
 	}
@@ -83,6 +95,8 @@ type pdfVectorPage struct {
 	content []byte
 	fonts map[string]pdfFontResource
 	images []pdfImageResource
+	width float64
+	height float64
 }
 
 type pdfFontReference struct {
@@ -1937,7 +1951,17 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			}
 			pageResources.WriteString(" >>")
 		}
-		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources <<%s >> /Contents %d 0 R >>", width, height, pageResources.String(), resources[index].contentObject)
+		pageWidth, pageHeight := page.width, page.height
+		if pageWidth == 0 {
+			pageWidth = width
+		}
+		if pageHeight == 0 {
+			pageHeight = height
+		}
+		if !finite(pageWidth, pageHeight) || pageWidth <= 0 || pageHeight <= 0 {
+			return nil, fmt.Errorf("render: invalid PDF page dimensions on page %d", index+1)
+		}
+		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources <<%s >> /Contents %d 0 R >>", pageWidth, pageHeight, pageResources.String(), resources[index].contentObject)
 		writeObject(resources[index].pageObject, []byte(pageObject))
 		contentDictionary := fmt.Sprintf("<< /Length %d >>", len(page.content))
 		if err := writePDFStreamObject(&output, offsets, resources[index].contentObject, contentDictionary, page.content); err != nil {
@@ -2456,10 +2480,20 @@ func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.
 }
 
 func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
-	if !finite(pixelWidth, pixelHeight, pageWidth, pageHeight) || pixelWidth <= 0 || pixelHeight <= 0 || pageWidth <= 0 || pageHeight <= 0 {
+	bounds := document.Box{URX: pageWidth, URY: pageHeight}
+	return pdfContentOrderedWithImagesForPage(events, pixelWidth, pixelHeight, bounds, bounds)
+}
+
+func pdfContentOrderedWithImagesForPage(events []paintEvent, pixelWidth, pixelHeight float64, deviceBounds, pageBounds document.Box) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
+	if !finite(pixelWidth, pixelHeight, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
+		pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
+		pixelWidth <= 0 || pixelHeight <= 0 || deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 ||
+		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 		return nil, nil, nil, ErrInvalidOptions
 	}
-	scaleX, scaleY := pageWidth/pixelWidth, pageHeight/pixelHeight
+	scaleX, scaleY := deviceBounds.Width()/pixelWidth, deviceBounds.Height()/pixelHeight
+	translateX := deviceBounds.LLX - pageBounds.LLX
+	translateY := deviceBounds.URY - pageBounds.LLY
 	var content bytes.Buffer
 	fontResources := make(map[string]pdfFontResource)
 	imageResources := make([]pdfImageResource, 0)
@@ -2518,7 +2552,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 				imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Gray: gray, ColorSpace: colorSpace, Alpha: alpha})
 			}
 			content.WriteString("q\n")
-			fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
+			fmt.Fprintf(&content, "%.6f 0 0 %.6f %.6f %.6f cm\n", scaleX, -scaleY, translateX, translateY)
 			for _, clipPath := range operation.ClipPaths {
 				if err := pdfWritePath(&content, clipPath.Path); err != nil {
 					return nil, nil, nil, err
@@ -2589,7 +2623,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 				fontResources[resourceName] = resource
 			}
 			content.WriteString("q\n")
-			fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
+			fmt.Fprintf(&content, "%.6f 0 0 %.6f %.6f %.6f cm\n", scaleX, -scaleY, translateX, translateY)
 			writePDFAlpha(&content, operation.Color.A)
 			writePDFColor(&content, operation.Color, "rg")
 			for _, clipPath := range operation.ClipPaths {
@@ -2622,7 +2656,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 			strokePath = graphics.DashPath(operation.Path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
 		}
 		content.WriteString("q\n")
-		fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
+		fmt.Fprintf(&content, "%.6f 0 0 %.6f %.6f %.6f cm\n", scaleX, -scaleY, translateX, translateY)
 		if operation.Fill {
 			writePDFAlpha(&content, operation.FillColor.A)
 			writePDFColor(&content, operation.FillColor, "rg")
