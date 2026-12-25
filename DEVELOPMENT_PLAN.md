@@ -4116,3 +4116,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this test was added. This editing environment cannot run Go or gofmt, so the new regression has not been executed here.
 - Next: broaden PS/EPS conversion compatibility work beyond dash handling, prioritizing observable output correctness and paired regression coverage across raster and vector backends.
 
+## Increment 4053 — retain a final undelivered page in raster conversions
+
+- Added `TestMultiPageRasterBackendsIncludeFinalUndeliveredPage` to `render/render_test.go`.
+- Exercises the same three-page PostScript document through `RenderPages`, `RenderPNGPages`, and `RenderJPEGPages`: the first two pages are explicitly delivered with `showpage`, while the third contains visible output but has no trailing `showpage`.
+- Verifies all three public raster conversion paths return exactly three pages and preserve page order/content (exact center-pixel checks for RGBA/PNG; dominant-channel checks for JPEG).
+- This closes an important conversion boundary: the last visible page must not be silently dropped merely because the producer omits a final `showpage`.
+- Test commit: 7d391405e117fbd6c5cef9c9610e0578441294c4.
+- The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This GitHub editing environment cannot execute Go or gofmt; the new test remains unverified here.
+- Next: continue multi-page output consistency by exercising equivalent final-page delivery through SVG and PDF, then investigate any production-level page-state or document-boundary defects exposed by those end-to-end cases.
+
