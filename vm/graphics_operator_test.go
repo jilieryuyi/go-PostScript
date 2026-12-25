@@ -768,3 +768,79 @@ func TestScaleFontPreservesCustomDictionaryEntries(t *testing.T) {
 		t.Fatalf("custom font entry = %#v; want integer 73", value)
 	}
 }
+
+
+func TestSetCMYKColorOperatorFromSource(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want color.RGBA
+	}{
+		{name: "cyan", source: "1 0 0 0 setcmykcolor", want: color.RGBA{G: 255, B: 255, A: 255}},
+		{name: "mixed", source: "0.25 0.5 0.75 0.2 setcmykcolor", want: color.RGBA{R: 153, G: 102, B: 51, A: 255}},
+		{name: "black", source: "0 0 0 1 setcmykcolor", want: color.RGBA{A: 255}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(2, 2)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source + " 0 0 moveto 1 0 lineto stroke"))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if got := surface.RGBA().RGBAAt(0, 0); got != test.want {
+				t.Fatalf("rendered color = %+v, want %+v", got, test.want)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack depth = %d, want 0", got)
+			}
+		})
+	}
+}
+
+func TestSetCMYKColorOperatorPreservesOperandsOnFailure(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, test := range []struct {
+		name string
+		values []object.Object
+		want error
+	}{
+		{name: "typecheck", values: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(0)},
+			{Kind: object.StringKind, Value: object.NewString([]byte("bad"))},
+			{Kind: object.IntegerKind, Value: int64(0)},
+			{Kind: object.IntegerKind, Value: int64(0)},
+		}, want: ErrTypeCheck},
+		{name: "rangecheck", values: []object.Object{
+			{Kind: object.RealKind, Value: 0.0},
+			{Kind: object.RealKind, Value: 0.0},
+			{Kind: object.RealKind, Value: 0.0},
+			{Kind: object.RealKind, Value: 1.5},
+		}, want: ErrRangeCheck},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			context, err := NewExecutionContext(8, 4, 100)
+			if err != nil { t.Fatal(err) }
+			for _, value := range test.values {
+				if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+			}
+			if err := registry.Execute("setcmykcolor", context); !errors.Is(err, test.want) {
+				t.Fatalf("setcmykcolor error = %v, want %v", err, test.want)
+			}
+			if got := context.OperandStack.Len(); got != 4 {
+				t.Fatalf("failed operator consumed operands: depth = %d, want 4", got)
+			}
+		})
+	}
+	if !registry.Has("setcmykcolor") {
+		t.Fatal("standard registry does not contain setcmykcolor")
+	}
+}
