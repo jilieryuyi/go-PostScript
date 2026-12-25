@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4041: deduplicate repeated PDF image XObjects
+
+- Reused identical decoded image payloads within each PDF page using a SHA-256 key over dimensions, alpha presence, RGB samples, and alpha samples.
+- Kept per-paint transform, clipping, and ordering independent from the shared image resource.
+- Added regression coverage for repeated partially transparent pixels and a different-alpha image.
+- Validation baseline: user reports go test ./... -json -timeout=300s passed on parent HEAD cc737fc8416eb05f463c08131aabc10710bd803a. New tests are pending execution.
+
 ## 2026-12-26 — Increment 4040: document multi-page PDF output contract
 
 - Corrected the README's stale PDF capability statement from single-page to multi-page PDF 1.4 output.
