@@ -883,3 +883,46 @@ func TestSetCMYKConvertsAndValidatesColorants(t *testing.T) {
 		t.Fatalf("nil SetCMYK error = %v, want ErrNilSurface", err)
 	}
 }
+
+
+func TestCourierStringWidthUsesFontMatrix(t *testing.T) {
+	font, err := NewFont("Courier", Matrix{A: 0.024, B: 0.006, C: 0, D: 0.024})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := font.StringWidth([]byte("PostScript"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Point{X: 1.44, Y: 0.36}
+	if math.Abs(got.X-want.X) > 1e-12 || math.Abs(got.Y-want.Y) > 1e-12 {
+		t.Fatalf("Courier StringWidth = %+v, want %+v", got, want)
+	}
+	empty, err := font.StringWidth(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if empty != (Point{}) {
+		t.Fatalf("empty Courier StringWidth = %+v, want zero vector", empty)
+	}
+	for _, name := range []string{"Courier-Bold", "Courier-Oblique", "Courier-BoldOblique"} {
+		variant, err := NewFont(name, Matrix{A: 0.001, D: 0.001})
+		if err != nil {
+			t.Fatal(err)
+		}
+		width, err := variant.StringWidth([]byte("x"))
+		if err != nil || math.Abs(width.X-0.6) > 1e-12 {
+			t.Errorf("%s StringWidth = %+v, %v; want 0.6, nil", name, width, err)
+		}
+	}
+}
+
+func TestStringWidthRejectsFontsWithoutMetrics(t *testing.T) {
+	font, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := font.StringWidth([]byte("A")); !errors.Is(err, ErrUnsupportedFontMetrics) {
+		t.Fatalf("Helvetica StringWidth error = %v, want ErrUnsupportedFontMetrics", err)
+	}
+}
