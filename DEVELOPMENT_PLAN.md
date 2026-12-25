@@ -24,7 +24,8 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3871: setdash stores dash arrays and phase in graphics state, preserves them through save/restore and paint-operation snapshots, rasterizes continuous dash runs with phase restart per subpath, and serializes dash state to SVG/PDF. Tests cover phase wrapping, odd-length patterns, zero-length entries/gaps, closed paths, operand validation, and vector output. Runtime validation remains pending. Increment 3870 setlinejoin and Increment 3869 setlinecap are present; the user-reported VM undefined: object compile issue received explicit alias follow-up 055dd5c8, but has not yet been confirmed by a user test run. Increment 3869 (`setlinecap`) was included in the user's reported full-suite pass on HEAD `b403a04`. Increment 3868 added `eofill` across Raster/SVG/PDF.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3872: raster dash traversal now measures segment length in the active user space by applying the inverse stroke-time CTM to device-space path vectors. Tests cover nonuniform scaling and shear. Increment 3871 was user-reported fully passing on exact HEAD `bfca522e`; that result also confirms the earlier VM `psobject` alias fix compiled in that checkout. Increment 3872 is committed but awaits runtime validation. SVG/PDF still serialize dash values directly against device-space path geometry, so transform-aware vector dash output remains open. Increment 3870 adds `setlinejoin`, Increment 3869 adds `setlinecap`, and Increment 3868 adds `eofill`.
+
 
 ## Increment 3867 — end-to-end even-odd clipping regression
 
@@ -2085,3 +2086,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt and execute go test ./graphics ./vm ./render plus go test ./... -json -timeout=300s on the exact main revision.
 - **Known limitation:** the current flattened path representation stores device-space points. Dash lengths are currently consumed as device-space distances; full PLRM user-space behavior under nonuniform/scaled CTMs needs a transform-aware path/dash model. This increment is therefore implemented/partial, not conformant.
 - **Validation:** GitHub source inspection only; no Go runtime is available in this session. The user's earlier VM compile report is still awaiting confirmation after syncing the psobject alias fix. Do not mark this increment tested.
+
+
+## Increment 3872 — user-space dash metric in raster strokes
+
+- [x] Reconfirm dash arrays, phase, path storage, and current transform semantics on latest main.
+- [x] Invert the active stroke-time CTM's linear component for each device-space segment vector and consume dash lengths in user-space distance; interpolate emitted dash endpoints in device space.
+- [x] Preserve existing phase restart, odd-array repetition, zero-length entries/gaps, and closed-subpath seam behavior.
+- [x] Add grouped graphics tests for nonuniform x scaling and a sheared CTM.
+- [ ] Run gofmt, focused graphics tests, and the full suite against this exact main revision.
+- **Known limitation:** singular/near-singular CTMs fall back to device-space dash measurement. SVG/PDF currently serialize dash arrays directly while their path coordinates are device-space, so vector output under nonuniform transforms is not yet equivalent to the corrected raster metric. A transform-aware vector stroke representation is still required.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed on HEAD `bfca522e` (Increment 3871). Increment 3872 was committed after that test run and remains unvalidated.
