@@ -5728,6 +5728,13 @@ func TestPDFImageResourceDigestSeparatesDimensionsAndAlphaPresence(t *testing.T)
 	if got := pdfImageResourceDigest(2, 1, rgb, nil); got != base {
 		t.Fatal("identical image payload produced a non-deterministic digest")
 	}
+	grayDigest := pdfImageResourceDigestWithColorSpace(2, 1, graphics.ImageColorSpaceGray, rgb, nil)
+	if grayDigest == base {
+		t.Fatal("identical sample bytes in DeviceGray and DeviceRGB collided")
+	}
+	if got := pdfImageResourceDigestWithColorSpace(2, 1, graphics.ImageColorSpaceGray, rgb, nil); got != grayDigest {
+		t.Fatal("identical DeviceGray payload produced a non-deterministic digest")
+	}
 }
 
 
@@ -5886,5 +5893,60 @@ func TestPDFPreservesDeviceGrayImageSamples(t *testing.T) {
 	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
 	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], []byte{0x22, 0x22, 0x22, 0xCC, 0xCC, 0xCC}) {
 		t.Fatalf("decoded DeviceRGB image streams = %v; want six RGB samples", rgbStreams)
+	}
+}
+
+
+// TestPDFGrayImageSoftMaskPreservesSingleChannelSamples verifies that a
+// partially transparent grayscale image keeps one color sample per pixel and
+// uses a separate one-channel DeviceGray soft mask.
+func TestPDFGrayImageSoftMaskPreservesSingleChannelSamples(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	pixels.SetRGBA(0, 0, color.RGBA{R: 0x33, G: 0x33, B: 0x33, A: 255})
+	pixels.SetRGBA(1, 0, color.RGBA{R: 0x99, G: 0x99, B: 0x99, A: 128})
+	operation := graphics.ImageOperation{
+		Pixels: pixels, ColorSpace: graphics.ImageColorSpaceGray,
+		Matrix: graphics.Matrix{A: 1, D: 1},
+	}
+	content, _, resources, err := pdfContentOrderedWithImages(
+		[]paintEvent{{image: &operation}}, 2, 1, 2, 1,
+	)
+	if err != nil {
+		t.Fatalf("encode partially transparent DeviceGray image: %v", err)
+	}
+	if len(resources) != 1 {
+		t.Fatalf("grayscale image resources = %d; want 1", len(resources))
+	}
+	resource := resources[0]
+	if resource.ColorSpace != graphics.ImageColorSpaceGray ||
+		!bytes.Equal(resource.Gray, []byte{0x33, 0x99}) ||
+		len(resource.RGB) != 0 ||
+		!bytes.Equal(resource.Alpha, []byte{255, 128}) {
+		t.Fatalf("grayscale image resource = %#v; want two gray samples and separate alpha", resource)
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{{content: content, images: resources}}, 2, 1)
+	if err != nil {
+		t.Fatalf("build PDF with transparent DeviceGray image: %v", err)
+	}
+	if !bytes.Contains(pdf, []byte("/ColorSpace /DeviceGray")) ||
+		!bytes.Contains(pdf, []byte("/SMask ")) {
+		t.Fatalf("PDF grayscale image does not reference a DeviceGray soft mask: %s", pdf)
+	}
+	streams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(streams) != 2 {
+		t.Fatalf("DeviceGray image and soft-mask streams = %d; want 2", len(streams))
+	}
+	want := [][]byte{{0x33, 0x99}, {255, 128}}
+	for _, expected := range want {
+		found := false
+		for _, stream := range streams {
+			if bytes.Equal(stream, expected) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("DeviceGray streams %v do not contain expected samples %v", streams, expected)
+		}
 	}
 }
