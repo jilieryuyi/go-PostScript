@@ -80,13 +80,15 @@ func TestGraphicsStateSaveRestoreExcludesCurrentPath(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	state, err := NewState(surface)
 	if err != nil { t.Fatal(err) }
-	if err := state.SetRGB(1, 0, 0); err != nil { t.Fatal(err) }
+	if err := state.SetStrokeRGB(1, 0, 0); err != nil { t.Fatal(err) }
+	if err := state.SetFillRGB(0, 1, 0); err != nil { t.Fatal(err) }
 	if err := state.SetLineWidth(3); err != nil { t.Fatal(err) }
 	if err := state.ConcatCTM(Matrix{A: 2, D: 2, TX: 1, TY: 2}); err != nil { t.Fatal(err) }
 	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
 	pathBefore := state.Path()
 	if err := state.Save(); err != nil { t.Fatal(err) }
-	if err := state.SetRGB(0, 0, 1); err != nil { t.Fatal(err) }
+	if err := state.SetStrokeRGB(0, 0, 1); err != nil { t.Fatal(err) }
+	if err := state.SetFillRGB(0, 0, 1); err != nil { t.Fatal(err) }
 	if err := state.SetLineWidth(7); err != nil { t.Fatal(err) }
 	if err := state.SetCTM(Identity()); err != nil { t.Fatal(err) }
 	if err := state.LineTo(4, 5); err != nil { t.Fatal(err) }
@@ -103,4 +105,13 @@ func TestGraphicsStateSaveRestoreExcludesCurrentPath(t *testing.T) {
 	if err := state.LineTo(8, 2); err != nil { t.Fatal(err) }
 	if err := state.Stroke(); err != nil { t.Fatal(err) }
 	if got := surface.RGBA().RGBAAt(5, 6); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("restored stroke color = %+v; want opaque red", got) }
+	if got := surface.RGBA().RGBAAt(5, 8); got.A != 0 { t.Fatalf("restored line width painted distant pixel: %+v", got) }
+	state.NewPath()
+	for i, point := range []Point{{3, 3}, {4, 3}, {4, 4}, {3, 4}} {
+		if i == 0 { err = state.MoveTo(point.X, point.Y) } else { err = state.LineTo(point.X, point.Y) }
+		if err != nil { t.Fatal(err) }
+	}
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Fill(); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(8, 8); got != (color.RGBA{G: 255, A: 255}) { t.Fatalf("restored fill color = %+v; want opaque green", got) }
 }
