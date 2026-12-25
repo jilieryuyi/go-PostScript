@@ -443,7 +443,19 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		for _, image := range page.images {
 			body, err := objectBody(image.ObjectNumber)
-			if err != nil || !bytes.Contains(body, []byte("/Subtype /Image")) {
+			colorSpace := "/DeviceRGB"
+			if image.ColorSpace == graphics.ImageColorSpaceGray {
+				colorSpace = "/DeviceGray"
+			}
+			if err != nil ||
+				!bytes.Contains(body, []byte("/Type /XObject")) ||
+				!bytes.Contains(body, []byte("/Subtype /Image")) ||
+				!bytes.Contains(body, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height))) ||
+				!bytes.Contains(body, []byte("/ColorSpace "+colorSpace)) ||
+				!bytes.Contains(body, []byte("/BitsPerComponent 8")) ||
+				!bytes.Contains(body, []byte("/Filter /FlateDecode")) ||
+				!bytes.Contains(body, []byte("stream\n")) ||
+				!bytes.Contains(body, []byte("endstream")) {
 				return ErrInvalidOptions
 			}
 			if image.SoftMaskObjectNumber != 0 {
