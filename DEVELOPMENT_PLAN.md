@@ -2496,3 +2496,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused graphics/render/VM tests, and go test ./... -json -timeout=300s on this revision.
 - **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** PDF now embeds opaque grayscale and RGB image paints as native image XObjects; vector paths and text remain native PDF content. PDF image streams use lossless Flate compression. Alpha, indexed/color-managed spaces, masks, and procedure-backed image sources remain outside the current image operator subset.
 - **Next priority:** validate the complete PS/EPS→PDF path with local tests and a real PDF parser/viewer, then implement image masks/alpha and procedure-backed image data sources without changing the established image display-list contract.
+
+
+## Increment 3910 — PDF image resource integrity and clipping regressions
+
+- [x] Add a PDF builder regression that combines a Type 1 font and image XObject in one page resource dictionary.
+- [x] Verify resource references point to the expected font/image object numbers without collisions.
+- [x] Parse the generated xref subsection and verify every in-use offset points to the matching indirect object.
+- [x] Add an EPS-to-PDF integration regression proving saved image clipping is emitted before the image Do operator.
+- [x] Assert the emitted image matrix preserves the inverse PostScript image matrix and pixel dimensions.
+- [x] Correct the RGB image-stream regression to search for actual newline delimiters rather than a literal backslash-n sequence.
+- [ ] Run gofmt and go test ./render -count=1, then go test ./... -json -timeout=300s on this revision.
+- **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user reported the full suite passed on Increment 3909. Increment 3910 adds PDF resource/xref, clipping, and transform checks; those new tests have not yet been run.
+- **Next priority:** after validation, implement PostScript imagemask as a transparent image-mask paint, retaining its polarity, fill color, clip snapshot, and paint sequence across raster/SVG/PDF outputs.
