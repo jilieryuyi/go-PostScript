@@ -768,3 +768,10 @@ The initial inventory note overstated the object package production-file count. 
 - Local Go toolchain: `go1.23.2 linux/amd64`; no repository module root is mounted in the execution container.
 - Repeated shallow clone failed with exit 128: `Could not resolve host: github.com`.
 - `go test ./... -json -timeout=300s` remains unexecuted against project source in this increment; it is not marked passed. Four-package coverage and Tier-1 fuzzing remain pending. No production/test source edits; CI ignored.
+
+
+## Increment 3753 — user-reported full-suite pass
+
+- User reports `go test ./... -json -timeout=300s` completed and all tests passed (2026-12-25). Accepted and recorded as the ordinary-suite checkpoint; this is not represented as an independently executed command in this environment.
+- Independent local rerun remains blocked because the execution container has no checkout and GitHub DNS lookup failed in prior attempts.
+- 100.0% statement coverage for each of lexer/object/parser/vm remains unmeasured; Tier-1 mutation fuzz campaigns remain pending. CI ignored.
