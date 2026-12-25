@@ -1289,16 +1289,13 @@ func TestBuildRasterPagesPDFContentStreamLengthMatchesPayload(t *testing.T) {
 		t.Fatalf("parse content stream length from %q: %v", dictionary, err)
 	}
 	payloadStart := objectStart + streamStart + len(streamMarker)
-	endMarker := []byte("\nendstream\nendobj\n")
-	endOffset := bytes.Index(pdf[payloadStart:], endMarker)
-	if endOffset < 0 {
-		t.Fatal("content stream has no endstream/object markers")
-	}
-	if got := endOffset; got != declaredLength {
-		t.Fatalf("content stream payload length = %d; /Length declares %d", got, declaredLength)
+	endMarker := []byte("endstream\nendobj\n")
+	endOffset := payloadStart + declaredLength
+	if endOffset > len(pdf) || !bytes.HasPrefix(pdf[endOffset:], endMarker) {
+		t.Fatal("content stream /Length does not lead to its endstream/object markers")
 	}
 	want := "q\n2.000000 0 0 1.000000 0 0 cm\n/Im1 Do\nQ\n"
-	if got := string(pdf[payloadStart : payloadStart+endOffset]); got != want {
+	if got := string(pdf[payloadStart:endOffset]); got != want {
 		t.Fatalf("content stream payload = %q; want %q", got, want)
 	}
 }
