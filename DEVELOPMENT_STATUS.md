@@ -1,3 +1,14 @@
+## Increment 4182 — apply page-local geometry to SVG multi-page output (2026-12-26)
+
+- **Status:** IMPLEMENTED — `RenderSVGPages` resolves effective page bounds for every showpage-delivered and final undelivered page.
+- **SVG geometry:** each page receives a viewport sized from its own DSC box while preserving the document render's X/Y pixel scale. A page-local group translation compensates for non-zero lower-left origins and the difference between document and page upper edges.
+- **Metadata fallback:** page HiResBoundingBox/BoundingBox precedence is inherited from `Info.PageBoundsAt`; pages without local boxes use document-level bounds.
+- **Regression coverage:** added `TestRenderSVGPagesUsePageLocalBoundingBoxes` for two pages with different dimensions and origins, checking SVG width/height/viewBox and local translation.
+- **Scope limitation:** vector paths, text, and image operations are transformed as one SVG group. PNG/JPEG multi-page raster snapshots still share document-level dimensions and CTM; raster page lifecycle remains follow-up work.
+- **Validation:** not executed in this GitHub editing environment. User reports `go test ./... -json -timeout=300s` passed on the preceding revision; this increment has not been tested. Run `gofmt -w render/svg.go render/render_test.go`, focused SVG page-local and multi-page tests, then the full suite.
+- **Commits:** pending.
+- **Next:** redesign raster page delivery to allocate page-specific dimensions and CTMs, including non-zero origins and page boxes outside the document surface.
+
 ## Increment 4181 — apply page-local geometry to vector PDF output (2026-12-26)
 
 - **Status:** IMPLEMENTED — `RenderPDF` now resolves the effective bounds independently for each delivered page.
