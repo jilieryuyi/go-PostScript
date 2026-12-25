@@ -1643,3 +1643,7 @@ The initial inventory note overstated the object package production-file count. 
 - Corrected PDF serialization to use one page-space CTM for device-space path coordinates, non-uniform X/Y scaling, Y-axis inversion, and stroke-width scaling.
 - Added a regression test for a 2:1 page transform and explicit 2-pixel stroke width.
 - The user-reported full-suite pass applies to the revision before this increment; this increment still requires gofmt and test execution.
+
+## Increment 3852 — SVG output reliability
+- SVG serialization now checks full writer completion, retries partial writes, and reports io.ErrShortWrite rather than silently accepting truncated output.
+- Added short-writer regression coverage. Runtime validation on the exact current HEAD is pending.
