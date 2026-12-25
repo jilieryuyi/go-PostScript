@@ -1390,7 +1390,7 @@ func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
 	}
 	if !strings.Contains(objectBody(firstContent), "/Im1 Do") ||
 		!strings.Contains(objectBody(secondContent), "/Im2 Do") {
-		t.Fatal("each page content stream must paint its own Im1 resource")
+		t.Fatal("each page content stream must paint its own image resource")
 	}
 
 	startxrefAt := strings.LastIndex(string(pdf), "startxref\n")
