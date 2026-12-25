@@ -10827,3 +10827,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused PDF extraction and multi-page font-isolation tests, then `go test ./... -json -timeout=300s`.
 - **Validation:** corrective test change committed to `main`; the user's reported failure predates this correction. No local executable Go worktree is available through the connected GitHub operations in this session.
 - **Status: TEST FIX COMMITTED / RUNTIME VALIDATION PENDING.** No production metric behavior was weakened: unsupported glyph advances remain rejected rather than silently approximated.
+
+
+### Increment 3990 — make the PDF ligature fixture a true StandardEncoding override
+- [x] Diagnose the latest assertion failure: the synthetic `Encoding` array initialized only byte `0x41`, unintentionally making every other slot `.notdef`; `pdfDifferences` correctly serialized the full changed range beginning at byte 32, so the test's expected compact `[ 65 /f_f_i ]` fragment was invalid.
+- [x] Initialize all 256 entries from `graphics.StandardEncodingGlyphName` before overriding byte `0x41` with `/f_f_i`. This models a real PostScript custom encoding derived from StandardEncoding and makes the focused assertion precise.
+- [ ] Run the focused PDF ligature extraction test and `go test ./... -json -timeout=300s`.
+- **Validation:** fixture correction committed to `main`; runtime tests have not yet been executed in this environment.
+- **Status: TEST FIX COMMITTED / RUNTIME VALIDATION PENDING.** PDF Differences serialization remains unchanged.
