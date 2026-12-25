@@ -4426,6 +4426,13 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 func TestValidatePDFObjectReferences(t *testing.T) {
 	valid := []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n")
 	offsets := []int{0, 0, 34, 69}
+	nonzeroGeneration := []byte("1 0 obj\n<< /Pages 2 1 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	nonzeroGenerationOffsets := []int{
+		0,
+		bytes.Index(nonzeroGeneration, []byte("1 0 obj")),
+		bytes.Index(nonzeroGeneration, []byte("2 0 obj")),
+		bytes.Index(nonzeroGeneration, []byte("3 0 obj")),
+	}
 	tests := []struct {
 		name    string
 		output  []byte
@@ -4437,6 +4444,7 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "zero object reference", output: []byte("1 0 obj\n<< /Pages 0 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 54}, wantErr: true},
 		{name: "numeric glyph name is not an indirect reference", output: []byte("1 0 obj\n<< /Glyph0 0 R /Pages 2 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 46, 66}},
 		{name: "reference-like literal string is ignored", output: []byte("1 0 obj\n<< /Note (glyph0 0 R) /Pages 2 0 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 53, 73}},
+		{name: "existing object with unavailable nonzero generation is rejected", output: nonzeroGeneration, offsets: nonzeroGenerationOffsets, wantErr: true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -4476,20 +4484,8 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 			}
 		})
 	}
-	nonzeroGeneration := []byte("1 0 obj\n<< /Pages 2 1 R >>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
-	nonzeroGenerationOffsets := []int{
-		0,
-		bytes.Index(nonzeroGeneration, []byte("1 0 obj")),
-		bytes.Index(nonzeroGeneration, []byte("2 0 obj")),
-		bytes.Index(nonzeroGeneration, []byte("3 0 obj")),
-	}
-	t.Run("existing object with unavailable nonzero generation is rejected", func(t *testing.T) {
-		err := validatePDFObjectReferences(nonzeroGeneration, nonzeroGenerationOffsets, len(nonzeroGeneration))
-		if err == nil {
-			t.Fatal("validatePDFObjectReferences() accepted a reference to generation 1")
-		}
-	})
 }
+
 func TestValidatePDFWrittenObjects(t *testing.T) {
 	valid := []byte("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	tests := []struct {
