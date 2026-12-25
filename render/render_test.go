@@ -1226,12 +1226,15 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 			if err != nil {
 				t.Fatalf("decode embedded SVG PNG: %v", err)
 			}
+			// SVG's embedded PNG stores image-space rows; the image transform
+			// maps the last source row to the top of the device-space raster.
 			for y := 0; y < 2; y++ {
+				sourceY := 1 - y
 				for x := 0; x < 2; x++ {
-					painted := (x == y) == polarity
+					painted := (x == sourceY) == polarity
 					got := color.RGBAModel.Convert(embedded.At(x, y)).(color.RGBA)
 					if painted != (got.A == 255) {
-						t.Errorf("embedded SVG pixel (%d,%d) = %+v; painted=%t", x, y, got, painted)
+						t.Errorf("embedded SVG source pixel (%d,%d) = %+v; painted=%t", x, sourceY, got, painted)
 					}
 				}
 			}
@@ -1355,9 +1358,9 @@ func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	if err != nil {
 		t.Fatalf("decode embedded PNG image: %v", err)
 	}
-	// SVG keeps source samples in the embedded resource and applies rotation
-	// through the image transform; the resource itself must remain unmodified.
-	for y, row := range [][]uint8{{10, 80}, {160, 240}} {
+	// SVG embeds the image in its image-space row order. PostScript image
+	// rows advance upward, so the source's second row occupies PNG row zero.
+	for y, row := range [][]uint8{{160, 240}, {10, 80}} {
 		for x, sample := range row {
 			got := color.RGBAModel.Convert(embedded.At(x, y)).(color.RGBA)
 			if got.R != sample || got.A != 255 {
