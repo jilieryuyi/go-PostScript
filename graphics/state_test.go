@@ -565,3 +565,63 @@ func TestStrokeLineJoinOffscreenCoordinatesStayBounded(t *testing.T) {
 	if err:=state.Stroke();err!=nil{t.Fatal(err)}
 	for y:=0;y<8;y++{for x:=0;x<8;x++{if got:=surface.RGBA().RGBAAt(x,y);got.A!=0{t.Fatalf("offscreen join unexpectedly painted pixel (%d,%d): %+v",x,y,got)}}}
 }
+
+func TestDashPatternRasterizationAndPhase(t *testing.T) {
+	for _, test := range []struct { name string; phase float64; onX, offX int }{
+		{name:"zero phase", phase:0, onX:3, offX:6},
+		{name:"positive phase", phase:1, onX:3, offX:4},
+		{name:"negative phase wraps", phase:-1, onX:4, offX:3},
+	} {
+		t.Run(test.name,func(t *testing.T) {
+			surface,err:=raster.NewSurface(18,8);if err!=nil{t.Fatal(err)}
+			state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+			if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
+			if err:=state.SetDash([]float64{3,2},test.phase);err!=nil{t.Fatal(err)}
+			if err:=state.MoveTo(2,4);err!=nil{t.Fatal(err)}
+			if err:=state.LineTo(16,4);err!=nil{t.Fatal(err)}
+			if err:=state.Stroke();err!=nil{t.Fatal(err)}
+			if got:=surface.RGBA().RGBAAt(test.onX,4).A;got==0{t.Fatalf("expected on pixel x=%d to be painted",test.onX)}
+			if got:=surface.RGBA().RGBAAt(test.offX,4).A;got!=0{t.Fatalf("expected off pixel x=%d to be transparent, alpha=%d",test.offX,got)}
+			ops:=state.Operations()
+			if len(ops)!=1||!reflect.DeepEqual(ops[0].DashArray,[]float64{3,2})||ops[0].DashPhase!=test.phase{t.Fatalf("recorded dash state = %+v",ops)}
+		})
+	}
+}
+
+func TestDashGraphicsStateValidationAndRestore(t *testing.T) {
+	surface,err:=raster.NewSurface(2,2);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	if pattern,phase:=state.Dash();len(pattern)!=0||phase!=0{t.Fatalf("default dash = %v, %v; want solid",pattern,phase)}
+	if err:=state.Save();err!=nil{t.Fatal(err)}
+	if err:=state.SetDash([]float64{2,1,0},-0.5);err!=nil{t.Fatal(err)}
+	if err:=state.Restore();err!=nil{t.Fatal(err)}
+	if pattern,phase:=state.Dash();len(pattern)!=0||phase!=0{t.Fatalf("restored dash = %v, %v; want solid",pattern,phase)}
+	if err:=state.SetDash(nil,7);err!=nil{t.Fatalf("empty pattern should select solid stroke: %v",err)}
+	for _,test:=range []struct{name string;pattern []float64;phase float64}{
+		{name:"negative length",pattern:[]float64{2,-1},phase:0},
+		{name:"nan length",pattern:[]float64{math.NaN(),1},phase:0},
+		{name:"infinite length",pattern:[]float64{math.Inf(1),1},phase:0},
+		{name:"zero total",pattern:[]float64{0,0},phase:0},
+		{name:"nan phase",pattern:[]float64{1,1},phase:math.NaN()},
+		{name:"infinite phase",pattern:[]float64{1,1},phase:math.Inf(1)},
+	} {
+		t.Run(test.name,func(t *testing.T){if err:=state.SetDash(test.pattern,test.phase);!errors.Is(err,ErrInvalidDashPattern)&&!errors.Is(err,ErrInvalidNumber){t.Fatalf("SetDash error = %v; want dash/number error",err)}})
+	}
+}
+
+func TestDashedClosedPathAndOddPattern(t *testing.T) {
+	surface,err:=raster.NewSurface(16,16);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	if err:=state.SetLineWidth(2);err!=nil{t.Fatal(err)}
+	if err:=state.SetDash([]float64{100},0);err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(3,3);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(12,3);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(12,12);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(3,12);err!=nil{t.Fatal(err)}
+	if err:=state.ClosePath();err!=nil{t.Fatal(err)}
+	if err:=state.Stroke();err!=nil{t.Fatal(err)}
+	for _,p:=range []image.Point{{7,3},{12,7},{7,12},{3,7}}{if got:=surface.RGBA().RGBAAt(p.X,p.Y).A;got==0{t.Fatalf("continuous closed dash missing at %v",p)}}
+	odd:=State{dashArray:[]float64{2,1,3},dashPhase:0}
+	runs:=odd.dashedSubpaths(Subpath{Points:[]Point{{0,0},{12,0}}})
+	if len(runs)<2{t.Fatalf("odd dash pattern produced %d runs; want alternating on runs",len(runs))}
+}
