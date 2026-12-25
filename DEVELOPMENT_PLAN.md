@@ -1,3 +1,12 @@
+## Increment 4127 — repair reflected-text EPS fixture line endings
+
+- Fixed the source fixture in `TestRenderVectorBackendsPreserveReflectedTextMatrixAxes`: its Go string contained double-escaped `\\n` sequences, so the runtime input contained literal backslash+n text instead of DSC line breaks.
+- The EPS header and `%%BoundingBox` were therefore not recognized by `document.LoadProgram`, causing both `reflect_x` and `reflect_y` to fail before text-matrix rendering with `ErrMissingPageBounds`.
+- Replaced the double-escaped sequences with Go newline escapes. This repairs the test input rather than weakening page-bound validation or changing renderer behavior.
+- Test-file commit: `a83c7c12639ca4fb95df10811d8cc232cca09564`.
+- Validation: source-level fixture inspection only; this GitHub editing environment does not provide a Go test runner. Focused and full-suite execution remain pending.
+- Next: run `go test ./render -run TestRenderVectorBackendsPreserveReflectedTextMatrixAxes -count=1`, then `go test ./... -json -timeout=300s`. If both pass, resume vector text fidelity work with additional reflected/sheared glyph-advance cases.
+
 ## Increment 4126 — post-repair render test syntax audit
 
 - Scanned the complete current `render/render_test.go` with a Go-aware lexical pass after repairing the orphaned reflected/sheared FontMatrix fixture.
