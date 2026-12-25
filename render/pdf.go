@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"io"
 	"sort"
+	"strconv"
 	"strings"
 	"unicode/utf16"
 	"unicode/utf8"
@@ -143,7 +144,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 				if !ok { return nil, nil, nil, fmt.Errorf("render: PDF has no Unicode mapping for glyph %q", name) }
 				used[value] = unicodeValue
 			}
-			resourceKey := baseFont + "\x00" + strings.Join(encoding[:], "\x00")
+			resourceKey := pdfFontResourceKey(baseFont, encoding)
 			resourceName := fontNames[resourceKey]
 			if resourceName == "" {
 				resourceName = fmt.Sprintf("F%d", len(fontNames)+1)
@@ -249,6 +250,16 @@ func writePDFColor(output *bytes.Buffer, value color.RGBA, operator string) {
 
 func pdfBaseFont(name string) (string, bool) {
 	return graphics.Core14BaseFont(name)
+}
+
+func pdfFontResourceKey(baseFont string, encoding [256]string) string {
+	var key strings.Builder
+	key.WriteString(strconv.Quote(baseFont))
+	for _, glyphName := range encoding {
+		key.WriteByte(':')
+		key.WriteString(strconv.Quote(glyphName))
+	}
+	return key.String()
 }
 
 func buildPDF(content []byte, width, height float64) []byte {
