@@ -90,6 +90,7 @@ func TestRasterDimensions(t *testing.T) {
 		{name: "explicit dimensions", dpi: 300, width: 640, height: 480, want: RasterSize{Width: 640, Height: 480}},
 		{name: "width preserves aspect ratio", width: 50, want: RasterSize{Width: 50, Height: 100}},
 		{name: "height preserves aspect ratio", height: 50, want: RasterSize{Width: 25, Height: 50}},
+		{name: "subpixel inferred dimension rounds up", height: 1, want: RasterSize{Width: 1, Height: 1}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
