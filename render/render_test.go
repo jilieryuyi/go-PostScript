@@ -17,6 +17,7 @@ import (
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
+	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
 func TestRenderEPSFilledRectangle(t *testing.T) {
@@ -344,6 +345,62 @@ func TestRenderPDFProducesNativeVectorPage(t *testing.T) {
 	if !strings.Contains(pdf, " m\n") || !strings.Contains(pdf, " l\n") { t.Fatal("PDF content does not contain native vector path operators") }
 	if strings.Contains(pdf, "/Subtype /Image") { t.Fatal("PDF unexpectedly embeds a raster image") }
 }
+func TestRenderPDFCreatesMultiplePageTreeEntriesForShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+`)
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	pdf := output.String()
+	for _, fragment := range []string{
+		"/Type /Pages /Kids [ 3 0 R 5 0 R ] /Count 2",
+		"/Type /Page /Parent 2 0 R",
+		"/Im1 Do",
+		"/Im2 Do",
+		"/Subtype /Image /Width 8 /Height 8",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("multi-page PDF missing %q", fragment)
+		}
+	}
+	if got := strings.Count(pdf, "/Type /Page /Parent 2 0 R"); got != 2 {
+		t.Fatalf("PDF page objects = %d; want 2", got)
+	}
+	if strings.Count(pdf, "/Subtype /Image") != 2 {
+		t.Fatalf("PDF image XObjects = %d; want 2", strings.Count(pdf, "/Subtype /Image"))
+	}
+	if !strings.Contains(pdf, "startxref") || !strings.HasSuffix(strings.TrimSpace(pdf), "%%EOF") {
+		t.Fatal("multi-page PDF has incomplete cross-reference/trailer")
+	}
+}
+
+func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
+	first, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	first.RGBA().SetRGBA(0, 0, color.RGBA{R: 255, A: 128})
+	second, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second.RGBA().SetRGBA(0, 0, color.RGBA{B: 255, A: 255})
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{first, second}, 2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Count(string(pdf), "/SMask "); got != 1 {
+		t.Fatalf("soft masks = %d; want 1", got)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 3 {
+		t.Fatalf("image and mask objects = %d; want 3", got)
+	}
+}
+
 func TestRenderPDFPreservesNativeCubicCommands(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\nnewpath 1 1 moveto 2 8 8 8 9 1 curveto stroke\n")
 	var output bytes.Buffer
