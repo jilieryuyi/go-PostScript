@@ -110,3 +110,10 @@
 - Added interpreter-level tests for the common /Helvetica findfont 24 scalefont setfont sequence and invalid findfont names/types.
 - **Validation:** the user reported the full suite passed after Increment 3886. Increment 3887 was committed afterward and has not yet been executed; no pass is claimed for these new changes.
 - **Next:** implement text metrics/show and a backend-neutral text-run representation before raster, SVG, and PDF glyph output.
+
+## Increment 3888 — remove unused font-model import (2026-12-25)
+
+- User-reported build failure: graphics/font.go imported math without using it.
+- Removed the unused import. Font validation continues to use the existing package-level finite helper; no runtime behavior changed.
+- **Validation:** source correction committed to remote main. Go toolchain is not available in this editing environment, so the full suite has not been run here.
+- **Next:** user should sync main and rerun go test ./... -json -timeout=300s; address any next reported compile/runtime issue.
