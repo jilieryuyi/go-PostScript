@@ -1,3 +1,12 @@
+## 2026-12-26 — Increment 4138: repair unterminated SVG matrix marker
+
+- Investigated `render/render_test.go:3353:13 string literal not terminated` in `TestRenderVectorBackendsPreserveReflectedTextMatrixAxes`.
+- Restored the SVG marker assignment to the complete single-line Go string `"transform=\\\"matrix("`, matching the valid pre-regression implementation.
+- No production code or expected matrix values changed. Static quote scan found no other malformed double-quoted lines.
+- Commit: `8b30280401d3665401b33ea94dc2f2a0e9158c48`; test file blob: `7f98db667f2567f28834484dab08d28bfd3ec36d`.
+- Go tests not run locally; no pass claim.
+- Next: inspect CI and fix remaining compiler errors.
+
 ## 2026-12-26 — Increment 4137: restore reflected ashow test fixture
 
 - Continued the renderer test-file integrity audit after removing the three duplicate image-fixture tails.
