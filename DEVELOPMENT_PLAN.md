@@ -1,3 +1,9 @@
+## Increment 3967 — verify supplementary glyph names across text backends
+
+- Add a cross-backend regression using the Adobe glyph name `uniD83DDE00`: verify SVG text decoding produces the supplementary character and PDF ToUnicode serializes the same value as the UTF-16 surrogate pair.
+- Keep the regression in the existing render test file; no production code change is needed because the shared decoder and PDF CMap serializer now support this path.
+- User reports the full Go test suite passed before this increment; post-change validation remains required.
+
 ## Increment 3966 — decode UTF-16 surrogate pairs in Adobe uni glyph names
 
 - Correct `GlyphNameUnicodeSequence` to interpret multi-unit Adobe `uniXXXX...` glyph names as UTF-16 code-unit sequences, including valid high/low surrogate pairs for supplementary-plane characters.
