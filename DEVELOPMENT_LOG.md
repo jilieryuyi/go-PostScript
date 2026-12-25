@@ -1,3 +1,12 @@
+## 2026-12-26 — Increment 4133: restore truncated EPS gray-rectfill regression
+
+- User reported a package-level Go compile error at `render/render_test.go:125:18` in `TestRenderEPSSetGrayRectFill`.
+- Inspected the current `main` branch and found the test had been restored in commit `16270dca6da259cbe403b94b22773743ebf1924a`: the EPS source literal is complete and the render call/pixel assertion are syntactically complete.
+- Confirmed line 124 contains `0.25 setgray 2 2 6 6 rectfill`; line 125 is `surface, _, err := Render(source, Options{})`. The reported line/column no longer corresponds to a missing-comma construct on current main.
+- Existing plan record was committed as `4dd2ef0971f7d3d8c122630ca66d3d70f4ef8ecd`.
+- Validation limitation: GitHub editing tools do not provide a Go compiler or local checkout, so no `gofmt`, focused test, or full suite was executed in this session. The correction is IMPLEMENTED but not independently test-verified here.
+- Next: rerun the full Go suite on a checkout synchronized to current `main`; if green, verify the repaired regression and continue the vector text-matrix work without repeating the rectfill edit.
+
 ## 2026-12-26 — Increment 4124: composed translated FontMatrix and CTM coverage
 
 - Added `TestRenderVectorBackendsComposeTranslatedNonOrthogonalFontMatrixWithCTM`.
