@@ -5912,8 +5912,11 @@ func TestPDFRasterPixelSamplesAllocatesAlphaOnlyWhenNeeded(t *testing.T) {
  
 func TestPDFRasterHasTransparency(t *testing.T) {
 	opaque := image.NewRGBA(image.Rect(3, 4, 5, 6))
-	opaque.SetRGBA(3, 4, color.RGBA{R: 10, G: 20, B: 30, A: 255})
-	opaque.SetRGBA(4, 5, color.RGBA{R: 40, G: 50, B: 60, A: 255})
+	for y := 4; y < 6; y++ {
+		for x := 3; x < 5; x++ {
+			opaque.SetRGBA(x, y, color.RGBA{R: 10, G: 20, B: 30, A: 255})
+		}
+	}
 	if got, err := pdfRasterHasTransparency(opaque); err != nil || got {
 		t.Fatalf("opaque transparency = %v, error = %v; want false, nil", got, err)
 	}
