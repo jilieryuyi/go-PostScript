@@ -1,4 +1,10 @@
 
+## 2026-12-26 — Increment 3966 Adobe uni UTF-16 surrogate support
+- Corrected Adobe multi-code-unit `uniXXXX...` glyph-name decoding to interpret UTF-16, including valid surrogate pairs for supplementary-plane characters.
+- Invalid isolated, reversed, and mismatched surrogate sequences are rejected.
+- Added focused encoding regressions; downstream PDF ToUnicode and SVG text extraction share this decoder.
+- User's reported full-suite pass predates this increment; post-change Go test execution remains pending.
+
 ## 2026-12-26 — Increment 3965 SVG Core 14 face styling
 - SVG text output now maps Core 14 face variants to family plus explicit weight/style attributes, rather than treating names such as Helvetica-BoldOblique as independent font families.
 - Common Nimbus/Arial/Times New Roman/Courier New aliases share the existing Core 14 canonicalization; unsupported custom family names remain untouched.
