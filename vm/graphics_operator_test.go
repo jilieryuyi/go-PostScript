@@ -1952,14 +1952,23 @@ func TestGraphicsFontEncodingSurvivesDictionaryRoundTripAndScale(t *testing.T) {
 	if name, ok := restored.GlyphName('A'); !ok || name != "B" {
 		t.Fatalf("restored Encoding[A] = %q, %v; want B", name, ok)
 	}
-	scaled, err := restored.Scale(12)
+	surface, err := raster.NewSurface(64, 32)
 	if err != nil { t.Fatal(err) }
-	scaledDict, err := scaledFontDictionary(dictionary, scaled.Matrix)
+	state, err := graphics.NewState(surface)
 	if err != nil { t.Fatal(err) }
-	scaledFont, err := fontFromDictionary(object.Object{Kind: object.DictionaryKind, Value: scaledDict})
+	context, err := NewExecutionContext(16, 8, 100)
 	if err != nil { t.Fatal(err) }
-	if name, ok := scaledFont.GlyphName('A'); !ok || name != "B" {
-		t.Fatalf("scaled Encoding[A] = %q, %v; want B", name, ok)
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(12)}); err != nil { t.Fatal(err) }
+	if err := operatorScaleFont(context); err != nil { t.Fatal(err) }
+	if err := operatorSetFont(context); err != nil { t.Fatal(err) }
+	selected, ok := state.CurrentFont()
+	if !ok {
+		t.Fatal("setfont did not select the scaled font")
+	}
+	if name, ok := selected.GlyphName('A'); !ok || name != "B" {
+		t.Fatalf("scaled selected Encoding[A] = %q, %v; want B", name, ok)
 	}
 }
 
