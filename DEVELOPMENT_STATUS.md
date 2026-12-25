@@ -1,7 +1,13 @@
+## Increment 4172 — DSC byte-count boundary coverage (2026-12-26)
+
+- **Status:** IMPLEMENTED — added zero-length, exact-EOF, and truncated-byte-count cases for both BeginBinary and BeginData binary-byte declarations.
+- **Validation:** user reports the full suite passed on Increment 4171. Increment 4172 tests have not yet run; execute gofmt, `go test ./document -count=1`, and `go test ./... -json -timeout=300s`.
+- **Next:** validate against real-world EPS samples and external producer output.
+
 ## Increment 4171 — byte payload boundary regression coverage (2026-12-26)
 
 - **Status:** IMPLEMENTED — regression matrix covers BeginBinary and BeginData binary-byte payloads with LF, CR, and CRLF headers, mixed payload endings, and fake DSC comments.
-- **Validation:** user reports `go test ./... -json -timeout=300s` passed on Increment 4170. Increment 4171 test changes are not yet tested; run gofmt, `go test ./document -count=1`, and the full suite.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed after Increment 4171 was committed. Increment 4172 tests are newer and not yet tested.
 - **Next:** validate zero-length, EOF, and truncated byte-count boundaries with external EPS fixtures.
 
 ## Increment 4170 — DSC line-ending compatibility (2026-12-26)
