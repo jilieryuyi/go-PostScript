@@ -185,6 +185,7 @@ type paintEvent struct {
 	sequence uint64
 	paint    *graphics.PaintOperation
 	text     *graphics.TextOperation
+    image    *graphics.ImageOperation
 }
 
 func orderedPaintEvents(state *graphics.State) []paintEvent {
@@ -193,7 +194,8 @@ func orderedPaintEvents(state *graphics.State) []paintEvent {
 	}
 	paints := state.Operations()
 	texts := state.TextOperations()
-	events := make([]paintEvent, 0, len(paints)+len(texts))
+    images := state.ImageOperations()
+	events := make([]paintEvent, 0, len(paints)+len(texts)+len(images))
 	for i := range paints {
 		operation := paints[i]
 		events = append(events, paintEvent{sequence: operation.Sequence, paint: &operation})
@@ -202,6 +204,10 @@ func orderedPaintEvents(state *graphics.State) []paintEvent {
 		operation := texts[i]
 		events = append(events, paintEvent{sequence: operation.Sequence, text: &operation})
 	}
+    for i := range images {
+        operation := images[i]
+        events = append(events, paintEvent{sequence: operation.Sequence, image: &operation})
+    }
 	sort.SliceStable(events, func(i, j int) bool {
 		return events[i].sequence < events[j].sequence
 	})
