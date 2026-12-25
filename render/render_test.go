@@ -3150,6 +3150,7 @@ func TestRenderPDFAccumulatesToUnicodeAcrossTextRuns(t *testing.T) {
 func TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 12 12
+gsave
 newpath 1 1 moveto 11 1 lineto 11 11 lineto 1 11 lineto closepath clip
 newpath
 3 3 moveto 9 3 lineto 9 9 lineto 3 9 lineto closepath
@@ -3221,6 +3222,7 @@ showpage
 gsave
 newpath 0 0 moveto 2 0 lineto 2 2 lineto 0 2 lineto closepath clip
 2 2 8 [1 0 0 -1 0 2] <008080ff> image
+grestore
 showpage
 `)
 	pages, info, err := RenderSVGPages(source, Options{})
