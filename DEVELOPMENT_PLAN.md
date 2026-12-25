@@ -1,3 +1,10 @@
+## Increment 3951 — constrain PDF image resource names to safe PDF name tokens
+
+- Extend image XObject preflight validation to reject resource names containing PDF delimiters, whitespace/control bytes, or non-ASCII bytes. The serializer writes names directly into page resource dictionaries and content-stream operands, so accepting arbitrary names could produce malformed or ambiguous PDF syntax.
+- Add regression cases for slash delimiters, embedded whitespace, and non-ASCII bytes while retaining valid generated names such as `Im1`.
+- This is a serialization-integrity hardening change; normal renderer-generated image names remain unchanged.
+- User reports all tests passed after Increment 3950. This increment is committed without local test execution.
+
 ## Increment 3950 — validate PDF image XObject payloads before serialization
 
 - Harden the multi-page vector PDF writer against malformed internal image resources before allocating PDF object numbers or compressing stream data.
