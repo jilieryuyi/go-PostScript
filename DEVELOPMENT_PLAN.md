@@ -1674,3 +1674,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Implement graphics state/path semantics and the first real output backend.
 - **Status: DOCUMENT → PARSER → OBJECT PIPELINE AUTHORED; VM EXECUTION AND RENDERING NOT YET CONNECTED.**
 - **Commits:** `f5f9a55984e70758b7522f277f04fda692d3dea2`, `cec0e5b996ebdeb0b5f5df332fc3e8ff6909b100`, `2795bc51b487ab028fa1a651fbf07f37e336fc9e`, `75a865327ba8b3617a24e360cf16d0bf3d917c14`.
+
+
+## Increment 3834 — repair VM operator test execution context (2026-12-25)
+
+- [x] Reproduce the reported `stop`/`stopped` failures from source inspection: direct operator tests constructed an Interpreter but left `ExecutionContext.ExecutionStack` nil.
+- [x] Update the shared direct-operator test helper to attach the interpreter-owned execution stack; preserve production active-interpreter validation.
+- [x] Correct the procedure `put` test to verify mutation through the original shared procedure slice and assert that all three operands are consumed.
+- [ ] User to run the focused VM tests and full `go test ./... -json -timeout=300s`; the remaining eight failure names/details were not included in the report and must be checked against the new run.
+- **Status: REPORTED ROOT CAUSES PATCHED IN TESTS ONLY; FULL VALIDATION PENDING.**
+- **Commit:** `b8ee8218def19fe5e6b39290be4336e7bc6305cc`.
