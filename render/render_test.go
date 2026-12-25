@@ -704,8 +704,8 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 // image matrix is applied to raster pixels and retained by both vector backends.
 // Distinct samples make row/column swaps and accidental flips observable.
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 2 2\\n" +
-		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\\n%%EOF\\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
+		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
 
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
@@ -774,7 +774,7 @@ func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 		t.Fatalf("RenderPDF: %v", err)
 	}
 	var matrices [][6]float64
-	for _, line := range strings.Split(pdfOutput.String(), "\\n") {
+	for _, line := range strings.Split(pdfOutput.String(), "\n") {
 		if !strings.HasSuffix(line, " cm") {
 			continue
 		}
