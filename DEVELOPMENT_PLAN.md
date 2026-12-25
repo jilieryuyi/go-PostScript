@@ -2459,3 +2459,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused tests, and the full Go suite on this revision.
 - **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** Procedure-backed sources, multi-source mode, non-8-bit RGB, and SVG/PDF image serialization remain open.
 - **Next:** support procedure-backed image sources and begin vector image serialization.
+
+
+## Increment 3907 — image operator test constructor API repair
+
+- [x] Update the grayscale image VM regression to check NewInterpreter construction errors before executing either valid or invalid programs.
+- [x] Update the RGB colorimage regression to check interpreter construction errors for the valid case and each atomic-error subcase.
+- [x] Keep the existing behavioral assertions: decoded grayscale/RGB pixels, successful operand consumption, and unchanged operands after failed image operations.
+- [ ] Run gofmt on vm/graphics_operator_test.go, the focused VM package tests, and go test ./... -json -timeout=300s on the resulting main revision.
+- **Status: SOURCE FIX COMMITTED / RUNTIME VALIDATION PENDING.** The reported compile error was caused by chaining Execute directly from the two-result NewInterpreter call. All three image/colorimage interpreter constructions in the affected test tail now explicitly handle the returned error. This GitHub-connected session cannot execute Go or run gofmt; no test pass is claimed.
+- **Next priority:** obtain local gofmt and full-suite validation, then continue the next image-output milestone: shared image paint records and SVG/PDF image serialization (or an explicit, tested fallback) without regressing the raster image path.
