@@ -900,6 +900,7 @@ func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 	if len(svgDocument.Images) != 1 {
 		t.Fatalf("SVG image count = %d; want 1: %s", len(svgDocument.Images), svgOutput.String())
 	}
+	// Compare affine components numerically: IEEE-754 positive and negative zero are equivalent.
 	var svgMatrix [6]float64
 	if _, err := fmt.Sscanf(svgDocument.Images[0].Transform,
 		"matrix(%f %f %f %f %f %f)",
