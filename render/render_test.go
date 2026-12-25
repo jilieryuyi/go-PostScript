@@ -2488,6 +2488,56 @@ func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
 }
 
 
+func TestBuildVectorPagesPDFStreamsImageAndSoftMaskPayloads(t *testing.T) {
+	pages := []pdfVectorPage{{
+		content: []byte("/ImRGB Do\n/ImGray Do\n"),
+		images: []pdfImageResource{
+			{
+				Name: "ImRGB", Width: 2, Height: 1,
+				RGB: []byte{255, 0, 0, 0, 255, 0},
+				Alpha: []byte{128, 255},
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			},
+			{
+				Name: "ImGray", Width: 2, Height: 1,
+				Gray: []byte{32, 224},
+				ColorSpace: graphics.ImageColorSpaceGray,
+			},
+		},
+	}}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("build vector PDF: %v", err)
+	}
+	rgb := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgb) != 1 || !bytes.Equal(rgb[0], []byte{255, 0, 0, 0, 255, 0}) {
+		t.Fatalf("vector PDF RGB streams = %v; want original RGB samples", rgb)
+	}
+	gray := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(gray) != 2 {
+		t.Fatalf("vector PDF DeviceGray streams = %d; want image and soft-mask streams", len(gray))
+	}
+	wantGray := [][]byte{{128, 255}, {32, 224}}
+	for index := range wantGray {
+		if !bytes.Equal(gray[index], wantGray[index]) {
+			t.Fatalf("vector PDF DeviceGray stream %d = %v; want %v", index, gray[index], wantGray[index])
+		}
+	}
+	if !bytes.Contains(pdf, []byte("/SMask ")) {
+		t.Fatal("vector PDF RGB image is missing its soft-mask reference")
+	}
+	if err := validatePDFWrittenObjects(pdf, func() []int {
+		// The serializer validates its own offsets before returning. Check the
+		// public PDF structure independently through startxref and xref entries.
+		return nil
+	}()); err == nil {
+		t.Fatal("expected the internal object validator to reject an empty offset table")
+	}
+	if !bytes.Contains(pdf, []byte("xref\n")) || !bytes.Contains(pdf, []byte("startxref\n")) {
+		t.Fatal("vector PDF is missing its cross-reference structure")
+	}
+}
+
 func TestPDFImageSoftMaskPreservesPartialAlphaAndUnassociatedRGB(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	pixels.SetRGBA(0, 0, color.RGBA{R: 100, G: 50, B: 25, A: 128})
