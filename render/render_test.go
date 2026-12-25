@@ -94,6 +94,21 @@ func TestRenderSVGPreservesVectorPaths(t *testing.T) {
 	}
 	if bytes.Contains(output.Bytes(), []byte("data:image/")) { t.Fatal("SVG unexpectedly rasterized vector paths") }
 }
+
+func pdfContentOperators(source string) ([]string, error) {
+	start := strings.Index(source, "stream\n")
+	if start < 0 { return nil, fmt.Errorf("PDF content stream not found") }
+	start += len("stream\n")
+	end := strings.Index(source[start:], "endstream")
+	if end < 0 { return nil, fmt.Errorf("PDF content stream terminator not found") }
+	return strings.Fields(source[start:start+end]), nil
+}
+
+func containsString(values []string, expected string) bool {
+	for _, value := range values { if value == expected { return true } }
+	return false
+}
+
 func TestVectorBackendsUsePostScriptNonzeroWindingFill(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 10 10
@@ -115,10 +130,12 @@ fill
 	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
 		t.Fatalf("RenderPDF(nonzero fill): %v", err)
 	}
-	if !strings.Contains(pdf.String(), "\nf\n") {
+	pdfOperators, err := pdfContentOperators(pdf.String())
+	if err != nil { t.Fatalf("read PDF content operators: %v", err) }
+	if !containsString(pdfOperators, "f") {
 		t.Fatalf("PDF does not use the nonzero winding fill operator: %s", pdf.String())
 	}
-	if strings.Contains(pdf.String(), "\nf*\n") {
+	if containsString(pdfOperators, "f*") {
 		t.Fatalf("PDF unexpectedly uses the even-odd fill operator: %s", pdf.String())
 	}
 }
