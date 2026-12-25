@@ -10895,3 +10895,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s` after this change.
 - **Validation:** production and regression changes committed to `main`. The user's full-suite pass predates this increment; no Go execution environment is available in this session, so the new lexical filtering still needs runtime verification.
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / NEW TEST VALIDATION PENDING.**
+
+
+### Increment 3998 — lexically identify PDF stream payload boundaries during reference validation (2026-12-26)
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after Increment 3997; this is user-reported validation of the prior PDF token-isolation changes.
+- [x] Remove raw substring truncation at `stream\\n` from `validatePDFObjectReferences`. The reference scanner now recognizes `stream` only as a standalone syntax token after skipping names, comments, nested literal strings, and hexadecimal strings, then stops before the binary payload.
+- [x] Add regression coverage for a CRLF stream whose payload contains a dangling-reference-looking byte sequence, and for the word `stream` inside a literal string before a real dictionary reference.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run TestValidatePDFObjectReferences -count=1`, and `go test ./... -json -timeout=300s` after this increment.
+- **Validation:** production change and focused regressions committed to `main`. The user's reported full-suite pass predates this increment; runtime validation of these latest changes remains pending in a Go-enabled checkout.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / NEW TEST VALIDATION PENDING.**
