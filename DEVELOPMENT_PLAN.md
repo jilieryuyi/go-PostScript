@@ -4477,3 +4477,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: user reports `go test ./... -json -timeout=300s` passes on the baseline before this memory optimization. This GitHub API editing environment cannot run Go or gofmt; run gofmt on `render/pdf.go`, then the focused raster PDF integration tests and full suite. A memory benchmark should be added/recorded when Go execution is available.
 - Next: inspect the PDF writer's compressed/output buffer lifetime and add a reproducible multi-page allocation benchmark before attempting more invasive streaming changes.
 
+## Increment 4082 — correct multi-page raster PDF resource-name assertion
+
+- User-reported full-suite failure isolated to the new `TestBuildRasterPagesPDFPreservesPageLocalImageReferences`, not the PDF writer: `buildRasterPagesPDF` intentionally assigns image resource names globally by page index (`Im1`, `Im2`, ...), while the test incorrectly required every page to call its resource `Im1`.
+- Updated the test helper to accept the expected per-page resource name, parse the referenced object using that name, and assert page one paints `/Im1 Do` while page two paints `/Im2 Do`. Object numbering, soft-mask checks, and xref checks remain intact.
+- Commit: `33e8894` (`fix(test): expect page-local raster image resource names`).
+- Validation: the user-provided failure is the pre-fix result. This environment cannot execute Go tests or gofmt; the fix is verified by inspecting the updated test source, but the focused and full suites must be rerun.
+- Next: rerun the reported failing test and full suite; if green, continue memory benchmarks and inspect the raster PDF serialization lifetime.
+
