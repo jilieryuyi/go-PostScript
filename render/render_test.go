@@ -9083,6 +9083,61 @@ func TestRenderRepositoryEPSFixturePreservesAspectRatioForSingleDimension(t *tes
 	}
 }
 
+
+// TestRenderRepositoryEPSFixturePreservesVectorPageGeometry verifies that SVG
+// and PDF use page-local coordinates for an EPS with a non-zero origin.
+func TestRenderRepositoryEPSFixturePreservesVectorPageGeometry(t *testing.T) {
+	source, err := os.ReadFile("../testdata/postscript/test-simple.eps")
+	if err != nil {
+		t.Fatalf("read repository EPS fixture: %v", err)
+	}
+	eps := strings.Replace(string(source),
+		"%%BoundingBox: 0 0 100 100",
+		"%%BoundingBox: 10 20 110 70", 1)
+	eps = strings.Replace(eps,
+		"0 0 moveto\n100 100 lineto",
+		"10 20 moveto\n110 70 lineto", 1)
+	if eps == string(source) || !strings.Contains(eps, "10 20 moveto\n110 70 lineto") {
+		t.Fatal("failed to construct non-square EPS variant from repository fixture")
+	}
+
+	wantBounds := document.Box{LLX: 10, LLY: 20, URX: 110, URY: 70}
+	var svgOutput bytes.Buffer
+	info, err := RenderSVG([]byte(eps), &svgOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVG non-zero-origin EPS: %v", err)
+	}
+	if bounds, ok := info.PageBounds(); !ok || bounds != wantBounds {
+		t.Fatalf("SVG page bounds = %+v, present=%v; want %+v", bounds, ok, wantBounds)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, "viewBox=\"0 0 100 50\"") ||
+		!strings.Contains(svg, "d=\"M 0.000000 50.000000 L 100.000000 0.000000\"") ||
+		!strings.Contains(svg, "stroke=\"#000000\"") {
+		t.Fatalf("SVG does not preserve normalized non-square EPS geometry: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	info, err = RenderPDF([]byte(eps), &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF non-zero-origin EPS: %v", err)
+	}
+	if bounds, ok := info.PageBounds(); !ok || bounds != wantBounds {
+		t.Fatalf("PDF page bounds = %+v, present=%v; want %+v", bounds, ok, wantBounds)
+	}
+	pdf := pdfOutput.String()
+	for _, token := range []string{
+		"/MediaBox [0 0 100.000000 50.000000]",
+		"0.000000 50.000000 m",
+		"100.000000 0.000000 l",
+		"\nS\n",
+	} {
+		if !strings.Contains(pdf, token) {
+			t.Errorf("PDF does not contain expected page-local vector token %q", token)
+		}
+	}
+}
+
 func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	source, err := os.ReadFile("../testdata/postscript/doretree.ps")
 	if err != nil {
