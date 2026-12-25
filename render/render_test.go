@@ -19,6 +19,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/jilieryuyi/go-PostScript/document"
 	"github.com/jilieryuyi/go-PostScript/graphics"
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
@@ -8907,8 +8908,15 @@ func TestRenderEPSHiResBoundingBoxOffsetsNegativeOriginAcrossBackends(t *testing
 		t.Fatalf("RenderPDF EPS: %v", err)
 	}
 	pdf := pdfOutput.String()
-	if !strings.Contains(pdf, "/MediaBox [0 0 100 100]") ||
-		!strings.Contains(pdf, " S") {
+	hasStrokeOperator := false
+	for _, token := range strings.Fields(pdf) {
+		if token == "S" {
+			hasStrokeOperator = true
+			break
+		}
+	}
+	if !strings.Contains(pdf, "/MediaBox [0 0 100.000000 100.000000]") ||
+		!hasStrokeOperator {
 		t.Fatalf("PDF does not preserve the HiRes page size and diagonal stroke: %s", pdf)
 	}
 }
