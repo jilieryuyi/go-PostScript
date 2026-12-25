@@ -15836,3 +15836,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added extraction tests and an integration-style metadata check against `testdata/postscript/test-simple.eps`.
 - No Go commands were run; the added test cases are not yet verified by execution.
 - Commits: dae829f7d090bb2493385fc55dba981bc27ec90b; f5b89d1fa8864729bab2908b269ef3924f547dd0.
+
+
+## 2026-12-25 — Increment 3833: connect PS/EPS loading to parser and object model
+- Added `document.LoadProgram` to combine validated source extraction, structural parsing, and conversion to `object.Program`.
+- Returned DSC metadata with the VM-ready program so future runtime/device setup can use document bounds and page metadata.
+- Added focused tests for ASCII PS, DOS EPS, syntax errors, and object conversion in the existing document test file.
+- Go formatting/tests could not be executed in this GitHub-only environment; no pass is claimed.
+- Commits: f5f9a55984e70758b7522f277f04fda692d3dea2; cec0e5b996ebdeb0b5f5df332fc3e8ff6909b100.
