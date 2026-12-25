@@ -72,7 +72,7 @@ func TestGraphicsOperatorsStrokeAndValidateOperands(t *testing.T) {
 
 func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","setlinewidth","findfont","scalefont","setfont","selectfont","stringwidth","show"} {
+	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","setlinewidth","findfont","scalefont","setfont","selectfont","currentfont","stringwidth","show"} {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
 }
@@ -1840,6 +1840,49 @@ func TestGraphicsSelectFontPreservesOperandsOnInvalidSize(t *testing.T) {
 	}
 	if context.OperandStack.Len() != 2 {
 		t.Fatalf("failed selectfont consumed operands: %d; want 2", context.OperandStack.Len())
+	}
+}
+
+func TestGraphicsCurrentFontOperatorReturnsSelectedFontDictionary(t *testing.T) {
+	surface, err := raster.NewSurface(32, 24)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("/Helvetica 18 selectfont currentfont"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("currentfont stack length = %d; want 1", context.OperandStack.Len())
+	}
+	value, err := context.OperandStack.Peek(0)
+	if err != nil { t.Fatal(err) }
+	font, err := fontFromDictionary(value)
+	if err != nil { t.Fatalf("currentfont result is not a valid font dictionary: %v", err) }
+	if font.Name != "Helvetica" || math.Abs(font.Matrix.A-0.018) > 1e-12 || math.Abs(font.Matrix.D-0.018) > 1e-12 {
+		t.Fatalf("currentfont = %+v; want Helvetica at 18 points", font)
+	}
+}
+
+func TestGraphicsCurrentFontRequiresSelectedFont(t *testing.T) {
+	surface, err := raster.NewSurface(8, 8)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(8, 4, 50)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	if err := NewStandardOperatorRegistry().Execute("currentfont", context); !errors.Is(err, ErrInvalidFont) {
+		t.Fatalf("currentfont without selected font = %v; want ErrInvalidFont", err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("failed currentfont changed operand stack: %d", context.OperandStack.Len())
 	}
 }
 
