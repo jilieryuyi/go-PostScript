@@ -162,6 +162,41 @@ func TestRenderSVGPreservesVectorPaths(t *testing.T) {
 	if bytes.Contains(output.Bytes(), []byte("data:image/")) { t.Fatal("SVG unexpectedly rasterized vector paths") }
 }
 
+func TestRenderSVGPagesPreservesVectorPaintAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+0 1 0 setrgbcolor 1 1 7 7 rectfill
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) != 3 || info.Pages != 3 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 3", len(pages), info.Pages)
+	}
+	want := []string{`fill="#ff0000"`, `fill="#0000ff"`, `fill="#00ff00"`}
+	unwanted := [][]string{
+		{`fill="#0000ff"`, `fill="#00ff00"`},
+		{`fill="#ff0000"`, `fill="#00ff00"`},
+		{`fill="#ff0000"`, `fill="#0000ff"`},
+	}
+	for index, page := range pages {
+		if !bytes.Contains(page, []byte(`<svg`)) || !bytes.Contains(page, []byte(want[index])) {
+			t.Errorf("SVG page %d does not contain its expected vector paint %q: %s", index, want[index], page)
+		}
+		for _, fragment := range unwanted[index] {
+			if bytes.Contains(page, []byte(fragment)) {
+				t.Errorf("SVG page %d leaked paint from another page (%q): %s", index, fragment, page)
+			}
+		}
+		if bytes.Contains(page, []byte("data:image/")) {
+			t.Errorf("SVG page %d unexpectedly rasterized vector paths", index)
+		}
+	}
+}
+
 func pdfContentOperators(source string) ([]string, error) {
 	start := strings.Index(source, "stream\n")
 	if start < 0 { return nil, fmt.Errorf("PDF content stream not found") }
