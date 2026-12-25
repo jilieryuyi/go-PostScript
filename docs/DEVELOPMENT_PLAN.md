@@ -10699,3 +10699,17 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Obtain an executable checkout of the exact current `main` revision and run `sh -n coverage.sh` plus `./coverage.sh`; use actual zero-count coverprofile blocks to select the next tests.
 - [ ] Do not claim 100.0% coverage for any package until its independent coverprofile reports exactly 100.0%.
 - **Status: FULL SUITE PASS (USER-REPORTED) / COVERAGE UNMEASURED / EXECUTION ENVIRONMENT BLOCKED.** No source/test code changed in this checkpoint. CI results ignored.
+
+## Active directive override — 2026-12-25 (supersedes Increment 3827 policy)
+
+The latest project-owner instruction restores full PostScript language-specification coverage as the highest-priority project objective. The conversion-only scope recorded in Increment 3827 is superseded. The roadmap must cover PostScript LanguageLevel 1, 2, and 3, with each feature tagged by applicable language level and normative reference. Keep the product's PS/EPS conversion goals, but do not use them to exclude standardized language features from the coverage inventory.
+
+Track these as separate denominators and evidence sets:
+1. **Specification-feature coverage:** complete normative feature inventory, classified by language level and status (complete, partial, unimplemented, unsupported/not applicable).
+2. **Operator coverage:** standardized operator inventory by language level; count only behaviorally conformant implementations as complete.
+3. **Test-validation coverage:** specification features with normal, boundary, invalid-input, stack-effect, and error-semantics tests.
+4. **Go statement coverage:** measured independently with Go coverprofiles; never use it as a proxy for language coverage.
+
+Acceptance rule: a feature is complete only when implementation behavior and relevant tests support the applicable normative semantics. Operator registration or a passing unrelated test is insufficient. Preserve historical entries; this override changes active priority, not history. Keep tests grouped in existing module files unless a file has a clear independent responsibility. Direct changes go to `main`; CI is ignored.
+
+Current evidence limitation: GitHub text operations are available in this session, but no executable checkout or shell/Go runner is available. Therefore no tests, fuzz campaigns, coverprofiles, or new feature behavior can be honestly verified here. Do not invent percentages. Next executable task is to reconcile the language-level feature inventory against Adobe's PostScript Language Reference (Third Edition) and then implement the highest-priority confirmed gap with tests in the existing module test file; user-run validation is required before marking it complete.
