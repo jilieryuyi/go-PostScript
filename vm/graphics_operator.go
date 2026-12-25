@@ -88,6 +88,12 @@ var standardFontNames = map[string]struct{}{
 	"Helvetica": {}, "Helvetica-Bold": {}, "Helvetica-Oblique": {}, "Helvetica-BoldOblique": {},
 	"Times-Roman": {}, "Times-Bold": {}, "Times-Italic": {}, "Times-BoldItalic": {},
 	"Symbol": {}, "ZapfDingbats": {},
+	"Arial": {}, "ArialMT": {}, "Arial-Bold": {}, "Arial-BoldMT": {},
+	"Arial-Italic": {}, "Arial-ItalicMT": {}, "Arial-BoldItalic": {}, "Arial-BoldItalicMT": {},
+	"TimesNewRoman": {}, "TimesNewRomanPSMT": {}, "TimesNewRomanPS-BoldMT": {},
+	"TimesNewRomanPS-ItalicMT": {}, "TimesNewRomanPS-BoldItalicMT": {},
+	"CourierNew": {}, "CourierNewPSMT": {}, "CourierNewPS-BoldMT": {},
+	"CourierNewPS-ItalicMT": {}, "CourierNewPS-BoldItalicMT": {},
 }
 
 func fontMatrixObject(matrix graphics.Matrix) psobject.Object {
