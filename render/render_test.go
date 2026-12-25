@@ -23,10 +23,11 @@ func TestRenderPNGAndJPEG(t *testing.T) {
 	var pngBytes bytes.Buffer
 	if _,err:=RenderPNG(source,&pngBytes,Options{});err!=nil{t.Fatal(err)}
 	decoded,err:=png.Decode(&pngBytes);if err!=nil{t.Fatal(err)}
-	if got:=decoded.At(4,4);got!= (color.RGBA{R:0,G:0,B:255,A:255}){r,g,b,a:=got.RGBA();if r!=0||g!=0||b!=65535||a!=65535{t.Fatalf("PNG center pixel = %v",got)}}
+	r,g,b,a:=decoded.At(4,4).RGBA()
+	if r!=0||g!=0||b!=65535||a!=65535{t.Fatalf("PNG center pixel channels = %d,%d,%d,%d; want opaque blue",r,g,b,a)}
 	var jpegBytes bytes.Buffer
 	if _,err:=RenderJPEG(source,&jpegBytes,85,nil,Options{});err!=nil{t.Fatal(err)}
-	if len(jpegBytes.Bytes())<4||jpegBytes.Bytes()[0]!=0xff||jpegBytes.Bytes()[1]!=0xd8{t.Fatalf("JPEG output has invalid signature: %x",jpegBytes.Bytes()[:min(4,len(jpegBytes.Bytes()))])}
+	if len(jpegBytes.Bytes())<2||jpegBytes.Bytes()[0]!=0xff||jpegBytes.Bytes()[1]!=0xd8{t.Fatalf("JPEG output has invalid signature: %x",jpegBytes.Bytes()[:2])}
 }
 
 func TestRenderRejectsMissingBoundsAndInvalidOptions(t *testing.T) {
