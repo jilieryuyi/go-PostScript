@@ -772,6 +772,7 @@ type pdfFontResource struct {
 	EncodingSet bool
 	ToUnicode []byte
 	ToUnicodeMap map[byte]rune
+	ToUnicodeSequences map[byte][]rune
 	ToUnicodeObjectNumber int
 }
 
@@ -861,6 +862,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 				}
 			}
 			used := make(map[byte]rune)
+			usedSequences := make(map[byte][]rune)
 			for _, value := range []byte(operation.Text) {
 				name := encoding[int(value)]
 				// A .notdef code is valid PostScript text input: the font simply
@@ -869,25 +871,28 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 				if name == "" {
 					continue
 				}
-				unicodeValue, ok := graphics.GlyphNameUnicode(name)
+				unicodeValues, ok := graphics.GlyphNameUnicodeSequence(name)
 				// Glyph names outside the renderer's Unicode glyph list are still
 				// legal encoding names. Keep them in the font Differences array
 				// and text bytes, but leave them out of ToUnicode extraction data.
-				if !ok {
+				if !ok || len(unicodeValues) == 0 {
 					continue
 				}
-				used[value] = unicodeValue
+				used[value] = unicodeValues[0]
+				usedSequences[value] = unicodeValues
 			}
 			resourceKey := pdfFontResourceKey(baseFont, encoding)
 			resourceName := fontNames[resourceKey]
 			if resourceName == "" {
 				resourceName = fmt.Sprintf("F%d", len(fontNames)+1)
 				fontNames[resourceKey] = resourceName
-				fontResources[resourceName] = pdfFontResource{BaseFont: baseFont, Encoding: encoding, EncodingSet: !graphics.IsStandardEncoding(encoding), ToUnicodeMap: clonePDFUnicodeMap(used)}
+				fontResources[resourceName] = pdfFontResource{BaseFont: baseFont, Encoding: encoding, EncodingSet: !graphics.IsStandardEncoding(encoding), ToUnicodeMap: clonePDFUnicodeMap(used), ToUnicodeSequences: clonePDFUnicodeSequences(usedSequences)}
 			} else {
 				resource := fontResources[resourceName]
 				if resource.ToUnicodeMap == nil { resource.ToUnicodeMap = make(map[byte]rune) }
 				for code, unicodeValue := range used { resource.ToUnicodeMap[code] = unicodeValue }
+				if resource.ToUnicodeSequences == nil { resource.ToUnicodeSequences = make(map[byte][]rune) }
+				for code, unicodeValues := range usedSequences { resource.ToUnicodeSequences[code] = append([]rune(nil), unicodeValues...) }
 				fontResources[resourceName] = resource
 			}
 			content.WriteString("q\n")
@@ -962,7 +967,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 	}
 	for name, resource := range fontResources {
 		if len(resource.ToUnicodeMap) > 0 {
-			resource.ToUnicode = pdfToUnicodeCMap(resource.ToUnicodeMap)
+			resource.ToUnicode = pdfToUnicodeCMapSequences(resource.ToUnicodeSequences)
 		}
 		fontResources[name] = resource
 	}
@@ -1203,9 +1208,17 @@ func standardEncodingNameAt(code int) string {
 }
 
 func pdfToUnicodeCMap(mapping map[byte]rune) []byte {
+	sequences := make(map[byte][]rune, len(mapping))
+	for code, value := range mapping {
+		sequences[code] = []rune{value}
+	}
+	return pdfToUnicodeCMapSequences(sequences)
+}
+
+func pdfToUnicodeCMapSequences(mapping map[byte][]rune) []byte {
 	codes := make([]int, 0, len(mapping))
 	for code, value := range mapping {
-		if utf8.ValidRune(value) {
+		if len(value) > 0 && validPDFUnicodeSequence(value) {
 			codes = append(codes, int(code))
 		}
 	}
@@ -1223,7 +1236,7 @@ func pdfToUnicodeCMap(mapping map[byte]rune) []byte {
 		fmt.Fprintf(&out, "%d beginbfchar\n", end-start)
 		for _, code := range codes[start:end] {
 			value := mapping[byte(code)]
-			units := utf16.Encode([]rune{value})
+			units := utf16.Encode(value)
 			fmt.Fprintf(&out, "<%02X> <", code)
 			for _, unit := range units {
 				fmt.Fprintf(&out, "%04X", unit)
@@ -1234,6 +1247,23 @@ func pdfToUnicodeCMap(mapping map[byte]rune) []byte {
 	}
 	out.WriteString("endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend")
 	return []byte(out.String())
+}
+
+func validPDFUnicodeSequence(values []rune) bool {
+	for _, value := range values {
+		if !utf8.ValidRune(value) {
+			return false
+		}
+	}
+	return len(values) > 0
+}
+
+func clonePDFUnicodeSequences(source map[byte][]rune) map[byte][]rune {
+	result := make(map[byte][]rune, len(source))
+	for code, values := range source {
+		result[code] = append([]rune(nil), values...)
+	}
+	return result
 }
 
 func clonePDFUnicodeMap(source map[byte]rune) map[byte]rune {
