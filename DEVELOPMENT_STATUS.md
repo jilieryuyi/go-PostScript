@@ -738,3 +738,17 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] After all four coverage gates pass, run the six sequential Tier-1 fuzz campaigns in `fuzz-tier1.sh` on one clean, pinned `main` revision.
 - **Status: MAIN BASELINE AND TEST ORGANIZATION RECONCILED / COVERAGE EXECUTION BLOCKED BY GITHUB DNS / NO COVERAGE OR FUZZ RESULTS CLAIMED.** No production or test source changes in this increment. CI ignored.
 
+## Increment 3750 — executable-source retrieval retry and fuzz gate audit (2026-12-25)
+
+- [x] Reconciled `main` HEAD: `30e7b3268838fd1a30e36cd77310822b391e0b41` (the preceding Increment 3749 documentation commit).
+- [x] Re-read `go.mod`: module targets Go 1.22 and declares no external dependencies.
+- [x] Re-read `coverage.sh`: full uncached test suite plus exact 100.0% statement coverage gates for `./lexer`, `./object`, `./parser`, and `./vm`.
+- [x] Re-read `fuzz-tier1.sh` and confirmed its six configured targets: three Lexer campaigns and three Parser campaigns, preflighted before sequential execution on one clean, immutable `main` revision.
+- [x] Tried retrieving a runnable module checkout through the public Go module proxy; DNS resolution for `proxy.golang.org` failed. Earlier GitHub clone access also failed at DNS resolution. No repository source checkout is available to the local Go runtime.
+- [x] CI/workflow results remain excluded from assessment.
+- [ ] Obtain a runnable exact-main checkout; execute `go test ./... -json -timeout=300s` from the module root.
+- [ ] Execute `./coverage.sh`; capture actual package percentages and zero-count blocks.
+- [ ] Close only measured coverage gaps in the existing seven test files; require each core package to reach exactly `100.0%`.
+- [ ] Run all six Tier-1 fuzz campaigns only after coverage closure.
+- **Status: GO MODULE / COVERAGE / FUZZ GATES AUDITED; EXECUTION STILL BLOCKED BY NETWORK DNS.** No production or test source edits. No test, coverage, or fuzz success is claimed. CI ignored.
+
