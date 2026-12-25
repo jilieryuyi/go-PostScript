@@ -760,3 +760,11 @@ The initial inventory note overstated the object package production-file count. 
 - Retried a shallow clone into `/tmp/go-PostScript`; GitHub hostname resolution failed, so no source was downloaded.
 - Go 1.23.2 is present, but no module root exists in the execution workspace. The requested full-suite command was therefore not run in this increment and is not marked passed.
 - Four-package 100.0% statement coverage and six Tier-1 fuzz campaigns remain pending actual local execution. Existing seven-file test layout preserved; no production/test edits. CI ignored.
+
+
+## Increment 3752 — repeated local Go execution attempt
+
+- Confirmed `main` HEAD before attempt: `00c73d66bd9e943091b3c920c8da23d4341a2a5f`.
+- Local Go toolchain: `go1.23.2 linux/amd64`; no repository module root is mounted in the execution container.
+- Repeated shallow clone failed with exit 128: `Could not resolve host: github.com`.
+- `go test ./... -json -timeout=300s` remains unexecuted against project source in this increment; it is not marked passed. Four-package coverage and Tier-1 fuzzing remain pending. No production/test source edits; CI ignored.
