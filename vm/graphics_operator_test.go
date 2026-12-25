@@ -663,3 +663,33 @@ func TestGraphicsReversePathPreservesClosedSubpathsAndBounds(t *testing.T) {
 	if after[0].Points[0]!=before[0].Points[len(before[0].Points)-1]{t.Fatalf("start point not reversed: %+v",after[0].Points)}
 	if after[0].Points[len(after[0].Points)-1]!=before[0].Points[0]{t.Fatalf("end point not reversed: %+v",after[0].Points)}
 }
+
+func TestGraphicsCurrentPointRollsBackWhenOperandStackOverflows(t *testing.T) {
+	surface, err := raster.NewSurface(8, 8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(2, 3); err != nil {
+		t.Fatal(err)
+	}
+	// currentpoint must push two coordinates. A one-slot stack lets the
+	// first push succeed and forces the second push down the rollback path.
+	context, err := NewExecutionContext(1, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	err = NewStandardOperatorRegistry().Execute("currentpoint", context)
+	if !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("currentpoint error = %v; want ErrStackOverflow", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("currentpoint left %d operands after failed second push; want 0", got)
+	}
+}
