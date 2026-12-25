@@ -1176,3 +1176,13 @@ func TestDrawImageComposesUserToImageMatrixWithCTM(t *testing.T){
  if err:=state.DrawImage(2,2,8,Matrix{A:2,D:2},[]byte{0,255,128,255});err!=nil{t.Fatal(err)}
  if got:=surface.RGBA().RGBAAt(1,0);got.R!=255||got.A!=255{t.Fatalf("composed image pixel=%+v; want white",got)}
 }
+
+
+func TestDrawColorImageRendersInterleavedRGB(t *testing.T){
+ surface,err:=raster.NewSurface(3,1);if err!=nil{t.Fatal(err)}
+ state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+ if err:=state.DrawColorImage(3,1,Identity(),[]byte{255,0,0,0,255,0,0,0,255});err!=nil{t.Fatal(err)}
+ want:=[]color.RGBA{{R:255,A:255},{G:255,A:255},{B:255,A:255}}
+ for x,expected:=range want{if got:=surface.RGBA().RGBAAt(x,0);got!=expected{t.Fatalf("pixel %d=%+v want %+v",x,got,expected)}}
+ if !state.HasImages(){t.Fatal("RGB image paint not tracked")}
+}
