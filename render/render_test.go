@@ -4381,6 +4381,54 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, duplicateImageNameResources, output.Len()); err == nil {
 		t.Fatal("page with duplicate image resource names was accepted")
 	}
+
+	crossRoleCases := []struct {
+		name   string
+		mutate func([]pdfVectorPageResources)
+	}{
+		{
+			name: "font aliases ExtGState",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].fonts[0].object = items[0].alphas[0].object
+			},
+		},
+		{
+			name: "ToUnicode aliases font",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].fonts[0].toUnicodeObject = items[0].fonts[0].object
+			},
+		},
+		{
+			name: "image aliases font",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].images[0].ObjectNumber = items[0].fonts[0].object
+			},
+		},
+		{
+			name: "soft mask aliases image",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].images[0].SoftMaskObjectNumber = items[0].images[0].ObjectNumber
+			},
+		},
+		{
+			name: "content aliases font",
+			mutate: func(items []pdfVectorPageResources) {
+				items[0].contentObject = items[0].fonts[0].object
+			},
+		},
+	}
+	for _, testCase := range crossRoleCases {
+		t.Run(testCase.name, func(t *testing.T) {
+			mutatedResources := append([]pdfVectorPageResources(nil), resources...)
+			mutatedResources[0].fonts = append([]pdfFontReference(nil), resources[0].fonts...)
+			mutatedResources[0].alphas = append([]pdfAlphaReference(nil), resources[0].alphas...)
+			mutatedResources[0].images = append([]pdfImageResource(nil), resources[0].images...)
+			testCase.mutate(mutatedResources)
+			if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, mutatedResources, output.Len()); err == nil {
+				t.Fatalf("cross-role object alias was accepted")
+			}
+		})
+	}
 	// Xref offsets are indexed by object number, but PDF object definitions
 	// may appear in any physical order in the file.
 	outOfOrderOutput := new(bytes.Buffer)
