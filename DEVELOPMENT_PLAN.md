@@ -1794,3 +1794,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Add gsave/grestore graphics-state snapshots and showpage semantics; broaden representative EPS corpus coverage.
 - **Status: COMMON GRAYSCALE AND RECTANGLE-FILL OPERATORS ADDED; END-TO-END TESTS WRITTEN. NEW INCREMENT AWAITS VALIDATION.**
 - **Validation note:** User reported the full suite passed on main HEAD 9915ee385df4b5b52d73d801c97fffe04a2462c1 before Increment 3843 changes; that result does not validate this increment.
+
+
+## Increment 3844 — regression fixes from user test report
+
+- [x] Correct the full-page rectangle test: its previous rectangle coincided with the complete BoundingBox, so pixel (0,0) was correctly inside the painted region. Inset the painted rectangle while preserving the outside-pixel transparency assertion.
+- [x] Rewrite the Y-axis EPS fixture as a Go raw multiline string and inset its painted region, ensuring DSC line breaks are unambiguous and upper-page transparency is genuinely outside the shape.
+- [x] Update the standard operator registry count regression from 109 to 117 after the eight additional registered graphics operators (including setgray and rectfill).
+- [ ] Run gofmt and go test ./... -json -timeout=300s on the corrected main revision; confirm all three reported failures are gone.
+- **Status: TEST FIXTURES AND EXPECTED REGISTRY COUNT CORRECTED; VALIDATION PENDING.**
