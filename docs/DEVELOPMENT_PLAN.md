@@ -10751,4 +10751,4 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a VM regression proving the resource resolves after a font-local Encoding mutation and remains unchanged.
 - [ ] Execute focused VM/PDF tests, `gofmt`, and `go test ./... -json -timeout=300s` in an executable Go checkout; GitHub file operations in this session cannot run Go commands.
 - [ ] Verify the supplied `TestRenderPDFReusesStandardEncodingResourceAfterCustomEncoding` regression passes and record its actual output.
-- **Status: SOURCE AND REGRESSION TEST PATCH PREPARED; RUNTIME VALIDATION BLOCKED BY NO EXECUTABLE GO WORKTREE.** The reported failing test is not claimed fixed until it is run.
+- **Status: SOURCE, REGRESSION TEST, AND PLAN COMMITTED TO `main` (three sequential commits); RUNTIME VALIDATION BLOCKED.** This session has Go installed but no repository checkout/worktree, so the focused VM/PDF tests, `gofmt`, and full suite were not run. The reported failing test is not claimed verified fixed until it is run.
