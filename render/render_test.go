@@ -351,3 +351,28 @@ func TestRenderVectorBackendsAcceptBezierCurves(t *testing.T) {
 	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(curveto): %v", err) }
 	if !strings.Contains(pdf.String(), " c\n") { t.Fatalf("PDF curve was not preserved as a native cubic path command: %s", pdf.String()) }
 }
+
+func TestRenderEvenOddFillAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 12 12
+newpath
+1 1 moveto 11 1 lineto 11 11 lineto 1 11 lineto closepath
+3 3 moveto 9 3 lineto 9 9 lineto 3 9 lineto closepath
+1 0 0 setrgbcolor eofill
+`)
+	surface, _, err := Render(source, Options{})
+	if err != nil { t.Fatalf("Render(eofill): %v", err) }
+	if got := surface.RGBA().RGBAAt(2, 9); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("raster ring pixel = %+v; want opaque red", got) }
+	if got := surface.RGBA().RGBAAt(6, 6); got.A != 0 { t.Fatalf("raster hole pixel = %+v; want transparent", got) }
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil { t.Fatalf("RenderSVG(eofill): %v", err) }
+	if !strings.Contains(svg.String(), `fill-rule="evenodd"`) { t.Fatalf("SVG did not preserve even-odd fill rule: %s", svg.String()) }
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(eofill): %v", err) }
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil { t.Fatalf("read PDF content operators: %v", err) }
+	if !containsString(operators, "f*") { t.Fatalf("PDF did not emit even-odd fill operator: %s", pdf.String()) }
+	if containsString(operators, "f") { t.Fatalf("PDF unexpectedly emitted nonzero fill operator: %v", operators) }
+}
