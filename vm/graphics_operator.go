@@ -19,6 +19,8 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"stroke", operatorStroke},
 		{"fill", operatorFill},
 		{"setrgbcolor", operatorSetRGBColor},
+		{"setgray", operatorSetGray},
+		{"rectfill", operatorRectFill},
 		{"setlinewidth", operatorSetLineWidth},
 	}
 	for _, entry := range operators {
@@ -119,5 +121,49 @@ func operatorSetLineWidth(context *ExecutionContext) error {
 	if err != nil { return err }
 	if err := state.SetLineWidth(width); err != nil { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setlinewidth: %v", err)) }
 	stack.values = stack.values[:stack.Len()-1]
+	return nil
+}
+
+func operatorSetGray(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: setgray requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 1 { return ErrStackUnderflow }
+	value, _ := stack.Peek(0)
+	gray, ok := numeric(value)
+	if !ok { return postScriptLanguageError(ErrTypeCheck, "vm: setgray requires a finite numeric operand") }
+	state, err := graphicsState(context, "setgray")
+	if err != nil { return err }
+	if err := state.SetGray(gray); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setgray: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-1]
+	return nil
+}
+
+func operatorRectFill(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: rectfill requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 4 { return ErrStackUnderflow }
+	xObject, _ := stack.Peek(3)
+	yObject, _ := stack.Peek(2)
+	widthObject, _ := stack.Peek(1)
+	heightObject, _ := stack.Peek(0)
+	x, xOK := numeric(xObject)
+	y, yOK := numeric(yObject)
+	width, widthOK := numeric(widthObject)
+	height, heightOK := numeric(heightObject)
+	if !xOK || !yOK || !widthOK || !heightOK {
+		return postScriptLanguageError(ErrTypeCheck, "vm: rectfill requires four finite numeric operands")
+	}
+	state, err := graphicsState(context, "rectfill")
+	if err != nil { return err }
+	if err := state.RectFill(x, y, width, height); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectfill: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-4]
 	return nil
 }
