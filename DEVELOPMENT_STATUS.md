@@ -1587,3 +1587,10 @@ The initial inventory note overstated the object package production-file count. 
 - Updated the standard registry expected count to 117. The test also verifies the added graphics operators are present.
 - Commits: 839c79a365b5f6eb7da3e60aee6fa92ba1290c43, e8ef5ea8bce4d5164d23fec2d69e39aaa32311f9.
 - Validation: these are targeted regression-test corrections. No local `go test` run is available in this environment; request a fresh full-suite run on the new main HEAD.
+
+
+## Increment 3845 — follow-up test report corrections
+- Latest user test report still showed the EPS corner pixel opaque and observed 119 registered operators. The registry count expectation was stale at 117; updated it to 119.
+- Narrowed the EPS painted rectangle to the central half of the page and expanded transparency checks to both opposite corners. This makes the intended unpainted region unambiguous and helps distinguish shape-boundary errors from whole-surface painting.
+- Commits: e555aaad99f4c23a742616e3267d4035709b9e2d, 57081015cc2b3107a75102d4886c63f816c3fd80.
+- Validation pending; no local execution was available.
