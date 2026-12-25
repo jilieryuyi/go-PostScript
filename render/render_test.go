@@ -5174,7 +5174,7 @@ newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
 		t.Fatalf("RenderPages returned %d pages; want %d including final undelivered page", len(surfaces), len(want))
 	}
 	for index, surface := range surfaces {
-		got := color.RGBAModel.Convert(surface.At(8, 8)).(color.RGBA)
+		got := color.RGBAModel.Convert(surface.RGBA().At(8, 8)).(color.RGBA)
 		if got != want[index] {
 			t.Errorf("raster page %d center = %+v; want %+v", index+1, got, want[index])
 		}
