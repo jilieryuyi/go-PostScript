@@ -246,11 +246,10 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 		if !ok {
 			return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to .notdef", ErrUnsupportedFontMetrics, f.Name, code)
 		}
-		glyphCode := glyphMetricCode(glyphName)
-		if glyphCode == 0 {
+		advanceForGlyph := glyphNameAdvance(baseFont, glyphName)
+		if advanceForGlyph <= 0 {
 			return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to unsupported glyph %q", ErrUnsupportedFontMetrics, f.Name, code, glyphName)
 		}
-		advanceForGlyph := glyphAdvance(baseFont, glyphCode)
 		if advanceForGlyph <= 0 {
 			return Point{}, fmt.Errorf("%w: no advance for font %q glyph %q (code 0x%02x)", ErrUnsupportedFontMetrics, f.Name, glyphName, glyphCode)
 		}
@@ -369,6 +368,40 @@ var rasterGlyph5x7 = map[byte][7]byte{
 '&': {12,18,20,8,21,18,13}, '*': {0,21,14,31,14,21,0}, '@': {14,17,23,21,23,16,14},
 '{': {2,4,4,8,4,4,2}, '}': {8,4,4,2,4,4,8}, '|': {4,4,4,4,4,4,4},
 '~': {0,0,9,22,0,0,0}, '^': {4,10,17,0,0,0,0}, '`': {8,4,0,0,0,0,0},
+}
+
+// core14LigatureMetricAdvances stores the Adobe Core 14 AFM widths for
+// the standard fi and fl ligatures. These are not the sum of their component
+// letters and vary by face, so they must not pass through ASCII fallback.
+var core14LigatureMetricAdvances = map[string]map[string]uint16{
+	"Courier": {"fi": 600, "fl": 600},
+	"Courier-Bold": {"fi": 600, "fl": 600},
+	"Courier-Oblique": {"fi": 600, "fl": 600},
+	"Courier-BoldOblique": {"fi": 600, "fl": 600},
+	"Helvetica": {"fi": 500, "fl": 500},
+	"Helvetica-Bold": {"fi": 611, "fl": 611},
+	"Helvetica-Oblique": {"fi": 500, "fl": 500},
+	"Helvetica-BoldOblique": {"fi": 611, "fl": 611},
+	"Times-Roman": {"fi": 556, "fl": 556},
+	"Times-Bold": {"fi": 556, "fl": 556},
+	"Times-Italic": {"fi": 500, "fl": 500},
+	"Times-BoldItalic": {"fi": 556, "fl": 556},
+}
+
+// glyphNameAdvance returns an exact Core 14 AFM advance for a glyph name
+// when the metric is explicitly represented; other supported glyphs use the
+// printable-ASCII metric lookup and its documented Unicode placeholder.
+func glyphNameAdvance(fontName, glyphName string) float64 {
+	if widths, ok := core14LigatureMetricAdvances[fontName]; ok {
+		if width, ok := widths[glyphName]; ok {
+			return float64(width)
+		}
+	}
+	code := glyphMetricCode(glyphName)
+	if code == 0 {
+		return 0
+	}
+	return glyphAdvance(fontName, code)
 }
 
 // glyphAdvance returns one glyph's printable-ASCII AFM advance in glyph units.
