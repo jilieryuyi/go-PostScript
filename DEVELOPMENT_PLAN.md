@@ -4076,3 +4076,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this test was added. This editing session has GitHub source access but no Go execution environment; gofmt, focused tests, and the full suite remain unexecuted here and must not be inferred as passing.
 - Next: extend the same boundary/phase regression to non-axis-aligned cubic geometry under a non-identity CTM, then run focused and full Go tests in a Go-enabled checkout.
 
+## Increment 4049 — verify curved dash continuity under a sheared CTM
+
+- Added `TestDashPathCarriesPhaseAcrossCurvedCubicsUnderShearedCTM` to the existing graphics state test file.
+- The test uses two genuinely curved, joined cubic segments, transformed into device space by a non-identity affine matrix containing both shear and nonuniform scale.
+- It derives the initial dash phase from the first transformed cubic's measured user-space arc length so the segment join lies one quarter-period into an active on interval. This isolates continuity at the join without assuming a chord length equals a curved arc length.
+- Verifies that the transformed path produces multiple tiny dash runs and that at least one on-run retains native cubic commands across the source-segment boundary.
+- Test commit: 627b771054508e2b067ffc89dcaac563626a15df.
+- The user-reported `go test ./... -json -timeout=300s` pass is recorded as the baseline before this test was added. This editing session cannot execute Go commands; gofmt, the focused test, and the full suite remain unverified after this change.
+- Next: use a Go-enabled checkout to run gofmt and focused/full tests; if green, continue with closed-path seam continuity for curved cubics under non-identity CTMs, then resume higher-level PS/EPS conversion compatibility work.
+
