@@ -2177,3 +2177,28 @@ func TestStandardEncodingIsAvailableAndIsolatedFromFontEncodingMutation(t *testi
 		t.Fatalf("StandardEncoding length = %#v; want 256", length)
 	}
 }
+
+func TestGraphicsSetMiterLimitOperator(t *testing.T) {
+	for _, test := range []struct{name,source string; want float64; wantError error}{
+		{name:"integer",source:"2 setmiterlimit",want:2},
+		{name:"real",source:"1.5 setmiterlimit",want:1.5},
+		{name:"zero",source:"0 setmiterlimit",wantError:ErrRangeCheck},
+		{name:"negative",source:"-1 setmiterlimit",wantError:ErrRangeCheck},
+		{name:"wrong type",source:"(wide) setmiterlimit",wantError:ErrTypeCheck},
+	} {
+		t.Run(test.name,func(t *testing.T){
+			surface,err:=raster.NewSurface(4,4);if err!=nil{t.Fatal(err)}
+			state,err:=graphics.NewState(surface);if err!=nil{t.Fatal(err)}
+			context,err:=NewExecutionContext(16,8,100);if err!=nil{t.Fatal(err)}
+			if err:=context.AttachGraphicsState(state);err!=nil{t.Fatal(err)}
+			interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),32);if err!=nil{t.Fatal(err)}
+			parsed,err:=parser.ParseSource([]byte(test.source));if err!=nil{t.Fatal(err)}
+			program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
+			err=interpreter.Execute(program)
+			if test.wantError!=nil { if !errors.Is(err,test.wantError){t.Fatalf("Execute error = %v; want %v",err,test.wantError)}; if context.OperandStack.Len()!=1{t.Fatalf("failed setmiterlimit consumed operand: %d",context.OperandStack.Len())}; return }
+			if err!=nil{t.Fatal(err)}
+			if state.MiterLimit()!=test.want{t.Fatalf("miter limit = %v; want %v",state.MiterLimit(),test.want)}
+			if context.OperandStack.Len()!=0{t.Fatalf("operand stack depth = %d; want 0",context.OperandStack.Len())}
+		})
+	}
+}
