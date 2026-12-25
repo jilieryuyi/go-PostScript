@@ -1408,3 +1408,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added type-name, equality, access-attribute, executable/literal conversion, and cvi/cvr/cvn boundary cases.
 - Tests remain grouped in `vm/coverage_operators_test.go`; no new file.
 - ExecuteWithOptions runtime recovery/error-handler transaction branches remain open. No Go execution claimed. CI ignored.
+
+
+## Increment 3827 — product direction and quality policy reset
+- [x] Product target is now PS/EPS rendering and conversion, with JPG, PNG, SVG, and PDF as the four primary outputs.
+- [x] Full PostScript LanguageLevel conformance is no longer a project completion requirement; implement the language subset demanded by practical document workloads.
+- [x] 100% code coverage is no longer a blocking gate for feature development. It remains a continuous quality objective, with test cases written alongside each feature and later systematic optimization toward 100%.
+- [x] Keep related tests grouped by module; avoid unnecessary test-file proliferation.
+- [ ] Advance the next concrete conversion capability based on current implementation and representative PS/EPS samples.
+- **Status: DOCUMENTED POLICY CHANGE; NO CONVERSION FORMAT COMPLETION OR COVERAGE RESULT IS CLAIMED.**
