@@ -3,6 +3,7 @@ package vm
 import (
 	"errors"
 	"fmt"
+	"math"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
 	psobject "github.com/jilieryuyi/go-PostScript/object"
@@ -15,6 +16,8 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 	}{
 		{"gsave", operatorGSave},
 		{"scale", operatorScale},
+		{"translate", operatorTranslate},
+		{"rotate", operatorRotate},
 		{"grestore", operatorGRestore},
 		{"showpage", operatorShowPage},
 		{"newpath", operatorNewPath},
@@ -74,6 +77,69 @@ func operatorScale(context *ExecutionContext) error {
 	scaling := graphics.Matrix{A: x, D: y}
 	if err := state.SetCTM(current.Multiply(scaling)); err != nil {
 		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: scale: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-2]
+	return nil
+}
+
+// operatorTranslate concatenates a translation onto the current transformation matrix.
+func operatorTranslate(context *ExecutionContext) error {
+	return graphicsMatrixOperator(context, "translate", func(x, y float64) graphics.Matrix {
+		return graphics.Matrix{A: 1, D: 1, TX: x, TY: y}
+	})
+}
+
+// operatorRotate concatenates a counterclockwise rotation (in degrees) onto the CTM.
+func operatorRotate(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: rotate requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 1 {
+		return ErrStackUnderflow
+	}
+	value, _ := stack.Peek(0)
+	degrees, ok := numeric(value)
+	if !ok {
+		return postScriptLanguageError(ErrTypeCheck, "vm: rotate requires a finite numeric angle")
+	}
+	radians := degrees * math.Pi / 180
+	if !finite(radians) {
+		return postScriptLanguageError(ErrRangeCheck, "vm: rotate angle is outside the supported range")
+	}
+	sine, cosine := math.Sincos(radians)
+	state, err := graphicsState(context, "rotate")
+	if err != nil {
+		return err
+	}
+	if err := state.ConcatCTM(graphics.Matrix{A: cosine, B: sine, C: -sine, D: cosine}); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rotate: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-1]
+	return nil
+}
+
+func graphicsMatrixOperator(context *ExecutionContext, name string, matrix func(float64, float64) graphics.Matrix) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: %s requires an operand stack", name)
+	}
+	stack := context.OperandStack
+	if stack.Len() < 2 {
+		return ErrStackUnderflow
+	}
+	xObject, _ := stack.Peek(1)
+	yObject, _ := stack.Peek(0)
+	x, xOK := numeric(xObject)
+	y, yOK := numeric(yObject)
+	if !xOK || !yOK {
+		return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: %s requires two finite numeric operands", name))
+	}
+	state, err := graphicsState(context, name)
+	if err != nil {
+		return err
+	}
+	if err := state.ConcatCTM(matrix(x, y)); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s: %v", name, err))
 	}
 	stack.values = stack.values[:stack.Len()-2]
 	return nil
