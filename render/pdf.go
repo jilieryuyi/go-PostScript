@@ -370,7 +370,6 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		lengthIndex := bytes.Index(body, lengthMarker)
 		streamMarker := []byte("\nstream\n")
 		streamIndex := bytes.Index(body, streamMarker)
-		endMarker := []byte("endstream")
 		if lengthIndex < 0 || streamIndex < 0 || lengthIndex > streamIndex {
 			return ErrInvalidOptions
 		}
@@ -383,17 +382,12 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return ErrInvalidOptions
 		}
 		streamStart := streamIndex + len(streamMarker)
-		endRelative := bytes.Index(body[streamStart:], endMarker)
-		if endRelative < 0 {
-			return ErrInvalidOptions
-		}
 		// /Length counts only payload bytes. Require the EOL delimiter
-		// and endstream keyword immediately after those bytes instead of
-		// searching for endstream and guessing whether an EOL belongs to
-		// the payload. This also rejects an empty stream falsely declared
-		// as one byte when its only byte is the delimiter.
+		// and endstream keyword immediately after those bytes. Anchoring
+		// the terminator at /Length also permits arbitrary binary payloads
+		// that happen to contain the bytes "endstream".
 		payloadEnd := streamStart + declared
-		if payloadEnd > len(body) || payloadEnd > streamStart+endRelative {
+		if payloadEnd < streamStart || payloadEnd > len(body) {
 			return ErrInvalidOptions
 		}
 		remainder := body[payloadEnd:]
