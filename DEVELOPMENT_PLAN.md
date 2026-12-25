@@ -1,3 +1,10 @@
+## Increment 3962 — expose multi-page PNG and JPEG encoders
+
+- Add `RenderPNGPages` and `RenderJPEGPages` as public raster conversion APIs, reusing `RenderPages` so PostScript execution occurs once and page snapshots remain isolated.
+- Return one independently encoded byte slice per delivered page, preserve `document.Info.Pages`, and wrap encoder errors with the one-based page index.
+- Add integration coverage that decodes each PNG/JPEG page, verifies distinct page colors and dimensions, and exercises invalid JPEG quality.
+- User reports `go test ./... -json -timeout=300s` passed on the current main revision before this increment. Go execution is not available through the GitHub editing connection; local validation is required after this commit.
+
 ## Increment 3961 — support multi-scalar glyph names in PDF extraction
 
 - Add `GlyphNameUnicodeSequence` to resolve Adobe underscore-separated glyph names (for example, `f_f_i`) and multi-scalar `uniXXXXYYYY` names while validating every Unicode scalar.
