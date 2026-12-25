@@ -582,4 +582,16 @@ func TestRenderEPSColorImageToPNGAndJPEG(t *testing.T){
  if !strings.Contains(pdfText,"/XObject << /Im1 5 0 R >>")||!strings.Contains(pdfText,"/Subtype /Image /Width 3 /Height 1 /ColorSpace /DeviceRGB")||!strings.Contains(pdfText,"/Im1 Do") {
   t.Fatalf("RGB colorimage PDF XObject missing: %s",pdfText)
  }
+ pdfBytes:=pdfOutput.Bytes()
+ imageMarker:=bytes.Index(pdfBytes,[]byte("/Subtype /Image"))
+ if imageMarker<0{t.Fatalf("RGB PDF image object missing")}
+ streamMarker:=bytes.Index(pdfBytes[imageMarker:],[]byte("stream\\n"))
+ if streamMarker<0{t.Fatalf("RGB PDF image stream missing")}
+ streamStart:=imageMarker+streamMarker+len("stream\\n")
+ streamEnd:=bytes.Index(pdfBytes[streamStart:],[]byte("\\nendstream"))
+ if streamEnd<0{t.Fatalf("RGB PDF image stream terminator missing")}
+ reader,err:=zlib.NewReader(bytes.NewReader(pdfBytes[streamStart:streamStart+streamEnd]));if err!=nil{t.Fatalf("open RGB PDF image stream: %v",err)}
+ rgb,err:=io.ReadAll(reader);closeErr:=reader.Close();if err!=nil{t.Fatalf("decode RGB PDF image stream: %v",err)};if closeErr!=nil{t.Fatal(closeErr)}
+ want:=[]byte{255,0,0,0,255,0,0,0,255}
+ if !bytes.Equal(rgb,want){t.Fatalf("RGB PDF image samples=%v; want %v",rgb,want)}
 }
