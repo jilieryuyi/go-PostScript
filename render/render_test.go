@@ -8836,6 +8836,84 @@ func TestRenderVectorBackendsPreserveRectStroke(t *testing.T) {
 }
 
 
+// TestRenderEPSHiResBoundingBoxOffsetsNegativeOriginAcrossBackends verifies
+// that the more precise DSC box controls both output dimensions and the
+// translation from a non-zero, negative PostScript page origin.
+func TestRenderEPSHiResBoundingBoxOffsetsNegativeOriginAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: -11 -21 90 80\n" +
+		"%%HiResBoundingBox: -10.5 -20.25 89.5 79.75\n" +
+		"newpath -10.5 -20.25 moveto 89.5 79.75 lineto stroke\n%%EOF\n")
+	wantBounds := document.Box{LLX: -10.5, LLY: -20.25, URX: 89.5, URY: 79.75}
+
+	surface, info, err := Render(source, Options{})
+	if err != nil {
+		t.Fatalf("Render EPS with negative HiResBoundingBox origin: %v", err)
+	}
+	if got, ok := info.PageBounds(); !ok || got != wantBounds {
+		t.Fatalf("PageBounds() = %+v, %v; want %+v, true", got, ok, wantBounds)
+	}
+	if got := surface.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
+		t.Fatalf("raster dimensions = %v; want 100x100 from HiResBoundingBox", got)
+	}
+	// The diagonal spans the complete page after the lower-left origin is
+	// translated to device coordinates. Both opposite corners must be painted.
+	for _, point := range []image.Point{{X: 0, Y: 99}, {X: 99, Y: 0}} {
+		if got := surface.RGBA().RGBAAt(point.X, point.Y); got.A == 0 {
+			t.Errorf("diagonal endpoint pixel at %v is transparent; origin translation lost", point)
+		}
+	}
+
+	var pngOutput bytes.Buffer
+	pngInfo, err := RenderPNG(source, &pngOutput, Options{DPI: 144})
+	if err != nil {
+		t.Fatalf("RenderPNG EPS at 144 DPI: %v", err)
+	}
+	if got, ok := pngInfo.PageBounds(); !ok || got != wantBounds {
+		t.Fatalf("PNG PageBounds() = %+v, %v; want %+v, true", got, ok, wantBounds)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got != (image.Point{X: 200, Y: 200}) {
+		t.Fatalf("PNG dimensions = %v; want 200x200 at 144 DPI", got)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 90, nil, Options{}); err != nil {
+		t.Fatalf("RenderJPEG EPS: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 100, Y: 100}) {
+		t.Fatalf("JPEG dimensions = %v; want 100x100", got)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG EPS: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, `width="100" height="100"`) ||
+		!strings.Contains(svg, "<path ") || !strings.Contains(svg, "stroke=") {
+		t.Fatalf("SVG does not preserve the HiRes page size and diagonal stroke: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF EPS: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "/MediaBox [0 0 100 100]") ||
+		!strings.Contains(pdf, " S") {
+		t.Fatalf("PDF does not preserve the HiRes page size and diagonal stroke: %s", pdf)
+	}
+}
+
+
 // TestRenderRepositoryEPSFixtureAcrossBackends exercises a provenance-tracked
 // real EPS file through each currently supported output backend.
 func TestRenderRepositoryEPSFixtureAcrossBackends(t *testing.T) {

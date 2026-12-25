@@ -1,3 +1,12 @@
+## Increment 4159 — verify EPS HiResBoundingBox origin and backend geometry
+
+- Added an end-to-end EPS regression with a negative, non-zero lower-left origin, integer BoundingBox fallback, and fractional HiResBoundingBox precedence.
+- The test checks that HiResBoundingBox wins, raster dimensions are calculated from its exact 100×100-point extent, and the origin translation keeps a diagonal stroke on the expected opposite raster corners.
+- Exercised PNG at both 72 and 144 DPI, JPEG, SVG view dimensions/vector stroke, and PDF MediaBox/vector stroke in one source document.
+- Uses an inline EPS fixture to avoid modifying the provenance-tracked corpus or its manifest hashes.
+- Validation: user reports the complete `go test ./... -json -timeout=300s` suite passed on the previous main revision. This increment is newly committed but cannot be executed in the GitHub-only editing environment; run gofmt and the focused test, then the full suite.
+- Next: use failures to correct any real EPS page-origin/backend mismatch; then continue with DOS EPS preview/WMF/ TIFF offset boundaries and malformed DSC recovery.
+
 ## Increment 4158 — diagnose stale validation checkout and lock systemdict headroom
 
 - The newly reported local failures do not match the checked-out GitHub `main` source: current `parser/parser_test.go` expects the first Dore Tree root to be executable `systemdict` and the third root to be literal `doretreesave`; the report instead shows the old assertion expecting `doretreesave` as the first root.
