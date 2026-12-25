@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3856: the `document` package detects PS/EPS, validates/extracts PostScript source, and parses DSC metadata; `render` executes the supported graphics subset and exposes PNG/JPEG raster encoders plus partial native-vector SVG and one-page PDF writers. All four output formats remain PARTIAL; text/fonts, images, clipping, broader paint semantics, and multi-page PS remain open.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3857: the `document` package detects PS/EPS, validates/extracts PostScript source, and parses DSC metadata; `render` executes the supported graphics subset and exposes PNG/JPEG raster encoders plus partial native-vector SVG and one-page PDF writers. Ordinary PostScript `fill` now uses the nonzero winding rule consistently in raster, SVG, and PDF output. All four output formats remain PARTIAL; text/fonts, images, clipping, broader paint semantics, and multi-page PS remain open.
 
 ## Historical record policy
 
