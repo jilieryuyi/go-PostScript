@@ -276,6 +276,76 @@ func scaledDimension(value float64) (int, error) {
 	return int(math.Ceil(value)), nil
 }
 
+// PageBoundsAt returns the effective bounds for a zero-based page index.
+// Page-local DSC bounds take precedence; missing page-local bounds fall back
+// to the document-level box. When no %%Page sections were declared, index 0
+// addresses the single document page.
+func (i Info) PageBoundsAt(index int) (Box, bool) {
+	if index < 0 {
+		return Box{}, false
+	}
+	if len(i.PageDetails) == 0 {
+		if index != 0 {
+			return Box{}, false
+		}
+		return i.PageBounds()
+	}
+	if index >= len(i.PageDetails) {
+		return Box{}, false
+	}
+	if bounds, ok := i.PageDetails[index].Bounds(); ok {
+		return bounds, true
+	}
+	return i.PageBounds()
+}
+
+// RasterDimensionsAt calculates pixel dimensions for one page using its
+// effective page-local bounds. Explicit width and height retain the same
+// exact-size behavior as RasterDimensions.
+func (i Info) RasterDimensionsAt(index int, dpi float64, width, height int) (RasterSize, error) {
+	if math.IsNaN(dpi) || math.IsInf(dpi, 0) || dpi < 0 || width < 0 || height < 0 {
+		return RasterSize{}, ErrInvalidRasterOptions
+	}
+	if dpi == 0 {
+		dpi = 72
+	}
+	if width > 0 && height > 0 {
+		return RasterSize{Width: width, Height: height}, nil
+	}
+	bounds, ok := i.PageBoundsAt(index)
+	if !ok {
+		return RasterSize{}, ErrMissingPageBounds
+	}
+	pageWidth, pageHeight := bounds.Width(), bounds.Height()
+	if math.IsNaN(pageWidth) || math.IsInf(pageWidth, 0) || math.IsNaN(pageHeight) || math.IsInf(pageHeight, 0) || pageWidth <= 0 || pageHeight <= 0 {
+		return RasterSize{}, ErrInvalidRasterOptions
+	}
+	if width == 0 && height == 0 {
+		var err error
+		width, err = pixelsFromPoints(pageWidth, dpi)
+		if err != nil {
+			return RasterSize{}, err
+		}
+		height, err = pixelsFromPoints(pageHeight, dpi)
+		if err != nil {
+			return RasterSize{}, err
+		}
+	} else if width > 0 {
+		var err error
+		height, err = scaledDimension(float64(width)*pageHeight/pageWidth)
+		if err != nil {
+			return RasterSize{}, err
+		}
+	} else {
+		var err error
+		width, err = scaledDimension(float64(height)*pageWidth/pageHeight)
+		if err != nil {
+			return RasterSize{}, err
+		}
+	}
+	return RasterSize{Width: width, Height: height}, nil
+}
+
 // PageBounds returns the most precise available document bounds.
 func (i Info) PageBounds() (Box, bool) {
 	if i.HiResBoundingBox != nil {
