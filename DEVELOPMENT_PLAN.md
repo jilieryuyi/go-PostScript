@@ -1005,3 +1005,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add profile-driven tests to existing files until all four core packages reach exactly 100.0%.
 - [ ] Execute six Tier-1 fuzz campaigns after coverage closure.
 - **Status: USER-REPORTED FULL-SUITE PASS; LOCAL EXECUTION BLOCKED BY MISSING CHECKOUT / DNS; COVERAGE AND FUZZ UNMEASURED.** No source/test edits. CI ignored.
+
+
+## Increment 3771 — current-main coverage work preflight (2026-12-25)
+- [x] Reconcile the live `main` HEAD to `2019bab8b3fb6d78fcd788c65cb3833e7600f856` before selecting work.
+- [x] Reconfirm the four independent 100.0% statement-coverage gates from `coverage.sh`: `./lexer`, `./object`, `./parser`, and `./vm`.
+- [x] Reinspect the current recursive tree: the language implementation has 18 Go files and the established seven package test files remain consolidated; do not create additional test files.
+- [x] Reinspect the current Lexer and VM production surfaces for test-selection context. Static inspection is not treated as evidence of statement coverage.
+- [ ] Obtain a runnable checkout of this exact `main` revision in a Go command-capable environment; the current runtime has no module checkout and cannot resolve `github.com`.
+- [ ] Run `go test ./... -json -timeout=300s` and `./coverage.sh` locally; capture the four actual coverage totals and zero-count source blocks.
+- [ ] Add focused tests only for measured uncovered blocks in the existing test files, then repeat the gate until all four totals are exactly 100.0%.
+- [ ] Run all six Tier-1 fuzz campaigns only after coverage closure on one clean, immutable `main` revision.
+- **Progress: 4/8 (50%). Status: LIVE MAIN / COVERAGE CONTRACT / TEST LAYOUT RECONFIRMED; EXECUTABLE CHECKOUT IS THE BLOCKER; COVERAGE REMAINS UNMEASURED.** No source or test code was changed because no coverprofile evidence is available. CI ignored.
