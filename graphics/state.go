@@ -689,8 +689,8 @@ func dashNativeSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm 
 			length:=metric.cubicLength(p0,p1,p2,p3,1)
 			if length>1e-12 && finite(length) {
 				consume(length,func(a,b float64){
-					d0:=metric.cubicLength(p0,p1,p2,p3,a)
-					d1:=metric.cubicLength(p0,p1,p2,p3,b)
+					d0:=a*length
+					d1:=b*length
 					t0:=cubicParameterAtLength(metric,p0,p1,p2,p3,d0,length)
 					t1:=cubicParameterAtLength(metric,p0,p1,p2,p3,d1,length)
 					q0,q1,q2,q3:=cubicSubsegment(p0,p1,p2,p3,t0,t1)
@@ -771,32 +771,18 @@ func cubicParameterAtLength(metric dashMetric,p0,p1,p2,p3 Point,distance,total f
 	return (lo+hi)/2
 }
 func lerpPoint(a,b Point,t float64)Point{return Point{X:a.X+(b.X-a.X)*t,Y:a.Y+(b.Y-a.Y)*t}}
-func cubicSplit(p0,p1,p2,p3 Point,t float64)(Point,Point,Point,Point,Point,Point){
+func cubicSplit(p0,p1,p2,p3 Point,t float64)([4]Point,[4]Point){
 	p01:=lerpPoint(p0,p1,t);p12:=lerpPoint(p1,p2,t);p23:=lerpPoint(p2,p3,t)
 	p012:=lerpPoint(p01,p12,t);p123:=lerpPoint(p12,p23,t);p0123:=lerpPoint(p012,p123,t)
-	return p0,p01,p012,p0123,p123,p23
+	return [4]Point{p0,p01,p012,p0123},[4]Point{p0123,p123,p23,p3}
 }
 func cubicSubsegment(p0,p1,p2,p3 Point,t0,t1 float64)(Point,Point,Point,Point){
-	if t0<=0 { if t1>=1{return p0,p1,p2,p3};a,b,c,d,e,f:=cubicSplit(p0,p1,p2,p3,t1);_ = a;_ = d;return b,c,e,f }
-	_,_,_,leftEnd,leftC2,leftP3:=cubicSplit(p0,p1,p2,p3,t1)
-	_ = leftC2; _ = leftP3
-	local:=t0/t1
-	_,r1,r2,r3,_,_:=cubicSplit(p0,p1,p2,p3,t0)
-	_ = r1; _ = r2; _ = r3
-	// Split the left [0,t1] curve at t0/t1 and take its right-hand portion.
-	_,_,_,_,_,_ = cubicSplit(p0,p1,p2,p3,local)
-	q0,q1,q2,q3,_,_:=cubicSplit(p0,p1,p2,p3,t1)
-	_ = q0
-	// Reconstruct by first splitting at t0, then splitting the remainder.
-	_,s1,s2,s3,_,_:=cubicSplit(p0,p1,p2,p3,t0)
-	rem0:=s3
-	rem1:=Point{X:p1.X+(p2.X-p1.X)*t0,Y:p1.Y+(p2.Y-p1.Y)*t0}
-	rem2:=Point{X:p2.X+(p3.X-p2.X)*t0,Y:p2.Y+(p3.Y-p2.Y)*t0}
-	_ = s1; _ = s2
-	span:=(t1-t0)/(1-t0)
-	_,c1,c2,end,_,_:=cubicSplit(rem0,rem1,rem2,p3,span)
-	_ = q1; _ = q2; _ = q3
-	return rem0,c1,c2,end
+	if t0<=0 { if t1>=1{return p0,p1,p2,p3};left,_:=cubicSplit(p0,p1,p2,p3,t1);return left[0],left[1],left[2],left[3] }
+	_,right:=cubicSplit(p0,p1,p2,p3,t0)
+	if t1>=1{return right[0],right[1],right[2],right[3]}
+	local:=(t1-t0)/(1-t0)
+	left,_:=cubicSplit(right[0],right[1],right[2],right[3],local)
+	return left[0],left[1],left[2],left[3]
 }
 
 // drawSegment rasterizes a stroked segment using PostScript line-cap values:
