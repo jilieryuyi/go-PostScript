@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3866: hardened the nested clipping PDF regression test by using the function-local identifier `nestedClipOperators` (with `parseErr`) for its parsed content-stream operators. Remote source at the prior checkpoint already contained a local `operators` declaration; the user still reported an undefined identifier at corresponding local lines, indicating their tested checkout may not match the remote source. The new identifier makes the intended local scope unambiguous. Runtime validation remains pending.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3868: hardened the nested clipping PDF regression test by using the function-local identifier `nestedClipOperators` (with `parseErr`) for its parsed content-stream operators. Remote source at the prior checkpoint already contained a local `operators` declaration; the user still reported an undefined identifier at corresponding local lines, indicating their tested checkout may not match the remote source. The new identifier makes the intended local scope unambiguous. Increment 3867's full-suite validation was subsequently reported passing by the user for HEAD 0087510e. Increment 3868 adds eofill and requires a fresh local run.
 
 ## Increment 3867 — end-to-end even-odd clipping regression
 
@@ -33,6 +33,17 @@ The product owner's latest directive makes practical PS/EPS rendering and conver
 - [x] Assert the SVG backend emits `clip-rule="evenodd"`, the PDF backend emits the `W* n` clipping sequence, and raster output preserves the ring while leaving the even-odd hole transparent.
 - [ ] Run `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` on an executable checkout of the resulting main revision.
 - **Status: TEST ADDED / RUNTIME VALIDATION PENDING.** GitHub text/API operations cannot execute Go commands in this session; no test pass is claimed. Conversion remains the active priority; coverage is not a gate.
+
+## Increment 3868 — PostScript even-odd fill (`eofill`) across backends
+
+- [x] Extend `graphics.PaintOperation` with an explicit fill rule while preserving nonzero as the zero-value/default behavior.
+- [x] Implement raster even-odd scan conversion in the existing fill pipeline; keep `fill` nonzero and expose `FillEvenOdd` for even-odd behavior.
+- [x] Register the PostScript `eofill` VM operator.
+- [x] Preserve even-odd fill semantics in SVG (`fill-rule="evenodd"`) and PDF (`f*`).
+- [x] Add grouped graphics and end-to-end render tests for same-direction nested contours, verifying the painted ring and transparent hole in raster output plus vector-backend operators/rules.
+- [ ] Run `gofmt`, focused graphics/VM/render tests, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user reports the full test suite passed on the immediately preceding main revision (HEAD `0087510e`); that result predates this `eofill` change and is not claimed for the current revision.
+- **Format status:** `eofill` now has implementation paths in Raster/SVG/PDF; format support remains PARTIAL overall because text, images, advanced paint, and broader PS compatibility are not complete.
 
 ## Historical record policy
 
