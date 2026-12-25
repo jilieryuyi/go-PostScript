@@ -2,7 +2,9 @@ package render
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
+	"io"
 	"image"
 	"image/color"
 	"image/png"
@@ -141,5 +143,22 @@ func TestRenderPDFTransformsStrokeWidthWithNonUniformPageScale(t *testing.T) {
 	pdf := output.String()
 	for _, fragment := range []string{"0.500000 0 0 -2.000000 0 20.000000 cm", "2.000000 w", "4.000000 5.000000 m", "36.000000 5.000000 l"} {
 		if !strings.Contains(pdf, fragment) { t.Errorf("PDF missing %q", fragment) }
+	}
+}
+
+type shortWriteSVGWriter struct{}
+
+func (shortWriteSVGWriter) Write(data []byte) (int, error) {
+	if len(data) == 0 {
+		return 0, nil
+	}
+	return len(data) / 2, nil
+}
+
+func TestRenderSVGReportsShortWrites(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	_, err := RenderSVG(source, shortWriteSVGWriter{}, Options{})
+	if !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("short-write error = %v; want io.ErrShortWrite", err)
 	}
 }
