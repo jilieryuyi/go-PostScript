@@ -4459,3 +4459,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: user reports `go test ./... -json -timeout=300s` passes before this increment. This session uses GitHub API editing only and cannot run `gofmt`, focused Go tests, or the full suite; these changes therefore remain unverified locally. Run `gofmt -w render/pdf.go render/render_test.go`, then the focused raster PDF tests and full suite.
 - Next: add focused end-to-end coverage proving the raster writer's shared validators accept opaque and alpha multi-page PDFs and reject corrupted page/image references; then inspect raster image sample memory use for avoidable duplicate buffers.
 
+## Increment 4080 — verify raster PDF page-local image references end to end
+
+- Added `TestBuildRasterPagesPDFPreservesPageLocalImageReferences` beside the existing raster PDF integration test in `render/render_test.go`.
+- The regression builds a two-page raster PDF with different resource requirements (page one has transparency and a DeviceGray soft mask; page two is opaque), then inspects the serialized page dictionaries and content streams.
+- The test asserts each page has its own `/Im1` XObject reference and content stream, checks the exact page/content/image object assignments (`3/4/5` and `7/8/9`), verifies only the transparent page points to its soft mask (`6`), and checks the mask's DeviceGray image dictionary. This exercises page-local resource wiring rather than only counting image streams.
+- Commit: `403b914262cd1bd16eee95789d0c7b4295c077fc`.
+- Validation: user reports `go test ./... -json -timeout=300s` passes on the baseline before this test addition. The GitHub API editing environment cannot run Go or gofmt, so the new test is not independently executed here. Run gofmt on `render/render_test.go`, the focused `TestBuildRasterPagesPDFPreservesPageLocalImageReferences`, then the full suite.
+- Next: add an end-to-end assertion that the raster PDF xref entries point to each actual object header, then continue checking image stream decoding and memory use. Maintain PS/EPS conversion correctness as the priority.
+
