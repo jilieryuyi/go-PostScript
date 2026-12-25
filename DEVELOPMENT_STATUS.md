@@ -716,3 +716,11 @@ The initial inventory note overstated the object package production-file count. 
 - Next: obtain exact-main execution access, run the full test command and `coverage.sh`, fix measured gaps in existing tests, then run all six Tier-1 fuzz campaigns after coverage closure. CI ignored.
 
 
+## Increment 3748 — full-suite execution attempt
+- Live baseline before attempt: `main` / `76493d1dad6e0891b1e69966ff4c1f9154d1eb6b`.
+- Executed exact command `go test ./... -json -timeout=300s` from the available shell. Go 1.23.2 returned: `pattern ./...: directory prefix / does not contain main module or its selected dependencies`.
+- Cause: shell working directory is `/`; repository source and `go.mod` are not present. This is an environment/module-root failure, not a project test failure.
+- Result: **NOT PASSED / NOT EXECUTED**. Do not report all tests passing.
+- Next: obtain checkout of this exact main revision, run from its root, then use actual test and coverage output to continue 100% package coverage. Preserve seven-file test layout. CI ignored.
+
+
