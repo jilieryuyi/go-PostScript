@@ -430,3 +430,12 @@
 - Added a builder regression with one transparent and one opaque image resource. It checks the page resource references, the RGB image's `/SMask` link, the distinct soft-mask object, the later opaque image object, and every xref offset.
 - Updated README and operator-support documentation to remove the former claim that PDF transparency is rejected.
 - **Remaining:** end-to-end partial-alpha RGB preservation and independent PDF reader validation; all Go formatting and runtime tests are still pending.
+
+
+### Increment 3919 — partial-alpha PDF image sample regression (2026-12-25)
+
+- Added a focused one-pixel PDF image-resource regression with alpha 128. It verifies the unassociated RGB values extracted from an RGBA source, the exact partial-alpha byte retained for the DeviceGray soft mask, and the serialized SMask reference.
+- **Investigation of latest user-reported failure:** the failure expects `RenderPDF` to return `ErrUnsupportedImageOutput`, which was the behavior before Increment 3918. The current `main` implementation emits an SMask, and the current `TestRenderEPSImageMaskPolarityAndTransparency` explicitly requires `RenderPDF` to succeed and checks the decoded alpha samples. The reported checkout is stale relative to current `main`; this is not evidence that the current test expects rejection.
+- **Validation:** the new test and documentation are committed to `main`, but Go tests and gofmt have not been run in this connected session. No passing result is claimed.
+- **Required local action:** pull the latest `main` before rerunning; confirm the local test no longer contains an expectation for `ErrUnsupportedImageOutput` in the imagemask polarity test.
+- **Next:** validate the exact revision, complete partial-alpha PDF stream round-trip checks, and use an independent PDF reader/rasterizer to verify visual transparency.
