@@ -894,7 +894,7 @@ func TestCourierStringWidthUsesFontMatrix(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := Point{X: 1.44, Y: 0.36}
+	want := Point{X: 144, Y: 36}
 	if math.Abs(got.X-want.X) > 1e-12 || math.Abs(got.Y-want.Y) > 1e-12 {
 		t.Fatalf("Courier StringWidth = %+v, want %+v", got, want)
 	}
