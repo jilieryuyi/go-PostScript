@@ -1285,3 +1285,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added Object `BytesAvailable` tests for deferred non-EOF errors with and without queued pushback.
 - These additions are authored but not yet executed. Continue with remaining Object Flush branches and VM operator-family branches before asking the user to run the full suite.
 - Compact test-file layout preserved; CI ignored.
+
+
+## Increment 3807 — registry registration failure paths
+- Refactored the built-in registry constructor into an internal injectable-registry helper while keeping `NewStandardOperatorRegistryWithError` behavior unchanged.
+- Added one table-driven case per built-in operator name to force every duplicate-registration error path, including `cleardictstack`.
+- Added coverage for the panic wrapper and nil/scope registry helpers.
+- Test source is committed but not executed here. Remaining VM operator domains are still being authored; no user validation requested yet. CI ignored.

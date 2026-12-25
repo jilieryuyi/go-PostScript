@@ -15704,3 +15704,9 @@ The initial inventory note overstated the object package production-file count. 
 - Extended the existing Object test file with deferred non-EOF error/pushback availability cases.
 - No new test files and no Go execution in this session. This is a test-authoring checkpoint only; the requested user validation is deferred until the planned coverage batches are complete.
 - Next: remaining Object Flush branches and the large VM operator registry/operator-family gaps. CI ignored.
+
+
+## 2026-12-25 — Increment 3807: standard operator registry error-path tests
+- Extracted the standard built-in registration sequence into an internal helper accepting an existing registry; public constructors retain their signatures and normal fresh-registry behavior.
+- Added a table-driven duplicate-name test for every built-in registration, plus panic-wrapper, nil-registry, and scope-operator membership cases.
+- No new test files. Go tests were not executed in this runtime; continue operator-domain test authoring before asking the user to run. CI ignored.

@@ -1411,3 +1411,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue VM operator registration/dispatch and operator-family batches; do not treat this execution-path batch as full VM coverage.
 - **Progress: 4/6 checklist items complete (66.7%). Status: EXECUTION/MARKER/SCHEDULING CASES AUTHORED; GO VALIDATION PENDING.**
 - The test cases are committed before requesting user execution; this session cannot run Go. CI ignored.
+
+
+## Increment 3807 — standard operator registry failure-path coverage
+- [x] Extract the fixed built-in registration sequence into an internal constructor that accepts an existing registry; the public constructor still always supplies a fresh registry and retains its API.
+- [x] Add a table-driven test that pre-registers each built-in name in turn, forcing every individual standard registration error branch, including the scope-operator registration.
+- [x] Isolate the panic-on-error wrapper so both successful return and failure panic behavior can be tested without changing public behavior.
+- [x] Cover nil registry and scope-operator registration/membership branches.
+- [ ] Continue the remaining VM operator functions by grouped domains (stack/dictionary/arithmetic; control flow/arrays; strings/scanning; comparison/conversion/math/random; file I/O).
+- **Progress: 4/5 checklist items complete (80%). Status: REGISTRY ERROR PATHS MADE EXPLICITLY TESTABLE; OPERATOR DOMAIN BATCHES OPEN.**
+- No Go tests executed in this session; the complete planned batch is still being authored before user validation. CI ignored.
