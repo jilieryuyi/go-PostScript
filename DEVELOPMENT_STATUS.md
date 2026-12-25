@@ -1,3 +1,14 @@
+## Increment 4136 — remove duplicate image fixture literals (2026-12-26)
+
+- **Status:** IMPLEMENTED — removed three orphaned duplicate string-literal fragments left behind during fixture restoration.
+- **Failure:** `render/render_test.go:2003:90 expected statement, found ')'` in `TestRenderEPSPlanarColorImageAcrossBackends`.
+- **Root cause:** earlier function-scoped restoration replaced the original truncated `source := []byte(...)` expression but retained its second literal line after the expression had already closed. The same duplicate tail pattern existed in `TestRenderPDFImageRetainsClipAndImageTransform` and `TestRenderEPSAsymmetricImageMatrixAcrossBackends`.
+- **Correction:** removed the orphaned duplicate line(s) from all three fixtures; no production renderer behavior changed.
+- **Evidence:** current `render/render_test.go` blob `aba4d2cb6c13617b760839559688d76b6751c98f`; checked the three affected functions and scanned the file for adjacent identical string-literal lines (none remain).
+- **Commit:** `b9a3a4dd0e0c19f097519d2dafef86320c22edd1`.
+- **Validation:** static source inspection only. Go tests remain unexecuted in this environment; no test-pass claim is made.
+- **Next:** synchronize latest main and run `go test ./...`; continue fixing any compiler diagnostics before resuming vector fidelity tasks.
+
 ## Increment 4135 — restore renderer regression fixtures truncated by escaped-literal edit (2026-12-26)
 
 - **Status:** IMPLEMENTED — 22 renderer test fixtures restored from the immediate pre-regression parent; three additional image fixtures had their original BoundingBox values restored; cubic SVG fixture checked for duplicate/trailing literals.
