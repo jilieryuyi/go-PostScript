@@ -2964,3 +2964,6 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Fixed the multi-page PDF test to distinguish RGB page image XObjects from grayscale soft-mask XObjects. Each page's transparent canvas correctly produces a soft mask, so counting all `/Subtype /Image` dictionaries as page images was incorrect.
 - Updated the alpha-mask unit test to make the second surface fully opaque before encoding. This now tests the intended one-transparent-page/one-opaque-page case and asserts two RGB images plus exactly one grayscale soft mask.
 - **Validation:** user supplied two failing assertions from `go test ./... -json -timeout=300s`; both causes were corrected in the tests. A new GitHub Actions run has been triggered and remains the authoritative validation for this commit.
+
+
+- Follow-up hardening: the opaque-page fixture now uses `Surface.Fill` and explicitly checks every pixel's converted alpha is 255 before PDF generation, making fixture setup failures distinguishable from encoder defects.
