@@ -657,18 +657,36 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 			return false
 		}
 	}
+	type objectOffset struct {
+		number int
+		offset int
+	}
+	objects := make([]objectOffset, 0, len(offsets)-1)
 	for number := 1; number < len(offsets); number++ {
-		start := offsets[number]
-		end := xrefOffset
-		if start < 0 || start >= end {
-			return ErrInvalidOptions
+		offset := offsets[number]
+		if offset <= 0 || offset >= xrefOffset {
+			return fmt.Errorf("object %d has invalid reference-scan offset %d: %w", number, offset, ErrInvalidOptions)
 		}
-		if number+1 < len(offsets) {
-			end = offsets[number+1]
+		objects = append(objects, objectOffset{number: number, offset: offset})
+	}
+	// Xref entries are indexed by object number, not physical serialization
+	// order. Determine each object's byte range from sorted physical offsets.
+	sort.Slice(objects, func(i, j int) bool {
+		return objects[i].offset < objects[j].offset
+	})
+	for index, object := range objects {
+		start := object.offset
+		end := xrefOffset
+		if index+1 < len(objects) {
+			end = objects[index+1].offset
+		}
+		if index > 0 && objects[index-1].offset == start {
+			return fmt.Errorf("objects %d and %d share reference-scan offset %d: %w", objects[index-1].number, object.number, start, ErrInvalidOptions)
 		}
 		if end <= start || end > xrefOffset {
-			return ErrInvalidOptions
+			return fmt.Errorf("object %d has invalid reference-scan extent [%d,%d): %w", object.number, start, end, ErrInvalidOptions)
 		}
+		number := object.number
 		body := output[start:end]
 		tokens := make([]string, 0, 16)
 		for index := 0; index < len(body); {
