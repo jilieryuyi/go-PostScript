@@ -674,10 +674,14 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 	left, right := math.Max(float64(bounds.Min.X), math.Floor(minX)), math.Min(float64(bounds.Max.X-1), math.Ceil(maxX)-1)
 	top, bottom := math.Max(float64(bounds.Min.Y), math.Floor(minY)), math.Min(float64(bounds.Max.Y-1), math.Ceil(maxY)-1)
 
+	colorSpace := ImageColorSpaceGray
+	if channels == 3 {
+		colorSpace = ImageColorSpaceRGB
+	}
 	operation := ImageOperation{
 		Sequence: s.nextOperationSequence,
 		Pixels: pixels,
-		ColorSpace: ImageColorSpaceGray,
+		ColorSpace: colorSpace,
 		Matrix: imageToDevice,
 		ClipPaths: cloneClipPaths(s.clipPaths),
 	}
