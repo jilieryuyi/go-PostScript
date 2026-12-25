@@ -1,6 +1,6 @@
 # Development Plan
 
-> Current implementation checkpoint: Increment 3903 Core 14 raster style differentiation committed on `main`; latest repository HEAD: `8380567166522ca228b314205bf6cfbb322078b6`. Runtime validation is pending.
+> Current implementation checkpoint: Increment 3903 Core 14 raster style differentiation committed on `main`; latest repository HEAD: `c5d61844d07c5558c17dd075195b817bfc087759`. Runtime validation is pending.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
