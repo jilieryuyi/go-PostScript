@@ -204,10 +204,10 @@ func makeDOSHeader(offset, length uint32, ps []byte) []byte {
 
 func setDOSChecksum(data []byte) {
 	var checksum uint16
-	for i := 0; i < 28; i += 2 {
-		checksum ^= binary.BigEndian.Uint16(data[i : i+2])
+	for _, b := range data[:28] {
+		checksum ^= uint16(b)
 	}
-	binary.BigEndian.PutUint16(data[28:30], checksum)
+	binary.LittleEndian.PutUint16(data[28:30], checksum)
 }
 
 func TestExtractPostScript(t *testing.T) {
@@ -221,6 +221,11 @@ func TestExtractPostScript(t *testing.T) {
 	got, err = ExtractPostScript(binaryEPS)
 	if err != nil { t.Fatal(err) }
 	if string(got) != string(ps) { t.Fatalf("DOS EPS source extraction = %q", got) }
+	// This fixture's checksum is independently known: XOR of header bytes
+	// 0..27 is 0x0006, stored little-endian as 06 00.
+	if got := binary.LittleEndian.Uint16(binaryEPS[28:30]); got != 0x0006 {
+		t.Fatalf("DOS EPS checksum = %#04x, want %#04x", got, 0x0006)
+	}
 
 	// The format permits 0xFFFF to disable checksum verification.
 	unchecked := append([]byte(nil), binaryEPS...)
