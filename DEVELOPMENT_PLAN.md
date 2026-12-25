@@ -1,6 +1,6 @@
 # Development Plan
 
-> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, and procedure-backed one-bit `imagemask` with invocation-time fill-color capture are implemented. Increment 3925 is committed; the user reported the full Go suite passing before this increment, which still requires local validation.
+> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, procedure-backed one-bit `imagemask` with invocation-time fill-color capture, and planar three-source RGB `colorimage` (`true 3`) are implemented. Increment 3926 is committed; the user reported the full Go suite passing before this increment, which still requires local validation.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
@@ -2651,3 +2651,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Preserved polarity, image matrix, clipping, and per-scanline byte alignment. Added dimension/pixel and data-source byte limits before scheduling.
 - Added grouped VM tests for a complete source chunk, nested procedure execution with repeated short chunks across a two-byte scanline, inverse polarity, operand-stack cleanup, and fill-color snapshot behavior.
 - Validation: the user reported `go test ./... -json -timeout=300s` passing immediately before this increment. This connected session cannot execute Go; gofmt, focused VM/graphics tests, and the post-change full suite remain pending.
+
+
+## Increment 3926 — planar RGB colorimage sources (2026-12-25)
+
+- Implemented the PostScript `colorimage` `true 3` form with three independent component data sources. Each source may be a readable string or executable procedure.
+- String planes are validated and snapshotted before operand-stack mutation. Procedure planes are executed one at a time through the existing bounded image-source continuation; short chunks are accumulated until the complete plane is available.
+- Added packed-bit interleaving from three independently byte-aligned component scanlines into the RGB layout consumed by the shared graphics renderer. Added limits for both per-plane and combined interleaved buffers.
+- Added VM coverage for three procedure sources, mixed string/procedure sources, nested/repeated short chunks, 4-bit multi-row scanline alignment, exact pixel colors, stack cleanup, and failure atomicity for a short plane.
+- Validation: the user reported the full suite passing before this increment. This session cannot run Go; gofmt and post-change focused/full test runs remain pending.
