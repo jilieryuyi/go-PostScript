@@ -15639,3 +15639,16 @@ The initial inventory note overstated the object package production-file count. 
 - Verified starting live `main` HEAD `0892f053c3215bbcd08fb20448571fe71e9e5641`; recursive tree complete (2,920 entries), with no tracked Go coverage profiles.
 - Coverage for Lexer/Object/Parser/VM remains unmeasured; no percentage is inferred from test success. Tier-1 fuzz remains gated until all four reach 100.0%.
 - No speculative test or production changes; test files remain consolidated; CI ignored.
+
+
+## 2026-12-25 — Increment 3802: measured coverage baseline and next-step prioritization
+- Reconciled starting `main` HEAD as `eee568a9ab649dd4a567476ae0ce586a4e06b5ad`.
+- Read and parsed all four committed `coverage-profiles/*.cover` files, rather than relying on ordinary test success:
+  - Lexer 755/755 statements (100.00%).
+  - Object 882/906 (97.35%); 24 uncovered statements across 22 zero-count blocks.
+  - Parser 712/712 (100.00%).
+  - VM 3397/3994 (85.05%); 597 uncovered statements across 570 zero-count blocks.
+- Object gaps: composite 3, dictionary 11, file 5, object 5 statements. VM gaps: operator 496, execution 86, vm 15 statements.
+- Updated the plan and status with a measured, ordered work sequence: VM operator families first, then VM execution/state/error paths, then Object; preserve existing test-file grouping; fuzz only after all four packages reach exactly 100.0%.
+- No Go tests, coverage regeneration, or fuzz campaigns were executed in this runtime; GitHub source/API access does not provide a Go shell or executable checkout. No Go source/test edits were made. CI ignored.
+- **Outcome:** exact retained-profile baseline established; next implementation step remains blocked on a runnable source checkout/archive.
