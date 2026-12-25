@@ -159,7 +159,7 @@ func validatePDFImageResources(images []pdfImageResource) error {
 // executable PDF operators.
 func pdfContentTokens(content []byte) []string {
 	isWhiteSpace := func(value byte) bool {
-		return value == 0 || value == '\\t' || value == '\\n' || value == '\\f' || value == '\\r' || value == ' '
+		return value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' '
 	}
 	isDelimiter := func(value byte) bool {
 		switch value {
@@ -177,7 +177,7 @@ func pdfContentTokens(content []byte) []string {
 			continue
 		}
 		if value == '%' {
-			for index < len(content) && content[index] != '\\n' && content[index] != '\\r' {
+			for index < len(content) && content[index] != '\n' && content[index] != '\r' {
 				index++
 			}
 			continue
@@ -186,7 +186,7 @@ func pdfContentTokens(content []byte) []string {
 			depth := 1
 			index++
 			for index < len(content) && depth > 0 {
-				if content[index] == '\\\\' {
+				if content[index] == '\\' {
 					index += 2
 					continue
 				}
@@ -239,7 +239,6 @@ func pdfContentTokens(content []byte) []string {
 	}
 	return tokens
 }
-
 func validatePDFImageReferences(content []byte, images []pdfImageResource) error {
 	imageNames := make(map[string]struct{}, len(images))
 	for _, image := range images {
@@ -294,7 +293,7 @@ func validatePDFFontReferences(content []byte, fonts map[string]pdfFontResource)
 // page-local ExtGState resource. Resource names are deliberately not inferred
 // from the numeric alpha value unless the exact generated name is present.
 func validatePDFAlphaReferences(content []byte) error {
-	tokens := strings.Fields(string(content))
+	tokens := pdfContentTokens(content)
 	for index, token := range tokens {
 		if token != "gs" {
 			continue
