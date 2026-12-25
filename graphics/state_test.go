@@ -820,6 +820,27 @@ func TestDashPathNativeCubicZeroLengthGapsRemainContinuous(t *testing.T) {
 	}
 }
 
+func TestDashMetricCubicLengthIsScaleInvariant(t *testing.T) {
+	metric := newDashMetric(Identity())
+	p0 := Point{}
+	p1 := Point{X: 0, Y: 10}
+	p2 := Point{X: 10, Y: 10}
+	p3 := Point{X: 10, Y: 0}
+	const scale = 1e-10
+	large := metric.cubicLength(p0, p1, p2, p3, 1)
+	small := metric.cubicLength(
+		Point{X: p0.X * scale, Y: p0.Y * scale},
+		Point{X: p1.X * scale, Y: p1.Y * scale},
+		Point{X: p2.X * scale, Y: p2.Y * scale},
+		Point{X: p3.X * scale, Y: p3.Y * scale},
+		1,
+	)
+	rescaled := small / scale
+	if math.Abs(rescaled-large) > 1e-7*large {
+		t.Fatalf("cubic arc length changed under uniform coordinate scaling: large=%g, rescaled small=%g", large, rescaled)
+	}
+}
+
 func TestDashPathPreservesSubNanometerNativeCubic(t *testing.T) {
 	const length = 5e-11
 	start := Point{}
