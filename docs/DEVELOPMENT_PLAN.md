@@ -10809,3 +10809,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt`, the focused integration test, and `go test ./... -json -timeout=300s` in an executable checkout.
 - **Validation:** regression test committed to `main`; no executable Go worktree is available through the connected GitHub operations. The user's earlier full-suite pass predates this test and does not validate it.
 - **Status: END-TO-END REGRESSION ADDED / RUNTIME VALIDATION PENDING.** Production code unchanged; this closes an integration-test gap between PostScript Encoding mutation, glyph-name Unicode resolution, and PDF ToUnicode serialization.
+
+
+### Increment 3988 — page-local PDF multi-scalar glyph extraction
+- [x] Strengthen the existing two-page PDF font-isolation integration fixture to use distinct ligature glyph names (`/f_f_i` and `/f_f_l`) rather than single-scalar glyph names.
+- [x] Assert each page retains its own BaseFont and Encoding Differences entry, and maps byte `0x41` to its distinct three-scalar Unicode sequence in its own ToUnicode stream.
+- [x] Preserve assertions that pages use independent font objects, distinct ToUnicode streams, and their own original text-show operations.
+- [ ] Run the focused multi-page PDF text-isolation test and `go test ./... -json -timeout=300s` after this change.
+- **Validation:** test update committed to `main`. The user's reported full-suite pass preceded this latest test strengthening and does not validate the changed fixture.
+- **Status: PAGE-LOCAL MULTI-SCALAR REGRESSION UPDATED / RUNTIME VALIDATION PENDING.** Production code unchanged; this specifically checks that ligature extraction mappings do not leak across pages.
