@@ -1167,3 +1167,12 @@ func TestDrawImageRejectsInvalidSamplesAndMatrix(t *testing.T){
  if err:=state.DrawImage(1,1,3,Identity(),[]byte{1});!errors.Is(err,ErrUnsupportedImageBits){t.Fatalf("bits: %v",err)}
  if state.HasImages(){t.Fatal("invalid image marked as painted")}
 }
+
+
+func TestDrawImageComposesUserToImageMatrixWithCTM(t *testing.T){
+ surface,err:=raster.NewSurface(2,2);if err!=nil{t.Fatal(err)}
+ state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+ if err:=state.ConcatCTM(Matrix{A:2,D:2});err!=nil{t.Fatal(err)}
+ if err:=state.DrawImage(2,2,8,Matrix{A:2,D:2},[]byte{0,255,128,255});err!=nil{t.Fatal(err)}
+ if got:=surface.RGBA().RGBAAt(1,0);got.R!=255||got.A!=255{t.Fatalf("composed image pixel=%+v; want white",got)}
+}
