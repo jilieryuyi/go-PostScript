@@ -656,3 +656,11 @@
 - The current main source already pushes the invalid-character fixture as wx, wy, char, string, matching OperandStack.Push (append) and Peek(0) (last element). The production operatorWidthShow checks the top string, then the character at depth 1, and returns ErrRangeCheck for 256.
 - Because the identical requires-a-string failure was reported again despite that source being present, added explicit pre-dispatch assertions to the regression test: top-of-stack must be a string and depth 1 must be integer 256. This separates a stale/different test checkout or unexpected fixture mutation from a handler/registry problem and gives a precise failure message.
 - No production behavior changed. The latest GitHub main source was inspected directly; this environment cannot run Go tests. Please ensure the test checkout is updated to the latest main commit before rerunning go test ./vm -run TestGraphicsWidthShowOperatorPreservesOperandsOnInvalidCharacterCode -count=1 and the full suite.
+
+
+## Increment 3946 — vector-backend spacing regression and validation checkpoint (2026-12-25)
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed on the preceding main revision (HEAD `cf8b58b`). This confirms the widthshow stack-diagnostic assertions and preceding font-matrix work on that revision.
+- Added a render integration regression for `ashow`: it checks that SVG and PDF each serialize two independently positioned glyphs, preserving both glyph origins and the character displacement instead of collapsing the run into one unspaced text object.
+- No production behavior changed in this increment. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveAShowGlyphOrigins$' -count=1`, and `go test ./... -json -timeout=300s` on the latest main commit. Tests have not been run in this editing environment.
+- Next text-rendering priorities remain real font program/encoding support and `kshow`/`charpath`; current bitmap fallback and printable-ASCII limits remain explicit constraints.
