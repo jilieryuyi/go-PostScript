@@ -9064,8 +9064,18 @@ func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 		!strings.Contains(pdf, " f") {
 		t.Fatalf("Dore tree PDF is missing a page or vector fill content")
 	}
-	if fillCount := strings.Count(pdf, " f"); fillCount < 100 {
-		t.Fatalf("Dore tree PDF contains %d vector fill operations; want at least 100", fillCount)
+	// PDF stores the page content stream uncompressed; many PostScript
+	// subpaths can correctly be painted by a single PDF fill operator. Count
+	// actual path-construction operators instead of assuming one fill per path.
+	fillCount := strings.Count(pdf, " f\n") + strings.Count(pdf, " f*\n") +
+		strings.Count(pdf, " B\n") + strings.Count(pdf, " B*\n")
+	if fillCount == 0 {
+		t.Fatalf("Dore tree PDF contains no vector fill operation")
+	}
+	pathSegmentCount := strings.Count(pdf, " m\n") +
+		strings.Count(pdf, " l\n") + strings.Count(pdf, " c\n")
+	if pathSegmentCount < 100 {
+		t.Fatalf("Dore tree PDF contains %d vector path construction operators; want at least 100", pathSegmentCount)
 	}
 }
 

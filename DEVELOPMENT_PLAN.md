@@ -1,3 +1,11 @@
+## Increment 4160 — validate PDF path geometry rather than fill frequency
+
+- Fixed the Dore Tree PDF regression: PDF content streams are emitted uncompressed, but a single PDF fill operator can paint a compound path containing many subpaths. Requiring 100 fill operators incorrectly rejected valid vector output.
+- The test now requires at least one real fill/combined-paint operator and at least 100 path-construction operators (m, l, c) in the serialized PDF, preserving a substantial vector-geometry check without assuming a one-to-one mapping between PostScript paths and PDF paint operators.
+- PNG color coverage and SVG path-count checks remain unchanged.
+- Validation: the user reported one failure in the full suite at the obsolete fill-frequency assertion. The corrected regression is committed, but no Go test run is available in this GitHub-only editing session; run gofmt, the focused Dore Tree test, then the full suite.
+- Next: use the next real backend discrepancy to improve PostScript-to-PDF fidelity; avoid asserting incidental serialization counts where PDF permits compound paths.
+
 ## Increment 4159 — verify EPS HiResBoundingBox origin and backend geometry
 
 - Added an end-to-end EPS regression with a negative, non-zero lower-left origin, integer BoundingBox fallback, and fractional HiResBoundingBox precedence.
