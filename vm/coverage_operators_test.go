@@ -688,3 +688,112 @@ func TestVMFileReadWriteCloseFlushOperatorBranches(t *testing.T) {
 		}
 	})
 }
+
+
+func TestVMBindNestedCompositeAndCycleBranches(t *testing.T) {
+	context := newInitializedOperatorCoverageContext(t, 16, 4)
+	operatorValue := object.Object{Kind: object.OperatorKind, Value: "noop"}
+	if err := context.UserDictionary.Put(object.Object{Kind: object.LiteralNameKind, Value: "bound"}, operatorValue); err != nil {
+		t.Fatal(err)
+	}
+	children := []object.Object{
+		{Kind: object.NameKind, Value: "bound", Executable: true},
+		{Kind: object.NameKind, Value: "literal", Executable: false},
+		{Kind: object.LiteralNameKind, Value: "bound", Executable: true},
+		{Kind: object.NameKind, Value: "missing", Executable: true},
+	}
+	bound, err := bindChildrenWithRootIdentity(context, children, &object.Identity{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bound[0].Kind != object.OperatorKind || bound[1].Kind != object.NameKind || bound[2].Kind != object.LiteralNameKind || bound[3].Kind != object.NameKind {
+		t.Fatalf("bind result kinds = %s, %s, %s, %s", bound[0].Kind, bound[1].Kind, bound[2].Kind, bound[3].Kind)
+	}
+
+	t.Run("malformed executable name", func(t *testing.T) {
+		if _, err := bindChildrenWithRootIdentity(context, []object.Object{{Kind: object.NameKind, Value: 1, Executable: true}}, nil); err == nil {
+			t.Fatal("bind accepted malformed executable name")
+		}
+	})
+	t.Run("missing context and dictionary stack", func(t *testing.T) {
+		if _, err := bindChildrenWithActivePath(nil, nil, map[any]bool{}, &[]pendingArrayBind{}); err == nil {
+			t.Fatal("bind accepted nil context")
+		}
+		incomplete := &ExecutionContext{}
+		if _, err := bindChildrenWithActivePath(incomplete, nil, map[any]bool{}, &[]pendingArrayBind{}); err == nil {
+			t.Fatal("bind accepted missing dictionary stack")
+		}
+	})
+	t.Run("cyclic procedure identity", func(t *testing.T) {
+		identity := &object.Identity{}
+		root := object.Object{Kind: object.ProcedureKind, Identity: identity}
+		root.Children = []object.Object{{Kind: object.ProcedureKind, Identity: identity, Children: []object.Object{}}}
+		if _, err := bindChildrenWithRootIdentity(context, root.Children, identity); err == nil {
+			t.Fatal("bind accepted cyclic procedure identity")
+		}
+	})
+	t.Run("nil malformed and read-only executable arrays", func(t *testing.T) {
+		for _, value := range []object.Object{
+			{Kind: object.ArrayKind, Executable: true, Value: (*object.Array)(nil)},
+			{Kind: object.ArrayKind, Executable: true, Value: "bad"},
+		} {
+			if _, err := bindChildrenWithRootIdentity(context, []object.Object{value}, nil); err == nil {
+				t.Errorf("bind accepted malformed executable array %#v", value)
+			}
+		}
+		readOnly := object.ArrayFrom([]object.Object{{Kind: object.NameKind, Value: "bound", Executable: true}})
+		_ = readOnly.SetAccess(object.ReadOnly)
+		if _, err := bindChildrenWithRootIdentity(context, []object.Object{{Kind: object.ArrayKind, Executable: true, Value: readOnly}}, nil); err == nil {
+			t.Fatal("bind accepted read-only executable array")
+		}
+	})
+	t.Run("pending array updates are transactional", func(t *testing.T) {
+		array := object.ArrayFrom([]object.Object{{Kind: object.NameKind, Value: "bound", Executable: true}})
+		before, _ := array.Get(0)
+		_, err := bindChildrenWithRootIdentity(context, []object.Object{
+			{Kind: object.ArrayKind, Executable: true, Value: array},
+			{Kind: object.NameKind, Value: 1, Executable: true},
+		}, nil)
+		if err == nil {
+			t.Fatal("bind accepted later malformed sibling")
+		}
+		after, _ := array.Get(0)
+		if before.Kind != after.Kind || after.Kind != object.NameKind {
+			t.Fatalf("failed bind partially committed array update: before=%#v after=%#v", before, after)
+		}
+	})
+}
+
+func TestOperatorBindOperandAndAccessValidation(t *testing.T) {
+	context := newInitializedOperatorCoverageContext(t, 8, 4)
+	if err := operatorBind(context); errors.Is(err, ErrStackUnderflow) == false {
+		t.Fatalf("bind underflow = %v; want stack underflow", err)
+	}
+	bad, _ := NewExecutionContext(4, 4, 20)
+	if err := operatorBind(bad); err == nil {
+		t.Fatal("bind accepted missing dictionary stack")
+	}
+	nonProcedure := newInitializedOperatorCoverageContext(t, 4, 4)
+	_ = nonProcedure.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+	if err := operatorBind(nonProcedure); err == nil {
+		t.Fatal("bind accepted non-procedure")
+	}
+	readOnly := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{}}
+	_ = readOnly.Identity.SetAccess(object.ReadOnly)
+	denied := newInitializedOperatorCoverageContext(t, 4, 4)
+	_ = denied.OperandStack.Push(readOnly)
+	if err := operatorBind(denied); err == nil {
+		t.Fatal("bind modified read-only procedure")
+	}
+	valid := newInitializedOperatorCoverageContext(t, 4, 4)
+	procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+		{Kind: object.NameKind, Value: "absent", Executable: true},
+	}}
+	_ = valid.OperandStack.Push(procedure)
+	if err := operatorBind(valid); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := valid.OperandStack.Peek(0); got.Kind != object.ProcedureKind {
+		t.Fatalf("bind result = %#v; want procedure", got)
+	}
+}
