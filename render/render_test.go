@@ -50,6 +50,32 @@ func TestRenderRejectsMissingBoundsAndInvalidOptions(t *testing.T) {
 	if _,err:=RenderJPEG(source,nil,80,nil,Options{});err==nil{t.Fatal("RenderJPEG accepted nil writer")}
 }
 
+func TestRenderValidatesOptionsBeforeParsingInput(t *testing.T) {
+	// Invalid options take precedence over malformed input and are rejected
+	// consistently by every backend that shares the render pipeline.
+	invalid := Options{Width: -1}
+	malformed := []byte("not a PostScript document")
+	if _, _, err := Render(malformed, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("Render error = %v; want ErrInvalidOptions before parsing", err)
+	}
+	var output bytes.Buffer
+	if _, err := RenderPNG(malformed, &output, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("RenderPNG error = %v; want ErrInvalidOptions before parsing", err)
+	}
+	output.Reset()
+	if _, err := RenderJPEG(malformed, &output, 80, nil, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("RenderJPEG error = %v; want ErrInvalidOptions before parsing", err)
+	}
+	output.Reset()
+	if _, err := RenderSVG(malformed, &output, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("RenderSVG error = %v; want ErrInvalidOptions before parsing", err)
+	}
+	output.Reset()
+	if _, err := RenderPDF(malformed, &output, invalid); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("RenderPDF error = %v; want ErrInvalidOptions before parsing", err)
+	}
+}
+
 func TestRenderMapsPostScriptYAxisToRasterCoordinates(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 10 10
