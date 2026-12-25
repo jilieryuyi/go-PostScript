@@ -365,7 +365,7 @@ func TestRenderPDFCreatesMultiplePageTreeEntriesForShowPage(t *testing.T) {
 		"/Type /Page /Parent 2 0 R",
 		"1.000000 0.000000 0.000000 rg",
 		"0.000000 0.000000 1.000000 rg",
-		" f\n",
+		"f\n", // PDF path operators are newline-delimited, not space-prefixed.
 	} {
 		if !strings.Contains(pdf, fragment) {
 			t.Errorf("multi-page PDF missing %q", fragment)
@@ -491,9 +491,12 @@ func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// Set accepts straight-alpha NRGBA and stores the corresponding premultiplied RGBA bytes.
-	// SetRGBA would require R to be premultiplied already (approximately 128 here).
-	first.RGBA().Set(0, 0, color.NRGBA{R: 255, A: 128})
+	// image.RGBA stores premultiplied channels. Set the canonical 50%-alpha
+	// red sample directly so the fixture is independent of color-model rounding.
+	copy(first.RGBA().Pix[:4], []byte{128, 0, 0, 128})
+	if got := color.NRGBAModel.Convert(first.RGBA().At(0, 0)).(color.NRGBA); got != (color.NRGBA{R: 255, A: 128}) {
+		t.Fatalf("source alpha pixel = %+v; want full red at alpha 128", got)
+	}
 	second, err := raster.NewSurface(2, 2)
 	if err != nil {
 		t.Fatal(err)
