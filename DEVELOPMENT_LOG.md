@@ -1,3 +1,14 @@
+## 2026-12-26 — Increment 4135: restore truncated renderer regression fixtures
+
+- Investigated the repeated `render/render_test.go:885:2 expected operand, found 'var'` report. Current `main` already had a repaired cubic SVG fixture, so the repeated local diagnostic indicated stale source, while a wider source scan exposed many other malformed test fixtures.
+- Traced the widespread damage to commit `b3f0e2b6877dcfb096472b29286028ef2c0fc36c`. Its diff changed 26 complete fixture literals into incomplete `...100 100\n" +` prefixes; several unrelated image fixtures also had their BoundingBox changed to 100x100.
+- Used the immediate parent `721131e694f034c837a12fd015c4f904f5e4ad90` as the source of truth and restored 22 affected test fixtures function-by-function, avoiding production code changes. Preserved intended escaped-string corrections from the problematic commit.
+- Preserved the corrected native cubic SVG fixture from `22300fa5af83d21d8c81bbdecac44e2ba60d938c`, removed a duplicate trailing fixture string, and restored original BoundingBoxes in three image tests.
+- Verified source expressions for the restored functions against the parent revision and scanned all lines for dangling concatenations: zero remaining. Current test file blob `5b55461fbacf64f44642eba587587afe49de61ee`.
+- Commits: `cd21ce2e7be1ee62538faf72a657fd5ac481c569`, `b7421e7ef664c86df6114dc2dd0c7aacdf3aaa51`, `d9bf7d04118be269a6e2fd190c5e17db28c82b63`, `3b5ddd1840d9d2502998af0bfe87d17cc5e5fb1c`.
+- Validation limitation: no Go execution was possible; clone attempt failed because this environment cannot resolve github.com. Focused/full tests remain pending.
+- Next: user/local checkout must pull latest main; run focused tests and full suite, then resume vector text matrix and EPS/SVG conversion work.
+
 ## 2026-12-26 — Increment 4134: repair truncated native-cubic SVG test fixture
 
 - User reported a package compile error at `render/render_test.go:885:2`: `expected operand, found 'var'` in `TestRenderSVGPreservesNativeCubicCommands`.
