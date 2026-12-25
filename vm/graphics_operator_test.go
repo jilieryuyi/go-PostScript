@@ -1393,6 +1393,11 @@ func TestColorImageOperatorSupportsProcedureDataSource(t *testing.T) {
 			want:   color.RGBA{R: 128, G: 64, B: 32, A: 255},
 		},
 		{
+			name:   "repeated short chunks",
+			source: "{ <80> }",
+			want:   color.RGBA{R: 128, G: 128, B: 128, A: 255},
+		},
+		{
 			name:   "nested procedure",
 			source: "{ { <804020> } exec }",
 			want:   color.RGBA{R: 128, G: 64, B: 32, A: 255},
