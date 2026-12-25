@@ -75,8 +75,8 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 			fmt.Fprintf(&content, "%.6f w\n", width)
 		}
 		for _, clipPath := range operation.ClipPaths {
-			if err := pdfWritePath(&content, clipPath); err != nil { return nil, err }
-			content.WriteString("W\nn\n")
+			if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, err }
+			if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\nn\n") } else { content.WriteString("W\nn\n") }
 		}
 		if err := pdfWritePath(&content, operation.Path); err != nil { return nil, err }
 		if operation.Fill {
