@@ -1378,3 +1378,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added logical/bitwise operators, integer division/modulo boundaries, unary math domain/overflow, atan/exp domain/range, random state, arithmetic, and relational result/type/overflow cases.
 - Grouped this batch in one additional `vm/coverage_numeric_test.go` file because the existing consolidated VM test file has grown beyond the practical update payload size; no proliferation of small files.
 - Tests are authored but not executed here. CI ignored.
+
+
+## Increment 3822 — VM string operator tests added
+- Added string creation, getinterval/putinterval, search/anchorsearch, cvs/cvrs cases for success, range, access, malformed operands, and stack atomicity.
+- Grouped these domain tests in `vm/coverage_string_test.go`; no proliferation of individual test files.
+- Remaining copy error precedence, scanner/BOS/file/control-flow residuals remain open. No Go execution claimed. CI ignored.

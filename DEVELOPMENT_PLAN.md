@@ -1555,3 +1555,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add arithmetic and relational operator result/type/overflow cases.
 - **Progress: 6/6 checklist items complete (100%). Status: NUMERIC/BOOLEAN/RANDOM BATCH AUTHORED.**
 - The additional grouped file `vm/coverage_numeric_test.go` keeps the new VM domain tests together without further expanding the already very large `vm/vm_test.go`. No Go tests executed here. CI ignored.
+
+
+## Increment 3822 — VM string intervals/search/conversion
+- [x] Add `string` creation invalid/valid size cases.
+- [x] Add `getinterval` array/string success and negative/out-of-range boundaries.
+- [x] Add `putinterval` array/string writes, read-only destination and invalid destination cases.
+- [x] Add `search`/ `anchorsearch` hit/miss layouts and stack-overflow atomicity.
+- [x] Add `cvs` formatting/buffer validation and `cvrs` radix/success cases.
+- [ ] Add remaining composite-copy error precedence and scanner/BOS/file/control-flow residual branches.
+- **Progress: 5/6 checklist items complete (83.3%). Status: STRING INTERVAL/SEARCH/CONVERSION CASES AUTHORED; RESIDUAL BRANCHES OPEN.**
+- New grouped file `vm/coverage_string_test.go` contains related string-domain tests; no further small files. Go execution deferred. CI ignored.
