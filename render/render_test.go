@@ -197,6 +197,40 @@ func TestRenderSVGPagesPreservesVectorPaintAcrossShowPage(t *testing.T) {
 	}
 }
 
+func TestRenderSVGPagesKeepsTextPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 50
+/Helvetica findfont 12 scalefont setfont
+5 30 moveto (A) show
+showpage
+/Courier findfont 12 scalefont setfont
+5 20 moveto (B) show
+showpage
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with text: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	for index, page := range pages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index, err)
+		}
+	}
+	first, second := string(pages[0]), string(pages[1])
+	if !strings.Contains(first, "<text") || !strings.Contains(first, ">A</text>") {
+		t.Errorf("first SVG page is missing its Helvetica text: %s", first)
+	}
+	if strings.Contains(first, ">B</text>") || strings.Contains(second, ">A</text>") {
+		t.Errorf("SVG text leaked across page boundary: first=%s second=%s", first, second)
+	}
+	if !strings.Contains(second, ">B</text>") || !strings.Contains(second, `font-family="Courier"`) {
+		t.Errorf("second SVG page is missing its Courier text: %s", second)
+	}
+}
+
 func pdfContentOperators(source string) ([]string, error) {
 	start := strings.Index(source, "stream\n")
 	if start < 0 { return nil, fmt.Errorf("PDF content stream not found") }
