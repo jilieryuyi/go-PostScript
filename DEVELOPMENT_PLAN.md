@@ -1,3 +1,12 @@
+## Increment 4085 — verify raster destination writes after encoding
+
+- The first Increment 4084 adapter did not satisfy the reported regression in the user's test run: RenderPNG still returned nil for a writer that reports a partial write with no error. Do not treat that earlier change as a successful fix.
+- Reworked RenderPNG and RenderJPEG to encode into an internal bytes.Buffer first, then transfer the complete encoded payload with io.Copy. io.Copy detects a short destination write and returns io.ErrShortWrite, while preserving destination errors for wrapping and errors.Is checks.
+- Removed the ineffective completeWriteWriter adapter. This deliberately trades one encoded-output buffer for deterministic enforcement of the public writer contract; revisit streaming only if the encoder path can be proven to propagate short writes without an intermediate buffer.
+- Existing TestRenderRasterBackendsReportShortWrites covers both PNG and JPEG, and TestRenderBackendsPropagateWriterErrors covers underlying destination errors.
+- Validation: revised implementation committed directly to main. The user-provided rerun showed the previous adapter still failed; this environment cannot execute Go tests or gofmt, so the revised behavior remains unverified here. Run gofmt -w render/render.go, the focused writer tests, then go test ./... -json -timeout=300s.
+- Next: after confirming writer tests, resume the vector PDF image/soft-mask serialization memory audit.
+
 ## Increment 4084 — enforce short-write detection for raster encoders
 
 - Fixed the reported TestRenderRasterBackendsReportShortWrites failure. The standard PNG encoder can return nil when its underlying writer reports a partial write with a nil error; relying on the encoder alone therefore failed to enforce io.Writer's full-write contract.
