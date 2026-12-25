@@ -1,4 +1,4 @@
-> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, procedure-backed one-bit `imagemask` with invocation-time fill-color capture, and planar three-source RGB `colorimage` (`true 3`) are implemented. Multi-row planar RGB fixtures exercise all four backends. The SVG image resource must preserve PostScript image-space sample order because the emitted image-to-device matrix already has a negative Y scale to map into the top-down SVG page. Increment 3931's row-flip implementation was incorrect and is superseded by Increment 3932; focused and full-suite validation are pending.
+> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, procedure-backed one-bit `imagemask` with invocation-time fill-color capture, and planar three-source RGB `colorimage` (`true 3`) are implemented. SVG embeds decoded image pixels in image-space row order and applies the image-to-device matrix to orient them on the page; SVG embedded-resource tests must therefore compare source rows rather than top-down raster rows. Increment 3933 updates grayscale, image-mask, and rotated asymmetric-image assertions to this convention. The user's latest full-suite run reported seven failures; post-fix focused/full test results are pending.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
@@ -2703,3 +2703,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Reverted Increment 3931's embedded-row flip: retaining original image-space scanline order is necessary because the SVG transform performs the orientation conversion. Flipping the PNG resource as well would apply the conversion twice.
 - Corrected the packed planar integration assertion to compare the embedded resource in source-row order against the corresponding top-down PNG raster rows, and added a check that the SVG image retains a negative Y scale.
 - **Validation:** no Go runtime is available through the GitHub editing session. Run gofmt and the focused/full test commands recorded in DEVELOPMENT_STATUS.md before treating this increment as validated.
+
+
+## Increment 3933 — align SVG embedded-image assertions with image-space rows (2026-12-25)
+
+- User-reported full-suite run had seven failures. The three visible failures were two image-mask polarity subtests and the rotated asymmetric-image test; all compared embedded SVG PNG rows directly to top-down raster coordinates.
+- Confirmed SVG serializes `ImageOperation.Pixels` without rewriting its rows and retains the image-to-device affine matrix. SVG applies that matrix when placing the embedded PNG, so the resource's row indices must not be interpreted as final page raster Y coordinates.
+- Updated `TestRenderEPSImageMaskPolarityAndTransparency` to compare embedded pixels using the corresponding image-space row.
+- Updated `TestRenderEPSAsymmetricImageMatrixAcrossBackends` to expect the embedded resource's reversed row order for the rotated image while retaining the exact affine-matrix assertion.
+- Updated `TestRenderEPSGrayscaleImageToPNGAndSVG` to assert embedded source-row samples rather than page-oriented pixels.
+- No production renderer code changed: the failures identified inconsistent test coordinate assumptions, not a demonstrated SVG serialization defect.
+- **Validation:** this session cannot run Go commands. Run `gofmt -w render/render_test.go`, focused tests for the three affected cases, then `go test ./... -json -timeout=300s`. Do not consider this increment validated until those commands pass.
