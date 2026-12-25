@@ -2,6 +2,7 @@ package render
 
 import (
 	"fmt"
+	"encoding/xml"
 	"image/color"
 	"io"
 	"math"
@@ -20,7 +21,45 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 	bounds := surface.Bounds()
 	var output strings.Builder
 	fmt.Fprintf(&output, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n", bounds.Dx(), bounds.Dy(), bounds.Dx(), bounds.Dy())
-	for operationIndex, operation := range state.Operations() {
+	for eventIndex, event := range orderedPaintEvents(state) {
+        if event.text != nil {
+            operation := *event.text
+            if operation.FontName == "" || !finite(operation.Origin.X, operation.Origin.Y, operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D) {
+                return info, ErrInvalidOptions
+            }
+            clipID := ""
+            for clipIndex, clip := range operation.ClipPaths {
+                clipData, err := svgPathData(clip.Path)
+                if err != nil { return info, err }
+                rule := "nonzero"
+                if clip.Rule == graphics.ClipEvenOdd { rule = "evenodd" }
+                id := fmt.Sprintf("text-clip-%d-%d", eventIndex, clipIndex)
+                output.WriteString("<defs>\n")
+                if clipIndex == 0 {
+                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, rule)
+                } else {
+                    previous := fmt.Sprintf("text-clip-%d-%d", eventIndex, clipIndex-1)
+                    fmt.Fprintf(&output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
+                }
+                output.WriteString("</defs>\n")
+                clipID = id
+            }
+            escapedText := new(strings.Builder)
+            if err := xml.EscapeText(escapedText, []byte(operation.Text)); err != nil { return info, err }
+            escapedFont := new(strings.Builder)
+            if err := xml.EscapeText(escapedFont, []byte(operation.FontName)); err != nil { return info, err }
+            clipAttribute := ""
+            if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID) }
+            // PostScript glyph space is y-up; SVG text glyph space is y-down.
+            // Reflect the local glyph Y axis while retaining the device-space origin.
+            fmt.Fprintf(&output, "<text x=\"0\" y=\"0\" font-family=\"%s\" font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%.6f %.6f %.6f %.6f %.6f %.6f)\"%s>%s</text>\n",
+                escapedFont.String(), svgColor(operation.Color), float64(operation.Color.A)/255,
+                operation.Matrix.A, operation.Matrix.B, -operation.Matrix.C, -operation.Matrix.D,
+                operation.Origin.X, operation.Origin.Y, clipAttribute, escapedText.String())
+            continue
+        }
+        operation := *event.paint
+        operationIndex := eventIndex
 		strokePath := operation.Path
 		if operation.Stroke && len(operation.DashArray) > 0 {
 			strokePath = graphics.DashPath(operation.Path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
