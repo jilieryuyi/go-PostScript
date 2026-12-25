@@ -186,6 +186,13 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 		seen[number] = true
 		return nil
 	}
+	markShared := func(number int) error {
+		if number < 3 || number > objectCount {
+			return ErrInvalidOptions
+		}
+		seen[number] = true
+		return nil
+	}
 	for _, page := range resources {
 		if err := mark(page.pageObject); err != nil {
 			return err
@@ -209,11 +216,11 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 			}
 		}
 		for _, image := range page.images {
-			if err := mark(image.ObjectNumber); err != nil {
+			if err := markShared(image.ObjectNumber); err != nil {
 				return err
 			}
 			if image.SoftMaskObjectNumber != 0 {
-				if err := mark(image.SoftMaskObjectNumber); err != nil {
+				if err := markShared(image.SoftMaskObjectNumber); err != nil {
 					return err
 				}
 			}
@@ -539,6 +546,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	nextObject := 3 + 2*len(pages)
 	serializedPages := make([]pdfVectorPage, len(pages))
 	copy(serializedPages, pages)
+	sharedImages := make(map[[32]byte]pdfImageResource)
 	for pageIndex, page := range pages {
 		if err := validatePDFImageResources(page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image resources on page %d: %w", pageIndex+1, err)
@@ -574,12 +582,23 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		resources[pageIndex].images = append([]pdfImageResource(nil), page.images...)
 		for imageIndex := range resources[pageIndex].images {
 			image := &resources[pageIndex].images[imageIndex]
+			samples := image.RGB
+			if image.ColorSpace == graphics.ImageColorSpaceGray {
+				samples = image.Gray
+			}
+			digest := pdfImageResourceDigestWithColorSpace(image.Width, image.Height, image.ColorSpace, samples, image.Alpha)
+			if existing, ok := sharedImages[digest]; ok {
+				image.ObjectNumber = existing.ObjectNumber
+				image.SoftMaskObjectNumber = existing.SoftMaskObjectNumber
+				continue
+			}
 			image.ObjectNumber = nextObject
 			nextObject++
 			if len(image.Alpha) > 0 {
 				image.SoftMaskObjectNumber = nextObject
 				nextObject++
 			}
+			sharedImages[digest] = *image
 		}
 	}
 	objectCount := nextObject - 1
@@ -632,6 +651,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			return nil, fmt.Errorf("render: write PDF page content: %w", err)
 		}
 	}
+	writtenImages := make(map[int]bool)
 	for index, page := range serializedPages {
 		for _, fontRef := range resources[index].fonts {
 			font := page.fonts[fontRef.name]
@@ -657,6 +677,10 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			writeObject(alpha.object, body)
 		}
 		for _, image := range resources[index].images {
+			if writtenImages[image.ObjectNumber] {
+				continue
+			}
+			writtenImages[image.ObjectNumber] = true
 			samples := image.RGB
 			colorSpace := "/DeviceRGB"
 			if image.ColorSpace == graphics.ImageColorSpaceGray {
