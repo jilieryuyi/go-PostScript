@@ -125,3 +125,13 @@
 - The copy uses the dictionary model's CopyFrom contract, preserving the source dictionary and its insertion order while keeping the scaled result independent at the dictionary-entry level.
 - **Validation:** code and regression test committed to main. No Go test or gofmt execution is claimed in this environment; CI for the preceding import-only correction was still queued at the last status check.
 - **Next:** run focused font operator tests and the full suite; then continue with actual glyph metrics and text rendering rather than placeholder advances.
+
+
+## Increment 3890 — CMYK color operator (2026-12-25)
+
+- Added `graphics.State.SetCMYK` with finite [0,1] validation and standard subtractive CMYK-to-RGB conversion.
+- Registered VM `setcmykcolor`; successful calls consume exactly four operands, while type/range/state failures preserve them.
+- Added grouped graphics-state and VM source tests covering cyan, mixed colorants, black, invalid colorants, registry membership, and stack atomicity.
+- All output backends consume the same immutable paint colors, so this extends CMYK input handling without duplicating backend conversion logic.
+- **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the previous main revision. This exact increment has not been executed in a Go-enabled environment; gofmt and focused/full tests remain pending.
+- **Next:** continue the font path with accurate built-in font metrics and a backend-neutral text-run model; do not claim glyph rendering until raster/SVG/PDF output is implemented and tested.
