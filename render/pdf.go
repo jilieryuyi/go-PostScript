@@ -212,6 +212,24 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	}
 	return nil
 }
+func validatePDFWrittenObjects(output []byte, offsets []int) error {
+	if len(offsets) < 4 || len(output) == 0 {
+		return ErrInvalidOptions
+	}
+	previousOffset := 0
+	for number := 1; number < len(offsets); number++ {
+		offset := offsets[number]
+		if offset <= previousOffset || offset >= len(output) {
+			return ErrInvalidOptions
+		}
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		if len(output)-offset < len(header) || !bytes.Equal(output[offset:offset+len(header)], header) {
+			return ErrInvalidOptions
+		}
+		previousOffset = offset
+	}
+	return nil
+}
 func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, error) {
 	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 {
 		return nil, ErrInvalidOptions
@@ -369,6 +387,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				writeObject(image.SoftMaskObjectNumber, maskObject.Bytes())
 			}
 		}
+	}
+	if err := validatePDFWrittenObjects(output.Bytes(), offsets); err != nil {
+		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
 	}
 	xrefOffset := output.Len()
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
