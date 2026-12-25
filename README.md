@@ -6,6 +6,17 @@ go-PostScript is being developed as a practical PostScript (PS) and Encapsulated
 
 > **Project status:** Active implementation; not yet production-ready. The immediate product priority is a usable PS/EPS-to-PNG/JPEG/PDF/SVG conversion pipeline. Implement only the PostScript language and graphics features required by practical document workloads; complete LanguageLevel 1/2/3 conformance is not a release prerequisite. Tests are written alongside features; 100% Go statement coverage is a long-term quality objective, never a gate that may block conversion work. Validation is tracked through reproducible local commands and user-reported results; hosted CI status is not used as an acceptance signal.
 
+### Current conversion support (2026-12-25)
+
+| Output | Status | Verified implementation boundary |
+| --- | --- | --- |
+| PNG | PARTIAL | Single-page PS/EPS raster surface and PNG encoding; vector paths, fills, strokes, clipping and supported colors. Text and image painting are not yet represented. |
+| JPEG | PARTIAL | Shares the PNG raster pipeline and composites transparency over a configurable background; text and image painting are not yet represented. |
+| SVG | PARTIAL | Native line/cubic path serialization, fill/stroke, clipping rules, colors and dash-run geometry. Text and image elements are not yet represented. |
+| PDF | PARTIAL | Single-page PDF 1.4 output with native path operators, clipping, fill/stroke and page bounds. Text and image resources are not yet represented. |
+
+The renderer currently produces one page per call. Multi-page PostScript document iteration, text glyph painting, image operators/resources, and broad real-world corpus validation remain open. These boundaries are intentionally explicit: a valid container or encoded file does not imply complete document fidelity.
+
 [English](#english) | [中文](#中文)
 
 ---

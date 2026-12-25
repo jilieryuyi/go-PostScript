@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3874: graphics paint operations preserve the stroke-time CTM; shared `graphics.DashPath` emits explicit dash runs for Raster/SVG/PDF; native cubic Bezier commands are split at numerically located user-space arc-length boundaries and retained in vector output. Increment 3873 was user-reported fully passing immediately before Increment 3874. Increment 3874 is committed but awaits runtime validation. Arc length remains numerical and bounded; near-singular CTMs retain the documented fallback. Increment 3871 added `setdash`; 3870 `setlinejoin`; 3869 `setlinecap`; and 3868 `eofill`.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The latest source checkpoint is Increment 3897 (HEAD `b81887e9`): font selection operators (`findfont`, `scalefont`, `setfont`), validated FontMatrix handling, `stringwidth`, Courier metrics, and Adobe Core 14 printable-ASCII AFM advances for all eight Helvetica/Times faces are present, with VM source-level tests. The user reported the full Go suite passing before the latest font-metric integration additions; Increment 3897 itself has no confirmed runtime validation. These are font-selection and measurement foundations only: there is still no `show` glyph-painting operator or shared text-run representation, and neither raster nor SVG/PDF currently paints text. The immediate next conversion task is therefore end-to-end text painting (beginning with a clearly bounded supported encoding/font subset) across the shared graphics model and all output backends. PNG/JPEG/SVG/PDF are all PARTIAL; current vector outputs cover paths, while raster outputs cover the existing path renderer. Image painting and multi-page PS handling remain open. Keep 100% Go coverage non-blocking.
 
 
 ## Increment 3867 — end-to-end even-odd clipping regression
@@ -2348,3 +2348,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Keep the integration cases grouped in the existing VM graphics operator test file.
 - [ ] Run gofmt, focused VM tests, and the full suite on this increment.
 - **Status: TEST COVERAGE ADDED / RUNTIME VALIDATION PENDING.**
+
+
+## Increment 3898 — conversion support matrix and next text-rendering milestone
+
+- [x] Reconcile the active plan checkpoint with the actual latest main history through Increment 3897 rather than the stale Increment 3874 checkpoint.
+- [x] Record the independently distinct state of font selection and font measurement versus actual glyph painting; `stringwidth` is not evidence that `show` or text rendering exists.
+- [x] Publish explicit PARTIAL boundaries for PNG, JPEG, SVG, and PDF in README, including the currently missing text/image behavior and single-page renderer boundary.
+- [x] Keep multi-page PS, image operators/resources, real-world corpus validation, and text painting as explicit conversion gaps; do not label any output format COMPLETED.
+- [ ] Implement a shared immutable text-run representation and PostScript `show` current-point semantics, including supported glyph mapping and text transforms.
+- [ ] Connect text runs to raster, SVG, and PDF output; add pixel-level and vector/document integration assertions.
+- [ ] Run gofmt, focused package tests, and `go test ./... -json -timeout=300s` on the exact resulting main revision.
+- **Status: SUPPORT MATRIX AND ROADMAP RECONCILED / NO RUNTIME TEST CLAIM.** This increment is documentation-only because this GitHub-connected session can read and commit repository files but cannot execute Go or visually inspect generated raster/PDF output. Do not treat this increment as implementation of text painting.
+- **Next priority:** shared text-run and `show` implementation; do not spend the next increment on additional font metrics unless a text-rendering dependency requires them.
