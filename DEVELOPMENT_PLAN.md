@@ -2198,3 +2198,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Register PostScript `reversepath`; add grouped VM tests for line/cubic current points, control-point order, and closed contours.
 - [ ] Run gofmt, focused VM/graphics/render tests, and the full suite against this exact main revision.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.**
+
+
+## Increment 3883 — reversepath compile correction
+
+- [x] Reproduce and correct the reported compile-time assignment mismatch in `operatorCurrentPoint`: `OperandStack.Pop` returns both an object and an error.
+- [ ] Re-run gofmt, focused tests, and the full test suite after the correction.
+- **Status: COMPILE FIX APPLIED / RUNTIME VALIDATION PENDING.**

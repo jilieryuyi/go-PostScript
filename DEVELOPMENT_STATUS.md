@@ -1,11 +1,17 @@
 # Development Status
 
-## Increment 3882 — reversepath operator (2026-12-25)
+## Increment 3883 — compile correction (2026-12-25)
+
+- Fixed `vm/graphics_operator.go` in `operatorCurrentPoint`: the rollback pop now discards both return values (`_, _ = ...Pop()`), matching the OperandStack API.
+- User-reported failure was a package compile error, not a failing test case. This fix addresses that exact diagnostic.
+- Full suite has not yet been rerun against this revision.
+
+## Increment 3882 — reversepath operator
 
 - Added `graphics.State.ReversePath` and registered PostScript `reversepath`.
-- Reverses subpath point order and native segment order, swaps cubic control points for reverse traversal, and preserves closed-contour state.
-- Added grouped VM tests for line and cubic paths, currentpoint after reversal, control-point order, and closed paths.
-- User reports `go test ./... -json -timeout=300s` passed after Increment 3881. Increment 3882 awaits runtime validation.
+- Reverses subpath point and native segment order; swaps cubic control points for reverse traversal and preserves closed-contour state.
+- Added grouped VM tests for line/cubic paths, currentpoint after reversal, control-point order, and closed paths.
+- User reported the full suite passed after Increment 3881; Increment 3882 was not covered by that run and awaits validation.
 
 ## Increment 3881 — pathbbox operator (2026-12-25)
 

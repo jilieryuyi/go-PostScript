@@ -282,7 +282,7 @@ func operatorCurrentPoint(context *ExecutionContext) error {
 	if err != nil { return err }
 	if err := context.OperandStack.Push(psobject.Object{Kind:psobject.RealKind,Value:x}); err != nil { return err }
 	if err := context.OperandStack.Push(psobject.Object{Kind:psobject.RealKind,Value:y}); err != nil {
-		_ = context.OperandStack.Pop()
+		_, _ = context.OperandStack.Pop()
 		return err
 	}
 	return nil
