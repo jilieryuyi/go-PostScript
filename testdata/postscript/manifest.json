@@ -97,18 +97,40 @@
         "total sequence size 12",
         "object type 1, non-executable, length 0, integer value 42"
       ]
+    },
+    {
+      "path": "testdata/postscript/multipage.ps",
+      "kind": "repository-authored-integration-fixture",
+      "format": "two-page PostScript",
+      "bytes": 293,
+      "git_blob_sha1": "bf17e5d0a491322ee775147d0170b8140cfefea0",
+      "source": "Original project-authored fixture introduced in Increment 4145.",
+      "rights": "Original project test fixture; no external source copied.",
+      "parse_tests": [],
+      "render_tests": [
+        "render.TestRenderMultiPagePSAcrossBackends"
+      ],
+      "assertions": [
+        "two ordered showpage-delivered pages",
+        "40x30-point page geometry",
+        "red first page and blue second page",
+        "raster and SVG page isolation",
+        "PDF page tree and page object count equal two"
+      ]
     }
   ],
   "counts": {
     "external_documents": 2,
     "reconstructed_external_samples": 1,
     "independent_reference_vectors": 2,
-    "native_external_bos_documents": 0
+    "native_external_bos_documents": 0,
+    "repository_authored_integration_fixtures": 1
   },
   "notes": [
     "Git blob SHA-1 identifies the exact bytes stored in this repository; it is not a SHA-256 checksum.",
     "A reference vector is not a corpus document.",
     "The LCD sample is reconstructed from a published hexdump; its original downloadable file was not independently retrieved.",
-    "The mixed Binary Token DoreTree test derives an in-memory same-length variant; it is not a separate fixture file."
+    "The mixed Binary Token DoreTree test derives an in-memory same-length variant; it is not a separate fixture file.",
+    "Repository-authored integration fixtures are tracked separately from external documents and reconstructed external samples."
   ]
 }
