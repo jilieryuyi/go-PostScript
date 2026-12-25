@@ -1074,3 +1074,11 @@
 - Verified on main that each fixture has exactly two `gsave` and two `grestore` operators and contains no `initclip`.
 - Commit: `2573bc0532dc7bfbf045fbc48ed600f6dd0ef189`.
 - **Validation pending:** focused tests and full Go suite have not been executed in this environment.
+
+
+## Increment 3990 — fix unmatched grestore in SVG image resource test (2026-12-25)
+
+- Removed the unmatched `grestore` from `TestRenderSVGPagesKeepsImageResourcesPageLocalAcrossShowPage`; the fixture has no matching `gsave`, and the test does not exercise clipping.
+- Production code unchanged.
+- Commit: `c95a3487cac62d9bfd9fb1731dc4c2337489df16`.
+- **Validation pending:** run the focused image-resource test and the full Go suite.
