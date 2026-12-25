@@ -957,3 +957,11 @@
 - The original fixtures used `quoteright` and `Aacute`, whose advance widths are outside the current printable-ASCII Core 14 metrics catalog. Replaced them with supported glyphs `B` and `C`, retaining the same-byte/different-encoding isolation scenario while avoiding a separate unsupported-metrics path.
 - Updated expected PDF Differences and ToUnicode mappings to U+0042 and U+0043. The failure was in test fixture execution, not evidence that the PDF page-local resource implementation was broken.
 - **Validation:** correction committed after the failing run; full suite must be rerun on this HEAD.
+
+
+## Increment 3976 — diagnose custom Encoding glyph metric failures (2026-12-25)
+
+- User reports both PDF encoding integration tests still fail at `show` with unsupported font metrics on the Increment 3975 HEAD. The previous fixture-only adjustment did not resolve the issue.
+- Updated `graphics.Font.StringWidth` to resolve printable one-character glyph names directly as ASCII glyph codes, which is the intended path for custom mappings such as source byte 0x41 → glyph `B` or `C`.
+- Enriched unsupported-metrics errors with font name, original byte, resolved glyph name, and failure category to expose whether the expected custom Encoding reached the graphics layer.
+- **Validation:** not run in this environment. The reported failure remains unverified against this diagnostic change; do not treat it as fixed until a fresh full-suite run passes.
