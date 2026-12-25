@@ -1158,8 +1158,22 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return nil, ErrInvalidOptions
 		}
 		index := keyIndex + len(key)
-		for index < len(pageBody) && (pageBody[index] == ' ' || pageBody[index] == '\t' || pageBody[index] == '\r' || pageBody[index] == '\n') {
-			index++
+		// PDF permits all six whitespace bytes and comments between a
+		// dictionary key and its value. Do not use strings.Fields here:
+		// form-feed and NUL are legal PDF whitespace as well.
+		for index < len(pageBody) {
+			value := pageBody[index]
+			if value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' ' {
+				index++
+				continue
+			}
+			if value == '%' {
+				for index < len(pageBody) && pageBody[index] != '\n' && pageBody[index] != '\r' {
+					index++
+				}
+				continue
+			}
+			break
 		}
 		if index+2 > len(pageBody) || !bytes.Equal(pageBody[index:index+2], []byte("<<")) {
 			return nil, ErrInvalidOptions
