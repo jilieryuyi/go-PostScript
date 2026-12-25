@@ -3900,6 +3900,44 @@ func TestRenderPDFAccumulatesToUnicodeAcrossTextRuns(t *testing.T) {
 // TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage verifies that
 // image clip paths are captured with the page that owns the image operation.
 
+// A font's Encoding is captured when each text operation is recorded.
+// Mutating the shared font dictionary between showpage calls must not rewrite
+// the glyph names already captured for an earlier SVG page.
+func TestRenderSVGPagesKeepsCustomFontEncodingPageLocal(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /Aacute put pop
+12 scalefont setfont
+5 45 moveto (A) show
+showpage
+/Helvetica findfont dup /Encoding get dup 65 /Aring put pop
+12 scalefont setfont
+5 15 moveto (A) show
+showpage
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with page-local custom font encodings: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	for index, page := range pages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index, err)
+		}
+	}
+	if !bytes.Contains(pages[0], []byte(">Á</text>")) {
+		t.Errorf("first SVG page lost its Aacute snapshot: %s", pages[0])
+	}
+	if !bytes.Contains(pages[1], []byte(">Å</text>")) {
+		t.Errorf("second SVG page lost its Aring snapshot: %s", pages[1])
+	}
+	if bytes.Contains(pages[0], []byte(">Å</text>")) || bytes.Contains(pages[1], []byte(">Á</text>")) {
+		t.Fatal("custom glyph encoding leaked across SVG pages")
+	}
+}
+
 func TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 12 12
