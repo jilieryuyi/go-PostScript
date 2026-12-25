@@ -2919,3 +2919,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - No rendering behavior or public API changed. PDF remains PARTIAL; multi-page PS/PDF delivery remains a high-priority open feature.
 - **Validation:** the user reported `go test ./... -json -timeout=300s` passed on the preceding `main` revision. The new adversarial regression was added after that report and has not been executed in this GitHub-only environment.
 - **Next:** run focused PDF font-encoding tests and the full suite on this exact HEAD; then design page-delivery capture for multi-page PS instead of treating `showpage` as a no-op marker.
+
+
+## Increment 3961 — VM page-delivery accounting groundwork
+
+- Added an execution-context page-delivery counter with nil-safe observation and explicit overflow protection.
+- Changed the PostScript `showpage` operator from an empty no-op to record one delivered-page boundary while preserving the operand stack and leaving the current raster surface intact. This is accounting groundwork only: page snapshots and multi-page output APIs are still NOT IMPLEMENTED.
+- Added grouped VM tests for initial state, repeated showpage calls, operand-stack preservation, nil receivers, and counter overflow.
+- The user reported `go test ./... -json -timeout=300s` passed on the prior revision. This revision has not been run locally in this environment; no post-change pass is claimed.
+- **Next:** add a page-delivery callback/snapshot contract and integrate it with a multi-page render API, then exercise PDF page creation and raster page sequences.
