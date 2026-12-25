@@ -91479,7 +91479,7 @@ func TestEveryBuiltinOperatorRejectsNilExecutionContext(t *testing.T) {
 		{name: "cvlit", operator: operatorCvlit},
 		{name: "cvi", operator: operatorCvi},
 		{name: "cvr", operator: operatorCvr},
-		{name: "cvn", operator: operatorCvn}
+		{name: "cvn", operator: operatorCvn},
 	}
 	for _, tc := range operators {
 		t.Run(tc.name, func(t *testing.T) {
