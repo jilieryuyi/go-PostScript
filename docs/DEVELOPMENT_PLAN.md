@@ -10859,3 +10859,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Re-run `go test ./render -run 'TestPDFDifferences' -count=1` and `go test ./... -json -timeout=300s`.
 - **Validation:** expectation correction committed; no runtime execution available in this session.
 - **Status: TEST EXPECTATION FIX COMMITTED / RUNTIME VALIDATION PENDING.**
+
+
+### Increment 3994 — repair PDF delimiter rune literals (2026-12-26)
+- [x] Inspect the reported compiler failure in `render/pdf.go:372` on the current `main` branch.
+- [x] Correct the four PDF whitespace delimiter comparisons to use valid Go rune escapes (`'\\t'`, `'\\n'`, `'\\f'`, `'\\r'`), preserving the intended PDF delimiter set.
+- [x] Commit the production fix directly to `main`.
+- [ ] Run `gofmt -w render/pdf.go`, the focused PDF resource-object validation test, and `go test ./... -json -timeout=300s` in an executable checkout.
+- **Validation:** GitHub source update succeeded; this session has GitHub file operations but no repository shell/Go execution action. The reported package-level compile error is addressed in source, but compilation and tests remain unverified here. The user's supplied test failure is the only observed failing result for this increment.
+- **Status: SOURCE FIX COMMITTED / LOCAL COMPILATION AND TEST VALIDATION PENDING.**
