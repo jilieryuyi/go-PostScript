@@ -648,6 +648,40 @@ type pdfRasterPage struct {
 	imageObject, maskObject, pageObject, contentObject int
 }
 
+func pdfRasterPixelSamples(pixels *image.RGBA) ([]byte, []byte, error) {
+	if pixels == nil || pixels.Bounds().Empty() {
+		return nil, nil, ErrInvalidOptions
+	}
+	bounds := pixels.Bounds()
+	width, height := int64(bounds.Dx()), int64(bounds.Dy())
+	maxInt := int64(^uint(0) >> 1)
+	if width <= 0 || height <= 0 || width > maxInt/3/height {
+		return nil, nil, ErrInvalidOptions
+	}
+	pixelCount := int(width * height)
+	rgb := make([]byte, pixelCount*3)
+	var alpha []byte
+	rgbOffset, alphaOffset := 0, 0
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			pixel := color.NRGBAModel.Convert(pixels.At(x, y)).(color.NRGBA)
+			rgb[rgbOffset], rgb[rgbOffset+1], rgb[rgbOffset+2] = pixel.R, pixel.G, pixel.B
+			if pixel.A != 255 && alpha == nil {
+				alpha = make([]byte, pixelCount)
+				for index := 0; index < alphaOffset; index++ {
+					alpha[index] = 255
+				}
+			}
+			if alpha != nil {
+				alpha[alphaOffset] = pixel.A
+			}
+			rgbOffset += 3
+			alphaOffset++
+		}
+	}
+	return rgb, alpha, nil
+}
+
 func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float64) ([]byte, error) {
 	if len(surfaces) == 0 || !finite(pageWidth, pageHeight) || pageWidth <= 0 || pageHeight <= 0 {
 		return nil, ErrInvalidOptions
@@ -660,31 +694,17 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		}
 		bounds := surface.Bounds()
 		width, height := bounds.Dx(), bounds.Dy()
-		pixels := surface.RGBA()
-		rgb := make([]byte, width*height*3)
-		alpha := make([]byte, width*height)
-		hasAlpha := false
-		offset, alphaOffset := 0, 0
-		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-			for x := bounds.Min.X; x < bounds.Max.X; x++ {
-				pixel := color.NRGBAModel.Convert(pixels.At(x, y)).(color.NRGBA)
-				rgb[offset], rgb[offset+1], rgb[offset+2] = pixel.R, pixel.G, pixel.B
-				alpha[alphaOffset] = pixel.A
-				if pixel.A != 255 {
-					hasAlpha = true
-				}
-				offset += 3
-				alphaOffset++
-			}
+		rgb, alpha, err := pdfRasterPixelSamples(surface.RGBA())
+		if err != nil {
+			return nil, fmt.Errorf("render: encode PDF raster page %d: %w", i+1, err)
 		}
 		page := pdfRasterPage{
-			width: width, height: height, rgb: rgb,
+			width: width, height: height, rgb: rgb, alpha: alpha,
 			pageObject: 3 + 2*i, contentObject: 4 + 2*i,
 			imageObject: nextObject,
 		}
 		nextObject++
-		if hasAlpha {
-			page.alpha = alpha
+		if len(alpha) > 0 {
 			page.maskObject = nextObject
 			nextObject++
 		}
