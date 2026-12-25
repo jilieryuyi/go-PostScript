@@ -822,3 +822,10 @@
 - Fixed the multi-page PDF binary header comment to use actual high-bit marker bytes.
 - Added a regression test that validates `startxref`, parses the xref subsection, and checks every in-use object offset against its actual object header.
 - **Validation:** prior-revision full-suite pass was reported by the user; current GitHub Actions run is queued.
+
+
+## Increment 3965 — fix PDF image-count regression (2026-12-25)
+
+- Corrected multi-page PDF assertions to count DeviceRGB page image objects separately from DeviceGray soft-mask objects. Transparent page canvases legitimately require alpha masks.
+- Updated the soft-mask fixture so the second page is fully opaque; test now checks exactly one mask and two color images.
+- User reported the prior full-suite run failed in two tests; assertions/fixture were corrected. Awaiting CI for this revision.
