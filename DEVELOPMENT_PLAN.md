@@ -1,3 +1,11 @@
+## Increment 4137 — verify matrix rectstroke in vector converters
+
+- Added an end-to-end regression that renders the optional matrix form of Level 2 `rectstroke` through both SVG and PDF backends.
+- Each backend is checked for retained vector path/stroke serialization, and its transformed output is compared with the same rectangle rendered without the optional matrix so a silently ignored matrix cannot pass.
+- The existing raster regression continues to verify the transformed rectangle pixels and that the temporary matrix does not leak into subsequent graphics operations.
+- Validation: source changes committed; no Go test execution is available in this session. Run the focused regression and full suite before marking verified.
+- Next: add malformed-matrix and operand-stack error-path coverage, then prioritize real-world PS/EPS conversion fixtures.
+
 ## Increment 4135 — implement rectangle stroke for PS/EPS conversion
 
 - Added the Level 2 `rectstroke` graphics operator to the standard VM registry and implemented its four-number form using the active graphics-state stroke settings and clipping.
