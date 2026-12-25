@@ -35,6 +35,8 @@ func (f Format) String() string {
 }
 
 var (
+	ErrInvalidRasterOptions = errors.New("document: invalid raster dimensions or resolution")
+	ErrMissingPageBounds = errors.New("document: page bounds are required to infer raster dimensions")
 	ErrUnknownFormat = errors.New("document: unknown input format")
 	ErrInvalidEPSHeader = errors.New("document: invalid DOS EPS header")
 	ErrInvalidDSC = errors.New("document: invalid DSC metadata")
@@ -55,7 +57,13 @@ type Box struct {
 	URY float64
 }
 
-func (b Box) Width() float64  { return b.URX - b.LLX }
+func (b Box) Width() float64  { return b.URX - b.LLX// RasterSize is an output image size in pixels.
+type RasterSize struct {
+	Width  int
+	Height int
+}
+
+ }
 func (b Box) Height() float64 { return b.URY - b.LLY }
 
 // Info contains the input classification and the DSC fields needed to set up
@@ -160,6 +168,57 @@ func LoadProgram(data []byte) (Info, *object.Program, error) {
 		return info, nil, fmt.Errorf("document: convert PostScript objects: %w", err)
 	}
 	return info, program, nil
+}
+
+// RasterDimensions calculates output pixels from page bounds and resolution.
+ // A zero DPI selects 72 DPI. Supplying both width and height uses those exact
+ // dimensions; supplying only one preserves the page aspect ratio.
+func (i Info) RasterDimensions(dpi float64, width, height int) (RasterSize, error) {
+	if math.IsNaN(dpi) || math.IsInf(dpi, 0) || dpi < 0 || width < 0 || height < 0 {
+		return RasterSize{}, ErrInvalidRasterOptions
+	}
+	if dpi == 0 {
+		dpi = 72
+	}
+	if width > 0 && height > 0 {
+		return RasterSize{Width: width, Height: height}, nil
+	}
+	bounds, ok := i.PageBounds()
+	if !ok {
+		return RasterSize{}, ErrMissingPageBounds
+	}
+	pageWidth, pageHeight := bounds.Width(), bounds.Height()
+	if math.IsNaN(pageWidth) || math.IsInf(pageWidth, 0) || math.IsNaN(pageHeight) || math.IsInf(pageHeight, 0) || pageWidth <= 0 || pageHeight <= 0 {
+		return RasterSize{}, ErrInvalidRasterOptions
+	}
+	if width == 0 && height == 0 {
+		var err error
+		width, err = pixelsFromPoints(pageWidth, dpi)
+		if err != nil { return RasterSize{}, err }
+		height, err = pixelsFromPoints(pageHeight, dpi)
+		if err != nil { return RasterSize{}, err }
+	} else if width > 0 {
+		var err error
+		height, err = scaledDimension(float64(width)*pageHeight/pageWidth)
+		if err != nil { return RasterSize{}, err }
+	} else {
+		var err error
+		width, err = scaledDimension(float64(height)*pageWidth/pageHeight)
+		if err != nil { return RasterSize{}, err }
+	}
+	return RasterSize{Width: width, Height: height}, nil
+}
+
+func pixelsFromPoints(points, dpi float64) (int, error) {
+	return scaledDimension(points * dpi / 72)
+}
+
+func scaledDimension(value float64) (int, error) {
+	maxInt := int(^uint(0) >> 1)
+	if math.IsNaN(value) || math.IsInf(value, 0) || value < 1 || value >= float64(maxInt) {
+		return 0, ErrInvalidRasterOptions
+	}
+	return int(math.Ceil(value)), nil
 }
 
 // PageBounds returns the most precise available document bounds.
