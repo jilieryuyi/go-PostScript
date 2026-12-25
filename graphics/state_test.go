@@ -935,6 +935,26 @@ func TestCourierStringWidthRejectsInvalidFontMatrices(t *testing.T) {
 	}
 }
 
+func TestAllHelveticaAndTimesFacesUseAFMMetrics(t *testing.T) {
+	tests := []struct { name string; want float64 }{
+		{"Helvetica", 0.667}, {"Helvetica-Bold", 0.722},
+		{"Helvetica-Oblique", 0.667}, {"Helvetica-BoldOblique", 0.722},
+		{"Times-Roman", 0.722}, {"Times-Bold", 0.722},
+		{"Times-Italic", 0.611}, {"Times-BoldItalic", 0.667},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			font, err := NewFont(test.name, Matrix{A: 0.001, D: 0.001})
+			if err != nil { t.Fatal(err) }
+			got, err := font.StringWidth([]byte("A"))
+			if err != nil { t.Fatal(err) }
+			if math.Abs(got.X-test.want) > 1e-12 || got.Y != 0 {
+				t.Fatalf("%s StringWidth(A) = %+v, want x=%v y=0", test.name, got, test.want)
+			}
+		})
+	}
+}
+
 func TestStandardFontASCIIStringWidthsUseAFMMetrics(t *testing.T) {
 	tests := []struct {
 		name string
