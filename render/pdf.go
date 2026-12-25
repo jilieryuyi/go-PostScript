@@ -178,9 +178,9 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	if objectCount < 2 {
 		return ErrInvalidOptions
 	}
-	// Track ownership, not merely whether a number has been seen: only image
-	// objects may be shared with other image references, and masks only with
-	// masks. All ordinary PDF objects retain strict unique allocation.
+	// Track ownership, not merely whether a number has been seen: only
+	// semantically identical image, soft-mask, font, and ToUnicode objects
+	// may be shared. Page/content/alpha objects remain strictly unique.
 	const (
 		pdfObjectExclusive byte = iota + 1
 		pdfObjectImage
@@ -583,6 +583,8 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		sort.Strings(fontNames)
 		for _, name := range fontNames {
 			font := pageFonts[name]
+			// Object numbers belong to this serialization, never to caller resources.
+			font.ToUnicodeObjectNumber = 0
 			key := pdfFontResourceSerializationKey(font)
 			if existing, ok := sharedFonts[key]; ok {
 				font.ToUnicodeObjectNumber = existing.toUnicodeObject
