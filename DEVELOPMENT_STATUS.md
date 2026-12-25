@@ -998,3 +998,12 @@ The initial inventory note overstated the object package production-file count. 
 - No independent test execution, shell syntax validation, coverage profile, or fuzz result is claimed. The next required evidence is a runnable checkout or the four retained `*.cover` profiles from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`.
 - Continue coverage-first: inspect actual zero-count blocks and add tests only to the existing seven files; require exactly 100.0% statement coverage separately for Lexer, Object, Parser, and VM before Tier-1 fuzz.
 - **Status: full suite PASS (user-reported); independently unverified. Coverage and fuzz not measured/run. CI ignored.**
+
+
+## Increment 3778 — all-package coverage diagnostics (2026-12-25)
+- Found and fixed a coverage-diagnostics control-flow issue: the previous `set -e` script exited after the first package failed 100.0%, so profiles for later packages were not generated in that run.
+- `coverage.sh` now attempts Lexer, Object, Parser, and VM independently after the full-suite gate. Each package's `go test -coverprofile` and `go tool cover` failures are captured as a failed check without suppressing subsequent package attempts; the script exits non-zero at the end if any package check failed.
+- Exact 100.0% package thresholds and the uncached full-suite gate are unchanged. The user's `go test ./... -json -timeout=300s` all-pass report is recorded as user-provided evidence.
+- No Go command or shell syntax validation was run in this environment: Go 1.23.2 is installed, but repository checkout/network access failed because github.com DNS could not resolve. GitHub file API was used only to update repository text.
+- Next: run `sh -n coverage.sh`, then `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` in a runnable checkout; use all four profiles to add focused tests to the existing seven files.
+- **Status: diagnostic-flow fix committed; no actual coverage percentage or independent test result claimed. CI ignored.**
