@@ -1224,3 +1224,10 @@ The initial inventory note overstated the object package production-file count. 
 - **Validation classification:** these are retained-profile measurements from the committed coverage artifacts. This session did not execute `go test`, regenerate profiles, or run fuzz campaigns. The user's full-suite pass remains user-reported evidence only. CI ignored.
 - **Blocker / next action:** obtain an executable source checkout or archive to run Go commands. Then add grouped VM operator/execution tests, remeasure, and close Object gaps. Tier-1 fuzz remains gated on all four exact-100.0% coverage results.
 - **Progress:** profile parsing complete; implementation and fresh verification pending. No Go source/test changes in this increment.
+
+
+### Increment 3802-A — function-level hotspot mapping
+- VM highest uncovered function totals: `NewStandardOperatorRegistryWithError` 109; `ExecuteWithOptions` 64; `operatorFor` 14; `operatorReadLine` 13; binary scan/equality/hex-string/string readers 12 each; `InitializeDictionaries` 12.
+- Object highest uncovered function totals: `equalDictionaryKey` 6; `convertNode` 5; `validateDictionaryKey` and `BytesAvailable` 3 each.
+- Next test batch is now narrowed to VM registry-construction and execution-option/error paths, followed by file/string/binary token readers and equality/dictionary initialization. Keep tests in existing VM test files.
+- This is a static mapping of retained zero-count profile ranges to source declarations only; no Go test or coverage rerun occurred.
