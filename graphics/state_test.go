@@ -2389,3 +2389,75 @@ func TestDashPathCarriesPhaseAcrossCurvedCubicsUnderShearedCTM(t *testing.T) {
 	}
 }
 
+func TestDashPathMergesCurvedRunsAcrossClosedSeamUnderShearedCTM(t *testing.T) {
+	ctm := Matrix{A: 1.4, B: 0.3, C: -0.25, D: 0.9}
+	metric := newDashMetric(ctm)
+	transform := func(p Point) Point {
+		return Point{X: ctm.A*p.X + ctm.C*p.Y, Y: ctm.B*p.X + ctm.D*p.Y}
+	}
+
+	p0 := Point{X: 1e-11, Y: 2e-11}
+	p1 := Point{X: 4e-12, Y: 7e-12}
+	p2 := Point{X: -3e-12, Y: 7e-12}
+	p3 := Point{X: -8e-12, Y: 1e-11}
+	p4 := Point{X: -1.2e-11, Y: 1.3e-11}
+	p5 := Point{X: -4e-12, Y: 1.8e-11}
+
+	device := [6]Point{
+		transform(p0), transform(p1), transform(p2),
+		transform(p3), transform(p4), transform(p5),
+	}
+	firstLength := metric.cubicLength(device[0], device[1], device[2], device[3], 1)
+	secondLength := metric.cubicLength(device[3], device[4], device[5], device[0], 1)
+	closingLength := metric.lineLength(device[0], device[0])
+	// The second cubic returns to the initial point, so this closed contour
+	// has no extra closing chord. Keep the explicit zero closing length here
+	// to make the perimeter calculation's topology unambiguous.
+	perimeter := firstLength + secondLength + closingLength
+	if !finite(perimeter) || perimeter <= 0 {
+		t.Fatalf("invalid transformed closed-curve perimeter: %g", perimeter)
+	}
+
+	// The perimeter ends one quarter-period into an on interval. Since the
+	// initial phase is also on, the first and last dash pieces must be joined.
+	const periods = 20.25
+	period := perimeter / periods
+	subpath := Subpath{
+		Points: []Point{device[0], device[3], device[0]},
+		Segments: []PathSegment{
+			{Command: PathSegmentCubic, Control1: device[1], Control2: device[2], End: device[3]},
+			{Command: PathSegmentCubic, Control1: device[4], Control2: device[5], End: device[0]},
+		},
+		Closed: true,
+	}
+	runs := DashPath([]Subpath{subpath}, []float64{period / 2, period / 2}, 0, ctm)
+	if len(runs) != 20 {
+		t.Fatalf("closed curved path produced %d dash runs; want 20 after joining the seam-crossing run", len(runs))
+	}
+
+	seamRun := runs[0]
+	if len(seamRun.Segments) < 2 {
+		t.Fatalf("seam-crossing run has %d native segments; want closing and initial cubic pieces", len(seamRun.Segments))
+	}
+	hasInitialCubic, hasReturningCubic := false, false
+	for i, segment := range seamRun.Segments {
+		if segment.Command != PathSegmentCubic {
+			t.Fatalf("seam run segment %d lost native cubic geometry: %+v", i, segment)
+		}
+		if segment.End == device[0] {
+			hasReturningCubic = true
+		}
+		if i == len(seamRun.Segments)-1 && segment.End != device[3] {
+			hasInitialCubic = false
+		} else if i == len(seamRun.Segments)-1 {
+			hasInitialCubic = true
+		}
+	}
+	if !hasReturningCubic || !hasInitialCubic {
+		t.Fatalf("seam run did not preserve both sides of the closed cubic seam: %+v", seamRun.Segments)
+	}
+	if seamRun.Closed {
+		t.Fatal("a partial dash crossing the seam was incorrectly marked as a fully closed subpath")
+	}
+}
+
