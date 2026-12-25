@@ -8869,13 +8869,13 @@ func TestRenderResolvesSaveAndRestoreFromSystemDictionary(t *testing.T) {
 // TestRenderFinalUndeliveredPageAcrossBackends verifies that a final page
 // containing paint operations is delivered even when it has no showpage.
 func TestRenderFinalUndeliveredPageAcrossBackends(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0\\n%%Pages: 2\\n%%BoundingBox: 0 0 40 30\\n%%EndComments\\n" +
-		"1 0 0 setrgbcolor\\n" +
-		"newpath 4 4 moveto 16 4 lineto 16 16 lineto 4 16 lineto closepath fill\\n" +
-		"showpage\\n" +
-		"0 0 1 setrgbcolor\\n" +
-		"newpath 22 8 moveto 36 8 lineto 36 24 lineto 22 24 lineto closepath fill\\n" +
-		"%%EOF\\n")
+	source := []byte("%!PS-Adobe-3.0\n%%Pages: 2\n%%BoundingBox: 0 0 40 30\n%%EndComments\n" +
+		"1 0 0 setrgbcolor\n" +
+		"newpath 4 4 moveto 16 4 lineto 16 16 lineto 4 16 lineto closepath fill\n" +
+		"showpage\n" +
+		"0 0 1 setrgbcolor\n" +
+		"newpath 22 8 moveto 36 8 lineto 36 24 lineto 22 24 lineto closepath fill\n" +
+		"%%EOF\n")
 
 	pngPages, pngInfo, err := RenderPNGPages(source, Options{})
 	if err != nil {
