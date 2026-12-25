@@ -1911,3 +1911,28 @@ func TestGraphicsSelectFontSupportsCommonFontAliases(t *testing.T) {
 		t.Fatalf("selected font = %+v, %v; want ArialMT", font, selected)
 	}
 }
+
+
+func TestGraphicsSelectFontSupportsURWBase14CompatibleFonts(t *testing.T) {
+	for _, name := range []string{"NimbusSans-Regular", "NimbusRoman-Bold", "NimbusMonoPS-Italic"} {
+		t.Run(name, func(t *testing.T) {
+			surface, err := raster.NewSurface(64, 32)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 16, 1000)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil { t.Fatal(err) }
+			source := []byte("/" + name + " 12 selectfont 5 20 moveto (AV) show")
+			parsed, err := parser.ParseSource(source)
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			font, ok := state.CurrentFont()
+			if !ok || font.Name != name { t.Fatalf("selected font = %+v, %v", font, ok) }
+		})
+	}
+}
