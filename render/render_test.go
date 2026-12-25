@@ -4317,9 +4317,13 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypePrefix, offsets, resources, len(fontTypePrefix)); err == nil {
 		t.Fatal("font type name with an invalid token suffix was accepted")
 	}
-	fontTypeBrace := bytes.Replace(output.Bytes(), []byte("/Type /Font "), []byte("/Type /Font{"), 1)
-	if err := validatePDFResourceObjectTypes(fontTypeBrace, offsets, resources, len(fontTypeBrace)); err == nil {
-		t.Fatal("font type name containing a non-delimiter brace suffix was accepted")
+	fontTypeOpeningBrace := bytes.Replace(output.Bytes(), []byte("/Type /Font "), []byte("/Type /Font{"), 1)
+	if err := validatePDFResourceObjectTypes(fontTypeOpeningBrace, offsets, resources, len(fontTypeOpeningBrace)); err != nil {
+		t.Fatalf("font type followed by an opening-brace delimiter was rejected: %v", err)
+	}
+	fontTypeClosingBrace := bytes.Replace(output.Bytes(), []byte("/Type /Font "), []byte("/Type /Font}"), 1)
+	if err := validatePDFResourceObjectTypes(fontTypeClosingBrace, offsets, resources, len(fontTypeClosingBrace)); err != nil {
+		t.Fatalf("font type followed by a closing-brace delimiter was rejected: %v", err)
 	}
 	badFontReference := bytes.Replace(output.Bytes(), []byte("/F1 5 0 R"), []byte("/F1 6 0 R"), 1)
 	if err := validatePDFResourceObjectTypes(badFontReference, offsets, resources, len(badFontReference)); err == nil {
