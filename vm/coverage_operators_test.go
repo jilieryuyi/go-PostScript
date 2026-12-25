@@ -918,3 +918,166 @@ func TestExecuteWithOptionsAdmissionAndGuardResetBranches(t *testing.T) {
 
 	_ = context
 }
+
+
+func TestVMTypeEqualityAccessAndConversionOperators(t *testing.T) {
+	t.Run("type and equality operators", func(t *testing.T) {
+		for _, tc := range []struct {
+			value object.Object
+			want  string
+		}{
+			{value: object.Object{Kind: object.NullKind}, want: "nulltype"},
+			{value: object.Object{Kind: object.IntegerKind, Value: int64(1)}, want: "integertype"},
+			{value: object.Object{Kind: object.RealKind, Value: 1.0}, want: "realtype"},
+			{value: object.Object{Kind: object.BooleanKind, Value: true}, want: "booleantype"},
+			{value: object.Object{Kind: object.StringKind, Value: object.NewString(nil)}, want: "stringtype"},
+			{value: object.Object{Kind: object.LiteralNameKind, Value: "x"}, want: "nametype"},
+			{value: object.Object{Kind: object.MarkKind}, want: "marktype"},
+			{value: object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(nil)}, want: "arraytype"},
+			{value: object.Object{Kind: object.ProcedureKind, Children: []object.Object{}}, want: "arraytype"},
+			{value: object.Object{Kind: object.DictionaryKind, Value: &object.Dictionary{}}, want: "dicttype"},
+			{value: object.Object{Kind: object.OperatorKind}, want: "operatortype"},
+			{value: object.Object{Kind: object.FileKind, Value: &object.File{}}, want: "filetype"},
+		} {
+			context, _ := NewExecutionContext(4, 4, 20)
+			_ = context.OperandStack.Push(tc.value)
+			if err := operatorType(context); err != nil {
+				t.Fatal(err)
+			}
+			if got, _ := context.OperandStack.Peek(0); got.Value != tc.want {
+				t.Errorf("type(%s) = %#v; want %s", tc.value.Kind, got.Value, tc.want)
+			}
+		}
+		equal, _ := NewExecutionContext(4, 4, 20)
+		_ = equal.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = equal.OperandStack.Push(object.Object{Kind: object.RealKind, Value: 1.0})
+		if err := operatorEqual(equal); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := equal.OperandStack.Peek(0); got.Value != true {
+			t.Fatalf("eq integer/real = %#v; want true", got)
+		}
+		notEqual, _ := NewExecutionContext(4, 4, 20)
+		_ = notEqual.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = notEqual.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		if err := operatorNotEqual(notEqual); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := notEqual.OperandStack.Peek(0); got.Value != true {
+			t.Fatalf("ne result = %#v; want true", got)
+		}
+	})
+
+	t.Run("access operators for composites", func(t *testing.T) {
+		str := object.NewString([]byte("x"))
+		stringContext, _ := NewExecutionContext(4, 4, 20)
+		_ = stringContext.OperandStack.Push(object.Object{Kind: object.StringKind, Value: str})
+		if err := operatorReadOnly(stringContext); err != nil || str.Access() != object.ReadOnly {
+			t.Fatalf("readonly string = %v access=%v", err, str.Access())
+		}
+
+		array := object.ArrayFrom([]object.Object{})
+		arrayContext, _ := NewExecutionContext(4, 4, 20)
+		_ = arrayContext.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+		if err := operatorNoAccess(arrayContext); err != nil || array.Access() != object.NoAccess {
+			t.Fatalf("noaccess array = %v access=%v", err, array.Access())
+		}
+
+		dictionary, _ := object.NewDictionary(1)
+		dictContext, _ := NewExecutionContext(4, 4, 20)
+		_ = dictContext.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
+		if err := operatorExecuteOnly(dictContext); err != nil || dictionary.Access() != object.ExecuteOnly {
+			t.Fatalf("executeonly dictionary = %v access=%v", err, dictionary.Access())
+		}
+
+		procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{}}
+		procContext, _ := NewExecutionContext(4, 4, 20)
+		_ = procContext.OperandStack.Push(procedure)
+		if err := operatorReadOnly(procContext); err != nil {
+			t.Fatal(err)
+		}
+		got, _ := procContext.OperandStack.Peek(0)
+		if got.Identity == nil || got.Identity.Access() != object.ReadOnly {
+			t.Fatalf("readonly procedure identity = %#v", got.Identity)
+		}
+
+		invalid, _ := NewExecutionContext(4, 4, 20)
+		_ = invalid.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := operatorNoAccess(invalid); err == nil {
+			t.Fatal("noaccess accepted scalar")
+		}
+	})
+
+	t.Run("cvx and cvlit name/procedure conversions", func(t *testing.T) {
+		for _, tc := range []struct {
+			op   func(*ExecutionContext) error
+			kind object.Kind
+			want object.Kind
+		}{
+			{op: operatorCvx, kind: object.LiteralNameKind, want: object.NameKind},
+			{op: operatorCvlit, kind: object.NameKind, want: object.LiteralNameKind},
+		} {
+			context, _ := NewExecutionContext(4, 4, 20)
+			_ = context.OperandStack.Push(object.Object{Kind: tc.kind, Value: "name"})
+			if err := tc.op(context); err != nil {
+				t.Fatal(err)
+			}
+			if got, _ := context.OperandStack.Peek(0); got.Kind != tc.want {
+				t.Fatalf("name conversion kind = %s; want %s", got.Kind, tc.want)
+			}
+		}
+		procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{}}
+		context, _ := NewExecutionContext(4, 4, 20)
+		_ = context.OperandStack.Push(procedure)
+		if err := operatorCvlit(context); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := context.OperandStack.Peek(0); got.Kind != object.ArrayKind || got.Value == nil {
+			t.Fatalf("cvlit procedure result = %#v; want array view", got)
+		}
+	})
+
+	t.Run("cvi cvr cvn and malformed strings", func(t *testing.T) {
+		for _, tc := range []struct {
+			value object.Object
+			op    func(*ExecutionContext) error
+			kind  object.Kind
+			want  interface{}
+			fail  bool
+		}{
+			{value: object.Object{Kind: object.RealKind, Value: 3.9}, op: operatorCvi, kind: object.IntegerKind, want: int64(3)},
+			{value: object.Object{Kind: object.StringKind, Value: "1.2e2"}, op: operatorCvi, kind: object.IntegerKind, want: int64(120)},
+			{value: object.Object{Kind: object.RealKind, Value: 1.5}, op: operatorCvr, kind: object.RealKind, want: 1.5},
+			{value: object.Object{Kind: object.StringKind, Value: "2.5"}, op: operatorCvr, kind: object.RealKind, want: 2.5},
+			{value: object.Object{Kind: object.StringKind, Value: "newname"}, op: operatorCvn, kind: object.NameKind, want: "newname"},
+			{value: object.Object{Kind: object.StringKind, Value: 17}, op: operatorCvi, fail: true},
+			{value: object.Object{Kind: object.StringKind, Value: "1e999999999999"}, op: operatorCvi, fail: true},
+			{value: object.Object{Kind: object.RealKind, Value: math.Inf(1)}, op: operatorCvr, fail: true},
+			{value: object.Object{Kind: object.BooleanKind, Value: true}, op: operatorCvn, fail: true},
+		} {
+			context, _ := NewExecutionContext(4, 4, 20)
+			_ = context.OperandStack.Push(tc.value)
+			err := tc.op(context)
+			if tc.fail {
+				if err == nil {
+					t.Errorf("conversion accepted %#v", tc.value)
+				}
+				continue
+			}
+			if err != nil {
+				t.Errorf("conversion %#v: %v", tc.value, err)
+				continue
+			}
+			got, _ := context.OperandStack.Peek(0)
+			if got.Kind != tc.kind || got.Value != tc.want {
+				t.Errorf("conversion %#v = %#v; want kind %s value %#v", tc.value, got, tc.kind, tc.want)
+			}
+		}
+		if _, err := stringOperand(object.Object{Kind: object.StringKind, Value: (*object.String)(nil)}, "test"); err == nil {
+			t.Fatal("stringOperand accepted nil string reference")
+		}
+		if _, err := stringOperand(object.Object{Kind: object.StringKind, Value: 17}, "test"); err == nil {
+			t.Fatal("stringOperand accepted malformed payload")
+		}
+	})
+}
