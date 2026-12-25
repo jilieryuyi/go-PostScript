@@ -684,3 +684,12 @@ These operators consume only caller-authorized object.File values and writable P
 | SVG | native cubic command implemented | graphics.PathSegmentCubic is serialized as SVG C; integration test checks that no flattened L commands replace the curve. | Run tests and validate output with an independent SVG renderer. |
 | PDF | native cubic command implemented | graphics.PathSegmentCubic is serialized as PDF c; integration test checks the content stream. | Run tests and validate output with an independent PDF parser/renderer. |
 | Raster | adaptive flattened geometry retained | Subpath.Points continues to contain flattened curve points used by fill/stroke rasterization. | Compare raster output against vector output on representative fixtures. |
+
+
+## Increment 3868 — `eofill` implementation checkpoint
+
+| Operator | LanguageLevel | Domain | Status | Implemented behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| `eofill` | 1 | Path / Painting | implemented | Registered in the VM; raster scan conversion uses even-odd crossing parity; SVG emits `fill-rule="evenodd"`; PDF emits `f*`. Regression cases cover same-direction nested contours and the transparent inner hole. | Execute the focused and full Go test suites on this revision; audit operand/error behavior and additional self-intersecting/overlapping contours before marking tested or conformant. |
+
+This operator-level checkpoint does not change the aggregate Path / Painting domain row to conformant. The ordinary `fill` operator continues to use nonzero winding.
