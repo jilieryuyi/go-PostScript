@@ -1579,3 +1579,11 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: bf3f23e81eba3226ee813791f825fc09433a8a6e, 23c55d50ed3377a3d0243ef65b8fbd6bf3f834da, 44440f905594a3ae59591bf11bdaa3a6b23736bb, 93ac8e3c276c2aa54144ce3eebaddc8acd0e4c46, 8dc441efb245a30463a6e0fe08d402f03cd96d15, 9415a58bf2d03c970d09fd8fb04bef3b50715e15, bc3f5f97692d12c37611144c565b06da0921d3cd.
 - Validation: user reported go test ./... -json -timeout=300s passed on prior HEAD 9915ee385df4b5b52d73d801c97fffe04a2462c1. This validates increments 3841/3842, not the new 3843 source and tests. No local Go toolchain execution was performed in this environment.
 - Next: implement graphics save/restore snapshots and showpage, then build a compact EPS fixture corpus.
+
+
+## Increment 3844 — regression fixes from user test report
+- User reported 3 failures: the full-page filled rectangle test expected transparency at a pixel actually covered by its shape; the Y-axis test's EPS fixture needed unambiguous real multiline input; the standard registry count remained at 109 after graphics operators were added (observed count 117).
+- Corrected the filled-rectangle and Y-axis fixtures to keep the tested outside pixels outside the painted shape. Rewrote the Y-axis fixture with a raw multiline Go string so DSC BoundingBox is parsed from a real line.
+- Updated the standard registry expected count to 117. The test also verifies the added graphics operators are present.
+- Commits: 839c79a365b5f6eb7da3e60aee6fa92ba1290c43, e8ef5ea8bce4d5164d23fec2d69e39aaa32311f9.
+- Validation: these are targeted regression-test corrections. No local `go test` run is available in this environment; request a fresh full-suite run on the new main HEAD.
