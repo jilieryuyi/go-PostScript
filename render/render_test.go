@@ -710,7 +710,7 @@ func TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends(t *testing.T) {
 			red: "f0801230", green: "0480cde0", blue: "1230f800",
 			want: [][]color.RGBA{
 				{{R:255,B:17,A:255},{G:68,B:34,A:255},{R:136,G:136,B:51,A:255}},
-				{{R:17,G:204,B:255,A:255},{R:34,G:221,B:136,A:255},{R:51,G:238,A:255-255,A:255}},
+				{{R:17,G:204,B:255,A:255},{R:34,G:221,B:136,A:255},{R:51,G:238,A:255}},
 			},
 		},
 	}
