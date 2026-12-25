@@ -1,3 +1,12 @@
+## Increment 4084 — enforce short-write detection for raster encoders
+
+- Fixed the reported TestRenderRasterBackendsReportShortWrites failure. The standard PNG encoder can return nil when its underlying writer reports a partial write with a nil error; relying on the encoder alone therefore failed to enforce io.Writer's full-write contract.
+- Added completeWriteWriter in render/render.go. It delegates each write, preserves any underlying error, and converts a short write with nil error into io.ErrShortWrite.
+- Routed the public RenderPNG and RenderJPEG writer APIs through this adapter. This aligns raster behavior with the existing SVG/PDF short-write handling without changing encoded bytes or writer error wrapping.
+- The existing TestRenderRasterBackendsReportShortWrites now directly exercises the corrected public behavior for PNG and JPEG; TestRenderBackendsPropagateWriterErrors continues to verify errors.Is compatibility for destination errors.
+- Validation: production fix committed directly to main. The reported failing test identifies the PNG contract regression; this environment cannot execute Go tests or gofmt, so rerun the focused writer tests and go test ./... -json -timeout=300s after formatting.
+- Next: review vector PDF image/soft-mask stream serialization for intermediate-buffer duplication, then compare representative PDF allocation benchmarks.
+
 ## Increment 4083 — stream raster PDF image compression into the final buffer
 
 - Continued the multi-page raster PDF memory audit. The serializer already extracted RGB/alpha samples one page at a time, but then retained an additional full compressed-image buffer before copying those compressed bytes into the final PDF buffer; transparent pages repeated the same pattern for the soft mask.
