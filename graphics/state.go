@@ -699,20 +699,26 @@ func (s *State) Show(data []byte) error {
     advance, err := s.font.StringWidth(data)
     if err != nil { return err }
     matrix := s.ctm.Multiply(s.font.Matrix)
-    // Origin carries the text position separately; retain only the linear glyph transform.
+    // FontMatrix translation offsets the glyph origin but does not contribute
+    // to the text advance. Transform it as a vector through the CTM so page
+    // translation is not applied twice (textPosition is already in device space).
+    glyphOrigin := Point{
+        X: s.textPosition.X + s.ctm.A*s.font.Matrix.TX + s.ctm.C*s.font.Matrix.TY,
+        Y: s.textPosition.Y + s.ctm.B*s.font.Matrix.TX + s.ctm.D*s.font.Matrix.TY,
+    }
     matrix.TX, matrix.TY = 0, 0
-    if !finite(matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY) { return ErrInvalidNumber }
+    if !finite(matrix.A, matrix.B, matrix.C, matrix.D, glyphOrigin.X, glyphOrigin.Y) { return ErrInvalidNumber }
     deviceAdvance := Point{
         X: s.ctm.A*advance.X + s.ctm.C*advance.Y,
         Y: s.ctm.B*advance.X + s.ctm.D*advance.Y,
     }
     next := Point{X:s.textPosition.X+deviceAdvance.X, Y:s.textPosition.Y+deviceAdvance.Y}
     if !finite(next.X, next.Y) { return ErrInvalidNumber }
-    if err := s.drawTextRun(data, matrix, s.textPosition, s.fillColor); err != nil { return err }
+    if err := s.drawTextRun(data, matrix, glyphOrigin, s.fillColor); err != nil { return err }
     s.textOperations = append(s.textOperations, TextOperation{
         Sequence:s.nextOperationSequence,
         Text:string(append([]byte(nil), data...)), FontName:s.font.Name,
-        Origin:s.textPosition, Matrix:matrix, Color:s.fillColor,
+        Origin:glyphOrigin, Matrix:matrix, Color:s.fillColor,
         ClipPaths:cloneClipPaths(s.clipPaths),
     })
     s.nextOperationSequence++
