@@ -1,3 +1,13 @@
+## Increment 4135 — restore renderer regression fixtures truncated by escaped-literal edit (2026-12-26)
+
+- **Status:** IMPLEMENTED — 22 renderer test fixtures restored from the immediate pre-regression parent; three additional image fixtures had their original BoundingBox values restored; cubic SVG fixture checked for duplicate/trailing literals.
+- **Root cause:** commit `b3f0e2b6877dcfb096472b29286028ef2c0fc36c` changed 26 source fixture declarations from complete byte literals to incomplete header literals ending in `+`. The intended escaped-Go-literal corrections in that commit were mixed with destructive fixture edits.
+- **Correction:** restored the original complete fixtures for PDF cubic serialization, writer errors/short writes, Bezier/dash paths, SVG/PDF paint-order and text raster tests, FontMatrix/CTM and glyph-origin tests, StandardEncoding/custom glyph encoding, bold-italic font styling, and closed cubic dash seams. Preserved the already-repaired native cubic SVG fixture and removed its duplicate trailing string. Restored original BoundingBoxes for planar color image, clipped PDF image, and asymmetric image-matrix tests. Retained the legitimate Go string-escaping fixes from the original commit.
+- **Evidence:** compared each affected test function against parent commit `721131e694f034c837a12fd015c4f904f5e4ad90`; source-expression comparison matches for all restored fixtures. A source scan found zero dangling string-concatenation lines. Current `render/render_test.go` blob: `5b55461fbacf64f44642eba587587afe49de61ee`.
+- **Commits:** `cd21ce2e7be1ee62538faf72a657fd5ac481c569` (first fixture restoration), `b7421e7ef664c86df6114dc2dd0c7aacdf3aaa51` (function-scoped restoration), `d9bf7d04118be269a6e2fd190c5e17db28c82b63` (duplicate removal), `3b5ddd1840d9d2502998af0bfe87d17cc5e5fb1c` (image bounds restoration).
+- **Validation:** static source inspection only. Go tests and gofmt could not be executed: this environment has no network route to clone the repository and GitHub file-edit operations do not run Go. No test-pass claim is made.
+- **Next:** synchronize local checkout to latest `main`, run focused renderer tests and full `go test ./... -json -timeout=300s`; address any runtime regressions before continuing vector text-matrix work.
+
 ## Increment 4134 — repair truncated native-cubic SVG regression fixture (2026-12-26)
 
 - **Status:** IMPLEMENTED — malformed test source restored and committed; Go test execution remains pending.
