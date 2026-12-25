@@ -1,3 +1,15 @@
+## 2026-12-26 — Increment 4101 verification
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4101; marked VERIFIED.
+
+## 2026-12-26 — Increment 4102: compare exact nested PDF resource mappings
+
+- Added nested resource category dictionary extraction and exact name-to-object map comparison for fonts, ExtGState, and XObjects.
+- Empty categories may be omitted; undeclared extra entries and mismatched object references are rejected.
+- Added regressions for an extra font name, a font mapped to the wrong object, and an extra image name.
+- Commits: `3d375b5d05ddd68e79fb9b9587c3f720f9d69a50`, `1ef561d59c606668442f9e2e5be721e8184ec03e`, `6bd49aa5a0df1990400c169448d9c595e447c5cb`.
+- Validation pending: gofmt, focused PDF resource tests, and full `go test ./... -json -timeout=300s` on this revision.
+
 ## 2026-12-26 — Increment 4100 verification
 
 - User reports `go test ./... -json -timeout=300s` passed after Increment 4100; its status is now recorded as verified.
