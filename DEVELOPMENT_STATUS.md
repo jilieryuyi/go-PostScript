@@ -1491,3 +1491,13 @@ The initial inventory note overstated the object package production-file count. 
 - Corrected the procedure `put` test: verify the mutation through the original procedure's shared child slice and assert the operand stack is empty after `put`.
 - Commit: `b8ee8218def19fe5e6b39290be4336e7bc6305cc`.
 - No Go commands were executed in this environment. The other eight failure names were not present in the truncated report; the next complete test output must determine whether any remain.
+
+
+## Increment 3835 — explicit direct-operator execution stack setup (2026-12-25)
+- Replaced the direct-operator test helper's indirect Interpreter construction with explicit bounded ExecutionStack creation and assignment to the tested ExecutionContext.
+- Added an immediate assertion that the helper installed a non-nil stack. This makes setup failure visible at its source.
+- Production operator and interpreter logic remain unchanged.
+- The user repeated the same three failures after Increment 3834. The report alone cannot distinguish a stale checkout from a remaining issue; exact HEAD verification and a focused rerun are required.
+- Procedure `put` still needs its full emitted error if it persists.
+- Commits: `331273e6bc312f2089faccb6ff92333b256b02d0`, `432677dad347dc3468d1e9b0000d1d63661575f3`.
+- Go tests were not run in this environment.
