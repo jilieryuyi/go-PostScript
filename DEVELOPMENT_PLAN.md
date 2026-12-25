@@ -6,6 +6,13 @@
 - Validation: user reports `go test ./... -json -timeout=300s` passed on the preceding revision (Increment 4177). This new test change was committed through GitHub and has not yet been executed locally; run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderMultiPagePSAcrossBackends -count=1 -v`, then the full suite.
 - Next: extend multi-page output coverage to per-page DSC geometry and differing page extents; determine the appropriate document/render API before changing page sizing semantics.
 
+## Increment 4177 — stabilize non-square EPS raster stroke sampling
+
+- Make the width-only and height-only EPS raster regression independent of exact pixel-center alignment by checking a 3×3 neighborhood around the geometric center for an opaque near-black stroke.
+- Preserve the requirement that the diagonal is visibly rendered; do not alter renderer coordinate mapping or expected page dimensions.
+- Validation: user reports the complete `go test ./... -json -timeout=300s` suite passed after this change was synchronized locally.
+- Next: strengthen multi-page vector output validation and inspect per-page DSC geometry support.
+
 ## Increment 4176 — verify non-zero-origin EPS vector geometry
 
 - Reuse the repository's public-domain EPS fixture to create a 100×50-point page with lower-left origin (10,20) and a diagonal stroke from the lower-left to upper-right corner.
