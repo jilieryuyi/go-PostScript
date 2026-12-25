@@ -1,3 +1,9 @@
+## Increment 4027 — dash-pattern continuity across showpage (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the preceding main revision.
+- Added `TestVectorBackendsPreserveStrokeDashAcrossShowPage` in `render/render_test.go`. It sets a nontrivial dash pattern and phase once, paints strokes on both sides of `showpage`, and checks SVG and PDF both preserve the expected dash-run geometry on both pages.
+- New regression has not been run in a Go-enabled environment; no post-change pass is claimed.
+
 ## Increment 4026 — stroke-style continuity across showpage (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the preceding main revision.
