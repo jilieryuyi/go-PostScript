@@ -41,8 +41,20 @@ func (m Matrix) Multiply(n Matrix) Matrix {
 }
 
 // Subpath is an immutable snapshot of one path contour.
+type PathSegment struct {
+	// Command is 'L' for a line or 'C' for a cubic Bézier segment.
+	Command byte
+	Control1 Point
+	Control2 Point
+	End Point
+}
+
+// Subpath is an immutable snapshot of one path contour. Points contains the
+// flattened device-space geometry used by raster painting; Segments preserves
+// the original vector commands for lossless vector-backend serialization.
 type Subpath struct {
 	Points []Point
+	Segments []PathSegment
 	Closed bool
 }
 
@@ -197,11 +209,11 @@ func (s *State) MoveTo(x,y float64) error {
 func (s *State) LineTo(x,y float64) error {
 	if s==nil{return ErrNilSurface}; if !finite(x,y){return ErrInvalidNumber}; if s.current<0||s.current>=len(s.path){return ErrNoCurrentPoint}
 	p:=s.ctm.Transform(Point{x,y}); if !finite(p.X,p.Y){return ErrInvalidNumber}
-	s.path[s.current].Points=append(s.path[s.current].Points,p); return nil
+	s.path[s.current].Points=append(s.path[s.current].Points,p); s.path[s.current].Segments=append(s.path[s.current].Segments,PathSegment{Command:'L',End:p}); return nil
 }
 
-// CurveTo appends a cubic Bézier segment, approximated by 24 line segments
-// in device space so raster and current vector backends share the same geometry.
+// CurveTo preserves the native cubic command and also adaptively flattens it
+// in device space for raster painting.
 func (s *State) CurveTo(x1, y1, x2, y2, x3, y3 float64) error {
 	if s == nil { return ErrNilSurface }
 	if !finite(x1, y1, x2, y2, x3, y3) { return ErrInvalidNumber }
@@ -216,6 +228,7 @@ func (s *State) CurveTo(x1, y1, x2, y2, x3, y3 float64) error {
 		return err
 	}
 	s.path[s.current].Points = append(s.path[s.current].Points, points...)
+	s.path[s.current].Segments = append(s.path[s.current].Segments, PathSegment{Command: 'C', Control1: control1, Control2: control2, End: end})
 	return nil
 }
 
@@ -271,7 +284,7 @@ func (s *State) ClosePath() error {
 
 // Path returns a deep copy of the current path for inspection.
 func (s *State) Path() []Subpath {
-	if s==nil{return nil}; out:=make([]Subpath,len(s.path)); for i,p:=range s.path { out[i]=Subpath{Points:append([]Point(nil),p.Points...),Closed:p.Closed} }; return out
+	if s==nil{return nil}; out:=make([]Subpath,len(s.path)); for i,p:=range s.path { out[i]=Subpath{Points:append([]Point(nil),p.Points...),Segments:append([]PathSegment(nil),p.Segments...),Closed:p.Closed} }; return out
 }
 
 // Operations returns deep-copied vector paint operations in execution order.
@@ -288,7 +301,7 @@ func (s *State) Operations() []PaintOperation {
 func cloneSubpaths(path []Subpath) []Subpath {
 	out := make([]Subpath, len(path))
 	for i, subpath := range path {
-		out[i] = Subpath{Points: append([]Point(nil), subpath.Points...), Closed: subpath.Closed}
+		out[i] = Subpath{Points: append([]Point(nil), subpath.Points...), Segments: append([]PathSegment(nil), subpath.Segments...), Closed: subpath.Closed}
 	}
 	return out
 }
