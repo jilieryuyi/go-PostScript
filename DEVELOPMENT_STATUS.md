@@ -1057,3 +1057,12 @@
 - Production SVG/rendering code was intentionally left unchanged to preserve language semantics.
 - Commit: `52503fc63c462a772734ee40f2dd6d4b3dbb880d`.
 - **Validation pending:** run gofmt, both multi-page SVG clipping tests, and `go test ./... -json -timeout=300s` on the updated HEAD.
+
+
+## Increment 3988 — supported clip isolation in SVG page tests (2026-12-25)
+
+- User-reported failures established that `initclip` is not defined by the current VM and that the earlier image fixture still inherited its first clip.
+- Both multi-page SVG clipping fixtures now use `gsave` before defining each page's clip and `grestore` after painting. This explicitly restores the prior graphics state without relying on an unimplemented operator.
+- Production rendering code remains unchanged.
+- Commit: `68997bed5ba3872b6919ba76fc076930942e050f`.
+- **Validation pending:** run gofmt, focused multi-page SVG clipping tests, and `go test ./... -json -timeout=300s` on this revision.
