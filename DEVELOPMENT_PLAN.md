@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3870: `setlinejoin` is implemented in graphics state, VM dispatch, raster join geometry, SVG serialization, and PDF serialization; tests cover miter, round, and bevel joins, operand type/range handling, save/restore, and vector output. The user subsequently reported `undefined: object` at both `operatorSetLineJoin` and `operatorSetLineCap`, despite commit `656a3901` adding the import on GitHub main. To make the binding explicit and unambiguous, follow-up commit `055dd5c8` aliases the package as `psobject` and updates both references. Runtime validation remains pending; the reported line numbers may reflect a checkout that predates the import fix. Increment 3869 (`setlinecap`) was included in the user's reported full-suite pass on HEAD `b403a04`. Increment 3868 added `eofill` across Raster/SVG/PDF.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3871: setdash stores dash arrays and phase in graphics state, preserves them through save/restore and paint-operation snapshots, rasterizes continuous dash runs with phase restart per subpath, and serializes dash state to SVG/PDF. Tests cover phase wrapping, odd-length patterns, zero-length entries/gaps, closed paths, operand validation, and vector output. Runtime validation remains pending. Increment 3870 setlinejoin and Increment 3869 setlinecap are present; the user-reported VM undefined: object compile issue received explicit alias follow-up 055dd5c8, but has not yet been confirmed by a user test run. Increment 3869 (`setlinecap`) was included in the user's reported full-suite pass on HEAD `b403a04`. Increment 3868 added `eofill` across Raster/SVG/PDF.
 
 ## Increment 3867 — end-to-end even-odd clipping regression
 
@@ -2072,3 +2072,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, `go test ./render -timeout=300s`, and `go test ./... -json -timeout=300s` on the latest main commit.
 - **Validation:** remote source inspection confirms the unique identifier is declared before both uses. No Go tests were run in this environment. If the same error persists, the local checkout is not compiling this exact `render/render_test.go` revision.
 - **Progress: source hardening committed; execution validation pending.**
+
+
+## Increment 3871 — PostScript setdash implementation checkpoint
+
+- [x] Add dash array and phase to graphics state, with defensive copies in getters, save/restore snapshots, and immutable paint-operation records.
+- [x] Validate finite nonnegative entries, finite phase, finite positive total for nonempty patterns; allow empty arrays for solid strokes and zero-length entries where at least one entry is positive.
+- [x] Register VM setdash, read inline/reference-backed arrays, accept integer/real lengths and numeric phase, preserve operands on errors, and map invalid values to PostScript typecheck/rangecheck.
+- [x] Rasterize dash runs across flattened path segments, restart phase independently for each subpath, duplicate odd-length patterns, preserve zero-length-gap continuity, and join runs across a closed-path seam.
+- [x] Serialize dash arrays and phase to SVG stroke-dasharray/stroke-dashoffset and PDF d; validate backend dash values.
+- [x] Add focused tests to existing graphics, VM, and render test files.
+- [ ] Run gofmt and execute go test ./graphics ./vm ./render plus go test ./... -json -timeout=300s on the exact main revision.
+- **Known limitation:** the current flattened path representation stores device-space points. Dash lengths are currently consumed as device-space distances; full PLRM user-space behavior under nonuniform/scaled CTMs needs a transform-aware path/dash model. This increment is therefore implemented/partial, not conformant.
+- **Validation:** GitHub source inspection only; no Go runtime is available in this session. The user's earlier VM compile report is still awaiting confirmation after syncing the psobject alias fix. Do not mark this increment tested.
