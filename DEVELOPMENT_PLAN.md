@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3863: clipping now has focused coverage for cubic Bézier boundaries in raster space under identity and scale/translation CTMs; vector integration tests verify native cubic clip segments remain serialized in SVG/PDF and PDF clipping operators are parsed as tokens. The user reports `go test ./... -json -timeout=300s` passes on the previously synchronized revision. The newly added Increment 3863 tests still require execution on the latest main commit. PNG/JPEG/SVG/PDF remain PARTIAL overall.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3864: cubic clipping has regression coverage under identity, scale/translation, rotation, shear, and nonuniform scaling. Native cubic controls are asserted in transformed device coordinates, and SVG/PDF vector clip serialization is covered. The user reported a local compile failure caused by `State.clipPaths` being `[][]Subpath`; the current remote main source was rechecked and both active and saved state fields are `[]ClipRegion`, so the reported local checkout/file is stale or modified. Latest new tests remain pending execution. PNG/JPEG/SVG/PDF remain PARTIAL overall.
 
 ## Historical record policy
 
@@ -2004,3 +2004,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Expand transform coverage to rotation/shear and nonuniform scale, then compare raster/SVG/PDF rendering with independent parsers or visual fixtures.
 - **Validation:** the user reports the complete test suite passed on the prior synchronized revision. Current source was re-read after these test commits; this session cannot run Go tests or gofmt because no local checkout is available. Do not treat the new tests as executed yet.
 - **Progress: cubic clip tests and vector-backend preservation tests committed; latest-revision runtime validation pending.**
+
+
+## Increment 3864 — affine-transform coverage and local compile-failure diagnosis
+- [x] Recheck the exact remote `main` revision against the user's compiler diagnostics. Current `graphics/state.go` declares both `State.clipPaths` and `savedGraphicsState.clipPaths` as `[]ClipRegion`, matching `cloneClipPaths`, `ClipRegion{Path, Rule}`, and `clipContains`.
+- [x] Record that the user's `[][]Subpath` compiler diagnostics do not match the current remote `main`; likely causes are an outdated checkout or a local uncommitted/partially merged `graphics/state.go`. Do not claim the local failure is fixed until the user reruns against the synchronized file.
+- [x] Add `TestBezierClipStoresDeviceSpaceGeometryForAffineTransforms` with rotation, shear, and nonuniform scaling. Assert transformed path start and both native cubic control points are stored in device space.
+- [ ] Run gofmt, focused graphics/render tests, and `go test ./... -json -timeout=300s` against the exact latest main commit.
+- [ ] Continue with composed CTM changes between path commands and independent SVG/PDF validation.
+- **Validation:** remote source inspection confirms the active and saved clipping fields both use `[]ClipRegion`; new affine tests are committed but not executed in this session. User-reported full-suite success applies only to their prior synchronized revision, not this new commit.
+- **Progress: affine transform regression committed; user's local source mismatch diagnosed; runtime validation pending.**
