@@ -3370,6 +3370,101 @@ func TestRenderVectorBackendsPreserveReflectedTextMatrixAxes(t *testing.T) {
 	}
 }
 
+// A reflected, sheared user CTM must compose with a translated,
+// non-orthogonal FontMatrix identically in the SVG and PDF backends.
+func TestRenderVectorBackendsComposeReflectedShearedFontMatrix(t *testing.T) {
+	fontSetup := "/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont "
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+		fontSetup + "[-2 0.5 0.25 3 40 5] concat 10 20 moveto (A) show\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with reflected sheared FontMatrix: %v", err)
+	}
+	svg := svgOutput.String()
+	svgMarker := strings.Index(svg, "transform=\"matrix(")
+	if svgMarker < 0 {
+		t.Fatalf("SVG text transform missing: %s", svg)
+	}
+	svgValues := svg[svgMarker+len("transform=\"matrix("):]
+	svgEnd := strings.Index(svgValues, ")")
+	if svgEnd < 0 {
+		t.Fatalf("SVG text transform is unterminated: %s", svg)
+	}
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(svgValues[:svgEnd], "%f %f %f %f %f %f",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2], &svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("could not parse SVG reflected text matrix (%d values, %v): %s", n, err, svg)
+	}
+	wantSVG := [6]float64{-0.0195, -0.011, 0.0035, 0.0315, 24.9675, 29.9}
+	for i := range wantSVG {
+		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 {
+			t.Errorf("SVG reflected FontMatrix component %d = %.9f; want %.9f (full matrix %v)", i, svgMatrix[i], wantSVG[i], svgMatrix)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with reflected sheared FontMatrix: %v", err)
+	}
+	pdf := pdfOutput.String()
+	pdfMarker := strings.Index(pdf, " Tm\n")
+	if pdfMarker < 0 {
+		t.Fatalf("PDF text matrix missing: %s", pdf)
+	}
+	lineStart := strings.LastIndex(pdf[:pdfMarker], "\n")
+	if lineStart < 0 {
+		lineStart = 0
+	}
+	line := strings.TrimSpace(pdf[lineStart:pdfMarker])
+	var pdfMatrix [6]float64
+	if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f",
+		&pdfMatrix[0], &pdfMatrix[1], &pdfMatrix[2], &pdfMatrix[3], &pdfMatrix[4], &pdfMatrix[5]); err != nil || n != len(pdfMatrix) {
+		t.Fatalf("could not parse PDF reflected text matrix (%d values, %v): %s", n, err, pdf)
+	}
+	wantPDF := [6]float64{-0.0195, -0.011, -0.0035, -0.0315, 24.9675, 29.9}
+	for i := range wantPDF {
+		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 {
+			t.Errorf("PDF reflected FontMatrix component %d = %.9f; want %.9f (full matrix %v)", i, pdfMatrix[i], wantPDF[i], pdfMatrix)
+		}
+	}
+	if !strings.Contains(pdf, "<41> Tj") {
+		t.Errorf("PDF reflected FontMatrix glyph missing: %s", pdf)
+	}
+}
+
+// ashow must retain each glyph's independent origin when a translated,
+// reflected and sheared FontMatrix is composed with the user CTM.
+func TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
+		"/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont " +
+		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 (AB) ashow\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG reflected FontMatrix ashow: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Count(svg, "<text ") != 2 || !strings.Contains(svg, ">A</text>") || !strings.Contains(svg, ">B</text>") {
+		t.Fatalf("SVG did not preserve both ashow glyphs: %s", svg)
+	}
+	if !strings.Contains(svg, "matrix(-0.019500 -0.011000 0.003500 0.031500 24.967500 29.900000)") {
+		t.Errorf("SVG ashow first glyph origin or basis is incorrect: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF reflected FontMatrix ashow: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Count(pdf, " Tm\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
+		t.Fatalf("PDF did not preserve both ashow glyphs and origins: %s", pdf)
+	}
+	if !strings.Contains(pdf, "-0.019500 -0.011000 -0.003500 -0.031500 24.967500 29.900000 Tm") {
+		t.Errorf("PDF ashow first glyph origin or basis is incorrect: %s", pdf)
+	}
+}
+
 func TestRenderVectorBackendsComposeShearedNonUniformTextMatrix(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont [2 0.5 0.25 3 4 6] concat 10 20 moveto (A) show\n%%EOF\n")
 
