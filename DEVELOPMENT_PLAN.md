@@ -4326,3 +4326,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: 1e5cf4ec4cef1c16ca4a36240411f62d30738cf4.
 - Validation baseline: user reports `go test ./... -json -timeout=300s` passes after Increment 4064. The new assertions have not been executed in this session; run gofmt, the focused test, and the full suite in a Go-enabled checkout.
 - Next: trace image color-space metadata from the PostScript VM operator through graphics.ImageOperation before considering a metadata-preserving DeviceGray PDF path; add a focused operation-model test first, then only alter PDF serialization if the model retains reliable source color-space information.
+
+
+## Increment 4066 — correct imagemask PDF RGB expectations for transparent samples
+
+- Investigated the two reported failures in `TestRenderEPSImageMaskPolarityAndTransparency` for both imagemask polarities.
+- The production output is internally consistent: the PDF image's DeviceRGB samples are red only at pixels where the imagemask paints; pixels hidden by the associated soft mask are normalized to black by RGBA-to-RGB conversion. The DeviceGray `/SMask` stream independently carries the polarity-specific alpha values.
+- Corrected the test to assert the exact polarity-dependent RGB sample arrays, retaining the existing exact soft-mask assertions. This avoids incorrectly requiring hidden/transparent pixels to retain the current drawing color in the RGB plane.
+- Test commit: 816861941e7b908b3fa74291fded1c13119f320c.
+- Validation: the user-provided full-suite output identified these two failures; the corrected focused test and full suite have not been executed in this session. Run gofmt and the focused test, then the full suite.
+- Next: after confirming the regression passes, continue tracing whether source image color-space metadata can be retained across the VM-to-graphics image operation boundary before considering a DeviceGray PDF optimization.
