@@ -398,6 +398,23 @@ func (c *ExecutionContext) permanentDictionaryDepth() (int, error) {
 // InitializeDictionaries creates the standard systemdict/userdict pair and
 // places them on the dictionary stack in lookup order. Repeated initialization
 // and non-empty caller-provided stacks are rejected to preserve existing scopes.
+// standardEncodingObject materializes Adobe StandardEncoding as the
+// 256-entry literal-name array exposed by PostScript systemdict. Each font's
+// Encoding array is copied from this value by fontDictionary, so document
+// mutations cannot corrupt the shared system resource.
+func standardEncodingObject() object.Object {
+	entries := make([]object.Object, 256)
+	for code := 0; code < len(entries); code++ {
+		glyphName, ok := graphics.StandardEncodingGlyphName(byte(code))
+		if !ok {
+			entries[code] = object.Object{Kind: object.NullKind}
+			continue
+		}
+		entries[code] = object.Object{Kind: object.LiteralNameKind, Value: glyphName}
+	}
+	return object.Object{Kind: object.ArrayKind, Value: object.ArrayFrom(entries)}
+}
+
 func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) error {
 	if c == nil || c.OperandStack == nil || c.DictionaryStack == nil {
 		return fmt.Errorf("vm: incomplete execution context")
@@ -439,6 +456,7 @@ func (c *ExecutionContext) InitializeDictionaries(operators *OperatorRegistry) e
 		{name: "true", value: object.Object{Kind: object.BooleanKind, Value: true}},
 		{name: "false", value: object.Object{Kind: object.BooleanKind, Value: false}},
 		{name: "null", value: object.Object{Kind: object.NullKind}},
+		{name: "StandardEncoding", value: standardEncodingObject()},
 	}
 	system, err := object.NewDictionary(len(names) + len(constants) + 1)
 	if err != nil {
