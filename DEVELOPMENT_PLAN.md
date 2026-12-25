@@ -3543,3 +3543,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This tests the practical PostScript dictionary/array behavior at the point where the immutable graphics.Font snapshot is created, without changing production semantics.
 - Validation: the user's full-suite success applies to the state before this increment. Run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsKeepCustomEncodingThroughScalefont -count=1, then go test ./... -json -timeout=300s.
 - Next: extend the font dictionary audit to verify shallow dictionary-copy behavior and independent snapshots after setfont.
+
+## Increment 4001 — verify setfont Encoding snapshot immutability
+
+- The user reports the full test suite passes after Increment 4000.
+- Audited the PostScript `copy` operator and `Dictionary.CopyFrom`: dictionary copies intentionally copy entries while retaining references to composite values such as Encoding arrays, matching shallow composite copy behavior.
+- Audited font selection: `fontFromDictionary` reads the current 256 Encoding entries into a Go array, then the graphics font is stored in graphics state. This should isolate subsequent dictionary/array mutation from the selected font.
+- Add a cross-backend regression: set code 65 to Aacute, execute scalefont and setfont while retaining another reference to the scaled dictionary, then mutate that dictionary's code 65 to Aring before showing text. SVG and PDF must still render/map Aacute (U+00C1), never Aring (U+00C5).
+- This explicitly tests the snapshot boundary at setfont, rather than only page boundaries.
+- Validation: user-reported full-suite success is for the pre-4001 state. Run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsSnapshotEncodingAtSetFont -count=1, and go test ./... -json -timeout=300s.
+- Next: verify shallow `copy` semantics on the font dictionary itself and test that separate setfont calls capture distinct Encoding snapshots.
