@@ -734,11 +734,12 @@ func TestCubicSubsegmentMatchesOriginalCurveInterval(t *testing.T) {
 		u:=1-t
 		return Point{X:u*u*u*a.X+3*u*u*t*b.X+3*u*t*t*c.X+t*t*t*d.X,Y:u*u*u*a.Y+3*u*u*t*b.Y+3*u*t*t*c.Y+t*t*t*d.Y}
 	}
-	for name,got,want:=range map[string][2]Point{
-		"start":{q0,cubicPoint(p0,p1,p2,p3,0.2)},
-		"end":{q3,cubicPoint(p0,p1,p2,p3,0.8)},
-		"midpoint":{cubicPoint(q0,q1,q2,q3,0.5),cubicPoint(p0,p1,p2,p3,0.5)},
-	}{
-		if math.Hypot(got[0].X-want[1].X,got[0].Y-want[1].Y)>1e-9{t.Fatalf("%s mismatch: got %+v want %+v",name,got[0],want[1])}
+	checks:=[]struct{name string;got,want Point}{
+		{name:"start",got:q0,want:cubicPoint(p0,p1,p2,p3,0.2)},
+		{name:"end",got:q3,want:cubicPoint(p0,p1,p2,p3,0.8)},
+		{name:"midpoint",got:cubicPoint(q0,q1,q2,q3,0.5),want:cubicPoint(p0,p1,p2,p3,0.5)},
+	}
+	for _,check:=range checks{
+		if math.Hypot(check.got.X-check.want.X,check.got.Y-check.want.Y)>1e-9{t.Fatalf("%s mismatch: got %+v want %+v",check.name,check.got,check.want)}
 	}
 }
