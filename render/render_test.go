@@ -162,3 +162,11 @@ func TestRenderSVGReportsShortWrites(t *testing.T) {
 		t.Fatalf("short-write error = %v; want io.ErrShortWrite", err)
 	}
 }
+
+func TestRenderPDFReportsShortWrites(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	_, err := RenderPDF(source, shortWriteSVGWriter{}, Options{})
+	if !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("short-write error = %v; want io.ErrShortWrite", err)
+	}
+}
