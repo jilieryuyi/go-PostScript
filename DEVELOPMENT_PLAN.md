@@ -3700,3 +3700,9 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Verify PDF preserves the glyph names in Differences and emits the corresponding UTF-16BE ToUnicode sequences while reusing one font resource.
 - Keep the test at the rendering boundary so it covers interpreter Encoding capture, glyph-name resolution, resource aggregation, and CMap serialization together.
 - Execute the focused and full Go suites in a Go-enabled checkout; GitHub source editing does not run tests.
+
+## Increment 4008 — page-local multi-scalar ToUnicode mappings
+
+- Add a two-page PostScript regression using the same Helvetica base font on both pages but different custom Encoding glyph names: f_f_i on page one and f_f_l on page two.
+- Assert each page's glyph name and multi-scalar UTF-16BE destination are serialized, with separate font resources and ToUnicode CMaps.
+- User reported the full suite passed on the prior revision (after Increment 4007). Re-run the focused test and full suite after this increment.
