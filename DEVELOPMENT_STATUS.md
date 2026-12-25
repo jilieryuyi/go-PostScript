@@ -1,3 +1,10 @@
+## Increment 4162 — DSC BeginData section parsing (2026-12-26)
+
+- **Status:** IMPLEMENTED — parser now skips declared `%%BeginData` byte and line payloads.
+- **Coverage:** byte/line payload spoofing, metadata after payload, malformed declarations, unsupported tokens, and truncated data.
+- **Validation:** not executed in this GitHub editing session. Run gofmt, `go test ./document -count=1`, then `go test ./... -json -timeout=300s`.
+- **Next:** strengthen DOS EPS section-range validation, including preview and PostScript overlap cases.
+
 ## Increment 4161 — DSC binary data boundary handling (2026-12-26)
 
 - **Status:** IMPLEMENTED — `document.parseDSC` now skips `%%BeginBinary` payload bytes before scanning subsequent DSC metadata.

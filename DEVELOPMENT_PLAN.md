@@ -1,3 +1,12 @@
+## Increment 4162 — parse DSC BeginData sections safely
+
+- Added support for `%%BeginData` declarations with byte-count and line-count payloads, including ASCII/Hex/Hexadecimal/Binary data labels.
+- Skip payload content before interpreting subsequent DSC comments, preserving metadata after each data section.
+- Reject malformed counts, unsupported declaration tokens, oversized byte sections, and truncated line sections with `ErrInvalidDSC`.
+- Added regression coverage for byte and line forms, metadata spoofing inside payloads, and malformed/truncated declarations.
+- Validation: the user reported the complete Go suite passed on Increment 4160; Increment 4161 and this increment still require gofmt and focused/full Go test execution in the user's environment.
+- Next: audit DOS EPS preview offset/length fields and ensure preview sections cannot overlap the PostScript section.
+
 ## Increment 4161 — honor DSC BeginBinary payload boundaries
 
 - Updated DSC metadata scanning to skip the exact byte count declared by `%%BeginBinary:`; binary payload lines that resemble DSC comments can no longer override page bounds or inject invalid metadata.
