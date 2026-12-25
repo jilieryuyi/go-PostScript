@@ -2661,6 +2661,32 @@ func TestBuildVectorPagesPDFRegistersPageLocalAlphaGraphicsStates(t *testing.T) 
 }
 
 
+func TestBuildVectorPagesPDFRejectsInvalidImageResources(t *testing.T) {
+	valid := pdfImageResource{Name: "Im1", Width: 2, Height: 1, RGB: []byte{255, 0, 0, 0, 255, 0}}
+	tests := []struct {
+		name   string
+		images []pdfImageResource
+	}{
+		{name: "empty resource name", images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{0, 0, 0}}}},
+		{name: "zero width", images: []pdfImageResource{{Name: "Im1", Width: 0, Height: 1, RGB: []byte{0, 0, 0}}}},
+		{name: "negative height", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: -1}}},
+		{name: "short RGB data", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0}}}},
+		{name: "long RGB data", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0, 0}}}},
+		{name: "short alpha data", images: []pdfImageResource{{Name: "Im1", Width: 2, Height: 1, RGB: []byte{0, 0, 0, 0, 0, 0}, Alpha: []byte{255}}}},
+		{name: "long alpha data", images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{255, 0}}}},
+		{name: "duplicate resource names", images: []pdfImageResource{valid, valid}},
+		{name: "dimension overflow", images: []pdfImageResource{{Name: "Im1", Width: int(^uint(0) >> 1), Height: int(^uint(0) >> 1)}}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := buildVectorPagesPDF([]pdfVectorPage{{images: test.images}}, 10, 10)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("buildVectorPagesPDF error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
+
 func TestBuildVectorPagesPDFKeepsImageAndSoftMaskResourcesPageLocal(t *testing.T) {
 	pages := []pdfVectorPage{
 		{
