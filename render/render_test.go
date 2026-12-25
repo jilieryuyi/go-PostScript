@@ -2338,6 +2338,41 @@ func TestRenderPDFSupportsCustomFontEncodingDifferencesAndToUnicode(t *testing.T
 }
 
 
+func TestPDFTextPreservesNotdefBytesWithoutUnicodeMappings(t *testing.T) {
+	operation := graphics.TextOperation{
+		FontName: "Helvetica",
+		Text:     string([]byte{0x00, 0x41}),
+		Color:    color.RGBA{A: 255},
+		Matrix:   graphics.Identity(),
+	}
+	content, fonts, images, err := pdfContentOrderedWithImages(
+		[]paintEvent{{text: &operation}}, 10, 10, 10, 10,
+	)
+	if err != nil {
+		t.Fatalf("PDF text containing a .notdef byte was rejected: %v", err)
+	}
+	if !strings.Contains(string(content), "<0041> Tj") {
+		t.Fatalf("PDF text stream did not preserve the original input bytes: %s", content)
+	}
+	if len(fonts) != 1 {
+		t.Fatalf("font resources = %d; want 1", len(fonts))
+	}
+	var font pdfFontResource
+	for _, resource := range fonts {
+		font = resource
+	}
+	if len(font.ToUnicodeMap) != 1 || font.ToUnicodeMap[0x41] != 'A' {
+		t.Fatalf("ToUnicode mappings = %v; want only 0x41 -> A", font.ToUnicodeMap)
+	}
+	if _, exists := font.ToUnicodeMap[0x00]; exists {
+		t.Fatal("PDF assigned a Unicode mapping to a .notdef byte")
+	}
+	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
+	if !strings.Contains(pdf, "<41> <0041>") || strings.Contains(pdf, "<00> <") {
+		t.Fatalf("PDF ToUnicode CMap contains missing or invented mappings: %s", pdf)
+	}
+}
+
 func TestPDFFontResourceKeySeparatesBaseFontsAndEncodingVectors(t *testing.T) {
 	var first, second, third [256]string
 	first[0] = "A:B"
