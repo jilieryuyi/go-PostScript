@@ -64,3 +64,55 @@ func StandardEncodingCode(glyphName string) (byte, bool) {
 	code, ok := standardEncodingCodes[glyphName]
 	return code, ok
 }
+
+
+// GlyphNameUnicode maps a PostScript glyph name to its Unicode text equivalent.
+// It deliberately returns false for names without a defined mapping; callers
+// must not silently reinterpret an unknown glyph name as its source byte.
+func GlyphNameUnicode(name string) (rune, bool) {
+	if len(name) == 1 {
+		return rune(name[0]), true
+	}
+	unicodeByGlyphName := map[string]rune{
+		"space": ' ', "exclam": '!', "quotedbl": '"', "numbersign": '#',
+		"dollar": '$', "percent": '%', "ampersand": '&', "quoteright": '\u2019',
+		"parenleft": '(', "parenright": ')', "asterisk": '*', "plus": '+',
+		"comma": ',', "hyphen": '-', "period": '.', "slash": '/',
+		"colon": ':', "semicolon": ';', "less": '<', "equal": '=',
+		"greater": '>', "question": '?', "at": '@', "bracketleft": '[',
+		"backslash": '\\', "bracketright": ']', "asciicircum": '^',
+		"underscore": '_', "quoteleft": '\u2018', "braceleft": '{',
+		"bar": '|', "braceright": '}', "asciitilde": '~',
+		"exclamdown": '\u00a1', "cent": '\u00a2', "sterling": '\u00a3',
+		"currency": '\u00a4', "yen": '\u00a5', "section": '\u00a7',
+		"dieresis": '\u00a8', "copyright": '\u00a9', "ordfeminine": '\u00aa',
+		"guillemotleft": '\u00ab', "logicalnot": '\u00ac', "registered": '\u00ae',
+		"macron": '\u00af', "degree": '\u00b0', "plusminus": '\u00b1',
+		"twosuperior": '\u00b2', "threesuperior": '\u00b3', "acute": '\u00b4',
+		"mu": '\u00b5', "paragraph": '\u00b6', "periodcentered": '\u00b7',
+		"cedilla": '\u00b8', "onesuperior": '\u00b9', "ordmasculine": '\u00ba',
+		"guillemotright": '\u00bb', "onequarter": '\u00bc', "onehalf": '\u00bd',
+		"threequarters": '\u00be', "questiondown": '\u00bf', "AE": '\u00c6',
+		"Eth": '\u00d0', "Thorn": '\u00de', "Oslash": '\u00d8',
+		"OE": '\u0152', "ae": '\u00e6', "eth": '\u00f0', "thorn": '\u00fe',
+		"oslash": '\u00f8', "oe": '\u0153', "germandbls": '\u00df',
+		"dotlessi": '\u0131', "Lslash": '\u0141', "lslash": '\u0142',
+		"fi": '\ufb01', "fl": '\ufb02', "endash": '\u2013',
+		"emdash": '\u2014', "quoteleft": '\u2018', "quoteright": '\u2019',
+		"quotedblleft": '\u201c', "quotedblright": '\u201d',
+		"quotesinglbase": '\u201a', "quotedblbase": '\u201e',
+		"dagger": '\u2020', "daggerdbl": '\u2021', "bullet": '\u2022',
+		"ellipsis": '\u2026', "perthousand": '\u2030', "circumflex": '\u02c6',
+		"tilde": '\u02dc', "grave": '\u0060', "ring": '\u02da',
+		"ogonek": '\u02db', "caron": '\u02c7', "hungarumlaut": '\u02dd',
+		"breve": '\u02d8', "dotaccent": '\u02d9', "macron": '\u00af',
+	}
+	r, ok := unicodeByGlyphName[name]
+	return r, ok
+}
+
+// IsStandardEncoding reports whether an explicit vector is identical to
+// Adobe StandardEncoding.
+func IsStandardEncoding(encoding [256]string) bool {
+	return encoding == standardEncodingGlyphNames
+}
