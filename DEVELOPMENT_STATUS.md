@@ -874,3 +874,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Do not claim independently reproduced tests, coverage, or fuzz. The available GitHub connector provides source/document access but no Go command execution; the local runtime cannot resolve `github.com`, so no checkout is available to run the scripts.
 - [ ] Next priority remains obtaining actual per-package coverprofiles and closing uncovered blocks until all four language packages reach 100.0%, then run Tier-1 fuzz on that exact clean revision.
 - **Status: COVERAGE AND FUZZ GATES RE-AUDITED; USER-REPORTED FULL-SUITE PASS; EXECUTION/COVERAGE/FUZZ EVIDENCE PENDING.** CI ignored.
+
+
+## 2026-12-25 — Increment 3764: main coverage execution revalidation
+- [x] Pinned the latest inspected `main` revision: `43bfc496071b6669a12b34285f9ee7e726563f79`.
+- [x] Reconfirmed `coverage.sh` independently gates Lexer, Object, Parser, and VM at exactly 100.0% statement coverage and emits function/source-range diagnostics.
+- [x] Preserved the existing seven-file module test layout; no test files added.
+- [x] Confirmed Go 1.23.2 is installed, but no repository checkout is mounted. A fresh `git ls-remote` attempt failed because `github.com` DNS resolution is unavailable; GitHub API access cannot run Go commands.
+- [ ] Run `go test ./... -json -timeout=300s` and `./coverage.sh` on an executable checkout of the pinned revision.
+- [ ] Close only measured uncovered source blocks in existing module test files; verify all four packages at 100.0%.
+- [ ] Run all six Tier-1 mutation fuzz campaigns after coverage closure on one clean, pinned revision.
+- **Status: PLAN / SOURCE GATE / TEST LAYOUT AUDITED; EXECUTION BLOCKED; COVERAGE UNMEASURED; FUZZ NOT RUN.** No source/test code changes or independent test results claimed. CI ignored.
