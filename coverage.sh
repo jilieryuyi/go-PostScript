@@ -12,7 +12,9 @@ if [ -n "${COVERAGE_OUTPUT_DIR:-}" ]; then
     mkdir -p "$profile_dir"
     printf 'Coverage profiles will be retained in: %s\n' "$profile_dir"
 else
-    profile_dir=$(mktemp -d "${TMPDIR:-/tmp}/go-postscript-coverage.XXXXXX")
+    # Keep temporary profiles relative to the repository. This avoids passing a
+    # Cygwin/POSIX TMPDIR path through to the native Windows Go toolchain.
+    profile_dir=$(mktemp -d ".go-postscript-coverage.XXXXXX")
     trap 'rm -rf "$profile_dir"' EXIT HUP INT TERM
 fi
 
