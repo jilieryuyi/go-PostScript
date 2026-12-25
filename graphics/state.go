@@ -708,43 +708,118 @@ func (s *State) ResetPaintOperations() {
 	s.imageOperations = nil
 }
 
-// Show records a supported text run and advances the independent text
-// position. The current path is not modified by text painting.
+// Show records text in glyph-aware runs and advances the independent text
+// position. Multi-scalar glyph names are kept as individual operations so
+// vector backends can preserve the source glyph boundary and its exact advance.
+// Ordinary single-scalar glyphs remain grouped to avoid needlessly fragmenting
+// common text runs. The current path is not modified by text painting.
 func (s *State) Show(data []byte) error {
-    if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
-    if !s.hasTextPosition { return ErrNoCurrentPoint }
-    if s.font.Name == "" { return ErrUnsupportedFontMetrics }
-    advance, err := s.font.StringWidth(data)
-    if err != nil { return err }
-    matrix := s.ctm.Multiply(s.font.Matrix)
-    // FontMatrix translation offsets the glyph origin but does not contribute
-    // to the text advance. Transform it as a vector through the CTM so page
-    // translation is not applied twice (textPosition is already in device space).
-    glyphOrigin := Point{
-        X: s.textPosition.X + s.ctm.A*s.font.Matrix.TX + s.ctm.C*s.font.Matrix.TY,
-        Y: s.textPosition.Y + s.ctm.B*s.font.Matrix.TX + s.ctm.D*s.font.Matrix.TY,
-    }
-    matrix.TX, matrix.TY = 0, 0
-    if !finite(matrix.A, matrix.B, matrix.C, matrix.D, glyphOrigin.X, glyphOrigin.Y) { return ErrInvalidNumber }
-    deviceAdvance := Point{
-        X: s.ctm.A*advance.X + s.ctm.C*advance.Y,
-        Y: s.ctm.B*advance.X + s.ctm.D*advance.Y,
-    }
-    next := Point{X:s.textPosition.X+deviceAdvance.X, Y:s.textPosition.Y+deviceAdvance.Y}
-    if !finite(next.X, next.Y) { return ErrInvalidNumber }
-    if err := s.drawTextRun(data, matrix, glyphOrigin, s.fillColor); err != nil { return err }
-    s.textOperations = append(s.textOperations, TextOperation{
-        Sequence:s.nextOperationSequence,
-        Text:string(append([]byte(nil), data...)), FontName:s.font.Name,
-        Origin:glyphOrigin, Matrix:matrix, Color:s.fillColor,
-        Encoding:s.font.Encoding, EncodingSet:s.font.EncodingSet,
-        ClipPaths:cloneClipPaths(s.clipPaths),
-    })
-    s.nextOperationSequence++
-    s.textPosition = next
-    return nil
-}
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if !s.hasTextPosition {
+		return ErrNoCurrentPoint
+	}
+	if s.font.Name == "" {
+		return ErrUnsupportedFontMetrics
+	}
 
+	matrix := s.ctm.Multiply(s.font.Matrix)
+	// FontMatrix translation offsets the glyph origin but does not contribute
+	// to text advance. textPosition is already in device space.
+	matrix.TX, matrix.TY = 0, 0
+	if !finite(matrix.A, matrix.B, matrix.C, matrix.D) {
+		return ErrInvalidNumber
+	}
+
+	type textRun struct {
+		data    []byte
+		advance Point
+	}
+	runs := make([]textRun, 0, len(data))
+	var ordinary textRun
+	position := s.textPosition
+
+	flushOrdinary := func() {
+		if len(ordinary.data) == 0 {
+			return
+		}
+		runs = append(runs, ordinary)
+		ordinary = textRun{}
+	}
+
+	// Validate the complete show operand and compute every glyph advance
+	// before painting anything. This preserves Show's all-or-nothing behavior
+	// for unsupported glyphs and invalid metrics.
+	for _, code := range data {
+		advance, err := s.font.StringWidth([]byte{code})
+		if err != nil {
+			return err
+		}
+		deviceAdvance := Point{
+			X: s.ctm.A*advance.X + s.ctm.C*advance.Y,
+			Y: s.ctm.B*advance.X + s.ctm.D*advance.Y,
+		}
+		if !finite(deviceAdvance.X, deviceAdvance.Y) {
+			return ErrInvalidNumber
+		}
+
+		glyphName, ok := s.font.GlyphName(code)
+		if !ok {
+			return ErrUnsupportedFontMetrics
+		}
+		sequence, hasUnicodeSequence := GlyphNameUnicodeSequence(glyphName)
+		if hasUnicodeSequence && len(sequence) > 1 {
+			flushOrdinary()
+			runs = append(runs, textRun{data: []byte{code}, advance: deviceAdvance})
+		} else {
+			ordinary.data = append(ordinary.data, code)
+			ordinary.advance.X += deviceAdvance.X
+			ordinary.advance.Y += deviceAdvance.Y
+			if !finite(ordinary.advance.X, ordinary.advance.Y) {
+				return ErrInvalidNumber
+			}
+		}
+		position.X += deviceAdvance.X
+		position.Y += deviceAdvance.Y
+		if !finite(position.X, position.Y) {
+			return ErrInvalidNumber
+		}
+	}
+	flushOrdinary()
+
+	for _, run := range runs {
+		glyphOrigin := Point{
+			X: s.textPosition.X + s.ctm.A*s.font.Matrix.TX + s.ctm.C*s.font.Matrix.TY,
+			Y: s.textPosition.Y + s.ctm.B*s.font.Matrix.TX + s.ctm.D*s.font.Matrix.TY,
+		}
+		if !finite(glyphOrigin.X, glyphOrigin.Y) {
+			return ErrInvalidNumber
+		}
+		if err := s.drawTextRun(run.data, matrix, glyphOrigin, s.fillColor); err != nil {
+			return err
+		}
+		s.textOperations = append(s.textOperations, TextOperation{
+			Sequence: s.nextOperationSequence,
+			Text: string(append([]byte(nil), run.data...)),
+			FontName: s.font.Name,
+			Origin: glyphOrigin,
+			Matrix: matrix,
+			Color: s.fillColor,
+			Encoding: s.font.Encoding,
+			EncodingSet: s.font.EncodingSet,
+			ClipPaths: cloneClipPaths(s.clipPaths),
+		})
+		s.nextOperationSequence++
+		s.textPosition.X += run.advance.X
+		s.textPosition.Y += run.advance.Y
+	}
+	// Use the prevalidated endpoint to avoid accumulating a different result
+	// through the grouped runs.
+	s.textPosition = position
+	s.hasTextPosition = true
+	return nil
+}
 
 func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint color.RGBA) error {
 	if len(data) == 0 {
