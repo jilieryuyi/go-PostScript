@@ -1081,3 +1081,103 @@ func TestVMTypeEqualityAccessAndConversionOperators(t *testing.T) {
 		}
 	})
 }
+
+
+func TestVMSaveRestoreOperators(t *testing.T) {
+	t.Run("save returns a typed token and restore consumes it", func(t *testing.T) {
+		context, err := NewExecutionContext(8, 4, 20)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorSave(context); err != nil {
+			t.Fatal(err)
+		}
+		token, err := context.OperandStack.Peek(0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if token.Kind != object.SaveKind {
+			t.Fatalf("save result kind = %v; want savetype", token.Kind)
+		}
+		if err := operatorType(context); err != nil {
+			t.Fatal(err)
+		}
+		typeName, _ := context.OperandStack.Peek(0)
+		if typeName.Value != "savetype" {
+			t.Fatalf("type save = %v; want savetype", typeName.Value)
+		}
+		if err := operatorPop(context); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorSave(context); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorRestore(context); err != nil {
+			t.Fatalf("restore live save token: %v", err)
+		}
+		if got := context.OperandStack.Len(); got != 0 {
+			t.Fatalf("operand stack length after restore = %d; want 0", got)
+		}
+		if err := operatorRestore(context); !errors.Is(err, ErrStackUnderflow) {
+			t.Fatalf("restore without operand = %v; want stackunderflow", err)
+		}
+	})
+
+	t.Run("older restore invalidates newer save tokens", func(t *testing.T) {
+		context, _ := NewExecutionContext(8, 4, 20)
+		if err := operatorSave(context); err != nil {
+			t.Fatal(err)
+		}
+		older, _ := context.OperandStack.Peek(0)
+		if err := operatorSave(context); err != nil {
+			t.Fatal(err)
+		}
+		newer, _ := context.OperandStack.Peek(0)
+		if err := operatorPop(context); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorRestore(context); err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(newer); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorRestore(context); !errors.Is(err, ErrInvalidRestore) {
+			t.Fatalf("restore invalidated newer token = %v; want invalidrestore", err)
+		}
+		if err := context.OperandStack.Pop(); err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(older); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorRestore(context); !errors.Is(err, ErrInvalidRestore) {
+			t.Fatalf("restore reused consumed token = %v; want invalidrestore", err)
+		}
+	})
+
+	t.Run("invalid operands are preserved", func(t *testing.T) {
+		context, _ := NewExecutionContext(4, 4, 20)
+		invalid := object.Object{Kind: object.IntegerKind, Value: int64(7)}
+		if err := context.OperandStack.Push(invalid); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorRestore(context); !errors.Is(err, ErrInvalidRestore) {
+			t.Fatalf("restore integer = %v; want invalidrestore", err)
+		}
+		got, _ := context.OperandStack.Peek(0)
+		if got != invalid {
+			t.Fatalf("restore changed invalid operand: got %#v want %#v", got, invalid)
+		}
+	})
+
+	t.Run("save stack overflow does not create a token", func(t *testing.T) {
+		context, _ := NewExecutionContext(0, 4, 20)
+		if err := operatorSave(context); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("save with full stack = %v; want stackoverflow", err)
+		}
+		if context.saveState != nil && len(context.saveState.tokens) != 0 {
+			t.Fatalf("failed save registered %d tokens", len(context.saveState.tokens))
+		}
+	})
+}

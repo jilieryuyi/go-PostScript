@@ -1,3 +1,11 @@
+## Increment 4146 — unblock common PS/EPS save/restore prologs
+
+- Fixed the reported `undefined name: save` execution failure by registering the standard `save` and `restore` operators.
+- Added an explicit save object type (`SaveKind`) and `savetype` behavior.
+- Implemented per-execution-context token validity and nested restore invalidation; invalid operands, stale tokens, foreign tokens, underflow, and stack overflow are covered by focused VM tests.
+- VM allocation and dictionary rollback remain unimplemented and are explicitly tracked as `PARTIAL`; no full PostScript VM save/restore conformance is claimed.
+- Validation not run in this GitHub-only environment. Run gofmt and the focused VM + Dore-tree tests before the full suite.
+
 ## Increment 4145 — verify multi-page PS delivery across all four backends
 
 - Added the repository-authored `testdata/postscript/multipage.ps` fixture: two 40×30-point pages with distinct vector fill colors and explicit `showpage` boundaries. It is an integration fixture, not counted as an external corpus document.

@@ -28,6 +28,7 @@
 | String | string, length, get, put, getinterval, putinterval, copy, anchorsearch, search, token | 1 | operators/string | not-started |
 | Control | exec, if, ifelse, for, repeat, loop, exit, stop, stopped, countexecstack, execstack | 1 | operators/control | not-started |
 | Type / Access | type, cvx, cvlit, xcheck, executeonly, noaccess, readonly, rcheck, wcheck | 1 | operators/type | not-started |
+| VM Save / Restore | save, restore | 1 | vm | implemented (PARTIAL) | Save tokens have savetype and nested invalidation checks; restore does not yet roll back VM heap allocations or dictionary mutations. |
 | File / Stream | file, closefile, read, readhexstring, readline, write, writestring, flush, flushfile, status | 1 | operators/file | not-started |
 | Graphics State | gsave, grestore, initgraphics, setlinewidth, setlinecap, setlinejoin, setmiterlimit, setdash, setgray, setrgbcolor | 1 | operators/graphics | not-started |
 | Path / Painting | newpath, moveto, rmoveto, lineto, rlineto, curveto, closepath, stroke, fill, eofill, clip, eoclip, rectfill, rectstroke | 1 | operators/graphics | not-started |
@@ -752,3 +753,13 @@ This is a bounded single-byte text-placement implementation, not complete PostSc
 | `ashow` | 1 | Text / Font | implemented (semantic correction) | Applies `(ax, ay)` after every character, including the final character; glyph origins and final text position are covered by graphics/VM regression cases. | Run focused and full tests on exact HEAD; complete broader font encoding and PLRM error behavior before tested/conformant. |
 
 The preceding user-reported full-suite pass applies to Increment 3938, before this correction.
+
+
+## Increment 4146 — rendering-oriented VM save/restore
+
+- Registered `save` and `restore` so common PS/EPS prologs using VM save points can execute instead of failing with `undefined`.
+- Added a dedicated `SaveKind` runtime object and `savetype` result from `type`.
+- Save tokens are scoped to one execution context; restoring an older live token invalidates it and all newer tokens. Invalid, stale, foreign, or non-save operands return `invalidrestore` without consuming the operand.
+- This is intentionally `PARTIAL`: token lifetime is modeled, but VM heap and dictionary rollback are not implemented. It is sufficient for rendering prologs that use save/restore as allocation guards and do not depend on rollback side effects; it is not a claim of full PLRM save semantics.
+- Added VM regression tests for type, nested token invalidation, invalid operands, underflow, and stack overflow.
+- Validation: code prepared against main head `fdee616a34dfce707eecb7bc17f71b682061cc67`; this GitHub editing session cannot execute Go tests or gofmt. Run `gofmt -w object/object.go vm/vm.go vm/operator.go vm/coverage_operators_test.go`, then `go test ./vm -run '^TestVMSaveRestoreOperators$' -count=1` and the reported Dore-tree regression before full `go test ./... -json -timeout=300s`.
