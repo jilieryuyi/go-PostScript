@@ -129,3 +129,17 @@ func TestBuildPDFXrefOffsetsPointToObjects(t *testing.T) {
 	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\n%d", &offset); err != nil { t.Fatal(err) }
 	if offset < 0 || offset >= len(pdf) || !bytes.HasPrefix(pdf[offset:], []byte("xref\n")) { t.Fatalf("startxref offset %d does not point to xref", offset) }
 }
+
+func TestRenderPDFTransformsStrokeWidthWithNonUniformPageScale(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 10 20 30 40
+2 setlinewidth 0 0 1 setrgbcolor newpath 12 30 moveto 28 30 lineto stroke
+`)
+	var output bytes.Buffer
+	_, err := RenderPDF(source, &output, Options{Width: 40, Height: 10})
+	if err != nil { t.Fatal(err) }
+	pdf := output.String()
+	for _, fragment := range []string{"0.500000 0 0 -2.000000 0 20.000000 cm", "2.000000 w", "12.000000 5.500000 m", "28.000000 5.500000 l"} {
+		if !strings.Contains(pdf, fragment) { t.Errorf("PDF missing %q", fragment) }
+	}
+}
