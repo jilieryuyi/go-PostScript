@@ -153,12 +153,99 @@ func validatePDFImageResources(images []pdfImageResource) error {
 	return nil
 }
 
+// pdfContentTokens returns syntax tokens from a PDF content stream while
+// excluding comments, literal strings, and hexadecimal strings. Resource
+// validators must not mistake operator-like text inside those constructs for
+// executable PDF operators.
+func pdfContentTokens(content []byte) []string {
+	isWhiteSpace := func(value byte) bool {
+		return value == 0 || value == '\\t' || value == '\\n' || value == '\\f' || value == '\\r' || value == ' '
+	}
+	isDelimiter := func(value byte) bool {
+		switch value {
+		case '(', ')', '<', '>', '[', ']', '{', '}', '/', '%':
+			return true
+		default:
+			return false
+		}
+	}
+	tokens := make([]string, 0, len(content)/4)
+	for index := 0; index < len(content); {
+		value := content[index]
+		if isWhiteSpace(value) || value == '[' || value == ']' || value == '{' || value == '}' {
+			index++
+			continue
+		}
+		if value == '%' {
+			for index < len(content) && content[index] != '\\n' && content[index] != '\\r' {
+				index++
+			}
+			continue
+		}
+		if value == '(' {
+			depth := 1
+			index++
+			for index < len(content) && depth > 0 {
+				if content[index] == '\\\\' {
+					index += 2
+					continue
+				}
+				if content[index] == '(' {
+					depth++
+				} else if content[index] == ')' {
+					depth--
+				}
+				index++
+			}
+			continue
+		}
+		if value == '<' {
+			if index+1 < len(content) && content[index+1] == '<' {
+				index += 2
+				continue
+			}
+			index++
+			for index < len(content) && content[index] != '>' {
+				index++
+			}
+			if index < len(content) {
+				index++
+			}
+			continue
+		}
+		if value == '>' {
+			index++
+			if index < len(content) && content[index] == '>' {
+				index++
+			}
+			continue
+		}
+		tokenStart := index
+		if value == '/' {
+			index++
+			for index < len(content) && !isWhiteSpace(content[index]) && !isDelimiter(content[index]) {
+				index++
+			}
+		} else {
+			for index < len(content) && !isWhiteSpace(content[index]) && !isDelimiter(content[index]) {
+				index++
+			}
+		}
+		if tokenStart < index {
+			tokens = append(tokens, string(content[tokenStart:index]))
+		} else {
+			index++
+		}
+	}
+	return tokens
+}
+
 func validatePDFImageReferences(content []byte, images []pdfImageResource) error {
 	imageNames := make(map[string]struct{}, len(images))
 	for _, image := range images {
 		imageNames[image.Name] = struct{}{}
 	}
-	tokens := strings.Fields(string(content))
+	tokens := pdfContentTokens(content)
 	for index, token := range tokens {
 		if token != "Do" {
 			continue
@@ -185,7 +272,7 @@ func validatePDFFontReferences(content []byte, fonts map[string]pdfFontResource)
 	for name := range fonts {
 		fontNames[name] = struct{}{}
 	}
-	tokens := strings.Fields(string(content))
+	tokens := pdfContentTokens(content)
 	for index, token := range tokens {
 		if token != "Tf" {
 			continue
