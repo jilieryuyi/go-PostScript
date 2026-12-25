@@ -1,3 +1,10 @@
+## Increment 3974 — Core 14 accented metric matrix (2026-12-26)
+
+- User reported `go test ./... -json -timeout=300s` passed after Increment 3973, validating the previous accented-glyph implementation.
+- Added `TestCore14AccentedGlyphMetricsMatchBaseGlyphs` to `graphics/state_test.go`. It checks every explicit accented glyph mapping against its base-letter AFM advance across all twelve Core 14 font faces (Courier, Helvetica, Times and their bold/italic variants).
+- This is a regression-only increment; production code is unchanged.
+- **Validation pending:** the user's reported pass predates this new table-driven test. The GitHub integration can update repository files but does not expose a local Go test runner, so no fresh test result is claimed.
+
 ## Increment 3973 — accented Latin Core 14 metrics (2026-12-26)
 
 - User reported `go test ./... -json -timeout=300s` passed after Increment 3972, validating the previous exact Unicode fallback advance assertion.
