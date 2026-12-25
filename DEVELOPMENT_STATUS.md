@@ -1,3 +1,10 @@
+## Increment 4029 — SVG dash assertion coordinate correction (2026-12-26)
+
+- User reported one failure in `TestVectorBackendsPreserveStrokeDashAcrossShowPage`.
+- Diagnosis: SVG output correctly inverted the PostScript Y coordinates for its downward-positive viewBox. The test expected source-space Y values, causing a false failure despite correct dash segments on both pages.
+- Updated the SVG assertions to expect Y=4 for the first source stroke at Y=8, and Y=8 for the second source stroke at Y=4. PDF source-space assertions remain unchanged.
+- The corrected test has not been executed in a Go-enabled environment; no post-fix pass is claimed.
+
 ## Increment 4028 — gsave/grestore stroke-parameter restoration (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the preceding main revision.
