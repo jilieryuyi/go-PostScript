@@ -1704,3 +1704,15 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run both focused failing subtests and the full suite on the new main HEAD.
 - **Status: TWO TEST FIXTURES CORRECTED; VALIDATION PENDING.**
 - **Commits:** `9db8e41e11271332b5b57e4b0872d4d3384c47cc`, `3edafdcae2636bcf616416aac91a31e518a0facd`.
+
+
+## Increment 3837 — page bounds to raster pixel dimensions (2026-12-25)
+
+- [x] Add a reusable Info.RasterDimensions calculation to bridge parsed PS/EPS page geometry and future raster backends.
+- [x] Support explicit DPI (default 72), explicit width and height, and single-dimension overrides that preserve aspect ratio.
+- [x] Reject negative/non-finite resolution, negative dimensions, missing bounds when dimensions must be inferred, degenerate page geometry, and pixel-dimension overflow.
+- [x] Add grouped document-package tests for default/high DPI, exact dimensions, aspect-ratio preservation, invalid inputs, missing bounds, degenerate geometry, and overflow.
+- [ ] Run gofmt, go test ./document, and go test ./... -json -timeout=300s on the updated main revision. The user's reported full-suite pass applies to the revision before this increment; no local Go execution is available through the GitHub-only session.
+- [ ] Connect this geometry helper to the first shared raster surface and PNG backend.
+- **Status: IMPLEMENTED IN SOURCE/TESTS; RUNTIME VALIDATION PENDING.** This is conversion infrastructure only; PNG/JPEG/PDF/SVG remain TODO.
+- **Commits:** 9f9f21f37c1d5f34fd6571fb404604b38e3a4b75, adc6a14e4c05a9acd1f8e7fca04bc1922992f295, 0963f2bf9761ebb6b65d1a1c88427e4cad519388.
