@@ -2292,3 +2292,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add graphics and interpreter tests for scaled Courier widths, empty strings, Courier variants, unsupported font metrics, and operand-stack preservation on errors.
 - [ ] Run gofmt, focused graphics/VM tests, and the full test suite on this exact main revision.
 - **Status: IMPLEMENTED FOR COURIER / OTHER STANDARD FONT METRICS PENDING / RUNTIME VALIDATION PENDING.**
+
+
+## Increment 3893 — setcmykcolor validation precedence
+
+- [x] Validate all four finite numeric operands and their inclusive [0,1] colorant ranges before requiring an attached graphics state.
+- [x] Preserve PostScript `rangecheck` precedence for out-of-range colorants in partially configured execution contexts.
+- [x] Preserve all four operands on typecheck, rangecheck, and graphics-state errors.
+- [x] Add focused regression tests for rangecheck-before-state ordering and valid operands without a graphics state.
+- [ ] Run gofmt, focused VM tests, and the full test suite on this exact main revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.**
