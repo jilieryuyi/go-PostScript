@@ -1,3 +1,11 @@
+## Increment 4178 — verify per-page PDF content stream isolation
+
+- Strengthen the existing multi-page PS integration test rather than creating another test file.
+- Follow each PDF page object's `/Contents` reference and inspect its uncompressed stream; require the first page to contain only its red paint and the second page to contain only its blue paint.
+- This closes a gap in the former aggregate assertion, which only counted color operators across the entire PDF and could miss a broken page-to-content reference or cross-page paint leakage.
+- Validation: user reports `go test ./... -json -timeout=300s` passed on the preceding revision (Increment 4177). This new test change was committed through GitHub and has not yet been executed locally; run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderMultiPagePSAcrossBackends -count=1 -v`, then the full suite.
+- Next: extend multi-page output coverage to per-page DSC geometry and differing page extents; determine the appropriate document/render API before changing page sizing semantics.
+
 ## Increment 4176 — verify non-zero-origin EPS vector geometry
 
 - Reuse the repository's public-domain EPS fixture to create a 100×50-point page with lower-left origin (10,20) and a diagonal stroke from the lower-left to upper-right corner.
