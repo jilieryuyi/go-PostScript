@@ -15652,3 +15652,11 @@ The initial inventory note overstated the object package production-file count. 
 - Updated the plan and status with a measured, ordered work sequence: VM operator families first, then VM execution/state/error paths, then Object; preserve existing test-file grouping; fuzz only after all four packages reach exactly 100.0%.
 - No Go tests, coverage regeneration, or fuzz campaigns were executed in this runtime; GitHub source/API access does not provide a Go shell or executable checkout. No Go source/test edits were made. CI ignored.
 - **Outcome:** exact retained-profile baseline established; next implementation step remains blocked on a runnable source checkout/archive.
+
+
+### Increment 3802-A — function hotspot mapping
+- Mapped each zero-count profile block to its enclosing source function using the current `main` source.
+- VM leading hotspots: `NewStandardOperatorRegistryWithError` (109 uncovered statements), `ExecuteWithOptions` (64), `operatorFor` (14), `operatorReadLine` (13), binary-object scanning/equality/hex-string/string readers (12 each), and `InitializeDictionaries` (12).
+- Object leading hotspots: `equalDictionaryKey` (6), `convertNode` (5), `validateDictionaryKey` / `BytesAvailable` (3 each).
+- Refined the next VM batch to registry construction and execution-option/error handling, then file/string/binary readers and equality/dictionary initialization. Test additions remain constrained to existing consolidated files.
+- Static source/profile mapping only; no Go test, coverage rerun, or fuzz campaign executed.
