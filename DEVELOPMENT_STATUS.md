@@ -506,3 +506,10 @@
 - Added a procedure-backed planar colorimage true 3 EPS fixture and exercised PNG, JPEG, SVG, and PDF.
 - PNG and SVG embedded PNG samples are checked pixel-for-pixel; JPEG dimensions and aggregate RGB channel content are checked; PDF DeviceRGB image stream is decompressed and compared against exact RGB bytes.
 - User-reported baseline before this increment: go test ./... -json -timeout=300s passed. Increment 3927 requires gofmt and post-change focused/full test execution.
+
+
+## Increment 3928 — packed planar RGB multi-row backend coverage (2026-12-25)
+
+- Added end-to-end 1/2/4-bit planar RGB EPS fixtures with three pixels per row and two rows to exercise independent component scanline alignment.
+- PNG and SVG embedded image pixels are checked exactly; JPEG output dimensions are checked; PDF DeviceRGB data is decompressed and compared byte-for-byte against expected interleaved RGB samples.
+- User-reported baseline before this increment: go test ./... -json -timeout=300s passed. Increment 3928 requires gofmt and focused/full Go test runs.
