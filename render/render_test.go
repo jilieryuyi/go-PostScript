@@ -2103,7 +2103,7 @@ func TestPDFVectorAndTextPaintPreserveAlphaGraphicsStates(t *testing.T) {
 func TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts(t *testing.T) {
 	got := pdfAlphaKeys([]byte("/GS255 gs /GS000 gs /GS255 gs /GS256 gs /GS12 gs /GSabc gs"))
 	want := []uint8{0, 255}
-	if !reflect.DeepEqual(got, want) {
+	if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
 		t.Fatalf("pdfAlphaKeys() = %v, want %v", got, want)
 	}
 }
