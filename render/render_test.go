@@ -507,16 +507,13 @@ showpage
 		}
 	}
 
-	pdfInfo, err := RenderPDF(source, new(bytes.Buffer), Options{})
+	var pdf bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdf, Options{})
 	if err != nil {
 		t.Fatalf("RenderPDF preserving dash pattern: %v", err)
 	}
 	if pdfInfo.Pages != 2 {
 		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
-	}
-	var pdf bytes.Buffer
-	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
-		t.Fatalf("RenderPDF preserving dash pattern: %v", err)
 	}
 	pdfSource := pdf.String()
 	for _, y := range []string{"8.000000", "4.000000"} {
