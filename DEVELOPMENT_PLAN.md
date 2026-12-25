@@ -3213,3 +3213,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Removed only that unmatched operator. The test verifies per-page embedded image resources and pixel contents; it does not need to alter graphics state, and `showpage` already separates page paint output.
 - No production code changed.
 - **Validation:** pending Go test execution on this commit.
+
+
+## Increment 3991 — multi-page PDF image clipping isolation regression
+
+- Added `TestRenderPDFKeepsImageClippingPageLocalAcrossShowPage` to the existing render test file.
+- The test renders two pages with distinct image clipping geometries, using balanced `gsave`/`grestore` scopes. It inspects each page's PDF content stream to require its own clipping operator and image draw, and verifies that the first page's clip geometry is absent from the second page and vice versa.
+- This extends the existing PDF multi-page image-resource test: resource isolation and clipping isolation are now checked separately.
+- Production code unchanged; no behavior change was assumed without a failing regression.
+- **Validation:** pending execution of the focused test and full suite on this commit.
