@@ -246,7 +246,8 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 		if !ok {
 			return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to .notdef", ErrUnsupportedFontMetrics, f.Name, code)
 		}
-		glyphCode, ok := rasterGlyphCode(glyphName)
+		glyphCode := glyphMetricCode(glyphName)
+		ok := glyphCode != 0
 		if !ok {
 			return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to unsupported glyph %q", ErrUnsupportedFontMetrics, f.Name, code, glyphName)
 		}
