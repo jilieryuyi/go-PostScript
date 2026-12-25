@@ -1,3 +1,10 @@
+## Increment 4111 follow-up — make PDF stream-length regressions object-specific
+
+- Corrected the stream-length negative tests to mutate the /Length entry inside the exact object selected by its recorded offset, preserving object sizes and all subsequent offsets.
+- This prevents a replacement from silently targeting another stream or missing its intended fixture. The content, ToUnicode, image, and soft-mask cases now each assert that their target object contains the expected original length before mutation.
+- Fixed the earlier content/CMap mutation approach, which had encoded newline escapes as literal backslash sequences and therefore did not reliably exercise those streams.
+- Validation: correction committed to main; Go tests were not executable through the available GitHub editing tools. Re-run go test ./... -json -timeout=300s on the updated checkout.
+
 ## Increment 4111 — validate page content and ToUnicode stream lengths
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4110.
