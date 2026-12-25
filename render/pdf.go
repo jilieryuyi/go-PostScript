@@ -365,6 +365,32 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) {
 		return ErrInvalidOptions
 	}
+	// Match complete PDF token sequences rather than dictionary text prefixes.
+	// This prevents values such as /Fontish or /CatalogExtra from satisfying
+	// checks for /Font or /Catalog.
+	isPDFDelimiter := func(value byte) bool {
+		return value == 0 || value == ' ' || value == '\\t' || value == '\\r' || value == '\\n' ||
+			value == '(' || value == ')' || value == '<' || value == '>' ||
+			value == '[' || value == ']' || value == '{' || value == '}' ||
+			value == '/' || value == '%'
+	}
+	containsPDFTokens := func(body, expected []byte) bool {
+		for searchFrom := 0; searchFrom <= len(body)-len(expected); {
+			index := bytes.Index(body[searchFrom:], expected)
+			if index < 0 {
+				return false
+			}
+			index += searchFrom
+			end := index + len(expected)
+			leftBoundary := index == 0 || isPDFDelimiter(body[index-1])
+			rightBoundary := end == len(body) || isPDFDelimiter(body[end])
+			if leftBoundary && rightBoundary {
+				return true
+			}
+			searchFrom = index + 1
+		}
+		return false
+	}
 	validateStreamLength := func(body []byte) error {
 		lengthMarker := []byte("/Length ")
 		lengthIndex := bytes.Index(body, lengthMarker)
@@ -435,30 +461,30 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		return body, nil
 	}
 	catalog, err := objectBody(1)
-	if err != nil || !bytes.Contains(catalog, []byte("/Type /Catalog")) || !bytes.Contains(catalog, []byte("/Pages 2 0 R")) {
+	if err != nil || !containsPDFTokens(catalog, []byte("/Type /Catalog")) || !containsPDFTokens(catalog, []byte("/Pages 2 0 R")) {
 		return ErrInvalidOptions
 	}
 	pageTree, err := objectBody(2)
-	if err != nil || !bytes.Contains(pageTree, []byte("/Type /Pages")) {
+	if err != nil || !containsPDFTokens(pageTree, []byte("/Type /Pages")) {
 		return ErrInvalidOptions
 	}
 	for _, page := range resources {
 		body, err := objectBody(page.pageObject)
-		if err != nil || !bytes.Contains(body, []byte("/Type /Page")) || !bytes.Contains(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
+		if err != nil || !containsPDFTokens(body, []byte("/Type /Page")) || !containsPDFTokens(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
 			return ErrInvalidOptions
 		}
 		for _, font := range page.fonts {
-			if !bytes.Contains(body, []byte(fmt.Sprintf("/%s %d 0 R", font.name, font.object))) {
+			if !containsPDFTokens(body, []byte(fmt.Sprintf("/%s %d 0 R", font.name, font.object))) {
 				return ErrInvalidOptions
 			}
 		}
 		for _, alpha := range page.alphas {
-			if !bytes.Contains(body, []byte(fmt.Sprintf("/GS%03d %d 0 R", alpha.value, alpha.object))) {
+			if !containsPDFTokens(body, []byte(fmt.Sprintf("/GS%03d %d 0 R", alpha.value, alpha.object))) {
 				return ErrInvalidOptions
 			}
 		}
 		for _, image := range page.images {
-			if !bytes.Contains(body, []byte(fmt.Sprintf("/%s %d 0 R", image.Name, image.ObjectNumber))) {
+			if !containsPDFTokens(body, []byte(fmt.Sprintf("/%s %d 0 R", image.Name, image.ObjectNumber))) {
 				return ErrInvalidOptions
 			}
 		}
@@ -468,11 +494,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		for _, font := range page.fonts {
 			fontBody, err := objectBody(font.object)
-			if err != nil || !bytes.Contains(fontBody, []byte("/Type /Font")) {
+			if err != nil || !containsPDFTokens(fontBody, []byte("/Type /Font")) {
 				return ErrInvalidOptions
 			}
 			if font.toUnicodeObject != 0 {
-				if !bytes.Contains(fontBody, []byte(fmt.Sprintf("/ToUnicode %d 0 R", font.toUnicodeObject))) {
+				if !containsPDFTokens(fontBody, []byte(fmt.Sprintf("/ToUnicode %d 0 R", font.toUnicodeObject))) {
 					return ErrInvalidOptions
 				}
 				cmap, err := objectBody(font.toUnicodeObject)
@@ -483,7 +509,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		for _, alpha := range page.alphas {
 			body, err := objectBody(alpha.object)
-			if err != nil || !bytes.Contains(body, []byte("/Type /ExtGState")) {
+			if err != nil || !containsPDFTokens(body, []byte("/Type /ExtGState")) {
 				return ErrInvalidOptions
 			}
 		}
@@ -494,26 +520,26 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				colorSpace = "/DeviceGray"
 			}
 			if err != nil ||
-				!bytes.Contains(body, []byte("/Type /XObject")) ||
-				!bytes.Contains(body, []byte("/Subtype /Image")) ||
-				!bytes.Contains(body, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height))) ||
-				!bytes.Contains(body, []byte("/ColorSpace "+colorSpace)) ||
-				!bytes.Contains(body, []byte("/BitsPerComponent 8")) ||
-				!bytes.Contains(body, []byte("/Filter /FlateDecode")) ||
+				!containsPDFTokens(body, []byte("/Type /XObject")) ||
+				!containsPDFTokens(body, []byte("/Subtype /Image")) ||
+				!containsPDFTokens(body, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height))) ||
+				!containsPDFTokens(body, []byte("/ColorSpace "+colorSpace)) ||
+				!containsPDFTokens(body, []byte("/BitsPerComponent 8")) ||
+				!containsPDFTokens(body, []byte("/Filter /FlateDecode")) ||
 				validateStreamLength(body) != nil {
 				return ErrInvalidOptions
 			}
 			if image.SoftMaskObjectNumber != 0 {
-				if !bytes.Contains(body, []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))) {
+				if !containsPDFTokens(body, []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))) {
 					return ErrInvalidOptions
 				}
 				mask, err := objectBody(image.SoftMaskObjectNumber)
 				if err != nil ||
-					!bytes.Contains(mask, []byte("/Subtype /Image")) ||
-					!bytes.Contains(mask, []byte("/ColorSpace /DeviceGray")) ||
-					!bytes.Contains(mask, []byte("/BitsPerComponent 8")) ||
-					!bytes.Contains(mask, []byte("/Filter /FlateDecode")) ||
-					!bytes.Contains(mask, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height))) ||
+					!containsPDFTokens(mask, []byte("/Subtype /Image")) ||
+					!containsPDFTokens(mask, []byte("/ColorSpace /DeviceGray")) ||
+					!containsPDFTokens(mask, []byte("/BitsPerComponent 8")) ||
+					!containsPDFTokens(mask, []byte("/Filter /FlateDecode")) ||
+					!containsPDFTokens(mask, []byte(fmt.Sprintf("/Width %d /Height %d", image.Width, image.Height))) ||
 					validateStreamLength(mask) != nil {
 					return ErrInvalidOptions
 				}
