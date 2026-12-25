@@ -3,10 +3,12 @@
 - Extend PDF image resources to carry either one-channel grayscale samples or three-channel RGB samples, with the source color space retained explicitly.
 - Preserve grayscale samples as `/DeviceGray` streams rather than expanding them into `/DeviceRGB`; keep RGB and neutral-gray RGB images as separate resources.
 - Include color-space identity in image resource fingerprints so equal-looking gray and RGB payloads cannot be incorrectly deduplicated.
-- Apply the same color-space-aware stream serialization to vector PDF image resources and the shared PDF image-resource writer; preserve alpha soft masks as independent DeviceGray XObjects.
-- Add a PDF regression that builds grayscale and neutral-RGB image resources, checks their independent sample payloads, builds a PDF, and inflates both streams to verify channel counts and values.
-- Validation: source and test changes are committed, but no Go runtime is available through the GitHub editing tools in this session. The user's prior full-suite pass predates this increment; `gofmt`, focused render tests, and `go test ./... -json -timeout=300s` remain to be run in a Go-enabled checkout. CI is not being used as a gate.
-- Next: exercise DeviceGray preservation through the complete PS `image` execution-to-PDF path (not only constructed display-list events), then validate soft-mask combinations and page-local resource allocation.
+- Apply color-space-aware stream serialization to both vector PDF image resources and the shared PDF image-resource writer; alpha soft masks remain independent DeviceGray XObjects.
+- Add `TestPDFPreservesDeviceGrayImageSamples` to verify distinct grayscale/RGB resource identity, exact channel payloads, PDF stream serialization, and decompressed sample values.
+- Update the existing public `TestRenderEPSAsymmetricImageMatrixAcrossBackends` regression to verify the actual PostScript `image` operator reaches PDF as a one-channel DeviceGray XObject with exact samples `[10 80 160 240]`, while opaque input creates no soft mask.
+- Validation: implementation and regressions are committed. No Go runtime is available through the GitHub editing tools in this session; the user's prior full-suite pass predates this increment. Run `gofmt`, focused render tests, and `go test ./... -json -timeout=300s` in a Go-enabled checkout. CI is not being used as a gate.
+- Commits: `f9de8a7` (PDF implementation), `6eea7fa` (resource regression), `85584ea` (public PS-to-PDF regression), `c6fc3ea` (plan update).
+- Next: verify color-space-aware deduplication and PDF soft-mask/page-local resource allocation for mixed grayscale, RGB, and imagemask operations; then continue PDF font/image fidelity and SVG/raster parity.
 
 ## Increment 4067 — retain source image color-space metadata
 
