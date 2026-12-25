@@ -1411,7 +1411,11 @@ func newDashMetric(m Matrix) dashMetric {
 	metric:=dashMetric{scale:scale}
 	if !finite(scale)||scale==0 { return metric }
 	metric.a,metric.b,metric.c,metric.d=m.A/scale,m.B/scale,m.C/scale,m.D/scale
-	metric.det=metric.a*metric.d-metric.b*metric.c
+	// Recover the low product bits lost when two nearly equal products
+	// are subtracted. The FMA residuals retain a nonzero determinant even
+	// when both rounded products are identical.
+	bc := metric.b * metric.c
+	metric.det = math.FMA(metric.a, metric.d, -bc) + math.FMA(-metric.b, metric.c, bc)
 	metric.valid=finite(metric.det)&&metric.det!=0
 	return metric
 }
