@@ -798,8 +798,17 @@ func TestRenderEPSPlanarColorImageProcedureChunksAcrossBackends(t *testing.T) {
 			if closeErr != nil {
 				t.Fatalf("close PDF RGB stream: %v", closeErr)
 			}
-			if !bytes.Equal(pdfRGB, wantRGB) {
-				t.Fatalf("PDF RGB samples = %v; want %v", pdfRGB, wantRGB)
+			// PDF image XObject samples retain PostScript image-space row
+			// order. The page content matrix performs the Y-axis conversion,
+			// so compare the stream against rows in reverse raster order.
+			var wantPDFRGB []byte
+			for y := len(test.want) - 1; y >= 0; y-- {
+				for _, want := range test.want[y] {
+					wantPDFRGB = append(wantPDFRGB, want.R, want.G, want.B)
+				}
+			}
+			if !bytes.Equal(pdfRGB, wantPDFRGB) {
+				t.Fatalf("PDF RGB samples = %v; want image-space samples %v", pdfRGB, wantPDFRGB)
 			}
 		})
 	}
@@ -855,14 +864,12 @@ func TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends(t *testing.T) {
 			if decodedPNG.Bounds().Dx() != 3 || decodedPNG.Bounds().Dy() != 2 {
 				t.Fatalf("PNG bounds = %v; want 3x2", decodedPNG.Bounds())
 			}
-			var wantRGB []byte
 			for y, row := range test.want {
 				for x, want := range row {
 					got := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA)
 					if got != want {
 						t.Fatalf("PNG pixel (%d,%d) = %+v; want %+v", x, y, got, want)
 					}
-					wantRGB = append(wantRGB, want.R, want.G, want.B)
 				}
 			}
 
