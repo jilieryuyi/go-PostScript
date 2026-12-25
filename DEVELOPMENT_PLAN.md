@@ -3526,3 +3526,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Keep the translated origin assertion and the independent PDF Tm assertion unchanged.
 - Validation: this is a test-only expectation correction based on the exact user-provided failure output. Run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsPreserveFontMatrixTranslation -count=1, go test ./render -run TestRenderSVGPagesKeepsCustomFontEncodingPageLocal -count=1, then go test ./... -json -timeout=300s.
 - Next: validate both new vector regression tests and continue checking font dictionary cloning/Encoding isolation.
+
+## Increment 3999 — make SVG FontMatrix regression assertion numeric
+
+- The user again reports TestRenderVectorBackendsPreserveFontMatrixTranslation failing, while the emitted SVG shown in the failure contains the intended positive Y scale and translated origin: (0.01, 0, 0, 0.01, 10.02, 79.97).
+- Replace the brittle full-string transform match with extraction and numeric parsing of the six SVG matrix coefficients. Compare each coefficient with a 1e-6 tolerance, so harmless serialization details such as negative zero do not affect the regression test.
+- Preserve the intended geometry check: positive 0.01 Y scale and translation (10.02, 79.97). PDF Tm and text-byte assertions remain unchanged.
+- Validation: this change is committed but not run in the GitHub editing environment. Ensure the local checkout includes commit da1a255bba491a91b1a31d2bc3b933f1e7661125; then run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsPreserveFontMatrixTranslation -count=1, and go test ./... -json -timeout=300s.
+- Next: after the FontMatrix test is green, resume the findfont/copy/scalefont Encoding isolation audit.
