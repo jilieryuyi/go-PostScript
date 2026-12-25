@@ -12735,8 +12735,8 @@ func TestStandardOperatorRegistryCheckedConstructionAndBootstrapRejections(t *te
 	if err != nil {
 		t.Fatalf("NewStandardOperatorRegistryWithError: %v", err)
 	}
-	if got := len(registry.Names()); got != 109 {
-		t.Fatalf("standard registry operator count = %d, want 109", got)
+	if got := len(registry.Names()); got != 117 {
+		t.Fatalf("standard registry operator count = %d, want 117", got)
 	}
 	for _, name := range []string{
 		"dup", "add", "dict", "def", "load", "store", "systemdict",
