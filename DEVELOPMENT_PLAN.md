@@ -4899,3 +4899,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: 830252db80f9be68c37d82cf255945bc7e233563 (initial anchored check) and d0062f1b7f718f1f2950bfe3eb3953e57f619b7b (remove premature keyword search so arbitrary payload bytes are supported).
 - Validation: re-fetched render/pdf.go from main and inspected the final validator implementation. This environment cannot execute Go tests or gofmt; the focused regression and full suite remain unverified. Run gofmt -w render/pdf.go, go test ./render -run TestValidatePDFResourceObjectTypes -count=1, then go test ./... -json -timeout=300s.
 - Next: verify the repeated failing case against this exact main revision. If it still fails, capture local git rev-parse HEAD and the validator source around validateStreamLength to distinguish stale execution from a new defect; if it passes, continue PDF stream/object-boundary tests.
+## Increment 4092 — preserve existing raster-page stream serialization
+
+- The first full-suite run after anchoring stream termination exposed three regressions in raster-page PDF generation: content streams emitted by writeContentStream place endstream directly at /Length because the content payload already ends in an EOL, unlike the shared stream writers that append a separate EOL.
+- Updated validateStreamLength to accept either an explicit LF/CRLF delimiter after the declared payload, or a direct endstream token only when a non-empty declared payload itself ends in CR or LF. The latter preserves the existing raster writer format while keeping the empty soft-mask /Length 0 -> 1 case invalid.
+- This keeps the /Length position authoritative and does not resume searching for endstream within arbitrary payload bytes.
+- Commit: 3f22a2d6ae403f319ac9055bee49ae845a83db49.
+- Validation: inspected the failing raster writer at render/pdf.go writeContentStream and confirmed its payload is emitted without an additional delimiter. Go tests and gofmt remain unexecuted in this environment; rerun the three raster regressions, TestValidatePDFResourceObjectTypes, then the full suite.
+- Next: confirm both raster serialization compatibility and the original soft-mask mismatch regression before proceeding with further PDF boundary hardening.
