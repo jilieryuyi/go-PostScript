@@ -86,9 +86,11 @@ type pdfVectorPage struct {
 }
 
 type pdfFontReference struct {
-	name             string
-	object           int
-	toUnicodeObject  int
+	name                string
+	object              int
+	toUnicodeObject     int
+	serializationKey    string
+	toUnicodeDigest     [32]byte
 }
 
 type pdfAlphaReference struct {
@@ -191,6 +193,8 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	)
 	owners := make([]byte, objectCount+1)
 	fontToUnicode := make(map[int]int)
+	fontSerializationKeys := make(map[int]string)
+	toUnicodeDigests := make(map[int][32]byte)
 	alphaValues := make(map[int]uint8)
 	sharedImageResources := make(map[int]pdfImageResource)
 	sharedSoftMasks := make(map[int]pdfImageResource)
@@ -231,6 +235,22 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 				}
 			} else {
 				fontToUnicode[font.object] = font.toUnicodeObject
+			}
+			if existing, ok := fontSerializationKeys[font.object]; ok {
+				if existing != font.serializationKey {
+					return ErrInvalidOptions
+				}
+			} else {
+				fontSerializationKeys[font.object] = font.serializationKey
+			}
+			if font.toUnicodeObject != 0 {
+				if existing, ok := toUnicodeDigests[font.toUnicodeObject]; ok {
+					if existing != font.toUnicodeDigest {
+						return ErrInvalidOptions
+					}
+				} else {
+					toUnicodeDigests[font.toUnicodeObject] = font.toUnicodeDigest
+				}
 			}
 			if font.toUnicodeObject != 0 {
 				if err := markShared(font.toUnicodeObject, pdfObjectToUnicode); err != nil {
@@ -631,9 +651,8 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			if existing, ok := sharedFonts[key]; ok {
 				font.ToUnicodeObjectNumber = existing.toUnicodeObject
 				pageFonts[name] = font
-				resources[pageIndex].fonts = append(resources[pageIndex].fonts, pdfFontReference{
-					name: name, object: existing.object, toUnicodeObject: existing.toUnicodeObject,
-				})
+				resources[pageIndex].fonts = append(resources[pageIndex].fonts, existing)
+				resources[pageIndex].fonts[len(resources[pageIndex].fonts)-1].name = name
 				continue
 			}
 			fontObject := nextObject
@@ -643,7 +662,10 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				nextObject++
 			}
 			pageFonts[name] = font
-			fontRef := pdfFontReference{name: name, object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber}
+			fontRef := pdfFontReference{
+				name: name, object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber,
+				serializationKey: key, toUnicodeDigest: sha256.Sum256(font.ToUnicode),
+			}
 			sharedFonts[key] = fontRef
 			resources[pageIndex].fonts = append(resources[pageIndex].fonts, fontRef)
 		}
@@ -1705,6 +1727,8 @@ func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts m
 		resource := fonts[key]
 		pageResources.fonts = append(pageResources.fonts, pdfFontReference{
 			name: key, object: 5 + index, toUnicodeObject: resource.ToUnicodeObjectNumber,
+			serializationKey: pdfFontResourceSerializationKey(resource),
+			toUnicodeDigest: sha256.Sum256(resource.ToUnicode),
 		})
 	}
 	for _, alpha := range alphaKeys {
