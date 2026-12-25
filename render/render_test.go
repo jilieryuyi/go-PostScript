@@ -9668,3 +9668,49 @@ func TestBuildVectorPagesPDFKeepsDifferentSoftMasksSeparate(t *testing.T) {
 		t.Fatalf("image and soft-mask object definitions = %d; want 4", got)
 	}
 }
+
+
+func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\\n" +
+		"%%Pages: 2\\n" +
+		"%%BoundingBox: 0 0 130 100\\n" +
+		"%%EndComments\\n" +
+		"%%Page: 1 1\\n" +
+		"%%PageBoundingBox: 10 20 40 60\\n" +
+		"newpath 10 20 moveto 40 20 lineto stroke\\n" +
+		"showpage\\n" +
+		"%%Page: 2 2\\n" +
+		"%%PageBoundingBox: 50 10 130 30\\n" +
+		"newpath 50 10 moveto 130 10 lineto stroke\\n" +
+		"showpage\\n" +
+		"%%EOF\\n")
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	want := []struct {
+		viewport string
+		transform string
+	}{
+		{viewport: `width="30" height="40" viewBox="0 0 30 40"`, transform: `translate(-10 -40)`},
+		{viewport: `width="80" height="20" viewBox="0 0 80 20"`, transform: `translate(-50 -70)`},
+	}
+	for index, page := range pages {
+		output := string(page)
+		if !strings.Contains(output, want[index].viewport) {
+			t.Errorf("SVG page %d does not use its local viewport %q: %s", index, want[index].viewport, output)
+		}
+		if !strings.Contains(output, `<g transform="`+want[index].transform+`">`) {
+			t.Errorf("SVG page %d does not translate into local coordinates %q: %s", index, want[index].transform, output)
+		}
+		if !strings.Contains(output, "M 10.000000 80.000000") && index == 0 {
+			t.Errorf("first page is missing the expected document-space path before group translation: %s", output)
+		}
+		if !strings.Contains(output, "M 50.000000 90.000000") && index == 1 {
+			t.Errorf("second page is missing the expected document-space path before group translation: %s", output)
+		}
+	}
+}
