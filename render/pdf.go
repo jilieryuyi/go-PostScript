@@ -1422,14 +1422,19 @@ func pdfAlphaKeys(content []byte) []uint8 {
 }
 
 func buildPDFWithFontResources(content []byte, width, height float64, fonts map[string]pdfFontResource, images []pdfImageResource) []byte {
+	pdf, _ := buildPDFWithFontResourcesErr(content, width, height, fonts, images)
+	return pdf
+}
+
+func buildPDFWithFontResourcesErr(content []byte, width, height float64, fonts map[string]pdfFontResource, images []pdfImageResource) ([]byte, error) {
 	// Keep this single-page serializer's image contract aligned with the vector
 	// page builder. Invalid resources must not be emitted as a superficially valid
 	// PDF (for example, Unknown color spaces silently becoming DeviceRGB).
 	if err := validatePDFImageResources(images); err != nil {
-		return nil
+		return nil, err
 	}
 	if err := validatePDFImageReferences(content, images); err != nil {
-		return nil
+		return nil, err
 	}
 
 	var output bytes.Buffer
@@ -1437,7 +1442,7 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
 	fontKeys := make([]string, 0, len(fonts))
 	for key, resource := range fonts {
 		if !validPDFImageResourceName(key) || !validPDFImageResourceName(resource.BaseFont) {
-			return nil
+			return nil, ErrInvalidOptions
 		}
 		fontKeys = append(fontKeys, key)
 	}
@@ -1498,8 +1503,8 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
 	writeObject(3, []byte(page))
 	contentDictionary := fmt.Sprintf("<< /Length %d >>", len(content))
 	if err := writePDFStreamObject(&output, offsets, 4, contentDictionary, content); err != nil {
-		return nil
-	}
+			return nil, err
+		}
 	for index, key := range fontKeys {
 		resource := fonts[key]
 		encodingEntry := "/Encoding /StandardEncoding"
@@ -1514,8 +1519,8 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
 		if resource.ToUnicodeObjectNumber != 0 {
 			cmapDictionary := fmt.Sprintf("<< /Length %d >>", len(resource.ToUnicode))
 			if err := writePDFStreamObject(&output, offsets, resource.ToUnicodeObjectNumber, cmapDictionary, resource.ToUnicode); err != nil {
-				return nil
-			}
+			return nil, err
+		}
 		}
 	}
 	for _, alpha := range alphaKeys {
@@ -1537,14 +1542,14 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
         imageDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height, colorSpace)
         imageDictionarySuffix := softMaskEntry + " >>"
         if err := writeCompressedPDFStreamObject(&output, offsets, image.ObjectNumber, imageDictionaryPrefix, imageDictionarySuffix, samples); err != nil {
-            return nil
-        }
+			return nil, err
+		}
 
         if image.SoftMaskObjectNumber != 0 {
             maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height)
             if err := writeCompressedPDFStreamObject(&output, offsets, image.SoftMaskObjectNumber, maskDictionaryPrefix, " >>", image.Alpha); err != nil {
-                return nil
-            }
+			return nil, err
+		}
         }
     }
 	pageResources := pdfVectorPageResources{pageObject: 3, contentObject: 4}
@@ -1562,22 +1567,22 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
 	pageResources.images = images
 	validationResources := []pdfVectorPageResources{pageResources}
 	if err := validatePDFWrittenObjects(output.Bytes(), offsets); err != nil {
-		return nil
+		return nil, err
 	}
 	xrefOffset := output.Len()
 	if err := validatePDFObjectReferences(output.Bytes(), offsets, xrefOffset); err != nil {
-		return nil
+		return nil, err
 	}
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, validationResources, xrefOffset); err != nil {
-		return nil
+		return nil, err
 	}
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for i := 1; i <= objectCount; i++ { fmt.Fprintf(&output, "%010d 00000 n \n", offsets[i]) }
 	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
 	if err := validatePDFCrossReference(output.Bytes(), offsets, xrefOffset); err != nil {
-		return nil
+		return nil, err
 	}
-	return output.Bytes()
+	return output.Bytes(), nil
 }
 
 
