@@ -1401,11 +1401,10 @@ func operatorRectStroke(context *ExecutionContext) error {
 		}
 	}
 
-	offset := operandCount - 1
-	xObject, _ := stack.Peek(offset + 3)
-	yObject, _ := stack.Peek(offset + 2)
-	widthObject, _ := stack.Peek(offset + 1)
-	heightObject, _ := stack.Peek(offset)
+	xObject, _ := stack.Peek(operandCount - 1)
+	yObject, _ := stack.Peek(operandCount - 2)
+	widthObject, _ := stack.Peek(operandCount - 3)
+	heightObject, _ := stack.Peek(operandCount - 4)
 	x, xOK := numeric(xObject)
 	y, yOK := numeric(yObject)
 	width, widthOK := numeric(widthObject)
