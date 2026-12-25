@@ -2753,3 +2753,69 @@ func TestRenderPDFReusesStandardEncodingResourceAfterCustomEncoding(t *testing.T
 		t.Fatalf("content stream did not reuse custom F1 around StandardEncoding F2: %s", content)
 	}
 }
+
+
+func TestRenderPDFSharesFontResourceAcrossFontSizes(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont 12 scalefont setfont
+5 45 moveto (A) show
+/Helvetica findfont 24 scalefont setfont
+5 15 moveto (A) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with multiple font sizes: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.Bytes()
+	pageHeader := []byte("3 0 obj" + string([]byte{10}))
+	pageStart := bytes.Index(pdf, pageHeader)
+	if pageStart < 0 {
+		t.Fatal("PDF page object 3 is missing")
+	}
+	pageStart += len(pageHeader)
+	pageEnd := bytes.Index(pdf[pageStart:], append([]byte{10}, []byte("endobj")...))
+	if pageEnd < 0 {
+		t.Fatal("PDF page object 3 has no endobj marker")
+	}
+	page := string(pdf[pageStart : pageStart+pageEnd])
+	fontStart := strings.Index(page, "/Font <<")
+	if fontStart < 0 {
+		t.Fatalf("page has no font resources: %s", page)
+	}
+	fontEnd := strings.Index(page[fontStart:], ">>")
+	if fontEnd < 0 {
+		t.Fatalf("page font resources are unterminated: %s", page)
+	}
+	fontResources := page[fontStart : fontStart+fontEnd+2]
+	if strings.Count(fontResources, " 0 R") != 1 ||
+		!strings.Contains(fontResources, "/F1 ") {
+		t.Fatalf("different font sizes should share one font resource: %s", fontResources)
+	}
+
+	contentHeader := []byte("4 0 obj" + string([]byte{10}))
+	contentStart := bytes.Index(pdf, contentHeader)
+	if contentStart < 0 {
+		t.Fatal("PDF content object 4 is missing")
+	}
+	contentStart += len(contentHeader)
+	contentEnd := bytes.Index(pdf[contentStart:], append([]byte{10}, []byte("endobj")...))
+	if contentEnd < 0 {
+		t.Fatal("PDF content object 4 has no endobj marker")
+	}
+	content := string(pdf[contentStart : contentStart+contentEnd])
+	if strings.Count(content, "/F1 1000 Tf") != 2 ||
+		strings.Contains(content, "/F2 1000 Tf") ||
+		strings.Count(content, "<41> Tj") != 2 {
+		t.Fatalf("content stream should select the shared font resource for both text runs: %s", content)
+	}
+	if !strings.Contains(content, "0.012000 0.000000") ||
+		!strings.Contains(content, "0.024000 0.000000") {
+		t.Fatalf("text matrices do not preserve the two requested font sizes: %s", content)
+	}
+}
