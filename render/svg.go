@@ -69,9 +69,9 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 			if len(operation.DashArray) > 0 {
 				var dash strings.Builder
 				for i, length := range operation.DashArray { if i > 0 { dash.WriteByte(' ') }; fmt.Fprintf(&dash, "%.6f", length) }
-				dashAttributes = fmt.Sprintf(" stroke-dasharray=\\"%s\\" stroke-dashoffset=\\"%.6f\\"", dash.String(), operation.DashPhase)
+				dashAttributes = fmt.Sprintf(" stroke-dasharray=\"%s\" stroke-dashoffset=\"%.6f\"", dash.String(), operation.DashPhase)
 			}
-			fmt.Fprintf(&output, "<path d=\\"%s\\"%s fill=\\"none\\" stroke=\\"%s\\" stroke-width=\\"%.6f\\" stroke-linecap=\\"%s\\" stroke-linejoin=\\"%s\\"%s/>\n", path, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin], dashAttributes)
+			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\"%s/>\n", path, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin], dashAttributes)
 		}
 	}
 	output.WriteString("</svg>\n")
