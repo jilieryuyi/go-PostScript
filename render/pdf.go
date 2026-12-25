@@ -673,6 +673,53 @@ type pdfRasterPage struct {
 	imageObject, maskObject, pageObject, contentObject int
 }
 
+// validatePDFRasterPages checks the image payload and indirect-object graph
+// before the raster PDF serializer writes any objects. Keep this invariant
+// set aligned with validatePDFImageResources and validatePDFObjectAllocations
+// used by the vector PDF backend.
+func validatePDFRasterPages(pages []pdfRasterPage, objectCount int) error {
+	if len(pages) == 0 || objectCount < 2 || objectCount == int(^uint(0)>>1) {
+		return ErrInvalidOptions
+	}
+	maxInt := int64(^uint(0) >> 1)
+	seen := make([]bool, objectCount+1)
+	mark := func(number int) error {
+		if number < 3 || number > objectCount || seen[number] {
+			return ErrInvalidOptions
+		}
+		seen[number] = true
+		return nil
+	}
+	for _, page := range pages {
+		width, height := int64(page.width), int64(page.height)
+		if width <= 0 || height <= 0 || width > maxInt/height || width*height > maxInt/3 {
+			return ErrInvalidOptions
+		}
+		pixels := width * height
+		if int64(len(page.rgb)) != pixels*3 ||
+			(len(page.alpha) != 0 && int64(len(page.alpha)) != pixels) ||
+			(len(page.alpha) != 0) != (page.maskObject != 0) {
+			return ErrInvalidOptions
+		}
+		for _, number := range []int{page.pageObject, page.contentObject, page.imageObject} {
+			if err := mark(number); err != nil {
+				return err
+			}
+		}
+		if page.maskObject != 0 {
+			if err := mark(page.maskObject); err != nil {
+				return err
+			}
+		}
+	}
+	for number := 3; number <= objectCount; number++ {
+		if !seen[number] {
+			return ErrInvalidOptions
+		}
+	}
+	return nil
+}
+
 func validPDFRGBAPixelBuffer(pixels *image.RGBA) bool {
 	if pixels == nil || pixels.Bounds().Empty() {
 		return false
@@ -730,6 +777,12 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	if len(surfaces) == 0 || !finite(pageWidth, pageHeight) || pageWidth <= 0 || pageHeight <= 0 {
 		return nil, ErrInvalidOptions
 	}
+	// Each page needs page/content objects and one image plus an optional
+	// soft-mask object. Bound the arithmetic before allocating object tables.
+	maxInt := int(^uint(0) >> 1)
+	if len(surfaces) > (maxInt-3)/4 {
+		return nil, ErrInvalidOptions
+	}
 	pages := make([]pdfRasterPage, len(surfaces))
 	nextObject := 3 + 2*len(pages)
 	for i, surface := range surfaces {
@@ -755,6 +808,9 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		pages[i] = page
 	}
 	objectCount := nextObject - 1
+	if err := validatePDFRasterPages(pages, objectCount); err != nil {
+		return nil, fmt.Errorf("render: invalid raster PDF image resources: %w", err)
+	}
 	var output bytes.Buffer
 	output.Write([]byte("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"))
 	offsets := make([]int, objectCount+1)
