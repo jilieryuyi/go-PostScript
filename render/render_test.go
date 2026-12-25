@@ -388,6 +388,66 @@ func TestRenderPDFCreatesMultiplePageTreeEntriesForShowPage(t *testing.T) {
 	}
 }
 
+func TestRenderPDFKeepsTextEncodingAndToUnicodePageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 50
+/Helvetica findfont dup /Encoding get dup 65 /quoteright put pop
+12 scalefont setfont 5 30 moveto (A) show
+showpage
+/Courier findfont dup /Encoding get dup 65 /Aacute put pop
+12 scalefont setfont 5 20 moveto (A) show
+showpage
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF multi-page custom encodings: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+
+	pdf := output.String()
+	for _, fragment := range []string{
+		"/Type /Pages /Kids [ 3 0 R 5 0 R ] /Count 2",
+		"/BaseFont /Helvetica",
+		"/BaseFont /Courier",
+		"/Differences [ 65 /quoteright ]",
+		"/Differences [ 65 /Aacute ]",
+		"<41> <2019>",
+		"<41> <00C1>",
+		"<41> Tj",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("multi-page PDF missing %q: %s", fragment, pdf)
+		}
+	}
+	if got := strings.Count(pdf, "/Type /Page /Parent 2 0 R"); got != 2 {
+		t.Fatalf("PDF page objects = %d; want 2", got)
+	}
+	if got := strings.Count(pdf, "/ToUnicode "); got != 2 {
+		t.Fatalf("page-local ToUnicode font references = %d; want 2", got)
+	}
+	if got := strings.Count(pdf, "/Differences [ 65 /"); got != 2 {
+		t.Fatalf("page-local encoding Differences entries = %d; want 2", got)
+	}
+	firstPage := strings.Index(pdf, "/Type /Page /Parent 2 0 R")
+	secondPage := strings.Index(pdf[firstPage+1:], "/Type /Page /Parent 2 0 R")
+	if firstPage < 0 || secondPage < 0 {
+		t.Fatal("could not locate both PDF page dictionaries")
+	}
+	secondPage += firstPage + 1
+	firstContent := strings.Index(pdf, "BT\n/F1 1000 Tf")
+	secondContent := strings.LastIndex(pdf, "BT\n/F1 1000 Tf")
+	if firstContent < 0 || secondContent <= firstContent {
+		t.Fatalf("expected independently serialized text content on both pages: %s", pdf)
+	}
+	if !strings.Contains(pdf[firstContent:secondContent], "<41> Tj") ||
+		!strings.Contains(pdf[secondContent:], "<41> Tj") {
+		t.Fatal("text-show operators were not retained in both page content streams")
+	}
+}
+
 func TestRenderPDFMultipageXrefOffsetsPointToObjects(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 6 6
