@@ -4342,6 +4342,28 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fakeLengthInLiteralString, fakeLengthOffsets, resources, len(fakeLengthInLiteralString)); err != nil {
 		t.Fatalf("valid stream with a fake /Length entry in a literal string was rejected: %v", err)
 	}
+
+	mutateContentObject := func(replacement string) ([]byte, []int) {
+		t.Helper()
+		mutated := bytes.Replace(output.Bytes(), []byte("<< /Length 7 >>"), []byte(replacement), 1)
+		if bytes.Equal(mutated, output.Bytes()) {
+			t.Fatal("content stream dictionary mutation did not apply")
+		}
+		updatedOffsets := append([]int(nil), offsets...)
+		delta := len(mutated) - output.Len()
+		for number := 5; number < len(updatedOffsets); number++ {
+			updatedOffsets[number] += delta
+		}
+		return mutated, updatedOffsets
+	}
+	duplicateLength, duplicateLengthOffsets := mutateContentObject("<< /Length 7 /Length 7 >>")
+	if err := validatePDFResourceObjectTypes(duplicateLength, duplicateLengthOffsets, resources, len(duplicateLength)); err == nil {
+		t.Fatal("stream dictionary with duplicate /Length keys was accepted")
+	}
+	indirectLength, indirectLengthOffsets := mutateContentObject("<< /Length 7 0 R >>")
+	if err := validatePDFResourceObjectTypes(indirectLength, indirectLengthOffsets, resources, len(indirectLength)); err == nil {
+		t.Fatal("stream dictionary with an indirect /Length value was accepted")
+	}
 	badObjectGeneration := append([]byte(nil), output.Bytes()...)
 	fontObjectHeader := []byte("5 0 obj\n")
 	fontHeaderIndex := bytes.Index(badObjectGeneration, fontObjectHeader)
