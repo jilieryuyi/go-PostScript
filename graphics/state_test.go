@@ -296,8 +296,8 @@ func TestBezierClipUsesFlattenedGeometryUnderCTM(t *testing.T) {
 		outsideX, outsideY int
 		insideX, insideY int
 	}{
-		{name: "identity", matrix: Identity(), outsideX: 10, outsideY: 2, insideX: 10, insideY: 7},
-		{name: "scaled-translated", matrix: Matrix{A: 1.5, D: 1.5, TX: 1, TY: 1}, outsideX: 16, outsideY: 4, insideX: 16, insideY: 10},
+		{name: "identity", matrix: Identity(), outsideX: 6, outsideY: 2, insideX: 6, insideY: 7},
+		{name: "scaled-translated", matrix: Matrix{A: 1.5, D: 1.5, TX: 1, TY: 1}, outsideX: 10, outsideY: 4, insideX: 10, insideY: 10},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
