@@ -372,6 +372,39 @@ var rasterGlyph5x7 = map[byte][7]byte{
 }
 
 // glyphAdvance returns one glyph's printable-ASCII AFM advance in glyph units.
+// latinAccentMetricCodes maps common Adobe Latin accented glyph names to
+// their unaccented base glyph. Core 14 AFM metrics assign these composites
+// the base glyph's advance; rasterization may still use the '?' placeholder.
+var latinAccentMetricCodes = map[string]byte{
+	"Aacute": 'A', "Acircumflex": 'A', "Adieresis": 'A', "Agrave": 'A', "Aring": 'A', "Atilde": 'A',
+	"aacute": 'a', "acircumflex": 'a', "adieresis": 'a', "agrave": 'a', "aring": 'a', "atilde": 'a',
+	"Ccedilla": 'C', "ccedilla": 'c', "Cacute": 'C', "cacute": 'c', "Ccaron": 'C', "ccaron": 'c',
+	"Eacute": 'E', "Ecircumflex": 'E', "Edieresis": 'E', "Egrave": 'E', "Ecaron": 'E', "Emacron": 'E',
+	"eacute": 'e', "ecircumflex": 'e', "edieresis": 'e', "egrave": 'e', "ecaron": 'e', "emacron": 'e',
+	"Iacute": 'I', "Icircumflex": 'I', "Idieresis": 'I', "Igrave": 'I',
+	"iacute": 'i', "icircumflex": 'i', "idieresis": 'i', "igrave": 'i',
+	"Nacute": 'N', "Ncaron": 'N', "Ntilde": 'N', "nacute": 'n', "ncaron": 'n', "ntilde": 'n',
+	"Oacute": 'O', "Ocircumflex": 'O', "Odieresis": 'O', "Ograve": 'O', "Otilde": 'O',
+	"oacute": 'o', "ocircumflex": 'o', "odieresis": 'o', "ograve": 'o', "otilde": 'o',
+	"Uacute": 'U', "Ucircumflex": 'U', "Udieresis": 'U', "Ugrave": 'U',
+	"uacute": 'u', "ucircumflex": 'u', "udieresis": 'u', "ugrave": 'u',
+	"Yacute": 'Y', "Ydieresis": 'Y', "yacute": 'y', "ydieresis": 'y',
+}
+
+// glyphMetricCode returns an ASCII AFM lookup code when a Core 14 metric is
+// known for the glyph. Unknown Unicode glyphs retain the visible '?' fallback.
+func glyphMetricCode(glyphName string) byte {
+	if code, ok := latinAccentMetricCodes[glyphName]; ok {
+		return code
+	}
+	code, ok := rasterGlyphCode(glyphName)
+	if !ok {
+		return 0
+	}
+	return code
+}
+
+// glyphAdvance returns one glyph's printable-ASCII AFM advance in glyph units.
 func glyphAdvance(fontName string, code byte) float64 {
 	if code < 32 || code > 126 { return 0 }
 	baseFont, ok := Core14BaseFont(fontName)
