@@ -4490,6 +4490,113 @@ func TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages(t *testing.
 	}
 }
 
+func TestBuildVectorPagesPDFReusesOpaqueGrayAndRGBImagesAcrossPages(t *testing.T) {
+	tests := []struct {
+		name      string
+		color     graphics.ImageColorSpace
+		rgb       []byte
+		gray      []byte
+	}{
+		{name: "gray", color: graphics.ImageColorSpaceGray, gray: []byte{42}},
+		{name: "rgb", color: graphics.ImageColorSpaceRGB, rgb: []byte{12, 34, 56}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			pages := []pdfVectorPage{
+				{content: []byte("/First Do\n"), images: []pdfImageResource{{
+					Name: "First", Width: 1, Height: 1, ColorSpace: tt.color,
+					RGB: append([]byte(nil), tt.rgb...), Gray: append([]byte(nil), tt.gray...),
+				}}},
+				{content: []byte("/Second Do\n"), images: []pdfImageResource{{
+					Name: "Second", Width: 1, Height: 1, ColorSpace: tt.color,
+					RGB: append([]byte(nil), tt.rgb...), Gray: append([]byte(nil), tt.gray...),
+				}}},
+			}
+			output, err := buildVectorPagesPDF(pages, 10, 10)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pageImageObject := func(pageObject int, name string) int {
+				t.Helper()
+				header := []byte(fmt.Sprintf("%d 0 obj\n", pageObject))
+				start := bytes.Index(output, header)
+				if start < 0 {
+					t.Fatalf("page object %d missing", pageObject)
+				}
+				start += len(header)
+				end := bytes.Index(output[start:], []byte("\nendobj"))
+				if end < 0 {
+					t.Fatalf("page object %d has no endobj", pageObject)
+				}
+				body := output[start : start+end]
+				prefix := []byte("/" + name + " ")
+				ref := bytes.Index(body, prefix)
+				if ref < 0 {
+					t.Fatalf("page object %d does not reference %s: %s", pageObject, name, body)
+				}
+				var object int
+				if _, err := fmt.Sscanf(string(body[ref+len(prefix):]), "%d 0 R", &object); err != nil {
+					t.Fatalf("parse image reference: %v", err)
+				}
+				return object
+			}
+			first := pageImageObject(3, "First")
+			second := pageImageObject(5, "Second")
+			if first != second {
+				t.Fatalf("identical opaque %s images use objects %d and %d", tt.name, first, second)
+			}
+			if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", first))); got != 1 {
+				t.Fatalf("shared image object definition count = %d; want 1", got)
+			}
+		})
+	}
+}
+
+func TestBuildVectorPagesPDFDoesNotReuseImagesAcrossColorSpaces(t *testing.T) {
+	pages := []pdfVectorPage{
+		{content: []byte("/Gray Do\n"), images: []pdfImageResource{{
+			Name: "Gray", Width: 1, Height: 1, ColorSpace: graphics.ImageColorSpaceGray,
+			Gray: []byte{42},
+		}}},
+		{content: []byte("/RGB Do\n"), images: []pdfImageResource{{
+			Name: "RGB", Width: 1, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
+			RGB: []byte{42, 0, 0},
+		}}},
+	}
+	output, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	imageObject := func(pageObject int, name string) int {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", pageObject))
+		start := bytes.Index(output, header)
+		if start < 0 {
+			t.Fatalf("page object %d missing", pageObject)
+		}
+		start += len(header)
+		end := bytes.Index(output[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("page object %d has no endobj", pageObject)
+		}
+		body := output[start : start+end]
+		ref := bytes.Index(body, []byte("/"+name+" "))
+		if ref < 0 {
+			t.Fatalf("page object %d does not reference %s", pageObject, name)
+		}
+		var object int
+		if _, err := fmt.Sscanf(string(body[ref+len(name)+2:]), "%d 0 R", &object); err != nil {
+			t.Fatalf("parse image object: %v", err)
+		}
+		return object
+	}
+	grayObject := imageObject(3, "Gray")
+	rgbObject := imageObject(5, "RGB")
+	if grayObject == rgbObject {
+		t.Fatalf("DeviceGray and DeviceRGB images incorrectly share object %d", grayObject)
+	}
+}
+
 func TestBuildVectorPagesPDFKeepsImageAndSoftMaskResourcesPageLocal(t *testing.T) {
 	pages := []pdfVectorPage{
 		{
