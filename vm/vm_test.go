@@ -92339,7 +92339,12 @@ func TestVMFileOperatorHelperBoundaries(t *testing.T) {
 			{access: object.FileReadWrite, want: true},
 			{access: object.FileWriteOnly, want: false},
 		} {
-			file, err := object.NewFile(bytes.NewBuffer(nil), nil, nil, tc.access)
+			var output bytes.Buffer
+			var writer io.Writer
+			if tc.access == object.FileReadWrite || tc.access == object.FileWriteOnly {
+				writer = &output
+			}
+			file, err := object.NewFile(bytes.NewBuffer(nil), writer, nil, tc.access)
 			if err != nil {
 				t.Fatal(err)
 			}
