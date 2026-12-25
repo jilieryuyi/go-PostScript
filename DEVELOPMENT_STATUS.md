@@ -117,3 +117,11 @@
 - Removed the unused import. Font validation continues to use the existing package-level finite helper; no runtime behavior changed.
 - **Validation:** source correction committed to remote main. Go toolchain is not available in this editing environment, so the full suite has not been run here.
 - **Next:** user should sync main and rerun go test ./... -json -timeout=300s; address any next reported compile/runtime issue.
+
+## Increment 3889 — preserve custom font dictionary entries during scalefont (2026-12-25)
+
+- Corrected scalefont dictionary handling: it now shallow-copies the original readable dictionary and replaces only FontMatrix. Additional font metadata and custom entries are retained instead of being silently discarded.
+- Added a source-level interpreter test for adding /UniqueTag 73 to a standard font dictionary, scaling the font, and reading the tag afterward.
+- The copy uses the dictionary model's CopyFrom contract, preserving the source dictionary and its insertion order while keeping the scaled result independent at the dictionary-entry level.
+- **Validation:** code and regression test committed to main. No Go test or gofmt execution is claimed in this environment; CI for the preceding import-only correction was still queued at the last status check.
+- **Next:** run focused font operator tests and the full suite; then continue with actual glyph metrics and text rendering rather than placeholder advances.
