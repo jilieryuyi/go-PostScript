@@ -4390,6 +4390,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("resource dictionary with legal comments and PDF whitespace was rejected: %v", err)
 	}
 
+	nestedPageType, nestedPageTypeOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font << /F1 5 0 R >> /Custom << /Type /Custom >>",
+	)
+	if err := validatePDFResourceObjectTypes(nestedPageType, nestedPageTypeOffsets, resources, len(nestedPageType)); err != nil {
+		t.Fatalf("page dictionary with a nested dictionary /Type key was rejected: %v", err)
+	}
+
 	badParent, badParentOffsets := mutatePageObject("/Parent 2 0 R", "/Parent 1 0 R")
 	if err := validatePDFResourceObjectTypes(badParent, badParentOffsets, resources, len(badParent)); err == nil {
 		t.Fatal("page with an incorrect /Parent reference was accepted")
