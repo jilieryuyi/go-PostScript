@@ -16211,3 +16211,11 @@ The initial inventory note overstated the object package production-file count. 
 - Production resource key already includes all 256 glyph names; no implementation change was necessary.
 - Commit: 1c96035895e3d4ae2e8b97244092d574a071b304.
 - Tests not executed by the GitHub editing environment.
+
+## 2026-12-26 — Increment 4004: reconcile repeated graphics parser error
+
+- Rechecked current GitHub main after the user reported the same parser error at graphics/encoding_test.go:121.
+- The current file has 196 lines and line 121 is a valid function declaration; no orphaned comma-only line exists anywhere in the file.
+- graphics/encoding.go on main has 254 lines and no duplicate trailing declarations.
+- Avoided an unnecessary source mutation because the reported defect is not present in the current branch. Requested local revision and diff evidence to identify checkout divergence.
+- Tests not executed here.
