@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+    "compress/zlib"
 	"encoding/hex"
 	"fmt"
 	"image/color"
@@ -17,14 +18,13 @@ func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, e
 	if writer == nil { return document.Info{}, fmt.Errorf("render: nil PDF writer") }
 	surface, info, state, err := renderWithState(data, options)
 	if err != nil { return info, err }
-	if state.HasImages() { return info, ErrUnsupportedImageOutput }
 	page, ok := info.PageBounds()
 	if !ok || page.Width() <= 0 || page.Height() <= 0 { return info, ErrMissingPageBounds }
 	pixelBounds := surface.Bounds()
 	if pixelBounds.Empty() { return info, ErrInvalidOptions }
-	content, fonts, err := pdfContentOrdered(orderedPaintEvents(state), float64(pixelBounds.Dx()), float64(pixelBounds.Dy()), page.Width(), page.Height())
+	content, fonts, images, err := pdfContentOrderedWithImages(orderedPaintEvents(state), float64(pixelBounds.Dx()), float64(pixelBounds.Dy()), page.Width(), page.Height())
 	if err != nil { return info, err }
-	pdf := buildPDFWithFonts(content, page.Width(), page.Height(), fonts)
+	pdf := buildPDFWithResources(content, page.Width(), page.Height(), fonts, images)
 	if _, err := io.Copy(writer, bytes.NewReader(pdf)); err != nil { return info, fmt.Errorf("render: write PDF: %w", err) }
 	return info, nil
 }
@@ -39,23 +39,82 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 	return content, err
 }
 
+type pdfImageResource struct {
+	Name string
+	Width int
+	Height int
+	RGB []byte
+}
+
 func pdfContentOrdered(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]string, error) {
+	content, fonts, _, err := pdfContentOrderedWithImages(events, pixelWidth, pixelHeight, pageWidth, pageHeight)
+	return content, fonts, err
+}
+
+func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]string, []pdfImageResource, error) {
 	if !finite(pixelWidth, pixelHeight, pageWidth, pageHeight) || pixelWidth <= 0 || pixelHeight <= 0 || pageWidth <= 0 || pageHeight <= 0 {
-		return nil, nil, ErrInvalidOptions
+		return nil, nil, nil, ErrInvalidOptions
 	}
 	scaleX, scaleY := pageWidth/pixelWidth, pageHeight/pixelHeight
 	var content bytes.Buffer
 	fontResources := make(map[string]string)
+    imageResources := make([]pdfImageResource, 0)
 	fontNames := make(map[string]string)
 	for _, event := range events {
+        if event.image != nil {
+            operation := *event.image
+            if operation.Pixels == nil || operation.Pixels.Bounds().Empty() ||
+                !finite(operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D, operation.Matrix.TX, operation.Matrix.TY) {
+                return nil, nil, nil, ErrInvalidOptions
+            }
+            bounds := operation.Pixels.Bounds()
+            if int64(bounds.Dx())*int64(bounds.Dy()) > int64(^uint(0)>>1)/3 {
+                return nil, nil, nil, ErrInvalidOptions
+            }
+            rgb := make([]byte, bounds.Dx()*bounds.Dy()*3)
+            offset := 0
+            for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+                for x := bounds.Min.X; x < bounds.Max.X; x++ {
+                    pixel := operation.Pixels.RGBAAt(x, y)
+                    rgb[offset], rgb[offset+1], rgb[offset+2] = pixel.R, pixel.G, pixel.B
+                    offset += 3
+                }
+            }
+            name := fmt.Sprintf("Im%d", len(imageResources)+1)
+            imageResources = append(imageResources, pdfImageResource{Name:name, Width:bounds.Dx(), Height:bounds.Dy(), RGB:rgb})
+            content.WriteString("q\\n")
+            fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\\n", scaleX, -scaleY, pageHeight)
+            for _, clipPath := range operation.ClipPaths {
+                if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, nil, nil, err }
+                if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\\nn\\n") } else { content.WriteString("W\\nn\\n") }
+            }
+            matrix := operation.Matrix
+            imageMatrix := graphics.Matrix{
+                A: matrix.A*float64(bounds.Dx()), B: -matrix.B*float64(bounds.Dx()),
+                C: matrix.C*float64(bounds.Dy()), D: -matrix.D*float64(bounds.Dy()),
+                TX: matrix.TX, TY: matrix.TY,
+            }
+            // The page transform flips device-space Y; compose it with the image transform.
+            imageMatrix = graphics.Matrix{
+                A: scaleX*imageMatrix.A, B: scaleY*imageMatrix.B,
+                C: scaleX*imageMatrix.C, D: scaleY*imageMatrix.D,
+                TX: scaleX*imageMatrix.TX, TY: pageHeight-scaleY*matrix.TY,
+            }
+            if !finite(imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY) {
+                return nil, nil, nil, ErrInvalidOptions
+            }
+            fmt.Fprintf(&content, "%.6f %.6f %.6f %.6f %.6f %.6f cm\\n/%s Do\\nQ\\n",
+                imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY, name)
+            continue
+        }
 		if event.text != nil {
 			operation := *event.text
 			baseFont, ok := pdfBaseFont(operation.FontName)
 			if !ok || !finite(operation.Origin.X, operation.Origin.Y, operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D) {
-				return nil, nil, ErrInvalidOptions
+				return nil, nil, nil, ErrInvalidOptions
 			}
 			for _, value := range []byte(operation.Text) {
-				if value < 32 || value > 126 { return nil, nil, ErrInvalidOptions }
+				if value < 32 || value > 126 { return nil, nil, nil, ErrInvalidOptions }
 			}
 			resourceName := fontNames[baseFont]
 			if resourceName == "" {
@@ -67,7 +126,7 @@ func pdfContentOrdered(events []paintEvent, pixelWidth, pixelHeight, pageWidth, 
 			fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
 			writePDFColor(&content, operation.Color, "rg")
 			for _, clipPath := range operation.ClipPaths {
-				if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, nil, err }
+				if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, nil, nil, err }
 				if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\nn\n") } else { content.WriteString("W\nn\n") }
 			}
 			content.WriteString("BT\n")
@@ -81,16 +140,16 @@ func pdfContentOrdered(events []paintEvent, pixelWidth, pixelHeight, pageWidth, 
 		operation := *event.paint
 		if !operation.Fill && !operation.Stroke { continue }
 		if operation.Fill && operation.Stroke { return nil, nil, fmt.Errorf("render: combined fill and stroke operation is unsupported") }
-		if operation.Stroke && (!finite(operation.LineWidth) || operation.LineWidth < 0) { return nil, nil, ErrInvalidOptions }
+		if operation.Stroke && (!finite(operation.LineWidth) || operation.LineWidth < 0) { return nil, nil, nil, ErrInvalidOptions }
 		if operation.Stroke {
-			if !finite(operation.DashPhase) { return nil, nil, ErrInvalidOptions }
+			if !finite(operation.DashPhase) { return nil, nil, nil, ErrInvalidOptions }
 			var dashTotal float64
 			for _, dashLength := range operation.DashArray {
-				if !finite(dashLength) || dashLength < 0 { return nil, nil, ErrInvalidOptions }
+				if !finite(dashLength) || dashLength < 0 { return nil, nil, nil, ErrInvalidOptions }
 				dashTotal += dashLength
-				if !finite(dashTotal) { return nil, nil, ErrInvalidOptions }
+				if !finite(dashTotal) { return nil, nil, nil, ErrInvalidOptions }
 			}
-			if len(operation.DashArray) > 0 && dashTotal == 0 { return nil, nil, ErrInvalidOptions }
+			if len(operation.DashArray) > 0 && dashTotal == 0 { return nil, nil, nil, ErrInvalidOptions }
 		}
 		strokePath := operation.Path
 		if operation.Stroke && len(operation.DashArray) > 0 {
@@ -110,16 +169,16 @@ func pdfContentOrdered(events []paintEvent, pixelWidth, pixelHeight, pageWidth, 
 			content.WriteString("[] 0 d\n")
 		}
 		for _, clipPath := range operation.ClipPaths {
-			if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, nil, err }
+			if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, nil, nil, err }
 			if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\nn\n") } else { content.WriteString("W\nn\n") }
 		}
-		if err := pdfWritePath(&content, strokePath); err != nil { return nil, nil, err }
+		if err := pdfWritePath(&content, strokePath); err != nil { return nil, nil, nil, err }
 		if operation.Fill {
 			if operation.FillRule == graphics.ClipEvenOdd { content.WriteString("f*\n") } else { content.WriteString("f\n") }
 		} else { content.WriteString("S\n") }
 		content.WriteString("Q\n")
 	}
-	return content.Bytes(), fontResources, nil
+	return content.Bytes(), fontResources, imageResources, nil
 }
 
 func pdfWritePath(content *bytes.Buffer, subpaths []graphics.Subpath) error {
@@ -169,12 +228,16 @@ func buildPDF(content []byte, width, height float64) []byte {
 }
 
 func buildPDFWithFonts(content []byte, width, height float64, fonts map[string]string) []byte {
+    return buildPDFWithResources(content, width, height, fonts, nil)
+}
+
+func buildPDFWithResources(content []byte, width, height float64, fonts map[string]string, images []pdfImageResource) []byte {
 	var output bytes.Buffer
 	output.WriteString("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
 	fontKeys := make([]string, 0, len(fonts))
 	for key := range fonts { fontKeys = append(fontKeys, key) }
 	sort.Strings(fontKeys)
-	objectCount := 4 + len(fontKeys)
+	objectCount := 4 + len(fontKeys) + len(images)
 	offsets := make([]int, objectCount+1)
 	writeObject := func(number int, body []byte) {
 		offsets[number] = output.Len()
@@ -190,6 +253,11 @@ func buildPDFWithFonts(content []byte, width, height float64, fonts map[string]s
 		for index, key := range fontKeys { fmt.Fprintf(&resources, " /%s %d 0 R", key, 5+index) }
 		resources.WriteString(" >>")
 	}
+    if len(images) > 0 {
+        resources.WriteString(" /XObject <<")
+        for index, image := range images { fmt.Fprintf(&resources, " /%s %d 0 R", image.Name, 5+len(fontKeys)+index) }
+        resources.WriteString(" >>")
+    }
 	page := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources <<%s >> /Contents 4 0 R >>", width, height, resources.String())
 	writeObject(3, []byte(page))
 	var stream bytes.Buffer
@@ -201,6 +269,18 @@ func buildPDFWithFonts(content []byte, width, height float64, fonts map[string]s
 		fontObject := fmt.Sprintf("<< /Type /Font /Subtype /Type1 /BaseFont /%s /Encoding /WinAnsiEncoding >>", fonts[key])
 		writeObject(5+index, []byte(fontObject))
 	}
+    for index, image := range images {
+        var compressed bytes.Buffer
+        compressor := zlib.NewWriter(&compressed)
+        _, _ = compressor.Write(image.RGB)
+        _ = compressor.Close()
+        stream := compressed.Bytes()
+        var imageObject bytes.Buffer
+        fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\\nstream\\n", image.Width, image.Height, len(stream))
+        imageObject.Write(stream)
+        imageObject.WriteString("\\nendstream")
+        writeObject(5+len(fontKeys)+index, imageObject.Bytes())
+    }
 	xrefOffset := output.Len()
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for i := 1; i <= objectCount; i++ { fmt.Fprintf(&output, "%010d 00000 n \n", offsets[i]) }
