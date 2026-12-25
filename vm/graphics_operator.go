@@ -1625,8 +1625,8 @@ func currentMatrixPointOperator(context *ExecutionContext, name string, forward 
 	return nil
 }
 
-func operatorShowPage(_ *ExecutionContext) error {
-	return nil
+func operatorShowPage(context *ExecutionContext) error {
+	return context.DeliverPage()
 }
 
 
