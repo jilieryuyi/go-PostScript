@@ -1,3 +1,11 @@
+## Increment 3971 — Unicode text survives raster glyph limitations (2026-12-26)
+
+- Fixed Core 14 text width/raster handling so Unicode-mappable glyph names outside the bitmap ASCII repertoire use a '?' raster placeholder instead of aborting PostScript show.
+- Original source bytes and custom Encoding names remain in immutable TextOperation snapshots, allowing PDF Differences and ToUnicode generation to preserve the intended Unicode text.
+- Kept .notdef and non-Unicode-mappable glyph names as errors.
+- Added graphics-state regression coverage; the existing RenderPDF supplementary-glyph integration test now exercises the full path.
+- Tests were not executed in this environment; user should run the full Go suite after this change.
+
 ## Increment 3970 — validate page-local PDF font encoding fix (2026-12-26)
 
 - User executed `go test ./... -json -timeout=300s` after Increment 3969 and reported that all tests passed.
