@@ -1631,3 +1631,9 @@ The initial inventory note overstated the object package production-file count. 
 - Rewrote the package-level graphics error values as independent `var` declarations instead of a grouped declaration. This removes the malformed grouped-declaration form reported by the user's compiler and makes the declaration block unambiguous.
 - No runtime behavior changed.
 - Validation: not run locally; request a fresh pull and full test suite.
+
+
+## Increment 3850 — PDF backend status
+- PDF: PARTIAL. A one-page PDF 1.4 writer emits native vector paths, RGB fill/stroke, page MediaBox, stream length, xref, and trailer using the shared PS/EPS VM pipeline.
+- PDF currently supports the path operations represented by the graphics paint stream only; it does not yet preserve text, images, clipping, curves, transparency, or multiple pages.
+- User-reported full-suite pass applies to the pre-increment main revision; validation of Increment 3850 is pending.
