@@ -1349,3 +1349,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added scanner nil/closed/empty/comment/token/EOF/malformed cases, parseOneTokenSource boundaries, binary-frame classification, BOS invalid/truncated cases, and operatorFileToken operand/stack/success cases.
 - Tests remain grouped in `vm/vm_test.go`.
 - Valid BOS decoding and remaining file/control-flow/math/random operator branches remain open. No Go execution claimed. CI ignored.
+
+
+## Increment 3817 — VM control-flow tests added
+- Added `if`, `ifelse`, `repeat`, `for`, `forall`, `loop`, `exit`, `stop`, and `stopped` scheduling/error cases.
+- Tests use the existing VM test file and interpreter setup helper; no new test file.
+- Residual continuation/unwind branches and math/random plus file I/O operators remain open. No Go test execution claimed. CI ignored.
