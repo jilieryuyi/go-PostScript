@@ -10818,3 +10818,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused multi-page PDF text-isolation test and `go test ./... -json -timeout=300s` after this change.
 - **Validation:** test update committed to `main`. The user's reported full-suite pass preceded this latest test strengthening and does not validate the changed fixture.
 - **Status: PAGE-LOCAL MULTI-SCALAR REGRESSION UPDATED / RUNTIME VALIDATION PENDING.** Production code unchanged; this specifically checks that ligature extraction mappings do not leak across pages.
+
+
+### Increment 3989 — separate PDF Unicode extraction coverage from unavailable glyph metrics
+- [x] Diagnose the failing `/f_f_i` PostScript `show` fixture: `graphics.Font.StringWidth` intentionally rejects glyph names without catalogued Core 14 AFM advances, so the fixture tested unsupported Helvetica metrics rather than PDF ToUnicode serialization.
+- [x] Move the multi-scalar glyph-name regression to `pdfContentOrderedWithImages` plus `buildPDFWithFontResources`, supplying a synthetic text operation so the test isolates PDF Encoding Differences and ToUnicode output from PostScript text measurement.
+- [x] Restore the two-page PostScript rendering fixture to supported single-scalar glyph names (`/B` and `/C`) while retaining its font-object, Encoding, ToUnicode, and page-isolation assertions.
+- [ ] Run the focused PDF extraction and multi-page font-isolation tests, then `go test ./... -json -timeout=300s`.
+- **Validation:** corrective test change committed to `main`; the user's reported failure predates this correction. No local executable Go worktree is available through the connected GitHub operations in this session.
+- **Status: TEST FIX COMMITTED / RUNTIME VALIDATION PENDING.** No production metric behavior was weakened: unsupported glyph advances remain rejected rather than silently approximated.
