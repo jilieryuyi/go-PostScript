@@ -1069,3 +1069,11 @@ The initial inventory note overstated the object package production-file count. 
 - Keep exact 100.0% statement-coverage requirements for Lexer, Object, Parser, and VM. Keep tests consolidated in the existing seven files.
 - No profile data was supplied; coverage remains unmeasured. Fuzz remains gated on all four coverage thresholds.
 - **Status: FULL SUITE PASS (USER-REPORTED); LOCAL TEST EXECUTION / COVERAGE / FUZZ NOT VERIFIED. No source/test changes. CI ignored.**
+
+## Increment 3786 — regression checkpoint (2026-12-25)
+- User reports `go test ./... -json -timeout=300s` passed all tests. This is recorded as user-reported evidence, not an independently executed result.
+- Live `main` at the start of this increment was `7cf89e327341839d5e3b635b94b05b0c73965328`.
+- The required statement-coverage gates remain exactly 100.0% independently for Lexer, Object, Parser, and VM; no profiles or percentages were supplied, so coverage remains unmeasured.
+- Keep tests grouped in the existing seven test files. No source/test changes or extra test files were made.
+- Next: obtain a runnable checkout or retained coverage profiles, close all four measured coverage gaps, then run the six Tier-1 fuzz campaigns.
+- **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ NOT INDEPENDENTLY VERIFIED. CI ignored.**
