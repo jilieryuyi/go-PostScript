@@ -1919,7 +1919,6 @@ n
 	if !strings.Contains(secondPage, secondImageMatrix) || strings.Contains(secondPage, firstImageMatrix) {
 		t.Errorf("second PDF page has an incorrect or leaked image transform: %s", secondPage)
 	}
-
 }
  
 func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
