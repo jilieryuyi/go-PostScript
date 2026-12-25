@@ -2600,7 +2600,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Extend the VM `colorimage` operator to accept 1/2/4/8-bit interleaved RGB strings while retaining `multi=false` and `ncomp=3` validation.
 - [x] Add VM integration tests for packed 1/2/4-bit RGB samples and independently byte-aligned multi-row scanlines, asserting decoded red/green pixels and complete operand consumption.
 - [ ] Run gofmt, focused graphics/VM image tests, `go test ./render`, and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: IMPLEMENTATION AND REGRESSION SOURCE COMMITTED / RUNTIME VALIDATION PENDING.** The user reported that the full suite passed immediately before this increment; that result does not validate these new changes.
+- **Status: USER-REPORTED FULL-SUITE PASS.** After this increment was committed, the user reported `go test ./... -json -timeout=300s` passed. The later Increment 3921 test-only additions still require execution.
 - **Next:** add 2/4-bit and multi-row padding regressions, then investigate procedure-backed image sources and PDF interoperability.
 
 
