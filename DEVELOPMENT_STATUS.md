@@ -954,3 +954,11 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add profile-driven tests to existing test files until all four language packages reach 100.0%.
 - [ ] Execute and record all six Tier-1 fuzz campaigns on one clean, immutable main revision.
 - **Progress: 4/7 (57%). Status: GATE AUDIT COMPLETE; LOCAL EXECUTION BLOCKED BY ABSENT CHECKOUT AND UNRESOLVED GITHUB DNS. No source/test edits; coverage remains unmeasured; fuzz not run. CI ignored.**
+
+
+## Increment 3773 — full-suite regression checkpoint and checkout retry
+- User explicitly reports `go test ./... -json -timeout=300s` passed all tests; recorded as user-reported evidence.
+- Retried a shallow clone of current main in the execution container; Git failed before checkout because `github.com` DNS cannot resolve. No local Go test process started.
+- Coverage remains unmeasured in this runtime; do not claim 100.0% from a full-suite pass. Six Tier-1 fuzz campaigns remain unrun.
+- Next: obtain/mount a runnable checkout of main, run the full-suite command and `./coverage.sh`, then close measured gaps in the existing seven test files. CI ignored.
+- No production or test files changed.
