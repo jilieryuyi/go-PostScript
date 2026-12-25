@@ -414,3 +414,12 @@
 - Positive and negative zero are treated as equivalent, as required for affine matrix semantics. Expected rotation, axis orientation, scale, and translation remain explicitly asserted; PNG and PDF assertions are unchanged.
 - **Validation:** the user-reported failure is addressed in the test source and committed to `main`. This connected session cannot execute Go commands, so gofmt, the focused test, and full `go test ./... -json -timeout=300s` remain pending. No passing result is claimed.
 - **Next:** verify this regression locally, then implement PDF image soft masks (`/SMask`) to preserve transparent `imagemask` paints.
+
+
+## Increment 3918 — PDF image soft masks (2026-12-25)
+
+- PDF image serialization now separates unassociated RGB samples from per-pixel alpha. Fully opaque resources retain the existing compact image XObject representation.
+- Transparent resources receive an additional 8-bit `/DeviceGray` image XObject, referenced from the RGB image dictionary by `/SMask`. Main image and mask objects receive distinct sequential IDs, and the page resource dictionary, xref offsets, and trailer size account for both.
+- The imagemask integration test now requires successful PDF output, validates the `/SMask` reference and DeviceGray dictionary, decompresses the mask stream, and checks exact alpha samples for both polarities.
+- **Validation:** source and regression changes are committed to `main`; this session cannot execute Go commands or run an independent PDF renderer. gofmt, focused tests, the full JSON suite, and visual PDF validation remain pending. No passing result is claimed.
+- **Next:** add mixed opaque/transparent multi-image resource coverage, partial-alpha RGB checks, and independent PDF rasterizer validation before expanding procedure-backed image sources.
