@@ -3401,7 +3401,7 @@ func TestRenderVectorBackendsPreserveReflectedTextMatrixAxes(t *testing.T) {
 // non-orthogonal FontMatrix identically in the SVG and PDF backends.
 func TestRenderVectorBackendsComposeReflectedShearedFontMatrix(t *testing.T) {
 	fontSetup := "/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont "
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont 10 20 moveto 3 2 65 (ABA) widthshow\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 		fontSetup + "[-2 0.5 0.25 3 40 5] concat 10 20 moveto (A) show\n%%EOF\n")
 
 	var svgOutput bytes.Buffer
