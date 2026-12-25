@@ -1970,6 +1970,47 @@ func TestGraphicsFontEncodingSurvivesDictionaryRoundTripAndScale(t *testing.T) {
 	if name, ok := selected.GlyphName('A'); !ok || name != "B" {
 		t.Fatalf("scaled selected Encoding[A] = %q, %v; want B", name, ok)
 	}
+
+	expected, err := graphics.NewFont("Helvetica", graphics.Matrix{A: 0.012, D: 0.012})
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantWidth, err := expected.StringWidth([]byte("B"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString([]byte("A"))}); err != nil {
+		t.Fatal(err)
+	}
+	if err := operatorStringWidth(context); err != nil {
+		t.Fatal(err)
+	}
+	yValue, err := context.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	xValue, err := context.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	gotX, xOK := numeric(xValue)
+	gotY, yOK := numeric(yValue)
+	if !xOK || !yOK || math.Abs(gotX-wantWidth.X) > 1e-9 || math.Abs(gotY-wantWidth.Y) > 1e-9 {
+		t.Fatalf("encoded stringwidth = (%v,%v); want (%v,%v)", gotX, gotY, wantWidth.X, wantWidth.Y)
+	}
+	if err := state.MoveTo(4, 28); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString([]byte("A"))}); err != nil {
+		t.Fatal(err)
+	}
+	if err := operatorShow(context); err != nil {
+		t.Fatal(err)
+	}
+	operations := state.TextOperations()
+	if len(operations) != 1 || operations[0].Text != "A" {
+		t.Fatalf("encoded show operations = %+v; want original code byte retained", operations)
+	}
 }
 
 
