@@ -1,4 +1,9 @@
 ## Increment 4182 — apply page-local geometry to SVG multi-page output
+### Regression follow-up
+
+- Preserve the established PDF content-stream spelling for zero-valued matrix translations (`0`) while formatting non-zero matrix components to six decimals. Keep this invariant covered by `TestRenderPDFTransformsStrokeWidthWithNonUniformPageScale`.
+- Fix committed as `001da9ab`; run the focused PDF transform and page-local geometry tests before continuing raster page-lifecycle work.
+
 
 - Resolve each delivered SVG page's effective DSC bounds, preferring page HiResBoundingBox and BoundingBox and falling back to the document box.
 - Keep vector/image/text paint events in the existing shared document device coordinate space. Give each SVG its own page-sized viewport and translate the event group by the scaled difference between document and page origins; preserve the current device-pixel scale, including independently scaled X/Y axes.
