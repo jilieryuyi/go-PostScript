@@ -1770,3 +1770,22 @@ func TestGraphicsWidthShowOperatorPreservesOperandsOnTypeError(t *testing.T) {
 	if !errors.Is(err, ErrTypeCheck) { t.Fatalf("widthshow type error = %v; want ErrTypeCheck", err) }
 	if context.OperandStack.Len() != 4 { t.Fatalf("widthshow type error left %d operands; want 4", context.OperandStack.Len()) }
 }
+
+// Malformed payloads must be rejected even when the PostScript object kind is
+// nominally correct; failed validation must leave the complete operand tuple.
+func TestGraphicsWidthShowOperatorPreservesOperandsOnMalformedIntegerPayload(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	for _, value := range []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: "not-an-int64"},
+		{Kind: object.StringKind, Value: object.StringFromText("A")},
+	} {
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+	err = NewStandardOperatorRegistry().Execute("widthshow", context)
+	if !errors.Is(err, ErrTypeCheck) { t.Fatalf("widthshow malformed integer error = %v; want ErrTypeCheck", err) }
+	if context.OperandStack.Len() != 4 { t.Fatalf("widthshow malformed integer left %d operands; want 4", context.OperandStack.Len()) }
+}
+
