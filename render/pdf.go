@@ -576,6 +576,13 @@ func parsePDFPageKidsArray(body []byte, start int) ([]int, error) {
 			return nil, ErrInvalidOptions
 		}
 		if body[index] == ']' {
+			// A closed array must be followed by a valid dictionary key or
+			// the enclosing dictionary terminator, never arbitrary bare data.
+			next := skipSpaceAndComments(index + 1)
+			if next < len(body) && body[next] != '/' &&
+				!(body[next] == '>' && next+1 < len(body) && body[next+1] == '>') {
+				return nil, ErrInvalidOptions
+			}
 			return objects, nil
 		}
 		objectToken, next, ok := readToken(index)
