@@ -11124,3 +11124,8 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** pending; Increment 4101 full-suite pass was user-reported.
 - **Next:** scope extraction to `/Resources` and validate malformed/nested dictionary structure.
 - **Commits:** `3d375b5d05ddd68e79fb9b9587c3f720f9d69a50`, `1ef561d59c606668442f9e2e5be721e8184ec03e`, `6bd49aa5a0df1990400c169448d9c595e447c5cb`.
+
+
+- [x] Restrict resource category extraction to the actual page `/Resources` dictionary.
+- [x] Reject a resource category moved outside `/Resources`.
+- **Additional commits:** `04d3cae1d965dd1b83294323d0d71eaac3169f92`, `a0207a7c7123eddbb08c949e816172a46d95c0c7`.
