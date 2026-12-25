@@ -210,14 +210,14 @@ func pdfContentTokens(content []byte) []string {
 				for index < len(content) && depth > 0 {
 					switch content[index] {
 					case '%':
-						for index < len(content) && content[index] != '\\n' && content[index] != '\\r' {
+						for index < len(content) && content[index] != '\n' && content[index] != '\r' {
 							index++
 						}
 					case '(':
 						stringDepth := 1
 						index++
 						for index < len(content) && stringDepth > 0 {
-							if content[index] == '\\\\' {
+							if content[index] == '\\' {
 								index += 2
 								continue
 							}
