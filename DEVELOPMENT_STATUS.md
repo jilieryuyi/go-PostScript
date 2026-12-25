@@ -1,3 +1,11 @@
+## Increment 4045 — validate PDF RGBA storage (2026-12-26)
+
+- Added validPDFRGBAPixelBuffer to validate RGBA dimensions, stride, row size, overflow-safe backing length, and storage completeness before pixel reads.
+- Raster PDF sample serialization now rejects malformed buffers with ErrInvalidOptions instead of risking an out-of-range pixel access.
+- Vector PDF image fingerprinting uses the same validation and returns an invalid digest marker for malformed storage; its caller rejects the image before resource lookup.
+- Added TestPDFRasterPixelSamplesRejectsInvalidRGBAStorage for nil, empty, missing, undersized, truncated, and overflow-sized inputs.
+- User-reported full-suite baseline on parent HEAD 64da6d2d9f0c1784a64f26912a1dc116f99dd923 passed; this increment remains pending gofmt and test execution.
+
 ## Increment 4044 — reduce opaque raster PDF memory (2026-12-26)
 
 - Raster PDF page encoding now validates RGB allocation size and serializes pixels through pdfRasterPixelSamples.
