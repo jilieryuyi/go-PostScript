@@ -156,6 +156,7 @@ type State struct {
 	lineWidth float64
 	lineCap int
 	lineJoin int
+	miterLimit float64
 	dashArray []float64
 	dashPhase float64
 	stack []savedGraphicsState
