@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3869: `setlinecap` is implemented in graphics state, VM dispatch, raster stroke rendering, SVG serialization, and PDF serialization; tests cover the three cap styles, operand type/range handling, save/restore, degenerate subpaths, and vector output. Runtime validation for this increment remains pending. Increment 3868 added `eofill` across Raster/SVG/PDF. The user reports the complete suite passed on the immediately preceding revision (HEAD `187e90e`), before either current increment.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3870: `setlinejoin` is implemented in graphics state, VM dispatch, raster join geometry, SVG serialization, and PDF serialization; tests cover miter, round, and bevel joins, operand type/range handling, save/restore, and vector output. Runtime validation for this increment remains pending. Increment 3869 (`setlinecap`) was included in the user's reported full-suite pass on HEAD `b403a04`. Increment 3868 added `eofill` across Raster/SVG/PDF.
 
 ## Increment 3867 — end-to-end even-odd clipping regression
 
@@ -55,6 +55,17 @@ The product owner's latest directive makes practical PS/EPS rendering and conver
 - [ ] Run `gofmt`, focused graphics/VM/render tests, and `go test ./... -json -timeout=300s` against this exact main revision.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user reports the complete suite passed on the immediately preceding revision (HEAD `187e90e`); that result predates this increment and is not claimed for current HEAD.
 - **Known limitation:** line joins, dash patterns, and complete PostScript stroke edge semantics remain unimplemented; this increment only adds line-cap semantics.
+
+## Increment 3870 — PostScript stroke line joins (`setlinejoin`)
+
+- [x] Add graphics-state storage for PostScript line-join values 0 (miter), 1 (round), and 2 (bevel), including save/restore and immutable paint-operation capture.
+- [x] Implement raster join geometry for round and bevel joins, with miter intersections and the PostScript default miter limit of 10 (over-limit miters bevel).
+- [x] Register `setlinejoin` with integer-only operand validation, range checks, and operand preservation on failure.
+- [x] Preserve line joins in SVG (`stroke-linejoin`) and PDF (`j`).
+- [x] Add grouped graphics, VM, and vector-backend integration tests in existing test files.
+- [ ] Run `gofmt`, focused graphics/VM/render tests, and `go test ./... -json -timeout=300s` against this exact main revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user reports the full suite passed on the immediately preceding revision (HEAD `b403a04`), which includes Increment 3869 but predates Increment 3870.
+- **Known limitation:** full PLRM stroke edge behavior, non-default miter-limit operator support, and dash patterns remain incomplete.
 
 ## Historical record policy
 
