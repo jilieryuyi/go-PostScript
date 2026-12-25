@@ -1632,3 +1632,12 @@
 - Production commits: 05be657cf97ef8da0345dcadef3c5169375aea3a (initial fast path), bd6529fcacfad49d725262bf9b3836ba168da11e (correct de Casteljau arc-length evaluation).
 - The supplied full-suite result is a real failure on the prior revision. This repair has not been run in a Go environment; validate with gofmt -w graphics/state.go, go test ./graphics -run 'TestDashPathPreservesSubPicometerNativeDashIntervals|TestDashPathPreservesSubPicometerNativeSegments|TestDashMetric' -count=1, and go test ./... -json -timeout=300s.
 - Next: inspect any remaining precision-related dash boundary regressions, especially non-axis-aligned monotone straight cubics and transitions across adjacent native segments.
+
+
+## Increment 4043 — eliminate floating-point drift at tiny dash boundaries
+
+- Investigated the supplied failure in TestDashPathPreservesSubPicometerNativeDashIntervals (51 runs instead of 25). The direct cause was accumulated rounding in consume's repeated position += step operations: after 100 valid intervals, a few-ULP positive tail remained and was emitted as an extra on-run.
+- Added compensated summation for dash traversal position so repeated tiny steps do not accumulate a spurious terminal remainder. Kept the monotone axis-aligned cubic fast path, evaluating the actual cubic coordinate with de Casteljau interpolation (not assuming uniform parameter speed), to avoid numerical integration noise for exactly straight cubics. Restored the original t>1 clamp before this fast path.
+- Production commits: 05be657cf97ef8da0345dcadef3c5169375aea3a, bd6529fcacfad49d725262bf9b3836ba168da11e, 1c530585fb6c94e95b1ece8d1f95fb2980399104, 6529161eec7d58c434066c9f83962dbb8a382359.
+- The supplied full-suite result is a real failure on the previous revision. These repairs have not been run in a Go environment; validate with gofmt -w graphics/state.go, go test ./graphics -run 'TestDashPathPreservesSubPicometerNativeDashIntervals|TestDashPathPreservesSubPicometerNativeSegments|TestDashMetric' -count=1, and go test ./... -json -timeout=300s.
+- Next: verify compensated traversal across adjacent native segments, zero-length dash entries, and non-axis-aligned straight cubics.
