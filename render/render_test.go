@@ -4317,6 +4317,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypePrefix, offsets, resources, len(fontTypePrefix)); err == nil {
 		t.Fatal("font type name with an invalid token suffix was accepted")
 	}
+	fontTypeInLiteralString := bytes.Replace(output.Bytes(), []byte("<< /Type /Font /Subtype"), []byte("<< /Note (/Type /Font) /Type /Pages /Subtype"), 1)
+	if err := validatePDFResourceObjectTypes(fontTypeInLiteralString, offsets, resources, len(fontTypeInLiteralString)); err == nil {
+		t.Fatal("font type text inside a literal string was accepted as a dictionary token")
+	}
+	fontTypeInComment := bytes.Replace(output.Bytes(), []byte("<< /Type /Font /Subtype"), []byte("<< /Note % /Type /Font\\n /Type /Pages /Subtype"), 1)
+	if err := validatePDFResourceObjectTypes(fontTypeInComment, offsets, resources, len(fontTypeInComment)); err == nil {
+		t.Fatal("font type text inside a comment was accepted as a dictionary token")
+	}
 	fontTypeOpeningBrace := bytes.Replace(output.Bytes(), []byte("/Type /Font "), []byte("/Type /Font{"), 1)
 	if err := validatePDFResourceObjectTypes(fontTypeOpeningBrace, offsets, resources, len(fontTypeOpeningBrace)); err != nil {
 		t.Fatalf("font type followed by an opening-brace delimiter was rejected: %v", err)
