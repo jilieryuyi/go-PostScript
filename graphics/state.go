@@ -16,6 +16,7 @@ var ErrNoCurrentPoint = errors.New("graphics: no current point")
 var ErrInvalidNumber = errors.New("graphics: coordinates and widths must be finite")
 var ErrInvalidLineWidth = errors.New("graphics: line width must be positive")
 var ErrInvalidLineCap = errors.New("graphics: line cap must be 0, 1, or 2")
+var ErrInvalidLineJoin = errors.New("graphics: line join must be 0, 1, or 2")
 var ErrNilSurface = errors.New("graphics: nil raster surface")
 var ErrGraphicsStateStackUnderflow = errors.New("graphics: graphics state stack underflow")
 // Point is a location in device space after the current transform is applied.
@@ -89,6 +90,7 @@ type PaintOperation struct {
 	FillColor color.RGBA
 	LineWidth float64
 	LineCap int
+	LineJoin int
 }
 
 // savedGraphicsState contains only the PostScript graphics-state parameters.
@@ -99,6 +101,7 @@ type savedGraphicsState struct {
 	fillColor color.RGBA
 	lineWidth float64
 	lineCap int
+	lineJoin int
 	clipPaths []ClipRegion
 }
 
@@ -113,6 +116,7 @@ type State struct {
 	fillColor color.RGBA
 	lineWidth float64
 	lineCap int
+	lineJoin int
 	stack []savedGraphicsState
 	clipPaths []ClipRegion
 	operations []PaintOperation
@@ -193,6 +197,20 @@ func (s *State) SetLineWidth(width float64) error {
 }
 
 
+// SetLineJoin selects the PostScript join style: 0 miter, 1 round, 2 bevel.
+func (s *State) SetLineJoin(join int) error {
+	if s == nil { return ErrNilSurface }
+	if join < 0 || join > 2 { return ErrInvalidLineJoin }
+	s.lineJoin = join
+	return nil
+}
+
+// LineJoin returns the current PostScript line join style.
+func (s *State) LineJoin() int {
+	if s == nil { return 0 }
+	return s.lineJoin
+}
+
 // Save pushes the current graphics-state parameters. The current path is not
 // part of the graphics state and is therefore neither copied nor cleared.
 func (s *State) Save() error {
@@ -205,6 +223,7 @@ func (s *State) Save() error {
 		fillColor: s.fillColor,
 		lineWidth: s.lineWidth,
 		lineCap: s.lineCap,
+		lineJoin: s.lineJoin,
 		clipPaths: cloneClipPaths(s.clipPaths),
 	})
 	return nil
@@ -228,6 +247,7 @@ func (s *State) Restore() error {
 	s.fillColor = saved.fillColor
 	s.lineWidth = saved.lineWidth
 	s.lineCap = saved.lineCap
+	s.lineJoin = saved.lineJoin
 	s.clipPaths = cloneClipPaths(saved.clipPaths)
 	return nil
 }
@@ -407,7 +427,7 @@ func (s *State) Stroke() error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
 	img := s.surface.RGBA()
 	if len(s.path) > 0 {
-		s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap})
+		s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap, LineJoin: s.lineJoin})
 	}
 	for _, sub := range s.path {
 		if len(sub.Points) == 1 {
@@ -416,6 +436,10 @@ func (s *State) Stroke() error {
 		}
 		for i := 1; i < len(sub.Points); i++ { s.drawSegment(img.Bounds(), sub.Points[i-1], sub.Points[i]) }
 		if sub.Closed && len(sub.Points) > 1 { s.drawSegment(img.Bounds(), sub.Points[len(sub.Points)-1], sub.Points[0]) }
+		if len(sub.Points) > 2 {
+			for i := 1; i < len(sub.Points)-1; i++ { s.drawJoin(img.Bounds(), sub.Points[i-1], sub.Points[i], sub.Points[i+1]) }
+			if sub.Closed { s.drawJoin(img.Bounds(), sub.Points[len(sub.Points)-1], sub.Points[0], sub.Points[1]); s.drawJoin(img.Bounds(), sub.Points[len(sub.Points)-2], sub.Points[len(sub.Points)-1], sub.Points[0]) }
+		}
 	}
 	s.NewPath()
 	return nil
@@ -477,6 +501,69 @@ func (s *State) drawSegment(bounds image.Rectangle, a, b Point) {
 			}
 		}
 	}
+}
+
+// drawJoin paints the outer join wedge at a connected pair of segments.
+// The PostScript miter limit defaults to 10, with over-limit miters beveling.
+func (s *State) drawJoin(bounds image.Rectangle, a, vertex, b Point) {
+	if s.lineWidth <= 0 || !finite(a.X,a.Y,vertex.X,vertex.Y,b.X,b.Y) { return }
+	d1x,d1y:=vertex.X-a.X,vertex.Y-a.Y
+	d2x,d2y:=b.X-vertex.X,b.Y-vertex.Y
+	l1,l2:=math.Hypot(d1x,d1y),math.Hypot(d2x,d2y)
+	if l1==0 || l2==0 { return }
+	d1x,d1y=d1x/l1,d1y/l1
+	d2x,d2y=d2x/l2,d2y/l2
+	cross:=d1x*d2y-d1y*d2x
+	if math.Abs(cross)<1e-12 { return }
+	r:=s.lineWidth/2
+	if r==0 { r=0.5 }
+	if s.lineJoin==1 { s.drawJoinDisk(bounds,vertex,r); return }
+	sign:=1.0
+	if cross>0 { sign=-1 }
+	n1x,n1y:=sign*-d1y,sign*d1x
+	n2x,n2y:=sign*-d2y,sign*d2x
+	p1:=Point{vertex.X+n1x*r,vertex.Y+n1y*r}
+	p2:=Point{vertex.X+n2x*r,vertex.Y+n2y*r}
+	p3:=vertex
+	if s.lineJoin==0 {
+		dot:=n1x*n2x+n1y*n2y
+		denom:=1+dot
+		if denom>1e-12 {
+			mx,my:=(n1x+n2x)/denom,(n1y+n2y)/denom
+			if math.Hypot(mx,my)<=10 {
+				p3=Point{vertex.X+mx*r,vertex.Y+my*r}
+			}
+		}
+	}
+	s.fillJoinTriangle(bounds,p1,p2,p3)
+}
+
+func (s *State) drawJoinDisk(bounds image.Rectangle, center Point, radius float64) {
+	left:=int(math.Max(float64(bounds.Min.X),math.Floor(center.X-radius)))
+	right:=int(math.Min(float64(bounds.Max.X-1),math.Ceil(center.X+radius)))
+	top:=int(math.Max(float64(bounds.Min.Y),math.Floor(center.Y-radius)))
+	bottom:=int(math.Min(float64(bounds.Max.Y-1),math.Ceil(center.Y+radius)))
+	for y:=top;y<=bottom;y++ { for x:=left;x<=right;x++ {
+		px,py:=float64(x)+0.5,float64(y)+0.5
+		dx,dy:=px-center.X,py-center.Y
+		if dx*dx+dy*dy<=radius*radius && s.clipContains(px,py) { s.surface.RGBA().SetRGBA(x,y,s.strokeColor) }
+	} }
+}
+
+func (s *State) fillJoinTriangle(bounds image.Rectangle,a,b,c Point) {
+	minX:=int(math.Max(float64(bounds.Min.X),math.Floor(math.Min(a.X,math.Min(b.X,c.X)))))
+	maxX:=int(math.Min(float64(bounds.Max.X-1),math.Ceil(math.Max(a.X,math.Max(b.X,c.X)))))
+	minY:=int(math.Max(float64(bounds.Min.Y),math.Floor(math.Min(a.Y,math.Min(b.Y,c.Y)))))
+	maxY:=int(math.Min(float64(bounds.Max.Y-1),math.Ceil(math.Max(a.Y,math.Max(b.Y,c.Y)))))
+	orient:=func(p,q,r Point)float64{return (q.X-p.X)*(r.Y-p.Y)-(q.Y-p.Y)*(r.X-p.X)}
+	area:=orient(a,b,c);if math.Abs(area)<1e-12{return}
+	for y:=minY;y<=maxY;y++ {for x:=minX;x<=maxX;x++ {
+		p:=Point{float64(x)+0.5,float64(y)+0.5}
+		u,v,w:=orient(a,b,p),orient(b,c,p),orient(c,a,p)
+		if (u>=-1e-9&&v>=-1e-9&&w>=-1e-9)||(u<=1e-9&&v<=1e-9&&w<=1e-9) {
+			if s.clipContains(p.X,p.Y){s.surface.RGBA().SetRGBA(x,y,s.strokeColor)}
+		}
+	}}
 }
 
 func clipLine(a,b *Point,xmin,ymin,xmax,ymax float64)bool{
