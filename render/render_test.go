@@ -639,10 +639,10 @@ showpage
 func TestRenderPDFKeepsTextEncodingAndToUnicodePageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 50
-/Helvetica findfont dup /Encoding get dup 65 /B put pop
+/Helvetica findfont dup /Encoding get dup 65 /f_f_i put pop
 12 scalefont setfont 5 30 moveto (A) show
 showpage
-/Courier findfont dup /Encoding get dup 65 /C put pop
+/Courier findfont dup /Encoding get dup 65 /f_f_l put pop
 12 scalefont setfont 5 20 moveto (A) show
 showpage
 `)
@@ -705,8 +705,8 @@ showpage
 	for index, check := range []struct {
 		name, body, baseFont, difference, unicode string
 	}{
-		{"first page", firstFontBody, "/BaseFont /Helvetica", "/Differences [ 65 /B ]", "<41> <0042>"},
-		{"second page", secondFontBody, "/BaseFont /Courier", "/Differences [ 65 /C ]", "<41> <0043>"},
+		{"first page", firstFontBody, "/BaseFont /Helvetica", "/Differences [ 65 /f_f_i ]", "<41> <006600660069>"},
+		{"second page", secondFontBody, "/BaseFont /Courier", "/Differences [ 65 /f_f_l ]", "<41> <00660066006C>"},
 	} {
 		if !strings.Contains(check.body, check.baseFont) || !strings.Contains(check.body, check.difference) {
 			t.Errorf("%s font dictionary lost its base font or encoding: %s", check.name, check.body)
