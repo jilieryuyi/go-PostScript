@@ -726,3 +726,19 @@ func TestDashPathPreservesAndSplitsNativeBezierSegments(t *testing.T) {
 		if segment.Control1==run.Points[0]&&segment.Control2==segment.End{t.Fatalf("run %d appears not to contain a real cubic segment: %+v",i,segment)}
 	}
 }
+
+func TestCubicSubsegmentMatchesOriginalCurveInterval(t *testing.T) {
+	p0,p1,p2,p3:=Point{X:1,Y:2},Point{X:3,Y:14},Point{X:17,Y:14},Point{X:19,Y:2}
+	q0,q1,q2,q3:=cubicSubsegment(p0,p1,p2,p3,0.2,0.8)
+	cubicPoint:=func(a,b,c,d Point,t float64)Point{
+		u:=1-t
+		return Point{X:u*u*u*a.X+3*u*u*t*b.X+3*u*t*t*c.X+t*t*t*d.X,Y:u*u*u*a.Y+3*u*u*t*b.Y+3*u*t*t*c.Y+t*t*t*d.Y}
+	}
+	for name,got,want:=range map[string][2]Point{
+		"start":{q0,cubicPoint(p0,p1,p2,p3,0.2)},
+		"end":{q3,cubicPoint(p0,p1,p2,p3,0.8)},
+		"midpoint":{cubicPoint(q0,q1,q2,q3,0.5),cubicPoint(p0,p1,p2,p3,0.5)},
+	}{
+		if math.Hypot(got[0].X-want[1].X,got[0].Y-want[1].Y)>1e-9{t.Fatalf("%s mismatch: got %+v want %+v",name,got[0],want[1])}
+	}
+}
