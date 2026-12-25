@@ -1093,8 +1093,8 @@ func operatorColorImageMulti(context *ExecutionContext, stack *OperandStack, wid
 	rowBits := width * bits
 	rowBytes := (rowBits + 7) / 8
 	planeBytes := rowBytes * height
-	if planeBytes <= 0 || planeBytes > raster.DefaultMaxPixels {
-		return postScriptLanguageError(ErrLimitCheck, "colorimage component data exceeds the raster byte limit")
+	if planeBytes <= 0 || planeBytes > raster.DefaultMaxPixels/3 {
+		return postScriptLanguageError(ErrLimitCheck, "combined colorimage component planes exceed the raster byte limit")
 	}
 	marker := &executionMarker{
 		kind: markerImageSource, imageWidth: int(width), imageHeight: int(height),
