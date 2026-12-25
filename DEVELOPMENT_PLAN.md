@@ -3,7 +3,7 @@
 - Record the user's successful full-suite run after Increment 3974 as validation of the cross-family accented metric regression.
 - Add explicit Adobe AFM advances for the standard `fi` and `fl` glyph names across all twelve Core 14 faces. The widths are face-specific (for example, Helvetica 500, Helvetica-Bold 611, Times-Roman 556, Times-Italic 500, Courier 600); do not approximate them as the sum of component letters or as '?'.
 - Route both `Font.StringWidth` and graphics text painting through one glyph-name-aware advance helper, while preserving raster placeholder behavior for glyphs outside the bitmap repertoire.
-- Add table-driven exact-width tests for both ligatures in all twelve faces.
+- Add table-driven exact-width tests for both ligatures in all twelve faces, plus graphics-state text-position tests proving painted runs use the same AFM advances.
 - Run focused graphics tests and the full Go suite on the resulting HEAD before marking this increment verified.
 
 ## Increment 3974 — cross-family Core 14 accented metric regression
