@@ -1001,3 +1001,62 @@ func TestStringWidthRejectsFontsWithoutMetrics(t *testing.T) {
 		t.Fatalf("Symbol StringWidth error = %v, want ErrUnsupportedFontMetrics", err)
 	}
 }
+
+
+func TestShowRecordsImmutableTextRunAndAdvancesTextPosition(t *testing.T) {
+    surface, err := raster.NewSurface(64, 32)
+    if err != nil { t.Fatal(err) }
+    state, err := NewState(surface)
+    if err != nil { t.Fatal(err) }
+    if err := state.SetCTM(Matrix{A:2, D:2}); err != nil { t.Fatal(err) }
+    font, err := NewFont("Helvetica", Matrix{A:0.01, D:0.01})
+    if err != nil { t.Fatal(err) }
+    if err := state.SetFont(font); err != nil { t.Fatal(err) }
+    if err := state.SetFillRGB(1, 0, 0); err != nil { t.Fatal(err) }
+    if err := state.MoveTo(1, 2); err != nil { t.Fatal(err) }
+    source := []byte("A")
+    if err := state.Show(source); err != nil { t.Fatal(err) }
+    source[0] = 'B'
+    operations := state.TextOperations()
+    if len(operations) != 1 { t.Fatalf("text operation count = %d; want 1", len(operations)) }
+    operation := operations[0]
+    if operation.Text != "A" || operation.FontName != "Helvetica" {
+        t.Fatalf("recorded text operation = %+v; want original Helvetica A", operation)
+    }
+    if operation.Origin != (Point{X:2, Y:4}) { t.Fatalf("text origin = %+v; want device point (2,4)", operation.Origin) }
+    if operation.Matrix.A != 0.02 || operation.Matrix.D != 0.02 {
+        t.Fatalf("text matrix = %+v; want 0.02 diagonal", operation.Matrix)
+    }
+    if operation.Color != (color.RGBA{R:255, A:255}) { t.Fatalf("text color = %+v; want opaque red", operation.Color) }
+    position, err := state.TextPosition()
+    if err != nil { t.Fatal(err) }
+    if math.Abs(position.X-15.34) > 1e-9 || math.Abs(position.Y-4) > 1e-9 {
+        t.Fatalf("advanced text position = %+v; want (15.34,4)", position)
+    }
+    operations[0].Text = "mutated"
+    if got := state.TextOperations()[0].Text; got != "A" { t.Fatalf("mutating returned snapshot changed stored text: %q", got) }
+}
+
+func TestShowRejectsMissingPositionFontAndUnsupportedMetrics(t *testing.T) {
+    surface, err := raster.NewSurface(8, 8)
+    if err != nil { t.Fatal(err) }
+    state, err := NewState(surface)
+    if err != nil { t.Fatal(err) }
+    if err := state.Show([]byte("A")); !errors.Is(err, ErrNoCurrentPoint) {
+        t.Fatalf("Show without position error = %v; want ErrNoCurrentPoint", err)
+    }
+    if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+    if err := state.Show([]byte("A")); !errors.Is(err, ErrUnsupportedFontMetrics) {
+        t.Fatalf("Show without selected font error = %v; want ErrUnsupportedFontMetrics", err)
+    }
+    font, err := NewFont("Helvetica", Matrix{A:0.001, D:0.001})
+    if err != nil { t.Fatal(err) }
+    if err := state.SetFont(font); err != nil { t.Fatal(err) }
+    if err := state.Show([]byte{0x80}); !errors.Is(err, ErrUnsupportedFontMetrics) {
+        t.Fatalf("Show unsupported encoding error = %v; want ErrUnsupportedFontMetrics", err)
+    }
+    if got := len(state.TextOperations()); got != 0 { t.Fatalf("failed Show recorded %d operations; want 0", got) }
+    position, err := state.TextPosition()
+    if err != nil { t.Fatal(err) }
+    if position != (Point{X:1, Y:1}) { t.Fatalf("failed Show advanced text position: %+v", position) }
+}

@@ -80,6 +80,17 @@ type ClipRegion struct {
 	Rule ClipRule
 }
 
+// TextOperation is an immutable text-show snapshot in device coordinates.
+// Matrix maps the selected font's glyph space into device space.
+type TextOperation struct {
+    Text string
+    FontName string
+    Origin Point
+    Matrix Matrix
+    Color color.RGBA
+    ClipPaths []ClipRegion
+}
+
 // PaintOperation is an immutable vector snapshot of a completed path paint.
 type PaintOperation struct {
 	Path []Subpath
@@ -129,6 +140,9 @@ type State struct {
 	stack []savedGraphicsState
 	clipPaths []ClipRegion
 	operations []PaintOperation
+	textOperations []TextOperation
+	textPosition Point
+	hasTextPosition bool
 	font Font
 }
 
@@ -344,7 +358,10 @@ func (s *State) NewPath() { if s!=nil { s.path=nil; s.current=-1 } }
 func (s *State) MoveTo(x,y float64) error {
 	if s==nil{return ErrNilSurface}; if !finite(x,y){return ErrInvalidNumber}
 	p:=s.ctm.Transform(Point{x,y}); if !finite(p.X,p.Y){return ErrInvalidNumber}
-	s.path=append(s.path,Subpath{Points:[]Point{p}}); s.current=len(s.path)-1; return nil
+	s.path=append(s.path,Subpath{Points:[]Point{p}}); s.current=len(s.path)-1
+	s.textPosition = p
+	s.hasTextPosition = true
+	return nil
 }
 
 // LineTo appends a segment to the current subpath.
@@ -422,6 +439,48 @@ func flattenCubic(p0, p1, p2, p3 Point, depth int, output *[]Point) error {
 func (s *State) ClosePath() error {
 	if s==nil{return ErrNilSurface}; if s.current<0||s.current>=len(s.path){return ErrNoCurrentPoint}
 	p:=&s.path[s.current]; if len(p.Points)>1 { p.Closed=true }; return nil
+}
+
+// Show records a supported text run and advances the independent text
+// position. The current path is not modified by text painting.
+func (s *State) Show(data []byte) error {
+    if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
+    if !s.hasTextPosition { return ErrNoCurrentPoint }
+    if s.font.Name == "" { return ErrUnsupportedFontMetrics }
+    advance, err := s.font.StringWidth(data)
+    if err != nil { return err }
+    matrix := s.ctm.Multiply(s.font.Matrix)
+    if !finite(matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY) { return ErrInvalidNumber }
+    deviceAdvance := Point{
+        X: s.ctm.A*advance.X + s.ctm.C*advance.Y,
+        Y: s.ctm.B*advance.X + s.ctm.D*advance.Y,
+    }
+    next := Point{X:s.textPosition.X+deviceAdvance.X, Y:s.textPosition.Y+deviceAdvance.Y}
+    if !finite(next.X, next.Y) { return ErrInvalidNumber }
+    s.textOperations = append(s.textOperations, TextOperation{
+        Text:string(append([]byte(nil), data...)), FontName:s.font.Name,
+        Origin:s.textPosition, Matrix:matrix, Color:s.fillColor,
+        ClipPaths:cloneClipPaths(s.clipPaths),
+    })
+    s.textPosition = next
+    return nil
+}
+
+// TextPosition returns the current text position in device coordinates.
+func (s *State) TextPosition() (Point, error) {
+    if s == nil || !s.hasTextPosition { return Point{}, ErrNoCurrentPoint }
+    return s.textPosition, nil
+}
+
+// TextOperations returns detached text-paint snapshots in execution order.
+func (s *State) TextOperations() []TextOperation {
+    if s == nil { return nil }
+    out := make([]TextOperation, len(s.textOperations))
+    for i, operation := range s.textOperations {
+        out[i] = operation
+        out[i].ClipPaths = cloneClipPaths(operation.ClipPaths)
+    }
+    return out
 }
 
 // Path returns a deep copy of the current path for inspection.

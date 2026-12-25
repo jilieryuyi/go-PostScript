@@ -19,6 +19,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"scalefont", operatorScaleFont},
 		{"setfont", operatorSetFont},
 		{"stringwidth", operatorStringWidth},
+		{"show", operatorShow},
 		{"scale", operatorScale},
 		{"translate", operatorTranslate},
 		{"rotate", operatorRotate},
@@ -1009,4 +1010,39 @@ func currentMatrixPointOperator(context *ExecutionContext, name string, forward 
 
 func operatorShowPage(_ *ExecutionContext) error {
 	return nil
+}
+
+
+// operatorShow paints one bounded-encoding text run and consumes its string
+// only after the graphics state accepts the complete operation.
+func operatorShow(context *ExecutionContext) error {
+    if context == nil || context.OperandStack == nil {
+        return fmt.Errorf("vm: show requires an operand stack")
+    }
+    value, err := context.OperandStack.Peek(0)
+    if err != nil { return err }
+    if value.Kind != psobject.StringKind {
+        return postScriptLanguageError(ErrTypeCheck, "show requires a string")
+    }
+    textValue, ok := value.Value.(*psobject.String)
+    if !ok || textValue == nil {
+        return postScriptLanguageError(ErrTypeCheck, "show received a malformed string")
+    }
+    data, err := textValue.Bytes()
+    if err != nil {
+        return postScriptLanguageError(ErrInvalidAccess, err.Error())
+    }
+    state, err := graphicsState(context, "show")
+    if err != nil { return err }
+    if err := state.Show(data); err != nil {
+        if errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
+            return postScriptLanguageError(ErrInvalidFont, err.Error())
+        }
+        if errors.Is(err, graphics.ErrNoCurrentPoint) {
+            return postScriptLanguageError(ErrNoCurrentPoint, "show requires a current text position")
+        }
+        return postScriptLanguageError(ErrRangeCheck, err.Error())
+    }
+    _, _ = context.OperandStack.Pop()
+    return nil
 }

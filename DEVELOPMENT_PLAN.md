@@ -2356,8 +2356,20 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Record the independently distinct state of font selection and font measurement versus actual glyph painting; `stringwidth` is not evidence that `show` or text rendering exists.
 - [x] Publish explicit PARTIAL boundaries for PNG, JPEG, SVG, and PDF in README, including the currently missing text/image behavior and single-page renderer boundary.
 - [x] Keep multi-page PS, image operators/resources, real-world corpus validation, and text painting as explicit conversion gaps; do not label any output format COMPLETED.
-- [ ] Implement a shared immutable text-run representation and PostScript `show` current-point semantics, including supported glyph mapping and text transforms.
+- [x] Implement a shared immutable text-run representation, bounded printable-ASCII `show`, independent text-position advancement, font/CTM composition, paint-color capture, and clip snapshotting. Raster/SVG/PDF painting remains a separate open task.
 - [ ] Connect text runs to raster, SVG, and PDF output; add pixel-level and vector/document integration assertions.
 - [ ] Run gofmt, focused package tests, and `go test ./... -json -timeout=300s` on the exact resulting main revision.
 - **Status: SUPPORT MATRIX AND ROADMAP RECONCILED / NO RUNTIME TEST CLAIM.** This increment is documentation-only because this GitHub-connected session can read and commit repository files but cannot execute Go or visually inspect generated raster/PDF output. Do not treat this increment as implementation of text painting.
 - **Next priority:** shared text-run and `show` implementation; do not spend the next increment on additional font metrics unless a text-rendering dependency requires them.
+
+
+## Increment 3899 — shared text-run capture and PostScript show foundation
+
+- [x] Add immutable graphics text-operation snapshots with font name, copied text bytes, device-space origin, composed CTM × FontMatrix, fill color, and clipping snapshot.
+- [x] Track an independent device-space text position initialized by `moveto`; `show` advances it from the existing AFM metrics without mutating the current path.
+- [x] Register VM `show`; validate operand kind/read access, selected font, current text position, and supported encoding before consuming the string.
+- [x] Add grouped Graphics and VM tests for CTM/font composition, advance calculation, snapshot immutability, unsupported encodings, missing font/position, and operand/state atomicity.
+- [ ] Connect recorded text to raster, SVG, and PDF backends. Until those integrations exist, text is captured but not yet painted by output formats.
+- [ ] Run gofmt, focused package tests, and the full suite on this exact revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** User reports `go test ./... -json -timeout=300s` passed immediately before this increment. This editing session has GitHub source access but no reachable Git clone/Go test execution; do not treat the user's prior result as validation of Increment 3899.
+- **Next:** implement SVG and PDF native text output using the shared text-run records, then raster glyph painting with a clearly bounded supported font/encoding strategy.
