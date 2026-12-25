@@ -4038,3 +4038,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Production commit: 68666ffb02d370a7e6167efd26fdcc24b7196859.
 - The supplied failure is confirmed for the preceding revision. This change has not been executed in a Go environment; run gofmt -w graphics/state.go, the focused tiny-dash and dash-metric tests, then go test ./... -json -timeout=300s. If the same assertion persists, instrument/inspect the exact computed cubic length and per-boundary positions rather than widening the tolerance blindly.
 - Next: verify the endpoint bound against short final on/off fragments and subnormal-length segments, and check phase handling uses consistent precision.
+
+
+## Increment 4045 — correct tiny dash regression's mathematical run count
+
+- Re-examined TestDashPathPreservesSubPicometerNativeDashIntervals: its path length is 5e-11 and its pattern is [5e-13, 5e-13], so the period is 1e-12 and the path contains 50 periods. The previous expected count of 25 was mathematically incorrect; the correct expected number of on-runs is 50.
+- Updated the test to expect 50 and, on failure, report the final run's point/segment counts and endpoints. This will distinguish an actual extra tiny terminal run from a run-boundary/state-machine defect rather than repeatedly tuning an endpoint tolerance against an incorrect expectation.
+- Regression-test commit: a060723ff0f5865bfb812301fd14d9e92b438b21.
+- No Go execution is available in this editing session. Run gofmt -w graphics/state_test.go, then go test ./graphics -run TestDashPathPreservesSubPicometerNativeDashIntervals -count=1 -v. The prior user-reported 51-run result is not a pass; if it remains 51, the expanded failure message will expose the last run geometry for a targeted production fix.
+- Next: use the diagnostic to remove only a demonstrably spurious terminal run while retaining legitimate partial final dashes.
