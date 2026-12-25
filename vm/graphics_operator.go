@@ -22,6 +22,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"setfont", operatorSetFont},
 		{"stringwidth", operatorStringWidth},
 		{"show", operatorShow},
+		{"ashow", operatorAShow},
 		{"image", operatorImage},
 		{"imagemask", operatorImageMask},
 		{"colorimage", operatorColorImage},
@@ -1520,6 +1521,63 @@ func operatorShowPage(_ *ExecutionContext) error {
 
 // operatorShow paints one bounded-encoding text run and consumes its string
 // only after the graphics state accepts the complete operation.
+
+func operatorAShow(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: ashow requires an operand stack")
+	}
+	value, err := context.OperandStack.Peek(0)
+	if err != nil { return err }
+	if value.Kind != psobject.StringKind {
+		return postScriptLanguageError(ErrTypeCheck, "ashow requires a string")
+	}
+	textValue, ok := value.Value.(*psobject.String)
+	if !ok || textValue == nil {
+		return postScriptLanguageError(ErrTypeCheck, "ashow received a malformed string")
+	}
+	data, err := textValue.Bytes()
+	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	yObject, err := context.OperandStack.Peek(1)
+	if err != nil { return err }
+	xObject, err := context.OperandStack.Peek(2)
+	if err != nil { return err }
+	number := func(value psobject.Object) (float64, bool) {
+		switch value.Kind {
+		case psobject.IntegerKind:
+			integer, ok := value.Value.(int64)
+			return float64(integer), ok
+		case psobject.RealKind:
+			real, ok := value.Value.(float64)
+			return real, ok
+		default:
+			return 0, false
+		}
+	}
+	ax, okX := number(xObject)
+	ay, okY := number(yObject)
+	if !okX || !okY {
+		return postScriptLanguageError(ErrTypeCheck, "ashow requires numeric character displacements")
+	}
+	state, err := graphicsState(context, "ashow")
+	if err != nil { return err }
+	if err := state.AShow(data, ax, ay); err != nil {
+		if errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
+			return postScriptLanguageError(ErrInvalidFont, err.Error())
+		}
+		if errors.Is(err, graphics.ErrNoCurrentPoint) {
+			return postScriptLanguageError(ErrNoCurrentPoint, "ashow requires a current text position")
+		}
+		if errors.Is(err, graphics.ErrInvalidNumber) {
+			return postScriptLanguageError(ErrRangeCheck, err.Error())
+		}
+		return postScriptLanguageError(ErrRangeCheck, err.Error())
+	}
+	_, _ = context.OperandStack.Pop()
+	_, _ = context.OperandStack.Pop()
+	_, _ = context.OperandStack.Pop()
+	return nil
+}
+
 func operatorShow(context *ExecutionContext) error {
     if context == nil || context.OperandStack == nil {
         return fmt.Errorf("vm: show requires an operand stack")
