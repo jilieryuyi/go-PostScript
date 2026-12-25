@@ -3138,3 +3138,5 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The test also checks that StandardEncoding has no Differences entry and maps source byte 0x41 back to U+0041.
 - **Validation:** pending execution of `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` after this increment. Do not treat the prior suite pass as validation of these new cases.
 - **Next:** test that font size changes do not create duplicate PDF font resources, while text matrices preserve their distinct sizes.
+
+- Added `TestRenderPDFSharesFontResourceAcrossFontSizes`: 12pt and 24pt Helvetica text with the same Encoding must share one PDF font resource, while distinct text matrices retain the 0.012 and 0.024 scale factors. This verifies that size belongs in the text matrix, not the font-resource cache key.
