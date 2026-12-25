@@ -1754,3 +1754,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Connect graphics state to vm.ExecutionContext and register newpath/moveto/lineto/closepath/stroke/fill/setrgbcolor/setlinewidth operators.
 - [ ] Add PS/EPS rectangle-fill to PNG end-to-end test.
 - **Status: GRAPHICS PRIMITIVES IMPLEMENTED AS AN INDEPENDENT PACKAGE; VM/DOCUMENT PIPELINE INTEGRATION PENDING.**
+
+
+## Increment 3841 — VM graphics operator bridge
+
+- [x] Add an optional graphics.State attachment point to vm.ExecutionContext.
+- [x] Register newpath, moveto, lineto, closepath, stroke, fill, setrgbcolor, and setlinewidth in the standard operator registry.
+- [x] Implement numeric operand validation and consume operands only after successful state updates.
+- [x] Map missing-current-point errors to the VM's PostScript nocurrentpoint classification.
+- [x] Add VM-level source-to-program-to-interpreter tests for a filled rectangle, line stroke, registry names, missing graphics state, and operand preservation on type errors.
+- [ ] Run gofmt, go test ./vm ./graphics ./raster, and go test ./... -json -timeout=300s on this increment.
+- [ ] Add page-bound-derived device transform (including PostScript y-up to raster y-down mapping), then build document.Render/Convert API and EPS-to-PNG end-to-end coverage.
+- **Status: CORE PATH/PAINT OPERATORS ARE WIRED INTO THE VM WHEN A GRAPHICS STATE IS ATTACHED. DOCUMENT-LEVEL PS/EPS RENDERING IS NOT YET IMPLEMENTED.**
+- **Validation note:** User reported the full suite passed on the preceding main revision fb60f863c1d09e8616d048d7658a24aa4cafe573; that result predates Increment 3841 and does not validate these new changes.
