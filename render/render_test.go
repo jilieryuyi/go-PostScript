@@ -316,8 +316,8 @@ showpage
 	}
 
 	required := [][]string{
-		{\`fill="#ff0000"\`, \`font-family="Helvetica"\`, \`>A</text>\`, "<path", "<text", "<image"},
-		{\`fill="#0000ff"\`, \`font-family="Courier"\`, \`>B</text>\`, "<path", "<text", "<image"},
+		{`fill="#ff0000"`, `font-family="Helvetica"`, `>A</text>`, "<path", "<text", "<image"},
+		{`fill="#0000ff"`, `font-family="Courier"`, `>B</text>`, "<path", "<text", "<image"},
 	}
 	for index, page := range pages {
 		if err := xml.Unmarshal(page, new(struct{})); err != nil {
@@ -330,10 +330,10 @@ showpage
 		}
 	}
 	first, second := string(pages[0]), string(pages[1])
-	if strings.Contains(first, \`fill="#0000ff"\`) || strings.Contains(first, \`font-family="Courier"\`) || strings.Contains(first, ">B</text>") {
+	if strings.Contains(first, `fill="#0000ff"`) || strings.Contains(first, `font-family="Courier"`) || strings.Contains(first, ">B</text>") {
 		t.Errorf("second-page content leaked into first SVG: %s", first)
 	}
-	if strings.Contains(second, \`fill="#ff0000"\`) || strings.Contains(second, \`font-family="Helvetica"\`) || strings.Contains(second, ">A</text>") {
+	if strings.Contains(second, `fill="#ff0000"`) || strings.Contains(second, `font-family="Helvetica"`) || strings.Contains(second, ">A</text>") {
 		t.Errorf("first-page content leaked into second SVG: %s", second)
 	}
 	if strings.Count(first, "<image ") != 1 || strings.Count(second, "<image ") != 1 {
