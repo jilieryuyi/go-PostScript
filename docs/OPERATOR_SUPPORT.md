@@ -669,3 +669,9 @@ These operators consume only caller-authorized object.File values and writable P
 | Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
 | curveto | 1 | Graphics / Paths | implemented (flattened) | Accepts six finite numeric operands, requires a current point, transforms the cubic control/end points through the CTM, and appends 24 line segments; operand stack remains unchanged on failure. | Adaptive flattening tolerance and native cubic path preservation in SVG/PDF. |
+
+## Increment 3855 — adaptive `curveto` geometry
+
+| Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| curveto | 1 | Graphics / Paths | implemented (adaptive flattening) | Uses recursive De Casteljau subdivision with 0.25 device-pixel flatness tolerance and a depth-12 safety cap; rejects non-finite subdivision calculations. | Native cubic path preservation and SVG/PDF cubic operators; full exact-HEAD validation. |
