@@ -3795,3 +3795,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Keep the test in the existing `graphics/state_test.go`; no production behavior is changed without a failing behavioral test.
 - Validation: committed directly to `main`. The user's reported full-suite pass predates this added regression; Go execution is not available through the GitHub editing connection, so the new focused test and full suite remain to be run in a Go-enabled checkout. No post-change test pass is claimed.
 - Next: run `gofmt -w graphics/state_test.go`, `go test ./graphics -run TestShowUsesRestoredCTMAfterNestedGraphicsStateRestore -count=1`, then `go test ./... -json -timeout=300s`. If green, add an end-to-end PS-to-SVG/PDF counterpart that verifies emitted text origins and matrices across nested `gsave`/`grestore`.
+
+
+## Increment 4019 — verify nested graphics-state text serialization in vector backends
+
+- Add an end-to-end PS/EPS regression in the existing `render/render_test.go` using nested `gsave` / `grestore`, a non-uniform scale, and a sheared CTM.
+- Paint separate A/B/C text runs before and after the inner and outer restores; assert SVG emits exactly three text nodes and text matrices, and PDF emits exactly three text matrices and all three glyph runs.
+- Pair this with Increment 4018's graphics-state regression, which already asserts exact per-run matrices, device-space origins, final cursor, and restored stack depth.
+- Keep production code unchanged unless this integration test demonstrates a backend defect; do not infer a fix from test-only evidence.
+- Validation: test source committed directly to `main`; Go execution is not available through the GitHub editing connection. Run `gofmt -w render/render_test.go`, the focused test, and `go test ./... -json -timeout=300s` on the resulting HEAD. No post-change pass is claimed.
+- Product priority reaffirmed: PS/EPS-to-PNG/JPEG/SVG/PDF conversion remains above language-completeness and 100% coverage work. All four backends remain PARTIAL until real-file fidelity and broader compatibility are demonstrated.
