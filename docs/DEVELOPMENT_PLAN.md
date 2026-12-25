@@ -10790,3 +10790,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Assert two page objects reference distinct image XObjects, each page content stream draws its own image, and decoded DeviceRGB streams retain the correct per-page samples.
 - [ ] Run `gofmt`, the focused PDF image isolation test, and `go test ./... -json -timeout=300s` after this increment.
 - **Validation:** test committed to `main`; the user's latest full-suite pass predates this test and does not validate it.
+
+
+### Increment 3986 — PDF ToUnicode Unicode-scalar and CMap block-boundary regression
+- [x] Extend the existing consolidated renderer test file with coverage for supplementary-plane UTF-16 surrogate-pair serialization.
+- [x] Cover multi-scalar Unicode sequences, including combining marks, without losing scalar order.
+- [x] Verify invalid surrogate and out-of-range Unicode scalar values are excluded from extraction mappings.
+- [x] Exercise the 100-entry `beginbfchar` block limit with 101 valid mappings.
+- [ ] Run `gofmt` and the focused renderer regression plus `go test ./... -json -timeout=300s` on an executable checkout.
+- **Validation:** test source committed to `main`; no Go runtime/worktree is available through the connected GitHub operations in this session. The user's preceding full-suite pass predates this newly added test and does not validate it.
+- **Status: TEST ADDED / RUNTIME VALIDATION PENDING.** This is a focused regression for the recently added multi-scalar ToUnicode serialization; no production behavior was changed.
