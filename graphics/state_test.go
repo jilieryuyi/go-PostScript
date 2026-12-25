@@ -447,3 +447,22 @@ func TestCurveToRejectsOverflowWithoutMutatingPath(t *testing.T) {
 	if err := state.CurveTo(0, 1, 1, 1, math.MaxFloat64, 0); !errors.Is(err, ErrInvalidNumber) { t.Fatalf("overflowing curve = %v; want ErrInvalidNumber", err) }
 	if got := len(state.Path()[0].Points); got != 1 { t.Fatalf("failed curve mutated path with %d points; want original point only", got) }
 }
+
+func TestFillEvenOddPreservesNestedSameDirectionHole(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	for _, rect := range [][4]float64{{1, 1, 10, 10}, {3, 3, 6, 6}} {
+		if err := state.MoveTo(rect[0], rect[1]); err != nil { t.Fatal(err) }
+		if err := state.LineTo(rect[0]+rect[2], rect[1]); err != nil { t.Fatal(err) }
+		if err := state.LineTo(rect[0]+rect[2], rect[1]+rect[3]); err != nil { t.Fatal(err) }
+		if err := state.LineTo(rect[0], rect[1]+rect[3]); err != nil { t.Fatal(err) }
+		if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	}
+	if err := state.FillEvenOdd(); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(2, 9); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("ring pixel = %+v; want opaque black", got) }
+	if got := surface.RGBA().RGBAAt(6, 6); got.A != 0 { t.Fatalf("hole pixel = %+v; want transparent", got) }
+	operations := state.Operations()
+	if len(operations) != 1 || !operations[0].Fill || operations[0].FillRule != ClipEvenOdd { t.Fatalf("paint operation did not preserve even-odd fill rule: %+v", operations) }
+}
