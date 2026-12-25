@@ -2501,6 +2501,22 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 				t.Fatalf("RenderPDF: %v", err)
 			}
 			pdfBytes := pdfOutput.Bytes()
+			pdfText := pdfOutput.String()
+			if !strings.Contains(pdfText, "/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB") ||
+				!strings.Contains(pdfText, "/Im1 Do") {
+				t.Fatalf("PDF imagemask RGB image is missing or not painted: %s", pdfText)
+			}
+			rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
+			if len(rgbStreams) != 1 {
+				t.Fatalf("PDF imagemask RGB streams = %d; want 1", len(rgbStreams))
+			}
+			wantRGB := []byte{
+				255, 0, 0, 255, 0, 0,
+				255, 0, 0, 255, 0, 0,
+			}
+			if !bytes.Equal(rgbStreams[0], wantRGB) {
+				t.Fatalf("PDF imagemask RGB samples = %v; want %v", rgbStreams[0], wantRGB)
+			}
 			var softMaskObject int
 			smaskIndex := strings.Index(pdfOutput.String(), "/SMask ")
 			if smaskIndex < 0 {
