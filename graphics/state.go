@@ -840,6 +840,60 @@ func (s *State) AShow(data []byte, ax, ay float64) error {
 	return nil
 }
 
+// WidthShow paints a text run and adds the supplied user-space displacement
+// after every occurrence of the selected single-byte character code.
+func (s *State) WidthShow(data []byte, wx, wy float64, character byte) error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if !s.hasTextPosition {
+		return ErrNoCurrentPoint
+	}
+	if s.font.Name == "" {
+		return ErrUnsupportedFontMetrics
+	}
+	if !finite(wx, wy) {
+		return ErrInvalidNumber
+	}
+	spacing := Point{
+		X: s.ctm.A*wx + s.ctm.C*wy,
+		Y: s.ctm.B*wx + s.ctm.D*wy,
+	}
+	if !finite(spacing.X, spacing.Y) {
+		return ErrInvalidNumber
+	}
+	position := s.textPosition
+	for _, code := range data {
+		advance, err := s.font.StringWidth([]byte{code})
+		if err != nil {
+			return err
+		}
+		deviceAdvance := Point{
+			X: s.ctm.A*advance.X + s.ctm.C*advance.Y,
+			Y: s.ctm.B*advance.X + s.ctm.D*advance.Y,
+		}
+		position.X += deviceAdvance.X
+		position.Y += deviceAdvance.Y
+		if code == character {
+			position.X += spacing.X
+			position.Y += spacing.Y
+		}
+		if !finite(deviceAdvance.X, deviceAdvance.Y) || !finite(position.X, position.Y) {
+			return ErrInvalidNumber
+		}
+	}
+	for _, code := range data {
+		if err := s.Show([]byte{code}); err != nil {
+			return err
+		}
+		if code == character {
+			s.textPosition.X += spacing.X
+			s.textPosition.Y += spacing.Y
+		}
+	}
+	return nil
+}
+
 // TextPosition returns the current text position in device coordinates.
 func (s *State) TextPosition() (Point, error) {
     if s == nil || !s.hasTextPosition { return Point{}, ErrNoCurrentPoint }
