@@ -15861,3 +15861,10 @@ The initial inventory note overstated the object package production-file count. 
 - No production behavior changed; full Go validation is pending.
 - Repeated user diagnostics still show the previous missing-stack messages, so the next run must include the exact tested HEAD and focused test output.
 - Commits: 331273e6bc312f2089faccb6ff92333b256b02d0; 432677dad347dc3468d1e9b0000d1d63661575f3.
+
+
+## 2026-12-25 — Increment 3836: VM numeric and file fixture corrections
+- The abs overflow case stored the untyped `math.MinInt64` in an interface, producing a default `int` payload instead of the required `int64`; changed the fixture to `int64(math.MinInt64)`. Production overflow handling was already correct.
+- The file access table attempted to construct read-write and write-only files without writer endpoints; supplied a buffer writer for those modes while retaining constructor validation.
+- No production behavior changed. Full Go validation remains pending.
+- Commits: 9db8e41e11271332b5b57e4b0872d4d3384c47cc; 3edafdcae2636bcf616416aac91a31e518a0facd.
