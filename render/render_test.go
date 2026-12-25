@@ -2279,8 +2279,8 @@ func TestPDFImageSoftMaskPreservesPartialAlphaAndUnassociatedRGB(t *testing.T) {
 
 func TestBuildPDFMixedImageResourcesAllocateSoftMaskObjects(t *testing.T) {
 	images := []pdfImageResource{
-		{Name: "Im1", Width: 1, Height: 1, RGB: []byte{255, 0, 0}, Alpha: []byte{128}},
-		{Name: "Im2", Width: 1, Height: 1, RGB: []byte{0, 255, 0}},
+		{Name: "Im1", Width: 1, Height: 1, RGB: []byte{255, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB},
+		{Name: "Im2", Width: 1, Height: 1, RGB: []byte{0, 255, 0}, ColorSpace: graphics.ImageColorSpaceRGB},
 	}
 	pdf := buildPDFWithResources([]byte("/Im1 Do\n/Im2 Do\n"), 10, 10, nil, images)
 	for _, fragment := range []string{
@@ -3853,7 +3853,7 @@ func TestBuildVectorPagesPDFRejectsUnresolvedImageReferences(t *testing.T) {
 }
 
 func TestBuildVectorPagesPDFAcceptsResolvedImageReferences(t *testing.T) {
-	image := pdfImageResource{Name: "Im1", Width: 1, Height: 1, RGB: []byte{10, 20, 30}}
+	image := pdfImageResource{Name: "Im1", Width: 1, Height: 1, RGB: []byte{10, 20, 30}, ColorSpace: graphics.ImageColorSpaceRGB}
 	content := []byte("q\n/Im1 Do\nQ\n")
 	if _, err := buildVectorPagesPDF([]pdfVectorPage{{content: content, images: []pdfImageResource{image}}}, 10, 10); err != nil {
 		t.Fatalf("buildVectorPagesPDF returned error for a resolved image reference: %v", err)
