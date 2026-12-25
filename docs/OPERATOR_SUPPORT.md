@@ -720,3 +720,12 @@ The aggregate Graphics State domain remains partial. This operator checkpoint do
 | setdash | 1 | Graphics State | implemented (partial semantics) | Stores pattern and phase; saves/restores state; validates array values; raster/SVG/PDF share CTM-aware user-space dash splitting; native cubic segments are split and preserved using numerical arc-length inversion. | Singular-CTM semantics; numerical arc-length error bounds; execute current runtime tests; complete PLRM error/limit semantics before tested/conformant. |
 
 Normative behavior: Adobe PLRM3 describes an empty array as solid, nonempty arrays as nonnegative values with at least one nonzero entry, odd-length arrays as repeating cyclically, and phase as distance into the pattern applied independently to each subpath. Dash ends use line caps and corners within dashes use line joins. See [PLRM3 setdash](https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf#page=681). The current raster path model uses device-space flattened points, so user-space dash scaling remains a known limitation.
+
+
+## Image painting operators — Increment 3916
+
+| Operator | Status | Implemented form | Known limitations |
+|---|---|---|---|
+| `image` | PARTIAL | Bounded string sources, 1/2/4/8-bit grayscale samples | Procedure sources are not supported |
+| `colorimage` | PARTIAL | Interleaved 8-bit RGB string source, `multi=false`, three components | Procedure sources, planar/multi-source data, and other component layouts are not supported |
+| `imagemask` | PARTIAL | One-bit, byte-aligned string source; both polarity values; current fill color; clipping and affine image matrix | Procedure sources are not supported; PDF SMask output is not implemented and transparent images are rejected explicitly |
