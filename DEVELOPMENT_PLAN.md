@@ -4316,3 +4316,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: a180c512748cd5f67a71fa5207c7f0b96b43037e.
 - Validation baseline: the user reports `go test ./... -json -timeout=300s` passes after Increment 4063. This incremental assertion has not been executed in this session; run gofmt and the focused test plus full suite in a Go-enabled checkout.
 - Next: add public grayscale `image` operator PDF coverage to clarify whether the current DeviceRGB encoding is intentional or should preserve a DeviceGray image resource; inspect color/sample semantics before changing production output.
+
+
+## Increment 4065 — define grayscale PostScript image semantics in PDF output
+
+- Extended the existing `TestRenderEPSAsymmetricImageMatrixAcrossBackends` public conversion test for the PostScript `image` operator.
+- The test now decodes the PDF Image XObject stream and asserts the source grayscale samples `[10,80,160,240]` are expanded to equivalent DeviceRGB triplets, verifies the page paints the image XObject, and confirms that an opaque source image does not acquire an unnecessary DeviceGray soft-mask resource.
+- This records the current conversion contract explicitly: the graphics/image operation path normalizes raster sources to RGBA, and the PDF writer emits DeviceRGB for those operations. Preserving source DeviceGray would require carrying source color-space metadata through the graphics operation model; it should not be attempted as a PDF-writer-only guess.
+- Test commit: 1e5cf4ec4cef1c16ca4a36240411f62d30738cf4.
+- Validation baseline: user reports `go test ./... -json -timeout=300s` passes after Increment 4064. The new assertions have not been executed in this session; run gofmt, the focused test, and the full suite in a Go-enabled checkout.
+- Next: trace image color-space metadata from the PostScript VM operator through graphics.ImageOperation before considering a metadata-preserving DeviceGray PDF path; add a focused operation-model test first, then only alter PDF serialization if the model retains reliable source color-space information.
