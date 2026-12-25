@@ -1578,8 +1578,8 @@ func TestPDFFontResourceKeySeparatesBaseFontsAndEncodingVectors(t *testing.T) {
 	// Quoted components must remain unambiguous even when names contain
 	// delimiters that would otherwise be confused with key separators.
 	var delimiterCollision [256]string
-	delimiterCollision[0] = "B\\x00C"
-	if pdfFontResourceKey("A\\x00B", [256]string{}) == pdfFontResourceKey("A", delimiterCollision) {
+	delimiterCollision[0] = "B\x00C"
+	if pdfFontResourceKey("A\x00B", [256]string{}) == pdfFontResourceKey("A", delimiterCollision) {
 		t.Fatal("base-font and encoding boundaries were ambiguous")
 	}
 }
