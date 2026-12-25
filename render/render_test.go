@@ -5422,3 +5422,95 @@ func TestRenderPagesPreservesLineJoinAndMiterLimitAcrossShowPage(t *testing.T) {
 	}
 }
 
+
+
+// Explicit output dimensions must be applied consistently to every page and
+// every backend, including a final page that is not followed by showpage.
+func TestMultiPageBackendsPreserveExplicitRasterDimensions(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+0 1 0 setrgbcolor 1 1 7 7 rectfill
+`)
+	options := Options{Width: 16, Height: 8}
+
+	rasterPages, rasterInfo, err := RenderPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPages with explicit dimensions: %v", err)
+	}
+	if len(rasterPages) != 3 || rasterInfo.Pages != 3 {
+		t.Fatalf("raster pages = %d, info.Pages = %d; want 3", len(rasterPages), rasterInfo.Pages)
+	}
+	for index, page := range rasterPages {
+		if got := page.Bounds().Size(); got != (image.Point{X: 16, Y: 8}) {
+			t.Errorf("raster page %d dimensions = %v; want 16x8", index+1, got)
+		}
+	}
+
+	pngPages, pngInfo, err := RenderPNGPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderPNGPages with explicit dimensions: %v", err)
+	}
+	if len(pngPages) != 3 || pngInfo.Pages != 3 {
+		t.Fatalf("PNG pages = %d, info.Pages = %d; want 3", len(pngPages), pngInfo.Pages)
+	}
+	for index, encoded := range pngPages {
+		decoded, decodeErr := png.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode PNG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 16, Y: 8}) {
+			t.Errorf("PNG page %d dimensions = %v; want 16x8", index+1, got)
+		}
+	}
+
+	jpegPages, jpegInfo, err := RenderJPEGPages(source, 95, color.White, options)
+	if err != nil {
+		t.Fatalf("RenderJPEGPages with explicit dimensions: %v", err)
+	}
+	if len(jpegPages) != 3 || jpegInfo.Pages != 3 {
+		t.Fatalf("JPEG pages = %d, info.Pages = %d; want 3", len(jpegPages), jpegInfo.Pages)
+	}
+	for index, encoded := range jpegPages {
+		decoded, decodeErr := jpeg.Decode(bytes.NewReader(encoded))
+		if decodeErr != nil {
+			t.Fatalf("decode JPEG page %d: %v", index+1, decodeErr)
+		}
+		if got := decoded.Bounds().Size(); got != (image.Point{X: 16, Y: 8}) {
+			t.Errorf("JPEG page %d dimensions = %v; want 16x8", index+1, got)
+		}
+	}
+
+	svgPages, svgInfo, err := RenderSVGPages(source, options)
+	if err != nil {
+		t.Fatalf("RenderSVGPages with explicit dimensions: %v", err)
+	}
+	if len(svgPages) != 3 || svgInfo.Pages != 3 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 3", len(svgPages), svgInfo.Pages)
+	}
+	for index, encoded := range svgPages {
+		if !bytes.Contains(encoded, []byte(`width="16" height="8" viewBox="0 0 16 8"`)) {
+			t.Errorf("SVG page %d does not retain 16x8 dimensions: %s", index+1, encoded)
+		}
+		if err := xml.Unmarshal(encoded, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index+1, err)
+		}
+	}
+
+	var pdf bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdf, options)
+	if err != nil {
+		t.Fatalf("RenderPDF with explicit dimensions: %v", err)
+	}
+	if pdfInfo.Pages != 3 {
+		t.Fatalf("PDF pages = %d; want 3", pdfInfo.Pages)
+	}
+	pdfSource := pdf.String()
+	if !strings.Contains(pdfSource, "/Count 3") {
+		t.Fatalf("PDF page tree does not declare three pages: %s", pdfSource)
+	}
+	if got := strings.Count(pdfSource, "/Type /Page /Parent 2 0 R /MediaBox [0 0 8.000000 8.000000]"); got != 3 {
+		t.Fatalf("PDF pages with 8x8 PostScript media bounds = %d; want 3", got)
+	}
+}
