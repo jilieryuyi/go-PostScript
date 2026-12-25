@@ -2838,3 +2838,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added a companion render integration regression for PostScript `widthshow`. The source paints `ABA` with extra X/Y displacement after `A`; assertions check all three glyph origins in SVG and PDF and verify that only matching character codes receive the extra displacement.
 - No production behavior changed. Tests have not been run in this editing environment. Validate with `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveWidthShowGlyphOrigins$' -count=1`, and `go test ./... -json -timeout=300s`.
 - Remaining font limitations are unchanged: only the supported Core 14 printable-ASCII metric subset is accepted; Encoding vectors, glyph-name mapping, extended encodings, and real font outlines remain future work.
+
+
+## Increment 3948 — implement the PostScript `selectfont` operator (2026-12-25)
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed after Increment 3947, including the SVG/PDF `widthshow` spacing regression.
+- Implemented `selectfont` in the standard graphics operator registry. It accepts the PostScript `fontname size selectfont` operand form, resolves supported standard fonts, applies the requested size to the base FontMatrix, updates the graphics state, and consumes both operands only after success.
+- Added source-level coverage for selecting Helvetica at 24 points and rendering text, plus an error-atomicity test proving a zero size returns `ErrRangeCheck` without consuming operands. Added `selectfont` to the registered-operator coverage list.
+- No Go tests were executed in this editing environment. Run `gofmt -w vm/graphics_operator.go vm/graphics_operator_test.go`, `go test ./vm -run '^TestGraphicsSelectFont' -count=1`, and `go test ./... -json -timeout=300s` on the latest main revision.
+- `selectfont` currently resolves the built-in standard font catalog; document-defined font dictionaries and custom Encoding vectors remain outside this increment.
