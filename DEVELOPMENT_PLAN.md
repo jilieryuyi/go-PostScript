@@ -2399,3 +2399,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused render tests, and the full suite on this exact revision.
 - **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** The text backend is limited to the existing AFM-supported printable-ASCII subset and standard PDF base fonts; no font embedding or Unicode shaping is claimed.
 - **Next:** raster glyph painting so PNG/JPEG include the captured text runs.
+
+
+## Increment 3902 — raster text painting for PNG/JPEG
+
+- [x] Paint captured printable-ASCII text immediately during PostScript execution so raster paint order matches path operations.
+- [x] Use the composed device-space font matrix and baseline origin, inverse-map pixel centers into glyph space, and derive horizontal advances from the existing Core 14 AFM tables.
+- [x] Apply the active clip stack and current fill color to glyph pixels.
+- [x] Add grouped graphics tests for non-empty glyph pixels, AFM-based text advancement, clipping, and Courier encoding validation.
+- [ ] Run gofmt, focused graphics/render tests, and the full suite on this exact revision.
+- **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** Raster glyph shapes use a compact 5x7 built-in bitmap face; they are approximate substitutes, not actual selected Type 1 font outlines. SVG/PDF retain native text output.
+- **Next:** improve raster font fidelity and add PNG/JPEG encode/decode end-to-end pixel regressions.
