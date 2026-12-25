@@ -8,6 +8,7 @@ import (
 // ErrUnsupportedFontMetrics indicates that a font's advance metrics are not
 // available in the current built-in metrics catalog.
 var ErrUnsupportedFontMetrics = errors.New("graphics: unsupported font metrics")
+var ErrInvalidFontMatrix = errors.New("graphics: font matrix must be finite and invertible")
 
 // Font describes the selected PostScript font program and its FontMatrix.
 // Matrix maps glyph-space coordinates into the current user coordinate system.
@@ -27,7 +28,7 @@ func NewFont(name string, matrix Matrix) (Font, error) {
 	}
 	determinant := matrix.A*matrix.D - matrix.B*matrix.C
 	if !finite(determinant) || determinant == 0 {
-		return Font{}, fmt.Errorf("graphics: font matrix must be invertible")
+		return Font{}, ErrInvalidFontMatrix
 	}
 	return Font{Name: name, Matrix: matrix}, nil
 }
@@ -38,6 +39,15 @@ func NewFont(name string, matrix Matrix) (Font, error) {
 // fonts require their AFM metrics and are deliberately rejected rather than
 // returning an inaccurate estimate.
 func (f Font) StringWidth(data []byte) (Point, error) {
+	// Font is an exported value and may be constructed without NewFont. Reuse
+	// the constructor's invariants here so malformed or singular matrices
+	// cannot silently produce plausible-looking text advances.
+	if _, err := NewFont(f.Name, f.Matrix); err != nil {
+		if errors.Is(err, ErrInvalidFontMatrix) || errors.Is(err, ErrInvalidNumber) {
+			return Point{}, err
+		}
+		return Point{}, err
+	}
 	switch f.Name {
 	case "Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique":
 	default:
