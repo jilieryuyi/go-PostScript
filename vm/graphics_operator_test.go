@@ -1149,3 +1149,17 @@ func TestGraphicsShowOperatorErrorsAreAtomic(t *testing.T) {
         t.Fatalf("failed show mutated state: stack=%d text=%d", context.OperandStack.Len(), len(state.TextOperations()))
     }
 }
+
+
+func TestImageOperatorRendersGrayscaleAndPreservesStackOnError(t *testing.T){
+ surface,_:=raster.NewSurface(2,2);state,_:=graphics.NewState(surface);context,_:=NewExecutionContext(16,8,100);_ = context.AttachGraphicsState(state)
+ interpreter,_:=NewInterpreter(context,NewStandardOperatorRegistry(),32)
+ parsed,err:=parser.ParseSource([]byte("2 2 8 [1 0 0 1 0 0] <00ff80ff> image"));if err!=nil{t.Fatal(err)}
+ program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)};if err:=interpreter.Execute(program);err!=nil{t.Fatal(err)}
+ if context.OperandStack.Len()!=0{t.Fatalf("stack depth=%d",context.OperandStack.Len())}
+ if got:=surface.RGBA().RGBAAt(0,0);got.R!=0||got.A!=255{t.Fatalf("pixel=%+v",got)}
+ bad,_:=NewExecutionContext(16,8,100);_ = bad.AttachGraphicsState(state);badProgram,err:=parser.ParseSource([]byte("2 2 8 [1 0 0 1 0 0] <00> image"));if err!=nil{t.Fatal(err)}
+ converted,err:=object.Convert(badProgram);if err!=nil{t.Fatal(err)}
+ if err:=NewInterpreter(bad,NewStandardOperatorRegistry(),32).Execute(converted);!errors.Is(err,ErrRangeCheck){t.Fatalf("error=%v",err)}
+ if bad.OperandStack.Len()!=5{t.Fatalf("failed image consumed operands; depth=%d",bad.OperandStack.Len())}
+}
