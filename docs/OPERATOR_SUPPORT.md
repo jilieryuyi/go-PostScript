@@ -728,7 +728,7 @@ Normative behavior: Adobe PLRM3 describes an empty array as solid, nonempty arra
 |---|---|---|---|
 | `image` | PARTIAL | Bounded string sources and execution-stack-scheduled procedure sources; 1/2/4/8-bit grayscale samples; procedure chunks are accumulated until the packed image byte count is satisfied | Procedure output must be readable strings; other source object types are rejected |
 | `colorimage` | PARTIAL | Interleaved 1/2/4/8-bit RGB string or execution-stack-scheduled procedure source, `multi=false`, three components; procedure chunks accumulate to the packed byte count, scanlines are independently byte-aligned, and packed samples are scaled to 8-bit output | Planar/multi-source data and other component layouts are not supported |
-| `imagemask` | PARTIAL | One-bit, byte-aligned string source; both polarity values; current fill color; clipping and affine image matrix | Procedure sources are not supported |
+| `imagemask` | PARTIAL | One-bit, byte-aligned string or execution-stack-scheduled procedure source; both polarity values; invocation-time fill-color snapshot; clipping and affine image matrix | Only one-bit mask sources are supported |
 
 
 ### PDF image transparency — Increment 3918
