@@ -3144,6 +3144,67 @@ func TestRenderPDFAccumulatesToUnicodeAcrossTextRuns(t *testing.T) {
 
 // TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage verifies that
 // image clip paths are captured with the page that owns the image operation.
+
+func TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 12 12
+newpath 1 1 moveto 11 1 lineto 11 11 lineto 1 11 lineto closepath clip
+newpath
+3 3 moveto 9 3 lineto 9 9 lineto 3 9 lineto closepath
+5 5 moveto 7 5 lineto 7 7 lineto 5 7 lineto closepath
+eoclip
+newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath
+1 0 0 setrgbcolor fill
+showpage
+initclip
+newpath 2 2 moveto 10 2 lineto 10 10 lineto 2 10 lineto closepath clip
+newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath
+0 0 1 setrgbcolor fill
+showpage
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with compound clipping: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+
+	first, second := string(pages[0]), string(pages[1])
+	for index, page := range pages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index, err)
+		}
+	}
+	if got := strings.Count(first, "<clipPath "); got != 2 {
+		t.Fatalf("first SVG clipPath count = %d; want 2: %s", got, first)
+	}
+	for _, fragment := range []string{
+		`id="clip-0-0"`,
+		`id="clip-0-1"`,
+		`clip-rule="evenodd"`,
+		`clip-path="url(#clip-0-0)"`,
+		`clip-path="url(#clip-0-1)"`,
+		`fill="#ff0000"`,
+	} {
+		if !strings.Contains(first, fragment) {
+			t.Errorf("first SVG is missing compound clipping detail %q: %s", fragment, first)
+		}
+	}
+	if got := strings.Count(second, "<clipPath "); got != 1 {
+		t.Fatalf("second SVG clipPath count = %d; want 1: %s", got, second)
+	}
+	for _, fragment := range []string{`id="clip-0-0"`, `clip-rule="nonzero"`, `fill="#0000ff"`} {
+		if !strings.Contains(second, fragment) {
+			t.Errorf("second SVG is missing page-local clipping detail %q: %s", fragment, second)
+		}
+	}
+	if strings.Contains(second, "clip-0-1") || strings.Contains(second, "evenodd") || strings.Contains(second, "#ff0000") {
+		t.Errorf("first-page compound clip leaked into second SVG: %s", second)
+	}
+}
+
+
 func TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 4 4
