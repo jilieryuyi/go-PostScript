@@ -4300,7 +4300,12 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
 	fakeLengthInLiteralString := bytes.Replace(output.Bytes(), []byte("<< /Length 7 >>"), []byte("<< /Note (/Length 1) /Length 7 >>"), 1)
-	if err := validatePDFResourceObjectTypes(fakeLengthInLiteralString, offsets, resources, len(fakeLengthInLiteralString)); err != nil {
+	fakeLengthOffsets := append([]int(nil), offsets...)
+	lengthMutationDelta := len(fakeLengthInLiteralString) - output.Len()
+	for number := 5; number < len(fakeLengthOffsets); number++ {
+		fakeLengthOffsets[number] += lengthMutationDelta
+	}
+	if err := validatePDFResourceObjectTypes(fakeLengthInLiteralString, fakeLengthOffsets, resources, len(fakeLengthInLiteralString)); err != nil {
 		t.Fatalf("valid stream with a fake /Length entry in a literal string was rejected: %v", err)
 	}
 	badObjectGeneration := append([]byte(nil), output.Bytes()...)
