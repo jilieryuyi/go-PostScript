@@ -1488,11 +1488,10 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
     }
 	page := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources <<%s >> /Contents 4 0 R >>", width, height, resources.String())
 	writeObject(3, []byte(page))
-	var stream bytes.Buffer
-	fmt.Fprintf(&stream, "<< /Length %d >>\nstream\n", len(content))
-	stream.Write(content)
-	stream.WriteString("endstream")
-	writeObject(4, stream.Bytes())
+	contentDictionary := fmt.Sprintf("<< /Length %d >>", len(content))
+	if err := writePDFStreamObject(&output, offsets, 4, contentDictionary, content); err != nil {
+		return nil
+	}
 	for index, key := range fontKeys {
 		resource := fonts[key]
 		encodingEntry := "/Encoding /StandardEncoding"
@@ -1505,11 +1504,10 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
 		}
 		writeObject(5+index, []byte(fontObject))
 		if resource.ToUnicodeObjectNumber != 0 {
-			var cmapObject bytes.Buffer
-			fmt.Fprintf(&cmapObject, "<< /Length %d >>\nstream\n", len(resource.ToUnicode))
-			cmapObject.Write(resource.ToUnicode)
-			cmapObject.WriteString("\nendstream")
-			writeObject(resource.ToUnicodeObjectNumber, cmapObject.Bytes())
+			cmapDictionary := fmt.Sprintf("<< /Length %d >>", len(resource.ToUnicode))
+			if err := writePDFStreamObject(&output, offsets, resource.ToUnicodeObjectNumber, cmapDictionary, resource.ToUnicode); err != nil {
+				return nil
+			}
 		}
 	}
 	for _, alpha := range alphaKeys {
@@ -1524,32 +1522,21 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
             samples = image.Gray
             colorSpace = "/DeviceGray"
         }
-        var compressed bytes.Buffer
-        compressor := zlib.NewWriter(&compressed)
-        _, _ = compressor.Write(samples)
-        _ = compressor.Close()
-        stream := compressed.Bytes()
-        var imageObject bytes.Buffer
         softMaskEntry := ""
         if image.SoftMaskObjectNumber != 0 {
             softMaskEntry = fmt.Sprintf(" /SMask %d 0 R", image.SoftMaskObjectNumber)
         }
-        fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>\nstream\n", image.Width, image.Height, colorSpace, len(stream), softMaskEntry)
-        imageObject.Write(stream)
-        imageObject.WriteString("\nendstream")
-        writeObject(image.ObjectNumber, imageObject.Bytes())
+        imageDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height, colorSpace)
+        imageDictionarySuffix := softMaskEntry + " >>"
+        if err := writeCompressedPDFStreamObject(&output, offsets, image.ObjectNumber, imageDictionaryPrefix, imageDictionarySuffix, samples); err != nil {
+            return nil
+        }
 
         if image.SoftMaskObjectNumber != 0 {
-            var alphaCompressed bytes.Buffer
-            alphaCompressor := zlib.NewWriter(&alphaCompressed)
-            _, _ = alphaCompressor.Write(image.Alpha)
-            _ = alphaCompressor.Close()
-            alphaStream := alphaCompressed.Bytes()
-            var maskObject bytes.Buffer
-            fmt.Fprintf(&maskObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n", image.Width, image.Height, len(alphaStream))
-            maskObject.Write(alphaStream)
-            maskObject.WriteString("\nendstream")
-            writeObject(image.SoftMaskObjectNumber, maskObject.Bytes())
+            maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height)
+            if err := writeCompressedPDFStreamObject(&output, offsets, image.SoftMaskObjectNumber, maskDictionaryPrefix, " >>", image.Alpha); err != nil {
+                return nil
+            }
         }
     }
 	xrefOffset := output.Len()
