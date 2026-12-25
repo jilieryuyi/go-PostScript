@@ -1,3 +1,10 @@
+## Increment 4046 — preserve valid padded RGBA layouts
+
+- Add a focused regression for valid image.RGBA values with negative, non-zero origins and row padding.
+- Verify PDF raster sample extraction walks logical pixels row-by-row, ignores padding bytes, and preserves alpha values.
+- Keep the storage validator permissive for valid Go image.RGBA layouts rather than requiring tightly packed rows.
+- User reports the full suite passed on parent HEAD f4dc0d468d8cb0b49c118580e648cfcfc5b7a50a; this increment requires gofmt and tests after synchronization.
+
 ## Increment 4045 — validate PDF RGBA backing storage
 
 - Add a shared validator for image.RGBA bounds, stride, row byte count, and required backing-buffer length before pixel access.
