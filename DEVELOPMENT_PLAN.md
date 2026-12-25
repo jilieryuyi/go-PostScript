@@ -1,6 +1,6 @@
 # Development Plan
 
-> Current implementation checkpoint: Increment 3916 added one-bit transparent `imagemask` rendering to PNG/SVG; PDF SMask serialization remains open and runtime validation is pending.
+> Current implementation checkpoint: Increment 3918 added PDF image soft masks, Increment 3919 added partial-alpha RGB sampling coverage, and Increment 3920 extends interleaved RGB `colorimage` to packed 1/2/4/8-bit samples. The user reported the full Go suite passed on the pre-3920 baseline; the new 3920 changes still require runtime validation.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
@@ -2591,3 +2591,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Status: REGRESSION SOURCE COMMITTED / RUNTIME VALIDATION PENDING.** This GitHub-connected session cannot execute Go commands; no test pass is claimed.
 - **Checkout note:** the latest reported imagemask failure expects the former `ErrUnsupportedImageOutput` behavior. Current `main` instead expects `RenderPDF` success and validates the SMask stream. The reported test source is therefore older than the current `main` test source; synchronize the local checkout before interpreting that failure as a current regression.
 - **Next:** run the full suite on the synchronized revision, then add end-to-end PDF image stream checks for partial alpha and validate output with an independent PDF rasterizer before expanding procedure-backed image sources.
+
+
+## Increment 3920 — packed low-bit-depth RGB `colorimage`
+
+- [x] Expose `graphics.State.DrawColorImageBits` for interleaved RGB samples at 1, 2, 4, or 8 bits per component, reusing the existing packed scanline decoder and per-row byte alignment.
+- [x] Preserve the existing `DrawColorImage` API as an 8-bit compatibility wrapper.
+- [x] Extend the VM `colorimage` operator to accept 1/2/4/8-bit interleaved RGB strings while retaining `multi=false` and `ncomp=3` validation.
+- [x] Add a VM integration test for packed one-bit RGB samples, asserting decoded red/green pixels and complete operand consumption.
+- [ ] Run gofmt, focused graphics/VM image tests, `go test ./render`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION SOURCE COMMITTED / RUNTIME VALIDATION PENDING.** The user reported that the full suite passed immediately before this increment; that result does not validate these new changes.
+- **Next:** add 2/4-bit and multi-row padding regressions, then investigate procedure-backed image sources and PDF interoperability.
