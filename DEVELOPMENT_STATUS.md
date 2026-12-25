@@ -1614,3 +1614,12 @@
 - Production commit: 14effc1b0111d6d311500f598096c9710a773a4c. Regression commit: 8e00aea0371cccf925905c464e79647189ea2dcd.
 - The user reported the complete Go suite passing on the preceding revision (Increment 4040). This increment has not been executed in a Go environment; run gofmt -w graphics/state.go graphics/state_test.go, the focused dash metric tests, and go test ./... -json -timeout=300s before treating it as verified.
 - Next: test near-singular determinants at the subnormal boundary and confirm dash splitting handles genuinely unrepresentable inverse lengths without emitting NaN geometry.
+
+
+## Increment 4042 — retain compensated near-singular CTM determinants
+
+- Replaced the ordinary normalized 2x2 determinant subtraction in newDashMetric with a compensated two-product difference. Fused multiply-add residuals recover low product bits when the two rounded products are equal, preserving a mathematically nonzero determinant for near-singular transforms.
+- Added TestDashMetricPreservesDeterminantBelowProductRounding using adjacent binary64 values whose normalized products round identically although their exact product difference is nonzero. It requires a valid metric and a finite large inverse length.
+- Production commit: 212e28447dd521fc8bbe1f5bffbe7743ccabc3c3. Regression commit: 3af1af7e4a8ce9d862a5a34cbd9bd4180163695a.
+- The user has not yet reported validation for Increment 4041 or this increment. Run gofmt -w graphics/state.go graphics/state_test.go, focused TestDashMetric tests, and go test ./... -json -timeout=300s on current main. No Go test pass is claimed for these commits.
+- Next: test the compensated determinant and exponent-scaled inverse together across subnormal determinant and overflow boundaries; verify invalid/non-finite transforms never create NaN path coordinates.
