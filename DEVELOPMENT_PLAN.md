@@ -3255,3 +3255,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - A second source inspection caught that the first corrective update still serialized Go newline escapes as literal line breaks. Replaced those sequences using explicit backslash construction and re-fetched the file to verify the PDF object delimiter strings now contain escaped newline sequences.
 - Final correction commit: `8218f4c861f4baff5a15b658cf0e05c1c7d33670`.
 - Runtime validation remains pending.
+
+
+### Increment 3992 follow-up — remove newline escape from PDF object delimiters
+
+- The user reproduced the same compiler diagnostic at the PDF object header despite the preceding source correction. To eliminate any dependence on escaped-newline serialization, changed the test to construct line-feed delimiters with `string(byte(10))` rather than embedding newline escapes in ordinary Go string literals.
+- Commit: `d68254a2e97424eabfc1283782bff572d9cdfa8f`.
+- Validation remains pending; the current source was re-fetched and checked after the change.
