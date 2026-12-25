@@ -3896,3 +3896,40 @@ func TestRenderJPEGPagesValidatesQualityBeforeExecutingInput(t *testing.T) {
 		}
 	}
 }
+
+func TestSVGTextFromEncodingSupportsGlyphNameSequences(t *testing.T) {
+	var encoding [256]string
+	encoding[0x41] = "f_f_i"
+	encoding[0x42] = "eacute"
+	encoding[0x43] = "uni1F600"
+
+	operation := graphics.TextOperation{
+		Text:        string([]byte{0x41, 0x42, 0x43}),
+		Encoding:    encoding,
+		EncodingSet: true,
+	}
+	got, ok := svgTextFromEncoding(operation)
+	if !ok {
+		t.Fatal("svgTextFromEncoding rejected valid multi-scalar and supplementary glyph names")
+	}
+	if want := "ffié😀"; got != want {
+		t.Fatalf("decoded SVG text = %q; want %q", got, want)
+	}
+}
+
+func TestSVGTextFromEncodingRejectsUndefinedGlyphNames(t *testing.T) {
+	var encoding [256]string
+	encoding[0x41] = "notARealGlyphName"
+	operation := graphics.TextOperation{Text: "A", Encoding: encoding, EncodingSet: true}
+	if got, ok := svgTextFromEncoding(operation); ok {
+		t.Fatalf("undefined glyph unexpectedly decoded as %q", got)
+	}
+}
+
+func TestSVGTextFromEncodingUsesStandardEncodingByDefault(t *testing.T) {
+	operation := graphics.TextOperation{Text: "A"}
+	got, ok := svgTextFromEncoding(operation)
+	if !ok || got != "A" {
+		t.Fatalf("default StandardEncoding decoded as %q, %v; want A, true", got, ok)
+	}
+}
