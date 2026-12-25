@@ -10,7 +10,7 @@
 - Add one bounded DSC line-boundary helper that recognizes LF, CR, and CRLF, including a final unterminated line.
 - Use the helper both for the top-level DSC scanner and `%%BeginData: ... Lines` payload skipping so line counts remain consistent with document line endings.
 - Add table-driven regressions for all three line-ending forms and truncated line-count payloads.
-- Validation: user reports `go test ./... -json -timeout=300s` passed on Increment 4168. Increment 4169 was committed after that result; Increment 4170 changes are not yet tested. Run gofmt -w document/document.go document/document_test.go, go test ./document -count=1, and go test ./... -json -timeout=300s.
+- Validation update: user reports `go test ./... -json -timeout=300s` passed after Increment 4170 was committed. Increment 4171 tests are newer and remain untested; run gofmt -w document/document_test.go, go test ./document -count=1, and go test ./... -json -timeout=300s.
 - Next: inspect DSC BeginBinary/BeginData boundaries against CR-only and mixed-ending real-world EPS samples.
 
 ## Increment 4169 — reject ambiguous DSC BeginData qualifiers
