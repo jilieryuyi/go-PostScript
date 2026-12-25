@@ -628,10 +628,13 @@ func TestLineJoinGraphicsStateValidationAndRestore(t *testing.T) {
 	surface,err:=raster.NewSurface(2,2);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
 	if state.LineJoin()!=0{t.Fatalf("default join = %d; want miter",state.LineJoin())}
+	if state.MiterLimit()!=10{t.Fatalf("default miter limit = %v; want 10",state.MiterLimit())}
 	if err:=state.Save();err!=nil{t.Fatal(err)}
 	if err:=state.SetLineJoin(2);err!=nil{t.Fatal(err)}
+	if err:=state.SetMiterLimit(2);err!=nil{t.Fatal(err)}
 	if err:=state.Restore();err!=nil{t.Fatal(err)}
 	if state.LineJoin()!=0{t.Fatalf("restored join = %d; want miter",state.LineJoin())}
+	if state.MiterLimit()!=10{t.Fatalf("restored miter limit = %v; want 10",state.MiterLimit())}
 	for _,join:=range []int{-1,3}{if err:=state.SetLineJoin(join);!errors.Is(err,ErrInvalidLineJoin){t.Fatalf("SetLineJoin(%d) error = %v",join,err)}}
 }
 
@@ -2506,3 +2509,15 @@ func TestDashPathMergesClosedSingleCubicSeamWithinOneCurve(t *testing.T) {
 	}
 }
 
+
+func TestMiterLimitValidationAndStrokeRecording(t *testing.T) {
+	surface,err:=raster.NewSurface(12,12);if err!=nil{t.Fatal(err)}
+	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+	for _,value:=range []float64{0,-1,math.NaN(),math.Inf(1)} { if err:=state.SetMiterLimit(value);!errors.Is(err,ErrInvalidMiterLimit){t.Errorf("SetMiterLimit(%v) error = %v",value,err)} }
+	if err:=state.SetMiterLimit(2);err!=nil{t.Fatal(err)}
+	if err:=state.MoveTo(1,8);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(6,3);err!=nil{t.Fatal(err)}
+	if err:=state.LineTo(11,8);err!=nil{t.Fatal(err)}
+	if err:=state.Stroke();err!=nil{t.Fatal(err)}
+	ops:=state.Operations();if len(ops)!=1||ops[0].MiterLimit!=2{t.Fatalf("recorded miter limit = %+v; want 2",ops)}
+}
