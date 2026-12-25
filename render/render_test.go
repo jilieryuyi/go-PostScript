@@ -188,7 +188,7 @@ func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
 		t.Fatalf("RenderPDF plain rectstroke: %v", err)
 	}
 	if !bytes.Contains(matrixPDF.Bytes(), []byte(" RG")) ||
-		!bytes.Contains(matrixPDF.Bytes(), []byte(" S\\n")) {
+		!bytes.Contains(matrixPDF.Bytes(), []byte(" S\n")) {
 		t.Fatalf("PDF matrix rectstroke lost stroke operators: %s", matrixPDF.String())
 	}
 	if bytes.Equal(matrixPDF.Bytes(), plainPDF.Bytes()) {
