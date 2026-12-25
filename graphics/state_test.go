@@ -909,34 +909,43 @@ func TestDashMetricCubicLengthIsScaleInvariant(t *testing.T) {
 }
 
 func TestDashPathPreservesSubPicometerNativeDashIntervals(t *testing.T) {
-	const length = 5e-11
-	start := Point{}
-	end := Point{X: length}
-	path := []Subpath{{
-		Points: []Point{start, end},
-		Segments: []PathSegment{{
-			Command: PathSegmentCubic,
-			Control1: Point{X: length / 3},
-			Control2: Point{X: 2 * length / 3},
-			End: end,
-		}},
-	}}
-
 	// Positive dash intervals below the geometric integration tolerance are
 	// still real intervals and must not be treated as zero-length entries.
-	runs := DashPath(path, []float64{5e-13, 5e-13}, 0, Identity())
-	// A 5e-11 path contains 50 complete 1e-12 dash periods, hence 50 on-runs.
-	if len(runs) != 50 {
-		if len(runs) > 0 {
-			last := runs[len(runs)-1]
-			t.Fatalf("tiny positive dash intervals produced %d runs; want 50; last run points=%d segments=%d start=%+v end=%+v", len(runs), len(last.Points), len(last.Segments), last.Points[0], last.Segments[len(last.Segments)-1].End)
-		}
-		t.Fatalf("tiny positive dash intervals produced %d runs; want 50", len(runs))
-	}
-	for i, run := range runs {
-		if len(run.Segments) == 0 || run.Segments[0].Command != PathSegmentCubic {
-			t.Fatalf("run %d did not preserve native cubic geometry: %+v", i, run)
-		}
+	for _, tc := range []struct {
+		name string
+		length float64
+		wantRuns int
+	}{
+		{name: "25_periods", length: 2.5e-11, wantRuns: 25},
+		{name: "50_periods", length: 5e-11, wantRuns: 50},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			start := Point{}
+			end := Point{X: tc.length}
+			path := []Subpath{{
+				Points: []Point{start, end},
+				Segments: []PathSegment{{
+					Command: PathSegmentCubic,
+					Control1: Point{X: tc.length / 3},
+					Control2: Point{X: 2 * tc.length / 3},
+					End: end,
+				}},
+			}}
+
+			runs := DashPath(path, []float64{5e-13, 5e-13}, 0, Identity())
+			if len(runs) != tc.wantRuns {
+				if len(runs) > 0 {
+					last := runs[len(runs)-1]
+					t.Fatalf("tiny positive dash intervals produced %d runs; want %d; last run points=%d segments=%d start=%+v end=%+v", len(runs), tc.wantRuns, len(last.Points), len(last.Segments), last.Points[0], last.Segments[len(last.Segments)-1].End)
+				}
+				t.Fatalf("tiny positive dash intervals produced %d runs; want %d", len(runs), tc.wantRuns)
+			}
+			for i, run := range runs {
+				if len(run.Segments) == 0 || run.Segments[0].Command != PathSegmentCubic {
+					t.Fatalf("run %d did not preserve native cubic geometry: %+v", i, run)
+				}
+			}
+		})
 	}
 }
 
