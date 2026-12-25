@@ -1,3 +1,11 @@
+## Increment 3950 — validate PDF image XObject payloads before serialization
+
+- Harden the multi-page vector PDF writer against malformed internal image resources before allocating PDF object numbers or compressing stream data.
+- Validate non-empty unique per-page XObject names, positive dimensions, overflow-safe pixel counts, exact RGB payload length, and either absent alpha data or an exact one-byte-per-pixel soft-mask payload.
+- Add table-driven regressions for empty names, invalid dimensions, truncated/oversized RGB and alpha samples, duplicate XObject names, and integer-overflow dimensions.
+- This is defensive serialization validation; valid images emitted by the renderer retain their existing PDF representation.
+- User reports the full Go test suite passed after Increment 3949. This new increment has not yet been run locally.
+
 ## Increment 3949 — normalize PDF stream line endings in regression checks
 
 - Follow-up to the failing page-local image clipping regression: the assertions matched exact `... l\n` and matrix strings, which incorrectly depended on LF-only PDF stream line endings.
