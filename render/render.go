@@ -53,6 +53,10 @@ func Render(data []byte, options Options) (*raster.Surface, document.Info, error
 }
 
 func renderWithState(data []byte, options Options) (*raster.Surface, document.Info, *graphics.State, error) {
+	return renderWithPageDelivery(data, options, nil)
+}
+
+func renderWithPageDelivery(data []byte, options Options, pageHandler func(*graphics.State) error) (*raster.Surface, document.Info, *graphics.State, error) {
 	info, program, err := document.LoadProgram(data)
 	if err != nil {
 		return nil, info, nil, err
@@ -125,6 +129,9 @@ func renderWithState(data []byte, options Options) (*raster.Surface, document.In
 	if err := context.AttachGraphicsState(state); err != nil {
 		return nil, info, nil, err
 }
+	if err := context.SetPageDeliveryHandler(pageHandler); err != nil {
+		return nil, info, nil, err
+	}
 	interpreter, err := vm.NewInterpreter(context, vm.NewStandardOperatorRegistry(), executionLimit)
 	if err != nil {
 		return nil, info, nil, err
@@ -133,6 +140,67 @@ func renderWithState(data []byte, options Options) (*raster.Surface, document.In
 		return nil, info, nil, fmt.Errorf("render: execute PostScript: %w", err)
 	}
 	return surface, info, state, nil
+}
+
+// RenderPages executes a PostScript document and returns an independent
+// raster snapshot for each showpage-delivered page. A final undelivered page
+// is included when it contains visible pixels; if the program never calls
+// showpage, its final surface is returned as the sole page.
+func RenderPages(data []byte, options Options) ([]*raster.Surface, document.Info, error) {
+	var pages []*raster.Surface
+	surface, info, _, err := renderWithPageDelivery(data, options, func(state *graphics.State) error {
+		if state == nil || state.Surface() == nil || state.Surface().RGBA() == nil {
+			return fmt.Errorf("render: showpage has no raster surface")
+		}
+		current := state.Surface()
+		snapshot, err := cloneSurface(current, options)
+		if err != nil {
+			return err
+		}
+		pages = append(pages, snapshot)
+		current.Fill(color.Transparent)
+		return nil
+	})
+	if err != nil {
+		return nil, info, err
+	}
+	if len(pages) == 0 || hasVisiblePixels(surface) {
+		snapshot, snapshotErr := cloneSurface(surface, options)
+		if snapshotErr != nil {
+			return nil, info, snapshotErr
+		}
+		pages = append(pages, snapshot)
+	}
+	return pages, info, nil
+}
+
+func cloneSurface(source *raster.Surface, options Options) (*raster.Surface, error) {
+	if source == nil || source.RGBA() == nil {
+		return nil, fmt.Errorf("render: cannot clone nil surface")
+	}
+	maxPixels := options.MaxPixels
+	if maxPixels <= 0 {
+		maxPixels = raster.DefaultMaxPixels
+	}
+	snapshot, err := raster.NewSurfaceWithLimit(source.Bounds().Dx(), source.Bounds().Dy(), maxPixels)
+	if err != nil {
+		return nil, fmt.Errorf("render: allocate page snapshot: %w", err)
+	}
+	copy(snapshot.RGBA().Pix, source.RGBA().Pix)
+	return snapshot, nil
+}
+
+func hasVisiblePixels(surface *raster.Surface) bool {
+	if surface == nil || surface.RGBA() == nil {
+		return false
+	}
+	pixels := surface.RGBA().Pix
+	for i := 3; i < len(pixels); i += 4 {
+		if pixels[i] != 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // RenderPNG renders a PS/EPS document and encodes its pixels as PNG.
