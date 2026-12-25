@@ -4437,7 +4437,36 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 			}
 		})
 	}
-}
+}	streamFixture := func(dictionaryReference string, lineEnding string) ([]byte, []int) {
+		var output bytes.Buffer
+		offsets := []int{0, 0, 0, 0}
+		offsets[1] = output.Len()
+		fmt.Fprintf(&output, "1 0 obj\\n<< /Note (stream\\n999 0 R) /Pages %s /Length 7 >>\\nstream%s999 0 R%sendstream\\nendobj\\n", dictionaryReference, lineEnding, lineEnding)
+		offsets[2] = output.Len()
+		output.WriteString("2 0 obj\\n<<>>\\nendobj\\n")
+		offsets[3] = output.Len()
+		output.WriteString("3 0 obj\\n<<>>\\nendobj\\n")
+		return output.Bytes(), offsets
+	}
+	validCRLFStream, validCRLFOffsets := streamFixture("2 0 R", "\\r\\n")
+	badReferenceAfterLiteralStreamWord, badReferenceOffsets := streamFixture("9 0 R", "\\n")
+	streamTests := []struct {
+		name    string
+		output  []byte
+		offsets []int
+		wantErr bool
+	}{
+		{name: "binary stream references are ignored with CRLF", output: validCRLFStream, offsets: validCRLFOffsets},
+		{name: "stream keyword inside literal string does not hide dictionary references", output: badReferenceAfterLiteralStreamWord, offsets: badReferenceOffsets, wantErr: true},
+	}
+	for _, test := range streamTests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFObjectReferences(test.output, test.offsets, len(test.output))
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFObjectReferences() error = %v, wantErr %v", err, test.wantErr)
+			}
+		})
+	}
 func TestValidatePDFWrittenObjects(t *testing.T) {
 	valid := []byte("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	tests := []struct {
