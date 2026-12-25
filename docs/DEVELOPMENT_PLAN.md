@@ -10783,3 +10783,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Correct the preceding embedded-image test's expected decoded samples to DeviceGray values (white/black/black/gray and black/gray/gray/white); the PostScript `image` operator fixture is grayscale, not RGB.
 - [ ] Run `gofmt`, focused SVG page tests, and `go test ./... -json -timeout=300s` after these changes.
 - **Validation:** regression tests committed to `main`; the user-reported full-suite pass predates this increment and does not validate these new assertions.
+
+
+### Increment 3985 — multi-page PDF image resource isolation (2026-12-25)
+- [x] Add an end-to-end `RenderPDF` test with distinct planar RGB `colorimage` samples on either side of `showpage`.
+- [x] Assert two page objects reference distinct image XObjects, each page content stream draws its own image, and decoded DeviceRGB streams retain the correct per-page samples.
+- [ ] Run `gofmt`, the focused PDF image isolation test, and `go test ./... -json -timeout=300s` after this increment.
+- **Validation:** test committed to `main`; the user's latest full-suite pass predates this test and does not validate it.
