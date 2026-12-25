@@ -1,3 +1,8 @@
+## Increment 3958 — PDF CMap newline parsing fix (2026-12-25)
+
+- Fixed the new regression parser to split on actual newline characters (`\n`) so each `beginbfchar` entry is checked independently.
+- No production PDF code changed. Go test execution remains pending.
+
 ## Increment 3957 — precise PDF ToUnicode mapping assertion (2026-12-25)
 
 - Replaced the whole-PDF negative substring check with an explicit CMap parser in the regression: isolate `begincmap` through `endcmap`, then inspect only `beginbfchar` mapping entries for code `00`.
