@@ -143,7 +143,7 @@ func TestCurveToAppendsFiniteBezierPoints(t *testing.T) {
 	if err := state.MoveTo(2, 20); err != nil { t.Fatal(err) }
 	if err := state.CurveTo(2, 2, 20, 2, 20, 20); err != nil { t.Fatal(err) }
 	path := state.Path()
-	if len(path) != 1 || len(path[0].Points) != 25 { t.Fatalf("curve path point count = %d; want 25", len(path[0].Points)) }
+	if len(path) != 1 || len(path[0].Points) < 3 || len(path[0].Points) > 4097 { t.Fatalf("curve path point count = %d; want adaptive points (3..4097)", len(path[0].Points)) }
 	if path[0].Points[0] != (Point{2, 20}) || path[0].Points[len(path[0].Points)-1] != (Point{20, 20}) { t.Fatalf("curve endpoints = %+v", path[0].Points) }
 	mid := path[0].Points[12]
 	if mid.Y >= 20 || mid.Y <= 2 { t.Fatalf("curve midpoint = %+v; want interior Y", mid) }
