@@ -1314,11 +1314,11 @@ func dashNativeSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm 
 	if phase < 0 { phase += total }
 	index, remaining := 0, pattern[0]
 	for phase > 0 {
-		if remaining <= 1e-12 { index=(index+1)%len(pattern); remaining=pattern[index]; continue }
+		if remaining <= 0 { index=(index+1)%len(pattern); remaining=pattern[index]; continue }
 		step:=math.Min(phase,remaining); phase-=step; remaining-=step
-		if remaining<=1e-12 { index=(index+1)%len(pattern); remaining=pattern[index] }
+		if remaining<=0 { index=(index+1)%len(pattern); remaining=pattern[index] }
 	}
-	advanceZero:=func(){ for n:=0;n<len(pattern)&&remaining<=1e-12;n++ { index=(index+1)%len(pattern); remaining=pattern[index] } }
+	advanceZero:=func(){ for n:=0;n<len(pattern)&&remaining<=0;n++ { index=(index+1)%len(pattern); remaining=pattern[index] } }
 	advanceZero()
 	metric:=newDashMetric(ctm)
 	var runs []Subpath
@@ -1347,7 +1347,7 @@ func dashNativeSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm 
 			if nextPosition<=position { return }
 			if index%2==0 { emit(position/length,nextPosition/length) } else { flush() }
 			position=nextPosition; remaining-=step
-			if remaining<=1e-12 {
+			if remaining<=0 {
 				index=(index+1)%len(pattern); remaining=pattern[index]; advanceZero()
 				if index%2==1 { flush() }
 			}
