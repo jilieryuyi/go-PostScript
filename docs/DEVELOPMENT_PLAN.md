@@ -10689,3 +10689,13 @@ Slice 不仅要限制 Len，也要限制 Cap，避免视图的底层切片容量
 - [ ] Add only tests justified by zero-count coverprofile blocks, grouped into the existing module test files; make production changes only when a real semantic defect is exposed.
 - [ ] Repeat the four independent coverage gates until every package reports exactly 100.0%; then run the six Tier-1 fuzz campaigns against one immutable revision.
 - **Status: PLAN UPDATED / EXECUTION BLOCKED / COVERAGE UNMEASURED.** No production or test source changes in this increment. The user's earlier full-suite pass remains user-reported evidence only and does not establish the four coverage targets. CI/workflow results are ignored.
+
+
+### User-reported full-suite checkpoint — 2026-12-25 (Increment 3731)
+- [x] User reports executing `go test ./... -json -timeout=300s` with all tests passing.
+- [x] Record the full-suite result as user-reported validation for the current work session; do not represent it as an independently executed command in this environment.
+- [x] Reconfirm the four-package coverage priority: `lexer`, `object`, `parser`, and `vm`, each with an independent 100.0% statement-coverage gate in `coverage.sh`.
+- [x] Preserve the existing consolidated test layout; future tests remain in the existing module test files.
+- [ ] Obtain an executable checkout of the exact current `main` revision and run `sh -n coverage.sh` plus `./coverage.sh`; use actual zero-count coverprofile blocks to select the next tests.
+- [ ] Do not claim 100.0% coverage for any package until its independent coverprofile reports exactly 100.0%.
+- **Status: FULL SUITE PASS (USER-REPORTED) / COVERAGE UNMEASURED / EXECUTION ENVIRONMENT BLOCKED.** No source/test code changed in this checkpoint. CI results ignored.
