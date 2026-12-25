@@ -396,3 +396,13 @@
 - **Validation:** test and plan updates are committed to `main`; this GitHub-connected session cannot run gofmt or Go tests. Focused and full-suite runtime validation remain pending. No test pass is claimed.
 - **Next:** implement transparent `imagemask` paints across raster, SVG, and PDF while preserving polarity, current fill color, clipping, and shared paint order.
 - Follow-up review corrected the fixture's Go newline escapes and made the SVG transform expectation account for signed zero emitted by the affine inverse. These are source-level corrections; focused and full Go tests remain unexecuted.
+
+
+## Increment 3916 — transparent PostScript `imagemask` (2026-12-25)
+
+- Added `graphics.State.DrawImageMask` for bounded one-bit, byte-aligned, MSB-first masks. The polarity flag selects whether set or clear bits paint; painted samples capture the current fill color and unpainted samples retain zero alpha.
+- The mask image snapshot preserves the composed image-to-device matrix, active clipping paths, and shared image paint sequence. Transparent samples do not overwrite the existing raster surface.
+- Registered the five-operand string-source `imagemask` operator in the VM. Operand kinds, dimensions, matrix, source readability, and graphics-state availability are checked before consuming operands.
+- Added grouped EPS integration assertions for both polarities, raster PNG alpha, SVG embedded PNG alpha, and explicit PDF rejection.
+- PDF currently serializes image resources as opaque RGB. It now rejects any transparent image sample with `ErrUnsupportedImageOutput` instead of silently destroying the mask transparency. Soft-mask (SMask) PDF resources are the next required backend task.
+- **Validation:** source and integration tests committed to `main`; this session cannot execute Go commands. gofmt, focused tests, and full `go test ./... -json -timeout=300s` remain pending. No passing result is claimed.
