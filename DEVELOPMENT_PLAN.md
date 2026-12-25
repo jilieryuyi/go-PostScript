@@ -1,3 +1,11 @@
+## Increment 3960 — expand and reuse Adobe glyph-name mappings
+
+- Move the compact glyph-name-to-Unicode table to package scope so repeated text conversion does not allocate and initialize the map for every glyph lookup.
+- Expand common Adobe glyph-name coverage for accented Latin letters, additional Latin Extended characters, Greek letters, currency and typographic symbols, and mathematical operators.
+- Preserve the existing suffix handling and algorithmic `uniXXXX`/`uXXXXX` decoding; invalid scalars and genuinely unknown names remain unmapped.
+- Add graphics-level cases for extended glyph names and PDF-level ToUnicode coverage for accented Latin, Euro, and Greek text.
+- User reports the complete Go test suite passed on the previous main revision. This increment has not been run with Go in this editing session; validation is pending.
+
 ## Increment 3959 — resolve Adobe glyph-name suffixes and Unicode conventions
 
 - Extend `GlyphNameUnicode` to resolve stylistic glyph suffixes such as `A.swash` through their base glyph name, rather than treating a known text glyph variant as unextractable.
