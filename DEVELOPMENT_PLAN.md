@@ -1262,3 +1262,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Obtain per-package coverprofiles from this exact main revision and close measured uncovered statements using the existing test files only.
 - [ ] Verify each language package independently at exactly `100.0%` statement coverage; run Tier-1 fuzz campaigns only after all four gates pass.
 - **Progress: source inventory reconciled; full-suite PASS (user-reported); coverage/fuzz pending. No speculative Go changes or new test files. CI ignored.**
+
+
+## Increment 3796 — live-main reconciliation and executable coverage handoff (2026-12-25)
+- [x] Reconciled the live target branch as `main`; starting HEAD for this increment: `5e46bbf86d9d8ebee8ca62db1c50f746950e8dac` (commit message: `docs: log increment 3795 source audit`).
+- [x] Re-read the latest plan, status, and log; Increment 3795 is the latest recorded checkpoint and the four language-package coverage gates remain open.
+- [x] Reconfirmed the source tree retains the compact seven-file test organization: `lexer/lexer_test.go`; `object/object_test.go`, `object/dictionary_test.go`; `parser/parser_test.go`; and the three established VM test files.
+- [x] Reconfirmed no current tracked `.cover`, `.prof`, or `.out` coverage artifacts are available; the current repository API connection provides source/text operations but does not execute Go commands.
+- [x] Preserved the user's latest full-suite result as user-reported evidence only; no CI result is used.
+- [ ] Obtain an executable checkout of this exact `main` revision or the four current profiles produced by `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`.
+- [ ] Use measured zero-count blocks to add focused cases only to the existing seven test files; repeat until Lexer, Object, Parser, and VM each independently report exactly `100.0%` statement coverage.
+- [ ] Run the six Tier-1 mutation fuzz campaigns on one immutable clean `main` revision only after all four coverage gates pass.
+- **Progress: 5/8 (62.5%). Status: live-main / plan / test-layout / profile-inventory reconciliation complete; measured coverage and fuzz execution remain blocked on runnable source or supplied profiles. No Go source/test edits or new files. CI ignored.**
