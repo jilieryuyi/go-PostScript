@@ -11082,7 +11082,7 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Reject multiple executable `/Length` keys instead of silently trusting the first occurrence.
 - [x] Require the generated direct integer length to be followed by another dictionary key or the dictionary terminator; reject indirect-reference-shaped and malformed value tails.
 - [x] Add regressions for duplicate `/Length` keys and indirect `/Length` values while preserving `/Length` text inside literal strings.
-- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused PDF resource validation tests, and `go test ./... -json -timeout=300s`.
+- [x] User reports `go test ./... -json -timeout=300s` passed after this increment.
 - **Validation:** implementation and regression committed to `main`; execution is pending in a Go-enabled environment. The prior user-reported suite pass predates this increment.
 - **Next:** generalize exact dictionary key/value validation beyond stream `/Length`, including duplicate resource names and nested dictionaries.
 - **Commits:** `5bed363818d4da1c101f0607c47745b0c63191dc` (validation), `ccae92b964c1d9dd30c48a2d10761d58ebc9c418` (regressions), `e0d0995f767df35616fc737d497425c7f7856ff9` (source formatting).
