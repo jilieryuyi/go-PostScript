@@ -1,3 +1,16 @@
+## 2026-12-26 — Increment 4103 verification
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4103; marked VERIFIED.
+
+## 2026-12-26 — Increment 4104: validate PDF resource object dictionary semantics
+
+- Tightened font and ExtGState object `/Type` cardinality; tightened image `/Type` and `/Subtype` cardinality.
+- ToUnicode references must be singular when declared, absent otherwise, and point to a length-validated stream dictionary.
+- Soft-mask references must be singular when declared.
+- Added regressions for duplicate font/ExtGState `/Type`, image `/Subtype`, and `/SMask` keys.
+- Commits: `a620ff97250411918f1c1767368b219a3ec97ad3` (validator), `af860c7120c029ee634c0ce336b3beb2c5b06627` (tests).
+- Validation pending: gofmt, focused PDF resource tests, and full `go test ./... -json -timeout=300s` on this revision.
+
 ## 2026-12-26 — Increment 4102 verification
 
 - User reports `go test ./... -json -timeout=300s` passed after Increment 4102; marked VERIFIED.
