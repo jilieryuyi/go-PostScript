@@ -3534,3 +3534,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Preserve the intended geometry check: positive 0.01 Y scale and translation (10.02, 79.97). PDF Tm and text-byte assertions remain unchanged.
 - Validation: this change is committed but not run in the GitHub editing environment. Ensure the local checkout includes commit da1a255bba491a91b1a31d2bc3b933f1e7661125; then run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsPreserveFontMatrixTranslation -count=1, and go test ./... -json -timeout=300s.
 - Next: after the FontMatrix test is green, resume the findfont/copy/scalefont Encoding isolation audit.
+
+## Increment 4000 — verify custom Encoding survives scalefont
+
+- The user reports `go test ./... -json -timeout=300s` passes after Increment 3999.
+- Audit of `vm/graphics_operator.go` confirms `scaledFontDictionary` copies the source font dictionary entries before replacing only `FontMatrix`. This should preserve the Encoding array reference, including mutations made to the scaled dictionary before `setfont`.
+- Add a cross-backend regression fixture that runs `findfont 12 scalefont`, mutates code 65 to `/Aacute` through the returned scaled dictionary, then selects the font and shows the byte. Assert SVG renders Á and PDF emits both the matching Differences entry and U+00C1 ToUnicode mapping.
+- This tests the practical PostScript dictionary/array behavior at the point where the immutable graphics.Font snapshot is created, without changing production semantics.
+- Validation: the user's full-suite success applies to the state before this increment. Run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsKeepCustomEncodingThroughScalefont -count=1, then go test ./... -json -timeout=300s.
+- Next: extend the font dictionary audit to verify shallow dictionary-copy behavior and independent snapshots after setfont.
