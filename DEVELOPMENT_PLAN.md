@@ -5037,3 +5037,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: 1e63c6effed88abe8e5c1559e60796b9e5669562 (test correction) and 7c9b79287c20413e9d0a88d749a0b530fbde4e90 (this plan update).
 - Validation: re-fetched `render/render_test.go` and `DEVELOPMENT_PLAN.md` from main and confirmed the corrected assertions and calculation note. No Go runtime is available in this editing session; the focused test and full suite have not yet been rerun on this revision. Run `go test ./render -run TestRenderVectorBackendsComposeTranslatedNonOrthogonalFontMatrixWithCTM -count=1` followed by `go test ./... -json -timeout=300s`.
 - Next: after the corrected regression passes, continue the planned reflected/negative-scale text-matrix coverage; do not change matrix serialization unless a new test demonstrates a real rendering defect.
+
+## Increment 4126 — cover reflected text-matrix axes in SVG and PDF
+
+- User confirms `go test ./... -json -timeout=300s` passes after Increment 4125, establishing a clean baseline for the corrected composed FontMatrix translation assertion.
+- Added table-driven SVG/PDF regressions for independent X-axis and Y-axis reflections in the user CTM. Each case checks the signed glyph basis, the transformed page-space origin, and preservation of the emitted PDF glyph.
+- The tests deliberately exercise negative scale factors without changing rendering code; a failure will therefore isolate backend matrix-sign or coordinate-conversion behavior.
+- Commit: `6da89167e206cceb6f292b27efdf5a6e9e33d522`.
+- Validation: the user-confirmed full-suite pass is the baseline before this test-only increment. This editing environment cannot execute Go tests or gofmt. Run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderVectorBackendsPreserveReflectedTextMatrixAxes -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: if both reflection cases pass, extend the same coverage to a reflected, sheared FontMatrix and verify that per-glyph origins remain consistent under `show` and `ashow`.
