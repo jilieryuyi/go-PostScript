@@ -1,3 +1,11 @@
+## Increment 3986 — implement PostScript setmiterlimit
+
+- Add a graphics-state miter limit with the PostScript default of 10, positive finite validation, gsave/grestore persistence, and capture in each stroke paint operation.
+- Apply the active limit when deciding whether a miter join is retained or falls back to bevel geometry.
+- Register the `setmiterlimit` VM operator with numeric operand handling, `typecheck`/`rangecheck` behavior, and stack preservation on failure.
+- Add focused graphics-state and VM operator tests. The latest reported virtual-dash pixel coordinates are stale relative to current `main` (the current test checks x=5,6 with `[2 6]`); require rerunning against the verified HEAD before changing production dash logic.
+- Local Go execution is not available through the connected GitHub operations; do not mark tests as executed.
+
 ## Increment 3985 — correct round-cap dash-state regression geometry
 
 - Diagnose the reported multi-page stroke regression: the test used a 4-unit line width, round caps, and a `[2 2]` dash. Round caps extend 2 units beyond each dash endpoint, so they overlap the 2-unit nominal gaps; pixels inside those gaps are legitimately painted and cannot prove dash-state loss.
