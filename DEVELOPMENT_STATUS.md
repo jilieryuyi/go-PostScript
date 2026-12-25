@@ -1602,5 +1602,5 @@ The initial inventory note overstated the object package production-file count. 
 - Added graphics-state snapshots for CTM, stroke color, fill color, and line width. The current path is deliberately excluded from the snapshot and remains unchanged by grestore.
 - Registered `gsave` and `grestore`; unmatched grestore maps to the PostScript `stackunderflow` error.
 - Added graphics and VM source-execution tests for state restoration, current-path preservation, paint colors, line width, stack depth, and unmatched restore.
-- Commits: `4aa71a5156dc2b3612b31c4e559fc2230cc73948`, `e3c5533b5ac8adf8f1f66fccd09a83a7c8ab81c5`, `e18ec31d892756e178c0f22438fe213e84d8e180`, `b2002a99c42ab8bb794926cba586b53c6ba535bf`, `b21ff8ec12a2f3ec7effb15ec77731e259260e53`, `81cd21ce787f7ebcf7b99e65bf9c506730a40760`, `13128b2f687f7ebcf7b99e65bf9c506730a40760`.
+- Commits: `4aa71a5156dc2b3612b31c4e559fc2230cc73948`, `e3c5533b5ac8adf8f1f66fccd09a83a7c8ab81c5`, `e18ec31d892756e178c0f22438fe213e84d8e180`, `b2002a99c42ab8bb794926cba586b53c6ba535bf`, `b21ff8ec12a2f3ec7effb15ec77731e259260e53`, `81cd21ce787f7ebcf7b99e65bf9c5067473204d3`, `13128b2f687f7ebcf7b99e65bf9c506730a40760`, `45757bac879346e34986ffdeeb34bca44bc2ff32`, `a9defb7bc7eb1e3a00a8efb0e81988b64907a691`.
 - Validation: not executed in this environment; fresh user-run gofmt and full-suite results are pending.
