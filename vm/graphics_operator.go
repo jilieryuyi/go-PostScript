@@ -92,7 +92,9 @@ func fontMatrixObject(matrix graphics.Matrix) psobject.Object {
 }
 
 func fontDictionary(font graphics.Font) (*psobject.Dictionary, error) {
-	dictionary, err := psobject.NewDictionary(3)
+	// A PostScript font dictionary is an extensible dictionary, not a fixed
+	// three-entry record. Leave room for document-defined font properties.
+	dictionary, err := psobject.NewDictionary(64)
 	if err != nil { return nil, err }
 	nameKey := psobject.Object{Kind: psobject.LiteralNameKind, Value: "FontName"}
 	matrixKey := psobject.Object{Kind: psobject.LiteralNameKind, Value: "FontMatrix"}
@@ -108,7 +110,8 @@ func fontDictionary(font graphics.Font) (*psobject.Dictionary, error) {
 // replacing only FontMatrix, as required by scalefont's dictionary semantics.
 func scaledFontDictionary(source *psobject.Dictionary, matrix graphics.Matrix) (*psobject.Dictionary, error) {
 	if source == nil { return nil, postScriptLanguageError(ErrTypeCheck, "scalefont requires a font dictionary") }
-	dictionary, err := psobject.NewDictionary(source.Len())
+	// Preserve spare capacity as well as entries so the result remains extensible.
+	dictionary, err := psobject.NewDictionary(source.Capacity())
 	if err != nil { return nil, err }
 	if err := dictionary.CopyFrom(source); err != nil { return nil, err }
 	if err := dictionary.Put(psobject.Object{Kind: psobject.LiteralNameKind, Value: "FontMatrix"}, fontMatrixObject(matrix)); err != nil {
