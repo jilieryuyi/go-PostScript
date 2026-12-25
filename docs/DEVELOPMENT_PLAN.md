@@ -10886,6 +10886,8 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt`, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s` after this change.
 - **Validation:** source and regression-test updates committed to `main`. The user's full-suite pass validates the preceding increment only; this new delimiter behavior has not yet been executed in a Go runtime in this session.
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / NEW TEST VALIDATION PENDING.**
+- **Follow-up correction:** the stream-EOL comparison and regression fixture source were re-read and corrected in commits `de66993` and `66e2f6f`; the final test fixture uses actual Go newline escapes and a properly separated test function. Runtime validation is still pending.
+
 
 
 ### Increment 3997 — keep PDF token checks out of strings, comments, and stream payloads (2026-12-26)
