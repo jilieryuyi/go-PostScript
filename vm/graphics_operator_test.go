@@ -2265,7 +2265,7 @@ func TestGraphicsRectStrokeMatrixErrorsPreserveOperandsAndCTM(t *testing.T) {
 	}{
 		{name: "short matrix", source: "1 2 3 4 [1 2] rectstroke", want: ErrRangeCheck},
 		{name: "nonnumeric matrix component", source: "1 2 3 4 [1 0 0 1 0 (bad)] rectstroke", want: ErrTypeCheck},
-		{name: "matrix multiplication overflow", source: "1 2 3 4 [1e308 0 0 1e308 0 0] rectstroke", want: ErrRangeCheck},
+		{name: "matrix multiplication overflow", source: "1e308 1 scale 1 2 3 4 [2 0 0 1 0 0] rectstroke", want: ErrRangeCheck},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			surface, err := raster.NewSurface(16, 16)
