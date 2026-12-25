@@ -488,7 +488,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		return nil, ErrInvalidOptions
 	}
 	resources := make([]pdfVectorPageResources, len(pages))
-	nextObject := 3
+	nextObject := 3 + 2*len(pages)
 	for pageIndex, page := range pages {
 		if err := validatePDFImageResources(page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image resources on page %d: %w", pageIndex+1, err)
@@ -800,7 +800,7 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		return nil, ErrInvalidOptions
 	}
 	pages := make([]pdfRasterPage, len(surfaces))
-	nextObject := 3 + 2*len(pages)
+	nextObject := 3
 	for i, surface := range surfaces {
 		if surface == nil || surface.RGBA() == nil || surface.Bounds().Empty() {
 			return nil, ErrInvalidOptions
