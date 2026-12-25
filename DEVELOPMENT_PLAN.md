@@ -1,6 +1,6 @@
 # Development Plan
 
-> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, and grayscale `image` procedure data sources are implemented. The user reported the full Go suite passed after Increment 3921; Increment 3923 procedure-source runtime changes are committed and awaiting user-side validation.
+> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale `image` procedure sources, and single-source procedure-backed RGB `colorimage` are implemented. Increment 3924 is committed; local Go runtime validation remains pending.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
@@ -2634,3 +2634,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add tests for repeated short chunks, nested procedures, missing/non-string returns, and execution-budget exhaustion.
 - [ ] Validate formatting and runtime behavior with focused and full Go tests.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user's preceding full-suite pass applies to Increment 3921, not this implementation.
+
+## Increment 3924 — procedure-backed RGB colorimage sources (2026-12-25)
+
+- Extended the bounded image-source continuation marker with an explicit channel count. Grayscale image records one channel; RGB colorimage records three.
+- Enabled procedure data sources for colorimage in the supported interleaved false-3 mode. Required byte counts use three samples per pixel and byte-align each scanline independently.
+- Source procedures continue through the ordinary bounded interpreter execution stack. Short returned strings cause the continuation to schedule the procedure again; no recursive interpreter invocation or execution-budget bypass was introduced.
+- Added grouped VM source-execution tests for a complete RGB chunk, repeated short chunks, and nested procedure execution. Existing string-source and packed 1/2/4/8-bit paths remain unchanged.
+- colorimage multi-source mode (true 3) and procedure-backed imagemask remain unsupported.
+- Validation: changes and tests are committed to main. This session cannot execute Go commands; gofmt, focused VM tests, and go test ./... -json -timeout=300s remain pending. No passing result is claimed.
