@@ -972,3 +972,5 @@
 - Added end-to-end regression `TestRenderPDFReusesFontResourceWhenEncodingIsRestored` for a single Helvetica face whose Encoding[A] changes B → C → B across three text runs on one page.
 - Expected PDF behavior: exactly two font resources; first and third runs share F1, while the middle run uses F2. The test also validates the respective Differences arrays, ToUnicode mappings U+0042/U+0043, and content-stream font selections.
 - User confirmed `go test ./... -json -timeout=300s` passed on prior HEAD `374b3bf`. The newly added test is unverified until the suite is rerun on this commit.
+
+- Follow-up source review corrected the new test's PDF newline markers to construct newline bytes explicitly; the Go source no longer contains literal line breaks inside quoted string literals.
