@@ -1485,3 +1485,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue the remaining scanner/BOS, readstring/readhexstring/readline, and file operator branches.
 - **Progress: 4/5 checklist items complete (80%). Status: FILE/TOKEN HELPER CASES AUTHORED; SCANNER AND STREAM OPERATOR DOMAINS OPEN.**
 - No Go execution in this session; user validation remains deferred until the remaining planned tests are committed. CI ignored.
+
+
+## Increment 3815 — VM readstring/readhexstring/readline cases
+- [x] Add `readhexstring` empty destination, ignored non-hex bytes, odd-nibble EOF padding, and read-only destination cases.
+- [x] Add `readstring` zero-length rangecheck and partial-EOF result cases.
+- [x] Add `readline` CRLF, bare-CR pushback, full-buffer rangecheck, and closed-file cases.
+- [ ] Continue scanner/BOS token state, general read/write/close/flush operators, and remaining control-flow/math/random branches.
+- **Progress: 3/4 checklist items complete (75%). Status: STREAM-STRING OPERATORS AUTHORED; SCANNER/GENERAL FILE/CONTROL FLOW OPEN.**
+- Go tests remain unexecuted in this session; user validation is deferred until all planned batches are committed. CI ignored.

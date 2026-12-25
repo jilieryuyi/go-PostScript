@@ -15750,3 +15750,8 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3814: VM file and token helper tests
 - Added tests for readable file/string helper branches, writeFileBytes, readStreamByteWithEOFPolicyImpl, and operatorToken string/file boundaries.
 - Kept the tests in the existing VM test file. No Go execution claimed; continue scanner and stream-operator branches before user validation. CI ignored.
+
+
+## 2026-12-25 — Increment 3815: VM stream-string operators
+- Added boundary tests for readhexstring, readstring, and readline, including EOF and access behavior.
+- Kept tests in the existing VM test file. No Go test execution in this session; continue remaining scanner/file/control-flow domains before user validation. CI ignored.
