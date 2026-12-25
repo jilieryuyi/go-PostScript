@@ -3,7 +3,7 @@
 - **Status:** IN_PROGRESS — validator and regression committed; runtime verification pending.
 - **Change:** parse the nested resource category dictionaries and compare the serialized font, ExtGState, and XObject name-to-object maps against the declared page resource slices; omitted empty categories are accepted, while undeclared entries and mismatched object references are rejected.
 - **Regression:** added cases for an undeclared extra font, a font pointing at the wrong object, and an undeclared extra image.
-- **Commits:** 3d375b5d05ddd68e79fb9b9587c3f720f9d69a50 (resource map validation), 1ef561d59c606668442f9e2e5be721e8184ec03e (empty categories), 6bd49aa5a0df1990400c169448d9c595e447c5cb (regressions).
+- **Commits:** 3d375b5d05ddd68e79fb9b9587c3f720f9d69a50 (resource map validation), 1ef561d59c606668442f9e2e5be721e8184ec03e (empty categories), 6bd49aa5a0df1990400c169448d9c595e447c5cb (regressions), 04d3cae1d965dd1b83294323d0d71eaac3169f92 (scope mappings to `/Resources`), a0207a7c7123eddbb08c949e816172a46d95c0c7 (scope regression).
 - **Validation:** pending gofmt, focused PDF resource tests, and full `go test ./... -json -timeout=300s`. The user-reported pass applies to Increment 4101.
 - **Next:** scope resource-category extraction strictly to the `/Resources` dictionary and validate malformed/nested resource dictionary structures.
 
