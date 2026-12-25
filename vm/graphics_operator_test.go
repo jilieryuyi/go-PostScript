@@ -1936,3 +1936,29 @@ func TestGraphicsSelectFontSupportsURWBase14CompatibleFonts(t *testing.T) {
 		})
 	}
 }
+
+
+func TestGraphicsFontEncodingSurvivesDictionaryRoundTripAndScale(t *testing.T) {
+	font, err := graphics.NewFont("Helvetica", graphics.Matrix{A: 0.001, D: 0.001})
+	if err != nil { t.Fatal(err) }
+	encoding := font.Encoding
+	encoding['A'] = "B"
+	font = font.WithEncoding(encoding)
+	dictionary, err := fontDictionary(font)
+	if err != nil { t.Fatal(err) }
+	value := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	restored, err := fontFromDictionary(value)
+	if err != nil { t.Fatal(err) }
+	if name, ok := restored.GlyphName('A'); !ok || name != "B" {
+		t.Fatalf("restored Encoding[A] = %q, %v; want B", name, ok)
+	}
+	scaled, err := restored.Scale(12)
+	if err != nil { t.Fatal(err) }
+	scaledDict, err := scaledFontDictionary(dictionary, scaled.Matrix)
+	if err != nil { t.Fatal(err) }
+	scaledFont, err := fontFromDictionary(object.Object{Kind: object.DictionaryKind, Value: scaledDict})
+	if err != nil { t.Fatal(err) }
+	if name, ok := scaledFont.GlyphName('A'); !ok || name != "B" {
+		t.Fatalf("scaled Encoding[A] = %q, %v; want B", name, ok)
+	}
+}
