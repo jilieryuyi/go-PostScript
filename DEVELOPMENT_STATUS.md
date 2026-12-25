@@ -5,6 +5,7 @@
 - Added standard `transform` and `itransform` operators for explicit six-element matrix arrays, plus `dtransform` and `idtransform` using the current CTM's linear component.
 - Implemented affine inversion with singular/non-finite result detection and finite transformed-coordinate checks. Operators replace inputs only after all validation succeeds.
 - Added grouped source-level tests for forward/inverse point and delta transforms and singular-matrix failure atomicity.
+- Follow-up hardening: use a VM-local finite-value validator for inverse matrices and transformed coordinates; no external graphics-package helper is assumed.
 - User reports `go test ./... -json -timeout=300s` passed on Increment 3877. Increment 3878 has not been run locally in this session; validation is pending.
 
 ## Increment 3877 — affine matrix array operators (2026-12-25)
