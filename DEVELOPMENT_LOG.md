@@ -15812,3 +15812,12 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3826: VM type/access/conversion operators
 - Added grouped tests for PostScript type names, eq/ne, readonly/executeonly/noaccess, cvx/cvlit, cvi/cvr/cvn, and malformed string operands.
 - Kept the existing grouped VM coverage file. Tests not executed in this session; ExecuteWithOptions transaction residuals remain. CI ignored.
+
+
+## 2026-12-25 — Increment 3830: PS/EPS input and DSC metadata foundation
+- Added the `document` package to classify ASCII PS/EPS and DOS EPS input, validate embedded PostScript section offsets, and parse DSC page metadata.
+- Added grouped tests for BoundingBox/HiResBoundingBox, trailer `(atend)` values, page counts, metadata fields, and malformed inputs.
+- Corrected the active development priority to conversion-first; complete LanguageLevel 1/2/3 coverage is not a prerequisite.
+- The repository currently has no graphics, renderer, device, runtime, or converter package. PNG/JPEG/PDF/SVG remain TODO.
+- Go formatting and tests were not executed in this session; validation must be run in a Go-enabled checkout.
+- Commits: 18eb8996143e6c4858c0555d68162d4eee2abf4c; 8971bd36d09ca7fabef27f3281b8a74a158eaae0; 69f659418e981d84c182b87705d111ccb1e6fe58; 35e63ec3e845917b7eed9a3e5e80300f62c515d3.
