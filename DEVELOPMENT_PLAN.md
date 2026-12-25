@@ -2318,3 +2318,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add regression tests for singular and non-finite matrices passed through direct struct construction.
 - [ ] Run gofmt, focused graphics/VM tests, and the full test suite.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.**
+
+
+## Increment 3895 — standard-font ASCII AFM advances
+
+- [x] Add Adobe AFM glyph-space advance widths for printable ASCII in Helvetica and Times-Roman.
+- [x] Accumulate per-byte advances before applying the selected FontMatrix, preserving rotated/sheared horizontal advance vectors.
+- [x] Reject control bytes and extended bytes until their encoding-specific glyph mappings are implemented; do not substitute guessed widths.
+- [x] Add grouped graphics and VM regressions for Helvetica/Times-Roman widths, empty strings, unsupported encodings, and unsupported standard-font faces.
+- [ ] Run gofmt, focused graphics/VM tests, and the full suite.
+- **Status: IMPLEMENTED FOR PRINTABLE ASCII IN TWO FACES / OTHER STANDARD FACES AND EXTENDED ENCODINGS PENDING / RUNTIME VALIDATION PENDING.**
