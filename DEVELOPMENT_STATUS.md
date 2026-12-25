@@ -515,6 +515,8 @@
 - User-reported baseline before this increment: go test ./... -json -timeout=300s passed. Increment 3928 requires gofmt and focused/full Go test runs.
 
 
+- **Validation update:** after Increment 3928, the user reported `go test ./... -json -timeout=300s` passing. That result validates Increment 3928, not the subsequently added Increment 3929.
+
 ## Increment 3929 — procedure-backed planar RGB backend integration (2026-12-25)
 
 - Added EPS-to-four-backend coverage for planar colorimage sources that return short strings over repeated procedure invocations, plus a mixed string/procedure source configuration.
