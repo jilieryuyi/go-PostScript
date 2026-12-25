@@ -5063,3 +5063,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: `e20dd7cb0309068497b94717405a699b14271992`.
 - Validation: the reported failing output was used to correct the expected serialization. This environment cannot execute Go tests or gofmt; rerun `go test ./render -run TestRenderVectorBackendsPreserveReflectedTextMatrixAxes -count=1` and then `go test ./... -json -timeout=300s`.
 - Next: use numeric matrix comparisons for future affine regressions where signed zero is not semantically significant, then proceed with reflected `widthshow` displacement coverage after this suite is green.
+
+## Increment 4129 — make reflected text matrix assertions sign-zero agnostic
+
+- Reworked `TestRenderVectorBackendsPreserveReflectedTextMatrixAxes` to parse the six serialized SVG/PDF matrix components and compare their numeric values with a tolerance.
+- This avoids brittle string comparisons between `0.000000` and `-0.000000`, while still checking every affine component, translation, and PDF glyph output.
+- Commit: `e0736fe4423a798a704675e7bd95ebca963d568b`.
+- Validation: the previous report still contained the pre-fix literal expectation, despite the earlier fix being present on remote `main`; it therefore did not demonstrate that the updated test source had been run. This environment cannot execute Go tests or gofmt. Pull the latest `main`, then run `go test ./render -run TestRenderVectorBackendsPreserveReflectedTextMatrixAxes -count=1` and `go test ./... -json -timeout=300s`.
+- Next: after this regression passes, add reflected `widthshow` displacement coverage using numeric matrix/origin assertions rather than formatted-string equality.
