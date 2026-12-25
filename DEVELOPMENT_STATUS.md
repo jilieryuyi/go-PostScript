@@ -1379,3 +1379,12 @@
 - Replaced the header and end-object delimiter newline escapes in `TestRenderPDFKeepsImageClippingPageLocalAcrossShowPage` with runtime line-feed construction using `string(byte(10))`. This directly removes the reported line-1880 string-literal failure mode rather than relying on source escaping.
 - Commit: `d68254a2e97424eabfc1283782bff572d9cdfa8f`.
 - **Validation pending:** run gofmt, the focused test, and the full Go suite on this exact main revision.
+
+## Increment 4003 — PDF resource identity assertion (2026-12-26)
+
+- Strengthened TestRenderVectorBackendsSnapshotEncodingAcrossSetFontCalls.
+- The test now requires exactly two PDF Type1 font objects and exactly two ToUnicode references when one Helvetica base font is selected with two different Encoding snapshots (Aacute and Aring).
+- Existing assertions still require both Differences arrays and both Unicode mappings.
+- No production code changed: pdfFontResourceKey already includes the base font name and all 256 Encoding glyph names.
+- Commit: 1c96035895e3d4ae2e8b97244092d574a071b304.
+- Validation remains pending; run the focused render test and full suite in a Go-enabled checkout.
