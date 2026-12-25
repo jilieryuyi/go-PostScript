@@ -376,3 +376,14 @@ newpath
 	if !containsString(operators, "f*") { t.Fatalf("PDF did not emit even-odd fill operator: %s", pdf.String()) }
 	if containsString(operators, "f") { t.Fatalf("PDF unexpectedly emitted nonzero fill operator: %v", operators) }
 }
+
+func TestVectorBackendsPreserveStrokeLineCap(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 12 10\n4 setlinewidth 2 setlinecap newpath 3 5 moveto 8 5 lineto stroke\n")
+	var svg bytes.Buffer
+	if _,err:=RenderSVG(source,&svg,Options{}); err!=nil { t.Fatal(err) }
+	if !strings.Contains(svg.String(),`stroke-linecap="square"`) { t.Fatalf("SVG omitted square line cap: %s",svg.String()) }
+	var pdf bytes.Buffer
+	if _,err:=RenderPDF(source,&pdf,Options{}); err!=nil { t.Fatal(err) }
+	operators,err:=pdfContentOperators(pdf.String()); if err!=nil { t.Fatal(err) }
+	if !containsOperatorSequence(operators,"2","J") { t.Fatalf("PDF omitted square line cap operator: %v",operators) }
+}
