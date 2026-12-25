@@ -808,6 +808,26 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	if err != nil || !containsPDFTokens(pageTree, []byte("/Type /Pages")) {
 		return ErrInvalidOptions
 	}
+	// Object numbers may be shared by pages only when they represent the
+	// same resource role (for example, a font reused on multiple pages).
+	// Cross-role aliasing makes the PDF object graph ambiguous.
+	objectRoles := make(map[int]string)
+	claimObjectRole := func(object int, role string) error {
+		if object <= 0 || object >= len(offsets) {
+			return ErrInvalidOptions
+		}
+		if existing, exists := objectRoles[object]; exists && existing != role {
+			return ErrInvalidOptions
+		}
+		objectRoles[object] = role
+		return nil
+	}
+	if err := claimObjectRole(1, "catalog"); err != nil {
+		return err
+	}
+	if err := claimObjectRole(2, "page-tree"); err != nil {
+		return err
+	}
 	extractPDFDictionary := func(parent []byte, key string) ([]byte, error) {
 		marker := []byte("/" + key)
 		keyCount := countPDFTokens(parent, marker)
@@ -979,8 +999,22 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		return nil, ErrInvalidOptions
 	}
 	for _, page := range resources {
+		if err := claimObjectRole(page.pageObject, "page"); err != nil {
+			return err
+		}
+		if err := claimObjectRole(page.contentObject, "content"); err != nil {
+			return err
+		}
 		fontNames := make(map[string]struct{}, len(page.fonts))
 		for _, font := range page.fonts {
+			if err := claimObjectRole(font.object, "font"); err != nil {
+				return err
+			}
+			if font.toUnicodeObject != 0 {
+				if err := claimObjectRole(font.toUnicodeObject, "to-unicode"); err != nil {
+					return err
+				}
+			}
 			if !validPDFImageResourceName(font.name) {
 				return ErrInvalidOptions
 			}
@@ -991,6 +1025,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		alphaValues := make(map[uint8]struct{}, len(page.alphas))
 		for _, alpha := range page.alphas {
+			if err := claimObjectRole(alpha.object, "ext-gstate"); err != nil {
+				return err
+			}
 			if _, exists := alphaValues[alpha.value]; exists {
 				return ErrInvalidOptions
 			}
@@ -998,6 +1035,14 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		}
 		imageNames := make(map[string]struct{}, len(page.images))
 		for _, image := range page.images {
+			if err := claimObjectRole(image.ObjectNumber, "image"); err != nil {
+				return err
+			}
+			if image.SoftMaskObjectNumber != 0 {
+				if err := claimObjectRole(image.SoftMaskObjectNumber, "soft-mask"); err != nil {
+					return err
+				}
+			}
 			if !validPDFImageResourceName(image.Name) {
 				return ErrInvalidOptions
 			}
