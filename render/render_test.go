@@ -8573,10 +8573,34 @@ func TestRenderVectorBackendsPreserveRectStroke(t *testing.T) {
 		t.Fatalf("RenderPDF rectstroke: %v", err)
 	}
 	pdf := pdfOutput.String()
-	if !strings.Contains(pdf, " re") && !strings.Contains(pdf, " l\n") {
+	pdfTokens := strings.Fields(pdf)
+	hasPDFToken := func(want string) bool {
+		for _, token := range pdfTokens {
+			if token == want {
+				return true
+			}
+		}
+		return false
+	}
+	hasPDFTokenSequence := func(want ...string) bool {
+		for start := 0; start+len(want) <= len(pdfTokens); start++ {
+			matched := true
+			for offset, token := range want {
+				if pdfTokens[start+offset] != token {
+					matched = false
+					break
+				}
+			}
+			if matched {
+				return true
+			}
+		}
+		return false
+	}
+	if !hasPDFToken("re") && !hasPDFToken("l") {
 		t.Fatalf("PDF rectstroke path geometry missing: %s", pdf)
 	}
-	if !strings.Contains(pdf, " RG") || !strings.Contains(pdf, " S\n") {
-		t.Fatalf("PDF did not preserve rectstroke color and stroke paint: %s", pdf)
+	if !hasPDFTokenSequence("1.000000", "0.000000", "0.000000", "RG") || !hasPDFToken("S") {
+		t.Fatalf("PDF did not preserve red rectstroke color and stroke paint: %s", pdf)
 	}
 }
