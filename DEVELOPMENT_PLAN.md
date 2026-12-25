@@ -3044,3 +3044,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added a multi-page PDF writer with page-local font/image resource dictionaries, unique indirect object allocation, alpha soft masks, compressed image streams, and a complete xref table. Multi-page vector-only documents now retain native path operators instead of embedding full-page raster images.
 - Updated the multi-page integration test to verify distinct page colors and that vector-only pages contain no image XObjects.
 - **Validation:** user reports the previous revision passed `go test ./... -json -timeout=300s`. This larger implementation change is not yet independently validated; CI is required before claiming it passes.
+
+
+## Increment 3969 — PDF image resource reference regression
+
+- Updated the grayscale EPS-to-PNG/SVG/PDF integration test to stop assuming that the first image XObject is indirect object 5. PDF page resources share a document-wide allocator with ExtGState and font resources, so valid image object numbers depend on the resources present.
+- The regression now extracts the object number referenced by `/Im1` and verifies that the referenced indirect object exists before decoding and checking the image stream. This validates the resource link rather than an incidental allocation order.
+- Production PDF serialization is unchanged; the reported PDF already assigned `/Im1` to image object 6 while object 5 was a valid ExtGState.
+- **Validation:** source/test change committed to `main`; this GitHub editing session cannot execute Go commands. The user-reported full-suite failure is the pre-fix result; exact-HEAD runtime validation remains pending.
+- **Next:** user should rerun `go test ./... -json -timeout=300s`. After the regression passes, continue improving PDF stream/resource structural checks and real-file compatibility; do not treat fixed object numbering as a PDF requirement.
