@@ -1,12 +1,30 @@
 # Development Plan
 
-## Overall priority (updated 2026-12-25)
-1. **First deliver practical PS/EPS conversion**: advance the end-to-end PS/EPS pipeline and support conversion to JPG, PNG, SVG, and PDF. Prioritize features required by real documents and conversion fidelity.
-2. Implement only the PostScript language subset required by supported PS/EPS workloads; full LanguageLevel 1/2/3 conformance is not a product acceptance requirement.
-3. Write meaningful tests alongside every implementation increment (unit, integration, golden-image, boundary, failure, and regression cases). Keep tests for the same module grouped together and avoid unnecessary test-file proliferation.
-4. **100% Go code coverage is a continuous engineering quality objective, not a feature-development gate.** Aim toward 100% while implementing features, but never block, pause, or defer useful PS/EPS conversion work because coverage is below 100%. After the primary conversion paths and core features are established, prioritize systematic coverage optimization using measured uncovered blocks.
-5. Maintain reproducible fuzzing and preserve discovered corpus inputs; use fuzzing where it improves parser/runtime robustness.
-6. Ignore CI results for progress/acceptance in this project; distinguish independently executed local results from user-reported results.
+## Overall priority (authoritative update 2026-12-25)
+1. **PostScript language specification coverage is the highest priority.** Build and maintain a complete feature inventory for LanguageLevel 1, 2, and 3 from Adobe's *PostScript Language Reference*, Third Edition (PLRM3). Implement missing language semantics before nonessential refactoring or conversion-only enhancements.
+2. Track four independent measures: (a) normative feature coverage, (b) operator coverage, (c) test-validation coverage, and (d) measured Go statement coverage. Never substitute one for another or claim 100% without feature-level evidence.
+3. Classify each feature as COMPLETED, PARTIAL, TODO, BLOCKED, or NOT_APPLICABLE; COMPLETED requires behaviorally conformant implementation and relevant tests. Registration/name presence alone is insufficient.
+4. Preserve explicit LanguageLevel distinctions: Level 1 is the baseline; Level 2 includes Level 1 plus its marked additions; Level 3 includes Levels 1 and 2 plus its marked additions. Do not misclassify later extensions as Level 1.
+5. Write tests alongside implementation. Keep related tests grouped in existing module test files and avoid unnecessary file proliferation.
+6. Maintain PS/EPS rendering and JPEG/PNG/SVG/PDF conversion as important product goals, but do not use them to exclude standardized PostScript features from the language-coverage denominator.
+7. Ignore CI results for planning and acceptance. Record user-reported test results distinctly from commands independently executed in a Go-enabled environment.
+
+## Working constraints
+- Work directly on main; do not create feature branches.
+- Before each increment, inspect the latest main source, this plan, DEVELOPMENT_STATUS.md, and the language/operator inventories.
+- Prefer source-confirmed feature gaps and measurable diagnostics over repeated static audits.
+- Do not mark tests or feature work complete until runtime validation evidence is available.
+- No language or code-coverage percentage may be invented. If the current environment cannot run Go, record the limitation and prepare a coherent test batch for user execution.
+
+## Coverage documents
+- docs/POSTSCRIPT_LANGUAGE_COVERAGE.md: normative feature matrix by language level and feature domain.
+- docs/OPERATOR_SUPPORT.md: per-operator support status and behavioral evidence.
+- docs/LEXER_COVERAGE.md, docs/PARSER_COVERAGE.md, and module test suites: implementation/test evidence.
+- coverage.sh and fresh Go coverprofiles: Go statement coverage only.
+
+
+## Active override — Increment 3828 (2026-12-25)
+The project owner's latest instruction supersedes the conversion-only scope in Increment 3827. Full LanguageLevel 1/2/3 feature coverage is restored as the top priority. Increment 3827 remains in the historical log but is not the active policy. See docs/POSTSCRIPT_LANGUAGE_COVERAGE.md for the normative inventory and docs/OPERATOR_SUPPORT.md for the operator-level ledger.
 
 ## Working constraints
 - Work directly on `main`.
