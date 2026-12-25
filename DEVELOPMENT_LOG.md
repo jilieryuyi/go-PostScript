@@ -16027,3 +16027,10 @@ The initial inventory note overstated the object package production-file count. 
 - Kept fill geometry tied to the original path and stroke geometry tied to the dashed path when dash patterns are active; retained clipping and line style metadata.
 - Extracted a focused paint serializer and added tests for even-odd fill, colors, width/cap/join, and dashed-path geometry.
 - Updated development plan and status. Runtime validation is pending because this session cannot execute Go tests.
+
+## 2026-12-25 — Increment 3944: SVG vector alpha preservation
+- User reported the full Go test suite passed on the preceding SVG combined-paint implementation.
+- Added straight-alpha SVG color serialization for vector fills and strokes, with independent `fill-opacity` and `stroke-opacity` attributes.
+- Corrected SVG text RGB serialization to unpremultiply `color.RGBA` channels consistently with its existing opacity attribute.
+- Added tests covering independently translucent fill/stroke colors and opaque output.
+- Updated the development plan and status. Runtime validation for this increment is pending.
