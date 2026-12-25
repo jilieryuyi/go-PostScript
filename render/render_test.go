@@ -514,8 +514,10 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\nnewpath 3 3 moveto 4 3 lineto stroke\n2 2 8 [1 0 0 -1 0 2] <ff000080> image\nnewpath 3 4 moveto 4 4 lineto stroke\n%%EOF\n")
  var pngOutput bytes.Buffer;if _,err:=RenderPNG(source,&pngOutput,Options{});err!=nil{t.Fatalf("RenderPNG: %v",err)}
  decoded,err:=png.Decode(bytes.NewReader(pngOutput.Bytes()));if err!=nil{t.Fatal(err)}
- if got:=color.RGBAModel.Convert(decoded.At(0,0)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("top-left=%+v",got)}
- if got:=color.RGBAModel.Convert(decoded.At(1,0)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("top-right=%+v",got)}
+ if got:=color.RGBAModel.Convert(decoded.At(0,0)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("top-left=%+v",got)}
+ if got:=color.RGBAModel.Convert(decoded.At(1,0)).(color.RGBA);got.R!=128||got.A!=255{t.Fatalf("top-right=%+v",got)}
+ if got:=color.RGBAModel.Convert(decoded.At(0,1)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("bottom-left=%+v",got)}
+ if got:=color.RGBAModel.Convert(decoded.At(1,1)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("bottom-right=%+v",got)}
  var jpegOutput bytes.Buffer
  if _,err:=RenderJPEG(source,&jpegOutput,90,color.White,Options{});err!=nil{t.Fatalf("RenderJPEG: %v",err)}
  if decodedJPEG,err:=jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()));err!=nil||decodedJPEG.Bounds().Dx()!=2||decodedJPEG.Bounds().Dy()!=2{t.Fatalf("JPEG image decode: bounds=%v err=%v",func() image.Rectangle {if decodedJPEG==nil{return image.Rectangle{}};return decodedJPEG.Bounds()}(),err)}
@@ -537,7 +539,8 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  if !strings.HasPrefix(imageElement.Href,dataPrefix){t.Fatalf("SVG image href=%q; want embedded PNG data URI",imageElement.Href)}
  imageBytes,err:=base64.StdEncoding.DecodeString(strings.TrimPrefix(imageElement.Href,dataPrefix));if err!=nil{t.Fatalf("decode SVG image data: %v",err)}
  embedded,err:=png.Decode(bytes.NewReader(imageBytes));if err!=nil{t.Fatalf("decode embedded SVG PNG: %v",err)}
- if got:=color.RGBAModel.Convert(embedded.At(0,0)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("embedded SVG top-left=%+v",got)}
+ if got:=color.RGBAModel.Convert(embedded.At(0,0)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("embedded SVG top-left=%+v",got)}
+ if got:=color.RGBAModel.Convert(embedded.At(0,1)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("embedded SVG bottom-left=%+v",got)}
  if _,err:=RenderPDF(source,&pdfOutput,Options{});err!=nil{t.Fatalf("RenderPDF: %v",err)}
  pdfBytes:=pdfOutput.Bytes()
  for _,fragment:=range []string{"/XObject << /Im1 5 0 R >>","/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode"} {
@@ -670,7 +673,8 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 	if clip < 0 || paint <= clip {
 		t.Fatalf("PDF image clip must be emitted before its paint: %s", pdf)
 	}
-	if !strings.Contains(pdf, "2.000000 0.000000 0.000000 -2.000000 -3.000000 7.000000 cm") {
-		t.Fatalf("PDF image matrix does not preserve the PostScript image transform: %s", pdf)
+	if !strings.Contains(pdf, "1.000000 0 0 -1.000000 0 10.000000 cm") ||
+		!strings.Contains(pdf, "2.000000 -0.000000 -0.000000 2.000000 -3.000000 3.000000 cm") {
+		t.Fatalf("PDF page and image matrices do not preserve the composed PostScript image transform: %s", pdf)
 	}
 }
