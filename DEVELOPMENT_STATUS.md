@@ -378,3 +378,11 @@
 - Kept the clip-before-image-paint assertion separate so failures identify ordering versus transform errors.
 - The user's reported diagnostic still contains the older failure wording, while the current `main` test had already been updated to a newer assertion/message. This suggests the tested checkout may not contain the latest test revision; verify `git pull --ff-only origin main` before rerunning.
 - **Validation:** no Go execution in this GitHub-connected session. Focused and full tests remain pending.
+
+
+## Increment 3914 — correct grayscale sample orientation expectations (2026-12-25)
+
+- Re-evaluated the 2×2 EPS image fixture using the actual matrix composition. Its image matrix `[1 0 0 -1 0 2]` composed with the EPS device CTM's Y inversion yields an identity image-to-device transform. Thus source row 0 appears at the top raster row: top-left is white (255), top-right black (0), bottom-left black (0), bottom-right gray (128).
+- Updated PNG and embedded SVG assertions to match this derived device-space mapping and to inspect all four pixels. The PDF decompressed sample assertion already expected this row order, providing an independent consistency check.
+- The previously reported failure (`top-left=255`) was therefore evidence that the prior Increment 3912 expected value was inverted, not a renderer regression.
+- **Validation:** no Go tests have been executed in this session. Focused and full suite validation remain required.
