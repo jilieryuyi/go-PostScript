@@ -3806,9 +3806,9 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM(t *
 // widthshow's matching-character displacement must be composed through
 // a translated, non-orthogonal FontMatrix and a reflected/sheared user CTM.
 func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 100 100\\n" +
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n" +
 		"/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont " +
-		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 65 (AB) widthshow\\n%%EOF\\n")
+		"[-2 0.5 0.25 3 40 5] concat 10 20 moveto 1 2 65 (AB) widthshow\n%%EOF\n")
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
@@ -3832,7 +3832,7 @@ func TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedFontMatrix(t *
 		t.Fatalf("RenderPDF reflected FontMatrix widthshow: %v", err)
 	}
 	pdf := pdfOutput.String()
-	if strings.Count(pdf, " Tm\\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
+	if strings.Count(pdf, " Tm\n") != 2 || !strings.Contains(pdf, "<41> Tj") || !strings.Contains(pdf, "<42> Tj") {
 		t.Fatalf("PDF did not preserve both widthshow glyphs: %s", pdf)
 	}
 	for _, matrix := range []string{
