@@ -1454,3 +1454,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue with arithmetic, dictionary lookup/store, array/string, control-flow, scanner, math/random, and file operator branches.
 - **Progress: 4/5 checklist items complete (80%). Status: STACK/DICTIONARY/SCOPE TESTS AUTHORED; OTHER OPERATOR FAMILIES OPEN.**
 - Go tests have not been executed here; user validation remains deferred until the remaining identified operator batches are committed. CI ignored.
+
+
+## Increment 3812 — VM arithmetic and dictionary lookup/store operators
+- [x] Add `div` underflow, typecheck, zero-divisor, and successful real-result cases.
+- [x] Add `load` missing/malformed/found key cases.
+- [x] Add `store` nearest-existing-key replacement, current-dictionary definition, and malformed-key rejection.
+- [x] Add `where` found/missing and operand-stack overflow atomicity cases.
+- [x] Add `currentdict`, `systemdict`, and `userdict` initialization/success cases.
+- [ ] Continue array/string, control-flow, scanner, math/random, and file operator domains.
+- **Progress: 5/6 checklist items complete (83.3%). Status: ARITHMETIC/LOOKUP CASES AUTHORED; REMAINING OPERATOR DOMAINS OPEN.**
+- No Go execution in this session; user validation is still deferred until the remaining test batches are committed. CI ignored.

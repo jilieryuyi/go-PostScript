@@ -15734,3 +15734,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added grouped tests for dictionary-stack and execution-stack snapshots, malformed destinations, access restrictions, internal control marker filtering, dictionary creation/definition/begin/end, and permanent scope clearing.
 - Preserved the consolidated VM test file.
 - No Go tests executed in this session; continue the remaining operator families before user validation. CI ignored.
+
+
+## 2026-12-25 — Increment 3812: VM arithmetic and dictionary lookup coverage
+- Added grouped tests for division type/range behavior and dictionary load/store/where semantics, including stack-overflow atomicity.
+- Added currentdict/systemdict/userdict initialization and identity checks.
+- Preserved the existing VM test file; Go tests not run in this session. Continue remaining operator domains before user validation. CI ignored.
