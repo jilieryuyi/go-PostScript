@@ -1,6 +1,6 @@
 # Development Plan
 
-> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, procedure-backed one-bit `imagemask` with invocation-time fill-color capture, and planar three-source RGB `colorimage` (`true 3`) are implemented. Increment 3926 is committed; the user reported the full Go suite passing before this increment, which still requires local validation.
+> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, procedure-backed one-bit `imagemask` with invocation-time fill-color capture, and planar three-source RGB `colorimage` (`true 3`) are implemented. Increment 3927 adds four-backend EPS integration coverage for planar RGB; the user reported the full Go suite passing before this increment, which still requires local validation.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
@@ -2660,3 +2660,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added packed-bit interleaving from three independently byte-aligned component scanlines into the RGB layout consumed by the shared graphics renderer. Added limits for both per-plane and combined interleaved buffers.
 - Added VM coverage for three procedure sources, mixed string/procedure sources, nested/repeated short chunks, 4-bit multi-row scanline alignment, exact pixel colors, stack cleanup, and failure atomicity for a short plane.
 - Validation: the user reported the full suite passing before this increment. This session cannot run Go; gofmt and post-change focused/full test runs remain pending.
+
+
+## Increment 3927 — planar RGB EPS output integration (2026-12-25)
+
+- Added a real EPS fixture using three procedure-backed colorimage true 3 component sources.
+- Verified PNG decoded pixels retain exact red, green, and blue values.
+- Verified JPEG decodes to the expected dimensions and retains balanced RGB color content.
+- Parsed SVG XML, decoded its embedded PNG data URI, and asserted exact component pixels.
+- Located and decompressed the PDF DeviceRGB image XObject stream; asserted the exact interleaved RGB bytes and image dimensions.
+- Tests are grouped in the existing render integration test file. The user reported the full suite passing before this increment; this increment has not been run through gofmt or Go tests in this connected session.
+- Next: expand end-to-end planar coverage to packed low-bit-depth multi-row samples, then validate PDF/SVG resources against independent readers.
