@@ -1163,3 +1163,13 @@ The initial inventory note overstated the object package production-file count. 
 - **Regression evidence:** user-reported `go test ./... -json -timeout=300s` pass remains recorded as user-reported only; not independently reproduced here. CI ignored.
 - **Fuzz:** six Tier-1 campaigns remain pending and gated on all four coverage thresholds.
 - **Progress:** Increment 3796 = 5/8 checklist items (62.5%). No Go source/test edits; documentation-only reconciliation.
+
+
+## Increment 3797 — 2026-12-25
+- **Starting main HEAD:** `038a7f3782d7d4a2b6699576f65854584a1eab98`.
+- **Coverage runner audit:** confirmed full-suite prerequisite, four independent package profiles, retained-profile mode, independent diagnostics, and exact 100.0% threshold.
+- **Fuzz runner audit:** confirmed six target preflights, sequential 30-second campaigns, revision/worktree checks, and constrained corpus outputs.
+- **Module/test layout:** Go 1.22; seven consolidated test files remain the intended location for future coverage cases.
+- **Execution evidence:** static review only. No Go tests, coverage command, or fuzz campaign executed; no CI results used. User-reported full-suite PASS remains separately classified as user-reported.
+- **Changes:** documentation only; no Go source/test edits and no new files.
+- **Next:** acquire four current package coverprofiles from a runnable exact-main checkout; add tests for measured gaps, then fuzz after all four 100.0% gates pass.
