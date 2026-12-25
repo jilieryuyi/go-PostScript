@@ -1,3 +1,9 @@
+## Increment 3958 — split PDF CMap entries on actual line endings
+
+- Correct the CMap regression parser to split on Go's newline escape, ensuring it inspects individual `beginbfchar` lines rather than a literal backslash-n sequence.
+- This is a follow-up source-level correction to Increment 3957; no production serialization behavior changes.
+- Go test execution remains pending in this editing environment.
+
 ## Increment 3957 — scope the .notdef assertion to ToUnicode mappings
 
 - Reworked the regression to isolate the `begincmap`/`endcmap` section and inspect only `beginbfchar` entries for a code-00 mapping.
