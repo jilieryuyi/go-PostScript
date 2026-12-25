@@ -750,7 +750,7 @@ func operatorImage(context *ExecutionContext) error {
 		}
 		marker := &executionMarker{
 			kind: markerImageSource, procedure: so,
-			imageWidth: int(w), imageHeight: int(h), imageBits: int(bits),
+			imageWidth: int(w), imageHeight: int(h), imageBits: int(bits), imageChannels: 1,
 			imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY}, imageBytes: int(required),
 			imageData: make([]byte, 0, min(int(required), 64*1024)),
 		}
@@ -846,12 +846,18 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	if err != nil {
 		return err
 	}
-	if err := state.DrawImage(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData); err != nil {
+	var drawErr error
+	if marker.imageChannels == 3 {
+		drawErr = state.DrawColorImageBits(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData)
+	} else {
+		drawErr = state.DrawImage(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData)
+	}
+	if drawErr != nil {
 		switch {
-		case errors.Is(err, graphics.ErrInvalidImageDimensions), errors.Is(err, graphics.ErrUnsupportedImageBits), errors.Is(err, graphics.ErrInvalidImageData), errors.Is(err, graphics.ErrInvalidImageMatrix):
-			return postScriptLanguageError(ErrRangeCheck, err.Error())
+		case errors.Is(drawErr, graphics.ErrInvalidImageDimensions), errors.Is(drawErr, graphics.ErrUnsupportedImageBits), errors.Is(drawErr, graphics.ErrInvalidImageData), errors.Is(drawErr, graphics.ErrInvalidImageMatrix):
+			return postScriptLanguageError(ErrRangeCheck, drawErr.Error())
 		default:
-			return err
+			return drawErr
 		}
 	}
 	return nil
@@ -910,29 +916,99 @@ func operatorImageMask(context *ExecutionContext) error {
 }
 
 func operatorColorImage(context *ExecutionContext) error {
- if context==nil||context.OperandStack==nil{return fmt.Errorf("vm: colorimage requires an operand stack")}
- stack:=context.OperandStack;if stack.Len()<7{return ErrStackUnderflow}
- wo,_:=stack.Peek(6);ho,_:=stack.Peek(5);bo,_:=stack.Peek(4);mo,_:=stack.Peek(3);so,_:=stack.Peek(2);multi,_:=stack.Peek(1);components,_:=stack.Peek(0)
- if wo.Kind!=psobject.IntegerKind||ho.Kind!=psobject.IntegerKind||bo.Kind!=psobject.IntegerKind||components.Kind!=psobject.IntegerKind||multi.Kind!=psobject.BooleanKind {
-  return postScriptLanguageError(ErrTypeCheck,"colorimage requires integer dimensions, bit depth, component count, and a boolean multi flag")
- }
- w,wok:=wo.Value.(int64);h,hok:=ho.Value.(int64);bits,bok:=bo.Value.(int64);ncomp,nok:=components.Value.(int64);isMulti,mok:=multi.Value.(bool)
- if !wok||!hok||!bok||!nok||!mok{return postScriptLanguageError(ErrTypeCheck,"malformed colorimage operands")}
- if w<=0||h<=0||w>int64(^uint(0)>>1)||h>int64(^uint(0)>>1)||(bits!=1&&bits!=2&&bits!=4&&bits!=8)||ncomp!=3 {
-  return postScriptLanguageError(ErrRangeCheck,"colorimage supports positive dimensions, 1-, 2-, 4-, or 8-bit samples, and three components")
- }
- if isMulti{return postScriptLanguageError(ErrTypeCheck,"colorimage multi-source mode is not supported")}
- matrix,_,err:=matrixFromArray(mo);if err!=nil{return err}
- if so.Kind!=psobject.StringKind{return postScriptLanguageError(ErrTypeCheck,"colorimage currently requires an interleaved string data source")}
- source,ok:=so.Value.(*psobject.String);if !ok||source==nil{return postScriptLanguageError(ErrTypeCheck,"malformed colorimage string")}
- data,err:=source.Bytes();if err!=nil{return postScriptLanguageError(ErrInvalidAccess,err.Error())}
- state,err:=graphicsState(context,"colorimage");if err!=nil{return err}
- if err:=state.DrawColorImageBits(int(w),int(h),int(bits),matrix,data);err!=nil{
-  switch{case errors.Is(err,graphics.ErrInvalidImageDimensions),errors.Is(err,graphics.ErrInvalidImageData),errors.Is(err,graphics.ErrInvalidImageMatrix):return postScriptLanguageError(ErrRangeCheck,err.Error());default:return err}
- }
- stack.values=stack.values[:stack.Len()-7];return nil
-}
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: colorimage requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 7 {
+		return ErrStackUnderflow
+	}
+	widthObject, _ := stack.Peek(6)
+	heightObject, _ := stack.Peek(5)
+	bitsObject, _ := stack.Peek(4)
+	matrixObject, _ := stack.Peek(3)
+	sourceObject, _ := stack.Peek(2)
+	multiObject, _ := stack.Peek(1)
+	componentsObject, _ := stack.Peek(0)
+	if widthObject.Kind != psobject.IntegerKind || heightObject.Kind != psobject.IntegerKind ||
+		bitsObject.Kind != psobject.IntegerKind || componentsObject.Kind != psobject.IntegerKind ||
+		multiObject.Kind != psobject.BooleanKind {
+		return postScriptLanguageError(ErrTypeCheck, "colorimage requires integer dimensions, bit depth, component count, and a boolean multi flag")
+	}
+	width, widthOK := widthObject.Value.(int64)
+	height, heightOK := heightObject.Value.(int64)
+	bits, bitsOK := bitsObject.Value.(int64)
+	components, componentsOK := componentsObject.Value.(int64)
+	multi, multiOK := multiObject.Value.(bool)
+	if !widthOK || !heightOK || !bitsOK || !componentsOK || !multiOK {
+		return postScriptLanguageError(ErrTypeCheck, "malformed colorimage operands")
+	}
+	if width <= 0 || height <= 0 || width > int64(^uint(0)>>1) || height > int64(^uint(0)>>1) ||
+		(bits != 1 && bits != 2 && bits != 4 && bits != 8) || components != 3 {
+		return postScriptLanguageError(ErrRangeCheck, "colorimage supports positive dimensions, 1-, 2-, 4-, or 8-bit samples, and three components")
+	}
+	if width > raster.DefaultMaxPixels/height {
+		return postScriptLanguageError(ErrLimitCheck, "colorimage dimensions exceed the raster pixel limit")
+	}
+	if multi {
+		return postScriptLanguageError(ErrTypeCheck, "colorimage multi-source mode is not supported")
+	}
+	matrix, _, err := matrixFromArray(matrixObject)
+	if err != nil {
+		return err
+	}
 
+	if sourceObject.Kind == psobject.ProcedureKind {
+		if sourceObject.Children == nil {
+			return postScriptLanguageError(ErrTypeCheck, "malformed colorimage data-source procedure")
+		}
+		if procedureAccess(sourceObject) == psobject.NoAccess {
+			return postScriptLanguageError(ErrInvalidAccess, "colorimage data-source procedure is not executable")
+		}
+		rowBits := width * bits * 3
+		rowBytes := (rowBits + 7) / 8
+		required := rowBytes * height
+		if required <= 0 || required > int64(raster.DefaultMaxPixels) {
+			return postScriptLanguageError(ErrLimitCheck, "colorimage data source exceeds the raster byte limit")
+		}
+		marker := &executionMarker{
+			kind: markerImageSource, procedure: sourceObject,
+			imageWidth: int(width), imageHeight: int(height), imageBits: int(bits), imageChannels: 3,
+			imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY},
+			imageBytes: int(required), imageData: make([]byte, 0, min(int(required), 64*1024)),
+		}
+		if err := scheduleImageSource(context.ExecutionStack, marker); err != nil {
+			return err
+		}
+		stack.values = stack.values[:stack.Len()-7]
+		return nil
+	}
+	if sourceObject.Kind != psobject.StringKind {
+		return postScriptLanguageError(ErrTypeCheck, "colorimage data source must be a string or procedure")
+	}
+	source, ok := sourceObject.Value.(*psobject.String)
+	if !ok || source == nil {
+		return postScriptLanguageError(ErrTypeCheck, "malformed colorimage string")
+	}
+	data, err := source.Bytes()
+	if err != nil {
+		return postScriptLanguageError(ErrInvalidAccess, err.Error())
+	}
+	state, err := graphicsState(context, "colorimage")
+	if err != nil {
+		return err
+	}
+	if err := state.DrawColorImageBits(int(width), int(height), int(bits), matrix, data); err != nil {
+		switch {
+		case errors.Is(err, graphics.ErrInvalidImageDimensions), errors.Is(err, graphics.ErrInvalidImageData), errors.Is(err, graphics.ErrInvalidImageMatrix):
+			return postScriptLanguageError(ErrRangeCheck, err.Error())
+		default:
+			return err
+		}
+	}
+	stack.values = stack.values[:stack.Len()-7]
+	return nil
+}
 
 func operatorSetGray(context *ExecutionContext) error {
 	if context == nil || context.OperandStack == nil {
