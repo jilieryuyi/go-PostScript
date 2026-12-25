@@ -899,10 +899,20 @@ func TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends(t *testing.T) {
 			if err != nil {
 				t.Fatalf("decode SVG PNG: %v", err)
 			}
+			if embeddedPNG.Bounds().Dx() != 3 || embeddedPNG.Bounds().Dy() != 2 {
+				t.Fatalf("SVG embedded PNG bounds = %v; want 3x2", embeddedPNG.Bounds())
+			}
+			if !strings.Contains(svgText, "matrix(1.000000000 0.000000000 0.000000000 -1.000000000 0.000000000 2.000000000)") {
+				t.Fatalf("SVG image transform does not preserve the PostScript Y-up to device Y-down mapping: %s", svgText)
+			}
+			// The embedded PNG remains in PostScript image-space row order.
+			// The SVG image transform has a negative Y scale, which maps the
+			// last source row to the top of the rendered page.
 			for y, row := range test.want {
+				sourceY := len(test.want) - 1 - y
 				for x, want := range row {
-					if got := color.RGBAModel.Convert(embeddedPNG.At(x, y)).(color.RGBA); got != want {
-						t.Fatalf("SVG embedded pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+					if got := color.RGBAModel.Convert(embeddedPNG.At(x, sourceY)).(color.RGBA); got != want {
+						t.Fatalf("SVG embedded source pixel (%d,%d) = %+v; want raster pixel (%d,%d) %+v", x, sourceY, got, x, y, want)
 					}
 				}
 			}
