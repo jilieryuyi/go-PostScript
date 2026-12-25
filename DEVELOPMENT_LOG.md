@@ -15667,3 +15667,9 @@ The initial inventory note overstated the object package production-file count. 
 - Terminal package results: lexer PASS (49.426s), object PASS (1.026s), parser PASS (2.481s), VM PASS (77.773s); no fail events.
 - Recorded this as full-suite test evidence, not as a coverage update. Retained profile figures remain unchanged until regenerated against the matching source tree.
 - Next work remains VM coverage first, then Object. The uploaded file is a test log, not a source archive, so it does not enable test-code modifications or local coverage regeneration.
+
+### Increment 3802-C — live GitHub source access confirmed
+- Verified public repository metadata and recursive `main` tree; current HEAD: `25cfe75368874c6b2606f97f0eb764d6d0f52005`.
+- Retrieved `go.mod` (Go 1.22), `vm/operator.go` (171,920 bytes), `vm/execution.go` (47,029 bytes), `vm/vm.go` (12,700 bytes), plus current plan/status documents directly from GitHub.
+- Corrected the previous blocker wording: source inspection does not require a user-provided ZIP. A runnable Go checkout/remote shell is still required to execute tests, regenerate coverage, and safely validate Go edits.
+- Existing profile baseline is retained, not assumed to be fresh for current source until revision alignment is confirmed. No Go source/test edits or test claims in this increment; CI ignored.
