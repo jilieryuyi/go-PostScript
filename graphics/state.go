@@ -250,6 +250,14 @@ func (s *State) SetStrokeRGB(r,g,b float64) error {
 	if s==nil { return ErrNilSurface }; c,err:=rgb(r,g,b); if err!=nil{return err}; s.strokeColor=c; return nil
 }
 
+// FillColor returns the current fill color as an opaque RGBA value.
+func (s *State) FillColor() color.RGBA {
+	if s == nil {
+		return color.RGBA{}
+	}
+	return s.fillColor
+}
+
 // SetFillRGB sets the fill color independently.
 func (s *State) SetFillRGB(r,g,b float64) error {
 	if s==nil { return ErrNilSurface }; c,err:=rgb(r,g,b); if err!=nil{return err}; s.fillColor=c; return nil
@@ -472,6 +480,16 @@ func (s *State) DrawImage(width, height, bitsPerComponent int, imageMatrix Matri
 // false, the interpretation is inverted. Rows are byte-aligned and samples are
 // read most-significant-bit first, as required by PostScript image data.
 func (s *State) DrawImageMask(width, height int, polarity bool, imageMatrix Matrix, data []byte) error {
+	if s == nil {
+		return ErrNilSurface
+	}
+	return s.DrawImageMaskWithColor(width, height, polarity, imageMatrix, data, s.fillColor)
+}
+
+// DrawImageMaskWithColor paints a one-bit mask using an explicit paint color.
+// The explicit color lets deferred image-source procedures retain the color
+// that was active when imagemask was invoked.
+func (s *State) DrawImageMaskWithColor(width, height int, polarity bool, imageMatrix Matrix, data []byte, paint color.RGBA) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
@@ -492,7 +510,6 @@ func (s *State) DrawImageMask(width, height int, polarity bool, imageMatrix Matr
 	if !ok { return ErrInvalidImageMatrix }
 
 	pixels := image.NewRGBA(image.Rect(0, 0, width, height))
-	paint := s.fillColor
 	for y := 0; y < height; y++ {
 		for x := 0; x < width; x++ {
 			set := data[int64(y)*rowBytes+int64(x)/8]&byte(1<<uint(7-x%8)) != 0
