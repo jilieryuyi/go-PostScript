@@ -2381,7 +2381,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Serialize supported printable-ASCII text runs as native SVG text elements, retaining font family, device-space origin, composed transform, fill color/opacity, and clipping snapshots.
 - [x] Escape text and font attributes as XML; reflect the local glyph Y axis to account for PostScript's y-up font space versus SVG text's y-down font space.
 - [x] Add an end-to-end EPS-to-SVG test with text between two path paints, XML-special characters, font/color/transform assertions, and ordering checks.
-- [ ] Add PDF native text resources/content using standard PDF base fonts, then add raster glyph painting.
+- [x] Add PDF native text resources/content using standard PDF base fonts (Increment 3901 source implementation complete); raster glyph painting remains next.
 - [ ] Run gofmt, focused render tests, and the full suite on this exact revision.
 - **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** SVG text is native vector text, not an embedded bitmap. Browser font substitution can still affect glyph appearance; only the current printable-ASCII encoding/AFM-supported font subset is accepted by show.
 - **Next:** implement PDF text using standard Type 1 base-font resources and the same ordered paint stream.
