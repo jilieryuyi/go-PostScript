@@ -5836,3 +5836,58 @@ func TestPDFRasterPixelSamplesSupportsPaddedStrideAndNegativeBounds(t *testing.T
 		t.Fatalf("alpha samples = %v; want %v", got, want)
 	}
 }
+
+
+// TestPDFPreservesDeviceGrayImageSamples verifies that PostScript grayscale
+// image operations become one-channel PDF image XObjects, while neutral RGB
+// images remain DeviceRGB and cannot alias the grayscale resource.
+func TestPDFPreservesDeviceGrayImageSamples(t *testing.T) {
+	grayPixels := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	grayPixels.SetRGBA(0, 0, color.RGBA{R: 0x22, G: 0x22, B: 0x22, A: 255})
+	grayPixels.SetRGBA(1, 0, color.RGBA{R: 0xCC, G: 0xCC, B: 0xCC, A: 255})
+	rgbPixels := image.NewRGBA(image.Rect(0, 0, 2, 1))
+	rgbPixels.SetRGBA(0, 0, color.RGBA{R: 0x22, G: 0x22, B: 0x22, A: 255})
+	rgbPixels.SetRGBA(1, 0, color.RGBA{R: 0xCC, G: 0xCC, B: 0xCC, A: 255})
+
+	grayOperation := graphics.ImageOperation{
+		Pixels: grayPixels, ColorSpace: graphics.ImageColorSpaceGray,
+		Matrix: graphics.Matrix{A: 1, D: 1},
+	}
+	rgbOperation := graphics.ImageOperation{
+		Pixels: rgbPixels, ColorSpace: graphics.ImageColorSpaceRGB,
+		Matrix: graphics.Matrix{A: 1, D: 1, TX: 2},
+	}
+	content, _, resources, err := pdfContentOrderedWithImages(
+		[]paintEvent{{image: &grayOperation}, {image: &rgbOperation}}, 4, 1, 4, 1,
+	)
+	if err != nil {
+		t.Fatalf("encode grayscale and RGB image resources: %v", err)
+	}
+	if len(resources) != 2 {
+		t.Fatalf("image resources = %d; want distinct DeviceGray and DeviceRGB resources", len(resources))
+	}
+	if resources[0].ColorSpace != graphics.ImageColorSpaceGray ||
+		!bytes.Equal(resources[0].Gray, []byte{0x22, 0xCC}) || len(resources[0].RGB) != 0 {
+		t.Fatalf("grayscale resource = %#v; want two one-channel samples", resources[0])
+	}
+	if resources[1].ColorSpace != graphics.ImageColorSpaceRGB ||
+		!bytes.Equal(resources[1].RGB, []byte{0x22, 0x22, 0x22, 0xCC, 0xCC, 0xCC}) {
+		t.Fatalf("neutral RGB resource = %#v; want six RGB samples", resources[1])
+	}
+	if !bytes.Contains(content, []byte("/Im1 Do")) || !bytes.Contains(content, []byte("/Im2 Do")) {
+		t.Fatalf("image placements do not reference both resources: %s", content)
+	}
+
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{{content: content, images: resources}}, 4, 1)
+	if err != nil {
+		t.Fatalf("build PDF with grayscale image resources: %v", err)
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(grayStreams) != 1 || !bytes.Equal(grayStreams[0], []byte{0x22, 0xCC}) {
+		t.Fatalf("decoded DeviceGray image streams = %v; want [[34 204]]", grayStreams)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], []byte{0x22, 0x22, 0x22, 0xCC, 0xCC, 0xCC}) {
+		t.Fatalf("decoded DeviceRGB image streams = %v; want six RGB samples", rgbStreams)
+	}
+}
