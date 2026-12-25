@@ -3140,3 +3140,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Next:** test that font size changes do not create duplicate PDF font resources, while text matrices preserve their distinct sizes.
 
 - Added `TestRenderPDFSharesFontResourceAcrossFontSizes`: 12pt and 24pt Helvetica text with the same Encoding must share one PDF font resource, while distinct text matrices retain the 0.012 and 0.024 scale factors. This verifies that size belongs in the text matrix, not the font-resource cache key.
+
+
+## Increment 3979 — accumulate ToUnicode mappings across text runs
+
+- Added `TestRenderPDFAccumulatesToUnicodeAcrossTextRuns`, an end-to-end PostScript → PDF regression using one Helvetica/StandardEncoding resource and separate text operations for `A` and `B`.
+- The test asserts the page has one font resource, that the shared font's ToUnicode CMap contains both `<41> <0041>` and `<42> <0042>`, that the CMap emits one two-entry bfchar block, and that both text operations select F1.
+- This protects the merge behavior when a resource is first encountered with a partial character set and later reused for additional characters.
+- **Validation:** user confirmed the complete suite passed on prior HEAD `e162240`. This increment's test is new and remains unverified until `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` are run against the current HEAD.
+- **Next:** add negative-path coverage for conflicting/unmapped glyph names and verify that failed text serialization does not leak a partially registered font resource.
