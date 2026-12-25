@@ -9396,6 +9396,86 @@ func TestRenderMultiPagePSAcrossBackends(t *testing.T) {
 }
 
 
+
+func TestRenderPDFPagesUsePageLocalBoundingBoxes(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0\n" +
+		"%%Pages: 2\n" +
+		"%%BoundingBox: 0 0 130 100\n" +
+		"%%EndComments\n" +
+		"%%Page: 1 1\n" +
+		"%%PageBoundingBox: 10 20 40 60\n" +
+		"newpath 10 20 moveto 40 20 lineto stroke\n" +
+		"showpage\n" +
+		"%%Page: 2 2\n" +
+		"%%PageBoundingBox: 50 10 130 30\n" +
+		"newpath 50 10 moveto 130 10 lineto stroke\n" +
+		"showpage\n" +
+		"%%EOF\n")
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", info.Pages)
+	}
+	pdf := output.String()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(output.Bytes(), header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(output.Bytes()[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(output.Bytes()[start : start+end])
+	}
+	firstPage, secondPage := objectBody(3), objectBody(5)
+	if !strings.Contains(firstPage, "/MediaBox [0 0 30.000000 40.000000]") {
+		t.Errorf("first page MediaBox does not use its local bounds: %s", firstPage)
+	}
+	if !strings.Contains(secondPage, "/MediaBox [0 0 80.000000 20.000000]") {
+		t.Errorf("second page MediaBox does not use its local bounds: %s", secondPage)
+	}
+	contentForPage := func(page string) string {
+		t.Helper()
+		at := strings.Index(page, "/Contents ")
+		if at < 0 {
+			t.Fatal("page has no content reference")
+		}
+		var number int
+		if _, scanErr := fmt.Sscanf(page[at:], "/Contents %d 0 R", &number); scanErr != nil {
+			t.Fatalf("parse page content reference: %v", scanErr)
+		}
+		stream := objectBody(number)
+		at = strings.Index(stream, "\nstream\n")
+		if at < 0 {
+			t.Fatalf("content object %d has no stream", number)
+		}
+		stream = stream[at+len("\nstream\n"):]
+		if end := strings.Index(stream, "\nendstream"); end >= 0 {
+			stream = stream[:end]
+		}
+		return stream
+	}
+	firstContent, secondContent := contentForPage(firstPage), contentForPage(secondPage)
+	if !strings.Contains(firstContent, "-10.000000 80.000000 cm") ||
+		!strings.Contains(firstContent, "0.000000 0.000000 m") {
+		t.Errorf("first page content was not translated into page-local coordinates: %s", firstContent)
+	}
+	if !strings.Contains(secondContent, "-50.000000 90.000000 cm") ||
+		!strings.Contains(secondContent, "0.000000 0.000000 m") {
+		t.Errorf("second page content was not translated into page-local coordinates: %s", secondContent)
+	}
+	if !strings.Contains(pdf, "/Count 2") {
+		t.Fatal("PDF page tree does not report two pages")
+	}
+}
+
 func TestRenderResolvesSaveAndRestoreFromSystemDictionary(t *testing.T) {
 	// Match the Dore Tree fixture's dictionary lifetime: define the save token
 	// in systemdict, discard temporary dictionary scopes, then resolve it.
