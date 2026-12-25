@@ -2671,3 +2671,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Located and decompressed the PDF DeviceRGB image XObject stream; asserted the exact interleaved RGB bytes and image dimensions.
 - Tests are grouped in the existing render integration test file. The user reported the full suite passing before this increment; this increment has not been run through gofmt or Go tests in this connected session.
 - Next: expand end-to-end planar coverage to packed low-bit-depth multi-row samples, then validate PDF/SVG resources against independent readers.
+
+
+## Increment 3928 — packed planar RGB multi-row backend coverage (2026-12-25)
+
+- Added table-driven EPS integration fixtures for 1-bit, 2-bit, and 4-bit planar RGB component streams, each with three pixels per row and two rows.
+- Fixtures exercise independent per-component row padding: one- and two-bit planes round each three-sample row to one byte; four-bit planes round each row to two bytes.
+- PNG output is decoded and compared pixel-for-pixel against exact scaled RGB values. SVG embedded PNG output receives the same pixel assertions. JPEG dimensions are checked after decoding. PDF DeviceRGB streams are inflated and compared byte-for-byte with the expected 8-bit interleaved RGB sequence.
+- Tests remain grouped in render/render_test.go. The user reported the full Go suite passing before this increment; this increment still requires gofmt and post-change focused/full test execution.
