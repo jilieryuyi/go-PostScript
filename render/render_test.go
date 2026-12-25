@@ -565,6 +565,123 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
 }
 
 
+func TestRenderEPSPlanarColorImageAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 3 1\n" +
+		"3 1 8 [1 0 0 1 0 0] { <ff0000> } { <00ff00> } { <0000ff> } true 3 colorimage\n%%EOF\n")
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG(planar colorimage): %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	wantPixels := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}, {B: 255, A: 255}}
+	for x, want := range wantPixels {
+		if got := color.RGBAModel.Convert(decodedPNG.At(x, 0)).(color.RGBA); got != want {
+			t.Fatalf("PNG pixel %d = %+v; want %+v", x, got, want)
+		}
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.Black, Options{}); err != nil {
+		t.Fatalf("RenderJPEG(planar colorimage): %v", err)
+	}
+	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if decodedJPEG.Bounds().Dx() != 3 || decodedJPEG.Bounds().Dy() != 1 {
+		t.Fatalf("JPEG bounds = %v; want 3x1", decodedJPEG.Bounds())
+	}
+	var channelTotals [3]int
+	for x := 0; x < 3; x++ {
+		r, g, b, _ := decodedJPEG.At(x, 0).RGBA()
+		channelTotals[0] += int(r >> 8)
+		channelTotals[1] += int(g >> 8)
+		channelTotals[2] += int(b >> 8)
+	}
+	for channel, total := range channelTotals {
+		if total < 150 || total > 360 {
+			t.Fatalf("JPEG channel %d total = %d; want preserved RGB color content", channel, total)
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG(planar colorimage): %v", err)
+	}
+	var svgDocument struct {
+		Images []struct {
+			Href string `xml:"href,attr"` 
+		} `xml:"image"`
+	}
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 {
+		t.Fatalf("SVG image count = %d; want 1: %s", len(svgDocument.Images), svgOutput.String())
+	}
+	const dataPrefix = "data:image/png;base64,"
+	if !strings.HasPrefix(svgDocument.Images[0].Href, dataPrefix) {
+		t.Fatalf("SVG image href = %q; want embedded PNG", svgDocument.Images[0].Href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, dataPrefix))
+	if err != nil {
+		t.Fatalf("decode embedded SVG PNG: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("parse embedded SVG PNG: %v", err)
+	}
+	for x, want := range wantPixels {
+		if got := color.RGBAModel.Convert(embeddedPNG.At(x, 0)).(color.RGBA); got != want {
+			t.Fatalf("embedded SVG PNG pixel %d = %+v; want %+v", x, got, want)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF(planar colorimage): %v", err)
+	}
+	pdfBytes := pdfOutput.Bytes()
+	pdfText := pdfOutput.String()
+	if !strings.Contains(pdfText, "/Subtype /Image /Width 3 /Height 1 /ColorSpace /DeviceRGB") ||
+		!strings.Contains(pdfText, "/Im1 Do") {
+		t.Fatalf("PDF planar RGB image resource is missing: %s", pdfText)
+	}
+	imageMarker := bytes.Index(pdfBytes, []byte("/Subtype /Image"))
+	if imageMarker < 0 {
+		t.Fatal("PDF image object is missing")
+	}
+	streamMarker := bytes.Index(pdfBytes[imageMarker:], []byte("stream\n"))
+	if streamMarker < 0 {
+		t.Fatalf("PDF image stream is missing: %s", pdfText)
+	}
+	streamStart := imageMarker + streamMarker + len("stream\n")
+	streamEnd := bytes.Index(pdfBytes[streamStart:], []byte("\nendstream"))
+	if streamEnd < 0 {
+		t.Fatalf("PDF image stream terminator is missing: %s", pdfText)
+	}
+	reader, err := zlib.NewReader(bytes.NewReader(pdfBytes[streamStart : streamStart+streamEnd]))
+	if err != nil {
+		t.Fatalf("open PDF RGB image stream: %v", err)
+	}
+	pdfRGB, err := io.ReadAll(reader)
+	closeErr := reader.Close()
+	if err != nil {
+		t.Fatalf("decode PDF RGB image stream: %v", err)
+	}
+	if closeErr != nil {
+		t.Fatalf("close PDF RGB image stream: %v", closeErr)
+	}
+	wantRGB := []byte{255, 0, 0, 0, 255, 0, 0, 0, 255}
+	if !bytes.Equal(pdfRGB, wantRGB) {
+		t.Fatalf("PDF RGB samples = %v; want %v", pdfRGB, wantRGB)
+	}
+}
+
 func TestRenderEPSColorImageToPNGAndJPEG(t *testing.T){
  source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 3 1\n3 1 8 [1 0 0 1 0 0] <ff000000ff000000ff> false 3 colorimage\n%%EOF\n")
  var pngOutput bytes.Buffer
