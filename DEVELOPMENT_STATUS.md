@@ -1115,3 +1115,10 @@
 - Rewrote the affected test function with escaped newline sequences in ordinary Go strings; retained the distinct per-page clipping and image-matrix checks.
 - Commit: `4ed5bc1877620d18ca0f6c9bec0adbe6c64cbac8`.
 - **Validation pending:** no Go execution is available in this session. The compile fix must be verified with gofmt, the focused test, and the full suite.
+
+
+### Increment 3992 follow-up — verify escaped Go literals in source
+
+- Follow-up inspection found the first compile-fix commit had not preserved backslash escapes in the GitHub file content. Replaced the affected literals and re-fetched the file; the PDF object header and end marker now use valid escaped newline sequences.
+- Commit: `8218f4c861f4baff5a15b658cf0e05c1c7d33670`.
+- **Validation pending:** run gofmt, focused PDF regression, and the full Go suite.
