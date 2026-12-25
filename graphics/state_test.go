@@ -1133,3 +1133,20 @@ func TestCourierStringWidthRejectsNonPrintableBytes(t *testing.T) {
 		t.Fatalf("Courier StringWidth error = %v; want ErrUnsupportedFontMetrics", err)
 	}
 }
+
+
+func TestShowRasterizesCore14BoldAndItalicStyles(t *testing.T) {
+	renderGlyph := func(name string) []byte {
+		surface, err := raster.NewSurface(32, 24); if err != nil { t.Fatal(err) }
+		state, err := NewState(surface); if err != nil { t.Fatal(err) }
+		font, err := NewFont(name, Matrix{A:0.012, D:-0.012}); if err != nil { t.Fatal(err) }
+		if err := state.SetFont(font); err != nil { t.Fatal(err) }
+		if err := state.MoveTo(2,18); err != nil { t.Fatal(err) }
+		if err := state.Show([]byte("A")); err != nil { t.Fatal(err) }
+		return append([]byte(nil),surface.RGBA().Pix...)
+	}
+	regular,bold,italic := renderGlyph("Helvetica"),renderGlyph("Helvetica-Bold"),renderGlyph("Helvetica-Oblique")
+	if reflect.DeepEqual(regular,bold) { t.Fatal("bold face raster is identical to regular face") }
+	if reflect.DeepEqual(regular,italic) { t.Fatal("oblique face raster is identical to regular face") }
+	if reflect.DeepEqual(bold,italic) { t.Fatal("bold and oblique face rasters are identical") }
+}
