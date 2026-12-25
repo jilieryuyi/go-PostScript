@@ -89,32 +89,47 @@ func Detect(data []byte) Format {
 	return FormatPostScript
 }
 
-// Parse reads DSC metadata without executing the PostScript program. For DOS
-// EPS input, DSC parsing is restricted to the embedded PostScript section.
-func Parse(data []byte) (Info, error) {
-	var info Info
-	info.Format = Detect(data)
-	source := data
-	if info.Format == FormatUnknown {
-		return info, ErrUnknownFormat
-	}
+// ExtractPostScript returns the executable PostScript section of an ASCII
+// PS/EPS document or DOS EPS container. The returned slice aliases data.
+func ExtractPostScript(data []byte) ([]byte, error) {
 	if len(data) >= 4 && binary.LittleEndian.Uint32(data[:4]) == dosEPSMagic {
 		if len(data) < dosEPSHeaderSize {
-			return info, ErrInvalidEPSHeader
+			return nil, ErrInvalidEPSHeader
 		}
 		offset := binary.LittleEndian.Uint32(data[4:8])
 		length := binary.LittleEndian.Uint32(data[8:12])
 		end := uint64(offset) + uint64(length)
 		if offset < dosEPSHeaderSize || length == 0 || end > uint64(len(data)) {
-			return info, ErrInvalidEPSHeader
+			return nil, ErrInvalidEPSHeader
 		}
-		info.PSOffset, info.PSLength = offset, length
-		source = data[int(offset):int(end)]
+		source := data[int(offset):int(end)]
 		if !bytes.HasPrefix(source, []byte("%!PS")) {
-			return info, ErrInvalidEPSHeader
+			return nil, ErrInvalidEPSHeader
 		}
+		return source, nil
 	}
-	info.Pages = 0
+	if !bytes.HasPrefix(data, []byte("%!PS")) {
+		return nil, ErrUnknownFormat
+	}
+	return data, nil
+}
+
+// Parse reads DSC metadata without executing the PostScript program. For DOS
+// EPS input, DSC parsing is restricted to the embedded PostScript section.
+func Parse(data []byte) (Info, error) {
+	var info Info
+	info.Format = Detect(data)
+	if info.Format == FormatUnknown {
+		return info, ErrUnknownFormat
+	}
+	source, err := ExtractPostScript(data)
+	if err != nil {
+		return info, err
+	}
+	if info.Format == FormatEPS && len(data) >= 4 && binary.LittleEndian.Uint32(data[:4]) == dosEPSMagic {
+		info.PSOffset = binary.LittleEndian.Uint32(data[4:8])
+		info.PSLength = binary.LittleEndian.Uint32(data[8:12])
+	}
 	if err := parseDSC(source, &info); err != nil {
 		return info, err
 	}
