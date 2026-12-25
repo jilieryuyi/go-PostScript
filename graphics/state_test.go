@@ -1256,3 +1256,49 @@ func TestAShowRejectsInvalidRunBeforePainting(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if position != (Point{X: 1, Y: 1}) { t.Fatalf("failed AShow advanced position to %+v", position) }
 }
+
+
+func TestWidthShowAddsSpacingOnlyAfterSelectedCharacter(t *testing.T) {
+	surface, err := raster.NewSurface(64, 32)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil { t.Fatal(err) }
+	if err := state.SetFont(font); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(10, 20); err != nil { t.Fatal(err) }
+	if err := state.WidthShow([]byte("ABA"), 2, 1, 'A'); err != nil { t.Fatal(err) }
+	operations := state.TextOperations()
+	if len(operations) != 3 || operations[0].Text != "A" || operations[1].Text != "B" || operations[2].Text != "A" {
+		t.Fatalf("widthshow operations = %+v; want A, B, A", operations)
+	}
+	want := []Point{{X: 10, Y: 20}, {X: 18.67, Y: 21}, {X: 25.34, Y: 21}}
+	for i := range want {
+		if math.Abs(operations[i].Origin.X-want[i].X) > 1e-9 || math.Abs(operations[i].Origin.Y-want[i].Y) > 1e-9 {
+			t.Errorf("glyph %d origin = %+v; want %+v", i, operations[i].Origin, want[i])
+		}
+	}
+	position, err := state.TextPosition()
+	if err != nil { t.Fatal(err) }
+	if math.Abs(position.X-34.01) > 1e-9 || math.Abs(position.Y-22) > 1e-9 {
+		t.Fatalf("widthshow final position = %+v; want (34.01,22)", position)
+	}
+}
+
+func TestWidthShowRejectsInvalidRunBeforePainting(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil { t.Fatal(err) }
+	if err := state.SetFont(font); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+	if err := state.WidthShow([]byte{'A', 0x80}, 1, 0, 'A'); !errors.Is(err, ErrUnsupportedFontMetrics) {
+		t.Fatalf("WidthShow unsupported byte error = %v; want ErrUnsupportedFontMetrics", err)
+	}
+	if len(state.TextOperations()) != 0 { t.Fatalf("failed WidthShow recorded %d glyphs", len(state.TextOperations())) }
+	position, err := state.TextPosition()
+	if err != nil { t.Fatal(err) }
+	if position != (Point{X: 1, Y: 1}) { t.Fatalf("failed WidthShow advanced position to %+v", position) }
+}
