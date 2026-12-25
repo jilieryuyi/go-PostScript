@@ -1,6 +1,6 @@
 # Development Plan
 
-> Current implementation checkpoint: Increment 3901 source committed on `main`; latest repository HEAD after plan/status synchronization: `62f11fed8f6c8933d3c33c198cd60c8223a112d6`. Runtime validation of Increment 3901 is pending.
+> Current implementation checkpoint: Increment 3902 raster text source and PNG/JPEG integration regressions committed on `main`; latest repository HEAD: `205191eef5941c81e60117b0276e5a2cfb5f45ed`. Runtime validation of Increment 3902 is pending.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
@@ -2409,7 +2409,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add grouped graphics tests for non-empty glyph pixels, AFM-based text advancement, clipping, and Courier encoding validation.
 - [ ] Run gofmt, focused graphics/render tests, and the full suite on this exact revision.
 - **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** Raster glyph shapes use a compact 5x7 built-in bitmap face; they are approximate substitutes, not actual selected Type 1 font outlines. SVG/PDF retain native text output.
-- **Next:** improve raster font fidelity and add PNG/JPEG encode/decode end-to-end pixel regressions.
+- **Next:** improve raster font fidelity, expand glyph coverage, and validate current main with gofmt and the full Go suite.
 
 
 - [x] Add end-to-end PNG/JPEG encode/decode tests that assert shown text survives into output pixels (Increment 3902 follow-up).

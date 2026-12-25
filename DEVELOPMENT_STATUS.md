@@ -260,7 +260,7 @@
 - Added grouped graphics tests for visible glyph output, AFM text advancement, clipping, and invalid Courier encoding.
 - **Validation:** user reports go test ./... -json -timeout=300s passed on the preceding main revision. Increment 3902 has not been run or gofmt-verified in this environment; no current-revision pass is claimed.
 - **Known limitation:** glyph shapes are approximate 5x7 substitutes, not outlines from the selected Type 1 font; raster font fidelity, end-to-end PNG/JPEG decode tests, and unsupported-glyph policy need follow-up.
-- **Next:** add PNG/JPEG encode/decode regressions and improve glyph coverage/fidelity.
+- **Next:** improve raster font fidelity, expand glyph coverage, and validate current main with gofmt and the full Go suite.
 
 
 ### Increment 3902 follow-up — PNG/JPEG encoded-output regressions

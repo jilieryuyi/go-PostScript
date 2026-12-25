@@ -10,8 +10,8 @@ go-PostScript is being developed as a practical PostScript (PS) and Encapsulated
 
 | Output | Status | Verified implementation boundary |
 | --- | --- | --- |
-| PNG | PARTIAL | Single-page PS/EPS raster surface and PNG encoding; vector paths, fills, strokes, clipping and supported colors. Text runs are recorded but not yet painted; image painting is not yet represented. |
-| JPEG | PARTIAL | Shares the PNG raster pipeline and composites transparency over a configurable background; text runs are recorded but not yet painted; image painting is not yet represented. |
+| PNG | PARTIAL | Single-page PS/EPS raster surface and PNG encoding; vector paths, fills, strokes, clipping, supported colors, and approximate 5x7 printable-ASCII text using AFM advances. Image painting is not yet represented. |
+| JPEG | PARTIAL | Shares the PNG raster pipeline and composites transparency over a configurable background; includes the same approximate 5x7 printable-ASCII text output. Image painting is not yet represented. |
 | SVG | PARTIAL | Native line/cubic path serialization, fill/stroke, clipping rules, colors and dash-run geometry. Printable-ASCII text runs are serialized as native SVG text with font family, transform, fill color, clipping, XML escaping, and paint order; image elements are not yet represented. |
 | PDF | PARTIAL | Single-page PDF 1.4 output with native path operators, clipping, fill/stroke and page bounds. Printable-ASCII text runs use native PDF Type 1 base-font resources (Courier, Helvetica, Times families), text matrices, fill colors, clipping, and ordered content-stream operators; image resources are not yet represented. |
 
