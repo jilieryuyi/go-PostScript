@@ -11238,4 +11238,4 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a regression for an isolated indirect object that otherwise has a valid object header and body.
 - [ ] Run gofmt, focused reference/resource tests, and `go test ./... -json -timeout=300s`.
 - **Validation:** the user reported the full suite passing after Increment 4109. Increment 4110 changes are committed but have not yet been executed; do not infer their test status from the earlier pass.
-- **Commits:** `f7e38c16198365f2dc2788ae316d5a06ad765440` (reachability validation), `26368b06ea2c707edad492ce16a86f537a7fb8a1` (regression), `0fc6d6a7285670a30518c5171215a55332ea348a` (fixture offsets).
+- **Commits:** `f7e38c16198365f2dc2788ae316d5a06ad765440` (reachability validation), `26368b06ea2c707edad492ce16a86f537a7fb8a1` (regression), `0fc6d6a7285670a30518c5171215a55332ea348a` (initial fixture offsets), `61c1b974f82d6f578021297733dfaf74de098ded` (reachable graph fixture updates), `9cff32b91d16e2e882ec9d0be99fe2a89cc203a8` (zero-reference fixture offset).
