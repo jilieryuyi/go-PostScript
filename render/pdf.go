@@ -483,6 +483,38 @@ func validatePDFCrossReference(output []byte, offsets []int, xrefOffset int) err
 	}
 	return nil
 }
+// writeCompressedPDFStreamObject writes a FlateDecode stream directly into
+// the final PDF buffer and patches its fixed-width /Length field in place.
+func writeCompressedPDFStreamObject(output *bytes.Buffer, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, samples []byte) error {
+	const lengthWidth = 20
+	if output == nil || number <= 0 || number >= len(offsets) {
+		return ErrInvalidOptions
+	}
+	offsets[number] = output.Len()
+	fmt.Fprintf(output, "%d 0 obj\n", number)
+	output.WriteString(dictionaryPrefix)
+	lengthOffset := output.Len()
+	output.WriteString(strings.Repeat("0", lengthWidth))
+	output.WriteString(dictionarySuffix)
+	output.WriteString("\nstream\n")
+	streamOffset := output.Len()
+	compressor := zlib.NewWriter(output)
+	if _, err := compressor.Write(samples); err != nil {
+		return fmt.Errorf("render: compress PDF stream object %d: %w", number, err)
+	}
+	if err := compressor.Close(); err != nil {
+		return fmt.Errorf("render: finish PDF stream object %d: %w", number, err)
+	}
+	compressedLength := output.Len() - streamOffset
+	lengthText := fmt.Sprintf("%0*d", lengthWidth, compressedLength)
+	if len(lengthText) != lengthWidth {
+		return ErrInvalidOptions
+	}
+	copy(output.Bytes()[lengthOffset:lengthOffset+lengthWidth], lengthText)
+	output.WriteString("\nendstream\nendobj\n")
+	return nil
+}
+
 func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, error) {
 	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 {
 		return nil, ErrInvalidOptions
@@ -612,37 +644,19 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				samples = image.Gray
 				colorSpace = "/DeviceGray"
 			}
-			var compressed bytes.Buffer
-			compressor := zlib.NewWriter(&compressed)
-			if _, err := compressor.Write(samples); err != nil {
-				return nil, fmt.Errorf("render: compress PDF image: %w", err)
-			}
-			if err := compressor.Close(); err != nil {
-				return nil, fmt.Errorf("render: finish PDF image: %w", err)
-			}
-			var imageObject bytes.Buffer
 			mask := ""
 			if image.SoftMaskObjectNumber != 0 {
 				mask = fmt.Sprintf(" /SMask %d 0 R", image.SoftMaskObjectNumber)
 			}
-			fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>\nstream\n", image.Width, image.Height, colorSpace, compressed.Len(), mask)
-			imageObject.Write(compressed.Bytes())
-			imageObject.WriteString("\nendstream")
-			writeObject(image.ObjectNumber, imageObject.Bytes())
+			imageDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height, colorSpace)
+			if err := writeCompressedPDFStreamObject(&output, offsets, image.ObjectNumber, imageDictionaryPrefix, mask+" >>", samples); err != nil {
+				return nil, fmt.Errorf("render: compress PDF image: %w", err)
+			}
 			if image.SoftMaskObjectNumber != 0 {
-				var alphaCompressed bytes.Buffer
-				alphaWriter := zlib.NewWriter(&alphaCompressed)
-				if _, err := alphaWriter.Write(image.Alpha); err != nil {
+				maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", image.Width, image.Height)
+				if err := writeCompressedPDFStreamObject(&output, offsets, image.SoftMaskObjectNumber, maskDictionaryPrefix, " >>", image.Alpha); err != nil {
 					return nil, fmt.Errorf("render: compress PDF alpha: %w", err)
 				}
-				if err := alphaWriter.Close(); err != nil {
-					return nil, fmt.Errorf("render: finish PDF alpha: %w", err)
-				}
-				var maskObject bytes.Buffer
-				fmt.Fprintf(&maskObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n", image.Width, image.Height, alphaCompressed.Len())
-				maskObject.Write(alphaCompressed.Bytes())
-				maskObject.WriteString("\nendstream")
-				writeObject(image.SoftMaskObjectNumber, maskObject.Bytes())
 			}
 		}
 	}
