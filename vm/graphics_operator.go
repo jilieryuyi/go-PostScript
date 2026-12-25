@@ -3,7 +3,6 @@ package vm
 import (
 	"errors"
 	"fmt"
-	"math"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
 )
@@ -161,18 +160,25 @@ func operatorSetRGBColor(context *ExecutionContext) error {
 }
 
 func operatorSetLineCap(context *ExecutionContext) error {
-	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: setlinecap requires an operand stack") }
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: setlinecap requires an operand stack")
+	}
 	stack := context.OperandStack
 	if stack.Len() < 1 { return ErrStackUnderflow }
 	value, _ := stack.Peek(0)
-	number, ok := numeric(value)
+	if value.Kind != object.IntegerKind {
+		return postScriptLanguageError(ErrTypeCheck, "vm: setlinecap requires an integer operand")
+	}
+	number, ok := value.Value.(int64)
 	if !ok { return postScriptLanguageError(ErrTypeCheck, "vm: setlinecap requires an integer operand") }
-	if math.Trunc(number) != number || number < 0 || number > 2 {
+	if number < 0 || number > 2 {
 		return postScriptLanguageError(ErrRangeCheck, "vm: setlinecap requires 0, 1, or 2")
 	}
 	state, err := graphicsState(context, "setlinecap")
 	if err != nil { return err }
-	if err := state.SetLineCap(int(number)); err != nil { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setlinecap: %v", err)) }
+	if err := state.SetLineCap(int(number)); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setlinecap: %v", err))
+	}
 	stack.values = stack.values[:stack.Len()-1]
 	return nil
 }
