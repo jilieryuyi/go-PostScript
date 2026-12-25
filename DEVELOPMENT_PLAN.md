@@ -1,3 +1,11 @@
+## Increment 3979 — complete Unicode-mapped StandardEncoding AFM metrics
+
+- Extend Core 14 glyph-name advances to the remaining Unicode-mapped StandardEncoding symbols, punctuation, and diacritics, using exact per-face AFM widths.
+- Keep existing ligature and extended Roman metric tables intact and use the new table before generic ASCII/placeholder fallback.
+- Add table-driven StringWidth and State.Show position tests for all twelve Core 14 faces.
+- Preserve the existing raster fallback for glyphs outside the bitmap repertoire.
+- Validate focused graphics tests and the full Go suite on the resulting HEAD.
+
 ## Increment 3978 — exact Core 14 extended Roman glyph metrics
 
 - Add AFM advances for StandardEncoding extended Roman glyph names: `AE`, `OE`, `ae`, `oe`, `Oslash`, `Lslash`, `germandbls`, `oslash`, and `lslash`.
