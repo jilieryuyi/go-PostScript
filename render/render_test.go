@@ -2188,7 +2188,7 @@ func TestRenderEPSColorImageToPNGAndJPEG(t *testing.T){
 func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
 	images := []pdfImageResource{{
 		Name: "Im1", Width: 1, Height: 1,
-		RGB: []byte{0x12, 0x34, 0x56},
+		RGB: []byte{0x12, 0x34, 0x56}, ColorSpace: graphics.ImageColorSpaceRGB,
 	}}
 	pdf := buildPDFWithResources([]byte("/F1 1000 Tf\n/Im1 Do\n"), 10, 20,
 		map[string]string{"F1": "Helvetica"}, images)
@@ -3832,7 +3832,7 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 	}
 }
 func TestBuildVectorPagesPDFRejectsUnresolvedImageReferences(t *testing.T) {
-	validImage := pdfImageResource{Name: "Im1", Width: 1, Height: 1, RGB: []byte{10, 20, 30}}
+	validImage := pdfImageResource{Name: "Im1", Width: 1, Height: 1, RGB: []byte{10, 20, 30}, ColorSpace: graphics.ImageColorSpaceRGB}
 	tests := []struct {
 		name    string
 		content []byte
@@ -3860,7 +3860,7 @@ func TestBuildVectorPagesPDFAcceptsResolvedImageReferences(t *testing.T) {
 	}
 }
 func TestBuildVectorPagesPDFRejectsInvalidImageResources(t *testing.T) {
-	valid := pdfImageResource{Name: "Im1", Width: 2, Height: 1, RGB: []byte{255, 0, 0, 0, 255, 0}}
+	valid := pdfImageResource{Name: "Im1", Width: 2, Height: 1, RGB: []byte{255, 0, 0, 0, 255, 0}, ColorSpace: graphics.ImageColorSpaceRGB}
 	tests := []struct {
 		name   string
 		images []pdfImageResource
@@ -3894,14 +3894,14 @@ func TestBuildVectorPagesPDFKeepsImageAndSoftMaskResourcesPageLocal(t *testing.T
 			content: []byte("/GS128 gs\n/Im1 Do\n"),
 			images: []pdfImageResource{{
 				Name: "Im1", Width: 1, Height: 1,
-				RGB: []byte{255, 0, 0}, Alpha: []byte{128},
+				RGB: []byte{255, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB,
 			}},
 		},
 		{
 			content: []byte("/Im1 Do\n"),
 			images: []pdfImageResource{{
 				Name: "Im1", Width: 1, Height: 1,
-				RGB: []byte{0, 0, 255},
+				RGB: []byte{0, 0, 255}, ColorSpace: graphics.ImageColorSpaceRGB,
 			}},
 		},
 	}
@@ -5925,8 +5925,9 @@ func TestPDFGrayImageSoftMaskPreservesSingleChannelSamples(t *testing.T) {
 		t.Fatalf("grayscale image resources = %d; want 1", len(resources))
 	}
 	resource := resources[0]
+	wantTranslucentGray := color.NRGBAModel.Convert(pixels.At(1, 0)).(color.NRGBA).R
 	if resource.ColorSpace != graphics.ImageColorSpaceGray ||
-		!bytes.Equal(resource.Gray, []byte{0x33, 0x99}) ||
+		!bytes.Equal(resource.Gray, []byte{0x33, wantTranslucentGray}) ||
 		len(resource.RGB) != 0 ||
 		!bytes.Equal(resource.Alpha, []byte{255, 128}) {
 		t.Fatalf("grayscale image resource = %#v; want two gray samples and separate alpha", resource)
