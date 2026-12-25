@@ -1213,3 +1213,46 @@ func TestImageOperationsReturnDetachedPixelsAndPreserveSequence(t *testing.T) {
 		t.Fatalf("mutating returned image changed graphics state: %+v", got)
 	}
 }
+
+
+func TestAShowAppliesCharacterDisplacementBetweenGlyphs(t *testing.T) {
+	surface, err := raster.NewSurface(64, 32)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil { t.Fatal(err) }
+	if err := state.SetFont(font); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(10, 20); err != nil { t.Fatal(err) }
+	if err := state.AShow([]byte("AB"), 2, 2); err != nil { t.Fatal(err) }
+	operations := state.TextOperations()
+	if len(operations) != 2 || operations[0].Text != "A" || operations[1].Text != "B" {
+		t.Fatalf("ashow operations = %+v; want two ordered single-glyph runs", operations)
+	}
+	if operations[0].Origin != (Point{X: 10, Y: 20}) || math.Abs(operations[1].Origin.X-18.67) > 1e-9 || math.Abs(operations[1].Origin.Y-22) > 1e-9 {
+		t.Fatalf("ashow glyph origins = %+v, %+v; want (10,20), (18.67,22)", operations[0].Origin, operations[1].Origin)
+	}
+	position, err := state.TextPosition()
+	if err != nil { t.Fatal(err) }
+	if math.Abs(position.X-25.34) > 1e-9 || math.Abs(position.Y-22) > 1e-9 {
+		t.Fatalf("ashow final position = %+v; want (25.34,22)", position)
+	}
+}
+
+func TestAShowRejectsInvalidRunBeforePainting(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil { t.Fatal(err) }
+	if err := state.SetFont(font); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(1, 1); err != nil { t.Fatal(err) }
+	if err := state.AShow([]byte{'A', 0x80}, 1, 0); !errors.Is(err, ErrUnsupportedFontMetrics) {
+		t.Fatalf("AShow unsupported byte error = %v; want ErrUnsupportedFontMetrics", err)
+	}
+	if len(state.TextOperations()) != 0 { t.Fatalf("failed AShow recorded %d glyphs", len(state.TextOperations())) }
+	position, err := state.TextPosition()
+	if err != nil { t.Fatal(err) }
+	if position != (Point{X: 1, Y: 1}) { t.Fatalf("failed AShow advanced position to %+v", position) }
+}
