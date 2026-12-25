@@ -1038,6 +1038,44 @@ func TestShowRecordsImmutableTextRunAndAdvancesTextPosition(t *testing.T) {
     if got := state.TextOperations()[0].Text; got != "A" { t.Fatalf("mutating returned snapshot changed stored text: %q", got) }
 }
 
+
+func TestShowRecordsUnicodeGlyphNamesOutsideRasterASCII(t *testing.T) {
+	surface, err := raster.NewSurface(64, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var encoding [256]string
+	encoding['A'] = "uniD83DDE00"
+	encoding['B'] = "eacute"
+	if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(1, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("AB")); err != nil {
+		t.Fatalf("Show Unicode-mappable glyph names: %v", err)
+	}
+	operations := state.TextOperations()
+	if len(operations) != 1 {
+		t.Fatalf("text operation count = %d; want 1", len(operations))
+	}
+	if operations[0].Text != "AB" || operations[0].Encoding['A'] != "uniD83DDE00" || operations[0].Encoding['B'] != "eacute" {
+		t.Fatalf("recorded Unicode text operation lost its source encoding: %+v", operations[0])
+	}
+	if position, err := state.TextPosition(); err != nil || position.X <= 1 {
+		t.Fatalf("text position = %+v, %v; want a positive advance", position, err)
+	}
+}
+
 func TestShowRejectsMissingPositionFontAndUnsupportedMetrics(t *testing.T) {
     surface, err := raster.NewSurface(8, 8)
     if err != nil { t.Fatal(err) }
