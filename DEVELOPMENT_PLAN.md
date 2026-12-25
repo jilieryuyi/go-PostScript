@@ -1185,3 +1185,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add only profile-driven tests to the existing seven Go test files; reach exactly 100.0% in Lexer, Object, Parser, and VM.
 - [ ] Run six Tier-1 fuzz campaigns after all four coverage gates pass.
 - **Progress: evidence audit complete; executable coverage/fuzz work remains blocked by the absent checkout/profile. No source/test edits. CI ignored.**
+
+
+## Increment 3788 — Tier-1 fuzz target preflight audit (2026-12-25)
+- [x] Reconciled `main` before this increment as `b837189a871ae7f39845df6d2b7d9befba7c0440`.
+- [x] Inspected `fuzz-tier1.sh`: it requires a clean `main` checkout, verifies all six targets before execution, runs sequentially with `-parallel=1` and `-fuzztime=30s`, and checks revision stability between campaigns.
+- [x] Matched all six script target names to actual declarations in the existing consolidated files: three in `lexer/lexer_test.go` and three in `parser/parser_test.go`. No missing target names were found.
+- [x] Confirmed fuzz gate order remains after all four package coverage gates; do not spend fuzz runtime before coverage closure.
+- [ ] Obtain runnable checkout/profile evidence and execute `coverage.sh`; use actual zero-count blocks to finish Lexer/Object/Parser/VM at exactly 100.0%.
+- [ ] After coverage closure, execute `fuzz-tier1.sh` on one clean immutable `main` revision and record its output.
+- **Progress: fuzz preflight names/guardrails statically verified; no fuzz campaign was executed. Coverage remains unmeasured. No source/test changes. CI ignored.**
