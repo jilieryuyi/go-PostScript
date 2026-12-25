@@ -407,7 +407,7 @@ func TestVectorBackendsPreserveStrokeDash(t *testing.T) {
 	if strings.Contains(svg.String(),`stroke-dasharray=`) || !strings.Contains(svg.String(),`M 2.000000 6.000000 L 4.000000 6.000000 M 6.000000 6.000000 L 9.000000 6.000000`) { t.Fatalf("SVG did not preserve explicit dash runs: %s",svg.String()) }
 	var pdf bytes.Buffer
 	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
-	if strings.Contains(pdf.String(),`[3.000000 2.000000] 1.000000 d`) || !strings.Contains(pdf.String(),`2.000000 6.000000 m\n4.000000 6.000000 l\n6.000000 6.000000 m\n9.000000 6.000000 l`) { t.Fatalf("PDF did not preserve explicit dash runs: %s",pdf.String()) }
+	if strings.Contains(pdf.String(),`[3.000000 2.000000] 1.000000 d`) || !strings.Contains(pdf.String(),"2.000000 6.000000 m\n4.000000 6.000000 l\n6.000000 6.000000 m\n9.000000 6.000000 l") { t.Fatalf("PDF did not preserve explicit dash runs: %s",pdf.String()) }
 }
 
 func TestVectorDashRunsRespectNonUniformCTM(t *testing.T) {
@@ -417,5 +417,5 @@ func TestVectorDashRunsRespectNonUniformCTM(t *testing.T) {
 	if !strings.Contains(svg.String(),`M 2.000000 4.000000 L 6.000000 4.000000 M 10.000000 4.000000 L 14.000000 4.000000`) { t.Fatalf("SVG dash runs ignored nonuniform CTM: %s",svg.String()) }
 	var pdf bytes.Buffer
 	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
-	if !strings.Contains(pdf.String(),`2.000000 4.000000 m\n6.000000 4.000000 l\n10.000000 4.000000 m\n14.000000 4.000000 l`) { t.Fatalf("PDF dash runs ignored nonuniform CTM: %s",pdf.String()) }
+	if !strings.Contains(pdf.String(),"2.000000 4.000000 m\n6.000000 4.000000 l\n10.000000 4.000000 m\n14.000000 4.000000 l") { t.Fatalf("PDF dash runs ignored nonuniform CTM: %s",pdf.String()) }
 }
