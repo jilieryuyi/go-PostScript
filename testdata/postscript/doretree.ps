@@ -7,7 +7,7 @@
 %%DocumentFonts: 
 %%BoundingBox: 0 0 612 612
 %%EndComments
-/doretreesave save def		% prevent left over effects
+systemdict begin /doretreesave save def end		% prevent left over effects
 % The author, Jesse Don Hickson III, hereby places this file into
 % the public domain on this day 23 Feb 2000.
 /Dore 20 dict def
@@ -2481,6 +2481,5 @@ showpage
 %%Pages: 1
 end
 clear cleardictstack
-userdict begin
 doretreesave restore
 %%EOF

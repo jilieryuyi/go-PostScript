@@ -1257,7 +1257,7 @@ func TestInterpreterResolvesSaveAndRestoreFromPostScriptObjects(t *testing.T) {
 }
 
 
-func TestInterpreterRestoresSaveTokenAfterClearingDictionaryStack(t *testing.T) {
+func TestInterpreterRestoresSystemDictionarySaveTokenAfterClearingDictionaryStack(t *testing.T) {
 	context, err := NewExecutionContext(16, 8, 64)
 	if err != nil {
 		t.Fatal(err)
@@ -1267,18 +1267,19 @@ func TestInterpreterRestoresSaveTokenAfterClearingDictionaryStack(t *testing.T) 
 		t.Fatal(err)
 	}
 	program := &object.Program{Objects: []object.Object{
+		{Kind: object.NameKind, Value: "systemdict", Executable: true},
+		{Kind: object.NameKind, Value: "begin", Executable: true},
 		{Kind: object.LiteralNameKind, Value: "doretreesave"},
 		{Kind: object.NameKind, Value: "save", Executable: true},
 		{Kind: object.NameKind, Value: "def", Executable: true},
+		{Kind: object.NameKind, Value: "end", Executable: true},
 		{Kind: object.NameKind, Value: "clear", Executable: true},
 		{Kind: object.NameKind, Value: "cleardictstack", Executable: true},
-		{Kind: object.NameKind, Value: "userdict", Executable: true},
-		{Kind: object.NameKind, Value: "begin", Executable: true},
 		{Kind: object.NameKind, Value: "doretreesave", Executable: true},
 		{Kind: object.NameKind, Value: "restore", Executable: true},
 	}}
 	if err := interpreter.Execute(program); err != nil {
-		t.Fatalf("execute save/clear-dictionary-stack/userdict/restore sequence: %v", err)
+		t.Fatalf("execute systemdict save/clear-dictionary-stack/restore sequence: %v", err)
 	}
 	if context.OperandStack.Len() != 0 {
 		t.Fatalf("operand stack depth after restore = %d, want 0", context.OperandStack.Len())
