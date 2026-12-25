@@ -1,3 +1,8 @@
+## Increment 4184 — make SVG embedded-image regression namespace- and depth-safe
+- Replace the shallow `encoding/xml` struct projection with token traversal. Count every `<image>` start element regardless of nesting depth and read its `href` attribute by local name, so SVG's default namespace and page-local grouping cannot hide embedded resources from the regression.
+- Preserve the existing per-page PNG decode, dimensions, and pixel-isolation assertions.
+- Validation: pending user-run `gofmt -w render/render_test.go`, focused image-resource test, and full suite.
+
 ## Increment 4183 — close SVG nested-resource and PDF transform regressions
 - Correct the SVG image-resource regression parser to inspect images nested inside the page-local `<g>` transform, rather than only direct SVG-root children. Keep the one-image-per-page and decoded-pixel isolation assertions.
 - Retain PDF's canonical matrix-number formatter and add a direct regression for positive and signed zero plus six-decimal nonzero formatting. Re-run the end-to-end nonuniform-scale PDF test; if it still fails on the latest main, capture the actual generated content matrix before changing geometry arithmetic.
