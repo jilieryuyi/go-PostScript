@@ -10962,3 +10962,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** diagnostic change committed to `main`; this GitHub editing session has no Go execution environment. No test pass or root-cause fix is claimed yet. The next failing run should now expose the precise invariant instead of the generic options error.
 - **Next:** use the newly reported object/extent details to correct the serializer or validator without weakening PDF object integrity checks.
 - **Commit:** `7addb816562ca354a2bdf1f2fe57216a8b1d13ee`.
+
+
+### Increment 4006 — scan PDF indirect references using physical object extents (2026-12-26)
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after Increment 4005. This confirms the previous diagnostic instrumentation does not regress the full suite.
+- [x] Continue the PDF object-order audit and identify that `validatePDFObjectReferences` still derived each object's end from the next *object number's* xref entry. That assumption contradicts the serializer's supported out-of-number-order physical writes and the physical-order logic already used by `validatePDFWrittenObjects`.
+- [x] Sort object-number/offset pairs by physical offset before scanning references, reject duplicate offsets and invalid extents, and retain the original object number in unresolved-reference diagnostics.
+- [x] Add a regression fixture that serializes object 2 before object 1 while both objects contain valid references; reference validation must accept it.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run 'TestValidatePDFObjectReferences|TestValidatePDFWrittenObjects' -count=1`, and `go test ./... -json -timeout=300s`.
+- **Validation:** implementation and regression committed to `main`. The user's full-suite pass applies to Increment 4005, not this new change; runtime validation of Increment 4006 remains pending in a Go-enabled checkout.
+- **Next:** continue auditing PDF syntax validation against binary-safe object extents and adversarial indirect-reference encodings.
+- **Commits:** `4b0c322faefdfa7f38c9743ab20a3c5f475f6ada` (validator), `0732afa30723b2c11e7c5e8054aca3e6319799f4` (regression).
