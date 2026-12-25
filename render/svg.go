@@ -10,10 +10,9 @@ import (
 	"github.com/jilieryuyi/go-PostScript/document"
 )
 
-// RenderSVG writes supported path paints as SVG vector paths. The current
-// backend preserves moveto/lineto/closepath, fill, and stroke operations; cubic curves
-// are currently flattened into line segments by the graphics path model;
-// text, images, clipping, and advanced paint features remain unsupported.
+// RenderSVG writes supported path paints as SVG vector paths, preserving native
+// cubic Bézier commands alongside moveto, lineto, closepath, fill, and stroke.
+// Text, images, clipping, and advanced paint features remain unsupported.
 func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, error) {
 	if writer == nil { return document.Info{}, fmt.Errorf("render: nil SVG writer") }
 	surface, info, state, err := renderWithState(data, options)
@@ -26,7 +25,25 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 		for _, subpath := range operation.Path {
 			if len(subpath.Points) == 0 { continue }
 			fmt.Fprintf(&path, "M %.6f %.6f", subpath.Points[0].X, subpath.Points[0].Y)
-			for _, point := range subpath.Points[1:] { fmt.Fprintf(&path, " L %.6f %.6f", point.X, point.Y) }
+			if len(subpath.Segments) > 0 {
+				for _, segment := range subpath.Segments {
+					switch segment.Command {
+					case 'L':
+						if !finite(segment.End.X, segment.End.Y) { return info, ErrInvalidOptions }
+						fmt.Fprintf(&path, " L %.6f %.6f", segment.End.X, segment.End.Y)
+					case 'C':
+						if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y) { return info, ErrInvalidOptions }
+						fmt.Fprintf(&path, " C %.6f %.6f %.6f %.6f %.6f %.6f", segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y)
+					default:
+						return info, ErrInvalidOptions
+					}
+				}
+			} else {
+				for _, point := range subpath.Points[1:] {
+					if !finite(point.X, point.Y) { return info, ErrInvalidOptions }
+					fmt.Fprintf(&path, " L %.6f %.6f", point.X, point.Y)
+				}
+			}
 			if subpath.Closed { path.WriteString(" Z") }
 		}
 		if path.Len() == 0 { continue }
