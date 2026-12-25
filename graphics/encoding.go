@@ -149,6 +149,46 @@ var unicodeByGlyphName = map[string]rune{
 		"psi": '\u03c8', "omega": '\u03c9',
 	}
 
+// GlyphNameUnicodeSequence resolves a glyph name to one or more Unicode scalars.
+// Adobe ligature names may encode multiple characters separated by underscores,
+// and uni-prefixed names may contain multiple four-hex-digit Unicode values.
+func GlyphNameUnicodeSequence(name string) ([]rune, bool) {
+	if suffix := strings.IndexByte(name, '.'); suffix >= 0 {
+		name = name[:suffix]
+	}
+	if strings.Contains(name, "_") {
+		parts := strings.Split(name, "_")
+		result := make([]rune, 0, len(parts))
+		for _, part := range parts {
+			if part == "" {
+				return nil, false
+			}
+			values, ok := GlyphNameUnicodeSequence(part)
+			if !ok {
+				return nil, false
+			}
+			result = append(result, values...)
+		}
+		return result, len(result) > 0
+	}
+	if strings.HasPrefix(name, "uni") && len(name) > 7 && (len(name)-3)%4 == 0 {
+		result := make([]rune, 0, (len(name)-3)/4)
+		for offset := 3; offset < len(name); offset += 4 {
+			value, err := strconv.ParseUint(name[offset:offset+4], 16, 16)
+			if err != nil || !utf8.ValidRune(rune(value)) {
+				return nil, false
+			}
+			result = append(result, rune(value))
+		}
+		return result, len(result) > 0
+	}
+	value, ok := GlyphNameUnicode(name)
+	if !ok {
+		return nil, false
+	}
+	return []rune{value}, true
+}
+
 func GlyphNameUnicode(name string) (rune, bool) {
 	// Adobe glyph names may carry a stylistic suffix (for example,
 	// A.swash). The suffix identifies a glyph variant, not different text.
