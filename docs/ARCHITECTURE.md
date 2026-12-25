@@ -35,7 +35,7 @@ Lexer -> Parser -> Program/Object
 
 | Package | 职责 | 不应承担 |
 | --- | --- | --- |
-| lexer | 将源字节流切分为带源位置的词法单元 | 名称查找、执行操作符 |
+| document | PS/EPS 输入分类、DOS EPS 容器边界校验、DSC 页面元数据 | 执行 PostScript、渲染、编码输出 |\n| lexer | 将源字节流切分为带源位置的词法单元 | 名称查找、执行操作符 |
 | parser | 将 token 组织为程序结构，报告语法错误 | 执行程序、修改 VM |
 | object | PostScript 对象类型、属性和基本操作 | 解释器生命周期、设备输出 |
 | vm | 三大栈、执行调度、字典查找、错误传播 | 图片编码、文件格式转换 |
