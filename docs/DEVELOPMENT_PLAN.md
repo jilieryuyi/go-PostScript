@@ -10760,3 +10760,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Search the VM test source for stale three-constant / `+4` systemdict-size assumptions; none remain in the searched assertions.
 - [ ] Run `gofmt`, the two focused VM tests, the original PDF regression, and `go test ./... -json -timeout=300s`.
 - **Validation:** commits are on `main`; GitHub Actions runs #8528 and #8529 were queued at the time of inspection. No local Go execution is available in this session, so runtime status remains pending.
+
+
+### Increment 3982 — multi-page SVG text isolation regression (2026-12-25)
+- [x] Add an integration test that renders distinct Helvetica and Courier text on consecutive SVG pages separated by `showpage`.
+- [x] Assert both page count fields, XML well-formedness, font identity, expected text, and absence of cross-page text leakage.
+- [ ] Run `gofmt`, the focused SVG page tests, and `go test ./... -json -timeout=300s` in an executable checkout.
+- **Validation:** regression test committed to `main`; this GitHub-only session cannot execute Go tests, so runtime behavior remains unverified.
