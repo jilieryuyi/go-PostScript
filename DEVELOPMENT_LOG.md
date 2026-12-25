@@ -16244,3 +16244,11 @@ The initial inventory note overstated the object package production-file count. 
 - Assertions cover decoded SVG text, PDF Differences, UTF-16BE ToUnicode entries, and shared font resource reuse.
 - Commit: dd1cce80db603ce9c41dfe4d106d1a09f4de7294.
 - Go tests were not run here.
+
+## 2026-12-26 — Increment 4008: page-local ligature ToUnicode mappings
+
+- Recorded the user's successful full-suite result for the previous revision.
+- Added a two-page PDF end-to-end regression that uses the same Helvetica base font with f_f_i and f_f_l as distinct page-local Encoding entries.
+- The test checks the page-specific Differences entries, UTF-16BE multi-scalar ToUnicode mappings, and independent font/CMap resources.
+- Commit: cbe1efa332c601ecdfee1a9055111ac2a2c3e842.
+- New test awaits user execution; prior full-suite pass does not include this commit.
