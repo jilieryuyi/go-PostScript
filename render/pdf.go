@@ -678,10 +678,26 @@ type pdfRasterPage struct {
 // set aligned with validatePDFImageResources and validatePDFObjectAllocations
 // used by the vector PDF backend.
 func validatePDFRasterPages(pages []pdfRasterPage, objectCount int) error {
-	if len(pages) == 0 || objectCount < 2 || objectCount == int(^uint(0)>>1) {
+	if len(pages) == 0 || objectCount < 2 {
 		return ErrInvalidOptions
 	}
-	maxInt := int64(^uint(0) >> 1)
+	maxIntValue := int(^uint(0) >> 1)
+	if len(pages) > (maxIntValue-2)/4 {
+		return ErrInvalidOptions
+	}
+	expectedObjects := 2 + 3*len(pages)
+	for _, page := range pages {
+		if page.maskObject != 0 {
+			expectedObjects++
+		}
+	}
+	// Reject impossible object tables before allocating memory based on the
+	// caller-supplied count. The raster writer emits exactly three objects per
+	// page, plus one additional object for each soft mask.
+	if objectCount != expectedObjects || objectCount >= maxIntValue {
+		return ErrInvalidOptions
+	}
+	maxInt := int64(maxIntValue)
 	seen := make([]bool, objectCount+1)
 	mark := func(number int) error {
 		if number < 3 || number > objectCount || seen[number] {
@@ -811,6 +827,20 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	if err := validatePDFRasterPages(pages, objectCount); err != nil {
 		return nil, fmt.Errorf("render: invalid raster PDF image resources: %w", err)
 	}
+	resources := make([]pdfVectorPageResources, len(pages))
+	for index, page := range pages {
+		resources[index] = pdfVectorPageResources{
+			pageObject: page.pageObject,
+			contentObject: page.contentObject,
+			images: []pdfImageResource{{
+				Name: fmt.Sprintf("Im%d", index+1),
+				Width: page.width, Height: page.height,
+				RGB: page.rgb, Alpha: page.alpha,
+				ObjectNumber: page.imageObject,
+				SoftMaskObjectNumber: page.maskObject,
+			}},
+		}
+	}
 	var output bytes.Buffer
 	output.Write([]byte("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"))
 	offsets := make([]int, objectCount+1)
@@ -870,12 +900,24 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 			writeObject(page.maskObject, maskObject.Bytes())
 		}
 	}
+	if err := validatePDFWrittenObjects(output.Bytes(), offsets); err != nil {
+		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
+	}
 	xrefOffset := output.Len()
+	if err := validatePDFObjectReferences(output.Bytes(), offsets, xrefOffset); err != nil {
+		return nil, fmt.Errorf("render: invalid PDF object reference: %w", err)
+	}
+	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, xrefOffset); err != nil {
+		return nil, fmt.Errorf("render: invalid PDF resource object type: %w", err)
+	}
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for number := 1; number <= objectCount; number++ {
 		fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number])
 	}
 	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
+	if err := validatePDFCrossReference(output.Bytes(), offsets, xrefOffset); err != nil {
+		return nil, fmt.Errorf("render: invalid PDF cross-reference table: %w", err)
+	}
 	return output.Bytes(), nil
 }
 
