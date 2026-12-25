@@ -1,4 +1,9 @@
 
+## 2026-12-26 — Increment 3968 end-to-end supplementary glyph PDF mapping
+- Added an end-to-end RenderPDF test for custom glyph-name Differences, verifying `uniD83DDE00` becomes `<D83DDE00>` in ToUnicode and a later `eacute` run is accumulated in the same font resource.
+- Also verifies that both text runs share one PDF font resource while preserving their Unicode extraction mappings.
+- User's reported full-suite pass predates this test; post-change test execution remains pending.
+
 ## 2026-12-26 — Increment 3967 supplementary glyph name backend regression
 - Added one render-layer cross-backend regression for `uniD83DDE00`, covering SVG Unicode text output and PDF UTF-16BE ToUnicode CMap output.
 - Confirms both backend paths consume the same decoded Unicode sequence without losing supplementary-plane data.
