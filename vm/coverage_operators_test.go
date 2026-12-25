@@ -1099,6 +1099,9 @@ func TestVMSaveRestoreOperators(t *testing.T) {
 		if token.Kind != object.SaveKind {
 			t.Fatalf("save result kind = %v; want savetype", token.Kind)
 		}
+		if err := operatorDup(context); err != nil {
+			t.Fatal(err)
+		}
 		if err := operatorType(context); err != nil {
 			t.Fatal(err)
 		}
@@ -1107,9 +1110,6 @@ func TestVMSaveRestoreOperators(t *testing.T) {
 			t.Fatalf("type save = %v; want savetype", typeName.Value)
 		}
 		if err := operatorPop(context); err != nil {
-			t.Fatal(err)
-		}
-		if err := operatorSave(context); err != nil {
 			t.Fatal(err)
 		}
 		if err := operatorRestore(context); err != nil {
