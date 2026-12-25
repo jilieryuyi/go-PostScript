@@ -109,8 +109,9 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 			}
 			// PostScript glyph space is y-up; SVG text glyph space is y-down.
 			// Reflect the local glyph Y axis while retaining the device-space origin.
+			textColor, textOpacity := svgPaintColor(operation.Color)
 			fmt.Fprintf(&output, "<text x=\"0\" y=\"0\" font-family=\"%s\" font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%.6f %.6f %.6f %.6f %.6f %.6f)\"%s>%s</text>\n",
-				escapedFont.String(), svgColor(operation.Color), float64(operation.Color.A)/255,
+				escapedFont.String(), textColor, textOpacity,
 				operation.Matrix.A, operation.Matrix.B, -operation.Matrix.C, -operation.Matrix.D,
 				operation.Origin.X, operation.Origin.Y, clipAttribute, escapedText.String())
 			continue
