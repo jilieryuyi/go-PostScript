@@ -2394,7 +2394,7 @@ func TestPDFTextPreservesNotdefBytesWithoutUnicodeMappings(t *testing.T) {
 
 func TestPDFTextAllowsGlyphNamesWithoutUnicodeMappings(t *testing.T) {
 	var encoding [256]string
-	encoding[0x41] = "A.swash"
+	encoding[0x41] = "ornament"
 	encoding[0x42] = "B"
 	operation := graphics.TextOperation{
 		FontName:    "Helvetica",
@@ -2424,16 +2424,56 @@ func TestPDFTextAllowsGlyphNamesWithoutUnicodeMappings(t *testing.T) {
 		t.Fatalf("ToUnicode mappings = %v; want only 0x42 -> B", font.ToUnicodeMap)
 	}
 	if _, exists := font.ToUnicodeMap[0x41]; exists {
-		t.Fatal("PDF assigned an invented Unicode mapping to A.swash")
+		t.Fatal("PDF assigned an invented Unicode mapping to ornament")
 	}
 	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
-	for _, fragment := range []string{"/A.swash", "/ToUnicode", "<42> <0042>"} {
+	for _, fragment := range []string{"/ornament", "/ToUnicode", "<42> <0042>"} {
 		if !strings.Contains(pdf, fragment) {
 			t.Errorf("PDF output missing %q: %s", fragment, pdf)
 		}
 	}
 	if strings.Contains(pdf, "<41> <") {
-		t.Fatalf("PDF ToUnicode CMap contains an invented mapping for A.swash: %s", pdf)
+		t.Fatalf("PDF ToUnicode CMap contains an invented mapping for ornament: %s", pdf)
+	}
+}
+
+func TestPDFToUnicodeMapsSuffixedAndAlgorithmicGlyphNames(t *testing.T) {
+	var encoding [256]string
+	encoding[0x41] = "A.swash"
+	encoding[0x42] = "uni03A9"
+	encoding[0x43] = "u1F600"
+	operation := graphics.TextOperation{
+		FontName:    "Helvetica",
+		Text:        "ABC",
+		Encoding:    encoding,
+		EncodingSet: true,
+		Color:       color.RGBA{A: 255},
+		Matrix:      graphics.Identity(),
+	}
+	content, fonts, images, err := pdfContentOrderedWithImages(
+		[]paintEvent{{text: &operation}}, 10, 10, 10, 10,
+	)
+	if err != nil {
+		t.Fatalf("PDF text with Unicode glyph naming conventions: %v", err)
+	}
+	var font pdfFontResource
+	for _, resource := range fonts {
+		font = resource
+	}
+	want := map[byte]rune{0x41: 'A', 0x42: '\\u03A9', 0x43: '\\U0001F600'}
+	if len(font.ToUnicodeMap) != len(want) {
+		t.Fatalf("ToUnicode mappings = %v; want %v", font.ToUnicodeMap, want)
+	}
+	for code, value := range want {
+		if font.ToUnicodeMap[code] != value {
+			t.Errorf("ToUnicode mapping[%02X] = %U; want %U", code, font.ToUnicodeMap[code], value)
+		}
+	}
+	pdf := string(buildPDFWithFontResources(content, 10, 10, fonts, images))
+	for _, fragment := range []string{"<41> <0041>", "<42> <03A9>", "<43> <D83DDE00>"} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF ToUnicode output missing %q: %s", fragment, pdf)
+		}
 	}
 }
 
