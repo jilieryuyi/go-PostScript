@@ -215,7 +215,7 @@ func pixelsFromPoints(points, dpi float64) (int, error) {
 
 func scaledDimension(value float64) (int, error) {
 	maxInt := int(^uint(0) >> 1)
-	if math.IsNaN(value) || math.IsInf(value, 0) || value < 1 || value >= float64(maxInt) {
+	if math.IsNaN(value) || math.IsInf(value, 0) || value <= 0 || value >= float64(maxInt) {
 		return 0, ErrInvalidRasterOptions
 	}
 	return int(math.Ceil(value)), nil
