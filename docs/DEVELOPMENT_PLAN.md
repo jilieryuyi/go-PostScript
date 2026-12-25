@@ -11162,3 +11162,18 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** pending; Increment 4103 full-suite pass was user-reported.
 - **Next:** verify page-tree `/Kids` and `/Parent` links and resource reachability.
 - **Commits:** `a620ff97250411918f1c1767368b219a3ec97ad3`, `af860c7120c029ee634c0ce336b3beb2c5b06627`.
+
+
+### Increment 4104 verification
+- [x] Record user-reported successful `go test ./... -json -timeout=300s` run after Increment 4104.
+
+### Increment 4105 — validate PDF page-tree membership and parent links (2026-12-26)
+- [x] Require singular `/Kids` and `/Count` keys on the page-tree node.
+- [x] Match `/Kids` entries to declared page objects in order, without duplicates.
+- [x] Match `/Count` to the declared page count.
+- [x] Validate catalog `/Pages` and page `/Parent` references.
+- [x] Add malformed-tree regressions and a valid two-page fixture.
+- [ ] Run gofmt, focused PDF resource tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** pending; Increment 4104 full-suite pass was user-reported.
+- **Next:** tighten array syntax and verify page reachability / orphan indirect objects.
+- **Commits:** `cbe049056ebf3b579fa212befcbf4af8623c4b82`, `9e6f510a77efe691e9e6a402e66b65114ef58c36`, `392b6bbe5569ab6e72987b35aabfcf45b868919a`.
