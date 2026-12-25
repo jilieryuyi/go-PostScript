@@ -2681,7 +2681,7 @@ func TestPDFDifferencesEscapesAllPDFNameDelimiterBytes(t *testing.T) {
 	if got, want := pdfDifferences(encoding), "[ 65 /A#20B#23C#28D#29#3CE#3E#5BF#5D{G}#2FH#25I ]"; got != want {
 		t.Fatalf("pdfDifferences() = %q, want escaped PDF name %q", got, want)
 	}
-	encoding[65] = "\\tAé"
+	encoding[65] = "\tAé"
 	if got, want := pdfDifferences(encoding), "[ 65 /#09A#C3#A9 ]"; got != want {
 		t.Fatalf("pdfDifferences() = %q, want byte-wise escaped PDF name %q", got, want)
 	}
