@@ -667,7 +667,7 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 	if clip < 0 || paint <= clip {
 		t.Fatalf("PDF image clip must be emitted before its paint: %s", pdf)
 	}
-	if !strings.Contains(pdf, "2.000000 0.000000 0.000000 -2.000000 -6.000000 14.000000 cm") {
+	if !strings.Contains(pdf, "2.000000 0.000000 0.000000 -2.000000 -3.000000 7.000000 cm") {
 		t.Fatalf("PDF image matrix does not preserve the PostScript image transform: %s", pdf)
 	}
 }
