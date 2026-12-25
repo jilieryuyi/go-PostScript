@@ -1416,9 +1416,25 @@ func newDashMetric(m Matrix) dashMetric {
 	return metric
 }
 
+// positiveProductRatio evaluates a*b/(c*d) without overflowing or
+// underflowing intermediate products when the final result is representable.
+func positiveProductRatio(a,b,c,d float64) float64 {
+	if a==0 || b==0 { return 0 }
+	ma,ea:=math.Frexp(a)
+	mb,eb:=math.Frexp(b)
+	mc,ec:=math.Frexp(c)
+	md,ed:=math.Frexp(d)
+	return math.Ldexp((ma*mb)/(mc*md),ea+eb-ec-ed)
+}
+
 func (m dashMetric) vectorLength(dx,dy float64) float64 {
-	if m.valid {
-		dx,dy=(m.d*dx-m.c*dy)/m.det/m.scale,(-m.b*dx+m.a*dy)/m.det/m.scale
+	if m.valid && finite(dx,dy) {
+		inputScale:=math.Max(math.Abs(dx),math.Abs(dy))
+		if inputScale==0 { return 0 }
+		x,y:=dx/inputScale,dy/inputScale
+		nx:=math.FMA(m.d,x,-m.c*y)
+		ny:=math.FMA(-m.b,x,m.a*y)
+		return positiveProductRatio(math.Hypot(nx,ny),inputScale,math.Abs(m.det),m.scale)
 	}
 	return math.Hypot(dx,dy)
 }
