@@ -399,3 +399,13 @@ func TestVectorBackendsPreserveStrokeLineJoin(t *testing.T) {
 	operators,err:=pdfContentOperators(pdf.String());if err!=nil{t.Fatal(err)}
 	if !containsOperatorSequence(operators,"2","j"){t.Fatalf("PDF omitted bevel line join operator: %v",operators)}
 }
+
+func TestVectorBackendsPreserveStrokeDash(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 12\n4 setlinewidth [3 2] 1 setdash newpath 2 6 moveto 18 6 lineto stroke\n")
+	var svg bytes.Buffer
+	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
+	if !strings.Contains(svg.String(),`stroke-dasharray="3.000000 2.000000"`)||!strings.Contains(svg.String(),`stroke-dashoffset="1.000000"`){t.Fatalf("SVG omitted dash pattern or phase: %s",svg.String())}
+	var pdf bytes.Buffer
+	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
+	if !strings.Contains(pdf.String(),`[3.000000 2.000000] 1.000000 d`){t.Fatalf("PDF omitted dash pattern or phase: %s",pdf.String())}
+}
