@@ -1,8 +1,15 @@
+## Increment 4176 — verify non-zero-origin EPS vector geometry
+
+- Reuse the repository's public-domain EPS fixture to create a 100×50-point page with lower-left origin (10,20) and a diagonal stroke from the lower-left to upper-right corner.
+- Exercise SVG and PDF conversion; assert reported page bounds, normalized SVG viewBox/path coordinates, PDF MediaBox, PDF path coordinates, and a stroke operator.
+- Validation: user reports go test ./... -json -timeout=300s passed after Increment 4175 was committed. Increment 4176 is newly added and remains untested; run gofmt, the focused vector test, and the full suite.
+- Next: validate the same page geometry across multi-page EPS/PS delivery and vector outputs.
+
 ## Increment 4175 — preserve EPS aspect ratio for single-dimension raster sizing
 
 - Derive a non-square 100×50-point EPS variant from the repository's public-domain EPS fixture, with a non-zero lower-left origin and a diagonal stroke spanning the page.
 - Exercise width-only (200×100) and height-only (160×80) PNG requests; assert exact page bounds, derived dimensions, and a painted center stroke in each output.
-- Validation: Increment 4174 full-suite result is reported by the user as passing. Increment 4175 is newly added and remains untested; run gofmt, the focused render test, and the full suite.
+- Validation: user reports go test ./... -json -timeout=300s passed after Increment 4175 was committed. This result applies to Increment 4175, not later changes.
 - Next: extend real EPS vector-output geometry checks for non-zero origins and non-square page bounds.
 
 ## Increment 4174 — verify real EPS raster scaling at 144 DPI
