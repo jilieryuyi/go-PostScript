@@ -226,7 +226,7 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 	for _, code := range data {
 		glyphName, ok := f.GlyphName(code)
 		if !ok {
-			return Point{}, ErrUnsupportedFontMetrics
+			return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to .notdef", ErrUnsupportedFontMetrics, f.Name, code)
 		}
 		// Single-character glyph names (for example A-Z and a-z) are
 		// themselves their ASCII character codes. Resolve these directly
@@ -239,15 +239,15 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 			var ok bool
 			glyphCode, ok = StandardEncodingCode(glyphName)
 			if !ok {
-				return Point{}, ErrUnsupportedFontMetrics
+				return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to unsupported glyph %q", ErrUnsupportedFontMetrics, f.Name, code, glyphName)
 			}
 		}
 		if glyphCode < 32 || glyphCode > 126 {
-			return Point{}, ErrUnsupportedFontMetrics
+			return Point{}, fmt.Errorf("%w: font %q byte 0x%02x maps to non-ASCII glyph %q", ErrUnsupportedFontMetrics, f.Name, code, glyphName)
 		}
 		advanceForGlyph := glyphAdvance(baseFont, glyphCode)
 		if advanceForGlyph <= 0 {
-			return Point{}, ErrUnsupportedFontMetrics
+			return Point{}, fmt.Errorf("%w: no advance for font %q glyph %q (code 0x%02x)", ErrUnsupportedFontMetrics, f.Name, glyphName, glyphCode)
 		}
 		advance += advanceForGlyph
 	}
