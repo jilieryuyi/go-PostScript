@@ -4386,6 +4386,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		"/Font << /F1 5 0 R >>",
 		"/Font << /F1 % font object\n 5\t0\fR >>",
 	)
+
+	commentedResourceCategory, commentedResourceCategoryOffsets := mutatePageObject(
+		"/Font << /F1 5 0 R >>",
+		"/Font % font category follows after a comment\n\f<< /F1 5 0 R >>",
+	)
+	if err := validatePDFResourceObjectTypes(commentedResourceCategory, commentedResourceCategoryOffsets, resources, len(commentedResourceCategory)); err != nil {
+		t.Fatalf("resource category separated from its dictionary by a comment and PDF whitespace was rejected: %v", err)
+	}
 	if err := validatePDFResourceObjectTypes(commentedFontResource, commentedFontResourceOffsets, resources, len(commentedFontResource)); err != nil {
 		t.Fatalf("resource dictionary with legal comments and PDF whitespace was rejected: %v", err)
 	}
