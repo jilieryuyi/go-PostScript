@@ -1713,7 +1713,7 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  if got:=color.RGBAModel.Convert(embedded.At(1,1)).(color.RGBA);got.R!=128||got.A!=255{t.Fatalf("embedded SVG bottom-right source pixel=%+v; want gray 128",got)}
  if _,err:=RenderPDF(source,&pdfOutput,Options{});err!=nil{t.Fatalf("RenderPDF: %v",err)}
  pdfBytes:=pdfOutput.Bytes()
- for _,fragment:=range []string{"/XObject << /Im1 ","/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode"} {
+ for _,fragment:=range []string{"/XObject << /Im1 ","/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode"} {
   if !bytes.Contains(pdfBytes,[]byte(fragment)){t.Fatalf("PDF missing %q: %s",fragment,pdfBytes)}
  }
  imageMarker:=bytes.Index(pdfBytes,[]byte("/Subtype /Image"))
@@ -1737,9 +1737,9 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  streamEndRelative:=bytes.Index(pdfBytes[streamStart:],[]byte("\nendstream"))
  if streamEndRelative<0{t.Fatalf("PDF image stream terminator missing")}
  reader,err:=zlib.NewReader(bytes.NewReader(pdfBytes[streamStart:streamStart+streamEndRelative]));if err!=nil{t.Fatalf("open PDF image zlib stream: %v",err)}
- decodedRGB,err:=io.ReadAll(reader);closeErr:=reader.Close();if err!=nil{t.Fatalf("decode PDF image stream: %v",err)};if closeErr!=nil{t.Fatalf("close PDF image stream: %v",closeErr)}
- wantRGB:=[]byte{255,255,255,0,0,0,0,0,0,128,128,128}
- if !bytes.Equal(decodedRGB,wantRGB){t.Fatalf("PDF grayscale image RGB samples=%v; want %v",decodedRGB,wantRGB)}
+ decodedGray,err:=io.ReadAll(reader);closeErr:=reader.Close();if err!=nil{t.Fatalf("decode PDF image stream: %v",err)};if closeErr!=nil{t.Fatalf("close PDF image stream: %v",closeErr)}
+ wantGray:=[]byte{255,0,0,128}
+ if !bytes.Equal(decodedGray,wantGray){t.Fatalf("PDF grayscale image samples=%v; want %v",decodedGray,wantGray)}
  firstPath:=bytes.Index(pdfBytes,[]byte(" m\n"))
  imagePaint:=bytes.Index(pdfBytes,[]byte("/Im1 Do"))
  lastPath:=bytes.LastIndex(pdfBytes,[]byte(" m\n"))
