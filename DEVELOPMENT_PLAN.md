@@ -1891,3 +1891,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused tests, and `go test ./... -json -timeout=300s` on this exact main HEAD.
 - [ ] Follow-up: preserve native cubic commands in the shared path representation and serialize SVG `C` / PDF `c` operators without flattening.
 - **Status: IMPLEMENTED; EXACT-HEAD VALIDATION PENDING.**
+
+
+## Increment 3856 — native cubic path preservation in SVG/PDF
+- [x] Extend the shared graphics subpath model with native line/cubic segment commands while retaining adaptive flattened points for raster painting.
+- [x] Deep-copy native segment snapshots through Path() and Operations().
+- [x] Serialize cubic segments as SVG C and PDF c; retain line fallback for legacy point-only subpaths.
+- [x] Add graphics, SVG, and PDF regression tests for native cubic command preservation.
+- [ ] Run gofmt, focused graphics/render tests, and go test ./... -json -timeout=300s on this exact main HEAD.
+- [ ] Validate generated SVG/PDF with independent parsers/renderers and compare raster/vector curve geometry.
+- **Status: IMPLEMENTED; EXACT-HEAD VALIDATION PENDING.**
