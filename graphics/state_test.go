@@ -236,6 +236,26 @@ func TestClipRestrictsPaintingAndIsSavedByGraphicsState(t *testing.T) {
 	if got := surface.RGBA().RGBAAt(1, 1).A; got != 255 { t.Fatalf("pixel outside restored clip alpha = %d; want 255", got) }
 }
 
+func TestClipEvenOddCreatesHoleForSameDirectionContours(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	for _, contour := range [][]Point{
+		{{1,1},{11,1},{11,11},{1,11}},
+		{{3,3},{9,3},{9,9},{3,9}},
+	} {
+		if err := state.MoveTo(contour[0].X, contour[0].Y); err != nil { t.Fatal(err) }
+		for _, point := range contour[1:] { if err := state.LineTo(point.X, point.Y); err != nil { t.Fatal(err) } }
+		if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	}
+	if err := state.ClipEvenOdd(); err != nil { t.Fatal(err) }
+	state.NewPath()
+	if err := state.RectFill(0, 0, 12, 12); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(2, 2).A; got != 255 { t.Fatalf("even-odd clip interior alpha = %d; want 255", got) }
+	if got := surface.RGBA().RGBAAt(5, 5).A; got != 0 { t.Fatalf("even-odd clip hole alpha = %d; want 0", got) }
+}
+
 func TestClipWithEmptyPathProducesEmptyClip(t *testing.T) {
 	surface, err := raster.NewSurface(4, 4)
 	if err != nil { t.Fatal(err) }
