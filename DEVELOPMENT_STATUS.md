@@ -885,3 +885,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Close only measured uncovered source blocks in existing module test files; verify all four packages at 100.0%.
 - [ ] Run all six Tier-1 mutation fuzz campaigns after coverage closure on one clean, pinned revision.
 - **Status: PLAN / SOURCE GATE / TEST LAYOUT AUDITED; EXECUTION BLOCKED; COVERAGE UNMEASURED; FUZZ NOT RUN.** No source/test code changes or independent test results claimed. CI ignored.
+
+
+## 2026-12-25 — Increment 3765: user-reported full-suite regression checkpoint
+- [x] User confirms `go test ./... -json -timeout=300s` passed all tests; retained as a user-reported checkpoint only.
+- [x] Reconfirmed the coverage gate independently requires Lexer, Object, Parser, and VM each at exactly 100.0% statement coverage.
+- [x] Reused the existing seven module test files; no redundant test files added.
+- [x] Retried Git checkout access; DNS resolution for `github.com` still fails, so no local checkout is available for Go command execution.
+- [ ] Independently execute the full suite and `./coverage.sh` on the exact current `main` revision; preserve the four package coverprofiles.
+- [ ] Close actual zero-count source blocks in existing tests until all four package gates reach 100.0%.
+- [ ] Run all six Tier-1 fuzz campaigns after coverage closure.
+- **Status: USER-REPORTED TEST PASS; COVERAGE / FUZZ UNMEASURED; LOCAL EXECUTION BLOCKED BY DNS.** CI ignored.
