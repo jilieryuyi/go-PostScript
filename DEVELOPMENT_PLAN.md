@@ -2429,3 +2429,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused graphics/render tests, and the full suite on this exact revision.
 - **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** Styles remain approximations over a shared 5x7 bitmap; this does not replace native Type 1 outlines.
 - **Next:** add glyph-level raster coverage and verify paint-order/transform edge cases on the complete test suite.
+
+
+## Increment 3904 — make PDF hex assertions case-insensitive
+
+- [x] Compare PDF content fragments after ASCII lowercasing so hexadecimal string digits A-F/a-f do not cause false-negative tests.
+- [x] Keep the serialized PDF bytes unchanged; hexadecimal case is semantically equivalent.
+- [ ] Run focused PDF regression, gofmt, and full Go test suite on this revision.
+- **Status: SOURCE FIX COMMITTED / RUNTIME VALIDATION PENDING.** The reported uppercase expectation also indicates the failing local checkout had not picked up the prior lowercase assertion correction; synchronize local `main` before rerunning.
