@@ -1647,3 +1647,7 @@ The initial inventory note overstated the object package production-file count. 
 ## Increment 3852 — SVG output reliability
 - SVG serialization now checks full writer completion, retries partial writes, and reports io.ErrShortWrite rather than silently accepting truncated output.
 - Added short-writer regression coverage. Runtime validation on the exact current HEAD is pending.
+
+## Increment 3853 — PDF output writer contract
+- Added a PDF regression test confirming short writes are surfaced as io.ErrShortWrite. PDF uses io.Copy, which already enforces complete writes; this increment locks that behavior in alongside the SVG writer contract.
+- Validation of the exact current HEAD remains pending.
