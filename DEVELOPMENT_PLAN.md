@@ -2469,3 +2469,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt on vm/graphics_operator_test.go, the focused VM package tests, and go test ./... -json -timeout=300s on the resulting main revision.
 - **Status: SOURCE FIX COMMITTED / RUNTIME VALIDATION PENDING.** The reported compile error was caused by chaining Execute directly from the two-result NewInterpreter call. All three image/colorimage interpreter constructions in the affected test tail now explicitly handle the returned error. This GitHub-connected session cannot execute Go or run gofmt; no test pass is claimed.
 - **Next priority:** obtain local gofmt and full-suite validation, then continue the next image-output milestone: shared image paint records and SVG/PDF image serialization (or an explicit, tested fallback) without regressing the raster image path.
+
+
+## Increment 3908 — ordered image display records and SVG image embedding
+
+- [x] Preserve decoded grayscale and interleaved RGB image pixels as detached graphics image operations.
+- [x] Record image-to-device affine transforms, active clipping snapshots, and monotonically increasing paint sequence numbers.
+- [x] Merge image operations with vector and text events so SVG output preserves PostScript paint order.
+- [x] Embed each SVG image as a PNG data URI with its original affine transform and clipping path.
+- [x] Add graphics tests for detached image snapshots and paint sequence ordering.
+- [x] Add SVG XML/data-URI decoding regressions for grayscale image and RGB colorimage.
+- [ ] Run gofmt, graphics/render/VM focused tests, and go test ./... -json -timeout=300s on this revision.
+- **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** SVG now supports embedded raster image resources instead of rejecting image-bearing documents. PNG/JPEG raster output remains unchanged. PDF still explicitly rejects image-bearing documents; native PDF image XObject serialization is the next vector-backend task. SVG image resources are currently opaque RGBA samples because the supported PostScript image operators do not yet expose alpha.
+- **Next priority:** add PDF image XObjects and resource dictionaries while preserving image/vector/text paint order, transforms, and clipping.
