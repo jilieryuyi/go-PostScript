@@ -100,11 +100,22 @@ type pdfVectorPageResources struct {
 	pageObject    int
 }
 
+func validPDFImageResourceName(name string) bool {
+	if name == "" || strings.ContainsAny(name, "()<>[]{}/%#") {
+		return false
+	}
+	for index := 0; index < len(name); index++ {
+		if name[index] <= 0x20 || name[index] >= 0x7f {
+			return false
+		}
+	}
+	return true
+}
 func validatePDFImageResources(images []pdfImageResource) error {
 	seenNames := make(map[string]struct{}, len(images))
 	maxInt := int64(^uint(0) >> 1)
 	for _, image := range images {
-		if image.Name == "" || image.Width <= 0 || image.Height <= 0 {
+		if !validPDFImageResourceName(image.Name) || image.Width <= 0 || image.Height <= 0 {
 			return ErrInvalidOptions
 		}
 		if _, exists := seenNames[image.Name]; exists {
