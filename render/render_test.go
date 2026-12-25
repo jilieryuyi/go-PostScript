@@ -4455,6 +4455,50 @@ func TestRenderVectorBackendsMapLigatureGlyphNamesToUnicodeSequences(t *testing.
 	}
 }
 
+func TestSVGTextRunsPreserveLigatureAdvancesAndOrdinaryGrouping(t *testing.T) {
+	font, err := graphics.NewFont("Helvetica", graphics.Identity())
+	if err != nil {
+		t.Fatal(err)
+	}
+	font.Encoding[65] = "f_f_i"
+	font.Encoding[66] = "f_f_l"
+	operation := graphics.TextOperation{
+		Text: "ABCD",
+		FontName: "Helvetica",
+		Encoding: font.Encoding,
+		EncodingSet: true,
+		Origin: graphics.Point{X: 5, Y: 15},
+		Matrix: graphics.Matrix{A: 0.012, D: 0.012},
+	}
+	runs, ok := svgTextRuns(operation)
+	if !ok {
+		t.Fatal("svgTextRuns rejected valid ligature encoding")
+	}
+	if len(runs) != 3 {
+		t.Fatalf("SVG text run count = %d; want 3: %#v", len(runs), runs)
+	}
+	for i, want := range []string{"ffi", "ffl", "CD"} {
+		if runs[i].text != want {
+			t.Errorf("SVG text run %d = %q; want %q", i, runs[i].text, want)
+		}
+	}
+	firstWidth, err := font.StringWidth([]byte{65})
+	if err != nil {
+		t.Fatal(err)
+	}
+	secondWidth, err := font.StringWidth([]byte{66})
+	if err != nil {
+		t.Fatal(err)
+	}
+	firstAdvance := operation.Matrix.A*firstWidth.X + operation.Matrix.C*firstWidth.Y
+	secondAdvance := operation.Matrix.A*secondWidth.X + operation.Matrix.C*secondWidth.Y
+	for i, want := range []float64{5, 5 + firstAdvance, 5 + firstAdvance + secondAdvance} {
+		if math.Abs(runs[i].origin.X-want) > 1e-9 {
+			t.Errorf("SVG text run %d origin X = %.9f; want %.9f", i, runs[i].origin.X, want)
+		}
+	}
+}
+
 func TestRenderPDFKeepsLigatureToUnicodeSequencesPageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 60
