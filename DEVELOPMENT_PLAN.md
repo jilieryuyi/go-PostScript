@@ -1274,3 +1274,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use measured zero-count blocks to add focused cases only to the existing seven test files; repeat until Lexer, Object, Parser, and VM each independently report exactly `100.0%` statement coverage.
 - [ ] Run the six Tier-1 mutation fuzz campaigns on one immutable clean `main` revision only after all four coverage gates pass.
 - **Progress: 5/8 (62.5%). Status: live-main / plan / test-layout / profile-inventory reconciliation complete; measured coverage and fuzz execution remain blocked on runnable source or supplied profiles. No Go source/test edits or new files. CI ignored.**
+
+
+## Increment 3797 — coverage/fuzz gate static audit (2026-12-25)
+- [x] Reconciled live `main` at starting HEAD `038a7f3782d7d4a2b6699576f65854584a1eab98`.
+- [x] Re-read `coverage.sh`: full uncached suite is a prerequisite; Lexer, Object, Parser, and VM are measured independently; each profile is retained when `COVERAGE_OUTPUT_DIR` is set; a failed package does not prevent later package diagnostics; final status is non-zero if any package misses the exact `100.0%` threshold.
+- [x] Re-read `fuzz-tier1.sh`: all six targets are preflight-discovered before campaigns; campaigns run sequentially at parallelism 1 for 30 seconds each; branch/HEAD and tracked worktree are checked after each run; only generated lexer/parser fuzz corpus paths are permitted as new untracked files.
+- [x] Confirmed the Go module target remains Go 1.22 and no CI result was consulted or used.
+- [ ] Execute `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` on this exact revision and obtain all four profiles; the current GitHub source/API environment cannot execute repository Go commands.
+- [ ] Add tests only for measured zero-count blocks in the existing seven consolidated test files; close each package at exactly `100.0%`.
+- [ ] Execute all six Tier-1 fuzz campaigns only after the four coverage gates pass.
+- **Progress: static gate audit complete; no script defect requiring a speculative change was found. Actual package coverage and fuzz remain unmeasured. No Go source/test changes or new files. CI ignored.**
