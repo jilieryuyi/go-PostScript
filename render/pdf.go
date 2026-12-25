@@ -619,6 +619,23 @@ func buildPDFWithResources(content []byte, width, height float64, fonts map[stri
 	return buildPDFWithFontResources(content, width, height, resources, images)
 }
 
+
+func pdfAlphaKeys(content []byte) []uint8 {
+	seen := make(map[uint8]bool)
+	fields := strings.Fields(string(content))
+	for index := 0; index+1 < len(fields); index++ {
+		token := fields[index]
+		if !strings.HasPrefix(token, "/GS") || fields[index+1] != "gs" || len(token) != 6 { continue }
+		value, err := strconv.Atoi(token[3:])
+		if err != nil || value < 0 || value > 255 { continue }
+		seen[uint8(value)] = true
+	}
+	keys := make([]uint8, 0, len(seen))
+	for value := range seen { keys = append(keys, value) }
+	sort.Slice(keys, func(i,j int) bool { return keys[i] < keys[j] })
+	return keys
+}
+
 func buildPDFWithFontResources(content []byte, width, height float64, fonts map[string]pdfFontResource, images []pdfImageResource) []byte {
 	var output bytes.Buffer
 	output.WriteString("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
@@ -633,6 +650,12 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
 			nextObjectNumber++
 		}
 		fonts[key] = resource
+	}
+	alphaKeys := pdfAlphaKeys(content)
+	alphaObjectNumbers := make(map[uint8]int, len(alphaKeys))
+	for _, alpha := range alphaKeys {
+		alphaObjectNumbers[alpha] = nextObjectNumber
+		nextObjectNumber++
 	}
 	for index := range images {
 		images[index].SoftMaskObjectNumber = 0
@@ -657,6 +680,13 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
 	if len(fontKeys) > 0 {
 		resources.WriteString(" /Font <<")
 		for index, key := range fontKeys { fmt.Fprintf(&resources, " /%s %d 0 R", key, 5+index) }
+		resources.WriteString(" >>")
+	}
+	if len(alphaKeys) > 0 {
+		resources.WriteString(" /ExtGState <<")
+		for _, alpha := range alphaKeys {
+			fmt.Fprintf(&resources, " /GS%03d %d 0 R", alpha, alphaObjectNumbers[alpha])
+		}
 		resources.WriteString(" >>")
 	}
     if len(images) > 0 {
@@ -689,6 +719,11 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
 			cmapObject.WriteString("\nendstream")
 			writeObject(resource.ToUnicodeObjectNumber, cmapObject.Bytes())
 		}
+	}
+	for _, alpha := range alphaKeys {
+		value := float64(alpha) / 255
+		state := []byte(fmt.Sprintf("<< /Type /ExtGState /ca %.6f /CA %.6f >>", value, value))
+		writeObject(alphaObjectNumbers[alpha], state)
 	}
     for _, image := range images {
         var compressed bytes.Buffer
