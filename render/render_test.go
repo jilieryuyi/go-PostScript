@@ -651,3 +651,23 @@ func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
 		}
 	}
 }
+
+
+func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n" +
+		"newpath 1 1 moveto 5 1 lineto 5 5 lineto 1 5 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 3 7] <ff000080> image\n")
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatal(err)
+	}
+	pdf := output.String()
+	clip := strings.Index(pdf, "W\nn\n")
+	paint := strings.Index(pdf, "/Im1 Do")
+	if clip < 0 || paint <= clip {
+		t.Fatalf("PDF image clip must be emitted before its paint: %s", pdf)
+	}
+	if !strings.Contains(pdf, "2.000000 0.000000 0.000000 -2.000000 -6.000000 14.000000 cm") {
+		t.Fatalf("PDF image matrix does not preserve the PostScript image transform: %s", pdf)
+	}
+}
