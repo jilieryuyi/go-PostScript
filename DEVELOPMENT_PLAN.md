@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3857: the `document` package detects PS/EPS, validates/extracts PostScript source, and parses DSC metadata; `render` executes the supported graphics subset and exposes PNG/JPEG raster encoders plus partial native-vector SVG and one-page PDF writers. Ordinary PostScript `fill` now uses the nonzero winding rule consistently in raster, SVG, and PDF output. All four output formats remain PARTIAL; text/fonts, images, clipping, broader paint semantics, and multi-page PS remain open.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3858: the `document` package detects PS/EPS, validates/extracts PostScript source, and parses DSC metadata; `render` executes the supported graphics subset and exposes PNG/JPEG raster encoders plus partial native-vector SVG and one-page PDF writers. Ordinary PostScript `fill` now uses the nonzero winding rule consistently in raster, SVG, and PDF output. All four output formats remain PARTIAL; text/fonts, images, clipping, broader paint semantics, and multi-page PS remain open.
 
 ## Historical record policy
 
@@ -1932,3 +1932,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Resulting semantics:** raster, SVG, and PDF fill paths now target PostScript's default nonzero winding rule. The existing graphics model still has no separate `eofill`/even-odd paint operation; that remains an explicit future feature rather than being silently conflated with `fill`.
 - **Validation limitation:** no local checkout is available in this session, so runtime test results remain pending and are not claimed.
 - **Progress: implementation and regression tests committed; runtime validation pending.**
+
+
+## Increment 3858 — align Bézier backend test with native vector serialization
+- [x] Reproduce the reported failing assertion in `TestRenderVectorBackendsAcceptBezierCurves` by comparing it with the current SVG/PDF serializers.
+- [x] Confirm the implementation intentionally preserves cubic Bézier geometry as native SVG `C` and PDF `c` operators; adaptive flattened points are retained separately for raster painting.
+- [x] Replace stale assertions expecting eight or more line segments with assertions for native cubic commands in both vector outputs.
+- [ ] Run `gofmt` and `go test ./... -json -timeout=300s` on this exact main HEAD.
+- [ ] Validate SVG/PDF with independent parsers/renderers and compare the vector curve against raster output.
+- **Status: TEST EXPECTATION FIX COMMITTED; RUNTIME VALIDATION PENDING.**
