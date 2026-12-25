@@ -4299,6 +4299,16 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(output.Bytes(), offsets, resources, output.Len()); err != nil {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
+	badObjectGeneration := append([]byte(nil), output.Bytes()...)
+	fontObjectHeader := []byte("5 0 obj\n")
+	fontHeaderIndex := bytes.Index(badObjectGeneration, fontObjectHeader)
+	if fontHeaderIndex < 0 {
+		t.Fatal("font object header not found")
+	}
+	copy(badObjectGeneration[fontHeaderIndex:fontHeaderIndex+len(fontObjectHeader)], []byte("5 1 obj\n"))
+	if err := validatePDFResourceObjectTypes(badObjectGeneration, offsets, resources, len(badObjectGeneration)); err == nil {
+		t.Fatal("xref offset pointing to an object with a mismatched generation was accepted")
+	}
 	badOutput := bytes.Replace(output.Bytes(), []byte("/Type /Font"), []byte("/Type /Pages"), 1)
 	if err := validatePDFResourceObjectTypes(badOutput, offsets, resources, len(badOutput)); err == nil {
 		t.Fatal("invalid font object type accepted")
