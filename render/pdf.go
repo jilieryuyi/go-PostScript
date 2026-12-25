@@ -192,6 +192,8 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	owners := make([]byte, objectCount+1)
 	fontToUnicode := make(map[int]int)
 	alphaValues := make(map[int]uint8)
+	sharedImageResources := make(map[int]pdfImageResource)
+	sharedSoftMasks := make(map[int]pdfImageResource)
 	mark := func(number int) error {
 		if number < 3 || number > objectCount || owners[number] != 0 {
 			return ErrInvalidOptions
@@ -252,9 +254,31 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 			if err := markShared(image.ObjectNumber, pdfObjectImage); err != nil {
 				return err
 			}
+			if existing, ok := sharedImageResources[image.ObjectNumber]; ok {
+				if existing.Width != image.Width ||
+					existing.Height != image.Height ||
+					existing.ColorSpace != image.ColorSpace ||
+					!bytes.Equal(existing.RGB, image.RGB) ||
+					!bytes.Equal(existing.Gray, image.Gray) ||
+					!bytes.Equal(existing.Alpha, image.Alpha) ||
+					existing.SoftMaskObjectNumber != image.SoftMaskObjectNumber {
+					return ErrInvalidOptions
+				}
+			} else {
+				sharedImageResources[image.ObjectNumber] = image
+			}
 			if image.SoftMaskObjectNumber != 0 {
 				if err := markShared(image.SoftMaskObjectNumber, pdfObjectSoftMask); err != nil {
 					return err
+				}
+				if existing, ok := sharedSoftMasks[image.SoftMaskObjectNumber]; ok {
+					if existing.Width != image.Width ||
+						existing.Height != image.Height ||
+						!bytes.Equal(existing.Alpha, image.Alpha) {
+						return ErrInvalidOptions
+					}
+				} else {
+					sharedSoftMasks[image.SoftMaskObjectNumber] = image
 				}
 			}
 		}
