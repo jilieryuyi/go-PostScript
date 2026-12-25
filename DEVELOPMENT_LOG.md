@@ -15841,6 +15841,6 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3833: connect PS/EPS loading to parser and object model
 - Added `document.LoadProgram` to combine validated source extraction, structural parsing, and conversion to `object.Program`.
 - Returned DSC metadata with the VM-ready program so future runtime/device setup can use document bounds and page metadata.
-- Added focused tests for ASCII PS, DOS EPS, syntax errors, and object conversion in the existing document test file.
+- Added focused tests for ASCII PS, DOS EPS, syntax errors, and object conversion in the existing document test file; corrected the test-source newline escapes and import ordering.
 - Go formatting/tests could not be executed in this GitHub-only environment; no pass is claimed.
 - Commits: f5f9a55984e70758b7522f277f04fda692d3dea2; cec0e5b996ebdeb0b5f5df332fc3e8ff6909b100.
