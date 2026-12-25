@@ -2679,3 +2679,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Fixtures exercise independent per-component row padding: one- and two-bit planes round each three-sample row to one byte; four-bit planes round each row to two bytes.
 - PNG output is decoded and compared pixel-for-pixel against exact scaled RGB values. SVG embedded PNG output receives the same pixel assertions. JPEG dimensions are checked after decoding. PDF DeviceRGB streams are inflated and compared byte-for-byte with the expected 8-bit interleaved RGB sequence.
 - Tests remain grouped in render/render_test.go. The user reported the full Go suite passing before this increment; this increment still requires gofmt and post-change focused/full test execution.
+
+
+## Increment 3929 — procedure-backed planar RGB backend integration (2026-12-25)
+
+- Added multi-row EPS integration fixtures in which each planar component procedure returns short strings over repeated invocations. A second fixture mixes procedure-backed red/green planes with a string-backed blue plane.
+- Verified exact decoded RGB pixels in PNG and the PNG resource embedded by SVG; decoded JPEG dimensions; and decompressed PDF DeviceRGB samples byte-for-byte.
+- The tests exercise continuation scheduling through the full render pipeline, not only direct VM execution, while keeping related cases in render/render_test.go.
+- The user reported the full Go suite passing before this increment. Increment 3929 still requires gofmt and focused/full post-change test runs.
