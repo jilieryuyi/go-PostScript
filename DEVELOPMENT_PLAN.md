@@ -2949,3 +2949,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Scope:** multi-page PDF pages are currently raster snapshots; the single-page native vector path remains intact. A single DSC bounding box is shared by all pages. Per-page DSC geometry, vector-preserving multi-page PDF, and page selection remain open.
 - **Validation:** the user reported `go test ./... -json -timeout=300s` passing before this increment. GitHub Actions for this revision has been triggered; its completion must be checked before claiming the new changes pass.
 - **Next:** verify the CI result and add PDF structural/xref checks for multipage output, then move on to multi-page PNG/JPEG file output and per-page geometry.
+
+
+## Increment 3964 — multi-page PDF cross-reference validation
+
+- Corrected the multi-page PDF binary-comment header to emit the intended high-bit marker bytes rather than printable backslash escape text.
+- Added an integration test that parses the generated multi-page PDF `startxref`, locates the xref table, reads every in-use entry, and verifies that each byte offset points to the matching indirect object header.
+- **Validation:** user-reported `go test ./... -json -timeout=300s` success applies to the preceding revision. GitHub Actions for the current source commit is queued; no new pass is claimed until it completes.
+- **Next:** confirm CI, then add page-content/image stream decoding assertions and continue toward vector-preserving multi-page output.
