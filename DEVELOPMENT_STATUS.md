@@ -781,3 +781,10 @@
 - Replaced delimiter-based resource-key construction with independently quoted base-font and glyph-name components.
 - Added `TestPDFFontResourceKeySeparatesBaseFontsAndEncodingVectors` in the existing render test file, covering deterministic output and collision-resistant boundaries.
 - **Validation:** source and test are committed; local checkout/network is unavailable, so gofmt and Go tests remain pending. No pass is claimed.
+
+
+## Increment 3960 — adversarial PDF font-key test coverage (2026-12-25)
+
+- Extended `TestPDFFontResourceKeySeparatesBaseFontsAndEncodingVectors` with embedded-NUL and quoted-glyph-name cases, verifying that independently quoted key components remain unambiguous.
+- The user reported the full Go test command passed on the immediately preceding HEAD. The new test addition has not been executed here; no post-change test pass is claimed.
+- PDF remains PARTIAL. Multi-page PS/PDF page delivery remains open.
