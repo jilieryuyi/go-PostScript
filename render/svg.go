@@ -141,13 +141,9 @@ func renderSVGDocument(events []paintEvent, width, height int) ([]byte, error) {
 				output.WriteString("</defs>\n")
 				clipID = id
 			}
-			decodedText, ok := svgTextFromEncoding(operation)
+			textRuns, ok := svgTextRuns(operation)
 			if !ok {
 				return nil, ErrInvalidOptions
-			}
-			escapedText := new(strings.Builder)
-			if err := xml.EscapeText(escapedText, []byte(decodedText)); err != nil {
-				return nil, err
 			}
 			fontFamily, fontWeight, fontStyle := svgFontStyle(operation.FontName)
 			escapedFont := new(strings.Builder)
@@ -166,12 +162,19 @@ func renderSVGDocument(events []paintEvent, width, height int) ([]byte, error) {
 				clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID)
 			}
 			// PostScript glyph space is y-up; SVG text glyph space is y-down.
-			// Reflect the local glyph Y axis while retaining the device-space origin.
+			// Keep multi-scalar glyphs as separate text elements so their
+			// Unicode sequences and source glyph boundaries remain explicit.
 			textColor, textOpacity := svgPaintColor(operation.Color)
-			fmt.Fprintf(&output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%.6f %.6f %.6f %.6f %.6f %.6f)\"%s>%s</text>\n",
-				escapedFont.String(), fontAttributes, textColor, textOpacity,
-				operation.Matrix.A, operation.Matrix.B, -operation.Matrix.C, -operation.Matrix.D,
-				operation.Origin.X, operation.Origin.Y, clipAttribute, escapedText.String())
+			for _, run := range textRuns {
+				escapedText := new(strings.Builder)
+				if err := xml.EscapeText(escapedText, []byte(run.text)); err != nil {
+					return nil, err
+				}
+				fmt.Fprintf(&output, "<text x=\"0\" y=\"0\" font-family=\"%s\"%s font-size=\"1000\" fill=\"%s\" fill-opacity=\"%.6f\" transform=\"matrix(%.6f %.6f %.6f %.6f %.6f %.6f)\"%s>%s</text>\n",
+					escapedFont.String(), fontAttributes, textColor, textOpacity,
+					operation.Matrix.A, operation.Matrix.B, -operation.Matrix.C, -operation.Matrix.D,
+					run.origin.X, run.origin.Y, clipAttribute, escapedText.String())
+			}
 			continue
 		}
 		if event.paint == nil { continue }
@@ -339,6 +342,74 @@ func writeSVG(writer io.Writer, data []byte) error {
 		style = "italic"
 	}
 	return family, weight, style
+}
+
+// svgTextRun is a decoded SVG text fragment positioned at its source glyph origin.
+type svgTextRun struct {
+	text   string
+	origin graphics.Point
+}
+
+// svgTextRuns preserves multi-scalar glyph boundaries even when a producer
+// records an entire PostScript show string as one TextOperation. Adjacent
+// ordinary glyphs stay grouped to keep SVG output compact.
+func svgTextRuns(operation graphics.TextOperation) ([]svgTextRun, bool) {
+	font := graphics.Font{
+		Name: operation.FontName,
+		Matrix: graphics.Identity(),
+		Encoding: operation.Encoding,
+		EncodingSet: operation.EncodingSet,
+	}
+	position := operation.Origin
+	var runs []svgTextRun
+	var ordinary strings.Builder
+	ordinaryOrigin := position
+	flushOrdinary := func() {
+		if ordinary.Len() == 0 {
+			return
+		}
+		runs = append(runs, svgTextRun{text: ordinary.String(), origin: ordinaryOrigin})
+		ordinary.Reset()
+		ordinaryOrigin = position
+	}
+	for _, code := range []byte(operation.Text) {
+		name, ok := font.GlyphName(code)
+		if !ok {
+			return nil, false
+		}
+		sequence, ok := graphics.GlyphNameUnicodeSequence(name)
+		if !ok {
+			return nil, false
+		}
+		width, err := font.StringWidth([]byte{code})
+		if err != nil {
+			return nil, false
+		}
+		advance := graphics.Point{
+			X: operation.Matrix.A*width.X + operation.Matrix.C*width.Y,
+			Y: operation.Matrix.B*width.X + operation.Matrix.D*width.Y,
+		}
+		if !finite(advance.X, advance.Y) {
+			return nil, false
+		}
+		if len(sequence) > 1 {
+			flushOrdinary()
+			text := string(sequence)
+			runs = append(runs, svgTextRun{text: text, origin: position})
+		} else {
+			ordinary.WriteRune(sequence[0])
+		}
+		position.X += advance.X
+		position.Y += advance.Y
+		if !finite(position.X, position.Y) {
+			return nil, false
+		}
+		if ordinary.Len() > 0 && len(sequence) > 1 {
+			ordinaryOrigin = position
+		}
+	}
+	flushOrdinary()
+	return runs, true
 }
 
 // svgTextFromEncoding converts the original PostScript character codes through
