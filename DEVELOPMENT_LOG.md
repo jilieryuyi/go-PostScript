@@ -15981,3 +15981,5 @@ The initial inventory note overstated the object package production-file count. 
 - Fixed multipage PDF test counts by distinguishing DeviceRGB page images from DeviceGray soft masks. The raster page background is transparent, so both page snapshots in the integration fixture legitimately had masks.
 - Made the second alpha-test surface fully opaque to test one masked and one unmasked page; assert one DeviceGray mask and two DeviceRGB page images.
 - Corrected both user-reported failing tests; current CI result pending.
+
+- Follow-up hardening: opaque-page alpha fixture now uses `Surface.Fill` and validates every pixel alpha is 255 before encoding.
