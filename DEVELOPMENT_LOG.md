@@ -16095,3 +16095,10 @@ The initial inventory note overstated the object package production-file count. 
 - Verified the struct definition in graphics/state.go and removed the invalid test-only field.
 - Corrected paint-operator ordering assertions to search for newline-delimited operators rather than literal backslash sequences.
 - Commit a2e09ed; GitHub Actions Go CI was queued at the time of recording. Runtime validation pending.
+
+## 2026-12-26 — Increment 3972: exact Unicode fallback text advance
+- User reported the complete Go suite passed after Increment 3971, validating the production fallback that preserves Unicode-mappable glyph encodings while using a visible ASCII raster placeholder.
+- Strengthened the existing graphics-state test to assert the exact AFM-based text-position advance for two fallback glyphs: 556 units each at a 0.01 font scale, yielding (12.12, 1) from an initial (1, 1).
+- Kept coverage in graphics/state_test.go; no separate test file or production behavior change.
+- Test commit: 975d4b756097119c7f21b3fee9070962fe2e9797.
+- Validation of the new assertion is pending; the reported full-suite pass applies to the preceding HEAD only.
