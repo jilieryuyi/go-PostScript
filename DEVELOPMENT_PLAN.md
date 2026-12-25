@@ -4931,3 +4931,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: `b28316384bd9138e5a70a072103458df4fd92a16` (validator) and `0122a4fb1e3b304ae2e596f83b7589adc8a92307` (regression test).
 - Validation: the user-confirmed full suite pass applies to the prior revision (Increment 4094). The new header-validation change and test have not yet been executed locally; run gofmt and the focused resource test, then the full suite.
 - Next: after this regression passes, audit PDF dictionary token matching and indirect-reference validation so substring matches cannot satisfy resource dictionary checks.
+
+## Increment 4096 — require complete PDF dictionary token sequences
+
+- User confirms the full Go test suite passed after Increment 4095, including the xref/object-generation regression.
+- Continued the PDF dictionary validation audit. The resource validator previously used raw substring checks such as `/Type /Font`; malformed values like `/Type /FontX` could satisfy those checks even though the PDF name token is different.
+- Added a token-sequence matcher that checks PDF lexical delimiters on both sides of each expected dictionary fragment, and applied it consistently to type names, references, dimensions, filters, color spaces, and resource entries in this validator.
+- Added a same-length mutation regression that changes `/Type /Font ` to `/Type /FontX` without shifting xref offsets; the malformed name must be rejected.
+- Commits: `f639e9a0c532dfc4afdd7e0abb20f4b0900a671c` (token-boundary validation) and `fc0808704fbc324a0d9f36ada4345d97e31e210f` (regression test).
+- Validation: the user's full-suite pass applies to Increment 4095. Increment 4096 code and test are committed but not executed here; run gofmt and the focused PDF resource test, then the full suite.
+- Next: inspect PDF indirect-reference parsing and resource-name escaping, then add adversarial tests for malformed references and duplicate dictionary keys.
