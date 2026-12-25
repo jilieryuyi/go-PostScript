@@ -5585,3 +5585,29 @@ func TestPDFImageResourceDigestSeparatesDimensionsAndAlphaPresence(t *testing.T)
 		t.Fatal("identical image payload produced a non-deterministic digest")
 	}
 }
+
+
+func TestPDFImagePixelsDigestMatchesSerializedSamples(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(2, 3, 4, 5))
+	pixels.SetRGBA(2, 3, color.RGBA{R: 120, G: 60, B: 30, A: 255})
+	pixels.SetRGBA(3, 3, color.RGBA{R: 10, G: 20, B: 30, A: 128})
+	pixels.SetRGBA(2, 4, color.RGBA{R: 200, G: 100, B: 50, A: 64})
+	pixels.SetRGBA(3, 4, color.RGBA{R: 1, G: 2, B: 3, A: 0})
+
+	rgb := make([]byte, 0, 12)
+	alpha := make([]byte, 0, 4)
+	for y := 3; y < 5; y++ {
+		for x := 2; x < 4; x++ {
+			pixel := color.NRGBAModel.Convert(pixels.At(x, y)).(color.NRGBA)
+			rgb = append(rgb, pixel.R, pixel.G, pixel.B)
+			alpha = append(alpha, pixel.A)
+		}
+	}
+	got, hasAlpha := pdfImagePixelsDigest(pixels)
+	if !hasAlpha {
+		t.Fatal("partially transparent pixels were not detected")
+	}
+	if want := pdfImageResourceDigest(2, 2, rgb, alpha); got != want {
+		t.Fatalf("streamed pixel digest = %x; serialized sample digest = %x", got, want)
+	}
+}
