@@ -3924,6 +3924,43 @@ func TestRenderPDFAccumulatesToUnicodeAcrossTextRuns(t *testing.T) {
 // made after scalefont but before setfont must be visible to both vector backends.
 // setfont captures the selected font's Encoding. Later mutation through
 // another reference to the font dictionary must not rewrite recorded text.
+// A PostScript dictionary copy is shallow: its Encoding array remains shared.
+// Each setfont must nevertheless snapshot the Encoding as it exists at selection.
+func TestRenderVectorBackendsSnapshotEncodingAcrossSetFontCalls(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup length dict exch copy
+dup /Encoding get dup 65 /Aacute put pop
+dup 12 scalefont setfont
+5 40 moveto (A) show
+dup /Encoding get dup 65 /Aring put pop
+dup 12 scalefont setfont
+5 20 moveto (A) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG across repeated setfont calls: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, ">Á</text>") || !strings.Contains(svg, ">Å</text>") {
+		t.Fatalf("SVG did not preserve distinct Encoding snapshots across setfont calls: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF across repeated setfont calls: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "/Differences [ 65 /Aacute ]") || !strings.Contains(pdf, "/Differences [ 65 /Aring ]") {
+		t.Fatalf("PDF did not preserve both font Encoding snapshots: %s", pdf)
+	}
+	if !strings.Contains(pdf, "<41> <00C1>") || !strings.Contains(pdf, "<41> <00C5>") {
+		t.Fatalf("PDF ToUnicode maps do not preserve both setfont snapshots: %s", pdf)
+	}
+}
+
 func TestRenderVectorBackendsSnapshotEncodingAtSetFont(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 60
