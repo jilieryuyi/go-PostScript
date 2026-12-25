@@ -4720,7 +4720,7 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 	}{
 		{name: "all references resolve", output: valid, offsets: offsets},
 		{name: "reference points outside object table", output: []byte("1 0 obj\n<< /Pages 9 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 69}, wantErr: true},
-		{name: "zero object reference", output: []byte("1 0 obj\n<< /Pages 0 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 54}, wantErr: true},
+		{name: "zero object reference", output: []byte("1 0 obj\n<< /Pages 0 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 69}, wantErr: true},
 		{name: "numeric glyph name is not an indirect reference", output: []byte("1 0 obj\n<< /Glyph0 0 R /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 46, 81}},
 		{name: "reference-like literal string is ignored", output: []byte("1 0 obj\n<< /Note (glyph0 0 R) /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 53, 88}},
 		{name: "existing object with unavailable nonzero generation is rejected", output: nonzeroGeneration, offsets: nonzeroGenerationOffsets, wantErr: true},
