@@ -1,3 +1,11 @@
+## Increment 4125 — repair reflected/sheared FontMatrix fixture syntax
+
+- Restored the intended complete EPS fixture in `TestRenderVectorBackendsComposeReflectedShearedFontMatrix` after finding an orphaned `fontSetup + ...` continuation following an already-closed `source := []byte(...)` declaration.
+- Reused the exact pre-regression fixture from commit `b3f0e2b6877dcfb096472b29286028ef2c0fc36c`; kept the custom translated/non-orthogonal FontMatrix and reflected/sheared CTM.
+- Commit: `1f68154ee874339ad6446a69ac01f8d8ef006bde`.
+- Validation: static source comparison only. CI run `51853008318` was queued; no test-pass claim.
+- Next: execute focused and full Go tests, then continue vector text-matrix fidelity work.
+
 ## Increment 4124 — compose translated non-orthogonal FontMatrix with user CTM
 
 - Added an end-to-end SVG/PDF regression combining a non-orthogonal FontMatrix, non-uniform scale, nonzero FontMatrix translation, and a sheared/non-uniform user CTM.
