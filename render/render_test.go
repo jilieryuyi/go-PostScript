@@ -5909,6 +5909,28 @@ func TestPDFRasterPixelSamplesAllocatesAlphaOnlyWhenNeeded(t *testing.T) {
 }
 
 
+ 
+func TestPDFRasterHasTransparency(t *testing.T) {
+	opaque := image.NewRGBA(image.Rect(3, 4, 5, 6))
+	opaque.SetRGBA(3, 4, color.RGBA{R: 10, G: 20, B: 30, A: 255})
+	opaque.SetRGBA(4, 5, color.RGBA{R: 40, G: 50, B: 60, A: 255})
+	if got, err := pdfRasterHasTransparency(opaque); err != nil || got {
+		t.Fatalf("opaque transparency = %v, error = %v; want false, nil", got, err)
+	}
+
+	transparent := image.NewRGBA(image.Rect(-2, 7, 0, 8))
+	transparent.Stride = 12
+	transparent.Pix = make([]byte, 12)
+	transparent.Pix[transparent.PixOffset(-1, 7)+3] = 127
+	if got, err := pdfRasterHasTransparency(transparent); err != nil || !got {
+		t.Fatalf("transparent image detection = %v, error = %v; want true, nil", got, err)
+	}
+
+	if got, err := pdfRasterHasTransparency(nil); !errors.Is(err, ErrInvalidOptions) || got {
+		t.Fatalf("nil image transparency = %v, error = %v; want false, ErrInvalidOptions", got, err)
+	}
+}
+
 func TestPDFRasterPixelSamplesRejectsInvalidRGBAStorage(t *testing.T) {
 	tests := []struct {
 		name   string
@@ -6201,3 +6223,42 @@ func TestValidatePDFRasterPagesEnforcesImageAndObjectInvariants(t *testing.T) {
 	}
 }
 
+
+func BenchmarkBuildRasterPagesPDFMultiPage(b *testing.B) {
+	const width, height, pageCount = 256, 256, 4
+	surfaces := make([]*raster.Surface, pageCount)
+	for pageIndex := range surfaces {
+		surface, err := raster.NewSurface(width, height)
+		if err != nil {
+			b.Fatal(err)
+		}
+		pixels := surface.RGBA().Pix
+		for y := 0; y < height; y++ {
+			for x := 0; x < width; x++ {
+				offset := y*surface.RGBA().Stride + x*4
+				alpha := byte(255)
+				if pageIndex%2 == 1 {
+					alpha = byte(160 + (x+y)%96)
+				}
+				pixels[offset] = byte((x*17 + pageIndex*13) % (int(alpha) + 1))
+				pixels[offset+1] = byte((y*29 + pageIndex*7) % (int(alpha) + 1))
+				pixels[offset+2] = byte((x+y*3 + pageIndex*19) % (int(alpha) + 1))
+				pixels[offset+3] = alpha
+			}
+		}
+		surfaces[pageIndex] = surface
+	}
+
+	b.ReportAllocs()
+	b.SetBytes(int64(pageCount * width * height * 4))
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		pdf, err := buildRasterPagesPDF(surfaces, 612, 792)
+		if err != nil {
+			b.Fatal(err)
+		}
+		if len(pdf) == 0 {
+			b.Fatal("buildRasterPagesPDF returned an empty document")
+		}
+	}
+}
