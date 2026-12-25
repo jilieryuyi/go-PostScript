@@ -15997,3 +15997,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added page-local PDF font/image resource dictionaries, unique object IDs, ToUnicode CMaps, image alpha soft masks, compressed image data, and xref generation.
 - Added regression assertions for per-page color isolation and absence of raster XObjects in vector-only multipage PDFs.
 - User reports all tests passed on the previous revision; this increment awaits independent CI validation.
+
+
+## 2026-12-25 — Increment 3940: correct PDF soft-mask regression fixture
+- Reproduced the reported failure by tracing the fixture setup and PDF RGB extraction. The test called `image.RGBA.SetRGBA` with straight-alpha RGB=255, A=128, although that API requires premultiplied RGB channels.
+- Changed the fixture to `Set(0, 0, color.NRGBA{R: 255, A: 128})`, preserving the intended straight-alpha red pixel while honoring the backing `image.RGBA` invariant. Kept the existing decoded RGB and soft-mask assertions.
+- No production PDF code changed: the serializer already extracts straight-alpha channels through `color.NRGBAModel` and emits the independent RGB and grayscale soft-mask streams.
+- Committed test correction as `8bb8dead7f954f2030204fbbfcb58b7239676fda` on `main`.
+- Go runtime validation was unavailable through the GitHub API session; do not claim the failing test or full suite has passed. Next: run focused test and full `go test ./... -json -timeout=300s` on this exact HEAD.
