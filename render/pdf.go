@@ -13,23 +13,169 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
+	"github.com/jilieryuyi/go-PostScript/raster"
+
 	"github.com/jilieryuyi/go-PostScript/document"
 	"github.com/jilieryuyi/go-PostScript/graphics"
 )
 
 func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, error) {
-	if writer == nil { return document.Info{}, fmt.Errorf("render: nil PDF writer") }
-	surface, info, state, err := renderWithState(data, options)
-	if err != nil { return info, err }
+	if writer == nil {
+		return document.Info{}, fmt.Errorf("render: nil PDF writer")
+	}
+	pages, info, err := RenderPages(data, options)
+	if err != nil {
+		return info, err
+	}
 	page, ok := info.PageBounds()
-	if !ok || page.Width() <= 0 || page.Height() <= 0 { return info, ErrMissingPageBounds }
-	pixelBounds := surface.Bounds()
-	if pixelBounds.Empty() { return info, ErrInvalidOptions }
-	content, fonts, images, err := pdfContentOrderedWithImages(orderedPaintEvents(state), float64(pixelBounds.Dx()), float64(pixelBounds.Dy()), page.Width(), page.Height())
-	if err != nil { return info, err }
-	pdf := buildPDFWithFontResources(content, page.Width(), page.Height(), fonts, images)
-	if _, err := io.Copy(writer, bytes.NewReader(pdf)); err != nil { return info, fmt.Errorf("render: write PDF: %w", err) }
+	if !ok || page.Width() <= 0 || page.Height() <= 0 {
+		return info, ErrMissingPageBounds
+	}
+	if len(pages) == 1 {
+		// Keep the established native-vector path for ordinary single-page files.
+		surface, _, state, renderErr := renderWithState(data, options)
+		if renderErr != nil {
+			return info, renderErr
+		}
+		pixelBounds := surface.Bounds()
+		if pixelBounds.Empty() {
+			return info, ErrInvalidOptions
+		}
+		content, fonts, images, contentErr := pdfContentOrderedWithImages(orderedPaintEvents(state), float64(pixelBounds.Dx()), float64(pixelBounds.Dy()), page.Width(), page.Height())
+		if contentErr != nil {
+			return info, contentErr
+		}
+		pdf := buildPDFWithFontResources(content, page.Width(), page.Height(), fonts, images)
+		if _, err := io.Copy(writer, bytes.NewReader(pdf)); err != nil {
+			return info, fmt.Errorf("render: write PDF: %w", err)
+		}
+		return info, nil
+	}
+	pdf, err := buildRasterPagesPDF(pages, page.Width(), page.Height())
+	if err != nil {
+		return info, err
+	}
+	if _, err := io.Copy(writer, bytes.NewReader(pdf)); err != nil {
+		return info, fmt.Errorf("render: write PDF: %w", err)
+	}
 	return info, nil
+}
+
+type pdfRasterPage struct {
+	width, height int
+	rgb, alpha []byte
+	imageObject, maskObject, pageObject, contentObject int
+}
+
+func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float64) ([]byte, error) {
+	if len(surfaces) == 0 || !finite(pageWidth, pageHeight) || pageWidth <= 0 || pageHeight <= 0 {
+		return nil, ErrInvalidOptions
+	}
+	pages := make([]pdfRasterPage, len(surfaces))
+	nextObject := 3 + 2*len(pages)
+	for i, surface := range surfaces {
+		if surface == nil || surface.RGBA() == nil || surface.Bounds().Empty() {
+			return nil, ErrInvalidOptions
+		}
+		bounds := surface.Bounds()
+		width, height := bounds.Dx(), bounds.Dy()
+		pixels := surface.RGBA()
+		rgb := make([]byte, width*height*3)
+		alpha := make([]byte, width*height)
+		hasAlpha := false
+		offset, alphaOffset := 0, 0
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				pixel := color.NRGBAModel.Convert(pixels.At(x, y)).(color.NRGBA)
+				rgb[offset], rgb[offset+1], rgb[offset+2] = pixel.R, pixel.G, pixel.B
+				alpha[alphaOffset] = pixel.A
+				if pixel.A != 255 {
+					hasAlpha = true
+				}
+				offset += 3
+				alphaOffset++
+			}
+		}
+		page := pdfRasterPage{
+			width: width, height: height, rgb: rgb,
+			pageObject: 3 + 2*i, contentObject: 4 + 2*i,
+			imageObject: nextObject,
+		}
+		nextObject++
+		if hasAlpha {
+			page.alpha = alpha
+			page.maskObject = nextObject
+			nextObject++
+		}
+		pages[i] = page
+	}
+	objectCount := nextObject - 1
+	var output bytes.Buffer
+	output.WriteString("%PDF-1.4\n%\\xe2\\xe3\\xcf\\xd3\n")
+	offsets := make([]int, objectCount+1)
+	writeObject := func(number int, body []byte) {
+		offsets[number] = output.Len()
+		fmt.Fprintf(&output, "%d 0 obj\n", number)
+		output.Write(body)
+		output.WriteString("\nendobj\n")
+	}
+	writeObject(1, []byte("<< /Type /Catalog /Pages 2 0 R >>"))
+	var kids strings.Builder
+	kids.WriteString("[")
+	for _, page := range pages {
+		fmt.Fprintf(&kids, " %d 0 R", page.pageObject)
+	}
+	kids.WriteString(" ]")
+	writeObject(2, []byte(fmt.Sprintf("<< /Type /Pages /Kids %s /Count %d >>", kids.String(), len(pages))))
+	for index, page := range pages {
+		content := fmt.Sprintf("q\n%.6f 0 0 %.6f 0 0 cm\n/Im%d Do\nQ\n", pageWidth, pageHeight, index+1)
+		resources := fmt.Sprintf("<< /XObject << /Im%d %d 0 R >> >>", index+1, page.imageObject)
+		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources %s /Contents %d 0 R >>", pageWidth, pageHeight, resources, page.contentObject)
+		writeObject(page.pageObject, []byte(pageObject))
+		var contentStream bytes.Buffer
+		fmt.Fprintf(&contentStream, "<< /Length %d >>\nstream\n%sendstream", len(content), content)
+		writeObject(page.contentObject, contentStream.Bytes())
+
+		var compressed bytes.Buffer
+		compressor := zlib.NewWriter(&compressed)
+		if _, err := compressor.Write(page.rgb); err != nil {
+			return nil, fmt.Errorf("render: compress PDF page image: %w", err)
+		}
+		if err := compressor.Close(); err != nil {
+			return nil, fmt.Errorf("render: finish PDF page image: %w", err)
+		}
+		var imageObject bytes.Buffer
+		maskEntry := ""
+		if page.maskObject != 0 {
+			maskEntry = fmt.Sprintf(" /SMask %d 0 R", page.maskObject)
+		}
+		fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>\nstream\n", page.width, page.height, compressed.Len(), maskEntry)
+		imageObject.Write(compressed.Bytes())
+		imageObject.WriteString("\nendstream")
+		writeObject(page.imageObject, imageObject.Bytes())
+		if page.maskObject != 0 {
+			var alphaCompressed bytes.Buffer
+			alphaWriter := zlib.NewWriter(&alphaCompressed)
+			if _, err := alphaWriter.Write(page.alpha); err != nil {
+				return nil, fmt.Errorf("render: compress PDF page alpha: %w", err)
+			}
+			if err := alphaWriter.Close(); err != nil {
+				return nil, fmt.Errorf("render: finish PDF page alpha: %w", err)
+			}
+			var maskObject bytes.Buffer
+			fmt.Fprintf(&maskObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n", page.width, page.height, alphaCompressed.Len())
+			maskObject.Write(alphaCompressed.Bytes())
+			maskObject.WriteString("\nendstream")
+			writeObject(page.maskObject, maskObject.Bytes())
+		}
+	}
+	xrefOffset := output.Len()
+	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
+	for number := 1; number <= objectCount; number++ {
+		fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number])
+	}
+	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
+	return output.Bytes(), nil
 }
 
 func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, error) {
