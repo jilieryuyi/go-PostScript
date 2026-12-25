@@ -2089,8 +2089,8 @@ func TestPDFVectorAndTextPaintPreserveAlphaGraphicsStates(t *testing.T) {
 			t.Errorf("PDF alpha content missing %q: %s", fragment, stream)
 		}
 	}
-	fillAlpha, fillOperator := strings.Index(stream, "/GS128 gs"), strings.Index(stream, "f\\n")
-	strokeAlpha, strokeOperator := strings.LastIndex(stream, "/GS064 gs"), strings.Index(stream, "S\\n")
+	fillAlpha, fillOperator := strings.Index(stream, "/GS128 gs"), strings.Index(stream, "f\n")
+	strokeAlpha, strokeOperator := strings.LastIndex(stream, "/GS064 gs"), strings.Index(stream, "S\n")
 	if fillAlpha < 0 || fillOperator <= fillAlpha || strokeAlpha < 0 || strokeOperator <= strokeAlpha {
 		t.Fatalf("PDF must apply independent fill/stroke alpha immediately before each paint: %s", stream)
 	}
