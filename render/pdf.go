@@ -861,7 +861,7 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 			// This writer emits a single, generation-zero object for every
 			// object number. A reference to another generation is therefore
 			// unresolved even when its object number exists in the xref table.
-			if generation != 0 || target <= 0 || target >= len(offsets) || offsets[target] <= 0 || offsets[target] >= xrefOffset {
+			if generation != 0 || target <= 0 || target >= len(offsets) || offsets[target] < 0 || offsets[target] >= xrefOffset {
 				offset := -1
 				if target >= 0 && target < len(offsets) {
 					offset = offsets[target]
