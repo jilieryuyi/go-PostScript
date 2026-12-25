@@ -1,0 +1,185 @@
+// Package graphics implements the device-independent path and graphics state
+// primitives used by PostScript rendering backends.
+package graphics
+
+import (
+	"errors"
+	"image"
+	"image/color"
+	"math"
+	"sort"
+
+	"github.com/jilieryuyi/go-PostScript/raster"
+)
+
+var (
+	ErrNoCurrentPoint = errors.New("graphics: no current point")
+	ErrInvalidNumber = errors.New("graphics: coordinates and widths must be finite")
+	ErrInvalidLineWidth = errors.New("graphics: line width must be positive")
+	ErrNilSurface = errors.New("graphics: nil raster surface")
+)
+
+// Point is a location in device space after the current transform is applied.
+type Point struct { X, Y float64 }
+
+// Matrix is a PostScript affine transform [a b c d tx ty].
+type Matrix struct { A, B, C, D, TX, TY float64 }
+
+// Identity returns the identity transform.
+func Identity() Matrix { return Matrix{A: 1, D: 1} }
+
+// Transform applies the affine transform to a point.
+func (m Matrix) Transform(p Point) Point {
+	return Point{X: m.A*p.X + m.C*p.Y + m.TX, Y: m.B*p.X + m.D*p.Y + m.TY}
+}
+
+// Multiply returns m followed by n in PostScript concat order (m*n).
+func (m Matrix) Multiply(n Matrix) Matrix {
+	return Matrix{
+		A: m.A*n.A + m.C*n.B, B: m.B*n.A + m.D*n.B,
+		C: m.A*n.C + m.C*n.D, D: m.B*n.C + m.D*n.D,
+		TX: m.A*n.TX + m.C*n.TY + m.TX, TY: m.B*n.TX + m.D*n.TY + m.TY,
+	}
+}
+
+// Subpath is an immutable snapshot of one path contour.
+type Subpath struct {
+	Points []Point
+	Closed bool
+}
+
+// State owns the current path, transform, paint colors, and target surface.
+// It is not safe for concurrent mutation.
+type State struct {
+	surface *raster.Surface
+	ctm Matrix
+	path []Subpath
+	current int
+	strokeColor color.RGBA
+	fillColor color.RGBA
+	lineWidth float64
+}
+
+// NewState creates a graphics state bound to a raster surface.
+func NewState(surface *raster.Surface) (*State, error) {
+	if surface == nil || surface.RGBA() == nil { return nil, ErrNilSurface }
+	return &State{surface: surface, ctm: Identity(), current: -1, strokeColor: color.RGBA{A:255}, fillColor: color.RGBA{A:255}, lineWidth: 1}, nil
+}
+
+// Surface returns the target surface.
+func (s *State) Surface() *raster.Surface { if s == nil { return nil }; return s.surface }
+
+// CTM returns the current transformation matrix.
+func (s *State) CTM() Matrix { if s == nil { return Identity() }; return s.ctm }
+
+// SetCTM replaces the current transformation matrix.
+func (s *State) SetCTM(m Matrix) error {
+	if s == nil { return ErrNilSurface }
+	if !finite(m.A,m.B,m.C,m.D,m.TX,m.TY) { return ErrInvalidNumber }
+	s.ctm=m
+	return nil
+}
+
+// ConcatCTM concatenates a transform to the current matrix.
+func (s *State) ConcatCTM(m Matrix) error {
+	if s == nil { return ErrNilSurface }
+	if !finite(m.A,m.B,m.C,m.D,m.TX,m.TY) { return ErrInvalidNumber }
+	s.ctm=s.ctm.Multiply(m)
+	return nil
+}
+
+// SetRGB sets an opaque RGB paint color for subsequent stroke and fill operations.
+func (s *State) SetRGB(r,g,b float64) error {
+	if s == nil { return ErrNilSurface }
+	if !finite(r,g,b) || r<0 || r>1 || g<0 || g>1 || b<0 || b>1 { return ErrInvalidNumber }
+	c:=color.RGBA{R:uint8(math.Round(r*255)),G:uint8(math.Round(g*255)),B:uint8(math.Round(b*255)),A:255}
+	s.strokeColor=c
+	s.fillColor=c
+	return nil
+}
+
+// SetStrokeRGB sets the stroke color independently.
+func (s *State) SetStrokeRGB(r,g,b float64) error {
+	if s==nil { return ErrNilSurface }; c,err:=rgb(r,g,b); if err!=nil{return err}; s.strokeColor=c; return nil
+}
+
+// SetFillRGB sets the fill color independently.
+func (s *State) SetFillRGB(r,g,b float64) error {
+	if s==nil { return ErrNilSurface }; c,err:=rgb(r,g,b); if err!=nil{return err}; s.fillColor=c; return nil
+}
+
+func rgb(r,g,b float64)(color.RGBA,error){if !finite(r,g,b)||r<0||r>1||g<0||g>1||b<0||b>1{return color.RGBA{},ErrInvalidNumber};return color.RGBA{R:uint8(math.Round(r*255)),G:uint8(math.Round(g*255)),B:uint8(math.Round(b*255)),A:255},nil}
+
+// SetLineWidth sets the stroke width in device pixels.
+func (s *State) SetLineWidth(width float64) error {
+	if s==nil{return ErrNilSurface}; if math.IsNaN(width)||math.IsInf(width,0){return ErrInvalidNumber}; if width<=0{return ErrInvalidLineWidth}; s.lineWidth=width; return nil
+}
+
+// NewPath discards the current path.
+func (s *State) NewPath() { if s!=nil { s.path=nil; s.current=-1 } }
+
+// MoveTo starts a new subpath after applying the current transform.
+func (s *State) MoveTo(x,y float64) error {
+	if s==nil{return ErrNilSurface}; if !finite(x,y){return ErrInvalidNumber}
+	p:=s.ctm.Transform(Point{x,y}); if !finite(p.X,p.Y){return ErrInvalidNumber}
+	s.path=append(s.path,Subpath{Points:[]Point{p}}); s.current=len(s.path)-1; return nil
+}
+
+// LineTo appends a segment to the current subpath.
+func (s *State) LineTo(x,y float64) error {
+	if s==nil{return ErrNilSurface}; if !finite(x,y){return ErrInvalidNumber}; if s.current<0||s.current>=len(s.path){return ErrNoCurrentPoint}
+	p:=s.ctm.Transform(Point{x,y}); if !finite(p.X,p.Y){return ErrInvalidNumber}
+	s.path[s.current].Points=append(s.path[s.current].Points,p); return nil
+}
+
+// ClosePath closes the current subpath.
+func (s *State) ClosePath() error {
+	if s==nil{return ErrNilSurface}; if s.current<0||s.current>=len(s.path){return ErrNoCurrentPoint}
+	p:=&s.path[s.current]; if len(p.Points)>1 { p.Closed=true }; return nil
+}
+
+// Path returns a deep copy of the current path for inspection.
+func (s *State) Path() []Subpath {
+	if s==nil{return nil}; out:=make([]Subpath,len(s.path)); for i,p:=range s.path { out[i]=Subpath{Points:append([]Point(nil),p.Points...),Closed:p.Closed} }; return out
+}
+
+// Stroke paints each path segment using integer raster line stepping and clears the path.
+func (s *State) Stroke() error {
+	if s==nil||s.surface==nil||s.surface.RGBA()==nil{return ErrNilSurface}
+	img:=s.surface.RGBA()
+	for _,sub:=range s.path {
+		for i:=1;i<len(sub.Points);i++ { s.drawSegment(img.Bounds(),sub.Points[i-1],sub.Points[i]) }
+		if sub.Closed&&len(sub.Points)>1 { s.drawSegment(img.Bounds(),sub.Points[len(sub.Points)-1],sub.Points[0]) }
+	}
+	s.NewPath(); return nil
+}
+
+func (s *State) drawSegment(bounds image.Rectangle,a,b Point) {
+	if !clipLine(&a,&b,float64(bounds.Min.X),float64(bounds.Min.Y),float64(bounds.Max.X-1),float64(bounds.Max.Y-1)){return}
+	x0,y0:=int(math.Round(a.X)),int(math.Round(a.Y)); x1,y1:=int(math.Round(b.X)),int(math.Round(b.Y))
+	dx:=absInt(x1-x0); sx:=-1; if x0<x1{sx=1}; dy:=-absInt(y1-y0); sy:=-1; if y0<y1{sy=1}; err:=dx+dy
+	radius:=int(math.Ceil(s.lineWidth/2))-1; if radius<0{radius=0}
+	for {
+		for oy:=-radius;oy<=radius;oy++ { for ox:=-radius;ox<=radius;ox++ { if ox*ox+oy*oy<=radius*radius+radius { x,y:=x0+ox,y0+oy; if image.Pt(x,y).In(bounds){img:=s.surface.RGBA();img.SetRGBA(x,y,s.strokeColor)} } } }
+		if x0==x1&&y0==y1{break}; e2:=2*err; if e2>=dy{err+=dy;x0+=sx}; if e2<=dx{err+=dx;y0+=sy}
+	}
+}
+
+func clipLine(a,b *Point,xmin,ymin,xmax,ymax float64)bool{
+	dx,dy:=b.X-a.X,b.Y-a.Y;t0,t1:=0.0,1.0
+	p:=[4]float64{-dx,dx,-dy,dy}; q:=[4]float64{a.X-xmin,xmax-a.X,a.Y-ymin,ymax-a.Y}
+	for i:=0;i<4;i++{if p[i]==0{if q[i]<0{return false};continue};r:=q[i]/p[i];if p[i]<0{if r>t1{return false};if r>t0{t0=r}}else{if r<t0{return false};if r<t1{t1=r}}}
+	orig:=*a;a.X=orig.X+t0*dx;a.Y=orig.Y+t0*dy;b.X=orig.X+t1*dx;b.Y=orig.Y+t1*dy;return true
+}
+
+// Fill paints all closed contours using the even-odd rule and clears the path.
+func (s *State) Fill() error {
+	if s==nil||s.surface==nil||s.surface.RGBA()==nil{return ErrNilSurface}
+	bounds:=s.surface.RGBA().Bounds(); edges:=make([][2]Point,0)
+	for _,sub:=range s.path { if len(sub.Points)<3{continue}; for i:=0;i<len(sub.Points);i++ { if i==len(sub.Points)-1&&!sub.Closed{continue}; a,b:=sub.Points[i],sub.Points[(i+1)%len(sub.Points)]; if a.Y!=b.Y{edges=append(edges,[2]Point{a,b})} } }
+	for y:=bounds.Min.Y;y<bounds.Max.Y;y++ { scan:=float64(y)+0.5; xs:=make([]float64,0,len(edges)); for _,e:=range edges { a,b:=e[0],e[1]; if (a.Y<=scan&&b.Y>scan)||(b.Y<=scan&&a.Y>scan){x:=a.X+(scan-a.Y)*(b.X-a.X)/(b.Y-a.Y);xs=append(xs,x)} }; sort.Float64s(xs); for i:=0;i+1<len(xs);i+=2 { left:=int(math.Ceil(xs[i]-0.5));right:=int(math.Floor(xs[i+1]-0.5));if left<bounds.Min.X{left=bounds.Min.X};if right>=bounds.Max.X{right=bounds.Max.X-1};for x:=left;x<=right;x++{s.surface.RGBA().SetRGBA(x,y,s.fillColor)} } }
+	s.NewPath(); return nil
+}
+
+func finite(values ...float64)bool{for _,v:=range values{if math.IsNaN(v)||math.IsInf(v,0){return false}};return true}
+func absInt(v int)int{if v<0{return -v};return v}
