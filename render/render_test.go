@@ -9344,13 +9344,13 @@ func TestRenderMultiPagePSAcrossBackends(t *testing.T) {
 	// page-to-content reference or paint leaking between page streams.
 	pdfObjectBody := func(number int) string {
 		t.Helper()
-		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
 		start := bytes.Index(pdfOutput.Bytes(), header)
 		if start < 0 {
 			t.Fatalf("PDF object %d is missing", number)
 		}
 		start += len(header)
-		end := bytes.Index(pdfOutput.Bytes()[start:], []byte("\\nendobj"))
+		end := bytes.Index(pdfOutput.Bytes()[start:], []byte("\nendobj"))
 		if end < 0 {
 			t.Fatalf("PDF object %d is unterminated", number)
 		}
@@ -9371,12 +9371,12 @@ func TestRenderMultiPagePSAcrossBackends(t *testing.T) {
 			t.Fatalf("parse PDF page %d content reference: %v", pageObject, scanErr)
 		}
 		stream := pdfObjectBody(contentObject)
-		streamIndex := strings.Index(stream, "\\nstream\\n")
+		streamIndex := strings.Index(stream, "\nstream\n")
 		if streamIndex < 0 {
 			t.Fatalf("PDF content object %d has no stream", contentObject)
 		}
-		stream = stream[streamIndex+len("\\nstream\\n"):]
-		if end := strings.Index(stream, "\\nendstream"); end >= 0 {
+		stream = stream[streamIndex+len("\nstream\n"):]
+		if end := strings.Index(stream, "\nendstream"); end >= 0 {
 			stream = stream[:end]
 		} else {
 			t.Fatalf("PDF content object %d has no endstream", contentObject)
