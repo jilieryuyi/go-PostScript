@@ -1695,3 +1695,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Capture the complete error text for the procedure `put` case if it persists.
 - **Status: TEST HARNESS SETUP MADE EXPLICIT; VALIDATION PENDING.**
 - **Commits:** `331273e6bc312f2089faccb6ff92333b256b02d0`, `432677dad347dc3468d1e9b0000d1d63661575f3`.
+
+
+## Increment 3836 — correct two remaining VM test fixture assumptions (2026-12-25)
+
+- [x] Construct the `abs` minimum-integer test operand as an explicit `int64`; the untyped `math.MinInt64` constant stored in `any` otherwise becomes the platform's default `int`, correctly triggering the production malformed-payload guard instead of the intended overflow path.
+- [x] Supply a writer endpoint when constructing read-write and write-only test files; retain nil writer for read-only mode and preserve `object.NewFile` capability validation.
+- [ ] Run both focused failing subtests and the full suite on the new main HEAD.
+- **Status: TWO TEST FIXTURES CORRECTED; VALIDATION PENDING.**
+- **Commits:** `9db8e41e11271332b5b57e4b0872d4d3384c47cc`, `3edafdcae2636bcf616416aac91a31e518a0facd`.
