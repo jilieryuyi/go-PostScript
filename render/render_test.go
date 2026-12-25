@@ -5,6 +5,8 @@ import (
 	"image"
 	"image/color"
 	"image/png"
+	"fmt"
+	"strings"
 	"testing"
 )
 
@@ -92,4 +94,38 @@ func TestRenderSVGPreservesVectorPaths(t *testing.T) {
 }
 func TestRenderSVGRejectsNilWriter(t *testing.T) {
 	if _, err := RenderSVG([]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n"), nil, Options{}); err == nil { t.Fatal("nil SVG writer accepted") }
+}
+
+func TestRenderPDFProducesNativeVectorPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 10 20 30 40
+1 0 0 setrgbcolor newpath 12 22 moveto 28 22 lineto 28 38 lineto 12 38 lineto closepath fill
+0 0 1 setrgbcolor newpath 12 30 moveto 28 30 lineto stroke
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil { t.Fatal(err) }
+	if info.Format.String() != "EPS" { t.Fatalf("format = %v; want EPS", info.Format) }
+	pdf := output.String()
+	for _, fragment := range []string{"%PDF-1.4", "/Type /Catalog", "/Type /Pages", "/Type /Page", "/MediaBox [0 0 20.000000 20.000000]", "/Length ", "1.000000 0.000000 0.000000 rg", "0.000000 0.000000 1.000000 RG", "f*", " S", "xref", "startxref", "%%EOF"} {
+		if !strings.Contains(pdf, fragment) { t.Errorf("PDF missing %q", fragment) }
+	}
+	if !strings.Contains(pdf, " m\n") || !strings.Contains(pdf, " l\n") { t.Fatal("PDF content does not contain native vector path operators") }
+	if strings.Contains(pdf, "/Subtype /Image") { t.Fatal("PDF unexpectedly embeds a raster image") }
+}
+func TestRenderPDFRejectsNilWriter(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 1 1\n")
+	if _, err := RenderPDF(source, nil, Options{}); err == nil { t.Fatal("nil PDF writer accepted") }
+}
+func TestBuildPDFXrefOffsetsPointToObjects(t *testing.T) {
+	pdf := buildPDF([]byte("0 0 m\nf*\n"), 10, 20)
+	for objectNumber := 1; objectNumber <= 4; objectNumber++ {
+		marker := []byte(fmt.Sprintf("%d 0 obj", objectNumber))
+		if !bytes.Contains(pdf, marker) { t.Fatalf("missing object %d", objectNumber) }
+	}
+	start := bytes.LastIndex(pdf, []byte("startxref\n"))
+	if start < 0 { t.Fatal("missing startxref") }
+	var offset int
+	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\n%d", &offset); err != nil { t.Fatal(err) }
+	if offset < 0 || offset >= len(pdf) || !bytes.HasPrefix(pdf[offset:], []byte("xref\n")) { t.Fatalf("startxref offset %d does not point to xref", offset) }
 }

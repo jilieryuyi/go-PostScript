@@ -15876,3 +15876,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added RenderSVG, emitting native SVG path elements for the implemented path fill/stroke subset; no raster image is embedded as a substitute for vector conversion.
 - Added tests for defensive-copy semantics and end-to-end PS/EPS SVG output with fill/stroke colors.
 - Validation remains pending: this session cannot run gofmt, go test, go vet, or an independent SVG renderer. SVG remains PARTIAL until exact-main tests and visual validation pass.
+
+
+## 2026-12-25 — Increment 3850: native vector PDF output
+- Added RenderPDF and a minimal PDF 1.4 object writer with correct byte offsets, content stream length, xref table, trailer, and startxref.
+- Reused renderWithState and Graphics State paint snapshots; emitted native PDF m/l/h/f*/S operators and RGB colors, mapping device pixels back to original PostScript page-point dimensions.
+- Added integration tests for PDF structure, vector path content, page MediaBox, and nil writer rejection.
+- Validation pending: the user's reported all-tests-passed result predates this increment. This GitHub-only editing session did not execute gofmt, go test, or an independent PDF reader.

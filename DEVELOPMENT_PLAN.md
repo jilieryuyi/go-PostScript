@@ -1840,3 +1840,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused tests, and the full Go suite on this exact revision.
 - [ ] Validate SVG using an independent parser/rasterizer and golden comparisons.
 - **Status: PARTIAL.** SVG paths are implemented in source but are not runtime-verified. Text, images, clipping, curves, and advanced paint remain unsupported.
+
+
+## Increment 3850 — native vector PDF output
+- [x] Add RenderPDF using the shared PS/EPS execution and graphics paint-operation stream.
+- [x] Serialize a one-page PDF 1.4 document with Catalog, Pages, Page, Contents, byte-accurate stream length, xref table, trailer, and startxref.
+- [x] Preserve the original DSC page dimensions in PostScript points and map device-space path coordinates back to page coordinates.
+- [x] Emit native PDF path commands and RGB fill/stroke operators; do not embed a raster page image.
+- [x] Add integration checks for PDF structure, page bounds, vector path operators, and nil writer handling.
+- [ ] Run gofmt, focused tests, full suite, and open/render the PDF with an independent PDF implementation.
+- **Status: PARTIAL.** Native vector paths are serialized for the current moveto/lineto/closepath/fill/stroke subset. Text, images, clipping, curves, transparency, and multi-page output remain unsupported.

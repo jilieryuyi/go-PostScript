@@ -1,0 +1,132 @@
+package render
+
+import (
+	"bytes"
+	"image/color"
+	"fmt"
+	"io"
+
+	"github.com/jilieryuyi/go-PostScript/document"
+	"github.com/jilieryuyi/go-PostScript/graphics"
+)
+
+// RenderPDF writes a single-page PDF using native PDF path operators for the
+// path fill/stroke subset currently represented by graphics.State. Page size
+// is retained in PostScript points; paths are mapped from the renderer's
+// device-space coordinates back into that page coordinate system.
+//
+// Text, image, clipping, curves, transparency groups, and advanced paint
+// operations are not yet represented by this backend.
+func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, error) {
+	if writer == nil {
+		return document.Info{}, fmt.Errorf("render: nil PDF writer")
+	}
+	surface, info, state, err := renderWithState(data, options)
+	if err != nil {
+		return info, err
+	}
+	page, ok := info.PageBounds()
+	if !ok || page.Width() <= 0 || page.Height() <= 0 {
+		return info, ErrMissingPageBounds
+	}
+	pixelBounds := surface.Bounds()
+	if pixelBounds.Empty() {
+		return info, ErrInvalidOptions
+	}
+	content, err := pdfContent(state.Operations(), float64(pixelBounds.Dx()), float64(pixelBounds.Dy()), page.Width(), page.Height())
+	if err != nil {
+		return info, err
+	}
+	pdf := buildPDF(content, page.Width(), page.Height())
+	if _, err := io.Copy(writer, bytes.NewReader(pdf)); err != nil {
+		return info, fmt.Errorf("render: write PDF: %w", err)
+	}
+	return info, nil
+}
+
+func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, error) {
+	if !finite(pixelWidth, pixelHeight, pageWidth, pageHeight) || pixelWidth <= 0 || pixelHeight <= 0 || pageWidth <= 0 || pageHeight <= 0 {
+		return nil, ErrInvalidOptions
+	}
+	scaleX, scaleY := pageWidth/pixelWidth, pageHeight/pixelHeight
+	var content bytes.Buffer
+	for _, operation := range operations {
+		if !operation.Fill && !operation.Stroke {
+			continue
+		}
+		if operation.Fill && operation.Stroke {
+			return nil, fmt.Errorf("render: combined fill and stroke operation is unsupported")
+		}
+		if operation.Stroke && (!finite(operation.LineWidth) || operation.LineWidth < 0) {
+			return nil, ErrInvalidOptions
+		}
+		content.WriteString("q\n")
+		if operation.Fill {
+			writePDFColor(&content, operation.FillColor, "rg")
+		} else {
+			writePDFColor(&content, operation.StrokeColor, "RG")
+			width := operation.LineWidth
+			if width == 0 {
+				width = 1
+			}
+			fmt.Fprintf(&content, "%.6f w\n", width)
+		}
+		for _, subpath := range operation.Path {
+			if len(subpath.Points) == 0 {
+				continue
+			}
+			for _, point := range subpath.Points {
+				if !finite(point.X, point.Y) {
+					return nil, ErrInvalidOptions
+				}
+			}
+			first := subpath.Points[0]
+			fmt.Fprintf(&content, "%.6f %.6f m\n", first.X*scaleX, (pixelHeight-first.Y)*scaleY)
+			for _, point := range subpath.Points[1:] {
+				fmt.Fprintf(&content, "%.6f %.6f l\n", point.X*scaleX, (pixelHeight-point.Y)*scaleY)
+			}
+			if subpath.Closed {
+				content.WriteString("h\n")
+			}
+		}
+		if operation.Fill {
+			content.WriteString("f*\n")
+		} else {
+			content.WriteString("S\n")
+		}
+		content.WriteString("Q\n")
+	}
+	return content.Bytes(), nil
+}
+
+func writePDFColor(output *bytes.Buffer, value color.RGBA, operator string) {
+	fmt.Fprintf(output, "%.6f %.6f %.6f %s\n", float64(value[0])/255, float64(value[1])/255, float64(value[2])/255, operator)
+}
+
+func buildPDF(content []byte, width, height float64) []byte {
+	var output bytes.Buffer
+	output.WriteString("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n")
+	offsets := make([]int, 5)
+	writeObject := func(number int, body []byte) {
+		offsets[number] = output.Len()
+		fmt.Fprintf(&output, "%d 0 obj\n", number)
+		output.Write(body)
+		output.WriteString("\nendobj\n")
+	}
+	writeObject(1, []byte("<< /Type /Catalog /Pages 2 0 R >>"))
+	writeObject(2, []byte("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"))
+	writeObject(3, []byte(fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources << >> /Contents 4 0 R >>", width, height)))
+	var stream bytes.Buffer
+	fmt.Fprintf(&stream, "<< /Length %d >>\nstream\n", len(content))
+	stream.Write(content)
+	stream.WriteString("endstream")
+	writeObject(4, stream.Bytes())
+	xrefOffset := output.Len()
+	output.WriteString("xref\n0 5\n0000000000 65535 f \n")
+	for i := 1; i <= 4; i++ {
+		fmt.Fprintf(&output, "%010d 00000 n \n", offsets[i])
+	}
+	fmt.Fprintf(&output, "trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", xrefOffset)
+	return output.Bytes()
+}
+
