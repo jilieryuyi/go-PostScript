@@ -759,7 +759,7 @@ func validatePDFWrittenObjects(output []byte, offsets []int) error {
 			end = offsets[number+1]
 		}
 		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
-		terminator := []byte("\\nendobj\\n")
+		terminator := []byte("\nendobj\n")
 		if end <= offset || end-offset < len(header)+len(terminator) ||
 			!bytes.Equal(output[offset:offset+len(header)], header) ||
 			!bytes.HasSuffix(output[offset:end], terminator) {
