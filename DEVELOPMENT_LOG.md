@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4122: correct CMap fixture expectation
+
+- User reports one failing test: `TestPDFToUnicodeCMapSequencesChunkAtOneHundredAndSkipInvalidRunes`.
+- Inspection of the fixture formula shows code 0x64 maps to `'A' + (100 mod 26) = 'W'` (U+0057). Actual serializer output `<64> <0057>` is correct; assertion incorrectly expected U+0041.
+- Updated the test expectation from `<64> <0041>` to `<64> <0057>`; production code unchanged.
+- Commit: `1701c7d7c313e6681ae011cb219bf6ec68127cde`.
+- Validation: correction not executed in this environment; focused and full-suite reruns required.
+
 ## 2026-12-26 — Increment 4121: sheared-CTM text positioning across vector backends
 
 - User reports `go test ./... -json -timeout=300s` passes on HEAD `27e4edb0673e5f3ad62ac72a3bf2dacfe1991484`; this verifies Increment 4120, including the 100-entry CMap block boundary and invalid-scalar regression.
