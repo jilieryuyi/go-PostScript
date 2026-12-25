@@ -1,3 +1,10 @@
+## Increment 3981 — restore glyph mappings and close StandardEncoding coverage
+
+- Repair the truncated Unicode map entry introduced during the previous encoding-map update; restore dollar, percent, ampersand, and quoteright mappings.
+- Add the missing florin mapping (U+0192) and exact AFM advance for all twelve Core 14 faces.
+- Add a completeness regression that every defined Adobe StandardEncoding glyph resolves to Unicode.
+- Keep the existing per-face StringWidth and State.Show metric tests as coverage for florin.
+
 ## Increment 3980 — complete remaining StandardEncoding Unicode mappings
 
 - Add Adobe glyph-name Unicode mappings for fraction, quotesingle, guilsinglleft, and guilsinglright.
