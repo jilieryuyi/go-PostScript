@@ -9,6 +9,12 @@
 - Output support status: PNG TODO; JPEG TODO; PDF TODO; SVG TODO. No output format is claimed as supported.
 - Active quality rule: add focused tests alongside features, group tests by module, and report user-run test results separately from independently executed commands. CI ignored.
 
+## Latest user-reported validation — 2026-12-25 (compile failure repaired)
+- User reported `go test ./... -json -timeout=300s` failed during compilation with two mismatched-width comparisons in `vm/coverage_operators_test.go`; zero test cases failed because the package did not compile.
+- Confirmed production state is `uint32` and the LCG mask is `uint64`; changed only the two test assertions to compare against `uint32(randomStateMask)`.
+- Fix committed to `main`: `3da6ea8eb5c73123acaa08958afefe0269955b75`.
+- Awaiting a fresh user-run full-suite result. This repair is not represented as a verified passing build.
+
 ## Latest user-reported validation — 2026-12-25
 - User reports `go test ./... -json -timeout=300s` passed.
 - Accept this as the ordinary Go test suite and registered fuzz seed-corpus checkpoint only.
@@ -1454,3 +1460,11 @@ The initial inventory note overstated the object package production-file count. 
 - **Status:** code and tests committed; not yet run in a Go-enabled environment. Do not claim compile/test success.
 - **Conversion formats:** PNG TODO; JPEG TODO; PDF TODO; SVG TODO. No renderer or converter exists in the current package tree.
 - **Next:** validate the document package and connect document metadata to execution/page setup, then implement the shared graphics model and PNG raster backend.
+
+
+## Increment 3831 — VM random-state test compile failure (2026-12-25)
+- User-reported compile failure: `uint32` execution-context state compared directly with `uint64` `randomStateMask` in two assertions.
+- Inspected `vm/vm.go` and `vm/operator.go`: production field remains uint32; mask remains uint64 for the LCG's uint64 intermediate arithmetic.
+- Changed both test comparisons to `uint32(randomStateMask)`. No production code changed.
+- Commit: `3da6ea8eb5c73123acaa08958afefe0269955b75`.
+- Tests not run in this environment. Awaiting the user's rerun of `go test ./... -json -timeout=300s`.
