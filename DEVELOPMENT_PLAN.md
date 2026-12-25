@@ -3089,3 +3089,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Follow each PDF Page → Font → ToUnicode object reference chain. Assert independent font objects, the correct per-page BaseFont and Encoding Differences, exact Unicode mappings (U+2019 versus U+00C1), distinct CMap streams, and text-show operators in both page content streams.
 - **Validation:** the user's passing test report applies to the preceding HEAD `6b9e5b3`; this new end-to-end test has not yet been run. No local Go test, gofmt, or vet result is claimed.
 - **Next:** exercise multiple encoding changes and repeated font resource names within the same page, then validate generated PDFs with an independent parser/renderer.
+
+
+## Increment 3974 — multiple font encoding variants within one PDF page
+
+- User reports `go test ./... -json -timeout=300s` passed on Increment 3973 HEAD `328710f`.
+- Add an end-to-end one-page PostScript regression that selects Helvetica with code 65 mapped to `quoteright`, shows the character, then selects Helvetica again with code 65 mapped to `Aacute` and shows the same byte.
+- Verify the single page exposes two distinct font resources and indirect font objects, each preserving its own Differences array and ToUnicode stream (U+2019 versus U+00C1). Also verify the page content selects both resources for their respective text-show operations.
+- This specifically covers resource-key separation and per-show encoding snapshots when a font's Encoding changes more than once without a page boundary.
+- **Validation:** the reported passing suite applies to preceding HEAD `328710f`. The new regression has been committed after that run and requires a fresh exact-HEAD run. No local Go test, gofmt, or vet result is claimed.
+- **Next:** validate font resource behavior when encodings are changed and later restored, and verify emitted PDFs with an independent parser/renderer.
