@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4100: reject duplicate page resource names
+
+- Added validation that rejects duplicate font names, duplicate alpha-derived ExtGState names, and duplicate image names in each page's resource slices.
+- Font names now use the same PDF resource-name validation as image names before they are accepted as dictionary keys.
+- Added regression cases for duplicate names in all three page resource categories.
+- Commits: 5a5ffb6dc39b4929b292f24a70dd3a238f239237 (validator), 95c41de21847a30122923de4d0970f5edd53deae (tests), 528e76acf7468d14f0aa321be97d8497641f85a6 (font-name validation).
+- Validation pending: gofmt, focused PDF resource validation tests, and go test ./... -json -timeout=300s on this exact revision.
+
 ## 2026-12-26 — Increment 4099: reject ambiguous PDF stream length entries
 
 - Hardened PDF stream validation to reject multiple executable `/Length` keys rather than accepting the first match.
