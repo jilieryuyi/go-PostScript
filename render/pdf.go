@@ -644,10 +644,10 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			searchFrom = candidate + 1
 		}
 		// /Length is a dictionary key, not a free-form marker. Multiple
-			// executable occurrences make the stream dictionary ambiguous.
-			if lengthCount != 1 {
-				return ErrInvalidOptions
-			}
+		// executable occurrences make the stream dictionary ambiguous.
+		if lengthCount != 1 {
+			return ErrInvalidOptions
+		}
 		streamMarker := []byte("\nstream\n")
 		streamIndex := -1
 		for searchFrom := 0; searchFrom <= len(body)-len(streamMarker); {
@@ -670,12 +670,12 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return ErrInvalidOptions
 		}
 		// This writer emits direct integer lengths. Do not accept an
-			// indirect-reference tail or another non-key token as part of
-			// the value; the next dictionary token must begin another key
-			// or close the dictionary.
-			if len(lengthFields) > 1 && !strings.HasPrefix(lengthFields[1], "/") && lengthFields[1] != ">>" {
-				return ErrInvalidOptions
-			}
+		// indirect-reference tail or another non-key token as part of
+		// the value; the next dictionary token must begin another key
+		// or close the dictionary.
+		if len(lengthFields) > 1 && !strings.HasPrefix(lengthFields[1], "/") && lengthFields[1] != ">>" {
+			return ErrInvalidOptions
+		}
 		declared, err := strconv.Atoi(lengthFields[0])
 		if err != nil || declared < 0 {
 			return ErrInvalidOptions
