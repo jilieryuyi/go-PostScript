@@ -767,3 +767,17 @@ The initial inventory note overstated the object package production-file count. 
 - **Status: REQUESTED COMMAND ATTEMPTED / NOT PASSED — NO LOCAL CHECKOUT OR MODULE ROOT.** No test success is claimed; CI ignored.
 
 
+## Increment 3749 — current-main reconciliation and coverage execution blocker (2026-12-25)
+
+- [x] Reconciled live `main` HEAD: `e8f5a393b9f6ad479e820e8411a97a0728ab9f58`.
+- [x] Audited the complete recursive Git tree for this revision (`truncated=false`) and confirmed the four core language packages: `lexer`, `object`, `parser`, and `vm`.
+- [x] Confirmed the established seven test files remain in place: one Lexer, two Object, one Parser, and three VM test files. Preserve this layout; add tests only to these files.
+- [x] Re-read the committed `coverage.sh`: it runs the uncached full suite, then independently requires exactly `100.0%` statement coverage for each of the four core packages and reports uncovered source blocks on failure.
+- [x] Attempted a fresh shallow clone of `main` to enable local execution; the environment failed to resolve `github.com` (`Could not resolve host`). The GitHub integration supports repository/file operations but no remote shell or Go runner.
+- [x] Kept CI/workflow results entirely out of the assessment, as requested.
+- [ ] Obtain an executable checkout of this exact `main` revision and run `go test ./... -json -timeout=300s` from the repository root.
+- [ ] Run `./coverage.sh`; record measured Lexer/Object/Parser/VM percentages and uncovered source blocks. Do not infer coverage from test counts or suite success.
+- [ ] Add only profile-driven cases to the existing seven test files until every core package reaches exactly `100.0%`.
+- [ ] After all four coverage gates pass, run the six sequential Tier-1 fuzz campaigns in `fuzz-tier1.sh` on one clean, pinned `main` revision.
+- **Status: MAIN BASELINE AND TEST ORGANIZATION RECONCILED / COVERAGE EXECUTION BLOCKED BY GITHUB DNS / NO COVERAGE OR FUZZ RESULTS CLAIMED.** No production or test source changes in this increment. CI ignored.
+
