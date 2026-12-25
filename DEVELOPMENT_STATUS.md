@@ -904,3 +904,10 @@ The initial inventory note overstated the object package production-file count. 
 - Go 1.23.2 is installed, but the execution container has no repository checkout or module root; a fresh GitHub remote lookup fails because `github.com` DNS cannot resolve.
 - The 100.0% coverage gate for Lexer/Object/Parser/VM remains unmeasured; six Tier-1 fuzz campaigns remain unrun.
 - Preserve the existing seven test files; no speculative source/test changes. Next action is to obtain a runnable main checkout, run the full suite and `./coverage.sh`, then add only profile-driven tests before fuzzing. CI ignored.
+
+
+## Increment 3767 — local test command execution preflight
+- Invoked `go test ./... -json -timeout=300s` from the available container; Go exited before package discovery because `/` is not within a module (`go.mod` and repository checkout are absent).
+- This is an environment/module-root blocker, not a project test failure. The user's all-tests-passed report remains user-reported evidence only.
+- Go 1.23.2 is installed. The current runtime still has no executable repository checkout; 100% coverage for Lexer/Object/Parser/VM remains unmeasured and six Tier-1 fuzz campaigns remain unrun.
+- Next: mount current `main`, execute the full suite from its module root and `./coverage.sh`, then close measured gaps in the existing seven test files. CI ignored.
