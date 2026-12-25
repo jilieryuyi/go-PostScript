@@ -1,3 +1,12 @@
+## Increment 4153 — exercise mixed vector, text, and image pages across all backends
+
+- The user reports the complete `go test ./... -json -timeout=300s` suite passes after Increment 4152; mark that diagnostic integration regression VERIFIED.
+- Added a two-page source program that changes vector paint color, Core 14 font, glyph content, and embedded image samples across a `showpage` boundary.
+- Added one integrated regression through PNG pages, JPEG pages, SVG pages, and vector PDF. Raster encoders must produce two decodable 10×10 outputs; SVG must preserve page-local vector/text/image content and valid XML; PDF must preserve each page's own paint, glyph text, font resource, and image XObject reference without cross-page content leakage.
+- This complements existing isolated font/image resource tests by validating mixed content ordering and page isolation in the same document.
+- Validation: source and test changes committed; Go tests and gofmt are not executable in this GitHub-only editing session. Run gofmt, this focused test, then the full suite.
+- Next: use failures to correct backend page-resource/event ordering; after verification, extend mixed-content coverage to alpha-bearing image reuse and shared font resources across pages.
+
 ## Increment 4152 — reproduce Dore Tree dictionary lifetime through the render parser
 
 - Corrected the existing render regression: despite its name, it previously defined the save token in the current user dictionary and never called `cleardictstack`.
