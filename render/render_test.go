@@ -7782,7 +7782,7 @@ func TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics(t *testing.T) {
 	base := pdfFontResource{BaseFont: "Helvetica", ToUnicode: []byte("begincmap\nA\nendcmap")}
 	encodingA := base
 	encodingA.EncodingSet = true
-	encodingA.Encoding[65] = "A"
+	encodingA.Encoding[65] = "A.alt"
 	encodingB := encodingA
 	encodingB.Encoding[65] = "B"
 	otherBase := base
@@ -7847,8 +7847,8 @@ func TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics(t *testing.T) {
 			if got := strings.Count(string(pdf), "/Type /Font"); got != wantDefinitions {
 				t.Fatalf("font object definitions = %d; want %d", got, wantDefinitions)
 			}
-			if test.first.EncodingSet && bytes.Contains(pdf, []byte("/Differences [ 65 /A ]")) {
-				if !bytes.Contains(pdf, []byte("/Differences [ 65 /A ] >> /ToUnicode")) {
+			if test.first.EncodingSet && bytes.Contains(pdf, []byte("/Differences [ 65 /A.alt ]")) {
+				if !bytes.Contains(pdf, []byte("/Differences [ 65 /A.alt ] >> /ToUnicode")) {
 					t.Fatal("first font's /Encoding dictionary was not closed before its sibling /ToUnicode key")
 				}
 			}
