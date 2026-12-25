@@ -902,6 +902,22 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 			maskObject.WriteString("\nendstream")
 			writeObject(page.maskObject, maskObject.Bytes())
 		}
+
+		// The serialized PDF now owns the compressed image and mask bytes.
+		// Drop the much larger uncompressed samples page by page instead of
+		// retaining every page's RGB/alpha buffers until the entire document
+		// has been assembled. The resource validator only needs to know
+		// whether a soft mask exists, not retain its sample payload.
+		pages[index].rgb = nil
+		pages[index].alpha = nil
+		page.rgb = nil
+		page.alpha = nil
+		resources[index].images[0].RGB = nil
+		if page.maskObject != 0 {
+			resources[index].images[0].Alpha = []byte{0}
+		} else {
+			resources[index].images[0].Alpha = nil
+		}
 	}
 	if err := validatePDFWrittenObjects(output.Bytes(), offsets); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
