@@ -1015,3 +1015,11 @@ The initial inventory note overstated the object package production-file count. 
 - Keep tests consolidated in the existing seven files. No Go source or test files changed.
 - Next: obtain the four profiles / full output from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`, then close only measured zero-count blocks. Fuzz remains gated on 100.0% coverage for all four packages.
 - **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ NOT MEASURED OR RUN HERE. CI ignored.**
+
+
+## Increment 3780 — correct total coverage percentage parsing (2026-12-25)
+- Fixed `coverage.sh`: aggregate `go tool cover -func` output uses `total: NN.N%`, so the percentage is read from field 2 rather than field 3.
+- The exact 100.0% thresholds, full-suite gate, retained-profile option, and independent diagnostics for all four packages are unchanged.
+- The user's `go test ./... -json -timeout=300s` all-pass result is user-reported. No local repository checkout is available here, so `sh -n`, the Go test command, and coverage execution were not independently run.
+- Next: validate the corrected script in a runnable checkout, obtain four profiles, and add tests only for measured uncovered blocks in the existing seven test files.
+- **Status: parser defect fixed in main; actual coverage percentages remain unmeasured. CI ignored.**
