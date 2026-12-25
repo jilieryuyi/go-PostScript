@@ -1864,8 +1864,10 @@ func TestShowUsesRestoredCTMAfterNestedGraphicsStateRestore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if math.Abs(position.X-31.68) > 1e-9 || math.Abs(position.Y-23.335) > 1e-9 {
-		t.Fatalf("final text position = %+v; want (31.68,23.335)", position)
+	// Helvetica's C glyph advances 722/1000 em, unlike A and B.
+	// The final cursor therefore ends at 25.01 + 7.22 = 32.23.
+	if math.Abs(position.X-32.23) > 1e-9 || math.Abs(position.Y-23.335) > 1e-9 {
+		t.Fatalf("final text position = %+v; want (32.23,23.335)", position)
 	}
 	if got := state.GraphicsStateDepth(); got != 0 {
 		t.Fatalf("graphics state depth = %d; want 0", got)
