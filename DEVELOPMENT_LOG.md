@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 3983: repair graphics encoding source corruption
+
+- Fixed the user-reported graphics package compile failure by removing duplicated orphaned Unicode glyph map and function fragments from graphics/encoding.go.
+- Preserved the first complete implementation and the quoteright/quotesingle mappings; quoteright now uses a direct Unicode rune literal to avoid escape ambiguity.
+- The repaired file contains one glyph-name map, one sequence resolver, one scalar resolver, and one StandardEncoding comparator.
+- Commit: 501cf19cd53aca50b3c82c90042b9b1976bbf22a.
+- Tests not executed in the GitHub editing environment; user should run gofmt, graphics tests, and the full suite before treating this repair as verified.
+
 ## 2026-12-26 — Increment 3982: PDF multi-scalar ToUnicode aggregation regression
 
 - Added an end-to-end EPS-to-PDF regression for two separately painted text runs sharing one custom Helvetica Encoding: uni00650301 (combining sequence U+0065 U+0301) and uniD83DDE00 (supplementary U+1F600).
