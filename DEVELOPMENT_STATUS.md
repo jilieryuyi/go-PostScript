@@ -905,3 +905,11 @@
 - Added a multi-page PDF serializer that assigns unique page, content, font, Unicode CMap, image, and soft-mask objects; each page has its own resource dictionary and the document has a complete xref table.
 - Updated integration coverage to assert red and blue vector paints remain on their respective pages and no full-page raster image XObjects are emitted for vector-only input.
 - User-reported full-suite pass applies to the preceding revision; current implementation awaits CI.
+
+
+## Increment 3969 — PDF image resource reference regression (2026-12-25)
+
+- Fixed the failing grayscale EPS integration test: it previously required the PDF page dictionary to contain the stale literal `/XObject << /Im1 5 0 R >>`. Current PDF allocation correctly reserves object 5 for the alpha ExtGState and places the RGB image at object 6.
+- The test now extracts the indirect object number from the `/Im1` resource reference and checks that the reference resolves to the image object's header, then continues decoding the Flate stream and checking exact RGB samples.
+- No production PDF code changed; the emitted resource dictionary and image stream shown in the failure were internally consistent.
+- **Validation:** committed test correction only. Go tests, gofmt, and vet were not executable through the GitHub API editing environment; exact-HEAD runtime validation is pending. Do not claim the full suite passes until rerun locally.
