@@ -2568,3 +2568,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, the focused asymmetric image test, all render tests, and `go test ./... -json -timeout=300s` on the updated `main`.
 - **Status: TEST ASSERTION FIX COMMITTED / RUNTIME VALIDATION PENDING.** The reported failure was a brittle textual expectation, not a numeric transform mismatch.
 - **Next:** after the focused regression passes, continue PDF transparent-image soft-mask (SMask) support.
+
+
+## Increment 3918 — PDF image soft masks (SMask)
+
+- [x] Preserve per-pixel alpha while extracting PDF image samples; store unassociated RGB samples separately from alpha.
+- [x] Emit an 8-bit DeviceGray image XObject for alpha and reference it from the RGB image XObject through `/SMask`.
+- [x] Allocate distinct object numbers for image and soft-mask resources; keep page XObject references, object offsets, xref entries, and trailer size consistent.
+- [x] Extend the imagemask polarity integration test to decode and verify PDF soft-mask samples for both polarity values.
+- [ ] Add coverage for mixed opaque/transparent images in one PDF and partial-alpha color preservation; run focused PDF/image tests, all render tests, and `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTATION AND STRUCTURAL REGRESSION COMMITTED / RUNTIME VALIDATION PENDING.** No Go test pass is claimed in this session.
+- **Next:** validate with a PDF rasterizer and broaden PDF image alpha tests; then implement procedure-backed image sources.
