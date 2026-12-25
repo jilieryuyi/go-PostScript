@@ -4485,3 +4485,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: the user-provided failure is the pre-fix result. This environment cannot execute Go tests or gofmt; the fix is verified by inspecting the updated test source, but the focused and full suites must be rerun.
 - Next: rerun the reported failing test and full suite; if green, continue memory benchmarks and inspect the raster PDF serialization lifetime.
 
+## Increment 4083 — fix raster PDF resource variable shadowing
+
+- User-reported package compile error identified a lexical-scope collision: the per-page resource dictionary string was declared as `resources`, shadowing the outer `[]pdfVectorPageResources` slice. The subsequent sample-release code then attempted `.images` on a string byte.
+- Renamed the inner string to `pageResourceDictionary`; the outer `resources` slice remains available for per-page validation metadata cleanup. PDF dictionary contents and resource names are unchanged.
+- Commit: `6417fe6` (`fix(render): avoid shadowing raster PDF resources`).
+- Validation: source inspection confirms the conflicting declaration is gone and the later `resources[index].images[0]` references now resolve to the outer slice. This environment cannot run Go or gofmt; compile and full tests remain to be rerun.
+- Next: rerun `go test ./... -json -timeout=300s`; after a clean build, add allocation benchmarks for multi-page raster PDF conversion and continue auditing stream-buffer lifetimes.
+
