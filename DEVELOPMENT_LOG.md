@@ -1,3 +1,9 @@
+## 2026-12-26 — Increment 4102 token lookup hardening
+
+- Resource dictionary/category lookup now finds the first executable key token rather than trusting the first raw byte substring, so an earlier fake key in a literal string does not mask the real dictionary key.
+- Added a valid-page regression with a fake `/Font` key inside a literal string.
+- Commits: `ef7ed5f5c356d6cbb7fd3cec8ebba9c87b520a1b` (token lookup), `2d70af09bf8b747590e077ee88259cda93f9ffd5` (regression).
+
 ## 2026-12-26 — Increment 4102 scope hardening
 
 - Resource-category extraction now first isolates the page's `/Resources` dictionary, then reads `/Font`, `/ExtGState`, and `/XObject` only from that scope.
