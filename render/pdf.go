@@ -230,6 +230,25 @@ func validatePDFWrittenObjects(output []byte, offsets []int) error {
 	}
 	return nil
 }
+func validatePDFCrossReference(output []byte, offsets []int, xrefOffset int) error {
+	if len(offsets) < 4 || xrefOffset < 0 || xrefOffset >= len(output) {
+		return ErrInvalidOptions
+	}
+	var expected bytes.Buffer
+	fmt.Fprintf(&expected, "xref\n0 %d\n0000000000 65535 f \n", len(offsets))
+	for number := 1; number < len(offsets); number++ {
+		offset := offsets[number]
+		if offset < 0 || offset > 9999999999 {
+			return ErrInvalidOptions
+		}
+		fmt.Fprintf(&expected, "%010d 00000 n \n", offset)
+	}
+	fmt.Fprintf(&expected, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(offsets), xrefOffset)
+	if !bytes.Equal(output[xrefOffset:], expected.Bytes()) {
+		return ErrInvalidOptions
+	}
+	return nil
+}
 func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, error) {
 	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 {
 		return nil, ErrInvalidOptions
@@ -397,6 +416,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number])
 	}
 	fmt.Fprintf(&output, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", objectCount+1, xrefOffset)
+	if err := validatePDFCrossReference(output.Bytes(), offsets, xrefOffset); err != nil {
+		return nil, fmt.Errorf("render: invalid PDF cross-reference table: %w", err)
+	}
 	return output.Bytes(), nil
 }
 
