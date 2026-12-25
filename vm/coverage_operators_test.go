@@ -192,13 +192,13 @@ func TestVMNumericBooleanBitwiseAndRandomOperatorBranches(t *testing.T) {
 		if err := operatorSRand(context); err != nil {
 			t.Fatal(err)
 		}
-		if context.randomState != randomStateMask {
+		if context.randomState != uint32(randomStateMask) {
 			t.Fatalf("srand(-1) state = %d; want %d", context.randomState, randomStateMask)
 		}
 		if err := operatorRand(context); err != nil {
 			t.Fatal(err)
 		}
-		if context.randomState == randomStateMask {
+		if context.randomState == uint32(randomStateMask) {
 			t.Fatal("rand did not advance state")
 		}
 		overflow, _ := NewExecutionContext(1, 4, 20)
