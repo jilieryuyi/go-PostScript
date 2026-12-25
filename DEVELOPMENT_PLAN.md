@@ -4872,3 +4872,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation limitation: this GitHub API editing session cannot run `gofmt`, `go test`, or `go vet`. The file structure and recovered content were inspected through GitHub; the user must rerun `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` in a Go-enabled checkout. Do not treat this as a verified test pass until that command succeeds.
 - Next: obtain the full-suite result. If it passes, continue the PDF resource validation work from the restored complete test suite; if it fails, fix the first actual compiler/test failure without replacing the test file wholesale.
 
+## Increment 4089 — verify the repeated package-declaration failure against main
+
+- Rechecked the live `main` branch after the repeated report. The remote `render/render_test.go` starts with `package render` followed by a complete import block and the restored full test suite; its blob is no longer the truncated 97-line fragment.
+- This confirms the repeated diagnostic is not present in the current GitHub `main` tree. The most likely explanation is that the test command is running against a stale local checkout, a different worktree, or a file modified locally after the restoration commit. Do not keep rewriting the already-correct remote file to chase a local checkout discrepancy.
+- Normalized the restored test file's import ordering/indentation in commit `a1f086cf0c8f030a394fe0c44c5dc837d8fa90de` so the newest `main` revision is unambiguous and gofmt-clean in that block.
+- Verification limitation remains: no Go execution environment is attached to this GitHub editing session, so no local `go test` result is claimed.
+- Required checkout synchronization: in the failing checkout, run `git fetch origin`, `git switch main`, `git pull --ff-only origin main`, then verify `git rev-parse HEAD` and `head -n 5 render/render_test.go`. The first line must be `package render`. If it still prints `func TestValidatePDFResourceObjectTypes`, the command is not using the current `main` worktree; check `git status --short`, `git worktree list`, and the actual working directory before changing code.
+- Next: once the synchronized checkout confirms the package declaration, rerun the full suite and address the first new compiler or test failure. Do not classify the package error as fixed in the user's environment until that rerun succeeds.
+
