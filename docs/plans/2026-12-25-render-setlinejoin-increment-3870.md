@@ -14,7 +14,7 @@ Implement the Level 1 PostScript `setlinejoin` graphics-state parameter:
 
 - Persist line join in graphics state, save/restore snapshots, and paint-operation records.
 - Rasterize outer join wedges for bevel and miter joins; use a disk for round joins.
-- Apply the default miter limit of 10 and fall back to bevel when the computed miter exceeds it.
+- Apply the default miter limit of 10 and fall back to bevel when the computed miter exceeds it. Bound offscreen join geometry before converting raster bounds to integers.
 - Register `setlinejoin` in the VM with integer-only operand validation, range checks, and operand preservation on failure.
 - Serialize SVG `stroke-linejoin` and PDF `j`.
 
