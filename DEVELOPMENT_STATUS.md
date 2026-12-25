@@ -448,3 +448,11 @@
 - Added VM-level fixtures for packed 1-, 2-, and 4-bit RGB samples, plus a two-row 1-bit fixture that verifies per-scanline byte padding. The assertions check red/green output and successful operand consumption.
 - **Validation baseline:** the user reported `go test ./... -json -timeout=300s` passed on the revision before Increment 3920. The new implementation and test have not yet been run; gofmt, focused tests, and the full suite remain pending.
 - **Next:** cover 2-bit/4-bit RGB decoding and multi-row byte padding, then design procedure-backed data source support around the interpreter execution stack.
+
+
+## Increment 3921 — packed RGB sample-depth and row-padding regressions (2026-12-25)
+
+- Expanded the `colorimage` VM table tests with intermediate channel samples: 2-bit values map to 170/85 and 4-bit values map to 136/68. This checks bit-depth scaling, not merely binary black/white extremes.
+- Added 2-bit and 4-bit two-row fixtures to verify that packed samples are byte-aligned independently on every scanline.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed on the preceding Increment 3920 revision. The newly added 3921 test cases have not yet been run; gofmt and runtime validation remain pending.
+- **Next:** design procedure-backed image data sources as execution-stack continuations that preserve interpreter step limits, operand-stack atomicity, and PostScript error semantics.
