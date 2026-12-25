@@ -1,3 +1,12 @@
+## Increment 4034 — scale-relative cubic arc-length integration (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the preceding main revision, including Increment 4033's tiny native cubic regression.
+- Further inspection found the adaptive Simpson integrator used `1e-8 * max(1, length)` as its absolute/relative stopping threshold. For geometrically tiny but curved cubics, this permits stopping after the first coarse estimate because the entire curve length is below 1e-8, making dash placement scale-dependent.
+- Changed the convergence threshold to be relative to the estimated interval length, with the smallest positive float as a nonzero floor.
+- Added `TestDashMetricCubicLengthIsScaleInvariant`, comparing a curved cubic with a uniformly scaled copy at 1e-10 size.
+- Integration fix: `4476ac537a9aeca80938b1669f512aba688ca965`; regression: `88828716bb27118900340fa55dd6f8f4b99c6375`.
+- Validation pending for Increment 4034. Run gofmt, the scale-invariance test, Increment 4033's tiny-cubic test, and the full suite on latest main. The user's reported pass predates this change.
+
 ## Increment 4033 — preserve tiny native cubic dash geometry (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the preceding main revision, including the Increment 4032 native-cubic zero-gap regression.
