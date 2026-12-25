@@ -1530,3 +1530,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added an explicit pre-multiplication int64 overflow guard and a regression test for extreme dimensions. Commits: a7be3de49949a2c91296d2470719a2810335035e, 46a4b3bdd1e442bfbbfc38828dc588cc0455445c, dbaf8a0ec3b37d6544d053b3a72c310614761685, 3ebf5fd9e9aaf489c594a1a328a3c60c22b3950e, 6d2bd7ad678aa2d93c666965da0984ac97db5fa5.
 - Validation: Go commands cannot be run through the current GitHub source/API session. gofmt, focused tests, full suite, and go vet remain pending; do not infer pass from the user's prior report.
 - Format status: PNG encoder primitive PARTIAL; JPEG encoder primitive PARTIAL; PS/EPS-to-PNG and PS/EPS-to-JPEG TODO; PDF TODO; SVG TODO. No PostScript graphics execution or actual document rendering is wired yet.
+
+
+## Increment 3839 — compile failure repair
+- User reported document package compilation errors: missing return in Box.Width and undefined RasterSize.
+- Rechecked main and found the reported source shape no longer present in the fetched snapshot; nevertheless separated RasterSize into document/raster_size.go and removed its inline declaration from document/document.go to make the type declaration unambiguous and independently maintained.
+- Commits: 8526229a1b3f387dddc632e44eed5ba408ff5ad3, 2740bcaea6bc3fab8fd1968d383f6f04fc58c709.
+- Validation: no local Go execution is available through this GitHub API session. User must rerun the full suite on latest main. Build status remains UNVERIFIED until that result is received.
+- Next: inspect VM operator registration/execution contracts and design the graphics-state bridge without changing unrelated language behavior.
