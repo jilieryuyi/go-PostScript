@@ -9,7 +9,7 @@ import (
 )
 
 func TestRenderEPSFilledRectangle(t *testing.T) {
-	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 10 20 30 40\nnewpath 10 20 moveto 30 20 lineto 30 40 lineto 10 40 lineto closepath 1 0 0 setrgbcolor fill\n%%EOF\n")
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 10 20 30 40\nnewpath 11 21 moveto 29 21 lineto 29 39 lineto 11 39 lineto closepath 1 0 0 setrgbcolor fill\n%%EOF\n")
 	surface,info,err:=Render(source,Options{})
 	if err!=nil{t.Fatal(err)}
 	if info.Format.String()!="EPS"{t.Fatalf("format = %v; want EPS",info.Format)}
@@ -39,7 +39,10 @@ func TestRenderRejectsMissingBoundsAndInvalidOptions(t *testing.T) {
 }
 
 func TestRenderMapsPostScriptYAxisToRasterCoordinates(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\nnewpath 0 0 moveto 10 0 lineto 10 5 lineto 0 5 lineto closepath 0 1 0 setrgbcolor fill\n")
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 10 10
+newpath 1 1 moveto 9 1 lineto 9 5 lineto 1 5 lineto closepath 0 1 0 setrgbcolor fill
+`)
 	surface, _, err := Render(source, Options{})
 	if err != nil {
 		t.Fatal(err)
