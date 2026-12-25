@@ -1,3 +1,12 @@
+## Increment 4090 — batch PDF image-resource digesting by scanline
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4089.
+- Optimized pdfImagePixelsDigestWithColorSpace: instead of issuing two hash.Hash.Write calls for every pixel, it now converts pixels into reusable RGB and alpha scanline buffers and hashes each row in two writes. Scratch memory is bounded by image width; it does not materialize full-image sample arrays.
+- Preserved color.NRGBAModel conversion, image-bounds traversal, alpha-presence detection, RGB/alpha digest composition, and color-space separation. The existing validPDFRGBAPixelBuffer guard bounds width arithmetic and validates stride/backing storage before row allocation and traversal.
+- Added TestPDFImagePixelsDigestMatchesSerializedSamplesWithPaddedStride to verify digest equivalence for non-zero image origins, padded row strides, opaque and translucent pixels, and transparent pixels.
+- Validation: source and test committed to main and re-read. The user's full-suite pass applies to Increment 4089 before this optimization; this environment cannot run gofmt or Go tests. Run gofmt -w render/pdf.go render/render_test.go, focused PDF image digest tests, then go test ./... -json -timeout=300s. No measured speedup is claimed without benchmark execution.
+- Next: inspect PDF image sample extraction for opportunities to combine digesting and serialization when resource deduplication misses, while avoiding allocation of alpha data for opaque images and preserving exact unpremultiplication semantics.
+
 ## Increment 4089 — remove staging buffers from the legacy single-page PDF writer
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4088.
