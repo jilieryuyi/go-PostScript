@@ -2220,3 +2220,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Keep the implementation unchanged; the reported `bound[0]=1` is correct for the test's operation order.
 - [ ] Run gofmt, `go test ./vm -run PathBBox -count=1`, and `go test ./... -json -timeout=300s` on synchronized main.
 - **Status: TEST EXPECTATION CORRECTED / RUNTIME VALIDATION PENDING.**
+
+
+## Increment 3886 — device-independent font selection foundation
+
+- [x] Add an immutable graphics-layer font value carrying the PostScript FontMatrix.
+- [x] Validate font names, finite matrix components, and invertible FontMatrix values.
+- [x] Implement non-mutating scalefont-style matrix scaling, rejecting zero and non-finite scale factors.
+- [x] Include the selected font in graphics-state save/restore semantics.
+- [x] Add grouped tests for matrix validation/scaling and font save/restore.
+- [ ] Run gofmt, go test ./graphics -run 'Font|GraphicsStateSavesAndRestoresSelectedFont' -count=1, and go test ./... -json -timeout=300s.
+- [ ] Integrate findfont, scalefont, and setfont with PostScript dictionaries and the VM.
+- [ ] Add show/stringwidth metrics and shared text-run recording, then connect raster, SVG, and PDF output.
+- **Status: GRAPHICS FONT MODEL IMPLEMENTED / VM AND BACKEND INTEGRATION PENDING / RUNTIME VALIDATION PENDING.**
