@@ -994,3 +994,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Reach exactly 100.0% statement coverage in Lexer/Object/Parser/VM using measured profiles and the existing seven test files.
 - [ ] Run six Tier-1 fuzz campaigns after coverage closure.
 - **Status: USER-REPORTED TEST PASS; LOCAL REPRODUCTION BLOCKED BEFORE PACKAGE DISCOVERY; COVERAGE / FUZZ UNMEASURED.** No source/test changes. CI ignored.
+
+
+## Increment 3770 — repository inventory and test execution retry (2026-12-25)
+- [x] Inspected the live recursive Git tree for `main`: 2,920 entries, 18 Go files, with the established compact module test layout intact.
+- [x] Read the current `go.mod` (module declaration only; Go 1.22) and `coverage.sh`; the script independently enforces 100.0% statement coverage for Lexer/Object/Parser/VM after an uncached full-suite run.
+- [x] Retried `go test ./... -json -timeout=300s` in the execution container. It exits before package discovery because cwd is `/` and there is no checkout / `go.mod`; `git ls-remote` also still fails because `github.com` DNS cannot resolve.
+- [x] Recorded the user's report that the full test command passes; this remains user-reported, not independently reproduced.
+- [ ] Obtain a runnable checkout of current main; execute full tests and `./coverage.sh` from module root, preserving four coverprofiles.
+- [ ] Add profile-driven tests to existing files until all four core packages reach exactly 100.0%.
+- [ ] Execute six Tier-1 fuzz campaigns after coverage closure.
+- **Status: USER-REPORTED FULL-SUITE PASS; LOCAL EXECUTION BLOCKED BY MISSING CHECKOUT / DNS; COVERAGE AND FUZZ UNMEASURED.** No source/test edits. CI ignored.
