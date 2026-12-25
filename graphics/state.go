@@ -1339,11 +1339,15 @@ func dashNativeSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm 
 	}
 	consume:=func(length float64, emit func(float64,float64)){
 		position:=0.0
+		positionCompensation:=0.0
 		for position<length {
 			advanceZero()
 			step:=math.Min(remaining,length-position)
 			if step<=0 { return }
-			nextPosition:=position+step
+			adjustedStep:=step-positionCompensation
+			nextPosition:=position+adjustedStep
+			positionCompensation=(nextPosition-position)-adjustedStep
+			if nextPosition>length { nextPosition=length; positionCompensation=0 }
 			if nextPosition<=position { return }
 			if index%2==0 { emit(position/length,nextPosition/length) } else { flush() }
 			position=nextPosition; remaining-=step
