@@ -6984,3 +6984,107 @@ func BenchmarkBuildRasterPagesPDFMultiPage(b *testing.B) {
 		}
 	}
 }
+
+func TestBuildVectorPagesPDFReusesIdenticalFontResourcesAcrossPages(t *testing.T) {
+	cmap := []byte("begincmap\nendcmap")
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica", ToUnicode: cmap}}},
+		{fonts: map[string]pdfFontResource{"F2": {BaseFont: "Helvetica", ToUnicode: append([]byte(nil), cmap...)}}},
+	}, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with repeated font resources: %v", err)
+	}
+	resourceObject := func(name string) string {
+		t.Helper()
+		needle := []byte("/" + name + " ")
+		index := bytes.Index(pdf, needle)
+		if index < 0 {
+			t.Fatalf("missing page-local font resource %q in PDF", name)
+		}
+		fields := strings.Fields(string(pdf[index+len(needle):]))
+		if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+			t.Fatalf("invalid object reference for %s: %q", name, fields)
+		}
+		return fields[0]
+	}
+	first, second := resourceObject("F1"), resourceObject("F2")
+	if first != second {
+		t.Fatalf("identical fonts use objects %s and %s; want shared font object", first, second)
+	}
+	if got := strings.Count(string(pdf), "/Type /Font"); got != 1 {
+		t.Fatalf("font object definitions = %d; want 1", got)
+	}
+	if got := strings.Count(string(pdf), "begincmap"); got != 1 {
+		t.Fatalf("ToUnicode CMap streams = %d; want 1", got)
+	}
+	if got := strings.Count(string(pdf), "/F1 "); got != 1 {
+		t.Fatalf("page-local F1 resource entries = %d; want 1", got)
+	}
+	if got := strings.Count(string(pdf), "/F2 "); got != 1 {
+		t.Fatalf("page-local F2 resource entries = %d; want 1", got)
+	}
+}
+
+func TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics(t *testing.T) {
+	base := pdfFontResource{BaseFont: "Helvetica", ToUnicode: []byte("begincmap\nA\nendcmap")}
+	encodingA := base
+	encodingA.EncodingSet = true
+	encodingA.Encoding[65] = "A"
+	encodingB := encodingA
+	encodingB.Encoding[65] = "B"
+	otherBase := base
+	otherBase.BaseFont = "Times-Roman"
+	otherCMap := base
+	otherCMap.ToUnicode = []byte("begincmap\nB\nendcmap")
+	ignoredEncodingA := base
+	ignoredEncodingA.Encoding[65] = "A"
+	ignoredEncodingB := base
+	ignoredEncodingB.Encoding[65] = "B"
+
+	tests := []struct {
+		name string
+		first, second pdfFontResource
+		wantShared bool
+	}{
+		{name: "different BaseFont", first: base, second: otherBase},
+		{name: "different Encoding Differences", first: encodingA, second: encodingB},
+		{name: "different ToUnicode bytes", first: base, second: otherCMap},
+		{name: "unused encoding array when EncodingSet is false", first: ignoredEncodingA, second: ignoredEncodingB, wantShared: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+				{fonts: map[string]pdfFontResource{"F1": test.first}},
+				{fonts: map[string]pdfFontResource{"F2": test.second}},
+			}, 100, 100)
+			if err != nil {
+				t.Fatalf("build PDF: %v", err)
+			}
+			resourceObject := func(name string) string {
+				t.Helper()
+				needle := []byte("/" + name + " ")
+				index := bytes.Index(pdf, needle)
+				if index < 0 {
+					t.Fatalf("missing font resource %q", name)
+				}
+				fields := strings.Fields(string(pdf[index+len(needle):]))
+				if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+					t.Fatalf("invalid object reference for %s: %q", name, fields)
+				}
+				return fields[0]
+			}
+			shared := resourceObject("F1") == resourceObject("F2")
+			if shared != test.wantShared {
+				t.Fatalf("font sharing = %v; want %v", shared, test.wantShared)
+			}
+			wantDefinitions := 2
+			if test.wantShared {
+				wantDefinitions = 1
+			}
+			if got := strings.Count(string(pdf), "/Type /Font"); got != wantDefinitions {
+				t.Fatalf("font object definitions = %d; want %d", got, wantDefinitions)
+			}
+		})
+	}
+}
+
