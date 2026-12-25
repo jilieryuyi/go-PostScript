@@ -147,6 +147,8 @@ func TestCurveToAppendsFiniteBezierPoints(t *testing.T) {
 	if path[0].Points[0] != (Point{2, 20}) || path[0].Points[len(path[0].Points)-1] != (Point{20, 20}) { t.Fatalf("curve endpoints = %+v", path[0].Points) }
 	mid := path[0].Points[len(path[0].Points)/2]
 	if mid.Y >= 20 || mid.Y <= 2 { t.Fatalf("curve midpoint = %+v; want interior Y", mid) }
+	if err := state.CurveTo(21, 20, 22, 20, 23, 20); err != nil { t.Fatalf("consecutive curveto = %v; want success", err) }
+	if got := state.Path()[0].Points[len(state.Path()[0].Points)-1]; got != (Point{23, 20}) { t.Fatalf("consecutive curve endpoint = %+v; want (23,20)", got) }
 	if err := state.CurveTo(1, 1, 2, 2, math.NaN(), 3); !errors.Is(err, ErrInvalidNumber) { t.Fatalf("non-finite curve = %v", err) }
 
 	noPointState, err := NewState(surface)
