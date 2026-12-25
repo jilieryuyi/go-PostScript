@@ -1,3 +1,11 @@
+## Increment 4166 — DOS EPS checksum specification correction (2026-12-26)
+
+- **Status:** IMPLEMENTED — header checksum now XORs bytes 0 through 27 and reads/writes the checksum word little-endian; 0xFFFF remains the ignore sentinel.
+- **Regression coverage:** independent fixed expected checksum 0x0006 stored as bytes 06 00, plus valid/ignored/corrupt checksum paths and checksummed WMF/TIFF fixtures.
+- **Validation:** not run in this session. Execute gofmt, go test ./document -count=1, and go test ./... -json -timeout=300s.
+- **Commits:** source 0d0df9e2; tests 799fca61; plan update immediately precedes this status update. No test pass is claimed.
+- **Next:** verify against externally produced DOS EPS samples and expand binary EPS compatibility tests.
+
 ## Increment 4165 — DOS EPS header checksum validation (2026-12-26)
 
 - **Status:** IMPLEMENTED — validates the header checksum as XOR of fourteen big-endian 16-bit words; accepts the 0xFFFF ignore sentinel.
