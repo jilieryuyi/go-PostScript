@@ -290,7 +290,7 @@ _ = hasBounds
 _ = program // *object.Program; ready for VM execution
 ```
 
-`document.Detect` distinguishes ASCII PostScript, ASCII EPS, and DOS EPS containers. `document.ExtractPostScript` returns the ASCII source or validated embedded PostScript section. `document.Parse` reads BoundingBox, HiResBoundingBox, Pages, PageOrder, Title, Creator, and LanguageLevel comments, including trailer values following `(atend)`. `document.LoadProgram` combines metadata parsing, PostScript parsing, and conversion to `object.Program`. The `raster` package currently provides a bounded RGBA surface and PNG/JPEG encoders, but these are not yet connected to PostScript execution: PS/EPS-to-PNG and PS/EPS-to-JPEG conversion remain unimplemented. PDF and SVG conversion also remain unimplemented.
+`document.Detect` distinguishes ASCII PostScript, ASCII EPS, and DOS EPS containers. `document.ExtractPostScript` returns the ASCII source or validated embedded PostScript section. `document.Parse` reads BoundingBox, HiResBoundingBox, Pages, PageOrder, Title, Creator, and LanguageLevel comments, including trailer values following `(atend)`. `document.LoadProgram` combines metadata parsing, PostScript parsing, and conversion to `object.Program`. The `render` package now connects this loading path to the VM, the current graphics operator subset, and the bounded RGBA surface; it exposes `Render`, `RenderPNG`, and `RenderJPEG`. This is an initial end-to-end path renderer, not yet broad PS/EPS compatibility. PDF and SVG conversion remain unimplemented.
 
 ## PostScript object model
 
@@ -456,3 +456,21 @@ The VM registers `cvs` and `cvrs` for bounded writes into writable string buffer
 ## 字符串格式化与可执行源字符串
 
 VM 新增 `cvs` 和 `cvrs`，将格式化结果写入可写字符串缓冲区，并返回与缓冲区共享存储的有效前缀视图；`cvrs` 支持 2 到 36 进制整数。`exec` 现在支持可执行字符串，复用项目 Lexer、Parser 和对象转换流程解析并调度执行。execute-only 字符串可以执行，但普通读取接口仍不能读取其内容。
+
+
+## Initial PS/EPS raster rendering API
+
+The initial end-to-end renderer supports documents whose drawing uses the implemented path and paint operators. It uses DSC page bounds to size the raster and flips the PostScript y-up coordinate system for image output:
+
+```go
+surface, info, err := render.Render(sourceBytes, render.Options{DPI: 144})
+if err != nil {
+    return err
+}
+_ = info
+if err := surface.EncodePNG(outputFile); err != nil {
+    return err
+}
+```
+
+For direct encoding, use `render.RenderPNG` or `render.RenderJPEG`. Unsupported PostScript operators return execution errors; the renderer does not silently skip them. The current subset is intentionally limited and does not yet include clipping, curves, text/fonts, images, or SVG/PDF output.
