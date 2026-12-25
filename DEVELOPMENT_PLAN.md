@@ -1872,3 +1872,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Verify RenderPDF propagates io.ErrShortWrite from its io.Copy-based output path.
 - [ ] Run gofmt, focused render tests, and the complete Go suite on this exact main HEAD.
 - **Status: TEST ADDED; VALIDATION PENDING.**
+
+## Increment 3854 — PostScript cubic curve support
+- [x] Add graphics.State.CurveTo with finite-input/transform validation and 24-step cubic Bézier flattening in device space.
+- [x] Register the PostScript `curveto` operator with six-operand type checking, stack atomicity on failure, and `nocurrentpoint` mapping.
+- [x] Add focused graphics-state and VM source-execution tests in existing module test files.
+- [x] Add SVG/PDF integration coverage proving curve commands reach both vector backends as line-segment approximations.
+- [ ] Run gofmt, focused graphics/VM/render tests, and `go test ./... -json -timeout=300s` on this exact main HEAD.
+- [ ] Follow-up: replace fixed-step flattening with adaptive tolerance and preserve native cubic commands in SVG (`C`) and PDF (`c`).
+- **Status: IMPLEMENTED AS POLYLINE APPROXIMATION; VALIDATION PENDING.**
