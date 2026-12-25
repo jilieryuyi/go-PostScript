@@ -15,6 +15,9 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		fn OperatorFunc
 	}{
 		{"gsave", operatorGSave},
+		{"findfont", operatorFindFont},
+		{"scalefont", operatorScaleFont},
+		{"setfont", operatorSetFont},
 		{"scale", operatorScale},
 		{"translate", operatorTranslate},
 		{"rotate", operatorRotate},
@@ -65,6 +68,95 @@ func graphicsState(context *ExecutionContext, operator string) (*graphics.State,
 		return nil, fmt.Errorf("vm: %s requires an attached graphics state", operator)
 	}
 	return context.GraphicsState, nil
+}
+
+
+var standardFontNames = map[string]struct{}{
+	"Courier": {}, "Courier-Bold": {}, "Courier-Oblique": {}, "Courier-BoldOblique": {},
+	"Helvetica": {}, "Helvetica-Bold": {}, "Helvetica-Oblique": {}, "Helvetica-BoldOblique": {},
+	"Times-Roman": {}, "Times-Bold": {}, "Times-Italic": {}, "Times-BoldItalic": {},
+	"Symbol": {}, "ZapfDingbats": {},
+}
+
+func fontDictionary(font graphics.Font) (*psobject.Dictionary, error) {
+	dictionary, err := psobject.NewDictionary(3)
+	if err != nil { return nil, err }
+	nameKey := psobject.Object{Kind: psobject.LiteralNameKind, Value: "FontName"}
+	matrixKey := psobject.Object{Kind: psobject.LiteralNameKind, Value: "FontMatrix"}
+	typeKey := psobject.Object{Kind: psobject.LiteralNameKind, Value: "FontType"}
+	name := psobject.Object{Kind: psobject.NameKind, Value: font.Name}
+	matrix := psobject.ArrayFrom([]psobject.Object{
+		{Kind: psobject.RealKind, Value: font.Matrix.A},
+		{Kind: psobject.RealKind, Value: font.Matrix.B},
+		{Kind: psobject.RealKind, Value: font.Matrix.C},
+		{Kind: psobject.RealKind, Value: font.Matrix.D},
+		{Kind: psobject.RealKind, Value: font.Matrix.TX},
+		{Kind: psobject.RealKind, Value: font.Matrix.TY},
+	})
+	if err := dictionary.Put(nameKey, name); err != nil { return nil, err }
+	if err := dictionary.Put(matrixKey, psobject.Object{Kind: psobject.ArrayKind, Value: matrix}); err != nil { return nil, err }
+	if err := dictionary.Put(typeKey, psobject.Object{Kind: psobject.IntegerKind, Value: int64(1)}); err != nil { return nil, err }
+	return dictionary, nil
+}
+
+func fontFromDictionary(value psobject.Object) (graphics.Font, error) {
+	if value.Kind != psobject.DictionaryKind { return graphics.Font{}, postScriptLanguageError(ErrTypeCheck, "font operand must be a dictionary") }
+	dictionary, ok := value.Value.(*psobject.Dictionary)
+	if !ok || dictionary == nil { return graphics.Font{}, postScriptLanguageError(ErrTypeCheck, "font dictionary has malformed payload") }
+	nameValue, found, err := dictionary.Get(psobject.Object{Kind: psobject.LiteralNameKind, Value: "FontName"})
+	if err != nil { return graphics.Font{}, err }
+	if !found || (nameValue.Kind != psobject.NameKind && nameValue.Kind != psobject.LiteralNameKind) { return graphics.Font{}, postScriptLanguageError(ErrTypeCheck, "font dictionary has no valid FontName") }
+	name, ok := nameValue.Value.(string)
+	if !ok { return graphics.Font{}, postScriptLanguageError(ErrTypeCheck, "font dictionary FontName is malformed") }
+	matrixValue, found, err := dictionary.Get(psobject.Object{Kind: psobject.LiteralNameKind, Value: "FontMatrix"})
+	if err != nil { return graphics.Font{}, err }
+	if !found || matrixValue.Kind != psobject.ArrayKind { return graphics.Font{}, postScriptLanguageError(ErrTypeCheck, "font dictionary has no FontMatrix array") }
+	array, ok := matrixValue.Value.(*psobject.Array)
+	if !ok || array == nil || array.Len() != 6 { return graphics.Font{}, postScriptLanguageError(ErrTypeCheck, "font dictionary FontMatrix must contain six numbers") }
+	components := make([]float64, 6)
+	for i := range components {
+		item, err := array.Get(i); if err != nil { return graphics.Font{}, err }
+		components[i], ok = numeric(item)
+		if !ok { return graphics.Font{}, postScriptLanguageError(ErrTypeCheck, "font dictionary FontMatrix must contain finite numbers") }
+	}
+	font, err := graphics.NewFont(name, graphics.Matrix{A:components[0], B:components[1], C:components[2], D:components[3], TX:components[4], TY:components[5]})
+	if err != nil { return graphics.Font{}, postScriptLanguageError(ErrRangeCheck, err.Error()) }
+	return font, nil
+}
+
+func operatorFindFont(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: findfont requires an operand stack") }
+	value, err := context.OperandStack.Peek(0); if err != nil { return err }
+	if value.Kind != psobject.NameKind && value.Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "findfont requires a font name") }
+	name, ok := value.Value.(string); if !ok { return postScriptLanguageError(ErrTypeCheck, "findfont font name is malformed") }
+	if _, supported := standardFontNames[name]; !supported { return fmt.Errorf("%w: font %q", ErrUndefinedName, name) }
+	font, err := graphics.NewFont(name, graphics.Matrix{A:0.001, D:0.001}); if err != nil { return err }
+	dictionary, err := fontDictionary(font); if err != nil { return err }
+	_, _ = context.OperandStack.Pop()
+	return context.OperandStack.Push(psobject.Object{Kind:psobject.DictionaryKind, Value:dictionary})
+}
+
+func operatorScaleFont(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: scalefont requires an operand stack") }
+	if context.OperandStack.Len() < 2 { return ErrStackUnderflow }
+	dictionaryValue, _ := context.OperandStack.Peek(1)
+	scaleValue, _ := context.OperandStack.Peek(0)
+	scale, ok := numeric(scaleValue); if !ok { return postScriptLanguageError(ErrTypeCheck, "scalefont requires a numeric scale") }
+	font, err := fontFromDictionary(dictionaryValue); if err != nil { return err }
+	scaled, err := font.Scale(scale); if err != nil { return postScriptLanguageError(ErrRangeCheck, err.Error()) }
+	dictionary, err := fontDictionary(scaled); if err != nil { return err }
+	_, _ = context.OperandStack.Pop(); _, _ = context.OperandStack.Pop()
+	return context.OperandStack.Push(psobject.Object{Kind:psobject.DictionaryKind, Value:dictionary})
+}
+
+func operatorSetFont(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: setfont requires an operand stack") }
+	value, err := context.OperandStack.Peek(0); if err != nil { return err }
+	font, err := fontFromDictionary(value); if err != nil { return err }
+	state, err := graphicsState(context, "setfont"); if err != nil { return err }
+	if err := state.SetFont(font); err != nil { return postScriptLanguageError(ErrRangeCheck, err.Error()) }
+	_, _ = context.OperandStack.Pop()
+	return nil
 }
 
 // operatorScale concatenates a PostScript scaling transform onto the current CTM.
