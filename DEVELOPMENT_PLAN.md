@@ -2245,3 +2245,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused VM font-operator tests, and the full test suite on synchronized main.
 - [ ] Implement show/stringwidth metrics and text-run recording; connect glyph output to raster, SVG, and PDF.
 - **Status: FONT SELECTION OPERATORS IMPLEMENTED / RUNTIME VALIDATION PENDING / GLYPH RENDERING NOT YET IMPLEMENTED.**
+
+
+## Increment 3888 — remove unused font-model import
+
+- [x] Remove the unused math import from graphics/font.go; finite-number validation is provided by the existing package-level finite helper.
+- [x] Re-fetch the updated file and verify the import list contains only fmt.
+- [ ] Run gofmt and go test ./... -json -timeout=300s after synchronizing main.
+- [ ] Investigate any subsequent compile or runtime errors reported by the full suite.
+- **Status: COMPILE-TIME IMPORT ERROR CORRECTED / FULL VALIDATION PENDING.**
