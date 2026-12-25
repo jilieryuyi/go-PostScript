@@ -4,8 +4,8 @@ import (
 	"encoding/binary"
 	"errors"
 	"os"
-	"testing"
 	"strings"
+	"testing"
 )
 
 func TestDetect(t *testing.T) {
