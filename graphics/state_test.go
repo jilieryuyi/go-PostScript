@@ -1039,6 +1039,28 @@ func TestShowRecordsImmutableTextRunAndAdvancesTextPosition(t *testing.T) {
 }
 
 
+func TestCore14LigatureGlyphMetricsMatchAFM(t *testing.T) {
+	for fontName, glyphs := range core14LigatureMetricAdvances {
+		for glyphName, want := range glyphs {
+			t.Run(fontName+"/"+glyphName, func(t *testing.T) {
+				font, err := NewFont(fontName, Matrix{A: 0.001, D: 0.001})
+				if err != nil {
+					t.Fatal(err)
+				}
+				var encoding [256]string
+				encoding['X'] = glyphName
+				got, err := font.WithEncoding(encoding).StringWidth([]byte{'X'})
+				if err != nil {
+					t.Fatalf("StringWidth(%q): %v", glyphName, err)
+				}
+				if got != (Point{X: float64(want) * 0.001}) {
+					t.Errorf("Core 14 %s advance for %s = %+v; want %.3f", fontName, glyphName, got, float64(want)*0.001)
+				}
+			})
+		}
+	}
+}
+
 func TestCore14AccentedGlyphMetricsMatchBaseGlyphs(t *testing.T) {
 	fontNames := []string{
 		"Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique",
