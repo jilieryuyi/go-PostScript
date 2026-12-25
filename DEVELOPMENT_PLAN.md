@@ -4448,3 +4448,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: the user reports `go test ./... -json -timeout=300s` passes on the baseline preceding this increment. This GitHub API editing session cannot execute Go or gofmt, so the new code and test are not independently verified here; run gofmt on `render/pdf.go` and `render/render_test.go`, then the focused test and full suite.
 - Next: audit the raster PDF writer's serialized page/resource dictionaries and xref/object-reference checks against the vector writer, then add end-to-end decoded-stream and reference validation where a real defect or missing assertion is identified. Continue prioritizing PS/EPS conversion correctness over unrelated language coverage.
 
+## Increment 4079 — validate raster PDF page resources and cross-reference integrity
+
+- Completed the raster-writer audit identified in Increment 4078. Unlike the vector PDF writer, the raster writer previously returned after writing its xref/trailer without running the shared object-offset, indirect-reference, resource-object-type, or cross-reference validators.
+- Raster PDF serialization now constructs page-local image resource descriptors and runs the same `validatePDFWrittenObjects`, `validatePDFObjectReferences`, `validatePDFResourceObjectTypes`, and `validatePDFCrossReference` checks used by the vector writer.
+- Corrected raster indirect-object allocation so objects are assigned and emitted in ascending object-number order (page, content, image, optional soft mask per page). This is required by the shared offset/reference validators and preserves page-local image resources.
+- Hardened `validatePDFRasterPages` to derive the exact expected object count from page and soft-mask counts before allocating its `seen` table. A malicious or inconsistent oversized object count is rejected without allocating memory proportional to that untrusted value.
+- Extended `TestValidatePDFRasterPagesEnforcesImageAndObjectInvariants` with an oversized-object-count case. Existing `TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks` continues to exercise the real multi-page serializer and decoded RGB/alpha streams.
+- Commits: `59df99d` (shared PDF serialization validation), `b96dbfa` (ordered raster object allocation), `a9304f1` (oversized object regression), plan update follows.
+- Validation: user reports `go test ./... -json -timeout=300s` passes before this increment. This session uses GitHub API editing only and cannot run `gofmt`, focused Go tests, or the full suite; these changes therefore remain unverified locally. Run `gofmt -w render/pdf.go render/render_test.go`, then the focused raster PDF tests and full suite.
+- Next: add focused end-to-end coverage proving the raster writer's shared validators accept opaque and alpha multi-page PDFs and reject corrupted page/image references; then inspect raster image sample memory use for avoidable duplicate buffers.
+
