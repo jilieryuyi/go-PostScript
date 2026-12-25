@@ -1186,3 +1186,30 @@ func TestDrawColorImageRendersInterleavedRGB(t *testing.T){
  for x,expected:=range want{if got:=surface.RGBA().RGBAAt(x,0);got!=expected{t.Fatalf("pixel %d=%+v want %+v",x,got,expected)}}
  if !state.HasImages(){t.Fatal("RGB image paint not tracked")}
 }
+
+
+func TestImageOperationsReturnDetachedPixelsAndPreserveSequence(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.DrawImage(2, 1, 8, Identity(), []byte{0x20, 0x80}); err != nil { t.Fatal(err) }
+	if err := state.SetRGB(1, 0, 0); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(0, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(1, 0); err != nil { t.Fatal(err) }
+	if err := state.Stroke(); err != nil { t.Fatal(err) }
+
+	operations := state.ImageOperations()
+	if len(operations) != 1 { t.Fatalf("image operation count = %d; want 1", len(operations)) }
+	if operations[0].Sequence >= state.Operations()[0].Sequence {
+		t.Fatalf("image sequence %d should precede later path sequence %d", operations[0].Sequence, state.Operations()[0].Sequence)
+	}
+	if got := operations[0].Pixels.RGBAAt(0, 0); got.R != 0x20 || got.A != 255 {
+		t.Fatalf("recorded first image pixel = %+v", got)
+	}
+	operations[0].Pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
+	again := state.ImageOperations()
+	if got := again[0].Pixels.RGBAAt(0, 0); got.R != 0x20 || got.A != 255 {
+		t.Fatalf("mutating returned image changed graphics state: %+v", got)
+	}
+}
