@@ -699,6 +699,6 @@ This operator-level checkpoint does not change the aggregate Path / Painting dom
 
 | Operator | LanguageLevel | Domain | Status | Implemented behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
-| `setlinecap` | 1 | Graphics State | implemented | Accepts integer values 0 (butt), 1 (round), and 2 (square); persists through graphics-state save/restore; captured by paint operations; raster endpoint handling and SVG/PDF serialization are implemented. | Execute current graphics/VM/render tests; audit degenerate subpaths and PLRM raster edge semantics before marking tested or conformant. |
+| `setlinecap` | 1 | Graphics State | implemented | Accepts integer values 0 (butt), 1 (round), and 2 (square); persists through graphics-state save/restore; captured by paint operations; raster endpoint handling and SVG/PDF serialization are implemented. | Execute current graphics/VM/render tests; audit remaining PLRM raster edge semantics before marking tested or conformant. |
 
 The aggregate Graphics State domain remains partial. This operator checkpoint does not imply support for line joins, dash patterns, miter limits, or all other graphics-state parameters.
