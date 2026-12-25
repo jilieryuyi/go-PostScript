@@ -1,3 +1,10 @@
+## Increment 3985 — correct round-cap dash-state regression geometry
+
+- Diagnose the reported multi-page stroke regression: the test used a 4-unit line width, round caps, and a `[2 2]` dash. Round caps extend 2 units beyond each dash endpoint, so they overlap the 2-unit nominal gaps; pixels inside those gaps are legitimately painted and cannot prove dash-state loss.
+- Keep the regression focused on showpage state preservation, but use a `[2 6]` pattern and a sufficiently long second-page segment so the off interval is wider than the round-cap diameter.
+- Assert painted pixels in both dash runs and transparent pixels in the central off interval, while retaining line-width and page-isolation assertions.
+- This is a test-fixture correction, not a renderer behavior change. Validate with the focused test and full suite in a Go-enabled checkout; do not claim execution success from source inspection.
+
 ## Increment 3984 — remove malformed orphaned encoding test fragment
 
 - Repair the package-test syntax error in graphics/encoding_test.go by deleting the detached map tail after TestGlyphNameUnicodeStandardEncodingPreviouslyMissing.
