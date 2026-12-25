@@ -1895,16 +1895,19 @@ showpage
 			t.Errorf("PDF page %d content is missing its image clip or paint: %s", index, content)
 		}
 	}
-	if !strings.Contains(firstPage, "1.000000 0.000000 l\n") ||
-		strings.Contains(firstPage, "2.000000 0.000000 l\n") {
+	// The page CTM flips the PostScript Y axis and translates the page
+	// origin, so clip coordinates in the PDF stream are expressed in page
+	// coordinates rather than the original PostScript coordinates.
+	if !strings.Contains(firstPage, "1.000000 4.000000 l\n") ||
+		strings.Contains(firstPage, "2.000000 4.000000 l\n") {
 		t.Errorf("first PDF page does not retain only its narrow image clip: %s", firstPage)
 	}
-	if !strings.Contains(secondPage, "2.000000 0.000000 l\n") ||
-		strings.Contains(secondPage, "1.000000 0.000000 l\n") {
+	if !strings.Contains(secondPage, "2.000000 4.000000 l\n") ||
+		strings.Contains(secondPage, "1.000000 4.000000 l\n") {
 		t.Errorf("second PDF page does not retain only its wide image clip: %s", secondPage)
 	}
-	firstImageMatrix := "2.000000 0.000000 0.000000 2.000000 0.000000 2.000000 cm"
-	secondImageMatrix := "4.000000 0.000000 0.000000 2.000000 -1.000000 1.000000 cm"
+	firstImageMatrix := "2.000000 -0.000000 -0.000000 2.000000 -0.000000 2.000000 cm"
+	secondImageMatrix := "1.000000 -0.000000 -0.000000 2.000000 -0.500000 1.000000 cm"
 	if !strings.Contains(firstPage, firstImageMatrix) || strings.Contains(firstPage, secondImageMatrix) {
 		t.Errorf("first PDF page has an incorrect or leaked image transform: %s", firstPage)
 	}
