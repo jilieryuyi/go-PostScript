@@ -387,21 +387,23 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if endRelative < 0 {
 			return ErrInvalidOptions
 		}
-		// The serializer writes one EOL immediately before endstream as
-		// syntax, outside the stream payload. Remove exactly that delimiter
-		// before comparing /Length; accepting it as payload would let an
-			// empty stream with /Length 1 pass validation.
-		payloadEnd := streamStart + endRelative
-		if payloadEnd > streamStart && body[payloadEnd-1] == '\n' {
-			payloadEnd--
-			if payloadEnd > streamStart && body[payloadEnd-1] == '\r' {
-				payloadEnd--
-			}
-		}
-		if payloadEnd-streamStart != declared {
+		// /Length counts only payload bytes. Require the EOL delimiter
+		// and endstream keyword immediately after those bytes instead of
+		// searching for endstream and guessing whether an EOL belongs to
+		// the payload. This also rejects an empty stream falsely declared
+		// as one byte when its only byte is the delimiter.
+		payloadEnd := streamStart + declared
+		if payloadEnd > len(body) || payloadEnd > streamStart+endRelative {
 			return ErrInvalidOptions
 		}
-		return nil
+		remainder := body[payloadEnd:]
+		if bytes.HasPrefix(remainder, []byte("\r\nendstream")) {
+			return nil
+		}
+		if bytes.HasPrefix(remainder, []byte("\nendstream")) {
+			return nil
+		}
+		return ErrInvalidOptions
 	}
 	objectBody := func(number int) ([]byte, error) {
 		if number <= 0 || number >= len(offsets) {
