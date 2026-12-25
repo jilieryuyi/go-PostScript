@@ -18,6 +18,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"newpath", operatorNewPath},
 		{"moveto", operatorMoveTo},
 		{"lineto", operatorLineTo},
+		{"curveto", operatorCurveTo},
 		{"closepath", operatorClosePath},
 		{"stroke", operatorStroke},
 		{"fill", operatorFill},
@@ -72,6 +73,27 @@ func graphicsPointOperator(context *ExecutionContext, name string, apply func(*g
 		return err
 	}
 	stack.values = stack.values[:stack.Len()-2]
+	return nil
+}
+
+func operatorCurveTo(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: curveto requires an operand stack") }
+	stack := context.OperandStack
+	if stack.Len() < 6 { return ErrStackUnderflow }
+	values := make([]float64, 6)
+	for i := 0; i < 6; i++ {
+		value, _ := stack.Peek(5-i)
+		number, ok := numeric(value)
+		if !ok { return postScriptLanguageError(ErrTypeCheck, "vm: curveto requires six finite numeric operands") }
+		values[i] = number
+	}
+	state, err := graphicsState(context, "curveto")
+	if err != nil { return err }
+	if err := state.CurveTo(values[0], values[1], values[2], values[3], values[4], values[5]); err != nil {
+		if errors.Is(err, graphics.ErrNoCurrentPoint) { return postScriptLanguageError(ErrNoCurrentPoint, "vm: curveto: no current point") }
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: curveto: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-6]
 	return nil
 }
 
