@@ -4915,3 +4915,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: 5d762fd6ea104cb84ebc10133ff739131e9f9df9 (suffix-only object terminator trimming) and 3375014ee1f6fceea39540109edccba4c072a957 (empty-stream delimiter guard).
 - Validation: source changes inspected on main; Go tests and gofmt have not been executed in this environment. Run gofmt -w render/pdf.go, the four targeted resource/raster tests, then go test ./... -json -timeout=300s.
 - Next: if any raster test still fails, capture the exact generated PDF object bytes and report which resource validation branch rejects it; do not weaken /Length validation globally.
+## Increment 4094 — reject delimiter-only one-byte stream payloads
+
+- The repeated TestValidatePDFResourceObjectTypes failure targets the soft-mask fixture whose payload is empty and whose `/Length` is mutated from 0 to 1. The compatibility path for raster streams allows `endstream` immediately after a payload that already ends in EOL.
+- Tightened that compatibility path to require at least two declared bytes, in addition to the existing payload-EOL checks. A one-byte declaration in this representation can only consume the stream's separator EOL; it cannot represent a non-empty payload plus its own terminating EOL. Thus the soft-mask `/Length 1` mutation is rejected while existing multi-byte raster content/image streams remain supported.
+- Commit: 8f9bc8a62918e5bc13acbd35ed1b9c7ead312749.
+- Validation: source change committed and inspected; no Go runtime is available here, so targeted and full tests remain unverified. Pull this exact commit before rerunning, since repeated identical reports can also arise when testing a checkout that has not incorporated the latest main revision.
+- Next: run TestValidatePDFResourceObjectTypes and the three raster PDF regressions together. If the soft-mask case still reports accepted on this commit, capture `git rev-parse HEAD` and the local `validateStreamLength` body; the next step will be a focused test that exposes the exact streamStart, declared, payloadEnd, and remainder bytes.
