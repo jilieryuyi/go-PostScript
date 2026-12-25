@@ -5672,8 +5672,9 @@ func TestPDFRasterPixelSamplesSupportsPaddedStrideAndNegativeBounds(t *testing.T
 		Rect:   image.Rect(-3, -2, -2, 0),
 	}
 	pixels.SetRGBA(-3, -2, color.RGBA{R: 11, G: 22, B: 33, A: 255})
-	// Set accepts non-premultiplied NRGBA input and stores correctly premultiplied RGBA bytes.
-	pixels.Set(-3, -1, color.NRGBA{R: 44, G: 55, B: 66, A: 128})
+	// image.RGBA stores premultiplied channels. Use values that round-trip
+	// exactly through NRGBA conversion when the PDF samples are extracted.
+	pixels.SetRGBA(-3, -1, color.RGBA{R: 20, G: 30, B: 40, A: 128})
 	// Poison the inter-row padding: it must never leak into serialized samples.
 	copy(pixels.Pix[4:8], []byte{250, 251, 252, 253})
 
@@ -5681,7 +5682,7 @@ func TestPDFRasterPixelSamplesSupportsPaddedStrideAndNegativeBounds(t *testing.T
 	if err != nil {
 		t.Fatalf("encode padded negative-origin RGBA: %v", err)
 	}
-	if got, want := rgb, []byte{11, 22, 33, 44, 55, 66}; !bytes.Equal(got, want) {
+	if got, want := rgb, []byte{11, 22, 33, 40, 60, 80}; !bytes.Equal(got, want) {
 		t.Fatalf("RGB samples = %v; want %v", got, want)
 	}
 	if got, want := alpha, []byte{255, 128}; !bytes.Equal(got, want) {
