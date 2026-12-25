@@ -32,6 +32,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"setlinewidth", operatorSetLineWidth},
 		{"setlinecap", operatorSetLineCap},
 		{"setlinejoin", operatorSetLineJoin},
+		{"setdash", operatorSetDash},
 	}
 	for _, entry := range operators {
 		if err := registry.Register(entry.name, entry.fn); err != nil {
@@ -158,6 +159,48 @@ func operatorSetRGBColor(context *ExecutionContext) error {
 	if err != nil { return err }
 	if err := state.SetRGB(red, green, blue); err != nil { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setrgbcolor: %v", err)) }
 	stack.values = stack.values[:stack.Len()-3]
+	return nil
+}
+
+func operatorSetDash(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: setdash requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 2 { return ErrStackUnderflow }
+	arrayObject, _ := stack.Peek(1)
+	phaseObject, _ := stack.Peek(0)
+	if arrayObject.Kind != psobject.ArrayKind {
+		return postScriptLanguageError(ErrTypeCheck, "vm: setdash requires an array and numeric phase")
+	}
+	phase, ok := numeric(phaseObject)
+	if !ok { return postScriptLanguageError(ErrTypeCheck, "vm: setdash requires an array and finite numeric phase") }
+	var elements []psobject.Object
+	if arrayObject.Children != nil {
+		elements = append([]psobject.Object(nil), arrayObject.Children...)
+	} else if array, valid := arrayObject.Value.(*psobject.Array); valid && array != nil {
+		var err error
+		elements, err = array.Values()
+		if err != nil { return postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: setdash: %v", err)) }
+	} else {
+		return postScriptLanguageError(ErrTypeCheck, "vm: setdash requires a readable array")
+	}
+	pattern := make([]float64, len(elements))
+	for i, element := range elements {
+		value, valid := numeric(element)
+		if !valid { return postScriptLanguageError(ErrTypeCheck, "vm: setdash requires numeric dash lengths") }
+		if value < 0 { return postScriptLanguageError(ErrRangeCheck, "vm: setdash dash lengths must be non-negative") }
+		pattern[i] = value
+	}
+	state, err := graphicsState(context, "setdash")
+	if err != nil { return err }
+	if err := state.SetDash(pattern, phase); err != nil {
+		if errors.Is(err, graphics.ErrInvalidDashPattern) || errors.Is(err, graphics.ErrInvalidNumber) {
+			return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setdash: %v", err))
+		}
+		return err
+	}
+	stack.values = stack.values[:stack.Len()-2]
 	return nil
 }
 
