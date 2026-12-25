@@ -1673,4 +1673,4 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Add a minimal executable runtime setup that registers only supported operators and returns explicit unsupported-operator errors; do not claim rendering until graphics operators and a backend exist.
 - [ ] Implement graphics state/path semantics and the first real output backend.
 - **Status: DOCUMENT → PARSER → OBJECT PIPELINE AUTHORED; VM EXECUTION AND RENDERING NOT YET CONNECTED.**
-- **Commits:** `f5f9a55984e70758b7522f277f04fda692d3dea2`, `cec0e5b996ebdeb0b5f5df332fc3e8ff6909b100`.
+- **Commits:** `f5f9a55984e70758b7522f277f04fda692d3dea2`, `cec0e5b996ebdeb0b5f5df332fc3e8ff6909b100`, `2795bc51b487ab028fa1a651fbf07f37e336fc9e`, `75a865327ba8b3617a24e360cf16d0bf3d917c14`.
