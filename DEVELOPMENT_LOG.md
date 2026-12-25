@@ -16013,3 +16013,11 @@ The initial inventory note overstated the object package production-file count. 
 - Replaced the alpha fixture setup with explicit canonical premultiplied RGBA bytes `[128,0,0,128]` and added an assertion that the source converts to NRGBA `{255,0,0,128}`. This isolates fixture correctness before testing the emitted RGB and SMask streams.
 - No production PDF code changed. Committed on `main` as `eeb9fdc78fae75ea25ea6b809ee8da024dbebb73`.
 - Runtime test execution is unavailable in this session. Next: run focused render tests, then `go test ./... -json -timeout=300s` on this exact HEAD; report the result without assuming a pass.
+
+
+## 2026-12-25 — Increment 3942: PDF combined fill/stroke
+- User reported `go test ./... -json -timeout=300s` passed after the preceding PDF regression-test fixes.
+- Removed the PDF backend's explicit rejection of paint operations that request both fill and stroke.
+- Undashed combined paths use PDF `B`/`B*`; fill and stroke colors remain independent. Dashed paths use separate fill-original-path and stroke-dashed-path passes to preserve established dash semantics.
+- Added focused tests for nonzero/even-odd fill rules, independent RGB colors, stroke width/cap/join, and dashed path behavior.
+- Production and test changes committed on `main`; this increment awaits focused and full-suite runtime validation.
