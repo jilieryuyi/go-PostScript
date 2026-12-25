@@ -7,6 +7,10 @@ import (
 // Font describes the selected PostScript font program and its FontMatrix.
 // Matrix maps glyph-space coordinates into the current user coordinate system.
 // Font values are immutable snapshots; scalefont returns a new value.
+// ErrUnsupportedFontMetrics indicates that a font's advance metrics are not
+// available in the current built-in metrics catalog.
+var ErrUnsupportedFontMetrics = errors.New("graphics: unsupported font metrics")
+
 type Font struct {
 	Name   string
 	Matrix Matrix
@@ -25,6 +29,28 @@ func NewFont(name string, matrix Matrix) (Font, error) {
 		return Font{}, fmt.Errorf("graphics: font matrix must be invertible")
 	}
 	return Font{Name: name, Matrix: matrix}, nil
+}
+
+// StringWidth returns the advance vector for data in the four standard
+// Courier faces. Courier uses a fixed 600-unit advance for every 8-bit glyph;
+// the FontMatrix maps that glyph-space vector into user space. Other standard
+// fonts require their AFM metrics and are deliberately rejected rather than
+// returning an inaccurate estimate.
+func (f Font) StringWidth(data []byte) (Point, error) {
+	switch f.Name {
+	case "Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique":
+	default:
+		return Point{}, ErrUnsupportedFontMetrics
+	}
+	if f.Name == "" || !finite(f.Matrix.A, f.Matrix.B, f.Matrix.C, f.Matrix.D, f.Matrix.TX, f.Matrix.TY) {
+		return Point{}, ErrInvalidNumber
+	}
+	advance := float64(len(data)) * 0.6
+	width := Point{X: f.Matrix.A * advance, Y: f.Matrix.B * advance}
+	if !finite(width.X, width.Y) {
+		return Point{}, ErrInvalidNumber
+	}
+	return width, nil
 }
 
 // Scale returns a font with every FontMatrix component multiplied by scale,
