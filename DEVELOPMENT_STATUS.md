@@ -1,3 +1,14 @@
+## Increment 4133 — restore truncated EPS gray-rectfill regression (2026-12-26)
+
+- **Status:** IMPLEMENTED — source correction is committed; Go compilation and runtime verification remain pending.
+- **Failure addressed:** user reported a package compile error in `render/render_test.go:125:18` while compiling `TestRenderEPSSetGrayRectFill`.
+- **Root cause:** the test's PostScript source literal and continuation had been truncated during a prior broad line-based test edit.
+- **Correction:** restored the complete EPS fixture (`0.25 setgray 2 2 6 6 rectfill`) and retained the assertion for opaque 64-level gray at the interior pixel.
+- **Evidence:** current `main` line 124 contains the complete fixture; lines 125–130 contain a syntactically complete render call and pixel assertion.
+- **Commits:** `16270dca6da259cbe403b94b22773743ebf1924a` (test fix), `4dd2ef0971f7d3d8c122630ca66d3d70f4ef8ecd` (plan record).
+- **Validation:** source was inspected on `main`; this GitHub editing session cannot run `gofmt` or Go tests. Do not report the compile error as runtime-verified until the user runs `go test ./... -json -timeout=300s` against the updated main revision.
+- **Next:** verify the repaired test on a synchronized checkout, then resume Increment 4124/4125 vector text-matrix regression work. Do not re-edit the restored fixture unless a new compiler diagnostic identifies a defect in the current main source.
+
 ## Increment 4124 — composed translated FontMatrix and CTM (2026-12-26)
 
 - **Status:** IN_PROGRESS — regression committed; execution pending.
