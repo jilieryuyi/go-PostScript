@@ -59,7 +59,7 @@ The product owner's latest directive makes practical PS/EPS rendering and conver
 ## Increment 3870 — PostScript stroke line joins (`setlinejoin`)
 
 - [x] Add graphics-state storage for PostScript line-join values 0 (miter), 1 (round), and 2 (bevel), including save/restore and immutable paint-operation capture.
-- [x] Implement raster join geometry for round and bevel joins, with miter intersections and the PostScript default miter limit of 10 (over-limit miters bevel).
+- [x] Implement raster join geometry for round and bevel joins, with miter intersections and the PostScript default miter limit of 10 (over-limit miters bevel); bound offscreen join geometry before integer conversion.
 - [x] Register `setlinejoin` with integer-only operand validation, range checks, and operand preservation on failure.
 - [x] Preserve line joins in SVG (`stroke-linejoin`) and PDF (`j`).
 - [x] Add grouped graphics, VM, and vector-backend integration tests in existing test files.
