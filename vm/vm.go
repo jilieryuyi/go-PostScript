@@ -318,7 +318,7 @@ func (c *ExecutionContext) DeliverPage() error {
 		return fmt.Errorf("vm: nil execution context")
 	}
 	if c.pagesDelivered == ^uint64(0) {
-		return ErrExecutionLimit
+		return fmt.Errorf("vm: delivered page counter overflow")
 	}
 	c.pagesDelivered++
 	return nil
