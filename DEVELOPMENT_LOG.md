@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4098: validate PDF resources independent of object-number order
+
+- Fixed `validatePDFResourceObjectTypes` so object extents are derived from sorted physical xref offsets, rather than assuming object N+1 immediately follows object N in the file.
+- Added an out-of-order serialization regression using the existing complete PDF resource fixture. The validator must still resolve catalog, page, content, font, alpha, image, soft-mask, and ToUnicode resources by their xref object numbers.
+- Production commit: `53035d0d2a5d9e80e4b5c3d6fd9afcbb0e557470`. Regression commit: `49bab04059bc691c989dd5f5f8a89fa8c883b55b`.
+- Validation pending: run gofmt, focused PDF resource/object tests, and `go test ./... -json -timeout=300s` on the exact latest main revision. No pass is claimed for this increment.
+
 ## 2026-12-26 — Increment 4046: padded RGBA layout regression
 
 - Added coverage for valid image.RGBA buffers with negative image origins and row padding.
