@@ -10998,3 +10998,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** root cause corrected and committed to `main`; tests have not been run in this GitHub-only editing session. The previous user-reported full-suite pass predates the failing Increment 4007 code.
 - **Next:** request the focused and full-suite results; after green, continue hardening PDF content-stream parsing.
 - **Commit:** `abad6bf307c0b7df75c94acca0879ed792306465`.
+
+
+### Increment 4009 — correct PDF token expectations and reference-table validation (2026-12-26)
+- [x] Record the two reported failures in `TestPDFContentTokensIgnoreNonExecutableText` and the out-of-order-object reference subtest.
+- [x] Correct the tokenizer regression expectation: the hexadecimal string itself is ignored as an operand payload, but the following standalone `Tj` is a real executable operator and must remain in the token stream.
+- [x] Remove the redundant per-reference offset-value check. Before scanning any object body, the validator already validates every xref-indexed offset for range and uniqueness and sorts the physical extents. Once a reference's object number is within the table, rechecking its offset adds no safety and had continued to reject the zero-based isolated fixture.
+- [x] Keep rejection of object zero, out-of-table targets, and nonzero generations.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused tokenizer/reference tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** fixes and regression expectation committed to `main`; no Go test execution is available in this GitHub-only session.
+- **Commits:** `51c9beb9e3cbe4f4123cbfa3d492e6f4c749756b` (tokenizer expectation), `3a792ba217c2411d63200b78f350737b463b7e55` (reference validation).
