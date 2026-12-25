@@ -404,7 +404,6 @@ func glyphNameAdvance(fontName, glyphName string) float64 {
 	return glyphAdvance(fontName, code)
 }
 
-// glyphAdvance returns one glyph's printable-ASCII AFM advance in glyph units.
 // latinAccentMetricCodes maps common Adobe Latin accented glyph names to
 // their unaccented base glyph. Core 14 AFM metrics assign these composites
 // the base glyph's advance; rasterization may still use the '?' placeholder.
@@ -437,6 +436,7 @@ func glyphMetricCode(glyphName string) byte {
 	return code
 }
 
+// glyphAdvance returns one glyph's printable-ASCII AFM advance in glyph units.
 // glyphAdvance returns one glyph's printable-ASCII AFM advance in glyph units.
 func glyphAdvance(fontName string, code byte) float64 {
 	if code < 32 || code > 126 { return 0 }
