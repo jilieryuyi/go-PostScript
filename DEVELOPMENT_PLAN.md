@@ -1110,3 +1110,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add coverage tests only for measured zero-count blocks in the existing seven test files; retain separate 100.0% gates for Lexer, Object, Parser, and VM.
 - [ ] Run Tier-1 fuzz campaigns only after all four coverage gates pass.
 - **Status: total-row parser corrected in source; shell/runtime validation and package coverage remain unverified in this environment. User-reported full-suite test pass remains recorded separately. CI ignored.**
+
+
+## Increment 3781 — shell-gate smoke validation and user test checkpoint (2026-12-25)
+- [x] Re-read the live `main` coverage script and confirmed the aggregate percentage parser reads field 2 from the `total:` row.
+- [x] Ran a local POSIX shell syntax check against a faithful standalone mirror of the current script structure; `sh -n` passed.
+- [x] Smoke-tested the aggregate-row extraction with `total: 100.0%`; it returns `100.0%` as required.
+- [x] Recorded the user's latest report that `go test ./... -json -timeout=300s` passes all tests. This remains user-reported evidence, not an independently executed repository test.
+- [ ] Run the committed `coverage.sh` in a runnable repository checkout and obtain all four retained profiles and real coverage totals.
+- [ ] Add targeted cases only for measured uncovered blocks in the existing seven test files until each of Lexer, Object, Parser, and VM is exactly 100.0%.
+- [ ] Run Tier-1 fuzz only after all four package coverage gates pass.
+- **Progress: shell/parser smoke checks pass; full Go suite is user-reported PASS; real package coverage and fuzz remain unmeasured. CI ignored.**
