@@ -15765,3 +15765,8 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3817: VM control-flow operators
 - Added grouped tests for conditional execution, repeat/for/forall scheduling, loop/exit, and stopped/stop boundaries.
 - Kept tests consolidated in `vm/vm_test.go`. No Go tests run in this session; residual continuations and other operator domains remain. CI ignored.
+
+
+## 2026-12-25 — Increment 3818: VM array/length/stack operators
+- Added array construction and length cases plus aload/astore success and error boundaries.
+- Kept tests grouped in the existing VM test file. Go tests not run in this session; continue remaining stack/composite and other operator domains before user validation. CI ignored.
