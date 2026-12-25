@@ -2887,3 +2887,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Each PDF font resource receives a ToUnicode CMap mapping used one-byte character codes to Unicode values, enabling text extraction/search to follow glyph-name mappings.
 - Font resources are keyed by both base font and Encoding vector so different custom encodings do not collide.
 - Unsupported glyph names and .notdef characters fail explicitly. Regression coverage checks a custom code 65 mapped to quoteright.
+
+
+## Increment 3957 — PDF ToUnicode Unicode scalar correctness
+
+- Encode ToUnicode destinations as UTF-16BE, including surrogate pairs for supplementary-plane Unicode values.
+- Filter invalid Unicode scalar values before declaring CMap entry counts, and omit empty `beginbfchar` sections.
+- Regression tests cover BMP, supplementary-plane, invalid, and empty mappings.
