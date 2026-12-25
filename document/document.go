@@ -263,6 +263,41 @@ func parseDSC(source []byte, info *Info) error {
 				return fmt.Errorf("%w: BeginBinary: invalid byte count %q", ErrInvalidDSC, value)
 			}
 			offset += int(count)
+		case "BeginData":
+			fields := strings.Fields(value)
+			if len(fields) == 0 || len(fields) > 3 {
+				return fmt.Errorf("%w: BeginData: invalid declaration %q", ErrInvalidDSC, value)
+			}
+			count, err := strconv.ParseUint(fields[0], 10, 64)
+			if err != nil {
+				return fmt.Errorf("%w: BeginData: invalid count %q", ErrInvalidDSC, fields[0])
+			}
+			unit := "Bytes"
+			for _, field := range fields[1:] {
+				switch strings.ToLower(field) {
+				case "ascii", "hex", "hexadecimal", "binary":
+				case "bytes":
+					unit = "Bytes"
+				case "lines":
+					unit = "Lines"
+				default:
+					return fmt.Errorf("%w: BeginData: unsupported declaration %q", ErrInvalidDSC, value)
+				}
+			}
+			if unit == "Bytes" {
+				if count > uint64(len(source)-offset) {
+					return fmt.Errorf("%w: BeginData: byte count exceeds remaining source", ErrInvalidDSC)
+				}
+				offset += int(count)
+			} else {
+				for line := uint64(0); line < count; line++ {
+					next := bytes.IndexByte(source[offset:], '\n')
+					if next < 0 {
+						return fmt.Errorf("%w: BeginData: line count exceeds remaining source", ErrInvalidDSC)
+					}
+					offset += next + 1
+				}
+			}
 		case "BoundingBox":
 			box, present, err := parseBox(value, false)
 			if err != nil { return fmt.Errorf("%w: BoundingBox: %v", ErrInvalidDSC, err) }

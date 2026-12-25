@@ -156,6 +156,42 @@ func TestParseDSCRejectsInvalidBeginBinaryLength(t *testing.T) {
 	}
 }
 
+func TestParseDSCIgnoresBeginDataPayload(t *testing.T) {
+	tests := []struct {
+		name string
+		declaration string
+		payload string
+	}{
+		{"binary bytes", "%%BeginData: 51 Binary Bytes", "%%BoundingBox: 900 900 999 999\n%%LanguageLevel: 99\n"},
+		{"ascii lines", "%%BeginData: 2 ASCII Lines", "%%BoundingBox: 900 900 999 999\n%%LanguageLevel: 99\n"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 80\n" + tt.declaration + "\n" + tt.payload + "%%Title: after data\n")
+			if tt.name == "binary bytes" {
+				source = []byte(strings.Replace(string(source), "51 Binary", strconv.Itoa(len(tt.payload))+" Binary", 1))
+			}
+			info, err := Parse(source)
+			if err != nil { t.Fatal(err) }
+			if got, ok := info.PageBounds(); !ok || got != (Box{0, 0, 100, 80}) {
+				t.Fatalf("PageBounds() = %+v, %v; data payload must not override DSC bounds", got, ok)
+			}
+			if info.LanguageLevel != 0 { t.Fatalf("LanguageLevel = %d; data payload parsed as DSC", info.LanguageLevel) }
+			if info.Title != "after data" { t.Fatalf("Title = %q, want metadata after data", info.Title) }
+		})
+	}
+}
+
+func TestParseDSCRejectsInvalidBeginDataDeclaration(t *testing.T) {
+	tests := []string{"", "-1 Binary Bytes", "nope ASCII Lines", "999 Binary Bytes", "1 Unknown Bytes", "1 ASCII Lines extra"}
+	for _, declaration := range tests {
+		source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BeginData: " + declaration + "\nabc\n")
+		if _, err := Parse(source); !errors.Is(err, ErrInvalidDSC) {
+			t.Errorf("Parse(BeginData %q) error = %v, want ErrInvalidDSC", declaration, err)
+		}
+	}
+}
+
 func makeDOSHeader(offset, length uint32, ps []byte) []byte {
 	data := make([]byte, int(offset)+len(ps))
 	binary.LittleEndian.PutUint32(data[0:4], dosEPSMagic)
