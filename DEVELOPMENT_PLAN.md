@@ -3178,3 +3178,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Both page outputs are parsed as XML, and page-local clip IDs/rules/colors are asserted. This extends the existing single-page nested/even-odd tests to the multi-page SVG delivery boundary.
 - **Validation:** user reported `go test ./... -json -timeout=300s` passing before this increment. The new regression is not yet executed; run `gofmt -w render/render_test.go`, focused `go test ./render -run 'TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage|TestVectorBackends(SerializeNestedClippingPaths|PreserveEvenOddClippingRule)' -count=1`, then the full suite.
 - **Next:** validate this regression on the exact HEAD; then continue with multi-page PDF image clipping/resource transform coverage or fix any concrete failure.
+
+
+## Increment 3987 — correct SVG image clipping fixture for PostScript showpage semantics
+
+- Investigated the reported failure in `TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage`. The second image had two active clip regions because the first page's clip remained in the graphics state after `showpage`, and the second page then added another `clip`.
+- This is expected PostScript behavior: `showpage` delivers/clears the page but does not implicitly reset the graphics state. The renderer correctly snapshots both active clip regions; dropping the first clip in production would change PostScript semantics.
+- Corrected the fixture by issuing `initclip` after the first `showpage` and before defining the second page's clip. The test now explicitly requests an independent clipping region rather than incorrectly assuming `showpage` resets it. Added a comment documenting this semantic distinction.
+- No production renderer behavior was changed.
+- **Validation:** user-reported failure identified the incorrect fixture. The updated focused test and full suite still need to be run on this commit: `gofmt -w render/render_test.go`, `go test ./render -run 'TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage|TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage' -count=1`, then `go test ./... -json -timeout=300s`.
+- **Next:** verify both multi-page SVG clipping regressions; investigate PDF page-state/resource behavior only against PostScript-correct expectations.
