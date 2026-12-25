@@ -147,8 +147,11 @@ func TestCurveToAppendsFiniteBezierPoints(t *testing.T) {
 	if path[0].Points[0] != (Point{2, 20}) || path[0].Points[len(path[0].Points)-1] != (Point{20, 20}) { t.Fatalf("curve endpoints = %+v", path[0].Points) }
 	mid := path[0].Points[len(path[0].Points)/2]
 	if mid.Y >= 20 || mid.Y <= 2 { t.Fatalf("curve midpoint = %+v; want interior Y", mid) }
-	if err := state.CurveTo(1, 1, 2, 2, 3, 3); !errors.Is(err, ErrNoCurrentPoint) { t.Fatalf("curve without current point = %v", err) }
 	if err := state.CurveTo(1, 1, 2, 2, math.NaN(), 3); !errors.Is(err, ErrInvalidNumber) { t.Fatalf("non-finite curve = %v", err) }
+
+	noPointState, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := noPointState.CurveTo(1, 1, 2, 2, 3, 3); !errors.Is(err, ErrNoCurrentPoint) { t.Fatalf("curve without current point = %v", err) }
 }
 
 func TestCurveToKeepsFlatBezierAsSingleSegment(t *testing.T) {
