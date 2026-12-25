@@ -660,6 +660,49 @@ func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
 }
 
 
+func TestBuildPDFMixedImageResourcesAllocateSoftMaskObjects(t *testing.T) {
+	images := []pdfImageResource{
+		{Name: "Im1", Width: 1, Height: 1, RGB: []byte{255, 0, 0}, Alpha: []byte{128}},
+		{Name: "Im2", Width: 1, Height: 1, RGB: []byte{0, 255, 0}},
+	}
+	pdf := buildPDFWithResources([]byte("/Im1 Do\n/Im2 Do\n"), 10, 10, nil, images)
+	for _, fragment := range []string{
+		"/XObject << /Im1 5 0 R /Im2 7 0 R >>",
+		"/SMask 6 0 R",
+		"5 0 obj\n<< /Type /XObject /Subtype /Image",
+		"6 0 obj\n<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray",
+		"7 0 obj\n<< /Type /XObject /Subtype /Image",
+		"xref\n0 8\n",
+	} {
+		if !bytes.Contains(pdf, []byte(fragment)) {
+			t.Fatalf("PDF missing %q: %s", fragment, pdf)
+		}
+	}
+	start := bytes.LastIndex(pdf, []byte("startxref\n"))
+	if start < 0 {
+		t.Fatal("PDF missing startxref")
+	}
+	var xrefOffset int
+	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\n%d", &xrefOffset); err != nil {
+		t.Fatalf("parse startxref: %v", err)
+	}
+	xref := pdf[xrefOffset:]
+	lines := strings.Split(string(xref), "\n")
+	if len(lines) < 10 {
+		t.Fatalf("PDF xref has too few entries: %s", xref)
+	}
+	for objectNumber := 1; objectNumber <= 7; objectNumber++ {
+		var offset int
+		if _, err := fmt.Sscanf(lines[objectNumber+2], "%d", &offset); err != nil {
+			t.Fatalf("parse object %d xref offset: %v", objectNumber, err)
+		}
+		marker := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+		if offset < 0 || offset >= len(pdf) || !bytes.HasPrefix(pdf[offset:], marker) {
+			t.Fatalf("object %d xref offset %d does not point to its object", objectNumber, offset)
+		}
+	}
+}
+
 func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n" +
 		"newpath 1 1 moveto 5 1 lineto 5 5 lineto 1 5 lineto closepath clip\n" +
