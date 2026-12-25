@@ -1,7 +1,7 @@
 # PostScript 操作符覆盖矩阵
 
 > 状态：清单基线，待逐项对照 Adobe PostScript Language Reference, Third Edition 校订。  
-> 本文不宣称当前操作符已实现。只有达到 `conformant` 才计入严格语义覆盖率。
+> 本文不宣称当前操作符已实现。只有达到 `conformant` 才计入严格语义覆盖率。规范基线采用 Adobe *PostScript Language Reference*, Third Edition（PLRM3）；未标注为 Level 2/3 的标准特性按 Level 1 处理。语言功能总表见 `POSTSCRIPT_LANGUAGE_COVERAGE.md`。
 
 ## 状态定义
 
