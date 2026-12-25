@@ -1454,3 +1454,49 @@ func TestRenderVectorBackendsPreserveAShowGlyphOrigins(t *testing.T) {
 	}
 }
 
+// Widthshow applies its extra displacement only after matching character
+// codes. The vector backends must retain the resulting per-glyph origins.
+func TestRenderVectorBackendsPreserveWidthShowGlyphOrigins(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont 10 20 moveto 3 2 65 (ABA) widthshow\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	svg := svgOutput.String()
+	if strings.Count(svg, "<text ") != 3 {
+		t.Fatalf("SVG text element count = %d; want one per glyph: %s", strings.Count(svg, "<text "), svg)
+	}
+	for _, fragment := range []string{
+		">A</text>",
+		">B</text>",
+		"matrix(0.010000 0.000000 -0.000000 0.010000 10.000000 80.000000)",
+		"matrix(0.010000 0.000000 -0.000000 0.010000 19.670000 78.000000)",
+		"matrix(0.010000 0.000000 -0.000000 0.010000 26.340000 78.000000)",
+	} {
+		if !strings.Contains(svg, fragment) {
+			t.Errorf("SVG widthshow output missing %q: %s", fragment, svg)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if strings.Count(pdf, "BT\n/F1 1000 Tf") != 3 {
+		t.Fatalf("PDF text object count = %d; want one per glyph: %s", strings.Count(pdf, "BT\n/F1 1000 Tf"), pdf)
+	}
+	for _, fragment := range []string{
+		"<41> Tj",
+		"<42> Tj",
+		"10.000000 80.000000 Tm",
+		"19.670000 78.000000 Tm",
+		"26.340000 78.000000 Tm",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF widthshow output missing %q: %s", fragment, pdf)
+		}
+	}
+}
+
