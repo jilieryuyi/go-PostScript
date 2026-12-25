@@ -69,7 +69,7 @@ func TestGraphicsOperatorsStrokeAndValidateOperands(t *testing.T) {
 
 func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	for _, name := range []string{"newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","setlinewidth"} {
+	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","setlinewidth"} {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
 }
@@ -94,5 +94,38 @@ func TestGraphicsSetGrayAndRectFillFromSource(t *testing.T) {
 	got := surface.RGBA().RGBAAt(4, 5)
 	if got != (color.RGBA{R:128, G:128, B:128, A:255}) {
 		t.Fatalf("rectfill pixel = %+v; want opaque gray", got)
+	}
+}
+
+
+func TestGraphicsSaveRestoreOperatorsFromSource(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	source := []byte("1 0 0 setrgbcolor 3 setlinewidth gsave 0 0 1 setrgbcolor 7 setlinewidth grestore 2 2 moveto 10 2 lineto stroke")
+	parsed, err := parser.ParseSource(source)
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(6, 2); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("grestore color = %+v; want opaque red", got) }
+	if got := state.GraphicsStateDepth(); got != 0 { t.Fatalf("graphics state depth = %d; want 0", got) }
+	badParsed, err := parser.ParseSource([]byte("grestore"))
+	if err != nil { t.Fatal(err) }
+	badProgram, err := object.Convert(badParsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(badProgram); !errors.Is(err, ErrStackUnderflow) { t.Fatalf("unmatched grestore = %v; want stackunderflow", err) }
+}
+
+func TestGraphicsSaveRestoreOperatorsAreRegistered(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, name := range []string{"gsave", "grestore", "newpath", "fill"} {
+		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
 }
