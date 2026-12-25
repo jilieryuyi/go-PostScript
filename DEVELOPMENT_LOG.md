@@ -1,3 +1,12 @@
+## 2026-12-26 — Increment 4137: restore reflected ashow test fixture
+
+- Continued the renderer test-file integrity audit after removing the three duplicate image-fixture tails.
+- Found `TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix` had an incomplete `source := []byte(...)` declaration and two orphaned string fragments. Compared with the pre-regression fixture and restored the intended 100×100 input with custom FontMatrix, reflected/sheared CTM, and two-glyph `ashow`.
+- Commit: `fbb8a72e1545051201980cb5bb087434a6d6ab73`; file blob: `0e940d3fcb77b1af24a0b85ee88f41e1cdd6bb14`.
+- Static audit found no orphaned quoted-string continuation following a closed expression and no adjacent duplicate literal lines.
+- Go CI run `51852759628` was queued at inspection time; no test result is claimed.
+- Next: inspect CI and continue source-integrity checks.
+
 ## 2026-12-26 — Increment 4136: remove duplicate image fixture literals
 
 - Investigated `render/render_test.go:2003:90 expected statement, found ')'` in `TestRenderEPSPlanarColorImageAcrossBackends`.
