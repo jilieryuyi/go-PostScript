@@ -1316,6 +1316,106 @@ func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	}
 }
 
+func TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage(t *testing.T) {
+	makePage := func(samples []byte) pdfVectorPage {
+		t.Helper()
+		pixels := image.NewRGBA(image.Rect(0, 0, 2, 1))
+		// These are premultiplied RGBA bytes: a half-alpha primary color
+		// followed by an opaque secondary color.
+		copy(pixels.Pix, samples)
+		operation := graphics.ImageOperation{
+			Pixels: pixels,
+			Matrix: graphics.Matrix{A: 1, D: 1},
+		}
+		content, fonts, images, err := pdfContentOrderedWithImages(
+			[]paintEvent{{sequence: 1, image: &operation}},
+			2, 1, 2, 1,
+		)
+		if err != nil {
+			t.Fatalf("encode vector image samples: %v", err)
+		}
+		return pdfVectorPage{content: content, fonts: fonts, images: images}
+	}
+
+	pages := []pdfVectorPage{
+		makePage([]byte{128, 0, 0, 128, 0, 255, 0, 255}),
+		makePage([]byte{0, 0, 128, 128, 255, 255, 0, 255}),
+	}
+	pdf, err := buildVectorPagesPDF(pages, 2, 1)
+	if err != nil {
+		t.Fatalf("build vector PDF with transparent images: %v", err)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	pageImageAndMask := func(pageObject int) (int, int) {
+		t.Helper()
+		page := objectBody(pageObject)
+		resourceAt := strings.Index(page, "/XObject << /Im1 ")
+		if resourceAt < 0 {
+			t.Fatalf("page %d has no Im1 XObject resource: %s", pageObject, page)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(page[resourceAt:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image object: %v", pageObject, err)
+		}
+		image := objectBody(imageObject)
+		maskAt := strings.Index(image, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("image object %d has no soft mask: %s", imageObject, image)
+		}
+		var maskObject int
+		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+			t.Fatalf("parse image object %d soft mask: %v", imageObject, err)
+		}
+		if !strings.Contains(image, "/Subtype /Image /Width 2 /Height 1 /ColorSpace /DeviceRGB") {
+			t.Fatalf("image object %d has invalid RGB image dictionary: %s", imageObject, image)
+		}
+		mask := objectBody(maskObject)
+		if !strings.Contains(mask, "/Subtype /Image /Width 2 /Height 1 /ColorSpace /DeviceGray") {
+			t.Fatalf("soft-mask object %d has invalid grayscale dictionary: %s", maskObject, mask)
+		}
+		return imageObject, maskObject
+	}
+
+	firstImage, firstMask := pageImageAndMask(3)
+	secondImage, secondMask := pageImageAndMask(5)
+	if firstImage == secondImage || firstMask == secondMask {
+		t.Fatalf("page image resources are shared: images %d/%d, masks %d/%d", firstImage, secondImage, firstMask, secondMask)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 {
+		t.Fatalf("decoded RGB image streams = %d; want 2", len(rgbStreams))
+	}
+	if got, want := rgbStreams[0], []byte{255, 0, 0, 0, 255, 0}; !bytes.Equal(got, want) {
+		t.Fatalf("first page RGB samples = %v; want %v", got, want)
+	}
+	if got, want := rgbStreams[1], []byte{0, 0, 255, 255, 255, 0}; !bytes.Equal(got, want) {
+		t.Fatalf("second page RGB samples = %v; want %v", got, want)
+	}
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(alphaStreams) != 2 {
+		t.Fatalf("decoded soft-mask streams = %d; want 2", len(alphaStreams))
+	}
+	for page, got := range alphaStreams {
+		if want := []byte{128, 255}; !bytes.Equal(got, want) {
+			t.Fatalf("page %d alpha samples = %v; want %v", page+1, got, want)
+		}
+	}
+}
+
 func TestRenderPDFPreservesNativeCubicCommands(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\nnewpath 1 1 moveto 2 8 8 8 9 1 curveto stroke\n")
 	var output bytes.Buffer
