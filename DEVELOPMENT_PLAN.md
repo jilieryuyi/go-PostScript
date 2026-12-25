@@ -4137,3 +4137,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This editing environment cannot execute Go or gofmt; the new test remains unverified here.
 - Next: inspect page-level state transitions and vector resource isolation with an end-to-end document that changes page geometry or graphics state across `showpage`, prioritizing production fixes where the current API's shared page setup produces observable errors.
 
+## Increment 4055 — verify raster clipping state survives page delivery
+
+- Added `TestRenderPagesPreservesClipAcrossShowPage` to `render/render_test.go`.
+- The first page establishes a non-rectangular-state boundary (a rectangular PostScript clip) but paints no pixels; after `showpage`, the second page paints a rectangle covering the entire page.
+- Verifies that the second raster snapshot is opaque inside the retained clip and transparent outside it, while the first delivered page remains empty.
+- This complements the existing SVG/PDF clip-across-showpage coverage with an end-to-end raster assertion, specifically checking that page-surface clearing does not accidentally discard the interpreter's persistent clipping state.
+- Test commit: 1270bdaeb9aec2e2d72f3479b284801154d3f86e.
+- The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This editing environment cannot execute Go or gofmt; the new test remains unverified here.
+- Next: cover retained raster CTM and stroke/fill state across `showpage`, then investigate page geometry and document-boundary behavior for actual conversion inconsistencies.
+
