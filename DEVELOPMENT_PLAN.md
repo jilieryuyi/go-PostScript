@@ -1,6 +1,6 @@
 # Development Plan
 
-> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, procedure-backed one-bit `imagemask` with invocation-time fill-color capture, and planar three-source RGB `colorimage` (`true 3`) are implemented. Increment 3928 adds 1/2/4-bit multi-row planar RGB integration coverage across all four output backends; the user reported the full Go suite passing before this increment, and Increment 3928 still requires local validation.
+> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, procedure-backed one-bit `imagemask` with invocation-time fill-color capture, and planar three-source RGB `colorimage` (`true 3`) are implemented. Increment 3928 adds 1/2/4-bit multi-row planar RGB integration coverage across all four output backends; the user subsequently reported `go test ./... -json -timeout=300s` passing on that revision. Increment 3929 adds procedure-backed planar RGB integration coverage and awaits post-change validation.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
