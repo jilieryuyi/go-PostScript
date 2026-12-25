@@ -932,3 +932,14 @@ The initial inventory note overstated the object package production-file count. 
 - Confirmed `go.mod` declares module `github.com/jilieryuyi/go-PostScript` with Go 1.22 and no listed third-party requirements. Read `coverage.sh`: it requires 100.0% statement coverage independently for Lexer, Object, Parser, and VM.
 - User reports `go test ./... -json -timeout=300s` passes. A local retry cannot start because the execution container is at `/` without a checkout or `go.mod`; GitHub DNS resolution also fails. This is an environment limitation, not a test failure.
 - Coverage percentages remain unmeasured and six Tier-1 fuzz campaigns remain unrun. Next step: provide/mount a runnable current-main checkout, then run the suite and coverage gate and address measured gaps in existing tests. CI ignored.
+
+
+## Increment 3771 — current-main coverage work preflight (2026-12-25)
+- [x] Verified live `main` starting HEAD: `2019bab8b3fb6d78fcd788c65cb3833e7600f856`.
+- [x] Reconfirmed the exact coverage gate: `coverage.sh` independently requires 100.0% statement coverage for Lexer, Object, Parser, and VM.
+- [x] Reconfirmed the recursive tree contains 18 Go files and the existing seven module test files; no test-file proliferation.
+- [x] Performed a static source-surface reinspection; no uncovered statements are claimed from static inspection.
+- [ ] Obtain an executable checkout of this exact main revision and run `go test ./... -json -timeout=300s` plus `./coverage.sh`.
+- [ ] Record actual per-package coverage totals and zero-count blocks; add only profile-driven tests to existing test files until all four packages reach 100.0%.
+- [ ] Run the six Tier-1 fuzz campaigns after coverage closure on one clean, pinned main revision.
+- **Progress: 4/8 (50%). Status: PREFLIGHT COMPLETE; EXECUTABLE CHECKOUT BLOCKED BY MISSING MODULE TREE / DNS; MEASURED COVERAGE AND FUZZ NOT RUN.** No source/test code changed. CI ignored.
