@@ -123,6 +123,25 @@ fill
 	}
 }
 
+func TestVectorBackendsSerializeNestedClippingPaths(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 12 12
+newpath 1 1 moveto 11 1 lineto 11 11 lineto 1 11 lineto closepath clip
+newpath 3 3 moveto 9 3 lineto 9 9 lineto 3 9 lineto closepath clip
+newpath 0 0 moveto 12 0 lineto 12 12 lineto 0 12 lineto closepath 1 0 0 setrgbcolor fill
+`)
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil { t.Fatalf("RenderSVG(clipping): %v", err) }
+	if got := strings.Count(svg.String(), "<clipPath "); got != 2 { t.Fatalf("SVG clipPath count = %d; want 2: %s", got, svg.String()) }
+	if !strings.Contains(svg.String(), "clip-path=\\"url(#clip-") { t.Fatalf("SVG paint does not reference its clipping path: %s", svg.String()) }
+	if !strings.Contains(svg.String(), "clip-rule=\\"nonzero\\"") { t.Fatalf("SVG clipping path does not use nonzero winding: %s", svg.String()) }
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(clipping): %v", err) }
+	if got := strings.Count(pdf.String(), "W\nn\n"); got != 2 { t.Fatalf("PDF clipping operator count = %d; want 2: %s", got, pdf.String()) }
+	if !strings.Contains(pdf.String(), "\nf\n") { t.Fatalf("PDF clipped paint missing nonzero fill operator: %s", pdf.String()) }
+}
+
 func TestRenderSVGPreservesNativeCubicCommands(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\nnewpath 1 1 moveto 2 8 8 8 9 1 curveto stroke\n")
 	var output bytes.Buffer
