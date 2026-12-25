@@ -1,3 +1,10 @@
+## Increment 4115 — enforce exact soft-mask stream payload boundary
+
+- Reworked the stream-length validator to locate `endstream` and compare its byte offset against `/Length`, permitting only the single optional LF or CRLF separator immediately before the marker.
+- The previous prefix-based check was too permissive for ambiguous stream boundaries and did not make the declared payload boundary explicit.
+- Added an assertion that the soft-mask negative test actually changes object 8 to `/Length 3` before invoking the validator, preventing a false-positive test setup.
+- Validation: changes committed to `main`; run `go test ./... -json -timeout=300s`.
+
 ## Increment 4114 — make soft-mask stream-length regression test unambiguous
 
 - Replaced the empty soft-mask stream fixture with a four-byte payload (`mask`) and matching `/Length 4`.

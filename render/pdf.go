@@ -371,7 +371,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		streamMarker := []byte("\nstream\n")
 		streamIndex := bytes.Index(body, streamMarker)
 		endMarker := []byte("endstream")
-		if lengthIndex < 0 || streamIndex < 0 {
+		if lengthIndex < 0 || streamIndex < 0 || lengthIndex > streamIndex {
 			return ErrInvalidOptions
 		}
 		lengthFields := strings.Fields(string(body[lengthIndex+len(lengthMarker):]))
@@ -383,18 +383,22 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return ErrInvalidOptions
 		}
 		streamStart := streamIndex + len(streamMarker)
-		streamEnd := streamStart + declared
-		if streamEnd < streamStart || streamEnd > len(body) {
+		endRelative := bytes.Index(body[streamStart:], endMarker)
+		if endRelative < 0 {
 			return ErrInvalidOptions
 		}
-		// /Length counts payload bytes only. The EOL before endstream is
-		// syntax, and serializers differ on whether they emit that separator.
-		remaining := body[streamEnd:]
-		if bytes.HasPrefix(remaining, endMarker) {
+		// The marker must follow exactly /Length payload bytes, optionally
+		// preceded by one stream-separator EOL (LF or CRLF).
+		payloadEnd := streamStart + endRelative
+		if payloadEnd-streamStart == declared {
 			return nil
 		}
-		if bytes.HasPrefix(remaining, []byte("\nendstream")) ||
-			bytes.HasPrefix(remaining, []byte("\r\nendstream")) {
+		if payloadEnd-streamStart == declared+1 &&
+			body[payloadEnd-1] == '\n' {
+			return nil
+		}
+		if payloadEnd-streamStart == declared+2 &&
+			body[payloadEnd-2] == '\r' && body[payloadEnd-1] == '\n' {
 			return nil
 		}
 		return ErrInvalidOptions
