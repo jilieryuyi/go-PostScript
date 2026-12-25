@@ -9175,3 +9175,83 @@ func TestRenderFinalUndeliveredPageAcrossBackends(t *testing.T) {
 		t.Fatalf("PDF does not preserve both delivered and final-page colors: %s", pdf)
 	}
 }
+
+
+// TestBuildVectorPagesPDFKeepsDifferentSoftMasksSeparate verifies that
+// image deduplication includes alpha samples, not only dimensions and color.
+func TestBuildVectorPagesPDFKeepsDifferentSoftMasksSeparate(t *testing.T) {
+	makePage := func(imageName string, alpha byte) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte("q\n/" + imageName + " Do\nQ\n"),
+			images: []pdfImageResource{{
+				Name: imageName, Width: 1, Height: 1,
+				RGB: []byte{200, 40, 20}, Alpha: []byte{alpha},
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		}
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		makePage("Im1", 64),
+		makePage("Im2", 192),
+	}, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with distinct image alpha samples: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	imageReference := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/XObject << /" + name + " "
+		start := strings.Index(body, prefix)
+		if start < 0 {
+			t.Fatalf("page object %d has no image resource %s: %s", pageObject, name, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d image resource %s: %v", pageObject, name, err)
+		}
+		return number
+	}
+	image1, image2 := imageReference(3, "Im1"), imageReference(5, "Im2")
+	if image1 == image2 {
+		t.Fatalf("images with different alpha samples share object %d", image1)
+	}
+	softMaskReference := func(imageObject int) int {
+		t.Helper()
+		body := objectBody(imageObject)
+		start := strings.Index(body, "/SMask ")
+		if start < 0 {
+			t.Fatalf("image object %d has no soft-mask reference: %s", imageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/SMask %d 0 R", &number); err != nil || number <= 0 {
+			t.Fatalf("parse image object %d soft-mask reference: %v", imageObject, err)
+		}
+		return number
+	}
+	mask1, mask2 := softMaskReference(image1), softMaskReference(image2)
+	if mask1 == mask2 {
+		t.Fatalf("images with different alpha samples share soft-mask object %d", mask1)
+	}
+	for _, mask := range []int{mask1, mask2} {
+		if body := objectBody(mask); !strings.Contains(body, "/ColorSpace /DeviceGray") {
+			t.Fatalf("soft-mask object %d is not DeviceGray: %s", mask, body)
+		}
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 4 {
+		t.Fatalf("image and soft-mask object definitions = %d; want 4", got)
+	}
+}

@@ -11117,3 +11117,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - [x] Increment 3992 adds explicit `.notdef` override coverage to the existing `render/render_test.go` test suite.
 - [ ] The Increment 3992 focused test and full suite require a fresh run after the latest test-only commit.
 - **Evidence boundary:** user-reported full-suite pass is recorded; the latest test-only commit is not yet independently executed. CI is not used as acceptance evidence.
+
+
+## Increment 4155 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added a cross-page PDF regression where equal RGB pixels carry different alpha samples.
+- [x] Verifies separate image objects, separate DeviceGray soft-mask objects, and all four expected image XObjects.
+- [x] Reused existing render/render_test.go; no new test file and no production change.
+- [ ] Focused cross-page PDF tests, gofmt, and full Go suite require user local execution.
+- **Status: IMPLEMENTED / VALIDATION PENDING / 90%.** CI ignored.
