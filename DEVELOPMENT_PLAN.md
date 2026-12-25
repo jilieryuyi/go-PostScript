@@ -3232,3 +3232,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - No production code changed; this is targeted regression coverage of the existing image serialization path.
 - Commit: `9ddd98ffd5c4ad65003df95344243d19d7e04cf5`.
 - **Validation pending:** run gofmt, the focused PDF clipping/transform test, then `go test ./... -json -timeout=300s`.
+
+
+### Increment 3992 follow-up — align image matrix expectations with renderer coordinates
+
+- Reviewed the existing single-image transform regression and corrected the new multi-page expectations to use the renderer's established PostScript-to-PDF coordinate conversion (including Y-axis inversion and translation).
+- First-page expected image matrix: `2 0 0 2 0 2 cm`; second-page expected image matrix: `4 0 0 2 -1 1 cm`.
+- Correction commit: `0736cd4edc24f111a7cec34bf5bf8d8b83717d7e`.
+- Validation remains pending.
