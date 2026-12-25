@@ -1,3 +1,9 @@
+## Increment 3969 — exercise page-local PDF font encodings end to end
+
+- Add a real two-page PostScript-to-PDF regression that changes Helvetica's custom Encoding for byte 0x41 between pages (`Aacute` then `Aring`).
+- Verify each page references a distinct font resource and its own ToUnicode CMap, with no Unicode mapping leakage between pages.
+- Keep the integration test in `render/render_test.go`. User-reported full-suite success predates this increment; post-change execution remains required.
+
 ## Increment 3968 — end-to-end PDF supplementary glyph ToUnicode coverage
 
 - Add a real PostScript-to-PDF regression using a custom Helvetica Encoding with `uniD83DDE00` and `eacute` Differences.
