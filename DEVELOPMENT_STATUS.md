@@ -1231,3 +1231,9 @@ The initial inventory note overstated the object package production-file count. 
 - Object highest uncovered function totals: `equalDictionaryKey` 6; `convertNode` 5; `validateDictionaryKey` and `BytesAvailable` 3 each.
 - Next test batch is now narrowed to VM registry-construction and execution-option/error paths, followed by file/string/binary token readers and equality/dictionary initialization. Keep tests in existing VM test files.
 - This is a static mapping of retained zero-count profile ranges to source declarations only; no Go test or coverage rerun occurred.
+
+
+### Increment 3802-B — full-suite JSON log evidence
+- Reviewed uploaded `debug.log`: 224,544 JSON event lines, with terminal pass events for lexer (49.426s), object (1.026s), parser (2.481s), and VM (77.773s); zero fail events.
+- This is evidence that all four packages passed in the uploaded run. It is not a coverage report and does not supersede the retained profile baseline (Lexer 100.00%, Object 97.35%, Parser 100.00%, VM 85.05%).
+- Next: regenerate coverage from the matching source revision and target the outstanding VM 597 / Object 24 statements. Source checkout/archive still required for implementation and fresh coverage measurement.
