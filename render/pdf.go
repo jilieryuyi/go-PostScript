@@ -895,6 +895,19 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		output.Write(body)
 		output.WriteString("\nendobj\n")
 	}
+	writeObjectString := func(number int, body string) {
+		offsets[number] = output.Len()
+		fmt.Fprintf(&output, "%d 0 obj\n", number)
+		output.WriteString(body)
+		output.WriteString("\nendobj\n")
+	}
+	writeContentStream := func(number int, content string) {
+		offsets[number] = output.Len()
+		fmt.Fprintf(&output, "%d 0 obj\n", number)
+		fmt.Fprintf(&output, "<< /Length %d >>\nstream\n", len(content))
+		output.WriteString(content)
+		output.WriteString("\nendstream\nendobj\n")
+	}
 	writeStreamObject := func(number int, dictionary string, stream []byte) {
 		offsets[number] = output.Len()
 		fmt.Fprintf(&output, "%d 0 obj\n", number)
@@ -924,10 +937,8 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 		content := fmt.Sprintf("q\n%.6f 0 0 %.6f 0 0 cm\n/Im%d Do\nQ\n", pageWidth, pageHeight, index+1)
 		pageResourceDictionary := fmt.Sprintf("<< /XObject << /Im%d %d 0 R >> >>", index+1, page.imageObject)
 		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources %s /Contents %d 0 R >>", pageWidth, pageHeight, pageResourceDictionary, page.contentObject)
-		writeObject(page.pageObject, []byte(pageObject))
-		var contentStream bytes.Buffer
-		fmt.Fprintf(&contentStream, "<< /Length %d >>\nstream\n%sendstream", len(content), content)
-		writeObject(page.contentObject, contentStream.Bytes())
+		writeObjectString(page.pageObject, pageObject)
+		writeContentStream(page.contentObject, content)
 
 		var compressed bytes.Buffer
 		compressor := zlib.NewWriter(&compressed)
