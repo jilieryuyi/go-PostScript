@@ -4559,6 +4559,15 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("image object with duplicate /SMask keys was accepted")
 	}
 
+	duplicateSoftMaskType, duplicateSoftMaskTypeOffsets := mutateObject(8, "/Type /XObject", "/Type /XObject /Type /Font")
+	if err := validatePDFResourceObjectTypes(duplicateSoftMaskType, duplicateSoftMaskTypeOffsets, resources, len(duplicateSoftMaskType)); err == nil {
+		t.Fatal("soft-mask image object with duplicate /Type keys was accepted")
+	}
+	missingSoftMaskType, missingSoftMaskTypeOffsets := mutateObject(8, "/Type /XObject", "/Type /Other")
+	if err := validatePDFResourceObjectTypes(missingSoftMaskType, missingSoftMaskTypeOffsets, resources, len(missingSoftMaskType)); err == nil {
+		t.Fatal("soft-mask image object without /Type /XObject was accepted")
+	}
+
 	duplicateContents, duplicateContentsOffsets := mutatePageObject("/Contents 4 0 R", "/Contents 4 0 R /Contents 4 0 R")
 	if err := validatePDFResourceObjectTypes(duplicateContents, duplicateContentsOffsets, resources, len(duplicateContents)); err == nil {
 		t.Fatal("page dictionary with duplicate /Contents keys was accepted")
