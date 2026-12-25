@@ -469,24 +469,23 @@ The VM registers `cvs` and `cvrs` for bounded writes into writable string buffer
 VM 新增 `cvs` 和 `cvrs`，将格式化结果写入可写字符串缓冲区，并返回与缓冲区共享存储的有效前缀视图；`cvrs` 支持 2 到 36 进制整数。`exec` 现在支持可执行字符串，复用项目 Lexer、Parser 和对象转换流程解析并调度执行。execute-only 字符串可以执行，但普通读取接口仍不能读取其内容。
 
 
-## Initial PS/EPS raster rendering API
+## PS/EPS rendering and conversion API
 
-The initial end-to-end renderer supports documents whose drawing uses the implemented path and paint operators. It uses DSC page bounds to size the raster and flips the PostScript y-up coordinate system for image output:
+The current renderer exposes a shared PS/EPS execution pipeline with output-specific encoders. The supported entry points are:
 
 ```go
-surface, info, err := render.Render(sourceBytes, render.Options{DPI: 144})
-if err != nil {
-    return err
-}
-_ = info
-if err := surface.EncodePNG(outputFile); err != nil {
-    return err
-}
+render.RenderPNG(source, pngWriter, render.Options{DPI: 144})
+render.RenderJPEG(source, jpegWriter, 85, color.White, render.Options{DPI: 144})
+render.RenderSVG(source, svgWriter, render.Options{})
+render.RenderPDF(source, pdfWriter, render.Options{})
 ```
 
-For direct encoding, use `render.RenderPNG` or `render.RenderJPEG`. Unsupported PostScript operators return execution errors; the renderer does not silently skip them. The current subset is intentionally limited and does not yet include clipping, curves, text/fonts, images, or SVG/PDF output.
+All four output backends are **PARTIAL**, not production-complete. Raster output supports the implemented graphics subset; SVG and PDF preserve supported vector paths, clipping, text runs, and image resources where implemented. Text rendering remains limited to the documented built-in Core 14 printable-ASCII metrics and approximate raster glyphs. Unsupported fonts, encodings, operators, or graphics features can fail explicitly. The renderer currently produces one page per call; multi-page PostScript document iteration and broad real-world corpus validation remain open.
 
 
-### Additional EPS operators
 
-The initial renderer also supports `setgray` and `rectfill` for common monochrome and rectangle-based artwork. For example, `0.25 setgray 10 10 80 40 rectfill` paints a gray rectangle. The renderer still reports an error for unsupported PostScript operators rather than silently ignoring them.
+### EPS metadata and page geometry
+
+DSC parsing recognizes `%%BoundingBox` and `%%HiResBoundingBox`; the higher-resolution box takes precedence when available. Raster dimensions can be selected with DPI and/or explicit width and height. PNG preserves the raster surface alpha; JPEG composites onto the requested background (white when nil). PDF and SVG currently serialize one page per call.
+
+Do not interpret a successfully encoded file as proof of full visual fidelity. Consult the conversion support matrix near the beginning of this README and `DEVELOPMENT_PLAN.md` for verified feature boundaries and remaining compatibility work.
