@@ -12,6 +12,8 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		name string
 		fn OperatorFunc
 	}{
+		{"gsave", operatorGSave},
+		{"grestore", operatorGRestore},
 		{"newpath", operatorNewPath},
 		{"moveto", operatorMoveTo},
 		{"lineto", operatorLineTo},
@@ -165,5 +167,27 @@ func operatorRectFill(context *ExecutionContext) error {
 		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectfill: %v", err))
 	}
 	stack.values = stack.values[:stack.Len()-4]
+	return nil
+}
+
+func operatorGSave(context *ExecutionContext) error {
+	state, err := graphicsState(context, "gsave")
+	if err != nil {
+		return err
+	}
+	return state.Save()
+}
+
+func operatorGRestore(context *ExecutionContext) error {
+	state, err := graphicsState(context, "grestore")
+	if err != nil {
+		return err
+	}
+	if err := state.Restore(); err != nil {
+		if errors.Is(err, graphics.ErrGraphicsStateStackUnderflow) {
+			return postScriptLanguageError(ErrStackUnderflow, "vm: grestore without matching gsave")
+		}
+		return err
+	}
 	return nil
 }
