@@ -91,8 +91,12 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 				output.WriteString("</defs>\n")
 				clipID = id
 			}
+			decodedText, ok := svgTextFromEncoding(operation)
+			if !ok {
+				return info, ErrInvalidOptions
+			}
 			escapedText := new(strings.Builder)
-			if err := xml.EscapeText(escapedText, []byte(operation.Text)); err != nil {
+			if err := xml.EscapeText(escapedText, []byte(decodedText)); err != nil {
 				return info, err
 			}
 			escapedFont := new(strings.Builder)
@@ -218,3 +222,31 @@ func writeSVG(writer io.Writer, data []byte) error {
 }
 
 
+
+
+// svgTextFromEncoding converts the original PostScript character codes through
+// the recorded glyph-name vector before writing Unicode text into SVG.
+func svgTextFromEncoding(operation graphics.TextOperation) (string, bool) {
+	var encoding [256]string
+	if operation.EncodingSet {
+		encoding = operation.Encoding
+	} else {
+		for code := 0; code < 256; code++ {
+			name, _ := graphics.StandardEncodingGlyphName(byte(code))
+			encoding[code] = name
+		}
+	}
+	var output strings.Builder
+	for _, code := range []byte(operation.Text) {
+		name := encoding[int(code)]
+		if name == "" {
+			return "", false
+		}
+		r, ok := graphics.GlyphNameUnicode(name)
+		if !ok {
+			return "", false
+		}
+		output.WriteRune(r)
+	}
+	return output.String(), true
+}
