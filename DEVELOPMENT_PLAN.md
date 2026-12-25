@@ -1,14 +1,19 @@
 # Development Plan
 
-## Overall priority
-1. Reach 100% statement coverage for the language packages: lexer, object, parser, and vm. Use measured uncovered source blocks; do not infer coverage from ordinary test success.
-2. Expand PostScript language/specification behavior and regression coverage.
-3. Keep robustness/fuzz campaigns reproducible and preserve every discovered corpus input.
-4. Ignore all CI results. Only local test output or explicit user-reported test results count.
+## Overall priority (updated 2026-12-25)
+1. **First deliver practical PS/EPS conversion**: advance the end-to-end PS/EPS pipeline and support conversion to JPG, PNG, SVG, and PDF. Prioritize features required by real documents and conversion fidelity.
+2. Implement only the PostScript language subset required by supported PS/EPS workloads; full LanguageLevel 1/2/3 conformance is not a product acceptance requirement.
+3. Write meaningful tests alongside every implementation increment (unit, integration, golden-image, boundary, failure, and regression cases). Keep tests for the same module grouped together and avoid unnecessary test-file proliferation.
+4. **100% Go code coverage is a continuous engineering quality objective, not a feature-development gate.** Aim toward 100% while implementing features, but never block, pause, or defer useful PS/EPS conversion work because coverage is below 100%. After the primary conversion paths and core features are established, prioritize systematic coverage optimization using measured uncovered blocks.
+5. Maintain reproducible fuzzing and preserve discovered corpus inputs; use fuzzing where it improves parser/runtime robustness.
+6. Ignore CI results for progress/acceptance in this project; distinguish independently executed local results from user-reported results.
 
 ## Working constraints
 - Work directly on `main`.
+- The product is a PS/EPS rendering and conversion engine, with target outputs JPG, PNG, SVG, and PDF; do not treat full PostScript language conformance as the goal.
+- Let real PS/EPS samples and concrete conversion requirements drive language/operator scope.
 - Keep tests for the same module together in existing test files; avoid unnecessary test-file proliferation.
+- Add or update tests as part of each feature increment. Coverage should trend upward, but no 100% threshold may block feature delivery.
 - Update this plan and `DEVELOPMENT_STATUS.md` incrementally. Record completion and progress per increment.
 
 ## Increment 3677 — preserve fuzz corpus discoveries
@@ -1609,3 +1614,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue ExecuteWithOptions recovery/error-handler transaction branches and compare against a fresh coverage profile.
 - **Progress: 5/6 checklist items complete (83.3%). Status: TYPE/ACCESS/CONVERSION CASES AUTHORED; EXECUTION TRANSACTION RESIDUALS OPEN.**
 - All tests are grouped in `vm/coverage_operators_test.go`. Go execution deferred. CI ignored.
+
+
+## Increment 3827 — product target and non-blocking coverage policy
+- [x] Redefine the product as a practical PS/EPS rendering and conversion engine, not a general-purpose PostScript LanguageLevel 3 interpreter.
+- [x] Set the primary conversion targets to JPG, PNG, SVG, and PDF.
+- [x] Reorder the roadmap so end-to-end PS/EPS conversion and real-document rendering are ahead of broad language/operator expansion and 100% coverage optimization.
+- [x] Remove 100% statement coverage as a feature-development acceptance gate. Coverage remains a continuous quality objective and later optimization priority.
+- [x] Require tests to be designed and written alongside implementation, aiming toward 100% coverage; tests for the same module remain grouped and concise.
+- [ ] Continue the highest-value PS/EPS conversion feature from the current main implementation state; select scope from the actual code and representative samples.
+- **Progress: 5/6 (83%). Status: PRODUCT/QUALITY POLICY UPDATED; CONVERSION IMPLEMENTATION NEXT.**
+- This increment changes planning policy only; it does not claim that any of the four output formats is complete or that coverage has been measured.
