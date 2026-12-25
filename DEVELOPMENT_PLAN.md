@@ -1,3 +1,10 @@
+## Increment 3956 — correct the PDF .notdef ToUnicode regression assertion
+
+- The reported failure was a false positive: the assertion searching for `<00> <` also matched the valid CMap codespace declaration `<00> <FF>`.
+- Narrow the assertion to the actual invented NUL mapping `<00> <0000>`, while retaining the positive check for the mapped `A` entry.
+- The production PDF output already preserved the original `00 41` text bytes and emitted only the `41 -> U+0041` ToUnicode mapping in the reported failure output.
+- The user supplied the failing test output; this correction has not been executed with Go in this editing session. Validation remains pending.
+
 ## Increment 3955 — tolerate encoded glyph names without Unicode mappings
 
 - Keep valid PostScript glyph names in PDF font Differences and preserve their encoded text bytes even when the renderer has no Adobe glyph-name-to-Unicode mapping for them.
