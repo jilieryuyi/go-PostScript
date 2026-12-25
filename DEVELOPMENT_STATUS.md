@@ -80,3 +80,9 @@
 - The grouped currentpoint tests in `vm/graphics_operator_test.go` cover identity, changed, and translated CTMs, plus the no-current-point error. They do not replace execution of the latest full suite.
 - **Validation:** this session has GitHub source access but no Go execution environment. No gofmt, focused test, or full-suite pass is claimed. The user's compiler output therefore indicates a local checkout that does not yet contain the corrected remote source (or has a conflicting local edit).
 - **Next action:** sync the local `main` checkout to the latest remote `main`, confirm the rollback line is `_, _ = context.OperandStack.Pop()`, then run `gofmt -w vm/graphics_operator.go`, `go test ./vm`, and `go test ./... -json -timeout=300s`.
+## Increment 3884 — currentpoint stack-overflow rollback regression (2026-12-25)
+
+- Added a focused VM regression using an operand stack with capacity one and a graphics current point. The first coordinate push succeeds, the second returns ErrStackOverflow, and the operator must pop the first coordinate so the stack remains unchanged.
+- This exercises the exact two-result Pop rollback branch in operatorCurrentPoint, rather than only compiling that branch.
+- **Validation:** test source committed; this environment cannot run gofmt or Go tests. No runtime pass is claimed.
+- **Next:** user should sync main and run `go test ./vm -run CurrentPoint -count=1`, then `go test ./... -json -timeout=300s`. After validation, continue the text/font implementation design and backend integration.
