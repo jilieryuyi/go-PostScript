@@ -1121,3 +1121,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add targeted cases only for measured uncovered blocks in the existing seven test files until each of Lexer, Object, Parser, and VM is exactly 100.0%.
 - [ ] Run Tier-1 fuzz only after all four package coverage gates pass.
 - **Progress: shell/parser smoke checks pass; full Go suite is user-reported PASS; real package coverage and fuzz remain unmeasured. CI ignored.**
+
+
+## Increment 3782 — user-reported regression checkpoint; coverage evidence still required (2026-12-25)
+- [x] Reconciled the live `main` branch and re-read the committed coverage gate and development records.
+- [x] Recorded the user's report that `go test ./... -json -timeout=300s` completed with all tests passing. This is user-provided test evidence and is not represented as an independently executed run.
+- [x] Preserved the coverage-first acceptance criteria: `./lexer`, `./object`, `./parser`, and `./vm` must each independently report exactly `100.0%` statement coverage.
+- [x] Kept the existing consolidated seven-file module test layout; no new test files or speculative test cases were added.
+- [ ] Obtain and inspect `coverage-profiles/lexer.cover`, `object.cover`, `parser.cover`, and `vm.cover` from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` on a runnable checkout.
+- [ ] Add focused tests only for measured zero-count blocks in the existing module test files; repeat the full test suite and coverage gate until all four package thresholds pass.
+- [ ] Run Tier-1 fuzz campaigns only after the four coverage gates reach 100.0%.
+- **Progress: full suite PASS (user-reported); actual per-package coverage remains unmeasured here. No Go source/test changes. CI ignored.**
