@@ -5218,3 +5218,60 @@ newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
 	}
 }
 
+func TestMultiPageVectorBackendsIncludeFinalUndeliveredPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 16 16
+newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
+1 0 0 setrgbcolor fill
+showpage
+newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
+0 1 0 setrgbcolor fill
+showpage
+newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
+0 0 1 setrgbcolor fill
+`)
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages: %v", err)
+	}
+	if len(svgPages) != 3 || svgInfo.Pages != 3 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 3 including final undelivered page", len(svgPages), svgInfo.Pages)
+	}
+	for index, expected := range []string{"#ff0000", "#00ff00", "#0000ff"} {
+		if err := xml.Unmarshal(svgPages[index], new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index+1, err)
+		}
+		if !bytes.Contains(svgPages[index], []byte(expected)) {
+			t.Errorf("SVG page %d does not contain its expected color %s: %s", index+1, expected, svgPages[index])
+		}
+		for otherIndex, otherColor := range []string{"#ff0000", "#00ff00", "#0000ff"} {
+			if otherIndex != index && bytes.Contains(svgPages[index], []byte(otherColor)) {
+				t.Errorf("SVG page %d leaked color from page %d: %s", index+1, otherIndex+1, svgPages[index])
+			}
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	if pdfInfo.Pages != 3 {
+		t.Fatalf("PDF info.Pages = %d; want 3 including final undelivered page", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.String()
+	if got := strings.Count(pdf, "/Type /Page /Parent"); got != 3 {
+		t.Fatalf("PDF page object count = %d; want 3", got)
+	}
+	for index, expected := range []string{
+		"1.000000 0.000000 0.000000 rg",
+		"0.000000 1.000000 0.000000 rg",
+		"0.000000 0.000000 1.000000 rg",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF is missing page %d's expected color operator %q", index+1, expected)
+		}
+	}
+}
+
