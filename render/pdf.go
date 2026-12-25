@@ -247,7 +247,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	if err != nil || !bytes.Contains(pageTree, []byte("/Type /Pages")) {
 		return ErrInvalidOptions
 	}
-	for _, page := range resources {		body, err := objectBody(page.pageObject)
+	for _, page := range resources {
+		body, err := objectBody(page.pageObject)
 		if err != nil || !bytes.Contains(body, []byte("/Type /Page")) || !bytes.Contains(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
 			return ErrInvalidOptions
 		}
