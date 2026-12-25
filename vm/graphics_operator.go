@@ -20,6 +20,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"setfont", operatorSetFont},
 		{"stringwidth", operatorStringWidth},
 		{"show", operatorShow},
+		{"image", operatorImage},
 		{"scale", operatorScale},
 		{"translate", operatorTranslate},
 		{"rotate", operatorRotate},
@@ -697,6 +698,26 @@ func operatorSetLineWidth(context *ExecutionContext) error {
 	stack.values = stack.values[:stack.Len()-1]
 	return nil
 }
+
+
+func operatorImage(context *ExecutionContext)error{
+ if context==nil||context.OperandStack==nil{return fmt.Errorf("vm: image requires an operand stack")}
+ stack:=context.OperandStack;if stack.Len()<5{return ErrStackUnderflow}
+ wo,_:=stack.Peek(4);ho,_:=stack.Peek(3);bo,_:=stack.Peek(2);mo,_:=stack.Peek(1);so,_:=stack.Peek(0)
+ if wo.Kind!=psobject.IntegerKind||ho.Kind!=psobject.IntegerKind||bo.Kind!=psobject.IntegerKind{return postScriptLanguageError(ErrTypeCheck,"image dimensions and bits per component must be integers")}
+ w,wok:=wo.Value.(int64);h,hok:=ho.Value.(int64);bits,bok:=bo.Value.(int64)
+ if !wok||!hok||!bok{return postScriptLanguageError(ErrTypeCheck,"malformed image dimensions")}
+ if w<=0||h<=0||w>int64(^uint(0)>>1)||h>int64(^uint(0)>>1)||(bits!=1&&bits!=2&&bits!=4&&bits!=8){return postScriptLanguageError(ErrRangeCheck,"image dimensions or bit depth out of range")}
+ matrix,_,err:=matrixFromArray(mo);if err!=nil{return err}
+ if so.Kind!=psobject.StringKind{return postScriptLanguageError(ErrTypeCheck,"image currently requires a string data source")}
+ source,ok:=so.Value.(*psobject.String);if !ok||source==nil{return postScriptLanguageError(ErrTypeCheck,"malformed image string")}
+ data,err:=source.Bytes();if err!=nil{return postScriptLanguageError(ErrInvalidAccess,err.Error())}
+ state,err:=graphicsState(context,"image");if err!=nil{return err}
+ err=state.DrawImage(int(w),int(h),int(bits),matrix,data)
+ if err!=nil{switch{case errors.Is(err,graphics.ErrInvalidImageDimensions),errors.Is(err,graphics.ErrUnsupportedImageBits),errors.Is(err,graphics.ErrInvalidImageData),errors.Is(err,graphics.ErrInvalidImageMatrix):return postScriptLanguageError(ErrRangeCheck,err.Error());default:return err}}
+ stack.values=stack.values[:stack.Len()-5];return nil
+}
+
 
 func operatorSetGray(context *ExecutionContext) error {
 	if context == nil || context.OperandStack == nil {
