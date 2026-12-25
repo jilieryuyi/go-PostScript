@@ -91633,7 +91633,7 @@ func TestOperatorPureHelperBoundaryMatrix(t *testing.T) {
 		if got, err := addForNumbers(one, two); err != nil || got.Kind != object.IntegerKind || got.Value != int64(3) {
 			t.Fatalf("addForNumbers(1,2) = %#v, %v", got, err)
 		}
-		if got, err := addForNumbers(object.Object{Kind: object.IntegerKind, Value: math.MaxInt64}, one); err != nil || got.Kind != object.RealKind {
+		if got, err := addForNumbers(object.Object{Kind: object.IntegerKind, Value: int64(math.MaxInt64)}, one); err != nil || got.Kind != object.RealKind {
 			t.Fatalf("addForNumbers overflow promotion = %#v, %v", got, err)
 		}
 		if _, err := addForNumbers(object.Object{Kind: object.IntegerKind, Value: "bad"}, one); err == nil {
