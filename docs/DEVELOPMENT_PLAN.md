@@ -11268,3 +11268,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run focused font/resource serialization tests and `go test ./... -json -timeout=300s`.
 - **Validation:** fix committed; tests have not been run in this environment. The 120 failures are user-reported against Increment 4112.
 - **Commit:** `fe7fac836fb974da23756906c386d1344ab7aa07`.
+
+
+### Increment 4114 — remove obsolete PDF token counter (2026-12-26)
+- [x] Fix the user-reported compile error at `render/pdf.go:819`: remove the obsolete local `countPDFTokens` closure, which has no remaining call sites after top-level dictionary-key validation replaced its uses.
+- [x] Preserve `countPDFDictionaryKeys` and `findPDFToken`; no validation behavior is intentionally changed.
+- [ ] Run `gofmt -w render/pdf.go`, focused PDF validation tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** compile fix committed; tests have not been run in this environment. The reported failure was a package-level compile error, with zero test cases executed.
+- **Commit:** `3b14b9fd3363ec42a4255cb5d92beaa5599bc065`.
