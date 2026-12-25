@@ -1684,3 +1684,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] User to run the focused VM tests and full `go test ./... -json -timeout=300s`; the remaining eight failure names/details were not included in the report and must be checked against the new run.
 - **Status: REPORTED ROOT CAUSES PATCHED IN TESTS ONLY; FULL VALIDATION PENDING.**
 - **Commit:** `b8ee8218def19fe5e6b39290be4336e7bc6305cc`.
+
+
+## Increment 3835 — make direct VM operator test setup independent of Interpreter construction (2026-12-25)
+
+- [x] Replace the helper's indirect `NewInterpreter` setup with explicit `NewExecutionStack(executionLimit)` installation on the exact context passed to direct operator callbacks.
+- [x] Add an immediate non-nil setup assertion so a missing stack is diagnosed at setup rather than later as an operator semantic failure.
+- [x] Keep the helper scoped to direct operator scheduling tests; no production VM behavior changed.
+- [ ] Re-run the three reported VM subtests against the exact main HEAD below; the repeated report did not establish whether the prior commit was present in the tested checkout.
+- [ ] Capture the complete error text for the procedure `put` case if it persists.
+- **Status: TEST HARNESS SETUP MADE EXPLICIT; VALIDATION PENDING.**
+- **Commits:** `331273e6bc312f2089faccb6ff92333b256b02d0`, `432677dad347dc3468d1e9b0000d1d63661575f3`.
