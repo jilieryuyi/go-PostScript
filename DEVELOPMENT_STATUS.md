@@ -1319,3 +1319,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added `dict`, `def`, `begin`, `end`, and `cleardictstack` malformed-input, capacity, access, and permanent-scope cases.
 - All tests remain grouped in `vm/vm_test.go`; no new files.
 - Remaining VM arithmetic, dictionary lookup/store, array/string, control-flow, scanner, math/random, and file operator branches are still open. No Go execution claimed. CI ignored.
+
+
+## Increment 3812 — arithmetic and dictionary lookup tests added
+- Added `div` arithmetic error/success paths; `load`/ `store` malformed, missing, replacement, and insertion cases; `where` found/missing/overflow atomicity; and current/system/user dictionary access.
+- All cases are in existing `vm/vm_test.go`. Remaining array/string, control-flow, scanner, math/random, and file branches are still planned.
+- No test execution claimed. CI ignored.

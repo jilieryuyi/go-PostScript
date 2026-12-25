@@ -92029,3 +92029,167 @@ func TestOperatorDictionaryCreationAndScopeErrorBranches(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOperatorArithmeticAndDictionaryLookupBranches(t *testing.T) {
+	t.Run("div type zero underflow and success", func(t *testing.T) {
+		for _, tc := range []struct {
+			name   string
+			values []object.Object
+			want   object.Kind
+			fail   error
+		}{
+			{name: "underflow", fail: ErrStackUnderflow},
+			{name: "non numeric", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.BooleanKind, Value: true}}, fail: ErrTypeCheck},
+			{name: "zero divisor", values: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}, {Kind: object.IntegerKind, Value: int64(0)}}, fail: ErrUndefinedResult},
+			{name: "real result", values: []object.Object{{Kind: object.IntegerKind, Value: int64(3)}, {Kind: object.IntegerKind, Value: int64(2)}}, want: object.RealKind},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				context, _ := NewExecutionContext(8, 4, 20)
+				for _, value := range tc.values {
+					_ = context.OperandStack.Push(value)
+				}
+				err := operatorDiv(context)
+				if tc.fail != nil {
+					if !errors.Is(err, tc.fail) {
+						t.Fatalf("operatorDiv error = %v; want %v", err, tc.fail)
+					}
+					return
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				got, _ := context.OperandStack.Peek(0)
+				if got.Kind != tc.want {
+					t.Fatalf("operatorDiv result kind = %s; want %s", got.Kind, tc.want)
+				}
+			})
+		}
+	})
+
+	t.Run("load missing malformed and found", func(t *testing.T) {
+		missing := newInitializedOperatorCoverageContext(t, 8, 4)
+		_ = missing.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "not_defined"})
+		if err := operatorLoad(missing); !errors.Is(err, ErrUndefinedName) {
+			t.Fatalf("load missing name = %v; want ErrUndefinedName", err)
+		}
+		malformed := newInitializedOperatorCoverageContext(t, 8, 4)
+		_ = malformed.OperandStack.Push(object.Object{Kind: object.StringKind, Value: 17})
+		if err := operatorLoad(malformed); err == nil {
+			t.Fatal("load accepted malformed string key")
+		}
+		found := newInitializedOperatorCoverageContext(t, 8, 4)
+		key := object.Object{Kind: object.LiteralNameKind, Value: "answer"}
+		value := object.Object{Kind: object.IntegerKind, Value: int64(42)}
+		if err := found.UserDictionary.Put(key, value); err != nil {
+			t.Fatal(err)
+		}
+		_ = found.OperandStack.Push(key)
+		if err := operatorLoad(found); err != nil {
+			t.Fatal(err)
+		}
+		got, _ := found.OperandStack.Peek(0)
+		if got.Kind != object.IntegerKind || got.Value != int64(42) {
+			t.Fatalf("load result = %#v; want integer 42", got)
+		}
+	})
+
+	t.Run("store existing missing and malformed keys", func(t *testing.T) {
+		existing := newInitializedOperatorCoverageContext(t, 8, 4)
+		key := object.Object{Kind: object.LiteralNameKind, Value: "stored"}
+		if err := existing.UserDictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil {
+			t.Fatal(err)
+		}
+		_ = existing.OperandStack.Push(key)
+		_ = existing.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		if err := operatorStore(existing); err != nil {
+			t.Fatal(err)
+		}
+		if got, ok, err := existing.UserDictionary.Get(key); err != nil || !ok || got.Value != int64(2) {
+			t.Fatalf("store existing key = %#v, %v, %v; want 2", got, ok, err)
+		}
+
+		missing := newInitializedOperatorCoverageContext(t, 8, 4)
+		newKey := object.Object{Kind: object.LiteralNameKind, Value: "new"}
+		_ = missing.OperandStack.Push(newKey)
+		_ = missing.OperandStack.Push(object.Object{Kind: object.BooleanKind, Value: true})
+		if err := operatorStore(missing); err != nil {
+			t.Fatal(err)
+		}
+		if got, ok, err := missing.UserDictionary.Get(newKey); err != nil || !ok || got.Value != true {
+			t.Fatalf("store new key = %#v, %v, %v; want true", got, ok, err)
+		}
+
+		malformed := newInitializedOperatorCoverageContext(t, 8, 4)
+		_ = malformed.OperandStack.Push(object.Object{Kind: object.StringKind, Value: 17})
+		_ = malformed.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := operatorStore(malformed); err == nil {
+			t.Fatal("store accepted malformed dictionary key")
+		}
+	})
+
+	t.Run("where found missing and stack overflow", func(t *testing.T) {
+		found := newInitializedOperatorCoverageContext(t, 8, 4)
+		key := object.Object{Kind: object.LiteralNameKind, Value: "present"}
+		if err := found.UserDictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil {
+			t.Fatal(err)
+		}
+		_ = found.OperandStack.Push(key)
+		if err := operatorWhere(found); err != nil {
+			t.Fatal(err)
+		}
+		boolean, _ := found.OperandStack.Peek(0)
+		dictionary, _ := found.OperandStack.Peek(1)
+		if boolean.Kind != object.BooleanKind || boolean.Value != true || dictionary.Value != found.UserDictionary {
+			t.Fatalf("where found result = %#v / %#v", dictionary, boolean)
+		}
+
+		missing := newInitializedOperatorCoverageContext(t, 4, 4)
+		_ = missing.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "absent"})
+		if err := operatorWhere(missing); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := missing.OperandStack.Peek(0); got.Kind != object.BooleanKind || got.Value != false {
+			t.Fatalf("where missing result = %#v; want false", got)
+		}
+
+		overflow := newInitializedOperatorCoverageContext(t, 1, 4)
+		_ = overflow.UserDictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		_ = overflow.OperandStack.Push(key)
+		if err := operatorWhere(overflow); !errors.Is(err, ErrStackOverflow) {
+			t.Fatalf("where overflow = %v; want ErrStackOverflow", err)
+		}
+		if got, err := overflow.OperandStack.Peek(0); err != nil || got.Value != "present" {
+			t.Fatalf("where overflow consumed key: %#v, %v", got, err)
+		}
+	})
+
+	t.Run("currentdict systemdict and userdict", func(t *testing.T) {
+		uninitialized, _ := NewExecutionContext(4, 4, 20)
+		if err := operatorSystemDict(uninitialized); err == nil {
+			t.Fatal("systemdict accepted uninitialized context")
+		}
+		if err := operatorUserDict(uninitialized); err == nil {
+			t.Fatal("userdict accepted uninitialized context")
+		}
+		context := newInitializedOperatorCoverageContext(t, 8, 4)
+		if err := operatorCurrentDict(context); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := context.OperandStack.Pop(); got.Value != context.UserDictionary {
+			t.Fatalf("currentdict = %#v; want userdict", got)
+		}
+		if err := operatorSystemDict(context); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := context.OperandStack.Pop(); got.Value != context.SystemDictionary {
+			t.Fatalf("systemdict = %#v", got)
+		}
+		if err := operatorUserDict(context); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := context.OperandStack.Pop(); got.Value != context.UserDictionary {
+			t.Fatalf("userdict = %#v", got)
+		}
+	})
+}
