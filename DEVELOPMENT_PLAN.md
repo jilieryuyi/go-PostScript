@@ -1,6 +1,6 @@
 # Development Plan
 
-> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale `image` procedure sources, and single-source procedure-backed RGB `colorimage` are implemented. Increment 3924 is committed; local Go runtime validation remains pending.
+> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, grayscale/RGB procedure-backed image sources, and procedure-backed one-bit `imagemask` with invocation-time fill-color capture are implemented. Increment 3925 is committed; the user reported the full Go suite passing before this increment, which still requires local validation.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
@@ -2643,3 +2643,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added grouped VM source-execution tests for a complete RGB chunk, repeated short chunks, and nested procedure execution. Existing string-source and packed 1/2/4/8-bit paths remain unchanged.
 - colorimage multi-source mode (true 3) and procedure-backed imagemask remain unsupported.
 - Validation: changes and tests are committed to main. This session cannot execute Go commands; gofmt, focused VM tests, and go test ./... -json -timeout=300s remain pending. No passing result is claimed.
+
+## Increment 3925 — procedure-backed imagemask sources (2026-12-25)
+
+- Extended the existing bounded image-source continuation to accept one-bit imagemask data-source procedures. Source strings are accumulated using the same interpreter execution stack and execution-budget accounting as grayscale and RGB image sources.
+- Captured the current fill color when imagemask is invoked and added an explicit-color graphics rendering entry point. Changes to fill color inside the data-source procedure therefore do not change the color of the pending mask.
+- Preserved polarity, image matrix, clipping, and per-scanline byte alignment. Added dimension/pixel and data-source byte limits before scheduling.
+- Added grouped VM tests for a complete source chunk, nested procedure execution with repeated short chunks across a two-byte scanline, inverse polarity, operand-stack cleanup, and fill-color snapshot behavior.
+- Validation: the user reported `go test ./... -json -timeout=300s` passing immediately before this increment. This connected session cannot execute Go; gofmt, focused VM/graphics tests, and the post-change full suite remain pending.
