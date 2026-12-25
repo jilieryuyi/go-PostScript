@@ -943,3 +943,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Record actual per-package coverage totals and zero-count blocks; add only profile-driven tests to existing test files until all four packages reach 100.0%.
 - [ ] Run the six Tier-1 fuzz campaigns after coverage closure on one clean, pinned main revision.
 - **Progress: 4/8 (50%). Status: PREFLIGHT COMPLETE; EXECUTABLE CHECKOUT BLOCKED BY MISSING MODULE TREE / DNS; MEASURED COVERAGE AND FUZZ NOT RUN.** No source/test code changed. CI ignored.
+
+
+## Increment 3772 — coverage/fuzz gate audit and inventory correction (2026-12-25)
+- [x] Verified starting live `main` HEAD: `dbded14db0068291bb595b4032e73ecf595a6317`.
+- [x] Re-read the coverage gate and confirmed independent 100.0% statement-coverage requirements for Lexer, Object, Parser, and VM, after the uncached full suite.
+- [x] Re-read the six-target Tier-1 fuzz runner: preflight all targets, 30 seconds each, sequential, single-worker, immutable branch/HEAD checks, and preserve generated corpus files.
+- [x] Corrected the repository inventory: recursive tree has 21 Go files total, including 14 production/supporting Go files and the same seven consolidated test files.
+- [ ] Obtain a runnable checkout of the exact main revision and execute the full suite and `./coverage.sh`.
+- [ ] Add profile-driven tests to existing test files until all four language packages reach 100.0%.
+- [ ] Execute and record all six Tier-1 fuzz campaigns on one clean, immutable main revision.
+- **Progress: 4/7 (57%). Status: GATE AUDIT COMPLETE; LOCAL EXECUTION BLOCKED BY ABSENT CHECKOUT AND UNRESOLVED GITHUB DNS. No source/test edits; coverage remains unmeasured; fuzz not run. CI ignored.**
