@@ -208,6 +208,9 @@ func operatorStringWidth(context *ExecutionContext) error {
 		}
 		return postScriptLanguageError(ErrRangeCheck, err.Error())
 	}
+	if context.OperandStack.Len() >= context.OperandStack.Limit() {
+		return ErrStackOverflow
+	}
 	_, _ = context.OperandStack.Pop()
 	if err := context.OperandStack.Push(psobject.Object{Kind: psobject.RealKind, Value: width.X}); err != nil {
 		return err
