@@ -2,11 +2,12 @@
 
 ## Current repository
 - Branch: `main`
-- Documentation state is committed directly to `main`; see the repository commit history for the current HEAD.
-- Overall language-package statement coverage: **not currently measured**; 100% is not claimed.
-- Active highest priority: complete PostScript LanguageLevel 1/2/3 specification feature coverage; PS/EPS → JPG, PNG, SVG, PDF conversion remains a major product goal.
-- Coverage is tracked separately for normative features, operators, test validation, and Go statements; no unsupported percentage is claimed.
-- Active quality rule: write tests alongside feature work and aim toward 100% coverage, but never let a coverage threshold block conversion development. Historical coverage-gate checklist entries below are superseded by Increment 3827.
+- Product priority: practical PS/EPS rendering and conversion to PNG, JPEG, PDF, and SVG; complete LanguageLevel 1/2/3 conformance is not a prerequisite.
+- Existing implementation packages confirmed in the current tree: lexer, parser, object, and vm. There is no graphics, renderer, devices, runtime, or converter package yet.
+- Go statement coverage: **not measured in this session**; 100% is a long-term quality target, not a feature gate.
+- New `document` package: PS/EPS format detection and DSC metadata parsing implemented; validation is pending a Go-enabled execution.
+- Output support status: PNG TODO; JPEG TODO; PDF TODO; SVG TODO. No output format is claimed as supported.
+- Active quality rule: add focused tests alongside features, group tests by module, and report user-run test results separately from independently executed commands. CI ignored.
 
 ## Latest user-reported validation — 2026-12-25
 - User reports `go test ./... -json -timeout=300s` passed.
@@ -1443,3 +1444,13 @@ The initial inventory note overstated the object package production-file count. 
 - **Status: IMPLEMENTATION AND TESTS COMMITTED; EXECUTION NOT VERIFIED IN THIS SESSION.** Error-name classification is PARTIAL overall until errordict installation and error initiation/stack semantics are completed. No coverage percentage claimed.
 - **Commits:** vm sentinel definitions and classification (see preceding main commits); test suite commit df3db232741b1633d37679756fd8b0f771c15b07.
 - **Normative sources:** Adobe PLRM3 §3.11 and §8.1 (official PDF: https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf). The standard error table lists configurationerror, dictfull, dictstackoverflow, dictstackunderflow, execstackoverflow, handleerror, interrupt, invalidaccess, invalidexit, invalidfileaccess, invalidfont, invalidrestore, ioerror, limitcheck, nocurrentpoint, rangecheck, stackoverflow, stackunderflow, syntaxerror, timeout, typecheck, undefined, undefinedfilename, undefinedresource, undefinedresult, unmatchedmark, unregistered, and VMerror.
+
+
+## Increment 3830 — PS/EPS input detection and DSC metadata foundation (2026-12-25)
+- Added `document` package APIs: `Detect`, `Parse`, `Info`, `Box`, and `PageBounds`.
+- Supports ASCII PostScript/EPS and DOS EPS wrapper detection; validates embedded PostScript section bounds.
+- Parses DSC BoundingBox/HiResBoundingBox, trailer `(atend)` values, Pages, PageOrder, Title, Creator, and LanguageLevel.
+- Added grouped tests for classification, metadata, box selection/dimensions, binary EPS, and malformed input.
+- **Status:** code and tests committed; not yet run in a Go-enabled environment. Do not claim compile/test success.
+- **Conversion formats:** PNG TODO; JPEG TODO; PDF TODO; SVG TODO. No renderer or converter exists in the current package tree.
+- **Next:** validate the document package and connect document metadata to execution/page setup, then implement the shared graphics model and PNG raster backend.
