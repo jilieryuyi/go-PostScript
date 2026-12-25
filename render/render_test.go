@@ -1391,6 +1391,35 @@ func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
 		!strings.Contains(objectBody(secondContent), "/Im1 Do") {
 		t.Fatal("each page content stream must paint its own Im1 resource")
 	}
+
+	startxrefAt := strings.LastIndex(string(pdf), "startxref\\n")
+	if startxrefAt < 0 {
+		t.Fatal("PDF has no startxref marker")
+	}
+	var xrefOffset int
+	if _, err := fmt.Sscanf(string(pdf[startxrefAt:]), "startxref\\n%d", &xrefOffset); err != nil {
+		t.Fatalf("parse startxref offset: %v", err)
+	}
+	if xrefOffset < 0 || xrefOffset >= len(pdf) || !bytes.HasPrefix(pdf[xrefOffset:], []byte("xref\\n")) {
+		t.Fatalf("startxref offset %d does not point to xref table", xrefOffset)
+	}
+	xrefLines := strings.Split(string(pdf[xrefOffset:]), "\\n")
+	if len(xrefLines) < 12 || xrefLines[0] != "xref" || xrefLines[1] != "0 10" {
+		t.Fatalf("unexpected raster PDF xref header: %q", xrefLines[:min(2, len(xrefLines))])
+	}
+	for number := 1; number <= 9; number++ {
+		var offset, generation int
+		if _, err := fmt.Sscanf(xrefLines[number+2], "%d %d n", &offset, &generation); err != nil {
+			t.Fatalf("parse xref entry for object %d: %v", number, err)
+		}
+		if generation != 0 || offset < 0 || offset >= len(pdf) {
+			t.Fatalf("invalid xref entry for object %d: offset=%d generation=%d", number, offset, generation)
+		}
+		wantHeader := []byte(fmt.Sprintf("%d 0 obj\\n", number))
+		if !bytes.HasPrefix(pdf[offset:], wantHeader) {
+			t.Fatalf("xref entry for object %d points to %q, want %q", number, pdf[offset:min(offset+len(wantHeader), len(pdf))], wantHeader)
+		}
+	}
 }
 
 func TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage(t *testing.T) {
