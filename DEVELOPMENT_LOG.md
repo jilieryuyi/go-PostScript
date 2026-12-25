@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4045: validate RGBA storage before PDF pixel reads
+
+- Introduced shared validation for image.RGBA bounds, stride, row-byte arithmetic, and required Pix length.
+- Applied validation to raster PDF serialization and vector PDF image fingerprinting to prevent malformed RGBA buffers from causing panics.
+- Added invalid-input regression coverage including overflow-sized bounds.
+- Validation baseline: user reports go test ./... -json -timeout=300s passed on parent HEAD 64da6d2d9f0c1784a64f26912a1dc116f99dd923. Increment 4045 has not been executed.
+
 ## 2026-12-26 — Increment 4044: lazy alpha allocation for raster PDF pages
 
 - Extracted raster PDF pixel serialization into a checked helper that rejects invalid/overflowing RGB sample sizes.
