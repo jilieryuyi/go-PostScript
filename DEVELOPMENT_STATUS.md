@@ -1,5 +1,11 @@
 # Development Status
 
+## Increment 3940 — PDF soft-mask RGB fixture validity (2026-12-25)
+
+- Fixed the setup in `TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks`: use `image.RGBA.Set` with straight-alpha `color.NRGBA`, rather than violating the premultiplied-channel contract of `SetRGBA`.
+- No production serializer change was needed; the observed 253 was caused by an invalid test pixel fixture.
+- Test execution has not been performed in this GitHub API session. The user-reported failing run predates this correction; current result is **pending runtime validation**, not passed.
+
 ## Increment 3883 — compile correction (2026-12-25)
 
 - Fixed `vm/graphics_operator.go` in `operatorCurrentPoint`: the rollback pop now discards both return values (`_, _ = ...Pop()`), matching the OperandStack API.
