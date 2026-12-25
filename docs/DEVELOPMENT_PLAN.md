@@ -11075,3 +11075,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** production and regression commits are on `main`; this GitHub editing session cannot execute Go commands. The user's reported full-suite pass is the baseline before this increment; this increment is not yet verified.
 - **Next:** run the focused and full test commands on the exact latest `main` revision. If green, continue strict validation of PDF resource dictionary key/value pairing and duplicate-key ambiguity without rejecting valid PDF object ordering.
 - **Commits:** `53035d0d2a5d9e80e4b5c3d6fd9afcbb0e557470` / `3718d52a91102828540effee4b77cf64381dbf9f` (production and literal correction), `49bab04059bc691c989dd5f5f8a89fa8c883b55b` / `261772743b8d3424c152395b87512e2dd1ee4f58` (regression and fixture correction).
+
+
+### Increment 4099 — reject ambiguous PDF stream length entries (2026-12-26)
+- [x] Audit direct `/Length` parsing in PDF stream dictionaries.
+- [x] Reject multiple executable `/Length` keys instead of silently trusting the first occurrence.
+- [x] Require the generated direct integer length to be followed by another dictionary key or the dictionary terminator; reject indirect-reference-shaped and malformed value tails.
+- [x] Add regressions for duplicate `/Length` keys and indirect `/Length` values while preserving `/Length` text inside literal strings.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused PDF resource validation tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** implementation and regression committed to `main`; execution is pending in a Go-enabled environment. The prior user-reported suite pass predates this increment.
+- **Next:** generalize exact dictionary key/value validation beyond stream `/Length`, including duplicate resource names and nested dictionaries.
+- **Commits:** `5bed363818d4da1c101f0607c47745b0c63191dc` (validation), `ccae92b964c1d9dd30c48a2d10761d58ebc9c418` (regressions), `e0d0995f767df35616fc737d497425c7f7856ff9` (source formatting).
