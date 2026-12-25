@@ -1,3 +1,11 @@
+## Increment 4163 — validate DOS EPS preview section ranges
+
+- DOS EPS extraction now validates PostScript, WMF preview, and TIFF preview offset/length pairs against the 30-byte header and file boundary.
+- Optional preview sections must have both offset and length zero when absent; present sections must be non-empty, in-bounds, and non-overlapping with every other declared section.
+- Added regressions for preview/PostScript overlap, malformed half-empty ranges, out-of-file ranges, and a valid independent WMF preview.
+- Validation: the user reported `go test ./... -json -timeout=300s` passed on Increment 4162. This increment has not been run in a Go environment; gofmt and focused/full tests remain pending.
+- Next: validate DOS EPS checksum/header reserved fields and add fixtures for TIFF preview sections.
+
 ## Increment 4162 — parse DSC BeginData sections safely
 
 - Added support for `%%BeginData` declarations with byte-count and line-count payloads, including ASCII/Hex/Hexadecimal/Binary data labels.

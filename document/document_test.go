@@ -250,6 +250,50 @@ func TestLoadProgramASCII(t *testing.T) {
 	}
 }
 
+func TestExtractPostScriptRejectsOverlappingDOSSections(t *testing.T) {
+	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\nshowpage\n")
+	tests := []struct {
+		name string
+		previewOffset uint32
+		previewLength uint32
+	}{
+		{"preview overlaps PostScript", 34, 8},
+		{"preview starts inside PostScript", 30, 4},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			data := makeDOSHeader(30, uint32(len(ps)), ps)
+			binary.LittleEndian.PutUint32(data[12:16], tt.previewOffset)
+			binary.LittleEndian.PutUint32(data[16:20], tt.previewLength)
+			if _, err := ExtractPostScript(data); !errors.Is(err, ErrInvalidEPSHeader) {
+				t.Fatalf("ExtractPostScript() error = %v, want ErrInvalidEPSHeader", err)
+			}
+		})
+	}
+}
+
+func TestExtractPostScriptValidatesDOSPreviewRanges(t *testing.T) {
+	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\nshowpage\n")
+	data := makeDOSHeader(30, uint32(len(ps)), ps)
+	previewOffset := uint32(len(data))
+	preview := []byte("WMF!")
+	data = append(data, preview...)
+	binary.LittleEndian.PutUint32(data[12:16], previewOffset)
+	binary.LittleEndian.PutUint32(data[16:20], uint32(len(preview)))
+	if got, err := ExtractPostScript(data); err != nil || string(got) != string(ps) {
+		t.Fatalf("valid non-overlapping preview: source=%q err=%v", got, err)
+	}
+
+	for _, fields := range [][2]uint32{{30, 0}, {0, 4}, {uint32(len(data)+1), 4}} {
+		bad := append([]byte(nil), data...)
+		binary.LittleEndian.PutUint32(bad[12:16], fields[0])
+		binary.LittleEndian.PutUint32(bad[16:20], fields[1])
+		if _, err := ExtractPostScript(bad); !errors.Is(err, ErrInvalidEPSHeader) {
+			t.Errorf("preview offset/length %v error = %v, want ErrInvalidEPSHeader", fields, err)
+		}
+	}
+}
+
 func TestLoadProgramDOSBinaryEPS(t *testing.T) {
 	ps := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 2 3 40 50\nnewpath\n")
 	data := makeDOSHeader(30, uint32(len(ps)), ps)

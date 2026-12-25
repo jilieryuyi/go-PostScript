@@ -100,12 +100,36 @@ func ExtractPostScript(data []byte) ([]byte, error) {
 		if len(data) < dosEPSHeaderSize {
 			return nil, ErrInvalidEPSHeader
 		}
-		offset := binary.LittleEndian.Uint32(data[4:8])
-		length := binary.LittleEndian.Uint32(data[8:12])
-		end := uint64(offset) + uint64(length)
-		if offset < dosEPSHeaderSize || length == 0 || end > uint64(len(data)) {
-			return nil, ErrInvalidEPSHeader
+		sections := []struct {
+			name string
+			offset uint32
+			length uint32
+		}{
+			{"PostScript", binary.LittleEndian.Uint32(data[4:8]), binary.LittleEndian.Uint32(data[8:12])},
+			{"WMF preview", binary.LittleEndian.Uint32(data[12:16]), binary.LittleEndian.Uint32(data[16:20])},
+			{"TIFF preview", binary.LittleEndian.Uint32(data[20:24]), binary.LittleEndian.Uint32(data[24:28])},
 		}
+		type byteRange struct { start, end uint64; name string }
+		ranges := make([]byteRange, 0, len(sections))
+		for _, section := range sections {
+			if section.offset == 0 && section.length == 0 {
+				if section.name == "PostScript" { return nil, ErrInvalidEPSHeader }
+				continue
+			}
+			end := uint64(section.offset) + uint64(section.length)
+			if section.offset < dosEPSHeaderSize || section.length == 0 || end > uint64(len(data)) {
+				return nil, ErrInvalidEPSHeader
+			}
+			current := byteRange{start:uint64(section.offset), end:end, name:section.name}
+			for _, previous := range ranges {
+				if current.start < previous.end && previous.start < current.end {
+					return nil, ErrInvalidEPSHeader
+				}
+			}
+			ranges = append(ranges, current)
+		}
+		offset := sections[0].offset
+		length := sections[0].length
 		source := data[int(offset):int(end)]
 		if !bytes.HasPrefix(source, []byte("%!PS")) {
 			return nil, ErrInvalidEPSHeader

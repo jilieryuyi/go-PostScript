@@ -1,3 +1,10 @@
+## Increment 4163 — DOS EPS preview range validation (2026-12-26)
+
+- **Status:** IMPLEMENTED — PostScript, WMF preview, and TIFF preview ranges are checked for valid offset/length pairs, file bounds, and mutual overlap.
+- **Regression coverage:** overlap with PostScript, incomplete optional ranges, out-of-bounds preview, and a valid independent preview section.
+- **Validation:** not executed in this GitHub editing session. Run gofmt, focused document tests, and `go test ./... -json -timeout=300s`.
+- **Next:** add TIFF preview range cases and inspect checksum/reserved header fields before tightening any additional validation.
+
 ## Increment 4162 — DSC BeginData section parsing (2026-12-26)
 
 - **Status:** IMPLEMENTED — parser now skips declared `%%BeginData` byte and line payloads.
