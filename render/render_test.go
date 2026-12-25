@@ -78,6 +78,65 @@ func TestRenderEPSSetGrayRectFill(t *testing.T) {
 }
 
 
+func TestRenderPagesCapturesShowPageSnapshots(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 0 1 setrgbcolor 1 1 7 7 rectfill showpage
+`)
+	pages, _, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) != 2 {
+		t.Fatalf("rendered pages = %d; want 2", len(pages))
+	}
+	if got := pages[0].RGBA().RGBAAt(4, 4); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("first page center = %+v; want red", got)
+	}
+	if got := pages[1].RGBA().RGBAAt(4, 4); got != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("second page center = %+v; want blue", got)
+	}
+	if pages[0].RGBA().RGBAAt(4, 4) == pages[1].RGBA().RGBAAt(4, 4) {
+		t.Fatal("page snapshots alias or contain identical pixels")
+	}
+}
+
+func TestRenderPagesIncludesFinalUndeliveredPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 8 8
+1 0 0 setrgbcolor 1 1 7 7 rectfill showpage
+0 1 0 setrgbcolor 1 1 7 7 rectfill
+`)
+	pages, _, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) != 2 {
+		t.Fatalf("rendered pages = %d; want 2", len(pages))
+	}
+	if got := pages[1].RGBA().RGBAAt(4, 4); got != (color.RGBA{G: 255, A: 255}) {
+		t.Fatalf("final page center = %+v; want green", got)
+	}
+}
+
+func TestRenderPagesWithoutShowPageReturnsOnePage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 8 8
+0 0 1 setrgbcolor 1 1 7 7 rectfill
+`)
+	pages, _, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(pages) != 1 {
+		t.Fatalf("rendered pages = %d; want 1", len(pages))
+	}
+	if got := pages[0].RGBA().RGBAAt(4, 4); got != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("page center = %+v; want blue", got)
+	}
+}
+
 func TestRenderEPSShowPageKeepsCompletedRasterPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 10 10
