@@ -1,3 +1,9 @@
+## Increment 4171 — byte payload boundary regression coverage (2026-12-26)
+
+- **Status:** IMPLEMENTED — regression matrix covers BeginBinary and BeginData binary-byte payloads with LF, CR, and CRLF headers, mixed payload endings, and fake DSC comments.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed on Increment 4170. Increment 4171 test changes are not yet tested; run gofmt, `go test ./document -count=1`, and the full suite.
+- **Next:** validate zero-length, EOF, and truncated byte-count boundaries with external EPS fixtures.
+
 ## Increment 4170 — DSC line-ending compatibility (2026-12-26)
 
 - **Status:** IMPLEMENTED — parser and BeginData line counting now recognize LF, CR, and CRLF using shared line-boundary logic.
