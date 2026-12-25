@@ -828,7 +828,7 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	}
 	objectCount := nextObject - 1
 	if err := validatePDFRasterPages(pages, objectCount); err != nil {
-		return nil, fmt.Errorf("render: invalid raster PDF image pdfPageResources: %w", err)
+		return nil, fmt.Errorf("render: invalid raster PDF image resources: %w", err)
 	}
 	pdfPageResources := make([]pdfVectorPageResources, len(pages))
 	for index, page := range pages {
