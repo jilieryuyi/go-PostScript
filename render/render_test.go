@@ -5514,3 +5514,48 @@ func TestMultiPageBackendsPreserveExplicitRasterDimensions(t *testing.T) {
 		t.Fatalf("PDF pages with 8x8 PostScript media bounds = %d; want 3", got)
 	}
 }
+
+
+func TestPDFReusesIdenticalImageResourcesWithinPage(t *testing.T) {
+	firstPixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	firstPixels.SetRGBA(0, 0, color.RGBA{R: 100, G: 50, B: 25, A: 128})
+	differentPixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	differentPixels.SetRGBA(0, 0, color.RGBA{R: 100, G: 50, B: 25, A: 64})
+
+	first := graphics.ImageOperation{Pixels: firstPixels, Matrix: graphics.Matrix{A: 1, D: 1, TX: 1}}
+	repeated := graphics.ImageOperation{Pixels: firstPixels, Matrix: graphics.Matrix{A: 2, D: 2, TX: 3}}
+	different := graphics.ImageOperation{Pixels: differentPixels, Matrix: graphics.Matrix{A: 1, D: 1, TX: 5}}
+	events := []paintEvent{{image: &first}, {image: &repeated}, {image: &different}}
+
+	content, _, resources, err := pdfContentOrderedWithImages(events, 10, 10, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF content with repeated images: %v", err)
+	}
+	if len(resources) != 2 {
+		t.Fatalf("PDF image resource count = %d; want 2 unique pixel payloads", len(resources))
+	}
+	if resources[0].Name != "Im1" || resources[1].Name != "Im2" {
+		t.Fatalf("PDF image resource names = %q, %q; want Im1, Im2", resources[0].Name, resources[1].Name)
+	}
+	if got := strings.Count(string(content), "/Im1 Do"); got != 2 {
+		t.Fatalf("Im1 paint count = %d; want 2 placements sharing the resource", got)
+	}
+	if got := strings.Count(string(content), "/Im2 Do"); got != 1 {
+		t.Fatalf("Im2 paint count = %d; want 1 placement for distinct alpha samples", got)
+	}
+	if !strings.Contains(string(content), "1.000000 0.000000 0.000000 1.000000 1.000000 0.000000 cm") ||
+		!strings.Contains(string(content), "2.000000 0.000000 0.000000 2.000000 3.000000 0.000000 cm") {
+		t.Fatalf("deduplicating image samples changed per-placement transforms: %s", content)
+	}
+
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{{content: content, images: resources}}, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with deduplicated image resources: %v", err)
+	}
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 2 {
+		t.Fatalf("PDF image XObject count = %d; want 2", got)
+	}
+	if got := bytes.Count(pdf, []byte("/SMask ")); got != 2 {
+		t.Fatalf("PDF soft-mask references = %d; want 2 (one per unique partial-alpha image)", got)
+	}
+}
