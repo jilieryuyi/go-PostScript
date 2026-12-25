@@ -4511,3 +4511,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: user reports `go test ./... -json -timeout=300s` passed before this increment. This environment cannot execute Go or gofmt, so the new code/tests/benchmark still require local compilation and execution. Run the full suite and `go test ./render -run 'TestPDFRasterHasTransparency|TestBuildRasterPagesPDF|TestValidatePDFRasterPages' -count=1`; measure with `go test ./render -run '^$' -bench '^BenchmarkBuildRasterPagesPDFMultiPage$' -benchmem`.
 - Next: use benchmark output to quantify allocations, then inspect whether per-page compressed and object buffers can be written into the final PDF without redundant copies while preserving validation and exact stream lengths.
 
+## Increment 4086 — write compressed raster PDF streams directly to final output
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4085.
+- Audited per-page raster PDF serialization and found a full extra copy for each compressed image and soft-mask stream: compressed bytes were copied into temporary `imageObject`/`maskObject` buffers and then copied again into the final PDF output.
+- Added a local `writeStreamObject` serializer that records the object offset, writes the already-sized stream dictionary (including exact `/Length`), then writes the compressed bytes directly to the final output buffer and closes the object. RGB image and DeviceGray soft-mask streams now use it; compression buffers remain because `/Length` must be known before the stream dictionary is emitted.
+- This removes the temporary full-size image/mask object buffers without changing object numbering, stream payloads, `/Length`, SMask references, or xref offset accounting.
+- Commit: `cfeab7b` (`perf(render): write compressed PDF streams without object copies`).
+- Validation: source re-fetch confirms both RGB and alpha streams use the direct writer and the existing stream/object/xref tests remain in place. The reported full-suite pass is the pre-change baseline; this environment cannot execute Go/gofmt, so rerun the full suite and the multi-page allocation benchmark before treating this optimization as validated.
+- Next: compare `BenchmarkBuildRasterPagesPDFMultiPage` allocation results against the previous baseline if available; then examine whether the compressed stream buffer can be replaced with a counting/temporary spool strategy, without sacrificing exact `/Length` or adding disk I/O to the normal path.
+
