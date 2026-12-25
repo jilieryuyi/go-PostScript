@@ -1,3 +1,13 @@
+## Increment 4117 — PDF font Encoding/ToUnicode dictionary nesting (2026-12-26)
+
+- **Status:** IN_PROGRESS — serialization fix and regression assertions committed; focused and full Go test verification pending.
+- **Root cause:** when custom `/Encoding << ... >>` and `/ToUnicode` were both present, the serializers trimmed the final `>>` from the font body. That delimiter belonged to the nested Encoding dictionary, so ToUnicode became nested under Encoding rather than remaining a sibling font key.
+- **Fix:** both vector PDF serialization paths now append the optional ToUnicode reference and then close the outer font dictionary independently.
+- **Regression coverage:** ligature character-spacing PDF output, page-local ToUnicode maps across showpage, and distinct per-page Encoding Differences now assert correct dictionary closure.
+- **Commits:** `6f14372502407bed5cbf3653b7919ca7a8ff0c9b` (source), `c277ee4c02309b0ec48cd0bafb6b15520fb23cda` (test assertions), `a0b22e4ae185e59457497b9ef14d1796effd7dc3` (nonstandard Encoding fixture).
+- **Validation limitation:** Go tests have not been run in this session. The reported 22 failures are from the pre-fix HEAD and remain unverified until rerun.
+- **Next:** run focused PDF font/ligature tests, then `go test ./... -json -timeout=300s`. If green, mark this increment VERIFIED and proceed with PDF text/font output inspection.
+
 ## Increment 4116 — PDF font dictionary key cardinality (2026-12-26)
 
 - **Status:** IN_PROGRESS — source correction committed; focused and full Go test verification pending.
