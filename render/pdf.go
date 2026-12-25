@@ -393,7 +393,10 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 				continue
 			}
 			target, err := strconv.Atoi(tokens[index])
-			if err != nil || target <= 0 || target >= len(offsets) || offsets[target] <= 0 || offsets[target] >= xrefOffset {
+			if err != nil {
+				continue
+			}
+			if target <= 0 || target >= len(offsets) || offsets[target] <= 0 || offsets[target] >= xrefOffset {
 				return ErrInvalidOptions
 			}
 		}
