@@ -290,3 +290,13 @@
 - Updated the PDF serialization test to compare expected content fragments case-insensitively. This is correct for PDF hexadecimal strings, whose A-F digits are case-insensitive.
 - No PDF writer behavior changed. The supplied failure showed the local test still expected uppercase `<413C26>`, while the writer emitted equivalent lowercase `<413c26>`; the GitHub main branch already contained the lowercase expectation, confirming the local checkout was behind that earlier test-only fix.
 - Runtime validation remains pending; synchronize the local checkout to the latest main before rerunning.
+
+
+## Increment 3905 — grayscale PostScript image operator (2026-12-25)
+
+- Added a bounded grayscale `image` operator using PostScript string sources and packed 1/2/4/8-bit samples. It honors the image-to-user matrix, current CTM, byte-aligned rows, and active clipping path.
+- VM validation checks dimensions, bit depth, matrix and readable string source; failed paints leave operands intact.
+- Added graphics sampling, VM source execution, and EPS-to-PNG decoding regressions.
+- SVG/PDF return an explicit unsupported-image-output error for image-bearing documents rather than silently omitting pixels.
+- **Validation:** GitHub source edits only; gofmt and Go tests have not run on this increment. The user-reported full-suite pass applies to the preceding revision.
+- **Limitations:** grayscale only; no colorimage, procedure-backed source, imagemask, or SVG/PDF image embedding.
