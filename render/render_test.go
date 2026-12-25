@@ -660,6 +660,37 @@ func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
 }
 
 
+func TestPDFImageSoftMaskPreservesPartialAlphaAndUnassociatedRGB(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+	pixels.SetRGBA(0, 0, color.RGBA{R: 100, G: 50, B: 25, A: 128})
+	operation := graphics.ImageOperation{
+		Pixels: pixels,
+		Matrix: graphics.Matrix{A: 1, D: 1},
+	}
+	_, _, resources, err := pdfContentOrderedWithImages(
+		[]paintEvent{{image: &operation}}, 1, 1, 1, 1,
+	)
+	if err != nil {
+		t.Fatalf("build PDF image resources: %v", err)
+	}
+	if len(resources) != 1 {
+		t.Fatalf("image resource count = %d; want 1", len(resources))
+	}
+	resource := resources[0]
+	wantPixel := color.NRGBAModel.Convert(color.RGBA{R: 100, G: 50, B: 25, A: 128}).(color.NRGBA)
+	if !bytes.Equal(resource.RGB, []byte{wantPixel.R, wantPixel.G, wantPixel.B}) {
+		t.Fatalf("unassociated RGB samples = %v; want %v", resource.RGB, []byte{wantPixel.R, wantPixel.G, wantPixel.B})
+	}
+	if !bytes.Equal(resource.Alpha, []byte{128}) {
+		t.Fatalf("soft-mask alpha samples = %v; want [128]", resource.Alpha)
+	}
+
+	pdf := buildPDFWithResources([]byte("q Q"), 1, 1, nil, resources)
+	if !bytes.Contains(pdf, []byte(fmt.Sprintf("/SMask %d 0 R", resource.SoftMaskObjectNumber))) {
+		t.Fatalf("PDF image does not reference its partial-alpha soft mask: %s", pdf)
+	}
+}
+
 func TestBuildPDFMixedImageResourcesAllocateSoftMaskObjects(t *testing.T) {
 	images := []pdfImageResource{
 		{Name: "Im1", Width: 1, Height: 1, RGB: []byte{255, 0, 0}, Alpha: []byte{128}},
