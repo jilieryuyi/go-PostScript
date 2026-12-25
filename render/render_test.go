@@ -5275,3 +5275,36 @@ newpath 0 0 moveto 16 0 lineto 16 16 lineto 0 16 lineto closepath
 	}
 }
 
+// showpage delivers pixels but must preserve the active PostScript clip for
+// subsequent raster painting. Clearing the delivered surface must not reset
+// the graphics-state clipping region.
+func TestRenderPagesPreservesClipAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 10 10
+newpath 2 2 moveto 8 2 lineto 8 8 lineto 2 8 lineto closepath clip
+newpath
+showpage
+0 0 10 10 rectfill
+`)
+	pages, info, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages preserving clipping path: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("raster pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	first := pages[0].RGBA()
+	if got := first.RGBAAt(5, 5); got.A != 0 {
+		t.Errorf("first page center = %+v; want transparent", got)
+	}
+	second := pages[1].RGBA()
+	if got := second.RGBAAt(5, 5); got != (color.RGBA{R: 0, G: 0, B: 0, A: 255}) {
+		t.Errorf("second page clipped center = %+v; want opaque black", got)
+	}
+	for _, point := range []image.Point{{X: 0, Y: 0}, {X: 1, Y: 5}, {X: 8, Y: 5}, {X: 9, Y: 9}} {
+		if got := second.RGBAAt(point.X, point.Y); got.A != 0 {
+			t.Errorf("second page pixel outside retained clip at %v = %+v; want transparent", point, got)
+		}
+	}
+}
+
