@@ -1512,6 +1512,12 @@ func TestColorImageOperatorSupportsPlanarMultiSources(t *testing.T) {
 		want []color.RGBA
 	}{
 		{
+			name: "all string sources with packed one-bit samples",
+			source: "3 1 1 [1 0 0 1 0 0] <a0> <40> <60> true 3 colorimage",
+			width: 3, height: 1,
+			want: []color.RGBA{{R:255,A:255},{G:255,B:255,A:255},{R:255,B:255,A:255}},
+		},
+		{
 			name: "three procedure sources",
 			source: "2 1 8 [1 0 0 1 0 0] { <ff00> } { <00ff> } { <0000> } true 3 colorimage",
 			width: 2, height: 1,
