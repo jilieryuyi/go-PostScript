@@ -1244,3 +1244,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use actual zero-count blocks to add targeted tests only to the existing seven test files; independently reach exactly 100.0% for all four packages.
 - [ ] Execute six Tier-1 fuzz campaigns only after all four coverage gates pass.
 - **Progress: repository/profile inventory audit complete; coverage-directed code changes remain blocked by absence of measured profiles and a runnable checkout. No source/test edits. CI ignored.**
+
+
+## Increment 3794 — user-reported full-suite regression checkpoint (2026-12-25)
+- [x] Reconciled current `main` HEAD at start: `0b19296c08c5358697619f67b98d6b01145ef4a0`.
+- [x] Recorded the user's report that `go test ./... -json -timeout=300s` passed all tests. This remains user-reported evidence; it was not independently executed in this runtime.
+- [x] Kept the language coverage acceptance criteria unchanged: Lexer, Object, Parser, and VM must each independently measure exactly `100.0%` statement coverage.
+- [ ] Obtain current four-package coverage profiles from a Go-enabled checkout of the reconciled `main` revision; use measured zero-count blocks to add tests only to existing package test files.
+- [ ] Run the six Tier-1 fuzz campaigns after all four package coverage gates pass.
+- **Progress: full-suite PASS (user-reported); package coverage and fuzz still unverified. No speculative Go changes or new test files. CI ignored.**
