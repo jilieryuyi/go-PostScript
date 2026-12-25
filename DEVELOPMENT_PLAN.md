@@ -3553,3 +3553,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This explicitly tests the snapshot boundary at setfont, rather than only page boundaries.
 - Validation: user-reported full-suite success is for the pre-4001 state. Run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsSnapshotEncodingAtSetFont -count=1, and go test ./... -json -timeout=300s.
 - Next: verify shallow `copy` semantics on the font dictionary itself and test that separate setfont calls capture distinct Encoding snapshots.
+
+## Increment 4002 — distinct Encoding snapshots across repeated setfont
+
+- The user reports `go test ./... -json -timeout=300s` passes after Increment 4001.
+- Continue the shallow dictionary-copy audit: PostScript `copy` duplicates dictionary entries but intentionally preserves references to composite values such as the Encoding array.
+- Add an SVG/PDF integration regression using `/Helvetica findfont dup length dict exch copy`. Set code 65 to Aacute, select the copied font with `scalefont setfont`, draw A, mutate the shared Encoding array to Aring, select the font again, and draw A again.
+- Expected behavior: the first text operation retains U+00C1 (Aacute), while the second retains U+00C5 (Aring). SVG must contain both glyphs; PDF must retain both Differences resources and both ToUnicode mappings.
+- This validates both shallow composite sharing at dictionary copy and immutable per-selection font snapshots. No production change is made absent evidence of a defect.
+- Validation: the user's full-suite success applies to the pre-4002 state. Run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsSnapshotEncodingAcrossSetFontCalls -count=1, then go test ./... -json -timeout=300s.
+- Next: inspect whether PDF font resource deduplication distinguishes two snapshots with identical base font names but different Encoding arrays; add a focused regression if needed.
