@@ -42,6 +42,7 @@ func TestSurfaceRejectsInvalidAndExcessiveDimensions(t *testing.T) {
 		{"negative height", 1, -1, 10, ErrInvalidDimensions},
 		{"zero budget", 1, 1, 0, ErrInvalidDimensions},
 		{"over budget", 4, 4, 15, ErrImageTooLarge},
+		{"pixel multiplication overflow", int(^uint(0) >> 1), 2, 1<<63 - 1, ErrImageTooLarge},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			if _, err := NewSurfaceWithLimit(tc.width, tc.height, tc.limit); !errors.Is(err, tc.want) { t.Fatalf("error = %v, want %v", err, tc.want) }
