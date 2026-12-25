@@ -1,3 +1,11 @@
+## Increment 4070 — align grayscale EPS PDF regression with native DeviceGray output
+
+- Fix the stale expectation in `TestRenderEPSGrayscaleImageToPNGAndSVG`: its PostScript `image` operator supplies one-component grayscale samples, so the PDF contract is now `/DeviceGray`, not expanded `/DeviceRGB`.
+- Update the decompressed PDF image stream assertion to the exact four source samples `[255, 0, 0, 128]`, preserving the original row-major sample order and one byte per pixel.
+- Keep the existing cross-backend PNG/JPEG/SVG pixel and geometry assertions, PDF XObject reference resolution, and vector/image paint-order checks intact.
+- Validation: the user supplied a focused full-suite failure showing the old DeviceRGB assertion against a correctly serialized DeviceGray XObject. The regression expectation is corrected and committed. The new test has not yet been executed in this editing environment; rerun `go test ./render -run '^TestRenderEPSGrayscaleImageToPNGAndSVG$' -count=1`, then `go test ./... -json -timeout=300s` in a Go-enabled checkout.
+- Next: inspect other legacy PDF assertions that still assume grayscale is expanded to RGB, then continue imagemask and mixed-color-space coverage.
+
 ## Increment 4069 — validate DeviceGray soft masks and digest separation
 
 - Extend PDF image digest regressions to prove equal sample bytes in DeviceGray and DeviceRGB have distinct deterministic fingerprints, preventing cross-colorspace resource aliasing.
