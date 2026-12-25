@@ -1,0 +1,128 @@
+package vm
+
+import (
+	"errors"
+	"fmt"
+
+	"github.com/jilieryuyi/go-PostScript/graphics"
+	"github.com/jilieryuyi/go-PostScript/object"
+)
+
+func registerGraphicsOperators(registry *OperatorRegistry) error {
+	operators := []struct {
+		name string
+		fn OperatorFunc
+	}{
+		{"newpath", operatorNewPath},
+		{"moveto", operatorMoveTo},
+		{"lineto", operatorLineTo},
+		{"closepath", operatorClosePath},
+		{"stroke", operatorStroke},
+		{"fill", operatorFill},
+		{"setrgbcolor", operatorSetRGBColor},
+		{"setlinewidth", operatorSetLineWidth},
+	}
+	for _, entry := range operators {
+		if err := registry.Register(entry.name, entry.fn); err != nil {
+			return fmt.Errorf("vm: register graphics operator: %w", err)
+		}
+	}
+	return nil
+}
+
+func graphicsState(context *ExecutionContext, operator string) (*graphics.State, error) {
+	if context == nil || context.GraphicsState == nil {
+		return nil, fmt.Errorf("vm: %s requires an attached graphics state", operator)
+	}
+	return context.GraphicsState, nil
+}
+
+func operatorNewPath(context *ExecutionContext) error {
+	state, err := graphicsState(context, "newpath")
+	if err != nil { return err }
+	state.NewPath()
+	return nil
+}
+
+func operatorMoveTo(context *ExecutionContext) error {
+	return graphicsPointOperator(context, "moveto", (*graphics.State).MoveTo)
+}
+
+func operatorLineTo(context *ExecutionContext) error {
+	return graphicsPointOperator(context, "lineto", (*graphics.State).LineTo)
+}
+
+func graphicsPointOperator(context *ExecutionContext, name string, apply func(*graphics.State, float64, float64) error) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: %s requires an operand stack", name) }
+	stack := context.OperandStack
+	if stack.Len() < 2 { return ErrStackUnderflow }
+	xObject, _ := stack.Peek(1)
+	yObject, _ := stack.Peek(0)
+	x, xOK := numeric(xObject)
+	y, yOK := numeric(yObject)
+	if !xOK || !yOK { return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: %s requires two finite numeric operands", name)) }
+	state, err := graphicsState(context, name)
+	if err != nil { return err }
+	if err := apply(state, x, y); err != nil {
+		if errors.Is(err, graphics.ErrNoCurrentPoint) { return postScriptLanguageError(ErrNoCurrentPoint, fmt.Sprintf("vm: %s: %v", name, err)) }
+		return err
+	}
+	stack.values = stack.values[:stack.Len()-2]
+	return nil
+}
+
+func operatorClosePath(context *ExecutionContext) error {
+	state, err := graphicsState(context, "closepath")
+	if err != nil { return err }
+	if err := state.ClosePath(); err != nil {
+		if errors.Is(err, graphics.ErrNoCurrentPoint) { return postScriptLanguageError(ErrNoCurrentPoint, "vm: closepath: no current point") }
+		return err
+	}
+	return nil
+}
+
+func operatorStroke(context *ExecutionContext) error {
+	state, err := graphicsState(context, "stroke")
+	if err != nil { return err }
+	return state.Stroke()
+}
+
+func operatorFill(context *ExecutionContext) error {
+	state, err := graphicsState(context, "fill")
+	if err != nil { return err }
+	return state.Fill()
+}
+
+func operatorSetRGBColor(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: setrgbcolor requires an operand stack") }
+	stack := context.OperandStack
+	if stack.Len() < 3 { return ErrStackUnderflow }
+	redObject, _ := stack.Peek(2)
+	greenObject, _ := stack.Peek(1)
+	blueObject, _ := stack.Peek(0)
+	red, redOK := numeric(redObject); green, greenOK := numeric(greenObject); blue, blueOK := numeric(blueObject)
+	if !redOK || !greenOK || !blueOK { return postScriptLanguageError(ErrTypeCheck, "vm: setrgbcolor requires three finite numeric operands") }
+	state, err := graphicsState(context, "setrgbcolor")
+	if err != nil { return err }
+	if err := state.SetRGB(red, green, blue); err != nil { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setrgbcolor: %v", err)) }
+	stack.values = stack.values[:stack.Len()-3]
+	return nil
+}
+
+func operatorSetLineWidth(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: setlinewidth requires an operand stack") }
+	stack := context.OperandStack
+	if stack.Len() < 1 { return ErrStackUnderflow }
+	value, _ := stack.Peek(0)
+	width, ok := numeric(value)
+	if !ok { return postScriptLanguageError(ErrTypeCheck, "vm: setlinewidth requires a finite numeric operand") }
+	state, err := graphicsState(context, "setlinewidth")
+	if err != nil { return err }
+	if err := state.SetLineWidth(width); err != nil { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setlinewidth: %v", err)) }
+	stack.values = stack.values[:stack.Len()-1]
+	return nil
+}
+
+// Ensure the object model remains the only operand representation consumed by
+// these operators; this compile-time reference also guards accidental API drift.
+var _ = object.Object{}
