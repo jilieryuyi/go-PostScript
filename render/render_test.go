@@ -4347,6 +4347,18 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 		{name: "object number below reserved range", resources: []pdfVectorPageResources{{pageObject: 1, contentObject: 4}}, count: 4, wantErr: true},
 		{name: "object number beyond xref size", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 5}}, count: 4, wantErr: true},
 		{name: "unallocated object number", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 5}}, count: 5, wantErr: true},
+		{name: "shared font changes ToUnicode object", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 9}}},
+		}, count: 9, wantErr: true},
+		{name: "shared font changes from no ToUnicode to ToUnicode", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
+		}, count: 8, wantErr: true},
+		{name: "shared font retains same ToUnicode object", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
+		}, count: 8},
 		{name: "missing page object", resources: []pdfVectorPageResources{{contentObject: 3}}, count: 3, wantErr: true},
 	}
 	for _, test := range tests {
@@ -7095,6 +7107,35 @@ func TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics(t *testing.T) {
 				t.Fatalf("font object definitions = %d; want %d", got, wantDefinitions)
 			}
 		})
+	}
+}
+
+
+func TestBuildVectorPagesPDFFontAllocationIsDeterministicAcrossMapOrder(t *testing.T) {
+	pagesA := []pdfVectorPage{{
+		fonts: map[string]pdfFontResource{
+			"FZ": {BaseFont: "Times-Roman", ToUnicode: []byte("cmap-z")},
+			"FA": {BaseFont: "Helvetica", ToUnicode: []byte("cmap-a")},
+			"FM": {BaseFont: "Courier", ToUnicode: []byte("cmap-m")},
+		}},
+	}
+	pagesB := []pdfVectorPage{{
+		fonts: map[string]pdfFontResource{
+			"FM": {BaseFont: "Courier", ToUnicode: []byte("cmap-m")},
+			"FA": {BaseFont: "Helvetica", ToUnicode: []byte("cmap-a")},
+			"FZ": {BaseFont: "Times-Roman", ToUnicode: []byte("cmap-z")},
+		}},
+	}
+	first, err := buildVectorPagesPDF(pagesA, 100, 100)
+	if err != nil {
+		t.Fatalf("build first PDF: %v", err)
+	}
+	second, err := buildVectorPagesPDF(pagesB, 100, 100)
+	if err != nil {
+		t.Fatalf("build second PDF: %v", err)
+	}
+	if !bytes.Equal(first, second) {
+		t.Fatal("PDF output differs when equivalent font maps have different insertion order")
 	}
 }
 
