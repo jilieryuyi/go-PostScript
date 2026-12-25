@@ -94,6 +94,7 @@ type PaintOperation struct {
 	LineJoin int
 	DashArray []float64
 	DashPhase float64
+	StrokeCTM Matrix
 }
 
 // savedGraphicsState contains only the PostScript graphics-state parameters.
@@ -462,7 +463,7 @@ func (s *State) Stroke() error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
 	img := s.surface.RGBA()
 	if len(s.path) > 0 {
-		s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap, LineJoin: s.lineJoin, DashArray: append([]float64(nil), s.dashArray...), DashPhase: s.dashPhase})
+		s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, LineCap: s.lineCap, LineJoin: s.lineJoin, DashArray: append([]float64(nil), s.dashArray...), DashPhase: s.dashPhase, StrokeCTM: s.ctm})
 	}
 	for _, sub := range s.path {
 		if len(s.dashArray) == 0 {
@@ -493,13 +494,30 @@ func (s *State) strokeSubpath(bounds image.Rectangle, sub Subpath) {
 // dashedSubpaths splits a flattened path into continuous painted runs. Pattern
 // phase restarts at each subpath, and odd-length patterns are repeated twice.
 func (s *State) dashedSubpaths(sub Subpath) []Subpath {
-	if len(sub.Points) < 2 || len(s.dashArray) == 0 { return nil }
-	pattern := append([]float64(nil), s.dashArray...)
+	return dashSubpath(sub, s.dashArray, s.dashPhase, s.ctm)
+}
+
+// DashPath splits device-space path geometry using a PostScript user-space
+// dash pattern and the CTM active when the path is stroked. Each subpath
+// starts at the supplied phase. Returned paths contain flattened line runs.
+func DashPath(path []Subpath, pattern []float64, phase float64, ctm Matrix) []Subpath {
+	if len(pattern) == 0 { return cloneSubpaths(path) }
+	if ctm == (Matrix{}) { ctm = Identity() }
+	var result []Subpath
+	for _, subpath := range path {
+		result = append(result, dashSubpath(subpath, pattern, phase, ctm)...)
+	}
+	return result
+}
+
+func dashSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm Matrix) []Subpath {
+	if len(sub.Points) < 2 || len(dashArray) == 0 { return nil }
+	pattern := append([]float64(nil), dashArray...)
 	if len(pattern)%2 == 1 { pattern = append(pattern, s.dashArray...) }
 	var total float64
 	for _, value := range pattern { total += value }
 	if total <= 0 || !finite(total) { return nil }
-	phase := math.Mod(s.dashPhase, total)
+	phase = math.Mod(phase, total)
 	if phase < 0 { phase += total }
 	index, remaining := 0, pattern[0]
 	for phase > 0 {
@@ -525,7 +543,7 @@ func (s *State) dashedSubpaths(sub Subpath) []Subpath {
 	// measured in the user space active when the path is stroked. Convert each
 	// device-space segment vector through the inverse CTM to obtain its dash
 	// traversal length; retain device-space interpolation for emitted points.
-	m:=s.ctm
+	m:=ctm
 	matrixScale:=math.Max(math.Max(math.Abs(m.A),math.Abs(m.B)),math.Max(math.Abs(m.C),math.Abs(m.D)))
 	na,nb,nc,nd:=0.0,0.0,0.0,0.0
 	normalizedDeterminant:=0.0
