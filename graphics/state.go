@@ -738,7 +738,8 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 		if !finite(width) { return ErrInvalidNumber }
 	}
 	if width == 0 || len(data) == 0 { return nil }
-	fontName := s.font.Name
+	fontName, supported := Core14BaseFont(s.font.Name)
+	if !supported { return ErrUnsupportedFontMetrics }
 	bold := fontName == "Courier-Bold" || fontName == "Courier-BoldOblique" || fontName == "Helvetica-Bold" || fontName == "Helvetica-BoldOblique" || fontName == "Times-Bold" || fontName == "Times-BoldItalic"
 	italic := fontName == "Courier-Oblique" || fontName == "Courier-BoldOblique" || fontName == "Helvetica-Oblique" || fontName == "Helvetica-BoldOblique" || fontName == "Times-Italic" || fontName == "Times-BoldItalic"
 	extraWidth := 0.0
