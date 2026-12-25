@@ -1,8 +1,15 @@
+## Increment 4172 — cover zero-length, EOF, and truncated DSC byte payloads
+
+- Add boundary regressions for both `%%BeginBinary` and `%%BeginData: ... Binary Bytes`: zero bytes, a payload ending exactly at EOF, and a declared count one byte longer than the remaining source.
+- Assert zero-length and exact-EOF declarations parse successfully, while truncated declarations return `ErrInvalidDSC` and preserve the original page-bounds expectation on valid inputs.
+- Validation: user reports `go test ./... -json -timeout=300s` passed after Increment 4171 was committed. Increment 4172 tests are newer and remain untested; run gofmt, `go test ./document -count=1`, and the full suite.
+- Next: add real-world EPS fixture coverage and compare parsing behavior with external EPS producers.
+
 ## Increment 4171 — verify byte-count payload boundaries across line endings
 
 - Add table-driven coverage for both `%%BeginBinary` and `%%BeginData: ... Binary Bytes` under LF, CR, and CRLF DSC headers.
 - Use payloads containing fake DSC metadata and mixed internal line endings; assert exact byte skipping preserves the real BoundingBox and resumes metadata parsing after the payload.
-- Validation: user reports `go test ./... -json -timeout=300s` passed on Increment 4170. Increment 4171 test changes have not yet been run; execute gofmt on `document/document_test.go`, `go test ./document -count=1`, and the full suite.
+- Validation update: user reports `go test ./... -json -timeout=300s` passed after Increment 4171 was committed. Increment 4172 tests are newer and remain untested; execute gofmt on `document/document_test.go`, `go test ./document -count=1`, and the full suite.
 - Next: validate byte counts at zero-length, EOF, and truncated boundaries against external EPS fixtures.
 
 ## Increment 4170 — support DSC CR, LF, and CRLF line endings
