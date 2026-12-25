@@ -266,6 +266,36 @@ func validatePDFImageReferences(content []byte, images []pdfImageResource) error
 // validatePDFFontReferences ensures every text font selected by Tf is present
 // in the page-local font resource dictionary. Shared indirect font objects do
 // not make resource names interchangeable between pages.
+func validPDFNumberToken(token string) bool {
+	if token == "" {
+		return false
+	}
+	index := 0
+	if token[index] == '+' || token[index] == '-' {
+		index++
+		if index == len(token) {
+			return false
+		}
+	}
+	digits := 0
+	for index < len(token) && token[index] >= '0' && token[index] <= '9' {
+		digits++
+		index++
+	}
+	if index < len(token) && token[index] == '.' {
+		index++
+		for index < len(token) && token[index] >= '0' && token[index] <= '9' {
+			digits++
+			index++
+		}
+	}
+	if index != len(token) || digits == 0 {
+		return false
+	}
+	_, err := strconv.ParseFloat(token, 64)
+	return err == nil
+}
+
 func validatePDFFontReferences(content []byte, fonts map[string]pdfFontResource) error {
 	fontNames := make(map[string]struct{}, len(fonts))
 	for name := range fonts {
@@ -276,7 +306,7 @@ func validatePDFFontReferences(content []byte, fonts map[string]pdfFontResource)
 		if token != "Tf" {
 			continue
 		}
-		if index < 2 || !strings.HasPrefix(tokens[index-2], "/") {
+		if index < 2 || !strings.HasPrefix(tokens[index-2], "/") || !validPDFNumberToken(tokens[index-1]) {
 			return ErrInvalidOptions
 		}
 		name := strings.TrimPrefix(tokens[index-2], "/")
