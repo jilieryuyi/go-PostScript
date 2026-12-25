@@ -4277,3 +4277,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Test commit: a778ff584673ce5490c7038bf43ed29f7df4dc48.
 - Validation: not run in this environment; GitHub repository APIs are available, but there is no local Go checkout and external GitHub DNS/clone access was unavailable in the previous attempt. The reported failure is addressed at its fixture source; run the focused test and `go test ./... -json -timeout=300s` in a Go-enabled checkout to confirm.
 - Next: add public PDF conversion-level assertions for image XObject RGB and soft-mask alpha samples, building on the corrected premultiplied RGBA fixture.
+
+
+## Increment 4061 — make the RGBA fixture exactly representable
+
+- Corrected the padded-stride regression again after the repeated failure showed that supplying NRGBA through `image.RGBA.Set` still resulted in the raw RGBA storage being interpreted as premultiplied channels by the sample extractor. The prior test expected exact 44/55/66 values despite the 8-bit premultiplication/unpremultiplication round trip being quantized.
+- The fixture now writes explicitly premultiplied RGBA channels `(20, 30, 40, 128)`, which round-trip exactly to NRGBA `(40, 60, 80, 128)`. The expected RGB samples were updated accordingly. Padding poison and negative bounds remain unchanged, so the test continues to prove that row padding is not serialized.
+- Test commit: f9e9c54122f77b95bb70ceb7dcdbea2192bb31cc.
+- Validation: not run locally; a Go execution environment is unavailable in this session. Re-run the focused regression and full requested suite before treating it as verified.
+- Next: once this fixture passes, add a conversion-level PDF image XObject/soft-mask test using representable premultiplied sample values, then continue PS/EPS backend parity work.
