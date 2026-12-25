@@ -1,3 +1,10 @@
+## Increment 4044 — reduce opaque raster PDF memory (2026-12-26)
+
+- Raster PDF page encoding now validates RGB allocation size and serializes pixels through pdfRasterPixelSamples.
+- Opaque raster pages no longer allocate an unused full-page alpha buffer. If transparency appears partway through a page, earlier alpha entries are backfilled with 255 before writing the mask.
+- Added TestPDFRasterPixelSamplesAllocatesAlphaOnlyWhenNeeded for opaque/transparent samples and non-zero image bounds.
+- User-reported full-suite baseline on parent HEAD e535670c7dabfa22ebd3fa74d3ea2b811cd5b871 passed; this increment is pending gofmt and test execution.
+
 ## Increment 4043 — avoid repeated PDF image sample allocations (2026-12-26)
 
 - PDF image deduplication now fingerprints source RGBA pixels before allocating output RGB/alpha buffers.
