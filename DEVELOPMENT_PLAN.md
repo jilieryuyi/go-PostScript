@@ -4922,3 +4922,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: 8f9bc8a62918e5bc13acbd35ed1b9c7ead312749.
 - Validation: source change committed and inspected; no Go runtime is available here, so targeted and full tests remain unverified. Pull this exact commit before rerunning, since repeated identical reports can also arise when testing a checkout that has not incorporated the latest main revision.
 - Next: run TestValidatePDFResourceObjectTypes and the three raster PDF regressions together. If the soft-mask case still reports accepted on this commit, capture `git rev-parse HEAD` and the local `validateStreamLength` body; the next step will be a focused test that exposes the exact streamStart, declared, payloadEnd, and remainder bytes.
+
+## Increment 4095 — bind PDF object headers to xref object numbers and generations
+
+- User reports `go test ./... -json -timeout=300s` passes after Increment 4094, closing the repeated soft-mask stream-length regression and the raster PDF regressions.
+- Continued the PDF resource validator audit. `objectBody(number)` previously trusted the xref-derived byte offset but discarded the object header without checking its object number or generation. A malformed/corrupted xref offset could therefore make a different indirect object body satisfy the expected resource role.
+- The validator now requires the indexed slice to begin with the exact expected `<number> 0 obj\n` header before parsing its body. Added a regression that changes the font object's generation from 0 to 1 without changing its xref offset and requires rejection.
+- Commits: `b28316384bd9138e5a70a072103458df4fd92a16` (validator) and `0122a4fb1e3b304ae2e596f83b7589adc8a92307` (regression test).
+- Validation: the user-confirmed full suite pass applies to the prior revision (Increment 4094). The new header-validation change and test have not yet been executed locally; run gofmt and the focused resource test, then the full suite.
+- Next: after this regression passes, audit PDF dictionary token matching and indirect-reference validation so substring matches cannot satisfy resource dictionary checks.
