@@ -2271,10 +2271,11 @@ func TestRenderVectorBackendsComposeShearedNonUniformTextMatrix(t *testing.T) {
 		t.Fatalf("could not parse PDF text matrix (%d values, %v): %s", n, err, pdf)
 	}
 
-	// The PostScript parser stores the CTM in the renderer's device-oriented
-	// convention: the input b coefficient is negated before text serialization.
-	wantPDF := [4]float64{0.02, -0.005, 0.0025, 0.03}
-	wantSVG := [4]float64{0.02, -0.005, -0.0025, -0.03}
+	// The parser stores the CTM in device coordinates, so its second
+	// matrix row (B and D) is negated. SVG additionally negates C and D
+	// when mapping the glyph basis to SVG's Y-down text coordinate system.
+	wantPDF := [4]float64{0.02, -0.005, 0.0025, -0.03}
+	wantSVG := [4]float64{0.02, -0.005, -0.0025, 0.03}
 	for i := range wantPDF {
 		if math.Abs(svgMatrix[i]-wantSVG[i]) > 1e-6 { t.Errorf("SVG text matrix component %d = %.9f; want %.9f", i, svgMatrix[i], wantSVG[i]) }
 		if math.Abs(pdfMatrix[i]-wantPDF[i]) > 1e-6 { t.Errorf("PDF text matrix component %d = %.9f; want %.9f", i, pdfMatrix[i], wantPDF[i]) }
