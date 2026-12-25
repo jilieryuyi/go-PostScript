@@ -1,3 +1,11 @@
+## Increment 3960 — expanded Adobe glyph-name mappings (2026-12-25)
+
+- Expanded `GlyphNameUnicode` coverage with common accented Latin and Latin Extended names, Greek names, Euro/trademark and mathematical symbols, in addition to the existing StandardEncoding subset.
+- Moved the glyph-name lookup map to package scope so calls no longer construct a new map on every lookup.
+- Added graphics tests for extended names and suffixes, and PDF ToUnicode coverage for E-acute, Euro, and Greek alpha.
+- Preserved algorithmic `uniXXXX`/`uXXXXX` handling and rejection of invalid Unicode scalar values.
+- User reports the full suite passed on the preceding revision. Go tests were not executable in this GitHub editing session; this increment needs local validation.
+
 ## Increment 3959 — Adobe glyph-name Unicode resolution (2026-12-25)
 
 - `GlyphNameUnicode` now strips stylistic suffixes (for example, `A.swash`) before lookup, and recognizes Adobe `uniXXXX` and `uXXXXX` names when they encode a valid Unicode scalar.
