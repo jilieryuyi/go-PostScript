@@ -1575,12 +1575,16 @@ func TestPDFFontResourceKeySeparatesBaseFontsAndEncodingVectors(t *testing.T) {
 		t.Fatal("different base fonts produced the same resource key")
 	}
 
-	// Quoted components must remain unambiguous even when names contain
-	// delimiters that would otherwise be confused with key separators.
-	var delimiterCollision [256]string
-	delimiterCollision[0] = "B\x00C"
-	if pdfFontResourceKey("A\x00B", [256]string{}) == pdfFontResourceKey("A", delimiterCollision) {
-		t.Fatal("base-font and encoding boundaries were ambiguous")
+	var nulEncoding [256]string
+	nulEncoding[0] = "B\x00C"
+	if pdfFontResourceKey("A\x00B", [256]string{}) == pdfFontResourceKey("A", nulEncoding) {
+		t.Fatal("embedded NUL caused ambiguous base-font and encoding boundaries")
+	}
+
+	var quotedEncoding [256]string
+	quotedEncoding[0] = "A\"B"
+	if pdfFontResourceKey("Helvetica", quotedEncoding) == pdfFontResourceKey("Helvetica", [256]string{}) {
+		t.Fatal("quoted glyph name collided with an empty encoding")
 	}
 }
 
