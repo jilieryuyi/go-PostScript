@@ -491,7 +491,9 @@ func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	first.RGBA().SetRGBA(0, 0, color.RGBA{R: 255, A: 128})
+	// Set accepts straight-alpha NRGBA and stores the corresponding premultiplied RGBA bytes.
+	// SetRGBA would require R to be premultiplied already (approximately 128 here).
+	first.RGBA().Set(0, 0, color.NRGBA{R: 255, A: 128})
 	second, err := raster.NewSurface(2, 2)
 	if err != nil {
 		t.Fatal(err)
