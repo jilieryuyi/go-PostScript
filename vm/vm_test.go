@@ -93172,3 +93172,166 @@ func TestOperatorCopyIndexRollAndMarkBranches(t *testing.T) {
 		}
 	})
 }
+
+
+func TestOperatorCompositeGetPutAndCopyBranches(t *testing.T) {
+	t.Run("get array string and procedure", func(t *testing.T) {
+		array, _ := object.NewArray(1)
+		_ = array.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(11)})
+		context, _ := NewExecutionContext(4, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		if err := operatorGet(context); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := context.OperandStack.Peek(0); got.Value != int64(11) {
+			t.Fatalf("array get = %#v; want 11", got)
+		}
+
+		strContext, _ := NewExecutionContext(4, 4, 20)
+		_ = strContext.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString([]byte("A"))})
+		_ = strContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		if err := operatorGet(strContext); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := strContext.OperandStack.Peek(0); got.Value != int64('A') {
+			t.Fatalf("string get = %#v; want byte A", got)
+		}
+
+		procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{
+			{Kind: object.IntegerKind, Value: int64(22)},
+		}}
+		procContext, _ := NewExecutionContext(4, 4, 20)
+		_ = procContext.OperandStack.Push(procedure)
+		_ = procContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		if err := operatorGet(procContext); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := procContext.OperandStack.Peek(0); got.Value != int64(22) {
+			t.Fatalf("procedure get = %#v; want 22", got)
+		}
+	})
+
+	t.Run("get malformed indices and access", func(t *testing.T) {
+		for _, index := range []object.Object{
+			{Kind: object.BooleanKind, Value: true},
+			{Kind: object.IntegerKind, Value: int64(-1)},
+			{Kind: object.IntegerKind, Value: int64(9)},
+		} {
+			array, _ := object.NewArray(1)
+			context, _ := NewExecutionContext(4, 4, 20)
+			_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+			_ = context.OperandStack.Push(index)
+			if err := operatorGet(context); err == nil {
+				t.Errorf("get accepted index %#v", index)
+			}
+		}
+		procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
+		_ = procedure.Identity.SetAccess(object.ExecuteOnly)
+		context, _ := NewExecutionContext(4, 4, 20)
+		_ = context.OperandStack.Push(procedure)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		if err := operatorGet(context); err == nil {
+			t.Fatal("get read execute-only procedure")
+		}
+	})
+
+	t.Run("put array procedure and string", func(t *testing.T) {
+		array, _ := object.NewArray(1)
+		context, _ := NewExecutionContext(4, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(7)})
+		if err := operatorPut(context); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := array.Get(0); got.Value != int64(7) {
+			t.Fatalf("array put value = %#v; want 7", got)
+		}
+
+		procedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{{Kind: object.IntegerKind, Value: int64(1)}}}
+		procContext, _ := NewExecutionContext(4, 4, 20)
+		_ = procContext.OperandStack.Push(procedure)
+		_ = procContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = procContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(8)})
+		if err := operatorPut(procContext); err != nil {
+			t.Fatal(err)
+		}
+		updated, _ := procContext.OperandStack.Peek(0)
+		if updated.Children[0].Value != int64(8) {
+			t.Fatalf("procedure put value = %#v; want 8", updated.Children[0])
+		}
+
+		stringValue := object.NewString([]byte("a"))
+		stringContext, _ := NewExecutionContext(4, 4, 20)
+		_ = stringContext.OperandStack.Push(object.Object{Kind: object.StringKind, Value: stringValue})
+		_ = stringContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = stringContext.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64('z')})
+		if err := operatorPut(stringContext); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := stringValue.Get(0); got != 'z' {
+			t.Fatalf("string put byte = %q; want z", got)
+		}
+	})
+
+	t.Run("put rejects read-only and out-of-range composites", func(t *testing.T) {
+		array, _ := object.NewArray(1)
+		_ = array.SetAccess(object.ReadOnly)
+		context, _ := NewExecutionContext(4, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)})
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := operatorPut(context); err == nil {
+			t.Fatal("put modified read-only array")
+		}
+		outOfRange, _ := object.NewArray(1)
+		bad, _ := NewExecutionContext(4, 4, 20)
+		_ = bad.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: outOfRange})
+		_ = bad.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(2)})
+		_ = bad.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := operatorPut(bad); err == nil {
+			t.Fatal("put accepted out-of-range array index")
+		}
+	})
+
+	t.Run("copy arrays strings and dictionaries", func(t *testing.T) {
+		sourceArray, _ := object.NewArray(1)
+		_ = sourceArray.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(5)})
+		destinationArray, _ := object.NewArray(2)
+		arrayContext, _ := NewExecutionContext(4, 4, 20)
+		_ = arrayContext.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: sourceArray})
+		_ = arrayContext.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: destinationArray})
+		if err := operatorCopy(arrayContext); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := destinationArray.Get(0); got.Value != int64(5) {
+			t.Fatalf("array copy result = %#v; want 5", got)
+		}
+
+		sourceString := object.NewString([]byte("abc"))
+		destinationString := object.NewString([]byte("...."))
+		stringContext, _ := NewExecutionContext(4, 4, 20)
+		_ = stringContext.OperandStack.Push(object.Object{Kind: object.StringKind, Value: sourceString})
+		_ = stringContext.OperandStack.Push(object.Object{Kind: object.StringKind, Value: destinationString})
+		if err := operatorCopy(stringContext); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := destinationString.Text(); got != "abc." {
+			t.Fatalf("string copy result = %q; want abc.", got)
+		}
+
+		sourceDictionary, _ := object.NewDictionary(1)
+		_ = sourceDictionary.Put(object.Object{Kind: object.LiteralNameKind, Value: "k"}, object.Object{Kind: object.IntegerKind, Value: int64(9)})
+		destinationDictionary, _ := object.NewDictionary(2)
+		dictContext, _ := NewExecutionContext(4, 4, 20)
+		_ = dictContext.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: sourceDictionary})
+		_ = dictContext.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: destinationDictionary})
+		if err := operatorCopy(dictContext); err != nil {
+			t.Fatal(err)
+		}
+		if got, ok, err := destinationDictionary.Get(object.Object{Kind: object.LiteralNameKind, Value: "k"}); err != nil || !ok || got.Value != int64(9) {
+			t.Fatalf("dictionary copy result = %#v, %v, %v", got, ok, err)
+		}
+	})
+}

@@ -1366,3 +1366,9 @@ The initial inventory note overstated the object package production-file count. 
 ## Increment 3819 — VM copy/index/roll/mark tests
 - Added integer copy success/range/overflow; index type/range/success; roll positive/negative/modulo shifts; and mark/counttomark/cleartomark cases.
 - Composite copy and remaining string/scanner/math/random/file operator gaps remain open. Tests have not been run here. CI ignored.
+
+
+## Increment 3820 — VM composite get/put/copy tests added
+- Added get/put cases for array, string, procedure, access restrictions, malformed indices, and out-of-range boundaries.
+- Added copy success cases for arrays, strings, and dictionaries.
+- Tests remain in `vm/vm_test.go`; no new file. Residual composite-copy error precedence and string/search/token/math/random/file branches remain open. CI ignored.

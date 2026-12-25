@@ -15775,3 +15775,8 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3819: VM stack operators
 - Added copy/index/roll/mark operator boundary tests in the existing VM test file.
 - No new test file and no Go execution claimed. Continue composite copy and remaining operator domains before user validation. CI ignored.
+
+
+## 2026-12-25 — Increment 3820: VM composite operators
+- Added composite get/put and array/string/dictionary copy cases to the existing VM test file.
+- No new test file and no Go test execution claimed. Continue remaining composite/string and other operator domains before user validation. CI ignored.

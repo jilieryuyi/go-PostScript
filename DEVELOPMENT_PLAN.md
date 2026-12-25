@@ -1535,3 +1535,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Add composite copy branches and continue string/scanner/math/random/file residuals.
 - **Progress: 4/5 checklist items complete (80%). Status: BASIC STACK OPERATORS AUTHORED; COMPOSITE COPY AND OTHER DOMAINS OPEN.**
 - No Go tests executed in this session. User validation is deferred until the planned batches are committed. CI ignored.
+
+
+## Increment 3820 — VM composite get/put/copy cases
+- [x] Add `get` for arrays, strings, procedures, malformed indices, out-of-range indices, and execute-only procedure access.
+- [x] Add `put` for arrays, procedures, strings, read-only arrays, and out-of-range indices.
+- [x] Add `copy` for arrays, strings, and dictionaries, preserving the destination operand/result.
+- [ ] Continue remaining composite-copy error precedence, string interval/search/token, and math/random/file operator branches.
+- **Progress: 3/4 checklist items complete (75%). Status: COMPOSITE GET/PUT/COPY CASES AUTHORED; RESIDUAL DOMAINS OPEN.**
+- No Go tests executed in this session; user validation remains deferred until planned cases are committed. CI ignored.
