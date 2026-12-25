@@ -1975,17 +1975,27 @@ func buildPDFWithResources(content []byte, width, height float64, fonts map[stri
 
 func pdfAlphaKeys(content []byte) []uint8 {
 	seen := make(map[uint8]bool)
-	fields := strings.Fields(string(content))
-	for index := 0; index+1 < len(fields); index++ {
-		token := fields[index]
-		if !strings.HasPrefix(token, "/GS") || fields[index+1] != "gs" || len(token) != 6 { continue }
-		value, err := strconv.Atoi(token[3:])
-		if err != nil || value < 0 || value > 255 { continue }
+	tokens := pdfContentTokens(content)
+	for index := 0; index+1 < len(tokens); index++ {
+		token := tokens[index]
+		if tokens[index+1] != "gs" || !strings.HasPrefix(token, "/GS") {
+			continue
+		}
+		name := strings.TrimPrefix(token, "/")
+		if len(name) != 5 {
+			continue
+		}
+		value, err := strconv.Atoi(name[2:])
+		if err != nil || value < 0 || value > 255 || name != fmt.Sprintf("GS%03d", value) {
+			continue
+		}
 		seen[uint8(value)] = true
 	}
 	keys := make([]uint8, 0, len(seen))
-	for value := range seen { keys = append(keys, value) }
-	sort.Slice(keys, func(i,j int) bool { return keys[i] < keys[j] })
+	for value := range seen {
+		keys = append(keys, value)
+	}
+	sort.Slice(keys, func(i, j int) bool { return keys[i] < keys[j] })
 	return keys
 }
 
