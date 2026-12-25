@@ -82,28 +82,22 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
             }
             name := fmt.Sprintf("Im%d", len(imageResources)+1)
             imageResources = append(imageResources, pdfImageResource{Name:name, Width:bounds.Dx(), Height:bounds.Dy(), RGB:rgb})
-            content.WriteString("q\\n")
-            fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\\n", scaleX, -scaleY, pageHeight)
+            content.WriteString("q\n")
+            fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
             for _, clipPath := range operation.ClipPaths {
                 if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, nil, nil, err }
-                if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\\nn\\n") } else { content.WriteString("W\\nn\\n") }
+                if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\nn\n") } else { content.WriteString("W\nn\n") }
             }
             matrix := operation.Matrix
             imageMatrix := graphics.Matrix{
-                A: matrix.A*float64(bounds.Dx()), B: -matrix.B*float64(bounds.Dx()),
-                C: matrix.C*float64(bounds.Dy()), D: -matrix.D*float64(bounds.Dy()),
+                A: matrix.A*float64(bounds.Dx()), B: matrix.B*float64(bounds.Dx()),
+                C: matrix.C*float64(bounds.Dy()), D: matrix.D*float64(bounds.Dy()),
                 TX: matrix.TX, TY: matrix.TY,
-            }
-            // The page transform flips device-space Y; compose it with the image transform.
-            imageMatrix = graphics.Matrix{
-                A: scaleX*imageMatrix.A, B: scaleY*imageMatrix.B,
-                C: scaleX*imageMatrix.C, D: scaleY*imageMatrix.D,
-                TX: scaleX*imageMatrix.TX, TY: pageHeight-scaleY*matrix.TY,
             }
             if !finite(imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY) {
                 return nil, nil, nil, ErrInvalidOptions
             }
-            fmt.Fprintf(&content, "%.6f %.6f %.6f %.6f %.6f %.6f cm\\n/%s Do\\nQ\\n",
+            fmt.Fprintf(&content, "%.6f %.6f %.6f %.6f %.6f %.6f cm\n/%s Do\nQ\n",
                 imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY, name)
             continue
         }
@@ -139,7 +133,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 		if event.paint == nil { continue }
 		operation := *event.paint
 		if !operation.Fill && !operation.Stroke { continue }
-		if operation.Fill && operation.Stroke { return nil, nil, fmt.Errorf("render: combined fill and stroke operation is unsupported") }
+		if operation.Fill && operation.Stroke { return nil, nil, nil, fmt.Errorf("render: combined fill and stroke operation is unsupported") }
 		if operation.Stroke && (!finite(operation.LineWidth) || operation.LineWidth < 0) { return nil, nil, nil, ErrInvalidOptions }
 		if operation.Stroke {
 			if !finite(operation.DashPhase) { return nil, nil, nil, ErrInvalidOptions }
@@ -276,9 +270,9 @@ func buildPDFWithResources(content []byte, width, height float64, fonts map[stri
         _ = compressor.Close()
         stream := compressed.Bytes()
         var imageObject bytes.Buffer
-        fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\\nstream\\n", image.Width, image.Height, len(stream))
+        fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n", image.Width, image.Height, len(stream))
         imageObject.Write(stream)
-        imageObject.WriteString("\\nendstream")
+        imageObject.WriteString("\nendstream")
         writeObject(5+len(fontKeys)+index, imageObject.Bytes())
     }
 	xrefOffset := output.Len()
