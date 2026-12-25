@@ -167,3 +167,8 @@ The `eofill` slice is implemented through the VM and shared graphics paint repre
 ### Increment 3869 — line-cap implementation note
 
 The `setlinecap` slice is implemented for integer values 0 (butt), 1 (round), and 2 (square): state save/restore retains the value, raster stroke endpoints apply the selected cap, SVG emits `stroke-linecap`, and PDF emits `J`. Current-revision runtime tests remain pending. The broader graphics-state feature stays **PARTIAL** because line joins, dash patterns, miter limits, text state, and other graphics parameters are not complete.
+
+
+### Increment 3870 — line-join implementation note
+
+The `setlinejoin` slice is implemented for integer values 0 (miter), 1 (round), and 2 (bevel), with the PostScript default miter limit of 10 and bevel fallback. Graphics-state save/restore, raster joins, SVG, and PDF serialization are included. Current-revision runtime tests remain pending. The broader graphics-state feature remains **PARTIAL**.
