@@ -366,6 +366,68 @@ showpage
 	}
 }
 
+// showpage delivers pixels but does not reset the PostScript fill color.
+func TestVectorBackendsPreserveFillColorAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 10 10
+1 0 0 setrgbcolor
+1 1 8 8 rectfill
+showpage
+1 1 8 8 rectfill
+showpage
+`)
+
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages preserving fill color: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	for index, page := range pages {
+		if !bytes.Contains(page, []byte(`fill="#ff0000"`)) {
+			t.Errorf("SVG page %d did not retain red fill color: %s", index+1, page)
+		}
+	}
+
+	var output bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF preserving fill color: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdf := output.Bytes()
+	for index, objectNumber := range []int{4, 6} {
+		header := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF page %d content object %d is missing", index+1, objectNumber)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF page %d content object is unterminated", index+1)
+		}
+		body := string(pdf[start : start+end])
+		stream := strings.Index(body, "stream\n")
+		if stream < 0 {
+			t.Fatalf("PDF page %d has no content stream: %s", index+1, body)
+		}
+		stream += len("stream\n")
+		streamEnd := strings.Index(body[stream:], "endstream")
+		if streamEnd < 0 {
+			t.Fatalf("PDF page %d content stream is unterminated: %s", index+1, body)
+		}
+		content := body[stream : stream+streamEnd]
+		if !strings.Contains(content, "1.000000 0.000000 0.000000 rg") ||
+			!strings.Contains(content, "f\n") {
+			t.Errorf("PDF page %d did not retain and paint with red fill color: %s", index+1, content)
+		}
+	}
+}
+
 func TestRenderSVGPagesKeepsTextPageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 50
