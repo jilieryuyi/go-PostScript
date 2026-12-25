@@ -1,3 +1,12 @@
+## 2026-12-26 — Increment 4136: remove duplicate image fixture literals
+
+- Investigated `render/render_test.go:2003:90 expected statement, found ')'` in `TestRenderEPSPlanarColorImageAcrossBackends`.
+- Found the original image fixture line duplicated after the already-closed byte-slice expression. The same orphaned duplicate string tail remained in `TestRenderPDFImageRetainsClipAndImageTransform` and `TestRenderEPSAsymmetricImageMatrixAcrossBackends`.
+- Removed all three duplicate tails and re-read the affected source. A scan found no adjacent identical string-literal lines in the test file.
+- Commit: `b9a3a4dd0e0c19f097519d2dafef86320c22edd1`; current file blob `aba4d2cb6c13617b760839559688d76b6751c98f`.
+- Go compilation/tests could not be run here; static source inspection only.
+- Next: user syncs latest main and runs full suite; fix remaining compiler errors before returning to rendering fidelity work.
+
 ## 2026-12-26 — Increment 4135: restore truncated renderer regression fixtures
 
 - Investigated the repeated `render/render_test.go:885:2 expected operand, found 'var'` report. Current `main` already had a repaired cubic SVG fixture, so the repeated local diagnostic indicated stale source, while a wider source scan exposed many other malformed test fixtures.
