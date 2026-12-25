@@ -15915,3 +15915,10 @@ The initial inventory note overstated the object package production-file count. 
 - Investigated the user-reported `TestCurveToAppendsFiniteBezierPoints` failure. `CurveTo` correctly leaves the current point at its endpoint; a following `curveto` is valid. The old assertion incorrectly expected `ErrNoCurrentPoint` on that same path.
 - Moved the missing-current-point assertion to a newly initialized path and added coverage that consecutive curves succeed and advance the endpoint. No production code change was needed.
 - Awaiting user rerun of gofmt and `go test ./... -json -timeout=300s` on the corrected HEAD.
+
+
+## 2026-12-25 — Increment 3856: native cubic path preservation
+- Extended graphics.Subpath with a deep-copyable native segment list. LineTo records line commands; CurveTo records transformed cubic control/end points while retaining adaptive flattened points for raster rendering.
+- SVG now emits C; PDF content streams emit c. Both backends validate native segment coordinates and preserve the legacy line fallback for point-only subpaths.
+- Added graphics snapshot and SVG/PDF integration tests proving vector output contains native cubic commands rather than flattened line approximations.
+- Runtime validation and independent output rendering remain pending; no Go test result is claimed.
