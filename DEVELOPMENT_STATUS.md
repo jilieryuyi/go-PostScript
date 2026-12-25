@@ -484,3 +484,10 @@
 - Added VM tests for one-chunk RGB, repeated short chunks, and nested procedures. Existing packed string-source coverage is retained.
 - Known unsupported cases: multi-source colorimage (true 3) and procedure-backed imagemask.
 - Validation: GitHub source commits completed. Go formatting, focused tests, and the full suite have not been executed in this connected session; runtime validation is pending.
+
+## Increment 3925 — procedure-backed imagemask sources (2026-12-25)
+
+- Implemented procedure-backed one-bit imagemask using the existing execution-stack image-source continuation.
+- Snapshotted fill color at imagemask invocation and used it explicitly at deferred render time, so source procedures may change graphics color without recoloring the mask.
+- Added VM regressions for nested and repeated chunks, inverse polarity, fill-color snapshot, and operand-stack cleanup.
+- User-reported validation baseline before this increment: `go test ./... -json -timeout=300s` passed. Increment 3925 has not yet been run through gofmt or Go tests in this connected session; post-change validation is pending.
