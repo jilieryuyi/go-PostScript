@@ -11258,4 +11258,4 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a positive regression proving a nested `/Type` key does not invalidate an otherwise valid page dictionary; existing duplicate top-level key tests remain in place.
 - [ ] Run gofmt, focused PDF resource validation tests, and `go test ./... -json -timeout=300s`.
 - **Validation:** Increment 4112 changes are committed but have not been executed. The latest full-suite pass was user-reported after Increment 4111.
-- **Commits:** `6ca5d721980c9eee6b80a26181192c7b1a0d9775` (top-level dictionary key counting), `bbbd86de1e85de36b4d9eb9a880f020fad1230ad` (nested-key regression), `744eb72af446f58948237e6f3b8100b847386890` (font type scope).
+- **Commits:** `6ca5d721980c9eee6b80a26181192c7b1a0d9775` (initial top-level key counter), `bbbd86de1e85de36b4d9eb9a880f020fad1230ad` (nested-key regression), `744eb72af446f58948237e6f3b8100b847386890` (font type scope), `44d79518eda8eef817610f29106fa440ef8f9630` (distinguish keys from name values), `d5a7e52d7398fa1630ce81ede9da9fef8923e23f` (name-value regression).
