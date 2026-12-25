@@ -386,3 +386,12 @@
 - Updated PNG and embedded SVG assertions to match this derived device-space mapping and to inspect all four pixels. The PDF decompressed sample assertion already expected this row order, providing an independent consistency check.
 - The previously reported failure (`top-left=255`) was therefore evidence that the prior Increment 3912 expected value was inverted, not a renderer regression.
 - **Validation:** no Go tests have been executed in this session. Focused and full suite validation remain required.
+
+
+## Increment 3915 — asymmetric EPS image-matrix regression (2026-12-25)
+
+- Added a grouped render integration regression using four distinct grayscale samples and a rotated image matrix. The PNG assertion checks the final device-space pixel layout, making transpose and flip errors visible.
+- The SVG assertion checks that the image transform carries the rotation while the embedded PNG retains source sample order.
+- The PDF assertion parses both emitted `cm` matrices and checks page mapping separately from the image-pixel-to-device transform.
+- **Validation:** test and plan updates are committed to `main`; this GitHub-connected session cannot run gofmt or Go tests. Focused and full-suite runtime validation remain pending. No test pass is claimed.
+- **Next:** implement transparent `imagemask` paints across raster, SVG, and PDF while preserving polarity, current fill color, clipping, and shared paint order.
