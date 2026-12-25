@@ -7075,14 +7075,14 @@ func TestBuildVectorPagesPDFReusesIdenticalFontResourcesAcrossPages(t *testing.T
 }
 
 func TestBuildVectorPagesPDFBindsSharedFontsToPageLocalTextResources(t *testing.T) {
-	cmap := []byte("begincmap\\nendcmap")
+	cmap := []byte("begincmap\nendcmap")
 	pages := []pdfVectorPage{
 		{
-			content: []byte("BT /F1 1000 Tf 1 0 0 1 10 20 Tm <0041> Tj ET\\n"),
+			content: []byte("BT /F1 1000 Tf 1 0 0 1 10 20 Tm <0041> Tj ET\n"),
 			fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica", ToUnicode: cmap}},
 		},
 		{
-			content: []byte("BT /F2 1000 Tf 1 0 0 1 30 40 Tm <0042> Tj ET\\n"),
+			content: []byte("BT /F2 1000 Tf 1 0 0 1 30 40 Tm <0042> Tj ET\n"),
 			fonts: map[string]pdfFontResource{"F2": {BaseFont: "Helvetica", ToUnicode: append([]byte(nil), cmap...)}},
 		},
 	}
@@ -7120,7 +7120,7 @@ func TestBuildVectorPagesPDFBindsSharedFontsToPageLocalTextResources(t *testing.
 
 func TestBuildVectorPagesPDFRejectsUnboundTextFontResource(t *testing.T) {
 	_, err := buildVectorPagesPDF([]pdfVectorPage{{
-		content: []byte("BT /Fmissing 1000 Tf <0041> Tj ET\\n"),
+		content: []byte("BT /Fmissing 1000 Tf <0041> Tj ET\n"),
 		fonts: map[string]pdfFontResource{"F1": {BaseFont: "Helvetica"}},
 	}}, 100, 100)
 	if !errors.Is(err, ErrInvalidOptions) {
