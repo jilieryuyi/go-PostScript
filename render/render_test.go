@@ -5336,3 +5336,40 @@ showpage
 	}
 }
 
+// showpage preserves stroke parameters as part of the graphics state. The
+// second page relies on the first page's width, round caps, and dash pattern.
+func TestRenderPagesPreservesStrokeStateAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 12 10
+4 setlinewidth
+1 setlinecap
+[2 2] 0 setdash
+showpage
+newpath 1 5 moveto 9 5 lineto stroke
+`)
+	pages, info, err := RenderPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderPages preserving stroke state: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("raster pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+	pixels := pages[1].RGBA()
+	for _, x := range []int{1, 2, 5, 6} {
+		if got := pixels.RGBAAt(x, 5); got.A == 0 {
+			t.Errorf("expected dash-on pixel at (%d,5), got transparent", x)
+		}
+	}
+	for _, x := range []int{3, 4, 7, 8} {
+		if got := pixels.RGBAAt(x, 5); got.A != 0 {
+			t.Errorf("expected dash-off pixel at (%d,5), got %+v", x, got)
+		}
+	}
+	if got := pixels.RGBAAt(2, 3); got.A == 0 {
+		t.Errorf("stroke width was not retained: outer stroke pixel (2,3) is transparent")
+	}
+	if got := pages[0].RGBA().RGBAAt(2, 5); got.A != 0 {
+		t.Errorf("first page unexpectedly contains stroke pixels: %+v", got)
+	}
+}
+
