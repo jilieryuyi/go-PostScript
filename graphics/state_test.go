@@ -1550,3 +1550,41 @@ func TestShowUsesUnicodeFallbackForCustomGlyphNames(t *testing.T) {
 		})
 	}
 }
+
+// TestShowSupportsCore14MetricAliases verifies that the raster painter uses
+// the same canonical Core 14 face as StringWidth for recognized aliases.
+func TestShowSupportsCore14MetricAliases(t *testing.T) {
+	tests := []struct { name, base string }{
+		{"ArialMT", "Helvetica"},
+		{"Arial-BoldMT", "Helvetica-Bold"},
+		{"Arial-ItalicMT", "Helvetica-Oblique"},
+		{"Arial-BoldItalicMT", "Helvetica-BoldOblique"},
+		{"TimesNewRomanPSMT", "Times-Roman"},
+		{"TimesNewRomanPS-BoldMT", "Times-Bold"},
+		{"TimesNewRomanPS-ItalicMT", "Times-Italic"},
+		{"TimesNewRomanPS-BoldItalicMT", "Times-BoldItalic"},
+		{"CourierNewPSMT", "Courier"},
+		{"CourierNewPS-BoldMT", "Courier-Bold"},
+		{"CourierNewPS-ItalicMT", "Courier-Oblique"},
+		{"CourierNewPS-BoldItalicMT", "Courier-BoldOblique"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(64, 24)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			font, err := NewFont(test.name, Matrix{A: 0.01, D: -0.01})
+			if err != nil { t.Fatal(err) }
+			if err := state.SetFont(font); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(2, 18); err != nil { t.Fatal(err) }
+			if err := state.Show([]byte("A")); err != nil {
+				t.Fatalf("Show with alias %q (base %q): %v", test.name, test.base, err)
+			}
+			operations := state.TextOperations()
+			if len(operations) != 1 || operations[0].FontName != test.name {
+				t.Fatalf("text operation = %+v; want original alias %q retained", operations, test.name)
+			}
+		})
+	}
+}
