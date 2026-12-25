@@ -1,3 +1,14 @@
+## Increment 4138 — repair unterminated SVG matrix marker (2026-12-26)
+
+- **Status:** IMPLEMENTED — repaired a Go string literal split by an unintended newline in `TestRenderVectorBackendsPreserveReflectedTextMatrixAxes`.
+- **Failure:** `render/render_test.go:3353:13 string literal not terminated`.
+- **Root cause:** the SVG marker assignment was corrupted from the valid literal `"transform=\\\"matrix("` into a string whose closing quote was on the next source line.
+- **Correction:** restored the complete marker literal on one line; no expected matrices or renderer behavior were changed.
+- **Evidence:** current test file blob `7f98db667f2567f28834484dab08d28bfd3ec36d`; compared the affected test against the pre-regression version. A line-level quote scan found no other odd double-quote lines; remaining odd counts are valid raw-string literals or character literals.
+- **Commit:** `8b30280401d3665401b33ea94dc2f2a0e9158c48`.
+- **Validation:** static source inspection only; Go tests have not been executed locally.
+- **Next:** inspect CI and resolve any further compile diagnostics before feature work.
+
 ## Increment 4137 — restore reflected ashow test fixture (2026-12-26)
 
 - **Status:** IMPLEMENTED — restored the complete PostScript fixture for `TestRenderVectorBackendsPreserveAShowOriginsWithReflectedFontMatrix`.
