@@ -100,7 +100,7 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 }
 
 func writePDFColor(output *bytes.Buffer, value color.RGBA, operator string) {
-	fmt.Fprintf(output, "%.6f %.6f %.6f %s\n", float64(value[0])/255, float64(value[1])/255, float64(value[2])/255, operator)
+	fmt.Fprintf(output, "%.6f %.6f %.6f %s\n", float64(value.R)/255, float64(value.G)/255, float64(value.B)/255, operator)
 }
 
 func buildPDF(content []byte, width, height float64) []byte {
