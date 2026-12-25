@@ -3616,6 +3616,38 @@ func TestRenderPDFSharesFontResourceAcrossFontSizes(t *testing.T) {
 }
 
 
+func TestRenderPDFWritesSupplementaryGlyphNameToUnicodeCMap(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /uniD83DDE00 put dup 66 /eacute put pop
+12 scalefont setfont
+5 45 moveto (A) show
+5 15 moveto (B) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with supplementary glyph encoding: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.String()
+	for _, expected := range []string{
+		"/Differences [ 65 /uniD83DDE00 /eacute ]",
+		"<41> <D83DDE00>",
+		"<42> <00E9>",
+	} {
+		if !strings.Contains(pdf, expected) {
+			t.Errorf("PDF output is missing %q", expected)
+		}
+	}
+	if strings.Count(pdf, "/Type /Font") != 1 {
+		t.Errorf("expected one shared font resource for both text runs; found %d", strings.Count(pdf, "/Type /Font"))
+	}
+}
+
 func TestRenderPDFAccumulatesToUnicodeAcrossTextRuns(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 100 60
