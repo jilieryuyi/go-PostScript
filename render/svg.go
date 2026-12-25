@@ -5,6 +5,7 @@ import (
     "encoding/base64"
 	"encoding/xml"
 	"fmt"
+	"image"
 	"image/color"
 	"io"
     "image/png"
@@ -31,8 +32,12 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
                 !finite(operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D, operation.Matrix.TX, operation.Matrix.TY) {
                 return info, ErrInvalidOptions
             }
+            // PostScript image samples are ordered from the image's top
+            // scanline while the image matrix uses a y-up coordinate system.
+            // SVG image pixels use y-down row order; flip the embedded resource
+            // so its first row remains attached to the same device-space edge.
             var encoded bytes.Buffer
-            if err := png.Encode(&encoded, operation.Pixels); err != nil {
+            if err := png.Encode(&encoded, flipImageRows(operation.Pixels)); err != nil {
                 return info, fmt.Errorf("render: encode SVG image resource: %w", err)
             }
             clipID := ""
@@ -211,4 +216,24 @@ func writeSVG(writer io.Writer, data []byte) error {
 		if n == 0 { return io.ErrShortWrite }
 	}
 	return nil
+}
+
+
+// flipImageRows returns a detached image with its scanlines in reverse order.
+// SVG's image element has a y-down pixel grid, whereas PostScript image space
+// is y-up. The image transform is retained; only the embedded pixel rows are
+// reordered to preserve the PostScript image's visual orientation.
+func flipImageRows(source *image.RGBA) *image.RGBA {
+	if source == nil {
+		return nil
+	}
+	bounds := source.Bounds()
+	flipped := image.NewRGBA(bounds)
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		sourceY := bounds.Min.Y + bounds.Max.Y - 1 - y
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			flipped.SetRGBA(x, y, source.RGBAAt(x, sourceY))
+		}
+	}
+	return flipped
 }
