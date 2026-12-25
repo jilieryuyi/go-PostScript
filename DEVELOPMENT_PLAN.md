@@ -1,3 +1,11 @@
+## Increment 4142 — correct rectstroke regression expectations and failure snapshot
+
+- The PDF output supplied by the user contains the expected blue stroke color, path construction, and `S` paint operator. The regression still used whitespace-sensitive byte substrings, so it now tokenizes the PDF and checks exact color/path/paint tokens; the separate matrix-vs-plain output comparison remains.
+- The CTM failure was an incorrect test snapshot: the overflow fixture executed `1e308 1 scale` after the test captured the identity CTM, then expected the failing `rectstroke` to restore identity. That scale is valid setup and should remain in effect. Split setup from the failing operator and snapshot CTM immediately before `rectstroke`; the multiplication-overflow path in `graphics.State.ConcatCTM` computes and validates the candidate before assigning it, so failed concatenation should preserve that pre-operator CTM.
+- No production renderer or graphics-state behavior changed in this increment; both changes correct regression expectations to match actual output and operator semantics.
+- Validation: source inspection only; no local Go runtime is available. Run gofmt on the two test files, focused rectstroke tests, then the full suite. No pass is claimed.
+- Next: use the next test report to decide whether rectstroke is stable enough to close and resume practical PS/EPS fixture compatibility work.
+
 ## Increment 4141 — expose rectstroke operand shape on typecheck failures
 
 - The user-reported rerun still reaches the same rectstroke typecheck branch for both four-operand and optional-matrix source forms after Increment 4140's offset correction.
