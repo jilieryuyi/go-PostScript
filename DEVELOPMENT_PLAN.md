@@ -5046,3 +5046,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: `6da89167e206cceb6f292b27efdf5a6e9e33d522`.
 - Validation: the user-confirmed full-suite pass is the baseline before this test-only increment. This editing environment cannot execute Go tests or gofmt. Run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderVectorBackendsPreserveReflectedTextMatrixAxes -count=1`, then `go test ./... -json -timeout=300s`.
 - Next: if both reflection cases pass, extend the same coverage to a reflected, sheared FontMatrix and verify that per-glyph origins remain consistent under `show` and `ashow`.
+
+## Increment 4127 — compose reflected sheared FontMatrix with show and ashow
+
+- Added an SVG/PDF regression combining a translated, non-orthogonal FontMatrix with a reflected and sheared user CTM. The test checks all six serialized matrix components, including the composed glyph origin.
+- Added a matching `ashow` regression that checks both glyphs are emitted independently and that their first glyph uses the same composed basis and origin as `show`.
+- No renderer implementation was changed; these tests pin down the affine composition and per-glyph origin contract across both vector backends.
+- Commit: `c4c6abfc6bd2a7701e67f34029ac4dc584874515`.
+- Validation: the user's full-suite pass was the baseline before these new tests. This environment cannot execute Go tests or gofmt. Run `gofmt -w render/render_test.go`, then `go test ./render -run 'TestRenderVectorBackends(ComposeReflectedShearedFontMatrix|PreserveAShowOriginsWithReflectedFontMatrix)' -count=1`, followed by `go test ./... -json -timeout=300s`.
+- Next: if the targeted cases pass, extend the reflected-font coverage to `widthshow` and verify that character-specific displacement is transformed through the same composed text basis.
