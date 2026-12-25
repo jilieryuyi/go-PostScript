@@ -437,7 +437,6 @@ func glyphMetricCode(glyphName string) byte {
 }
 
 // glyphAdvance returns one glyph's printable-ASCII AFM advance in glyph units.
-// glyphAdvance returns one glyph's printable-ASCII AFM advance in glyph units.
 func glyphAdvance(fontName string, code byte) float64 {
 	if code < 32 || code > 126 { return 0 }
 	baseFont, ok := Core14BaseFont(fontName)
