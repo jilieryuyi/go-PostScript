@@ -648,14 +648,33 @@ type pdfRasterPage struct {
 	imageObject, maskObject, pageObject, contentObject int
 }
 
-func pdfRasterPixelSamples(pixels *image.RGBA) ([]byte, []byte, error) {
+func validPDFRGBAPixelBuffer(pixels *image.RGBA) bool {
 	if pixels == nil || pixels.Bounds().Empty() {
+		return false
+	}
+	bounds := pixels.Bounds()
+	width, height := int64(bounds.Dx()), int64(bounds.Dy())
+	stride := int64(pixels.Stride)
+	maxInt := int64(^uint(0) >> 1)
+	if width <= 0 || height <= 0 || stride <= 0 || width > maxInt/4 {
+		return false
+	}
+	rowBytes := width * 4
+	if stride < rowBytes || height-1 > (maxInt-rowBytes)/stride {
+		return false
+	}
+	required := (height-1)*stride + rowBytes
+	return required <= int64(len(pixels.Pix))
+}
+
+func pdfRasterPixelSamples(pixels *image.RGBA) ([]byte, []byte, error) {
+	if !validPDFRGBAPixelBuffer(pixels) {
 		return nil, nil, ErrInvalidOptions
 	}
 	bounds := pixels.Bounds()
 	width, height := int64(bounds.Dx()), int64(bounds.Dy())
 	maxInt := int64(^uint(0) >> 1)
-	if width <= 0 || height <= 0 || width > maxInt/3/height {
+	if width > maxInt/3/height {
 		return nil, nil, ErrInvalidOptions
 	}
 	pixelCount := int(width * height)
@@ -843,6 +862,9 @@ func pdfImageResourceDigestParts(width, height int, hasAlpha bool, rgbDigest, al
 }
 
 func pdfImagePixelsDigest(pixels *image.RGBA) ([32]byte, bool) {
+	if !validPDFRGBAPixelBuffer(pixels) {
+		return [32]byte{}, false
+	}
 	bounds := pixels.Bounds()
 	rgbHash, alphaHash := sha256.New(), sha256.New()
 	var rgb [3]byte
