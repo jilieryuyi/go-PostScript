@@ -154,3 +154,12 @@
 - **Scope:** Helvetica, Times, Symbol, and ZapfDingbats are not assigned guessed widths. Until their AFM data is integrated, `stringwidth` returns `invalidfont` for those fonts rather than silently producing incorrect layout.
 - **Validation:** source and tests committed to main. The follow-up review corrected the Courier unit conversion to 600 glyph-space units, fixed the operator registry line ending, and added stack-overflow preflight. Go is available locally but the repository checkout is not; the network is unavailable for cloning, so gofmt and test execution could not be performed on this revision.
 - **Next:** integrate licensed Adobe AFM metrics for the remaining standard 14 fonts, then implement text-run recording and show/ashow/widthshow.
+
+
+## Increment 3893 — setcmykcolor validation precedence (2026-12-25)
+
+- Reordered `setcmykcolor` validation so finite numeric checks and the CMYK [0,1] domain check complete before graphics-state lookup.
+- Out-of-range colorants now report PostScript `rangecheck` even when a test or embedding has not attached a graphics state. Valid values still require graphics state before mutation.
+- Added regression tests for error precedence, unchanged operand depth, and missing graphics state with otherwise valid operands.
+- **Validation:** committed source and tests to main; Go tests and gofmt have not been executed in this environment.
+- **Next:** verify the focused and full suite, then continue standard-font metrics and text-show rendering.
