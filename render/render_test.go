@@ -153,6 +153,49 @@ func TestRenderEPSRectStrokeWithMatrix(t *testing.T) {
 	}
 }
 
+func TestRenderVectorBackendsPreserveRectStrokeMatrix(t *testing.T) {
+	matrixSource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+0 0 1 setrgbcolor 1 setlinewidth
+1 1 4 2 [0 1 -1 0 12 0] rectstroke
+`)
+	plainSource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+0 0 1 setrgbcolor 1 setlinewidth
+1 1 4 2 rectstroke
+`)
+
+	var matrixSVG, plainSVG bytes.Buffer
+	if _, err := RenderSVG(matrixSource, &matrixSVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG matrix rectstroke: %v", err)
+	}
+	if _, err := RenderSVG(plainSource, &plainSVG, Options{}); err != nil {
+		t.Fatalf("RenderSVG plain rectstroke: %v", err)
+	}
+	if !strings.Contains(matrixSVG.String(), "<path ") ||
+		!strings.Contains(matrixSVG.String(), "stroke=\"#0000ff\"") {
+		t.Fatalf("SVG matrix rectstroke lost vector geometry or stroke color: %s", matrixSVG.String())
+	}
+	if bytes.Equal(matrixSVG.Bytes(), plainSVG.Bytes()) {
+		t.Fatal("SVG output did not reflect the optional rectstroke matrix")
+	}
+
+	var matrixPDF, plainPDF bytes.Buffer
+	if _, err := RenderPDF(matrixSource, &matrixPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF matrix rectstroke: %v", err)
+	}
+	if _, err := RenderPDF(plainSource, &plainPDF, Options{}); err != nil {
+		t.Fatalf("RenderPDF plain rectstroke: %v", err)
+	}
+	if !bytes.Contains(matrixPDF.Bytes(), []byte(" RG")) ||
+		!bytes.Contains(matrixPDF.Bytes(), []byte(" S\\n")) {
+		t.Fatalf("PDF matrix rectstroke lost stroke operators: %s", matrixPDF.String())
+	}
+	if bytes.Equal(matrixPDF.Bytes(), plainPDF.Bytes()) {
+		t.Fatal("PDF output did not reflect the optional rectstroke matrix")
+	}
+}
+
 func TestRenderPagesCapturesShowPageSnapshots(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 8 8
