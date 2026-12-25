@@ -999,3 +999,12 @@
 - Added a three-page integration regression checking showpage isolation, final-page inclusion, page count, and vector (not raster) path output.
 - README now documents the actual API boundaries: single-page Render/PNG/JPEG/SVG calls, per-page raster and SVG outputs, and multi-page PDF output.
 - Validation BLOCKED: git clone https://github.com/jilieryuyi/go-PostScript.git failed because this environment cannot resolve github.com. No gofmt, focused tests, or full-suite result is claimed.
+
+
+## Increment 3981 — StandardEncoding test assertion corrections (2026-12-25)
+
+- Fixed `TestStandardEncodingIsAvailableAndIsolatedFromFontEncodingMutation`: the PostScript snippet now accesses the font Encoding without leaving an extra font object on the operand stack. Expected final stack depth remains two (array length and glyph name).
+- Updated exact systemdict-size assertions to include four literal constants plus errordict (operators + 5), matching the installed `StandardEncoding` binding.
+- Searched the VM test source for stale three-constant and old `+4` assertions; none remained in the inspected test cases.
+- Commits: `b7cc6a2422e154f2498ce592b282ae16ac701e59` (test stack) and `9034369258e09cbc7f1747d3b44ca8fa6e8bb763` (dictionary counts).
+- Validation pending: Go tests and gofmt were not run locally. GitHub Actions #8528/#8529 were queued when checked.
