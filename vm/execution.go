@@ -283,6 +283,11 @@ type executionMarker struct {
 	imageMask   bool
 	imageMaskPolarity bool
 	imageMaskColor [4]uint8
+	imageMulti bool
+	imageSources [3]object.Object
+	imagePlanes [3][]byte
+	imageSourceIndex int
+	imagePlaneBytes int
 }
 
 func markerObject(marker *executionMarker) object.Object {
