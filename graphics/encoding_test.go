@@ -88,6 +88,26 @@ func TestGlyphNameUnicode(t *testing.T) {
 	}
 }
 
+func TestGlyphNameUnicodeSupportsSuffixAndUnicodeConventions(t *testing.T) {
+	cases := map[string]rune{
+		"A.swash": 'A',
+		"quoteright.alt": '\\u2019',
+		"uni03A9": '\\u03A9',
+		"u1F600": '\\U0001F600',
+	}
+	for name, want := range cases {
+		got, ok := GlyphNameUnicode(name)
+		if !ok || got != want {
+			t.Errorf("GlyphNameUnicode(%q) = %U, %v; want %U", name, got, ok, want)
+		}
+	}
+	for _, name := range []string{"uniD800", "uD800", "uniZZZZ", "u110000", "u123"} {
+		if _, ok := GlyphNameUnicode(name); ok {
+			t.Errorf("GlyphNameUnicode(%q) unexpectedly accepted an invalid scalar", name)
+		}
+	}
+}
+
 func TestIsStandardEncoding(t *testing.T) {
 	if !IsStandardEncoding(standardEncodingGlyphNames) {
 		t.Fatal("StandardEncoding vector was not recognized")
