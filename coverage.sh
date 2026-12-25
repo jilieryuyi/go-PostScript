@@ -1,14 +1,20 @@
 #!/bin/sh
 # Run the complete test suite and enforce independent coverage for all language packages.
-# Coverage profiles are temporary and are removed on exit.
+# Set COVERAGE_OUTPUT_DIR to retain package profiles for follow-up analysis.
 
 set -eu
 
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 cd "$ROOT"
 
-tmp_dir=$(mktemp -d "${TMPDIR:-/tmp}/go-postscript-coverage.XXXXXX")
-trap 'rm -rf "$tmp_dir"' EXIT HUP INT TERM
+if [ -n "${COVERAGE_OUTPUT_DIR:-}" ]; then
+    profile_dir=$COVERAGE_OUTPUT_DIR
+    mkdir -p "$profile_dir"
+    printf 'Coverage profiles will be retained in: %s\n' "$profile_dir"
+else
+    profile_dir=$(mktemp -d "${TMPDIR:-/tmp}/go-postscript-coverage.XXXXXX")
+    trap 'rm -rf "$profile_dir"' EXIT HUP INT TERM
+fi
 
 printf '%s\n' '== Full repository test suite =='
 go test -count=1 ./...
@@ -41,9 +47,9 @@ check_package() {
     fi
 }
 
-check_package ./lexer "$tmp_dir/lexer.cover"
-check_package ./object "$tmp_dir/object.cover"
-check_package ./parser "$tmp_dir/parser.cover"
-check_package ./vm "$tmp_dir/vm.cover"
+check_package ./lexer "$profile_dir/lexer.cover"
+check_package ./object "$profile_dir/object.cover"
+check_package ./parser "$profile_dir/parser.cover"
+check_package ./vm "$profile_dir/vm.cover"
 
 printf '\n%s\n' 'All tests passed; Lexer, Object, Parser, and VM statement coverage are all 100.0%.'
