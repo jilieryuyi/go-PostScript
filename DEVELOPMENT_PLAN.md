@@ -1366,3 +1366,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Obtain a runnable checkout of this exact HEAD to execute Go tests, regenerate coverage profiles, and validate source/test changes. The current GitHub connection is read/write for repository text but does not provide a Go shell.
 - [ ] Continue VM-first coverage closure using the retained profile only as a historical/committed baseline; verify profile/source revision alignment before treating uncovered lines as current.
 - **Constraint clarification:** GitHub source access is available; local Go execution is the remaining blocker. CI remains ignored.
+
+## Increment 3803 — VM context defensive-branch tests
+- [x] Add focused tests to the existing `vm/vm_test.go`; no new test file.
+- [x] Cover nil `OperandStack.Clear`, nil execution guard inspection, `permanentDictionaryDepth` nil/uninitialized/partial/corrupt metadata cases, and `InitializeDictionaries` nil/incomplete context and nil-registry preconditions.
+- [ ] Run `go test ./... -json -timeout=300s` on this exact main revision.
+- [ ] Run `go test ./vm -coverprofile=vm.cover` and inspect the remaining uncovered functions/blocks; do not assume the retained profile is current.
+- [ ] Use the resulting current profile to select the next VM batch, prioritizing registry construction and execution-option/error paths.
+- **Progress: 2/5 (40%). Status: TESTS COMMITTED; LOCAL VALIDATION AND FRESH COVERAGE REPORT REQUESTED.**
+- This batch is based on static inspection of current `main`, not a claim that the historical retained profile still describes current coverage. CI ignored.
+
