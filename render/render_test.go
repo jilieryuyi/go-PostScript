@@ -4352,6 +4352,20 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(duplicatePageCount, duplicatePageCountOffsets, resources, len(duplicatePageCount)); err == nil {
 		t.Fatal("page tree with duplicate /Count keys was accepted")
 	}
+	mutatePageObject := func(oldValue, newValue string) ([]byte, []int) {
+		t.Helper()
+		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
+		if bytes.Equal(mutated, output.Bytes()) {
+			t.Fatalf("page dictionary mutation %q did not apply", oldValue)
+		}
+		updatedOffsets := append([]int(nil), offsets...)
+		delta := len(mutated) - output.Len()
+		for number := 4; number < len(updatedOffsets); number++ {
+			updatedOffsets[number] += delta
+		}
+		return mutated, updatedOffsets
+	}
+
 	badParent, badParentOffsets := mutatePageObject("/Parent 2 0 R", "/Parent 1 0 R")
 	if err := validatePDFResourceObjectTypes(badParent, badParentOffsets, resources, len(badParent)); err == nil {
 		t.Fatal("page with an incorrect /Parent reference was accepted")
@@ -4410,19 +4424,6 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatal("image object with duplicate /SMask keys was accepted")
 	}
 
-	mutatePageObject := func(oldValue, newValue string) ([]byte, []int) {
-		t.Helper()
-		mutated := bytes.Replace(output.Bytes(), []byte(oldValue), []byte(newValue), 1)
-		if bytes.Equal(mutated, output.Bytes()) {
-			t.Fatalf("page dictionary mutation %q did not apply", oldValue)
-		}
-		updatedOffsets := append([]int(nil), offsets...)
-		delta := len(mutated) - output.Len()
-		for number := 4; number < len(updatedOffsets); number++ {
-			updatedOffsets[number] += delta
-		}
-		return mutated, updatedOffsets
-	}
 	duplicateContents, duplicateContentsOffsets := mutatePageObject("/Contents 4 0 R", "/Contents 4 0 R /Contents 4 0 R")
 	if err := validatePDFResourceObjectTypes(duplicateContents, duplicateContentsOffsets, resources, len(duplicateContents)); err == nil {
 		t.Fatal("page dictionary with duplicate /Contents keys was accepted")
