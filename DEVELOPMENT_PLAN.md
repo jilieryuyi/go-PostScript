@@ -1101,3 +1101,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add focused cases only for measured uncovered blocks in the existing test files; rerun the full suite and coverage gate after each batch.
 - [ ] Start the six Tier-1 fuzz campaigns only after all four language-package coverage gates reach 100.0%.
 - **Progress: user-reported full-suite PASS; language coverage remains unmeasured. No source/test edits or coverage claims in this increment. CI ignored.**
+
+
+## Increment 3780 — correct total coverage percentage parsing (2026-12-25)
+- [x] Reviewed the live coverage script and identified a parsing defect: `go tool cover -func` emits the aggregate row as `total: NN.N%`, with the percentage in field 2, not field 3.
+- [x] Fixed `coverage.sh` to extract field 2 specifically from the `total:` row, preserving the exact `100.0%` acceptance check and the per-package diagnostic behavior.
+- [ ] Validate with `sh -n coverage.sh` and run `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` in a runnable checkout; inspect all four profiles and measured totals.
+- [ ] Add coverage tests only for measured zero-count blocks in the existing seven test files; retain separate 100.0% gates for Lexer, Object, Parser, and VM.
+- [ ] Run Tier-1 fuzz campaigns only after all four coverage gates pass.
+- **Status: total-row parser corrected in source; shell/runtime validation and package coverage remain unverified in this environment. User-reported full-suite test pass remains recorded separately. CI ignored.**
