@@ -3920,6 +3920,37 @@ func TestRenderPDFAccumulatesToUnicodeAcrossTextRuns(t *testing.T) {
 // A font's Encoding is captured when each text operation is recorded.
 // Mutating the shared font dictionary between showpage calls must not rewrite
 // the glyph names already captured for an earlier SVG page.
+// A scaled font dictionary must retain its mutable Encoding array. Changes
+// made after scalefont but before setfont must be visible to both vector backends.
+func TestRenderVectorBackendsKeepCustomEncodingThroughScalefont(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont 12 scalefont dup /Encoding get dup 65 /Aacute put pop setfont
+5 30 moveto (A) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with scaled custom font Encoding: %v", err)
+	}
+	if !strings.Contains(svgOutput.String(), ">Á</text>") {
+		t.Fatalf("SVG did not use the custom Encoding retained by scalefont: %s", svgOutput.String())
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with scaled custom font Encoding: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "/Differences [ 65 /Aacute ]") {
+		t.Fatalf("PDF font resource lost the custom Encoding retained by scalefont: %s", pdf)
+	}
+	if !strings.Contains(pdf, "<41> <00C1>") {
+		t.Fatalf("PDF ToUnicode map lost the custom Encoding retained by scalefont: %s", pdf)
+	}
+}
+
 func TestRenderSVGPagesKeepsCustomFontEncodingPageLocal(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 60
