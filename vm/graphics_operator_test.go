@@ -405,3 +405,65 @@ func TestGraphicsTranslateAndRotateRejectInvalidOperandsAtomically(t *testing.T)
 		})
 	}
 }
+
+func TestGraphicsMatrixArrayOperators(t *testing.T) {
+	for _, test := range []struct {
+		name, source string
+		want graphics.Matrix
+	}{
+		{name: "concat", source: "[2 0 0 3 10 20] concat", want: graphics.Matrix{A: 2, D: 3, TX: 10, TY: 20}},
+		{name: "setmatrix", source: "[2 1 3 4 5 6] setmatrix", want: graphics.Matrix{A: 2, B: 1, C: 3, D: 4, TX: 5, TY: 6}},
+		{name: "currentmatrix round trip", source: "2 3 scale [0 0 0 0 0 0] currentmatrix setmatrix", want: graphics.Matrix{A: 2, D: 3}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(16, 16); if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface); if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 8, 100); if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64); if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source)); if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed); if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if got := state.CTM(); got != test.want { t.Fatalf("CTM = %+v; want %+v", got, test.want) }
+			if context.OperandStack.Len() != 0 { t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestGraphicsMatrixArrayOperatorsRejectInvalidInputsAtomically(t *testing.T) {
+	for _, test := range []struct{name, source string; want error}{
+		{name:"concat wrong type", source:"(bad) concat", want:ErrTypeCheck},
+		{name:"concat short array", source:"[1 0 0] concat", want:ErrRangeCheck},
+		{name:"concat nonnumeric", source:"[1 0 x 1 0 0] concat", want:ErrTypeCheck},
+		{name:"setmatrix wrong type", source:"1 setmatrix", want:ErrTypeCheck},
+		{name:"setmatrix short array", source:"[1 0 0] setmatrix", want:ErrRangeCheck},
+		{name:"currentmatrix wrong type", source:"1 currentmatrix", want:ErrTypeCheck},
+		{name:"currentmatrix short array", source:"[0 0] currentmatrix", want:ErrRangeCheck},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(8, 8); if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface); if err != nil { t.Fatal(err) }
+			before := state.CTM()
+			context, err := NewExecutionContext(16, 8, 100); if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32); if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source)); if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed); if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); !errors.Is(err, test.want) { t.Fatalf("Execute error = %v; want %v", err, test.want) }
+			if state.CTM() != before { t.Fatalf("failed operator changed CTM: %+v", state.CTM()) }
+			if context.OperandStack.Len() == 0 { t.Fatal("failed operator consumed its operand") }
+		})
+	}
+}
+
+func TestGraphicsCurrentMatrixRequiresWritableArray(t *testing.T) {
+	surface, err := raster.NewSurface(8, 8); if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface); if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(16, 8, 100); if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	array := object.ArrayFrom([]object.Object{{Kind:object.IntegerKind,Value:int64(0)},{Kind:object.IntegerKind,Value:int64(0)},{Kind:object.IntegerKind,Value:int64(0)},{Kind:object.IntegerKind,Value:int64(0)},{Kind:object.IntegerKind,Value:int64(0)},{Kind:object.IntegerKind,Value:int64(0)}})
+	if err := array.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind:object.ArrayKind,Value:array}); err != nil { t.Fatal(err) }
+	if err := NewStandardOperatorRegistry().Execute("currentmatrix", context); !errors.Is(err, ErrInvalidAccess) { t.Fatalf("currentmatrix error = %v; want invalidaccess", err) }
+	if context.OperandStack.Len() != 1 { t.Fatalf("currentmatrix consumed array on failure; depth=%d", context.OperandStack.Len()) }
+}
