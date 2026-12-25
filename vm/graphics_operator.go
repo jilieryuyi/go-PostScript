@@ -17,7 +17,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"gsave", operatorGSave},
 		{"findfont", operatorFindFont},
 		{"scalefont", operatorScaleFont},
-		{"setfont", operatorSetFont},
+		{"setfont", operatorSetFont},\n\t\t{"stringwidth", operatorStringWidth},
 		{"scale", operatorScale},
 		{"translate", operatorTranslate},
 		{"rotate", operatorRotate},
@@ -170,6 +170,49 @@ func operatorScaleFont(context *ExecutionContext) error {
 	dictionary, err := scaledFontDictionary(sourceDictionary, scaled.Matrix); if err != nil { return err }
 	_, _ = context.OperandStack.Pop(); _, _ = context.OperandStack.Pop()
 	return context.OperandStack.Push(psobject.Object{Kind:psobject.DictionaryKind, Value:dictionary})
+}
+
+// operatorStringWidth implements PostScript stringwidth for fonts with
+// available metrics. It leaves the operand stack untouched on every error.
+func operatorStringWidth(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: stringwidth requires an operand stack")
+	}
+	value, err := context.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	if value.Kind != psobject.StringKind {
+		return postScriptLanguageError(ErrTypeCheck, "stringwidth requires a string")
+	}
+	text, ok := value.Value.(*psobject.String)
+	if !ok || text == nil {
+		return postScriptLanguageError(ErrTypeCheck, "stringwidth received a malformed string")
+	}
+	data, err := text.Bytes()
+	if err != nil {
+		return postScriptLanguageError(ErrInvalidAccess, err.Error())
+	}
+	state, err := graphicsState(context, "stringwidth")
+	if err != nil {
+		return err
+	}
+	font, selected := state.CurrentFont()
+	if !selected {
+		return postScriptLanguageError(ErrInvalidFont, "stringwidth requires a selected font")
+	}
+	width, err := font.StringWidth(data)
+	if err != nil {
+		if errors.Is(err, graphics.ErrUnsupportedFontMetrics) {
+			return postScriptLanguageError(ErrInvalidFont, err.Error())
+		}
+		return postScriptLanguageError(ErrRangeCheck, err.Error())
+	}
+	_, _ = context.OperandStack.Pop()
+	if err := context.OperandStack.Push(psobject.Object{Kind: psobject.RealKind, Value: width.X}); err != nil {
+		return err
+	}
+	return context.OperandStack.Push(psobject.Object{Kind: psobject.RealKind, Value: width.Y})
 }
 
 func operatorSetFont(context *ExecutionContext) error {
