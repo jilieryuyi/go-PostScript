@@ -608,3 +608,11 @@
 - Added grouped graphics and VM tests for selective spacing, glyph origins, final text position, unsupported-byte atomicity, and invalid operand handling.
 - **Validation:** the user reported the complete Go suite passing on the preceding Increment 3937 revision. This new increment has not yet been executed; run gofmt, focused tests, and the full suite on this exact HEAD. No current-revision test pass is claimed.
 - **Known limitation:** text input remains a bounded single-byte/printable-ASCII subset; full font encoding, glyph outlines, `kshow`, and `charpath` remain open.
+
+
+## Increment 3939 — `ashow` trailing displacement correction (2026-12-25)
+
+- Corrected AShow to apply its X/Y displacement after every character, including the final glyph; glyph origins remain unchanged, while the final cursor now includes the final displacement.
+- Updated existing graphics and VM tests to expect final text position `(27.34, 24)` for the two-character fixture; the second glyph remains at `(18.67, 22)`.
+- User-reported validation checkpoint: the complete suite passed after Increment 3938. This correction has not yet been executed; focused and full tests must be run on this exact revision.
+- The previous implementation undercounted only the final text cursor displacement; the current fix aligns with PostScript `ashow` semantics.
