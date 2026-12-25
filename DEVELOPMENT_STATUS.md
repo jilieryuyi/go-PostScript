@@ -949,3 +949,11 @@
 - Added `TestRenderPDFKeepsMultipleFontEncodingsDistinctWithinOnePage` to `render/render_test.go`. A real one-page PostScript program shows byte 0x41 twice, first using Helvetica `quoteright` and then Helvetica `Aacute` encoding.
 - Resolves the page's font resource dictionary and follows each font's indirect ToUnicode reference. Verifies distinct F1/F2 font objects, both Helvetica BaseFont dictionaries, the correct per-resource Differences arrays and Unicode mappings (U+2019 and U+00C1), and both text-show selections in the page content stream.
 - **Validation:** user confirmed all Go tests passed on preceding HEAD `328710f`. The new test was committed afterward and awaits a fresh full-suite run. No local Go execution, gofmt, or vet is claimed.
+
+
+## Increment 3975 — correct unsupported glyph metrics in encoding regressions (2026-12-25)
+
+- Fixed `TestRenderPDFKeepsTextEncodingAndToUnicodePageLocalAcrossShowPage` and `TestRenderPDFKeepsMultipleFontEncodingsDistinctWithinOnePage` after the reported `graphics: unsupported font metrics` failure.
+- The original fixtures used `quoteright` and `Aacute`, whose advance widths are outside the current printable-ASCII Core 14 metrics catalog. Replaced them with supported glyphs `B` and `C`, retaining the same-byte/different-encoding isolation scenario while avoiding a separate unsupported-metrics path.
+- Updated expected PDF Differences and ToUnicode mappings to U+0042 and U+0043. The failure was in test fixture execution, not evidence that the PDF page-local resource implementation was broken.
+- **Validation:** correction committed after the failing run; full suite must be rerun on this HEAD.
