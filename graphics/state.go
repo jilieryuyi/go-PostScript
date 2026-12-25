@@ -517,7 +517,7 @@ func dashSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm Matrix
 	var total float64
 	for _, value := range pattern { total += value }
 	if total <= 0 || !finite(total) { return nil }
-	phase = math.Mod(phase, total)
+	phase := math.Mod(dashPhase, total)
 	if phase < 0 { phase += total }
 	index, remaining := 0, pattern[0]
 	for phase > 0 {
