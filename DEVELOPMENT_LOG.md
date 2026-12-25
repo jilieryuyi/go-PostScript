@@ -15945,3 +15945,10 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3960: adversarial PDF font-key boundaries
 - Extended the existing render regression to include embedded NUL and quote characters in font/encoding components, protecting the PDF font-resource deduplication key from delimiter and escaping collisions.
 - User-reported full-suite success applies to the preceding revision; the new test awaits execution on the current HEAD.
+
+
+## 2026-12-25 — Increment 3961: VM page-delivery accounting
+- Added page-delivery accounting to the VM execution context and connected the standard `showpage` operator to it.
+- Added regression tests for repeated markers, stack preservation, nil receiver behavior, and uint64 overflow.
+- Explicitly documented that page snapshots and multi-page output are not implemented by this increment.
+- Full-suite success was reported by the user for the preceding revision; no test result is claimed for the current commits.
