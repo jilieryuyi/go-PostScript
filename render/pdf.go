@@ -74,6 +74,7 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 			}
 			fmt.Fprintf(&content, "%.6f w\n", width)
 			fmt.Fprintf(&content, "%d J\n", operation.LineCap)
+			fmt.Fprintf(&content, "%d j\n", operation.LineJoin)
 		}
 		for _, clipPath := range operation.ClipPaths {
 			if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, err }
