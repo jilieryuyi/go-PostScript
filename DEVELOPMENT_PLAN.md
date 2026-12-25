@@ -3685,3 +3685,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Add explicit Adobe glyph-name mappings zero through nine to ASCII digits U+0030–U+0039.
 - Preserve the existing completeness regression test that walks every defined StandardEncoding slot.
 - Verify locally with go test ./graphics and go test ./... -json -timeout=300s in a Go-enabled checkout; remote editing itself does not execute Go tests.
+
+## Increment 4006 — lock down digit glyph mappings
+
+- Confirm the current main branch contains explicit zero–nine mappings in unicodeByGlyphName.
+- Extend the focused glyph-name mapping test with all ten digit glyph names and their exact ASCII scalar values.
+- Keep the exhaustive StandardEncoding vector test as a second layer of coverage.
+- Run graphics-focused and full Go tests in a Go-enabled checkout; no Go execution is available through the repository editing operation.
