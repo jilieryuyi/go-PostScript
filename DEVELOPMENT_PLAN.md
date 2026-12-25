@@ -1234,3 +1234,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use measured zero-count profile blocks to add focused tests only in the existing module test files, then independently close all four package coverage gates.
 - [ ] Run the six Tier-1 fuzz campaigns only after all four language coverage gates reach exactly `100.0%`.
 - **Progress: live-main reconciliation and user-reported full-suite checkpoint recorded; actual per-package coverage and fuzz remain unverified. No Go source/test changes. CI ignored.**
+
+
+## Increment 3793 — exact-main profile availability audit (2026-12-25)
+- [x] Reconciled the current target branch as `main` at HEAD `e34eb955d1435e5c3869c26f9edbb3be633ef4bd`.
+- [x] Audited the complete recursive Git tree (`truncated=false`, 2,920 entries): no tracked `.cover`, `.prof`, or `.out` coverage artifacts are available.
+- [x] Confirmed the compact seven-file Go test layout remains unchanged and `coverage.sh` is present.
+- [ ] Run `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` in a Go-enabled checkout of this exact revision and supply `lexer.cover`, `object.cover`, `parser.cover`, and `vm.cover` (or the complete command output).
+- [ ] Use actual zero-count blocks to add targeted tests only to the existing seven test files; independently reach exactly 100.0% for all four packages.
+- [ ] Execute six Tier-1 fuzz campaigns only after all four coverage gates pass.
+- **Progress: repository/profile inventory audit complete; coverage-directed code changes remain blocked by absence of measured profiles and a runnable checkout. No source/test edits. CI ignored.**
