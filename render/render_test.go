@@ -1316,6 +1316,83 @@ func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	}
 }
 
+func TestBuildRasterPagesPDFPreservesPageLocalImageReferences(t *testing.T) {
+	transparent, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	copy(transparent.RGBA().Pix[:4], []byte{128, 0, 0, 128})
+
+	opaque, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	opaque.Fill(color.RGBA{G: 255, A: 255})
+
+	pdf, err := buildRasterPagesPDF([]*raster.Surface{transparent, opaque}, 1, 1)
+	if err != nil {
+		t.Fatalf("build raster PDF: %v", err)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	pageResources := func(pageObject int) (imageObject, contentObject int) {
+		t.Helper()
+		page := objectBody(pageObject)
+		resourceAt := strings.Index(page, "/XObject << /Im1 ")
+		if resourceAt < 0 {
+			t.Fatalf("page %d has no Im1 resource: %s", pageObject, page)
+		}
+		if _, err := fmt.Sscanf(page[resourceAt:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		contentAt := strings.Index(page, "/Contents ")
+		if contentAt < 0 {
+			t.Fatalf("page %d has no content reference: %s", pageObject, page)
+		}
+		if _, err := fmt.Sscanf(page[contentAt:], "/Contents %d 0 R", &contentObject); err != nil {
+			t.Fatalf("parse page %d content reference: %v", pageObject, err)
+		}
+		return imageObject, contentObject
+	}
+
+	firstImage, firstContent := pageResources(3)
+	secondImage, secondContent := pageResources(7)
+	if firstImage != 5 || firstContent != 4 || secondImage != 9 || secondContent != 8 {
+		t.Fatalf("page-local references = image/content %d/%d and %d/%d; want 5/4 and 9/8", firstImage, firstContent, secondImage, secondContent)
+	}
+	if firstImage == secondImage {
+		t.Fatalf("pages unexpectedly share image object %d", firstImage)
+	}
+	if !strings.Contains(objectBody(firstImage), "/ColorSpace /DeviceRGB") ||
+		!strings.Contains(objectBody(firstImage), "/SMask 6 0 R") {
+		t.Fatalf("first page image does not reference its soft mask: %s", objectBody(firstImage))
+	}
+	if !strings.Contains(objectBody(6), "/ColorSpace /DeviceGray") {
+		t.Fatalf("first page soft mask is not DeviceGray: %s", objectBody(6))
+	}
+	if !strings.Contains(objectBody(secondImage), "/ColorSpace /DeviceRGB") ||
+		strings.Contains(objectBody(secondImage), "/SMask ") {
+		t.Fatalf("opaque second-page image has unexpected soft mask: %s", objectBody(secondImage))
+	}
+	if !strings.Contains(objectBody(firstContent), "/Im1 Do") ||
+		!strings.Contains(objectBody(secondContent), "/Im1 Do") {
+		t.Fatal("each page content stream must paint its own Im1 resource")
+	}
+}
+
 func TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage(t *testing.T) {
 	makePage := func(samples []byte) pdfVectorPage {
 		t.Helper()
