@@ -2482,3 +2482,17 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, graphics/render/VM focused tests, and go test ./... -json -timeout=300s on this revision.
 - **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** SVG now supports embedded raster image resources instead of rejecting image-bearing documents. PNG/JPEG raster output remains unchanged. PDF still explicitly rejects image-bearing documents; native PDF image XObject serialization is the next vector-backend task. SVG image resources are currently opaque RGBA samples because the supported PostScript image operators do not yet expose alpha.
 - **Next priority:** add PDF image XObjects and resource dictionaries while preserving image/vector/text paint order, transforms, and clipping.
+
+
+## Increment 3909 — native PDF grayscale/RGB image XObjects
+
+- [x] Serialize retained image snapshots as PDF /XObject /Image resources using 8-bit /DeviceRGB samples and Flate compression.
+- [x] Add page /XObject resource dictionary entries with stable /ImN names and object references that coexist with font resources.
+- [x] Emit image Do paint operations in the shared path/text/image sequence, preserving device-space affine transforms and active clipping paths.
+- [x] Preserve existing PDF path and native text serialization while adding image resources.
+- [x] Add grayscale PDF integration coverage that validates the image dictionary and inflates the embedded samples back to expected RGB bytes.
+- [x] Add RGB colorimage PDF integration coverage that validates the XObject and decoded RGB samples.
+- [x] Add mixed vector/image/vector paint-order regression and image-buffer integer-overflow validation.
+- [ ] Run gofmt, focused graphics/render/VM tests, and go test ./... -json -timeout=300s on this revision.
+- **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** PDF now embeds opaque grayscale and RGB image paints as native image XObjects; vector paths and text remain native PDF content. PDF image streams use lossless Flate compression. Alpha, indexed/color-managed spaces, masks, and procedure-backed image sources remain outside the current image operator subset.
+- **Next priority:** validate the complete PS/EPS→PDF path with local tests and a real PDF parser/viewer, then implement image masks/alpha and procedure-backed image data sources without changing the established image display-list contract.
