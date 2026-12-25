@@ -1,5 +1,18 @@
 # Development Status
 
+## Latest implementation increment — 3859 (2026-12-25)
+- Added a nonzero-winding clipping region to `graphics.State`. `Clip()` intersects the current clip with the current path and preserves the current path, as required by PostScript `clip` semantics.
+- Raster fill and stroke painting now test pixel centers against every active clipping path. Empty clipping paths produce an empty clip region.
+- `gsave`/`grestore` snapshots now include deep-copied clipping state. Completed `PaintOperation` snapshots retain clip paths for later vector backend serialization.
+- Registered the PostScript `clip` VM operator.
+- Added graphics tests for clipped raster painting, empty clips, path preservation, and restoring the previous clip; added a VM integration test that executes a PostScript clipping program.
+- Commits: graphics implementation `9b3815d14dfe80495b5199dab9e1e8a11903e11c`; VM operator `c0616466c548815a54129b864cad2c5d7fc1ece9`; graphics tests `6c05fe82d91f94b1103be671c980ababaff2aa37`; VM integration test `31d196ddcaf03e63b3d07b1b8d987311f4627382`.
+- SVG/PDF still do not serialize clipping paths; the vector paint-operation snapshots now retain the data needed for that follow-up.
+- Runtime validation remains pending: this environment has no checked-out Go module, so gofmt and `go test ./... -json -timeout=300s` could not be executed. No passing result is claimed.
+- PNG/JPEG/SVG/PDF remain PARTIAL overall; text/fonts, images, multi-page PS, advanced paint semantics, and real-file visual regression remain open.
+- 100% Go statement coverage remains a non-blocking long-term goal.
+
+
 ## Latest implementation increment — 3858 (2026-12-25)
 - Fixed the reported `render.TestRenderVectorBackendsAcceptBezierCurves` failure. The test incorrectly expected curves to be flattened into eight or more SVG `L` / PDF `l` segments.
 - Current vector backend behavior is intentionally native: SVG serializes cubic curves with `C`; PDF serializes them with `c`. The shared graphics path separately retains adaptive flattened points for raster painting.
