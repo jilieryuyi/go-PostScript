@@ -3948,3 +3948,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Add a regression proving that a strongly compressed but invertible axis is mapped back to user-space dash distance.
 - Verify focused CTM/cubic tests and the full suite on latest main; inspect overflow and true-singularity fallback behavior separately.
 
+
+
+## Increment 4036 — near-singular and exactly singular CTM coverage
+
+- Status: IN_PROGRESS (regression tests committed; Go validation pending).
+- Exercise a near-singular but invertible shear with determinant close to floating-point precision and verify inverse user-space length recovery.
+- Pair it with an exactly singular matrix test to ensure fallback behavior remains intact.
+- Run gofmt, focused matrix and cubic metric tests, and the full suite on latest main.
+
