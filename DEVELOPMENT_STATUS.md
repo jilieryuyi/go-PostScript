@@ -1041,3 +1041,13 @@ The initial inventory note overstated the object package production-file count. 
 - Keep additions within the existing seven consolidated test files; do not add speculative tests without zero-count profile evidence.
 - Next: run `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` from a runnable checkout, provide the four profiles, and address measured uncovered blocks. Fuzz remains gated on 100.0% coverage for all four packages.
 - **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ NOT MEASURED HERE. CI ignored.**
+
+
+## Increment 3783 — live-main reconciliation and coverage-first handoff (2026-12-25)
+- Live target branch confirmed: `main`; HEAD at this checkpoint: `71ee8940aabba76ea0b92b2c05364e9bbcad2bc6`.
+- Re-read `coverage.sh` and confirmed the retained-profile mode, uncached full-suite gate, independent diagnostics for all four language packages, and exact per-package `100.0%` requirement.
+- Confirmed the compact seven-file test layout remains intact: `lexer/lexer_test.go`; `object/dictionary_test.go`, `object/object_test.go`; `parser/parser_test.go`; `vm/vm_forall_stop_regression_continuation_test.go`, `vm/vm_forall_stop_regression_test.go`, `vm/vm_test.go`.
+- This runtime has Go 1.23.2 but no mounted repository checkout / `go.mod`; the repository is accessible through GitHub file APIs, which do not execute Go commands. Therefore no independent `go test`, coverage-profile, or fuzz result is claimed in this increment.
+- Prior user-reported `go test ./... -json -timeout=300s` success remains distinguished from independent execution; CI results remain ignored.
+- Next: obtain a runnable checkout of this exact revision or the four retained profiles from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`; target only measured zero-count blocks in existing test files, then close Lexer/Object/Parser/VM at exactly 100.0% before fuzz.
+- **Status: PREFLIGHT RECONCILIATION COMPLETE; COVERAGE REMAINS UNMEASURED / FUZZ NOT RUN. No production/test source changes. CI ignored.**
