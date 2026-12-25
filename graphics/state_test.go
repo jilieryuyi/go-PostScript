@@ -154,10 +154,17 @@ func TestCurveToAppendsFiniteBezierPoints(t *testing.T) {
 	if err := state.CurveTo(21, 20, 22, 20, 23, 20); err != nil { t.Fatalf("consecutive curveto = %v; want success", err) }
 	if got := state.Path()[0].Points[len(state.Path()[0].Points)-1]; got != (Point{23, 20}) { t.Fatalf("consecutive curve endpoint = %+v; want (23,20)", got) }
 	if err := state.CurveTo(1, 1, 2, 2, math.NaN(), 3); !errors.Is(err, ErrInvalidNumber) { t.Fatalf("non-finite curve = %v", err) }
+}
 
-	noPointState, err := NewState(surface)
+func TestCurveToRequiresCurrentPoint(t *testing.T) {
+	surface, err := raster.NewSurface(8, 8)
 	if err != nil { t.Fatal(err) }
-	if err := noPointState.CurveTo(1, 1, 2, 2, 3, 3); !errors.Is(err, ErrNoCurrentPoint) { t.Fatalf("curve without current point = %v", err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if got := state.current; got != -1 { t.Fatalf("initial current subpath = %d; want -1", got) }
+	if err := state.CurveTo(1, 1, 2, 2, 3, 3); !errors.Is(err, ErrNoCurrentPoint) {
+		t.Fatalf("curveto without moveto = %v; want ErrNoCurrentPoint", err)
+	}
 }
 
 func TestCurveToKeepsFlatBezierAsSingleSegment(t *testing.T) {
