@@ -1922,3 +1922,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Known gaps:** text/fonts, images, clipping, advanced color/paint semantics, complete fill/stroke combinations, multi-page PS, and broad real-document corpus validation.
 - **Validation limitation:** GitHub text/API access is available, but this session has no checked-out repository and cannot execute Go commands. No independent test pass is claimed; the user must run the requested full-suite command on the pushed revision.
 - **Progress: 5/6 implementation/documentation items complete; runtime validation pending.**
+
+
+## Increment 3857 — raster/vector fill-rule parity
+- [x] Inspect the raster fill scan converter and confirm it paired sorted intersections, implementing even-odd filling rather than PostScript's nonzero winding rule.
+- [x] Replace parity pairing with signed edge crossings and winding accumulation; fill spans only while the winding number is nonzero.
+- [x] Add grouped graphics-state tests for nested contours with the same winding (filled center) and opposite winding (hole).
+- [ ] Run gofmt and the focused graphics/render tests plus `go test ./... -json -timeout=300s` on a Go-enabled checkout.
+- **Resulting semantics:** raster, SVG, and PDF fill paths now target PostScript's default nonzero winding rule. The existing graphics model still has no separate `eofill`/even-odd paint operation; that remains an explicit future feature rather than being silently conflated with `fill`.
+- **Validation limitation:** no local checkout is available in this session, so runtime test results remain pending and are not claimed.
+- **Progress: implementation and regression tests committed; runtime validation pending.**
