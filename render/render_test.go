@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+    "compress/zlib"
     "encoding/base64"
     "encoding/xml"
 	"errors"
@@ -510,7 +511,7 @@ func TestRenderPNGAndJPEGIncludeShownTextPixels(t *testing.T) {
 
 
 func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
- source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n2 2 8 [1 0 0 -1 0 2] <ff000080> image\n%%EOF\n")
+ source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\nnewpath 0 0 moveto 1 0 lineto stroke\n2 2 8 [1 0 0 -1 0 2] <ff000080> image\nnewpath 0 1 moveto 1 1 lineto stroke\n%%EOF\n")
  var pngOutput bytes.Buffer;if _,err:=RenderPNG(source,&pngOutput,Options{});err!=nil{t.Fatalf("RenderPNG: %v",err)}
  decoded,err:=png.Decode(bytes.NewReader(pngOutput.Bytes()));if err!=nil{t.Fatal(err)}
  if got:=color.RGBAModel.Convert(decoded.At(0,0)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("top-left=%+v",got)}
@@ -553,6 +554,10 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  decodedRGB,err:=io.ReadAll(reader);closeErr:=reader.Close();if err!=nil{t.Fatalf("decode PDF image stream: %v",err)};if closeErr!=nil{t.Fatalf("close PDF image stream: %v",closeErr)}
  wantRGB:=[]byte{255,255,255,0,0,0,0,0,0,128,128,128}
  if !bytes.Equal(decodedRGB,wantRGB){t.Fatalf("PDF grayscale image RGB samples=%v; want %v",decodedRGB,wantRGB)}
+ firstPath:=bytes.Index(pdfBytes,[]byte(" m\\n"))
+ imagePaint:=bytes.Index(pdfBytes,[]byte("/Im1 Do"))
+ lastPath:=bytes.LastIndex(pdfBytes,[]byte(" m\\n"))
+ if firstPath<0||imagePaint<=firstPath||lastPath<=imagePaint{t.Fatalf("PDF image/vector paint order is wrong: %s",pdfBytes)}
 }
 
 
