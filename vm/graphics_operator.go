@@ -846,12 +846,18 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	if marker.imageChannels == 3 {
 		operationName = "colorimage"
 	}
+	if marker.imageMask {
+		operationName = "imagemask"
+	}
 	state, err := graphicsState(context, operationName)
 	if err != nil {
 		return err
 	}
 	var drawErr error
-	if marker.imageChannels == 3 {
+	if marker.imageMask {
+		paint := color.RGBA{R: marker.imageMaskColor[0], G: marker.imageMaskColor[1], B: marker.imageMaskColor[2], A: marker.imageMaskColor[3]}
+		drawErr = state.DrawImageMaskWithColor(marker.imageWidth, marker.imageHeight, marker.imageMaskPolarity, matrix, marker.imageData, paint)
+	} else if marker.imageChannels == 3 {
 		drawErr = state.DrawColorImageBits(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData)
 	} else {
 		drawErr = state.DrawImage(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData)
@@ -896,8 +902,40 @@ func operatorImageMask(context *ExecutionContext) error {
 	}
 	matrix, _, err := matrixFromArray(matrixObject)
 	if err != nil { return err }
+	if width > raster.DefaultMaxPixels/height {
+		return postScriptLanguageError(ErrLimitCheck, "imagemask dimensions exceed the raster pixel limit")
+	}
+	if sourceObject.Kind == psobject.ProcedureKind {
+		if sourceObject.Children == nil {
+			return postScriptLanguageError(ErrTypeCheck, "malformed imagemask data-source procedure")
+		}
+		if procedureAccess(sourceObject) == psobject.NoAccess {
+			return postScriptLanguageError(ErrInvalidAccess, "imagemask data-source procedure is not executable")
+		}
+		rowBytes := (width + 7) / 8
+		required := rowBytes * height
+		if required <= 0 || required > int64(raster.DefaultMaxPixels) {
+			return postScriptLanguageError(ErrLimitCheck, "imagemask data source exceeds the raster byte limit")
+		}
+		state, err := graphicsState(context, "imagemask")
+		if err != nil { return err }
+		paint := state.FillColor()
+		marker := &executionMarker{
+			kind: markerImageSource, procedure: sourceObject,
+			imageWidth: int(width), imageHeight: int(height), imageBits: 1, imageChannels: 1,
+			imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY},
+			imageBytes: int(required), imageData: make([]byte, 0, min(int(required), 64*1024)),
+			imageMask: true, imageMaskPolarity: polarity,
+			imageMaskColor: [4]uint8{paint.R, paint.G, paint.B, paint.A},
+		}
+		if err := scheduleImageSource(context.ExecutionStack, marker); err != nil {
+			return err
+		}
+		stack.values = stack.values[:stack.Len()-5]
+		return nil
+	}
 	if sourceObject.Kind != psobject.StringKind {
-		return postScriptLanguageError(ErrTypeCheck, "imagemask currently requires a string data source")
+		return postScriptLanguageError(ErrTypeCheck, "imagemask data source must be a string or procedure")
 	}
 	source, ok := sourceObject.Value.(*psobject.String)
 	if !ok || source == nil {
