@@ -1016,3 +1016,11 @@
 - The regression checks the returned page count, `document.Info.Pages`, XML well-formedness, expected text/font on each page, and absence of cross-page text leakage.
 - Commit: `af3e4fbc43ce54c65346fe41aab463e46b0c4195`.
 - Validation pending: `gofmt`, focused SVG tests, and the full Go suite have not been executed in this environment.
+
+
+## Increment 3983 — multi-page SVG embedded-image isolation regression (2026-12-25)
+
+- Added `TestRenderSVGPagesKeepsImageResourcesPageLocalAcrossShowPage` with different 2×2 grayscale samples on consecutive pages.
+- The test parses each SVG, requires exactly one embedded PNG per page, decodes each data URI, and checks image dimensions and all four pixel values to detect resource leakage or page mixing.
+- Commits: `e74124695648f032d0752452af1e3fc7ce95a189` (test) and `af5972bfac7a00dc34ec2af9a3c900114d4ddcf3` (fixture correction).
+- User-reported full-suite pass was received before this increment; the new regression and subsequent full suite remain unverified until rerun.
