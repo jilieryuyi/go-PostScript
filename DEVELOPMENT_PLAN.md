@@ -1,3 +1,10 @@
+## Increment 4148 — end-to-end save/restore name resolution guards
+
+- Added a VM execution regression that exercises executable `save` and `restore` names through the interpreter and system dictionary, rather than calling operator functions directly.
+- Added a render-level PNG smoke test with the same PostScript dictionary idiom and a filled vector path. This covers standard registry construction, dictionary bootstrap, executable-name lookup, operator dispatch, and PNG encoding in one path.
+- These tests isolate the reported `undefined name: save` failure from the larger Dore Tree scene. If either fails, the issue is in the common execution path; if both pass while Dore Tree still fails, investigate later Dore Tree name/dictionary mutations and the runtime state at its failing source span.
+- Validation: source updates pushed to main; Go tests and gofmt remain unrun in this GitHub-only environment. Run focused VM and render tests followed by the full suite.
+
 ## Increment 4147 — corpus manifest and rendering VM regression guards
 
 - Extended the PostScript corpus manifest validator to recognize repository-authored integration fixtures separately from external documents and independent reference vectors.

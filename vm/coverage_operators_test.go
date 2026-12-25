@@ -1227,3 +1227,31 @@ func TestStandardOperatorRegistryExposesSaveRestore(t *testing.T) {
 		}
 	}
 }
+
+
+func TestInterpreterResolvesSaveAndRestoreFromPostScriptObjects(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program := &object.Program{Objects: []object.Object{
+		{Kind: object.LiteralNameKind, Value: "doretreesave"},
+		{Kind: object.NameKind, Value: "save", Executable: true},
+		{Kind: object.NameKind, Value: "def", Executable: true},
+		{Kind: object.NameKind, Value: "doretreesave", Executable: true},
+		{Kind: object.NameKind, Value: "restore", Executable: true},
+	}}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute save/restore executable names: %v", err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth after save/restore = %d, want 0", context.OperandStack.Len())
+	}
+	if interpreter.ExecutionStack.Len() != 0 {
+		t.Fatalf("execution stack depth after save/restore = %d, want 0", interpreter.ExecutionStack.Len())
+	}
+}
