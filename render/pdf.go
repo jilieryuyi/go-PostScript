@@ -718,6 +718,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	countPDFDictionaryKeys := func(body []byte, key string) int {
 		count := 0
 		depth, arrayDepth := 0, 0
+		expectingKey := true
 		for index := 0; index < len(body); {
 			switch body[index] {
 			case '%':
@@ -741,6 +742,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 					}
 					index++
 				}
+				if depth == 1 && arrayDepth == 0 && !expectingKey {
+					expectingKey = true
+				}
 			case '<':
 				if index+1 < len(body) && body[index+1] == '<' {
 					depth++
@@ -753,6 +757,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 					if index < len(body) {
 						index++
 					}
+					if depth == 1 && arrayDepth == 0 && !expectingKey {
+						expectingKey = true
+					}
 				}
 			case '>':
 				if index+1 < len(body) && body[index+1] == '>' {
@@ -760,6 +767,9 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 					index += 2
 					if depth <= 0 {
 						return count
+					}
+					if depth == 1 && arrayDepth == 0 && !expectingKey {
+						expectingKey = true
 					}
 				} else {
 					index++
@@ -772,17 +782,36 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 					arrayDepth--
 				}
 				index++
+				if depth == 1 && arrayDepth == 0 && !expectingKey {
+					expectingKey = true
+				}
 			case '/':
 				start := index + 1
 				index++
 				for index < len(body) && !isPDFDelimiter(body[index]) {
 					index++
 				}
-				if depth == 1 && arrayDepth == 0 && string(body[start:index]) == key {
-					count++
+				if depth == 1 && arrayDepth == 0 {
+					if expectingKey {
+						if string(body[start:index]) == key {
+							count++
+						}
+						expectingKey = false
+					} else {
+						// A name object is the complete value for the
+						// preceding key; it is not another dictionary key.
+						expectingKey = true
+					}
 				}
 			default:
-				index++
+				if depth == 1 && arrayDepth == 0 && !expectingKey {
+					for index < len(body) && !isPDFDelimiter(body[index]) {
+						index++
+					}
+					expectingKey = true
+				} else {
+					index++
+				}
 			}
 		}
 		return count
