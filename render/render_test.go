@@ -1862,7 +1862,7 @@ grestore
 showpage
 gsave
 newpath 0 0 moveto 2 0 lineto 2 2 lineto 0 2 lineto closepath clip
-2 2 8 [1 0 0 -1 0 2] <008080ff> image
+2 2 8 [2 0 0 -1 1 3] <008080ff> image
 grestore
 showpage
 `)
@@ -1911,6 +1911,15 @@ n
 ") {
 		t.Errorf("second PDF page does not retain only its wide image clip: %s", secondPage)
 	}
+	firstImageMatrix := "2.000000 0.000000 0.000000 -2.000000 0.000000 2.000000 cm"
+	secondImageMatrix := "4.000000 0.000000 0.000000 -2.000000 1.000000 3.000000 cm"
+	if !strings.Contains(firstPage, firstImageMatrix) || strings.Contains(firstPage, secondImageMatrix) {
+		t.Errorf("first PDF page has an incorrect or leaked image transform: %s", firstPage)
+	}
+	if !strings.Contains(secondPage, secondImageMatrix) || strings.Contains(secondPage, firstImageMatrix) {
+		t.Errorf("second PDF page has an incorrect or leaked image transform: %s", secondPage)
+	}
+
 }
  
 func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
