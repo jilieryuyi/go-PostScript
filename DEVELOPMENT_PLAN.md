@@ -2830,3 +2830,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added a render integration regression for `ashow`: it checks that SVG and PDF each serialize two independently positioned glyphs, preserving both glyph origins and the character displacement instead of collapsing the run into one unspaced text object.
 - No production behavior changed in this increment. Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveAShowGlyphOrigins$' -count=1`, and `go test ./... -json -timeout=300s` on the latest main commit. Tests have not been run in this editing environment.
 - Next text-rendering priorities remain real font program/encoding support and `kshow`/`charpath`; current bitmap fallback and printable-ASCII limits remain explicit constraints.
+
+
+## Increment 3947 — validate latest vector text spacing and extend widthshow integration coverage (2026-12-25)
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed after Increment 3946, including the SVG/PDF `ashow` glyph-origin integration regression.
+- Added a companion render integration regression for PostScript `widthshow`. The source paints `ABA` with extra X/Y displacement after `A`; assertions check all three glyph origins in SVG and PDF and verify that only matching character codes receive the extra displacement.
+- No production behavior changed. Tests have not been run in this editing environment. Validate with `gofmt -w render/render_test.go`, `go test ./render -run '^TestRenderVectorBackendsPreserveWidthShowGlyphOrigins$' -count=1`, and `go test ./... -json -timeout=300s`.
+- Remaining font limitations are unchanged: only the supported Core 14 printable-ASCII metric subset is accepted; Encoding vectors, glyph-name mapping, extended encodings, and real font outlines remain future work.
