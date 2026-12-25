@@ -696,6 +696,18 @@ func (s *State) ImageOperations() []ImageOperation {
 	return operations
 }
 
+// ResetPaintOperations discards completed paint snapshots after a page has
+// been delivered. It preserves the graphics state and global operation
+// sequence so subsequent pages can be captured independently.
+func (s *State) ResetPaintOperations() {
+	if s == nil {
+		return
+	}
+	s.operations = nil
+	s.textOperations = nil
+	s.imageOperations = nil
+}
+
 // Show records a supported text run and advances the independent text
 // position. The current path is not modified by text painting.
 func (s *State) Show(data []byte) error {
