@@ -1,3 +1,12 @@
+## Increment 4088 — write vector PDF content and ToUnicode streams directly
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4087.
+- Removed temporary per-object bytes.Buffer staging for vector PDF page-content streams and ToUnicode CMap streams. Both now use writePDFStreamObject, which records the indirect-object offset and writes the exact /Length dictionary, stream payload, and object terminators directly into the final PDF buffer.
+- Preserved the stream payload bytes and the existing newline delimiters; /Length remains the byte length of the payload (not including delimiters). Font object references and xref offsets are recorded by the shared writer.
+- Added TestBuildVectorPagesPDFWritesContentAndToUnicodeStreamsDirectly to verify exact content/CMap payloads, declared byte lengths, stream terminators, and presence of the PDF cross-reference trailer.
+- Validation: source and test committed to main and re-read. The user's full-suite pass applies to Increment 4087 before these edits; this environment cannot run gofmt or Go tests. Run gofmt -w render/pdf.go render/render_test.go, the focused new test and existing vector PDF text/image tests, then go test ./... -json -timeout=300s.
+- Next: audit PDF object body construction for avoidable string-to-byte conversions and inspect any remaining stream staging buffers; prioritize large font/image data and preserve exact serialization and reference validation.
+
 ## Increment 4087 — unify raster and vector PDF compressed-stream serialization
 
 - The user confirmed the full test suite passed after Increment 4086. Consolidated the two previously duplicated implementations of in-place FlateDecode stream serialization into the package-level writeCompressedPDFStreamObject helper.
