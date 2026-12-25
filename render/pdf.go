@@ -492,7 +492,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 				return ErrInvalidOptions
 			}
 			if image.SoftMaskObjectNumber != 0 {
-				if len(image.Alpha) == 0 || !bytes.Contains(body, []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))) {
+				if !bytes.Contains(body, []byte(fmt.Sprintf("/SMask %d 0 R", image.SoftMaskObjectNumber))) {
 					return ErrInvalidOptions
 				}
 				mask, err := objectBody(image.SoftMaskObjectNumber)
@@ -1149,9 +1149,6 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 				ObjectNumber: page.imageObject,
 				SoftMaskObjectNumber: page.maskObject,
 			}},
-		}
-		if page.maskObject != 0 {
-			pdfPageResources[index].images[0].Alpha = []byte{0}
 		}
 	}
 	var output bytes.Buffer
