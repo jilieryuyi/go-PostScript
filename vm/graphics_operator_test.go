@@ -162,6 +162,49 @@ func TestShowPageTracksDeliveredPagesWithoutChangingOperandStack(t *testing.T) {
 	}
 }
 
+func TestDeliverPageInvokesHandlerBeforeIncrement(t *testing.T) {
+	context, err := NewExecutionContext(1, 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	calls := 0
+	if err := context.SetPageDeliveryHandler(func(state *graphics.State) error {
+		calls++
+		if state != nil {
+			t.Fatal("unexpected graphics state")
+		}
+		if got := context.PagesDelivered(); got != 0 {
+			t.Fatalf("page count inside callback = %d; want 0", got)
+		}
+		return nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DeliverPage(); err != nil {
+		t.Fatal(err)
+	}
+	if calls != 1 || context.PagesDelivered() != 1 {
+		t.Fatalf("callback calls/pages = %d/%d; want 1/1", calls, context.PagesDelivered())
+	}
+}
+
+func TestDeliverPageDoesNotIncrementWhenHandlerFails(t *testing.T) {
+	context, err := NewExecutionContext(1, 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	handlerErr := fmt.Errorf("snapshot failed")
+	if err := context.SetPageDeliveryHandler(func(*graphics.State) error { return handlerErr }); err != nil {
+		t.Fatal(err)
+	}
+	if err := context.DeliverPage(); !errors.Is(err, handlerErr) {
+		t.Fatalf("DeliverPage error = %v; want %v", err, handlerErr)
+	}
+	if got := context.PagesDelivered(); got != 0 {
+		t.Fatalf("delivered pages after handler failure = %d; want 0", got)
+	}
+}
+
 func TestDeliverPageRejectsNilContext(t *testing.T) {
 	var context *ExecutionContext
 	if err := context.DeliverPage(); err == nil {
