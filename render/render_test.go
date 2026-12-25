@@ -4359,6 +4359,18 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
 			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8}}},
 		}, count: 8},
+		{name: "shared font object changes serialization semantics", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, serializationKey: "Helvetica/EncodingA"}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, serializationKey: "Helvetica/EncodingB"}}},
+		}, count: 7, wantErr: true},
+		{name: "shared ToUnicode object changes stream bytes", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap-a"))}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap-b"))}}},
+		}, count: 9, wantErr: true},
+		{name: "shared ToUnicode object retains stream bytes", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap"))}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap"))}}},
+		}, count: 9},
 		{name: "shared alpha object changes value", resources: []pdfVectorPageResources{
 			{pageObject: 3, contentObject: 4, alphas: []pdfAlphaReference{{value: 128, object: 7}}},
 			{pageObject: 5, contentObject: 6, alphas: []pdfAlphaReference{{value: 64, object: 7}}},
