@@ -189,6 +189,7 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 		pdfObjectToUnicode
 	)
 	owners := make([]byte, objectCount+1)
+	fontToUnicode := make(map[int]int)
 	mark := func(number int) error {
 		if number < 3 || number > objectCount || owners[number] != 0 {
 			return ErrInvalidOptions
@@ -219,6 +220,13 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 		for _, font := range page.fonts {
 			if err := markShared(font.object, pdfObjectFont); err != nil {
 				return err
+			}
+			if existing, ok := fontToUnicode[font.object]; ok {
+				if existing != font.toUnicodeObject {
+					return ErrInvalidOptions
+				}
+			} else {
+				fontToUnicode[font.object] = font.toUnicodeObject
 			}
 			if font.toUnicodeObject != 0 {
 				if err := markShared(font.toUnicodeObject, pdfObjectToUnicode); err != nil {
