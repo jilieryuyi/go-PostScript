@@ -419,11 +419,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return nil, ErrInvalidOptions
 		}
 		body := output[start:end]
-		headerEnd := bytes.IndexByte(body, '\n')
-		if headerEnd < 0 {
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		if !bytes.HasPrefix(body, header) {
 			return nil, ErrInvalidOptions
 		}
-		body = body[headerEnd+1:]
+		body = body[len(header):]
 		// Object boundaries come from the xref offsets. Strip only the
 		// actual object terminator at the end of this slice; searching for
 		// endobj inside a binary stream payload can truncate valid data.
