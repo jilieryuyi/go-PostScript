@@ -1,3 +1,9 @@
+## Increment 4026 — stroke-style continuity across showpage (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the preceding main revision.
+- Added `TestVectorBackendsPreserveStrokeStyleAcrossShowPage` in `render/render_test.go`. It sets line width, square cap, and bevel join once, strokes on both sides of `showpage`, and verifies SVG page-local output plus PDF stroke operators preserve those settings.
+- New regression has not been run in a Go-enabled environment; no post-change pass is claimed.
+
 ## Increment 4025 — fill-color continuity across showpage (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the preceding main revision.
