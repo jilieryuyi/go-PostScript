@@ -1,3 +1,11 @@
+## 2026-12-26 — Increment 4121: sheared-CTM text positioning across vector backends
+
+- User reports `go test ./... -json -timeout=300s` passes on HEAD `27e4edb0673e5f3ad62ac72a3bf2dacfe1991484`; this verifies Increment 4120, including the 100-entry CMap block boundary and invalid-scalar regression.
+- Added `TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM`. The EPS fixture applies a non-axis-aligned affine CTM and `ashow`; assertions cover both glyph origins and the composed matrix in SVG and PDF.
+- Commit: `34b1aadac45961c63f1c1c3cf839a29a3228d0f8`.
+- Validation: new integration test not executed in this environment. The user-reported full-suite pass applies to the parent HEAD, so Increment 4121 remains IN_PROGRESS pending focused and full-suite reruns.
+
+
 ## 2026-12-26 — Increment 4120: ToUnicode CMap block limits and invalid scalars
 
 - User reports `go test ./... -json -timeout=300s` passes on HEAD `acfb5bae853f70d4da7c83b76ede77bb5840d126`; this verifies Increment 4119, including deterministic boundary mappings.
