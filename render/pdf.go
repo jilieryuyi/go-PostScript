@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"compress/zlib"
 	"crypto/sha256"
+	"encoding/binary"
 	"encoding/hex"
 	"fmt"
 	"image/color"
@@ -792,6 +793,25 @@ func pdfContentOrdered(events []paintEvent, pixelWidth, pixelHeight, pageWidth, 
 	return content, fonts, err
 }
 
+
+func pdfImageResourceDigest(width, height int, rgb, alpha []byte) [32]byte {
+	// Encode dimensions and alpha presence as a fixed-width header so payload
+	// boundaries are unambiguous without allocating a combined sample buffer.
+	var header [17]byte
+	binary.LittleEndian.PutUint64(header[0:8], uint64(width))
+	binary.LittleEndian.PutUint64(header[8:16], uint64(height))
+	if alpha != nil {
+		header[16] = 1
+	}
+	hash := sha256.New()
+	_, _ = hash.Write(header[:])
+	_, _ = hash.Write(rgb)
+	_, _ = hash.Write(alpha)
+	var digest [32]byte
+	copy(digest[:], hash.Sum(nil))
+	return digest
+}
+
 func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
 	if !finite(pixelWidth, pixelHeight, pageWidth, pageHeight) || pixelWidth <= 0 || pixelHeight <= 0 || pageWidth <= 0 || pageHeight <= 0 {
 		return nil, nil, nil, ErrInvalidOptions
@@ -833,12 +853,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
             // Identical decoded image samples can share one page-local PDF
             // XObject. Keep the placement matrix and clipping on each paint
             // event; only the immutable pixel resource is reused.
-            digestHash := sha256.New()
-            fmt.Fprintf(digestHash, "%d:%d:%t:", bounds.Dx(), bounds.Dy(), alpha != nil)
-            _, _ = digestHash.Write(rgb)
-            _, _ = digestHash.Write(alpha)
-            var digest [32]byte
-            copy(digest[:], digestHash.Sum(nil))
+            digest := pdfImageResourceDigest(bounds.Dx(), bounds.Dy(), rgb, alpha)
             name := imageNamesByDigest[digest]
             if name == "" {
                 name = fmt.Sprintf("Im%d", len(imageResources)+1)
