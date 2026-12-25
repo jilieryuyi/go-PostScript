@@ -1569,3 +1569,13 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: 3e26db67a7d7db2b75e23d7428bf9ae8976205d0, 50df02a3d10bcf2c5c0eb89c205e13b5e9a4a314, 6641847edda35d84a49f7893ca8adad32bb63468, d72bf3491b9ace8f0ad34eadb2d45e79150373b9, 33e6672bd8669952796e37bedd617be9a94d9acc.
 - Validation: user reported full tests passed on the prior HEAD fb60f863c1d09e8616d048d7658a24aa4cafe573. That report predates the VM graphics bridge and render package. New source/tests have not been executed in this GitHub API environment; request fresh test results before claiming this increment passes.
 - Current limitation: only the implemented VM graphics operators are supported by the render path. No general PostScript page lifecycle, clipping, curves, text/fonts, images, or SVG/PDF output yet.
+
+
+## Increment 3843 — grayscale and rectangle-fill EPS operators
+- Added graphics.State.SetGray and RectFill. RectFill validates finite coordinates/endpoints, transforms user-space corners through the CTM, fills the rectangle, and consumes the current path.
+- Registered VM operators setgray and rectfill, with finite numeric/type checks, range checks, and operand consumption only after successful graphics mutation.
+- Added tests for gray raster values, rectangle bounds/path consumption, VM source parsing and execution, operator registration, and EPS-to-raster conversion.
+- Corrected the prior Y-axis test fixture to contain actual EPS line breaks, not literal backslash-n text.
+- Commits: bf3f23e81eba3226ee813791f825fc09433a8a6e, 23c55d50ed3377a3d0243ef65b8fbd6bf3f834da, 44440f905594a3ae59591bf11bdaa3a6b23736bb, 93ac8e3c276c2aa54144ce3eebaddc8acd0e4c46, 8dc441efb245a30463a6e0fe08d402f03cd96d15, 9415a58bf2d03c970d09fd8fb04bef3b50715e15, bc3f5f97692d12c37611144c565b06da0921d3cd.
+- Validation: user reported go test ./... -json -timeout=300s passed on prior HEAD 9915ee385df4b5b52d73d801c97fffe04a2462c1. This validates increments 3841/3842, not the new 3843 source and tests. No local Go toolchain execution was performed in this environment.
+- Next: implement graphics save/restore snapshots and showpage, then build a compact EPS fixture corpus.
