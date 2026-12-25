@@ -1,3 +1,9 @@
+## Increment 3947 — PDF alpha regression test compile fix (2026-12-25)
+
+- Fixed the reported compile error in `TestPDFVectorAndTextPaintPreserveAlphaGraphicsStates`: `graphics.TextOperation` does not define `FontSize`; the fixture now uses only supported fields.
+- Corrected fill/stroke operator ordering checks to match actual newline-terminated PDF operators.
+- GitHub Actions for the fix is queued; do not mark this increment tested until the run completes.
+
 ## Increment 3946 — multi-page PDF alpha resource integration (2026-12-25)
 
 - User reports the full Go suite passed after Increment 3945.
