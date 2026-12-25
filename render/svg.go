@@ -54,8 +54,10 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 			if width == 0 { width = 1 }
 			if math.IsNaN(width) || math.IsInf(width, 0) || width < 0 { return info, ErrInvalidOptions }
 			lineCaps := [...]string{"butt", "round", "square"}
+			lineJoins := [...]string{"miter", "round", "bevel"}
+			if operation.LineJoin < 0 || operation.LineJoin >= len(lineJoins) { return info, ErrInvalidOptions }
 			if operation.LineCap < 0 || operation.LineCap >= len(lineCaps) { return info, ErrInvalidOptions }
-			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\"/>\n", path, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap])
+			fmt.Fprintf(&output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\"/>\n", path, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin])
 		}
 	}
 	output.WriteString("</svg>\n")
