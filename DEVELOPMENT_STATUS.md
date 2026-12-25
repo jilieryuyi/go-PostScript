@@ -548,3 +548,12 @@
 - Updated `TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends` so SVG resource pixels are checked in source-row order corresponding to the expected top-down PNG raster rows. It also checks that the SVG image has a negative Y scale.
 - Increment 3931's row-flip approach is explicitly superseded; it should not be treated as a valid fix.
 - **Validation:** this session cannot execute Go. Run `gofmt -w render/svg.go render/render_test.go`, `go test ./render -run TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends -count=1`, and `go test ./... -json -timeout=300s`. No passing result is claimed.
+
+
+## Increment 3933 — SVG embedded image-space row assertions (2026-12-25)
+
+- User reported seven full-suite failures; the visible diagnostics were SVG embedded-image pixel mismatches in image-mask polarity and a rotated asymmetric grayscale image.
+- Preserved renderer behavior: `render/svg.go` encodes `ImageOperation.Pixels` as-is and emits the image-to-device matrix. Embedded resource coordinates are image-space coordinates, not final top-down page raster coordinates.
+- Corrected grayscale SVG assertions, both image-mask polarity subtests, and rotated asymmetric-image assertions to account for the row mapping while retaining checks for pixel values, transparency/polarity, and affine transform.
+- The earlier packed planar RGB test already accounts for the same distinction. No production code changed.
+- **Validation:** not run in this GitHub editing environment. Run `gofmt -w render/render_test.go`, `go test ./render -run 'TestRenderEPS(GrayscaleImageToPNGAndSVG|ImageMaskPolarityAndTransparency|AsymmetricImageMatrixAcrossBackends)' -count=1`, and `go test ./... -json -timeout=300s`. The four omitted failures in the user's report have not yet been independently identified; inspect the next test report if any remain.
