@@ -134,3 +134,19 @@ func TestPaintOperationsPreserveVectorPathSnapshots(t *testing.T) {
 	if got := state.Operations()[0].Path[0].Points[0]; got != (Point{2, 2}) { t.Fatalf("snapshot was mutable: %+v", got) }
 	if len(state.Path()) != 0 { t.Fatal("fill did not consume current path") }
 }
+
+func TestCurveToAppendsFiniteBezierPoints(t *testing.T) {
+	surface, err := raster.NewSurface(32, 32)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.MoveTo(2, 20); err != nil { t.Fatal(err) }
+	if err := state.CurveTo(2, 2, 20, 2, 20, 20); err != nil { t.Fatal(err) }
+	path := state.Path()
+	if len(path) != 1 || len(path[0].Points) != 25 { t.Fatalf("curve path point count = %d; want 25", len(path[0].Points)) }
+	if path[0].Points[0] != (Point{2, 20}) || path[0].Points[len(path[0].Points)-1] != (Point{20, 20}) { t.Fatalf("curve endpoints = %+v", path[0].Points) }
+	mid := path[0].Points[12]
+	if mid.Y >= 20 || mid.Y <= 2 { t.Fatalf("curve midpoint = %+v; want interior Y", mid) }
+	if err := state.CurveTo(1, 1, 2, 2, 3, 3); !errors.Is(err, ErrNoCurrentPoint) { t.Fatalf("curve without current point = %v", err) }
+	if err := state.CurveTo(1, 1, 2, 2, math.NaN(), 3); !errors.Is(err, ErrInvalidNumber) { t.Fatalf("non-finite curve = %v", err) }
+}
