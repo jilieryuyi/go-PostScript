@@ -863,8 +863,8 @@ func buildRasterPagesPDF(surfaces []*raster.Surface, pageWidth, pageHeight float
 	writeObject(2, []byte(fmt.Sprintf("<< /Type /Pages /Kids %s /Count %d >>", kids.String(), len(pages))))
 	for index, page := range pages {
 		content := fmt.Sprintf("q\n%.6f 0 0 %.6f 0 0 cm\n/Im%d Do\nQ\n", pageWidth, pageHeight, index+1)
-		resources := fmt.Sprintf("<< /XObject << /Im%d %d 0 R >> >>", index+1, page.imageObject)
-		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources %s /Contents %d 0 R >>", pageWidth, pageHeight, resources, page.contentObject)
+		pageResourceDictionary := fmt.Sprintf("<< /XObject << /Im%d %d 0 R >> >>", index+1, page.imageObject)
+		pageObject := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 %.6f %.6f] /Resources %s /Contents %d 0 R >>", pageWidth, pageHeight, pageResourceDictionary, page.contentObject)
 		writeObject(page.pageObject, []byte(pageObject))
 		var contentStream bytes.Buffer
 		fmt.Fprintf(&contentStream, "<< /Length %d >>\nstream\n%sendstream", len(content), content)
