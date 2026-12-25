@@ -1,19 +1,23 @@
-## Increment 4123 — align sheared-CTM regression expectations with backend output
+## Increment 4124 — compose translated non-orthogonal FontMatrix with user CTM
 
-- Latest reported output demonstrates SVG's serialized text transform is `matrix(0.020000 -0.030000 -0.040000 0.050000 ...)`; the negative Y terms are the renderer's SVG page-axis inversion.
-- PDF content applies the page flip with an enclosing `cm`, so the text matrix itself is `0.020000 -0.030000 0.040000 -0.050000 x y Tm`, with the SVG/PDF output origins reflected in the reported content stream.
-- Updated only the four expected matrix fragments in `TestRenderVectorBackendsPreserveAShowOriginsUnderShearedCTM`; production rendering code was not changed because the actual matrices and glyph origins match the composed transform.
-- Commit: `52c414b783d70cc9200b3bc2c876f48c3250b823`.
-- Validation: user-reported run predates this expectation correction; rerun focused sheared-CTM and full suite on current HEAD.
-- The same run reports the CMap check failed while printing the exact expected `<64> <0057>` entry. The current tracked test source already checks for that exact fragment; this contradiction needs a fresh focused run on current HEAD before changing serializer or weakening the assertion.
+- Added an end-to-end SVG/PDF regression combining a non-orthogonal FontMatrix, non-uniform scale, nonzero FontMatrix translation, and a sheared/non-uniform user CTM.
+- The test parses all six serialized text-matrix components in each backend and checks the composed glyph basis and page-flipped origin.
+- Expected composition: CTM `[2 0.5 0.25 3 4 6]` multiplied by the scaled FontMatrix `[0.01 0.002 0.003 0.01 0.02 0.03]`; glyph origin is (29.047, 28.9) in vector page coordinates.
+- Test commit: `6f2598f5be763e1b3d462d662e6f404bb7631f5c`.
+- Validation: user reports the full suite passed on the prior main HEAD `eaddc46e601a95dddaf9028f19fad4e681bc3e7f`; this new test has not yet been run.
+- Next: verify the composed matrix test, then add coverage for negative scale/reflection and ensure glyph advance/origin semantics remain consistent across show/ashow.
 
-## Increment 4122 — correct the CMap 101st-entry regression expectation
+## Increment 4123 — sheared-CTM regression matrix expectations
 
-- Failure report identifies a fixture assertion defect: source code 0x64 is assigned `rune('A' + 100%26)`, which is U+0057 ('W'), so the expected destination must be `<0057>`, not `<0041>`. The emitted CMap correctly contains `<64> <0057>` in the second one-entry block.
-- Corrected the assertion only; no production serializer change is warranted by this failure.
-- Commit: `1701c7d7c313e6681ae011cb219bf6ec68127cde`.
-- Validation: the user-provided run fails only at this incorrect assertion. Re-run the focused CMap test and full suite on the corrected HEAD before marking Increment 4122 and the dependent CMap regression verified.
-- Increment 4121 sheared-CTM test remains pending an explicit passing run on the current HEAD.
+- User confirms `go test ./... -json -timeout=300s` passes after the corrected assertions were committed on main HEAD `eaddc46e601a95dddaf9028f19fad4e681bc3e7f`; mark this increment VERIFIED.
+- The test checks the page-flipped SVG text basis, PDF text matrix, and both glyph origins under a sheared CTM.
+- Test commit: `52c414b783d70cc9200b3bc2c876f48c3250b823`.
+
+## Increment 4122 — CMap 101st-entry fixture expectation correction
+
+- User confirms the full suite passes on main HEAD `eaddc46e601a95dddaf9028f19fad4e681bc3e7f`; mark the corrected CMap assertion VERIFIED.
+- Source code 0x64 maps to U+0057 because the fixture uses `'A' + (100 mod 26)`; the serializer correctly emits `<64> <0057>`.
+- Test commit: `1701c7d7c313e6681ae011cb219bf6ec68127cde`.
 
 ## Increment 4121 — sheared-CTM text positioning across vector backends
 
