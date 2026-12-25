@@ -1,3 +1,11 @@
+## Increment 4025 — fill-color continuity across showpage (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the preceding main revision.
+- Added `TestVectorBackendsPreserveFillColorAcrossShowPage` in `render/render_test.go`. It sets red once and paints on both sides of `showpage` without resetting the color.
+- SVG checks both pages contain red fill. PDF checks both page-local content streams retain the red fill operator.
+- This extends cross-page graphics-state coverage beyond font, CTM, text cursor, and clipping path.
+- New test has not been run in a Go-enabled environment; no post-change pass is claimed.
+
 ## Increment 4024 — clipping-path continuity across showpage (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the preceding main revision.
