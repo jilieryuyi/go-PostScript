@@ -2136,3 +2136,44 @@ func TestGraphicsFontDictionaryRejectsMalformedEncoding(t *testing.T) {
 		t.Fatalf("invalid Encoding entry error = %v; want typecheck", err)
 	}
 }
+
+
+func TestStandardEncodingIsAvailableAndIsolatedFromFontEncodingMutation(t *testing.T) {
+	context, err := NewExecutionContext(16, 8, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := "/Helvetica findfont dup /Encoding get dup 65 /B put pop StandardEncoding length 65 StandardEncoding exch get"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute StandardEncoding lookup after custom font mutation: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack depth = %d; want array length and glyph name", context.OperandStack.Len())
+	}
+	glyph, err := context.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if glyph.Kind != object.LiteralNameKind || glyph.Value != "A" {
+		t.Fatalf("StandardEncoding[65] = %#v; want literal name A", glyph)
+	}
+	length, err := context.OperandStack.Pop()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if length.Kind != object.IntegerKind || length.Value != int64(256) {
+		t.Fatalf("StandardEncoding length = %#v; want 256", length)
+	}
+}
