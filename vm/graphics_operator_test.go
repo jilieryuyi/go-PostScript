@@ -125,7 +125,7 @@ func TestGraphicsSaveRestoreOperatorsFromSource(t *testing.T) {
 
 func TestGraphicsSaveRestoreOperatorsAreRegistered(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	for _, name := range []string{"gsave", "grestore", "newpath", "fill"} {
+	for _, name := range []string{"gsave", "grestore", "newpath", "fill", "clip"} {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
 }
@@ -139,6 +139,27 @@ func TestShowPageIsSinglePageDeliveryMarker(t *testing.T) {
 	if err := registry.Execute("showpage", context); err != nil { t.Fatalf("showpage: %v", err) }
 	if got := context.OperandStack.Len(); got != 1 { t.Fatalf("showpage operand stack depth = %d; want 1", got) }
 	if !registry.Has("showpage") { t.Fatal("standard registry missing showpage") }
+}
+
+func TestClipOperatorFromSourceRestrictsSubsequentPaint(t *testing.T) {
+	surface, err := raster.NewSurface(12, 12)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(64, 32, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	source := []byte("newpath 2 2 moveto 8 2 lineto 8 8 lineto 2 8 lineto closepath clip newpath 0 0 moveto 11 0 lineto 11 11 lineto 0 11 lineto closepath 1 0 0 setrgbcolor fill")
+	parsed, err := parser.ParseSource(source)
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if got := context.OperandStack.Len(); got != 0 { t.Fatalf("clip program left %d operands", got) }
+	if got := surface.RGBA().RGBAAt(4, 4); got != (color.RGBA{R:255, A:255}) { t.Fatalf("inside clip pixel = %+v", got) }
+	if got := surface.RGBA().RGBAAt(1, 1).A; got != 0 { t.Fatalf("outside clip alpha = %d; want 0", got) }
 }
 
 func TestGraphicsCurveToOperatorFromSource(t *testing.T) {
