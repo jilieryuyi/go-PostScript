@@ -1527,6 +1527,6 @@ The initial inventory note overstated the object package production-file count. 
 - Added package raster: bounded RGBA surface, transparent PNG encoding, and JPEG encoding with configurable quality and explicit background compositing.
 - Default allocation budget is 64 million pixels; callers can supply a smaller or larger explicit pixel budget through NewSurfaceWithLimit.
 - Added raster/surface_test.go with round-trip/behavior tests; source and test are kept in one package test group.
-- Commits: a7be3de49949a2c91296d2470719a2810335035e, 46a4b3bdd1e442bfbbfc38828dc588cc0455445c, dbaf8a0ec3b37d6544d053b3a72c310614761685.
+- Added an explicit pre-multiplication int64 overflow guard and a regression test for extreme dimensions. Commits: a7be3de49949a2c91296d2470719a2810335035e, 46a4b3bdd1e442bfbbfc38828dc588cc0455445c, dbaf8a0ec3b37d6544d053b3a72c310614761685, 3ebf5fd9e9aaf489c594a1a328a3c60c22b3950e, 6d2bd7ad678aa2d93c666965da0984ac97db5fa5.
 - Validation: Go commands cannot be run through the current GitHub source/API session. gofmt, focused tests, full suite, and go vet remain pending; do not infer pass from the user's prior report.
 - Format status: PNG encoder primitive PARTIAL; JPEG encoder primitive PARTIAL; PS/EPS-to-PNG and PS/EPS-to-JPEG TODO; PDF TODO; SVG TODO. No PostScript graphics execution or actual document rendering is wired yet.
