@@ -2192,6 +2192,33 @@ func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 // Spaced text is recorded per glyph by the graphics state. Both vector
 // backends must serialize those origins rather than collapsing the run and
 // losing the PostScript character displacement.
+// FontMatrix translation is part of the glyph origin, not the text advance.
+// Verify that the VM font dictionary carries it through both vector backends.
+func TestRenderVectorBackendsPreserveFontMatrixTranslation(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0 0 0.001 0.002 0.003] put 10 scalefont setfont 10 20 moveto (A) show\n%%EOF\n")
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with translated FontMatrix: %v", err)
+	}
+	svg := svgOutput.String()
+	if !strings.Contains(svg, "matrix(0.010000 0.000000 -0.000000 -0.010000 10.200000 79.700000)") {
+		t.Fatalf("SVG did not preserve FontMatrix translation in glyph origin: %s", svg)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with translated FontMatrix: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "10.200000 79.700000 Tm") {
+		t.Fatalf("PDF did not preserve FontMatrix translation in text matrix: %s", pdf)
+	}
+	if !strings.Contains(pdf, "<41> Tj") {
+		t.Fatalf("PDF text bytes missing after translated FontMatrix: %s", pdf)
+	}
+}
+
 func TestRenderVectorBackendsPreserveAShowGlyphOrigins(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont 10 20 moveto 2 2 (AB) ashow\n%%EOF\n")
 
