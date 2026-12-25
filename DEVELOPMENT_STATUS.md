@@ -1641,3 +1641,12 @@
 - Production commits: 05be657cf97ef8da0345dcadef3c5169375aea3a, bd6529fcacfad49d725262bf9b3836ba168da11e, 1c530585fb6c94e95b1ece8d1f95fb2980399104, 6529161eec7d58c434066c9f83962dbb8a382359.
 - The supplied full-suite result is a real failure on the previous revision. These repairs have not been run in a Go environment; validate with gofmt -w graphics/state.go, go test ./graphics -run 'TestDashPathPreservesSubPicometerNativeDashIntervals|TestDashPathPreservesSubPicometerNativeSegments|TestDashMetric' -count=1, and go test ./... -json -timeout=300s.
 - Next: verify compensated traversal across adjacent native segments, zero-length dash entries, and non-axis-aligned straight cubics.
+
+
+## Increment 4044 — terminate dash traversal at representable segment endpoints
+
+- The user reran the full suite and reported TestDashPathPreservesSubPicometerNativeDashIntervals still producing 51 runs after Increment 4043. The previous compensation did not eliminate every representational endpoint remainder.
+- Updated native dash traversal to stop when the unconsumed segment tail is at most two ULPs of the segment's own positive length. This is a scale-relative floating-point endpoint bound, not an absolute geometric threshold; tiny segments and positive dash intervals remain eligible for traversal. Compensated position accumulation remains in place.
+- Production commit: 68666ffb02d370a7e6167efd26fdcc24b7196859.
+- The supplied failure is confirmed for the preceding revision. This change has not been executed in a Go environment; run gofmt -w graphics/state.go, the focused tiny-dash and dash-metric tests, then go test ./... -json -timeout=300s. If the same assertion persists, instrument/inspect the exact computed cubic length and per-boundary positions rather than widening the tolerance blindly.
+- Next: verify the endpoint bound against short final on/off fragments and subnormal-length segments, and check phase handling uses consistent precision.
