@@ -1520,3 +1520,13 @@ The initial inventory note overstated the object package production-file count. 
 - Positive subpixel dimensions are rounded up to one pixel; the boundary is covered in the grouped test. Source/test commits: 9f9f21f37c1d5f34fd6571fb404604b38e3a4b75, adc6a14e4c05a9acd1f8e7fca04bc1922992f295, 0963f2bf9761ebb6b65d1a1c88427e4cad519388, 39027b4d28ea646cb704c17c91a19269519d4e1b, b97bf0fdd18f107e5eab51d84f7135e89db5cdb8, 88ab1e7604092e11abe7d16f8b6abe16a85188e3, 3d93e708d146da582b6d7b4643ce6db7de430449.
 - **Validation:** user-reported go test ./... -json -timeout=300s passed before this increment. This session cannot execute Go commands, so the new tests and gofmt remain pending on the updated main revision.
 - **Output status remains:** PNG TODO; JPEG TODO; PDF TODO; SVG TODO. This helper is geometry infrastructure, not a renderer or converter.
+
+
+## Increment 3838 — raster surface and encoders
+- Repaired the prior malformed Box/RasterSize declaration in document/document.go.
+- Added package raster: bounded RGBA surface, transparent PNG encoding, and JPEG encoding with configurable quality and explicit background compositing.
+- Default allocation budget is 64 million pixels; callers can supply a smaller or larger explicit pixel budget through NewSurfaceWithLimit.
+- Added raster/surface_test.go with round-trip/behavior tests; source and test are kept in one package test group.
+- Commits: a7be3de49949a2c91296d2470719a2810335035e, 46a4b3bdd1e442bfbbfc38828dc588cc0455445c, dbaf8a0ec3b37d6544d053b3a72c310614761685.
+- Validation: Go commands cannot be run through the current GitHub source/API session. gofmt, focused tests, full suite, and go vet remain pending; do not infer pass from the user's prior report.
+- Format status: PNG encoder primitive PARTIAL; JPEG encoder primitive PARTIAL; PS/EPS-to-PNG and PS/EPS-to-JPEG TODO; PDF TODO; SVG TODO. No PostScript graphics execution or actual document rendering is wired yet.
