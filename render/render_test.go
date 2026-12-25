@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"crypto/sha256"
     "compress/zlib"
     "encoding/base64"
     "encoding/xml"
