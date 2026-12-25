@@ -3205,3 +3205,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Reworked each fixture within its own function and verified from the fetched `main` source that both tests contain exactly two `gsave` and two `grestore` operators, with one balanced scope per page.
 - The current VM operator table includes both `gsave` and `grestore`; neither fixture references unsupported `initclip`.
 - **Validation:** still pending actual Go execution. Run gofmt, the two focused SVG page tests, and the full suite.
+
+
+## Increment 3990 — remove unmatched grestore from image-resource page fixture
+
+- User-reported failure in `TestRenderSVGPagesKeepsImageResourcesPageLocalAcrossShowPage` was caused by a standalone `grestore` after the second image without a preceding `gsave` in that test's PostScript source.
+- Removed only that unmatched operator. The test verifies per-page embedded image resources and pixel contents; it does not need to alter graphics state, and `showpage` already separates page paint output.
+- No production code changed.
+- **Validation:** pending Go test execution on this commit.
