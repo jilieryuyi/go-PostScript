@@ -5071,3 +5071,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: `e0736fe4423a798a704675e7bd95ebca963d568b`.
 - Validation: the previous report still contained the pre-fix literal expectation, despite the earlier fix being present on remote `main`; it therefore did not demonstrate that the updated test source had been run. This environment cannot execute Go tests or gofmt. Pull the latest `main`, then run `go test ./render -run TestRenderVectorBackendsPreserveReflectedTextMatrixAxes -count=1` and `go test ./... -json -timeout=300s`.
 - Next: after this regression passes, add reflected `widthshow` displacement coverage using numeric matrix/origin assertions rather than formatted-string equality.
+
+## Increment 4130 — reflected and sheared widthshow origins
+
+- Added `TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM` for `3 2 65 (ABA) widthshow` under CTM `[-2 0.5 0.25 3 40 5]`.
+- The regression parses SVG and PDF text matrices numerically and checks all three glyph origins and basis components, including the transformed special-character displacement, while retaining glyph-count and PDF glyph-code checks.
+- Commit: `086133b1e17b930a8ef592ee08447c77b12240f5`.
+- Validation: the user reported `go test ./... -json -timeout=300s` passed before this increment. The new regression has not been executed in this environment; run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderVectorBackendsPreserveWidthShowOriginsWithReflectedShearedCTM -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: if the new test passes, cover reflected `ashow` with a non-orthogonal FontMatrix and character spacing; if it fails, correct the expected geometry or renderer behavior based on the actual matrices rather than weakening assertions.
