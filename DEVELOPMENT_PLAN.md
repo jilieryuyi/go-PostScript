@@ -2538,3 +2538,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Verify the local checkout is updated to the latest `main`; run `gofmt -w render/render_test.go`, focused render tests, and the full JSON test suite.
 - **Status: ASSERTION HARDENED / VALIDATION PENDING.**
 - **Next:** if the focused test still fails, report the parsed matrices and fix the transform implementation rather than relaxing expected geometry.
+
+
+## Increment 3914 — correct grayscale sample orientation expectations
+
+- [x] Align PNG and embedded-SVG pixel expectations with the image matrix composed with the EPS device CTM: the first source scanline maps to the top device row for this fixture.
+- [x] Assert all four grayscale samples and retain independent PDF decompressed RGB sample checks.
+- [ ] Run focused grayscale test, all render tests, and full `go test ./... -json -timeout=300s` after pulling latest main.
+- **Status: FIXTURE EXPECTATIONS CORRECTED / VALIDATION PENDING.**
+- **Next:** once tests pass, add an asymmetric image-matrix regression that distinguishes source scanline order from device-space orientation, then proceed to imagemask.
