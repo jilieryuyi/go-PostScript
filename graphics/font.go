@@ -5,13 +5,13 @@ import (
 	"fmt"
 )
 
-// Font describes the selected PostScript font program and its FontMatrix.
-// Matrix maps glyph-space coordinates into the current user coordinate system.
-// Font values are immutable snapshots; scalefont returns a new value.
 // ErrUnsupportedFontMetrics indicates that a font's advance metrics are not
 // available in the current built-in metrics catalog.
 var ErrUnsupportedFontMetrics = errors.New("graphics: unsupported font metrics")
 
+// Font describes the selected PostScript font program and its FontMatrix.
+// Matrix maps glyph-space coordinates into the current user coordinate system.
+// Font values are immutable snapshots; scalefont returns a new value.
 type Font struct {
 	Name   string
 	Matrix Matrix
