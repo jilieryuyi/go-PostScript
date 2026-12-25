@@ -30,6 +30,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"rectfill", operatorRectFill},
 		{"setlinewidth", operatorSetLineWidth},
 		{"setlinecap", operatorSetLineCap},
+		{"setlinejoin", operatorSetLineJoin},
 	}
 	for _, entry := range operators {
 		if err := registry.Register(entry.name, entry.fn); err != nil {
@@ -156,6 +157,21 @@ func operatorSetRGBColor(context *ExecutionContext) error {
 	if err != nil { return err }
 	if err := state.SetRGB(red, green, blue); err != nil { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setrgbcolor: %v", err)) }
 	stack.values = stack.values[:stack.Len()-3]
+	return nil
+}
+
+func operatorSetLineJoin(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: setlinejoin requires an operand stack") }
+	stack:=context.OperandStack
+	if stack.Len()<1 { return ErrStackUnderflow }
+	value,_:=stack.Peek(0)
+	if value.Kind!=object.IntegerKind { return postScriptLanguageError(ErrTypeCheck,"vm: setlinejoin requires an integer operand") }
+	number,ok:=value.Value.(int64)
+	if !ok { return postScriptLanguageError(ErrTypeCheck,"vm: setlinejoin requires an integer operand") }
+	if number<0||number>2 { return postScriptLanguageError(ErrRangeCheck,"vm: setlinejoin requires 0, 1, or 2") }
+	state,err:=graphicsState(context,"setlinejoin");if err!=nil{return err}
+	if err:=state.SetLineJoin(int(number));err!=nil{return postScriptLanguageError(ErrRangeCheck,fmt.Sprintf("vm: setlinejoin: %v",err))}
+	stack.values=stack.values[:stack.Len()-1]
 	return nil
 }
 
