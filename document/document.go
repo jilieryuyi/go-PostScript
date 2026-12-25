@@ -313,13 +313,23 @@ func parseDSC(source []byte, info *Info) error {
 				return fmt.Errorf("%w: BeginData: invalid count %q", ErrInvalidDSC, fields[0])
 			}
 			unit := "Bytes"
+			encodingSeen := false
+			unitSeen := false
 			for _, field := range fields[1:] {
 				switch strings.ToLower(field) {
 				case "ascii", "hex", "hexadecimal", "binary":
-				case "bytes":
-					unit = "Bytes"
-				case "lines":
-					unit = "Lines"
+					if encodingSeen {
+						return fmt.Errorf("%w: BeginData: duplicate data encoding in %q", ErrInvalidDSC, value)
+					}
+					encodingSeen = true
+				case "bytes", "lines":
+					if unitSeen {
+						return fmt.Errorf("%w: BeginData: duplicate data unit in %q", ErrInvalidDSC, value)
+					}
+					unitSeen = true
+					if strings.EqualFold(field, "Lines") {
+						unit = "Lines"
+					}
 				default:
 					return fmt.Errorf("%w: BeginData: unsupported declaration %q", ErrInvalidDSC, value)
 				}
