@@ -1,3 +1,11 @@
+## Increment 4133 — make failing widthshow EPS fixtures unambiguous
+
+- User reports that both Increment 4130 and Increment 4131 still fail in `RenderSVG` with `document has no usable page bounds`, despite the previous escaped-newline correction.
+- Replaced the constructed quoted Go strings in both fixtures with raw multiline string literals containing a literal DSC `%%BoundingBox: 0 0 100 100` line and explicit line breaks. This removes Go escape interpretation from the EPS metadata and program body entirely.
+- Fix commit: `31e46c365884fa989b30ed1aa8ec9ba90de2b22e`.
+- Validation: raw fixture source has been re-read from main and visibly contains separate header, BoundingBox, executable program, and EOF lines. The reported test failures still require a focused run and full-suite rerun; no pass is claimed.
+- Next: rerun the two affected tests. If page bounds still fail, add a direct `document.Parse` assertion to expose the parsed DSC metadata and fix the actual parser/fixture interaction rather than making another speculative string edit.
+
 ## Increment 4132 — repair escaped newlines in widthshow regression fixtures
 
 - User-reported full-suite failure identified that Increment 4130's EPS source used literal backslash-plus-n characters instead of Go newline escapes, so the EPS parser could not read its BoundingBox and SVG rendering returned `document has no usable page bounds`.
