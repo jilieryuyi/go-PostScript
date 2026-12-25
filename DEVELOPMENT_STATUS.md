@@ -1,8 +1,15 @@
+## Increment 4175 — non-square EPS single-dimension scaling (2026-12-26)
+
+- **Status:** IMPLEMENTED — added a regression derived from the repository's public-domain EPS fixture, changing its page to 100×50 points with lower-left origin (10,20) and matching diagonal path.
+- **Assertions:** width-only output is 200×100; height-only output is 160×80; both retain exact non-zero-origin page bounds and render an opaque black center stroke.
+- **Validation:** not yet run. Run gofmt on render/render_test.go, `go test ./render -run TestRenderRepositoryEPSFixturePreservesAspectRatioForSingleDimension -count=1`, and the full suite.
+- **Next:** extend EPS vector-output geometry checks for non-zero origins and non-square page bounds.
+
 ## Increment 4174 — real EPS 144-DPI raster scaling (2026-12-26)
 
 - **Status:** IMPLEMENTED — added a high-resolution integration regression for the existing public-domain EPS fixture.
 - **Assertions:** PNG and JPEG both decode to 200×200 pixels at 144 DPI from 100×100-point bounds; a diagonal-stroke sample confirms actual rendered content.
-- **Validation:** user reports `go test ./... -json -timeout=300s` passed after Increment 4173 was committed. Increment 4174 tests have not yet run; execute gofmt, `go test ./render -count=1`, and `go test ./... -json -timeout=300s`.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed after Increment 4174 was committed. This result applies to the Increment 4174 source/test revision; Increment 4175 is newer and remains untested.
 - **Next:** continue real EPS conversion checks with non-default raster dimensions and page geometry.
 
 ## Increment 4173 — real PostScript corpus parser integration (2026-12-26)
