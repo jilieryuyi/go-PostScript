@@ -3935,7 +3935,9 @@ func TestSVGTextFromEncodingUsesStandardEncodingByDefault(t *testing.T) {
 }
 
 func TestSVGFontStyleMapsCore14Faces(t *testing.T) {
-	tests := []struct { name, family, weight, style string }{
+	tests := []struct {
+		name, family, weight, style string
+	}{
 		{"Courier", "Courier", "", ""},
 		{"Courier-Bold", "Courier", "bold", ""},
 		{"Courier-Oblique", "Courier", "", "oblique"},
@@ -3955,7 +3957,8 @@ func TestSVGFontStyleMapsCore14Faces(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			family, weight, style := svgFontStyle(tt.name)
 			if family != tt.family || weight != tt.weight || style != tt.style {
-				t.Fatalf("svgFontStyle(%q) = (%q, %q, %q); want (%q, %q, %q)", tt.name, family, weight, style, tt.family, tt.weight, tt.style)
+				t.Fatalf("svgFontStyle(%q) = (%q, %q, %q); want (%q, %q, %q)",
+					tt.name, family, weight, style, tt.family, tt.weight, tt.style)
 			}
 		})
 	}
@@ -3964,15 +3967,20 @@ func TestSVGFontStyleMapsCore14Faces(t *testing.T) {
 func TestSVGFontStylePreservesUnknownFontFamily(t *testing.T) {
 	family, weight, style := svgFontStyle("CustomPSFont-Regular")
 	if family != "CustomPSFont-Regular" || weight != "" || style != "" {
-		t.Fatalf("unknown font style = (%q, %q, %q); want original family without synthetic style", family, weight, style)
+		t.Fatalf("unknown font style = (%q, %q, %q); want original family without synthetic style",
+			family, weight, style)
 	}
 }
 
 func TestRenderSVGPreservesCore14BoldItalicAttributes(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 40 20\n/Helvetica-BoldOblique findfont 12 scalefont setfont 2 5 moveto (A) show\n%%EOF\n")
 	var output bytes.Buffer
-	if _, err := RenderSVG(source, &output, Options{}); err != nil { t.Fatalf("RenderSVG: %v", err) }
+	if _, err := RenderSVG(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
 	for _, fragment := range []string{`font-family="Helvetica"`, `font-weight="bold"`, `font-style="oblique"`} {
-		if !strings.Contains(output.String(), fragment) { t.Errorf("SVG is missing %q: %s", fragment, output.String()) }
+		if !strings.Contains(output.String(), fragment) {
+			t.Errorf("SVG is missing %q: %s", fragment, output.String())
+		}
 	}
 }
