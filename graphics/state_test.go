@@ -1786,3 +1786,88 @@ func TestShowSupportsCore14MetricAliases(t *testing.T) {
 		})
 	}
 }
+
+// Nested gsave/grestore must restore the CTM used for subsequent glyphs while
+// preserving the text cursor's already-computed device-space position.
+func TestShowUsesRestoredCTMAfterNestedGraphicsStateRestore(t *testing.T) {
+	surface, err := raster.NewSurface(64, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(font); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(5, 20); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := state.Save(); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.ConcatCTM(Matrix{A: 2, D: 2}); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Save(); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetCTM(Matrix{A: 1, B: 0.5, C: 0.25, D: 3, TX: 10, TY: -4}); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("A")); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Restore(); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("B")); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Restore(); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("C")); err != nil {
+		t.Fatal(err)
+	}
+
+	operations := state.TextOperations()
+	if len(operations) != 3 {
+		t.Fatalf("text operation count = %d; want 3", len(operations))
+	}
+	wantMatrices := []Matrix{
+		{A: 0.01, B: 0.005, C: 0.0025, D: 0.03},
+		{A: 0.02, D: 0.02},
+		{A: 0.01, D: 0.01},
+	}
+	wantOrigins := []Point{
+		{X: 5, Y: 20},
+		{X: 11.67, Y: 23.335},
+		{X: 25.01, Y: 23.335},
+	}
+	for i, operation := range operations {
+		if operation.Matrix != wantMatrices[i] {
+			t.Errorf("glyph %q matrix = %+v; want %+v", operation.Text, operation.Matrix, wantMatrices[i])
+		}
+		if math.Abs(operation.Origin.X-wantOrigins[i].X) > 1e-9 ||
+			math.Abs(operation.Origin.Y-wantOrigins[i].Y) > 1e-9 {
+			t.Errorf("glyph %q origin = %+v; want %+v", operation.Text, operation.Origin, wantOrigins[i])
+		}
+	}
+	position, err := state.TextPosition()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(position.X-31.68) > 1e-9 || math.Abs(position.Y-23.335) > 1e-9 {
+		t.Fatalf("final text position = %+v; want (31.68,23.335)", position)
+	}
+	if got := state.GraphicsStateDepth(); got != 0 {
+		t.Fatalf("graphics state depth = %d; want 0", got)
+	}
+}
