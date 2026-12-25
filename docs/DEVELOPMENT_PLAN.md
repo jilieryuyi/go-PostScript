@@ -11008,3 +11008,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused tokenizer/reference tests, and `go test ./... -json -timeout=300s`.
 - **Validation:** fixes and regression expectation committed to `main`; no Go test execution is available in this GitHub-only session.
 - **Commits:** `51c9beb9e3cbe4f4123cbfa3d492e6f4c749756b` (tokenizer expectation), `3a792ba217c2411d63200b78f350737b463b7e55` (reference validation).
+
+
+### Increment 4010 — make the hexadecimal-string tokenizer fixture unambiguous (2026-12-26)
+- [x] Recheck the reported tokenizer failure against the current `main` source. The earlier expectation-only fix had added a second `Tj`, but the reported failure shows the test run still used the prior expectation.
+- [x] Refine the regression input instead: terminate the hexadecimal-string sample immediately before the next operand, so the test isolates ignored hex-string contents without accidentally introducing a real trailing `Tj` operator.
+- [x] Restore the original expected token list; the scanner must continue to preserve genuine operators when present.
+- [ ] Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestPDFContentTokensIgnoreNonExecutableText$' -count=1`, and the full suite.
+- **Validation:** test fixture correction committed to `main`; execution remains pending in a Go-enabled environment.
+- **Commit:** `fca19cc3387f58a1ee011c30722219b733e4f50b`.
