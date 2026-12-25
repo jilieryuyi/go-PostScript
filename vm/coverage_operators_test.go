@@ -1145,7 +1145,7 @@ func TestVMSaveRestoreOperators(t *testing.T) {
 		if err := operatorRestore(context); !errors.Is(err, ErrInvalidRestore) {
 			t.Fatalf("restore invalidated newer token = %v; want invalidrestore", err)
 		}
-		if err := context.OperandStack.Pop(); err != nil {
+		if _, err := context.OperandStack.Pop(); err != nil {
 			t.Fatal(err)
 		}
 		if err := context.OperandStack.Push(older); err != nil {
@@ -1166,7 +1166,7 @@ func TestVMSaveRestoreOperators(t *testing.T) {
 			t.Fatalf("restore integer = %v; want invalidrestore", err)
 		}
 		got, _ := context.OperandStack.Peek(0)
-		if got != invalid {
+		if got.Kind != invalid.Kind || got.Value != invalid.Value {
 			t.Fatalf("restore changed invalid operand: got %#v want %#v", got, invalid)
 		}
 	})
