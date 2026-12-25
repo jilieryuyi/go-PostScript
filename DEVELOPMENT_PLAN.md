@@ -1,3 +1,12 @@
+## Increment 4147 — corpus manifest and rendering VM regression guards
+
+- Extended the PostScript corpus manifest validator to recognize repository-authored integration fixtures separately from external documents and independent reference vectors.
+- Added a parser test reference and exact two-showpage assertion for the authored multi-page PS fixture.
+- Added manifest validation for render-test references and the repository-authored fixture count.
+- Added a VM regression test that verifies the standard operator registry exposes save and restore and that both are installed into systemdict during execution-context initialization.
+- The reported Dore Tree failure is inconsistent with the current source: save and restore are registered in NewStandardOperatorRegistryWithError, and renderWithPageDelivery constructs that standard registry. The new VM assertion verifies the complete registry-to-systemdict path. Re-run against the verified latest main head after pulling; do not add duplicate registrations.
+- Validation in this session: GitHub source and manifest inspected; Go tests and gofmt are not executable through the GitHub editing connection. Run focused parser, VM, and Dore Tree tests, then the full suite.
+
 ## Increment 4146 — unblock common PS/EPS save/restore prologs
 
 - Fixed the reported `undefined name: save` execution failure by registering the standard `save` and `restore` operators.

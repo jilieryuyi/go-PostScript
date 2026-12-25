@@ -1199,3 +1199,31 @@ func TestVMSaveRestoreOperators(t *testing.T) {
 		}
 	})
 }
+
+
+func TestStandardOperatorRegistryExposesSaveRestore(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	for _, name := range []string{"save", "restore"} {
+		if !registry.Has(name) {
+			t.Fatalf("standard operator registry does not expose %q", name)
+		}
+	}
+
+	context, err := NewExecutionContext(8, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.InitializeDictionaries(registry); err != nil {
+		t.Fatalf("initialize standard dictionaries: %v", err)
+	}
+	for _, name := range []string{"save", "restore"} {
+		key := object.Object{Kind: object.LiteralNameKind, Value: name}
+		value, found, err := context.DictionaryStack.Lookup(key)
+		if err != nil {
+			t.Fatalf("lookup %q: %v", name, err)
+		}
+		if !found || value.Kind != object.OperatorKind || value.Value != name {
+			t.Fatalf("systemdict lookup %q = (%#v, %v), want registered operator", name, value, found)
+		}
+	}
+}
