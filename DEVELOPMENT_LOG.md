@@ -1,3 +1,15 @@
+## 2026-12-26 — Increment 4104 verification
+
+- User reports `go test ./... -json -timeout=300s` passed after Increment 4104; marked VERIFIED.
+
+## 2026-12-26 — Increment 4105: validate PDF page-tree membership and parent links
+
+- `/Pages` must contain one `/Kids` array and one `/Count`; the array must enumerate the declared page objects exactly once and in order, and `/Count` must match.
+- Catalog `/Pages` and every page `/Parent` must reference the page-tree object.
+- Added negative cases for wrong/duplicate kids, wrong/duplicate count, and wrong parent; added a valid two-page fixture.
+- Commits: `cbe049056ebf3b579fa212befcbf4af8623c4b82`, `9e6f510a77efe691e9e6a402e66b65114ef58c36`, `392b6bbe5569ab6e72987b35aabfcf45b868919a`.
+- Validation pending: gofmt, focused PDF resource tests, and full `go test ./... -json -timeout=300s` on this revision.
+
 ## 2026-12-26 — Increment 4103 verification
 
 - User reports `go test ./... -json -timeout=300s` passed after Increment 4103; marked VERIFIED.
