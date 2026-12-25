@@ -1,3 +1,12 @@
+## Increment 4095 — isolate multi-page PDF font resource numbering
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4094.
+- Fixed a caller-state mutation in `buildVectorPagesPDF`: the serializer now clones each page's font resource map into a serialization-local page snapshot before assigning ToUnicode indirect object numbers. The subsequent font-object writer consumes the cloned maps, so caller-owned page maps are not modified.
+- Added `TestBuildVectorPagesPDFDoesNotMutateCallerFontResources`: it builds twice from the same page/resource inputs, checks deterministic bytes and unchanged caller ToUnicode object number/data, then concurrently builds 12 PDFs from the same immutable page input and compares each output.
+- Image resource slices were already copied before object-number assignment; this increment closes the corresponding font-map mutation gap. Page-local resource dictionaries and distinct per-page object allocation remain unchanged.
+- Validation: the user-reported full-suite pass predates this change. This GitHub editing environment cannot execute Go tooling; run gofmt, the focused test, `go test -race ./render -run 'TestBuildVectorPagesPDFDoesNotMutateCallerFontResources'`, and `go test ./... -json -timeout=300s`.
+- Next: inspect PDF font/image resource collection for safe cross-page deduplication opportunities while preserving page-local resource visibility, encoding snapshots, ToUnicode mappings, and paint order.
+
 ## Increment 4094 — verify concurrent reuse of legacy PDF resources
 
 - Audited the page-oriented PDF serializer, raster-page PDF adapter, and legacy single-page PDF serializer after Increment 4093. The page-oriented path allocates serializer-local page/resource snapshots; the raster adapter builds its image resources from local page data; the legacy builder is the path that accepts caller-owned font maps and image slices, and it now clones the map and slice before assigning object numbers.
