@@ -3327,3 +3327,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This covers references emitted for page trees, page contents, fonts, ToUnicode maps, graphics states, image XObjects, and soft masks without interpreting compressed stream bytes as dictionary syntax.
 - Added focused tests for resolved references, out-of-range targets, and object zero references.
 - User reports `go test ./... -json -timeout=300s` passed after Increment 3955. Increment 3956 is pending local verification.
+
+### Increment 3957 — validate PDF resource object types
+
+- Added a structural audit for the generated catalog, page tree, page/content streams, font dictionaries, ToUnicode streams, transparency graphics states, image XObjects, and grayscale soft-mask objects.
+- The audit runs after indirect-reference validation and before the xref table is emitted, ensuring allocated references resolve to objects of the expected structural kind.
+- Added focused valid/invalid object-type tests.
+- User reports `go test ./... -json -timeout=300s` passed after Increment 3956. Increment 3957 is pending local verification.
