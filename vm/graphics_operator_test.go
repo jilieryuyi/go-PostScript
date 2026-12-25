@@ -606,7 +606,7 @@ func TestGraphicsPathBBoxReturnsTightUserSpaceBounds(t *testing.T) {
 }
 
 func TestGraphicsPathBBoxRejectsEmptyPathAndSingularCTM(t *testing.T) {
-	for _,source:=range []string{"pathbbox","1 0 scale pathbbox"}{
+	for _,source:=range []string{"pathbbox","0 1 scale 1 2 moveto pathbbox"}{
 		t.Run(source,func(t *testing.T){
 			surface,err:=raster.NewSurface(8,8);if err!=nil{t.Fatal(err)}
 			state,err:=graphics.NewState(surface);if err!=nil{t.Fatal(err)}
