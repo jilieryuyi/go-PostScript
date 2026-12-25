@@ -1,3 +1,10 @@
+## Increment 4168 — make DOS EPS range regressions reach range checks
+
+- Update malformed WMF/TIFF preview and overlapping-section fixtures to recompute the valid DOS EPS checksum after mutating section fields.
+- This prevents the checksum guard from short-circuiting every malformed-range test, ensuring the assertions exercise the intended offset/length and overlap validation paths.
+- Validation: source test edits committed; gofmt and Go tests were not executable in this session. Run gofmt -w document/document_test.go, go test ./document -count=1, and go test ./... -json -timeout=300s.
+- Next: run local focused/full tests and verify external DOS EPS samples.
+
 ## Increment 4167 — lock canonical DOS EPS checksum encoding
 
 - Cross-check the DOS EPS checksum algorithm against the TeX Live epstopdf implementation: XOR the fourteen big-endian 16-bit words from bytes 0..27, and read the checksum word big-endian. Preserve 0xFFFF as the ignore sentinel.
@@ -6,7 +13,7 @@
 - Validation: GitHub source/test edits only; gofmt and Go tests have not run in this session. Run gofmt -w document/document.go document/document_test.go, go test ./document -count=1, and go test ./... -json -timeout=300s.
 - Next: validate against independently generated DOS EPS files with WMF and TIFF previews.
 
-## Increment 4166 — correct DOS EPS checksum semantics
+## Increment 4166 — SUPERSEDED: incorrect DOS EPS checksum interpretation
 
 - Correct the DOS EPS checksum to XOR each byte in header range [0, 28), rather than XORing fourteen 16-bit words.
 - Decode and encode the 16-bit checksum field as little-endian, consistent with the DOS EPS header; retain the 0xFFFF ignore sentinel.
