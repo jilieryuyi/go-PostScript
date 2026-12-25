@@ -450,9 +450,12 @@ func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	second.Fill(color.RGBA{B: 255, A: 255})
 	for y := 0; y < 2; y++ {
 		for x := 0; x < 2; x++ {
-			second.RGBA().SetRGBA(x, y, color.RGBA{B: 255, A: 255})
+			if got := color.NRGBAModel.Convert(second.RGBA().At(x, y)).(color.NRGBA).A; got != 255 {
+				t.Fatalf("opaque fixture pixel (%d,%d) alpha = %d; want 255", x, y, got)
+			}
 		}
 	}
 	pdf, err := buildRasterPagesPDF([]*raster.Surface{first, second}, 2, 2)
