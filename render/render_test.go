@@ -2338,6 +2338,34 @@ func TestRenderPDFSupportsCustomFontEncodingDifferencesAndToUnicode(t *testing.T
 }
 
 
+func TestRenderPDFPreservesMultiScalarGlyphNameFromPostScriptEncoding(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 40
+/Helvetica findfont dup /Encoding get dup 65 /f_f_i put pop
+12 scalefont setfont 5 20 moveto (A) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with multi-scalar custom glyph name: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("page count = %d; want 1", info.Pages)
+	}
+	pdf := output.String()
+	for _, fragment := range []string{
+		"/Differences [ 65 /f_f_i ]",
+		"/ToUnicode",
+		"<41> <006600660069>",
+		"<41> Tj",
+	} {
+		if !strings.Contains(pdf, fragment) {
+			t.Errorf("PDF output missing %q: %s", fragment, pdf)
+		}
+	}
+}
+
 func TestPDFTextPreservesNotdefBytesWithoutUnicodeMappings(t *testing.T) {
 	operation := graphics.TextOperation{
 		FontName: "Helvetica",
