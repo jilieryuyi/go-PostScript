@@ -135,3 +135,12 @@
 - All output backends consume the same immutable paint colors, so this extends CMYK input handling without duplicating backend conversion logic.
 - **Validation:** the user reports `go test ./... -json -timeout=300s` passed on the previous main revision. This exact increment has not been executed in a Go-enabled environment; gofmt and focused/full tests remain pending.
 - **Next:** continue the font path with accurate built-in font metrics and a backend-neutral text-run model; do not claim glyph rendering until raster/SVG/PDF output is implemented and tested.
+
+
+## Increment 3891 — extensible font dictionaries (2026-12-25)
+
+- Fixed `fontDictionary` to allocate spare capacity for custom font dictionary entries; built-in font dictionaries are no longer restricted to exactly the three engine metadata keys.
+- Fixed `scaledFontDictionary` to preserve the source dictionary capacity instead of reducing it to `source.Len()`.
+- Added `TestScaleFontResultRemainsExtensible`, complementing the existing `TestScaleFontPreservesCustomDictionaryEntries` regression.
+- **Validation:** source changes and regression tests committed to main. No Go runtime is available through the GitHub editing action, so gofmt and test execution are not claimed; user should rerun focused and full tests.
+- **Next:** inspect and improve font dictionary/FontMatrix behavior and continue actual text-show rendering support.
