@@ -910,6 +910,14 @@ func TestSetCMYKColorOperatorPreservesOperandsOnFailure(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			context, err := NewExecutionContext(8, 4, 100)
 			if err != nil { t.Fatal(err) }
+			// This table verifies operand errors with a valid graphics state.
+			// The separate RangeCheckPrecedesGraphicsStateLookup test covers
+			// error precedence when no graphics state is attached.
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 			for _, value := range test.values {
 				if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
 			}
