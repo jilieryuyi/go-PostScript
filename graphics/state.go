@@ -16,7 +16,7 @@ var (
 	ErrNoCurrentPoint = errors.New("graphics: no current point")
 	ErrInvalidNumber = errors.New("graphics: coordinates and widths must be finite")
 	ErrInvalidLineWidth = errors.New("graphics: line width must be positive")
-	ErrNilSurface = errors.New("graphics: nil raster surface"),
+	ErrNilSurface = errors.New("graphics: nil raster surface")
 	ErrGraphicsStateStackUnderflow = errors.New("graphics: graphics state stack underflow")
 )
 
