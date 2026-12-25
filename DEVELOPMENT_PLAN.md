@@ -1,4 +1,14 @@
+## Increment 4169 — reject ambiguous DSC BeginData qualifiers
+
+- Parse the optional BeginData encoding and unit qualifiers independently; reject duplicate encoding qualifiers (for example ASCII + Binary) and duplicate unit qualifiers (Bytes + Lines) rather than silently accepting the last token.
+- Preserve valid byte/line forms and the default Bytes behavior when the unit is omitted.
+- Add malformed declaration regressions for duplicate encoding and duplicate unit tokens.
+- Validation: user reports the full suite passed on the preceding main revision (Increment 4168). This increment's changes have not yet been tested; run gofmt -w document/document.go document/document_test.go, go test ./document -count=1, and go test ./... -json -timeout=300s.
+- Next: tighten DSC boundary handling with edge cases for line-count payload termination and continue real EPS corpus coverage.
+
 ## Increment 4168 — make DOS EPS range regressions reach range checks
+
+- **Validation update:** user reports `go test ./... -json -timeout=300s` passed on this revision.
 
 - Update malformed WMF/TIFF preview and overlapping-section fixtures to recompute the valid DOS EPS checksum after mutating section fields.
 - This prevents the checksum guard from short-circuiting every malformed-range test, ensuring the assertions exercise the intended offset/length and overlap validation paths.
