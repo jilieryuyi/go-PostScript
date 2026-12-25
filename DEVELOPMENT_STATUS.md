@@ -1,3 +1,10 @@
+## Increment 3962 — multi-page PNG/JPEG conversion APIs (2026-12-26)
+
+- Added `RenderPNGPages` and `RenderJPEGPages`, each returning a byte slice per PostScript page and reusing the shared `RenderPages` execution/snapshot pipeline.
+- Encoding errors include the affected one-based page number; JPEG uses the same white default background as the existing single-page API.
+- Added integration tests that decode both pages, assert red/blue page separation, verify JPEG dimensions, and reject invalid JPEG quality.
+- The user reported the full suite passed immediately before this increment. This GitHub editing environment cannot execute Go tests; validation of this increment remains pending.
+
 ## Increment 3961 — multi-scalar glyph extraction and PDF ToUnicode (2026-12-25)
 
 - Added `graphics.GlyphNameUnicodeSequence` for underscore-separated Adobe glyph names and multi-scalar `uniXXXXYYYY` names. Invalid components, malformed sequences, and surrogate code points are rejected without partial mappings.
