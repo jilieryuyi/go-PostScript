@@ -1717,3 +1717,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Status: IMPLEMENTED IN SOURCE/TESTS; RUNTIME VALIDATION PENDING.** This is conversion infrastructure only; PNG/JPEG/PDF/SVG remain TODO.
 - [x] Round positive subpixel-derived dimensions upward to one pixel and cover the boundary in the existing table-driven test.
 - **Commits:** 9f9f21f37c1d5f34fd6571fb404604b38e3a4b75, adc6a14e4c05a9acd1f8e7fca04bc1922992f295, 0963f2bf9761ebb6b65d1a1c88427e4cad519388, 39027b4d28ea646cb704c17c91a19269519d4e1b, b97bf0fdd18f107e5eab51d84f7135e89db5cdb8, 88ab1e7604092e11abe7d16f8b6abe16a85188e3, 3d93e708d146da582b6d7b4643ce6db7de430449.
+
+
+## Increment 3838 — bounded raster surface and raster encoders (2026-12-25)
+
+- [x] Repair the malformed Box/RasterSize declaration in document/document.go before extending conversion infrastructure.
+- [x] Add a zero-origin RGBA surface with a default 64-megapixel allocation budget and an explicit per-surface pixel limit.
+- [x] Add PNG encoding that preserves alpha.
+- [x] Add JPEG encoding with quality validation and explicit alpha compositing (white by default).
+- [x] Add grouped raster package tests for PNG alpha round-trip, JPEG transparency compositing, invalid dimensions, allocation limits, nil receivers/writers, and invalid quality.
+- [ ] Run gofmt, go test ./document ./raster, go test ./... -json -timeout=300s, and go vet ./... on the updated main revision.
+- [ ] Connect the raster surface to PostScript graphics operators and document execution; add EPS-to-PNG end-to-end rendering tests.
+- **Status: RASTER STORAGE/ENCODERS IMPLEMENTED; PS/EPS RENDERING PIPELINE NOT YET CONNECTED.** PNG/JPEG are encoder primitives only, not completed document converters. SVG/PDF remain TODO.
+- **Commits:** a7be3de49949a2c91296d2470719a2810335035e, 46a4b3bdd1e442bfbbfc38828dc588cc0455445c, dbaf8a0ec3b37d6544d053b3a72c310614761685.
