@@ -2,7 +2,6 @@
 package document
 
 import (
-	"bufio"
 	"bytes"
 	"encoding/binary"
 	"errors"
@@ -227,10 +226,28 @@ func (i Info) PageBounds() (Box, bool) {
 }
 
 func parseDSC(source []byte, info *Info) error {
-	scanner := bufio.NewScanner(bytes.NewReader(source))
-	scanner.Buffer(make([]byte, 4096), maxDSCLine)
-	for scanner.Scan() {
-		line := strings.TrimSuffix(scanner.Text(), "\r")
+	// DSC comments may be followed by arbitrary binary payloads. A normal
+	// line scanner would interpret payload bytes that happen to begin with
+	// "%%" as metadata, potentially corrupting page bounds or rejecting an
+	// otherwise valid EPS. Walk source offsets so BeginBinary can skip its
+	// declared byte count exactly.
+	for offset := 0; offset < len(source); {
+		lineStart := offset
+		lineEnd := bytes.IndexByte(source[offset:], '\n')
+		hasNewline := lineEnd >= 0
+		if hasNewline {
+			lineEnd += offset
+		} else {
+			lineEnd = len(source)
+		}
+		if lineEnd-lineStart > maxDSCLine {
+			return fmt.Errorf("%w: DSC line exceeds %d bytes", ErrInvalidDSC, maxDSCLine)
+		}
+		line := strings.TrimSuffix(string(source[lineStart:lineEnd]), "\r")
+		offset = lineEnd
+		if hasNewline {
+			offset++
+		}
 		if !strings.HasPrefix(line, "%%") {
 			continue
 		}
@@ -240,6 +257,12 @@ func parseDSC(source []byte, info *Info) error {
 		}
 		value = strings.TrimSpace(value)
 		switch key {
+		case "BeginBinary":
+			count, err := strconv.ParseUint(value, 10, 64)
+			if err != nil || count > uint64(len(source)-offset) {
+				return fmt.Errorf("%w: BeginBinary: invalid byte count %q", ErrInvalidDSC, value)
+			}
+			offset += int(count)
 		case "BoundingBox":
 			box, present, err := parseBox(value, false)
 			if err != nil { return fmt.Errorf("%w: BoundingBox: %v", ErrInvalidDSC, err) }
@@ -269,9 +292,6 @@ func parseDSC(source []byte, info *Info) error {
 				info.LanguageLevel = n
 			}
 		}
-	}
-	if err := scanner.Err(); err != nil {
-		return fmt.Errorf("%w: reading DSC metadata: %v", ErrInvalidDSC, err)
 	}
 	return nil
 }

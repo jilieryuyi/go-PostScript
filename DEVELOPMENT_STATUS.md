@@ -1,3 +1,10 @@
+## Increment 4161 — DSC binary data boundary handling (2026-12-26)
+
+- **Status:** IMPLEMENTED — `document.parseDSC` now skips `%%BeginBinary` payload bytes before scanning subsequent DSC metadata.
+- **Regression coverage:** embedded fake BoundingBox and invalid LanguageLevel comments are ignored; trailing metadata is still parsed; malformed and out-of-range lengths return `ErrInvalidDSC`.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed on the preceding revision. The new code has not been run locally; gofmt and focused/full tests remain pending.
+- **Next:** implement `%%BeginData` byte/line boundaries and test binary-safe parsing across real EPS files.
+
 ## Increment 4140 — post-repair lexical integrity audit (2026-12-26)
 
 - **Status:** AUDITED — scanned the complete current `render/render_test.go` after Increment 4139.
