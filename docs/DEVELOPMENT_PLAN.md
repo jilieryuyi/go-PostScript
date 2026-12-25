@@ -11379,3 +11379,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** source committed; this session did not execute Go tests. The previous full-suite pass remains user-reported and predates this diagnostic-only change.
 - **Commit:** `be7d73cade534727773652a77f500fd24fa1c33a`.
 - **Next:** add a regression that corrupts a generated page's XObject reference and asserts the diagnostic reports the exact resource mismatch; then continue PDF image soft-mask and vector geometry fidelity tests.
+
+### Increment 4126 — make PDF soft-mask validation failures actionable (2026-12-26)
+- [x] Replace opaque soft-mask reference failures with diagnostics reporting the owning image object, `/SMask` key count, expected mask object number, and whether the expected reference is present.
+- [x] Distinguish a missing/unreadable soft-mask object from an invalid mask dictionary or stream.
+- [x] Report the individual mask invariants: top-level `/Type` and `/Subtype`, image subtype, DeviceGray color space, 8-bit samples, FlateDecode filter, matching dimensions, and stream-length validation result.
+- [x] Report the invalid state where alpha samples exist but no soft-mask object is assigned.
+- [x] Preserve strict rejection and `ErrInvalidOptions` wrapping; this change improves diagnostics without accepting malformed PDF resources.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed before this increment. The current diagnostic change has not been independently tested in this session.
+- **Commit:** `969e083756d3919f0e150906d2adaea02ab6333e`.
+- **Next:** add malformed soft-mask and XObject-reference regression tests that assert diagnostic context; then validate page-local mask resources and PDF/SVG geometry against rendered outputs.
