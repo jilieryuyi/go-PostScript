@@ -231,6 +231,68 @@ showpage
 	}
 }
 
+func TestRenderSVGPagesKeepsImageResourcesPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 2 2
+2 2 8 [1 0 0 -1 0 2] <ff000080> image
+showpage
+2 2 8 [1 0 0 -1 0 2] <000080ff> image
+showpage
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with images: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+
+	const prefix = "data:image/png;base64,"
+	decoded := make([]image.Image, len(pages))
+	for index, page := range pages {
+		var document struct {
+			Images []struct {
+				Href string `xml:"href,attr"`
+			} `xml:"image"`
+		}
+		if err := xml.Unmarshal(page, &document); err != nil {
+			t.Fatalf("decode SVG page %d: %v", index, err)
+		}
+		if len(document.Images) != 1 {
+			t.Fatalf("SVG page %d image count = %d; want 1: %s", index, len(document.Images), page)
+		}
+		href := document.Images[0].Href
+		if !strings.HasPrefix(href, prefix) {
+			t.Fatalf("SVG page %d image href = %q; want embedded PNG", index, href)
+		}
+		payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, prefix))
+		if err != nil {
+			t.Fatalf("decode SVG page %d image data: %v", index, err)
+		}
+		decoded[index], err = png.Decode(bytes.NewReader(payload))
+		if err != nil {
+			t.Fatalf("decode SVG page %d embedded PNG: %v", index, err)
+		}
+		if got := decoded[index].Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+			t.Errorf("SVG page %d image size = %v; want 2x2", index, got)
+		}
+	}
+
+	wantPixels := [][]color.RGBA{
+		{{R: 255, A: 255}, {G: 0, A: 255}, {B: 0, A: 255}, {R: 128, G: 128, B: 128, A: 255}},
+		{{R: 0, A: 255}, {G: 128, A: 255}, {R: 128, G: 128, B: 128, A: 255}, {R: 255, A: 255}},
+	}
+	for pageIndex, want := range wantPixels {
+		for pixelIndex, expected := range want {
+			x, y := pixelIndex%2, pixelIndex/2
+			got := color.RGBAModel.Convert(decoded[pageIndex].At(x, y)).(color.RGBA)
+			if got != expected {
+				t.Errorf("SVG page %d embedded pixel (%d,%d) = %+v; want %+v", pageIndex, x, y, got, expected)
+			}
+		}
+	}
+}
+
 func pdfContentOperators(source string) ([]string, error) {
 	start := strings.Index(source, "stream\n")
 	if start < 0 { return nil, fmt.Errorf("PDF content stream not found") }
