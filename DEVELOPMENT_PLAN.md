@@ -3306,3 +3306,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The audit rejects reserved/out-of-range IDs, duplicate assignments, and holes in the object-number range, preventing dangling references and incomplete xref entries.
 - Extended font allocation metadata to explicitly track each ToUnicode object's assigned number and added table-driven validation tests.
 - User reports `go test ./... -json -timeout=300s` passed after Increment 3952. This increment has not yet been run locally.
+
+### Increment 3954 — verify emitted PDF object headers and xref offsets
+
+- Added a post-write audit that checks every allocated indirect object's recorded offset is present, strictly increasing, within the serialized output, and points to the matching `N 0 obj` header.
+- Run the audit before writing the xref table so missing, duplicate, reordered, or corrupted offsets fail serialization rather than producing a structurally inconsistent PDF.
+- Added focused valid/invalid offset table tests.
+- User reports `go test ./... -json -timeout=300s` passed after Increment 3953. This increment has not yet been run locally.
