@@ -1961,3 +1961,51 @@ func TestPDFCombinedFillAndDashedStrokePaintsBothPaths(t *testing.T) {
 		t.Fatalf("dashed stroke must not use a combined PDF paint operator: %s", got)
 	}
 }
+
+
+func TestSVGCombinedFillAndStrokeUsesIndependentColorsAndFillRule(t *testing.T) {
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 8, Y: 1}, {X: 8, Y: 8}}, Closed: true}},
+		Fill: true, Stroke: true, FillRule: graphics.ClipEvenOdd,
+		FillColor: color.RGBA{R: 255, A: 255},
+		StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 2, LineCap: 1, LineJoin: 2,
+	}
+	var output strings.Builder
+	if err := writeSVGPaintOperation(&output, operation, 3); err != nil { t.Fatal(err) }
+	got := output.String()
+	if strings.Count(got, "<path ") != 2 {
+		t.Fatalf("combined SVG paint should emit separate fill and stroke paths: %s", got)
+	}
+	for _, fragment := range []string{
+		"fill=\"#ff0000\"", "fill-rule=\"evenodd\"",
+		"stroke=\"none\"", "fill=\"none\"",
+		"stroke=\"#0000ff\"", "stroke-width=\"2.000000\"",
+		"stroke-linecap=\"round\"", "stroke-linejoin=\"bevel\"",
+	} {
+		if !strings.Contains(got, fragment) {
+			t.Errorf("combined SVG paint missing %q: %s", fragment, got)
+		}
+	}
+}
+
+func TestSVGCombinedFillAndDashedStrokeKeepsOriginalFillGeometry(t *testing.T) {
+	original := []graphics.Point{{X: 1, Y: 1}, {X: 9, Y: 1}}
+	operation := graphics.PaintOperation{
+		Path: []graphics.Subpath{{Points: original}},
+		Fill: true, Stroke: true, FillRule: graphics.ClipNonZero,
+		FillColor: color.RGBA{R: 255, A: 255},
+		StrokeColor: color.RGBA{B: 255, A: 255},
+		LineWidth: 1, DashArray: []float64{2, 1}, StrokeCTM: graphics.Identity(),
+	}
+	var output strings.Builder
+	if err := writeSVGPaintOperation(&output, operation, 4); err != nil { t.Fatal(err) }
+	got := output.String()
+	fillPath := "<path d=\"M 1.000000 1.000000 L 9.000000 1.000000\""
+	if !strings.Contains(got, fillPath) {
+		t.Fatalf("dashed stroke changed the original fill geometry: %s", got)
+	}
+	if strings.Count(got, "<path ") != 2 || !strings.Contains(got, "stroke=\"#0000ff\"") {
+		t.Fatalf("combined dashed SVG paint did not emit a separate stroke path: %s", got)
+	}
+}
