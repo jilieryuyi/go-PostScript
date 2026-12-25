@@ -2656,23 +2656,20 @@ func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
 		t.Fatalf("RenderPDF: %v", err)
 	}
 	pdfText := pdfOutput.String()
-	if !strings.Contains(pdfText, "/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB") ||
+	if !strings.Contains(pdfText, "/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray") ||
 		!strings.Contains(pdfText, "/Im1 Do") {
-		t.Fatalf("PDF grayscale image is missing its painted DeviceRGB XObject: %s", pdfText)
+		t.Fatalf("PDF grayscale image is missing its painted DeviceGray XObject: %s", pdfText)
 	}
-	grayRGBStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
-	if len(grayRGBStreams) != 1 {
-		t.Fatalf("PDF grayscale image RGB streams = %d; want 1", len(grayRGBStreams))
+	grayStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
+	if len(grayStreams) != 1 {
+		t.Fatalf("PDF DeviceGray image streams = %d; want 1", len(grayStreams))
 	}
-	wantGrayRGB := []byte{
-		10, 10, 10, 80, 80, 80,
-		160, 160, 160, 240, 240, 240,
+	wantGray := []byte{10, 80, 160, 240}
+	if !bytes.Equal(grayStreams[0], wantGray) {
+		t.Fatalf("PDF DeviceGray samples = %v; want %v", grayStreams[0], wantGray)
 	}
-	if !bytes.Equal(grayRGBStreams[0], wantGrayRGB) {
-		t.Fatalf("PDF grayscale-expanded RGB samples = %v; want %v", grayRGBStreams[0], wantGrayRGB)
-	}
-	if strings.Contains(pdfText, "/ColorSpace /DeviceGray") {
-		t.Fatalf("opaque PostScript image unexpectedly emitted a DeviceGray/soft-mask resource: %s", pdfText)
+	if strings.Contains(pdfText, "/SMask ") {
+		t.Fatalf("opaque PostScript image unexpectedly emitted a soft-mask resource: %s", pdfText)
 	}
 	var matrices [][6]float64
 	for _, line := range strings.Split(pdfOutput.String(), "\n") {
