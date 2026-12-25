@@ -1662,3 +1662,7 @@ The initial inventory note overstated the object package production-file count. 
 - Added explicit line/cubic segment records to graphics subpaths while retaining flattened points for raster fill/stroke.
 - SVG/PDF now serialize native cubic operators (`C` / `c`) instead of approximating curves as vector line commands. Legacy point-only subpaths retain their line fallback.
 - Added focused assertions in graphics and render tests. Exact-HEAD gofmt, Go tests, and independent PDF/SVG rendering validation have not been run in this GitHub-only session.
+
+## Increment 3857 — repeated curveto test failure follow-up
+- The user again reported the old `curve without current point = <nil>` failure. The current `main` test source already contained the correct fresh-state check, so the assertion was split into its own test with an explicit initial `current == -1` precondition. The consecutive-curve test now tests only valid successive curves and non-finite input.
+- New exact-HEAD validation is pending; if the old line still appears, verify the local checkout is updated to the latest `main` commit before diagnosing production behavior.
