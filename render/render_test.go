@@ -363,13 +363,22 @@ func TestRenderPDFCreatesMultiplePageTreeEntriesForShowPage(t *testing.T) {
 	for _, fragment := range []string{
 		"/Type /Pages /Kids [ 3 0 R 5 0 R ] /Count 2",
 		"/Type /Page /Parent 2 0 R",
-		"/Im1 Do",
-		"/Im2 Do",
-		"/Subtype /Image /Width 8 /Height 8",
+		"1.000000 0.000000 0.000000 rg",
+		"0.000000 0.000000 1.000000 rg",
+		" f\n",
 	} {
 		if !strings.Contains(pdf, fragment) {
 			t.Errorf("multi-page PDF missing %q", fragment)
 		}
+	}
+	if strings.Contains(pdf, "/Subtype /Image") {
+		t.Fatal("vector-only multi-page PDF unexpectedly contains raster image XObjects")
+	}
+	if got := strings.Count(pdf, "1.000000 0.000000 0.000000 rg"); got != 1 {
+		t.Fatalf("red vector paint commands = %d; want 1 (page events must not leak across showpage)", got)
+	}
+	if got := strings.Count(pdf, "0.000000 0.000000 1.000000 rg"); got != 1 {
+		t.Fatalf("blue vector paint commands = %d; want 1 (page events must not leak across showpage)", got)
 	}
 	if got := strings.Count(pdf, "/Type /Page /Parent 2 0 R"); got != 2 {
 		t.Fatalf("PDF page objects = %d; want 2", got)
@@ -418,7 +427,7 @@ func TestRenderPDFMultipageXrefOffsetsPointToObjects(t *testing.T) {
 	if _, err := fmt.Sscanf(lines[1], "%d %d", &firstObject, &objectCount); err != nil {
 		t.Fatalf("parse xref subsection: %v", err)
 	}
-	if firstObject != 0 || objectCount < 8 {
+	if firstObject != 0 || objectCount < 7 {
 		t.Fatalf("xref subsection = %d %d; want object zero and all page/resource objects", firstObject, objectCount)
 	}
 	if len(lines) < objectCount+2 {
