@@ -1315,7 +1315,7 @@ func TestColorImageOperatorSupportsPackedRGBBitDepths(t *testing.T) {
 		},
 		{
 			name: "four-bit-intermediate-samples",
-			width: 2, height: 1, bits: 4, data: "800400",
+			width: 2, height: 1, bits: 4, data: "804000",
 			want: []color.RGBA{{R: 136, A: 255}, {G: 68, A: 255}},
 		},
 		{
