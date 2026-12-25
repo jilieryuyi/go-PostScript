@@ -1,3 +1,11 @@
+## Increment 3977 — remove stale glyphCode reference (2026-12-26)
+
+- User reported a package compile failure: `graphics/font.go:254:130: undefined: glyphCode` in `Font.StringWidth`.
+- Root cause: after the glyph-name-aware advance refactor, the function retained a second obsolete `advanceForGlyph <= 0` error branch that referenced the former `glyphCode` local. The preceding branch already performs the same validation and reports the relevant glyph context.
+- Removed the unreachable duplicate branch; kept the current glyph-name-aware error check intact.
+- Commit: `dbb9d7ef053d82c6070e08bf63d416c7da55401e`.
+- **Validation pending:** no Go compiler/test runner is exposed through the repository integration. The reported package error predates this commit; focused and full tests still need to run on the new HEAD.
+
 ## Increment 3976 — correct accented BMP metric expectation (2026-12-26)
 
 - User reported one failing test on the prior HEAD: `TestShowUsesUnicodeFallbackForCustomGlyphNames/accented_BMP_glyph`, actual width 6.67 versus expected 5.56.
