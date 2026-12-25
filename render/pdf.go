@@ -791,6 +791,96 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	if err != nil || !containsPDFTokens(pageTree, []byte("/Type /Pages")) {
 		return ErrInvalidOptions
 	}
+	parseResourceDictionary := func(pageBody []byte, category string) (map[string]int, error) {
+		key := []byte("/" + category)
+		if countPDFTokens(pageBody, key) != 1 {
+			return nil, ErrInvalidOptions
+		}
+		keyIndex := bytes.Index(pageBody, key)
+		if keyIndex < 0 || !isPDFSyntaxPosition(pageBody, keyIndex) {
+			return nil, ErrInvalidOptions
+		}
+		index := keyIndex + len(key)
+		for index < len(pageBody) && (pageBody[index] == ' ' || pageBody[index] == '\t' || pageBody[index] == '\r' || pageBody[index] == '\n') {
+			index++
+		}
+		if index+2 > len(pageBody) || !bytes.Equal(pageBody[index:index+2], []byte("<<")) {
+			return nil, ErrInvalidOptions
+		}
+		start := index + 2
+		depth := 1
+		for index = start; index < len(pageBody); {
+			switch pageBody[index] {
+			case '%':
+				for index < len(pageBody) && pageBody[index] != '\n' && pageBody[index] != '\r' {
+					index++
+				}
+			case '(':
+				stringDepth := 1
+				index++
+				for index < len(pageBody) && stringDepth > 0 {
+					switch pageBody[index] {
+					case '\\':
+						index += 2
+					case '(':
+						stringDepth++
+						index++
+					case ')':
+						stringDepth--
+						index++
+					default:
+						index++
+					}
+				}
+			case '<':
+				if index+1 < len(pageBody) && pageBody[index+1] == '<' {
+					depth++
+					index += 2
+				} else {
+					index++
+					for index < len(pageBody) && pageBody[index] != '>' {
+						index++
+					}
+					if index < len(pageBody) {
+						index++
+					}
+				}
+			case '>':
+				if index+1 < len(pageBody) && pageBody[index+1] == '>' {
+					depth--
+					if depth == 0 {
+						fields := strings.Fields(string(pageBody[start:index]))
+						if len(fields)%4 != 0 {
+							return nil, ErrInvalidOptions
+						}
+						entries := make(map[string]int, len(fields)/4)
+						for field := 0; field < len(fields); field += 4 {
+							name := fields[field]
+						if len(name) < 2 || name[0] != '/' || !validPDFImageResourceName(name[1:]) ||
+							fields[field+2] != "0" || fields[field+3] != "R" {
+								return nil, ErrInvalidOptions
+							}
+						objectNumber, parseErr := strconv.Atoi(fields[field+1])
+						if parseErr != nil || objectNumber <= 0 {
+							return nil, ErrInvalidOptions
+						}
+						if _, exists := entries[name[1:]]; exists {
+							return nil, ErrInvalidOptions
+						}
+						entries[name[1:]] = objectNumber
+					}
+						return entries, nil
+					}
+					index += 2
+				} else {
+					index++
+				}
+			default:
+				index++
+			}
+		}
+		return nil, ErrInvalidOptions
+	}
 	for _, page := range resources {
 		fontNames := make(map[string]struct{}, len(page.fonts))
 		for _, font := range page.fonts {
@@ -829,18 +919,30 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			!containsPDFTokens(body, []byte(fmt.Sprintf("/Contents %d 0 R", page.contentObject))) {
 			return ErrInvalidOptions
 		}
+		fontEntries, err := parseResourceDictionary(body, "Font")
+		if err != nil || len(fontEntries) != len(page.fonts) {
+			return ErrInvalidOptions
+		}
 		for _, font := range page.fonts {
-			if !containsPDFTokens(body, []byte(fmt.Sprintf("/%s %d 0 R", font.name, font.object))) {
+			if fontEntries[font.name] != font.object {
 				return ErrInvalidOptions
 			}
+		}
+		alphaEntries, err := parseResourceDictionary(body, "ExtGState")
+		if err != nil && len(page.alphas) != 0 || len(alphaEntries) != len(page.alphas) {
+			return ErrInvalidOptions
 		}
 		for _, alpha := range page.alphas {
-			if !containsPDFTokens(body, []byte(fmt.Sprintf("/GS%03d %d 0 R", alpha.value, alpha.object))) {
+			if alphaEntries[fmt.Sprintf("GS%03d", alpha.value)] != alpha.object {
 				return ErrInvalidOptions
 			}
 		}
+		imageEntries, err := parseResourceDictionary(body, "XObject")
+		if err != nil && len(page.images) != 0 || len(imageEntries) != len(page.images) {
+			return ErrInvalidOptions
+		}
 		for _, image := range page.images {
-			if !containsPDFTokens(body, []byte(fmt.Sprintf("/%s %d 0 R", image.Name, image.ObjectNumber))) {
+			if imageEntries[image.Name] != image.ObjectNumber {
 				return ErrInvalidOptions
 			}
 		}
