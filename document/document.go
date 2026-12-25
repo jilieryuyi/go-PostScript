@@ -61,10 +61,21 @@ func (b Box) Height() float64 { return b.URY - b.LLY }
 
 // Info contains the input classification and the DSC fields needed to set up
 // a page before interpreting its PostScript program.
+// Page describes DSC metadata associated with one %%Page section.
+// Page-local bounds are optional; callers should fall back to document bounds
+// when neither page box is present.
+type Page struct {
+	Label string
+	Ordinal int
+	BoundingBox *Box
+	HiResBoundingBox *Box
+}
+
 type Info struct {
 	Format Format
 	BoundingBox *Box
 	HiResBoundingBox *Box
+	PageDetails []Page
 	Pages int
 	PageOrder string
 	Title string
@@ -286,6 +297,7 @@ func dscLineBounds(source []byte, start int) (lineEnd, next int) {
 }
 
 func parseDSC(source []byte, info *Info) error {
+	currentPage := -1
 	// DSC comments may be followed by arbitrary binary payloads. A normal
 	// line scanner would interpret payload bytes that happen to begin with
 	// "%%" as metadata, potentially corrupting page bounds or rejecting an
@@ -308,6 +320,34 @@ func parseDSC(source []byte, info *Info) error {
 		}
 		value = strings.TrimSpace(value)
 		switch key {
+		case "Page":
+			fields := strings.Fields(value)
+			if len(fields) < 2 {
+				return fmt.Errorf("%w: Page: expected a label and ordinal, got %q", ErrInvalidDSC, value)
+			}
+			ordinal, err := strconv.Atoi(fields[len(fields)-1])
+			if err != nil || ordinal < 1 {
+				return fmt.Errorf("%w: Page: invalid ordinal in %q", ErrInvalidDSC, value)
+			}
+			label := strings.Join(fields[:len(fields)-1], " ")
+			info.PageDetails = append(info.PageDetails, Page{Label: label, Ordinal: ordinal})
+			currentPage = len(info.PageDetails) - 1
+		case "PageBoundingBox":
+			box, present, err := parseBox(value, false)
+			if err != nil {
+				return fmt.Errorf("%w: PageBoundingBox: %v", ErrInvalidDSC, err)
+			}
+			if present && currentPage >= 0 && info.PageDetails[currentPage].BoundingBox == nil {
+				info.PageDetails[currentPage].BoundingBox = &box
+			}
+		case "PageHiResBoundingBox":
+			box, present, err := parseBox(value, true)
+			if err != nil {
+				return fmt.Errorf("%w: PageHiResBoundingBox: %v", ErrInvalidDSC, err)
+			}
+			if present && currentPage >= 0 && info.PageDetails[currentPage].HiResBoundingBox == nil {
+				info.PageDetails[currentPage].HiResBoundingBox = &box
+			}
 		case "BeginBinary":
 			count, err := strconv.ParseUint(value, 10, 64)
 			if err != nil || count > uint64(len(source)-offset) {
@@ -388,6 +428,9 @@ func parseDSC(source []byte, info *Info) error {
 				info.LanguageLevel = n
 			}
 		}
+	}
+	if info.Pages == 0 && len(info.PageDetails) > 0 {
+		info.Pages = len(info.PageDetails)
 	}
 	return nil
 }
