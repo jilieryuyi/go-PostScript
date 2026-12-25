@@ -311,3 +311,32 @@ func TestGraphicsSetDashOperator(t *testing.T) {
 		})
 	}
 }
+
+
+func TestGraphicsScaleOperatorConcatenatesCTM(t *testing.T) {
+	surface, err := raster.NewSurface(16, 16)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	registry := NewStandardOperatorRegistry()
+	if !registry.Has("scale") { t.Fatal("standard registry missing scale") }
+	for _, value := range []object.Object{
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.IntegerKind, Value: int64(3)},
+	} { if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) } }
+	if err := registry.Execute("scale", context); err != nil { t.Fatal(err) }
+	if got := state.CTM(); got != (graphics.Matrix{A: 2, D: 3}) {
+		t.Fatalf("CTM after scale = %+v; want diagonal scale 2x3", got)
+	}
+	if got := context.OperandStack.Len(); got != 0 { t.Fatalf("scale left %d operands; want 0", got) }
+
+	_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: object.NewString([]byte("bad"))})
+	_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+	if err := registry.Execute("scale", context); !errors.Is(err, ErrTypeCheck) {
+		t.Fatalf("scale type error = %v; want typecheck", err)
+	}
+	if got := context.OperandStack.Len(); got != 2 { t.Fatalf("failed scale consumed operands: %d; want 2", got) }
+}

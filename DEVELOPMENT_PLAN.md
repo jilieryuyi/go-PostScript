@@ -68,6 +68,16 @@ The product owner's latest directive makes practical PS/EPS rendering and conver
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user reports the full suite passed on the immediately preceding revision (HEAD `b403a04`), which includes Increment 3869 but predates Increment 3870.
 - **Known limitation:** full PLRM stroke edge behavior, non-default miter-limit operator support, and dash patterns remain incomplete.
 
+
+## Increment 3875 — SVG dash-run boundaries and CTM scale operator
+
+- [x] Fix SVG path serialization so adjacent explicit dash runs retain separate move-command boundaries in serialized path data.
+- [x] Register the PostScript `scale` operator and concatenate its finite numeric x/y factors with the current CTM.
+- [x] Add a grouped VM test for nonuniform scaling, registry presence, operand consumption, and type-error preservation.
+- [ ] Run gofmt, focused VM/render tests, and the full `go test ./... -json -timeout=300s` suite on this exact revision.
+- **Status: SOURCE FIXES AND REGRESSION TEST ADDED / RUNTIME VALIDATION PENDING.** No test pass is claimed until the updated revision is executed.
+- **Conversion impact:** improves SVG vector dash serialization and enables common transformed PS/EPS content that uses `scale`; output-format support remains PARTIAL overall.
+
 ## Historical record policy
 
 The increments below preserve decisions made at their original dates. Older entries that describe language-conformance-first scope are historical records and are superseded by the authoritative product priority at the top of this file and Increment 3830. Historical completion claims remain evidence only for the work actually performed at that time; they do not establish current LanguageLevel conformance.

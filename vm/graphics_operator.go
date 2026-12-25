@@ -14,6 +14,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		fn OperatorFunc
 	}{
 		{"gsave", operatorGSave},
+		{"scale", operatorScale},
 		{"grestore", operatorGRestore},
 		{"showpage", operatorShowPage},
 		{"newpath", operatorNewPath},
@@ -47,6 +48,35 @@ func graphicsState(context *ExecutionContext, operator string) (*graphics.State,
 		return nil, fmt.Errorf("vm: %s requires an attached graphics state", operator)
 	}
 	return context.GraphicsState, nil
+}
+
+// operatorScale concatenates a PostScript scaling transform onto the current CTM.
+func operatorScale(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: scale requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 2 {
+		return ErrStackUnderflow
+	}
+	xObject, _ := stack.Peek(1)
+	yObject, _ := stack.Peek(0)
+	x, xOK := numeric(xObject)
+	y, yOK := numeric(yObject)
+	if !xOK || !yOK {
+		return postScriptLanguageError(ErrTypeCheck, "vm: scale requires two finite numeric operands")
+	}
+	state, err := graphicsState(context, "scale")
+	if err != nil {
+		return err
+	}
+	current := state.CTM()
+	scaling := graphics.Matrix{A: x, D: y}
+	if err := state.SetCTM(current.Multiply(scaling)); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: scale: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-2]
+	return nil
 }
 
 func operatorNewPath(context *ExecutionContext) error {
