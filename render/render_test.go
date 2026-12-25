@@ -3953,11 +3953,17 @@ dup 12 scalefont setfont
 		t.Fatalf("RenderPDF across repeated setfont calls: %v", err)
 	}
 	pdf := pdfOutput.String()
+	if got := strings.Count(pdf, "/Type /Font"); got != 2 {
+		t.Fatalf("PDF font resource count = %d; want two distinct resources for different Encoding snapshots: %s", got, pdf)
+	}
 	if !strings.Contains(pdf, "/Differences [ 65 /Aacute ]") || !strings.Contains(pdf, "/Differences [ 65 /Aring ]") {
 		t.Fatalf("PDF did not preserve both font Encoding snapshots: %s", pdf)
 	}
 	if !strings.Contains(pdf, "<41> <00C1>") || !strings.Contains(pdf, "<41> <00C5>") {
 		t.Fatalf("PDF ToUnicode maps do not preserve both setfont snapshots: %s", pdf)
+	}
+	if got := strings.Count(pdf, "/ToUnicode "); got != 2 {
+		t.Fatalf("PDF ToUnicode resource count = %d; want one independent CMap per Encoding snapshot: %s", got, pdf)
 	}
 }
 
