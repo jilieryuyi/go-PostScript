@@ -722,14 +722,23 @@ showpage
 			Images []struct {
 				Href string `xml:"href,attr"`
 			} `xml:"image"`
+			Groups []struct {
+				Images []struct {
+					Href string `xml:"href,attr"`
+				} `xml:"image"`
+			} `xml:"g"`
 		}
 		if err := xml.Unmarshal(page, &document); err != nil {
 			t.Fatalf("decode SVG page %d: %v", index, err)
 		}
-		if len(document.Images) != 1 {
-			t.Fatalf("SVG page %d image count = %d; want 1: %s", index, len(document.Images), page)
+		images := document.Images
+		for _, group := range document.Groups {
+			images = append(images, group.Images...)
 		}
-		href := document.Images[0].Href
+		if len(images) != 1 {
+			t.Fatalf("SVG page %d image count = %d; want 1: %s", index, len(images), page)
+		}
+		href := images[0].Href
 		if !strings.HasPrefix(href, prefix) {
 			t.Fatalf("SVG page %d image href = %q; want embedded PNG", index, href)
 		}
@@ -1852,6 +1861,17 @@ func TestBuildPDFXrefOffsetsPointToObjects(t *testing.T) {
 	var offset int
 	if _, err := fmt.Sscanf(string(pdf[start:]), "startxref\n%d", &offset); err != nil { t.Fatal(err) }
 	if offset < 0 || offset >= len(pdf) || !bytes.HasPrefix(pdf[offset:], []byte("xref\n")) { t.Fatalf("startxref offset %d does not point to xref", offset) }
+}
+
+func TestPDFFormatMatrixNumberCanonicalizesZero(t *testing.T) {
+	for _, value := range []float64{0, math.Copysign(0, -1)} {
+		if got := pdfFormatMatrixNumber(value); got != "0" {
+			t.Errorf("pdfFormatMatrixNumber(%v) = %q; want canonical zero", value, got)
+		}
+	}
+	if got := pdfFormatMatrixNumber(0.5); got != "0.500000" {
+		t.Errorf("pdfFormatMatrixNumber(0.5) = %q; want 0.500000", got)
+	}
 }
 
 func TestRenderPDFTransformsStrokeWidthWithNonUniformPageScale(t *testing.T) {
