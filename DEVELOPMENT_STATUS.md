@@ -1,3 +1,10 @@
+## Increment 3966 — Adobe uni glyph names with UTF-16 pairs (2026-12-26)
+
+- Fixed `graphics.GlyphNameUnicodeSequence`: Adobe `uniXXXX...` names now decode UTF-16 code units and combine valid surrogate pairs into supplementary Unicode scalars.
+- Isolated high/low surrogates, reversed pairs, and mismatched pairs remain rejected.
+- Added cases for `uniD83DDE00`, a mixed supplementary/BMP sequence, underscore composition, and malformed surrogate names.
+- User reports `go test ./... -json -timeout=300s` passed immediately before this increment; tests after these edits have not been executed in this editing session.
+
 ## Increment 3965 — SVG Core 14 font style attributes (2026-12-26)
 
 - SVG text now separates Core 14 family names from face styling: e.g. Helvetica-BoldOblique becomes `font-family="Helvetica" font-weight="bold" font-style="oblique"`; Times-Italic becomes Times with italic style.
