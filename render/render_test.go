@@ -5552,8 +5552,8 @@ func TestPDFReusesIdenticalImageResourcesWithinPage(t *testing.T) {
 	if err != nil {
 		t.Fatalf("build PDF with deduplicated image resources: %v", err)
 	}
-	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 2 {
-		t.Fatalf("PDF image XObject count = %d; want 2", got)
+	if got := bytes.Count(pdf, []byte("/Subtype /Image")); got != 4 {
+		t.Fatalf("PDF image and soft-mask XObject count = %d; want 4", got)
 	}
 	if got := bytes.Count(pdf, []byte("/SMask ")); got != 2 {
 		t.Fatalf("PDF soft-mask references = %d; want 2 (one per unique partial-alpha image)", got)
