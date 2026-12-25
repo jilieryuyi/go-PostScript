@@ -391,10 +391,16 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			return ErrInvalidOptions
 		}
 		remainder := body[payloadEnd:]
-		if bytes.HasPrefix(remainder, []byte("\r\nendstream")) {
+		if bytes.HasPrefix(remainder, []byte("\r\nendstream")) ||
+			bytes.HasPrefix(remainder, []byte("\nendstream")) {
 			return nil
 		}
-		if bytes.HasPrefix(remainder, []byte("\nendstream")) {
+		// The raster-page writer emits content that already ends in an EOL
+		// and places endstream directly at /Length. Accept that representation
+		// only when the declared payload itself supplies the required EOL.
+		if declared > 0 && len(remainder) >= len("endstream") &&
+			bytes.HasPrefix(remainder, []byte("endstream")) &&
+			(payloadEnd > streamStart && (body[payloadEnd-1] == '\n' || body[payloadEnd-1] == '\r')) {
 			return nil
 		}
 		return ErrInvalidOptions
