@@ -2246,19 +2246,29 @@ func TestBuildVectorPagesPDFKeepsImageAndSoftMaskResourcesPageLocal(t *testing.T
 
 
 func TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal(t *testing.T) {
-	firstCMap := []byte("begincmap\n% first-page-map\nendcmap")
-	secondCMap := []byte("begincmap\n% second-page-map\nendcmap")
+	firstCMap := pdfToUnicodeCMap(map[byte]rune{65: 'Á'})
+	secondCMap := pdfToUnicodeCMap(map[byte]rune{65: 'Å'})
+	firstEncoding, secondEncoding := [256]string{}, [256]string{}
+	for code := 0; code < 256; code++ {
+		name, ok := graphics.StandardEncodingGlyphName(byte(code))
+		if !ok {
+			name = ".notdef"
+		}
+		firstEncoding[code], secondEncoding[code] = name, name
+	}
+	firstEncoding[65] = "Aacute"
+	secondEncoding[65] = "Aring"
 	pages := []pdfVectorPage{
 		{
 			content: []byte("/F1 12 Tf\n"),
 			fonts: map[string]pdfFontResource{
-				"F1": {BaseFont: "Helvetica", ToUnicode: firstCMap},
+				"F1": {BaseFont: "Helvetica", Encoding: firstEncoding, EncodingSet: true, ToUnicode: firstCMap},
 			},
 		},
 		{
 			content: []byte("/F1 12 Tf\n"),
 			fonts: map[string]pdfFontResource{
-				"F1": {BaseFont: "Courier", ToUnicode: secondCMap},
+				"F1": {BaseFont: "Courier", Encoding: secondEncoding, EncodingSet: true, ToUnicode: secondCMap},
 			},
 		},
 	}
@@ -2321,6 +2331,12 @@ func TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal(t *testing.T
 	if !strings.Contains(secondFontBody, "/BaseFont /Courier") {
 		t.Fatalf("second page font object %d is not Courier: %s", secondFont, secondFontBody)
 	}
+	if !strings.Contains(firstFontBody, "/Differences [ 65 /Aacute ]") {
+		t.Fatalf("first page font encoding does not preserve Aacute difference: %s", firstFontBody)
+	}
+	if !strings.Contains(secondFontBody, "/Differences [ 65 /Aring ]") {
+		t.Fatalf("second page font encoding does not preserve Aring difference: %s", secondFontBody)
+	}
 	firstCMapObject := toUnicodeReference(firstFont)
 	secondCMapObject := toUnicodeReference(secondFont)
 	if firstCMapObject == secondCMapObject {
@@ -2337,5 +2353,11 @@ func TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal(t *testing.T
 	}
 	if strings.Contains(firstCMapBody, string(secondCMap)) || strings.Contains(secondCMapBody, string(firstCMap)) {
 		t.Fatal("page-local ToUnicode streams contain the other page's CMap")
+	}
+	if !strings.Contains(firstCMapBody, "<41> <00C1>") {
+		t.Fatalf("first page CMap does not map code 0x41 to U+00C1: %s", firstCMapBody)
+	}
+	if !strings.Contains(secondCMapBody, "<41> <00C5>") {
+		t.Fatalf("second page CMap does not map code 0x41 to U+00C5: %s", secondCMapBody)
 	}
 }
