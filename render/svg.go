@@ -394,8 +394,7 @@ func svgTextRuns(operation graphics.TextOperation) ([]svgTextRun, bool) {
 		}
 		if len(sequence) > 1 {
 			flushOrdinary()
-			text := string(sequence)
-			runs = append(runs, svgTextRun{text: text, origin: position})
+			runs = append(runs, svgTextRun{text: string(sequence), origin: position})
 		} else {
 			ordinary.WriteRune(sequence[0])
 		}
@@ -404,7 +403,7 @@ func svgTextRuns(operation graphics.TextOperation) ([]svgTextRun, bool) {
 		if !finite(position.X, position.Y) {
 			return nil, false
 		}
-		if ordinary.Len() > 0 && len(sequence) > 1 {
+		if len(sequence) > 1 {
 			ordinaryOrigin = position
 		}
 	}
