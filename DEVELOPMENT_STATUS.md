@@ -1,3 +1,12 @@
+## Increment 4036 — near-singular shear and singular fallback coverage (2026-12-26)
+
+- Extended the CTM dash-metric investigation beyond diagonal anisotropic scaling.
+- Added `TestDashMetricPreservesNearSingularShearedCTM`: a finite, invertible shear with a normalized determinant of only a few machine ULPs must still recover a unit user-space vector. This directly exercises cancellation in the inverse-matrix numerator and the former determinant epsilon boundary.
+- Added `TestDashMetricFallsBackForExactlySingularCTM`: an exactly singular matrix remains invalid and retains the existing device-space length fallback.
+- No production change in this increment; it locks down both sides of the Increment 4035 determinant policy.
+- Test commits: `27beb0881fcbfa2fdfd010e8acf19065b64c36fd` and `86c890792b60de3aff9a11a316f37823e95ec2d9`.
+- Validation pending for Increments 4034–4036. Run gofmt, focused near-singular/singular/anisotropic and cubic-scale tests, then the full suite on latest main. No test execution is claimed here.
+
 ## Increment 4035 — preserve highly anisotropic invertible CTMs for dash metrics (2026-12-26)
 
 - Continued inspection of the inverse-CTM metric used for user-space dash lengths. The normalized determinant was rejected whenever its magnitude was at most 1e-15, even when it was finite and nonzero.
