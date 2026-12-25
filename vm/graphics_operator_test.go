@@ -1504,6 +1504,59 @@ func TestColorImageOperatorSupportsProcedureDataSource(t *testing.T) {
 	}
 }
 
+func TestColorImageOperatorSupportsPlanarMultiSources(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		width, height int
+		want []color.RGBA
+	}{
+		{
+			name: "three procedure sources",
+			source: "2 1 8 [1 0 0 1 0 0] { <ff00> } { <00ff> } { <0000> } true 3 colorimage",
+			width: 2, height: 1,
+			want: []color.RGBA{{R:255,A:255},{G:255,A:255}},
+		},
+		{
+			name: "mixed strings and procedures",
+			source: "2 1 8 [1 0 0 1 0 0] <ff00> { <ff00> } <0000> true 3 colorimage",
+			width: 2, height: 1,
+			want: []color.RGBA{{R:255,G:255,A:255}},
+		},
+		{
+			name: "packed four-bit components with row alignment",
+			source: "2 2 4 [1 0 0 1 0 0] { <f0 0f> } { <0f f0> } { <00 ff> } true 3 colorimage",
+			width: 2, height: 2,
+			want: []color.RGBA{{R:255,A:255},{G:255,B:255,A:255},{R:255,B:255,A:255},{G:255,A:255}},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(test.width, test.height)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(64, 16, 512)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			for i, want := range test.want {
+				x, y := i%test.width, i/test.width
+				if got := surface.RGBA().RGBAAt(x,y); got != want {
+					t.Fatalf("pixel (%d,%d) = %+v; want %+v",x,y,got,want)
+				}
+			}
+			if context.OperandStack.Len()!=0 { t.Fatalf("operand stack depth = %d; want 0",context.OperandStack.Len()) }
+		})
+	}
+}
+
 func TestColorImageOperatorRendersRGBAndRejectsUnsupportedModesAtomically(t *testing.T) {
 	surface, err := raster.NewSurface(3, 1)
 	if err != nil {
