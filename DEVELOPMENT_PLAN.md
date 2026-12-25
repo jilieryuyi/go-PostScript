@@ -1,3 +1,11 @@
+## Increment 3942 — PDF combined fill-and-stroke paint support
+
+- User reports `go test ./... -json -timeout=300s` passed on the previously committed PDF test-fix HEAD. This validates the two earlier PDF regression-test corrections before this increment.
+- Extend the PDF vector backend to serialize a paint event with both fill and stroke instead of rejecting it. Emit both independent fill/stroke colors and line style; use PDF `B`/`B*` when an undashed path can be painted in one operation.
+- For dashed combined paints, fill the original path and then stroke the dashed geometry separately, preserving the renderer's existing dash-path semantics and paint order.
+- Add focused backend tests for nonzero/even-odd rules, independent colors, line parameters, and dashed combined painting.
+- Runtime validation of this new increment is pending; the user-reported passing run predates these changes.
+
 ## Increment 3941 — PDF regression assertion and alpha fixture hardening
 
 - Updated the multi-page vector PDF test to assert the PDF fill operator token `f\\n` without requiring an unrelated leading space. The serializer correctly emits newline-delimited PDF operators after the path construction command.
