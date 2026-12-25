@@ -1,3 +1,17 @@
+## Increment 4120 — ToUnicode CMap block limits and invalid scalars (2026-12-26)
+
+- **Status:** IN_PROGRESS — regression committed; test execution pending.
+- **Coverage:** 101 valid source-code mappings split into 100-entry and 1-entry CMap blocks; final valid mapping retained; invalid surrogate scalar omitted.
+- **Commit:** `d1fd60a39e18328f6436b48f11e6ea1b1fa6ded7`.
+- **Validation:** user-reported full suite pass on parent HEAD `acfb5bae853f70d4da7c83b76ede77bb5840d126` verifies Increment 4119 only. New test and full suite have not been run here.
+- **Next:** run focused CMap tests and full suite, then inspect text-event geometry and spacing semantics across PDF/SVG.
+
+## Increment 4119 — deterministic ToUnicode CMap boundary coverage (2026-12-26)
+
+- **Status:** VERIFIED — user reports `go test ./... -json -timeout=300s` passed on HEAD `acfb5bae853f70d4da7c83b76ede77bb5840d126`.
+- **Coverage:** source codes 0x00/0xFF, supplementary destination at 0x80, one-byte codespace declaration, ascending source-code order, and deterministic bytes across different map insertion orders.
+- **Commits:** `b56631828cc70e3caa0f493b9f9715b810f2906d`, `ae9e4f280233f97002c039b84c0b9d60b347ac15`, `f2bc91f15738d747d3274db9a2e0af681e429cd4`, `6e544e1837c74e9c5992afe64c1485e305dbae1a`.
+
 ## Increment 4119 — deterministic ToUnicode CMap boundary coverage (2026-12-26)
 
 - **Status:** IN_PROGRESS — regression committed; test execution pending.
