@@ -11064,4 +11064,4 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run 'TestPDFContentTokensIgnoreNonExecutableText|TestValidatePDFImageReferences|TestValidatePDFFontReferences|TestValidatePDFAlphaReferences' -count=1`, and `go test ./... -json -timeout=300s`.
 - **Validation:** implementation and regression are committed to `main`; the user's full-suite pass is the baseline before this increment. This session cannot execute Go tests, so formatting, compilation, and runtime validation of Increment 4014 remain pending.
 - **Next:** continue reviewing content-stream parsing boundaries and malformed structured operands without imposing assumptions on valid PDF operand-stack behavior.
-- **Commit:** `14845b6c2521fd0278ec92b7ea710478a462315b` (tokenizer), `d4484866ef5e66349b930a584148de56f1634589` (regression).
+- **Commit:** `14845b6c2521fd0278ec92b7ea710478a462315b` (tokenizer), `d4484866ef5e66349b930a584148de56f1634589` (regression). A follow-up source reread corrected over-escaped Go rune literals before validation (`ddd0216d0a996b3e49dee707d105fda171f0da7f`).
