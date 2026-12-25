@@ -1,3 +1,10 @@
+## Increment 3957 — scope the .notdef assertion to ToUnicode mappings
+
+- Reworked the regression to isolate the `begincmap`/`endcmap` section and inspect only `beginbfchar` entries for a code-00 mapping.
+- Keep the positive `41 -> 0041` assertion and the direct `ToUnicodeMap` check. The legal codespace declaration is no longer part of the negative mapping check.
+- The same failure was reported again even though the previous commit already narrowed the literal search; this version avoids relying on a whole-PDF substring and makes the distinction explicit.
+- This test-only correction has not been run with Go in this editing session; validation remains pending.
+
 ## Increment 3956 — correct the PDF .notdef ToUnicode regression assertion
 
 - The reported failure was a false positive: the assertion searching for `<00> <` also matched the valid CMap codespace declaration `<00> <FF>`.
