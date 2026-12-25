@@ -9695,8 +9695,8 @@ func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
 		viewport string
 		transform string
 	}{
-		{viewport: `width="30" height="40" viewBox="0 0 30 40"`, transform: `translate(-10 -40)`},
-		{viewport: `width="80" height="20" viewBox="0 0 80 20"`, transform: `translate(-50 -70)`},
+		{viewport: `width="30" height="40" viewBox="0 0 30 40"`, transform: `translate(-10.000000000 -40.000000000)`},
+		{viewport: `width="80" height="20" viewBox="0 0 80 20"`, transform: `translate(-50.000000000 -70.000000000)`},
 	}
 	for index, page := range pages {
 		output := string(page)
