@@ -1,32 +1,33 @@
+## Increment 4124 — composed translated FontMatrix and CTM (2026-12-26)
+
+- **Status:** IN_PROGRESS — regression committed; execution pending.
+- **Coverage:** non-orthogonal FontMatrix, non-uniform scaling, FontMatrix translation, sheared/non-uniform CTM, six serialized SVG/PDF matrix components, and transformed glyph origin.
+- **Expected basis:** CTM × scaled FontMatrix = `[0.0205, 0.011, 0.0085, 0.0315]`; page-space origin `(29.047, 28.9)`.
+- **Commit:** `6f2598f5be763e1b3d462d662e6f404bb7631f5c`.
+- **Validation:** user-reported full-suite pass predates this new regression.
+
 ## Increment 4123 — sheared-CTM regression matrix expectations (2026-12-26)
 
-- **Status:** IN_PROGRESS — expected output corrected; rerun pending.
-- **Root cause:** test expected pre-page-flip matrix terms. Actual SVG and PDF outputs correctly include the page-axis inversion.
-- **Change:** updated expected SVG transform and PDF Tm fragments to the actual serialized values. No production code changed.
+- **Status:** VERIFIED — user reports `go test ./... -json -timeout=300s` passed after corrected assertions on main HEAD `eaddc46e601a95dddaf9028f19fad4e681bc3e7f`.
+- **Coverage:** SVG/PDF page-axis inversion, sheared text basis, and first/second glyph origins.
 - **Commit:** `52c414b783d70cc9200b3bc2c876f48c3250b823`.
-- **Validation:** user-reported failure predates this correction; focused and full-suite reruns required.
-- **CMap note:** the same report prints `<64> <0057>` but says the assertion for that exact string failed. The tracked test source currently checks for `<64> <0057>`; verify with a clean focused run before further changes.
 
 ## Increment 4122 — CMap 101st-entry fixture expectation correction (2026-12-26)
 
-- **Status:** IN_PROGRESS — test assertion corrected; rerun pending.
-- **Root cause:** fixture generated U+0057 for source 0x64 but asserted U+0041. Actual CMap output was correct.
-- **Change:** assertion corrected to `<64> <0057>`; no production code changed.
+- **Status:** VERIFIED — user reports the full suite passed on main HEAD `eaddc46e601a95dddaf9028f19fad4e681bc3e7f`.
+- **Coverage:** corrected fixture expectation for the 101st mapping `<64> <0057>`; serializer output was correct.
 - **Commit:** `1701c7d7c313e6681ae011cb219bf6ec68127cde`.
-- **Validation:** user-reported run failed only at this assertion; corrected code has not yet been executed.
-- **Next:** rerun focused CMap test and complete suite.
 
 ## Increment 4121 — sheared-CTM text positioning across vector backends (2026-12-26)
 
-- **Status:** IN_PROGRESS — integration regression committed; explicit passing run on current HEAD pending.
-- **Coverage:** non-axis-aligned CTM composition, `ashow` displacement, first/second glyph origins, SVG y-axis inversion, and PDF text matrix values.
+- **Status:** VERIFIED — user reports the full suite passed on main HEAD `eaddc46e601a95dddaf9028f19fad4e681bc3e7f`.
+- **Coverage:** non-axis-aligned CTM composition, `ashow` displacement, both glyph origins, and SVG/PDF text matrices.
 - **Commit:** `34b1aadac45961c63f1c1c3cf839a29a3228d0f8`.
-- **Next:** test non-orthogonal FontMatrix and FontMatrix translation composition.
 
 ## Increment 4120 — ToUnicode CMap block limits and invalid scalars (2026-12-26)
 
-- **Status:** IN_PROGRESS — regression behavior confirmed by failure output, but fixture correction and rerun pending.
-- **Coverage:** 101 valid source-code mappings split into 100-entry and 1-entry CMap blocks; invalid surrogate scalar omitted.
+- **Status:** VERIFIED — user reports the full suite passed on main HEAD `eaddc46e601a95dddaf9028f19fad4e681bc3e7f`.
+- **Coverage:** 101 valid mappings split into 100-entry and 1-entry blocks; invalid surrogate scalar omitted.
 - **Commit:** `d1fd60a39e18328f6436b48f11e6ea1b1fa6ded7`.
 
 ## Increment 4119 — deterministic ToUnicode CMap boundary coverage (2026-12-26)
