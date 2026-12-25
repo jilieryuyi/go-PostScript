@@ -116,6 +116,64 @@ func TestGraphicsStateSaveRestoreExcludesCurrentPath(t *testing.T) {
 	if got := surface.RGBA().RGBAAt(8, 8); got != (color.RGBA{G: 255, A: 255}) { t.Fatalf("restored fill color = %+v; want opaque green", got) }
 }
 
+func TestFillUsesPostScriptNonzeroWindingRule(t *testing.T) {
+	tests := []struct {
+		name       string
+		inner      []Point
+		wantFilled bool
+	}{
+		{
+			name: "nested contours with same winding remain filled",
+			inner: []Point{{4, 4}, {8, 4}, {8, 8}, {4, 8}},
+			wantFilled: true,
+		},
+		{
+			name: "oppositely wound inner contour creates a hole",
+			inner: []Point{{4, 4}, {4, 8}, {8, 8}, {8, 4}},
+			wantFilled: false,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(12, 12)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			contours := [][]Point{
+				{{2, 2}, {10, 2}, {10, 10}, {2, 10}},
+				tt.inner,
+			}
+			for _, contour := range contours {
+				if err := state.MoveTo(contour[0].X, contour[0].Y); err != nil {
+					t.Fatal(err)
+				}
+				for _, point := range contour[1:] {
+					if err := state.LineTo(point.X, point.Y); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := state.ClosePath(); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := state.Fill(); err != nil {
+				t.Fatal(err)
+			}
+
+			got := surface.RGBA().RGBAAt(6, 6).A == 255
+			if got != tt.wantFilled {
+				t.Fatalf("center pixel filled = %v; want %v", got, tt.wantFilled)
+			}
+		})
+	}
+}
+
 func TestPaintOperationsPreserveVectorPathSnapshots(t *testing.T) {
 	surface, err := raster.NewSurface(12, 12)
 	if err != nil { t.Fatal(err) }
