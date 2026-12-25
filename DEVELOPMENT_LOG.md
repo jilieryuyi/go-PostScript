@@ -16228,3 +16228,11 @@ The initial inventory note overstated the object package production-file count. 
 - Preserved the existing full StandardEncoding Unicode-coverage regression test.
 - Commit: 77cd0cd550630e569c53443a255324a1935ba237.
 - Tests not run here; user verification required.
+
+## 2026-12-26 — Increment 4006: explicit digit glyph regression tests
+
+- Verified zero–nine are now present in unicodeByGlyphName on main.
+- Audited the StandardEncoding glyph-name set; single-letter Latin names are covered by GlyphNameUnicode's one-character fallback.
+- Extended the focused mapping table test to assert all ten digit names map to ASCII 0–9.
+- Commit: bde027606edf70b6ea2a7e836a0cbea3461b8f25.
+- Tests remain unexecuted in this environment.
