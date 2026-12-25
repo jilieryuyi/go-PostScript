@@ -4864,3 +4864,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Validation: user-reported full-suite pass is the pre-change baseline. The current environment cannot run gofmt or Go tests; run `gofmt -w render/pdf.go render/render_test.go`, the focused raster PDF tests, and `go test ./... -json -timeout=300s`.
 - Next: audit remaining page metadata/string construction allocations and use benchmark results to prioritize changes; avoid trading clear PDF serialization for fragile buffer pooling or altered stream semantics.
 
+## Increment 4088 — restore the render test package after source-file truncation
+
+- The reported package-level compiler error was confirmed on `main`: `render/render_test.go` began directly with `func TestValidatePDFResourceObjectTypes`, had no `package render` declaration or imports, and contained only a truncated 97-line fragment. This was not an isolated missing header; the full render test suite had been overwritten.
+- Recovered the complete 7,486-line test file from the intact parent revision `75e1414688b8f20c912bd78801d1d4e1417d03ba`. That revision already contains the complete `TestValidatePDFResourceObjectTypes` regression, including the final soft-mask and ToUnicode reference checks, so no partial fragment needed to be appended.
+- Restored `render/render_test.go` on `main` in commit `ace125691d01752406c5360d6c05e0682ba60f2c`.
+- Validation limitation: this GitHub API editing session cannot run `gofmt`, `go test`, or `go vet`. The file structure and recovered content were inspected through GitHub; the user must rerun `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` in a Go-enabled checkout. Do not treat this as a verified test pass until that command succeeds.
+- Next: obtain the full-suite result. If it passes, continue the PDF resource validation work from the restored complete test suite; if it fails, fix the first actual compiler/test failure without replacing the test file wholesale.
+
