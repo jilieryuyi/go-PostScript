@@ -809,7 +809,7 @@ func (s *State) AShow(data []byte, ax, ay float64) error {
 	// Validate every byte and every intermediate position before painting the
 	// first glyph, so malformed runs cannot leave a partially advanced cursor.
 	position := s.textPosition
-	for i, code := range data {
+	for _, code := range data {
 		advance, err := s.font.StringWidth([]byte{code})
 		if err != nil {
 			return err
@@ -820,22 +820,18 @@ func (s *State) AShow(data []byte, ax, ay float64) error {
 		}
 		position.X += deviceAdvance.X
 		position.Y += deviceAdvance.Y
-		if i+1 < len(data) {
-			position.X += spacing.X
-			position.Y += spacing.Y
-		}
+		position.X += spacing.X
+		position.Y += spacing.Y
 		if !finite(position.X, position.Y) || !finite(deviceAdvance.X, deviceAdvance.Y) {
 			return ErrInvalidNumber
 		}
 	}
-	for i, code := range data {
+	for _, code := range data {
 		if err := s.Show([]byte{code}); err != nil {
 			return err
 		}
-		if i+1 < len(data) {
-			s.textPosition.X += spacing.X
-			s.textPosition.Y += spacing.Y
-		}
+		s.textPosition.X += spacing.X
+		s.textPosition.Y += spacing.Y
 	}
 	return nil
 }
