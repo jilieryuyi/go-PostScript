@@ -277,19 +277,20 @@ _ = program
 
 ## PS/EPS document metadata API
 
-The `document` package currently provides input classification and DSC metadata parsing. It does not execute PostScript or render output:
+The `document` package provides input classification, DSC metadata parsing, validated source extraction, and a loading path to the VM-ready object model:
 
 ```go
-info, err := document.Parse(sourceBytes)
+info, program, err := document.LoadProgram(sourceBytes)
 if err != nil {
     return err
 }
 bounds, hasBounds := info.PageBounds() // HiResBoundingBox preferred
 _ = bounds
 _ = hasBounds
+_ = program // *object.Program; ready for VM execution
 ```
 
-`document.Detect` distinguishes ASCII PostScript, ASCII EPS, and DOS EPS containers. `document.ExtractPostScript` returns the ASCII source or validated embedded PostScript section. `document.Parse` reads BoundingBox, HiResBoundingBox, Pages, PageOrder, Title, Creator, and LanguageLevel comments, including trailer values following `(atend)`. Rendering and PNG/JPEG/PDF/SVG conversion are not implemented yet.
+`document.Detect` distinguishes ASCII PostScript, ASCII EPS, and DOS EPS containers. `document.ExtractPostScript` returns the ASCII source or validated embedded PostScript section. `document.Parse` reads BoundingBox, HiResBoundingBox, Pages, PageOrder, Title, Creator, and LanguageLevel comments, including trailer values following `(atend)`. `document.LoadProgram` combines metadata parsing, PostScript parsing, and conversion to `object.Program`. It does not execute the program or render output; PNG/JPEG/PDF/SVG conversion remains unimplemented.
 
 ## PostScript object model
 
