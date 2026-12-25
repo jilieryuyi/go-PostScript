@@ -497,3 +497,23 @@ func TestLineCapGraphicsStateValidationAndRestore(t *testing.T) {
 	if state.LineCap()!=0 { t.Fatalf("restored cap = %d; want 0",state.LineCap()) }
 	for _,cap:=range []int{-1,3} { if err:=state.SetLineCap(cap); !errors.Is(err,ErrInvalidLineCap) { t.Fatalf("SetLineCap(%d) error = %v",cap,err) } }
 }
+
+
+func TestStrokeLineCapsOnDegenerateSubpaths(t *testing.T) {
+	for _, test := range []struct{name string; cap int; wantPaint bool}{
+		{name:"butt",cap:0,wantPaint:false},
+		{name:"round",cap:1,wantPaint:true},
+		{name:"square",cap:2,wantPaint:true},
+	} {
+		t.Run(test.name,func(t *testing.T) {
+			surface,err:=raster.NewSurface(10,10); if err!=nil { t.Fatal(err) }
+			state,err:=NewState(surface); if err!=nil { t.Fatal(err) }
+			if err:=state.SetLineWidth(4); err!=nil { t.Fatal(err) }
+			if err:=state.SetLineCap(test.cap); err!=nil { t.Fatal(err) }
+			if err:=state.MoveTo(5,5); err!=nil { t.Fatal(err) }
+			if err:=state.Stroke(); err!=nil { t.Fatal(err) }
+			got:=surface.RGBA().RGBAAt(5,5).A!=0
+			if got!=test.wantPaint { t.Fatalf("degenerate subpath painted = %v; want %v",got,test.wantPaint) }
+		})
+	}
+}
