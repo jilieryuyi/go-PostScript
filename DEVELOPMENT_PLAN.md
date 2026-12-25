@@ -1,6 +1,6 @@
 # Development Plan
 
-> Current implementation checkpoint: Increment 3902 raster text source and PNG/JPEG integration regressions committed on `main`; latest repository HEAD: `205191eef5941c81e60117b0276e5a2cfb5f45ed`. Runtime validation of Increment 3902 is pending.
+> Current implementation checkpoint: Increment 3903 Core 14 raster style differentiation committed on `main`; latest repository HEAD: `1fe6f1c55189670162567440a4fea2bd85ea851f`. Runtime validation is pending.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
