@@ -26,6 +26,14 @@
 ## Active override — product conversion scope (2026-12-25)
 The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3866: hardened the nested clipping PDF regression test by using the function-local identifier `nestedClipOperators` (with `parseErr`) for its parsed content-stream operators. Remote source at the prior checkpoint already contained a local `operators` declaration; the user still reported an undefined identifier at corresponding local lines, indicating their tested checkout may not match the remote source. The new identifier makes the intended local scope unambiguous. Runtime validation remains pending.
 
+## Increment 3867 — end-to-end even-odd clipping regression
+
+- [x] Reconfirm current `main` and inspect the renderer, graphics-state clipping model, and VM graphics operator registration.
+- [x] Add one integration regression to the existing `render/render_test.go` covering a compound clipping path with same-direction nested contours and the PostScript `eoclip` operator.
+- [x] Assert the SVG backend emits `clip-rule="evenodd"`, the PDF backend emits the `W* n` clipping sequence, and raster output preserves the ring while leaving the even-odd hole transparent.
+- [ ] Run `gofmt -w render/render_test.go` and `go test ./... -json -timeout=300s` on an executable checkout of the resulting main revision.
+- **Status: TEST ADDED / RUNTIME VALIDATION PENDING.** GitHub text/API operations cannot execute Go commands in this session; no test pass is claimed. Conversion remains the active priority; coverage is not a gate.
+
 ## Historical record policy
 
 The increments below preserve decisions made at their original dates. Older entries that describe language-conformance-first scope are historical records and are superseded by the authoritative product priority at the top of this file and Increment 3830. Historical completion claims remain evidence only for the work actually performed at that time; they do not establish current LanguageLevel conformance.
