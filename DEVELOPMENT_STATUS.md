@@ -1,3 +1,11 @@
+## Increment 4023 — showpage graphics-state continuity regression (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the previous main revision.
+- Added `TestVectorBackendsPreserveGraphicsStateAcrossShowPage` in `render/render_test.go`. It sets a Helvetica font and sheared CTM once, paints A, calls `showpage`, then paints B without resetting the font, CTM, or text cursor.
+- SVG checks both page-local text runs, stable linear text basis, and an advanced second-page origin. PDF checks independent page content streams and page-local Helvetica font resources.
+- Existing page-local resource tests remain in place; this new case checks the complementary PostScript requirement that graphics state survives page delivery.
+- New focused test and full suite have not been run in this GitHub editing environment. No post-change pass is claimed.
+
 ## Increment 4022 — isolate nested vector CTM regression (2026-12-26)
 
 - Updated `render/render_test.go` to reselect Helvetica after each nested `grestore`, keeping the test focused on restored CTM and SVG/PDF text output rather than relying on font-state restoration in the same integration case.
