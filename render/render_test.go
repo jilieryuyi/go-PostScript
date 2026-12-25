@@ -513,6 +513,9 @@ func TestRenderEPSGrayscaleImageToPNGAndRejectVectorLoss(t *testing.T){
  decoded,err:=png.Decode(bytes.NewReader(pngOutput.Bytes()));if err!=nil{t.Fatal(err)}
  if got:=color.RGBAModel.Convert(decoded.At(0,0)).(color.RGBA);got.R!=255||got.A!=255{t.Fatalf("top-left=%+v",got)}
  if got:=color.RGBAModel.Convert(decoded.At(1,0)).(color.RGBA);got.R!=0||got.A!=255{t.Fatalf("top-right=%+v",got)}
+ var jpegOutput bytes.Buffer
+ if _,err:=RenderJPEG(source,&jpegOutput,90,color.White,Options{});err!=nil{t.Fatalf("RenderJPEG: %v",err)}
+ if decodedJPEG,err:=jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()));err!=nil||decodedJPEG.Bounds().Dx()!=2||decodedJPEG.Bounds().Dy()!=2{t.Fatalf("JPEG image decode: bounds=%v err=%v",func() image.Rectangle {if decodedJPEG==nil{return image.Rectangle{}};return decodedJPEG.Bounds()}(),err)}
  var svgOutput,pdfOutput bytes.Buffer
  if _,err:=RenderSVG(source,&svgOutput,Options{});!errors.Is(err,ErrUnsupportedImageOutput){t.Fatalf("SVG error=%v",err)}
  if _,err:=RenderPDF(source,&pdfOutput,Options{});!errors.Is(err,ErrUnsupportedImageOutput){t.Fatalf("PDF error=%v",err)}
