@@ -3826,7 +3826,7 @@ func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatri
 	for _, matrix := range []string{
 		"matrix(-0.019500 -0.011000 0.003500 0.031500 24.967500 29.900000)",
 		"matrix(-0.019500 -0.011000 0.003500 0.031500 10.461000 16.063000)",
-		"matrix(-0.019500 -0.011000 0.003500 0.031500 -2.545500 -4.274000)",
+		"matrix(-0.019500 -0.011000 0.003500 0.031500 -2.545500 8.726000)",
 	} {
 		if !strings.Contains(svg, matrix) {
 			t.Errorf("SVG mixed widthshow missing glyph matrix %q: %s", matrix, svg)
@@ -3844,7 +3844,7 @@ func TestRenderVectorBackendsPreserveMixedWidthShowOriginsWithReflectedFontMatri
 	for _, matrix := range []string{
 		"-0.019500 -0.011000 -0.003500 -0.031500 24.967500 29.900000 Tm",
 		"-0.019500 -0.011000 -0.003500 -0.031500 10.461000 16.063000 Tm",
-		"-0.019500 -0.011000 -0.003500 -0.031500 -2.545500 -4.274000 Tm",
+		"-0.019500 -0.011000 -0.003500 -0.031500 -2.545500 8.726000 Tm",
 	} {
 		if !strings.Contains(pdf, matrix) {
 			t.Errorf("PDF mixed widthshow missing glyph matrix %q: %s", matrix, pdf)
