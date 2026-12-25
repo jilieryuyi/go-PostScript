@@ -527,6 +527,82 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	}
 	return nil
 }
+
+// parsePDFPageKidsArray reads the restricted array grammar used by the
+// generated page tree: a sequence of generation-zero indirect references.
+// PDF whitespace and comments are accepted between tokens; all other values
+// are rejected instead of being silently ignored by strings.Fields.
+func parsePDFPageKidsArray(body []byte, start int) ([]int, error) {
+	isWhitespace := func(value byte) bool {
+		return value == 0 || value == 9 || value == 10 || value == 12 || value == 13 || value == 32
+	}
+	isDelimiter := func(value byte) bool {
+		return isWhitespace(value) || strings.ContainsRune("()<>[]{}/%", rune(value))
+	}
+	skipSpaceAndComments := func(index int) int {
+		for index < len(body) {
+			if isWhitespace(body[index]) {
+				index++
+				continue
+			}
+			if body[index] == '%' {
+				for index < len(body) && body[index] != '\\r' && body[index] != '\\n' {
+					index++
+				}
+				continue
+			}
+			break
+		}
+		return index
+	}
+	readToken := func(index int) (string, int, bool) {
+		index = skipSpaceAndComments(index)
+		if index >= len(body) || isDelimiter(body[index]) {
+			return "", index, false
+		}
+		begin := index
+		for index < len(body) && !isDelimiter(body[index]) {
+			index++
+		}
+		return string(body[begin:index]), index, true
+	}
+	if start < 0 || start >= len(body) || body[start] != '[' {
+		return nil, ErrInvalidOptions
+	}
+	objects := make([]int, 0, 4)
+	for index := start + 1; ; {
+		index = skipSpaceAndComments(index)
+		if index >= len(body) {
+			return nil, ErrInvalidOptions
+		}
+		if body[index] == ']' {
+			return objects, nil
+		}
+		objectToken, next, ok := readToken(index)
+		if !ok {
+			return nil, ErrInvalidOptions
+		}
+		objectNumber, err := strconv.Atoi(objectToken)
+		if err != nil || objectNumber <= 0 {
+			return nil, ErrInvalidOptions
+		}
+		generationToken, next, ok := readToken(next)
+		if !ok {
+			return nil, ErrInvalidOptions
+		}
+		generation, err := strconv.Atoi(generationToken)
+		if err != nil || generation != 0 {
+			return nil, ErrInvalidOptions
+		}
+		referenceToken, next, ok := readToken(next)
+		if !ok || referenceToken != "R" {
+			return nil, ErrInvalidOptions
+		}
+		objects = append(objects, objectNumber)
+		index = next
+	}
+}
+
 func boolPDFTokenCount(present bool) int {
 	if present {
 		return 1
@@ -829,19 +905,14 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	if kidsStart >= len(pageTree) || pageTree[kidsStart] != '[' {
 		return fmt.Errorf("page-tree /Kids is not an array: %w", ErrInvalidOptions)
 	}
-	kidsEnd := bytes.IndexByte(pageTree[kidsStart+1:], ']')
-	if kidsEnd < 0 {
-		return fmt.Errorf("unterminated page-tree /Kids array: %w", ErrInvalidOptions)
-	}
-	kidsFields := strings.Fields(string(pageTree[kidsStart+1 : kidsStart+1+kidsEnd]))
-	if len(kidsFields) != len(resources)*3 {
-		return fmt.Errorf("page-tree /Kids has %d tokens for %d pages: %w", len(kidsFields), len(resources), ErrInvalidOptions)
+	kidsObjects, kidsErr := parsePDFPageKidsArray(pageTree, kidsStart)
+	if kidsErr != nil || len(kidsObjects) != len(resources) {
+		return fmt.Errorf("invalid page-tree /Kids array for %d pages: %w", len(resources), ErrInvalidOptions)
 	}
 	seenPageObjects := make(map[int]struct{}, len(resources))
 	for index, page := range resources {
-		objectNumber, parseErr := strconv.Atoi(kidsFields[index*3])
-		if parseErr != nil || objectNumber != page.pageObject ||
-			kidsFields[index*3+1] != "0" || kidsFields[index*3+2] != "R" {
+		objectNumber := kidsObjects[index]
+		if objectNumber != page.pageObject {
 			return fmt.Errorf("page-tree /Kids entry %d does not match page object %d: %w", index, page.pageObject, ErrInvalidOptions)
 		}
 		if _, exists := seenPageObjects[objectNumber]; exists {
