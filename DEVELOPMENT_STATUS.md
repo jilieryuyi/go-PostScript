@@ -1,3 +1,11 @@
+## Increment 4030 — odd dash patterns and negative phase on cubic paths (2026-12-26)
+
+- Record the user's successful `go test ./... -json -timeout=300s` run after Increment 4029 as the validation baseline.
+- Add `TestVectorDashRunsPreserveOddPatternAndNegativePhaseAcrossCurves` to the existing `render/render_test.go`.
+- Exercise an odd-length dash array with a negative phase across multiple cubic subpaths, and verify SVG and PDF both emit multiple explicit cubic dash runs with matching run counts rather than native dash operators or flattened line geometry.
+- No production code change is made; the shared `graphics.DashPath` implementation is exercised through both vector backends.
+- Validation pending: the new regression has not been run in a Go-enabled environment. Run the focused test and `go test ./... -json -timeout=300s` on commit `3c899ec5afc84e009ffb956f80a044fb77cddc43`; do not infer a pass from the user's pre-change result.
+
 ## Increment 4029 — SVG dash assertion coordinate correction (2026-12-26)
 
 - User reported one failure in `TestVectorBackendsPreserveStrokeDashAcrossShowPage`.
