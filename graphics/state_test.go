@@ -952,6 +952,22 @@ func TestDashPathPreservesAndSplitsNativeBezierSegments(t *testing.T) {
 	}
 }
 
+func TestCubicParameterAtLengthRoundTripsCurvedArcDistances(t *testing.T) {
+	metric := newDashMetric(Matrix{A: 1.7, B: 0.35, C: -0.2, D: 0.8})
+	p0 := Point{X: -2, Y: 1}
+	p1 := Point{X: 3, Y: 12}
+	p2 := Point{X: 14, Y: -7}
+	p3 := Point{X: 18, Y: 4}
+	total := metric.cubicLength(p0, p1, p2, p3, 1)
+	for _, want := range []float64{0.01, 0.17, 0.37, 0.63, 0.91, 0.999} {
+		distance := metric.cubicLength(p0, p1, p2, p3, want)
+		got := cubicParameterAtLength(metric, p0, p1, p2, p3, distance, total)
+		if math.Abs(got-want) > 2e-7 {
+			t.Errorf("arc-distance round trip at parameter %g = %g (distance %g, total %g)", want, got, distance, total)
+		}
+	}
+}
+
 func TestCubicParameterAtLengthResolvesTinyRelativeDistances(t *testing.T) {
 	metric := newDashMetric(Identity())
 	p0 := Point{}
