@@ -59,8 +59,6 @@ type Box struct {
 func (b Box) Width() float64  { return b.URX - b.LLX }
 func (b Box) Height() float64 { return b.URY - b.LLY }
 
-// Info contains the input classification and the DSC fields needed to set up
-// a page before interpreting its PostScript program.
 // Page describes DSC metadata associated with one %%Page section.
 // Page-local bounds are optional; callers should fall back to document bounds
 // when neither page box is present.
@@ -71,6 +69,8 @@ type Page struct {
 	HiResBoundingBox *Box
 }
 
+// Info contains the input classification and the DSC fields needed to set up
+// a page before interpreting its PostScript program.
 type Info struct {
 	Format Format
 	BoundingBox *Box
