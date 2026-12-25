@@ -464,7 +464,7 @@
 - Identified the correct integration point: an image-source continuation marker must sit beneath the source procedure's scheduled body and resume when that body completes. The continuation must not recursively call Interpreter.Execute, bypass Tick, or run arbitrary procedures inside a graphics operator callback.
 - Defined a shared accumulation contract for image, imagemask, and colorimage: preserve source procedure and image parameters in continuation state, collect readable string chunks until the expected packed byte count is satisfied, and let the existing graphics decoder enforce per-row byte alignment.
 - **Validation:** the user reported go test ./... -json -timeout=300s passing after Increment 3921. This design-only increment changes no runtime code and does not supersede that result.
-- **Next:** implement procedure-backed grayscale image as the first continuation consumer, retaining the existing direct-string fast path; then generalize to mask and RGB sources.
+- **Completed in Increment 3923:** implemented the first continuation consumer for grayscale `image`; the same design is ready to extend to `imagemask` and RGB sources.
 
 
 ## Increment 3923 — procedure-backed grayscale image sources (2026-12-25)
