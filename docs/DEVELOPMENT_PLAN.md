@@ -11201,3 +11201,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** code and regression are committed to main; test execution has not been performed in this GitHub-only session. The 22 failures reported by the user remain pending confirmation against the fix.
 - **Next:** rerun the exact failing ligature/Encoding tests and inspect any remaining failures before resuming page-tree reachability validation.
 - **Commits:** c3cd1b53cbfee2ac62a1dd4babd3bec3ae738923 (validator), d79ee7a9ec4aaf632cdae3b9fa821b72465c8b08 (regression).
+
+
+### Increment 4107 — repair two-page PDF regression fixture (2026-12-26)
+- [x] Trace the single remaining `TestValidatePDFResourceObjectTypes` failure to the manually assembled second-page fixture.
+- [x] Replace double-escaped `\\n` sequences in the fixture with actual Go newline escapes so appended indirect objects use valid PDF line boundaries and offsets.
+- [ ] Run gofmt, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s`.
+- **Validation:** fixture correction is committed; tests have not been executed in this GitHub-only session. Await user test output before marking the regression resolved.
+- **Commit:** 97122600d15bc7a112bcd3e46ab1ba558ee34c89.
