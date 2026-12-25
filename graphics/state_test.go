@@ -760,3 +760,71 @@ func TestConcatCTMRejectsOverflowWithoutChangingState(t *testing.T) {
 		t.Fatalf("CTM changed after rejected overflow: got %+v, want %+v", got, initial)
 	}
 }
+
+
+func TestFontMatrixValidationAndScaling(t *testing.T) {
+	base, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		t.Fatal(err)
+	}
+	scaled, err := base.Scale(24)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if scaled.Name != "Helvetica" || scaled.Matrix != (Matrix{A: 0.024, D: 0.024}) {
+		t.Fatalf("scaled font = %+v; want Helvetica with 0.024 diagonal matrix", scaled)
+	}
+	if base.Matrix != (Matrix{A: 0.001, D: 0.001}) {
+		t.Fatalf("Scale mutated source font matrix: %+v", base.Matrix)
+	}
+	if _, err := NewFont("", Identity()); err == nil {
+		t.Fatal("NewFont accepted an empty name")
+	}
+	if _, err := NewFont("Singular", Matrix{}); err == nil {
+		t.Fatal("NewFont accepted a singular matrix")
+	}
+	if _, err := base.Scale(0); !errors.Is(err, ErrInvalidNumber) {
+		t.Fatalf("zero font scale error = %v; want ErrInvalidNumber", err)
+	}
+	if _, err := base.Scale(math.Inf(1)); !errors.Is(err, ErrInvalidNumber) {
+		t.Fatalf("infinite font scale error = %v; want ErrInvalidNumber", err)
+	}
+}
+
+func TestGraphicsStateSavesAndRestoresSelectedFont(t *testing.T) {
+	surface, err := raster.NewSurface(4, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := state.CurrentFont(); ok {
+		t.Fatal("new graphics state unexpectedly has a selected font")
+	}
+	helvetica, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(helvetica); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Save(); err != nil {
+		t.Fatal(err)
+	}
+	courier, err := NewFont("Courier", Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(courier); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Restore(); err != nil {
+		t.Fatal(err)
+	}
+	got, ok := state.CurrentFont()
+	if !ok || got != helvetica {
+		t.Fatalf("restored font = %+v, selected=%v; want %+v", got, ok, helvetica)
+	}
+}
