@@ -15716,3 +15716,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added tests for the deferred data-EOF/pushback branch in `BytesAvailable` and the missing endpoint guards in `Flush`.
 - Together with earlier additions, this batch addresses the Object function/block list from the supplied report. No new test file was created.
 - Tests have not been run in this session; a fresh user-run coverage report is needed after the remaining VM operator batches. CI ignored.
+
+
+## 2026-12-25 — Increment 3809: all built-in operator nil-context paths
+- Generated and added a 109-case nil-context test matrix from the current standard operator registration table.
+- The test invokes operator implementations directly, ensuring it covers their own context guards rather than only the registry's dispatch guard.
+- No new test files. Tests not executed in this session; continue with semantic branch coverage before the user-run checkpoint. CI ignored.
