@@ -1412,7 +1412,7 @@ func newDashMetric(m Matrix) dashMetric {
 	if !finite(scale)||scale==0 { return metric }
 	metric.a,metric.b,metric.c,metric.d=m.A/scale,m.B/scale,m.C/scale,m.D/scale
 	metric.det=metric.a*metric.d-metric.b*metric.c
-	metric.valid=finite(metric.det)&&math.Abs(metric.det)>1e-15
+	metric.valid=finite(metric.det)&&metric.det!=0
 	return metric
 }
 
