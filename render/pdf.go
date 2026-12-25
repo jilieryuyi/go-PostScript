@@ -136,6 +136,29 @@ func validatePDFImageResources(images []pdfImageResource) error {
 	return nil
 }
 
+func validatePDFImageReferences(content []byte, images []pdfImageResource) error {
+	imageNames := make(map[string]struct{}, len(images))
+	for _, image := range images {
+		imageNames[image.Name] = struct{}{}
+	}
+	tokens := strings.Fields(string(content))
+	for index, token := range tokens {
+		if token != "Do" {
+			continue
+		}
+		if index == 0 || !strings.HasPrefix(tokens[index-1], "/") {
+			return ErrInvalidOptions
+		}
+		name := strings.TrimPrefix(tokens[index-1], "/")
+		if !validPDFImageResourceName(name) {
+			return ErrInvalidOptions
+		}
+		if _, exists := imageNames[name]; !exists {
+			return ErrInvalidOptions
+		}
+	}
+	return nil
+}
 func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, error) {
 	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 {
 		return nil, ErrInvalidOptions
@@ -145,6 +168,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	for pageIndex, page := range pages {
 		if err := validatePDFImageResources(page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image resources on page %d: %w", pageIndex+1, err)
+		}
+		if err := validatePDFImageReferences(page.content, page.images); err != nil {
+			return nil, fmt.Errorf("render: invalid PDF image reference on page %d: %w", pageIndex+1, err)
 		}
 		resources[pageIndex].pageObject = 3 + 2*pageIndex
 		resources[pageIndex].contentObject = 4 + 2*pageIndex
