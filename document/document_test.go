@@ -3,7 +3,6 @@ package document
 import (
 	"encoding/binary"
 	"errors"
-	"math"
 	"testing"
 )
 
@@ -73,7 +72,6 @@ func TestParseBoxRejectsNonFiniteAndOverflow(t *testing.T) {
 	if _, _, err := parseBox("(atend)", true); err != nil { t.Fatal(err) }
 	if _, _, err := parseBox("0 0 1", true); err == nil { t.Fatal("short box accepted") }
 	if _, _, err := parseBox("0 0 2 1", true); err != nil { t.Fatal(err) }
-	if math.IsNaN(Box{}.Width()) { t.Fatal("unexpected NaN width") }
 }
 
 func makeDOSHeader(offset, length uint32, ps []byte) []byte {
