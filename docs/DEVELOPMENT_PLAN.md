@@ -10877,3 +10877,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt`, the focused PDF resource-object test, and `go test ./... -json -timeout=300s` in a Go-enabled checkout.
 - **Validation:** GitHub source update succeeded. This session does not expose a repository shell/Go test runner; compile and test results remain unverified. Do not treat the prior test failure as resolved until the user reruns the build.
 - **Status: SOURCE CHANGE COMMITTED / BUILD AND TEST VALIDATION PENDING.**
+
+
+### Increment 3996 — recognize PDF brace delimiters (2026-12-26)
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after Increment 3995, validating the escape-independent byte comparisons and resolving the reported Go rune-literal compile failure.
+- [x] Correct `isPDFDelimiter` to recognize both `{` and `}` as PDF delimiter bytes, consistent with the PDF token grammar and the existing PDF name escaping behavior.
+- [x] Replace the obsolete regression that treated a brace suffix as part of a PDF name with positive checks that both opening- and closing-brace delimiters terminate the `/Font` token.
+- [ ] Run `gofmt`, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, and `go test ./... -json -timeout=300s` after this change.
+- **Validation:** source and regression-test updates committed to `main`. The user's full-suite pass validates the preceding increment only; this new delimiter behavior has not yet been executed in a Go runtime in this session.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / NEW TEST VALIDATION PENDING.**
