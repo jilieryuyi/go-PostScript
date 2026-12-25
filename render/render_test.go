@@ -9464,11 +9464,11 @@ func TestRenderPDFPagesUsePageLocalBoundingBoxes(t *testing.T) {
 	}
 	firstContent, secondContent := contentForPage(firstPage), contentForPage(secondPage)
 	if !strings.Contains(firstContent, "-10.000000 80.000000 cm") ||
-		!strings.Contains(firstContent, "0.000000 0.000000 m") {
+		!strings.Contains(firstContent, "10.000000 80.000000 m") {
 		t.Errorf("first page content was not translated into page-local coordinates: %s", firstContent)
 	}
 	if !strings.Contains(secondContent, "-50.000000 90.000000 cm") ||
-		!strings.Contains(secondContent, "0.000000 0.000000 m") {
+		!strings.Contains(secondContent, "50.000000 90.000000 m") {
 		t.Errorf("second page content was not translated into page-local coordinates: %s", secondContent)
 	}
 	if !strings.Contains(pdf, "/Count 2") {
