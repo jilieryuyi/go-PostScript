@@ -15544,3 +15544,11 @@ The initial inventory note overstated the object package production-file count. 
 - No coverage profile or package percentage was supplied. Exact 100.0% statement coverage remains unverified independently for Lexer, Object, Parser, and VM.
 - Previous increment statically confirmed all six Tier-1 fuzz target names exist, but no fuzz campaign was run; coverage closure remains the prerequisite.
 - No Go source/test changes and no additional test files. CI ignored.
+
+
+## 2026-12-25 — Increment 3790: regression checkpoint and checkout feasibility
+- Starting `main` HEAD: `ade0e80bbe5e5fc8ce9dbd39d954d7f469632316`.
+- User reports `go test ./... -json -timeout=300s` passed all tests; recorded as user-reported evidence only.
+- Re-read `coverage.sh`: it runs uncached full tests and independently measures Lexer, Object, Parser, and VM, requiring exactly `100.0%` statement coverage per package. It retains profiles when `COVERAGE_OUTPUT_DIR` is set.
+- Attempted a shallow clone of the repository to enable actual Go execution. It failed with DNS resolution failure for `github.com`; the current runtime therefore cannot establish a runnable checkout. No package profiles were generated.
+- No Go source/test edits and no new test files. Exact coverage and Tier-1 fuzz execution remain pending. CI ignored.
