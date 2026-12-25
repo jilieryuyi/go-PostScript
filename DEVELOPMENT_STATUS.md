@@ -1,3 +1,10 @@
+## Increment 4020 — corrected text-cursor expected value (2026-12-26)
+
+- Fixed `graphics/state_test.go` in `TestShowUsesRestoredCTMAfterNestedGraphicsStateRestore`: final text position expectation changed from X=31.68 to X=32.23, retaining Y=23.335.
+- Reason: the assertion checks the cursor after rendering C, whereas the preceding origin assertion checks where C begins. The final cursor must include C's advance.
+- No production code changed; the reported failure was an incorrect test expectation.
+- Validation pending: run `go test ./graphics -run '^TestShowUsesRestoredCTMAfterNestedGraphicsStateRestore$' -count=1` and `go test ./... -json -timeout=300s`. Go execution is unavailable through the GitHub editing connection, so no passing result is asserted.
+
 ## Increment 4019 — nested graphics-state text serialization (2026-12-26)
 
 - Added `TestRenderVectorBackendsPreserveTextAcrossNestedGraphicsStateRestore` to the existing `render/render_test.go`.
