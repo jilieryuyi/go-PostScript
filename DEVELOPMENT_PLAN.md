@@ -1359,3 +1359,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Confirmed zero package/test `fail` events in the uploaded log.
 - [ ] Obtain a runnable source checkout/archive and regenerate the four coverage profiles from the same source revision; this log establishes test success only, not new coverage percentages.
 - **Interpretation:** full-suite behavior is green in the uploaded run; the next priority remains closing the profile-measured VM/Object coverage gaps, not adding redundant pass-only tests.
+
+### Increment 3802-C — GitHub source access confirmed
+- [x] Retrieved the live `main` repository metadata, recursive tree, and source text through the GitHub repository connection; confirmed the current HEAD is `25cfe75368874c6b2606f97f0eb764d6d0f52005` and the Go module targets Go 1.22.
+- [x] Confirmed the source tree is directly readable; a source ZIP is not required for source inspection.
+- [ ] Obtain a runnable checkout of this exact HEAD to execute Go tests, regenerate coverage profiles, and validate source/test changes. The current GitHub connection is read/write for repository text but does not provide a Go shell.
+- [ ] Continue VM-first coverage closure using the retained profile only as a historical/committed baseline; verify profile/source revision alignment before treating uncovered lines as current.
+- **Constraint clarification:** GitHub source access is available; local Go execution is the remaining blocker. CI remains ignored.
