@@ -322,11 +322,13 @@ func svgTextFromEncoding(operation graphics.TextOperation) (string, bool) {
 		if name == "" {
 			return "", false
 		}
-		r, ok := graphics.GlyphNameUnicode(name)
+		sequence, ok := graphics.GlyphNameUnicodeSequence(name)
 		if !ok {
 			return "", false
 		}
-		output.WriteRune(r)
+		for _, r := range sequence {
+			output.WriteRune(r)
+		}
 	}
 	return output.String(), true
 }
