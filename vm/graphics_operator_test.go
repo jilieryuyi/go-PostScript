@@ -71,7 +71,7 @@ func TestGraphicsOperatorsStrokeAndValidateOperands(t *testing.T) {
 
 func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","setlinewidth"} {
+	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","setlinewidth","findfont","scalefont","setfont","stringwidth"} {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
 }
