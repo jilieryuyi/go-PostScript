@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/jilieryuyi/go-PostScript/document"
+	"github.com/jilieryuyi/go-PostScript/graphics"
 )
 
 // RenderSVG writes supported path paints as SVG vector paths, preserving native
@@ -24,14 +25,15 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 		var path strings.Builder
 		for _, subpath := range operation.Path {
 			if len(subpath.Points) == 0 { continue }
+			if !finite(subpath.Points[0].X, subpath.Points[0].Y) { return info, ErrInvalidOptions }
 			fmt.Fprintf(&path, "M %.6f %.6f", subpath.Points[0].X, subpath.Points[0].Y)
 			if len(subpath.Segments) > 0 {
 				for _, segment := range subpath.Segments {
 					switch segment.Command {
-					case 'L':
+					case graphics.PathSegmentLine:
 						if !finite(segment.End.X, segment.End.Y) { return info, ErrInvalidOptions }
 						fmt.Fprintf(&path, " L %.6f %.6f", segment.End.X, segment.End.Y)
-					case 'C':
+					case graphics.PathSegmentCubic:
 						if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y) { return info, ErrInvalidOptions }
 						fmt.Fprintf(&path, " C %.6f %.6f %.6f %.6f %.6f %.6f", segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y)
 					default:
