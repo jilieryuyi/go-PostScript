@@ -1441,7 +1441,7 @@ func (m dashMetric) cubicLength(p0,p1,p2,p3 Point,t float64) float64 {
 		mid:=(a+b)/2; lm:=(a+mid)/2; rm:=(mid+b)/2
 		fl,fr:=f(lm),f(rm)
 		left:=(mid-a)*(fa+4*fl+fm)/6; right:=(b-mid)*(fm+4*fr+fb)/6
-		if depth<=0||math.Abs(left+right-whole)<1e-8*math.Max(1,left+right) { return left+right+(left+right-whole)/15 }
+		if depth<=0||math.Abs(left+right-whole)<1e-8*math.Max(math.Abs(left+right),math.SmallestNonzeroFloat64) { return left+right+(left+right-whole)/15 }
 		return adaptive(a,mid,fa,fl,fm,left,depth-1)+adaptive(mid,b,fm,fr,fb,right,depth-1)
 	}
 	return adaptive(a,b,fa,fm,fb,whole,14)
