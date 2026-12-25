@@ -1474,3 +1474,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added tests for ASCII/DOS EPS extraction, malformed/unknown inputs, and the checked-in `testdata/postscript/test-simple.eps` fixture including its 100 × 100 point BoundingBox and title.
 - Commits: `dae829f7d090bb2493385fc55dba981bc27ec90b`, `f5b89d1fa8864729bab2908b269ef3924f547dd0`.
 - No Go commands were executed; tests remain authored but unverified.
+
+
+## Increment 3833 — PS/EPS document-to-object loading API (2026-12-25)
+- Added `document.LoadProgram(data)`, which validates and extracts the PS/EPS source, parses it with the existing parser, and converts the syntax tree into the VM's `object.Program` representation.
+- Returns DSC `Info` and the converted program together, preserving BoundingBox/HiResBoundingBox and other metadata for future device setup.
+- Added tests for ASCII PostScript, DOS EPS embedded source, metadata propagation, object conversion, and malformed source syntax.
+- Commits: `f5f9a55984e70758b7522f277f04fda692d3dea2`, `cec0e5b996ebdeb0b5f5df332fc3e8ff6909b100`.
+- Go formatting and tests were not executed in this environment. Treat the code/tests as authored but unverified.
+- The pipeline now reaches a VM-ready object program; it does not yet execute it or render any output format.
