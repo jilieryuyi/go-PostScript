@@ -15745,3 +15745,8 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3813: VM dictionary/array metadata operators
 - Added grouped coverage for maxlength, known, undef, get, and put error/success boundaries, including read-only dictionary and byte-range checks.
 - Preserved the consolidated VM test file. No Go test execution in this runtime; continue the remaining operator domains before user validation. CI ignored.
+
+
+## 2026-12-25 — Increment 3814: VM file and token helper tests
+- Added tests for readable file/string helper branches, writeFileBytes, readStreamByteWithEOFPolicyImpl, and operatorToken string/file boundaries.
+- Kept the tests in the existing VM test file. No Go execution claimed; continue scanner and stream-operator branches before user validation. CI ignored.

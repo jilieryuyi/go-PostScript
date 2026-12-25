@@ -92320,3 +92320,150 @@ func TestOperatorDictionaryArrayMetadataAndAccessBranches(t *testing.T) {
 		}
 	})
 }
+
+
+type operatorCoverageZeroReader struct{}
+
+func (operatorCoverageZeroReader) Read([]byte) (int, error) { return 0, nil }
+
+func TestVMFileOperatorHelperBoundaries(t *testing.T) {
+	t.Run("readableFileAccess", func(t *testing.T) {
+		if readableFileAccess(nil) {
+			t.Fatal("nil file is readable")
+		}
+		for _, tc := range []struct {
+			access object.FileAccess
+			want   bool
+		}{
+			{access: object.FileReadOnly, want: true},
+			{access: object.FileReadWrite, want: true},
+			{access: object.FileWriteOnly, want: false},
+		} {
+			file, err := object.NewFile(bytes.NewBuffer(nil), nil, nil, tc.access)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := readableFileAccess(file); got != tc.want {
+				t.Errorf("readableFileAccess(%v) = %v, want %v", tc.access, got, tc.want)
+			}
+		}
+	})
+
+	t.Run("readableFileString", func(t *testing.T) {
+		for _, value := range []object.Object{
+			{Kind: object.IntegerKind, Value: int64(1)},
+			{Kind: object.StringKind, Value: 17},
+			{Kind: object.StringKind, Value: (*object.String)(nil)},
+		} {
+			if _, err := readableFileString(value, "test"); err == nil {
+				t.Errorf("readableFileString(%#v) succeeded", value)
+			}
+		}
+		denied := object.NewString([]byte("secret"))
+		_ = denied.SetAccess(object.NoAccess)
+		if _, err := readableFileString(object.Object{Kind: object.StringKind, Value: denied}, "test"); err == nil {
+			t.Fatal("readableFileString accepted NoAccess string")
+		}
+		if got, err := readableFileString(object.Object{Kind: object.StringKind, Value: "plain"}, "test"); err != nil || string(got) != "plain" {
+			t.Fatalf("readableFileString plain string = %q, %v", got, err)
+		}
+	})
+
+	t.Run("writeFileBytes", func(t *testing.T) {
+		if err := writeFileBytes(nil, nil, "write"); err != nil {
+			t.Fatalf("empty write to nil file = %v; want nil", err)
+		}
+		if err := writeFileBytes(nil, []byte("x"), "write"); err == nil {
+			t.Fatal("nonempty write to nil file succeeded")
+		}
+		var output bytes.Buffer
+		file, err := object.NewFile(nil, &output, nil, object.FileWriteOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := writeFileBytes(file, []byte("payload"), "writestring"); err != nil {
+			t.Fatal(err)
+		}
+		if output.String() != "payload" {
+			t.Fatalf("written bytes = %q; want payload", output.String())
+		}
+	})
+
+	t.Run("readStreamByteEOFAndNoProgress", func(t *testing.T) {
+		if _, err := readStreamByteWithEOFPolicyImpl(nil, "test", false); err == nil {
+			t.Fatal("nil file read succeeded")
+		}
+		empty, _ := object.NewFile(bytes.NewReader(nil), nil, nil, object.FileReadOnly)
+		if _, err := readStreamByteWithEOFPolicyImpl(empty, "test", false); !errors.Is(err, io.EOF) || empty.IsClosed() {
+			t.Fatalf("non-closing EOF = %v, closed=%v", err, empty.IsClosed())
+		}
+		closing, _ := object.NewFile(bytes.NewReader(nil), nil, nil, object.FileReadOnly)
+		if _, err := readStreamByteWithEOFPolicyImpl(closing, "test", true); !errors.Is(err, io.EOF) || !closing.IsClosed() {
+			t.Fatalf("closing EOF = %v, closed=%v", err, closing.IsClosed())
+		}
+		zero, _ := object.NewFile(operatorCoverageZeroReader{}, nil, nil, object.FileReadOnly)
+		if _, err := readStreamByteWithEOFPolicyImpl(zero, "test", false); err == nil || !strings.Contains(err.Error(), "made no progress") {
+			t.Fatalf("zero-progress reader error = %v", err)
+		}
+		data, _ := object.NewFile(bytes.NewBufferString("x"), nil, nil, object.FileReadOnly)
+		if got, err := readStreamByteWithEOFPolicyImpl(data, "test", false); err != nil || got != 'x' {
+			t.Fatalf("read one byte = %q, %v", got, err)
+		}
+	})
+}
+
+func TestOperatorTokenStringAndClosedFileBoundaries(t *testing.T) {
+	t.Run("wrong operand and malformed string", func(t *testing.T) {
+		context, _ := NewExecutionContext(8, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+		if err := operatorToken(context); err == nil {
+			t.Fatal("token accepted integer operand")
+		}
+		malformed, _ := NewExecutionContext(8, 4, 20)
+		_ = malformed.OperandStack.Push(object.Object{Kind: object.StringKind, Value: 17})
+		if err := operatorToken(malformed); err == nil {
+			t.Fatal("token accepted malformed string payload")
+		}
+	})
+
+	t.Run("string with no token", func(t *testing.T) {
+		context, _ := NewExecutionContext(8, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: "   "})
+		if err := operatorToken(context); err != nil {
+			t.Fatal(err)
+		}
+		if got, _ := context.OperandStack.Peek(0); got.Kind != object.BooleanKind || got.Value != false {
+			t.Fatalf("token empty result = %#v; want false", got)
+		}
+	})
+
+	t.Run("string token and remainder", func(t *testing.T) {
+		context, _ := NewExecutionContext(8, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.StringKind, Value: "42 tail"})
+		if err := operatorToken(context); err != nil {
+			t.Fatal(err)
+		}
+		flag, _ := context.OperandStack.Peek(0)
+		token, _ := context.OperandStack.Peek(1)
+		remainder, _ := context.OperandStack.Peek(2)
+		if flag.Kind != object.BooleanKind || flag.Value != true || token.Kind != object.IntegerKind || token.Value != int64(42) {
+			t.Fatalf("token result = %#v / %#v", token, flag)
+		}
+		rest, err := remainder.Value.(*object.String).Text()
+		if err != nil || rest != "tail" {
+			t.Fatalf("token remainder = %q, %v; want tail", rest, err)
+		}
+	})
+
+	t.Run("closed file is a terminal error", func(t *testing.T) {
+		file, _ := object.NewFile(bytes.NewReader(nil), nil, nil, object.FileReadOnly)
+		if err := file.Close(); err != nil {
+			t.Fatal(err)
+		}
+		context, _ := NewExecutionContext(8, 4, 20)
+		_ = context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file})
+		if err := operatorToken(context); err == nil || !strings.Contains(err.Error(), "file is closed") {
+			t.Fatalf("token on closed file = %v; want terminal closed-file error", err)
+		}
+	})
+}
