@@ -2159,3 +2159,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Preserve operands on errors and add grouped source-level tests for forward/inverse point and delta transforms.
 - [ ] Run gofmt, focused VM/graphics/render tests, and the full suite on this exact main revision.
 - **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** User reports the full suite passed on Increment 3877; that result predates this increment.
+
+
+## Increment 3879 — matrix construction and reset operators
+
+- [x] Register PostScript `matrix`, `identmatrix`, `defaultmatrix`, and `initmatrix`.
+- [x] Create six-element writable identity arrays and validate destination array type, length, and write access.
+- [x] Define the raster device default matrix as identity and reset the CTM atomically for `initmatrix`.
+- [x] Add grouped source-level tests for all four operators and read-only destination rejection.
+- [ ] Run gofmt, focused VM/graphics/render tests, and the full suite on this exact main revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** User reports the full suite passed on Increment 3878; that result predates this increment.

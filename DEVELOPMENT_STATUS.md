@@ -1,5 +1,12 @@
 # Development Status
 
+## Increment 3879 — matrix construction and reset operators (2026-12-25)
+
+- Registered `matrix`, `identmatrix`, `defaultmatrix`, and `initmatrix`.
+- `matrix` creates a writable six-element identity matrix array; `identmatrix` writes identity to an existing writable array; `defaultmatrix` reflects the current raster device's identity default transform; `initmatrix` resets CTM to identity.
+- Added grouped source-execution tests and a read-only-array failure/atomicity test.
+- User reports `go test ./... -json -timeout=300s` passed on Increment 3878. Increment 3879 has not been run locally; validation is pending.
+
 ## Increment 3878 — coordinate transformation operators (2026-12-25)
 
 - Added standard `transform` and `itransform` operators for explicit six-element matrix arrays, plus `dtransform` and `idtransform` using the current CTM's linear component.
