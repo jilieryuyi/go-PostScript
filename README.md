@@ -15,7 +15,7 @@ go-PostScript is being developed as a practical PostScript (PS) and Encapsulated
 | SVG | PARTIAL | Native line/cubic path serialization, fill/stroke, clipping rules, colors and dash-run geometry. Printable-ASCII text runs are serialized as native SVG text with font family, transform, fill color, clipping, XML escaping, and paint order. Grayscale/RGB image resources and one-bit `imagemask` resources are embedded as PNG data URIs, preserving mask alpha, affine transforms, clipping, and paint order. |
 | PDF | PARTIAL | Single-page PDF 1.4 output with native path operators, clipping, fill/stroke and page bounds. Printable-ASCII text runs use native PDF Type 1 base-font resources (Courier, Helvetica, Times families), text matrices, fill colors, clipping, and ordered content-stream operators. Grayscale/RGB image resources are emitted as PDF image XObjects; images with transparency use an associated 8-bit DeviceGray soft-mask (SMask) XObject to preserve per-pixel alpha. |
 
-The renderer currently produces one page per call. Multi-page PostScript document iteration, native-font-fidelity improvements, procedure-backed `colorimage`/`imagemask` sources, multi-page output, and broad real-world corpus validation remain open. These boundaries are intentionally explicit: a valid container or encoded file does not imply complete document fidelity.
+The renderer currently produces one page per call. Multi-page PostScript document iteration, native-font-fidelity improvements, `colorimage` multi-source mode, multi-page output, and broad real-world corpus validation remain open. These boundaries are intentionally explicit: a valid container or encoded file does not imply complete document fidelity.
 
 [English](#english) | [中文](#中文)
 
