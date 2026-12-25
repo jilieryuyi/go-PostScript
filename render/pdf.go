@@ -185,11 +185,13 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 		pdfObjectExclusive byte = iota + 1
 		pdfObjectImage
 		pdfObjectSoftMask
+		pdfObjectAlpha
 		pdfObjectFont
 		pdfObjectToUnicode
 	)
 	owners := make([]byte, objectCount+1)
 	fontToUnicode := make(map[int]int)
+	alphaValues := make(map[int]uint8)
 	mark := func(number int) error {
 		if number < 3 || number > objectCount || owners[number] != 0 {
 			return ErrInvalidOptions
@@ -235,8 +237,15 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 			}
 		}
 		for _, alpha := range page.alphas {
-			if err := mark(alpha.object); err != nil {
+			if err := markShared(alpha.object, pdfObjectAlpha); err != nil {
 				return err
+			}
+			if existing, ok := alphaValues[alpha.object]; ok {
+				if existing != alpha.value {
+					return ErrInvalidOptions
+				}
+			} else {
+				alphaValues[alpha.object] = alpha.value
 			}
 		}
 		for _, image := range page.images {
@@ -572,6 +581,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	copy(serializedPages, pages)
 	sharedImages := make(map[[32]byte]pdfImageResource)
 	sharedFonts := make(map[string]pdfFontReference)
+	sharedAlphas := make(map[uint8]int)
 	for pageIndex, page := range pages {
 		if err := validatePDFImageResources(page.images); err != nil {
 			return nil, fmt.Errorf("render: invalid PDF image resources on page %d: %w", pageIndex+1, err)
@@ -614,8 +624,13 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			resources[pageIndex].fonts = append(resources[pageIndex].fonts, fontRef)
 		}
 		for _, alpha := range pdfAlphaKeys(page.content) {
-			resources[pageIndex].alphas = append(resources[pageIndex].alphas, pdfAlphaReference{value: alpha, object: nextObject})
-			nextObject++
+			object, ok := sharedAlphas[alpha]
+			if !ok {
+				object = nextObject
+				nextObject++
+				sharedAlphas[alpha] = object
+			}
+			resources[pageIndex].alphas = append(resources[pageIndex].alphas, pdfAlphaReference{value: alpha, object: object})
 		}
 		resources[pageIndex].images = append([]pdfImageResource(nil), page.images...)
 		for imageIndex := range resources[pageIndex].images {
@@ -691,6 +706,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	}
 	writtenImages := make(map[int]bool)
 	writtenFonts := make(map[int]bool)
+	writtenAlphas := make(map[int]bool)
 	for index, page := range serializedPages {
 		for _, fontRef := range resources[index].fonts {
 			if writtenFonts[fontRef.object] {
@@ -715,6 +731,10 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			}
 		}
 		for _, alpha := range resources[index].alphas {
+			if writtenAlphas[alpha.object] {
+				continue
+			}
+			writtenAlphas[alpha.object] = true
 			value := float64(alpha.value) / 255
 			body := []byte(fmt.Sprintf("<< /Type /ExtGState /ca %.6f /CA %.6f >>", value, value))
 			writeObject(alpha.object, body)
