@@ -2329,3 +2329,63 @@ func TestDashPathCarriesTinyDashPhaseAcrossLineAndCubicSegments(t *testing.T) {
 	}
 }
 
+func TestDashPathCarriesPhaseAcrossCurvedCubicsUnderShearedCTM(t *testing.T) {
+	ctm := Matrix{A: 1.7, B: 0.35, C: -0.2, D: 0.8}
+	metric := newDashMetric(ctm)
+	transform := func(p Point) Point {
+		return Point{X: ctm.A*p.X + ctm.C*p.Y, Y: ctm.B*p.X + ctm.D*p.Y}
+	}
+
+	// Both cubics are genuinely curved and meet with a continuous tangent.
+	p0 := Point{}
+	p1 := Point{X: 2e-12, Y: 4e-12}
+	p2 := Point{X: 6e-12, Y: 7e-12}
+	p3 := Point{X: 1e-11, Y: 1e-11}
+	p4 := Point{X: 1.4e-11, Y: 1.3e-11}
+	p5 := Point{X: 1.8e-11, Y: 1.2e-11}
+	p6 := Point{X: 2.2e-11, Y: 1e-11}
+	firstLength := metric.cubicLength(transform(p0), transform(p1), transform(p2), transform(p3), 1)
+	secondLength := metric.cubicLength(transform(p3), transform(p4), transform(p5), transform(p6), 1)
+	if firstLength <= 1e-12 || secondLength <= 1e-12 {
+		t.Fatalf("test curves unexpectedly short: first=%g second=%g", firstLength, secondLength)
+	}
+
+	const period = 1e-12
+	// Arrange for the join to occur one quarter-period into an on interval.
+	phase := math.Mod(period-math.Mod(firstLength, period)+period/4, period)
+	path := []Subpath{{
+		Points: []Point{transform(p0), transform(p3), transform(p6)},
+		Segments: []PathSegment{
+			{Command: PathSegmentCubic, Control1: transform(p1), Control2: transform(p2), End: transform(p3)},
+			{Command: PathSegmentCubic, Control1: transform(p4), Control2: transform(p5), End: transform(p6)},
+		},
+	}}
+	runs := DashPath(path, []float64{period / 2, period / 2}, phase, ctm)
+	if len(runs) < 2 {
+		t.Fatalf("curved sheared path produced %d runs; want multiple tiny dash runs", len(runs))
+	}
+
+	foundCrossSegmentRun := false
+	for i, run := range runs {
+		if len(run.Segments) < 2 {
+			continue
+		}
+		allCubic := true
+		for j, segment := range run.Segments {
+			if segment.Command != PathSegmentCubic {
+				t.Fatalf("run %d segment %d lost native cubic geometry: %+v", i, j, segment)
+			}
+		}
+		if allCubic {
+			foundCrossSegmentRun = true
+			break
+		}
+	}
+	if !foundCrossSegmentRun {
+		t.Fatal("dash interval was not preserved across the curved cubic join under a sheared CTM")
+	}
+	if math.IsNaN(secondLength) || math.IsInf(secondLength, 0) {
+		t.Fatalf("second transformed cubic length is not finite: %g", secondLength)
+	}
+}
+
