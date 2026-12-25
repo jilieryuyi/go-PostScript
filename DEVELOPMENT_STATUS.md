@@ -1,3 +1,9 @@
+## Increment 4028 — gsave/grestore stroke-parameter restoration (2026-12-26)
+
+- User reports `go test ./... -json -timeout=300s` passed on the preceding main revision.
+- Added `TestGraphicsStateRestoreRestoresStrokeParameters` in `graphics/state_test.go`. It saves line width, cap, join, and dash array/phase; mutates them; restores; and checks both getters and the subsequent stroke operation snapshot.
+- The new unit test has not been run in a Go-enabled environment; no post-change pass is claimed.
+
 ## Increment 4027 — dash-pattern continuity across showpage (2026-12-26)
 
 - User reports `go test ./... -json -timeout=300s` passed on the preceding main revision.
