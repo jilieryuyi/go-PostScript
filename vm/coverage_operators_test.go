@@ -797,3 +797,124 @@ func TestOperatorBindOperandAndAccessValidation(t *testing.T) {
 		t.Fatalf("bind result = %#v; want procedure", got)
 	}
 }
+
+
+func newInterpreterAdmissionCoverage(t *testing.T) (*Interpreter, *ExecutionContext) {
+	t.Helper()
+	context, err := NewExecutionContext(8, 8, 40)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return interpreter, context
+}
+
+func TestExecuteWithOptionsAdmissionAndGuardResetBranches(t *testing.T) {
+	program := &object.Program{Objects: []object.Object{}}
+	var nilInterpreter *Interpreter
+	if err := nilInterpreter.ExecuteWithOptions(program, ExecuteOptions{}); err == nil {
+		t.Fatal("nil interpreter accepted execution")
+	}
+	interpreter, context := newInterpreterAdmissionCoverage(t)
+	if err := interpreter.ExecuteWithOptions(nil, ExecuteOptions{}); err == nil {
+		t.Fatal("nil program accepted")
+	}
+
+	t.Run("nil and active guard", func(t *testing.T) {
+		i, _ := newInterpreterAdmissionCoverage(t)
+		guard := i.executionGuard
+		i.executionGuard = nil
+		if err := i.ExecuteWithOptions(program, ExecuteOptions{}); err == nil {
+			t.Fatal("interpreter without guard accepted execution")
+		}
+		i.executionGuard = guard
+		guard.mu.Lock()
+		guard.active = true
+		guard.mu.Unlock()
+		if err := i.ExecuteWithOptions(program, ExecuteOptions{}); err == nil {
+			t.Fatal("active execution guard accepted concurrent execution")
+		}
+		guard.mu.Lock()
+		guard.active = false
+		guard.mu.Unlock()
+	})
+
+	t.Run("incomplete interpreter fields", func(t *testing.T) {
+		for _, mutate := range []struct {
+			name string
+			fn   func(*Interpreter)
+		}{
+			{name: "context", fn: func(i *Interpreter) { i.Context = nil }},
+			{name: "registry", fn: func(i *Interpreter) { i.Operators = nil }},
+			{name: "execution stack", fn: func(i *Interpreter) { i.ExecutionStack = nil }},
+			{name: "context identity", fn: func(i *Interpreter) { i.contextIdentity = nil }},
+		} {
+			t.Run(mutate.name, func(t *testing.T) {
+				i, _ := newInterpreterAdmissionCoverage(t)
+				mutate.fn(i)
+				if err := i.ExecuteWithOptions(program, ExecuteOptions{}); err == nil {
+					t.Fatal("incomplete interpreter accepted execution")
+				}
+				if i.executionGuard != nil {
+					i.executionGuard.mu.Lock()
+					active := i.executionGuard.active
+					i.executionGuard.mu.Unlock()
+					if active {
+						t.Fatal("execution guard remained active after admission failure")
+					}
+				}
+			})
+		}
+	})
+
+	t.Run("context identity guard and stack consistency", func(t *testing.T) {
+		for _, tc := range []struct {
+			name string
+			fn   func(*ExecutionContext, *Interpreter)
+		}{
+			{name: "identity mismatch", fn: func(c *ExecutionContext, _ *Interpreter) { c.identity = nil }},
+			{name: "guard mismatch", fn: func(c *ExecutionContext, _ *Interpreter) { c.executionGuard = nil }},
+			{name: "nil operand stack", fn: func(c *ExecutionContext, _ *Interpreter) { c.OperandStack = nil }},
+			{name: "nil dictionary stack", fn: func(c *ExecutionContext, _ *Interpreter) { c.DictionaryStack = nil }},
+			{name: "invalid dictionary entry", fn: func(c *ExecutionContext, _ *Interpreter) { c.DictionaryStack.values = []*object.Dictionary{nil} }},
+			{name: "permanent metadata", fn: func(c *ExecutionContext, _ *Interpreter) { c.SystemDictionary = nil }},
+			{name: "execution stack attached", fn: func(c *ExecutionContext, i *Interpreter) { c.ExecutionStack = i.ExecutionStack }},
+		} {
+			t.Run(tc.name, func(t *testing.T) {
+				i, c := newInterpreterAdmissionCoverage(t)
+				tc.fn(c, i)
+				if err := i.ExecuteWithOptions(program, ExecuteOptions{}); err == nil {
+					t.Fatal("inconsistent execution context accepted")
+				}
+			})
+		}
+	})
+
+	t.Run("nonempty execution stack", func(t *testing.T) {
+		i, _ := newInterpreterAdmissionCoverage(t)
+		if err := i.ExecutionStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)}); err != nil {
+			t.Fatal(err)
+		}
+		if err := i.ExecuteWithOptions(program, ExecuteOptions{}); err == nil {
+			t.Fatal("nonempty execution stack accepted")
+		}
+	})
+
+	t.Run("successful empty execution releases guard", func(t *testing.T) {
+		i, _ := newInterpreterAdmissionCoverage(t)
+		if err := i.ExecuteWithOptions(program, ExecuteOptions{}); err != nil {
+			t.Fatal(err)
+		}
+		i.executionGuard.mu.Lock()
+		active := i.executionGuard.active
+		i.executionGuard.mu.Unlock()
+		if active {
+			t.Fatal("successful ExecuteWithOptions left guard active")
+		}
+	})
+
+	_ = context
+}
