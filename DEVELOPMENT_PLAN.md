@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3859: the `document` package detects PS/EPS and parses DSC metadata; the shared graphics state records native line/cubic paths, implements nonzero-winding fill, and now supports raster clipping through the PostScript `clip` operator with `gsave/grestore` preservation. PNG/JPEG remain raster-subset PARTIAL; SVG/PDF remain native-vector-subset PARTIAL and do not yet serialize clipping.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3860: the `document` package detects PS/EPS and parses DSC metadata; the shared graphics state supports native line/cubic paths, nonzero-winding fill, and raster clipping through `clip` with `gsave/grestore` preservation. SVG now serializes nested clips as chained `clipPath` definitions; PDF emits intersecting clipping paths with `W n`. PNG/JPEG remain raster-subset PARTIAL; SVG/PDF remain native-vector-subset PARTIAL.
 
 ## Historical record policy
 
@@ -1955,3 +1955,16 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Format status:** PNG/JPEG clipping is implemented in the raster state; SVG/PDF clipping remains TODO. All four output formats remain PARTIAL overall.
 - **Validation:** Go tests and gofmt could not be run in this session because there is no local repository checkout; no test pass is claimed.
 - **Progress: raster/VM clipping implementation and tests committed; vector backend integration and runtime validation remain.**
+
+
+## Increment 3860 — vector backend clipping and PDF fill-test correction
+- [x] Correct the PDF nonzero-winding regression assertion to search for actual newline-delimited `f` and reject actual newline-delimited `f*`; the prior test accidentally searched for literal backslash-n sequences while the backend already emitted `f`.
+- [x] Serialize each operation's captured clipping paths in SVG using `clipPathUnits="userSpaceOnUse"`, nonzero `clip-rule`, and chained clip-path references to preserve intersection semantics.
+- [x] Serialize captured clipping paths in PDF by emitting each path followed by `W n` within the operation's saved graphics state; this intersects successive clips and scopes them to the paint operation.
+- [x] Factor SVG/PDF path serialization helpers so clipping geometry and painted geometry retain native line and cubic commands.
+- [x] Add render integration coverage for two successive clip operations in SVG and PDF, including clip references and two PDF `W n` operators.
+- [ ] Run gofmt, focused render tests, and `go test ./... -json -timeout=300s` against this exact main revision.
+- [ ] Validate generated SVG/PDF with external parsers/viewers and visual fixtures, particularly nested clipPath behavior.
+- **Format status:** raster clipping is available in PNG/JPEG execution; SVG/PDF now serialize captured clipping regions. PNG/JPEG/SVG/PDF remain PARTIAL overall because other PostScript features are unsupported.
+- **Validation:** repository source was re-read after commits, but this session has no local Go checkout; gofmt and Go tests were not run. No test pass is claimed.
+- **Progress: SVG/PDF clipping serialization and regression coverage committed; external validation remains.**
