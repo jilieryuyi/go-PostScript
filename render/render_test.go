@@ -6136,6 +6136,45 @@ func TestPDFToUnicodeCMapSequencesHandlesSupplementaryAndChunkBoundaries(t *test
 	}
 }
 
+func TestPDFToUnicodeCMapSequencesAreDeterministicAtCodeBoundaries(t *testing.T) {
+	first := map[byte][]rune{
+		0xFF: {'Z'},
+		0x00: {'A'},
+		0x80: {0x1F642},
+	}
+	second := map[byte][]rune{
+		0x80: {0x1F642},
+		0x00: {'A'},
+		0xFF: {'Z'},
+	}
+
+	firstCMap := pdfToUnicodeCMapSequences(first)
+	secondCMap := pdfToUnicodeCMapSequences(second)
+	if !bytes.Equal(firstCMap, secondCMap) {
+		t.Fatalf("equivalent Unicode mappings produced different CMaps:
+first: %s
+second: %s", firstCMap, secondCMap)
+	}
+
+	cmap := string(firstCMap)
+	for _, expected := range []string{
+		"1 begincodespacerange
+<00> <FF>
+endcodespacerange",
+		"<00> <0041>",
+		"<80> <D83DDE42>",
+		"<FF> <005A>",
+	} {
+		if !strings.Contains(cmap, expected) {
+			t.Errorf("boundary CMap is missing %q: %s", expected, cmap)
+		}
+	}
+	if strings.Index(cmap, "<00> <0041>") > strings.Index(cmap, "<80> <D83DDE42>") ||
+		strings.Index(cmap, "<80> <D83DDE42>") > strings.Index(cmap, "<FF> <005A>") {
+		t.Fatalf("CMap source codes are not serialized in ascending order: %s", cmap)
+	}
+}
+
 func TestRenderPNGAndJPEGPages(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 8 8
