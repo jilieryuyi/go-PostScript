@@ -1544,3 +1544,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue remaining composite-copy error precedence, string interval/search/token, and math/random/file operator branches.
 - **Progress: 3/4 checklist items complete (75%). Status: COMPOSITE GET/PUT/COPY CASES AUTHORED; RESIDUAL DOMAINS OPEN.**
 - No Go tests executed in this session; user validation remains deferred until planned cases are committed. CI ignored.
+
+
+## Increment 3821 — VM numeric/boolean/bitwise/random operators
+- [x] Add boolean/integer `and`/`or`/`xor` and `not` valid/malformed cases.
+- [x] Add bitshift positive/negative, word-width, and MinInt64 shift cases.
+- [x] Add `idiv`/`mod` success, zero-divisor, and integer-overflow cases.
+- [x] Add unary numeric type/domain/overflow and binary `atan`/`exp` domain/range cases.
+- [x] Add `rand`/`srand`/`rrand` state and stack-overflow cases.
+- [x] Add arithmetic and relational operator result/type/overflow cases.
+- **Progress: 6/6 checklist items complete (100%). Status: NUMERIC/BOOLEAN/RANDOM BATCH AUTHORED.**
+- The additional grouped file `vm/coverage_numeric_test.go` keeps the new VM domain tests together without further expanding the already very large `vm/vm_test.go`. No Go tests executed here. CI ignored.

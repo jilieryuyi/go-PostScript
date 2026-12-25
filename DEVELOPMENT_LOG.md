@@ -15780,3 +15780,9 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3820: VM composite operators
 - Added composite get/put and array/string/dictionary copy cases to the existing VM test file.
 - No new test file and no Go test execution claimed. Continue remaining composite/string and other operator domains before user validation. CI ignored.
+
+
+## 2026-12-25 — Increment 3821: VM numeric and random operators
+- Added grouped tests for boolean/integer logical operations, bitshift extremes, idiv/mod errors, unary math domains, atan/exp boundaries, rand/srand/rrand state, arithmetic and relational operators.
+- Used one grouped `vm/coverage_numeric_test.go` file to avoid further expanding the multi-megabyte `vm/vm_test.go`.
+- No Go tests executed in this session. CI ignored.
