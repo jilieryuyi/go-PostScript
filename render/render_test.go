@@ -3736,3 +3736,32 @@ showpage
 		t.Fatal("SVG pages have identical clipping output; want their distinct clip geometries")
 	}
 }
+
+
+func TestPDFToUnicodeCMapSequencesHandlesSupplementaryAndChunkBoundaries(t *testing.T) {
+	mapping := make(map[byte][]rune, 103)
+	for code := 0; code <= 100; code++ {
+		mapping[byte(code)] = []rune{rune('A' + code%26)}
+	}
+	mapping[0x41] = []rune{0x1F600}
+	mapping[0x64] = []rune{'e', 0x0301}
+	mapping[0x65] = []rune{0xD800}
+	mapping[0x66] = []rune{0x110000}
+
+	cmap := string(pdfToUnicodeCMapSequences(mapping))
+	if !strings.Contains(cmap, "<41> <D83DDE00>") {
+		t.Fatalf("supplementary-plane mapping was not encoded as a UTF-16 surrogate pair: %s", cmap)
+	}
+	if !strings.Contains(cmap, "<64> <00650301>") {
+		t.Fatalf("multi-scalar mapping was not encoded in sequence order: %s", cmap)
+	}
+	if strings.Contains(cmap, "<65>") || strings.Contains(cmap, "<66>") {
+		t.Fatalf("invalid Unicode scalar mappings must be omitted: %s", cmap)
+	}
+	if got := strings.Count(cmap, "beginbfchar"); got != 2 {
+		t.Fatalf("bfchar block count = %d; want 2 for 101 valid entries", got)
+	}
+	if !strings.Contains(cmap, "100 beginbfchar") || !strings.Contains(cmap, "1 beginbfchar") {
+		t.Fatalf("CMap entries were not split into bounded 100-entry blocks: %s", cmap)
+	}
+}
