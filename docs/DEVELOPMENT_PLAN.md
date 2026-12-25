@@ -10868,3 +10868,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w render/pdf.go`, the focused PDF resource-object validation test, and `go test ./... -json -timeout=300s` in an executable checkout.
 - **Validation:** GitHub source update succeeded; this session has GitHub file operations but no repository shell/Go execution action. The reported package-level compile error is addressed in source, but compilation and tests remain unverified here. The user's supplied test failure is the only observed failing result for this increment.
 - **Status: SOURCE FIX COMMITTED / LOCAL COMPILATION AND TEST VALIDATION PENDING.**
+
+
+### Increment 3995 — make PDF delimiter byte checks escape-independent (2026-12-26)
+- [x] Reinspect the latest `main` source after the reported compile failure at `render/pdf.go:372-373`.
+- [x] Replace whitespace rune literals in `validatePDFResourceObjectTypes` with explicit PDF byte values: HT `0x09`, LF `0x0A`, FF `0x0C`, and CR `0x0D`. This avoids source-escaping ambiguity while preserving PDF delimiter semantics.
+- [x] Commit the focused source change directly to `main`.
+- [ ] Run `gofmt`, the focused PDF resource-object test, and `go test ./... -json -timeout=300s` in a Go-enabled checkout.
+- **Validation:** GitHub source update succeeded. This session does not expose a repository shell/Go test runner; compile and test results remain unverified. Do not treat the prior test failure as resolved until the user reruns the build.
+- **Status: SOURCE CHANGE COMMITTED / BUILD AND TEST VALIDATION PENDING.**
