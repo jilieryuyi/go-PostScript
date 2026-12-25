@@ -17,19 +17,71 @@ import (
 
 // RenderSVG writes supported path paints as SVG vector paths, including native
 // cubic Bézier segments and nested nonzero-winding clipping regions.
+// RenderSVG writes one page of supported vector and image operations as SVG.
 func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, error) {
-	if writer == nil { return document.Info{}, fmt.Errorf("render: nil SVG writer") }
+	if writer == nil {
+		return document.Info{}, fmt.Errorf("render: nil SVG writer")
+	}
 	surface, info, state, err := renderWithState(data, options)
-	if err != nil { return info, err }
-	bounds := surface.Bounds()
+	if err != nil {
+		return info, err
+	}
+	svg, err := renderSVGDocument(orderedPaintEvents(state), surface.Bounds().Dx(), surface.Bounds().Dy())
+	if err != nil {
+		return info, err
+	}
+	if err := writeSVG(writer, svg); err != nil {
+		return info, fmt.Errorf("render: write SVG: %w", err)
+	}
+	return info, nil
+}
+
+// RenderSVGPages renders each showpage-delivered page as an independent SVG
+// document. It preserves vector paths, text and embedded image resources.
+func RenderSVGPages(data []byte, options Options) ([][]byte, document.Info, error) {
+	var pages [][]byte
+	surface, info, state, err := renderWithPageDelivery(data, options, func(pageState *graphics.State) error {
+		if pageState == nil || pageState.Surface() == nil || pageState.Surface().RGBA() == nil {
+			return fmt.Errorf("render: showpage has no SVG page surface")
+		}
+		bounds := pageState.Surface().Bounds()
+		svg, err := renderSVGDocument(orderedPaintEvents(pageState), bounds.Dx(), bounds.Dy())
+		if err != nil {
+			return err
+		}
+		pages = append(pages, svg)
+		pageState.ResetPaintOperations()
+		pageState.Surface().Fill(color.Transparent)
+		return nil
+	})
+	if err != nil {
+		return nil, info, err
+	}
+	if surface == nil || state == nil {
+		return nil, info, ErrInvalidOptions
+	}
+	finalEvents := orderedPaintEvents(state)
+	if len(pages) == 0 || hasVisiblePixels(surface) || len(finalEvents) > 0 {
+		bounds := surface.Bounds()
+		svg, svgErr := renderSVGDocument(finalEvents, bounds.Dx(), bounds.Dy())
+		if svgErr != nil {
+			return nil, info, svgErr
+		}
+		pages = append(pages, svg)
+	}
+	info.Pages = len(pages)
+	return pages, info, nil
+}
+
+func renderSVGDocument(events []paintEvent, width, height int) ([]byte, error) {
 	var output strings.Builder
-	fmt.Fprintf(&output, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n", bounds.Dx(), bounds.Dy(), bounds.Dx(), bounds.Dy())
-	for eventIndex, event := range orderedPaintEvents(state) {
+	fmt.Fprintf(&output, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n", width, height, width, height)
+	for eventIndex, event := range events {
         if event.image != nil {
             operation := *event.image
             if operation.Pixels == nil || operation.Pixels.Bounds().Empty() ||
                 !finite(operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D, operation.Matrix.TX, operation.Matrix.TY) {
-                return info, ErrInvalidOptions
+                return nil, ErrInvalidOptions
             }
             // Keep image samples in their original PostScript image-space row
             // order. The image-to-device matrix already carries the page's
@@ -37,12 +89,12 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
             // coordinate conversion twice.
             var encoded bytes.Buffer
             if err := png.Encode(&encoded, operation.Pixels); err != nil {
-                return info, fmt.Errorf("render: encode SVG image resource: %w", err)
+                return nil, fmt.Errorf("render: encode SVG image resource: %w", err)
             }
             clipID := ""
             for clipIndex, clip := range operation.ClipPaths {
                 clipData, err := svgPathData(clip.Path)
-                if err != nil { return info, err }
+                if err != nil { return nil, err }
                 rule := "nonzero"
                 if clip.Rule == graphics.ClipEvenOdd { rule = "evenodd" }
                 id := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex)
@@ -68,13 +120,13 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 		if event.text != nil {
 			operation := *event.text
 			if operation.FontName == "" || !finite(operation.Origin.X, operation.Origin.Y, operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D) {
-				return info, ErrInvalidOptions
+				return nil, ErrInvalidOptions
 			}
 			clipID := ""
 			for clipIndex, clip := range operation.ClipPaths {
 				clipData, err := svgPathData(clip.Path)
 				if err != nil {
-					return info, err
+					return nil, err
 				}
 				rule := "nonzero"
 				if clip.Rule == graphics.ClipEvenOdd {
@@ -93,15 +145,15 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 			}
 			decodedText, ok := svgTextFromEncoding(operation)
 			if !ok {
-				return info, ErrInvalidOptions
+				return nil, ErrInvalidOptions
 			}
 			escapedText := new(strings.Builder)
 			if err := xml.EscapeText(escapedText, []byte(decodedText)); err != nil {
-				return info, err
+				return nil, err
 			}
 			escapedFont := new(strings.Builder)
 			if err := xml.EscapeText(escapedFont, []byte(operation.FontName)); err != nil {
-				return info, err
+				return nil, err
 			}
 			clipAttribute := ""
 			if clipID != "" {
@@ -117,11 +169,10 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 			continue
 		}
 		if event.paint == nil { continue }
-		if err := writeSVGPaintOperation(&output, *event.paint, eventIndex); err != nil { return info, err }
+		if err := writeSVGPaintOperation(&output, *event.paint, eventIndex); err != nil { return nil, err }
 	}
 	output.WriteString("</svg>\n")
-	if err := writeSVG(writer, []byte(output.String())); err != nil { return info, fmt.Errorf("render: write SVG: %w", err) }
-	return info, nil
+	return []byte(output.String()), nil
 }
 
 
