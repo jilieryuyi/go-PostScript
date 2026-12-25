@@ -1,3 +1,10 @@
+## Increment 3943 — SVG combined fill-and-stroke paint support (2026-12-25)
+
+- SVG vector output now emits separate fill and stroke path elements for paint snapshots that request both operations, retaining independent fill/stroke colors, fill rule, and line styling.
+- Dashed combined paints fill the original path while stroking the explicit dashed geometry; empty fill geometry is not emitted.
+- Added focused tests for even-odd fill, independent colors, line cap/join/width, and original-path preservation under dashed stroke.
+- Runtime validation has not been performed; status is **pending**.
+
 ## Increment 3942 — PDF combined fill-and-stroke paint support (2026-12-25)
 
 - User reports the complete Go suite passed after the preceding PDF test corrections (HEAD `85623298ba30ba7f535500747c8172b6e4e8958e`).
