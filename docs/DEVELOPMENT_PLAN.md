@@ -10930,6 +10930,7 @@ This section supersedes earlier active-priority overrides that made complete Lan
 ### Increment 4002 — repair PDF reference-test compilation (2026-12-26)
 - [x] Fix the missing newline between the closing brace of the stream regression loop and the `nonzeroGeneration` fixture declaration in `TestValidatePDFObjectReferences`.
 - [x] Keep the nonzero-generation regression inside the test function and preserve its existing dynamic object-offset calculation.
+- [x] Follow-up inspection caught that the first newline-only edit left the function-closing brace before the fixture; the brace was moved after the generation regression so the declaration remains inside `TestValidatePDFObjectReferences`.
 - [ ] Run `gofmt -w render/render_test.go`, `go test ./render -run TestValidatePDFObjectReferences -count=1`, and `go test ./... -json -timeout=300s`.
 - **Validation:** compiler error reported by the user was localized to the malformed token boundary at line 4470/4479 and corrected in the committed test source. This session cannot execute Go tests; validation remains pending.
 - **Status: COMPILATION FIX COMMITTED / TEST VALIDATION PENDING.**
