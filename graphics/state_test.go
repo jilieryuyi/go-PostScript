@@ -2455,3 +2455,54 @@ func TestDashPathMergesCurvedRunsAcrossClosedSeamUnderShearedCTM(t *testing.T) {
 	}
 }
 
+func TestDashPathMergesClosedSingleCubicSeamWithinOneCurve(t *testing.T) {
+	ctm := Matrix{A: 1.25, B: 0.2, C: -0.15, D: 0.85}
+	metric := newDashMetric(ctm)
+	transform := func(p Point) Point {
+		return Point{X: ctm.A*p.X + ctm.C*p.Y, Y: ctm.B*p.X + ctm.D*p.Y}
+	}
+	p0 := Point{X: 2e-11, Y: 1e-11}
+	p1 := Point{X: 9e-12, Y: 2.4e-11}
+	p2 := Point{X: -8e-12, Y: 2.1e-11}
+	p3 := p0
+	device0, device1, device2 := transform(p0), transform(p1), transform(p2)
+	length := metric.cubicLength(device0, device1, device2, transform(p3), 1)
+	if !finite(length) || length <= 0 {
+		t.Fatalf("invalid closed cubic length: %g", length)
+	}
+
+	// The cubic is a single closed loop. Its start/end seam lies within the
+	// same geometric curve, rather than between two source path segments.
+	const periods = 12.25
+	period := length / periods
+	subpath := Subpath{
+		Points: []Point{device0, transform(p3)},
+		Segments: []PathSegment{{
+			Command: PathSegmentCubic,
+			Control1: device1,
+			Control2: device2,
+			End: transform(p3),
+		}},
+		Closed: true,
+	}
+	runs := DashPath([]Subpath{subpath}, []float64{period / 2, period / 2}, 0, ctm)
+	if len(runs) != 12 {
+		t.Fatalf("closed single-cubic path produced %d dash runs; want 12 after seam merging", len(runs))
+	}
+	seamRun := runs[0]
+	if len(seamRun.Segments) < 2 {
+		t.Fatalf("seam-crossing run retained %d cubic pieces; want both sides of the curve seam", len(seamRun.Segments))
+	}
+	for i, segment := range seamRun.Segments {
+		if segment.Command != PathSegmentCubic {
+			t.Fatalf("seam run segment %d lost native cubic geometry: %+v", i, segment)
+		}
+	}
+	if seamRun.Closed {
+		t.Fatal("partial dash crossing the cubic seam was incorrectly marked as a fully closed path")
+	}
+	if seamRun.Points[0] == seamRun.Points[len(seamRun.Points)-1] {
+		t.Fatal("partial seam-crossing run retained a duplicate seam endpoint")
+	}
+}
+
