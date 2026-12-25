@@ -18,6 +18,7 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 	if writer == nil { return document.Info{}, fmt.Errorf("render: nil SVG writer") }
 	surface, info, state, err := renderWithState(data, options)
 	if err != nil { return info, err }
+	if state.HasImages() { return info, ErrUnsupportedImageOutput }
 	bounds := surface.Bounds()
 	var output strings.Builder
 	fmt.Fprintf(&output, "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"%d\" height=\"%d\" viewBox=\"0 0 %d %d\">\n", bounds.Dx(), bounds.Dy(), bounds.Dx(), bounds.Dy())
