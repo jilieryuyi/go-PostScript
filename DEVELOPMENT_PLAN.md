@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3862: active and saved graphics states both store typed `ClipRegion` values; `clip` and `eoclip` preserve their individual winding rules through intersection and `gsave/grestore`. SVG/PDF serialize nonzero and even-odd clipping separately. The PDF regression tests inspect content-stream operator tokens rather than relying on newline substrings. PNG/JPEG/SVG/PDF remain PARTIAL overall.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3863: clipping now has focused coverage for cubic Bézier boundaries in raster space under identity and scale/translation CTMs; vector integration tests verify native cubic clip segments remain serialized in SVG/PDF and PDF clipping operators are parsed as tokens. The user reports `go test ./... -json -timeout=300s` passes on the previously synchronized revision. The newly added Increment 3863 tests still require execution on the latest main commit. PNG/JPEG/SVG/PDF remain PARTIAL overall.
 
 ## Historical record policy
 
@@ -1993,3 +1993,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Add curve-boundary and transform-specific clipping fixtures, then validate SVG/PDF with independent parsers.
 - **Validation:** GitHub source inspection confirms the stale PDF substring assertions are absent and the active clip state now uses the typed region. Go tests and gofmt remain unexecuted because this session has no local repository checkout. The user's reported line 119 corresponds to the pre-token-check test; the latest committed assertion is at a later line and checks parsed tokens.
 - **Progress: compile-time state-field inconsistency corrected; mixed-rule intersection/restore and PDF operator-token coverage committed; runtime validation remains pending.**
+
+
+## Increment 3863 — cubic Bézier clipping and affine-transform regression coverage
+- [x] Add graphics tests for cubic Bézier clipping boundaries under identity and scale-plus-translation CTMs. Assert a sample outside the curved boundary remains transparent and a sample inside the clipped region is painted.
+- [x] Assert paint-operation clip snapshots retain the original native cubic path segment in addition to the flattened device-space points used by raster clipping.
+- [x] Add SVG/PDF integration coverage proving that cubic clipping geometry remains a native vector cubic (`C` in SVG and `c` in PDF) and that PDF emits the nonzero clipping operator sequence.
+- [x] Keep PDF operator assertions token-based rather than relying on line-ending-sensitive substring matching.
+- [ ] Run gofmt, focused graphics/render tests, and `go test ./... -json -timeout=300s` against this exact main revision.
+- [ ] Expand transform coverage to rotation/shear and nonuniform scale, then compare raster/SVG/PDF rendering with independent parsers or visual fixtures.
+- **Validation:** the user reports the complete test suite passed on the prior synchronized revision. Current source was re-read after these test commits; this session cannot run Go tests or gofmt because no local checkout is available. Do not treat the new tests as executed yet.
+- **Progress: cubic clip tests and vector-backend preservation tests committed; latest-revision runtime validation pending.**
