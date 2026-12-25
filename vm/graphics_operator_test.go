@@ -580,3 +580,43 @@ func TestGraphicsCurrentPointWithoutPathReturnsNoCurrentPoint(t *testing.T) {
 	}
 	if context.OperandStack.Len()!=0 { t.Fatalf("currentpoint changed empty operand stack: %d",context.OperandStack.Len()) }
 }
+
+func TestGraphicsPathBBoxReturnsTightUserSpaceBounds(t *testing.T) {
+	for _, test := range []struct{name,source string; want [4]float64}{
+		{name:"line",source:"2 3 moveto 12 18 lineto pathbbox",want:[4]float64{2,3,12,18}},
+		{name:"changed CTM",source:"2 3 moveto 12 18 lineto 2 4 scale pathbbox",want:[4]float64{2,3,12,18}},
+		{name:"cubic extrema",source:"0 0 moveto 0 10 10 10 10 0 curveto pathbbox",want:[4]float64{0,0,10,7.5}},
+	} {
+		t.Run(test.name,func(t *testing.T){
+			surface,err:=raster.NewSurface(64,64);if err!=nil{t.Fatal(err)}
+			state,err:=graphics.NewState(surface);if err!=nil{t.Fatal(err)}
+			context,err:=NewExecutionContext(16,8,100);if err!=nil{t.Fatal(err)}
+			if err:=context.AttachGraphicsState(state);err!=nil{t.Fatal(err)}
+			interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),32);if err!=nil{t.Fatal(err)}
+			parsed,err:=parser.ParseSource([]byte(test.source));if err!=nil{t.Fatal(err)}
+			program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
+			if err:=interpreter.Execute(program);err!=nil{t.Fatal(err)}
+			if context.OperandStack.Len()!=4{t.Fatalf("stack depth=%d; want 4",context.OperandStack.Len())}
+			for i,want:=range test.want{
+				value,_:=context.OperandStack.Peek(3-i);got,ok:=numeric(value)
+				if !ok||math.Abs(got-want)>1e-9{t.Fatalf("bound[%d]=%v; want %v",i,value.Value,want)}
+			}
+		})
+	}
+}
+
+func TestGraphicsPathBBoxRejectsEmptyPathAndSingularCTM(t *testing.T) {
+	for _,source:=range []string{"pathbbox","1 0 scale pathbbox"}{
+		t.Run(source,func(t *testing.T){
+			surface,err:=raster.NewSurface(8,8);if err!=nil{t.Fatal(err)}
+			state,err:=graphics.NewState(surface);if err!=nil{t.Fatal(err)}
+			context,err:=NewExecutionContext(16,8,100);if err!=nil{t.Fatal(err)}
+			if err:=context.AttachGraphicsState(state);err!=nil{t.Fatal(err)}
+			interpreter,err:=NewInterpreter(context,NewStandardOperatorRegistry(),32);if err!=nil{t.Fatal(err)}
+			parsed,err:=parser.ParseSource([]byte(source));if err!=nil{t.Fatal(err)}
+			program,err:=object.Convert(parsed);if err!=nil{t.Fatal(err)}
+			if err:=interpreter.Execute(program);!errors.Is(err,ErrUndefinedResult){t.Fatalf("Execute error=%v; want undefinedresult",err)}
+			if context.OperandStack.Len()!=0{t.Fatalf("failed pathbbox changed stack: %d",context.OperandStack.Len())}
+		})
+	}
+}
