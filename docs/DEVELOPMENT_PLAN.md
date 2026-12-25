@@ -10752,3 +10752,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Execute focused VM/PDF tests, `gofmt`, and `go test ./... -json -timeout=300s` in an executable Go checkout; GitHub file operations in this session cannot run Go commands.
 - [ ] Verify the supplied `TestRenderPDFReusesStandardEncodingResourceAfterCustomEncoding` regression passes and record its actual output.
 - **Status: SOURCE, REGRESSION TEST, AND PLAN COMMITTED TO `main` (three sequential commits); RUNTIME VALIDATION BLOCKED.** This session has Go installed but no repository checkout/worktree, so the focused VM/PDF tests, `gofmt`, and full suite were not run. The reported failing test is not claimed verified fixed until it is run.
+
+
+### Increment 3981 — correct StandardEncoding regression assertions (2026-12-25)
+- [x] Reproduce the reported operand-stack mismatch from the test program's PostScript stack effects; remove the redundant font-object duplicate so the font-local Encoding mutation leaves no unrelated operand behind.
+- [x] Update both systemdict-size assertions to count four literal constants (`true`, `false`, `null`, `StandardEncoding`) plus `errordict`.
+- [x] Search the VM test source for stale three-constant / `+4` systemdict-size assumptions; none remain in the searched assertions.
+- [ ] Run `gofmt`, the two focused VM tests, the original PDF regression, and `go test ./... -json -timeout=300s`.
+- **Validation:** commits are on `main`; GitHub Actions runs #8528 and #8529 were queued at the time of inspection. No local Go execution is available in this session, so runtime status remains pending.
