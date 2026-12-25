@@ -15786,3 +15786,8 @@ The initial inventory note overstated the object package production-file count. 
 - Added grouped tests for boolean/integer logical operations, bitshift extremes, idiv/mod errors, unary math domains, atan/exp boundaries, rand/srand/rrand state, arithmetic and relational operators.
 - Used one grouped `vm/coverage_numeric_test.go` file to avoid further expanding the multi-megabyte `vm/vm_test.go`.
 - No Go tests executed in this session. CI ignored.
+
+
+## 2026-12-25 — Increment 3822: VM string intervals/search/conversion
+- Added grouped string creation, interval, search/anchorsearch, cvs/cvrs operator tests in one domain test file.
+- No Go tests executed in this session; continue residual scanner/BOS/file/control-flow cases before user validation. CI ignored.
