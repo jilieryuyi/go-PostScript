@@ -11336,3 +11336,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the three focused vector-PDF regressions and full suite; the next output should identify the exact parser branch or count mismatch.
 - **Validation:** code committed; tests have not been executed in this environment.
 - **Commit:** `9387809ef12420ce63f8f9bdb3e542986272a51d`.
+
+
+### Increment 4121 — distinguish PDF resource-reference mismatches (2026-12-26)
+- [x] Trace the supplied Font/ExtGState stage failures through the validator: parser failures and resource-count mismatches already have specific wrapped diagnostics, so the remaining opaque rejection points are the final name-to-object-number comparisons.
+- [x] Report the resource name, actual object number, whether the entry exists, and expected object number when a `/Font` or `/ExtGState` reference does not match the generated resource metadata.
+- [ ] Run the focused PDF regressions and full suite to capture the concrete mismatch before changing serialization behavior.
+- **Validation:** source committed; Go tests have not been executed in this environment.
+- **Commit:** `82869ec4601ac50e12d80a495069a8b5b3f0c31c`.
