@@ -875,6 +875,33 @@ func TestDashMetricCubicLengthIsScaleInvariant(t *testing.T) {
 	}
 }
 
+func TestDashPathPreservesSubPicometerNativeDashIntervals(t *testing.T) {
+	const length = 5e-11
+	start := Point{}
+	end := Point{X: length}
+	path := []Subpath{{
+		Points: []Point{start, end},
+		Segments: []PathSegment{{
+			Command: PathSegmentCubic,
+			Control1: Point{X: length / 3},
+			Control2: Point{X: 2 * length / 3},
+			End: end,
+		}},
+	}}
+
+	// Positive dash intervals below the geometric integration tolerance are
+	// still real intervals and must not be treated as zero-length entries.
+	runs := DashPath(path, []float64{5e-13, 5e-13}, 0, Identity())
+	if len(runs) != 25 {
+		t.Fatalf("tiny positive dash intervals produced %d runs; want 25", len(runs))
+	}
+	for i, run := range runs {
+		if len(run.Segments) == 0 || run.Segments[0].Command != PathSegmentCubic {
+			t.Fatalf("run %d did not preserve native cubic geometry: %+v", i, run)
+		}
+	}
+}
+
 func TestDashPathPreservesSubNanometerNativeCubic(t *testing.T) {
 	const length = 5e-11
 	start := Point{}
