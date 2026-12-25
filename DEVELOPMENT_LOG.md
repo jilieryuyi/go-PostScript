@@ -15908,5 +15908,5 @@ The initial inventory note overstated the object package production-file count. 
 ## 2026-12-25 — Increment 3855: adaptive Bézier flattening
 - Replaced fixed 24-step cubic sampling with recursive De Casteljau subdivision, using a 0.25-device-pixel control-point-to-chord tolerance and a depth-12 ceiling (maximum 4096 output segments).
 - Added finite checks for chord vectors, chord lengths, and flatness calculations to reject overflow/non-finite geometry before mutating the current path.
-- Updated graphics and VM tests to accept adaptive point counts, added a collinear-curve test proving a straight Bézier emits only one line segment, and relaxed SVG/PDF integration expectations to assert useful segment output rather than a fixed count.
+- Updated graphics and VM tests to accept adaptive point counts, added a collinear-curve test proving a straight Bézier emits only one line segment, an overflow test proving failed flattening does not mutate the current path, and relaxed SVG/PDF integration expectations to assert useful segment output rather than a fixed count.
 - User reported the previous HEAD full suite passing. This exact increment has not been run locally; gofmt and the full suite remain required.
