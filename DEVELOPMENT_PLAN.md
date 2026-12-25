@@ -3499,3 +3499,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - No production behavior change is assumed: both vector backends already share `graphics.Core14BaseFont`; this increment locks their end-to-end serialization contract to the graphics-layer alias fix.
 - Validation: run gofmt -w render/render_test.go, the focused PDF/SVG alias tests, and `go test ./... -json -timeout=300s`. GitHub editing connection cannot execute Go tests.
 - Next: use the expanded integration coverage as a baseline for cross-backend text placement and Encoding consistency, then resume practical PS/EPS corpus compatibility.
+
+## Increment 3996 — verify FontMatrix translation through vector backends
+
+- Add an end-to-end PostScript fixture that copies a Helvetica font dictionary, supplies a non-zero FontMatrix translation, scales it, and paints text.
+- Assert SVG and PDF both retain the translated glyph origin after the VM dictionary → graphics Font → immutable TextOperation → backend serialization path.
+- The expected device-space origin includes the transformed FontMatrix translation, while the normal text advance remains based only on the linear FontMatrix terms; this protects the distinction already enforced by the graphics-state regression.
+- This increment adds integration coverage without changing production behavior.
+- Validation: user-reported full-suite success applies to the state before this increment. Run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsPreserveFontMatrixTranslation -count=1, then go test ./... -json -timeout=300s. GitHub editing connection cannot run Go tests.
+- Next: continue testing practical font dictionary mutation and per-page Encoding snapshots across the vector and raster outputs.
