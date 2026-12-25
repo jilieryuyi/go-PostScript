@@ -66,6 +66,10 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 			for _, dashLength := range operation.DashArray { if !finite(dashLength) || dashLength < 0 { return nil, ErrInvalidOptions }; dashTotal += dashLength; if !finite(dashTotal) { return nil, ErrInvalidOptions } }
 			if len(operation.DashArray) > 0 && dashTotal == 0 { return nil, ErrInvalidOptions }
 		}
+		strokePath := operation.Path
+		if operation.Stroke && len(operation.DashArray) > 0 {
+			strokePath = graphics.DashPath(operation.Path, operation.DashArray, operation.DashPhase, operation.StrokeCTM)
+		}
 		content.WriteString("q\n")
 		// Keep geometry in device pixels and apply one page-space transform.
 		// This also transforms stroke widths correctly when X/Y scales differ.
@@ -81,17 +85,15 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 			fmt.Fprintf(&content, "%.6f w\n", width)
 			fmt.Fprintf(&content, "%d J\n", operation.LineCap)
 			fmt.Fprintf(&content, "%d j\n", operation.LineJoin)
-			if len(operation.DashArray) > 0 {
-				content.WriteByte('[')
-				for i, length := range operation.DashArray { if i > 0 { content.WriteByte(' ') }; fmt.Fprintf(&content, "%.6f", length) }
-				fmt.Fprintf(&content, "] %.6f d\n", operation.DashPhase)
-			} else { content.WriteString("[] 0 d\n") }
+			// Dash runs are emitted as explicit path segments so anisotropic
+			// CTMs preserve PostScript user-space dash distances.
+			content.WriteString("[] 0 d\n")
 		}
 		for _, clipPath := range operation.ClipPaths {
 			if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, err }
 			if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\nn\n") } else { content.WriteString("W\nn\n") }
 		}
-		if err := pdfWritePath(&content, operation.Path); err != nil { return nil, err }
+		if err := pdfWritePath(&content, strokePath); err != nil { return nil, err }
 		if operation.Fill {
 			if operation.FillRule == graphics.ClipEvenOdd {
 				content.WriteString("f*\n")
