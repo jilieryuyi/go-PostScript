@@ -2008,4 +2008,13 @@ func TestSVGCombinedFillAndDashedStrokeKeepsOriginalFillGeometry(t *testing.T) {
 	if strings.Count(got, "<path ") != 2 || !strings.Contains(got, "stroke=\"#0000ff\"") {
 		t.Fatalf("combined dashed SVG paint did not emit a separate stroke path: %s", got)
 	}
+	strokeStart := strings.LastIndex(got, "<path d=\"")
+	if strokeStart < 0 { t.Fatalf("missing SVG stroke path: %s", got) }
+	strokeDataStart := strokeStart + len("<path d=\"")
+	strokeDataEnd := strings.Index(got[strokeDataStart:], "\"")
+	if strokeDataEnd < 0 { t.Fatalf("malformed SVG stroke path: %s", got) }
+	strokeData := got[strokeDataStart:strokeDataStart+strokeDataEnd]
+	if strokeData == "M 1.000000 1.000000 L 9.000000 1.000000" {
+		t.Fatalf("dashed stroke unexpectedly reused the unbroken fill geometry: %s", got)
+	}
 }
