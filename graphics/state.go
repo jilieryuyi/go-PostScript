@@ -360,12 +360,76 @@ func (s *State) RectFill(x, y, width, height float64) error {
 
 // Fill paints all closed contours, records the vector representation, and clears the path.
 func (s *State) Fill() error {
-	if s==nil||s.surface==nil||s.surface.RGBA()==nil{return ErrNilSurface}
-	if len(s.path) > 0 { s.operations = append(s.operations, PaintOperation{Path: cloneSubpaths(s.path), Fill: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth}) }
-	bounds:=s.surface.RGBA().Bounds(); edges:=make([][2]Point,0)
-	for _,sub:=range s.path { if len(sub.Points)<3{continue}; for i:=0;i<len(sub.Points);i++ { a,b:=sub.Points[i],sub.Points[(i+1)%len(sub.Points)]; if a.Y!=b.Y{edges=append(edges,[2]Point{a,b})} } }
-	for y:=bounds.Min.Y;y<bounds.Max.Y;y++ { scan:=float64(y)+0.5; xs:=make([]float64,0,len(edges)); for _,e:=range edges { a,b:=e[0],e[1]; if (a.Y<=scan&&b.Y>scan)||(b.Y<=scan&&a.Y>scan){x:=a.X+(scan-a.Y)*(b.X-a.X)/(b.Y-a.Y);xs=append(xs,x)} }; sort.Float64s(xs); for i:=0;i+1<len(xs);i+=2 { left:=int(math.Ceil(xs[i]-0.5));right:=int(math.Floor(xs[i+1]-0.5));if left<bounds.Min.X{left=bounds.Min.X};if right>=bounds.Max.X{right=bounds.Max.X-1};for x:=left;x<=right;x++{s.surface.RGBA().SetRGBA(x,y,s.fillColor)} } }
-	s.NewPath(); return nil
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if len(s.path) > 0 {
+		s.operations = append(s.operations, PaintOperation{
+			Path: cloneSubpaths(s.path), Fill: true, StrokeColor: s.strokeColor,
+			FillColor: s.fillColor, LineWidth: s.lineWidth,
+		})
+	}
+
+	bounds := s.surface.RGBA().Bounds()
+	type intersection struct {
+		x       float64
+		winding int
+	}
+	edges := make([][2]Point, 0)
+	for _, subpath := range s.path {
+		if len(subpath.Points) < 3 {
+			continue
+		}
+		for i := 0; i < len(subpath.Points); i++ {
+			a, b := subpath.Points[i], subpath.Points[(i+1)%len(subpath.Points)]
+			if a.Y != b.Y {
+				edges = append(edges, [2]Point{a, b})
+			}
+		}
+	}
+
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		scan := float64(y) + 0.5
+		crossings := make([]intersection, 0, len(edges))
+		for _, edge := range edges {
+			a, b := edge[0], edge[1]
+			if a.Y <= scan && b.Y > scan {
+				x := a.X + (scan-a.Y)*(b.X-a.X)/(b.Y-a.Y)
+				crossings = append(crossings, intersection{x: x, winding: 1})
+			} else if b.Y <= scan && a.Y > scan {
+				x := a.X + (scan-a.Y)*(b.X-a.X)/(b.Y-a.Y)
+				crossings = append(crossings, intersection{x: x, winding: -1})
+			}
+		}
+		sort.Slice(crossings, func(i, j int) bool { return crossings[i].x < crossings[j].x })
+
+		winding := 0
+		for i := 0; i < len(crossings); {
+			crossingX := crossings[i].x
+			next := i
+			for next < len(crossings) && crossings[next].x == crossingX {
+				winding += crossings[next].winding
+				next++
+			}
+			if winding != 0 && next < len(crossings) {
+				nextX := crossings[next].x
+				left := int(math.Ceil(crossingX - 0.5))
+				right := int(math.Ceil(nextX-0.5)) - 1
+				if left < bounds.Min.X {
+					left = bounds.Min.X
+				}
+				if right >= bounds.Max.X {
+					right = bounds.Max.X - 1
+				}
+				for x := left; x <= right; x++ {
+					s.surface.RGBA().SetRGBA(x, y, s.fillColor)
+				}
+			}
+			i = next
+		}
+	}
+	s.NewPath()
+	return nil
 }
 
 func finite(values ...float64)bool{for _,v:=range values{if math.IsNaN(v)||math.IsInf(v,0){return false}};return true}
