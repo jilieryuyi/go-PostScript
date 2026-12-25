@@ -37,3 +37,17 @@ func TestRenderRejectsMissingBoundsAndInvalidOptions(t *testing.T) {
 	if _,err:=RenderPNG(source,nil,Options{});err==nil{t.Fatal("RenderPNG accepted nil writer")}
 	if _,err:=RenderJPEG(source,nil,80,nil,Options{});err==nil{t.Fatal("RenderJPEG accepted nil writer")}
 }
+
+func TestRenderMapsPostScriptYAxisToRasterCoordinates(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 10 10\\nnewpath 0 0 moveto 10 0 lineto 10 5 lineto 0 5 lineto closepath 0 1 0 setrgbcolor fill\\n")
+	surface, _, err := Render(source, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := surface.RGBA().RGBAAt(5, 7); got != (color.RGBA{G: 255, A: 255}) {
+		t.Fatalf("lower-page pixel = %+v; want opaque green", got)
+	}
+	if got := surface.RGBA().RGBAAt(5, 2); got.A != 0 {
+		t.Fatalf("upper-page pixel = %+v; want transparent", got)
+	}
+}
