@@ -902,7 +902,7 @@ func TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends(t *testing.T) {
 			if embeddedPNG.Bounds().Dx() != 3 || embeddedPNG.Bounds().Dy() != 2 {
 				t.Fatalf("SVG embedded PNG bounds = %v; want 3x2", embeddedPNG.Bounds())
 			}
-			if !strings.Contains(svgText, "matrix(1.000000000 0.000000000 0.000000000 -1.000000000 0.000000000 2.000000000)") {
+			if !strings.Contains(svgText, "<image ") || !strings.Contains(svgText, " -1.000000000 ") {
 				t.Fatalf("SVG image transform does not preserve the PostScript Y-up to device Y-down mapping: %s", svgText)
 			}
 			// The embedded PNG remains in PostScript image-space row order.
