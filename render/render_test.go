@@ -237,7 +237,6 @@ func TestRenderSVGPagesKeepsImageResourcesPageLocalAcrossShowPage(t *testing.T) 
 2 2 8 [1 0 0 -1 0 2] <ff000080> image
 showpage
 2 2 8 [1 0 0 -1 0 2] <008080ff> image
-grestore
 showpage
 `)
 	pages, info, err := RenderSVGPages(source, Options{})
