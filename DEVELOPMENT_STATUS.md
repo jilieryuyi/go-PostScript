@@ -1565,6 +1565,7 @@ The initial inventory note overstated the object package production-file count. 
 - Added page-to-device mapping that handles non-zero BoundingBox origins and flips PostScript's y-up coordinates into raster y-down coordinates.
 - Added RenderPNG and RenderJPEG convenience functions; JPEG defaults transparent pixels to white when no background is supplied.
 - Added render/render_test.go with EPS rectangle pixels, PNG decode pixels, JPEG signature, missing bounds, invalid options, nil writer, and vertical-axis tests.
+- Corrected graphics line-width semantics: width 0 is accepted as a one-pixel hairline; negative widths remain rangecheck.
 - Commits: 3e26db67a7d7db2b75e23d7428bf9ae8976205d0, 50df02a3d10bcf2c5c0eb89c205e13b5e9a4a314, 6641847edda35d84a49f7893ca8adad32bb63468, d72bf3491b9ace8f0ad34eadb2d45e79150373b9, 33e6672bd8669952796e37bedd617be9a94d9acc.
 - Validation: user reported full tests passed on the prior HEAD fb60f863c1d09e8616d048d7658a24aa4cafe573. That report predates the VM graphics bridge and render package. New source/tests have not been executed in this GitHub API environment; request fresh test results before claiming this increment passes.
 - Current limitation: only the implemented VM graphics operators are supported by the render path. No general PostScript page lifecycle, clipping, curves, text/fonts, images, or SVG/PDF output yet.
