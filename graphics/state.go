@@ -1360,7 +1360,7 @@ func dashNativeSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm 
 		case PathSegmentLine:
 			end:=segment.End
 			length:=metric.lineLength(currentPoint,end)
-			if length>1e-12 && finite(length) {
+			if length>0 && finite(length) {
 				consume(length,func(a,b float64){
 					p0:=lerpPoint(currentPoint,end,a); p1:=lerpPoint(currentPoint,end,b); appendLine(p0,p1)
 				})
@@ -1369,7 +1369,7 @@ func dashNativeSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm 
 		case PathSegmentCubic:
 			p0,p1,p2,p3:=currentPoint,segment.Control1,segment.Control2,segment.End
 			length:=metric.cubicLength(p0,p1,p2,p3,1)
-			if length>1e-12 && finite(length) {
+			if length>0 && finite(length) {
 				consume(length,func(a,b float64){
 					d0:=a*length
 					d1:=b*length
@@ -1386,7 +1386,7 @@ func dashNativeSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm 
 	}
 	if sub.Closed {
 		length:=metric.lineLength(currentPoint,start)
-		if length>1e-12 && finite(length) {
+		if length>0 && finite(length) {
 			consume(length,func(a,b float64){ appendLine(lerpPoint(currentPoint,start,a),lerpPoint(currentPoint,start,b)) })
 		}
 	}
