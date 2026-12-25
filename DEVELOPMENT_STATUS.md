@@ -805,3 +805,13 @@
 - Added VM callback and renderer integration tests covering repeated pages, page separation, and implicit final-page handling.
 - **Limitations:** one document-level DSC bounding box is reused for all pages; snapshots are raster-only; blank trailing pages, per-page geometry, and multipage SVG/PDF are not implemented.
 - **Validation:** GitHub Actions CI for source HEAD `62374bf08cd2ba922cc025bb135c4882146f55e6` was queued when recorded; no result is claimed. User-reported test success applies to the preceding revision.
+
+
+## Increment 3963 — multi-page PDF output (2026-12-25)
+
+- `RenderPDF` now emits a multi-page PDF when the VM delivers multiple `showpage` snapshots. Each page has a distinct Page object, content stream, image XObject, and resource dictionary.
+- Single-page PDFs continue using the existing native vector/text/image serialization. Multi-page PDF raster snapshots preserve alpha through soft masks.
+- Returned `document.Info.Pages` is set to the actual rendered page count by `RenderPages`.
+- Added tests for the two-page Pages tree, image objects, soft masks, and page metadata.
+- **Limitations:** multi-page PDF currently rasterizes page snapshots; one DSC page box is shared; per-page geometry and vector multi-page serialization remain TODO.
+- **Validation:** user-reported full test success predates these changes. GitHub Actions for this increment was triggered; result not yet verified.
