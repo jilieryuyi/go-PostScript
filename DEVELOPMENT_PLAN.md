@@ -1,3 +1,13 @@
+## Increment 4182 — apply page-local geometry to SVG multi-page output
+
+- Resolve each delivered SVG page's effective DSC bounds, preferring page HiResBoundingBox and BoundingBox and falling back to the document box.
+- Keep vector/image/text paint events in the existing shared document device coordinate space. Give each SVG its own page-sized viewport and translate the event group by the scaled difference between document and page origins; preserve the current device-pixel scale, including independently scaled X/Y axes.
+- Apply the same page-index lookup to showpage-delivered pages and the final undelivered page.
+- Add a two-page regression with different page dimensions and non-zero origins, checking each SVG width/height/viewBox and group translation.
+- Scope: SVG multi-page vector output. Raster PNG/JPEG page snapshots still use shared document dimensions and CTM; content outside the document surface may be clipped and requires a separate lifecycle change.
+- Validation: not run in the GitHub editing environment. User reports the full suite passed on the preceding revision. Run gofmt -w render/svg.go render/render_test.go, the focused SVG page-local test and existing multi-page SVG tests, then go test ./... -json -timeout=300s.
+- Next: redesign raster page delivery to size each page independently and account for per-page CTMs/origins without clipping content outside the document-level surface.
+
 ## Increment 4181 — apply page-local geometry to vector PDF output
 
 - Make `RenderPDF` resolve each delivered page's effective DSC bounds with `Info.PageBoundsAt`, falling back to the document box for pages without page-local metadata.
