@@ -82,6 +82,8 @@ var unicodeByGlyphName = map[string]rune{
 		"dollar": '$', "percent": '%', "ampersand": '&', "quoteright": '’', "quotesingle": '\'',
 		"parenleft": '(', "parenright": ')', "asterisk": '*', "plus": '+',
 		"comma": ',', "hyphen": '-', "period": '.', "slash": '/',
+		"zero": '0', "one": '1', "two": '2', "three": '3', "four": '4',
+		"five": '5', "six": '6', "seven": '7', "eight": '8', "nine": '9',
 		"colon": ':', "semicolon": ';', "less": '<', "equal": '=',
 		"greater": '>', "question": '?', "at": '@', "bracketleft": '[',
 		"backslash": '\\', "bracketright": ']', "asciicircum": '^',
