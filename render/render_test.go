@@ -718,27 +718,31 @@ showpage
 	const prefix = "data:image/png;base64,"
 	decoded := make([]image.Image, len(pages))
 	for index, page := range pages {
-		var document struct {
-			Images []struct {
-				Href string `xml:"href,attr"`
-			} `xml:"image"`
-			Groups []struct {
-				Images []struct {
-					Href string `xml:"href,attr"`
-				} `xml:"image"`
-			} `xml:"g"`
+		decoder := xml.NewDecoder(bytes.NewReader(page))
+		var imageHrefs []string
+		for {
+			token, tokenErr := decoder.Token()
+			if tokenErr == io.EOF {
+				break
+			}
+			if tokenErr != nil {
+				t.Fatalf("decode SVG page %d: %v", index, tokenErr)
+			}
+			element, ok := token.(xml.StartElement)
+			if !ok || element.Name.Local != "image" {
+				continue
+			}
+			for _, attribute := range element.Attr {
+				if attribute.Name.Local == "href" {
+					imageHrefs = append(imageHrefs, attribute.Value)
+					break
+				}
+			}
 		}
-		if err := xml.Unmarshal(page, &document); err != nil {
-			t.Fatalf("decode SVG page %d: %v", index, err)
+		if len(imageHrefs) != 1 {
+			t.Fatalf("SVG page %d image count = %d; want 1: %s", index, len(imageHrefs), page)
 		}
-		images := document.Images
-		for _, group := range document.Groups {
-			images = append(images, group.Images...)
-		}
-		if len(images) != 1 {
-			t.Fatalf("SVG page %d image count = %d; want 1: %s", index, len(images), page)
-		}
-		href := images[0].Href
+		href := imageHrefs[0]
 		if !strings.HasPrefix(href, prefix) {
 			t.Fatalf("SVG page %d image href = %q; want embedded PNG", index, href)
 		}
