@@ -539,3 +539,12 @@
 - Updated `render/svg.go` to encode a detached vertically flipped copy of each image resource. The original graphics snapshot and the PNG/JPEG/PDF backends remain unchanged; the SVG transform and clipping behavior are retained.
 - Existing four-backend packed planar integration assertions exercise 1/2/4-bit depths and two independently aligned component rows, so they provide the focused regression coverage.
 - **Validation:** this GitHub editing environment cannot run `gofmt`, focused Go tests, or the full suite. No passing result is claimed. Run `gofmt -w render/svg.go`, `go test ./render -run TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends -count=1`, then `go test ./... -json -timeout=300s`.
+
+
+## Increment 3932 — preserve SVG image-space sample order (2026-12-25)
+
+- Corrected Increment 3931 after tracing the complete transform: `render/render.go` sets a negative page Y scale, and `graphics.State.drawImageChannels` stores the resulting image-to-device matrix in each `ImageOperation`. SVG emits this matrix on the image element.
+- Removed the additional vertical flip from `render/svg.go`; embedded PNG rows now remain in PostScript image-space order. The SVG matrix, rather than rewriting image samples, performs the Y-axis conversion.
+- Updated `TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends` so SVG resource pixels are checked in source-row order corresponding to the expected top-down PNG raster rows. It also checks that the SVG image has a negative Y scale.
+- Increment 3931's row-flip approach is explicitly superseded; it should not be treated as a valid fix.
+- **Validation:** this session cannot execute Go. Run `gofmt -w render/svg.go render/render_test.go`, `go test ./render -run TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends -count=1`, and `go test ./... -json -timeout=300s`. No passing result is claimed.
