@@ -842,6 +842,25 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	if len(marker.imageData) < marker.imageBytes {
 		return scheduleImageSource(stack, marker)
 	}
+	if marker.imageMulti {
+		marker.imagePlanes[marker.imageSourceIndex] = append([]byte(nil), marker.imageData...)
+		for channel := marker.imageSourceIndex + 1; channel < 3; channel++ {
+			source := marker.imageSources[channel]
+			if source.Kind == psobject.StringKind {
+				continue
+			}
+			marker.imageSourceIndex = channel
+			marker.procedure = source
+			marker.imageData = marker.imageData[:0]
+			return scheduleImageSource(stack, marker)
+		}
+		interleaved, err := interleaveColorImagePlanes(marker.imageWidth, marker.imageHeight, marker.imageBits, marker.imagePlanes)
+		if err != nil {
+			return err
+		}
+		marker.imageData = interleaved
+		marker.imageMulti = false
+	}
 	matrix := graphics.Matrix{A: marker.imageMatrix[0], B: marker.imageMatrix[1], C: marker.imageMatrix[2], D: marker.imageMatrix[3], TX: marker.imageMatrix[4], TY: marker.imageMatrix[5]}
 	operationName := "image"
 	if marker.imageChannels == 3 {
@@ -993,12 +1012,14 @@ func operatorColorImage(context *ExecutionContext) error {
 	if width > raster.DefaultMaxPixels/height {
 		return postScriptLanguageError(ErrLimitCheck, "colorimage dimensions exceed the raster pixel limit")
 	}
-	if multi {
-		return postScriptLanguageError(ErrTypeCheck, "colorimage multi-source mode is not supported")
-	}
 	matrix, _, err := matrixFromArray(matrixObject)
 	if err != nil {
 		return err
+	}
+	if multi {
+		return operatorColorImageMulti(context, stack, width, height, bits, matrix, [3]psobject.Object{
+			stackValueAt(stack, 4), stackValueAt(stack, 3), stackValueAt(stack, 2),
+		})
 	}
 
 	if sourceObject.Kind == psobject.ProcedureKind {
@@ -1051,6 +1072,118 @@ func operatorColorImage(context *ExecutionContext) error {
 	}
 	stack.values = stack.values[:stack.Len()-7]
 	return nil
+}
+
+
+// operatorColorImageMulti implements the planar three-data-source form of
+// colorimage. Each component stream has its own byte-aligned scanlines.
+func operatorColorImageMulti(context *ExecutionContext, stack *OperandStack, width, height, bits int64, matrix graphics.Matrix, sources [3]psobject.Object) error {
+	rowBits := width * bits
+	rowBytes := (rowBits + 7) / 8
+	planeBytes := rowBytes * height
+	if planeBytes <= 0 || planeBytes > raster.DefaultMaxPixels {
+		return postScriptLanguageError(ErrLimitCheck, "colorimage component data exceeds the raster byte limit")
+	}
+	marker := &executionMarker{
+		kind: markerImageSource, imageWidth: int(width), imageHeight: int(height),
+		imageBits: int(bits), imageChannels: 3, imageMulti: true,
+		imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY},
+		imageBytes: int(planeBytes), imagePlaneBytes: int(planeBytes),
+	}
+	for channel, source := range sources {
+		marker.imageSources[channel] = source
+		switch source.Kind {
+		case psobject.StringKind:
+			value, ok := source.Value.(*psobject.String)
+			if !ok || value == nil {
+				return postScriptLanguageError(ErrTypeCheck, "colorimage component source is a malformed string")
+			}
+			data, err := value.Bytes()
+			if err != nil {
+				return postScriptLanguageError(ErrInvalidAccess, err.Error())
+			}
+			if len(data) < int(planeBytes) {
+				return postScriptLanguageError(ErrRangeCheck, "colorimage component string is shorter than its packed image data")
+			}
+			marker.imagePlanes[channel] = append([]byte(nil), data[:int(planeBytes)]...)
+		case psobject.ProcedureKind:
+			if source.Children == nil {
+				return postScriptLanguageError(ErrTypeCheck, "malformed colorimage component procedure")
+			}
+			if procedureAccess(source) == psobject.NoAccess {
+				return postScriptLanguageError(ErrInvalidAccess, "colorimage component procedure is not executable")
+			}
+		default:
+			return postScriptLanguageError(ErrTypeCheck, "colorimage component source must be a string or procedure")
+		}
+	}
+	for channel, source := range sources {
+		if source.Kind != psobject.ProcedureKind {
+			continue
+		}
+		marker.imageSourceIndex = channel
+		marker.procedure = source
+		marker.imageData = make([]byte, 0, min(int(planeBytes), 64*1024))
+		if err := scheduleImageSource(context.ExecutionStack, marker); err != nil {
+			return err
+		}
+		stack.values = stack.values[:stack.Len()-9]
+		return nil
+	}
+	interleaved, err := interleaveColorImagePlanes(int(width), int(height), int(bits), marker.imagePlanes)
+	if err != nil {
+		return err
+	}
+	state, err := graphicsState(context, "colorimage")
+	if err != nil {
+		return err
+	}
+	if err := state.DrawColorImageBits(int(width), int(height), int(bits), matrix, interleaved); err != nil {
+		switch {
+		case errors.Is(err, graphics.ErrInvalidImageDimensions), errors.Is(err, graphics.ErrInvalidImageData), errors.Is(err, graphics.ErrInvalidImageMatrix):
+			return postScriptLanguageError(ErrRangeCheck, err.Error())
+		default:
+			return err
+		}
+	}
+	stack.values = stack.values[:stack.Len()-9]
+	return nil
+}
+
+func stackValueAt(stack *OperandStack, depth int) psobject.Object {
+	value, _ := stack.Peek(depth)
+	return value
+}
+
+// interleaveColorImagePlanes packs three independently byte-aligned component
+// planes into the interleaved RGB sample layout consumed by the graphics layer.
+func interleaveColorImagePlanes(width, height, bits int, planes [3][]byte) ([]byte, error) {
+	if width <= 0 || height <= 0 || bits != 1 && bits != 2 && bits != 4 && bits != 8 {
+		return nil, postScriptLanguageError(ErrRangeCheck, "invalid planar colorimage dimensions or bit depth")
+	}
+	planeRowBytes := (width*bits + 7) / 8
+	outputRowBytes := (width*bits*3 + 7) / 8
+	for channel := range planes {
+		if len(planes[channel]) < planeRowBytes*height {
+			return nil, postScriptLanguageError(ErrRangeCheck, "colorimage component data is incomplete")
+		}
+	}
+	output := make([]byte, outputRowBytes*height)
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			for channel := 0; channel < 3; channel++ {
+				sourceBit := x * bits
+				destinationBit := (x*3 + channel) * bits
+				for bit := 0; bit < bits; bit++ {
+					sourceOffset := y*planeRowBytes*8 + sourceBit + bit
+					value := (planes[channel][sourceOffset/8] >> uint(7-sourceOffset%8)) & 1
+					destinationOffset := y*outputRowBytes*8 + destinationBit + bit
+					output[destinationOffset/8] |= value << uint(7-destinationOffset%8)
+				}
+			}
+		}
+	}
+	return output, nil
 }
 
 func operatorSetGray(context *ExecutionContext) error {
