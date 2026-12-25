@@ -770,7 +770,7 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 }
 func validatePDFWrittenObjects(output []byte, offsets []int) error {
 	if len(offsets) < 4 || len(output) == 0 {
-		return ErrInvalidOptions
+		return fmt.Errorf("invalid object table size (offsets=%d output=%d): %w", len(offsets), len(output), ErrInvalidOptions)
 	}
 	type objectExtent struct {
 		number int
@@ -780,7 +780,7 @@ func validatePDFWrittenObjects(output []byte, offsets []int) error {
 	for number := 1; number < len(offsets); number++ {
 		offset := offsets[number]
 		if offset <= 0 || offset >= len(output) {
-			return ErrInvalidOptions
+			return fmt.Errorf("object %d has out-of-range offset %d (output length %d): %w", number, offset, len(output), ErrInvalidOptions)
 		}
 		objects = append(objects, objectExtent{number: number, offset: offset})
 	}
@@ -796,11 +796,24 @@ func validatePDFWrittenObjects(output []byte, offsets []int) error {
 			end = objects[index+1].offset
 		}
 		header := []byte(fmt.Sprintf("%d 0 obj\n", object.number))
-		if (index > 0 && objects[index-1].offset == object.offset) ||
-			end <= object.offset || end-object.offset < len(header)+len(terminator) ||
-			!bytes.Equal(output[object.offset:object.offset+len(header)], header) ||
-			!bytes.HasSuffix(output[object.offset:end], terminator) {
-			return ErrInvalidOptions
+		if index > 0 && objects[index-1].offset == object.offset {
+			return fmt.Errorf("objects %d and %d share byte offset %d: %w", objects[index-1].number, object.number, object.offset, ErrInvalidOptions)
+		}
+		if end <= object.offset {
+			return fmt.Errorf("object %d has empty or reversed extent [%d,%d): %w", object.number, object.offset, end, ErrInvalidOptions)
+		}
+		if end-object.offset < len(header)+len(terminator) {
+			return fmt.Errorf("object %d extent [%d,%d) is shorter than header and terminator: %w", object.number, object.offset, end, ErrInvalidOptions)
+		}
+		if !bytes.Equal(output[object.offset:object.offset+len(header)], header) {
+			actualEnd := object.offset + len(header)
+			if actualEnd > len(output) { actualEnd = len(output) }
+			return fmt.Errorf("object %d at offset %d has header %q, want %q: %w", object.number, object.offset, output[object.offset:actualEnd], header, ErrInvalidOptions)
+		}
+		if !bytes.HasSuffix(output[object.offset:end], terminator) {
+			tailStart := end - len(terminator)
+			if tailStart < object.offset { tailStart = object.offset }
+			return fmt.Errorf("object %d extent [%d,%d) ends with %q, want %q: %w", object.number, object.offset, end, output[tailStart:end], terminator, ErrInvalidOptions)
 		}
 	}
 	return nil
