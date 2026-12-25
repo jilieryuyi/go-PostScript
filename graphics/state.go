@@ -112,7 +112,7 @@ func rgb(r,g,b float64)(color.RGBA,error){if !finite(r,g,b)||r<0||r>1||g<0||g>1|
 
 // SetLineWidth sets the stroke width in device pixels.
 func (s *State) SetLineWidth(width float64) error {
-	if s==nil{return ErrNilSurface}; if math.IsNaN(width)||math.IsInf(width,0){return ErrInvalidNumber}; if width<=0{return ErrInvalidLineWidth}; s.lineWidth=width; return nil
+	if s==nil{return ErrNilSurface}; if math.IsNaN(width)||math.IsInf(width,0){return ErrInvalidNumber}; if width<0{return ErrInvalidLineWidth}; s.lineWidth=width; return nil
 }
 
 // NewPath discards the current path.
