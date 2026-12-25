@@ -1658,3 +1658,49 @@ func TestColorImageOperatorRendersRGBAndRejectsUnsupportedModesAtomically(t *tes
 		}
 	}
 }
+
+
+func TestGraphicsAShowOperatorUsesCharacterSpacing(t *testing.T) {
+	surface, err := raster.NewSurface(64, 32)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("/Helvetica findfont 10 scalefont setfont 10 20 moveto 2 2 (AB) ashow"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	if context.OperandStack.Len() != 0 { t.Fatalf("ashow left %d operands; want 0", context.OperandStack.Len()) }
+	operations := state.TextOperations()
+	if len(operations) != 2 || operations[0].Text != "A" || operations[1].Text != "B" {
+		t.Fatalf("ashow operations = %+v; want A then B", operations)
+	}
+	if math.Abs(operations[1].Origin.X-18.67) > 1e-9 || math.Abs(operations[1].Origin.Y-22) > 1e-9 {
+		t.Fatalf("second glyph origin = %+v; want (18.67,22)", operations[1].Origin)
+	}
+	position, err := state.TextPosition()
+	if err != nil { t.Fatal(err) }
+	if math.Abs(position.X-25.34) > 1e-9 || math.Abs(position.Y-22) > 1e-9 {
+		t.Fatalf("final text position = %+v; want (25.34,22)", position)
+	}
+}
+
+func TestGraphicsAShowOperatorPreservesOperandsOnTypeError(t *testing.T) {
+	context, err := NewExecutionContext(8, 4, 100)
+	if err != nil { t.Fatal(err) }
+	for _, value := range []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.StringKind, Value: object.StringFromText("bad-y")},
+		{Kind: object.StringKind, Value: object.StringFromText("A")},
+	} {
+		if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+	err = NewStandardOperatorRegistry().Execute("ashow", context)
+	if !errors.Is(err, ErrTypeCheck) { t.Fatalf("ashow type error = %v; want ErrTypeCheck", err) }
+	if context.OperandStack.Len() != 3 { t.Fatalf("ashow type error left %d operands; want 3", context.OperandStack.Len()) }
+}
