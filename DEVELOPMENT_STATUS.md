@@ -1,3 +1,10 @@
+## Increment 4042 — unambiguous PDF image fingerprints (2026-12-26)
+
+- Extracted PDF image fingerprinting into pdfImageResourceDigest.
+- Replaced formatted dimension text with a fixed-width little-endian width/height header and explicit alpha-presence byte, followed by streamed RGB and alpha samples.
+- Added TestPDFImageResourceDigestSeparatesDimensionsAndAlphaPresence to protect deterministic reuse and distinguish different image shapes/alpha resource forms.
+- User-reported full-suite baseline on parent HEAD 443c16daf11c3c2661a4223e610c96657a84d599 passed; this increment remains unverified until gofmt and tests run.
+
 ## Increment 4041 — per-page PDF image resource deduplication (2026-12-26)
 
 - Updated PDF vector content generation to SHA-256 fingerprint decoded image dimensions, alpha presence, RGB samples, and alpha samples.
