@@ -1521,13 +1521,13 @@ func TestColorImageOperatorSupportsPlanarMultiSources(t *testing.T) {
 			name: "mixed strings and procedures",
 			source: "2 1 8 [1 0 0 1 0 0] <ff00> { <ff00> } <0000> true 3 colorimage",
 			width: 2, height: 1,
-			want: []color.RGBA{{R:255,G:255,A:255}},
+			want: []color.RGBA{{R:255,G:255,A:255},{A:255}},
 		},
 		{
 			name: "packed four-bit components with row alignment",
 			source: "2 2 4 [1 0 0 1 0 0] { <f0 0f> } { <0f f0> } { <00 ff> } true 3 colorimage",
 			width: 2, height: 2,
-			want: []color.RGBA{{R:255,A:255},{G:255,B:255,A:255},{R:255,B:255,A:255},{G:255,A:255}},
+			want: []color.RGBA{{R:255,A:255},{G:255,A:255},{G:255,B:255,A:255},{R:255,B:255,A:255}},
 		},
 	}
 	for _, test := range tests {
