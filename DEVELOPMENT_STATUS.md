@@ -832,3 +832,10 @@
 
 
 - Follow-up: replaced per-pixel opaque fixture setup with `Surface.Fill` and added explicit per-pixel alpha assertions before PDF generation. This guards against accidentally testing a second transparent page.
+
+
+## Increment 3967 — PDF image stream decoding coverage (2026-12-25)
+
+- Added test-side extraction of FlateDecode image streams using declared `/Length` and zlib decompression.
+- Asserted exact decoded RGB data for transparent and opaque raster pages, plus exact grayscale soft-mask alpha data. This catches truncated/corrupt streams and incorrect pixel/alpha serialization.
+- User reported full-suite success on the previous revision; current commit awaits CI.
