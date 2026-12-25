@@ -1,6 +1,6 @@
 # Development Plan
 
-> Current implementation checkpoint: Increment 3918 added PDF image soft masks, Increment 3919 added partial-alpha RGB sampling coverage, and Increment 3920 extends interleaved RGB `colorimage` to packed 1/2/4/8-bit samples. The user reported the full Go suite passed on the pre-3920 baseline; the new 3920 changes still require runtime validation.
+> Current implementation checkpoint: PDF image soft masks, packed 1/2/4/8-bit RGB `colorimage`, and grayscale `image` procedure data sources are implemented. The user reported the full Go suite passed after Increment 3921; Increment 3923 procedure-source runtime changes are committed and awaiting user-side validation.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
