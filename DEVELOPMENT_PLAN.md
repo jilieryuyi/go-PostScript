@@ -2623,3 +2623,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Add tests for one-string-per-row procedures, multiple chunks per row, short/empty/non-string returns, execution-budget exhaustion, nested procedure calls, and stack cleanup.
 - **Status: DESIGN CHECKPOINT COMPLETE / IMPLEMENTATION NOT YET COMMITTED.** The user reported the full test suite passing after Increment 3921. No test result is claimed for this design increment.
 - **Next:** implement the smallest grayscale image continuation path, preserving the existing string-source fast path.
+
+
+## Increment 3923 — procedure-backed grayscale image sources
+
+- [x] Add an execution marker that stores image dimensions, bit depth, a snapshot of the image matrix, the source procedure, and a bounded byte accumulator.
+- [x] Schedule the procedure through the active execution stack and resume via a marker after its body completes; all procedure objects and continuation resumes consume the normal execution budget.
+- [x] Accumulate readable string chunks until the exact packed byte count is available, then pass the result through the existing grayscale image decoder.
+- [x] Keep original image operands off the operand stack while the source procedure runs, so the procedure sees the expected stack and cannot accidentally consume image arguments.
+- [x] Add tests for repeated short chunks, nested procedures, missing/non-string returns, and execution-budget exhaustion.
+- [ ] Validate formatting and runtime behavior with focused and full Go tests.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user's preceding full-suite pass applies to Increment 3921, not this implementation.
