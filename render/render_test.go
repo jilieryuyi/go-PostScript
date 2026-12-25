@@ -2488,6 +2488,44 @@ func TestBuildPDFImageAndFontResourcesHaveValidObjectReferences(t *testing.T) {
 }
 
 
+func TestBuildPDFWithFontResourcesDoesNotMutateCallerResources(t *testing.T) {
+	toUnicode := []byte("begincmap\nendcmap")
+	fonts := map[string]pdfFontResource{
+		"F1": {
+			BaseFont: "Helvetica", ToUnicode: toUnicode,
+			ToUnicodeObjectNumber: 77,
+		},
+	}
+	images := []pdfImageResource{{
+		Name: "Im1", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB,
+		RGB: []byte{10, 20, 30}, Alpha: []byte{40},
+		ObjectNumber: 91, SoftMaskObjectNumber: 92,
+	}}
+	content := []byte("/Im1 Do\n")
+
+	first := buildPDFWithFontResources(content, 10, 10, fonts, images)
+	second := buildPDFWithFontResources(content, 10, 10, fonts, images)
+	if len(first) == 0 || len(second) == 0 {
+		t.Fatal("legacy PDF builder returned no output")
+	}
+	if !bytes.Equal(first, second) {
+		t.Fatal("reusing identical caller resources produced different PDF output")
+	}
+	if got := fonts["F1"].ToUnicodeObjectNumber; got != 77 {
+		t.Fatalf("caller font ToUnicode object number = %d; want unchanged value 77", got)
+	}
+	if !bytes.Equal(fonts["F1"].ToUnicode, toUnicode) {
+		t.Fatal("caller font ToUnicode bytes were modified")
+	}
+	if got := images[0].ObjectNumber; got != 91 {
+		t.Fatalf("caller image object number = %d; want unchanged value 91", got)
+	}
+	if got := images[0].SoftMaskObjectNumber; got != 92 {
+		t.Fatalf("caller image soft-mask object number = %d; want unchanged value 92", got)
+	}
+}
+
 func TestBuildPDFWithFontResourcesErrPreservesValidationErrors(t *testing.T) {
 	tests := []struct {
 		name    string
