@@ -1889,7 +1889,11 @@ showpage
 		}
 		return string(pdf[start : start+relativeEnd])
 	}
-	firstPage, secondPage := objectBody(4), objectBody(6)
+	// PDF streams may use CRLF line endings. Normalize them before making
+	// token-boundary assertions so the test checks PDF semantics rather than
+	// the serializer's platform-specific newline convention.
+	firstPage := strings.ReplaceAll(objectBody(4), "\r\n", "\n")
+	secondPage := strings.ReplaceAll(objectBody(6), "\r\n", "\n")
 	for index, content := range []string{firstPage, secondPage} {
 		if !strings.Contains(content, "W\nn\n") || !strings.Contains(content, "/Im1 Do") {
 			t.Errorf("PDF page %d content is missing its image clip or paint: %s", index, content)
