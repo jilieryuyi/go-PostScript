@@ -10906,3 +10906,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run TestValidatePDFObjectReferences -count=1`, and `go test ./... -json -timeout=300s` after this increment.
 - **Validation:** production change and focused regressions committed to `main`. The user's reported full-suite pass predates this increment; runtime validation of these latest changes remains pending in a Go-enabled checkout.
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / NEW TEST VALIDATION PENDING.**
+
+
+### Increment 4000 — validate PDF object extents and terminators (2026-12-26)
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes after Increment 3999; this is user-reported validation of the prior generation-number reference check.
+- [x] Strengthen `validatePDFWrittenObjects` to derive each object's byte extent from the next xref offset (or the end of the pre-xref buffer), verify the complete object header, and require the object extent to end with the serializer's exact `\\nendobj\\n` terminator.
+- [x] Add regression cases rejecting a final object missing its terminator and arbitrary trailing bytes after an otherwise valid object sequence.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run TestValidatePDFWrittenObjects -count=1`, and `go test ./... -json -timeout=300s` after this increment.
+- **Validation:** source and tests are committed to `main`; newline escapes in both implementation and fixture were re-read and corrected. No Go runtime is available in this session, so this increment's compilation and tests remain unverified.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / NEW TEST VALIDATION PENDING.**
