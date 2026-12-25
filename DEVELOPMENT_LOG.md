@@ -15868,3 +15868,11 @@ The initial inventory note overstated the object package production-file count. 
 - The file access table attempted to construct read-write and write-only files without writer endpoints; supplied a buffer writer for those modes while retaining constructor validation.
 - No production behavior changed. Full Go validation remains pending.
 - Commits: 9db8e41e11271332b5b57e4b0872d4d3384c47cc; 3edafdcae2636bcf616416aac91a31e518a0facd.
+
+
+## 2026-12-25 — Increment 3849: shared vector paint stream and SVG path backend
+- Added immutable paint-operation snapshots to graphics.State. Stroke/fill capture device-space path geometry, paint mode, colors, and line width before consuming the current path.
+- Refactored shared render setup so raster and vector output use the same PS/EPS loading, VM execution, graphics state, page bounds, and resource limits.
+- Added RenderSVG, emitting native SVG path elements for the implemented path fill/stroke subset; no raster image is embedded as a substitute for vector conversion.
+- Added tests for defensive-copy semantics and end-to-end PS/EPS SVG output with fill/stroke colors.
+- Validation remains pending: this session cannot run gofmt, go test, go vet, or an independent SVG renderer. SVG remains PARTIAL until exact-main tests and visual validation pass.

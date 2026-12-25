@@ -1,5 +1,16 @@
 # Development Status
 
+## Current source snapshot — 2026-12-25
+- Branch: main; inspected HEAD before Increment 3849: 531264423c11162755343b3928b2cf1f6955f230.
+- Implemented packages include document, graphics, raster, and render, with VM graphics operators.
+- PNG/JPEG: callable raster entry points and integration tests exist; latest exact-HEAD full-suite validation is pending.
+- PDF: TODO; no PDF backend exists.
+- SVG: PARTIAL in Increment 3849; native path fill/stroke output is authored, but exact-revision tests and external visual validation are pending.
+- Multi-page PS: PARTIAL/TODO; showpage is currently a single-page marker and does not split output pages.
+- This GitHub-only session cannot run gofmt, go test, go vet, or coverage. No independent test result is claimed.
+- Statement coverage is not measured against this source snapshot; 100% remains a non-blocking long-term goal.
+
+
 ## Current repository
 - Branch: `main`
 - Product priority: practical PS/EPS rendering and conversion to PNG, JPEG, PDF, and SVG; complete LanguageLevel 1/2/3 conformance is not a prerequisite.
