@@ -6151,16 +6151,12 @@ func TestPDFToUnicodeCMapSequencesAreDeterministicAtCodeBoundaries(t *testing.T)
 	firstCMap := pdfToUnicodeCMapSequences(first)
 	secondCMap := pdfToUnicodeCMapSequences(second)
 	if !bytes.Equal(firstCMap, secondCMap) {
-		t.Fatalf("equivalent Unicode mappings produced different CMaps:
-first: %s
-second: %s", firstCMap, secondCMap)
+		t.Fatalf("equivalent Unicode mappings produced different CMaps:\nfirst: %s\nsecond: %s", firstCMap, secondCMap)
 	}
 
 	cmap := string(firstCMap)
 	for _, expected := range []string{
-		"1 begincodespacerange
-<00> <FF>
-endcodespacerange",
+		`1 begincodespacerange\n<00> <FF>\nendcodespacerange`,
 		"<00> <0041>",
 		"<80> <D83DDE42>",
 		"<FF> <005A>",
