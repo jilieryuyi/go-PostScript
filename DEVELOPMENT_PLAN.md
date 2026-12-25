@@ -3108,3 +3108,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Corrected both the cross-page and same-page integration fixtures to map byte 0x41 to metric-supported glyphs `B` and `C`. The tests continue to assert distinct Differences entries and ToUnicode mappings (U+0042 versus U+0043), distinct font resources, and correct text-show selection.
 - **Validation:** the user-reported failure was on prior HEAD `81cc905`; this correction has not yet been run. No test pass is claimed.
 - **Next:** once this suite passes, expand supported glyph metrics deliberately rather than relying on unsupported extended glyphs in tests; then validate encoding restoration/reuse behavior.
+
+
+## Increment 3976 — diagnose custom Encoding glyph metric failures
+
+- User reran the Increment 3975 HEAD and both PDF encoding regressions still fail during PostScript `show` with `graphics: unsupported font metrics`. This disproves the prior assumption that simply choosing printable glyph names B/C was sufficient; do not treat Increment 3975 as a fix.
+- Updated `graphics.Font.StringWidth` to resolve one-character printable ASCII glyph names directly, before consulting the StandardEncoding reverse map. This explicitly supports custom Encoding vectors that remap an arbitrary source byte to glyph names such as `B` and `C`.
+- Made unsupported-metrics errors identify the font, original input byte, resolved glyph name, and the exact unsupported condition. This gives the next failing run actionable evidence if the VM is still not passing the expected Encoding vector into the metrics layer.
+- **Validation:** no local Go runtime is available here. This change has not been executed; do not claim the two integration regressions are fixed until the user reruns the suite.
+- **Next:** use the enriched error to isolate whether the remaining defect is in PostScript array mutation, font dictionary round-tripping, or metric resolution; then add a VM-level test that exercises the same PostScript Encoding mutation path.
