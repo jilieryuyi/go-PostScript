@@ -125,6 +125,7 @@ func TestPaintOperationsPreserveVectorPathSnapshots(t *testing.T) {
 	if err := state.MoveTo(2, 2); err != nil { t.Fatal(err) }
 	if err := state.LineTo(8, 2); err != nil { t.Fatal(err) }
 	if err := state.LineTo(8, 8); err != nil { t.Fatal(err) }
+	if err := state.CurveTo(8, 10, 2, 10, 2, 2); err != nil { t.Fatal(err) }
 	if err := state.ClosePath(); err != nil { t.Fatal(err) }
 	if err := state.Fill(); err != nil { t.Fatal(err) }
 	operations := state.Operations()
@@ -132,6 +133,8 @@ func TestPaintOperationsPreserveVectorPathSnapshots(t *testing.T) {
 	if got := operations[0].FillColor; got != (color.RGBA{R:255, A:255}) { t.Fatalf("fill color = %+v", got) }
 	operations[0].Path[0].Points[0] = Point{99, 99}
 	if got := state.Operations()[0].Path[0].Points[0]; got != (Point{2, 2}) { t.Fatalf("snapshot was mutable: %+v", got) }
+	operations[0].Path[0].Segments[2].Control1 = Point{99, 99}
+	if got := state.Operations()[0].Path[0].Segments[2].Control1; got != (Point{8, 10}) { t.Fatalf("native segment snapshot was mutable: %+v", got) }
 	if len(state.Path()) != 0 { t.Fatal("fill did not consume current path") }
 }
 
