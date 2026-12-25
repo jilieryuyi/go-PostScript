@@ -11147,3 +11147,18 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** pending; Increment 4102 full-suite pass was user-reported.
 - **Next:** verify referenced objects' actual semantic types and shared-resource reuse across pages.
 - **Commits:** `fd0b1009a8deafaa5b0a4db5a91a2083c87dec95`, `2868df4c0b8f96d561f33a3e98ea1264cb495fb7`.
+
+
+### Increment 4103 verification
+- [x] Record user-reported successful `go test ./... -json -timeout=300s` run after Increment 4103.
+
+### Increment 4104 — validate PDF resource object dictionary semantics (2026-12-26)
+- [x] Require singular `/Type` keys for font and ExtGState objects.
+- [x] Require singular `/Type` and `/Subtype` keys for image objects.
+- [x] Validate ToUnicode stream structure and `/ToUnicode` reference cardinality.
+- [x] Validate soft-mask reference cardinality.
+- [x] Add malformed-object dictionary regressions.
+- [ ] Run gofmt, focused PDF resource tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** pending; Increment 4103 full-suite pass was user-reported.
+- **Next:** verify page-tree `/Kids` and `/Parent` links and resource reachability.
+- **Commits:** `a620ff97250411918f1c1767368b219a3ec97ad3`, `af860c7120c029ee634c0ce336b3beb2c5b06627`.
