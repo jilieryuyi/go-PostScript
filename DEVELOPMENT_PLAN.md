@@ -4881,3 +4881,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Required checkout synchronization: in the failing checkout, run `git fetch origin`, `git switch main`, `git pull --ff-only origin main`, then verify `git rev-parse HEAD` and `head -n 5 render/render_test.go`. The first line must be `package render`. If it still prints `func TestValidatePDFResourceObjectTypes`, the command is not using the current `main` worktree; check `git status --short`, `git worktree list`, and the actual working directory before changing code.
 - Next: once the synchronized checkout confirms the package declaration, rerun the full suite and address the first new compiler or test failure. Do not classify the package error as fixed in the user's environment until that rerun succeeds.
 
+## Increment 4090 — reject soft-mask streams whose empty payload declares a nonzero length
+
+- User-reported regression: `TestValidatePDFResourceObjectTypes` accepted a soft-mask stream whose actual payload was empty but whose mutated `/Length` was 1.
+- Root cause: the stream-length validator accepted either an exact payload-length match or a payload-length-plus-one LF/CRLF. For an empty stream, the mandatory EOL delimiter immediately before `endstream` was incorrectly counted as payload, allowing `/Length 1`.
+- Fixed validation to remove exactly the serializer's trailing stream-delimiter EOL (LF or CRLF) and then compare the remaining payload byte count to `/Length`. This preserves payloads that themselves end in an EOL because only the final delimiter is removed.
+- Existing regression case already exercises the critical pair: the valid zero-byte soft-mask stream is accepted, while changing its `/Length 0` to `/Length 1` must be rejected. The same exact-length rule applies to page content, ToUnicode CMaps, and image streams.
+- Commit: `6e491d7f67f65b85d5914ad8b6054d6d80fd93fc` (`fix(render): validate empty PDF stream lengths exactly`).
+- Validation limitation: Go tests cannot be executed from this GitHub editing session. User must run `gofmt -w render/pdf.go`, `go test ./render -run TestValidatePDFResourceObjectTypes -count=1`, then `go test ./... -json -timeout=300s`. No test pass is claimed.
+- Next: use the focused and full-suite results to catch any stream serialization whose delimiter convention differs; if green, continue auditing PDF stream dictionary parsing and object boundary validation.
+
