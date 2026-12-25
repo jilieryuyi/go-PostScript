@@ -1,6 +1,15 @@
+## Increment 4103 — reject cross-role PDF object aliases (2026-12-26)
+
+- **Status:** IN_PROGRESS — role validation and regression committed; runtime verification pending.
+- **Change:** maintain an object-number role registry across the document. Page/catalog/page-tree/content/font/ToUnicode/ExtGState/image/soft-mask objects cannot alias across incompatible roles; same-role resources may still be shared across pages.
+- **Regression:** added cases for font↔ExtGState, ToUnicode↔font, image↔font, soft-mask↔image, and content↔font collisions.
+- **Commits:** fd0b1009a8deafaa5b0a4db5a91a2083c87dec95 (role validation), 2868df4c0b8f96d561f33a3e98ea1264cb495fb7 (regressions).
+- **Validation:** pending gofmt, focused PDF resource tests, and full `go test ./... -json -timeout=300s`. The user-reported pass applies to Increment 4102.
+- **Next:** validate indirect references embedded in resource dictionaries against their semantic object types and check shared-resource reuse across pages.
+
 ## Increment 4102 — compare exact nested PDF resource mappings (2026-12-26)
 
-- **Status:** IN_PROGRESS — validator and regression committed; runtime verification pending.
+- **Status:** VERIFIED — user reports `go test ./... -json -timeout=300s` passed after this increment.
 - **Change:** parse the nested resource category dictionaries and compare the serialized font, ExtGState, and XObject name-to-object maps against the declared page resource slices; omitted empty categories are accepted, while undeclared entries and mismatched object references are rejected.
 - **Regression:** added cases for an undeclared extra font, a font pointing at the wrong object, and an undeclared extra image.
 - **Commits:** 3d375b5d05ddd68e79fb9b9587c3f720f9d69a50 (resource map validation), 1ef561d59c606668442f9e2e5be721e8184ec03e (empty categories), 6bd49aa5a0df1990400c169448d9c595e447c5cb (regressions), 04d3cae1d965dd1b83294323d0d71eaac3169f92 (scope mappings to `/Resources`), a0207a7c7123eddbb08c949e816172a46d95c0c7 (scope regression).
