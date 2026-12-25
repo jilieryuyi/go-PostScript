@@ -163,7 +163,7 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 	}
 	clipAttribute := ""
 	if clipID != "" { clipAttribute = fmt.Sprintf(" clip-path=\"url(#%s)\"", clipID) }
-	if operation.Fill {
+	if operation.Fill && fillPathData != "" {
 		fillRule := "nonzero"
 		if operation.FillRule == graphics.ClipEvenOdd { fillRule = "evenodd" }
 		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"%s\" fill-rule=\"%s\" stroke=\"none\"/>\n", fillPathData, clipAttribute, svgColor(operation.FillColor), fillRule)
