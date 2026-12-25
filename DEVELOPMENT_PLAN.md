@@ -1,3 +1,10 @@
+## Increment 3943 — SVG combined fill-and-stroke paint support
+
+- Extend SVG vector paint serialization to emit both fill and stroke for one paint snapshot, preserving independent colors and the requested nonzero/even-odd fill rule.
+- Emit fill from the original path and stroke from separately generated dashed geometry when a dash pattern is active. This prevents stroke dash processing from altering the filled contour.
+- Extract the paint serializer into a focused helper and add grouped tests for independent colors, fill rules, line attributes, and dashed combined geometry.
+- Runtime validation is pending; this GitHub API session cannot execute Go tests.
+
 ## Increment 3942 — PDF combined fill-and-stroke paint support
 
 - User reports `go test ./... -json -timeout=300s` passed on the previously committed PDF test-fix HEAD. This validates the two earlier PDF regression-test corrections before this increment.
