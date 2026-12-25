@@ -1,3 +1,11 @@
+## Increment 4074 — correct premultiplied grayscale fixture rounding
+
+- The latest failing run reports the translucent gray sample as 0x97 while the test expects 0x99. This isolates the remaining mismatch to integer rounding in the test fixture, not to alpha separation or PDF soft-mask serialization: the observed alpha remains 0x80 and the gray sample is near the target.
+- Adjust the valid premultiplied source channel from 0x4C to 0x4D with alpha 0x80. Unpremultiplication of 77/128 maps to the intended 0x99 byte under the 8-bit conversion rounding used by the image color model; 76/128 produced 0x97.
+- No production code changed. The test continues to assert exact gray samples [0x33, 0x99] and alpha [0xFF, 0x80].
+- Validation: the fixture correction is committed; no Go test was executed in this editing environment. Re-run the focused soft-mask test, then the full suite.
+- Next: after the focused test passes, continue PDF image-resource alpha/soft-mask invariant coverage and audit other translucent fixtures for valid premultiplied channel values.
+
 ## Increment 4073 — reject unknown PDF image color-space metadata
 
 - User reports `go test ./... -json -timeout=300s` passes on the preceding main revision, including the repaired grayscale soft-mask fixture.
