@@ -248,6 +248,45 @@ func TestParseDSCBytePayloadBoundariesAcrossLineEndings(t *testing.T) {
 	}
 }
 
+func TestParseDSCBytePayloadCountBoundaries(t *testing.T) {
+	for _, directive := range []struct {
+		name string
+		format func(int) string
+	}{
+		{"BeginBinary", func(n int) string { return "%%BeginBinary: " + strconv.Itoa(n) }},
+		{"BeginData", func(n int) string { return "%%BeginData: " + strconv.Itoa(n) + " Binary Bytes" }},
+	} {
+		for _, tc := range []struct {
+			name string
+			payload string
+			count int
+			wantErr bool
+		}{
+			{"zero length", "", 0, false},
+			{"exactly reaches EOF", "payload", len("payload"), false},
+			{"truncated", "short", len("short") + 1, true},
+		} {
+			t.Run(directive.name+"/"+tc.name, func(t *testing.T) {
+				source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 80\n" +
+					directive.format(tc.count) + "\n" + tc.payload)
+				info, err := Parse(source)
+				if tc.wantErr {
+					if !errors.Is(err, ErrInvalidDSC) {
+						t.Fatalf("Parse() error = %v, want ErrInvalidDSC", err)
+					}
+					return
+				}
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got, ok := info.PageBounds(); !ok || got != (Box{0, 0, 100, 80}) {
+					t.Fatalf("PageBounds() = %+v, %v; want original bounds", got, ok)
+				}
+			})
+		}
+	}
+}
+
 func TestParseDSCRejectsIncompleteBeginDataLineCount(t *testing.T) {
 	for _, payload := range []string{"", "one", "one\r"} {
 		source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BeginData: 2 ASCII Lines\n" + payload)
