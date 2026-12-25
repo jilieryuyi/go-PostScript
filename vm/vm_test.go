@@ -91143,3 +91143,154 @@ func TestExecutionErrorWrapperNilAndMultiCauseBranches(t *testing.T) {
 		}
 	}
 }
+
+
+// TestValidateExecutionMarkerRejectsMalformedMetadata exercises each marker
+// validation category using deliberately malformed internal control records.
+func TestValidateExecutionMarkerRejectsMalformedMetadata(t *testing.T) {
+	if err := validateExecutionMarker(nil); err == nil {
+		t.Fatal("nil execution marker was accepted")
+	}
+	procedure := object.Object{Kind: object.ProcedureKind, Children: []object.Object{}}
+	validNumber := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+	zero := object.Object{Kind: object.IntegerKind, Value: int64(0)}
+	cases := []struct {
+		name   string
+		marker *executionMarker
+	}{
+		{name: "repeat nonpositive", marker: &executionMarker{kind: markerRepeat, remaining: 0, procedure: procedure}},
+		{name: "for invalid current", marker: &executionMarker{kind: markerFor, current: object.Object{Kind: object.NameKind, Value: "x"}, limit: validNumber, increment: validNumber, procedure: procedure}},
+		{name: "for invalid increment", marker: &executionMarker{kind: markerFor, current: validNumber, limit: validNumber, increment: object.Object{Kind: object.NameKind, Value: "x"}, procedure: procedure}},
+		{name: "for zero increment", marker: &executionMarker{kind: markerFor, current: validNumber, limit: validNumber, increment: zero, procedure: procedure}},
+		{name: "forall invalid width", marker: &executionMarker{kind: markerForall, width: 0, values: []object.Object{validNumber}, index: 1, procedure: procedure}},
+		{name: "forall incomplete pair", marker: &executionMarker{kind: markerForall, width: 2, values: []object.Object{validNumber}, index: 1, procedure: procedure}},
+		{name: "forall index below range", marker: &executionMarker{kind: markerForall, width: 1, values: []object.Object{validNumber}, index: 0, procedure: procedure}},
+		{name: "forall index above range", marker: &executionMarker{kind: markerForall, width: 1, values: []object.Object{validNumber}, index: 2, procedure: procedure}},
+		{name: "unknown marker kind", marker: &executionMarker{kind: executionMarkerKind(255), procedure: procedure}},
+		{name: "wrong procedure kind", marker: &executionMarker{kind: markerLoop, procedure: validNumber}},
+		{name: "procedure identity without contents", marker: &executionMarker{kind: markerLoop, procedure: object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}}}},
+		{name: "procedure without execute access", marker: &executionMarker{kind: markerLoop, procedure: func() object.Object {
+			value := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{}}
+			if err := value.Identity.SetAccess(object.NoAccess); err != nil {
+				t.Fatalf("set procedure NoAccess: %v", err)
+			}
+			return value
+		}()}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := validateExecutionMarker(tc.marker); err == nil {
+				t.Fatalf("validateExecutionMarker accepted malformed marker %#v", tc.marker)
+			}
+		})
+	}
+	for _, kind := range []executionMarkerKind{markerLoop, markerStopped, markerErrorHandler} {
+		marker := &executionMarker{kind: kind, procedure: procedure}
+		if err := validateExecutionMarker(marker); err != nil {
+			t.Errorf("valid marker kind %d rejected: %v", kind, err)
+		}
+	}
+	if err := validateExecutionMarker(&executionMarker{kind: markerRepeat, remaining: 1, procedure: procedure}); err != nil {
+		t.Errorf("valid repeat marker rejected: %v", err)
+	}
+	if err := validateExecutionMarker(&executionMarker{
+		kind: markerFor, current: validNumber, limit: validNumber, increment: validNumber, procedure: procedure,
+	}); err != nil {
+		t.Errorf("valid for marker rejected: %v", err)
+	}
+	if err := validateExecutionMarker(&executionMarker{
+		kind: markerForall, width: 2, values: []object.Object{validNumber, validNumber}, index: 1, procedure: procedure,
+	}); err != nil {
+		t.Errorf("valid forall marker rejected: %v", err)
+	}
+}
+
+func TestScheduleObjectAndExecObjectDefensiveBranches(t *testing.T) {
+	stack, err := NewExecutionStack(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := scheduleObject(stack, object.Object{Kind: object.ProcedureKind}); err == nil {
+		t.Fatal("procedure without children was scheduled")
+	}
+	noAccessProcedure := object.Object{Kind: object.ProcedureKind, Identity: &object.Identity{}, Children: []object.Object{}}
+	if err := noAccessProcedure.Identity.SetAccess(object.NoAccess); err != nil {
+		t.Fatal(err)
+	}
+	if err := scheduleObject(stack, noAccessProcedure); err == nil {
+		t.Fatal("NoAccess procedure was scheduled")
+	}
+	if err := scheduleObject(stack, object.Object{Kind: object.ArrayKind, Executable: true}); err == nil {
+		t.Fatal("executable array without contents was scheduled")
+	}
+	if err := scheduleObject(stack, object.Object{Kind: object.ArrayKind, Executable: true, Value: "not an array"}); err == nil {
+		t.Fatal("executable array with malformed payload was scheduled")
+	}
+	managed := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(3)}})
+	if err := managed.SetAccess(object.NoAccess); err != nil {
+		t.Fatal(err)
+	}
+	if err := scheduleObject(stack, object.Object{Kind: object.ArrayKind, Executable: true, Value: managed}); err == nil {
+		t.Fatal("NoAccess executable array was scheduled")
+	}
+
+	if err := scheduleExecObject(stack, object.Object{Kind: object.ArrayKind}); err == nil {
+		t.Fatal("exec accepted array without contents")
+	}
+	if err := scheduleExecObject(stack, object.Object{Kind: object.ArrayKind, Value: "not an array"}); err == nil {
+		t.Fatal("exec accepted malformed array payload")
+	}
+	if err := scheduleExecObject(stack, object.Object{Kind: object.ArrayKind, Value: managed}); err == nil {
+		t.Fatal("exec accepted NoAccess managed array")
+	}
+	if err := scheduleExecObject(stack, object.Object{Kind: object.IntegerKind, Value: int64(7)}); err != nil {
+		t.Fatalf("exec non-array fallback: %v", err)
+	}
+	if got, err := stack.Pop(); err != nil || got.Value != int64(7) {
+		t.Fatalf("scheduled non-array = %#v, %v; want integer 7", got, err)
+	}
+}
+
+func TestNewInterpreterRejectsMalformedConstructionInputs(t *testing.T) {
+	if _, err := NewInterpreter(nil, NewStandardOperatorRegistry(), 8); err == nil {
+		t.Fatal("NewInterpreter accepted nil context")
+	}
+	context, err := NewExecutionContext(4, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	withoutOperands := *context
+	withoutOperands.OperandStack = nil
+	if _, err := NewInterpreter(&withoutOperands, NewStandardOperatorRegistry(), 8); err == nil {
+		t.Fatal("NewInterpreter accepted nil operand stack")
+	}
+	withoutDictionaries := *context
+	withoutDictionaries.DictionaryStack = nil
+	if _, err := NewInterpreter(&withoutDictionaries, NewStandardOperatorRegistry(), 8); err == nil {
+		t.Fatal("NewInterpreter accepted nil dictionary stack")
+	}
+	if _, err := NewInterpreter(context, nil, 8); err == nil {
+		t.Fatal("NewInterpreter accepted nil operator registry")
+	}
+	if _, err := NewInterpreter(context, NewStandardOperatorRegistry(), -1); err == nil {
+		t.Fatal("NewInterpreter accepted negative execution limit")
+	}
+
+	invalidStackContext, err := NewExecutionContext(4, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	invalidStackContext.DictionaryStack.values = []*object.Dictionary{nil}
+	if _, err := NewInterpreter(invalidStackContext, NewStandardOperatorRegistry(), 8); err == nil {
+		t.Fatal("NewInterpreter accepted nil dictionary-stack entry")
+	}
+
+	incompleteMetadataContext, err := NewExecutionContext(4, 4, 20)
+	if err != nil {
+		t.Fatal(err)
+	}
+	incompleteMetadataContext.SystemDictionary = &object.Dictionary{}
+	if _, err := NewInterpreter(incompleteMetadataContext, NewStandardOperatorRegistry(), 8); err == nil {
+		t.Fatal("NewInterpreter accepted incomplete permanent dictionary metadata")
+	}
+}
