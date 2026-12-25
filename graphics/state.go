@@ -520,6 +520,9 @@ func DashPath(path []Subpath, pattern []float64, phase float64, ctm Matrix) []Su
 
 func dashSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm Matrix) []Subpath {
 	if len(sub.Points) < 2 || len(dashArray) == 0 { return nil }
+	if len(sub.Segments) > 0 {
+		return dashNativeSubpath(sub, dashArray, dashPhase, ctm)
+	}
 	pattern := append([]float64(nil), dashArray...)
 	if len(pattern)%2 == 1 { pattern = append(pattern, dashArray...) }
 	var total float64
@@ -616,6 +619,184 @@ func dashSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm Matrix
 		runs=runs[:len(runs)-1]
 	}
 	return runs
+}
+
+
+// dashNativeSubpath preserves native line and cubic commands while splitting
+// them at dash boundaries measured in user-space arc length.
+func dashNativeSubpath(sub Subpath, dashArray []float64, dashPhase float64, ctm Matrix) []Subpath {
+	pattern := append([]float64(nil), dashArray...)
+	if len(pattern)%2 == 1 { pattern = append(pattern, dashArray...) }
+	var total float64
+	for _, length := range pattern { total += length }
+	if total <= 0 || !finite(total) { return nil }
+	phase := math.Mod(dashPhase, total)
+	if phase < 0 { phase += total }
+	index, remaining := 0, pattern[0]
+	for phase > 0 {
+		if remaining <= 1e-12 { index=(index+1)%len(pattern); remaining=pattern[index]; continue }
+		step:=math.Min(phase,remaining); phase-=step; remaining-=step
+		if remaining<=1e-12 { index=(index+1)%len(pattern); remaining=pattern[index] }
+	}
+	advanceZero:=func(){ for n:=0;n<len(pattern)&&remaining<=1e-12;n++ { index=(index+1)%len(pattern); remaining=pattern[index] } }
+	advanceZero()
+	metric:=newDashMetric(ctm)
+	var runs []Subpath
+	var current Subpath
+	flush:=func(){ if len(current.Points)>1 && len(current.Segments)>0 { runs=append(runs,current) }; current=Subpath{} }
+	appendLine:=func(a,b Point){
+		if len(current.Points)==0 { current.Points=append(current.Points,a) }
+		if current.Points[len(current.Points)-1]!=a { current.Points=append(current.Points,a) }
+		current.Points=append(current.Points,b)
+		current.Segments=append(current.Segments,PathSegment{Command:PathSegmentLine,End:b})
+	}
+	appendCubic:=func(p0,p1,p2,p3 Point){
+		if len(current.Points)==0 { current.Points=append(current.Points,p0) }
+		if current.Points[len(current.Points)-1]!=p0 { current.Points=append(current.Points,p0) }
+		current.Segments=append(current.Segments,PathSegment{Command:PathSegmentCubic,Control1:p1,Control2:p2,End:p3})
+		var flattened []Point
+		if err:=flattenCubic(p0,p1,p2,p3,0,&flattened);err==nil { current.Points=append(current.Points,flattened...) } else { current.Points=append(current.Points,p3) }
+	}
+	consume:=func(length float64, emit func(float64,float64)){
+		position:=0.0
+		for position<length-1e-10 {
+			advanceZero()
+			step:=math.Min(remaining,length-position)
+			if step<=1e-12 { advanceZero(); continue }
+			if index%2==0 { emit(position/length,(position+step)/length) } else { flush() }
+			position+=step; remaining-=step
+			if remaining<=1e-12 {
+				index=(index+1)%len(pattern); remaining=pattern[index]; advanceZero()
+				if index%2==1 { flush() }
+			}
+		}
+	}
+	start:=sub.Points[0]
+	currentPoint:=start
+	for _, segment:=range sub.Segments {
+		switch segment.Command {
+		case PathSegmentLine:
+			end:=segment.End
+			length:=metric.lineLength(currentPoint,end)
+			if length>1e-12 && finite(length) {
+				consume(length,func(a,b float64){
+					p0:=lerpPoint(currentPoint,end,a); p1:=lerpPoint(currentPoint,end,b); appendLine(p0,p1)
+				})
+			}
+			currentPoint=end
+		case PathSegmentCubic:
+			p0,p1,p2,p3:=currentPoint,segment.Control1,segment.Control2,segment.End
+			length:=metric.cubicLength(p0,p1,p2,p3,1)
+			if length>1e-12 && finite(length) {
+				consume(length,func(a,b float64){
+					d0:=metric.cubicLength(p0,p1,p2,p3,a)
+					d1:=metric.cubicLength(p0,p1,p2,p3,b)
+					t0:=cubicParameterAtLength(metric,p0,p1,p2,p3,d0,length)
+					t1:=cubicParameterAtLength(metric,p0,p1,p2,p3,d1,length)
+					q0,q1,q2,q3:=cubicSubsegment(p0,p1,p2,p3,t0,t1)
+					appendCubic(q0,q1,q2,q3)
+				})
+			}
+			currentPoint=p3
+		default:
+			flush()
+		}
+	}
+	if sub.Closed {
+		length:=metric.lineLength(currentPoint,start)
+		if length>1e-12 && finite(length) {
+			consume(length,func(a,b float64){ appendLine(lerpPoint(currentPoint,start,a),lerpPoint(currentPoint,start,b)) })
+		}
+	}
+	flush()
+	// Join the two runs that meet across a closed path's seam.
+	if sub.Closed && len(runs)==1 && len(runs[0].Points)>2 && runs[0].Points[0]==start && runs[0].Points[len(runs[0].Points)-1]==start {
+		runs[0].Points=runs[0].Points[:len(runs[0].Points)-1]
+		runs[0].Closed=true
+	}
+	if sub.Closed && len(runs)>1 && runs[0].Points[0]==start && runs[len(runs)-1].Points[len(runs[len(runs)-1].Points)-1]==start {
+		last:=runs[len(runs)-1]; first:=runs[0]
+		merged:=Subpath{Points:append(append([]Point(nil),last.Points...),first.Points[1:]...),Segments:append(append([]PathSegment(nil),last.Segments...),first.Segments...)}
+		runs[0]=merged; runs=runs[:len(runs)-1]
+	}
+	return runs
+}
+
+type dashMetric struct { a,b,c,d,det,scale float64; valid bool }
+
+func newDashMetric(m Matrix) dashMetric {
+	scale:=math.Max(math.Max(math.Abs(m.A),math.Abs(m.B)),math.Max(math.Abs(m.C),math.Abs(m.D)))
+	metric:=dashMetric{scale:scale}
+	if !finite(scale)||scale==0 { return metric }
+	metric.a,metric.b,metric.c,metric.d=m.A/scale,m.B/scale,m.C/scale,m.D/scale
+	metric.det=metric.a*metric.d-metric.b*metric.c
+	metric.valid=finite(metric.det)&&math.Abs(metric.det)>1e-15
+	return metric
+}
+
+func (m dashMetric) vectorLength(dx,dy float64) float64 {
+	if m.valid {
+		dx,dy=(m.d*dx-m.c*dy)/m.det/m.scale,(-m.b*dx+m.a*dy)/m.det/m.scale
+	}
+	return math.Hypot(dx,dy)
+}
+func (m dashMetric) lineLength(a,b Point) float64 { return m.vectorLength(b.X-a.X,b.Y-a.Y) }
+func (m dashMetric) cubicSpeed(p0,p1,p2,p3 Point,t float64) float64 {
+	u:=1-t
+	dx:=3*(u*u*(p1.X-p0.X)+2*u*t*(p2.X-p1.X)+t*t*(p3.X-p2.X))
+	dy:=3*(u*u*(p1.Y-p0.Y)+2*u*t*(p2.Y-p1.Y)+t*t*(p3.Y-p2.Y))
+	return m.vectorLength(dx,dy)
+}
+func (m dashMetric) cubicLength(p0,p1,p2,p3 Point,t float64) float64 {
+	if t<=0 { return 0 }
+	if t>1 { t=1 }
+	f:=func(x float64)float64{return m.cubicSpeed(p0,p1,p2,p3,x)}
+	a,b:=0.0,t; mid:=(a+b)/2
+	fa,fm,fb:=f(a),f(mid),f(b)
+	whole:=(b-a)*(fa+4*fm+fb)/6
+	var adaptive func(float64,float64,float64,float64,float64,float64,int)float64
+	adaptive=func(a,b,fa,fm,fb,whole float64,depth int)float64{
+		mid:=(a+b)/2; lm:=(a+mid)/2; rm:=(mid+b)/2
+		fl,fr:=f(lm),f(rm)
+		left:=(mid-a)*(fa+4*fl+fm)/6; right:=(b-mid)*(fm+4*fr+fb)/6
+		if depth<=0||math.Abs(left+right-whole)<1e-8*math.Max(1,left+right) { return left+right+(left+right-whole)/15 }
+		return adaptive(a,mid,fa,fl,fm,left,depth-1)+adaptive(mid,b,fm,fr,fb,right,depth-1)
+	}
+	return adaptive(a,b,fa,fm,fb,whole,14)
+}
+func cubicParameterAtLength(metric dashMetric,p0,p1,p2,p3 Point,distance,total float64)float64{
+	if distance<=0{return 0};if distance>=total{return 1}
+	lo,hi:=0.0,1.0
+	for i:=0;i<40;i++{mid:=(lo+hi)/2;if metric.cubicLength(p0,p1,p2,p3,mid)<distance{lo=mid}else{hi=mid}}
+	return (lo+hi)/2
+}
+func lerpPoint(a,b Point,t float64)Point{return Point{X:a.X+(b.X-a.X)*t,Y:a.Y+(b.Y-a.Y)*t}}
+func cubicSplit(p0,p1,p2,p3 Point,t float64)(Point,Point,Point,Point,Point,Point){
+	p01:=lerpPoint(p0,p1,t);p12:=lerpPoint(p1,p2,t);p23:=lerpPoint(p2,p3,t)
+	p012:=lerpPoint(p01,p12,t);p123:=lerpPoint(p12,p23,t);p0123:=lerpPoint(p012,p123,t)
+	return p0,p01,p012,p0123,p123,p23
+}
+func cubicSubsegment(p0,p1,p2,p3 Point,t0,t1 float64)(Point,Point,Point,Point){
+	if t0<=0 { if t1>=1{return p0,p1,p2,p3};a,b,c,d,e,f:=cubicSplit(p0,p1,p2,p3,t1);_ = a;_ = d;return b,c,e,f }
+	_,_,_,leftEnd,leftC2,leftP3:=cubicSplit(p0,p1,p2,p3,t1)
+	_ = leftC2; _ = leftP3
+	local:=t0/t1
+	_,r1,r2,r3,_,_:=cubicSplit(p0,p1,p2,p3,t0)
+	_ = r1; _ = r2; _ = r3
+	// Split the left [0,t1] curve at t0/t1 and take its right-hand portion.
+	_,_,_,_,_,_ = cubicSplit(p0,p1,p2,p3,local)
+	q0,q1,q2,q3,_,_:=cubicSplit(p0,p1,p2,p3,t1)
+	_ = q0
+	// Reconstruct by first splitting at t0, then splitting the remainder.
+	_,s1,s2,s3,_,_:=cubicSplit(p0,p1,p2,p3,t0)
+	rem0:=s3
+	rem1:=Point{X:p1.X+(p2.X-p1.X)*t0,Y:p1.Y+(p2.Y-p1.Y)*t0}
+	rem2:=Point{X:p2.X+(p3.X-p2.X)*t0,Y:p2.Y+(p3.Y-p2.Y)*t0}
+	_ = s1; _ = s2
+	span:=(t1-t0)/(1-t0)
+	_,c1,c2,end,_,_:=cubicSplit(rem0,rem1,rem2,p3,span)
+	_ = q1; _ = q2; _ = q3
+	return rem0,c1,c2,end
 }
 
 // drawSegment rasterizes a stroked segment using PostScript line-cap values:
