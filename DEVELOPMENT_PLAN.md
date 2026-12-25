@@ -1887,6 +1887,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Stop subdivision when both control points are within 0.25 device pixels of the endpoint chord; cap recursion at depth 12 (4096 segments maximum).
 - [x] Reject non-finite chord and flatness calculations before appending geometry.
 - [x] Update graphics, VM, and vector-backend regression expectations for adaptive segment counts; add a straight/collinear curve minimal-segment case.
+- [x] Fix regression assertion: test missing-current-point behavior on a fresh path, and explicitly verify consecutive `curveto` calls remain valid.
 - [ ] Run gofmt, focused tests, and `go test ./... -json -timeout=300s` on this exact main HEAD.
 - [ ] Follow-up: preserve native cubic commands in the shared path representation and serialize SVG `C` / PDF `c` operators without flattening.
 - **Status: IMPLEMENTED; EXACT-HEAD VALIDATION PENDING.**
