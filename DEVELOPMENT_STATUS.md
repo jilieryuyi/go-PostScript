@@ -86,3 +86,9 @@
 - This exercises the exact two-result Pop rollback branch in operatorCurrentPoint, rather than only compiling that branch.
 - **Validation:** test source committed; this environment cannot run gofmt or Go tests. No runtime pass is claimed.
 - **Next:** user should sync main and run `go test ./vm -run CurrentPoint -count=1`, then `go test ./... -json -timeout=300s`. After validation, continue the text/font implementation design and backend integration.
+## Increment 3885 — correct pathbbox changed-CTM regression expectation (2026-12-25)
+
+- Diagnosed `TestGraphicsPathBBoxReturnsTightUserSpaceBounds/changed_CTM`: the path is constructed under the identity CTM, so its stored device-space bounds remain (2,3)-(12,18). The test then changes the current CTM with `2 4 scale` before calling `pathbbox`.
+- `pathbbox` reports bounds in the current user coordinate system, so the current inverse CTM correctly maps the stored path to (1,0.75)-(6,4.5). The prior expected values incorrectly assumed pathbbox would return the original construction-time user coordinates.
+- Updated only the changed-CTM test expectation and clarified its case name; no production implementation change was needed.
+- **Validation:** source-level diagnosis and test edit committed. This environment cannot execute Go; `gofmt`, focused VM tests, and the full suite remain pending. No test pass is claimed.
