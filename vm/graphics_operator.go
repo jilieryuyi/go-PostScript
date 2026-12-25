@@ -736,11 +736,10 @@ func operatorImage(context *ExecutionContext) error {
 		return err
 	}
 	if so.Kind == psobject.ProcedureKind {
-		procedure, ok := so.Value.(*psobject.Procedure)
-		if !ok || procedure == nil || so.Children == nil {
+		if so.Children == nil {
 			return postScriptLanguageError(ErrTypeCheck, "malformed image data-source procedure")
 		}
-		if procedure.Access() == psobject.NoAccess {
+		if procedureAccess(so) == psobject.NoAccess {
 			return postScriptLanguageError(ErrInvalidAccess, "image data-source procedure is not executable")
 		}
 		rowBits := w * bits
