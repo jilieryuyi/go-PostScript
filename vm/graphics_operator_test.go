@@ -935,6 +935,52 @@ func TestSetCMYKColorOperatorPreservesOperandsOnFailure(t *testing.T) {
 }
 
 
+func TestStringWidthStandardFontFacesFromSource(t *testing.T) {
+	tests := []struct {
+		font string
+		want float64
+	}{
+		{"Helvetica", 0.667},
+		{"Helvetica-Bold", 0.722},
+		{"Helvetica-Oblique", 0.667},
+		{"Helvetica-BoldOblique", 0.722},
+		{"Times-Roman", 0.722},
+		{"Times-Bold", 0.722},
+		{"Times-Italic", 0.611},
+		{"Times-BoldItalic", 0.667},
+	}
+	for _, test := range tests {
+		t.Run(test.font, func(t *testing.T) {
+			surface, err := raster.NewSurface(8, 8)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil { t.Fatal(err) }
+			source := fmt.Sprintf("/%s findfont 1 scalefont setfont (A) stringwidth", test.font)
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("stringwidth left %d operands; want x and y", context.OperandStack.Len())
+			}
+			x, _ := context.OperandStack.Peek(1)
+			y, _ := context.OperandStack.Peek(0)
+			if x.Kind != object.RealKind || math.Abs(x.Value.(float64)-test.want) > 1e-12 {
+				t.Fatalf("stringwidth x = %#v, want %v", x, test.want)
+			}
+			if y.Kind != object.RealKind || math.Abs(y.Value.(float64)) > 1e-12 {
+				t.Fatalf("stringwidth y = %#v, want 0", y)
+			}
+		})
+	}
+}
+
 func TestStringWidthCourierFromSource(t *testing.T) {
 	surface, err := raster.NewSurface(8, 8)
 	if err != nil {
