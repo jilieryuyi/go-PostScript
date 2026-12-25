@@ -2558,3 +2558,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, the focused asymmetric-image test, all render tests, and `go test ./... -json -timeout=300s` on this exact main revision.
 - **Status: REGRESSION TEST COMMITTED / RUNTIME VALIDATION PENDING.** GitHub source editing cannot execute Go commands; no test pass is claimed.
 - **Next:** use this orientation/transform regression as the baseline for transparent `imagemask` support across raster, SVG, and PDF without changing the ordered image display-list contract.
+
+
+## Increment 3917 — SVG signed-zero transform assertion
+
+- [x] Replace exact SVG matrix string comparison with six-component numeric parsing and tolerance checks.
+- [x] Preserve verification of rotation, axis orientation, and translation while treating IEEE-754 positive and negative zero as equivalent.
+- [x] Keep the independent PNG sample-orientation and PDF matrix assertions unchanged.
+- [ ] Run gofmt, the focused asymmetric image test, all render tests, and `go test ./... -json -timeout=300s` on the updated `main`.
+- **Status: TEST ASSERTION FIX COMMITTED / RUNTIME VALIDATION PENDING.** The reported failure was a brittle textual expectation, not a numeric transform mismatch.
+- **Next:** after the focused regression passes, continue PDF transparent-image soft-mask (SMask) support.
