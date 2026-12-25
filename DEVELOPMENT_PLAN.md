@@ -1,4 +1,4 @@
-> Current implementation checkpoint: the renderer has shared ordered path, text, and image display records; PostScript `show` and `ashow`; approximate 5x7 printable-ASCII raster glyphs; SVG native text; PDF Type 1 base-font text; grayscale and RGB `image`/`colorimage` including packed 1/2/4/8-bit and procedure-backed sources; one-bit `imagemask`; PDF soft masks; and planar three-source RGB `colorimage`. SVG embeds image pixels in source/image-space order and uses the saved image-to-device matrix for placement. The latest user-reported image-coordinate test failures were addressed in Increment 3936, but no post-fix test result has yet been supplied. All four output formats remain PARTIAL; multi-page PS and higher-fidelity font outlines/encoding support remain open.
+> Current implementation checkpoint: the renderer has shared ordered path, text, and image display records; PostScript `show`, `ashow`, and `widthshow`; approximate 5x7 printable-ASCII raster glyphs; SVG native text; PDF Type 1 base-font text; grayscale and RGB `image`/`colorimage` including packed 1/2/4/8-bit and procedure-backed sources; one-bit `imagemask`; PDF soft masks; and planar three-source RGB `colorimage`. SVG embeds image pixels in source/image-space order and uses the saved image-to-device matrix for placement. The user reported the full suite passing after Increment 3937; Increment 3938 is awaiting exact-HEAD execution. All four output formats remain PARTIAL; multi-page PS and higher-fidelity font outlines/encoding support remain open.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's priority is practical PS/EPS rendering and conversion, not complete LanguageLevel 1/2/3 conformance. Preserve the shared display-list pipeline and improve real-document coverage in this order: (1) text operators and glyph fidelity/encoding, (2) multi-page PostScript document handling, (3) image and clipping fidelity across PNG/JPEG/SVG/PDF, and (4) standards-based output validation. Current text support includes `show` and the newly added `ashow`; raster glyphs are approximate 5x7 substitutes, while SVG/PDF use native text and standard base-font resources. Image support includes grayscale/RGB packed and procedure-backed sources, imagemask transparency, and PDF soft masks. PNG/JPEG/SVG/PDF all remain PARTIAL. Keep 100% Go coverage non-blocking and report runtime validation only when it has actually been run.
+The product owner's priority is practical PS/EPS rendering and conversion, not complete LanguageLevel 1/2/3 conformance. Preserve the shared display-list pipeline and improve real-document coverage in this order: (1) text operators and glyph fidelity/encoding, (2) multi-page PostScript document handling, (3) image and clipping fidelity across PNG/JPEG/SVG/PDF, and (4) standards-based output validation. Current text support includes `show`, `ashow`, and `widthshow`; raster glyphs are approximate 5x7 substitutes, while SVG/PDF use native text and standard base-font resources. Image support includes grayscale/RGB packed and procedure-backed sources, imagemask transparency, and PDF soft masks. PNG/JPEG/SVG/PDF all remain PARTIAL. Keep 100% Go coverage non-blocking and report runtime validation only when it has actually been run.
 
 ## Increment 3867 — end-to-end even-odd clipping regression
 
@@ -2754,3 +2754,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added grouped graphics and VM tests for two-axis spacing, exact second-glyph origin, final text position, unsupported-byte atomicity, and operand preservation on type errors.
 - **Validation:** source and tests committed through GitHub. This environment cannot execute gofmt or Go tests; run the focused graphics/VM/render tests and full suite on the exact main revision. No passing result is claimed.
 - **Known limitation:** raster glyph shapes remain approximate 5x7 substitutes; `widthshow`, `kshow`, vertical writing, and full PostScript string encoding behavior remain open.
+
+
+## Increment 3938 — PostScript `widthshow` character-specific spacing (2026-12-25)
+
+- Added `graphics.State.WidthShow`, which adds a two-dimensional user-space displacement after every occurrence of a selected single-byte character while retaining the font's normal glyph advances.
+- Captures each glyph independently in display order; spacing is transformed through the current CTM and reflected in the next glyph origin and final text position.
+- Registered VM `widthshow` with stack order `wx wy char string`; the character operand must be an integer in the byte range 0–255. Type/range failures preserve all four operands.
+- Added grouped graphics and VM tests for selective spacing, glyph origins, final text position, unsupported-byte atomicity, and invalid operand handling.
+- **Validation:** the user reported the complete Go suite passing on the preceding Increment 3937 revision. This new increment has not yet been executed; run gofmt, focused tests, and the full suite on this exact HEAD. No current-revision test pass is claimed.
+- **Known limitation:** text input remains a bounded single-byte/printable-ASCII subset; full font encoding, glyph outlines, `kshow`, and `charpath` remain open.
