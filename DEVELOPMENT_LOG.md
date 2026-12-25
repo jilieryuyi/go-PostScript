@@ -16203,3 +16203,11 @@ The initial inventory note overstated the object package production-file count. 
 - Commits: 8cbca24b5b1d60b3dbd51e6fc0d629e33c35bc11; 35711ad540c14f5749e3d20ca8c02cd9e9b20bbf; aabaaf243b6304d947cb515310356fb864e263e9; 54e9ccf5646bd68531d2a58dad3a97a475c9d4ed; a96ac9af4f93c98c107e9737a5c50b91baa95e71.
 - Validation pending: Go tests have not been executed on this HEAD; verify with the full suite.
 
+## 2026-12-26 — Increment 4003: assert distinct PDF font resources for Encoding snapshots
+
+- Added explicit resource-count assertions to the repeated-setfont PDF/SVG integration regression.
+- Different Encoding snapshots for the same Helvetica base font must produce two Type1 font resources and two independent ToUnicode CMap references.
+- Existing checks continue to verify Aacute/Aring Differences and U+00C1/U+00C5 mappings.
+- Production resource key already includes all 256 glyph names; no implementation change was necessary.
+- Commit: 1c96035895e3d4ae2e8b97244092d574a071b304.
+- Tests not executed by the GitHub editing environment.
