@@ -404,8 +404,18 @@ func TestVectorBackendsPreserveStrokeDash(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 12\n4 setlinewidth [3 2] 1 setdash newpath 2 6 moveto 18 6 lineto stroke\n")
 	var svg bytes.Buffer
 	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
-	if !strings.Contains(svg.String(),`stroke-dasharray="3.000000 2.000000"`)||!strings.Contains(svg.String(),`stroke-dashoffset="1.000000"`){t.Fatalf("SVG omitted dash pattern or phase: %s",svg.String())}
+	if strings.Contains(svg.String(),`stroke-dasharray=`) || !strings.Contains(svg.String(),`M 2.000000 6.000000 L 4.000000 6.000000 M 6.000000 6.000000 L 9.000000 6.000000`) { t.Fatalf("SVG did not preserve explicit dash runs: %s",svg.String()) }
 	var pdf bytes.Buffer
 	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
-	if !strings.Contains(pdf.String(),`[3.000000 2.000000] 1.000000 d`){t.Fatalf("PDF omitted dash pattern or phase: %s",pdf.String())}
+	if strings.Contains(pdf.String(),`[3.000000 2.000000] 1.000000 d`) || !strings.Contains(pdf.String(),`2.000000 6.000000 m\n4.000000 6.000000 l\n6.000000 6.000000 m\n9.000000 6.000000 l`) { t.Fatalf("PDF did not preserve explicit dash runs: %s",pdf.String()) }
+}
+
+func TestVectorDashRunsRespectNonUniformCTM(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 24 10\n2 1 scale [2 2] 0 setdash newpath 1 4 moveto 11 4 lineto stroke\n")
+	var svg bytes.Buffer
+	if _,err:=RenderSVG(source,&svg,Options{});err!=nil{t.Fatal(err)}
+	if !strings.Contains(svg.String(),`M 2.000000 4.000000 L 6.000000 4.000000 M 10.000000 4.000000 L 14.000000 4.000000`) { t.Fatalf("SVG dash runs ignored nonuniform CTM: %s",svg.String()) }
+	var pdf bytes.Buffer
+	if _,err:=RenderPDF(source,&pdf,Options{});err!=nil{t.Fatal(err)}
+	if !strings.Contains(pdf.String(),`2.000000 4.000000 m\n6.000000 4.000000 l\n10.000000 4.000000 m\n14.000000 4.000000 l`) { t.Fatalf("PDF dash runs ignored nonuniform CTM: %s",pdf.String()) }
 }
