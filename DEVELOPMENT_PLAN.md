@@ -1017,3 +1017,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add focused tests only for measured uncovered blocks in the existing test files, then repeat the gate until all four totals are exactly 100.0%.
 - [ ] Run all six Tier-1 fuzz campaigns only after coverage closure on one clean, immutable `main` revision.
 - **Progress: 4/8 (50%). Status: LIVE MAIN / COVERAGE CONTRACT / TEST LAYOUT RECONFIRMED; EXECUTABLE CHECKOUT IS THE BLOCKER; COVERAGE REMAINS UNMEASURED.** No source or test code was changed because no coverprofile evidence is available. CI ignored.
+
+
+## Increment 3772 — coverage/fuzz gate audit and inventory correction (2026-12-25)
+- [x] Reconfirm live `main` HEAD at start: `dbded14db0068291bb595b4032e73ecf595a6317` (Increment 3771 documentation commits are present).
+- [x] Re-read `coverage.sh`: it runs `go test -count=1 ./...`, then independently requires exactly 100.0% statement coverage for `./lexer`, `./object`, `./parser`, and `./vm`; failure output includes per-function coverage and zero-count source blocks.
+- [x] Re-read `fuzz-tier1.sh`: all six targets are preflight-discovered before campaigns; campaigns run sequentially for 30 seconds each with `-parallel=1`, and branch/HEAD/tracked-file invariants are checked after each campaign. Generated lexer/parser fuzz corpus files are retained.
+- [x] Correct the prior inventory wording: the live recursive tree lists 21 Go files in total (14 production / supporting Go files and 7 existing test files), not 18 total Go files. Existing seven test files remain consolidated.
+- [ ] Acquire a runnable checkout of this exact `main` revision and run `go test ./... -json -timeout=300s` plus `./coverage.sh`.
+- [ ] Use actual zero-count coverage blocks to add tests only in the existing seven test files until all four packages report 100.0%.
+- [ ] Run the six Tier-1 fuzz campaigns after coverage closure on one clean, pinned `main` revision; preserve any generated corpus.
+- **Progress: 4/7 (57%). Status: COVERAGE AND FUZZ GATE CONTRACTS VERIFIED; EXECUTABLE CHECKOUT IS STILL BLOCKED BY UNAVAILABLE GITHUB DNS / NO LOCAL MODULE TREE. No production/test changes and no coverage percentage inferred. CI ignored.**
