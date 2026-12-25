@@ -698,3 +698,104 @@ func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 	assertMatrix(matrices[0], [6]float64{1, 0, 0, -1, 0, 10}, "page")
 	assertMatrix(matrices[1], [6]float64{2, 0, 0, 2, -3, 3}, "image")
 }
+
+
+// TestRenderEPSAsymmetricImageMatrixAcrossBackends verifies that a rotated
+// image matrix is applied to raster pixels and retained by both vector backends.
+// Distinct samples make row/column swaps and accidental flips observable.
+func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 2 2\\n" +
+		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\\n%%EOF\\n")
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	rasterImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	want := [][]uint8{{240, 80}, {160, 10}}
+	for y := range want {
+		for x, sample := range want[y] {
+			got := color.RGBAModel.Convert(rasterImage.At(x, y)).(color.RGBA)
+			if got.R != sample || got.G != sample || got.B != sample || got.A != 255 {
+				t.Errorf("PNG pixel (%d,%d) = %+v; want opaque gray %d", x, y, got, sample)
+			}
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	var svgDocument struct {
+		Images []struct {
+			Transform string `xml:"transform,attr"`
+			Href      string `xml:"href,attr"`
+		} `xml:"image"`
+	}
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 {
+		t.Fatalf("SVG image count = %d; want 1: %s", len(svgDocument.Images), svgOutput.String())
+	}
+	if got, want := svgDocument.Images[0].Transform,
+		"matrix(0.000000000 -1.000000000 -1.000000000 0.000000000 2.000000000 2.000000000)"; got != want {
+		t.Fatalf("SVG image transform = %q; want %q", got, want)
+	}
+	const dataPrefix = "data:image/png;base64,"
+	href := svgDocument.Images[0].Href
+	if !strings.HasPrefix(href, dataPrefix) {
+		t.Fatalf("SVG image href = %q; want embedded PNG", href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, dataPrefix))
+	if err != nil {
+		t.Fatalf("decode embedded PNG: %v", err)
+	}
+	embedded, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode embedded PNG image: %v", err)
+	}
+	// SVG keeps source samples in the embedded resource and applies rotation
+	// through the image transform; the resource itself must remain unmodified.
+	for y, row := range [][]uint8{{10, 80}, {160, 240}} {
+		for x, sample := range row {
+			got := color.RGBAModel.Convert(embedded.At(x, y)).(color.RGBA)
+			if got.R != sample || got.A != 255 {
+				t.Errorf("embedded SVG source pixel (%d,%d) = %+v; want %d", x, y, got, sample)
+			}
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	var matrices [][6]float64
+	for _, line := range strings.Split(pdfOutput.String(), "\\n") {
+		if !strings.HasSuffix(line, " cm") {
+			continue
+		}
+		var matrix [6]float64
+		if _, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err == nil {
+			matrices = append(matrices, matrix)
+		}
+	}
+	if len(matrices) < 2 {
+		t.Fatalf("PDF has %d transformation matrices; want page and image matrices: %s", len(matrices), pdfOutput.String())
+	}
+	assertMatrix := func(got, expected [6]float64, label string) {
+		t.Helper()
+		for i := range expected {
+			if math.Abs(got[i]-expected[i]) > 1e-6 {
+				t.Errorf("PDF %s matrix = %v; want %v", label, got, expected)
+				return
+			}
+		}
+	}
+	assertMatrix(matrices[0], [6]float64{1, 0, 0, -1, 0, 2}, "page")
+	assertMatrix(matrices[1], [6]float64{0, -2, -2, 0, 2, 2}, "image")
+}
