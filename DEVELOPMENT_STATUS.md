@@ -598,3 +598,13 @@
 - Added grouped graphics and VM tests for two-axis spacing, exact second-glyph origin, final text position, unsupported-byte atomicity, and operand preservation on type errors.
 - **Validation:** source and tests committed through GitHub. This environment cannot execute gofmt or Go tests; run the focused graphics/VM/render tests and full suite on the exact main revision. No passing result is claimed.
 - **Known limitation:** raster glyph shapes remain approximate 5x7 substitutes; `widthshow`, `kshow`, vertical writing, and full PostScript string encoding behavior remain open.
+
+
+## Increment 3938 — PostScript `widthshow` character-specific spacing (2026-12-25)
+
+- Added `graphics.State.WidthShow`, which adds a two-dimensional user-space displacement after every occurrence of a selected single-byte character while retaining the font's normal glyph advances.
+- Captures each glyph independently in display order; spacing is transformed through the current CTM and reflected in the next glyph origin and final text position.
+- Registered VM `widthshow` with stack order `wx wy char string`; the character operand must be an integer in the byte range 0–255. Type/range failures preserve all four operands.
+- Added grouped graphics and VM tests for selective spacing, glyph origins, final text position, unsupported-byte atomicity, and invalid operand handling.
+- **Validation:** the user reported the complete Go suite passing on the preceding Increment 3937 revision. This new increment has not yet been executed; run gofmt, focused tests, and the full suite on this exact HEAD. No current-revision test pass is claimed.
+- **Known limitation:** text input remains a bounded single-byte/printable-ASCII subset; full font encoding, glyph outlines, `kshow`, and `charpath` remain open.
