@@ -1243,6 +1243,16 @@ func TestColorImageOperatorSupportsPackedRGBBitDepths(t *testing.T) {
 			want: []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}},
 		},
 		{
+			name: "two-bit-intermediate-samples",
+			width: 2, height: 1, bits: 2, data: "8040",
+			want: []color.RGBA{{R: 170, A: 255}, {G: 85, A: 255}},
+		},
+		{
+			name: "four-bit-intermediate-samples",
+			width: 2, height: 1, bits: 4, data: "800400",
+			want: []color.RGBA{{R: 136, A: 255}, {G: 68, A: 255}},
+		},
+		{
 			name: "one-bit-scanline-padding",
 			width: 1, height: 2, bits: 1, data: "8040",
 			want: []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}},
