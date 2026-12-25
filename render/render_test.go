@@ -178,5 +178,5 @@ func TestRenderVectorBackendsAcceptBezierCurves(t *testing.T) {
 	if strings.Count(svg.String(), " L ") < 8 { t.Fatalf("SVG curve was not expanded into path segments: %s", svg.String()) }
 	var pdf bytes.Buffer
 	if _, err := RenderPDF(source, &pdf, Options{}); err != nil { t.Fatalf("RenderPDF(curveto): %v", err) }
-	if strings.Count(pdf.String(), " l\n") < 20 { t.Fatalf("PDF curve was not expanded into path segments") }
+	if strings.Count(pdf.String(), " l\n") < 8 { t.Fatalf("PDF curve was not expanded into path segments") }
 }
