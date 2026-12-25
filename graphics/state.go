@@ -96,6 +96,16 @@ type TextOperation struct {
     ClipPaths []ClipRegion
 }
 
+// ImageOperation is an immutable snapshot of a painted image in device space.
+// Pixels contains decoded RGBA samples; Matrix maps image pixel coordinates to
+// device coordinates, and ClipPaths preserves the clipping active at paint time.
+type ImageOperation struct {
+    Sequence uint64
+    Pixels *image.RGBA
+    Matrix Matrix
+    ClipPaths []ClipRegion
+}
+
 // PaintOperation is an immutable vector snapshot of a completed path paint.
 type PaintOperation struct {
 	Sequence uint64
@@ -147,11 +157,11 @@ type State struct {
 	clipPaths []ClipRegion
 	operations []PaintOperation
 	textOperations []TextOperation
+    imageOperations []ImageOperation
 	nextOperationSequence uint64
 	textPosition Point
 	hasTextPosition bool
 	font Font
-	imageCount int
 }
 
 // NewState creates a graphics state bound to a raster surface.
@@ -450,57 +460,146 @@ func (s *State) ClosePath() error {
 }
 
 
- // DrawImage paints a grayscale PostScript image from a string data source.
- // imageMatrix maps user-space coordinates to image sample space; samples are packed
- // MSB-first and each row is padded to a byte boundary.
- func (s *State) DrawImage(width,height,bitsPerComponent int,imageMatrix Matrix,data []byte) error {
- return s.drawImageChannels(width,height,bitsPerComponent,imageMatrix,data,1)
+// DrawImage paints a grayscale PostScript image from a string data source.
+// imageMatrix maps user-space coordinates to image sample space; samples are
+// packed MSB-first and each row is padded to a byte boundary.
+func (s *State) DrawImage(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte) error {
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1)
 }
 
 // DrawColorImage paints an interleaved RGB image using 8-bit samples.
-func (s *State) DrawColorImage(width,height int,imageMatrix Matrix,data []byte) error {
- return s.drawImageChannels(width,height,8,imageMatrix,data,3)
+func (s *State) DrawColorImage(width, height int, imageMatrix Matrix, data []byte) error {
+	return s.drawImageChannels(width, height, 8, imageMatrix, data, 3)
 }
 
-func (s *State) drawImageChannels(width,height,bitsPerComponent int,imageMatrix Matrix,data []byte,channels int) error {
-  if s==nil||s.surface==nil||s.surface.RGBA()==nil{return ErrNilSurface}
-  if width<=0||height<=0||int64(width)>raster.DefaultMaxPixels/int64(height){return ErrInvalidImageDimensions}
-  if bitsPerComponent!=1&&bitsPerComponent!=2&&bitsPerComponent!=4&&bitsPerComponent!=8{return ErrUnsupportedImageBits}
-  rowBits:=int64(width)*int64(bitsPerComponent)*int64(channels);if rowBits>int64(^uint64(0)>>1)-7{return ErrInvalidImageDimensions}
-  rowBytes:=(rowBits+7)/8;if int64(height)>int64(^uint64(0)>>1)/rowBytes{return ErrInvalidImageDimensions}
-  if rowBytes*int64(height)>int64(len(data)){return ErrInvalidImageData}
-  if !finite(imageMatrix.A,imageMatrix.B,imageMatrix.C,imageMatrix.D,imageMatrix.TX,imageMatrix.TY){return ErrInvalidImageMatrix}
-  inverseCTM,ok:=inverseAffine(s.ctm);if !ok{return ErrInvalidImageMatrix}
-  deviceToImage:=imageMatrix.Multiply(inverseCTM);imageToDevice,ok:=inverseAffine(deviceToImage);if !ok{return ErrInvalidImageMatrix}
-  corners:=[4]Point{imageToDevice.Transform(Point{}),imageToDevice.Transform(Point{X:float64(width)}),imageToDevice.Transform(Point{Y:float64(height)}),imageToDevice.Transform(Point{X:float64(width),Y:float64(height)})}
-  minX,maxX,minY,maxY:=corners[0].X,corners[0].X,corners[0].Y,corners[0].Y
-  for _,p:=range corners{if !finite(p.X,p.Y){return ErrInvalidImageMatrix};minX,maxX=math.Min(minX,p.X),math.Max(maxX,p.X);minY,maxY=math.Min(minY,p.Y),math.Max(maxY,p.Y)}
-  bounds:=s.surface.RGBA().Bounds()
-  left,right:=math.Max(float64(bounds.Min.X),math.Floor(minX)),math.Min(float64(bounds.Max.X-1),math.Ceil(maxX)-1)
-  top,bottom:=math.Max(float64(bounds.Min.Y),math.Floor(minY)),math.Min(float64(bounds.Max.Y-1),math.Ceil(maxY)-1)
-  if left>right||top>bottom{s.imageCount++;return nil}
-  maxSample:=(1<<uint(bitsPerComponent))-1
-  for y:=int(top);y<=int(bottom);y++{for x:=int(left);x<=int(right);x++{
-   p:=deviceToImage.Transform(Point{X:float64(x)+0.5,Y:float64(y)+0.5});if !finite(p.X,p.Y)||p.X<0||p.X>=float64(width)||p.Y<0||p.Y>=float64(height){continue}
-   sx,sy:=int(math.Floor(p.X)),int(math.Floor(p.Y))
-   if sx<0||sx>=width||sy<0||sy>=height||!s.clipContains(float64(x)+0.5,float64(y)+0.5){continue}
-   bitOffset:=int64(sx)*int64(bitsPerComponent)*int64(channels)
-   sampleAt:=func(channel int)uint8{
-    offset:=bitOffset+int64(channel*bitsPerComponent);byteIndex:=int64(sy)*rowBytes+offset/8
-    shift:=uint(8-bitsPerComponent-int(offset%8));sample:=int((data[byteIndex]>>shift)&byte(maxSample))
-    return uint8((sample*255+maxSample/2)/maxSample)
-   }
-   if channels==1 {value:=sampleAt(0);s.surface.RGBA().SetRGBA(x,y,color.RGBA{R:value,G:value,B:value,A:255})} else {s.surface.RGBA().SetRGBA(x,y,color.RGBA{R:sampleAt(0),G:sampleAt(1),B:sampleAt(2),A:255})}
-  }}
-  s.imageCount++;return nil
- }
+func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int) error {
+	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
+		return ErrNilSurface
+	}
+	if width <= 0 || height <= 0 || int64(width) > raster.DefaultMaxPixels/int64(height) {
+		return ErrInvalidImageDimensions
+	}
+	if bitsPerComponent != 1 && bitsPerComponent != 2 && bitsPerComponent != 4 && bitsPerComponent != 8 {
+		return ErrUnsupportedImageBits
+	}
+	rowBits := int64(width) * int64(bitsPerComponent) * int64(channels)
+	if rowBits > int64(^uint64(0)>>1)-7 {
+		return ErrInvalidImageDimensions
+	}
+	rowBytes := (rowBits + 7) / 8
+	if int64(height) > int64(^uint64(0)>>1)/rowBytes {
+		return ErrInvalidImageDimensions
+	}
+	if rowBytes*int64(height) > int64(len(data)) {
+		return ErrInvalidImageData
+	}
+	if !finite(imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY) {
+		return ErrInvalidImageMatrix
+	}
+	inverseCTM, ok := inverseAffine(s.ctm)
+	if !ok {
+		return ErrInvalidImageMatrix
+	}
+	deviceToImage := imageMatrix.Multiply(inverseCTM)
+	imageToDevice, ok := inverseAffine(deviceToImage)
+	if !ok {
+		return ErrInvalidImageMatrix
+	}
+
+	pixels := image.NewRGBA(image.Rect(0, 0, width, height))
+	maxSample := (1 << uint(bitsPerComponent)) - 1
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			bitOffset := int64(x) * int64(bitsPerComponent) * int64(channels)
+			sampleAt := func(channel int) uint8 {
+				offset := bitOffset + int64(channel*bitsPerComponent)
+				byteIndex := int64(y)*rowBytes + offset/8
+				shift := uint(8 - bitsPerComponent - int(offset%8))
+				sample := int((data[byteIndex] >> shift) & byte(maxSample))
+				return uint8((sample*255 + maxSample/2) / maxSample)
+			}
+			if channels == 1 {
+				value := sampleAt(0)
+				pixels.SetRGBA(x, y, color.RGBA{R: value, G: value, B: value, A: 255})
+			} else {
+				pixels.SetRGBA(x, y, color.RGBA{R: sampleAt(0), G: sampleAt(1), B: sampleAt(2), A: 255})
+			}
+		}
+	}
+
+	corners := [4]Point{
+		imageToDevice.Transform(Point{}),
+		imageToDevice.Transform(Point{X: float64(width)}),
+		imageToDevice.Transform(Point{Y: float64(height)}),
+		imageToDevice.Transform(Point{X: float64(width), Y: float64(height)}),
+	}
+	minX, maxX, minY, maxY := corners[0].X, corners[0].X, corners[0].Y, corners[0].Y
+	for _, point := range corners {
+		if !finite(point.X, point.Y) {
+			return ErrInvalidImageMatrix
+		}
+		minX, maxX = math.Min(minX, point.X), math.Max(maxX, point.X)
+		minY, maxY = math.Min(minY, point.Y), math.Max(maxY, point.Y)
+	}
+	bounds := s.surface.RGBA().Bounds()
+	left, right := math.Max(float64(bounds.Min.X), math.Floor(minX)), math.Min(float64(bounds.Max.X-1), math.Ceil(maxX)-1)
+	top, bottom := math.Max(float64(bounds.Min.Y), math.Floor(minY)), math.Min(float64(bounds.Max.Y-1), math.Ceil(maxY)-1)
+
+	operation := ImageOperation{
+		Sequence: s.nextOperationSequence,
+		Pixels: pixels,
+		Matrix: imageToDevice,
+		ClipPaths: cloneClipPaths(s.clipPaths),
+	}
+	s.imageOperations = append(s.imageOperations, operation)
+	s.nextOperationSequence++
+
+	if left > right || top > bottom {
+		return nil
+	}
+	for y := int(top); y <= int(bottom); y++ {
+		for x := int(left); x <= int(right); x++ {
+			point := deviceToImage.Transform(Point{X: float64(x) + 0.5, Y: float64(y) + 0.5})
+			if !finite(point.X, point.Y) || point.X < 0 || point.X >= float64(width) || point.Y < 0 || point.Y >= float64(height) {
+				continue
+			}
+			if !s.clipContains(float64(x)+0.5, float64(y)+0.5) {
+				continue
+			}
+			sx, sy := int(math.Floor(point.X)), int(math.Floor(point.Y))
+			s.surface.RGBA().SetRGBA(x, y, pixels.RGBAAt(sx, sy))
+		}
+	}
+	return nil
+}
+
  func inverseAffine(m Matrix)(Matrix,bool){
   det:=m.A*m.D-m.B*m.C;if !finite(det)||det==0{return Matrix{},false}
   inv:=Matrix{A:m.D/det,B:-m.B/det,C:-m.C/det,D:m.A/det,TX:(m.C*m.TY-m.D*m.TX)/det,TY:(m.B*m.TX-m.A*m.TY)/det}
   return inv,finite(inv.A,inv.B,inv.C,inv.D,inv.TX,inv.TY)
  }
  // HasImages reports whether this state has painted raster image content.
- func (s *State) HasImages()bool{return s!=nil&&s.imageCount>0}
+func (s *State) HasImages() bool { return s != nil && len(s.imageOperations) > 0 }
+
+// ImageOperations returns detached snapshots in original PostScript paint order.
+func (s *State) ImageOperations() []ImageOperation {
+	if s == nil {
+		return nil
+	}
+	operations := make([]ImageOperation, len(s.imageOperations))
+	for index, operation := range s.imageOperations {
+		pixels := image.NewRGBA(operation.Pixels.Bounds())
+		copy(pixels.Pix, operation.Pixels.Pix)
+		pixels.Stride = operation.Pixels.Stride
+		operations[index] = ImageOperation{
+			Sequence: operation.Sequence,
+			Pixels: pixels,
+			Matrix: operation.Matrix,
+			ClipPaths: cloneClipPaths(operation.ClipPaths),
+		}
+	}
+	return operations
+}
 
 // Show records a supported text run and advances the independent text
 // position. The current path is not modified by text painting.
