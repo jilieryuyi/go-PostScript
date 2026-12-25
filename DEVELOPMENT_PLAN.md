@@ -3188,3 +3188,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - No production renderer behavior was changed.
 - **Validation:** user-reported failure identified the incorrect fixture. The updated focused test and full suite still need to be run on this commit: `gofmt -w render/render_test.go`, `go test ./render -run 'TestRenderSVGPagesKeepsImageClippingPageLocalAcrossShowPage|TestRenderSVGPagesKeepsCompoundClippingPageLocalAcrossShowPage' -count=1`, then `go test ./... -json -timeout=300s`.
 - **Next:** verify both multi-page SVG clipping regressions; investigate PDF page-state/resource behavior only against PostScript-correct expectations.
+
+
+## Increment 3988 — use supported graphics-state save/restore for page-local clipping fixtures
+
+- Follow-up test output showed the prior fixture correction was incomplete: this interpreter does not implement the PostScript `initclip` operator, so the compound-clipping fixture failed with `undefined name: initclip`. The image fixture also still showed cumulative clipping because its second clip was not actually isolated.
+- Replaced the unsupported `initclip` approach in both multi-page SVG tests with supported `gsave`/`grestore` pairs. Each page's clip is now created inside a saved graphics state and restored after its paint operation, before the next page's independent clip is established.
+- This matches PostScript graphics-state semantics and the VM's implemented operator set; no production renderer changes are warranted.
+- **Validation:** not executable through the current GitHub-only environment. Run `gofmt -w render/render_test.go`, then both focused multi-page clipping tests, then `go test ./... -json -timeout=300s`.
+- **Next:** use the focused test results to determine whether remaining failures are fixture/operator coverage gaps or genuine SVG/PDF output defects.
