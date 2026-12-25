@@ -1125,6 +1125,13 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 								return "", position
 							}
 							tokenStart := position
+							if pageBody[position] == '/' {
+								position++
+								for position < index && !isPDFDelimiter(pageBody[position]) {
+									position++
+								}
+								return string(pageBody[tokenStart:position]), position
+							}
 							for position < index && !isPDFDelimiter(pageBody[position]) {
 								position++
 							}
