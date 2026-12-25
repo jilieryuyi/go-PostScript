@@ -319,3 +319,15 @@
 - Preserved the pixel-output, operand-stack success, and failure-atomicity assertions for both image operators.
 - **Validation:** GitHub source edits only. This environment cannot run Go or gofmt. The supplied compile error is addressed in source, but focused tests and go test ./... -json -timeout=300s remain unverified on this commit.
 - **Next:** run gofmt and the full local test suite; after validation, continue SVG/PDF image serialization while retaining explicit unsupported-feature behavior.
+
+
+## Increment 3908 — ordered image display records and SVG image embedding (2026-12-25)
+
+- Graphics state now retains a decoded RGBA image snapshot, image-to-device matrix, active clipping paths, and sequence number for each successful grayscale image or RGB colorimage paint.
+- Added a detached ImageOperations accessor so vector backends cannot mutate the graphics state's recorded image resources.
+- The shared paint-event stream now merges images with path and text operations by their execution sequence.
+- SVG writes each image as an embedded PNG data URI, applies the image-to-device affine matrix, and serializes the active clipping path. This preserves vector path/text content and avoids rasterizing the entire document.
+- Added graphics tests for snapshot isolation and paint order. Added integration tests that parse SVG XML, decode the embedded PNG, verify image dimensions/pixels, and exercise RGB colorimage embedding.
+- PNG/JPEG raster output continues to use the existing renderer. PDF image-bearing output remains explicitly unsupported until PDF image XObjects/resources are implemented.
+- **Validation:** source edits committed through GitHub. This environment cannot execute gofmt or Go tests; focused tests and the full suite remain unverified.
+- **Next:** implement PDF image XObjects and resource dictionaries with correct image transforms, clipping, and event order.
