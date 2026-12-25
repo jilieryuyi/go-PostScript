@@ -1410,7 +1410,13 @@ func operatorRectStroke(context *ExecutionContext) error {
 	width, widthOK := numeric(widthObject)
 	height, heightOK := numeric(heightObject)
 	if !xOK || !yOK || !widthOK || !heightOK {
-		return postScriptLanguageError(ErrTypeCheck, "vm: rectstroke requires four finite numeric operands")
+		// Keep the failing stack shape in the error: this operator accepts two
+		// signatures, and a wrong operand offset must be diagnosable without
+		// mutating the caller operand stack.
+		return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf(
+			"vm: rectstroke requires four finite numeric operands (stack depth %d, matrix form %t, operand kinds %s/%s/%s/%s)",
+			stack.Len(), useMatrix, xObject.Kind, yObject.Kind, widthObject.Kind, heightObject.Kind,
+		))
 	}
 	state, err := graphicsState(context, "rectstroke")
 	if err != nil {
