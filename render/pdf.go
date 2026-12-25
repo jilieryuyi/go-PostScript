@@ -375,6 +375,73 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			value == '[' || value == ']' || value == '{' || value == '}' ||
 			value == '/' || value == '%'
 	}
+	isPDFSyntaxPosition := func(body []byte, target int) bool {
+		if target < 0 || target >= len(body) {
+			return false
+		}
+		for index := 0; index <= target; {
+			switch body[index] {
+			case '%':
+				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
+					index++
+				}
+			case '(':
+				depth := 1
+				index++
+				for index < len(body) && depth > 0 {
+					switch body[index] {
+					case '\\':
+						index++
+						if index < len(body) && body[index] == '\r' && index+1 < len(body) && body[index+1] == '\n' {
+							index++
+						}
+					case '(':
+						depth++
+					case ')':
+						depth--
+					}
+					index++
+				}
+			case '<':
+				if index+1 < len(body) && body[index+1] == '<' {
+					index += 2
+				} else {
+					index++
+					for index < len(body) && body[index] != '>' {
+						index++
+					}
+					if index < len(body) {
+						index++
+					}
+				}
+			default:
+				if index+6 <= len(body) && bytes.Equal(body[index:index+6], []byte("stream")) &&
+					(index == 0 || isPDFDelimiter(body[index-1])) &&
+					(index+6 == len(body) || isPDFDelimiter(body[index+6])) {
+					streamEnd := index + 6
+					if streamEnd < len(body) && body[streamEnd] == '\r' {
+						streamEnd++
+						if streamEnd < len(body) && body[streamEnd] == '\n' {
+							streamEnd++
+						}
+					} else if streamEnd < len(body) && body[streamEnd] == '\n' {
+						streamEnd++
+					}
+					if target >= streamEnd {
+						return false
+					}
+				}
+				if index == target {
+					return true
+				}
+				index++
+			}
+			if index > target {
+				return false
+			}
+		}
+		return false
+	}
 	containsPDFTokens := func(body, expected []byte) bool {
 		for searchFrom := 0; searchFrom <= len(body)-len(expected); {
 			index := bytes.Index(body[searchFrom:], expected)
@@ -385,7 +452,7 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 			end := index + len(expected)
 			leftBoundary := index == 0 || isPDFDelimiter(body[index-1])
 			rightBoundary := end == len(body) || isPDFDelimiter(body[end])
-			if leftBoundary && rightBoundary {
+			if leftBoundary && rightBoundary && isPDFSyntaxPosition(body, index) {
 				return true
 			}
 			searchFrom = index + 1
