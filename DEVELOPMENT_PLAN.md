@@ -1,3 +1,12 @@
+## Increment 4096 — deduplicate identical PDF image resources across pages
+
+- The user reports \`go test ./... -json -timeout=300s\` passed after Increment 4095.
+- \`buildVectorPagesPDF\` now uses the existing color-space-aware SHA-256 image digest to reuse one image XObject and, when present, one soft-mask XObject across pages for identical dimensions, color space, sample bytes, and alpha bytes. Resource names remain page-local and each page still receives its own resource dictionary.
+- The PDF object-allocation validator now permits intentional shared image/soft-mask references while retaining uniqueness checks for page, content, font, ToUnicode, and alpha-state objects. The serializer emits shared image and mask objects only once.
+- Added \`TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages\`, which checks that two pages with differently named but byte-identical RGB+alpha images reference the same image and soft-mask objects and that each shared object is defined exactly once. Existing page-local tests continue to cover different image data remaining separate.
+- Validation: this GitHub editing environment cannot execute Go tooling. The user-reported full-suite pass predates this increment. Run gofmt, focused PDF image tests, race tests, and \`go test ./... -json -timeout=300s\` before treating this increment as locally validated.
+- Next: extend cross-page resource reuse to identical opaque grayscale and RGB images, then consider font reuse keyed by the full BaseFont/Encoding/ToUnicode semantics rather than resource names.
+
 ## Increment 4095 — isolate multi-page PDF font resource numbering
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4094.
