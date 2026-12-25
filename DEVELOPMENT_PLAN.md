@@ -4941,3 +4941,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commits: `f639e9a0c532dfc4afdd7e0abb20f4b0900a671c` (token-boundary validation) and `fc0808704fbc324a0d9f36ada4345d97e31e210f` (regression test).
 - Validation: the user's full-suite pass applies to Increment 4095. Increment 4096 code and test are committed but not executed here; run gofmt and the focused PDF resource test, then the full suite.
 - Next: inspect PDF indirect-reference parsing and resource-name escaping, then add adversarial tests for malformed references and duplicate dictionary keys.
+
+## Increment 4097 — align PDF token boundaries with the lexical delimiter set
+
+- User confirms `go test ./... -json -timeout=300s` passed after Increment 4096.
+- Auditing the new token matcher against PDF lexical rules exposed two delimiter-set discrepancies: curly braces are not PDF delimiters and therefore remain part of a name token, while form feed is PDF whitespace and therefore is a delimiter.
+- Corrected the delimiter predicate by removing `{` and `}` and recognizing form feed. This prevents malformed names such as `/Font{` from being accepted as the exact `/Font` name while preserving legal whitespace separation.
+- Added a same-length adversarial regression that changes the font type name separator to a brace, keeping xref offsets stable and requiring rejection.
+- Commits: `125b24e4f4bd5c102fa1cf89b64b368a5cc40f37` (lexical delimiter fix) and `1e257849a0bd1ec0971948f17eb48bea5a1b27e1` (regression).
+- Validation: user's full-suite pass applies to Increment 4096. Increment 4097 source and test are committed but not executed here; run gofmt and the focused resource test, then the full suite.
+- Next: audit duplicate dictionary keys and strict parsing of integer indirect references, especially stream `/Length` and resource references.
