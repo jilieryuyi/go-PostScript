@@ -4126,3 +4126,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This GitHub editing environment cannot execute Go or gofmt; the new test remains unverified here.
 - Next: continue multi-page output consistency by exercising equivalent final-page delivery through SVG and PDF, then investigate any production-level page-state or document-boundary defects exposed by those end-to-end cases.
 
+## Increment 4054 — preserve final undelivered pages in vector conversions
+
+- Added `TestMultiPageVectorBackendsIncludeFinalUndeliveredPage` to `render/render_test.go`.
+- Sends a three-page PostScript document through `RenderSVGPages` and `RenderPDF`; the first two pages end with `showpage`, while the final visible blue page deliberately has no trailing delivery operator.
+- Checks SVG page count and `Info.Pages`, XML well-formedness, page-specific colors, and absence of cross-page color leakage.
+- Checks PDF page count, serialized page-object count, and presence of the distinct page paint colors.
+- Together with Increment 4053, the same final-page delivery boundary is now covered at the raster and vector public API layers.
+- Test commit: 07180728dec9166970d0ffd0adbce15c3f90c6ec.
+- The user-reported `go test ./... -json -timeout=300s` pass is the baseline before this regression. This editing environment cannot execute Go or gofmt; the new test remains unverified here.
+- Next: inspect page-level state transitions and vector resource isolation with an end-to-end document that changes page geometry or graphics state across `showpage`, prioritizing production fixes where the current API's shared page setup produces observable errors.
+
