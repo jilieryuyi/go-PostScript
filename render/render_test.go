@@ -115,10 +115,10 @@ fill
 	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
 		t.Fatalf("RenderPDF(nonzero fill): %v", err)
 	}
-	if !strings.Contains(pdf.String(), "\\nf\\n") {
+	if !strings.Contains(pdf.String(), "\nf\n") {
 		t.Fatalf("PDF does not use the nonzero winding fill operator: %s", pdf.String())
 	}
-	if strings.Contains(pdf.String(), "\\nf*\\n") {
+	if strings.Contains(pdf.String(), "\nf*\n") {
 		t.Fatalf("PDF unexpectedly uses the even-odd fill operator: %s", pdf.String())
 	}
 }
