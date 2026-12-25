@@ -1409,3 +1409,28 @@ func TestFontEncodingRemapsGlyphMetricsAndRasterOutput(t *testing.T) {
 	ops := state.TextOperations()
 	if len(ops) != 1 || ops[0].Text != "A" { t.Fatalf("text operation = %+v; want original encoded byte retained", ops) }
 }
+
+
+func TestFontScalePreservesCustomEncoding(t *testing.T) {
+	font, err := NewFont("Helvetica", Matrix{A: 0.001, D: 0.001})
+	if err != nil {
+		t.Fatal(err)
+	}
+	encoding := font.Encoding
+	encoding['A'] = "B"
+	font = font.WithEncoding(encoding)
+
+	scaled, err := font.Scale(12)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if name, ok := scaled.GlyphName('A'); !ok || name != "B" {
+		t.Fatalf("scaled Encoding[A] = %q, %v; want B", name, ok)
+	}
+	if scaled.Matrix.A != 0.012 || scaled.Matrix.D != 0.012 {
+		t.Fatalf("scaled FontMatrix = %+v; want 0.012 diagonal", scaled.Matrix)
+	}
+	if name, ok := font.GlyphName('A'); !ok || name != "B" {
+		t.Fatalf("source font Encoding[A] changed: %q, %v", name, ok)
+	}
+}
