@@ -176,21 +176,30 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 }
 
 
- // standardASCIIWidths returns exact Adobe Core 14 AFM advances for the
- // printable ASCII subset of a standard Type 1 font.
- func standardASCIIWidths(name string) []uint16 {
- 	switch name {
- 	case "Helvetica": return helveticaASCIIWidths[:]
- 	case "Helvetica-Bold": return helveticaBoldASCIIWidths[:]
- 	case "Helvetica-Oblique": return helveticaObliqueASCIIWidths[:]
- 	case "Helvetica-BoldOblique": return helveticaBoldObliqueASCIIWidths[:]
- 	case "Times-Roman": return timesRomanASCIIWidths[:]
- 	case "Times-Bold": return timesBoldASCIIWidths[:]
- 	case "Times-Italic": return timesItalicASCIIWidths[:]
- 	case "Times-BoldItalic": return timesBoldItalicASCIIWidths[:]
- 	default: return nil
- 	}
- }
+// standardASCIIWidths returns exact Adobe Core 14 AFM advances for the
+// printable ASCII subset of a standard Type 1 font.
+func standardASCIIWidths(name string) []uint16 {
+	switch name {
+	case "Helvetica":
+		return helveticaASCIIWidths[:]
+	case "Helvetica-Bold":
+		return helveticaBoldASCIIWidths[:]
+	case "Helvetica-Oblique":
+		return helveticaObliqueASCIIWidths[:]
+	case "Helvetica-BoldOblique":
+		return helveticaBoldObliqueASCIIWidths[:]
+	case "Times-Roman":
+		return timesRomanASCIIWidths[:]
+	case "Times-Bold":
+		return timesBoldASCIIWidths[:]
+	case "Times-Italic":
+		return timesItalicASCIIWidths[:]
+	case "Times-BoldItalic":
+		return timesBoldItalicASCIIWidths[:]
+	default:
+		return nil
+	}
+}
 
 // Scale returns a font with every FontMatrix component multiplied by scale,
 // matching PostScript scalefont semantics without mutating the source font.
