@@ -4317,6 +4317,10 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypePrefix, offsets, resources, len(fontTypePrefix)); err == nil {
 		t.Fatal("font type name with an invalid token suffix was accepted")
 	}
+	fontTypeBrace := bytes.Replace(output.Bytes(), []byte("/Type /Font "), []byte("/Type /Font{"), 1)
+	if err := validatePDFResourceObjectTypes(fontTypeBrace, offsets, resources, len(fontTypeBrace)); err == nil {
+		t.Fatal("font type name containing a non-delimiter brace suffix was accepted")
+	}
 	badFontReference := bytes.Replace(output.Bytes(), []byte("/F1 5 0 R"), []byte("/F1 6 0 R"), 1)
 	if err := validatePDFResourceObjectTypes(badFontReference, offsets, resources, len(badFontReference)); err == nil {
 		t.Fatal("page font resource pointing to a non-font object was accepted")
