@@ -1376,3 +1376,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Progress: 2/5 (40%). Status: TESTS COMMITTED; LOCAL VALIDATION AND FRESH COVERAGE REPORT REQUESTED.**
 - This batch is based on static inspection of current `main`, not a claim that the historical retained profile still describes current coverage. CI ignored.
 
+## Increment 3804 — Cygwin/Windows coverage profile path fix
+- [x] Record user-reported full-suite PASS for all four packages after Increment 3803.
+- [x] Diagnose `coverage.sh` using a temporary directory rooted in `${TMPDIR:-/tmp}`, which can become a Cygwin POSIX path passed to the native Windows Go toolchain.
+- [x] Change temporary profile directory creation to a repository-relative `.go-postscript-coverage.XXXXXX` path, avoiding cross-runtime absolute-path translation.
+- [ ] User reruns `./coverage.sh` and shares all four coverage percentages plus uncovered-function/block output.
+- [ ] Continue coverage-directed tests from the fresh profile, retaining existing test-file grouping.
+- **Progress: 3/4 (75%). Status: SCRIPT FIX COMMITTED; COVERAGE MEASUREMENT PENDING USER RERUN.**
+
