@@ -16236,3 +16236,11 @@ The initial inventory note overstated the object package production-file count. 
 - Extended the focused mapping table test to assert all ten digit names map to ASCII 0–9.
 - Commit: bde027606edf70b6ea2a7e836a0cbea3461b8f25.
 - Tests remain unexecuted in this environment.
+
+## 2026-12-26 — Increment 4007: end-to-end ligature glyph mappings
+
+- Reviewed GlyphNameUnicodeSequence and PDF CMap sequence serialization. Existing unit coverage was broad but the full renderer path did not explicitly prove underscore-separated ligature names survive both SVG and PDF output.
+- Added TestRenderVectorBackendsMapLigatureGlyphNamesToUnicodeSequences using f_f_i and f_f_l in a custom font Encoding.
+- Assertions cover decoded SVG text, PDF Differences, UTF-16BE ToUnicode entries, and shared font resource reuse.
+- Commit: dd1cce80db603ce9c41dfe4d106d1a09f4de7294.
+- Go tests were not run here.
