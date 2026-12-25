@@ -1054,7 +1054,7 @@ func TestShowRecordsUnicodeGlyphNamesOutsideRasterASCII(t *testing.T) {
 	}
 	var encoding [256]string
 	encoding['A'] = "uniD83DDE00"
-	encoding['B'] = "eacute"
+	encoding['B'] = "Aacute"
 	if err := state.SetFont(font.WithEncoding(encoding)); err != nil {
 		t.Fatal(err)
 	}
@@ -1068,15 +1068,15 @@ func TestShowRecordsUnicodeGlyphNamesOutsideRasterASCII(t *testing.T) {
 	if len(operations) != 1 {
 		t.Fatalf("text operation count = %d; want 1", len(operations))
 	}
-	if operations[0].Text != "AB" || operations[0].Encoding['A'] != "uniD83DDE00" || operations[0].Encoding['B'] != "eacute" {
+	if operations[0].Text != "AB" || operations[0].Encoding['A'] != "uniD83DDE00" || operations[0].Encoding['B'] != "Aacute" {
 		t.Fatalf("recorded Unicode text operation lost its source encoding: %+v", operations[0])
 	}
 	if position, err := state.TextPosition(); err != nil {
 		t.Fatalf("TextPosition after Unicode fallback: %v", err)
-	} else if math.Abs(position.X-12.12) > 1e-9 || math.Abs(position.Y-1) > 1e-9 {
-		// Helvetica's '?' AFM advance is 556 units. Both unsupported raster
-		// glyphs use that documented placeholder advance at a 0.01 font scale.
-		t.Fatalf("text position = %+v; want (12.12,1) after two 556-unit fallback advances", position)
+	} else if math.Abs(position.X-13.23) > 1e-9 || math.Abs(position.Y-1) > 1e-9 {
+		// The supplementary glyph uses '?' (556 units); Aacute uses the
+		// Helvetica A advance (667 units) even though its bitmap is a placeholder.
+		t.Fatalf("text position = %+v; want (13.23,1) after 556+667 AFM advances", position)
 	}
 }
 
