@@ -815,7 +815,7 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
  if referenceStart<0{t.Fatalf("PDF image resource reference missing: %s",pdfBytes)}
  var referencedImageObject int
  if _,err:=fmt.Sscanf(string(pdfBytes[referenceStart+len(imageReference):]),"%d 0 R",&referencedImageObject);err!=nil||referencedImageObject<=0{t.Fatalf("invalid PDF image resource reference: %v",err)}
- objectHeader:=[]byte(fmt.Sprintf("\\n%d 0 obj\\n",referencedImageObject))
+ objectHeader:=[]byte(fmt.Sprintf("\n%d 0 obj\n",referencedImageObject))
  if !bytes.Contains(pdfBytes,objectHeader){t.Fatalf("PDF /Im1 references missing object %d",referencedImageObject)}
  imageObjectHeader:=bytes.LastIndex(pdfBytes[:imageMarker],objectHeader)
  if imageObjectHeader<0{t.Fatalf("PDF /Im1 object %d is not the image object",referencedImageObject)}
