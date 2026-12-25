@@ -11286,3 +11286,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** code change committed; tests have not been run in this environment. The reported 120 failures are user-reported; the three retained examples all failed at the same page-dictionary validation gate.
 - **Commit:** `b6199626a1456f4b6e212bcd6d9512ac3ac995f4`.
 - **Next:** run the focused regression tests and full suite; if green, continue adversarial PDF resource-reference validation without broadening unrelated validation logic.
+
+
+### Increment 4116 — accept legal PDF separators before resource-category dictionaries (2026-12-26)
+- [x] Continue the PDF resource parser audit after correcting page/resource dictionary scope.
+- [x] Fix category-value separation: the `/Font`, `/ExtGState`, and `/XObject` parser previously skipped only SPACE, TAB, CR, and LF before requiring `<<`.
+- [x] Recognize the complete PDF whitespace set (NUL, TAB, LF, FF, CR, SPACE) and `%` comments between a resource-category key and its dictionary value.
+- [x] Add a focused regression with a comment and form-feed between `/Font` and `<<`; the resource entries and referenced objects remain unchanged.
+- [ ] Run the focused PDF resource-object validation test and the full Go test suite.
+- **Validation:** source and regression test committed; execution has not been performed in this environment.
+- **Commits:** `4681c3da93c24025ace65535a640488e89fbf849` (parser fix), `dbe8c65a86978a8066cd9d06d34ba8e6f306958d` (regression test).
+- **Next:** run focused and full tests; then continue checking PDF name escaping and resource-reference token boundaries.
