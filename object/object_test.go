@@ -35322,3 +35322,87 @@ func TestStringNilReceiverRejectsRemainingOperations(t *testing.T) {
 		t.Fatal("nil String Text() succeeded, want error")
 	}
 }
+
+
+// TestCompositeAccessDefensiveBranches covers nil receivers and legacy values
+// whose access-state pointers have not yet been initialized.
+func TestCompositeAccessDefensiveBranches(t *testing.T) {
+	var nilArray *Array
+	if nilArray.Access() != NoAccess || nilArray.CanExecute() {
+		t.Fatal("nil array access must be NoAccess and non-executable")
+	}
+	if err := nilArray.SetAccess(ReadOnly); err == nil {
+		t.Fatal("nil array SetAccess succeeded")
+	}
+
+	legacyArray := &Array{values: []Object{}}
+	if legacyArray.Access() != ReadWrite {
+		t.Fatalf("legacy array access = %v, want ReadWrite", legacyArray.Access())
+	}
+	if err := legacyArray.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("legacy array SetAccess(ReadOnly): %v", err)
+	}
+	if legacyArray.state == nil || legacyArray.Access() != ReadOnly {
+		t.Fatalf("legacy array access state was not initialized: %#v", legacyArray)
+	}
+	if err := legacyArray.SetAccess(ReadWrite); err == nil {
+		t.Fatal("legacy array access was increased")
+	}
+	if err := legacyArray.SetAccess(Access(255)); err == nil {
+		t.Fatal("legacy array accepted invalid access mode")
+	}
+
+	var nilIdentity *Identity
+	if nilIdentity.Access() != NoAccess {
+		t.Fatalf("nil identity Access() = %v, want NoAccess", nilIdentity.Access())
+	}
+	if err := nilIdentity.SetAccess(ReadOnly); err == nil {
+		t.Fatal("nil identity SetAccess succeeded")
+	}
+
+	legacyIdentity := &Identity{access: ReadWrite}
+	if err := legacyIdentity.SetAccess(ReadOnly); err != nil {
+		t.Fatalf("legacy identity SetAccess(ReadOnly): %v", err)
+	}
+	if legacyIdentity.state == nil || legacyIdentity.Access() != ReadOnly {
+		t.Fatalf("legacy identity state was not initialized: %#v", legacyIdentity)
+	}
+	if err := legacyIdentity.SetAccess(ReadWrite); err == nil {
+		t.Fatal("legacy identity access was increased")
+	}
+	if err := legacyIdentity.SetAccess(Access(255)); err == nil {
+		t.Fatal("legacy identity accepted invalid access mode")
+	}
+}
+
+// TestConvertNodeRejectsDepthAndMismatchedCompositeTokens exercises the
+// defensive conversion paths independently of parser-produced valid trees.
+func TestConvertNodeRejectsDepthAndMismatchedCompositeTokens(t *testing.T) {
+	if _, err := convertNode(parser.Node{}, maxConversionDepth+1, nil, nil); err == nil {
+		t.Fatal("convertNode accepted a node beyond maxConversionDepth")
+	}
+
+	validArray := parser.Node{Kind: parser.ArrayNode, Token: lexer.Token{Kind: lexer.ArrayStart}}
+	if _, err := convertNode(validArray, 0, nil, nil); err != nil {
+		t.Fatalf("convertNode with nil conversion context: %v", err)
+	}
+	if _, err := convertNode(validArray, 0, &conversionContext{}, nil); err != nil {
+		t.Fatalf("convertNode with nil binary-array map: %v", err)
+	}
+
+	cases := []struct {
+		name string
+		node parser.Node
+	}{
+		{name: "array", node: parser.Node{Kind: parser.ArrayNode, Token: lexer.Token{Kind: lexer.Integer}}},
+		{name: "procedure", node: parser.Node{Kind: parser.ProcedureNode, Token: lexer.Token{Kind: lexer.ArrayStart}}},
+		{name: "dictionary", node: parser.Node{Kind: parser.DictionaryNode, Token: lexer.Token{Kind: lexer.ArrayStart}}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := convertNode(tc.node, 0, nil, nil); err == nil {
+				t.Fatalf("convertNode accepted mismatched %s token", tc.name)
+			}
+		})
+	}
+}

@@ -91087,3 +91087,59 @@ func TestInitializeDictionariesRejectsNilAndIncompleteContexts(t *testing.T) {
 	}
 }
 
+
+
+// TestExecutionErrorWrapperNilAndMultiCauseBranches covers nil-safe formatting,
+// multi-cause unwrapping, and runtime-object preservation paths.
+func TestExecutionErrorWrapperNilAndMultiCauseBranches(t *testing.T) {
+	var classified *classifiedLanguageError
+	if classified.Error() != "vm: PostScript language error" || classified.Unwrap() != nil {
+		t.Fatal("nil classifiedLanguageError did not return its defensive defaults")
+	}
+	var integrity *executionIntegrityError
+	if integrity.Error() != "vm: execution integrity violation" || integrity.Unwrap() != nil {
+		t.Fatal("nil executionIntegrityError did not return its defensive defaults")
+	}
+	var handlerFailure *errorHandlerFailure
+	if handlerFailure.Error() != "vm: errordict handler failed" || handlerFailure.Unwrap() != nil {
+		t.Fatal("nil errorHandlerFailure did not return its defensive defaults")
+	}
+	var runtime *RuntimeError
+	if runtime.Error() != "vm: <nil runtime error>" || runtime.Unwrap() != nil {
+		t.Fatal("nil RuntimeError did not return its defensive defaults")
+	}
+
+	cause := errors.New("classified cause")
+	underlying := errors.New("underlying cause")
+	wrapped := postScriptLanguageErrorWithCause(ErrTypeCheck, underlying, "typecheck: %s", "bad operand")
+	if wrapped.Error() != "typecheck: bad operand" {
+		t.Fatalf("multi-cause diagnostic = %q", wrapped.Error())
+	}
+	if !errors.Is(wrapped, ErrTypeCheck) || !errors.Is(wrapped, underlying) {
+		t.Fatal("postScriptLanguageErrorWithCause did not expose both causes")
+	}
+	if got := postScriptLanguageError(cause, "wrapped %d", 7); got.Error() != "wrapped 7" || !errors.Is(got, cause) {
+		t.Fatalf("postScriptLanguageError = %v; cause chain was not preserved", got)
+	}
+
+	value := object.Object{Kind: object.IntegerKind, Value: int64(9)}
+	if withRuntimeObject(value, nil) != nil {
+		t.Fatal("withRuntimeObject(nil error) returned a non-nil error")
+	}
+	integrityErr := newExecutionIntegrityError("broken invariant")
+	if got := withRuntimeObject(value, integrityErr); got != integrityErr {
+		t.Fatal("execution integrity error was wrapped as a runtime error")
+	}
+	innerRuntime := &RuntimeError{Object: value, Err: ErrTypeCheck}
+	if got := withRuntimeObject(object.Object{Kind: object.NameKind, Value: "outer"}, innerRuntime); got != innerRuntime {
+		t.Fatal("existing innermost RuntimeError was replaced")
+	}
+	if got := withRuntimeObject(value, ErrTypeCheck); got == nil {
+		t.Fatal("language error was discarded")
+	} else {
+		var runtimeErr *RuntimeError
+		if !errors.As(got, &runtimeErr) || !errors.Is(got, ErrTypeCheck) {
+			t.Fatalf("withRuntimeObject result = %T %v; want RuntimeError wrapping ErrTypeCheck", got, got)
+		}
+	}
+}

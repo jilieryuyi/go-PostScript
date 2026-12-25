@@ -1384,3 +1384,19 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue coverage-directed tests from the fresh profile, retaining existing test-file grouping.
 - **Progress: 3/4 (75%). Status: SCRIPT FIX COMMITTED; COVERAGE MEASUREMENT PENDING USER RERUN.**
 
+
+
+## Increment 3805 — current coverage report and test-batch plan
+- [x] Record the user's latest `./coverage.sh` report: the uncached full repository test suite passed; Lexer 100.0%, Object 97.4%, Parser 100.0%, VM 85.2%.
+- [x] Capture the exact remaining Object functions/blocks and VM function/block diagnostics from the supplied report; do not treat the report's percentages as estimates.
+- [x] Identify a coverage-gate parsing defect: `go tool cover -func` prints the total percentage in the final field (for example, `total: (statements) 100.0%`), while the script read field 2. Fix the parser to read `$NF`; otherwise even 100.0% packages are falsely rejected.
+- [x] Add a first focused test batch in the established test files: Object composite access-state and conversion guards, dictionary malformed-key/access branches, and VM error-wrapper nil/multi-cause behavior.
+- [ ] Object closure batch: cover the remaining `BytesAvailable`, `Flush`, dictionary validation/name/equality, composite access, and `convertNode` blocks; keep tests in `object/object_test.go` and `object/dictionary_test.go`.
+- [ ] VM execution batch: close error wrappers, marker validation, scheduling, interpreter construction and ExecuteWithOptions admission/rollback paths in `vm/vm_test.go`.
+- [ ] VM operator batch 1: standard registry registration, registry dispatch, stack/dictionary/arithmetic operators and their malformed payload/access/budget branches.
+- [ ] VM operator batch 2: bind/control-flow/array/dictionary/stack operators, including all loop/forall/stop scheduling and overflow paths.
+- [ ] VM operator batch 3: string/token/BOS scanning, comparison/conversion/numeric math, random and file I/O operators.
+- [ ] Re-run `./coverage.sh` only after all currently identified test batches are committed; use the next fresh uncovered-block report to close residual gaps. Lexer and Parser stay at 100.0% unless the new report proves otherwise.
+- [ ] Run the six Tier-1 mutation campaigns only after all four language packages reach exactly 100.0%.
+- **Progress: 4/14 checklist items complete (28.6%). Status: REPORT BASELINE RECORDED; FIRST TEST BATCH ADDED; REMAINING OBJECT/VM BATCHES OPEN.**
+- **Test execution:** not run by this session. The user will run the full suite and coverage gate after the planned batches are in place. CI ignored.

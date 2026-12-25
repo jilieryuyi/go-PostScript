@@ -15688,3 +15688,12 @@ The initial inventory note overstated the object package production-file count. 
 - Committed as `81958f4d6f192cfa423fc1c6e2400406f365f4de`.
 - The failed run did not produce usable coverage percentages. Await a rerun of `./coverage.sh`; continue adding tests based on its fresh uncovered-block output. CI ignored.
 
+
+
+## 2026-12-25 — Increment 3805: measured coverage report and staged test additions
+- Analyzed the user's supplied `./coverage.sh` output: the full uncached suite passed; Lexer and Parser each reported 100.0%, Object 97.4%, VM 85.2%.
+- Diagnosed the coverage gate's false-negative parser: the `go tool cover -func` total row is formatted as `total: (statements) 100.0%`; the script read `$2` instead of the final field. Updated the percentage extraction to `$NF`.
+- Added tests in existing files: composite legacy/nil access state and convertNode validation in `object/object_test.go`; malformed dictionary key/access cases in `object/dictionary_test.go`; error wrapper nil/multi-cause/runtime identity paths in `vm/vm_test.go`.
+- No new test files. These are source-driven test additions, not yet validated by Go execution in this session.
+- Next batches are Object file/flush and residual dictionary/conversion branches, then VM execution/scheduling, then VM operator families. The user is to run the full suite and coverage gate only after these planned batches are committed.
+- CI ignored.

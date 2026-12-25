@@ -1262,3 +1262,17 @@ The initial inventory note overstated the object package production-file count. 
 - **Coverage status:** no percentages were produced by the failed run. Awaiting rerun of `./coverage.sh` on the corrected script; do not infer coverage from passing tests.
 - **Next:** use fresh Lexer/Object/Parser/VM percentages and uncovered-block diagnostics to select the next test additions. CI ignored.
 
+
+
+## Increment 3805 — measured coverage report and staged test work
+- User-provided `./coverage.sh` output (2026-12-25): full suite passed; Lexer 100.0%, Object 97.4%, Parser 100.0%, VM 85.2%.
+- The script's summary parser incorrectly read field 2 from `go tool cover -func` total rows; the percentage is the final field. Updated it to read `$NF`, preventing false failures for already-100% packages.
+- Added first focused cases to existing test files only:
+  - `object/object_test.go`: nil/legacy composite access-state paths and convertNode depth/token-kind guards.
+  - `object/dictionary_test.go`: malformed scalar-key payloads, unsupported key kinds, unresolved encoded names, and dictionary access monotonicity.
+  - `vm/vm_test.go`: nil-safe error wrappers, multi-cause unwrapping, and RuntimeError/integrity preservation.
+- [ ] Remaining Object file/flush and dictionary/conversion branches.
+- [ ] VM execution/scheduling/error-handler branches.
+- [ ] VM operator registry and operator-family branch batches.
+- [ ] Run `./coverage.sh` after the planned test batches have been committed; do not request a run mid-batch.
+- **Progress: first coverage-driven batch authored; no tests executed by this session.** User-requested compact test-file layout preserved. CI ignored.

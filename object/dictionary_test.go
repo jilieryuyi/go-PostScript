@@ -3,6 +3,8 @@ package object
 import (
 	"math"
 	"testing"
+
+	"github.com/jilieryuyi/go-PostScript/lexer"
 )
 
 func integerKey(value int64) Object {
@@ -1236,5 +1238,66 @@ func TestArraySliceSharesElementsAndCapsCapacity(t *testing.T) {
 	}
 	if got, err := array.Get(3); err != nil || got.Value != int64(4) {
 		t.Fatalf("parent trailing element after append to view = (%#v, %v), want 4", got, err)
+	}
+}
+
+
+// TestDictionaryKeyValidationMalformedPayloadMatrix covers every scalar key
+// family with malformed payloads and unsupported composite/operator kinds.
+func TestDictionaryKeyValidationMalformedPayloadMatrix(t *testing.T) {
+	malformed := []struct {
+		name string
+		key  Object
+	}{
+		{name: "integer payload", key: Object{Kind: IntegerKind, Value: "1"}},
+		{name: "real payload", key: Object{Kind: RealKind, Value: int64(1)}},
+		{name: "boolean payload", key: Object{Kind: BooleanKind, Value: "true"}},
+		{name: "string payload", key: Object{Kind: StringKind, Value: []byte("key")}},
+		{name: "name payload", key: Object{Kind: NameKind, Value: 1}},
+		{name: "literal name payload", key: Object{Kind: LiteralNameKind, Value: 1}},
+		{name: "immediate name payload", key: Object{Kind: ImmediateNameKind, Value: 1}},
+		{name: "encoded name payload", key: Object{Kind: EncodedNameKind, Value: "encoded"}},
+		{name: "unresolved encoded name", key: Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 0}}},
+		{name: "array", key: Object{Kind: ArrayKind, Value: &Array{}}},
+		{name: "procedure", key: Object{Kind: ProcedureKind}},
+		{name: "operator", key: Object{Kind: OperatorKind, Value: "add"}},
+		{name: "null", key: Object{Kind: NullKind}},
+	}
+	for _, tc := range malformed {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := validateDictionaryKey(tc.key); err == nil {
+				t.Fatalf("validateDictionaryKey(%#v) succeeded", tc.key)
+			}
+			if _, ok := dictionaryName(tc.key); ok {
+				t.Fatalf("dictionaryName(%#v) unexpectedly resolved a name", tc.key)
+			}
+			if equalDictionaryKey(tc.key, tc.key) {
+				t.Fatalf("malformed/unsupported key unexpectedly equals itself: %#v", tc.key)
+			}
+		})
+	}
+}
+
+func TestDictionaryAccessSetAccessDefensiveBranches(t *testing.T) {
+	var nilDictionary *Dictionary
+	if nilDictionary.Access() != NoAccess {
+		t.Fatalf("nil dictionary Access() = %v, want NoAccess", nilDictionary.Access())
+	}
+	if err := nilDictionary.SetAccess(ReadOnly); err == nil {
+		t.Fatal("nil dictionary SetAccess succeeded")
+	}
+
+	dictionary, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.SetAccess(Access(255)); err == nil {
+		t.Fatal("dictionary accepted invalid access mode")
+	}
+	if err := dictionary.SetAccess(ReadOnly); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.SetAccess(ReadWrite); err == nil {
+		t.Fatal("dictionary access was increased")
 	}
 }
