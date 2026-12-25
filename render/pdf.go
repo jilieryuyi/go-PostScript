@@ -143,7 +143,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 				if !ok { return nil, nil, nil, fmt.Errorf("render: PDF has no Unicode mapping for glyph %q", name) }
 				used[value] = unicodeValue
 			}
-			resourceKey := baseFont + "\x00" + strings.Join(encoding[:], "\x00")
+			resourceKey := fmt.Sprintf("%q:%q", baseFont, encoding)
 			resourceName := fontNames[resourceKey]
 			if resourceName == "" {
 				resourceName = fmt.Sprintf("F%d", len(fontNames)+1)
