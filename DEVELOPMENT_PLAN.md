@@ -2911,3 +2911,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added a grouped render regression proving deterministic keys, separation of different base fonts and encoding vectors, and unambiguous component boundaries.
 - PDF remains PARTIAL. **Validation pending:** this environment cannot resolve GitHub or run Go commands; do not claim gofmt or test success for this revision.
 - **Next:** run the focused PDF font-encoding tests and `go test ./... -json -timeout=300s` on exact `main`; then resume multi-page PS and real-document fixture work.
+
+
+## Increment 3960 — PDF font-key adversarial boundary coverage
+
+- Extended the existing PDF font resource-key regression to exercise embedded NUL bytes in both base-font and glyph-name components, plus quoted glyph names. This verifies the component quoting strategy against delimiters and escape-sensitive content.
+- No rendering behavior or public API changed. PDF remains PARTIAL; multi-page PS/PDF delivery remains a high-priority open feature.
+- **Validation:** the user reported `go test ./... -json -timeout=300s` passed on the preceding `main` revision. The new adversarial regression was added after that report and has not been executed in this GitHub-only environment.
+- **Next:** run focused PDF font-encoding tests and the full suite on this exact HEAD; then design page-delivery capture for multi-page PS instead of treating `showpage` as a no-op marker.
