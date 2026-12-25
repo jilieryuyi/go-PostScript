@@ -764,6 +764,21 @@ func TestDashRasterizationUsesInverseShearMetric(t *testing.T) {
 	if got:=surface.RGBA().RGBAAt(5,5).A;got==0{t.Fatal("sheared user-space on interval ended too early")}
 }
 
+func TestDashMetricPreservesNearSingularShearedCTM(t *testing.T) {
+	d := 1.0
+	for i := 0; i < 4; i++ {
+		d = math.Nextafter(d, math.Inf(1))
+	}
+	metric := newDashMetric(Matrix{A: 1, B: 1, C: 1, D: d})
+	if !metric.valid {
+		t.Fatal("finite nonzero determinant was classified as singular")
+	}
+	got := metric.vectorLength(1, 1)
+	if math.Abs(got-1) > 1e-12 {
+		t.Fatalf("near-singular shear did not recover the user-space unit vector: got %g, want 1", got)
+	}
+}
+
 func TestDashMetricPreservesHighlyAnisotropicInvertibleCTM(t *testing.T) {
 	metric := newDashMetric(Matrix{A: 1, D: 1e-16})
 	got := metric.lineLength(Point{}, Point{Y: 1e-16})
