@@ -502,6 +502,14 @@ func (s *State) dashedSubpaths(sub Subpath) []Subpath {
 // starts at the supplied phase. Returned paths contain flattened line runs.
 func DashPath(path []Subpath, pattern []float64, phase float64, ctm Matrix) []Subpath {
 	if len(pattern) == 0 { return cloneSubpaths(path) }
+	if !finite(phase) { return nil }
+	var total float64
+	for _, length := range pattern {
+		if !finite(length) || length < 0 { return nil }
+		total += length
+		if !finite(total) { return nil }
+	}
+	if total == 0 { return nil }
 	if ctm == (Matrix{}) { ctm = Identity() }
 	var result []Subpath
 	for _, subpath := range path {
