@@ -1,3 +1,11 @@
+## Increment 4072 — construct the translucent gray fixture as premultiplied RGBA
+
+- Follow-up evidence showed that replacing SetRGBA with Set(NRGBA) still produced a stored gray sample of 0x31 in the reported test run. That fixture construction did not reliably establish the intended byte-level premultiplied source value.
+- Construct the translucent pixel using SetRGBA with the valid premultiplied tuple R=G=B=0x4C, A=128, which corresponds to the intended unassociated gray near 0x99. The opaque pixel remains unchanged.
+- This is a test-fixture correction only; production PDF image conversion and DeviceGray/soft-mask serialization remain unchanged.
+- Validation: committed, but Go tests have not been executed in this editing environment. Re-run the focused test and full suite from the updated main checkout.
+- Next: if the focused test still reports a non-0x99 value, inspect the exact image sample conversion (image.RGBA.At and color.NRGBAModel.Convert) and make the expected source semantics explicit before changing production behavior.
+
 ## Increment 4071 — repair grayscale regression fixture and reconcile stale assertion report
 
 - The supplied EPS failure still expected a DeviceRGB image, but current `main` already contains the corrected DeviceGray dictionary assertion and four-byte grayscale stream expectation in `TestRenderEPSGrayscaleImageToPNGAndSVG`. The reported output therefore corresponds to a checkout that does not include commit `1e03bb8`; verify the test checkout is updated to the current main HEAD before rerunning.
