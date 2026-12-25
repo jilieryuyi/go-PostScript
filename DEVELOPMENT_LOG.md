@@ -15497,3 +15497,11 @@ The initial inventory note overstated the object package production-file count. 
 - Reaffirmed the exact independent 100.0% statement-coverage gates for Lexer, Object, Parser, and VM. No four-profile output was supplied, so actual coverage remains unknown.
 - Preserved the compact seven-file test layout. No Go source/test changes or speculative coverage tests were made.
 - Next action: run `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` in a runnable checkout; use the four measured profiles to target existing test files, then fuzz only after coverage closure. CI ignored.
+
+
+## 2026-12-25 — Increment 3784: user-reported full-suite pass
+- User reports the exact command `go test ./... -json -timeout=300s` completed with all tests passing. Recorded as user-provided evidence; this environment did not independently execute the command.
+- Kept the coverage-first gates unchanged: Lexer, Object, Parser, and VM must each independently reach exactly 100.0% statement coverage.
+- Confirmed the compact seven-file test layout remains the constraint; no Go source/test files or speculative tests were added in this increment.
+- No coverprofiles or per-package coverage totals were supplied, so language coverage remains unmeasured here. The next actionable step is obtaining a runnable live-main checkout or the four retained profiles from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`.
+- After profile-driven coverage closure, run the six Tier-1 fuzz campaigns. CI results ignored.
