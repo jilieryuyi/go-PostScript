@@ -1662,3 +1662,15 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] User to rerun `go test ./... -json -timeout=300s`; no Go compiler/test execution is available through the GitHub-only repository environment.
 - **Status: COMPILE-ERROR FIX COMMITTED; RUNTIME VALIDATION PENDING.**
 - **Commit:** `3da6ea8eb5c73123acaa08958afefe0269955b75`.
+
+
+## Increment 3833 — connect PS/EPS loading to the object/VM boundary (2026-12-25)
+
+- [x] Add `document.LoadProgram` to run validated PS/EPS extraction, structural parsing, and `object.Convert` in one public entry point.
+- [x] Return DSC `Info` alongside the VM-ready `*object.Program`, allowing callers to configure page geometry before execution.
+- [x] Add grouped tests for ASCII PS, DOS EPS embedded source, metadata propagation, object conversion, and malformed PostScript syntax.
+- [ ] Run `gofmt`, `go test ./document`, and `go test ./... -json -timeout=300s` on the updated main revision.
+- [ ] Add a minimal executable runtime setup that registers only supported operators and returns explicit unsupported-operator errors; do not claim rendering until graphics operators and a backend exist.
+- [ ] Implement graphics state/path semantics and the first real output backend.
+- **Status: DOCUMENT → PARSER → OBJECT PIPELINE AUTHORED; VM EXECUTION AND RENDERING NOT YET CONNECTED.**
+- **Commits:** `f5f9a55984e70758b7522f277f04fda692d3dea2`, `cec0e5b996ebdeb0b5f5df332fc3e8ff6909b100`.
