@@ -3099,3 +3099,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This specifically covers resource-key separation and per-show encoding snapshots when a font's Encoding changes more than once without a page boundary.
 - **Validation:** the reported passing suite applies to preceding HEAD `328710f`. The new regression has been committed after that run and requires a fresh exact-HEAD run. No local Go test, gofmt, or vet result is claimed.
 - **Next:** validate font resource behavior when encodings are changed and later restored, and verify emitted PDFs with an independent parser/renderer.
+
+
+## Increment 3975 — correct unsupported glyph metrics in encoding regressions
+
+- User reported one failing test on HEAD `81cc905`: `TestRenderPDFKeepsTextEncodingAndToUnicodePageLocalAcrossShowPage` stopped in PostScript `show` with `graphics: unsupported font metrics`.
+- Root cause: the regression used `quoteright` and `Aacute` as custom glyphs, but the current built-in AFM width catalog intentionally supports printable ASCII only. The failure occurred during text advance calculation, before PDF font-resource serialization; it did not demonstrate a page-local PDF resource defect.
+- Corrected both the cross-page and same-page integration fixtures to map byte 0x41 to metric-supported glyphs `B` and `C`. The tests continue to assert distinct Differences entries and ToUnicode mappings (U+0042 versus U+0043), distinct font resources, and correct text-show selection.
+- **Validation:** the user-reported failure was on prior HEAD `81cc905`; this correction has not yet been run. No test pass is claimed.
+- **Next:** once this suite passes, expand supported glyph metrics deliberately rather than relying on unsupported extended glyphs in tests; then validate encoding restoration/reuse behavior.
