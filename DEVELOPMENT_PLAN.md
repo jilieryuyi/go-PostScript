@@ -1,3 +1,11 @@
+## Increment 4166 — correct DOS EPS checksum semantics
+
+- Correct the DOS EPS checksum to XOR each byte in header range [0, 28), rather than XORing fourteen 16-bit words.
+- Decode and encode the 16-bit checksum field as little-endian, consistent with the DOS EPS header; retain the 0xFFFF ignore sentinel.
+- Update the shared test fixture and add an independently fixed expected checksum (0x0006, stored as 06 00) so the test does not merely duplicate the implementation's former algorithm.
+- Validation: source changes committed through GitHub; gofmt and Go tests were not executable in this editing session. Run gofmt -w document/document.go document/document_test.go, go test ./document -count=1, and go test ./... -json -timeout=300s.
+- Next: validate against externally generated DOS EPS-with-preview samples, including WMF and TIFF variants, and investigate real-world header edge cases.
+
 ## Increment 4165 — validate DOS EPS header checksum
 
 - Validate the 16-bit checksum as the XOR of the first fourteen big-endian 16-bit header words; honor the format-defined 0xFFFF sentinel that disables checksum checking.
