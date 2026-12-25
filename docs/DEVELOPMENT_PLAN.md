@@ -11259,3 +11259,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused PDF resource validation tests, and `go test ./... -json -timeout=300s`.
 - **Validation:** Increment 4112 changes are committed but have not been executed. The latest full-suite pass was user-reported after Increment 4111.
 - **Commits:** `6ca5d721980c9eee6b80a26181192c7b1a0d9775` (initial top-level key counter), `bbbd86de1e85de36b4d9eb9a880f020fad1230ad` (nested-key regression), `744eb72af446f58948237e6f3b8100b847386890` (font type scope), `44d79518eda8eef817610f29106fa440ef8f9630` (distinguish keys from name values), `d5a7e52d7398fa1630ce81ede9da9fef8923e23f` (name-value regression).
+
+
+### Increment 4113 — handle extracted PDF dictionary fragments (2026-12-26)
+- [x] Investigate the user-reported 120 render-package failures after Increment 4112.
+- [x] Identify the regression: `extractPDFDictionary` returns dictionary contents without `<< >>`, but the new key counter assumed every input began with an explicit dictionary opener. Resource-category counts therefore returned zero and valid generated PDFs were rejected.
+- [x] Initialize the scanner at top-level dictionary depth for delimiter-free dictionary fragments while retaining explicit nesting behavior for complete object dictionaries.
+- [ ] Run focused font/resource serialization tests and `go test ./... -json -timeout=300s`.
+- **Validation:** fix committed; tests have not been run in this environment. The 120 failures are user-reported against Increment 4112.
+- **Commit:** `fe7fac836fb974da23756906c386d1344ab7aa07`.
