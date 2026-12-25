@@ -393,8 +393,8 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 		if bytes.HasPrefix(remaining, endMarker) {
 			return nil
 		}
-		if bytes.HasPrefix(remaining, []byte("\\nendstream")) ||
-			bytes.HasPrefix(remaining, []byte("\\r\\nendstream")) {
+		if bytes.HasPrefix(remaining, []byte("\nendstream")) ||
+			bytes.HasPrefix(remaining, []byte("\r\nendstream")) {
 			return nil
 		}
 		return ErrInvalidOptions
