@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4105 test failure and diagnosis
+
+- User reports 21 failures in `go test ./... -json -timeout=300s`; representative failures are PDF vector ligature/ToUnicode and font-encoding cases, all returning `invalid PDF resource object type`.
+- Do not mark Increment 4105 verified. Added contextual errors around catalog, page-tree `/Kids` and `/Count`, and page dictionary validation to identify the exact rejecting invariant on a focused rerun.
+- Diagnostic commit: `12130826a61156ef3cd406fd30465303a38339b8`.
+- Next: run `go test ./render -run 'TestRenderVectorBackendsPreserveLigaturesWithCharacterSpacing|TestRenderPDFKeepsLigatureToUnicodeSequencesPageLocalAcrossShowPage|TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics' -count=1` and use the specific diagnostic before changing the invariant.
+
 ## 2026-12-26 — Increment 4104 verification
 
 - User reports `go test ./... -json -timeout=300s` passed after Increment 4104; marked VERIFIED.
