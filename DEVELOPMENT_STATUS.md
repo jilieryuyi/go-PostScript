@@ -445,6 +445,6 @@
 
 - Extended the graphics API with `DrawColorImageBits`; the existing `DrawColorImage` remains source-compatible and delegates to the 8-bit path.
 - Enabled interleaved RGB `colorimage` data at 1, 2, 4, and 8 bits per component. The existing shared decoder handles packed samples and aligns each scanline independently to a byte boundary.
-- Added a VM-level one-bit RGB fixture (`<88>`) that expects one red pixel and one green pixel, and verifies the operator consumes its operands only after successful rendering.
+- Added VM-level fixtures for packed 1-, 2-, and 4-bit RGB samples, plus a two-row 1-bit fixture that verifies per-scanline byte padding. The assertions check red/green output and successful operand consumption.
 - **Validation baseline:** the user reported `go test ./... -json -timeout=300s` passed on the revision before Increment 3920. The new implementation and test have not yet been run; gofmt, focused tests, and the full suite remain pending.
 - **Next:** cover 2-bit/4-bit RGB decoding and multi-row byte padding, then design procedure-backed data source support around the interpreter execution stack.
