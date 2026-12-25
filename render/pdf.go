@@ -15,9 +15,8 @@ import (
 // is retained in PostScript points; paths are mapped from the renderer's
 // device-space coordinates back into that page coordinate system.
 //
-// Text, image, clipping, curves, transparency groups, and advanced paint
-// operations are not yet represented by this backend. Cubic curves are
-// currently flattened into line segments by the shared graphics path model.
+// Text, image, clipping, transparency groups, and advanced paint
+// operations are not yet represented by this backend.
 func RenderPDF(data []byte, writer io.Writer, options Options) (document.Info, error) {
 	if writer == nil {
 		return document.Info{}, fmt.Errorf("render: nil PDF writer")
@@ -86,8 +85,23 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 			}
 			first := subpath.Points[0]
 			fmt.Fprintf(&content, "%.6f %.6f m\n", first.X, first.Y)
-			for _, point := range subpath.Points[1:] {
-				fmt.Fprintf(&content, "%.6f %.6f l\n", point.X, point.Y)
+			if len(subpath.Segments) > 0 {
+				for _, segment := range subpath.Segments {
+					switch segment.Command {
+					case 'L':
+						if !finite(segment.End.X, segment.End.Y) { return nil, ErrInvalidOptions }
+						fmt.Fprintf(&content, "%.6f %.6f l\n", segment.End.X, segment.End.Y)
+					case 'C':
+						if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y) { return nil, ErrInvalidOptions }
+						fmt.Fprintf(&content, "%.6f %.6f %.6f %.6f %.6f %.6f c\n", segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y)
+					default:
+						return nil, ErrInvalidOptions
+					}
+				}
+			} else {
+				for _, point := range subpath.Points[1:] {
+					fmt.Fprintf(&content, "%.6f %.6f l\n", point.X, point.Y)
+				}
 			}
 			if subpath.Closed {
 				content.WriteString("h\n")
