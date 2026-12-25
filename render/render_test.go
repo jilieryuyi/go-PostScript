@@ -2689,7 +2689,7 @@ func TestPDFDifferencesEscapesAllPDFNameDelimiterBytes(t *testing.T) {
 		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
 	}
 	encoding[65] = "A B#C(D)<E>[F]{G}/H%I"
-	if got, want := pdfDifferences(encoding), "[ 65 /A#20B#23C#28D#29#3CE#3E#5BF#5D{G}#2FH#25I ]"; got != want {
+	if got, want := pdfDifferences(encoding), "[ 65 /A#20B#23C#28D#29#3CE#3E#5BF#5D#7BG#7D#2FH#25I ]"; got != want {
 		t.Fatalf("pdfDifferences() = %q, want escaped PDF name %q", got, want)
 	}
 	encoding[65] = "\tAé"
