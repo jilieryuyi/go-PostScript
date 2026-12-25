@@ -2460,7 +2460,7 @@ func TestPDFToUnicodeMapsSuffixedAndAlgorithmicGlyphNames(t *testing.T) {
 	for _, resource := range fonts {
 		font = resource
 	}
-	want := map[byte]rune{0x41: 'A', 0x42: '\\u03A9', 0x43: '\\U0001F600'}
+	want := map[byte]rune{0x41: 'A', 0x42: '\u03A9', 0x43: '\U0001F600'}
 	if len(font.ToUnicodeMap) != len(want) {
 		t.Fatalf("ToUnicode mappings = %v; want %v", font.ToUnicodeMap, want)
 	}
