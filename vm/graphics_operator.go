@@ -751,8 +751,8 @@ func operatorImage(context *ExecutionContext) error {
 		marker := &executionMarker{
 			kind: markerImageSource, procedure: so,
 			imageWidth: int(w), imageHeight: int(h), imageBits: int(bits),
-			imageMatrix: mo, imageBytes: int(required),
-			imageData: make([]byte, 0, int(required)),
+			imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY}, imageBytes: int(required),
+			imageData: make([]byte, 0, min(int(required), 64*1024)),
 		}
 		if err := scheduleImageSource(context.ExecutionStack, marker); err != nil {
 			return err
@@ -841,10 +841,7 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	if len(marker.imageData) < marker.imageBytes {
 		return scheduleImageSource(stack, marker)
 	}
-	matrix, _, err := matrixFromArray(marker.imageMatrix)
-	if err != nil {
-		return err
-	}
+	matrix := graphics.Matrix{A: marker.imageMatrix[0], B: marker.imageMatrix[1], C: marker.imageMatrix[2], D: marker.imageMatrix[3], TX: marker.imageMatrix[4], TY: marker.imageMatrix[5]}
 	state, err := graphicsState(context, "image")
 	if err != nil {
 		return err
