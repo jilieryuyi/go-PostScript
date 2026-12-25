@@ -395,3 +395,4 @@
 - The PDF assertion parses both emitted `cm` matrices and checks page mapping separately from the image-pixel-to-device transform.
 - **Validation:** test and plan updates are committed to `main`; this GitHub-connected session cannot run gofmt or Go tests. Focused and full-suite runtime validation remain pending. No test pass is claimed.
 - **Next:** implement transparent `imagemask` paints across raster, SVG, and PDF while preserving polarity, current fill color, clipping, and shared paint order.
+- Follow-up review corrected the fixture's Go newline escapes and made the SVG transform expectation account for signed zero emitted by the affine inverse. These are source-level corrections; focused and full Go tests remain unexecuted.
