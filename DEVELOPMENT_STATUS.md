@@ -3,7 +3,7 @@
 - **Status:** IN_PROGRESS — implementation and regression committed; runtime verification pending.
 - **Change:** resource object extents now follow physical xref offsets and are mapped back to object numbers. This removes an invalid assumption that object-number order equals serialization order.
 - **Regression:** the existing complete resource fixture is emitted in a different physical order and must remain valid.
-- **Commits:** `53035d0d2a5d9e80e4b5c3d6fd9afcbb0e557470`, `49bab04059bc691c989dd5f5f8a89fa8c883b55b`.
+- **Commits:** `53035d0d2a5d9e80e4b5c3d6fd9afcbb0e557470` (implementation), `3718d52a91102828540effee4b77cf64381dbf9f` (literal correction), `49bab04059bc691c989dd5f5f8a89fa8c883b55b` (regression), `261772743b8d3424c152395b87512e2dd1ee4f58` (fixture correction).
 - **Validation:** pending gofmt, focused PDF tests, and full `go test ./... -json -timeout=300s`; this session has no Go execution capability.
 - **Next:** validate the exact latest main revision; then audit PDF resource dictionary key/value pairing and duplicate-key handling.
 
