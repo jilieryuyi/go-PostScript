@@ -98,8 +98,9 @@ func TestGraphicsStateSaveRestoreExcludesCurrentPath(t *testing.T) {
 	if !reflect.DeepEqual(pathBefore[0].Points[0], state.Path()[0].Points[0]) { t.Fatal("path's pre-save point changed") }
 	if err := state.Restore(); !errors.Is(err, ErrGraphicsStateStackUnderflow) { t.Fatalf("Restore underflow = %v", err) }
 	// Verify restored paint and line width through observable rendering.
+	state.NewPath()
 	if err := state.MoveTo(2, 2); err != nil { t.Fatal(err) }
 	if err := state.LineTo(8, 2); err != nil { t.Fatal(err) }
 	if err := state.Stroke(); err != nil { t.Fatal(err) }
-	if got := surface.RGBA().RGBAAt(5, 2); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("restored stroke color = %+v; want opaque red", got) }
+	if got := surface.RGBA().RGBAAt(5, 6); got != (color.RGBA{R: 255, A: 255}) { t.Fatalf("restored stroke color = %+v; want opaque red", got) }
 }
