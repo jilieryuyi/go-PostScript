@@ -1273,6 +1273,12 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 						for position < index {
 							name, next := nextToken(position)
 							position = next
+							// Trailing PDF whitespace/comments are not resource
+							// entries. nextToken consumes them and returns an empty
+							// token when the dictionary body is exhausted.
+							if name == "" {
+								break
+							}
 							if len(name) < 2 || name[0] != '/' || !validPDFImageResourceName(name[1:]) {
 								return nil, fmt.Errorf("resource category %s: invalid resource name %q", category, name)
 							}
