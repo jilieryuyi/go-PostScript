@@ -1,3 +1,11 @@
+## Increment 3944 — SVG vector alpha preservation
+
+- User reports the full `go test ./... -json -timeout=300s` suite passed on the preceding SVG combined-paint implementation.
+- Preserve alpha on SVG vector fill and stroke paint by converting Go's premultiplied `color.RGBA` channels back to straight RGB and emitting independent `fill-opacity`/`stroke-opacity` attributes.
+- Apply the same unpremultiplication to native SVG text color, whose alpha attribute was already present but whose RGB channels were previously emitted premultiplied.
+- Add regressions for independently translucent fill/stroke colors and opaque output without redundant opacity attributes.
+- Runtime validation of this increment is pending.
+
 ## Increment 3943 — SVG combined fill-and-stroke paint support
 
 - Extend SVG vector paint serialization to emit both fill and stroke for one paint snapshot, preserving independent colors and the requested nonzero/even-odd fill rule.
