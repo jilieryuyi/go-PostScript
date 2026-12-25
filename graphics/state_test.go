@@ -1,6 +1,7 @@
 package graphics
 
 import (
+	"bytes"
 	"errors"
 	"image"
 	"image/color"
@@ -1405,9 +1406,38 @@ func TestFontEncodingRemapsGlyphMetricsAndRasterOutput(t *testing.T) {
 	want, err := base.StringWidth([]byte("B"))
 	if err != nil { t.Fatal(err) }
 	if width != want { t.Fatalf("custom-encoded width = %+v; want glyph B width %+v", width, want) }
-	if err := state.Show([]byte("A")); err != nil { t.Fatal(err) }
+	if err := state.Show([]byte("A")); err != nil {
+		t.Fatal(err)
+	}
 	ops := state.TextOperations()
-	if len(ops) != 1 || ops[0].Text != "A" { t.Fatalf("text operation = %+v; want original encoded byte retained", ops) }
+	if len(ops) != 1 || ops[0].Text != "A" {
+		t.Fatalf("text operation = %+v; want original encoded byte retained", ops)
+	}
+
+	baselineSurface, err := raster.NewSurface(80, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baseline, err := NewState(baselineSurface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	baselineFont, err := NewFont("Helvetica", Matrix{A: 0.02, D: 0.02})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := baseline.SetFont(baselineFont); err != nil {
+		t.Fatal(err)
+	}
+	if err := baseline.MoveTo(2, 25); err != nil {
+		t.Fatal(err)
+	}
+	if err := baseline.Show([]byte("B")); err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(surface.RGBA().Pix, baselineSurface.RGBA().Pix) {
+		t.Fatal("custom-encoded A raster differs from StandardEncoding glyph B")
+	}
 }
 
 
