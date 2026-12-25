@@ -788,3 +788,11 @@
 - Extended `TestPDFFontResourceKeySeparatesBaseFontsAndEncodingVectors` with embedded-NUL and quoted-glyph-name cases, verifying that independently quoted key components remain unambiguous.
 - The user reported the full Go test command passed on the immediately preceding HEAD. The new test addition has not been executed here; no post-change test pass is claimed.
 - PDF remains PARTIAL. Multi-page PS/PDF page delivery remains open.
+
+
+## Increment 3961 — VM showpage delivery accounting (2026-12-25)
+
+- `ExecutionContext` now records delivered-page count; `showpage` increments it and does not alter the operand stack or erase the current raster.
+- Added tests for repeated delivery, initial state, nil context, and counter overflow.
+- **Scope limitation:** this does not yet capture page snapshots or expose multi-page render output. PS multi-page rendering and multi-page PDF remain PARTIAL/TODO.
+- User-reported full-suite pass applies to the prior HEAD only; current changes await local `gofmt` and Go test execution.
