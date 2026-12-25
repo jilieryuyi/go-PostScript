@@ -2661,6 +2661,30 @@ func TestBuildVectorPagesPDFRegistersPageLocalAlphaGraphicsStates(t *testing.T) 
 }
 
 
+func TestValidatePDFWrittenObjects(t *testing.T) {
+	valid := []byte("%PDF-1.4\n1 0 obj\n<<>>\nendobj\n2 0 obj\n<<>>\nendobj\n3 0 obj\n<<>>\nendobj\n")
+	tests := []struct {
+		name    string
+		output  []byte
+		offsets []int
+		wantErr bool
+	}{
+		{name: "valid sequential objects", output: valid, offsets: []int{0, 9, 29, 49}},
+		{name: "missing offset", output: valid, offsets: []int{0, 9, 0, 49}, wantErr: true},
+		{name: "duplicate offset", output: valid, offsets: []int{0, 9, 9, 49}, wantErr: true},
+		{name: "offset points outside output", output: valid, offsets: []int{0, 9, 29, len(valid)}, wantErr: true},
+		{name: "offset points to wrong object", output: valid, offsets: []int{0, 9, 29, 9}, wantErr: true},
+		{name: "truncated object header", output: []byte("1 0"), offsets: []int{0, 0, 0, 1}, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFWrittenObjects(test.output, test.offsets)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFWrittenObjects() error = %v, wantErr %v", err, test.wantErr)
+			}
+		})
+	}
+}
 func TestValidatePDFObjectAllocations(t *testing.T) {
 	tests := []struct {
 		name      string
