@@ -1150,3 +1150,20 @@ func TestShowRasterizesCore14BoldAndItalicStyles(t *testing.T) {
 	if reflect.DeepEqual(regular,italic) { t.Fatal("oblique face raster is identical to regular face") }
 	if reflect.DeepEqual(bold,italic) { t.Fatal("bold and oblique face rasters are identical") }
 }
+
+
+func TestDrawImagePackedGrayscaleSamples(t *testing.T){
+ for _,tc:=range []struct{name string;bits int;data []byte;want []uint8}{{"8-bit",8,[]byte{0,255},[]uint8{0,255}},{"4-bit",4,[]byte{0x0f},[]uint8{0,255}},{"2-bit",2,[]byte{0x30},[]uint8{0,255}},{"1-bit",1,[]byte{0x40},[]uint8{0,255}}}{t.Run(tc.name,func(t *testing.T){
+  surface,err:=raster.NewSurface(2,1);if err!=nil{t.Fatal(err)};state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
+  if err:=state.DrawImage(2,1,tc.bits,Identity(),tc.data);err!=nil{t.Fatal(err)}
+  for x,want:=range tc.want{if got:=surface.RGBA().RGBAAt(x,0);got.R!=want||got.A!=255{t.Fatalf("pixel %d=%+v want %d",x,got,want)}}
+  if !state.HasImages(){t.Fatal("image paint not tracked")}
+ })}
+}
+func TestDrawImageRejectsInvalidSamplesAndMatrix(t *testing.T){
+ surface,_:=raster.NewSurface(2,2);state,_:=NewState(surface)
+ if err:=state.DrawImage(2,2,8,Matrix{A:2,D:2},[]byte{1});!errors.Is(err,ErrInvalidImageData){t.Fatalf("short data: %v",err)}
+ if err:=state.DrawImage(1,1,8,Matrix{},[]byte{1});!errors.Is(err,ErrInvalidImageMatrix){t.Fatalf("singular matrix: %v",err)}
+ if err:=state.DrawImage(1,1,3,Identity(),[]byte{1});!errors.Is(err,ErrUnsupportedImageBits){t.Fatalf("bits: %v",err)}
+ if state.HasImages(){t.Fatal("invalid image marked as painted")}
+}
