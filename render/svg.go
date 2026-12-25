@@ -39,7 +39,7 @@ func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, e
 		}
 	}
 	output.WriteString("</svg>\n")
-	if _, err := io.WriteString(writer, output.String()); err != nil { return info, fmt.Errorf("render: write SVG: %w", err) }
+	if _, err := io.Copy(writer, strings.NewReader(output.String())); err != nil { return info, fmt.Errorf("render: write SVG: %w", err) }
 	return info, nil
 }
 
