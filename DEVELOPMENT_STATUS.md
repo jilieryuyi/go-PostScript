@@ -92,3 +92,12 @@
 - `pathbbox` reports bounds in the current user coordinate system, so the current inverse CTM correctly maps the stored path to (1,0.75)-(6,4.5). The prior expected values incorrectly assumed pathbbox would return the original construction-time user coordinates.
 - Updated only the changed-CTM test expectation and clarified its case name; no production implementation change was needed.
 - **Validation:** source-level diagnosis and test edit committed. This environment cannot execute Go; `gofmt`, focused VM tests, and the full suite remain pending. No test pass is claimed.
+
+## Increment 3886 — device-independent font selection foundation (2026-12-25)
+
+- Added graphics.Font, an immutable font value with a validated PostScript FontMatrix. Scale returns a new font and scales all six matrix components, preserving the original.
+- Added current-font state to graphics.State; Save and Restore now preserve the selected font alongside the other graphics-state parameters.
+- Added grouped graphics tests for invalid font names/matrices, finite/nonzero scaling, source immutability, and font save/restore.
+- This is deliberately a foundation only: no findfont, scalefont, setfont, show, glyph rasterization, or SVG/PDF text output is claimed yet.
+- **Validation:** changes are committed to remote main; this environment cannot run gofmt or Go tests. No runtime pass is claimed.
+- **Next:** integrate the three font-selection operators against the VM's dictionary/object model, then implement text metrics and backend text operations.
