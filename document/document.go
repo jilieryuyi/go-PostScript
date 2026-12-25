@@ -171,8 +171,8 @@ func LoadProgram(data []byte) (Info, *object.Program, error) {
 }
 
 // RasterDimensions calculates output pixels from page bounds and resolution.
- // A zero DPI selects 72 DPI. Supplying both width and height uses those exact
- // dimensions; supplying only one preserves the page aspect ratio.
+// A zero DPI selects 72 DPI. Supplying both width and height uses those exact
+// dimensions; supplying only one preserves the page aspect ratio.
 func (i Info) RasterDimensions(dpi float64, width, height int) (RasterSize, error) {
 	if math.IsNaN(dpi) || math.IsInf(dpi, 0) || dpi < 0 || width < 0 || height < 0 {
 		return RasterSize{}, ErrInvalidRasterOptions
