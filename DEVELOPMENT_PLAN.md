@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3872: raster dash traversal now measures segment length in the active user space by applying the inverse stroke-time CTM to device-space path vectors. Tests cover nonuniform scaling and shear. Increment 3871 was user-reported fully passing on exact HEAD `bfca522e`; that result also confirms the earlier VM `psobject` alias fix compiled in that checkout. Increment 3872 is committed but awaits runtime validation. SVG/PDF still serialize dash values directly against device-space path geometry, so transform-aware vector dash output remains open. Increment 3870 adds `setlinejoin`, Increment 3869 adds `setlinecap`, and Increment 3868 adds `eofill`.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3873: graphics paint operations preserve the stroke-time CTM, and the shared `graphics.DashPath` splitter emits explicit dash runs for SVG/PDF. Raster, SVG, and PDF now share user-space dash progression for nonuniform CTMs. Increment 3872 was user-reported fully passing on exact HEAD `dc2fd54b`; Increment 3873 is committed but awaits runtime validation. Explicitly split vector runs use flattened path geometry, so dashed Bezier curves are approximated by the existing flattening tolerance. Singular/near-singular CTMs retain the documented fallback. Increment 3871 added `setdash`; 3870 `setlinejoin`; 3869 `setlinecap`; and 3868 `eofill`.
 
 
 ## Increment 3867 — end-to-end even-odd clipping regression
@@ -2097,3 +2097,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused graphics tests, and the full suite against this exact main revision.
 - **Known limitation:** singular/near-singular CTMs fall back to device-space dash measurement. SVG/PDF currently serialize dash arrays directly while their path coordinates are device-space, so vector output under nonuniform transforms is not yet equivalent to the corrected raster metric. A transform-aware vector stroke representation is still required.
 - **Validation:** user reports `go test ./... -json -timeout=300s` passed on HEAD `bfca522e` (Increment 3871). Increment 3872 was committed after that test run and remains unvalidated.
+
+
+## Increment 3873 — CTM-aware vector dash runs
+
+- [x] Preserve the stroke-time CTM in each immutable graphics paint operation.
+- [x] Expose a shared `graphics.DashPath` helper that applies the same user-space dash metric used by raster strokes, restarting phase per subpath.
+- [x] Update SVG and PDF backends to emit explicit dash path runs rather than applying raw dash arrays to already transformed device-space paths.
+- [x] Add render integration coverage for phase handling in identity CTM and nonuniform x scaling in both SVG and PDF.
+- [ ] Run gofmt, focused graphics/render tests, and the full suite against this exact main revision.
+- **Known limitation:** dashed vector paths use the existing flattened path points, so dashed Bezier curves are approximated rather than retaining exact cubic segments. Singular/near-singular CTMs fall back to device-space dash distances. Stroke widths and the broader transform model are unchanged.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed on HEAD `dc2fd54b` immediately before Increment 3873. Current revision is unvalidated.
