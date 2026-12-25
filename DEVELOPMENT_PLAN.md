@@ -1285,3 +1285,13 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add tests only for measured zero-count blocks in the existing seven consolidated test files; close each package at exactly `100.0%`.
 - [ ] Execute all six Tier-1 fuzz campaigns only after the four coverage gates pass.
 - **Progress: static gate audit complete; no script defect requiring a speculative change was found. Actual package coverage and fuzz remain unmeasured. No Go source/test changes or new files. CI ignored.**
+
+
+## Increment 3798 — full-suite regression checkpoint (2026-12-25)
+- [x] Reconciled live `main` at starting HEAD `fdd19e9dc5a8861f9ac56deede69477c27ea7c65`.
+- [x] Recorded the user's report that `go test ./... -json -timeout=300s` completed with all tests passing. This is user-reported evidence; this runtime did not independently execute the command.
+- [x] Kept CI results excluded from the acceptance decision.
+- [ ] Obtain current Lexer, Object, Parser, and VM coverage profiles from the exact current `main` revision; full-suite success alone does not establish per-package 100.0% statement coverage.
+- [ ] Add focused cases for measured uncovered blocks only within the existing seven consolidated test files; verify each package independently at exactly 100.0%.
+- [ ] Run six Tier-1 fuzz campaigns only after all four package coverage gates pass.
+- **Progress: regression checkpoint recorded (user-reported PASS); coverage and fuzz remain pending/unverified. No speculative Go edits or new test files.**
