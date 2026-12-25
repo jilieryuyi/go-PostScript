@@ -1421,3 +1421,11 @@
 - The test asserts SVG text ffi/ffl, PDF Differences glyph names, UTF-16BE mappings <41> <006600660069> and <42> <00660066006C>, and reuse of one font resource.
 - Code commit: dd1cce80db603ce9c41dfe4d106d1a09f4de7294.
 - Tests not executed in this environment; awaiting user-run Go test output.
+
+## Increment 4008 — page-local ligature ToUnicode regression (2026-12-26)
+
+- User reported: go test ./... -json -timeout=300s completed with all tests passing on the previous main revision (including Increment 4007).
+- Added TestRenderPDFKeepsLigatureToUnicodeSequencesPageLocalAcrossShowPage. It renders two pages using Helvetica on both pages, mapping byte 0x41 to f_f_i on page one and f_f_l on page two.
+- Assertions require both page-specific Differences arrays, both multi-scalar UTF-16BE ToUnicode mappings, two font resources, and two ToUnicode references.
+- Code commit: cbe1efa332c601ecdfee1a9055111ac2a2c3e842.
+- The user's passing full-suite result applies to the prior revision; the new test has not yet been run.
