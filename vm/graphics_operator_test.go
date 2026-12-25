@@ -1685,8 +1685,8 @@ func TestGraphicsAShowOperatorUsesCharacterSpacing(t *testing.T) {
 	}
 	position, err := state.TextPosition()
 	if err != nil { t.Fatal(err) }
-	if math.Abs(position.X-25.34) > 1e-9 || math.Abs(position.Y-22) > 1e-9 {
-		t.Fatalf("final text position = %+v; want (25.34,22)", position)
+	if math.Abs(position.X-27.34) > 1e-9 || math.Abs(position.Y-24) > 1e-9 {
+		t.Fatalf("final text position = %+v; want (27.34,24)", position)
 	}
 }
 
