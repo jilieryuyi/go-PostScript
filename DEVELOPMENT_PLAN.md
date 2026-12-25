@@ -1,6 +1,6 @@
 # Development Plan
 
-> Current implementation checkpoint: Increment 3915 added an asymmetric EPS image-matrix regression across PNG, SVG, and PDF; runtime validation is pending.
+> Current implementation checkpoint: Increment 3916 added one-bit transparent `imagemask` rendering to PNG/SVG; PDF SMask serialization remains open and runtime validation is pending.
 
 ## Overall priority (authoritative product update 2026-12-25)
 1. **PS/EPS rendering and conversion is the highest product priority.** Build a working pipeline from PS/EPS input through parsing/execution and a shared graphics representation to PNG, JPEG, PDF, and SVG backends. Do not wait for complete PostScript LanguageLevel 1/2/3 conformance.
