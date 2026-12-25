@@ -1136,3 +1136,11 @@ The initial inventory note overstated the object package production-file count. 
 - Confirmed the existing seven consolidated test files remain unchanged. The coverage gate script is present.
 - Required next input/action: run `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh` on a Go-enabled checkout of this revision and provide the four generated package profiles or full output. Do not guess uncovered branches or add speculative tests.
 - **Status: PROFILE INVENTORY COMPLETE; four package coverage percentages remain unmeasured; no Go source/test changes. CI ignored.**
+
+
+## Increment 3794 — user-reported full-suite regression checkpoint (2026-12-25)
+- Starting `main` HEAD: `0b19296c08c5358697619f67b98d6b01145ef4a0`.
+- User reports `go test ./... -json -timeout=300s` passed all tests; recorded as user-reported evidence, not independently reproduced here.
+- Lexer, Object, Parser, and VM exact `100.0%` statement coverage remains unverified; no current package profiles/totals are available.
+- No Go source/test changes or additional test files. Next: obtain four current profiles, close only measured gaps in existing tests, then run Tier-1 fuzz after all four coverage gates pass. CI ignored.
+- **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ PENDING.**
