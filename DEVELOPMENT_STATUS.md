@@ -1,3 +1,11 @@
+## Increment 4167 — canonical DOS EPS checksum verified against epstopdf (2026-12-26)
+
+- **Status:** IMPLEMENTED — checksum is XOR of fourteen big-endian 16-bit words from header bytes 0..27; checksum word is big-endian; 0xFFFF skips validation.
+- **Correction:** the experimental byte-wise XOR/little-endian change from Increment 4166 was reverted after checking TeX Live epstopdf's unpack('n14') implementation.
+- **Regression coverage:** independent fixed checksum 0x1016 (bytes 10 16), valid header, ignore sentinel, corrupted checksum, and checksummed WMF/TIFF fixtures.
+- **Validation:** not run in this session. Execute gofmt, go test ./document -count=1, and go test ./... -json -timeout=300s.
+- **Next:** compare with external DOS EPS-with-preview samples.
+
 ## Increment 4166 — DOS EPS checksum specification correction (2026-12-26)
 
 - **Status:** IMPLEMENTED — header checksum now XORs bytes 0 through 27 and reads/writes the checksum word little-endian; 0xFFFF remains the ignore sentinel.
