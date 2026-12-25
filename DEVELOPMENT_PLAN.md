@@ -2871,3 +2871,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - `findfont`/`currentfont` dictionary snapshots serialize Encoding arrays; `setfont` validates and restores 256 name-or-null entries; `scalefont` retains the original Encoding through dictionary copying.
 - `show` and `stringwidth` resolve byte codes through glyph names before applying the available Core 14 ASCII metrics and 5x7 raster glyphs. Unsupported names/metrics fail explicitly.
 - SVG/PDF text serialization continues to preserve source bytes and does not yet write custom PDF Differences or ToUnicode mappings. Non-ASCII glyph metrics/outlines remain unsupported.
+
+
+## Increment 3955 — preserve glyph-name encoding in vector backends
+
+- Text paint snapshots now carry the selected 256-entry glyph-name Encoding vector.
+- SVG resolves every source byte through that vector and maps known PostScript glyph names to Unicode text; unknown/.notdef names fail explicitly rather than being emitted as misleading source characters.
+- PDF font resources now declare StandardEncoding, matching the PostScript default glyph mapping (not WinAnsiEncoding), and custom vectors are rejected until PDF Differences and ToUnicode support is implemented.
+- Tests cover StandardEncoding quoteleft/quoteright conversion, custom code-to-glyph conversion in SVG, and explicit PDF rejection for custom encodings.
