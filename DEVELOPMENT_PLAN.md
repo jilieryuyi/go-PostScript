@@ -1,3 +1,13 @@
+## Increment 4154 — validate joint cross-page PDF resource sharing
+
+- The user has not yet supplied a test result for Increment 4153's mixed-content integration regression; its validation remains pending.
+- Added a focused multi-page PDF allocator regression where both pages use equivalent but differently named font and image resources, and both images carry the same partial-alpha samples.
+- The test verifies that page-local names (/F1 vs /F2 and /Im1 vs /Im2) resolve to shared underlying font and image objects, the image retains one shared DeviceGray soft-mask object, the ToUnicode CMap is emitted once, and page content streams keep their own local resource names.
+- This combines existing isolated font-sharing, image-sharing, and soft-mask tests to guard their interaction in one serialization and catch object-number allocation collisions.
+- No production code changed: current source already has cross-page deduplication keyed by full font serialization semantics and image sample/color-space digests. This increment adds an integration-level contract before changing that allocator.
+- Validation: committed source/test changes only; gofmt and Go tests were not run in this session. Run both new and Increment 4153 focused tests, then the full suite.
+- Next: after user verification, fix any exposed allocator defect; otherwise move to malformed resource-reference validation and end-to-end PS/EPS image fidelity.
+
 ## Increment 4153 — exercise mixed vector, text, and image pages across all backends
 
 - The user reports the complete `go test ./... -json -timeout=300s` suite passes after Increment 4152; mark that diagnostic integration regression VERIFIED.
