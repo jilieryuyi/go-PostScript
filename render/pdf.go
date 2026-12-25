@@ -722,15 +722,23 @@ func validatePDFObjectReferences(output []byte, offsets []int, xrefOffset int) e
 			tokens = append(tokens, token)
 		}
 		for index := 0; index+2 < len(tokens); index++ {
-			if tokens[index+1] != "0" || tokens[index+2] != "R" {
+			if tokens[index+2] != "R" {
 				continue
 			}
-			target, err := strconv.Atoi(tokens[index])
-			if err != nil {
+			target, objectErr := strconv.Atoi(tokens[index])
+			generation, generationErr := strconv.Atoi(tokens[index+1])
+			if objectErr != nil || generationErr != nil {
 				continue
 			}
-			if target <= 0 || target >= len(offsets) || offsets[target] <= 0 || offsets[target] >= xrefOffset {
-				return fmt.Errorf("render: PDF object %d references unavailable object %d (offset=%d, object count=%d): %w", number, target, func() int { if target >= 0 && target < len(offsets) { return offsets[target] }; return -1 }(), len(offsets)-1, ErrInvalidOptions)
+			// This writer emits a single, generation-zero object for every
+			// object number. A reference to another generation is therefore
+			// unresolved even when its object number exists in the xref table.
+			if generation != 0 || target <= 0 || target >= len(offsets) || offsets[target] <= 0 || offsets[target] >= xrefOffset {
+				offset := -1
+				if target >= 0 && target < len(offsets) {
+					offset = offsets[target]
+				}
+				return fmt.Errorf("render: PDF object %d references unavailable object %d generation %d (offset=%d, object count=%d): %w", number, target, generation, offset, len(offsets)-1, ErrInvalidOptions)
 			}
 		}
 	}
