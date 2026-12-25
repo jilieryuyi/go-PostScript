@@ -151,14 +151,14 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 		rule := "nonzero"
 		if clip.Rule == graphics.ClipEvenOdd { rule = "evenodd" }
 		id := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex)
-		output.WriteString("<defs>\\n")
+		output.WriteString("<defs>\n")
 		if clipIndex == 0 {
-			fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\"/></clipPath>\\n", id, clipData, rule)
+			fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, rule)
 		} else {
 			previous := fmt.Sprintf("clip-%d-%d", operationIndex, clipIndex-1)
-			fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\\n", id, clipData, rule, previous)
+			fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, rule, previous)
 		}
-		output.WriteString("</defs>\\n")
+		output.WriteString("</defs>\n")
 		clipID = id
 	}
 	clipAttribute := ""
@@ -166,7 +166,7 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 	if operation.Fill {
 		fillRule := "nonzero"
 		if operation.FillRule == graphics.ClipEvenOdd { fillRule = "evenodd" }
-		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"%s\" fill-rule=\"%s\" stroke=\"none\"/>\\n", fillPathData, clipAttribute, svgColor(operation.FillColor), fillRule)
+		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"%s\" fill-rule=\"%s\" stroke=\"none\"/>\n", fillPathData, clipAttribute, svgColor(operation.FillColor), fillRule)
 	}
 	if operation.Stroke {
 		width := operation.LineWidth
@@ -186,7 +186,7 @@ func writeSVGPaintOperation(output *strings.Builder, operation graphics.PaintOpe
 		if len(operation.DashArray)>0 && dashTotal==0 { return ErrInvalidOptions }
 		// Dashed runs are emitted explicitly so arbitrary CTMs retain
 		// PostScript user-space dash distances in device-space geometry.
-		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\"/>\\n", strokePathData, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin])
+		fmt.Fprintf(output, "<path d=\"%s\"%s fill=\"none\" stroke=\"%s\" stroke-width=\"%.6f\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\"/>\n", strokePathData, clipAttribute, svgColor(operation.StrokeColor), width, lineCaps[operation.LineCap], lineJoins[operation.LineJoin])
 	}
 	return nil
 }
