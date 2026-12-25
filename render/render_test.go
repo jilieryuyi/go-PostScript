@@ -9067,8 +9067,8 @@ func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	// PDF stores the page content stream uncompressed; many PostScript
 	// subpaths can correctly be painted by a single PDF fill operator. Count
 	// actual path-construction operators instead of assuming one fill per path.
-	fillCount := strings.Count(pdf, " f\n") + strings.Count(pdf, " f*\n") +
-		strings.Count(pdf, " B\n") + strings.Count(pdf, " B*\n")
+	fillCount := strings.Count(pdf, "\nf\n") + strings.Count(pdf, "\nf*\n") +
+		strings.Count(pdf, "\nB\n") + strings.Count(pdf, "\nB*\n")
 	if fillCount == 0 {
 		t.Fatalf("Dore tree PDF contains no vector fill operation")
 	}
