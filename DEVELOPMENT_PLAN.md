@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3865: corrected a compile-time scope defect in the nested SVG/PDF clipping regression test by parsing PDF content operators locally within that test before assertions. The affine Bézier clipping tests and vector-backend cubic clip tests remain committed; full test execution on the latest revision is pending. PNG/JPEG/SVG/PDF remain PARTIAL overall.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3866: hardened the nested clipping PDF regression test by using the function-local identifier `nestedClipOperators` (with `parseErr`) for its parsed content-stream operators. Remote source at the prior checkpoint already contained a local `operators` declaration; the user still reported an undefined identifier at corresponding local lines, indicating their tested checkout may not match the remote source. The new identifier makes the intended local scope unambiguous. Runtime validation remains pending.
 
 ## Historical record policy
 
@@ -2023,3 +2023,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, `go test ./render -timeout=300s`, and `go test ./... -json -timeout=300s` on the latest main commit.
 - **Validation:** source inspection confirms the undefined identifier is fixed. No Go tests were executed in this environment; do not claim the latest revision passes.
 - **Progress: compile-time scope defect fixed and committed; runtime validation pending.**
+
+
+## Increment 3866 — make nested clipping operator scope explicit
+- [x] Recheck remote `main` and confirm `TestVectorBackendsSerializeNestedClippingPaths` contains its own PDF operator parser declaration.
+- [x] Rename that function-local parsed operator slice to `nestedClipOperators` and the parser error to `parseErr`, then use the renamed identifier for both clipping and fill assertions.
+- [ ] Run gofmt, `go test ./render -timeout=300s`, and `go test ./... -json -timeout=300s` on the latest main commit.
+- **Validation:** remote source inspection confirms the unique identifier is declared before both uses. No Go tests were run in this environment. If the same error persists, the local checkout is not compiling this exact `render/render_test.go` revision.
+- **Progress: source hardening committed; execution validation pending.**
