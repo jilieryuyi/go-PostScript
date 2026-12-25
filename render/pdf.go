@@ -120,36 +120,32 @@ func validatePDFImageResources(images []pdfImageResource) error {
 	maxInt := int64(^uint(0) >> 1)
 	for _, image := range images {
 		if !validPDFImageResourceName(image.Name) || image.Width <= 0 || image.Height <= 0 {
-			return ErrInvalidOptions
+			return fmt.Errorf("invalid name or dimensions for image %q (%dx%d): %w", image.Name, image.Width, image.Height, ErrInvalidOptions)
 		}
 		if _, exists := seenNames[image.Name]; exists {
-			return ErrInvalidOptions
+			return fmt.Errorf("duplicate image resource name %q: %w", image.Name, ErrInvalidOptions)
 		}
 		seenNames[image.Name] = struct{}{}
 
 		width, height := int64(image.Width), int64(image.Height)
 		if width > maxInt/height || width*height > maxInt/3 {
-			return ErrInvalidOptions
+			return fmt.Errorf("image %q dimensions overflow sample counts: %w", image.Name, ErrInvalidOptions)
 		}
 		pixels := width * height
-		gray := false
 		switch image.ColorSpace {
 		case graphics.ImageColorSpaceGray:
-			gray = true
-		case graphics.ImageColorSpaceRGB:
-			// RGB resources carry three color samples per pixel.
-		default:
-			return ErrInvalidOptions
-		}
-		if gray {
 			if int64(len(image.Gray)) != pixels || len(image.RGB) != 0 {
-				return ErrInvalidOptions
+				return fmt.Errorf("image %q has invalid DeviceGray sample lengths (gray=%d rgb=%d pixels=%d): %w", image.Name, len(image.Gray), len(image.RGB), pixels, ErrInvalidOptions)
 			}
-		} else if int64(len(image.RGB)) != pixels*3 || len(image.Gray) != 0 {
-			return ErrInvalidOptions
+		case graphics.ImageColorSpaceRGB:
+			if int64(len(image.RGB)) != pixels*3 || len(image.Gray) != 0 {
+				return fmt.Errorf("image %q has invalid DeviceRGB sample lengths (rgb=%d gray=%d pixels=%d): %w", image.Name, len(image.RGB), len(image.Gray), pixels, ErrInvalidOptions)
+			}
+		default:
+			return fmt.Errorf("image %q has unsupported color space %d: %w", image.Name, image.ColorSpace, ErrInvalidOptions)
 		}
 		if len(image.Alpha) != 0 && int64(len(image.Alpha)) != pixels {
-			return ErrInvalidOptions
+			return fmt.Errorf("image %q has invalid alpha sample length %d for %d pixels: %w", image.Name, len(image.Alpha), pixels, ErrInvalidOptions)
 		}
 	}
 	return nil
