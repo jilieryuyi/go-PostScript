@@ -15681,3 +15681,10 @@ The initial inventory note overstated the object package production-file count. 
 - No Go test or coverage command was executed in this runtime. The user can run `go test ./... -json -timeout=300s` and `go test ./vm -coverprofile=vm.cover`; the resulting output will guide the next batch.
 - Historical committed coverage profiles are not assumed to match this source revision. CI ignored.
 
+## 2026-12-25 — Increment 3804: Cygwin coverage profile path fix
+- User reported all four package tests passing in both the direct `go test ./...` run and the full-suite stage of `coverage.sh`.
+- The coverage stage then failed to open profile files under a Windows path derived from the Cygwin temporary-directory setting. The script had passed an absolute TMPDIR-based profile path to the native Windows Go toolchain.
+- Updated `coverage.sh` to create its default temporary directory relative to the repository (`.go-postscript-coverage.XXXXXX`), avoiding POSIX-to-Windows absolute path conversion.
+- Committed as `81958f4d6f192cfa423fc1c6e2400406f365f4de`.
+- The failed run did not produce usable coverage percentages. Await a rerun of `./coverage.sh`; continue adding tests based on its fresh uncovered-block output. CI ignored.
+
