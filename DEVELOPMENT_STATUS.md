@@ -965,3 +965,10 @@
 - Updated `graphics.Font.StringWidth` to resolve printable one-character glyph names directly as ASCII glyph codes, which is the intended path for custom mappings such as source byte 0x41 → glyph `B` or `C`.
 - Enriched unsupported-metrics errors with font name, original byte, resolved glyph name, and failure category to expose whether the expected custom Encoding reached the graphics layer.
 - **Validation:** not run in this environment. The reported failure remains unverified against this diagnostic change; do not treat it as fixed until a fresh full-suite run passes.
+
+
+## Increment 3977 — PDF font-resource reuse after Encoding restoration (2026-12-25)
+
+- Added end-to-end regression `TestRenderPDFReusesFontResourceWhenEncodingIsRestored` for a single Helvetica face whose Encoding[A] changes B → C → B across three text runs on one page.
+- Expected PDF behavior: exactly two font resources; first and third runs share F1, while the middle run uses F2. The test also validates the respective Differences arrays, ToUnicode mappings U+0042/U+0043, and content-stream font selections.
+- User confirmed `go test ./... -json -timeout=300s` passed on prior HEAD `374b3bf`. The newly added test is unverified until the suite is rerun on this commit.
