@@ -1850,3 +1850,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add integration checks for PDF structure, page bounds, vector path operators, and nil writer handling.
 - [ ] Run gofmt, focused tests, full suite, and open/render the PDF with an independent PDF implementation.
 - **Status: PARTIAL.** Native vector paths are serialized for the current moveto/lineto/closepath/fill/stroke subset. Text, images, clipping, curves, transparency, and multi-page output remain unsupported.
+
+
+## Increment 3851 — PDF page transform and stroke scaling
+- [x] Apply a single PDF transformation matrix to device-space paths, including independent X/Y page scaling and the top-down-to-PDF Y-axis inversion.
+- [x] Keep stroke widths in device-space units under the same PDF CTM so DPI and non-uniform output dimensions transform geometry and strokes consistently.
+- [x] Add an EPS-to-PDF regression case with non-uniform output dimensions and a non-default line width.
+- [ ] Run gofmt, focused render tests, and the complete Go test suite on this exact revision.
+- [ ] Validate generated files with an independent PDF parser and renderer.
+- **Status: IMPLEMENTED; VALIDATION PENDING.**
