@@ -925,3 +925,10 @@ The initial inventory note overstated the object package production-file count. 
 - Retried locally after checking for `go.mod`; none is present in the execution container, whose cwd is `/`. Go exits before package discovery with the module-prefix error. This is not a project test failure.
 - Four core package coverage percentages remain unmeasured; six Tier-1 fuzz campaigns remain unrun.
 - Next: obtain a runnable current-main checkout, independently run tests and `./coverage.sh`, then close measured coverage gaps in the existing seven test files. CI ignored.
+
+
+## Increment 3770 — repository inventory and test execution retry
+- Inspected live main's recursive Git tree: 2,920 entries and 18 Go files; current test-file grouping remains compact.
+- Confirmed `go.mod` declares module `github.com/jilieryuyi/go-PostScript` with Go 1.22 and no listed third-party requirements. Read `coverage.sh`: it requires 100.0% statement coverage independently for Lexer, Object, Parser, and VM.
+- User reports `go test ./... -json -timeout=300s` passes. A local retry cannot start because the execution container is at `/` without a checkout or `go.mod`; GitHub DNS resolution also fails. This is an environment limitation, not a test failure.
+- Coverage percentages remain unmeasured and six Tier-1 fuzz campaigns remain unrun. Next step: provide/mount a runnable current-main checkout, then run the suite and coverage gate and address measured gaps in existing tests. CI ignored.
