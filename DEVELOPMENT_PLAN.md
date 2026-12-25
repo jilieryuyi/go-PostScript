@@ -1421,3 +1421,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue the remaining VM operator functions by grouped domains (stack/dictionary/arithmetic; control flow/arrays; strings/scanning; comparison/conversion/math/random; file I/O).
 - **Progress: 4/5 checklist items complete (80%). Status: REGISTRY ERROR PATHS MADE EXPLICITLY TESTABLE; OPERATOR DOMAIN BATCHES OPEN.**
 - No Go tests executed in this session; the complete planned batch is still being authored before user validation. CI ignored.
+
+
+## Increment 3808 — Object file boundary completion
+- [x] Add direct tests for the deferred data-EOF state with and without a queued pushback byte in `BytesAvailable`.
+- [x] Add `Flush` tests for writable/readable access modes with missing host endpoints.
+- [ ] Reconcile any remaining Object zero-count blocks after the complete suite is rerun; distinguish impossible defensive branches from reachable behavior before changing implementation.
+- **Progress: 2/3 checklist items complete (66.7%). Status: REPORTED OBJECT GAPS NOW HAVE TARGETED TESTS AUTHORED; FRESH PROFILE PENDING.**

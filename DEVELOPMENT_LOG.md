@@ -15710,3 +15710,9 @@ The initial inventory note overstated the object package production-file count. 
 - Extracted the standard built-in registration sequence into an internal helper accepting an existing registry; public constructors retain their signatures and normal fresh-registry behavior.
 - Added a table-driven duplicate-name test for every built-in registration, plus panic-wrapper, nil-registry, and scope-operator membership cases.
 - No new test files. Go tests were not executed in this runtime; continue operator-domain test authoring before asking the user to run. CI ignored.
+
+
+## 2026-12-25 — Increment 3808: Object file boundary tests
+- Added tests for the deferred data-EOF/pushback branch in `BytesAvailable` and the missing endpoint guards in `Flush`.
+- Together with earlier additions, this batch addresses the Object function/block list from the supplied report. No new test file was created.
+- Tests have not been run in this session; a fresh user-run coverage report is needed after the remaining VM operator batches. CI ignored.
