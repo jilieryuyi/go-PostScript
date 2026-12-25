@@ -10767,3 +10767,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Assert both page count fields, XML well-formedness, font identity, expected text, and absence of cross-page text leakage.
 - [ ] Run `gofmt`, the focused SVG page tests, and `go test ./... -json -timeout=300s` in an executable checkout.
 - **Validation:** regression test committed to `main`; this GitHub-only session cannot execute Go tests, so runtime behavior remains unverified.
+
+
+### Increment 3983 — multi-page SVG embedded-image isolation regression (2026-12-25)
+- [x] Add a two-page PS fixture with different 2×2 grayscale image samples on either side of `showpage`.
+- [x] Decode each SVG's embedded PNG data URI and assert exactly one image per page, dimensions, and all source pixel values.
+- [x] Preserve the user's report that the full Go suite passed before this increment; this result does not validate the newly added test.
+- [ ] Run `gofmt`, the focused multi-page SVG tests, and `go test ./... -json -timeout=300s` after this increment.
+- **Validation:** test and fixture correction committed to `main`; no Go execution is available in this session.
