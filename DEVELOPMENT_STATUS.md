@@ -1,3 +1,12 @@
+## Increment 3980 — remaining StandardEncoding Unicode mappings (2026-12-26)
+
+- User reported `go test ./... -json -timeout=300s` fully passing after Increment 3979; recorded as user-reported validation for HEAD `c06c47df15672d12372d5de05426a8c7901a9ab4`.
+- Found four glyph names present in Adobe StandardEncoding but absent from `unicodeByGlyphName`: `fraction` (U+2044), `quotesingle` (U+0027), `guilsinglleft` (U+2039), and `guilsinglright` (U+203A).
+- Added the four Unicode mappings and exact AFM widths for all twelve Core 14 faces.
+- Added `TestGlyphNameUnicodeStandardEncodingPreviouslyMissing`; existing table-driven Core 14 metric tests automatically include the four added glyphs (48 more face/glyph combinations per test).
+- Commits: `d0a5e8fd405a0341cc8940a6d23d1b6b2fa730dd` (Unicode mappings), `8e647bc7d31a53f613d8e9e6d787d6d861fcda05` (AFM metrics), `c86896750e501e8f1fc4824c0179c88bf59b4de4` (tests).
+- **Validation pending:** the reported full-suite pass predates this increment. Run focused graphics tests and the full Go suite on the resulting HEAD.
+
 ## Increment 3979 — StandardEncoding symbols and punctuation metrics (2026-12-26)
 
 - User reported `go test ./... -json -timeout=300s` fully passing after Increment 3978; recorded as user-reported validation for HEAD `989253e347e15768992f4c834c06db488c9f8e1e`.
