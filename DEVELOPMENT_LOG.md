@@ -16005,3 +16005,11 @@ The initial inventory note overstated the object package production-file count. 
 - No production PDF code changed: the serializer already extracts straight-alpha channels through `color.NRGBAModel` and emits the independent RGB and grayscale soft-mask streams.
 - Committed test correction as `8bb8dead7f954f2030204fbbfcb58b7239676fda` on `main`.
 - Go runtime validation was unavailable through the GitHub API session; do not claim the failing test or full suite has passed. Next: run focused test and full `go test ./... -json -timeout=300s` on this exact HEAD.
+
+
+## 2026-12-25 — Increment 3941: PDF regression tests hardened
+- User reported two render regressions: multi-page vector PDF test could not find a space-prefixed fill token; soft-mask RGB decoded as 253 rather than 255.
+- Changed the vector assertion to check the actual PDF operator token `f\\n`; PDF content streams delimit operators by whitespace and the serializer emits the fill operator immediately after the preceding path command, not necessarily after a literal space.
+- Replaced the alpha fixture setup with explicit canonical premultiplied RGBA bytes `[128,0,0,128]` and added an assertion that the source converts to NRGBA `{255,0,0,128}`. This isolates fixture correctness before testing the emitted RGB and SMask streams.
+- No production PDF code changed. Committed on `main` as `eeb9fdc78fae75ea25ea6b809ee8da024dbebb73`.
+- Runtime test execution is unavailable in this session. Next: run focused render tests, then `go test ./... -json -timeout=300s` on this exact HEAD; report the result without assuming a pass.
