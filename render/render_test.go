@@ -6920,6 +6920,72 @@ func TestValidatePDFImageResourcesRejectsUnknownColorSpace(t *testing.T) {
 	}
 }
 
+func TestBuildVectorPagesPDFSharesIdenticalImagesWithPageLocalNames(t *testing.T) {
+	imageA := pdfImageResource{
+		Name: "ImFirst", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB, RGB: []byte{0x12, 0x34, 0x56},
+	}
+	imageB := imageA
+	imageB.Name = "ImSecond"
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		{content: []byte("/ImFirst Do\n"), images: []pdfImageResource{imageA}},
+		{content: []byte("/ImSecond Do\n"), images: []pdfImageResource{imageB}},
+	}, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with shared image under page-local names: %v", err)
+	}
+
+	objectFor := func(name string) string {
+		t.Helper()
+		needle := []byte("/" + name + " ")
+		index := bytes.Index(pdf, needle)
+		if index < 0 {
+			t.Fatalf("missing page-local XObject resource %q", name)
+		}
+		fields := strings.Fields(string(pdf[index+len(needle):]))
+		if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+			t.Fatalf("invalid XObject reference for %s: %q", name, fields)
+		}
+		return fields[0]
+	}
+	first, second := objectFor("ImFirst"), objectFor("ImSecond")
+	if first != second {
+		t.Fatalf("identical image resources use objects %s and %s; want one shared object", first, second)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 1 {
+		t.Fatalf("image object definitions = %d; want 1", got)
+	}
+	if !bytes.Contains(pdf, []byte("/ImFirst Do")) || !bytes.Contains(pdf, []byte("/ImSecond Do")) {
+		t.Fatal("page content streams did not retain their independent XObject names")
+	}
+}
+
+func TestBuildVectorPagesPDFRejectsDuplicateOrUnboundImageNames(t *testing.T) {
+	valid := pdfImageResource{
+		Name: "Im1", Width: 1, Height: 1,
+		ColorSpace: graphics.ImageColorSpaceRGB, RGB: []byte{1, 2, 3},
+	}
+	tests := []struct {
+		name    string
+		content string
+		images  []pdfImageResource
+	}{
+		{name: "duplicate names", content: "/Im1 Do", images: []pdfImageResource{valid, valid}},
+		{name: "unbound content name", content: "/ImMissing Do", images: []pdfImageResource{valid}},
+		{name: "missing Do operand", content: "Do", images: []pdfImageResource{valid}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := buildVectorPagesPDF([]pdfVectorPage{{
+				content: []byte(test.content), images: test.images,
+			}}, 10, 10)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("buildVectorPagesPDF error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
+
 func TestPDFImageResourcesArePageLocal(t *testing.T) {
 	grayPixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
 	grayPixels.SetRGBA(0, 0, color.RGBA{R: 0x44, G: 0x44, B: 0x44, A: 255})

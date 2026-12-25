@@ -1,3 +1,12 @@
+## Increment 4107 — verify page-local PDF XObject names with cross-page image sharing
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4106.
+- Added an end-to-end multi-page regression proving byte-identical image payloads can be serialized once while each page retains its own independent XObject resource name and content-stream `Do` operand.
+- Added builder-level negative cases for duplicate XObject names, content references missing from the page-local resource list, and a missing `Do` operand. These ensure malformed page-local resource bindings fail before PDF output is produced.
+- Existing validation already enforces duplicate-name rejection within each page, resolves every `Do` name against that page's image resources, and checks shared indirect image/soft-mask object semantics. This increment adds integrated coverage across those safeguards rather than duplicating their implementation.
+- Validation: source/test/docs committed to `main`; GitHub editing tools do not execute Go commands. The user's full-suite pass predates these added tests. Run gofmt and `go test ./... -json -timeout=300s` after checkout.
+- Next: validate that each emitted page's XObject dictionary and content stream are bound as a pair, then extend PDF object-type checks for image color-space, dimensions, and stream semantics.
+
 
 ## Increment 4106 — reject malformed and unbound page-local PDF ExtGState references
 
