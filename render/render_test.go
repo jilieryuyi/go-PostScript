@@ -5908,7 +5908,7 @@ func TestPDFPreservesDeviceGrayImageSamples(t *testing.T) {
 func TestPDFGrayImageSoftMaskPreservesSingleChannelSamples(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 2, 1))
 	pixels.SetRGBA(0, 0, color.RGBA{R: 0x33, G: 0x33, B: 0x33, A: 255})
-	pixels.SetRGBA(1, 0, color.RGBA{R: 0x99, G: 0x99, B: 0x99, A: 128})
+	pixels.Set(1, 0, color.NRGBA{R: 0x99, G: 0x99, B: 0x99, A: 128})
 	operation := graphics.ImageOperation{
 		Pixels: pixels, ColorSpace: graphics.ImageColorSpaceGray,
 		Matrix: graphics.Matrix{A: 1, D: 1},
