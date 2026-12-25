@@ -15940,3 +15940,8 @@ The initial inventory note overstated the object package production-file count. 
 - Added a dedicated key builder that quotes the base font and each encoding-vector entry independently, avoiding both vet-invalid array formatting and NUL-delimiter ambiguity.
 - Added a grouped regression in `render/render_test.go` for stable keys and distinct base-font/encoding combinations.
 - Committed directly to `main`; no local Go test execution was possible because the repository checkout is unavailable and GitHub DNS resolution fails.
+
+
+## 2026-12-25 — Increment 3960: adversarial PDF font-key boundaries
+- Extended the existing render regression to include embedded NUL and quote characters in font/encoding components, protecting the PDF font-resource deduplication key from delimiter and escaping collisions.
+- User-reported full-suite success applies to the preceding revision; the new test awaits execution on the current HEAD.
