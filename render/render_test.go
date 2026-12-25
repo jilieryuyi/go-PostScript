@@ -6049,3 +6049,47 @@ func TestPDFImageResourcesArePageLocal(t *testing.T) {
 		t.Fatalf("PDF page tree does not retain both pages: %s", pdf)
 	}
 }
+
+func TestValidatePDFRasterPagesEnforcesImageAndObjectInvariants(t *testing.T) {
+	validOpaque := pdfRasterPage{
+		width: 2, height: 1, rgb: []byte{1, 2, 3, 4, 5, 6},
+		pageObject: 3, contentObject: 4, imageObject: 5,
+	}
+	validAlpha := pdfRasterPage{
+		width: 2, height: 1, rgb: []byte{1, 2, 3, 4, 5, 6},
+		alpha: []byte{255, 128},
+		pageObject: 3, contentObject: 4, imageObject: 5, maskObject: 6,
+	}
+	tests := []struct {
+		name       string
+		pages      []pdfRasterPage
+		objectCount int
+		wantErr    bool
+	}{
+		{name: "opaque image", pages: []pdfRasterPage{validOpaque}, objectCount: 5},
+		{name: "image with soft mask", pages: []pdfRasterPage{validAlpha}, objectCount: 6},
+		{name: "no pages", objectCount: 2, wantErr: true},
+		{name: "non-positive dimensions", pages: []pdfRasterPage{{width: 0, height: 1, pageObject: 3, contentObject: 4, imageObject: 5}}, objectCount: 5, wantErr: true},
+		{name: "truncated RGB samples", pages: []pdfRasterPage{{width: 1, height: 1, rgb: []byte{1, 2}, pageObject: 3, contentObject: 4, imageObject: 5}}, objectCount: 5, wantErr: true},
+		{name: "truncated alpha samples", pages: []pdfRasterPage{{width: 1, height: 1, rgb: []byte{1, 2, 3}, alpha: []byte{255, 128}, pageObject: 3, contentObject: 4, imageObject: 5, maskObject: 6}}, objectCount: 6, wantErr: true},
+		{name: "missing soft mask reference", pages: []pdfRasterPage{{width: 1, height: 1, rgb: []byte{1, 2, 3}, alpha: []byte{128}, pageObject: 3, contentObject: 4, imageObject: 5}}, objectCount: 5, wantErr: true},
+		{name: "orphan soft mask reference", pages: []pdfRasterPage{{width: 1, height: 1, rgb: []byte{1, 2, 3}, pageObject: 3, contentObject: 4, imageObject: 5, maskObject: 6}}, objectCount: 6, wantErr: true},
+		{name: "aliased indirect objects", pages: []pdfRasterPage{{width: 1, height: 1, rgb: []byte{1, 2, 3}, pageObject: 3, contentObject: 4, imageObject: 4}}, objectCount: 4, wantErr: true},
+		{name: "unallocated indirect object", pages: []pdfRasterPage{validOpaque}, objectCount: 6, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFRasterPages(test.pages, test.objectCount)
+			if test.wantErr {
+				if !errors.Is(err, ErrInvalidOptions) {
+					t.Fatalf("validatePDFRasterPages error = %v; want ErrInvalidOptions", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("validatePDFRasterPages returned unexpected error: %v", err)
+			}
+		})
+	}
+}
+
