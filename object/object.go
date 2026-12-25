@@ -30,6 +30,7 @@ const (
 	DictionaryKind
 	OperatorKind
 	FileKind
+	SaveKind
 )
 
 func (k Kind) String() string {
@@ -64,6 +65,8 @@ func (k Kind) String() string {
 		return "operator"
 	case FileKind:
 		return "file"
+	case SaveKind:
+		return "save"
 	default:
 		return "invalid"
 	}

@@ -224,6 +224,12 @@ func newStandardOperatorRegistryWithError(registry *OperatorRegistry) (*Operator
 	if err := registry.Register("dict", operatorDict); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("save", operatorSave); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("restore", operatorRestore); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("def", operatorDef); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -813,6 +819,63 @@ func operatorDiv(c *ExecutionContext) error {
 }
 
 // operatorDict creates a dictionary with the requested maximum entry count.
+// operatorSave creates a save token for rendering-oriented PostScript programs.
+// The interpreter tracks token validity, but does not yet snapshot and reclaim
+// VM allocations; dictionary mutations therefore remain visible after restore.
+func operatorSave(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: save requires an available execution context and operand stack")
+	}
+	if c.saveState == nil {
+		c.saveState = &saveStateManager{}
+	}
+	token := &saveToken{manager: c.saveState}
+	value := object.Object{Kind: object.SaveKind, Value: token}
+	if err := c.OperandStack.Push(value); err != nil {
+		return err
+	}
+	c.saveState.mu.Lock()
+	c.saveState.tokens = append(c.saveState.tokens, token)
+	c.saveState.mu.Unlock()
+	return nil
+}
+
+// operatorRestore consumes a live save token. It invalidates that token and
+// every newer token, matching PostScript's nested save-point lifetime rules.
+// VM heap/dictionary rollback is intentionally not claimed yet.
+func operatorRestore(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: restore requires an available execution context and operand stack")
+	}
+	value, err := c.OperandStack.Peek(0)
+	if err != nil {
+		return err
+	}
+	token, ok := value.Value.(*saveToken)
+	if value.Kind != object.SaveKind || !ok || token == nil || token.manager == nil || c.saveState != token.manager {
+		return fmt.Errorf("%w: restore requires a live save object", ErrInvalidRestore)
+	}
+	manager := token.manager
+	manager.mu.Lock()
+	defer manager.mu.Unlock()
+	index := -1
+	for i, candidate := range manager.tokens {
+		if candidate == token {
+			index = i
+			break
+		}
+	}
+	if index < 0 {
+		return fmt.Errorf("%w: save object is no longer valid", ErrInvalidRestore)
+	}
+	_, _ = c.OperandStack.Pop()
+	for i := index; i < len(manager.tokens); i++ {
+		manager.tokens[i] = nil
+	}
+	manager.tokens = manager.tokens[:index]
+	return nil
+}
+
 func operatorDict(c *ExecutionContext) error {
 	if c == nil || c.OperandStack == nil {
 		return fmt.Errorf("vm: dict requires an available execution context and operand stack")
@@ -3703,6 +3766,8 @@ func postScriptTypeName(value object.Object) (string, error) {
 		return "operatortype", nil
 	case object.FileKind:
 		return "filetype", nil
+	case object.SaveKind:
+		return "savetype", nil
 	default:
 		return "", fmt.Errorf("vm: type is undefined for object kind %s", value.Kind)
 	}

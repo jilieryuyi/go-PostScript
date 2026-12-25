@@ -262,6 +262,15 @@ func (g *executionGuard) isActive() bool {
 }
 
 // ExecutionContext owns the mutable state of one interpreter execution.
+type saveStateManager struct {
+	mu     sync.Mutex
+	tokens []*saveToken
+}
+
+type saveToken struct {
+	manager *saveStateManager
+}
+
 type ExecutionContext struct {
 	OperandStack           *OperandStack
 	DictionaryStack        *DictionaryStack
@@ -277,6 +286,7 @@ type ExecutionContext struct {
 	identity               *executionContextIdentity
 	pagesDelivered         uint64
 	pageDeliveryHandler    func(*graphics.State) error
+	saveState              *saveStateManager
 }
 
 func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*ExecutionContext, error) {
@@ -288,7 +298,7 @@ func NewExecutionContext(operandLimit, dictionaryLimit int, budget uint64) (*Exe
 	if err != nil {
 		return nil, err
 	}
-	return &ExecutionContext{OperandStack: operands, DictionaryStack: dictionaries, budget: budget, randomState: 1, executionGuard: &executionGuard{}, identity: &executionContextIdentity{}}, nil
+	return &ExecutionContext{OperandStack: operands, DictionaryStack: dictionaries, budget: budget, randomState: 1, executionGuard: &executionGuard{}, identity: &executionContextIdentity{}, saveState: &saveStateManager{}}, nil
 }
 
 // AttachGraphicsState makes a raster-backed graphics state available to graphics operators.
