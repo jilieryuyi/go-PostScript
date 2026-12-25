@@ -1,3 +1,11 @@
+## Increment 4078 — align single-page PDF image validation
+
+- Audited the parallel buildPDFWithFontResources serializer against the vector-page PDF backend. It previously serialized image resources without invoking the shared image metadata and content-reference validators, allowing unknown color spaces, malformed sample lengths, duplicate names, or dangling /Do references to bypass the stricter vector-PDF checks.
+- Reuse validatePDFImageResources and validatePDFImageReferences before allocating PDF objects. Because this legacy helper returns []byte rather than an error, invalid input now returns nil instead of emitting a malformed or misleading PDF.
+- Add grouped regressions in render/render_test.go for unknown color space, short RGB samples, unresolved references, and duplicate resource names.
+- Validation: implementation and tests committed directly to main; this GitHub editing session has no Go execution facility. The user's reported go test ./... -json -timeout=300s pass applies to the preceding revision, not these changes. Run gofmt -w render/pdf.go render/render_test.go, the focused regression, and the full suite in a Go-enabled checkout.
+- Next: review the PDF raster-page serializer's validation path for equivalent sample-buffer and alpha/soft-mask checks, then continue cross-backend image fidelity.
+
 ## Increment 4077 — enforce PDF soft-mask image invariants
 
 - User reports the complete `go test ./... -json -timeout=300s` suite passes on the preceding revision.
