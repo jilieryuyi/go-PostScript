@@ -3197,3 +3197,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This matches PostScript graphics-state semantics and the VM's implemented operator set; no production renderer changes are warranted.
 - **Validation:** not executable through the current GitHub-only environment. Run `gofmt -w render/render_test.go`, then both focused multi-page clipping tests, then `go test ./... -json -timeout=300s`.
 - **Next:** use the focused test results to determine whether remaining failures are fixture/operator coverage gaps or genuine SVG/PDF output defects.
+
+
+## Increment 3989 — balance page-local graphics-state scopes in SVG clipping regressions
+
+- A source review after the first Increment 3988 edit caught that the automated text replacements had landed outside the intended test functions: the two fixtures had mismatched `gsave`/`grestore` counts. No test run was claimed.
+- Reworked each fixture within its own function and verified from the fetched `main` source that both tests contain exactly two `gsave` and two `grestore` operators, with one balanced scope per page.
+- The current VM operator table includes both `gsave` and `grestore`; neither fixture references unsupported `initclip`.
+- **Validation:** still pending actual Go execution. Run gofmt, the two focused SVG page tests, and the full suite.
