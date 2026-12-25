@@ -2419,3 +2419,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 
 - [x] Align the PDF native-text test fixture with the renderer's lowercase hexadecimal output (`<413c26> Tj`); PDF hex digits are case-insensitive, so this corrects a test expectation rather than changing serialized PDF bytes.
 - [ ] Re-run the focused PDF test and full Go suite on this exact revision.
+
+
+## Increment 3903 — distinguish Core 14 raster text styles
+
+- [x] Apply synthetic bold expansion to Courier, Helvetica, and Times bold faces while preserving AFM advances.
+- [x] Apply a glyph-space oblique shear to Courier Oblique, Helvetica Oblique, and Times Italic faces, including bold-oblique variants.
+- [x] Expand raster bounds for synthetic style overhangs and add a regression asserting regular, bold, and oblique glyph pixels differ.
+- [ ] Run gofmt, focused graphics/render tests, and the full suite on this exact revision.
+- **Status: SOURCE IMPLEMENTED / RUNTIME VALIDATION PENDING.** Styles remain approximations over a shared 5x7 bitmap; this does not replace native Type 1 outlines.
+- **Next:** add glyph-level raster coverage and verify paint-order/transform edge cases on the complete test suite.

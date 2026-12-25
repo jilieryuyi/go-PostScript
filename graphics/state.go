@@ -486,13 +486,18 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 		if !finite(width) { return ErrInvalidNumber }
 	}
 	if width == 0 || len(data) == 0 { return nil }
+	fontName := s.font.Name
+	bold := fontName == "Courier-Bold" || fontName == "Courier-BoldOblique" || fontName == "Helvetica-Bold" || fontName == "Helvetica-BoldOblique" || fontName == "Times-Bold" || fontName == "Times-BoldItalic"
+	italic := fontName == "Courier-Oblique" || fontName == "Courier-BoldOblique" || fontName == "Helvetica-Oblique" || fontName == "Helvetica-BoldOblique" || fontName == "Times-Italic" || fontName == "Times-BoldItalic"
+	extraWidth := 0.0
+	if bold { extraWidth += 120 }; if italic { extraWidth += 180 }
 	determinant := matrix.A*matrix.D - matrix.B*matrix.C
 	if !finite(determinant) || determinant == 0 { return ErrInvalidFontMatrix }
 	corners := [4]Point{
 		origin,
-		{X:origin.X+matrix.A*width, Y:origin.Y+matrix.B*width},
+		{X:origin.X+matrix.A*(width+extraWidth), Y:origin.Y+matrix.B*(width+extraWidth)},
 		{X:origin.X+matrix.C*1000, Y:origin.Y+matrix.D*1000},
-		{X:origin.X+matrix.A*width+matrix.C*1000, Y:origin.Y+matrix.B*width+matrix.D*1000},
+		{X:origin.X+matrix.A*(width+extraWidth)+matrix.C*1000, Y:origin.Y+matrix.B*(width+extraWidth)+matrix.D*1000},
 	}
 	minX, maxX, minY, maxY := corners[0].X, corners[0].X, corners[0].Y, corners[0].Y
 	for _, point := range corners[1:] {
@@ -510,6 +515,7 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 			dx, dy := float64(x)+0.5-origin.X, float64(y)+0.5-origin.Y
 			glyphX := (matrix.D*dx-matrix.C*dy)/determinant
 			glyphY := (-matrix.B*dx+matrix.A*dy)/determinant
+			if italic { glyphX -= glyphY * 0.18 }
 			if glyphX < 0 || glyphX >= width || glyphY < 0 || glyphY >= 1000 { continue }
 			character, localX := 0, glyphX
 			for character < len(advances)-1 && localX >= advances[character] {
@@ -520,7 +526,10 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 			if column < 0 || column >= 5 || row < 0 || row >= 7 { continue }
 			glyph, ok := rasterGlyph5x7[data[character]]
 			if !ok { glyph = rasterGlyph5x7['?'] }
-			if glyph[row]&(1<<uint(4-column)) == 0 { continue }
+			mask := byte(1 << uint(4-column))
+			ink := glyph[row]&mask != 0
+			if bold && column > 0 { ink = ink || glyph[row]&(mask<<1) != 0 }
+			if !ink { continue }
 			if s.clipContains(float64(x)+0.5, float64(y)+0.5) { image.SetRGBA(x, y, paint) }
 		}
 	}

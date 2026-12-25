@@ -274,3 +274,12 @@
 - Corrected TestRenderPDFSerializesNativeTextWithBaseFontAndPaintOrder to expect the renderer's lowercase hexadecimal literal `<413c26> Tj`. The reported PDF stream already contained the correct bytes; the test failed only because it expected uppercase A-F.
 - No PDF serialization behavior changed.
 - Runtime validation of this test-only correction is pending.
+
+
+## Increment 3903 — distinguish Core 14 raster text styles (2026-12-25)
+
+- Raster glyph sampling now synthesizes bold weight by expanding set bitmap columns and synthesizes oblique/italic faces with a glyph-space shear.
+- The style adjustment covers Courier, Helvetica, and Times bold/italic/oblique variants and extends raster bounds to avoid clipping style overhangs. AFM advances and PostScript text positioning remain unchanged.
+- Added a grouped graphics regression that compares regular, bold, and oblique Helvetica glyph pixel buffers.
+- **Validation:** source-only GitHub edits; gofmt and Go tests have not run on this increment. The PDF assertion fix commit's GitHub Actions run is still pending at last inspection.
+- **Known limitation:** all faces still share approximate 5x7 base glyphs; synthetic styling is not a real font outline or hinting implementation.
