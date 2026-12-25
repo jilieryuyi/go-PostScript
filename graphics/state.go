@@ -99,14 +99,27 @@ type TextOperation struct {
     ClipPaths []ClipRegion
 }
 
+// ImageColorSpace identifies the source color space before image samples are
+// normalized to the renderer's RGBA surface.
+type ImageColorSpace uint8
+
+const (
+	ImageColorSpaceUnknown ImageColorSpace = iota
+	ImageColorSpaceGray
+	ImageColorSpaceRGB
+)
+
 // ImageOperation is an immutable snapshot of a painted image in device space.
-// Pixels contains decoded RGBA samples; Matrix maps image pixel coordinates to
-// device coordinates, and ClipPaths preserves the clipping active at paint time.
+// Pixels contains decoded RGBA samples; ColorSpace retains the source image
+// color space so document backends can preserve DeviceGray where possible.
+// Matrix maps image pixel coordinates to device coordinates, and ClipPaths
+// preserves the clipping active at paint time.
 type ImageOperation struct {
-    Sequence uint64
-    Pixels *image.RGBA
-    Matrix Matrix
-    ClipPaths []ClipRegion
+	Sequence uint64
+	Pixels *image.RGBA
+	ColorSpace ImageColorSpace
+	Matrix Matrix
+	ClipPaths []ClipRegion
 }
 
 // PaintOperation is an immutable vector snapshot of a completed path paint.
@@ -559,7 +572,7 @@ func (s *State) DrawImageMaskWithColor(width, height int, polarity bool, imageMa
 	left, right := math.Max(float64(bounds.Min.X), math.Floor(minX)), math.Min(float64(bounds.Max.X-1), math.Ceil(maxX)-1)
 	top, bottom := math.Max(float64(bounds.Min.Y), math.Floor(minY)), math.Min(float64(bounds.Max.Y-1), math.Ceil(maxY)-1)
 	s.imageOperations = append(s.imageOperations, ImageOperation{
-		Sequence: s.nextOperationSequence, Pixels: pixels, Matrix: imageToDevice,
+		Sequence: s.nextOperationSequence, Pixels: pixels, ColorSpace: ImageColorSpaceRGB, Matrix: imageToDevice,
 		ClipPaths: cloneClipPaths(s.clipPaths),
 	})
 	s.nextOperationSequence++
@@ -664,6 +677,7 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 	operation := ImageOperation{
 		Sequence: s.nextOperationSequence,
 		Pixels: pixels,
+		ColorSpace: ImageColorSpaceGray,
 		Matrix: imageToDevice,
 		ClipPaths: cloneClipPaths(s.clipPaths),
 	}
@@ -710,6 +724,7 @@ func (s *State) ImageOperations() []ImageOperation {
 		operations[index] = ImageOperation{
 			Sequence: operation.Sequence,
 			Pixels: pixels,
+			ColorSpace: operation.ColorSpace,
 			Matrix: operation.Matrix,
 			ClipPaths: cloneClipPaths(operation.ClipPaths),
 		}
