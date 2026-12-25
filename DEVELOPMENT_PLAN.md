@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3861: the shared graphics state now models clipping paths with explicit nonzero/even-odd winding rules; `clip` and `eoclip` are registered VM operators. Raster clipping applies the selected rule, SVG emits `clip-rule` and PDF emits `W n`/`W* n`; nested clips are intersected and saved/restored. PNG/JPEG/SVG/PDF remain PARTIAL overall.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3862: active and saved graphics states both store typed `ClipRegion` values; `clip` and `eoclip` preserve their individual winding rules through intersection and `gsave/grestore`. SVG/PDF serialize nonzero and even-odd clipping separately. The PDF regression tests inspect content-stream operator tokens rather than relying on newline substrings. PNG/JPEG/SVG/PDF remain PARTIAL overall.
 
 ## Historical record policy
 
@@ -1982,3 +1982,14 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Format status:** PNG/JPEG raster clipping and SVG/PDF nonzero/even-odd clipping serialization are implemented for supported paths; all four formats remain PARTIAL overall.
 - **Validation:** source and regression-test changes were re-read from GitHub after commits. No local Go checkout is available in this session; gofmt and Go tests were not run, and no pass is claimed.
 - **Progress: eoclip semantics, VM registration, vector serialization, and focused regression coverage committed; runtime validation remains.**
+
+
+## Increment 3862 — mixed clipping-state correctness and regression hardening
+- [x] Correct the active `State.clipPaths` field to `[]ClipRegion` (the previous typed-region migration had updated paint snapshots and saved state but left the live state field on the old `[][]Subpath` type). This was a compile-time inconsistency and is now corrected on `main`.
+- [x] Add a graphics regression covering intersection of an even-odd clipping region with a subsequent nonzero region, then restoration to the saved even-odd-only region. Verify retained area, even-odd hole, second-clip exclusion, and restored area.
+- [x] Replace the remaining PDF `W n` newline-count assertion with a token-sequence check, keeping PDF clipping tests independent of stream whitespace.
+- [x] Re-read the active state declaration and all `clipPaths` references; live state, saved state, and paint snapshots now consistently use `[]ClipRegion`.
+- [ ] Run gofmt, focused graphics/VM/render tests, and `go test ./... -json -timeout=300s` against the latest main commit.
+- [ ] Add curve-boundary and transform-specific clipping fixtures, then validate SVG/PDF with independent parsers.
+- **Validation:** GitHub source inspection confirms the stale PDF substring assertions are absent and the active clip state now uses the typed region. Go tests and gofmt remain unexecuted because this session has no local repository checkout. The user's reported line 119 corresponds to the pre-token-check test; the latest committed assertion is at a later line and checks parsed tokens.
+- **Progress: compile-time state-field inconsistency corrected; mixed-rule intersection/restore and PDF operator-token coverage committed; runtime validation remains pending.**
