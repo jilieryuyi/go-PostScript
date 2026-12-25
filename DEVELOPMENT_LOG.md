@@ -15844,3 +15844,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added focused tests for ASCII PS, DOS EPS, syntax errors, and object conversion in the existing document test file; corrected the test-source newline escapes and import ordering.
 - Go formatting/tests could not be executed in this GitHub-only environment; no pass is claimed.
 - Commits: f5f9a55984e70758b7522f277f04fda692d3dea2; cec0e5b996ebdeb0b5f5df332fc3e8ff6909b100.
+
+
+## 2026-12-25 — Increment 3834: repair VM operator test context and put assertions
+- Fixed the shared direct-operator test helper to attach the Interpreter's execution stack to its ExecutionContext, allowing control-flow operators to run under their intended active-interpreter precondition.
+- Kept the production `activeExecutionStack` guard unchanged.
+- Fixed the procedure `put` test to inspect the shared procedure value after mutation and verify PostScript operand consumption.
+- The user report indicated 11 failures but only three names/details were retained; remaining failures require a fresh complete run.
+- Go tests/gofmt were not run in this environment.
+- Commit: b8ee8218def19fe5e6b39290be4336e7bc6305cc.
