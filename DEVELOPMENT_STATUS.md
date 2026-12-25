@@ -1653,3 +1653,7 @@ The initial inventory note overstated the object package production-file count. 
 - Replaced fixed 24-step cubic sampling with recursive De Casteljau subdivision. The device-space flatness tolerance is 0.25 pixels and recursion is capped at depth 12 (at most 4096 segments per curve).
 - Non-finite chord/flatness calculations fail with `graphics.ErrInvalidNumber`. Straight/collinear curves emit one segment; curved paths use adaptive segment counts.
 - Updated graphics/VM/SVG/PDF tests, including a regression proving overflow rejection leaves the current path unchanged. Exact-HEAD gofmt and full-suite validation remain pending; native SVG/PDF cubic serialization remains future work.
+
+## Test feedback follow-up — curveto current-point assertion
+- User-reported full-suite failure was an incorrect test setup, not a production defect: the test attempted a second curve after a successful curve, when the current point correctly exists at the prior curve endpoint.
+- Corrected the test to use a fresh path for `ErrNoCurrentPoint`, and added an explicit consecutive-`curveto` success assertion. The user's reported suite failure remains pending rerun on this updated HEAD.
