@@ -294,7 +294,7 @@
 
 ## Increment 3905 — grayscale PostScript image operator (2026-12-25)
 
-- Added a bounded grayscale `image` operator using PostScript string sources and packed 1/2/4/8-bit samples. It honors the image-to-user matrix, current CTM, byte-aligned rows, and active clipping path.
+- Added a bounded grayscale `image` operator using PostScript string sources and packed 1/2/4/8-bit samples. It honors the user-to-image matrix, current CTM, byte-aligned rows, and active clipping path.
 - VM validation checks dimensions, bit depth, matrix and readable string source; failed paints leave operands intact.
 - Added graphics sampling, VM source execution, and EPS-to-PNG decoding regressions.
 - SVG/PDF return an explicit unsupported-image-output error for image-bearing documents rather than silently omitting pixels.
