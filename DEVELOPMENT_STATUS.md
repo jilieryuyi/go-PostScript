@@ -557,3 +557,13 @@
 - Corrected grayscale SVG assertions, both image-mask polarity subtests, and rotated asymmetric-image assertions to account for the row mapping while retaining checks for pixel values, transparency/polarity, and affine transform.
 - The earlier packed planar RGB test already accounts for the same distinction. No production code changed.
 - **Validation:** not run in this GitHub editing environment. Run `gofmt -w render/render_test.go`, `go test ./render -run 'TestRenderEPS(GrayscaleImageToPNGAndSVG|ImageMaskPolarityAndTransparency|AsymmetricImageMatrixAcrossBackends)' -count=1`, and `go test ./... -json -timeout=300s`. The four omitted failures in the user's report have not yet been independently identified; inspect the next test report if any remain.
+
+
+
+## Increment 3934 — verify PDF image XObject source-row ordering (2026-12-25)
+
+- User-reported failures were confined to the three packed planar RGB bit-depth subtests. For all three, the decoded PDF RGB stream contained the same rows as the PNG raster expectation but in reverse row order.
+- Inspected `render/pdf.go`: PDF image XObject RGB samples are serialized by iterating `ImageOperation.Pixels` in its original row order. The page content applies a negative Y scale, and the image-to-device matrix is applied separately. Thus the compressed image stream is image-space data, not top-down page-raster data.
+- Updated `TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends`: PNG assertions continue to use top-down raster rows; PDF stream assertions now independently construct expected RGB bytes from the reversed raster rows (source/image-space order). The check still validates every RGB byte for 1-, 2-, and 4-bit planar input.
+- No production code changed: the observed PDF stream ordering matches the renderer's explicit image-space serialization and page transform.
+- **Validation:** no Go tests were run in this editing environment. Run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderEPSPlanarColorImagePackedDepthsAcrossBackends -count=1`, and `go test ./... -json -timeout=300s`.
