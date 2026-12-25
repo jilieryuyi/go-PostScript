@@ -2,8 +2,8 @@
 
 - Added the Level 2 `rectstroke` graphics operator to the standard VM registry and implemented its four-number form using the active graphics-state stroke settings and clipping.
 - Added a device-independent `graphics.State.RectStroke` primitive that creates a closed rectangle and sends it through the existing stroke pipeline, preserving native path capture for SVG/PDF as well as raster painting.
-- Added VM regressions for source-level red rectangle outline rendering, transparent interior, operand consumption, typecheck behavior, and missing execution context.
-- Validation: implementation and test source have been committed; user must run the focused test and full suite. No test pass is claimed.
+- Added VM regressions for source-level red rectangle outline rendering, transparent interior, operand consumption, typecheck behavior, and missing execution context; added an end-to-end EPS regression asserting SVG path/color and PDF geometry/color/stroke serialization.
+- Validation: implementation and regression tests are committed; user must run `go test ./... -json -timeout=300s`. No pass is claimed for this increment.
 - Scope: the four-number form is implemented; the optional matrix form of Level 2 `rectstroke` remains unsupported and is not claimed.
 
 ## Increment 4134 — correct and verify mixed-widthshow glyph origin
@@ -12,7 +12,7 @@
 - Test commit: `eecb56c02b413be04d3e3489d48bebc5d3f0e432`.
 - Validation: user reports `go test ./... -json -timeout=300s` passed on the current main revision. Mark VERIFIED.
 - Next: resume practical PS/EPS conversion compatibility, rather than extending this narrow text-spacing regression.
-## Increment 4133 — make failing widthshow EPS fixtures unambiguous
+\n## Increment 4133 — make failing widthshow EPS fixtures unambiguous
 
 - User reports that both Increment 4130 and Increment 4131 still fail in `RenderSVG` with `document has no usable page bounds`, despite the previous escaped-newline correction.
 - Replaced the constructed quoted Go strings in both fixtures with raw multiline string literals containing a literal DSC `%%BoundingBox: 0 0 100 100` line and explicit line breaks. This removes Go escape interpretation from the EPS metadata and program body entirely.
