@@ -130,6 +130,9 @@ func ExtractPostScript(data []byte) ([]byte, error) {
 		}
 		offset := sections[0].offset
 		length := sections[0].length
+		// Recompute the PostScript end from its validated range. The per-section
+		// loop's end variable is intentionally scoped to each iteration.
+		end := uint64(offset) + uint64(length)
 		source := data[int(offset):int(end)]
 		if !bytes.HasPrefix(source, []byte("%!PS")) {
 			return nil, ErrInvalidEPSHeader
