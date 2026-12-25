@@ -1,3 +1,13 @@
+## 2026-12-26 — Increment 4134: repair truncated native-cubic SVG test fixture
+
+- User reported a package compile error at `render/render_test.go:885:2`: `expected operand, found 'var'` in `TestRenderSVGPreservesNativeCubicCommands`.
+- Inspected current `main`: the byte-slice expression ended after the header literal and a trailing `+`, so the next `var output bytes.Buffer` was parsed where an operand was required.
+- Restored the missing PostScript fixture operand and closing expression: `newpath 10 10 moveto 20 80 80 80 90 10 curveto stroke\n`.
+- Preserved the behavior checks that SVG contains a native cubic ` C ` command and does not flatten it into ` L ` segments.
+- Commit: `22300fa5af83d21d8c81bbdecac44e2ba60d938c`.
+- Re-read the edited source from `main`; no Go compiler/test execution is available through the GitHub file-editing interface. Focused and full-suite tests remain pending.
+- Next: verify focused cubic SVG test and full suite on synchronized `main`, then resume the composed FontMatrix/CTM and reflected-text regressions.
+
 ## 2026-12-26 — Increment 4133: restore truncated EPS gray-rectfill regression
 
 - User reported a package-level Go compile error at `render/render_test.go:125:18` in `TestRenderEPSSetGrayRectFill`.
