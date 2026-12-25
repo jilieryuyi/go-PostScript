@@ -15,8 +15,6 @@ import (
 	"github.com/jilieryuyi/go-PostScript/graphics"
 )
 
-// RenderSVG writes supported path paints as SVG vector paths, including native
-// cubic Bézier segments and nested nonzero-winding clipping regions.
 // RenderSVG writes one page of supported vector and image operations as SVG.
 func RenderSVG(data []byte, writer io.Writer, options Options) (document.Info, error) {
 	if writer == nil {
