@@ -6138,14 +6138,14 @@ func TestPDFToUnicodeCMapSequencesHandlesSupplementaryAndChunkBoundaries(t *test
 
 func TestPDFToUnicodeCMapSequencesAreDeterministicAtCodeBoundaries(t *testing.T) {
 	first := map[byte][]rune{
-		0xFF: {'Z'},
-		0x00: {'A'},
-		0x80: {0x1F642},
+		0xFF: []rune{'Z'},
+		0x00: []rune{'A'},
+		0x80: []rune{0x1F642},
 	}
 	second := map[byte][]rune{
-		0x80: {0x1F642},
-		0x00: {'A'},
-		0xFF: {'Z'},
+		0x80: []rune{0x1F642},
+		0x00: []rune{'A'},
+		0xFF: []rune{'Z'},
 	}
 
 	firstCMap := pdfToUnicodeCMapSequences(first)
