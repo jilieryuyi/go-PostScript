@@ -1,3 +1,13 @@
+## Increment 4156 — fix Dore Tree systemdict capacity and parser fixture contract
+
+- Addressed two independent regressions reported by the full Go suite.
+- InitializeDictionaries now gives the built-in systemdict 1024 additional logical entries beyond its registered operators/constants. This supports real PostScript prologs that deliberately define persistent save tokens in systemdict before cleardictstack; the dictionary remains lazily allocated and retains bounded capacity.
+- Corrected TestParseSourcePublicDomainDoreTreeCorpus to reflect the checked-in public-domain fixture: its actual first executable object is systemdict, and its third root is the literal save-token name /doretreesave. The test locates the initial Prgb procedure by its preceding literal name instead of relying on a brittle root index.
+- Updated the corpus manifest assertions to match the fixture bytes already committed; the source fixture and its blob hash are unchanged.
+- Regression coverage: existing VM test TestInterpreterRestoresSystemDictionarySaveTokenAfterClearingDictionaryStack exercises the exact failing definition/restore sequence; existing renderer test TestRenderPublicDomainDoreTreeAcrossBackends exercises the full PS-to-backend path; parser test now checks actual prolog structure and token source spans.
+- Validation: GitHub source edits only; local gofmt and go test ./... -json -timeout=300s are not available in this editing session. Do not mark the failures resolved until those tests pass.
+- Next: verify the three reported tests, then full suite. If systemdict capacity pressure recurs, inspect the specific document's definition count before raising limits further.
+
 ## Increment 4155 — keep distinct cross-page image alpha masks separate
 
 - Added a focused PDF serialization regression with identical RGB samples and dimensions but different per-pixel alpha values on two pages.

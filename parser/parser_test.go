@@ -50209,15 +50209,36 @@ func TestParseSourcePublicDomainDoreTreeCorpus(t *testing.T) {
 	}
 
 	first := program.Nodes[0]
-	if first.Kind != AtomNode || first.Token.Kind != lexer.LiteralName ||
-		first.Token.Value != "doretreesave" || first.Executable {
-		t.Fatalf("first object = %#v, want literal name /doretreesave", first)
+	if first.Kind != AtomNode || first.Token.Kind != lexer.Name ||
+		first.Token.Value != "systemdict" || !first.Executable {
+		t.Fatalf("first object = %#v, want executable name systemdict", first)
 	}
-	if len(program.Nodes) <= 10 {
-		t.Fatalf("program has only %d roots, cannot inspect initial procedure", len(program.Nodes))
+	if len(program.Nodes) < 3 {
+		t.Fatalf("program has only %d roots, cannot inspect save-token prolog", len(program.Nodes))
 	}
-	procedure := program.Nodes[10]
-	if procedure.Kind != ProcedureNode || !procedure.Executable || len(procedure.Children) == 0 {
+	saveName := program.Nodes[2]
+	if saveName.Kind != AtomNode || saveName.Token.Kind != lexer.LiteralName ||
+		saveName.Token.Value != "doretreesave" || saveName.Executable {
+		t.Fatalf("third object = %#v, want literal name /doretreesave", saveName)
+	}
+	// Locate the first procedure by its preceding literal name instead of a
+	// hard-coded root index: the prolog may grow without changing this contract.
+	procedureIndex := -1
+	for i := range program.Nodes {
+		if program.Nodes[i].Kind != ProcedureNode {
+			continue
+		}
+		if i == 0 || program.Nodes[i-1].Token.Value != "Prgb" {
+			t.Fatalf("first procedure at root %d is not the Prgb procedure: %#v", i, program.Nodes[i])
+		}
+		procedureIndex = i
+		break
+	}
+	if procedureIndex < 0 {
+		t.Fatal("Prgb procedure is missing")
+	}
+	procedure := program.Nodes[procedureIndex]
+	if !procedure.Executable || len(procedure.Children) == 0 {
 		t.Fatalf("Prgb procedure = %#v, want non-empty executable procedure", procedure)
 	}
 	last := program.Nodes[len(program.Nodes)-1]
@@ -50226,7 +50247,7 @@ func TestParseSourcePublicDomainDoreTreeCorpus(t *testing.T) {
 		t.Fatalf("last object = %#v, want executable name restore", last)
 	}
 
-	for _, token := range []lexer.Token{first.Token, procedure.Token, last.Token} {
+	for _, token := range []lexer.Token{first.Token, saveName.Token, procedure.Token, last.Token} {
 		start, end := token.Start.Offset, token.End.Offset
 		if start < 0 || end < start || end > len(source) ||
 			string(source[start:end]) != token.Text {
