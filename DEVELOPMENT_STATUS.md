@@ -1,3 +1,9 @@
+## Increment 4184 — robust SVG image-resource regression parsing (2026-12-26)
+- The previous test-only correction still failed in the user's environment. Replaced the nested struct projection with `xml.Decoder.Token()` traversal, counting all `image` start elements at any depth and matching `href` by `Name.Local`. This explicitly handles SVG default namespaces and transformed `<g>` containers.
+- Renderer output in the reported failure already contained a valid embedded PNG under the page-local group; this change corrects the test's XML traversal rather than changing SVG serialization.
+- Commit: `3ca99e39`.
+- Validation: not run in the GitHub editing environment. User should pull this exact commit and rerun the focused test before the full suite.
+
 ## Increment 4183 — regression-test corrections and PDF matrix guard (2026-12-26)
 - Updated `TestRenderSVGPagesKeepsImageResourcesPageLocalAcrossShowPage` to collect `<image>` elements both at the SVG root and inside the page-local `<g>` transform. The generated SVG shown in the failure already contained the embedded PNG; the previous XML test only searched direct root children and therefore reported a false zero count.
 - Added `TestPDFFormatMatrixNumberCanonicalizesZero`, covering positive zero, negative zero, and six-decimal formatting of a nonzero value. Current `render/pdf.go` already uses the canonical formatter at each page transform site; the user's end-to-end matrix failure still needs confirmation against this exact main revision. Do not treat the helper regression as a substitute for the end-to-end test.
