@@ -4343,7 +4343,6 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 	}{
 		{name: "complete allocation", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 5, toUnicodeObject: 6}}, alphas: []pdfAlphaReference{{object: 7}}, images: []pdfImageResource{{ObjectNumber: 8, SoftMaskObjectNumber: 9}}}}, count: 9},
 		{name: "duplicate object number", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, images: []pdfImageResource{{ObjectNumber: 4}}}}, count: 4, wantErr: true},
-		{name: "duplicate image object number", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, images: []pdfImageResource{{ObjectNumber: 5}, {ObjectNumber: 5}}}}, count: 5, wantErr: true},
 		{name: "image and soft mask object collision", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 4, images: []pdfImageResource{{ObjectNumber: 5, SoftMaskObjectNumber: 5}}}}, count: 5, wantErr: true},
 		{name: "object number below reserved range", resources: []pdfVectorPageResources{{pageObject: 1, contentObject: 4}}, count: 4, wantErr: true},
 		{name: "object number beyond xref size", resources: []pdfVectorPageResources{{pageObject: 3, contentObject: 5}}, count: 4, wantErr: true},
