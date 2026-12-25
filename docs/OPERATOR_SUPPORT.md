@@ -668,10 +668,19 @@ These operators consume only caller-authorized object.File values and writable P
 
 | Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
-| curveto | 1 | Graphics / Paths | implemented (flattened) | Accepts six finite numeric operands, requires a current point, transforms the cubic control/end points through the CTM, and appends 24 line segments; operand stack remains unchanged on failure. | Adaptive flattening tolerance and native cubic path preservation in SVG/PDF. |
+| curveto | 1 | Graphics / Paths | implemented (flattened) | Accepts six finite numeric operands, requires a current point, transforms the cubic control/end points through the CTM, preserves a native cubic segment, and adaptively flattens points for raster painting; operand stack remains unchanged on failure. | Exact-HEAD validation; independent SVG/PDF parser and renderer checks. |
 
 ## Increment 3855 — adaptive `curveto` geometry
 
 | Operator | LanguageLevel | Domain | Status | Verified behavior | Remaining work |
 | --- | --- | --- | --- | --- | --- |
-| curveto | 1 | Graphics / Paths | implemented (adaptive flattening) | Uses recursive De Casteljau subdivision with 0.25 device-pixel flatness tolerance and a depth-12 safety cap; rejects non-finite subdivision calculations. | Native cubic path preservation and SVG/PDF cubic operators; full exact-HEAD validation. |
+| curveto | 1 | Graphics / Paths | implemented (adaptive flattening) | Uses recursive De Casteljau subdivision with 0.25 device-pixel flatness tolerance and a depth-12 safety cap; rejects non-finite subdivision calculations. | Full exact-HEAD validation and independent SVG/PDF parser and renderer checks. |
+
+
+## Increment 3856 — native cubic vector serialization
+
+| Backend | Status | Verified by source/tests | Remaining work |
+| --- | --- | --- | --- |
+| SVG | native cubic command implemented | graphics.PathSegmentCubic is serialized as SVG C; integration test checks that no flattened L commands replace the curve. | Run tests and validate output with an independent SVG renderer. |
+| PDF | native cubic command implemented | graphics.PathSegmentCubic is serialized as PDF c; integration test checks the content stream. | Run tests and validate output with an independent PDF parser/renderer. |
+| Raster | adaptive flattened geometry retained | Subpath.Points continues to contain flattened curve points used by fill/stroke rasterization. | Compare raster output against vector output on representative fixtures. |
