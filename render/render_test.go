@@ -406,47 +406,76 @@ showpage
 	if info.Pages != 2 {
 		t.Fatalf("PDF page count = %d; want 2", info.Pages)
 	}
+	pdf := output.Bytes()
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		relativeEnd := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if relativeEnd < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+relativeEnd])
+	}
+	pageFont := func(pageObject int) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		const marker = "/Font << /F1 "
+		start := strings.Index(body, marker)
+		if start < 0 {
+			t.Fatalf("page object %d has no F1 resource: %s", pageObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start+len(marker):], "%d 0 R", &number); err != nil {
+			t.Fatalf("parse page %d font reference: %v", pageObject, err)
+		}
+		return number
+	}
+	toUnicode := func(fontObject int) string {
+		t.Helper()
+		body := objectBody(fontObject)
+		start := strings.Index(body, "/ToUnicode ")
+		if start < 0 {
+			t.Fatalf("font object %d has no ToUnicode reference: %s", fontObject, body)
+		}
+		var number int
+		if _, err := fmt.Sscanf(body[start:], "/ToUnicode %d 0 R", &number); err != nil {
+			t.Fatalf("parse font object %d ToUnicode reference: %v", fontObject, err)
+		}
+		return objectBody(number)
+	}
 
-	pdf := output.String()
-	for _, fragment := range []string{
-		"/Type /Pages /Kids [ 3 0 R 5 0 R ] /Count 2",
-		"/BaseFont /Helvetica",
-		"/BaseFont /Courier",
-		"/Differences [ 65 /quoteright ]",
-		"/Differences [ 65 /Aacute ]",
-		"<41> <2019>",
-		"<41> <00C1>",
-		"<41> Tj",
+	firstFont, secondFont := pageFont(3), pageFont(5)
+	if firstFont == secondFont {
+		t.Fatalf("both pages share font object %d; want independent page-local resources", firstFont)
+	}
+	firstFontBody, secondFontBody := objectBody(firstFont), objectBody(secondFont)
+	for _, check := range []struct {
+		name, body, baseFont, difference, unicode string
+	}{
+		{"first page", firstFontBody, "/BaseFont /Helvetica", "/Differences [ 65 /quoteright ]", "<41> <2019>"},
+		{"second page", secondFontBody, "/BaseFont /Courier", "/Differences [ 65 /Aacute ]", "<41> <00C1>"},
 	} {
-		if !strings.Contains(pdf, fragment) {
-			t.Errorf("multi-page PDF missing %q: %s", fragment, pdf)
+		if !strings.Contains(check.body, check.baseFont) || !strings.Contains(check.body, check.difference) {
+			t.Errorf("%s font dictionary lost its base font or encoding: %s", check.name, check.body)
+		}
+		cmap := toUnicode(map[bool]int{true: firstFont, false: secondFont}[check.name == "first page"])
+		if !strings.Contains(cmap, check.unicode) {
+			t.Errorf("%s ToUnicode stream is missing %q: %s", check.name, check.unicode, cmap)
 		}
 	}
-	if got := strings.Count(pdf, "/Type /Page /Parent 2 0 R"); got != 2 {
-		t.Fatalf("PDF page objects = %d; want 2", got)
+	if firstCMap, secondCMap := toUnicode(firstFont), toUnicode(secondFont); firstCMap == secondCMap {
+		t.Fatal("both pages share identical ToUnicode streams; expected page-specific character mappings")
 	}
-	if got := strings.Count(pdf, "/ToUnicode "); got != 2 {
-		t.Fatalf("page-local ToUnicode font references = %d; want 2", got)
-	}
-	if got := strings.Count(pdf, "/Differences [ 65 /"); got != 2 {
-		t.Fatalf("page-local encoding Differences entries = %d; want 2", got)
-	}
-	firstPage := strings.Index(pdf, "/Type /Page /Parent 2 0 R")
-	secondPage := strings.Index(pdf[firstPage+1:], "/Type /Page /Parent 2 0 R")
-	if firstPage < 0 || secondPage < 0 {
-		t.Fatal("could not locate both PDF page dictionaries")
-	}
-	secondPage += firstPage + 1
-	firstContent := strings.Index(pdf, "BT\n/F1 1000 Tf")
-	secondContent := strings.LastIndex(pdf, "BT\n/F1 1000 Tf")
-	if firstContent < 0 || secondContent <= firstContent {
-		t.Fatalf("expected independently serialized text content on both pages: %s", pdf)
-	}
-	if !strings.Contains(pdf[firstContent:secondContent], "<41> Tj") ||
-		!strings.Contains(pdf[secondContent:], "<41> Tj") {
-		t.Fatal("text-show operators were not retained in both page content streams")
+	if !strings.Contains(objectBody(4), "<41> Tj") || !strings.Contains(objectBody(6), "<41> Tj") {
+		t.Fatal("both page content streams must retain their own text-show operation")
 	}
 }
+
 
 func TestRenderPDFMultipageXrefOffsetsPointToObjects(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
