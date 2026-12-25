@@ -1,3 +1,13 @@
+## Increment 4181 — apply page-local geometry to vector PDF output
+
+- Make `RenderPDF` resolve each delivered page's effective DSC bounds with `Info.PageBoundsAt`, falling back to the document box for pages without page-local metadata.
+- Keep paint events in the shared device coordinate space, then apply a page-specific PDF content transform that accounts for the document origin, page origin, and device-to-point scale.
+- Emit an independent PDF `/MediaBox` width and height for each page; preserve the existing builder's document-sized fallback for legacy callers that do not set per-page dimensions.
+- Add a two-page regression with distinct page sizes and non-zero origins. Inspect each page object and its referenced content stream, asserting the local MediaBox and origin-adjustment matrix.
+- Scope: PDF vector output only. SVG and raster page snapshots still use document-level geometry and remain follow-up work; do not claim complete per-page rendering.
+- Validation: not run in the GitHub editing environment. User reports the full suite passed on the preceding revision. Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run TestRenderPDFPagesUsePageLocalBoundingBoxes -count=1 -v`, then `go test ./... -json -timeout=300s`.
+- Next: apply equivalent page-local viewBox and coordinate translation to SVG; then redesign raster page delivery so each snapshot can have its own dimensions and CTM.
+
 ## Increment 4180 — resolve effective page geometry and raster sizing
 
 - Add `Info.PageBoundsAt(index)` for zero-based page lookup: prefer page-local HiResBoundingBox, then PageBoundingBox, then document-level bounds; reject negative and out-of-range indexes.
@@ -5,7 +15,7 @@
 - Keep the existing `PageBounds()` and `RasterDimensions()` behavior unchanged for compatibility.
 - Test mixed local/document fallback, single-page metadata, invalid indexes, differing page sizes, width-only aspect preservation, and explicit dimensions.
 - Validation: not run in the GitHub editing environment. Run `gofmt -w document/document.go document/document_test.go`, `go test ./document -count=1`, then `go test ./... -json -timeout=300s`.
-- Next: consume effective per-page bounds in raster snapshots and vector page serialization, including crop offsets for non-zero page origins; keep this helper-only increment separate from backend behavior changes.
+- Next: consume effective per-page bounds in each output backend, including crop offsets for non-zero page origins. PDF vector output is addressed in Increment 4181; SVG and raster snapshots remain pending.
 
 ## Increment 4179 — parse page-local DSC geometry
 
