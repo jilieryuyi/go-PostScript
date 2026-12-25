@@ -3975,3 +3975,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Verify that integration followed by inverse parameter lookup recovers each original parameter within a tolerance appropriate to the adaptive integrator.
 - Run gofmt, focused inversion/scale tests, and the full suite on latest main.
 
+
+
+## Increment 4039 — preserve tiny positive native dash intervals
+
+- Fixed native cubic dash phase normalization and zero-entry advancement to treat only exactly zero dash lengths as empty. The former absolute 1e-12 threshold silently discarded valid positive on/off intervals smaller than that value.
+- Added TestDashPathPreservesSubPicometerNativeDashIntervals using a 5e-11-unit native cubic and 5e-13-unit positive on/off intervals; it requires 25 separate native cubic dash runs.
+- Reuses the shared native cubic dash splitter; no backend-specific dash implementation was added.
+- **Validation pending:** this GitHub editing environment cannot run gofmt or Go tests. Run gofmt -w graphics/state.go graphics/state_test.go, the focused tiny-dash/tiny-cubic tests, and go test ./... -json -timeout=300s on the resulting main HEAD. No post-change pass is claimed.
