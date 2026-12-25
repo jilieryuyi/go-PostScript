@@ -3490,3 +3490,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This is a rendering capability fix, independent of the earlier PDF Unicode Encoding regression; no CI wait is required.
 - Validation: GitHub editing connection cannot run gofmt/go test. Run gofmt -w graphics/state.go graphics/state_test.go, go test ./graphics -run 'TestShowSupportsCore14MetricAliases|TestShowUsesUnicodeFallbackForCustomGlyphNames' -count=1, then go test ./... -json -timeout=300s.
 - Next: continue auditing shared text measurement/painting consistency for AShow, WidthShow, SVG, and PDF while preserving page-local Encoding snapshots.
+
+## Increment 3995 — verify Core 14 aliases end to end in PDF and SVG
+
+- The user reports `go test ./... -json -timeout=300s` passes after Increment 3994, including the raster painter's Core 14 alias normalization and Unicode custom-glyph fallback coverage.
+- Expand the PDF font-alias integration test from a single Arial case to all 12 supported Arial, Times New Roman, and Courier New faces (regular, bold, italic, and bold-italic), asserting the canonical Type 1 BaseFont and original text bytes.
+- Add an SVG integration matrix for the same 12 aliases, asserting canonical font-family and the expected weight/style attributes.
+- No production behavior change is assumed: both vector backends already share `graphics.Core14BaseFont`; this increment locks their end-to-end serialization contract to the graphics-layer alias fix.
+- Validation: run gofmt -w render/render_test.go, the focused PDF/SVG alias tests, and `go test ./... -json -timeout=300s`. GitHub editing connection cannot execute Go tests.
+- Next: use the expanded integration coverage as a baseline for cross-backend text placement and Encoding consistency, then resume practical PS/EPS corpus compatibility.
