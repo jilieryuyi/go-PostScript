@@ -78,6 +78,18 @@ var standardFontNames = map[string]struct{}{
 	"Symbol": {}, "ZapfDingbats": {},
 }
 
+func fontMatrixObject(matrix graphics.Matrix) psobject.Object {
+	array := psobject.ArrayFrom([]psobject.Object{
+		{Kind: psobject.RealKind, Value: matrix.A},
+		{Kind: psobject.RealKind, Value: matrix.B},
+		{Kind: psobject.RealKind, Value: matrix.C},
+		{Kind: psobject.RealKind, Value: matrix.D},
+		{Kind: psobject.RealKind, Value: matrix.TX},
+		{Kind: psobject.RealKind, Value: matrix.TY},
+	})
+	return psobject.Object{Kind: psobject.ArrayKind, Value: array}
+}
+
 func fontDictionary(font graphics.Font) (*psobject.Dictionary, error) {
 	dictionary, err := psobject.NewDictionary(3)
 	if err != nil { return nil, err }
@@ -85,17 +97,22 @@ func fontDictionary(font graphics.Font) (*psobject.Dictionary, error) {
 	matrixKey := psobject.Object{Kind: psobject.LiteralNameKind, Value: "FontMatrix"}
 	typeKey := psobject.Object{Kind: psobject.LiteralNameKind, Value: "FontType"}
 	name := psobject.Object{Kind: psobject.NameKind, Value: font.Name}
-	matrix := psobject.ArrayFrom([]psobject.Object{
-		{Kind: psobject.RealKind, Value: font.Matrix.A},
-		{Kind: psobject.RealKind, Value: font.Matrix.B},
-		{Kind: psobject.RealKind, Value: font.Matrix.C},
-		{Kind: psobject.RealKind, Value: font.Matrix.D},
-		{Kind: psobject.RealKind, Value: font.Matrix.TX},
-		{Kind: psobject.RealKind, Value: font.Matrix.TY},
-	})
 	if err := dictionary.Put(nameKey, name); err != nil { return nil, err }
-	if err := dictionary.Put(matrixKey, psobject.Object{Kind: psobject.ArrayKind, Value: matrix}); err != nil { return nil, err }
+	if err := dictionary.Put(matrixKey, fontMatrixObject(font.Matrix)); err != nil { return nil, err }
 	if err := dictionary.Put(typeKey, psobject.Object{Kind: psobject.IntegerKind, Value: int64(1)}); err != nil { return nil, err }
+	return dictionary, nil
+}
+
+// scaledFontDictionary preserves font-specific dictionary entries while
+// replacing only FontMatrix, as required by scalefont's dictionary semantics.
+func scaledFontDictionary(source *psobject.Dictionary, matrix graphics.Matrix) (*psobject.Dictionary, error) {
+	if source == nil { return nil, postScriptLanguageError(ErrTypeCheck, "scalefont requires a font dictionary") }
+	dictionary, err := psobject.NewDictionary(source.Len())
+	if err != nil { return nil, err }
+	if err := dictionary.CopyFrom(source); err != nil { return nil, err }
+	if err := dictionary.Put(psobject.Object{Kind: psobject.LiteralNameKind, Value: "FontMatrix"}, fontMatrixObject(matrix)); err != nil {
+		return nil, err
+	}
 	return dictionary, nil
 }
 
@@ -144,7 +161,9 @@ func operatorScaleFont(context *ExecutionContext) error {
 	scale, ok := numeric(scaleValue); if !ok { return postScriptLanguageError(ErrTypeCheck, "scalefont requires a numeric scale") }
 	font, err := fontFromDictionary(dictionaryValue); if err != nil { return err }
 	scaled, err := font.Scale(scale); if err != nil { return postScriptLanguageError(ErrRangeCheck, err.Error()) }
-	dictionary, err := fontDictionary(scaled); if err != nil { return err }
+	sourceDictionary, ok := dictionaryValue.Value.(*psobject.Dictionary)
+	if !ok || sourceDictionary == nil { return postScriptLanguageError(ErrTypeCheck, "scalefont requires a valid font dictionary") }
+	dictionary, err := scaledFontDictionary(sourceDictionary, scaled.Matrix); if err != nil { return err }
 	_, _ = context.OperandStack.Pop(); _, _ = context.OperandStack.Pop()
 	return context.OperandStack.Push(psobject.Object{Kind:psobject.DictionaryKind, Value:dictionary})
 }
