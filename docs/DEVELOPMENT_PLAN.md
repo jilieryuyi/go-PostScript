@@ -11191,3 +11191,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Move `mutatePageObject` test helper before its first use.
 - [ ] Run gofmt and the focused PDF regression tests.
 - [ ] Run `go test ./... -json -timeout=300s`; prior runtime regression must be retested.
+
+
+### Increment 4106 — accept nested PDF font Encoding type dictionaries (2026-12-26)
+- [x] Trace the 22 user-reported PDF rendering failures to the vector PDF resource validator's font Type cardinality check.
+- [x] Correct the validator to count the font dictionary's Type/Font entry rather than rejecting any nested Type key in the object body.
+- [x] Add a regression proving a valid nested Encoding dictionary with its own Type/Encoding entry is accepted while duplicate Type/Font remains rejected.
+- [ ] Run gofmt, focused PDF resource and font/ligature tests, and go test ./... -json -timeout=300s.
+- **Validation:** code and regression are committed to main; test execution has not been performed in this GitHub-only session. The 22 failures reported by the user remain pending confirmation against the fix.
+- **Next:** rerun the exact failing ligature/Encoding tests and inspect any remaining failures before resuming page-tree reachability validation.
+- **Commits:** c3cd1b53cbfee2ac62a1dd4babd3bec3ae738923 (validator), d79ee7a9ec4aaf632cdae3b9fa821b72465c8b08 (regression).
