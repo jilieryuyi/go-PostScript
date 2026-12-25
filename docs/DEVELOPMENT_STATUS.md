@@ -1,4 +1,15 @@
 
+## Increment 4159 — IMPLEMENTED / VALIDATION PENDING
+- [x] Added negative-origin EPS source with integer BoundingBox and fractional HiResBoundingBox.
+- [x] Asserted HiResBoundingBox precedence, exact raster extent, and translated diagonal endpoints.
+- [x] Exercised PNG at 72/144 DPI, JPEG, SVG, and PDF MediaBox/vector geometry.
+- [x] Kept the test fixture inline; external corpus hashes are unchanged.
+- [ ] Run gofmt on render/render_test.go.
+- [ ] Run `go test ./render -run '^TestRenderEPSHiResBoundingBoxOffsetsNegativeOriginAcrossBackends$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The full suite passed on the prior main revision per user report; this new regression still needs execution.
+
+
 ## Increment 4158 — IMPLEMENTED / VALIDATION PENDING
 - [x] Compared the reported parser expectation with current main; the report is using the pre-4156 assertion.
 - [x] Compared the reported dictionary capacity 168 with current main's `systemdict` allocation; current main reserves 1024 spare entries.
