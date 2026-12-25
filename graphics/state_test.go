@@ -289,6 +289,56 @@ func TestMixedWindingClipIntersectionAndRestore(t *testing.T) {
 	if got := surface.RGBA().RGBAAt(5, 5).A; got != 0 { t.Fatalf("restored even-odd hole alpha = %d; want 0", got) }
 }
 
+func TestBezierClipUsesFlattenedGeometryUnderCTM(t *testing.T) {
+	cases := []struct {
+		name string
+		matrix Matrix
+		outsideX, outsideY int
+		insideX, insideY int
+	}{
+		{name: "identity", matrix: Identity(), outsideX: 10, outsideY: 2, insideX: 10, insideY: 7},
+		{name: "scaled-translated", matrix: Matrix{A: 1.5, D: 1.5, TX: 1, TY: 1}, outsideX: 16, outsideY: 4, insideX: 16, insideY: 10},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(32, 32)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := state.SetCTM(tc.matrix); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(2, 8); err != nil { t.Fatal(err) }
+			if err := state.CurveTo(2, 2, 10, 2, 10, 8); err != nil { t.Fatal(err) }
+			for _, point := range []Point{{10,10},{2,10}} {
+				if err := state.LineTo(point.X, point.Y); err != nil { t.Fatal(err) }
+			}
+			if err := state.ClosePath(); err != nil { t.Fatal(err) }
+			if err := state.Clip(); err != nil { t.Fatal(err) }
+			state.NewPath()
+			for i, point := range []Point{{-1,-1},{21,-1},{21,21},{-1,21}} {
+				if i == 0 { err = state.MoveTo(point.X, point.Y) } else { err = state.LineTo(point.X, point.Y) }
+				if err != nil { t.Fatal(err) }
+			}
+			if err := state.ClosePath(); err != nil { t.Fatal(err) }
+			if err := state.Fill(); err != nil { t.Fatal(err) }
+			if got := surface.RGBA().RGBAAt(tc.outsideX, tc.outsideY).A; got != 0 {
+				t.Fatalf("pixel above cubic boundary alpha = %d; want 0", got)
+			}
+			if got := surface.RGBA().RGBAAt(tc.insideX, tc.insideY).A; got != 255 {
+				t.Fatalf("pixel below cubic boundary alpha = %d; want 255", got)
+			}
+			operations := state.Operations()
+			if len(operations) != 1 || len(operations[0].ClipPaths) != 1 {
+				t.Fatalf("paint operation clip snapshot = %#v; want one clip region", operations)
+			}
+			foundCubic := false
+			for _, segment := range operations[0].ClipPaths[0].Path[0].Segments {
+				if segment.Command == PathSegmentCubic { foundCubic = true; break }
+			}
+			if !foundCubic { t.Fatal("clip snapshot lost its native cubic segment") }
+		})
+	}
+}
+
 func TestClipWithEmptyPathProducesEmptyClip(t *testing.T) {
 	surface, err := raster.NewSurface(4, 4)
 	if err != nil { t.Fatal(err) }
