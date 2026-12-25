@@ -15607,3 +15607,11 @@ The initial inventory note overstated the object package production-file count. 
 - Confirmed Go 1.22 module declaration. No CI result was inspected or used.
 - Static review only: this environment cannot execute the repository's Go commands through the GitHub source API. No test, coverage, or fuzz execution is claimed. No script defect warranted a speculative edit.
 - No Go source/test changes or new files. Next: obtain four current coverprofiles from a runnable exact-main checkout, close measured gaps in existing test files, then run Tier-1 fuzz.
+
+
+## 2026-12-25 — Increment 3798: full-suite regression checkpoint
+- Reconciled starting live `main` HEAD `fdd19e9dc5a8861f9ac56deede69477c27ea7c65`.
+- User reports `go test ./... -json -timeout=300s` completed with all tests passing. The assistant runtime did not independently execute the command; this is explicitly user-reported evidence.
+- CI results ignored. No new package coverage profiles or exact coverage percentages were supplied, so the four 100.0% gates remain unverified.
+- Tier-1 fuzz remains deferred until Lexer, Object, Parser, and VM each independently pass the exact coverage threshold.
+- No Go source/test edits or new files. Next: obtain four profiles from a runnable checkout of the exact main revision and target only measured gaps in the existing test files.
