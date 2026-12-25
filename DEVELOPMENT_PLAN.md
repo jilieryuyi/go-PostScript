@@ -3320,3 +3320,10 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - The vector PDF writer now runs this check after writing the trailer and before returning the generated document.
 - Added positive and negative tests for valid tables, incorrect startxref positions, mismatched object offsets, truncated tables, and out-of-range xref positions.
 - User reports `go test ./... -json -timeout=300s` passed after Increment 3954. This increment has not yet been run locally.
+
+### Increment 3956 — validate references embedded in PDF object dictionaries
+
+- Added a serialized-object reference audit before xref emission. It scans each generated object's dictionary portion (excluding stream payloads) for indirect `N 0 R` references and rejects zero, out-of-range, or unallocated targets.
+- This covers references emitted for page trees, page contents, fonts, ToUnicode maps, graphics states, image XObjects, and soft masks without interpreting compressed stream bytes as dictionary syntax.
+- Added focused tests for resolved references, out-of-range targets, and object zero references.
+- User reports `go test ./... -json -timeout=300s` passed after Increment 3955. Increment 3956 is pending local verification.
