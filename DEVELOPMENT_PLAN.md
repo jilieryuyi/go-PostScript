@@ -1,3 +1,12 @@
+## Increment 4158 — diagnose stale validation checkout and lock systemdict headroom
+
+- The newly reported local failures do not match the checked-out GitHub `main` source: current `parser/parser_test.go` expects the first Dore Tree root to be executable `systemdict` and the third root to be literal `doretreesave`; the report instead shows the old assertion expecting `doretreesave` as the first root.
+- The reported dictionary capacity `168` equals the pre-Increment-4156 built-in systemdict size (`len(operators)+constants+errordict`), while current `vm/vm.go` allocates that base plus 1024 spare entries. This independently indicates the Go test process is compiling a checkout older than commit `dadd8a29`.
+- Added an explicit capacity regression assertion to `TestInterpreterRestoresSystemDictionarySaveTokenAfterClearingDictionaryStack`, so an old build fails with a direct spare-capacity diagnostic instead of only failing later in `def`.
+- No further capacity increase is justified: the current main implementation already reserves 1024 extra entries; blindly increasing it would hide a checkout synchronization problem.
+- Validation: no local Go runtime/repository checkout is available in this editing session. The current main source was inspected via GitHub; gofmt and Go tests remain pending.
+- Next: synchronize the test workspace to the latest main commit, verify `git rev-parse HEAD`, then run the focused VM/parser/render tests and the full suite. Investigate new failures only after confirming the tested source revision.
+
 ## Increment 4157 — strengthen real Dore Tree output-content validation
 
 - Replaced the PNG alpha-only assertion: the fixture paints an opaque full-page background, so alpha coverage could pass even if all tree geometry disappeared.

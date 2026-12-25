@@ -1,4 +1,14 @@
 
+## Increment 4158 — IMPLEMENTED / VALIDATION PENDING
+- [x] Compared the reported parser expectation with current main; the report is using the pre-4156 assertion.
+- [x] Compared the reported dictionary capacity 168 with current main's `systemdict` allocation; current main reserves 1024 spare entries.
+- [x] Added an explicit spare-capacity assertion to the existing systemdict save/restore regression test.
+- [ ] Run gofmt on vm/coverage_operators_test.go.
+- [ ] Confirm the local test checkout is at the latest main commit (`git rev-parse HEAD`).
+- [ ] Run focused VM/parser/render tests, then `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The supplied failures are consistent with stale source rather than current main; do not raise dictionary capacity again until tests run against the current commit.
+
+
 ## Increment 4157 — IMPLEMENTED / VALIDATION PENDING
 - [x] Replaced misleading PNG non-transparent coverage check with sampled color-diversity and non-dominant-background assertions.
 - [x] Added SVG path-count and PDF vector-fill-count checks for the public-domain Dore Tree fixture.
