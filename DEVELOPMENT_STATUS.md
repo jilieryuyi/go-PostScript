@@ -1038,5 +1038,5 @@
 
 - Added `TestRenderPDFKeepsImageResourcesPageLocalAcrossShowPage`, an end-to-end two-page `RenderPDF` test using different planar RGB `colorimage` samples on each page.
 - The test checks page-local image XObject references, per-page content-stream drawing operations, and decoded DeviceRGB sample bytes.
-- Commits: `74b165b8674c5a9292744cd30a6695d4ac8ab64b` (initial test), `66f6caf3a7dfed4b2612945f4e5ead4501643836` (correct planar sample expectations).
+- Commits: `74b165b8674c5a9292744cd30a6695d4ac8ab64b` (initial test), `66f6caf3a7dfed4b2612945f4e5ead4501643836` (correct planar sample expectations), `0d4a02e1f7c640e780f0c067d6488513b5d507d9` (clarify sample descriptions).
 - User-reported full-suite pass was received before this increment; the new test remains unverified until rerun.
