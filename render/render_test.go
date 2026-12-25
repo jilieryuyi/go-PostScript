@@ -2,10 +2,10 @@ package render
 
 import (
 	"bytes"
+	"compress/zlib"
 	"crypto/sha256"
-    "compress/zlib"
-    "encoding/base64"
-    "encoding/xml"
+	"encoding/base64"
+	"encoding/xml"
 	"errors"
 	"fmt"
 	"image"
