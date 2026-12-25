@@ -794,3 +794,15 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Use actual coverprofiles and uncovered-block diagnostics to close gaps in the existing seven test files only; require every language package to reach exactly `100.0%`.
 - [ ] After all four coverage gates pass, run all six sequential Tier-1 fuzz campaigns from `fuzz-tier1.sh` on one clean, pinned `main` revision.
 - **Status: LIVE MAIN / PLAN / COVERAGE GATE RECONCILED; EXECUTION ENVIRONMENT BLOCKED.** The available GitHub integration provides repository/file operations but no remote shell or Go runner; the local runtime has Go 1.23.2 but no repository checkout or `go.mod`. No independent test, coverage, or fuzz result is claimed. No production/test source changes. CI ignored.
+
+
+## Increment 3756 — package test-layout and source inventory audit (2026-12-25)
+- [x] Pinned the audit to current `main` HEAD `f43baf5cc74f9152b3268a1f44804cdcf8d5765a`.
+- [x] Enumerated the complete recursive Go source tree: 18 Go files across the four language packages, including the existing seven test files.
+- [x] Retrieved and statically inventoried the current Lexer, Parser, and Object production sources and their consolidated package tests. The largest existing suites remain in `lexer/lexer_test.go` (19,116 lines) and `parser/parser_test.go` (50,706 lines); Object tests remain in its two established files.
+- [x] Confirmed source/test inventory is suitable for continuing in-place; no additional test files are warranted.
+- [x] Did not treat simple function-name references as proof of statement coverage; static inventories cannot replace Go coverprofiles.
+- [ ] Acquire an executable checkout/Go runner for this pinned revision; run `go test ./... -json -timeout=300s` and `./coverage.sh` locally.
+- [ ] Use actual zero-count coverprofile blocks to target additions in the existing test files; require exact 100.0% for all four packages before fuzzing.
+- [ ] Run the six Tier-1 fuzz campaigns after coverage closure on a clean pinned revision.
+- **Status: TEST ORGANIZATION AND SOURCE INVENTORY AUDITED; MEASURED COVERAGE REMAINS BLOCKED.** GitHub integration exposes file/Git operations but no command runner; local runtime has no checkout. No production/test changes and no coverage/test/fuzz success is claimed. CI ignored.
