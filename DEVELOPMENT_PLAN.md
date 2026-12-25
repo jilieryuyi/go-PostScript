@@ -1,3 +1,11 @@
+## Increment 4149 — restore Dore Tree trailer after cleardictstack
+
+- Confirmed the current corpus manifest entry 5 already contains parser tests, render tests, and expected assertions, and the current parser validator already recognizes `repository-authored-integration-fixture`. The reported manifest diagnostics therefore came from a checkout older than the current main source; sync main before rerunning.
+- Traced the Dore Tree trailer: `cleardictstack` intentionally preserves only systemdict, so the earlier `/doretreesave save def` binding in userdict is no longer on the dictionary stack. The trailer now explicitly executes `userdict begin` before resolving `doretreesave`, consistent with the VM's documented dictionary-stack semantics.
+- Recomputed the fixture byte length and Git blob SHA-1 in the manifest from the exact modified fixture bytes.
+- Added a VM regression covering save/def, clear, cleardictstack, userdict, begin, and restore through executable PostScript names.
+- Validation: GitHub source and blob identity inspected; Go tests and gofmt not run in this environment. Run the corpus-manifest, VM regression, Dore Tree four-backend, and full-suite commands after pulling.
+
 ## Increment 4148 — end-to-end save/restore name resolution guards
 
 - Added a VM execution regression that exercises executable `save` and `restore` names through the interpreter and system dictionary, rather than calling operator functions directly.
