@@ -763,8 +763,7 @@ func (s *State) drawTextRun(data []byte, matrix Matrix, origin Point, paint colo
 		glyphCode, ok := rasterGlyphCode(glyphName)
 		if !ok { return ErrUnsupportedFontMetrics }
 		glyphCodes[i] = glyphCode
-		metricCode := glyphMetricCode(glyphName)
-		advance := glyphAdvance(fontName, metricCode)
+		advance := glyphNameAdvance(fontName, glyphName)
 		if advance <= 0 { return ErrUnsupportedFontMetrics }
 		advances[i] = advance
 		width += advance
