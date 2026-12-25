@@ -976,3 +976,29 @@ func TestStringWidthErrorsPreserveOperands(t *testing.T) {
 		})
 	}
 }
+
+
+func TestStringWidthStackOverflowPreservesOperand(t *testing.T) {
+	surface, err := raster.NewSurface(4, 4)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	font, err := graphics.NewFont("Courier", graphics.Matrix{A: 0.001, D: 0.001})
+	if err != nil { t.Fatal(err) }
+	if err := state.SetFont(font); err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(1, 4, 50)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	value := object.Object{Kind: object.StringKind, Value: object.StringFromText("A")}
+	if err := context.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	if err := NewStandardOperatorRegistry().Execute("stringwidth", context); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("stringwidth error = %v, want ErrStackOverflow", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("stack length after overflow = %d, want 1", context.OperandStack.Len())
+	}
+	got, err := context.OperandStack.Peek(0)
+	if err != nil || got.Kind != object.StringKind {
+		t.Fatalf("operand after overflow = %#v, %v; want original string", got, err)
+	}
+}
