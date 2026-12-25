@@ -12688,10 +12688,10 @@ func TestOperatorRegistryZeroValueAndSystemDictionarySnapshotConsistency(t *test
 		}
 
 		names := registry.Names()
-		// systemdict contains the registry snapshot, three literal constants,
+		// systemdict contains the registry snapshot, four literal constants,
 		// and the standard /errordict binding.
-		if got := context.SystemDictionary.Len(); got != len(names)+4 {
-			t.Fatalf("systemdict length = %d, registry names = %d plus three literal constants and errordict", got, len(names))
+		if got := context.SystemDictionary.Len(); got != len(names)+5 {
+			t.Fatalf("systemdict length = %d, registry names = %d plus four literal constants and errordict", got, len(names))
 		}
 		errordictKey := object.Object{Kind: object.LiteralNameKind, Value: "errordict"}
 		errordictValue, found, err := context.SystemDictionary.Get(errordictKey)
@@ -89343,8 +89343,8 @@ func TestInitializeDictionariesAccountsForErrorDictionaryCapacityAndRollback(t *
 	if err := context.InitializeDictionaries(registry); err != nil {
 		t.Fatalf("InitializeDictionaries with exact permanent depth: %v", err)
 	}
-	if context.SystemDictionary.Len() != len(registry.Names())+4 {
-		t.Fatalf("systemdict length = %d, want operators + three constants + errordict (%d)", context.SystemDictionary.Len(), len(registry.Names())+4)
+	if context.SystemDictionary.Len() != len(registry.Names())+5 {
+		t.Fatalf("systemdict length = %d, want operators + four constants + errordict (%d)", context.SystemDictionary.Len(), len(registry.Names())+5)
 	}
 
 	failed, err := NewExecutionContext(8, 1, 100)
