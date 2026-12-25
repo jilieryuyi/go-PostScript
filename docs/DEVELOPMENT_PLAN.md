@@ -11017,3 +11017,5 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestPDFContentTokensIgnoreNonExecutableText$' -count=1`, and the full suite.
 - **Validation:** test fixture correction committed to `main`; execution remains pending in a Go-enabled environment.
 - **Commit:** `fca19cc3387f58a1ee011c30722219b733e4f50b`.
+
+- **Final fixture commit:** `a9c07259975b995624e805a93ec0e7ba85f9bee9` (removes the accidental extra expected `Tj` after isolating the hex-string input).
