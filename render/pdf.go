@@ -793,7 +793,11 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	}
 	parseResourceDictionary := func(pageBody []byte, category string) (map[string]int, error) {
 		key := []byte("/" + category)
-		if countPDFTokens(pageBody, key) != 1 {
+		keyCount := countPDFTokens(pageBody, key)
+		if keyCount == 0 {
+			return map[string]int{}, nil
+		}
+		if keyCount != 1 {
 			return nil, ErrInvalidOptions
 		}
 		keyIndex := bytes.Index(pageBody, key)
