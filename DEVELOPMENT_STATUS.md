@@ -1,10 +1,17 @@
+## Increment 4169 — reject ambiguous DSC BeginData qualifiers (2026-12-26)
+
+- **Status:** IMPLEMENTED — duplicate data encoding and duplicate data unit qualifiers now return ErrInvalidDSC.
+- **Regression coverage:** duplicate ASCII/Binary, Bytes/Lines, and Hexadecimal/Hex declarations.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed on the preceding revision (Increment 4168). New Increment 4169 changes are not yet tested; run gofmt, `go test ./document -count=1`, and the full suite.
+- **Next:** test BeginData line-boundary edge cases and real EPS samples.
+
 ## Increment 4168 — DOS EPS preview range regression isolation (2026-12-26)
 
 - **Status:** IMPLEMENTED — overlapping-section, WMF range, and TIFF range malformed fixtures now recompute a valid checksum after changing offsets/lengths.
 - **Why:** these tests previously failed at checksum validation first and therefore did not prove that the section-range checks themselves rejected the malformed fields.
-- **Validation:** not run in this session. Execute gofmt, go test ./document -count=1, and go test ./... -json -timeout=300s.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed on this revision.
 - **Commit:** test change `48d2728e`; documentation update follows.
-- **Next:** execute focused and full test suites locally; test external DOS EPS-with-preview samples.
+- **Next:** validate external DOS EPS-with-preview samples and continue DSC parser hardening.
 
 ## Increment 4167 — canonical DOS EPS checksum verified against epstopdf (2026-12-26)
 
