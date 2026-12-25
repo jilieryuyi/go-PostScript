@@ -1,3 +1,12 @@
+## Increment 4118 — PDF font validation diagnostics (2026-12-26)
+
+- **Status:** IN_PROGRESS — improved error detail committed; functional root cause remains unconfirmed.
+- **Evidence:** user reports 21 failures on the previous HEAD after Increment 4117; three representative failures still share the page font object validation stage.
+- **Change:** detailed diagnostics now identify whether the failure is the font object's top-level `/Type`, its `/ToUnicode` key/reference, reading the referenced CMap object, or the CMap stream's `/Length`/payload boundary.
+- **Commit:** `05add3198b3192aa942309f2855ffc219ee69fef`.
+- **Validation:** not run in this environment. Do not mark the PDF font fix VERIFIED.
+- **Next:** rerun focused tests on this HEAD and use the detailed error to correct the exact failed invariant, then run the full suite.
+
 ## Increment 4117 — PDF font Encoding/ToUnicode dictionary nesting (2026-12-26)
 
 - **Status:** IN_PROGRESS — serialization fix and regression assertions committed; focused and full Go test verification pending.
