@@ -3901,7 +3901,7 @@ func TestSVGTextFromEncodingSupportsGlyphNameSequences(t *testing.T) {
 	var encoding [256]string
 	encoding[0x41] = "f_f_i"
 	encoding[0x42] = "eacute"
-	encoding[0x43] = "uni1F600"
+	encoding[0x43] = "u1F600"
 
 	operation := graphics.TextOperation{
 		Text:        string([]byte{0x41, 0x42, 0x43}),
