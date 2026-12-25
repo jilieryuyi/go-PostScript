@@ -1,3 +1,12 @@
+## Increment 4101 — validate shared PDF font linkage and deterministic allocation
+
+- The user reports `go test ./... -json -timeout=300s` passed after Increment 4100.
+- Strengthened `validatePDFObjectAllocations`: a reused font object must always retain the same ToUnicode object reference, including consistently having no ToUnicode stream. This rejects malformed page resource graphs where one shared font object would serialize with conflicting CMap references.
+- Added allocation regressions for mismatched CMap object numbers, mixed absent/present ToUnicode references, and valid repeated font/CMap references.
+- Added a deterministic serialization regression: equivalent font maps populated in different insertion orders must produce byte-identical PDF output.
+- Validation: changes are committed, but Go tests cannot be executed in this GitHub editing environment. The user's full-suite pass predates Increment 4101. Run gofmt, the focused allocation/determinism tests, `go test -race ./render`, and `go test ./... -json -timeout=300s`.
+- Next: review PDF object graph validation and font-resource sharing against text encoding/Unicode edge cases, then continue end-to-end PS/EPS conversion fidelity improvements.
+
 ## Increment 4100 — deduplicate identical PDF font resources across pages
 
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4099.
