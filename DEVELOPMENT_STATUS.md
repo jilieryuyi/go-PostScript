@@ -1082,3 +1082,12 @@
 - Production code unchanged.
 - Commit: `c95a3487cac62d9bfd9fb1731dc4c2337489df16`.
 - **Validation pending:** run the focused image-resource test and the full Go suite.
+
+
+## Increment 3991 — PDF page-local image clipping regression (2026-12-25)
+
+- Added `TestRenderPDFKeepsImageClippingPageLocalAcrossShowPage` to `render/render_test.go`.
+- Two pages use different clip rectangles and separate image samples. Assertions inspect the corresponding page content objects, require `W n` and `/Im1 Do`, and ensure each page contains only its own clip geometry.
+- The fixture uses balanced `gsave`/`grestore`; production renderer unchanged.
+- Test commit: `bb9cfcc5329309d96d6458be5af4d83286b41e3f`.
+- **Validation pending:** run gofmt, the focused PDF clipping test, and `go test ./... -json -timeout=300s`.
