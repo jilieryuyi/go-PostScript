@@ -3749,3 +3749,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - No production change is made because the current matrix composition path already preserves all four components; this increment closes an explicit regression gap before changing coordinate math.
 - Validation status: full suite was reported passing before this new test. The new test and post-change full suite remain to be run; no post-change pass is claimed.
 - Next: run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderVectorBackendsComposeShearedNonUniformTextMatrix -count=1`, then `go test ./... -json -timeout=300s`. If green, inspect transformed text origins and baseline vectors for rotations and nested `gsave`/`grestore`.
+
+## Increment 4014 — preserve rotated text basis across vector backends
+
+- User-reported validation: `go test ./... -json -timeout=300s` passed on the main revision containing Increment 4013.
+- Continued the transform audit with a quarter-turn CTM `[0 1 -1 0 40 0]` applied to 10-point Helvetica text.
+- Add a renderer regression that parses the emitted SVG transform and PDF `Tm` matrix, verifies the rotated linear basis (`0`, `0.01`, `-0.01`, `0`), and checks that all six matrix components agree across the two vector backends.
+- No production code change is made: this increment adds explicit coverage for rotation after the previous increment covered shear and non-uniform scale.
+- Validation status: the full suite was reported passing before this new regression was added. The new focused test and post-change full suite have not been run; no post-change pass is claimed.
+- Next: run `gofmt -w render/render_test.go`, focused tests for `TestRenderVectorBackendsPreserveRotatedTextBasis` and `TestRenderVectorBackendsComposeShearedNonUniformTextMatrix`, then `go test ./... -json -timeout=300s`. If green, inspect text origin preservation when CTM changes inside nested `gsave`/`grestore` scopes.
