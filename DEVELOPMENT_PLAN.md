@@ -1881,3 +1881,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused graphics/VM/render tests, and `go test ./... -json -timeout=300s` on this exact main HEAD.
 - [ ] Follow-up: replace fixed-step flattening with adaptive tolerance and preserve native cubic commands in SVG (`C`) and PDF (`c`).
 - **Status: IMPLEMENTED AS POLYLINE APPROXIMATION; VALIDATION PENDING.**
+
+## Increment 3855 — adaptive cubic curve flattening
+- [x] Replace fixed 24-step cubic Bézier sampling with recursive De Casteljau subdivision in device space.
+- [x] Stop subdivision when both control points are within 0.25 device pixels of the endpoint chord; cap recursion at depth 12 (4096 segments maximum).
+- [x] Reject non-finite chord and flatness calculations before appending geometry.
+- [x] Update graphics, VM, and vector-backend regression expectations for adaptive segment counts; add a straight/collinear curve minimal-segment case.
+- [ ] Run gofmt, focused tests, and `go test ./... -json -timeout=300s` on this exact main HEAD.
+- [ ] Follow-up: preserve native cubic commands in the shared path representation and serialize SVG `C` / PDF `c` operators without flattening.
+- **Status: IMPLEMENTED; EXACT-HEAD VALIDATION PENDING.**
