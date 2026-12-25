@@ -2598,7 +2598,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Expose `graphics.State.DrawColorImageBits` for interleaved RGB samples at 1, 2, 4, or 8 bits per component, reusing the existing packed scanline decoder and per-row byte alignment.
 - [x] Preserve the existing `DrawColorImage` API as an 8-bit compatibility wrapper.
 - [x] Extend the VM `colorimage` operator to accept 1/2/4/8-bit interleaved RGB strings while retaining `multi=false` and `ncomp=3` validation.
-- [x] Add a VM integration test for packed one-bit RGB samples, asserting decoded red/green pixels and complete operand consumption.
+- [x] Add VM integration tests for packed 1/2/4-bit RGB samples and independently byte-aligned multi-row scanlines, asserting decoded red/green pixels and complete operand consumption.
 - [ ] Run gofmt, focused graphics/VM image tests, `go test ./render`, and `go test ./... -json -timeout=300s` on this exact revision.
 - **Status: IMPLEMENTATION AND REGRESSION SOURCE COMMITTED / RUNTIME VALIDATION PENDING.** The user reported that the full suite passed immediately before this increment; that result does not validate these new changes.
 - **Next:** add 2/4-bit and multi-row padding regressions, then investigate procedure-backed image sources and PDF interoperability.
