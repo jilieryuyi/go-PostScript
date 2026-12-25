@@ -88,10 +88,10 @@ func pdfContent(operations []graphics.PaintOperation, pixelWidth, pixelHeight, p
 			if len(subpath.Segments) > 0 {
 				for _, segment := range subpath.Segments {
 					switch segment.Command {
-					case 'L':
+					case graphics.PathSegmentLine:
 						if !finite(segment.End.X, segment.End.Y) { return nil, ErrInvalidOptions }
 						fmt.Fprintf(&content, "%.6f %.6f l\n", segment.End.X, segment.End.Y)
-					case 'C':
+					case graphics.PathSegmentCubic:
 						if !finite(segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y) { return nil, ErrInvalidOptions }
 						fmt.Fprintf(&content, "%.6f %.6f %.6f %.6f %.6f %.6f c\n", segment.Control1.X, segment.Control1.Y, segment.Control2.X, segment.Control2.Y, segment.End.X, segment.End.Y)
 					default:
