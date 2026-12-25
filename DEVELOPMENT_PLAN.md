@@ -3898,3 +3898,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Verify SVG and PDF preserve cubic dash-run geometry, emit matching run counts, and do not fall back to native dash operators.
 - Reuse the shared `graphics.DashPath` path; do not duplicate dash interpretation in either backend.
 - Validation evidence: user reported the full Go suite passed after Increment 4029, before this new regression. The new test is committed as `3c899ec5afc84e009ffb956f80a044fb77cddc43`; it still requires focused and full-suite execution.
+
+
+## Increment 4031 — join native cubic dash runs across closed-path seams
+
+- Status: IN_PROGRESS (focused regression committed; Go validation pending).
+- Add a graphics-level regression for a closed native cubic subpath whose dash phase makes an on-run cross the path's closing seam.
+- Assert the seam run is joined in traversal order (closing line followed by the initial cubic), preserving native segment commands and avoiding artificial endpoint caps.
+- Keep the production implementation unchanged unless execution exposes a real defect; the current `dashNativeSubpath` already contains seam-joining logic that needs a precise regression.
+- Validation pending: the user's full-suite pass predates this test. Run `gofmt -w graphics/state_test.go`, the focused test, and `go test ./... -json -timeout=300s` on the resulting main HEAD.
+
