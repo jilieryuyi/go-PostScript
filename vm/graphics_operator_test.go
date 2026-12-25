@@ -2254,6 +2254,48 @@ func TestStandardRegistryPublishesMiterLimitInSystemDictionary(t *testing.T) {
 }
 
 
+// TestGraphicsRectStrokeMatrixErrorsPreserveOperandsAndCTM verifies that
+// malformed optional matrices and unrepresentable concatenations fail before
+// rectstroke consumes operands or mutates the current transformation matrix.
+func TestGraphicsRectStrokeMatrixErrorsPreserveOperandsAndCTM(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		source string
+		want error
+	}{
+		{name: "short matrix", source: "1 2 3 4 [1 2] rectstroke", want: ErrRangeCheck},
+		{name: "nonnumeric matrix component", source: "1 2 3 4 [1 0 0 1 0 (bad)] rectstroke", want: ErrTypeCheck},
+		{name: "matrix multiplication overflow", source: "1 2 3 4 [1e308 0 0 1e308 0 0] rectstroke", want: ErrRangeCheck},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(16, 16)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			originalCTM := state.CTM()
+			context, err := NewExecutionContext(16, 8, 100)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); !errors.Is(err, test.want) {
+				t.Fatalf("Execute error = %v; want %v", err, test.want)
+			}
+			if got := context.OperandStack.Len(); got != 5 {
+				t.Fatalf("failed rectstroke operand depth = %d; want 5", got)
+			}
+			if got := state.CTM(); got != originalCTM {
+				t.Fatalf("failed rectstroke changed CTM: got %+v, want %+v", got, originalCTM)
+			}
+		})
+	}
+}
+
+
 func TestGraphicsRectStrokeFromSource(t *testing.T) {
 	surface, err := raster.NewSurface(16, 16)
 	if err != nil { t.Fatal(err) }
