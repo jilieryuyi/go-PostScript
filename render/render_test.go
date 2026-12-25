@@ -468,7 +468,7 @@ showpage
 		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
 	}
 	pdfSource := pdf.String()
-	for _, fragment := range []string{"4.000000 w\\n", "2 J\\n", "2 j\\n"} {
+	for _, fragment := range []string{"4.000000 w\n", "2 J\n", "2 j\n"} {
 		if count := strings.Count(pdfSource, fragment); count != 2 {
 			t.Errorf("PDF stroke operator %q count = %d; want one on each of two pages", strings.TrimSpace(fragment), count)
 		}
