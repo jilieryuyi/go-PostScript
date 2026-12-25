@@ -10973,3 +10973,5 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Validation:** implementation and regression committed to `main`. The user's full-suite pass applies to Increment 4005, not this new change; runtime validation of Increment 4006 remains pending in a Go-enabled checkout.
 - **Next:** continue auditing PDF syntax validation against binary-safe object extents and adversarial indirect-reference encodings.
 - **Commits:** `4b0c322faefdfa7f38c9743ab20a3c5f475f6ada` (validator), `0732afa30723b2c11e7c5e8054aca3e6319799f4` (regression).
+
+- **Follow-up source review:** corrected the new regression fixture to use actual Go newline escapes (`a941ec9a6748352663c71c8dad286c0ca5adec84`) and retained zero-based offset acceptance in this helper because its existing focused unit fixture intentionally starts object 1 at byte 0. Production PDF output is still checked by `validatePDFWrittenObjects`, which requires positive offsets (`7cfad5fb186ae4710036b9484e41b103c2f767c4`).
