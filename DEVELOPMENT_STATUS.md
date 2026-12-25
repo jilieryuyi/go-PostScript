@@ -1,6 +1,15 @@
-## Increment 4101 — enforce page dictionary key cardinality (2026-12-26)
+## Increment 4102 — compare exact nested PDF resource mappings (2026-12-26)
 
 - **Status:** IN_PROGRESS — validator and regression committed; runtime verification pending.
+- **Change:** parse the nested resource category dictionaries and compare the serialized font, ExtGState, and XObject name-to-object maps against the declared page resource slices; omitted empty categories are accepted, while undeclared entries and mismatched object references are rejected.
+- **Regression:** added cases for an undeclared extra font, a font pointing at the wrong object, and an undeclared extra image.
+- **Commits:** 3d375b5d05ddd68e79fb9b9587c3f720f9d69a50 (resource map validation), 1ef561d59c606668442f9e2e5be721e8184ec03e (empty categories), 6bd49aa5a0df1990400c169448d9c595e447c5cb (regressions).
+- **Validation:** pending gofmt, focused PDF resource tests, and full `go test ./... -json -timeout=300s`. The user-reported pass applies to Increment 4101.
+- **Next:** scope resource-category extraction strictly to the `/Resources` dictionary and validate malformed/nested resource dictionary structures.
+
+## Increment 4101 — enforce page dictionary key cardinality (2026-12-26)
+
+- **Status:** VERIFIED — user reports `go test ./... -json -timeout=300s` passed after this increment.
 - **Change:** count executable page dictionary keys while ignoring text in literal strings/comments; require exactly one `/Contents` and `/Resources` key and require `/Font`, `/ExtGState`, and `/XObject` categories to appear exactly when their declared resource lists are non-empty.
 - **Regression:** duplicate `/Contents` and duplicate `/Resources` page dictionary keys must be rejected.
 - **Commits:** 362bca18d19fd21711fafc890760c6791f38452c (validator), 8db11a4605746d2838edb183393c07c160da414f (tests).
