@@ -1604,3 +1604,13 @@
 - Production change commit: c23036788a3eb1cd806424414f1e8439857558f9. Regression commit: e7954dcf7c99c35d030a9e7e7e72a1d6c65aca06.
 - The user reported the full suite passing on the preceding revision (Increment 4039). This new production change and regression are **not yet validated**; run gofmt -w graphics/state.go graphics/state_test.go, focused tiny-segment/dash-metric tests, then go test ./... -json -timeout=300s on current main.
 - Next: exercise extreme but finite CTM inverse metrics for overflow/underflow and compare vector backend dash geometry against the shared graphics splitter.
+
+
+## Increment 4041 — stabilize extreme CTM inverse dash metrics
+
+- Reworked inverse dash-vector length evaluation to normalize the input vector before applying the normalized inverse matrix, using fused multiply-add for cancellation-sensitive numerators.
+- Added exponent-scaled positive product/ratio evaluation so intermediate products do not overflow or underflow when the final user-space length remains representable. True out-of-range results still follow IEEE-754 overflow/underflow behavior.
+- Added TestDashMetricAvoidsIntermediateOverflowAndUnderflow for a maximum-magnitude vector whose inverse components cancel and for a subnormal CTM scale with a representable unit result.
+- Production commit: 14effc1b0111d6d311500f598096c9710a773a4c. Regression commit: 8e00aea0371cccf925905c464e79647189ea2dcd.
+- The user reported the complete Go suite passing on the preceding revision (Increment 4040). This increment has not been executed in a Go environment; run gofmt -w graphics/state.go graphics/state_test.go, the focused dash metric tests, and go test ./... -json -timeout=300s before treating it as verified.
+- Next: test near-singular determinants at the subnormal boundary and confirm dash splitting handles genuinely unrepresentable inverse lengths without emitting NaN geometry.
