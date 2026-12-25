@@ -100,13 +100,14 @@ func ExtractPostScript(data []byte) ([]byte, error) {
 		if len(data) < dosEPSHeaderSize {
 			return nil, ErrInvalidEPSHeader
 		}
-		// The checksum is the XOR of bytes 0 through 27. The 16-bit
-		// checksum field is stored little-endian; 0xFFFF means "ignore".
-		checksum := binary.LittleEndian.Uint16(data[28:30])
+		// DOS EPS checksums XOR the fourteen big-endian 16-bit words
+		// spanning bytes 0..27. The checksum word is big-endian too;
+		// 0xFFFF is the format-defined sentinel meaning "ignore".
+		checksum := binary.BigEndian.Uint16(data[28:30])
 		if checksum != 0xFFFF {
 			var want uint16
-			for _, b := range data[:28] {
-				want ^= uint16(b)
+			for i := 0; i < 28; i += 2 {
+				want ^= binary.BigEndian.Uint16(data[i : i+2])
 			}
 			if checksum != want {
 				return nil, ErrInvalidEPSHeader
