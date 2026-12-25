@@ -279,8 +279,8 @@ showpage
 	}
 
 	wantPixels := [][]color.RGBA{
-		{{R: 255, A: 255}, {G: 0, A: 255}, {B: 0, A: 255}, {R: 128, G: 128, B: 128, A: 255}},
-		{{R: 0, A: 255}, {G: 128, A: 255}, {R: 128, G: 128, B: 128, A: 255}, {R: 255, A: 255}},
+		{{R: 255, G: 255, B: 255, A: 255}, {A: 255}, {A: 255}, {R: 128, G: 128, B: 128, A: 255}},
+		{{A: 255}, {R: 128, G: 128, B: 128, A: 255}, {R: 128, G: 128, B: 128, A: 255}, {R: 255, G: 255, B: 255, A: 255}},
 	}
 	for pageIndex, want := range wantPixels {
 		for pixelIndex, expected := range want {
@@ -290,6 +290,54 @@ showpage
 				t.Errorf("SVG page %d embedded pixel (%d,%d) = %+v; want %+v", pageIndex, x, y, got, expected)
 			}
 		}
+	}
+}
+
+func TestRenderSVGPagesKeepsMixedContentPageLocalAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 10 10
+1 0 0 setrgbcolor 1 1 8 8 rectfill
+/Helvetica findfont 12 scalefont setfont
+2 8 moveto (A) show
+2 2 8 [1 0 0 -1 0 2] <ff000080> image
+showpage
+0 0 1 setrgbcolor 1 1 8 8 rectfill
+/Courier findfont 12 scalefont setfont
+2 8 moveto (B) show
+2 2 8 [1 0 0 -1 0 2] <008080ff> image
+showpage
+`)
+	pages, info, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages with mixed content: %v", err)
+	}
+	if len(pages) != 2 || info.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(pages), info.Pages)
+	}
+
+	required := [][]string{
+		{\`fill="#ff0000"\`, \`font-family="Helvetica"\`, \`>A</text>\`, "<path", "<text", "<image"},
+		{\`fill="#0000ff"\`, \`font-family="Courier"\`, \`>B</text>\`, "<path", "<text", "<image"},
+	}
+	for index, page := range pages {
+		if err := xml.Unmarshal(page, new(struct{})); err != nil {
+			t.Errorf("SVG page %d is not well-formed XML: %v", index, err)
+		}
+		for _, fragment := range required[index] {
+			if !bytes.Contains(page, []byte(fragment)) {
+				t.Errorf("SVG page %d is missing mixed-content element %q: %s", index, fragment, page)
+			}
+		}
+	}
+	first, second := string(pages[0]), string(pages[1])
+	if strings.Contains(first, \`fill="#0000ff"\`) || strings.Contains(first, \`font-family="Courier"\`) || strings.Contains(first, ">B</text>") {
+		t.Errorf("second-page content leaked into first SVG: %s", first)
+	}
+	if strings.Contains(second, \`fill="#ff0000"\`) || strings.Contains(second, \`font-family="Helvetica"\`) || strings.Contains(second, ">A</text>") {
+		t.Errorf("first-page content leaked into second SVG: %s", second)
+	}
+	if strings.Count(first, "<image ") != 1 || strings.Count(second, "<image ") != 1 {
+		t.Errorf("each SVG page must contain exactly one image: first=%s second=%s", first, second)
 	}
 }
 
