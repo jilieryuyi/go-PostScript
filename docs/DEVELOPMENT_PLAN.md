@@ -11019,3 +11019,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Commit:** `fca19cc3387f58a1ee011c30722219b733e4f50b`.
 
 - **Final fixture commit:** `a9c07259975b995624e805a93ec0e7ba85f9bee9` (removes the accidental extra expected `Tj` after isolating the hex-string input).
+
+
+### Increment 4011 — validate PDF text font-size operands (2026-12-26)
+- [x] Record the user's full-suite pass after Increment 4010; that report verifies the tokenizer fixture correction, not the changes in this increment.
+- [x] Audit the `Tf` validator: it checked the font resource name but accepted arbitrary tokens as the required font-size operand.
+- [x] Add strict PDF numeric-token validation: optional sign, decimal digits with an optional decimal point, at least one digit, no exponent/NaN/Inf/trailing characters, and successful finite-range float parsing.
+- [x] Require the operand immediately before `Tf` to satisfy the PDF number grammar while preserving page-local font-name validation.
+- [x] Add end-to-end regressions for missing, nonnumeric, NaN, infinite, exponent, suffixed, and overflowing font-size operands.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused font-reference tests, and `go test ./... -json -timeout=300s`.
+- **Validation:** production validator and regression tests committed to `main`; tests for this increment have not yet been run in this GitHub-only editing session.
+- **Next:** after green tests, apply the same operand-type audit to `Do` and `gs` without rejecting valid content-stream operand-stack semantics.
+- **Commits:** `4daf840547cfdfdb53af81a042913024f4f002bf` (font-size validation), `97e73381e432e68dbcdc344d6afff7c7c075f2c3` (regressions).
