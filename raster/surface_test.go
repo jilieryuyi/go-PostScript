@@ -1,0 +1,63 @@
+package raster
+
+import (
+	"bytes"
+	"errors"
+	"image"
+	"image/color"
+	"image/draw"
+	"image/jpeg"
+	"image/png"
+	"testing"
+)
+
+func TestNewSurfaceAndPNGAlphaRoundTrip(t *testing.T) {
+	surface, err := NewSurface(2, 1)
+	if err != nil { t.Fatal(err) }
+	draw.Draw(surface.RGBA(), image.Rect(0, 0, 1, 1), image.NewUniform(color.NRGBA{R: 255, A: 128}), image.Point{}, draw.Src)
+	var encoded bytes.Buffer
+	if err := surface.EncodePNG(&encoded); err != nil { t.Fatal(err) }
+	decoded, err := png.Decode(&encoded)
+	if err != nil { t.Fatal(err) }
+	if got := decoded.At(0, 0); color.NRGBAModel.Convert(got).(color.NRGBA).A != 128 {
+		t.Fatalf("PNG alpha = %d, want 128", color.NRGBAModel.Convert(got).(color.NRGBA).A)
+	}
+	if got := decoded.Bounds(); got != image.Rect(0, 0, 2, 1) { t.Fatalf("PNG bounds = %v", got) }
+}
+
+func TestEncodeJPEGCompositesTransparentPixels(t *testing.T) {
+	surface, err := NewSurface(2, 2)
+	if err != nil { t.Fatal(err) }
+	var encoded bytes.Buffer
+	if err := surface.EncodeJPEG(&encoded, 100, nil); err != nil { t.Fatal(err) }
+	decoded, err := jpeg.Decode(&encoded)
+	if err != nil { t.Fatal(err) }
+	got := color.NRGBAModel.Convert(decoded.At(0, 0)).(color.NRGBA)
+	if got.R < 245 || got.G < 245 || got.B < 245 { t.Fatalf("transparent pixel did not composite to white: %+v", got) }
+}
+
+func TestSurfaceRejectsInvalidAndExcessiveDimensions(t *testing.T) {
+	for _, tc := range []struct{name string; width,height int; limit int64; want error}{
+		{"zero width", 0, 1, 10, ErrInvalidDimensions},
+		{"negative height", 1, -1, 10, ErrInvalidDimensions},
+		{"zero budget", 1, 1, 0, ErrInvalidDimensions},
+		{"over budget", 4, 4, 15, ErrImageTooLarge},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if _, err := NewSurfaceWithLimit(tc.width, tc.height, tc.limit); !errors.Is(err, tc.want) { t.Fatalf("error = %v, want %v", err, tc.want) }
+		})
+	}
+}
+
+func TestSurfaceEncodingValidation(t *testing.T) {
+	var nilSurface *Surface
+	if err := nilSurface.EncodePNG(&bytes.Buffer{}); err == nil { t.Fatal("nil PNG surface accepted") }
+	if err := nilSurface.EncodeJPEG(&bytes.Buffer{}, 80, nil); err == nil { t.Fatal("nil JPEG surface accepted") }
+	surface, err := NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	if err := surface.EncodePNG(nil); err == nil { t.Fatal("nil PNG writer accepted") }
+	if err := surface.EncodeJPEG(nil, 80, nil); err == nil { t.Fatal("nil JPEG writer accepted") }
+	for _, quality := range []int{0, 101} {
+		if err := surface.EncodeJPEG(&bytes.Buffer{}, quality, color.Black); !errors.Is(err, ErrInvalidJPEGQuality) { t.Fatalf("quality %d error = %v", quality, err) }
+	}
+}
