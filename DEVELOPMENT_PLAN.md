@@ -3117,3 +3117,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Made unsupported-metrics errors identify the font, original input byte, resolved glyph name, and the exact unsupported condition. This gives the next failing run actionable evidence if the VM is still not passing the expected Encoding vector into the metrics layer.
 - **Validation:** no local Go runtime is available here. This change has not been executed; do not claim the two integration regressions are fixed until the user reruns the suite.
 - **Next:** use the enriched error to isolate whether the remaining defect is in PostScript array mutation, font dictionary round-tripping, or metric resolution; then add a VM-level test that exercises the same PostScript Encoding mutation path.
+
+
+## Increment 3977 — verify PDF font-resource reuse after Encoding restoration
+
+- Added `TestRenderPDFReusesFontResourceWhenEncodingIsRestored`, an end-to-end PostScript → PDF regression using one Helvetica face and three text runs on one page.
+- The program maps source byte 0x41 to glyph B, then C, then restores B. The PDF must expose exactly two font resources: F1 for B and F2 for C. The third run must select F1 again rather than allocate a duplicate resource or accidentally reuse F2.
+- Asserted each font dictionary's Differences and ToUnicode mapping, plus the content stream's F1/F2/F1 selection sequence and all three text-show operations.
+- User confirmed the complete Go test suite passed on the preceding HEAD `374b3bf`. This new regression was added afterward and has not yet been run; no pass is claimed for Increment 3977.
+- **Next:** run the full suite; if it passes, add coverage for returning from a custom Encoding to the original StandardEncoding and for distinct font sizes sharing the same character mapping.
