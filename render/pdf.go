@@ -100,6 +100,31 @@ type pdfVectorPageResources struct {
 	pageObject    int
 }
 
+func validatePDFImageResources(images []pdfImageResource) error {
+	seenNames := make(map[string]struct{}, len(images))
+	maxInt := int64(^uint(0) >> 1)
+	for _, image := range images {
+		if image.Name == "" || image.Width <= 0 || image.Height <= 0 {
+			return ErrInvalidOptions
+		}
+		if _, exists := seenNames[image.Name]; exists {
+			return ErrInvalidOptions
+		}
+		seenNames[image.Name] = struct{}{}
+
+		width, height := int64(image.Width), int64(image.Height)
+		if width > maxInt/height || width*height > maxInt/3 {
+			return ErrInvalidOptions
+		}
+		pixels := width * height
+		if int64(len(image.RGB)) != pixels*3 ||
+			(len(image.Alpha) != 0 && int64(len(image.Alpha)) != pixels) {
+			return ErrInvalidOptions
+		}
+	}
+	return nil
+}
+
 func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, error) {
 	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 {
 		return nil, ErrInvalidOptions
@@ -107,6 +132,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 	resources := make([]pdfVectorPageResources, len(pages))
 	nextObject := 3 + 2*len(pages)
 	for pageIndex, page := range pages {
+		if err := validatePDFImageResources(page.images); err != nil {
+			return nil, fmt.Errorf("render: invalid PDF image resources on page %d: %w", pageIndex+1, err)
+		}
 		resources[pageIndex].pageObject = 3 + 2*pageIndex
 		resources[pageIndex].contentObject = 4 + 2*pageIndex
 		fontNames := make([]string, 0, len(page.fonts))
