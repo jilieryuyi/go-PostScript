@@ -2112,3 +2112,26 @@ func TestPDFAlphaResourceDiscoveryIgnoresInvalidNamesAndSorts(t *testing.T) {
 		t.Fatalf("pdfAlphaKeys() = %v, want %v", got, want)
 	}
 }
+
+
+func TestBuildVectorPagesPDFRegistersPageLocalAlphaGraphicsStates(t *testing.T) {
+	pages := []pdfVectorPage{
+		{content: []byte("/GS128 gs\n0.000000 0.000000 1.000000 rg\nf\n")},
+		{content: []byte("/GS064 gs\n0.000000 1.000000 0.000000 rg\nf\n")},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil { t.Fatal(err) }
+	for _, fragment := range []string{
+		"/ExtGState << /GS128 ",
+		"/ExtGState << /GS064 ",
+		"/Type /ExtGState /ca 0.501961 /CA 0.501961",
+		"/Type /ExtGState /ca 0.250980 /CA 0.250980",
+	} {
+		if !strings.Contains(string(pdf), fragment) {
+			t.Errorf("multi-page PDF is missing alpha resource %q: %s", fragment, pdf)
+		}
+	}
+	if strings.Count(string(pdf), "/ExtGState <<") != 2 {
+		t.Fatalf("expected page-local ExtGState dictionaries, got %d", strings.Count(string(pdf), "/ExtGState <<"))
+	}
+}
