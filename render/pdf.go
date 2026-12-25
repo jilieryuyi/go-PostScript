@@ -83,8 +83,9 @@ type pdfVectorPage struct {
 }
 
 type pdfFontReference struct {
-	name   string
-	object int
+	name             string
+	object           int
+	toUnicodeObject  int
 }
 
 type pdfAlphaReference struct {
@@ -159,6 +160,58 @@ func validatePDFImageReferences(content []byte, images []pdfImageResource) error
 	}
 	return nil
 }
+func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCount int) error {
+	if objectCount < 2 {
+		return ErrInvalidOptions
+	}
+	seen := make([]bool, objectCount+1)
+	mark := func(number int) error {
+		if number < 3 || number > objectCount || seen[number] {
+			return ErrInvalidOptions
+		}
+		seen[number] = true
+		return nil
+	}
+	for _, page := range resources {
+		if err := mark(page.pageObject); err != nil {
+			return err
+		}
+		if err := mark(page.contentObject); err != nil {
+			return err
+		}
+		for _, font := range page.fonts {
+			if err := mark(font.object); err != nil {
+				return err
+			}
+			if font.toUnicodeObject != 0 {
+				if err := mark(font.toUnicodeObject); err != nil {
+					return err
+				}
+			}
+		}
+		for _, alpha := range page.alphas {
+			if err := mark(alpha.object); err != nil {
+				return err
+			}
+		}
+		for _, image := range page.images {
+			if err := mark(image.ObjectNumber); err != nil {
+				return err
+			}
+			if image.SoftMaskObjectNumber != 0 {
+				if err := mark(image.SoftMaskObjectNumber); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	for number := 3; number <= objectCount; number++ {
+		if !seen[number] {
+			return ErrInvalidOptions
+		}
+	}
+	return nil
+}
 func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, error) {
 	if len(pages) == 0 || !finite(width, height) || width <= 0 || height <= 0 {
 		return nil, ErrInvalidOptions
@@ -188,7 +241,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 				nextObject++
 			}
 			page.fonts[name] = font
-			resources[pageIndex].fonts = append(resources[pageIndex].fonts, pdfFontReference{name: name, object: fontObject})
+			resources[pageIndex].fonts = append(resources[pageIndex].fonts, pdfFontReference{name: name, object: fontObject, toUnicodeObject: font.ToUnicodeObjectNumber})
 		}
 		for _, alpha := range pdfAlphaKeys(page.content) {
 			resources[pageIndex].alphas = append(resources[pageIndex].alphas, pdfAlphaReference{value: alpha, object: nextObject})
@@ -206,6 +259,9 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 		}
 	}
 	objectCount := nextObject - 1
+	if err := validatePDFObjectAllocations(resources, objectCount); err != nil {
+		return nil, fmt.Errorf("render: invalid PDF object allocation: %w", err)
+	}
 	var output bytes.Buffer
 	output.Write([]byte("%PDF-1.4\n%\xe2\xe3\xcf\xd3\n"))
 	offsets := make([]int, objectCount+1)
