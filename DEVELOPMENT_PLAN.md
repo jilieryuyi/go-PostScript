@@ -3662,3 +3662,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - This validates both shallow composite sharing at dictionary copy and immutable per-selection font snapshots. No production change is made absent evidence of a defect.
 - Validation: the user's full-suite success applies to the pre-4002 state. Run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsSnapshotEncodingAcrossSetFontCalls -count=1, then go test ./... -json -timeout=300s.
 - Next: inspect whether PDF font resource deduplication distinguishes two snapshots with identical base font names but different Encoding arrays; add a focused regression if needed.
+
+## Increment 4003 — assert PDF font resources remain distinct across Encoding snapshots
+
+- Extend the repeated-setfont integration regression to assert exactly two PDF Type1 font objects and two ToUnicode CMaps when the same Helvetica base font is selected with Aacute and then Aring at the same byte code.
+- This closes a gap in Increment 4002: the prior test checked both Differences entries and Unicode mappings, but did not explicitly reject accidental resource sharing.
+- Keep the production resource-key implementation unchanged: pdfFontResourceKey already incorporates the complete 256-entry Encoding table, so different snapshots should resolve to distinct resource names while identical snapshots can still be reused.
+- Validation: run gofmt -w render/render_test.go, go test ./render -run TestRenderVectorBackendsSnapshotEncodingAcrossSetFontCalls -count=1, and go test ./... -json -timeout=300s. GitHub editing connection cannot execute Go tests.
+- Next: inspect font-resource reuse for repeated identical snapshots and continue practical PS/EPS corpus compatibility checks.
