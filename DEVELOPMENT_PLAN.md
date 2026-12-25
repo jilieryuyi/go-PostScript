@@ -1,3 +1,12 @@
+## Increment 4180 — resolve effective page geometry and raster sizing
+
+- Add `Info.PageBoundsAt(index)` for zero-based page lookup: prefer page-local HiResBoundingBox, then PageBoundingBox, then document-level bounds; reject negative and out-of-range indexes.
+- Add `Info.RasterDimensionsAt(index, dpi, width, height)` so consumers can calculate each page's dimensions without duplicating aspect-ratio, DPI, and explicit-size validation.
+- Keep the existing `PageBounds()` and `RasterDimensions()` behavior unchanged for compatibility.
+- Test mixed local/document fallback, single-page metadata, invalid indexes, differing page sizes, width-only aspect preservation, and explicit dimensions.
+- Validation: not run in the GitHub editing environment. Run `gofmt -w document/document.go document/document_test.go`, `go test ./document -count=1`, then `go test ./... -json -timeout=300s`.
+- Next: consume effective per-page bounds in raster snapshots and vector page serialization, including crop offsets for non-zero page origins; keep this helper-only increment separate from backend behavior changes.
+
 ## Increment 4179 — parse page-local DSC geometry
 
 - Add an exported `document.Page` record with the DSC page label, ordinal, integer `%%PageBoundingBox`, and high-resolution `%%PageHiResBoundingBox`.
@@ -5,7 +14,7 @@
 - Add `Page.Bounds()`, preferring the high-resolution box and falling back to the integer page box.
 - Cover two pages with different sizes, non-zero origins, high-resolution precedence, malformed page ordinals/boxes, and the repository's actual multi-page PS fixture.
 - Validation: not run in the GitHub editing environment. Run `gofmt -w document/document.go document/document_test.go`, `go test ./document -count=1`, then `go test ./... -json -timeout=300s`.
-- Next: thread page-local bounds into page-delivery and SVG/PDF page geometry without changing existing single-page APIs or assuming every page has its own box.
+- Next: consume effective per-page bounds in raster snapshots and vector page serialization, including crop offsets for non-zero page origins.
 
 ## Increment 4178 — verify per-page PDF content stream isolation
 
