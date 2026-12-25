@@ -1132,3 +1132,14 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Add focused tests only for measured zero-count blocks in the existing module test files; repeat the full test suite and coverage gate until all four package thresholds pass.
 - [ ] Run Tier-1 fuzz campaigns only after the four coverage gates reach 100.0%.
 - **Progress: full suite PASS (user-reported); actual per-package coverage remains unmeasured here. No Go source/test changes. CI ignored.**
+
+
+## Increment 3783 — live-main reconciliation and coverage-first handoff (2026-12-25)
+- [x] Verified the live default branch is `main`; current HEAD at reconciliation: `71ee8940aabba76ea0b92b2c05364e9bbcad2bc6` (docs-only increment 3782).
+- [x] Re-read the current `coverage.sh`: the uncached full-suite gate runs first, then Lexer, Object, Parser, and VM are each profiled independently; exact `100.0%` remains required for every package, and retained profiles are supported through `COVERAGE_OUTPUT_DIR`.
+- [x] Reconfirmed the existing seven consolidated Go test files: Lexer 1, Object 2, Parser 1, VM 3. No test-file expansion is needed or permitted without a module-level reason.
+- [x] Reconciled the latest development log/status: previous user-reported `go test ./... -json -timeout=300s` all-pass checkpoints remain user-reported only; they do not establish statement coverage.
+- [ ] Obtain an executable checkout of the exact live `main` revision or the four retained profiles from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`.
+- [ ] Use the actual zero-count profile blocks to add focused tests only to the existing seven files; independently close all four package gates at exactly `100.0%`.
+- [ ] Start the six Tier-1 fuzz campaigns only after the four language coverage gates pass.
+- **Progress: 4/8 (50%). Status: LIVE MAIN / PLAN / COVERAGE SCRIPT / SEVEN-FILE TEST LAYOUT RECONCILED; PROFILE OR EXECUTABLE-CHECKOUT EVIDENCE STILL BLOCKS TARGETED COVERAGE WORK. No production or test source changes. CI ignored.**
