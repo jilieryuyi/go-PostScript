@@ -1324,3 +1324,20 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Obtain four package profiles; use their uncovered-block diagnostics to guide tests in the existing package test files.
 - [ ] Verify 100.0% statement coverage independently for Lexer, Object, Parser, and VM; only then run six Tier-1 fuzz campaigns.
 - **Progress: regression checkpoint recorded; coverage measurement still blocked. No Go source/test changes or speculative tests. CI ignored.**
+
+
+## Increment 3802 — measured profile baseline and coverage-directed execution plan (2026-12-25)
+- [x] Reconciled live `main` at starting HEAD `eee568a9ab649dd4a567476ae0ce586a4e06b5ad` (commit: `覆盖率测试`).
+- [x] Located and parsed all four retained profiles under `coverage-profiles/`; these are measured profile results, not inferred from ordinary test success.
+- [x] Recorded exact statement totals: Lexer 755/755 (100.00%); Object 882/906 (97.35%); Parser 712/712 (100.00%); VM 3397/3994 (85.05%).
+- [x] Counted zero-execution profile blocks: Object 22 blocks / 24 statements; VM 570 blocks / 597 statements. Lexer and Parser have no zero-count blocks.
+- [x] Mapped Object uncovered statements: `composite.go` 3, `dictionary.go` 11, `file.go` 5, `object.go` 5. Mapped VM uncovered statements: `operator.go` 496, `execution.go` 86, `vm.go` 15.
+- [ ] Obtain a runnable checkout of the exact profile-producing revision (or a current source archive) and execute the full test/coverage commands locally; verify the profiles are generated from that same source revision.
+- [ ] VM phase A: map the 496 uncovered `operator.go` statements to operator families and add table-driven cases to the existing VM test file(s), grouping related operators together.
+- [ ] VM phase B: cover the 86 `execution.go` and 15 `vm.go` statements with focused execution/error/state-transition cases in existing VM tests.
+- [ ] Re-run package coverage after each VM batch; target exactly 100.0% VM statement coverage without weakening production behavior or coverage gates.
+- [ ] Object phase: cover the 24 remaining statements in existing `object/object_test.go` and `object/dictionary_test.go`; prioritize dictionary (11), file (5), object (5), composite (3).
+- [ ] Re-run the full suite and all four package coverage gates; preserve Lexer/Parser at 100.0%.
+- [ ] Execute six Tier-1 mutation fuzz campaigns only after all four package coverage gates are independently verified at exactly 100.0%.
+- **Progress: profile inventory and exact baseline 5/5 complete; implementation/verification 0/7. Status: MEASURED BASELINE ESTABLISHED; VM TEST WORK IS NEXT.**
+- Environment limitation: this session can read and update GitHub text files but has no executable repository checkout or remote Go shell. Do not claim tests, coverage reruns, or fuzz campaigns were executed here. Do not make unverified Go source/test edits. CI ignored.
