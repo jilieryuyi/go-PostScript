@@ -89,6 +89,8 @@ type ClipRegion struct {
 type TextOperation struct {
     Sequence uint64
     Text string
+    Encoding [256]string
+    EncodingSet bool
     FontName string
     Origin Point
     Matrix Matrix
@@ -723,6 +725,7 @@ func (s *State) Show(data []byte) error {
         Sequence:s.nextOperationSequence,
         Text:string(append([]byte(nil), data...)), FontName:s.font.Name,
         Origin:glyphOrigin, Matrix:matrix, Color:s.fillColor,
+        Encoding:s.font.Encoding, EncodingSet:s.font.EncodingSet,
         ClipPaths:cloneClipPaths(s.clipPaths),
     })
     s.nextOperationSequence++
