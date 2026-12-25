@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3864: cubic clipping has regression coverage under identity, scale/translation, rotation, shear, and nonuniform scaling. Native cubic controls are asserted in transformed device coordinates, and SVG/PDF vector clip serialization is covered. The user reported a local compile failure caused by `State.clipPaths` being `[][]Subpath`; the current remote main source was rechecked and both active and saved state fields are `[]ClipRegion`, so the reported local checkout/file is stale or modified. Latest new tests remain pending execution. PNG/JPEG/SVG/PDF remain PARTIAL overall.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Historical language-conformance-first entries do not override this product priority. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3865: corrected a compile-time scope defect in the nested SVG/PDF clipping regression test by parsing PDF content operators locally within that test before assertions. The affine Bézier clipping tests and vector-backend cubic clip tests remain committed; full test execution on the latest revision is pending. PNG/JPEG/SVG/PDF remain PARTIAL overall.
 
 ## Historical record policy
 
@@ -2014,3 +2014,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Continue with composed CTM changes between path commands and independent SVG/PDF validation.
 - **Validation:** remote source inspection confirms the active and saved clipping fields both use `[]ClipRegion`; new affine tests are committed but not executed in this session. User-reported full-suite success applies only to their prior synchronized revision, not this new commit.
 - **Progress: affine transform regression committed; user's local source mismatch diagnosed; runtime validation pending.**
+
+
+## Increment 3865 — repair PDF operator test scope
+- [x] Diagnose the user's `undefined: operators` compiler error in `TestVectorBackendsSerializeNestedClippingPaths`: the test referenced an `operators` variable declared only inside a different test function.
+- [x] Parse the generated PDF content stream inside `TestVectorBackendsSerializeNestedClippingPaths` with `pdfContentOperators`, check the returned error, then assert `W n` and `f` tokens locally.
+- [x] Re-read `render/render_test.go` and confirm each `operators` use is in the same function scope as its declaration (`TestVectorBackendsSerializeEvenOddClipping`, `TestVectorBackendsPreserveBezierClippingPaths`, and `TestVectorBackendsSerializeNestedClippingPaths`).
+- [ ] Run gofmt, `go test ./render -timeout=300s`, and `go test ./... -json -timeout=300s` on the latest main commit.
+- **Validation:** source inspection confirms the undefined identifier is fixed. No Go tests were executed in this environment; do not claim the latest revision passes.
+- **Progress: compile-time scope defect fixed and committed; runtime validation pending.**
