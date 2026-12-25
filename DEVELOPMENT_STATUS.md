@@ -1,5 +1,15 @@
 # Development Status
 
+## Latest implementation increment — 3858 (2026-12-25)
+- Fixed the reported `render.TestRenderVectorBackendsAcceptBezierCurves` failure. The test incorrectly expected curves to be flattened into eight or more SVG `L` / PDF `l` segments.
+- Current vector backend behavior is intentionally native: SVG serializes cubic curves with `C`; PDF serializes them with `c`. The shared graphics path separately retains adaptive flattened points for raster painting.
+- Updated the existing consolidated render test to assert those native cubic operators in both formats; no renderer behavior was weakened or changed to satisfy the stale test.
+- Test change commit: `993aebb9696d5ed93958f693a12241da0dc5952b`.
+- Runtime validation: not executable in this session because there is no local repository checkout/module. The exact reported full-suite command remains pending; no pass is claimed.
+- PNG/JPEG/SVG/PDF remain PARTIAL. Major feature gaps include text/fonts, images, clipping, advanced paint semantics, multi-page PS, and real-file visual regression coverage.
+- 100% statement coverage remains a non-blocking long-term goal.
+
+
 ## Latest implementation increment — 3857 (2026-12-25)
 - Raster fill scan conversion previously paired sorted edge intersections, which implements even-odd filling and disagrees with PostScript's default nonzero winding rule.
 - Replaced parity pairing with signed upward/downward edge crossings and winding accumulation. Raster spans are painted only while the winding number is nonzero.
