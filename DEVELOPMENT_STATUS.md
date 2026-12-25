@@ -1,17 +1,24 @@
+## Increment 4122 — CMap 101st-entry fixture expectation correction (2026-12-26)
+
+- **Status:** IN_PROGRESS — test assertion corrected; rerun pending.
+- **Root cause:** fixture generated U+0057 for source 0x64 but asserted U+0041. Actual CMap output was correct.
+- **Change:** assertion corrected to `<64> <0057>`; no production code changed.
+- **Commit:** `1701c7d7c313e6681ae011cb219bf6ec68127cde`.
+- **Validation:** user-reported run failed only at this assertion; corrected code has not yet been executed.
+- **Next:** rerun focused CMap test and complete suite.
+
 ## Increment 4121 — sheared-CTM text positioning across vector backends (2026-12-26)
 
-- **Status:** IN_PROGRESS — integration regression committed; test execution pending.
+- **Status:** IN_PROGRESS — integration regression committed; explicit passing run on current HEAD pending.
 - **Coverage:** non-axis-aligned CTM composition, `ashow` displacement, first/second glyph origins, SVG y-axis inversion, and PDF text matrix values.
 - **Commit:** `34b1aadac45961c63f1c1c3cf839a29a3228d0f8`.
-- **Validation:** user-reported full suite pass on parent HEAD `27e4edb0673e5f3ad62ac72a3bf2dacfe1991484` verifies Increment 4120 only. New test and full suite have not been run here.
 - **Next:** test non-orthogonal FontMatrix and FontMatrix translation composition.
 
 ## Increment 4120 — ToUnicode CMap block limits and invalid scalars (2026-12-26)
 
-- **Status:** VERIFIED — user reports `go test ./... -json -timeout=300s` passed on HEAD `27e4edb0673e5f3ad62ac72a3bf2dacfe1991484`.
-- **Coverage:** 101 valid source-code mappings split into 100-entry and 1-entry CMap blocks; final valid mapping retained; invalid surrogate scalar omitted.
+- **Status:** IN_PROGRESS — regression behavior confirmed by failure output, but fixture correction and rerun pending.
+- **Coverage:** 101 valid source-code mappings split into 100-entry and 1-entry CMap blocks; invalid surrogate scalar omitted.
 - **Commit:** `d1fd60a39e18328f6436b48f11e6ea1b1fa6ded7`.
-
 
 ## Increment 4119 — deterministic ToUnicode CMap boundary coverage (2026-12-26)
 
