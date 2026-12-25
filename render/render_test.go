@@ -3922,6 +3922,39 @@ func TestRenderPDFAccumulatesToUnicodeAcrossTextRuns(t *testing.T) {
 // the glyph names already captured for an earlier SVG page.
 // A scaled font dictionary must retain its mutable Encoding array. Changes
 // made after scalefont but before setfont must be visible to both vector backends.
+// setfont captures the selected font's Encoding. Later mutation through
+// another reference to the font dictionary must not rewrite recorded text.
+func TestRenderVectorBackendsSnapshotEncodingAtSetFont(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 60
+/Helvetica findfont dup /Encoding get dup 65 /Aacute put pop
+12 scalefont dup setfont
+dup /Encoding get dup 65 /Aring put pop
+5 30 moveto (A) show
+%%EOF
+`)
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG after post-setfont Encoding mutation: %v", err)
+	}
+	if !strings.Contains(svgOutput.String(), ">Á</text>") || strings.Contains(svgOutput.String(), ">Å</text>") {
+		t.Fatalf("SVG text Encoding changed after setfont: %s", svgOutput.String())
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF after post-setfont Encoding mutation: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "/Differences [ 65 /Aacute ]") || !strings.Contains(pdf, "<41> <00C1>") {
+		t.Fatalf("PDF font Encoding snapshot changed after setfont: %s", pdf)
+	}
+	if strings.Contains(pdf, "/Differences [ 65 /Aring ]") || strings.Contains(pdf, "<41> <00C5>") {
+		t.Fatalf("PDF output contains post-setfont Encoding mutation: %s", pdf)
+	}
+}
+
 func TestRenderVectorBackendsKeepCustomEncodingThroughScalefont(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 60
