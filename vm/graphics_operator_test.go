@@ -1218,6 +1218,71 @@ func TestImageOperatorRendersGrayscaleAndPreservesStackOnError(t *testing.T) {
 	}
 }
 
+func TestImageOperatorSupportsProcedureDataSources(t *testing.T) {
+	tests := []struct {
+		name       string
+		source     string
+		execLimit  int
+		wantErr    error
+		wantStack  int
+	}{
+		{name: "repeated chunks", source: "2 2 8 [1 0 0 1 0 0] { <00ff> } image", execLimit: 64, wantStack: 0},
+		{name: "nested procedure", source: "2 2 8 [1 0 0 1 0 0] { { <00ff> } exec } image", execLimit: 64, wantStack: 0},
+		{name: "non-string result", source: "2 2 8 [1 0 0 1 0 0] { 42 } image", execLimit: 64, wantErr: ErrTypeCheck, wantStack: 0},
+		{name: "execution budget", source: "2 2 8 [1 0 0 1 0 0] { <> } image", execLimit: 12, wantErr: ErrExecutionLimit, wantStack: 0},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(2, 2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(32, 8, 256)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), test.execLimit)
+			if err != nil {
+				t.Fatal(err)
+			}
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = interpreter.Execute(program)
+			if test.wantErr != nil {
+				if !errors.Is(err, test.wantErr) {
+					t.Fatalf("Execute() error = %v; want %v", err, test.wantErr)
+				}
+			} else if err != nil {
+				t.Fatalf("Execute() error = %v", err)
+			}
+			if got := context.OperandStack.Len(); got != test.wantStack {
+				t.Fatalf("operand stack depth = %d; want %d", got, test.wantStack)
+			}
+			if test.wantErr == nil {
+				if got := surface.RGBA().RGBAAt(0, 0); got.R != 0 || got.A != 255 {
+					t.Fatalf("first pixel = %+v; want opaque black", got)
+				}
+				if got := surface.RGBA().RGBAAt(1, 0); got.R != 255 || got.A != 255 {
+					t.Fatalf("second pixel = %+v; want opaque white", got)
+				}
+			}
+		})
+	}
+}
+
 func TestColorImageOperatorSupportsPackedRGBBitDepths(t *testing.T) {
 	tests := []struct {
 		name   string
