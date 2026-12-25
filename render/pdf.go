@@ -5,9 +5,9 @@ import (
 	"compress/zlib"
 	"crypto/sha256"
 	"encoding/binary"
-	"image"
 	"encoding/hex"
 	"fmt"
+	"image"
 	"image/color"
 	"io"
 	"sort"
@@ -853,67 +853,73 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 	scaleX, scaleY := pageWidth/pixelWidth, pageHeight/pixelHeight
 	var content bytes.Buffer
 	fontResources := make(map[string]pdfFontResource)
-    imageResources := make([]pdfImageResource, 0)
+	imageResources := make([]pdfImageResource, 0)
 	fontNames := make(map[string]string)
 	imageNamesByDigest := make(map[[32]byte]string)
 	for _, event := range events {
-        if event.image != nil {
-            operation := *event.image
-            if operation.Pixels == nil || operation.Pixels.Bounds().Empty() ||
-                !finite(operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D, operation.Matrix.TX, operation.Matrix.TY) {
-                return nil, nil, nil, ErrInvalidOptions
-            }
-            bounds := operation.Pixels.Bounds()
-            width64, height64 := int64(bounds.Dx()), int64(bounds.Dy())
-            maxInt := int64(^uint(0) >> 1)
-            if width64 <= 0 || height64 <= 0 || width64 > maxInt/3/height64 {
-                return nil, nil, nil, ErrInvalidOptions
-            }
-            // Fingerprint the source pixels before allocating serialized
-            // samples. Repeated paints therefore avoid two full-size buffers.
-            digest, hasTransparency := pdfImagePixelsDigest(operation.Pixels)
-            name := imageNamesByDigest[digest]
-            if name == "" {
-                rgb := make([]byte, int(width64*height64*3))
-                var alpha []byte
-                if hasTransparency {
-                    alpha = make([]byte, int(width64*height64))
-                }
-                offset, alphaOffset := 0, 0
-                for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-                    for x := bounds.Min.X; x < bounds.Max.X; x++ {
-                        pixel := color.NRGBAModel.Convert(operation.Pixels.At(x, y)).(color.NRGBA)
-                        rgb[offset], rgb[offset+1], rgb[offset+2] = pixel.R, pixel.G, pixel.B
-                        if hasTransparency {
-                            alpha[alphaOffset] = pixel.A
-                            alphaOffset++
-                        }
-                        offset += 3
-                    }
-                }
-                name = fmt.Sprintf("Im%d", len(imageResources)+1)
-                imageNamesByDigest[digest] = name
-                imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Alpha: alpha})
-            }
-            content.WriteString("q\n")
-            fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
-            for _, clipPath := range operation.ClipPaths {
-                if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, nil, nil, err }
-                if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\nn\n") } else { content.WriteString("W\nn\n") }
-            }
-            matrix := operation.Matrix
-            imageMatrix := graphics.Matrix{
-                A: matrix.A*float64(bounds.Dx()), B: matrix.B*float64(bounds.Dx()),
-                C: matrix.C*float64(bounds.Dy()), D: matrix.D*float64(bounds.Dy()),
-                TX: matrix.TX, TY: matrix.TY,
-            }
-            if !finite(imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY) {
-                return nil, nil, nil, ErrInvalidOptions
-            }
-            fmt.Fprintf(&content, "%.6f %.6f %.6f %.6f %.6f %.6f cm\n/%s Do\nQ\n",
-                imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY, name)
-            continue
-        }
+		if event.image != nil {
+			operation := *event.image
+			if operation.Pixels == nil || operation.Pixels.Bounds().Empty() ||
+				!finite(operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D, operation.Matrix.TX, operation.Matrix.TY) {
+				return nil, nil, nil, ErrInvalidOptions
+			}
+			bounds := operation.Pixels.Bounds()
+			width64, height64 := int64(bounds.Dx()), int64(bounds.Dy())
+			maxInt := int64(^uint(0) >> 1)
+			if width64 <= 0 || height64 <= 0 || width64 > maxInt/3/height64 {
+				return nil, nil, nil, ErrInvalidOptions
+			}
+			// Fingerprint the source pixels before allocating serialized
+			// samples. Repeated paints therefore avoid two full-size buffers.
+			digest, hasTransparency := pdfImagePixelsDigest(operation.Pixels)
+			name := imageNamesByDigest[digest]
+			if name == "" {
+				rgb := make([]byte, int(width64*height64*3))
+				var alpha []byte
+				if hasTransparency {
+					alpha = make([]byte, int(width64*height64))
+				}
+				offset, alphaOffset := 0, 0
+				for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+					for x := bounds.Min.X; x < bounds.Max.X; x++ {
+						pixel := color.NRGBAModel.Convert(operation.Pixels.At(x, y)).(color.NRGBA)
+						rgb[offset], rgb[offset+1], rgb[offset+2] = pixel.R, pixel.G, pixel.B
+						if hasTransparency {
+							alpha[alphaOffset] = pixel.A
+							alphaOffset++
+						}
+						offset += 3
+					}
+				}
+				name = fmt.Sprintf("Im%d", len(imageResources)+1)
+				imageNamesByDigest[digest] = name
+				imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Alpha: alpha})
+			}
+			content.WriteString("q\n")
+			fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
+			for _, clipPath := range operation.ClipPaths {
+				if err := pdfWritePath(&content, clipPath.Path); err != nil {
+					return nil, nil, nil, err
+				}
+				if clipPath.Rule == graphics.ClipEvenOdd {
+					content.WriteString("W*\nn\n")
+				} else {
+					content.WriteString("W\nn\n")
+				}
+			}
+			matrix := operation.Matrix
+			imageMatrix := graphics.Matrix{
+				A: matrix.A * float64(bounds.Dx()), B: matrix.B * float64(bounds.Dx()),
+				C: matrix.C * float64(bounds.Dy()), D: matrix.D * float64(bounds.Dy()),
+				TX: matrix.TX, TY: matrix.TY,
+			}
+			if !finite(imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY) {
+				return nil, nil, nil, ErrInvalidOptions
+			}
+			fmt.Fprintf(&content, "%.6f %.6f %.6f %.6f %.6f %.6f cm\n/%s Do\nQ\n",
+				imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY, name)
+			continue
+		}
 		if event.text != nil {
 			operation := *event.text
 			baseFont, ok := pdfBaseFont(operation.FontName)
