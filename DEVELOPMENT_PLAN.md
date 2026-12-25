@@ -2928,3 +2928,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Added grouped VM tests for initial state, repeated showpage calls, operand-stack preservation, nil receivers, and counter overflow.
 - The user reported `go test ./... -json -timeout=300s` passed on the prior revision. This revision has not been run locally in this environment; no post-change pass is claimed.
 - **Next:** add a page-delivery callback/snapshot contract and integrate it with a multi-page render API, then exercise PDF page creation and raster page sequences.
+
+
+## Increment 3962 — page-delivery callbacks and raster page snapshots
+
+- Added an optional VM page-delivery handler. `showpage` invokes it synchronously with the active graphics state; the delivered-page count advances only after the handler succeeds.
+- Added `render.RenderPages`, which captures independent raster surfaces at each `showpage`, clears the live raster for the next page, and includes a visible final page that was not explicitly delivered. Existing `Render` retains its previous single-surface behavior and does not install a capture handler.
+- Added VM callback ordering/failure tests and render integration tests for two distinct delivered pages, a final undelivered page, and a document with no `showpage`.
+- **Scope:** snapshots currently share the document's single DSC page bounds and are raster-only. Blank trailing content after a final `showpage` is not inferred as an additional page. Multi-page SVG/PDF output, per-page geometry, and page selection remain open.
+- **Validation:** GitHub Actions Go CI was queued for source HEAD `62374bf08cd2ba922cc025bb135c4882146f55e6`; no result is available at this checkpoint. The user-reported local full-suite pass predates this increment.
+- **Next:** verify CI/gofmt, then add multipage PDF page-tree integration using the same delivered-page boundaries and tests for independent page content streams.
