@@ -1214,3 +1214,12 @@ The initial inventory note overstated the object package production-file count. 
 - [ ] Run the four-package gate in a Go-enabled checkout and use its actual profile blocks to drive focused additions to existing tests.
 - [ ] Once all four package gates pass, run all six Tier-1 fuzz campaigns.
 - **Progress: full-suite PASS (user-reported); coverage gate audited but not executed; fuzz not executed. No source/test changes. CI ignored.**
+
+
+## Increment 3791 — user-reported full-suite regression checkpoint (2026-12-25)
+- [x] Reconciled starting `main` HEAD: `249fdff7da1bd3590370b8ff598111a648c18ae4`.
+- [x] Recorded the latest user report that `go test ./... -json -timeout=300s` passed all tests.
+- [x] Kept ordinary-suite success separate from the four exact-100.0% package coverage gates and six Tier-1 mutation campaigns.
+- [ ] Obtain a runnable exact-`main` checkout or retained package profiles; execute the coverage gate and add only measured-gap cases to existing test files.
+- [ ] After all four package gates pass, execute and record the six Tier-1 fuzz campaigns.
+- **Progress: full suite PASS (user-reported); measured coverage and mutation fuzz remain unverified. No source/test changes. CI ignored.**
