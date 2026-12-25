@@ -178,28 +178,33 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 	if objectCount < 2 {
 		return ErrInvalidOptions
 	}
-	seen := make([]bool, objectCount+1)
+	// Track ownership, not merely whether a number has been seen: only image
+	// objects may be shared with other image references, and masks only with
+	// masks. All ordinary PDF objects retain strict unique allocation.
+	const (
+		pdfObjectExclusive byte = iota
+		pdfObjectImage
+		pdfObjectSoftMask
+	)
+	owners := make([]byte, objectCount+1)
 	mark := func(number int) error {
-		if number < 3 || number > objectCount || seen[number] {
+		if number < 3 || number > objectCount || owners[number] != 0 {
 			return ErrInvalidOptions
 		}
-		seen[number] = true
+		owners[number] = pdfObjectExclusive
 		return nil
 	}
-	sharedKinds := make(map[int]bool)
-	markShared := func(number int, isSoftMask bool) error {
+	markShared := func(number int, kind byte) error {
 		if number < 3 || number > objectCount {
 			return ErrInvalidOptions
 		}
-		if seen[number] {
-			kind, shared := sharedKinds[number]
-			if !shared || kind != isSoftMask {
-				return ErrInvalidOptions
-			}
+		if owners[number] == 0 {
+			owners[number] = kind
 			return nil
 		}
-		seen[number] = true
-		sharedKinds[number] = isSoftMask
+		if owners[number] != kind || kind == pdfObjectExclusive {
+			return ErrInvalidOptions
+		}
 		return nil
 	}
 	for _, page := range resources {
@@ -225,18 +230,18 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 			}
 		}
 		for _, image := range page.images {
-			if err := markShared(image.ObjectNumber, false); err != nil {
+			if err := markShared(image.ObjectNumber, pdfObjectImage); err != nil {
 				return err
 			}
 			if image.SoftMaskObjectNumber != 0 {
-				if err := markShared(image.SoftMaskObjectNumber, true); err != nil {
+				if err := markShared(image.SoftMaskObjectNumber, pdfObjectSoftMask); err != nil {
 					return err
 				}
 			}
 		}
 	}
 	for number := 3; number <= objectCount; number++ {
-		if !seen[number] {
+		if owners[number] == 0 {
 			return ErrInvalidOptions
 		}
 	}
