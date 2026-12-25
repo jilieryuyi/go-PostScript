@@ -3745,7 +3745,7 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 
 - User-reported validation: `go test ./... -json -timeout=300s` passed on the main revision containing Increment 4012.
 - Audited the PDF text writer: it emits the captured text-operation linear matrix directly into `Tm`, while the page scale is applied outside the text object. Existing coverage checked FontMatrix translation but did not explicitly assert simultaneous shear and non-uniform scale.
-- Add a cross-backend regression using a PostScript concatenated matrix `[2 0.5 0.25 3 4 6]` with a 10-point Helvetica font. Assert both SVG and PDF retain all four linear components (`0.02`, `0.005`, `0.0025`, `0.03`) and agree with one another.
+- Add a cross-backend regression using a PostScript concatenated matrix `[2 0.5 0.25 3 4 6]` with a 10-point Helvetica font. Assert PDF retains all four linear components (`0.02`, `0.005`, `0.0025`, `0.03`) and SVG retains the equivalent SVG text-space basis (`0.02`, `0.005`, `-0.0025`, `-0.03`); SVG intentionally negates the second basis column to account for its Y-down text coordinates.
 - No production change is made because the current matrix composition path already preserves all four components; this increment closes an explicit regression gap before changing coordinate math.
 - Validation status: full suite was reported passing before this new test. The new test and post-change full suite remain to be run; no post-change pass is claimed.
 - Next: run `gofmt -w render/render_test.go`, `go test ./render -run TestRenderVectorBackendsComposeShearedNonUniformTextMatrix -count=1`, then `go test ./... -json -timeout=300s`. If green, inspect transformed text origins and baseline vectors for rotations and nested `gsave`/`grestore`.
@@ -3754,7 +3754,8 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 
 - User-reported validation: `go test ./... -json -timeout=300s` passed on the main revision containing Increment 4013.
 - Continued the transform audit with a quarter-turn CTM `[0 1 -1 0 40 0]` applied to 10-point Helvetica text.
-- Add a renderer regression that parses the emitted SVG transform and PDF `Tm` matrix, verifies the rotated linear basis (`0`, `0.01`, `-0.01`, `0`), and checks that all six matrix components agree across the two vector backends.
+- Add a renderer regression that parses the emitted SVG transform and PDF `Tm` matrix, verifies PDF's rotated linear basis (`0`, `0.01`, `-0.01`, `0`) and SVG's equivalent Y-down basis (`0`, `0.01`, `0.01`, `0`), while checking that both backends retain the same text origin.
 - No production code change is made: this increment adds explicit coverage for rotation after the previous increment covered shear and non-uniform scale.
 - Validation status: the full suite was reported passing before this new regression was added. The new focused test and post-change full suite have not been run; no post-change pass is claimed.
 - Next: run `gofmt -w render/render_test.go`, focused tests for `TestRenderVectorBackendsPreserveRotatedTextBasis` and `TestRenderVectorBackendsComposeShearedNonUniformTextMatrix`, then `go test ./... -json -timeout=300s`. If green, inspect text origin preservation when CTM changes inside nested `gsave`/`grestore` scopes.
+- Follow-up correction in this increment: backend matrix coefficients are not byte-for-byte identical because SVG text serialization negates C and D for SVG's Y-down text coordinate system, while PDF applies its page-coordinate flip outside `Tm`. The assertions now compare each backend against its correct equivalent basis instead of incorrectly requiring identical C/D signs.
