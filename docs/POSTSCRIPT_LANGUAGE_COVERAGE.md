@@ -172,3 +172,10 @@ The `setlinecap` slice is implemented for integer values 0 (butt), 1 (round), an
 ### Increment 3870 — line-join implementation note
 
 The `setlinejoin` slice is implemented for integer values 0 (miter), 1 (round), and 2 (bevel), with the PostScript default miter limit of 10 and bevel fallback. Graphics-state save/restore, raster joins, SVG, and PDF serialization are included. Current-revision runtime tests remain pending. The broader graphics-state feature remains **PARTIAL**.
+
+
+### Increment 3871 — setdash partial implementation note
+
+The VM now accepts an array of finite nonnegative dash lengths and a finite numeric phase, preserves operands on failure, and updates graphics-state dash parameters. Empty arrays select solid strokes; nonempty all-zero arrays are rejected; zero-length entries are supported; odd-length patterns are repeated for rasterization. The raster backend splits paths into dash runs, and SVG/PDF preserve the array and phase. Graphics-state save/restore includes dash parameters.
+
+**Known semantic gap:** PLRM dash lengths and phase are user-space distances. The current raster path stores device-space flattened points, so scaling and nonuniform CTM effects are not yet faithfully applied. Runtime validation is pending; this is not a conformant LanguageLevel 1 implementation.
