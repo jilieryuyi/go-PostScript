@@ -201,7 +201,57 @@ func pdfContentTokens(content []byte) []string {
 		}
 		if value == '<' {
 			if index+1 < len(content) && content[index+1] == '<' {
+				// A content-stream dictionary is a single operand (for example,
+				// the property list passed to BDC). Tokens inside it are values,
+				// not executable operators, and must not participate in resource
+				// reference discovery.
 				index += 2
+				depth := 1
+				for index < len(content) && depth > 0 {
+					switch content[index] {
+					case '%':
+						for index < len(content) && content[index] != '\\n' && content[index] != '\\r' {
+							index++
+						}
+					case '(':
+						stringDepth := 1
+						index++
+						for index < len(content) && stringDepth > 0 {
+							if content[index] == '\\\\' {
+								index += 2
+								continue
+							}
+						if content[index] == '(' {
+							stringDepth++
+						} else if content[index] == ')' {
+							stringDepth--
+						}
+						index++
+						}
+					case '<':
+						if index+1 < len(content) && content[index+1] == '<' {
+						depth++
+						index += 2
+						} else {
+						index++
+						for index < len(content) && content[index] != '>' {
+							index++
+						}
+						if index < len(content) {
+							index++
+						}
+					}
+					case '>':
+						if index+1 < len(content) && content[index+1] == '>' {
+							depth--
+							index += 2
+						} else {
+							index++
+						}
+					default:
+						index++
+					}
+				}
 				continue
 			}
 			index++
