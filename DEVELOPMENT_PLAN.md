@@ -1,3 +1,10 @@
+## Increment 3980 — complete remaining StandardEncoding Unicode mappings
+
+- Add Adobe glyph-name Unicode mappings for fraction, quotesingle, guilsinglleft, and guilsinglright.
+- Add their exact Core 14 AFM advances for all twelve faces to the shared glyph-name metric path.
+- Add focused Unicode mapping regression coverage; the existing table-driven AFM/StringWidth/Show tests automatically cover the added metric entries.
+- Verify the four glyph names map consistently through StandardEncoding, Unicode extraction, and text advance lookup.
+
 ## Increment 3979 — complete Unicode-mapped StandardEncoding AFM metrics
 
 - Extend Core 14 glyph-name advances to the remaining Unicode-mapped StandardEncoding symbols, punctuation, and diacritics, using exact per-face AFM widths.
