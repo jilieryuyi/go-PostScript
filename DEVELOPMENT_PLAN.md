@@ -1,3 +1,10 @@
+## Increment 3947 — PDF alpha regression test compile fix
+
+- User reported the full test command failed at compile time because `graphics.TextOperation` has no `FontSize` field.
+- Inspected the authoritative type definition in `graphics/state.go`; removed the unsupported field from the test fixture. Text sizing is derived by the renderer's font state, not this snapshot struct.
+- Corrected the same regression's paint-operator ordering assertions to search for actual newline-delimited PDF operators.
+- The fix is committed; CI for this commit is queued. Runtime validation remains pending.
+
 ## Increment 3946 — multi-page PDF alpha resource integration
 
 - User reports the full `go test ./... -json -timeout=300s` suite passed after Increment 3945.
