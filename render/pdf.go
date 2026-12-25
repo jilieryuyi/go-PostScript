@@ -2,7 +2,7 @@ package render
 
 import (
 	"bytes"
-    "compress/zlib"
+	"compress/zlib"
 	"encoding/hex"
 	"fmt"
 	"image/color"
