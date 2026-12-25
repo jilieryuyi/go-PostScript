@@ -1156,6 +1156,24 @@ func TestVMSaveRestoreOperators(t *testing.T) {
 		}
 	})
 
+	t.Run("save tokens cannot cross execution contexts", func(t *testing.T) {
+		owner, _ := NewExecutionContext(4, 4, 20)
+		other, _ := NewExecutionContext(4, 4, 20)
+		if err := operatorSave(owner); err != nil {
+			t.Fatal(err)
+		}
+		foreign, _ := owner.OperandStack.Peek(0)
+		if err := other.OperandStack.Push(foreign); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorRestore(other); !errors.Is(err, ErrInvalidRestore) {
+			t.Fatalf("restore foreign save token = %v; want invalidrestore", err)
+		}
+		if got, _ := other.OperandStack.Peek(0); got.Kind != object.SaveKind || got.Value != foreign.Value {
+			t.Fatalf("foreign save token was consumed or changed: %#v", got)
+		}
+	})
+
 	t.Run("invalid operands are preserved", func(t *testing.T) {
 		context, _ := NewExecutionContext(4, 4, 20)
 		invalid := object.Object{Kind: object.IntegerKind, Value: int64(7)}
