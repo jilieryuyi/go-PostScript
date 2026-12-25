@@ -18,6 +18,9 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"scale", operatorScale},
 		{"translate", operatorTranslate},
 		{"rotate", operatorRotate},
+		{"concat", operatorConcat},
+		{"currentmatrix", operatorCurrentMatrix},
+		{"setmatrix", operatorSetMatrix},
 		{"grestore", operatorGRestore},
 		{"showpage", operatorShowPage},
 		{"newpath", operatorNewPath},
@@ -419,6 +422,101 @@ func operatorGRestore(context *ExecutionContext) error {
 	return nil
 }
 
+
+
+const graphicsMatrixArrayLength = 6
+
+func matrixFromArray(value psobject.Object) (graphics.Matrix, *psobject.Array, error) {
+	if value.Kind != psobject.ArrayKind {
+		return graphics.Matrix{}, nil, postScriptLanguageError(ErrTypeCheck, "vm: matrix operand must be an array")
+	}
+	array, ok := value.Value.(*psobject.Array)
+	if !ok || array == nil {
+		return graphics.Matrix{}, nil, postScriptLanguageError(ErrTypeCheck, "vm: matrix operand must be an array")
+	}
+	if array.Len() != graphicsMatrixArrayLength {
+		return graphics.Matrix{}, nil, postScriptLanguageError(ErrRangeCheck, "vm: matrix array must contain exactly six elements")
+	}
+	values, err := array.Values()
+	if err != nil {
+		return graphics.Matrix{}, nil, postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: read matrix array: %v", err))
+	}
+	components := make([]float64, graphicsMatrixArrayLength)
+	for i, component := range values {
+		number, ok := numeric(component)
+		if !ok {
+			return graphics.Matrix{}, nil, postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: matrix element %d must be a finite number", i))
+		}
+		components[i] = number
+	}
+	return graphics.Matrix{A: components[0], B: components[1], C: components[2], D: components[3], TX: components[4], TY: components[5]}, array, nil
+}
+
+func matrixArrayValues(matrix graphics.Matrix) []psobject.Object {
+	values := []float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY}
+	objects := make([]psobject.Object, len(values))
+	for i, value := range values {
+		objects[i] = psobject.Object{Kind: psobject.RealKind, Value: value}
+	}
+	return objects
+}
+
+func operatorConcat(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: concat requires an operand stack") }
+	stack := context.OperandStack
+	if stack.Len() < 1 { return ErrStackUnderflow }
+	value, _ := stack.Peek(0)
+	matrix, _, err := matrixFromArray(value)
+	if err != nil { return err }
+	state, err := graphicsState(context, "concat")
+	if err != nil { return err }
+	if err := state.ConcatCTM(matrix); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: concat: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-1]
+	return nil
+}
+
+func operatorSetMatrix(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: setmatrix requires an operand stack") }
+	stack := context.OperandStack
+	if stack.Len() < 1 { return ErrStackUnderflow }
+	value, _ := stack.Peek(0)
+	matrix, _, err := matrixFromArray(value)
+	if err != nil { return err }
+	state, err := graphicsState(context, "setmatrix")
+	if err != nil { return err }
+	if err := state.SetCTM(matrix); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setmatrix: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-1]
+	return nil
+}
+
+func operatorCurrentMatrix(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: currentmatrix requires an operand stack") }
+	stack := context.OperandStack
+	if stack.Len() < 1 { return ErrStackUnderflow }
+	value, _ := stack.Peek(0)
+	_, array, err := matrixFromArray(value)
+	if err != nil {
+		// currentmatrix only needs a correctly sized writable array; its existing
+		// entries are output slots and therefore need not be numeric.
+		if value.Kind != psobject.ArrayKind { return err }
+		array, _ = value.Value.(*psobject.Array)
+		if array == nil { return postScriptLanguageError(ErrTypeCheck, "vm: currentmatrix requires an array") }
+		if array.Len() != graphicsMatrixArrayLength { return postScriptLanguageError(ErrRangeCheck, "vm: currentmatrix array must contain exactly six elements") }
+	}
+	if array.Access() != psobject.ReadWrite {
+		return postScriptLanguageError(ErrInvalidAccess, "vm: currentmatrix requires a writable array")
+	}
+	state, err := graphicsState(context, "currentmatrix")
+	if err != nil { return err }
+	if err := array.PutRange(0, matrixArrayValues(state.CTM())); err != nil {
+		return postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: currentmatrix: %v", err))
+	}
+	return nil
+}
 
 // operatorShowPage is a page-delivery marker for the single-page raster
 // backend. The in-memory target is retained rather than erased, so Render can

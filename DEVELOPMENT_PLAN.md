@@ -2139,3 +2139,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Run gofmt, focused graphics/render tests, and the full suite against this exact main revision.
 - **Known limitation:** dashed vector paths use the existing flattened path points, so dashed Bezier curves are approximated rather than retaining exact cubic segments. Singular/near-singular CTMs fall back to device-space dash distances. Stroke widths and the broader transform model are unchanged.
 - **Validation:** user reports `go test ./... -json -timeout=300s` passed on HEAD `dc2fd54b` immediately before Increment 3873. Current revision is unvalidated.
+
+
+## Increment 3877 — affine matrix array operators
+
+- [x] Add standard VM operators `concat`, `setmatrix`, and `currentmatrix` for PostScript six-element arrays.
+- [x] Validate matrix operand kind, exact array length, numeric finite elements, writable output access, and CTM composition overflow through the graphics-state API.
+- [x] Preserve operands and CTM on validation failures; leave the array on the stack after successful `currentmatrix`.
+- [x] Group source-execution tests with existing graphics operator tests, including malformed arrays and read-only currentmatrix targets.
+- [ ] Run gofmt, focused VM/graphics/render tests, and the full suite against this exact main revision.
+- **Status: IMPLEMENTED / RUNTIME VALIDATION PENDING.** The user reports the full suite passed on Increment 3876; that result predates this increment.
