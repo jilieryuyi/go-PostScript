@@ -212,6 +212,42 @@ func TestParseDSCLineEndings(t *testing.T) {
 	}
 }
 
+func TestParseDSCBytePayloadBoundariesAcrossLineEndings(t *testing.T) {
+	payload := "%%BoundingBox: 900 900 999 999\r\n%%LanguageLevel: 99\n"
+	for _, ending := range []struct {
+		name string
+		value string
+	}{
+		{"LF", "\n"},
+		{"CR", "\r"},
+		{"CRLF", "\r\n"},
+	} {
+		for _, directive := range []string{"BeginBinary", "BeginData: " + strconv.Itoa(len(payload)) + " Binary Bytes"} {
+			name := ending.name + "/" + strings.Split(directive, ":")[0]
+			t.Run(name, func(t *testing.T) {
+				declaration := "%%" + directive
+				if !strings.HasPrefix(directive, "BeginData:") {
+					declaration += ": " + strconv.Itoa(len(payload))
+				}
+				source := []byte("%!PS-Adobe-3.0 EPSF-3.0" + ending.value +
+					"%%BoundingBox: 0 0 100 80" + ending.value +
+					declaration + ending.value + payload +
+					"%%Title: after bytes" + ending.value)
+				info, err := Parse(source)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got, ok := info.PageBounds(); !ok || got != (Box{0, 0, 100, 80}) {
+					t.Fatalf("PageBounds() = %+v, %v; byte payload must be skipped", got, ok)
+				}
+				if info.Title != "after bytes" {
+					t.Fatalf("Title = %q, want metadata after byte payload", info.Title)
+				}
+			})
+		}
+	}
+}
+
 func TestParseDSCRejectsIncompleteBeginDataLineCount(t *testing.T) {
 	for _, payload := range []string{"", "one", "one\r"} {
 		source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BeginData: 2 ASCII Lines\n" + payload)
