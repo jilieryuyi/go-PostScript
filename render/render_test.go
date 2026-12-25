@@ -197,6 +197,101 @@ func TestRenderSVGPagesPreservesVectorPaintAcrossShowPage(t *testing.T) {
 	}
 }
 
+// showpage delivers the current page but does not reset the PostScript
+// graphics state or text cursor. Both vector backends must preserve the CTM,
+// selected font, and current text position for the next page.
+func TestVectorBackendsPreserveGraphicsStateAcrossShowPage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%BoundingBox: 0 0 100 50
+/Helvetica findfont 12 scalefont setfont
+[1 0.25 0.5 1 10 5] concat
+5 30 moveto
+(A) show
+showpage
+(B) show
+showpage
+`)
+
+	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
+	if err != nil {
+		t.Fatalf("RenderSVGPages preserving graphics state: %v", err)
+	}
+	if len(svgPages) != 2 || svgInfo.Pages != 2 {
+		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
+	}
+	readSVGTextMatrix := func(page []byte, glyph string) [6]float64 {
+		t.Helper()
+		document := string(page)
+		marker := "transform=\\"matrix("
+		glyphIndex := strings.Index(document, ">"+glyph+"</text>")
+		if glyphIndex < 0 {
+			t.Fatalf("SVG page is missing glyph %q: %s", glyph, document)
+		}
+		start := strings.LastIndex(document[:glyphIndex], marker)
+		if start < 0 {
+			t.Fatalf("SVG page has no text matrix for glyph %q: %s", glyph, document)
+		}
+		start += len(marker)
+		end := strings.Index(document[start:], ")\\"")
+		if end < 0 {
+			t.Fatalf("SVG text matrix for glyph %q is unterminated: %s", glyph, document)
+		}
+		var matrix [6]float64
+		if count, scanErr := fmt.Sscanf(document[start:start+end], "%f %f %f %f %f %f",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); scanErr != nil || count != len(matrix) {
+			t.Fatalf("parse SVG text matrix for %q: read %d values, %v", glyph, count, scanErr)
+		}
+		return matrix
+	}
+	firstMatrix := readSVGTextMatrix(svgPages[0], "A")
+	secondMatrix := readSVGTextMatrix(svgPages[1], "B")
+	for index := 0; index < 4; index++ {
+		if math.Abs(firstMatrix[index]-secondMatrix[index]) > 1e-6 {
+			t.Errorf("SVG page 2 text basis component %d = %.6f; page 1 = %.6f", index, secondMatrix[index], firstMatrix[index])
+		}
+	}
+	if math.Abs(firstMatrix[4]-secondMatrix[4])+math.Abs(firstMatrix[5]-secondMatrix[5]) < 1e-6 {
+		t.Errorf("SVG text cursor did not advance across showpage: page 1 origin=(%.6f,%.6f), page 2 origin=(%.6f,%.6f)",
+			firstMatrix[4], firstMatrix[5], secondMatrix[4], secondMatrix[5])
+	}
+	if !bytes.Contains(svgPages[1], []byte(`font-family="Helvetica"`)) {
+		t.Errorf("SVG page 2 lost the selected Helvetica font: %s", svgPages[1])
+	}
+
+	var pdfOutput bytes.Buffer
+	pdfInfo, err := RenderPDF(source, &pdfOutput, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF preserving graphics state: %v", err)
+	}
+	if pdfInfo.Pages != 2 {
+		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
+	}
+	pdf := pdfOutput.Bytes()
+	pdfObject := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	if !strings.Contains(pdfObject(4), "<41> Tj") {
+		t.Errorf("PDF first-page content lost glyph A: %s", pdfObject(4))
+	}
+	if !strings.Contains(pdfObject(6), "<42> Tj") {
+		t.Errorf("PDF second-page content lost glyph B: %s", pdfObject(6))
+	}
+	if !strings.Contains(pdfObject(5), "/BaseFont /Helvetica") {
+		t.Errorf("PDF second page lost the selected Helvetica resource: %s", pdfObject(5))
+	}
+}
+
 func TestRenderSVGPagesKeepsTextPageLocalAcrossShowPage(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0
 %%BoundingBox: 0 0 100 50
