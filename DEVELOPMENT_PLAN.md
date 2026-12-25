@@ -1,3 +1,10 @@
+## Increment 3972 — verify Unicode fallback text advance
+
+- Record the user's successful full-suite run after Increment 3971 as validation of that production fix.
+- Strengthen the existing graphics-state regression for Unicode-mappable glyphs outside the bitmap ASCII repertoire: assert the exact text-position advance from the documented Helvetica '?' AFM placeholder metric (556 units per glyph at a 0.01 font scale).
+- Keep the test in `graphics/state_test.go`; no new test file or production behavior change is needed.
+- The new assertion requires focused and full-suite execution on the resulting HEAD before it can be marked verified.
+
 ## Increment 3971 — preserve Unicode-mappable text when raster glyphs are unavailable
 
 - Fix the supplementary-glyph PDF regression at the graphics text boundary.
