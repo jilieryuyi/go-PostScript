@@ -1,0 +1,38 @@
+package render
+
+import (
+	"bytes"
+	"image"
+	"image/color"
+	"image/png"
+	"testing"
+)
+
+func TestRenderEPSFilledRectangle(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 10 20 30 40\nnewpath 10 20 moveto 30 20 lineto 30 40 lineto 10 40 lineto closepath 1 0 0 setrgbcolor fill\n%%EOF\n")
+	surface,info,err:=Render(source,Options{})
+	if err!=nil{t.Fatal(err)}
+	if info.Format.String()!="EPS"{t.Fatalf("format = %v; want EPS",info.Format)}
+	if got:=surface.Bounds().Size();got!=(image.Point{X:20,Y:20}){t.Fatalf("surface size = %v; want 20x20",got)}
+	if got:=surface.RGBA().RGBAAt(10,10);got!=(color.RGBA{R:255,A:255}){t.Fatalf("center pixel = %+v; want opaque red",got)}
+	if got:=surface.RGBA().RGBAAt(0,0);got.A!=0{t.Fatalf("outside pixel = %+v; want transparent",got)}
+}
+
+func TestRenderPNGAndJPEG(t *testing.T) {
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\nnewpath 1 1 moveto 7 1 lineto 7 7 lineto 1 7 lineto closepath 0 0 1 setrgbcolor fill\n")
+	var pngBytes bytes.Buffer
+	if _,err:=RenderPNG(source,&pngBytes,Options{});err!=nil{t.Fatal(err)}
+	decoded,err:=png.Decode(&pngBytes);if err!=nil{t.Fatal(err)}
+	if got:=decoded.At(4,4);got!= (color.RGBA{R:0,G:0,B:255,A:255}){r,g,b,a:=got.RGBA();if r!=0||g!=0||b!=65535||a!=65535{t.Fatalf("PNG center pixel = %v",got)}}
+	var jpegBytes bytes.Buffer
+	if _,err:=RenderJPEG(source,&jpegBytes,85,nil,Options{});err!=nil{t.Fatal(err)}
+	if len(jpegBytes.Bytes())<4||jpegBytes.Bytes()[0]!=0xff||jpegBytes.Bytes()[1]!=0xd8{t.Fatalf("JPEG output has invalid signature: %x",jpegBytes.Bytes()[:min(4,len(jpegBytes.Bytes()))])}
+}
+
+func TestRenderRejectsMissingBoundsAndInvalidOptions(t *testing.T) {
+	if _,_,err:=Render([]byte("%!PS\nnewpath"),Options{});err!=ErrMissingPageBounds{t.Fatalf("missing bounds error = %v",err)}
+	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 8 8\n")
+	if _,_,err:=Render(source,Options{Width:-1});err!=ErrInvalidOptions{t.Fatalf("invalid options error = %v",err)}
+	if _,err:=RenderPNG(source,nil,Options{});err==nil{t.Fatal("RenderPNG accepted nil writer")}
+	if _,err:=RenderJPEG(source,nil,80,nil,Options{});err==nil{t.Fatal("RenderJPEG accepted nil writer")}
+}
