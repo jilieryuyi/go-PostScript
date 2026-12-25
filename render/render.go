@@ -19,7 +19,7 @@ import (
 var (
 	ErrMissingPageBounds = errors.New("render: document has no usable page bounds")
 	ErrInvalidOptions    = errors.New("render: invalid rendering options")
-	ErrUnsupportedImageOutput = errors.New("render: PDF backend cannot yet serialize transparent image masks")
+	// ErrUnsupportedImageOutput is retained for source compatibility; PDF image alpha is serialized with SMask resources.\n\tErrUnsupportedImageOutput = errors.New("render: unsupported PDF image representation")
 )
 
 // Options controls page resolution, output dimensions, and interpreter limits.
