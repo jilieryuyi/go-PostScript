@@ -1,5 +1,12 @@
 # Development Status
 
+## Increment 3880 — currentpoint operator (2026-12-25)
+
+- Added `graphics.State.CurrentPoint` to expose the current subpath endpoint in device coordinates without exposing mutable path storage.
+- Registered the PostScript `currentpoint` operator. It maps the stored device-space endpoint back through the current CTM, so changing the CTM after path construction reports coordinates in the current user space.
+- Added source-execution tests for identity, changed scale, changed translation, and the no-current-point error.
+- User reports `go test ./... -json -timeout=300s` passed on Increment 3879. Increment 3880 has not been run locally; validation is pending.
+
 ## Increment 3879 — matrix construction and reset operators (2026-12-25)
 
 - Registered `matrix`, `identmatrix`, `defaultmatrix`, and `initmatrix`.

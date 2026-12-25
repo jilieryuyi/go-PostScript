@@ -32,6 +32,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"grestore", operatorGRestore},
 		{"showpage", operatorShowPage},
 		{"newpath", operatorNewPath},
+		{"currentpoint", operatorCurrentPoint},
 		{"moveto", operatorMoveTo},
 		{"lineto", operatorLineTo},
 		{"curveto", operatorCurveTo},
@@ -153,6 +154,32 @@ func graphicsMatrixOperator(context *ExecutionContext, name string, matrix func(
 		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s: %v", name, err))
 	}
 	stack.values = stack.values[:stack.Len()-2]
+	return nil
+}
+
+
+func operatorCurrentPoint(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: currentpoint requires an operand stack")
+	}
+	state, err := graphicsState(context, "currentpoint")
+	if err != nil { return err }
+	point, err := state.CurrentPoint()
+	if err != nil {
+		if errors.Is(err, graphics.ErrNoCurrentPoint) {
+			return postScriptLanguageError(ErrNoCurrentPoint, "vm: currentpoint: no current point")
+		}
+		return err
+	}
+	inverse, err := inverseGraphicsMatrix(state.CTM())
+	if err != nil { return err }
+	x, y, err := transformPoint(inverse, point.X, point.Y, false)
+	if err != nil { return err }
+	if err := context.OperandStack.Push(psobject.Object{Kind:psobject.RealKind,Value:x}); err != nil { return err }
+	if err := context.OperandStack.Push(psobject.Object{Kind:psobject.RealKind,Value:y}); err != nil {
+		_ = context.OperandStack.Pop()
+		return err
+	}
 	return nil
 }
 

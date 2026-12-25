@@ -387,6 +387,16 @@ func (s *State) ClosePath() error {
 }
 
 // Path returns a deep copy of the current path for inspection.
+// CurrentPoint returns the current subpath endpoint in device coordinates.
+// The caller can map it back through the current CTM for PostScript currentpoint.
+func (s *State) CurrentPoint() (Point, error) {
+	if s == nil || s.current < 0 || s.current >= len(s.path) || len(s.path[s.current].Points) == 0 {
+		return Point{}, ErrNoCurrentPoint
+	}
+	points := s.path[s.current].Points
+	return points[len(points)-1], nil
+}
+
 func (s *State) Path() []Subpath {
 	if s==nil{return nil}; out:=make([]Subpath,len(s.path)); for i,p:=range s.path { out[i]=Subpath{Points:append([]Point(nil),p.Points...),Segments:append([]PathSegment(nil),p.Segments...),Closed:p.Closed} }; return out
 }
