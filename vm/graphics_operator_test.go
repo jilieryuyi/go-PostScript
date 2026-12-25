@@ -505,3 +505,42 @@ func TestGraphicsInverseTransformRejectsSingularMatrixAtomically(t *testing.T) {
 	if err := interpreter.Execute(program); !errors.Is(err, ErrUndefinedResult) { t.Fatalf("Execute error = %v; want undefinedresult", err) }
 	if context.OperandStack.Len() != 3 { t.Fatalf("failed itransform consumed operands; stack depth=%d", context.OperandStack.Len()) }
 }
+
+func TestGraphicsMatrixConstructionAndInitializationOperators(t *testing.T) {
+	for _, test := range []struct{name, source string; want graphics.Matrix}{
+		{name:"matrix", source:"matrix setmatrix", want:graphics.Identity()},
+		{name:"identmatrix", source:"[9 8 7 6 5 4] identmatrix setmatrix", want:graphics.Identity()},
+		{name:"defaultmatrix", source:"[9 8 7 6 5 4] defaultmatrix setmatrix", want:graphics.Identity()},
+		{name:"initmatrix", source:"2 3 scale initmatrix", want:graphics.Identity()},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(8, 8); if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface); if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(16, 8, 100); if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32); if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source)); if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed); if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if got := state.CTM(); got != test.want { t.Fatalf("CTM = %+v; want %+v", got, test.want) }
+			if context.OperandStack.Len() != 0 { t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestGraphicsIdentMatrixRejectsReadOnlyArrayAtomically(t *testing.T) {
+	array := object.ArrayFrom([]object.Object{
+		{Kind:object.IntegerKind,Value:int64(9)}, {Kind:object.IntegerKind,Value:int64(8)},
+		{Kind:object.IntegerKind,Value:int64(7)}, {Kind:object.IntegerKind,Value:int64(6)},
+		{Kind:object.IntegerKind,Value:int64(5)}, {Kind:object.IntegerKind,Value:int64(4)},
+	})
+	if err := array.SetAccess(object.ReadOnly); err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(8, 4, 20); if err != nil { t.Fatal(err) }
+	if err := context.OperandStack.Push(object.Object{Kind:object.ArrayKind,Value:array}); err != nil { t.Fatal(err) }
+	if err := NewStandardOperatorRegistry().Execute("identmatrix", context); !errors.Is(err, ErrInvalidAccess) {
+		t.Fatalf("identmatrix error = %v; want invalidaccess", err)
+	}
+	if context.OperandStack.Len()!=1 { t.Fatalf("identmatrix consumed operand; stack depth=%d",context.OperandStack.Len()) }
+	got, err := array.Values(); if err != nil { t.Fatal(err) }
+	if value,ok:=numeric(got[0]); !ok || value!=9 { t.Fatalf("identmatrix modified read-only array: %+v",got) }
+}

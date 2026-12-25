@@ -21,6 +21,10 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"concat", operatorConcat},
 		{"currentmatrix", operatorCurrentMatrix},
 		{"setmatrix", operatorSetMatrix},
+		{"matrix", operatorMatrix},
+		{"identmatrix", operatorIdentMatrix},
+		{"defaultmatrix", operatorDefaultMatrix},
+		{"initmatrix", operatorInitMatrix},
 		{"transform", operatorTransform},
 		{"itransform", operatorInverseTransform},
 		{"dtransform", operatorDTransform},
@@ -531,6 +535,46 @@ func finiteGraphicsValues(values ...float64) bool {
 		if math.IsNaN(value) || math.IsInf(value, 0) { return false }
 	}
 	return true
+}
+
+
+func operatorMatrix(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: matrix requires an operand stack") }
+	array, err := psobject.NewArray(graphicsMatrixArrayLength)
+	if err != nil { return err }
+	if err := array.PutRange(0, matrixArrayValues(graphics.Identity())); err != nil { return err }
+	return context.OperandStack.Push(psobject.Object{Kind: psobject.ArrayKind, Value: array})
+}
+
+func operatorIdentMatrix(context *ExecutionContext) error {
+	return outputMatrixArrayOperator(context, "identmatrix", graphics.Identity())
+}
+
+func operatorDefaultMatrix(context *ExecutionContext) error {
+	// The current raster device uses a one-unit-per-pixel identity default matrix.
+	return outputMatrixArrayOperator(context, "defaultmatrix", graphics.Identity())
+}
+
+func outputMatrixArrayOperator(context *ExecutionContext, name string, matrix graphics.Matrix) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: %s requires an operand stack", name) }
+	stack := context.OperandStack
+	if stack.Len() < 1 { return ErrStackUnderflow }
+	value, _ := stack.Peek(0)
+	if value.Kind != psobject.ArrayKind { return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: %s requires an array", name)) }
+	array, ok := value.Value.(*psobject.Array)
+	if !ok || array == nil { return postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("vm: %s requires an array", name)) }
+	if array.Len() != graphicsMatrixArrayLength { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: %s requires a six-element array", name)) }
+	if array.Access() != psobject.ReadWrite { return postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: %s requires a writable array", name)) }
+	if err := array.PutRange(0, matrixArrayValues(matrix)); err != nil {
+		return postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("vm: %s: %v", name, err))
+	}
+	return nil
+}
+
+func operatorInitMatrix(context *ExecutionContext) error {
+	state, err := graphicsState(context, "initmatrix")
+	if err != nil { return err }
+	return state.SetCTM(graphics.Identity())
 }
 
 func inverseGraphicsMatrix(matrix graphics.Matrix) (graphics.Matrix, error) {
