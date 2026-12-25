@@ -4907,3 +4907,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Commit: 3f22a2d6ae403f319ac9055bee49ae845a83db49.
 - Validation: inspected the failing raster writer at render/pdf.go writeContentStream and confirmed its payload is emitted without an additional delimiter. Go tests and gofmt remain unexecuted in this environment; rerun the three raster regressions, TestValidatePDFResourceObjectTypes, then the full suite.
 - Next: confirm both raster serialization compatibility and the original soft-mask mismatch regression before proceeding with further PDF boundary hardening.
+## Increment 4093 — make PDF object slicing binary-safe
+
+- The three raster PDF build regressions persisted after Increment 4092. Re-inspection identified that objectBody used bytes.LastIndex("\\nendobj\\n") over the entire object body. Since PDF streams are binary, a terminator-like byte sequence inside compressed payload must never be treated as the object boundary.
+- Object slicing now trusts the already-validated xref-derived object range and removes `\\nendobj\\n` only when it is an exact suffix. Missing suffixes are rejected. This prevents accidental truncation of binary stream payloads.
+- Tightened the direct-endstream compatibility branch for raster content streams: the payload must end in CR/LF, and its first byte must not itself be CR/LF. This preserves the raster writer's non-empty `q...Q\\n` payload while preventing an empty stream's sole separator byte from being consumed as a declared one-byte payload.
+- Commits: 5d762fd6ea104cb84ebc10133ff739131e9f9df9 (suffix-only object terminator trimming) and 3375014ee1f6fceea39540109edccba4c072a957 (empty-stream delimiter guard).
+- Validation: source changes inspected on main; Go tests and gofmt have not been executed in this environment. Run gofmt -w render/pdf.go, the four targeted resource/raster tests, then go test ./... -json -timeout=300s.
+- Next: if any raster test still fails, capture the exact generated PDF object bytes and report which resource validation branch rejects it; do not weaken /Length validation globally.
