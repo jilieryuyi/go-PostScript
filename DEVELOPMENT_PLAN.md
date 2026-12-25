@@ -3957,3 +3957,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Pair it with an exactly singular matrix test to ensure fallback behavior remains intact.
 - Run gofmt, focused matrix and cubic metric tests, and the full suite on latest main.
 
+
+
+## Increment 4037 — tiny relative cubic arc-distance inversion
+
+- Status: IN_PROGRESS (64-step precision-bounded bisection and regression committed; Go validation pending).
+- Raise the fixed 40-iteration parameter inversion limit to the useful binary64 precision bound and stop when floating-point midpoint refinement cannot advance.
+- Add a linear cubic regression where a 1e-14 arc fraction must map to the corresponding parameter.
+- Run gofmt, focused cubic parameter/integration tests, and the full suite on latest main.
+
