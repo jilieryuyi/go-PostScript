@@ -1,3 +1,10 @@
+## Increment 3972 — Unicode fallback advance regression (2026-12-26)
+
+- User reported `go test ./... -json -timeout=300s` passed after Increment 3971, validating the preceding production change that preserves Unicode-mappable glyph names when raster glyphs are unavailable.
+- Strengthened `TestShowRecordsUnicodeGlyphNamesOutsideRasterASCII` to assert the exact resulting text position: Helvetica '?' has a 556-unit AFM advance, so two fallback glyphs at 0.01 scale advance the position from (1,1) to (12.12,1).
+- Test change committed as `975d4b756097119c7f21b3fee9070962fe2e9797`.
+- **Validation pending:** the user's pass predates this additional assertion; run the focused graphics test and `go test ./... -json -timeout=300s` on the current HEAD.
+
 ## Increment 3971 — Unicode text survives raster glyph limitations (2026-12-26)
 
 - Fixed Core 14 text width/raster handling so Unicode-mappable glyph names outside the bitmap ASCII repertoire use a '?' raster placeholder instead of aborting PostScript show.
