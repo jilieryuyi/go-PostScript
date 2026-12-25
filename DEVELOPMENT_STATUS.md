@@ -1372,3 +1372,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added get/put cases for array, string, procedure, access restrictions, malformed indices, and out-of-range boundaries.
 - Added copy success cases for arrays, strings, and dictionaries.
 - Tests remain in `vm/vm_test.go`; no new file. Residual composite-copy error precedence and string/search/token/math/random/file branches remain open. CI ignored.
+
+
+## Increment 3821 — VM numeric/boolean/random tests added
+- Added logical/bitwise operators, integer division/modulo boundaries, unary math domain/overflow, atan/exp domain/range, random state, arithmetic, and relational result/type/overflow cases.
+- Grouped this batch in one additional `vm/coverage_numeric_test.go` file because the existing consolidated VM test file has grown beyond the practical update payload size; no proliferation of small files.
+- Tests are authored but not executed here. CI ignored.
