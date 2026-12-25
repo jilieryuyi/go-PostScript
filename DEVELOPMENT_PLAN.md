@@ -1,3 +1,10 @@
+## Increment 3955 — tolerate encoded glyph names without Unicode mappings
+
+- Keep valid PostScript glyph names in PDF font Differences and preserve their encoded text bytes even when the renderer has no Adobe glyph-name-to-Unicode mapping for them.
+- Omit only those unmapped glyphs from ToUnicode extraction data; continue mapping other glyphs in the same text run normally.
+- Add a regression with a custom `A.swash` glyph name followed by mapped `B`, checking Differences, byte preservation, and selective ToUnicode output.
+- User reports the full test suite passed before this increment. This increment has not been run with Go in this editing session; validation is pending.
+
 ## Increment 3954 — preserve PDF text bytes for .notdef glyphs
 
 - Treat a byte whose active PostScript font encoding resolves to .notdef as valid text input rather than aborting PDF serialization.
