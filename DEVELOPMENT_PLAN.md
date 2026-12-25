@@ -1,3 +1,10 @@
+## Increment 3961 — support multi-scalar glyph names in PDF extraction
+
+- Add `GlyphNameUnicodeSequence` to resolve Adobe underscore-separated glyph names (for example, `f_f_i`) and multi-scalar `uniXXXXYYYY` names while validating every Unicode scalar.
+- Extend PDF font resources to retain complete Unicode sequences per encoded byte and serialize them as UTF-16BE destination strings in ToUnicode CMaps. Keep the existing single-rune map/API for compatibility and use it as a fallback for legacy resources.
+- Add graphics and PDF regressions for `ffi`, `fi`, multi-scalar Greek text, suffixes, malformed names, and invalid surrogate values.
+- User reports the full Go test suite passed on the preceding main revision. This increment has not been run with Go in this editing session; validation is pending.
+
 ## Increment 3960 — expand and reuse Adobe glyph-name mappings
 
 - Move the compact glyph-name-to-Unicode table to package scope so repeated text conversion does not allocate and initialize the map for every glyph lookup.
