@@ -15922,3 +15922,9 @@ The initial inventory note overstated the object package production-file count. 
 - SVG now emits C; PDF content streams emit c. Both backends validate native segment coordinates and preserve the legacy line fallback for point-only subpaths.
 - Added graphics snapshot and SVG/PDF integration tests proving vector output contains native cubic commands rather than flattened line approximations.
 - Runtime validation and independent output rendering remain pending; no Go test result is claimed.
+
+
+## 2026-12-25 — Increment 3857: isolate missing-current-point regression
+- Split the no-current-point assertion out of `TestCurveToAppendsFiniteBezierPoints` into `TestCurveToRequiresCurrentPoint`, which explicitly verifies the newly constructed state's current subpath index is -1 before calling `CurveTo`.
+- Kept the curve geometry test focused on valid curve construction, consecutive `curveto` semantics, and rejection of NaN coordinates. No production change was needed: `CurveTo` already returns `ErrNoCurrentPoint` when no current subpath exists.
+- Awaiting focused and full-suite execution on the updated HEAD.
