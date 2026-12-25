@@ -1,3 +1,10 @@
+## 2026-12-26 — Increment 4042: unambiguous PDF image fingerprints
+
+- Extracted the SHA-256 image-resource key calculation into a focused helper.
+- Used a fixed-width binary header for dimensions and alpha presence, avoiding formatted string input and combined pixel-buffer allocation.
+- Added regression coverage for deterministic keys and separation by dimensions and alpha presence.
+- Validation baseline: user reports go test ./... -json -timeout=300s passed on parent HEAD 443c16daf11c3c2661a4223e610c96657a84d599. New changes are pending execution.
+
 ## 2026-12-26 — Increment 4041: deduplicate repeated PDF image XObjects
 
 - Reused identical decoded image payloads within each PDF page using a SHA-256 key over dimensions, alpha presence, RGB samples, and alpha samples.
