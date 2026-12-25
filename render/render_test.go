@@ -1998,7 +1998,8 @@ func TestRenderEPSGrayscaleImageToPNGAndSVG(t *testing.T){
 
 
 func TestRenderEPSPlanarColorImageAcrossBackends(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont dup length dict copy dup /FontMatrix [0.001 0.0002 0.0003 0.001 0.002 0.003] put 10 scalefont setfont [2 0.5 0.25 3 4 6] concat 10 20 moveto (A) show\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 3 1\n" +
+		"3 1 8 [1 0 0 1 0 0] { <ff0000> } { <00ff00> } { <0000ff> } true 3 colorimage\n%%EOF\n")
 		"3 1 8 [1 0 0 1 0 0] { <ff0000> } { <00ff00> } { <0000ff> } true 3 colorimage\n%%EOF\n")
 
 	var pngOutput bytes.Buffer
@@ -2909,7 +2910,9 @@ showpage
 }
  
 func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont [2 0.5 0.25 3 4 6] concat 10 20 moveto (A) show\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n" +
+		"newpath 1 1 moveto 5 1 lineto 5 5 lineto 1 5 lineto closepath clip\n" +
+		"2 2 8 [1 0 0 -1 3 7] <ff000080> image\n")
 		"newpath 1 1 moveto 5 1 lineto 5 5 lineto 1 5 lineto closepath clip\n" +
 		"2 2 8 [1 0 0 -1 3 7] <ff000080> image\n")
 	var output bytes.Buffer
@@ -3096,7 +3099,8 @@ func TestRenderEPSImageMaskPolarityAndTransparency(t *testing.T) {
 }
 
 func TestRenderEPSAsymmetricImageMatrixAcrossBackends(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont [0 1 -1 0 40 0] concat 10 20 moveto (A) show\n%%EOF\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 2 2\n" +
+		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
 		"2 2 8 [0 -1 1 0 0 2] <0a50a0f0> image\n%%EOF\n")
 
 	var pngOutput bytes.Buffer
