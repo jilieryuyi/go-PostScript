@@ -24,9 +24,9 @@ check_package() {
     profile=$2
 
     printf '\n== Coverage: %s ==\n' "$package"
-    go test -count=1 -coverprofile="$profile" "$package"
+    go test -count=1 -coverprofile="$profile" "$package" || return 1
 
-    coverage_output=$(go tool cover -func="$profile")
+    coverage_output=$(go tool cover -func="$profile") || return 1
     report=$(printf '%s\n' "$coverage_output" | awk '/^total:/ { print; found = 1 } END { if (!found) exit 1 }')
     printf '%s\n' "$report"
 
@@ -47,9 +47,23 @@ check_package() {
     fi
 }
 
-check_package ./lexer "$profile_dir/lexer.cover"
-check_package ./object "$profile_dir/object.cover"
-check_package ./parser "$profile_dir/parser.cover"
-check_package ./vm "$profile_dir/vm.cover"
+coverage_failed=0
+if ! check_package ./lexer "$profile_dir/lexer.cover"; then
+    coverage_failed=1
+fi
+if ! check_package ./object "$profile_dir/object.cover"; then
+    coverage_failed=1
+fi
+if ! check_package ./parser "$profile_dir/parser.cover"; then
+    coverage_failed=1
+fi
+if ! check_package ./vm "$profile_dir/vm.cover"; then
+    coverage_failed=1
+fi
+
+if [ "$coverage_failed" -ne 0 ]; then
+    printf '\n%s\n' 'ERROR: one or more language packages failed their coverage check.' >&2
+    exit 1
+fi
 
 printf '\n%s\n' 'All tests passed; Lexer, Object, Parser, and VM statement coverage are all 100.0%.'
