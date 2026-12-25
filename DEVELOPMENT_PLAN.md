@@ -2782,3 +2782,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Corrected both invalid-character-code and wrong-character-type fixtures in the existing vm/graphics_operator_test.go. The tests now reach the intended character validation branch and continue to assert that all four operands remain on the stack after failure.
 - No production behavior was changed; the end-to-end widthshow execution test already exercises the correct source operand order.
 - Validation: not run in this GitHub editing environment. Run gofmt -w vm/graphics_operator_test.go, go test ./vm -run 'TestGraphicsWidthShowOperator' -count=1, and go test ./... -json -timeout=300s. Do not treat this increment as validated until those commands pass on this exact main revision.
+
+
+## Increment 3941 — malformed widthshow character payload regression (2026-12-25)
+
+- Added a focused VM regression where the third widthshow operand has IntegerKind but an invalid Go payload type. The operator must return PostScript typecheck and preserve all four operands.
+- This complements the corrected operand-order cases for out-of-range character codes and non-integer character objects, covering the separate malformed-payload guard in operatorWidthShow.
+- No production code changed.
+- **Validation:** not run in this GitHub editing environment. Run gofmt -w vm/graphics_operator_test.go, go test ./vm -run 'TestGraphicsWidthShowOperator' -count=1, and go test ./... -json -timeout=300s on the exact latest main revision.
