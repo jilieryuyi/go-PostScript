@@ -132,8 +132,15 @@ func validatePDFImageResources(images []pdfImageResource) error {
 			return ErrInvalidOptions
 		}
 		pixels := width * height
-		if int64(len(image.RGB)) != pixels*3 ||
-			(len(image.Alpha) != 0 && int64(len(image.Alpha)) != pixels) {
+		gray := image.ColorSpace == graphics.ImageColorSpaceGray
+		if gray {
+			if int64(len(image.Gray)) != pixels || len(image.RGB) != 0 {
+				return ErrInvalidOptions
+			}
+		} else if int64(len(image.RGB)) != pixels*3 || len(image.Gray) != 0 {
+			return ErrInvalidOptions
+		}
+		if len(image.Alpha) != 0 && int64(len(image.Alpha)) != pixels {
 			return ErrInvalidOptions
 		}
 	}
@@ -587,9 +594,15 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			writeObject(alpha.object, body)
 		}
 		for _, image := range resources[index].images {
+			samples := image.RGB
+			colorSpace := "/DeviceRGB"
+			if image.ColorSpace == graphics.ImageColorSpaceGray {
+				samples = image.Gray
+				colorSpace = "/DeviceGray"
+			}
 			var compressed bytes.Buffer
 			compressor := zlib.NewWriter(&compressed)
-			if _, err := compressor.Write(image.RGB); err != nil {
+			if _, err := compressor.Write(samples); err != nil {
 				return nil, fmt.Errorf("render: compress PDF image: %w", err)
 			}
 			if err := compressor.Close(); err != nil {
@@ -600,7 +613,7 @@ func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, 
 			if image.SoftMaskObjectNumber != 0 {
 				mask = fmt.Sprintf(" /SMask %d 0 R", image.SoftMaskObjectNumber)
 			}
-			fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>\nstream\n", image.Width, image.Height, compressed.Len(), mask)
+			fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>\nstream\n", image.Width, image.Height, colorSpace, compressed.Len(), mask)
 			imageObject.Write(compressed.Bytes())
 			imageObject.WriteString("\nendstream")
 			writeObject(image.ObjectNumber, imageObject.Bytes())
@@ -823,6 +836,8 @@ type pdfImageResource struct {
 	Width int
 	Height int
 	RGB []byte
+	Gray []byte
+	ColorSpace graphics.ImageColorSpace
 	Alpha []byte
 	ObjectNumber int
 	SoftMaskObjectNumber int
@@ -835,9 +850,22 @@ func pdfContentOrdered(events []paintEvent, pixelWidth, pixelHeight, pageWidth, 
 
 
 func pdfImageResourceDigest(width, height int, rgb, alpha []byte) [32]byte {
-	rgbDigest := sha256.Sum256(rgb)
+	return pdfImageResourceDigestWithColorSpace(width, height, graphics.ImageColorSpaceRGB, rgb, alpha)
+}
+
+func pdfImageResourceDigestWithColorSpace(width, height int, colorSpace graphics.ImageColorSpace, samples, alpha []byte) [32]byte {
+	sampleDigest := sha256.Sum256(samples)
 	alphaDigest := sha256.Sum256(alpha)
-	return pdfImageResourceDigestParts(width, height, alpha != nil, rgbDigest, alphaDigest)
+	base := pdfImageResourceDigestParts(width, height, alpha != nil, sampleDigest, alphaDigest)
+	if colorSpace == graphics.ImageColorSpaceRGB {
+		return base
+	}
+	hash := sha256.New()
+	_, _ = hash.Write([]byte{byte(colorSpace)})
+	_, _ = hash.Write(base[:])
+	var digest [32]byte
+	copy(digest[:], hash.Sum(nil))
+	return digest
 }
 
 func pdfImageResourceDigestParts(width, height int, hasAlpha bool, rgbDigest, alphaDigest [32]byte) [32]byte {
@@ -862,6 +890,10 @@ func pdfImageResourceDigestParts(width, height int, hasAlpha bool, rgbDigest, al
 }
 
 func pdfImagePixelsDigest(pixels *image.RGBA) ([32]byte, bool) {
+	return pdfImagePixelsDigestWithColorSpace(pixels, graphics.ImageColorSpaceRGB)
+}
+
+func pdfImagePixelsDigestWithColorSpace(pixels *image.RGBA, colorSpace graphics.ImageColorSpace) ([32]byte, bool) {
 	if !validPDFRGBAPixelBuffer(pixels) {
 		return [32]byte{}, false
 	}
@@ -885,7 +917,14 @@ func pdfImagePixelsDigest(pixels *image.RGBA) ([32]byte, bool) {
 	var rgbDigest, alphaDigest [32]byte
 	copy(rgbDigest[:], rgbHash.Sum(nil))
 	copy(alphaDigest[:], alphaHash.Sum(nil))
-	return pdfImageResourceDigestParts(bounds.Dx(), bounds.Dy(), hasAlpha, rgbDigest, alphaDigest), hasAlpha
+	digest := pdfImageResourceDigestParts(bounds.Dx(), bounds.Dy(), hasAlpha, rgbDigest, alphaDigest)
+	if colorSpace != graphics.ImageColorSpaceRGB {
+		hash := sha256.New()
+		_, _ = hash.Write([]byte{byte(colorSpace)})
+		_, _ = hash.Write(digest[:])
+		copy(digest[:], hash.Sum(nil))
+	}
+	return digest, hasAlpha
 }
 
 func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
@@ -913,10 +952,19 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 			}
 			// Fingerprint the source pixels before allocating serialized
 			// samples. Repeated paints therefore avoid two full-size buffers.
-			digest, hasTransparency := pdfImagePixelsDigest(operation.Pixels)
+			colorSpace := operation.ColorSpace
+			if colorSpace != graphics.ImageColorSpaceGray {
+				colorSpace = graphics.ImageColorSpaceRGB
+			}
+			digest, hasTransparency := pdfImagePixelsDigestWithColorSpace(operation.Pixels, colorSpace)
 			name := imageNamesByDigest[digest]
 			if name == "" {
-				rgb := make([]byte, int(width64*height64*3))
+				var rgb, gray []byte
+				if colorSpace == graphics.ImageColorSpaceGray {
+					gray = make([]byte, int(width64*height64))
+				} else {
+					rgb = make([]byte, int(width64*height64*3))
+				}
 				var alpha []byte
 				if hasTransparency {
 					alpha = make([]byte, int(width64*height64))
@@ -925,7 +973,11 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 				for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 					for x := bounds.Min.X; x < bounds.Max.X; x++ {
 						pixel := color.NRGBAModel.Convert(operation.Pixels.At(x, y)).(color.NRGBA)
-						rgb[offset], rgb[offset+1], rgb[offset+2] = pixel.R, pixel.G, pixel.B
+						if colorSpace == graphics.ImageColorSpaceGray {
+							gray[offset/3] = pixel.R
+						} else {
+							rgb[offset], rgb[offset+1], rgb[offset+2] = pixel.R, pixel.G, pixel.B
+						}
 						if hasTransparency {
 							alpha[alphaOffset] = pixel.A
 							alphaOffset++
@@ -935,7 +987,7 @@ func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, p
 				}
 				name = fmt.Sprintf("Im%d", len(imageResources)+1)
 				imageNamesByDigest[digest] = name
-				imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Alpha: alpha})
+				imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Gray: gray, ColorSpace: colorSpace, Alpha: alpha})
 			}
 			content.WriteString("q\n")
 			fmt.Fprintf(&content, "%.6f 0 0 %.6f 0 %.6f cm\n", scaleX, -scaleY, pageHeight)
@@ -1264,9 +1316,15 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
 		writeObject(alphaObjectNumbers[alpha], state)
 	}
     for _, image := range images {
+        samples := image.RGB
+        colorSpace := "/DeviceRGB"
+        if image.ColorSpace == graphics.ImageColorSpaceGray {
+            samples = image.Gray
+            colorSpace = "/DeviceGray"
+        }
         var compressed bytes.Buffer
         compressor := zlib.NewWriter(&compressed)
-        _, _ = compressor.Write(image.RGB)
+        _, _ = compressor.Write(samples)
         _ = compressor.Close()
         stream := compressed.Bytes()
         var imageObject bytes.Buffer
@@ -1274,7 +1332,7 @@ func buildPDFWithFontResources(content []byte, width, height float64, fonts map[
         if image.SoftMaskObjectNumber != 0 {
             softMaskEntry = fmt.Sprintf(" /SMask %d 0 R", image.SoftMaskObjectNumber)
         }
-        fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>\nstream\n", image.Width, image.Height, len(stream), softMaskEntry)
+        fmt.Fprintf(&imageObject, "<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace %s /BitsPerComponent 8 /Filter /FlateDecode /Length %d%s >>\nstream\n", image.Width, image.Height, colorSpace, len(stream), softMaskEntry)
         imageObject.Write(stream)
         imageObject.WriteString("\nendstream")
         writeObject(image.ObjectNumber, imageObject.Bytes())
