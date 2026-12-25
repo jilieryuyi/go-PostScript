@@ -4325,6 +4325,11 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypeInComment, offsets, resources, len(fontTypeInComment)); err == nil {
 		t.Fatal("font type text inside a comment was accepted as a dictionary token")
 	}
+	imageTypeOnlyInStream := bytes.Replace(output.Bytes(), []byte("/Type /XObject /Subtype /Image"), []byte("/Type /Font /Subtype /Image"), 1)
+	imageTypeOnlyInStream = bytes.Replace(imageTypeOnlyInStream, []byte("compressed-rgb"), []byte("/Type /XObject"), 1)
+	if err := validatePDFResourceObjectTypes(imageTypeOnlyInStream, offsets, resources, len(imageTypeOnlyInStream)); err == nil {
+		t.Fatal("image type text inside a stream payload was accepted as a dictionary token")
+	}
 	fontTypeOpeningBrace := bytes.Replace(output.Bytes(), []byte("/Type /Font "), []byte("/Type /Font{"), 1)
 	if err := validatePDFResourceObjectTypes(fontTypeOpeningBrace, offsets, resources, len(fontTypeOpeningBrace)); err != nil {
 		t.Fatalf("font type followed by an opening-brace delimiter was rejected: %v", err)
