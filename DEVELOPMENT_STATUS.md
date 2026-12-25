@@ -215,3 +215,14 @@
 - Updated README and the authoritative plan with these explicit limitations and the next implementation milestone.
 - **Validation:** documentation/source reconciliation only. This environment cannot execute Go, so no gofmt, focused tests, full-suite pass, visual comparison, or coverage percentage is claimed.
 - **Next:** implement shared text-run capture and PostScript `show` semantics, then connect raster, SVG, and PDF output with grouped VM/graphics/render tests.
+
+
+## Increment 3899 — shared text-run capture and PostScript show foundation (2026-12-25)
+
+- Added `graphics.TextOperation` snapshots: text, selected font, device origin, composed text transform, fill color, and clip state.
+- Added independent text-position state. `moveto` initializes it; `graphics.State.Show` records a copied printable-ASCII run and advances the position using existing AFM metrics transformed by the current CTM. The current path is not changed by showing text.
+- Registered VM `show` with type/access/font/current-position/encoding validation and delayed operand consumption until graphics state accepts the run.
+- Added grouped graphics and VM regression cases for transform composition, AFM advance, copied snapshots, invalid encoding, missing font/position, and error atomicity.
+- **Validation:** user reports `go test ./... -json -timeout=300s` passed on the preceding main revision. Increment 3899 has not been executed: this environment cannot resolve github.com for a clone and the GitHub connector cannot run Go. No gofmt or test pass is claimed for this commit.
+- **Output status:** text runs are now captured, but PNG/JPEG/SVG/PDF backends still do not paint them. All four formats remain PARTIAL.
+- **Next:** SVG and PDF native text serialization; then raster glyph painting.

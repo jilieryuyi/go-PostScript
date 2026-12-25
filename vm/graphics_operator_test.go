@@ -71,7 +71,7 @@ func TestGraphicsOperatorsStrokeAndValidateOperands(t *testing.T) {
 
 func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","setlinewidth","findfont","scalefont","setfont","stringwidth"} {
+	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","closepath","stroke","fill","setrgbcolor","setgray","rectfill","setlinewidth","findfont","scalefont","setfont","stringwidth","show"} {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
 }
@@ -1103,4 +1103,49 @@ func TestStringWidthStackOverflowPreservesOperand(t *testing.T) {
 	if err != nil || got.Kind != object.StringKind {
 		t.Fatalf("operand after overflow = %#v, %v; want original string", got, err)
 	}
+}
+
+
+func TestGraphicsShowOperatorRecordsTextAndAdvancesPosition(t *testing.T) {
+    surface, err := raster.NewSurface(64, 32)
+    if err != nil { t.Fatal(err) }
+    state, err := graphics.NewState(surface)
+    if err != nil { t.Fatal(err) }
+    context, err := NewExecutionContext(32, 16, 1000)
+    if err != nil { t.Fatal(err) }
+    if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+    interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+    if err != nil { t.Fatal(err) }
+    parsed, err := parser.ParseSource([]byte("/Helvetica findfont 24 scalefont setfont 10 20 moveto (Hi) show"))
+    if err != nil { t.Fatal(err) }
+    program, err := object.Convert(parsed)
+    if err != nil { t.Fatal(err) }
+    if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+    if context.OperandStack.Len() != 0 { t.Fatalf("show left %d operands; want 0", context.OperandStack.Len()) }
+    operations := state.TextOperations()
+    if len(operations) != 1 || operations[0].Text != "Hi" || operations[0].FontName != "Helvetica" {
+        t.Fatalf("text operations = %+v; want one Helvetica Hi run", operations)
+    }
+    position, err := state.TextPosition()
+    if err != nil { t.Fatal(err) }
+    if math.Abs(position.X-32.656) > 1e-9 || math.Abs(position.Y-20) > 1e-9 {
+        t.Fatalf("text position = %+v; want (32.656,20)", position)
+    }
+}
+
+func TestGraphicsShowOperatorErrorsAreAtomic(t *testing.T) {
+    surface, err := raster.NewSurface(16, 16)
+    if err != nil { t.Fatal(err) }
+    state, err := graphics.NewState(surface)
+    if err != nil { t.Fatal(err) }
+    context, err := NewExecutionContext(8, 4, 100)
+    if err != nil { t.Fatal(err) }
+    if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+    if err := context.OperandStack.Push(object.Object{Kind:object.StringKind, Value:object.NewString([]byte("A"))}); err != nil { t.Fatal(err) }
+    if err := NewStandardOperatorRegistry().Execute("show", context); !errors.Is(err, ErrNoCurrentPoint) {
+        t.Fatalf("show without text position error = %v; want ErrNoCurrentPoint", err)
+    }
+    if context.OperandStack.Len() != 1 || len(state.TextOperations()) != 0 {
+        t.Fatalf("failed show mutated state: stack=%d text=%d", context.OperandStack.Len(), len(state.TextOperations()))
+    }
 }
