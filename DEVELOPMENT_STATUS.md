@@ -980,3 +980,12 @@ The initial inventory note overstated the object package production-file count. 
 - The available GitHub integration can inspect and update repository files but does not provide a Go command runner. The local runtime has no mounted project checkout / `go.mod`; prior Git checkout attempts were blocked by GitHub DNS resolution. Therefore this increment does not claim an independent test run, coverage percentage, or fuzz result.
 - Next: obtain a runnable checkout of this exact revision or the four coverprofiles / complete `./coverage.sh` output; add tests only for actual zero-count blocks in the existing seven files; run the six Tier-1 fuzz campaigns only after all four 100.0% gates pass.
 - **Status: PREFLIGHT / PLAN RECONCILIATION COMPLETE; EXECUTABLE CHECKOUT OR COVERPROFILE EVIDENCE IS THE BLOCKER. No production/test source changes. Coverage and fuzz unmeasured / not run. CI ignored.**
+
+
+## Increment 3776 — preserve coverage profiles for evidence-driven closure (2026-12-25)
+- Updated `coverage.sh` to retain the four package coverprofiles when `COVERAGE_OUTPUT_DIR` is supplied; default behavior still uses and removes a temporary directory.
+- Invocation for diagnosis: `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`. Expected profile paths are `coverage-profiles/lexer.cover`, `object.cover`, `parser.cover`, and `vm.cover` (relative paths resolve from the repository root).
+- The full uncached suite and exact per-package 100.0% coverage gates are unchanged.
+- This script change was committed directly to `main`; no Go tests or shell syntax check could be run because the current environment has no executable repository checkout / Go command runner. No test or production source files changed.
+- Next: validate the script in a runnable checkout, inspect actual zero-count profile blocks, add focused cases to the existing seven test files, and only then run the six Tier-1 fuzz campaigns. CI ignored.
+- **Status: PROFILE RETENTION IMPLEMENTED; COVERAGE / TEST / FUZZ EXECUTION STILL PENDING AND UNMEASURED.**
