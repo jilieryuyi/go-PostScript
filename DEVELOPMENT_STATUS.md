@@ -331,3 +331,14 @@
 - PNG/JPEG raster output continues to use the existing renderer. PDF image-bearing output remains explicitly unsupported until PDF image XObjects/resources are implemented.
 - **Validation:** source edits committed through GitHub. This environment cannot execute gofmt or Go tests; focused tests and the full suite remain unverified.
 - **Next:** implement PDF image XObjects and resource dictionaries with correct image transforms, clipping, and event order.
+
+
+## Increment 3909 — native PDF grayscale/RGB image XObjects (2026-12-25)
+
+- PDF rendering now consumes the shared ordered paint-event stream and no longer rejects documents solely because they contain raster image paints.
+- Each retained image is converted to opaque interleaved RGB samples and emitted as a losslessly Flate-compressed PDF image XObject (/Subtype /Image, /DeviceRGB, 8 bits per component).
+- The page resource dictionary now includes /XObject references alongside any native Type1 font resources. Object numbering, xref offsets, and stream lengths account for both resource families.
+- PDF content emits image transforms and /ImN Do at the original paint sequence position; the image's saved clipping paths are applied under the page device-to-page transform.
+- Added grayscale and RGB integration tests that inspect resource dictionaries and decompress image streams to verify exact sample bytes. Added a mixed vector/image/vector order assertion and integer-overflow guard for image buffer allocation.
+- **Validation:** user reported the preceding Increment 3908 revision passed go test ./... -json -timeout=300s. Increment 3909 source and tests were committed after that run; this GitHub-connected session cannot execute Go or gofmt, so this revision still requires local validation.
+- **Next:** run gofmt and the focused/full Go test suites, inspect generated PDFs with a real PDF parser/viewer, then extend image masks/alpha and procedure-backed data sources.
