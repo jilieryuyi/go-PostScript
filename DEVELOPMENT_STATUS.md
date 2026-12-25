@@ -1051,3 +1051,12 @@ The initial inventory note overstated the object package production-file count. 
 - Prior user-reported `go test ./... -json -timeout=300s` success remains distinguished from independent execution; CI results remain ignored.
 - Next: obtain a runnable checkout of this exact revision or the four retained profiles from `COVERAGE_OUTPUT_DIR=coverage-profiles ./coverage.sh`; target only measured zero-count blocks in existing test files, then close Lexer/Object/Parser/VM at exactly 100.0% before fuzz.
 - **Status: PREFLIGHT RECONCILIATION COMPLETE; COVERAGE REMAINS UNMEASURED / FUZZ NOT RUN. No production/test source changes. CI ignored.**
+
+
+## Increment 3784 — user-reported full-suite pass (2026-12-25)
+- User reports `go test ./... -json -timeout=300s` passed all tests. This is recorded as user-reported evidence, not as an independently executed result.
+- Coverage priority remains unchanged: independently require exactly 100.0% statement coverage for Lexer, Object, Parser, and VM.
+- Keep all new cases in the existing seven consolidated Go test files. No speculative tests or extra test files added.
+- No coverprofiles were provided and this runtime still lacks a repository checkout / module root; per-package coverage remains unmeasured here.
+- Next: obtain a runnable live-main checkout or four retained profiles, add cases only for measured uncovered blocks, and start Tier-1 fuzz only after all four 100.0% gates pass.
+- **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ NOT INDEPENDENTLY MEASURED / RUN. CI ignored.**
