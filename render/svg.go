@@ -316,18 +316,30 @@ func writeSVG(writer io.Writer, data []byte) error {
  // svgFontStyle maps PostScript Core 14 face names to SVG's family and style
  // attributes. Non-Core-14 fonts retain their original family name.
  func svgFontStyle(fontName string) (family, weight, style string) {
- 	baseFont, ok := graphics.Core14BaseFont(fontName)
- 	if !ok { return fontName, "", "" }
- 	switch {
- 	case strings.HasPrefix(baseFont, "Courier"): family = "Courier"
- 	case strings.HasPrefix(baseFont, "Helvetica"): family = "Helvetica"
- 	case strings.HasPrefix(baseFont, "Times"): family = "Times"
- 	default: return fontName, "", ""
- 	}
- 	if strings.Contains(baseFont, "Bold") { weight = "bold" }
- 	if strings.Contains(baseFont, "Oblique") { style = "oblique" } else if strings.Contains(baseFont, "Italic") { style = "italic" }
- 	return family, weight, style
- }
+	baseFont, ok := graphics.Core14BaseFont(fontName)
+	if !ok {
+		return fontName, "", ""
+	}
+	switch {
+	case strings.HasPrefix(baseFont, "Courier"):
+		family = "Courier"
+	case strings.HasPrefix(baseFont, "Helvetica"):
+		family = "Helvetica"
+	case strings.HasPrefix(baseFont, "Times"):
+		family = "Times"
+	default:
+		return fontName, "", ""
+	}
+	if strings.Contains(baseFont, "Bold") {
+		weight = "bold"
+	}
+	if strings.Contains(baseFont, "Oblique") {
+		style = "oblique"
+	} else if strings.Contains(baseFont, "Italic") {
+		style = "italic"
+	}
+	return family, weight, style
+}
 
 // svgTextFromEncoding converts the original PostScript character codes through
 // the recorded glyph-name vector before writing Unicode text into SVG.
