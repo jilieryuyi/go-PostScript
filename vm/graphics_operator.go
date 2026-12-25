@@ -3,6 +3,7 @@ package vm
 import (
 	"errors"
 	"fmt"
+	"image/color"
 	"math"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
