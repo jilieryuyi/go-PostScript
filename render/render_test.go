@@ -4495,6 +4495,8 @@ func TestValidatePDFWrittenObjects(t *testing.T) {
 		{name: "offset points outside output", output: valid, offsets: []int{0, 9, 29, len(valid)}, wantErr: true},
 		{name: "offset points to wrong object", output: valid, offsets: []int{0, 9, 29, 9}, wantErr: true},
 		{name: "truncated object header", output: []byte("1 0"), offsets: []int{0, 0, 0, 1}, wantErr: true},
+		{name: "missing final object terminator", output: []byte("%PDF-1.4\\n1 0 obj\\n<<>>\\nendobj\\n2 0 obj\\n<<>>\\nendobj\\n3 0 obj\\n<<>>\\n"), offsets: []int{0, 9, 29, 49}, wantErr: true},
+		{name: "trailing bytes after final object terminator", output: append(append([]byte(nil), valid...), []byte("unexpected")...), offsets: []int{0, 9, 29, 49}, wantErr: true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
