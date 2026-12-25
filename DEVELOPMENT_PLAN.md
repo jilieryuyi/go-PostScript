@@ -24,7 +24,7 @@
 
 
 ## Active override — product conversion scope (2026-12-25)
-The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3873: graphics paint operations preserve the stroke-time CTM, and the shared `graphics.DashPath` splitter emits explicit dash runs for SVG/PDF. Raster, SVG, and PDF now share user-space dash progression for nonuniform CTMs. Increment 3872 was user-reported fully passing on exact HEAD `dc2fd54b`; Increment 3873 is committed but awaits runtime validation. Explicitly split vector runs use flattened path geometry, so dashed Bezier curves are approximated by the existing flattening tolerance. Singular/near-singular CTMs retain the documented fallback. Increment 3871 added `setdash`; 3870 `setlinejoin`; 3869 `setlinecap`; and 3868 `eofill`.
+The product owner's latest directive makes practical PS/EPS rendering and conversion the primary objective. Complete LanguageLevel 1/2/3 coverage is not a release prerequisite. The current implementation checkpoint is Increment 3874: graphics paint operations preserve the stroke-time CTM; shared `graphics.DashPath` emits explicit dash runs for Raster/SVG/PDF; native cubic Bezier commands are split at numerically located user-space arc-length boundaries and retained in vector output. Increment 3873 was user-reported fully passing immediately before Increment 3874. Increment 3874 is committed but awaits runtime validation. Arc length remains numerical and bounded; near-singular CTMs retain the documented fallback. Singular/near-singular CTMs retain the documented fallback. Increment 3871 added `setdash`; 3870 `setlinejoin`; 3869 `setlinecap`; and 3868 `eofill`.
 
 
 ## Increment 3867 — end-to-end even-odd clipping regression
@@ -2098,6 +2098,17 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - **Known limitation:** singular/near-singular CTMs fall back to device-space dash measurement. SVG/PDF currently serialize dash arrays directly while their path coordinates are device-space, so vector output under nonuniform transforms is not yet equivalent to the corrected raster metric. A transform-aware vector stroke representation is still required.
 - **Validation:** user reports `go test ./... -json -timeout=300s` passed on HEAD `bfca522e` (Increment 3871). Increment 3872 was committed after that test run and remains unvalidated.
 
+
+## Increment 3874 — native cubic Bezier dash splitting
+
+- [x] Reuse preserved `PathSegmentCubic` commands instead of dashing only flattened raster points.
+- [x] Measure cubic arc length in user space with adaptive Simpson integration of the transformed derivative.
+- [x] Locate dash boundaries by bounded parameter inversion and split each cubic with de Casteljau subdivision, preserving exact cubic command geometry for SVG/PDF.
+- [x] Keep flattened points alongside native cubic commands so the raster backend retains its existing stroke geometry and tolerance.
+- [x] Add graphics-level and SVG/PDF integration tests proving dashed Bezier runs retain cubic commands.
+- [ ] Run gofmt, focused graphics/render tests, and the full suite against this exact main revision.
+- **Known limitation:** arc length is numerically integrated and inverted to a bounded tolerance; it is not symbolic exact arc length. Near-singular CTMs retain the device-space fallback. Dash caps/joins continue to use existing stroke semantics.
+- **Validation:** user reports the full suite passed immediately before Increment 3874, on Increment 3873. Increment 3874 is committed but unvalidated.
 
 ## Increment 3873 — CTM-aware vector dash runs
 
