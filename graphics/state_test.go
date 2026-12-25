@@ -1071,8 +1071,12 @@ func TestShowRecordsUnicodeGlyphNamesOutsideRasterASCII(t *testing.T) {
 	if operations[0].Text != "AB" || operations[0].Encoding['A'] != "uniD83DDE00" || operations[0].Encoding['B'] != "eacute" {
 		t.Fatalf("recorded Unicode text operation lost its source encoding: %+v", operations[0])
 	}
-	if position, err := state.TextPosition(); err != nil || position.X <= 1 {
-		t.Fatalf("text position = %+v, %v; want a positive advance", position, err)
+	if position, err := state.TextPosition(); err != nil {
+		t.Fatalf("TextPosition after Unicode fallback: %v", err)
+	} else if math.Abs(position.X-12.12) > 1e-9 || math.Abs(position.Y-1) > 1e-9 {
+		// Helvetica's '?' AFM advance is 556 units. Both unsupported raster
+		// glyphs use that documented placeholder advance at a 0.01 font scale.
+		t.Fatalf("text position = %+v; want (12.12,1) after two 556-unit fallback advances", position)
 	}
 }
 
