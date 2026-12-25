@@ -3126,3 +3126,5 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Asserted each font dictionary's Differences and ToUnicode mapping, plus the content stream's F1/F2/F1 selection sequence and all three text-show operations.
 - User confirmed the complete Go test suite passed on the preceding HEAD `374b3bf`. This new regression was added afterward and has not yet been run; no pass is claimed for Increment 3977.
 - **Next:** run the full suite; if it passes, add coverage for returning from a custom Encoding to the original StandardEncoding and for distinct font sizes sharing the same character mapping.
+
+- Follow-up review caught and corrected malformed literal line separators in the new test's PDF object/content markers; the test now constructs newline bytes explicitly, avoiding accidental literal newlines inside Go quoted strings.
