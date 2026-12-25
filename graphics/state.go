@@ -19,6 +19,10 @@ var ErrInvalidLineCap = errors.New("graphics: line cap must be 0, 1, or 2")
 var ErrInvalidLineJoin = errors.New("graphics: line join must be 0, 1, or 2")
 var ErrInvalidDashPattern = errors.New("graphics: dash lengths must be finite, non-negative, and have a positive finite total")
 var ErrNilSurface = errors.New("graphics: nil raster surface")
+var ErrInvalidImageDimensions = errors.New("graphics: image dimensions must be positive and bounded")
+var ErrInvalidImageData = errors.New("graphics: image data is shorter than the required samples")
+var ErrUnsupportedImageBits = errors.New("graphics: image bits per component must be 1, 2, 4, or 8")
+var ErrInvalidImageMatrix = errors.New("graphics: image matrix must be finite and invertible")
 var ErrGraphicsStateStackUnderflow = errors.New("graphics: graphics state stack underflow")
 // Point is a location in device space after the current transform is applied.
 type Point struct { X, Y float64 }
@@ -147,6 +151,7 @@ type State struct {
 	textPosition Point
 	hasTextPosition bool
 	font Font
+	imageCount int
 }
 
 // NewState creates a graphics state bound to a raster surface.
@@ -443,6 +448,45 @@ func (s *State) ClosePath() error {
 	if s==nil{return ErrNilSurface}; if s.current<0||s.current>=len(s.path){return ErrNoCurrentPoint}
 	p:=&s.path[s.current]; if len(p.Points)>1 { p.Closed=true }; return nil
 }
+
+
+ // DrawImage paints a grayscale PostScript image from a string data source.
+ // imageMatrix maps image sample coordinates to user space; samples are packed
+ // MSB-first and each row is padded to a byte boundary.
+ func (s *State) DrawImage(width,height,bitsPerComponent int,imageMatrix Matrix,data []byte) error {
+  if s==nil||s.surface==nil||s.surface.RGBA()==nil{return ErrNilSurface}
+  if width<=0||height<=0||int64(width)>raster.DefaultMaxPixels/int64(height){return ErrInvalidImageDimensions}
+  if bitsPerComponent!=1&&bitsPerComponent!=2&&bitsPerComponent!=4&&bitsPerComponent!=8{return ErrUnsupportedImageBits}
+  rowBits:=int64(width)*int64(bitsPerComponent);if rowBits>int64(^uint64(0)>>1)-7{return ErrInvalidImageDimensions}
+  rowBytes:=(rowBits+7)/8;if int64(height)>int64(^uint64(0)>>1)/rowBytes{return ErrInvalidImageDimensions}
+  if rowBytes*int64(height)>int64(len(data)){return ErrInvalidImageData}
+  if !finite(imageMatrix.A,imageMatrix.B,imageMatrix.C,imageMatrix.D,imageMatrix.TX,imageMatrix.TY){return ErrInvalidImageMatrix}
+  imageToDevice:=s.ctm.Multiply(imageMatrix);deviceToImage,ok:=inverseAffine(imageToDevice);if !ok{return ErrInvalidImageMatrix}
+  corners:=[4]Point{imageToDevice.Transform(Point{}),imageToDevice.Transform(Point{X:float64(width)}),imageToDevice.Transform(Point{Y:float64(height)}),imageToDevice.Transform(Point{X:float64(width),Y:float64(height)})}
+  minX,maxX,minY,maxY:=corners[0].X,corners[0].X,corners[0].Y,corners[0].Y
+  for _,p:=range corners{if !finite(p.X,p.Y){return ErrInvalidImageMatrix};minX,maxX=math.Min(minX,p.X),math.Max(maxX,p.X);minY,maxY=math.Min(minY,p.Y),math.Max(maxY,p.Y)}
+  bounds:=s.surface.RGBA().Bounds()
+  left,right:=math.Max(float64(bounds.Min.X),math.Floor(minX)),math.Min(float64(bounds.Max.X-1),math.Ceil(maxX)-1)
+  top,bottom:=math.Max(float64(bounds.Min.Y),math.Floor(minY)),math.Min(float64(bounds.Max.Y-1),math.Ceil(maxY)-1)
+  maxSample:=(1<<uint(bitsPerComponent))-1
+  for y:=int(top);y<=int(bottom);y++{for x:=int(left);x<=int(right);x++{
+   p:=deviceToImage.Transform(Point{X:float64(x)+0.5,Y:float64(y)+0.5});if !finite(p.X,p.Y){continue}
+   sx,sy:=int(math.Floor(p.X)),int(math.Floor(p.Y))
+   if sx<0||sx>=width||sy<0||sy>=height||!s.clipContains(float64(x)+0.5,float64(y)+0.5){continue}
+   bitOffset:=int64(sx)*int64(bitsPerComponent);byteIndex:=int64(sy)*rowBytes+bitOffset/8
+   shift:=uint(8-bitsPerComponent-(bitOffset%8));sample:=int((data[byteIndex]>>shift)&byte(maxSample))
+   value:=uint8((sample*255+maxSample/2)/maxSample)
+   s.surface.RGBA().SetRGBA(x,y,color.RGBA{R:value,G:value,B:value,A:255})
+  }}
+  s.imageCount++;return nil
+ }
+ func inverseAffine(m Matrix)(Matrix,bool){
+  det:=m.A*m.D-m.B*m.C;if !finite(det)||det==0{return Matrix{},false}
+  inv:=Matrix{A:m.D/det,B:-m.B/det,C:-m.C/det,D:m.A/det,TX:(m.C*m.TY-m.D*m.TX)/det,TY:(m.B*m.TX-m.A*m.TY)/det}
+  return inv,finite(inv.A,inv.B,inv.C,inv.D,inv.TX,inv.TY)
+ }
+ // HasImages reports whether this state has painted raster image content.
+ func (s *State) HasImages()bool{return s!=nil&&s.imageCount>0}
 
 // Show records a supported text run and advances the independent text
 // position. The current path is not modified by text painting.
