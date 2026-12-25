@@ -15728,3 +15728,9 @@ The initial inventory note overstated the object package production-file count. 
 - Added consolidated table-driven tests for helper branches in string/CVS formatting, procedure access, for-loop arithmetic, array metadata, interval validation, equality identity, and numeric parsing/comparison.
 - Kept all cases in the established `vm/vm_test.go`; no new test file.
 - No Go execution is claimed. High-level operator-family gaps remain in the plan; user validation is deferred until those are authored. CI ignored.
+
+
+## 2026-12-25 — Increment 3811: VM stack/dictionary/scope operator tests
+- Added grouped tests for dictionary-stack and execution-stack snapshots, malformed destinations, access restrictions, internal control marker filtering, dictionary creation/definition/begin/end, and permanent scope clearing.
+- Preserved the consolidated VM test file.
+- No Go tests executed in this session; continue the remaining operator families before user validation. CI ignored.

@@ -1444,3 +1444,13 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [ ] Add remaining high-level operator stack/type/range/access branches for dictionary, arrays, strings/token scanning, file I/O, math/random, and control-flow operators.
 - **Progress: 2/3 checklist items complete (66.7%). Status: PURE HELPER MATRIX AUTHORED; HIGH-LEVEL OPERATOR DOMAIN CASES OPEN.**
 - The tests are source-authored only; Go execution is deferred until the planned coverage batches are committed. CI ignored.
+
+
+## Increment 3811 — VM stack snapshot and dictionary/scope operator batch
+- [x] Add `dictstack` invalid destination/source cases and a successful shared snapshot assertion.
+- [x] Add `execstack` missing-stack, malformed/wrong/read-only/undersized destination, and internal-marker filtering cases.
+- [x] Add `dict`, `def`, and `begin` malformed type/payload, negative capacity, capacity exhaustion, access, and stack-limit cases.
+- [x] Add `end` empty/permanent-depth boundaries and verify `cleardictstack` preserves permanent dictionary metadata.
+- [ ] Continue with arithmetic, dictionary lookup/store, array/string, control-flow, scanner, math/random, and file operator branches.
+- **Progress: 4/5 checklist items complete (80%). Status: STACK/DICTIONARY/SCOPE TESTS AUTHORED; OTHER OPERATOR FAMILIES OPEN.**
+- Go tests have not been executed here; user validation remains deferred until the remaining identified operator batches are committed. CI ignored.
