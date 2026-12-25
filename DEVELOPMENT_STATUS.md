@@ -1060,3 +1060,12 @@ The initial inventory note overstated the object package production-file count. 
 - No coverprofiles were provided and this runtime still lacks a repository checkout / module root; per-package coverage remains unmeasured here.
 - Next: obtain a runnable live-main checkout or four retained profiles, add cases only for measured uncovered blocks, and start Tier-1 fuzz only after all four 100.0% gates pass.
 - **Status: FULL SUITE PASS (USER-REPORTED); COVERAGE / FUZZ NOT INDEPENDENTLY MEASURED / RUN. CI ignored.**
+
+
+## Increment 3785 — user-reported regression pass (2026-12-25)
+- User reports `go test ./... -json -timeout=300s` passed all tests; recorded as user-reported evidence, not an independently executed result.
+- Reconciled live `main` before this increment at `f6ba38219b4af2783803f45ca14b7aca27284b5b`.
+- Rechecked local shell: current directory is `/` and there is no repository checkout or `go.mod`; project tests cannot be independently run here.
+- Keep exact 100.0% statement-coverage requirements for Lexer, Object, Parser, and VM. Keep tests consolidated in the existing seven files.
+- No profile data was supplied; coverage remains unmeasured. Fuzz remains gated on all four coverage thresholds.
+- **Status: FULL SUITE PASS (USER-REPORTED); LOCAL TEST EXECUTION / COVERAGE / FUZZ NOT VERIFIED. No source/test changes. CI ignored.**
