@@ -772,24 +772,36 @@ func validatePDFWrittenObjects(output []byte, offsets []int) error {
 	if len(offsets) < 4 || len(output) == 0 {
 		return ErrInvalidOptions
 	}
-	previousOffset := 0
+	type objectExtent struct {
+		number int
+		offset int
+	}
+	objects := make([]objectExtent, 0, len(offsets)-1)
 	for number := 1; number < len(offsets); number++ {
 		offset := offsets[number]
-		if offset <= previousOffset || offset >= len(output) {
+		if offset <= 0 || offset >= len(output) {
 			return ErrInvalidOptions
 		}
+		objects = append(objects, objectExtent{number: number, offset: offset})
+	}
+	// Xref offsets are indexed by object number, but serializers may emit
+	// objects in a different order. Derive each extent from physical order.
+	sort.Slice(objects, func(i, j int) bool {
+		return objects[i].offset < objects[j].offset
+	})
+	terminator := []byte("\nendobj\n")
+	for index, object := range objects {
 		end := len(output)
-		if number+1 < len(offsets) {
-			end = offsets[number+1]
+		if index+1 < len(objects) {
+			end = objects[index+1].offset
 		}
-		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
-		terminator := []byte("\nendobj\n")
-		if end <= offset || end-offset < len(header)+len(terminator) ||
-			!bytes.Equal(output[offset:offset+len(header)], header) ||
-			!bytes.HasSuffix(output[offset:end], terminator) {
+		header := []byte(fmt.Sprintf("%d 0 obj\n", object.number))
+		if (index > 0 && objects[index-1].offset == object.offset) ||
+			end <= object.offset || end-object.offset < len(header)+len(terminator) ||
+			!bytes.Equal(output[object.offset:object.offset+len(header)], header) ||
+			!bytes.HasSuffix(output[object.offset:end], terminator) {
 			return ErrInvalidOptions
 		}
-		previousOffset = offset
 	}
 	return nil
 }
