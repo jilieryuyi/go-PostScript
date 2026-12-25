@@ -1776,7 +1776,21 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - [x] Add RenderPNG and RenderJPEG convenience APIs with configurable JPEG quality/background.
 - [x] Add end-to-end EPS rectangle rendering tests, PNG pixel verification, JPEG signature verification, missing-bounds/options checks, and y-axis orientation coverage.
 - [x] Align zero-width line handling with PostScript hairline semantics; reject only negative line widths.
-- [ ] Run gofmt and go test ./render ./vm ./graphics ./raster, then go test ./... -json -timeout=300s on this increment.
-- [ ] Expand the supported EPS operator subset (e.g. setgray/rectfill, graphics save/restore, showpage) based on representative samples; add real-file corpus tests.
+- [x] User reported go test ./... -json -timeout=300s passed on main HEAD 9915ee385df4b5b52d73d801c97fffe04a2462c1, validating increments 3841 and 3842.
+- [x] Add setgray and rectfill to the graphics state and standard VM operator registry; add graphics-, VM-, and render-level regression tests.
+- [ ] Add graphics save/restore semantics, showpage handling, and real-file EPS corpus tests.
 - **Status: FIRST END-TO-END PS/EPS-TO-PNG/JPEG RENDERING PATH IMPLEMENTED FOR THE CURRENT PATH/PAINT OPERATOR SUBSET. NOT YET A GENERAL-PURPOSE OR PRODUCTION-READY CONVERTER.**
 - **Validation note:** User's all-tests-passed report applied to main HEAD fb60f863c1d09e8616d048d7658a24aa4cafe573, before VM bridge and render package commits. Increment 3841 and 3842 require fresh test execution.
+
+
+## Increment 3843 — grayscale and rectangle-fill EPS operators
+
+- [x] Implement graphics.State.SetGray with PostScript normalized gray validation and shared stroke/fill color behavior.
+- [x] Implement graphics.State.RectFill, including user-space transform application, negative rectangle dimensions, current-path consumption, and finite endpoint validation.
+- [x] Register VM operators setgray and rectfill with type/range checking and transactional operand consumption.
+- [x] Add graphics primitive, VM source-execution, and end-to-end EPS raster tests.
+- [x] Repair the earlier y-axis orientation fixture so its EPS source contains actual line breaks rather than literal backslash-n sequences.
+- [ ] Run gofmt, go test ./... -json -timeout=300s, and the CI workflow on this increment.
+- [ ] Add gsave/grestore graphics-state snapshots and showpage semantics; broaden representative EPS corpus coverage.
+- **Status: COMMON GRAYSCALE AND RECTANGLE-FILL OPERATORS ADDED; END-TO-END TESTS WRITTEN. NEW INCREMENT AWAITS VALIDATION.**
+- **Validation note:** User reported the full suite passed on main HEAD 9915ee385df4b5b52d73d801c97fffe04a2462c1 before Increment 3843 changes; that result does not validate this increment.
