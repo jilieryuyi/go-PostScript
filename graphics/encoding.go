@@ -98,14 +98,14 @@ func GlyphNameUnicode(name string) (rune, bool) {
 		"oslash": '\u00f8', "oe": '\u0153', "germandbls": '\u00df',
 		"dotlessi": '\u0131', "Lslash": '\u0141', "lslash": '\u0142',
 		"fi": '\ufb01', "fl": '\ufb02', "endash": '\u2013',
-		"emdash": '\u2014', "quoteleft": '\u2018', "quoteright": '\u2019',
+		"emdash": '\u2014',
 		"quotedblleft": '\u201c', "quotedblright": '\u201d',
 		"quotesinglbase": '\u201a', "quotedblbase": '\u201e',
 		"dagger": '\u2020', "daggerdbl": '\u2021', "bullet": '\u2022',
 		"ellipsis": '\u2026', "perthousand": '\u2030', "circumflex": '\u02c6',
 		"tilde": '\u02dc', "grave": '\u0060', "ring": '\u02da',
 		"ogonek": '\u02db', "caron": '\u02c7', "hungarumlaut": '\u02dd',
-		"breve": '\u02d8', "dotaccent": '\u02d9', "macron": '\u00af',
+		"breve": '\u02d8', "dotaccent": '\u02d9',
 	}
 	r, ok := unicodeByGlyphName[name]
 	return r, ok
