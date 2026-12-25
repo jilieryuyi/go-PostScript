@@ -3,6 +3,7 @@
 package render
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"image/color"
@@ -236,6 +237,48 @@ func RenderJPEG(data []byte, writer io.Writer, quality int, background color.Col
 		return info, fmt.Errorf("render: encode JPEG: %w", err)
 	}
 	return info, nil
+}
+
+
+ // RenderPNGPages renders every page in a PS document and returns one encoded
+// PNG byte slice per page. Each page is independently snapshotted at showpage;
+// a final undelivered page follows the same rules as RenderPages.
+func RenderPNGPages(data []byte, options Options) ([][]byte, document.Info, error) {
+	surfaces, info, err := RenderPages(data, options)
+	if err != nil {
+		return nil, info, err
+	}
+	pages := make([][]byte, 0, len(surfaces))
+	for index, surface := range surfaces {
+		var output bytes.Buffer
+		if err := surface.EncodePNG(&output); err != nil {
+			return nil, info, fmt.Errorf("render: encode PNG page %d: %w", index+1, err)
+		}
+		pages = append(pages, output.Bytes())
+	}
+	return pages, info, nil
+}
+
+// RenderJPEGPages renders every page in a PS document and returns one encoded
+// JPEG byte slice per page. A nil background selects opaque white for
+// transparent source pixels.
+func RenderJPEGPages(data []byte, quality int, background color.Color, options Options) ([][]byte, document.Info, error) {
+	if background == nil {
+		background = color.White
+	}
+	surfaces, info, err := RenderPages(data, options)
+	if err != nil {
+		return nil, info, err
+	}
+	pages := make([][]byte, 0, len(surfaces))
+	for index, surface := range surfaces {
+		var output bytes.Buffer
+		if err := surface.EncodeJPEG(&output, quality, background); err != nil {
+			return nil, info, fmt.Errorf("render: encode JPEG page %d: %w", index+1, err)
+		}
+		pages = append(pages, output.Bytes())
+	}
+	return pages, info, nil
 }
 
 func finite(values ...float64) bool {
