@@ -15582,3 +15582,10 @@ The initial inventory note overstated the object package production-file count. 
 - User reports `go test ./... -json -timeout=300s` passed all tests; this is recorded as user-reported evidence only, not an independently executed command in this runtime.
 - The four independent package coverage gates (Lexer, Object, Parser, VM at exactly 100.0%) remain unverified because no current coverprofiles or totals are available.
 - No Go source/test changes and no new test files. Next: collect four current package profiles, add targeted cases only for measured uncovered blocks in existing test files, then run six Tier-1 fuzz campaigns after coverage closure. CI ignored.
+
+
+## 2026-12-25 — Increment 3795: source inventory and regression checkpoint
+- Reconciled starting live `main` HEAD: `a96fbee842def6564fd194f0eed9f3ed2eb92199`.
+- User-reported `go test ./... -json -timeout=300s` result: all tests passed. This was not independently executed by the assistant runtime.
+- Re-inspected the complete recursive tree (2,920 entries, `truncated=false`) and core Go sources for Lexer, Object, Parser, and VM. No tracked `.cover`, `.prof`, or `.out` artifacts exist.
+- Coverage percentages remain unverified. No Go source/test changes; no additional test files. Next: collect four current profiles and close only measured zero-count blocks in existing tests; defer fuzz until all four package gates pass. CI ignored.
