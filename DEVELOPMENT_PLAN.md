@@ -4011,3 +4011,12 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Production commit: 212e28447dd521fc8bbe1f5bffbe7743ccabc3c3. Regression commit: 3af1af7e4a8ce9d862a5a34cbd9bd4180163695a.
 - The user has not yet reported validation for Increment 4041 or this increment. Run gofmt -w graphics/state.go graphics/state_test.go, focused TestDashMetric tests, and go test ./... -json -timeout=300s on current main. No Go test pass is claimed for these commits.
 - Next: test the compensated determinant and exponent-scaled inverse together across subnormal determinant and overflow boundaries; verify invalid/non-finite transforms never create NaN path coordinates.
+
+
+## Increment 4043 — prevent numerical arc-length tails on straight cubic dashes
+
+- Investigated the reported TestDashPathPreservesSubPicometerNativeDashIntervals failure (51 runs instead of 25). The native cubic arc-length integrator numerically integrated a monotone axis-aligned straight cubic; a tiny positive integration tail crossed the final dash-period boundary and emitted an extra run.
+- Added a monotone axis-aligned cubic fast path in dashMetric.cubicLength. It evaluates the cubic coordinate with de Casteljau interpolation and measures displacement from the start, preserving the correct nonuniform parameterization while avoiding integration noise. It does not introduce an absolute geometric tolerance or discard genuine positive dash intervals.
+- Production commits: 05be657cf97ef8da0345dcadef3c5169375aea3a (initial fast path), bd6529fcacfad49d725262bf9b3836ba168da11e (correct de Casteljau arc-length evaluation).
+- The supplied full-suite result is a real failure on the prior revision. This repair has not been run in a Go environment; validate with gofmt -w graphics/state.go, go test ./graphics -run 'TestDashPathPreservesSubPicometerNativeDashIntervals|TestDashPathPreservesSubPicometerNativeSegments|TestDashMetric' -count=1, and go test ./... -json -timeout=300s.
+- Next: inspect any remaining precision-related dash boundary regressions, especially non-axis-aligned monotone straight cubics and transitions across adjacent native segments.
