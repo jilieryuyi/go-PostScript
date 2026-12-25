@@ -3324,6 +3324,52 @@ func TestRenderVectorBackendsComposeTranslatedNonOrthogonalFontMatrixWithCTM(t *
 	}
 }
 
+// Reflections in the user CTM must preserve the sign of each glyph-basis
+// axis and apply the page Y inversion only in the backend coordinate mapping.
+func TestRenderVectorBackendsPreserveReflectedTextMatrixAxes(t *testing.T) {
+	tests := []struct {
+		name, ctm string
+		svg, pdf string
+	}{
+		{
+			name: "reflect_x",
+			ctm: "[-2 0 0 3 40 5] concat",
+			svg: "matrix(-0.020000 0.000000 -0.000000 0.030000 20.000000 35.000000)",
+			pdf: "-0.020000 0.000000 0.000000 -0.030000 20.000000 35.000000 Tm",
+		},
+		{
+			name: "reflect_y",
+			ctm: "[2 0 0 -3 0 95] concat",
+			svg: "matrix(0.020000 0.000000 -0.000000 -0.030000 20.000000 65.000000)",
+			pdf: "0.020000 0.000000 0.000000 0.030000 20.000000 65.000000 Tm",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont %s 10 20 moveto (A) show\n%%%%EOF\n", tt.ctm))
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			if !strings.Contains(svgOutput.String(), tt.svg) {
+				t.Errorf("SVG reflected text matrix missing %q: %s", tt.svg, svgOutput.String())
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			if !strings.Contains(pdfOutput.String(), tt.pdf) {
+				t.Errorf("PDF reflected text matrix missing %q: %s", tt.pdf, pdfOutput.String())
+			}
+			if !strings.Contains(pdfOutput.String(), "<41> Tj") {
+				t.Errorf("PDF reflected text glyph missing: %s", pdfOutput.String())
+			}
+		})
+	}
+}
+
 func TestRenderVectorBackendsComposeShearedNonUniformTextMatrix(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 100\n/Helvetica findfont 10 scalefont setfont [2 0.5 0.25 3 4 6] concat 10 20 moveto (A) show\n%%EOF\n")
 
