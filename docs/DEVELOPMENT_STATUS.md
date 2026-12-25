@@ -1,4 +1,14 @@
 
+## Increment 4157 — IMPLEMENTED / VALIDATION PENDING
+- [x] Replaced misleading PNG non-transparent coverage check with sampled color-diversity and non-dominant-background assertions.
+- [x] Added SVG path-count and PDF vector-fill-count checks for the public-domain Dore Tree fixture.
+- [x] Kept all regression coverage in the existing render test file; no fixture or test-file proliferation.
+- [ ] Run gofmt on render/render_test.go.
+- [ ] Run `go test ./render -run '^TestRenderPublicDomainDoreTreeAcrossBackends$' -count=1`.
+- [ ] Run `go test ./... -json -timeout=300s`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The earlier Increment 4156 VM/parser fixes also remain pending user-side test confirmation.
+
+
 ## Increment 4156 — IMPLEMENTED / VALIDATION PENDING
 - [x] Expanded the logical systemdict capacity to allow document-defined persistent prolog names without changing operator registration.
 - [x] Corrected the Dore Tree parser regression to assert the actual systemdict begin /doretreesave prolog and locate Prgb semantically.

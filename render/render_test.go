@@ -8917,17 +8917,31 @@ func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	if got := pngImage.Bounds().Size(); got != (image.Point{X: 612, Y: 612}) {
 		t.Fatalf("Dore tree PNG dimensions = %v; want 612x612", got)
 	}
-	nonTransparent := 0
-	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y += 8 {
-		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x += 8 {
-			_, _, _, alpha := pngImage.At(x, y).RGBA()
-			if alpha != 0 {
-				nonTransparent++
-			}
+	// The fixture paints an opaque full-page background, so alpha coverage
+	// alone cannot prove that its tree geometry rendered. Sample the raster and
+	// require both substantial color variation and pixels outside its dominant
+	// background color; this catches a blank-background-only regression.
+	colorFrequency := make(map[[3]uint8]int)
+	sampledPixels := 0
+	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y += 4 {
+		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x += 4 {
+			r, g, b, _ := pngImage.At(x, y).RGBA()
+			key := [3]uint8{uint8(r >> 8), uint8(g >> 8), uint8(b >> 8)}
+			colorFrequency[key]++
+			sampledPixels++
 		}
 	}
-	if nonTransparent == 0 {
-		t.Fatal("Dore tree PNG contains no sampled painted pixels")
+	backgroundSamples := 0
+	for _, frequency := range colorFrequency {
+		if frequency > backgroundSamples {
+			backgroundSamples = frequency
+		}
+	}
+	if len(colorFrequency) < 8 {
+		t.Fatalf("Dore tree PNG contains only %d sampled colors; want at least 8", len(colorFrequency))
+	}
+	if paintedSamples := sampledPixels - backgroundSamples; paintedSamples < 100 {
+		t.Fatalf("Dore tree PNG has only %d samples outside its dominant background color; want at least 100", paintedSamples)
 	}
 
 	var jpegOutput bytes.Buffer
@@ -8951,6 +8965,9 @@ func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 		!strings.Contains(svg, "fill=") {
 		t.Fatalf("Dore tree SVG is missing vector fill geometry")
 	}
+	if pathCount := strings.Count(svg, "<path "); pathCount < 100 {
+		t.Fatalf("Dore tree SVG contains %d vector paths; want at least 100", pathCount)
+	}
 
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
@@ -8960,6 +8977,9 @@ func TestRenderPublicDomainDoreTreeAcrossBackends(t *testing.T) {
 	if !strings.HasPrefix(pdf, "%PDF-") || !strings.Contains(pdf, "/Type /Page ") ||
 		!strings.Contains(pdf, " f") {
 		t.Fatalf("Dore tree PDF is missing a page or vector fill content")
+	}
+	if fillCount := strings.Count(pdf, " f"); fillCount < 100 {
+		t.Fatalf("Dore tree PDF contains %d vector fill operations; want at least 100", fillCount)
 	}
 }
 
