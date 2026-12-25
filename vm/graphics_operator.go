@@ -62,6 +62,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"setcmykcolor", operatorSetCMYKColor},
 		{"setgray", operatorSetGray},
 		{"rectfill", operatorRectFill},
+		{"rectstroke", operatorRectStroke},
 		{"setlinewidth", operatorSetLineWidth},
 		{"setlinecap", operatorSetLineCap},
 		{"setlinejoin", operatorSetLineJoin},
@@ -1370,6 +1371,32 @@ func operatorRectFill(context *ExecutionContext) error {
 	if err != nil { return err }
 	if err := state.RectFill(x, y, width, height); err != nil {
 		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectfill: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-4]
+	return nil
+}
+
+func operatorRectStroke(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: rectstroke requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 4 { return ErrStackUnderflow }
+	xObject, _ := stack.Peek(3)
+	yObject, _ := stack.Peek(2)
+	widthObject, _ := stack.Peek(1)
+	heightObject, _ := stack.Peek(0)
+	x, xOK := numeric(xObject)
+	y, yOK := numeric(yObject)
+	width, widthOK := numeric(widthObject)
+	height, heightOK := numeric(heightObject)
+	if !xOK || !yOK || !widthOK || !heightOK {
+		return postScriptLanguageError(ErrTypeCheck, "vm: rectstroke requires four finite numeric operands")
+	}
+	state, err := graphicsState(context, "rectstroke")
+	if err != nil { return err }
+	if err := state.RectStroke(x, y, width, height); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rectstroke: %v", err))
 	}
 	stack.values = stack.values[:stack.Len()-4]
 	return nil
