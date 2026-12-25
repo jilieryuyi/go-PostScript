@@ -711,3 +711,12 @@ The aggregate Graphics State domain remains partial. This operator checkpoint do
 | `setlinejoin` | 1 | Graphics State | implemented | Accepts integer values 0 (miter), 1 (round), and 2 (bevel); persists through graphics-state save/restore; captured by paint operations; raster joins and SVG/PDF serialization are implemented. | Execute current graphics/VM/render tests; audit acute-angle and miter-limit edge cases before marking tested or conformant. |
 
 The aggregate Graphics State domain remains partial. This operator checkpoint does not imply support for dash patterns, configurable miter limits, or all other graphics-state parameters.
+
+
+## Increment 3871 — setdash implementation checkpoint
+
+| Operator | LanguageLevel | Domain | Status | Implemented behavior | Remaining work |
+| --- | --- | --- | --- | --- | --- |
+| setdash | 1 | Graphics State | implemented (partial semantics) | Stores pattern and phase; saves/restores state; validates array values; rasterizes dash runs; serializes SVG/PDF dash parameters. | Transform dash distances and phase through the active user-space CTM (including nonuniform transforms); execute runtime tests; complete PLRM error/limit semantics before tested/conformant. |
+
+Normative behavior: Adobe PLRM3 describes an empty array as solid, nonempty arrays as nonnegative values with at least one nonzero entry, odd-length arrays as repeating cyclically, and phase as distance into the pattern applied independently to each subpath. Dash ends use line caps and corners within dashes use line joins. See [PLRM3 setdash](https://www.adobe.com/jp/print/postscript/pdfs/PLRM.pdf#page=681). The current raster path model uses device-space flattened points, so user-space dash scaling remains a known limitation.
