@@ -749,4 +749,12 @@
 - PDF resources now declare StandardEncoding instead of WinAnsiEncoding so StandardEncoding punctuation codes address the intended glyphs. PDF currently rejects custom Encoding vectors explicitly; Differences and ToUnicode generation remain future work.
 - Added renderer regression tests for StandardEncoding punctuation, custom Encoding SVG output, PDF custom-encoding rejection, glyph-name Unicode mappings, and StandardEncoding identity detection.
 - User reported the full Go test suite passing on the immediately preceding revision. This increment has not been gofmt'd or tested in the GitHub editing environment; no current-HEAD test pass is claimed.
-\n\n## Increment 3956 — PDF custom font encodings (2026-12-25)\n\n- PDF Type 1 fonts now use a StandardEncoding base plus a Differences array for custom glyph-name entries.\n- Each font resource gets a ToUnicode CMap mapping used source bytes to Unicode, using the same glyph-name conversion as SVG.\n- Font resource identity includes its Encoding vector, preventing different custom mappings of one base font from sharing an incorrect resource.\n- Unsupported glyph names and .notdef text fail explicitly. Added PDF regression coverage for code 65 mapped to quoteright, asserting Differences, ToUnicode, and the encoded content byte.\n- User reported the full test suite passing on the immediately preceding revision. This increment has not been gofmt'd or run through Go tests in the GitHub editing environment; no current-HEAD test pass is claimed.\n
+
+
+## Increment 3956 — PDF custom font encodings (2026-12-25)
+
+- PDF Type 1 fonts now use a StandardEncoding base plus a Differences array for custom glyph-name entries.
+- Each font resource gets a ToUnicode CMap mapping used source bytes to Unicode, using the same glyph-name conversion as SVG.
+- Font resource identity includes its Encoding vector, preventing different custom mappings of one base font from sharing an incorrect resource.
+- Unsupported glyph names and .notdef text fail explicitly. Added PDF regression coverage for code 65 mapped to quoteright, asserting Differences, ToUnicode, and the encoded content byte.
+- User reported the full test suite passing on the immediately preceding revision. This increment has not been gofmt'd or run through Go tests in the GitHub editing environment; no current-HEAD test pass is claimed.
