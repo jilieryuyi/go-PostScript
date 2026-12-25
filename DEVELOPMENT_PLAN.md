@@ -3723,3 +3723,11 @@ Static mapping of zero-count profile ranges to their enclosing declarations furt
 - Extend `render/render_test.go` with a focused mixed ligature/ordinary run test asserting decoded fragments, grouping, and glyph-advance-based origins. The existing end-to-end `TestRenderVectorBackendsMapLigatureGlyphNamesToUnicodeSequences` remains the reported integration regression.
 - Validation: committed directly to `main`. A fresh local clone again failed because this environment cannot resolve `github.com`; `gofmt`, focused tests, and the full Go suite could not be executed. Runtime validation remains pending and no test pass is claimed.
 - Next: run `gofmt -w graphics/state.go render/svg.go render/render_test.go`, the two focused ligature tests, and `go test ./... -json -timeout=300s`. If green, inspect mixed text runs under `ashow`/`widthshow` and PDF glyph positioning.
+
+## Increment 4011 — harden SVG text decoding edge cases
+
+- Re-read the latest `main` implementation and the reported end-to-end regression. The SVG writer now calls `svgTextRuns` at the serialization point; it does not rely solely on the graphics-state layer to split show strings.
+- Extend the existing SVG text-run test (same test file/module) to cover operations without an explicit Encoding, which must use StandardEncoding, and malformed/unknown glyph names, which must be rejected rather than emitted as incorrect Unicode.
+- Keep the mixed ligature/ordinary grouping and AFM-based origin assertions in the same focused test.
+- Validation: GitHub source and commit state verified. This environment still has no working route to a Go-enabled checkout (previous clone attempt failed DNS resolution for `github.com`); neither `gofmt` nor the focused tests nor `go test ./... -json -timeout=300s` has been run. No passing result is claimed.
+- Next: run formatting and focused integration/helper tests in a Go-enabled checkout. If the reported end-to-end test still emits a single `ffiffl` node, inspect the exact `TextOperation.Encoding` snapshot and confirm the executing checkout includes the SVG serialization commit before changing decoding again. Then address PDF text advances and `ashow`/`widthshow` semantics.
