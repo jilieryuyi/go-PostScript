@@ -1008,3 +1008,11 @@
 - Searched the VM test source for stale three-constant and old `+4` assertions; none remained in the inspected test cases.
 - Commits: `b7cc6a2422e154f2498ce592b282ae16ac701e59` (test stack) and `9034369258e09cbc7f1747d3b44ca8fa6e8bb763` (dictionary counts).
 - Validation pending: Go tests and gofmt were not run locally. GitHub Actions #8528/#8529 were queued when checked.
+
+
+## Increment 3982 — multi-page SVG text isolation regression (2026-12-25)
+
+- Added `TestRenderSVGPagesKeepsTextPageLocalAcrossShowPage`: Helvetica text on the first page and Courier text on the second page must remain isolated.
+- The regression checks the returned page count, `document.Info.Pages`, XML well-formedness, expected text/font on each page, and absence of cross-page text leakage.
+- Commit: `af3e4fbc43ce54c65346fe41aab463e46b0c4195`.
+- Validation pending: `gofmt`, focused SVG tests, and the full Go suite have not been executed in this environment.
