@@ -38,6 +38,90 @@ var timesRomanASCIIWidths = [...]uint16{
 	444, 480, 200, 480, 541,
 }
 
+// Adobe Core 14 AFM widths, glyph-space units, StandardEncoding printable ASCII.
+var helveticaBoldASCIIWidths = [...]uint16{
+	278, 333, 474, 556, 556, 889, 722, 278, 333, 333,
+	389, 584, 278, 333, 278, 278, 556, 556, 556, 556,
+	556, 556, 556, 556, 556, 556, 333, 333, 584, 584,
+	584, 611, 975, 722, 722, 722, 722, 667, 611, 778,
+	722, 278, 556, 722, 611, 833, 722, 778, 667, 778,
+	722, 667, 611, 722, 667, 944, 667, 667, 611, 333,
+	278, 333, 584, 556, 278, 556, 611, 556, 611, 556,
+	333, 611, 611, 278, 278, 556, 278, 889, 611, 611,
+	611, 611, 389, 556, 333, 611, 556, 778, 556, 556,
+	500, 389, 280, 389, 584,
+}
+
+// Adobe Core 14 AFM widths, glyph-space units, StandardEncoding printable ASCII.
+var helveticaObliqueASCIIWidths = [...]uint16{
+	278, 278, 355, 556, 556, 889, 667, 222, 333, 333,
+	389, 584, 278, 333, 278, 278, 556, 556, 556, 556,
+	556, 556, 556, 556, 556, 556, 278, 278, 584, 584,
+	584, 556, 1015, 667, 667, 722, 722, 667, 611, 778,
+	722, 278, 500, 667, 556, 833, 722, 778, 667, 778,
+	722, 667, 611, 722, 667, 944, 667, 667, 611, 278,
+	278, 278, 469, 556, 222, 556, 556, 500, 556, 556,
+	278, 556, 556, 222, 222, 500, 222, 833, 556, 556,
+	556, 556, 333, 500, 278, 556, 500, 722, 500, 500,
+	500, 334, 260, 334, 584,
+}
+
+// Adobe Core 14 AFM widths, glyph-space units, StandardEncoding printable ASCII.
+var helveticaBoldObliqueASCIIWidths = [...]uint16{
+	278, 333, 474, 556, 556, 889, 722, 278, 333, 333,
+	389, 584, 278, 333, 278, 278, 556, 556, 556, 556,
+	556, 556, 556, 556, 556, 556, 333, 333, 584, 584,
+	584, 611, 975, 722, 722, 722, 722, 667, 611, 778,
+	722, 278, 556, 722, 611, 833, 722, 778, 667, 778,
+	722, 667, 611, 722, 667, 944, 667, 667, 611, 333,
+	278, 333, 584, 556, 278, 556, 611, 556, 611, 556,
+	333, 611, 611, 278, 278, 556, 278, 889, 611, 611,
+	611, 611, 389, 556, 333, 611, 556, 778, 556, 556,
+	500, 389, 280, 389, 584,
+}
+
+// Adobe Core 14 AFM widths, glyph-space units, StandardEncoding printable ASCII.
+var timesBoldASCIIWidths = [...]uint16{
+	250, 333, 555, 500, 500, 1000, 833, 333, 333, 333,
+	500, 570, 250, 333, 250, 278, 500, 500, 500, 500,
+	500, 500, 500, 500, 500, 500, 333, 333, 570, 570,
+	570, 500, 930, 722, 667, 722, 722, 667, 611, 778,
+	778, 389, 500, 778, 667, 944, 722, 778, 611, 778,
+	722, 556, 667, 722, 722, 1000, 722, 722, 667, 333,
+	278, 333, 581, 500, 333, 500, 556, 444, 556, 444,
+	333, 500, 556, 278, 333, 556, 278, 833, 556, 500,
+	556, 556, 444, 389, 333, 556, 500, 722, 500, 500,
+	444, 394, 220, 394, 520,
+}
+
+// Adobe Core 14 AFM widths, glyph-space units, StandardEncoding printable ASCII.
+var timesItalicASCIIWidths = [...]uint16{
+	250, 333, 420, 500, 500, 833, 778, 333, 333, 333,
+	500, 675, 250, 333, 250, 278, 500, 500, 500, 500,
+	500, 500, 500, 500, 500, 500, 333, 333, 675, 675,
+	675, 500, 920, 611, 611, 667, 722, 611, 611, 722,
+	722, 333, 444, 667, 556, 833, 667, 722, 611, 722,
+	611, 500, 556, 722, 611, 833, 611, 556, 556, 389,
+	278, 389, 422, 500, 333, 500, 500, 444, 500, 444,
+	278, 500, 500, 278, 278, 444, 278, 722, 500, 500,
+	500, 500, 389, 389, 278, 500, 444, 667, 444, 444,
+	389, 400, 275, 400, 541,
+}
+
+// Adobe Core 14 AFM widths, glyph-space units, StandardEncoding printable ASCII.
+var timesBoldItalicASCIIWidths = [...]uint16{
+	250, 389, 555, 500, 500, 833, 778, 333, 333, 333,
+	500, 570, 250, 333, 250, 278, 500, 500, 500, 500,
+	500, 500, 500, 500, 500, 500, 333, 333, 570, 570,
+	570, 500, 832, 667, 667, 667, 722, 667, 667, 722,
+	778, 389, 500, 667, 611, 889, 722, 722, 611, 722,
+	667, 556, 611, 722, 667, 889, 667, 611, 611, 333,
+	278, 333, 570, 500, 333, 500, 500, 444, 500, 444,
+	333, 500, 556, 278, 278, 500, 278, 778, 556, 500,
+	500, 500, 389, 389, 278, 556, 444, 667, 500, 444,
+	389, 348, 220, 348, 570,
+}
+
 // Font describes the selected PostScript font program and its FontMatrix.
 // Matrix maps glyph-space coordinates into the current user coordinate system.
 // Font values are immutable snapshots; scalefont returns a new value.
@@ -61,11 +145,9 @@ func NewFont(name string, matrix Matrix) (Font, error) {
 	return Font{Name: name, Matrix: matrix}, nil
 }
 
-// StringWidth returns the advance vector for data in the four standard
-// Courier faces. Courier uses a fixed 600-unit advance for every 8-bit glyph;
-// the FontMatrix maps that glyph-space vector into user space. Other standard
-// fonts require their AFM metrics and are deliberately rejected rather than
-// returning an inaccurate estimate.
+// StringWidth returns the advance vector using Adobe Core 14 AFM metrics
+// for Courier, Helvetica, and Times printable ASCII. Unsupported encodings
+// and faces without a metric table are rejected rather than guessed.
 func (f Font) StringWidth(data []byte) (Point, error) {
 	if _, err := NewFont(f.Name, f.Matrix); err != nil {
 		return Point{}, err
@@ -74,19 +156,14 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 	switch f.Name {
 	case "Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique":
 		advance = float64(len(data)) * 600
-	case "Helvetica":
+	case "Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique",
+		"Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic":
+		widths := standardASCIIWidths(f.Name)
 		for _, code := range data {
 			if code < 32 || code > 126 {
 				return Point{}, ErrUnsupportedFontMetrics
 			}
-			advance += float64(helveticaASCIIWidths[int(code)-32])
-		}
-	case "Times-Roman":
-		for _, code := range data {
-			if code < 32 || code > 126 {
-				return Point{}, ErrUnsupportedFontMetrics
-			}
-			advance += float64(timesRomanASCIIWidths[int(code)-32])
+			advance += float64(widths[int(code)-32])
 		}
 	default:
 		return Point{}, ErrUnsupportedFontMetrics
@@ -97,6 +174,23 @@ func (f Font) StringWidth(data []byte) (Point, error) {
 	}
 	return width, nil
 }
+
+
+ // standardASCIIWidths returns exact Adobe Core 14 AFM advances for the
+ // printable ASCII subset of a standard Type 1 font.
+ func standardASCIIWidths(name string) []uint16 {
+ 	switch name {
+ 	case "Helvetica": return helveticaASCIIWidths[:]
+ 	case "Helvetica-Bold": return helveticaBoldASCIIWidths[:]
+ 	case "Helvetica-Oblique": return helveticaObliqueASCIIWidths[:]
+ 	case "Helvetica-BoldOblique": return helveticaBoldObliqueASCIIWidths[:]
+ 	case "Times-Roman": return timesRomanASCIIWidths[:]
+ 	case "Times-Bold": return timesBoldASCIIWidths[:]
+ 	case "Times-Italic": return timesItalicASCIIWidths[:]
+ 	case "Times-BoldItalic": return timesBoldItalicASCIIWidths[:]
+ 	default: return nil
+ 	}
+ }
 
 // Scale returns a font with every FontMatrix component multiplied by scale,
 // matching PostScript scalefont semantics without mutating the source font.
